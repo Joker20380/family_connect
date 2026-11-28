@@ -2,6 +2,34 @@
 
 ## 28 November continuation from b3d66cb5 — runtime checkpoint
 
+### Subsequent boot refusal and exact remaining A integration
+
+After the accepted runtime/domain cycle, a normal `systemctl reboot` was issued **only in the
+marked disposable VM**. New boot51583f83-9253-41ee-b032-0c3086310fff refuses the old operation
+9fd9171a01717f98f6c1cc73f51ea043 with COLD_NEW_OPERATION_REQUIRED. The runtime exits1, both old
+and new sockets are absent; legacy Docker/service/socket/containerd remain inactive. No old lease
+is adopted and no terminal rerun is attempted. Independent bounded readback SHA256
+80b8083d18138ed5784613a3bae265678f1905b0f6133200868f97118828f9a8 retains the original exception
+separately from Ubuntu apport's secondary missing `-m` executable-path diagnostic. Both are kept.
+
+This is a concrete normal-reboot integration failure, not a completed application recovery. A
+separate durable boot coordinator must create a fresh operation from accepted enrollment, preserve
+the approved data-root/business volumes, establish the new runtime domain, issue new support
+authority/mailbox generation via the accepted procedure, independently read IPC, then start the
+exact-image console/publisher and normal collectors. Merely creating the runtime directory or
+replaying completed Resume.run is not this coordinator. Support/IPC, authenticated console pages,
+full application recovery times and the complete host/session/14-neighbor impact packet remain
+unqualified. No production scope expansion is requested. Initial transition is implemented and
+runtime-partially-qualified, not full acceptance; the common encrypted kit remains absent.
+
+The pre-reboot private archive also contains live disposable runtime data; it is retained only as
+lab evidence, NOT an atomic snapshot or recovery kit. No production secrets/data were copied into
+the VM. Read-only inspection confirms the accepted working console/publisher image IDs and command/
+mount structure for subsequent fixture work; container health is not relabeled as a new user-service
+baseline. No production changes or holds occurred. Own emulator exits normally after verified
+NVIDIA/KVM tests, no fixture NAT chains remain; VM is powered off, with its interlocks and refusal
+preserved on disk. No normal application baseline is claimed for that stopped VM.
+
 ### Authenticated B pipeline and bounded Android synchronization
 
 Candidate-only `BasicMetadataUploadRuntimeTest` and `basic_metadata_android.py` use real Android

@@ -20,6 +20,13 @@ parent receipts without replaying the effect or inheriting a capture lease. An e
 capture/release runs in the same boot: graceful full-domain drain, physical freeze/check, denied
 start while held, unchanged files and linked domain restart. No domain hold remains. This is not
 the OWNER PG/SQLite/support capture or whole-application recovery; those and reboot order remain.
+The subsequent normal VM reboot is tested and refuses COLD_NEW_OPERATION_REQUIRED: the old
+operation is not reusable on the next kernel, new/old sockets are absent and legacy units remain
+inactive. No retry of that terminal operation. VM is powered off with its disk/evidence preserved.
+Thus initial transition is IMPLEMENTED / PARTIALLY_QUALIFIED, not application acceptance. The exact
+missing integration is the fresh-operation application boot coordinator (enrollment→runtime→new
+support authority/generation→independent IPC→console/publisher/collectors). No application recovery
+budget or complete host/session/14-neighbor impact packet is yet accepted.
 B source-only follow-up: basic starts after a visible/focused disclosure draw and successful
 notice-state commit, without an enabling click; Close only dismisses. OFF, objection and fault
 guards remain. Real NVIDIA/API35 checks cover automatic reservation while the dialog stays open,

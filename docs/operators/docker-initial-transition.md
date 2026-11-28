@@ -24,8 +24,25 @@ The first cgroupfs attempt correctly refused LAB_PHYSICAL_PARENT: a relative par
 system service was `/system.slice/fccold.slice`, not `/fccold.slice`. The installed driver is
 systemd; the corrected fixture uses that driver and pins its slice unit. Preserve both receipts.
 Runtime active10.404432s after boot and image/enrollment recovery29.343414288s are runtime-only
-measurements. Whole application recovery, fault matrix, ordinary capture/release, subsequent boot
-and complete impact packet remain NOT QUALIFIED. Do not request production scope on this basis.
+measurements. `docker_cold_reconcile.py` additionally qualifies actual accepted-create SIGKILL and
+response-loss reconciliation by new processes, plus ordinary enrolled-domain capture/release in
+the same kernel. It does not qualify PG/SQLite/support or the whole application.
+
+A subsequent normal VM reboot is now an explicit retained **refusal**, not an untested PASS.
+Boot51583f83-9253-41ee-b032-0c3086310fff refuses the previous operation with
+`COLD_NEW_OPERATION_REQUIRED`; new/old Docker sockets are absent and all legacy runtime units stay
+inactive. The first failure is retained, no retry or old lease adoption was attempted. The VM was
+then powered off, preserving disk/evidence. The earlier runtime pass remains historical evidence.
+
+Concrete missing step: a separate durable application-boot coordinator must consume the accepted
+enrollment, create a fresh boot operation, validate the approved data-root/configuration (never the
+legacy task root), establish the new mandatory runtime generation, perform fresh support authority/
+mailbox recovery and independently read IPC before console/publisher/collectors may start. It must
+retain the old operation and current business bytes, not clear its refusal or restore an old DB.
+Qualify this whole sequence and boot interruption in the VM before treating the procedure as an
+installer. Full application times and the host/session/14-neighbor impact budget are still unknown.
+The maintenance packet is not ready for a production scope request. No production reboot/stop,
+AuthZ installation or boot configuration change is authorized by this disposable result.
 
 ## Retained negative evidence and required full gate
 

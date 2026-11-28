@@ -30,6 +30,10 @@ Replacement-controller SIGKILL/accepted-create response-loss reconciliation and 
 domain capture/release now pass in the VM, without effect replay or lease adoption. Missing
 acceptance is real support new authority/IPC, installed-image console/publisher/PG recovery,
 remaining boot-interruption matrix, full application capture/release and subsequent reboot ordering.
+The subsequent normal VM reboot now explicitly fails closed with COLD_NEW_OPERATION_REQUIRED,
+not a new baseline PASS. Implement the separate fresh-operation application boot coordinator using
+accepted enrollment and current data, then qualify support/IPC→console/publisher/collector startup
+and its interruption/replacement-controller recovery. Do not replay the terminal old operation.
 Retain the earlier vfs capacity and cgroupfs physical-parent refusals; production scope is unchanged.
 Separate B follow-up removes the enabling-click condition: visible disclosure draw plus durable
 commit precede automatic basic. Native API35 UI/refusal and fresh/prior system authorization
