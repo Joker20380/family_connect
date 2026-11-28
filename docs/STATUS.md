@@ -21,6 +21,17 @@ explain the historical timeout. Client46151784966/a03f2400 FAILS earlier at API3
 ANR, not carrier or system VPN permission; bounded failure-time stack/input capture is added.
 Full Client/API28/API31/ARM64 remains open. Public basic=false; no B server/schema installation.
 
+DNS follow-up: a retained API35 packet trace now proves that the same Beta UID10228 receives
+external NXDOMAIN for A/AAAA example.com outside any VPN (94ms), with DIRECT HTTPS independently
+working. This does not explain historical API28's8001ms timeout. A controlled guest-only DIRECT
+DNS fixture now preserves InetAddress, separate UID, policy transitions and the8s limit while
+requiring a distinct positive answer; no host DNS changes. The first setup refused missing DNAT
+protocol before instrumentation and cleaned up; corrected UDP/TCP setup passes all10 API35 routing
+cases and both visual runs, with empty cleanup failures.11 narrow fixture/cleanup checks pass.
+Exact final-source API28/full Client is running/pending, not accepted by this component result.
+The earlier API35 focus ANR did not recur locally; no root-cause fix is inferred. Its bounded
+post-failure logs and DNS policy/cleanup receipts are now explicitly included in CI artifacts.
+
 **Historical82acde38 continuation — application integration before VM acceptance.**
 Entry local/remote82acde381e7ec9b6d533ed8ed109ba23e743a7d1 match; main remainsda94566a.
 `control/application_boot.py` composes bounded images→PG→support→console→publisher→normal

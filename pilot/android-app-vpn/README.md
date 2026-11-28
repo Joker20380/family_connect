@@ -11,9 +11,23 @@ Only the CA in `probe-assets/` belongs in probe APKs. Never pass the entire outp
 directory as `fcProbeAssets`. The static WG/REALITY keys and UUID in these sources
 are test-only and have no production authority. No production profiles are used.
 
-The direct emulator DNS must be reachable; the local run uses the emulator's
-`-dns-server 1.1.1.1`, without changing host or production resolvers. A direct DNS
-failure is fixture/network unavailability, not split-tunnel acceptance.
+Routing no longer depends on an external answer for `example.com`. Every probe
+uses `InetAddress.getAllByName(nonce + ".routing.test")` with the unchanged eight-second
+deadline, from the same Alpha/Beta UID. The disposable emulator's physical DNS
+destination10.0.2.3 is redirected to a loopback UDP/TCP responder; DIRECT answers
+198.18.0.1/fd79:fc::2 are distinct from VPN198.19.1.1/fd79:fc::1. VPN DNS1.1.1.1 is
+not redirected. Nonce names prevent cache hits from substituting for a query.
+Guest private DNS is explicitly off for this controlled fixture, with prestate and
+owned-rule cleanup receipts; the original setting is restored even after refusal.
+Host/production DNS is never changed. This is system-resolver/UID routing acceptance,
+not external DNS availability or private-DNS qualification. Both positive DIRECT
+and VPN assertions remain mandatory. Refused cleanup cannot publish a PASS.
+
+The retained API35 outside-VPN packet trace proves external NXDOMAIN replies to
+the same Beta UID's A/AAAA requests; it does **not** explain the earlier API28
+8001ms timeout. Original external-resolver artifacts remain separate. The existing
+bounded failure-time activity/input/logcat diagnostics also preserve a later ANR
+without treating one successful rerun as its explanation.
 
 The MESH policy test invokes the production owned-TUN attachment and uses the
 REALITY carrier behind it. This proves Android application selection and guard

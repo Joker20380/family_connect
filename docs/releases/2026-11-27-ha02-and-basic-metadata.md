@@ -1,5 +1,30 @@
 # HA-02 continuation and separate basic metadata candidate
 
+## 28 November — controlled DIRECT resolver qualification
+
+Private `api35-routing-current` preserves the local10-case run with DIRECT DNS failures and
+no ANR. `api35-direct-dns-packet` proves that the same Beta UID10228, outside VPN on net100/wlan0,
+receives NXDOMAIN replies to both A/AAAA example.com queries from10.0.2.3 (94ms); HTTPS to the
+literal-IP local TLS fixture is independent. This is a concrete external fixture dependency,
+not evidence explaining the original API28 timeout or earlier CI focus-event ANR.
+
+The disposable-only routing harness now supplies UDP/TCP DIRECT DNS with unique nonce names,
+198.18.0.1/fd79:fc::2 answers distinct from VPN198.19.1.1/fd79:fc::1, and mandatory positive assertions.
+The actual independent UID still calls InetAddress with its original8s deadline. Guest private-DNS
+prestate, owned DNAT rules/counters, response records and cleanup receipts are retained; host and
+production resolvers are untouched. VPN fixture's existing non-routing health-query behavior is
+preserved. First setup's missing protocol refusal is retained, with successful own cleanup; the
+protocol-scoped version passes10 API35 routing cases plus both visual runs and empty cleanup failures.
+11 narrow wire/cleanup/diagnostic checks pass. Exact final-source API28 and full Client remain pending.
+CI now uploads the failure-time stacks and DNS receipts, not just early transport logs.
+
+Source71b2f367 phase046154354796 SUCCESS. Source36efdcff Linux46155433237 SUCCESS and readiness
+46155433181 SUCCESS; its phase0/Client are not yet final at this checkpoint. No production changes.
+The A evidence-only package (not a recovery kit) SHA256
+ef3275cfb557f2e4360d6e8494a977561e4334d3c434a4e38bacf25b5c454713 was independently compared with
+the VM bytes. A final separate reader confirms native support/sealed business, login/pages/timers
+and no inherited capture lease before the owned VM's normal shutdown. No business/history GC.
+
 ## 28 November — metadata faults with actual VPN traffic; full Client gate remains open
 
 A application source71b2f367511d769f5d2d12e34e2cfb90d8e7b092 is pushed and remote-verified.

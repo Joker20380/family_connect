@@ -41,6 +41,14 @@ The existing early log collection contains no stack for that later ANR; the harn
 post-routing lastanr/activity/input/connectivity/logcat evidence before cleanup, without replacing the
 original exception. Full exact-source Client acceptance is still required; no unchanged retry is PASS.
 
+The next bounded API35 reproduction has no ANR but exposes a separate external DNS failure. Packet
+capture proves Beta UID10228 sends A/AAAA example.com queries outside VPN and receives NXDOMAIN
+from10.0.2.3 (94ms). The controlled routing fixture now uses unique synthetic names through the same
+system resolver, distinct positive DIRECT/VPN answers and unchanged8s deadline; see
+`pilot/android-app-vpn/README.md`. API35's10 cases and visuals pass with guest DNS restored. This is
+not an explanation of the historical API28 timeout, nor a public/external DNS availability claim.
+Final-source API28/full Client and its API31/ARM64 stages remain the release gate.
+
 ## User experience and processing contract
 
 Ordinary setup displays an informational disclosure before any basic sample, without a support

@@ -166,6 +166,10 @@ jobs:
             ${{ runner.temp }}/app-vpn-api*/fixture/xray.log
             ${{ runner.temp }}/app-vpn-api*/fixture/traffic.json
             ${{ runner.temp }}/app-vpn-api*/instrumentation.log
+            ${{ runner.temp }}/app-vpn-api*/failure-*.log
+            ${{ runner.temp }}/app-vpn-api*/failure-diagnostics.json
+            ${{ runner.temp }}/app-vpn-api*/dns-*.json
+            ${{ runner.temp }}/app-vpn-api*/dns-rule-counters.txt
             ${{ runner.temp }}/app-vpn-api*/routing.json
             ${{ runner.temp }}/app-vpn-api*/automatic.json
             ${{ runner.temp }}/app-vpn-api*/owner-health.json

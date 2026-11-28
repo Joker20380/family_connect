@@ -54,6 +54,7 @@ public class AppVpnRuntimeTest {
             assertTrue(observation,result.getJSONArray("dns").toString().contains("198.19.1.1"));
         }else{
             assertFalse(observation,result.optString("ipv6").startsWith("VPN"));
+            assertTrue(observation,result.getJSONArray("dns").toString().contains("198.18.0.1"));
             assertFalse(observation,result.getJSONArray("dns").toString().contains("198.19.1.1"));
         }
     }

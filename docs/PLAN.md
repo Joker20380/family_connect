@@ -16,6 +16,10 @@ The API28 same-UID diagnostic case passes locally with observed DoT/private-DNS 
 eight-second lookup. Preserve the historical failure: no causal fix is claimed from this pass.
 Use network and failure-time lastanr/input observations in exact-source Client CI; do not retry unchanged
 or infer the ANR's cause from the earlier timeout. API31/ARM64 and public release gates remain open.
+The current controlled-DNS qualification removes a proven external NXDOMAIN fixture dependency
+observed on API35 outside VPN; it does not retroactively explain API28's timeout. Same-UID system
+resolver and8s deadline remain strict, with distinct DIRECT/VPN positive answers, request records
+and guest-policy rollback. API35 component passes; exact final-source API28/full Client is pending.
 
 **FLEET-PRODUCTION-ONBOARDING-1 — обязательный итог модернизации, принят 25 ноября.**
 Владелец подтвердил: подготовленный VPS → IP, защищённый доступ и роли → штатный ввод →

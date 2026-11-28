@@ -59,9 +59,10 @@ public final class ProbeActivity extends Activity {
                 JSONArray dns=new JSONArray();
                 long dnsStarted=android.os.SystemClock.elapsedRealtime();
                 java.util.concurrent.ExecutorService resolver=java.util.concurrent.Executors.newSingleThreadExecutor();
-                java.util.concurrent.Future<InetAddress[]> lookup=resolver.submit(()->InetAddress.getAllByName("example.com"));
+                String query=nonce+".routing.test";result.put("dns_query",query);
+                java.util.concurrent.Future<InetAddress[]> lookup=resolver.submit(()->InetAddress.getAllByName(query));
                 try{for(InetAddress address:lookup.get(8,java.util.concurrent.TimeUnit.SECONDS))dns.put(address.getHostAddress());result.put("dns",dns);}
-                catch(Exception failure){result.put("dns_error",failure.getClass().getSimpleName());}
+                catch(Exception failure){result.put("dns_error",failure.getClass().getSimpleName());if(failure.getCause()!=null)result.put("dns_cause",failure.getCause().getClass().getSimpleName());}
                 finally{lookup.cancel(true);resolver.shutdownNow();}
                 result.put("dns_elapsed_ms",android.os.SystemClock.elapsedRealtime()-dnsStarted);
                 result.put("network_after_dns",networks(manager));

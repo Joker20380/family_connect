@@ -7,6 +7,9 @@ import socket
 import ssl
 import subprocess
 import threading
+import struct
+
+import pytest
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
@@ -95,3 +98,91 @@ def test_ci_retains_per_app_setup_and_service_failure_evidence():
     fixture_paths = {line.strip() for line in upload.splitlines() if '/fixture/' in line}
     assert fixture_paths == {'${{ runner.temp }}/app-vpn-api*/fixture/'+name
                              for name in ('awg.log', 'xray.log', 'traffic.json')}
+    for name in ('failure-*.log', 'failure-diagnostics.json', 'dns-*.json', 'dns-rule-counters.txt'):
+        assert '${{ runner.temp }}/app-vpn-api*/' + name in upload
+
+
+@pytest.mark.parametrize('tcp', [False, True])
+@pytest.mark.parametrize('kind,expected', [(1, '198.18.0.1'), (28, 'fd79:fc::2')])
+def test_controlled_direct_dns_uses_real_wire_and_distinct_answers(tcp, kind, expected):
+    import ipaddress
+    import socketserver
+    module = load('fixture')
+    name = 'a-b.routing.test'
+    question = b''.join(bytes([len(label)]) + label.encode() for label in name.split('.')) + b'\0'
+    query = b'\x12\x34\x01\x00\x00\x01' + b'\0' * 6 + question + struct.pack('!HH', kind, 1)
+    server = (socketserver.ThreadingTCPServer if tcp else socketserver.ThreadingUDPServer)(('127.0.0.1', 0), module.RoutingDNS)
+    server.ipv4, server.ipv6 = '198.18.0.1', 'fd79:fc::2'
+    server.routing_only = True
+    received = []
+    recorded = threading.Event()
+    def record(*entry):
+        received.append(entry)
+        recorded.set()
+    server.record = record
+    worker = threading.Thread(target=server.serve_forever, daemon=True)
+    worker.start()
+    try:
+        with socket.socket(type=socket.SOCK_STREAM if tcp else socket.SOCK_DGRAM) as client:
+            client.settimeout(2)
+            client.connect(server.server_address)
+            client.sendall(struct.pack('!H', len(query)) + query if tcp else query)
+            if tcp:
+                with client.makefile('rb') as stream:
+                    size = struct.unpack('!H', stream.read(2))[0]
+                    response = stream.read(size)
+            else:
+                response = client.recv(512)
+        assert response[:4] == b'\x12\x34\x81\x80'
+        assert response.endswith(ipaddress.ip_address(expected).packed)
+        assert recorded.wait(1)
+        assert received == [(name, kind)]
+    finally:
+        server.shutdown(); server.server_close(); worker.join(timeout=2)
+
+
+def test_dns_scope_does_not_make_public_names_positive():
+    query = b'\x12\x34\x01\x00\x00\x01' + b'\0' * 6 + b'\x07example\x03com\0\0\x01\0\x01'
+    response, name, kind = load('fixture').dns_answer(query, '198.18.0.1', 'fd79:fc::2')
+    assert response[3] & 15 == 3 and response[6:8] == b'\0\0'
+    assert (name, kind) == ('example.com', 1)
+    legacy, _, _ = load('fixture').dns_answer(query, '198.19.1.1', 'fd79:fc::1', routing_only=False)
+    assert legacy[3] & 15 == 0 and legacy[6:8] == b'\0\x01'
+
+
+def test_guest_dns_cleans_only_own_rules_and_restores_previous_policy(tmp_path, monkeypatch):
+    module = load('run')
+    calls, settings = [], {'value': 'hostname'}
+    def command(*arguments):
+        calls.append(arguments)
+        if arguments[:2] == ('getprop', 'ro.kernel.qemu'): return '1'
+        if arguments[:2] == ('id', '-u'): return '0'
+        if arguments[:2] == ('settings', 'get'): return settings['value']
+        if arguments[:2] == ('settings', 'put'): settings['value'] = arguments[-1]
+        return ''
+    monkeypatch.setattr(module.subprocess, 'run', lambda *args, **kwargs: None)
+    gate = module.GuestDNS(['adb'], tmp_path)
+    monkeypatch.setattr(gate, 'command', command)
+    gate.start(); gate.close()
+    assert settings['value'] == 'hostname'
+    deleted = [entry for entry in calls if '-D' in entry]
+    assert len(deleted) == 2 and all(entry[-1] == 'FC_ROUTING_DNS' for entry in deleted)
+    targets = [entry for entry in calls if 'DNAT' in entry]
+    assert len(targets) == 2 and {entry[entry.index('-p') + 1] for entry in targets} == {'udp', 'tcp'}
+    assert not json.loads((tmp_path/'dns-cleanup.json').read_text())['failures']
+
+
+def test_guest_dns_partial_setup_cleanup_is_fail_closed(tmp_path, monkeypatch):
+    module = load('run')
+    gate = module.GuestDNS(['adb'], tmp_path)
+    gate.chain, gate.previous = True, 'null'
+    calls = []
+    def command(*arguments):
+        calls.append(arguments)
+        if '-X' in arguments: raise subprocess.CalledProcessError(1, arguments)
+        return 'null'
+    monkeypatch.setattr(gate, 'command', command)
+    with pytest.raises(RuntimeError, match='DNS_FIXTURE_CLEANUP_FAILED'):
+        gate.close()
+    assert ('settings', 'delete', 'global', 'private_dns_mode') in calls
+    assert json.loads((tmp_path/'dns-cleanup.json').read_text())['failures'] == ['CalledProcessError']

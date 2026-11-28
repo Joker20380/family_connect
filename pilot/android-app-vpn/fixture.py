@@ -31,6 +31,51 @@ class RoutingHTTPServer(http.server.ThreadingHTTPServer):
         return self.tls.wrap_socket(connection, server_side=True, do_handshake_on_connect=False), address
 
 
+def dns_answer(data, ipv4, ipv6, routing_only=True):
+    if len(data) < 17 or len(data) > 512 or data[2] & 0x80 or data[4:6] != b'\x00\x01':
+        raise ValueError('DNS_QUERY')
+    end, labels = 12, []
+    while data[end]:
+        size = data[end]
+        if size > 63 or end + size + 1 >= len(data):
+            raise ValueError('DNS_LABEL')
+        labels.append(data[end+1:end+size+1].decode('ascii'))
+        end += size + 1
+    end += 1
+    kind, namespace = struct.unpack('!HH', data[end:end+4])
+    end += 4
+    name = '.'.join(labels).lower()
+    valid = (not routing_only or name.endswith('.routing.test')) and namespace == 1
+    value = ipaddress.ip_address(ipv4 if kind == 1 else ipv6).packed if valid and kind in (1, 28) else b''
+    response = data[:2] + (b'\x81\x80' if valid else b'\x81\x83')
+    response += struct.pack('!HHHH', 1, int(bool(value)), 0, 0) + data[12:end]
+    if value:
+        response += b'\xc0\x0c' + struct.pack('!HHIH', kind, 1, 0, len(value)) + value
+    return response, name, kind
+
+
+class RoutingDNS(socketserver.BaseRequestHandler):
+    def handle(self):
+        try:
+            if isinstance(self.request, tuple):
+                data, connection = self.request
+            else:
+                self.request.settimeout(3)
+                stream = self.request.makefile('rb')
+                size = struct.unpack('!H', stream.read(2))[0]
+                if size > 512:
+                    return
+                data = stream.read(size)
+            answer, name, kind = dns_answer(data, self.server.ipv4, self.server.ipv6, self.server.routing_only)
+            if isinstance(self.request, tuple):
+                connection.sendto(answer, self.client_address)
+            else:
+                self.request.sendall(struct.pack('!H', len(answer)) + answer)
+            self.server.record(name, kind)
+        except (ValueError, IndexError, struct.error, OSError):
+            return
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--out', type=Path, required=True)
@@ -75,32 +120,22 @@ def main():
                 pass
         return HTTP
 
-    class DNS(socketserver.BaseRequestHandler):
-        def handle(self):
-            data, sock = self.request
-            try:
-                end = 12
-                while data[end]:
-                    end += data[end]+1
-                end += 1
-                kind = struct.unpack('!H', data[end:end+2])[0]
-                end += 4
-                if kind not in (1, 28):
-                    return
-                value = ipaddress.ip_address(self.server.ipv4 if kind == 1 else 'fd79:fc::1').packed
-                answer = data[:2]+b'\x81\x80'+struct.pack('!HHHH', 1, 1, 0, 0)+data[12:end]+b'\xc0\x0c'+struct.pack('!HHIH', kind, 1, 0, len(value))+value
-                sock.sendto(answer, self.client_address)
-            except (IndexError, struct.error):
-                pass
-
     try:
         for port, route in [(51904, 'DIRECT'), (51905, 'VPN_TCP')]:
             server = RoutingHTTPServer(('127.0.0.1', port), handler(route), tls)
             servers.append(server)
-        for address, port, answer in [('127.0.0.1', 51906, '198.19.1.1')]:
-            server = socketserver.ThreadingUDPServer((address, port), DNS)
-            server.ipv4 = answer
-            servers.append(server)
+        for port, route, ipv4, ipv6 in [(51906, 'VPN_TCP_DNS', '198.19.1.1', 'fd79:fc::1'),
+                                       (51907, 'DIRECT_DNS', '198.18.0.1', 'fd79:fc::2')]:
+            for server_type in (socketserver.ThreadingUDPServer, socketserver.ThreadingTCPServer):
+                server = server_type(('127.0.0.1', port), RoutingDNS)
+                server.daemon_threads = True
+                server.ipv4, server.ipv6 = ipv4, ipv6
+                server.routing_only = route == 'DIRECT_DNS'
+                def record(name, kind, route=route):
+                    with records_lock:
+                        records.append(dict(route=route, name=name, kind=kind))
+                server.record = record
+                servers.append(server)
         for server in servers:
             threading.Thread(target=server.serve_forever, daemon=True).start()
             started_servers.append(server)

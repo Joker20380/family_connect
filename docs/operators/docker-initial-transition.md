@@ -182,7 +182,7 @@ Shared Docker shutdown would interrupt those14 explicitly excluded applications 
 not only console/publisher. Project maintenance authorization does **not** cover this action.
 Do not execute a global stop, socket disable, killall, reboot or containerd restart under this plan.
 
-## Impact packet status: not ready for scope approval
+## Historical pre-application impact packet (superseded by current scope above)
 
 | Boundary | Required behavior / current evidence |
 | --- | --- |
@@ -195,7 +195,7 @@ Do not execute a global stop, socket disable, killall, reboot or containerd rest
 | Abort | Missing old-dispatch coverage, loss of same physical lease, unexpected image/mount/config, unbounded dependent recovery or missing owner coverage: NO_CAPTURE; preserve first failure and do not replay unknown work. |
 | Recovery | New controller reconciles durable phases and explicit external restrictions; code rollback must not overwrite business data. Installed-image/support/IPC/neighbor recovery remains unqualified for this transition. |
 
-Do not ask to stop the14 neighbors on the strength of this packet: measured full application
+Do not ask to stop the14 neighbors on the strength of this historical packet: measured full application
 recovery and the executable cold-generation/interlock procedure must precede that scope request.
 
 ## Candidate one-time window, still requiring isolated qualification

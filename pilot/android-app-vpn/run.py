@@ -10,6 +10,68 @@ import time
 ROOT = Path(__file__).resolve().parents[2]
 
 
+class GuestDNS:
+    def __init__(self, adb, output):
+        self.adb, self.output = adb, output
+        self.previous = None
+        self.chain = False
+        self.rules = []
+
+    def command(self, *arguments):
+        return subprocess.check_output(self.adb + ['shell', *arguments], text=True, timeout=15).strip()
+
+    def start(self):
+        if self.command('getprop', 'ro.kernel.qemu') != '1':
+            raise RuntimeError('DNS_DISPOSABLE_EMULATOR_REQUIRED')
+        subprocess.run(self.adb + ['root'], check=True, capture_output=True, timeout=15)
+        subprocess.run(self.adb + ['wait-for-device'], check=True, timeout=20)
+        if self.command('id', '-u') != '0':
+            raise RuntimeError('DNS_EMULATOR_ROOT_REQUIRED')
+        self.previous = self.command('settings', 'get', 'global', 'private_dns_mode')
+        (self.output / 'dns-prestate.json').write_text(json.dumps(dict(private_dns_mode=self.previous)))
+        self.command('iptables', '-w', '3', '-t', 'nat', '-N', 'FC_ROUTING_DNS')
+        self.chain = True
+        for protocol in ('udp', 'tcp'):
+            self.command('iptables', '-w', '3', '-t', 'nat', '-A', 'FC_ROUTING_DNS', '-p', protocol,
+                         '-j', 'DNAT', '--to-destination', '10.0.2.2:51907')
+            rule = ['OUTPUT', '-d', '10.0.2.3', '-p', protocol, '--dport', '53', '-j', 'FC_ROUTING_DNS']
+            self.command('iptables', '-w', '3', '-t', 'nat', '-A', *rule)
+            self.rules.append(rule)
+        self.command('settings', 'put', 'global', 'private_dns_mode', 'off')
+        if self.command('settings', 'get', 'global', 'private_dns_mode') != 'off':
+            raise RuntimeError('DNS_FIXTURE_POLICY_REFUSED')
+
+    def close(self):
+        failures = []
+        commands = []
+        if self.chain:
+            try:
+                value = self.command('iptables', '-w', '3', '-t', 'nat', '-nvxL', 'FC_ROUTING_DNS')
+                (self.output / 'dns-rule-counters.txt').write_text(value)
+            except Exception as error:
+                failures.append(type(error).__name__)
+        commands += [['iptables', '-w', '3', '-t', 'nat', '-D', *rule] for rule in reversed(self.rules)]
+        if self.chain:
+            commands += [['iptables', '-w', '3', '-t', 'nat', action, 'FC_ROUTING_DNS'] for action in ('-F', '-X')]
+        if self.previous is not None:
+            commands.append(['settings', 'delete', 'global', 'private_dns_mode'] if self.previous == 'null' else
+                            ['settings', 'put', 'global', 'private_dns_mode', self.previous])
+        for command in commands:
+            try:
+                self.command(*command)
+            except Exception as error:
+                failures.append(type(error).__name__)
+        if self.previous is not None:
+            try:
+                if self.command('settings', 'get', 'global', 'private_dns_mode') != self.previous:
+                    failures.append('DNS_POLICY_NOT_RESTORED')
+            except Exception as error:
+                failures.append(type(error).__name__)
+        (self.output / 'dns-cleanup.json').write_text(json.dumps(dict(failures=failures)))
+        if failures:
+            raise RuntimeError('DNS_FIXTURE_CLEANUP_FAILED')
+
+
 def collect_receipts(adb, output, names):
     failures = []
     for name in names:
@@ -70,12 +132,14 @@ def main():
     fixture = subprocess.Popen([sys.executable, str(ROOT/'pilot/android-app-vpn/fixture.py'),
                                 '--out', str(output/'fixture'), '--awg-peer', str(native/'app-vpn-peer'),
                                 '--xray', str(native/'xray-peer')], stdout=log, stderr=subprocess.STDOUT)
+    dns = GuestDNS(adb, output)
     try:
         deadline = time.monotonic()+30
         while not (output/'fixture/ready.json').exists():
             if fixture.poll() is not None or time.monotonic()>deadline:
                 raise RuntimeError('Isolated fixture not ready')
             time.sleep(.2)
+        dns.start()
         subprocess.run([args.gradle, '--no-daemon', '--max-workers=2', '-p', str(ROOT/'pilot/android-app-vpn/probes'),
                         '-PfcProbeAssets='+str(output/'fixture/probe-assets'), 'assembleDebug'], check=True, timeout=300)
         app = ROOT/'clients/android/app/build/outputs/apk'
@@ -130,15 +194,23 @@ def main():
                 raise RuntimeError('Large-font visual/runtime fixture failed; see visual-ru-large.log')
         finally:
             run(adb+['shell', 'settings', 'put', 'system', 'font_scale', scale if scale != 'null' else '1.0'])
-        print(json.dumps(dict(api=run(adb+['shell','getprop','ro.build.version.sdk']).strip(), result='PASS',
-                              scope='screen/TCP only' if args.visual_only else 'real AWG/TCP/Auto; MESH owned TUN with REALITY substitute carrier')))
+        result = dict(api=run(adb+['shell','getprop','ro.build.version.sdk']).strip(), result='PASS',
+                      scope='screen/TCP only' if args.visual_only else 'real AWG/TCP/Auto; MESH owned TUN with REALITY substitute carrier')
     finally:
         original = sys.exc_info()[1]
+        cleanup_failure = None
         if original is not None:
             try:
                 failure_diagnostics(adb, output)
             except Exception as error:
                 original.add_note('ROUTING_DIAGNOSTIC_' + type(error).__name__)
+        try:
+            dns.close()
+        except Exception as error:
+            if original is not None:
+                original.add_note('DNS_CLEANUP_' + type(error).__name__)
+            else:
+                cleanup_failure = error
         if fixture.poll() is None:
             fixture.terminate()
             try:
@@ -146,6 +218,9 @@ def main():
             except subprocess.TimeoutExpired:
                 fixture.kill(); fixture.wait(timeout=5)
         log.close()
+        if cleanup_failure is not None:
+            raise cleanup_failure
+    print(json.dumps(result))
 
 
 if __name__ == '__main__':
