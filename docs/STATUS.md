@@ -1,5 +1,36 @@
 # Текущее состояние / Current state
 
+**28 November continuation of41f3c034 — local sudo read-only set completed; historical fields UNKNOWN.**
+Normal sudo ran in a separate local Ptyxis terminal, not a captured tool PTY or password argument.
+The SHA256-pinned, standard-library-only collector exited0 as uid0 in2.007s. It read the original
+protected inventory, stat/findmnt for exactly five FC references and the configured privileged
+systemd/cron launch/watch scope. No neighbor store/image search or production lifecycle action.
+Original inventory has207 unique12-character IDs, not full IDs; each corresponds uniquely to the
+accepted current207-object set. Every recorded name/image/restart/parent/normalized mapping/state
+matches, accounting for exactly14 authorized stops. It contains no commands, Config/HostConfig or
+filesystem identities. These historical fields and full historical IDs remain UNKNOWN, not inferred.
+Current full IDs/commands/configuration/bindings match before/after records for207; five FC backing
+identities are now verified/current, with matching filesystem/device and consumers, not historical
+equivalence. All3 FC remain healthy with unchanged StartedAt; all30 excluded/204 inactive stay so.
+Configured staging boundary:309 watch entries and252 unit/custom-launcher source records reviewed;
+root crontab directory empty, four active system path units outside staging, no configured staging
+reference or Docker mount overlap. Three optional launch paths are ENOENT, not backing-path failures.
+No protected path permissions, sudoers, restart policy, business data, vault, HA key or public B changed.
+Separate private successor readback SHA256
+`4c9852db7d3c1946438d2172a6fbf33920afb1dc99de5bbbc6654e9999349530`;
+independent isolated source-capsule replay is byte-identical. The accepted pending-root manifest
+remains immutable.6 new reader/collector checks PASS; no unchanged VM/B/Android or46-test rerun.
+All four CI on374f999f are now independently confirmed SUCCESS without dispatch.
+**Exact remaining decision:** whether the verified current full FC snapshot may serve as the
+successor deployment baseline while the unavailable historical fields remain UNKNOWN. Recommend
+that explicit scope, rather than fabricating historical PASS or searching indefinitely. The strict
+historical input gate is not closed by this observation; no network/package changes start in this
+iteration. After baseline resolution, the already-authorized engineering step remains isolated
+production-shaped FC-only network/package qualification, never neighbor recovery or production boot.
+[Root evidence, scope and exact remaining contract row](releases/2026-11-28-owner-shared-runtime-contract.md#authenticated-root-reconciliation-after41f3c034).
+
+## Previous FC-only preparation checkpoint (historical access status)
+
 **28 November continuation of32a47c87 — explicit FC-only input manifest prepared; root gate NOT closed.**
 `owner_runtime_contract.py` now requires an explicit CLI mode. The current mode consumes a reviewed,
 SHA256-pinned contract with exact FC IDs and immutable before/after/decision/evidence references;
@@ -20,8 +51,8 @@ historical equivalence; the pinned pending root receipt cannot become PASS by ch
 SUCCESS; downloaded artifact15279050028 confirms46 PASS/0 skips and all8 source/lock/workflow hashes.
 An isolated reader from `/`, using only the retained source capsule for code, reproduces the manifest
 byte-for-byte. Delivery index covers29 files; no production/private evidence is uploaded to CI.
-Automatic readiness46183285548 also SUCCESS; phase046183285527/Linux46183285528 remain in progress
-at this receipt, not claimed passed. The final live read-only check confirms all207 configurations,
+Automatic readiness46183285548 also SUCCESS; phase046183285527/Linux46183285528 were pending
+at that receipt and are now confirmed SUCCESS in the root follow-up. The final live read-only check confirms all207 configurations,
 bindings and StartedAt values unchanged, FC3 healthy and all30 excluded objects still inactive.
 No unchanged VM/B/Android acceptance is manually rerun. Production FC/Docker/host/data, vault,
 HA key and public B are unchanged. Legacy data-root/business/writable/shared paths are not cleanup

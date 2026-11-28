@@ -1,8 +1,98 @@
 # OWNER shared-runtime contract — 28 November 2026
 
-Current: [FC-only input contract after32a47c87](#fc-only-input-contract-after32a47c87).
+Current: [authenticated root reconciliation after41f3c034](#authenticated-root-reconciliation-after41f3c034).
 The earlier17-active matrix and reconstruction NEXT below are historical evidence, not the target
 selected by the owner's later instruction. No previous acceptance or failure evidence is discarded.
+
+## Authenticated root reconciliation after41f3c034
+
+Clean feature local/remote41f3c034 and newer clean main da94566a were preserved. Accepted FC-only
+contract `afd0f09f…` and manifest `2d44e40f…` remain byte-identical. No prior acceptance tests were
+repeated before root collection. Existing artifacts and indexes are not overwritten.
+
+### Local authentication and bounded execution
+
+The available interactive route was standalone Ptyxis with ordinary sudo on its own local tty.
+No password entered chat, tool PTY/stdin, command arguments, source, receipts or agent logs. No
+cross-terminal timestamp assumption, sudoers/NOPASSWD change or privileged-container bypass.
+The local wrapper verifies exact helper bytes before running standard-library-only Python with
+`-I -B`; the helper verifies the private request, contract and manifest pins. The helper never runs
+application scripts. Its only writes are new private evidence, not production/config/business state.
+
+Collector `scripts/fc_root_readonly.py` SHA256
+`b611d5b42e6d58a0b065f5c1d47e3de4f49edc70346faab3de0331eda08e4264`;
+request SHA256 `7791a97e5353528c36e00a674565b7a13171951b1a91258975847e6b308569f0`.
+Ordinary sudo execution: exit0, observed euid0, duration2.007s (collection time, not recovery budget).
+Private0700 session: `~/.local/share/fc-input-staging-20261128/fc-root-reconciliation-20261128`.
+All evidence files are0600. No further password entry or repeated root collection is required.
+
+### Actual checks and historical limitations
+
+| Check | Actual read-only result | Historical claim |
+| --- | --- | --- |
+| Protected original inventory | Read131830 bytes;207 unique short IDs each match one exact current ID; recorded names/images/restart/parent/normalized mappings/state all match | Full IDs, commands and full Config/HostConfig were not recorded: UNKNOWN |
+|14 authorized stops | Exactly the approved14 running-to-inactive transitions; all other original states agree |30 owner exclusions retained, including16 originally inactive; original190 preserved |
+| FC PostgreSQL backing | Current resolved dev/inode/mode/owner and filesystem device verified; exact consumer/mapping matches | Prior filesystem identity absent: UNKNOWN |
+| FC console-state backing | Same current checks PASS | Historical identity UNKNOWN |
+| FC publisher capture root | Same current checks PASS | Historical identity UNKNOWN |
+| FC console capture root | Same current checks PASS | Historical identity UNKNOWN |
+| FC pseudonym-alias reference | Same current checks PASS; file contents not read | Historical identity UNKNOWN |
+| Privileged configured launch/watch scope |309 entries plus252 unit/custom-launcher sources; root crontab directory empty; four active system path units outside staging; no configured staging reference or Docker mount overlap | Bounded configured-scope result, not proof about arbitrary daemon behavior |
+
+Original IDs are exactly12 characters, not64. Unique correspondence plus matching saved fields is
+reported as such, not full historical identity proof. Original data schema is
+`id/name/image/running/pid/parent/restart/mounts`; PID is volatile and is not a persistent identity.
+Current full IDs/commands/Config/HostConfig/mount/network/storage descriptors match accepted before,
+after, pre-root and post-root snapshots for all207. StartedAt values are unchanged across the audit;
+FC3 remains healthy,204 inactive and30 excluded. No substantial mismatch is observed in recorded
+fields; absent fields are an evidence limitation, not an invented deployed defect.
+
+The five current identities have stable before/after stat, successful findmnt and matching device
+numbers. They establish current inputs only; path equality does not recover missing historical
+dev/inode fields. No neighboring backing is reprobed. The old five missing test-object references
+remain untouched. Optional at-job spool, rc.local and root user-unit directory are ENOENT in this
+launch scope, not new FC backing ENOENT. Eight privileged drop-ins remain EACCES to the ordinary
+user but are fully read in the authenticated receipt; the reader uses those exact captured bytes.
+Custom launchers/admission sources are inspected, not executed; no business operation is performed.
+
+### Independent successor readback
+
+`scripts/fc_root_readback.py` is a separate offline reader, not the old pending-root manifest builder.
+It checks all282 root artifacts, contract/manifest/request/helper hashes, original/current object
+correspondence, all207 effective configurations,14 stops, five backing/consumer/device observations
+and staged launch-scope records. It refuses ambiguous prefix matches, changed recorded fields or
+unreviewed original schema instead of interpreting new fields as PASS.
+
+- Original inventory SHA256 `d9dbaa04a662fb74238db6eabec2f539cf850280d6cee652ae1625ad6b7b3061`.
+- Root observation SHA256 `f0b23ef73e584c1a0145a7ad4d0f6ed2ab5133537bcf066abb9050b2ef8d1ba2`.
+- `successor-readback-final.private.json`,45243 bytes, SHA256
+  `4c9852db7d3c1946438d2172a6fbf33920afb1dc99de5bbbc6654e9999349530`.
+- Isolated source-capsule invocation from `/`, Python `-I -B`, no checkout imports: byte-identical.
+  Proof SHA256 `a6d11bbe85fd24a7972505a2e8a482a70e18c290bb4ffb1fb8cca7d922e6d347`.
+-6 new targeted synthetic collector/reader checks PASS in0.13s after actual root execution; no
+  unchanged46-test, VM/B or Android acceptance rerun. No private data enters Git/CI.
+- All four previously started CI on374f999f now independently confirmed SUCCESS: phase046183285527,
+  Linux46183285528, readiness46183285548, FC-only preparation46183285689. No manual dispatch.
+
+**Exact unclosed contract row:** full historical inventory identity/configuration comparison. Its
+required full IDs/commands/full configuration/filesystem identities do not exist in that source.
+The successor readback derives `input_gate_closed=false` from those UNKNOWN categories; neither the
+old pending receipt nor its gate field is edited. Further sudo/stat/repeated tests cannot supply the
+missing historical fields. Current FC inputs themselves are available and verified.
+
+**Single next decision:** explicitly use the verified current full FC capture as the forward
+successor deployment baseline while retaining historical UNKNOWN (recommended), or keep exact
+historical-proof requirement unresolved. This does not reopen neighboring-project disposition or
+authorize production. No indefinite source search or new neighbor recovery mechanism is proposed.
+After that baseline resolution, continue already-authorized isolated FC-only two-bridge/loopback/
+offline support-IPC-collectors-timers package qualification without a new development permission.
+Network/AuthZ/package code is not changed while this exact gate remains open.
+
+No package, impact packet, backup or fleet recovery kit readiness is claimed. Production FC/common
+Docker/host/data/restart policies, vault/HA key/public B are unchanged. Accepted VM/B scope remains;
+separate B release gates, fleet encrypted kit/linked resume/custody/source-host-free restore and
+production reboot-startup remain open. Required outcome remains:
+«Подготовил VPS → указал IP, доступ и роли → запустил ввод → получил проверенный активный узел».
 
 ## FC-only input contract after32a47c87
 
@@ -92,7 +182,7 @@ only these preparation tests with synthetic inputs. Downloaded artifact152790500
 `3bd357feb4bf33f791a7adf38c263c624bd3fa153fe2d0f72365a51f0ea61d7c`, independently confirms46 PASS/
 0 skips and exact commit plus all8 source/lockfile/workflow hashes. No private inventory/config/data
 is uploaded. Automatic readiness46183285548 also finishes SUCCESS; phase046183285527 and
-Linux46183285528 are in progress at the final observation, not claimed passed. No manual dispatch
+Linux46183285528 were pending at that observation and are confirmed SUCCESS in the root follow-up. No manual dispatch
 or VM/B/Android qualification rerun is made; existing push workflows are not newly requested gates.
 
 The private8-file preparation source capsule matches committed bytes. An isolated Python reader

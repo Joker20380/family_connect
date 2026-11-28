@@ -2,6 +2,28 @@
 
 ## Current engineering priority / Текущий critical path
 
+Current continuation of41f3c034: the exact root read-only set has completed through ordinary sudo
+in a local terminal. Do not request another authentication or repeat old checks for status updates.
+All recorded original fields match, with207 unique short-ID correspondences and14 authorized stops;
+current full207 IDs/configuration/mappings match and all five FC backing identities are verified.
+Privileged configured staging launch/watch review is complete in its documented scope. No current
+object/configuration/backing mismatch was observed; no neighboring stores or missing images searched.
+The original131830-byte inventory has only12-character IDs and no command/full configuration or
+filesystem-identity fields. Those historical claims remain UNKNOWN. The separate reader derives
+`input_gate_closed=false` from these missing fields, not failed sudo or a missing current FC backing.
+**Single immediate NEXT: resolve the successor-baseline contract for the verified current FC capture,
+explicitly retaining the four historical UNKNOWN categories.** Recommended: use the verified current
+full snapshot as the forward FC-only baseline, without claiming exact historical equivalence or a
+backup. This is a baseline-evidence decision, not renewed neighbor disposition or production approval.
+Once resolved, continue the already-authorized isolated FC-only two-bridge/loopback/offline package
+qualification with exact images and support/IPC/collectors/timers. No new development-permission
+question is needed then. Do not start production migration/reboot or claim package/impact/kit readiness.
+The accepted pending-root contract/manifest and all older evidence remain immutable.6 new targeted
+reader checks PASS; accepted374f999f CI4/4 SUCCESS, no rerun. Accepted VM/B gates stay unchanged.
+[Authenticated root result](releases/2026-11-28-owner-shared-runtime-contract.md#authenticated-root-reconciliation-after41f3c034).
+
+### Previous FC-only preparation and owner decision (historical NEXTs)
+
 Current continuation of32a47c87: the offline builder accepts an explicit SHA256-pinned FC-only
 contract, not a Running/image-derived cohort. Fresh207-object metadata matches the bound before/after
 records, with14 authorized stops accounted for:3 exact FC active,204 inactive, all30 owner-excluded

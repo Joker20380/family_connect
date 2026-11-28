@@ -39,10 +39,32 @@ Only selected FC image chains are verified from the retained archive; extra root
 unselected, not loaded/enrolled/verified by that invocation. The default independent archive reader
 still requires an exact root set. Historical207/17/190 CLI replay requires `--historical-17-active`;
 omitting a mode is an error, not an implicit old target. Historical evidence is never overwritten.
-This reader consumes the **pending** root evidence, not a privileged qualification certificate.
+This preparation reader consumes the **pending** root evidence, not a privileged qualification certificate.
 Successful structural selection/current stat cannot close the root input gate; a substituted claimed
-PASS receipt requires separate review and is rejected. Original inventory reconciliation, the five
-FC references and privileged launch/watch coverage still need authenticated read-only evidence.
+PASS receipt requires separate review and is rejected. The subsequent authenticated read-only
+collection is separate; do not replace the pending receipt or edit its gate field.
+
+### Authenticated root observation, not historical field reconstruction
+
+`scripts/fc_root_readonly.py` accepts a SHA256-pinned private request bound to the accepted contract
+and manifest. Run it only via normal local sudo with a local terminal password prompt; never `sudo -S`,
+chat/argv password transport, sudoers edits or a privileged container workaround. The reviewed helper
+itself is hash-checked before execution. It creates only a new private evidence directory and files;
+it does not execute application scripts, read business contents, modify protected-path permissions,
+start/stop containers or use Docker root access. The supplied local wrapper is one-shot and refuses
+to overwrite evidence. Do not assume authentication in another terminal carries over.
+
+The28 November execution read all requested protected inputs. The independent
+`scripts/fc_root_readback.py` verifies evidence hashes, current full207-object configuration, the14
+authorized state transitions, recorded original fields, five current backing stat/findmnt identities,
+and configured staging mount/launch/watch boundaries. Source-capsule replay from `/` is identical.
+Original inventory contains207 short12-character IDs and compact name/image/restart/parent/mount/state
+records only. All uniquely correspond and match; full historical IDs, commands, full configuration
+and filesystem identities are **UNKNOWN**. No field is reconstructed from path names or count207.
+The strict historical comparison therefore remains open despite successful root access. Resolve an
+explicit current-capture successor baseline before the conditional network/package step, rather than
+requesting more sudo or treating a formal PASS as evidence. No renewed neighbor decision is needed.
+[Detailed receipt and limitations](../releases/2026-11-28-owner-shared-runtime-contract.md#authenticated-root-reconciliation-after41f3c034).
 
 ## Historical whole-set input gate (before the owner decision)
 
