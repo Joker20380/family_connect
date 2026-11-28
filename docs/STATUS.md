@@ -12,6 +12,8 @@ cannot be retried; plugin restart is not interpreted as an empty ledger. Both ne
 start. The generic Transition.step rule remains unchanged; only the pinned publisher phase resumes.
 99 focused checks pass. First native CI46203193068/e46bb848 strictly refuses initial bridge prestate;
 original artifact retained, fixture now records/pins only Engine-expanded empty IPAM defaults.
+Successor native reaches create but refuses a response-hook KeyError; exact synthetic shape diagnostics
+are added, with the refusal/artifact retained. No native PASS or VM run is claimed yet.
 Exact Engine29.1.3 successor CI and a capacity-qualified new VM operation
 are still required. No installation/package/VM acceptance follows from source preparation.
 **Single NEXT: qualify the finite protocol on exact Engine, then changed isolated VM resume/next boot.**

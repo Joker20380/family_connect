@@ -24,6 +24,14 @@ from control.publisher_resume import Publisher
 
 
 class Delayed(DomainAdmission):
+    def response(self, request):
+        try:
+            return super().response(request)
+        except Exception:
+            (self.journal.parent.parent / 'response-failure.json').write_text(json.dumps(
+                dict(keys=sorted(request), request=request, trace=traceback.format_exc()), indent=2))
+            raise
+
     def request(self, request):
         result = super().request(request)
         if result['Allow'] and request['RequestURI'].startswith('/containers/create') and (self.journal.parent / 'delay').exists():

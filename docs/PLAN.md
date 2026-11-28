@@ -7,9 +7,11 @@ uncertainty. Qualify the new narrow operation-bound AuthZ request ledger/fencing
 on exact Engine29.1.3, then a new isolated two-bridge FC operation and following normal boot. Do not
 weaken generic Transition.step, replay completed phases or reopen the original failed operation.
 Native controlled windows precede the full VM gate. Fresh measured capacity is about6.69GB on `/`
+and1.67GB on `/mnt/data`.
 The first native fixture strictly refused bridge defaults; retain failure and qualify the corrected
 synthetic prestate binding without changing the production network policy.
-and1.67GB on `/mnt/data`; another full disk copy does not fit. A new storage plan must independently
+The successor reaches create but refuses response-hook shape; diagnose before any acceptance.
+Another full disk copy does not fit. A new storage plan must independently
 prove preservation of accepted/failed disks and bound additional growth before boot. Full offline
 payload/export/packing is a separate open gate; no production intervention or old-cohort work.
 [Exact scope, proof and remaining gates](releases/2026-11-29-publisher-resume.md).

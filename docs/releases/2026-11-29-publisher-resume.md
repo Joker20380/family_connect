@@ -50,6 +50,11 @@ First native CI46203193068 on e46bb848 refuses at the initial bridge readback be
 The fixture now records requested/actual network prestate and pins Engine-expanded empty IPAM fields,
 while requiring original subnet/gateway values and refusing nonempty unexpected additions. The
 production bridge policy is not loosened; this is a synthetic-fixture correction, pending new CI.
+Successor native46203368418/eb32792a confirms the extra empty frontend IPRange field and passes that
+binding, then retains a create response-hook KeyError / PUBLISHER_DISPATCH_RESPONSE_UNKNOWN.
+Artifact15286956501 is preserved (SHA256 ea4cffa78f84f540949f4be5fe9fd19986f2f38ced6b9cf3de92cf872b89b8bf).
+The isolated fixture adds exact synthetic response-shape diagnostics before changing protocol checks;
+no response is marked DONE from a guessed field or a generic pending count.
 
 ## Capacity and remaining package boundary
 
