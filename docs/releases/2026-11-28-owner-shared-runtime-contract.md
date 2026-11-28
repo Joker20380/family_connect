@@ -1,7 +1,114 @@
 # OWNER shared-runtime contract — 28 November 2026
 
-Current continuation from2ea85528: see [bounded reconstruction result](#bounded-reconstruction-result-after2ea85528).
-The initial checkpoint below remains evidence; its former open-ended reconstruction NEXT is superseded.
+Current: [explicit owner decision and bounded stop](#owner-decision-and-bounded-stop-afterd8f73dcd).
+The earlier17-active matrix and reconstruction NEXT below are historical evidence, not the target
+selected by the owner's later instruction. No previous acceptance or failure evidence is discarded.
+
+## Owner decision and bounded stop afterd8f73dcd
+
+Started with clean local/remote feature HEADd8f73dcde1a0d323593789deade86a9101ca775c and clean
+main da94566acb770dc758a1e057f02bfef784585a75. Newer main is preserved without merge/reset.
+Participant decoding from saved Config/Labels, commands, compose origin and static candidate sources
+shows N01–N14 belong to one neighboring project, not13 unidentified independent projects. Its names,
+service purposes, dependencies, effects of inactivity and input limitations are retained privately,
+not published as infrastructure/configuration in Git. N08 implementation/payload semantics remain
+UNKNOWN; a notifier label/shared environment is not implementation proof. All13 configured DB
+connections match N14's alias/database/user without exposing their values. The old N09 dependency
+also references an already-stopped model service; activating its worker alone would not restore it.
+
+The owner then explicitly declared the **entire neighboring project unneeded and ordered it stopped**.
+This later instruction includes N14 separately from the workers and supersedes the earlier no-stop
+restriction only for this project. No repeated owner target-state question is outstanding.
+Disposition: **owner-approved inactive, preserve available data and metadata, no automatic enrollment
+in the future runtime, no further neighbor repair/reconstruction**. This is not disposal or a claim
+of future recoverability. Missing historical binds, N08 source, N10–N13 image and protected backing
+remain retained limitations if an independently authorized future restoration is ever requested.
+
+### Executed operation and readback
+
+- Checked all207 exact IDs against the accessible saved inventory, then exact Config/HostConfig,
+  effective command, image/Storage and normalized mounts before acting. No count-only substitution.
+- Selected only the existing compose project and exactly the14 active N01–N14 IDs;30 total project
+  objects were identified,16 already stopped. Private prestate and the owner's instruction were
+  persisted before mutation. No `compose down`, restart-policy update, script execution or prune.
+- Ordinary Docker stop of13 workers first, verified non-running/non-restarting, then stop of N14.
+  Command timeouts were bounded; PostgreSQL exits0. Total stop plus immediate verification0.777s.
+  This is **not** downtime/recovery timing, reboot qualification or a runtime-space measurement.
+- All30 project containers are stopped. The original190 remain stopped; current total is204 stopped
+  and3 healthy/running FC. All207 IDs and configuration/mount/storage/restart values are preserved.
+  No business paths are restored/deleted or permissions changed; normal database shutdown is not
+  a byte-identity/backup claim. No automatic rollback/restart of the unwanted project is performed.
+- Delayed readback also confirms all30 remain stopped, FC3 stays healthy with unchanged StartedAt,
+  and all207 IDs/configuration/mount/storage/restart values remain unchanged. No reboot is attempted.
+
+Private0700 evidence extends, without overwriting the earlier delivery index:
+`~/.local/share/fc-input-staging-20261128/owner-decision-20261128`.
+It contains before/after inspect, separate worker/database stop receipts, authorization/disposition,
+human decision table,17-row evidence mapping, complete48-reference consumer matrix, pending root
+scope and terminal CI observations. Raw configuration/secret values stay private. Exact original
+190 metadata/data-reference dispositions remain intact;14 new inactive rows are accounted for by
+the before/after IDs and explicit decision, not silently added to an “archived data” claim.
+The new `index.private.json` covers14 artifacts; SHA256
+`1ee89bba9fd032d55ffea5abaeaff2b9dd200dc993487c45cc3894275037da72`.
+An independent isolated-Python reader from `/` verifies all48 complete consumer sets against207
+saved IDs, original190 plus newly stopped14 dispositions, every referenced candidate's bytes/hash
+and exacte5221793 CI conclusions. Original delivery index remains unchanged. No private artifact
+is added to Git; this documentation pass uses link/whitespace checks, not a new runtime qualification.
+
+### Backing references attributed to consumers
+
+Counts below are unique references **per group and overlap**; the global count remains48 =30 verified
+current identities +13 EACCES +5 ENOENT. These are saved filesystem observations, not a new root audit.
+
+| Consumers at original inventory | Verified current | EACCES | ENOENT | Meaning |
+| --- | --- | --- | --- | --- |
+| Selected FC3 | 2 | 5 | 0 | Two current binds; PG/state volumes, two gate roots and alias reference still protected |
+| N01–N13 | 2 | 0 | 0 | The same two empty source directories shared by all13 and14 originally stopped objects |
+| N14 | 0 | 1 | 0 | Separate protected PostgreSQL backing; now explicitly stopped, not archived |
+| Original190 stopped | 30 | 9 | 5 | Includes references shared with selected FC and neighbor workers |
+
+Shared references are fully enumerated with every exact consuming container ID privately. Both
+verified FC references and two of its protected references also have retained stopped consumers.
+The5 ENOENT references are a previous GUI-auth file (19 stopped emulator consumers), a temporary
+build cache (39 stopped test/build consumers), and a three-reference fixture tree (one stopped test
+container). They affect59 distinct originally stopped FC test/emulator objects, **not selected FC3
+or N14**. They are still blockers to their exact old launch, not automatically repaired or discarded.
+An inaccessible PG mountpoint still does not prove the underlying business-data identity or presence.
+
+### Root read-only result and exact remainder
+
+Normal noninteractive sudo remains unavailable. **Zero privileged operations completed**: protected
+original inventory and13 protected references remain unverified; privileged staging launch/watch
+inspection remains incomplete. The exact missing-image lookup in the installed store was **not
+performed due to access**, not a completed negative search. With the owner's stop/no-more-work
+decision, that neighbor lookup is closed as an access-limited retained fact, not a new active NEXT.
+No permission change, privileged-container bypass or empty replacement volume is attempted.
+
+The prepared remaining FC read-only scope is:
+1. Read/hash the original root0600 inventory and compare all exact IDs, commands and normalized
+   volume/bind mappings to the staged before/after records, accounting for the14 authorized stops.
+2. Resolve/stat/findmnt the **five FC references**: existing PostgreSQL volume, existing console-state
+   volume, publisher and console capture roots, and console pseudonym-alias reference. No business
+   bytes, secret values, permissions or data mappings are modified.
+3. Finish privileged launch/watch coverage for the isolated staging, including root cron references
+   and effective custom launcher scopes. A partial unprivileged scan is not an exhaustive PASS.
+
+This needs normal local authentication, never a password in chat. The full48 consumer list preserves
+the other unresolved references without making repair/recovery of the unneeded project a VPN task.
+**Single NEXT: this authenticated FC input/backing and staging-boundary reconciliation.** The future
+active package contract is FC3 with the inactive objects/data preserved. The installer, independent
+offline/package reader, production-shaped bridge/API/recovery, disk/retention and impact gates remain
+unqualified; neither installation package, production impact packet nor fleet kit is ready.
+
+### CI and unchanged acceptance
+
+GitHub terminal readback on exacte522179371e7ff4ac61e753238b919fe963dc7eb confirms:
+phase046176465176 SUCCESS, Linux46176465175 SUCCESS, readiness46176465164 SUCCESS.
+No rerun/dispatch is made. Its83 focused local PASS remain the tested preparation source; this pass
+changes documentation/private receipts only, not preparation/runtime code. No costly VM/Android
+qualification is repeated. Accepted VM/B remains valid; B stays off, with its separate release gates.
+Shared-runtime migration/reboot, owner application/vault/HA key, fleet encrypted kit/custody/linked
+resume/source-host-free restore and mandatory verified-active-node onboarding are not advanced by stop.
 
 ## Outcome: preparation checkpoint, NOT an installation acceptance
 
@@ -311,11 +418,12 @@ does not change that tested code. `delivery-index.private.json` inventories395 p
 SHA256 `a57cefb31c903de80db8f2b74ffc2f030d2b64ac7b4f8f9afc4666e3f7275bf2`.
 At the final read, all three2ea85528 workflow conclusions are confirmed SUCCESS. For8e0bc1b8,
 readiness46174685043 and Linux46174685164 succeed; phase046174685149 is still in progress.
-For e5221793, Linux46176465175, phase046176465176 and readiness46176465164 are in progress.
-These new runs are not represented as passed. Full exact observations are in the indexed private
+For e5221793, Linux46176465175, phase046176465176 and readiness46176465164 were then in progress;
+the later terminal readback above confirms all three SUCCESS without replacing this historical receipt.
+Full exact observations are in the indexed private
 `ci-final-observation.private.json`; no expensive acceptance test is manually redispatched.
 
-**Single NEXT: close the owner-approved N01–N13 target-state/input contract**, using the named root
+**Former NEXT, superseded by the owner decision above: close the N01–N13 target-state/input contract**, using the named root
 read-only reconciliation and this finite evidence, rather than continuing unbounded search.
 The remaining owner question is what future state those participants must have. Reviewable options:
 

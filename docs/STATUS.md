@@ -1,6 +1,30 @@
 # Текущее состояние / Current state
 
-**28 November continuation of2ea85528 — bounded reconstruction complete, input contract still BLOCKED.**
+**28 November owner decision afterd8f73dcd — complete neighboring project stopped, FC unchanged.**
+After the private participant decoding, the owner explicitly declared the entire neighboring project
+unneeded and ordered it stopped, including its separate N14 PostgreSQL. All30 project containers
+are now stopped:14 stopped in this operation,16 were already stopped and untouched. N01–N14 are
+owner-approved inactive with data/metadata retained, not automatic participants in the future runtime.
+No further neighbor reconstruction, repair, image search or recovery mechanism is in the VPN NEXT.
+Exact207 IDs, Config/HostConfig, commands, image/storage and mount mappings remain unchanged;
+original190 stopped objects remain stopped. Current total:3 running/healthy FC,204 stopped.
+Workers stopped before N14; PostgreSQL exit0, total command/readback interval0.777s (not recovery).
+No data deletion, bind restoration, restart-policy change, FC stop/reboot or runtime migration.
+All48 backing references now have complete consumer attribution privately: FC2 verified/5 EACCES;
+N01–N13 share2 verified empty source directories; N14 has1 EACCES; original190 use30 verified,
+9 EACCES,5 ENOENT (groups overlap). All5 ENOENT belong only to stopped FC test/emulator objects,
+not selected FC3 or N14. Protected backing still needs identity proof; data archives are not claimed.
+Root authentication remains unavailable: original inventory, protected identities and privileged
+staging watch/launch audit are unfinished; installed-store lookup was NOT performed, not “absent”.
+Exacte5221793 phase046176465176, Linux46176465175, readiness46176465164 all confirmed SUCCESS.
+No code or accepted VM/B qualification changes; public B stays off and separate release gates remain.
+**Single NEXT: authenticated read-only FC input/backing and staging-boundary reconciliation**:
+original207 inventory, five protected FC references and privileged launch/watch scope. Neighbor
+inputs are retained limitations, not blockers requiring repair of the now-unneeded applications.
+Installation package, production impact packet, retention and fleet kit remain NOT READY.
+See [owner decision and bounded stop](releases/2026-11-28-owner-shared-runtime-contract.md#owner-decision-and-bounded-stop-afterd8f73dcd).
+
+**Historical28 November continuation of2ea85528 — bounded reconstruction complete, input contract then BLOCKED.**
 Private non-activating staging durably preserves the614546432-byte partial image export with exact
 bytes/hash, fsync and independent six-root/config/layer verification. A59-commit authenticated source
 candidate and193-file capsule plus435 image-layer file candidates are preserved; an independent
@@ -12,9 +36,9 @@ Of48 unique backing references:30 current identities verified,13 EACCES,5 ENOENT
 inventory and historical backing reconciliation require local sudo authentication.83 focused checks
 pass; all three previously started2ea85528 CI workflows finish successfully. Accepted VM/B unchanged.
 The83 local checks match committed sourcee522179371e7ff4ac61e753238b919fe963dc7eb byte-for-byte.
-Latest CI observation:8e0bc1b8 Linux/readiness SUCCESS, phase0 pending; e5221793 three workflows
-in progress, not yet CI acceptance. Private delivery index/CI receipts retain the exact observations.
-Single NEXT: close the owner-approved N01–N13 target-state/input contract using this bounded matrix
+At that handoff:8e0bc1b8 Linux/readiness SUCCESS, phase0 pending; e5221793 three workflows
+were in progress. Terminale5221793 SUCCESS is recorded above; original receipts remain unchanged.
+Former NEXT (superseded by the explicit owner decision): close the N01–N13 target-state/input contract using this bounded matrix
 and the named root read-only operations, not more unbounded searching or neighbor repair. No full
 installation package, production impact packet, retention qualification or fleet kit acceptance.
 See [reconstruction results and owner decision](releases/2026-11-28-owner-shared-runtime-contract.md#bounded-reconstruction-result-after2ea85528).

@@ -2,25 +2,28 @@
 
 ## Current engineering priority / Текущий critical path
 
-Current28 November continuation of2ea85528: bounded input reconstruction is complete in private
-non-activating staging, not an installer. Six image roots for13 workloads are durably verified;
-12 neighbor script inputs have candidates, none has historical bind provenance. N08's exact script
-is absent from the checked sources; N10–N13 still lack their exact image. The authenticated source
-history/capsule is a candidate, not a retroactive deployment pin. Current207 IDs and all190 stopped
-IDs match the accessible snapshot; original root0600 inventory remains EACCES. Current backing
-readbacks:30 verified/13 EACCES/5 ENOENT across48 unique references. No empty replacements.
-**Single main NEXT: close the owner-approved N01–N13 target-state/input contract** from the
-[staged matrix and explicit alternatives](releases/2026-11-28-owner-shared-runtime-contract.md#bounded-reconstruction-result-after2ea85528),
-including the listed authenticated root read-only reconciliation. Original-deployment recovery,
-explicit inactivity with retained data, or separately qualified FC placement needs an owner decision;
-none is chosen automatically. Stop the unbounded input search here.83 focused checks PASS; the three
-already-started2ea85528 workflows are successful. Gate.drain, UNKNOWN and accepted bindings stay strict.
-Final preparation sourcee5221793 has83 exact-source local PASS; its automatic CI is still pending
-at handoff (not an additional implementation NEXT or a reason to repeat VM/Android acceptance).
-No live bind restoration, neighbor execution/repair, runtime redesign, AuthZ expansion, full-set
-enrollment, retention work or production scope request follows. The remaining finite package and
-full-set VM/disk/impact gates follow only after this contract closes. Acceptedc39d5096 B and VM
-results remain accepted; historical failures are not new NEXTs.
+Current28 November owner decision afterd8f73dcd: the entire neighboring project, explicitly including
+N14 PostgreSQL, is not needed and is stopped. All30 project containers are inactive:14 stopped now,
+16 already stopped. Preserve data, metadata and existing restart policies; no deletion, repair,
+further image/source search or automatic future enrollment. This explicit later instruction authorizes
+only that bounded stop, not FC/common-runtime stop, reboot, migration or cleanup. Original207 IDs
+and190 stopped dispositions remain; current inventory is3 healthy FC plus204 stopped objects.
+The [private decision matrix and stop receipt](releases/2026-11-28-owner-shared-runtime-contract.md#owner-decision-and-bounded-stop-afterd8f73dcd)
+close the owner target-state choice. Do not ask the owner to choose N01–N13 again or infer recoverability.
+**Single main NEXT: authenticated read-only FC input/backing and staging-boundary reconciliation**:
+read the original root0600 inventory, compare exact IDs/commands/normalized mappings, resolve/stat
+the five protected FC backing references and finish privileged launch/watch inspection. Sudo currently
+requires normal local authentication. Do not bypass it or request a password in chat. The13 earlier
+EACCES results remain evidence; neighbor recovery checks and missing-image lookup are no longer NEXT.
+All48 references are attributed to every consumer. The5 ENOENT references are only in original stopped
+FC test/emulator objects, not selected FC3/N14; missing business identity is not silently replaced.
+The future active contract is FC3, with inactive objects/data preserved, not restoration of17 healthy
+applications. Finite production-shaped package/VM/disk/impact gates remain after the read-only input
+gate; none is accepted now. No AuthZ/network/enrollment/retention changes in this pass.
+Final preparation sourcee5221793 retains83 exact-source local PASS; phase046176465176,
+Linux46176465175 and readiness46176465164 are independently confirmed SUCCESS without reruns.
+Acceptedc39d5096 B/VM, Gate.drain, UNKNOWN and bindings remain strict. Public B stays off; its separate
+release gates, fleet capture/encrypted kit/custody/source-host-free restore and onboarding remain open.
 
 Current28 November: automatic APPLICATION recovery is qualified in the disposable VM: NEW native
 support authority/IPC, exact offline images, preserved external business paths, login/pages and

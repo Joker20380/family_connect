@@ -1,13 +1,28 @@
 # Initial Docker generation transition — VM qualified / production NOT AUTHORIZED
 
-## Current whole-set input gate (28 November follow-up)
+## Current owner-selected input gate (28 November later decision)
+
+The owner explicitly ordered the complete neighboring project stopped as unneeded, including N14.
+The bounded stop is complete:14 newly stopped,16 previously stopped, all30 retained; FC3 stays healthy.
+The active future contract is FC3, not17 healthy applications. Do not auto-enroll, restart, repair or
+delete N01–N14 or the other retained project containers. Existing `unless-stopped` policies are
+unchanged; this was an explicit manual stop, not a new boot/enrollment mechanism or reboot test.
+Original190 stopped objects and their limitations remain; current stopped count is204. Data left in
+place and preserved metadata are not a recovery archive. The earlier missing neighbor inputs are
+retained limitations, not instructions to resume their search or reconstruction.
+See [decision, verification and exact remaining FC input gate](../releases/2026-11-28-owner-shared-runtime-contract.md#owner-decision-and-bounded-stop-afterd8f73dcd).
+Root inventory/FC backing and privileged staging-boundary checks still require normal authentication.
+No common-runtime/FC stop, migration, reboot, AuthZ/network expansion or cleanup is authorized.
+
+## Historical whole-set input gate (before the owner decision)
 
 The [finite17/190 contract report](../releases/2026-11-28-owner-shared-runtime-contract.md) records a
 new read-only blocker before enrollment:13 neighboring processes selected by Docker `Running` are
 actually restarting with exit2/missing bind scripts; four lack their exact image. Do not equate the
 unchanged17-count with17 ready applications. The private matrix and separate OCI reader verify six
 available roots, not an installation package. Reconcile original root-owned inventory/backing data
-and recover the unchanged missing inputs first. No actual neighbor repair, common stop, VM full-set
+and recover the unchanged missing inputs first was the former17-active gate, now superseded above.
+No actual neighbor repair, common stop, VM full-set
 enrollment, interlock migration, cleanup or production scope request is authorized by this result.
 The accepted FC application recipe and B technical acceptance below remain valid in their scope.
 
