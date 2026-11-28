@@ -62,6 +62,10 @@ def prepare(root):
                     plugin_socket='/run/docker/plugins/' + plugin + '.sock', pidfile=blueprint['pidfile'],
                     protected=blueprint['protected'], sources={**blueprint['sources'],
                     str(root / 'blueprint.json'): digest(root / 'blueprint.json')})
+        if 'bridges' in blueprint:
+            from control.capture_docker_network import Bridges
+            Bridges(blueprint['bridges'])
+            plan['bridges'] = blueprint['bridges']
         if not (selected / 'plan.json').exists():
             require(not data.exists(), 'BOOT_UNPLANNED_RUNTIME_DATA')
         publish(configuration, config)

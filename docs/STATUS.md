@@ -1,5 +1,33 @@
 # Текущее состояние / Current state
 
+**28 November afterca5db16d — independent two-bridge VM reached a new bounded resume refusal.**
+Cleanup checkpointca5db16dd47c38a53e9359239f723fc53aa8d6c4 is pushed/remote-verified; all four CI
+SUCCESS: input46195923773, phase046195923788, Linux46195923797, readiness46195923827.
+Full independent24GiB VM allocation+2GiB preparation reserve+32MiB bounded observations requires
+27955036160 bytes versus32095416320 available on `/`; PASS for disk/isolated network operation,
+NOT a measured whole offline-package export/packing peak. New disk has no backing chain and
+qemu-img compare matches the protected source. Existing archives are used in place; no image download.
+The new lab runs with QEMU outbound restriction; static lab routing fixes network-online/SSH startup
+without opening external access. Production OWNER/common Docker/FC and accepted original VM stay unchanged.
+New opt-in AuthZ supports only exact two-bridge creation and protected/enrolled FC connect. Unknown
+network mutations, foreign containers/options and closed admission are refused; no general allow-all.
+In the independent VM: both bridges, PostgreSQL5432/preserved data, new support authority/IPC,
+console two-network membership and127.0.0.1:8765→8000/login/four pages are observed. No inactive enrollment.
+At114.420s the controller is killed after console acceptance; it had already written publisher intent.
+Replacement reaches **COLD_EFFECT_OUTCOME_UNKNOWN** at130.959s: publisher is absent, no completion
+receipt exists. Four accepted effects remain byte-identical; UNKNOWN is retained, not replayed/waived.
+Independent failure readback/archive and the entire stopped new VM disk are preserved. There is no
+whole-set readiness time, following-boot acceptance, complete offline package or impact packet PASS.
+**Single NEXT: resolve the finite publisher-enrollment intent/effect continuation boundary in isolation,
+preserving strict UNKNOWN and completed receipts, then repeat the changed bridge resume/next-boot gate.**
+Native dependency inventory is measured, but complete offline payload closure/packing peak is still open.
+Local targeted checks include a retained host-load2s historical207-census deadline failure; the limit
+is not relaxed.103/105 passed in that run; both failed census cases pass on the same source after
+stopping only the disposable VM (2/2,2.59s). Exact network-source CI remains pending push here.
+[Measured continuation and new blocker](releases/2026-11-28-owner-shared-runtime-contract.md#two-bridge-continuation-afterca5db16d).
+
+## Completed cleanup and successor contract
+
 **28 November after52654ac1 — authorized local MicroTrader cleanup completed.**
 Fresh207-object inventory and ordinary local sudo measurements precede removal. Exactly30 inactive
 MicroTrader containers, two exclusive volumes (including N14 PostgreSQL), five unshared available

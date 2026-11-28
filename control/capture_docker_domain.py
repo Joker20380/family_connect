@@ -38,6 +38,8 @@ class DomainAdmission(Admission):
         if path == '/containers/create':
             self.enrolled(body.get('HostConfig', {}))
         else:
+            if path.startswith('/networks/') and path.endswith('/connect'):
+                self.enrolled(self.scope.engine.get('/containers/' + body['Container'] + '/json')['HostConfig'])
             found = re.fullmatch(r'/containers/([^/]+)(?:/(.*))?', path)
             if found:
                 self.enrolled(self.scope.engine.get('/containers/' + found[1] + '/json')['HostConfig'])

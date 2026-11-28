@@ -149,7 +149,7 @@ def request_key(request):
 
 
 class Admission:
-    def __init__(self, engine, paths, pidfile, journal, *, config=None, plugin=None):
+    def __init__(self, engine, paths, pidfile, journal, *, config=None, plugin=None, bridges=None):
         self.scope, self.pidfile, self.journal = Scope(engine, paths), Path(pidfile), Path(journal)
         self.journal.mkdir(mode=0o700, exist_ok=False)
         self.generation = self.daemon()
@@ -160,6 +160,10 @@ class Admission:
         if self.config is not None:
             self.scope.control_paths.append(self.config)
         self.plugin, self.watch, self.released = plugin, None, None
+        self.bridges = None
+        if bridges is not None:
+            from control.capture_docker_network import Bridges
+            self.bridges = Bridges(bridges)
         self.lease = os.urandom(32).hex()
         record(self.journal, 'started', dict(generation=self.generation, resource_admission_only=True))
 
@@ -216,6 +220,14 @@ class Admission:
             return False
         if path == '/containers/create':
             return self.scope.create(json.loads(base64.b64decode(request.get('RequestBody') or '', validate=True)))
+        if path.startswith('/networks/'):
+            require(self.bridges is not None and method == 'POST', 'DOCKER_NETWORK_OPERATION_UNSUPPORTED')
+            body = json.loads(base64.b64decode(request.get('RequestBody') or '', validate=True))
+            if path == '/networks/create':
+                return self.bridges.create(body)
+            found = re.fullmatch(r'/networks/([^/]+)/connect', path)
+            require(found is not None, 'DOCKER_NETWORK_OPERATION_UNSUPPORTED')
+            return self.bridges.connect(self.scope, found[1], body)
         found = re.fullmatch(r'/containers/([^/]+)(?:/(.*))?', path)
         if found:
             return self.scope.container(found[1])

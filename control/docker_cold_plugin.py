@@ -34,7 +34,8 @@ def main():
     def factory():
         transition.guard()
         return DomainAdmission(Engine(plan['socket']), plan['protected'], plan['pidfile'],
-            args.root / 'admission', config=plan['configuration'], plugin=plan['plugin'], parent=plan['parent'])
+            args.root / 'admission', config=plan['configuration'], plugin=plan['plugin'], parent=plan['parent'],
+            bridges=plan.get('bridges'))
     with Server(plan['plugin_socket'], Handler) as server:
         server.admission = LazyAdmission(factory)
         server.serve_forever(poll_interval=.1)

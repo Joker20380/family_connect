@@ -123,3 +123,25 @@ def test_binding_refusals_precede_runtime(blueprint, monkeypatch, damage):
     with pytest.raises(ValueError, match=reason):
         coordinator.prepare(blueprint)
     assert not list(blueprint.glob('boots/*/prepared.json'))
+
+
+def test_explicit_bridge_pair_is_bound_into_new_plan(blueprint):
+    from test_capture_docker_network import specifications
+    path = blueprint / 'blueprint.json'
+    value = json.loads(path.read_bytes())
+    value['bridges'] = specifications()
+    path.write_text(json.dumps(value))
+    selected = coordinator.prepare(blueprint)
+    assert json.loads((selected / 'plan.json').read_bytes())['bridges'] == value['bridges']
+
+
+def test_unpinned_network_driver_cannot_open_runtime(blueprint):
+    from test_capture_docker_network import specifications
+    path = blueprint / 'blueprint.json'
+    value = json.loads(path.read_bytes())
+    value['bridges'] = specifications()
+    value['bridges'][0]['Driver'] = 'overlay'
+    path.write_text(json.dumps(value))
+    with pytest.raises(ValueError, match='DOCKER_BRIDGE_SPECIFICATION'):
+        coordinator.prepare(blueprint)
+    assert not list(blueprint.glob('boots/*/prepared.json'))

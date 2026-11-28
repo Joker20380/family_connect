@@ -2,6 +2,24 @@
 
 ## Current engineering priority / Текущий critical path
 
+Current afterca5db16d: authorized cleanup and exact177/3/174 successor are complete; cleanup CI4/4
+SUCCESS. Independent full-allocation lab disk passes27955036160-byte preflight on `/`, includes no
+backing dependency, and compares equal to the accepted source before isolated boot. This is not the
+complete offline export/temporary-packing budget. Production/accepted original VM remain untouched.
+Concrete two-bridge AuthZ/create/connect source and isolated application adapter now reach PostgreSQL,
+fresh support authority/IPC and console loopback/login/pages. The interrupted controller wrote a
+publisher intent before it was killed after console acceptance; no publisher exists and replacement
+correctly preserves COLD_EFFECT_OUTCOME_UNKNOWN. This is fresh evidence, not a historical reopened task.
+**Single NEXT: close the narrow publisher-enrollment intent/effect continuation contract in the
+two-bridge lab without replaying completed effects or clearing UNKNOWN; requalify that changed
+resume boundary and following boot.** Preserve the new failed VM generation/disk and accepted four
+receipts. Do not substitute a timing-only green retry or the old host-network PASS. Then finish the
+offline dependency/package reader and its measured export/packing preflight. No MicroTrader work,
+production reboot/migration, vault/HA-key/B change, broad retention or old17-active package is queued.
+[New measured refusal](releases/2026-11-28-owner-shared-runtime-contract.md#two-bridge-continuation-afterca5db16d).
+
+### Completed authorized cleanup
+
 Current after52654ac1: explicit owner authorization supersedes preserve-only policy for **local
 MicroTrader only**. Addressed cleanup is complete:30 containers/two exclusive volumes/five images,
 empty local project/bind directories and two unused pip HTTP caches. No extra disposable Docker

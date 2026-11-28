@@ -31,11 +31,25 @@ def main():
         assert row['State']['Running'] and row['Image'] == entry['spec']['Image'], 'READER_IMAGE'
         assert row['HostConfig']['Binds'] == entry['spec']['HostConfig']['Binds'], 'READER_BIND_BYTES'
         assert row['HostConfig']['CgroupParent'] == 'fccold.slice', 'READER_DOMAIN'
+        if 'bridges' in deployment:
+            assert row['HostConfig']['RestartPolicy']['Name'] == 'no', 'READER_RESTART_CONTRACT'
+            assert set(row['NetworkSettings']['Networks']) == set(entry['networks']), 'READER_NETWORK_SET'
+            assert row['HostConfig']['PortBindings'] == entry['spec']['HostConfig'].get('PortBindings', {}), 'READER_PORT_CONFIG'
+            for expected in deployment['bridges']:
+                if expected['Name'] not in entry['networks']:
+                    continue
+                actual, = json.loads(run(*docker, 'network', 'inspect', expected['Name']))
+                assert actual['Id'] == row['NetworkSettings']['Networks'][expected['Name']]['NetworkID'], 'READER_NETWORK_ID'
+                for field in ('Driver', 'Internal', 'EnableIPv6', 'Attachable', 'Ingress'):
+                    assert actual[field] == expected[field], 'READER_NETWORK_SHAPE'
+                assert actual['IPAM']['Config'] == expected['IPAM']['Config'], 'READER_NETWORK_IPAM'
+            if phase == 'console':
+                assert row['NetworkSettings']['Ports']['8000/tcp'] == [dict(HostIp='127.0.0.1', HostPort='8765')], 'READER_LOOPBACK_PORT'
         assert Path('/proc/' + str(row['State']['Pid']) + '/cgroup').read_text().strip() == (
             '0::/fccold.slice/docker-' + row['Id'] + '.scope'), 'READER_PHYSICAL_DOMAIN'
         containers[phase] = dict(id=row['Id'], image=row['Image'])
     seed = json.loads(Path('/var/lib/fc-boot2-vm/seed-intent.json').read_bytes())['token']
-    assert run(*docker, 'exec', 'boot-postgres', 'psql', '-p', '15433', '-U', 'postgres', '-Atc',
+    assert run(*docker, 'exec', 'boot-postgres', 'psql', '-p', str(deployment.get('postgres_port', 15433)), '-U', 'postgres', '-Atc',
                'SELECT value FROM cold_preservation WHERE id=1') == seed, 'READER_PG_PRESERVATION'
     native = Path('/var/lib/fc-boot2-vm/business/application/local/synthetic/registry.sqlite3')
     with sqlite3.connect(native.as_uri() + '?mode=ro', uri=True) as connection:
@@ -76,6 +90,8 @@ def main():
         assert run('systemctl', 'is-enabled', name + '.timer') == 'enabled'
         assert run('systemctl', 'show', name + '.timer', '--value', '-p', 'SubState') == 'waiting'
         assert run('systemctl', 'show', name + '.service', '--value', '-p', 'Result') == 'success'
+    if 'bridges' in deployment:
+        assert set(run(*docker, 'ps', '-aq', '--no-trunc').splitlines()) == {row['id'] for row in containers.values()}, 'READER_NO_INACTIVE_ENROLLMENT'
     print(json.dumps(dict(schema=1, boot=boot, images=containers, preservation=preservation,
                           support=support, sealed_business=True, login_pages=True, timers=True, capture_lease=None)))
 

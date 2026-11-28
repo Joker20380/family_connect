@@ -1,5 +1,23 @@
 # Initial Docker generation transition — prior host-network VM qualified / current package NOT QUALIFIED
 
+## Isolated bridge candidate — not a production recipe
+
+The optional blueprint `bridges` binds exactly two explicit local bridge specifications into the
+immutable per-boot plan. Default policy still refuses network mutations. The opt-in candidate allows
+only exact create and connect of a resource-selected container satisfying the FC parent/restart
+contract. Connect performs bounded Engine inspections (at most three3s reads including enrollment);
+each response is bounded4MiB. Both operations participate in pending admission/drain and are refused
+when closed. Disconnect/delete/prune, unpinned networks, driver options and foreign resources are
+unsupported. There is no policy deployment on OWNER.
+
+The independent, fully allocated lab reproduces two bridges and actual loopback8765→8000, not host
+networking. PostgreSQL5432, persistent identities, fresh support authority/IPC and console login/pages
+were observed. Interrupted replacement after accepted console leaves publisher intent without a
+publisher/completion; COLD_EFFECT_OUTCOME_UNKNOWN remains terminal. No automatic retry/receipt
+deletion is authorized. Resolve that finite boundary before claiming full application recovery or
+the next ordinary boot. Preserve original and failed lab disks; the current candidate is not a
+complete offline installer, fleet kit or production impact/recovery packet.
+
 ## Current owner-selected input gate (28 November later decision)
 
 The latest explicit owner authorization has now removed **local MicroTrader**, including all30

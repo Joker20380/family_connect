@@ -1,9 +1,88 @@
 # OWNER shared-runtime contract — 28 November 2026
 
-Current: [authorized local cleanup after52654ac1](#authorized-local-cleanup-after52654ac1),
+Current: [two-bridge continuation afterca5db16d](#two-bridge-continuation-afterca5db16d),
 using the [accepted current baseline afterbc01ca47](#accepted-current-baseline-afterbc01ca47).
 The earlier17-active matrix and reconstruction NEXT below are historical evidence, not the target
 selected by the owner's later instruction. No previous acceptance or failure evidence is discarded.
+
+## Two-bridge continuation afterca5db16d
+
+Cleanup sourceca5db16dd47c38a53e9359239f723fc53aa8d6c4 is committed, ordinarily pushed and remote-
+verified; main da94566a remains unchanged. All four automatic workflows finish SUCCESS:
+OWNER input46195923773, phase046195923788, Linux46195923797, readiness46195923827. No manual replay
+of old VM/B/Android acceptance is requested. The new network-source checkpoint is separate.
+
+### Real storage and independent lab
+
+After cleanup, the selected `/` filesystem has32095416320 available bytes at copy preflight.
+`qemu-img measure -o preallocation=full` requires25773998080 bytes. Adding2147483648 preparation
+reserve and33554432 bounded metadata/observation allowance gives **27955036160 bytes**. Existing
+archives are used in place; there is no new host image export or packing temporary in this operation.
+The independent new qcow2 disk is fully allocated (25773948928 allocated bytes), has no backing file,
+and passes qemu-img compare against the protected accepted guest/base chain. No reflink/RAM/thin
+substitution or source disk modification. This clears the initial durable-lab blocker, not the full
+offline package/dependency export peak or any production business-storage reserve.
+
+Only `~/.cache/fc-only-package-vm-20261128/guest.qcow2` is booted. QEMU uses KVM, restrict=on user
+networking and loopback-only SSH; no host mounts or external business operations. Initial SSH startup
+timeouts and a missing VGA-ROM launch refusal are retained. Restoring the accepted q35/NIC shape
+and supplying a synthetic static-route seed resolves network-online waiting without lifting outbound
+restriction. The accepted original seed/disk/base/keys remain unchanged. No production sudo/reboot
+or common Docker lifecycle operation is involved in this continuation.
+
+Read-only native dependency inventory identifies Engine/interpreter/shared-library/helper inputs,
+not a self-contained dependency archive. Before the changed run the guest has6561386496 free bytes;
+two prior maximum generation allocations (1872601088 combined),2GiB preparation reserve and128MiB
+staging allowance fit. The actual failed bridge generation later occupies1487466496 allocated bytes,
+larger than the old host-network sample: subsequent preflight must use this new observation, not
+the old519382528 layer-stream total or old936300544 generation sample as a guaranteed bound.
+The host full-allocation envelope already covers this guest growth; package export remains separately
+gated. The full new failed disk and its runtime metadata remain preserved after graceful lab shutdown.
+
+### Narrow source and actual network result
+
+`capture_docker_network.Bridges` is opt-in through the pinned boot blueprint/plan. It accepts exactly
+two declared bridge creations and explicit connections of protected containers. Domain admission
+also enforces the existing parent/restart contract for connects. No arbitrary drivers/options,
+foreign resource attachment, network disconnect/delete/prune or allow-all fallback is added.
+Creation/connect participate in pending/drain and CLOSED refuses them. Connect uses at most three
+existing3s/4MiB Engine inspections; no unbounded inventory scan is added. Default policy is unchanged.
+The marked-VM adapter checks network configuration/IDs/membership and loopback port mapping, uses
+PostgreSQL5432/DNS alias postgres, and imports only the exact3 accepted FC images from the existing
+offline archive. No rebuild/download or inactive-object enrollment. Synthetic credentials/data remain
+private. Native support/collector fixtures retain their earlier source and accepted scope.
+
+The independent VM reaches:
+- two actual bridges with the accepted internal/external shape;
+- PostgreSQL with preserved synthetic seed and database/persistent identities;
+- new support authority/generation and independent IPC observation;
+- console on both bridges, actual127.0.0.1:8765→8000, authenticated login and all four existing pages.
+
+This is **partial qualification, not whole-set recovery PASS**. The controller is killed at114.419681492s
+after console acceptance. By then `application-publisher-intent.json` already exists, but publisher
+creation is not independently observable. Replacement refuses with `COLD_EFFECT_OUTCOME_UNKNOWN`
+at130.958796020s. Independent reader confirms publisher absent, no publisher-complete receipt, exactly
+two enrolled objects and all persistent identities matching. Four accepted image/PostgreSQL/support/
+console receipts remain byte-identical to their pre-interruption hashes. No accepted effect is replayed;
+no UNKNOWN is cleared, no fake publisher PASS and no timing-only retry is used.
+
+Private evidence includes `network-vm-interrupted/host.json`, pinned source capsule, journal/failure
+readback, `network-failure-independent-readback.private.json`, `network-failure-verdict.private.json`
+and the7916-byte metadata archive (not an installer), plus the retained full independent disk.
+Local source checks retain the original fixture-collision error (fixed in test setup) and strict2s
+historical207-census deadline failures under concurrent lab load. The production deadline is unchanged;
+these failures are not suppressed or substituted with old CI. Exact new-source CI is still required.
+The final local selection has105 nodes:103 pass, two census cases exceed the unchanged deadline;
+after stopping only the lab, both pass on the same source (2/2 in2.59s). Original JUnit failures and
+idle recheck are retained separately.16 new network tests and two new boot-plan tests cover the
+opt-in pair, drift, closure/drain, foreign connects, parent/restart restrictions and rejected drivers.
+
+**Concrete blocker / single NEXT:** close the finite publisher enrollment intent/effect continuation
+boundary without weakening UNKNOWN or replaying accepted effects; then qualify changed controller
+resume and one following boot. Full cohort readiness/recovery time is **not measured**. Publisher,
+final collector/timer convergence, shared AuthZ failure/recovery, complete offline dependency closure,
+independent installer readback and full package/temporary-peak preflight are not accepted by this run.
+No full installation package, production impact packet, retention or fleet kit claim follows.
 
 ## Authorized local cleanup after52654ac1
 

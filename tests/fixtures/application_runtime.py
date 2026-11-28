@@ -11,7 +11,7 @@ import time
 import urllib.parse
 import urllib.request
 
-sys.path.insert(0, '/opt/fc-boot2-source/tests/fixtures')
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from docker_authz_checks import API
 
 SOCKET = '/run/fc-boot2.sock'
@@ -40,7 +40,7 @@ def completed_cycle(current, previous):
             current['ExecMainStatus'] == '0')
 
 
-def inspect(api, name, spec):
+def inspect(api, name, spec, networks=None):
     status, raw = api.call('GET', '/containers/' + name + '/json')
     if status == 404:
         return None
@@ -55,6 +55,9 @@ def inspect(api, name, spec):
         assert row['HostConfig'][field] == expected, 'LAB_APPLICATION_RESTRICTIONS'
     assert row['Config']['Cmd'] == spec['Cmd'], 'LAB_APPLICATION_COMMAND'
     assert set(spec.get('Env', [])) <= set(row['Config']['Env']), 'LAB_APPLICATION_ENVIRONMENT'
+    if networks is not None:
+        assert set(row['NetworkSettings']['Networks']) == set(networks), 'LAB_APPLICATION_NETWORK_SET'
+        assert row['HostConfig']['PortBindings'] == spec['HostConfig'].get('PortBindings', {}), 'LAB_PORT_BINDING'
     if not row['State']['Running']:
         return None
     assert Path('/proc/' + str(row['State']['Pid']) + '/cgroup').read_text().strip() == (
@@ -63,7 +66,7 @@ def inspect(api, name, spec):
         json.dumps(spec, sort_keys=True).encode()).hexdigest())
 
 
-def ensure(api, name, spec):
+def ensure(api, name, spec, networks=None):
     status, raw = api.call('GET', '/containers/' + name + '/json')
     if status == 404:
         api.json('POST', '/containers/create?name=' + name, spec, 201)
@@ -71,11 +74,18 @@ def ensure(api, name, spec):
         assert status == 200, 'LAB_APPLICATION_CREATE_STATUS'
     status, raw = api.call('POST', '/containers/' + name + '/start')
     assert status in (204, 304), 'LAB_APPLICATION_START_STATUS'
-    assert inspect(api, name, spec), 'LAB_APPLICATION_START_READBACK'
+    if networks is not None:
+        current = api.json('GET', '/containers/' + name + '/json')['NetworkSettings']['Networks']
+        for network in networks:
+            if network not in current:
+                api.json('POST', '/networks/' + network + '/connect',
+                         dict(Container=name, EndpointConfig=dict(Aliases=[name])), 200)
+    assert inspect(api, name, spec, networks), 'LAB_APPLICATION_START_READBACK'
 
 
 def sql(statement):
-    return command(*HOST, 'exec', '-i', 'boot-postgres', 'psql', '-p', '15433', '-U', 'postgres',
+    port = str(json.loads((HOME / 'deployment.json').read_bytes()).get('postgres_port', 15433))
+    return command(*HOST, 'exec', '-i', 'boot-postgres', 'psql', '-p', port, '-U', 'postgres',
                    '-At', '-v', 'ON_ERROR_STOP=1', data=statement.encode()).decode().strip()
 
 
@@ -118,17 +128,37 @@ def phase(action, name, operation):
             if status == 404:
                 return None
             assert status == 200 and json.loads(raw)['Id'] == image, 'LAB_PINNED_IMAGE'
-        return dict(**common, images=spec['images'], archive_sha256=spec['archive_sha256'])
+        networks = {}
+        for network in spec.get('bridges', []):
+            status, raw = api.call('GET', '/networks/' + network['Name'])
+            if status == 404:
+                if action == 'observe':
+                    return None
+                api.json('POST', '/networks/create', network, 201)
+                status, raw = api.call('GET', '/networks/' + network['Name'])
+            assert status == 200, 'LAB_NETWORK_READBACK'
+            value = json.loads(raw)
+            expected = dict(network, IPAM=dict(network['IPAM'], Options=network['IPAM'].get('Options') or {}))
+            actual = {key: value.get(key) for key in network}
+            actual['IPAM'] = dict(actual['IPAM'], Options=actual['IPAM'].get('Options') or {})
+            for key in ('Options', 'Labels'):
+                actual[key] = actual[key] or {}
+            assert actual == expected, 'LAB_NETWORK_CONFIGURATION'
+            networks[network['Name']] = value['Id']
+        result = dict(**common, images=spec['images'], archive_sha256=spec['archive_sha256'])
+        if networks:
+            result['networks'] = networks
+        return result
     if name in ('postgres', 'console', 'publisher'):
         container = spec['containers'][name]
         if action == 'apply':
-            ensure(api, container['name'], container['spec'])
-        observed = inspect(api, container['name'], container['spec'])
+            ensure(api, container['name'], container['spec'], container.get('networks'))
+        observed = inspect(api, container['name'], container['spec'], container.get('networks'))
         if observed is None:
             return None
         if name == 'postgres':
             def ready():
-                return subprocess.run([*HOST, 'exec', 'boot-postgres', 'pg_isready', '-q', '-p', '15433',
+                return subprocess.run([*HOST, 'exec', 'boot-postgres', 'pg_isready', '-q', '-p', str(spec.get('postgres_port', 15433)),
                                        '-U', 'postgres'], capture_output=True, timeout=5).returncode == 0
             until(ready)
             token = json.loads(Path('/var/lib/fc-boot2-vm/seed-intent.json').read_bytes())['token']
