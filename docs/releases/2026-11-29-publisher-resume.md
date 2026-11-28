@@ -44,6 +44,13 @@ an isolated CI daemon. It does not claim business-publication deduplication for 
 Full FC VM resume, independent publisher readback, normal collector/timer convergence and following
 boot have not yet passed on this source. Original host-network and B acceptance remain unchanged.
 
+First native CI46203193068 on e46bb848 refuses at the initial bridge readback before publisher dispatch:
+`DOCKER_BRIDGE_CONFIGURATION_CHANGED`. Artifact15285909378 (6882 bytes, SHA256
+68092db50d0635623ffe9df5a15311babc512ec477ba97e8b6e7bdc591466ecb) is retained privately.
+The fixture now records requested/actual network prestate and pins Engine-expanded empty IPAM fields,
+while requiring original subnet/gateway values and refusing nonempty unexpected additions. The
+production bridge policy is not loosened; this is a synthetic-fixture correction, pending new CI.
+
 ## Capacity and remaining package boundary
 
 Fresh `/` free6686908416 bytes,8721232 inodes; `/mnt/data` free1669591040 bytes,18989657 inodes.

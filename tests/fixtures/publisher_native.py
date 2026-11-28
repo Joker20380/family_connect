@@ -9,6 +9,7 @@ import subprocess
 import sys
 import threading
 import time
+import traceback
 import uuid
 
 from docker_authz_checks import API
@@ -94,6 +95,7 @@ def main(args):
         subprocess.run(['docker', '-H', 'unix://' + str(runtime / 'engine.sock'), 'load', '-i', str(archive)],
                        check=True, timeout=60, stdout=subprocess.DEVNULL)
         bridges = []
+        bridge_observations = []
         suffix = uuid.uuid4().hex[:8]
         for index, internal in enumerate((True, False), 28):
             value = dict(Name='fc-publisher-' + str(index) + '-' + suffix, Driver='bridge', Internal=internal,
@@ -101,6 +103,15 @@ def main(args):
                 Config=[dict(Subnet='172.' + str(index) + '.0.0/16', Gateway='172.' + str(index) + '.0.1')]),
                 Options={}, Labels={'fc-fixture': 'publisher'})
             engine.json('POST', '/networks/create', value, 201)
+            observed = engine.json('GET', '/networks/' + value['Name'])
+            bridge_observations.append(dict(requested=value, observed=observed))
+            (root / 'bridge-prestate.json').write_text(json.dumps(bridge_observations, indent=2))
+            actual_ipam = observed['IPAM']['Config']
+            assert len(actual_ipam) == 1 and all(actual_ipam[0].get(key) == item
+                for key, item in value['IPAM']['Config'][0].items())
+            assert all(item in ('', {}) for key, item in actual_ipam[0].items()
+                       if key not in value['IPAM']['Config'][0])
+            value['IPAM']['Config'] = actual_ipam
             bridges.append(value)
         points = ('before-create', 'after-create', 'before-start', 'after-start', 'ready-before-complete',
                   'lost-create-response', 'lost-start-response', 'late-old-create')
@@ -198,6 +209,7 @@ def main(args):
         (root / 'qualification.json').write_text(json.dumps(receipt, indent=2))
     except BaseException as error:
         primary = type(error).__name__
+        (root / 'failure.json').write_text(json.dumps(dict(category=primary, trace=traceback.format_exc())))
         raise
     finally:
         errors = []
