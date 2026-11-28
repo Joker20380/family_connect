@@ -1,5 +1,29 @@
 # Текущее состояние / Current state
 
+**28 November after52654ac1 — authorized local MicroTrader cleanup completed.**
+Fresh207-object inventory and ordinary local sudo measurements precede removal. Exactly30 inactive
+MicroTrader containers, two exclusive volumes (including N14 PostgreSQL), five unshared available
+images/tags and three empty local bind/project directories are removed. No force/prune/manual shared
+layer removal or FC/common-Docker restart. No unique local repository/code was found in the bounded
+known locations. Two external-access SSH files remain because exclusive custody is unproven; existing
+source candidates/shared614546432-byte image archive and all accepted evidence remain. Two unused
+pip HTTP download caches are removed; no additional test/build Docker objects are allowlisted.
+Measured `/` available bytes:2735128576→32096657408; `/mnt/data`:1338703872→1671442432.
+New immutable successor contract SHA2560609debb89ddc7343a15a2e8959e167827c45d9f65e9e582c7c889937cb70fd2
+and independent source-capsule reader establish177 objects:3 FC healthy/174 inactive, exact30 deleted,
+all174 other dispositions retained. FC IDs/images/config/mappings, seven backing pins and StartedAt
+match; native support process/start timestamps and authenticated IPC remain normal. Old207 baseline,
+historical UNKNOWN and original failures are untouched. A safe empty-parent rmdir ENOTEMPTY attempt
+is retained; the depth-ordered successor removed only the three proven-empty directories.
+75 focused preparation checks PASS. New CI binding is pending the source push; old CI is not reused.
+**NEXT: calculate the complete durable package/VM peak, then continue authorized isolated qualification
+if it fits.** The former initial-copy deficit is resolved on `/`;32.10GB available is not itself full
+package preflight. Require27921481728 bytes plus separately bounded payload/temporary peak. Nothing
+new is yet copied/booted or package-qualified. Production FC/vault/HA-key/B and accepted VM/B unchanged.
+[Cleanup and exact successor](releases/2026-11-28-owner-shared-runtime-contract.md#authorized-local-cleanup-after52654ac1).
+
+## Previous accepted baseline and initial capacity refusal
+
 **28 November afterbc01ca47 — owner accepts current FC baseline; CI observer race corrected.**
 Separate immutable private baseline SHA256
 `db6d99163d2aa93101df35085991dd03e3b7112e032c209aa3647026bbd4ddda` binds the accepted contract,

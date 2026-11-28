@@ -2,6 +2,21 @@
 
 ## Current owner-selected input gate (28 November later decision)
 
+The latest explicit owner authorization has now removed **local MicroTrader**, including all30
+containers and its two exclusive volumes/N14 data. It does not authorize FC or common-runtime
+restart/migration, global prune, other project cleanup or removal of retained evidence. Current exact
+inventory is177 objects:3 healthy FC and174 inactive. The30 deleted IDs remain enrollment exclusions.
+Use the immutable SHA256-pinned cleanup successor with `python -m scripts.fc_cleanup_successor
+--contract /PRIVATE/successor-contract.private.json --sha256 REVIEWED_SHA256 --out /PRIVATE/new-readback.json`.
+It independently binds the original accepted baseline, exact authorization/deletion receipts, before/
+after inventory, seven backing identities, networks/volumes and native IPC. It refuses any additional
+deletion, configuration/mapping drift, FC restart or incomplete observation; it preserves174 prior
+dispositions and does not close the historical UNKNOWN gate or certify backup/package readiness.
+The historical207 readers below are replay tools, not a requirement to recreate deleted objects.
+See [executed cleanup and successor](../releases/2026-11-28-owner-shared-runtime-contract.md#authorized-local-cleanup-after52654ac1).
+
+### Historical stop-only decision (superseded only for local MicroTrader cleanup)
+
 The owner explicitly ordered the complete neighboring project stopped as unneeded, including N14.
 The bounded stop is complete:14 newly stopped,16 previously stopped, all30 retained; FC3 stays healthy.
 The active future contract is FC3, not17 healthy applications. Do not auto-enroll, restart, repair or

@@ -1,9 +1,80 @@
 # OWNER shared-runtime contract — 28 November 2026
 
-Current: [isolated package preflight after8efc36c8](#isolated-package-preflight-after8efc36c8),
+Current: [authorized local cleanup after52654ac1](#authorized-local-cleanup-after52654ac1),
 using the [accepted current baseline afterbc01ca47](#accepted-current-baseline-afterbc01ca47).
 The earlier17-active matrix and reconstruction NEXT below are historical evidence, not the target
 selected by the owner's later instruction. No previous acceptance or failure evidence is discarded.
+
+## Authorized local cleanup after52654ac1
+
+Started from matching local/remote52654ac133000772bdf07489eab7662947815c69 in the existing feature
+worktree; main da94566a is preserved. The owner's new irreversible-local-cleanup permission replaces
+the earlier MicroTrader preserve-only constraint, not FC/other-project protections. Private0700
+stage `~/.local/share/fc-input-staging-20261128/cleanup-after52654ac1` holds authorization, exact IDs,
+fresh Config/HostConfig/mappings, mount identities, allocated sizes, all-consumer checks and effects.
+No private infrastructure Config/Env, keys, business data or raw inventory is published in Git.
+
+### Actual removals and retained resources
+
+| Resource | Actual result / scope proof |
+| --- | --- |
+| MicroTrader containers |30 exact inactive IDs, complete project-label set; normal container rm, no force; writable layers/logs handled by Docker |
+| Exclusive volumes |2 removed after all207/remaining177 consumers checked; N14 PostgreSQL and Ollama; no database backup created |
+| Available project images |5 exclusive image IDs/single tags removed without force; sixth was already absent, no renewed search |
+| Local project/binds |3 empty directories removed; no .git/files in the known project root, no other local copies in the three bounded repository roots; no unique code to bundle/push |
+| Recreating launchers |None found in bounded root/user systemd/cron/autostart/custom-launcher scope; zero removals, no claim about remote services |
+| Technical download cache |Two unused pip HTTP cache subtrees,332738560 allocated bytes; root process-reference probe and complete Docker mount-consumer check clear; wheels/environments/offline capsules retained |
+| Additional disposable Docker objects |Empty allowlist; no test/build objects removed based merely on names/age/stopped status |
+| SSH external-access files |Retained: exclusively local project custody unproven; external accounts/access excluded from deletion scope |
+| Shared image capsule/source candidates |Retained, including614546432-byte archive with FC roots; no destruction of prior provenance |
+| Other data/runtime/evidence |All174 retained inactive objects, FC data/7 pins, Docker/containerd shared roots, accepted VM/base/snapshot chain, vault/HA key and failures retained; no global prune |
+
+Pre-removal allocated sizes of the two removed volumes were15970422784 and2497363968 bytes.
+These and image apparent sizes are **not** claimed as guaranteed reclaimed space. Actual filesystem
+availability is measured independently below. No installed packages, personal files, broad Downloads/
+trash, unknown caches/models/datasets or remaining working repositories are removed. Logs/journals
+are retained (journal about302MB); no active log truncation or destruction of current failures.
+
+| Filesystem | Available bytes before | Available bytes after cleanup | Free inodes before → after |
+| --- | ---: | ---: | ---: |
+| `/` (Docker, private staging, chosen VM filesystem; same ext4 identity) |2735128576|32096657408|8692998 →8723578|
+| `/mnt/data` (FC artifacts/evidence; distinct ext4 identity) |1338703872|1671442432|18987403 →18989704|
+
+Native support remains active with the same PID/start timestamps. Authenticated local notification-
+cursor IPC succeeds. All3 FC healthy; StartedAt unchanged (publisher2026-11-27T02:52:36.898361532Z,
+console2026-11-27T02:51:28.487577766Z, PostgreSQL2026-11-26T22:48:13.757598196Z). Seven dev/inode/mode/
+resolved-path pins match. Only local terminal sudo authentication is used, never password transport.
+A first empty-directory helper safely refused parent-first rmdir with ENOTEMPTY before deleting
+anything; its original failure is retained. The pinned successor orders child-first and removes the
+same three empty paths only. Neither helper changes permissions or enters other neighbor stores.
+
+### Strict successor, not rewritten history
+
+`successor-contract.private.json` SHA256
+`0609debb89ddc7343a15a2e8959e167827c45d9f65e9e582c7c889937cb70fd2` binds accepted baseline
+db6d9916, owner authorization, exact successful30 Docker effects, original207 and observed177
+snapshots, authenticated before/after backing observations and current FC network/volume metadata.
+`scripts/fc_cleanup_successor.py` derives177/3/174, retains174 original dispositions byte-for-byte,
+accounts for the16 older stopped MicroTrader members and excludes all30 deleted IDs from enrollment.
+Unexpected deletion/addition/active member, image/command/config/mapping/network/volume/backing drift,
+FC restart, incomplete root observation or failed effect is refused. Historical UNKNOWN remains;
+this is neither a backup nor installation-package/fleet-kit acceptance. Immutable207 evidence is not
+altered and missing MicroTrader inputs no longer gate FC preparation.
+The independent reader runs from a four-file pinned source capsule with Python isolated mode, cwd `/`,
+no checkout imports, and reproduces the same readback.75 focused preparation tests PASS/0 skips.
+The source/CI checkpoint is pending push at this observation; no previous success is substituted.
+
+### Remaining package work
+
+Initial-copy capacity refusal is resolved on `/`, but32.10GB free alone is not full preflight.
+Require27921481728 bytes for full independent VM capacity plus2GiB preparation reserve **and** the
+separately calculated additional offline payload/temporary peak. Existing capsules used in place
+must not be charged twice; new copies must. Runtime growth/peak/business reserve are not inferred
+from image layer stream sizes. No new disk copy, VM boot or network/package PASS is claimed here.
+Single next step: complete that full durable preflight and proceed with authorized isolated FC-only
+two-bridge/loopback exact-image/dependency/support/IPC/collector/timer/controller-resume/next-boot
+qualification if it fits. Accepted VM/B and corrected /proc observer results remain in their scope.
+No production FC/common Docker/OWNER restart, migration, vault/HA-key/public-B change occurred.
 
 ## Accepted current baseline afterbc01ca47
 

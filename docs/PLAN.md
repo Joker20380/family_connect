@@ -2,6 +2,25 @@
 
 ## Current engineering priority / Текущий critical path
 
+Current after52654ac1: explicit owner authorization supersedes preserve-only policy for **local
+MicroTrader only**. Addressed cleanup is complete:30 containers/two exclusive volumes/five images,
+empty local project/bind directories and two unused pip HTTP caches. No extra disposable Docker
+objects are removed. Shared/ambiguous resources, FC7 backing pins, accepted VM chain and evidence
+remain protected. Exact successor pins177 objects/3 FC active/174 inactive; all30 deleted project
+members remain excluded from future enrollment, including16 stopped before the earlier14-stop action.
+The old207 baseline/root receipts are immutable history; do not recreate deleted objects to match it.
+75 preparation tests and independent reader PASS. Source/CI binding follows the cleanup checkpoint.
+**Single NEXT: complete the durable full package/VM capacity preflight and continue the authorized
+production-shaped FC-only qualification when it passes.** `/` now has32096657408 available bytes,
+`/mnt/data`1671442432; do not add partitions or treat reclaimed estimates as measured free space.
+Standalone full-capacity VM+2GiB preparation reserve needs27921481728 bytes plus separately calculated
+offline payload/temporary peak. No business-reserve or package acceptance is implied. Continue two
+bridges, loopback8765→8000, exact images/dependencies, support/IPC/collectors/timers, controller resume
+and next boot only in isolation; production FC/common Docker/OWNER are not restarted or migrated.
+[Cleanup evidence and strict successor](releases/2026-11-28-owner-shared-runtime-contract.md#authorized-local-cleanup-after52654ac1).
+
+### Previous baseline acceptance and initial capacity refusal
+
 Current afterbc01ca47: owner explicitly accepts the verified current FC snapshot as a new baseline
 for isolated FC-only network/package qualification. The private immutable acceptance binds exact
 contract/manifest/root/successor/current-snapshot hashes and seven known FC backing identities.

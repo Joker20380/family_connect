@@ -1,9 +1,9 @@
 name: OWNER FC-only input contract
 on:
   push:
-    paths: ['scripts/fc_only_contract.py', 'scripts/owner_runtime_contract.py', 'scripts/verify_runtime_images.py', 'tests/test_fc_only_contract.py', 'tests/test_owner_runtime_contract.py', 'control/requirements.lock', 'device_identity/requirements.lock', '.github/workflows/owner-runtime-input.yml']
+    paths: ['scripts/fc_only_contract.py', 'scripts/fc_current_baseline.py', 'scripts/fc_cleanup_successor.py', 'scripts/owner_runtime_contract.py', 'scripts/verify_runtime_images.py', 'tests/test_fc_only_contract.py', 'tests/test_fc_current_baseline.py', 'tests/test_fc_cleanup_successor.py', 'tests/test_owner_runtime_contract.py', 'control/requirements.lock', 'device_identity/requirements.lock', '.github/workflows/owner-runtime-input.yml']
   pull_request:
-    paths: ['scripts/fc_only_contract.py', 'scripts/owner_runtime_contract.py', 'scripts/verify_runtime_images.py', 'tests/test_fc_only_contract.py', 'tests/test_owner_runtime_contract.py', 'control/requirements.lock', 'device_identity/requirements.lock', '.github/workflows/owner-runtime-input.yml']
+    paths: ['scripts/fc_only_contract.py', 'scripts/fc_current_baseline.py', 'scripts/fc_cleanup_successor.py', 'scripts/owner_runtime_contract.py', 'scripts/verify_runtime_images.py', 'tests/test_fc_only_contract.py', 'tests/test_fc_current_baseline.py', 'tests/test_fc_cleanup_successor.py', 'tests/test_owner_runtime_contract.py', 'control/requirements.lock', 'device_identity/requirements.lock', '.github/workflows/owner-runtime-input.yml']
 permissions:
   contents: read
 jobs:
@@ -19,12 +19,12 @@ jobs:
           python -m pip install -r control/requirements.lock -r device_identity/requirements.lock
           python -m pip check
       - name: Synthetic offline contract checks only
-        run: python -m pytest -q tests/test_fc_only_contract.py tests/test_owner_runtime_contract.py --junitxml="$RUNNER_TEMP/fc-only-input.xml"
+        run: python -m pytest -q tests/test_fc_only_contract.py tests/test_fc_current_baseline.py tests/test_fc_cleanup_successor.py tests/test_owner_runtime_contract.py --junitxml="$RUNNER_TEMP/fc-only-input.xml"
       - name: Exact source binding
         if: always()
         run: |
           git rev-parse HEAD > "$RUNNER_TEMP/fc-only-source.txt"
-          sha256sum scripts/fc_only_contract.py scripts/owner_runtime_contract.py scripts/verify_runtime_images.py tests/test_fc_only_contract.py tests/test_owner_runtime_contract.py control/requirements.lock device_identity/requirements.lock .github/workflows/owner-runtime-input.yml >> "$RUNNER_TEMP/fc-only-source.txt"
+          sha256sum scripts/fc_only_contract.py scripts/fc_current_baseline.py scripts/fc_cleanup_successor.py scripts/owner_runtime_contract.py scripts/verify_runtime_images.py tests/test_fc_only_contract.py tests/test_fc_current_baseline.py tests/test_fc_cleanup_successor.py tests/test_owner_runtime_contract.py control/requirements.lock device_identity/requirements.lock .github/workflows/owner-runtime-input.yml >> "$RUNNER_TEMP/fc-only-source.txt"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
