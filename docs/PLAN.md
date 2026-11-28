@@ -9,11 +9,13 @@ normal/interrupted/subsequent budgets101.661554/117.515979/133.039017s. Same-boo
 returns the application, but is not a stopped-support/common capture. Main engineering NEXT is the
 finite host-wide enrollment/retention and14-neighbor recovery package; no production scope request
 until that package is executable and qualified. No installed OWNER adapter/common encrypted kit.
-Separate B NEXT remains API28 same-UID DIRECT DNS diagnosis and actual metadata-fault VPN traffic;
-automatic basic and authenticated synthetic upload are already accepted, not missing features.
+Separate B NEXT is exact-source full Client diagnosis/acceptance: preserve original API28 DNS failure
+and the newer API35 focus-event ANR. Automatic basic, authenticated upload and real metadata-fault
+VPN traffic with revoke/late-floor checks are implemented and locally qualified, not missing features.
 The API28 same-UID diagnostic case passes locally with observed DoT/private-DNS and unchanged
 eight-second lookup. Preserve the historical failure: no causal fix is claimed from this pass.
-Use the new network observations in exact-source full Client CI; finish separate metadata-fault traffic qualification.
+Use network and failure-time lastanr/input observations in exact-source Client CI; do not retry unchanged
+or infer the ANR's cause from the earlier timeout. API31/ARM64 and public release gates remain open.
 
 **FLEET-PRODUCTION-ONBOARDING-1 — обязательный итог модернизации, принят 25 ноября.**
 Владелец подтвердил: подготовленный VPS → IP, защищённый доступ и роли → штатный ввод →
@@ -32,7 +34,7 @@ Use the new network observations in exact-source full Client CI; finish separate
 Runtime source6dcafa7b: phase046146531702, Linux46146531636 and readiness46146531623 SUCCESS.
 No application/kit acceptance follows; unchanged client sourcee1c2a578 retains Client46142616256 FAIL
 on API28 DIRECT DNS despite API35/27 handover/Auto PASS. Keep these gates separate.
-Current28 November: explicit installed-v1/B-schema separation, basic policy floor, carrier
+Historical runtime-only checkpoint (superseded by the current priority above): explicit installed-v1/B-schema separation, basic policy floor, carrier
 pre-enqueue cancellation and source-capsule/control-bound corrections are implemented. Native
 207/17 Docker46090457835 SUCCESS on a72dfed5; independently checked acquisition0.489574299s
 under the unchanged2s/4s bounds. Old initial dispatches are not covered by this component.

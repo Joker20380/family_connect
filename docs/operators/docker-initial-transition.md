@@ -124,13 +124,10 @@ PG value preservation and no legacy runtime. SIGKILL/lost-response reconciliatio
 the new operation. Latest runtime15.824622s after boot and PG32.749057068s after reader start remain
 component times; PG reconciliation on the preceding boot takes14.325467982s. No application PASS.
 
-Concrete missing step: the durable APPLICATION coordinator must follow the fresh runtime/PG with
-new support authority/mailbox recovery and independent IPC before console/publisher/collectors. It must
-retain the old operation and current business bytes, not clear its refusal or restore an old DB.
-Qualify this whole sequence and remaining real boot-interruption cases in the VM before treating the procedure as an
-installer. Full application times and the host/session/14-neighbor impact budget are still unknown.
-The maintenance packet is not ready for a production scope request. No production reboot/stop,
-AuthZ installation or boot configuration change is authorized by this disposable result.
+The then-missing APPLICATION coordinator/new support/IPC path is now qualified by the current section.
+The host/session/14-neighbor impact budget and complete production enrollment/retention procedure
+remain unqualified. No production reboot/stop, AuthZ installation or boot configuration change is
+authorized by this disposable result.
 
 ## Retained negative evidence and required full gate
 
@@ -160,7 +157,8 @@ must not launch protected containers outside the mandatory parent. The replaceme
 reconcile a durable failed transition but cannot adopt its old capture lease. If these conditions
 are not met, keep the transition NO_CAPTURE and recover only through the separately qualified
 application path. No stock offline metadata rewrite, stale data rollback, timeout-based opening or
-unverified cold boot is accepted as that path. This executable VM/recovery stage is still missing.
+unverified cold boot is accepted as that path. The executable marked-VM recovery is now qualified;
+its host-wide production counterpart is still missing.
 
 The27 November isolated stock Engine29.1.3 pre-hook test deliberately blocks Create/Mount
 inside a disposable volume driver, after the actual Engine handler accepted the request.

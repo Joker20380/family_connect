@@ -18,14 +18,30 @@ import (
 )
 
 func run() error {
-    var input struct { Config string; Certificate string; Key string }
+    var input struct { Config string; Certificate string; Key string; Metadata string }
     decoder:=json.NewDecoder(io.LimitReader(os.Stdin,32768));decoder.DisallowUnknownFields()
     if err:=decoder.Decode(&input);err!=nil{return err}
     certificate,err:=tls.LoadX509KeyPair(input.Certificate,input.Key);if err!=nil{return err}
     addresses:=[]netip.Addr{netip.MustParseAddr("10.0.2.2"),netip.MustParseAddr("198.19.1.1"),netip.MustParseAddr("fd79:fc::1"),netip.MustParseAddr("1.1.1.1")}
+    if input.Metadata!="" {
+        endpoint,err:=netip.ParseAddrPort(input.Metadata);if err!=nil||!endpoint.Addr().IsLoopback(){return fmt.Errorf("metadata fixture must be loopback")}
+        addresses=append(addresses,netip.MustParseAddr("185.251.89.19"),netip.MustParseAddr("198.19.0.1"),netip.MustParseAddr("fd78:fccc::1"))
+    }
     tunnel,stack,err:=netstack.CreateNetTUN(addresses,nil,1280);if err!=nil{return err}
     engine:=device.NewDevice(tunnel,conn.NewDefaultBind(),device.NewLogger(device.LogLevelSilent,""));defer engine.Close()
     if err=engine.IpcSet(input.Config);err!=nil{return err};if err=engine.Up();err!=nil{return err}
+    if input.Metadata!="" {
+        listener,err:=stack.ListenTCPAddrPort(netip.MustParseAddrPort("185.251.89.19:8443"));if err!=nil{return err}
+        go func(){for {incoming,err:=listener.Accept();if err!=nil{return};go func(){
+            defer incoming.Close();outgoing,err:=net.DialTimeout("tcp",input.Metadata,3*time.Second);if err!=nil{return};defer outgoing.Close()
+            incoming.SetDeadline(time.Now().Add(20*time.Second));outgoing.SetDeadline(time.Now().Add(20*time.Second))
+            done:=make(chan struct{});go func(){io.Copy(outgoing,incoming);close(done)}();io.Copy(incoming,outgoing);incoming.Close();outgoing.Close();<-done
+        }()}}()
+        for _,address:=range []string{"198.19.0.1","fd78:fccc::1"}{
+            echo,err:=stack.ListenUDP(&net.UDPAddr{IP:net.ParseIP(address),Port:18765});if err!=nil{return err}
+            go func(){buffer:=make([]byte,256);for {size,source,err:=echo.ReadFrom(buffer);if err!=nil{return};echo.WriteTo(buffer[:size],source)}}()
+        }
+    }
     for _,address:=range addresses[:3]{
         listener,err:=stack.ListenTCPAddrPort(netip.AddrPortFrom(address,51904));if err!=nil{return err}
         server:=&http.Server{ReadHeaderTimeout:5*time.Second,Handler:http.HandlerFunc(func(response http.ResponseWriter,request *http.Request){fmt.Fprintf(response,"VPN_AWG%s",request.URL.Path)})}

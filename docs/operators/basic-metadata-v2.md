@@ -4,6 +4,43 @@ This is Part B, separate from HA-02. Do not install its server/console migration
 inside A's qualification/capture. A continues using its accepted source/image closures. This
 candidate is not published, signed for release, or evidence of a completed HA recovery kit.
 
+## Current technical acceptance (28 November)
+
+Current private rebuilt candidate: `com.familyconnect.app.metadata`, code126,
+`0.1.18-beta126-basic-candidate`, x86_64/debug only. APK SHA256
+`fca1edd8926ad17fa3255859ed1267bf8cc8274fcc2bcca899d1e4421f2a50d1`; native-test APK
+`e5d59c230c305a8527c2c161eea1017e24ccddd97575c1cd4223010604851b0b`.
+The final cleanup-preservation variant also passes the real traffic test; its owned fixture cleanup
+receipt is empty. No ARM64/signed upgrade or public distribution is implied.
+
+The candidate now has actual API35/NVIDIA/KVM VPN-traffic qualification, not just status checks.
+`basic_metadata_android.py --traffic-peer` starts the pinned AWG memory-TUN peer and isolated TLS
+Access/metadata endpoint. A real synthetic identity signs the reports. The peer forwards only its
+explicit loopback fixture endpoint; full-tunnel IPv4/IPv6 UDP echo continues concurrently through
+the real VPN. DIRECT setup redirection is limited to the emulator's observed physical interface.
+No synthetic request/key goes to production. Seven phases require completed nonce-matching packets:
+accepted sample, unavailable endpoint,429,500, offline revoke, delivered revoke and rejected late
+old-epoch sample. There is no reconnect to hide a metadata failure and no retry of a lost traffic
+packet. Each phase requires at least6 completed packets and zero traffic errors. Backend final
+payload is empty at epoch2; collector/panel rejects late data and retains basic policy/floor/expiry.
+
+The fixture explicitly advances the **test** scheduler between injected failures to avoid waiting
+minutes; it does not change production rate limits/backoff or claim wall-clock backoff qualification.
+The installed-v1 schema is untouched; B snapshots feed a separate disposable PG cluster, never
+the A recovery database. Local pipeline/traffic PASS is not ARM64, production signing/upgrade,
+public-basis approval or new-schema HA restore acceptance.
+
+API28 DNS remains a distinct unresolved gate: the same Beta UID local diagnostic run passes with
+native system resolver/observed opportunistic DoT and the original8s deadline. That does not establish
+why the historical CI lookup timed out. Diagnostic Client46151784966/a03f2400 fails earlier, on API35
+`AppVpnRejectedPolicyTest.invalidIncludeThenAllDisconnectConnectWithoutRestart`:60,013ms focus-event
+ANR in AppVpnActivity after9 successful routing cases. Earlier native transport/system-handover XML
+has no failure. API28/API31/final ARM64 were not reached. This new refusal is not the old DNS cause.
+Routing15266308202, diagnostics15267261108 and debug15266927020 are retained and independently hashed.
+The existing early log collection contains no stack for that later ANR; the harness now saves bounded
+post-routing lastanr/activity/input/connectivity/logcat evidence before cleanup, without replacing the
+original exception. Full exact-source Client acceptance is still required; no unchanged retry is PASS.
+
 ## User experience and processing contract
 
 Ordinary setup displays an informational disclosure before any basic sample, without a support
@@ -31,8 +68,9 @@ rules/input are removed and the candidate is stopped before removing the redirec
 pinned collector, imports into separate disposable PG17.11 and renders the real panel fragment.
 It verifies unchanged observation expiry/source, basic policy, no extended profile/geography,
 payload-free revoke and explicit rejection of an old sample without changing the retained floor.
-This is authenticated data-path qualification, not actual VPN traffic independence or A schema
-restore acceptance. B migration/installation, public enablement and legal/store gates stay closed.
+This paragraph records the earlier authenticated-only qualification. The subsequent controlled
+traffic qualification is described above; A schema restore acceptance is still absent.
+B migration/installation, public enablement and legal/store gates stay closed.
 
 Exact cliente1c2a578: Client46142616256 completes API35 and API27 native phases successfully;
 checked XML includes active-app/fresh/prior system VPN handover and Auto revoke/cleanup. The overall

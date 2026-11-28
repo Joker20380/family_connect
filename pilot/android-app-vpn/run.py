@@ -26,6 +26,24 @@ def collect_receipts(adb, output, names):
     return failures
 
 
+def failure_diagnostics(adb, output):
+    results = []
+    for name, arguments in (
+        ('lastanr', ['shell', 'dumpsys', 'activity', 'lastanr']),
+        ('activities', ['shell', 'dumpsys', 'activity', 'activities']),
+        ('input', ['shell', 'dumpsys', 'input']),
+        ('connectivity', ['shell', 'dumpsys', 'connectivity']),
+        ('logcat', ['logcat', '-d', '-v', 'threadtime', '-t', '4000', '-b', 'main', '-b', 'system', '-b', 'crash'])):
+        try:
+            value = subprocess.run(adb + arguments, capture_output=True, timeout=12)
+            raw = value.stdout + value.stderr
+            (output / ('failure-' + name + '.log')).write_bytes(raw[:1048576])
+            results.append(dict(name=name, status=value.returncode, truncated=len(raw) > 1048576))
+        except subprocess.TimeoutExpired:
+            results.append(dict(name=name, category='DIAGNOSTIC_TIMEOUT'))
+    (output / 'failure-diagnostics.json').write_text(json.dumps(results))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--serial', required=True)
@@ -115,6 +133,12 @@ def main():
         print(json.dumps(dict(api=run(adb+['shell','getprop','ro.build.version.sdk']).strip(), result='PASS',
                               scope='screen/TCP only' if args.visual_only else 'real AWG/TCP/Auto; MESH owned TUN with REALITY substitute carrier')))
     finally:
+        original = sys.exc_info()[1]
+        if original is not None:
+            try:
+                failure_diagnostics(adb, output)
+            except Exception as error:
+                original.add_note('ROUTING_DIAGNOSTIC_' + type(error).__name__)
         if fixture.poll() is None:
             fixture.terminate()
             try:

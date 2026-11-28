@@ -1,5 +1,44 @@
 # HA-02 continuation and separate basic metadata candidate
 
+## 28 November — metadata faults with actual VPN traffic; full Client gate remains open
+
+A application source71b2f367511d769f5d2d12e34e2cfb90d8e7b092 is pushed and remote-verified.
+B rebuilt private candidate is `com.familyconnect.app.metadata`, code126,
+`0.1.18-beta126-basic-candidate`, x86_64 debug. APK SHA256
+fca1edd8926ad17fa3255859ed1267bf8cc8274fcc2bcca899d1e4421f2a50d1;
+final instrumentation APK e5d59c230c305a8527c2c161eea1017e24ccddd97575c1cd4223010604851b0b.
+The final native test passes and owns no remaining VPN/routing fixture restriction. The separate
+collector/panel readback uses archive d2740e927482539305508ac8e2bba1f42a9f7db507c1c3bb2fe44fdb44b96cd6
+and collector cecc0f9ee2fb21734e223c95f9ef282036e21fbcf43f8de09a5be084ed013037.
+
+Separate B synthetic API35/NVIDIA/KVM qualification now holds a real AWG tunnel throughout accepted
+authenticated sample, unavailable endpoint,429,500, offline revoke, restored delivery and an explicitly
+authenticated late old-epoch sample. Each phase completes at least6 nonce-matching IPv4/IPv6 UDP
+packets with no traffic error/reconnect. The existing Access/metadata endpoint validates identity;
+final payload stays revoked/empty at epoch2. The pinned collector reads captured bytes into a NEW
+separate PG17 cluster and the real panel fragment; original expiry/basic policy/revoke floor and
+late-sample refusal pass. A's existing application PG/SQLite schemas are not modified.
+
+The source-only fixture can proxy only to an explicit host-loopback endpoint. Physical-interface
+redirection protects initial synthetic enrollment; no owner identity/working application/production
+endpoint is used. Scheduler advancement is a test seam between failure cases, not relaxed product
+backoff. The public flag remains false.47 focused protocol/diagnostic checks pass; test-side cleanup
+retains the first exception and clears owned VPN/profile state. Original build ABI-selection/offline
+dependency and test-variable compile failures, emulator capacity refusal and initial B-PG-not-ready
+connection failure remain separate evidence, not unexplained successful repeats.
+
+API28 historical cause remains unproven. Client46151784966 on diagnostic sourcea03f2400 fails BEFORE
+API28 at API35 `AppVpnRejectedPolicyTest.invalidIncludeThenAllDisconnectConnectWithoutRestart`:
+FocusEvent(hasFocus=true) waits60,013ms in AppVpnActivity. Nine preceding routing cases passed; prior
+transport/system-handover XML has no failure. This is not a carrier/permission/DNS diagnosis.
+Artifacts independently retained: routing15266308202 SHA256e8826708503ab8dae126c293f1dbec2db297b01931199f972773e1bb47b949e3;
+diagnostics15267261108 SHA2560467dd629dcc89e0849dd4c1edeb16d0724fefec9ee6f7776b7ed7eec02a965f;
+debug15266927020 SHA256ef2dc5b489994ce67b31ea549a7eaf656bc63854843380be0d1e5205037f44af.
+Those early logs do not contain the later ANR stack. The harness now captures bounded lastanr,
+activity/input/connectivity/logcat at the actual routing refusal before cleanup, preserving the first
+exception. API28/API31/final ARM64/full Client remain unaccepted pending that exact-source gate.
+Neither artifact verification nor local traffic qualification is independent recovery-kit verification.
+
 ## 28 November — whole-application VM recovery, source-only
 
 The concrete marked-VM APPLICATION adapter now runs automatically after the accepted fresh-runtime

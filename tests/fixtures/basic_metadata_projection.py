@@ -15,7 +15,9 @@ def main():
     parser.add_argument('--evidence', type=Path, required=True)
     parser.add_argument('--environment', type=Path, required=True)
     parser.add_argument('--vm', type=Path, required=True)
+    parser.add_argument('--remote-snapshots', default='/opt')
     args = parser.parse_args()
+    assert args.remote_snapshots in ('/opt', '/opt/fc-metadata-traffic', '/opt/fc-metadata-traffic-final')
     os.umask(0o077)
     source = Path(__file__).resolve().parents[2]
     sys.path[:0] = [str(source), str(source / 'control_plane')]
@@ -71,7 +73,7 @@ def main():
 
     documents = {}
     for disposition in ('sample', 'revoke'):
-        remote('install -m 600 /opt/' + disposition + '.sqlite /opt/apps/family_connect/friends-access/technical-metadata.sqlite')
+        remote('install -m 600 ' + args.remote_snapshots + '/' + disposition + '.sqlite /opt/apps/family_connect/friends-access/technical-metadata.sqlite')
         raw = collect(args.vm / 'known_hosts', base=root, run=reader)
         document = json.loads(raw)
         assert document['status'] == 'ok' and len(document['devices']) == 1
@@ -105,13 +107,18 @@ def main():
         raise AssertionError('Delayed sample was not explicitly refused')
     row.refresh_from_db()
     assert row.consent == 'revoked' and row.observations == {} and (row.consent_epoch, row.sequence) == floor
+    traffic = (args.evidence / 'traffic.json').exists()
+    if traffic:
+        rows = json.loads((args.evidence / 'traffic.json').read_bytes())
+        assert {row['phase'] for row in rows} == {'sample-accepted', 'unavailable', 'rate', 'error', 'offline-revoke', 'revoke-delivered', 'late-sample-refused'}
+        assert all(row['completed'] >= 6 and row['failed'] == 0 for row in rows)
     result = dict(authenticated_android=True, collector_archive_sha256=archive_sha,
                   collector_sha256=hashlib.sha256(script.read_bytes()).hexdigest(),
                   pg_projection=True, rendered_panel_fragment=True, original_expiry_preserved=True,
-                  revoke_floor_preserved=True, delayed_sample_rejected=True, vpn_traffic=False,
+                  revoke_floor_preserved=True, delayed_sample_rejected=True, vpn_traffic=traffic,
                   installed=False)
     (args.evidence / 'projection-result.json').write_text(json.dumps(result, sort_keys=True))
-    print('AUTHENTICATED_COLLECTOR_PG_PANEL_PASS; VPN_TRAFFIC_NOT_QUALIFIED')
+    print('AUTHENTICATED_COLLECTOR_PG_PANEL_PASS; VPN_TRAFFIC=' + str(traffic))
 
 
 if __name__ == '__main__':

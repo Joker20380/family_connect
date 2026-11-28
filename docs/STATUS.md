@@ -15,8 +15,11 @@ collector invocations. Its exact historical exception was not captured, so no re
 Next A: complete the finite host-wide enrollment/retention/neighbor recovery package; the VM recipe
 must not become an OWNER installer.14 neighbor workloads, production boot configuration, schemas,
 vault, images and installed gates are unchanged. See the updated initial-transition runbook.
-B: same-UID API28 diagnostic PASS is not a historical timeout explanation; full Client46151784966
-on a03f2400 is in progress. Metadata fault/traffic qualification is being finalized separately.
+B: authenticated metadata/fault/offline-revoke/late-sample checks now retain actual continuous
+IPv4/IPv6 AWG traffic and a separate collector/PG/panel PASS. API28 diagnostic PASS still does not
+explain the historical timeout. Client46151784966/a03f2400 FAILS earlier at API35 routing focus-event
+ANR, not carrier or system VPN permission; bounded failure-time stack/input capture is added.
+Full Client/API28/API31/ARM64 remains open. Public basic=false; no B server/schema installation.
 
 **Historical82acde38 continuation — application integration before VM acceptance.**
 Entry local/remote82acde381e7ec9b6d533ed8ed109ba23e743a7d1 match; main remainsda94566a.
