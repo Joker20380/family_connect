@@ -1,5 +1,88 @@
 # HA-02 continuation and separate basic metadata candidate
 
+## 28 November final technical result — automatic VM application and B CI PASS
+
+Final tested source is `c39d50963ffa80130003baa270874e4633a81976`, pushed and remote-verified on
+`feature/device-technical-metadata-20261115`; main remains `da94566acb770dc758a1e057f02bfef784585a75`.
+The following documentation-only checkpoint does not alter those source/image bindings.
+
+| Exact-source workflow | Result |
+| --- | --- |
+| Client46164967375, Android job141040385762 | SUCCESS; API35/27 lifecycle, API35/27/28/31 routing, ARM64 build and payload verification reached and passed |
+| phase046164967303 | SUCCESS |
+| Linux46164967335 | SUCCESS |
+| readiness46164967382 | SUCCESS |
+
+Independent downloaded-artifact readback (not recovery-kit verification):
+- Routing15272781460 ZIP SHA256 `ca6455cbd969d1407ceaf805a5ca7921f233da8ae0359eb7dc94c7598e31912e`.
+  Each API has10 passing cases,75 positive probes,3 explicit owned-TUN deny probes,68 synthetic
+  DIRECT queries and empty cleanup failures. API35/27/28/31 elapsed177.526/255.526/254.236/164.164s;
+  maximum positive DNS4181/4259/40/574ms, all below the unchanged8s contract. No public-name
+  interception remains. These routing tests use the documented substitute MESH carrier, not MESH wire.
+- ARM64 artifact15272671873 ZIP SHA256 `e65c87438039f1f4d4477586dc9bc0c9505d29da7f2af810c8591667ac230e9c`.
+  APK `bf6d1ed957c185007c38e26c4789155fa7c5d0b1307b53061478cbee41bd1319`, package
+  `com.familyconnect.app.friends`,126 /`0.1.18-beta126`, exact ABI `arm64-v8a`, unsigned. Separate reader
+  validates source tree, restricted native bytes/producer/patch and normal-native assets, and confirms
+  the missing signature using apksigner. Its first invocation's JAVA_NOT_ON_PATH/status127 is retained;
+  supplying the explicit prepared JDK path resolves that local tool failure, not an APK failure.
+  This is build/payload acceptance, not physical ARM64 runtime, product signing or production upgrade.
+
+The separate metadata-enabled candidate remains `com.familyconnect.app.metadata`,126 /
+`0.1.18-beta126-basic-candidate`, x86_64/debug, APK
+`fca1edd8926ad17fa3255859ed1267bf8cc8274fcc2bcca899d1e4421f2a50d1`, test APK
+`7871d9aa2f88adf7f90e95bd1d79fc9dfdbc9d39683d2f0057d72ee4065e177a` (rebuiltc3585681;
+client sources unchanged throughc39d5096). Its authenticated endpoint→collector→panel and real
+IPv4/IPv6 VPN fault/revoke/late-floor acceptance are described below. Public basic remains false;
+no B schema/server/client installation or public signing occurs. Original API28 timeout and API31
+ENETUNREACH first causes remain unproved; repaired fixture side effects and new PASS do not erase them.
+
+A application coordinator/fixture source71b2f367 is unchanged in this final source closure. It
+automatically restores the marked VM's pinned PG→NEW native support authority/IPC→console/publisher→
+authentication/pages/collectors/timers, with actual independent readback. Common-origin interruption
+to verified application:101.661554s normal,117.515979s accepted-effect SIGKILL/new-controller,
+133.039017s next normal reboot. Same-boot Docker domain capture/release returns the app without a
+new reboot or inherited capture lease. External business mappings, historical markers and exact
+accepted receipts remain preserved. The lab's host-network/loopback topology is an explicit delta
+from production, not an exact production network acceptance. Original VM disk and local dependencies
+remain; all owned active lab restrictions/fixtures are removed and the VM is shut down normally.
+
+**Single main engineering NEXT:** qualify the explicit offline enrollment and bounded recovery of
+the14 neighboring workloads in the selected fresh shared runtime, including retained business-data
+mappings, exact configuration/dependencies and bounded runtime-layer retention. The impact decision
+and FC measurements exist; the host-wide installation packet is NOT yet installable/qualified.
+No production stop/reboot, neighbor operation, AuthZ install, working-vault replacement or owner-app
+replacement occurred, and expanded production permission is not requested here.
+
+No coherent RU/NL1/NL2/OWNER encrypted kit, independent kit verification or linked fleet resume was
+performed. HA-02 remains open. External custody, source-host-free current/post-ACK restore, production
+reboot startup and FLEET-PRODUCTION-ONBOARDING-1 remain separate open acceptances. Mandatory product
+result stays: «Подготовил VPS → указал IP, доступ и роли → запустил ввод → получил проверенный активный узел».
+
+## Historical28 November — scoped fixture native acceptance
+
+Sourcec39d50963ffa80130003baa270874e4633a81976 is pushed and remote-verified. Disposable API31 on
+NVIDIA/KVM/emulator37.3.10 passes all10 routing cases207.852s and both visual runs. Its independent
+receipt reader verifies75 positive samples,3 explicitly expected owned-TUN denials, same Beta
+UID10148 across39 samples/27 DIRECT paths and68 DIRECT DNS requests with zero public-name
+interceptions. This source also passes the focused API28 service→pending selection→resume/reconnect
+case24.55s: same Beta UID10070 DIRECT DNS2/15/8/5ms and VPN26ms. Assertions, UID and8s contract stay
+unchanged. No private-DNS/external DNS/ARM64 acceptance follows from the controlled fixture.
+
+Guest DNS settings and owned rules are independently read back after cleanup. Own emulators and
+VM are stopped; no application VPN or fixture process remains. Original AVDs/VM disk and failed
+records remain; API31's final disposable AVD is privately archived before releasing temporary RAM
+storage. The local exit139 and CI refusal are distinct, preserved failures. This PASS alone does not
+prove that the repaired broad-DNS side effect caused either historical timeout or CI ENETUNREACH.
+Exact-source Client46164967375, phase046164967303, Linux46164967335 and readiness46164967382 are
+the final CI gate; their later final outcomes are recorded above, not inferred from local acceptance.
+
+Separate offline source readback confirms all473 manifest-pinned support helper files match
+8b9355db6a114e13f53d3d7298060057acb06da8. The small application evidence tar deliberately does not
+contain every binary/image/runtime dependency: an all-files reader reports incomplete coverage,
+retained as `application-offline-source-readback.json`. It is neither a distributable installation
+package nor a recovery kit. Exact VM source/config/archive bindings and live independent IPC checks
+remain the application component proof; the VM and original local dependencies are preserved.
+
 ## 28 November — exact API28 PASS, distinct API31 failure and bounded follow-up
 
 Sourcec358568150f8d31fa94b54c21d0a23825fa1aee2 is pushed/remote-verified. Phase046157393690,
@@ -40,7 +123,7 @@ coordinator SIGKILL are byte-identical afterward. A's automatic application/norm
 remains101.661554/117.515979/133.039017s. The host-wide14-neighbor offline enrollment/retention
 package remains the next A engineering gate; no production stop/reboot/scope expansion is requested.
 
-## 28 November — controlled DIRECT resolver qualification
+## Historical28 November interim — controlled DIRECT resolver qualification
 
 Private `api35-routing-current` preserves the local10-case run with DIRECT DNS failures and
 no ANR. `api35-direct-dns-packet` proves that the same Beta UID10228, outside VPN on net100/wlan0,
@@ -65,7 +148,7 @@ ef3275cfb557f2e4360d6e8494a977561e4334d3c434a4e38bacf25b5c454713 was independent
 the VM bytes. A final separate reader confirms native support/sealed business, login/pages/timers
 and no inherited capture lease before the owned VM's normal shutdown. No business/history GC.
 
-## 28 November — metadata faults with actual VPN traffic; full Client gate remains open
+## Historical28 November interim — metadata faults with actual VPN traffic
 
 A application source71b2f367511d769f5d2d12e34e2cfb90d8e7b092 is pushed and remote-verified.
 B rebuilt private candidate is `com.familyconnect.app.metadata`, code126,

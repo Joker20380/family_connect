@@ -9,18 +9,18 @@ normal/interrupted/subsequent budgets101.661554/117.515979/133.039017s. Same-boo
 returns the application, but is not a stopped-support/common capture. Main engineering NEXT is the
 finite host-wide enrollment/retention and14-neighbor recovery package; no production scope request
 until that package is executable and qualified. No installed OWNER adapter/common encrypted kit.
-Separate B NEXT is exact-source API31/full Client diagnosis/acceptance: preserve original API28 DNS failure
-and the earlier API35 focus-event ANR. Automatic basic, authenticated upload and real metadata-fault
-VPN traffic with revoke/late-floor checks are implemented and locally qualified, not missing features.
-API28 controlled-DNS full routing passes locally and in exactc3585681 Client46157393694, which then
-fails API31 (not ANR); ARM64 is skipped. Preserve the historical failure: no retrospective causal fix
-is claimed. API31 targeted service diagnostics pass locally, but full local diagnostics lose the
-emulator with exit139. Network route/errno/atomic receipt evidence and narrower synthetic-only DNS
-rules are the bounded follow-up, not unchanged retry-until-pass. API31/ARM64/public gates remain open.
-The current controlled-DNS qualification removes a proven external NXDOMAIN fixture dependency
-observed on API35 outside VPN; it does not retroactively explain API28's timeout. Same-UID system
-resolver and8s deadline remain strict, with distinct DIRECT/VPN positive answers, request records
-and guest-policy rollback. API35/28 pass; updated-fixture exact-source full Client remains required.
+Separate B technical gate now PASS on exactc39d50963ffa80130003baa270874e4633a81976:
+Client46164967375 (including API35/27/28/31 and ARM64 build/payload), phase046164967303,
+Linux46164967335 and readiness46164967382 SUCCESS. Downloaded routing/ARM64 artifacts have separate
+byte/source/ABI verification. Automatic basic, authenticated upload and actual metadata-fault VPN
+traffic with revoke/late-floor checks are implemented and qualified, not missing features.
+The narrowed fixture preserves the same UID/system resolver and8s deadline without intercepting
+public NetworkMonitor queries; current routing passes. Original API28 timeout, API35 focus ANR,
+API31 ENETUNREACH and local emulator crash remain history with no invented retrospective cause.
+All owned lab restrictions are removed. Physical ARM64/signed upgrade, public processing-basis/store
+approval and B-schema HA capture/restore remain separate release gates. BASIC_METADATA_APPROVED=false;
+no B deployment, HA kit or production reboot acceptance follows. Do not start those queued gates
+automatically: the single main engineering NEXT remains the host-wide14-neighbor recovery packet.
 
 **FLEET-PRODUCTION-ONBOARDING-1 — обязательный итог модернизации, принят 25 ноября.**
 Владелец подтвердил: подготовленный VPS → IP, защищённый доступ и роли → штатный ввод →

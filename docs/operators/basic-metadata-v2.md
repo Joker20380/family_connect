@@ -6,6 +6,14 @@ candidate is not published, signed for release, or evidence of a completed HA re
 
 ## Current technical acceptance (28 November)
 
+Exact sourcec39d50963ffa80130003baa270874e4633a81976: Client46164967375, phase046164967303,
+Linux46164967335 and readiness46164967382 all SUCCESS. Full Client reaches API31 and ARM64;
+downloaded routing and ARM64 artifacts are independently checked, not just workflow status.
+The ARM64 output is **unsigned Friends**, com.familyconnect.app.friends /126 /0.1.18-beta126,
+SHA256bf6d1ed957c185007c38e26c4789155fa7c5d0b1307b53061478cbee41bd1319. It is not the private
+metadata-enabled candidate, a signed upgrade or physical-device runtime acceptance. No release or
+public enablement occurs. The historical failures described below remain evidence, not active CI gates.
+
 Current private rebuilt candidate: `com.familyconnect.app.metadata`, code126,
 `0.1.18-beta126-basic-candidate`, x86_64/debug only. APK SHA256
 `fca1edd8926ad17fa3255859ed1267bf8cc8274fcc2bcca899d1e4421f2a50d1`; native-test APK
@@ -31,7 +39,7 @@ The installed-v1 schema is untouched; B snapshots feed a separate disposable PG 
 the A recovery database. Local pipeline/traffic PASS is not ARM64, production signing/upgrade,
 public-basis approval or new-schema HA restore acceptance.
 
-API28 DNS remains a distinct unresolved gate: the same Beta UID local diagnostic run passes with
+Historical API28 DNS failure remains unexplained: the same Beta UID early diagnostic run passes with
 native system resolver/observed opportunistic DoT and the original8s deadline. That does not establish
 why the historical CI lookup timed out. Diagnostic Client46151784966/a03f2400 fails earlier, on API35
 `AppVpnRejectedPolicyTest.invalidIncludeThenAllDisconnectConnectWithoutRestart`:60,013ms focus-event
@@ -55,6 +63,11 @@ the full diagnostic attempt loses the emulator (exit139), not an accepted test r
 rules now intercept only synthetic UDP names, leaving public NetworkMonitor names/TCP connections
 untouched. This repairs a demonstrated fixture side effect, not a proven explanation of the CI
 failure. Updated-source full Client/API31/ARM64 acceptance remains the release gate.
+Sourcec39d5096 subsequently passes the complete local API31 routing/visual gate207.852s and API28's
+focused same-UID service/policy/resume case24.55s, with original DNS settings restored. The independent
+reader checks all positive/explicit-deny receipts and zero intercepted public DNS names. This does
+not explain the earlier CI failure. The subsequent full exact-source workflow also succeeds as
+recorded at the start of this guide; original failures are retained separately.
 
 ## User experience and processing contract
 
@@ -66,7 +79,7 @@ queue a payload-free revoke. These choices do not gate VPN, payment, updates or 
 optional diagnostic controls remain independent. A review/resume after objection requires the
 previous revoke acknowledgment first, then a new notice; the epoch is never raised to bypass it.
 
-28 November follow-up candidate: information is committed only after a visible/focused draw of
+Earlier28 November disclosure-only candidate: information is committed only after a visible/focused draw of
 the disclosure, then basic starts automatically; no Understood/enabling click is required. Close
 only dismisses; Object revokes and reentry does not undo it. Failed notice persistence stays closed.
 API35/NVIDIA native tests cover automatic reservation with the notice still open, explicit objection,

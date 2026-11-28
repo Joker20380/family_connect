@@ -15,6 +15,20 @@ collector invocations. Its exact historical exception was not captured, so no re
 Next A: complete the finite host-wide enrollment/retention/neighbor recovery package; the VM recipe
 must not become an OWNER installer.14 neighbor workloads, production boot configuration, schemas,
 vault, images and installed gates are unchanged. See the updated initial-transition runbook.
+
+**B current technical gate: exactc39d50963ffa80130003baa270874e4633a81976 PASS.**
+Client46164967375, phase046164967303, Linux46164967335 and readiness46164967382 all SUCCESS.
+Client includes API35/27/28/31 routing and ARM64 Friends build/payload verification. Separate reader
+checks downloaded routing15272781460 and ARM64 artifact15272671873 against their SHA256, native
+bytes/source tree, exact ABI and unsigned identity. This is CI artifact verification, not recovery-kit
+verification or physical ARM64/production upgrade acceptance. Automatic basic and authenticated
+metadata fault/revoke traffic remain qualified in the private x86_64 candidate. Public basic=false;
+B server/schema installation, new-schema HA restore and processing-basis/store gates remain closed.
+The historical8001ms timeout and CI ENETUNREACH first cause remain unknown; a known broad-DNS fixture
+side effect is repaired, and current controlled same-UID/8s acceptance passes. No production rollout.
+
+### Retained B diagnostic sequence (not active NEXTs)
+
 B: authenticated metadata/fault/offline-revoke/late-sample checks retain actual continuous
 IPv4/IPv6 AWG traffic and a separate collector/PG/panel PASS. On exactc3585681, phase046157393690,
 Linux46157393731 and readiness46157393684 SUCCESS; Client46157393694 passes API35/27/28 but FAILS
@@ -37,6 +51,14 @@ service case passes; full local diagnostics are interrupted by emulator exit139,
 retained. Cold emulator recovery restores the recorded DNS setting. The fixture's proven unintended
 NetworkMonitor DNS interception is narrowed to synthetic UDP names only; this is not a proven
 explanation of the CI failure. Changed-fixture full Client acceptance remains required.
+
+Exactc39d5096 follow-up: all10 API31 routing cases and both visual runs pass locally207.852s on
+NVIDIA/KVM, emulator37.3.10. Separate receipt reader verifies75 positive probes,3 explicit owned-TUN
+denials and68 DIRECT DNS queries, all synthetic; same Beta UID10148 covers27 DIRECT samples.
+Changed-fixture API28 service/policy/resume case passes24.55s, Beta UID10070 DIRECT DNS2–15ms and
+VPN26ms. DNS prestate is restored, owned rules/fixtures are removed and emulators/VM are stopped.
+The earlier emulator crash/failed cleanup and CI/API28 refusals remain evidence, not erased by PASS.
+Exactc39d5096 full CI subsequently passes as recorded above; no new production baseline is implied.
 
 **Historical82acde38 continuation — application integration before VM acceptance.**
 Entry local/remote82acde381e7ec9b6d533ed8ed109ba23e743a7d1 match; main remainsda94566a.
