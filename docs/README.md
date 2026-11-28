@@ -1,5 +1,7 @@
 # Documentation
 
+[FC publisher · 29 November: finite operation-bound continuation candidate, original UNKNOWN retained; exact native and changed VM gates](releases/2026-11-29-publisher-resume.md).
+
 [OWNER shared-runtime · 29 November: local MicroTrader cleanup complete, exact177/3/174 successor verified; exact391756f0 CI5/5 SUCCESS, independent two-bridge VM retains publisher intent/effect UNKNOWN](releases/2026-11-28-owner-shared-runtime-contract.md#two-bridge-continuation-afterca5db16d).
 
 [CONTROL-HA · 27 November: fresh live baseline; four-kernel causal protocol and pinned-image late-import qualification, finite writer matrix; production encrypted kit not created](releases/2026-11-27-causal-capture-protocol.md).

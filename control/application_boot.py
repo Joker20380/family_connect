@@ -79,8 +79,13 @@ def run(root, manifest, *, call=invoke):
                             result.get('collector_cycles') is True, 'APPLICATION_NORMAL_INCOMPLETE')
                 return result
 
-            transition.step('application-' + phase, observe,
-                lambda: callback([*spec['driver'], 'apply', phase, str(operation)], spec['timeouts'][phase]))
+            if phase == 'publisher' and 'publisher' in transition.plan:
+                from control.publisher_resume import step
+                step(transition, observe, lambda: callback(
+                    [*spec['driver'], 'resume', phase, str(operation)], spec['timeouts'][phase]))
+            else:
+                transition.step('application-' + phase, observe,
+                    lambda: callback([*spec['driver'], 'apply', phase, str(operation)], spec['timeouts'][phase]))
         receipt = operation / 'application-complete.json'
         if not receipt.exists():
             started = json.loads(beginning.read_bytes())

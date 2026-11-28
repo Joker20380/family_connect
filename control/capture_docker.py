@@ -149,7 +149,7 @@ def request_key(request):
 
 
 class Admission:
-    def __init__(self, engine, paths, pidfile, journal, *, config=None, plugin=None, bridges=None):
+    def __init__(self, engine, paths, pidfile, journal, *, config=None, plugin=None, bridges=None, publisher=None):
         self.scope, self.pidfile, self.journal = Scope(engine, paths), Path(pidfile), Path(journal)
         self.journal.mkdir(mode=0o700, exist_ok=False)
         self.generation = self.daemon()
@@ -164,6 +164,10 @@ class Admission:
         if bridges is not None:
             from control.capture_docker_network import Bridges
             self.bridges = Bridges(bridges)
+        self.publisher = None
+        if publisher is not None:
+            from control.publisher_lifecycle import PublisherAdmission
+            self.publisher = PublisherAdmission(publisher, engine, self.bridges, self.journal)
         self.lease = os.urandom(32).hex()
         record(self.journal, 'started', dict(generation=self.generation, resource_admission_only=True))
 
@@ -252,6 +256,8 @@ class Admission:
                 selected = self.selected(request)
                 if selected and self.phase not in ('OPEN', 'RELEASED'):
                     return dict(Allow=False, Msg='FC_RESOURCE_ADMISSION_CLOSED', Err='')
+                if self.publisher is not None:
+                    self.publisher.authorize(request, route(request), request_key(request))
                 if selected:
                     identity = request_key(request)
                     self.pending[identity] = self.pending.get(identity, 0) + 1
@@ -266,6 +272,8 @@ class Admission:
             return dict(Allow=True, Msg='', Err='')
         with self.lock:
             identity = request_key(request)
+            if self.publisher is not None:
+                self.publisher.response(request, identity)
             if identity in self.pending:
                 self.serial += 1
                 record(self.journal, f'response-{self.serial:08d}', dict(identity=identity))
@@ -273,6 +281,13 @@ class Admission:
                 if not self.pending[identity]:
                     del self.pending[identity]
             return dict(Allow=True, Msg='', Err='')
+
+    def publisher_control(self, request):
+        with self.lock:
+            self.changed()
+            require(self.publisher is not None and self.phase in ('OPEN', 'RELEASED'),
+                    'DOCKER_PUBLISHER_ADMISSION_CLOSED')
+            return self.publisher.control(request)
 
     def control(self, command):
         with self.lock:
@@ -352,6 +367,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     result = self.server.admission.response(request)
                 elif self.path == '/fc-control':
                     result = self.server.admission.control(request['command'])
+                elif self.path == '/fc-publisher':
+                    result = self.server.admission.publisher_control(request)
                 else:
                     raise ValueError('DOCKER_PLUGIN_ROUTE')
             raw = json.dumps(result, sort_keys=True).encode()

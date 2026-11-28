@@ -1,0 +1,56 @@
+# FC publisher continuation — 29 November 2026
+
+Started from clean local/remote ede5b4295cf85325f64a4f799343ca1bd349eb82 on the existing feature
+worktree. Main da94566a stays unchanged. Cleanup/successor177/3/174 is complete and is not reopened.
+Production OWNER/FC/common Docker, vault, HA key and public B are not changed.
+
+## Original refusal: exact limit
+
+Private evidence is separate under `~/.local/share/fc-input-staging-20261128/publisher-resume-afterede5b429`.
+The original operation ac2b8ace9c8433bc63252571eb35495e, failed.json, publisher intent, four complete
+receipts, source pins and full failed disk remain unchanged. The retained admission archive contains
+25 permit hashes and25 matching response hashes. Those records lack the request preimages, route,
+role, operation and response status; there is no durable publisher-adapter launch record. They cannot
+prove whether publisher apply started, create was sent/admitted, or old publisher dispatch settled.
+All three historical claims remain UNKNOWN. Neither container absence nor cgroup death repairs them.
+
+## Narrow candidate protocol
+
+The optional boot blueprint pins publisher name/spec/two networks. Prepare binds it to a fresh
+operation, boot and runtime, with mandatory labels. The existing AuthZ service hosts a finite publisher
+ledger: durable admission precedes each exact create/connect/start; matching response records its
+status and creation's full effective Config/HostConfig/mappings/identity. Subsequent mutation first
+compares that immutable observation, network identities and never-started state. Foreign names,
+changed bindings, previously started/stopped processes and unsupported mutations are refused.
+
+Replacement fences the prior dispatch epoch while keeping any already accepted request PENDING.
+Late, unaccepted old requests are denied; accepted old requests must produce their own matching
+response before the next transition is permitted. Each effect can be admitted once only. Missing
+objects after accepted create, missing observations, unreturned requests and non-success responses
+remain UNKNOWN. A crashed/restarted plugin cannot reopen the existing admission directory as an
+empty ledger. Generic pending=0 is not a publisher receipt and generic Transition.step is unchanged.
+
+Only the explicitly pinned publisher phase has a continuation callback. It configures both networks
+before first start, observes running-but-not-ready within the existing45s deadline, and never restarts
+for readiness. Completed application receipts remain on their strict observe-only path. Source-only
+checks exercise controlled before-dispatch, create/response loss, created/not-started, partial-network,
+start/response loss, ready/not-complete, late-old-request and competing-controller windows.
+
+## Qualification status at source checkpoint
+
+99 focused checks pass in16.37s; real Engine29.1.3 controlled-window CI is pending this push. The new native fixture
+uses only synthetic empty-queue behavior and exact pinned interpreter-image/Engine dependencies in
+an isolated CI daemon. It does not claim business-publication deduplication for nonempty queues.
+Full FC VM resume, independent publisher readback, normal collector/timer convergence and following
+boot have not yet passed on this source. Original host-network and B acceptance remain unchanged.
+
+## Capacity and remaining package boundary
+
+Fresh `/` free6686908416 bytes,8721232 inodes; `/mnt/data` free1669591040 bytes,18989657 inodes.
+Protected accepted and failed disks are not cleanup candidates. A full independent24GiB copy plus
+reserve does not fit. Any bounded alternative needs an explicit growth cap, independently read-only
+base-chain identity and durable evidence before use; no silent thin/RAM/reflink substitution.
+Full offline dependencies/export/packing peak, coherent capture, production impact/recovery packet,
+encrypted kit, independent custody, linked fleet resume and source-host-free restore remain open.
+The final project outcome remains: «Подготовил VPS → указал IP, доступ и роли → запустил ввод →
+получил проверенный активный узел».

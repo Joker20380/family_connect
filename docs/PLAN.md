@@ -2,6 +2,18 @@
 
 ## Current engineering priority / Текущий critical path
 
+Current afterede5b429: preserve the immutable failed publisher operation and its historical dispatch
+uncertainty. Qualify the new narrow operation-bound AuthZ request ledger/fencing and lifecycle reader
+on exact Engine29.1.3, then a new isolated two-bridge FC operation and following normal boot. Do not
+weaken generic Transition.step, replay completed phases or reopen the original failed operation.
+Native controlled windows precede the full VM gate. Fresh measured capacity is about6.69GB on `/`
+and1.67GB on `/mnt/data`; another full disk copy does not fit. A new storage plan must independently
+prove preservation of accepted/failed disks and bound additional growth before boot. Full offline
+payload/export/packing is a separate open gate; no production intervention or old-cohort work.
+[Exact scope, proof and remaining gates](releases/2026-11-29-publisher-resume.md).
+
+### Previous cleanup/bridge checkpoint (historical)
+
 Current after391756f0: authorized cleanup and exact177/3/174 successor are complete; cleanup CI4/4
 and exact network-source CI5/5 SUCCESS. Independent full-allocation lab disk passes27955036160-byte
 preflight on `/`, includes no backing dependency, and compares equal to the accepted source before

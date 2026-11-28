@@ -15,7 +15,7 @@ class LazyAdmission:
         self.lock = threading.Lock()
 
     def __getattr__(self, name):
-        if name not in ('request', 'response', 'control'):
+        if name not in ('request', 'response', 'control', 'publisher_control'):
             raise AttributeError(name)
         with self.lock:
             if self.admission is None:
@@ -35,7 +35,7 @@ def main():
         transition.guard()
         return DomainAdmission(Engine(plan['socket']), plan['protected'], plan['pidfile'],
             args.root / 'admission', config=plan['configuration'], plugin=plan['plugin'], parent=plan['parent'],
-            bridges=plan.get('bridges'))
+            bridges=plan.get('bridges'), publisher=plan.get('publisher'))
     with Server(plan['plugin_socket'], Handler) as server:
         server.admission = LazyAdmission(factory)
         server.serve_forever(poll_interval=.1)

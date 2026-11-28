@@ -1,5 +1,22 @@
 # Текущее состояние / Current state
 
+**29 November afterede5b429 — finite publisher continuation source checkpoint; native/VM gates pending.**
+The original failed operation/disk and four accepted receipts remain immutable. Its25 permit hashes
+have25 matching responses, but no route/role/operation/preimage or adapter-launch receipt proves the
+publisher dispatch window; absence of a container is not settlement. Historical uncertainty remains.
+New opt-in publisher lifecycle distinguishes absence, never-started/network-incomplete, starting,
+running-not-ready, ready, stopped-after-start, identity conflict and failed observation. A live AuthZ
+ledger binds exact operation/boot/runtime/spec, fences old epochs, durably records each allowed
+create/connect/start and its response, and permits each transition once. Pending/unknown dispatch
+cannot be retried; plugin restart is not interpreted as an empty ledger. Both networks precede first
+start. The generic Transition.step rule remains unchanged; only the pinned publisher phase resumes.
+Focused controlled-window tests pass; exact Engine29.1.3 CI and a capacity-qualified new VM operation
+are still required. No installation/package/VM acceptance follows from source preparation.
+**Single NEXT: qualify the finite protocol on exact Engine, then changed isolated VM resume/next boot.**
+[Publisher continuation](releases/2026-11-29-publisher-resume.md).
+
+## Prior cleanup and two-bridge refusal checkpoint
+
 **29 November after391756f0 — cleanup verified; independent two-bridge VM retains a new resume refusal.**
 Cleanup checkpointca5db16dd47c38a53e9359239f723fc53aa8d6c4 is pushed/remote-verified; all four CI
 SUCCESS: input46195923773, phase046195923788, Linux46195923797, readiness46195923827.

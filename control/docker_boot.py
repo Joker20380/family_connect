@@ -66,6 +66,10 @@ def prepare(root):
             from control.capture_docker_network import Bridges
             Bridges(blueprint['bridges'])
             plan['bridges'] = blueprint['bridges']
+        if 'publisher' in blueprint:
+            from control.publisher_lifecycle import contract
+            require('bridges' in blueprint, 'BOOT_PUBLISHER_BRIDGES_REQUIRED')
+            plan['publisher'] = contract(blueprint['publisher'], identity['operation'], current, str(data))
         if not (selected / 'plan.json').exists():
             require(not data.exists(), 'BOOT_UNPLANNED_RUNTIME_DATA')
         publish(configuration, config)

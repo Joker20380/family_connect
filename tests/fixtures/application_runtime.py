@@ -119,6 +119,18 @@ def phase(action, name, operation):
     spec = json.loads((HOME / 'deployment.json').read_bytes())
     api = API(SOCKET)
     common = dict(phase=name, boot=Path('/proc/sys/kernel/random/boot_id').read_text().strip(), capture_lease=None)
+    plan = json.loads((operation / 'plan.json').read_bytes())
+    if name == 'publisher' and 'publisher' in plan:
+        from control.publisher_resume import Publisher
+        def ready(row):
+            status, raw = api.call('GET', '/containers/' + row['Id'] + '/archive?path=/tmp/publisher-cycle')
+            assert status in (200, 404), 'PUBLISHER_CYCLE_OBSERVATION_FAILED'
+            return status == 200 and len(raw) > 0
+        publisher = Publisher(api, API(plan['plugin_socket']), plan['publisher'], ready)
+        if action == 'resume':
+            return publisher.resume(operation)
+        assert action == 'observe', 'PUBLISHER_UNGUARDED_APPLY_REFUSED'
+        return publisher.observe()
     if name == 'images':
         assert hashlib.sha256(Path('/opt/fc-images.tar').read_bytes()).hexdigest() == spec['archive_sha256']
         if action == 'apply':
@@ -235,7 +247,7 @@ def phase(action, name, operation):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['apply', 'observe'])
+    parser.add_argument('action', choices=['apply', 'observe', 'resume'])
     parser.add_argument('phase')
     parser.add_argument('operation', type=Path)
     args = parser.parse_args()
@@ -244,11 +256,15 @@ if __name__ == '__main__':
         print(json.dumps(phase(args.action, args.phase, args.operation)))
     except BaseException as error:
         reason = str(error)
-        if not reason.startswith('LAB_') or not all(character.isupper() or character in '_0123456789' for character in reason):
+        if not reason.startswith(('LAB_', 'PUBLISHER_')) or not all(character.isupper() or character in '_0123456789' for character in reason):
             reason = type(error).__name__
         receipt = args.operation / ('application-refusal-' + str(os.getpid()) + '.json')
         with receipt.open('x') as stream:
             json.dump(dict(action=args.action, phase=args.phase, category=reason), stream)
             stream.flush()
             os.fsync(stream.fileno())
+        if args.action == 'resume' and args.phase == 'publisher':
+            print(json.dumps(dict(publisher_refusal=reason if reason.startswith('PUBLISHER_') else
+                                  'PUBLISHER_OBSERVATION_' + type(error).__name__.upper())))
+            sys.exit(0)
         raise
