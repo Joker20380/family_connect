@@ -6,9 +6,10 @@ candidate is not published, signed for release, or evidence of a completed HA re
 
 ## User experience and processing contract
 
-Ordinary setup leads to an informational disclosure before any basic sample, without a support
-enable switch. «Понятно / Understood» records notice delivery, **not consent**. Back/Cancel leaves
-NOTICE_PENDING and no collection. «Возражаю / Object» and Support → Privacy stop collection and
+Ordinary setup displays an informational disclosure before any basic sample, without a support
+enable switch or enabling click. A visible/focused draw plus a successful durable notice commit
+starts basic automatically, **not consent**. Closing after that display does not revoke basic.
+An undisplayed notice remains pending. «Возражаю / Object» and Support → Privacy stop collection and
 queue a payload-free revoke. These choices do not gate VPN, payment, updates or support. Existing
 optional diagnostic controls remain independent. A review/resume after objection requires the
 previous revoke acknowledgment first, then a new notice; the epoch is never raised to bypass it.
@@ -18,8 +19,20 @@ the disclosure, then basic starts automatically; no Understood/enabling click is
 only dismisses; Object revokes and reentry does not undo it. Failed notice persistence stays closed.
 API35/NVIDIA native tests cover automatic reservation with the notice still open, explicit objection,
 oldOFF and a drawn-notice storage failure. This remains a source-only private candidate, not public
-processing-basis approval or authenticated-upload/traffic acceptance. Candidate126 x86_64 debug
+processing-basis approval or VPN-traffic acceptance. Candidate126 x86_64 debug
 SHA256a2e9979306a1b2413805d6e6e8ba7ee2a124201870ed115383657b4334ebf7a0.
+
+The explicit candidate-only `src/metadataTest` and `tests/fixtures/basic_metadata_android.py`
+now enroll a disposable real device identity, validate its challenge/signatures at the real Access
+endpoint over pinned local TLS, and accept a basic sample and revoke. The private fixture redirects
+only the emulator's exact endpoint; it never sends its synthetic identity to production. Its own
+rules/input are removed and the candidate is stopped before removing the redirect.
+`tests/fixtures/basic_metadata_projection.py` exports the actual captured SQLite bytes using the
+pinned collector, imports into separate disposable PG17.11 and renders the real panel fragment.
+It verifies unchanged observation expiry/source, basic policy, no extended profile/geography,
+payload-free revoke and explicit rejection of an old sample without changing the retained floor.
+This is authenticated data-path qualification, not actual VPN traffic independence or A schema
+restore acceptance. B migration/installation, public enablement and legal/store gates stay closed.
 
 Historicalfcb25335 native candidate checks used an isolated `.metadata` package, NVIDIA host GPU and KVM.
 Disclosure was invoked onPostResume, not only onCreate: Back kept NOTICE_PENDING, and returning

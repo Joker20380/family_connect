@@ -423,6 +423,9 @@ def test_runtime_consent_requires_awake_unlocked_emulator_without_bypassing_dial
     assert 'assertTrue("System VPN confirmation not found:' in consent and ',clicked);' in consent
     assert 'destroyed.await(' in consent and 'Activity.RESULT_OK,result.get()' in consent
     assert 'nonce.equals(event.getStringExtra("nonce"))' in consent
+    assert 'ContextCompat.registerReceiver' in consent and 'ContextCompat.RECEIVER_EXPORTED' in consent
+    assert consent.index('automation.waitForIdle(500,') < consent.index('node.getBoundsInScreen(bounds)')
+    assert 'cleanup-test-activity' in consent
     activity = (ROOT / 'clients/android/app/src/androidTest/java/com/familyconnect/app/RevokeVpnActivity.java').read_text()
     assert 'FLAG_KEEP_SCREEN_ON' in activity
     assert 'VpnService.prepare(this)' in activity and 'startActivityForResult(permission,1)' in activity

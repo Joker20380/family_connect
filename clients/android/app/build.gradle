@@ -34,6 +34,9 @@ android {
         test { java.srcDir 'src/controlTest/java'; resources.srcDir '../../../tests/vectors' }
         androidTest { java.srcDir 'src/controlTest/java'; assets.srcDir '../../../tests/vectors' }
     }
+    if (providers.gradleProperty('fcBasicMetadataCandidate').getOrElse('false') == 'true') {
+        sourceSets { androidTest { java.srcDir 'src/metadataTest/java' } }
+    }
     sourceSets { main { java.srcDir '../awg-generated/java'; jniLibs.srcDir '../awg-generated/jniLibs'; assets.srcDir '../awg-generated/assets' } }
     sourceSets { main { jniLibs.srcDir providers.gradleProperty('fcRadioNative').getOrElse('../audio-generated/jniLibs'); assets.srcDir '../audio/assets' } }
     sourceSets {
@@ -113,6 +116,7 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test:runner:1.6.2'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.core:core:1.13.1'
 }
 
 def verifyFriendsRestrictedInputs = tasks.register('verifyFriendsRestrictedInputs', Exec) {

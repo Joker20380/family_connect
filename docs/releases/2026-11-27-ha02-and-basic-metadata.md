@@ -2,6 +2,65 @@
 
 ## 28 November continuation from b3d66cb5 — runtime checkpoint
 
+### Authenticated B pipeline and bounded Android synchronization
+
+Candidate-only `BasicMetadataUploadRuntimeTest` and `basic_metadata_android.py` use real Android
+identity activation, challenge/signature checks and TLS hostname verification against a private
+synthetic endpoint. No production identity or server is used. An actual automatic basic sample and
+revoke succeed; no AUTH_OR_CONTRACT_REFUSED is counted as upload. The fixture retains endpoint
+receipts and exact SQLite sample/revoke snapshots. `basic_metadata_projection.py` runs the actual
+SSH collector in the disposable VM with archive SHA256
+d2740e927482539305508ac8e2bba1f42a9f7db507c1c3bb2fe44fdb44b96cd6 and collector SHA256
+cecc0f9ee2fb21734e223c95f9ef282036e21fbcf43f8de09a5be084ed013037. Separate PG17.11 and the real
+panel template retain exact observations/original expiry, source/UNKNOWN, automatic_basic,
+basic-2026-11-v1 and not_requested. Revoke empties payload; delayed sample explicitly refuses and
+does not change the policy/counter floor. No extended profile/city/geography appears. The rendered
+fragment is not acceptance of a recovered application's login/pages or real VPN traffic.
+Private projection receipt SHA256fa1ac2edc028503bd48b0f8d7f59818590ffda9e13ef9f04d0337831d5e135f7.
+
+Preserved fixture errors: first DNAT command omitted `-p tcp`; corrected exact command rather than
+retrying until success. The first projection run treated the expected delayed-sample SnapshotError
+as a fixture error; its DB is retained separately, and the corrected fixture requires that explicit
+refusal and verifies unchanged data. Synthetic keys, identities, observations, DBs and TLS material
+are private, not Git artifacts. Cleanup receipts contain no failures; the candidate is stopped
+before removing its exact emulator-only NAT chain. Working vault/production data are untouched.
+
+Client c7afd5fe run46139803419/job140963023401 fails lint before native tests:
+UnspecifiedRegisterReceiverFlag in the API<33 helper branch. Retained artifact15261885415 SHA256
+53aefd693239857ad913a5afa77c1f6deb3b09ca9a2ad39a2631260256177ed5 is independently checked.
+ContextCompat registration now declares RECEIVER_EXPORTED across supported versions. Local lint,
+unit/build checks pass; the original failure is not explained by rerunning unchanged CI.
+
+Additional real API35 evidence:12:47:03.806 guest time InputDispatcher rejects a gesture to
+ActivityRecordInputSink with NO_INPUT_CHANNEL; injection still returns success and the dialog stays
+visible. The helper now synchronizes accessibility idle before reading button bounds, retains the
+original15-second bound, and still requires the nonce-matched RESULT_OK and destroyed activity.
+On failure it closes only the test activity; cleanup errors do not replace the primary assertion.
+Fresh/default and previously allowed test-APK system dialogs pass after this change. Historical
+46090897516 had no system roots in its retained trace; its root cause is still not established by
+this different local failure. Active-application VPN handover/Auto/full Client remain required.
+
+The first post-emulator-restart UI group also preserves a failure: its five-second notice check
+expired before the manifest activity's first Displayed event (+5.545s). First launch now waits for
+Instrumentation's actual activity launch; reentry separately waits for RESUMED before checking the
+notice, without increasing notice timeout. Four native UI/system cases pass (8.653s) and69 focused
+Python contract/release checks pass. The separate emulator exit139/null GL context log is retained;
+the next run still verifies NVIDIA hardware rendering and KVM, never a software fallback.
+
+Main private APK remains `.metadata`,126/0.1.18-beta126-basic-candidate, x86_64/debug,
+SHA256a2e9979306a1b2413805d6e6e8ba7ee2a124201870ed115383657b4334ebf7a0; production Java bytes
+are unchanged from c7afd5fe. Final instrumentation SHA256
+7c4ad51b1ac6a0ee2b5773b83ae281cafca0932b95c59660e06aa7b519953ef2;
+the final rebuilt UI/system group also passes9.831s after the cleanup-error preservation change.
+Authenticated fixture's executed instrumentation SHA256
+b6a6b15f6884abe0ad05542cf50e70a63019d6d50bf7e054301fc91558a095c0 has identical upload-test and
+production-client source; its later unrelated handover cleanup is not relabeled as executed then.
+No ARM64,
+production identity/signing upgrade, VPN fault-traffic acceptance, public release or B schema
+installation is claimed. B's HA-schema capture/restore and processing-basis/store gates stay closed.
+Exact c7afd5fe phase046139803389 and Linux46139803340 succeed; Client fails as retained above.
+New exact-source full Client results remain mandatory. No production installation or wider scope.
+
 ### Replacement controller and ordinary enrolled-domain cycle
 
 Executable `tests/fixtures/docker_cold_reconcile.py` runs against the same disposable VM operation

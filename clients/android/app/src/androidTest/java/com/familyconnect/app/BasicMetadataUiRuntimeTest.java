@@ -30,7 +30,7 @@ public class BasicMetadataUiRuntimeTest {
                 for (Stage stage : Stage.values()) if (stage != Stage.DESTROYED) {
                     for (android.app.Activity activity : new java.util.ArrayList<>(ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(stage))) {
                         remaining.set(true);
-                        activity.finish();
+                        if (!activity.isFinishing()) activity.finish();
                     }
                 }
             });
@@ -68,6 +68,19 @@ public class BasicMetadataUiRuntimeTest {
         return upload;
     }
     private void foreground() throws Exception {
+        java.util.concurrent.atomic.AtomicBoolean existing = new java.util.concurrent.atomic.AtomicBoolean(false);
+        instrumentation.runOnMainSync(() -> {
+            for (Stage stage : Stage.values()) if (stage != Stage.DESTROYED)
+                existing.set(existing.get() || !ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(stage).isEmpty());
+        });
+        Intent intent = instrumentation.getTargetContext().getPackageManager().getLaunchIntentForPackage(BuildConfig.APPLICATION_ID);
+        assertNotNull(intent);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        if (!existing.get()) {
+            instrumentation.startActivitySync(intent);
+            instrumentation.waitForIdleSync();
+            return;
+        }
         instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_HOME);
         long deadline = SystemClock.elapsedRealtime() + 5000;
         boolean background = false;
@@ -77,10 +90,17 @@ public class BasicMetadataUiRuntimeTest {
             if (!background) SystemClock.sleep(50);
         }
         assertTrue("Home must complete before foreground reentry", background);
-        Intent intent = instrumentation.getTargetContext().getPackageManager().getLaunchIntentForPackage(BuildConfig.APPLICATION_ID);
-        assertNotNull(intent);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        instrumentation.getTargetContext().startActivity(intent);
+        java.util.concurrent.CountDownLatch resumed = new java.util.concurrent.CountDownLatch(1);
+        androidx.test.runner.lifecycle.ActivityLifecycleCallback callback = (activity, stage) -> {
+            if (stage == Stage.RESUMED && activity.getPackageName().equals(BuildConfig.APPLICATION_ID)) resumed.countDown();
+        };
+        ActivityLifecycleMonitorRegistry.getInstance().addLifecycleCallback(callback);
+        try {
+            instrumentation.getTargetContext().startActivity(intent);
+            assertTrue("Reentry must resume before checking disclosure", resumed.await(5, java.util.concurrent.TimeUnit.SECONDS));
+        } finally {
+            ActivityLifecycleMonitorRegistry.getInstance().removeLifecycleCallback(callback);
+        }
         instrumentation.waitForIdleSync();
     }
     private void awaitNotice() {

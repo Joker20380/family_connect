@@ -29,7 +29,20 @@ System handover now waits for the matching permission RESULT_OK and activity des
 merely an injected tap. Fresh/prior test-APK authorization cases pass. This does not prove the
 root cause of46090897516 or active-VPN/Auto/full-client acceptance; full exact-source CI remains.
 Private x86_64 candidate126 SHA256a2e9979306a1b2413805d6e6e8ba7ee2a124201870ed115383657b4334ebf7a0;
-authenticated synthetic upload and real VPN independence remain pending. No public flag/install.
+authenticated synthetic sample/revoke now pass through a real disposable identity and endpoint.
+Pinned collector→separate PG17.11→actual panel fragment preserves original expiry/policy/revoke;
+late samples explicitly refuse. Real VPN traffic independence remains pending. No public flag/install.
+Client46139803419 on c7afd5fe fails lint before native runtime: missing receiver export flag on the
+legacy registration branch. Artifact15261885415 is independently retained and checked. The helper
+now uses ContextCompat's explicit exported receiver. A separate local refusal shows a touch sent
+to ActivityRecordInputSink/NO_INPUT_CHANNEL; synchronize accessibility idle before fresh bounds.
+This explains that local refusal, not the historical missing-dialog run. Normal system result and
+activity destruction remain mandatory; failure cleanup cannot replace the first cause.
+The metadata UI fixture now distinguishes synchronous first launch from resumed reentry; its old
+five-second assertion could expire before ActivityTaskManager reported the first Displayed frame.
+Local API35/NVIDIA native checks pass after the bounded synchronization changes; exact full Client
+CI is still required. The emulator's separate exit139/null-GL-context log is retained, not attributed
+to application code or used as a reason to weaken renderer requirements.
 
 **Historical checkpointb3d66cb5:**
 **28 November — source-only A/B corrections; initial Docker transition remains unqualified.**

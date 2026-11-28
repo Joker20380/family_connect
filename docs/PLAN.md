@@ -33,8 +33,11 @@ remaining boot-interruption matrix, full application capture/release and subsequ
 Retain the earlier vfs capacity and cgroupfs physical-parent refusals; production scope is unchanged.
 Separate B follow-up removes the enabling-click condition: visible disclosure draw plus durable
 commit precede automatic basic. Native API35 UI/refusal and fresh/prior system authorization
-checks pass. Handover waits for result/destruction; active-VPN/Auto and exact full Client workflow,
-authenticated synthetic endpoint→collector→panel and traffic independence remain open. Historical
+checks pass. Handover waits for result/destruction; active-VPN/Auto and exact full Client workflow
+and real traffic independence remain open. Authenticated synthetic endpoint→pinned collector→
+isolated PG/panel fragment now passes with actual Android sample/revoke and original expiry/floors.
+Client c7afd5fe lint refusal is fixed via explicit compat receiver registration; the local input-sink
+refusal requires window synchronization, not a timeout extension. Historical
 46090897516 is not explained by a later successful isolated handover. Public activation stays false.
 Negative46086314293 proves that retiring dockerd/containerd leaves shim FD/mmap/rename effects;
 do not repeat census or call10.115s lab API return application/initial-transition acceptance.

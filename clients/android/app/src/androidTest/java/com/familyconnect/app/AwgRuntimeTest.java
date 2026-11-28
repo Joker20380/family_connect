@@ -111,8 +111,7 @@ public class AwgRuntimeTest {
             }
         };
         IntentFilter filter=new IntentFilter("com.familyconnect.app.TEST_VPN_HANDOVER");
-        if(android.os.Build.VERSION.SDK_INT>=33)context.registerReceiver(receiver,filter,Context.RECEIVER_EXPORTED);
-        else context.registerReceiver(receiver,filter);
+        androidx.core.content.ContextCompat.registerReceiver(context,receiver,filter,androidx.core.content.ContextCompat.RECEIVER_EXPORTED);
         try{
         // Each test must exercise a fresh system confirmation, even after another handover.
         handoverState("before");
@@ -120,6 +119,7 @@ public class AwgRuntimeTest {
         handoverCommand("read-test-authorization","appops get "+testPackage+" ACTIVATE_VPN");
         handoverCommand("start-test-activity","am start -W -n "+testPackage+"/"+RevokeVpnActivity.class.getName()+" --es handover_target "+context.getPackageName()+" --es handover_nonce "+nonce);
         long until=android.os.SystemClock.elapsedRealtime()+15000;boolean clicked=false;
+        automation.waitForIdle(500,Math.max(1,until-android.os.SystemClock.elapsedRealtime()));
         int observedRoots=0,systemRoots=0,observedButtons=0,enabledButtons=0;
         while(android.os.SystemClock.elapsedRealtime()<until&&!clicked){
             java.util.List<android.view.accessibility.AccessibilityNodeInfo> roots=new java.util.ArrayList<>();
@@ -135,6 +135,7 @@ public class AwgRuntimeTest {
                     enabledButtons++;
                     android.graphics.Rect bounds=new android.graphics.Rect();node.getBoundsInScreen(bounds);
                     if(bounds.isEmpty())continue;
+                    android.util.Log.i("FC-VPN-HANDOVER","input-window="+node.getWindowId()+" bounds="+bounds.toShortString());
                     long pressed=android.os.SystemClock.uptimeMillis();
                     android.view.MotionEvent down=android.view.MotionEvent.obtain(pressed,pressed,android.view.MotionEvent.ACTION_DOWN,bounds.centerX(),bounds.centerY(),0);
                     android.view.MotionEvent up=android.view.MotionEvent.obtain(pressed,pressed+100,android.view.MotionEvent.ACTION_UP,bounds.centerX(),bounds.centerY(),0);
@@ -153,7 +154,14 @@ public class AwgRuntimeTest {
         assertTrue("Injected touch is not completed permission handover",destroyed.await(Math.max(1,until-android.os.SystemClock.elapsedRealtime()),java.util.concurrent.TimeUnit.MILLISECONDS));
         assertEquals("Permission activity did not accept transfer",Activity.RESULT_OK,result.get());
         handoverState("result-accepted-and-activity-destroyed");
-        }finally{context.unregisterReceiver(receiver);}
+        }finally{
+            if(destroyed.getCount()!=0){
+                automation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK);
+                try{handoverCommand("cleanup-test-activity","am force-stop "+testPackage);}
+                catch(Exception|AssertionError cleanup){android.util.Log.e("FC-VPN-HANDOVER","cleanup-refused="+cleanup.getClass().getSimpleName());}
+            }
+            context.unregisterReceiver(receiver);
+        }
     }
     void quietNotification(){
         android.app.NotificationManager manager=context.getSystemService(android.app.NotificationManager.class);
