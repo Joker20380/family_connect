@@ -2,6 +2,11 @@
 
 ## Current engineering priority / Текущий critical path
 
+Continuation of2ea85528: durable non-activating staging is verified, not an installer. The partial
+archive survives outside tmpfs with exact bytes/hash and independent image readback;76 focused
+checks pass. Source reconstruction remains the selected bounded work, with root read-only access
+still blocked. No live bind restoration, neighbor execution, policy expansion or retention work.
+
 Current28 November input-contract checkpoint supersedes only the broad next-step wording below:
 HA-02 fresh shared runtime remains selected, but the private17-row/190-stopped matrix now proves13
 neighbor restart loops with absent effective scripts, four also missing their exact image. Six OCI

@@ -133,6 +133,33 @@ Missing archived data, opaque mounts, new empty same-named volumes or unknown ef
 Reopening old shared Docker metadata/socket would bypass FC isolation and is NOT the recovery route.
 Thus recovery of17 active objects would not by itself preserve availability of all207 Docker objects.
 
+## Continuation of2ea85528: durable staging checkpoint
+
+The new private root-filesystem directory `~/.local/share/fc-input-staging-20261128` is outside
+all current207 container mount sources and the inspected system/user path units, installed units
+and readable cron configuration. Root crontabs remain EACCES; this is not an exhaustive audit of
+privileged automation. It is a new opaque-artifact directory, not a live source tree, watcher target
+or enrollment location. No recovered input is executed or written to an existing bind path.
+
+`scripts/stage_runtime_inputs.py` rejects overlapping activation paths, symlink aliases, reuse,
+insufficient reserve, changed inputs, hash/size failures and time-budget overruns. Output is0600
+under0700; failed copies are retained without a success receipt. Source remains untouched.
+The helper requires explicit automation review for its CLI; it does not discover all launch paths.
+The partial614546432-byte archive retains SHA256
+`befe34826eb1dc073baa29e95f0ceb6b635d021eb13cb88ff892cc6440daf0fd`.
+Copy readback compares every byte, hashes again and fsyncs file/directory. Fifteen original
+inventory/reader/export receipts are copied with their own exact-byte receipts and source linkage.
+Independent reader execution from `/`, without PYTHONPATH, revalidates all six roots/configs/layers.
+The tmpfs original is retained. Free root space immediately after the archive copy:2741915648 bytes.
+Preflight reserves2GiB plus256MiB for bounded evidence/source staging; this is NOT a measured runtime
+footprint, peak recovery budget or required business-storage reserve. No prune or deletion occurs.
+
+Tests:76 focused checks PASS (12 staging,19 contract/archive,45 unchanged Docker boundary),8.16s.
+New preparation code only; unchanged VM/Android application acceptance is not rerun. Exact current
+207 IDs match the previous accessible inventory; the root0600 predecessor is still unreadable.
+Source reconstruction and its final matrix remain in progress at this checkpoint. Installation,
+impact packet and fleet kit remain NOT READY. No version, installed artifact or public B change.
+
 ## Production impact packet and next step
 
 Packet status: **NOT READY / no expanded production scope requested**. The impact remains all17

@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+**28 November continuation of2ea85528 — durable input staging, reconstruction in progress.**
+The614546432-byte partial image export is now copied to a new private non-bind staging directory
+on the root filesystem; byte-for-byte comparison, unchanged SHA256 and file/directory fsync pass.
+An independent reader outside the checkout revalidates the six image roots/configs/layers.
+This is not activation or a full package. The2GiB staging reserve is not a qualified business/runtime
+capacity budget. Original root inventory/backing access still needs local sudo authentication.
+Exact207 current IDs match the previous accessible snapshot, not yet the protected predecessor.
+Bounded source provenance reconstruction is unfinished; do not restore any files into live binds.
+
 **28 November — shared-runtime input contract BLOCKED; read-only preparation, not installation.**
 Continuation of3fdea660 preserves main and acceptedc39d5096. Private current207-object matrix accounts
 for17 selected/190 stopped, but `Running` is not readiness:13 neighbors are restarting/exit2 with
