@@ -20,12 +20,18 @@ parent receipts without replaying the effect or inheriting a capture lease. An e
 capture/release runs in the same boot: graceful full-domain drain, physical freeze/check, denied
 start while held, unchanged files and linked domain restart. No domain hold remains. This is not
 the OWNER PG/SQLite/support capture or whole-application recovery; those and reboot order remain.
-The subsequent normal VM reboot is tested and refuses COLD_NEW_OPERATION_REQUIRED: the old
-operation is not reusable on the next kernel, new/old sockets are absent and legacy units remain
-inactive. No retry of that terminal operation. VM is powered off with its disk/evidence preserved.
+The first subsequent VM reboot refused COLD_NEW_OPERATION_REQUIRED; that terminal operation
+remains unchanged. A separate source-only `docker_boot.py` dispatcher now allocates a fresh
+operation and EMPTY runtime root per boot; it never reopens old Docker task metadata. Two real
+boots execute mandatory policy→runtime→supported PG enrollment. PG business bytes persist outside
+the runtime roots; independent reader verifies their value, exact physical parent and legacy closure.
+Replacement processes reconcile accepted-create SIGKILL/response loss without replay/lease adoption.
+Latest runtime active15.824622s after boot; PG image load/enrollment/readback32.749057068s after reader
+start. Neither is full application downtime. The separate boot preparation lock race, premature
+SQL readiness and short-ID reader refusals remain recorded. VM is powered off, records retained.
 Thus initial transition is IMPLEMENTED / PARTIALLY_QUALIFIED, not application acceptance. The exact
-missing integration is the fresh-operation application boot coordinator (enrollment→runtime→new
-support authority/generation→independent IPC→console/publisher/collectors). No application recovery
+missing integration is the APPLICATION part after fresh runtime/PG: new support authority/generation
+and independent IPC→exact-image console/publisher/collectors. No application recovery
 budget or complete host/session/14-neighbor impact packet is yet accepted.
 B source-only follow-up: basic starts after a visible/focused disclosure draw and successful
 notice-state commit, without an enabling click; Close only dismisses. OFF, objection and fault

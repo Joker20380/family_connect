@@ -2,6 +2,46 @@
 
 ## 28 November continuation from b3d66cb5 — runtime checkpoint
 
+### Fresh-root boot dispatcher and persistent PG follow-up
+
+`control/docker_boot.py` separates immutable boot preparation from policy/runtime dispatch. Every
+kernel gets a new operation and EMPTY Docker data-root; images and container definitions are loaded
+through supported APIs, business binds remain outside runtime metadata. The dispatcher never
+inherits a capture lease, never reopens old Docker/containerd task roots, and never replays unknown
+effects. This is an executable runtime component, **not the application boot coordinator**.
+
+Source dispatcher SHA2568304498c91cb45cf6a25afc5e4e39e5a3599d5a93b4d68562e63403ec3eb96d4;
+guest recovery readerb22c344c702f739e5e962b1e2c5dbef3eeb9e18b7f56ddde74df52d4e97c256c.
+The pinned runtime capsule and corrected recovery-reader capsule are separate; the original failed
+capsule/blueprint/operation are retained, not edited to accept later source.21 focused tests pass.
+
+| Evidence | Actual result |
+| --- | --- |
+| First dispatcher boot | e2e1c25d-d5f2-4d84-8f2e-95d16c8fdcbe; operation3a67fcc59e5626b94804de138ad9d437; new mandatory runtime, PG via supported API |
+| Next ordinary reboot | 4b80fb82-615f-4651-a2b5-729576c47377; operation07007fa57fcee159d2c629e2aab8f474; DIFFERENT empty runtime root, same business bind/value |
+| PG image | sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73, PostgreSQL17.11 |
+| Runtime timing |16.716286s then15.824622s after guest boot, NRestarts0 |
+| PG recovery timing |14.325467982s for first-controller reconciliation;32.749057068s for subsequent image load/enrollment/readback; not total application downtime |
+| Replacement controller | actual accepted create then SIGKILL137 and a separate accepted create/TimeoutError; replacement exits0, exact ID/config readback, no repeated effect/lease adoption |
+| Independent runtime reader | `docker_boot_verify.py`; exact full cgroup, pinned policy/config/source, different roots, preserved PG value, unchanged earlier operation, all legacy units inactive |
+| Reader receipt SHA256 |44d7d397ca3c6398908d9d0867ac519d844241d2c901bf2f74b6c55bc073b78e |
+| Immutable lab records archive SHA256 |3c45350c2b82c8b42f0112686a5f9d2359626d2ad26deba3ba590023c4044eb1; excludes business/runtime data; not a kit |
+
+Initial dispatcher startup exposed a real orchestration defect: policy and runtime both tried the
+nonblocking prepare lock after Type=simple activation. Preserve `fresh-boot-first-refusal.log`;
+only the prepare unit now writes, dispatchers verify its completed receipt. The separate PG helper
+originally ran SQL before PG startup readiness; retain that exit2 and native PG startup log. The
+corrected reader uses bounded pg_isready before SQL. A verifier initially compared a short Docker
+ID to a full physical cgroup and refused; `--no-trunc` corrects the input, not the exact assertion.
+SSH startup connection failures are retained and are not counted as recovery success.
+
+All changes remain source-only/disposable-VM only. No production daemon, boot configuration,
+neighbor, data, vault or installed A/B binding changes. The VM is normally powered off after
+readback, retaining its disk and interlocks. **Next:** fresh support operation/authority/generation
+and independent IPC, then exact-image console/publisher, login/pages and ordinary collectors/timers
+within this boot path. Full application interruption/recovery budget and whole-host/session/14-neighbor
+impact packet are not accepted. No production scope extension requested; no common kit/linked resume.
+
 ### Subsequent boot refusal and exact remaining A integration
 
 After the accepted runtime/domain cycle, a normal `systemctl reboot` was issued **only in the

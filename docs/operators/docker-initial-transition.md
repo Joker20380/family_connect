@@ -34,12 +34,23 @@ Boot51583f83-9253-41ee-b032-0c3086310fff refuses the previous operation with
 inactive. The first failure is retained, no retry or old lease adoption was attempted. The VM was
 then powered off, preserving disk/evidence. The earlier runtime pass remains historical evidence.
 
-Concrete missing step: a separate durable application-boot coordinator must consume the accepted
-enrollment, create a fresh boot operation, validate the approved data-root/configuration (never the
-legacy task root), establish the new mandatory runtime generation, perform fresh support authority/
-mailbox recovery and independently read IPC before console/publisher/collectors may start. It must
+Follow-up `control/docker_boot.py` implements the runtime dispatcher with **fresh empty data-root on
+every boot**, not reuse of any approved-but-persisted task root. A pinned blueprint and immutable
+per-boot intent/plan select one new operation. Only the prepare unit writes it; concurrent policy and
+runtime startup read the completed plan without competing for the writer lock. No capture lease is
+adopted. Interrupted publication reconciles the same identity; terminal effects stay terminal.
+`tests/fixtures/docker_boot_guest.py` qualifies only a marked VM. The original refusal/capsule stays
+untouched; a separately named unit/capsule runs the successor. Supported API enrollment starts PG
+from pinned image18cfe3ef with restart=no, mandatory parent and existing external business-data bind.
+Two actual boots and a standalone read-only verifier confirm new roots, unchanged prior history,
+PG value preservation and no legacy runtime. SIGKILL/lost-response reconciliation passes again in
+the new operation. Latest runtime15.824622s after boot and PG32.749057068s after reader start remain
+component times; PG reconciliation on the preceding boot takes14.325467982s. No application PASS.
+
+Concrete missing step: the durable APPLICATION coordinator must follow the fresh runtime/PG with
+new support authority/mailbox recovery and independent IPC before console/publisher/collectors. It must
 retain the old operation and current business bytes, not clear its refusal or restore an old DB.
-Qualify this whole sequence and boot interruption in the VM before treating the procedure as an
+Qualify this whole sequence and remaining real boot-interruption cases in the VM before treating the procedure as an
 installer. Full application times and the host/session/14-neighbor impact budget are still unknown.
 The maintenance packet is not ready for a production scope request. No production reboot/stop,
 AuthZ installation or boot configuration change is authorized by this disposable result.

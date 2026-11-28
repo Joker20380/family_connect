@@ -12,10 +12,14 @@ from control.capture_docker_domain import DomainClient, ExecutorBoundary
 from control.capture_domain import LaunchLock
 
 
-def run(action):
+def run(action, boot_root=None):
     safe()
-    root = Path(json.loads((ROOT / 'current.json').read_bytes())['root'])
-    api = API('/run/fc-new.sock')
+    if boot_root is None:
+        root = Path(json.loads((ROOT / 'current.json').read_bytes())['root'])
+    else:
+        from control.docker_boot import selected
+        root = selected(boot_root)
+    api = API(Transition(root).plan['socket'])
     if action == 'cycle':
         api.json('POST', '/containers/enrolled/stop?t=1', expected=204)
         spec = dict(Image=IMAGE, Cmd=['python', '-c',
@@ -80,4 +84,6 @@ def run(action):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['crash', 'crash-reconcile', 'lost-response', 'lost-response-reconcile', 'cycle'])
-    run(parser.parse_args().action)
+    parser.add_argument('--boot-root', type=Path)
+    arguments = parser.parse_args()
+    run(arguments.action, arguments.boot_root)
