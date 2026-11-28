@@ -2,6 +2,23 @@
 
 ## 28 November continuation from82acde38 — application coordinator checkpoint
 
+### API28 diagnostic source, not a historical-cause claim
+
+The existing probe now records its own UID-visible active network/netId, LinkProperties DNS servers,
+interface and private-DNS status before/after `InetAddress.getAllByName("example.com")`. The external
+Future deadline remains8s and all route/DNS assertions remain. No application, VPN policy, resolver,
+public approval flag or basic UX change. The original15263598062 artifact remains unchanged.
+
+One disposable API28/NVIDIA hardware run of `rejectedIncludeRecoversThroughScreenServiceAndTraffic`
+passes26.022s. Beta keeps UID10070: VPN net102 returns the fixture answer in32/39ms; excluded Beta
+uses net101/wlan0, DNS10.0.2.3, opportunistic private DNS, and returns DIRECT in73/7/10ms across the
+policy/reconnect observations. Packet capture retains bidirectional TCP853: this local direct DNS
+path is DoT, not the literal-IP HTTPS assertion. The old CI failure lacks equivalent observations,
+so its root cause is still unknown. This is not retry-until-pass or metadata-fault traffic acceptance.
+The initial AVD start refused insufficient space; its own retained failed-VM disk was moved with
+identical before/after SHA256, not deleted, to allow one hardware emulator. Public artifacts unchanged.
+The full Client workflow on this diagnostic source is required; no ARM64/API31 acceptance is inferred.
+
 Local/remote feature HEAD matched82acde381e7ec9b6d533ed8ed109ba23e743a7d1; main remains
 da94566acb770dc758a1e057f02bfef784585a75. No later changes were discarded. New source-only
 application coordinator runs six bounded, pinned phases beneath the selected runtime operation.

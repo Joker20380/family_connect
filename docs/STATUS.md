@@ -12,6 +12,14 @@ uncommitted synthetic seed, incorrect root/effective-UID store read, short probe
 socket existence. No production state or installed binding changed. B authenticated upload/automatic
 basic remain accepted; API28 resolver diagnosis and real VPN metadata-fault traffic remain open.
 
+B diagnostic follow-up: the same Beta UID10070 on disposable API28/NVIDIA executes the retained
+UI rejection→policy recovery→excluded/reconnect case successfully. New probe receipts retain active
+netId, all UID-visible LinkProperties/DNS/private-DNS before/after the unchanged eight-second native
+resolver call. DIRECT uses net101/wlan0/10.0.2.3 with opportunistic private DNS; packet evidence shows
+bidirectional TCP853. DIRECT DNS73/7/10ms, VPN32/39ms in this run. This does NOT explain the historical
+8001ms failure or accept metadata-fault traffic. No DNS assertion, resolver, deadline or public flag
+changed. The diagnostic source needs its full Client workflow, including API31/ARM64.
+
 **28 November — cold-VM runtime checkpoint, not application recovery acceptance.**
 Exact runtime source6dcafa7b1eef2d9bacd1a3cec4c182284bbef84e is pushed/remote-verified;
 phase046146531702 (full pytest+failover), Linux46146531636 and readiness46146531623 SUCCESS.

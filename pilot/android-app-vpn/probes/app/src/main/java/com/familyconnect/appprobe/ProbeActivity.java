@@ -5,6 +5,8 @@ import android.os.Bundle;
 import android.os.Process;
 import android.net.ConnectivityManager;
 import android.net.NetworkCapabilities;
+import android.net.Network;
+import android.net.LinkProperties;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.net.InetAddress;
@@ -18,6 +20,30 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 public final class ProbeActivity extends Activity {
+    private JSONObject networks(ConnectivityManager manager)throws Exception{
+        JSONObject value=new JSONObject();
+        Network active=manager.getActiveNetwork();
+        value.put("active",active==null?JSONObject.NULL:active.toString());
+        JSONArray available=new JSONArray();
+        for(Network candidate:manager.getAllNetworks()){
+            JSONObject item=new JSONObject().put("net_id",candidate.toString()).put("handle",candidate.getNetworkHandle());
+            NetworkCapabilities capabilities=manager.getNetworkCapabilities(candidate);
+            item.put("vpn",capabilities!=null&&capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN));
+            LinkProperties properties=manager.getLinkProperties(candidate);
+            if(properties!=null){
+                JSONArray servers=new JSONArray();
+                for(InetAddress server:properties.getDnsServers())servers.put(server.getHostAddress());
+                item.put("interface",properties.getInterfaceName()).put("dns_servers",servers);
+                if(android.os.Build.VERSION.SDK_INT>=28){
+                    item.put("private_dns_active",properties.isPrivateDnsActive());
+                    item.put("private_dns_name",properties.getPrivateDnsServerName()==null?JSONObject.NULL:properties.getPrivateDnsServerName());
+                }
+            }
+            available.put(item);
+        }
+        return value.put("available",available).put("elapsed_ms",android.os.SystemClock.elapsedRealtime());
+    }
+
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
         String nonce=getIntent().getStringExtra("nonce");
@@ -29,6 +55,7 @@ public final class ProbeActivity extends Activity {
                 ConnectivityManager manager=getSystemService(ConnectivityManager.class);
                 NetworkCapabilities network=manager.getNetworkCapabilities(manager.getActiveNetwork());
                 result.put("vpn_capability",network!=null&&network.hasTransport(NetworkCapabilities.TRANSPORT_VPN));
+                result.put("network_before_dns",networks(manager));
                 JSONArray dns=new JSONArray();
                 long dnsStarted=android.os.SystemClock.elapsedRealtime();
                 java.util.concurrent.ExecutorService resolver=java.util.concurrent.Executors.newSingleThreadExecutor();
@@ -37,6 +64,7 @@ public final class ProbeActivity extends Activity {
                 catch(Exception failure){result.put("dns_error",failure.getClass().getSimpleName());}
                 finally{lookup.cancel(true);resolver.shutdownNow();}
                 result.put("dns_elapsed_ms",android.os.SystemClock.elapsedRealtime()-dnsStarted);
+                result.put("network_after_dns",networks(manager));
                 KeyStore trust=KeyStore.getInstance(KeyStore.getDefaultType());trust.load(null);
                 try(var certificate=getAssets().open("routing-ca.pem")){trust.setCertificateEntry("fixture",CertificateFactory.getInstance("X.509").generateCertificate(certificate));}
                 TrustManagerFactory factory=TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());factory.init(trust);

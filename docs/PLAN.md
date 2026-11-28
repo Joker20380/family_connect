@@ -9,6 +9,9 @@ integration is still in progress. Do not promote runtime/API readiness to whole-
 request production host/neighbor scope before the measured application recovery/impact packet.
 Separate B NEXT remains API28 same-UID DIRECT DNS diagnosis and actual metadata-fault VPN traffic;
 automatic basic and authenticated synthetic upload are already accepted, not missing features.
+The API28 same-UID diagnostic case passes locally with observed DoT/private-DNS and unchanged
+eight-second lookup. Preserve the historical failure: no causal fix is claimed from this pass.
+Use the new network observations in exact-source full Client CI; then qualify metadata-fault traffic.
 
 **FLEET-PRODUCTION-ONBOARDING-1 — обязательный итог модернизации, принят 25 ноября.**
 Владелец подтвердил: подготовленный VPS → IP, защищённый доступ и роли → штатный ввод →
