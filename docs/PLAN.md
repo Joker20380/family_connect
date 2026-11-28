@@ -2,6 +2,23 @@
 
 ## Current engineering priority / Текущий critical path
 
+Current continuation of32a47c87: the offline builder accepts an explicit SHA256-pinned FC-only
+contract, not a Running/image-derived cohort. Fresh207-object metadata matches the bound before/after
+records, with14 authorized stops accounted for:3 exact FC active,204 inactive, all30 owner-excluded
+objects barred from automatic enrollment (including16 previously stopped),190 prior dispositions
+retained. Neither inactive input repair nor full204-object restore acceptance is a prerequisite for FC.
+The private current input manifest is structurally accepted, **not a closed FC input gate**: original
+protected inventory, five FC backing references and privileged staging launch/watch remain EACCES /
+unauthenticated. No successful path stat alone proves historical backing equivalence. The pending
+root receipt cannot be promoted by a PASS flag. See [FC-only input contract](releases/2026-11-28-owner-shared-runtime-contract.md#fc-only-input-contract-after32a47c87).
+The sole immediate NEXT remains the exact authenticated root read-only reconciliation below; no
+neighbor-store or missing-image search. After this gate closes, the next engineering step is
+production-shaped **FC-only** network/package qualification: two real FC bridges, loopback port
+mapping, exact images and native support/IPC/collectors/timers. A separate future cold OWNER
+transition still affects host services, networking and the user session. No production intervention
+or package/retention/kit acceptance is implied. Legacy Docker data-root, business volumes, writable
+layers and shared backing paths remain preserved, never cleanup candidates because they are inactive.
+
 Current28 November owner decision afterd8f73dcd: the entire neighboring project, explicitly including
 N14 PostgreSQL, is not needed and is stopped. All30 project containers are inactive:14 stopped now,
 16 already stopped. Preserve data, metadata and existing restart policies; no deletion, repair,
@@ -30,9 +47,10 @@ support authority/IPC, exact offline images, preserved external business paths, 
 ordinary collector cycles; replacement controller and subsequent reboot also pass. Host-measured
 normal/interrupted/subsequent budgets101.661554/117.515979/133.039017s. Same-boot Docker-domain release
 returns the application, but is not a stopped-support/common capture. The selected engineering stage
-is the finite host-wide enrollment/retention and14-neighbor recovery package, with the input NEXT
-above; no production scope request
-until that package is executable and qualified. No installed OWNER adapter/common encrypted kit.
+is the finite FC-only application package with inactive objects/data preserved, followed by separate
+cold OWNER transition qualification. No14-neighbor reenrollment or recovery requirement remains.
+No production scope request until that concrete package and host-impact procedure are executable
+and qualified. No installed OWNER adapter/common encrypted kit.
 Separate B technical gate now PASS on exactc39d50963ffa80130003baa270874e4633a81976:
 Client46164967375 (including API35/27/28/31 and ARM64 build/payload), phase046164967303,
 Linux46164967335 and readiness46164967382 SUCCESS. Downloaded routing/ARM64 artifacts have separate

@@ -14,6 +14,36 @@ See [decision, verification and exact remaining FC input gate](../releases/2026-
 Root inventory/FC backing and privileged staging-boundary checks still require normal authentication.
 No common-runtime/FC stop, migration, reboot, AuthZ/network expansion or cleanup is authorized.
 
+### Explicit FC-only offline input reader
+
+Use the reviewed private decision contract, pinned by its SHA256, and fresh read-only inventory:
+
+```sh
+python -m scripts.owner_runtime_contract --inventory /PRIVATE/current-inventory \
+  --archive /PRIVATE/available-images.tar \
+  --deployment-contract /PRIVATE/deployment-contract.private.json \
+  --contract-sha256 REVIEWED_CONTRACT_SHA256 --out /PRIVATE/new-input-manifest.private.json
+```
+
+The explicit contract pins before/after snapshots, owner decision, original190 dispositions,
+network/volume metadata, earlier backing observations and the pending root request. It identifies
+three exact FC IDs and all30 excluded IDs. All207 identities, commands/configuration, normalized
+mounts and declared network bindings must match; only the bound14 state transitions are accepted.
+Current known FC backing identities are checked; equal path/volume names cannot substitute for them.
+Unexpected active IDs, configuration, network/volume mapping or known backing identity changes fail
+with a specific refusal. No inactive scripts/images are required or inactive backing paths reprobed.
+All204 have no automatic enrollment;174 keep their prior disposition, while30 retain the explicit
+owner exclusion. Original190 records are still linked, including the16 older excluded objects.
+
+Only selected FC image chains are verified from the retained archive; extra roots are reported as
+unselected, not loaded/enrolled/verified by that invocation. The default independent archive reader
+still requires an exact root set. Historical207/17/190 CLI replay requires `--historical-17-active`;
+omitting a mode is an error, not an implicit old target. Historical evidence is never overwritten.
+This reader consumes the **pending** root evidence, not a privileged qualification certificate.
+Successful structural selection/current stat cannot close the root input gate; a substituted claimed
+PASS receipt requires separate review and is rejected. Original inventory reconciliation, the five
+FC references and privileged launch/watch coverage still need authenticated read-only evidence.
+
 ## Historical whole-set input gate (before the owner decision)
 
 The [finite17/190 contract report](../releases/2026-11-28-owner-shared-runtime-contract.md) records a
@@ -82,32 +112,35 @@ This same-boot test is **not** a stopped-support snapshot or complete OWNER/all-
 
 ### Host-wide impact decision — packet still not installable
 
-Chosen finite production design: one freshly enrolled shared runtime for all17 workloads, rather
-than reopening the persisted legacy Docker metadata or leaving an unprotected alternate socket.
-Family Connect keeps mandatory parent/restart=no. Each of14 neighbors must be explicitly reenrolled
-from its exact image/config and retained external data mapping, with its existing supported restart
-semantics. This avoids a second unmanaged API capable of mounting Family Connect resources. It is
-an architecture decision, **not** accepted neighbor enrollment: the14 private manifests/image archives,
-real dependency checks and bounded application-specific recovery still need packaging/qualification.
-No operation on those applications was performed. Old FC tasks/automatic restart metadata are never
-loaded into the new runtime. Root/business directories must be classified before any runtime GC.
+Chosen finite target: a fresh runtime with exactly the three FC applications and their native
+dependencies, not reopening persisted legacy task/automatic-restart metadata. Family Connect keeps
+mandatory parent/restart=no. The30 owner-excluded objects and all other inactive objects stay out of
+automatic enrollment; their metadata, available data and limitations remain preserved. No restored
+neighbor workload is required for FC acceptance. The old17-active design below is historical only.
+An alternate runtime/socket alone still does not fence the old management path from FC resources;
+this boundary and cold transition remain to be qualified, not bypassed by the smaller active set.
+Stopping a project is not authority to delete its legacy data-root, volumes, writable layers or
+shared paths. Retained metadata/data references are not a backup or a qualified restore mechanism.
 
 A cold OWNER boot additionally interrupts its user session, network/VPN clients, host collectors,
-support, SSH sessions, schedulers and all other host services, not only Docker. Runtime/API denial
-when AuthZ is unavailable affects neighbors' management even if their processes keep running.
-Required neighbor checks include inspect/logs, exec, create/start/stop/restart/delete, image/volume
-operations and restart-policy updates; global API fail-closed recovery must precede declaring normal.
+support, SSH sessions, schedulers and all other host services, not only Docker. Shared management API
+denial when AuthZ is unavailable still has host-wide impact; it is not per-project isolation. Qualify
+the concrete FC operations and fail-closed management recovery without starting inactive projects.
+Before a production window, qualify the two real FC bridges and loopback port mapping with pinned
+images, support/IPC/collectors/timers, preserved data, replacement controller and a subsequent reboot
+in isolation. The existing host-network VM result remains valid but does not close this shape gate.
 The lab's permanently closed legacy units cannot be copied to OWNER as a production installer.
 
 Observed stopped FC-only runtime footprint is approximately935MB per boot, excluding business
 bytes and225MB pinned archive. Reserve at least two measured fresh-runtime generations plus archive
 staging and independently measured business growth; refuse before interruption when capacity is
-insufficient. Neighbor layers/peak expansion are an additional, not yet measured requirement.
+insufficient. Real FC production-shaped peak expansion/staging and business headroom remain unmeasured;
+the legacy/inactive storage retained in place must be accounted for, not deleted to make room.
 Proposed retention cap is current+one prior inactive **runtime** generation after independent
 verification and explicit mapping classification. Keep immutable plans/receipts and every historical
 UNKNOWN/failure; never delete business volumes or operations to permit boot. No automatic GC was
 implemented/run. The disposable disk was expanded instead of erasing old generations. A production
-packet still needs a qualified bounded GC/archive procedure and the14-neighbor recovery budget;
+packet still needs qualified runtime-only retention and an FC-plus-host/session recovery budget;
 therefore no expanded production scope is requested from this VM result.
 
 ## Historical runtime-only checkpoint (superseded for application readiness)
@@ -159,8 +192,9 @@ the new operation. Latest runtime15.824622s after boot and PG32.749057068s after
 component times; PG reconciliation on the preceding boot takes14.325467982s. No application PASS.
 
 The then-missing APPLICATION coordinator/new support/IPC path is now qualified by the current section.
-The host/session/14-neighbor impact budget and complete production enrollment/retention procedure
-remain unqualified. No production reboot/stop, AuthZ installation or boot configuration change is
+The then-proposed14-neighbor budget is superseded by the owner decision. The FC-plus-host/session
+impact budget and production enrollment/retention procedure remain unqualified. No production
+reboot/stop, AuthZ installation or boot configuration change is
 authorized by this disposable result.
 
 ## Retained negative evidence and required full gate
@@ -206,7 +240,7 @@ possible Engine transition design. The controlled volume driver is disposable fa
 not a claim that production uses that driver. Existing FD/mmap/restart component proofs do not
 repair this initial gap. No production daemon, container or policy was modified.
 
-## Exact requested expansion of impact
+## Historical17-active expansion of impact (not the current target)
 
 Read-only27 November22:16 prestate: live-restore=false,207 registered containers,17 running:
 the installed Family Connect console, system_publisher and PostgreSQL, plus14 running
@@ -232,7 +266,7 @@ Do not execute a global stop, socket disable, killall, reboot or containerd rest
 Do not ask to stop the14 neighbors on the strength of this historical packet: measured full application
 recovery and the executable cold-generation/interlock procedure must precede that scope request.
 
-## Candidate one-time window, still requiring isolated qualification
+## Historical17-active candidate window (not the current execution plan)
 
 1. Before admission close: accept current panel/support/IPC/MESH baseline; load the existing HA
    key in memory, export effective compose/configuration (never seed_demo), retain exact images,

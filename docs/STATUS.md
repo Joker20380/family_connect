@@ -1,5 +1,31 @@
 # Текущее состояние / Current state
 
+**28 November continuation of32a47c87 — explicit FC-only input manifest prepared; root gate NOT closed.**
+`owner_runtime_contract.py` now requires an explicit CLI mode. The current mode consumes a reviewed,
+SHA256-pinned contract with exact FC IDs and immutable before/after/decision/evidence references;
+historical207/17/190 replay is explicitly separate. Fresh metadata is accepted for all207 IDs,
+commands/configuration, normalized mounts, declared networks and volume mappings, accounting for14
+authorized stops:3 healthy FC active,204 inactive. All30 excluded IDs (including16 previously stopped)
+have no automatic enrollment; original190 dispositions remain linked,174 other inactive objects keep
+their disposition. No inactive script/image readiness or204-object recovery gate is imposed on FC.
+New private manifest SHA256: `2d44e40f61ec9b8c86a0502485d84332c85c1fb1462eacf16a55fe5740fc7026`.
+All three exact FC archive chains verify; no inactive storage is reprobed or image searched. Drift
+in IDs/configuration/mappings/known backing identity is refused, not repaired or replaced.
+Root read-only result: original inventory EACCES; PostgreSQL, console-state, two capture roots and
+pseudonym-alias reference each EACCES; privileged cron/launch/watch coverage unqualified/EACCES.
+Normal sudo authentication is still unavailable. Current accessible backing identities are not
+historical equivalence; the pinned pending root receipt cannot become PASS by changing a flag.
+46 focused synthetic checks PASS in1.07s; lockfile environment `pip check` passes. A source-bound,
+preparation-only CI workflow is added; its terminal result must be recorded after the source push.
+No unchanged VM/B/Android acceptance is manually rerun. Production FC/Docker/host/data, vault,
+HA key and public B are unchanged. Legacy data-root/business/writable/shared paths are not cleanup
+candidates; metadata/data preserved in place is not a verified backup.
+**Single NEXT: normal local authentication for the exact FC root read-only reconciliation.** After
+that gate closes, qualify the production-shaped FC-only network/package (two bridges, loopback port,
+exact images, support/IPC/collectors/timers); separately qualify cold OWNER host/session impact.
+No installer, production impact packet or fleet recovery kit is accepted by this manifest.
+See [FC-only contract, per-check result and source bindings](releases/2026-11-28-owner-shared-runtime-contract.md#fc-only-input-contract-after32a47c87).
+
 **28 November owner decision afterd8f73dcd — complete neighboring project stopped, FC unchanged.**
 After the private participant decoding, the owner explicitly declared the entire neighboring project
 unneeded and ordered it stopped, including its separate N14 PostgreSQL. All30 project containers

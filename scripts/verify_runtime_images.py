@@ -26,7 +26,7 @@ def private_json(path, value):
         os.fsync(stream.fileno())
 
 
-def verify(path, expected, *, seconds=120, max_expanded=16 * 1024**3):
+def verify(path, expected, *, seconds=120, max_expanded=16 * 1024**3, allow_unselected_roots=False):
     path = Path(path)
     require(expected and len(expected) == len(set(expected)) <= 32, 'IMAGE_SELECTION')
     require(all(re.fullmatch(r'sha256:[0-9a-f]{64}', value) for value in expected), 'IMAGE_ID')
@@ -69,7 +69,8 @@ def verify(path, expected, *, seconds=120, max_expanded=16 * 1024**3):
                 return member
             index = document('index.json')
             roots = {entry['digest']: entry for entry in index['manifests']}
-            require(len(roots) == len(index['manifests']) and set(roots) == set(expected), 'IMAGE_ROOT_SET')
+            require(len(roots) == len(index['manifests']) and set(expected) <= set(roots) and
+                    (allow_unselected_roots or set(roots) == set(expected)), 'IMAGE_ROOT_SET')
             results = []
             for identity in expected:
                 manifest = document(blob(roots[identity]).name)
@@ -114,6 +115,7 @@ def verify(path, expected, *, seconds=120, max_expanded=16 * 1024**3):
         require(stamp(before) == stamp(after) == stamp(path.stat()), 'IMAGE_ARCHIVE_CHANGED')
     return dict(schema=1, archive=str(path.resolve()), sha256=archive_hash[7:], bytes=archive_bytes,
         images=results, layers=list(layers.values()), unique_expanded_layer_bytes=expanded,
+        unselected_roots_unverified=sorted(set(roots) - set(expected)),
         other_platforms_verified=False, installation_package=False)
 
 

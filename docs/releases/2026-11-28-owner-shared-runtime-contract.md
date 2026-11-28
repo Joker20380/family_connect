@@ -1,8 +1,112 @@
 # OWNER shared-runtime contract — 28 November 2026
 
-Current: [explicit owner decision and bounded stop](#owner-decision-and-bounded-stop-afterd8f73dcd).
+Current: [FC-only input contract after32a47c87](#fc-only-input-contract-after32a47c87).
 The earlier17-active matrix and reconstruction NEXT below are historical evidence, not the target
 selected by the owner's later instruction. No previous acceptance or failure evidence is discarded.
+
+## FC-only input contract after32a47c87
+
+Started with clean local/remote feature HEAD32a47c875a2734d9f0ea3a0a2c9eedf80ec7e79d; clean newer
+main da94566acb770dc758a1e057f02bfef784585a75 is preserved. Owner exclusion of the complete30-object
+neighbor project, including N14, is final. No renewed state question, source/image search, service
+restoration or neighboring-storage verification occurs. No lifecycle action occurs in this iteration.
+
+### Explicit current contract, not a count substitution
+
+`scripts/fc_only_contract.py` validates an explicit SHA256-pinned `owner-fc-only-v1` contract. It binds
+the three named FC aliases to exact existing IDs and exact images; it does not select future tasks
+from `Running`, a matching image, current directory names or a repository compose. Pinned before/after
+snapshots, owner decision, network/volume metadata, backing observations, original190 dispositions
+and pending root scope are linked by exact file hashes. All207 IDs/names/images/storage descriptors,
+commands/configuration, normalized mounts and declared attachments must match. Only the bound14
+authorized active-to-inactive transitions are admitted between before and after. Fresh observed state
+must be exactly3 active/204 inactive; an unexpected active or restarting participant is refused.
+
+All30 excluded IDs are checked against the complete original project membership and owner receipt,
+including the16 stopped before the authorized operation. All204 have automatic enrollment disabled
+in the manifest, without modifying their actual restart policies. The174 other inactive objects keep
+their previous disposition; original190 records remain linked, including the16 older excluded objects.
+Missing inactive scripts/images and unproved inactive writable/backing data remain evidence, not
+conditions requiring their restoration before FC preparation. No inactive path is statted by this
+mode; saved backing observations are explicitly marked `SAVED_NOT_REPROBED`.
+
+The reader rejects changed active/inactive configuration, commands, object/image/storage identity,
+network attachment/bridge configuration, volume backing mapping and known current FC dev/inode/mode.
+Reusing a path or volume name does not prove identity. Current stat success remains distinct from
+historical equivalence. The exact archive reader can verify explicitly selected FC roots while
+reporting extra archive roots as unselected/unverified; its default exact-root-set requirement stays
+unchanged. No image is loaded, downloaded, built or substituted. Historical CLI replay requires
+`--historical-17-active`; current use requires `--deployment-contract` plus `--contract-sha256`.
+
+### Private executable preparation result
+
+New0700 stage: `~/.local/share/fc-input-staging-20261128/fc-only-input-20261128`; files0600.
+Existing snapshots, delivery indexes and failure evidence are preserved unchanged. No original image
+export is recopied; free-space preflight retains the2GiB preparation reserve, not a production budget.
+
+- `deployment-contract.private.json`, SHA256
+  `afd0f09fce9a4a9be6a0f9635bf2dbbb985a39196da32cf9a6feab7582866ec4`.
+- `input-manifest-final.private.json`,1745437 bytes, SHA256
+  `2d44e40f61ec9b8c86a0502485d84332c85c1fb1462eacf16a55fe5740fc7026`.
+- Fresh read-only container/network/volume **metadata**; saved image metadata provenance is explicit.
+  No inactive filesystem identity or missing-image probe is hidden behind the metadata inventory.
+- Exact CLI execution with that contract pin: total207, selected3, stopped204, healthy3, restarting0,
+  exact FC image archives3. `structural_contract=PASS`; `input_gate_closed=false`, runtime-supported0.
+  All three rows retain protected backing/root reconciliation and production-shape blockers.
+- `root-pending.private.json` binds the new access observations and exact remaining FC-only request;
+  no all-neighbor root request or old missing-image search is carried into the active scope.
+
+### Root checks: actual result, not inferred permission
+
+`sudo -n true` still requires normal local authentication. No privileged operation completed. Available
+unprivileged reads record the following individually, without outputting business or secret bytes:
+
+| Read-only check | Current result | Historical reconciliation |
+| --- | --- | --- |
+| Original root0600 inventory | EACCES | Original IDs/commands/config/mappings not read; exact accessible before/after/current comparison passes |
+| FC PostgreSQL backing | EACCES | Unproven; no empty replacement or same-name-volume inference |
+| FC console-state backing | EACCES | Unproven |
+| FC publisher capture root | EACCES | Unproven |
+| FC console capture root | EACCES | Unproven |
+| FC pseudonym-alias reference | EACCES | Unproven; content not disclosed |
+| Privileged staging launch/watch scope | Root cron access EACCES; coverage unqualified | Earlier non-root scan is not exhaustive proof |
+
+The reader deliberately consumes the pinned **pending** root receipt; it is not a privileged audit
+verifier. Current accessible stats or a substituted claimed PASS receipt cannot certify the input
+gate. Completing the authenticated audit requires review of actual original inventory fields and
+filesystem/launch evidence, not just setting `completed=true`. Preserve UNKNOWN when the original
+record lacks historical identity fields. No other protected neighbor backing checks are requested.
+The five old ENOENT references remain attributed to stopped test objects and are not repaired.
+
+### Changed preparation checks and remaining gates
+
+46 focused synthetic tests PASS,0 skipped,1.07s using the control/identity lockfile environment;
+`pip check` passes. Tests cover explicit CLI mode/pin, exact3/204 selection, unexpected active or
+restarting IDs, identity/command/config/storage/bind/network/volume drift, path-name reuse with a
+different inode, complete30 exclusions including16 historical stopped objects, retained190/174
+dispositions, normalized mount/snapshot ordering, missing inactive images/scripts, pending/forged
+root claims, immutable evidence hashes and unchanged strict archive behavior. No application or
+private neighbor code is executed. New `OWNER FC-only input contract` CI runs only these preparation
+tests with synthetic inputs and publishes JUnit plus exact commit/file hashes; source/CI terminal
+bindings follow the source push. No manual VM/B/Android qualification rerun is justified or made.
+
+**Single immediate NEXT:** normal local authentication for original inventory exact reconciliation,
+five FC backing references and privileged staging launch/watch coverage. Passwords must not enter
+chat. Once that gate actually closes, the next engineering step is **production-shaped FC-only
+network/package qualification**: two existing FC bridges, real loopback port binding, pinned images,
+support/IPC/collectors/timers, offline dependency closure and independent reader. The earlier host-
+network VM acceptance remains valid, not expanded to this topology by the manifest.
+
+Installation package, production impact packet, disk/retention budget and fleet recovery kit remain
+NOT READY. A future cold OWNER transition separately affects host services, networking, SSH and the
+user session even with only3 active containers. It still needs isolated recovery/replacement-controller/
+subsequent-reboot qualification and a concrete impact packet; no production stop/reboot/migration
+is authorized here. Old Docker data-root, business volumes, writable layers and shared backing paths
+are retained, not cleanup candidates. Full204-object recovery acceptance is not an FC prerequisite;
+in-place data plus metadata is not a verified backup. Vault/HA key/public B and accepted VM/B remain
+unchanged; separate B release gates and all-writer capture/encrypted kit/linked resume/independent
+custody/source-host-free restore stay open. Required product outcome remains:
+«Подготовил VPS → указал IP, доступ и роли → запустил ввод → получил проверенный активный узел».
 
 ## Owner decision and bounded stop afterd8f73dcd
 
@@ -482,7 +586,9 @@ cases and45 unchanged Docker admission/domain guards. `pip check` passes in the 
 new documentation links and `git diff --check` pass. No native17-workload acceptance is inferred.
 `python -m pytest -q tests/test_owner_runtime_contract.py tests/test_capture_docker.py tests/test_capture_docker_domain.py`
 qualifies the offline reader/preparation and retained policy guards; it is not full17-workload acceptance.
-Run `python -m scripts.owner_runtime_contract --inventory PRIVATE_ROOT --archive PRIVATE_IMAGE_TAR --out NEW_PRIVATE_JSON`.
+Historical replay: `python -m scripts.owner_runtime_contract --historical-17-active --inventory PRIVATE_ROOT --archive PRIVATE_IMAGE_TAR --out NEW_PRIVATE_JSON`.
+Current FC-only use requires the explicit contract and SHA256 pin in the operator guide; never use
+the historical mode to select the new active set.
 The output parent must be private0700; files are0600/exclusive, no overwrite or secret values on stdout.
 The independent reader is `python -m scripts.verify_runtime_images --archive PRIVATE_IMAGE_TAR --image sha256:EXACT_ID --out NEW_PRIVATE_JSON`
 (repeat `--image` for each exact root). Both read images without loading/executing them and perform no cleanup.

@@ -6,6 +6,7 @@ import json
 from pathlib import Path, PurePosixPath
 
 from scripts.verify_runtime_images import private_json, require, verify
+from scripts import fc_only_contract
 
 
 FC_IMAGES = {
@@ -24,7 +25,7 @@ def path_identity(path):
         return dict(path=str(path), errno=error.errno)
 
 
-def build(inventory, archive, *, expected_counts=(207, 17, 190)):
+def build(inventory, archive, *, expected_counts=(207, 17, 190), deployment_contract=None, contract_sha256=None):
     inventory = Path(inventory).resolve()
     pins = {}
     def read(name):
@@ -35,14 +36,23 @@ def build(inventory, archive, *, expected_counts=(207, 17, 190)):
         return json.loads(raw)
     containers, networks, volumes, images = (read(name) for name in ('containers', 'networks', 'volumes', 'images'))
     require(len({row['Id'] for row in containers}) == len(containers), 'DUPLICATE_CONTAINER')
-    active = [row for row in containers if row['State']['Running']]
+    selection = None
+    require(bool(deployment_contract) == bool(contract_sha256), 'FC_ONLY_CONTRACT_PIN_REQUIRED')
+    if deployment_contract:
+        selection = fc_only_contract.select(deployment_contract, contract_sha256, containers, networks, volumes, FC_IMAGES)
+    active = ([next(row for row in containers if row['Id'] == identifier)
+               for identifier in selection['active'].values()] if selection else
+              [row for row in containers if row['State']['Running']])
     stopped = [row for row in containers if not row['State']['Running']]
-    require((len(containers), len(active), len(stopped)) == expected_counts, 'OWNER_COHORT_CHANGED')
+    require((len(containers), len(active), len(stopped)) == ((207, 3, 204) if selection else expected_counts),
+            'OWNER_COHORT_CHANGED')
     require(Counter(row['Image'] for row in active if row['Image'] in FC_IMAGES) ==
             Counter(FC_IMAGES.keys()), 'OWNER_FC_SELECTION')
     available = {image['Id']: image for image in images}
     selected = sorted({row['Image'] for row in active} & set(available))
-    image_receipt = verify(archive, selected)
+    if selection:
+        require(set(FC_IMAGES) <= available.keys(), 'FC_ONLY_IMAGE_METADATA_MISSING')
+    image_receipt = verify(archive, selected, allow_unselected_roots=bool(selection))
     archived = {value['image'] for value in image_receipt['images']}
     network_ids = {network['Id']: network for network in networks}
     volume_names = {volume['Name']: volume for volume in volumes}
@@ -50,11 +60,17 @@ def build(inventory, archive, *, expected_counts=(207, 17, 190)):
     def reference(row, pointer):
         return dict(file=str(inventory / 'containers.private.json'), sha256=pins['containers.private.json'],
                     pointer='/' + str(all_ids[row['Id']]) + ('/' + pointer if pointer else ''))
-    def persistent(row):
+    def persistent(row, *, observe=True):
         result = []
         for mount in row['Mounts']:
             value = {key: mount[key] for key in ('Type', 'Source', 'Destination', 'RW')}
-            value['backing_readback'] = path_identity(mount['Source'])
+            baseline = selection['backing'][mount['Source']] if selection else None
+            value['backing_readback'] = path_identity(mount['Source']) if observe else baseline
+            if selection and observe and baseline.get('identity'):
+                require(all(value['backing_readback'].get(key) == baseline.get(key)
+                            for key in ('path', 'identity', 'mode')), 'FC_ONLY_BACKING_IDENTITY_CHANGED_OR_UNREADABLE')
+            if selection:
+                value['backing_observation'] = 'CURRENT_NOT_HISTORICAL_PROOF' if observe else 'SAVED_NOT_REPROBED'
             if mount['Type'] == 'volume':
                 volume = volume_names.get(mount['Name'])
                 value.update(name=mount['Name'], volume=volume,
@@ -65,7 +81,8 @@ def build(inventory, archive, *, expected_counts=(207, 17, 190)):
     neighbors = iter('N' + str(number).zfill(2) for number in range(1, 15))
     matrix = []
     for row in active:
-        alias = FC_IMAGES[row['Image']] if row['Image'] in FC_IMAGES else next(neighbors)
+        alias = (next(alias for alias, identifier in selection['active'].items() if identifier == row['Id'])
+                 if selection else FC_IMAGES[row['Image']] if row['Image'] in FC_IMAGES else next(neighbors))
         host, state, config = row['HostConfig'], row['State'], row['Config']
         blockers = []
         mounts = persistent(row)
@@ -104,7 +121,10 @@ def build(inventory, archive, *, expected_counts=(207, 17, 190)):
                 blockers.append('NETWORK_ID_OR_DRIVER_UNSUPPORTED')
             if not endpoint.get('EndpointID') or network is None or row['Id'] not in (network.get('Containers') or {}):
                 blockers.append('NETWORK_ENDPOINT_NOT_ACTIVE')
-        blockers.extend(['NETWORK_MUTATIONS_UNIMPLEMENTED', 'FULL_SET_OFFLINE_READBACK_UNQUALIFIED'])
+        blockers.extend(['NETWORK_MUTATIONS_UNIMPLEMENTED',
+                         'FC_PRODUCTION_SHAPED_READBACK_UNQUALIFIED' if selection else 'FULL_SET_OFFLINE_READBACK_UNQUALIFIED'])
+        if selection:
+            blockers.append('AUTHENTICATED_ROOT_INPUT_RECONCILIATION_PENDING')
         matrix.append(dict(alias=alias, container_id=row['Id'], name=row['Name'], image=row['Image'],
             image_archive=image_receipt['archive'] if row['Image'] in archived else None,
             archive_sha256=image_receipt['sha256'] if row['Image'] in archived else None,
@@ -123,14 +143,28 @@ def build(inventory, archive, *, expected_counts=(207, 17, 190)):
         storage_field = next((field for field in ('Storage', 'GraphDriver') if row.get(field)), None)
         dispositions.append(dict(container_id=row['Id'], metadata_ref=reference(row, ''), image=row['Image'],
             image_present=row['Image'] in available, image_archive_verified=row['Image'] in archived,
-            persistent=persistent(row), writable_layer_ref=reference(row, storage_field) if storage_field else None,
+            persistent=persistent(row, observe=not selection), writable_layer_ref=reference(row, storage_field) if storage_field else None,
             writable_layer_identity_verified=False, writable_layer_archived=False, restart=row['HostConfig']['RestartPolicy'],
             disposition='KEEP_LEGACY_METADATA_AND_DATA_IN_PLACE_DO_NOT_IMPORT_TASK_STATE',
             subsequent_launch='RECREATE_THROUGH_AUTHZ_ONLY_AFTER_EXACT_IMAGE_CONFIG_BACKING_AND_READINESS_QUALIFICATION',
             reactivation_supported=False))
+        if selection:
+            prior = selection['previous'].get(row['Id'])
+            dispositions[-1].update(automatic_enrollment=False,
+                image_presence_observation='PROVIDED_IMAGE_INVENTORY_ONLY',
+                excluded_by_owner=row['Id'] in selection['excluded'],
+                prior_disposition=prior, prior_disposition_evidence=selection['references']['prior_dispositions'],
+                decision_evidence=selection['references']['decision'] if row['Id'] in selection['excluded'] else None)
+            if prior:
+                dispositions[-1]['disposition'] = prior['disposition']
+            if row['Id'] in selection['excluded']:
+                dispositions[-1]['subsequent_launch'] = 'OWNER_EXCLUDED_NO_AUTO_ENROLLMENT_NO_RECOVERY_WORK'
     require(all(hashlib.sha256((inventory / name).read_bytes()).hexdigest() == digest for name, digest in pins.items()),
             'INVENTORY_CHANGED')
+    if selection:
+        fc_only_contract.recheck(selection)
     return dict(schema=1, input_pins=pins, inventory_origin='FRESH_READ_ONLY_NOT_PREDECESSOR_ID_RECONCILIATION',
+        deployment_contract=fc_only_contract.summary(selection) if selection else None,
         matrix=matrix, stopped=dispositions, image_receipt=image_receipt,
         counts=dict(total=len(containers), selected=len(matrix), stopped=len(stopped),
             baseline_healthy=sum(row['State'].get('Health', {}).get('Status') == 'healthy' for row in active),
@@ -141,7 +175,8 @@ def build(inventory, archive, *, expected_counts=(207, 17, 190)):
             'networks/create:bridge', 'networks/connect', 'networks/disconnect', 'networks/delete',
             'volumes/create:local-bind-to-existing-backing', 'volumes/inspect'],
         not_required=['networks/prune', 'volumes/prune', 'images/prune', 'build', 'pull', 'swarm', 'plugins/install'],
-        retention=dict(enabled=False, reason='WHOLE_SET_PEAK_AND_BUSINESS_RESERVE_UNMEASURED',
+        retention=dict(enabled=False, reason='FC_ONLY_PEAK_AND_BUSINESS_RESERVE_UNMEASURED' if selection else
+                       'WHOLE_SET_PEAK_AND_BUSINESS_RESERVE_UNMEASURED',
             current_plus_previous_not_qualified=True, delete_legacy_data=False),
         installation_package=False, production_impact_packet_ready=False, fleet_recovery_kit=False)
 
@@ -151,8 +186,13 @@ def main():
     parser.add_argument('--inventory', type=Path, required=True)
     parser.add_argument('--archive', type=Path, required=True)
     parser.add_argument('--out', type=Path, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--deployment-contract', type=Path)
+    mode.add_argument('--historical-17-active', action='store_true')
+    parser.add_argument('--contract-sha256')
     args = parser.parse_args()
-    result = build(args.inventory, args.archive)
+    result = build(args.inventory, args.archive, deployment_contract=args.deployment_contract,
+                   contract_sha256=args.contract_sha256)
     private_json(args.out, result)
     print(json.dumps(result['counts'], sort_keys=True))
 

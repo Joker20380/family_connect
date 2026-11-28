@@ -1,6 +1,6 @@
 # Documentation
 
-[OWNER shared-runtime · 28 November: private17/190 contract;13 pre-existing restart loops, four missing exact-image references; partial offline export verified, installation/impact acceptance blocked](releases/2026-11-28-owner-shared-runtime-contract.md).
+[OWNER shared-runtime · 28 November: explicit FC-only input contract,3 active/204 inactive; all30 owner-excluded objects retained without auto-enrollment; authenticated root gate and production-shaped package still pending](releases/2026-11-28-owner-shared-runtime-contract.md#fc-only-input-contract-after32a47c87).
 
 [CONTROL-HA · 27 November: fresh live baseline; four-kernel causal protocol and pinned-image late-import qualification, finite writer matrix; production encrypted kit not created](releases/2026-11-27-causal-capture-protocol.md).
 [OWNER finite maintenance: scoped launch/cgroup/native/PG-SQLite lifetime components, exact remaining Docker/receiver integration gate; not a capture permit](operators/owner-maintenance-boundary.md).
