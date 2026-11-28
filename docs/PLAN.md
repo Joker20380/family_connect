@@ -11,6 +11,9 @@ The private current input manifest is structurally accepted, **not a closed FC i
 protected inventory, five FC backing references and privileged staging launch/watch remain EACCES /
 unauthenticated. No successful path stat alone proves historical backing equivalence. The pending
 root receipt cannot be promoted by a PASS flag. See [FC-only input contract](releases/2026-11-28-owner-shared-runtime-contract.md#fc-only-input-contract-after32a47c87).
+Exact preparation source374f999f:46 local checks and focused CI46183285689 PASS; the downloaded
+artifact's8 source/lock/workflow hashes match. Independent capsule reader reproduces the private
+manifest byte-for-byte. This is preparation acceptance, not root/input/package acceptance.
 The sole immediate NEXT remains the exact authenticated root read-only reconciliation below; no
 neighbor-store or missing-image search. After this gate closes, the next engineering step is
 production-shaped **FC-only** network/package qualification: two real FC bridges, loopback port
@@ -37,7 +40,7 @@ FC test/emulator objects, not selected FC3/N14; missing business identity is not
 The future active contract is FC3, with inactive objects/data preserved, not restoration of17 healthy
 applications. Finite production-shaped package/VM/disk/impact gates remain after the read-only input
 gate; none is accepted now. No AuthZ/network/enrollment/retention changes in this pass.
-Final preparation sourcee5221793 retains83 exact-source local PASS; phase046176465176,
+Earlier preparation sourcee5221793 retains83 exact-source local PASS; phase046176465176,
 Linux46176465175 and readiness46176465164 are independently confirmed SUCCESS without reruns.
 Acceptedc39d5096 B/VM, Gate.drain, UNKNOWN and bindings remain strict. Public B stays off; its separate
 release gates, fleet capture/encrypted kit/custody/source-host-free restore and onboarding remain open.

@@ -86,9 +86,24 @@ restarting IDs, identity/command/config/storage/bind/network/volume drift, path-
 different inode, complete30 exclusions including16 historical stopped objects, retained190/174
 dispositions, normalized mount/snapshot ordering, missing inactive images/scripts, pending/forged
 root claims, immutable evidence hashes and unchanged strict archive behavior. No application or
-private neighbor code is executed. New `OWNER FC-only input contract` CI runs only these preparation
-tests with synthetic inputs and publishes JUnit plus exact commit/file hashes; source/CI terminal
-bindings follow the source push. No manual VM/B/Android qualification rerun is justified or made.
+private neighbor code is executed. Exact source374f999f1f02b013c64a8c49d208e0329fb01d7d is committed,
+pushed and remote-verified. New `OWNER FC-only input contract` CI46183285689 is SUCCESS; it runs
+only these preparation tests with synthetic inputs. Downloaded artifact15279050028, SHA256
+`3bd357feb4bf33f791a7adf38c263c624bd3fa153fe2d0f72365a51f0ea61d7c`, independently confirms46 PASS/
+0 skips and exact commit plus all8 source/lockfile/workflow hashes. No private inventory/config/data
+is uploaded. Automatic readiness46183285548 also finishes SUCCESS; phase046183285527 and
+Linux46183285528 are in progress at the final observation, not claimed passed. No manual dispatch
+or VM/B/Android qualification rerun is made; existing push workflows are not newly requested gates.
+
+The private8-file preparation source capsule matches committed bytes. An isolated Python reader
+run from `/` using that capsule (not checkout/PYTHONPATH code) reproduces the manifest byte-for-byte;
+it still references the explicit private inventory, retained archive and current FC path metadata,
+so this is not a standalone installation or source-host-free restore claim. A final read-only live
+comparison confirms all207 IDs/configuration/bindings and StartedAt values unchanged; FC3 remains
+healthy, all204 inactive and all30 excluded. No lifecycle/policy action occurs in this iteration.
+`delivery-index.private.json` covers29 files; SHA256
+`4c664f108000ce70654334c9bf08de2f0dcb78340584109634595679147ab15c`.
+The earlier provisional manifest, original snapshots and previous indexes are retained, not replaced.
 
 **Single immediate NEXT:** normal local authentication for original inventory exact reconciliation,
 five FC backing references and privileged staging launch/watch coverage. Passwords must not enter

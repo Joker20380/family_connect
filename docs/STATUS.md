@@ -15,8 +15,14 @@ Root read-only result: original inventory EACCES; PostgreSQL, console-state, two
 pseudonym-alias reference each EACCES; privileged cron/launch/watch coverage unqualified/EACCES.
 Normal sudo authentication is still unavailable. Current accessible backing identities are not
 historical equivalence; the pinned pending root receipt cannot become PASS by changing a flag.
-46 focused synthetic checks PASS in1.07s; lockfile environment `pip check` passes. A source-bound,
-preparation-only CI workflow is added; its terminal result must be recorded after the source push.
+46 focused synthetic checks PASS in1.07s; lockfile environment `pip check` passes. Exact source
+374f999f1f02b013c64a8c49d208e0329fb01d7d is pushed/remote-verified. Preparation-only CI46183285689
+SUCCESS; downloaded artifact15279050028 confirms46 PASS/0 skips and all8 source/lock/workflow hashes.
+An isolated reader from `/`, using only the retained source capsule for code, reproduces the manifest
+byte-for-byte. Delivery index covers29 files; no production/private evidence is uploaded to CI.
+Automatic readiness46183285548 also SUCCESS; phase046183285527/Linux46183285528 remain in progress
+at this receipt, not claimed passed. The final live read-only check confirms all207 configurations,
+bindings and StartedAt values unchanged, FC3 healthy and all30 excluded objects still inactive.
 No unchanged VM/B/Android acceptance is manually rerun. Production FC/Docker/host/data, vault,
 HA key and public B are unchanged. Legacy data-root/business/writable/shared paths are not cleanup
 candidates; metadata/data preserved in place is not a verified backup.
