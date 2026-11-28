@@ -1,5 +1,29 @@
 # Текущее состояние / Current state
 
+**28 November afterbc01ca47 — owner accepts current FC baseline; CI observer race corrected.**
+Separate immutable private baseline SHA256
+`db6d99163d2aa93101df35085991dd03e3b7112e032c209aa3647026bbd4ddda` binds the accepted contract,
+manifest, authenticated root observation, successor readback and full current snapshot. Seven FC
+backing identities are pinned. Current inputs are accepted for isolated FC-only qualification;
+the four historical UNKNOWN categories and old strict gate/receipts remain unchanged. This is not
+business capture, backup, package, fleet kit or production-transition acceptance. No renewed sudo.
+`fc_current_baseline.py` verifies the linked evidence and refuses subsequent ID/image/configuration/
+mapping/backing drift or unexpected active objects; all30 excluded/204 inactive stay excluded.
+Fresh e0034e7a phase046187843427 failure is retained, artifact15280473464 SHA256
+`12e4b03b7723dbd2082fa0aa42a54d5e670294422e3b56521ac516050b5dd2db`. The failing test observed a
+child vanish between exists() and stat read. Deterministic reproduction confirms that race.
+The test now reads stat directly, accepting only ENOENT or a zombie; running states, permission/I/O
+and malformed observations still fail. Original TimeoutExpired identity/deadline checks remain strict.
+Production callback code is unchanged.21 application tests and9 current-baseline tests PASS locally;
+mandatory phase0 on the corrected exact source remains pending, not replaced by prior green CI.
+**Single NEXT: production-shaped isolated FC-only network/offline package qualification**, with
+corrected exact-source mandatory CI required. Two bridges, real loopback console mapping, pinned
+images/dependencies/support/IPC/collectors/timers and recovery are not covered by old host-network PASS.
+Production FC/OWNER/common Docker, data, vault/HA key/public B and accepted VM/B scope are unchanged.
+[Accepted baseline and CI correction](releases/2026-11-28-owner-shared-runtime-contract.md#accepted-current-baseline-afterbc01ca47).
+
+## Previous root reconciliation (historical decision request, now resolved)
+
 **28 November continuation of41f3c034 — local sudo read-only set completed; historical fields UNKNOWN.**
 Normal sudo ran in a separate local Ptyxis terminal, not a captured tool PTY or password argument.
 The SHA256-pinned, standard-library-only collector exited0 as uid0 in2.007s. It read the original

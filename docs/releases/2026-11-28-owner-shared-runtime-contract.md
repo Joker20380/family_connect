@@ -1,8 +1,52 @@
 # OWNER shared-runtime contract — 28 November 2026
 
-Current: [authenticated root reconciliation after41f3c034](#authenticated-root-reconciliation-after41f3c034).
+Current: [accepted current baseline afterbc01ca47](#accepted-current-baseline-afterbc01ca47).
 The earlier17-active matrix and reconstruction NEXT below are historical evidence, not the target
 selected by the owner's later instruction. No previous acceptance or failure evidence is discarded.
+
+## Accepted current baseline afterbc01ca47
+
+Started with clean matching local/remote bc01ca47dd0b69bc30e2c24ea0343f90bd8b54c6; newer clean
+main da94566a is preserved. Owner explicitly accepts current FC inputs for isolated qualification,
+not historical equivalence or coherent business capture/backup/installation package/fleet kit/
+production transition. No repeated authentication or root collection occurs.
+
+New private0700 stage: `~/.local/share/fc-input-staging-20261128/fc-current-baseline-qualification-20261128`.
+`accepted-current-baseline.private.json` is created exclusively, SHA256
+`db6d99163d2aa93101df35085991dd03e3b7112e032c209aa3647026bbd4ddda`. It binds checkpointbc01ca47,
+the owner's statement/scope, contractafd0f09f, manifest2d44e40f, root observationf0b23ef7,
+successor4c9852db and its exact full current snapshot. Seven FC backing identities are pinned,
+including the five authenticated references and two previously verified accessible references.
+The four historical UNKNOWN categories and old `input_gate_closed=false` remain in their original
+artifacts; current qualification eligibility is a separate owner decision, not a retrospective PASS.
+The baseline reader checks the evidence chain and all207-object selection/configuration. Its current
+observer refuses identity/image/command/config/mapping/network-attachment/backing drift, unreadable
+known backing or extra active objects; it does not choose a cohort from Running/image availability.
+All30 exclusions,16 already-stopped members and190 prior dispositions remain; no inactive enrollment.
+Nine targeted baseline regression checks PASS, including missing/unreadable/replaced backing.
+
+### Fresh phase0 failure and narrow observer correction
+
+Exact e0034e7a phase046187843427/tests141111660863 failed in
+`tests/test_application_boot.py::test_callback_deadline_kills_process_group_and_keeps_first_timeout`:
+`/proc/11404/stat` disappeared after `child.exists()`. Original full artifact15280473464 is saved
+privately (483351 bytes), verified SHA256
+`12e4b03b7723dbd2082fa0aa42a54d5e670294422e3b56521ac516050b5dd2db`; original log and source-bound
+failure receipt are retained, not replaced by a rerun. A deterministic existence/read race reproduces
+FileNotFoundError. Only the test observer changes: direct stat read, narrowly catch FileNotFoundError,
+otherwise require zombie state. Running R/S/D/T, permission/I/O errors and malformed stat fail.
+The process-group kill test still checks original deadline/command, and an injected callback check
+asserts the identical first TimeoutExpired object survives cleanup. `control/application_boot.py`
+does not change.21 application checks PASS locally (6.92s); mandatory exact corrected-source phase0
+is still required. Older374f999f green CI, e003 root acceptance and docs-onlybc01ca47 are not substitutes.
+
+**Next:** isolated two-bridge/loopback FC-only offline package/VM qualification with exact images,
+dependencies, persistent mappings, native support/IPC, login/pages and collectors/timers, controller
+interruption and subsequent boot. Check storage before expansion; no production cleanup or neighbor
+input recovery. Accepted host-network VM/B results remain valid only in their existing scope.
+Production OWNER/common Docker/FC, vault/HA key and public B remain unchanged. Fleet capture/kit/
+custody/source-host-free restore and production reboot-startup remain open. Required result remains:
+«Подготовил VPS → указал IP, доступ и роли → запустил ввод → получил проверенный активный узел».
 
 ## Authenticated root reconciliation after41f3c034
 

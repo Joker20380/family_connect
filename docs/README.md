@@ -1,6 +1,6 @@
 # Documentation
 
-[OWNER shared-runtime · 28 November: authenticated FC-only root readback complete; five current backing identities verified, missing historical fields UNKNOWN; successor-baseline decision before isolated package qualification](releases/2026-11-28-owner-shared-runtime-contract.md#authenticated-root-reconciliation-after41f3c034).
+[OWNER shared-runtime · 28 November: current FC baseline accepted separately from historical UNKNOWN; exact-source CI observer correction and isolated network/package qualification](releases/2026-11-28-owner-shared-runtime-contract.md#accepted-current-baseline-afterbc01ca47).
 
 [CONTROL-HA · 27 November: fresh live baseline; four-kernel causal protocol and pinned-image late-import qualification, finite writer matrix; production encrypted kit not created](releases/2026-11-27-causal-capture-protocol.md).
 [OWNER finite maintenance: scoped launch/cgroup/native/PG-SQLite lifetime components, exact remaining Docker/receiver integration gate; not a capture permit](operators/owner-maintenance-boundary.md).

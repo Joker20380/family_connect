@@ -2,6 +2,27 @@
 
 ## Current engineering priority / Текущий critical path
 
+Current afterbc01ca47: owner explicitly accepts the verified current FC snapshot as a new baseline
+for isolated FC-only network/package qualification. The private immutable acceptance binds exact
+contract/manifest/root/successor/current-snapshot hashes and seven known FC backing identities.
+Historical full IDs/commands/configuration/filesystem identities remain UNKNOWN; no old receipt or
+strict historical gate is rewritten. No new sudo or historical-field reconstruction is required.
+Current drift remains a specific refusal; inactive dispositions and all30 owner exclusions remain.
+**Single NEXT: isolated production-shaped FC-only offline package/VM qualification** (two bridges,
+actual console loopback mapping, exact images/dependencies, PostgreSQL/persistent mappings, new
+support authority/IPC, login/pages, collectors/timers, controller interruption and following boot).
+First correction for e0034e7a phase0 failure is local PASS:21 application/9 baseline tests. Preserve
+artifact15280473464; require mandatory phase0 on exact corrected source before claiming this fix
+qualified. No unchanged historical acceptance reruns; no use of old green CI as new source proof.
+Preflight durable storage before expanding/staging images or VM roots. Do not prune legacy Docker,
+inactive layers/data or failure evidence. A concrete capacity/input incompatibility must be recorded,
+not hidden by claiming the existing host-network VM acceptance covers the new package.
+No production stop/reboot/migration, vault/HA-key/B change or renewed neighbor work. No coherent
+capture/backup/package/kit acceptance follows from baseline acceptance alone.
+[Accepted baseline and fresh CI defect](releases/2026-11-28-owner-shared-runtime-contract.md#accepted-current-baseline-afterbc01ca47).
+
+### Previous root reconciliation (historical decision request, resolved)
+
 Current continuation of41f3c034: the exact root read-only set has completed through ordinary sudo
 in a local terminal. Do not request another authentication or repeat old checks for status updates.
 All recorded original fields match, with207 unique short-ID correspondences and14 authorized stops;

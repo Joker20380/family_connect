@@ -61,9 +61,12 @@ and configured staging mount/launch/watch boundaries. Source-capsule replay from
 Original inventory contains207 short12-character IDs and compact name/image/restart/parent/mount/state
 records only. All uniquely correspond and match; full historical IDs, commands, full configuration
 and filesystem identities are **UNKNOWN**. No field is reconstructed from path names or count207.
-The strict historical comparison therefore remains open despite successful root access. Resolve an
-explicit current-capture successor baseline before the conditional network/package step, rather than
-requesting more sudo or treating a formal PASS as evidence. No renewed neighbor decision is needed.
+The strict historical comparison remains open despite successful root access. The owner subsequently
+accepted an explicit current-capture successor baseline afterbc01ca47, with historical UNKNOWN intact.
+`scripts/fc_current_baseline.py` consumes that separately pinned acceptance and checks current identity,
+configuration/mapping/backing continuity. It never edits the pending manifest or historical gate.
+Current inputs may proceed to isolated network/package qualification; no new sudo, historical-field
+reconstruction or neighbor decision is needed. This is not capture, backup or production acceptance.
 [Detailed receipt and limitations](../releases/2026-11-28-owner-shared-runtime-contract.md#authenticated-root-reconciliation-after41f3c034).
 
 ## Historical whole-set input gate (before the owner decision)

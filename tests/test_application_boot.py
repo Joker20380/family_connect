@@ -93,15 +93,91 @@ def test_replaced_business_path_refuses_before_any_callback(configured):
         application.run(root, manifest, call=lambda *args: pytest.fail('must not launch'))
 
 
+def assert_child_terminated(child):
+    try:
+        status = child.joinpath('stat').read_text()
+    except FileNotFoundError:
+        return
+    assert status.rsplit(') ', 1)[1].split()[0] == 'Z'
+
+
 def test_callback_deadline_kills_process_group_and_keeps_first_timeout(tmp_path):
     child_pid = tmp_path / 'child-pid'
     program = ('import subprocess,sys,time;from pathlib import Path;'
                'child=subprocess.Popen([sys.executable,"-c","import time;time.sleep(60)"]);'
                'Path(sys.argv[1]).write_text(str(child.pid));time.sleep(60)')
-    with pytest.raises(subprocess.TimeoutExpired):
-        application.invoke([sys.executable, '-c', program, str(child_pid)], 1)
+    arguments = [sys.executable, '-c', program, str(child_pid)]
+    with pytest.raises(subprocess.TimeoutExpired) as raised:
+        application.invoke(arguments, 1)
+    assert raised.value.timeout == 1 and raised.value.cmd == arguments
     child = Path('/proc') / child_pid.read_text()
-    assert not child.exists() or child.joinpath('stat').read_text().split(') ')[1].startswith('Z ')
+    assert_child_terminated(child)
+
+
+def test_child_disappearing_during_stat_read_is_terminated(tmp_path, monkeypatch):
+    child = tmp_path / 'child'
+    child.mkdir()
+    status = child / 'stat'
+    status.write_text('123 (synthetic) Z 1')
+    read_text = Path.read_text
+    def disappearing(path, *args, **kwargs):
+        assert path == status
+        status.unlink()
+        child.rmdir()
+        return read_text(path, *args, **kwargs)
+    monkeypatch.setattr(Path, 'read_text', disappearing)
+    assert_child_terminated(child)
+    assert not child.exists()
+
+
+@pytest.mark.parametrize('state', ['R', 'S', 'D', 'T'])
+def test_surviving_child_is_not_accepted(tmp_path, state):
+    (tmp_path / 'stat').write_text('123 (synthetic) ' + state + ' 1')
+    with pytest.raises(AssertionError):
+        assert_child_terminated(tmp_path)
+
+
+def test_zombie_child_is_not_executing(tmp_path):
+    (tmp_path / 'stat').write_text('123 (synthetic ) name) Z 1')
+    assert_child_terminated(tmp_path)
+
+
+@pytest.mark.parametrize('error', [PermissionError(13, 'denied'), OSError(5, 'I/O failure')])
+def test_other_child_observation_errors_are_preserved(tmp_path, monkeypatch, error):
+    def failed(*args, **kwargs):
+        raise error
+    monkeypatch.setattr(Path, 'read_text', failed)
+    with pytest.raises(type(error)) as raised:
+        assert_child_terminated(tmp_path)
+    assert raised.value is error
+
+
+def test_malformed_child_stat_is_not_accepted(tmp_path):
+    (tmp_path / 'stat').write_text('invalid')
+    with pytest.raises(IndexError):
+        assert_child_terminated(tmp_path)
+
+
+def test_callback_preserves_original_timeout_instance(monkeypatch):
+    initial = subprocess.TimeoutExpired(['synthetic'], 1)
+    deadlines, kills = [], []
+    class Process:
+        pid = 123
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+        def communicate(self, timeout):
+            deadlines.append(timeout)
+            if len(deadlines) == 1:
+                raise initial
+            return b'', b''
+    monkeypatch.setattr(application.subprocess, 'Popen', lambda *args, **kwargs: Process())
+    monkeypatch.setattr(application.os, 'killpg', lambda *args: kills.append(args))
+    with pytest.raises(subprocess.TimeoutExpired) as raised:
+        application.invoke(['synthetic'], 1)
+    assert raised.value is initial
+    assert deadlines == [1, 5] and kills == [(123, application.signal.SIGKILL)]
 
 
 def test_callback_failure_never_exposes_stderr_or_payload():
