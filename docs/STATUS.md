@@ -11,6 +11,9 @@ All207 accessible snapshot IDs and190 stopped IDs match; configuration/bind/rest
 Of48 unique backing references:30 current identities verified,13 EACCES,5 ENOENT. Original root0600
 inventory and historical backing reconciliation require local sudo authentication.83 focused checks
 pass; all three previously started2ea85528 CI workflows finish successfully. Accepted VM/B unchanged.
+The83 local checks match committed sourcee522179371e7ff4ac61e753238b919fe963dc7eb byte-for-byte.
+Latest CI observation:8e0bc1b8 Linux/readiness SUCCESS, phase0 pending; e5221793 three workflows
+in progress, not yet CI acceptance. Private delivery index/CI receipts retain the exact observations.
 Single NEXT: close the owner-approved N01–N13 target-state/input contract using this bounded matrix
 and the named root read-only operations, not more unbounded searching or neighbor repair. No full
 installation package, production impact packet, retention qualification or fleet kit acceptance.

@@ -305,6 +305,16 @@ readiness46172777333 SUCCESS. No manual VM/Android rerun or CI dispatch. New sou
 deployment/release acceptance. No application version or rollout/rollback path changes; staging
 requires no production rollback. Leave the existing deployment and binds untouched.
 
+Final preparation source `e522179371e7ff4ac61e753238b919fe963dc7eb` is pushed and remote-verified;
+all tested source/lockfile hashes match its committed bytes. The final documentation-only receipt
+does not change that tested code. `delivery-index.private.json` inventories395 private files and has
+SHA256 `a57cefb31c903de80db8f2b74ffc2f030d2b64ac7b4f8f9afc4666e3f7275bf2`.
+At the final read, all three2ea85528 workflow conclusions are confirmed SUCCESS. For8e0bc1b8,
+readiness46174685043 and Linux46174685164 succeed; phase046174685149 is still in progress.
+For e5221793, Linux46176465175, phase046176465176 and readiness46176465164 are in progress.
+These new runs are not represented as passed. Full exact observations are in the indexed private
+`ci-final-observation.private.json`; no expensive acceptance test is manually redispatched.
+
 **Single NEXT: close the owner-approved N01–N13 target-state/input contract**, using the named root
 read-only reconciliation and this finite evidence, rather than continuing unbounded search.
 The remaining owner question is what future state those participants must have. Reviewable options:
