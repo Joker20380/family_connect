@@ -2,16 +2,18 @@
 
 ## Current engineering priority / Текущий critical path
 
-Current82acde38 continuation: implement and qualify automatic APPLICATION recovery after the
-accepted fresh-runtime dispatcher, in the disposable VM only. The bounded durable phase coordinator
-is source-only and unit-qualified; native support/generation/IPC and exact-image application adapter
-integration is still in progress. Do not promote runtime/API readiness to whole-app acceptance or
-request production host/neighbor scope before the measured application recovery/impact packet.
+Current28 November: automatic APPLICATION recovery is qualified in the disposable VM: NEW native
+support authority/IPC, exact offline images, preserved external business paths, login/pages and
+ordinary collector cycles; replacement controller and subsequent reboot also pass. Host-measured
+normal/interrupted/subsequent budgets101.661554/117.515979/133.039017s. Same-boot Docker-domain release
+returns the application, but is not a stopped-support/common capture. Main engineering NEXT is the
+finite host-wide enrollment/retention and14-neighbor recovery package; no production scope request
+until that package is executable and qualified. No installed OWNER adapter/common encrypted kit.
 Separate B NEXT remains API28 same-UID DIRECT DNS diagnosis and actual metadata-fault VPN traffic;
 automatic basic and authenticated synthetic upload are already accepted, not missing features.
 The API28 same-UID diagnostic case passes locally with observed DoT/private-DNS and unchanged
 eight-second lookup. Preserve the historical failure: no causal fix is claimed from this pass.
-Use the new network observations in exact-source full Client CI; then qualify metadata-fault traffic.
+Use the new network observations in exact-source full Client CI; finish separate metadata-fault traffic qualification.
 
 **FLEET-PRODUCTION-ONBOARDING-1 — обязательный итог модернизации, принят 25 ноября.**
 Владелец подтвердил: подготовленный VPS → IP, защищённый доступ и роли → штатный ввод →

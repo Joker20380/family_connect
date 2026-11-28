@@ -1,0 +1,84 @@
+"""Separate read-only VM reader: actual IPC, containers, mounts, business bytes and UI."""
+import hashlib
+import http.cookiejar
+import json
+import os
+from pathlib import Path
+import sqlite3
+import subprocess
+import urllib.parse
+import urllib.request
+
+
+def main():
+    assert os.geteuid() == 0 and Path('/etc/fc-disposable-vm').read_text() == 'fc-cold-vm-20261128'
+    root = Path('/opt/fc-application')
+    deployment = json.loads((root / 'deployment.json').read_bytes())
+    manifest = json.loads((root / 'application.json').read_bytes())
+    boot = Path('/proc/sys/kernel/random/boot_id').read_text().strip()
+    for filename, expected in manifest['sources'].items():
+        assert hashlib.sha256(Path(filename).read_bytes()).hexdigest() == expected, 'READER_SOURCE'
+    for mapping in manifest['persistent']:
+        info = Path(mapping['source']).stat()
+        assert [info.st_dev, info.st_ino] == mapping['identity'], 'READER_MAPPING'
+    def run(*arguments):
+        return subprocess.check_output(arguments, stderr=subprocess.DEVNULL, timeout=20).decode().strip()
+    docker = ['docker', '-H', 'unix:///run/fc-boot2.sock']
+    containers = {}
+    for phase in ('postgres', 'console', 'publisher'):
+        entry = deployment['containers'][phase]
+        row, = json.loads(run(*docker, 'inspect', entry['name']))
+        assert row['State']['Running'] and row['Image'] == entry['spec']['Image'], 'READER_IMAGE'
+        assert row['HostConfig']['Binds'] == entry['spec']['HostConfig']['Binds'], 'READER_BIND_BYTES'
+        assert row['HostConfig']['CgroupParent'] == 'fccold.slice', 'READER_DOMAIN'
+        assert Path('/proc/' + str(row['State']['Pid']) + '/cgroup').read_text().strip() == (
+            '0::/fccold.slice/docker-' + row['Id'] + '.scope'), 'READER_PHYSICAL_DOMAIN'
+        containers[phase] = dict(id=row['Id'], image=row['Image'])
+    seed = json.loads(Path('/var/lib/fc-boot2-vm/seed-intent.json').read_bytes())['token']
+    assert run(*docker, 'exec', 'boot-postgres', 'psql', '-p', '15433', '-U', 'postgres', '-Atc',
+               'SELECT value FROM cold_preservation WHERE id=1') == seed, 'READER_PG_PRESERVATION'
+    native = Path('/var/lib/fc-boot2-vm/business/application/local/synthetic/registry.sqlite3')
+    with sqlite3.connect(native.as_uri() + '?mode=ro', uri=True) as connection:
+        assert connection.execute('PRAGMA integrity_check').fetchone() == ('ok',), 'READER_SQLITE'
+        sqlite_bytes = hashlib.sha256('\n'.join(connection.iterdump()).encode()).hexdigest()
+    aliases = Path('/var/lib/fc-boot2-vm/business/application/aliases.json')
+    preservation = dict(sqlite_sha256=sqlite_bytes, aliases_sha256=hashlib.sha256(aliases.read_bytes()).hexdigest())
+    expected = root / 'preservation.json'
+    assert expected.exists() and json.loads(expected.read_bytes()) == preservation, 'READER_NATIVE_PRESERVATION'
+    current = json.loads(Path('/opt/family-connect-support/accepted-root.json').read_bytes())['root']
+    assert current.endswith('/resume-' + boot), 'READER_FRESH_SUPPORT_AUTHORITY'
+    support = json.loads(run('/opt/basic-python/bin/python', str(root / 'application_support.py'), 'observe'))
+    marker = ('import json,sqlite3;from pathlib import Path;'
+              'from cryptography.hazmat.primitives.ciphers.aead import AESGCM;'
+              'root=Path("/var/lib/family-connect-support/business");'
+              'database=sqlite3.connect((root/"store/history.sqlite").as_uri()+"?mode=ro",uri=True);'
+              'sealed=database.execute("SELECT sealed FROM records WHERE id=?",'
+              '("cold-application-preservation",)).fetchone()[0];'
+              'value=json.loads(AESGCM((root/"key").read_bytes()).decrypt(sealed[:12],sealed[12:],'
+              'b"fc-chat-v1:cold-application-preservation"));'
+              'assert value==dict(value="disposable-business",generation=1);database.close();print("PRESERVED")')
+    assert run('/opt/basic-python/bin/python', '-I', '-B', '-c', marker) == 'PRESERVED', 'READER_SEALED_BUSINESS'
+    jar = http.cookiejar.CookieJar()
+    client = urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPCookieProcessor(jar))
+    origin = 'http://127.0.0.1:8765'
+    with client.open(origin + '/admin/login/?next=/', timeout=5) as response:
+        assert response.status == 200
+    token = next(cookie.value for cookie in jar if cookie.name == 'csrftoken')
+    form = urllib.parse.urlencode(dict(username='vm-reader', password=deployment['login_password'],
+                                      csrfmiddlewaretoken=token, next='/')).encode()
+    with client.open(urllib.request.Request(origin + '/admin/login/?next=/', data=form,
+                     headers={'Referer': origin + '/admin/login/'}), timeout=10) as response:
+        assert response.status == 200 and '/login' not in response.url, 'READER_LOGIN'
+    for page in ('/', '/subscriptions/', '/inventory/', '/observability/'):
+        with client.open(origin + page, timeout=10) as response:
+            assert response.status == 200 and '/login' not in response.url and response.read(100000), 'READER_PAGE'
+    for name in ('fc-lab-bindings', 'fc-lab-notifications'):
+        assert run('systemctl', 'is-enabled', name + '.timer') == 'enabled'
+        assert run('systemctl', 'show', name + '.timer', '--value', '-p', 'SubState') == 'waiting'
+        assert run('systemctl', 'show', name + '.service', '--value', '-p', 'Result') == 'success'
+    print(json.dumps(dict(schema=1, boot=boot, images=containers, preservation=preservation,
+                          support=support, sealed_business=True, login_pages=True, timers=True, capture_lease=None)))
+
+
+if __name__ == '__main__':
+    main()

@@ -1,5 +1,39 @@
 # HA-02 continuation and separate basic metadata candidate
 
+## 28 November — whole-application VM recovery, source-only
+
+The concrete marked-VM APPLICATION adapter now runs automatically after the accepted fresh-runtime
+dispatcher. Exact offline images18cfe3ef/3af9fbf9/35158514, original external PG/SQLite/aliases/support
+business paths, NEW accepted support authority/generation, independent native IPC, authenticated
+existing pages and normal automatic collector/timer cycles are verified. See the finite mapping and
+impact package in `docs/operators/docker-initial-transition.md`; production topology/secrets are not
+silently replaced by the laboratory loopback configuration.
+
+| VM operation/evidence | Result |
+| --- | --- |
+| boot2028fd2d, operationaa1ae58290d14c9ff601bfe7714f3792 | initial normal callback EXIT1 retained; actual effect read-only reconciliation by a new process completes, no effect replay; NOT an automatic first-attempt PASS |
+| boot6d07070f, offline manifestcb6f3cb45b47bf9d1eb45836a6a3515946af4eefaa92fd0b07fb8b841b6808fa | automatic application + independent reader PASS,101.661553823s from common host interruption origin |
+| bootfafb4c16, SIGKILL controller1391 after accepted console | new controller verifies previous phase receipts, no inherited capture lease;117.515979201s to independent application PASS |
+| same-boot application executor cycle | all three domains empty/frozen, start403, exact own release, PG/native data and authenticated application return; not stopped-support/common capture |
+| subsequent boot3c480ac5, operation7cc935da57af8f0fe4295624f87cc6a7 | automatic NEW support recovery and full application PASS,133.039016565s including independent reader |
+
+33 selected coordinator/runtime tests pass. The fixture previously treated a changed service start
+timestamp plus its still-old Result=success as completion; a deterministic regression now requires
+inactive/success/exit0 before accepting the cycle. The first VM callback's exact stderr was not
+retained, so this defect is not presented as a proven historical exception. New bounded category
+receipts retain subsequent failures. Earlier baseline permissions, LXMF, synthetic-store, expiry,
+stale socket, unit-accounting and missing subscription-feed refusals remain; correction used a NEW
+lab prestate with the old accepted plans/data retained. No production support reinstall occurred.
+The independent-reader initial configuration-key mistake is retained separately; corrected reader
+compares preserved SQLite logical bytes/aliases and decrypts the known sealed synthetic marker via
+read-only SQLite, without emitting the key or payload.
+
+Production installer/host-wide14-neighbor enrollment/retention is still NOT qualified; no shared
+OWNER change, reboot, secret rotation or production schema change. Main A NEXT is that finite
+package, not another hot-transition census. No common RU/NL/OWNER encrypted kit, independent kit
+verification or linked fleet resume is claimed. HA-02/custody/source-host-free restore/production
+panel reboot-startup/onboarding retain their separate open gates.
+
 ## 28 November continuation from82acde38 — application coordinator checkpoint
 
 ### API28 diagnostic source, not a historical-cause claim

@@ -1,6 +1,83 @@
-# Initial Docker generation transition — NOT AUTHORIZED / NOT QUALIFIED
+# Initial Docker generation transition — VM qualified / production NOT AUTHORIZED
 
-## Executable disposable-VM checkpoint (28 November)
+## Current application procedure and measured scope (28 November)
+
+`control/application_boot.py` plus `tests/fixtures/application_{support,mailbox,runtime,collectors,arm}.py`
+provide the marked-VM APPLICATION path. `application_prepare.py` is explicitly one-time synthetic
+prestate preparation; seed/migration preparation is NOT called by boot recovery. Private
+`/opt/fc-application/deployment.json` is the captured effective configuration with synthetic secrets;
+`application.json` pins it, source closures, unit files, archive bytes and persistent dev/inode mappings.
+An unrelated repository demo compose is never invoked for recovery. The separately executed
+`application_readback.py` reads native support IPC, actual images/physical cgroups, native SQL bytes,
+sealed support business record, login/pages and timers; no supplied support hash substitutes for IPC.
+
+Offline image archive80d175a2713f4e2b6c2f287a5368be1a249fe57a3041150358b0fa2ae37f10d3 contains:
+
+| Component | Exact image | VM attachment and readiness |
+| --- | --- | --- |
+| PG17 | `18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73` | external `business/pg`, pg_isready15433, preserved SQL marker and existing control database |
+| Console | `3af9fbf95b36b33f1c0414ac41b84687f502391e311ff0bc35658cbf50da5cb1` | existing command/security restrictions; external `.local`, aliases and mandatory gate; HTTP health then actual login/pages |
+| Publisher | `35158514371e2a321643dbfe4b64b9a87a9b85b32228a5184d2c95e3b8ac19e8` | existing command, token reference, mandatory gate, bounded CPU/memory/PIDs, cycle receipt; synthetic empty queue/no user messages |
+
+The lab uses host networking and loopback8765/15433, not the production bridge/8000 topology.
+Remote participants are explicit native loopback substitutes. Secrets are VM-local references
+(deployment environment, publisher token, support AES store key and forced-command SSH key), not
+production credentials. No registry pull/build is required after boot. All three Docker processes
+are under `fccold.slice`, restart=no; effective restrictions are read back, not inferred from names.
+
+| Persistent mapping outside fresh root | Boot/restore disposition |
+| --- | --- |
+| `/var/lib/fc-boot2-vm/business/pg` | same PG bytes; never create an identically named empty volume |
+| `business/application/local/synthetic/registry.sqlite3` and sidecars | same parent bind, read-only integrity/logical-byte comparison |
+| `business/application/aliases.json`, config, publisher token and gates | same external source identity; do not restore older aliases/generation/keys |
+| `/var/lib/family-connect-support/business` | existing sealed business/history/key/runtime; new authority is forward recovery, not data rollback |
+| `/var/lib/family-connect-support/isolated-mailbox` | native spool/generation/history retained; prior operations remain immutable |
+| `/var/lib/fc-support-bindings` | original-expiry projections; native collectors refresh from current receiver/cursor, never reinterpret old bytes as permission |
+| `/etc/fc-lab-collector` | private pinned SSH reader references, never secret material in receipts |
+
+Order: boot interlock→fresh runtime/AuthZ→local images→PG→NEW support operation/authority/generation→
+accepted8b9355db observer with mandatoryb7 collector binding→console→publisher→ordinary collectors→
+automatic timer invocation→authenticated pages. Support directory ownership/mode comes from the real
+unit/forward recovery. A per-boot condition prevents old support and premature collector startup.
+Old completed Resume is never a health check. `application_vm_qualification.py` measures from the
+host reboot request through its separate reader, not by summing unrelated component clocks.
+Normal101.661554s, accepted-console SIGKILL/replacement117.515979s, subsequent reboot133.039017s.
+`application_cycle.py` closes executor admission, empties/freezes the physical Docker domain,
+proves start refusal, releases only its own lease and restores all three application containers.
+This same-boot test is **not** a stopped-support snapshot or complete OWNER/all-writer capture.
+
+### Host-wide impact decision — packet still not installable
+
+Chosen finite production design: one freshly enrolled shared runtime for all17 workloads, rather
+than reopening the persisted legacy Docker metadata or leaving an unprotected alternate socket.
+Family Connect keeps mandatory parent/restart=no. Each of14 neighbors must be explicitly reenrolled
+from its exact image/config and retained external data mapping, with its existing supported restart
+semantics. This avoids a second unmanaged API capable of mounting Family Connect resources. It is
+an architecture decision, **not** accepted neighbor enrollment: the14 private manifests/image archives,
+real dependency checks and bounded application-specific recovery still need packaging/qualification.
+No operation on those applications was performed. Old FC tasks/automatic restart metadata are never
+loaded into the new runtime. Root/business directories must be classified before any runtime GC.
+
+A cold OWNER boot additionally interrupts its user session, network/VPN clients, host collectors,
+support, SSH sessions, schedulers and all other host services, not only Docker. Runtime/API denial
+when AuthZ is unavailable affects neighbors' management even if their processes keep running.
+Required neighbor checks include inspect/logs, exec, create/start/stop/restart/delete, image/volume
+operations and restart-policy updates; global API fail-closed recovery must precede declaring normal.
+The lab's permanently closed legacy units cannot be copied to OWNER as a production installer.
+
+Observed stopped FC-only runtime footprint is approximately935MB per boot, excluding business
+bytes and225MB pinned archive. Reserve at least two measured fresh-runtime generations plus archive
+staging and independently measured business growth; refuse before interruption when capacity is
+insufficient. Neighbor layers/peak expansion are an additional, not yet measured requirement.
+Proposed retention cap is current+one prior inactive **runtime** generation after independent
+verification and explicit mapping classification. Keep immutable plans/receipts and every historical
+UNKNOWN/failure; never delete business volumes or operations to permit boot. No automatic GC was
+implemented/run. The disposable disk was expanded instead of erasing old generations. A production
+packet still needs a qualified bounded GC/archive procedure and the14-neighbor recovery budget;
+therefore no expanded production scope is requested from this VM result.
+
+## Historical runtime-only checkpoint (superseded for application readiness)
+
 
 `control/docker_cold.py` stores immutable intent/effect/readback records, locks a controller,
 pins sources/Engine/configuration/units, and refuses the old kernel. A lost effect response is

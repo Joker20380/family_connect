@@ -1,6 +1,24 @@
 # Текущее состояние / Current state
 
-**28 November continuation82acde38 — application integration in progress, source-only.**
+**28 November — automatic disposable application recovery qualified; production unchanged.**
+The APPLICATION adapter now boots pinned offline PG/console/publisher images, creates a NEW native
+support authority/generation, performs the accepted independent IPC observer, and verifies login,
+existing pages and automatic collector/timer cycles. External PG/native/support business mappings
+survive; ordinary reboot is automatic, with no manual recovery-reader prerequisite. Host-monotonic
+interruption→independent application readback:101.661554s normal,117.515979s with coordinator SIGKILL
+after console acceptance,133.039017s subsequent normal reboot. Replacement reconciliation preserves
+accepted phase hashes and transfers no capture lease. Same-boot Docker executor capture/release and
+application restart pass; this is NOT stopped-support/common capture or an installed OWNER adapter.
+33 focused checks pass. Original bootstrap/cycle/reader refusals remain retained. The first normal
+callback failure was reconciled read-only; the fixture now waits for completed, not merely started,
+collector invocations. Its exact historical exception was not captured, so no retrospective cause PASS.
+Next A: complete the finite host-wide enrollment/retention/neighbor recovery package; the VM recipe
+must not become an OWNER installer.14 neighbor workloads, production boot configuration, schemas,
+vault, images and installed gates are unchanged. See the updated initial-transition runbook.
+B: same-UID API28 diagnostic PASS is not a historical timeout explanation; full Client46151784966
+on a03f2400 is in progress. Metadata fault/traffic qualification is being finalized separately.
+
+**Historical82acde38 continuation — application integration before VM acceptance.**
 Entry local/remote82acde381e7ec9b6d533ed8ed109ba23e743a7d1 match; main remainsda94566a.
 `control/application_boot.py` composes bounded images→PG→support→console→publisher→normal
 phases under the fresh-runtime operation. New controllers reconcile independently observed effects,
