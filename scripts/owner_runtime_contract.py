@@ -120,10 +120,11 @@ def build(inventory, archive, *, expected_counts=(207, 17, 190)):
             result='BLOCKED', blockers=sorted(set(blockers))))
     dispositions = []
     for row in stopped:
+        storage_field = next((field for field in ('Storage', 'GraphDriver') if row.get(field)), None)
         dispositions.append(dict(container_id=row['Id'], metadata_ref=reference(row, ''), image=row['Image'],
             image_present=row['Image'] in available, image_archive_verified=row['Image'] in archived,
-            persistent=persistent(row), writable_layer_ref=reference(row, 'GraphDriver'),
-            writable_layer_archived=False, restart=row['HostConfig']['RestartPolicy'],
+            persistent=persistent(row), writable_layer_ref=reference(row, storage_field) if storage_field else None,
+            writable_layer_identity_verified=False, writable_layer_archived=False, restart=row['HostConfig']['RestartPolicy'],
             disposition='KEEP_LEGACY_METADATA_AND_DATA_IN_PLACE_DO_NOT_IMPORT_TASK_STATE',
             subsequent_launch='RECREATE_THROUGH_AUTHZ_ONLY_AFTER_EXACT_IMAGE_CONFIG_BACKING_AND_READINESS_QUALIFICATION',
             reactivation_supported=False))

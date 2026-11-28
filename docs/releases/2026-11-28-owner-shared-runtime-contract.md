@@ -1,5 +1,8 @@
 # OWNER shared-runtime contract — 28 November 2026
 
+Current continuation from2ea85528: see [bounded reconstruction result](#bounded-reconstruction-result-after2ea85528).
+The initial checkpoint below remains evidence; its former open-ended reconstruction NEXT is superseded.
+
 ## Outcome: preparation checkpoint, NOT an installation acceptance
 
 Continued `3fdea6605126241c5e937971856a4c2a16412cb8` in its existing
@@ -160,6 +163,164 @@ New preparation code only; unchanged VM/Android application acceptance is not re
 Source reconstruction and its final matrix remain in progress at this checkpoint. Installation,
 impact packet and fleet kit remain NOT READY. No version, installed artifact or public B change.
 
+## Bounded reconstruction result after2ea85528
+
+**Available preparation completed; installation input contract still BLOCKED.** Work continues in the
+existing feature worktree; newer main remains untouched. Staging checkpoint8e0bc1b8 is committed and
+its ordinary push/remote SHA verified. No production container, restart policy, live source bind,
+business path, installed artifact, owner application, vault or accepted HA key is changed.
+No found neighbor script is executed. No new image is built, pulled, loaded or substituted.
+
+### Artifacts and finite provenance search
+
+The private directory `~/.local/share/fc-input-staging-20261128` contains:
+
+- Original614546432-byte image export and15 copied source/export/inventory receipts, each with a
+  byte/hash copy receipt; independent six-image reader execution outside the working copy passes.
+- An authenticated bare source candidate with59 reachable commits (`git fsck --full` passes), a
+ 193-file source capsule and exact Git blob/SHA256 linkage.429 historical blobs/1636666 bytes are
+ checked for the missing image identity. Source commit/tree identities are recorded privately;
+ they are **not** assigned as historical deployment pins.
+- 435 application file members/2086900 bytes from17 verified layers of the two available neighbor
+ images, preserved as non-executable content-addressed blobs. Layer, member ordinal, bytes and digest
+ are retained. This is layer-member evidence, not a merged filesystem or proof of overridden binds.
+- `final-reconstruction-matrix.private.json`:17 rows with effective command/config/secret references,
+ actual bind mapping, candidate origin, image identities, static-import readback, backing identities,
+ target-state evidence and blockers. References resolve to copied private inventory, not secret
+ values in this public report. `stopped190-disposition.private.json` accounts for each stopped ID.
+- `bounded-source-search.private.json`, `historical-manifest-search.private.json`,
+ `backing-reconciliation.private.json`, `root-readonly-requests.private.json` and independent readers.
+
+Search is limited to the installed compose-origin paths, that authenticated source repository/history
+and its release list, the six-root export, and four already-known FC archives: VM application-source,
+support-tools, VM source capsule and the older panel-image archive. Exact private paths, sizes and
+hashes are recorded in the search receipt. None of those four archives contains the selected neighbor
+entrypoint filenames; the panel archive has two different image roots. The remote has no releases
+or workflow files in the inspected history. Original compose and `.git` at the installed bind origin
+are ENOENT; the two existing bound source directories are empty. Protected predecessor metadata is
+EACCES, not absence. No broad home/disk/registry search or neighboring-project repair is performed.
+
+The exact missing root remains
+`sha256:b2f67140e52cd78eb5940ddfba7ecdfa04719e1a0743dc904b233cdd2d88953a` forN10–N13.
+It is unavailable in saved image inspect, the checked image archives and source history. There is no
+verified immutable registry source for it. Protected content-store lookup remains an access-limited
+possibility, not proof of physical deletion or permission to flatten/rebuild an image.
+
+All12 found script candidates have statically resolved local-import closure in the193-file candidate
+tree (no local-import misses or parse errors); the whole candidate capsule also preserves companion
+files, dependency declaration, Dockerfile and compose. This does not verify third-party/environment
+runtime behavior or prove that these were the original bind bytes. For eight rows the entrypoint
+also exists in their own exact image; source/image bytes agree only forN06/N07 and differ for
+N01/N02/N03/N04/N05/N09. Those image files were shadowed by live binds. N08's exact entrypoint is
+absent from the checked source history and both neighbor image member sets. N02/N03/N08 are also
+absent from all59 inspected historical compose manifests; matching other command names is not an
+identity proof. The image entrypoint variants match exact historical Git blobs at their corresponding
+paths (including older source revisions for the six HEAD mismatches). This establishes candidate
+source-byte ancestry, not the missing historical bind identity. Static imports are also checked for
+all21 applicable image/entrypoint candidate pairs: no local-import misses or parse errors. Their
+ordered application-file maps contain only regular files/directories, no links or whiteouts;
+`image-candidate-closure.private.json` retains those hashes, source matches and companion-file checks.
+
+An independent stdlib reader runs from `/`, without the checkout/PYTHONPATH:324 distinct blob hashes,
+all193 source members and their Git object IDs, all435 image-member bytes against exact layers,
+15 receipt copies and190 storage/metadata references pass. No neighbor code is imported or executed.
+**Confirmed original image inputs:13/17. Original neighbor bind identity confirmed:0/13.
+Script candidates:12/13. Exact script not found:N08. Whole installation SUPPORTED:0/17.**
+
+### Seventeen-row target-state contract
+
+`I` means exact original image bytes are verified in durable staging. `C` means source candidates
+only, not restored original deployment inputs. `B` means the two current empty source-bind directories
+have verified dev/inode/filesystem identity; their historical identity/content is not proved.
+Every row still requires the protected predecessor reconciliation. For neighbors the required future
+state is unconfirmed; the observed healthy/restarting state is evidence, not an instruction to run.
+
+| Participant | Observed state | Inputs | Current backing | Required state / remaining blocker |
+| --- | --- | --- | --- | --- |
+| FC-publisher | healthy | I | 1 verified,1 EACCES | Accepted FC contract; protected backing/original inventory |
+| FC-console | healthy | I | 1 verified,3 EACCES | Accepted FC contract; protected backing/original inventory |
+| FC-postgres | healthy | I | EACCES | Accepted FC contract; database backing/original inventory |
+| N01 | restarting,exit2 | I+C | B | Owner state; original bind provenance |
+| N02 | restarting,exit2 | I+C | B | Owner state; original bind provenance; service absent from candidate compose |
+| N03 | restarting,exit2 | I+C | B | Owner state; original bind provenance; service absent from candidate compose |
+| N04 | restarting,exit2 | I+C | B | Owner state; original bind provenance |
+| N05 | restarting,exit2 | I+C | B | Owner state; original bind provenance |
+| N06 | restarting,exit2 | I+C; source matches own image | B | Owner state; matching image bytes still do not prove historical bind |
+| N07 | restarting,exit2 | I+C; source matches own image | B | Owner state; matching image bytes still do not prove historical bind |
+| N08 | restarting,exit2 | I; exact script NOT FOUND | B | Owner state; missing entrypoint/closure and original deployment manifest |
+| N09 | restarting,exit2 | I+C | B | Owner state; original bind provenance |
+| N10 | restarting,exit2 | C; exact image NOT FOUND | B | Owner state; exact image and bind provenance |
+| N11 | restarting,exit2 | C; exact image NOT FOUND | B | Owner state; exact image and bind provenance |
+| N12 | restarting,exit2 | C; exact image NOT FOUND | B | Owner state; exact image and bind provenance |
+| N13 | restarting,exit2 | C; exact image NOT FOUND | B | Owner state; exact image and bind provenance |
+| N14 | healthy | I | EACCES | Owner state; database backing/original inventory |
+
+### Backing,190 stopped objects and outstanding read access
+
+All207 exact IDs match the previous accessible snapshot; the same190 IDs remain stopped. Config,
+HostConfig/restart, actual command, image and mount values are unchanged. Docker returns mount lists
+in a different order for63 rows; normalized mappings, not list order, are compared. Across48 distinct
+backing references,30 current paths have dev/inode and filesystem readback,13 return EACCES and5
+return ENOENT. Eleven named-volume mount references match the saved volume Mountpoint metadata;
+that is not proof of underlying data identity or business contents. No business contents are read.
+Historical equivalence with the original protected207 snapshot is still unproved.
+
+All190 stopped rows retain exact metadata/image/mount/storage references and a no-activation,
+no-deletion disposition. Referenced existing data is left in place; missing or inaccessible paths
+are explicitly unresolved, not replaced. Neither business data nor writable layers are archived.
+Future launch is conditional on owner target state and exact image/config/backing/writable-data
+closure through the supported AuthZ boundary. Reactivation of these190 is **not qualified**.
+
+The read-only audit exposed a preparation defect: Docker29 exposes `Storage`, not `GraphDriver`.
+The helper now emits an existing `Storage`/legacy `GraphDriver` reference or null, never a dangling
+pointer or a filesystem-identity claim. Corrected190 references pass independent readback. Original
+receipts and the failed audit observation remain retained; this does not reopen VM/B acceptance.
+
+Local `sudo -n` still requires authentication. Exact pending read-only operations are recorded privately:
+
+1. Read/hash `/mnt/data/fc-ha02-followup-20261127/docker-current-private.json`, compare all original
+   container IDs and effective volume/bind mappings against the staged snapshots.
+2. Resolve/stat the13 protected backing references and their actual filesystem/mount identities;
+   compare to the predecessor, without reading business contents or changing permissions.
+3. Read privileged cron/launcher path references to finish the privileged staging-boundary audit.
+4. Resolve the installed content-store location and perform a bounded lookup of the exact missing
+   digest; only if present, verify its complete index/config/layer chain into staging.
+
+No privileged container, permission change, service stop or new empty directory/volume is used to
+bypass access. Available non-root reconstruction is finished before requesting this access.
+
+### Storage, checks and owner decision
+
+Observed staging files total626503052 logical bytes/627433472 allocated file bytes at the recorded
+checkpoint; free root space2775711744 bytes, with the original tmpfs archive retained. This is a
+durable partial-artifact observation, not a peak-expansion measurement, whole-runtime footprint,
+business-storage allowance, recovery timing or retention qualification. The2GiB preparation reserve
+was checked before copying. No runtime generation/layer, stopped object, evidence or business data
+is deleted. The initial1866786816 expanded layer-stream bytes are still not a runtime footprint.
+
+83 focused tests PASS,0 skipped,8.27s on the exact preparation source hashes saved privately:
+12 staging,5 static-source inspection,21 contract/archive and45 unchanged Docker boundary checks.
+Previously started exact2ea85528 CI: phase046172777516 (both jobs), Linux46172777446 and
+readiness46172777333 SUCCESS. No manual VM/Android rerun or CI dispatch. New source pushes are not
+deployment/release acceptance. No application version or rollout/rollback path changes; staging
+requires no production rollback. Leave the existing deployment and binds untouched.
+
+**Single NEXT: close the owner-approved N01–N13 target-state/input contract**, using the named root
+read-only reconciliation and this finite evidence, rather than continuing unbounded search.
+The remaining owner question is what future state those participants must have. Reviewable options:
+
+| Decision for the future deployment | Consequence and prerequisite; none is executed now |
+| --- | --- |
+| Restore the original deployment | Supply/prove N08 entrypoint/companions, the exact N10–N13 image and historical bind/source identity; then qualify unchanged behavior in isolation. Candidates cannot receive retroactive original pins. |
+| Preserve explicitly inactive participants with their data | Explicit owner acceptance of inactivity and recovery limitations is required; retain metadata/data/writable-layer references, make no healthy-availability claim and qualify non-activation in the later migration. No stop or exclusion now. |
+| Reconsider FC placement | Requires a separate architecture/migration qualification and FC resource-boundary review; a different socket alone does not remove the old management path. No architecture change now. |
+
+Nothing selects launch, exclusion, deletion or retirement automatically. Public B stays disabled;
+accepted B technical/FC disposable recovery results and all separate release gates remain unchanged.
+Common encrypted kit, all-writer capture, linked resume, independent custody/verification,
+source-host-free restore and production reboot/startup remain open. The mandatory final outcome
+remains: «Подготовил VPS → указал IP, доступ и роли → запустил ввод → получил проверенный активный узел».
+
 ## Production impact packet and next step
 
 Packet status: **NOT READY / no expanded production scope requested**. The impact remains all17
@@ -171,11 +332,9 @@ There is no production rollback to perform for this read-only preparation. Do no
 recovery recipe on OWNER. Executable data-preserving whole-set recovery and interruption/reboot timing
 remain required before a production window can be proposed; old101–133s FC results are not that budget.
 
-**Single next engineering step:** reconstruct the unchanged pinned deployment input closure for
-N01–N13: recover the13 original effective script inputs and the exact absent image forN10–N13 from
-retained, identity-verified source/image archives, then resolve the original snapshot/backing identities
-with authorized read access. No neighbor redesign or tag substitution. If those exact bytes cannot
-be recovered, present that named incompatibility for an explicit scope decision, not a silent rebuild.
+The initial reconstruction NEXT is superseded by the completed bounded search and owner input/state
+contract above. N08's script, the N10–N13 image, historical bind provenance and protected predecessor
+readback are concrete remaining blockers. No neighbor redesign, silent rebuild or tag substitution.
 Once this input gate closes, the finite bridge/API implementation and offline full-set VM qualification
 can proceed. The existing broken neighbor baseline is not repaired in production by this task.
 

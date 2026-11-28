@@ -1,15 +1,22 @@
 # Текущее состояние / Current state
 
-**28 November continuation of2ea85528 — durable input staging, reconstruction in progress.**
-The614546432-byte partial image export is now copied to a new private non-bind staging directory
-on the root filesystem; byte-for-byte comparison, unchanged SHA256 and file/directory fsync pass.
-An independent reader outside the checkout revalidates the six image roots/configs/layers.
-This is not activation or a full package. The2GiB staging reserve is not a qualified business/runtime
-capacity budget. Original root inventory/backing access still needs local sudo authentication.
-Exact207 current IDs match the previous accessible snapshot, not yet the protected predecessor.
-Bounded source provenance reconstruction is unfinished; do not restore any files into live binds.
+**28 November continuation of2ea85528 — bounded reconstruction complete, input contract still BLOCKED.**
+Private non-activating staging durably preserves the614546432-byte partial image export with exact
+bytes/hash, fsync and independent six-root/config/layer verification. A59-commit authenticated source
+candidate and193-file capsule plus435 image-layer file candidates are preserved; an independent
+reader verifies324 distinct blobs. Twelve neighbor entrypoints have candidates, zero have proven
+historical bind identity. N08's exact entrypoint is not found; N10–N13's exact image is still missing
+from checked sources. Base compose lacks N02/N03/N08 services; it is not the installed deployment.
+All207 accessible snapshot IDs and190 stopped IDs match; configuration/bind/restart values are unchanged.
+Of48 unique backing references:30 current identities verified,13 EACCES,5 ENOENT. Original root0600
+inventory and historical backing reconciliation require local sudo authentication.83 focused checks
+pass; all three previously started2ea85528 CI workflows finish successfully. Accepted VM/B unchanged.
+Single NEXT: close the owner-approved N01–N13 target-state/input contract using this bounded matrix
+and the named root read-only operations, not more unbounded searching or neighbor repair. No full
+installation package, production impact packet, retention qualification or fleet kit acceptance.
+See [reconstruction results and owner decision](releases/2026-11-28-owner-shared-runtime-contract.md#bounded-reconstruction-result-after2ea85528).
 
-**28 November — shared-runtime input contract BLOCKED; read-only preparation, not installation.**
+**28 November initial2ea85528 checkpoint — retained input-contract evidence.**
 Continuation of3fdea660 preserves main and acceptedc39d5096. Private current207-object matrix accounts
 for17 selected/190 stopped, but `Running` is not readiness:13 neighbors are restarting/exit2 with
 missing effective bind scripts; four also reference one unavailable exact image. Only FC3 + neighbor
@@ -17,8 +24,7 @@ PG are healthy. Six image roots (13 workloads) are independently archive/hash/la
 whole-installation SUPPORTED. Original root0600 inventory and some backing identities are inaccessible;
 equal counts do not prove predecessor ID reconciliation.190 metadata rows are copied, data retained
 in place, not archived/qualified for reactivation. No production mutation, scope expansion or GC.
-Single NEXT: recover the unchanged pinned N01–N13 script/image input closure and reconcile actual
-backing identities, not repair neighbors or repeat accepted B/VM tests. Network mutation qualification,
+Its former input-recovery NEXT is superseded by the bounded reconstruction result above. Network mutation qualification,
 complete offline package, full-set recovery/disk budget and retention cannot be claimed from this
 partial export. [Exact matrix, blockers, storage observations and impact packet](releases/2026-11-28-owner-shared-runtime-contract.md).
 

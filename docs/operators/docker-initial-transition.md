@@ -11,6 +11,14 @@ and recover the unchanged missing inputs first. No actual neighbor repair, commo
 enrollment, interlock migration, cleanup or production scope request is authorized by this result.
 The accepted FC application recipe and B technical acceptance below remain valid in their scope.
 
+Bounded reconstruction follow-up: stage recovered inputs ONLY in the new private non-bind directory.
+Restoring a script into an existing N01–N13 bind can activate real work through its existing restart
+loop without `docker start`. Never copy candidates there or execute them. Twelve script candidates
+are not historical deployment proof; N08 is not found and N10–N13 lack their exact image. Close the
+owner target-state/input contract and listed root read-only identity checks before further enrollment
+work. Preserve all190 stopped objects, backing references and failure evidence; do not prune, chmod
+protected paths, create substitute volumes or use a privileged container to bypass missing sudo.
+
 ## Current application procedure and measured scope (28 November)
 
 `control/application_boot.py` plus `tests/fixtures/application_{support,mailbox,runtime,collectors,arm}.py`

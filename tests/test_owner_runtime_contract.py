@@ -127,6 +127,8 @@ def test_running_flag_is_not_readiness_and_stopped_data_is_never_declared_archiv
     assert not result['stopped'][0]['image_present']
     assert result['stopped'][0]['metadata_ref']['pointer'] == '/1'
     assert not result['stopped'][0]['writable_layer_archived']
+    assert result['stopped'][0]['writable_layer_ref'] is None
+    assert not result['stopped'][0]['writable_layer_identity_verified']
     assert not result['stopped'][0]['reactivation_supported']
     assert not result['retention']['enabled'] and not result['production_impact_packet_ready']
 
@@ -195,6 +197,19 @@ def test_stopped_inventory_is_complete_without_restarting_any_object(inventory):
     assert len(result['stopped']) == 190
     assert len({row['container_id'] for row in result['stopped']}) == 190
     assert all(not row['reactivation_supported'] for row in result['stopped'])
+
+
+@pytest.mark.parametrize('field', ['Storage', 'GraphDriver'])
+def test_stopped_storage_reference_resolves_without_claiming_backing_identity(inventory, field):
+    directory, archive = inventory
+    path = directory / 'containers.private.json'
+    rows = json.loads(path.read_text())
+    rows[1][field] = {'RootFS': {'synthetic': 'descriptor-not-filesystem-proof'}}
+    path.write_text(json.dumps(rows))
+    result = contract.build(directory, archive, expected_counts=(2, 1, 1))
+    disposition = result['stopped'][0]
+    assert disposition['writable_layer_ref']['pointer'] == '/1/' + field
+    assert not disposition['writable_layer_identity_verified']
 
 
 @pytest.mark.parametrize('route,method,body', [

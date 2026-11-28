@@ -2,21 +2,23 @@
 
 ## Current engineering priority / Текущий critical path
 
-Continuation of2ea85528: durable non-activating staging is verified, not an installer. The partial
-archive survives outside tmpfs with exact bytes/hash and independent image readback;76 focused
-checks pass. Source reconstruction remains the selected bounded work, with root read-only access
-still blocked. No live bind restoration, neighbor execution, policy expansion or retention work.
-
-Current28 November input-contract checkpoint supersedes only the broad next-step wording below:
-HA-02 fresh shared runtime remains selected, but the private17-row/190-stopped matrix now proves13
-neighbor restart loops with absent effective scripts, four also missing their exact image. Six OCI
-roots for13 workloads are verified offline;0/17 installation-qualified. Original root0600 snapshot
-and actual backing identities need authorized readback, not identical empty volumes. Single main
-NEXT: recover unchanged pinned deployment inputs forN01–N13 and reconcile their backing identities.
-Do not repair/modernize neighboring apps or start production transfer. Required bridge/API changes,
-full-set offline recovery, measured disk/retention and impact acceptance follow this concrete gate.
-No production scope request while [this packet](releases/2026-11-28-owner-shared-runtime-contract.md)
-is incomplete. Acceptedc39d5096 B and VM results stay accepted; historical failures are not new NEXTs.
+Current28 November continuation of2ea85528: bounded input reconstruction is complete in private
+non-activating staging, not an installer. Six image roots for13 workloads are durably verified;
+12 neighbor script inputs have candidates, none has historical bind provenance. N08's exact script
+is absent from the checked sources; N10–N13 still lack their exact image. The authenticated source
+history/capsule is a candidate, not a retroactive deployment pin. Current207 IDs and all190 stopped
+IDs match the accessible snapshot; original root0600 inventory remains EACCES. Current backing
+readbacks:30 verified/13 EACCES/5 ENOENT across48 unique references. No empty replacements.
+**Single main NEXT: close the owner-approved N01–N13 target-state/input contract** from the
+[staged matrix and explicit alternatives](releases/2026-11-28-owner-shared-runtime-contract.md#bounded-reconstruction-result-after2ea85528),
+including the listed authenticated root read-only reconciliation. Original-deployment recovery,
+explicit inactivity with retained data, or separately qualified FC placement needs an owner decision;
+none is chosen automatically. Stop the unbounded input search here.83 focused checks PASS; the three
+already-started2ea85528 workflows are successful. Gate.drain, UNKNOWN and accepted bindings stay strict.
+No live bind restoration, neighbor execution/repair, runtime redesign, AuthZ expansion, full-set
+enrollment, retention work or production scope request follows. The remaining finite package and
+full-set VM/disk/impact gates follow only after this contract closes. Acceptedc39d5096 B and VM
+results remain accepted; historical failures are not new NEXTs.
 
 Current28 November: automatic APPLICATION recovery is qualified in the disposable VM: NEW native
 support authority/IPC, exact offline images, preserved external business paths, login/pages and
