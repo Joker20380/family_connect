@@ -12,6 +12,56 @@ verified; main da94566a remains unchanged. All four automatic workflows finish S
 OWNER input46195923773, phase046195923788, Linux46195923797, readiness46195923827. No manual replay
 of old VM/B/Android acceptance is requested. The new network-source checkpoint is separate.
 
+### Final source/evidence checkpoint — 29 November
+
+Exact network-source **391756f0fe313a20f62be1a078f11e6fe1f81c29** is committed, ordinarily pushed and
+remote-verified. All five automatically triggered CI finish SUCCESS:
+
+| Workflow | Run | Result |
+| --- | ---: | --- |
+| phase0 |46198564699|SUCCESS, tests141145278864 and failover141145278622|
+| HA-02 native support |46198564629|SUCCESS|
+| Linux control preview |46198564648|SUCCESS|
+| Android Friends readiness wire contract |46198564633|SUCCESS|
+| HA-02 exact Docker executor admission |46198564678|SUCCESS|
+
+Downloaded phase0 artifact15285038750 has485233 bytes and SHA256
+`ca10ad3bcdc36d7d27aa518d9f505199ad2b2b9fea91920603e8d6f493144f06`, matching GitHub's digest.
+Independent ZIP/receipt inspection confirms the exact source, completed successful pipeline, complete
+declared-context coverage and zero failure/error IDs. The standard-context collection contains all16
+new network tests,20 cleanup-successor tests and the corrected process-group timeout observer.
+The local deadline failures remain retained; successful exact-source CI is additional evidence, not
+their deletion or a waiver of the separate failed bridge-VM continuation gate.
+
+Final production preservation readback confirms177 objects,3 healthy FC,174 inactive, unchanged FC
+IDs/images/configuration/mappings/StartedAt and native support PID/start; all deleted image/volume
+identities remain absent. The seven protected backing pins and authenticated IPC are linked to the
+completed cleanup root observation; no repeated sudo/root audit was used to manufacture a new PASS.
+Shared614546432-byte image archive hashes identically; accepted original guest/base stamps match.
+The stopped new failure disk passes qemu-img structural check and a separate full sha256sum reader:
+SHA256 `289b6313a84b51a91067c182a667c2f4b751e421fb13934434c78846653df375`.
+
+`delivery-final.private.json` SHA256
+`da4227a2ae190db947f876097ff1c50cc1f668876c27f205f9a382e8ca30ca88`
+binds158 evidence/source/CI files (11920107 bytes). A separate isolated Python reader, cwd `/`,
+verifies every exact byte length/digest; its receipt is `delivery-final-reader.private.json`.
+The index links the separate full-disk verification; it is neither a disk backup nor an installer.
+
+| Filesystem | Before cleanup free bytes | After cleanup free bytes | After lab free bytes | After lab free inodes |
+| --- | ---: | ---: | ---: | ---: |
+| `/` |2735128576|32096657408|6288916480|8722431|
+| `/mnt/data` |1338703872|1671442432|1670213632|18989667|
+
+Actual cleanup deltas are29361528832 and332738560 bytes respectively, not the sum of Docker image
+sizes. The new fully allocated failed disk now occupies25773948928 allocated bytes on `/`; earlier
+32.10GB availability is no longer current. Remaining large protected/measured consumers include
+FC artifacts216526602240 bytes on `/mnt/data`, accepted VM/base/tools15327924224, other worktrees
+13570535424 and personal/other-project Blender data7032848384 on `/`. These are retained, not a new
+deletion allowlist. Full offline payload/export/temporary-peak preflight remains **NOT CLOSED**, while
+the specifically executed independent disk/network operation passed its27955036160-byte preflight.
+No whole-set recovery duration, following ordinary boot, complete package, production impact packet
+or fleet kit is claimed. The only immediate engineering NEXT is the concrete publisher boundary below.
+
 ### Real storage and independent lab
 
 After cleanup, the selected `/` filesystem has32095416320 available bytes at copy preflight.
@@ -71,7 +121,7 @@ readback, `network-failure-independent-readback.private.json`, `network-failure-
 and the7916-byte metadata archive (not an installer), plus the retained full independent disk.
 Local source checks retain the original fixture-collision error (fixed in test setup) and strict2s
 historical207-census deadline failures under concurrent lab load. The production deadline is unchanged;
-these failures are not suppressed or substituted with old CI. Exact new-source CI is still required.
+these failures are not suppressed or substituted with old CI. Exact new-source CI is recorded above.
 The final local selection has105 nodes:103 pass, two census cases exceed the unchanged deadline;
 after stopping only the lab, both pass on the same source (2/2 in2.59s). Original JUnit failures and
 idle recheck are retained separately.16 new network tests and two new boot-plan tests cover the
@@ -141,19 +191,23 @@ this is neither a backup nor installation-package/fleet-kit acceptance. Immutabl
 altered and missing MicroTrader inputs no longer gate FC preparation.
 The independent reader runs from a four-file pinned source capsule with Python isolated mode, cwd `/`,
 no checkout imports, and reproduces the same readback.75 focused preparation tests PASS/0 skips.
-The source/CI checkpoint is pending push at this observation; no previous success is substituted.
+Exact sourceca5db16d is pushed/remote-verified with all four CI SUCCESS as recorded above; no previous
+source's success is substituted.
 
-### Remaining package work
+### Package work at cleanup checkpoint (superseded by measured continuation above)
 
 Initial-copy capacity refusal is resolved on `/`, but32.10GB free alone is not full preflight.
 Require27921481728 bytes for full independent VM capacity plus2GiB preparation reserve **and** the
 separately calculated additional offline payload/temporary peak. Existing capsules used in place
 must not be charged twice; new copies must. Runtime growth/peak/business reserve are not inferred
-from image layer stream sizes. No new disk copy, VM boot or network/package PASS is claimed here.
-Single next step: complete that full durable preflight and proceed with authorized isolated FC-only
+from image layer stream sizes. The cleanup checkpoint alone claimed no disk copy, VM boot or
+network/package PASS. Its next step was to complete durable preflight and proceed with isolated FC-only
 two-bridge/loopback exact-image/dependency/support/IPC/collector/timer/controller-resume/next-boot
 qualification if it fits. Accepted VM/B and corrected /proc observer results remain in their scope.
 No production FC/common Docker/OWNER restart, migration, vault/HA-key/public-B change occurred.
+The preserved project outcome remains: «Подготовил VPS → указал IP, доступ и роли → запустил ввод →
+получил проверенный активный узел». Coherent capture, encrypted kit, independent custody, linked
+fleet resume, source-host-free restore and production reboot-startup remain separate open gates.
 
 ## Accepted current baseline afterbc01ca47
 

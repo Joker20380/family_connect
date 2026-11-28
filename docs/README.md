@@ -1,6 +1,6 @@
 # Documentation
 
-[OWNER shared-runtime · 28 November: accepted current FC baseline/historical UNKNOWN preserved; exact8efc36c8 phase0/Linux/readiness SUCCESS, independent image reader and concrete durable-VM-capacity refusal](releases/2026-11-28-owner-shared-runtime-contract.md#isolated-package-preflight-after8efc36c8).
+[OWNER shared-runtime · 29 November: local MicroTrader cleanup complete, exact177/3/174 successor verified; exact391756f0 CI5/5 SUCCESS, independent two-bridge VM retains publisher intent/effect UNKNOWN](releases/2026-11-28-owner-shared-runtime-contract.md#two-bridge-continuation-afterca5db16d).
 
 [CONTROL-HA · 27 November: fresh live baseline; four-kernel causal protocol and pinned-image late-import qualification, finite writer matrix; production encrypted kit not created](releases/2026-11-27-causal-capture-protocol.md).
 [OWNER finite maintenance: scoped launch/cgroup/native/PG-SQLite lifetime components, exact remaining Docker/receiver integration gate; not a capture permit](operators/owner-maintenance-boundary.md).

@@ -2,9 +2,10 @@
 
 ## Current engineering priority / Текущий critical path
 
-Current afterca5db16d: authorized cleanup and exact177/3/174 successor are complete; cleanup CI4/4
-SUCCESS. Independent full-allocation lab disk passes27955036160-byte preflight on `/`, includes no
-backing dependency, and compares equal to the accepted source before isolated boot. This is not the
+Current after391756f0: authorized cleanup and exact177/3/174 successor are complete; cleanup CI4/4
+and exact network-source CI5/5 SUCCESS. Independent full-allocation lab disk passes27955036160-byte
+preflight on `/`, includes no backing dependency, and compares equal to the accepted source before
+isolated boot. This is not the
 complete offline export/temporary-packing budget. Production/accepted original VM remain untouched.
 Concrete two-bridge AuthZ/create/connect source and isolated application adapter now reach PostgreSQL,
 fresh support authority/IPC and console loopback/login/pages. The interrupted controller wrote a
@@ -16,6 +17,11 @@ resume boundary and following boot.** Preserve the new failed VM generation/disk
 receipts. Do not substitute a timing-only green retry or the old host-network PASS. Then finish the
 offline dependency/package reader and its measured export/packing preflight. No MicroTrader work,
 production reboot/migration, vault/HA-key/B change, broad retention or old17-active package is queued.
+The final source proof binds391756f0fe313a20f62be1a078f11e6fe1f81c29, not this documentation checkpoint:
+phase046198564699, native46198564629, Linux46198564648, readiness46198564633, executor46198564678.
+After retaining the fully allocated failed disk, `/` has6288916480 measured free bytes, not the earlier
+32.10GB. Size any next export/staging against remaining capacity; do not delete the accepted or failed
+disk, clear UNKNOWN, or reuse old host-network runtime sizing as a bound for the new generation.
 [New measured refusal](releases/2026-11-28-owner-shared-runtime-contract.md#two-bridge-continuation-afterca5db16d).
 
 ### Completed authorized cleanup
@@ -27,9 +33,9 @@ objects are removed. Shared/ambiguous resources, FC7 backing pins, accepted VM c
 remain protected. Exact successor pins177 objects/3 FC active/174 inactive; all30 deleted project
 members remain excluded from future enrollment, including16 stopped before the earlier14-stop action.
 The old207 baseline/root receipts are immutable history; do not recreate deleted objects to match it.
-75 preparation tests and independent reader PASS. Source/CI binding follows the cleanup checkpoint.
-**Single NEXT: complete the durable full package/VM capacity preflight and continue the authorized
-production-shaped FC-only qualification when it passes.** `/` now has32096657408 available bytes,
+75 preparation tests and independent reader PASS; exactca5db16d CI4/4 SUCCESS.
+**Checkpoint NEXT (superseded above): complete the durable package/VM capacity preflight and continue
+production-shaped FC-only qualification when it passes.** `/` then had32096657408 available bytes,
 `/mnt/data`1671442432; do not add partitions or treat reclaimed estimates as measured free space.
 Standalone full-capacity VM+2GiB preparation reserve needs27921481728 bytes plus separately calculated
 offline payload/temporary peak. No business-reserve or package acceptance is implied. Continue two

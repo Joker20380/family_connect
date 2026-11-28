@@ -1,6 +1,6 @@
 # Текущее состояние / Current state
 
-**28 November afterca5db16d — independent two-bridge VM reached a new bounded resume refusal.**
+**29 November after391756f0 — cleanup verified; independent two-bridge VM retains a new resume refusal.**
 Cleanup checkpointca5db16dd47c38a53e9359239f723fc53aa8d6c4 is pushed/remote-verified; all four CI
 SUCCESS: input46195923773, phase046195923788, Linux46195923797, readiness46195923827.
 Full independent24GiB VM allocation+2GiB preparation reserve+32MiB bounded observations requires
@@ -23,7 +23,15 @@ preserving strict UNKNOWN and completed receipts, then repeat the changed bridge
 Native dependency inventory is measured, but complete offline payload closure/packing peak is still open.
 Local targeted checks include a retained host-load2s historical207-census deadline failure; the limit
 is not relaxed.103/105 passed in that run; both failed census cases pass on the same source after
-stopping only the disposable VM (2/2,2.59s). Exact network-source CI remains pending push here.
+stopping only the disposable VM (2/2,2.59s). Exact network-source391756f0fe313a20f62be1a078f11e6fe1f81c29
+is pushed/remote-verified. All five automatic CI finish SUCCESS: phase046198564699 (both jobs),
+native46198564629, Linux46198564648, readiness46198564633 and executor46198564678. These source checks
+do not turn the observed publisher UNKNOWN into a VM recovery PASS.
+Final preservation readback still has177 objects/3 healthy FC/174 inactive, unchanged FC StartedAt
+and native support PID/start. Seven pins/authenticated IPC are bound to the completed cleanup root
+receipt, not a newly repeated audit. The stopped failure disk passes structural check and independent
+full SHA256 verification. After its full allocation, measured free bytes are6288916480 on `/` and
+1670213632 on `/mnt/data`; the reclaimed29.36GB is not still-free package capacity.
 [Measured continuation and new blocker](releases/2026-11-28-owner-shared-runtime-contract.md#two-bridge-continuation-afterca5db16d).
 
 ## Completed cleanup and successor contract
@@ -43,11 +51,13 @@ all174 other dispositions retained. FC IDs/images/config/mappings, seven backing
 match; native support process/start timestamps and authenticated IPC remain normal. Old207 baseline,
 historical UNKNOWN and original failures are untouched. A safe empty-parent rmdir ENOTEMPTY attempt
 is retained; the depth-ordered successor removed only the three proven-empty directories.
-75 focused preparation checks PASS. New CI binding is pending the source push; old CI is not reused.
-**NEXT: calculate the complete durable package/VM peak, then continue authorized isolated qualification
-if it fits.** The former initial-copy deficit is resolved on `/`;32.10GB available is not itself full
+75 focused preparation checks PASS; exactca5db16d CI4/4 SUCCESS is recorded above.
+**Checkpoint NEXT (superseded by the measured continuation above): calculate the durable package/VM
+peak, then continue authorized isolated qualification if it fits.** The initial-copy deficit was
+resolved on `/`;32.10GB available at that checkpoint was not itself full
 package preflight. Require27921481728 bytes plus separately bounded payload/temporary peak. Nothing
-new is yet copied/booted or package-qualified. Production FC/vault/HA-key/B and accepted VM/B unchanged.
+was copied/booted or package-qualified by the cleanup checkpoint alone. Production FC/vault/HA-key/B
+and accepted VM/B remain unchanged.
 [Cleanup and exact successor](releases/2026-11-28-owner-shared-runtime-contract.md#authorized-local-cleanup-after52654ac1).
 
 ## Previous accepted baseline and initial capacity refusal

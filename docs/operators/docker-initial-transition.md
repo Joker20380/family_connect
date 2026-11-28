@@ -17,6 +17,10 @@ publisher/completion; COLD_EFFECT_OUTCOME_UNKNOWN remains terminal. No automatic
 deletion is authorized. Resolve that finite boundary before claiming full application recovery or
 the next ordinary boot. Preserve original and failed lab disks; the current candidate is not a
 complete offline installer, fleet kit or production impact/recovery packet.
+The source checkpoint391756f0 has five successful automatic CI, separately from the failed VM resume
+gate. Do not infer runtime acceptance from green source CI. The new fully allocated failure disk is
+stopped and independently hashed; it remains evidence, not a cleanup candidate. Recheck remaining
+capacity before another export or generation: the earlier post-cleanup32.10GB free is no longer current.
 
 ## Current owner-selected input gate (28 November later decision)
 
