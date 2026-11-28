@@ -10,7 +10,8 @@ Native controlled windows precede the full VM gate. Fresh measured capacity is a
 and1.67GB on `/mnt/data`.
 The first native fixture strictly refused bridge defaults; retain failure and qualify the corrected
 synthetic prestate binding without changing the production network policy.
-The successor reaches create but refuses response-hook shape; diagnose before any acceptance.
+Exact Engine response shape is established: status/body are absent. Qualify the successor's matched
+response boundary plus independent effect inspection;100 focused checks are not native acceptance.
 Another full disk copy does not fit. A new storage plan must independently
 prove preservation of accepted/failed disks and bound additional growth before boot. Full offline
 payload/export/packing is a separate open gate; no production intervention or old-cohort work.

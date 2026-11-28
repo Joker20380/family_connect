@@ -30,6 +30,8 @@ class Fixture:
         self.policy = PublisherAdmission(self.binding, self, Bridges(networks), journal)
 
     def get(self, path):
+        if path.startswith('/images/'):
+            return dict(Config={})
         if path.startswith('/networks/'):
             return copy.deepcopy(self.networks[path.split('/')[2]])
         assert self.row is not None
@@ -46,7 +48,8 @@ class Fixture:
             network = spec['HostConfig']['NetworkMode']
             self.row = dict(Id='c' * 64, Created='created', Name='/publisher', Image=spec['Image'],
                 Config={key: copy.deepcopy(value) for key, value in spec.items() if key != 'HostConfig'},
-                HostConfig=copy.deepcopy(spec['HostConfig']), Mounts=[dict(Source=str(self.root), Destination='/data')],
+                HostConfig=dict(copy.deepcopy(spec['HostConfig']), RestartPolicy=dict(Name='no', MaximumRetryCount=0)),
+                Mounts=[dict(Source=str(self.root), Destination='/data')],
                 State=dict(Running=False, Status='created', StartedAt='0001-01-01T00:00:00Z'), RestartCount=0,
                 NetworkSettings=dict(Networks={network: dict(NetworkID=self.networks[network]['Id'])}))
             status, value = 201, dict(Id=self.row['Id'])
@@ -138,6 +141,35 @@ def test_unsettled_dispatch_never_retries_even_if_container_absent(engine):
         engine.client(seconds=.01).resume(engine.root)
     assert not engine.calls and engine.row is None
     assert engine.policy.effects['create']['state'] == 'PENDING'
+
+
+def test_exact_engine_response_without_status_or_body_requires_effect_readback(engine):
+    original = engine.policy.response
+    def native_shape(request, identity):
+        request.pop('ResponseStatusCode', None)
+        request.pop('ResponseBody', None)
+        return original(request, identity)
+    engine.policy.response = native_shape
+    engine.client().resume(engine.root)
+    assert all(effect['state'] == 'DONE' and effect['status'] is None and effect['response_boundary_observed']
+               for effect in engine.policy.effects.values())
+
+
+def test_response_boundary_without_effect_is_unknown(engine):
+    engine.hold = '/containers/create'
+    with pytest.raises(TimeoutError):
+        engine.client().resume(engine.root)
+    original = engine.get
+    def absent(path):
+        if path.startswith('/containers/'):
+            raise OSError('inspect unavailable')
+        return original(path)
+    engine.get = absent
+    engine.policy.response(engine.held, request_key(engine.held))
+    assert engine.policy.effects['create']['state'] == 'UNKNOWN'
+    with pytest.raises(Unknown, match='PUBLISHER_DISPATCH_OUTCOME_UNKNOWN'):
+        engine.client().resume(engine.root)
+    assert not engine.calls
 
 
 @pytest.mark.parametrize('changed', ['foreign', 'config', 'bind', 'network', 'stopped', 'missing', 'inspect'])

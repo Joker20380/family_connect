@@ -36,6 +36,26 @@ def immutable(row):
     return {key: copy.deepcopy(row[key]) for key in ('Id', 'Created', 'Name', 'Image', 'Config', 'HostConfig', 'Mounts')}
 
 
+def created_spec(row, binding, image):
+    spec = binding['spec']
+    require(row['Image'] == spec['Image'] and row['Name'] == '/' + binding['name'], 'PUBLISHER_CREATE_IDENTITY')
+    defaults = image['Config']
+    for key, value in spec.items():
+        if key == 'HostConfig':
+            for field, expected in value.items():
+                if field == 'RestartPolicy':
+                    expected = dict(MaximumRetryCount=0, **expected)
+                require(row['HostConfig'].get(field) == expected, 'PUBLISHER_CREATE_HOST_SPEC')
+        elif key == 'Env':
+            expected = dict(item.split('=', 1) for item in defaults.get('Env') or [])
+            expected.update(item.split('=', 1) for item in value)
+            require(dict(item.split('=', 1) for item in row['Config']['Env']) == expected, 'PUBLISHER_CREATE_ENV')
+        elif key == 'Labels':
+            require(row['Config']['Labels'] == dict(defaults.get('Labels') or {}, **value), 'PUBLISHER_CREATE_LABELS')
+        else:
+            require(row['Config'].get(key) == value, 'PUBLISHER_CREATE_CONFIG_SPEC')
+
+
 def lifecycle(row, binding, created, network_ids, ready=False):
     if row is None:
         return 'ABSENT'
@@ -156,20 +176,30 @@ class PublisherAdmission:
         require(len(matching) == 1, 'PUBLISHER_RESPONSE_IDENTITY')
         accepted = matching[0]
         expected = 201 if accepted['effect'] == 'create' else 204 if accepted['effect'] == 'start' else 200
-        status = request['ResponseStatusCode']
-        completed = dict(accepted, state='DONE' if status == expected else 'UNKNOWN', status=status)
-        if accepted['effect'] == 'create' and status == expected:
-            result = json.loads(base64.b64decode(request['ResponseBody'], validate=True))
-            row = self.engine.get('/containers/' + result['Id'] + '/json')
-            require(row['Image'] == self.binding['spec']['Image'] and row['Name'] == '/' + self.binding['name'] and
-                    all(row['Config']['Labels'].get(key) == value for key, value in
-                        self.binding['spec']['Labels'].items()) and
-                    row['HostConfig']['CgroupParent'] == self.binding['spec']['HostConfig']['CgroupParent'] and
-                    row['HostConfig']['RestartPolicy']['Name'] == 'no', 'PUBLISHER_CREATE_READBACK')
-            created = immutable(row)
-            require(lifecycle(row, self.binding, created, self.network_ids) in
-                    ('CREATED_NEVER_STARTED', 'NETWORK_INCOMPLETE'), 'PUBLISHER_CREATE_LIFECYCLE')
-            completed['created'] = created
+        status = request.get('ResponseStatusCode')
+        completed = dict(accepted, state='DONE', status=status, response_boundary_observed=True)
+        try:
+            require(status is None or status == expected, 'PUBLISHER_RESPONSE_STATUS_UNKNOWN')
+            identifier = self.created['Id'] if self.created else self.binding['name']
+            row = self.engine.get('/containers/' + identifier + '/json')
+            if accepted['effect'] == 'create':
+                created_spec(row, self.binding, self.engine.get('/images/' + self.binding['spec']['Image'] + '/json'))
+                created = immutable(row)
+                require(lifecycle(row, self.binding, created, self.network_ids) in
+                        ('CREATED_NEVER_STARTED', 'NETWORK_INCOMPLETE'), 'PUBLISHER_CREATE_LIFECYCLE')
+                completed['created'] = created
+            else:
+                state = lifecycle(row, self.binding, self.created, self.network_ids)
+                if accepted['effect'] == 'start':
+                    require(state in ('RUNNING_NOT_READY', 'STOPPED_AFTER_START'), 'PUBLISHER_START_NOT_OBSERVED')
+                    completed['started_at'] = row['State']['StartedAt']
+                else:
+                    network = accepted['effect'].removeprefix('connect-')
+                    require(state == 'CREATED_NEVER_STARTED' and network in row['NetworkSettings']['Networks'],
+                            'PUBLISHER_CONNECTION_NOT_OBSERVED')
+                    completed['endpoint'] = row['NetworkSettings']['Networks'][network]
+        except (ValueError, OSError, KeyError) as error:
+            completed.update(state='UNKNOWN', observation_error=type(error).__name__, reason=str(error))
         self.write('response', completed)
         if 'created' in completed:
             self.created = completed['created']

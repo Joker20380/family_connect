@@ -18,8 +18,8 @@ All three historical claims remain UNKNOWN. Neither container absence nor cgroup
 
 The optional boot blueprint pins publisher name/spec/two networks. Prepare binds it to a fresh
 operation, boot and runtime, with mandatory labels. The existing AuthZ service hosts a finite publisher
-ledger: durable admission precedes each exact create/connect/start; matching response records its
-status and creation's full effective Config/HostConfig/mappings/identity. Subsequent mutation first
+ledger: durable admission precedes each exact create/connect/start; matching response plus independent
+effect inspection records creation's full effective Config/HostConfig/mappings/identity. Subsequent mutation first
 compares that immutable observation, network identities and never-started state. Foreign names,
 changed bindings, previously started/stopped processes and unsupported mutations are refused.
 
@@ -55,6 +55,13 @@ binding, then retains a create response-hook KeyError / PUBLISHER_DISPATCH_RESPO
 Artifact15286956501 is preserved (SHA256 ea4cffa78f84f540949f4be5fe9fd19986f2f38ced6b9cf3de92cf872b89b8bf).
 The isolated fixture adds exact synthetic response-shape diagnostics before changing protocol checks;
 no response is marked DONE from a guessed field or a generic pending count.
+Diagnostic native46203571390/a48aeaa2 preserves artifact15287040520 (SHA256
+8695b3126dc2363c1ce4e4fff9d5456c083518fcac77b320be7d8b32d93576cf). Exact Engine AuthZRes supplies
+request identity and ResponseHeaders, but neither ResponseStatusCode nor ResponseBody. The successor
+keeps missing status unknown rather than manufacturing HTTP success: a matching response boundary
+must also independently read back the exact created specification, connected endpoint or first start.
+A missing/mismatched effect remains UNKNOWN.100 focused checks pass in8.185s, including this real
+response shape and a matched response with no effect; native qualification of the change is pending.
 
 ## Capacity and remaining package boundary
 
