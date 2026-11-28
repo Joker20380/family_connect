@@ -20,6 +20,7 @@ qualification with exact images and support/IPC/collectors/timers. No new develo
 question is needed then. Do not start production migration/reboot or claim package/impact/kit readiness.
 The accepted pending-root contract/manifest and all older evidence remain immutable.6 new targeted
 reader checks PASS; accepted374f999f CI4/4 SUCCESS, no rerun. Accepted VM/B gates stay unchanged.
+Root observation/reader source e0034e7a is pushed and bound to the retained private source/evidence.
 [Authenticated root result](releases/2026-11-28-owner-shared-runtime-contract.md#authenticated-root-reconciliation-after41f3c034).
 
 ### Previous FC-only preparation and owner decision (historical NEXTs)

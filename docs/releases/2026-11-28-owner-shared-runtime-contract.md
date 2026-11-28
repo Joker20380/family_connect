@@ -74,6 +74,14 @@ unreviewed original schema instead of interpreting new fields as PASS.
 - All four previously started CI on374f999f now independently confirmed SUCCESS: phase046183285527,
   Linux46183285528, readiness46183285548, FC-only preparation46183285689. No manual dispatch.
 
+Exact collector/reader/test source e0034e7a33c218bcd5b8bfe5ae7acd3c4992788e is committed, pushed and
+remote-verified. Private source binding checks all three committed file hashes against executed/
+tested bytes. The private delivery index inventories452 files/5528976 bytes; all are rehashed, with
+index SHA256 `ccf93f6932fa831574d713b0d936ecf8efa4fc5384fc55b109e75b517a7afeb9`.
+New source automatically triggers existing readiness46187843417 (SUCCESS), phase046187843427 and
+Linux46187843424 (in progress at the saved observation). These are not claimed terminal passes or
+new VM/B acceptance, and are not manually dispatched. The six new reader checks are local evidence.
+
 **Exact unclosed contract row:** full historical inventory identity/configuration comparison. Its
 required full IDs/commands/full configuration/filesystem identities do not exist in that source.
 The successor readback derives `input_gate_closed=false` from those UNKNOWN categories; neither the
@@ -182,7 +190,8 @@ only these preparation tests with synthetic inputs. Downloaded artifact152790500
 `3bd357feb4bf33f791a7adf38c263c624bd3fa153fe2d0f72365a51f0ea61d7c`, independently confirms46 PASS/
 0 skips and exact commit plus all8 source/lockfile/workflow hashes. No private inventory/config/data
 is uploaded. Automatic readiness46183285548 also finishes SUCCESS; phase046183285527 and
-Linux46183285528 were pending at that observation and are confirmed SUCCESS in the root follow-up. No manual dispatch
+Linux46183285528 were pending at that observation and are confirmed SUCCESS in the root follow-up.
+No manual dispatch
 or VM/B/Android qualification rerun is made; existing push workflows are not newly requested gates.
 
 The private8-file preparation source capsule matches committed bytes. An isolated Python reader

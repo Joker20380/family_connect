@@ -21,6 +21,9 @@ Separate private successor readback SHA256
 independent isolated source-capsule replay is byte-identical. The accepted pending-root manifest
 remains immutable.6 new reader/collector checks PASS; no unchanged VM/B/Android or46-test rerun.
 All four CI on374f999f are now independently confirmed SUCCESS without dispatch.
+Collector/reader source e0034e7a33c218bcd5b8bfe5ae7acd3c4992788e is committed, pushed and
+remote-verified; all three source/test hashes match the retained executed/tested bytes. The new
+private delivery index covers452 files/5528976 bytes and independently rehashes successfully.
 **Exact remaining decision:** whether the verified current full FC snapshot may serve as the
 successor deployment baseline while the unavailable historical fields remain UNKNOWN. Recommend
 that explicit scope, rather than fabricating historical PASS or searching indefinitely. The strict
@@ -52,7 +55,8 @@ SUCCESS; downloaded artifact15279050028 confirms46 PASS/0 skips and all8 source/
 An isolated reader from `/`, using only the retained source capsule for code, reproduces the manifest
 byte-for-byte. Delivery index covers29 files; no production/private evidence is uploaded to CI.
 Automatic readiness46183285548 also SUCCESS; phase046183285527/Linux46183285528 were pending
-at that receipt and are now confirmed SUCCESS in the root follow-up. The final live read-only check confirms all207 configurations,
+at that receipt and are now confirmed SUCCESS in the root follow-up. The final live read-only check
+confirms all207 configurations,
 bindings and StartedAt values unchanged, FC3 healthy and all30 excluded objects still inactive.
 No unchanged VM/B/Android acceptance is manually rerun. Production FC/Docker/host/data, vault,
 HA key and public B are unchanged. Legacy data-root/business/writable/shared paths are not cleanup
