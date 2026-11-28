@@ -1,5 +1,45 @@
 # HA-02 continuation and separate basic metadata candidate
 
+## 28 November — exact API28 PASS, distinct API31 failure and bounded follow-up
+
+Sourcec358568150f8d31fa94b54c21d0a23825fa1aee2 is pushed/remote-verified. Phase046157393690,
+Linux46157393731 and readiness46157393684 SUCCESS. Client46157393694 FAILS API31, job141017072515;
+preceding API35/27 transport/lifecycle and API35/27/28 routing succeed. ARM64/restricted build stages
+are skipped, not qualified. API28 local exact-source10-case routing and both visuals pass278.319s.
+The independent receipt reader retains3 intentional owned-TUN deny probes rather than treating every
+probe as positive; its initial overbroad positive-only assertion is preserved as a reader refusal.
+
+API31 routing artifact15270382158 is downloaded and independently SHA256-checked:
+8e9473eb9bb519a039c3bc3c37350667262d437a5b0b07684ef9162cc291bf2c.
+The same Alpha/Beta UIDs fail native VPN and DIRECT traffic. netd reports physical-resolver
+ENETUNREACH and transient tun0/interface-rule failures; lastanr records no ANR. These observations
+do not establish the first cause or explain historical API28's8001ms timeout. A local API31 targeted
+service method passes19.711s. The subsequent full diagnostic run loses emulator37.2 with exit139
+and GLES context failures; instrumentation/failed DNS cleanup receipts remain retained. A cold
+disposable-emulator recovery restores the saved null private-DNS setting and verifies no old rules.
+This host emulator failure is distinct from CI's live resolver/interface failure.
+
+The probe now atomically publishes complete receipts and records bounded errno/category, routes
+and link addresses; failure capture includes kernel rules/interfaces/routes. No deadline, assertion,
+UID or ordinary InetAddress path is relaxed. The prior broad fixture redirected public NetworkMonitor
+queries as well as synthetic names (58 validation queries in the failed CI artifact). That concrete
+side effect is removed: only UDP queries with the `.routing.test` wire suffix are redirected;
+public names and TCP DNS retain their destination. A TCP-only guest cannot obtain a fallback PASS.
+12 focused wire/scope/cleanup/diagnostic tests pass. This is not a proven root-cause fix for API31.
+Updated-source native/full Client results are recorded separately when complete.
+
+Privatec3585681 candidate remains code126 /0.1.18-beta126-basic-candidate /
+com.familyconnect.app.metadata /x86_64/debug. Application APK fca1edd8926ad17fa3255859ed1267bf8cc8274fcc2bcca899d1e4421f2a50d1
+is identical to the actual metadata traffic-qualified bytes; rebuilt instrumentation
+7871d9aa2f88adf7f90e95bd1d79fc9dfdbc9d39683d2f0057d72ee4065e177a.
+Routing probe-only changes do not represent a new public application version. No ARM64/upgrade,
+B-schema deployment, legal/store approval or source-host-free kit verification follows.
+
+Independent host readback additionally confirms all4 phase receipts completed before the VM
+coordinator SIGKILL are byte-identical afterward. A's automatic application/normal reboot budget
+remains101.661554/117.515979/133.039017s. The host-wide14-neighbor offline enrollment/retention
+package remains the next A engineering gate; no production stop/reboot/scope expansion is requested.
+
 ## 28 November — controlled DIRECT resolver qualification
 
 Private `api35-routing-current` preserves the local10-case run with DIRECT DNS failures and

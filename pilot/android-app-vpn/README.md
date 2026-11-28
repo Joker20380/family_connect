@@ -14,13 +14,19 @@ are test-only and have no production authority. No production profiles are used.
 Routing no longer depends on an external answer for `example.com`. Every probe
 uses `InetAddress.getAllByName(nonce + ".routing.test")` with the unchanged eight-second
 deadline, from the same Alpha/Beta UID. The disposable emulator's physical DNS
-destination10.0.2.3 is redirected to a loopback UDP/TCP responder; DIRECT answers
+destination10.0.2.3 is redirected only for UDP queries containing the DNS wire suffix
+`.routing.test`, to a loopback responder; DIRECT answers
 198.18.0.1/fd79:fc::2 are distinct from VPN198.19.1.1/fd79:fc::1. VPN DNS1.1.1.1 is
 not redirected. Nonce names prevent cache hits from substituting for a query.
 Guest private DNS is explicitly off for this controlled fixture, with prestate and
 owned-rule cleanup receipts; the original setting is restored even after refusal.
 Host/production DNS is never changed. This is system-resolver/UID routing acceptance,
-not external DNS availability or private-DNS qualification. Both positive DIRECT
+not external DNS availability or private-DNS qualification. Public names and TCP DNS
+connections keep their original destination: a TCP-only guest resolver is not qualified by
+this fixture and must fail the positive routing assertion rather than obtain a fallback PASS.
+The host responder's UDP/TCP wire handling is tested separately. Matching a TCP SYN by a later
+query's bytes cannot safely scope DNAT, so there is deliberately no broad TCP redirection.
+This avoids changing Android's public NetworkMonitor answers. Both positive DIRECT
 and VPN assertions remain mandatory. Refused cleanup cannot publish a PASS.
 
 The retained API35 outside-VPN packet trace proves external NXDOMAIN replies to

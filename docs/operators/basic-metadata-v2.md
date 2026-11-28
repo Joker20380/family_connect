@@ -9,7 +9,8 @@ candidate is not published, signed for release, or evidence of a completed HA re
 Current private rebuilt candidate: `com.familyconnect.app.metadata`, code126,
 `0.1.18-beta126-basic-candidate`, x86_64/debug only. APK SHA256
 `fca1edd8926ad17fa3255859ed1267bf8cc8274fcc2bcca899d1e4421f2a50d1`; native-test APK
-`e5d59c230c305a8527c2c161eea1017e24ccddd97575c1cd4223010604851b0b`.
+`7871d9aa2f88adf7f90e95bd1d79fc9dfdbc9d39683d2f0057d72ee4065e177a` (rebuiltc3585681;
+the application APK is byte-identical to the traffic-qualified36efdcff candidate).
 The final cleanup-preservation variant also passes the real traffic test; its owned fixture cleanup
 receipt is empty. No ARM64/signed upgrade or public distribution is implied.
 
@@ -47,7 +48,13 @@ from10.0.2.3 (94ms). The controlled routing fixture now uses unique synthetic na
 system resolver, distinct positive DIRECT/VPN answers and unchanged8s deadline; see
 `pilot/android-app-vpn/README.md`. API35's10 cases and visuals pass with guest DNS restored. This is
 not an explanation of the historical API28 timeout, nor a public/external DNS availability claim.
-Final-source API28/full Client and its API31/ARM64 stages remain the release gate.
+Exactc3585681 API28 full routing passes locally and in Client46157393694. That workflow fails API31
+with ENETUNREACH/interface setup refusals and no recorded ANR; ARM64 stages are skipped. Phase0,
+Linux and readiness on that exact source succeed. Targeted API31 service diagnostics pass locally;
+the full diagnostic attempt loses the emulator (exit139), not an accepted test result. Narrowed DNS
+rules now intercept only synthetic UDP names, leaving public NetworkMonitor names/TCP connections
+untouched. This repairs a demonstrated fixture side effect, not a proven explanation of the CI
+failure. Updated-source full Client/API31/ARM64 acceptance remains the release gate.
 
 ## User experience and processing contract
 

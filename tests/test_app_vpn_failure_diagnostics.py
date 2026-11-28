@@ -19,7 +19,7 @@ def test_routing_failure_diagnostics_are_bounded_and_stage_specific(tmp_path, mo
     monkeypatch.setattr(module.subprocess, 'run', run)
     module.failure_diagnostics(['adb', '-s', 'emulator-5554'], tmp_path)
     records = json.loads((tmp_path / 'failure-diagnostics.json').read_bytes())
-    assert len(calls) == len(records) == 5
+    assert len(calls) == len(records) == 8
     assert records[2] == dict(name='input', category='DIAGNOSTIC_TIMEOUT')
     assert all(item['truncated'] for item in records if item['name'] != 'input')
     assert (tmp_path / 'failure-lastanr.log').stat().st_size == 1048576

@@ -166,10 +166,22 @@ def test_guest_dns_cleans_only_own_rules_and_restores_previous_policy(tmp_path, 
     gate.start(); gate.close()
     assert settings['value'] == 'hostname'
     deleted = [entry for entry in calls if '-D' in entry]
-    assert len(deleted) == 2 and all(entry[-1] == 'FC_ROUTING_DNS' for entry in deleted)
+    assert len(deleted) == 1 and deleted[0][-1] == 'FC_ROUTING_DNS'
+    assert deleted[0][deleted[0].index('--hex-string') + 1] == '|07726f7574696e67047465737400|'
     targets = [entry for entry in calls if 'DNAT' in entry]
-    assert len(targets) == 2 and {entry[entry.index('-p') + 1] for entry in targets} == {'udp', 'tcp'}
+    assert len(targets) == 1 and targets[0][targets[0].index('-p') + 1] == 'udp'
     assert not json.loads((tmp_path/'dns-cleanup.json').read_text())['failures']
+
+
+def test_guest_dns_quotes_wire_match_as_one_shell_argument(tmp_path, monkeypatch):
+    import shlex
+    module = load('run')
+    calls = []
+    monkeypatch.setattr(module.subprocess, 'check_output', lambda command, **kwargs: calls.append(command) or '')
+    arguments = ('iptables', '--hex-string', '|07726f7574696e67047465737400|')
+    module.GuestDNS(['adb', '-s', 'emulator-5554'], tmp_path).command(*arguments)
+    assert calls[0][:4] == ['adb', '-s', 'emulator-5554', 'shell']
+    assert shlex.split(calls[0][4]) == list(arguments)
 
 
 def test_guest_dns_partial_setup_cleanup_is_fail_closed(tmp_path, monkeypatch):

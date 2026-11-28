@@ -15,11 +15,12 @@ collector invocations. Its exact historical exception was not captured, so no re
 Next A: complete the finite host-wide enrollment/retention/neighbor recovery package; the VM recipe
 must not become an OWNER installer.14 neighbor workloads, production boot configuration, schemas,
 vault, images and installed gates are unchanged. See the updated initial-transition runbook.
-B: authenticated metadata/fault/offline-revoke/late-sample checks now retain actual continuous
-IPv4/IPv6 AWG traffic and a separate collector/PG/panel PASS. API28 diagnostic PASS still does not
-explain the historical timeout. Client46151784966/a03f2400 FAILS earlier at API35 routing focus-event
-ANR, not carrier or system VPN permission; bounded failure-time stack/input capture is added.
-Full Client/API28/API31/ARM64 remains open. Public basic=false; no B server/schema installation.
+B: authenticated metadata/fault/offline-revoke/late-sample checks retain actual continuous
+IPv4/IPv6 AWG traffic and a separate collector/PG/panel PASS. On exactc3585681, phase046157393690,
+Linux46157393731 and readiness46157393684 SUCCESS; Client46157393694 passes API35/27/28 but FAILS
+API31 routing, with ARM64 stages skipped. No ANR is recorded in this new failure. Same-UID resolver
+reports ENETUNREACH while VPN interface setup also refuses; the root cause is not established.
+Public basic=false; no B server/schema installation. API28 is no longer an unexecuted gate.
 
 DNS follow-up: a retained API35 packet trace now proves that the same Beta UID10228 receives
 external NXDOMAIN for A/AAAA example.com outside any VPN (94ms), with DIRECT HTTPS independently
@@ -28,9 +29,14 @@ DNS fixture now preserves InetAddress, separate UID, policy transitions and the8
 requiring a distinct positive answer; no host DNS changes. The first setup refused missing DNAT
 protocol before instrumentation and cleaned up; corrected UDP/TCP setup passes all10 API35 routing
 cases and both visual runs, with empty cleanup failures.11 narrow fixture/cleanup checks pass.
-Exact final-source API28/full Client is running/pending, not accepted by this component result.
+Exactc3585681 API28 passes locally (10 cases plus visuals) and in Client; full Client does not pass.
 The earlier API35 focus ANR did not recur locally; no root-cause fix is inferred. Its bounded
 post-failure logs and DNS policy/cleanup receipts are now explicitly included in CI artifacts.
+API31 follow-up adds route/address/errno observations and atomic probe receipts. A targeted local
+service case passes; full local diagnostics are interrupted by emulator exit139, with failed cleanup
+retained. Cold emulator recovery restores the recorded DNS setting. The fixture's proven unintended
+NetworkMonitor DNS interception is narrowed to synthetic UDP names only; this is not a proven
+explanation of the CI failure. Changed-fixture full Client acceptance remains required.
 
 **Historical82acde38 continuation — application integration before VM acceptance.**
 Entry local/remote82acde381e7ec9b6d533ed8ed109ba23e743a7d1 match; main remainsda94566a.

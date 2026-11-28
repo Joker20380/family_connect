@@ -9,17 +9,18 @@ normal/interrupted/subsequent budgets101.661554/117.515979/133.039017s. Same-boo
 returns the application, but is not a stopped-support/common capture. Main engineering NEXT is the
 finite host-wide enrollment/retention and14-neighbor recovery package; no production scope request
 until that package is executable and qualified. No installed OWNER adapter/common encrypted kit.
-Separate B NEXT is exact-source full Client diagnosis/acceptance: preserve original API28 DNS failure
-and the newer API35 focus-event ANR. Automatic basic, authenticated upload and real metadata-fault
+Separate B NEXT is exact-source API31/full Client diagnosis/acceptance: preserve original API28 DNS failure
+and the earlier API35 focus-event ANR. Automatic basic, authenticated upload and real metadata-fault
 VPN traffic with revoke/late-floor checks are implemented and locally qualified, not missing features.
-The API28 same-UID diagnostic case passes locally with observed DoT/private-DNS and unchanged
-eight-second lookup. Preserve the historical failure: no causal fix is claimed from this pass.
-Use network and failure-time lastanr/input observations in exact-source Client CI; do not retry unchanged
-or infer the ANR's cause from the earlier timeout. API31/ARM64 and public release gates remain open.
+API28 controlled-DNS full routing passes locally and in exactc3585681 Client46157393694, which then
+fails API31 (not ANR); ARM64 is skipped. Preserve the historical failure: no retrospective causal fix
+is claimed. API31 targeted service diagnostics pass locally, but full local diagnostics lose the
+emulator with exit139. Network route/errno/atomic receipt evidence and narrower synthetic-only DNS
+rules are the bounded follow-up, not unchanged retry-until-pass. API31/ARM64/public gates remain open.
 The current controlled-DNS qualification removes a proven external NXDOMAIN fixture dependency
 observed on API35 outside VPN; it does not retroactively explain API28's timeout. Same-UID system
 resolver and8s deadline remain strict, with distinct DIRECT/VPN positive answers, request records
-and guest-policy rollback. API35 component passes; exact final-source API28/full Client is pending.
+and guest-policy rollback. API35/28 pass; updated-fixture exact-source full Client remains required.
 
 **FLEET-PRODUCTION-ONBOARDING-1 — обязательный итог модернизации, принят 25 ноября.**
 Владелец подтвердил: подготовленный VPS → IP, защищённый доступ и роли → штатный ввод →
@@ -35,6 +36,11 @@ and guest-policy rollback. API35 component passes; exact final-source API28/full
 
 
 **CONTROL-HA-20261123 / HA-02 — IN_PROGRESS.**
+Current acceptance and the only active NEXT are specified above. The following paragraphs retain
+the superseded runtime-only sequence; their former missing implementation is not the current queue.
+
+### Historical runtime-only checkpoints (not active NEXTs)
+
 Runtime source6dcafa7b: phase046146531702, Linux46146531636 and readiness46146531623 SUCCESS.
 No application/kit acceptance follows; unchanged client sourcee1c2a578 retains Client46142616256 FAIL
 on API28 DIRECT DNS despite API35/27 handover/Auto PASS. Keep these gates separate.

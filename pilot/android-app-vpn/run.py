@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import shlex
 import subprocess
 import sys
 import time
@@ -18,7 +19,7 @@ class GuestDNS:
         self.rules = []
 
     def command(self, *arguments):
-        return subprocess.check_output(self.adb + ['shell', *arguments], text=True, timeout=15).strip()
+        return subprocess.check_output(self.adb + ['shell', shlex.join(arguments)], text=True, timeout=15).strip()
 
     def start(self):
         if self.command('getprop', 'ro.kernel.qemu') != '1':
@@ -31,12 +32,13 @@ class GuestDNS:
         (self.output / 'dns-prestate.json').write_text(json.dumps(dict(private_dns_mode=self.previous)))
         self.command('iptables', '-w', '3', '-t', 'nat', '-N', 'FC_ROUTING_DNS')
         self.chain = True
-        for protocol in ('udp', 'tcp'):
-            self.command('iptables', '-w', '3', '-t', 'nat', '-A', 'FC_ROUTING_DNS', '-p', protocol,
-                         '-j', 'DNAT', '--to-destination', '10.0.2.2:51907')
-            rule = ['OUTPUT', '-d', '10.0.2.3', '-p', protocol, '--dport', '53', '-j', 'FC_ROUTING_DNS']
-            self.command('iptables', '-w', '3', '-t', 'nat', '-A', *rule)
-            self.rules.append(rule)
+        self.command('iptables', '-w', '3', '-t', 'nat', '-A', 'FC_ROUTING_DNS', '-p', 'udp',
+                     '-j', 'DNAT', '--to-destination', '10.0.2.2:51907')
+        rule = ['OUTPUT', '-d', '10.0.2.3', '-p', 'udp', '--dport', '53',
+                '-m', 'string', '--algo', 'bm', '--hex-string', '|07726f7574696e67047465737400|',
+                '-j', 'FC_ROUTING_DNS']
+        self.command('iptables', '-w', '3', '-t', 'nat', '-A', *rule)
+        self.rules.append(rule)
         self.command('settings', 'put', 'global', 'private_dns_mode', 'off')
         if self.command('settings', 'get', 'global', 'private_dns_mode') != 'off':
             raise RuntimeError('DNS_FIXTURE_POLICY_REFUSED')
@@ -95,6 +97,9 @@ def failure_diagnostics(adb, output):
         ('activities', ['shell', 'dumpsys', 'activity', 'activities']),
         ('input', ['shell', 'dumpsys', 'input']),
         ('connectivity', ['shell', 'dumpsys', 'connectivity']),
+        ('interfaces', ['shell', 'ip', 'address', 'show']),
+        ('rules', ['shell', 'ip', 'rule', 'show']),
+        ('routes', ['shell', 'ip', 'route', 'show', 'table', 'all']),
         ('logcat', ['logcat', '-d', '-v', 'threadtime', '-t', '4000', '-b', 'main', '-b', 'system', '-b', 'crash'])):
         try:
             value = subprocess.run(adb + arguments, capture_output=True, timeout=12)
@@ -112,7 +117,7 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--gradle', default='gradle')
     parser.add_argument('--visual-only', action='store_true')
-    parser.add_argument('--method', choices=['rejection', 'rejectedIncludeRecoversThroughScreenServiceAndTraffic', 'catalogMatchesCurrentProfileLaunchersNotSystemFlag'])
+    parser.add_argument('--method', choices=['rejection', 'serviceConnectPendingAndResumeUseDifferentSnapshots', 'rejectedIncludeRecoversThroughScreenServiceAndTraffic', 'catalogMatchesCurrentProfileLaunchersNotSystemFlag'])
     parser.add_argument('--baseline-apk', type=Path)
     args = parser.parse_args()
     if not args.serial.startswith('emulator-') or not args.serial[9:].isdigit():
@@ -164,7 +169,8 @@ def main():
         result = completed.stdout
         (output/'instrumentation.log').write_text(result+completed.stderr)
         if args.method:
-            name = 'rejection' if args.method == 'rejection' else 'ui-recovery' if args.method.startswith('rejected') else 'catalog'
+            name = ('rejection' if args.method == 'rejection' else 'ui-recovery' if args.method.startswith('rejected')
+                    else 'service' if args.method.startswith('serviceConnect') else 'catalog')
             names = (name,)
         else:
             names = ('screen',) if args.visual_only else ('routing', 'automatic', 'screen', 'owner-health', 'package-removal', 'service', 'catalog', 'ui-recovery', 'rejection')

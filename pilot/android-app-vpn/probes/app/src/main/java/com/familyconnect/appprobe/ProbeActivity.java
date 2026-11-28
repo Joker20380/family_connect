@@ -20,6 +20,17 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 public final class ProbeActivity extends Activity {
+    private JSONObject fault(Exception failure)throws Exception{
+        JSONObject value=new JSONObject().put("category",failure.getClass().getSimpleName());
+        Throwable cause=failure;
+        for(int depth=0;cause!=null&&depth<5;depth++,cause=cause.getCause()){
+            if(cause instanceof android.system.ErrnoException)value.put("errno",((android.system.ErrnoException)cause).errno);
+            String message=cause.getMessage();
+            if(message!=null)for(String code:new String[]{"ENETUNREACH","EHOSTUNREACH","ECONNREFUSED","EPERM","EACCES","EBADF","ETIMEDOUT"})
+                if(message.contains(code))value.put("native_category",code);
+        }
+        return value;
+    }
     private JSONObject networks(ConnectivityManager manager)throws Exception{
         JSONObject value=new JSONObject();
         Network active=manager.getActiveNetwork();
@@ -34,6 +45,7 @@ public final class ProbeActivity extends Activity {
                 JSONArray servers=new JSONArray();
                 for(InetAddress server:properties.getDnsServers())servers.put(server.getHostAddress());
                 item.put("interface",properties.getInterfaceName()).put("dns_servers",servers);
+                item.put("routes",properties.getRoutes().toString()).put("addresses",properties.getLinkAddresses().toString());
                 if(android.os.Build.VERSION.SDK_INT>=28){
                     item.put("private_dns_active",properties.isPrivateDnsActive());
                     item.put("private_dns_name",properties.getPrivateDnsServerName()==null?JSONObject.NULL:properties.getPrivateDnsServerName());
@@ -62,7 +74,7 @@ public final class ProbeActivity extends Activity {
                 String query=nonce+".routing.test";result.put("dns_query",query);
                 java.util.concurrent.Future<InetAddress[]> lookup=resolver.submit(()->InetAddress.getAllByName(query));
                 try{for(InetAddress address:lookup.get(8,java.util.concurrent.TimeUnit.SECONDS))dns.put(address.getHostAddress());result.put("dns",dns);}
-                catch(Exception failure){result.put("dns_error",failure.getClass().getSimpleName());if(failure.getCause()!=null)result.put("dns_cause",failure.getCause().getClass().getSimpleName());}
+                catch(Exception failure){result.put("dns_error",failure.getClass().getSimpleName()).put("dns_fault",fault(failure));if(failure.getCause()!=null)result.put("dns_cause",failure.getCause().getClass().getSimpleName());}
                 finally{lookup.cancel(true);resolver.shutdownNow();}
                 result.put("dns_elapsed_ms",android.os.SystemClock.elapsedRealtime()-dnsStarted);
                 result.put("network_after_dns",networks(manager));
@@ -81,11 +93,15 @@ public final class ProbeActivity extends Activity {
                             result.put(family,bytes.toString("UTF-8"));
                             result.put(family+"_tls",connection.getCipherSuite());
                         }
-                    }catch(Exception failure){result.put(family+"_error",failure.getClass().getSimpleName());}
+                    }catch(Exception failure){result.put(family+"_error",failure.getClass().getSimpleName()).put(family+"_fault",fault(failure));}
                     finally{if(connection!=null)connection.disconnect();}
                 }
             }catch(Exception failure){try{result.put("setup_error",failure.getClass().getSimpleName());}catch(Exception ignored){}}
-            try(FileOutputStream output=new FileOutputStream(new File(getFilesDir(),"routing-result.json"))){output.write(result.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));}
+            try{
+                File pending=new File(getFilesDir(),"routing-result.pending");
+                try(FileOutputStream output=new FileOutputStream(pending)){output.write(result.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));output.getFD().sync();}
+                java.nio.file.Files.move(pending.toPath(),new File(getFilesDir(),"routing-result.json").toPath(),java.nio.file.StandardCopyOption.ATOMIC_MOVE,java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
             catch(Exception ignored){}
             runOnUiThread(this::finish);
         },"routing-probe").start();
