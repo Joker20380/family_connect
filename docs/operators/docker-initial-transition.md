@@ -1,5 +1,16 @@
 # Initial Docker generation transition — VM qualified / production NOT AUTHORIZED
 
+## Current whole-set input gate (28 November follow-up)
+
+The [finite17/190 contract report](../releases/2026-11-28-owner-shared-runtime-contract.md) records a
+new read-only blocker before enrollment:13 neighboring processes selected by Docker `Running` are
+actually restarting with exit2/missing bind scripts; four lack their exact image. Do not equate the
+unchanged17-count with17 ready applications. The private matrix and separate OCI reader verify six
+available roots, not an installation package. Reconcile original root-owned inventory/backing data
+and recover the unchanged missing inputs first. No actual neighbor repair, common stop, VM full-set
+enrollment, interlock migration, cleanup or production scope request is authorized by this result.
+The accepted FC application recipe and B technical acceptance below remain valid in their scope.
+
 ## Current application procedure and measured scope (28 November)
 
 `control/application_boot.py` plus `tests/fixtures/application_{support,mailbox,runtime,collectors,arm}.py`

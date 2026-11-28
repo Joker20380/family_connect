@@ -2,12 +2,24 @@
 
 ## Current engineering priority / Текущий critical path
 
+Current28 November input-contract checkpoint supersedes only the broad next-step wording below:
+HA-02 fresh shared runtime remains selected, but the private17-row/190-stopped matrix now proves13
+neighbor restart loops with absent effective scripts, four also missing their exact image. Six OCI
+roots for13 workloads are verified offline;0/17 installation-qualified. Original root0600 snapshot
+and actual backing identities need authorized readback, not identical empty volumes. Single main
+NEXT: recover unchanged pinned deployment inputs forN01–N13 and reconcile their backing identities.
+Do not repair/modernize neighboring apps or start production transfer. Required bridge/API changes,
+full-set offline recovery, measured disk/retention and impact acceptance follow this concrete gate.
+No production scope request while [this packet](releases/2026-11-28-owner-shared-runtime-contract.md)
+is incomplete. Acceptedc39d5096 B and VM results stay accepted; historical failures are not new NEXTs.
+
 Current28 November: automatic APPLICATION recovery is qualified in the disposable VM: NEW native
 support authority/IPC, exact offline images, preserved external business paths, login/pages and
 ordinary collector cycles; replacement controller and subsequent reboot also pass. Host-measured
 normal/interrupted/subsequent budgets101.661554/117.515979/133.039017s. Same-boot Docker-domain release
-returns the application, but is not a stopped-support/common capture. Main engineering NEXT is the
-finite host-wide enrollment/retention and14-neighbor recovery package; no production scope request
+returns the application, but is not a stopped-support/common capture. The selected engineering stage
+is the finite host-wide enrollment/retention and14-neighbor recovery package, with the input NEXT
+above; no production scope request
 until that package is executable and qualified. No installed OWNER adapter/common encrypted kit.
 Separate B technical gate now PASS on exactc39d50963ffa80130003baa270874e4633a81976:
 Client46164967375 (including API35/27/28/31 and ARM64 build/payload), phase046164967303,
@@ -20,7 +32,7 @@ API31 ENETUNREACH and local emulator crash remain history with no invented retro
 All owned lab restrictions are removed. Physical ARM64/signed upgrade, public processing-basis/store
 approval and B-schema HA capture/restore remain separate release gates. BASIC_METADATA_APPROVED=false;
 no B deployment, HA kit or production reboot acceptance follows. Do not start those queued gates
-automatically: the single main engineering NEXT remains the host-wide14-neighbor recovery packet.
+automatically: the single main engineering NEXT is the packet's blocked input closure above.
 
 **FLEET-PRODUCTION-ONBOARDING-1 — обязательный итог модернизации, принят 25 ноября.**
 Владелец подтвердил: подготовленный VPS → IP, защищённый доступ и роли → штатный ввод →

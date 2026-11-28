@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+**28 November — shared-runtime input contract BLOCKED; read-only preparation, not installation.**
+Continuation of3fdea660 preserves main and acceptedc39d5096. Private current207-object matrix accounts
+for17 selected/190 stopped, but `Running` is not readiness:13 neighbors are restarting/exit2 with
+missing effective bind scripts; four also reference one unavailable exact image. Only FC3 + neighbor
+PG are healthy. Six image roots (13 workloads) are independently archive/hash/layer verified;0/17
+whole-installation SUPPORTED. Original root0600 inventory and some backing identities are inaccessible;
+equal counts do not prove predecessor ID reconciliation.190 metadata rows are copied, data retained
+in place, not archived/qualified for reactivation. No production mutation, scope expansion or GC.
+Single NEXT: recover the unchanged pinned N01–N13 script/image input closure and reconcile actual
+backing identities, not repair neighbors or repeat accepted B/VM tests. Network mutation qualification,
+complete offline package, full-set recovery/disk budget and retention cannot be claimed from this
+partial export. [Exact matrix, blockers, storage observations and impact packet](releases/2026-11-28-owner-shared-runtime-contract.md).
+
 **28 November — automatic disposable application recovery qualified; production unchanged.**
 The APPLICATION adapter now boots pinned offline PG/console/publisher images, creates a NEW native
 support authority/generation, performs the accepted independent IPC observer, and verifies login,
@@ -12,8 +25,9 @@ application restart pass; this is NOT stopped-support/common capture or an insta
 33 focused checks pass. Original bootstrap/cycle/reader refusals remain retained. The first normal
 callback failure was reconciled read-only; the fixture now waits for completed, not merely started,
 collector invocations. Its exact historical exception was not captured, so no retrospective cause PASS.
-Next A: complete the finite host-wide enrollment/retention/neighbor recovery package; the VM recipe
-must not become an OWNER installer.14 neighbor workloads, production boot configuration, schemas,
+The selected A stage is the finite host-wide enrollment/retention/neighbor recovery package, now
+blocked on the input contract above; the VM recipe must not become an OWNER installer.14 neighbor
+workloads, production boot configuration, schemas,
 vault, images and installed gates are unchanged. See the updated initial-transition runbook.
 
 **B current technical gate: exactc39d50963ffa80130003baa270874e4633a81976 PASS.**
