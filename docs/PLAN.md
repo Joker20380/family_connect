@@ -16,6 +16,9 @@
 
 
 **CONTROL-HA-20261123 / HA-02 — IN_PROGRESS.**
+Runtime source6dcafa7b: phase046146531702, Linux46146531636 and readiness46146531623 SUCCESS.
+No application/kit acceptance follows; unchanged client sourcee1c2a578 retains Client46142616256 FAIL
+on API28 DIRECT DNS despite API35/27 handover/Auto PASS. Keep these gates separate.
 Current28 November: explicit installed-v1/B-schema separation, basic policy floor, carrier
 pre-enqueue cancellation and source-capsule/control-bound corrections are implemented. Native
 207/17 Docker46090457835 SUCCESS on a72dfed5; independently checked acquisition0.489574299s
@@ -40,8 +43,11 @@ interrupted-boot/full application capture-release checks. Do not replay the term
 Retain the earlier vfs capacity and cgroupfs physical-parent refusals; production scope is unchanged.
 Separate B follow-up removes the enabling-click condition: visible disclosure draw plus durable
 commit precede automatic basic. Native API35 UI/refusal and fresh/prior system authorization
-checks pass. Handover waits for result/destruction; active-VPN/Auto and exact full Client workflow
-and real traffic independence remain open. Authenticated synthetic endpoint→pinned collector→
+checks pass. Handover waits for result/destruction; exacte1c2a578 CI XML now confirms active-VPN
+handover and Auto on API35/27. Full Client46142616256 fails later: API28 Beta DIRECT DNS timeout in
+two routing cases while direct HTTPS succeeds. Keep the DNS assertion and both failed artifacts;
+bounded DNS path diagnosis is needed, not retry-until-pass. Metadata fault/real VPN traffic
+independence remains open. Authenticated synthetic endpoint→pinned collector→
 isolated PG/panel fragment now passes with actual Android sample/revoke and original expiry/floors.
 Client c7afd5fe lint refusal is fixed via explicit compat receiver registration; the local input-sink
 refusal requires window synchronization, not a timeout extension. Historical

@@ -34,6 +34,15 @@ payload-free revoke and explicit rejection of an old sample without changing the
 This is authenticated data-path qualification, not actual VPN traffic independence or A schema
 restore acceptance. B migration/installation, public enablement and legal/store gates stay closed.
 
+Exact cliente1c2a578: Client46142616256 completes API35 and API27 native phases successfully;
+checked XML includes active-app/fresh/prior system VPN handover and Auto revoke/cleanup. The overall
+workflow is **FAIL**, not accepted: API28 `serviceConnectPendingAndResumeUseDifferentSnapshots` and
+`rejectedIncludeRecoversThroughScreenServiceAndTraffic` both observe DIRECT HTTPS but an8001ms
+default-network DNS timeout for the separate Beta UID. No missing-system-dialog failure is reported
+there. No cause is inferred from the timeout; API31 and final ARM64 stages are skipped by failure.
+Preserved routing artifact15263598062 and diagnostics15264220929 are independently SHA256-checked.
+Public-disabled CI cases do not replace the local basic-enabled candidate UI/upload qualification.
+
 Historicalfcb25335 native candidate checks used an isolated `.metadata` package, NVIDIA host GPU and KVM.
 Disclosure was invoked onPostResume, not only onCreate: Back kept NOTICE_PENDING, and returning
 to the same activity shows it again before sampling. The synchronized old-APK regression fails;

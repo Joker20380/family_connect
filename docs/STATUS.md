@@ -1,6 +1,10 @@
 # Текущее состояние / Current state
 
 **28 November — cold-VM runtime checkpoint, not application recovery acceptance.**
+Exact runtime source6dcafa7b1eef2d9bacd1a3cec4c182284bbef84e is pushed/remote-verified;
+phase046146531702 (full pytest+failover), Linux46146531636 and readiness46146531623 SUCCESS.
+Client sourcee1c2a578d290b03097d9c61128c256bc751cf068 is unchanged by that runtime commit;
+its full Client46142616256 remains FAILURE on the retained API28 DIRECT DNS case below.
 Entry local/remoteb3d66cb5 matched. New source-only durable transition/interlock and disposable
 Engine29.1.3 fixture executed a real kernel transition. Operation9fd9171a01717f98f6c1cc73f51ea043
 opens a new empty data-root with mandatory AuthZ/systemd cgroup admission; old persisted runtime
@@ -39,8 +43,11 @@ guards remain. Real NVIDIA/API35 checks cover automatic reservation while the di
 objection/reentry, notice storage failure and oldOFF. The test fixture now completes its previous
 activity lifecycle before starting another case; original fixture refusals remain recorded.
 System handover now waits for the matching permission RESULT_OK and activity destruction, not
-merely an injected tap. Fresh/prior test-APK authorization cases pass. This does not prove the
-root cause of46090897516 or active-VPN/Auto/full-client acceptance; full exact-source CI remains.
+merely an injected tap. Independently checked e1c2a578 CI XML confirms fresh/prior test-APK and
+active-application handover, plus Auto revoke/cleanup, PASS on API35 and API27. This does not prove
+the historical root cause of46090897516. Full Client46142616256 FAILS later on API28: two separate
+Beta-UID DIRECT DNS observations time out at8001ms although direct IPv4 HTTPS succeeds. Resolver,
+forwarder/upstream and network-selection causality remains unproved; do not rerun unchanged for PASS.
 Private x86_64 candidate126 SHA256a2e9979306a1b2413805d6e6e8ba7ee2a124201870ed115383657b4334ebf7a0;
 authenticated synthetic sample/revoke now pass through a real disposable identity and endpoint.
 Pinned collector→separate PG17.11→actual panel fragment preserves original expiry/policy/revoke;
@@ -53,8 +60,9 @@ This explains that local refusal, not the historical missing-dialog run. Normal 
 activity destruction remain mandatory; failure cleanup cannot replace the first cause.
 The metadata UI fixture now distinguishes synchronous first launch from resumed reentry; its old
 five-second assertion could expire before ActivityTaskManager reported the first Displayed frame.
-Local API35/NVIDIA native checks pass after the bounded synchronization changes; exact full Client
-CI is still required. The emulator's separate exit139/null-GL-context log is retained, not attributed
+Local API35/NVIDIA native checks pass after the bounded synchronization changes; full Client
+acceptance remains blocked by that retained API28 DNS refusal. API31/ARM64 release steps did not run.
+The emulator's separate exit139/null-GL-context log is retained, not attributed
 to application code or used as a reason to weaken renderer requirements.
 
 **Historical checkpointb3d66cb5:**

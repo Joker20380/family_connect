@@ -2,6 +2,52 @@
 
 ## 28 November continuation from b3d66cb5 — runtime checkpoint
 
+### Exact-source CI, native handover and candidate receipt
+
+Source changes are pushed normally in the existing feature branch:1ca5faef (cold interlock),
+c7afd5fe (draw-driven basic UX and handover),8e215349 (VM replacement/domain cycle),
+e1c2a578d290b03097d9c61128c256bc751cf068 (authenticated pipeline and Android synchronization),
+and6dcafa7b1eef2d9bacd1a3cec4c182284bbef84e (per-boot dispatcher/PG VM qualification).
+No Android/carrier source changes occur between e1c2a578 and6dcafa7b. Main remainsda94566a.
+
+| Exact source | Workflow | Result |
+| --- | --- | --- |
+| e1c2a578 | phase046142616329 | SUCCESS |
+| e1c2a578 | Linux46142616254 | SUCCESS |
+| e1c2a578 | readiness46142616237 | SUCCESS |
+| e1c2a578 | Client46142616256, Android job140971754017 | FAILURE, API28 routing DNS; API35/27 native phases succeeded |
+| a978197e docs | phase046143218759 | SUCCESS |
+|6dcafa7b | readiness46146531623 | SUCCESS |
+|6dcafa7b | phase046146531702 (full pytest + isolated failover) | SUCCESS |
+|6dcafa7b | Linux46146531636 | SUCCESS |
+
+Independently downloaded/hashed artifact15264220929
+SHA25604be68abbf7e2bc0a29520f62066305b8e29443206555856eccd6b556634c409
+contains exact-source native XML: both VpnHandoverRuntimeTest cases (fresh/prior test APK and active
+application AWG handover) and AutoRuntimeTest cancellation/revoke/cleanup PASS on API35 and API27.
+That closes those current scenarios, **not the original missing-dialog cause**. The earlier c7afd5fe
+lint refusal and original46090897516 artifacts remain history; no unchanged retry is called a fix.
+
+The same workflow fails on API28 in `serviceConnectPendingAndResumeUseDifferentSnapshots` and
+`rejectedIncludeRecoversThroughScreenServiceAndTraffic`: the separate Beta UID has no VPN capability,
+valid DIRECT IPv4 TLS response, but `InetAddress.getAllByName("example.com")` times out at8001ms.
+The fixture configures emulator DNS1.1.1.1; evidence does not distinguish Android resolver, network
+selection, forwarding or upstream failure. Do not claim a provider/root cause or weaken the DNS
+assertion. Routing artifact15263598062
+SHA25611ac6d24e9fdbf770d602509b6e37ccd902181c1af0cf34e2a50ba8fb654ae24
+preserves both failures and the other routing receipts. API31 and final ARM64 build stages did not
+run. These are CI-artifact checks, **not independent verification of a recovery kit**.
+
+Current private APK identity remains `com.familyconnect.app.metadata`,126,
+`0.1.18-beta126-basic-candidate`,x86_64/debug. Main APK
+SHA256a2e9979306a1b2413805d6e6e8ba7ee2a124201870ed115383657b4334ebf7a0;
+current instrumentation APK7c4ad51b1ac6a0ee2b5773b83ae281cafca0932b95c59660e06aa7b519953ef2.
+They are retained in the private `candidate-e1c2a578` directory, not distributed or installed on the
+owner's phone. Public flag remains false. Local NVIDIA/API35 basic-enabled UI and authenticated
+sample/revoke→collector→panel checks are distinct from public-disabled CI. Real VPN traffic during
+metadata success/unavailability/rate-limit/offline-revoke, physical ARM64 and installed-client upgrade
+remain unaccepted. The new B server schema still requires its own HA capture/restore contract.
+
 ### Fresh-root boot dispatcher and persistent PG follow-up
 
 `control/docker_boot.py` separates immutable boot preparation from policy/runtime dispatch. Every
