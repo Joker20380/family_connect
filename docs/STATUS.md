@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+**28 November continuation82acde38 — application integration in progress, source-only.**
+Entry local/remote82acde381e7ec9b6d533ed8ed109ba23e743a7d1 match; main remainsda94566a.
+`control/application_boot.py` composes bounded images→PG→support→console→publisher→normal
+phases under the fresh-runtime operation. New controllers reconcile independently observed effects,
+never replay an unknown effect or inherit a capture lease; incomplete collector/application readiness
+cannot publish completion.32 focused coordinator/runtime checks pass. This is NOT automatic whole-app
+VM acceptance: native support bootstrap and the exact effective-config adapter are being integrated.
+Retained VM bootstrap refusals include baseline directory permissions, absent locked LXMF dependency,
+uncommitted synthetic seed, incorrect root/effective-UID store read, short probe budget and stale IPC
+socket existence. No production state or installed binding changed. B authenticated upload/automatic
+basic remain accepted; API28 resolver diagnosis and real VPN metadata-fault traffic remain open.
+
 **28 November — cold-VM runtime checkpoint, not application recovery acceptance.**
 Exact runtime source6dcafa7b1eef2d9bacd1a3cec4c182284bbef84e is pushed/remote-verified;
 phase046146531702 (full pytest+failover), Linux46146531636 and readiness46146531623 SUCCESS.

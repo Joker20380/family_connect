@@ -1,5 +1,25 @@
 # HA-02 continuation and separate basic metadata candidate
 
+## 28 November continuation from82acde38 — application coordinator checkpoint
+
+Local/remote feature HEAD matched82acde381e7ec9b6d533ed8ed109ba23e743a7d1; main remains
+da94566acb770dc758a1e057f02bfef784585a75. No later changes were discarded. New source-only
+application coordinator runs six bounded, pinned phases beneath the selected runtime operation.
+Readback after a lost response reconciles the accepted effect without re-execution; absent/changed
+effects refuse and preserve the original failure. Completed repeats read independently, never
+recover a capture lease. Replacement persistent directories and incomplete normal/collector status
+refuse. A timed-out callback kills its own process group; stderr/payload are not emitted.
+32 focused checks pass (application coordinator plus accepted runtime tests). The initial added test
+syntax error is retained separately from the corrected run. Exact-source CI follows the source push.
+This is a component checkpoint, not an application VM acceptance, kit or production installation.
+
+Concrete VM integration uses real accepted support archive and native startup/generation/IPC,
+not a supplied support hash. Bootstrap permission/dependency/fixture refusals are retained privately;
+no retry of the terminal short-budget probe is accepted. A new operation uses the accepted bounded
+support budget. The final automatic application cycle, independent readback and single-origin downtime
+measurement are still pending. No business rollback, working vault, owner application or shared Docker
+change. The current PLAN no longer describes already accepted authenticated synthetic upload as absent.
+
 ## 28 November continuation from b3d66cb5 — runtime checkpoint
 
 ### Exact-source CI, native handover and candidate receipt

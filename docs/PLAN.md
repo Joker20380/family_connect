@@ -2,6 +2,14 @@
 
 ## Current engineering priority / Текущий critical path
 
+Current82acde38 continuation: implement and qualify automatic APPLICATION recovery after the
+accepted fresh-runtime dispatcher, in the disposable VM only. The bounded durable phase coordinator
+is source-only and unit-qualified; native support/generation/IPC and exact-image application adapter
+integration is still in progress. Do not promote runtime/API readiness to whole-app acceptance or
+request production host/neighbor scope before the measured application recovery/impact packet.
+Separate B NEXT remains API28 same-UID DIRECT DNS diagnosis and actual metadata-fault VPN traffic;
+automatic basic and authenticated synthetic upload are already accepted, not missing features.
+
 **FLEET-PRODUCTION-ONBOARDING-1 — обязательный итог модернизации, принят 25 ноября.**
 Владелец подтвердил: подготовленный VPS → IP, защищённый доступ и роли → штатный ввод →
 проверенный активный узел. [Контракт и 12 критериев приёмки](fleet-production-onboarding.md).
@@ -61,7 +69,7 @@ public-disabled subset. a72dfed5 Linux/phase0 SUCCESS; fcb25335 client4609089751
 system VPN confirmation (carrier and new basic checks pass). Retain artifact15241932100; do not
 rerun unchanged or infer the dialog's root cause. Full client release remains blocked. Source-only
 is not installation; final fcb25335 phase046090897840 SUCCESS.
-Authenticated synthetic upload, actual VPN independence and matching production-ID/signing-chain
+Actual VPN independence and matching production-ID/signing-chain
 upgrade remain unaccepted. B deployment needs a separate versioned HA schema capture/restore
 contract; public flag, legal/store conditions remain closed. Historical failures/UNKNOWN remain.
 External custody, source-host-free restore, panel reboot-startup and onboarding stay independent.

@@ -1,0 +1,109 @@
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+import pytest
+
+from control import application_boot as application
+from control import docker_boot, docker_cold
+from test_docker_boot import blueprint, SECOND
+
+
+@pytest.fixture
+def configured(blueprint, tmp_path, monkeypatch):
+    monkeypatch.setattr(application, 'boot', lambda: SECOND)
+    operation = docker_boot.prepare(blueprint)
+    driver = tmp_path / 'driver'
+    driver.write_text('pinned')
+    data = tmp_path / 'business'
+    data.mkdir()
+    manifest = tmp_path / 'application.json'
+    manifest.write_text(json.dumps(dict(schema=1, runtime=str(blueprint),
+        sources={sys.executable: docker_cold.digest(sys.executable), str(driver): docker_cold.digest(driver)},
+        driver=[sys.executable, str(driver)], timeouts={phase: 1 for phase in application.PHASES},
+        persistent=[dict(source=str(data), identity=[data.stat().st_dev, data.stat().st_ino], disposition='business')])))
+    return blueprint, manifest, operation
+
+
+def executor(states, effects, *, interruption=None):
+    def call(arguments, seconds):
+        action, phase = arguments[-3:-1]
+        if action == 'apply':
+            effects.append(phase)
+            states[phase] = dict(phase=phase, boot=SECOND, capture_lease=None,
+                                whole_application_accepted=True, collector_cycles=True)
+            if phase == interruption:
+                raise TimeoutError('accepted effect, lost response')
+        return states.get(phase)
+    return call
+
+
+@pytest.mark.parametrize('boundary', application.PHASES)
+def test_new_controller_reads_accepted_effect_no_replay_or_inherited_lease(configured, boundary):
+    root, manifest, operation = configured
+    states, effects = {}, []
+    with pytest.raises(TimeoutError):
+        application.run(root, manifest, call=executor(states, effects, interruption=boundary))
+    error = (operation / ('application-' + boundary + '-error.json')).read_bytes()
+    result = application.run(root, manifest, call=executor(states, effects))
+    assert effects == list(application.PHASES)
+    assert result['capture_lease'] is None and result['boot'] == SECOND
+    assert (operation / ('application-' + boundary + '-error.json')).read_bytes() == error
+    assert application.run(root, manifest, call=executor(states, effects)) == result
+    assert effects == list(application.PHASES)
+
+
+def test_missing_effect_after_loss_is_terminal_not_replayed(configured):
+    root, manifest, operation = configured
+    states, effects = {}, []
+    with pytest.raises(TimeoutError):
+        application.run(root, manifest, call=executor(states, effects, interruption='postgres'))
+    del states['postgres']
+    with pytest.raises(ValueError, match='COLD_EFFECT_OUTCOME_UNKNOWN'):
+        application.run(root, manifest, call=executor(states, effects))
+    original = (operation / 'failed.json').read_bytes()
+    with pytest.raises(ValueError, match='COLD_EFFECT_OUTCOME_UNKNOWN'):
+        application.run(root, manifest, call=executor(states, effects))
+    assert (operation / 'failed.json').read_bytes() == original
+    assert effects == ['images', 'postgres']
+
+
+def test_incomplete_application_never_publishes_normal_acceptance(configured):
+    root, manifest, operation = configured
+    states, effects = {}, []
+    delegate = executor(states, effects)
+    def incomplete(arguments, seconds):
+        result = delegate(arguments, seconds)
+        if result and result['phase'] == 'normal':
+            result['collector_cycles'] = False
+        return result
+    with pytest.raises(ValueError, match='APPLICATION_NORMAL_INCOMPLETE'):
+        application.run(root, manifest, call=incomplete)
+    assert not (operation / 'application-complete.json').exists()
+
+
+def test_replaced_business_path_refuses_before_any_callback(configured):
+    root, manifest, operation = configured
+    values = json.loads(manifest.read_bytes())
+    data = Path(values['persistent'][0]['source'])
+    data.rename(data.with_name('retained'))
+    data.mkdir()
+    with pytest.raises(ValueError, match='APPLICATION_PERSISTENT_REPLACED'):
+        application.run(root, manifest, call=lambda *args: pytest.fail('must not launch'))
+
+
+def test_callback_deadline_kills_process_group_and_keeps_first_timeout(tmp_path):
+    child_pid = tmp_path / 'child-pid'
+    program = ('import subprocess,sys,time;from pathlib import Path;'
+               'child=subprocess.Popen([sys.executable,"-c","import time;time.sleep(60)"]);'
+               'Path(sys.argv[1]).write_text(str(child.pid));time.sleep(60)')
+    with pytest.raises(subprocess.TimeoutExpired):
+        application.invoke([sys.executable, '-c', program, str(child_pid)], 1)
+    child = Path('/proc') / child_pid.read_text()
+    assert not child.exists() or child.joinpath('stat').read_text().split(') ')[1].startswith('Z ')
+
+
+def test_callback_failure_never_exposes_stderr_or_payload():
+    with pytest.raises(ValueError, match='^APPLICATION_CALLBACK_EXIT_7$'):
+        application.invoke([sys.executable, '-c', 'import sys;print("private",file=sys.stderr);sys.exit(7)'], 5)
