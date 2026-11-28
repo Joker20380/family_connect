@@ -1,6 +1,7 @@
 # OWNER shared-runtime contract — 28 November 2026
 
-Current: [accepted current baseline afterbc01ca47](#accepted-current-baseline-afterbc01ca47).
+Current: [isolated package preflight after8efc36c8](#isolated-package-preflight-after8efc36c8),
+using the [accepted current baseline afterbc01ca47](#accepted-current-baseline-afterbc01ca47).
 The earlier17-active matrix and reconstruction NEXT below are historical evidence, not the target
 selected by the owner's later instruction. No previous acceptance or failure evidence is discarded.
 
@@ -37,16 +38,98 @@ FileNotFoundError. Only the test observer changes: direct stat read, narrowly ca
 otherwise require zombie state. Running R/S/D/T, permission/I/O errors and malformed stat fail.
 The process-group kill test still checks original deadline/command, and an injected callback check
 asserts the identical first TimeoutExpired object survives cleanup. `control/application_boot.py`
-does not change.21 application checks PASS locally (6.92s); mandatory exact corrected-source phase0
-is still required. Older374f999f green CI, e003 root acceptance and docs-onlybc01ca47 are not substitutes.
+does not change.21 application checks PASS locally (6.92s); mandatory exact corrected-source
+8efc36c8 phase046190997906 subsequently completes SUCCESS, both tests141121514242 and
+failover141121514318. Older374f999f green CI, e003 root acceptance and docs-onlybc01ca47 are not
+substitutes for this new result. Linux46190997911 and readiness46190997928 also complete SUCCESS.
+No manual CI dispatch or unchanged VM/B/Android acceptance rerun.
 
-**Next:** isolated two-bridge/loopback FC-only offline package/VM qualification with exact images,
+Corrected full-suite artifact15281807538 is483258 bytes, SHA256
+`6ab166e564d4f6809b7caa06b0355a9a244ec657422f1c92d5e21493f7a8a07a`. Downloaded receipt explicitly
+binds8efc36c8 and reports success/completed/full context coverage with zero failure/error IDs.
+Standard-context collection contains the original timeout test, disappearance/running/error/original
+exception regression nodes and current-baseline tests. Four context results and the completed
+pipeline are retained; the final context's summary is not misrepresented as a whole-suite count.
+
+**Authorized continuation:** isolated two-bridge/loopback FC-only offline package/VM qualification with exact images,
 dependencies, persistent mappings, native support/IPC, login/pages and collectors/timers, controller
 interruption and subsequent boot. Check storage before expansion; no production cleanup or neighbor
 input recovery. Accepted host-network VM/B results remain valid only in their existing scope.
 Production OWNER/common Docker/FC, vault/HA key and public B remain unchanged. Fleet capture/kit/
 custody/source-host-free restore and production reboot-startup remain open. Required result remains:
 «Подготовил VPS → указал IP, доступ и роли → запустил ввод → получил проверенный активный узел».
+
+## Isolated package preflight after8efc36c8
+
+Corrected preparation source is8efc36c8aca7b94585c80f35fdffd854d0ac98dd, ordinary pushed and remote
+SHA verified. Newer main da94566a remains untouched. Private outputs stay under the separate0700
+`~/.local/share/fc-input-staging-20261128/fc-current-baseline-qualification-20261128` directory.
+Immutable private delivery index covers32 files/14567454 bytes, SHA256
+`345c07bbedd5609518e89cfb03c51b24cd901c78842b7de2d73def78ccc8433e`. Separate reader verifies the
+exact member set, every byte count/hash and private file modes. It includes the accepted baseline,
+source capsule/bindings, original failure/artifact, corrected CI artifact/coverage/terminal receipts,
+topology projection, image proof, QEMU capacity evidence and independent readbacks. It excludes
+only the index itself and its explicitly named independent-readback receipt; it is not a package.
+
+### Input and topology readback
+
+An isolated Python reader imports only the retained three-file source capsule, not the checkout.
+It verifies the exact acceptance/evidence graph and reports current inputs accepted, historical gate
+false, seven known backing pins and no installation-package acceptance. No repeat root collection.
+The bounded image reader verifies the three selected FC image/config/layer chains in the retained
+614546432-byte export, whose SHA256 remains
+`befe34826eb1dc073baa29e95f0ceb6b635d021eb13cb88ff892cc6440daf0fd`.
+It reports50 unique layers:186745699 stored bytes and519382528 expanded layer-stream bytes. These
+are image-stream measurements, **not** runtime footprint or peak staging. Unselected roots remain
+unverified by this invocation and are never enrolled. No neighbor input search or recovery.
+
+The private topology projection binds the accepted full snapshot/network inventory: PostgreSQL has
+one bridge attachment; console and publisher each have two. Console8000/tcp maps to127.0.0.1:8765;
+the other two publish no ports. Exact identities, network definitions, commands and mappings stay
+private. Production `unless-stopped` remains unchanged; the future mandatory FC parent/restart=no
+contract is not relaxed. Projection alone does not implement or qualify `/networks/*` mutations.
+
+### Concrete new storage blocker, before VM intervention
+
+The preserved qualified VM is stopped; its accepted disk/base are hashed without mutation.
+Read-only `qemu-img info --backing-chain` and `measure -f qcow2 -O qcow2` give:
+
+| Quantity | Bytes | Meaning |
+| --- | ---: | --- |
+| Existing guest virtual capacity |25769803776|24GiB, not allocated runtime footprint |
+| Existing guest allocated file |12684693504|Contains historical VM generations/snapshot; not FC-only runtime |
+| Standalone qualification copy required |14718795776|QEMU calculated minimum for the selected independent disk copy |
+| Existing preparation reserve |2147483648|2GiB, not a measured business-storage reserve |
+| Copy plus preparation reserve |16866279424|Minimum selected durable-workspace preflight |
+| Available `/` |2741379072|Observed before expansion |
+| Deficit `/` |14124900352|Copy plus reserve minus available |
+| Available `/mnt/data` |1339314176|Other mounted durable filesystem |
+| Deficit `/mnt/data` |15526965248|Copy plus reserve minus available |
+| Fully allocated guest plus reserve |27921481728|Conservative full-disk provision; package/dependency staging is additional |
+
+Separate read-only reader re-runs QEMU measurement, checks pinned tool/baseline bytes and arithmetic,
+and confirms both durable locations still fail the selected preflight. No disk copy, VM start,
+root expansion, production operation or cleanup occurs. A volatile RAM overlay or thin disk could
+use fewer initial bytes, but durable failure custody and cold-generation growth are not qualified
+for those alternatives; this report does **not** prove every alternate storage design impossible.
+It does not relabel image stream totals or QEMU sizes as measured runtime/peak/recovery budgets.
+
+### Exact remaining package scope
+
+Three image inputs and current topology are verified; a complete executable offline installation
+package is **not ready**. Native interpreter/runtime/helper closure, support authority/independent IPC,
+collectors/timers, production-shaped PostgreSQL/console/publisher readback, narrow network/API AuthZ,
+new-controller continuation and subsequent boot remain to be packaged and qualified together.
+No new network/AuthZ policy or retention implementation is claimed. No newly measured recovery
+duration, runtime peak/business reserve, full-set recovery or production impact packet is available.
+Prior host-network VM/B acceptance remains valid only within its original boundaries.
+
+**Single NEXT:** provide durable private lab capacity for the independently preserved qualification
+disk and separately budgeted offline payload, then resume the already-authorized FC-only package/VM
+qualification. Do not obtain space by pruning Docker/legacy/inactive/writable/business/failure data.
+All30 owner exclusions/204 inactive dispositions remain. Production OWNER/FC/common Docker,
+vault/HA key/public B and historical receipts stay untouched. Fleet kit, capture, linked resume,
+custody/source-host-free restore and production reboot-startup remain separate open gates.
 
 ## Authenticated root reconciliation after41f3c034
 

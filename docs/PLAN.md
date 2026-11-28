@@ -8,15 +8,22 @@ contract/manifest/root/successor/current-snapshot hashes and seven known FC back
 Historical full IDs/commands/configuration/filesystem identities remain UNKNOWN; no old receipt or
 strict historical gate is rewritten. No new sudo or historical-field reconstruction is required.
 Current drift remains a specific refusal; inactive dispositions and all30 owner exclusions remain.
-**Single NEXT: isolated production-shaped FC-only offline package/VM qualification** (two bridges,
+**Single NEXT: obtain durable private lab capacity and resume FC-only offline package/VM qualification** (two bridges,
 actual console loopback mapping, exact images/dependencies, PostgreSQL/persistent mappings, new
 support authority/IPC, login/pages, collectors/timers, controller interruption and following boot).
-First correction for e0034e7a phase0 failure is local PASS:21 application/9 baseline tests. Preserve
-artifact15280473464; require mandatory phase0 on exact corrected source before claiming this fix
-qualified. No unchanged historical acceptance reruns; no use of old green CI as new source proof.
-Preflight durable storage before expanding/staging images or VM roots. Do not prune legacy Docker,
-inactive layers/data or failure evidence. A concrete capacity/input incompatibility must be recorded,
-not hidden by claiming the existing host-network VM acceptance covers the new package.
+The e0034e7a observer race is corrected:21 application/9 baseline local PASS, exact8efc36c8
+phase046190997906 (both jobs), Linux46190997911 and readiness46190997928 SUCCESS. Original
+artifact15280473464 is preserved; corrected artifact15281807538 and source/node coverage are
+independently verified. No unchanged VM/B acceptance reruns or use of old green CI as new source proof.
+Storage preflight now refuses the selected independent standalone VM disk: qemu-img requires
+14718795776 bytes; with the2GiB preparation reserve,16866279424 versus2741379072 available on `/`
+or1339314176 on `/mnt/data`. Independent reader reproduces the measurement/arithmetic. No VM boot,
+copy or runtime expansion starts. A fully provisioned24GiB guest plus reserve needs27921481728 bytes,
+before separately sized package/dependency staging. This is not measured runtime footprint/peak or a
+production business-storage budget. Thin/RAM alternatives remain unqualified, not assumed equivalent
+durable recovery custody. Preserve the accepted guest/base and all failure evidence; never prune
+legacy Docker, inactive layers/data or business paths. The image-only reader confirms three FC roots
+and50 layers without loading them; two-bridge topology projection is not network/API qualification.
 No production stop/reboot/migration, vault/HA-key/B change or renewed neighbor work. No coherent
 capture/backup/package/kit acceptance follows from baseline acceptance alone.
 [Accepted baseline and fresh CI defect](releases/2026-11-28-owner-shared-runtime-contract.md#accepted-current-baseline-afterbc01ca47).

@@ -1,4 +1,4 @@
-# Initial Docker generation transition — VM qualified / production NOT AUTHORIZED
+# Initial Docker generation transition — prior host-network VM qualified / current package NOT QUALIFIED
 
 ## Current owner-selected input gate (28 November later decision)
 
@@ -10,9 +10,11 @@ unchanged; this was an explicit manual stop, not a new boot/enrollment mechanism
 Original190 stopped objects and their limitations remain; current stopped count is204. Data left in
 place and preserved metadata are not a recovery archive. The earlier missing neighbor inputs are
 retained limitations, not instructions to resume their search or reconstruction.
-See [decision, verification and exact remaining FC input gate](../releases/2026-11-28-owner-shared-runtime-contract.md#owner-decision-and-bounded-stop-afterd8f73dcd).
-Root inventory/FC backing and privileged staging-boundary checks still require normal authentication.
-No common-runtime/FC stop, migration, reboot, AuthZ/network expansion or cleanup is authorized.
+See [accepted current baseline and separate historical gate](../releases/2026-11-28-owner-shared-runtime-contract.md#accepted-current-baseline-afterbc01ca47).
+Root inventory/FC backing and privileged staging-boundary checks are complete in their recorded
+scope. The owner accepts current inputs separately from historical UNKNOWN; no renewed sudo needed.
+Isolated source/VM network/package qualification is authorized. Production common-runtime/FC stop,
+migration, reboot, AuthZ/network changes or cleanup are not authorized by this preparation.
 
 ### Explicit FC-only offline input reader
 
@@ -68,6 +70,18 @@ configuration/mapping/backing continuity. It never edits the pending manifest or
 Current inputs may proceed to isolated network/package qualification; no new sudo, historical-field
 reconstruction or neighbor decision is needed. This is not capture, backup or production acceptance.
 [Detailed receipt and limitations](../releases/2026-11-28-owner-shared-runtime-contract.md#authenticated-root-reconciliation-after41f3c034).
+
+### Current isolated qualification capacity refusal
+
+The separately pinned current baseline and three FC image chains pass independent offline reading.
+Two current bridges and console127.0.0.1:8765→8000 are projected privately, not yet VM-qualified.
+The independent standalone qualification disk requires14718795776 bytes according to read-only
+qemu-img measure; existing durable filesystems cannot hold it plus the2GiB preparation reserve.
+The accepted VM and backing image remain unchanged and stopped. No automatic switch to volatile
+RAM storage or unbudgeted thin-overlay growth, and no removal of legacy/failure/business data.
+Provide durable private lab capacity, then continue the authorized FC-only package/VM work. This
+copy-capacity refusal is not a runtime-footprint or recovery-duration measurement. See the
+[exact preflight and remaining package gates](../releases/2026-11-28-owner-shared-runtime-contract.md#isolated-package-preflight-after8efc36c8).
 
 ## Historical whole-set input gate (before the owner decision)
 

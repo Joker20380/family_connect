@@ -14,11 +14,26 @@ Fresh e0034e7a phase046187843427 failure is retained, artifact15280473464 SHA256
 child vanish between exists() and stat read. Deterministic reproduction confirms that race.
 The test now reads stat directly, accepting only ENOENT or a zombie; running states, permission/I/O
 and malformed observations still fail. Original TimeoutExpired identity/deadline checks remain strict.
-Production callback code is unchanged.21 application tests and9 current-baseline tests PASS locally;
-mandatory phase0 on the corrected exact source remains pending, not replaced by prior green CI.
-**Single NEXT: production-shaped isolated FC-only network/offline package qualification**, with
-corrected exact-source mandatory CI required. Two bridges, real loopback console mapping, pinned
-images/dependencies/support/IPC/collectors/timers and recovery are not covered by old host-network PASS.
+Production callback code is unchanged.21 application tests and9 current-baseline tests PASS locally.
+Corrected exact source8efc36c8aca7b94585c80f35fdffd854d0ac98dd: mandatory phase046190997906
+(tests141121514242 and failover141121514318), Linux46190997911 and readiness46190997928 SUCCESS.
+Artifact15281807538 is downloaded/hash-verified; full-suite receipt binds8efc36c8, complete coverage,
+zero failure/error IDs and the corrected test nodes. Original failure is retained, not overwritten.
+Independent reader-source capsule verifies the accepted baseline and all three exact FC image chains:
+50 unique layers,186745699 stored bytes;519382528 expanded stream bytes are NOT runtime footprint.
+Private topology projection confirms two bridges and console127.0.0.1:8765→8000; it is not network PASS.
+**New blocker: durable isolated VM workspace.** Read-only qemu-img measurement requires14718795776
+bytes for an independent standalone disk,16866279424 including the existing2GiB preparation reserve.
+Available:2741379072 on `/`,1339314176 on `/mnt/data`; exact deficits14124900352/15526965248 bytes.
+This is a standalone-copy capacity check, not measured runtime/peak/business-storage/recovery budget.
+RAM/thin overlays are not claimed impossible, but neither durable custody nor sufficient cold-growth
+headroom is qualified for them. Existing VM/base/failure evidence are retained; no copy/boot/cleanup.
+**Single NEXT: provide durable private lab capacity, then resume production-shaped FC-only package/VM
+qualification.** Fully allocating the24GiB guest plus2GiB reserve requires27921481728 bytes before
+additional package/dependency staging. No production cleanup is a substitute. New AuthZ/network,
+offline dependency closure, support/IPC/collectors/timers and recovery remain unqualified; old
+host-network PASS does not cover them. Independent private delivery index covers32 files/14567454
+bytes, SHA256345c07bbedd5609518e89cfb03c51b24cd901c78842b7de2d73def78ccc8433e.
 Production FC/OWNER/common Docker, data, vault/HA key/public B and accepted VM/B scope are unchanged.
 [Accepted baseline and CI correction](releases/2026-11-28-owner-shared-runtime-contract.md#accepted-current-baseline-afterbc01ca47).
 
