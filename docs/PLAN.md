@@ -2,6 +2,28 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Completed iteration aftercac11d92 — FC-only VM continuation and ordinary boot.**
+The finite4206-file cache batch actually frees1120948224 bytes, with retained-content readback. Fresh
+host/guest preflight passes; one5GiB dependent-overlay attempt on unchanged dd50f537 passes deterministic
+interruption/replacement → full independent application acceptance/normal → ordinary reboot → repeat
+full independent acceptance/normal. Four prior receipts, same-boot PG/console/support bindings, and all
+six first-operation receipts across reboot are preserved. Each boot has one publisher create/connect/start,
+zero publisher restarts, two bridges, loopback mapping, automatic cycles and no excluded enrollment.
+Seven guest persistent identities/data survive. Successful113.474s continuation and169.632s reboot-request
+intervals include independent acceptance; these do not revise old refused operations or generalize to a
+nonempty business queue. VM is stopped and its reservation/chain/evidence preserved. Production unchanged.
+
+**Single NEXT:** assemble the complete pinned FC-only offline installation payload and independently
+verify its contents/dependencies and offline use, starting with its separate export/packing storage gate.
+The accepted VM uses an immutable read-only backing and existing on-host capsules; it is neither a
+self-contained package nor a transferable backup. Do not start another VM attempt, cleanup, production
+transition or broad fleet task automatically from this completed iteration. Full production impact and
+installation, coherent encrypted fleet kit/custody/linked resume/source-host-free restore, HA-02 and
+onboarding retain their separate gates. Final result remains: «Подготовил VPS → указал IP, доступ и роли →
+запустил ввод → получил проверенный активный узел».
+
+### Historical cadence checkpoint and proposed capacity
+
 **Selected iteration afterd53f0acf — completed source/native boundary:** dd50f537 has114 focused PASS,
 local and CI exact Engine29.1.3 controlled16/19s adverse-phase PASS for both readers,45s stalled refusal,
 eight fast fencing cases and18 fault observations. All five exact-source workflows are SUCCESS, with

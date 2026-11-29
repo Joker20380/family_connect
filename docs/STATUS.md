@@ -1,6 +1,33 @@
 # Текущее состояние / Current state
 
-**29 November / cadence/deadline source/native acceptance — dd50f537.**
+**29 November / FC-only VM continuation + ordinary-boot acceptance — source dd50f537.**
+One new dependent-overlay attempt passes interruption/replacement, full independent application acceptance,
+automatic normal cycles and one ordinary reboot with repeat independent acceptance. No reader/spec change:
+45/15/10/55/60 bounds remain. Operationaeec7a6c9c1be5626e53000811187192 preserves four prior receipts,
+PG/console and the accepted support process/authority/generation; publisher create/connect/start occur
+once. Next boot operation2c64c68ecf9095d177f1e8e2ae40e8a8 creates new boot/runtime/support/mailbox bindings,
+preserves all six earlier receipts and seven persistent identities, and starts exactly three FC components.
+Both bridges, loopback8765→8000, IPC, PG/native/sealed state, login/pages, empty synthetic queue and
+real automatic collector/timer cycles pass. No inactive enrollment or inherited capture lease.
+Successful measured intervals:113.474s interruption→independent application acceptance;169.632s from
+reboot request (151.588s from new kernel boot). Independent readers take18.978/18.116s, below55s.
+The finite unused IDE-index/Go-archive cache batch removes4206 files/1124466688 allocated bytes;
+actual free-space gain1120948224 bytes,8391 retained files verified. No VM/evidence/AVD/build-tree cleanup.
+Fresh host8057266176≥7583301632 and guest5641080832≥5100273664 preflights pass before allocation.
+Measured generations1734606848/1734553600 bytes; sampled overlay peak5368766464 allocated bytes,
+host minimum2687381504 and guest minimum3739529216 preserve2GiB/512MiB reserves. The overlay's5GiB
+reservation remains after shutdown, not reclaimed as unused space. Final preservation sees2685423616 free.
+VM exits normally; QCOW2 check passes, absolute backing full hash unchanged. Production177/3 healthy/174
+and IDs/config/mappings/StartedAt are unchanged; main, vault, HA key and public B remain untouched.
+No application source changed or unchanged CI reran manually. Exact-source dd50f537 CI remains5/5 SUCCESS.
+Finite private index70 files/8832383 bytes, separate reader PASS; SHA256
+`6af1293b24b30aa0f1cfc440bc20848d510e6d9e31476aed3a4b542c5fab8630`.
+**Single NEXT:** complete and independently verify the FC-only offline installation payload, including
+its own export/packing capacity gate. The accepted dependent lab disk is not that package or a fleet kit.
+Production impact/installation, encrypted fleet capture/custody/restore, HA-02 and onboarding remain open.
+[Exact new acceptance and preserved historical refusals](releases/2026-11-29-publisher-resume.md).
+
+**Historical checkpoint / cadence/deadline source/native acceptance — dd50f537.**
 Independent observation explicitly uses45s, including identity prechecks, clipped to one absolute55s
 application deadline within the unchanged60s SSH envelope. Freshness remains15s; publisher I/O and the
 whole two-inspect sample use at most10s or the remainder. No poll/sample renews the deadline. Dynamic

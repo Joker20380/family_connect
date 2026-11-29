@@ -1,5 +1,142 @@
 # FC publisher continuation — 29 November 2026
 
+## Accepted VM successor aftercac11d92 — unchanged dd50f537 source
+
+One new isolated attempt completes the requested scenario. Application/native source remains
+`dd50f5377727172b6da5cd1bffef43b808ffceb4`; no publisher command/image/spec/mount/Healthcheck change,
+deadline extension, phase-selected retry or repeated unchanged CI is used. The already accepted
+45s observation /15s freshness /10s I/O /55s application /60s SSH contract is unchanged.
+
+### Finite capacity repair and preflight
+
+Normal local sudo authentication runs one bounded batch on LinuxData. Root observation finds no IDE/build
+process or open/mapped consumer of the selected files, and no current or stopped Docker mount consumer.
+Only generated JetBrains VFS/index files and regular single-linked Go compiled archives (`!<arch>` format,
+with the cache README identifying reproducible build storage) are removed. No general cache/prune command.
+Exact paths, inode/hash/size, authorization, process scan and preserved-file list are in the private manifest.
+
+Paths relative to the LinuxData user home:
+
+| Selected files only | Files | Allocated bytes removed |
+| --- | ---: | ---: |
+| `.cache/JetBrains/PyCharm2025.3/index` |1592|71942144|
+| `.cache/JetBrains/PyCharm2025.3/caches` |8|164634624|
+| `.cache/JetBrains/PyCharm2026.2/index` |1618|169783296|
+| `.cache/JetBrains/PyCharm2026.2/caches` |8|164634624|
+| `PycharmProjects/.fc-xhttp-build/cache`, ordinary archive entries only |679|399740928|
+| `.cache/go-build`, ordinary archive entries only |301|153731072|
+| **Finite executed batch** |**4206**|**1124466688**|
+
+8391 other files/symlinks independently match before-state: LocalHistory, plugins/models, source/results,
+non-archive cache entries and all unselected content remain. APKs, capsules, recovery-locator JNI copies,
+ambiguous builds/emulators, protected disks/reservations, business data and174 inactive objects are untouched.
+Manifest SHA256`ace5b2dd3a042f63da21d44e419c46ed5bd40a4f3e911a36447341f15c67e643`.
+
+| LinuxData / guest observation | Bytes |
+| --- | ---: |
+| Host immediately before deletion |6936358912|
+| Host after deletion/readback |8057307136|
+| **Actual filesystem free-space gain** |**1120948224**|
+| Fresh host preflight available / required |8057266176 /7583301632|
+| Frozen backing guest available / required |5641080832 /5100273664|
+| Host after reservation and seed |2688032768|
+| Host at final disk/evidence preservation |2685423616|
+
+Free-space gain is measured separately from removed allocation; private receipts themselves consume
+space. The ext4 mount/UUID is verified, not inferred from the directory name. Free inodes exceed19million.
+No cross-filesystem capacity summation or fallback write under an unmounted `/mnt/data` occurs.
+
+The prior finite plan is used unchanged:5GiB overlay5368709120 +2GiB preparation reserve2147483648
++64MiB outside allowance67108864 =7583301632 bytes. The full keep-size allocation is checked before
+launch. Existing source/image capsules are read in place; no duplicate full disk or offline export is
+created. Full backing SHA256 is verified before and after the run. QMP confirms both backing nodes read-only;
+QEMU RLIMIT_FSIZE remains5GiB, RLIMIT_CORE=0, with stop-on-write-error. Growth/reserve checks remain active.
+
+### Actual operations and independent acceptance
+
+Private operation root:
+`/mnt/data/fc-lab-storage-20261129/operations/publisher-cadence-dd50f537`.
+New source/home/coordinator bindings are installed only in this new disposable overlay. Bootstrap disables
+the old lab runtime, arms the new pinned coordinator, then shuts down. The qualification boot executes the
+first four phases and stops at the durable publisher pre-create crashpoint; a replacement controller fences
+the old dispatch. Ordinary reboot is issued only after the first full independent acceptance and normal
+cycle checks. Nothing manually starts or repairs the application after that reboot.
+
+| Gate | Result |
+| --- | --- |
+| Same-boot operation |`aeec7a6c9c1be5626e53000811187192`, boot`018c8645-95d8-4d93-b7b3-be783b73eefc` |
+| Four pre-interruption complete receipts | Byte-identical after replacement |
+| PG/console/support same boot | IDs/config/mappings/StartedAt preserved; support authority, process binding and mailbox generation match accepted support receipt |
+| Publisher each boot | Exactly1 create,1 second-network connect,1 start;0 restarts; exactly3 FC containers |
+| Network-before-start proof | Ordered durable admission/response records plus pinned start precondition requiring both networks; independent final network/spec/mapping checks |
+| Independent application reader | PASS on first invocation in each boot; two advancing current-process samples, no timestamp/complete-receipt substitution |
+| Other application state | PG seed and empty synthetic queue; native SQLite/aliases and encrypted synthetic business marker preserved; IPC, login and existing pages pass |
+| Normal phase | New successful automatic bindings/notifications service invocations versus recorded baseline, enabled waiting timers in both boots |
+| Ordinary-boot operation |`2c64c68ecf9095d177f1e8e2ae40e8a8`, boot`ef0e2b97-24ba-4781-b0dd-394ae611deec` |
+| Boot transition | New runtime, operation, authority and mailbox generation; previous runtime absent from process list; seven persistent filesystem identities/data preserved |
+| First-operation history | All6 complete receipts retain exact hashes after ordinary boot |
+| Isolation | Two accepted bridges and127.0.0.1:8765→console:8000; no inactive-object enrollment or inherited capture lease |
+
+The separate scenario reader checks live-reader outputs, original receipts, ordered journals in both
+operation archives, source validation, identities and cross-boot preservation. This proves the selected
+pre-dispatch interruption/resume scenario; other crash windows retain their earlier native qualification,
+not a claim that each was repeated in this VM. The synthetic queue is empty: no real-message delivery or
+nonempty-queue deduplication acceptance is implied.
+
+### Successful timing and storage measurements
+
+| Measurement | Result |
+| --- | ---: |
+| Interruption request → full independent application acceptance |113.473881s|
+| Ordinary reboot request → full independent application acceptance |169.631979s|
+| New kernel boot → full independent application acceptance |151.588123s|
+| Independent reader, same-boot / following-boot |18.977742 /18.115953s|
+| First / second runtime generation allocation |1734606848 /1734553600 bytes|
+| Sampled peak overlay allocated / final allocated |5368766464 /5368766464 bytes|
+| Final apparent overlay length |2056519680 bytes|
+| Minimum sampled host available |2687381504 bytes|
+| Minimum sampled guest available |3739529216 bytes|
+
+137 observations run throughout qualification; maximum observed interval is5.008s including SSH/boot
+gaps. These are sampled minima/peaks, not an assertion of continuous guest telemetry. The allocation
+includes the retained preallocation beyond EOF; it is not discarded after acceptance.57344 allocation
+bytes beyond the nominal cap are covered by the outside allowance. Additional stage/operation allocation
+at preservation is8097792 bytes, below64MiB; index receipts add only small metadata. The2GiB host and512MiB
+guest reserves remain satisfied, and both generations stay below their2GiB allowances. No ENOSPC/EFBIG,
+storage-stop, primary failure or cleanup error occurs. These measured successful intervals are distinct
+from coordinator completion and from every earlier failed recovery timing; they are not a fleet SLA.
+
+### Preservation and next gate
+
+The VM shuts down normally; no next attempt is launched. Read-only QCOW2 check passes. The preserved
+dependent overlay SHA256 is`ea8a212508ce58a4e5766a6c6812fd2fa33d9e149e38f3b5429c58f276373444`.
+Absolute backing remains`/home/joker/.cache/fc-only-package-vm-20261128/guest.qcow2`, full hash unchanged:
+`289b6313a84b51a91067c182a667c2f4b751e421fb13934434c78846653df375`.
+Its identity/mtime and all older accepted/failed disks, pins, UNKNOWN and receipts are preserved. The old
+adbf4a0a independent refusal, absent failed.json and unattempted next boot are not revised. Original
+Docker admission failure and successful retry remain separate, with first cause still unestablished.
+
+Private evidence:`/mnt/data/fc-lab-storage-20261129/results/publisher-vm-dd50-20261129`.
+Finite70-file/8832383-byte index SHA256
+`6af1293b24b30aa0f1cfc440bc20848d510e6d9e31476aed3a4b542c5fab8630`; separate index reader SHA256
+`49a87ccea048102611773f4ceaba575f14cba6081a00288f9dd66b44bb0d8593`.
+Scenario reader SHA256`760e1f273c946acf5e4d04a23a063df9b422d712de8a49d1f94cd63699391640`.
+The index references disk preservation hashes rather than embedding the chain. Raw configuration, keys,
+private logs/receipts and disks remain outside Git. Only sanitized documentation changes in the feature
+checkpoint; accepted dd50f537 source/native CI5/5 is reused without manually repeating unchanged suites.
+
+Production before/after remains177 objects/3 healthy FC/174 inactive, with exact IDs/images/config,
+normalized mappings, StartedAt and restart counts unchanged. Common Docker, working host services,
+vault, HA key, public B and main are untouched. This closes **FC-only VM continuation and ordinary-boot
+acceptance for this exact scenario**. It does not close production installation or general fleet recovery.
+
+**Single NEXT:** complete the pinned FC-only offline installation payload and independent contents/offline
+qualification, with a separate export/packing capacity preflight. This successful lab still depends on its
+backing and on existing capsules; it is not a self-contained installation package or transferable backup.
+Production impact/installation, coherent encrypted fleet kit, custody, linked resume, source-host-free
+restore, HA-02 and onboarding keep their own gates. The mandatory result remains: «Подготовил VPS →
+указал IP, доступ и роли → запустил ввод → получил проверенный активный узел».
+
 ## Accepted source/native observation contract — dd50f537
 
 The owner authorizes correction of the phase-dependent15s observation window, not hidden extension
