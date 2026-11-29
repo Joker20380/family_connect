@@ -23,7 +23,7 @@ def digest(value):
     return hashlib.sha256(encoded(value)).hexdigest()
 
 
-def private(path, *, directory=False):
+def private(path, *, directory=False, limit=1024**2):
     path = Path(path).absolute()
     for parent in (path, *path.parents):
         info = parent.lstat()
@@ -35,7 +35,7 @@ def private(path, *, directory=False):
     require((stat.S_ISDIR(info.st_mode) if directory else stat.S_ISREG(info.st_mode)) and
             info.st_uid == os.geteuid(), 'INITIAL_CONTROL_OWNER')
     if not directory:
-        require(info.st_nlink == 1 and info.st_size <= 1024**2, 'INITIAL_CONTROL_FILE')
+        require(info.st_nlink == 1 and info.st_size <= limit, 'INITIAL_CONTROL_FILE')
     return path
 
 

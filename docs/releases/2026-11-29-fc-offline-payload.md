@@ -10,6 +10,16 @@ Fixture correction uses `/run` rather than the runner's `/opt` hierarchy; no own
 The separate synthetic fixture also explicitly commits its sentinel transaction, rather than relying on
 SQLite close. Neither change mutates delivered worker/business code or the historical failed run.
 
+Second native source3a93a3c4 run46300617222/job141464410473:13 pass,4 refuse. Two refuse
+`INITIAL_PROCESS_BINDING` during asynchronous startup; two reach the IPC-ready boundary and refuse
+`INITIAL_MAILBOX_START_UNKNOWN`. Retained artifact15325383046 SHA256
+`2e3f77e6ac4458c4ee7fe36eca8466142a1c542437aa601e9d2849954fce547a`.
+The Unix endpoint exceeded Linux's108-byte address limit in this fixture; the correction bounds it and
+still verifies full operation/process identity independently of its name. Type=exec keeps pre-exec
+startup distinct from an admitted live process; no mismatched process receives authority. Control JSON
+retains its1MiB bound; executable hashing has an explicit separate64MiB bound. Further native evidence
+must establish these corrections; no success is retroactively assigned to either refused source.
+
 Implementation in progress, not package or installation acceptance. `control_ha_initial` uses a separate
 typed history with durable stage/start/authority/mailbox intents and immutable completions. A canonical
 root registry locks across different operation IDs and selects the current resources. No generic

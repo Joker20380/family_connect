@@ -66,7 +66,9 @@ class System:
         return Path(plan['configuration']['control']) / plan['operation']
 
     def endpoint(self, plan):
-        return Path(plan['configuration']['runtime']) / ('mailbox-'+plan['operation']+'.sock')
+        endpoint = Path(plan['configuration']['runtime']) / ('m-'+plan['operation'][:16]+'.sock')
+        require(len(os.fsencode(endpoint)) < 108,'INITIAL_MAILBOX_ENDPOINT_LENGTH')
+        return endpoint
 
     def preflight(self, configuration, *, quiescent=True):
         fields = {'schema','python','source','archive','uid','gid','store','key','public','mailbox',
@@ -96,7 +98,7 @@ class System:
         software = {}
         for name in ('python','archive'):
             path = Path(configuration[name]).resolve(strict=True)
-            private(path)
+            private(path,limit=64*1024**2)
             software[str(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
         require(software[str(Path(configuration['archive']).resolve())] == CANDIDATE,'INITIAL_ARCHIVE_BINDING')
         source = private(configuration['source'],directory=True)
@@ -161,7 +163,7 @@ class System:
     def unit_bytes(self, plan, role):
         config = plan['configuration']
         writable = [config[name] for name in ('store','mailbox','runtime','gate')]
-        return ('[Unit]\nDescription=FC typed initial '+role+'\n[Service]\nType=simple\nRestart=no\n'
+        return ('[Unit]\nDescription=FC typed initial '+role+'\n[Service]\nType=exec\nRestart=no\n'
                 'User='+str(config['uid'])+'\nGroup='+str(config['gid'])+'\nUMask=0077\n'
                 'PrivateTmp=yes\nProtectSystem=strict\nProtectHome=yes\nNoNewPrivileges=yes\n'
                 'KillMode=mixed\nKillSignal=SIGTERM\nSendSIGKILL=no\nTimeoutStopSec=infinity\n'
@@ -197,6 +199,9 @@ class System:
         require(state['Restart'] == 'no' and state['NRestarts'] == '0' and state['NeedDaemonReload'] == 'no' and
                 state['FragmentPath'] == '/run/systemd/system/'+self.unit(plan,role),'INITIAL_UNIT_BINDING')
         require(inputs.raw(state['FragmentPath']) == self.unit_bytes(plan,role),'INITIAL_UNIT_CHANGED')
+        if (state['ActiveState'],state['SubState']) == ('activating','start'):
+            return None
+        require((state['ActiveState'],state['SubState']) == ('active','running'),'INITIAL_UNIT_NOT_RUNNING')
         process = admission.binding(pid)
         expected = b'\0'.join(os.fsencode(value) for value in self.arguments(plan,role))+b'\0'
         require(process['boot'] == plan['boot'] and process['command'] == hashlib.sha256(expected).hexdigest() and

@@ -68,6 +68,10 @@ def target(monkeypatch):
             plan=read(path)
             for role in ('support','mailbox'):
                 unit=backend.unit(plan,role)
+                diagnostics=subprocess.run(['journalctl','-u',unit,'--no-pager','-o','cat','-n','20'],
+                                           capture_output=True,timeout=5,text=True)
+                print('INITIAL_SYNTHETIC_UNIT_DIAGNOSTIC '+json.dumps(dict(operation=plan['operation'],
+                      role=role,state=backend.state(plan,role),stderr=diagnostics.stdout[-4096:])))
                 subprocess.run(['systemctl','stop','--no-block',unit],capture_output=True,timeout=5)
                 deadline=time.monotonic()+8
                 while backend.state(plan,role)['MainPID']!='0' and time.monotonic()<deadline:

@@ -14,6 +14,9 @@ old replacement/resume semantics remain unchanged. [Details](releases/2026-11-29
 First native source dc404d3c refuses `INITIAL_PATH_OWNER` before starting a worker on the runner's
 `/opt` fixture path. The corrected fixture uses protected `/run`, without loosening path guards, and
 explicitly commits its external nonempty sentinel before closing SQLite. Original failure is retained.
+Second native run46300617222 reaches guarded support/IPC in two cases, then refuses mailbox startup;
+two other cases observe a pre-exec process-binding mismatch. Source now distinguishes Type=exec startup
+from an admitted running process and bounds the Unix socket path. These corrections require fresh CI.
 
 **29 November / after4bed80c0 — accepted guest Python/native bytes acquired; installation gate remains open.**
 The accepted dd50 VM and clean Ubuntu base are read through private **read-only** NBD exports, without
