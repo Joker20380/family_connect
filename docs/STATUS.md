@@ -1,6 +1,25 @@
 # Текущее состояние / Current state
 
-**29 November / offline payload preparation — capacity refusal, no package PASS.**
+**29 November / LinuxData cleanup afterb09cb7d2 — completed,20GiB target met.**
+Six finite batches remove36137 exact files:90 Linux staging duplicates,408 native-library duplicates,
+11704 Go build-cache archives,23894 Gradle transform-cache files and41 files in two completed synthetic
+AVDs. Final APK/DEB/AppImage, source, module/SDK dependencies, all FC VM reservations/chains and failure
+evidence remain.64 other AVDs, eight ambiguous builds and130 prior JNI recovery locators are preserved.
+LinuxData available2673000448→21630189568 bytes (**20.145GiB**); actual net gain18957189120 bytes differs
+from19104972800 allocated file bytes. New private evidence/metadata is included in the actual free-space
+measurement. Root allocation audit has zero permission gaps/open-unlinked files. No cleanup on `/`.
+Separate reader verifies146355 retained files/links,24 archive originals and130 JNI locators. First54-file
+helper's raw Mounts-order postcheck refusal stays recorded; strict normalized readback proves no mapping
+change and reconciles all54 deletions. All five subsequent batches pass their guards and readbacks.
+Production177/3 healthy/174, IDs/images/config/mappings/StartedAt/restart counts and native IPC unchanged.
+No VM/build/installation or unchanged CI rerun; runtime source remains dd50f537, main is preserved.
+Both next-work capacity screens now pass:3036676096 assembly/contents and8388608000 offline install/boot
+bytes, with18593513472/13241581568 bytes remaining respectively. These are capacity results, not package PASS.
+**Single NEXT:** close exact dependencies, implement the real existing-input installer, and assemble/verify
+the FC-only offline payload. Do not spend the freed reserve or start another cleanup automatically.
+[Executed batches, retained classification and evidence](releases/2026-11-29-build-storage.md#completed-expanded-cleanup-afterb09cb7d2).
+
+**Historical / offline payload preparation before cleanup — capacity refusal, no package PASS.**
 After0299a55a, dd50 runtime/VM acceptance is preserved. Strict successor and fresh read-only inventory
 match177/3 healthy/174 inactive, including IDs/config/mappings/StartedAt. Three existing FC linux/amd64
 closures verify:186807552 stored blob bytes;519382528 layer-stream bytes are not runtime footprint.

@@ -2,20 +2,23 @@
 
 ## Current engineering priority / Текущий critical path
 
-**Selected continuation after0299a55a — offline payload preparation, blocked before allocation.**
-Strict177/3/174 successor and fresh production readback remain unchanged. Existing three FC closures
-verify, but A/B/C input/dependency projection is not an installation package. Accepted Python/venv native
-closure, unit references and a fresh existing-input installer remain explicit rows, not hidden lab inputs.
-No historical207-object verifier rewrite or demo seed promoted to production. Separate plan needs
-8388608000 bytes including2GiB reserve; fresh independent free-space2676584448 leaves5712023552 missing.
-Prepared54 exact Linux staging duplicates could reclaim1201872896 allocated bytes; final artifacts and
-12792 other files verify. Local sudo did not complete; no deletion, no delayed helper. Even nominal
-cleanup leaves4510150656 missing. No package/export/import/new VM or unchanged runtime/Android/B CI.
-**Single NEXT:** satisfy this capacity gate (authenticated finite batch plus sufficient additional
-LinuxData capacity), then close exact dependency rows and implement/qualify the actual offline package.
-[Finite plan, local command and evidence](releases/2026-11-29-fc-offline-payload.md).
-Keep accepted dd50 VM/native results, reservations/evidence and production unchanged. No broader cleanup
-starts automatically from this queue entry.
+**Selected iteration afterb09cb7d2 — expanded LinuxData cleanup completed.**
+Six exact batches delete36137 files, including only two proven completed synthetic AVDs;64 AVDs and
+all protected FC disks/reservations, sources, artifacts, failures and JNI recovery locators remain.
+Independent retained-content/archive/Docker checks pass. LinuxData has21630189568 bytes free
+(20.145GiB), actual net gain18957189120; the20GiB target is met. Production177/3 healthy/174 and native
+IPC remain unchanged. No application source change, VM/build/install run or scheduled cleanup.
+Both separate capacity screens pass:3036676096 assembly/contents;8388608000 offline install/boot,
+including the originally specified reserve once. Recheck actual mount/UUID/free space before allocation.
+**Single NEXT:** dependencies + real existing-input installer + FC-only offline payload. Specifically,
+close the accepted `/opt/basic-python` interpreter/import/native closure and complete unit/binary/config
+references; deliver an installer that refuses missing business inputs rather than using lab demo seeds.
+Then independently verify the actual package and its source-host/capsule-free offline installation/use.
+The A/B/C draft is not a ready package; capacity alone closes neither contents nor execution acceptance.
+[Cleanup outcome](releases/2026-11-29-build-storage.md#completed-expanded-cleanup-afterb09cb7d2) ·
+[Package requirements and historical capacity refusal](releases/2026-11-29-fc-offline-payload.md).
+Keep dd50 VM/native acceptance, reservations/evidence, main and production unchanged. This completed
+storage task does not authorize consuming the reserve, further cleanup or a new VM run automatically.
 
 ### Accepted previous VM iteration
 

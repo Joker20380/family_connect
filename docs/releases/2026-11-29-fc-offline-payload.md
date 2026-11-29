@@ -1,5 +1,14 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+**Capacity successor afterb09cb7d2:** the separately authorized cleanup is complete. LinuxData now has
+21630189568 bytes available: both3036676096-byte assembly/contents and8388608000-byte offline install/boot
+screens pass, leaving18593513472/13241581568 bytes. See the
+[executed storage report](2026-11-29-build-storage.md#completed-expanded-cleanup-afterb09cb7d2).
+The old refusal and preparation receipts below remain historical evidence, not current capacity blockers.
+No package was assembled or installed in the cleanup iteration; dependency/installer/content/offline-use
+gates remain open. Recheck capacity immediately before allocation. Do not rerun the old cleanup command:
+its original refusal and the separate completed successor batches are preserved.
+
 Continuation of `0299a55a2677002617e180b9863c4af1070d2f29`; application/native source remains
 `dd50f5377727172b6da5cd1bffef43b808ffceb4`. **No installation package or offline execution PASS.**
 The accepted VM, its reservation/backing and evidence were not opened for installation.
