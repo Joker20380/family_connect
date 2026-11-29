@@ -17,7 +17,8 @@ are added, with the refusal/artifact retained. No native PASS or VM run is claim
 Diagnostic native46203571390 proves connect omits response status/body. The successor requires the
 matched response boundary plus exact effect inspection, never a guessed status;100 focused checks pass.
 Native46204097305 confirms create/connect but retains start identity/spec refusal; exact projection
-diagnostics precede any relaxation or acceptance.
+diagnostics identify only Engine's OomKillDisable false→null default. The narrow semantic normalization
+retains raw evidence and still refuses true or any other spec drift; native recheck is pending.
 Exact Engine29.1.3 successor CI and a capacity-qualified new VM operation
 are still required. No installation/package/VM acceptance follows from source preparation.
 **Single NEXT: qualify the finite protocol on exact Engine, then changed isolated VM resume/next boot.**

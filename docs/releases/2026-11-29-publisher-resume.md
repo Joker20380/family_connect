@@ -67,6 +67,11 @@ Native46204097305/e43fed34 confirms create/connect receipts but refuses the star
 identity/spec comparison. Artifact15286083882 (SHA256
 5aa88efc94c208e893edbacb28365e566a5349842cd7ff28e8e0278c3bb4ec7f) is retained. The ledger now retains
 the observed immutable projection for exact before/after diagnosis; no drift exception is guessed.
+Diagnostic native46204243494/ef8235e8 retains artifact15286594633 (SHA256
+b60274393e9512af781185dce6bc9fe76f9939e541a24c2a1de30732addf1cad). The only projection difference is
+Engine's first-start OomKillDisable false→null: both mean OOM killing is not disabled. The semantic
+projection normalizes only that null to false, retaining the raw field in response evidence. True,
+other HostConfig fields, IDs, configuration and mappings still compare strictly. Native recheck pending.
 
 ## Capacity and remaining package boundary
 

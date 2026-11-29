@@ -33,7 +33,11 @@ def contract(value, operation, boot, runtime):
 
 
 def immutable(row):
-    return {key: copy.deepcopy(row[key]) for key in ('Id', 'Created', 'Name', 'Image', 'Config', 'HostConfig', 'Mounts')}
+    result = {key: copy.deepcopy(row[key]) for key in ('Id', 'Created', 'Name', 'Image', 'Config', 'HostConfig', 'Mounts')}
+    host = result['HostConfig']
+    if 'OomKillDisable' in host and host['OomKillDisable'] is None:
+        host['OomKillDisable'] = False
+    return result
 
 
 def created_spec(row, binding, image):
@@ -183,6 +187,7 @@ class PublisherAdmission:
             identifier = self.created['Id'] if self.created else self.binding['name']
             row = self.engine.get('/containers/' + identifier + '/json')
             completed['observation'] = immutable(row)
+            completed['engine_oom_kill_disable'] = row['HostConfig'].get('OomKillDisable')
             if accepted['effect'] == 'create':
                 created_spec(row, self.binding, self.engine.get('/images/' + self.binding['spec']['Image'] + '/json'))
                 created = immutable(row)

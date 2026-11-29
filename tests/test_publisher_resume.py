@@ -91,6 +91,18 @@ def engine(tmp_path):
     return Fixture(tmp_path)
 
 
+def test_engine_false_to_null_oom_default_keeps_all_other_checks(engine):
+    engine.client().resume(engine.root)
+    engine.row['HostConfig']['OomKillDisable'] = False
+    engine.policy.created['HostConfig']['OomKillDisable'] = False
+    assert engine.client().observe()['lifecycle'] == 'READY'
+    engine.row['HostConfig']['OomKillDisable'] = None
+    assert engine.client().observe()['lifecycle'] == 'READY'
+    engine.row['HostConfig']['OomKillDisable'] = True
+    with pytest.raises(ValueError, match='PUBLISHER_IDENTITY_SPEC_CONFLICT'):
+        engine.client().observe()
+
+
 @pytest.mark.parametrize('point', ['observed-ABSENT', 'before-create', 'after-create',
     'after-connect-fc-lab-frontend', 'before-start', 'after-start', 'ready-before-complete'])
 def test_deterministic_crash_windows_only_missing_transitions(engine, point):
