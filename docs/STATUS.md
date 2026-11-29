@@ -1,5 +1,21 @@
 # Текущее состояние / Current state
 
+**29 November / offline payload preparation — capacity refusal, no package PASS.**
+After0299a55a, dd50 runtime/VM acceptance is preserved. Strict successor and fresh read-only inventory
+match177/3 healthy/174 inactive, including IDs/config/mappings/StartedAt. Three existing FC linux/amd64
+closures verify:186807552 stored blob bytes;519382528 layer-stream bytes are not runtime footprint.
+A/B/C software/OS/external-input projection remains a private draft. Accepted `/opt/basic-python` closure,
+unit dependencies and a real existing-input installer are not supplied by the small laboratory capsule.
+Separate directory-package/clean-OS-overlay plan peaks at8388608000 bytes including2GiB reserve once;
+independent fresh free-space2676584448 leaves5712023552 bytes missing. No new package/export/VM/offline use.
+Prepared54 exact generated Linux staging duplicates total1201872896 allocated bytes, with retained DEB
+member proofs and12792 retained files verified. Local sudo did not complete: helper never started,
+no deletion intent/result or delayed process; actual cleanup gain zero. Even nominal cleanup leaves
+4510150656 bytes missing. Protected data/reservations remain; no unchanged CI rerun.
+**Single NEXT:** satisfy the specific LinuxData export/packing/offline-verification capacity gate, then
+close the enumerated dependency rows and assemble/qualify the actual package.
+[Plan, local authentication command and evidence](releases/2026-11-29-fc-offline-payload.md).
+
 **29 November / FC-only VM continuation + ordinary-boot acceptance — source dd50f537.**
 One new dependent-overlay attempt passes interruption/replacement, full independent application acceptance,
 automatic normal cycles and one ordinary reboot with repeat independent acceptance. No reader/spec change:

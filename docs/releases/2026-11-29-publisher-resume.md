@@ -1,5 +1,14 @@
 # FC publisher continuation — 29 November 2026
 
+## Current continuation after0299a55a — offline package capacity gate
+
+Accepted dd50 VM continuation/ordinary boot below remains unchanged. The next software-package pass
+verifies current177/3/174 and existing selected image closures, but refuses new allocation:8388608000
+bytes required versus2676584448 available. The exact54-file/1201872896-byte generated duplicate batch
+is prepared, not deleted: local sudo authentication did not complete, no delayed helper remains.
+Even nominal reclamation leaves4510150656 bytes missing. No package/contents-verification/offline-install
+PASS is claimed. [Current A/B/C draft, capacity stages and local command](2026-11-29-fc-offline-payload.md).
+
 ## Accepted VM successor aftercac11d92 — unchanged dd50f537 source
 
 One new isolated attempt completes the requested scenario. Application/native source remains

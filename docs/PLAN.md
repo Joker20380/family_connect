@@ -2,6 +2,23 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Selected continuation after0299a55a — offline payload preparation, blocked before allocation.**
+Strict177/3/174 successor and fresh production readback remain unchanged. Existing three FC closures
+verify, but A/B/C input/dependency projection is not an installation package. Accepted Python/venv native
+closure, unit references and a fresh existing-input installer remain explicit rows, not hidden lab inputs.
+No historical207-object verifier rewrite or demo seed promoted to production. Separate plan needs
+8388608000 bytes including2GiB reserve; fresh independent free-space2676584448 leaves5712023552 missing.
+Prepared54 exact Linux staging duplicates could reclaim1201872896 allocated bytes; final artifacts and
+12792 other files verify. Local sudo did not complete; no deletion, no delayed helper. Even nominal
+cleanup leaves4510150656 missing. No package/export/import/new VM or unchanged runtime/Android/B CI.
+**Single NEXT:** satisfy this capacity gate (authenticated finite batch plus sufficient additional
+LinuxData capacity), then close exact dependency rows and implement/qualify the actual offline package.
+[Finite plan, local command and evidence](releases/2026-11-29-fc-offline-payload.md).
+Keep accepted dd50 VM/native results, reservations/evidence and production unchanged. No broader cleanup
+starts automatically from this queue entry.
+
+### Accepted previous VM iteration
+
 **Completed iteration aftercac11d92 — FC-only VM continuation and ordinary boot.**
 The finite4206-file cache batch actually frees1120948224 bytes, with retained-content readback. Fresh
 host/guest preflight passes; one5GiB dependent-overlay attempt on unchanged dd50f537 passes deterministic
