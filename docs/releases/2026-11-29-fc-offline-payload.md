@@ -43,6 +43,12 @@ tools, not implicit delivered/runtime dependencies. No apt/pip/download operatio
   reused by the new non-executing snapshot reader. RECORD verification is kept separate from
   interpreter, link, ELF/native and eventual installed-unit closure.
 
+21 focused checks cover shared RECORD behavior, version/missing-distribution refusals, virtual-root
+link resolution, metadata/site symlink escape, bounded regular-file reads, malformed ELF edges and
+the existing selected-OCI corrupt/missing/ambiguous-blob checks. The metadata-parent link case prompted
+a narrow reader hardening after the first source checkpoint; it is not a change to accepted application
+code. No full runtime, native publisher, Android/B qualification or new large VM was manually repeated.
+
 ### Concrete installation boundary
 
 `support-first-authority-refusal.private.json` binds a controlled negative probe to the real pinned

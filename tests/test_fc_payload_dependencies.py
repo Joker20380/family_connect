@@ -115,6 +115,24 @@ def test_record_unhashed_source_is_not_bytecode(tmp_path):
         records(tmp_path, site)
 
 
+def test_metadata_directory_link_does_not_read_origin(tmp_path):
+    site = '/opt/basic-python/lib/python3.14/site-packages'
+    directory = tmp_path / site.lstrip('/')
+    directory.mkdir(parents=True)
+    external = tmp_path/'outside'
+    external.mkdir()
+    (external/'METADATA').write_bytes(b'must not be read')
+    (directory/'example.dist-info').symlink_to(external, target_is_directory=True)
+    with pytest.raises(ValueError, match='RECORD_METADATA_DIRECTORY'):
+        records(tmp_path, site)
+
+
+def test_site_absolute_link_resolves_in_virtual_root(tmp_path):
+    (tmp_path/'opt').symlink_to('/unavailable-outside-root')
+    with pytest.raises(FileNotFoundError):
+        records(tmp_path, '/opt/basic-python/lib/python3.14/site-packages')
+
+
 def test_snapshot_lock_is_not_a_host_environment_substitution(tmp_path, monkeypatch):
     distributions = [dict(name=name, version=version) for name, version in
                      fc_payload_dependencies.ACCEPTED_DISTRIBUTIONS.items()]

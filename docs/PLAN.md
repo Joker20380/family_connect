@@ -16,6 +16,8 @@ verification and one clean-base offline install/application/ordinary-boot qualif
 must fail before data mutation. The authorized VM scenario remains conditional on software/contents and
 fresh host/guest capacity PASS; no VM was allocated for the reproduced source-level precondition refusal.
 Python snapshot/RECORD/ELF verification is not a blanket proof of all unit/config/installer dependencies.
+The reader confines both metadata directories and executable link resolution to the acquired root;
+21 targeted dependency/image checks pass, without running a VM or changing accepted runtime code.
 Preserve dd50 runtime/source acceptance,177/3/174, all VM evidence and main. No new cleanup is queued.
 [Evidence and scope](releases/2026-11-29-fc-offline-payload.md#after4bed-dependency-materials-and-first-target-boundary).
 

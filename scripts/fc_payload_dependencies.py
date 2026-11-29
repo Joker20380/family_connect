@@ -2,6 +2,7 @@
 import argparse
 import csv
 import hashlib
+import io
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -38,7 +39,7 @@ def read_regular(path, limit=128 * 1024**2):
     return raw
 
 
-def resolve(root, name):
+def resolve(root, name, *, directory=False):
     require(name.startswith('/') and '..' not in PurePosixPath(name).parts, 'DEPENDENCY_PATH')
     pending = list(PurePosixPath(name).parts[1:])
     resolved = []
@@ -61,7 +62,7 @@ def resolve(root, name):
                 resolved = []
             pending = list(PurePosixPath(target).parts[(1 if target.startswith('/') else 0):]) + pending
         else:
-            require(stat.S_ISDIR(info.st_mode) if pending else stat.S_ISREG(info.st_mode), 'DEPENDENCY_TYPE')
+            require(stat.S_ISDIR(info.st_mode) if pending or directory else stat.S_ISREG(info.st_mode), 'DEPENDENCY_TYPE')
             resolved.append(component)
     require(bool(resolved), 'DEPENDENCY_ROOT')
     return root.joinpath(*resolved), links
@@ -106,16 +107,21 @@ def elf(raw):
 
 
 def records(root, site):
-    directory = root / site.lstrip('/')
+    directory, links = resolve(root, site, directory=True)
+    require(not links, 'RECORD_SITE_LINK')
     result = []
-    for record in sorted(directory.glob('*.dist-info/RECORD')):
+    for metadata_directory in sorted(directory.iterdir()):
+        if not metadata_directory.name.endswith('.dist-info'):
+            continue
+        require(stat.S_ISDIR(metadata_directory.lstat().st_mode), 'RECORD_METADATA_DIRECTORY')
+        record = metadata_directory / 'RECORD'
         metadata = read_regular(record.with_name('METADATA'), 4 * 1024**2).decode()
         names = re.findall(r'^Name: (.+)$', metadata, re.M)
         versions = re.findall(r'^Version: (.+)$', metadata, re.M)
         require(len(names) == len(versions) == 1, 'RECORD_METADATA')
         name, version = names[0], versions[0]
         checked = {}
-        for filename, encoded, size in csv.reader(record.open()):
+        for filename, encoded, size in csv.reader(io.StringIO(read_regular(record, 4 * 1024**2).decode())):
             path = PurePosixPath(filename)
             require(not path.is_absolute(), 'RECORD_ABSOLUTE_PATH')
             normalized = list(PurePosixPath(site).parts[1:])
