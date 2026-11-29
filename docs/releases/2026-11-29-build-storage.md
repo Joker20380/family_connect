@@ -5,6 +5,144 @@ owner-selected destination; no other disk search or renewed destination question
 application source797fb8e9 remain unchanged. This task inventories build storage and performs a finite
 authorized cleanup, not publisher development, installation or a large VM run.
 
+## Full-partition read-only accounting aftere1b7cfbb
+
+The owner requested an explanation of the entire LinuxData allocation, then authorized removal of
+verified unnecessary material. LinuxData remains the selected ext4 partition, not a new disk choice.
+The finite privileged read-only audit used the normal local terminal sudo path; no password entered
+chat, command arguments, source or receipts. No filesystem permissions or sudo policy were changed.
+
+The partition is346030080000 bytes (346.03 decimalGB), not400GB of available filesystem capacity.
+Filesystem capacity is339452428288 bytes. ext4 overhead is6577651712 bytes and the configured reserved
+block count is **zero**; a supposed5% root reservation does not explain the usage. The final root scan
+accounts for317719793664 allocated bytes, against317723496448 used in the nearby filesystem snapshot.
+The3702784-byte difference is small metadata/live-sampling overhead, not missing tens of gigabytes.
+There are no observed open-unlinked LinuxData files and no gaps in that root descriptor observation.
+Available space at this audit is21712154624 bytes;19034631 inodes are free. This is a live allocation
+audit, not a coherent backup or a new historical deployment-input acceptance.
+
+Non-overlapping locations from the completed root scan:
+
+| Location | Allocated bytes |
+| --- | ---: |
+| `PycharmProjects` main project tree |224073695232|
+| Separate saved user/project/lab tree |44424962048|
+| `fc-app-vpn-20261108` |9261674496|
+| `fc-cold-vm-20261128` |8393936896|
+| Already relocated `fc-lab-storage-20261129` |4031569920|
+| All other locations |27533955072|
+| **Total** |**317719793664**|
+
+Before the new duplicate cleanup the main `state-client-build` tree alone is221350166528 bytes.
+Its prior accessible192322007040-byte
+measurement omitted29028159488 bytes behind permissions; that difference is newly observed, not newly
+created data since cleanup. The root scan completes without permission errors. Largest subtrees:
+`mesh-core-runtime-20261105`74051633152, `field65-export16`58764496896 and
+`mesh-renewal-integration-20261105`8053792768 bytes. A second saved project tree contains another
+17971933184 bytes of build storage; it has no Git directory and is not assumed an identical duplicate.
+
+Alternative content views below **overlap the location table** and must not be added to it. The audit
+records entries at least64MiB, so these content sums are lower bounds rather than every small file:
+-66 AVD directories:96921321472 bytes;35 in the mesh-core lab alone occupy47812489216 bytes.
+-83 generated `intermediates` trees:53268103168 bytes.
+-Two Android system-image dependency trees:14213582848 bytes, separate from AVD state.
+-31 large APKs:7047819264 bytes; smaller final artifacts are additional and remain retained.
+
+These are predominantly accumulated Family Connect builds and qualification stands, not400GB of source
+text. Selected Android reference environments and SDK/system images are useful for Android work; all66
+historical copies are not a requirement for ordinary development. They are not required for the next
+publisher/Linux-VM task. However, an old AVD is not disposable merely because no emulator is running:
+several mesh-core receipts explicitly say FAIL or retain an unfinished RUNNING observation. Frozen
+state, failure evidence and ambiguous copies are not cleared by this accounting exercise.
+
+Private audit: `/mnt/data/fc-linuxdata-audit-20261129`;20 sealed files verified by a separate reader.
+Index SHA256`c24d1b2f10d96f3a8f7e2cf1df2fe0b0ea676f06de7100377c78f87cc3661ef4`;
+analysis SHA256`5dc454e70a2f7ce3df2cdae691d9a992517cb2a1655eefa6eaa85aed0ff9cded`.
+Raw infrastructure/user paths and file contents remain private. Earlier snapshots and lower-bound
+reports are retained as historical observations, not rewritten to claim their inaccessible scope passed.
+
+## New owner-authorized native duplicate batch
+
+Owner instruction: **«удаляй все что не нужно»**. This extends the earlier eight-tree-only cleanup scope
+to proven unnecessary material, not personal files, active data, historical failures or entire AVDs.
+The already identified29 mesh-core diagnostic builds were examined without rebuilding or executing
+their contents. Their final APK metadata identifies application118 and instrumentation0; successful
+build logs, readable complete APK ZIPs and direct library-byte comparisons provide additional evidence
+beyond a version number or directory name. The old eight ambiguous builds are not part of this list.
+
+26 builds have a completed-build log and qualify the following **individual files**, not whole trees:
+
+| Exact qualifying relationship | Files | Allocated bytes |
+| --- | ---: | ---: |
+| Generated `.so` identical in size/SHA256 to a retained final APK member |520|4638097408|
+| Generated `.so` identical to the retained merged JNI input in the same build |260|7095558144|
+| **Executed finite batch** |**780**|**11733655552**|
+
+Targets are limited to `merged_jni_libs`, `merged_native_libs` and `stripped_native_libs` beneath each
+selected build's `android/app/intermediates`. The proposal records every file's full path, ownership,
+device/inode, timestamps, allocation, hash and retained duplicate locator. Nonmatching libraries,
+all52 final APKs, configuration, source material, test results, logs and reports are retained;66779
+retained regular files/symlinks are recorded. Existing dependency symlinks are preserved without
+following or removing their targets. Three builds remain entirely preserved because no completed
+build log was found: `android-partial-gpu27-apk`, `android-partial-gpu35-apk`, and
+`android-service-fd7562c-isolated-apk`. Their refusal is evidence, not a reason to weaken qualification.
+
+Private stage: `/mnt/data/fc-generated-cleanup-20261129`. Qualified proposal SHA256
+`6a70dc350f85ebb424858011d9fda96d98007caea3c45eb3e9df09ccd116b7be`.
+The finite root reader checks references in the existing text-evidence/launch scope, process mappings/
+descriptors, and Docker consumers; it cannot delete files or alter permissions/services. Its separate
+local Ptyxis window requests normal sudo authentication, not a password in chat or through agent stdin.
+Normal local authentication completed. The first finite reader preserved a refusal rather than
+silently treating scope gaps as PASS:17 negative-test FIFOs are not regular text manifests;100 large
+text files exceeded its initial size limit;140 stopped containers have broad views of the mesh-core
+lab rather than of an individual generated library. The original child stderr was not captured, so
+its exact exception text is not asserted as observed. Its completed pin/inspect records remain intact.
+All100 large files were subsequently stream-read with stable identities and hashes; the17 exact FIFOs
+were classified/preserved without opening or draining them. The final root process/maps/descriptor
+reader has no errors, active consumers or running build/emulator. Across280797 text files there is no
+matching target pin.150 distinct stopped containers have broad project/lab views, including the140
+lab views; no active or target-specific mount is permitted. Objects and their final/source inputs stay.
+The original refusal is retained, not rewritten as a successful first attempt.
+
+The removal script then freshly verified all retained files, duplicate targets and Docker state,
+fsynced a per-file intent, and unlinked **only the780 selected library files**, without recursive
+directory deletion. A separate reader verifies the complete file difference, unchanged66779 retained
+files/symlinks and52 APKs, re-reads the APK members and retained native copies, and confirms177 exact
+objects/3 healthy FC/174 inactive with unchanged IDs/images/commands/config/mappings/StartedAt/restarts.
+The pre-cleanup Docker snapshot also matches the preceding beta100–107 checkpoint. No common Docker
+mutation, service restart or emulator/VM launch occurred. All AVDs remain, including ambiguous and
+failure states. Source, reports, capsules, dependencies, keys and business storage are untouched.
+The retained merged-JNI copies are now explicit recovery locators for this duplicate receipt: do not
+remove them in a later whole-intermediate sweep. Recreating a removed copy from its recorded APK
+member or retained file requires matching the saved size/hash; no new application build is implied.
+
+| LinuxData checkpoint | Available bytes |
+| --- | ---: |
+| Start of this duplicate-cleanup preparation |21712084992|
+| Immediately before deletion, after private evidence preparation |21602762752|
+| Final independent readback/capacity screen |33334140928|
+
+Net gain across the task is11622055936 bytes; the immediate-deletion-to-final gain is11731378176 bytes.
+These are filesystem observations, not the11733655552-byte allocation sum. Private evidence and normal
+metadata/activity account for the difference. Final free inodes19035367; inode capacity was not the
+blocker. The existing mounted-UUID guard now passes the27988590592-byte conservative disk/reserve/
+ancillary screen, leaving5345550336 bytes beyond its included2GiB preparation reserve. Its
+`full_scenario_preflight_passed=false` and `launch_permitted=false` remain explicit: guest/runtime
+growth, resume/normal/following-boot peak and additional offline export/packing are still unqualified.
+No other partition's space is added. The completed publisher relocation is not repeated.
+
+Completed private evidence bindings;40 indexed files verified by a separate index reader:
+- index SHA256`b6795380ed98a3c3918fa6af31aa143f6e0213b2ee6be249d9b008bea157c43a`;
+- deletion completion SHA256`10ca80baadb73375ea38e2c046579511b73c65301a12c99beac18b94fe1756f6`;
+- independent readback SHA256`71302542276511b04e631fdb3982f95e3c1beadb6460823f7113706303ed5362`;
+- final summary SHA256`bf5d626a562b054b107bdba0fe533e2f86d2262ba54bb007ffc53a29d7962b0f`.
+
+This storage batch is finished. Application source797fb8e9, accepted VM/B results and main da94566a
+remain unchanged. No unchanged Android/B/VM suite was repeated. Checks are exact duplicate provenance,
+retained content, bounded root consumers/references, independent post-removal/index readers and docs.
+Engineering NEXT returns to the publisher tmpfs observer and small native qualification. No full
+installation package, production impact packet, fleet kit, custody or HA-02 acceptance is claimed.
+
 ## Approved beta100–107 cleanup afterc8c79473
 
 Owner replied **«да»** to deletion of exactly the eight trees in the historical table below,

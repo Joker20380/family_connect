@@ -1,5 +1,30 @@
 # Текущее состояние / Current state
 
+**29 November / whole-LinuxData accounting and completed duplicate cleanup aftere1b7cfbb.**
+Finite root read-only accounting explains317719793664 allocated bytes; the filesystem has339452428288
+bytes usable capacity, not400GB. Before this cleanup `state-client-build` was221350166528 bytes:
+29028159488 were hidden
+from the earlier accessible-only measurement, not newly generated.66 large AVD directories account
+for96921321472 bytes;83 intermediate trees for53268103168 bytes (overlapping location breakdowns).
+No open-unlinked allocation or inode shortage explains the usage. Original audit/index are preserved.
+Under the owner's new cleanup authorization,780 duplicate `.so` files in26 completed diagnostic builds
+are removed:11733655552 allocated bytes.520 match retained APK members;260 match retained native
+copies. Independent readback verifies52 APKs and66779 retained files/symlinks, exact file difference,
+and177 objects/3 healthy FC/174 inactive with unchanged IDs/config/mappings/StartedAt/restart counts.
+Root read-only audit plus explicit large-file/FIFO classification checks280797 text files, no matching
+pin or active process consumer. Broad stopped lab views are accounted for, not started or removed.
+Three builds without completed-build logs, all AVDs/failures/capsules/SDKs/VMs and prior ambiguous builds
+remain. Retained native-copy locators must survive any later cleanup of these intermediate trees.
+LinuxData free bytes21712084992→21602762752 after preparation→33334140928 after cleanup/readback;
+net task gain11622055936 bytes. The27988590592-byte conservative capacity screen now fits with
+5345550336 bytes beyond its included reserve; full multi-boot growth/offline packing remains open.
+Private `/mnt/data/fc-generated-cleanup-20261129` has40 sealed files and independent index verification.
+No application/VM/Android/B run, production restart or source change. **Engineering NEXT remains
+publisher tmpfs observer plus small native qualification**, not an automatic large VM launch.
+[Whole-partition explanation and completed batch](releases/2026-11-29-build-storage.md#new-owner-authorized-native-duplicate-batch).
+
+## Previous approved cleanup checkpoint
+
 **29 November / approved beta100–107 cleanup afterc8c79473 — exact eight-tree batch completed.**
 Owner's explicit approval applies only to the eight previously listed intermediate trees,
 5854121984 allocated bytes. Fresh hashes/identities and consumers checked;8547 files/2937 empty

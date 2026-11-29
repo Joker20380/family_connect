@@ -24,32 +24,49 @@ Old path-bound launchers remain historical, not a way to reopen the failed opera
 relocation reader resolves the explicit old/new prefix and verifies37 historical indexed files.
 LinuxData and `/` are different partitions of one physical NVMe; no independent-disk redundancy implied.
 
+The owner's latest storage instruction authorizes removing proven unnecessary material. Whole-partition
+root read-only accounting measures221350166528 pre-cleanup bytes in the main build tree; the earlier192322007040
+bytes were a lower bound, omitting29028159488 permission-protected bytes. Across LinuxData66 large AVDs
+occupy96921321472 bytes; this does not make every historical emulator disposable. Preserve failure/
+frozen state, SDK/system images and reference environments; no Android emulator is needed for the
+publisher task. The finite new batch **removed**780 exact duplicate native-library files in26 completed
+diagnostic builds,11733655552 allocated bytes. Independent verification retains52 APKs and66779 files/
+symlinks, all source/report material and exact177/3/174 Docker bindings/StartedAt. Root pin/process checks
+and explicit large-file/FIFO/stopped-broad-lab classifications are complete. Three incomplete-log builds
+and all previously ambiguous candidates remain untouched. The retained native-copy locators are required
+for the duplicate receipt and cannot be swept up by later whole-intermediate cleanup. No new build,
+emulator, VM operation or broad cleanup follows automatically from this finished storage task.
+
 Storage relocation afterd525e27a is complete and is not repeated. The subsequent LinuxData-only task
 afterd1e12b51 additionally removes7385321472 allocated bytes of narrowly verified beta84 intermediates
 and Go archive caches; referenced Java classes, cached test outputs and all final artifacts remain.
 Owner subsequently approved the exact eight beta100–107 intermediate trees afterc8c79473; their
 5854121984 allocated bytes are now removed, not pending approval. Independent readback verifies11523
 retained files/all8 APKs and unchanged177/3/174 Docker bindings. The historical candidate-search record
-and two matching retained test fixtures remain intact. Accessible `state-client-build` allocation is
-now192322007040 bytes, with564 EACCES retained as UNKNOWN. Earlier15 versionCode85–99 deletions are
-history, not a new queue. Keep capsules, eight uncertain builds, all other100+ contents, protected VM
-chains and174 inactive objects. Main already resides on LinuxData. Fresh LinuxData free space is
-21714771968 bytes; the destination choice is closed. Private `next-lab.env` routes operations,
+and two matching retained test fixtures remain intact. Accessible `state-client-build` allocation was
+192322007040 bytes, with564 EACCES retained as UNKNOWN in that historical snapshot. Earlier15
+versionCode85–99 deletions are history, not a new queue. Keep capsules, eight uncertain builds,
+unselected100+ contents, protected VM chains and174 inactive objects. Main already resides on LinuxData.
+The new batch measures free space
+21712084992→21602762752 after preparation→33334140928 bytes after cleanup/readback. Its net task gain
+is11622055936 bytes, distinct from allocation removed. The destination choice is closed.
+Private `next-lab.env` routes operations,
 large temporary files and results to LinuxData. `next_lab_capacity.py` requires that environment and the
 exact mounted UUID, refuses fallback to `/`, and does not start a VM. Old pinned configurations are intact.
 
 Before another VM operation, qualify the full resume/normal/following-boot peak, guest/runtime growth,
 source/evidence and2GiB preparation reserve. The pinned QEMU measurement gives25773998080 bytes for full
 allocation of the24GiB guest; with reserve and64MiB ancillary allowance the conservative screen requires
-27988590592 bytes,6273818624 more than observed LinuxData free space. This screen refuses; it is not a
-measured successful scenario budget. Historical guest free5624446976/runtime1487466496-byte observations
+27988590592 bytes. The latest33334140928 available now passes this arithmetic screen, with5345550336
+bytes beyond the included reserve/allowance. This is not a measured successful scenario budget or
+permission to launch. Historical guest free5624446976/runtime1487466496-byte observations
 do not qualify the changed multi-boot peak. Do not reuse the former6241124352-byte attempt limit, add
 free space across partitions or silently replace independent/full growth with a thinner cap. Existing
 archives used in place are not counted twice; new offline payload/export/packing remains separately open.
 No production intervention, unchanged VM/B rerun or MicroTrader reconstruction is queued.
-The eight-tree cleanup authorization is exhausted. Do not expand to29 diagnostic118 trees without
-their output provenance or to protected AVD/tool/failure storage. No new cleanup or VM launch follows
-automatically from this storage checkpoint; the source-only tmpfs-observer NEXT remains unchanged.
+The earlier eight-tree and subsequent exact duplicate cleanup batches are finished; neither is a new
+queue. The new receipt covers individual files, not whole29 diagnostic118 trees or AVD/tool/failure storage. No VM launch
+follows automatically from cleanup; the source-only tmpfs-observer NEXT remains unchanged.
 [Exact storage allocation, completed batches and remaining capacity](releases/2026-11-29-build-storage.md).
 [Exact scope, proof and remaining gates](releases/2026-11-29-publisher-resume.md).
 
