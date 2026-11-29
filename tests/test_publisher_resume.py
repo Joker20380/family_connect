@@ -103,6 +103,18 @@ def test_engine_false_to_null_oom_default_keeps_all_other_checks(engine):
         engine.client().observe()
 
 
+def test_engine_mount_enumeration_order_preserves_exact_mapping_set(engine):
+    engine.client().resume(engine.root)
+    second = dict(Source='/synthetic/config', Destination='/config', RW=False)
+    engine.row['Mounts'].append(second)
+    engine.policy.created['Mounts'] = sorted(copy.deepcopy(engine.row['Mounts']), key=lambda mount: json.dumps(mount, sort_keys=True))
+    engine.row['Mounts'].reverse()
+    assert engine.client().observe()['lifecycle'] == 'READY'
+    engine.row['Mounts'][0]['RW'] = True
+    with pytest.raises(ValueError, match='PUBLISHER_IDENTITY_SPEC_CONFLICT'):
+        engine.client().observe()
+
+
 @pytest.mark.parametrize('point', ['observed-ABSENT', 'before-create', 'after-create',
     'after-connect-fc-lab-frontend', 'before-start', 'after-start', 'ready-before-complete'])
 def test_deterministic_crash_windows_only_missing_transitions(engine, point):

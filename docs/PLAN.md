@@ -14,6 +14,7 @@ Exact Engine connect response shape is established: status/body are absent. Qual
 response boundary plus independent effect inspection;100 focused checks are not native acceptance.
 Exact native46204565675/bce804c7 passes8 windows including first-start normalization and late old
 dispatch. Proceed to the separate-root VM crashpoint/independent cycle reader, not the old failed op.
+Requalify the observed unordered-Mounts projection with two native binds before the VM gate.
 Another full disk copy does not fit. A new storage plan must independently
 prove preservation of accepted/failed disks and bound additional growth before boot. Full offline
 payload/export/packing is a separate open gate; no production intervention or old-cohort work.

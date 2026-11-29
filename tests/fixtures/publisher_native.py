@@ -128,13 +128,16 @@ def main(args):
             case.mkdir()
             data = case / 'data'
             data.mkdir()
+            configuration = case / 'configuration'
+            configuration.mkdir()
+            (configuration / 'synthetic').write_text('empty-queue-fixture')
             program = ('from pathlib import Path;import time;'
                 'Path("/data/starts").open("a").write("start\\n");'
                 'Path("/data/interfaces").write_text(",".join(sorted(entry.name for entry in Path("/sys/class/net").iterdir())));'
                 'Path("/tmp/publisher-cycle").write_text("empty-synthetic-queue");time.sleep(300)')
             binding = contract(dict(name='fc-publisher-' + suffix + '-' + str(index),
                 networks=[value['Name'] for value in bridges], spec=dict(Image=source_image['Id'],
-                Cmd=['python', '-c', program], HostConfig=dict(Binds=[str(data) + ':/data'], CgroupParent=parent,
+                Cmd=['python', '-c', program], HostConfig=dict(Binds=[str(data) + ':/data', str(configuration) + ':/config:ro'], CgroupParent=parent,
                     RestartPolicy=dict(Name='no'), NetworkMode=bridges[0]['Name']))),
                 uuid.uuid4().hex, Path('/proc/sys/kernel/random/boot_id').read_text().strip(), str(root / 'data'))
             plugin_name = 'fc-publisher-' + uuid.uuid4().hex
@@ -202,6 +205,7 @@ def main(args):
             assert (data / 'starts').read_text().splitlines() == ['start']
             assert (data / 'interfaces').read_text() == 'eth0,eth1,lo'
             assert set(row['NetworkSettings']['Networks']) == set(binding['networks'])
+            assert len(row['Mounts']) == 2 and {mount['Destination']: mount['RW'] for mount in row['Mounts']} == {'/data': True, '/config': False}
             assert Path('/proc/' + str(row['State']['Pid']) + '/cgroup').read_text().strip() == (
                 '0::/' + parent + '/docker-' + row['Id'] + '.scope')
             ledger = control.json('POST', '/fc-publisher', dict(action='read', binding=binding['binding']))

@@ -22,6 +22,8 @@ retains raw evidence and still refuses true or any other spec drift; native rech
 Exact Engine29.1.3 native46204565675/bce804c7 passes8 controlled windows. A separate source/home/root
 VM fixture preserves predecessor pins and adds independent publisher-cycle/empty-queue readback.
 A capacity-qualified new VM operation is still required; no package/VM acceptance follows yet.
+Read-only production inspection identifies Mounts enumeration order, not mapping drift. The successor
+canonicalizes only order and adds two-bind native coverage; changed mapping fields still refuse.
 **Single NEXT: changed isolated VM resume/next boot under the measured storage bound.**
 [Publisher continuation](releases/2026-11-29-publisher-resume.md).
 

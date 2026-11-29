@@ -34,6 +34,7 @@ def contract(value, operation, boot, runtime):
 
 def immutable(row):
     result = {key: copy.deepcopy(row[key]) for key in ('Id', 'Created', 'Name', 'Image', 'Config', 'HostConfig', 'Mounts')}
+    result['Mounts'].sort(key=lambda mount: json.dumps(mount, sort_keys=True))
     host = result['HostConfig']
     if 'OomKillDisable' in host and host['OomKillDisable'] is None:
         host['OomKillDisable'] = False

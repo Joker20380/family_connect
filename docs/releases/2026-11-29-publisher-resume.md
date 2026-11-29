@@ -79,6 +79,12 @@ The new VM fixture uses separate source/application/coordinator paths, never rew
 pins, and pauses deterministically after publisher intent before first dispatch. A separate reader
 checks the three effect receipts, binding, advancing publisher cycle and empty synthetic queue.
 VM execution/storage qualification is still pending; this fixture is not an installation package.
+Exact c21e7b4f native46204975331 also passes8 windows; artifact15286658854 is independently verified
+(SHA2567536ff0f93a84efe37a3c7cd380f3fc068337678d6d4d645b8327b5bc806f16c). Fresh read-only production
+inspection then identifies nondeterministic Mounts array order: both FC publisher/console retain the
+exact mapping multiset. The candidate now sorts only that array, retaining every mapping field and
+duplicate; its native fixture uses two distinct read/write and read-only binds. Exact-source recheck
+is required for this correction, not an unchanged VM/B rerun.
 
 ## Capacity and remaining package boundary
 
