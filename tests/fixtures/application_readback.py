@@ -1,21 +1,29 @@
 """Separate read-only VM reader: actual IPC, containers, mounts, business bytes and UI."""
+import argparse
 import hashlib
 import http.cookiejar
+import io
 import json
 import os
 from pathlib import Path
 import sqlite3
 import subprocess
+import tarfile
+import time
 import urllib.parse
 import urllib.request
 
 
 def main():
     assert os.geteuid() == 0 and Path('/etc/fc-disposable-vm').read_text() == 'fc-cold-vm-20261128'
-    root = Path('/opt/fc-application')
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--home', type=Path, default=Path('/opt/fc-application'))
+    root = parser.parse_args().home
     deployment = json.loads((root / 'deployment.json').read_bytes())
     manifest = json.loads((root / 'application.json').read_bytes())
     boot = Path('/proc/sys/kernel/random/boot_id').read_text().strip()
+    operation = Path(manifest['runtime']) / 'boots' / boot
+    plan = json.loads((operation / 'plan.json').read_bytes())
     for filename, expected in manifest['sources'].items():
         assert hashlib.sha256(Path(filename).read_bytes()).hexdigest() == expected, 'READER_SOURCE'
     for mapping in manifest['persistent']:
@@ -48,9 +56,34 @@ def main():
         assert Path('/proc/' + str(row['State']['Pid']) + '/cgroup').read_text().strip() == (
             '0::/fccold.slice/docker-' + row['Id'] + '.scope'), 'READER_PHYSICAL_DOMAIN'
         containers[phase] = dict(id=row['Id'], image=row['Image'])
+        if phase == 'publisher' and 'publisher' in plan:
+            binding = plan['publisher']
+            assert all(row['Config']['Labels'].get(key) == value for key, value in binding['spec']['Labels'].items()), 'READER_PUBLISHER_BINDING'
+            assert row['RestartCount'] == 0 and row['State']['StartedAt'] != '0001-01-01T00:00:00Z', 'READER_PUBLISHER_FIRST_START'
+            journal = operation / 'admission'
+            responses = [json.loads(path.read_bytes()) for path in journal.glob('publisher-*-response')]
+            assert len(responses) == 3 and all(value['state'] == 'DONE' and value['response_boundary_observed'] for value in responses), 'READER_PUBLISHER_DISPATCH'
+            assert {value['effect'] for value in responses} == {'create', 'start', 'connect-' + next(name for name in binding['networks'] if name != binding['spec']['HostConfig']['NetworkMode'])}, 'READER_PUBLISHER_EFFECT_SET'
+            assert next(value['created']['Id'] for value in responses if value['effect'] == 'create') == row['Id'], 'READER_PUBLISHER_CREATED_ID'
+            containers[phase].update(started_at=row['State']['StartedAt'], operation=binding['operation'], runtime=binding['runtime'])
+            def cycle():
+                raw = subprocess.check_output([*docker, 'cp', entry['name'] + ':/tmp/publisher-cycle', '-'], timeout=5)
+                with tarfile.open(fileobj=io.BytesIO(raw)) as archive:
+                    member, = archive.getmembers()
+                    assert member.isfile() and member.size <= 32, 'READER_PUBLISHER_MARKER'
+                    return int(archive.extractfile(member).read())
+            first = cycle()
+            deadline = time.monotonic() + 15
+            while cycle() <= first:
+                assert time.monotonic() < deadline, 'READER_PUBLISHER_CYCLE'
+                time.sleep(.5)
+            containers[phase]['independent_cycle'] = True
     seed = json.loads(Path('/var/lib/fc-boot2-vm/seed-intent.json').read_bytes())['token']
     assert run(*docker, 'exec', 'boot-postgres', 'psql', '-p', str(deployment.get('postgres_port', 15433)), '-U', 'postgres', '-Atc',
                'SELECT value FROM cold_preservation WHERE id=1') == seed, 'READER_PG_PRESERVATION'
+    if 'publisher' in plan:
+        assert run(*docker, 'exec', 'boot-postgres', 'psql', '-p', str(deployment.get('postgres_port', 15433)),
+                   '-U', 'postgres', '-d', 'fc_control_plane', '-Atc', 'SELECT count(*) FROM console_systemmessage') == '0', 'READER_SYNTHETIC_EMPTY_QUEUE'
     native = Path('/var/lib/fc-boot2-vm/business/application/local/synthetic/registry.sqlite3')
     with sqlite3.connect(native.as_uri() + '?mode=ro', uri=True) as connection:
         assert connection.execute('PRAGMA integrity_check').fetchone() == ('ok',), 'READER_SQLITE'

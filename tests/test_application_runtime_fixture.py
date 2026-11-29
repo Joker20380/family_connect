@@ -19,3 +19,7 @@ def test_new_invocation_is_not_a_completed_cycle(runtime):
     assert runtime.completed_cycle(dict(running, ActiveState='inactive'), '1')
     assert not runtime.completed_cycle(dict(running, ActiveState='inactive', Result='exit-code', ExecMainStatus='1'), '1')
     assert not runtime.completed_cycle(dict(running, ActiveState='inactive'), '2')
+
+
+def test_relocated_adapter_does_not_replace_predecessor_home(runtime):
+    assert runtime.HOME == Path(runtime.__file__).resolve().parent

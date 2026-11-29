@@ -12,7 +12,8 @@ The first native fixture strictly refused bridge defaults; retain failure and qu
 synthetic prestate binding without changing the production network policy.
 Exact Engine connect response shape is established: status/body are absent. Qualify the successor's matched
 response boundary plus independent effect inspection;100 focused checks are not native acceptance.
-Create/connect now pass; qualify the observed OomKillDisable false/null default normalization at start.
+Exact native46204565675/bce804c7 passes8 windows including first-start normalization and late old
+dispatch. Proceed to the separate-root VM crashpoint/independent cycle reader, not the old failed op.
 Another full disk copy does not fit. A new storage plan must independently
 prove preservation of accepted/failed disks and bound additional growth before boot. Full offline
 payload/export/packing is a separate open gate; no production intervention or old-cohort work.

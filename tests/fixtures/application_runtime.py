@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from docker_authz_checks import API
 
 SOCKET = '/run/fc-boot2.sock'
-HOME = Path('/opt/fc-application')
+HOME = Path(__file__).resolve().parent
 HOST = ['docker', '--host=unix://' + SOCKET]
 
 
@@ -115,7 +115,7 @@ def login(secret):
     return ['/', '/subscriptions/', '/inventory/', '/observability/']
 
 
-def phase(action, name, operation):
+def phase(action, name, operation, *, publisher_crash=lambda point: None):
     spec = json.loads((HOME / 'deployment.json').read_bytes())
     api = API(SOCKET)
     common = dict(phase=name, boot=Path('/proc/sys/kernel/random/boot_id').read_text().strip(), capture_lease=None)
@@ -126,7 +126,7 @@ def phase(action, name, operation):
             status, raw = api.call('GET', '/containers/' + row['Id'] + '/archive?path=/tmp/publisher-cycle')
             assert status in (200, 404), 'PUBLISHER_CYCLE_OBSERVATION_FAILED'
             return status == 200 and len(raw) > 0
-        publisher = Publisher(api, API(plan['plugin_socket']), plan['publisher'], ready)
+        publisher = Publisher(api, API(plan['plugin_socket']), plan['publisher'], ready, crash=publisher_crash)
         if action == 'resume':
             return publisher.resume(operation)
         assert action == 'observe', 'PUBLISHER_UNGUARDED_APPLY_REFUSED'

@@ -19,9 +19,10 @@ matched response boundary plus exact effect inspection, never a guessed status;1
 Native46204097305 confirms create/connect but retains start identity/spec refusal; exact projection
 diagnostics identify only Engine's OomKillDisable false→null default. The narrow semantic normalization
 retains raw evidence and still refuses true or any other spec drift; native recheck is pending.
-Exact Engine29.1.3 successor CI and a capacity-qualified new VM operation
-are still required. No installation/package/VM acceptance follows from source preparation.
-**Single NEXT: qualify the finite protocol on exact Engine, then changed isolated VM resume/next boot.**
+Exact Engine29.1.3 native46204565675/bce804c7 passes8 controlled windows. A separate source/home/root
+VM fixture preserves predecessor pins and adds independent publisher-cycle/empty-queue readback.
+A capacity-qualified new VM operation is still required; no package/VM acceptance follows yet.
+**Single NEXT: changed isolated VM resume/next boot under the measured storage bound.**
 [Publisher continuation](releases/2026-11-29-publisher-resume.md).
 
 ## Prior cleanup and two-bridge refusal checkpoint

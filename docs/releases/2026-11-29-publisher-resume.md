@@ -72,6 +72,13 @@ b60274393e9512af781185dce6bc9fe76f9939e541a24c2a1de30732addf1cad). The only proj
 Engine's first-start OomKillDisable false→null: both mean OOM killing is not disabled. The semantic
 projection normalizes only that null to false, retaining the raw field in response evidence. True,
 other HostConfig fields, IDs, configuration and mappings still compare strictly. Native recheck pending.
+Exact native46204565675/bce804c7 now passes all8 controlled windows, physical parent/restart, both
+networks before first process, one start and same-boot observation without repeated effects. Artifact
+15286729814 is SHA256 a8044a6ee343acbe1db24a569b4983f5370c559ac4fa24a9d936a4c2e0ec3177.
+The new VM fixture uses separate source/application/coordinator paths, never rewrites predecessor
+pins, and pauses deterministically after publisher intent before first dispatch. A separate reader
+checks the three effect receipts, binding, advancing publisher cycle and empty synthetic queue.
+VM execution/storage qualification is still pending; this fixture is not an installation package.
 
 ## Capacity and remaining package boundary
 

@@ -1,9 +1,9 @@
 name: FC publisher finite resume
 on:
   push:
-    paths: ['control/publisher_*.py', 'control/application_boot.py', 'control/capture_docker*.py', 'tests/test_publisher_resume.py', 'tests/fixtures/publisher_native.py', '.github/workflows/publisher-resume.yml']
+    paths: ['control/publisher_*.py', 'control/application_boot.py', 'control/capture_docker*.py', 'tests/test_publisher_resume.py', 'tests/fixtures/publisher_*.py', 'tests/fixtures/application_runtime.py', 'tests/fixtures/application_readback.py', '.github/workflows/publisher-resume.yml']
   pull_request:
-    paths: ['control/publisher_*.py', 'control/application_boot.py', 'control/capture_docker*.py', 'tests/test_publisher_resume.py', 'tests/fixtures/publisher_native.py', '.github/workflows/publisher-resume.yml']
+    paths: ['control/publisher_*.py', 'control/application_boot.py', 'control/capture_docker*.py', 'tests/test_publisher_resume.py', 'tests/fixtures/publisher_*.py', 'tests/fixtures/application_runtime.py', 'tests/fixtures/application_readback.py', '.github/workflows/publisher-resume.yml']
   workflow_dispatch:
 permissions:
   contents: read
