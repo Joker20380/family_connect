@@ -12,6 +12,21 @@ invent progress, and resumes publication only after independently observed inges
 state remains refusal. This accommodates normal worker cadence without changing its command or timers.
 Local changed-boundary checks27 PASS; no clean-target VM or new installation acceptance yet.
 
+Exact95f9fe0f9c7f1316b9b195ea8d3fd28b17487a8c native46323578218 PASS85; artifact15335306808 SHA256
+`4bb5a70bdffcdd666f40c24488feb35da5895fd4034f4d4427b189cdcd81544f` independently records PASS and
+full_installation_accepted=false. The installed-source case has one durable synthetic payment job,
+cursor1, unchanged first COMPLETE/process, successful automatic bindings/feed service invocations;
+recipient delivery is not qualified. No worker, reader deadline or image change was used.
+
+Added explicit application arming and independent readback. Arming validates existing mappings/PG
+version/control owner/support inputs, requires a source-pinned already staged cold-runtime blueprint,
+and writes immutable intent/units/manifest with byte-checked recovery after partial staging. It does
+not initialize business data. Timers are enabled under a dedicated inactive normal target, not started
+by timers.target before support admission; the normal phase starts them, avoiding an After=application
+ordering cycle. The coordinator keeps the original cold-kernel guard: activation is next guarded boot.
+This is not yet the software installer that stages the complete package/runtime on clean OS.
+Focused69 checks plus4 independent-reader stale-binding checks PASS; actual target installation open.
+
 ## Installed adapter work afterf678ee2c
 
 An explicit `ApplicationSystem` extends typed initial admission without inventing replacement history.

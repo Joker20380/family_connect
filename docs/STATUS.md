@@ -5,7 +5,11 @@ Native5230c357/run46322879906 reaches one durable synthetic job and unchanged CO
 but its last automatic feed invocation refuses `APPLICATION_PREVIOUS_FEED_NOT_APPLIED`.
 The original artifact is retained. A pending, still-valid source-witnessed feed now produces an explicit
 pending observation without replacing it or extending expiry; publication resumes after worker ingest.
-Expired pending feeds still refuse. Local changed-boundary checks27 PASS; exact native CI follows.
+Expired pending feeds still refuse. Source95f9fe0f/native46323578218 passes85 cases, including real
+guarded support/IPC, nonempty undelivered job and automatic collectors with unchanged COMPLETE/process.
+Application arming and independent readback are now implemented as separate preparation components;
+they still require staged target software/runtime and are not a full installer. Focused69+4 PASS.
+Next native check extends the accepted nonempty state through a linked controller; real reboot remains open.
 No new clean-target install/reboot or installable package is claimed.
 
 **29 November / afterf678ee2c — installed support adapter under qualification.**

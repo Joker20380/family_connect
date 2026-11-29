@@ -5,6 +5,9 @@
 Current integration correction: reconcile a witnessed unconsumed feed without replacing it on every
 timer invocation; keep its original expiry and refuse expiry/drift. Then qualify installed driver/arming
 and independent readback. A successful pending observation is not proof of applied cursor/job progress.
+Native95f9fe0f now passes85 checks including actual applied cursor/job and successful automatic services.
+Continue with linked-controller nonempty state, then target software/bootstrap staging and package
+integration. Arming alone assumes staged runtime prerequisites and must not be advertised as installer.
 
 **Selected afterf678ee2c:** qualify the executable initial-history application adapter, then complete
 the existing-input driver/package and authorized clean-target install/ordinary-boot acceptance. First

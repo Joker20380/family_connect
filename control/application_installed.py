@@ -91,8 +91,8 @@ class Driver:
         created_spec(row,entry,self.api.get('/images/'+entry['spec']['Image']+'/json'))
         require(row['RestartCount'] == 0,'APPLICATION_CONTAINER_RESTARTED')
         actual = row['NetworkSettings']['Networks']
-        require(set(actual) == set(entry['networks']),'APPLICATION_CONTAINER_NETWORKS')
-        for network in entry['networks']:
+        require(set(actual) <= set(entry['networks']),'APPLICATION_CONTAINER_NETWORKS')
+        for network in actual:
             require(actual[network]['NetworkID'] == Bridges(self.contract['bridges']).inspect(self.api,network)['Id'],
                     'APPLICATION_NETWORK_IDENTITY')
         if not row['State']['Running']:
@@ -100,11 +100,18 @@ class Driver:
                     'APPLICATION_CONTAINER_STOPPED_AFTER_START')
             if not apply:
                 return None
+            for network in set(entry['networks'])-set(actual):
+                Bridges(self.contract['bridges']).inspect(self.api,network)
+                self.api.json('POST','/networks/'+network+'/connect',{'Container':row['Id'],'EndpointConfig':{}},200)
+            row = self.api.get('/containers/'+row['Id']+'/json')
+            created_spec(row,entry,self.api.get('/images/'+entry['spec']['Image']+'/json'))
+            require(set(row['NetworkSettings']['Networks']) == set(entry['networks']), 'APPLICATION_CONTAINER_NETWORKS')
             self.api.json('POST','/containers/'+row['Id']+'/start',expected=204)
             row = self.api.get('/containers/'+row['Id']+'/json')
             created_spec(row,entry,self.api.get('/images/'+entry['spec']['Image']+'/json'))
         require(row['State']['Running'] and not row['State'].get('Restarting') and not row['State'].get('Paused'),
                 'APPLICATION_CONTAINER_NOT_RUNNING')
+        require(set(row['NetworkSettings']['Networks']) == set(entry['networks']), 'APPLICATION_CONTAINER_NETWORKS')
         require(Path('/proc',str(row['State']['Pid']),'cgroup').read_text().strip() ==
                 '0::/fccold.slice/docker-'+row['Id']+'.scope','APPLICATION_CONTAINER_CGROUP')
         return dict(id=row['Id'],image=row['Image'],specification=hashlib.sha256(json.dumps(entry['spec'],sort_keys=True).encode()).hexdigest())

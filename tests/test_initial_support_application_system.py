@@ -134,3 +134,20 @@ def test_native_installed_first_bindings_ipc_feed_automatic_cycles_and_repeat(in
             for extension in ('.timer','.service'):
                 Path('/run/systemd/system',name+extension).unlink(missing_ok=True)
         command('systemctl','daemon-reload')
+    retained_history = controller.history(plan)
+    retained_data = backend.store(config,quiescent=False)
+    for role in ('support','mailbox'):
+        command('systemctl','stop',backend.unit(plan,role))
+    linked = controller.prepare(config,uuid.uuid4().hex,predecessor=plan['operation'])
+    assert linked['inputs'] == plan['inputs']
+    successor = backend.start_admission(linked['operation'])
+    assert successor['observed']['process'] != process
+    assert controller.history(plan) == retained_history
+    resumed = backend.store(config,quiescent=False)
+    assert resumed['records']['existing-proof'] == retained_data['records']['existing-proof']
+    assert resumed['notifications'][CURSOR] == retained_data['notifications'][CURSOR]
+    assert sorted(name for name in resumed['notifications'] if name.startswith(PREFIX)) == [PREFIX+'event:synthetic-payment-01']
+    assert controller.run(linked['operation']) == successor
+    observation(dict(case='installed-feed-linked-controller',operation=linked['operation'],
+        predecessor=plan['operation'],same_boot=True,ordinary_boot=False,durable_jobs=1,
+        original_anchors_preserved=True,prior_receipts_unchanged=True,full_installation_accepted=False))

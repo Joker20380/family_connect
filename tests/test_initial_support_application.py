@@ -7,6 +7,8 @@ import time
 import pytest
 
 from scripts.control_ha_initial_application import ApplicationSource
+from scripts.control_ha_initial_application import ApplicationSystem
+from scripts.control_ha_initial import digest, save
 from scripts.control_ha_initial_inputs import store as read_store
 from scripts import control_ha_initial_notifications as notifications
 from tests.test_initial_support_projections import existing, peer, document
@@ -107,3 +109,32 @@ def test_projection_capacity_rolls_at_existing_limit_without_losing_pins(applica
         assert original['pseudonym'] in observation(existing)['projections']['support-threads']
         source.verify(observation(existing),source.current_file(),active=True)
         assert source.audit()['epochs'] == 1
+
+
+@pytest.mark.parametrize('fault',[None,'witness-boot','runtime','persistent','resources','same-boot-loss'])
+def test_volatile_mapping_requires_current_boot_witness_and_keeps_permanent_pins(tmp_path,fault):
+    backend = object.__new__(ApplicationSystem)
+    backend.registry = tmp_path
+    backend.boot = lambda: 'current-boot'
+    backend.restoring = fault == 'same-boot-loss'
+    old = dict(dev=1,ino=2,uid=5,gid=5,mode=0o700)
+    new = dict(old,ino=3)
+    expected = dict(pins={'runtime':old,'gate':dict(dev=1,ino=4)},resources=['a','b'])
+    actual = deepcopy(expected)
+    actual['pins']['runtime'] = new
+    plan = dict(boot='current-boot' if fault == 'same-boot-loss' else 'old-boot',configuration={'runtime':'/run/fixture'})
+    witness = dict(boot='wrong' if fault == 'witness-boot' else 'current-boot',configuration=digest(plan['configuration']),
+                   original=old,current=new)
+    save(tmp_path/('runtime-'+digest(dict(boot=backend.boot(),configuration=plan['configuration']))+'.json'),witness)
+    if fault == 'runtime':
+        actual['pins']['runtime'] = dict(new,ino=9)
+    if fault == 'persistent':
+        actual['pins']['gate']['ino'] += 1
+    if fault == 'resources':
+        actual['resources'] = ['c','b']
+    if fault:
+        with pytest.raises(ValueError,match='APPLICATION_|INITIAL_'):
+            backend.mappings(plan,actual,expected)
+    else:
+        backend.mappings(plan,actual,expected)
+    assert expected['pins']['runtime'] == old
