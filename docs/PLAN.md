@@ -18,6 +18,7 @@ fresh host/guest capacity PASS; no VM was allocated for the reproduced source-le
 Python snapshot/RECORD/ELF verification is not a blanket proof of all unit/config/installer dependencies.
 The reader confines both metadata directories and executable link resolution to the acquired root;
 21 targeted dependency/image checks pass, without running a VM or changing accepted runtime code.
+Stdlib evidence must be a hashed member of that root, not an external existence check.
 Preserve dd50 runtime/source acceptance,177/3/174, all VM evidence and main. No new cleanup is queued.
 [Evidence and scope](releases/2026-11-29-fc-offline-payload.md#after4bed-dependency-materials-and-first-target-boundary).
 

@@ -138,6 +138,7 @@ def records(root, site):
             if not encoded:
                 require(path.name == 'RECORD' or path.suffix == '.pyc', 'RECORD_UNHASHED_CODE')
                 continue
+            require(target not in checked, 'RECORD_DUPLICATE_MEMBER')
             kind, expected = encoded.split('=', 1)
             raw = read_regular(actual)
             checked[target] = verify_record_member(raw, kind, expected, int(size), name)
@@ -196,14 +197,14 @@ def inspect(root):
             'ACCEPTED_DISTRIBUTIONS_CHANGED')
     configuration, links = resolve(root, '/opt/basic-python/pyvenv.cfg')
     require(not links, 'VENV_CONFIGURATION_LINK')
-    settings = dict(line.split(' = ', 1) for line in configuration.read_text().splitlines() if line)
+    settings = dict(line.split(' = ', 1) for line in read_regular(configuration, 16384).decode().splitlines() if line)
     require(settings.get('home') == '/usr/bin' and settings.get('include-system-site-packages') == 'false' and
             settings.get('version') == '3.14.4' and settings.get('executable') == '/usr/bin/python3.14',
             'VENV_CONFIGURATION')
     interpreter, chain = resolve(root, '/opt/basic-python/bin/python')
     require(interpreter == root / 'usr/bin/python3.14', 'VENV_INTERPRETER')
-    require((root/'usr/lib/python3.14/encodings/__init__.py').is_file() and
-            (root/'usr/lib/python3.14/os.py').is_file(), 'VENV_STDLIB')
+    require('/usr/lib/python3.14/encodings/__init__.py' in result['files'] and
+            '/usr/lib/python3.14/os.py' in result['files'], 'VENV_STDLIB')
     for name, value in result['shebangs'].items():
         if name.startswith('/opt/basic-python/bin/'):
             require(value.startswith('/opt/basic-python/bin/python') and len(value.split()) == 1, 'VENV_SHEBANG')

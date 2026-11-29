@@ -98,6 +98,11 @@ def test_record_snapshot_versions_and_shebang_member(tmp_path):
     record.write_text('module.py,sha256=' + digest + ',7\nexample-1.0.dist-info/RECORD,,\n')
     result = records(tmp_path, site)
     assert result[0]['name'] == 'example' and result[0]['version'] == '1.0'
+    original = record.read_text()
+    record.write_text(original + 'module.py,sha256=' + digest + ',7\n')
+    with pytest.raises(ValueError, match='RECORD_DUPLICATE_MEMBER'):
+        records(tmp_path, site)
+    record.write_text(original)
     (root / 'module.py').write_bytes(b'changed')
     with pytest.raises(ValueError, match='Runtime RECORD mismatch'):
         records(tmp_path, site)

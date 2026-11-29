@@ -47,7 +47,9 @@ tools, not implicit delivered/runtime dependencies. No apt/pip/download operatio
 link resolution, metadata/site symlink escape, bounded regular-file reads, malformed ELF edges and
 the existing selected-OCI corrupt/missing/ambiguous-blob checks. The metadata-parent link case prompted
 a narrow reader hardening after the first source checkpoint; it is not a change to accepted application
-code. No full runtime, native publisher, Android/B qualification or new large VM was manually repeated.
+code. Stdlib presence is checked against already hashed regular members, venv configuration uses the
+same bounded/no-follow reader, and duplicate RECORD rows refuse. No full runtime, native publisher,
+Android/B qualification or new large VM was manually repeated.
 
 ### Concrete installation boundary
 

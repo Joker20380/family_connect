@@ -18,7 +18,8 @@ its mailbox/bootstrap setup is fixture-specific. Copying old accepted-root/autho
 an alternative. A real first-target admission path over existing store/key inputs is still needed.
 No installer/apply, new VM, offline application acceptance or new ordinary boot is claimed. The dd50
 113.474s/169.632s acceptances remain unchanged.21 focused checks pass, including refusing metadata/site
-symlinks that could otherwise resolve outside the acquired root; exact-source CI is pending checkpoint.
+symlinks that could otherwise resolve outside the acquired root. Stdlib presence requires hashed regular
+members, not host-followed existence checks; duplicate RECORD rows refuse. Exact-source CI is pending.
 **Single NEXT:** implement and qualify first-target support admission with preserved existing business
 inputs, durable interruption semantics and independent mailbox acceptance; then complete the installer
 and the already-authorized package/offline-boot scenario. No further cleanup or production change.
