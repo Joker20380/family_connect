@@ -11,6 +11,8 @@ Use existing synthetic business inputs, never seed inside the installer. Product
 separate explicit prerequisite; local writer absence alone does not establish remote-owner fencing.
 No further cleanup or additional accepted-VM modification.33 focused checks pass; native and installed
 results are pending. The sections below retain the previous checkpoint's evidence, not an extra queue.
+First exact-source native run46300303695 refused the runner fixture parent ownership before effects;
+qualify the corrected `/run` fixture, retaining the original refusal and strict path check.
 
 **Selected iteration after4bed80c0 — dependency acquisition done; installer blocked at first authority.**
 Accepted dd50 guest Python/native material and selected FC image bytes are now available independently

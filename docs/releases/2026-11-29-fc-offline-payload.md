@@ -2,6 +2,14 @@
 
 ## Initial admission afterb3e37c1b
 
+First exact-source dc404d3c native run46300303695, job141463447361:12 model checks pass, all five native
+cases refuse `INITIAL_PATH_OWNER` in registry validation, before plan creation/start. Artifact15325349335
+is retained privately as `initial-support-afterb3e37c1b/dc404d3c-failure.zip`, SHA256
+`a10f5cb221e6a6996bd97b1cca8171a7230f010288b58333f86ab822264a1f88`.
+Fixture correction uses `/run` rather than the runner's `/opt` hierarchy; no ownership guard is weakened.
+The separate synthetic fixture also explicitly commits its sentinel transaction, rather than relying on
+SQLite close. Neither change mutates delivered worker/business code or the historical failed run.
+
 Implementation in progress, not package or installation acceptance. `control_ha_initial` uses a separate
 typed history with durable stage/start/authority/mailbox intents and immutable completions. A canonical
 root registry locks across different operation IDs and selects the current resources. No generic

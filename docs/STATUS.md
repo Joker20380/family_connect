@@ -11,6 +11,9 @@ No new VM allocation or cleanup. Current LinuxData mount/UUID matches;2114426470
 **Single NEXT:** qualify the installed initial-admission boundary, then complete the authorized package
 installer/contents/offline-boot scenario while its capacity gate passes. Accepted dd50 VM/runtime and
 old replacement/resume semantics remain unchanged. [Details](releases/2026-11-29-fc-offline-payload.md#initial-admission-afterb3e37c1b).
+First native source dc404d3c refuses `INITIAL_PATH_OWNER` before starting a worker on the runner's
+`/opt` fixture path. The corrected fixture uses protected `/run`, without loosening path guards, and
+explicitly commits its external nonempty sentinel before closing SQLite. Original failure is retained.
 
 **29 November / after4bed80c0 — accepted guest Python/native bytes acquired; installation gate remains open.**
 The accepted dd50 VM and clean Ubuntu base are read through private **read-only** NBD exports, without

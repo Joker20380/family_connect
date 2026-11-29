@@ -19,7 +19,7 @@ def target(monkeypatch):
     if os.geteuid()!=0 or os.environ.get('FC_INITIAL_SYSTEM_FIXTURE')!='1':
         pytest.skip('explicit isolated root/systemd qualification required')
     account=pwd.getpwnam('fc-initial-test')
-    root=Path('/opt')/('fc-initial-fixture-'+uuid.uuid4().hex)
+    root=Path('/run')/('fc-initial-fixture-'+uuid.uuid4().hex)
     root.mkdir(mode=0o755)
     source=root/'source'
     source.mkdir(mode=0o755)
@@ -45,7 +45,7 @@ def target(monkeypatch):
           'from messenger.store import Store;from messenger.relay import Spool;from control.capture_gate import initialize;'
           'import RNS;root=Path(sys.argv[2]);key=os.urandom(32);'
           'store=Store(root/"store",key,create=True);public=store.chat_identity().get_public_key().hex();'
-          'store._put("existing-proof",{"preserve":"nonempty-existing-business-data"});store.close();'
+          'store._put("existing-proof",{"preserve":"nonempty-existing-business-data"});store._db.commit();store.close();'
           '(root/"key").write_bytes(key);(root/"key").chmod(0o600);'
           '(root/"mailbox").mkdir(mode=0o700);(root/"mailbox/rns").mkdir(mode=0o700);'
           '(root/"mailbox/rns/config").write_bytes(b"[reticulum]\\nshare_instance = No\\nenable_transport = No\\n[logging]\\nloglevel = -1\\n[interfaces]\\n");'
