@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+**29 November / after81beeebb — projection transition correction under qualification.**
+The new read-only semantic boundary authenticates both encrypted projections in one SQLite read
+transaction. Non-projection rows retain exact ciphertext anchors and reject additions/deletions.
+A controller-owned, bounded publication history records accepted prior state before publishing the
+next source-bound snapshot; intermediate pins/revokes are not inferred from only the latest file.
+Linked preparation validates prior inputs and inherits original anchors. Final observation now checks
+state after IPC refresh; dynamic projection observations remain outside immutable COMPLETE.
+Local model/real-worker checks pass; expanded root/systemd CI and installed qualification are pending.
+Historical expected refusal and sealed evidence remain unchanged. No finished package or new VM claim.
+NEXT within this iteration: native projection qualification, then existing-input installer/package.
+
 **29 November / afterb3e37c1b — initial support component qualified in bounded cases; package blocked.**
 Source928ff4786ad1deec6dccadd7d87f7af5ab48eb97 adds typed initial history, cross-operation target/store/
 mailbox serialization, guarded systemd entry, atomic process-bound authority, closed-first mailbox and

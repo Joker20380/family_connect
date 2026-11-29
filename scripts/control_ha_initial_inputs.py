@@ -10,6 +10,8 @@ import stat
 import urllib.parse
 
 from scripts.control_ha_initial import require
+from scripts.control_ha_mailbox_startup import unique
+from scripts import control_ha_initial_projections as projections
 
 
 def node(path, uid, *, directory=False, private=True):
@@ -53,31 +55,40 @@ def store(directory, key_path, public, uid, *, quiescent=True):
                 fcntl.flock(descriptor,fcntl.LOCK_EX|fcntl.LOCK_NB)
             except BlockingIOError:
                 raise ValueError('INITIAL_EXISTING_WRITER') from None
-        require(not (root/'history.sqlite-wal').exists() and not (root/'history.sqlite-journal').exists(),
+        require(not (root/'history.sqlite-wal').exists() and
+                (not quiescent or not (root/'history.sqlite-journal').exists()),
                 'INITIAL_DATABASE_RECOVERY_REQUIRED')
         database=sqlite3.connect('file:'+urllib.parse.quote(str(root/'history.sqlite'),safe='/')+'?mode=ro',uri=True,timeout=1)
         cleanup.callback(database.close)
         database.execute('PRAGMA query_only=ON')
+        database.execute('BEGIN')
         require(database.execute('PRAGMA quick_check').fetchone()==('ok',),'INITIAL_DATABASE_CORRUPT')
         require(database.execute('SELECT count(*) FROM records').fetchone()[0]<=10000,'INITIAL_DATABASE_LIMIT')
         cipher=AESGCM(key)
         selected={}
         evidence={}
+        projection={}
         for name,sealed in database.execute('SELECT id,sealed FROM records ORDER BY id'):
             require(type(name) is str and len(name)<=512 and type(sealed) is bytes and len(sealed)<=256*1024,
                     'INITIAL_RECORD_SIZE')
             try:
-                value=json.loads(cipher.decrypt(sealed[:12],sealed[12:],b'fc-chat-v1:'+name.encode()))
+                value=json.loads(cipher.decrypt(sealed[:12],sealed[12:],b'fc-chat-v1:'+name.encode()),
+                                 object_pairs_hook=unique)
             except Exception:
                 raise ValueError('INITIAL_STORE_KEY_MISMATCH') from None
             if name in ('meta','identity'):
                 selected[name]=value
+            if name in projections.NAMES:
+                projection[name]=value
             evidence[name]=hashlib.sha256(sealed).hexdigest()
         require(selected.get('meta')=={'format':1} and type(selected.get('identity')) is str,
                 'INITIAL_IDENTITY_MISSING')
         identity=RNS.Identity.from_bytes(bytes.fromhex(selected['identity']))
         require(identity is not None and identity.get_public_key().hex()==public,'INITIAL_PUBLIC_MISMATCH')
-    return dict(pins=pins,records=evidence,public=public,key_sha256=hashlib.sha256(key).hexdigest())
+        projections.validate(projection,public)
+        require(node(root/'history.sqlite',uid)==pins['database'],'INITIAL_DATABASE_REPLACED')
+        database.rollback()
+    return dict(pins=pins,records=evidence,projections=projection,public=public,key_sha256=hashlib.sha256(key).hexdigest())
 
 
 def mailbox(directory, uid, *, quiescent=True):

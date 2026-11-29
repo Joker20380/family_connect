@@ -69,6 +69,7 @@ def target(monkeypatch):
                        uid=account.pw_uid,gid=account.pw_gid,store=str(data/'store'),key=str(data/'key'),public=public,
                        mailbox=str(data/'mailbox'),gate=str(data/'gate'),runtime=str(data/'runtime'),
                        snapshot=str(data/'runtime/snapshot.json'),control=str(control),
+                       projection_source=dict(kind='isolated-synthetic',identity=uuid.uuid4().hex),
                        custody=dict(scope='isolated-synthetic',public_sha256=hashlib.sha256(bytes.fromhex(public)).hexdigest()))
     backend=System(registry)
     controller=Initial(registry,backend)
@@ -199,33 +200,126 @@ def test_native_boot_entrypoint_repeat_keeps_process_and_complete(target):
                      history=controller.history(plan),ordinary_boot=False))
 
 
-def test_native_existing_projection_update_reproduces_readback_boundary(target):
+def seed_projections(target):
     controller,backend,configuration=target
     seed=('import sys,json;from pathlib import Path;sys.path.insert(0,sys.argv[1]);'
-          'from messenger.store import Store;import RNS,time;config=json.loads(sys.argv[2]);'
-          'store=Store(config["store"],Path(config["key"]).read_bytes(),create=False);'
+          'from provisioning.support_worker import SupportStore,SupportOwner;import RNS,time;config=json.loads(sys.argv[2]);'
+          'store=SupportStore(config["store"],Path(config["key"]).read_bytes(),create=False);'
           'peer=RNS.Identity.from_file(str(Path(config["mailbox"])/"relay.identity"));'
+          'devices=[dict(pseudonym="1"*64,device="2"*32,public=RNS.Identity().get_public_key().hex(),state="verified")];'
           'expiry=int(time.time())+110;'
-          'snapshot=dict(schema=1,sequence=1,expires_at=expiry,sender_public=config["public"],devices=[],node=dict('
+          'snapshot=dict(schema=1,sequence=1,expires_at=expiry,sender_public=config["public"],devices=devices,node=dict('
           'host="127.0.0.1",port=41990,public_key=peer.get_public_key().hex(),expires_at=expiry));'
-          'store._put("support-bindings",snapshot);store._put("support-threads",{});store._db.commit();store.close();'
-          'snapshot["sequence"]=2;path=Path(config["snapshot"]);path.write_text(json.dumps(snapshot));path.chmod(0o600)')
-    subprocess.run([configuration['python'],'-I','-B','-c',seed,configuration['source'],json.dumps(configuration)],
-                   check=True,user=configuration['uid'],group=configuration['gid'],timeout=10,capture_output=True)
+          'SupportOwner(store,config["public"]).update(snapshot);store.close();print(json.dumps(snapshot))')
+    raw=subprocess.check_output([configuration['python'],'-I','-B','-c',seed,configuration['source'],json.dumps(configuration)],
+                                user=configuration['uid'],group=configuration['gid'],timeout=10)
+    return json.loads(raw)
+
+
+def publish(target,plan,snapshot):
+    from scripts.control_ha_initial_projection_source import Source
+    from scripts.control_ha_initial_inputs import store
+    controller,backend,configuration=target
+    with Source(controller.registry,plan).locked() as source:
+        current=store(configuration['store'],configuration['key'],configuration['public'],configuration['uid'],quiescent=False)
+        source.synthetic(snapshot,current)
+
+
+def test_native_existing_projection_refresh_repeat_and_linked(target):
+    import RNS
+    from copy import deepcopy
+    from scripts.control_ha_initial_inputs import store
+    controller,backend,configuration=target
+    snapshot=seed_projections(target)
     operation=uuid.uuid4().hex
     plan=controller.prepare(configuration,operation)
-    with pytest.raises(ValueError,match='INITIAL_EXISTING_DATA_CHANGED'):
-        controller.run(operation)
-    from scripts.control_ha_initial_inputs import store
+    snapshot['sequence']=2
+    publish(target,plan,snapshot)
+    result=controller.run(operation)
+    process=backend.process(plan)
+    complete=(Path(plan['root'])/'complete.json').read_bytes()
     current=store(configuration['store'],configuration['key'],configuration['public'],configuration['uid'],quiescent=False)
     before=plan['inputs']['store']['records']
     changed=sorted(name for name,value in before.items() if current['records'].get(name)!=value)
     assert changed==['support-bindings','support-threads']
     assert current['records']['identity']==before['identity']
     assert current['records']['existing-proof']==before['existing-proof']
-    assert not (Path(plan['root'])/'complete.json').exists()
-    assert list(Path(plan['root']).glob('unknown-*.json'))
-    observation(dict(case='existing-projection-update',result='REPRODUCED_BLOCKER',operation=operation,
-                     reason='INITIAL_EXISTING_DATA_CHANGED',changed_records=changed,
-                     identity_and_business_proof_preserved=True,history=controller.history(plan),
-                     application_installation_accepted=False))
+    original=deepcopy(snapshot['devices'][0])
+    added=dict(pseudonym='3'*64,device='4'*32,public=RNS.Identity().get_public_key().hex(),state='verified')
+    updates=[[original,added],[original],[dict(original,state='revoked')],[original],
+             [dict(original,public=RNS.Identity().get_public_key().hex())],[original],
+             [dict(original,state='revoked')],[]]
+    for sequence,devices in enumerate(updates,3):
+        snapshot.update(sequence=sequence,devices=devices)
+        publish(target,plan,snapshot)
+        assert controller.run(operation)==result
+        assert backend.process(plan)==process
+        assert (Path(plan['root'])/'complete.json').read_bytes()==complete
+    final=store(configuration['store'],configuration['key'],configuration['public'],configuration['uid'],quiescent=False)
+    pins=final['projections']['support-threads']
+    assert pins[original['pseudonym']]['blocked']=='revoked'
+    assert pins[added['pseudonym']]['public']==added['public']
+    history=controller.history(plan)
+    for role in ('support','mailbox'):
+        subprocess.run(['systemctl','stop',backend.unit(plan,role)],check=True,timeout=15)
+    linked=controller.prepare(configuration,uuid.uuid4().hex,predecessor=operation)
+    assert linked['inputs']==plan['inputs']
+    controller.run(linked['operation'])
+    assert controller.history(plan)==history
+    observation(dict(case='existing-projection-refresh',result='PASS',operation=operation,linked=linked['operation'],
+                     changed_records=changed,nonempty_pins_preserved=True,sticky_blocks_and_reason_changes=True,
+                     complete_unchanged=True,history=history,application_installation_accepted=False))
+
+
+@pytest.mark.parametrize('fault',['business-change','business-delete','pin-delete','pin-change','unblock','unwitnessed'])
+def test_native_dead_predecessor_drift_not_accepted_as_new_baseline(target,fault):
+    controller,backend,configuration=target
+    snapshot=seed_projections(target)
+    snapshot['sequence']=2
+    snapshot['devices'][0]['state']='revoked'
+    plan=controller.prepare(configuration,uuid.uuid4().hex)
+    publish(target,plan,snapshot)
+    controller.run(plan['operation'])
+    history=controller.history(plan)
+    for role in ('support','mailbox'):
+        subprocess.run(['systemctl','stop',backend.unit(plan,role)],check=True,timeout=15)
+    code=('import sys,json;from pathlib import Path;sys.path.insert(0,sys.argv[1]);from messenger.store import Store;'
+          'config=json.loads(sys.argv[2]);fault=sys.argv[3];store=Store(config["store"],Path(config["key"]).read_bytes(),create=False);'
+          '\nwith store._lock,store._db:\n'
+          ' if fault=="business-change":store._put("existing-proof",{"changed":True})\n'
+          ' elif fault=="business-delete":store._db.execute("DELETE FROM records WHERE id=?",("existing-proof",))\n'
+          ' elif fault=="unwitnessed":\n'
+          '  value=store._get("support-bindings");value["sequence"]+=1;store._put("support-bindings",value)\n'
+          ' else:\n'
+          '  pins=store._get("support-threads");pin=pins["1"*64]\n'
+          '  if fault=="pin-delete":del pins["1"*64]\n'
+          '  elif fault=="pin-change":pin["device"]="5"*32\n'
+          '  else:pin["blocked"]=None\n'
+          '  store._put("support-threads",pins)\n'
+          'store.close()')
+    subprocess.run([configuration['python'],'-I','-B','-c',code,configuration['source'],json.dumps(configuration),fault],
+                   user=configuration['uid'],group=configuration['gid'],check=True,timeout=10)
+    successor=uuid.uuid4().hex
+    with pytest.raises(ValueError,match='INITIAL_EXISTING_DATA_CHANGED|INITIAL_PROJECTION_UNWITNESSED_CHANGE'):
+        controller.prepare(configuration,successor,predecessor=plan['operation'])
+    assert not (controller.registry/successor/'plan.json').exists()
+    assert controller.history(plan)==history
+
+
+def test_native_final_readback_covers_ipc_refresh(target,monkeypatch):
+    controller,backend,configuration=target
+    snapshot=seed_projections(target)
+    plan=controller.prepare(configuration,uuid.uuid4().hex)
+    snapshot['sequence']=2
+    publish(target,plan,snapshot)
+    controller.run(plan['operation'])
+    ready=backend.ready
+    def replaced(plan,process):
+        result=ready(plan,process)
+        snapshot['sequence']=999
+        path=Path(configuration['snapshot'])
+        path.write_text(json.dumps(snapshot))
+        return result
+    monkeypatch.setattr(backend,'ready',replaced)
+    with pytest.raises(ValueError,match='INITIAL_PROJECTION_SOURCE|INITIAL_PROJECTION_UNWITNESSED_CHANGE'):
+        controller.run(plan['operation'])

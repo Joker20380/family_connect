@@ -151,6 +151,8 @@ class Initial:
                 previous = self.backend.absence(prior)
                 require(previous['authority_unusable'] is True and previous['writers_absent'] is True and
                         previous['mailbox_closed_or_absent'] is True, 'INITIAL_PREDECESSOR_NOT_FENCED')
+                self.backend.validate(prior)
+                observed = prior['inputs']
                 previous = dict(previous, history=self.history(prior), plan_sha256=digest(prior))
             require(not root.exists() and not root.is_symlink(), 'INITIAL_PARTIAL_PREPARATION')
             root.mkdir(mode=0o700)

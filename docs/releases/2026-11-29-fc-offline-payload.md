@@ -1,5 +1,30 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+## Projection history correction after81beeebb
+
+The initial store reader now decrypts with record-ID authenticated data and reads records/projections
+inside one SQLite transaction. Only support-bindings/threads may change semantically; all other record
+IDs and ciphertext, key/public identity and mappings remain exact. Snapshot/schema/sender/node/expiry,
+sequence monotonicity and same-sequence equality are checked. The independent transition function is
+tested against the unchanged worker. Pins survive absent devices; verified does not clear a block;
+identity_changed/revoked reasons may change according to the worker's actual rules.
+
+A private target-bound publication journal retains the source binding and accepted prior state for each
+snapshot. A later publication cannot bypass an unobserved earlier transition. It retains intermediate
+pins/revokes even when the latest snapshot no longer lists them. Restricted-SSH collection uses the
+existing pinned collector; synthetic publication is explicitly fixture-only. History is bounded at256
+publications and refuses exhaustion; no automatic retention or new signing authority is introduced.
+Root-owned source history is evidence, not a claim that a large sequence proves provenance.
+
+Final observation validates after ready/notification IPC, with before/after snapshot identity checks
+under the publication lock. COMPLETE stays stable; projection observations are separate. Linked
+preparation validates the predecessor before publishing a plan and inherits its original input anchors.
+Historical expired data can be retained, but active published state must have its real unextended expiry.
+
+40 local model/real-worker checks pass;19 actual root/systemd cases require the isolated native job.
+They are not counted as local PASS. Native/package/ordinary-boot acceptance remains pending. The old
+88e76bc1 expected-refusal artifact remains in the sealed prior evidence index, untouched.
+
 ## Initial admission result and reproduced package blocker
 
 Continuation ofb3e37c1b; current implementation/test source

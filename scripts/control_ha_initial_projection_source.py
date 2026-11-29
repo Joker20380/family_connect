@@ -1,0 +1,128 @@
+"""Bounded, controller-owned publication/acceptance history for initial support."""
+from contextlib import contextmanager
+import hashlib
+import json
+import os
+from pathlib import Path
+import tempfile
+import time
+
+from scripts.control_ha_initial import digest, private, read, require, save, serialized
+from scripts import control_ha_initial_inputs as inputs
+from scripts import control_ha_initial_projections as semantic
+from scripts.control_ha_mailbox_startup import unique
+
+
+class Source:
+    def __init__(self, registry, plan):
+        self.plan = plan
+        self.config = plan['configuration']
+        self.root = Path(registry)/('projection-'+digest(plan['resources']))
+        self.binding = dict(target=digest(plan['resources']), source=plan['inputs']['projection_source'],
+                            software=digest(plan['inputs']['software']), anchor=digest(plan['inputs']['store']))
+
+    @contextmanager
+    def locked(self):
+        if not self.root.exists():
+            try:
+                self.root.mkdir(mode=0o700)
+            except FileExistsError:
+                pass
+        with serialized(self.root):
+            yield self
+
+    def publications(self):
+        paths = sorted(self.root.glob('publication-*.json'))
+        require(len(paths) <= 256, 'INITIAL_PROJECTION_HISTORY_LIMIT')
+        previous = None
+        result = []
+        for index, path in enumerate(paths):
+            record = read(path)
+            require(path.name == f'publication-{index:04d}.json' and set(record) ==
+                    {'schema', 'binding', 'previous', 'accepted_before', 'snapshot', 'collected_at'} and
+                    record['schema'] == 'fc-initial-projection-v1' and record['binding'] == self.binding and
+                    record['previous'] == previous, 'INITIAL_PROJECTION_SOURCE_HISTORY')
+            require(type(record['collected_at']) in (int, float), 'INITIAL_PROJECTION_SOURCE_TIME')
+            semantic.snapshot(record['snapshot'], self.config['public'], now=record['collected_at'])
+            previous = digest(record)
+            result.append(record)
+        return result
+
+    def current_file(self):
+        path = Path(self.config['snapshot'])
+        try:
+            pin = inputs.node(path, self.config['uid'], private=False)
+        except FileNotFoundError:
+            return None
+        require(pin['mode'] & 0o027 == 0, 'INITIAL_PROJECTION_FILE_MODE')
+        before = path.stat()
+        raw = inputs.raw(path, 512*1024)
+        after = path.stat()
+        identity = lambda info: (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+        require(identity(before) == identity(after), 'INITIAL_PROJECTION_FILE_CHANGED')
+        return dict(document=json.loads(raw, object_pairs_hook=unique), identity=identity(after),
+                    sha256=hashlib.sha256(raw).hexdigest())
+
+    def verify(self, current, file, *, active=False):
+        publications = self.publications()
+        anchor = self.plan['inputs']['store']['projections']
+        require(file is not None or not publications, 'INITIAL_PROJECTION_FILE_MISSING')
+        require(not active or file is not None or not current['projections'], 'INITIAL_PROJECTION_FILE_MISSING')
+        document = file['document'] if file is not None else None
+        expected = semantic.verify(anchor, current['projections'], publications, self.config['public'],
+                                   active=document, now=time.time() if active else None, require_applied=active)
+        if active:
+            save(self.root/('observation-'+digest(dict(operation=self.plan['operation'],
+                 state=current['projections'], source=publications))+'.json'),
+                 dict(schema='fc-initial-projection-observation-v1', binding=self.binding,
+                      operation=self.plan['operation'], publications_sha256=digest(publications),
+                      accepted=current['projections']))
+        return expected
+
+    def _publish(self, document, current):
+        semantic.snapshot(document, self.config['public'], now=time.time())
+        publications = self.publications()
+        retry = bool(publications and publications[-1]['snapshot'] == document)
+        expected = semantic.verify(self.plan['inputs']['store']['projections'], current['projections'], publications,
+                                   self.config['public'], require_applied=not retry)
+        if retry:
+            record = publications[-1]
+        else:
+            require(len(publications) < 256, 'INITIAL_PROJECTION_HISTORY_LIMIT')
+            semantic.advance(expected, document, self.config['public'])
+            record = dict(schema='fc-initial-projection-v1', binding=self.binding,
+                          previous=digest(publications[-1]) if publications else None,
+                          accepted_before=current['projections'], snapshot=document, collected_at=time.time())
+            save(self.root/f'publication-{len(publications):04d}.json', record)
+        descriptor, temporary = tempfile.mkstemp(prefix='.projection-', dir=Path(self.config['snapshot']).parent)
+        try:
+            with os.fdopen(descriptor, 'wb') as stream:
+                os.fchown(stream.fileno(), self.config['uid'], self.config['gid'])
+                os.fchmod(stream.fileno(), 0o600)
+                stream.write(json.dumps(record['snapshot'], separators=(',', ':')).encode())
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, self.config['snapshot'])
+            directory = os.open(Path(self.config['snapshot']).parent, os.O_DIRECTORY)
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
+        finally:
+            Path(temporary).unlink(missing_ok=True)
+
+    def synthetic(self, document, current):
+        require(os.environ.get('FC_INITIAL_SYSTEM_FIXTURE') == '1' and
+                self.config['projection_source']['kind'] == 'isolated-synthetic' and
+                self.config['custody']['scope'] == 'isolated-synthetic', 'INITIAL_SYNTHETIC_SOURCE_ONLY')
+        self._publish(document, current)
+
+    def collect(self, current):
+        from provisioning.support_bindings import collect
+        source = self.config['projection_source']
+        require(source['kind'] == 'restricted-ssh', 'INITIAL_COLLECTOR_SOURCE_REQUIRED')
+        with tempfile.TemporaryDirectory(prefix='collect-', dir=self.root) as temporary:
+            output = Path(temporary)/'snapshot.json'
+            collect(source['host'], Path(source['key']), Path(source['known_hosts']), output)
+            private(output)
+            self._publish(read(output), current)

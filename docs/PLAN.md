@@ -2,6 +2,15 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Active after81beeebb — qualify semantic projection history, then continue the authorized package path.**
+Implementation separates authenticated mutable projections from exact business anchors, records each
+source publication only after the preceding state is observed, and inherits anchors across linked plans.
+Complete repeats verify post-IPC state without changing completion bytes. The native matrix now includes
+nonempty pins, sticky blocks/reason changes, intermediate peers, and tampering before linked prepare.
+Native qualification is pending; source/model PASS alone does not close the selected installation gate.
+After it passes, continue dependency/unit integration, existing-input installer, independent directory
+verification and clean-target offline application/ordinary boot. No cleanup or production changes.
+
 **Active afterb3e37c1b — close reproduced initial-admission projection boundary, then offline installer.**
 Source928ff478: initial guarded process/UID/systemd, closed-first mailbox, response-loss reconciliation,
 typed same-boot continuation and boot-entrypoint repeat have native evidence. No full installer exists.

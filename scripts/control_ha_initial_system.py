@@ -14,6 +14,8 @@ import subprocess
 import time
 
 from scripts import control_ha_initial_inputs as inputs
+from scripts import control_ha_initial_projections as projections
+from scripts.control_ha_initial_projection_source import Source
 from scripts import control_ha_legacy_support as admission
 from scripts.control_ha_initial import Initial, SCHEMA, digest, private, read, require, save
 from scripts.control_ha_support_replace import CANDIDATE
@@ -83,10 +85,27 @@ class System:
 
     def preflight(self, configuration, *, quiescent=True):
         fields = {'schema','python','source','archive','uid','gid','store','key','public','mailbox',
-                  'gate','runtime','snapshot','control','custody'}
+                  'gate','runtime','snapshot','control','custody','projection_source'}
         require(type(configuration) is dict and set(configuration) == fields and configuration['schema'] == SCHEMA,
                 'INITIAL_CONFIGURATION')
         require(configuration['custody'].get('scope') == 'isolated-synthetic', 'OWNERSHIP_TRANSFER_PROOF_REQUIRED')
+        source_binding = configuration['projection_source']
+        require(type(source_binding) is dict, 'INITIAL_PROJECTION_SOURCE_CONFIGURATION')
+        if source_binding.get('kind') == 'isolated-synthetic':
+            require(os.environ.get('FC_INITIAL_SYSTEM_FIXTURE') == '1' and
+                    set(source_binding) == {'kind','identity'} and
+                    re.fullmatch('[0-9a-f]{32}',source_binding['identity']) is not None,
+                    'INITIAL_SYNTHETIC_SOURCE_ONLY')
+            source_binding = dict(source_binding)
+        else:
+            require(set(source_binding) == {'kind','host','key','known_hosts'} and
+                    source_binding['kind'] == 'restricted-ssh', 'INITIAL_PROJECTION_SOURCE_CONFIGURATION')
+            import ipaddress
+            require(str(ipaddress.IPv4Address(source_binding['host'])) == source_binding['host'],
+                    'INITIAL_COLLECTOR_HOST')
+            source_binding = dict(source_binding, files={name:dict(pin=inputs.node(source_binding[name],0),
+                sha256=hashlib.sha256(inputs.raw(source_binding[name],65536)).hexdigest())
+                for name in ('key','known_hosts')})
         marker = Path('/etc/fc-disposable-vm')
         fixture = os.environ.get('FC_INITIAL_SYSTEM_FIXTURE') == '1' and self.registry.parent.name.startswith('fc-initial-fixture-')
         require(fixture or marker.is_file() and marker.read_text().strip() == 'fc-cold-vm-20261128',
@@ -116,7 +135,7 @@ class System:
         require(software[str(Path(configuration['archive']).resolve())] == CANDIDATE,'INITIAL_ARCHIVE_BINDING')
         source = private(configuration['source'],directory=True)
         for directory in ('scripts','messenger','provisioning','control'):
-            for path in sorted((source/directory).glob('*.py')):
+            for path in sorted((source/directory).rglob('*.py')):
                 private(path)
                 software[str(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
         for needed in ('scripts/control_ha_support_entry.py','scripts/control_ha_initial_mailbox_server.py',
@@ -138,11 +157,21 @@ class System:
         resources = [digest(dict(role=role,dev=value['pins']['directory']['dev'],ino=value['pins']['directory']['ino']))
                      for role,value in (('store',store),('mailbox',mailbox))]
         return dict(custody=configuration['custody'],resources=resources,store=store,mailbox=mailbox,
-                    archive_sha256=CANDIDATE,software=software,pins=pins,pending=pending_files)
+                    archive_sha256=CANDIDATE,software=software,pins=pins,pending=pending_files,
+                    projection_source=source_binding)
 
-    def validate(self, plan):
+    def validate(self, plan, *, active=False):
+        with Source(self.registry,plan).locked() as source:
+            before = source.current_file()
+            actual = self._validate_inputs(plan)
+            after = source.current_file()
+            require(before == after,'INITIAL_PROJECTION_FILE_CHANGED')
+            source.verify(actual['store'],after,active=active)
+
+    def _validate_inputs(self, plan):
         actual = self.preflight(plan['configuration'],quiescent=False)
         expected = plan['inputs']
+        require(actual['projection_source'] == expected['projection_source'],'INITIAL_PROJECTION_SOURCE_CHANGED')
         require(actual['software'] == expected['software'],'INITIAL_SOFTWARE_CHANGED')
         require(actual['pins'] == expected['pins'] and actual['resources'] == expected['resources'], 'INITIAL_MAPPING_CHANGED')
         for role in ('store','mailbox'):
@@ -151,7 +180,11 @@ class System:
             if role == 'store':
                 records = retained.pop('records')
                 observed = current.pop('records')
-                require(all(observed.get(name) == value for name,value in records.items()),'INITIAL_EXISTING_DATA_CHANGED')
+                retained.pop('projections')
+                current.pop('projections')
+                require({name:value for name,value in observed.items() if name not in projections.NAMES} ==
+                        {name:value for name,value in records.items() if name not in projections.NAMES},
+                        'INITIAL_EXISTING_DATA_CHANGED')
             require(current == retained,'INITIAL_BUSINESS_IDENTITY_CHANGED')
         require(all(actual['pending'].get(name) == value for name,value in expected['pending'].items()),
                 'INITIAL_PENDING_EVIDENCE_CHANGED')
@@ -159,6 +192,13 @@ class System:
         if previous:
             history = Initial(self.registry,self).history(Initial(self.registry,self).plan(plan['predecessor_operation']))
             require(all(history.get(name) == value for name,value in previous['history'].items()),'INITIAL_HISTORY_CHANGED')
+        return actual
+
+    def refresh(self, plan):
+        Initial(self.registry,self).selected(plan)
+        with Source(self.registry,plan).locked() as source:
+            actual = self._validate_inputs(plan)
+            source.collect(actual['store'])
 
     def arguments(self, plan, role='support'):
         config = plan['configuration']
@@ -318,6 +358,8 @@ class System:
                 fence['old_links_excluded'],'INITIAL_OBSERVER_MAILBOX_NOT_NORMAL')
         Initial(self.registry,self).selected(plan)
         require(self.process(plan) == process,'INITIAL_OBSERVER_INTERVAL_CHANGED')
+        self.validate(plan,active=True)
+        require(self.process(plan) == process,'INITIAL_OBSERVER_INTERVAL_CHANGED')
         return dict(result='INITIAL_SUPPORT_READBACK',process=process,authority_sha256=digest(authority),
                     ticket_sha256=digest(request['ticket']),request_sha256=digest(request),capture_permitted=False)
 
@@ -328,13 +370,14 @@ class System:
             require(self.unit(prior,role) not in jobs,'INITIAL_OLD_JOB_PENDING')
         self.no_uid_writers(prior['configuration']['uid'])
         self.preflight(prior['configuration'])
+        self.validate(prior)
         return dict(authority_unusable=True,writers_absent=True,mailbox_closed_or_absent=True,
                     previous_boot=prior['boot'],current_boot=self.boot())
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=('prepare','run','observe','boot'))
+    parser.add_argument('action',choices=('prepare','run','observe','boot','refresh'))
     parser.add_argument('--registry',type=Path,required=True)
     parser.add_argument('--operation')
     parser.add_argument('--configuration',type=Path)
@@ -350,6 +393,10 @@ def main():
         result = dict(operation=result['operation'],plan_sha256=digest(result))
     elif args.action == 'run':
         result = controller.run(args.operation)
+    elif args.action == 'refresh':
+        plan = controller.plan(args.operation)
+        backend.refresh(plan)
+        result = dict(operation=plan['operation'],result='INITIAL_PROJECTION_PUBLISHED')
     else:
         plan = controller.plan(args.operation)
         controller.selected(plan)
