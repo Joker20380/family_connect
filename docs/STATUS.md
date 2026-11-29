@@ -10,6 +10,8 @@ state after IPC refresh; dynamic projection observations remain outside immutabl
 Local model/real-worker checks pass; expanded root/systemd CI and installed qualification are pending.
 Historical expected refusal and sealed evidence remain unchanged. No finished package or new VM claim.
 NEXT within this iteration: native projection qualification, then existing-input installer/package.
+First native sourceab800455 refuses before admission because projection_source metadata entered the
+path-only validator. The correction uses explicit path fields; the failed artifact is retained separately.
 
 **29 November / afterb3e37c1b — initial support component qualified in bounded cases; package blocked.**
 Source928ff4786ad1deec6dccadd7d87f7af5ab48eb97 adds typed initial history, cross-operation target/store/

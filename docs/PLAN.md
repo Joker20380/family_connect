@@ -8,6 +8,7 @@ source publication only after the preceding state is observed, and inherits anch
 Complete repeats verify post-IPC state without changing completion bytes. The native matrix now includes
 nonempty pins, sticky blocks/reason changes, intermediate peers, and tampering before linked prepare.
 Native qualification is pending; source/model PASS alone does not close the selected installation gate.
+The first native attempt's typed-metadata/path classification refusal is retained and narrowly corrected.
 After it passes, continue dependency/unit integration, existing-input installer, independent directory
 verification and clean-target offline application/ordinary boot. No cleanup or production changes.
 

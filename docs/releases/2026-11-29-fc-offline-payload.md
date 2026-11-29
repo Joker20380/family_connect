@@ -25,6 +25,12 @@ Historical expired data can be retained, but active published state must have it
 They are not counted as local PASS. Native/package/ordinary-boot acceptance remains pending. The old
 88e76bc1 expected-refusal artifact remains in the sealed prior evidence index, untouched.
 
+First changed-source native run46309756255 (ab800455) refuses INITIAL_CONFIGURATION_PATH before
+admission: the newly typed projection_source object was accidentally included in the generic path loop.
+Artifact15329432093 SHA256 f09c172c4050ac8547626aa8007b9325cc773bd24cceca0c33f6f2391e04fcd3
+is preserved. The correction enumerates actual path fields and tests typed metadata separately; no
+path guard is weakened. Collector refresh also holds the canonical operation lock while publishing.
+
 ## Initial admission result and reproduced package blocker
 
 Continuation ofb3e37c1b; current implementation/test source

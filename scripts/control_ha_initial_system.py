@@ -17,7 +17,7 @@ from scripts import control_ha_initial_inputs as inputs
 from scripts import control_ha_initial_projections as projections
 from scripts.control_ha_initial_projection_source import Source
 from scripts import control_ha_legacy_support as admission
-from scripts.control_ha_initial import Initial, SCHEMA, digest, private, read, require, save
+from scripts.control_ha_initial import Initial, SCHEMA, digest, private, read, require, save, serialized
 from scripts.control_ha_support_replace import CANDIDATE
 
 
@@ -27,6 +27,12 @@ def command(arguments, seconds=5):
     require(result.returncode == 0, 'INITIAL_SYSTEM_COMMAND_FAILED')
     require(len(result.stdout) <= 65536, 'INITIAL_SYSTEM_OUTPUT_LIMIT')
     return result.stdout
+
+
+def configuration_paths(configuration):
+    for name in ('python','source','archive','store','key','mailbox','gate','runtime','snapshot','control'):
+        require(type(configuration[name]) is str and re.fullmatch('/[A-Za-z0-9_./-]+',configuration[name]) and
+                '..' not in Path(configuration[name]).parts, 'INITIAL_CONFIGURATION_PATH')
 
 
 def rpc(endpoint, action, value=None):
@@ -124,9 +130,7 @@ class System:
         require(re.fullmatch('[0-9a-f]{128}',configuration['public']) is not None,'INITIAL_PUBLIC')
         require(configuration['custody'].get('public_sha256') == hashlib.sha256(bytes.fromhex(configuration['public'])).hexdigest(),
                 'INITIAL_CUSTODY_IDENTITY')
-        for name in fields - {'schema','uid','gid','public','custody'}:
-            require(type(configuration[name]) is str and re.fullmatch('/[A-Za-z0-9_./-]+',configuration[name]) and
-                    '..' not in Path(configuration[name]).parts, 'INITIAL_CONFIGURATION_PATH')
+        configuration_paths(configuration)
         software = {}
         for name in ('python','archive'):
             path = Path(configuration[name]).resolve(strict=True)
@@ -195,10 +199,11 @@ class System:
         return actual
 
     def refresh(self, plan):
-        Initial(self.registry,self).selected(plan)
-        with Source(self.registry,plan).locked() as source:
-            actual = self._validate_inputs(plan)
-            source.collect(actual['store'])
+        with serialized(self.registry):
+            Initial(self.registry,self).selected(plan)
+            with Source(self.registry,plan).locked() as source:
+                actual = self._validate_inputs(plan)
+                source.collect(actual['store'])
 
     def arguments(self, plan, role='support'):
         config = plan['configuration']

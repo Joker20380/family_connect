@@ -187,3 +187,14 @@ def test_source_journal_keeps_every_consumed_state_and_reconciles_publish(existi
         with pytest.raises(ValueError,match='SOURCE'):
             source.verify(observed(existing),source.current_file())
         assert digest(plan) == digest(deepcopy(plan))
+
+
+def test_projection_source_is_typed_metadata_not_a_path():
+    from scripts.control_ha_initial_system import configuration_paths
+    config = {name:'/existing/'+name for name in
+              ('python','source','archive','store','key','mailbox','gate','runtime','snapshot','control')}
+    config['projection_source'] = dict(kind='isolated-synthetic',identity='a'*32)
+    configuration_paths(config)
+    for invalid in ('relative','/escape/../key',{'not':'path'}):
+        with pytest.raises(ValueError,match='INITIAL_CONFIGURATION_PATH'):
+            configuration_paths(dict(config,key=invalid))
