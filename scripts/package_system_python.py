@@ -10,6 +10,13 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def verify_record_member(raw, mode, expected, size, name):
+    digest = base64.urlsafe_b64encode(hashlib.sha256(raw).digest()).decode().rstrip('=')
+    if mode != 'sha256' or digest != expected or len(raw) != size:
+        raise ValueError('Runtime RECORD mismatch: ' + str(name))
+    return hashlib.sha256(raw).hexdigest()
+
+
 def collect():
     entries, versions = {}, {}
     for lock in ('provisioning/requirements.lock', 'messenger/requirements.lock'):
@@ -31,9 +38,9 @@ def collect():
                     raise ValueError('Unhashed runtime member: ' + str(member))
                 path = Path(distribution.locate_file(member))
                 raw = path.read_bytes()
-                digest = base64.urlsafe_b64encode(hashlib.sha256(raw).digest()).decode().rstrip('=')
-                if path.is_symlink() or digest != member.hash.value or len(raw) != member.size:
+                if path.is_symlink():
                     raise ValueError('Runtime RECORD mismatch: ' + str(member))
+                verify_record_member(raw, member.hash.mode, member.hash.value, member.size, member)
                 key = 'vendor/' + str(member)
                 if key in entries and entries[key] != raw:
                     raise ValueError('Runtime member collision')

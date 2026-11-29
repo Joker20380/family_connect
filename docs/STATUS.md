@@ -1,5 +1,28 @@
 # Текущее состояние / Current state
 
+**29 November / after4bed80c0 — accepted guest Python/native bytes acquired; installation gate remains open.**
+The accepted dd50 VM and clean Ubuntu base are read through private **read-only** NBD exports, without
+booting either VM or replaying the guest journal. Python3.14.4, its venv configuration/link chain,
+stdlib/extensions and seven actual distributions are independently inspected after relocation outside
+the checkout.768 wheel RECORD members verify;86 ELF objects have a resolved native-library graph.
+The snapshot contains pycparser3.12, not the repository's broader provisioning lock3.0: no upgrade,
+substitution of host Python, or retrospective claim that the old environment satisfied that lock.
+The exact three-image OCI subset is now186859520 bytes, SHA256
+`fb5d1135f0db3156fe21ce1f43da9e20b85e20a8a54182fac89e12021149b7d9`.
+**These are dependency materials, not an installable directory package.** A controlled clean-target
+precondition probe of the pinned support replacement refuses `LEGACY_UNIT_STATE` before creating any
+output. The accepted mechanism requires a running, attested target predecessor; its cold-resume path
+requires that predecessor's admitted history. The clean base contains neither. The laboratory bootstrap
+is not promoted into an installer: it can create a store/key and synthetic preservation records, and
+its mailbox/bootstrap setup is fixture-specific. Copying old accepted-root/authority/PID bindings is not
+an alternative. A real first-target admission path over existing store/key inputs is still needed.
+No installer/apply, new VM, offline application acceptance or new ordinary boot is claimed. The dd50
+113.474s/169.632s acceptances remain unchanged. New tool tests pass; exact-source CI is pending checkpoint.
+**Single NEXT:** implement and qualify first-target support admission with preserved existing business
+inputs, durable interruption semantics and independent mailbox acceptance; then complete the installer
+and the already-authorized package/offline-boot scenario. No further cleanup or production change.
+[Precise boundary and dependency material evidence](releases/2026-11-29-fc-offline-payload.md#after4bed-dependency-materials-and-first-target-boundary).
+
 **29 November / LinuxData cleanup afterb09cb7d2 — completed,20GiB target met.**
 Six finite batches remove36137 exact files:90 Linux staging duplicates,408 native-library duplicates,
 11704 Go build-cache archives,23894 Gradle transform-cache files and41 files in two completed synthetic

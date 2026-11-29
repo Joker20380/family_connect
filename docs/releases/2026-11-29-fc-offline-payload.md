@@ -1,5 +1,84 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+## After4bed: dependency materials and first-target boundary
+
+Continuation of4bed80c01007c3102ac250dbf7238194a790620b. Accepted application/native source remains
+dd50f5377727172b6da5cd1bffef43b808ffceb4. **Not an installation/package acceptance.** No working service,
+Docker object, business mapping, historical receipt, accepted/failed VM or reservation was modified.
+No cleanup helper was rerun. No new guest VM, installer/apply, application acceptance or reboot ran.
+
+### Actual bytes, not host substitution
+
+Private material/evidence root:
+`/mnt/data/fc-lab-storage-20261129/results/offline-package-after4bed`.
+`verified-materials/runtime` holds a read-only acquisition from the accepted guest;
+`verified-materials/images.tar` holds the selected FC-only image closure. This directory deliberately
+has **no claim to be the finished installation payload**; live unit observations are acquisition
+evidence, not portable templates/authority. Source/component provenance is retained separately.
+
+The stopped accepted overlay is exported read-only, with its existing backing opened read-only.
+Ext4 is read without mounting/replay or running guest code. The clean base is inspected the same way.
+The initial FUSE mount refusal did not alter the disks; the subsequent NBD reader uses only read
+requests and checks the export's read-only flag. Inspection-tool dependencies are isolated acquisition
+tools, not implicit delivered/runtime dependencies. No apt/pip/download operation ran in a guest.
+
+- Interpreter is the guest's Python3.14.4, SHA256
+  `52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41`.
+  `pyvenv.cfg`, absolute/relative links and venv script shebangs resolve in the **virtual guest root**,
+  never against the owner's `/usr`. Stdlib/extension bytes are included in the acquisition.
+- Actual distributions: cffi2.1.1, cryptography46.0.7, lxmf1.1.1, pip25.1.1, pycparser3.12,
+  pyserial3.5 and rns1.5.1. All768 hashed RECORD members verify. The new snapshot version check is
+  explicit; it does not rewrite the broader repository provisioning lock or claim it matched before.
+-86 ELF objects have closed `PT_INTERP`/`DT_NEEDED` edges in the acquired root. Unsupported search
+  paths, wrong architecture, link escapes/loops and missing libraries refuse rather than using host
+  loader resolution. Acquired native shared-library bytes also match the clean base's bytes.
+- The root contains2826 regular files/274356610 bytes and143 links, including private unit/OS
+  inventory. These figures are acquisition totals, **not** final package size or runtime footprint.
+- Selected FC-only OCI export:186859520 bytes, SHA256
+  `fb5d1135f0db3156fe21ce1f43da9e20b85e20a8a54182fac89e12021149b7d9`.
+  The existing image verifier checks the unchanged three roots, selected manifests/config IDs,
+  layer digests and diff IDs. Root/config identities remain distinct. Non-amd64 closures are not
+  delivered/qualified; Engine import of this new reduced export has not yet been exercised.
+- `package_system_python.py` retains its locked-distribution collector; its RECORD byte check is
+  reused by the new non-executing snapshot reader. RECORD verification is kept separate from
+  interpreter, link, ELF/native and eventual installed-unit closure.
+
+### Concrete installation boundary
+
+`support-first-authority-refusal.private.json` binds a controlled negative probe to the real pinned
+baseline archive and candidate. The clean base is separately observed to have no FC `/opt` entries
+or FC systemd units. The probe models an inactive target service; **it is not claimed as a native
+systemd/VM execution result**. `control_ha_support_replace.prepare` refuses `LEGACY_UNIT_STATE` before
+creating its controller/participant/artifact; the existing synthetic sentinel is byte-preserved.
+
+The guarded replacement entry requires a running target worker and then binds its PID/start/source,
+legacy IPC and unit state. `control_ha_support_resume.prepare` instead starts from admitted predecessor
+history. Neither entry alone is an initial admission API accepting only a closed store/key and target
+configuration. `application_arm.py` only arms an already-populated lab. The fixture's
+`application_support.bootstrap` can initialize store/key/demo records and fixture mailbox state;
+shipping it as the missing installer would violate the existing-input contract.
+
+Consequently **no real installer has been delivered in this checkpoint**. The unresolved engineering
+row is first-target support admission: create target-bound authority/generation using existing data,
+with a durable interrupted/repeated bootstrap contract and independent mailbox acceptance, without
+copying old authority or weakening accepted replacement/resume guards. This is not missing disk space
+or a request for another global permission. Subsequent unit/config dependency closure must use that
+real bootstrap entrypoint; today's live drop-ins contain generated predecessor-specific paths and
+must not be copied as portable installation units.
+
+### Gates and next action
+
+Mount/UUID/ext4 and current capacity are checked before acquisition; no large VM disk is allocated.
+The previous3036676096/8388608000-byte screens remain capacity screens, including2GiB reserve once;
+they do not override the failed software/installer gate. Final measurements and exact-source CI are
+recorded by the successor checkpoint below. All prior dd50 runtime/native/VM receipts remain accepted
+in their original scope; no historical failure is explained or rewritten by this work.
+
+**NEXT:** implement and qualify the first-target support admission boundary above, then finish the
+existing-input installer and the one authorized clean-base offline install/ordinary-boot scenario.
+Directory payload completeness, independent full-package contents verification, actual offline use,
+production impact/installation, fleet kit/custody/state restore, HA-02 and onboarding remain open.
+
 **Capacity successor afterb09cb7d2:** the separately authorized cleanup is complete. LinuxData now has
 21630189568 bytes available: both3036676096-byte assembly/contents and8388608000-byte offline install/boot
 screens pass, leaving18593513472/13241581568 bytes. See the

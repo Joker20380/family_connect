@@ -2,6 +2,25 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Selected iteration after4bed80c0 — dependency acquisition done; installer blocked at first authority.**
+Accepted dd50 guest Python/native material and selected FC image bytes are now available independently
+of their original checkout/capsule locations. This is not complete package/installer acceptance.
+The exact unsupported state is a clean target with existing business inputs but **no live admitted
+support predecessor**: pinned `control_ha_support_replace.prepare` refuses `LEGACY_UNIT_STATE` before
+writing; cold resume instead requires an existing accepted replacement history. Do not weaken either
+guard, transplant an old process authority, or call the seed-capable laboratory bootstrap an installer.
+**Single NEXT:** close first-target support admission from existing store/key and explicit mailbox inputs,
+including durable intent/observation, repeat/interruption refusal and target-created authority/generation.
+Then finish real existing-input installation, portable directory assembly, independent contents/dependency
+verification and one clean-base offline install/application/ordinary-boot qualification. Missing inputs
+must fail before data mutation. The authorized VM scenario remains conditional on software/contents and
+fresh host/guest capacity PASS; no VM was allocated for the reproduced source-level precondition refusal.
+Python snapshot/RECORD/ELF verification is not a blanket proof of all unit/config/installer dependencies.
+Preserve dd50 runtime/source acceptance,177/3/174, all VM evidence and main. No new cleanup is queued.
+[Evidence and scope](releases/2026-11-29-fc-offline-payload.md#after4bed-dependency-materials-and-first-target-boundary).
+
+### Completed storage iteration
+
 **Selected iteration afterb09cb7d2 — expanded LinuxData cleanup completed.**
 Six exact batches delete36137 files, including only two proven completed synthetic AVDs;64 AVDs and
 all protected FC disks/reservations, sources, artifacts, failures and JNI recovery locators remain.
