@@ -2,6 +2,12 @@
 
 ## Tmpfs reader successor afterca6c2685 — source checkpoint
 
+Exact source41d0d1e1 native CI46264884252 passes8 real-tmpfs windows and18 fault observations. Local
+fixture stopped in create before observer execution: installed containerd image ID was a manifest digest,
+but the separately loaded overlay2 Engine resolves the config digest. The successor fixture verifies
+`manifest.json`'s config bytes and rootfs diff IDs, rather than assuming cross-store image-ID equality.
+It does not rebuild, retag or change a production image. Local failure/UNKNOWN and logs are retained.
+
 The pinned deployment has no explicit Healthcheck; its marker writer is `date +%s` after a successful
 empty synthetic queue cycle, every10 seconds. The unchanged `/tmp` tmpfs and read-only root are retained.
 The successor reads only `/proc/<exact-pid>/root/tmp/publisher-cycle`, checks container/run/spec bindings,

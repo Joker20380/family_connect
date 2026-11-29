@@ -1,6 +1,10 @@
 # Текущее состояние / Current state
 
 **29 November / tmpfs observer source checkpoint afterca6c2685, qualification pending.**
+Source41d0d1e1 exact Engine CI46264884252 passes all8 windows, both live readers and18 finite fault
+observations. Local native stopped before process creation: the installed containerd image store reports
+a manifest ID while the isolated overlay2 import exposes its config ID. The fixture now verifies the
+saved config bytes/rootfs layers and uses that exact imported identity; local refusal evidence is retained.
 The new fixed-path process-root observer replaces archive/cp for the pinned publisher's actual tmpfs.
 It checks process/container/boot/runtime/spec, mount and cycle advancement; changing samples are separate
 from the stable completion result. Independent readback takes its own observations. The actual VM driver

@@ -8,6 +8,7 @@ import signal
 import shlex
 import subprocess
 import sys
+import tarfile
 import threading
 import time
 import traceback
@@ -105,6 +106,16 @@ def main(args):
         subprocess.run(['docker', 'save', '-o', str(archive), IMAGE], check=True, timeout=60)
         subprocess.run(['docker', '-H', 'unix://' + str(runtime / 'engine.sock'), 'load', '-i', str(archive)],
                        check=True, timeout=60, stdout=subprocess.DEVNULL)
+        loaded = engine.json('GET', '/images/' + IMAGE + '/json')
+        with tarfile.open(archive) as saved:
+            manifests = json.load(saved.extractfile('manifest.json'))
+            selected, = [value for value in manifests if IMAGE in value['RepoTags']]
+            config_bytes = saved.extractfile(selected['Config']).read(131073)
+            assert len(config_bytes) <= 131072 and loaded['Id'] == 'sha256:' + hashlib.sha256(config_bytes).hexdigest()
+            assert loaded['RootFS']['Layers'] == json.loads(config_bytes)['rootfs']['diff_ids']
+        assert not loaded['Config'].get('Healthcheck'), 'NATIVE_EXISTING_HEALTHCHECK_UNEXPECTED'
+        (root / 'image-import.json').write_text(json.dumps(dict(manifest=IMAGE_SHA, source_id=source_image['Id'],
+            loaded_config_id=loaded['Id'], archive_sha256=hashlib.sha256(archive.read_bytes()).hexdigest())))
         bridges = []
         bridge_observations = []
         suffix = uuid.uuid4().hex[:8]
@@ -141,7 +152,7 @@ def main(args):
                 'if [ -e /data/pause ]; then touch /data/paused; else rm -f /data/paused; '
                 'date +%s > /tmp/publisher-cycle; fi; sleep 1; done')
             binding = contract(dict(name='fc-publisher-' + suffix + '-' + str(index),
-                networks=[value['Name'] for value in bridges], spec=dict(Image=source_image['Id'],
+                networks=[value['Name'] for value in bridges], spec=dict(Image=loaded['Id'],
                 Cmd=['sh', '-ec', program], HostConfig=dict(Binds=[str(data) + ':/data', str(configuration) + ':/config:ro'], CgroupParent=parent,
                     ReadonlyRootfs=True, Tmpfs={'/tmp': ''}, CapDrop=['ALL'], SecurityOpt=['no-new-privileges:true'],
                     RestartPolicy=dict(Name='no'), NetworkMode=bridges[0]['Name']))),

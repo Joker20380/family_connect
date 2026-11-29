@@ -3,6 +3,10 @@
 ## Current engineering priority / Текущий critical path
 
 Continuation afterca6c2685: fixed tmpfs observer + separate live independent reader and bounded callback
+diagnostics have exact41d0d1e1 native CI PASS. Requalify the narrow fixture image-store identity correction:
+manifest identity is not the imported config ID. Keep the local pre-process refusal, no production change.
+The adapter's protocol is unchanged by this fixture correction. Then complete storage/VM gates below.
+Earlier source-checkpoint state:
 diagnostics are implemented,85 focused checks pass. Qualification is not yet accepted: run exact Engine
 native fault/progression checks and source-bound CI, then the concrete full host/guest storage preflight;
 only on PASS proceed to a new interrupted/resumed operation, normal cycles and one ordinary boot.
