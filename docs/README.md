@@ -1,6 +1,6 @@
 # Documentation
 
-[LinuxData storage · 29 November: 7.385GB allocated cleanup, retained Java reference/evidence, exact unexecuted100–107 proposal and remaining VM capacity](releases/2026-11-29-build-storage.md).
+[LinuxData storage · 29 November: first7.385GB cleanup plus approved5.854GB beta100–107 batch completed; artifacts/evidence preserved,21.715GB free and VM capacity still insufficient](releases/2026-11-29-build-storage.md).
 
 [FC publisher · 29 November: finite operation-bound continuation candidate, original UNKNOWN retained; exact native and changed VM gates](releases/2026-11-29-publisher-resume.md).
 

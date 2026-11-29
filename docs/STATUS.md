@@ -1,5 +1,25 @@
 # Текущее состояние / Current state
 
+**29 November / approved beta100–107 cleanup afterc8c79473 — exact eight-tree batch completed.**
+Owner's explicit approval applies only to the eight previously listed intermediate trees,
+5854121984 allocated bytes. Fresh hashes/identities and consumers checked;8547 files/2937 empty
+directories removed. Independent reader verifies11523 retained files, including all8 final APKs,
+source inventories/configuration, receipts and reports. A newly detected historical search record
+lists two generated test-fixture copies as candidates, not accepted inputs; retained source pins
+match both exactly. The record, original scan refusal and explicit resolution are preserved.
+LinuxData available bytes15873933312→21714771968: net gain5840838656 after private evidence writes.
+Accessible build-tree allocation is now192322007040 bytes;564 EACCES remain UNKNOWN. Prior41-file
+evidence index/proposal unchanged.177 exact objects/3 healthy FC/174 inactive, config/mappings/StartedAt
+and restart counts unchanged. No VM/backing move, Docker mutation, production or application change.
+The eight-tree scope decision is fulfilled, not awaiting another approval. All other100+ trees,
+ambiguous builds, AVD/dependencies, failures/capsules and business/key storage remain protected.
+Conservative VM screen still lacks6273818624 bytes before separate offline export/packing and
+unqualified full-scenario growth. **Engineering NEXT stays tmpfs observer/independent reader and
+small native qualification**, not a large VM launch or more cleanup. No unchanged Android/B/VM rerun.
+[Executed scope, private evidence bindings and capacity](releases/2026-11-29-build-storage.md#approved-beta100107-cleanup-afterc8c79473).
+
+## Previous build-storage checkpoint
+
 **29 November / LinuxData build-storage cleanup afterd1e12b51 — actual additional space reclaimed.**
 Fresh `state-client-build` inventory confirms205561450496 accessible allocated bytes;564 EACCES remain
 UNKNOWN. A finite allowlist removes11513 files/1425 empty directories:2920185856 bytes of newly checked

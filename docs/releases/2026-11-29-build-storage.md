@@ -5,7 +5,73 @@ owner-selected destination; no other disk search or renewed destination question
 application source797fb8e9 remain unchanged. This task inventories build storage and performs a finite
 authorized cleanup, not publisher development, installation or a large VM run.
 
-## Actual allocation
+## Approved beta100–107 cleanup afterc8c79473
+
+Owner replied **«да»** to deletion of exactly the eight trees in the historical table below,
+5854121984 allocated bytes, retaining final APKs, sources and verification results. This is a new
+authorization/effect receipt; the original proposal still says unapproved and is not rewritten.
+The exact proposal SHA256 remains
+`40d7c79334cab43b4868b9836464c27b6bc47e9477cbf16a126fac7d9f925ef0`.
+
+Fresh verification matches every selected file/directory identity, size, allocation and file hash;
+retained APK/receipt/source/configuration bindings also match. Current Docker inspection and readable
+process descriptors find no active target consumer.73 stopped broad source mounts remain, not specific
+intermediate mounts.283 privileged process gaps remain UNKNOWN, not a full root audit.
+
+The bounded fresh pin scan reads277612 files:570 EACCES,17 special files and100 oversized files remain
+explicit limitations. It initially refuses on one newly detected relative-path reference in
+`fleet-bootstrap-2/exact-source-search.private.json`. Review establishes this is a historical search
+candidate list, not the selected `found` inputs. Its two references are generated unit-test resource
+copies of `control-selection-v1/two-gateways.envelope` and `control-awg31-v1/gateway-mismatch.envelope`.
+Both exactly match the retained version107 source-inventory hashes and retained source fixtures.
+The original search record, scan refusal and explicit resolution are preserved; no formal PASS is
+substituted into the old guard. The approved report is also archived at its c8c79473 bytes before this
+documentation update. No new input pin is discarded or historical source record edited.
+
+After the immediate content/consumer recheck and durable intent, only8547 exact allowlisted files and
+2937 empty directories are removed. Independent readback verifies11523 retained files, including all8
+final APKs, receipts, source inventories, configs and reports, plus the extra search/source references.
+All41 entries of the previous sealed evidence index are unchanged. No other100+ build, eight ambiguous
+candidate, AVD/dependency/capsule, VM/backing, business data, key or Docker object is removed.
+Fresh Docker readback confirms177 objects/3 healthy FC/174 inactive with unchanged IDs/images/config,
+normalized mappings/network bindings, StartedAt and restart counts. There is no production restart.
+
+| LinuxData measurement for this approved batch | Available bytes | Free inodes |
+| --- | ---: | ---: |
+| Before preparation |15873933312|19023200|
+| Immediately before deletion |15864602624|19023189|
+| Independent retained-file/Docker readback |21714776064|19034670|
+| Following capacity screen |21714771968|19034668|
+
+Deleted allocation is5854121984 bytes; net available-space gain is5840838656 bytes after private audit
+writes and ordinary filesystem activity. Accessible `state-client-build` allocation falls from
+198176129024 to192322007040 bytes. Fresh `du` still has564 EACCES; this remains a lower bound.
+
+| Placement including2GiB preparation reserve and64MiB allowance | Required bytes | Against21714771968 available |
+| --- | ---: | --- |
+| Accepted guest file alone |14899286016|Arithmetic fit;6815485952 bytes beyond reserve. Not moved.|
+| Entire accepted lab directory |17542516736|Arithmetic fit;4172255232 bytes beyond reserve. Not moved.|
+| Full failed backing file |27988541440|Missing6273769472 bytes.|
+| New fully allocated24GiB VM screen |27988590592|Missing6273818624 bytes; guard exit2, no launch.|
+
+The first two placements would consume the freed lab space, not qualify a new VM operation. No prior
+relocation is repeated. Full resume/normal/following-boot growth, temporary peak and additional offline
+payload/export/packing remain separate unqualified requirements. The old6.24GB cap is not substituted.
+
+New private evidence: `/mnt/data/fc-build-storage-beta100-107-20261129`, outside Git:
+- 21-entry sealed index SHA256`575f96ca4691814428e1ff23757c628b0db41a6937a9678a625c3a83e3672ec2`;
+- deletion completion SHA256`12d94448c8fc7ef3dc57b39a5e4aa43e01412fe74af5537065e4e7ccd50fe3a2`;
+- independent readback SHA256`fb9cd0b2900a17dcc027f388608e98f712706294231c2d113ff1bae8a3ceeba9`;
+- capacity/preservation summary SHA256`3bfd617be793e3673e2842c9e1a93a1a040deb71bde8f8c80c23c02e1b9204d3`.
+
+The exact eight-tree approval is fulfilled. It does not authorize more cleanup, application changes or
+a VM run. Source797fb8e9, main da94566a and accepted VM/B results remain unchanged. Checks are the finite
+fresh guard, exact pre/post file/consumer observations, independent readback/index and documentation
+checks; no unchanged Android/B/native/VM suite is repeated. Engineering NEXT remains the narrow
+publisher tmpfs observer and independent reader, followed by small native qualification. Full package,
+production impact/recovery packet, fleet/HA-02 and full-scenario storage acceptance stay open.
+
+## Historical allocation before the first batch
 
 The real tree is `/mnt/data/PycharmProjects/family_connect/state-client-build`, on the verified mounted
 LinuxData UUID, not a directory on `/`. A fresh non-following scan counts979782 accessible entries and
@@ -109,7 +175,10 @@ source/configuration records, pinned Java classes and non-archive cached test ou
 that every file in the separate100+ proposal is unchanged. No prune, whole-tree/cache deletion,
 Docker mutation, VM/backing change or key/vault operation occurs.
 
-## Exact100+ proposal — not executed
+## Historical100+ proposal before owner approval
+
+This section records the pre-approval state atc8c79473. Its exact eight-tree proposal is now approved
+and executed as documented above; it is not a second pending scope request.
 
 Actual APK metadata identifies40 remaining intermediate roots with version100+,29220089856 bytes.
 Of these,29 diagnostic0/118 roots under `mesh-core-runtime-20261105` account for21584023552 bytes.
@@ -143,7 +212,7 @@ permission-denied paths outside these fully readable target trees; no global abs
 Fresh drift/pin/consumer validation is still required immediately before any authorized deletion.
 No blanket100+ permission is assumed, and no current/ambiguous candidate is silently added.
 
-## Actual capacity after cleanup
+## Historical capacity after the first batch
 
 | Measurement on LinuxData | Available bytes |
 | --- | ---: |
@@ -177,7 +246,7 @@ If the exact eight-tree100+ proposal is approved, its allocation would raise ava
 screen, before offline packing. That is an estimate, not already reclaimed space or permission to
 remove the remaining diagnostic/failure storage. Destination remains LinuxData; no disk-choice request.
 
-## Preservation and checkpoint
+## First-batch preservation and checkpoint
 
 Independent Docker readback:177 exact objects,3 healthy FC,174 inactive; IDs/images/commands/config,
 normalized mappings/network bindings, StartedAt and restart counts unchanged. No production, common
