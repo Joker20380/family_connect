@@ -1,5 +1,26 @@
 # FC publisher continuation — 29 November 2026
 
+## Tmpfs reader successor afterca6c2685 — source checkpoint
+
+The pinned deployment has no explicit Healthcheck; its marker writer is `date +%s` after a successful
+empty synthetic queue cycle, every10 seconds. The unchanged `/tmp` tmpfs and read-only root are retained.
+The successor reads only `/proc/<exact-pid>/root/tmp/publisher-cycle`, checks container/run/spec bindings,
+pidfd/start ticks/cgroup, mount namespace/root identity and the tmpfs mount ID across each bounded read.
+Missing/empty or concurrently changing writes may be observed again within the original deadline;
+permissions, identity, symlink/type/size/format conflicts refuse specifically. A second advancing current
+sample is required. Dynamic samples use separate evidence files, never stable complete-receipt fields.
+Independent readback validates admission-created identity/spec/networks itself and takes fresh samples.
+Its original15-second bound and the adapter45-second bound are not increased.
+
+The actual `publisher_vm_driver.py` now retains a bounded diagnostic before exit, and the coordinator
+stores phase/operation/source/exit/category and allowlisted stderr codes without private configuration.
+Cleanup errors do not replace the first timeout. The old missing child exception remains UNKNOWN.
+85 focused checks pass locally. Native real-tmpfs qualification and exact-source CI remain pending;
+no new VM launched and no storage/normal/ordinary-boot PASS claimed by this source checkpoint.
+An initial local mock test exposed a diagnostic access to an absent mock `returncode`; the observation
+now uses optional status while preserving the exact original TimeoutExpired instance. No production
+code/spec/image, common daemon, business paths, keys, old operations or completed cleanup changed.
+
 Started from clean local/remote ede5b4295cf85325f64a4f799343ca1bd349eb82 on the existing feature
 worktree. Main da94566a stays unchanged. Cleanup/successor177/3/174 is complete and is not reopened.
 Production OWNER/FC/common Docker, vault, HA key and public B are not changed.

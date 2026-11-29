@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+**29 November / tmpfs observer source checkpoint afterca6c2685, qualification pending.**
+The new fixed-path process-root observer replaces archive/cp for the pinned publisher's actual tmpfs.
+It checks process/container/boot/runtime/spec, mount and cycle advancement; changing samples are separate
+from the stable completion result. Independent readback takes its own observations. The actual VM driver
+and application callback retain bounded sanitized primary diagnostics.85 focused tests pass locally;
+exact-source native/CI, full host+guest capacity preflight and new VM resume/normal/ordinary-boot acceptance
+are still pending. No historical failed operation is reopened. Cleanup is closed; LinuxData remains the
+new-operation destination. NEXT: qualify these readers on exact Engine29.1.3 before large VM allocation.
+
 **29 November / whole-LinuxData accounting and completed duplicate cleanup aftere1b7cfbb.**
 Finite root read-only accounting explains317719793664 allocated bytes; the filesystem has339452428288
 bytes usable capacity, not400GB. Before this cleanup `state-client-build` was221350166528 bytes:

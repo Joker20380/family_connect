@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import signal
+import shlex
 import subprocess
 import sys
 import threading
@@ -21,6 +22,8 @@ from control.capture_docker_domain import DomainAdmission
 from control.docker_cold import publish
 from control.publisher_lifecycle import contract
 from control.publisher_resume import Publisher
+from control.publisher_cycle import CycleReader
+from application_readback import independent_cycle
 
 
 class Delayed(DomainAdmission):
@@ -131,13 +134,16 @@ def main(args):
             configuration = case / 'configuration'
             configuration.mkdir()
             (configuration / 'synthetic').write_text('empty-queue-fixture')
-            program = ('from pathlib import Path;import time;'
+            startup = ('from pathlib import Path;'
                 'Path("/data/starts").open("a").write("start\\n");'
-                'Path("/data/interfaces").write_text(",".join(sorted(entry.name for entry in Path("/sys/class/net").iterdir())));'
-                'Path("/tmp/publisher-cycle").write_text("empty-synthetic-queue");time.sleep(300)')
+                'Path("/data/interfaces").write_text(",".join(sorted(entry.name for entry in Path("/sys/class/net").iterdir())))')
+            program = ('python -c ' + shlex.quote(startup) + '; while [ ! -e /data/exit ]; do '
+                'if [ -e /data/pause ]; then touch /data/paused; else rm -f /data/paused; '
+                'date +%s > /tmp/publisher-cycle; fi; sleep 1; done')
             binding = contract(dict(name='fc-publisher-' + suffix + '-' + str(index),
                 networks=[value['Name'] for value in bridges], spec=dict(Image=source_image['Id'],
-                Cmd=['python', '-c', program], HostConfig=dict(Binds=[str(data) + ':/data', str(configuration) + ':/config:ro'], CgroupParent=parent,
+                Cmd=['sh', '-ec', program], HostConfig=dict(Binds=[str(data) + ':/data', str(configuration) + ':/config:ro'], CgroupParent=parent,
+                    ReadonlyRootfs=True, Tmpfs={'/tmp': ''}, CapDrop=['ALL'], SecurityOpt=['no-new-privileges:true'],
                     RestartPolicy=dict(Name='no'), NetworkMode=bridges[0]['Name']))),
                 uuid.uuid4().hex, Path('/proc/sys/kernel/random/boot_id').read_text().strip(), str(root / 'data'))
             plugin_name = 'fc-publisher-' + uuid.uuid4().hex
@@ -155,9 +161,7 @@ def main(args):
             config.write_text(json.dumps({'authorization-plugins': [plugin_name]}))
             reload_configuration(daemon)
             def ready(row):
-                status, raw = engine.call('GET', '/containers/' + row['Id'] + '/archive?path=/tmp/publisher-cycle')
-                assert status in (200, 404)
-                return status == 200 and b'empty-synthetic-queue' in raw
+                return CycleReader(engine, binding, case)(row)
             def crash(current):
                 if current == point:
                     raise InterruptedError(point)
@@ -205,16 +209,42 @@ def main(args):
             assert (data / 'starts').read_text().splitlines() == ['start']
             assert (data / 'interfaces').read_text() == 'eth0,eth1,lo'
             assert set(row['NetworkSettings']['Networks']) == set(binding['networks'])
-            assert len(row['Mounts']) == 2 and {mount['Destination']: mount['RW'] for mount in row['Mounts']} == {'/data': True, '/config': False}
+            assert {mount['Destination']: mount['RW'] for mount in row['Mounts'] if mount['Type'] == 'bind'} == {'/data': True, '/config': False}
             assert Path('/proc/' + str(row['State']['Pid']) + '/cgroup').read_text().strip() == (
                 '0::/' + parent + '/docker-' + row['Id'] + '.scope')
             ledger = control.json('POST', '/fc-publisher', dict(action='read', binding=binding['binding']))
             assert len(ledger['effects']) == 3 and all(value['state'] == 'DONE' for value in ledger['effects'].values())
+            status, raw = engine.call('GET', '/containers/' + row['Id'] + '/archive?path=/tmp/publisher-cycle')
+            assert status == 404, 'NATIVE_TMPFS_ARCHIVE_REFUSAL'
+            copied = subprocess.run(['docker', '-H', 'unix://' + str(runtime / 'engine.sock'),
+                'cp', row['Id'] + ':/tmp/publisher-cycle', '-'], capture_output=True, timeout=5)
+            assert copied.returncode != 0 and b'Could not find' in copied.stderr, 'NATIVE_TMPFS_CP_REFUSAL'
+            responses = [json.loads(path.read_bytes()) for path in (case / 'journal').glob('publisher-*-response')]
+            assert independent_cycle(runtime / 'engine.sock', binding, case, row, responses)
+            if index == 0:
+                from publisher_cycle_native import qualify
+                qualify(engine, runtime / 'engine.sock', binding, case, row, responses)
+            assert engine.call('POST', '/containers/' + row['Id'] + '/exec', dict(Cmd=['true']))[0] == 403
+            after = control.json('POST', '/fc-publisher', dict(action='read', binding=binding['binding']))
+            assert after['effects'] == ledger['effects'], 'NATIVE_OBSERVER_MUTATED_EFFECTS'
             results.append(dict(point=point, id=row['Id'], binding=binding['binding'], started=first_started,
-                ledger=ledger, one_start=True, both_networks_at_first_start=True, empty_synthetic_queue=True))
+                ledger=ledger, one_start=True, both_networks_at_first_start=True, empty_synthetic_queue=True,
+                tmpfs_archive_status=status, tmpfs_cp_exit=copied.returncode, independent_cycle=True,
+                stable_result=accepted == repeated, no_observer_effects=True))
             (root / 'cases.json').write_text(json.dumps(results, indent=2))
+            if index == len(points) - 1:
+                (data / 'exit').touch()
+                wait(lambda: not engine.json('GET', '/containers/' + row['Id'] + '/json')['State']['Running'])
+                try:
+                    CycleReader(engine, binding, case)(row)
+                except ValueError as error:
+                    assert str(error) == 'PUBLISHER_CYCLE_PROCESS_STATE'
+                else:
+                    raise AssertionError('NATIVE_EXIT_FALSE_PASS')
         sources = ['control/capture_docker.py', 'control/capture_docker_domain.py', 'control/capture_docker_network.py',
-            'control/publisher_lifecycle.py', 'control/publisher_resume.py', __file__]
+            'control/publisher_lifecycle.py', 'control/publisher_resume.py', 'control/publisher_cycle.py',
+            'tests/fixtures/application_readback.py', 'tests/fixtures/application_runtime.py', __file__]
+        sources.append('tests/fixtures/publisher_cycle_native.py')
         receipt = dict(source=subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
             hashes={name: hashlib.sha256(Path(name).read_bytes()).hexdigest() for name in sources},
             cases=len(results), engine_sha256=DOCKER_SHA, exact_engine='29.1.3', full_vm_acceptance=False)

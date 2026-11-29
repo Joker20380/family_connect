@@ -2,16 +2,30 @@
 import argparse
 import hashlib
 import http.cookiejar
-import io
 import json
 import os
 from pathlib import Path
 import sqlite3
 import subprocess
-import tarfile
 import time
 import urllib.parse
 import urllib.request
+
+API_SOCKET = '/run/fc-boot2.sock'
+
+
+def independent_cycle(socket, binding, operation, row, responses, *, seconds=15):
+    from control.publisher_cycle import CycleReader
+    from control.publisher_lifecycle import created_spec, lifecycle
+    from docker_authz_checks import API
+    api = API(socket)
+    current = api.json('GET', '/containers/' + row['Id'] + '/json')
+    created = next(value['created'] for value in responses if value['effect'] == 'create')
+    created_spec(current, binding, api.json('GET', '/images/' + current['Image'] + '/json'))
+    networks = {name: api.json('GET', '/networks/' + name)['Id'] for name in binding['networks']}
+    assert lifecycle(current, binding, created, networks) == 'RUNNING_NOT_READY', 'READER_PUBLISHER_LIFECYCLE'
+    assert 0 < seconds <= 15, 'READER_PUBLISHER_DEADLINE'
+    return CycleReader(api, binding, operation, seconds=seconds)(current)
 
 
 def main():
@@ -66,17 +80,7 @@ def main():
             assert {value['effect'] for value in responses} == {'create', 'start', 'connect-' + next(name for name in binding['networks'] if name != binding['spec']['HostConfig']['NetworkMode'])}, 'READER_PUBLISHER_EFFECT_SET'
             assert next(value['created']['Id'] for value in responses if value['effect'] == 'create') == row['Id'], 'READER_PUBLISHER_CREATED_ID'
             containers[phase].update(started_at=row['State']['StartedAt'], operation=binding['operation'], runtime=binding['runtime'])
-            def cycle():
-                raw = subprocess.check_output([*docker, 'cp', entry['name'] + ':/tmp/publisher-cycle', '-'], timeout=5)
-                with tarfile.open(fileobj=io.BytesIO(raw)) as archive:
-                    member, = archive.getmembers()
-                    assert member.isfile() and member.size <= 32, 'READER_PUBLISHER_MARKER'
-                    return int(archive.extractfile(member).read())
-            first = cycle()
-            deadline = time.monotonic() + 15
-            while cycle() <= first:
-                assert time.monotonic() < deadline, 'READER_PUBLISHER_CYCLE'
-                time.sleep(.5)
+            independent_cycle(API_SOCKET, binding, operation, row, responses)
             containers[phase]['independent_cycle'] = True
     seed = json.loads(Path('/var/lib/fc-boot2-vm/seed-intent.json').read_bytes())['token']
     assert run(*docker, 'exec', 'boot-postgres', 'psql', '-p', str(deployment.get('postgres_port', 15433)), '-U', 'postgres', '-Atc',

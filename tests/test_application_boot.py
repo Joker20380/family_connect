@@ -101,6 +101,39 @@ def assert_child_terminated(child):
     assert status.rsplit(') ', 1)[1].split()[0] == 'Z'
 
 
+def test_callback_diagnostic_preserves_code_not_private_stderr():
+    arguments = [sys.executable, '-c', 'import sys;sys.stderr.write("password=private-value\\nPUBLISHER_CYCLE_PERMISSION\\n");sys.exit(7)']
+    with pytest.raises(ValueError, match='APPLICATION_CALLBACK_EXIT_7') as raised:
+        application.invoke(arguments, 2)
+    assert raised.value.diagnostic['exit_status'] == 7
+    assert raised.value.diagnostic['stderr'] == 'PUBLISHER_CYCLE_PERMISSION'
+    assert 'private-value' not in json.dumps(raised.value.diagnostic)
+
+
+def test_callback_cleanup_does_not_replace_timeout(monkeypatch):
+    initial = subprocess.TimeoutExpired(['synthetic'], 1, stderr=b'PUBLISHER_CYCLE_FORMAT')
+    class Process:
+        pid = 123
+        returncode = None
+        calls = 0
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+        def communicate(self, timeout):
+            self.calls += 1
+            if self.calls == 1:
+                raise initial
+            raise OSError('synthetic cleanup failure')
+    monkeypatch.setattr(application.subprocess, 'Popen', lambda *args, **kwargs: Process())
+    monkeypatch.setattr(application.os, 'killpg', lambda *args: None)
+    with pytest.raises(subprocess.TimeoutExpired) as raised:
+        application.invoke(['synthetic'], 1)
+    assert raised.value is initial
+    assert initial.diagnostic['cleanup_errors'] == ['OSError']
+    assert initial.diagnostic['stderr'] == 'PUBLISHER_CYCLE_FORMAT'
+
+
 def test_callback_deadline_kills_process_group_and_keeps_first_timeout(tmp_path):
     child_pid = tmp_path / 'child-pid'
     program = ('import subprocess,sys,time;from pathlib import Path;'

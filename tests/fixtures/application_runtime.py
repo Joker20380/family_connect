@@ -121,11 +121,9 @@ def phase(action, name, operation, *, publisher_crash=lambda point: None):
     common = dict(phase=name, boot=Path('/proc/sys/kernel/random/boot_id').read_text().strip(), capture_lease=None)
     plan = json.loads((operation / 'plan.json').read_bytes())
     if name == 'publisher' and 'publisher' in plan:
+        from control.publisher_cycle import CycleReader
         from control.publisher_resume import Publisher
-        def ready(row):
-            status, raw = api.call('GET', '/containers/' + row['Id'] + '/archive?path=/tmp/publisher-cycle')
-            assert status in (200, 404), 'PUBLISHER_CYCLE_OBSERVATION_FAILED'
-            return status == 200 and len(raw) > 0
+        ready = CycleReader(api, plan['publisher'], operation)
         publisher = Publisher(api, API(plan['plugin_socket']), plan['publisher'], ready, crash=publisher_crash)
         if action == 'resume':
             return publisher.resume(operation)

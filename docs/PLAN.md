@@ -2,6 +2,12 @@
 
 ## Current engineering priority / Текущий critical path
 
+Continuation afterca6c2685: fixed tmpfs observer + separate live independent reader and bounded callback
+diagnostics are implemented,85 focused checks pass. Qualification is not yet accepted: run exact Engine
+native fault/progression checks and source-bound CI, then the concrete full host/guest storage preflight;
+only on PASS proceed to a new interrupted/resumed operation, normal cycles and one ordinary boot.
+Do not reopen cleanup, alter historical receipts or substitute prior host-network acceptance.
+
 Current source797fb8e9: operation-bound publisher fencing and create/connect/start have exact native
 8-window PASS and a fresh two-bridge VM effect proof:4 accepted receipts byte-preserved, PG/console/
 support unchanged and exactly one publisher/one start. The concrete open row is **publisher readiness

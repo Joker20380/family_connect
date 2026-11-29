@@ -1,11 +1,14 @@
 """Bounded application phases under one fresh-runtime operation; no inherited capture lease."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
 import signal
+import re
 import subprocess
 import time
+import uuid
 
 from control.docker_boot import selected
 from control.docker_cold import Transition, boot, digest, publish
@@ -15,19 +18,38 @@ from control.capture_native import require
 PHASES = ('images', 'postgres', 'support', 'console', 'publisher', 'normal')
 
 
+def safe_diagnostic(error, errors=b'', status=None):
+    errors = errors.encode() if isinstance(errors, str) else errors or b''
+    codes = re.findall(rb'\b(?:PUBLISHER|APPLICATION|LAB)_[A-Z][A-Z0-9_]{1,100}\b', errors[:131072])
+    return dict(error_type=type(error).__name__, exit_status=status,
+                stderr='\n'.join(code.decode() for code in codes[:16])[:2048],
+                stderr_bytes=len(errors), stderr_sha256=hashlib.sha256(errors).hexdigest())
+
+
 def invoke(arguments, seconds):
     with subprocess.Popen(arguments, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE, start_new_session=True) as process:
         try:
             output, errors = process.communicate(timeout=seconds)
-        except BaseException:
+        except BaseException as primary:
+            cleanup_errors = []
             try:
                 os.killpg(process.pid, signal.SIGKILL)
             except ProcessLookupError:
                 pass
-            process.communicate(timeout=5)
+            except OSError as cleanup:
+                cleanup_errors.append(type(cleanup).__name__)
+            try:
+                process.communicate(timeout=5)
+            except Exception as cleanup:
+                cleanup_errors.append(type(cleanup).__name__)
+            primary.diagnostic = dict(safe_diagnostic(primary, getattr(primary, 'stderr', b''), getattr(process, 'returncode', None)),
+                                      cleanup_errors=cleanup_errors)
             raise
-        require(process.returncode == 0, 'APPLICATION_CALLBACK_EXIT_' + str(process.returncode))
+        if process.returncode:
+            error = ValueError('APPLICATION_CALLBACK_EXIT_' + str(process.returncode))
+            error.diagnostic = safe_diagnostic(error, errors, process.returncode)
+            raise error
         require(len(output) <= 131072 and len(errors) <= 131072, 'APPLICATION_CALLBACK_SIZE')
         return json.loads(output)
 
@@ -59,7 +81,17 @@ def run(root, manifest, *, call=invoke):
         require(digest(manifest) == identity['manifest_sha256'], 'APPLICATION_MANIFEST_CHANGED')
         require(all(digest(filename) == expected for filename, expected in spec['sources'].items()),
                 'APPLICATION_SOURCE_CHANGED')
-        result = call(arguments, seconds)
+        try:
+            result = call(arguments, seconds)
+        except Exception as error:
+            diagnostic = dict(operation=operation.name, phase=arguments[-2], action=arguments[-3],
+                sources=spec['sources'], manifest_sha256=identity['manifest_sha256'],
+                **getattr(error, 'diagnostic', safe_diagnostic(error)))
+            try:
+                publish(operation / ('callback-diagnostic-' + uuid.uuid4().hex + '.json'), diagnostic)
+            except Exception as evidence_error:
+                error.add_note('Diagnostic receipt failed: ' + type(evidence_error).__name__)
+            raise
         require(digest(manifest) == identity['manifest_sha256'] and
                 all(digest(filename) == expected for filename, expected in spec['sources'].items()),
                 'APPLICATION_INTERVAL_CHANGED')

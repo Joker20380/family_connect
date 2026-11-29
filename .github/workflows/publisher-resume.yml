@@ -18,7 +18,7 @@ jobs:
           python-version: '3.14'
       - run: python -m pip install -r control/requirements.lock -r device_identity/requirements.lock
       - name: Focused protocol checks
-        run: python -m pytest -q tests/test_publisher_resume.py tests/test_application_boot.py tests/test_capture_docker_network.py --junitxml="$RUNNER_TEMP/publisher-unit.xml"
+        run: python -m pytest -q tests/test_publisher_cycle.py tests/test_publisher_resume.py tests/test_application_boot.py tests/test_application_runtime_fixture.py tests/test_capture_docker_network.py --junitxml="$RUNNER_TEMP/publisher-unit.xml"
       - name: Exact isolated Engine dependencies
         shell: bash
         run: |
@@ -51,6 +51,15 @@ jobs:
           cases = json.loads((root / 'cases.json').read_text())
           assert len({case['id'] for case in cases}) == 8
           assert all(case['one_start'] and case['both_networks_at_first_start'] for case in cases)
+          assert all(case['tmpfs_archive_status'] == 404 and case['tmpfs_cp_exit'] != 0 and
+              case['independent_cycle'] and case['stable_result'] and case['no_observer_effects'] for case in cases)
+          faults = json.loads((root / 'case-0/cycle-faults.json').read_bytes())
+          assert len(faults) == 18 and {entry['reader'] for entry in faults} == {'adapter', 'independent'}
+          for case in cases:
+              samples = [json.loads(path.read_bytes()) for path in root.glob('case-*/publisher-cycle-*.json')
+                  if json.loads(path.read_bytes())['container'] == case['id']]
+              assert len(samples) >= 3 and all(sample['samples'][1]['marker']['value'] >
+                  sample['samples'][0]['marker']['value'] for sample in samples)
           assert json.loads((root / 'cleanup.json').read_text()) == dict(primary=None, errors=[], own_processes_exited=True)
           PY
       - name: Retain successful or failed observations
@@ -66,4 +75,6 @@ jobs:
             ${{ runner.temp }}/fc-publisher-native-ci/*.log
             ${{ runner.temp }}/fc-publisher-native-ci/case-*/journal/*
             ${{ runner.temp }}/fc-publisher-native-ci/case-*/data/*
+            ${{ runner.temp }}/fc-publisher-native-ci/case-*/publisher-cycle-*.json
+            ${{ runner.temp }}/fc-publisher-native-ci/case-*/cycle-faults.json
           if-no-files-found: error
