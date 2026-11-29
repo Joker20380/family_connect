@@ -56,12 +56,17 @@ Artifact15286956501 is preserved (SHA256 ea4cffa78f84f540949f4be5fe9fd19986f2f38
 The isolated fixture adds exact synthetic response-shape diagnostics before changing protocol checks;
 no response is marked DONE from a guessed field or a generic pending count.
 Diagnostic native46203571390/a48aeaa2 preserves artifact15287040520 (SHA256
-8695b3126dc2363c1ce4e4fff9d5456c083518fcac77b320be7d8b32d93576cf). Exact Engine AuthZRes supplies
-request identity and ResponseHeaders, but neither ResponseStatusCode nor ResponseBody. The successor
+8695b3126dc2363c1ce4e4fff9d5456c083518fcac77b320be7d8b32d93576cf). For network connect, Engine AuthZRes supplies
+request identity and ResponseHeaders, but neither ResponseStatusCode nor ResponseBody. Create/start
+do supply status in the successor observation. The successor
 keeps missing status unknown rather than manufacturing HTTP success: a matching response boundary
 must also independently read back the exact created specification, connected endpoint or first start.
 A missing/mismatched effect remains UNKNOWN.100 focused checks pass in8.185s, including this real
 response shape and a matched response with no effect; native qualification of the change is pending.
+Native46204097305/e43fed34 confirms create/connect receipts but refuses the start response's full
+identity/spec comparison. Artifact15286083882 (SHA256
+5aa88efc94c208e893edbacb28365e566a5349842cd7ff28e8e0278c3bb4ec7f) is retained. The ledger now retains
+the observed immutable projection for exact before/after diagnosis; no drift exception is guessed.
 
 ## Capacity and remaining package boundary
 

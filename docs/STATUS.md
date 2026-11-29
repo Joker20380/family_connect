@@ -14,8 +14,10 @@ start. The generic Transition.step rule remains unchanged; only the pinned publi
 original artifact retained, fixture now records/pins only Engine-expanded empty IPAM defaults.
 Successor native reaches create but refuses a response-hook KeyError; exact synthetic shape diagnostics
 are added, with the refusal/artifact retained. No native PASS or VM run is claimed yet.
-Diagnostic native46203571390 proves Engine omits response status/body. The successor requires the
+Diagnostic native46203571390 proves connect omits response status/body. The successor requires the
 matched response boundary plus exact effect inspection, never a guessed status;100 focused checks pass.
+Native46204097305 confirms create/connect but retains start identity/spec refusal; exact projection
+diagnostics precede any relaxation or acceptance.
 Exact Engine29.1.3 successor CI and a capacity-qualified new VM operation
 are still required. No installation/package/VM acceptance follows from source preparation.
 **Single NEXT: qualify the finite protocol on exact Engine, then changed isolated VM resume/next boot.**

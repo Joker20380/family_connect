@@ -182,6 +182,7 @@ class PublisherAdmission:
             require(status is None or status == expected, 'PUBLISHER_RESPONSE_STATUS_UNKNOWN')
             identifier = self.created['Id'] if self.created else self.binding['name']
             row = self.engine.get('/containers/' + identifier + '/json')
+            completed['observation'] = immutable(row)
             if accepted['effect'] == 'create':
                 created_spec(row, self.binding, self.engine.get('/images/' + self.binding['spec']['Image'] + '/json'))
                 created = immutable(row)
