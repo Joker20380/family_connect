@@ -2,15 +2,30 @@
 
 ## Current engineering priority / Текущий critical path
 
-**Selected iteration afterd53f0acf:** qualify the explicit45s independent observation window with15s
-freshness,10s/remainder I/O and an absolute55s application budget within the existing60s SSH envelope.
-Prechecks consume the same deadline. Run phase-controlled real-tmpfs6/9s-work-plus-sleep10 cases and
-stalled negatives on the exact small Engine, retain fast fencing regressions and exact-source CI.
-Then prepare one concrete fresh VM-capacity plan only. No VM launch, cleanup or publisher-spec change.
-Prior operationadbf4a0a remains coordinator/normal complete but independently refused; no next boot or
-successful end-to-end budget. The earlier NEXT below is the history leading to this selected correction.
+**Selected iteration afterd53f0acf — completed source/native boundary:** dd50f537 has114 focused PASS,
+local and CI exact Engine29.1.3 controlled16/19s adverse-phase PASS for both readers,45s stalled refusal,
+eight fast fencing cases and18 fault observations. All five exact-source workflows are SUCCESS, with
+the first Docker admission failure retained separately from its one successful failed-job retry.
+Contract:45s observation including prechecks,15s freshness,10s/remainder I/O,55s absolute application
+budget inside60s SSH. Independent evidence readers verify source, artifacts and stable effects/results.
+No new VM, storage cleanup or production-spec change occurs in this iteration. Prior operationadbf4a0a
+remains coordinator/normal complete but independently refused; no next boot or successful recovery budget.
 
-**Current NEXT after the new source69ab2345 VM attempt:** resolve independent cycle observation of the
+**Single NEXT:** execute the one new isolated VM scenario after the documented current capacity gate:
+new operation → deterministic interruption/replacement → independent application acceptance/normal →
+one ordinary boot with two new runtime generations. Proposed dependent5GiB capped overlay uses the
+unchanged read-only pinned backing, not another independent full disk. Its budget is7583301632 bytes
+including2GiB preparation reserve and64MiB outside allowance; measured LinuxData free6938431488 leaves
+**644870144 bytes missing**. No launch until a fresh mount/UUID/free-space check passes without touching
+protected reservations. Guest arithmetic5641080832 available versus5100273664 required passes; this is
+not a measured two-generation peak. Enforce per-generation/cap/reserve stop criteria and preserve any
+refusal. Source capsule and detailed plan/readback are saved; no large disk exists for this plan.
+No cleanup or VM launch is authorized by this completed iteration. The next full acceptance still needs
+four unchanged receipts, single effects, independent normal/boot checks and a successful application
+budget. Offline package, production installation, HA-02, custody/fleet restore and onboarding stay open.
+Earlier NEXT labels below describe historical checkpoints, not additional concurrent tasks.
+
+**Historical NEXT after the source69ab2345 VM attempt:** resolve independent cycle observation of the
 unchanged publisher command: real cycles are16–19s, while the separate reader's existing window is15s.
 Retain the concrete refusal and model adverse cycle phase deterministically. No timeout inflation,
 marker/spec change or repeated dispatch is accepted. Same-boot effects, all4 earlier receipts and

@@ -1,19 +1,30 @@
 # Текущее состояние / Current state
 
-**29 November / explicit cadence/deadline correction afterd53f0acf — source checkpoint.**
-Independent observation is now explicitly45s, including its identity prechecks, matching the adapter's
-existing finite window. Second-sample freshness remains15s. One absolute55s application deadline covers
-all checks inside the unchanged60s SSH envelope; cycle/precheck/I/O waits consume the remainder, never
-renew it. Individual publisher I/O (including each two-inspect sample) is capped at10s or the remainder.
-Success and refusal samples/timing/contracts are separate evidence, not immutable completion fields.
-Focused virtual-time cases cover16/19s adverse phase, old15s refusal, freshness, stalls/late updates,
-truncation, timestamp regression and I/O composition. Exact-source native/CI qualification is pending.
-The existing eight fast fencing cases stay fast; only one synthetic fixture adds controlled6/9s work
-plus sleep10 and a stalled cycle. Production spec/image/sleep and all old evidence remain unchanged.
-No new VM, cleanup or full application PASS. NEXT for this iteration: exact Engine cadence acceptance
-and source-bound CI, then one explicit next-VM storage plan without launching it.
+**29 November / cadence/deadline source/native acceptance — dd50f537.**
+Independent observation explicitly uses45s, including identity prechecks, clipped to one absolute55s
+application deadline within the unchanged60s SSH envelope. Freshness remains15s; publisher I/O and the
+whole two-inspect sample use at most10s or the remainder. No poll/sample renews the deadline. Dynamic
+timing/failure evidence remains outside immutable completion fields.114 focused checks PASS.
+Exact Engine29.1.3 local/native CI qualify both actual tmpfs readers in controlled adverse phase:
+6s work + sleep10 progresses in16.03s;9s + sleep10 in19.01–19.04s; the stalled cycle refuses at45s
+with `PUBLISHER_CYCLE_NOT_ADVANCING_DEADLINE`. Eight fast fencing cases and18 fault observations remain
+strict; complete results, single effects, StartedAt/restart counts and exec denial are preserved.
+Exact-source CI is5/5 SUCCESS: phase046273784728, Linux46273784792, readiness46273784735,
+publisher46273784771, Docker admission46273784747. Docker admission's first failed-job artifact is
+retained; only that job was retried unchanged. Its original child exception remains unestablished.
+Separate readers verify native and full-suite artifacts. Private finite evidence:155 files/7736536 bytes,
+index SHA256`b893598f8a260f45959fa0a63958b8938fe4ac1a86bb3552e6b247e41fe2e2a5`.
+Production remains177/3 healthy/174 inactive with IDs/config/mappings/StartedAt unchanged. No new VM,
+storage cleanup, publisher-spec change or production intervention. Oldadbf4a0a independent acceptance
+still fails; no following boot or successful end-to-end budget is established.
+**Single NEXT:** the documented new-operation interruption/resume → independent acceptance/normal →
+ordinary-boot scenario, only after its fresh capacity gate passes. One dependent read-only-backing plan
+reserves5GiB overlay +2GiB preparation reserve +64MiB host ancillary =7583301632 bytes. Preflight sees
+6938431488 free, deficit644870144 bytes; guest arithmetic passes, two-generation peak remains unmeasured.
+No disk was created. This is a bounded future test plan, not a full offline package/fleet/HA-02 acceptance.
+[Qualification, immutable evidence and exact VM plan](releases/2026-11-29-publisher-resume.md).
 
-**29 November / real tmpfs observers qualified; new VM independent-cycle timing refusal.**
+**Historical checkpoint / real tmpfs observers qualified; VM independent-cycle timing refusal.**
 Application source69ab2345 passes local exact Engine29.1.3 and native CI46265173809:8 windows,
 18 fault observations, archive/cp refusal on real tmpfs, fresh advancing process-root samples and stable
 completion results. New operationadbf4a0a5dfff8be9a49f9ae84188708 preserves all4 earlier receipts,

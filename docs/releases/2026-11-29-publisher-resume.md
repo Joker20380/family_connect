@@ -1,9 +1,10 @@
 # FC publisher continuation — 29 November 2026
 
-## Explicit observation contract successor afterd53f0acf
+## Accepted source/native observation contract — dd50f537
 
 The owner authorizes correction of the phase-dependent15s observation window, not hidden extension
-or a change to the production publisher. The selected candidate separates these bounds:
+or a change to the production publisher. Source`dd50f5377727172b6da5cd1bffef43b808ffceb4`
+separates these bounds; this is source/native acceptance, not a new VM/application PASS:
 
 | Bound | Contract |
 | --- | --- |
@@ -27,7 +28,124 @@ samples and concrete refusal. Immutable operation result fields remain unchanged
 survive a diagnostic-write error. The old adbf4a0a coordinator/normal completion, four preserved
 receipts and single publisher effects remain separate from its failed independent acceptance.
 Its source pins, absence of failed.json, unattempted following boot and unknown successful end-to-end
-budget are not changed by this successor. Native cadence/CI acceptance and next-VM plan are pending.
+budget are not changed by this successor. Diagnostic advancement never changes that failed acceptance.
+
+### Focused and real Engine acceptance
+
+114 focused tests PASS, including virtual16/19s cycles starting immediately after, midway through and
+just before an update. The old15s window reproducibly refuses the adverse phase; the explicit45s window
+accepts progression. Separate cases retain15s freshness, stalls, updates after the global deadline,
+truncate/write, regression/invalid timestamps, late I/O and precheck time charged to the same budget.
+One late blocking result cannot become PASS. Primary diagnostic failures are preserved.
+
+The local exact Engine29.1.3 fixture completes in175.006913s. This is fixture duration, not application
+recovery time. A synthetic command-like6/9s operation writes the numerical marker only after completion,
+then sleep10. A host-visible synchronization marker starts both reader processes within0.5s of the
+same observed update; each independently reads that first marker and the next marker from actual tmpfs.
+This is controlled adverse phase, not a random sleep or delayed formal timer. No production publisher
+command, image, mounts, Healthcheck or sleep changes. The queue is empty and synthetic.
+
+| Exact scenario | Local adapter / independent | Native CI adapter / independent | Result |
+| --- | --- | --- | --- |
+|6s work + sleep10 |16.033 /16.032s |16.029 /16.029s | Two fresh advancing samples, PASS |
+|9s work + sleep10 |19.013 /19.012s |19.040 /19.040s | Two fresh advancing samples, PASS |
+|9s mode, next update withheld |45.009 /45.009s |45.002 /45.002s | Both refuse `PUBLISHER_CYCLE_NOT_ADVANCING_DEADLINE` |
+
+Eight accelerated lifecycle/fencing cases remain bounded protocol checks, not cadence maximum claims.
+Eighteen fault observations, archive404/cp refusal on the same real tmpfs process, stable complete
+results after subsequent cycles, unchanged StartedAt/zero restarts, single create/connect/start and
+arbitrary-exec denial remain verified. Separate readers check local and CI evidence, distinct observer
+PIDs, phase markers, source hashes, samples and cleanup. No native workflow timeout was increased.
+
+### Exact-source CI and preservation
+
+All on`dd50f5377727172b6da5cd1bffef43b808ffceb4`:
+
+| Workflow | Run | Result / retained artifact |
+| --- | --- | --- |
+| phase0 |46273784728 | SUCCESS; full-suite15315886966 |
+| Linux control preview |46273784792 | SUCCESS; full-suite15315534384 |
+| Readiness wire contract |46273784735 | SUCCESS; not a full Android/B rerun |
+| Publisher finite resume |46273784771 | SUCCESS;15315661152 |
+| Docker executor admission |46273784747 | SUCCESS after one failed-job retry;15315766305 |
+
+The first Docker admission job141380322618 failed with a retained `CalledProcessError` after preparation
+of that separate synthetic domain fixture. Artifact15315770074 and available log remain; the exact child
+exception is not established from them. Do not label it a proven unrelated/flaky defect. Only the failed
+job was retried on unchanged source; original failure is not replaced by the successful retry.
+
+Retained artifact SHA256:
+
+- Native15315661152:`d6d3f28447aaf9b918ea161e67a5328af45fcf4f4ac702e76fc39c280063f216`.
+- phase015315886966:`d40644443a2c06a3dc09c1fbc5c8e6f4e0349af308246a50a3cbcfe4bdbb7b88`.
+- Linux15315534384:`9f959fc2344818d70c5020a98b895b8254951db64275921a893a74e511887515`.
+- Original admission failure15315770074:`b5ac5cdca8f9056acd9008b6b6075bf5a86ef63d3eb6d1ff87e4dd96fb0b38c0`.
+- Admission retry15315766305:`bcf787f38593c1ce0e95f05309c48274207be1c98816cce4312121daeb27d34d`.
+
+Separate full-suite readers verify source, completed pipeline, coverage, empty failure/error IDs and
+successful standard11004/root258/snapshot31498/native314368 contexts. Private evidence root:
+`/mnt/data/fc-lab-storage-20261129/results/publisher-cadence-20261129`.
+Finite index155 files/7736536 bytes SHA256
+`b893598f8a260f45959fa0a63958b8938fe4ac1a86bb3552e6b247e41fe2e2a5`, independent reader SHA256
+`749e75767cf196c4344c833da673d037b973a5444d2d1af85fc5d81b142ffad2`.
+This index covers selected receipts/source capsule/artifacts and prior index links, not full runtime
+stores, VM payloads, coherent data capture or backup. No prior operation/source/receipt is repinned.
+
+Production before/after is exactly177 objects/3 healthy active FC/174 inactive, with IDs, full config,
+normalized mappings, StartedAt and restart counts unchanged. Only the fixture's two unused DOWN bridges
+were torn down after exact creation ID/MAC/ifindex/no-ports/common-consumer checks; no storage cleanup,
+production network/container change, reboot or migration. Vault, HA key and public B remain untouched.
+
+### One next-operation storage plan — not launched
+
+The finite plan is`next-vm-plan.private.json`, SHA256
+`511f2b773ac4ee81abb5b3d8d80636dd8724cfdc895e92a8906411873b5001da`, with separate readback.
+Target is`/mnt/data/fc-lab-storage-20261129/operations/publisher-cadence-dd50f537`; it does not yet exist.
+Mount guard remains LinuxData ext4 UUID`555f6113-dfe5-4df8-9ce4-7ea92be8c1b3` via`next-lab.env`.
+
+One explicitly dependent QCOW2 overlay uses the unchanged absolute read-only backing
+`/home/joker/.cache/fc-only-package-vm-20261128/guest.qcow2`, freshly rehashed as
+`289b6313a84b51a91067c182a667c2f4b751e421fb13934434c78846653df375`, with unchanged dev/inode/mtime.
+Both backing nodes must be read-only in QMP. It is not an autonomous transferable disk; a transfer
+requires the full chain and dependencies. Existing accepted/failed disks and reservations stay intact.
+
+| Next-operation capacity | Bytes / basis |
+| --- | --- |
+| Two new runtime generations |4294967296;2GiB each versus one measured1734574080-byte generation |
+| Other changed guest blocks |536870912; source below8MiB, synthetic persistent state, logs/ext4 journal and metadata |
+| QCOW allocation/rounding margin |536870912 |
+| Bounded overlay reservation |5368709120;5GiB, not the old3.75GiB cap |
+| Host preparation reserve |2147483648; not business-storage reserve |
+| Additional outside-host allowance |67108864; seed and bounded evidence/logs |
+| Host total |7583301632 |
+| Measured LinuxData available after source capsule |6938431488; **preflight FAIL, deficit644870144** |
+| Frozen guest available / required |5641080832 /5100273664; arithmetic PASS |
+
+Guest arithmetic is tied to this exact rehashed backing and its saved superblock, not a different guest
+snapshot. It budgets two2GiB generations,256MiB other guest growth and512MiB guest reserve. The host's
+512MiB changed-block allowance is more conservative than net guest growth, not extra guest free space.
+The two-generation peak is still unmeasured; this is a conservative capped test proposal, not a proven
+global growth maximum. Full keep-size reservation, actual allocated-block verification, existing QEMU
+RLIMIT_FSIZE=cap/RLIMIT_CORE=0, per-generation allowance checks and retained failure on ENOSPC/EFBIG are
+mandatory. No cap/reserve may be silently relaxed to launch. A fresh mount/free/inode check must pass.
+
+The106-file exact-source capsule is already saved and verified against Git objects, reused in place;
+existing image/runtime archives are not counted again as new host copies. No offline export/packing
+is part of this scenario or claimed covered. Evidence sealing leaves6938419200 bytes free; plan-time
+space is a dated observation, not a reservation or future launch authorization. No new large disk/VM
+is created and no cleanup/AVD/reservation reclamation is attempted in this iteration.
+
+**Single NEXT:** after capacity is available, use this new operation/source/home/coordinator to verify
+first four phases → deterministic publisher interruption → replacement → independent acceptance and
+normal automatic cycles → one ordinary reboot with new runtime/support/operation and preserved data.
+Require four byte-identical receipts, no repeated effects, single publisher, proper boot identities,
+IPC/login/pages/timers and no excluded-object enrollment/capture-lease inheritance. Measure end-to-end
+application recovery only after that complete acceptance; no such successful budget exists yet.
+Full offline package, production impact/installation, encrypted fleet kit, independent custody,
+linked resume, source-host-free restore, HA-02 and onboarding remain separate open gates.
+
+The mandatory end result remains: «Подготовил VPS → указал IP, доступ и роли → запустил ввод →
+получил проверенный активный узел».
 
 ## New tmpfs VM result — source69ab2345
 
