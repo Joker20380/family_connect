@@ -1,5 +1,7 @@
 # Documentation
 
+[LinuxData storage · 29 November: 7.385GB allocated cleanup, retained Java reference/evidence, exact unexecuted100–107 proposal and remaining VM capacity](releases/2026-11-29-build-storage.md).
+
 [FC publisher · 29 November: finite operation-bound continuation candidate, original UNKNOWN retained; exact native and changed VM gates](releases/2026-11-29-publisher-resume.md).
 
 [OWNER shared-runtime · 29 November: local MicroTrader cleanup complete, exact177/3/174 successor verified; exact391756f0 CI5/5 SUCCESS, independent two-bridge VM retains publisher intent/effect UNKNOWN](releases/2026-11-28-owner-shared-runtime-contract.md#two-bridge-continuation-afterca5db16d).

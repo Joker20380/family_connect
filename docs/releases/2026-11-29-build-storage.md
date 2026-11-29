@@ -1,0 +1,202 @@
+# LinuxData build storage — 29 November 2026
+
+Continuation fromd1e12b515cbf44a6264c2cb7caac991df07071eb. LinuxData, ext4, `/mnt/data` is the
+owner-selected destination; no other disk search or renewed destination question. Main da94566a and
+application source797fb8e9 remain unchanged. This task inventories build storage and performs a finite
+authorized cleanup, not publisher development, installation or a large VM run.
+
+## Actual allocation
+
+The real tree is `/mnt/data/PycharmProjects/family_connect/state-client-build`, on the verified mounted
+LinuxData UUID, not a directory on `/`. A fresh non-following scan counts979782 accessible entries and
+205561450496 allocated bytes, deduplicating160 hardlink aliases.564 EACCES observations remain UNKNOWN;
+this is an accessible lower bound, not an assertion that protected directories are empty. Nothing is
+built or executed from the inspected projects to obtain this inventory.
+
+The following non-overlapping layout/content categories explain that lower bound. They classify
+storage, not deletion authority; suffix-based source/report groups do not prove provenance by name.
+
+| Content category | Allocated bytes before cleanup |
+| --- | ---: |
+| Generated/intermediate output layouts |52139008000|
+| Final APK and other installer/binary artifacts |24789114880|
+| Capsules, archives and disk images |67535925248|
+| Dependency/tool layouts |18443390976|
+| Go build-cache format, including protected/unselected caches |4847706112|
+| Other cache layouts requiring separate provenance |1151819776|
+| Source/configuration file types |2776698880|
+| Reports, receipts and data file types |7612469248|
+| Other unclassified contents, preserved |25390190592|
+| Directory allocation and symlink/special metadata |875126784|
+| **Accessible total** |**205561450496**|
+
+Largest top-level consumers before this cleanup:
+
+| Build/lab directory under `state-client-build` | Allocated bytes |
+| --- | ---: |
+| `field65-export16` |58764496896|
+| `mesh-core-runtime-20261105` |45074333696|
+| `mesh-renewal-integration-20261105` |8053792768|
+| `bootstrap-pre-hello-correlation-1` |3937439744|
+| `android81-20261103` |3334410240|
+| `fleet-bootstrap-2` |3300757504|
+
+Important overlapping descriptive subsets, **not additional totals**:39 AVD roots occupy55084072960
+accessible allocated bytes; the frozen `field65-export16/diag-source-freeze-1/resume-tools` tree
+occupies17114644480. SDK/NDK/AVD, frozen offline dependencies, source bundles, final artifacts and
+failure evidence remain protected. The largest directories are not wholesale deletion candidates.
+
+## Executed finite cleanup
+
+Four newly inspected completed beta84 build outputs have exact Gradle output-directory bindings,
+actual APK package/version readback, APK/receipt hash agreement and retained source inventories.
+This is not a repetition of the completed beta85–99 cleanup and does not resolve or remove any of
+the previous eight ambiguous candidates. Selected build paths, relative to `state-client-build`:
+
+| Selected generated tree | Deleted allocated bytes | Preserved result |
+| --- | ---: | --- |
+| `bootstrap-pre-hello-correlation-1/gradle-final/android/app/intermediates` |730697728|APK, sources, native inputs, config, logs, receipts and all other output files.|
+| `bootstrap-pre-hello-correlation-1/gradle-native-export-final/android/app/intermediates` |730705920|Same preservation boundary.|
+| `mixed-peer-receive-burst-acceptance-1/gradle-build/android/app/intermediates`, **except `javac`** |728166400|Same boundary plus the entire pinned Java-class subtree and intermediate root.|
+| `ui60-layout-current-style-1/build/android/app/intermediates` |730615808|APK, sources, native inputs, config, logs, receipts and all other output files.|
+| **Generated-output subtotal** |**2920185856**| |
+
+The mixed-peer exception is substantive: two preserved native-build records explicitly use
+`javac/researchProvisioning/compileResearchProvisioningJavaWithJavac/classes` as reference classes.
+The entire `javac` branch remains:329 files,2482176 allocated bytes, plus its intermediate parent.
+Those historical references are not rewritten or replaced by an assumption that the classes are
+reproducible. Independent post-readback verifies the pinned bytes and exact remaining subtree.
+
+An additional7815 ordinary compiled Go archive-cache files are removed, not whole cache directories:
+
+| Go cache directory, relative to `state-client-build` | Deleted allocated bytes |
+| --- | ---: |
+| `mesh-perf-3/cache` |761167872|
+| `mesh-throughput-trace-20261019/cache` |597704704|
+| `bootstrap-pre-hello-correlation-1/local-final/cache` |415555584|
+| `bootstrap-pre-hello-correlation-1/local-v2/cache` |372576256|
+| `bootstrap-pre-hello-correlation-1/local-v1/cache` |176197632|
+| `receive-queue-stall-repro-and-fix-1/results/cache` |381132800|
+| `receive-queue-stall-repro-and-fix-1/cache` |352673792|
+| `receive-queue-stall-repro-and-fix-1/combined-host/cache` |350842880|
+| `mixed-peer-receive-burst-acceptance-1/cache` |365211648|
+| `mixed-peer-receive-burst-acceptance-1/combined-host/cache` |350842880|
+| `mixed-peer-receive-burst-acceptance-1/regressions/cache` |341229568|
+| **Go archive-cache subtotal** |**4465135616**|
+
+The cache README identifies Go build-cache storage; each removed regular single-linked owned file has
+the archive signature and full SHA256 matching its Go content-addressed `-d` name. Cached test outputs,
+action metadata, README, directories and every non-archive entry remain. No final native artifact,
+installed environment, module download, SDK or pinned offline tool cache is removed. Rebuilding uses
+retained sources/config/dependencies and regenerates these intermediates/cache entries; no claim of
+a newly executed deterministic rebuild is made.
+
+The accessible consumer/pin scan covers275701 files. It finds the two Java references above and no
+other selected exact pin.570 permission gaps and17 special files are recorded, not treated as absent.
+An initial audit process blocked opening a test FIFO; only that audit process was terminated before
+any deletion. Its source/interruption record is retained. The corrected scanner reads only regular
+files using nofollow/nonblocking opens. No test FIFO or failure fixture is changed.
+
+No active build process, readable target file descriptor or active container mount consumes the
+selected outputs.73 stopped containers have broad project-root views, not a specific intermediate
+input mount; they remain intact. Privileged process/launcher gaps are explicit, not a new full root
+audit. Executor rechecks current container identity/configuration, processes, exact source hashes,
+file identities and tree membership before individual unlinks and empty-directory removal.
+
+Result:11513 files and1425 empty directories removed,7385321472 allocated bytes. The independent
+reader verifies58994 retained files by full hash and identity, including final artifacts, reports,
+source/configuration records, pinned Java classes and non-archive cached test output. It also checks
+that every file in the separate100+ proposal is unchanged. No prune, whole-tree/cache deletion,
+Docker mutation, VM/backing change or key/vault operation occurs.
+
+## Exact100+ proposal — not executed
+
+Actual APK metadata identifies40 remaining intermediate roots with version100+,29220089856 bytes.
+Of these,29 diagnostic0/118 roots under `mesh-core-runtime-20261105` account for21584023552 bytes.
+They are **not** included in the ready deletion proposal: proxy bridge/source records do not establish
+per-output provenance alone, build logs include failures, and exact source/output/pin relationships
+remain to be resolved. Their names, size or stopped Docker state are not sufficient deletion proof.
+
+The following eight completed builds have the stronger APK/receipt/source/configuration checks and
+form the concrete next scope request. All paths are relative to `state-client-build`; the only proposed
+removal in each row is the displayed `intermediates` tree, not the build directory.
+
+| VersionCode | Exact proposed path | Allocated bytes |
+| --- | --- | ---: |
+|100|`p1-owner-acceptance-20261021/build/android/app/intermediates`|731439104|
+|101|`p1-lifecycle-101-20261021/build/android/app/intermediates`|731459584|
+|102|`owner-disconnections-20261022/build/android/app/intermediates`|731578368|
+|103|`owner-deadline103-20261022/build/android/app/intermediates`|731590656|
+|104|`owner-reorder104-20261022/build/android/app/intermediates`|731566080|
+|105|`owner-pressure105-20261022/build/android/app/intermediates`|731590656|
+|106|`owner-diagnostic106-20261022/build/android/app/intermediates`|731623424|
+|107|`nl-replacement-20261030/android107-notification/build/android/app/intermediates`|733274112|
+|**Total**|**Eight trees only; approval pending**|**5854121984**|
+
+For every row, the sibling `outputs/apk/privateBeta/app-privateBeta-unsigned.apk` is retained, together
+with all other final outputs, source inventories, native inputs, config, receipts, test/build logs and
+reports. Actual APK version/hash matches the receipt. Gradle recreates resource/dex/class/native-merge
+intermediates; no APK is rebuilt now. Exact file/hash lists and retained-file records are private.
+The same73 stopped broad source-tree views exist; no observed active user descriptor or specific
+container input consumes these intermediates. The accessible pin scan has zero matches and570
+permission-denied paths outside these fully readable target trees; no global absence claim.
+Fresh drift/pin/consumer validation is still required immediately before any authorized deletion.
+No blanket100+ permission is assumed, and no current/ambiguous candidate is silently added.
+
+## Actual capacity after cleanup
+
+| Measurement on LinuxData | Available bytes |
+| --- | ---: |
+| Task entry |8597196800|
+| Immediately before deletion, after private audit preparation |8492982272|
+| Independent post-cleanup readback |15874686976|
+| Following fresh capacity screen |15874572288|
+
+Net available-space gain across the task is7277375488 bytes. Selected allocation removed is7385321472;
+private audit evidence, filesystem metadata and ordinary activity account for the different net
+snapshot. Fresh `du` reports198176129024 accessible allocated bytes in `state-client-build`, down from
+205561450496; EACCES remains a lower-bound limitation. Space from other filesystems is never added.
+
+Recalculated placement, each including2GiB preparation reserve and64MiB ancillary allowance:
+
+| Proposed next placement | Required bytes | Result against15874572288 available |
+| --- | ---: | --- |
+| Accepted guest file alone, with existing backing retained elsewhere |14899286016|Fits the arithmetic screen,975286272 bytes beyond reserve; not moved because it would consume the newly freed lab capacity.|
+| Entire accepted lab directory |17542516736|Missing1667944448 bytes.|
+| Full failed backing file |27988541440|Missing12113969152 bytes.|
+| New fully allocated24GiB VM capacity screen |27988590592|Missing12114018304 bytes.|
+
+The already completed publisher relocation is not repeated. Accepted/failed disks and their chains
+stay intact. The fresh guard uses the existing LinuxData-only configuration and refuses the large
+VM operation. The old6.24GB bounded attempt is not substituted. Guest/runtime generation growth,
+resume/normal/following-boot temporary peak and offline payload/export/packing remain separately
+unqualified. No business reserve or full package PASS is inferred from this cleanup.
+
+If the exact eight-tree100+ proposal is approved, its allocation would raise available space to about
+21728694272 bytes before further evidence/activity, still6259896320 short of the conservative VM
+screen, before offline packing. That is an estimate, not already reclaimed space or permission to
+remove the remaining diagnostic/failure storage. Destination remains LinuxData; no disk-choice request.
+
+## Preservation and checkpoint
+
+Independent Docker readback:177 exact objects,3 healthy FC,174 inactive; IDs/images/commands/config,
+normalized mappings/network bindings, StartedAt and restart counts unchanged. No production, common
+Docker, business data, support/IPC, vault, HA key, MicroTrader, VM or large qualification action.
+The old eight ambiguous builds, all100+ contents, prior failures/receipts/capsules and moved publisher
+evidence remain preserved. No application source or accepted VM/B result changes.
+
+Private evidence root: `/mnt/data/fc-build-storage-audit-20261129`; nothing raw is committed:
+- 41-entry evidence index SHA256`414a5266b3c1eb01972fed8daa4931fcd7b51f0fa6a676a054cc25a70dc20208`;
+- executed allowlist SHA256`555c6b247dabb0cd681f20f5de856d597ed9a005b027e9d6539fbf04d003aef5`;
+- independent result SHA256`f4b4f86f0825e5e2441268cdba1ca0930d1b7b5b25ad3a5c4a94e008c155cb0e`;
+- unexecuted100+ proposal SHA256`40d7c79334cab43b4868b9836464c27b6bc47e9477cbf16a126fac7d9f925ef0`;
+- capacity summary SHA256`d2d77210237f4c9486f3c38a50d7cd230a8c76668d0471d9346ba4307f984a66`.
+
+Checks are the actual allowlist/consumer/pin validation, independent retained-file/Docker readback,
+filesystem measurement and documentation link/whitespace checks. No unchanged Android/B/VM CI rerun.
+Documentation is checkpointed on the existing feature branch with ordinary push/remote verification;
+main and other work remain preserved. Owner decision is limited to the eight listed100–107 trees.
+Engineering NEXT remains the publisher tmpfs observer/independent reader and small native check;
+no automatic VM start until its complete source/native/storage gates pass. Installation/fleet/HA-02
+acceptance remains open. Final outcome: «Подготовил VPS → указал IP, доступ и роли → запустил ввод →
+получил проверенный активный узел».

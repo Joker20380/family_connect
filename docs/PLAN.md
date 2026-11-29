@@ -24,23 +24,31 @@ Old path-bound launchers remain historical, not a way to reopen the failed opera
 relocation reader resolves the explicit old/new prefix and verifies37 historical indexed files.
 LinuxData and `/` are different partitions of one physical NVMe; no independent-disk redundancy implied.
 
-Storage task afterd525e27a is complete for the feasible batch: additional253 unused registry-cache blobs
-removed, no further Android build cleanup. Earlier15 versionCode85–99 intermediate deletions are finished
-history, not a new queue. Keep final APKs, capsules, eight uncertain candidates,100+ builds, protected
-VM chains and174 inactive objects. The main repository already resides on LinuxData and was not copied.
-Measured final free bytes: `/`6708203520; `/mnt/data`8597741568. New private `next-lab.env` routes operations,
+Storage relocation afterd525e27a is complete and is not repeated. The subsequent LinuxData-only task
+afterd1e12b51 additionally removes7385321472 allocated bytes of narrowly verified beta84 intermediates
+and Go archive caches; referenced Java classes, cached test outputs and all final artifacts remain.
+Accessible `state-client-build` allocation is now198176129024 bytes, with564 EACCES retained as UNKNOWN.
+Earlier15 versionCode85–99 deletions are history, not a new queue. Keep capsules, eight uncertain builds,
+all100+ contents, protected VM chains and174 inactive objects. Main already resides on LinuxData.
+Fresh LinuxData free space is15874572288 bytes; the destination choice is closed. Private `next-lab.env` routes operations,
 large temporary files and results to LinuxData. `next_lab_capacity.py` requires that environment and the
 exact mounted UUID, refuses fallback to `/`, and does not start a VM. Old pinned configurations are intact.
 
 Before another VM operation, qualify the full resume/normal/following-boot peak, guest/runtime growth,
 source/evidence and2GiB preparation reserve. Fresh QEMU measurement gives25773998080 bytes for full
 allocation of the24GiB guest; with reserve and64MiB ancillary allowance the conservative screen requires
-27988590592 bytes,19390849024 more than observed LinuxData free space. This screen refuses; it is not a
+27988590592 bytes,12114018304 more than observed LinuxData free space. This screen refuses; it is not a
 measured successful scenario budget. Historical guest free5624446976/runtime1487466496-byte observations
 do not qualify the changed multi-boot peak. Do not reuse the former6241124352-byte attempt limit, add
 free space across partitions or silently replace independent/full growth with a thinner cap. Existing
 archives used in place are not counted twice; new offline payload/export/packing remains separately open.
 No production intervention, unchanged VM/B rerun or MicroTrader reconstruction is queued.
+Separate owner decision: approve or decline only the prepared eight beta100–107 intermediate trees,
+5854121984 allocated bytes, with APK/source/receipt/result preservation. They are not yet removed and
+would still leave6259896320 bytes missing before offline packing. Do not expand to29 diagnostic118
+trees without their output provenance or to protected AVD/tool/failure storage. This decision does not
+authorize a VM start or change the source-only tmpfs-observer NEXT.
+[Exact storage allocation, completed cleanup and proposed paths](releases/2026-11-29-build-storage.md).
 [Exact scope, proof and remaining gates](releases/2026-11-29-publisher-resume.md).
 
 ### Previous cleanup/bridge checkpoint (historical)

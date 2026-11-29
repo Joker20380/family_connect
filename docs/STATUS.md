@@ -1,5 +1,26 @@
 # Текущее состояние / Current state
 
+**29 November / LinuxData build-storage cleanup afterd1e12b51 — actual additional space reclaimed.**
+Fresh `state-client-build` inventory confirms205561450496 accessible allocated bytes;564 EACCES remain
+UNKNOWN. A finite allowlist removes11513 files/1425 empty directories:2920185856 bytes of newly checked
+beta84 intermediates and4465135616 bytes of compiled Go archive cache. One explicitly referenced Java
+class subtree is preserved; cached test output is not deleted. Independent reader verifies58994 retained
+files and unchanged100+ proposals. Final APKs/sources/receipts/failures/capsules/tools/AVDs and the prior
+eight ambiguous builds remain. Completed beta85–99 cleanup and publisher relocation are not repeated.
+Allocated tree lower bound becomes198176129024 bytes. LinuxData free space increases8597196800→15874572288
+bytes, a7277375488-byte net gain after audit/evidence writes.177 objects/3 healthy FC/174 inactive,
+IDs/images/config/mappings/StartedAt unchanged; no production or VM action. LinuxData selection is closed.
+Exact next owner-scope proposal: eight beta100–107 intermediate trees,5854121984 allocated bytes,
+**not deleted**; final APKs and all source/results retained.29 diagnostic118 trees remain unqualified,
+not added by name. The conservative VM capacity screen still lacks12114018304 bytes on LinuxData;
+even the proposed cleanup would leave6259896320 missing, before separate offline packing.
+**Engineering NEXT remains publisher tmpfs observer/independent reader and small native qualification.**
+The large VM/full package gates remain closed; the only storage approval request is the exact eight-tree
+list, not whole `state-client-build`, all100+ builds or another destination.
+[Inventory, executed paths, exact proposal and remaining capacity](releases/2026-11-29-build-storage.md).
+
+## Prior storage relocation
+
 **29 November / storage relocation afterd525e27a — verified batch actually moved to LinuxData.**
 31 files from the closed `publisher-vm-797fb8e9` lab now reside in private
 `/mnt/data/fc-lab-storage-20261129/archive/publisher-resume-afterede5b429/publisher-vm-797fb8e9`.

@@ -4,6 +4,10 @@ Started from clean local/remote ede5b4295cf85325f64a4f799343ca1bd349eb82 on the 
 worktree. Main da94566a stays unchanged. Cleanup/successor177/3/174 is complete and is not reopened.
 Production OWNER/FC/common Docker, vault, HA key and public B are not changed.
 
+Subsequent [LinuxData build-storage audit and cleanup](2026-11-29-build-storage.md) records the newer
+free-space measurement and exact100+ scope proposal. The relocation and application evidence below
+retain their historical measurements; no publisher or VM qualification was rerun for storage work.
+
 ## Verified storage relocation afterd525e27a
 
 The owner explicitly permits relocating stopped lab disks/evidence to LinuxData and removing their
