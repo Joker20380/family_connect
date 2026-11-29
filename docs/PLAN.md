@@ -15,6 +15,9 @@ installed integration. No historical receipt is rewritten. Native1a77c276 passes
 floor additionally rejects rollback to a formerly valid pending projection after COMPLETE.
 After it passes, continue dependency/unit integration, existing-input installer, independent directory
 verification and clean-target offline application/ordinary boot. No cleanup or production changes.
+The new bounded directory assembler is a software candidate, not an installer: verify its real relocated
+contents before integrating the missing apply/boot and subscription-feed/unit boundary. Do not launch
+an install VM merely because hashes/native closure pass.
 
 **Active afterb3e37c1b — close reproduced initial-admission projection boundary, then offline installer.**
 Source928ff478: initial guarded process/UID/systemd, closed-first mailbox, response-loss reconciliation,

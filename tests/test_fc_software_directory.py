@@ -1,0 +1,79 @@
+import hashlib
+import os
+from pathlib import Path
+import time
+
+import pytest
+
+from scripts.fc_software_directory import copy_regular, encoded, file_hash, inventory, verify
+
+
+@pytest.fixture(autouse=True)
+def private_creation_mode():
+    previous=os.umask(0o022)
+    try:
+        yield
+    finally:
+        os.umask(previous)
+
+
+def test_relocated_members_modes_and_relative_links(tmp_path):
+    root=tmp_path/'first'
+    root.mkdir()
+    directory=root/'rootfs/usr/bin'
+    directory.mkdir(parents=True)
+    path=directory/'python3'
+    path.write_bytes(b'fixture software')
+    path.chmod(0o755)
+    (directory/'python').symlink_to('python3')
+    before=inventory(root)
+    assert before['rootfs/usr/bin/python']==dict(type='link',target='python3')
+    root.rename(tmp_path/'second')
+    assert inventory(tmp_path/'second')==before
+
+
+@pytest.mark.parametrize('kind',['absolute','escape','hardlink','fifo','writable'])
+def test_unsafe_members_refused(tmp_path,kind):
+    root=tmp_path/'payload'
+    root.mkdir()
+    directory=root/'rootfs'
+    directory.mkdir()
+    preserved=tmp_path/'external'
+    preserved.write_bytes(b'preserve')
+    path=directory/'unsafe'
+    if kind=='absolute':
+        path.symlink_to(preserved)
+    elif kind=='escape':
+        path.symlink_to('../../external')
+    elif kind=='hardlink':
+        os.link(preserved,path)
+    elif kind=='fifo':
+        os.mkfifo(path,0o600)
+    else:
+        path.write_bytes(b'test')
+        path.chmod(0o666)
+    with pytest.raises(ValueError,match='PAYLOAD_'):
+        inventory(root)
+    assert preserved.read_bytes()==b'preserve'
+
+
+def test_copy_is_exclusive_complete_and_does_not_change_source(tmp_path):
+    source=tmp_path/'original'
+    source.write_bytes(b'existing software')
+    source.chmod(0o750)
+    before=file_hash(source,time.monotonic()+2)
+    destination=tmp_path/'nested/copy'
+    copy_regular(source,destination)
+    assert file_hash(destination,time.monotonic()+2)==before
+    with pytest.raises(FileExistsError):
+        copy_regular(source,destination)
+    assert file_hash(source,time.monotonic()+2)==before
+
+
+def test_manifest_pin_precedes_dependency_or_application_execution(tmp_path):
+    value=encoded({'arbitrary':'untrusted manifest'})
+    (tmp_path/'manifest.json').write_bytes(value)
+    with pytest.raises(ValueError,match='PAYLOAD_MANIFEST_HASH'):
+        verify(tmp_path,'0'*64)
+    with pytest.raises(ValueError,match='PAYLOAD_MANIFEST_SCHEMA'):
+        verify(tmp_path,hashlib.sha256(value).hexdigest())

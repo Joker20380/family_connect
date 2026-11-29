@@ -60,6 +60,14 @@ valid pending state cannot be laundered by linked preparation after COMPLETE. Th
 reader validates each observation against its exact publication prefix before applying this floor.
 43 focused checks pass; the native matrix also tests rollback after both predecessor processes stop.
 
+The separate `scripts/fc_software_directory.py` builds a bounded directory software candidate with a
+pinned-manifest reader, selected image verifier, interpreter/native closure, exact component archives,
+and internal relative links. Historical guest units and dpkg state are excluded rather than installed.
+The manifest explicitly says installable=false: this does not provide the missing installed apply/boot
+or subscription-feed integration.64 focused preparation/projection checks pass, including external
+links, hardlinks/special files, writable members, corrupted manifest and exclusive-copy preservation.
+Actual assembly/relocated readback follow a fresh capacity check; no full application result is inferred.
+
 ## Initial admission result and reproduced package blocker
 
 Continuation ofb3e37c1b; current implementation/test source

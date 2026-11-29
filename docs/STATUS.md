@@ -22,6 +22,10 @@ inheriting undeclared host environment. Read-only clean OS probe finds all12 req
 no FC prestate; this is not an installation/application PASS.
 Native1a77c276/run46311787364 also passes the root capture-gate case. An accepted-state floor now
 rejects rollback to an earlier otherwise valid projection during linked preparation; focused43 PASS.
+Software-directory assembly/verification is now implemented separately from installation. It packages
+the selected runtime/images, pinned support archive and exact source capsules, relocates internal links,
+and independently checks bytes/modes/image/native closure. It explicitly remains non-installable until
+the existing-input apply/boot path and subscription/unit integration are delivered.64 focused checks pass.
 
 **29 November / afterb3e37c1b — initial support component qualified in bounded cases; package blocked.**
 Source928ff4786ad1deec6dccadd7d87f7af5ab48eb97 adds typed initial history, cross-operation target/store/
