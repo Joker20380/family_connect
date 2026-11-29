@@ -14,6 +14,7 @@ import uuid
 from control.capture_native import require
 from control.docker_cold import publish
 from control.publisher_lifecycle import digest, immutable
+from control.publisher_deadline import IO_SECONDS, OBSERVATION_SECONDS, SAMPLE_MAX_AGE, bounded
 
 
 def bounded_read(directory, name, limit):
@@ -79,10 +80,16 @@ def marker(directory):
         os.close(descriptor)
 
 
-def sample(engine, binding, initial):
+def sample(engine, binding, initial, *, deadline=None):
+    deadline = min(deadline if deadline is not None else float('inf'), time.monotonic() + IO_SECONDS)
+    with bounded(deadline, 'PUBLISHER_CYCLE_IO_DEADLINE'):
+        return process_sample(engine, binding, initial, deadline)
+
+
+def process_sample(engine, binding, initial, deadline):
     route = '/containers/' + initial['Id'] + '/json'
     def inspect():
-        status, raw = engine.call('GET', route)
+        status, raw = engine.call('GET', route, deadline=deadline)
         require(status == 200, 'PUBLISHER_CYCLE_INSPECT_FAILED')
         row = json.loads(raw)
         validate(row, binding, initial)
@@ -133,33 +140,70 @@ def sample(engine, binding, initial):
 
 
 class CycleReader:
-    def __init__(self, engine, binding, evidence, *, seconds=45):
+    def __init__(self, engine, binding, evidence, *, seconds=OBSERVATION_SECONDS, deadline=None):
+        require(0 < seconds <= OBSERVATION_SECONDS, 'PUBLISHER_CYCLE_WINDOW')
         self.engine, self.binding, self.evidence = engine, binding, evidence
-        self.deadline = time.monotonic() + seconds
+        self.started = time.monotonic()
+        self.observed_at = time.time()
+        self.deadline = min(self.started + seconds, deadline if deadline is not None else float('inf'))
+        self.contract = dict(observation_window_seconds=seconds, sample_max_age_seconds=SAMPLE_MAX_AGE,
+                             io_limit_seconds=IO_SECONDS, absolute_deadline=self.deadline,
+                             application_deadline=deadline)
 
-    def __call__(self, row):
+    def __call__(self, row, *, prepare=None):
+        samples = []
+        error = None
+        try:
+            if prepare is not None:
+                with bounded(self.deadline, 'READER_PUBLISHER_DEADLINE'):
+                    row = prepare()
+            self.observe(row, samples)
+            return True
+        except BaseException as caught:
+            error = caught
+            raise
+        finally:
+            reason = str(error) if isinstance(error, (ValueError, AssertionError)) and re.fullmatch(
+                r'(PUBLISHER|READER)_[A-Z0-9_]+', str(error)) else type(error).__name__ if error else None
+            try:
+                publish(self.evidence / ('publisher-cycle-' + uuid.uuid4().hex + '.json'), dict(
+                    binding=self.binding['binding'], operation=self.binding['operation'], boot=self.binding['boot'],
+                    runtime=self.binding['runtime'], container=row['Id'], started_at=row['State']['StartedAt'],
+                    restart_count=row['RestartCount'], samples=samples, contract=self.contract,
+                    observer_pid=os.getpid(),
+                    started_monotonic=self.started, ended_monotonic=time.monotonic(),
+                    elapsed=time.monotonic()-self.started, started_unix=self.observed_at, ended_unix=time.time(),
+                    accepted=error is None, reason=reason))
+            except BaseException:
+                if error is None:
+                    raise
+                error.add_note('PUBLISHER_CYCLE_DIAGNOSTIC_WRITE_FAILED')
+
+    def observe(self, row, samples):
         first = None
+        previous = None
         reason = 'MISSING'
-        observed_at = time.time()
         started_at = datetime.fromisoformat(row['State']['StartedAt'].replace('Z', '+00:00')).timestamp()
         while time.monotonic() < self.deadline:
-            current = sample(self.engine, self.binding, row)
+            current = sample(self.engine, self.binding, row, deadline=self.deadline)
+            require(time.monotonic() < self.deadline, 'PUBLISHER_CYCLE_DEADLINE')
+            current['observed_monotonic'] = time.monotonic()
+            current['observed_unix'] = time.time()
             if current['marker'] is not None:
                 value = current['marker']['value']
                 require(value <= time.time() + 1 and value >= started_at - 1, 'PUBLISHER_CYCLE_TIMESTAMP')
                 if first is None:
                     first = current
+                    samples.append(first)
                 else:
+                    samples[1:] = [current]
                     require(all(first[key] == current[key] for key in ('pid', 'start_ticks', 'namespace', 'mount_id')),
                             'PUBLISHER_CYCLE_PROCESS_CHANGED')
-                    require(value >= first['marker']['value'], 'PUBLISHER_CYCLE_REGRESSED')
-                    if value > first['marker']['value'] and value >= observed_at - 1 and time.time() - value <= 15:
+                    require(value >= previous, 'PUBLISHER_CYCLE_REGRESSED')
+                    if value > first['marker']['value'] and value >= self.observed_at - 1 and time.time() - value <= SAMPLE_MAX_AGE:
                         require(time.monotonic() < self.deadline, 'PUBLISHER_CYCLE_DEADLINE')
-                        publish(self.evidence / ('publisher-cycle-' + uuid.uuid4().hex + '.json'), dict(
-                            binding=self.binding['binding'], operation=self.binding['operation'], boot=self.binding['boot'],
-                            runtime=self.binding['runtime'], container=row['Id'], started_at=row['State']['StartedAt'],
-                            restart_count=row['RestartCount'], samples=[first, current]))
                         return True
+                previous = value
                 reason = 'NOT_ADVANCING'
             else:
                 reason = current['pending']

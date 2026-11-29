@@ -2,6 +2,14 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Selected iteration afterd53f0acf:** qualify the explicit45s independent observation window with15s
+freshness,10s/remainder I/O and an absolute55s application budget within the existing60s SSH envelope.
+Prechecks consume the same deadline. Run phase-controlled real-tmpfs6/9s-work-plus-sleep10 cases and
+stalled negatives on the exact small Engine, retain fast fencing regressions and exact-source CI.
+Then prepare one concrete fresh VM-capacity plan only. No VM launch, cleanup or publisher-spec change.
+Prior operationadbf4a0a remains coordinator/normal complete but independently refused; no next boot or
+successful end-to-end budget. The earlier NEXT below is the history leading to this selected correction.
+
 **Current NEXT after the new source69ab2345 VM attempt:** resolve independent cycle observation of the
 unchanged publisher command: real cycles are16–19s, while the separate reader's existing window is15s.
 Retain the concrete refusal and model adverse cycle phase deterministically. No timeout inflation,

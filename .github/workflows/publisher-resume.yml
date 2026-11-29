@@ -18,7 +18,7 @@ jobs:
           python-version: '3.14'
       - run: python -m pip install -r control/requirements.lock -r device_identity/requirements.lock
       - name: Focused protocol checks
-        run: python -m pytest -q tests/test_publisher_cycle.py tests/test_publisher_resume.py tests/test_application_boot.py tests/test_application_runtime_fixture.py tests/test_capture_docker_network.py --junitxml="$RUNNER_TEMP/publisher-unit.xml"
+        run: python -m pytest -q tests/test_publisher_deadline.py tests/test_publisher_cycle.py tests/test_publisher_resume.py tests/test_application_boot.py tests/test_application_runtime_fixture.py tests/test_capture_docker_network.py --junitxml="$RUNNER_TEMP/publisher-unit.xml"
       - name: Exact isolated Engine dependencies
         shell: bash
         run: |
@@ -57,10 +57,18 @@ jobs:
           assert len(faults) == 18 and {entry['reader'] for entry in faults} == {'adapter', 'independent'}
           for case in cases:
               samples = [json.loads(path.read_bytes()) for path in root.glob('case-*/publisher-cycle-*.json')
-                  if json.loads(path.read_bytes())['container'] == case['id']]
+                  if json.loads(path.read_bytes())['container'] == case['id'] and json.loads(path.read_bytes())['accepted']]
               assert len(samples) >= 3 and all(sample['samples'][1]['marker']['value'] >
                   sample['samples'][0]['marker']['value'] for sample in samples)
           assert json.loads((root / 'cleanup.json').read_text()) == dict(primary=None, errors=[], own_processes_exited=True)
+          cadence = json.loads((root / 'case-0/cadence-results.json').read_text())
+          assert [(case['work_seconds'], case['stalled']) for case in cadence] == [(6, False), (9, False), (9, True)]
+          for case in cadence:
+              assert {row['reader'] for row in case['readers']} == {'adapter', 'independent'}
+              assert case['stable_result'] and case['unchanged_start']
+              for row in case['readers']:
+                  assert 0 <= row['started'] - case['signalled_monotonic'] < .5
+                  assert row['error'] == ('PUBLISHER_CYCLE_NOT_ADVANCING_DEADLINE' if case['stalled'] else None)
           PY
       - name: Retain successful or failed observations
         if: always()
@@ -77,4 +85,5 @@ jobs:
             ${{ runner.temp }}/fc-publisher-native-ci/case-*/data/*
             ${{ runner.temp }}/fc-publisher-native-ci/case-*/publisher-cycle-*.json
             ${{ runner.temp }}/fc-publisher-native-ci/case-*/cycle-faults.json
+            ${{ runner.temp }}/fc-publisher-native-ci/case-*/cadence-results.json
           if-no-files-found: error

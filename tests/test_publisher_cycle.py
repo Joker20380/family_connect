@@ -100,7 +100,7 @@ def test_progress_and_complete_result_stability(tmp_path, binding, row, monkeypa
     now = int(time.time())
     samples = iter([observed(None, 'WRITE_WINDOW'), observed(now - 1), observed(now),
                     observed(now - 1), observed(now)])
-    monkeypatch.setattr(cycle, 'sample', lambda *args: next(samples))
+    monkeypatch.setattr(cycle, 'sample', lambda *args, **kwargs: next(samples))
     monkeypatch.setattr(cycle.time, 'sleep', lambda seconds: None)
     adapter = Publisher(None, None, binding, None)
     original = adapter.result(row)
@@ -115,16 +115,17 @@ def test_progress_and_complete_result_stability(tmp_path, binding, row, monkeypa
 @pytest.mark.parametrize('reason', ['MISSING', 'WRITE_WINDOW', 'NOT_ADVANCING'])
 def test_pending_is_bounded_not_pass(tmp_path, binding, row, monkeypatch, reason):
     current = observed(int(time.time())) if reason == 'NOT_ADVANCING' else observed(None, reason)
-    monkeypatch.setattr(cycle, 'sample', lambda *args: current)
+    monkeypatch.setattr(cycle, 'sample', lambda *args, **kwargs: current)
     with pytest.raises(ValueError, match=reason + '_DEADLINE'):
         cycle.CycleReader(None, binding, tmp_path, seconds=.02)(row)
-    assert not list(tmp_path.glob('publisher-cycle-*.json'))
+    receipt, = [json.loads(path.read_bytes()) for path in tmp_path.glob('publisher-cycle-*.json')]
+    assert not receipt['accepted'] and receipt['reason'].endswith(reason + '_DEADLINE')
 
 
 def test_process_replaced_between_samples(tmp_path, binding, row, monkeypatch):
     now = int(time.time())
     samples = iter([observed(now - 1), observed(now, pid=2)])
-    monkeypatch.setattr(cycle, 'sample', lambda *args: next(samples))
+    monkeypatch.setattr(cycle, 'sample', lambda *args, **kwargs: next(samples))
     with pytest.raises(ValueError, match='PROCESS_CHANGED'):
         cycle.CycleReader(None, binding, tmp_path)(row)
 
@@ -132,7 +133,7 @@ def test_process_replaced_between_samples(tmp_path, binding, row, monkeypatch):
 @pytest.mark.parametrize('status,reason', [(404, 'INSPECT_FAILED'), (500, 'INSPECT_FAILED')])
 def test_inspect_failure_not_missing_marker(row, binding, status, reason):
     class Engine:
-        def call(self, *args):
+        def call(self, *args, **kwargs):
             return status, b'{}'
     with pytest.raises(ValueError, match=reason):
         cycle.sample(Engine(), binding, row)
@@ -140,7 +141,7 @@ def test_inspect_failure_not_missing_marker(row, binding, status, reason):
 
 def test_permission_is_not_retry(row, binding, monkeypatch):
     class Engine:
-        def call(self, *args):
+        def call(self, *args, **kwargs):
             return 200, json.dumps(row).encode()
     def refused(*args):
         raise PermissionError(errno.EACCES, 'private text not copied')
@@ -152,7 +153,7 @@ def test_permission_is_not_retry(row, binding, monkeypatch):
 
 def test_dead_process_never_reads_root(row, binding, monkeypatch):
     class Engine:
-        def call(self, *args):
+        def call(self, *args, **kwargs):
             return 200, json.dumps(row).encode()
     monkeypatch.setattr(cycle.select, 'select', lambda *args: ([1], [], []))
     with pytest.raises(ValueError, match='PROCESS_EXITED'):

@@ -9,20 +9,33 @@ import signal
 import socket
 import tarfile
 import time
+from contextlib import nullcontext
 
 
 class API:
-    def __init__(self, socket_path):
+    def __init__(self, socket_path, *, deadline=None):
         self.path = str(socket_path)
         self.observations = []
+        self.deadline = deadline
 
-    def call(self, method, route, value=None, *, raw=None, content_type=None, headers=None):
-        connection = http.client.HTTPConnection('localhost', timeout=10)
+    def call(self, method, route, value=None, *, raw=None, content_type=None, headers=None, deadline=None):
+        deadline = min(value for value in (deadline, self.deadline, float('inf')) if value is not None)
+        if deadline != float('inf'):
+            from control.publisher_deadline import bounded, remaining
+            timeout = remaining(deadline, 10)
+            guard = bounded(deadline, 'PUBLISHER_CYCLE_IO_DEADLINE', 10)
+        else:
+            timeout, guard = 10, nullcontext()
+        with guard:
+            return self.request(method, route, value, raw, content_type, headers, timeout)
+
+    def request(self, method, route, value, raw, content_type, headers, timeout):
+        connection = http.client.HTTPConnection('localhost', timeout=timeout)
         channel = socket.socket(socket.AF_UNIX)
-        channel.settimeout(10)
-        channel.connect(self.path)
+        channel.settimeout(timeout)
         connection.sock = channel
         try:
+            channel.connect(self.path)
             payload = raw if raw is not None else json.dumps(value).encode() if value is not None else None
             headers = {'Content-Type': content_type or 'application/json', **(headers or {})}
             connection.request(method, route, payload, headers)

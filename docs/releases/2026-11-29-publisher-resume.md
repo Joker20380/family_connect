@@ -1,5 +1,34 @@
 # FC publisher continuation — 29 November 2026
 
+## Explicit observation contract successor afterd53f0acf
+
+The owner authorizes correction of the phase-dependent15s observation window, not hidden extension
+or a change to the production publisher. The selected candidate separates these bounds:
+
+| Bound | Contract |
+| --- | --- |
+| Independent observation |45s from invocation, including container/image/network identity prechecks; clipped to the application's remaining budget |
+| Accepted second-sample age |15s, unchanged; two independent samples and forward progression are still mandatory |
+| Publisher I/O |10s maximum, additionally clipped to the absolute deadline; the whole two-inspect process sample also shares this cap |
+| Whole independent application |55s absolute, including source/mapping checks, cycle, SQL/IPC/login/pages/timers; no renewal per call |
+| Host SSH envelope |60s, unchanged;5s transport/exit margin, not more observation time |
+
+The committed VM harness and the retained private `vm-session.py` both used60s. This successor does
+not edit the historical private harness or its receipts. HTTP, subprocess and SQLite waits in the new
+reader receive the remaining budget, with an outer Linux deadline guard; Docker API requests use an
+absolute guard in addition to socket timeouts so slow/trickled responses cannot renew the budget.
+If earlier checks consume time, a cycle gets less than45s; if no time remains, it refuses rather than
+starting a new window.45s is a bounded acceptance criterion, not proof that publish work has a global
+16–19s maximum. An existing fresh first marker is not progress. The second must advance, belong to
+the current run, be nonregressing/not in the future and remain at most15s old.
+
+Dynamic evidence records the selected bounds, absolute deadline, start/end/elapsed, process-bound
+samples and concrete refusal. Immutable operation result fields remain unchanged. Primary errors
+survive a diagnostic-write error. The old adbf4a0a coordinator/normal completion, four preserved
+receipts and single publisher effects remain separate from its failed independent acceptance.
+Its source pins, absence of failed.json, unattempted following boot and unknown successful end-to-end
+budget are not changed by this successor. Native cadence/CI acceptance and next-VM plan are pending.
+
 ## New tmpfs VM result — source69ab2345
 
 Source69ab234598cc2f6a9531ad99051c43d29b823669 qualifies both live readers on real tmpfs with exact

@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+**29 November / explicit cadence/deadline correction afterd53f0acf — source checkpoint.**
+Independent observation is now explicitly45s, including its identity prechecks, matching the adapter's
+existing finite window. Second-sample freshness remains15s. One absolute55s application deadline covers
+all checks inside the unchanged60s SSH envelope; cycle/precheck/I/O waits consume the remainder, never
+renew it. Individual publisher I/O (including each two-inspect sample) is capped at10s or the remainder.
+Success and refusal samples/timing/contracts are separate evidence, not immutable completion fields.
+Focused virtual-time cases cover16/19s adverse phase, old15s refusal, freshness, stalls/late updates,
+truncation, timestamp regression and I/O composition. Exact-source native/CI qualification is pending.
+The existing eight fast fencing cases stay fast; only one synthetic fixture adds controlled6/9s work
+plus sleep10 and a stalled cycle. Production spec/image/sleep and all old evidence remain unchanged.
+No new VM, cleanup or full application PASS. NEXT for this iteration: exact Engine cadence acceptance
+and source-bound CI, then one explicit next-VM storage plan without launching it.
+
 **29 November / real tmpfs observers qualified; new VM independent-cycle timing refusal.**
 Application source69ab2345 passes local exact Engine29.1.3 and native CI46265173809:8 windows,
 18 fault observations, archive/cp refusal on real tmpfs, fresh advancing process-root samples and stable

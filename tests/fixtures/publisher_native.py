@@ -149,8 +149,12 @@ def main(args):
                 'Path("/data/starts").open("a").write("start\\n");'
                 'Path("/data/interfaces").write_text(",".join(sorted(entry.name for entry in Path("/sys/class/net").iterdir())))')
             program = ('python -c ' + shlex.quote(startup) + '; while [ ! -e /data/exit ]; do '
+                'if [ -e /data/cadence ]; then work=$(cat /data/cadence); '
+                'case "$work" in 6|9) sleep "$work";; *) exit 2;; esac; '
+                'while [ -e /data/stall ]; do sleep .05; done; '
+                'date +%s > /tmp/publisher-cycle; cp /tmp/publisher-cycle /data/cadence-ready; sleep 10; else '
                 'if [ -e /data/pause ]; then touch /data/paused; else rm -f /data/paused; '
-                'date +%s > /tmp/publisher-cycle; fi; sleep 1; done')
+                'date +%s > /tmp/publisher-cycle; fi; sleep 1; fi; done')
             binding = contract(dict(name='fc-publisher-' + suffix + '-' + str(index),
                 networks=[value['Name'] for value in bridges], spec=dict(Image=loaded['Id'],
                 Cmd=['sh', '-ec', program], HostConfig=dict(Binds=[str(data) + ':/data', str(configuration) + ':/config:ro'], CgroupParent=parent,
@@ -235,6 +239,8 @@ def main(args):
             if index == 0:
                 from publisher_cycle_native import qualify
                 qualify(engine, runtime / 'engine.sock', binding, case, row, responses)
+                from publisher_cadence_native import qualify as qualify_cadence
+                qualify_cadence(engine, runtime / 'engine.sock', binding, case, row, responses)
             assert engine.call('POST', '/containers/' + row['Id'] + '/exec', dict(Cmd=['true']))[0] == 403
             after = control.json('POST', '/fc-publisher', dict(action='read', binding=binding['binding']))
             assert after['effects'] == ledger['effects'], 'NATIVE_OBSERVER_MUTATED_EFFECTS'
@@ -256,6 +262,8 @@ def main(args):
             'control/publisher_lifecycle.py', 'control/publisher_resume.py', 'control/publisher_cycle.py',
             'tests/fixtures/application_readback.py', 'tests/fixtures/application_runtime.py', __file__]
         sources.append('tests/fixtures/publisher_cycle_native.py')
+        sources.extend(['control/publisher_deadline.py', 'tests/fixtures/publisher_cadence_native.py',
+                        'tests/fixtures/docker_authz_checks.py'])
         receipt = dict(source=subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
             hashes={name: hashlib.sha256(Path(name).read_bytes()).hexdigest() for name in sources},
             cases=len(results), engine_sha256=DOCKER_SHA, exact_engine='29.1.3', full_vm_acceptance=False)
