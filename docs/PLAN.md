@@ -2,31 +2,28 @@
 
 ## Current engineering priority / Текущий critical path
 
-**Active afterb3e37c1b — typed initial admission + actual existing-input package installation.**
-The new journal/root backend is a source checkpoint, not an installed acceptance or complete installer.
-Qualify real guarded process, UID/systemd, closed-first mailbox, response-loss reconciliation and linked
-continuation without changing the old replacement-history guards. Then finish dependency closure,
-directory payload/independent verifier and the authorized clean-target offline install + ordinary boot.
-Use existing synthetic business inputs, never seed inside the installer. Production custody remains a
-separate explicit prerequisite; local writer absence alone does not establish remote-owner fencing.
-No further cleanup or additional accepted-VM modification.33 focused checks pass; native and installed
-results are pending. The sections below retain the previous checkpoint's evidence, not an extra queue.
-First exact-source native run46300303695 refused the runner fixture parent ownership before effects;
-qualify the corrected `/run` fixture, retaining the original refusal and strict path check.
-Second native boundary exposes startup-phase process observation and mailbox startup refusal; qualify
-the explicit Type=exec pre-exec state and bounded socket path before any installation/package claim.
-Exact11a9fe0f native17-check component acceptance passes. Qualify expanded effective-unit/UID guards,
-negative existing-input cases and linked typed continuation; proceed to package integration afterward.
-Correct the observed omitted-empty-property readback with `systemctl show --all`, not a permissive
-default for missing properties; retain run46301108980's pre-effect refusal and requalify exact source.
-The follow-up shows complex empty arrays remain omitted even with `--all`; use typed D-Bus readback,
-not omission-as-empty. Qualify no-replace authority publication and stale witness refusals with it.
-Exact40440fa7 expanded native31-check acceptance passes. Bind the new boot-entrypoint intent/repeat,
-then integrate it with the real existing-input installer and the authorized offline package scenario.
-Before package apply, qualify an existing support-bindings/threads projection refreshed by the actual
-worker. Do not hide legitimate mutable projection updates by accepting arbitrary business-data drift.
+**Active afterb3e37c1b — close reproduced initial-admission projection boundary, then offline installer.**
+Source928ff478: initial guarded process/UID/systemd, closed-first mailbox, response-loss reconciliation,
+typed same-boot continuation and boot-entrypoint repeat have native evidence. No full installer exists.
+Native34-check PASS includes the expected `INITIAL_EXISTING_DATA_CHANGED` refusal when the accepted
+worker refreshes existing support-bindings/threads. UNKNOWN is preserved, COMPLETE absent, identity and
+nonempty business proof unchanged. This is the current software blocker, not capacity or predecessor
+absence. Never turn it green by ignoring arbitrary store drift, deleting existing projections or creating
+a new identity. Historical replacement/resume guards remain strict and unchanged.
+**Single NEXT:** define and qualify the narrow mutable projection transition separately from immutable
+identity/key/mapping/business bindings, including retained thread pins, current snapshot binding and
+repeat/linked-history readback. Then integrate the real existing-input installer, dependencies, portable
+directory payload and independent contents verification; run one authorized clean-target offline
+install/application/ordinary-boot scenario only after software/contents and fresh capacity PASS.
+Completion gate remains the installed end-to-end result, not first IPC or a source/mock PASS. Use existing
+synthetic inputs prepared outside the installer; no demo seeding during apply. Production ownership
+transfer still needs explicit custody/fencing beyond local writer absence. No new cleanup or modification
+of accepted VM chains. Lower sections retain historical outcomes, not simultaneous active NEXTs.
+[Current evidence](releases/2026-11-29-fc-offline-payload.md#initial-admission-result-and-reproduced-package-blocker).
+Keep the newly reproduced Linux CI ESRCH observer failure as separate evidence; qualify its narrow
+test-only correction without weakening live-child refusal or the original TimeoutExpired contract.
 
-**Selected iteration after4bed80c0 — dependency acquisition done; installer blocked at first authority.**
+**Historical iteration after4bed80c0 — dependency acquisition and original first-authority refusal.**
 Accepted dd50 guest Python/native material and selected FC image bytes are now available independently
 of their original checkout/capsule locations. This is not complete package/installer acceptance.
 The exact unsupported state is a clean target with existing business inputs but **no live admitted

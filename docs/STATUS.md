@@ -1,40 +1,34 @@
 # Текущее состояние / Current state
 
-**29 November / afterb3e37c1b — initial-admission implementation checkpoint, NOT acceptance.**
-New typed `fc-support-initial-v1` journal and closed-first mailbox do not fabricate replacement history.
-The root/systemd backend opens existing store/key/spool, binds guarded entry to observed process and
-serializes a canonical target registry across operations. A distinct synthetic-only custody scope refuses
-production ownership transfer without its future fencing proof. Native qualification is being added;
-33 local journal/entry/rollover checks pass. The wider local resume selection cannot collect without RNS;
-it is not reported as passed. Actual root/systemd, package install and ordinary boot remain unaccepted.
-No new VM allocation or cleanup. Current LinuxData mount/UUID matches;21144264704 bytes available.
-**Single NEXT:** qualify the installed initial-admission boundary, then complete the authorized package
-installer/contents/offline-boot scenario while its capacity gate passes. Accepted dd50 VM/runtime and
-old replacement/resume semantics remain unchanged. [Details](releases/2026-11-29-fc-offline-payload.md#initial-admission-afterb3e37c1b).
-First native source dc404d3c refuses `INITIAL_PATH_OWNER` before starting a worker on the runner's
-`/opt` fixture path. The corrected fixture uses protected `/run`, without loosening path guards, and
-explicitly commits its external nonempty sentinel before closing SQLite. Original failure is retained.
-Second native run46300617222 reaches guarded support/IPC in two cases, then refuses mailbox startup;
-two other cases observe a pre-exec process-binding mismatch. Source now distinguishes Type=exec startup
-from an admitted running process and bounds the Unix socket path. Exact11a9fe0f native run46300904759
-passes17 checks, including five installed synthetic cases; this is a component result, not package PASS.
-Next source tightens effective unit properties and first-admission UID census, and adds linked
-same-boot continuation plus incompatible-input refusals. Ordinary boot remains a separate unrun gate.
-Run46301108980 catches omitted empty systemd properties before effects (17 pass/5 refuse): `show`
-requires `--all` to prove empty ExecStartPre/Post/ExecStop/Post instead of treating omitted keys as known.
-That read-only correction preserves the strict no-extra-command requirement; requalification follows.
-Run46301438934 shows `--all` still omits empty complex Exec arrays. The next reader obtains their actual
-typed empty arrays through systemd D-Bus (`busctl`), with no default for missing values. Atomic initial
-authority publication now uses no-replace rename, avoiding a transient two-hardlink object that guarded
-entry would correctly reject.42 focused checks pass; expanded native/linked acceptance is still pending.
-Exact40440fa7 run46301744272 passes31 checks, including ten actual root/systemd cases: linked
-same-boot continuation preserves business records and prior history; all incompatible-input cases refuse.
-New boot entrypoint records one operation intent per actual boot/configuration and explicitly links the
-previous initial history.43 focused checks pass; its real same-boot repeat and future ordinary boot
-remain distinct checks. Full installer, offline package and clean-target boot acceptance remain open.
-Exact01a0ce2a native33 checks pass, including the real boot-entrypoint repeat. A new installed regression
-now checks a previously populated support projection followed by an ordinary worker refresh: immutable
-input comparison may incorrectly freeze operational records. This new scenario is pending, not a PASS.
+**29 November / afterb3e37c1b — initial support component qualified in bounded cases; package blocked.**
+Source928ff4786ad1deec6dccadd7d87f7af5ab48eb97 adds typed initial history, cross-operation target/store/
+mailbox serialization, guarded systemd entry, atomic process-bound authority, closed-first mailbox and
+its own admission witness. No replacement history is fabricated. Lost start/authority/mailbox responses
+reconcile without another writer; explicit linked same-boot continuation preserves prior receipts.
+The boot entrypoint has one durable intent per boot; real same-boot repeat passes, but an actual reboot
+from this new history is **not yet qualified**.43 focused checks and native run46302566894's34 checks pass
+(22 model,12 root/systemd, including one **expected refusal**, not an application acceptance).
+
+**Concrete blocker:** with existing `support-bindings` and `support-threads`, the unchanged accepted
+worker performs a valid newer-snapshot refresh. The new observer freezes every original encrypted row
+and refuses `INITIAL_EXISTING_DATA_CHANGED`. Native operation88e76bc1e94d445992df80481e1ccd60 retains
+UNKNOWN and has no COMPLETE; identity and nonempty business proof remain unchanged. `support-threads`
+also holds durable identity pins: ignoring both record names wholesale is not a safe fix. The source,
+artifact and journal hashes are independently checked; a test asserting this refusal is not a package PASS.
+**Single NEXT:** separate immutable identity/key/mapping/business bindings from explicitly validated
+support-projection transitions, preserving prior thread pins and historical UNKNOWN; qualify real refresh,
+repeat and linked continuation, then finish the authorized existing-input installer/offline package path.
+No full installer, finished payload, clean-target application acceptance or new ordinary boot is claimed.
+The accepted dd50 runtime/VM and old replacement/resume semantics remain unchanged. Existing dependency
+materials reverify (2826 files,143 links,86 ELF objects; exact three-image archive186859520 bytes).
+Production read-only comparison remains177/3 healthy/174 with unchanged IDs/config/mappings/StartedAt/
+RestartCount. LinuxData has21136560128 bytes available at final production readback; capacity screens
+pass, but software/contents preflight does not. No new VM, production change or cleanup.
+[Evidence, CI and limits](releases/2026-11-29-fc-offline-payload.md#initial-admission-result-and-reproduced-package-blocker).
+Exact928ff478 Linux CI46302566926 separately reveals ESRCH after opening a disappearing `/proc/PID/stat`.
+The test observer now accepts only ENOENT/ESRCH as process disappearance; live states and other I/O
+failures still refuse. A real-process/open-descriptor regression reproduces ESRCH deterministically.
+This test-only correction does not alter accepted runtime or resolve the projection/installation blocker.
 
 **29 November / after4bed80c0 — accepted guest Python/native bytes acquired; installation gate remains open.**
 The accepted dd50 VM and clean Ubuntu base are read through private **read-only** NBD exports, without

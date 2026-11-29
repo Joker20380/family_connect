@@ -1,5 +1,113 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+## Initial admission result and reproduced package blocker
+
+Continuation ofb3e37c1b; current implementation/test source
+`928ff4786ad1deec6dccadd7d87f7af5ab48eb97`. The accepted application/native runtime remains
+`dd50f5377727172b6da5cd1bffef43b808ffceb4`; the new control plane has its own source identity.
+**This is a qualified component checkpoint with a reproduced integration refusal, not a finished package.**
+No new guest VM or target installation was started. No old failed operation or receipt was rewritten.
+
+### Implemented and actually exercised
+
+The separate `fc-support-initial-v1` journal checks existing encrypted store/key/public/mailbox inputs,
+canonical target resources and a dedicated UID. Its root registry serializes controllers across different
+operations; durable intents precede staging, start, authority and mailbox effects. The worker starts
+directly through unchanged guarded entry. Authority is atomically published for observed boot/PID/start/
+argv/cgroup/archive, not a guessed PID or temporary legacy worker. Effective unit/sandbox properties and
+typed D-Bus empty Exec hooks are checked. Independent process/IPC/gate/store/mailbox observation gates
+COMPLETE. Initial mailbox admission has its own ticket/witness and does not assert OWNER exit.
+
+Initial native run46302566894/job141470570032 on exact928ff478: **34 tests pass** (22 journal/model,
+12 root/systemd cases). Four real first-admission/lost-response cases preserve the same support and
+mailbox processes and completion hashes. Wrong/missing input/ownership cases refuse without creating
+business replacements. Explicit same-boot continuation after both prior processes exit obtains a new
+authority/generation and preserves prior history. Actual same-boot `boot` entrypoint repeat is readback
+only. New-boot selection is model-tested; **real ordinary reboot from initial history remains unrun**.
+Cross-operation locking has process-level journal tests; do not infer every installed concurrency window
+or every possible business workload from this bounded matrix.
+
+These root/systemd cases use externally prepared, nonempty synthetic identity/data and no production
+peers. CI is Ubuntu24.04 with Python3.14.10; target materials are Ubuntu26.04.1 amd64/Python3.14.4.
+CI component success does not prove the target ABI/systemd/offline installation environment. The new
+component entrypoint is **not an installer command**. No install command or complete package identity
+is issued while the software gate below fails. Production identity transfer additionally requires
+custody/fencing proof; local census alone is insufficient, so current admission rejects non-synthetic scope.
+
+### Exact blocking observation
+
+`test_native_existing_projection_update_reproduces_readback_boundary` prepares existing sequence1
+support-bindings and support-threads outside admission, then provides a valid sequence2 snapshot.
+The pinned accepted worker performs its normal refresh. Its transaction rewrites two encrypted rows:
+`support-bindings` and `support-threads`. Even unchanged thread plaintext is re-encrypted. The new
+`System.validate()` compares all original row ciphertext hashes and refuses `INITIAL_EXISTING_DATA_CHANGED`.
+Operation `88e76bc1e94d445992df80481e1ccd60` has UNKNOWN and no COMPLETE. Identity and the nonempty
+existing-business proof remain unchanged. A prior mailbox effect may already have occurred when the
+final independent observer refuses; no rollback or absence of that effect is inferred from this refusal.
+
+This **expected-refusal regression passes**, but initial application acceptance does not. Native test
+receipts explicitly set `full_installation_accepted=false`. Original failure artifacts are retained.
+Do not solve the mismatch by ignoring both keys: support-threads also preserves device/public identity
+pins and revocation/identity-change blocks. The minimal next correction is a narrow, validated projection
+transition distinct from immutable identity/key/mapping/business bindings, with original thread pins,
+current snapshot provenance/sequence and repeat/linked-history checks. Arbitrary store drift, new keys,
+empty replacement state or retrospective receipt edits remain forbidden.
+
+### Evidence and remaining gates
+
+Exact928ff478 Linux CI46302566926/job141470648869 fails the standard context solely at
+`test_callback_deadline_kills_process_group_and_keeps_first_timeout`: `read()` of an already opened
+`/proc/PID/stat` returns ProcessLookupError/ESRCH. Original artifact15326978198 is retained, SHA256
+`2bdc6a54a8e58eb3d0a269214d8e07d039bc0c492e0b8eac7751ccaf02c0dad4`.
+This is distinct from ENOENT before open. A deterministic local kernel reproduction holds the stat FD,
+terminates/reaps its synthetic process, then observes errno3 on read. The subsequent test-only fix
+catches just FileNotFoundError/ProcessLookupError; running states, EACCES/EIO and malformed stat still
+fail, and original TimeoutExpired identity remains mandatory. Runtime/callback/admission code is
+unchanged. This correction requires its own exact-source CI and does not resolve the projection blocker.
+
+Private evidence: `/mnt/data/fc-lab-storage-20261129/results/initial-support-afterb3e37c1b`.
+Native artifact15326631177 (`928ff478-native.zip`,5673 bytes) SHA256:
+`c5ac10cba7093afa7540b4d1897f62a9edfd3f143f8d264f0198e71023ca8c81`.
+`read_native.py` independently checks archive/member identities, exact source,34 XML cases with zero
+skips/errors/failures, seven bounded observations, stable completions, distinct process identities and
+the refusal's canonical UNKNOWN hash with no COMPLETE. `native-independent.private.json` is separate
+from the CI receipt. It verifies exported evidence consistency, not a second live read of a finished CI
+runner. Raw business keys/data are absent; journal hashes are evidence, not a recoverable database backup.
+
+Existing replacement/support native run46302066467 on01a0ce2a passes362 tests with zero skips.
+Artifact15327490398 SHA256 `f831e9569d9b16622cfabc6dff353b9bc4bafef79d480f22c22c61113f2da5a3` verifies
+independently. Runtime scripts/control/messenger/provisioning are byte-unchanged from01a0ce2a to928ff478;
+the latter adds the projection regression and its observations. Old replacement/resume source is also
+unchanged from the starting checkpoint.43 relevant local journal/entry/rollover checks pass; the earlier
+wider local selection could not collect without host RNS and is not counted as passed.
+
+Dependency materials independently reverify against prior receipts:2826 regular files,143 links,86 ELF
+objects and the selected three-image archive186859520 bytes/SHA256
+`fb5d1135f0db3156fe21ce1f43da9e20b85e20a8a54182fac89e12021149b7d9`.
+They remain at `offline-package-after4bed/verified-materials`, **not a finished directory payload**.
+Complete service/import closure, real installer integration, package verifier, offline application and
+ordinary-boot acceptance remain open. Subscription-feed/collector integration is not provided by the
+isolated initial backend's snapshot-only configuration. No successful new full-application interval exists;
+the old dd50 VM's113.473881/169.631979 seconds retain only their original scope.
+
+Final read-only production comparison:177 exact objects/3 healthy/174 inactive, IDs/config/mappings/
+StartedAt/RestartCount unchanged. Accepted overlay/backing identity, size, allocation and mtime unchanged;
+no own QEMU/export process remains. Main unchanged. No cleanup, services restart or production deployment.
+LinuxData ext4 UUID555f6113-dfe5-4df8-9ce4-7ea92be8c1b3:21140844544 bytes available at this iteration's
+before readback,21136535552 at final evidence readback;19049013 free inodes. Private evidence allocated
+3162112 bytes at that measurement. Concurrent filesystem drift is not attributed entirely to this task.
+No target VM/storage peak is claimed. The3036676096-byte assembly and8388608000-byte install/boot capacity
+screens pass, with respective headroom18099859456/12747927552 bytes; software/contents gates fail first.
+Do not allocate another VM or label those capacity screens full installation preflight.
+
+**One engineering NEXT:** qualify the mutable support-projection boundary described above, then continue
+the already authorized existing-input installer/package and clean-target offline install/ordinary boot.
+Production installation, encrypted fleet kit/custody, source-host-free business restore,HA-02 and
+onboarding remain separate. Required final outcome is unchanged: «Подготовил VPS → указал IP, доступ
+и роли → запустил ввод → получил проверенный активный узел».
+
+### Earlier implementation checkpoints (historical, not active NEXTs)
+
 ## Initial admission afterb3e37c1b
 
 First exact-source dc404d3c native run46300303695, job141463447361:12 model checks pass, all five native

@@ -1,3 +1,4 @@
+import errno
 import json
 from pathlib import Path
 import subprocess
@@ -96,7 +97,7 @@ def test_replaced_business_path_refuses_before_any_callback(configured):
 def assert_child_terminated(child):
     try:
         status = child.joinpath('stat').read_text()
-    except FileNotFoundError:
+    except (FileNotFoundError, ProcessLookupError):
         return
     assert status.rsplit(') ', 1)[1].split()[0] == 'Z'
 
@@ -161,6 +162,35 @@ def test_child_disappearing_during_stat_read_is_terminated(tmp_path, monkeypatch
     monkeypatch.setattr(Path, 'read_text', disappearing)
     assert_child_terminated(child)
     assert not child.exists()
+
+
+def test_child_exiting_after_proc_stat_open_is_terminated(monkeypatch):
+    child = subprocess.Popen([sys.executable, '-c', 'import time;time.sleep(30)'])
+    directory = Path('/proc') / str(child.pid)
+    status = directory / 'stat'
+    observed_errors = []
+    original_read = Path.read_text
+
+    def exiting(path, *args, **kwargs):
+        if path != status:
+            return original_read(path, *args, **kwargs)
+        with path.open() as stream:
+            child.kill()
+            child.wait(timeout=3)
+            try:
+                return stream.read()
+            except OSError as error:
+                observed_errors.append(error.errno)
+                raise
+
+    monkeypatch.setattr(Path, 'read_text', exiting)
+    try:
+        assert_child_terminated(directory)
+        assert observed_errors == [errno.ESRCH]
+    finally:
+        if child.poll() is None:
+            child.kill()
+            child.wait(timeout=3)
 
 
 @pytest.mark.parametrize('state', ['R', 'S', 'D', 'T'])
