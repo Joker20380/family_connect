@@ -13,11 +13,21 @@ all old failures/backings are preserved. Host/guest preflight passed before laun
 capacity for another full candidate after preserving this one. NEXT: reconcile the independent
 cycle-observation contract with the measured full cycle, with phase-controlled native tests; do not
 increase timeouts, replay the operation or change the pinned publisher command to manufacture PASS.
-phase0 source69ab2345 exposes a test-only collection-time timestamp bug; its artifact is retained and
-the test now constructs the sample at execution time. Application source and the VM pins are unchanged;
-exact corrected-test-source CI remains pending. See the release report for the bounded acceptance.
+phase0 source69ab2345 exposed a test-only collection-time timestamp bug; its artifact is retained and
+source4de61275 constructs the sample at execution time. Exact corrected-source phase0 **46266909894**,
+Linux **46266909857** (one failed-job retry) and readiness **46266909854** are SUCCESS. The first Linux
+failure in an unchanged HTTP timing assertion is also retained; no B code or deadlines were altered.
+Independent artifact readers verify both full-suite receipts on4de61275. The ten application/native
+source files match69ab2345 byte-for-byte; the VM is not repinned.85 focused checks,2 actual-driver
+diagnostic checks and2 virtual-clock timing diagnostic checks pass; the latter are not native acceptance.
+Finite private evidence index147 files/34264365 bytes has independent readback; SHA256
+`9104b4a3717c1e82d00efd6f4b40bf1eb00c7fcf2eea3713f9150d4ea924880c`.
+LinuxData available at sealing:7138873344 bytes. The new protected candidate reserves25774043136 bytes;
+another equal full candidate would lack20849717248 bytes. No additional cleanup is authorized here.
+Production remains177 objects/3 healthy FC/174 inactive with IDs/config/mappings/StartedAt unchanged.
+See the release report for exact source/artifact bindings, preservation and the bounded acceptance.
 
-**29 November / tmpfs observer source checkpoint afterca6c2685, qualification pending.**
+**Historical checkpoint / tmpfs observer source afterca6c2685, then qualification pending.**
 Source41d0d1e1 exact Engine CI46264884252 passes all8 windows, both live readers and18 finite fault
 observations. Local native stopped before process creation: the installed containerd image store reports
 a manifest ID while the isolated overlay2 import exposes its config ID. The fixture now verifies the

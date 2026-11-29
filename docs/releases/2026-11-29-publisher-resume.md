@@ -41,7 +41,56 @@ Exact69ab phase0 tests job141353446426 finds a separate test bug: the NOT_ADVANC
 was evaluated during collection and became older than the execution-time process fixture in the long
 suite. Artifact15312666359 SHA256`1fab81a5018b8d5d44f44a5476b66d5cb046c8bcd045cd6c543f11ae285def04`
 preserves that failure. The correction constructs the synthetic timestamp at test execution; it changes
-no application code, accepted VM source or deadline. Corrected-test-source CI is pending.
+no application code, accepted VM source or deadline.
+
+### Corrected-source CI and final preservation
+
+Corrected test source`4de612758643ee448c6bc73e501bcddbbca6af15`:
+
+| Check | Exact result / artifact binding |
+| --- | --- |
+| phase0 | Run46266909894 SUCCESS; full-suite artifact15313381012 SHA256`5c63461e798b7599b84bed42241506746725b51b3e8ebac45ec5da4f678b0e70` |
+| Linux control preview | Run46266909857 SUCCESS after one failed-job retry; successful job141365618374, artifact15313674783 SHA256`4d9539827df36229c82d8cf487f6785202fd6b9f328a2ea476dfdb3b2458b2d2` |
+| Readiness wire contract | Run46266909854 SUCCESS; no complete Android/B acceptance rerun |
+| Focused preparation |85 checks PASS;2 actual VM-driver bounded-diagnostic checks PASS |
+| Timing diagnostic model |2 deterministic virtual-clock checks demonstrate phase-sensitive refusal with19s cycles and15s observation; not Engine/VM acceptance |
+
+Separate readers verify both successful full-suite artifacts: exact source, completed successful
+pipeline, coverage and standard/root/snapshot314/native314 context returns, with no failure/error IDs.
+The first Linux job141358911237 failed an unchanged
+`test_readiness_bounded_and_no_retry_in_gate` HTTP timing assertion (one observation in its0.15s window).
+Original artifact15312758970 SHA256`dfa7f21ba729fa7da2c8d03c93886c4dc71baced2657f10c79320225e0b1f2e7`
+and logs remain. Only that failed job was retried on the same source; no Friends/B change, timeout change,
+new native acceptance, Android acceptance or VM rerun was used to hide it.
+
+Native/VM source remains69ab234598cc2f6a9531ad99051c43d29b823669. Ten application/native fixture files
+are byte-identical on4de61275; only the synthetic timestamp test and documentation changed. This
+equivalence is checked against Git object bytes, not inferred from a documentation checkpoint.
+
+Private evidence root:`/mnt/data/fc-lab-storage-20261129/results/publisher-tmpfs-20261129`.
+The finite `evidence-index-v1.private.json` seals147 files/34264365 bytes, SHA256
+`9104b4a3717c1e82d00efd6f4b40bf1eb00c7fcf2eea3713f9150d4ea924880c`.
+Its separate reader rehashes every indexed file, checks source equivalence, focused results and the four
+original complete receipts against the retained operation archive. It preserves the independent refusal,
+`following_boot_attempted=false` and no successful recovery budget. This index covers selected evidence,
+source/seed capsules and CI artifacts, not the raw native stores or a complete offline payload/backup.
+
+The stopped candidate
+`/mnt/data/fc-lab-storage-20261129/operations/publisher-tmpfs-69ab2345/candidate.qcow2` has SHA256
+`cb26d248d86484afd2655b78e93b034b667c371eebe82d5fb608c8f5c919cc9d` and25774043136 allocated bytes.
+Read-only QCOW2 check passes; its sole absolute backing still resolves to the preserved failed base
+with SHA256`289b6313a84b51a91067c182a667c2f4b751e421fb13934434c78846653df375`, unchanged after the run.
+Reservation beyond apparent EOF is retained. LinuxData at sealing has7138873344 bytes available;
+another27988590592-byte full candidate screen would lack20849717248 bytes. The completed preflight
+authorized this attempt, not a second disk. No new cleanup or evidence compaction is performed.
+
+Production readback remains177 objects/3 healthy FC/174 inactive: exact IDs, images, Config/HostConfig,
+normalized mappings, StartedAt and restart counts unchanged.73 Mounts-array order-only differences are
+recorded, not mistaken for mapping drift. Four unused DOWN bridges created by the two finite native
+fixtures are removed only after exact ID/MAC/ifindex, no ports and no common-Docker consumer checks;
+no production network, container or storage object is changed. Working vault/HA key/public B remain
+untouched. No deployment, rollout or rollback of production is performed; the new lab VM is powered off
+and preserved, not reused as a recovered installation.
 
 **Single next engineering row:** reconcile independent cycle progression with the actual16–19s full
 cycle using a deterministic adverse-phase fixture and an explicit bounded observation contract. Do not

@@ -9,9 +9,16 @@ marker/spec change or repeated dispatch is accepted. Same-boot effects, all4 ear
 normal automatic cycles are verified; independent whole-app acceptance and following boot remain open.
 Source/native tmpfs qualification and host+guest preflight did execute; this is not a storage-only stop.
 The full candidate is now protected evidence, so a later new operation needs a fresh storage plan.
-Test-only collection-time timestamp correction awaits exact-source CI; no application repinning or
-unchanged VM rerun for that test correction. Earlier source-checkpoint entries below are historical.
+Test-only collection-time timestamp correction4de61275 now has exact-source phase0/Linux/readiness
+SUCCESS; Linux's first unchanged HTTP timing refusal and its successful failed-job retry are both kept.
+Native69ab2345 remains the exact VM/application source, with ten files independently checked equal on4de.
+No application repinning or unchanged VM rerun for that test correction. Finite evidence index/readback
+is complete; independent whole-app acceptance is not. After retaining the fully reserved new candidate,
+LinuxData has7138873344 bytes available; another equal full candidate lacks20849717248 bytes. Do not
+reuse the prior preflight, release the failed reservation or start cleanup. Source-only adverse-phase
+work precedes any further new-operation/storage decision. Earlier checkpoint entries below are historical.
 
+**Historical source-checkpoint queue (superseded by the current NEXT above):**
 Continuation afterca6c2685: fixed tmpfs observer + separate live independent reader and bounded callback
 diagnostics have exact41d0d1e1 native CI PASS. Requalify the narrow fixture image-store identity correction:
 manifest identity is not the imported config ID. Keep the local pre-process refusal, no production change.
