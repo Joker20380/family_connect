@@ -19,7 +19,12 @@ an alternative. A real first-target admission path over existing store/key input
 No installer/apply, new VM, offline application acceptance or new ordinary boot is claimed. The dd50
 113.474s/169.632s acceptances remain unchanged.21 focused checks pass, including refusing metadata/site
 symlinks that could otherwise resolve outside the acquired root. Stdlib presence requires hashed regular
-members, not host-followed existence checks; duplicate RECORD rows refuse. Exact-source CI is pending.
+members, not host-followed existence checks; duplicate RECORD rows refuse. Exact-source df1930bf CI:
+phase0 46294877209, Linux 46294877201 and readiness 46294877198 all SUCCESS. Separate evidence reader
+verifies3168 retained entries. Production177/3 healthy/174, config/mappings and StartedAt/restart counts
+remain unchanged. LinuxData available21147222016 bytes at final material readback;480616448 allocated
+bytes retained in staging. Capacity screens pass, but complete unit/import closure, first-target admission,
+installer, full payload and offline execution/boot are **not** accepted. Read-only exports are stopped.
 **Single NEXT:** implement and qualify first-target support admission with preserved existing business
 inputs, durable interruption semantics and independent mailbox acceptance; then complete the installer
 and the already-authorized package/offline-boot scenario. No further cleanup or production change.

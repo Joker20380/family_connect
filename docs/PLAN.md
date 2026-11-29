@@ -19,6 +19,10 @@ Python snapshot/RECORD/ELF verification is not a blanket proof of all unit/confi
 The reader confines both metadata directories and executable link resolution to the acquired root;
 21 targeted dependency/image checks pass, without running a VM or changing accepted runtime code.
 Stdlib evidence must be a hashed member of that root, not an external existence check.
+Exact dependency-reader source df1930bfb002d76d15ef0bb8249be17a3a60ac96 passes phase0 46294877209,
+Linux 46294877201 and readiness 46294877198. Independent material/evidence readback verifies3168 entries;
+this is not the requested full package verifier. Host capacity screens pass with21147222016 bytes
+available at readback. Disk capacity is not the current blocker; first-target admission is unimplemented.
 Preserve dd50 runtime/source acceptance,177/3/174, all VM evidence and main. No new cleanup is queued.
 [Evidence and scope](releases/2026-11-29-fc-offline-payload.md#after4bed-dependency-materials-and-first-target-boundary).
 

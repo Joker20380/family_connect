@@ -32,6 +32,11 @@ tools, not implicit delivered/runtime dependencies. No apt/pip/download operatio
 -86 ELF objects have closed `PT_INTERP`/`DT_NEEDED` edges in the acquired root. Unsupported search
   paths, wrong architecture, link escapes/loops and missing libraries refuse rather than using host
   loader resolution. Acquired native shared-library bytes also match the clean base's bytes.
+- The observed guest is Ubuntu26.04.1 amd64. Its installed package inventory records
+  Python/stdlib3.14.4-1ubuntu0.2, libc6=2.43-2ubuntu2.4, systemd/libsystemd0=259.9-0ubuntu0.1,
+  libseccomp2=2.6.0-2ubuntu5, iproute2=6.19.0-1ubuntu1.1, iptables=1.8.11-2ubuntu3,
+  nftables=1.1.6-1 and util-linux=2.41.3-3ubuntu2.2. These are observed dependency/version inputs,
+  not a completed executable target-prerequisite gate or an assertion of compatibility with other OSes.
 - The root contains2826 regular files/274356610 bytes and143 links, including private unit/OS
   inventory. These figures are acquisition totals, **not** final package size or runtime footprint.
 - Selected FC-only OCI export:186859520 bytes, SHA256
@@ -78,9 +83,67 @@ must not be copied as portable installation units.
 
 Mount/UUID/ext4 and current capacity are checked before acquisition; no large VM disk is allocated.
 The previous3036676096/8388608000-byte screens remain capacity screens, including2GiB reserve once;
-they do not override the failed software/installer gate. Final measurements and exact-source CI are
-recorded by the successor checkpoint below. All prior dd50 runtime/native/VM receipts remain accepted
+they do not override the open software/installer gate. Final measurements and exact-source CI are
+recorded below. All prior dd50 runtime/native/VM receipts remain accepted
 in their original scope; no historical failure is explained or rewritten by this work.
+
+### Final material readback and resource accounting
+
+Dependency-reader source: `df1930bfb002d76d15ef0bb8249be17a3a60ac96`; accepted runtime remains dd50f537.
+The hardened reader is copied to a separate private directory and invoked with isolated Python from
+`/tmp`, against the relocated runtime. Its result is equal to the earlier independent original-guest
+readback. Final re-reading verifies2826 regular files,143 links and the selected image archive again.
+This proves acquisition/relocation, not self-contained executable installation.
+
+Private `final-readback.private.json` SHA256:
+`3fae98a7068fe8fed66b6782ed73477468fd4975df361fb892001a86430d2534`.
+Relocated dependency receipt SHA256:
+`faa129d3af8fc22241a57087779e564c5381d9ffa955a83db6906913c87f5e43`.
+Controlled first-authority refusal receipt SHA256:
+`e6b8ffe0bc5eda1b3153d7387f5f28f1aa122fc8bd986e3d3e327c9e57224927`.
+The refusal is a missing first-enrollment implementation boundary, not a defect in the accepted
+replacement protocol or a failed new VM installation. No new installation was attempted.
+
+| Measurement | Bytes / result |
+| --- | ---: |
+| LinuxData available before acquisition |21629607936|
+| LinuxData available at final material readback |21147222016|
+| Retained private staging, allocated including tools/evidence |480616448|
+| Runtime regular bytes + selected archive |461216130|
+| Assembly/contents screen headroom |18110545920|
+| Offline install/boot screen headroom |12758614016|
+| LinuxData free inodes |19049145|
+| System `/` available at final readback |6782566400|
+
+No cleanup was performed. The staging allocation is not a measured installation/import/VM peak.
+The observed filesystem delta includes metadata and other concurrent filesystem activity; it is not
+identified with the sum of file bytes. No guest growth, new reservation or full software/guest preflight
+is claimed. Both private read-only NBD exports are stopped. Protected overlay/backing identity,
+size/allocation and mtime match their pre-read values; whole-file hashes were independently acquired.
+Production before/final compare preserves all177 objects, three healthy FC/174 inactive, exact
+IDs/images/commands/configuration/normalized mappings and network attachments, StartedAt/restart counts.
+This nonprivileged final compare does not claim a new root filesystem identity audit or new IPC test.
+
+Local exact-source checks:21 PASS/13 deselected; public-source guard4565 entries/zero blocked;
+whitespace check PASS. All automatic CI on **df1930bfb002d76d15ef0bb8249be17a3a60ac96** completed SUCCESS:
+
+| Workflow | Run |
+| --- | --- |
+| phase0 |46294877209|
+| Linux control preview |46294877201|
+| Android Friends readiness wire contract |46294877198|
+
+No manual unchanged Android/B/VM qualification was dispatched. Earlier source checkpoints161ab646 and
+48f361ef retain their own receipts: phase0/readiness succeeded, their Linux runs were cancelled when a
+newer source superseded them under workflow concurrency. They do not substitute for the current PASS.
+
+The finite private evidence index contains3168 file/link entries and is checked from `/tmp` by a
+separate reader. Index SHA256:
+`ed9a703430b408daf84b3c14f160df41eb1ee4ce97dc778dd56e0d1fad6af8fa`.
+It covers acquisition tools/results, exact reader copies, the selected archive and source/CI receipts.
+The index and its readback/delivery receipts are explicitly excluded from their own file set.
+It is an evidence index, **not an installation manifest**. No verify/install command for a complete
+payload is advertised because no complete installer or installation payload was delivered here.
 
 **NEXT:** implement and qualify the first-target support admission boundary above, then finish the
 existing-input installer and the one authorized clean-base offline install/ordinary-boot scenario.
