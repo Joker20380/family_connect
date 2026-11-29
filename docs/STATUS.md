@@ -1,5 +1,31 @@
 # Текущее состояние / Current state
 
+**29 November / storage relocation afterd525e27a — verified batch actually moved to LinuxData.**
+31 files from the closed `publisher-vm-797fb8e9` lab now reside in private
+`/mnt/data/fc-lab-storage-20261129/archive/publisher-resume-afterede5b429/publisher-vm-797fb8e9`.
+Independent pre/post readers verify all bytes, metadata,37 historical indexed files, QCOW2 structure
+and the exact absolute backing. Only then were the original31 payload files/two directories removed.
+Source allocation4028428288 bytes becomes4027998208 at destination; the4026531840-byte continuous
+overlay reservation, including beyond EOF, is preserved. No header rewrite, symlink or guest boot.
+The25.77GB failed backing and accepted VM/toolchain remain on `/`; this is not a standalone archive.
+253 proven unused npm registry-cache blobs are additionally removed:57139200 allocated bytes.
+Eight uncertain Android candidates, final artifacts, capsules and all100+ builds remain untouched.
+
+Measured available bytes before → after cache cleanup → after completed transfer:
+`/`:2654113792→2707460096→6708203520; LinuxData:12629266432→12627066880→8597741568.
+These are two ext4 partitions of one NVMe, not independent physical disks. Net root relief is
+4054089728 bytes; transfer redistributes space, unlike cache deletion. The repository was not copied.
+All177 IDs/images/configurations/commands/mappings/networks/StartedAt/restart counts are unchanged:
+3 healthy FC/174 inactive. No new root/IPC audit or production intervention is claimed.
+Future lab directories/configuration use LinuxData with a mount/UUID guard. A fresh conservative
+full-capacity screen needs27988590592 bytes, leaving19390849024 bytes missing there; full guest/runtime
+growth and offline payload/export/packing qualification remain open. No VM/readiness/Android/B run.
+**Single NEXT: fix the publisher tmpfs observer and independent cycle reader, then small native
+qualification; only afterwards a new VM operation with a passing full-scenario storage preflight.**
+[Relocation proof, capacity and retained dependencies](releases/2026-11-29-publisher-resume.md#verified-storage-relocation-afterd525e27a).
+
+## Prior storage cleanup
+
 **29 November / storage follow-up after2344f1a6 — selected old Android intermediates removed.**
 Owner confirmed LinuxData as the destination; the main repository already resides there. A separate
 private allowlist verifies15 completed Android builds, versionCode85–99, against actual APK metadata,

@@ -4,6 +4,139 @@ Started from clean local/remote ede5b4295cf85325f64a4f799343ca1bd349eb82 on the 
 worktree. Main da94566a stays unchanged. Cleanup/successor177/3/174 is complete and is not reopened.
 Production OWNER/FC/common Docker, vault, HA key and public B are not changed.
 
+## Verified storage relocation afterd525e27a
+
+The owner explicitly permits relocating stopped lab disks/evidence to LinuxData and removing their
+precise originals after a complete verified copy. This supersedes location-only preservation, not
+content, dependency or historical-evidence preservation. Feature/main start clean atd525e27a/da94566a;
+application source797fb8e9 remains unchanged. No publisher implementation, native fixture or VM runs
+in this storage task. The main repository already resides on LinuxData through the home symlink.
+
+### Placement and finite selection
+
+`/` and `/mnt/data` are distinct mounted ext4 filesystems, partitions6/7 of the **same physical NVMe**.
+LinuxData partition capacity is346030080000 bytes, not400GB of free space or another physical disk.
+Exact source/destination UUID, device/inode identities and free inode observations are in the private
+receipt. Every new placement checks the mounted `/mnt/data` target and expected UUID; no writes fall
+back to an unmounted directory on `/`. No formatting, partitioning or production storage change.
+
+| Object | Observed allocated bytes | Decision and dependency |
+| --- | ---: | --- |
+| Closed `publisher-vm-797fb8e9` lab |4028428288|Move31 files/two directories to the dedicated private LinuxData archive; absolute failed backing stays on `/`.|
+| Full failed `fc-only-package-vm-20261128` directory |25775382528|Keep: protected backing/evidence; cannot fit destination with reserve.|
+| Accepted `fc-cold-vm-20261128` directory |15327924224|Keep: accepted VM, base and toolchain; cannot fit with reserve.|
+| Active feature worktree |592322560|Keep: current task consumes it; no bulk worktree/cache migration.|
+| Exact npm registry-cache allowlist |57139200|Remove253 verified reproducible download blobs only; not installed modules/environments.|
+
+The new private root is `/mnt/data/fc-lab-storage-20261129`, mode0700, with `archive`, `operations`,
+`large-tmp`, `results` and `evidence` children. Destination was created exclusively, without overwrites.
+No QEMU/build/npm process, accessible open descriptor or Docker mount consumes the selected batch.
+All177 current container mappings were considered. Privileged `/proc` descriptor gaps are recorded;
+this is not a fresh global root launch/watch audit. All source files are owned by the current user,
+single-linked regular files; no symlinks, special files, external hardlinks or ACL/xattrs were present.
+Bounded reverse-chain inspection of the known non-AVD lab images finds no dependent image pointing
+at the moved overlay's old path. The overlay itself uses an absolute backing path, not a relative one.
+
+Additional cleanup is exact, not an expansion of the old Android list.253 cache blobs under npm
+`_cacache/content-v2/sha512` match checksum-verified cache index records from `registry.npmjs.org`,
+their full SHA512 and recorded sizes. No observed active consumer or reference in the bounded known
+source/manifest/service scan uses them. A private allowlist precedes per-file unlinks. Independent
+post-readback confirms all253 paths absent. Index metadata, unmatched cache entries, `_npx` and
+installed environments remain. Final APKs, eight uncertain Android candidates,100+ builds, capsules,
+SDK/NDK/AVDs, failure evidence, keys and business data are untouched. No Docker object or image cleanup.
+Fresh unprivileged `state-client-build` inspection reports205561450496 allocated bytes **as a lower
+bound**; protected entries produce EACCES, not proof of absence or new cleanup authority.
+
+### Completed copy, reservation and independent readback
+
+The precise moved directory is `publisher-resume-afterede5b429/publisher-vm-797fb8e9`: formerly under
+private `fc-input-staging-20261128` on `/`, now under the new LinuxData root's `archive`. The relocation
+record stores exact full old/new paths. `rsync -aHAX --numeric-ids --sparse --fsync` preserves structure,
+ownership, modes and timestamps. Destination-only `fallocate --keep-size` restores the original
+4026531840-byte allocation coverage, including reservation beyond EOF; file/directory fsync follows.
+No rebase, convert, commit, resize, repair, truncate or punch-hole is performed on either image.
+
+The independent reader verifies full membership, size, SHA256, modes/owners/timestamps/xattrs and
+source stability before removal. It rereads the destination again after removal; all31 files match.
+The original37-file evidence index remains byte-identical and all its entries verify through the
+explicit relocation mapping. Historical root/receipt/pin identities remain historical; new device
+and inode identities are separately recorded, not represented as an old physical-identity match.
+
+The overlay EOF remains1073348608 bytes, SHA256
+`e2e6ba586d5edce6beb87bb3865dc4178b1846a98698392447f95eadb0ccb91e`.
+Read-only `qemu-img info --backing-chain` and `qemu-img check` pass; no corruption/leak/check errors.
+The absolute backing is still the standalone failed `fc-only-package-vm-20261128/guest.qcow2`, SHA256
+`289b6313a84b51a91067c182a667c2f4b751e421fb13934434c78846653df375`, independently fully reread.
+Extent inspection proves uninterrupted destination allocation through4026531840 bytes. Total new
+batch allocation is4027998208 bytes; the small extent-metadata difference is not lost reservation
+or a claim that preallocated failure evidence was garbage. Source/destination SHA256 remains equal.
+
+Only after the durable independent pre-removal receipt are the31 exact original payload files and
+two empty directories removed. This is a completed move, not a duplicate left occupying `/`.
+No compatibility symlink is installed. Old path-bound launchers/readers remain immutable historical
+records and are not rerun; the new independent reader uses explicit relocation and validates the
+old index. Subsequent forensic access uses the new location. Autonomous transfer to another host
+must include the exact25.77GB backing and QEMU/tool dependencies; this dependent archive is not a kit.
+
+| Filesystem | Available before | After cache cleanup | After completed transfer | Final free inodes |
+| --- | ---: | ---: | ---: | ---: |
+| System `/` |2654113792|2707460096|6708203520|8723162|
+| LinuxData `/mnt/data` |12629266432|12627066880|8597741568|19010330|
+
+Net observed root relief is4054089728 bytes. Cache deletion makes space available; transfer moves
+allocation between filesystems. These free-space snapshots include evidence writes and concurrent
+ordinary host activity, so they are not equated to sums of selected file sizes. No virtual QCOW2
+size or shared-image sum is claimed as reclaimed bytes. UUID/free bytes/inodes were rechecked.
+
+### Future placement and remaining capacity gate
+
+Private `next-lab.env` directs new operation roots, large temporary files and results to LinuxData.
+`next_lab_capacity.py` requires this exact configuration, checks mount/UUID, prevents fallback to `/`
+and reports a capacity refusal without launching anything. It does not rewrite old operation
+configuration, open the failed operation or constitute a general cleanup/retention mechanism.
+
+Fresh read-only QEMU measurement for the24GiB guest gives25773998080 bytes fully allocated. Adding
+2147483648 preparation reserve and67108864 ancillary planning allowance yields27988590592 bytes.
+Against the final filesystem snapshot, LinuxData lacks **19390849024 bytes** for even this conservative
+screen. The64MiB allowance is planned headroom for source/seed/evidence/temporary files, not a measured
+full packaging peak. No new payload copies were placed. Existing archives used in place are not
+charged again; any new offline export/copy/unpacking/packing requires its separate measured budget.
+
+The full failed backing's historical guest-free observation is5624446976 bytes; a historical runtime
+generation allocated1487466496. Two such generations would leave2649513984 before other guest growth,
+not proof of the new scenario. The moved failed overlay separately recorded4676112384 guest-free bytes.
+These different snapshots are not mixed or upgraded into a new resume/normal/following-boot PASS.
+Actual changed-source guest/runtime growth and temporary peak still require qualification after the
+observer/native fix. The old6241124352-byte attempt cap is not reused as that budget. No tight VM run.
+
+The feasible batch is finished. Moving the remaining failed backing alone with reserve/allowance
+still lacks19390799872 bytes on LinuxData; moving just the accepted guest disk needs6301544448 more,
+before relocating any of its dependencies. Keep both in place. Concrete next capacity option:
+provide at least19.40GB additional free space on LinuxData for the conservative screen, plus separately
+calculated offline-payload/packing space; or provide authorized durable capacity for the full required
+chain. Do not obtain this by deleting protected VM/evidence or automatically broadening build cleanup.
+
+Production readback compares all177 exact IDs/images/commands/Config/HostConfig/normalized mappings,
+network bindings/ports/StartedAt/restart counts with this task's before snapshot: unchanged;3 healthy
+FC/174 inactive. No production restart/migration, Docker/data-root mutation, vault/HA/B change or new
+root/IPC acceptance is claimed. MicroTrader remains deleted/excluded; no reconstruction is queued.
+
+Private evidence bindings, outside Git:
+- 30-entry evidence index SHA256`36c117012397629b04911bca0f2c72a57bb09b4c6f3dc1878522b24c4c5b88c2`;
+- relocation record SHA256`27715e44a62a6e3c29b1fca4f3b8d9f8397742f6920c586f5e7187f0d58abb24`;
+- independent post-move result SHA256`37e42cbfc5d97de95309dbfe09cf718237876b58cba954f954b2d81148f1a787`;
+- cache allowlist SHA256`9807332fe391ff9edf0fc7b247dba9c1dfe0918c3fc23142b15292345a53ed75`;
+- production/cache readback SHA256`9391681e51b1a92a01b299cc3a1c1801aca83d9ecbd46e6b0be043c5503a63a5`.
+
+Only sanitized documentation enters Git. Application source797fb8e9 and its accepted CI remain
+unchanged; no Android/B or application qualification is repeated for relocation. Documentation gets
+whitespace/link checks and an ordinary feature checkpoint/push. Main and other work remain preserved.
+**NEXT: correct publisher tmpfs readiness and the independent cycle reader, then small native tests.**
+Full new VM resume/normal/following boot waits for that PASS and a complete storage preflight.
+Installation package, production impact packet, fleet kit/custody/linked resume/source-host-free
+restore and HA-02 remain open. Final outcome: «Подготовил VPS → указал IP, доступ и роли → запустил
+ввод → получил проверенный активный узел».
+
 ## Owner-directed storage follow-up after2344f1a6
 
 The owner confirms LinuxData (`/mnt/data`) as the intended larger partition and authorizes removal

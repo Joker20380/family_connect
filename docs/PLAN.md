@@ -16,18 +16,31 @@ No restart to obtain readiness, no general publisher exec permission and no gene
 Completion requires independent cycle/identity/mapping readback, four unchanged receipts, no repeated
 effects, full application acceptance and a measured successful budget; the165.35s refusal is not it.
 
-The completed attempt was an explicitly dependent, preallocated3.75GiB overlay with hard growth cap
-and read-only failed base, not an independent copy. Its new failed chain is protected too. Owner-directed
-cleanup of15 verified completed Android versionCode85–99 intermediate trees is now finished, not a
-new cleanup queue. It frees10965151744 actual bytes on LinuxData; observed `/mnt/data` available space
-is12629803008 bytes and `/`2649411584 bytes, separately. The main repository already resides on LinuxData.
-Keep the retained APKs, receipts, reports, sources, protected VM chains and eight uncertain candidates.
-Before another VM operation, calculate the full resume/normal/following-boot peak on `/mnt/data`, including
-guest growth, new generation, source/evidence and2GiB preparation reserve. Do not substitute the former
-6241124352-byte attempt budget, combine filesystems or declare an independent24GiB disk affordable:
-27921481728 minus current LinuxData free space is15291678720 bytes, before additional payload/packing.
-Full offline payload/export/packing remains a separate open gate. No production intervention, old-cohort
-work, repeat of accepted VM/B checks or MicroTrader reconstruction is queued.
+The failed dependent overlay/evidence is now **moved**, not deleted as expendable data:31 files in
+`/mnt/data/fc-lab-storage-20261129/archive/publisher-resume-afterede5b429/publisher-vm-797fb8e9`, with
+full hashes/metadata and the original4026531840-byte reservation verified before exact source removal.
+Its immutable absolute backing remains on `/`; historical pins/UNKNOWN/receipts are not rewritten.
+Old path-bound launchers remain historical, not a way to reopen the failed operation. The new private
+relocation reader resolves the explicit old/new prefix and verifies37 historical indexed files.
+LinuxData and `/` are different partitions of one physical NVMe; no independent-disk redundancy implied.
+
+Storage task afterd525e27a is complete for the feasible batch: additional253 unused registry-cache blobs
+removed, no further Android build cleanup. Earlier15 versionCode85–99 intermediate deletions are finished
+history, not a new queue. Keep final APKs, capsules, eight uncertain candidates,100+ builds, protected
+VM chains and174 inactive objects. The main repository already resides on LinuxData and was not copied.
+Measured final free bytes: `/`6708203520; `/mnt/data`8597741568. New private `next-lab.env` routes operations,
+large temporary files and results to LinuxData. `next_lab_capacity.py` requires that environment and the
+exact mounted UUID, refuses fallback to `/`, and does not start a VM. Old pinned configurations are intact.
+
+Before another VM operation, qualify the full resume/normal/following-boot peak, guest/runtime growth,
+source/evidence and2GiB preparation reserve. Fresh QEMU measurement gives25773998080 bytes for full
+allocation of the24GiB guest; with reserve and64MiB ancillary allowance the conservative screen requires
+27988590592 bytes,19390849024 more than observed LinuxData free space. This screen refuses; it is not a
+measured successful scenario budget. Historical guest free5624446976/runtime1487466496-byte observations
+do not qualify the changed multi-boot peak. Do not reuse the former6241124352-byte attempt limit, add
+free space across partitions or silently replace independent/full growth with a thinner cap. Existing
+archives used in place are not counted twice; new offline payload/export/packing remains separately open.
+No production intervention, unchanged VM/B rerun or MicroTrader reconstruction is queued.
 [Exact scope, proof and remaining gates](releases/2026-11-29-publisher-resume.md).
 
 ### Previous cleanup/bridge checkpoint (historical)
