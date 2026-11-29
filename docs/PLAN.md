@@ -9,6 +9,8 @@ The bounded undelivered-notification contract, immutable epoch checkpoints and b
 witness are being tested, not yet accepted as installed behavior. The first root fixture's conflicting
 second SSH listener is corrected without restarting services or relaxing admission. No old runtime/cleanup gate reopens.
 The completion gate remains independent full application acceptance before and after real reboot.
+The installed phase driver is being checked alongside hardened collector units. The automatic-feed
+deadline refusal is preserved; no larger timeout is substituted.
 
 **Active after81beeebb — finish existing-input application integration and offline installation.**
 Projection/native correction is qualified (82162ffc,64 cases including21 root/systemd). The real relocated

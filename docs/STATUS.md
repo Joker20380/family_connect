@@ -12,6 +12,9 @@ support start. The diagnostic fixture records port22 already occupied by the CI 
 the next fixture uses that existing service with a temporary restricted synthetic key. Product guards
 are unchanged. This is not a complete installer or application/package acceptance.
 Current work continues into installed driver/units and clean-target qualification after this boundary.
+The new phase driver reads initial history and an external acceptance contract (no fixed vm-reader
+name or lab sentinel). Spec validation precedes start; publisher retains its accepted ledger/reader.
+Driver source checks pass; installed execution is not yet qualified.
 Production177/3 healthy/174 remains unchanged; LinuxData19614720000 free at entry. No cleanup/VM allocation.
 
 **29 November / after81beeebb — projection component PASS; installation remains unfinished.**

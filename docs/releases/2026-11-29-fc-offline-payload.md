@@ -30,6 +30,20 @@ the runner already listens on port22, so the additional sshd cannot bind127.0.0.
 SHA256 `c4b30e1f18d50fd59f5b5a5b8a0b34a3d419fdeb279ba8963616d39a28804f24` is retained. The fixture
 now uses the runner's existing SSH service with one temporary restricted forced-command synthetic
 key and its actual pinned host key; no service restart or product admission relaxation is needed.
+Native9bb435de/run46321634299 then passes first restricted bindings, guarded support and mailbox,
+but refuses automatic notification progress at its155s deadline (83 other checks pass). Artifact
+15334915192 SHA256 `b6766e272c2ade2f50127517a09cea384f26ffa78440b877cc32cb8673c59ced` is preserved.
+This attempt lacked collector stderr; no exact underlying exception is inferred. The shared unit
+renderer now declares both gate directories writable under ProtectSystem=strict, and bounded collector
+journals are captured before fixture teardown. The unchanged155s criterion is retained.
+
+The installed phase driver implements the existing coordinator callback shape with an explicit
+target/acceptance contract, typed initial support history, exact image/network checks, validation
+before container start, preserved publisher continuation, and automatic collector evidence. PostgreSQL
+readback uses a declared read-only transaction and console login uses an external credential reference;
+neither lab sentinel names nor fixture account creation are built into apply. Seven focused container
+checks reject wrong identity/spec/bindings and stopped-after-start before mutation. This driver is not
+yet an installed acceptance and does not make the old software candidate installable. No new VM.
 
 Private work root: `/mnt/data/fc-lab-storage-20261129/results/installed-adapter-afterf678ee2c`.
 Entry read-only census verifies177 exact objects/3 healthy/174 inactive and unchanged configurations,

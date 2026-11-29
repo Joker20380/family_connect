@@ -1,0 +1,263 @@
+"""Existing-input application phases with typed initial history; no fixture initialization."""
+import argparse
+from copy import deepcopy
+import hashlib
+import http.cookiejar
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+import urllib.parse
+import urllib.request
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+
+from control.application_installed_api import API
+from control.capture_docker_network import Bridges
+from control.capture_native import require
+from control.docker_cold import boot, digest, publish
+from control.publisher_cycle import CycleReader
+from control.publisher_deadline import APPLICATION_SECONDS, bounded, remaining
+from control.publisher_lifecycle import created_spec
+from control.publisher_resume import Publisher
+from scripts.control_ha_initial import Initial, read
+from scripts.control_ha_initial_application import ApplicationSystem
+from scripts.control_ha_initial_inputs import node, raw
+
+
+def execute(arguments, *, seconds=10, data=None):
+    result = subprocess.run(arguments,input=data,capture_output=True,timeout=seconds)
+    require(result.returncode == 0,'APPLICATION_COMMAND_EXIT_'+str(result.returncode))
+    require(len(result.stdout) <= 1024**2,'APPLICATION_COMMAND_OUTPUT')
+    return result.stdout
+
+
+def state(unit):
+    return dict(line.split('=',1) for line in execute(['systemctl','show',unit,'--property='+
+        'Result,ExecMainStatus,ActiveState,SubState,UnitFileState,InvocationID,ExecMainStartTimestampMonotonic']).decode().splitlines())
+
+
+def load(path):
+    contract = read(path)
+    require(set(contract) == {'schema','runtime','socket','docker','images_archive','archive_sha256',
+        'images','bridges','containers','support_registry','support_configuration','acceptance','collector_units'} and
+        contract['schema'] == 'fc-installed-application-v1','APPLICATION_CONTRACT')
+    require(set(contract['containers']) == {'postgres','console','publisher'} and len(contract['images']) == 3,
+            'APPLICATION_EXACT_COMPONENT_SET')
+    Bridges(contract['bridges'])
+    require(contract['containers']['console']['spec']['HostConfig']['PortBindings'] ==
+            {'8000/tcp':[{'HostIp':'127.0.0.1','HostPort':'8765'}]},'APPLICATION_LOOPBACK_CONTRACT')
+    for name,member in contract['containers'].items():
+        host = member['spec']['HostConfig']
+        require(member['spec']['Image'] in contract['images'] and
+                host['RestartPolicy'] == {'Name':'no'} and host['CgroupParent'] == 'fccold.slice','APPLICATION_PARENT_RESTART')
+        require(not host.get('Privileged',False) and not host.get('CapAdd') and not host.get('PidMode') and
+                host.get('IpcMode','private') in ('private','') and not host.get('Devices') and
+                host['NetworkMode'] in {network['Name'] for network in contract['bridges']},'APPLICATION_HOST_SCOPE')
+        require(not any(key.startswith('fc.application.') for key in member['spec'].get('Labels',{})),
+                'APPLICATION_RESERVED_LABELS')
+    require(len(contract['collector_units']) == 2 and len(set(contract['collector_units'])) == 2,
+            'APPLICATION_COLLECTOR_SET')
+    return contract
+
+
+class Driver:
+    def __init__(self, contract, operation, *, deadline=None):
+        self.contract = contract
+        self.operation = Path(operation)
+        self.plan = read(self.operation/'plan.json')
+        require(self.plan['socket'] == contract['socket'] and self.plan['publisher']['spec']['Image'] in contract['images'],
+                'APPLICATION_RUNTIME_BINDING')
+        self.api = API(contract['socket'],deadline=deadline)
+        self.host = [contract['docker'],'--host=unix://'+contract['socket']]
+        self.backend = ApplicationSystem(contract['support_registry'])
+        self.support = read(contract['support_configuration'])
+
+    def container(self, role, *, apply=False):
+        entry = deepcopy(self.contract['containers'][role])
+        entry['spec'].setdefault('Labels',{}).update({'fc.application.operation':self.plan['operation'],
+                                                     'fc.application.boot':boot(),'fc.application.role':role})
+        status,value = self.api.call('GET','/containers/'+entry['name']+'/json')
+        if status == 404:
+            if not apply:
+                return None
+            identifier = self.api.json('POST','/containers/create?name='+entry['name'],entry['spec'],201)['Id']
+            row = self.api.get('/containers/'+identifier+'/json')
+        else:
+            require(status == 200,'APPLICATION_CONTAINER_INSPECT')
+            row = json.loads(value)
+        created_spec(row,entry,self.api.get('/images/'+entry['spec']['Image']+'/json'))
+        require(row['RestartCount'] == 0,'APPLICATION_CONTAINER_RESTARTED')
+        actual = row['NetworkSettings']['Networks']
+        require(set(actual) == set(entry['networks']),'APPLICATION_CONTAINER_NETWORKS')
+        for network in entry['networks']:
+            require(actual[network]['NetworkID'] == Bridges(self.contract['bridges']).inspect(self.api,network)['Id'],
+                    'APPLICATION_NETWORK_IDENTITY')
+        if not row['State']['Running']:
+            require(row['State']['Status'] == 'created' and row['State']['StartedAt'] == '0001-01-01T00:00:00Z',
+                    'APPLICATION_CONTAINER_STOPPED_AFTER_START')
+            if not apply:
+                return None
+            self.api.json('POST','/containers/'+row['Id']+'/start',expected=204)
+            row = self.api.get('/containers/'+row['Id']+'/json')
+            created_spec(row,entry,self.api.get('/images/'+entry['spec']['Image']+'/json'))
+        require(row['State']['Running'] and not row['State'].get('Restarting') and not row['State'].get('Paused'),
+                'APPLICATION_CONTAINER_NOT_RUNNING')
+        require(Path('/proc',str(row['State']['Pid']),'cgroup').read_text().strip() ==
+                '0::/fccold.slice/docker-'+row['Id']+'.scope','APPLICATION_CONTAINER_CGROUP')
+        return dict(id=row['Id'],image=row['Image'],specification=hashlib.sha256(json.dumps(entry['spec'],sort_keys=True).encode()).hexdigest())
+
+    def postgres(self, *, deadline=None):
+        proof = self.contract['acceptance']['postgres']
+        require(set(proof) == {'database','user','port','query','result_sha256'} and
+                proof['query'].lstrip().upper().startswith('SELECT ') and ';' not in proof['query'] and
+                len(proof['query']) <= 4096,'APPLICATION_PG_READBACK_CONTRACT')
+        result = execute([*self.host,'exec','-i',self.contract['containers']['postgres']['name'],
+                          'psql','-X','-qAt','-v','ON_ERROR_STOP=1','-U',proof['user'],'-d',proof['database'],
+                          '-p',str(proof['port'])],data=('BEGIN READ ONLY;\n'+proof['query']+';\nROLLBACK;\n').encode(),
+                         seconds=remaining(deadline,10) if deadline else 10)
+        require(hashlib.sha256(result).hexdigest() == proof['result_sha256'],'APPLICATION_PG_EXISTING_DATA')
+
+    def support_observe(self):
+        controller = Initial(self.backend.registry,self.backend)
+        try:
+            operation = self.backend.selected_operation(self.support)
+        except ValueError as error:
+            if str(error) == 'APPLICATION_SELECTED_OPERATION' and not controller.active():
+                return None
+            if str(error) == 'APPLICATION_BOOT_CHANGED':
+                return None
+            raise
+        plan = controller.plan(operation)
+        if not (Path(plan['root'])/'complete.json').exists():
+            return None
+        return self.backend.observe(plan,read(Path(plan['root'])/'request.json'))
+
+    def pages(self, *, deadline=None):
+        contract = self.contract['acceptance']['console']
+        require(set(contract) == {'username','password_reference','pages'} and
+                contract['pages'] == ['/','/subscriptions/','/inventory/','/observability/'], 'APPLICATION_PAGE_CONTRACT')
+        node(contract['password_reference'],0)
+        password = raw(contract['password_reference'],4096).decode().rstrip('\n')
+        cookies = http.cookiejar.CookieJar()
+        client = urllib.request.build_opener(urllib.request.ProxyHandler({}),urllib.request.HTTPCookieProcessor(cookies))
+        origin = 'http://127.0.0.1:8765'
+        timeout = lambda: remaining(deadline,5) if deadline else 5
+        with client.open(origin+'/admin/login/?next=/',timeout=timeout()) as response:
+            require(response.status == 200,'APPLICATION_LOGIN_PAGE')
+        token = next(cookie.value for cookie in cookies if cookie.name == 'csrftoken')
+        form = urllib.parse.urlencode(dict(username=contract['username'],password=password,csrfmiddlewaretoken=token,next='/')).encode()
+        with client.open(urllib.request.Request(origin+'/admin/login/?next=/',data=form,
+                         headers={'Referer':origin+'/admin/login/'}),timeout=timeout()) as response:
+            require(response.status == 200 and '/login' not in response.url,'APPLICATION_AUTHENTICATION')
+        for page in contract['pages']:
+            with client.open(origin+page,timeout=timeout()) as response:
+                require(response.status == 200 and '/login' not in response.url and response.read(200000),
+                        'APPLICATION_EXISTING_PAGE')
+
+    def phase(self, action, name):
+        common = dict(phase=name,boot=boot(),capture_lease=None)
+        if name == 'publisher':
+            publisher = Publisher(self.api,API(self.plan['plugin_socket']),self.plan['publisher'],
+                                  CycleReader(self.api,self.plan['publisher'],self.operation))
+            if action == 'resume':
+                return publisher.resume(self.operation)
+            require(action == 'observe','APPLICATION_PUBLISHER_UNGUARDED_APPLY')
+            return publisher.observe()
+        if name == 'images':
+            require(digest(self.contract['images_archive']) == self.contract['archive_sha256'],'APPLICATION_IMAGE_ARCHIVE')
+            if action == 'apply':
+                execute([*self.host,'load','-i',self.contract['images_archive']],seconds=120)
+            for image in self.contract['images']:
+                status,raw_image = self.api.call('GET','/images/'+image+'/json')
+                if status == 404:
+                    return None
+                require(status == 200 and json.loads(raw_image)['Id'] == image,'APPLICATION_IMPORTED_IMAGE')
+            networks = {}
+            for network in self.contract['bridges']:
+                status,_ = self.api.call('GET','/networks/'+network['Name'])
+                if status == 404:
+                    if action == 'observe':
+                        return None
+                    self.api.json('POST','/networks/create',network,201)
+                networks[network['Name']] = Bridges(self.contract['bridges']).inspect(self.api,network['Name'])['Id']
+            return dict(**common,images=self.contract['images'],networks=networks)
+        if name in ('postgres','console'):
+            observed = self.container(name,apply=action == 'apply')
+            if observed is None:
+                return None
+            until = time.monotonic()+45
+            while True:
+                if name == 'postgres':
+                    proof = self.contract['acceptance']['postgres']
+                    ready = subprocess.run([*self.host,'exec',self.contract['containers'][name]['name'],
+                        'pg_isready','-q','-U',proof['user'],'-p',str(proof['port'])],
+                        capture_output=True,timeout=remaining(until,5)).returncode == 0
+                else:
+                    try:
+                        with urllib.request.urlopen('http://127.0.0.1:8765/health/',timeout=remaining(until,2)) as response:
+                            ready = response.status == 200
+                    except OSError:
+                        ready = False
+                if ready:
+                    break
+                require(time.monotonic() < until,'APPLICATION_CONTAINER_READINESS')
+                time.sleep(.2)
+            self.postgres() if name == 'postgres' else self.pages()
+            return dict(**common,**observed)
+        if name == 'support':
+            if action == 'apply':
+                self.backend.boot_application(self.support)
+            observed = self.support_observe()
+            return dict(**common,readback=observed) if observed is not None else None
+        if name == 'normal':
+            return self.normal(action,common)
+        raise ValueError('APPLICATION_UNKNOWN_PHASE')
+
+    def normal(self, action, common):
+        evidence = self.operation/'installed-automatic-cycles.json'
+        units = self.contract['collector_units']
+        if action == 'apply':
+            previous = {unit:state(unit+'.service')['ExecMainStartTimestampMonotonic'] for unit in units}
+            for unit in units:
+                execute(['systemctl','enable','--now',unit+'.timer'])
+            deadline = time.monotonic()+150
+            while True:
+                observed = {unit:state(unit+'.service') for unit in units}
+                automatic = all(value['ExecMainStartTimestampMonotonic'] != previous[unit] and value['Result'] == 'success' and
+                    value['ExecMainStatus'] == '0' and value['ActiveState'] == 'inactive' for unit,value in observed.items())
+                current = self.backend.store(self.support,quiescent=False)['notifications']
+                progress = self.contract['acceptance']['notification_progress']
+                cursor = current.get('subscription-cursor',{})
+                jobs = [value for name,value in current.items() if name.startswith('subscription-job:')]
+                if automatic and cursor.get('position',-1) >= progress['minimum_position'] and len(jobs) == progress['jobs']:
+                    publish(evidence,dict(previous=previous,invocations=observed,boot=boot()))
+                    break
+                require(time.monotonic() < deadline,'APPLICATION_AUTOMATIC_PROGRESS_DEADLINE')
+                time.sleep(.25)
+        if not evidence.exists():
+            return None
+        for unit in units:
+            timer = state(unit+'.timer')
+            require((timer['UnitFileState'],timer['ActiveState'],timer['SubState']) == ('enabled','active','waiting'),
+                    'APPLICATION_TIMER_NOT_NORMAL')
+        for role in ('postgres','support','console'):
+            require(self.phase('observe',role) is not None,'APPLICATION_DEPENDENCY_NOT_READY')
+        return dict(**common,collector_cycles=True,whole_application_accepted=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--contract',type=Path,required=True)
+    parser.add_argument('action',choices=('apply','observe','resume'))
+    parser.add_argument('phase')
+    parser.add_argument('operation',type=Path)
+    args = parser.parse_args()
+    require(os.geteuid() == 0,'APPLICATION_ROOT_REQUIRED')
+    print(json.dumps(Driver(load(args.contract),args.operation).phase(args.action,args.phase)))
+
+
+if __name__ == '__main__':
+    main()

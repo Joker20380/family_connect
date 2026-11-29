@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import tempfile
 import time
+import re
 
 from scripts.control_ha_initial import Initial, digest, read, require, save, serialized
 from scripts.control_ha_initial_projection_source import Source
@@ -14,6 +15,23 @@ from scripts.control_ha_initial_system import System
 from scripts import control_ha_initial_inputs as inputs
 from scripts import control_ha_initial_notifications as notifications
 from scripts import control_ha_initial_projections as projections
+
+
+def collector_unit(configuration, registry, configuration_file, action, *, fixture=False):
+    require(action in ('bindings','feed'),'APPLICATION_COLLECTOR_ACTION')
+    require(configuration['projection_source']['kind'] == 'restricted-ssh','APPLICATION_COLLECTOR_SOURCE')
+    paths = [str(registry),str(configuration_file),configuration['source'],configuration['python'],
+             configuration['runtime'],configuration['gate'],configuration['projection_source']['gate']]
+    require(all(re.fullmatch('/[A-Za-z0-9_./-]+',path) and '..' not in Path(path).parts for path in paths),
+            'APPLICATION_UNIT_PATH')
+    arguments = (configuration['python']+' -I -B -c "import runpy,sys;sys.path.insert(0,sys.argv.pop(1));'
+                 'runpy.run_module(\'scripts.control_ha_initial_application\',run_name=\'__main__\')" '+
+                 configuration['source']+' '+action+' --registry '+str(registry)+' --configuration '+str(configuration_file))
+    writable = [str(registry),configuration['runtime'],configuration['gate'],configuration['projection_source']['gate']]
+    return ('[Service]\nType=oneshot\nUMask=0077\n'+('Environment=FC_INITIAL_SYSTEM_FIXTURE=1\n' if fixture else '')+
+        'ProtectSystem=strict\nProtectHome=yes\nPrivateTmp=yes\nNoNewPrivileges=yes\n'
+        'ReadWritePaths='+' '.join(writable)+'\nWorkingDirectory='+configuration['source']+
+        '\nExecStart='+arguments+'\nTimeoutStartSec=25\n')
 
 
 class ApplicationSource(Source):

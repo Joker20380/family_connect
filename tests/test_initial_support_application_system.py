@@ -10,7 +10,7 @@ import uuid
 import pytest
 
 from scripts.control_ha_initial import Initial, read
-from scripts.control_ha_initial_application import ApplicationSystem
+from scripts.control_ha_initial_application import ApplicationSystem, collector_unit
 from scripts.control_ha_initial_inputs import store as read_store
 from scripts.control_ha_initial_notifications import CONTRACT, CURSOR, PREFIX
 from tests.test_initial_support_system import target, observation
@@ -93,13 +93,8 @@ def test_native_installed_first_bindings_ipc_feed_automatic_cycles_and_repeat(in
         for action in ('bindings','feed'):
             name = 'fc-initial-fixture-'+action+'-'+plan['operation']
             names.append(name)
-            arguments = (config['python']+' -I -B -c "import runpy,sys;sys.path.insert(0,sys.argv.pop(1));'
-                         'runpy.run_module(\'scripts.control_ha_initial_application\',run_name=\'__main__\')" '+
-                         config['source']+' '+action+' --registry '+str(controller.registry)+' --configuration '+str(root/'config.json'))
-            Path('/run/systemd/system',name+'.service').write_text('[Service]\nType=oneshot\nUMask=0077\n'
-                'Environment=FC_INITIAL_SYSTEM_FIXTURE=1\nProtectSystem=strict\nProtectHome=yes\nPrivateTmp=yes\n'
-                'NoNewPrivileges=yes\nReadWritePaths='+str(controller.registry)+' '+config['runtime']+'\n'
-                'WorkingDirectory='+config['source']+'\nExecStart='+arguments+'\nTimeoutStartSec=25\n')
+            Path('/run/systemd/system',name+'.service').write_text(
+                collector_unit(config,controller.registry,root/'config.json',action,fixture=True))
             Path('/run/systemd/system',name+'.timer').write_text('[Timer]\nOnActiveSec='+
                 ('1' if action == 'bindings' else '6')+'\nOnUnitActiveSec=20\nAccuracySec=1\n')
         command('systemctl','daemon-reload')
@@ -130,6 +125,11 @@ def test_native_installed_first_bindings_ipc_feed_automatic_cycles_and_repeat(in
                          durable_jobs=1,cursor=1,recipient_delivery_qualified=False,full_installation_accepted=False))
     finally:
         for name in names:
+            diagnostic = subprocess.run(['journalctl','-u',name+'.service','--no-pager','-o','cat','-n','30'],
+                                        capture_output=True,timeout=10,text=True)
+            print('INITIAL_SYNTHETIC_COLLECTOR_DIAGNOSTIC '+json.dumps(dict(unit=name,
+                state=command('systemctl','show',name+'.service','-p','Result,ExecMainStatus,InvocationID'),
+                stdout=diagnostic.stdout[-8192:])))
             subprocess.run(['systemctl','stop',name+'.timer',name+'.service'],capture_output=True,timeout=30)
             for extension in ('.timer','.service'):
                 Path('/run/systemd/system',name+extension).unlink(missing_ok=True)
