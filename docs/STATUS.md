@@ -1,30 +1,34 @@
 # Текущее состояние / Current state
 
-**29 November afterede5b429 — finite publisher continuation source checkpoint; native/VM gates pending.**
-The original failed operation/disk and four accepted receipts remain immutable. Its25 permit hashes
-have25 matching responses, but no route/role/operation/preimage or adapter-launch receipt proves the
-publisher dispatch window; absence of a container is not settlement. Historical uncertainty remains.
-New opt-in publisher lifecycle distinguishes absence, never-started/network-incomplete, starting,
-running-not-ready, ready, stopped-after-start, identity conflict and failed observation. A live AuthZ
-ledger binds exact operation/boot/runtime/spec, fences old epochs, durably records each allowed
-create/connect/start and its response, and permits each transition once. Pending/unknown dispatch
-cannot be retried; plugin restart is not interpreted as an empty ledger. Both networks precede first
-start. The generic Transition.step rule remains unchanged; only the pinned publisher phase resumes.
-99 focused checks pass. First native CI46203193068/e46bb848 strictly refuses initial bridge prestate;
-original artifact retained, fixture now records/pins only Engine-expanded empty IPAM defaults.
-Successor native reaches create but refuses a response-hook KeyError; exact synthetic shape diagnostics
-are added, with the refusal/artifact retained. No native PASS or VM run is claimed yet.
-Diagnostic native46203571390 proves connect omits response status/body. The successor requires the
-matched response boundary plus exact effect inspection, never a guessed status;100 focused checks pass.
-Native46204097305 confirms create/connect but retains start identity/spec refusal; exact projection
-diagnostics identify only Engine's OomKillDisable false→null default. The narrow semantic normalization
-retains raw evidence and still refuses true or any other spec drift; native recheck is pending.
-Exact Engine29.1.3 native46204565675/bce804c7 passes8 controlled windows. A separate source/home/root
-VM fixture preserves predecessor pins and adds independent publisher-cycle/empty-queue readback.
-A capacity-qualified new VM operation is still required; no package/VM acceptance follows yet.
-Read-only production inspection identifies Mounts enumeration order, not mapping drift. The successor
-canonicalizes only order and adds two-bind native coverage; changed mapping fields still refuse.
-**Single NEXT: changed isolated VM resume/next boot under the measured storage bound.**
+**29 November / source797fb8e9 — finite publisher effects qualified; new VM readiness blocker retained.**
+126 focused checks and exact Engine29.1.3 native46205797830 pass8 controlled windows, including lost
+responses, partial network configuration and late old dispatch. The operation-bound live AuthZ ledger
+fences old epochs and admits each exact create/connect/start once; both networks precede first start.
+Pending/unobserved effects, stopped-after-start, identity/spec conflicts and unavailable observations
+still refuse. Generic Transition.step is unchanged. Engine false/null OOM default and unordered Mounts
+are normalized without dropping any mapping/configuration fields. Original failed operation/disk,
+four receipts, pins and historical UNKNOWN remain unchanged; all diagnostic CI refusals are retained.
+
+New isolated VM operation51144fd70547cb7496785e5bd9360322 reaches the deterministic pre-dispatch
+crashpoint. Replacement preserves all4 complete receipts byte-for-byte, PG/console StartedAt and
+support authority; exactly one publisher has3 DONE effects, correct two-network bindings and0 restarts.
+Independent common PG/IPC/login/pages/state readback passes. **Application acceptance does not:**
+the pinned readiness GET archive returns404 for `/tmp/publisher-cycle` on the publisher's tmpfs,
+while a PID-generation-checked read-only observation sees that exact process's marker advance.
+The callback exits1; its stderr was not retained by the lab wrapper. The terminal reason remains
+PUBLISHER_READBACK_UNKNOWN, not a fabricated precise original child exception. Normal phase was not
+entered; following boot was not attempted.165.35s is failure timing, not successful recovery budget.
+
+The explicit dependent VM attempt passed6241124352-byte preflight: reserved3.75GiB overlay,2GiB
+preparation reserve and64MiB ancillary bound, with original failed base opened read-only. Both failed
+disks/chains remain preserved. Fresh free space is2684858368 bytes on `/`,1665159168 on `/mnt/data`;
+another such attempt is short3556265984 bytes on `/`. This is not an offline package/packing budget.
+Exact797fb8e9 CI4/4 SUCCESS: phase046205797921 (both jobs), Linux46205797953,
+native46205797830 and readiness46205797855. Full-suite completion/context coverage is verified.
+Production FC3 are healthy with unchanged IDs/images/configuration/mappings/StartedAt; native support
+process is unchanged. No production restart/migration, vault/HA/B change or inactive enrollment.
+**Single NEXT: qualify a safe publisher tmpfs-cycle readback, then new-operation VM resume/normal boot
+on capacity-qualified durable storage; never reopen either failed operation.**
 [Publisher continuation](releases/2026-11-29-publisher-resume.md).
 
 ## Prior cleanup and two-bridge refusal checkpoint

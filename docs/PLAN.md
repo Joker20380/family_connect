@@ -2,22 +2,27 @@
 
 ## Current engineering priority / Текущий critical path
 
-Current afterede5b429: preserve the immutable failed publisher operation and its historical dispatch
-uncertainty. Qualify the new narrow operation-bound AuthZ request ledger/fencing and lifecycle reader
-on exact Engine29.1.3, then a new isolated two-bridge FC operation and following normal boot. Do not
-weaken generic Transition.step, replay completed phases or reopen the original failed operation.
-Native controlled windows precede the full VM gate. Fresh measured capacity is about6.69GB on `/`
-and1.67GB on `/mnt/data`.
-The first native fixture strictly refused bridge defaults; retain failure and qualify the corrected
-synthetic prestate binding without changing the production network policy.
-Exact Engine connect response shape is established: status/body are absent. Qualify the successor's matched
-response boundary plus independent effect inspection;100 focused checks are not native acceptance.
-Exact native46204565675/bce804c7 passes8 windows including first-start normalization and late old
-dispatch. Proceed to the separate-root VM crashpoint/independent cycle reader, not the old failed op.
-Requalify the observed unordered-Mounts projection with two native binds before the VM gate.
-Another full disk copy does not fit. A new storage plan must independently
-prove preservation of accepted/failed disks and bound additional growth before boot. Full offline
-payload/export/packing is a separate open gate; no production intervention or old-cohort work.
+Current source797fb8e9: operation-bound publisher fencing and create/connect/start have exact native
+8-window PASS and a fresh two-bridge VM effect proof:4 accepted receipts byte-preserved, PG/console/
+support unchanged and exactly one publisher/one start. The concrete open row is **publisher readiness
+observation on the actual `/tmp` tmpfs**: Docker archive GET returns404 while the exact running process's
+cycle marker advances. Preserve new failed51144fd70547cb7496785e5bd9360322 and original ac2b8ace
+operations, their disks/chains and UNKNOWN; never clear failed.json or replace pinned source in them.
+
+**Single NEXT: qualify a narrow read-only publisher cycle observer for this real mount shape, then
+new-operation VM resume, normal collectors/timers and one following ordinary boot.** Preserve the
+specific child refusal in the lab driver rather than only the coordinator's callback-exit category.
+No restart to obtain readiness, no general publisher exec permission and no generic intent retry.
+Completion requires independent cycle/identity/mapping readback, four unchanged receipts, no repeated
+effects, full application acceptance and a measured successful budget; the165.35s refusal is not it.
+
+The completed attempt was an explicitly dependent, preallocated3.75GiB overlay with hard growth cap
+and read-only failed base, not an independent copy. Its new failed chain is protected too. Fresh `/`
+free2684858368 bytes is3556265984 short of another6241124352-byte bounded attempt (2GiB preparation
+reserve included); `/mnt/data` free1665159168 is separate. Provide suitable durable placement before
+another VM operation; do not delete protected evidence or silently lower the reserve. Full offline
+payload/export/packing remains a separate open gate. No production intervention, cleanup, old-cohort
+work, repeat of accepted VM/B checks or MicroTrader reconstruction is queued.
 [Exact scope, proof and remaining gates](releases/2026-11-29-publisher-resume.md).
 
 ### Previous cleanup/bridge checkpoint (historical)
