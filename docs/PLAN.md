@@ -8,6 +8,9 @@ and independent readback. A successful pending observation is not proof of appli
 Native95f9fe0f now passes85 checks including actual applied cursor/job and successful automatic services.
 Continue with linked-controller nonempty state, then target software/bootstrap staging and package
 integration. Arming alone assumes staged runtime prerequisites and must not be advertised as installer.
+Linked-controller native91 PASS on8a8685fb. Next: assemble the new executable directory candidate,
+independently verify its bytes/dependencies, preflight clean-target OS/existing inputs, then install/boot.
+The new installer stages software and arms cold activation; it never seeds a store, key or database.
 
 **Selected afterf678ee2c:** qualify the executable initial-history application adapter, then complete
 the existing-input driver/package and authorized clean-target install/ordinary-boot acceptance. First

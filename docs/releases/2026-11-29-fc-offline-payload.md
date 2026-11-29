@@ -27,6 +27,24 @@ ordering cycle. The coordinator keeps the original cold-kernel guard: activation
 This is not yet the software installer that stages the complete package/runtime on clean OS.
 Focused69 checks plus4 independent-reader stale-binding checks PASS; actual target installation open.
 
+Native8a8685fb4cde26648884d2e462241b6c7db5def9/run46324335537 PASS91. Artifact15335178842 SHA256
+`25121303e676f9ff1716c3dfc9f0b8b19124090ea8002dd6975a1ee2673ad0c9` preserves actual linked-controller
+continuation after process stop with one prior durable job, cursor, original anchors and historical receipts.
+This same-boot check is not ordinary reboot. The model volatile witness checks reject wrong boot,
+runtime identity, permanent mapping/resource drift and same-boot runtime loss.
+
+The next source adds an executable existing-input software stager and explicit cold-runtime units.
+It selects Ubuntu26.04.1/amd64/Python3.14.4, verifies the directory payload and existing inputs,
+requires a runtime-free target, preserves existing identical OS files, stages immutable source and
+creates the existing coordinator blueprint. Activation still requires a new kernel boot; no fabricated
+old boot or lab replacement receipt is used. Initial data, key generation and fixture account creation
+remain outside apply. Repeat of a staged installation dispatches independent readback, not new effects.
+The separate directory schema carries an installer entry and pending-clean-target qualification; the
+old noninstallable software schema and its evidence are not changed. Focused package/staging34 PASS.
+The git archive's ordinary group-write source modes are explicitly reduced to non-writable delivery
+modes, while world-writable, set-id, link/escape and wrong-source entries refuse before extraction.
+No claim of installed behavior or real boot has been made for this newly added stager.
+
 ## Installed adapter work afterf678ee2c
 
 An explicit `ApplicationSystem` extends typed initial admission without inventing replacement history.

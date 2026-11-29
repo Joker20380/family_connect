@@ -17,6 +17,10 @@ from fc_payload_dependencies import inspect as dependencies, read_regular, resol
 from verify_runtime_images import verify as images
 
 SCHEMA = 'fc-offline-software-candidate-v1'
+INSTALLATION_SCHEMA = 'fc-offline-existing-input-candidate-v1'
+INSTALLER = dict(entry='reader/fc_existing_installer.py',target_package='/opt/fc-installed-payload',
+    target_source='/opt/fc-installed-source',activation='next-guarded-boot',
+    input_schema='fc-existing-application-inputs-v1',qualification='pending-clean-target-install-and-reboot')
 APPLICATION = 'dd50f5377727172b6da5cd1bffef43b808ffceb4'
 SUPPORT = '621009b8df9baffb81e0d9069cfa52b3781e7dd7bf4e435dd89740e38cae5739'
 IMAGES = (
@@ -87,15 +91,19 @@ def verify(root, expected_manifest=None):
     require(expected_manifest is None or hashlib.sha256(manifest_raw).hexdigest()==expected_manifest,
             'PAYLOAD_MANIFEST_HASH')
     manifest = json.loads(manifest_raw)
-    require(set(manifest)=={'schema','application','initial','support','members','installable','limitations'},
+    installed = manifest.get('schema') == INSTALLATION_SCHEMA
+    require(set(manifest)=={'schema','application','initial','support','members','installable','limitations'} |
+            ({'installer'} if installed else set()),
             'PAYLOAD_MANIFEST_SCHEMA')
-    require(manifest['schema']==SCHEMA and manifest['application']==APPLICATION and
+    require(manifest['schema'] in (SCHEMA,INSTALLATION_SCHEMA) and manifest['application']==APPLICATION and
             re.fullmatch('[0-9a-f]{40}',manifest['initial']) and manifest['support']==SUPPORT and
-            manifest['installable'] is False,'PAYLOAD_COMPONENT_BINDING')
+            manifest['installable'] is installed,'PAYLOAD_COMPONENT_BINDING')
+    if installed:
+        require(manifest['installer'] == INSTALLER,'PAYLOAD_INSTALLER_CONTRACT')
     actual = inventory(root)
     require(actual==manifest['members'],'PAYLOAD_MEMBER_CHANGED')
     require(actual['components/support.pyz']['sha256']==SUPPORT,'PAYLOAD_SUPPORT_BINDING')
-    for name in READERS:
+    for name in READERS + (('fc_existing_installer.py',) if installed else ()):
         require('reader/'+name in actual,'PAYLOAD_READER_MISSING')
     for name in ('application','initial'):
         require('components/'+name+'.tar' in actual,'PAYLOAD_SOURCE_MISSING')
@@ -104,11 +112,14 @@ def verify(root, expected_manifest=None):
     runtime = dependencies(root/'rootfs')
     require(runtime['native_closed'],'PAYLOAD_NATIVE_CLOSURE')
     image = images(root/'images.tar',list(IMAGES))
-    return dict(schema=SCHEMA,result='CONTENTS_VERIFIED',installable=False,files=sum(
+    result = dict(schema=manifest['schema'],result='CONTENTS_VERIFIED',installable=installed,files=sum(
         member['type']=='file' for member in actual.values()),bytes=sum(member.get('size',0) for member in actual.values()),
         manifest_sha256=hashlib.sha256(read_regular(root/'manifest.json',8*1024**2)).hexdigest(),
         initial=manifest['initial'],application=APPLICATION,support=SUPPORT,images=image['images'],
         native_objects=len(runtime['elf']),distributions=runtime['distributions'],limitations=manifest['limitations'])
+    if installed:
+        result['installation_qualified'] = False
+    return result
 
 
 def copy_regular(source, destination, *, delivery_mode=None):
@@ -141,7 +152,7 @@ def relocate_links(root, links):
         destination.symlink_to(os.path.relpath(resolved,destination.parent))
 
 
-def assemble(root, materials, support, repository, initial, addendum, addendum_receipt, addendum_hash):
+def assemble(root, materials, support, repository, initial, addendum, addendum_receipt, addendum_hash, *, installed=False):
     require(re.fullmatch('[0-9a-f]{40}',initial),'PAYLOAD_SOURCE_ID')
     require(not root.exists() and not root.is_symlink(),'PAYLOAD_DESTINATION_EXISTS')
     runtime = dependencies(materials/'runtime')
@@ -187,7 +198,7 @@ def assemble(root, materials, support, repository, initial, addendum, addendum_r
             subprocess.run(['git','-C',str(repository),'archive','--format=tar',revision],stdout=stream,check=True,timeout=30)
             stream.flush()
             os.fsync(stream.fileno())
-    for name in READERS:
+    for name in READERS + (('fc_existing_installer.py',) if installed else ()):
         committed = subprocess.check_output(['git','-C',str(repository),'show',initial+':scripts/'+name],timeout=10)
         require(committed==read_regular(repository/'scripts'/name),'PAYLOAD_READER_SOURCE_DRIFT')
         copy_regular(repository/'scripts'/name,root/'reader'/name,delivery_mode=0o644)
@@ -196,6 +207,12 @@ def assemble(root, materials, support, repository, initial, addendum, addendum_r
                     'No subscription-feed integration or clean-target application/boot acceptance.',
                     'Ubuntu 26.04.1 amd64 components; external OS prerequisites and target business inputs required.',
                     'Historical lab units and dpkg status excluded, never installed.'])
+    if installed:
+        manifest.update(schema=INSTALLATION_SCHEMA,installable=True,installer=INSTALLER,limitations=[
+            'Executable existing-input candidate; clean-target installation and reboot not yet qualified.',
+            'Ubuntu 26.04.1 amd64 Python3.14.4 only; isolated-synthetic custody required.',
+            'External existing business/configuration/key inputs mandatory; no data or key initialization.',
+            'Undelivered source-witnessed notifications only; recipient delivery is not qualified.'])
     with (root/'manifest.json').open('xb') as stream:
         stream.write(encoded(manifest))
         stream.flush()
@@ -218,6 +235,7 @@ def main():
     parser.add_argument('--support',type=Path)
     parser.add_argument('--repository',type=Path)
     parser.add_argument('--initial')
+    parser.add_argument('--installed',action='store_true')
     parser.add_argument('--expected-manifest')
     parser.add_argument('--addendum',type=Path)
     parser.add_argument('--addendum-receipt',type=Path)
@@ -226,12 +244,13 @@ def main():
     args=parser.parse_args()
     require(args.action!='verify' or args.expected_manifest is not None,'PAYLOAD_EXPECTED_MANIFEST_REQUIRED')
     result=verify(args.root,args.expected_manifest) if args.action=='verify' else assemble(
-        args.root,args.materials,args.support,args.repository,args.initial,args.addendum,args.addendum_receipt,args.addendum_hash)
+        args.root,args.materials,args.support,args.repository,args.initial,args.addendum,args.addendum_receipt,args.addendum_hash,
+        installed=args.installed)
     with args.out.open('xb') as stream:
         stream.write(encoded(result))
         stream.flush()
         os.fsync(stream.fileno())
-    print('CONTENTS_VERIFIED_NOT_INSTALLATION_PACKAGE')
+    print('CONTENTS_VERIFIED_INSTALLATION_NOT_QUALIFIED')
 
 
 if __name__=='__main__':

@@ -152,6 +152,7 @@ def stage(plan, manifest_path, evidence_root, *, unit_root=Path('/etc/systemd/sy
                 continue
             descriptor = os.open(target,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o644)
             with os.fdopen(descriptor,'wb') as stream:
+                os.fchmod(stream.fileno(),0o644)
                 stream.write(content.encode())
                 stream.flush()
                 os.fsync(stream.fileno())

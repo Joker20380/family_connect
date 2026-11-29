@@ -12,6 +12,12 @@ they still require staged target software/runtime and are not a full installer. 
 Next native check extends the accepted nonempty state through a linked controller; real reboot remains open.
 No new clean-target install/reboot or installable package is claimed.
 
+Source8a8685fb native46324335537 PASS91: includes linked same-boot controller after real process stop,
+preserved nonempty cursor/job, original anchors and unchanged prior history. No real reboot is implied.
+An executable package-staging entry and cold-runtime units now exist, with a separate package schema;
+contents and clean-target qualification follow. Historical software-candidate schema remains strict.
+Package/staging focused34 PASS. These preparation checks are not installed application acceptance.
+
 **29 November / afterf678ee2c — installed support adapter under qualification.**
 The explicit application adapter now publishes first bindings before entering the admission lock,
 passes a real subscription-feed path, and separates witnessed undelivered cursor/job progress from
