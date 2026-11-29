@@ -1,0 +1,124 @@
+import hashlib
+import json
+import os
+from pathlib import Path
+import pwd
+import shutil
+import subprocess
+import time
+import uuid
+
+import pytest
+
+from scripts.control_ha_initial import Initial, SCHEMA, read
+from scripts.control_ha_initial_system import System
+
+
+@pytest.fixture
+def target(monkeypatch):
+    if os.geteuid()!=0 or os.environ.get('FC_INITIAL_SYSTEM_FIXTURE')!='1':
+        pytest.skip('explicit isolated root/systemd qualification required')
+    account=pwd.getpwnam('fc-initial-test')
+    root=Path('/opt')/('fc-initial-fixture-'+uuid.uuid4().hex)
+    root.mkdir(mode=0o755)
+    source=root/'source'
+    source.mkdir(mode=0o755)
+    repository=Path(__file__).resolve().parents[1]
+    for name in ('scripts','messenger','provisioning','control'):
+        shutil.copytree(repository/name,source/name,ignore=shutil.ignore_patterns('__pycache__','.pytest_cache'))
+    for path in source.rglob('*'):
+        if not path.is_symlink():
+            os.chown(path,0,0)
+            path.chmod(0o755 if path.is_dir() else 0o644)
+    archive=root/'candidate.pyz'
+    shutil.copyfile(os.environ['FC_TEST_SUPPORT_ARCHIVE'],archive)
+    archive.chmod(0o644)
+    registry=root/'registry'
+    registry.mkdir(mode=0o700)
+    control=root/'control'
+    control.mkdir(mode=0o755)
+    data=root/'data'
+    data.mkdir(mode=0o700)
+    os.chown(data,account.pw_uid,account.pw_gid)
+    interpreter=os.environ['FC_TEST_SUPPORT_PYTHON']
+    code=('import sys,os;from pathlib import Path;sys.path.insert(0,sys.argv[1]);'
+          'from messenger.store import Store;from messenger.relay import Spool;from control.capture_gate import initialize;'
+          'import RNS;root=Path(sys.argv[2]);key=os.urandom(32);'
+          'store=Store(root/"store",key,create=True);public=store.chat_identity().get_public_key().hex();'
+          'store._put("existing-proof",{"preserve":"nonempty-existing-business-data"});store.close();'
+          '(root/"key").write_bytes(key);(root/"key").chmod(0o600);'
+          '(root/"mailbox").mkdir(mode=0o700);(root/"mailbox/rns").mkdir(mode=0o700);'
+          '(root/"mailbox/rns/config").write_bytes(b"[reticulum]\\nshare_instance = No\\nenable_transport = No\\n[logging]\\nloglevel = -1\\n[interfaces]\\n");'
+          '(root/"mailbox/rns/config").chmod(0o600);RNS.Identity().to_file(str(root/"mailbox/relay.identity"));'
+          '(root/"mailbox/relay.identity").chmod(0o600);spool=Spool(root/"mailbox/spool");spool.close();'
+          'initialize(root/"gate");(root/"runtime").mkdir(mode=0o700);print(public)')
+    public=subprocess.check_output([interpreter,'-I','-B','-c',code,str(source),str(data)],
+                                   user=account.pw_uid,group=account.pw_gid,text=True).strip()
+    configuration=dict(schema=SCHEMA,python=interpreter,source=str(source),archive=str(archive),
+                       uid=account.pw_uid,gid=account.pw_gid,store=str(data/'store'),key=str(data/'key'),public=public,
+                       mailbox=str(data/'mailbox'),gate=str(data/'gate'),runtime=str(data/'runtime'),
+                       snapshot=str(data/'runtime/snapshot.json'),control=str(control),
+                       custody=dict(scope='isolated-synthetic',public_sha256=hashlib.sha256(bytes.fromhex(public)).hexdigest()))
+    backend=System(registry)
+    controller=Initial(registry,backend)
+    try:
+        yield controller,backend,configuration
+    finally:
+        for path in registry.glob('*/plan.json'):
+            plan=read(path)
+            for role in ('support','mailbox'):
+                unit=backend.unit(plan,role)
+                subprocess.run(['systemctl','stop','--no-block',unit],capture_output=True,timeout=5)
+                deadline=time.monotonic()+8
+                while backend.state(plan,role)['MainPID']!='0' and time.monotonic()<deadline:
+                    time.sleep(.1)
+                if backend.state(plan,role)['MainPID']!='0':
+                    subprocess.run(['systemctl','kill','--signal=SIGKILL',unit],capture_output=True,timeout=5)
+                (Path('/run/systemd/system')/unit).unlink(missing_ok=True)
+        subprocess.run(['systemctl','daemon-reload'],capture_output=True,timeout=5)
+
+
+@pytest.mark.parametrize('lost_response',[None,'start','authorize','consume'])
+def test_native_initial_existing_inputs_and_lost_reply(target,monkeypatch,lost_response):
+    controller,backend,configuration=target
+    operation=uuid.uuid4().hex
+    plan=controller.prepare(configuration,operation)
+    assert 'existing-proof' in plan['inputs']['store']['records']
+    if lost_response:
+        original=getattr(backend,lost_response)
+
+        def interrupted(*args):
+            original(*args)
+            raise RuntimeError('INITIAL_INJECTED_REPLY_LOSS')
+
+        monkeypatch.setattr(backend,lost_response,interrupted)
+        with pytest.raises(RuntimeError,match='INITIAL_INJECTED_REPLY_LOSS'):
+            controller.run(operation)
+        monkeypatch.setattr(backend,lost_response,original)
+    accepted=controller.run(operation)
+    pid=backend.process(plan)
+    mailbox=backend.mailbox(plan)
+    complete=(Path(plan['root'])/'complete.json').read_bytes()
+    assert accepted['result']=='INITIAL_SUPPORT_COMPLETE'
+    assert mailbox['closed_before_publication'] and mailbox['root_owned_manifest']
+    assert mailbox['ticket']['schema']==SCHEMA
+    assert not any(name in mailbox for name in ('owner_exit_verified','old_binding'))
+    assert controller.run(operation)==accepted
+    assert backend.process(plan)==pid
+    assert backend.mailbox(plan)['ticket']==mailbox['ticket']
+    assert (Path(plan['root'])/'complete.json').read_bytes()==complete
+    assert backend.observe(plan,read(Path(plan['root'])/'request.json'))==accepted['observed']
+    assert backend.state(plan)['NRestarts']=='0'
+    assert backend.state(plan,'mailbox')['NRestarts']=='0'
+    assert all(path.name!='failed.json' for path in Path(plan['root']).iterdir())
+
+
+def test_native_missing_input_has_no_systemd_effect(target):
+    controller,backend,configuration=target
+    original=Path(configuration['key'])
+    before=Path(configuration['store'],'history.sqlite').read_bytes()
+    configuration=dict(configuration,key=str(original.with_name('missing-key')))
+    with pytest.raises(FileNotFoundError):
+        controller.prepare(configuration,uuid.uuid4().hex)
+    assert not list(controller.registry.glob('*/plan.json'))
+    assert Path(configuration['store'],'history.sqlite').read_bytes()==before

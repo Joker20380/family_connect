@@ -2,6 +2,16 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Active afterb3e37c1b — typed initial admission + actual existing-input package installation.**
+The new journal/root backend is a source checkpoint, not an installed acceptance or complete installer.
+Qualify real guarded process, UID/systemd, closed-first mailbox, response-loss reconciliation and linked
+continuation without changing the old replacement-history guards. Then finish dependency closure,
+directory payload/independent verifier and the authorized clean-target offline install + ordinary boot.
+Use existing synthetic business inputs, never seed inside the installer. Production custody remains a
+separate explicit prerequisite; local writer absence alone does not establish remote-owner fencing.
+No further cleanup or additional accepted-VM modification.33 focused checks pass; native and installed
+results are pending. The sections below retain the previous checkpoint's evidence, not an extra queue.
+
 **Selected iteration after4bed80c0 — dependency acquisition done; installer blocked at first authority.**
 Accepted dd50 guest Python/native material and selected FC image bytes are now available independently
 of their original checkout/capsule locations. This is not complete package/installer acceptance.

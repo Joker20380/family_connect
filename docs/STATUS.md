@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+**29 November / afterb3e37c1b — initial-admission implementation checkpoint, NOT acceptance.**
+New typed `fc-support-initial-v1` journal and closed-first mailbox do not fabricate replacement history.
+The root/systemd backend opens existing store/key/spool, binds guarded entry to observed process and
+serializes a canonical target registry across operations. A distinct synthetic-only custody scope refuses
+production ownership transfer without its future fencing proof. Native qualification is being added;
+33 local journal/entry/rollover checks pass. The wider local resume selection cannot collect without RNS;
+it is not reported as passed. Actual root/systemd, package install and ordinary boot remain unaccepted.
+No new VM allocation or cleanup. Current LinuxData mount/UUID matches;21144264704 bytes available.
+**Single NEXT:** qualify the installed initial-admission boundary, then complete the authorized package
+installer/contents/offline-boot scenario while its capacity gate passes. Accepted dd50 VM/runtime and
+old replacement/resume semantics remain unchanged. [Details](releases/2026-11-29-fc-offline-payload.md#initial-admission-afterb3e37c1b).
+
 **29 November / after4bed80c0 — accepted guest Python/native bytes acquired; installation gate remains open.**
 The accepted dd50 VM and clean Ubuntu base are read through private **read-only** NBD exports, without
 booting either VM or replaying the guest journal. Python3.14.4, its venv configuration/link chain,

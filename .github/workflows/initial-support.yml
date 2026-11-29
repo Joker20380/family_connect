@@ -1,0 +1,52 @@
+name: Initial support admission
+on:
+  push:
+    paths: ['scripts/control_ha_initial*.py', 'tests/test_initial_support*.py', '.github/workflows/initial-support.yml']
+  pull_request:
+    paths: ['scripts/control_ha_initial*.py', 'tests/test_initial_support*.py', '.github/workflows/initial-support.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        id: python
+        with:
+          python-version: '3.14'
+      - name: Pinned native qualification dependencies
+        run: |
+          sudo --preserve-env=LD_LIBRARY_PATH bash scripts/ci_python314_context.sh '${{ steps.python.outputs.python-path }}' /usr/lib/fc-ci-python314 "$(id -un)"
+          /usr/lib/fc-ci-python314/test-env/bin/python scripts/ci_support_fixture.py --output "$RUNNER_TEMP/support-fixture" >> "$GITHUB_ENV"
+          sudo useradd --system --user-group --no-create-home fc-initial-test
+      - name: Synthetic initial systemd admission
+        run: |
+          set -o pipefail
+          sudo env FC_INITIAL_SYSTEM_FIXTURE=1 FC_TEST_SUPPORT_ARCHIVE="$FC_TEST_SUPPORT_ARCHIVE" FC_TEST_SUPPORT_PYTHON=/usr/lib/fc-ci-python314/test-env/bin/python /usr/lib/fc-ci-python314/test-env/bin/python -m pytest -q --tb=short --junitxml="$RUNNER_TEMP/initial.xml" tests/test_initial_support.py tests/test_initial_support_system.py 2>&1 | tee "$RUNNER_TEMP/initial.log"
+      - name: Exact source and complete execution
+        if: always()
+        run: |
+          python - <<'PY'
+          import json,os,subprocess,xml.etree.ElementTree as ET
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])
+          source=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+          assert source==os.environ['GITHUB_SHA']
+          cases=list(ET.parse(root/'initial.xml').iter('testcase')) if (root/'initial.xml').exists() else []
+          passed=bool(cases) and all(not any(case.find(kind) is not None for kind in ('skipped','failure','error')) for case in cases)
+          (root/'initial-receipt.json').write_text(json.dumps(dict(source=source,result='PASS' if passed else 'FAIL',tests=len(cases)))+'\n')
+          assert passed
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: initial-support-evidence
+          path: |
+            ${{ runner.temp }}/initial.xml
+            ${{ runner.temp }}/initial.log
+            ${{ runner.temp }}/initial-receipt.json

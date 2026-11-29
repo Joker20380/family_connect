@@ -1,5 +1,32 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+## Initial admission afterb3e37c1b
+
+Implementation in progress, not package or installation acceptance. `control_ha_initial` uses a separate
+typed history with durable stage/start/authority/mailbox intents and immutable completions. A canonical
+root registry locks across different operation IDs and selects the current resources. No generic
+Transition retry or fallback from damaged replacement history is introduced. Existing UNKNOWN remains.
+The concrete backend validates existing encrypted store/public/key, empty synthetic mailbox spool,
+capture gate, account, executable/source pins and exact operation-specific systemd units. It starts the
+unchanged guarded candidate directly; no temporary legacy owner. Its authority names actual current
+boot/PID/start/argv/cgroup/archive. Initial mailbox tickets/witnesses do not claim owner exit or old binding.
+
+Scope is explicitly isolated-synthetic. Future working-identity transfer requires an additional fencing/
+custody proof; these controls must not be represented as production migration authorization. The
+synthetic preparation belongs only to tests, never to backend apply. Missing inputs fail read-only.
+Linked continuation has its own type; old replacement/resume schemas remain strict.
+
+Local33 journal/entry/rollover checks pass. An attempted wider local selection fails collection because
+host Python lacks RNS; no runtime pass is inferred. A dedicated exact-source CI fixture exercises real
+root/systemd, an unprivileged support UID, existing nonempty store, guarded entry, independent IPC and
+closed-first mailbox, including lost responses after start, authority and mailbox effect. Its execution
+is pending at this source checkpoint. Source-model tests alone do not establish those boundaries.
+
+No new VM/package/application/reboot is claimed. LinuxData ext4 UUID remains
+555f6113-dfe5-4df8-9ce4-7ea92be8c1b3;21144264704 bytes and19049128 free inodes at implementation precheck.
+The prepared dependency materials and accepted dd50 VM/history remain unchanged. Next: finish component
+qualification, then actual existing-input installer and offline contents/install/boot acceptance.
+
 ## After4bed: dependency materials and first-target boundary
 
 Continuation of4bed80c01007c3102ac250dbf7238194a790620b. Accepted application/native source remains
