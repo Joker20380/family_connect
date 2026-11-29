@@ -1,5 +1,22 @@
 # Текущее состояние / Current state
 
+**29 November / real tmpfs observers qualified; new VM independent-cycle timing refusal.**
+Application source69ab2345 passes local exact Engine29.1.3 and native CI46265173809:8 windows,
+18 fault observations, archive/cp refusal on real tmpfs, fresh advancing process-root samples and stable
+completion results. New operationadbf4a0a5dfff8be9a49f9ae84188708 preserves all4 earlier receipts,
+PG/console/support and exactly-once publisher effects; automatic normal cycles and coordinator complete
+receipt are present. **Independent full application acceptance fails** with
+`PUBLISHER_CYCLE_NOT_ADVANCING_DEADLINE`: pinned publish-command execution plus sleep10 yields16–19s
+cycles, exceeding the independent reader's unchanged15s window. Diagnostic progression19/19s is not PASS.
+No following boot or successful recovery budget is claimed. The stopped full-allocation candidate and
+all old failures/backings are preserved. Host/guest preflight passed before launch; this does not grant
+capacity for another full candidate after preserving this one. NEXT: reconcile the independent
+cycle-observation contract with the measured full cycle, with phase-controlled native tests; do not
+increase timeouts, replay the operation or change the pinned publisher command to manufacture PASS.
+phase0 source69ab2345 exposes a test-only collection-time timestamp bug; its artifact is retained and
+the test now constructs the sample at execution time. Application source and the VM pins are unchanged;
+exact corrected-test-source CI remains pending. See the release report for the bounded acceptance.
+
 **29 November / tmpfs observer source checkpoint afterca6c2685, qualification pending.**
 Source41d0d1e1 exact Engine CI46264884252 passes all8 windows, both live readers and18 finite fault
 observations. Local native stopped before process creation: the installed containerd image store reports

@@ -2,6 +2,16 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Current NEXT after the new source69ab2345 VM attempt:** resolve independent cycle observation of the
+unchanged publisher command: real cycles are16–19s, while the separate reader's existing window is15s.
+Retain the concrete refusal and model adverse cycle phase deterministically. No timeout inflation,
+marker/spec change or repeated dispatch is accepted. Same-boot effects, all4 earlier receipts and
+normal automatic cycles are verified; independent whole-app acceptance and following boot remain open.
+Source/native tmpfs qualification and host+guest preflight did execute; this is not a storage-only stop.
+The full candidate is now protected evidence, so a later new operation needs a fresh storage plan.
+Test-only collection-time timestamp correction awaits exact-source CI; no application repinning or
+unchanged VM rerun for that test correction. Earlier source-checkpoint entries below are historical.
+
 Continuation afterca6c2685: fixed tmpfs observer + separate live independent reader and bounded callback
 diagnostics have exact41d0d1e1 native CI PASS. Requalify the narrow fixture image-store identity correction:
 manifest identity is not the imported config ID. Keep the local pre-process refusal, no production change.

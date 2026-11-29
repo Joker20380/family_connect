@@ -1,5 +1,54 @@
 # FC publisher continuation — 29 November 2026
 
+## New tmpfs VM result — source69ab2345
+
+Source69ab234598cc2f6a9531ad99051c43d29b823669 qualifies both live readers on real tmpfs with exact
+Engine29.1.3 locally (49.725s) and CI46265173809. Separate archive reader checks8 windows,18 faults,
+27 advancing sample receipts, stable results, no extra accepted effects and retained exec denial.
+Artifact15312295629 SHA256`103b24d2d73d24710d6a67ad515236e9bd69d75eb44cc6d92837e3ac02fa1db6`.
+The first local41d0d1e1 run failed before start on cross-store manifest/config identity; its UNKNOWN,
+logs and image store are retained. The corrected import verifies saved config bytes and rootfs layers.
+
+Fresh LinuxData host preflight:32947298304 free against27988590592 required (25773998080 fully
+allocated candidate +2147483648 preparation reserve +67108864 outside ancillary allowance). The actual
+same frozen backing is read-only: ext4 clean,5641080832 available,2349731 free inodes. Guest budget is
+5100273664: two new runtime generations at2147483648 each,268435456 other growth and536870912 guest
+reserve. Historical runtime measurement1487466496 is tied to this same backing's retained boot, not
+borrowed from a host-network snapshot. New observed generation1734574080 stays below its allowance.
+No offline export/packing is performed or counted twice. The overlay explicitly depends on the pinned
+read-only failed backing; it is not an independent transferable disk or a fleet kit.
+
+New operation`adbf4a0a5dfff8be9a49f9ae84188708`, boot`fa5f1044-888e-40c4-b7d5-c89ae2eb0b6b`:
+
+| Gate | Observed result |
+| --- | --- |
+| Durable interruption/replacement | New pre-create crashpoint, new fenced controller; all4 earlier complete receipts byte-identical |
+| Prior accepted effects | PG/console IDs, full Config/HostConfig/mappings/StartedAt and support authority unchanged |
+| Publisher effects | Exactly1 create,1 connect,1 start;2 networks,0 restarts; current cycle samples advance |
+| Normal phase | Automatic collector/timer cycles independently compared with recorded initial invocation; complete coordinator receipt present |
+| Whole-app independent reader | **FAIL** `PUBLISHER_CYCLE_NOT_ADVANCING_DEADLINE` in its unchanged15-second window |
+| Concrete cause/limit | Full loop includes publish-command execution, not just sleep10. Adapter samples show16–18s gaps; subsequent read-only diagnostic shows19/19s, reads under24ms |
+| Following ordinary boot | Not attempted after independent acceptance failed |
+| Successful recovery budget | **Not established**. Coordinator136.139s / boot151.897s are not successful whole-app acceptance budgets |
+
+The diagnostic does not overwrite the failed independent reader or turn this operation into PASS.
+No `failed.json` is fabricated: the coordinator completed, while the independent acceptance did not.
+The VM is shut down normally; full candidate, operation archive, raw primary stderr and sources remain
+private on LinuxData. No protected older disk, source pin, production container, key or data is modified.
+The synthetic queue remains empty. This is not nonempty-message delivery/deduplication qualification.
+
+Exact69ab phase0 tests job141353446426 finds a separate test bug: the NOT_ADVANCING test's timestamp
+was evaluated during collection and became older than the execution-time process fixture in the long
+suite. Artifact15312666359 SHA256`1fab81a5018b8d5d44f44a5476b66d5cb046c8bcd045cd6c543f11ae285def04`
+preserves that failure. The correction constructs the synthetic timestamp at test execution; it changes
+no application code, accepted VM source or deadline. Corrected-test-source CI is pending.
+
+**Single next engineering row:** reconcile independent cycle progression with the actual16–19s full
+cycle using a deterministic adverse-phase fixture and an explicit bounded observation contract. Do not
+silently raise the15s timeout or modify the immutable command. A later VM attempt must be a new operation
+with a fresh capacity check; this stopped candidate is retained. Full offline packaging, next-boot
+acceptance, production impact packet, HA-02 and encrypted fleet/custody/onboarding remain open.
+
 ## Tmpfs reader successor afterca6c2685 — source checkpoint
 
 Exact source41d0d1e1 native CI46264884252 passes8 real-tmpfs windows and18 fault observations. Local

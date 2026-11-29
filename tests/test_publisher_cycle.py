@@ -112,10 +112,10 @@ def test_progress_and_complete_result_stability(tmp_path, binding, row, monkeypa
     assert 'samples' not in original and 'mtime_ns' not in original
 
 
-@pytest.mark.parametrize('sample,reason', [(observed(None, 'MISSING'), 'MISSING'),
-    (observed(None, 'WRITE_WINDOW'), 'WRITE_WINDOW'), (observed(int(time.time())), 'NOT_ADVANCING')])
-def test_pending_is_bounded_not_pass(tmp_path, binding, row, monkeypatch, sample, reason):
-    monkeypatch.setattr(cycle, 'sample', lambda *args: sample)
+@pytest.mark.parametrize('reason', ['MISSING', 'WRITE_WINDOW', 'NOT_ADVANCING'])
+def test_pending_is_bounded_not_pass(tmp_path, binding, row, monkeypatch, reason):
+    current = observed(int(time.time())) if reason == 'NOT_ADVANCING' else observed(None, reason)
+    monkeypatch.setattr(cycle, 'sample', lambda *args: current)
     with pytest.raises(ValueError, match=reason + '_DEADLINE'):
         cycle.CycleReader(None, binding, tmp_path, seconds=.02)(row)
     assert not list(tmp_path.glob('publisher-cycle-*.json'))
