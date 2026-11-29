@@ -111,15 +111,16 @@ def verify(root, expected_manifest=None):
         native_objects=len(runtime['elf']),distributions=runtime['distributions'],limitations=manifest['limitations'])
 
 
-def copy_regular(source, destination):
+def copy_regular(source, destination, *, delivery_mode=None):
     expected = file_hash(source,time.monotonic()+60)
     destination.parent.mkdir(mode=0o755,parents=True,exist_ok=True)
     with source.open('rb') as stream, destination.open('xb') as target:
         shutil.copyfileobj(stream,target,1024**2)
-        os.fchmod(target.fileno(),expected['mode'])
+        os.fchmod(target.fileno(),expected['mode'] if delivery_mode is None else delivery_mode)
         target.flush()
         os.fsync(target.fileno())
-    require(file_hash(destination,time.monotonic()+60)==expected and
+    delivered = dict(expected,mode=expected['mode'] if delivery_mode is None else delivery_mode)
+    require(file_hash(destination,time.monotonic()+60)==delivered and
             file_hash(source,time.monotonic()+60)==expected,'PAYLOAD_COPY_CHANGED')
 
 
@@ -189,7 +190,7 @@ def assemble(root, materials, support, repository, initial, addendum, addendum_r
     for name in READERS:
         committed = subprocess.check_output(['git','-C',str(repository),'show',initial+':scripts/'+name],timeout=10)
         require(committed==read_regular(repository/'scripts'/name),'PAYLOAD_READER_SOURCE_DRIFT')
-        copy_regular(repository/'scripts'/name,root/'reader'/name)
+        copy_regular(repository/'scripts'/name,root/'reader'/name,delivery_mode=0o644)
     manifest = dict(schema=SCHEMA,application=APPLICATION,initial=initial,support=SUPPORT,members=inventory(root),
                     installable=False,limitations=['No existing-input installer or complete installed units yet.',
                     'No subscription-feed integration or clean-target application/boot acceptance.',

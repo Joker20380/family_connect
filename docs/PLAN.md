@@ -20,6 +20,7 @@ contents before integrating the missing apply/boot and subscription-feed/unit bo
 an install VM merely because hashes/native closure pass.
 The real assembly's missing-link refusal is retained; incorporate the separately acquired exact guest
 targets and verify the complete relocated virtual root, then continue the installed dependency path.
+Reader delivery modes are checked independently of the unchanged checkout modes.
 
 **Active afterb3e37c1b — close reproduced initial-admission projection boundary, then offline installer.**
 Source928ff478: initial guarded process/UID/systemd, closed-first mailbox, response-loss reconciliation,

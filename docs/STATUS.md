@@ -28,6 +28,7 @@ and independently checks bytes/modes/image/native closure. It explicitly remains
 the existing-input apply/boot path and subscription/unit integration are delivered.64 focused checks pass.
 Actual assembly finds two missing link targets in acquired materials; a read-only accepted-guest
 addendum recovers the exact8.25MB without altering the VM or old materials.66 preparation checks pass.
+Delivered reader copies now use0644 instead of inheriting checkout0664; the refusal is preserved.
 
 **29 November / afterb3e37c1b — initial support component qualified in bounded cases; package blocked.**
 Source928ff4786ad1deec6dccadd7d87f7af5ab48eb97 adds typed initial history, cross-operation target/store/

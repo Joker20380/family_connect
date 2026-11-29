@@ -75,6 +75,9 @@ chain is hashed and exported read-only (no guest launch); these exact files tota
 acquired in a separate addendum, without changing the prior materials. Assembly now preserves empty
 runtime directories and resolves every delivered link against the complete virtual root before making
 it relative. Host files cannot satisfy missing virtual dependencies.66 focused checks pass.
+The next assembly retains a separate `PAYLOAD_WRITABLE_MEMBER` refusal: source checkout readers are
+mode0664, unsuitable for delivered executable code. Only their delivered copies are tightened to0644;
+source bytes/modes remain unchanged, native file modes remain pinned.67 focused checks pass.
 
 ## Initial admission result and reproduced package blocker
 

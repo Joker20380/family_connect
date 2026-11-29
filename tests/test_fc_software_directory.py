@@ -96,3 +96,14 @@ def test_missing_virtual_dependency_is_not_satisfied_by_host(tmp_path):
     root.mkdir()
     with pytest.raises(FileNotFoundError):
         relocate_links(root,{'/python':'/usr/bin/python3'})
+
+
+def test_source_worktree_mode_not_transferred_as_writable_payload(tmp_path):
+    source=tmp_path/'source.py'
+    source.write_bytes(b'print("reader")\n')
+    source.chmod(0o664)
+    expected=file_hash(source,time.monotonic()+2)
+    root=tmp_path/'payload'
+    copy_regular(source,root/'reader.py',delivery_mode=0o644)
+    assert inventory(root)['reader.py']==dict(expected,mode=0o644)
+    assert file_hash(source,time.monotonic()+2)==expected
