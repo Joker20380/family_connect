@@ -61,6 +61,25 @@ class System:
     def wait(seconds):
         time.sleep(seconds)
 
+    def source(self, plan):
+        return Source(self.registry,plan)
+
+    def store(self, configuration, *, quiescent):
+        return inputs.store(configuration['store'],configuration['key'],configuration['public'],
+                            configuration['uid'],quiescent=quiescent)
+
+    def business(self, plan, retained, current):
+        projections.business(retained,current)
+        for name in ('records','projections','startup_inbox'):
+            retained.pop(name)
+            current.pop(name)
+
+    def mappings(self, plan, actual, expected):
+        require(actual['pins'] == expected['pins'] and actual['resources'] == expected['resources'], 'INITIAL_MAPPING_CHANGED')
+
+    def runtime_pin(self, configuration):
+        return inputs.node(configuration['runtime'],configuration['uid'],directory=True)
+
     @staticmethod
     def no_uid_writers(uid):
         for process in Path('/proc').iterdir():
@@ -155,9 +174,9 @@ class System:
         require(command([configuration['python'],'-I','-B','-c',
                          'import sys,RNS,cryptography;assert sys.version_info[:2]==(3,14);print("INITIAL_IMPORTS_OK")']) ==
                 b'INITIAL_IMPORTS_OK\n','INITIAL_INTERPRETER')
-        store = inputs.store(configuration['store'],configuration['key'],configuration['public'],uid,quiescent=quiescent)
+        store = self.store(configuration,quiescent=quiescent)
         mailbox = inputs.mailbox(configuration['mailbox'],uid,quiescent=quiescent)
-        pins = {name:inputs.node(configuration[name],uid,directory=True) for name in ('runtime','gate')}
+        pins = dict(runtime=self.runtime_pin(configuration),gate=inputs.node(configuration['gate'],uid,directory=True))
         for name in ('admission.lock','operations.lock'):
             pins['gate/'+name] = inputs.node(Path(configuration['gate'])/name,uid)
         pending = Path(configuration['gate'])/'pending'
@@ -172,7 +191,7 @@ class System:
                     projection_source=source_binding)
 
     def validate(self, plan, *, active=False):
-        with Source(self.registry,plan).locked() as source:
+        with self.source(plan).locked() as source:
             before = source.current_file()
             actual = self._validate_inputs(plan)
             after = source.current_file()
@@ -184,18 +203,12 @@ class System:
         expected = plan['inputs']
         require(actual['projection_source'] == expected['projection_source'],'INITIAL_PROJECTION_SOURCE_CHANGED')
         require(actual['software'] == expected['software'],'INITIAL_SOFTWARE_CHANGED')
-        require(actual['pins'] == expected['pins'] and actual['resources'] == expected['resources'], 'INITIAL_MAPPING_CHANGED')
+        self.mappings(plan,actual,expected)
         for role in ('store','mailbox'):
             retained = dict(expected[role])
             current = dict(actual[role])
             if role == 'store':
-                projections.business(retained,current)
-                retained.pop('records')
-                current.pop('records')
-                retained.pop('projections')
-                current.pop('projections')
-                retained.pop('startup_inbox')
-                current.pop('startup_inbox')
+                self.business(plan,retained,current)
             require(current == retained,'INITIAL_BUSINESS_IDENTITY_CHANGED')
         require(all(actual['pending'].get(name) == value for name,value in expected['pending'].items()),
                 'INITIAL_PENDING_EVIDENCE_CHANGED')
@@ -208,7 +221,7 @@ class System:
     def refresh(self, plan):
         with serialized(self.registry):
             Initial(self.registry,self).selected(plan)
-            with Source(self.registry,plan).locked() as source:
+            with self.source(plan).locked() as source:
                 actual = self._validate_inputs(plan)
                 source.collect(actual['store'])
 

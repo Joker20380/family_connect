@@ -2,6 +2,13 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Selected afterf678ee2c:** qualify the executable initial-history application adapter, then complete
+the existing-input driver/package and authorized clean-target install/ordinary-boot acceptance. First
+bindings must precede the admission lock; subscription collection follows authenticated live IPC.
+The bounded undelivered-notification contract, immutable epoch checkpoints and boot-volatile mapping
+witness are being tested, not yet accepted as installed behavior. No old runtime/cleanup gate reopens.
+The completion gate remains independent full application acceptance before and after real reboot.
+
 **Active after81beeebb — finish existing-input application integration and offline installation.**
 Projection/native correction is qualified (82162ffc,64 cases including21 root/systemd). The real relocated
 software candidate is content/native/image verified (1a126857), but installable=false is deliberate:

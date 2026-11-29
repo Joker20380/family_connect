@@ -1,5 +1,31 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+## Installed adapter work afterf678ee2c
+
+An explicit `ApplicationSystem` extends typed initial admission without inventing replacement history.
+First source-bound bindings are collected outside `Initial._run`'s registry lock; the feed collector
+uses the authenticated live support process and actual notification-cursor IPC. The support argv now
+includes the declared feed. The original `System` contract and generic `Transition.step` remain strict.
+
+The selected normal-data contract is deliberately limited to canonical subscription events for peers
+whose feed public identity is absent: durable job and cursor progression, no recipient delivery. Feed
+provenance is recorded before file publication, and read-only reconciliation derives expected jobs
+from the witnessed source, cursor/anchor, ordering, expiry and deterministic request identity. Other
+business ciphertext remains exact. Eligible delivery, pre-existing unwitnessed notification history
+and arbitrary subscription/message mutations are refused, not generically excluded.
+
+Projection/feed rollover seals accepted state and original anchors with a hash inventory of the closed
+epoch; all evidence remains available to a separate archive audit. New epochs keep the existing local
+limits, rather than deleting history or relying on reboot. Volatile directory recreation has a separate
+current-boot witness; persistent pins and prior COMPLETE stay unchanged. These paths are in qualification.
+The new root/systemd fixture uses isolated restricted SSH, a nonempty synthetic event, real worker
+periodic execution and automatic collector timers. No new clean-target VM or install acceptance yet.
+
+Private work root: `/mnt/data/fc-lab-storage-20261129/results/installed-adapter-afterf678ee2c`.
+Entry read-only census verifies177 exact objects/3 healthy/174 inactive and unchanged configurations,
+mappings, StartedAt and restart counts. Available LinuxData19614720000 bytes passes the prior capacity
+screen, not a new software/install preflight. No cleanup or protected disk modification occurs.
+
 ## Current result after81beeebb
 
 The selected overall installation task is **unfinished**. The projection defect is corrected and native

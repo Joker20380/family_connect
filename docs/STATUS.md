@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+**29 November / afterf678ee2c — installed support adapter under qualification.**
+The explicit application adapter now publishes first bindings before entering the admission lock,
+passes a real subscription-feed path, and separates witnessed undelivered cursor/job progress from
+immutable original business rows. Its narrow contract refuses recipient-eligible delivery and existing
+notification history without a trusted predecessor. A checkpointed projection/feed epoch retains the
+old evidence and accepted floors instead of raising the short initial journal limits. Volatile runtime
+recreation has a separate current-boot witness; initial and replacement history are not synthesized.
+Model/real-worker checks run locally; root/systemd restricted-source and automatic timer integration
+is pending on the new source. This is not a complete installer or application/package acceptance.
+Current work continues into installed driver/units and clean-target qualification after this boundary.
+Production177/3 healthy/174 remains unchanged; LinuxData19614720000 free at entry. No cleanup/VM allocation.
+
 **29 November / after81beeebb — projection component PASS; installation remains unfinished.**
 Projection source82162ffca3509da4b871c5c45385d5578fc995ac passes native run46312813276:
 64 cases including21 actual root/systemd cases, nonempty pins, source/capture guards and stopped-

@@ -50,6 +50,9 @@ class Source:
             result.append(record)
         return result
 
+    def anchor(self):
+        return self.plan['inputs']['store']['projections']
+
     def current_file(self):
         path = Path(self.config['snapshot'])
         try:
@@ -66,7 +69,7 @@ class Source:
                     sha256=hashlib.sha256(raw).hexdigest())
 
     def floors(self, current, publications):
-        introduced = semantic.business(self.plan['inputs']['store'],current)
+        introduced = self.business(current)
         observations = sorted(self.root.glob('observation-*.json'))
         require(len(observations) <= 512, 'INITIAL_PROJECTION_OBSERVATION_LIMIT')
         for path in observations:
@@ -80,7 +83,7 @@ class Source:
             require(type(count) is int and 0 <= count <= len(publications) and
                     digest(publications[:count]) == observation['publications_sha256'],
                     'INITIAL_PROJECTION_HISTORY_TRUNCATED')
-            semantic.verify(self.plan['inputs']['store']['projections'],observation['accepted'],
+            semantic.verify(self.anchor(),observation['accepted'],
                             publications[:count],self.config['public'],require_applied=True)
             floor = observation['accepted'].get('support-bindings')
             if floor is not None:
@@ -91,9 +94,12 @@ class Source:
                     'INITIAL_INTRODUCED_RECORD_CHANGED')
         return introduced
 
+    def business(self, current):
+        return semantic.business(self.plan['inputs']['store'],current)
+
     def verify(self, current, file, *, active=False):
         publications = self.publications()
-        anchor = self.plan['inputs']['store']['projections']
+        anchor = self.anchor()
         introduced = self.floors(current,publications)
         require(file is not None or not publications, 'INITIAL_PROJECTION_FILE_MISSING')
         require(not active or file is not None or not current['projections'], 'INITIAL_PROJECTION_FILE_MISSING')
@@ -113,7 +119,7 @@ class Source:
         publications = self.publications()
         self.floors(current,publications)
         retry = bool(publications and publications[-1]['snapshot'] == document)
-        expected = semantic.verify(self.plan['inputs']['store']['projections'], current['projections'], publications,
+        expected = semantic.verify(self.anchor(), current['projections'], publications,
                                    self.config['public'], require_applied=not retry)
         if retry:
             record = publications[-1]
@@ -148,14 +154,19 @@ class Source:
         self._publish(document, current)
 
     def collect(self, current):
+        self._publish(self.collect_document('provisioning.support_bindings'), current)
+
+    def collect_document(self, module, extra=()):
+        require(module in ('provisioning.support_bindings','provisioning.subscription_collector'),
+                'INITIAL_COLLECTOR_MODULE')
         source = self.config['projection_source']
         require(source['kind'] == 'restricted-ssh', 'INITIAL_COLLECTOR_SOURCE_REQUIRED')
         with tempfile.TemporaryDirectory(prefix='collect-', dir=self.root) as temporary:
             output = Path(temporary)/'snapshot.json'
             arguments = [self.config['python'],'-I','-B','-c',
-                'import runpy,sys;sys.path.insert(0,sys.argv.pop(1));runpy.run_module("provisioning.support_bindings",run_name="__main__")',
-                self.config['source'],'--host',source['host'],'--key',source['key'],
-                '--known-hosts',source['known_hosts'],'--output',str(output)]
+                'import runpy,sys;sys.path.insert(0,sys.argv.pop(1));runpy.run_module(sys.argv.pop(1),run_name="__main__")',
+                self.config['source'],module,'--host',source['host'],'--key',source['key'],
+                '--known-hosts',source['known_hosts'],'--output',str(output),*extra]
             environment = dict(PATH='/usr/sbin:/usr/bin:/sbin:/bin',LANG='C',
                                FC_OWNER_CAPTURE_GATE=source['gate'],FC_PSEUDONYM_ALIASES=source['aliases'])
             with subprocess.Popen(arguments,env=environment,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
@@ -175,4 +186,4 @@ class Source:
                     source[name],32*1024**2 if name=='aliases' else 65536)).hexdigest()) ==
                         self.binding['source']['files'][name], 'INITIAL_PROJECTION_SOURCE_CHANGED')
             private(output)
-            self._publish(read(output), current)
+            return read(output)

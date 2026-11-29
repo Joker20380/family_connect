@@ -242,7 +242,7 @@ class Initial:
             save(root / 'complete.json', result)
             return result
 
-    def admit_boot(self, configuration):
+    def admit_boot(self, configuration, *, run=None):
         current_boot=self.backend.boot()
         target=digest(configuration)
         path=self.registry/('boot-'+digest(dict(boot=current_boot,target=target))+'.json')
@@ -270,4 +270,4 @@ class Initial:
                 save(path,intent)
         plan=self.prepare(configuration,intent['operation'],predecessor=intent['predecessor_operation'])
         require(plan['inputs']==intent['inputs'],'INITIAL_BOOT_INPUT_CHANGED')
-        return self.run(plan['operation'])
+        return (run or self.run)(plan['operation'])

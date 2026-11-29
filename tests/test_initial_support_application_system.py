@@ -1,0 +1,121 @@
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import time
+import uuid
+
+import pytest
+
+from scripts.control_ha_initial import Initial, read
+from scripts.control_ha_initial_application import ApplicationSystem
+from scripts.control_ha_initial_inputs import store as read_store
+from scripts.control_ha_initial_notifications import CONTRACT, CURSOR, PREFIX
+from tests.test_initial_support_system import target, observation
+
+
+def command(*arguments):
+    return subprocess.check_output(arguments,stderr=subprocess.STDOUT,timeout=15,text=True)
+
+
+@pytest.fixture
+def installed_source(target):
+    from control.capture_gate import initialize
+    from control.friends.pseudonyms import DOMAINS, prepare, save
+    from tests.test_initial_support_projections import peer
+    controller,old_backend,config = target
+    root = controller.registry.parent/'collectors'
+    root.mkdir(mode=0o700)
+    gate = initialize(root/'gate')
+    save(root/'aliases.json',prepare({domain:[] for domain in DOMAINS},b'a'*32,legacy_key=b'b'*32))
+    for name in ('reader','host'):
+        command('ssh-keygen','-q','-t','ed25519','-N','','-f',str(root/name))
+    (root/'authorized').write_text('restrict '+(root/'reader.pub').read_text())
+    (root/'authorized').chmod(0o600)
+    host = (root/'host.pub').read_text().split()
+    (root/'known_hosts').write_text('127.0.0.2 '+' '.join(host[:2])+'\n')
+    (root/'known_hosts').chmod(0o600)
+    (root/'fixture.json').write_text(json.dumps(dict(public=config['public'],peer=peer(1),
+        aliases=str(root/'aliases.json'),created=int(time.time()))))
+    exporter = root/'export.py'
+    shutil.copyfile(Path(__file__).parent/'fixtures/initial_application_export.py',exporter)
+    config['projection_source'] = dict(kind='restricted-ssh',host='127.0.0.2',key=str(root/'reader'),
+        known_hosts=str(root/'known_hosts'),aliases=str(root/'aliases.json'),gate=str(gate.directory))
+    config['application'] = dict(schema=CONTRACT,subscription_feed=str(Path(config['runtime'])/'subscription-feed.json'))
+    (root/'config.json').write_text(json.dumps(config))
+    (root/'config.json').chmod(0o600)
+    (root/'sshd.conf').write_text('Port 22\nListenAddress 127.0.0.2\nHostKey '+str(root/'host')+
+        '\nAuthorizedKeysFile '+str(root/'authorized')+'\nPasswordAuthentication no\nKbdInteractiveAuthentication no\n'
+        'UsePAM no\nPermitRootLogin prohibit-password\nStrictModes yes\nForceCommand '+config['python']+
+        ' -I -B '+str(exporter)+' '+config['source']+' '+str(root/'fixture.json')+'\n')
+    ssh_unit = 'fc-initial-fixture-ssh-'+uuid.uuid4().hex+'.service'
+    Path('/run/sshd').mkdir(mode=0o755,exist_ok=True)
+    command('systemd-run','--unit='+ssh_unit,'--property=Type=exec','/usr/sbin/sshd','-D','-e','-f',str(root/'sshd.conf'))
+    backend = ApplicationSystem(controller.registry)
+    selected = Initial(controller.registry,backend)
+    try:
+        yield selected,backend,config,root,gate
+    finally:
+        command('systemctl','stop',ssh_unit)
+
+
+def test_native_installed_first_bindings_ipc_feed_automatic_cycles_and_repeat(installed_source):
+    controller,backend,config,root,gate = installed_source
+    plan = controller.prepare(config,uuid.uuid4().hex)
+    with gate.drain(1):
+        with pytest.raises(ValueError,match='INITIAL_COLLECTOR_REFUSED_75'):
+            backend.start_admission(plan['operation'])
+    assert backend.process(plan) is None
+    accepted = backend.start_admission(plan['operation'])
+    process = backend.process(plan)
+    complete = Path(plan['root'],'complete.json').read_bytes()
+    jobs_before = backend.store(config,quiescent=False)['records']
+    assert 'existing-proof' in jobs_before
+    names = []
+    try:
+        for action in ('bindings','feed'):
+            name = 'fc-initial-fixture-'+action+'-'+plan['operation']
+            names.append(name)
+            arguments = (config['python']+' -I -B -c "import runpy,sys;sys.path.insert(0,sys.argv.pop(1));'
+                         'runpy.run_module(\'scripts.control_ha_initial_application\',run_name=\'__main__\')" '+
+                         config['source']+' '+action+' --registry '+str(controller.registry)+' --configuration '+str(root/'config.json'))
+            Path('/run/systemd/system',name+'.service').write_text('[Service]\nType=oneshot\nUMask=0077\n'
+                'Environment=FC_INITIAL_SYSTEM_FIXTURE=1\nProtectSystem=strict\nProtectHome=yes\nPrivateTmp=yes\n'
+                'NoNewPrivileges=yes\nReadWritePaths='+str(controller.registry)+' '+config['runtime']+'\n'
+                'WorkingDirectory='+config['source']+'\nExecStart='+arguments+'\nTimeoutStartSec=25\n')
+            Path('/run/systemd/system',name+'.timer').write_text('[Timer]\nOnActiveSec='+
+                ('1' if action == 'bindings' else '6')+'\nOnUnitActiveSec=20\nAccuracySec=1\n')
+        command('systemctl','daemon-reload')
+        for name in names:
+            command('systemctl','start',name+'.timer')
+        deadline = time.monotonic()+155
+        while True:
+            current = backend.store(config,quiescent=False)
+            jobs = [value for name,value in current['notifications'].items() if name.startswith(PREFIX)]
+            if current['notifications'].get(CURSOR,{}).get('position') == 1 and len(jobs) == 1:
+                break
+            assert time.monotonic() < deadline, 'APPLICATION_AUTOMATIC_FEED_DEADLINE'
+            time.sleep(.25)
+        assert jobs[0]['message_id'] is None
+        assert jobs[0]['reason'] == 'identity_missing_at_capture'
+        assert current['records']['existing-proof'] == jobs_before['existing-proof']
+        assert controller.run(plan['operation']) == accepted
+        assert backend.process(plan) == process and Path(plan['root'],'complete.json').read_bytes() == complete
+        assert backend.state(plan)['NRestarts'] == '0'
+        cycles = {}
+        for name in names:
+            state = command('systemctl','show',name+'.service','-p','Result,ExecMainStatus,InvocationID,ExecMainStartTimestampMonotonic')
+            assert 'Result=success' in state and 'ExecMainStatus=0' in state
+            assert command('systemctl','is-active',name+'.timer').strip() == 'active'
+            cycles[name] = state
+        observation(dict(case='installed-initial-feed',operation=plan['operation'],process=process,
+                         stable_complete_sha256=hashlib.sha256(complete).hexdigest(),automatic_cycles=cycles,
+                         durable_jobs=1,cursor=1,recipient_delivery_qualified=False,full_installation_accepted=False))
+    finally:
+        for name in names:
+            subprocess.run(['systemctl','stop',name+'.timer',name+'.service'],capture_output=True,timeout=30)
+            for extension in ('.timer','.service'):
+                Path('/run/systemd/system',name+extension).unlink(missing_ok=True)
+        command('systemctl','daemon-reload')
