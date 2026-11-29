@@ -1,6 +1,33 @@
 # Текущее состояние / Current state
 
-**29 November / after81beeebb — projection transition correction under qualification.**
+**29 November / after81beeebb — projection component PASS; installation remains unfinished.**
+Projection source82162ffca3509da4b871c5c45385d5578fc995ac passes native run46312813276:
+64 cases including21 actual root/systemd cases, nonempty pins, source/capture guards and stopped-
+predecessor rollback refusal. The accepted worker is unchanged. Original business anchors and accepted
+projection floors survive repeat/linked preparation; final validation covers post-IPC state. Historical
+26-member initial-refusal evidence independently rechecks unchanged. No real new ordinary boot is claimed.
+
+Preparation source1a126857e4d5449a7a771c921fb8b8bb6b90927c builds a relocated software candidate and its
+independent reader verifies2792 regular members /600598417 bytes plus the manifest,87 ELF objects,
+Python3.14.4 and7 distributions, exact three FC image closures and pinned source/support components.
+Manifest SHA256 e9f954a766a8859a676e1ff2ef6354a9b0985e951d11e2a14cd913569ba7c741.
+This is **not an installable package**: the manifest explicitly records installable=false. The current
+initial backend emits snapshot-only support arguments, while the accepted application driver expects
+replacement-history/accepted-root and subscription-feed integration. A target-bound existing-input
+apply/boot adapter and installed collector/subscription units are still absent; no install command is
+advertised and no clean-target application/boot acceptance is claimed. Capacity is not this blocker.
+Single NEXT: implement that initial-history application/collector integration in the existing-input
+installer, then complete the package and perform the authorized clean-target offline/ordinary-boot run.
+Local focused preparation/admission/entry/application checks:107 PASS; image/contract regressions46 PASS.
+Exact1a126857 phase0/46314173652, Linux/46314173671 and readiness/46314173744 are SUCCESS. An earlier
+82162ffc async-shutdown CI refusal is preserved; its cause is not inferred from this later success.
+Production read-only baseline remains177/3 healthy/174, identical IDs/config/
+mappings/StartedAt/RestartCount. LinuxData19617603584 bytes free at final production readback; no
+cleanup, production restart, new VM or accepted/failed-chain mutation.
+
+### Implementation history for this iteration
+
+**Intermediate projection qualification (superseded by the result above).**
 The new read-only semantic boundary authenticates both encrypted projections in one SQLite read
 transaction. Non-projection rows retain exact ciphertext anchors and reject additions/deletions.
 A controller-owned, bounded publication history records accepted prior state before publishing the
@@ -30,7 +57,7 @@ Actual assembly finds two missing link targets in acquired materials; a read-onl
 addendum recovers the exact8.25MB without altering the VM or old materials.66 preparation checks pass.
 Delivered reader copies now use0644 instead of inheriting checkout0664; the refusal is preserved.
 
-**29 November / afterb3e37c1b — initial support component qualified in bounded cases; package blocked.**
+**Historical afterb3e37c1b — initial support component and original projection refusal.**
 Source928ff4786ad1deec6dccadd7d87f7af5ab48eb97 adds typed initial history, cross-operation target/store/
 mailbox serialization, guarded systemd entry, atomic process-bound authority, closed-first mailbox and
 its own admission witness. No replacement history is fabricated. Lost start/authority/mailbox responses

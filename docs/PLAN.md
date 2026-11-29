@@ -2,7 +2,24 @@
 
 ## Current engineering priority / Текущий critical path
 
-**Active after81beeebb — qualify semantic projection history, then continue the authorized package path.**
+**Active after81beeebb — finish existing-input application integration and offline installation.**
+Projection/native correction is qualified (82162ffc,64 cases including21 root/systemd). The real relocated
+software candidate is content/native/image verified (1a126857), but installable=false is deliberate:
+`System.arguments()` remains snapshot-only; installed subscription-feed/collector units and the
+application adapter from initial history to existing FC phases are not delivered. The old lab arm path
+requires accepted replacement history and is not a substitute installer. Do not fabricate that history
+or invoke lab data seeding during install. This is the specific remaining software gate, not missing disk.
+**Single NEXT:** implement the target-bound existing-input apply/boot adapter with actual collector/feed
+dependencies, then finalize the directory payload and run the authorized clean-target offline application
+acceptance plus ordinary reboot. Projection source/native and old dd50 VM results remain valid; no
+unchanged publisher crash-window, Android/B or cleanup work is reopened. Verify fresh capacity before
+the next allocation and preserve the2GiB preparation reserve, current business inputs and all VM chains.
+Package contents alone do not close software/installation preflight or the selected overall task.
+Exact1a126857 phase0/Linux/readiness are SUCCESS; no further unchanged CI/native rerun is queued.
+
+### Historical implementation steps (not additional active NEXTs)
+
+**Intermediate after81beeebb — semantic projection history and directory preparation.**
 Implementation separates authenticated mutable projections from exact business anchors, records each
 source publication only after the preceding state is observed, and inherits anchors across linked plans.
 Complete repeats verify post-IPC state without changing completion bytes. The native matrix now includes
@@ -22,7 +39,7 @@ The real assembly's missing-link refusal is retained; incorporate the separately
 targets and verify the complete relocated virtual root, then continue the installed dependency path.
 Reader delivery modes are checked independently of the unchanged checkout modes.
 
-**Active afterb3e37c1b — close reproduced initial-admission projection boundary, then offline installer.**
+**Historical afterb3e37c1b — reproduced initial-admission projection boundary.**
 Source928ff478: initial guarded process/UID/systemd, closed-first mailbox, response-loss reconciliation,
 typed same-boot continuation and boot-entrypoint repeat have native evidence. No full installer exists.
 Native34-check PASS includes the expected `INITIAL_EXISTING_DATA_CHANGED` refusal when the accepted

@@ -1,5 +1,85 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+## Current result after81beeebb
+
+The selected overall installation task is **unfinished**. The projection defect is corrected and native
+qualified; a real portable software candidate is built/independently verified, not an installer/package
+acceptance. No clean-target install or ordinary reboot was executed in this iteration.
+
+- Projection/native source: `82162ffca3509da4b871c5c45385d5578fc995ac`; run46312813276 PASS64 cases,
+  43 model/real-worker and21 root/systemd. Artifact15330304741 SHA256
+  `66a7a8475ca5018b6e2673f7d1a5ec59a3fa28e31d27bc66c1c2fb6def557714` independently checks source,
+  all testcase outcomes and the explicit full_installation_accepted=false receipt.
+- Preparation source: `1a126857e4d5449a7a771c921fb8b8bb6b90927c`; the initial runtime/native files
+  are byte-identical to82162ffc. Focused107 PASS covers the changed preparation, initial admission,
+  semantic projections, guarded entry and application callback regressions.
+  Additional image/successor-contract regressions46 PASS. Exact source phase0/46314173652,
+  Linux/46314173671 and readiness/46314173744 are SUCCESS. Native HA regression46312813242 on
+  unchanged component source82162ffc also succeeds.
+- Private candidate: `/mnt/data/fc-lab-storage-20261129/results/initial-projections-after81beeebb/relocated-software`.
+  2792 regular members total600598417 bytes, excluding manifest; allocated608763904 bytes including
+  directories/manifest. Manifest SHA256 `e9f954a766a8859a676e1ff2ef6354a9b0985e951d11e2a14cd913569ba7c741`.
+- The independent command ran from `/tmp` with an empty environment, Python `-I -B`, and only the
+  candidate's own four reader files; the directory was renamed before verification. It verifies exact
+  composition/hashes/modes, relative link containment,87 ELF objects/7 distributions, Python3.14.4,
+  three selected FC image closures/root-to-config mappings and pinned source/support archives.
+  Current177/3/174 production image roots independently match this selection. No source-host data
+  identity or process authority is copied into a target binding.
+  A second independent run uses a separately exported, Git-pinned trusted reader rather than trusting
+  the candidate's executable reader. It also runs outside checkout and produces the identical receipt.
+- Safe verification command (not installation): `python3 -I -B "$P/reader/fc_software_directory.py" verify
+  --root "$P" --expected-manifest e9f954a766a8859a676e1ff2ef6354a9b0985e951d11e2a14cd913569ba7c741
+  --out /private/new-contents-receipt.json`, where P is the relocated candidate path and output is new.
+  There is no honest full install command yet. The manifest says installable=false.
+
+The delivered material contains Engine/CLI/containerd/runc/shim, accepted venv/stdlib/native libraries,
+the three-image archive, unchanged support.pyz, exact dd50 application and new-control source capsules,
+and standalone content readers. It does not silently install historical lab units or dpkg status.
+The discovered libpython/sitecustomize addendum comes from a hash-checked, read-only accepted guest
+export; the original materials and VM chain remain unchanged. The optional Ubuntu apport hook in
+sitecustomize is not represented as a new required Python distribution. Full service-environment import
+and OS-prerequisite closure still belongs to the not-yet-implemented installed path.
+
+**Concrete remaining row:** initial-history → installed application/collector adapter. The current
+`System.arguments()` does not pass subscription-feed; the old lab application arm reads accepted-root
+and replacement plan.new_argv. Neither is a complete existing-input install/apply/boot path. An installer
+must bind existing PG/store/key/mailbox/gates/aliases/credentials and source collectors, stage units,
+publish first source-bound observations, use honest initial admission and preserve those anchors on
+ordinary boot. Calling lab seed_demo or manufacturing replacement history is not a valid workaround.
+This is unfinished software integration, not an observed failure of a clean-target VM that never ran.
+
+Before assembly LinuxData had21129007104 bytes available against3036676096 required; final limited
+production readback has19617603584 bytes. Both planned capacity screens pass, but the full
+software/install preflight does not. Retained first/second assembly directories allocate281149440 and
+608169984 bytes respectively; successful candidate608763904, plus the8.25MB addendum and small evidence.
+These are measured stage-boundary allocations, not a continuous peak or a VM/install growth measurement.
+No new VM allocation, cleanup or reserve reduction occurred. Production remains177/3 healthy/174 with
+unchanged IDs/config/mappings/StartedAt/RestartCount; prior26-member sealed refusal evidence rechecks.
+No successful new end-to-end application interval exists; accepted dd50 times remain separately valid.
+
+Earlier phase0/46312813421 source82162ffc retains a separate failure in
+`tests/test_support_runtime.py::test_stop_waits_for_admitted_and_descendant_writes[async]`:
+REFUSED instead of PASS. Artifact15331491231 SHA256
+`6a79660ffb22eecf1f19a2ed7d242d654484bcdbb94224bb9b8c8fe02a334334` is preserved. The console assertion
+does not establish the underlying child refusal reason. One bounded local diagnostic passes; no runtime
+change or blind CI retry is used to erase the refusal. Later exact1a126857 full pytest has coverage_pass
+and no failure/error IDs (artifact15330959591 SHA256
+`66630e29e690a69e565e1e14c4a646a3d0dade9bb1c3babb1309d015da4beb3a`). This does not explain the earlier
+cause. The accepted runtime remains unchanged and this historical refusal is not silently relabelled.
+
+Private evidence root: `/mnt/data/fc-lab-storage-20261129/results/initial-projections-after81beeebb`.
+Index SHA256 `c422856ebee4a93ae7194c62f47b5af9a8cbe944406d6a801d63b65ad65ef763`; separate readback
+checks4600 regular evidence members/68 link records, native artifact, both matching independent
+software receipts, historical evidence and final production snapshot. Derived __pycache__ entries are
+excluded from the evidence index; the software manifest/contents reader separately verifies all2792
+delivered regular members, including delivered Python caches. No evidence is published in Git.
+
+Single next engineering step: finish this existing-input application/collector installation adapter,
+then deliver/verify the complete package and execute the already authorized offline/ordinary-boot
+acceptance. Production installation, HA-02, encrypted fleet kit, custody and source-host-free business
+restore remain separate gates. Required endpoint remains: «Подготовил VPS → указал IP, доступ и роли →
+запустил ввод → получил проверенный активный узел».
+
 ## Projection history correction after81beeebb
 
 The initial store reader now decrypts with record-ID authenticated data and reads records/projections
