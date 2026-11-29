@@ -23,6 +23,8 @@ The follow-up shows complex empty arrays remain omitted even with `--all`; use t
 not omission-as-empty. Qualify no-replace authority publication and stale witness refusals with it.
 Exact40440fa7 expanded native31-check acceptance passes. Bind the new boot-entrypoint intent/repeat,
 then integrate it with the real existing-input installer and the authorized offline package scenario.
+Before package apply, qualify an existing support-bindings/threads projection refreshed by the actual
+worker. Do not hide legitimate mutable projection updates by accepting arbitrary business-data drift.
 
 **Selected iteration after4bed80c0 — dependency acquisition done; installer blocked at first authority.**
 Accepted dd50 guest Python/native material and selected FC image bytes are now available independently

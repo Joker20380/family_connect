@@ -32,6 +32,9 @@ same-boot continuation preserves business records and prior history; all incompa
 New boot entrypoint records one operation intent per actual boot/configuration and explicitly links the
 previous initial history.43 focused checks pass; its real same-boot repeat and future ordinary boot
 remain distinct checks. Full installer, offline package and clean-target boot acceptance remain open.
+Exact01a0ce2a native33 checks pass, including the real boot-entrypoint repeat. A new installed regression
+now checks a previously populated support projection followed by an ordinary worker refresh: immutable
+input comparison may incorrectly freeze operational records. This new scenario is pending, not a PASS.
 
 **29 November / after4bed80c0 — accepted guest Python/native bytes acquired; installation gate remains open.**
 The accepted dd50 VM and clean Ubuntu base are read through private **read-only** NBD exports, without

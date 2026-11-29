@@ -57,6 +57,15 @@ fresh operation. Explicit fenced continuation is still required in that case. Ne
 43 focused checks pass. A real boot-entrypoint repeat and target ordinary reboot are distinct remaining
 checks; neither is inferred from the prior manual same-boot continuation.
 
+Source01a0ce2a native run46302066474 passes33 tests, including the actual boot-entrypoint repeated in the
+same boot. New review identifies a concrete integration risk: `validate()` compares every original
+encrypted store row byte-for-byte, but the accepted worker legitimately rewrites support-bindings and
+support-threads when refreshing a newer projection. The next native case seeds these existing records
+outside admission and provides a valid newer synthetic snapshot; the expected refusal must be observed
+before it can be called reproduced. It separately checks unchanged identity/nonempty business proof.
+CI now retains bounded operation/process/history observations and lists reproduced blockers separately
+from test-suite success. Package/application/ordinary-boot acceptance remains false.
+
 Implementation in progress, not package or installation acceptance. `control_ha_initial` uses a separate
 typed history with durable stage/start/authority/mailbox intents and immutable completions. A canonical
 root registry locks across different operation IDs and selects the current resources. No generic

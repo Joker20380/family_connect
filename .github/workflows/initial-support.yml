@@ -27,7 +27,7 @@ jobs:
       - name: Synthetic initial systemd admission
         run: |
           set -o pipefail
-          sudo env FC_INITIAL_SYSTEM_FIXTURE=1 FC_TEST_SUPPORT_ARCHIVE="$FC_TEST_SUPPORT_ARCHIVE" FC_TEST_SUPPORT_PYTHON=/usr/lib/fc-ci-python314/test-env/bin/python /usr/lib/fc-ci-python314/test-env/bin/python -m pytest -q --tb=short --junitxml="$RUNNER_TEMP/initial.xml" tests/test_initial_support.py tests/test_initial_support_system.py 2>&1 | tee "$RUNNER_TEMP/initial.log"
+          sudo env FC_INITIAL_SYSTEM_FIXTURE=1 FC_INITIAL_OBSERVATIONS="$RUNNER_TEMP/initial-observations.jsonl" FC_TEST_SUPPORT_ARCHIVE="$FC_TEST_SUPPORT_ARCHIVE" FC_TEST_SUPPORT_PYTHON=/usr/lib/fc-ci-python314/test-env/bin/python /usr/lib/fc-ci-python314/test-env/bin/python -m pytest -q --tb=short --junitxml="$RUNNER_TEMP/initial.xml" tests/test_initial_support.py tests/test_initial_support_system.py 2>&1 | tee "$RUNNER_TEMP/initial.log"
       - name: Exact source and complete execution
         if: always()
         run: |
@@ -39,7 +39,9 @@ jobs:
           assert source==os.environ['GITHUB_SHA']
           cases=list(ET.parse(root/'initial.xml').iter('testcase')) if (root/'initial.xml').exists() else []
           passed=bool(cases) and all(not any(case.find(kind) is not None for kind in ('skipped','failure','error')) for case in cases)
-          (root/'initial-receipt.json').write_text(json.dumps(dict(source=source,result='PASS' if passed else 'FAIL',tests=len(cases)))+'\n')
+          observations=[json.loads(line) for line in (root/'initial-observations.jsonl').read_text().splitlines()] if (root/'initial-observations.jsonl').exists() else []
+          blockers=[value for value in observations if value.get('result')=='REPRODUCED_BLOCKER']
+          (root/'initial-receipt.json').write_text(json.dumps(dict(source=source,result='PASS' if passed else 'FAIL',tests=len(cases),reproduced_blockers=blockers,full_installation_accepted=False))+'\n')
           assert passed
           PY
       - uses: actions/upload-artifact@v4
@@ -50,3 +52,4 @@ jobs:
             ${{ runner.temp }}/initial.xml
             ${{ runner.temp }}/initial.log
             ${{ runner.temp }}/initial-receipt.json
+            ${{ runner.temp }}/initial-observations.jsonl

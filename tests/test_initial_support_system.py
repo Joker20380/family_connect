@@ -14,6 +14,17 @@ from scripts.control_ha_initial import Initial, SCHEMA, read
 from scripts.control_ha_initial_system import System
 
 
+def observation(value):
+    destination=os.environ.get('FC_INITIAL_OBSERVATIONS')
+    if destination:
+        raw=json.dumps(value,sort_keys=True)+'\n'
+        assert len(raw)<=16384
+        with Path(destination).open('a') as stream:
+            stream.write(raw)
+            stream.flush()
+            os.fsync(stream.fileno())
+
+
 @pytest.fixture
 def target(monkeypatch):
     if os.geteuid()!=0 or os.environ.get('FC_INITIAL_SYSTEM_FIXTURE')!='1':
@@ -115,6 +126,10 @@ def test_native_initial_existing_inputs_and_lost_reply(target,monkeypatch,lost_r
     assert backend.state(plan)['NRestarts']=='0'
     assert backend.state(plan,'mailbox')['NRestarts']=='0'
     assert all(path.name!='failed.json' for path in Path(plan['root']).iterdir())
+    observation(dict(case='initial-response-loss',boundary=lost_response,operation=operation,
+                     archive_sha256=plan['inputs']['archive_sha256'],process=pid,
+                     history=controller.history(plan),mailbox_process=mailbox['ticket']['process'],
+                     no_restart=True,stable_complete=True,existing_business_proof_preserved=True))
 
 
 def test_native_missing_input_has_no_systemd_effect(target):
@@ -165,6 +180,10 @@ def test_native_linked_continuation_keeps_typed_initial_history(target):
     assert plan['generation']!=prior['generation']
     assert plan['predecessor']['history']==history
     assert backend.process(plan)!=read(Path(prior['root'])/'complete.json')['observed']['process']
+    observation(dict(case='linked-same-boot',previous=previous,operation=operation,
+                     history=controller.history(plan),prior_history_unchanged=True,
+                     old_process=read(Path(prior['root'])/'complete.json')['observed']['process'],
+                     new_process=backend.process(plan),ordinary_boot=False))
 
 
 def test_native_boot_entrypoint_repeat_keeps_process_and_complete(target):
@@ -176,3 +195,37 @@ def test_native_boot_entrypoint_repeat_keeps_process_and_complete(target):
     assert controller.admit_boot(configuration)==result
     assert controller.history(plan)==retained
     assert backend.process(plan)==process
+    observation(dict(case='boot-entrypoint-repeat',operation=plan['operation'],process=process,
+                     history=controller.history(plan),ordinary_boot=False))
+
+
+def test_native_existing_projection_update_reproduces_readback_boundary(target):
+    controller,backend,configuration=target
+    seed=('import sys,json;from pathlib import Path;sys.path.insert(0,sys.argv[1]);'
+          'from messenger.store import Store;import RNS,time;config=json.loads(sys.argv[2]);'
+          'store=Store(config["store"],Path(config["key"]).read_bytes(),create=False);'
+          'peer=RNS.Identity.from_file(str(Path(config["mailbox"])/"relay.identity"));'
+          'expiry=int(time.time())+110;'
+          'snapshot=dict(schema=1,sequence=1,expires_at=expiry,sender_public=config["public"],devices=[],node=dict('
+          'host="127.0.0.1",port=41990,public_key=peer.get_public_key().hex(),expires_at=expiry));'
+          'store._put("support-bindings",snapshot);store._put("support-threads",{});store._db.commit();store.close();'
+          'snapshot["sequence"]=2;path=Path(config["snapshot"]);path.write_text(json.dumps(snapshot));path.chmod(0o600)')
+    subprocess.run([configuration['python'],'-I','-B','-c',seed,configuration['source'],json.dumps(configuration)],
+                   check=True,user=configuration['uid'],group=configuration['gid'],timeout=10,capture_output=True)
+    operation=uuid.uuid4().hex
+    plan=controller.prepare(configuration,operation)
+    with pytest.raises(ValueError,match='INITIAL_EXISTING_DATA_CHANGED'):
+        controller.run(operation)
+    from scripts.control_ha_initial_inputs import store
+    current=store(configuration['store'],configuration['key'],configuration['public'],configuration['uid'],quiescent=False)
+    before=plan['inputs']['store']['records']
+    changed=sorted(name for name,value in before.items() if current['records'].get(name)!=value)
+    assert changed==['support-bindings','support-threads']
+    assert current['records']['identity']==before['identity']
+    assert current['records']['existing-proof']==before['existing-proof']
+    assert not (Path(plan['root'])/'complete.json').exists()
+    assert list(Path(plan['root']).glob('unknown-*.json'))
+    observation(dict(case='existing-projection-update',result='REPRODUCED_BLOCKER',operation=operation,
+                     reason='INITIAL_EXISTING_DATA_CHANGED',changed_records=changed,
+                     identity_and_business_proof_preserved=True,history=controller.history(plan),
+                     application_installation_accepted=False))
