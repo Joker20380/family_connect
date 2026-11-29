@@ -25,6 +25,11 @@ first restricted collector (`INITIAL_COLLECTOR_REFUSED_1`), before support start
 SHA256 `3f9ea823150f2d9720c9039b6469e418aa288672fe34d93a594b1dabcf41a68a` is retained separately.
 The generic collector exit does not establish the SSH/remote cause. Fixture-only bounded SSH journal
 diagnostics are added for the next attempt; local exporter/seal/unseal independently succeeds.
+Diagnostic native6d337e67/run46321088368 reproduces the refusal and records the actual fixture fault:
+the runner already listens on port22, so the additional sshd cannot bind127.0.0.2. Artifact15333594206
+SHA256 `c4b30e1f18d50fd59f5b5a5b8a0b34a3d419fdeb279ba8963616d39a28804f24` is retained. The fixture
+now uses the runner's existing SSH service with one temporary restricted forced-command synthetic
+key and its actual pinned host key; no service restart or product admission relaxation is needed.
 
 Private work root: `/mnt/data/fc-lab-storage-20261129/results/installed-adapter-afterf678ee2c`.
 Entry read-only census verifies177 exact objects/3 healthy/174 inactive and unchanged configurations,

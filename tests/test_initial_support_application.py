@@ -9,9 +9,10 @@ import pytest
 from scripts.control_ha_initial_application import ApplicationSource
 from scripts.control_ha_initial_inputs import store as read_store
 from scripts import control_ha_initial_notifications as notifications
-from tests.test_initial_support_notifications import progress
 from tests.test_initial_support_projections import existing, peer, document
-from tests.test_paid_beta import registry
+from tests.test_paid_beta import registry, event
+from control.friends.chat import ChatAccess
+from control.friends.subscription_events import read as read_feed
 
 
 def observation(existing):
@@ -34,28 +35,27 @@ def application(existing,tmp_path,monkeypatch):
     return ApplicationSource(root,plan)
 
 
-def test_source_feed_progress_floor_repeat_and_archive_rollover(application,existing,progress):
-    store,owner,now,history = progress
+def test_source_feed_progress_floor_repeat_and_archive_rollover(application,existing,registry):
+    store,owner,public,key = existing
+    now = int(time.time())
+    ChatAccess(registry[0]).initialize()
     source = application
-    source.plan['inputs']['store']['notifications'] = {}
-    source.plan['inputs']['store']['records'] = {name: sealed for name,sealed in source.plan['inputs']['store']['records'].items()
-                                             if not notifications.member(name)}
-    source.binding['anchor'] = __import__('scripts.control_ha_initial',fromlist=['digest']).digest(source.plan['inputs']['store'])
     with source.locked():
         snapshot = document(existing[2],1,[peer(1)])
-        source.synthetic(snapshot,dict(observation(existing),notifications={}))
+        source.synthetic(snapshot,observation(existing))
         owner.update(snapshot)
-        baseline = history[0]['feed']
-        before = deepcopy(observation(existing))
-        before['notifications'] = {}
-        before['records'] = {name: sealed for name,sealed in before['records'].items() if not notifications.member(name)}
-        source.publish_feed(baseline,before)
+        baseline = read_feed(registry[0].path,b'h'*32,now=now)
+        source.publish_feed(baseline,observation(existing))
+        owner.notifications.ingest(baseline,now=now)
         source.normal(observation(existing),accepted=True)
-        source.publish_feed(history[1]['feed'],observation(existing))
+        before_event = deepcopy(observation(existing)['notifications'])
+        event(registry,event_id='synthetic-payment-01',now=now,period_start=now-10,paid_until=now+3600)
+        feed = read_feed(registry[0].path,b'h'*32,**owner.notifications.cursor(),now=now)
+        source.publish_feed(feed,observation(existing))
         Path(source.config['application']['subscription_feed']).unlink()
-        source.publish_feed(history[1]['feed'],observation(existing))
+        source.publish_feed(feed,observation(existing))
         assert len(source.feed_history()) == 2
-        owner.notifications.ingest(history[1]['feed'],now=now)
+        owner.notifications.ingest(feed,now=now)
         owner.notifications.dispatch(now=now)
         current = observation(existing)
         source.verify(current,source.current_file(),active=True)
@@ -65,7 +65,7 @@ def test_source_feed_progress_floor_repeat_and_archive_rollover(application,exis
         assert not source.publications() and not source.feed_history()
         source.verify(current,source.current_file(),active=True)
         rollback = deepcopy(current)
-        rollback['notifications'] = history[1]['accepted_before']
+        rollback['notifications'] = before_event
         with pytest.raises(ValueError,match='APPLICATION_NOTIFICATION_UNWITNESSED_CHANGE'):
             source.verify(rollback,source.current_file())
         saved = Path(source.base,'feed-0000.json')

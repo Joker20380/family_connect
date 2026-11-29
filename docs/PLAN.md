@@ -6,7 +6,8 @@
 the existing-input driver/package and authorized clean-target install/ordinary-boot acceptance. First
 bindings must precede the admission lock; subscription collection follows authenticated live IPC.
 The bounded undelivered-notification contract, immutable epoch checkpoints and boot-volatile mapping
-witness are being tested, not yet accepted as installed behavior. No old runtime/cleanup gate reopens.
+witness are being tested, not yet accepted as installed behavior. The first root fixture's conflicting
+second SSH listener is corrected without restarting services or relaxing admission. No old runtime/cleanup gate reopens.
 The completion gate remains independent full application acceptance before and after real reboot.
 
 **Active after81beeebb — finish existing-input application integration and offline installation.**

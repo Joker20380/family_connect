@@ -95,7 +95,7 @@ def advance(prior, feed, *, collected_at):
     return result
 
 
-def canonical(records, *, now):
+def canonical(records, *, now, feeds=None):
     require(type(records) is dict and len(records) <= 1000, 'APPLICATION_NOTIFICATION_LIMIT')
     result = deepcopy(records)
     for name, job in result.items():
@@ -105,23 +105,34 @@ def canonical(records, *, now):
         require(type(job) is dict and job.get('message_id') is None and job.get('public') is None and
                 type(job.get('expires_at')) is int, 'APPLICATION_UNDELIVERED_SCOPE')
         state = (job.get('status'), job.get('reason'))
-        require(state in (('saved', None), ('blocked', 'identity_missing_at_capture'),
-                         ('blocked', 'source_unavailable'), ('blocked', 'source_catching_up'),
-                         ('blocked', 'subscription_missing')) or
+        reasons = {'source_unavailable'}
+        if feeds is None:
+            reasons.update(('identity_missing_at_capture','source_catching_up','subscription_missing'))
+        else:
+            cursor = records.get(CURSOR)
+            for feed in feeds:
+                if cursor is None or (feed['position'],feed['position_hash'],feed['highwater']) != (
+                        cursor['position'],cursor['position_hash'],cursor['highwater']):
+                    continue
+                reasons.add('source_catching_up' if feed['position'] != feed['highwater'] else
+                            'identity_missing_at_capture' if any(item['device'] == job['device'] for item in feed['subscriptions'])
+                            else 'subscription_missing')
+        require(state == ('saved',None) or state[0] == 'blocked' and state[1] in reasons or
                 state == ('expired', 'notification_ttl') and now >= job['expires_at'],
                 'APPLICATION_NOTIFICATION_STATUS')
         job['status'], job['reason'] = 'saved', None
     return result
 
 
-def verify(anchor, current, publications, *, now):
+def verify(anchor, current, publications, *, now, context=None):
     expected = deepcopy(anchor)
     pending = None
     for publication in publications:
         require(publication['accepted_before'] == expected, 'APPLICATION_NOTIFICATION_HISTORY')
         pending = expected
         expected = advance(expected, publication['feed'], collected_at=publication['collected_at'])
-    observed = canonical(current, now=now)
+    observed = canonical(current, now=now,feeds=([context] if context else [])+
+                         [publication['feed'] for publication in publications])
     require(observed == expected or pending is not None and observed == pending,
             'APPLICATION_NOTIFICATION_UNWITNESSED_CHANGE')
     return expected

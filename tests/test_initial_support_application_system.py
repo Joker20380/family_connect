@@ -30,39 +30,50 @@ def installed_source(target):
     root.mkdir(mode=0o700)
     gate = initialize(root/'gate')
     save(root/'aliases.json',prepare({domain:[] for domain in DOMAINS},b'a'*32,legacy_key=b'b'*32))
-    for name in ('reader','host'):
-        command('ssh-keygen','-q','-t','ed25519','-N','','-f',str(root/name))
-    (root/'authorized').write_text('restrict '+(root/'reader.pub').read_text())
-    (root/'authorized').chmod(0o600)
-    host = (root/'host.pub').read_text().split()
-    (root/'known_hosts').write_text('127.0.0.2 '+' '.join(host[:2])+'\n')
+    command('ssh-keygen','-q','-t','ed25519','-N','','-f',str(root/'reader'))
+    host = Path('/etc/ssh/ssh_host_ed25519_key.pub').read_text().split()
+    (root/'known_hosts').write_text('127.0.0.1 '+' '.join(host[:2])+'\n')
     (root/'known_hosts').chmod(0o600)
     (root/'fixture.json').write_text(json.dumps(dict(public=config['public'],peer=peer(1),
         aliases=str(root/'aliases.json'),created=int(time.time()))))
     exporter = root/'export.py'
     shutil.copyfile(Path(__file__).parent/'fixtures/initial_application_export.py',exporter)
-    config['projection_source'] = dict(kind='restricted-ssh',host='127.0.0.2',key=str(root/'reader'),
+    config['projection_source'] = dict(kind='restricted-ssh',host='127.0.0.1',key=str(root/'reader'),
         known_hosts=str(root/'known_hosts'),aliases=str(root/'aliases.json'),gate=str(gate.directory))
     config['application'] = dict(schema=CONTRACT,subscription_feed=str(Path(config['runtime'])/'subscription-feed.json'))
     (root/'config.json').write_text(json.dumps(config))
     (root/'config.json').chmod(0o600)
-    (root/'sshd.conf').write_text('Port 22\nListenAddress 127.0.0.2\nHostKey '+str(root/'host')+
-        '\nAuthorizedKeysFile '+str(root/'authorized')+'\nPasswordAuthentication no\nKbdInteractiveAuthentication no\n'
-        'UsePAM no\nPermitRootLogin prohibit-password\nStrictModes yes\nForceCommand '+config['python']+
-        ' -I -B '+str(exporter)+' '+config['source']+' '+str(root/'fixture.json')+'\n')
-    ssh_unit = 'fc-initial-fixture-ssh-'+uuid.uuid4().hex+'.service'
-    Path('/run/sshd').mkdir(mode=0o755,exist_ok=True)
-    command('systemd-run','--unit='+ssh_unit,'--property=Type=exec','/usr/sbin/sshd','-D','-e','-f',str(root/'sshd.conf'))
+    authorization = Path('/root/.ssh/authorized_keys')
+    authorization.parent.mkdir(mode=0o700,exist_ok=True)
+    assert not authorization.is_symlink() and not authorization.parent.is_symlink()
+    existed = authorization.exists()
+    previous = authorization.read_bytes() if existed else b''
+    if existed:
+        assert authorization.stat().st_uid == 0 and not authorization.stat().st_mode & 0o077
+    line = ('\nrestrict,command="'+config['python']+' -I -B '+str(exporter)+' '+config['source']+' '+
+            str(root/'fixture.json')+'" '+(root/'reader.pub').read_text()).encode()
+    with authorization.open('ab') as stream:
+        stream.write(line)
+        stream.flush()
+        os.fsync(stream.fileno())
+    if not existed:
+        authorization.chmod(0o600)
     backend = ApplicationSystem(controller.registry)
     selected = Initial(controller.registry,backend)
     try:
         yield selected,backend,config,root,gate
     finally:
-        diagnostic = subprocess.run(['journalctl','-u',ssh_unit,'--no-pager','-o','cat','-n','25'],
-                                    capture_output=True,timeout=10,text=True)
+        diagnostic = subprocess.run(['ssh','-T','-i',str(root/'reader'),'-o','IdentitiesOnly=yes',
+            '-o','BatchMode=yes','-o','ConnectTimeout=5','-o','StrictHostKeyChecking=yes',
+            '-o','UserKnownHostsFile='+str(root/'known_hosts'),'root@127.0.0.1','support-bindings'],
+            capture_output=True,timeout=10,text=True)
         print('INITIAL_SYNTHETIC_SSH_DIAGNOSTIC '+json.dumps(dict(status=diagnostic.returncode,
-                                                               stdout=diagnostic.stdout[-8192:])))
-        command('systemctl','stop',ssh_unit)
+                                                               stderr=diagnostic.stderr[-4096:])))
+        assert authorization.read_bytes() == previous+line
+        if existed:
+            authorization.write_bytes(previous)
+        else:
+            authorization.unlink()
 
 
 def test_native_installed_first_bindings_ipc_feed_automatic_cycles_and_repeat(installed_source):

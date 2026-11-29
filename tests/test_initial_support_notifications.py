@@ -56,7 +56,7 @@ def test_actual_feed_worker_durable_job_repeat_and_worker_restart(progress):
             if not semantic.member(name)} == immutable
 
 
-@pytest.mark.parametrize('fault', ['cursor', 'job-delete', 'job-text', 'job-request', 'message', 'status', 'extra', 'baseline'])
+@pytest.mark.parametrize('fault', ['cursor', 'job-delete', 'job-text', 'job-request', 'message', 'status', 'reason', 'extra', 'baseline'])
 def test_unwitnessed_normal_state_is_refused(progress, fault):
     store, owner, now, history = progress
     owner.notifications.ingest(history[-1]['feed'], now=now)
@@ -74,6 +74,8 @@ def test_unwitnessed_normal_state_is_refused(progress, fault):
         current[job_name]['message_id'] = 'untrusted message'
     elif fault == 'status':
         current[job_name]['status'] = 'recipient_stored'
+    elif fault == 'reason':
+        current[job_name].update(status='blocked',reason='source_catching_up')
     elif fault == 'extra':
         current['subscription-unknown'] = {}
     else:

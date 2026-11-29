@@ -59,6 +59,9 @@ class ApplicationSource(Source):
     def notification_anchor(self):
         return self.checkpoint['notifications'] if self.checkpoint else self.plan['inputs']['store']['notifications']
 
+    def notification_context(self):
+        return self.checkpoint['last_feed'] if self.checkpoint else None
+
     def feed_history(self):
         records = []
         previous = None
@@ -76,7 +79,7 @@ class ApplicationSource(Source):
     def normal(self, current, *, accepted=False):
         history = self.feed_history()
         expected = notifications.verify(self.notification_anchor(),
-                                        current['notifications'], history, now=time.time())
+                                        current['notifications'], history, now=time.time(),context=self.notification_context())
         observed = notifications.canonical(current['notifications'],now=time.time())
         floor_path = self.root/'feed-floor.json'
         if floor_path.exists():
@@ -84,14 +87,24 @@ class ApplicationSource(Source):
             count = floor['count']
             require(floor['binding'] == self.binding and type(count) is int and 0 <= count <= len(history) and
                     floor['history'] == digest(history[:count]), 'APPLICATION_FEED_HISTORY_TRUNCATED')
-            prior = notifications.verify(self.notification_anchor(),floor['accepted'],history[:count],now=time.time())
+            prior = notifications.verify(self.notification_anchor(),floor['accepted'],history[:count],
+                                         now=time.time(),context=self.notification_context())
             require(prior == floor['accepted'], 'APPLICATION_FEED_FLOOR')
             if prior:
                 require(observed.get(notifications.CURSOR,{}).get('position',-1) >= prior[notifications.CURSOR]['position'],
                         'APPLICATION_NOTIFICATION_ROLLBACK')
                 require(all(name in observed for name in prior), 'APPLICATION_NOTIFICATION_ROLLBACK')
+            require(all(current['notifications'].get(name,{}).get('status') == 'expired' for name in floor['expired']),
+                    'APPLICATION_NOTIFICATION_TERMINAL_ROLLBACK')
+        if self.checkpoint:
+            require(all(current['notifications'].get(name,{}).get('status') == 'expired'
+                        for name,value in self.checkpoint['store']['notifications'].items()
+                        if name.startswith(notifications.PREFIX) and value['status'] == 'expired'),
+                    'APPLICATION_NOTIFICATION_TERMINAL_ROLLBACK')
         if accepted and observed == expected:
-            floor = dict(binding=self.binding,count=len(history),history=digest(history),accepted=expected)
+            floor = dict(binding=self.binding,count=len(history),history=digest(history),accepted=expected,
+                         expired=sorted(name for name,value in current['notifications'].items()
+                                        if name.startswith(notifications.PREFIX) and value['status'] == 'expired'))
             save(self.root/('feed-observation-'+digest(floor)+'.json'),floor)
             save(floor_path,floor,replace=True)
         return expected
@@ -146,11 +159,13 @@ class ApplicationSource(Source):
         require(files, 'APPLICATION_EMPTY_CHECKPOINT')
         epoch = self.checkpoint['epoch']+1 if self.checkpoint else 1
         feed_file = self.feed_file()
+        feeds = self.feed_history()
         value = dict(schema='fc-initial-normal-checkpoint-v1',binding=self.binding,epoch=epoch,
                      previous=digest(self.checkpoint) if self.checkpoint else None,
                      archived_directory='.' if epoch == 1 else f'epoch-{epoch-1:08d}',files=files,
                      projections=current['projections'],notifications=self.normal(current),
                      introduced=self.business(current),operation=self.plan['operation'],store=current,
+                     last_feed=feeds[-1]['feed'] if feeds else self.notification_context(),
                      feed_file_sha256=feed_file['sha256'] if feed_file else None)
         save(self.base/f'checkpoint-{epoch:08d}.json',value)
         self.select_epoch()

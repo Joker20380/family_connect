@@ -7,8 +7,10 @@ immutable original business rows. Its narrow contract refuses recipient-eligible
 notification history without a trusted predecessor. A checkpointed projection/feed epoch retains the
 old evidence and accepted floors instead of raising the short initial journal limits. Volatile runtime
 recreation has a separate current-boot witness; initial and replacement history are not synthesized.
-Model/real-worker checks run locally; root/systemd restricted-source and automatic timer integration
-is pending on the new source. This is not a complete installer or application/package acceptance.
+Model/real-worker checks pass locally; root/systemd restricted-source integration first refuses before
+support start. The diagnostic fixture records port22 already occupied by the CI runner's own SSH;
+the next fixture uses that existing service with a temporary restricted synthetic key. Product guards
+are unchanged. This is not a complete installer or application/package acceptance.
 Current work continues into installed driver/units and clean-target qualification after this boundary.
 Production177/3 healthy/174 remains unchanged; LinuxData19614720000 free at entry. No cleanup/VM allocation.
 
