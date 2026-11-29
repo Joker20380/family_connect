@@ -29,6 +29,13 @@ Exact928ff478 Linux CI46302566926 separately reveals ESRCH after opening a disap
 The test observer now accepts only ENOENT/ESRCH as process disappearance; live states and other I/O
 failures still refuse. A real-process/open-descriptor regression reproduces ESRCH deterministically.
 This test-only correction does not alter accepted runtime or resolve the projection/installation blocker.
+Final test sourcef1ae09cbf0794ecedfacc4a348e930696d424c6c:67 focused checks, phase0 46304419585,
+Linux 46304419674 and readiness 46304419646 all PASS. Independent artifact readers verify both full
+pytest receipts/coverage and execution of the real ESRCH regression. Initial admission code/native test
+files are byte-identical to928ff478; old replacement native362 checks also pass on unchanged code.
+Sealed final private readback verifies26 evidence members (index SHA256
+79c29982d29cb52f57952fa0c874709a3b8c0a36ed67a8bf9acbb0e49fb3248c), repeats the unchanged177/3/174
+production comparison and measures21134462976 bytes free on LinuxData. No installation gate is inferred.
 
 **29 November / after4bed80c0 — accepted guest Python/native bytes acquired; installation gate remains open.**
 The accepted dd50 VM and clean Ubuntu base are read through private **read-only** NBD exports, without

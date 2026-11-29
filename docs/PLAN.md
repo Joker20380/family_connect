@@ -20,8 +20,9 @@ synthetic inputs prepared outside the installer; no demo seeding during apply. P
 transfer still needs explicit custody/fencing beyond local writer absence. No new cleanup or modification
 of accepted VM chains. Lower sections retain historical outcomes, not simultaneous active NEXTs.
 [Current evidence](releases/2026-11-29-fc-offline-payload.md#initial-admission-result-and-reproduced-package-blocker).
-Keep the newly reproduced Linux CI ESRCH observer failure as separate evidence; qualify its narrow
-test-only correction without weakening live-child refusal or the original TimeoutExpired contract.
+The separate Linux CI ESRCH observer failure is retained; its narrow test-only correctionf1ae09cb passes
+67 focused checks and exact-source phase0/Linux/readiness. Live-child refusal and original TimeoutExpired
+remain strict. This test fix is complete and is not another NEXT; the projection boundary above is next.
 
 **Historical iteration after4bed80c0 — dependency acquisition and original first-authority refusal.**
 Accepted dd50 guest Python/native material and selected FC image bytes are now available independently

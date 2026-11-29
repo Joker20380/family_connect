@@ -19,8 +19,11 @@ typed D-Bus empty Exec hooks are checked. Independent process/IPC/gate/store/mai
 COMPLETE. Initial mailbox admission has its own ticket/witness and does not assert OWNER exit.
 
 Initial native run46302566894/job141470570032 on exact928ff478: **34 tests pass** (22 journal/model,
-12 root/systemd cases). Four real first-admission/lost-response cases preserve the same support and
-mailbox processes and completion hashes. Wrong/missing input/ownership cases refuse without creating
+12 root/systemd cases). Four real first-admission/lost-response cases reach accepted readback; subsequent
+completed-operation repeats preserve support/mailbox processes and completion hashes. Lost responses
+are injected exceptions after actual backend effects, not controller SIGKILL/host reboot. Model tests
+also assert effect counts. Do not infer a full installed controller-death matrix from those cases.
+Wrong/missing input/ownership cases refuse without creating
 business replacements. Explicit same-boot continuation after both prior processes exit obtains a new
 authority/generation and preserves prior history. Actual same-boot `boot` entrypoint repeat is readback
 only. New-boot selection is model-tested; **real ordinary reboot from initial history remains unrun**.
@@ -63,7 +66,21 @@ This is distinct from ENOENT before open. A deterministic local kernel reproduct
 terminates/reaps its synthetic process, then observes errno3 on read. The subsequent test-only fix
 catches just FileNotFoundError/ProcessLookupError; running states, EACCES/EIO and malformed stat still
 fail, and original TimeoutExpired identity remains mandatory. Runtime/callback/admission code is
-unchanged. This correction requires its own exact-source CI and does not resolve the projection blocker.
+unchanged. Exact correction source`f1ae09cbf0794ecedfacc4a348e930696d424c6c` passes67 focused checks and:
+
+| Check | Exact run | Result |
+| --- | --- | --- |
+| phase0 tests + failover | 46304419585 | SUCCESS |
+| Linux full-suite + GTK/packaging/extracted artifacts | 46304419674 | SUCCESS |
+| readiness wire contract | 46304419646 | SUCCESS |
+
+Both full-pytest artifacts independently verify exact source, all four context return codes, coverage,
+no failure/error IDs and execution of the real ESRCH regression. Linux artifact15327927719 SHA256
+`72f0690d25d9347b46e16d02ab9b6af8f59be7406953ce50ef349ef40a4bf58c`; phase0 artifact15328441116 SHA256
+`72af3211296bcff1f11d8eef59c64d04d3121e50c79748a4865caa9c98378a94`.
+The initial admission/runtime/native-fixture files are byte-identical to928ff478; that qualified
+component evidence is reused, not relabeled as a new native run. This fix does not resolve the projection
+blocker. Final documentation checkpoint skips redundant CI; the tested source is explicitlyf1ae09cb.
 
 Private evidence: `/mnt/data/fc-lab-storage-20261129/results/initial-support-afterb3e37c1b`.
 Native artifact15326631177 (`928ff478-native.zip`,5673 bytes) SHA256:
@@ -87,7 +104,10 @@ objects and the selected three-image archive186859520 bytes/SHA256
 They remain at `offline-package-after4bed/verified-materials`, **not a finished directory payload**.
 Complete service/import closure, real installer integration, package verifier, offline application and
 ordinary-boot acceptance remain open. Subscription-feed/collector integration is not provided by the
-isolated initial backend's snapshot-only configuration. No successful new full-application interval exists;
+isolated initial backend's snapshot-only configuration. Its new target prerequisites also include systemd
+`systemctl`/`busctl`, unified cgroup/proc process observations, peer-credential Unix IPC and Linux atomic
+no-replace rename; the native CI exercises them, but no complete target-OS prerequisite manifest or
+offline verification is claimed. No successful new full-application interval exists;
 the old dd50 VM's113.473881/169.631979 seconds retain only their original scope.
 
 Final read-only production comparison:177 exact objects/3 healthy/174 inactive, IDs/config/mappings/
@@ -99,6 +119,12 @@ before readback,21136535552 at final evidence readback;19049013 free inodes. Pri
 No target VM/storage peak is claimed. The3036676096-byte assembly and8388608000-byte install/boot capacity
 screens pass, with respective headroom18099859456/12747927552 bytes; software/contents gates fail first.
 Do not allocate another VM or label those capacity screens full installation preflight.
+
+Sealed handoff readback at20:29:34UTC verifies26 evidence members/4591437 file bytes,4669440 allocated
+bytes at measurement. Index SHA256 `79c29982d29cb52f57952fa0c874709a3b8c0a36ed67a8bf9acbb0e49fb3248c`.
+The separate reader repeats production177/3 healthy/174 and exact unchanged identities/config/mappings/
+StartedAt/RestartCount. LinuxData then has21134462976 bytes and19048995 inodes available. Both capacity
+screens still pass; this is retained evidence footprint, not a measured target installation peak.
 
 **One engineering NEXT:** qualify the mutable support-projection boundary described above, then continue
 the already authorized existing-input installer/package and clean-target offline install/ordinary boot.
