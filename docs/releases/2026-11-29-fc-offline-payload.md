@@ -68,6 +68,14 @@ or subscription-feed integration.64 focused preparation/projection checks pass, 
 links, hardlinks/special files, writable members, corrupted manifest and exclusive-copy preservation.
 Actual assembly/relocated readback follow a fresh capacity check; no full application result is inferred.
 
+Actual source82c261ba assembly refuses `PAYLOAD_LINK_TARGET_MISSING`; the partial directory and primary
+log are retained. Full link resolution additionally exposes two missing material targets, not just a
+manifest issue: libpython3.14.so.1.0 and /etc/python3.14/sitecustomize.py. The unchanged accepted guest
+chain is hashed and exported read-only (no guest launch); these exact files total8247355 bytes and are
+acquired in a separate addendum, without changing the prior materials. Assembly now preserves empty
+runtime directories and resolves every delivered link against the complete virtual root before making
+it relative. Host files cannot satisfy missing virtual dependencies.66 focused checks pass.
+
 ## Initial admission result and reproduced package blocker
 
 Continuation ofb3e37c1b; current implementation/test source

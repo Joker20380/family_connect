@@ -5,7 +5,7 @@ import time
 
 import pytest
 
-from scripts.fc_software_directory import copy_regular, encoded, file_hash, inventory, verify
+from scripts.fc_software_directory import copy_regular, encoded, file_hash, inventory, relocate_links, verify
 
 
 @pytest.fixture(autouse=True)
@@ -77,3 +77,22 @@ def test_manifest_pin_precedes_dependency_or_application_execution(tmp_path):
         verify(tmp_path,'0'*64)
     with pytest.raises(ValueError,match='PAYLOAD_MANIFEST_SCHEMA'):
         verify(tmp_path,hashlib.sha256(value).hexdigest())
+
+
+def test_virtual_root_links_include_empty_directories_and_added_targets(tmp_path):
+    root=tmp_path/'payload/rootfs'
+    (root/'usr/lib64').mkdir(parents=True)
+    (root/'usr/bin').mkdir()
+    (root/'usr/bin/python3').write_bytes(b'pinned interpreter')
+    relocate_links(root,{'/lib64':'usr/lib64','/opt/python':'/usr/bin/python3'})
+    assert (root/'lib64').resolve()==root/'usr/lib64'
+    assert (root/'opt/python').read_bytes()==b'pinned interpreter'
+    assert not os.readlink(root/'opt/python').startswith('/')
+    inventory(root.parent)
+
+
+def test_missing_virtual_dependency_is_not_satisfied_by_host(tmp_path):
+    root=tmp_path/'rootfs'
+    root.mkdir()
+    with pytest.raises(FileNotFoundError):
+        relocate_links(root,{'/python':'/usr/bin/python3'})

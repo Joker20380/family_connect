@@ -123,25 +123,63 @@ def copy_regular(source, destination):
             file_hash(source,time.monotonic()+60)==expected,'PAYLOAD_COPY_CHANGED')
 
 
-def assemble(root, materials, support, repository, initial):
+def relocate_links(root, links):
+    for name,target in links.items():
+        require(name.startswith('/') and '..' not in PurePosixPath(name).parts,'PAYLOAD_LINK_PATH')
+        destination = root/name[1:]
+        destination.parent.mkdir(mode=0o755,parents=True,exist_ok=True)
+        destination.symlink_to(target)
+    for name in links:
+        try:
+            resolved, chain = resolve(root,name)
+        except ValueError as error:
+            require(str(error)=='DEPENDENCY_TYPE','PAYLOAD_LINK_RESOLUTION')
+            resolved, chain = resolve(root,name,directory=True)
+        destination = root/name[1:]
+        destination.unlink()
+        destination.symlink_to(os.path.relpath(resolved,destination.parent))
+
+
+def assemble(root, materials, support, repository, initial, addendum, addendum_receipt, addendum_hash):
     require(re.fullmatch('[0-9a-f]{40}',initial),'PAYLOAD_SOURCE_ID')
     require(not root.exists() and not root.is_symlink(),'PAYLOAD_DESTINATION_EXISTS')
     runtime = dependencies(materials/'runtime')
     require(runtime['native_closed'],'PAYLOAD_NATIVE_CLOSURE')
+    raw = read_regular(addendum_receipt,65536)
+    require(hashlib.sha256(raw).hexdigest()==addendum_hash,'PAYLOAD_ADDENDUM_RECEIPT')
+    addition = json.loads(raw)
+    require(addition['read_only'] is True and addition['guest_started'] is False and set(addition['files'])=={
+        '/usr/lib/x86_64-linux-gnu/libpython3.14.so.1','/etc/python3.14/sitecustomize.py'},'PAYLOAD_ADDENDUM_SCOPE')
     root.mkdir(mode=0o700)
+    for directory in sorted((materials/'runtime').rglob('*')):
+        name = '/'+directory.relative_to(materials/'runtime').as_posix()
+        if stat.S_ISDIR(directory.lstat().st_mode) and name.startswith(('/usr','/opt')):
+            (root/'rootfs'/name[1:]).mkdir(mode=0o755,parents=True,exist_ok=True)
     for name, value in runtime['files'].items():
         if name.startswith(('/usr/','/opt/')):
             copy_regular(materials/'runtime'/name[1:],root/'rootfs'/name[1:])
-    for name, target in runtime['links'].items():
-        if name.startswith(('/usr/','/opt/')) or name in ('/lib','/lib64'):
-            resolved, chain = resolve(materials/'runtime',name,directory=(materials/'runtime'/name[1:]).is_dir())
-            relative = resolved.relative_to(materials/'runtime')
-            destination = root/'rootfs'/name[1:]
-            require((root/'rootfs'/relative).exists(),'PAYLOAD_LINK_TARGET_MISSING')
-            destination.parent.mkdir(mode=0o755,parents=True,exist_ok=True)
-            destination.symlink_to(os.path.relpath(root/'rootfs'/relative,destination.parent))
+    links = {name:target for name,target in runtime['links'].items()
+             if name.startswith(('/usr/','/opt/')) or name in ('/lib','/lib64')}
+    for row in addition['files'].values():
+        require(row['resolved'] in ('/usr/lib/x86_64-linux-gnu/libpython3.14.so.1.0',
+                                    '/etc/python3.14/sitecustomize.py'),'PAYLOAD_ADDENDUM_FILE')
+        source = addendum/row['resolved'][1:]
+        value = file_hash(source,time.monotonic()+60)
+        require(value['sha256']==row['sha256'] and value['size']==row['bytes'] and value['mode']==row['mode'],
+                'PAYLOAD_ADDENDUM_CHANGED')
+        copy_regular(source,root/'rootfs'/row['resolved'][1:])
+        for link in row['links']:
+            require(link['path']=='/usr/lib/x86_64-linux-gnu/libpython3.14.so.1' and
+                    link['target']=='libpython3.14.so.1.0','PAYLOAD_ADDENDUM_LINK')
+            links[link['path']] = link['target']
+    relocate_links(root/'rootfs',links)
     copy_regular(materials/'images.tar',root/'images.tar')
     copy_regular(support,root/'components/support.pyz')
+    with (root/'components/runtime-addendum.json').open('xb') as stream:
+        stream.write(encoded(dict(files=addition['files'],source_disks=[item['sha256'] for item in addition['chain']],
+                                  receipt_sha256=addendum_hash)))
+        stream.flush()
+        os.fsync(stream.fileno())
     for name, revision in (('application',APPLICATION),('initial',initial)):
         target = root/'components'/(name+'.tar')
         with target.open('xb') as stream:
@@ -180,11 +218,14 @@ def main():
     parser.add_argument('--repository',type=Path)
     parser.add_argument('--initial')
     parser.add_argument('--expected-manifest')
+    parser.add_argument('--addendum',type=Path)
+    parser.add_argument('--addendum-receipt',type=Path)
+    parser.add_argument('--addendum-hash')
     parser.add_argument('--out',type=Path,required=True)
     args=parser.parse_args()
     require(args.action!='verify' or args.expected_manifest is not None,'PAYLOAD_EXPECTED_MANIFEST_REQUIRED')
     result=verify(args.root,args.expected_manifest) if args.action=='verify' else assemble(
-        args.root,args.materials,args.support,args.repository,args.initial)
+        args.root,args.materials,args.support,args.repository,args.initial,args.addendum,args.addendum_receipt,args.addendum_hash)
     with args.out.open('xb') as stream:
         stream.write(encoded(result))
         stream.flush()
