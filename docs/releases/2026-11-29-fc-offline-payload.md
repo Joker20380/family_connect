@@ -20,6 +20,11 @@ limits, rather than deleting history or relying on reboot. Volatile directory re
 current-boot witness; persistent pins and prior COMPLETE stay unchanged. These paths are in qualification.
 The new root/systemd fixture uses isolated restricted SSH, a nonempty synthetic event, real worker
 periodic execution and automatic collector timers. No new clean-target VM or install acceptance yet.
+First source1131b1b9 native46320656217 passes82 checks and refuses the new integration case at the
+first restricted collector (`INITIAL_COLLECTOR_REFUSED_1`), before support start. Artifact15333762716
+SHA256 `3f9ea823150f2d9720c9039b6469e418aa288672fe34d93a594b1dabcf41a68a` is retained separately.
+The generic collector exit does not establish the SSH/remote cause. Fixture-only bounded SSH journal
+diagnostics are added for the next attempt; local exporter/seal/unseal independently succeeds.
 
 Private work root: `/mnt/data/fc-lab-storage-20261129/results/installed-adapter-afterf678ee2c`.
 Entry read-only census verifies177 exact objects/3 healthy/174 inactive and unchanged configurations,

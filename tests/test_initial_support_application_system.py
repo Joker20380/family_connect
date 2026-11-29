@@ -58,6 +58,10 @@ def installed_source(target):
     try:
         yield selected,backend,config,root,gate
     finally:
+        diagnostic = subprocess.run(['journalctl','-u',ssh_unit,'--no-pager','-o','cat','-n','25'],
+                                    capture_output=True,timeout=10,text=True)
+        print('INITIAL_SYNTHETIC_SSH_DIAGNOSTIC '+json.dumps(dict(status=diagnostic.returncode,
+                                                               stdout=diagnostic.stdout[-8192:])))
         command('systemctl','stop',ssh_unit)
 
 
