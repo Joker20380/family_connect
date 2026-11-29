@@ -1,5 +1,20 @@
 # Текущее состояние / Current state
 
+**29 November / storage follow-up after2344f1a6 — selected old Android intermediates removed.**
+Owner confirmed LinuxData as the destination; the main repository already resides there. A separate
+private allowlist verifies15 completed Android builds, versionCode85–99, against actual APK metadata,
+APK/receipt hashes, Gradle output configuration and available pin/consumer observations. Only their
+`android/app/intermediates` trees were removed:15400 generated files,10965151744 allocated bytes.
+Independent reader verifies21299 retained files byte-for-byte, including all15 final APKs, receipts,
+source inventories, reports and test results. Eight uncertain candidates remain untouched.
+Actual `/mnt/data` available space increases1664651264→12629803008 bytes; no Docker objects, VM disks,
+capsules, SDK, AVDs, keys or business data were deleted. All177 IDs/configurations/mappings and
+StartedAt remain unchanged:3 healthy FC/174 inactive. Main and application source remain unchanged.
+This is storage preparation, not publisher readiness, a completed move or a full VM storage PASS.
+[Cleanup scope and private evidence bindings](releases/2026-11-29-publisher-resume.md#owner-directed-storage-follow-up-after2344f1a6).
+
+## Unchanged publisher qualification
+
 **29 November / source797fb8e9 — finite publisher effects qualified; new VM readiness blocker retained.**
 126 focused checks and exact Engine29.1.3 native46205797830 pass8 controlled windows, including lost
 responses, partial network configuration and late old dispatch. The operation-bound live AuthZ ledger
@@ -19,10 +34,11 @@ The callback exits1; its stderr was not retained by the lab wrapper. The termina
 PUBLISHER_READBACK_UNKNOWN, not a fabricated precise original child exception. Normal phase was not
 entered; following boot was not attempted.165.35s is failure timing, not successful recovery budget.
 
-The explicit dependent VM attempt passed6241124352-byte preflight: reserved3.75GiB overlay,2GiB
+The earlier dependent VM attempt passed6241124352-byte preflight: reserved3.75GiB overlay,2GiB
 preparation reserve and64MiB ancillary bound, with original failed base opened read-only. Both failed
-disks/chains remain preserved. Fresh free space is2684858368 bytes on `/`,1665159168 on `/mnt/data`;
-another such attempt is short3556265984 bytes on `/`. This is not an offline package/packing budget.
+disks/chains remain preserved. After the separate build cleanup, observed free space is2649411584
+bytes on `/`,12629803008 on `/mnt/data`. A fresh full resume/normal/next-boot budget on the selected
+filesystem is still required; the former bounded attempt is not that proof or an offline packing budget.
 Exact797fb8e9 CI4/4 SUCCESS: phase046205797921 (both jobs), Linux46205797953,
 native46205797830 and readiness46205797855. Full-suite completion/context coverage is verified.
 Production FC3 are healthy with unchanged IDs/images/configuration/mappings/StartedAt; native support

@@ -17,11 +17,16 @@ Completion requires independent cycle/identity/mapping readback, four unchanged 
 effects, full application acceptance and a measured successful budget; the165.35s refusal is not it.
 
 The completed attempt was an explicitly dependent, preallocated3.75GiB overlay with hard growth cap
-and read-only failed base, not an independent copy. Its new failed chain is protected too. Fresh `/`
-free2684858368 bytes is3556265984 short of another6241124352-byte bounded attempt (2GiB preparation
-reserve included); `/mnt/data` free1665159168 is separate. Provide suitable durable placement before
-another VM operation; do not delete protected evidence or silently lower the reserve. Full offline
-payload/export/packing remains a separate open gate. No production intervention, cleanup, old-cohort
+and read-only failed base, not an independent copy. Its new failed chain is protected too. Owner-directed
+cleanup of15 verified completed Android versionCode85–99 intermediate trees is now finished, not a
+new cleanup queue. It frees10965151744 actual bytes on LinuxData; observed `/mnt/data` available space
+is12629803008 bytes and `/`2649411584 bytes, separately. The main repository already resides on LinuxData.
+Keep the retained APKs, receipts, reports, sources, protected VM chains and eight uncertain candidates.
+Before another VM operation, calculate the full resume/normal/following-boot peak on `/mnt/data`, including
+guest growth, new generation, source/evidence and2GiB preparation reserve. Do not substitute the former
+6241124352-byte attempt budget, combine filesystems or declare an independent24GiB disk affordable:
+27921481728 minus current LinuxData free space is15291678720 bytes, before additional payload/packing.
+Full offline payload/export/packing remains a separate open gate. No production intervention, old-cohort
 work, repeat of accepted VM/B checks or MicroTrader reconstruction is queued.
 [Exact scope, proof and remaining gates](releases/2026-11-29-publisher-resume.md).
 

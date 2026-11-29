@@ -4,6 +4,76 @@ Started from clean local/remote ede5b4295cf85325f64a4f799343ca1bd349eb82 on the 
 worktree. Main da94566a stays unchanged. Cleanup/successor177/3/174 is complete and is not reopened.
 Production OWNER/FC/common Docker, vault, HA key and public B are not changed.
 
+## Owner-directed storage follow-up after2344f1a6
+
+The owner confirms LinuxData (`/mnt/data`) as the intended larger partition and authorizes removal
+of obsolete builds below Android versionCode100. The main repository was already on this filesystem;
+the user-facing home project path is a symlink to it. No repository, active deployment, protected VM
+or backing chain was moved. Read-only allocated-size inspection found219247767552 bytes in the main
+project, including216526602240 in `state-client-build`; these totals are not deletion permission.
+
+The executed allowlist is narrower than the directory inventory:15 completed Android builds, one
+each of versionCode85–99, with only `build/android/app/intermediates` (or the corresponding recorded
+`android-build/android/app/intermediates`) removed. Actual APK versionCode/package is read with the
+retained aapt2; APK bytes match the completed build receipt. Gradle configuration explicitly directs
+generated outputs to each selected tree. Source inventories contain no selected generated inputs.
+No selected direct pin reference was found in the accessible known manifests. Processes and active
+container mounts do not consume these trees. Stopped containers with broad source-root views are
+recorded in the private allowlist, not discarded or represented as independently restored deployments.
+No specific stopped-container mount or command input is deleted. A scan of accessible exact-path
+launcher references has no match.562 permission-denied pin-scan entries lie outside selected trees;
+three protected FC service drop-in directories remain EACCES in this scan. These observations are
+retained, not reclassified as absent. This is not a new global privileged launch/pin audit.
+
+Before deletion, a separate reader accepts the exact allowlist; the executor repeats content, inode,
+tree membership, APK/receipt and Docker drift checks. It uses only individually allowlisted unlinks
+and empty-directory removal, not recursive arbitrary removal, Docker prune or an installed cleaner.
+Private helpers are one-off operation records, not a new universal cleanup/retention mechanism.
+
+Result:15400 generated files and5460 directories removed,10965151744 allocated bytes. Independent
+post-readback confirms all21299 retained regular files byte-for-byte, including15 APKs, source
+inventories, receipts, native libraries, build logs, reports and test results. The files needed for
+Gradle's intermediate output must be regenerated if these old builds are run again; final artifacts
+and build evidence remain available. No SDK/NDK/interpreter, source/image/offline capsule, AVD,
+personal data, VM disk, vault or HA key is removed. All versionCode100+ builds are untouched.
+
+Eight candidates are preserved with exact reasons: three receipt/APK hash mismatches, two copied or
+otherwise unproven Gradle output-directory bindings, two without a completed build receipt (including
+the failure fixture), and one with no intermediate tree. Unknowns do not become deletion permission.
+
+| Filesystem | Available immediately before deletion | Available at independent readback | Observed delta |
+| --- | ---: | ---: | ---: |
+| LinuxData `/mnt/data` |1664651264|12629803008|+10965151744 bytes|
+| System `/` |2650996736|2649411584|-1585152 bytes|
+
+LinuxData free inodes increase20860 to19010406. No cleanup ran on `/`; private operation receipts and
+ordinary host activity consume space there. This table measures filesystem free space, not virtual
+QCOW2 sizes or sums of shared images. All177 container identities/images/configuration/commands/
+mappings/process-start records are unchanged;3 FC remain healthy and174 objects remain inactive.
+Protected accepted/base/both failed VM stat identities, allocated sizes and modification times match
+the pre-cleanup observation. Existing baseline/root evidence is not rewritten. No new IPC probe or
+full protected-disk content rehash is claimed by this cleanup readback.
+
+Private evidence is in `fc-storage-cleanup-20261129`, outside Git:
+- 43-file evidence index SHA256`5c9a547d609a2f41f205f70748cc8305886c68e72e187c55c451471c532f015f`;
+- exact15-target allowlist SHA256`bb67ccbc5e5277f7d6a681288564f35cade50b6b904e7beb01ef4cd064dabea4`;
+- independent result SHA256`d597caebf19fa30442255394bb8aa695d5bfac1932eab27b5bcaf4fc15201da1`.
+
+The publication is documentation-only. Application source797fb8e96c790a242a77e6e1d9eedb67bbccbb40 and
+its four accepted CI results below are unchanged; no Android/B/VM suite is repeated for file cleanup.
+The main checkout remains clean at da94566acb770dc758a1e057f02bfef784585a75. Documentation receives
+whitespace/link checks and the existing feature branch is pushed without rewriting history.
+
+**NEXT remains the publisher tmpfs observer and independent cycle-reader correction, then focused/
+native qualification.** LinuxData can be considered for the new lab operation, but no complete VM
+preflight is claimed: resume, normal cycles, next boot, guest/runtime growth, temporary files and
+reserve must be budgeted together. The full-allocation independent-disk reference27921481728 bytes
+still exceeds current free space by15291678720 bytes, before additional payload and packing. Do not
+silently substitute the former bounded overlay estimate or delete protected evidence to close this
+gap. No new VM operation ran during cleanup; application recovery and all package/fleet gates remain
+as recorded below. Final project outcome stays: «Подготовил VPS → указал IP, доступ и роли → запустил
+ввод → получил проверенный активный узел».
+
 ## Current result — source797fb8e9
 
 126 focused checks pass in14.87s. Exact native46205797830 passes8 controlled windows with two binds,
