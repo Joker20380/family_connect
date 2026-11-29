@@ -54,6 +54,12 @@ systemctl/busctl, SSH client/server, ip/iptables/nft, mount/umount/bash/mkdir ar
 prestate are present. The base hash and allocation/mtime are unchanged. This closes the observed
 executable-presence row, not unit closure, software install or target application acceptance.
 
+Native1a77c276/run46311787364 passes, including the actual closed capture-gate collector test.
+Accepted projection observations additionally impose a monotonic state floor: a rollback to a formerly
+valid pending state cannot be laundered by linked preparation after COMPLETE. The read-only journal
+reader validates each observation against its exact publication prefix before applying this floor.
+43 focused checks pass; the native matrix also tests rollback after both predecessor processes stop.
+
 ## Initial admission result and reproduced package blocker
 
 Continuation ofb3e37c1b; current implementation/test source

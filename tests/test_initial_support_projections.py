@@ -183,6 +183,11 @@ def test_source_journal_keeps_every_consumed_state_and_reconciles_publish(existi
         owner.update(second)
         source.verify(observed(existing),source.current_file(),active=True)
         assert original['pseudonym'] in projection(store)['support-threads']
+        with store._lock,store._db:
+            store._put('support-bindings',first)
+        with pytest.raises(ValueError,match='ACCEPTED_PROJECTION_ROLLBACK'):
+            source.verify(observed(existing),source.current_file())
+        owner.update(second)
         snapshot_path.write_text(json.dumps(document(public,999,[])))
         with pytest.raises(ValueError,match='SOURCE'):
             source.verify(observed(existing),source.current_file())

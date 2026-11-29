@@ -271,7 +271,7 @@ def test_native_existing_projection_refresh_repeat_and_linked(target):
                      complete_unchanged=True,history=history,application_installation_accepted=False))
 
 
-@pytest.mark.parametrize('fault',['business-change','business-delete','pin-delete','pin-change','unblock','unwitnessed'])
+@pytest.mark.parametrize('fault',['business-change','business-delete','pin-delete','pin-change','unblock','unwitnessed','accepted-rollback'])
 def test_native_dead_predecessor_drift_not_accepted_as_new_baseline(target,fault):
     controller,backend,configuration=target
     snapshot=seed_projections(target)
@@ -290,6 +290,8 @@ def test_native_dead_predecessor_drift_not_accepted_as_new_baseline(target,fault
           ' elif fault=="business-delete":store._db.execute("DELETE FROM records WHERE id=?",("existing-proof",))\n'
           ' elif fault=="unwitnessed":\n'
           '  value=store._get("support-bindings");value["sequence"]+=1;store._put("support-bindings",value)\n'
+          ' elif fault=="accepted-rollback":\n'
+          '  for name,value in json.loads(sys.argv[4]).items():store._put(name,value)\n'
           ' else:\n'
           '  pins=store._get("support-threads");pin=pins["1"*64]\n'
           '  if fault=="pin-delete":del pins["1"*64]\n'
@@ -297,10 +299,11 @@ def test_native_dead_predecessor_drift_not_accepted_as_new_baseline(target,fault
           '  else:pin["blocked"]=None\n'
           '  store._put("support-threads",pins)\n'
           'store.close()')
-    subprocess.run([configuration['python'],'-I','-B','-c',code,configuration['source'],json.dumps(configuration),fault],
+    subprocess.run([configuration['python'],'-I','-B','-c',code,configuration['source'],json.dumps(configuration),fault,
+                    json.dumps(plan['inputs']['store']['projections'])],
                    user=configuration['uid'],group=configuration['gid'],check=True,timeout=10)
     successor=uuid.uuid4().hex
-    with pytest.raises(ValueError,match='INITIAL_EXISTING_DATA_CHANGED|INITIAL_PROJECTION_UNWITNESSED_CHANGE'):
+    with pytest.raises(ValueError,match='INITIAL_EXISTING_DATA_CHANGED|INITIAL_PROJECTION_UNWITNESSED_CHANGE|INITIAL_ACCEPTED_PROJECTION_ROLLBACK'):
         controller.prepare(configuration,successor,predecessor=plan['operation'])
     assert not (controller.registry/successor/'plan.json').exists()
     assert controller.history(plan)==history

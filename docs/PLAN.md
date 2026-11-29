@@ -11,7 +11,8 @@ Native qualification is pending; source/model PASS alone does not close the sele
 The first native attempt's typed-metadata/path classification refusal is retained and narrowly corrected.
 The second verifies the projection case; empty-inbox startup classification and inherited boot intent
 pass in native2aa48ffd (62 checks). The explicit collector environment/gate wrapper is next before
-installed integration. No historical receipt is rewritten.
+installed integration. No historical receipt is rewritten. Native1a77c276 passes; the accepted-state
+floor additionally rejects rollback to a formerly valid pending projection after COMPLETE.
 After it passes, continue dependency/unit integration, existing-input installer, independent directory
 verification and clean-target offline application/ordinary boot. No cleanup or production changes.
 

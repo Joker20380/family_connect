@@ -20,6 +20,8 @@ Native2aa48ffd/run46310441033 passes62 checks, including19 root/systemd cases. T
 wrapper is additionally being qualified with explicit capture-gate/alias references, rather than
 inheriting undeclared host environment. Read-only clean OS probe finds all12 required executables and
 no FC prestate; this is not an installation/application PASS.
+Native1a77c276/run46311787364 also passes the root capture-gate case. An accepted-state floor now
+rejects rollback to an earlier otherwise valid projection during linked preparation; focused43 PASS.
 
 **29 November / afterb3e37c1b — initial support component qualified in bounded cases; package blocked.**
 Source928ff4786ad1deec6dccadd7d87f7af5ab48eb97 adds typed initial history, cross-operation target/store/

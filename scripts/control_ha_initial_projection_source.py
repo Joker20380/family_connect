@@ -80,6 +80,13 @@ class Source:
             require(type(count) is int and 0 <= count <= len(publications) and
                     digest(publications[:count]) == observation['publications_sha256'],
                     'INITIAL_PROJECTION_HISTORY_TRUNCATED')
+            semantic.verify(self.plan['inputs']['store']['projections'],observation['accepted'],
+                            publications[:count],self.config['public'],require_applied=True)
+            floor = observation['accepted'].get('support-bindings')
+            if floor is not None:
+                actual = current['projections'].get('support-bindings')
+                require(actual is not None and actual['sequence'] >= floor['sequence'],
+                        'INITIAL_ACCEPTED_PROJECTION_ROLLBACK')
             require(all(current['records'].get(name) == value for name,value in observation['introduced_records'].items()),
                     'INITIAL_INTRODUCED_RECORD_CHANGED')
         return introduced
