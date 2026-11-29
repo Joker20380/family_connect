@@ -68,6 +68,7 @@ def store(directory, key_path, public, uid, *, quiescent=True):
         selected={}
         evidence={}
         projection={}
+        startup_inbox=None
         for name,sealed in database.execute('SELECT id,sealed FROM records ORDER BY id'):
             require(type(name) is str and len(name)<=512 and type(sealed) is bytes and len(sealed)<=256*1024,
                     'INITIAL_RECORD_SIZE')
@@ -80,6 +81,8 @@ def store(directory, key_path, public, uid, *, quiescent=True):
                 selected[name]=value
             if name in projections.NAMES:
                 projection[name]=value
+            if name == 'inbox':
+                startup_inbox=value
             evidence[name]=hashlib.sha256(sealed).hexdigest()
         require(selected.get('meta')=={'format':1} and type(selected.get('identity')) is str,
                 'INITIAL_IDENTITY_MISSING')
@@ -88,7 +91,8 @@ def store(directory, key_path, public, uid, *, quiescent=True):
         projections.validate(projection,public)
         require(node(root/'history.sqlite',uid)==pins['database'],'INITIAL_DATABASE_REPLACED')
         database.rollback()
-    return dict(pins=pins,records=evidence,projections=projection,public=public,key_sha256=hashlib.sha256(key).hexdigest())
+    return dict(pins=pins,records=evidence,projections=projection,startup_inbox=startup_inbox,
+                public=public,key_sha256=hashlib.sha256(key).hexdigest())
 
 
 def mailbox(directory, uid, *, quiescent=True):

@@ -198,3 +198,20 @@ def test_projection_source_is_typed_metadata_not_a_path():
     for invalid in ('relative','/escape/../key',{'not':'path'}):
         with pytest.raises(ValueError,match='INITIAL_CONFIGURATION_PATH'):
             configuration_paths(dict(config,key=invalid))
+
+
+def test_only_exact_empty_inbox_migration_is_an_allowed_new_record(existing):
+    store, owner, public, key = existing
+    before = observed(existing)
+    anchor = deepcopy(before)
+    del anchor['records']['inbox']
+    anchor['startup_inbox'] = None
+    assert semantic.business(anchor,before) == {'inbox': before['records']['inbox']}
+    for changed in (dict(before,records={**before['records'],'arbitrary':'a'*64}),
+                    dict(before,startup_inbox={'unexpected':True})):
+        with pytest.raises(ValueError,match='INITIAL_'):
+            semantic.business(anchor,changed)
+    messages = deepcopy(anchor)
+    messages['records']['message:existing'] = 'b'*64
+    with pytest.raises(ValueError,match='INBOX_MIGRATION_SCOPE'):
+        semantic.business(messages,before)

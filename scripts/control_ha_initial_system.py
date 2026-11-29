@@ -182,13 +182,13 @@ class System:
             retained = dict(expected[role])
             current = dict(actual[role])
             if role == 'store':
-                records = retained.pop('records')
-                observed = current.pop('records')
+                projections.business(retained,current)
+                retained.pop('records')
+                current.pop('records')
                 retained.pop('projections')
                 current.pop('projections')
-                require({name:value for name,value in observed.items() if name not in projections.NAMES} ==
-                        {name:value for name,value in records.items() if name not in projections.NAMES},
-                        'INITIAL_EXISTING_DATA_CHANGED')
+                retained.pop('startup_inbox')
+                current.pop('startup_inbox')
             require(current == retained,'INITIAL_BUSINESS_IDENTITY_CHANGED')
         require(all(actual['pending'].get(name) == value for name,value in expected['pending'].items()),
                 'INITIAL_PENDING_EVIDENCE_CHANGED')

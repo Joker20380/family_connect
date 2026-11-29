@@ -97,6 +97,24 @@ def setup(tmp_path):
     return Initial(root, backend), backend
 
 
+def test_boot_inherits_anchor_not_fresh_projection_baseline(setup,monkeypatch):
+    controller,backend=setup
+    preflight=backend.preflight
+    epoch={'value':1}
+    monkeypatch.setattr(backend,'preflight',lambda config:dict(preflight(config),projection_epoch=epoch['value']))
+    first=controller.admit_boot(backend.configuration)
+    prior=controller.plan(first['operation'])
+    history=controller.history(prior)
+    backend.alive=backend.authority=backend.accepted=None
+    backend.boot_id='boot-b'
+    epoch['value']=2
+    next_result=controller.admit_boot(backend.configuration)
+    current=controller.plan(next_result['operation'])
+    assert current['inputs']==prior['inputs']
+    assert current['inputs']['projection_epoch']==1
+    assert controller.history(prior)==history
+
+
 @pytest.mark.parametrize('failure', ['stage','start','authority','consume'])
 def test_initial_loss_reconciles_without_repeated_effects(setup, failure):
     controller, backend = setup

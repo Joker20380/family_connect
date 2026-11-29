@@ -63,25 +63,46 @@ class Source:
         return dict(document=json.loads(raw, object_pairs_hook=unique), identity=identity(after),
                     sha256=hashlib.sha256(raw).hexdigest())
 
+    def floors(self, current, publications):
+        introduced = semantic.business(self.plan['inputs']['store'],current)
+        observations = sorted(self.root.glob('observation-*.json'))
+        require(len(observations) <= 512, 'INITIAL_PROJECTION_OBSERVATION_LIMIT')
+        for path in observations:
+            observation = read(path)
+            require(set(observation) == {'schema','binding','operation','publications_sha256','publication_count',
+                                        'accepted','introduced_records'} and
+                    observation['schema'] == 'fc-initial-projection-observation-v1' and
+                    path.name == 'observation-'+digest(observation)+'.json' and
+                    observation['binding'] == self.binding, 'INITIAL_PROJECTION_OBSERVATION_BINDING')
+            count = observation['publication_count']
+            require(type(count) is int and 0 <= count <= len(publications) and
+                    digest(publications[:count]) == observation['publications_sha256'],
+                    'INITIAL_PROJECTION_HISTORY_TRUNCATED')
+            require(all(current['records'].get(name) == value for name,value in observation['introduced_records'].items()),
+                    'INITIAL_INTRODUCED_RECORD_CHANGED')
+        return introduced
+
     def verify(self, current, file, *, active=False):
         publications = self.publications()
         anchor = self.plan['inputs']['store']['projections']
+        introduced = self.floors(current,publications)
         require(file is not None or not publications, 'INITIAL_PROJECTION_FILE_MISSING')
         require(not active or file is not None or not current['projections'], 'INITIAL_PROJECTION_FILE_MISSING')
         document = file['document'] if file is not None else None
         expected = semantic.verify(anchor, current['projections'], publications, self.config['public'],
                                    active=document, now=time.time() if active else None, require_applied=active)
         if active:
-            save(self.root/('observation-'+digest(dict(operation=self.plan['operation'],
-                 state=current['projections'], source=publications))+'.json'),
-                 dict(schema='fc-initial-projection-observation-v1', binding=self.binding,
-                      operation=self.plan['operation'], publications_sha256=digest(publications),
-                      accepted=current['projections']))
+            observation = dict(schema='fc-initial-projection-observation-v1', binding=self.binding,
+                               operation=self.plan['operation'], publications_sha256=digest(publications),
+                               publication_count=len(publications), accepted=current['projections'],
+                               introduced_records=introduced)
+            save(self.root/('observation-'+digest(observation)+'.json'),observation)
         return expected
 
     def _publish(self, document, current):
         semantic.snapshot(document, self.config['public'], now=time.time())
         publications = self.publications()
+        self.floors(current,publications)
         retry = bool(publications and publications[-1]['snapshot'] == document)
         expected = semantic.verify(self.plan['inputs']['store']['projections'], current['projections'], publications,
                                    self.config['public'], require_applied=not retry)

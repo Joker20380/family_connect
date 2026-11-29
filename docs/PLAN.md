@@ -9,6 +9,8 @@ Complete repeats verify post-IPC state without changing completion bytes. The na
 nonempty pins, sticky blocks/reason changes, intermediate peers, and tampering before linked prepare.
 Native qualification is pending; source/model PASS alone does not close the selected installation gate.
 The first native attempt's typed-metadata/path classification refusal is retained and narrowly corrected.
+The second verifies the projection case; empty-inbox startup classification and inherited boot intent
+are the next narrow checks, before installed integration. No historical receipt is rewritten.
 After it passes, continue dependency/unit integration, existing-input installer, independent directory
 verification and clean-target offline application/ordinary boot. No cleanup or production changes.
 

@@ -31,6 +31,16 @@ Artifact15329432093 SHA256 f09c172c4050ac8547626aa8007b9325cc773bd24cceca0c33f6f
 is preserved. The correction enumerates actual path fields and tests typed metadata separately; no
 path guard is weakened. Collector refresh also holds the canonical operation lock while publishing.
 
+Native8aad46eb/run46310012421 verifies the nonempty projection/linked positive case and six stopped-
+predecessor tampering cases. It separately refuses six preexisting tests: Chat.__init__ calls Store.inbox,
+which adds the missing empty inbox to the fixture's message-free input. Artifact15330020314 SHA256
+61bef424807b24e89f2376647aadb06dffb3647649b4a14c513a652d3aec53b1 is retained, not relabelled PASS.
+The narrow addition rule admits only inbox={} when originally absent and no message:* rows exist;
+existing inbox/business rows remain exact. Its first observed ciphertext is retained outside COMPLETE
+and inherited via the target journal; deletion/substitution afterward refuses. Arbitrary additions and
+nonempty-history inbox migration still refuse. Boot intent now inherits validated original anchors,
+rather than comparing a freshly refreshed projection with the inherited plan.43 focused checks pass.
+
 ## Initial admission result and reproduced package blocker
 
 Continuation ofb3e37c1b; current implementation/test source

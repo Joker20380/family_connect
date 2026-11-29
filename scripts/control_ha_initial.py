@@ -258,7 +258,13 @@ class Initial:
                 require(len(selected)<=1,'INITIAL_BOOT_TARGET_CONFLICT')
                 predecessor=next(iter(selected)) if selected else None
                 if predecessor:
-                    require(self.plan(predecessor)['boot']!=current_boot,'INITIAL_SAME_BOOT_REQUIRES_EXPLICIT_CONTINUATION')
+                    prior=self.plan(predecessor)
+                    require(prior['boot']!=current_boot,'INITIAL_SAME_BOOT_REQUIRES_EXPLICIT_CONTINUATION')
+                    absence=self.backend.absence(prior)
+                    require(absence['authority_unusable'] and absence['writers_absent'] and
+                            absence['mailbox_closed_or_absent'],'INITIAL_PREDECESSOR_NOT_FENCED')
+                    self.backend.validate(prior)
+                    inputs=prior['inputs']
                 intent=dict(schema=SCHEMA,boot=current_boot,configuration_sha256=target,
                             operation=os.urandom(16).hex(),predecessor_operation=predecessor,inputs=inputs)
                 save(path,intent)

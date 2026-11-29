@@ -12,6 +12,10 @@ Historical expected refusal and sealed evidence remain unchanged. No finished pa
 NEXT within this iteration: native projection qualification, then existing-input installer/package.
 First native sourceab800455 refuses before admission because projection_source metadata entered the
 path-only validator. The correction uses explicit path fields; the failed artifact is retained separately.
+Source8aad46eb native confirms the nonempty projection refresh/repeat/linked case and tampering refusals.
+It separately exposes empty-store Chat.inbox migration under the stricter new-record check. Only an
+empty inbox derived from an originally message-free store is now admitted; its first observed encrypted
+bytes become a retained floor. Other additions remain refused. New-boot intent inherits original anchors.
 
 **29 November / afterb3e37c1b — initial support component qualified in bounded cases; package blocked.**
 Source928ff4786ad1deec6dccadd7d87f7af5ab48eb97 adds typed initial history, cross-operation target/store/

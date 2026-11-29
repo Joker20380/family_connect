@@ -9,6 +9,18 @@ NAMES = frozenset(('support-bindings', 'support-threads'))
 STATES = ('verified', 'revoked', 'unregistered', 'support_not_enrolled')
 
 
+def business(anchor, current):
+    expected = {name:value for name,value in anchor['records'].items() if name not in NAMES}
+    observed = {name:value for name,value in current['records'].items() if name not in NAMES}
+    introduced = {}
+    if 'inbox' not in expected and 'inbox' in observed:
+        require(not any(name.startswith('message:') for name in expected) and current['startup_inbox'] == {},
+                'INITIAL_INBOX_MIGRATION_SCOPE')
+        introduced['inbox'] = observed.pop('inbox')
+    require(expected == observed, 'INITIAL_EXISTING_DATA_CHANGED')
+    return introduced
+
+
 def hexadecimal(value, length):
     return type(value) is str and re.fullmatch('[0-9a-f]{'+str(length)+'}', value) is not None
 
