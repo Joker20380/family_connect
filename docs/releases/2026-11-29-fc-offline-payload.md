@@ -20,6 +20,15 @@ startup distinct from an admitted live process; no mismatched process receives a
 retains its1MiB bound; executable hashing has an explicit separate64MiB bound. Further native evidence
 must establish these corrections; no success is retroactively assigned to either refused source.
 
+Exact11a9fe0f native run46300904759 succeeds with17 checks (12 journal/model,5 root/systemd cases).
+The existing nonempty store is admitted through the unchanged guarded candidate, with independent
+process/IPC/mailbox readback. Lost responses after start, authority and mailbox effect reconcile without
+a second support or mailbox process; complete bytes remain stable. This is an intermediate component
+acceptance on the CI Ubuntu24.04/Python3.14 fixture, **not** the target Ubuntu26.04/Python3.14.4 package
+or ordinary-boot acceptance. Expanded next-source checks bind effective sandbox/stop/unit properties,
+forbid pre/post commands, census the dedicated UID before first admission, and exercise input refusals
+and linked continuation after both prior processes exit. A stopped same-boot continuation is not a reboot.
+
 Implementation in progress, not package or installation acceptance. `control_ha_initial` uses a separate
 typed history with durable stage/start/authority/mailbox intents and immutable completions. A canonical
 root registry locks across different operation IDs and selects the current resources. No generic

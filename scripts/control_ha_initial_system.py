@@ -53,12 +53,23 @@ class System:
     def wait(seconds):
         time.sleep(seconds)
 
+    @staticmethod
+    def no_uid_writers(uid):
+        for process in Path('/proc').iterdir():
+            if process.name.isdigit():
+                try:
+                    require(process.stat().st_uid != uid,'INITIAL_UID_WRITER_CENSUS')
+                except FileNotFoundError:
+                    pass
+
     def unit(self, plan, role='support'):
         require(role in ('support','mailbox'), 'INITIAL_ROLE')
         return 'fc-initial-'+role+'-'+plan['operation']+'.service'
 
     def state(self, plan, role='support'):
-        names = 'MainPID,ActiveState,SubState,ControlGroup,User,Group,Restart,NRestarts,FragmentPath,NeedDaemonReload'
+        names = ('MainPID,ActiveState,SubState,ControlGroup,User,Group,Restart,NRestarts,FragmentPath,NeedDaemonReload,'
+                 'Type,KillMode,KillSignal,SendSIGKILL,TimeoutStopUSec,PrivateTmp,ProtectSystem,ProtectHome,'
+                 'NoNewPrivileges,UMask,ExecStartPre,ExecStartPost,ExecStop,ExecStopPost')
         raw = command(['systemctl','show',self.unit(plan,role),'--property='+names]).decode()
         return dict(line.split('=',1) for line in raw.splitlines() if '=' in line)
 
@@ -89,6 +100,8 @@ class System:
         uid, gid = configuration['uid'], configuration['gid']
         require(type(uid) is int and uid > 0 and type(gid) is int and gid > 0 and
                 pwd.getpwuid(uid).pw_gid == gid, 'INITIAL_TARGET_ACCOUNT')
+        if quiescent:
+            self.no_uid_writers(uid)
         require(re.fullmatch('[0-9a-f]{128}',configuration['public']) is not None,'INITIAL_PUBLIC')
         require(configuration['custody'].get('public_sha256') == hashlib.sha256(bytes.fromhex(configuration['public'])).hexdigest(),
                 'INITIAL_CUSTODY_IDENTITY')
@@ -190,15 +203,26 @@ class System:
              custody_sha256=digest(plan['inputs']['custody']),archive_sha256=CANDIDATE,
              support_public=plan['configuration']['public'],support_uid=plan['configuration']['uid']),mode=0o644)
         command(['systemctl','daemon-reload'])
+        for role in ('support','mailbox'):
+            self.check_unit(plan,role)
+
+    def check_unit(self, plan, role):
+        state = self.state(plan,role)
+        expected = dict(Type='exec',KillMode='mixed',KillSignal='15',SendSIGKILL='no',TimeoutStopUSec='infinity',
+                        PrivateTmp='yes',ProtectSystem='strict',ProtectHome='yes',NoNewPrivileges='yes',UMask='0077',
+                        ExecStartPre='',ExecStartPost='',ExecStop='',ExecStopPost='',Restart='no',NRestarts='0',
+                        NeedDaemonReload='no',User=str(plan['configuration']['uid']),Group=str(plan['configuration']['gid']),
+                        FragmentPath='/run/systemd/system/'+self.unit(plan,role))
+        require(all(state.get(name) == value for name,value in expected.items()),'INITIAL_UNIT_BINDING')
+        require(inputs.raw(state['FragmentPath']) == self.unit_bytes(plan,role),'INITIAL_UNIT_CHANGED')
+        return state
 
     def process(self, plan, role='support'):
         state = self.state(plan,role)
         pid = int(state['MainPID'])
         if pid == 0:
             return None
-        require(state['Restart'] == 'no' and state['NRestarts'] == '0' and state['NeedDaemonReload'] == 'no' and
-                state['FragmentPath'] == '/run/systemd/system/'+self.unit(plan,role),'INITIAL_UNIT_BINDING')
-        require(inputs.raw(state['FragmentPath']) == self.unit_bytes(plan,role),'INITIAL_UNIT_CHANGED')
+        state = self.check_unit(plan,role)
         if (state['ActiveState'],state['SubState']) == ('activating','start'):
             return None
         require((state['ActiveState'],state['SubState']) == ('active','running'),'INITIAL_UNIT_NOT_RUNNING')
@@ -213,6 +237,7 @@ class System:
         return process
 
     def start(self, plan):
+        self.check_unit(plan,'support')
         command(['systemctl','start','--no-block',self.unit(plan)])
 
     def authorize(self, plan, authority):
@@ -260,6 +285,7 @@ class System:
         if not intent.exists():
             require(self.process(plan,'mailbox') is None,'INITIAL_UNEXPECTED_MAILBOX')
             save(intent,dict(plan_sha256=digest(plan)))
+            self.check_unit(plan,'mailbox')
             command(['systemctl','start','--no-block',self.unit(plan,'mailbox')])
         deadline = time.monotonic()+5
         while not self.endpoint(plan).exists():
@@ -271,6 +297,7 @@ class System:
         self.mailbox(plan,'consume',request)
 
     def observe(self, plan, request):
+        Initial(self.registry,self).selected(plan)
         self.validate(plan)
         process = self.process(plan)
         require(process == request['witness']['candidate_binding'] and self.ready(plan,process),'INITIAL_OBSERVER_PROCESS')
@@ -283,6 +310,8 @@ class System:
         require(fence['new_link_admission'] == 'OPEN_LOCAL_ONLY' and not fence['opening_invalidated'] and
                 fence['accepted_target_work'] == 0 and fence['direct_support_writes_closed'] and
                 fence['old_links_excluded'],'INITIAL_OBSERVER_MAILBOX_NOT_NORMAL')
+        Initial(self.registry,self).selected(plan)
+        require(self.process(plan) == process,'INITIAL_OBSERVER_INTERVAL_CHANGED')
         return dict(result='INITIAL_SUPPORT_READBACK',process=process,authority_sha256=digest(authority),
                     ticket_sha256=digest(request['ticket']),request_sha256=digest(request),capture_permitted=False)
 
@@ -291,13 +320,7 @@ class System:
         for role in ('support','mailbox'):
             jobs = command(['systemctl','list-jobs','--no-legend','--no-pager']).decode()
             require(self.unit(prior,role) not in jobs,'INITIAL_OLD_JOB_PENDING')
-        uid = prior['configuration']['uid']
-        for process in Path('/proc').iterdir():
-            if process.name.isdigit():
-                try:
-                    require(process.stat().st_uid != uid,'INITIAL_UID_WRITER_CENSUS')
-                except FileNotFoundError:
-                    pass
+        self.no_uid_writers(prior['configuration']['uid'])
         self.preflight(prior['configuration'])
         return dict(authority_unusable=True,writers_absent=True,mailbox_closed_or_absent=True,
                     previous_boot=prior['boot'],current_boot=self.boot())

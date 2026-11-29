@@ -15,6 +15,8 @@ First exact-source native run46300303695 refused the runner fixture parent owner
 qualify the corrected `/run` fixture, retaining the original refusal and strict path check.
 Second native boundary exposes startup-phase process observation and mailbox startup refusal; qualify
 the explicit Type=exec pre-exec state and bounded socket path before any installation/package claim.
+Exact11a9fe0f native17-check component acceptance passes. Qualify expanded effective-unit/UID guards,
+negative existing-input cases and linked typed continuation; proceed to package integration afterward.
 
 **Selected iteration after4bed80c0 — dependency acquisition done; installer blocked at first authority.**
 Accepted dd50 guest Python/native material and selected FC image bytes are now available independently

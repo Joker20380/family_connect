@@ -126,3 +126,42 @@ def test_native_missing_input_has_no_systemd_effect(target):
         controller.prepare(configuration,uuid.uuid4().hex)
     assert not list(controller.registry.glob('*/plan.json'))
     assert Path(configuration['store'],'history.sqlite').read_bytes()==before
+
+
+@pytest.mark.parametrize('fault',['key','public','spool','owner'])
+def test_native_input_refusal_preserves_existing_data(target,fault):
+    controller,backend,configuration=target
+    database=Path(configuration['store'],'history.sqlite')
+    before=database.read_bytes()
+    if fault=='key':
+        Path(configuration['key']).write_bytes(b'wrong key for native fixture!!!!!'[:32])
+    elif fault=='public':
+        configuration=dict(configuration,public='ab'*64)
+    elif fault=='spool':
+        Path(configuration['mailbox'],'spool/spool.sqlite').rename(Path(configuration['mailbox'],'saved-spool.sqlite'))
+    else:
+        os.chown(database,0,0)
+    with pytest.raises((ValueError,FileNotFoundError)):
+        controller.prepare(configuration,uuid.uuid4().hex)
+    assert not list(controller.registry.glob('*/plan.json'))
+    assert database.read_bytes()==before
+
+
+def test_native_linked_continuation_keeps_typed_initial_history(target):
+    controller,backend,configuration=target
+    previous=uuid.uuid4().hex
+    prior=controller.prepare(configuration,previous)
+    controller.run(previous)
+    history=controller.history(prior)
+    with pytest.raises(ValueError,match='INITIAL_UID_WRITER_CENSUS'):
+        controller.prepare(configuration,uuid.uuid4().hex)
+    for role in ('support','mailbox'):
+        subprocess.run(['systemctl','stop',backend.unit(prior,role)],check=True,timeout=15)
+    operation=uuid.uuid4().hex
+    plan=controller.prepare(configuration,operation,predecessor=previous)
+    result=controller.run(operation)
+    assert result['result']=='INITIAL_SUPPORT_COMPLETE'
+    assert controller.history(prior)==history
+    assert plan['generation']!=prior['generation']
+    assert plan['predecessor']['history']==history
+    assert backend.process(plan)!=read(Path(prior['root'])/'complete.json')['observed']['process']

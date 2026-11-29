@@ -16,7 +16,10 @@ First native source dc404d3c refuses `INITIAL_PATH_OWNER` before starting a work
 explicitly commits its external nonempty sentinel before closing SQLite. Original failure is retained.
 Second native run46300617222 reaches guarded support/IPC in two cases, then refuses mailbox startup;
 two other cases observe a pre-exec process-binding mismatch. Source now distinguishes Type=exec startup
-from an admitted running process and bounds the Unix socket path. These corrections require fresh CI.
+from an admitted running process and bounds the Unix socket path. Exact11a9fe0f native run46300904759
+passes17 checks, including five installed synthetic cases; this is a component result, not package PASS.
+Next source tightens effective unit properties and first-admission UID census, and adds linked
+same-boot continuation plus incompatible-input refusals. Ordinary boot remains a separate unrun gate.
 
 **29 November / after4bed80c0 — accepted guest Python/native bytes acquired; installation gate remains open.**
 The accepted dd50 VM and clean Ubuntu base are read through private **read-only** NBD exports, without
