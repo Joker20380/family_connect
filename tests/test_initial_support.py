@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import threading
 
 import pytest
 
@@ -206,3 +207,72 @@ def test_mailbox_history_types_do_not_fallback(tmp_path):
         owner_binding_sha256='3'*64,replacement_plan_sha256='4'*64)))
     with pytest.raises(ValueError,match='INITIAL_MAILBOX_SCHEMA'):
         InitialStartup(path,owner_uid=os.geteuid())
+
+
+def test_atomic_authority_publication_never_exposes_two_links(tmp_path,monkeypatch):
+    def forbidden(*args,**kwargs):
+        raise AssertionError('hardlink publication exposes a rejected two-link authority')
+
+    monkeypatch.setattr(os,'link',forbidden)
+    path=tmp_path/'authority.json'
+    save(path,{'binding':'first'},mode=0o644)
+    assert path.stat().st_nlink==1 and read(path)=={'binding':'first'}
+    with pytest.raises(ValueError,match='INITIAL_RECEIPT_CHANGED'):
+        save(path,{'binding':'second'})
+    assert read(path)=={'binding':'first'}
+
+
+@pytest.mark.parametrize('fault',['operation','generation','ticket','source','process','capture','owner',None])
+def test_initial_mailbox_witness_is_typed_and_current(tmp_path,fault):
+    from scripts.control_ha_legacy_support import binding
+
+    class Fence:
+        def __init__(self):
+            self.lock=threading.RLock()
+            self.sealed=False
+            self.opens=0
+
+        def open_after_local_drain(self,generation):
+            self.opens+=1
+
+        def observe(self):
+            return dict(opens=self.opens)
+
+    manifest=dict(schema=SCHEMA,operation='1'*32,generation='2'*64,target_sha256='3'*64,plan_sha256='4'*64,
+                  input_sha256='5'*64,custody_sha256='6'*64,archive_sha256='7'*64,
+                  support_public='8'*128,support_uid=os.geteuid())
+    path=tmp_path/'manifest.json'
+    path.write_text(json.dumps(manifest));path.chmod(0o600)
+    startup=InitialStartup(path,owner_uid=os.geteuid())
+    startup.fence=Fence();startup.published=True
+    process=subprocess.Popen([sys.executable,'-I','-c','import time;time.sleep(10)'])
+    try:
+        ticket=startup.ticket()
+        witness={name:manifest[name] for name in ('operation','target_sha256','plan_sha256','custody_sha256',
+                                                  'archive_sha256','input_sha256')}
+        witness.update(schema=SCHEMA,result='INITIAL_SUPPORT_SAMPLED',ticket_sha256=digest(ticket),
+                       candidate_binding=binding(process.pid),controller_uid=os.geteuid(),capture_permitted=False)
+        request=dict(action='SUPPORT_INITIAL_ADMISSION',ticket=ticket,witness=witness)
+        if fault=='operation':
+            witness['operation']='9'*32
+        elif fault=='generation':
+            ticket['generation']='9'*64
+        elif fault=='ticket':
+            ticket['challenge']='9'*64
+        elif fault=='source':
+            witness['archive_sha256']='9'*64
+        elif fault=='process':
+            witness['candidate_binding']['start']='-1'
+        elif fault=='capture':
+            witness['capture_permitted']=True
+        elif fault=='owner':
+            witness['controller_uid']=os.geteuid()+1
+        if fault:
+            with pytest.raises(ValueError,match='INITIAL_'):
+                startup.consume_value(request)
+            assert startup.fence.opens==0
+        else:
+            assert startup.consume_value(request)==startup.consume_value(request)
+            assert startup.fence.opens==1
+    finally:
+        process.terminate();process.wait(timeout=5)

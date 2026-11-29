@@ -1,5 +1,6 @@
 """Typed initial-support admission journal; no replacement-history synthesis."""
 from contextlib import contextmanager
+import ctypes
 import fcntl
 import hashlib
 import json
@@ -66,7 +67,13 @@ def save(path, value, *, replace=False, mode=0o600):
         if replace:
             os.replace(temporary, path)
         else:
-            os.link(temporary, path)
+            library=ctypes.CDLL(None,use_errno=True)
+            rename=library.renameat2
+            rename.argtypes=[ctypes.c_int,ctypes.c_char_p,ctypes.c_int,ctypes.c_char_p,ctypes.c_uint]
+            rename.restype=ctypes.c_int
+            if rename(-100,os.fsencode(temporary),-100,os.fsencode(path),1)!=0:
+                error=ctypes.get_errno()
+                raise OSError(error,os.strerror(error))
     finally:
         temporary.unlink(missing_ok=True)
     descriptor = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)

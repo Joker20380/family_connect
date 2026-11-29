@@ -210,10 +210,16 @@ class System:
         state = self.state(plan,role)
         expected = dict(Type='exec',KillMode='mixed',KillSignal='15',SendSIGKILL='no',TimeoutStopUSec='infinity',
                         PrivateTmp='yes',ProtectSystem='strict',ProtectHome='yes',NoNewPrivileges='yes',UMask='0077',
-                        ExecStartPre='',ExecStartPost='',ExecStop='',ExecStopPost='',Restart='no',NRestarts='0',
+                        Restart='no',NRestarts='0',
                         NeedDaemonReload='no',User=str(plan['configuration']['uid']),Group=str(plan['configuration']['gid']),
                         FragmentPath='/run/systemd/system/'+self.unit(plan,role))
         require(all(state.get(name) == value for name,value in expected.items()),'INITIAL_UNIT_BINDING')
+        object_path='/org/freedesktop/systemd1/unit/'+''.join(
+            value if value.isalnum() else '_'+format(ord(value),'02x') for value in self.unit(plan,role))
+        for name in ('ExecStartPre','ExecStartPost','ExecStop','ExecStopPost'):
+            observed=command(['busctl','--system','--timeout=2','get-property','org.freedesktop.systemd1',
+                              object_path,'org.freedesktop.systemd1.Service',name])
+            require(observed==b'a(sasbttttuii) 0\n','INITIAL_UNIT_EXTRA_COMMAND')
         require(inputs.raw(state['FragmentPath']) == self.unit_bytes(plan,role),'INITIAL_UNIT_CHANGED')
         return state
 

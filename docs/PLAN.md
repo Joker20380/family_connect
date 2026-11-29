@@ -19,6 +19,8 @@ Exact11a9fe0f native17-check component acceptance passes. Qualify expanded effec
 negative existing-input cases and linked typed continuation; proceed to package integration afterward.
 Correct the observed omitted-empty-property readback with `systemctl show --all`, not a permissive
 default for missing properties; retain run46301108980's pre-effect refusal and requalify exact source.
+The follow-up shows complex empty arrays remain omitted even with `--all`; use typed D-Bus readback,
+not omission-as-empty. Qualify no-replace authority publication and stale witness refusals with it.
 
 **Selected iteration after4bed80c0 — dependency acquisition done; installer blocked at first authority.**
 Accepted dd50 guest Python/native material and selected FC image bytes are now available independently

@@ -23,6 +23,10 @@ same-boot continuation plus incompatible-input refusals. Ordinary boot remains a
 Run46301108980 catches omitted empty systemd properties before effects (17 pass/5 refuse): `show`
 requires `--all` to prove empty ExecStartPre/Post/ExecStop/Post instead of treating omitted keys as known.
 That read-only correction preserves the strict no-extra-command requirement; requalification follows.
+Run46301438934 shows `--all` still omits empty complex Exec arrays. The next reader obtains their actual
+typed empty arrays through systemd D-Bus (`busctl`), with no default for missing values. Atomic initial
+authority publication now uses no-replace rename, avoiding a transient two-hardlink object that guarded
+entry would correctly reject.42 focused checks pass; expanded native/linked acceptance is still pending.
 
 **29 November / after4bed80c0 — accepted guest Python/native bytes acquired; installation gate remains open.**
 The accepted dd50 VM and clean Ubuntu base are read through private **read-only** NBD exports, without

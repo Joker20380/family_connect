@@ -35,6 +35,18 @@ start. Actual properties prove the mismatch is absent empty ExecStartPre/Post/Ex
 it does not assume missing properties are empty. Artifact15326480000 SHA256
 `2f04122d92d962b220fb50fc9c8eed4359f1c1593dafee43b6fd8b718d26a0b2` is retained privately.
 
+Source03677eea run46301438934/job141467024099 retains the same pre-effect refusal: `--all` does not
+serialize empty complex Exec arrays either. Artifact15325518948 SHA256
+`331519d7f2edf869b091416bb7524a0323180c5502bb0580e1377299d98c22a6`. The revised reader uses the actual
+typed D-Bus property response `a(sasbttttuii) 0` for each forbidden hook, refusing other signatures,
+nonempty arrays and observation failures. No absent-key default is introduced.
+
+Review also identifies an initial-authority publication race: hardlink-then-unlink temporarily exposes
+nlink2, while the unchanged guarded entry requires nlink1. New initial journals use Linux no-replace
+rename with fsync; existing replacement code is not changed.42 local checks include publication without
+hardlinks and stale operation/generation/challenge/source/PID/owner/capture witness refusals. This does
+not retrospectively attribute any old failed run to that race. Expanded native acceptance remains pending.
+
 Implementation in progress, not package or installation acceptance. `control_ha_initial` uses a separate
 typed history with durable stage/start/authority/mailbox intents and immutable completions. A canonical
 root registry locks across different operation IDs and selects the current resources. No generic
