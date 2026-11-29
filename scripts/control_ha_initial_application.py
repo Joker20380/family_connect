@@ -243,6 +243,17 @@ class ApplicationSource(Source):
             raise ValueError('APPLICATION_UNWITNESSED_FEED_FILE')
         return dict(pin=pin,sha256=hashlib.sha256(raw).hexdigest())
 
+    def pending_feed(self, current):
+        expected = self.normal(current,accepted=True)
+        if notifications.canonical(current['notifications'],now=time.time()) == expected:
+            return None
+        history = self.feed_history()
+        require(history and self.feed_file() is not None,'APPLICATION_PENDING_FEED_MISSING')
+        record = history[-1]
+        require(time.time() < record['feed']['expires_at'],'APPLICATION_PENDING_FEED_EXPIRED')
+        return dict(result='APPLICATION_FEED_PENDING',witness=digest(record),
+                    position=record['feed']['position'])
+
     def collect(self, current):
         self.ensure_room(current)
         super().collect(current)
@@ -299,9 +310,13 @@ class ApplicationSystem(System):
                 path.name == 'subscription-feed.json', 'APPLICATION_FEED_PATH')
         base = {name: value for name,value in configuration.items() if name != 'application'}
         result = super().preflight(base,quiescent=quiescent)
-        history = self.registry/('projection-'+digest(result['resources']))
-        require(not result['store']['notifications'] or history.exists(),
-                'APPLICATION_EXISTING_NOTIFICATION_HISTORY_REQUIRED')
+        if result['store']['notifications']:
+            controller = Initial(self.registry,self)
+            selected = {controller.active().get(resource) for resource in result['resources']}
+            require(len(selected) == 1 and None not in selected,'APPLICATION_EXISTING_NOTIFICATION_HISTORY_REQUIRED')
+            prior = controller.plan(selected.pop())
+            require(prior['configuration'] == configuration and prior['resources'] == result['resources'] and
+                    prior['inputs']['store']['notifications'] == {}, 'APPLICATION_EXISTING_NOTIFICATION_HISTORY_REQUIRED')
         return result
 
     def store(self, configuration, *, quiescent):
@@ -407,11 +422,16 @@ class ApplicationSystem(System):
             process = self.process(plan)
             require(process is not None and self.ready(plan,process), 'APPLICATION_SUPPORT_NOT_READY')
             with self.source(plan).locked() as source:
+                actual = self._validate_inputs(plan)
+                pending = source.pending_feed(actual['store'])
+                if pending is not None:
+                    return pending
                 document = source.collect_document('provisioning.subscription_collector',
                     ('--socket',str(Path(plan['configuration']['runtime'])/'support.sock')))
                 require(self.process(plan) == process,'APPLICATION_COLLECTOR_PROCESS_CHANGED')
                 actual = self._validate_inputs(plan)
                 source.publish_feed(document,actual['store'])
+                return dict(result='APPLICATION_FEED_PUBLISHED')
 
     def selected_operation(self, configuration):
         controller = Initial(self.registry,self)
@@ -443,8 +463,7 @@ def main():
             backend.refresh(plan)
             result = dict(result='APPLICATION_BINDINGS_PUBLISHED',operation=operation)
         elif args.action == 'feed':
-            backend.refresh_feed(operation)
-            result = dict(result='APPLICATION_FEED_PUBLISHED',operation=operation)
+            result = dict(backend.refresh_feed(operation),operation=operation)
         elif args.action == 'audit':
             with backend.source(plan).locked() as source:
                 result = source.audit()

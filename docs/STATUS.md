@@ -1,5 +1,13 @@
 # Текущее состояние / Current state
 
+**30 November — installed collector pending-feed reconciliation.**
+Native5230c357/run46322879906 reaches one durable synthetic job and unchanged COMPLETE/process,
+but its last automatic feed invocation refuses `APPLICATION_PREVIOUS_FEED_NOT_APPLIED`.
+The original artifact is retained. A pending, still-valid source-witnessed feed now produces an explicit
+pending observation without replacing it or extending expiry; publication resumes after worker ingest.
+Expired pending feeds still refuse. Local changed-boundary checks27 PASS; exact native CI follows.
+No new clean-target install/reboot or installable package is claimed.
+
 **29 November / afterf678ee2c — installed support adapter under qualification.**
 The explicit application adapter now publishes first bindings before entering the admission lock,
 passes a real subscription-feed path, and separates witnessed undelivered cursor/job progress from

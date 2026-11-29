@@ -1,5 +1,17 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+## 30 November pending feed correction
+
+Source5230c357/native46322879906 verifies first bindings, guarded support/mailbox, one durable job,
+unchanged COMPLETE/process and successful automatic bindings invocations. The overall case still FAILS:
+the latest feed invocation has `APPLICATION_PREVIOUS_FEED_NOT_APPLIED`. Artifact15334877458 SHA256
+`4121e97a0d6747a8fecc8ca3ebb3af6ad85ede9c2fd56327f6ddcdc23a0b37d4` preserves that exact traceback.
+The correction reconciles a still-valid pending feed before attempting another collection/publication.
+It verifies its source witness and bytes, returns explicit pending status, does not extend expiry or
+invent progress, and resumes publication only after independently observed ingest. Expired pending
+state remains refusal. This accommodates normal worker cadence without changing its command or timers.
+Local changed-boundary checks27 PASS; no clean-target VM or new installation acceptance yet.
+
 ## Installed adapter work afterf678ee2c
 
 An explicit `ApplicationSystem` extends typed initial admission without inventing replacement history.

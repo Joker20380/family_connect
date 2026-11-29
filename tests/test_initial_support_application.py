@@ -46,7 +46,12 @@ def test_source_feed_progress_floor_repeat_and_archive_rollover(application,exis
         owner.update(snapshot)
         baseline = read_feed(registry[0].path,b'h'*32,now=now)
         source.publish_feed(baseline,observation(existing))
+        pending = source.pending_feed(observation(existing))
+        assert pending['result'] == 'APPLICATION_FEED_PENDING'
+        assert source.pending_feed(observation(existing)) == pending
+        assert len(source.feed_history()) == 1
         owner.notifications.ingest(baseline,now=now)
+        assert source.pending_feed(observation(existing)) is None
         source.normal(observation(existing),accepted=True)
         before_event = deepcopy(observation(existing)['notifications'])
         event(registry,event_id='synthetic-payment-01',now=now,period_start=now-10,paid_until=now+3600)
@@ -55,6 +60,7 @@ def test_source_feed_progress_floor_repeat_and_archive_rollover(application,exis
         Path(source.config['application']['subscription_feed']).unlink()
         source.publish_feed(feed,observation(existing))
         assert len(source.feed_history()) == 2
+        assert source.pending_feed(observation(existing))['result'] == 'APPLICATION_FEED_PENDING'
         owner.notifications.ingest(feed,now=now)
         owner.notifications.dispatch(now=now)
         current = observation(existing)
@@ -72,6 +78,19 @@ def test_source_feed_progress_floor_repeat_and_archive_rollover(application,exis
         saved.write_bytes(saved.read_bytes()+b'\n')
         with pytest.raises(ValueError,match='APPLICATION_CHECKPOINT_ARCHIVE_CHANGED'):
             source.audit()
+
+
+def test_pending_feed_does_not_extend_expiry(application,existing,registry,monkeypatch):
+    now = int(time.time())
+    ChatAccess(registry[0]).initialize()
+    with application.locked():
+        feed = read_feed(registry[0].path,b'h'*32,now=now)
+        application.publish_feed(feed,observation(existing))
+        stored = Path(application.config['application']['subscription_feed']).read_bytes()
+        monkeypatch.setattr(time,'time',lambda: feed['expires_at'])
+        with pytest.raises(ValueError,match='APPLICATION_PENDING_FEED_EXPIRED'):
+            application.pending_feed(observation(existing))
+        assert Path(application.config['application']['subscription_feed']).read_bytes() == stored
 
 
 def test_projection_capacity_rolls_at_existing_limit_without_losing_pins(application,existing):

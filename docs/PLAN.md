@@ -2,6 +2,10 @@
 
 ## Current engineering priority / Текущий critical path
 
+Current integration correction: reconcile a witnessed unconsumed feed without replacing it on every
+timer invocation; keep its original expiry and refuse expiry/drift. Then qualify installed driver/arming
+and independent readback. A successful pending observation is not proof of applied cursor/job progress.
+
 **Selected afterf678ee2c:** qualify the executable initial-history application adapter, then complete
 the existing-input driver/package and authorized clean-target install/ordinary-boot acceptance. First
 bindings must precede the admission lock; subscription collection follows authenticated live IPC.
