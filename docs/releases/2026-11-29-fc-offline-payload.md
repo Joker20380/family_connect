@@ -45,6 +45,13 @@ The git archive's ordinary group-write source modes are explicitly reduced to no
 modes, while world-writable, set-id, link/escape and wrong-source entries refuse before extraction.
 No claim of installed behavior or real boot has been made for this newly added stager.
 
+First executable directory candidate assembled on65acbce1:2793 files/600777612 bytes,
+manifest `a6dd4dce1e996524c7770078960c5df87a327f15be0f7bf271113c23144e9007`.
+Relocated own-reader contents verification passes outside checkout. Read-only clean-base comparison
+checks2783 delivered rootfs regular files with no conflicting existing file; accepted base/VM unchanged.
+The candidate is retained as an intermediate, not installed acceptance. A follow-up source adds explicit
+preboot-repeat source/mapping readback and included installation instructions before target activation.
+
 ## Installed adapter work afterf678ee2c
 
 An explicit `ApplicationSystem` extends typed initial admission without inventing replacement history.

@@ -17,6 +17,8 @@ preserved nonempty cursor/job, original anchors and unchanged prior history. No 
 An executable package-staging entry and cold-runtime units now exist, with a separate package schema;
 contents and clean-target qualification follow. Historical software-candidate schema remains strict.
 Package/staging focused34 PASS. These preparation checks are not installed application acceptance.
+First executable candidate contents pass after relocation (manifest a6dd4dce…); clean OS read-only
+comparison finds no conflicting delivered regular files. Target application/boot acceptance is still open.
 
 **29 November / afterf678ee2c — installed support adapter under qualification.**
 The explicit application adapter now publishes first bindings before entering the admission lock,

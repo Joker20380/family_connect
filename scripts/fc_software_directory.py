@@ -202,6 +202,27 @@ def assemble(root, materials, support, repository, initial, addendum, addendum_r
         committed = subprocess.check_output(['git','-C',str(repository),'show',initial+':scripts/'+name],timeout=10)
         require(committed==read_regular(repository/'scripts'/name),'PAYLOAD_READER_SOURCE_DRIFT')
         copy_regular(repository/'scripts'/name,root/'reader'/name,delivery_mode=0o644)
+    if installed:
+        (root/'INSTALL.txt').write_text(
+            'FC existing-input installation candidate; clean-target qualification is recorded separately.\n'
+            'Supported target: Ubuntu26.04.1 amd64, Python3.14.4, systemd/cgroup2, iptables/ip6tables, SSH.\n'
+            'Only isolated-synthetic custody is currently admitted. Production ownership transfer is not implemented.\n'
+            'Deliver this complete directory at /opt/fc-installed-payload; no origin checkout or download fallback.\n'
+            'Existing PG17, support store/key/public/mailbox/gates, aliases, credentials and source pins are mandatory.\n'
+            'The external application/configuration/input JSON contracts are private, root-owned mode0600.\n'
+            'Do not copy old process authority, boot IDs, capture leases or source filesystem identities.\n'
+            'Keep the manifest SHA256 separately and replace HASH/CONFIG/INPUTS with checked target values.\n'
+            'P=/opt/fc-installed-payload\n'
+            '/usr/bin/python3.14 -I -B "$P/reader/fc_software_directory.py" verify --root "$P" '
+            '--expected-manifest HASH --out /private/new-contents.json\n'
+            'Run as root for preflight, then with action apply using the same arguments:\n'
+            '"$P/rootfs/opt/basic-python/bin/python" -I -B "$P/reader/fc_existing_installer.py" preflight '
+            '--package "$P" --manifest-sha256 HASH --configuration CONFIG --inputs INPUTS\n'
+            'Apply stages software and arms the next guarded cold boot; it does not initialize data or reboot.\n'
+            'After authorized target cold boot, repeat apply: it independently observes the selected operation.\n'
+            'Repetition must preserve data/history and complete effects. Unknown or changed staging refuses.\n'
+            'No data rollback, prune, key generation or automatic old-runtime restoration is performed.\n'
+            'Recipient delivery, production installation, fleet custody and business-state backup are not qualified.\n')
     manifest = dict(schema=SCHEMA,application=APPLICATION,initial=initial,support=SUPPORT,members=inventory(root),
                     installable=False,limitations=['No existing-input installer or complete installed units yet.',
                     'No subscription-feed integration or clean-target application/boot acceptance.',

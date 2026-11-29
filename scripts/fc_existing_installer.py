@@ -165,7 +165,7 @@ def install(package, expected, configuration, inputs, *, apply=False):
         intent_path = root/'installation-intent.json'
         staged = root/'installation-staged.json'
         if staged.exists():
-            from control.application_installed_readback import observe
+            from control.application_installed_readback import observe, pins
             from control.docker_boot import selected
             from control.docker_cold import boot
             prior = read(intent_path)
@@ -173,6 +173,7 @@ def install(package, expected, configuration, inputs, *, apply=False):
                     prior['inputs'] == digest(inputs),'INSTALLER_REPEAT_BINDING_CHANGED')
             manifest = Path(configuration).with_name('application-manifest.json')
             require(read(staged)['manifest'] == digest(manifest),'INSTALLER_REPEAT_MANIFEST_CHANGED')
+            pins(read(manifest))
             if read(root/'blueprint.json')['armed_boot'] == boot():
                 return dict(result='INSTALLER_ALREADY_STAGED',activation='next-guarded-boot',application_accepted=False)
             return observe(configuration,manifest,selected(root))

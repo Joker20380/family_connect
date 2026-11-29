@@ -11,6 +11,8 @@ integration. Arming alone assumes staged runtime prerequisites and must not be a
 Linked-controller native91 PASS on8a8685fb. Next: assemble the new executable directory candidate,
 independently verify its bytes/dependencies, preflight clean-target OS/existing inputs, then install/boot.
 The new installer stages software and arms cold activation; it never seeds a store, key or database.
+The first assembled candidate passes relocated contents and clean-base file conflict checks. Continue
+with the preboot-repeat guard/instructions revision and the isolated existing-input installation gate.
 
 **Selected afterf678ee2c:** qualify the executable initial-history application adapter, then complete
 the existing-input driver/package and authorized clean-target install/ordinary-boot acceptance. First
