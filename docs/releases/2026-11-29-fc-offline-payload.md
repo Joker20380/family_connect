@@ -47,6 +47,16 @@ rename with fsync; existing replacement code is not changed.42 local checks incl
 hardlinks and stale operation/generation/challenge/source/PID/owner/capture witness refusals. This does
 not retrospectively attribute any old failed run to that race. Expanded native acceptance remains pending.
 
+Exact40440fa7 run46301744272 succeeds:31 tests, including ten actual root/systemd cases. Lost response
+reconciliation, input incompatibility/missing-state refusals, current-data preservation and linked
+same-boot continuation pass; prior completion/history remains immutable. Artifact15326008519 SHA256
+`7880f2dc3b8cac01b291ed7f12293edbfc6f92e92777ffd7b0a5710b428be95b`.
+The subsequent `boot` entrypoint records one immutable intent per actual kernel boot/configuration,
+links only typed prior initial history, and refuses silently replacing a dead same-boot writer with a
+fresh operation. Explicit fenced continuation is still required in that case. New-boot model checks and
+43 focused checks pass. A real boot-entrypoint repeat and target ordinary reboot are distinct remaining
+checks; neither is inferred from the prior manual same-boot continuation.
+
 Implementation in progress, not package or installation acceptance. `control_ha_initial` uses a separate
 typed history with durable stage/start/authority/mailbox intents and immutable completions. A canonical
 root registry locks across different operation IDs and selects the current resources. No generic

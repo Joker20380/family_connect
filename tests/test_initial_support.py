@@ -162,6 +162,23 @@ def test_new_boot_has_typed_predecessor_and_no_receipt_rewrite(setup):
     assert backend.starts == backend.effects == 2
 
 
+def test_boot_entrypoint_selects_one_operation_and_links_actual_next_boot(setup):
+    controller,backend=setup
+    first=controller.admit_boot(backend.configuration)
+    prior=controller.plan(first['operation'])
+    history=controller.history(prior)
+    assert controller.admit_boot(backend.configuration)==first
+    assert backend.starts==backend.effects==1
+    backend.alive=backend.authority=backend.accepted=None
+    backend.boot_id='boot-b'
+    following=controller.admit_boot(backend.configuration)
+    assert following['operation']!=first['operation']
+    assert controller.plan(following['operation'])['predecessor_operation']==first['operation']
+    assert controller.history(prior)==history
+    assert controller.admit_boot(backend.configuration)==following
+    assert backend.starts==backend.effects==2
+
+
 def test_missing_process_after_intent_stays_unknown(setup):
     controller, backend = setup
     plan = controller.prepare(backend.configuration, '1'*32)

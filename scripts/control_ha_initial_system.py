@@ -334,15 +334,18 @@ class System:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=('prepare','run','observe'))
+    parser.add_argument('action',choices=('prepare','run','observe','boot'))
     parser.add_argument('--registry',type=Path,required=True)
-    parser.add_argument('--operation',required=True)
+    parser.add_argument('--operation')
     parser.add_argument('--configuration',type=Path)
     parser.add_argument('--predecessor')
     args = parser.parse_args()
     backend = System(args.registry)
     controller = Initial(args.registry,backend)
-    if args.action == 'prepare':
+    if args.action == 'boot':
+        require(args.operation is None and args.predecessor is None,'INITIAL_BOOT_ARGUMENTS')
+        result=controller.admit_boot(read(args.configuration))
+    elif args.action == 'prepare':
         result = controller.prepare(read(args.configuration),args.operation,predecessor=args.predecessor)
         result = dict(operation=result['operation'],plan_sha256=digest(result))
     elif args.action == 'run':

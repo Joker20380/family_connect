@@ -21,6 +21,8 @@ Correct the observed omitted-empty-property readback with `systemctl show --all`
 default for missing properties; retain run46301108980's pre-effect refusal and requalify exact source.
 The follow-up shows complex empty arrays remain omitted even with `--all`; use typed D-Bus readback,
 not omission-as-empty. Qualify no-replace authority publication and stale witness refusals with it.
+Exact40440fa7 expanded native31-check acceptance passes. Bind the new boot-entrypoint intent/repeat,
+then integrate it with the real existing-input installer and the authorized offline package scenario.
 
 **Selected iteration after4bed80c0 — dependency acquisition done; installer blocked at first authority.**
 Accepted dd50 guest Python/native material and selected FC image bytes are now available independently

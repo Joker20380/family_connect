@@ -27,6 +27,11 @@ Run46301438934 shows `--all` still omits empty complex Exec arrays. The next rea
 typed empty arrays through systemd D-Bus (`busctl`), with no default for missing values. Atomic initial
 authority publication now uses no-replace rename, avoiding a transient two-hardlink object that guarded
 entry would correctly reject.42 focused checks pass; expanded native/linked acceptance is still pending.
+Exact40440fa7 run46301744272 passes31 checks, including ten actual root/systemd cases: linked
+same-boot continuation preserves business records and prior history; all incompatible-input cases refuse.
+New boot entrypoint records one operation intent per actual boot/configuration and explicitly links the
+previous initial history.43 focused checks pass; its real same-boot repeat and future ordinary boot
+remain distinct checks. Full installer, offline package and clean-target boot acceptance remain open.
 
 **29 November / after4bed80c0 — accepted guest Python/native bytes acquired; installation gate remains open.**
 The accepted dd50 VM and clean Ubuntu base are read through private **read-only** NBD exports, without

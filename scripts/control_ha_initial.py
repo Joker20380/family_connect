@@ -239,3 +239,27 @@ class Initial:
                           capture_permitted=False)
             save(root / 'complete.json', result)
             return result
+
+    def admit_boot(self, configuration):
+        current_boot=self.backend.boot()
+        target=digest(configuration)
+        path=self.registry/('boot-'+digest(dict(boot=current_boot,target=target))+'.json')
+        with serialized(self.registry):
+            if path.exists():
+                intent=read(path)
+                require(intent['schema']==SCHEMA and intent['boot']==current_boot and
+                        intent['configuration_sha256']==target,'INITIAL_BOOT_INTENT_CHANGED')
+            else:
+                inputs=self.backend.preflight(configuration)
+                active=self.active()
+                selected={active[resource] for resource in inputs['resources'] if resource in active}
+                require(len(selected)<=1,'INITIAL_BOOT_TARGET_CONFLICT')
+                predecessor=next(iter(selected)) if selected else None
+                if predecessor:
+                    require(self.plan(predecessor)['boot']!=current_boot,'INITIAL_SAME_BOOT_REQUIRES_EXPLICIT_CONTINUATION')
+                intent=dict(schema=SCHEMA,boot=current_boot,configuration_sha256=target,
+                            operation=os.urandom(16).hex(),predecessor_operation=predecessor,inputs=inputs)
+                save(path,intent)
+        plan=self.prepare(configuration,intent['operation'],predecessor=intent['predecessor_operation'])
+        require(plan['inputs']==intent['inputs'],'INITIAL_BOOT_INPUT_CHANGED')
+        return self.run(plan['operation'])

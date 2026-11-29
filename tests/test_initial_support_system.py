@@ -165,3 +165,14 @@ def test_native_linked_continuation_keeps_typed_initial_history(target):
     assert plan['generation']!=prior['generation']
     assert plan['predecessor']['history']==history
     assert backend.process(plan)!=read(Path(prior['root'])/'complete.json')['observed']['process']
+
+
+def test_native_boot_entrypoint_repeat_keeps_process_and_complete(target):
+    controller,backend,configuration=target
+    result=controller.admit_boot(configuration)
+    plan=controller.plan(result['operation'])
+    process=backend.process(plan)
+    retained=controller.history(plan)
+    assert controller.admit_boot(configuration)==result
+    assert controller.history(plan)==retained
+    assert backend.process(plan)==process
