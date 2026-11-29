@@ -323,3 +323,26 @@ def test_native_final_readback_covers_ipc_refresh(target,monkeypatch):
     monkeypatch.setattr(backend,'ready',replaced)
     with pytest.raises(ValueError,match='INITIAL_PROJECTION_SOURCE|INITIAL_PROJECTION_UNWITNESSED_CHANGE'):
         controller.run(plan['operation'])
+
+
+def test_native_collector_child_obeys_explicit_capture_gate(target):
+    from control.capture_gate import initialize
+    from control.friends.pseudonyms import DOMAINS, prepare, save
+    controller,backend,configuration=target
+    source=controller.registry.parent/'collector-inputs'
+    source.mkdir(mode=0o700)
+    gate=initialize(source/'gate')
+    for name in ('key','known_hosts'):
+        (source/name).write_text('synthetic unused because gate is closed\n')
+        (source/name).chmod(0o600)
+    aliases=prepare({domain:[] for domain in DOMAINS},b'a'*32,legacy_key=b'b'*32)
+    save(source/'aliases.json',aliases)
+    configuration['projection_source']=dict(kind='restricted-ssh',host='127.0.0.1',key=str(source/'key'),
+        known_hosts=str(source/'known_hosts'),aliases=str(source/'aliases.json'),gate=str(gate.directory))
+    plan=controller.prepare(configuration,uuid.uuid4().hex)
+    with gate.drain(1):
+        with pytest.raises(ValueError,match='INITIAL_COLLECTOR_REFUSED_75'):
+            backend.refresh(plan)
+    assert not list(controller.registry.glob('projection-*/publication-*.json'))
+    assert not Path(configuration['snapshot']).exists()
+    assert backend.process(plan) is None

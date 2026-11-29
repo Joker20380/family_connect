@@ -6,6 +6,8 @@ import os
 from pathlib import Path
 import tempfile
 import time
+import signal
+import subprocess
 
 from scripts.control_ha_initial import digest, private, read, require, save, serialized
 from scripts import control_ha_initial_inputs as inputs
@@ -139,11 +141,31 @@ class Source:
         self._publish(document, current)
 
     def collect(self, current):
-        from provisioning.support_bindings import collect
         source = self.config['projection_source']
         require(source['kind'] == 'restricted-ssh', 'INITIAL_COLLECTOR_SOURCE_REQUIRED')
         with tempfile.TemporaryDirectory(prefix='collect-', dir=self.root) as temporary:
             output = Path(temporary)/'snapshot.json'
-            collect(source['host'], Path(source['key']), Path(source['known_hosts']), output)
+            arguments = [self.config['python'],'-I','-B','-c',
+                'import runpy,sys;sys.path.insert(0,sys.argv.pop(1));runpy.run_module("provisioning.support_bindings",run_name="__main__")',
+                self.config['source'],'--host',source['host'],'--key',source['key'],
+                '--known-hosts',source['known_hosts'],'--output',str(output)]
+            environment = dict(PATH='/usr/sbin:/usr/bin:/sbin:/bin',LANG='C',
+                               FC_OWNER_CAPTURE_GATE=source['gate'],FC_PSEUDONYM_ALIASES=source['aliases'])
+            with subprocess.Popen(arguments,env=environment,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
+                                  stderr=subprocess.DEVNULL,start_new_session=True) as process:
+                try:
+                    status = process.wait(timeout=15)
+                except subprocess.TimeoutExpired:
+                    try:
+                        os.killpg(process.pid,signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                    process.wait(timeout=5)
+                    raise ValueError('INITIAL_COLLECTOR_TIMEOUT') from None
+            require(status == 0, 'INITIAL_COLLECTOR_REFUSED_'+str(status))
+            for name in ('key','known_hosts','aliases'):
+                require(dict(pin=inputs.node(source[name],0),sha256=hashlib.sha256(inputs.raw(
+                    source[name],32*1024**2 if name=='aliases' else 65536)).hexdigest()) ==
+                        self.binding['source']['files'][name], 'INITIAL_PROJECTION_SOURCE_CHANGED')
             private(output)
             self._publish(read(output), current)

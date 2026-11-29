@@ -10,7 +10,8 @@ nonempty pins, sticky blocks/reason changes, intermediate peers, and tampering b
 Native qualification is pending; source/model PASS alone does not close the selected installation gate.
 The first native attempt's typed-metadata/path classification refusal is retained and narrowly corrected.
 The second verifies the projection case; empty-inbox startup classification and inherited boot intent
-are the next narrow checks, before installed integration. No historical receipt is rewritten.
+pass in native2aa48ffd (62 checks). The explicit collector environment/gate wrapper is next before
+installed integration. No historical receipt is rewritten.
 After it passes, continue dependency/unit integration, existing-input installer, independent directory
 verification and clean-target offline application/ordinary boot. No cleanup or production changes.
 

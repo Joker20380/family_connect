@@ -104,14 +104,21 @@ class System:
                     'INITIAL_SYNTHETIC_SOURCE_ONLY')
             source_binding = dict(source_binding)
         else:
-            require(set(source_binding) == {'kind','host','key','known_hosts'} and
+            require(set(source_binding) == {'kind','host','key','known_hosts','gate','aliases'} and
                     source_binding['kind'] == 'restricted-ssh', 'INITIAL_PROJECTION_SOURCE_CONFIGURATION')
             import ipaddress
             require(str(ipaddress.IPv4Address(source_binding['host'])) == source_binding['host'],
                     'INITIAL_COLLECTOR_HOST')
             source_binding = dict(source_binding, files={name:dict(pin=inputs.node(source_binding[name],0),
-                sha256=hashlib.sha256(inputs.raw(source_binding[name],65536)).hexdigest())
-                for name in ('key','known_hosts')})
+                sha256=hashlib.sha256(inputs.raw(source_binding[name],32*1024**2 if name=='aliases' else 65536)).hexdigest())
+                for name in ('key','known_hosts','aliases')})
+            from control.capture_gate import Gate
+            from control.friends.pseudonyms import load
+            load(source_binding['aliases'])
+            gate = Gate(source_binding['gate'])
+            require(gate.directory is not None,'INITIAL_COLLECTOR_GATE_REQUIRED')
+            with gate.opened():
+                source_binding['gate_pins'] = {name:list(value) for name,value in gate.pins.items()}
         marker = Path('/etc/fc-disposable-vm')
         fixture = os.environ.get('FC_INITIAL_SYSTEM_FIXTURE') == '1' and self.registry.parent.name.startswith('fc-initial-fixture-')
         require(fixture or marker.is_file() and marker.read_text().strip() == 'fc-cold-vm-20261128',

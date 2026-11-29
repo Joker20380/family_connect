@@ -16,6 +16,10 @@ Source8aad46eb native confirms the nonempty projection refresh/repeat/linked cas
 It separately exposes empty-store Chat.inbox migration under the stricter new-record check. Only an
 empty inbox derived from an originally message-free store is now admitted; its first observed encrypted
 bytes become a retained floor. Other additions remain refused. New-boot intent inherits original anchors.
+Native2aa48ffd/run46310441033 passes62 checks, including19 root/systemd cases. The restricted collector
+wrapper is additionally being qualified with explicit capture-gate/alias references, rather than
+inheriting undeclared host environment. Read-only clean OS probe finds all12 required executables and
+no FC prestate; this is not an installation/application PASS.
 
 **29 November / afterb3e37c1b — initial support component qualified in bounded cases; package blocked.**
 Source928ff4786ad1deec6dccadd7d87f7af5ab48eb97 adds typed initial history, cross-operation target/store/

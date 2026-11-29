@@ -41,6 +41,19 @@ and inherited via the target journal; deletion/substitution afterward refuses. A
 nonempty-history inbox migration still refuse. Boot intent now inherits validated original anchors,
 rather than comparing a freshly refreshed projection with the inherited plan.43 focused checks pass.
 
+Native2aa48ffd/run46310441033/job141495383331 passes62 checks (43 model/real-worker,19 root/systemd).
+Artifact15328939837 SHA256 16dd585dc89a322bd89e9d96e13880e9e7ed1022b8fdc5dcb122d7c6157a0d30.
+Actual nonempty projection refresh, complete repeat, linked continuation and drift refusals pass;
+ordinary reboot is not inferred from a modeled boot intent. The next wrapper explicitly supplies pinned
+aliases and an OWNER collector gate to the unchanged collector child, bounds its lifetime and checks
+credential/reference drift after return. A new actual-root test holds Gate.drain and requires refusal
+before publication/start, retaining the capture boundary when software is installed at a new path.
+
+The pinned clean Ubuntu base is independently re-read via a read-only NBD export: Python3.14.4,
+systemctl/busctl, SSH client/server, ip/iptables/nft, mount/umount/bash/mkdir are present; no FC units or
+prestate are present. The base hash and allocation/mtime are unchanged. This closes the observed
+executable-presence row, not unit closure, software install or target application acceptance.
+
 ## Initial admission result and reproduced package blocker
 
 Continuation ofb3e37c1b; current implementation/test source
