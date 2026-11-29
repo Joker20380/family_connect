@@ -70,7 +70,7 @@ class System:
         names = ('MainPID,ActiveState,SubState,ControlGroup,User,Group,Restart,NRestarts,FragmentPath,NeedDaemonReload,'
                  'Type,KillMode,KillSignal,SendSIGKILL,TimeoutStopUSec,PrivateTmp,ProtectSystem,ProtectHome,'
                  'NoNewPrivileges,UMask,ExecStartPre,ExecStartPost,ExecStop,ExecStopPost')
-        raw = command(['systemctl','show',self.unit(plan,role),'--property='+names]).decode()
+        raw = command(['systemctl','show','--all',self.unit(plan,role),'--property='+names]).decode()
         return dict(line.split('=',1) for line in raw.splitlines() if '=' in line)
 
     def control(self, plan):

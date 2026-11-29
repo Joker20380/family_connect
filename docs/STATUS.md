@@ -20,6 +20,9 @@ from an admitted running process and bounds the Unix socket path. Exact11a9fe0f 
 passes17 checks, including five installed synthetic cases; this is a component result, not package PASS.
 Next source tightens effective unit properties and first-admission UID census, and adds linked
 same-boot continuation plus incompatible-input refusals. Ordinary boot remains a separate unrun gate.
+Run46301108980 catches omitted empty systemd properties before effects (17 pass/5 refuse): `show`
+requires `--all` to prove empty ExecStartPre/Post/ExecStop/Post instead of treating omitted keys as known.
+That read-only correction preserves the strict no-extra-command requirement; requalification follows.
 
 **29 November / after4bed80c0 — accepted guest Python/native bytes acquired; installation gate remains open.**
 The accepted dd50 VM and clean Ubuntu base are read through private **read-only** NBD exports, without

@@ -17,6 +17,8 @@ Second native boundary exposes startup-phase process observation and mailbox sta
 the explicit Type=exec pre-exec state and bounded socket path before any installation/package claim.
 Exact11a9fe0f native17-check component acceptance passes. Qualify expanded effective-unit/UID guards,
 negative existing-input cases and linked typed continuation; proceed to package integration afterward.
+Correct the observed omitted-empty-property readback with `systemctl show --all`, not a permissive
+default for missing properties; retain run46301108980's pre-effect refusal and requalify exact source.
 
 **Selected iteration after4bed80c0 — dependency acquisition done; installer blocked at first authority.**
 Accepted dd50 guest Python/native material and selected FC image bytes are now available independently

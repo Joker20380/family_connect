@@ -29,6 +29,12 @@ or ordinary-boot acceptance. Expanded next-source checks bind effective sandbox/
 forbid pre/post commands, census the dedicated UID before first admission, and exercise input refusals
 and linked continuation after both prior processes exit. A stopped same-boot continuation is not a reboot.
 
+Expanded source622648ff run46301108980/job141466015679:17 pass,5 refuse `INITIAL_UNIT_BINDING` before
+start. Actual properties prove the mismatch is absent empty ExecStartPre/Post/ExecStop/Post fields:
+`systemctl show` without `--all` omits these empty values. The correction explicitly requests `--all`;
+it does not assume missing properties are empty. Artifact15326480000 SHA256
+`2f04122d92d962b220fb50fc9c8eed4359f1c1593dafee43b6fd8b718d26a0b2` is retained privately.
+
 Implementation in progress, not package or installation acceptance. `control_ha_initial` uses a separate
 typed history with durable stage/start/authority/mailbox intents and immutable completions. A canonical
 root registry locks across different operation IDs and selects the current resources. No generic
