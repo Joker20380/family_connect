@@ -257,6 +257,18 @@ def test_exhausted_diagnostic_reaches_callback_without_private_fields(pairs):
     assert '/private/input' not in json.dumps(result) and 'not-exported' not in json.dumps(result)
 
 
+@pytest.mark.parametrize('change', ['replace','delete'])
+def test_original_automatic_proof_cannot_be_repinned_during_observation(pairs, tmp_path, change):
+    proof = tmp_path/'installed-automatic-cycles.json'
+    proof.write_text('original')
+    with pytest.raises(ValueError,match='APPLICATION_AUTOMATIC_PROOF_CHANGED'):
+        with pairs.observer().recorded(tmp_path):
+            if change == 'delete':
+                proof.unlink()
+            else:
+                proof.write_text('substituted')
+
+
 @pytest.mark.parametrize('text,expected', [('3d 15min 13.460035s','260113460035'),
     ('10ms 2us','10002'), ('0','0'), ('1.000001s','1000001')])
 def test_actual_systemctl_monotonic_format(text, expected):
@@ -466,7 +478,15 @@ def test_native_exact_routes_automatic_timer_and_downstream_support(installed_so
     original_fixture = (root/'fixture.json').read_bytes()
     connections = []
     try:
-        stable = Driver.normal(driver,'apply',dict(phase='normal',boot=timers.boot(),capture_lease=None))
+        from control.docker_cold import Transition
+        transition = object.__new__(Transition)
+        transition.root, transition.plan, transition.lock = operation, {'operation':plan['operation']}, None
+        transition.guard = lambda: None
+        common = dict(phase='normal',boot=timers.boot(),capture_lease=None)
+        with transition:
+            stable = transition.step('application-normal',lambda: Driver.normal(driver,'observe',common),
+                                     lambda: Driver.normal(driver,'apply',common))['observed']
+        normal_complete = (operation/'application-normal-complete.json').read_bytes()
         automatic = (operation/'installed-automatic-cycles.json').read_bytes()
         driver.deadline = time.monotonic()+170
         fixture = read(root/'fixture.json')
@@ -534,7 +554,9 @@ def test_native_exact_routes_automatic_timer_and_downstream_support(installed_so
                 incomplete=incomplete[-1:],complete_preserved=True,full_installation_accepted=False))
             return
         if call == 'normal':
-            result = Driver.normal(driver,'observe',dict(phase='normal',boot=timers.boot(),capture_lease=None))
+            with transition:
+                result = transition.step('application-normal',lambda: Driver.normal(driver,'observe',common),
+                    lambda: pytest.fail('completed normal must not apply again'))['observed']
             assert result == stable
         else:
             manifest = root/'application-manifest.json'
@@ -561,6 +583,7 @@ def test_native_exact_routes_automatic_timer_and_downstream_support(installed_so
             assert result['result'] == 'INSTALLED_APPLICATION_ACCEPTED'
         assert incomplete and contention and len(set(deadlines)) == 1
         assert Path(plan['root'],'complete.json').read_bytes() == complete
+        assert (operation/'application-normal-complete.json').read_bytes() == normal_complete
         assert (operation/'installed-automatic-cycles.json').read_bytes() == automatic
         current = backend.store(config,quiescent=False)
         assert len([name for name in current['notifications'] if name.startswith('subscription-job:')]) == 1
@@ -572,6 +595,7 @@ def test_native_exact_routes_automatic_timer_and_downstream_support(installed_so
         assert 'ProtectSystem=strict' in modes and 'NoNewPrivileges=yes' in modes and 'TimeoutStartUSec=25s' in modes
         observation(dict(case='timer-'+call+'-automatic-and-projection',incomplete=incomplete,
             deadlines=deadlines,contention=True,complete_preserved=True,automatic_proof_preserved=True,
+            normal_transition_complete_preserved=True,
             cursor=1,jobs=1,service_environment=modes,full_installation_accepted=False))
     finally:
         (root/'fixture.json').write_bytes(original_fixture)

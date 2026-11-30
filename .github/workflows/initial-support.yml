@@ -9,6 +9,10 @@ permissions:
   contents: read
 jobs:
   native:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [core, timer-kernel, timer-application]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -27,7 +31,12 @@ jobs:
       - name: Synthetic initial systemd admission
         run: |
           set -o pipefail
-          sudo env FC_INITIAL_SYSTEM_FIXTURE=1 FC_INITIAL_OBSERVATIONS="$RUNNER_TEMP/initial-observations.jsonl" FC_TEST_SUPPORT_ARCHIVE="$FC_TEST_SUPPORT_ARCHIVE" FC_TEST_SUPPORT_PYTHON=/usr/lib/fc-ci-python314/test-env/bin/python /usr/lib/fc-ci-python314/test-env/bin/python -m pytest -q --tb=short --junitxml="$RUNNER_TEMP/initial.xml" tests/test_initial_support.py tests/test_initial_support_projections.py tests/test_initial_support_system.py tests/test_initial_support_notifications.py tests/test_initial_support_application.py tests/test_initial_support_application_system.py tests/test_initial_support_observer.py tests/test_initial_support_timers.py 2>&1 | tee "$RUNNER_TEMP/initial.log"
+          case '${{ matrix.suite }}' in
+            core) tests=(tests/test_initial_support.py tests/test_initial_support_projections.py tests/test_initial_support_system.py tests/test_initial_support_notifications.py tests/test_initial_support_application.py tests/test_initial_support_application_system.py tests/test_initial_support_observer.py) ;;
+            timer-kernel) tests=(tests/test_initial_support_timers.py -k 'not test_native_exact_routes') ;;
+            timer-application) tests=(tests/test_initial_support_timers.py -k test_native_exact_routes) ;;
+          esac
+          sudo env FC_INITIAL_SYSTEM_FIXTURE=1 FC_INITIAL_OBSERVATIONS="$RUNNER_TEMP/initial-observations.jsonl" FC_TEST_SUPPORT_ARCHIVE="$FC_TEST_SUPPORT_ARCHIVE" FC_TEST_SUPPORT_PYTHON=/usr/lib/fc-ci-python314/test-env/bin/python /usr/lib/fc-ci-python314/test-env/bin/python -m pytest -q --tb=short --junitxml="$RUNNER_TEMP/initial.xml" "${tests[@]}" 2>&1 | tee "$RUNNER_TEMP/initial.log"
       - name: Exact source and complete execution
         if: always()
         run: |
@@ -41,13 +50,13 @@ jobs:
           passed=bool(cases) and all(not any(case.find(kind) is not None for kind in ('skipped','failure','error')) for case in cases)
           observations=[json.loads(line) for line in (root/'initial-observations.jsonl').read_text().splitlines()] if (root/'initial-observations.jsonl').exists() else []
           blockers=[value for value in observations if value.get('result')=='REPRODUCED_BLOCKER']
-          (root/'initial-receipt.json').write_text(json.dumps(dict(source=source,result='PASS' if passed else 'FAIL',tests=len(cases),reproduced_blockers=blockers,full_installation_accepted=False))+'\n')
+          (root/'initial-receipt.json').write_text(json.dumps(dict(source=source,suite='${{ matrix.suite }}',result='PASS' if passed else 'FAIL',tests=len(cases),reproduced_blockers=blockers,full_installation_accepted=False))+'\n')
           assert passed
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: initial-support-evidence
+          name: initial-support-evidence-${{ matrix.suite }}
           path: |
             ${{ runner.temp }}/initial.xml
             ${{ runner.temp }}/initial.log

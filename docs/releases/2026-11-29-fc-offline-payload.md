@@ -44,6 +44,17 @@ is checked separately. Callback diagnostics retain a whitelisted bounded vector 
 child cannot export a record; private paths/unknown fields are removed. These additions require new
 exact-source CI, not a rerun of the old f5720e5b workflows.
 
+First native run46462793084 on da516c0d is **163 PASS/0 skip**, artifact15400243361
+SHA2569008d6fac0c0619ece69425984f7e68f3b8403994726f2a903b3983324cf284e. Both actual installed
+observation routes pass a real automatic collector transition followed by another automatic projection
+contention, with one unchanged deadline. Native nonzero-after-success and0.3s exhaustion refuse as
+intended. This job finished near its15min ceiling (per-case fixture setup/teardown is substantial),
+so the expanded matrix is partitioned into core, timer-kernel and timer-application jobs. Each retains
+the existing15min limit; no collector or application timeout is raised. Final qualification is pending
+on the partitioned source. The normal fixture additionally uses actual Transition.step for completion
+and repeated observe, substituting only unrelated cold-runtime guard inputs. Observation records pin
+their operation and immutable original automatic-proof hash; historical completion bytes stay stable.
+
 
 ## 30 November aftere06a9282 — archival complete, one installed normal-observation refusal
 

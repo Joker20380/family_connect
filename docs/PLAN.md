@@ -9,6 +9,8 @@ cleanup or replay of the historical normal failure. Persistent archive relocatio
 native/CI/package results remain pending until recorded. Keep170/150/55 and45/15/10/55/60 bounds.
 Exact installed routes and kernel timer transitions are in the initial-support workflow; preserve its
 first result and correct only a demonstrated defect. One source-bound package follows qualified CI.
+Initial native163 cases PASS on da516c0d. Expanded exact-source CI uses separate core/kernel/application
+jobs, not a longer job timeout; actual normal Transition.step COMPLETE stability is checked explicitly.
 
 
 **Selected aftere06a9282 concluded with a reproduced blocker:** two exact cold archives COMPLETE;

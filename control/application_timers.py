@@ -192,6 +192,11 @@ class TimerObservation:
     @contextmanager
     def recorded(self, operation):
         error = None
+        proof = Path(operation)/'installed-automatic-cycles.json'
+        proof_hash = None
+        with bounded(self.deadline, DEADLINE):
+            if proof.exists():
+                proof_hash = hashlib.sha256(proof.read_bytes()).hexdigest()
         try:
             yield self
         except BaseException as caught:
@@ -199,10 +204,16 @@ class TimerObservation:
             raise
         finally:
             value = dict(schema='fc-timer-observation-v1', boot=self.boot, deadline=self.deadline,
+                operation=Path(operation).name, automatic_proof_sha256=proof_hash,
                 events=list(self.events), successes=self.successes,
                 result='OBSERVED' if error is None else type(error).__name__+':'+str(error)[:160])
             try:
                 with bounded(self.deadline, DEADLINE):
+                    value['automatic_proof_sha256'] = None
+                    if proof.exists():
+                        value['automatic_proof_sha256'] = hashlib.sha256(proof.read_bytes()).hexdigest()
+                    require(proof_hash is None or value['automatic_proof_sha256'] == proof_hash,
+                            'APPLICATION_AUTOMATIC_PROOF_CHANGED')
                     publish(Path(operation)/('timer-observation-'+uuid.uuid4().hex+'.json'), value)
             except BaseException:
                 if error is None:
