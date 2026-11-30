@@ -1,25 +1,28 @@
 # Текущее состояние / Current state
 
-**30 November — explicit bounded projection observer implemented; exact-source CI/native pending.**
-ProjectionObservation is opt-in only from installed independent readback. All five projection lock
-sites share the original absolute55s deadline; exclusive locks and fail-fast mutation serialization
-remain, including bounded diagnostic export. Post-wait epoch/state, selected/boot/process/authority/request/source checks prevent stale
-acceptance. Observation/feed receipts and floors remain permitted administrative writes; no new
-business/lifecycle/collector effects are added. Controlled process/flock tests pass locally; a new
-automatic systemd collector barrier case is queued in initial-support CI. No full VM or cleanup.
-First native131-case run retains130 PASS/1 fixture failure: IPC cursor read does not trigger periodic
-feed ingest. The corrected barrier runs after the existing automatic nonempty-feed stage; worker and
-timer cadence are unchanged. This refusal is preserved, not a discarded retry-to-green.
-Sourcee080b4a1 has162 local PASS and132 native PASS (25 root/systemd); actual automatic collector
-contention is independently verified. Broad Linux/phase0 CI exposes a test-only inherited SIGTERM
-handler: fork child exits0 rather than default-signal termination. Explicitly reproduced locally;
-the synthetic child now resets its own SIGTERM disposition, testing both default and exit0 parents.
-Runtime bytes stay unchanged. Exact test-successor broad CI remains required before package assembly.
-Private64MiB small-fixture capacity +2GiB reserve passes at3532791808 available bytes. Package build,
-if separately measured capacity permits, follows exact-source qualification; contents cannot close
-installed activation/repeat/ordinary boot. Prior INITIAL_CONTROLLER_BUSY attempt/eight COMPLETE/
-disk/reservation/backing remain unchanged. Current task: finish native/CI and optional one successor
-package verification, then checkpoint; not another installed attempt.
+**30 November — bounded projection observer component and one successor package qualified; no installation.**
+Component source e080b4a191ca3dd4032c123cd9a89b18d11e4cd0 and test-only successor
+f5720e5b2a0b08a83d69773c493ce6f13b27aa15 have identical runtime bytes. The explicit observer opt-in
+carries one absolute55s deadline through all five exclusive lock sites and diagnostic export.
+45/15/10/55/60 bounds, fail-fast mutation controllers, strict coordinator and UNKNOWN remain unchanged.
+Fresh epoch/feed/store and final selected/boot/process/authority/request/source checks follow waiting.
+Observation/feed receipts and rollback floors remain; no new business/lifecycle/publication effects.
+Exact f5720e5b:180 local PASS;133 native PASS/0 skip, including25 root/systemd cases and a barrier-held
+actual automatic collector. All four applicable CI runs SUCCESS/attempt1: phase0 46438589425,
+Linux 46438589032, readiness 46438589144, initial-support 46438589119. The first native feed-precondition
+failure and later inherited-SIGTERM test failure are preserved with their specific fixture corrections.
+One relocated directory package is independently contents/dependency/mode/source verified:
+`/mnt/data/fc-lab-storage-20261129/results/observer-lock-after45995e76/relocated-installed-f5720e5b`.
+Manifest **ffdaa4c983506f3ea1e5a73a904a646eac0ba6973f16191dda9f7003613f4a00**;
+601519587 regular bytes including manifest /609128448 allocated bytes. Only initial.tar changes
+relative to the prior candidate; existing runtime/support/images and delivery/control guards remain.
+Installation_qualified=false. No new VM, production action or general cleanup; old failure/eight
+COMPLETE records/reservation/backing remain immutable and its exact historical holder remains UNKNOWN.
+Assembly gate3036676096 passes at3440406528 free. Final indexed LinuxData2830680064 bytes leaves
+5759254528 deficit for the separate8589934592 installation gate;2GiB preparation reserve is retained.
+**Single NEXT:** fresh capacity PASS, then one new-target activation → independent application
+acceptance → safe repeat → ordinary reboot → second acceptance. Not executed or authorized as an
+automatic continuation of this component task. See [qualification and limits](releases/2026-11-29-fc-offline-payload.md#30-november-explicit-projection-observer-correction--component-and-package-qualified).
 
 ### Prior installed attempt (immutable refusal and partial results)
 
@@ -40,7 +43,7 @@ guest minimum20053250048 and overlay allocation5368786944 bytes; only one runtim
 Shutdown-final LinuxData available3534938112 leaves5054996480 deficit for another same-size attempt.
 Production177/3healthy/174inactive, IDs/config/mappings/StartedAt/restarts, IPC and panel read-only GET
 remain unchanged. Separate historical HA refusals remain open; old operations are not repaired.
-**Single NEXT:** bounded read-only projection-lock observation within the existing remaining55s
+**Historical NEXT at45995e76 (now component-qualified):** bounded projection-lock observation within the remaining55s
 application deadline, with deterministic contention qualification and unchanged mutation/UNKNOWN guards.
 Only a later new-target attempt with a fresh capacity PASS can close installed repeat/ordinary boot.
 No new cleanup is selected. See [exact attempt, evidence and limits](releases/2026-11-29-fc-offline-payload.md#30-november-clean-fc00e612-installation-independent-observation-refusal).

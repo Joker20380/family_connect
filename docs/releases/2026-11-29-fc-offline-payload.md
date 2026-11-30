@@ -1,6 +1,6 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
-## 30 November explicit projection observer correction — qualification in progress
+## 30 November explicit projection observer correction — component and package qualified
 
 After45995e76, the installed independent reader explicitly passes one ProjectionObservation with its
 original monotonic55s deadline through Driver.support_observe, both System.observe validations, the
@@ -25,8 +25,8 @@ Driver, System.observe, ApplicationSystem.validate and ApplicationSource.locked;
 OS/IPC probes are fixture substitutes. Semantic projection/feed validation uses real encrypted store
 and accepted worker classes. This is explicitly not installed application acceptance. A separate
 root/systemd test uses a timer-triggered actual restricted-SSH collector and socket barrier before
-publication, real guarded support UID and service hardening. CI/native results are pending at this
-source checkpoint; no unsupported PASS is inferred from local route tests.
+publication, real guarded support UID and service hardening. Exact test-successor qualification is
+complete below; neither the route substitutes nor the small native fixture are full installed acceptance.
 
 First source1fa7cab0 native run46432246230 retains130 PASS/1 fixture failure, artifact15386070853
 SHA2560389902bf56cf01badab7aee8e369fb934939706bd3163c334e70273a5e46ff3. The new case incorrectly
@@ -36,7 +36,7 @@ periodic path. The corrected native case joins the existing proven automatic cur
 then synchronizes the next actual bindings collector via a socket barrier; it does not stop/change
 timers, alter the worker, or choose a favorable observer phase. The finite35s barrier setup allows
 the existing20s timer cadence; it is not an extension of the observer deadline. Exact successor
-qualification remains pending. Local setup/import refusals and the native artifact remain private.
+qualification follows below. Local setup/import refusals and the native artifact remain private.
 
 Sourcee080b4a191ca3dd4032c123cd9a89b18d11e4cd0 has162 local PASS and native run46434030894:
 132 PASS/0 skip, including25 root/systemd cases. Independent artifact15386237785, SHA256
@@ -53,13 +53,104 @@ by installing an exit0 SIGTERM parent handler before this test. This establishes
 signal-disposition defect, not which earlier full-suite call installed that historical handler.
 The synthetic observer child now explicitly installs SIG_DFL before its ready handshake, with both
 default and exit0 parent variants. Parent disposition is restored; production code is unchanged.
-Exact test-successor CI is required, not an unchanged rerun-to-green. No package has been assembled yet.
+Exact test-successor CI below passes after this concrete fixture correction, not an unchanged rerun.
+Phase0 run46434030802 retains the same single new-test failure; artifact15389475124 SHA256
+4fb7dc1aefcbd0c0ce403a95e53020683c7088a583264dc1ca90b072194dce56. No failure is relabelled PASS.
+
+### Exact source, managed cases and CI
+
+Component **e080b4a191ca3dd4032c123cd9a89b18d11e4cd0**; test-only successor/package source
+**f5720e5b2a0b08a83d69773c493ce6f13b27aa15**. Six touched runtime modules are byte-identical between
+them. Global serialized, application_boot, publisher_resume, publisher_cycle and publisher_deadline
+remain byte-identical to45995e76. The29 observer cases are included in the180 local focused passes
+(159 main selection +21 installed arm/readback), not an additional disjoint count.
+
+| Controlled boundary | Result and proof boundary |
+| --- | --- |
+| Finite real process/flock hold |Explicit pipe handshake after actual contention; fresh coherent publication accepted|
+| Exhausted original deadline |Busy lock, fifth acquisition, body and export overrun refuse; no late PASS or reset; FD released|
+| Entire installed route |Two initial support validates, feed-check, two final support validates share one deadline; unrelated Docker/IPC probes mocked only in this route fixture|
+| Changes while waiting |Fresh projection/feed/epoch accepted; selected operation, boot/process/authority/source/request/lock identity changes refuse specifically|
+| Holder/observer termination |Partial holder write refuses despite kernel unlock; terminated observer releases lock for both default and exit0 inherited handlers|
+| Mutation protection |Actual competing prepare and serialized remain immediate INITIAL_CONTROLLER_BUSY, without effects|
+| History and business state |COMPLETE/inputs/non-projection anchors remain; one durable job, no restart, permitted observations/feed-floor checked separately|
+
+Native run46438589119: **133 PASS/0 skip,25 root/systemd cases**,251.583s. Artifact15388742469
+SHA256 **0c0ade2aacb2fc28778b029c58d6aec4df2d190518a05833d3759cb7c0ab73a7** independently checked.
+The automatic collector invocation0aec5e3a09b544a6b701aabb454524db succeeds with ProtectSystem=strict,
+NoNewPrivileges=yes and timer still active. The explicit socket barrier confirms it holds registry →
+projection before the observer contends. The first acquisition plus validation takes0.258236s; both
+observations use one15s native fixture budget. This is not an application recovery budget and does not
+replace the installed reader's55s contract. Support runs under the real isolated fc-initial-test UID
+with guarded systemd bindings; no timer is stopped or schedule changed to manufacture PASS.
+
+All on exact **f5720e5b**, **SUCCESS/attempt1** (new source after the demonstrated test defect):
+
+| Workflow | Run |
+| --- | --- |
+| phase0 |46438589425|
+| Linux control preview |46438589032|
+| readiness wire contract |46438589144|
+| Initial support admission |46438589119|
+
+### One relocated successor package
+
+`/mnt/data/fc-lab-storage-20261129/results/observer-lock-after45995e76/relocated-installed-f5720e5b`
+
+Manifest SHA256 **ffdaa4c983506f3ea1e5a73a904a646eac0ba6973f16191dda9f7003613f4a00**.
+The2794 manifest-listed regular members total600936781 bytes; manifest582806 bytes brings actual
+regular-file bytes to**601519587** (2795 files), allocated**609128448** including directories.
+initial.tar SHA256 **ac82b4d7c2af51d4723da257215889ac412778a30a1b61db74c302bc17c3d9d0**.
+Only this payload member differs from the prior fc00e612 package; its manifest88125510 remains
+unchanged. Applicationdd50f537, support621009b8, all three image closures and prior dependency bytes
+remain pinned. New observer and all six route/deadline modules are read back directly from the tar
+against exact Git bytes.87 native objects, locked distributions, relative links, modes and image
+root/manifest/config/diff-ID closure are verified by the existing independent reader.
+
+The directory is renamed on the same filesystem, not copied again. Separate trusted reader files
+are pinned to f5720e5b and executed with -I -B from /tmp, outside checkout. Its final receipt is
+`final-trusted-contents.json`; source/mode verification is `package-independent.json`. The actual
+source_tree → stage_source path is checked in disposable scratch under umask0077: delivered files
+0644 and directories0755. Git tar headers0664 and temporary extraction directory modes are not
+mistaken for installed modes. An auxiliary manual probe initially generated five .pyc files by
+omitting -B; those exact new probe files were recorded and removed, then exact membership and trusted
+verification passed again. No manifest-listed bytes, old package or historical state were changed.
+Package retains **installation_qualified=false**. INSTALL.txt commands remain the existing supported
+entrypoints; they were not used to apply/boot a target in this task.
+
+### Measured storage and remaining boundary
+
+LinuxData ext4/UUID555f6113-dfe5-4df8-9ce4-7ea92be8c1b3 is checked before allocation.
+
+| Stage | Available bytes / bound |
+| --- | --- |
+| Small-fixture start |3532791808 available;64MiB working allowance +2147483648 reserve PASS|
+| Before single assembly |3440406528 available /3036676096 required =805306368 package ceiling +2147483648 reserve +83886080 ancillary|
+| End assembly/independent verification |2830843904 available;120 samples at0.25s, minimum2830835712|
+| Additional delivered-source mode probe |10424320 temporary allocated bytes; sampled available2820280320, inside ancillary allowance|
+| Final indexed LinuxData |2830680064 available;19028492 free inodes|
+| Final indexed root filesystem |6593429504 available;8709758 free inodes; not added to LinuxData|
+| Separate next full-installation gate |8589934592 required;5759254528 deficit on LinuxData|
+
+The preparation reserve remains intact. Assembly plus relocated independent checks takes29.54s;
+sampling is not a continuous or exclusive peak measurement. Package/root usage includes concurrent
+host activity; whole-filesystem differences are not attributed solely to this task. One package is
+built; total new private evidence tree is612913152 allocated bytes at the final indexed readback.
+There is no new guest, guest peak, installed acceptance or successful application recovery interval.
+No production API/IPC/panel requalification or mutation was performed in this source/native task;
+177/3healthy/174inactive remains the last prior verified baseline, not a newly sampled claim.
+Production/common Docker/services/keys/main and the old refused target remain untouched.
+
+**Single next gate:** fresh capacity PASS followed by a new-target installed activation, independent
+application acceptance, safe repeat and actual ordinary reboot/second acceptance. Old failed targets
+must not be replayed. No cleanup or new VM is selected by this checkpoint. HA-02, onboarding,
+production ownership transfer, fleet kit/custody and source-host-free restore remain separate.
 
 Small-fixture storage check: LinuxData UUID/ext4 confirmed,3532791808 free bytes;64MiB working allowance
 +2147483648 preparation reserve passes. No VM allocation, host sudo mutation, cleanup, old package
 change or old refused operation repair. The original failure/eight COMPLETE records/reservation/
-backing remain history. Package assembly has its own later capacity gate; full installation does not
-fit and is outside this task. Evidence root:
+backing remain history. The separately measured package capacity gate passes as recorded above;
+full installation does not fit and is outside this task. Evidence root:
 `/mnt/data/fc-lab-storage-20261129/results/observer-lock-after45995e76`.
 
 ## 30 November clean fc00e612 installation: independent observation refusal

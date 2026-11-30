@@ -2,20 +2,23 @@
 
 ## Current engineering priority / Текущий critical path
 
-**Selected:** explicit bounded independent-observer projection locking, small interprocess and
-automatic-collector/systemd qualification, exact-source CI, then one successor software package only
-if its separate measured capacity passes. Implementation retains five acquisitions with one absolute
-55s deadline and45/15/10/55/60 bounds, fail-fast controllers, coherent current snapshots and floors.
-No full installation, VM, cleanup or failed-operation replay is authorized in this iteration.
-Completion gate: managed contention/release/exhaustion, fresh state and interval bindings, preserved
-history/business state and mutation guards, root/systemd collector case, applicable CI and explicit
-component/package evidence. Source mocks are route plumbing tests, not installed acceptance.
-Diagnostic export also uses the same deadline and preserves the primary error if export fails.
-First native barrier fixture refusal is retained; its precondition now uses observed automatic feed
-progress rather than assuming notification_cursor drives periodic ingest. Qualify this exact successor.
-e080b4a1 native132 PASS/25 root cases verifies automatic contention. Its broad CI now has a retained
-test-only inherited-SIGTERM exit-code failure, reproduced deterministically; qualify the corrected
-child signal isolation (default and exit0 parents). Do not alter runtime or retry unchanged CI.
+**Selected component task COMPLETE:** explicit bounded independent-observer projection locking.
+e080b4a1 runtime/test-successor f5720e5b retains five acquisitions and diagnostic export within one
+absolute55s deadline;45/15/10/55/60 bounds and fail-fast controllers are unchanged.180 focused PASS;
+133 native PASS/0 skip including25 root/systemd cases; actual automatic collector contention and
+controlled exhaustion/fresh-state/identity/signal checks pass. All four exact-source CI gates PASS.
+The first fixture refusals remain evidence, not unexplained retry-to-green. Projection/feed observation
+and floor writes remain; business anchors/history and lifecycle effects are not relaxed.
+One relocated successor package passes independent contents/dependencies/source/modes verification;
+manifest ffdaa4c983506f3ea1e5a73a904a646eac0ba6973f16191dda9f7003613f4a00,
+installation_qualified=false. No VM, production modification, general cleanup or old-operation replay.
+
+**Single NEXT, separate full-scenario gate:** new-target installed activation → independent application
+acceptance → safe repeat → ordinary reboot → second acceptance, using the verified successor and a
+fresh capacity PASS. Current indexed LinuxData2830680064 versus8589934592 required leaves5759254528
+deficit. Preserve5GiB reservation +2GiB preparation reserve +1GiB allowance, counted once. Do not reuse
+the old failed target or auto-start cleanup/another VM in this component iteration. Global HA-02,
+production ownership transfer, custody/fleet kit/source-host-free restore/onboarding remain separate.
 
 ### Previous installed attempt and following full-scenario gate
 
@@ -28,7 +31,7 @@ coordinator completion is not application acceptance. Preserve this separate ref
 records, disk/reservation and unchanged clean backing. Do not add retroactive failed.json, repin or
 restart the operation. Postboot repeat and ordinary reboot were not run; no successful recovery budget.
 
-**Single current NEXT:** implement and qualify an explicit bounded read-only projection observation
+**Historical NEXT at45995e76, now component-qualified:** implement an explicit bounded projection observation
 path for contention with normal collectors. Evidence shows exclusive nonblocking flock in
 ApplicationSystem.validate → ApplicationSource.locked → serialized; subscription activity overlaps
 the refusal, but the exact original lock holder was not sampled. Keep one absolute remaining55s
