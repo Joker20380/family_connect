@@ -51,17 +51,20 @@ def read(path):
 
 def save(path, value, *, replace=False, mode=0o600):
     path = Path(path)
+    require(mode in (0o600, 0o644), 'INITIAL_CONTROL_MODE')
     private(path.parent, directory=True)
     raw = encoded(value)
     require(len(raw) <= 1024**2, 'INITIAL_CONTROL_SIZE')
     if not replace and (path.exists() or path.is_symlink()):
         require(read(path) == value, 'INITIAL_RECEIPT_CHANGED')
+        require(stat.S_IMODE(path.stat().st_mode) == mode, 'INITIAL_CONTROL_MODE')
         return
     temporary = path.parent / ('.write-' + os.urandom(16).hex())
     descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, mode)
     try:
         with os.fdopen(descriptor, 'wb') as stream:
             stream.write(raw)
+            os.fchmod(stream.fileno(), mode)
             stream.flush()
             os.fsync(stream.fileno())
         if replace:

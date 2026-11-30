@@ -257,6 +257,41 @@ def test_atomic_authority_publication_never_exposes_two_links(tmp_path,monkeypat
     assert read(path)=={'binding':'first'}
 
 
+@pytest.mark.parametrize('mode', [0o600, 0o644])
+def test_control_publication_preserves_explicit_mode_under_private_umask(tmp_path,mode):
+    path=tmp_path/'receipt.json'
+    previous=os.umask(0o077)
+    try:
+        save(path,{'bound':'receipt'},mode=mode)
+        before=path.stat()
+        save(path,{'bound':'receipt'},mode=mode)
+    finally:
+        os.umask(previous)
+    assert path.stat().st_mode & 0o777 == mode
+    assert path.stat().st_ino == before.st_ino
+    assert path.stat().st_mtime_ns == before.st_mtime_ns
+    path.chmod(mode ^ 0o040)
+    with pytest.raises(ValueError,match='INITIAL_CONTROL_MODE'):
+        save(path,{'bound':'receipt'},mode=mode)
+    assert path.stat().st_mode & 0o777 == mode ^ 0o040
+
+
+def test_staged_control_mode_does_not_depend_on_umask_or_repair_existing(tmp_path):
+    from scripts.control_ha_initial_system import stage_control
+    path=tmp_path/'control'
+    previous=os.umask(0o077)
+    try:
+        stage_control(path)
+    finally:
+        os.umask(previous)
+    assert path.stat().st_mode & 0o777 == 0o755
+    stage_control(path)
+    path.chmod(0o700)
+    with pytest.raises(ValueError,match='INITIAL_CONTROL_DIRECTORY_MODE'):
+        stage_control(path)
+    assert path.stat().st_mode & 0o777 == 0o700
+
+
 @pytest.mark.parametrize('fault',['operation','generation','ticket','source','process','capture','owner',None])
 def test_initial_mailbox_witness_is_typed_and_current(tmp_path,fault):
     from scripts.control_ha_legacy_support import binding

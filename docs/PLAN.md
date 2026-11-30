@@ -2,6 +2,16 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Single current NEXT:** qualify guarded-control access under private controller umask, verify the
+successor package, then finish fresh clean-target application/repeat/ordinary-boot acceptance when
+capacity permits. New70e4b8d1 activation completes images/PG but refuses support: external control
+parent and staged child0700, mailbox.json0600; actual UID readback gives EACCES. Initial UNKNOWN,
+two completed phases and the failed disk are preserved; own VM is off. Source correction has110 focused
+PASS, native/CI pending. Never chmod existing external inputs automatically or repair this failed
+operation in place. Cleanup is completed; no further cleanup/another VM allocation is selected now.
+
+### Prior capacity checkpoint (superseded by the observed activation refusal)
+
 **Single current NEXT:** clean-target offline install of contents-verified source70e4b8d1 package,
 independent complete application/automatic-feed acceptance, then ordinary boot and second acceptance.
 The source-mode correction has70 focused and real target-UID/systemd scratch PASS, not full installed PASS.

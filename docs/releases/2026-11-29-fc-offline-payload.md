@@ -1,5 +1,36 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+## 30 November installed70e4b8d1 — guarded control access refusal
+
+New private target: `/mnt/data/fc-lab-storage-20261129/operations/installed-70e4b8d1-20261130`.
+Exact unchanged manifest16c02fbd020b926723bc91306d9511ed43f79760ac569292d64a16d794189f00 is verified
+on the clean target with no FC prestate and blocked external egress. Separate synthetic existing inputs
+use `notification_progress.jobs=1`. Preflight, apply and same-staging preboot repeat pass. Apply does
+not seed data; support store hash remains identical before activation. Allocation gate9234677760
+available versus8589934592 required passes; initial guest available21701251072 bytes.
+
+Activation boot53b76a13-234e-4073-ad40-d219201163a1 completes images and PostgreSQL, then refuses support.
+Systemd runs guarded entry, which exits78 with START_AUTHORITY_REFUSED/STARTUP_INPUT_ERROR at authority;
+initial9ed72dd272383effd3b73363da7704a1 records INITIAL_START_UNKNOWN. Read-only execution under target
+UID/GID independently reproduces EACCES on control paths. External `/var/lib/fc-initial-control` and
+new operation directory are0700; mailbox.json is0600. Fixture creation and controller staging were
+both masked by umask077. Authority was never published. The earlier executable/archive mode correction
+worked; it did not cover these control inputs/outputs. No timeout is increased and no old authority or
+unprotected worker is substituted.
+
+Primary evidence: activation-acceptance.json, activation-receipts.private.tar.gz, support-journal.private.log,
+failure-readback.private.json and sampled storage-samples.jsonl in that target. Failure observed93.664344s
+after reboot request (includes diagnostic export); this is NOT a successful recovery budget. Full reader,
+postboot repeat, automatic normal cycles and next ordinary reboot have not run. VM is powered off;
+failed operation/UNKNOWN, two completed receipts, package and reservation are immutable history.
+
+Narrow successor correction: actual target-UID control-directory read/traverse preflight, explicit755
+new operation directory and644 public mailbox/authority records irrespective of controller umask,
+600 private journal records. Existing restricted control directories/records are refused, never widened.
+Atomic publication, current process/archive binding, initial admission and strict UNKNOWN semantics
+remain unchanged.110 focused checks pass; native restrictive-umask admission/repeat and exact-source CI
+are pending. New installation requires a new package/source and fresh target, not repinning this attempt.
+
 ## 30 November local authentication completed — installation capacity available
 
 The pinned finite helper now completes normally:300 exact intermediate duplicates removed,366

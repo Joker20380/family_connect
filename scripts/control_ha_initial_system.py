@@ -35,6 +35,36 @@ def configuration_paths(configuration):
                 '..' not in Path(configuration[name]).parts, 'INITIAL_CONFIGURATION_PATH')
 
 
+def control_read_probe(configuration, pin):
+    program = ('import os,sys;descriptor=os.open(sys.argv[1],os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW);'
+               'info=os.fstat(descriptor);assert (info.st_dev,info.st_ino)==(int(sys.argv[2]),int(sys.argv[3]));'
+               'os.stat(".",dir_fd=descriptor);os.close(descriptor);print("INITIAL_CONTROL_READABLE")')
+    try:
+        result = subprocess.run([configuration['python'],'-I','-B','-c',program,configuration['control'],
+                                 str(pin['dev']),str(pin['ino'])],user=configuration['uid'],
+                                group=configuration['gid'],extra_groups=(),capture_output=True,timeout=5,
+                                env={'PATH':'/usr/sbin:/usr/bin:/sbin:/bin','HOME':'/nonexistent','LANG':'C'})
+    except PermissionError as error:
+        raise ValueError('INITIAL_CONTROL_UID_READ_REFUSED') from error
+    except subprocess.TimeoutExpired as error:
+        raise ValueError('INITIAL_CONTROL_UID_PROBE_DEADLINE') from error
+    require(result.returncode == 0 and result.stdout == b'INITIAL_CONTROL_READABLE\n',
+            'INITIAL_CONTROL_UID_READ_REFUSED')
+
+
+def stage_control(path):
+    if not path.exists():
+        path.mkdir(mode=0o700)
+        descriptor = os.open(path,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC)
+        try:
+            os.fchmod(descriptor,0o755)
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
+    private(path,directory=True)
+    require(stat.S_IMODE(path.stat().st_mode) == 0o755,'INITIAL_CONTROL_DIRECTORY_MODE')
+
+
 def rpc(endpoint, action, value=None):
     with socket.socket(socket.AF_UNIX) as connection:
         connection.settimeout(2)
@@ -187,6 +217,7 @@ class System:
         pins['gate/pending'] = inputs.node(pending,uid,directory=True)
         pending_files = {path.name:hashlib.sha256(inputs.raw(path)).hexdigest() for path in sorted(pending.iterdir())}
         pins['control'] = inputs.node(configuration['control'],0,directory=True,private=False)
+        control_read_probe(configuration,pins['control'])
         require(Path(configuration['snapshot']).parent == Path(configuration['runtime']), 'INITIAL_SNAPSHOT_PATH')
         resources = [digest(dict(role=role,dev=value['pins']['directory']['dev'],ino=value['pins']['directory']['ino']))
                      for role,value in (('store',store),('mailbox',mailbox))]
@@ -257,9 +288,7 @@ class System:
 
     def stage(self, plan):
         control = self.control(plan)
-        if not control.exists():
-            control.mkdir(mode=0o755)
-        private(control,directory=True)
+        stage_control(control)
         for role in ('support','mailbox'):
             path = Path('/run/systemd/system')/self.unit(plan,role)
             raw = self.unit_bytes(plan,role)
@@ -269,6 +298,7 @@ class System:
                 descriptor = os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o644)
                 with os.fdopen(descriptor,'wb') as stream:
                     stream.write(raw)
+                    os.fchmod(stream.fileno(),0o644)
                     stream.flush()
                     os.fsync(stream.fileno())
         save(control/'mailbox.json',dict(schema=SCHEMA,operation=plan['operation'],generation=plan['generation'],

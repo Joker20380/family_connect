@@ -1,5 +1,19 @@
 # Текущее состояние / Current state
 
+**30 November — new installed activation refused at guarded support control access.**
+The clean70e4b8d1 target passes trusted package verification, existing-input preflight, apply and
+preboot repeat. Activation boot53b76a13 completes images/PostgreSQL, but support exits78 with
+START_AUTHORITY_REFUSED/STARTUP_INPUT_ERROR; initial operation9ed72dd2 retains INITIAL_START_UNKNOWN.
+Actual target-UID read-only probes return EACCES: supplied control parent and newly staged child are0700,
+mailbox manifest0600 under umask077. No authority, support COMPLETE or application acceptance exists.
+The failed target is powered off; no reader-to-green retry or ordinary reboot. Its receipts/disk remain
+unchanged. Narrow correction rejects inaccessible external control inputs before planning, explicitly
+sets modes only on newly created control delivery objects and preserves private journal modes.
+110 focused tests pass; exact-source native/CI and a successor package are pending. Full installed
+acceptance remains open; do not reuse this failed target or infer PASS from earlier VM acceptance.
+**NEXT:** qualify corrected control delivery/preflight, verify its successor package, then a fresh
+clean-target activation/repeat/ordinary-boot scenario only after a new capacity PASS.
+
 **30 November — finite cleanup completed; installation capacity passes.**
 Normal local sudo executes the pinned300-file batch successfully after189 process checks. Independent
 readback confirms all300 duplicates absent and all366 retained APK/output/JNI originals hash-identical.

@@ -144,6 +144,48 @@ def test_native_missing_input_has_no_systemd_effect(target):
     assert Path(configuration['store'],'history.sqlite').read_bytes()==before
 
 
+def test_native_guarded_admission_under_private_controller_umask(target):
+    controller,backend,configuration=target
+    operation=uuid.uuid4().hex
+    previous=os.umask(0o077)
+    try:
+        plan=controller.prepare(configuration,operation)
+        backend.refresh(plan)
+        accepted=controller.run(operation)
+        process=backend.process(plan)
+        complete=(Path(plan['root'])/'complete.json').read_bytes()
+        assert controller.run(operation)==accepted
+        assert backend.process(plan)==process
+        assert (Path(plan['root'])/'complete.json').read_bytes()==complete
+    finally:
+        os.umask(previous)
+    assert backend.control(plan).stat().st_mode & 0o777 == 0o755
+    for name in ('authority.json','mailbox.json'):
+        assert (backend.control(plan)/name).stat().st_mode & 0o777 == 0o644
+    assert (Path(plan['root'])/'complete.json').stat().st_mode & 0o777 == 0o600
+    assert backend.state(plan)['NRestarts']=='0'
+    assert backend.state(plan,'mailbox')['NRestarts']=='0'
+    observation(dict(case='initial-private-controller-umask',operation=operation,process=process,
+                     stable_complete=True,no_restart=True,guarded_admission=True))
+
+
+@pytest.mark.parametrize('restricted', ['control','parent'])
+def test_native_inaccessible_control_refuses_before_plan_without_repair(target,restricted):
+    controller,backend,configuration=target
+    control=Path(configuration['control'])
+    blocked=control if restricted=='control' else control.parent
+    before=Path(configuration['store'],'history.sqlite').read_bytes()
+    blocked.chmod(0o700)
+    try:
+        with pytest.raises(ValueError,match='INITIAL_CONTROL_UID_READ_REFUSED'):
+            controller.prepare(configuration,uuid.uuid4().hex)
+        assert not list(controller.registry.glob('*/plan.json'))
+        assert blocked.stat().st_mode & 0o777 == 0o700
+        assert Path(configuration['store'],'history.sqlite').read_bytes()==before
+    finally:
+        blocked.chmod(0o755)
+
+
 @pytest.mark.parametrize('fault',['key','public','spool','owner'])
 def test_native_input_refusal_preserves_existing_data(target,fault):
     controller,backend,configuration=target
