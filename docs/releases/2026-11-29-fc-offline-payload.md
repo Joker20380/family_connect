@@ -1,5 +1,82 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+## 30 November afterda9d4f54 — finite cleanup and installation preparation
+
+Feature/main start atda9d4f54/da94566a with clean working copies and matching remote refs; main is preserved.
+Private evidence and single-use helpers:
+`/mnt/data/fc-lab-storage-20261129/results/installed-afterda9d4f54`.
+The exact70e4b8d1 directory/manifest below passes fresh source-reader verification from this separate
+directory (`package-current-contents.json`). No package bytes/source changes, rebuild, repeated CI,
+production modification or new VM allocation occur. Contents verification still explicitly reports
+installation_qualified=false.
+
+### Finite duplicate batch and authentication boundary
+
+All300 selected regular `.so` files are exact duplicates of retained final APK members or merged-JNI
+inputs. Allocation4090736640 bytes, one link per removed candidate, same LinuxData filesystem;366
+original/output files are separately hash-bound. Only merged_native_libs/stripped_native_libs files are
+selected, not source trees, APKs, merged-JNI recovery locators, logs or entire build directories. Four
+reviewed groups: bootstrap-cause-owner, targeted-retry-owner-resume1, field65 owner-packaging freeze and
+the main Android generated intermediates. Exact private paths and original-member mappings are in
+`cleanup-manifest.private.json`, SHA256
+6c78c9d2c80c6855782747c1609404d59a0c7325ee3af9daebf5b09bbdbeac5c.
+Prior cleanup manifests contain no selected recovery locator;10049 bounded related metadata records
+contain no exact selected-file reference. The reference scan records one ENOENT and three EACCES unit
+drop-in directories rather than treating them as absent. Effective systemd configuration of those three
+units is read separately with no selected reference; raw private configuration is not published.
+
+The pinned helper independently rechecks every candidate/original, all process descriptors/maps,
+container configurations/mount consumers and production/native IPC before deletion. Those privileged
+checks have **not run**: normal interactive sudo was opened in local Ptyxis, then exited without
+starting the helper. No password entered agent stdin/chat/source. No cleanup-intent or cleanup-result
+exists, all300 candidate identities remain, and no pending deletion process is left running.
+This is preparation, **not a completed cleanup** or claimed4090736640-byte free-space gain.
+
+One exact local command (password only in that terminal):
+
+```sh
+bash /mnt/data/fc-lab-storage-20261129/results/installed-afterda9d4f54/cleanup-local.sh
+```
+
+It verifies helper SHA2569ada8c1cd46995b0a1dedfcb260057148e6bccacbb7aefb19febdabb7efcc82c and
+the manifest pin, invokes that bounded helper through sudo in the same terminal and writes private
+intent/result/consumer/readback receipts beside it. A refusal is not an invitation to replay blindly.
+There is no queued or scheduled removal and no VM launch in that command.
+
+Final read-only measurement: LinuxData ext4 UUID555f6113-dfe5-4df8-9ce4-7ea92be8c1b3 has
+5146722304 available bytes/19019968 inodes. Gate8589934592 is still FAIL by3443212288 bytes.
+The selected allocation sum would provide a modest margin if actual deletion/free readback confirms
+it; it is not a capacity PASS in advance. `/` has6692536320 available bytes and is not a cleanup target.
+New evidence/ordinary host activity explain small changes since the5149655040-byte initial reading;
+no cleanup gain is claimed. Guest capacity/peak remain unmeasured because no new guest is started.
+
+### Preserved HA failure and prepared installed sequence
+
+Artifact15337675441/run46327357883 is independently hash/XML-read:362 tests,1 failure, no rerun.
+`test_controller_death_during_recovery_cannot_reopen_or_rewind[handoff-recovery-intent-True]`
+fails at its initial `handoff.run()` assertion (test line346), **before** installing the injected recovery
+crashpoint. That path invokes Replacement plus OWNER_HANDOFF ticket/witness/reclosure. The installed
+adapter instead invokes Initial/ApplicationSystem with SUPPORT_INITIAL_ADMISSION and
+INITIAL_SUPPORT_SAMPLED; it does not call Handoff.run/recover or Replacement.run. Shared guards are
+not bypassed. The exact underlying candidate/manual-reconciliation cause remains undetermined from
+this artifact. HA-02 stays open; this separate path does not block the independent installed scenario.
+
+New single-use private harness targets `installed-70e4b8d1-20261130`/loopback SSH22238, a fresh
+synthetic identity and the unchanged read-only clean base. No directory/disk is allocated yet.
+Fixture contract uses `notification_progress.jobs=1`, not job_count. Existing synthetic data archive
+and exact package are referenced in place; no additional full source/data copy on host is required.
+The sequence remains verify → fixture inputs → preflight → apply → preboot repeat → activation → full
+independent acceptance → postboot repeat → ordinary reboot → full independent acceptance.
+Ordinary boot is guarded by first acceptance;55/60 reader bounds and5GiB/2GiB/1GiB capacity remain.
+The harness records independent-acceptance time before diagnostic exports and preserves the primary
+failure separately from diagnostic/export failures. These are prepared checks, not installed PASS.
+
+Before/after production readbacks retain177 exact objects/3 healthy FC/174 inactive, unchanged IDs,
+configuration/mappings, StartedAt and restarts. No host/common-Docker/service restart, safe/key/B
+change or MicroTrader action. Source/component CI remains the accepted70e4b8d1 evidence below.
+**Next:** complete normal local authentication for this finite batch, verify actual free bytes, then
+execute the already-authorized new installation scenario without rebuilding unchanged software.
+
 ## 30 November successor package70e4b8d1 and remaining installation gate
 
 Preparation source: `70e4b8d1e02b793f5661180df1e66e22340d39ee`.

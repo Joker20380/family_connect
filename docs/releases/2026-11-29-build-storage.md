@@ -1,5 +1,18 @@
 # LinuxData build storage — 29 November 2026
 
+## 30 November finite follow-up afterda9d4f54 — prepared, not deleted
+
+One new finite batch identifies300 exact native-library intermediate duplicates/4090736640 allocated
+bytes in four selected Android build groups, with366 retained JNI originals/APK/output files. The prior
+completed batches are not rerun. Exact files/original-member hashes and the pinned local helper are in
+`/mnt/data/fc-lab-storage-20261129/results/installed-afterda9d4f54`; see the offline-payload report's
+authentication command. Local interactive sudo exited without starting the helper: privileged consumer
+checks, deletion and actual free-space gain are **pending**. All300 candidates remain; no deletion is
+scheduled. Final LinuxData available5146722304 bytes/19019968 inodes versus8589934592 required,
+deficit3443212288. No VM allocation, protected reservation change or production mutation occurs.
+Stop cleanup after this batch's actual capacity readback passes; the selected task then continues with
+the unchanged70e4b8d1 package's new clean-target activation and ordinary-boot acceptance.
+
 ## Completed expanded cleanup afterb09cb7d2
 
 Owner explicitly authorized proven unused build caches/intermediates/duplicates and completed disposable

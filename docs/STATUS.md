@@ -1,5 +1,25 @@
 # Текущее состояние / Current state
 
+**30 November afterda9d4f54 — finite cleanup prepared; local authentication required.**
+The exact unchanged70e4b8d1 package passes a fresh independent contents read outside checkout;
+manifest16c02fbd020b926723bc91306d9511ed43f79760ac569292d64a16d794189f00 still has
+installation_qualified=false. No rebuild or unchanged CI rerun. A finite300-file native-intermediate
+duplicate list accounts for4090736640 allocated bytes, each matching a retained APK member or merged-JNI
+original;366 retained files and all sources/results remain protected. The local Ptyxis sudo request
+finished without starting the root helper: no cleanup intent/result exists and all300 candidates remain.
+Root consumer checks and deletion are **not** claimed complete. No deferred deletion or VM is running.
+Latest LinuxData available5146722304 bytes/19019968 inodes, versus8589934592 required: deficit3443212288.
+Production readback still177/3healthy/174inactive with identical IDs/config/mappings/StartedAt/restarts.
+Saved HA artifact15337675441 fails the first legacy handoff assertion, before its injected recovery
+crashpoint; installed SUPPORT_INITIAL_ADMISSION does not call that handoff/replacement execution path.
+The361/1 HA result stays open; its underlying cause is not explained or labelled flaky.
+**Single NEXT:** run the pinned finite cleanup with normal local sudo, recheck capacity, then the prepared
+fresh clean-target70e4b8d1 activation/independent acceptance/repeat/ordinary-boot scenario. Private helpers,
+exact paths and authentication command are recorded in the offline-payload report. No new apply, boot,
+application acceptance or successful application budget exists in this preparation checkpoint.
+
+### Previous candidate checkpoint
+
 **30 November final candidate70e4b8d1 — contents PASS, installed acceptance still open.**
 The service-mode correction passes70 focused checks and actual UID1000/hardened-systemd imports on
 Ubuntu26.04.1/Python3.14.4, in separate scratch paths without starting a support writer. Relocated
