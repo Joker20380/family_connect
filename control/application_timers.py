@@ -48,6 +48,31 @@ def timer_unit(index):
             '\nOnUnitActiveSec=20\nAccuracySec=1\n[Install]\nWantedBy=fc-installed-normal.target\n')
 
 
+def diagnostic_note(errors):
+    for line in errors[:131072].splitlines():
+        if not line.startswith(b'APPLICATION_TIMER_DIAGNOSTIC '):
+            continue
+        try:
+            value = json.loads(line.split(b' ', 1)[1])
+            require(value['schema'] == 'fc-timer-observation-v1', 'APPLICATION_TIMER_DIAGNOSTIC_SCHEMA')
+            events = []
+            for event in value['events'][-8:]:
+                require(re.fullmatch(r'[a-z.-]{1,80}', event['stage']) and
+                        re.fullmatch(r'fc-[a-z0-9.-]{1,100}', event['unit']), 'APPLICATION_TIMER_DIAGNOSTIC_STAGE')
+                vector = {name: item for name, item in event['vector'].items()
+                          if name in SERVICE+TIMER and name not in ('FragmentPath', 'DropInPaths')}
+                require(all(type(item) is str and re.fullmatch(r'[A-Za-z0-9_. -]{0,128}', item)
+                            for item in vector.values()), 'APPLICATION_TIMER_DIAGNOSTIC_VECTOR')
+                timing = {name:event[name] for name in ('started','ended','remaining')}
+                require(all(type(item) in (int,float) and math.isfinite(item) and item >= 0
+                            for item in timing.values()), 'APPLICATION_TIMER_DIAGNOSTIC_TIME')
+                events.append(dict(stage=event['stage'],unit=event['unit'],vector=vector,**timing))
+            return dict(schema=value['schema'],events=events)
+        except (ValueError, KeyError, TypeError, AttributeError, OverflowError, RecursionError):
+            return None
+    return None
+
+
 def state(unit, *, deadline):
     properties = TIMER if unit.endswith('.timer') else SERVICE
     with bounded(deadline, DEADLINE):

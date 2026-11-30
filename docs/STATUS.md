@@ -6,6 +6,8 @@ oneshots are pending, not completed success; two collectors need not be idle sim
 caller deadline covers systemctl I/O, polling, normal downstream ProjectionObservation and export.
 Stable normal results and immutable automatic proof/COMPLETE are unchanged. Native/CI qualification
 and one successor package are pending; no new VM or installed acceptance is claimed.
+143 focused checks pass with4 explicit root-only skips locally; additional managed kernel transition
+cases and safe timeout diagnostic forwarding are prepared for the isolated native workflow.
 Cold archives are durably renamed to `/home/joker/.local/share/fc-historical-leaves-20261130` on root.
 Effective `/var/tmp` aging was30d without an exclusion; all five files retain hashes, inodes and modes.
 The preserved installed-f5720e5b failure has no original timer vector; later observations show a class

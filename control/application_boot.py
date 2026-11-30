@@ -21,9 +21,15 @@ PHASES = ('images', 'postgres', 'support', 'console', 'publisher', 'normal')
 def safe_diagnostic(error, errors=b'', status=None):
     errors = errors.encode() if isinstance(errors, str) else errors or b''
     codes = re.findall(rb'\b(?:PUBLISHER|APPLICATION|LAB)_[A-Z][A-Z0-9_]{1,100}\b', errors[:131072])
-    return dict(error_type=type(error).__name__, exit_status=status,
+    result = dict(error_type=type(error).__name__, exit_status=status,
                 stderr='\n'.join(code.decode() for code in codes[:16])[:2048],
                 stderr_bytes=len(errors), stderr_sha256=hashlib.sha256(errors).hexdigest())
+    if b'APPLICATION_TIMER_DIAGNOSTIC ' in errors:
+        from control.application_timers import diagnostic_note
+        observation = diagnostic_note(errors)
+        if observation is not None:
+            result['timer_observation'] = observation
+    return result
 
 
 def invoke(arguments, seconds):

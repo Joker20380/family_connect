@@ -7,6 +7,8 @@ routes, including automatic service barriers and downstream support contention. 
 and one independently verified successor package after a small capacity gate. No full VM/installation,
 cleanup or replay of the historical normal failure. Persistent archive relocation is complete;
 native/CI/package results remain pending until recorded. Keep170/150/55 and45/15/10/55/60 bounds.
+Exact installed routes and kernel timer transitions are in the initial-support workflow; preserve its
+first result and correct only a demonstrated defect. One source-bound package follows qualified CI.
 
 
 **Selected aftere06a9282 concluded with a reproduced blocker:** two exact cold archives COMPLETE;

@@ -245,6 +245,18 @@ def test_systemctl_io_uses_remaining_time_and_missing_fields_refuse(monkeypatch)
     assert 0 < seen[0] <= .2
 
 
+def test_exhausted_diagnostic_reaches_callback_without_private_fields(pairs):
+    from control.application_boot import safe_diagnostic
+    import json
+    value = dict(schema='fc-timer-observation-v1',events=[dict(stage='normal.timers',unit='fc-pair.service',
+        started=1,ended=2,remaining=0,vector=dict(pairs.values['fc-pair.service'],
+                                               FragmentPath='/private/input',secret='not-exported'))])
+    raw = b'APPLICATION_TIMER_DIAGNOSTIC '+json.dumps(value).encode()
+    result = safe_diagnostic(ValueError('APPLICATION_TIMER_OBSERVATION_DEADLINE'),raw,1)
+    assert result['timer_observation']['events'][0]['vector']['InvocationID'] == 'a'*32
+    assert '/private/input' not in json.dumps(result) and 'not-exported' not in json.dumps(result)
+
+
 @pytest.mark.parametrize('text,expected', [('3d 15min 13.460035s','260113460035'),
     ('10ms 2us','10002'), ('0','0'), ('1.000001s','1000001')])
 def test_actual_systemctl_monotonic_format(text, expected):
@@ -275,6 +287,146 @@ def test_terminal_failure_after_success_cannot_be_replaced(pairs, monkeypatch):
     with pytest.raises(ValueError, match='TERMINAL_FAILURE'):
         observer.observe(['first','second'],dict(first='0',second='0'),stage='test.failure')
     assert len(calls) == 3
+
+
+@pytest.mark.parametrize('call', ['normal','independent'])
+def test_route_exhaustion_cannot_restart_timer_budget(route, pairs, monkeypatch, call):
+    install_pair_route(route,pairs,monkeypatch)
+    save(pairs.path,running(deepcopy(pairs.values)),replace=True)
+    if call == 'normal':
+        route.driver.deadline = time.monotonic()+.2
+    else:
+        monkeypatch.setattr(route.reader,'APPLICATION_SECONDS',.2)
+    before = (route.operation/'installed-automatic-cycles.json').read_bytes()
+    began = time.monotonic()
+    with pytest.raises(ValueError,match='DEADLINE'):
+        if call == 'normal':
+            Driver.normal(route.driver,'observe',dict(phase='normal',boot='boot-a',capture_lease=None))
+        else:
+            route.reader.observe(route.contract,route.manifest,route.operation)
+    assert time.monotonic()-began < 1
+    assert before == (route.operation/'installed-automatic-cycles.json').read_bytes()
+
+
+@pytest.fixture
+def kernel_pairs():
+    if os.geteuid() != 0 or os.environ.get('FC_INITIAL_SYSTEM_FIXTURE') != '1':
+        pytest.skip('explicit isolated systemd qualification required')
+    root = Path('/run')/('fc-timer-kernel-'+uuid.uuid4().hex)
+    root.mkdir(mode=0o755)
+    script = root/'worker.py'
+    script.write_text('import os,signal,socket,sys\n'
+        'with socket.socket(socket.AF_UNIX) as channel:\n'
+        ' channel.connect(sys.argv[1])\n'
+        ' channel.sendall((sys.argv[2]+" "+os.environ["INVOCATION_ID"]).encode())\n'
+        ' action=channel.recv(32)\n'
+        ' if action==b"signal": os.kill(os.getpid(),signal.SIGTERM)\n'
+        ' sys.exit(0 if action==b"complete" else 7)\n')
+    script.chmod(0o644)
+    barrier = socket.socket(socket.AF_UNIX)
+    barrier.bind(str(root/'barrier'))
+    (root/'barrier').chmod(0o666)
+    barrier.listen(4)
+    barrier.settimeout(30)
+    names = ['fc-kernel-'+str(index)+'-'+uuid.uuid4().hex for index in range(2)]
+    pins = {}
+    connections = []
+    for index, name in enumerate(names):
+        service = ('[Service]\nType=oneshot\nUser=fc-initial-test\nGroup=fc-initial-test\n'
+            'UMask=0077\nProtectSystem=strict\nProtectHome=yes\nPrivateTmp=yes\nNoNewPrivileges=yes\n'
+            'TimeoutStartSec=25\nExecStart=/usr/bin/python3 '+str(script)+' '+str(root/'barrier')+' '+name+'\n')
+        for suffix, text in (('.service',service),('.timer',timers.timer_unit(index))):
+            path = Path('/etc/systemd/system',name+suffix)
+            assert not path.exists()
+            path.write_text(text)
+            path.chmod(0o644)
+            pins[str(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+    command('systemctl','daemon-reload')
+    def accept():
+        connection,_ = barrier.accept()
+        connection.settimeout(2)
+        name, invocation = connection.recv(128).decode().split()
+        assert name in names and len(invocation) == 32
+        connections.append(connection)
+        return name, invocation, connection
+    try:
+        yield SimpleNamespace(root=root,names=names,pins=pins,accept=accept)
+    finally:
+        for name in names:
+            subprocess.run(['systemctl','disable','--now',name+'.timer'],capture_output=True,timeout=15)
+            subprocess.run(['systemctl','stop',name+'.service'],capture_output=True,timeout=30)
+            print('KERNEL_TIMER_VECTOR '+command('systemctl','show',name+'.service','-p',','.join(timers.SERVICE)))
+            for suffix in ('.service','.timer'):
+                Path('/etc/systemd/system',name+suffix).unlink()
+        command('systemctl','daemon-reload')
+        for connection in connections:
+            connection.close()
+        barrier.close()
+
+
+@pytest.mark.parametrize('fault', ['exit','signal','timeout','disabled','interleave','overlap'])
+def test_kernel_timer_transitions(kernel_pairs, monkeypatch, fault):
+    fixture = kernel_pairs
+    name = fixture.names[0]
+    command('systemctl','enable','--now',name+'.timer')
+    held_name, invocation, connection = fixture.accept()
+    assert held_name == name
+    observer = timers.TimerObservation(time.monotonic()+30,fixture.pins,expected_boot=timers.boot())
+    assert observer.pair(name,'0','native.held') is None
+    connection.sendall(b'complete')
+    completed = observer.observe([name],{name:'0'},stage='native.first')
+    start = completed[name]['service']['ExecMainStartTimestampMonotonic']
+    observer = timers.TimerObservation(time.monotonic()+55,fixture.pins,expected_boot=timers.boot())
+    if fault == 'disabled':
+        command('systemctl','disable',name+'.timer')
+        with pytest.raises(ValueError,match='APPLICATION_TIMER_DISABLED'):
+            observer.observe([name],{name:'0'},stage='native.disabled')
+    elif fault == 'interleave':
+        original = timers.state
+        changed = []
+        pending = []
+        def sample(unit, **kwargs):
+            if unit == name+'.timer' and not changed:
+                current, next_id, channel = fixture.accept()
+                assert current == name and next_id != invocation
+                changed.append(next_id)
+                pending.append(channel)
+            return original(unit,**kwargs)
+        monkeypatch.setattr(timers,'state',sample)
+        assert observer.pair(name,start,'native.interleave') is None
+        assert changed and observer.events[0]['vector']['InvocationID'] == invocation
+        assert observer.events[2]['vector']['InvocationID'] == changed[0]
+        pending[0].sendall(b'complete')
+        assert observer.observe([name],{name:start},stage='native.new')[name]['service']['InvocationID'] == changed[0]
+    elif fault == 'overlap':
+        second = fixture.names[1]
+        command('systemctl','enable','--now',second+'.timer')
+        current, next_id, second_channel = fixture.accept()
+        assert current == second
+        original = observer.pair
+        latched = []
+        def sample(unit, previous, stage):
+            value = original(unit,previous,stage)
+            if unit == name and value is not None and not latched:
+                latched.append(value)
+                current, next_id, channel = fixture.accept()
+                assert current == name and next_id != invocation
+                second_channel.sendall(b'complete')
+            return value
+        monkeypatch.setattr(observer,'pair',sample)
+        result = observer.observe([name,second],{name:'0',second:'0'},stage='native.overlap')
+        assert set(result) == {name,second} and latched
+        assert timers.state(name+'.service',deadline=observer.deadline)['ActiveState'] == 'activating'
+    else:
+        current, next_id, channel = fixture.accept()
+        assert current == name and next_id != invocation
+        assert observer.pair(name,start,'native.next') is None
+        if fault != 'timeout':
+            channel.sendall(b'signal' if fault == 'signal' else b'fail')
+        with pytest.raises(ValueError,match='TERMINAL_FAILURE|EXIT_FAILURE'):
+            observer.observe([name],{name:'0'},stage='native.failure-after-success')
+    observation(dict(case='kernel-timer-'+fault,events=list(observer.events)[-6:],
+        full_installation_accepted=False,successful_previous_invocation=invocation))
 
 
 @pytest.mark.parametrize('call', ['normal','independent','nonzero','deadline'])

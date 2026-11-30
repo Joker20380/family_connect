@@ -34,6 +34,16 @@ assert the smaller original remaining budget while retaining the same TimeoutExp
 logs are preserved privately. Real automatic collector and exact normal/independent route qualification,
 mandatory CI and one successor package remain pending. No complete installation is claimed.
 
+Qualification also includes an isolated kernel/systemd timer fixture with the real service UID,
+oneshot25s timeout and unchanged1/6/20/1 cadence. Socket barriers force invocation changes between
+reads, overlapping collectors, nonzero/signal/timeout after a successful invocation and disabled timer
+refusal. The installed route fixtures use actual restricted-SSH collectors/support worker, while only
+unrelated Docker/PG/web boundaries are substituted. Both routes combine timer transition and a second
+automatic projection-lock contention in the original deadline. Exhaustion through both exact routes
+is checked separately. Callback diagnostics retain a whitelisted bounded vector note if an exhausted
+child cannot export a record; private paths/unknown fields are removed. These additions require new
+exact-source CI, not a rerun of the old f5720e5b workflows.
+
 
 ## 30 November aftere06a9282 — archival complete, one installed normal-observation refusal
 
