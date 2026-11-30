@@ -35,13 +35,20 @@ def observe(contract_path, manifest_path, operation):
     start = time.monotonic()
     deadline = start+APPLICATION_SECONDS
     observer = ProjectionObservation(deadline)
+    error = None
     try:
         result = _observe(contract_path, manifest_path, operation, start, deadline, observer)
+    except BaseException as caught:
+        error = caught
+        raise
     finally:
         try:
-            observer.persist(operation)
-        except Exception:
-            print('APPLICATION_READER_OBSERVATION_EXPORT_FAILED', file=sys.stderr)
+            with bounded(deadline, 'READER_APPLICATION_DEADLINE'):
+                observer.persist(operation)
+        except BaseException:
+            if error is None:
+                raise
+            error.add_note('APPLICATION_READER_OBSERVATION_EXPORT_FAILED '+json.dumps(observer.events))
     remaining(deadline, 1, 'READER_APPLICATION_DEADLINE')
     return result
 

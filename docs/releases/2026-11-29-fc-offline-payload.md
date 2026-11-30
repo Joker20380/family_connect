@@ -10,6 +10,9 @@ owner/type/symlink/I/O/changed-lock failures keep their own causes. FD/path/pare
 through acquisition and release. Nested bounded contexts preserve the earlier SIGALRM. Late success
 is refused. Separate bounded diagnostic records include stage, original deadline/remaining time,
 lock dev/inode, contention and outcome; no guessed historical holder or secret contents.
+Diagnostic export is also bounded by the same deadline; on primary failure its bounded event notes
+survive an export refusal without exposing the export exception's private contents or masking the
+primary exception. A successful observation cannot return PASS after a slow export consumes its budget.
 
 After acquiring the exclusive lock, epoch/checkpoint, projection/feed files and SQLite state are read
 again. Final support readback rechecks selection, boot/process/authority/mailbox, plan/request, and
@@ -24,6 +27,16 @@ and accepted worker classes. This is explicitly not installed application accept
 root/systemd test uses a timer-triggered actual restricted-SSH collector and socket barrier before
 publication, real guarded support UID and service hardening. CI/native results are pending at this
 source checkpoint; no unsupported PASS is inferred from local route tests.
+
+First source1fa7cab0 native run46432246230 retains130 PASS/1 fixture failure, artifact15386070853
+SHA2560389902bf56cf01badab7aee8e369fb934939706bd3163c334e70273a5e46ff3. The new case incorrectly
+assumed two immediate notification_cursor IPC calls would ingest the periodic subscription feed;
+subscription-cursor was absent before the barrier began. The accepted worker ingests feed on its
+periodic path. The corrected native case joins the existing proven automatic cursor1/job1 stage,
+then synchronizes the next actual bindings collector via a socket barrier; it does not stop/change
+timers, alter the worker, or choose a favorable observer phase. The finite35s barrier setup allows
+the existing20s timer cadence; it is not an extension of the observer deadline. Exact successor
+qualification remains pending. Local setup/import refusals and the native artifact remain private.
 
 Small-fixture storage check: LinuxData UUID/ext4 confirmed,3532791808 free bytes;64MiB working allowance
 +2147483648 preparation reserve passes. No VM allocation, host sudo mutation, cleanup, old package

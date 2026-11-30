@@ -16,40 +16,28 @@ from scripts.control_ha_initial_notifications import CONTRACT, CURSOR, PREFIX
 from tests.test_initial_support_system import target, observation
 
 
-def test_native_automatic_collector_contends_with_explicit_observer(installed_source, monkeypatch):
+def observe_automatic_contention(controller, backend, config, root, plan, name, accepted):
     import fcntl
     import socket
     from scripts.control_ha_initial import serialized
     from scripts.control_ha_initial_observer import ProjectionObservation
 
-    controller,backend,config,root,gate = installed_source
-    plan = controller.prepare(config,uuid.uuid4().hex)
-    accepted = backend.start_admission(plan['operation'])
     process = backend.process(plan)
-    for index in range(2):
-        backend.refresh_feed(plan['operation'])
-        assert backend.ready(plan,process)
     before = backend.store(config,quiescent=False)
     assert before['notifications'][CURSOR]['position'] == 1
     assert len([name for name in before['notifications'] if name.startswith(PREFIX)]) == 1
     complete = Path(plan['root'],'complete.json').read_bytes()
     original_inputs = plan['inputs']
     barrier_path = root/'observer.sock'
-    name = 'fc-initial-observer-'+plan['operation']
     barrier = socket.socket(socket.AF_UNIX)
-    barrier.settimeout(10)
+    barrier.settimeout(35)
     barrier.bind(str(barrier_path))
     barrier.listen(1)
+    original_fixture = (root/'fixture.json').read_bytes()
     try:
-        fixture = json.loads((root/'fixture.json').read_bytes())
+        fixture = json.loads(original_fixture)
         fixture['observer_barrier'] = str(barrier_path)
         (root/'fixture.json').write_text(json.dumps(fixture))
-        Path('/run/systemd/system',name+'.service').write_text(
-            collector_unit(config,controller.registry,root/'config.json','bindings',fixture=True))
-        Path('/run/systemd/system',name+'.timer').write_text(
-            '[Timer]\nOnActiveSec=1\nOnUnitActiveSec=20\nAccuracySec=1\n')
-        command('systemctl','daemon-reload')
-        command('systemctl','start',name+'.timer')
         connection,_ = barrier.accept()
         connection.settimeout(5)
         with connection:
@@ -76,7 +64,7 @@ def test_native_automatic_collector_contends_with_explicit_observer(installed_so
                     raise
 
             observer = ProjectionObservation(time.monotonic()+15)
-            with monkeypatch.context() as patch:
+            with pytest.MonkeyPatch.context() as patch:
                 patch.setattr(fcntl,'flock',synchronize)
                 result = backend.observe(plan,read(Path(plan['root'])/'request.json'),
                                          observer=observer,stage='native.support')
@@ -101,16 +89,14 @@ def test_native_automatic_collector_contends_with_explicit_observer(installed_so
         source = backend.source(plan)
         assert (source.root/'feed-floor.json').exists()
         assert list(source.root.glob('observation-*.json')) and list(source.root.glob('feed-observation-*.json'))
-        assert controller.run(plan['operation']) == accepted
+        assert backend.observe(plan,read(Path(plan['root'])/'request.json'),
+                               observer=observer,stage='native.repeat') == accepted['observed']
         observation(dict(case='automatic-projection-observer-contention',operation=plan['operation'],
             automatic_cycle=state,process=process,events=observer.events,mutation_refused=True,
             durable_jobs=1,complete_preserved=True,full_installation_accepted=False))
     finally:
+        (root/'fixture.json').write_bytes(original_fixture)
         barrier.close()
-        subprocess.run(['systemctl','stop',name+'.timer',name+'.service'],capture_output=True,timeout=30)
-        for extension in ('.timer','.service'):
-            Path('/run/systemd/system',name+extension).unlink(missing_ok=True)
-        command('systemctl','daemon-reload')
 
 
 def command(*arguments):
@@ -220,6 +206,7 @@ def test_native_installed_first_bindings_ipc_feed_automatic_cycles_and_repeat(in
         observation(dict(case='installed-initial-feed',operation=plan['operation'],process=process,
                          stable_complete_sha256=hashlib.sha256(complete).hexdigest(),automatic_cycles=cycles,
                          durable_jobs=1,cursor=1,recipient_delivery_qualified=False,full_installation_accepted=False))
+        observe_automatic_contention(controller,backend,config,root,plan,names[0],accepted)
     finally:
         for name in names:
             diagnostic = subprocess.run(['journalctl','-u',name+'.service','--no-pager','-o','cat','-n','30'],

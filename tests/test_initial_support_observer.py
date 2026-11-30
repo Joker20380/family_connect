@@ -478,3 +478,30 @@ def test_installed_route_does_not_reset_deadline_at_final_lock(route, monkeypatc
     assert time.monotonic()-start < 1.5
     with serialized(route.source.base):
         pass
+
+
+def test_observer_export_uses_remaining_application_deadline(route, monkeypatch):
+    monkeypatch.setattr(route.reader, 'APPLICATION_SECONDS', .15)
+    monkeypatch.setattr(ProjectionObservation, 'persist', lambda *args: signal.pause())
+    started = time.monotonic()
+    with pytest.raises(ValueError, match='^READER_APPLICATION_DEADLINE$'):
+        route.reader.observe(route.contract, route.manifest, route.operation)
+    assert time.monotonic()-started < .8
+
+
+def test_failed_export_keeps_primary_refusal_and_bounded_safe_diagnostics(route, monkeypatch):
+    def refuse(*args, **kwargs):
+        raise ValueError('PRIMARY_APPLICATION_REFUSAL')
+
+    def fail(*args):
+        raise OSError('private diagnostic must not be exported')
+
+    monkeypatch.setattr(route.driver, 'pages', refuse)
+    monkeypatch.setattr(ProjectionObservation, 'persist', fail)
+    with pytest.raises(ValueError, match='PRIMARY_APPLICATION_REFUSAL') as error:
+        route.reader.observe(route.contract, route.manifest, route.operation)
+    note, = error.value.__notes__
+    assert note.startswith('APPLICATION_READER_OBSERVATION_EXPORT_FAILED ')
+    assert len(note) < 16384 and 'private diagnostic' not in note
+    events = json.loads(note.split(' ', 1)[1])
+    assert len(events) == 3 and all(event['lock_identity'] for event in events)

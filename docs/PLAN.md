@@ -10,6 +10,9 @@ No full installation, VM, cleanup or failed-operation replay is authorized in th
 Completion gate: managed contention/release/exhaustion, fresh state and interval bindings, preserved
 history/business state and mutation guards, root/systemd collector case, applicable CI and explicit
 component/package evidence. Source mocks are route plumbing tests, not installed acceptance.
+Diagnostic export also uses the same deadline and preserves the primary error if export fails.
+First native barrier fixture refusal is retained; its precondition now uses observed automatic feed
+progress rather than assuming notification_cursor drives periodic ingest. Qualify this exact successor.
 
 ### Previous installed attempt and following full-scenario gate
 
