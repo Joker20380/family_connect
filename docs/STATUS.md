@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+**30 November aftere06a9282 — two exact historical leaves cold-archived; installation next in this task.**
+Owner-authorized203/EXEC6083d91b and control-EACCEScf86a711 leaves are fully streamed into private
+lossless archives on root; independently decompressed length/SHA256, metadata, backing and retained
+receipts verify before deleting only the original leaf files.10737627136 allocated bytes released
+on LinuxData; archives allocate1534869504 bytes on root. After archival: root5192245248 available,
+LinuxData13565841408. Both2GiB reserves remain.149 known QCOW headers and privileged process/mount/
+configured-launch census find no child/active consumers. Historical outcomes are unchanged; archived
+leaves require fresh capacity, exact restoration and5GiB keep-size reservation before authorized use.
+This is same-NVMe cold storage, not independent backup. Details: build-storage report.
+Selected continuation: one fresh clean target using unchanged f5720e5b/manifestffdaa4c9; current
+trusted contents verification passes, prior successful CI reused. No installation result yet.
+
 **30 November — bounded projection observer component and one successor package qualified; no installation.**
 Component source e080b4a191ca3dd4032c123cd9a89b18d11e4cd0 and test-only successor
 f5720e5b2a0b08a83d69773c493ce6f13b27aa15 have identical runtime bytes. The explicit observer opt-in

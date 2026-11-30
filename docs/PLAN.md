@@ -2,6 +2,15 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Selected aftere06a9282:** addressed cold archival COMPLETE; continue one new f5720e5b installed
+scenario after fresh8589934592-byte capacity PASS. Verify → separate synthetic existing inputs →
+preflight/apply/preboot repeat → activation/independent acceptance → postboot repeat → ordinary
+reboot/independent acceptance. Do not reuse failed targets or rerun qualified component CI.
+Only the two explicitly authorized leaf reservations have transitioned to cold archival; all other
+protected disks/backings/AVD remain deployed. Root5192245248 and LinuxData13565841408 available after
+archival, measured separately with2GiB reserves. No general cleanup or second VM is authorized here.
+Component task below remains COMPLETE; installed acceptance is still pending, not inferred from it.
+
 **Selected component task COMPLETE:** explicit bounded independent-observer projection locking.
 e080b4a1 runtime/test-successor f5720e5b retains five acquisitions and diagnostic export within one
 absolute55s deadline;45/15/10/55/60 bounds and fail-fast controllers are unchanged.180 focused PASS;

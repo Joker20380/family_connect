@@ -1,5 +1,16 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+## 30 November aftere06a9282 — addressed archive complete, new installation pending
+
+Two owner-selected historical leaves are now byte-recoverable cold archives on root, not discarded
+failure evidence. Original receipts/backings remain; see build-storage report for exact bindings and
+restore conditions. LinuxData13565841408/root5192245248 available after archival. Unchanged f5720e5b
+package/manifestffdaa4c983506f3ea1e5a73a904a646eac0ba6973f16191dda9f7003613f4a00 passes fresh trusted
+contents verification. Four qualified successful CI runs are reused, not rerun; no rebuild/copy.
+One fresh clean-target scenario is selected next after actual capacity PASS. Installation acceptance
+is pending; prior INITIAL_CONTROLLER_BUSY attempt, eight COMPLETEs and its deployed reservation remain
+unchanged. A new successful result, if obtained, will have a separate receipt, not edit old contents.
+
 ## 30 November explicit projection observer correction — component and package qualified
 
 After45995e76, the installed independent reader explicitly passes one ProjectionObservation with its

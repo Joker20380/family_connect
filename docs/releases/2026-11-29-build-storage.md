@@ -1,5 +1,57 @@
 # LinuxData build storage — 29 November 2026
 
+## 30 November addressed cold archival aftere06a9282
+
+The owner explicitly replaces permanent deployed-reservation retention for **two exact leaves only**.
+Both full byte streams survive in private `/var/tmp/fc-historical-leaves-20261130` on root ext4
+UUIDf1f88f12-a7a4-4e56-a6b1-585ba5aefbec, not a LinuxData symlink. This is the same NVMe, not independent
+custody or machine-loss backup. Existing clean backing and all original attempt receipts stay in place.
+
+| Historical leaf | Original EOF / allocated bytes | Archive / allocated bytes | Restored SHA256 |
+| --- | ---: | ---: | --- |
+|operations/installed-a80003ad/candidate.qcow2;203/EXEC|1820983296 /5368832000|leaf-a.tar.zst /772829184|6083d91bc77178557c6425e9fa139b004ce3e130b86d9e0a2fed267c86cc01cb|
+|operations/installed-70e4b8d1-20261130/candidate.qcow2;control EACCES|1773207552 /5368795136|leaf-b.tar.zst /762040320|cf86a71112dfb6af58e0ff386979aab7908bc1e9efb9cd901ab601ccd298cea6|
+
+Original paths are under `/mnt/data/fc-lab-storage-20261129`. Compressed lengths772802816/762007195;
+archive SHA256add2fb45232a73faad25724f9b2373b1e0da6476631037a624d3482ea576d21e and
+bd536e29aed54a1c5d49f9f721ebe4a11a311b732e192ac2d46435885863f7fa. Each archive contains the exact
+candidate.qcow2 plus private metadata with original path, length/hash, mode/uid/gid/nanosecond times,
+xattrs, chain, required5368709120-byte reservation and retained-evidence hashes. Separate relocation
+records exist beside archives and in original attempt directories; no old receipt is rewritten.
+
+Fresh hashes/EOF/allocation and read-only qemu-img checks match.149 QCOW headers from the prior full
+inventory, image siblings and bounded known FC lab roots show no children referencing either leaf.
+Privileged process FD/mapping/mount census, configured launch references and all177 container mount
+mappings show no consumer. This is the scoped known-image census, not a new scan of the entire disk.
+Each source is unchanged before/after streaming; backing hash7b90593f and original evidence recheck.
+Only after fsync and independent full decompression/length/SHA verification is each leaf unlinked.
+No convert/rebase/repair/punch-hole/guest cleanup, directory deletion or reservation change to other
+images occurs. INITIAL_CONTROLLER_BUSY target and accepted references remain deployed unchanged.
+
+Budget assumes **no compression saving**:3594190848 full member bytes +67108864 overhead +2147483648
+root reserve =5808783360 required, versus6603137024 available. LinuxData2830057472 separately retains
+its2GiB reserve. Small disposable fixture proves exact restore and16MiB keep-size allocation past EOF;
+its first probe exposes fallocate updating mtime, so restore explicitly reapplies archived timestamps
+after reservation. Corrected fixture passes and only its disposable files are removed.
+
+| Filesystem | Available before bytes | After archival bytes | Net change |
+| --- | ---: | ---: | ---: |
+|root /|6603137024|5192245248|-1410891776|
+|LinuxData /mnt/data|2830057472|13565841408|10735783936|
+
+Released leaf allocation totals10737627136; retained archives allocate1534869504 on root. These are
+not deletion of historical guest contents. Net df includes concurrent normal host writes; it is not
+identical to the allocation sums. Root/data final free inodes8710209/19028446. Both reserves remain.
+
+Restore is **not immediate launch**: fresh capacity PASS, exclusive recreation of original absolute
+path from member, length/hash verification, uid/gid/mode/xattr restoration,5GiB keep-size fallocate,
+reapply timestamps, recheck EOF/hash/allocation and read-only QCOW/chain. Required absolute backing:
+`/home/joker/.cache/fc-cold-vm-20261128/base.img`, SHA256
+7b90593f5532b49b7e3fe3d2743f0d1f0d822e5b07cebcd8e00c0df8069ecab9. Physical inode/block identity
+is not promised. A separately authorized diagnostic scenario is needed; old failures never become PASS.
+Private evidence: `results/cold-archive-install-aftere06a9282` under the FC lab root. Next within this
+task is the authorized one new installation, after fresh8589934592-byte gate; no general cleanup.
+
 ## 30 November installed attempt allocation after completed cleanup
 
 No further audit/cleanup is performed after65fb852a. One authorized clean-target installation attempt
