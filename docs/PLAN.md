@@ -2,20 +2,21 @@
 
 ## Current engineering priority / Текущий critical path
 
-**Selected after556053d2:** finish bounded timer/service component qualification on both real observer
-routes, including automatic service barriers and downstream support contention. Then exact-source CI
-and one independently verified successor package after a small capacity gate. No full VM/installation,
-cleanup or replay of the historical normal failure. Persistent archive relocation is complete;
-native/CI/package results remain pending until recorded. Keep170/150/55 and45/15/10/55/60 bounds.
-Exact installed routes and kernel timer transitions are in the initial-support workflow; preserve its
-first result and correct only a demonstrated defect. One source-bound package follows qualified CI.
-Initial native163 cases PASS on da516c0d. Expanded exact-source CI uses separate core/kernel/application
-jobs, not a longer job timeout; actual normal Transition.step COMPLETE stability is checked explicitly.
-Resolve the reproduced overlap-fixture arrival-order assumption, then independently verify the new
-native artifacts and assemble once. Do not hide the original37-case kernel result or retry it unchanged.
-Native174-case qualification is now independently PASS on36d2816e. Preserve Linux46468434821's
-virtual-clock refusal and qualify the module-local clock correction in applicable CI. Do not repeat
-unchanged successful native jobs; their runtime and timer-test bytes remain pinned to36d2816e.
+**Selected after556053d2 COMPLETE — component scope only.** Shared timer/service observation qualifies
+both exact normal/independent routes, including real automatic collectors, projection contention,
+original deadlines and stable COMPLETE/automatic proof. Native174 PASS/0 skip on36d2816e; unchanged
+runtime/native tests are bound to package source d5c3e4cc.205 local PASS/10 root-only skips; applicable
+phase0/Linux/readiness on d5c3e4cc SUCCESS/attempt1. Preserve initial refusals and15min cancellation;
+matrix partitioning did not raise job, application, collector or timer budgets.
+One relocated successor package, manifest76533d54, independently verifies contents/source/dependencies/
+modes. installation_qualified=false. Durable same-filesystem archive relocation is also complete.
+**Single NEXT:** address fresh installation capacity deficit1015726080 bytes on LinuxData, then select
+one new clean-target installed scenario using the unchanged qualified package. Indexed available
+7574208512 versus8589934592 required; root5138300928 is separate. Recheck immediately before allocation.
+This checkpoint does not authorize automatic cleanup, another archive or a new VM in this iteration.
+Installed activation, postboot repeat and ordinary boot remain open; failed f5720e5b target/history/
+reservation, main, production and other protected data remain unchanged. Full HA-02/onboarding remain
+separate. Detailed bindings and first-failure records are in the offline-payload report.
 
 
 **Selected aftere06a9282 concluded with a reproduced blocker:** two exact cold archives COMPLETE;

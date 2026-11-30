@@ -1,6 +1,95 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
-## 30 November after556053d2 — coherent timer/service observer qualification in progress
+## 30 November after556053d2 — coherent timer/service component and successor contents PASS
+
+### Final source, native and CI bindings
+
+Component runtime source **3b1d17070a6afa866c1bf8a4216d1380e79fbe66** is unchanged in native-qualified
+test successor **36d2816e87149c2e306fe34381e120778ce49c76** and package/test successor
+**d5c3e4cc16db261e00caf81964f39a1a11f83b99**. The latter only scopes a virtual-clock test fixture;
+git comparison of control/scripts, all initial-support tests and their workflow is empty against36d2816e.
+No already-successful unchanged native workflow was rerun.205 focused tests PASS locally with10
+explicit root/systemd-only skips; delivery/control permission regressions include umask0077.
+
+| Qualification | Source | Run / attempt | Result |
+| --- | --- | --- | --- |
+|Initial support + timer kernel + exact application routes|36d2816e|46468434856 /1|174 PASS,0 skip;35 root/systemd|
+|phase0, including required fixture contexts and failover|d5c3e4cc|46472501280 /1|SUCCESS|
+|Linux control preview|d5c3e4cc|46472501457 /1|SUCCESS|
+|Readiness contract|d5c3e4cc|46472501195 /1|SUCCESS|
+
+Native artifacts are independently downloaded, hashed and parsed, including XML with unique testcase
+identities and exact source/suite receipts: core15401778772 (133 PASS), timer-kernel15402476433 (37 PASS),
+timer-application15401459207 (4 PASS). Corresponding archive SHA256 values:
+`59a1939eb8d54dc58e789e4ab2963df00114af9082ef1e1edaa96abae629a4fc`,
+`e53e8b12e45f02dd3f72b98acca2d643c470e4876c7176593271fa3ca44e366a`,
+`32d232a47d663bd6d319221ba7c745da7ee754e61f7b9f6f7f4751434a5f74c7`.
+Linux full-suite artifact15405745715, SHA256fa3ca0b3d8be858bfdb96539d489046657a3e025c2a47c82244f5b4da07d620b,
+independently reports exact source, coverage_pass=true and no failed/error IDs. Private evidence root:
+`/mnt/data/fc-lab-storage-20261129/results/timer-observer-after556053d2`.
+
+### Managed observation results and scope
+
+Both real Driver.normal and application_installed_readback.observe paths PASS after an actual
+timer-triggered collector blocks at an explicit socket barrier, then finishes. Their later support
+readback also encounters a different actual automatic publication holding projection flock. All
+observed deadlines match the original caller; neither timers nor callbacks are restarted to get PASS.
+Service UID/GID, strict filesystem hardening, NoNewPrivileges and25s oneshot timeout are checked.
+Normal Transition.step COMPLETE, support COMPLETE, installed-automatic-cycles.json, existing business
+proof and worker identity/restart count remain unchanged on repeat; cursor1/job1 remains unique.
+Projection/feed observations and rollback floors are still permitted service-side acceptance effects.
+
+| Controlled case | Observed result |
+| --- | --- |
+|Running collector with old success fields|Pending until actual completion, not early PASS|
+|New invocation between reads|Torn bracket rejected; coherent new invocation read independently|
+|Two overlapping automatic collectors|Successes latched independently; no simultaneous idle requirement|
+|Unending/torn/no-new-run observation|Original deadline refusal, no late PASS or renewed budget|
+|Nonzero exit, signal, actual25s timeout after success|Specific terminal/exit refusal retained|
+|Disabled/masked/missing/bad source/link/boot/missing property|Concrete refusal, no retry masking|
+|Normal repeat and combined timer/projection contention|Stable COMPLETE, same process, cursor1/job1|
+|Diagnostic export after exhaustion|Bounded safe vector note preserves primary error|
+
+Native qualification uses isolated Ubuntu24.04 systemd runners, not the laptop's production services.
+Docker/PG/web in the exact-route fixture are declared adapters; this is not Ubuntu26.04 clean-target
+installation acceptance. The previous f5720e5b target, failed.json, six COMPLETEs, anchors, disk and
+5368721408-byte allocation are untouched. Its original timer/service vector was not recorded; no
+controlled reproduction identifies that historical vector or holder.
+
+### One successor directory package
+
+Path: `/mnt/data/fc-lab-storage-20261129/results/timer-observer-after556053d2/relocated-installed-d5c3e4cc`.
+Manifest SHA256: **76533d54eb6eaf51c698d476da50b35b64fb61df096c55922e0021b9690ee875**.
+2795 regular files,601611747 regular bytes including manifest;609189888 allocated bytes including
+directories. One assembly only, followed by a same-filesystem rename; no second full staging tree.
+Both relocated reader and independently git-pinned reader run from `/tmp` outside checkout and verify
+contents, identities, source, native/Python/OCI dependencies, links and modes. Both retain
+**installation_qualified=false**. Assembly explicitly uses delivery umask0022; unchanged installer
+delivery/control tests also qualify restrictive umask0077. No permissions of historical targets change.
+
+Only components/initial.tar differs from the previous package's member table. A separate streamed git
+archive of d5c3e4cc matches its bytes, SHA256
+6649e88cb17ec6382819de91580e71e0aa56ddfc18b02b4b727e4d18ec312b33. Existing three exact FC image closures,
+Python3.14.4/runtime dependencies, accepted dd50f537 application archive and support archive621009b8
+remain pinned. INSTALL.txt supplies verify/preflight/apply commands and the explicit existing-input,
+Ubuntu26.04.1 amd64 contract; apply arms a later authorized boot, not installation acceptance here.
+The old f5720e5b package/manifest and historical contents/acceptance records remain unchanged.
+
+Small assembly gate:8183873536 available >=3036676096 required (805306368 package ceiling,
+2147483648 reserve,83886080 ancillary). Existing materials read in place.189 samples at nominal0.25s
+observe root minimum5134401536 /LinuxData7574241280 during46.852s assembly+verification. This is sampling,
+not continuous peak measurement. Indexed afterward: root5138300928 /LinuxData7574208512, inode
+availability8710056 /19025067. Next8589934592 installation gate has **1015726080-byte deficit**;
+root capacity is not added to LinuxData, and its2GiB reserve remains. No new allocation/VM/cleanup follows.
+
+Cold archives are permanently located at `/home/joker/.local/share/fc-historical-leaves-20261130`
+by same-root-filesystem rename. Original sealed records/hashes survive with a new durable locator;
+see build-storage report. This is not independent custody. Production/main/public B were not changed;
+no fresh177/3healthy/174 production certification is claimed. Installed activation, postboot repeat,
+ordinary reboot, full HA-02 and onboarding remain open. NEXT is the exact capacity gap then a separately
+selected fresh installed scenario, not another run of this failed operation.
+
+### Retained first results and corrections
 
 36d2816e native run46468434856 is SUCCESS/attempt1:174 PASS,0 skip,35 root/systemd cases.
 All three artifacts are independently read and bound to source; both exact routes preserve COMPLETE,
@@ -10,8 +99,8 @@ virtual clock47673 rather than55. Its fixture patched the singleton time module 
 A controlled unrelated thread reproduces advancement55→47673; this proves the interference class,
 not the identity of the historical thread. The test-only fix supplies module-local clock objects and
 explicitly verifies unrelated-thread isolation.61 focused tests pass with10 root-only skips; runtime
-is unchanged. No retry-to-green or runtime deadline increase is used. Package construction awaits
-applicable CI for this fixture correction; unchanged successful native evidence is retained.
+is unchanged. No retry-to-green or runtime deadline increase is used. The final applicable CI and
+single-package results above supersede the pending state, not the original failure outcome.
 
 The installed normal callback and independent reader share `application_timers.TimerObservation`.
 It brackets service/timer/service/timer reads and accepts a completed invocation only with unchanged
@@ -27,7 +116,7 @@ of timers only during apply, not manual collector starts from observe.
 Actual host systemd readback shows formatted LastTriggerUSecMonotonic (for example days/minutes/seconds),
 and InactiveExitTimestampMonotonic can follow ExecMainStartTimestampMonotonic. Both are handled explicitly;
 the two timestamps are not incorrectly required to have the reverse order. CI native systemd validation
-is still pending for this source. No target OS installation is asserted from a host/CI component test.
+now passes for this component. No target OS installation is asserted from a host/CI component test.
 
 Normal retains170s and its automatic-progress loop is capped by min(callback deadline,now+150s).
 The parent sends its original absolute callback deadline to the child; systemctl has at most10s and
@@ -43,7 +132,7 @@ Focused first refusal was fixture permissions under local group-write umask, not
 test pinned files now explicitly use0644. Existing callback tests expecting exactly1s were adapted to
 assert the smaller original remaining budget while retaining the same TimeoutExpired instance. Original
 logs are preserved privately. Real automatic collector and exact normal/independent route qualification,
-mandatory CI and one successor package remain pending. No complete installation is claimed.
+applicable CI and one successor package are now complete. No complete installation is claimed.
 
 Qualification also includes an isolated kernel/systemd timer fixture with the real service UID,
 oneshot25s timeout and unchanged1/6/20/1 cadence. Socket barriers force invocation changes between
@@ -52,8 +141,8 @@ refusal. The installed route fixtures use actual restricted-SSH collectors/suppo
 unrelated Docker/PG/web boundaries are substituted. Both routes combine timer transition and a second
 automatic projection-lock contention in the original deadline. Exhaustion through both exact routes
 is checked separately. Callback diagnostics retain a whitelisted bounded vector note if an exhausted
-child cannot export a record; private paths/unknown fields are removed. These additions require new
-exact-source CI, not a rerun of the old f5720e5b workflows.
+child cannot export a record; private paths/unknown fields are removed. These additions received new
+source-bound CI, not a rerun of the old f5720e5b workflows.
 
 First native run46462793084 on da516c0d is **163 PASS/0 skip**, artifact15400243361
 SHA2569008d6fac0c0619ece69425984f7e68f3b8403994726f2a903b3983324cf284e. Both actual installed
@@ -61,8 +150,9 @@ observation routes pass a real automatic collector transition followed by anothe
 contention, with one unchanged deadline. Native nonzero-after-success and0.3s exhaustion refuse as
 intended. This job finished near its15min ceiling (per-case fixture setup/teardown is substantial),
 so the expanded matrix is partitioned into core, timer-kernel and timer-application jobs. Each retains
-the existing15min limit; no collector or application timeout is raised. Final qualification is pending
-on the partitioned source. The normal fixture additionally uses actual Transition.step for completion
+the existing15min limit; no collector or application timeout is raised. Expanded b2d28f36 run46464148596
+was CANCELLED with the explicit annotation "The job has exceeded the maximum execution time of15m0s";
+it is not PASS. Partitioned source36d2816e qualifies as above. The normal fixture uses Transition.step for completion
 and repeated observe, substituting only unrelated cold-runtime guard inputs. Observation records pin
 their operation and immutable original automatic-proof hash; historical completion bytes stay stable.
 

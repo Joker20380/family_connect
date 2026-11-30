@@ -17,6 +17,28 @@ additional archive, reservation reduction or new full archive copy. This same-NV
 payload allocation and is not independent custody. Future restoration still requires its own capacity
 PASS and authorized diagnostic scenario. Current installed-f5720e5b refusal is preserved untouched.
 
+### Same iteration: one timer-observer successor, no cleanup or VM
+
+Package `results/timer-observer-after556053d2/relocated-installed-d5c3e4cc` under the lab root:
+manifest76533d54eb6eaf51c698d476da50b35b64fb61df096c55922e0021b9690ee875,
+601611747 regular bytes including manifest /609189888 allocated. Existing capsules/backings were read
+in place; assembly was followed by same-filesystem rename and two independent readers, not a second
+full package copy. The previous package and all protected deployed VM reservations remain unchanged.
+
+| Filesystem | Iteration entry available | Indexed after package/evidence | Available inodes afterward |
+| --- | ---: | ---: | ---: |
+|root ext4|5178241024|5138300928|8710056|
+|LinuxData ext4|8192860160|7574208512|19025067|
+
+These are filesystem observations, not a claim that every concurrent byte change belongs to this task.
+The same-root archive rename frees no payload bytes. No garbage removal was performed. Immediately
+before assembly LinuxData8183873536 passes the3036676096-byte small gate.189 nominal0.25s samples during
+46.852s assembly/verification observe minima root5134401536 /LinuxData7574241280; not continuous peaks.
+Both2GiB reserves remain. Next full installation8589934592-byte gate is **1015726080 bytes short** at
+the indexed readback. It includes its own5GiB reservation,2GiB reserve and1GiB allowance once; root
+free space is not added. The earlier397070336-byte deficit is obsolete after the successor allocation.
+No new VM, archive candidate, cleanup or weakened reservation is authorized by this component result.
+
 
 ## 30 November addressed cold archival aftere06a9282
 

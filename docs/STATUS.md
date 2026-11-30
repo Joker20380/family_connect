@@ -1,26 +1,28 @@
 # Текущее состояние / Current state
 
-**30 November after556053d2 — timer/service correction under component qualification.**
-One explicit bracketed observer is now used by installed normal and independent readback. Running
-oneshots are pending, not completed success; two collectors need not be idle simultaneously. One
-caller deadline covers systemctl I/O, polling, normal downstream ProjectionObservation and export.
-Stable normal results and immutable automatic proof/COMPLETE are unchanged. Native/CI qualification
-and one successor package are pending; no new VM or installed acceptance is claimed.
-da516c0d native163 PASS/0 skip includes both exact routes with automatic timer and support contention.
-b2d28f36 focused146 PASS/10 explicit root-only skips plus27 delivery tests pass locally. Expanded
-kernel/native qualification is split into three isolated CI jobs, retaining each15min ceiling.
-3b1d1707 kernel suite preserves36 PASS/1 fixture refusal: overlap incorrectly assumed the next socket
-belonged to the second timer after another enable. The successor starts both timers once and matches
-barriers by explicit unit identity; observer/cadence/runtime bytes are unchanged by this correction.
-36d2816e native174 PASS/0 skip (35 root/systemd) is independently verified. Linux CI46468434821
-preserves a virtual-clock test refusal: process-global time monkeypatch lets unrelated thread sleep
-advance the fake clock. A controlled thread reproduces this class; the historical thread is unknown.
-The test-only correction scopes fake time to tested modules;61 focused PASS/10 root-only skips.
-Runtime remains byte-identical to3b1d1707. New applicable CI and the single package are still pending.
-Cold archives are durably renamed to `/home/joker/.local/share/fc-historical-leaves-20261130` on root.
-Effective `/var/tmp` aging was30d without an exclusion; all five files retain hashes, inodes and modes.
-The preserved installed-f5720e5b failure has no original timer vector; later observations show a class
-of transition, not that historical snapshot. Production has not been freshly qualified this turn.
+**30 November after556053d2 — timer/service component and one successor package qualified.**
+Installed normal and independent readback share the bounded service/timer/service/timer observer.
+Running oneshots/torn reads are pending; separately latched completions do not require both collectors
+idle together. Sampled terminal failure refuses. Original170/150/55 and45/15/10/55/60 bounds cover I/O,
+polling, downstream ProjectionObservation and export. COMPLETE/automatic proof remain immutable;
+observer/floor records are separate, with no business writes, duplicate jobs or lifecycle effects.
+Runtime3b1d1707; native test successor36d2816e:174 PASS/0 skip,35 root/systemd, both exact installed
+routes with actual automatic collectors and projection contention. Independently verified artifacts
+bind run46468434856/attempt1. Test-only source **d5c3e4cc16db261e00caf81964f39a1a11f83b99** isolates
+the virtual-clock fixture; runtime/native tests are unchanged.205 local PASS/10 explicit root-only skips.
+Exact-source phase046472501280, Linux46472501457, readiness46472501195 are SUCCESS/attempt1.
+Prior kernel fixture refusal, Linux clock refusal and b2d28f36 native15min cancellation remain history.
+One independently verified package: `results/timer-observer-after556053d2/relocated-installed-d5c3e4cc`
+under `/mnt/data/fc-lab-storage-20261129`; manifest
+**76533d54eb6eaf51c698d476da50b35b64fb61df096c55922e0021b9690ee875**.
+601611747 regular bytes including manifest /609189888 allocated. installation_qualified=false;
+no new VM, installed activation acceptance, postboot repeat or ordinary reboot in this iteration.
+Cold archives now reside in `/home/joker/.local/share/fc-historical-leaves-20261130` on root via rename;
+hashes/inodes/modes and sealed records survive. New locator links unchanged restoration requirements.
+Indexed post-package root5138300928 /LinuxData7574208512 available; next8589934592 installation gate
+**deficit1015726080**. No reserve reduction or further cleanup. NEXT is address that exact capacity,
+then a separately selected new installed scenario; do not replay the protected f5720e5b failure.
+Its original timer vector remains unknown. Production is unchanged by this task, not freshly certified.
 
 
 **30 November aftere06a9282 — archival complete; one new installation refused at normal timer readback.**
