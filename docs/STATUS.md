@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+**1 December after29ca263a — selected historical packages relocated; installation in progress.**
+Exactly70e4b8d1,fc00e612-public,f5720e5b moved to private root-filesystem directory
+`/home/joker/.local/share/fc-historical-software-20261130/`, retaining their original basenames.
+Independent pinned reader outside checkout and full bytes/modes/uid/gid/links/mtime/xattrs comparison
+pass before source payload deletion. No shared file hardlinks or active consumers; parent receipts,
+VMs/reservations and current d5c3e4cc package remain unchanged. New relocation records preserve locators.
+LinuxData7572070400→9394106368 available; root5112565760→3428225024. Source allocation1827139584;
+filesystem net changes are not identical to allocation totals. Both retain2GiB reserves.
+Selected NEXT in this task: fresh8589934592 gate, then ONE clean-target d5c3e4cc installation,
+activation/full independent reader/repeat/ordinary reboot/second reader. No rebuild or repeated CI.
+Fresh read-only production baseline177/3healthy/174inactive, unchanged identities/config/StartedAt/
+restart counts, authenticated IPC and login-page availability passes; no full production login claim.
+
 **30 November after556053d2 — timer/service component and one successor package qualified.**
 Installed normal and independent readback share the bounded service/timer/service/timer observer.
 Running oneshots/torn reads are pending; separately latched completions do not require both collectors

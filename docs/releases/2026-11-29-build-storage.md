@@ -1,5 +1,37 @@
 # LinuxData build storage — 29 November 2026
 
+## 1 December after29ca263a — three explicit software relocations
+
+Destination: `/home/joker/.local/share/fc-historical-software-20261130/`, private0700 on root ext4
+UUIDf1f88f12-a7a4-4e56-a6b1-585ba5aefbec; neither symlink nor LinuxData mount. Sequential cp-a,
+fsync, independent pinned reader from `/tmp`, full metadata/content comparison and source-drift
+check precede deletion of each exact original payload. Parent results/receipts are preserved.
+
+| Basename at destination | Manifest SHA256 | Source allocated bytes |
+| --- | --- | ---: |
+| relocated-installed-70e4b8d1 | 16c02fbd020b926723bc91306d9511ed43f79760ac569292d64a16d794189f00 | 608989184 |
+| relocated-installed-fc00e612-public | 88125510540925de397b564061d1a6839f07518b9d3800b64e431f7cde798f2a | 609021952 |
+| relocated-installed-f5720e5b | ffdaa4c983506f3ea1e5a73a904a646eac0ba6973f16191dda9f7003613f4a00 | 609128448 |
+
+No regular-file hardlinks. Root census407 processes: no candidate fd/maps/cwd/root/mount consumers,
+errors, service/config references or Docker mount overlaps. Bounded known-results/operations index
+finds historical harness/build/receipt locators, not live launch dependencies. These remain unchanged;
+new per-package relocation records at both retained parent and destination provide current locators.
+Modes/uid/gid/symlinks/mtime/xattrs and all regular hashes/lengths verify; physical inodes are new.
+All three independent contents receipts remain installation_qualified=false.
+
+| Filesystem | Available before | Available after | Net change |
+| --- | ---: | ---: | ---: |
+| root | 5112565760 | 3428225024 | -1684340736 |
+| LinuxData | 7572070400 | 9394106368 | +1822035968 |
+
+1827139584 source allocated bytes relocated, not discarded; destination packages occupy the same
+allocated total. Net df includes concurrent filesystem activity and new small evidence; do not equate
+it to removed allocation or attribute the discrepancy to a proven unrelated cleanup. Both partitions
+remain above2GiB. No intermediate complete staging copy, VM/AVD deletion or reservation reduction.
+Private evidence: `results/installed-after29ca263a` under `/mnt/data/fc-lab-storage-20261129`.
+Next installation gate8589934592 presently passes by804171776, subject to fresh pre-allocation checks.
+
 ## 30 November after556053d2 — durable cold-archive locator
 
 Effective tmpfiles configuration ages `/var/tmp` after30d; no specific exclusion protects these archives.

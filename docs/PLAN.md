@@ -2,6 +2,15 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Selected after29ca263a IN PROGRESS:** three explicitly selected historical packages have been
+relocated with full independent verification to private root storage; no general cleanup. LinuxData
+9394106368 exceeds8589934592 by804171776 at relocation readback. Recheck mount/UUID/free/inodes,
+clean backing and concurrent operations immediately before allocation. Continue ONE authorized
+new d5c3e4cc installed target: verify/inputs/preflight/apply/preboot repeat → activation/independent
+acceptance → postboot repeat → ordinary reboot/second acceptance. Stop at first refusal, preserve
+evidence and normally shut down only this target. Do not repair/replay historical failed operations.
+Current package76533d54 and qualified component/CI bindings remain immutable; no CI rerun selected.
+
 **Selected after556053d2 COMPLETE — component scope only.** Shared timer/service observation qualifies
 both exact normal/independent routes, including real automatic collectors, projection contention,
 original deadlines and stable COMPLETE/automatic proof. Native174 PASS/0 skip on36d2816e; unchanged

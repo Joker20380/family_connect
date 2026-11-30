@@ -1,5 +1,17 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+## 1 December after29ca263a — historical relocation complete, selected installed attempt pending
+
+The three exact owner-selected historical packages move to private root storage with unchanged
+manifests, independent contents/dependency verification and complete metadata/byte comparison.
+See the [storage record](2026-11-29-build-storage.md#1-december-after29ca263a--three-explicit-software-relocations).
+The current d5c3e4cc package/manifest76533d54 remains at its original LinuxData path and is not rebuilt.
+Relocation readback9394106368 available passes8589934592 by804171776; recheck before allocating the
+single new clean target. Existing source/native/CI acceptance is reused, not rerun. Installation and
+both boot acceptances remain pending until observed; historical contents receipts stay immutable.
+Fresh limited production baseline passes177/3healthy/174inactive with unchanged IDs/config/mappings/
+StartedAt/restarts, authenticated support IPC and read-only login-form availability.
+
 ## 30 November after556053d2 — coherent timer/service component and successor contents PASS
 
 ### Final source, native and CI bindings
