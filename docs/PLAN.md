@@ -13,6 +13,9 @@ component/package evidence. Source mocks are route plumbing tests, not installed
 Diagnostic export also uses the same deadline and preserves the primary error if export fails.
 First native barrier fixture refusal is retained; its precondition now uses observed automatic feed
 progress rather than assuming notification_cursor drives periodic ingest. Qualify this exact successor.
+e080b4a1 native132 PASS/25 root cases verifies automatic contention. Its broad CI now has a retained
+test-only inherited-SIGTERM exit-code failure, reproduced deterministically; qualify the corrected
+child signal isolation (default and exit0 parents). Do not alter runtime or retry unchanged CI.
 
 ### Previous installed attempt and following full-scenario gate
 

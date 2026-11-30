@@ -38,6 +38,23 @@ timers, alter the worker, or choose a favorable observer phase. The finite35s ba
 the existing20s timer cadence; it is not an extension of the observer deadline. Exact successor
 qualification remains pending. Local setup/import refusals and the native artifact remain private.
 
+Sourcee080b4a191ca3dd4032c123cd9a89b18d11e4cd0 has162 local PASS and native run46434030894:
+132 PASS/0 skip, including25 root/systemd cases. Independent artifact15386237785, SHA256
+1ec51cf4cb88c8e7cf9e660c9846d4dced6edab4195ed8ae10563aaf73c5c397, proves actual automatic collector
+contention, fresh publication, stable process/COMPLETE, one durable job and fail-fast mutation.
+The first wait lasts0.267249s including validation, with15s shared native observation budget;
+the installed application contract remains55s, not changed to15s.
+
+Broad Linux run46434030822 nevertheless fails one new fixture assertion: forked observer exits0 on
+SIGTERM rather than -15. Artifact15387731277 SHA256
+a7678542fe085af53738c6d9530eba5f4b024ad14fafe903a48b3de9a0bbd05b preserves10254 PASS/1 FAIL in the
+standard context; root/snapshot/native contexts return0. The same failure is reproduced explicitly
+by installing an exit0 SIGTERM parent handler before this test. This establishes the test's inherited
+signal-disposition defect, not which earlier full-suite call installed that historical handler.
+The synthetic observer child now explicitly installs SIG_DFL before its ready handshake, with both
+default and exit0 parent variants. Parent disposition is restored; production code is unchanged.
+Exact test-successor CI is required, not an unchanged rerun-to-green. No package has been assembled yet.
+
 Small-fixture storage check: LinuxData UUID/ext4 confirmed,3532791808 free bytes;64MiB working allowance
 +2147483648 preparation reserve passes. No VM allocation, host sudo mutation, cleanup, old package
 change or old refused operation repair. The original failure/eight COMPLETE records/reservation/

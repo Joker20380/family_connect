@@ -10,6 +10,11 @@ automatic systemd collector barrier case is queued in initial-support CI. No ful
 First native131-case run retains130 PASS/1 fixture failure: IPC cursor read does not trigger periodic
 feed ingest. The corrected barrier runs after the existing automatic nonempty-feed stage; worker and
 timer cadence are unchanged. This refusal is preserved, not a discarded retry-to-green.
+Sourcee080b4a1 has162 local PASS and132 native PASS (25 root/systemd); actual automatic collector
+contention is independently verified. Broad Linux/phase0 CI exposes a test-only inherited SIGTERM
+handler: fork child exits0 rather than default-signal termination. Explicitly reproduced locally;
+the synthetic child now resets its own SIGTERM disposition, testing both default and exit0 parents.
+Runtime bytes stay unchanged. Exact test-successor broad CI remains required before package assembly.
 Private64MiB small-fixture capacity +2GiB reserve passes at3532791808 available bytes. Package build,
 if separately measured capacity permits, follows exact-source qualification; contents cannot close
 installed activation/repeat/ordinary boot. Prior INITIAL_CONTROLLER_BUSY attempt/eight COMPLETE/

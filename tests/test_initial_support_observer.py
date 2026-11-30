@@ -190,7 +190,8 @@ def test_outer_alarm_is_not_replaced_by_longer_observer_budget(tmp_path):
     assert signal.getsignal(signal.SIGALRM) != handler
 
 
-def test_terminated_observer_releases_real_kernel_lock(tmp_path):
+@pytest.mark.parametrize('inherited_exit_handler', [False, True])
+def test_terminated_observer_releases_real_kernel_lock(tmp_path, inherited_exit_handler):
     with serialized(tmp_path):
         pass
     context = multiprocessing.get_context('fork')
@@ -198,12 +199,18 @@ def test_terminated_observer_releases_real_kernel_lock(tmp_path):
 
     def observe():
         parent.close()
+        signal.signal(signal.SIGTERM, signal.SIG_DFL)
         with ProjectionObservation(time.monotonic()+5).locked(tmp_path, 'test.termination'):
             child.send('observing')
             child.recv()
 
     process = context.Process(target=observe)
-    process.start()
+    previous = signal.getsignal(signal.SIGTERM)
+    try:
+        signal.signal(signal.SIGTERM, (lambda *arguments: os._exit(0)) if inherited_exit_handler else signal.SIG_DFL)
+        process.start()
+    finally:
+        signal.signal(signal.SIGTERM, previous)
     child.close()
     try:
         assert parent.poll(2) and parent.recv() == 'observing'
