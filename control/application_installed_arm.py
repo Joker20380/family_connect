@@ -11,6 +11,7 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 
 from control.application_installed import execute, load
+from control.application_timers import timer_unit
 from control.capture_native import require
 from control.docker_cold import boot, digest, publish
 from scripts.control_ha_initial import read, serialized
@@ -58,8 +59,7 @@ def units(contract, support, contract_path, manifest_path, runtime_unit):
     for index,action in enumerate(('bindings','feed')):
         name = contract['collector_units'][index]
         result[name+'.service'] = collector_unit(support,contract['support_registry'],contract['support_configuration'],action)
-        result[name+'.timer'] = ('[Timer]\nOnActiveSec='+('1' if action == 'bindings' else '6')+
-            '\nOnUnitActiveSec=20\nAccuracySec=1\n[Install]\nWantedBy=fc-installed-normal.target\n')
+        result[name+'.timer'] = timer_unit(index)
     return result
 
 

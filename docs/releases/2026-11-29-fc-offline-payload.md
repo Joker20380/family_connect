@@ -1,5 +1,40 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+## 30 November after556053d2 — coherent timer/service observer qualification in progress
+
+The installed normal callback and independent reader share `application_timers.TimerObservation`.
+It brackets service/timer/service/timer reads and accepts a completed invocation only with unchanged
+vectors, pinned loaded unit files/no drop-ins/no pending reload, expected enabled timer/service link,
+oneshot identity, nonempty invocation, start/exit timestamps, zero live/control PID, successful exit
+and a trigger newer than the original progress floor. A running/activating pair or a torn bracket is
+pending, never early success based on a previous Result field. A new invocation after a proved success
+does not erase that success; each pair is latched separately. Every subsequent sampled terminal failure
+still refuses. This is bounded bracket consistency, not atomic D-Bus or continuous monitoring; it cannot
+prove that an unsampled intermediate failure never occurred. The installed source permits enable/start
+of timers only during apply, not manual collector starts from observe.
+
+Actual host systemd readback shows formatted LastTriggerUSecMonotonic (for example days/minutes/seconds),
+and InactiveExitTimestampMonotonic can follow ExecMainStartTimestampMonotonic. Both are handled explicitly;
+the two timestamps are not incorrectly required to have the reverse order. CI native systemd validation
+is still pending for this source. No target OS installation is asserted from a host/CI component test.
+
+Normal retains170s and its automatic-progress loop is capped by min(callback deadline,now+150s).
+The parent sends its original absolute callback deadline to the child; systemctl has at most10s and
+remaining time. Independent observation retains55s with existing45/15/10/55/60 publisher/SSH bounds.
+Normal uses explicit ProjectionObservation for downstream support, after other dependencies. Mutation
+controllers/collector serialization stay fail-fast. Floors and observation receipts remain allowed
+service writes; no observer business mutation, publication, start/create/restart or duplicate job.
+Dynamic timer vectors/proofs are in bounded separate observation records, not the stable normal result
+or immutable installed-automatic-cycles.json. Exhaustion export can only use remaining time; a bounded
+exception note retains vectors if export cannot finish. Primary refusal is never replaced by cleanup.
+
+Focused first refusal was fixture permissions under local group-write umask, not an observer bypass:
+test pinned files now explicitly use0644. Existing callback tests expecting exactly1s were adapted to
+assert the smaller original remaining budget while retaining the same TimeoutExpired instance. Original
+logs are preserved privately. Real automatic collector and exact normal/independent route qualification,
+mandatory CI and one successor package remain pending. No complete installation is claimed.
+
+
 ## 30 November aftere06a9282 — archival complete, one installed normal-observation refusal
 
 Two owner-selected historical leaves are now byte-recoverable cold archives on root, not discarded

@@ -1,5 +1,23 @@
 # LinuxData build storage — 29 November 2026
 
+## 30 November after556053d2 — durable cold-archive locator
+
+Effective tmpfiles configuration ages `/var/tmp` after30d; no specific exclusion protects these archives.
+The entire private directory was renamed, without copying/repacking, from
+`/var/tmp/fc-historical-leaves-20261130` to
+`/home/joker/.local/share/fc-historical-leaves-20261130` on the same root ext4 device66310,
+UUIDf1f88f12-a7a4-4e56-a6b1-585ba5aefbec. It is not a LinuxData symlink. Destination was absent.
+All five original files verify identical SHA256/length/allocated bytes/dev/inode/uid/gid/mode/mtime;
+directory remains0700 and files0600. Old sealed records and RESTORE.txt remain unchanged.
+New `durable-relocation-20261130.json` supplies the current locator and unchanged restoration conditions.
+Independent private receipt: `results/timer-observer-after556053d2/archive-relocation.json` under the lab root.
+The two original leaf identities, compressed archive hashes, retained clean backing and5GiB restored
+reservation remain linked by the unchanged metadata. No global tmpfiles changes/cleanup, VM launch,
+additional archive, reservation reduction or new full archive copy. This same-NVMe relocation frees no
+payload allocation and is not independent custody. Future restoration still requires its own capacity
+PASS and authorized diagnostic scenario. Current installed-f5720e5b refusal is preserved untouched.
+
+
 ## 30 November addressed cold archival aftere06a9282
 
 The owner explicitly replaces permanent deployed-reservation retention for **two exact leaves only**.

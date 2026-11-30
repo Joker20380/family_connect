@@ -10,7 +10,7 @@ import time
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 
-from control.application_installed import Driver, load, state
+from control.application_installed import Driver, load
 from control.application_installed_api import API
 from control.capture_native import require
 from control.docker_cold import boot, digest
@@ -112,17 +112,8 @@ def _observe(contract_path, manifest_path, operation, start, deadline, observer)
                     len(jobs) == progress['jobs'],'APPLICATION_READER_NOTIFICATION_PROGRESS')
             archive = source.audit()
         driver.pages(deadline=deadline)
-        automatic = read(Path(operation)/'installed-automatic-cycles.json')
-        invocations = {}
-        for unit in contract['collector_units']:
-            timer = state(unit+'.timer')
-            require((timer['UnitFileState'],timer['ActiveState'],timer['SubState']) == ('enabled','active','waiting'),
-                    'APPLICATION_READER_TIMER')
-            service = state(unit+'.service')
-            require(service['Result'] == 'success' and service['ExecMainStatus'] == '0' and
-                    service['ExecMainStartTimestampMonotonic'] != automatic['previous'][unit] and
-                    service['InvocationID'], 'APPLICATION_READER_AUTOMATIC_INVOCATION')
-            invocations[unit] = service
+        with driver.timer_observer(deadline).recorded(operation) as timers:
+            invocations = driver.observe_collectors(timers, stage='application.timers')
         require(driver.support_observe(observer=observer, stage='application.support-final') == support,
                 'APPLICATION_READER_SUPPORT_INTERVAL')
         pins(manifest)

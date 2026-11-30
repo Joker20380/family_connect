@@ -143,7 +143,7 @@ def test_callback_deadline_kills_process_group_and_keeps_first_timeout(tmp_path)
     arguments = [sys.executable, '-c', program, str(child_pid)]
     with pytest.raises(subprocess.TimeoutExpired) as raised:
         application.invoke(arguments, 1)
-    assert raised.value.timeout == 1 and raised.value.cmd == arguments
+    assert 0 < raised.value.timeout <= 1 and raised.value.cmd == arguments
     child = Path('/proc') / child_pid.read_text()
     assert_child_terminated(child)
 
@@ -240,7 +240,8 @@ def test_callback_preserves_original_timeout_instance(monkeypatch):
     with pytest.raises(subprocess.TimeoutExpired) as raised:
         application.invoke(['synthetic'], 1)
     assert raised.value is initial
-    assert deadlines == [1, 5] and kills == [(123, application.signal.SIGKILL)]
+    assert len(deadlines) == 2 and 0 < deadlines[0] <= 1 and deadlines[1] == 5
+    assert kills == [(123, application.signal.SIGKILL)]
 
 
 def test_callback_failure_never_exposes_stderr_or_payload():

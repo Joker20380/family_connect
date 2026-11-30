@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+**30 November after556053d2 — timer/service correction under component qualification.**
+One explicit bracketed observer is now used by installed normal and independent readback. Running
+oneshots are pending, not completed success; two collectors need not be idle simultaneously. One
+caller deadline covers systemctl I/O, polling, normal downstream ProjectionObservation and export.
+Stable normal results and immutable automatic proof/COMPLETE are unchanged. Native/CI qualification
+and one successor package are pending; no new VM or installed acceptance is claimed.
+Cold archives are durably renamed to `/home/joker/.local/share/fc-historical-leaves-20261130` on root.
+Effective `/var/tmp` aging was30d without an exclusion; all five files retain hashes, inodes and modes.
+The preserved installed-f5720e5b failure has no original timer vector; later observations show a class
+of transition, not that historical snapshot. Production has not been freshly qualified this turn.
+
+
 **30 November aftere06a9282 — archival complete; one new installation refused at normal timer readback.**
 Unchanged f5720e5b/manifestffdaa4c9 passes trusted host/guest verification, preflight, apply and preboot
 repeat. Fresh capacity13565206528 >=8589934592 passes; new clean target only. Activation completes

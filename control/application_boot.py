@@ -27,10 +27,12 @@ def safe_diagnostic(error, errors=b'', status=None):
 
 
 def invoke(arguments, seconds):
+    deadline = time.monotonic()+seconds
     with subprocess.Popen(arguments, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                          stderr=subprocess.PIPE, start_new_session=True) as process:
+                          stderr=subprocess.PIPE, start_new_session=True,
+                          env=dict(os.environ, FC_APPLICATION_CALLBACK_DEADLINE=str(deadline))) as process:
         try:
-            output, errors = process.communicate(timeout=seconds)
+            output, errors = process.communicate(timeout=max(.000001, deadline-time.monotonic()))
         except BaseException as primary:
             cleanup_errors = []
             try:

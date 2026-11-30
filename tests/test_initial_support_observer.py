@@ -320,6 +320,8 @@ def route(application, existing, registry, tmp_path, monkeypatch):
     driver.container = lambda role: {'id': role}
     driver.postgres = lambda **kwargs: None
     driver.pages = lambda **kwargs: None
+    driver.timer_observer = lambda deadline: SimpleNamespace(recorded=lambda operation: __import__('contextlib').nullcontext(None))
+    driver.observe_collectors = lambda *args, **kwargs: {}
     monkeypatch.setattr(reader, 'Driver', lambda *args, **kwargs: driver)
     monkeypatch.setattr(reader, 'load', lambda *args: contract)
     monkeypatch.setattr(reader, 'boot', lambda: read(boot_file)['boot'])

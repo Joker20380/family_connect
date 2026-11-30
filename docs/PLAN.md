@@ -2,6 +2,13 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Selected after556053d2:** finish bounded timer/service component qualification on both real observer
+routes, including automatic service barriers and downstream support contention. Then exact-source CI
+and one independently verified successor package after a small capacity gate. No full VM/installation,
+cleanup or replay of the historical normal failure. Persistent archive relocation is complete;
+native/CI/package results remain pending until recorded. Keep170/150/55 and45/15/10/55/60 bounds.
+
+
 **Selected aftere06a9282 concluded with a reproduced blocker:** two exact cold archives COMPLETE;
 one new f5720e5b target passes capacity, verify/preflight/apply/preboot repeat. Five application phases
 and automatic collector effects succeed; normal observe refuses APPLICATION_TIMER_NOT_NORMAL.

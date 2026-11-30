@@ -22,8 +22,10 @@ from control.publisher_cycle import CycleReader
 from control.publisher_deadline import APPLICATION_SECONDS, bounded, remaining
 from control.publisher_lifecycle import created_spec
 from control.publisher_resume import Publisher
+from control.application_timers import TimerObservation, state, timer_unit
 from scripts.control_ha_initial import Initial, read
-from scripts.control_ha_initial_application import ApplicationSystem
+from scripts.control_ha_initial_application import ApplicationSystem, collector_unit
+from scripts.control_ha_initial_observer import ProjectionObservation
 from scripts.control_ha_initial_inputs import node, raw
 
 
@@ -32,11 +34,6 @@ def execute(arguments, *, seconds=10, data=None):
     require(result.returncode == 0,'APPLICATION_COMMAND_EXIT_'+str(result.returncode))
     require(len(result.stdout) <= 1024**2,'APPLICATION_COMMAND_OUTPUT')
     return result.stdout
-
-
-def state(unit):
-    return dict(line.split('=',1) for line in execute(['systemctl','show',unit,'--property='+
-        'Result,ExecMainStatus,ActiveState,SubState,UnitFileState,InvocationID,ExecMainStartTimestampMonotonic']).decode().splitlines())
 
 
 def application_spec(row, binding, image):
@@ -89,6 +86,7 @@ def load(path):
 
 class Driver:
     def __init__(self, contract, operation, *, deadline=None):
+        self.deadline = deadline
         self.contract = contract
         self.operation = Path(operation)
         self.plan = read(self.operation/'plan.json')
@@ -236,7 +234,7 @@ class Driver:
             observed = self.container(name,apply=action == 'apply')
             if observed is None:
                 return None
-            until = time.monotonic()+45
+            until = min(time.monotonic()+45, self.deadline or float('inf'))
             while True:
                 if name == 'postgres':
                     proof = self.contract['acceptance']['postgres']
@@ -253,7 +251,7 @@ class Driver:
                     break
                 require(time.monotonic() < until,'APPLICATION_CONTAINER_READINESS')
                 time.sleep(.2)
-            self.postgres() if name == 'postgres' else self.pages()
+            self.postgres(deadline=self.deadline) if name == 'postgres' else self.pages(deadline=self.deadline)
             return dict(**common,**observed)
         if name == 'support':
             if action == 'apply':
@@ -264,35 +262,82 @@ class Driver:
             return self.normal(action,common)
         raise ValueError('APPLICATION_UNKNOWN_PHASE')
 
+    def timer_observer(self, deadline):
+        sources = {}
+        for index, action in enumerate(('bindings', 'feed')):
+            name = self.contract['collector_units'][index]
+            service = collector_unit(self.support, self.contract['support_registry'],
+                                     self.contract['support_configuration'], action)
+            for suffix, text in (('.service', service), ('.timer', timer_unit(index))):
+                sources['/etc/systemd/system/'+name+suffix] = hashlib.sha256(text.encode()).hexdigest()
+        return TimerObservation(deadline, sources, expected_boot=boot())
+
+    def observe_collectors(self, observer, *, stage):
+        proof = read(self.operation/'installed-automatic-cycles.json')
+        units = self.contract['collector_units']
+        require(proof['boot'] == boot() and set(proof['invocations']) == set(units) and
+                set(proof['previous']) == set(units) and set(proof['timers']) == set(units),
+                'APPLICATION_AUTOMATIC_PROOF_BINDING')
+        for unit in units:
+            service, timer = proof['invocations'][unit], proof['timers'][unit]
+            require(service['Result'] == 'success' and service['ExecMainCode'] == '1' and
+                    service['ExecMainStatus'] == '0' and service['InvocationID'] and
+                    service['ActiveState'] == 'inactive' and service['SubState'] == 'dead' and
+                    int(service['ExecMainExitTimestampMonotonic']) >= int(service['ExecMainStartTimestampMonotonic']) >
+                    int(proof['previous'][unit]) and
+                    int(proof['previous'][unit]) < int(timer['LastTriggerUSecMonotonic']) <=
+                    int(service['ExecMainStartTimestampMonotonic']) and timer['Unit'] == unit+'.service',
+                    'APPLICATION_AUTOMATIC_PROOF')
+        return observer.observe(units, proof['previous'], stage=stage)
+
     def normal(self, action, common):
+        deadline = min(time.monotonic()+170, self.deadline or float('inf'))
+        self.deadline = deadline
+        projection = ProjectionObservation(deadline)
+        error = None
+        try:
+            with bounded(deadline, 'APPLICATION_NORMAL_DEADLINE'):
+                with self.timer_observer(deadline).recorded(self.operation) as observer:
+                    return self._normal(action, common, deadline, observer, projection)
+        except BaseException as caught:
+            error = caught
+            raise
+        finally:
+            try:
+                with bounded(deadline, 'APPLICATION_NORMAL_DEADLINE'):
+                    projection.persist(self.operation)
+            except BaseException:
+                if error is None:
+                    raise
+                error.add_note('APPLICATION_NORMAL_PROJECTION_EXPORT_FAILED '+json.dumps(projection.events))
+
+    def _normal(self, action, common, deadline, observer, projection):
         evidence = self.operation/'installed-automatic-cycles.json'
         units = self.contract['collector_units']
         if action == 'apply':
-            previous = {unit:state(unit+'.service')['ExecMainStartTimestampMonotonic'] for unit in units}
+            previous = {unit:state(unit+'.service', deadline=deadline)['ExecMainStartTimestampMonotonic'] for unit in units}
             for unit in units:
-                execute(['systemctl','enable','--now',unit+'.timer'])
-            deadline = time.monotonic()+150
-            while True:
-                observed = {unit:state(unit+'.service') for unit in units}
-                automatic = all(value['ExecMainStartTimestampMonotonic'] != previous[unit] and value['Result'] == 'success' and
-                    value['ExecMainStatus'] == '0' and value['ActiveState'] == 'inactive' for unit,value in observed.items())
+                execute(['systemctl','enable','--now',unit+'.timer'], seconds=remaining(deadline,10))
+            progress_deadline = min(deadline, time.monotonic()+150)
+            def progress_ready():
                 current = self.backend.store(self.support,quiescent=False)['notifications']
                 progress = self.contract['acceptance']['notification_progress']
                 cursor = current.get('subscription-cursor',{})
                 jobs = [value for name,value in current.items() if name.startswith('subscription-job:')]
-                if automatic and cursor.get('position',-1) >= progress['minimum_position'] and len(jobs) == progress['jobs']:
-                    publish(evidence,dict(previous=previous,invocations=observed,boot=boot()))
-                    break
-                require(time.monotonic() < deadline,'APPLICATION_AUTOMATIC_PROGRESS_DEADLINE')
-                time.sleep(.25)
+                return cursor.get('position',-1) >= progress['minimum_position'] and len(jobs) == progress['jobs']
+            with bounded(progress_deadline,'APPLICATION_AUTOMATIC_PROGRESS_DEADLINE'):
+                with self.timer_observer(progress_deadline).recorded(self.operation) as progress_observer:
+                    observed = progress_observer.observe(units, previous, stage='normal.progress', progress=progress_ready)
+                    publish(evidence,dict(previous=previous,invocations={name:value['service'] for name,value in observed.items()},
+                        timers={name:value['timer'] for name,value in observed.items()},boot=boot()))
         if not evidence.exists():
             return None
-        for unit in units:
-            timer = state(unit+'.timer')
-            require((timer['UnitFileState'],timer['ActiveState'],timer['SubState']) == ('enabled','active','waiting'),
-                    'APPLICATION_TIMER_NOT_NORMAL')
-        for role in ('postgres','support','console'):
-            require(self.phase('observe',role) is not None,'APPLICATION_DEPENDENCY_NOT_READY')
+        self.observe_collectors(observer, stage='normal.timers')
+        for role in ('postgres','console','support'):
+            observed = (self.support_observe(observer=projection, stage='normal.support') if role == 'support'
+                        else self.phase('observe',role))
+            require(observed is not None,'APPLICATION_DEPENDENCY_NOT_READY')
+        observer.check()
         return dict(**common,collector_cycles=True,whole_application_accepted=True)
 
 
@@ -304,7 +349,14 @@ def main():
     parser.add_argument('operation',type=Path)
     args = parser.parse_args()
     require(os.geteuid() == 0,'APPLICATION_ROOT_REQUIRED')
-    print(json.dumps(Driver(load(args.contract),args.operation).phase(args.action,args.phase)))
+    deadline = None
+    if args.phase == 'normal':
+        deadline = min(time.monotonic()+170, float(os.environ.get('FC_APPLICATION_CALLBACK_DEADLINE', 'inf')))
+    if deadline is None:
+        print(json.dumps(Driver(load(args.contract),args.operation).phase(args.action,args.phase)))
+    else:
+        with bounded(deadline, 'APPLICATION_CALLBACK_DEADLINE'):
+            print(json.dumps(Driver(load(args.contract),args.operation,deadline=deadline).phase(args.action,args.phase)))
 
 
 if __name__ == '__main__':
