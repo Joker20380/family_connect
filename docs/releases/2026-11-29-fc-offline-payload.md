@@ -1,5 +1,23 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+## 30 November clean-target first preflight
+
+Relocated56c27613 candidate:2794 files/600781387 bytes, manifest
+`7822ca6db1208ff605286bc5cac2f15d3a28b062dd15d29fa871f98f303ca4a3`; its own standalone reader and
+separately pinned source reader both verify contents. This is not application acceptance.
+New clean Ubuntu26.04.1 target uses the pinned read-only clean OS backing,24GiB virtual guest,
+5GiB keep-size reservation,2GiB host reserve and1GiB outside allowance. Existing packages are
+already included in filesystem usage. Guest initially has21718294528 free bytes; no FC prestate.
+Separate synthetic PG/native export and newly created isolated support inputs precede installer.
+Fixture receipt initially hit IsADirectoryError (store is a directory); the error is preserved and a
+successor receipt hashes its existing history.sqlite without regenerating any identity or data.
+Installer preflight then refuses INITIAL_ISOLATION_REQUIRED before changes. Its inherited base guard
+requires a historical lab marker. The correction leaves that guard strict and adds an explicit installed
+target declaration binding canonical registry, UID/GID, public identity, persistent/volatile paths and
+synthetic custody. Root ownership/private mode and subsequent identity/hash checks are mandatory.
+This does not supply a production ownership-transfer proof. A separate runtime-blueprint missing import
+is corrected with a direct rejection test. Installation/ordinary-boot acceptance remains pending.
+
 ## 30 November pending feed correction
 
 Source5230c357/native46322879906 verifies first bindings, guarded support/mailbox, one durable job,

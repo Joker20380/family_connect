@@ -108,6 +108,19 @@ class System:
         require(len(os.fsencode(endpoint)) < 108,'INITIAL_MAILBOX_ENDPOINT_LENGTH')
         return endpoint
 
+    def target_scope(self, configuration):
+        marker = Path('/etc/fc-disposable-vm')
+        fixture = os.environ.get('FC_INITIAL_SYSTEM_FIXTURE') == '1' and self.registry.parent.name.startswith('fc-initial-fixture-')
+        require(fixture or marker.is_file() and marker.read_text().strip() == 'fc-cold-vm-20261128',
+                'INITIAL_ISOLATION_REQUIRED')
+        require(self.registry == (self.registry.parent/'registry' if fixture else Path('/var/lib/family-connect-initial')),
+                'INITIAL_CANONICAL_REGISTRY')
+        if fixture:
+            require(all(Path(configuration[name]).is_relative_to(self.registry.parent) for name in
+                        ('source','archive','store','key','mailbox','gate','runtime','snapshot','control')),
+                    'INITIAL_FIXTURE_TARGET_SCOPE')
+        return {}
+
     def preflight(self, configuration, *, quiescent=True):
         fields = {'schema','python','source','archive','uid','gid','store','key','public','mailbox',
                   'gate','runtime','snapshot','control','custody','projection_source'}
@@ -138,16 +151,7 @@ class System:
             require(gate.directory is not None,'INITIAL_COLLECTOR_GATE_REQUIRED')
             with gate.opened():
                 source_binding['gate_pins'] = {name:list(value) for name,value in gate.pins.items()}
-        marker = Path('/etc/fc-disposable-vm')
-        fixture = os.environ.get('FC_INITIAL_SYSTEM_FIXTURE') == '1' and self.registry.parent.name.startswith('fc-initial-fixture-')
-        require(fixture or marker.is_file() and marker.read_text().strip() == 'fc-cold-vm-20261128',
-                'INITIAL_ISOLATION_REQUIRED')
-        require(self.registry == (self.registry.parent/'registry' if fixture else Path('/var/lib/family-connect-initial')),
-                'INITIAL_CANONICAL_REGISTRY')
-        if fixture:
-            require(all(Path(configuration[name]).is_relative_to(self.registry.parent) for name in
-                        ('source','archive','store','key','mailbox','gate','runtime','snapshot','control')),
-                    'INITIAL_FIXTURE_TARGET_SCOPE')
+        target_scope = self.target_scope(configuration)
         uid, gid = configuration['uid'], configuration['gid']
         require(type(uid) is int and uid > 0 and type(gid) is int and gid > 0 and
                 pwd.getpwuid(uid).pw_gid == gid, 'INITIAL_TARGET_ACCOUNT')
@@ -186,9 +190,12 @@ class System:
         require(Path(configuration['snapshot']).parent == Path(configuration['runtime']), 'INITIAL_SNAPSHOT_PATH')
         resources = [digest(dict(role=role,dev=value['pins']['directory']['dev'],ino=value['pins']['directory']['ino']))
                      for role,value in (('store',store),('mailbox',mailbox))]
-        return dict(custody=configuration['custody'],resources=resources,store=store,mailbox=mailbox,
+        result = dict(custody=configuration['custody'],resources=resources,store=store,mailbox=mailbox,
                     archive_sha256=CANDIDATE,software=software,pins=pins,pending=pending_files,
                     projection_source=source_binding)
+        if target_scope:
+            result['target_scope'] = target_scope
+        return result
 
     def validate(self, plan, *, active=False):
         with self.source(plan).locked() as source:
@@ -201,6 +208,7 @@ class System:
     def _validate_inputs(self, plan):
         actual = self.preflight(plan['configuration'],quiescent=False)
         expected = plan['inputs']
+        require(actual.get('target_scope') == expected.get('target_scope'),'INITIAL_TARGET_SCOPE_CHANGED')
         require(actual['projection_source'] == expected['projection_source'],'INITIAL_PROJECTION_SOURCE_CHANGED')
         require(actual['software'] == expected['software'],'INITIAL_SOFTWARE_CHANGED')
         self.mappings(plan,actual,expected)

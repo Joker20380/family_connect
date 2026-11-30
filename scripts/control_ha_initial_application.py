@@ -300,6 +300,21 @@ class ApplicationSource(Source):
 class ApplicationSystem(System):
     restoring = False
 
+    def target_scope(self, configuration):
+        if self.registry != Path('/var/lib/fc-initial-registry'):
+            return super().target_scope(configuration)
+        declaration = Path('/etc/fc-installed/admission-target.json')
+        pin = inputs.node(declaration,0)
+        encoded = inputs.raw(declaration,16384)
+        value = json.loads(encoded)
+        names = ('uid','gid','store','key','mailbox','gate','runtime','control','public')
+        expected = dict(schema='fc-installed-synthetic-target-v1',registry=str(self.registry),
+                        scope='isolated-synthetic',bindings={name:configuration[name] for name in names})
+        require(value == expected and configuration['custody']['scope'] == 'isolated-synthetic',
+                'APPLICATION_TARGET_DECLARATION')
+        require(inputs.node(declaration,0) == pin,'APPLICATION_TARGET_DECLARATION_CHANGED')
+        return dict(pin=pin,sha256=hashlib.sha256(encoded).hexdigest())
+
     def preflight(self, configuration, *, quiescent=True):
         require(type(configuration) is dict and 'application' in configuration, 'APPLICATION_INPUT_CONTRACT')
         contract = configuration['application']

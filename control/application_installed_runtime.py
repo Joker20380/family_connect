@@ -4,6 +4,7 @@ from pathlib import Path
 
 from control.application_installed_arm import path_name
 from control.capture_native import require
+from control.capture_native import require
 from control.docker_cold import boot, digest
 
 PREFIX = 'fc-installed-runtime'

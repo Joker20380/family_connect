@@ -9,6 +9,12 @@ from scripts.fc_existing_installer import copy_member, source_tree, stage_source
 from control.application_installed_runtime import render
 
 
+def test_runtime_blueprint_rejects_wrong_socket_before_sources():
+    from control.application_installed_runtime import blueprint
+    with pytest.raises(ValueError,match='INSTALLED_RUNTIME_SOCKET'):
+        blueprint({'socket':'/run/docker.sock'}, {})
+
+
 def capsule(path, name, *, mode=0o644, kind=tarfile.REGTYPE, revision='a'*40):
     with tarfile.open(path,'w',format=tarfile.PAX_FORMAT,pax_headers={'comment':revision}) as archive:
         member = tarfile.TarInfo(name)

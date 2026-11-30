@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+**30 November — clean-target installation underway, not accepted.**
+Candidate56c27613 independently verifies2794 members/600781387 bytes after relocation, manifest
+7822ca6db1208ff605286bc5cac2f15d3a28b062dd15d29fa871f98f303ca4a3. A clean Ubuntu26.04.1 VM
+starts with read-only pinned OS backing,5GiB reservation and disabled egress; no hidden FC prestate.
+Existing-input preflight refuses INITIAL_ISOLATION_REQUIRED before apply: inherited initial backend
+requires the old lab marker/canonical registry. The installed branch gains an explicit root-owned,
+identity/mapping-bound synthetic target declaration, while the old backend guards remain unchanged.
+No application operation, acceptance or ordinary reboot has yet succeeded on this new target.
+
 **30 November — installed collector pending-feed reconciliation.**
 Native5230c357/run46322879906 reaches one durable synthetic job and unchanged COMPLETE/process,
 but its last automatic feed invocation refuses `APPLICATION_PREVIOUS_FEED_NOT_APPLIED`.

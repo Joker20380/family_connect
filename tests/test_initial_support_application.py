@@ -17,6 +17,39 @@ from control.friends.chat import ChatAccess
 from control.friends.subscription_events import read as read_feed
 
 
+@pytest.mark.parametrize('fault',[None,'uid','store','public','scope','extra'])
+def test_installed_target_declaration_requires_exact_existing_bindings(monkeypatch,fault):
+    from scripts import control_ha_initial_application as module
+    backend = object.__new__(ApplicationSystem)
+    backend.registry = Path('/var/lib/fc-initial-registry')
+    names = ('uid','gid','store','key','mailbox','gate','runtime','control','public')
+    configuration = {name:name for name in names}
+    configuration['custody'] = {'scope':'isolated-synthetic'}
+    value = dict(schema='fc-installed-synthetic-target-v1',registry=str(backend.registry),
+                 scope='isolated-synthetic',bindings={name:configuration[name] for name in names})
+    if fault in names:
+        value['bindings'][fault] = 'other'
+    elif fault:
+        value[fault] = 'other'
+    monkeypatch.setattr(module.inputs,'node',lambda path,uid:dict(path=str(path),uid=uid,ino=1))
+    monkeypatch.setattr(module.inputs,'raw',lambda path,limit:json.dumps(value).encode())
+    if fault:
+        with pytest.raises(ValueError,match='APPLICATION_TARGET_DECLARATION'):
+            backend.target_scope(configuration)
+    else:
+        assert backend.target_scope(configuration)['pin']['uid'] == 0
+
+
+def test_installed_scope_does_not_relax_old_backend_guard(monkeypatch):
+    from scripts.control_ha_initial_system import System
+    backend = object.__new__(System)
+    backend.registry = Path('/var/lib/fc-initial-registry')
+    monkeypatch.delenv('FC_INITIAL_SYSTEM_FIXTURE',raising=False)
+    monkeypatch.setattr(Path,'is_file',lambda path:False)
+    with pytest.raises(ValueError,match='INITIAL_ISOLATION_REQUIRED'):
+        backend.target_scope({})
+
+
 def observation(existing):
     store, owner, public, key = existing
     return read_store(key.parent/'store',key,public,os.getuid(),quiescent=False,notifications=True)
