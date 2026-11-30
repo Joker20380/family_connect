@@ -27,7 +27,7 @@ jobs:
       - name: Synthetic initial systemd admission
         run: |
           set -o pipefail
-          sudo env FC_INITIAL_SYSTEM_FIXTURE=1 FC_INITIAL_OBSERVATIONS="$RUNNER_TEMP/initial-observations.jsonl" FC_TEST_SUPPORT_ARCHIVE="$FC_TEST_SUPPORT_ARCHIVE" FC_TEST_SUPPORT_PYTHON=/usr/lib/fc-ci-python314/test-env/bin/python /usr/lib/fc-ci-python314/test-env/bin/python -m pytest -q --tb=short --junitxml="$RUNNER_TEMP/initial.xml" tests/test_initial_support.py tests/test_initial_support_projections.py tests/test_initial_support_system.py tests/test_initial_support_notifications.py tests/test_initial_support_application.py tests/test_initial_support_application_system.py 2>&1 | tee "$RUNNER_TEMP/initial.log"
+          sudo env FC_INITIAL_SYSTEM_FIXTURE=1 FC_INITIAL_OBSERVATIONS="$RUNNER_TEMP/initial-observations.jsonl" FC_TEST_SUPPORT_ARCHIVE="$FC_TEST_SUPPORT_ARCHIVE" FC_TEST_SUPPORT_PYTHON=/usr/lib/fc-ci-python314/test-env/bin/python /usr/lib/fc-ci-python314/test-env/bin/python -m pytest -q --tb=short --junitxml="$RUNNER_TEMP/initial.xml" tests/test_initial_support.py tests/test_initial_support_projections.py tests/test_initial_support_system.py tests/test_initial_support_notifications.py tests/test_initial_support_application.py tests/test_initial_support_application_system.py tests/test_initial_support_observer.py 2>&1 | tee "$RUNNER_TEMP/initial.log"
       - name: Exact source and complete execution
         if: always()
         run: |

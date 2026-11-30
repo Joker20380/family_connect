@@ -19,6 +19,7 @@ from control.publisher_cycle import CycleReader
 from control.publisher_deadline import APPLICATION_SECONDS, bounded, remaining
 from control.publisher_resume import Publisher
 from scripts.control_ha_initial import Initial, read
+from scripts.control_ha_initial_observer import ProjectionObservation
 from scripts import control_ha_initial_notifications as notifications
 
 
@@ -33,6 +34,19 @@ def pins(manifest):
 def observe(contract_path, manifest_path, operation):
     start = time.monotonic()
     deadline = start+APPLICATION_SECONDS
+    observer = ProjectionObservation(deadline)
+    try:
+        result = _observe(contract_path, manifest_path, operation, start, deadline, observer)
+    finally:
+        try:
+            observer.persist(operation)
+        except Exception:
+            print('APPLICATION_READER_OBSERVATION_EXPORT_FAILED', file=sys.stderr)
+    remaining(deadline, 1, 'READER_APPLICATION_DEADLINE')
+    return result
+
+
+def _observe(contract_path, manifest_path, operation, start, deadline, observer):
     with bounded(deadline,'READER_APPLICATION_DEADLINE'):
         manifest = read(manifest_path)
         pins(manifest)
@@ -69,11 +83,13 @@ def observe(contract_path, manifest_path, operation):
                 require(len(rows) <= 1000,'APPLICATION_READER_QUERY_LIMIT')
                 require(hashlib.sha256(json.dumps(rows,sort_keys=True).encode()).hexdigest() == proof['result_sha256'],
                         'APPLICATION_READER_NATIVE_DATA')
-        support = driver.support_observe()
+        support = driver.support_observe(observer=observer, stage='application.support-initial')
         require(support is not None,'APPLICATION_READER_SUPPORT_MISSING')
         controller = Initial(driver.backend.registry,driver.backend)
         support_plan = controller.plan(driver.backend.selected_operation(driver.support))
-        with driver.backend.source(support_plan).locked() as source:
+        with driver.backend.source(support_plan).locked(observer=observer, stage='application.feed') as source:
+            controller.selected(support_plan)
+            require(support_plan['boot'] == boot(), 'APPLICATION_BOOT_CHANGED')
             current = driver.backend.store(driver.support,quiescent=False)
             source.verify(current,source.current_file(),active=True)
             require(source.feed_file() is not None,'APPLICATION_READER_FEED_MISSING')
@@ -100,8 +116,12 @@ def observe(contract_path, manifest_path, operation):
                     service['ExecMainStartTimestampMonotonic'] != automatic['previous'][unit] and
                     service['InvocationID'], 'APPLICATION_READER_AUTOMATIC_INVOCATION')
             invocations[unit] = service
+        require(driver.support_observe(observer=observer, stage='application.support-final') == support,
+                'APPLICATION_READER_SUPPORT_INTERVAL')
         pins(manifest)
-        require(driver.support_observe() == support,'APPLICATION_READER_SUPPORT_INTERVAL')
+        require(Path(operation) == selected(contract['runtime']), 'APPLICATION_READER_SELECTED_OPERATION')
+        require(read(Path(operation)/'application-binding.json') == binding and binding['boot'] == boot(),
+                'APPLICATION_READER_COORDINATOR_BINDING')
         return dict(result='INSTALLED_APPLICATION_ACCEPTED',boot=boot(),containers=containers,support=support,
                     independent_observer_pid=os.getpid(),source_contract_sha256=digest(contract_path),
                     dynamic_invocations=invocations,archive=archive,capture_lease=None,

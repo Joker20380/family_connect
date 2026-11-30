@@ -16,6 +16,103 @@ from scripts.control_ha_initial_notifications import CONTRACT, CURSOR, PREFIX
 from tests.test_initial_support_system import target, observation
 
 
+def test_native_automatic_collector_contends_with_explicit_observer(installed_source, monkeypatch):
+    import fcntl
+    import socket
+    from scripts.control_ha_initial import serialized
+    from scripts.control_ha_initial_observer import ProjectionObservation
+
+    controller,backend,config,root,gate = installed_source
+    plan = controller.prepare(config,uuid.uuid4().hex)
+    accepted = backend.start_admission(plan['operation'])
+    process = backend.process(plan)
+    for index in range(2):
+        backend.refresh_feed(plan['operation'])
+        assert backend.ready(plan,process)
+    before = backend.store(config,quiescent=False)
+    assert before['notifications'][CURSOR]['position'] == 1
+    assert len([name for name in before['notifications'] if name.startswith(PREFIX)]) == 1
+    complete = Path(plan['root'],'complete.json').read_bytes()
+    original_inputs = plan['inputs']
+    barrier_path = root/'observer.sock'
+    name = 'fc-initial-observer-'+plan['operation']
+    barrier = socket.socket(socket.AF_UNIX)
+    barrier.settimeout(10)
+    barrier.bind(str(barrier_path))
+    barrier.listen(1)
+    try:
+        fixture = json.loads((root/'fixture.json').read_bytes())
+        fixture['observer_barrier'] = str(barrier_path)
+        (root/'fixture.json').write_text(json.dumps(fixture))
+        Path('/run/systemd/system',name+'.service').write_text(
+            collector_unit(config,controller.registry,root/'config.json','bindings',fixture=True))
+        Path('/run/systemd/system',name+'.timer').write_text(
+            '[Timer]\nOnActiveSec=1\nOnUnitActiveSec=20\nAccuracySec=1\n')
+        command('systemctl','daemon-reload')
+        command('systemctl','start',name+'.timer')
+        connection,_ = barrier.accept()
+        connection.settimeout(5)
+        with connection:
+            assert connection.recv(32) == b'collector-locked'
+            competing = uuid.uuid4().hex
+            with pytest.raises(ValueError,match='^INITIAL_CONTROLLER_BUSY$'):
+                controller.prepare(config,competing)
+            assert not (controller.registry/competing).exists()
+            source = backend.source(plan)
+            previous_sequence = source.current_file()['document']['sequence']
+            with pytest.raises(ValueError,match='^INITIAL_CONTROLLER_BUSY$'):
+                with serialized(source.base):
+                    pytest.fail('mutation must remain fail-fast')
+            original = fcntl.flock
+            released = []
+
+            def synchronize(descriptor, flags):
+                try:
+                    return original(descriptor,flags)
+                except BlockingIOError:
+                    if not released:
+                        released.append(True)
+                        connection.sendall(b'release')
+                    raise
+
+            observer = ProjectionObservation(time.monotonic()+15)
+            with monkeypatch.context() as patch:
+                patch.setattr(fcntl,'flock',synchronize)
+                result = backend.observe(plan,read(Path(plan['root'])/'request.json'),
+                                         observer=observer,stage='native.support')
+            assert released and result['process'] == process
+            assert source.current_file()['document']['sequence'] > previous_sequence
+        deadline = time.monotonic()+5
+        while 'ActiveState=activating' in command('systemctl','show',name+'.service','-p','ActiveState'):
+            assert time.monotonic() < deadline
+            time.sleep(.02)
+        state = command('systemctl','show',name+'.service','-p',
+            'Result,ExecMainStatus,InvocationID,ExecMainStartTimestampMonotonic,User,Group,ProtectSystem,NoNewPrivileges')
+        assert 'Result=success' in state and 'ExecMainStatus=0' in state
+        assert 'ProtectSystem=strict' in state and 'NoNewPrivileges=yes' in state
+        assert command('systemctl','is-active',name+'.timer').strip() == 'active'
+        assert backend.process(plan) == process and backend.state(plan)['NRestarts'] == '0'
+        assert Path(plan['root'],'complete.json').read_bytes() == complete
+        assert controller.plan(plan['operation'])['inputs'] == original_inputs
+        current = backend.store(config,quiescent=False)
+        assert current['notifications'] == before['notifications']
+        assert all(current['records'][key] == value for key,value in before['records'].items()
+                   if key not in ('support-bindings','support-threads'))
+        source = backend.source(plan)
+        assert (source.root/'feed-floor.json').exists()
+        assert list(source.root.glob('observation-*.json')) and list(source.root.glob('feed-observation-*.json'))
+        assert controller.run(plan['operation']) == accepted
+        observation(dict(case='automatic-projection-observer-contention',operation=plan['operation'],
+            automatic_cycle=state,process=process,events=observer.events,mutation_refused=True,
+            durable_jobs=1,complete_preserved=True,full_installation_accepted=False))
+    finally:
+        barrier.close()
+        subprocess.run(['systemctl','stop',name+'.timer',name+'.service'],capture_output=True,timeout=30)
+        for extension in ('.timer','.service'):
+            Path('/run/systemd/system',name+extension).unlink(missing_ok=True)
+        command('systemctl','daemon-reload')
+
+
 def command(*arguments):
     return subprocess.check_output(arguments,stderr=subprocess.STDOUT,timeout=15,text=True)
 

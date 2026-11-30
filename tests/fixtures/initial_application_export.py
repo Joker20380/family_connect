@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import sys
 import time
+import socket
 
 sys.path.insert(0,sys.argv[1])
 from control.friends.pseudonyms import load, seal
@@ -17,6 +18,12 @@ event_hash = hashlib.sha256(b'isolated canonical payment').hexdigest()
 device = 'd'*32
 pseudonym = 'a'*64
 if command == 'support-bindings':
+    if configuration.get('observer_barrier'):
+        with socket.socket(socket.AF_UNIX) as barrier:
+            barrier.settimeout(10)
+            barrier.connect(configuration['observer_barrier'])
+            barrier.sendall(b'collector-locked')
+            assert barrier.recv(32) == b'release', 'FIXTURE_OBSERVER_BARRIER'
     document = dict(schema=1,sequence=time.time_ns()//1000000,expires_at=now+100,
         sender_public=configuration['public'],node=dict(host='127.0.0.2',port=41990,
         public_key=configuration['public'],expires_at=now+100),devices=[configuration['peer']])

@@ -160,7 +160,7 @@ class Driver:
                          seconds=remaining(deadline,10) if deadline else 10)
         require(hashlib.sha256(result).hexdigest() == proof['result_sha256'],'APPLICATION_PG_EXISTING_DATA')
 
-    def support_observe(self):
+    def support_observe(self, *, observer=None, stage='support'):
         controller = Initial(self.backend.registry,self.backend)
         try:
             operation = self.backend.selected_operation(self.support)
@@ -173,7 +173,15 @@ class Driver:
         plan = controller.plan(operation)
         if not (Path(plan['root'])/'complete.json').exists():
             return None
-        return self.backend.observe(plan,read(Path(plan['root'])/'request.json'))
+        options = dict(observer=observer, stage=stage) if observer is not None else {}
+        request = read(Path(plan['root'])/'request.json')
+        result = self.backend.observe(plan,request, **options)
+        if observer is not None:
+            require(controller.plan(operation) == plan and read(Path(plan['root'])/'request.json') == request,
+                    'INITIAL_OBSERVER_HISTORY_CHANGED')
+            require(self.backend.selected_operation(self.support) == operation, 'APPLICATION_SELECTED_OPERATION')
+            observer.remaining()
+        return result
 
     def pages(self, *, deadline=None):
         contract = self.contract['acceptance']['console']

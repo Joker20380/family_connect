@@ -228,8 +228,11 @@ class System:
             result['target_scope'] = target_scope
         return result
 
-    def validate(self, plan, *, active=False):
-        with self.source(plan).locked() as source:
+    def validate(self, plan, *, active=False, observer=None, stage='support.validate'):
+        with self.source(plan).locked(observer=observer, stage=stage) as source:
+            if observer is not None:
+                Initial(self.registry,self).selected(plan)
+                require(plan['boot'] == self.boot(), 'APPLICATION_BOOT_CHANGED')
             before = source.current_file()
             actual = self._validate_inputs(plan)
             after = source.current_file()
@@ -405,9 +408,10 @@ class System:
     def consume(self, plan, request):
         self.mailbox(plan,'consume',request)
 
-    def observe(self, plan, request):
+    def observe(self, plan, request, *, observer=None, stage='support'):
         Initial(self.registry,self).selected(plan)
-        self.validate(plan)
+        options = dict(observer=observer, stage=stage+'.before') if observer is not None else {}
+        self.validate(plan, **options)
         process = self.process(plan)
         require(process == request['witness']['candidate_binding'] and self.ready(plan,process),'INITIAL_OBSERVER_PROCESS')
         authority = read(self.control(plan)/'authority.json')
@@ -421,8 +425,19 @@ class System:
                 fence['old_links_excluded'],'INITIAL_OBSERVER_MAILBOX_NOT_NORMAL')
         Initial(self.registry,self).selected(plan)
         require(self.process(plan) == process,'INITIAL_OBSERVER_INTERVAL_CHANGED')
-        self.validate(plan,active=True)
+        options = dict(observer=observer, stage=stage+'.after') if observer is not None else {}
+        self.validate(plan,active=True, **options)
         require(self.process(plan) == process,'INITIAL_OBSERVER_INTERVAL_CHANGED')
+        if observer is not None:
+            require(read(self.control(plan)/'authority.json') == authority, 'INITIAL_OBSERVER_AUTHORITY')
+            current = self.mailbox(plan)
+            require(current['ticket'] == observed['ticket'] and current['consumed'] == observed['consumed'] and
+                    current['fence'] == fence, 'INITIAL_OBSERVER_ADMISSION')
+            Initial(self.registry,self).selected(plan)
+            require(plan['boot'] == self.boot(), 'APPLICATION_BOOT_CHANGED')
+            require(self.process(plan) == process, 'INITIAL_OBSERVER_INTERVAL_CHANGED')
+            require(read(self.control(plan)/'authority.json') == authority, 'INITIAL_OBSERVER_AUTHORITY')
+            observer.remaining()
         return dict(result='INITIAL_SUPPORT_READBACK',process=process,authority_sha256=digest(authority),
                     ticket_sha256=digest(request['ticket']),request_sha256=digest(request),capture_permitted=False)
 

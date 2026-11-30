@@ -1,5 +1,20 @@
 # Текущее состояние / Current state
 
+**30 November — explicit bounded projection observer implemented; exact-source CI/native pending.**
+ProjectionObservation is opt-in only from installed independent readback. All five projection lock
+sites share the original absolute55s deadline; exclusive locks and fail-fast mutation serialization
+remain. Post-wait epoch/state, selected/boot/process/authority/request/source checks prevent stale
+acceptance. Observation/feed receipts and floors remain permitted administrative writes; no new
+business/lifecycle/collector effects are added. Controlled process/flock tests pass locally; a new
+automatic systemd collector barrier case is queued in initial-support CI. No full VM or cleanup.
+Private64MiB small-fixture capacity +2GiB reserve passes at3532791808 available bytes. Package build,
+if separately measured capacity permits, follows exact-source qualification; contents cannot close
+installed activation/repeat/ordinary boot. Prior INITIAL_CONTROLLER_BUSY attempt/eight COMPLETE/
+disk/reservation/backing remain unchanged. Current task: finish native/CI and optional one successor
+package verification, then checkpoint; not another installed attempt.
+
+### Prior installed attempt (immutable refusal and partial results)
+
 **30 November — corrected package installed; first independent activation reader refuses projection contention.**
 One new clean Ubuntu26.04.1 target uses the unchanged fc00e612 package, manifest
 88125510540925de397b564061d1a6839f07518b9d3800b64e431f7cde798f2a. Fresh GitHub readback confirms all

@@ -2,6 +2,17 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Selected:** explicit bounded independent-observer projection locking, small interprocess and
+automatic-collector/systemd qualification, exact-source CI, then one successor software package only
+if its separate measured capacity passes. Implementation retains five acquisitions with one absolute
+55s deadline and45/15/10/55/60 bounds, fail-fast controllers, coherent current snapshots and floors.
+No full installation, VM, cleanup or failed-operation replay is authorized in this iteration.
+Completion gate: managed contention/release/exhaustion, fresh state and interval bindings, preserved
+history/business state and mutation guards, root/systemd collector case, applicable CI and explicit
+component/package evidence. Source mocks are route plumbing tests, not installed acceptance.
+
+### Previous installed attempt and following full-scenario gate
+
 **Selected installed attempt ended with a concrete independent-readback refusal.** Exact fc00e612
 package manifest88125510540925de397b564061d1a6839f07518b9d3800b64e431f7cde798f2a remains unchanged.
 All four b4da7888 CI runs are confirmed SUCCESS/attempt1, not rerun. New target preflight/apply/preboot

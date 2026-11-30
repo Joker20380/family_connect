@@ -1,5 +1,37 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+## 30 November explicit projection observer correction — qualification in progress
+
+After45995e76, the installed independent reader explicitly passes one ProjectionObservation with its
+original monotonic55s deadline through Driver.support_observe, both System.observe validations, the
+feed-check and final support readback. Five lock sites opt in; ordinary controllers/collectors and
+serialized retain immediate INITIAL_CONTROLLER_BUSY. Waiting retries only kernel EAGAIN/EWOULDBLOCK;
+owner/type/symlink/I/O/changed-lock failures keep their own causes. FD/path/parent identity is checked
+through acquisition and release. Nested bounded contexts preserve the earlier SIGALRM. Late success
+is refused. Separate bounded diagnostic records include stage, original deadline/remaining time,
+lock dev/inode, contention and outcome; no guessed historical holder or secret contents.
+
+After acquiring the exclusive lock, epoch/checkpoint, projection/feed files and SQLite state are read
+again. Final support readback rechecks selection, boot/process/authority/mailbox, plan/request, and
+the application reader finally rechecks source/mapping/coordinator selection. No projection→registry
+lock acquisition is introduced. Permitted projection observations, feed-observations and feed-floor
+writes remain; no business mutation, publication, job creation or lifecycle effect is added.
+
+Local managed fork/flock tests exercise five real acquisitions through the actual installed reader,
+Driver, System.observe, ApplicationSystem.validate and ApplicationSource.locked; unrelated Docker,
+OS/IPC probes are fixture substitutes. Semantic projection/feed validation uses real encrypted store
+and accepted worker classes. This is explicitly not installed application acceptance. A separate
+root/systemd test uses a timer-triggered actual restricted-SSH collector and socket barrier before
+publication, real guarded support UID and service hardening. CI/native results are pending at this
+source checkpoint; no unsupported PASS is inferred from local route tests.
+
+Small-fixture storage check: LinuxData UUID/ext4 confirmed,3532791808 free bytes;64MiB working allowance
++2147483648 preparation reserve passes. No VM allocation, host sudo mutation, cleanup, old package
+change or old refused operation repair. The original failure/eight COMPLETE records/reservation/
+backing remain history. Package assembly has its own later capacity gate; full installation does not
+fit and is outside this task. Evidence root:
+`/mnt/data/fc-lab-storage-20261129/results/observer-lock-after45995e76`.
+
 ## 30 November clean fc00e612 installation: independent observation refusal
 
 Continuation after65fb852a uses exactly one new clean target; no cleanup, package rebuild, source

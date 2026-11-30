@@ -24,13 +24,13 @@ class Source:
                             software=digest(plan['inputs']['software']), anchor=digest(plan['inputs']['store']))
 
     @contextmanager
-    def locked(self):
-        if not self.root.exists():
+    def locked(self, *, observer=None, stage='support.validate'):
+        if observer is None and not self.root.exists():
             try:
                 self.root.mkdir(mode=0o700)
             except FileExistsError:
                 pass
-        with serialized(self.root):
+        with (serialized(self.root) if observer is None else observer.locked(self.root, stage)):
             yield self
 
     def publications(self):

@@ -59,15 +59,15 @@ class ApplicationSource(Source):
         self.root = self.base/f'epoch-{value["epoch"]:08d}'
 
     @contextmanager
-    def locked(self):
-        if not self.base.exists():
+    def locked(self, *, observer=None, stage='support.validate'):
+        if observer is None and not self.base.exists():
             try:
                 self.base.mkdir(mode=0o700)
             except FileExistsError:
                 pass
-        with serialized(self.base):
+        with (serialized(self.base) if observer is None else observer.locked(self.base, stage)):
             self.select_epoch()
-            if not self.root.exists():
+            if observer is None and not self.root.exists():
                 self.root.mkdir(mode=0o700)
             yield self
 
@@ -353,8 +353,11 @@ class ApplicationSystem(System):
             result += ['--subscription-feed',plan['configuration']['application']['subscription_feed']]
         return result
 
-    def validate(self, plan, *, active=False):
-        with self.source(plan).locked() as source:
+    def validate(self, plan, *, active=False, observer=None, stage='support.validate'):
+        with self.source(plan).locked(observer=observer, stage=stage) as source:
+            if observer is not None:
+                Initial(self.registry,self).selected(plan)
+                require(plan['boot'] == self.boot(), 'APPLICATION_BOOT_CHANGED')
             before = source.current_file(),source.feed_file()
             actual = self._validate_inputs(plan)
             after = source.current_file(),source.feed_file()
