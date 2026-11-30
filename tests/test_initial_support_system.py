@@ -146,11 +146,13 @@ def test_native_missing_input_has_no_systemd_effect(target):
 
 def test_native_guarded_admission_under_private_controller_umask(target):
     controller,backend,configuration=target
+    snapshot=seed_projections(target)
     operation=uuid.uuid4().hex
     previous=os.umask(0o077)
     try:
         plan=controller.prepare(configuration,operation)
-        backend.refresh(plan)
+        snapshot['sequence']=2
+        publish(target,plan,snapshot)
         accepted=controller.run(operation)
         process=backend.process(plan)
         complete=(Path(plan['root'])/'complete.json').read_bytes()

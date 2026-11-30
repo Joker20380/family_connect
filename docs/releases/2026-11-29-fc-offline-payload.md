@@ -2,6 +2,13 @@
 
 ## 30 November installed70e4b8d1 — guarded control access refusal
 
+Correction sourcefc00e612 has110 local focused PASS. Its native run46406855498 retains103 PASS/1 FAIL,
+artifact15372651864 (SHA256cb2a26cab1e207e1a4393efc1f785139afa144fc95c55d56d67720db39a0073a).
+The new restrictive-umask test incorrectly called the restricted-SSH collector with a declared synthetic
+source, correctly refused INITIAL_COLLECTOR_SOURCE_REQUIRED before admission. The test now uses the
+existing bounded synthetic publication helper with nonempty projection inputs. No collector guard,
+installed component or old failure is changed; exact-source verification of the corrected test is pending.
+
 New private target: `/mnt/data/fc-lab-storage-20261129/operations/installed-70e4b8d1-20261130`.
 Exact unchanged manifest16c02fbd020b926723bc91306d9511ed43f79760ac569292d64a16d794189f00 is verified
 on the clean target with no FC prestate and blocked external egress. Separate synthetic existing inputs

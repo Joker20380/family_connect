@@ -9,7 +9,9 @@ mailbox manifest0600 under umask077. No authority, support COMPLETE or applicati
 The failed target is powered off; no reader-to-green retry or ordinary reboot. Its receipts/disk remain
 unchanged. Narrow correction rejects inaccessible external control inputs before planning, explicitly
 sets modes only on newly created control delivery objects and preserves private journal modes.
-110 focused tests pass; exact-source native/CI and a successor package are pending. Full installed
+110 focused tests pass. Native fc00e612 preserves103 PASS/1 FAIL: the added test incorrectly invoked
+the restricted-SSH collector for its explicitly synthetic fixture. Use that fixture's existing bounded
+publication helper, not a relaxed collector. Installed code is unchanged by this test correction. Full installed
 acceptance remains open; do not reuse this failed target or infer PASS from earlier VM acceptance.
 **NEXT:** qualify corrected control delivery/preflight, verify its successor package, then a fresh
 clean-target activation/repeat/ordinary-boot scenario only after a new capacity PASS.
