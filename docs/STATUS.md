@@ -9,6 +9,9 @@ and one successor package are pending; no new VM or installed acceptance is clai
 da516c0d native163 PASS/0 skip includes both exact routes with automatic timer and support contention.
 b2d28f36 focused146 PASS/10 explicit root-only skips plus27 delivery tests pass locally. Expanded
 kernel/native qualification is split into three isolated CI jobs, retaining each15min ceiling.
+3b1d1707 kernel suite preserves36 PASS/1 fixture refusal: overlap incorrectly assumed the next socket
+belonged to the second timer after another enable. The successor starts both timers once and matches
+barriers by explicit unit identity; observer/cadence/runtime bytes are unchanged by this correction.
 Cold archives are durably renamed to `/home/joker/.local/share/fc-historical-leaves-20261130` on root.
 Effective `/var/tmp` aging was30d without an exclusion; all five files retain hashes, inodes and modes.
 The preserved installed-f5720e5b failure has no original timer vector; later observations show a class

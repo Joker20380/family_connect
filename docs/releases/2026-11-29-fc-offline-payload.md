@@ -55,6 +55,15 @@ on the partitioned source. The normal fixture additionally uses actual Transitio
 and repeated observe, substituting only unrelated cold-runtime guard inputs. Observation records pin
 their operation and immutable original automatic-proof hash; historical completion bytes stay stable.
 
+3b1d1707 kernel artifact15401611054, SHA256e511dc2e49bc534c42b11eea26177b5c5afa7855de12cf39dfbd3ee150cca17f,
+preserves36 PASS/1 FAIL. The failing overlap fixture expected the next barrier arrival to be the second
+timer, but observed the first unit instead after enabling the second timer. That observation does not
+establish the internal systemd scheduling cause. The test-only correction enables both timers once,
+collects both explicit unit identities without assuming arrival order, then coordinates completion and
+overlap by those channels. No observer guard, timer cadence or application deadline is changed. Exit,
+signal, actual25s service timeout, disabled timer and invocation-between-reads kernel cases already pass
+in the original artifact; they are not relabelled as failed or as full installed acceptance.
+
 
 ## 30 November aftere06a9282 — archival complete, one installed normal-observation refusal
 

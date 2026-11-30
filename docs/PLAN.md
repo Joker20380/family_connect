@@ -11,6 +11,8 @@ Exact installed routes and kernel timer transitions are in the initial-support w
 first result and correct only a demonstrated defect. One source-bound package follows qualified CI.
 Initial native163 cases PASS on da516c0d. Expanded exact-source CI uses separate core/kernel/application
 jobs, not a longer job timeout; actual normal Transition.step COMPLETE stability is checked explicitly.
+Resolve the reproduced overlap-fixture arrival-order assumption, then independently verify the new
+native artifacts and assemble once. Do not hide the original37-case kernel result or retry it unchanged.
 
 
 **Selected aftere06a9282 concluded with a reproduced blocker:** two exact cold archives COMPLETE;

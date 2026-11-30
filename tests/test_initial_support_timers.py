@@ -380,9 +380,14 @@ def kernel_pairs():
 def test_kernel_timer_transitions(kernel_pairs, monkeypatch, fault):
     fixture = kernel_pairs
     name = fixture.names[0]
-    command('systemctl','enable','--now',name+'.timer')
-    held_name, invocation, connection = fixture.accept()
-    assert held_name == name
+    started_units = fixture.names if fault == 'overlap' else [name]
+    command('systemctl','enable','--now',*[unit+'.timer' for unit in started_units])
+    arrivals = {}
+    for unit in started_units:
+        held_name, identity, channel = fixture.accept()
+        assert held_name in started_units and held_name not in arrivals
+        arrivals[held_name] = (identity,channel)
+    invocation, connection = arrivals[name]
     observer = timers.TimerObservation(time.monotonic()+30,fixture.pins,expected_boot=timers.boot())
     assert observer.pair(name,'0','native.held') is None
     connection.sendall(b'complete')
@@ -412,9 +417,7 @@ def test_kernel_timer_transitions(kernel_pairs, monkeypatch, fault):
         assert observer.observe([name],{name:start},stage='native.new')[name]['service']['InvocationID'] == changed[0]
     elif fault == 'overlap':
         second = fixture.names[1]
-        command('systemctl','enable','--now',second+'.timer')
-        current, next_id, second_channel = fixture.accept()
-        assert current == second
+        next_id, second_channel = arrivals[second]
         original = observer.pair
         latched = []
         def sample(unit, previous, stage):
