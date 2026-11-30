@@ -39,6 +39,22 @@ def state(unit):
         'Result,ExecMainStatus,ActiveState,SubState,UnitFileState,InvocationID,ExecMainStartTimestampMonotonic']).decode().splitlines())
 
 
+def application_spec(row, binding, image):
+    selected = deepcopy(binding)
+    networking = selected['spec'].pop('NetworkingConfig',None)
+    created_spec(row,selected,image)
+    if networking is None:
+        return
+    require(set(networking) == {'EndpointsConfig'} and
+            set(networking['EndpointsConfig']) <= set(binding['networks']), 'APPLICATION_ENDPOINT_SPEC')
+    for name, expected in networking['EndpointsConfig'].items():
+        require(set(expected) == {'Aliases'} and type(expected['Aliases']) is list and
+                all(type(alias) is str and alias for alias in expected['Aliases']) and
+                len(set(expected['Aliases'])) == len(expected['Aliases']), 'APPLICATION_ENDPOINT_SPEC')
+        actual = row['NetworkSettings']['Networks'].get(name)
+        require(actual is not None and actual.get('Aliases') == expected['Aliases'], 'APPLICATION_ENDPOINT_ALIASES')
+
+
 def load(path):
     contract = read(path)
     require(set(contract) == {'schema','runtime','socket','docker','images_archive','archive_sha256',
@@ -88,13 +104,11 @@ class Driver:
         else:
             require(status == 200,'APPLICATION_CONTAINER_INSPECT')
             row = json.loads(value)
-        created_spec(row,entry,self.api.get('/images/'+entry['spec']['Image']+'/json'))
+        application_spec(row,entry,self.api.get('/images/'+entry['spec']['Image']+'/json'))
         require(row['RestartCount'] == 0,'APPLICATION_CONTAINER_RESTARTED')
         actual = row['NetworkSettings']['Networks']
         require(set(actual) <= set(entry['networks']),'APPLICATION_CONTAINER_NETWORKS')
-        for network in actual:
-            require(actual[network]['NetworkID'] == Bridges(self.contract['bridges']).inspect(self.api,network)['Id'],
-                    'APPLICATION_NETWORK_IDENTITY')
+        self.network_identity(row)
         if not row['State']['Running']:
             require(row['State']['Status'] == 'created' and row['State']['StartedAt'] == '0001-01-01T00:00:00Z',
                     'APPLICATION_CONTAINER_STOPPED_AFTER_START')
@@ -104,17 +118,28 @@ class Driver:
                 Bridges(self.contract['bridges']).inspect(self.api,network)
                 self.api.json('POST','/networks/'+network+'/connect',{'Container':row['Id'],'EndpointConfig':{}},200)
             row = self.api.get('/containers/'+row['Id']+'/json')
-            created_spec(row,entry,self.api.get('/images/'+entry['spec']['Image']+'/json'))
+            application_spec(row,entry,self.api.get('/images/'+entry['spec']['Image']+'/json'))
             require(set(row['NetworkSettings']['Networks']) == set(entry['networks']), 'APPLICATION_CONTAINER_NETWORKS')
+            self.network_identity(row)
             self.api.json('POST','/containers/'+row['Id']+'/start',expected=204)
             row = self.api.get('/containers/'+row['Id']+'/json')
-            created_spec(row,entry,self.api.get('/images/'+entry['spec']['Image']+'/json'))
+            application_spec(row,entry,self.api.get('/images/'+entry['spec']['Image']+'/json'))
         require(row['State']['Running'] and not row['State'].get('Restarting') and not row['State'].get('Paused'),
                 'APPLICATION_CONTAINER_NOT_RUNNING')
         require(set(row['NetworkSettings']['Networks']) == set(entry['networks']), 'APPLICATION_CONTAINER_NETWORKS')
+        self.network_identity(row)
         require(Path('/proc',str(row['State']['Pid']),'cgroup').read_text().strip() ==
                 '0::/fccold.slice/docker-'+row['Id']+'.scope','APPLICATION_CONTAINER_CGROUP')
         return dict(id=row['Id'],image=row['Image'],specification=hashlib.sha256(json.dumps(entry['spec'],sort_keys=True).encode()).hexdigest())
+
+    def network_identity(self, row):
+        state = row['State']
+        created = (not state['Running'] and state['Status'] == 'created' and
+                   state['StartedAt'] == '0001-01-01T00:00:00Z' and row['RestartCount'] == 0)
+        for name, endpoint in row['NetworkSettings']['Networks'].items():
+            identity = Bridges(self.contract['bridges']).inspect(self.api,name)['Id']
+            require(endpoint['NetworkID'] == identity or created and endpoint['NetworkID'] == '',
+                    'APPLICATION_NETWORK_IDENTITY')
 
     def postgres(self, *, deadline=None):
         proof = self.contract['acceptance']['postgres']

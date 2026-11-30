@@ -74,3 +74,44 @@ def test_readonly_observation_does_not_start_never_started_container(prepared):
     driver,row = prepared
     assert driver.container('postgres') is None
     assert driver.api.effects == []
+
+
+@pytest.mark.parametrize('fault',[None,'missing','changed','extra-spec','network'])
+def test_create_endpoint_aliases_are_checked_outside_config_before_start(prepared,fault):
+    driver,row = prepared
+    entry = driver.contract['containers']['postgres']
+    endpoint = {'Aliases':['postgres']}
+    entry['spec']['NetworkingConfig'] = {'EndpointsConfig':{'fc-network':endpoint}}
+    row['NetworkSettings']['Networks']['fc-network']['Aliases'] = ['postgres']
+    if fault == 'missing':
+        del row['NetworkSettings']['Networks']['fc-network']['Aliases']
+    elif fault == 'changed':
+        row['NetworkSettings']['Networks']['fc-network']['Aliases'] = ['foreign']
+    elif fault == 'extra-spec':
+        endpoint['IPAMConfig'] = {'IPv4Address':'10.7.0.22'}
+    elif fault == 'network':
+        entry['spec']['NetworkingConfig']['EndpointsConfig']['foreign'] = endpoint
+    if fault:
+        with pytest.raises(ValueError,match='APPLICATION_ENDPOINT_'):
+            driver.container('postgres',apply=True)
+    else:
+        assert driver.container('postgres') is None
+    assert driver.api.effects == []
+
+
+@pytest.mark.parametrize('state',['created','running','exited','wrong-network'])
+def test_unassigned_network_identity_only_for_never_started_object(prepared,state):
+    driver,row = prepared
+    row['NetworkSettings']['Networks']['fc-network']['NetworkID'] = ''
+    if state == 'running':
+        row['State'].update(Running=True,Status='running',StartedAt='2026-11-30T00:00:00Z')
+    elif state == 'exited':
+        row['State'].update(Status='exited',StartedAt='2026-11-30T00:00:00Z')
+    elif state == 'wrong-network':
+        row['NetworkSettings']['Networks']['fc-network']['NetworkID'] = 'foreign'
+    if state == 'created':
+        assert driver.container('postgres') is None
+    else:
+        with pytest.raises(ValueError,match='APPLICATION_NETWORK_IDENTITY'):
+            driver.container('postgres',apply=True)
+    assert driver.api.effects == []

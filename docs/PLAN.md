@@ -2,6 +2,11 @@
 
 ## Current engineering priority / Текущий critical path
 
+Installed activation now reproduces the precise PG NetworkingConfig/never-started NetworkID boundary.
+Preserve the refused operation and candidate; qualify the installed-only correction, rebuild/verify
+the successor package, and use a fresh isolated target/operation only after updated capacity PASS.
+Never repin or reopen the refused operation. Full application and ordinary-boot acceptance remain open.
+
 Current clean-target boundary: qualify explicit installed synthetic target declaration instead of
 pretending the new target has the old lab marker/history. Then continue existing-input apply and
 guarded activation, independent application acceptance and ordinary reboot on the allocated test VM.

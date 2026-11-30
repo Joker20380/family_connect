@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+**30 November installed activation refusal — exact Engine endpoint projection.**
+fc1be83a package installs and repeated preboot apply is read-only/stable. Automatic cold activation
+passes staged-input bootstrap, runtime/AuthZ, image import and both bridge creations. It refuses before
+the first PG start: NetworkingConfig is a create-request field, not Config in Engine inspect. The exact
+PG object is created/never-started; initial support, console/publisher, normal and independent acceptance
+have not run. Original callback diagnostic/intent/image receipt and full allocated VM are retained.
+The installed-only validator now checks declared aliases in NetworkSettings and permits an unassigned
+NetworkID only for a fully validated never-started object. Publisher code/Transition are unchanged.
+Focused45 PASS; read-only exact29.1.3 observation and negative alias/running-network checks are recorded.
+All2276 exported existing files and the separately seeded support store recheck byte-identical.
+
 **30 November — clean-target installation underway, not accepted.**
 Candidate56c27613 independently verifies2794 members/600781387 bytes after relocation, manifest
 7822ca6db1208ff605286bc5cac2f15d3a28b062dd15d29fa871f98f303ca4a3. A clean Ubuntu26.04.1 VM

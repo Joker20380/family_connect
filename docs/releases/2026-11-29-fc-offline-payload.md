@@ -1,5 +1,26 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+## 30 November installed activation: PG endpoint observation
+
+Sourcefc1be83a2114604f8b9a0a122291942f85e8ca7d candidate manifest
+`e4623dce61651648befe979f42b28179ab17a2e15d79609df2b01dd335ce02bc` verifies2794 files/600791752 bytes.
+Actual clean-target preflight/apply and repeated preboot apply pass without seeding business inputs.
+First real activation boot ea0bd6b0-5391-4f8f-a0eb-08d8e509fed6 automatically restores the volatile
+directory against staged anchors and starts exact29.1.3/AuthZ. Images and both bridges complete.
+Postgres apply refuses `PUBLISHER_CREATE_CONFIG_SPEC`: expected create NetworkingConfig aliases are
+in inspect NetworkSettings, not Config. Container3168a1b0… is created, StartedAt=zero, RestartCount=0.
+The first corrected read-only probe additionally identifies empty NetworkID on that never-started
+endpoint. Installed-only validation now checks endpoint aliases separately and allows that empty ID
+only in created/never-started/no-restart state; running/wrong-ID and alias drift still refuse before
+mutation. The old publisher validator and Transition stay unchanged. Focused45 PASS and exact Engine
+read-only proof preserve the same container and perform no new create/connect/start.
+Original callback diagnostic, incomplete PG intent and image completion remain unchanged; no failed.json
+is manufactured. This is a refused installation attempt, not application acceptance. No support writer,
+normal service cycles, following ordinary boot or successful recovery budget is claimed.2276 exported
+PG/native files plus the new synthetic support history.sqlite remain byte-identical after refusal.
+Private evidence is under operations/installed-56c27613 (historical attempt name; actual installed source
+isfc1be83a), with package/source history explicitly recorded. The candidate disk/reservation is preserved.
+
 ## 30 November clean-target first preflight
 
 Installed scope source20d3037e focused79 PASS; its candidate is retained separately, manifest
