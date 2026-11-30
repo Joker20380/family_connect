@@ -25,12 +25,35 @@ All three independent contents receipts remain installation_qualified=false.
 | root | 5112565760 | 3428225024 | -1684340736 |
 | LinuxData | 7572070400 | 9394106368 | +1822035968 |
 
-1827139584 source allocated bytes relocated, not discarded; destination packages occupy the same
-allocated total. Net df includes concurrent filesystem activity and new small evidence; do not equate
+1827139584 source allocated bytes relocated, not discarded; destination packages allocate1827192832
+bytes (directory allocation differs by53248). Net df includes concurrent filesystem activity and new small evidence; do not equate
 it to removed allocation or attribute the discrepancy to a proven unrelated cleanup. Both partitions
 remain above2GiB. No intermediate complete staging copy, VM/AVD deletion or reservation reduction.
 Private evidence: `results/installed-after29ca263a` under `/mnt/data/fc-lab-storage-20261129`.
 Next installation gate8589934592 presently passes by804171776, subject to fresh pre-allocation checks.
+
+### Single new target: allocation, preservation and final indexed space
+
+Immediately before allocation LinuxData9393266688 /19034458 available inodes passes8589934592
+by803332096. Root stays above2GiB. Clean backing hash7b90593f remains unchanged, with both QMP backing
+nodes read-only;5GiB keep-size reservation, RLIMIT_FSIZE=5GiB and RLIMIT_CORE=0 are retained.
+Clean guest reports21701246976 free before delivery;24GiB virtual capacity,2GiB guest reserve,
+3GiB two-generation and2GiB software/input allowances fit. Existing package/backing are not recopied
+on host or charged twice. Only one new target: `operations/installed-d5c3e4cc-20261201`.
+
+After activation/repeat PASS and ordinary-support refusal, own VM is normally powered off and checked:
+leaf SHA256 **7750521fb791e438b0dd4852af58abf5441c9ce4c92b49f15f31aabf31bb520f**,
+EOF2534146048, allocated5368791040; qemu-img check has0 errors and the two-node chain is unchanged.
+69 samples, nominal15s plus bounded SSH I/O, observe minimum host4022308864/guest19305771008 free;
+maximum sampled allocation5368791040 and EOF2533949440. Final EOF exceeds the sampled maximum:
+this is explicitly sampling, not a continuous peak. No storage-stop criterion fires; both reserves
+are maintained at observed points. Final sampled generation allocation: activation746401792,
+ordinary1051533312 bytes (`du` multi-argument inode accounting); activation's earlier running maximum
+was1545379840. These are different states, not values to add into a simultaneous peak.
+
+Final indexed available bytes/inodes: root3412529152/8700903; LinuxData4020842496/19034354.
+Next8589934592 installation gate now has4569092096 deficit. No cleanup or second VM follows.
+Current package, historical failures/references/UNKNOWN, both cold archives and other chains remain.
 
 ## 30 November after556053d2 — durable cold-archive locator
 

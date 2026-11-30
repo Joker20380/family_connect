@@ -2,14 +2,27 @@
 
 ## Current engineering priority / Текущий critical path
 
-**Selected after29ca263a IN PROGRESS:** three explicitly selected historical packages have been
-relocated with full independent verification to private root storage; no general cleanup. LinuxData
-9394106368 exceeds8589934592 by804171776 at relocation readback. Recheck mount/UUID/free/inodes,
-clean backing and concurrent operations immediately before allocation. Continue ONE authorized
-new d5c3e4cc installed target: verify/inputs/preflight/apply/preboot repeat → activation/independent
-acceptance → postboot repeat → ordinary reboot/second acceptance. Stop at first refusal, preserve
-evidence and normally shut down only this target. Do not repair/replay historical failed operations.
-Current package76533d54 and qualified component/CI bindings remain immutable; no CI rerun selected.
+**Selected after29ca263a ended with a specific ordinary-boot blocker.** Three historical packages
+are independently verified at private root locators; fresh9393266688/8589934592 capacity passes.
+ONE new immutable d5c3e4cc target passes install/preboot repeat, full activation acceptance255.294862s
+and postboot repeat with eight original COMPLETEs/authority/automatic proof/publisher ledger unchanged.
+Ordinary reboot completes images/PG, then support apply exits1. No second application reader or VM.
+Inherited inputs/anchors survive, but the latest witnessed projection is still pending in the store;
+/run snapshot/feed are absent. The new linked plan has no stage/start effect. Pure read-only semantic
+require_applied=True reproduces INITIAL_PROJECTION_UNWITNESSED_CHANGE; permitted pending verification
+passes. Original callback stderr was filtered to empty, with length/hash retained: do not claim its
+exact exception recovered. Preserve the refusal,10 cumulative COMPLETEs, disk/backing/reservation.
+
+**Single NEXT:** implement a narrow boot reconciliation for a witnessed-but-unapplied publication
+before fresh collection, qualifying fresh/expired snapshots, original expiry, rollback floors, pins,
+no duplicate job/writer and unchanged history. Also retain bounded safe INITIAL diagnostic codes so
+the callback does not lose that original category. Do not reopen this target or change package76533d54.
+Any successor requires changed-boundary tests/package verification and fresh capacity before a new
+installed scenario. Indexed LinuxData4020842496 leaves4569092096 deficit against8589934592; root is
+separate. No automatic cleanup or another VM is selected. Full installed ordinary-boot acceptance,
+HA-02, production transfer/custody/onboarding remain open. Prior component CI is not rerun.
+
+### Superseded checkpoint context (not additional active NEXTs)
 
 **Selected after556053d2 COMPLETE — component scope only.** Shared timer/service observation qualifies
 both exact normal/independent routes, including real automatic collectors, projection contention,

@@ -1,14 +1,117 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
-## 1 December after29ca263a — historical relocation complete, selected installed attempt pending
+## 1 December after29ca263a — installed activation/repeat PASS, ordinary support refusal
+
+### Immutable candidate and executed scope
+
+Package remains `results/timer-observer-after556053d2/relocated-installed-d5c3e4cc` under
+`/mnt/data/fc-lab-storage-20261129`, source **d5c3e4cc16db261e00caf81964f39a1a11f83b99**, manifest
+**76533d54eb6eaf51c698d476da50b35b64fb61df096c55922e0021b9690ee875**. No rebuild or contents-receipt
+rewrite. Reused native36d2816e/run46468434856 (174 PASS/0 skip), exact-source phase046472501280,
+Linux46472501457/readiness46472501195 and previously verified equivalence/artifacts; no CI reruns.
+The trusted reader outside checkout checks the actual unchanged package again before delivery.
+
+One new target `operations/installed-d5c3e4cc-20261201` uses clean Ubuntu26.04.1 amd64/Python3.14.4,
+restricted-egress QEMU, immutable read-only backing and5GiB reserved overlay. Clean prestate has no
+installed FC source/runtime/Python payload, common Docker/containerd stores or host filesystem shares.
+Only package, declared base OS and separately prepared synthetic existing inputs are delivered.
+Input contract uses notification_progress.jobs=1. Installer does not create business keys or data.
+Service UID/GID import/read/control probes and ordinary systemd hardening are exercised by real apply.
+
+| Stage | Actual outcome |
+| --- | --- |
+| Trusted host/guest verify and existing-input preflight | PASS |
+| Apply / preboot apply repeat | STAGED / ALREADY_STAGED, no activation by apply |
+| Activation coordinator | images/postgres/support/console/publisher/normal COMPLETE |
+| Full independent installed reader | PASS, no fixture adapters |
+| Postboot installer repeat | PASS, actual independent reader; no repeated effects |
+| Next ordinary reboot | New boot/runtime; images/postgres COMPLETE, support apply exits1 |
+| Second independent application reader | NOT RUN: predecessor stage refused |
+
+Activation boot `c81b690b-64ad-48ca-b492-58c4fa06ff69`, support operation
+`bfebcafff61ae741560880bbd4418e51`. Request→full independent-reader return including its final
+observation export: **255.294862s**; external reader **11.566771s**. Guest uptime sampled immediately
+after return251.36s, with0.265239s host delay: boot→acceptance approximately251.1–251.4s, not an exact
+cross-clock timestamp. Postboot repeat **30.822628s** includes installer contents verification and its
+embedded reader; do not label it bare reader duration. Original170/150/55 and45/15/10/55/60 unchanged.
+
+The accepted activation independently verifies exact three containers/images, two bridges/loopback
+mapping, PostgreSQL/native readbacks, support authority/mailbox/IPC, login/pages/logout, publisher
+tmpfs progression, source-bound nonempty feed and real automatic collector completions/timers.
+Eight original COMPLETE records, installed-automatic-cycles proof and six publisher admission ledger
+records (one create/connect/start plus responses) remain byte-identical through same-boot repeat.
+Container IDs/StartedAt/restarts0 and support process/authority/ticket/request hashes are unchanged.
+Cursor1 and the same one durable job survive; no recipient delivery is qualified.
+
+### Ordinary-boot refusal and read-only diagnosis
+
+Ordinary boot `319573d3-20c3-4b44-8acf-01c8fe47291d` creates a new linked support plan
+`cfdd31b056d093b34cb8d88e8df5c78c`. Support **apply** exits1; outer reason APPLICATION_CALLBACK_EXIT_1.
+The callback receipt retains stderr_bytes2706 and SHA256
+`ee1b5cbf547d5cef4a3ba231e749ae77903e710cd72724685e71c0e72e9d48cf`, but safe_diagnostic only retains
+PUBLISHER/APPLICATION/LAB tokens, leaving stderr empty. The exact original child exception is **not
+recovered**.70.601224s to refusal/export is not a successful recovery interval.
+
+Bounded read-only inspection (no collect/refresh/start/run) demonstrates:
+- original inputs, target mappings and software pass `_validate_inputs`; inherited inputs equal prior;
+-22 publication records remain; store sequence1796080633807 equals the latest publication's exact
+  accepted_before, while last published sequence is1796080655005;
+-volatile snapshot/feed are absent after boot; linked plan exists, but no support stage/start intent;
+-semantic require_applied=False passes the existing witnessed-pending contract; require_applied=True
+  reproduces INITIAL_PROJECTION_UNWITNESSED_CHANGE; registry JSON hashes remain unchanged.
+
+This establishes an actionable pending-publication boot boundary, not retrospective recovery of the
+filtered stderr. `start_admission` collects when the volatile snapshot is absent, while `_publish`
+requires the previous publication already applied. Do not fabricate its application or extend expiry.
+**Next fix:** explicit bounded reconciliation of the inherited witnessed pending publication before
+fresh collection, preserving expiry/history/floors/pins and no duplicate writer/job; qualify both fresh
+and expired evidence. Retain safe INITIAL diagnostic categories as a related observability correction.
+Do not repair/reopen this operation or create a second VM automatically.
+
+Read-only final preservation verifies all eight activation COMPLETE hashes within ten cumulative
+records (only new images/PG), original key/public identity/three encrypted business anchors, thread
+pins, cursor1 and the same undelivered job. Existing PostgreSQL readback still passes. No new support
+authority/admission or full next-boot application acceptance is claimed. No retroactive failed.json.
+
+### Auxiliary audit limitations and retained failures
+
+Old private preservation helper initially raises TypeError for a missing bounded() reason before its
+lock context. A separately saved corrected helper then directly requires active projection application
+without the real ready()/IPC refresh sequence and refuses INITIAL_PROJECTION_UNWITNESSED_CHANGE.
+That exact historical pair was not captured; its refusal remains evidence, not converted to PASS.
+Preservation audit is explicitly narrowed to the existing witnessed/pending/history/floor contract,
+not used as active acceptance. All formal active checks still run the unchanged package reader.
+Another old offline comparison looks for authority.json in the registry rather than the control path;
+it is corrected using already saved actual reader authority/process/ticket/request bindings, without
+rerunning an application reader. Original helper versions/outputs and correction records remain private.
+No package guard is weakened, no failed application reader is retried and no operation is reopened.
+
+### Preservation and result binding
+
+Own VM is normally powered off; leaf7750521f, EOF2534146048, allocation5368791040, qemu check0 errors,
+clean backing unchanged.69 storage samples observe minimum host4022308864/guest19305771008;
+sampling is not continuous peak. See [storage accounting](2026-11-29-build-storage.md#single-new-target-allocation-preservation-and-final-indexed-space).
+Fresh production before/after177/3healthy/174inactive, IDs/config/mappings/StartedAt/restarts,
+authenticated support IPC and read-only panel login-form availability all match. This is not a new
+full production login/application qualification. Main remains da94566a and untouched.
+
+Separate private record: `results/installed-after29ca263a/installation-attempt-readback.json`, SHA256
+**97b2157f4bd8a0d27b336e0b7a1892e01bb22586e7328598ea8f16f3948ebf4b**.
+Result **ACTIVATION_REPEAT_PASS_ORDINARY_SUPPORT_REFUSED**, full_installation_qualified=false.
+No full installation acceptance record is issued; historical contents installation_qualified=false
+remains unchanged. Final indexed root3412529152/LinuxData4020842496 free; next8589934592 gate
+deficit4569092096. Full installed ordinary boot, HA-02, production transfer, fleet kit/custody,
+source-host-free business restore and onboarding remain separate/open.
+
+### Storage prerequisite (completed before the attempt)
 
 The three exact owner-selected historical packages move to private root storage with unchanged
 manifests, independent contents/dependency verification and complete metadata/byte comparison.
 See the [storage record](2026-11-29-build-storage.md#1-december-after29ca263a--three-explicit-software-relocations).
 The current d5c3e4cc package/manifest76533d54 remains at its original LinuxData path and is not rebuilt.
-Relocation readback9394106368 available passes8589934592 by804171776; recheck before allocating the
-single new clean target. Existing source/native/CI acceptance is reused, not rerun. Installation and
-both boot acceptances remain pending until observed; historical contents receipts stay immutable.
+Relocation readback9394106368 available passes8589934592 by804171776; fresh pre-allocation9393266688
+passes by803332096. Existing source/native/CI acceptance is reused, not rerun; historical contents
+receipts stay immutable. Installed results and the ordinary-boot boundary are recorded above.
 Fresh limited production baseline passes177/3healthy/174inactive with unchanged IDs/config/mappings/
 StartedAt/restarts, authenticated support IPC and read-only login-form availability.
 

@@ -1,6 +1,29 @@
 # Текущее состояние / Current state
 
-**1 December after29ca263a — selected historical packages relocated; installation in progress.**
+**1 December after29ca263a — activation/repeat PASS; ordinary boot refused at support.**
+Unchanged d5c3e4cc package/manifest76533d54 passes trusted verification, existing-input preflight,
+apply/preboot repeat, all six activation phases and the full independent installed reader.
+Reboot-request→full reader return including observation export: **255.294862s**; external reader
+**11.566771s**. Postboot installer repeat passes in30.822628s including verification/reader; eight
+COMPLETEs, automatic proof, publisher create/connect/start ledger, identities and authority unchanged.
+One ordinary reboot creates a new runtime and completes images/PG, but support apply exits1.
+No second independent reader or second VM. Outer APPLICATION_CALLBACK_EXIT_1 is preserved; safe
+diagnostic retained2706-byte stderr hash but filtered its contents, so exact original exception is
+not recovered. Read-only diagnosis: inherited inputs pass;22 witnessed publications, durable store
+is exactly the last publication's accepted_before, with /run snapshot/feed absent. Pending-history
+verification passes; require_applied=True refuses INITIAL_PROJECTION_UNWITNESSED_CHANGE. New linked
+plan exists, but no support stage/start intent. This diagnoses the boot boundary, not a replay/PASS.
+All original eight COMPLETEs and business/key/thread anchors survive; cursor1/job1 without delivery.
+Own VM normally stopped; disk7750521f/EOF2534146048/allocated5368791040, clean backing unchanged.
+Private attempt record `results/installed-after29ca263a/installation-attempt-readback.json` has
+full_installation_qualified=false. Auxiliary audit defects/refusals remain separately recorded.
+**NEXT:** typed boot reconciliation of witnessed-but-unapplied projection before fresh collection,
+including expiry/floors and bounded original INITIAL diagnostics; qualify a successor before any new
+VM. Indexed root3412529152/LinuxData4020842496 free; next8589934592 gate deficit4569092096.
+Fresh production before/after177/3healthy/174inactive, IDs/config/mappings/StartedAt/restarts, IPC and
+read-only panel availability unchanged. Full HA-02, transfer, custody and onboarding remain separate.
+
+**Addressed storage prerequisite, completed before the single installation attempt:**
 Exactly70e4b8d1,fc00e612-public,f5720e5b moved to private root-filesystem directory
 `/home/joker/.local/share/fc-historical-software-20261130/`, retaining their original basenames.
 Independent pinned reader outside checkout and full bytes/modes/uid/gid/links/mtime/xattrs comparison
@@ -8,8 +31,8 @@ pass before source payload deletion. No shared file hardlinks or active consumer
 VMs/reservations and current d5c3e4cc package remain unchanged. New relocation records preserve locators.
 LinuxData7572070400→9394106368 available; root5112565760→3428225024. Source allocation1827139584;
 filesystem net changes are not identical to allocation totals. Both retain2GiB reserves.
-Selected NEXT in this task: fresh8589934592 gate, then ONE clean-target d5c3e4cc installation,
-activation/full independent reader/repeat/ordinary reboot/second reader. No rebuild or repeated CI.
+Fresh pre-allocation9393266688 passes8589934592; exactly one new target is used, as recorded above.
+No rebuild or repeated CI.
 Fresh read-only production baseline177/3healthy/174inactive, unchanged identities/config/StartedAt/
 restart counts, authenticated IPC and login-page availability passes; no full production login claim.
 
