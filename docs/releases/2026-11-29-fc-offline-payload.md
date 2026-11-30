@@ -2,6 +2,17 @@
 
 ## 30 November after556053d2 — coherent timer/service observer qualification in progress
 
+36d2816e native run46468434856 is SUCCESS/attempt1:174 PASS,0 skip,35 root/systemd cases.
+All three artifacts are independently read and bound to source; both exact routes preserve COMPLETE,
+automatic proof, cursor1/job1 and one deadline through timer observation plus actual projection wait.
+Linux46468434821 instead preserves one refusal in test_stalled_or_after_application_deadline[None]:
+virtual clock47673 rather than55. Its fixture patched the singleton time module for the whole process.
+A controlled unrelated thread reproduces advancement55→47673; this proves the interference class,
+not the identity of the historical thread. The test-only fix supplies module-local clock objects and
+explicitly verifies unrelated-thread isolation.61 focused tests pass with10 root-only skips; runtime
+is unchanged. No retry-to-green or runtime deadline increase is used. Package construction awaits
+applicable CI for this fixture correction; unchanged successful native evidence is retained.
+
 The installed normal callback and independent reader share `application_timers.TimerObservation`.
 It brackets service/timer/service/timer reads and accepts a completed invocation only with unchanged
 vectors, pinned loaded unit files/no drop-ins/no pending reload, expected enabled timer/service link,

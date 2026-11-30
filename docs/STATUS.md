@@ -12,6 +12,11 @@ kernel/native qualification is split into three isolated CI jobs, retaining each
 3b1d1707 kernel suite preserves36 PASS/1 fixture refusal: overlap incorrectly assumed the next socket
 belonged to the second timer after another enable. The successor starts both timers once and matches
 barriers by explicit unit identity; observer/cadence/runtime bytes are unchanged by this correction.
+36d2816e native174 PASS/0 skip (35 root/systemd) is independently verified. Linux CI46468434821
+preserves a virtual-clock test refusal: process-global time monkeypatch lets unrelated thread sleep
+advance the fake clock. A controlled thread reproduces this class; the historical thread is unknown.
+The test-only correction scopes fake time to tested modules;61 focused PASS/10 root-only skips.
+Runtime remains byte-identical to3b1d1707. New applicable CI and the single package are still pending.
 Cold archives are durably renamed to `/home/joker/.local/share/fc-historical-leaves-20261130` on root.
 Effective `/var/tmp` aging was30d without an exclusion; all five files retain hashes, inodes and modes.
 The preserved installed-f5720e5b failure has no original timer vector; later observations show a class

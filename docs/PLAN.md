@@ -13,6 +13,9 @@ Initial native163 cases PASS on da516c0d. Expanded exact-source CI uses separate
 jobs, not a longer job timeout; actual normal Transition.step COMPLETE stability is checked explicitly.
 Resolve the reproduced overlap-fixture arrival-order assumption, then independently verify the new
 native artifacts and assemble once. Do not hide the original37-case kernel result or retry it unchanged.
+Native174-case qualification is now independently PASS on36d2816e. Preserve Linux46468434821's
+virtual-clock refusal and qualify the module-local clock correction in applicable CI. Do not repeat
+unchanged successful native jobs; their runtime and timer-test bytes remain pinned to36d2816e.
 
 
 **Selected aftere06a9282 concluded with a reproduced blocker:** two exact cold archives COMPLETE;

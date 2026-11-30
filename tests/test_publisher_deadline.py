@@ -4,11 +4,14 @@ import importlib
 import json
 from pathlib import Path
 import signal
+import threading
 import time
+from types import SimpleNamespace
 
 import pytest
 
 from control import publisher_cycle as cycle
+from control import publisher_deadline as deadline_module
 from control.publisher_deadline import APPLICATION_SECONDS, SSH_SECONDS, bounded, remaining
 
 
@@ -26,10 +29,26 @@ def clock(monkeypatch):
                         pending=pending, pid=1, start_ticks=2, namespace=3, mount_id=4)
 
     current = Clock()
-    monkeypatch.setattr(cycle.time, 'monotonic', lambda: current.now)
-    monkeypatch.setattr(cycle.time, 'time', lambda: current.origin + current.now)
-    monkeypatch.setattr(cycle.time, 'sleep', current.advance)
+    current.api = SimpleNamespace(monotonic=lambda: current.now,
+                                  time=lambda: current.origin + current.now, sleep=current.advance)
+    monkeypatch.setattr(cycle, 'time', current.api)
+    monkeypatch.setattr(deadline_module, 'time', current.api)
     return current
+
+
+def test_virtual_clock_does_not_patch_unrelated_thread(clock):
+    clock.now = 55
+    completed = threading.Event()
+    def unrelated():
+        time.sleep(.01)
+        completed.set()
+    worker = threading.Thread(target=unrelated)
+    worker.start()
+    try:
+        assert completed.wait(2)
+    finally:
+        worker.join(2)
+    assert not worker.is_alive() and clock.now == 55
 
 
 def reader(tmp_path, clock, **kwargs):
@@ -221,6 +240,7 @@ def test_committed_ssh_envelope_stays_sixty_seconds():
 def test_whole_application_boundary(tmp_path, monkeypatch, clock, capsys, duration):
     monkeypatch.syspath_prepend(str(Path(__file__).parent / 'fixtures'))
     module = importlib.import_module('application_readback')
+    monkeypatch.setattr(module, 'time', clock.api)
     def read_application(deadline):
         assert deadline == 55
         clock.advance(duration)
