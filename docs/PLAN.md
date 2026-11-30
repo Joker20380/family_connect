@@ -2,6 +2,17 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Single current NEXT:** clean-target offline install of contents-verified source70e4b8d1 package,
+independent complete application/automatic-feed acceptance, then ordinary boot and second acceptance.
+The source-mode correction has70 focused and real target-UID/systemd scratch PASS, not full installed PASS.
+Two retained refused targets cannot be repinned/reopened. Before a new allocation, close the measured
+LinuxData deficit3439706112 bytes against8589934592 required (5GiB overlay +2GiB reserve +1GiB outside
+allowance); final package is already on disk and must not be counted twice. No cleanup is selected here.
+Do not substitute old dd50 recovery/native acceptance or contents verification for this remaining gate.
+Exact70e4b8d1 phase0/Linux/readiness pass; no repeat of those source gates is queued for the docs checkpoint.
+
+### Latest implementation checkpoint
+
 **Selected afterf678ee2c — installed lifecycle, current boundary.**
 The second clean-target candidate a80003ad passes automatic images/PG but support fails with systemd
 203/EXEC: delivery directories0700 and support archive0600. Preserve this failed operation/UNKNOWN and

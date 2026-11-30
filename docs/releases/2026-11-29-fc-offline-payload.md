@@ -1,5 +1,84 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+## 30 November successor package70e4b8d1 and remaining installation gate
+
+Preparation source: `70e4b8d1e02b793f5661180df1e66e22340d39ee`.
+Private directory:
+`/mnt/data/fc-lab-storage-20261129/results/installed-adapter-afterf678ee2c/relocated-installed-70e4b8d1`.
+Manifest SHA256 `16c02fbd020b926723bc91306d9511ed43f79760ac569292d64a16d794189f00`.
+The directory has2794 payload regular files/600813901 bytes plus582806-byte manifest:
+2795 regular files/601396707 bytes altogether,608989184 allocated bytes. It includes three
+selected amd64 image closures (root/manifest/config mapping checked separately), Engine29.1.3 and
+runtime helpers, Python3.14.4/venv/stdlib/native dependencies, unchanged support archive, accepteddd50
+runtime capsule, current installed driver/initial source, installer/verifier/readback and unit renderers.
+The independent relocated reader and separately source-pinned reader produce identical receipt hash
+f7ba5e0809d16d9e69a7c61c896c8e820e2ea152dd1ba013665bed284bb83816:87 native objects and seven
+distributions: cffi2.1.1, cryptography46.0.7, lxmf1.1.1, pip25.1.1, pycparser3.12, pyserial3.5, rns1.5.1.
+No download/pull fallback or origin-checkout dependency is introduced. Contents PASS is not offline
+application PASS; the explicit receipt still says installation_qualified=false.
+
+Supported target remains Ubuntu26.04.1 amd64 with systemd/cgroup2, declared system executables/network
+capabilities and existing UID/GID. The installer verifies exact delivered native-file conflicts and
+Python ABI. External inputs remain existing compatible PG17 data/ownership, support store/key/public/
+mailbox/gates, aliases/restricted collector source pins, credentials and declared persistent mappings.
+Only isolated-synthetic custody is currently admitted; production ownership transfer is not implemented.
+No synthetic seed, key generation, database initialization, fixture login or SSH-key creation is in apply.
+
+After separately trusted contents verification and complete delivery at /opt/fc-installed-payload, the
+real entrypoint is (root; CONFIG/INPUTS are private, checked target contracts, not historical fixtures):
+
+```sh
+P=/opt/fc-installed-payload
+HASH=16c02fbd020b926723bc91306d9511ed43f79760ac569292d64a16d794189f00
+"$P/rootfs/opt/basic-python/bin/python" -I -B "$P/reader/fc_existing_installer.py" preflight \
+  --package "$P" --manifest-sha256 "$HASH" --configuration CONFIG --inputs INPUTS
+```
+
+Use action `apply` with the same arguments only after preflight. It stages and arms the next guarded
+cold boot; it neither seeds inputs nor reboots. Preboot repeat checks staging pins; postboot repeat uses
+independent application readback. This is an executable candidate instruction, NOT approval for OWNER.
+Normal progress contract is source-witnessed undelivered events only; one durable synthetic job and
+linked-controller dedup are native-qualified, but the installed attempt never reaches those phases.
+
+Source correction:70 focused PASS; target scratch UID/systemd probe confirms service-readable delivery,
+including actual imports, under restrictive umask/hardening without altering the refused installed paths.
+Exact source70e4b8d1 CI: phase0/run46330615234, Linux46330615166 and readiness46330615137 all SUCCESS.
+Full pytest artifact15338422305 SHA2560f1ca67e08edf2fe8945355a151daa0dd2dd6d6a38166540982d6c0920c18bd3
+independently binds this SHA, completed=true, coverage_pass=true, no failure/error IDs and all four
+context returncodes0 (standard/root/snapshot314/native314). Collection counts are not summed as distinct
+passed tests. Failover artifact15338269356 SHA256018e953cee5fbfd6c7c72c788a0738c548bee0d6821c6d3a7079ec674390f0c7
+is retained separately. No unchanged full Android/B run was manually requested.
+The initial/native98 component files remain byte-identical to20d3037e; exact equivalence is recorded.
+The separate HA-02 workflow46327357883 on20d3037e has361 PASS/1 FAIL in unchanged handoff recovery test
+`handoff-recovery-intent-True`: expected HANDOFF_OPEN_CAPTURE_DENIED, observed MANUAL_RECONCILIATION_REQUIRED.
+Its artifact15337675441 SHA256687319382220698d62bef0c46503c491ce91e539e7728cc793ce418e673718a3 is
+retained; no causal explanation, retry-to-green or unrelated guard change is claimed. HA-02 remains open.
+
+Latest own target is powered off. Independent comparison of initial/final receipts confirms28 shared
+JSON records (two complete phases) unchanged, original UNKNOWN preserved, no support COMPLETE. The
+PG declared read-only query passes; synthetic support-store bytes are unchanged. No following ordinary
+reboot or full installed application budget exists. Preserved disk SHA256
+6083d91bc77178557c6425e9fa139b004ce3e130b86d9e0a2fed267c86cc01cb;1820983296 EOF bytes,
+5368832000 allocated bytes with5GiB reservation intact; qemu-img check reports0 errors/corruption.
+Clean backing SHA2567b90593f5532b49b7e3fe3d2743f0d1f0d822e5b07cebcd8e00c0df8069ecab9 is unchanged.
+
+Storage observations: latest target53 samples at15s intervals plus bounded SSH. Sampled minimum host
+free5763555328, minimum guest free20001693696; one new runtime generation1051533312 allocated bytes.
+These are sampled bounds, not proof of continuous peak or two-generation capacity. New software has
+608989184 allocated bytes. Assembly's itemized84MiB scratch allowance sums to3040870400 (not the
+3036676096 headline inherited in its first receipt); both fit5762711552 available before assembly.
+The original arithmetic receipt is retained with a separate reconciliation; no reserve was reduced.
+
+After final production readback LinuxData has5150228480 free bytes/19020000 available inodes. A fresh5GiB
+reserved overlay +2GiB preparation reserve +1GiB outside allowance requires8589934592 bytes:
+deficit3439706112 (3.203GiB).
+The final package and existing backing are already present and not charged twice. No third VM is
+allocated, no accepted/failed evidence is compacted/deleted and no cleanup is performed. Source/contents
+work is complete for this correction; one next gate is a fresh clean-target install/normal/ordinary-boot
+acceptance after that capacity is available. Both initial failed targets remain historical, not repaired.
+Final bounded production readback retains177 exact objects/3 healthy FC/174 inactive with unchanged
+IDs/images/config/mappings/StartedAt/restarts; host services, Docker, safe/keys and publicB are untouched.
+
 ## 30 November installed service-UID delivery refusal
 
 Source a80003ad492654cfc2a44abf5353e10e7dc8057c runs on a second clean Ubuntu26.04.1 target with

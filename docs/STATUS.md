@@ -1,5 +1,24 @@
 # Текущее состояние / Current state
 
+**30 November final candidate70e4b8d1 — contents PASS, installed acceptance still open.**
+The service-mode correction passes70 focused checks and actual UID1000/hardened-systemd imports on
+Ubuntu26.04.1/Python3.14.4, in separate scratch paths without starting a support writer. Relocated
+`results/installed-adapter-afterf678ee2c/relocated-installed-70e4b8d1` has2794 payload regular files plus
+manifest (601396707 total regular bytes/608989184 allocated bytes); manifest
+16c02fbd020b926723bc91306d9511ed43f79760ac569292d64a16d794189f00. Two independent readers agree,
+including87 native objects,7 locked distributions and all three FC image closures; installation_qualified=false.
+Both actual installation attempts remain refused evidence. Latest target passes images/PG but support
+exec fails before admission; corrected delivery is NOT retroactively applied.28 shared JSON records,
+including both completed phases, are byte-identical. Own VM is powered off; qcow check passes with
+reservation/backing intact. Production177/3healthy/174inactive and IDs/config/mappings/StartedAt remain unchanged.
+LinuxData final readback:5150228480 free bytes. New bounded install gate8589934592 needs
+3439706112 more bytes (about3.203GiB), before further allocation. No cleanup or cap/reserve reduction.
+One NEXT: fresh clean-target installation of this corrected package, then independent normal acceptance
+and ordinary boot, after the concrete capacity deficit is closed. No new full application recovery budget.
+Exact70e4b8d1 phase0/run46330615234, Linux46330615166 and readiness46330615137 are SUCCESS. The phase0
+artifact independently confirms the exact source, completed context coverage and zero failure/error IDs.
+Separate unchanged HA-02 handoff-native refusal on20d3037e remains preserved, not relabelled as PASS.
+
 **30 November — second installed refusal, delivery-mode correction.**
 New isolated a80003ad candidate passes preflight/repeated preboot apply, automatic runtime/images,
 both bridges and PostgreSQL acceptance. Guarded support cannot execute: systemd203/EXEC, Permission
