@@ -8,6 +8,12 @@ Existing-input preflight refuses INITIAL_ISOLATION_REQUIRED before apply: inheri
 requires the old lab marker/canonical registry. The installed branch gains an explicit root-owned,
 identity/mapping-bound synthetic target declaration, while the old backend guards remain unchanged.
 No application operation, acceptance or ordinary reboot has yet succeeded on this new target.
+Installed scope focused79 PASS. Target preflight also catches missing declared UID1000 and non-root
+ownership from the fixture tar transport; those synthetic preparation errors are retained separately.
+The installer now rejects wrong package ownership before staging. Before first cold activation, a
+dedicated bootstrap validates staged permanent inputs and only then recreates the volatile directory;
+later boots use the accepted linked-history restoration. Callback invocation retains the venv pathname
+instead of resolving it to the base interpreter. Focused36 PASS; installed activation still pending.
 
 **30 November — installed collector pending-feed reconciliation.**
 Native5230c357/run46322879906 reaches one durable synthetic job and unchanged COMPLETE/process,

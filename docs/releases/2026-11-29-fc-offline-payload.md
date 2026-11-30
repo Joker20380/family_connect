@@ -2,6 +2,18 @@
 
 ## 30 November clean-target first preflight
 
+Installed scope source20d3037e focused79 PASS; its candidate is retained separately, manifest
+`1e864db43fcf376e87363eff9e7fce30293411279f34089cabda394054b98297`, independently verified twice.
+Further preflight refusals correctly identify absent fixture UID1000 and transported software owned by
+host UID1000. Fixture preparation now creates its declared account and root-owns software before apply;
+no store/key regeneration occurs. Installer gains an early software-owner refusal. First activation has
+an explicit staged-input bootstrap: exact permanent input comparison before recreating /run, immutable
+intent/witness, and existing linked-history restoration on subsequent boots. An unaccounted directory
+after interrupted first creation remains refusal, not guessed ownership. The callback retains the venv
+path (and pins its binary/config), rather than invoking its resolved base interpreter without distributions.
+Focused36 checks pass. Old8a8685fb phase0 failure is retained: two arming repeat tests hit unit modes under
+the suite's restrictive umask; the explicit fchmod correction already exists in65acbce1 and later sources.
+
 Relocated56c27613 candidate:2794 files/600781387 bytes, manifest
 `7822ca6db1208ff605286bc5cac2f15d3a28b062dd15d29fa871f98f303ca4a3`; its own standalone reader and
 separately pinned source reader both verify contents. This is not application acceptance.

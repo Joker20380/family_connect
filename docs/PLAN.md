@@ -6,6 +6,8 @@ Current clean-target boundary: qualify explicit installed synthetic target decla
 pretending the new target has the old lab marker/history. Then continue existing-input apply and
 guarded activation, independent application acceptance and ordinary reboot on the allocated test VM.
 Its first preflight refusal is retained; no software apply or business effect occurred before refusal.
+Finish clean-target preflight with corrected fixture ownership/account, then deliver the first-boot
+anchor/volatile bootstrap and venv-preserving driver, apply, and run the already authorized boot sequence.
 
 Current integration correction: reconcile a witnessed unconsumed feed without replacing it on every
 timer invocation; keep its original expiry and refuse expiry/drift. Then qualify installed driver/arming

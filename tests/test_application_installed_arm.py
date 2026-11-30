@@ -8,6 +8,25 @@ from control.docker_cold import digest
 from scripts.control_ha_initial import read
 
 
+@pytest.mark.parametrize('fault',[None,'store','software','target_scope','gate'])
+def test_first_boot_preserves_all_nonvolatile_inputs(fault):
+    from copy import deepcopy
+    from control.application_installed_bootstrap import existing_inputs
+    prior = dict(store={'records':{'existing':'sealed'}},software={'entry':'hash'},target_scope={'pin':'original'},
+                 pins={'runtime':{'ino':1},'gate':{'ino':2}})
+    current = deepcopy(prior)
+    current['pins']['runtime'] = None
+    if fault == 'gate':
+        current['pins']['gate']['ino'] = 3
+    elif fault:
+        current[fault] = {}
+    if fault:
+        with pytest.raises(ValueError,match='INSTALLED_INITIAL_INPUT_CHANGED'):
+            existing_inputs(prior,current)
+    else:
+        existing_inputs(prior,current)
+
+
 @pytest.fixture
 def preparation(tmp_path):
     business = tmp_path/'business'

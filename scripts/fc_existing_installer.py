@@ -137,6 +137,8 @@ def install(package, expected, configuration, inputs, *, apply=False):
     prerequisites()
     package = Path(package).resolve(strict=True)
     require(package == PACKAGE,'INSTALLER_PACKAGE_TARGET_PATH')
+    require(all(path.lstat().st_uid == 0 for path in (package,*package.rglob('*'))),
+            'INSTALLER_DELIVERY_OWNER')
     file_conflicts(package/'rootfs')
     with tempfile.TemporaryDirectory(prefix='fc-input-preflight-') as temporary:
         source_tree(package/'components/initial.tar',temporary,receipt['initial'])

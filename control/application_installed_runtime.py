@@ -19,7 +19,9 @@ def render(source, python, runtime):
     return {
         'fccold.slice':'[Unit]\nDescription=FC mandatory runtime domain\n[Slice]\n',
         PREFIX+'-prepare.service':'[Unit]\nBefore='+PREFIX+'-policy.service '+PREFIX+'.service\n'+common+
-            'Type=oneshot\nRemainAfterExit=yes\nExecStart='+entry+'prepare\nTimeoutStartSec=15\n',
+            'Type=oneshot\nRemainAfterExit=yes\nExecStartPre='+python+' -I -B '+source+
+            '/control/application_installed_bootstrap.py --contract /etc/fc-installed/application.json\n'+
+            'ExecStart='+entry+'prepare\nTimeoutStartSec=25\n',
         PREFIX+'-policy.service':'[Unit]\nRequires='+PREFIX+'-prepare.service\nAfter='+PREFIX+'-prepare.service\n'+
             'Before='+PREFIX+'.service\n'+common+'Type=simple\nRestart=no\nTimeoutStopSec=10\n'+
             'ExecStartPre=/usr/bin/mkdir -p /run/docker/plugins\nExecStart='+entry+'policy\n',

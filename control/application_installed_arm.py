@@ -110,15 +110,18 @@ def preflight(contract_path, inputs_path, manifest_path, runtime_unit):
             not Path(contract['socket']).exists(),'INSTALLED_RUNTIME_ALREADY_OPEN')
     rendered = units(contract,support,contract_path,manifest_path,runtime_unit)
     source = path_name(support['source'])
-    files = [contract_path,Path(contract['support_configuration']),Path(support['python']).resolve(strict=True),
+    files = [contract_path,Path(contract['support_configuration']),Path(support['python']),
+             Path(support['python']).resolve(strict=True),Path(support['python']).parent.parent/'pyvenv.cfg',
              Path(support['archive']),Path(contract['images_archive'])]
+    if 'target_scope' in observed:
+        files.append(Path(observed['target_scope']['pin']['path']))
     files.extend(sorted(source.rglob('*.py')))
     require(digest(contract['images_archive']) == contract['archive_sha256'],'INSTALLED_IMAGES_CHANGED')
     sources = {str(path):digest(path) for path in files}
     sources.update({str(Path('/etc/systemd/system')/name):hashlib.sha256(value.encode()).hexdigest()
                     for name,value in rendered.items()})
     manifest = dict(schema=1,runtime=contract['runtime'],sources=sources,
-        driver=[str(Path(support['python']).resolve(strict=True)),str(source/'control/application_installed.py'),
+        driver=[support['python'],str(source/'control/application_installed.py'),
                 '--contract',str(contract_path)],timeouts=PHASE_LIMITS,persistent=persistent)
     return dict(manifest=manifest,units=rendered,support_inputs=observed,
                 input_contract_sha256=digest(inputs_path),armed_boot=boot(),capture_lease=None)
