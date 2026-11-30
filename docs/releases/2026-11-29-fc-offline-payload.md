@@ -1,5 +1,17 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+## 30 November local authentication completed — installation capacity available
+
+The pinned finite helper now completes normally:300 exact intermediate duplicates removed,366
+retained originals/output files independently hash-verified,189 processes checked. Production177/3/174
+and native IPC unchanged. Actual LinuxData free gain4090658816 bytes, before5146124288 →after9236783104.
+Independent subsequent read9235275776 exceeds the full8589934592 install gate by645341184. The old
+authentication failure/preparation record is preserved; no retry of an already executed effect occurred.
+Result SHA2569a68b7514d7dccf9a2021b5637b8bd16f08381027fb28da37a17d434cf87f54c and separate
+cleanup-independent.json are in the existing private result directory. Stop cleanup and proceed to the
+new exact70e4b8d1 installation scenario after immediate allocation preflight; no package rebuild or
+unchanged source CI is required. This cleanup checkpoint does not claim installed application acceptance.
+
 ## 30 November afterda9d4f54 — finite cleanup and installation preparation
 
 Feature/main start atda9d4f54/da94566a with clean working copies and matching remote refs; main is preserved.

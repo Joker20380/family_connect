@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+**30 November — finite cleanup completed; installation capacity passes.**
+Normal local sudo executes the pinned300-file batch successfully after189 process checks. Independent
+readback confirms all300 duplicates absent and all366 retained APK/output/JNI originals hash-identical.
+LinuxData5146124288 →9236783104 available bytes: actual gain4090658816, distinct from4090736640
+allocated-file sum. No protected VM/evidence/source/Docker object removed. Production177/3healthy/174inactive
+and native IPC are unchanged. Latest independent free read9235275776 exceeds the8589934592 install gate
+by645341184 bytes. Stop cleanup; proceed with the prepared fresh70e4b8d1 clean-target activation/repeat/
+ordinary-boot scenario, rechecking capacity immediately before allocation. No installed PASS is implied.
+
 **30 November afterda9d4f54 — finite cleanup prepared; local authentication required.**
 The exact unchanged70e4b8d1 package passes a fresh independent contents read outside checkout;
 manifest16c02fbd020b926723bc91306d9511ed43f79760ac569292d64a16d794189f00 still has

@@ -5,13 +5,11 @@
 **Single current NEXT:** clean-target offline install of contents-verified source70e4b8d1 package,
 independent complete application/automatic-feed acceptance, then ordinary boot and second acceptance.
 The source-mode correction has70 focused and real target-UID/systemd scratch PASS, not full installed PASS.
-Two retained refused targets cannot be repinned/reopened. The selected finite cleanup is300 exact native
-intermediate duplicates/4090736640 allocated bytes with retained APK/JNI originals. Local interactive
-sudo did not start its root helper; all candidates remain, root consumer audit/deletion are pending.
-Use the pinned local command in the offline-payload report, not another sudo-n loop or an agent password.
-Before allocation close the fresh LinuxData deficit3443212288 bytes against8589934592 required (5GiB
-overlay +2GiB reserve +1GiB outside allowance); existing package/backing are not charged twice. Stop
-cleanup once fresh capacity plus modest margin passes, then continue the prepared installed scenario.
+Two retained refused targets cannot be repinned/reopened. The finite300-file duplicate cleanup is now
+complete with normal local sudo,189 process checks and independent retention readback. Actual gain
+4090658816 bytes; all366 retained originals pass. Available9235275776 versus8589934592 required (5GiB
+overlay +2GiB reserve +1GiB outside allowance) passes by645341184. No more cleanup is selected. Recheck
+capacity before allocating the prepared target; existing package/backing are not charged twice.
 Do not substitute old dd50 recovery/native acceptance or contents verification for this remaining gate.
 Exact70e4b8d1 phase0/Linux/readiness pass; no repeat of those source gates is queued for the docs checkpoint.
 Separate legacy handoff-native361/1 failure remains an open HA-02 result, not a blocker inferred from

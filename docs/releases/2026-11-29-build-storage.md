@@ -1,5 +1,24 @@
 # LinuxData build storage — 29 November 2026
 
+## 30 November authenticated finite batch completed
+
+The previously prepared300-file batch is executed once using normal local sudo. Result SHA256
+9a68b7514d7dccf9a2021b5637b8bd16f08381027fb28da37a17d434cf87f54c. Root checks cover189 processes,
+all177 Docker mappings/configuration and native IPC. Independent readback confirms300 absent duplicates
+and366 unchanged originals/output files. No directories, merged-JNI locators, final APK, source, VM,
+reservation, business data or Docker object are removed. Exact private manifest remains unchanged.
+
+| Filesystem | Before helper | After cleanup | Actual free-space change |
+| --- | ---: | ---: | ---: |
+| LinuxData `/mnt/data` |5146124288|9236783104|+4090658816|
+| `/` (not targeted) |6669709312|6669692928|-16384|
+
+Allocated-file sum4090736640 differs from actual gain by77824 bytes of evidence/ordinary filesystem
+activity; no apparent/virtual size is counted. Independent final read9235275776 bytes/19020255 inodes
+passes the8589934592 install gate by645341184. Both production readback and native IPC remain unchanged.
+Cleanup is closed; next action is the already-prepared isolated exact-package installation, not another
+audit/cleanup batch. The earlier authentication-blocked checkpoint remains historical below.
+
 ## 30 November finite follow-up afterda9d4f54 — prepared, not deleted
 
 One new finite batch identifies300 exact native-library intermediate duplicates/4090736640 allocated
