@@ -2,14 +2,20 @@
 
 ## Current engineering priority / Текущий critical path
 
-**Selected aftere06a9282:** addressed cold archival COMPLETE; continue one new f5720e5b installed
-scenario after fresh8589934592-byte capacity PASS. Verify → separate synthetic existing inputs →
-preflight/apply/preboot repeat → activation/independent acceptance → postboot repeat → ordinary
-reboot/independent acceptance. Do not reuse failed targets or rerun qualified component CI.
-Only the two explicitly authorized leaf reservations have transitioned to cold archival; all other
-protected disks/backings/AVD remain deployed. Root5192245248 and LinuxData13565841408 available after
-archival, measured separately with2GiB reserves. No general cleanup or second VM is authorized here.
-Component task below remains COMPLETE; installed acceptance is still pending, not inferred from it.
+**Selected aftere06a9282 concluded with a reproduced blocker:** two exact cold archives COMPLETE;
+one new f5720e5b target passes capacity, verify/preflight/apply/preboot repeat. Five application phases
+and automatic collector effects succeed; normal observe refuses APPLICATION_TIMER_NOT_NORMAL.
+Full independent activation acceptance, postboot repeat and ordinary reboot were NOT RUN. Preserve
+the new failed target, six COMPLETEs and actual failed.json; no effect replay or second VM.
+**Single engineering NEXT:** bounded coherent timer/service observation through normal callback and
+independent reader. Qualify legitimate automatic active/running → waiting without changing schedule,
+resetting deadlines, accepting failed/disabled services or replaying effects. The exact original state
+vector is unavailable; journal overlap and a separate passive real-service observation establish the
+class, not a retroactive PASS. Publisher/projection-observer qualification remains accepted.
+After a qualified successor, a separately selected new installed attempt still needs fresh capacity:
+shutdown-indexed LinuxData8195002368 vs8589934592 required,394932224 deficit; root5178200064 separately.
+Both2GiB reserves remain. No further archival/cleanup/VM is queued automatically by this result.
+All other protected VM/AVD/backings remain deployed; only two owner-selected leaves became cold archives.
 
 **Selected component task COMPLETE:** explicit bounded independent-observer projection locking.
 e080b4a1 runtime/test-successor f5720e5b retains five acquisitions and diagnostic export within one

@@ -1,15 +1,107 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
-## 30 November aftere06a9282 — addressed archive complete, new installation pending
+## 30 November aftere06a9282 — archival complete, one installed normal-observation refusal
 
 Two owner-selected historical leaves are now byte-recoverable cold archives on root, not discarded
 failure evidence. Original receipts/backings remain; see build-storage report for exact bindings and
 restore conditions. LinuxData13565841408/root5192245248 available after archival. Unchanged f5720e5b
 package/manifestffdaa4c983506f3ea1e5a73a904a646eac0ba6973f16191dda9f7003613f4a00 passes fresh trusted
 contents verification. Four qualified successful CI runs are reused, not rerun; no rebuild/copy.
-One fresh clean-target scenario is selected next after actual capacity PASS. Installation acceptance
-is pending; prior INITIAL_CONTROLLER_BUSY attempt, eight COMPLETEs and its deployed reservation remain
-unchanged. A new successful result, if obtained, will have a separate receipt, not edit old contents.
+One fresh clean-target scenario was executed after actual capacity PASS. The previous
+INITIAL_CONTROLLER_BUSY attempt, eight COMPLETEs and deployed reservation remain unchanged; disk
+307777251ec3c88be46fd9167332cb27f556af5481d3673ea8db5e729a814040 and allocation5368786944 reverify.
+There is no successful installation acceptance receipt and no edit to the immutable package.
+
+### New target and actual result
+
+Target `/mnt/data/fc-lab-storage-20261129/operations/installed-f5720e5b-20261130` uses the existing
+clean Ubuntu26.04.1 amd64/Python3.14.4 backing, hash7b90593f, with both base QMP nodes read-only,
+restrict=on egress isolation,5GiB keep-size reservation, RLIMIT_FSIZE5GiB and RLIMIT_CORE0. The package
+is streamed, not duplicated on host or rebuilt. Separate trusted pinned reader verifies its target
+contents; no checkout, origin capsule, cached FC image store or network download supplies installation
+dependencies. Synthetic inputs are prepared separately, notification_progress.jobs=1, not job_count.
+Installed UID/GID1000 read/import/traverse probe passes before arming. Source/Python/control directories
+are0755 and support archive0644. No historical target permissions are modified.
+
+| Stage | Actual outcome |
+| --- | --- |
+|Trusted contents, existing-input preflight|PASS|
+|Apply|INSTALLER_STAGED_NOT_APPLICATION_ACCEPTED|
+|Preboot repeat|INSTALLER_ALREADY_STAGED; unit remains enabled/inactive|
+|Activation phases|images/postgres/support/console/publisher COMPLETE|
+|Automatic normal effects|New successful bindings/subscriptions invocations, cursor1/durable job1|
+|Normal post-effect observe|REFUSED APPLICATION_TIMER_NOT_NORMAL; no normal/coordinator COMPLETE|
+|Full independent application reader|NOT STARTED; existing45/15/10/55/60 bounds unchanged|
+|Postboot repeat / ordinary reboot / second reader|NOT RUN after primary refusal|
+
+Boot1759d13d-696a-498a-b8e6-97510b712175, application operation9532fcd3622c1086e8058f7920470700,
+support operation24076299bfaca77bdc367d8ccd0ba549. Six COMPLETE records (five phases +initial support)
+match byte-for-byte between primary export and independent diagnostic readback. Original encrypted
+meta/identity/existing-proof anchors, support public identity and key hashes match preactivation.
+Three FC containers are running with restart0. Publisher admission ledger independently shows one
+accepted/DONE pair for each create/connect/start with matching request/epoch; publisher READY cycle
+evidence exists. This is not independent full application acceptance or repeat/reboot deduplication.
+There is one undelivered synthetic job and cursor1; recipient delivery is explicitly untested.
+
+### Primary failure and bounded diagnosis
+
+The retained callback diagnostic identifies **action=observe, phase=normal, exit_status=1**, with
+bounded stderr APPLICATION_TIMER_NOT_NORMAL; stderr SHA256
+ae4501db2b29288165dbd935a7be077782dafdd2ca46e0114dff46493bde730d. The coordinator creates its actual
+failed.json with APPLICATION_CALLBACK_EXIT_1. This is not the old projection-lock refusal, no failed
+record is added retrospectively, and no failed operation is resumed/repaired.
+
+normal apply already wrote installed-automatic-cycles.json. Its independently checked automatic
+invocations are bindings c93f475afdbc45638403960565c648dc and subscriptions
+f31c90be3e4141d295af3afc5a2d8357, both successful and newer than prior0. During the next normal observe,
+the journal records subscription activation305.857196s →completion309.456576s after boot, overlapping
+the callback refusal306.472450s. The source guard compares each timer to exactly enabled/active/waiting.
+**The raw timer state-vector at that original check was not recorded.** A separate bounded25s passive
+read-only observation of the unchanged automatic service captures enabled/active/running timer and
+activating/start service, invocationdc99c18acf494e98a113ce559f3e8fac. It observes this after16.872222s;
+no reader/callback replay, manual collector start, stopped timer or cadence change is used.
+
+The observed class is a timer/service phase boundary: running is a normal state during its automatic
+oneshot invocation, while current normal observation requires a momentary waiting state. Minimal NEXT
+is a finite coherent timer/service observer across normal callback and independent reader, preserving
+existing outer deadlines, source/identity/failed-unit checks, actual automatic-success evidence and
+strict mutation/UNKNOWN semantics. Neither blanket retry nor accepting disabled/failed timers is
+justified. Source/package are deliberately unchanged in this attempt; component qualification is not
+expanded or rerun. No second VM is created.
+
+### Timing, storage and preservation
+
+Fresh LinuxData13565206528 bytes /19028436 inodes passes8589934592 by4975271936. Existing package/base
+are counted in used space, not charged twice.5GiB overlay +2GiB reserve +1GiB outside allowance remain
+unchanged. Clean guest21701234688 available; staged preactivation20801175552. Planned two runtime
+generations3GiB +software/inputs2GiB +guest reserve2GiB fit; only one generation is actually measured.
+
+Refusal detected318.353544s after first activation reboot request;319.483659s includes diagnostic
+export. **Neither is a successful recovery interval.** No full independent reader ran, so no reader
+duration or post-export successful acceptance interval is fabricated. For future success, use the
+external process duration including its observation export, not the embedded pre-export elapsed field.
+
+49 nominal15s samples observe minimum LinuxData8195010560, guest20053123072, maximum allocated
+5368721408 and sampled EOF1779892224. Generation1545379840 allocated bytes. Sampling is not continuous
+peak measurement and does not prove two-boot growth. No storage stop/ENOSPC/EFBIG; both reserves remain.
+After normal poweroff final EOF1780023296, allocation5368721408; read-only QCOW/chain check and base
+rehash pass. New disk SHA256 **958f8353939b3f79d110726fc1416dfb87d32010b68291d8768502318c30e52a**.
+Shutdown-indexed root5178200064 bytes /8709926 free inodes; LinuxData8195002368 /19028370. The next
+same8589934592-byte gate is394932224 short; no extra cleanup/archive/reservation reduction is performed.
+
+Private evidence root: `/mnt/data/fc-lab-storage-20261129/results/cold-archive-install-aftere06a9282`.
+Separate installation-attempt-readback.json SHA256
+**686ba80943b716fca066081535a8e61c12e1696b957962a5f9260d49e94e454d** reconciles package/source/CI,
+primary failure, six completions, anchors, publisher ledger, automatic cycles, cold archives and stopped
+disk. Raw synthetic configuration/evidence stays private, not Git. Archived original receipts and the
+two complete compressed leaf streams remain; the cold archive is not an autonomous chain/backup.
+
+Before/after bounded production observations retain177 exact objects /3healthy FC /174inactive,
+IDs/config/mappings/StartedAt/restarts unchanged. Native IPC succeeds; read-only panel login GET200
+returns its form. No production login submission/message, service restart, Docker mutation, safe/key/
+public-B/main change. Four prior f5720e5b SUCCESS/attempt1 CI bindings remain the qualified basis;
+documentation-only changes do not trigger unchanged application suites. Installed activation acceptance,
+postboot repeat, ordinary reboot, HA-02 and onboarding remain open in their distinct scopes.
 
 ## 30 November explicit projection observer correction — component and package qualified
 

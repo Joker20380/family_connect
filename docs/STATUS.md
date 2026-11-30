@@ -1,6 +1,24 @@
 # Текущее состояние / Current state
 
-**30 November aftere06a9282 — two exact historical leaves cold-archived; installation next in this task.**
+**30 November aftere06a9282 — archival complete; one new installation refused at normal timer readback.**
+Unchanged f5720e5b/manifestffdaa4c9 passes trusted host/guest verification, preflight, apply and preboot
+repeat. Fresh capacity13565206528 >=8589934592 passes; new clean target only. Activation completes
+images/postgres/support/console/publisher and actual automatic collector effects, but normal **observe**
+refuses APPLICATION_TIMER_NOT_NORMAL (outer APPLICATION_CALLBACK_EXIT_1). Six COMPLETE records and
+original support identity/key/three business anchors are independently preserved; cursor1/job1, three
+running FC containers/restarts0, publisher create/connect/start each once. Full independent reader,
+postboot repeat and ordinary reboot are NOT RUN.319.483659s includes refusal/export, not recovery PASS.
+The exact historical timer state-vector was not recorded; its refusal overlaps an automatic subscription
+invocation. Separate passive observation proves enabled/active/running timer with activating service;
+the current normal guard requires waiting at one instant. No failed-operation retry or guard bypass.
+**NEXT:** finite coherent timer/service observation in normal callback and independent reader, within
+existing deadlines, with managed automatic-cycle tests. Do not rerun qualified observer CI without a
+changed boundary. Another VM requires new scope/capacity, not an automatic retry of this target.
+Own VM powered off, disk958f8353 preserved with5368721408 allocated bytes and unchanged clean backing.
+Shutdown-indexed root5178200064 /LinuxData8195002368 available; next8589934592 gate deficit394932224.
+Production before/after177/3healthy/174, IDs/config/mappings/StartedAt/restarts, IPC and panel unchanged.
+
+**Addressed historical storage transition, completed earlier in this iteration:**
 Owner-authorized203/EXEC6083d91b and control-EACCEScf86a711 leaves are fully streamed into private
 lossless archives on root; independently decompressed length/SHA256, metadata, backing and retained
 receipts verify before deleting only the original leaf files.10737627136 allocated bytes released
@@ -9,8 +27,8 @@ LinuxData13565841408. Both2GiB reserves remain.149 known QCOW headers and privil
 configured-launch census find no child/active consumers. Historical outcomes are unchanged; archived
 leaves require fresh capacity, exact restoration and5GiB keep-size reservation before authorized use.
 This is same-NVMe cold storage, not independent backup. Details: build-storage report.
-Selected continuation: one fresh clean target using unchanged f5720e5b/manifestffdaa4c9; current
-trusted contents verification passes, prior successful CI reused. No installation result yet.
+The single authorized new installation outcome is recorded above; prior successful CI was reused.
+The package remains unchanged and installation_qualified=false; no successful acceptance is fabricated.
 
 **30 November — bounded projection observer component and one successor package qualified; no installation.**
 Component source e080b4a191ca3dd4032c123cd9a89b18d11e4cd0 and test-only successor

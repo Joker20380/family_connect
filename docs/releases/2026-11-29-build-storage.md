@@ -49,8 +49,28 @@ reapply timestamps, recheck EOF/hash/allocation and read-only QCOW/chain. Requir
 `/home/joker/.cache/fc-cold-vm-20261128/base.img`, SHA256
 7b90593f5532b49b7e3fe3d2743f0d1f0d822e5b07cebcd8e00c0df8069ecab9. Physical inode/block identity
 is not promised. A separately authorized diagnostic scenario is needed; old failures never become PASS.
-Private evidence: `results/cold-archive-install-aftere06a9282` under the FC lab root. Next within this
-task is the authorized one new installation, after fresh8589934592-byte gate; no general cleanup.
+Private evidence: `results/cold-archive-install-aftere06a9282` under the FC lab root. The following
+single authorized installation passes its fresh gate; no general cleanup or additional archival occurs.
+
+### Subsequent single target allocation and stopped failure
+
+Before allocation LinuxData13565206528 bytes /19028436 inodes passes8589934592 by4975271936. New
+installed-f5720e5b-20261130 retains5368721408 allocated bytes after normal poweroff; EOF1780023296,
+SHA256958f8353939b3f79d110726fc1416dfb87d32010b68291d8768502318c30e52a. It refuses normal timer
+observation, not storage. Primary failure/receipts stay; no second VM, reallocation or cap reduction.
+
+| Filesystem | Before archival bytes | After archival bytes | Shutdown-indexed available bytes |
+| --- | ---: | ---: | ---: |
+|root /|6603137024|5192245248|5178200064|
+|LinuxData /mnt/data|2830057472|13565841408|8195002368|
+
+Full-iteration net available change: root-1424936960, LinuxData+5364944896. Cold archives occupy root;
+the new retained target consumes most of one released5GiB reservation on LinuxData. This is neither
+deletion of historical guest data nor an independent backup. Small ancillary/background writes explain
+why df deltas differ from allocation accounting. Root/data free inodes8709926/19028370 at shutdown.
+49 nominal15s samples: minimum data8195010560, guest20053123072, maximum overlay5368721408; no stop.
+Only one runtime generation1545379840 is measured. Neither continuous peak nor two-boot PASS is claimed.
+The next same8589934592 gate lacks394932224 bytes at this indexed readback; no further cleanup selected.
 
 ## 30 November installed attempt allocation after completed cleanup
 
