@@ -186,7 +186,7 @@ def assemble(root, materials, support, repository, initial, addendum, addendum_r
             links[link['path']] = link['target']
     relocate_links(root/'rootfs',links)
     copy_regular(materials/'images.tar',root/'images.tar')
-    copy_regular(support,root/'components/support.pyz')
+    copy_regular(support,root/'components/support.pyz',delivery_mode=0o644)
     with (root/'components/runtime-addendum.json').open('xb') as stream:
         stream.write(encoded(dict(files=addition['files'],source_disks=[item['sha256'] for item in addition['chain']],
                                   receipt_sha256=addendum_hash)))

@@ -55,6 +55,13 @@ def application_spec(row, binding, image):
         require(actual is not None and actual.get('Aliases') == expected['Aliases'], 'APPLICATION_ENDPOINT_ALIASES')
 
 
+def notification_acceptance(progress):
+    require(type(progress) is dict and set(progress) == {'minimum_position','jobs'} and
+            type(progress['minimum_position']) is int and progress['minimum_position'] >= 0 and
+            type(progress['jobs']) is int and 0 <= progress['jobs'] <= 10000,
+            'APPLICATION_NOTIFICATION_ACCEPTANCE_CONTRACT')
+
+
 def load(path):
     contract = read(path)
     require(set(contract) == {'schema','runtime','socket','docker','images_archive','archive_sha256',
@@ -76,6 +83,7 @@ def load(path):
                 'APPLICATION_RESERVED_LABELS')
     require(len(contract['collector_units']) == 2 and len(set(contract['collector_units'])) == 2,
             'APPLICATION_COLLECTOR_SET')
+    notification_acceptance(contract['acceptance'].get('notification_progress'))
     return contract
 
 

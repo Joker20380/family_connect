@@ -8,6 +8,20 @@ import pytest
 from control.application_installed import Driver
 
 
+@pytest.mark.parametrize('value',[None,{'minimum_position':1,'job_count':1},
+                                {'minimum_position':-1,'jobs':1},{'minimum_position':True,'jobs':1},
+                                {'minimum_position':1,'jobs':10001}])
+def test_notification_acceptance_contract_refuses_before_install(value):
+    from control.application_installed import notification_acceptance
+    with pytest.raises(ValueError,match='APPLICATION_NOTIFICATION_ACCEPTANCE_CONTRACT'):
+        notification_acceptance(value)
+
+
+def test_notification_acceptance_contract_has_explicit_jobs():
+    from control.application_installed import notification_acceptance
+    notification_acceptance({'minimum_position':1,'jobs':1})
+
+
 class Engine:
     def __init__(self, row):
         self.row = row

@@ -6,6 +6,7 @@ import os
 from pathlib import Path, PurePosixPath
 import shutil
 import stat
+import subprocess
 import sys
 import tarfile
 import tempfile
@@ -75,6 +76,15 @@ def checksum(path):
         return hashlib.file_digest(stream,'sha256').hexdigest()
 
 
+def delivery_directory(path, mode=0o755):
+    if path.exists():
+        require(path.is_dir(),'INSTALLER_DELIVERY_DIRECTORY')
+        return
+    delivery_directory(path.parent)
+    path.mkdir(mode=mode)
+    os.chmod(path,mode,follow_symlinks=False)
+
+
 def copy_member(member, target):
     mode = stat.S_IMODE(member.stat().st_mode)
     if target.exists() or target.is_symlink():
@@ -96,16 +106,18 @@ def copy_member(member, target):
 
 
 def stage_source(prepared, destination):
-    destination.mkdir(mode=0o755,exist_ok=True)
-    require(not destination.is_symlink() and destination.stat().st_uid == os.geteuid(),'INSTALLER_SOURCE_OWNER')
+    delivery_directory(destination)
+    require(not destination.is_symlink() and destination.stat().st_uid == os.geteuid() and
+            stat.S_IMODE(destination.stat().st_mode) == 0o755,'INSTALLER_SOURCE_OWNER')
     expected = {str(path.relative_to(prepared)) for path in prepared.rglob('*')}
     require(all(str(path.relative_to(destination)) in expected for path in destination.rglob('*')),
             'INSTALLER_UNEXPECTED_SOURCE')
     for member in sorted(prepared.rglob('*'),key=lambda path:len(path.parts)):
         target = destination/member.relative_to(prepared)
         if member.is_dir():
-            target.mkdir(mode=0o755,exist_ok=True)
-            require(not target.is_symlink() and target.is_dir(),'INSTALLER_SOURCE_DIRECTORY')
+            delivery_directory(target)
+            require(not target.is_symlink() and target.is_dir() and
+                    stat.S_IMODE(target.stat().st_mode) == 0o755,'INSTALLER_SOURCE_DIRECTORY')
         else:
             copy_member(member,target)
     for directory in [*sorted((path for path in destination.rglob('*') if path.is_dir()),reverse=True),destination]:
@@ -122,13 +134,32 @@ def rootfs_stage(rootfs):
         target = Path('/')/member.relative_to(rootfs)
         if target.exists() or target.is_symlink():
             continue
-        target.parent.mkdir(parents=True,exist_ok=True)
+        delivery_directory(target.parent)
         if member.is_symlink():
             target.symlink_to(member.readlink())
         elif member.is_dir():
-            target.mkdir(mode=stat.S_IMODE(member.stat().st_mode))
+            delivery_directory(target,stat.S_IMODE(member.stat().st_mode))
         else:
             copy_member(member,target)
+
+
+def service_read_probe(support):
+    program = ('import hashlib,pathlib,sys;import RNS,cryptography;'
+               'assert sys.version_info[:3]==(3,14,4);'
+               'assert hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest()==sys.argv[3];'
+               'assert pathlib.Path(sys.argv[2],"scripts/control_ha_support_entry.py").read_bytes();'
+               'print("INSTALLED_SERVICE_INPUTS_READABLE")')
+    try:
+        result = subprocess.run([support['python'],'-I','-B','-c',program,support['archive'],support['source'],
+                                 checksum(support['archive'])],user=support['uid'],group=support['gid'],extra_groups=(),
+                                env={'PATH':'/usr/sbin:/usr/bin:/sbin:/bin','HOME':'/nonexistent','LANG':'C'},
+                                capture_output=True,timeout=10)
+    except PermissionError as error:
+        raise ValueError('INSTALLER_SERVICE_UID_EXEC_READ_REFUSED') from error
+    except subprocess.TimeoutExpired as error:
+        raise ValueError('INSTALLER_SERVICE_UID_PROBE_DEADLINE') from error
+    require(result.returncode == 0 and result.stdout == b'INSTALLED_SERVICE_INPUTS_READABLE\n',
+            'INSTALLER_SERVICE_UID_EXEC_READ_REFUSED')
 
 
 def install(package, expected, configuration, inputs, *, apply=False):
@@ -219,6 +250,7 @@ def install(package, expected, configuration, inputs, *, apply=False):
                 inputs=digest(inputs),mappings=mappings,store=observed['store'],mailbox=observed['mailbox']))
             rootfs_stage(package/'rootfs')
             stage_source(Path(temporary),SOURCE)
+            service_read_probe(support)
             target = ApplicationSystem(contract['support_registry']).preflight(support)
             require(target['store'] == observed['store'] and target['mailbox'] == observed['mailbox'],
                     'INSTALLER_DATA_INTERVAL_CHANGED')

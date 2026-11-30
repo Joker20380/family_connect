@@ -1,5 +1,41 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+## 30 November installed service-UID delivery refusal
+
+Source a80003ad492654cfc2a44abf5353e10e7dc8057c runs on a second clean Ubuntu26.04.1 target with
+5GiB reserved dependent overlay, read-only clean backing and disabled external egress. Existing-input
+preflight, apply and repeated preboot apply pass. Activation boot9d4fc213-4577-4da3-aa70-f9b5fc00cfd4
+completes images and PostgreSQL; support initial19932c9fefc01cb709690c4422536ea8 refuses before exec.
+The primary systemd journal records203/EXEC/Permission denied. This is not a mailbox/projection refusal:
+installer umask077 produced0700 new Python/source directories and the delivered support archive was0600.
+No support COMPLETE, console/publisher, normal phase or full independent application acceptance occurs.
+68.580266s is elapsed to refusal, not a recovery budget. No following ordinary reboot was attempted.
+
+The correction uses explicit modes for newly created delivery directories, preserves existing restricted
+paths, delivers the unchanged support archive as0644 and performs a bounded target-UID interpreter/import/
+archive read before arming. An actual UID1000 and hardened systemd probe on this exact OS/Python passes
+using separate scratch software paths; it starts no support writer and changes none of the refused
+installed paths/configuration. Helper SHA256 d501cbb64b08f4fe37a30581201293a908d1d2b9067cef007793db88c029dfc3.
+An independent partial readback confirms PG's declared existing-data query, unchanged synthetic support
+store, images/PG completion receipts, one running PG/no restarts and retained initial UNKNOWN. This is
+partial preservation evidence, not complete application acceptance. Own VM is shut down and retained.
+
+The private fixture also used job_count where the explicit normal/readback contract requires jobs.
+This unexercised downstream error is now rejected by configuration validation before staging; no pinned
+old input is edited. A successor synthetic fixture must use jobs. It is not evidence of prior normal PASS.
+
+Component source20d3037e native46327357899 passes98 cases (artifact15336464050 SHA256
+5feca5c7da3c9b30e7665a6b00a023d4f22f89f3b7ee37027ffde8e31049b621), including actual nonempty
+cursor/job and linked controller. Those initial component files are unchanged through a80003ad.
+Package contents/entrypoint delivery remains separate from installation qualification. Final successor
+contents and CI will be bound to the delivery correction, not substituted by this earlier native result.
+
+Two retained candidate reservations plus separate immutable package versions reduce LinuxData free to
+about5.76GB before final packaging. A fresh5GiB target +2GiB reserve +1GiB outside allowance requires
+8589934592 bytes; available source/contents checks continue without allocating another VM. Exact final
+free/deficit and the preserved disk/peak readbacks are recorded separately; no protected disk is reused,
+punched, compacted or deleted. Production is not involved.
+
 ## 30 November installed activation: PG endpoint observation
 
 Sourcefc1be83a2114604f8b9a0a122291942f85e8ca7d candidate manifest

@@ -1,5 +1,23 @@
 # Текущее состояние / Current state
 
+**30 November — second installed refusal, delivery-mode correction.**
+New isolated a80003ad candidate passes preflight/repeated preboot apply, automatic runtime/images,
+both bridges and PostgreSQL acceptance. Guarded support cannot execute: systemd203/EXEC, Permission
+denied. Private umask077 turned new public software directories into0700; support.pyz inherited0600.
+Original operation, UNKNOWN, two completed phase receipts and reserved disk remain evidence, not PASS.
+Correction explicitly modes only newly delivered directories/archive and probes interpreter/imports/
+archive under the target service UID before arming. Existing restricted paths are not silently chmodded.
+Actual Ubuntu26.04.1/Python3.14.4 scratch delivery passes UID1000 and hardened systemd read/import probes;
+the refused target paths/operation are unchanged and no support worker is launched by this probe.
+Notification acceptance now rejects an erroneous job_count field before staging (explicit jobs required).
+Full installed application, normal cycles and ordinary-boot acceptance remain open. Own VM is shut down.
+Fresh additional5GiB installation reservation plus2GiB reserve/1GiB outside allowance no longer fits:
+about5.76GB is currently available before final successor packaging. No cleanup or reservation reduction.
+NEXT: finish exact-source contents/CI for this correction; then a new clean-target install requires the
+measured capacity deficit to be resolved without deleting protected failed/accepted evidence.
+
+### Earlier checkpoints (not additional active NEXTs)
+
 **30 November installed activation refusal — exact Engine endpoint projection.**
 fc1be83a package installs and repeated preboot apply is read-only/stable. Automatic cold activation
 passes staged-input bootstrap, runtime/AuthZ, image import and both bridge creations. It refuses before

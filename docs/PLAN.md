@@ -2,6 +2,20 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Selected afterf678ee2c — installed lifecycle, current boundary.**
+The second clean-target candidate a80003ad passes automatic images/PG but support fails with systemd
+203/EXEC: delivery directories0700 and support archive0600. Preserve this failed operation/UNKNOWN and
+both phase receipts. Explicit new-directory/archive modes and a target-UID read/import probe correct
+the delivery path; separate scratch UID/systemd qualification does not repair the old operation.
+Finish exact-source package/independent contents/CI, then use a new clean target only after actual
+capacity PASS (5GiB reservation +2GiB preparation reserve +1GiB outside allowance). Current remaining
+capacity is insufficient; no cleanup, cap reduction, existing failed-disk reuse or production change.
+Full gate remains independent installed application acceptance, automatic collectors/nonempty undelivered
+job, safe repeat, then real ordinary reboot and independent application acceptance. Native98 initial
+cases and old dd50 VM acceptance remain valid in their original scope; neither closes this gate.
+
+### Earlier implementation checkpoints (not additional active NEXTs)
+
 Installed activation now reproduces the precise PG NetworkingConfig/never-started NetworkID boundary.
 Preserve the refused operation and candidate; qualify the installed-only correction, rebuild/verify
 the successor package, and use a fresh isolated target/operation only after updated capacity PASS.

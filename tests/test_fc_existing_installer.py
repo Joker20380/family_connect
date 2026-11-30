@@ -2,10 +2,12 @@ import io
 import os
 from pathlib import Path
 import tarfile
+import subprocess
+from types import SimpleNamespace
 
 import pytest
 
-from scripts.fc_existing_installer import copy_member, source_tree, stage_source
+from scripts.fc_existing_installer import copy_member, source_tree, stage_source, delivery_directory, service_read_probe
 from control.application_installed_runtime import render
 
 
@@ -84,3 +86,59 @@ def test_runtime_units_keep_cold_guards_and_no_legacy_start():
     assert 'Delegate=yes' in value['fc-installed-runtime.service']
     assert 'Restart=no' in value['fc-installed-runtime.service']
     assert 'fc-installed-runtime-policy.service' in value['fc-installed-runtime.service']
+
+
+def test_delivery_directories_and_source_remain_traversable_under_private_umask(tmp_path):
+    archive = tmp_path/'source.tar'
+    capsule(archive,'scripts/entry.py',mode=0o664)
+    prepared = tmp_path/'prepared'
+    prepared.mkdir()
+    source_tree(archive,prepared,'a'*40)
+    previous = os.umask(0o077)
+    try:
+        stage_source(prepared,tmp_path/'installed/source')
+        delivery_directory(tmp_path/'installed/python/bin')
+    finally:
+        os.umask(previous)
+    for relative in ('installed','installed/source','installed/source/scripts','installed/python','installed/python/bin'):
+        assert (tmp_path/relative).stat().st_mode & 0o777 == 0o755
+    assert (tmp_path/'installed/source/scripts/entry.py').stat().st_mode & 0o777 == 0o644
+
+
+def test_existing_restricted_directory_is_not_silently_chmodded(tmp_path):
+    target = tmp_path/'private'
+    target.mkdir(mode=0o700)
+    delivery_directory(target)
+    assert target.stat().st_mode & 0o777 == 0o700
+
+
+@pytest.mark.parametrize('failure',[PermissionError(),subprocess.TimeoutExpired('probe',10),
+                                  SimpleNamespace(returncode=1,stdout=b''),
+                                  SimpleNamespace(returncode=0,stdout=b'wrong')])
+def test_service_uid_probe_refuses_without_executing_worker(tmp_path,monkeypatch,failure):
+    archive = tmp_path/'support.pyz'
+    archive.write_bytes(b'pinned software')
+    support = dict(python='/opt/basic-python/bin/python',archive=str(archive),source='/opt/fc-installed-source',
+                   uid=1234,gid=1234)
+    def run(argv,**kwargs):
+        assert argv[:4] == ['/opt/basic-python/bin/python','-I','-B','-c']
+        assert kwargs['user'] == kwargs['group'] == 1234
+        assert kwargs['extra_groups'] == () and kwargs['timeout'] == 10
+        assert 'owner.update' not in argv[4] and 'initdb' not in argv[4]
+        if isinstance(failure,Exception):
+            raise failure
+        return failure
+    monkeypatch.setattr(subprocess,'run',run)
+    with pytest.raises(ValueError,match='INSTALLER_SERVICE_UID_'):
+        service_read_probe(support)
+    assert archive.read_bytes() == b'pinned software'
+
+
+def test_service_uid_probe_keeps_unexpected_observation_error(tmp_path,monkeypatch):
+    archive = tmp_path/'support.pyz'
+    archive.write_bytes(b'pinned software')
+    def fail(*args,**kwargs):
+        raise OSError('unexpected observation')
+    monkeypatch.setattr(subprocess,'run',fail)
+    with pytest.raises(OSError,match='unexpected observation'):
+        service_read_probe(dict(python='/absent',archive=archive,source=tmp_path,uid=1234,gid=1234))

@@ -107,3 +107,14 @@ def test_source_worktree_mode_not_transferred_as_writable_payload(tmp_path):
     copy_regular(source,root/'reader.py',delivery_mode=0o644)
     assert inventory(root)['reader.py']==dict(expected,mode=0o644)
     assert file_hash(source,time.monotonic()+2)==expected
+
+
+def test_service_archive_delivery_is_readable_without_changing_private_original(tmp_path):
+    source=tmp_path/'private.pyz'
+    source.write_bytes(b'pinned archive bytes')
+    source.chmod(0o600)
+    destination=tmp_path/'payload/components/support.pyz'
+    copy_regular(source,destination,delivery_mode=0o644)
+    assert destination.read_bytes()==source.read_bytes()
+    assert destination.stat().st_mode & 0o777==0o644
+    assert source.stat().st_mode & 0o777==0o600
