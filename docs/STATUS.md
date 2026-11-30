@@ -1,5 +1,29 @@
 # Текущее состояние / Current state
 
+**30 November — corrected package installed; first independent activation reader refuses projection contention.**
+One new clean Ubuntu26.04.1 target uses the unchanged fc00e612 package, manifest
+88125510540925de397b564061d1a6839f07518b9d3800b64e431f7cde798f2a. Fresh GitHub readback confirms all
+four b4da7888 workflows SUCCESS/attempt1; no rebuild or CI rerun. Trusted contents, actual service-UID
+preflight, apply and preboot repeat pass. Activation completes all six coordinator phases and real
+automatic bindings/subscription cycles. Independent application acceptance nevertheless **REFUSES
+INITIAL_CONTROLLER_BUSY** in the support projection observer's exclusive nonblocking lock. The
+automatic subscription invocation overlaps this reader; the exact holder at the failing syscall was
+not sampled. No reader retry, postboot repeat or ordinary reboot follows; no successful full-application
+recovery interval is established. Cursor1/one durable job, original identity/key/business anchors and
+eight completion records are preserved in separate read-only diagnosis, not substituted for acceptance.
+The VM is normally powered off; disk, reservation, absolute backing and primary refusal are retained.
+Fresh preallocation capacity8905170944 versus8589934592 passes.49 samples show host minimum3534954496,
+guest minimum20053250048 and overlay allocation5368786944 bytes; only one runtime generation is observed.
+Shutdown-final LinuxData available3534938112 leaves5054996480 deficit for another same-size attempt.
+Production177/3healthy/174inactive, IDs/config/mappings/StartedAt/restarts, IPC and panel read-only GET
+remain unchanged. Separate historical HA refusals remain open; old operations are not repaired.
+**Single NEXT:** bounded read-only projection-lock observation within the existing remaining55s
+application deadline, with deterministic contention qualification and unchanged mutation/UNKNOWN guards.
+Only a later new-target attempt with a fresh capacity PASS can close installed repeat/ordinary boot.
+No new cleanup is selected. See [exact attempt, evidence and limits](releases/2026-11-29-fc-offline-payload.md#30-november-clean-fc00e612-installation-independent-observation-refusal).
+
+### Prior storage checkpoint (completed; capacity superseded by the new retained target)
+
 **30 November — full mounted-filesystem audit and six finite cleanup batches complete; no installation.**
 The single1.024TB NVMe has separate root/LinuxData partitions. Before cleanup their combined used
 space was494864949248 bytes (494.86GB), explaining the owner's approximately500GB observation;

@@ -1,5 +1,156 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+## 30 November clean fc00e612 installation: independent observation refusal
+
+Continuation after65fb852a uses exactly one new clean target; no cleanup, package rebuild, source
+change, repeated CI, or second VM attempt. **Installed activation acceptance: REFUSED,
+INITIAL_CONTROLLER_BUSY.** Preparation and coordinator completion are separately successful;
+postboot repeat and ordinary reboot are NOT RUN after this independent acceptance refusal.
+
+### Exact software and completed CI
+
+Package remains
+`/mnt/data/fc-lab-storage-20261129/results/installed-afterda9d4f54/relocated-installed-fc00e612-public`.
+Manifest SHA256 **88125510540925de397b564061d1a6839f07518b9d3800b64e431f7cde798f2a**;
+component source **fc00e612054254d69bfa57a17f07b53bf76135e1**;
+test-only successor **b4da7888c3628c67448bdbe3642a6bbe1821c397**.
+601427427 regular bytes /609021952 allocated bytes; no additional full host package copy.
+The already established557-member component equivalence is reused, not reopened. Retained native
+artifact15373447801 is rehashed as4d977b82e68c58b2536828b914d29dfcb20376a02744df7a17a7aefa2994ca37.
+
+Fresh GitHub readback confirms all on b4da7888, **SUCCESS, attempt1**:
+
+| Workflow | Run |
+| --- | --- |
+| phase0 |46407997928|
+| Linux control preview |46407997994|
+| readiness |46407997975|
+| Initial support admission |46407997996|
+
+Both historical HA-native refusals remain separate open HA-02 results in their already established
+non-applicable legacy handoff scope. Neither is relabelled PASS or retried. Source and all package bytes
+are unchanged, so this reporting checkpoint does not trigger application CI. The immutable contents
+receipt retains installation_qualified=false; no installation acceptance receipt is fabricated.
+
+### New target, inputs and installed effects
+
+Private attempt root:
+`/mnt/data/fc-lab-storage-20261129/operations/installed-fc00e612-20261130`.
+Clean Ubuntu26.04.1 amd64/Python3.14.4/cgroup2 prestate has no old installed FC payload, source,
+`/opt/basic-python`, Docker socket or FC image store. QEMU network uses restrict=on with only the
+declared loopback SSH forward; checkout/origin capsules are not guest installation dependencies.
+Package is streamed to the guest; trusted reader bytes are checked before execution. Host and guest
+contents verification pass. Synthetic data preparation is separate from installer; isolated existing
+PG17/store/key/public/mailbox/gates/aliases/credentials use notification_progress.jobs=1.
+No production identity or real recipient is used.
+
+TargetUID/GID1000 service_read_probe passes interpreter/import/source/support/control access through
+parents. The new fixture's own control directory is0755; delivered source/Python directories0755 and
+archive0644 are checked. No historic or foreign directory permissions are changed.
+
+| Stage | Observed result |
+| --- | --- |
+| Trusted verify and existing-input preflight |PASS|
+| Apply |INSTALLER_STAGED_NOT_APPLICATION_ACCEPTED|
+| Preboot apply repeat |INSTALLER_ALREADY_STAGED; no activation claimed|
+| Pre-activation unit |Enabled, inactive|
+| Activation coordinator |All six phases complete: images/postgres/support/console/publisher/normal|
+| Automatic cycles |New successful bindings/subscription invocations; normal-cycle receipt independently reconciled|
+| Independent application reader |REFUSED: INITIAL_CONTROLLER_BUSY|
+| Postboot repeat / next ordinary reboot |NOT RUN; no reader-to-green retry|
+
+Activation boot5daa085b-48ee-4ae9-b07b-8c124f6196d3, application operation
+a9a1b48773e6185e750dc7471b3e8e43, initial support operation6ea929ec25ff20405b0c4e431f7bacc1.
+Normal receipt records automatic bindings invocationf383ffa4d1d44edcb5444763ff43dc4d and
+subscriptions43ff6a51195347b09c7f11d6769b0d19; these differ from prior sampled invocations and complete
+successfully. Three FC components are running with restart count0. Separate authenticated read-only
+store observation finds cursor position1 and one durable job. Original identity/key and encrypted
+meta/identity/existing-proof record hashes remain intact. Eight COMPLETE records (six phases,
+coordinator, support) match byte-for-byte between the initial failure export and later diagnosis.
+This does not establish repeat/reboot deduplication, recipient delivery, full page/logout checks or
+complete independent application acceptance; those later gates were not reached.
+
+### Primary refusal and precise diagnostic limit
+
+The only independent reader exits1 after **6.563779247982893s**, with
+`ValueError: INITIAL_CONTROLLER_BUSY`. The captured call chain is
+`application_installed_readback.observe → Driver.support_observe → System.observe →
+ApplicationSystem.validate → ApplicationSource.locked → serialized`.
+The last function requests exclusive nonblocking `flock(LOCK_EX|LOCK_NB)` on the shared projection
+controller.lock; contention becomes an immediate refusal instead of a bounded read-only observation.
+Publisher progression and preceding container/PG/native checks had completed in this invocation;
+the support boundary prevents the remaining independent application checks from completing.
+
+Journal timing places this reader across a real automatic subscription invocation. Later read-only
+`/proc/locks` observation finds the same projection/registry locks held during subscription activity.
+**The exact lock holder at the original failing syscall was not sampled.** This is evidence of the
+contention class, not proof of that historical PID, a deadlock, or a flaky test. No sleep/timing retry,
+timeout increase, lock bypass, second controller or retroactive failed.json is introduced. Coordinator
+success remains its original result; separate host refusal receipts record application non-acceptance.
+
+Minimal next correction: explicit bounded read-only lock acquisition/reconciliation using the
+remaining absolute55s application deadline, preserving coherent fresh snapshots and process/identity
+checks. Keep global mutation/controller serialization strict; do not change Transition.step/UNKNOWN
+or45/15/10/55/60 bounds. Qualify real collector contention and deadline exhaustion deterministically
+before another new-target installed attempt. This correction is not implemented in this attempt.
+
+### Capacity, shutdown and preservation
+
+Fresh mount guard confirms ext4 LinuxData UUID555f6113-dfe5-4df8-9ce4-7ea92be8c1b3. Available
+**8905170944** bytes /19032121 free inodes versus **8589934592** required passes by315236352 bytes.
+The gate includes5GiB overlay,2GiB preparation reserve and1GiB outside allowance exactly once;
+existing package/backing are not charged again. No competing large build or VM is observed.
+Fresh guest free21701234688 bytes passes the planned3GiB two-generation growth +2GiB delivered
+software/inputs +2GiB guest reserve calculation. Actual second-generation growth is not measured.
+
+One24GiB-virtual dependent overlay gets full5GiB keep-size reservation, RLIMIT_FSIZE5GiB,
+RLIMIT_CORE=0 and storage error stop. Both clean backing QMP nodes are read-only. After primary refusal
+and evidence export the guest powers off normally; process absence is verified. Read-only qcow2 check
+reports zero errors; absolute backing chain resolves unchanged. No old failed/accepted VM is modified.
+
+| Metric | Observed value / limit |
+| --- | --- |
+| Independent reader duration to refusal |6.563779247982893s; not successful recovery|
+| Attempt through failure/evidence export |334.7572985130246s; not application recovery budget|
+| Successful activation / ordinary-boot intervals |Not established / not run|
+| Storage samples |49, nominal15s spacing; SSH latency adds time; not continuous peak|
+| Maximum sampled / final overlay allocation |5368786944 bytes|
+| Final overlay apparent EOF |1776549888 bytes; reservation beyond EOF is retained|
+| Minimum sampled host / guest available |3534954496 /20053250048 bytes|
+| Only observed runtime generation |1545388032 allocated bytes|
+| Shutdown-final host available / free inodes |3534938112 bytes /19032056|
+| Deficit for another unchanged8GiB gate |5054996480 bytes; fresh preflight required|
+
+Both2GiB reserves survive observed samples; no storage stop/ENOSPC/EFBIG. These numbers are not a
+two-boot peak acceptance. New disk SHA256
+**307777251ec3c88be46fd9167332cb27f556af5481d3673ea8db5e729a814040**;
+clean backing `/home/joker/.cache/fc-cold-vm-20261128/base.img` rehashes to
+**7b90593f5532b49b7e3fe3d2743f0d1f0d822e5b07cebcd8e00c0df8069ecab9**.
+No successful new accepted reference exists, so the conditional retirement plan is not activated;
+all protected VM/AVD/failure states remain. No additional cleanup is selected.
+
+### Private evidence and unchanged production
+
+Private evidence root:
+`/mnt/data/fc-lab-storage-20261129/results/installed-after65fb852a`.
+`attempt-final.json` SHA256c06c63306cdccb1e249a303f5ead94172373624729445fb621211b08898b7cdd;
+independent `evidence-index.json` SHA256
+**7a3037b06f2fa1c17e54ca51469d821f06d6038685c4852a960ea307190610de**.
+Separate readback reconciles87 indexed files, completed CI/source/package bindings, primary stderr,
+eight immutable completions, automatic cycles, preservation records and before/after production.
+Secrets/raw configuration stay private; repository changes are sanitized documentation only.
+
+Normal local sudo performs only bounded read-only production observations, then exits. Before/after
+both show177 objects /3healthy FC /174inactive, unchanged exact IDs/images/commands/config/mappings/
+StartedAt/restart counts. Authenticated native IPC succeeds; read-only panel login GET returns200
+with expected form. No login submission/test messages, production restart, common Docker changes,
+keys/safe/HA/public B modifications. Main remains unchanged.
+
+Installed full acceptance, safe postboot repeat and ordinary boot remain open. Production ownership
+transfer, fleet encrypted kit/custody, source-host-free business restore, full HA-02 and VPS onboarding
+retain their separate gates. Final user outcome remains: «Подготовил VPS → указал IP, доступ и роли →
+запустил ввод → получил проверенный активный узел».
+
 ## 30 November storage-only successor — package unchanged
 
 The owner's expanded laptop audit/cleanup supersedes the prior small-batch/no-further-cleanup scope,

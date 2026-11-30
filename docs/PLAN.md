@@ -2,29 +2,33 @@
 
 ## Current engineering priority / Текущий critical path
 
-**Selected storage task complete:** broad mounted-filesystem accounting and six finite verified
-cleanup batches, not merely the earlier small capacity batch.18604 files/7463612416 allocated bytes
-removed; actual root/data gain7389036544 bytes. Protected disks, reservations, references, source,
-final artifacts, JNI locators, keys/data and177 Docker objects remain.71 image-bearing AVD states
-are classified and retained; no emulator/VM/build/application qualification is launched. Remaining
-large ambiguous groups require their specific missing disposition/provenance facts, not deletion by
-name/age or an automatic retention rule. See the [storage report](releases/2026-11-29-build-storage.md#30-november-full-laptop-audit-and-addressed-cleanup).
+**Selected installed attempt ended with a concrete independent-readback refusal.** Exact fc00e612
+package manifest88125510540925de397b564061d1a6839f07518b9d3800b64e431f7cde798f2a remains unchanged.
+All four b4da7888 CI runs are confirmed SUCCESS/attempt1, not rerun. New target preflight/apply/preboot
+repeat pass; activation completes all six coordinator phases and actual automatic collector cycles.
+The independent application reader refuses INITIAL_CONTROLLER_BUSY at the shared projection lock;
+coordinator completion is not application acceptance. Preserve this separate refusal, eight completed
+records, disk/reservation and unchanged clean backing. Do not add retroactive failed.json, repin or
+restart the operation. Postboot repeat and ordinary reboot were not run; no successful recovery budget.
 
-**Single current NEXT (not executed in this storage iteration):** exact-source CI readback, then
-corrected-package clean-target activation/repeat/ordinary-boot acceptance after fresh capacity PASS.
-Sourcefc00e612 has110 focused PASS and104 native checks (25 root/systemd) on test-only
-successorb4da7888;557 installed members are byte-equivalent. Initial/readiness succeed; the recorded
-phase046407997928/Linux46407997994 pending states were not refreshed or rerun for this docs task.
-Selected manifest88125510540925de397b564061d1a6839f07518b9d3800b64e431f7cde798f2a is unchanged;
-its earlier independent contents/delivery-mode verification remains installation_qualified=false.
-Latest indexed LinuxData available8907546624 versus8589934592 required leaves317612032 bytes beyond
-the already-included5GiB overlay/2GiB reserve/1GiB outside allowance. This narrow observed PASS must be
-remeasured before allocation; do not add the reserve twice or infer room for repeated attempts.
-No fresh installation or application acceptance is claimed. Prior70e4b8d1 UNKNOWN/phase receipts/
-failed disk/reservation remain exact and powered off; never repair or repin that failed operation.
-Production177/3healthy/174inactive, native IPC and read-only panel availability are unchanged.
-Separate legacy HA361/1 refusals remain open HA-02 evidence. Production installation, ownership
-transfer, encrypted fleet kit/custody, source-host-free restore and onboarding remain separate gates.
+**Single current NEXT:** implement and qualify an explicit bounded read-only projection observation
+path for contention with normal collectors. Evidence shows exclusive nonblocking flock in
+ApplicationSystem.validate → ApplicationSource.locked → serialized; subscription activity overlaps
+the refusal, but the exact original lock holder was not sampled. Keep one absolute remaining55s
+application deadline, coherent snapshot/state validation and specific non-contention errors; do not
+change global mutation serialization, Transition.step, UNKNOWN, or45/15/10/55/60 reader bounds.
+Use deterministic focused contention/no-progress/identity checks before any later installation attempt.
+See [observed boundary and retained evidence](releases/2026-11-29-fc-offline-payload.md#30-november-clean-fc00e612-installation-independent-observation-refusal).
+
+**Following gate, not another automatic attempt:** changed-source tests/CI/package verification,
+fresh capacity, then a new clean target with independent activation → safe repeat → ordinary reboot →
+second independent acceptance. The current target is off; do not reuse failed targets. Shutdown-final
+LinuxData3534938112 versus8589934592 required leaves5054996480 deficit.5GiB overlay +2GiB reserve +
+1GiB allowance remain counted once; no cleanup, reservation reduction or second VM is selected here.
+Only one generation's sampled growth is established. Previous cleanup remains complete.
+Production177/3healthy/174inactive, identity/config/mappings/StartedAt/restarts, IPC and panel remain
+unchanged. Historical HA refusals stay separate open HA-02 evidence. Production ownership transfer,
+encrypted fleet kit/custody, source-host-free restore and VPS onboarding retain separate gates.
 
 ### Prior capacity checkpoint (superseded by the observed activation refusal)
 

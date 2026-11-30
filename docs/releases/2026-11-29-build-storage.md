@@ -1,5 +1,31 @@
 # LinuxData build storage — 29 November 2026
 
+## 30 November installed attempt allocation after completed cleanup
+
+No further audit/cleanup is performed after65fb852a. One authorized clean-target installation attempt
+consumes its retained5GiB reservation; the earlier cleanup remains complete, not silently repeated.
+Fresh LinuxData available8905170944 bytes /19032121 free inodes passes the8589934592-byte gate by
+315236352. UUID555f6113-dfe5-4df8-9ce4-7ea92be8c1b3/ext4 and absence of competing large operations are
+checked before allocation. Existing package/backing are used in place. Root capacity is not added.
+
+The new installed target completes coordinator/normal but independent acceptance refuses
+INITIAL_CONTROLLER_BUSY; it is now normally powered off, with primary refusal/disk/chain preserved.
+49 nominal15s samples observe maximum overlay allocation5368786944 bytes, minimum host available
+3534954496 and guest available20053250048. Final EOF1776549888 does not replace the allocation figure:
+keep-size reservation beyond EOF is protected. One runtime generation is1545388032 allocated bytes.
+Shutdown-final LinuxData available3534938112 /19032056 free inodes leaves5054996480 deficit for the
+same8589934592 gate. No ordinary boot occurs, so this is not a measured two-generation peak; sampling
+is not continuous. Both2GiB reserves remain observed; no ENOSPC/EFBIG or storage-triggered stop.
+Later evidence-readback available3533438976 is a newer live sample; intervening writes are not
+attributed individually. No cleanup occurs between these measurements.
+
+New root: `/mnt/data/fc-lab-storage-20261129/operations/installed-fc00e612-20261130`.
+Read-only qcow2 check passes; original absolute clean backing hash is unchanged. All previously
+protected VM/AVD/evidence/reservations and177 production objects are retained. With no new accepted
+reference, no conditional old-laboratory retirement is proposed or executed. The next engineering
+boundary is bounded read-only projection observation, not another cleanup or immediate VM launch.
+See [attempt details and independent evidence index](2026-11-29-fc-offline-payload.md#30-november-clean-fc00e612-installation-independent-observation-refusal).
+
 ## 30 November full laptop audit and addressed cleanup
 
 This is the owner's expanded storage-only task after7815e57b, not continuation of the installation
