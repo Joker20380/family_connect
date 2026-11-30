@@ -2,18 +2,29 @@
 
 ## Current engineering priority / Текущий critical path
 
-**Single current NEXT:** corrected-package clean-target activation/repeat/ordinary-boot acceptance,
-after exact-source CI readback and fresh capacity PASS. Sourcefc00e612 control-mode/preflight correction
-has110 focused PASS and104 native checks (25 root/systemd) on test-only successorb4da7888;557 installed
-members are byte-equivalent. Initial/readiness succeed; phase046407997928/Linux46407997994 are pending.
-Selected package manifest88125510540925de397b564061d1a6839f07518b9d3800b64e431f7cde798f2a passes
-independent contents and delivery-mode comparison. It remains installation_qualified=false.
-New70e4b8d1 failed target's two receipts/UNKNOWN/disk/reservation stay exact, powered off. Do not widen
-its0700 external control directory or repair/repin that operation. The new fixture creates a correct
-own directory; the installer refuses inaccessible external inputs before planning.
-LinuxData2643550208 available versus8589934592 needed: concrete deficit5946384384 bytes. No next VM
-or further cleanup is selected; cap/reserve remain unchanged. Full application/normal/ordinary boot
-acceptance is still open. Separate legacy HA361/1 refusals remain separately scoped HA-02 evidence.
+**Selected storage task complete:** broad mounted-filesystem accounting and six finite verified
+cleanup batches, not merely the earlier small capacity batch.18604 files/7463612416 allocated bytes
+removed; actual root/data gain7389036544 bytes. Protected disks, reservations, references, source,
+final artifacts, JNI locators, keys/data and177 Docker objects remain.71 image-bearing AVD states
+are classified and retained; no emulator/VM/build/application qualification is launched. Remaining
+large ambiguous groups require their specific missing disposition/provenance facts, not deletion by
+name/age or an automatic retention rule. See the [storage report](releases/2026-11-29-build-storage.md#30-november-full-laptop-audit-and-addressed-cleanup).
+
+**Single current NEXT (not executed in this storage iteration):** exact-source CI readback, then
+corrected-package clean-target activation/repeat/ordinary-boot acceptance after fresh capacity PASS.
+Sourcefc00e612 has110 focused PASS and104 native checks (25 root/systemd) on test-only
+successorb4da7888;557 installed members are byte-equivalent. Initial/readiness succeed; the recorded
+phase046407997928/Linux46407997994 pending states were not refreshed or rerun for this docs task.
+Selected manifest88125510540925de397b564061d1a6839f07518b9d3800b64e431f7cde798f2a is unchanged;
+its earlier independent contents/delivery-mode verification remains installation_qualified=false.
+Latest indexed LinuxData available8907546624 versus8589934592 required leaves317612032 bytes beyond
+the already-included5GiB overlay/2GiB reserve/1GiB outside allowance. This narrow observed PASS must be
+remeasured before allocation; do not add the reserve twice or infer room for repeated attempts.
+No fresh installation or application acceptance is claimed. Prior70e4b8d1 UNKNOWN/phase receipts/
+failed disk/reservation remain exact and powered off; never repair or repin that failed operation.
+Production177/3healthy/174inactive, native IPC and read-only panel availability are unchanged.
+Separate legacy HA361/1 refusals remain open HA-02 evidence. Production installation, ownership
+transfer, encrypted fleet kit/custody, source-host-free restore and onboarding remain separate gates.
 
 ### Prior capacity checkpoint (superseded by the observed activation refusal)
 

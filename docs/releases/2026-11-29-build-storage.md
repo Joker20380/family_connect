@@ -1,5 +1,193 @@
 # LinuxData build storage — 29 November 2026
 
+## 30 November full laptop audit and addressed cleanup
+
+This is the owner's expanded storage-only task after7815e57b, not continuation of the installation
+attempt. Normal local sudo runs in the local terminal; no password enters agent stdin, arguments,
+source, receipts or logs. Six finite batches complete, followed by a separate privileged reader.
+No new VM/emulator/install/build, production restart, Docker removal, partition change, reservation
+reduction or cross-filesystem transfer occurs. Earlier completed batches are not rerun.
+
+### What the approximately500GB means
+
+There is **one1024209543168-byte NVMe** (approximately1.024TB), not two physical Linux disks.
+Root and LinuxData are different partitions on that NVMe. At entry, their combined used space is
+**494864949248 bytes =494.86GB =460.88GiB**. Their combined `df` capacity is505906376704 bytes.
+Thus both a nearly500GB used total and approximately500GB Linux capacity are real observations;
+LinuxData itself is not a400GB-used filesystem. DecimalGB and binaryGiB are not interchangeable.
+
+| Mounted filesystem | Filesystem / UUID | `df` capacity bytes | Used before bytes | Available before → independent final bytes | Actual free-space gain |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `/` (`nvme0n1p6`) | ext4 / `f1f88f12-a7a4-4e56-a6b1-585ba5aefbec` |166453948416|158072193024|6662344704 →7786676224|1124331520|
+| LinuxData `/mnt/data` (`nvme0n1p7`) | ext4 / `555f6113-dfe5-4df8-9ce4-7ea92be8c1b3` |339452428288|336792756224|2642894848 →8907599872|6264705024|
+| `/boot/efi` (`nvme0n1p1`) | vfat / `9EF2-191B` |100663296|43539456|57123840 →57123840|0|
+
+Inode readback: root free8721602 →8719611 of10395648; LinuxData19013801 →19032158 of21127168.
+Root background/session writes continue during this long audit, so inode/free-byte changes are not
+simply deleted-file counts. FAT has no comparable reported inode pool. No inode exhaustion.
+
+Unmounted partitions are listed only: p2 MS-reserved16777216 bytes (no filesystem UUID); p3
+NTFS467614564352 bytes / UUID8858F39958F383EA; p4 NTFS39451623424 bytes / UUID184607014606DEFE;
+p5 NTFS725614592 bytes / UUID94DE7BFADE7BD2CA. Their **used contents are unknown**; nothing is mounted
+or deleted there. Mounted snap loop files are already charged to root; tmpfs/proc/memfd are not more
+physical disk capacity. No hidden additional local writable filesystem was found in `findmnt`.
+
+### Allocated-space map, without nested double counting
+
+Privileged `du -x -B1` makes one filesystem-scoped accounting pass, then targeted largest-branch
+detail. Symlinks are not followed; hardlinks are charged once per filesystem; no parent is added to
+its children. Sparse images/reservations use allocated blocks, not virtual or apparent capacity.
+The following disjoint rows are **after cleanup**; directory sums are not filesystem metadata.
+
+| Filesystem / disjoint branch | Allocated bytes | Meaning / disposition |
+| --- | ---: | --- |
+| `/home` on root |82256105472|Protected VM/cache evidence, Codex worktrees/history, applications and personal projects; only verified duplicate/cache files removed|
+| `/var` on root |53404446720|Shared containerd/Docker storage, installed snaps and system state; Docker inventory only|
+| `/usr` on root |12030439424|Installed OS/toolchains; not cleanup targets|
+| `/swap.img` |8589938688|Active system swap allocation, retained|
+| Other root entries |665681920|Boot/config/opt and remaining files; no whole-tree deletion|
+| LinuxData `PycharmProjects` |192728543232|Main source tree and large mixed `state-client-build` below; selected generated copies removed|
+| LinuxData `fc-lab-storage-20261129` |58863865856|Accepted/failed installation/runtime operations, reservations, capsules and evidence|
+| LinuxData saved `joker` tree |38439161856|Saved projects/labs plus other application's dependencies and user data; mixed, not wholesale disposable|
+| LinuxData `fc-cold-vm-20261128` |8393936896|Retained failed VM/AVD and dependencies|
+| LinuxData `fc-app-vpn-20261108` |7658532864|Preserved application/Android lab state; no complete disposable-state proof|
+| Other LinuxData entries |24441319424|Other retained labs/release data and this audit; detailed paths in private inventory|
+
+Root `du` totals158071365632 before and156946612224 after; corresponding `df` used totals differ
+by827392 and1249280 bytes. LinuxData `du`336790884352 before /330525360128 after differs from `df`
+by1871872 /2691072 bytes. These are close live measurements, not an atomic filesystem snapshot.
+Initial unprivileged EACCES omissions are superseded by **zero-error privileged scans** of all three
+mounted physical filesystems; protected paths are not treated as empty. Two physical open-deleted
+gvfs files total76780 apparent bytes, not gigabytes; repeated handles and RAM memfd mappings are not
+summed as disk usage. Recorded ext4 overhead is3809628160 bytes on root and6577651712 on LinuxData;
+it explains partition-versus-usable capacity, not a large unexplained `du` deficit. Root reserved
+blocks are1702633472 bytes, LinuxData zero; neither is changed. Journal usage306.5MB does not justify
+discarding current diagnosis. No significant core-dump category was found.
+
+### What remains inside the large project branches
+
+These are **nested explanatory measurements**, not extra rows to add to the preceding table:
+
+- Main `state-client-build`:194926260224 →190931845120 allocated bytes. Its large mesh tree remains
+ 60536770560 and field65-export16 remains50238255104 bytes. These are mixed AVDs, preserved JNI,
+ final installers, toolchains, sources and reports, not195GB of ordinary cache.
+- The initial type inventory spans **eight selected main/saved/worktree/lab roots**, not just the
+ main194.93GB tree: approximately92.02GB AVD state,32.12GB intermediates (including protected JNI
+ locators and unresolved builds),34.25GB final installers,19.90GB toolchain/dependencies,7.94GB
+ metadata/report-like contents and47.06GB other mixed source/archive material. It deduplicates
+ dev/inode across those roots. These broad buckets explain content types, not additional space or
+ permission to delete all files with a suffix; do not add them to the parent directory table.
+- The final root `.cache` occupies43646537728 bytes, mostly protected failed/full/cold VM labs.
+ Largest immutable disks include root full guest25773948928 allocated bytes and accepted cold
+ guest12684693504; the LinuxData full publisher candidate allocates25774043136. Four5GiB reserved
+ overlays and the4.03GB moved failed overlay remain intact. Reservation beyond EOF is not trash.
+- `fc-lab-storage` operations47255482368 + archive4028006400 + results7573516288 account for its
+ protected bulk. Old failed candidates are not silently converted into reusable installation disks.
+- Shared root containerd36091924480 and Docker4911165440 bytes are preserved. Summed image virtual
+ sizes are not used to estimate reclaim.177 object metadata/mappings are compared read-only.
+- Codex worktrees/history/packages remain; no `git clean` or source-tree removal. Saved other-app
+ dependencies (Wine/Lutris/Proton), IDE plugins/models and current browser caches are not declared
+ disposable by folder name. LocalHistory, SDK/system images and existing offline dependencies stay.
+- Other large labs include coherent support/database/key snapshots and retained iOS source/
+ dependency capsules plus built artifacts. They are not empty scratch despite their old dates.
+-360 unresolved native candidates (5377671168 allocated bytes) stay excluded, including the
+ previously ambiguous build groups. Existing merged-JNI recovery locators stay even where an APK
+ copy might appear redundant; this task does not transfer their recovery dependency.
+
+### Executed finite deletion batches
+
+Each approved manifest contains exact paths, dev/inode/size/hash where applicable, allocated bytes,
+reason, retained original or reproducibility basis. Before unlink, the helper checks fresh process
+cwd/fd/maps, relevant Docker mappings/configuration, loop backings, changed-file identities and
+retained final artifacts. Ordinary generated caches need not have a second copy of every cache key.
+Source/JNI/reports/keys/final installers are excluded. No broad cache/build directory is removed.
+
+| Batch | Files | Allocated bytes removed | Proof / retained materials |
+| --- | ---: | ---: | --- |
+| Unused snap downloads + Go build cache |174|585904128|510091264 root download-cache bytes have nlink1/no consumer; installed hardlinked snaps stay.75812864 LinuxData bytes are canonical generated Go archive cache|
+| Native intermediate duplicates |822|4991291392|Exact retained merged-JNI file or final APK member; sources/toolchains and unresolved builds excluded|
+| Completed Android generated dex/incremental outputs |9640|1076948992|104 cache roots across26 already qualified completed builds; exact retained final APK pins and original sources/dependencies|
+| DEB packaging intermediates |12|105209856|Two staging trees; each removed member equals the retained final DEB member; release/delivery receipts retained|
+| Generated Java resource caches |234|267091968|52 roots of the same26 completed builds; retained APKs/source/JNI, no active consumers|
+| Generated merged/compressed assets |7722|437166080|52 roots of those builds; retained APK/source inputs, no reports/configuration/JNI removed|
+| **Total** |**18604**|**7463612416**|No AVD/VM/Docker object or whole repository removed|
+
+Allocated removals divide into1150906368 bytes on root and6312706048 on LinuxData. Actual combined
+free-space increase is**7389036544 bytes** (7.389GB), not the7.464GB allocated sum. The74575872-byte
+difference includes this approximately47MB evidence tree and concurrent unrelated writes; it is not
+claimed to be exactly attributable byte-by-byte. Per-batch before/after values are in the receipts.
+There is no transfer between filesystems to disguise space redistribution as deletion.
+
+Safety refusals are preserved: an early discovery pass encountered a Go `*-d` directory instead of
+a regular cache file; no removal occurred. Generated cleanup then refused a broad Docker mapping
+before unlink. Review established stopped whole-lab mounts, not direct cache dependencies; their
+specific resolution is recorded, active/direct-consumer checks remain. No container was removed.
+An initial panel probe at the wrong `/login` path returned404; the actual `/admin/login/?next=/`
+read-only route returns200. None of these is relabelled as application/HA acceptance.
+
+### AVD classification, not blanket deletion
+
+The old64 image-bearing LinuxData states still exist. The root audit adds7 other disk states:
+**71 image-bearing AVDs across the mounted filesystems**, plus3 configuration-only locators, total
+**100760489984 allocated bytes**. This is nested in the directory map, not additional disk usage.
+No live emulator/QEMU consumer is present; no emulator is launched to inspect guest contents.
+
+| Current classification | Count | Specific preservation reason |
+| --- | ---: | --- |
+| Accepted references |2|Existing visual/runtime reference environments|
+| Explicit FAIL / failed acceptance states |26|Terminal failure receipts or existing retained failure disposition|
+| Other diagnostic states |6|Failure signatures in related logs; exact disk/identity disposition unresolved|
+| Unfinished checks |4|Only historical RUNNING/no terminal acceptance; not claimed live now|
+| Limited-scope PASS |11|Owner-race/connect/positive/legacy-peer-only PASS is not complete disposable provenance; enrolled identity uniqueness unresolved|
+| Completed synthetic copies blocked on locators |4|Five synthetic tests passed, but exact historical APK locators remain unresolved; nearby current APK differs|
+| Unresolved provenance/unique state |18|No sufficient terminal disposition or absence-of-unique-credentials evidence; specific state kept|
+| Configuration only, no disk |3|Small saved locators, not another set of guest disks|
+
+The retained-APK locator search checks493 candidates for the two exact historical hashes and finds
+no match. This pass **deletes no AVD**, rather than claiming missing provenance proves expendability
+or eternal necessity. Classification improves on the earlier44 unknowns, but no large new safe AVD
+batch is established. Shared SDK/system images remain. Pinning a large unknown state as disposable
+would require the missing identity/result/locator evidence, not another random emulator start.
+
+### Independent preservation, capacity and handoff
+
+Separate `readback.py` checks all18604 removed paths absent and904 retained references unchanged
+(full hashes plus identity/mode/size checks), including excluded unresolved native candidates.
+All149 large `.img`/`.qcow2` identities, nlink, apparent size and allocated blocks remain unchanged;
+all71 AVD allocations/config hashes match. This is proportional preservation checking, not a new
+full disk-content qualification or rehash of every protected VM. Selected package manifest
+88125510540925de397b564061d1a6839f07518b9d3800b64e431f7cde798f2a remains unchanged.
+Production177 objects /3healthy FC /174inactive has identical IDs/images/config/commands/mappings/
+StartedAt/restarts. Native support IPC succeeds with unchanged response digest; actual login GET200
+contains the expected form. No test messages, credential submission, configuration changes or service restarts.
+
+Private evidence root: `/mnt/data/fc-storage-audit-20261130`. The108-member index SHA256 is
+**bc032b16d511cb598f71abb508ad83d07b48c2c90a342b35824b60b38d1dbbaf**. It binds exact manifests,
+helper versions, refusals, root inventories, before/after receipts, private production observations
+and independent final readback. Raw paths/configuration/personal metadata are not committed.
+
+Later indexed readback: root7783780352, LinuxData**8907546624** available bytes, LinuxData19032156
+free inodes. The selected8589934592-byte installation gate passes by**317612032 bytes**. It already
+includes5GiB overlay +2GiB preparation reserve +1GiB outside allowance, with existing package/backing
+used in place. The reserve is not added twice; free space on root is not added to LinuxData.
+If the full5GiB overlay and1GiB outside allowance are consumed, projected free space is2465095680
+bytes: the protected2147483648-byte reserve plus317612032 extra. This is arithmetic, not a run result.
+This is only a narrow observed host capacity PASS: no new guest allocation/peak, application acceptance
+or stable20GiB working reserve is claimed. Full accounting explains the remaining487.48GB used across
+the two Linux filesystems; it does not prove every retained ambiguous byte is permanently needed.
+All large confirmed disposable groups established by this pass were processed; substantial further
+reclaim would need resolving the listed protected/ambiguous state, not deleting it for a target number.
+
+Next **separate** engineering task remains corrected-package exact-source CI readback and clean-target
+activation/repeat/ordinary-boot acceptance, with fresh capacity before allocation. Old source CI pending
+observations are not silently changed to PASS; no CI is rerun for this documentation checkpoint.
+Software contents are not installation acceptance. Production ownership/installation, HA-02, encrypted
+fleet kit/custody, source-host-free business restore and VPS onboarding remain separate gates.
+Required end result remains: «Подготовил VPS → указал IP, доступ и роли → запустил ввод → получил
+проверенный активный узел».
+
+## Historical storage checkpoints
+
 ## 30 November post-installation-attempt capacity
 
 Completed cleanup's actual4090658816-byte gain is not undone/reclassified: LinuxData free moves from

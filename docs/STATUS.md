@@ -1,5 +1,30 @@
 # Текущее состояние / Current state
 
+**30 November — full mounted-filesystem audit and six finite cleanup batches complete; no installation.**
+The single1.024TB NVMe has separate root/LinuxData partitions. Before cleanup their combined used
+space was494864949248 bytes (494.86GB), explaining the owner's approximately500GB observation;
+unmounted NTFS partitions were listed, not mounted or audited for contents. Privileged `du -x` covers
+all three local mounted physical filesystems without EACCES; root/data `du` and `df` differ by under3MB
+at the recorded checks. Snap loop mounts, nested directories and hardlinks are not counted twice.
+Six checked batches remove18604 disposable cache/intermediate/duplicate files:7463612416 allocated
+bytes, versus7389036544 bytes of actual combined filesystem gain. Independent readback verifies904
+retained references, unchanged selected package manifest,149 large image identities/allocations,
+all71 image-bearing AVD states and production177/3healthy/174inactive with unchanged IDs/config/
+mappings/StartedAt/restarts. Native IPC succeeds; read-only panel login GET returns200. No AVD,
+protected VM/reservation, source, final installer, JNI recovery locator or Docker object is removed.
+Independent final available bytes: `/`7786676224; LinuxData8907599872. Later evidence-index sample
+LinuxData8907546624 exceeds the8589934592 installation gate by317612032 bytes (reserve already included).
+This is a narrow instantaneous capacity PASS, not a durable20GiB reserve or installation acceptance.
+The large remainder is measured and classified; ambiguous/disposition-unproven data stays protected.
+Private evidence index SHA256bc032b16d511cb598f71abb508ad83d07b48c2c90a342b35824b60b38d1dbbaf.
+See [full storage accounting and retained-state limits](releases/2026-11-29-build-storage.md#30-november-full-laptop-audit-and-addressed-cleanup).
+**Single NEXT (separate task):** exact-source CI readback, then corrected-package clean-target
+activation/repeat/ordinary-boot acceptance only after a fresh capacity check. Selectedfc00e612 package
+manifest88125510540925de397b564061d1a6839f07518b9d3800b64e431f7cde798f2a remains unchanged and
+installation_qualified=false. No new VM/install/build/application CI is launched in this storage task.
+
+### Prior application/source checkpoint (storage figures and cleanup scope superseded)
+
 **30 November — guarded-control correction native PASS; successor package verified, installation open.**
 Sourcefc00e612 corrects target-UID control preflight and explicit newly created delivery modes under
 umask077. Qualificationb4da7888 passes104 initial cases (25 root/systemd), independently read from

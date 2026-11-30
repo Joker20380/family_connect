@@ -1,5 +1,20 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+## 30 November storage-only successor — package unchanged
+
+The owner's expanded laptop audit/cleanup supersedes the prior small-batch/no-further-cleanup scope,
+not protected data or installation gates. Six finite batches remove18604 proven disposable files;
+actual combined root/LinuxData gain7389036544 bytes. No new VM, install, build or qualification runs.
+The selectedfc00e612 manifest below is independently rehashed unchanged; its contents receipt retains
+installation_qualified=false. All accepted/failed disks, chains, reservations and historical failures
+remain;149 large image identities/EOF/allocation and all71 AVD disk states pass preservation readback.
+Latest indexed LinuxData available8907546624 bytes versus8589934592 required leaves317612032 bytes.
+Existing package/backing are already stored;5GiB overlay +2GiB reserve +1GiB outside allowance are
+counted once. This is an instantaneous storage PASS, not installed acceptance or a measured new guest
+peak. Fresh capacity and exact-source CI readback remain prerequisites of the next separate installed
+activation/repeat/ordinary-boot task. No unchanged CI rerun was requested merely for this checkpoint.
+See [full accounting, cleanup and remaining constraints](2026-11-29-build-storage.md#30-november-full-laptop-audit-and-addressed-cleanup).
+
 ## 30 November successor package and stopped-attempt readback
 
 Selected successor software directory:
