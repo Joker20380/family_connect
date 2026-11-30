@@ -2,13 +2,18 @@
 
 ## Current engineering priority / Текущий critical path
 
-**Single current NEXT:** qualify guarded-control access under private controller umask, verify the
-successor package, then finish fresh clean-target application/repeat/ordinary-boot acceptance when
-capacity permits. New70e4b8d1 activation completes images/PG but refuses support: external control
-parent and staged child0700, mailbox.json0600; actual UID readback gives EACCES. Initial UNKNOWN,
-two completed phases and the failed disk are preserved; own VM is off. Source correction has110 focused
-PASS, native/CI pending. Never chmod existing external inputs automatically or repair this failed
-operation in place. Cleanup is completed; no further cleanup/another VM allocation is selected now.
+**Single current NEXT:** corrected-package clean-target activation/repeat/ordinary-boot acceptance,
+after exact-source CI readback and fresh capacity PASS. Sourcefc00e612 control-mode/preflight correction
+has110 focused PASS and104 native checks (25 root/systemd) on test-only successorb4da7888;557 installed
+members are byte-equivalent. Initial/readiness succeed; phase046407997928/Linux46407997994 are pending.
+Selected package manifest88125510540925de397b564061d1a6839f07518b9d3800b64e431f7cde798f2a passes
+independent contents and delivery-mode comparison. It remains installation_qualified=false.
+New70e4b8d1 failed target's two receipts/UNKNOWN/disk/reservation stay exact, powered off. Do not widen
+its0700 external control directory or repair/repin that operation. The new fixture creates a correct
+own directory; the installer refuses inaccessible external inputs before planning.
+LinuxData2643550208 available versus8589934592 needed: concrete deficit5946384384 bytes. No next VM
+or further cleanup is selected; cap/reserve remain unchanged. Full application/normal/ordinary boot
+acceptance is still open. Separate legacy HA361/1 refusals remain separately scoped HA-02 evidence.
 
 ### Prior capacity checkpoint (superseded by the observed activation refusal)
 

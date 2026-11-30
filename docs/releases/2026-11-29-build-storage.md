@@ -1,5 +1,21 @@
 # LinuxData build storage — 29 November 2026
 
+## 30 November post-installation-attempt capacity
+
+Completed cleanup's actual4090658816-byte gain is not undone/reclassified: LinuxData free moves from
+5146124288 to9236783104. The authorized new5GiB-reserved install overlay then consumes capacity;
+after its failed activation and normal poweroff, free3864117248. Disk hash/chain/reservation and two
+completed phase receipts are retained, not cleanup candidates.38 samples show max allocation5368795136,
+minimum host free3864731648, guest free20045852672; single generation1051529216. No reserve stop.
+Two later directory assemblies each allocate609021952 bytes; first retains a delivery-mode refusal,
+second independently verifies unchanged delivery modes and corrected control source. Latest free
+2643550208 /19013819 inodes. New8589934592 install gate is short5946384384; no additional VM allocated.
+System `/` available6669709312 before cleanup,6669692928 immediately after and6661509120 at final readback;
+its ordinary background variation is not credited as cleanup or installation reclaim. LinuxData is the
+confirmed ext4 UUID555f6113-dfe5-4df8-9ce4-7ea92be8c1b3; no fallback write to an unmounted path.
+This task does not reopen broad cleanup or reduce preserved reservations. Continuous/full-two-generation
+peak remains unmeasured because support admission refused. Production177/3healthy/174inactive unchanged.
+
 ## 30 November authenticated finite batch completed
 
 The previously prepared300-file batch is executed once using normal local sudo. Result SHA256

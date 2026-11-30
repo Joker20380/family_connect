@@ -1,5 +1,26 @@
 # Текущее состояние / Current state
 
+**30 November — guarded-control correction native PASS; successor package verified, installation open.**
+Sourcefc00e612 corrects target-UID control preflight and explicit newly created delivery modes under
+umask077. Qualificationb4da7888 passes104 initial cases (25 root/systemd), independently read from
+artifact15373447801; all557 installed source members match the package source. Local110 focused PASS.
+Readiness46407997975 succeeds; phase046407997928 and Linux46407997994 remain running, not accepted.
+Selected private `results/installed-afterda9d4f54/relocated-installed-fc00e612-public`, manifest
+88125510540925de397b564061d1a6839f07518b9d3800b64e431f7cde798f2a,601427427 regular bytes,
+609021952 allocated bytes, passes both independent contents/dependency readers; installation_qualified=false.
+The preceding70e4b8d1 target passed apply/preboot repeat/images/PG but refused guarded support with
+EACCES. VM is now off; UNKNOWN, receipts, disk/reservation/backing preserved. No full application
+acceptance, postboot repeat, normal cycles or ordinary reboot; no successful recovery budget.
+Cleanup reclaimed4090658816 bytes. After the retained failed VM and two new package directories,
+LinuxData has2643550208 available bytes/19013819 inodes; next8589934592 gate needs5946384384 more.
+Production177/3healthy/174inactive and exact IDs/config/mappings/StartedAt/restarts are unchanged.
+Separate automatic HA run46406855444 retains361/1 failure at handoff-ticket resume; cause unknown,
+not a PASS and distinct from the previous HA failure. No legacy handoff source changed or rerun requested.
+**Single NEXT:** finish exact-source CI readback and corrected-package clean-target activation/repeat/
+ordinary-boot acceptance after sufficient capacity; do not reopen failed operations or restart cleanup.
+
+### Prior attempt and preparation evidence (not active NEXTs)
+
 **30 November — new installed activation refused at guarded support control access.**
 The clean70e4b8d1 target passes trusted package verification, existing-input preflight, apply and
 preboot repeat. Activation boot53b76a13 completes images/PostgreSQL, but support exits78 with

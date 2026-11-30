@@ -1,5 +1,73 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+## 30 November successor package and stopped-attempt readback
+
+Selected successor software directory:
+`/mnt/data/fc-lab-storage-20261129/results/installed-afterda9d4f54/relocated-installed-fc00e612-public`.
+Manifest SHA256 **88125510540925de397b564061d1a6839f07518b9d3800b64e431f7cde798f2a**;
+component sourcefc00e612054254d69bfa57a17f07b53bf76135e1,2795 regular files,601427427 regular bytes,
+609021952 allocated bytes. Relocated and separately source-pinned readers verify contents/dependencies/
+image closures outside checkout. Against70e4b8d1, only initial.tar changes; all delivery modes and
+runtime/Python/images/support/installer/readers remain identical. Qualification test sourceb4da7888
+corrects only the new synthetic test; all557 installed source members independently match the capsule.
+Initial native run46407997996 onb4da7888 passes104 cases including25 root/systemd cases, with zero
+skips/failures/errors. Independent artifact15373447801 (SHA256
+4d977b82e68c58b2536828b914d29dfcb20376a02744df7a17a7aefa2994ca37) confirms restrictive-umask guarded
+admission, stable COMPLETE/process/no restarts, and both inaccessible-parent/control preflight refusals.
+Readiness46407997975 passes; phase0/Linux remain pending. Contents retain installation_qualified=false.
+
+Earlier local assembly under umask077 is retained as a delivery-mode refusal: declared bytes verify,
+but comparison detects328 changed modes and does not select it for installation. The selected second
+assembly uses the prior022 build policy inside the0700 private parent; all modes match the previous
+candidate. Both manifests/receipts and both609021952-byte allocated directories remain. No second VM.
+
+INSTALL.txt commands apply only to a **new clean isolated target**, never this failed target:
+
+```sh
+P=/opt/fc-installed-payload
+H=88125510540925de397b564061d1a6839f07518b9d3800b64e431f7cde798f2a
+/usr/bin/python3.14 -I -B "$P/reader/fc_software_directory.py" verify --root "$P" --expected-manifest "$H" --out /private/new-contents.json
+"$P/rootfs/opt/basic-python/bin/python" -I -B "$P/reader/fc_existing_installer.py" preflight --package "$P" --manifest-sha256 "$H" --configuration /etc/fc-installed/application.json --inputs /etc/fc-installed/inputs.json
+"$P/rootfs/opt/basic-python/bin/python" -I -B "$P/reader/fc_existing_installer.py" apply --package "$P" --manifest-sha256 "$H" --configuration /etc/fc-installed/application.json --inputs /etc/fc-installed/inputs.json
+```
+
+Existing root-owned control directory must be non-writable by the service and readable/traversable by
+its UID/GID through every parent. Installer refuses inadequate supplied permissions, never widens them.
+New unexecuted synthetic fixture creates its own control directory0755; old failed fixture stays exact.
+Existing PG17/store/key/public/mailbox/gates/aliases/credentials and target bindings remain mandatory.
+Scope stays Ubuntu26.04.1 amd64/Python3.14.4, isolated synthetic custody and undelivered events.
+
+Normal poweroff completes; failed disk passes read-only qcow2 check. SHA256
+cf86a71112dfb6af58e0ff386979aab7908bc1e9efb9cd901ab601ccd298cea6, EOF1773207552,
+allocated5368795136 bytes. Reservation/absolute clean backing retained; base SHA256
+7b90593f5532b49b7e3fe3d2743f0d1f0d822e5b07cebcd8e00c0df8069ecab9 remains exact.
+38 samples at15s spacing: max allocated5368795136, minimum host free3864731648, guest free20045852672;
+last single generation1051529216 bytes. These are sampled observations of a failed partial run, NOT a
+continuous peak or completed two-generation budget. Both2GiB reserves remain; no storage stop/EFBIG/ENOSPC.
+Support database hash matches preactivation; both images/PG COMPLETE bytes match the first export.
+No support authority, independent application acceptance, postboot repeat or ordinary reboot PASS.
+
+LinuxData free:5146124288 before cleanup →9236783104 after cleanup →3864117248 after failed shutdown →
+2643550208 at final readback after two new package/evidence directories. Only cleanup's4090658816 is reclaimed capacity;
+reservation and payloads consume new space. Next fresh VM requires8589934592 (existing payload/backing
+not counted twice), deficit5946384384 bytes;19013819 free inodes. No next allocation or further cleanup.
+Production post-attempt readback stays177/3healthy/174inactive with unchanged IDs/config/mappings/
+StartedAt/restart counts. Next: corrected-package clean-target activation/repeat/ordinary boot after
+capacity PASS; not repair/reuse of this target. Production ownership transfer/HA-02/fleet kit remain open.
+
+Automatic HA run46406855444 onfc00e612 separately preserves361 PASS/1 FAIL, artifact15372668007,
+SHA2569747c9a1e99fbc591354f88fb242cc4b85b15af3d8e9b0229fe884d5ef16b4ce. This failure is
+`test_controller_death_resumes_same_bound_handoff[handoff-ticket-True]`: first resume after injected
+controller death returns MANUAL_RECONCILIATION_REQUIRED, expected HANDOFF_OPEN_CAPTURE_DENIED.
+It is distinct from the older46327357883 pre-recovery-injection refusal. Handoff/replacement/resume/
+entry sources and that test are unchanged from70e4b8d1; installed initial admission does not execute
+that handoff path. Cause remains undetermined, not flaky; neither HA result is converted to PASS or
+rerun to green. New initial admission's independently verified104-case result is scoped separately.
+The read-only public API polling helper reached HTTP403 rate limit; this is not a CI test failure.
+Authenticated connector readback confirms phase046407997928 and Linux46407997994 still in progress.
+No workflow was rerun or deadline enlarged. Final documentation-only checkpoint must not supersede
+those running source checks with another unchanged workflow execution.
+
 ## 30 November installed70e4b8d1 — guarded control access refusal
 
 Correction sourcefc00e612 has110 local focused PASS. Its native run46406855498 retains103 PASS/1 FAIL,
