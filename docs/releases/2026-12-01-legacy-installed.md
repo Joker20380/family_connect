@@ -60,6 +60,12 @@ the Initial source subset; dedicated extraction includes both pinned support-cap
 New extraction/backend/package subset37 PASS/1 explicit root skip. Earlier source/package remains
 immutable and is not promoted by a newer test result.
 
+Root delivery86ee29bc manifestaa38ab32677cc01cebf2551efed75e4a5857f91e3be5cc6ae6dd33a37a1ece21
+then refuses before intent because the new owner checker incorrectly applies regular-file write bits
+to POSIX symlink mode0777. Corrected only symlink handling: root ownership and in-package resolved
+target remain mandatory; writable directories/files and escaping links still refuse. This is a new
+source correction, not a PASS for either refused package. Internal/escaping-link root regression added.
+
 Production packet still requires actual root sequence evidence, exact successor closure, independently
 qualified management recovery, host-profile qualification and bounded storage/retention. No implicit GC,
 HA-02, kit, custody, source-host-free restore or onboarding completion.

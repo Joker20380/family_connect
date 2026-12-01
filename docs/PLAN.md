@@ -9,6 +9,7 @@ CLEAN_UNIT_EXIT executor; dedicated offline-closure delivery and staged-but-not-
 Dedicated legacy package schema is separate from unchanged Initial installation metadata.
 Native recovery context52 PASS; root delivery refusal is retained and corrected delivery uses
 a fresh source/package binding, including the mandatory support runtime contract files.
+Root preflight symlink-mode correction requires a new package/operation; earlier refusals stay FAIL.
 This is executable source work, not installed acceptance. Finish root component qualification,
 then collectors/whole reader and applicable real boot scenario only with fresh capacity PASS.
 Keep production recovery separate and unexecuted. [Iteration matrix](releases/2026-12-01-legacy-installed.md).

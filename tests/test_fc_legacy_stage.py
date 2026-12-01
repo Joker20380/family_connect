@@ -135,7 +135,12 @@ def test_root_delivery_owner_modes_and_uid_readability(tmp_path):
     previous = os.umask(0o077)
     try:
         stage_source(source, target)
+        (target/'module/internal-link').symlink_to('entry.py')
         stage.owned_tree(target)
+        (target/'module/escape').symlink_to('/etc/passwd')
+        with pytest.raises(ValueError, match='LEGACY_DELIVERY_LINK'):
+            stage.owned_tree(target)
+        (target/'module/escape').unlink()
         result = subprocess.run([sys.executable, '-I', '-B', str(target/'module/entry.py')],
                                 user=65534, group=65534, extra_groups=(), capture_output=True, timeout=10)
         assert result.returncode == 0 and result.stdout == b'DELIVERED_UID_READ_EXEC\n'

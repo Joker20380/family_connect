@@ -11,6 +11,8 @@ checks PASS,1 isolated-root component skip. This is not a full package or applic
 Expanded native recovery/observer/preparation/Resume context52 PASS, including actual controller
 death and lost signal/SSH replies. Root delivery first refuses operator tar ownership; preserved.
 Dedicated extraction now also includes both immutable support runtime contracts (37 subset PASS).
+Second root preflight identifies symlink-mode handling defect; corrected without weakening owner,
+regular-file modes or internal-target checks. Refused packages and logs remain immutable.
 Production support admission remains CLOSED after the observed OOM/restart; no production mutation.
 Previous accepted Linux/Initial/phase0/readiness and27fa DONE retain their exact source scopes;
 changed-source mandatory gates are pending. One NEXT remains the root-installed legacy boundary.

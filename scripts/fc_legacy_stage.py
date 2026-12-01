@@ -38,7 +38,8 @@ def owned_tree(root):
     require(root.resolve(strict=True) == root and root.stat().st_uid == 0, 'LEGACY_DELIVERY_ROOT')
     for path in (root, *root.rglob('*')):
         info = path.lstat()
-        require(info.st_uid == 0 and not info.st_mode & 0o022, 'LEGACY_DELIVERY_OWNER_MODE')
+        require(info.st_uid == 0 and (stat.S_ISLNK(info.st_mode) or not info.st_mode & 0o022),
+                'LEGACY_DELIVERY_OWNER_MODE')
         require(stat.S_ISDIR(info.st_mode) or stat.S_ISLNK(info.st_mode) or
                 (stat.S_ISREG(info.st_mode) and info.st_nlink == 1), 'LEGACY_DELIVERY_TYPE')
         if path.is_symlink():
