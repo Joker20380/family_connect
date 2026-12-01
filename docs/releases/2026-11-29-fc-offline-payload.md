@@ -1,5 +1,35 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+## 1 December afterd7d96862 — bounded recorder qualification checkpoint
+
+Original phase046568781013/failover142374363330 artifact15449823572, ZIP SHA256
+92b13a87d824ed5dcf76fcfb3643b5083cdb32cb364711254b6947683518b060, remains preserved.
+Its3846/5001 assertion is not retroactively explained: producer completion, first stop trigger and
+drain state were not exported. The accepted live observer is unchanged.
+
+The narrow recorder addition exports a bounded vector: immutable first trigger/monotonic time, separate
+final reason and authoritative first_failure evidence, signal attempts/outcomes, child status, individual
+pipe EOF, end marker/tail, counts/bytes/stderr digest and guards/forced/drain/budget. Diagnostic callback
+failure cannot replace the original exception. No raw ring, payload, environment or stderr text is exported.
+Synthetic producer receipts are printed in finally paths; assertion output therefore survives failed RUN.
+
+The old burst assumed5001 individually unbuffered writes completed before recorder stop, without a
+completion witness. The new bounded prepared burst handles partial writes and independently acknowledges
+actual bytes/hash. Controlled prefix interruption proves incomplete production is distinguishable from
+planned volume; acknowledged tail-in-pipe drainage retains all100 events. Full burst retains5001/905/4096,
+both EOFs, exit0, original stderr digest and complete=false for stderr/eviction. Duration/CPU/forced cleanup,
+partial tail and callback/export failures are covered. Stop/drain/ring/resource limits are unchanged.
+First local run37 PASS/1 FAIL exposed an overstrict new assertion about existing duplicate cleanup SIGKILL;
+the corrected assertion checks both bounded stages. Recorder behavior was not changed to fit the test.
+Local recorder plus runner/context regressions64 PASS. This is not Python3.13.15 Docker qualification.
+
+Dockerfile.control adds an addressed networkless UID1000 matrix through ci_full_pytest before its full
+RUN. The explicit narrow mode reports addressed scope, never full-suite coverage. Subsequent mandatory
+host/Docker/failover/auth/offline/revocation gates remain required. CI, successor packaging and installed
+acceptance are pending at this source checkpoint. No new VM, cleanup or archival; previous history remains.
+Private bounded evidence: results/recorder-afterd7d96862. The original source/package remains af5f62bb /
+manifest0b0feb289d29b0e9730b77b07329935674da60604ced0ed12d560eef7eace123.
+
 ## 1 December afterc6ca4aaf — live observer/package verified; installed CI gate blocked
 
 Final source: **af5f62bb53289adc14b3eab6ef84de06166b25eb**. Exactly one assembly after fresh

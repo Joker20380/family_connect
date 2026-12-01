@@ -31,6 +31,7 @@ RUN git config --global --add safe.directory /app
 RUN install -d -m 0755 -o runner /usr/local/lib/fc-ci-snapshot-fixtures
 ENV FC_TEST_SNAPSHOT_ROOT=/usr/local/lib/fc-ci-snapshot-fixtures
 RUN runuser -u runner -- python -m pytest -q clients/desktop/tests/test_chat_host_registration.py clients/desktop/tests/test_mesh_chat_host.py clients/desktop/tests/test_support_service.py clients/desktop/tests/test_chat_service.py -ra --tb=short
+RUN --network=none python scripts/ci_release_fixtures.py run --fixtures /opt/fc-release-fixtures --go /usr/local/go/bin/go --nginx /usr/sbin/nginx -- python scripts/ci_full_pytest.py --python314 /usr/local/lib/fc-ci-python314/test-env/bin/python --unprivileged-user runner --recorder-qualification
 RUN --network=none python scripts/ci_release_fixtures.py run --fixtures /opt/fc-release-fixtures --go /usr/local/go/bin/go --nginx /usr/sbin/nginx -- python scripts/ci_full_pytest.py --python314 /usr/local/lib/fc-ci-python314/test-env/bin/python --unprivileged-user runner && touch /tmp/tests-passed
 
 FROM base AS runtime

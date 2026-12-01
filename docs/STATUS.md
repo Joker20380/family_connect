@@ -1,5 +1,21 @@
 # Текущее состояние / Current state
 
+**1 December afterd7d96862 — recorder boundary qualified locally; Docker/mandatory CI pending.**
+Original phase046568781013/failover142374363330 artifact15449823572 is retained at its verified
+92b13a87 SHA256. The historical3846/5001 cause remains UNKNOWN: no producer/stop/drain vector existed.
+Recorder diagnostics now latch the first trigger separately from the mutable final reason, with bounded
+signal/EOF/child/guard/count evidence, including exception cleanup. Synthetic receipts print directly
+into pytest/build output. The burst fixture uses prepared bytes, partial-write handling and an independent
+ready/completion protocol, not5001 individually scheduled prints. Controlled prefix, pipe-tail, duration,
+CPU, forced-stop and exception cases distinguish incomplete production from loss of already written data.
+Local recorder/context selection:64 PASS; first new forced-stop assertion was corrected to account for
+the existing second cleanup SIGKILL, without changing recorder termination semantics or limits.
+Docker tests now run an addressed networkless UID1000 recorder qualification via the real full-suite
+runner before the unchanged mandatory full-suite RUN. This is not a substitute for complete phase0.
+**NEXT:** exact-source Docker and mandatory CI; one verified successor package, then one fresh-capacity
+clean-target activation/repeat/ordinary-boot attempt only after all applicable gates pass. No new VM,
+cleanup or archive has occurred. Live observer af5f62bb and historical packages/targets remain unchanged.
+
 **1 December afterc6ca4aaf — observer/package verified; installation BLOCKED by mandatory CI.**
 Source af5f62bb53289adc14b3eab6ef84de06166b25eb implements the common explicit live observer for support
 initial/final, normal and application.feed. Anchors/history/durable floors/expiry are checked before

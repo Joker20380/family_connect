@@ -2,6 +2,18 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Selected afterd7d96862: recorder diagnostics/protocol → mandatory CI → one installed scenario.**
+Local changed-boundary/context tests64 PASS. Preserve the original3846-event Docker failure as UNKNOWN;
+controlled prefix/stop and acknowledged pipe-tail cases establish the new protocol, not historical causality.
+The addressed networkless Docker UID1000 qualification precedes the full-suite gate in Dockerfile.control.
+Do not waive phase0 or reuse successful host tests as the Docker result. After exact-source mandatory
+CI PASS, assemble one independently verified successor; retain af5 package unchanged. Fresh8589934592
+LinuxData VM gate and separate2GiB reserves are required before one clean-target activation/reader,
+same-boot repeat/reader and ordinary reboot/reader. Stop at first installed failure; no second VM,
+further cleanup or archival is authorized. Production/main and old targets/UNKNOWN remain protected.
+
+### Previous selected result
+
 **Selected afterc6ca4aaf: component/package DONE; installed stage BLOCKED by mandatory phase0.**
 Witness-bound live observation is qualified on af5f62bb:246 native PASS/0 skips, all five jobs and
 workflow46568780958 SUCCESS. Linux/readiness PASS. Immutable successor manifest0b0feb28 is independently

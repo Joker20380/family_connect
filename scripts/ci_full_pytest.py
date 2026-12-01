@@ -80,6 +80,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--python314', type=Path, required=True)
     parser.add_argument('--unprivileged-user')
+    parser.add_argument('--recorder-qualification', action='store_true',
+                        help='Only the addressed synthetic recorder matrix, not full-suite coverage')
     args = parser.parse_args()
     privileged = os.geteuid() == 0
     if privileged and not args.unprivileged_user:
@@ -112,6 +114,19 @@ def main():
             return prefix + [python, '-m', 'pytest', '-p', 'scripts.ci_pytest_context',
                 '--fixture-context=' + name, '--fixture-collection=' + str(output),
                 '-o', 'faulthandler_timeout=180', '-q', '--tb=short', *selection]
+        if args.recorder_qualification:
+            output = folder / 'recorder-qualification.json'
+            uid, gid = (account.pw_uid, account.pw_gid) if privileged else (os.geteuid(), os.getegid())
+            context_environment = diagnostic_environment(environment, uid, gid)
+            selected = ['tests/test_ru_attribution_recorder.py', 'tests/test_ru_recorder_protocol.py']
+            print('ADDRESSED RECORDER QUALIFICATION: standard; not full-suite coverage', flush=True)
+            result = subprocess.run(command('standard', output) + ['-s', *selected], cwd=ROOT,
+                                    env=context_environment, timeout=120)
+            actual = json.loads(output.read_text())
+            retain_collection('recorder-qualification', actual)
+            print(json.dumps(dict(context='standard', qualification='recorder', tests=len(actual['standard']),
+                                  returncode=result.returncode, python=sys.version.split()[0], uid=uid)), flush=True)
+            raise SystemExit(result.returncode)
         inventory = folder / 'inventory.json'
         mark('inventory_start')
         result = subprocess.run(command('inventory', inventory) + ['--collect-only'], cwd=ROOT,

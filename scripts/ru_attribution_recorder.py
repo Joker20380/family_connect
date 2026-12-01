@@ -9,6 +9,7 @@ from pathlib import Path
 import selectors
 import signal
 import subprocess
+import sys
 import time
 
 
@@ -202,14 +203,16 @@ def save(path, value):
 def signal_child(child, signum):
     try:
         os.killpg(child.pid, signum)
+        return 'sent'
     except ProcessLookupError:
-        pass
+        return 'no_process_group'
 
 
 def record(command, failure, seconds, stop_requested=lambda: False, ready=lambda: None,
            invalid_record=lambda raw: None, attached=lambda: None,
            event_received=lambda value: None, prepare_stop=None, stop_ready=lambda: True,
-           environment=None, error_received=lambda raw: None, legacy_read_warning=False):
+           environment=None, error_received=lambda raw: None, legacy_read_warning=False,
+           diagnostic=lambda value: None):
     """Drain both pipes until EOF AND child exit, or report an explicit incomplete tail."""
     ring = deque(maxlen=RING)
     batches = deque(maxlen=60)
@@ -241,6 +244,41 @@ def record(command, failure, seconds, stop_requested=lambda: False, ready=lambda
     attached_seen = False
     signalled = False
     stdout_bytes = wire_records = accounting_overflow = 0
+    first_stop_trigger = None
+    stop_actions = []
+    pipe_eof = dict(stdout=False, stderr=False)
+
+    def trigger(value):
+        nonlocal first_stop_trigger
+        if first_stop_trigger is None:
+            first_stop_trigger = dict(reason=value, mono=time.monotonic())
+        return value
+
+    def send(signum, stage):
+        outcome = signal_child(child, signum)
+        if len(stop_actions) < 4:
+            stop_actions.append(dict(signal=signum.name, stage=stage, mono=time.monotonic(),
+                                     outcome=outcome, child_returncode=child.poll()))
+
+    def receipt():
+        return dict(first_stop_trigger=first_stop_trigger, stop_started_mono=stop_at,
+                    stop_actions=stop_actions, stop_reason=reason, started_mono=started,
+                    observed_mono=time.monotonic(), child_returncode=child.returncode,
+                    pipe_eof=pipe_eof, end_marker=end_marker, partial_line_bytes=len(buffer),
+                    events_seen=count, wire_records=wire_records, evicted=max(0, count - RING),
+                    retained=len(ring), stdout_bytes=stdout_bytes, stderr_bytes=error_bytes,
+                    stderr_sha256=errors.hexdigest(), guard_violations=guard_violations,
+                    batch_count=batch_count, batch_cpu_max=cpu_max, batch_wall_max=wall_max,
+                    first_failure=first,
+                    forced=forced, budget_ok=not guard_violations,
+                    drain_complete=all(pipe_eof.values()) and not buffer and not forced
+                    and child.returncode == 0 and end_marker)
+
+    def emit():
+        try:
+            diagnostic(receipt())
+        except Exception:
+            pass
     try:
         while selector.get_map() or child.poll() is None:
             batch_start, cpu_start = time.monotonic(), time.process_time()
@@ -248,30 +286,31 @@ def record(command, failure, seconds, stop_requested=lambda: False, ready=lambda
                 if failure.exists():
                     try:
                         first = failure_receipt(failure)
-                        reason = 'first_failure'
+                        reason = trigger('first_failure')
                     except (OSError, ValueError):
-                        reason = 'invalid_failure'
+                        reason = trigger('invalid_failure')
                 elif stop_requested():
-                    reason = 'SIGTERM'
+                    reason = trigger('SIGTERM')
                 elif batch_start - started >= seconds:
-                    reason = 'duration'
+                    reason = trigger('duration')
                 elif child.poll() is not None:
-                    reason = 'tracer_exit'
+                    reason = trigger('tracer_exit')
                 if reason:
                     stop_at = batch_start
                     if prepare_stop is not None:
                         prepare_stop()
             if stop_at is not None and not signalled and stop_ready():
                 if child.poll() is None:
-                    signal_child(child, signal.SIGINT)
+                    send(signal.SIGINT, 'stop')
                 signalled = True
             if stop_at is not None and batch_start - stop_at >= STOP_SECONDS - 2:
                 forced = True
-                signal_child(child, signal.SIGKILL)
+                send(signal.SIGKILL, 'drain_deadline')
                 break
             for key, _ in selector.select(0.05):
                 raw = os.read(key.fd, BATCH_BYTES)
                 if not raw:
+                    pipe_eof['stdout' if key.fileobj is child.stdout else 'stderr'] = True
                     selector.unregister(key.fileobj)
                     continue
                 if key.fileobj is child.stderr:
@@ -283,9 +322,9 @@ def record(command, failure, seconds, stop_requested=lambda: False, ready=lambda
                         warning_bytes += len(raw)
                         continue
                     if reason is None:
-                        reason = 'tracer_error'
+                        reason = trigger('tracer_error')
                     if error_bytes > ERROR_BYTES:
-                        reason = 'stderr_budget'
+                        reason = trigger('stderr_budget')
                         forced = True
                         break
                 else:
@@ -327,9 +366,9 @@ def record(command, failure, seconds, stop_requested=lambda: False, ready=lambda
                             if invalid < 4:
                                 invalid_record(line[:256])
                             invalid += 1
-                            reason = reason or 'invalid_protocol'
+                            reason = reason or trigger('invalid_protocol')
                     if len(buffer) > BATCH_BYTES:
-                        reason = 'line_budget'
+                        reason = trigger('line_budget')
                         forced = True
                         break
             cpu, wall = time.process_time() - cpu_start, time.monotonic() - batch_start
@@ -338,33 +377,40 @@ def record(command, failure, seconds, stop_requested=lambda: False, ready=lambda
             cpu_max, wall_max = max(cpu_max, cpu), max(wall_max, wall)
             batches.append(dict(cpu=cpu, wall=wall))
             if cpu > CPU_LIMIT or wall > WALL_LIMIT:
-                reason = 'batch_cost_limit'
+                reason = trigger('batch_cost_limit')
                 if not guard_violations:
                     guard_violations.append(dict(stage='batch', cpu=cpu, wall=wall))
             if forced:
                 break
         eof = not selector.get_map()
     finally:
+        exceptional = sys.exc_info()[0] is not None
+        if exceptional:
+            trigger('exception')
         selector.close()
         if child.poll() is None:
             forced = True
-            signal_child(child, signal.SIGKILL)
+            send(signal.SIGKILL, 'cleanup')
         try:
             child.wait(timeout=0.5)
         except subprocess.TimeoutExpired:
             forced = True
         child.stdout.close()
         child.stderr.close()
+        if exceptional:
+            emit()
     reduction_start, reduction_cpu = time.monotonic(), time.process_time()
     analysis = analyze(ring)
     reduction = dict(cpu=time.process_time() - reduction_cpu, wall=time.monotonic() - reduction_start)
     if reduction['cpu'] > CPU_LIMIT or reduction['wall'] > WALL_LIMIT:
         guard_violations.append(dict(stage='reduction', **reduction))
     drain_complete = eof and not buffer and not forced and child.returncode == 0 and end_marker
+    emit()
     return dict(schema=1, boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
                 started_mono=started, elapsed=time.monotonic() - started,
                 stop_elapsed=None if stop_at is None else time.monotonic() - stop_at,
                 stop_reason=reason or 'tracer_exit', first_failure=first,
+                diagnostic=receipt(),
                 events=list(ring), events_seen=count, evicted=max(0, count - RING),
                 wire_records=wire_records, stdout_bytes=stdout_bytes, accounting_overflow=accounting_overflow,
                 batches=list(batches), processing_cpu=cpu_total, reduction=reduction,

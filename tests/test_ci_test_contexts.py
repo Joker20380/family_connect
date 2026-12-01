@@ -55,6 +55,16 @@ def test_docker_fixture_python_matches_native_contract_without_changing_runtime_
     assert 'FROM base AS runtime\n' in dockerfile
 
 
+def test_addressed_recorder_does_not_replace_full_docker_gate():
+    dockerfile = (android.ROOT / 'Dockerfile.control').read_text()
+    addressed = next(line for line in dockerfile.splitlines() if '--recorder-qualification' in line)
+    full = next(line for line in dockerfile.splitlines() if 'touch /tmp/tests-passed' in line)
+    assert addressed.startswith('RUN --network=none ')
+    assert '--unprivileged-user runner' in addressed and 'ci_full_pytest.py' in addressed
+    assert dockerfile.index(addressed) < dockerfile.index(full)
+    assert '--recorder-qualification' not in full
+
+
 def test_failed_build_emits_bounded_native_diagnostics(tmp_path, monkeypatch, capsys):
     from scripts import ci_full_pytest as full
     monkeypatch.setenv('FC_NATIVE_DIAGNOSTICS_DIR', str(tmp_path))

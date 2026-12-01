@@ -306,8 +306,11 @@ def test_inherited_pipe_no_eof_is_bounded_incomplete(tmp_path, monkeypatch):
 
 
 def test_real_burst_eviction_and_tracer_error_visible(tmp_path):
-    source = "import sys; [print(f'E {index} 0 {index} 20 0 0 0 0 0 0 0') for index in range(5000)]; print('E 5000 0 5000 21 0 0 0 0 0 0 0'); sys.stderr.write('test error')"
-    value = recorder.record(command(source), tmp_path / 'failure', 5)
+    from tests.test_ru_recorder_protocol import Producer, diagnostic
+    with Producer(tmp_path) as producer:
+        value = recorder.record(producer.command(), tmp_path / 'failure', 5, diagnostic=diagnostic)
+        producer.wait('completed')
+        assert producer.messages[-1]['written'] == len(producer.payload)
     assert value['events_seen'] == 5001 and value['evicted'] == 905
     assert len(value['events']) == 4096 and len(value['batches']) <= 60
     assert value['stderr_bytes'] == 10 and not value['complete']
