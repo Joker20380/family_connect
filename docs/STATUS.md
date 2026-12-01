@@ -1,32 +1,32 @@
 # Текущее состояние / Current state
 
-**1 December after2024d72b — automatic/observer admission candidate; native qualification pending.**
-Controlled original-code reader-first flock reproduction refuses INITIAL_CONTROLLER_BUSY before mutation.
-The candidate uses a per-target, live-FD FIFO admission queue before observer source locks and before
-automatic collector registry/source locks. Manual controllers retain serialized EX|NB fail-fast.
-Observer sections release source before admission and never span IPC/pages/Docker; automatic work uses
-the process-start25s budget, with fresh selected/boot/process/authority/source validation after admission.
-Dead tickets are reaped only after successful exclusive kernel locking; queued collectors cannot be
-overtaken by newly joining readers. Source identity remains pinned before admission waiting.
-Focused98 PASS/3 root skips; new real systemd joint matrix is not yet qualified. It invokes actual
-Driver.timer_observer/observe_collectors and installed live checks, with only unrelated Docker/pages
-adapters. Original installed failure, eight COMPLETEs and the6f leaf remain untouched.
-Candidate f84c6447 is under CI. An additional controlled predecessor-exit/list-open race refused
-FileNotFoundError; the follow-up recognizes only that normal ticket disappearance, retaining all other
-identity/permission failures. Fifteen addressed cases pass, including source-lock replacement after
-waiting and CLOCK_BOOTTIME→monotonic process-budget conversion. Exact-source follow-up CI is required.
-First native46591576912: five old suites pass; six joint reader-first cases emit successful same-invocation
-proof, but their job hits its15min workflow limit before finishing the final baseline case. Artifact
-15460262690/SHA d7ddaff821e2c56d140f8d3dcbc1a83c0a629b1d9407dfe76f10835030712988 is retained;
-no complete JUnit/whole-matrix PASS is claimed. Split the new matrix into four bounded jobs; no runtime
-deadline or timer cadence changes. Source4698cc59 CI remains a distinct intermediate result.
-**NEXT:** exact-source native/mandatory CI, then the explicitly authorized e595-only archive, one
-successor package and one new installed scenario only if all qualification/capacity gates pass.
-Source3e2b497e: six joint routes and original-entrypoint reader-first baseline pass. The separate
-budget fixture fails because the25s invocation completes and the20s timer immediately starts another
-before polling observes the terminal vector. Artifact15460887398/SHA143462e67512e4b6408267a9ab732b60814aba7af772adb106334ce40f288da1
-is retained. A test-only ExecStopPost socket handshake pins that exact terminal invocation for readback,
-as in the accepted timer-kernel fixture; no timer stop, cadence/deadline change or runtime retry.
+**1 December after2024d72b — admission/source/package qualified; installed scenario BLOCKED before allocation.**
+Source27fa5a682aa1cad3680a06cec1d4427907582521 adds explicit FIFO admission for automatic collectors
+and each observer source section. Order is admission→registry→source for collectors, admission→source
+for observers; direct/manual mutation keeps serialized EX|NB fail-fast. No admission/source lock spans
+observer IPC/pages/Docker. One original process-start25s collector deadline and caller observer deadlines
+cover waiting and work. Bindings/source identity are revalidated after waiting; durable floors and strict
+live validation remain. COMPLETE, original automatic proof and business/job anchors are unchanged.
+Initial46596437013 SUCCESS/attempt1:269 distinct executed cases,0 skips across9 jobs. Six real joint
+reader-first intersections use actual worker, automatic bindings/feed units, TimerObservation and
+Driver.observe_collectors; encountered invocations finish successfully after2.069–2.368s controlled
+holds. Original2024 entrypoint reproduces BUSY; exact timeout invocation fails after25.004s without
+publication. No full installed acceptance is inferred from fixture Docker/pages adapters.
+Phase046596436896 SUCCESS includes both host and Docker suites, provision/failover/auth/offline/revocation;
+Linux46596437124/readiness46596436989 SUCCESS. HA46592921837:362 PASS/0 skips on4698cc59, with exact
+runtime/HA-test/workflow equivalence to27fa. Prior job-limit and terminal-fixture failures are retained.
+One package results/collector-admission-after2024d72b/relocated-installed-27fa5a68 independently verifies
+with trusted and delivered readers outside checkout:601877987 bytes/609472512 allocated,
+manifest36caf2746345499849f322cd2f2dd720a8da149c23ebde14b356534098ba084b; installation_qualified=false.
+The authorized e595 leaf/backing pins and148 known QCOW references verify. Stream measurement763280878
+bytes fits root reserve, but privileged live-consumer census remains unavailable (local sudo not obtained).
+NO large archive written, leaf unlink, cleanup or VM. e595 and protected6f history/reservations stay intact.
+Indexed after-package LinuxData3656658944/root3338321920 free;8589934592 VM gate is short4933275648.
+Fresh unprivileged production before/after177/3healthy/174inactive, IDs/config/StartedAt/restarts unchanged,
+panel GET200. Authenticated IPC unavailable errno13 is an access limitation, not a support failure.
+**NEXT:** obtain local sudo for the already-authorized read-only census; complete only the pinned e595
+archive if fresh gates permit, then fresh VM gate and ONE new installed activation/repeat/ordinary boot.
+Do not rerun qualified source CI, rebuild this package, repair6f or reinterpret old UNKNOWN/3846 evidence.
 
 **1 December afterd7d96862 — recorder/mandatory CI/package PASS; new installed acceptance REFUSED.**
 Source6f40771d6ff2d06a41cedd8346be3fbe0a917c86 adds bounded first-trigger/signal/EOF/producer diagnostics

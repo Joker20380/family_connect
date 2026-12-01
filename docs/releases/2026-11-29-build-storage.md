@@ -1,5 +1,37 @@
 # LinuxData build storage — 29 November 2026
 
+## 1 December after2024d72b — one package; addressed archive preflight only
+
+No broad audit/cleanup or VM allocation. Root remains ext4 UUIDf1f88f12-a7a4-4e56-a6b1-585ba5aefbec,
+LinuxData ext4 UUID555f6113-dfe5-4df8-9ce4-7ea92be8c1b3; their free bytes are not summed.
+The selected installed-e595a965-20261201 leaf preflight verifies original SHA
+b84b890e2c352845128a5d29810406fe6b3c425403b1e0a0febff74d36130fb1, EOF1777074176/allocation5368725504,
+backing SHA7b90593f and original shutdown/evidence bindings.148 known image headers have no child edge
+to this leaf. This uses the prior image inventory and exact FC roots, not a new whole-disk search.
+
+Private root destination `/home/joker/.local/share/fc-historical-leaves-20261201/installed-e595a965-after2024d72b9/`
+is verified on root, without symlink redirection. Only its empty directory exists: NO archive or relocation
+locator has been written. The full source leaf remains present. Small disposable fixture restores exact
+bytes/metadata and16781312 allocated bytes for a16MiB keep-size reservation beyond EOF.
+Deterministic tar/zstd stream measurement:763280878 bytes, rounded763281408; SHA
+f7b43fc7e8ec9dfdda584d02fe6dd3873d5a8ea9d9b942f4c0e2b2572daf9ec3. At root3342094336/data4268097536,
+the stream fits root with2GiB reserve+64MiB allowance. Compression was measured, not assumed.
+Privileged live-consumer census is still unavailable because local sudo authentication was not obtained.
+Consequently no archive write/unlink is authorized by the completed checks yet; no allocation freed.
+Future completion requires fresh consumer/source checks, fsync, independent full member verification,
+then exact leaf unlink and separate locator/RESTORE with5GiB reservation. Same-NVMe is not custody.
+
+One successor27fa5a68 uses existing inputs; assembly available4268027904/required3036676096 PASS and
+root3338592256 retains its independent2GiB. Rename rather than second full staging copy. Package
+601877987 bytes/609472512 actual allocation; manifest36caf2746345499849f322cd2f2dd720a8da149c23ebde14b356534098ba084b.
+Both outside-checkout contents readers pass; installation_qualified=false.
+Indexed after-package: /mnt/data3656658944 bytes/19017803 free inodes; /3338321920 bytes/8701118 inodes.
+Net LinuxData decrease611368960 since assembly preflight includes package, bounded evidence and concurrent
+filesystem drift; this is not a continuous peak measurement. Next8589934592 VM gate is short4933275648.
+No reservation reduction, new guest, compaction, other archival or cleanup. Protected6f leaf SHA45b7c85a,
+EOF1775370240/allocation5368782848 and all saved records reverify unchanged. Prior archives/packages,
+accepted references, remaining VM/AVD, source/toolchains, keys and production data stay in place.
+
 ## 1 December afterd7d96862 — one successor and one stopped failed target
 
 No cleanup, archival, reservation reduction or full disk audit in this iteration. Existing archives and

@@ -1,6 +1,105 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
-## 1 December after2024d72b — explicit admission candidate
+## 1 December after2024d72b — qualified admission successor; capacity/access blocker
+
+Final source: `27fa5a682aa1cad3680a06cec1d4427907582521`. Runtime is unchanged from4698cc59;
+subsequent commits partition the native matrix and correct its terminal observation handshake.
+Automatic units explicitly use `--automatic`. A live-FD FIFO ticket is acquired before registry/source;
+observer tickets cover only individual source critical sections. Queued collectors precede later
+observers. Dead tickets can be removed only after exclusive kernel acquisition. Source/path identities
+and selected/boot/process/authority/request/source bindings are checked after admission. Direct/manual
+controllers still use nonblocking serialized; no blanket BUSY retry or fabricated publication success.
+Waiting and actual work share the original process-start25s budget. Observer deadlines,170/150/55 and
+45/15/10/55/60 bounds, source EX locks, rollback-before-refresh and legitimate observation/floor writes
+are preserved. Observer IPC and application I/O remain outside admission/source critical sections.
+
+### Qualification and retained failures
+
+Exact-source initial workflow46596437013 SUCCESS/attempt1:269 distinct tests,0 skips,9 successful jobs:
+core133, timer-kernel37, timer-application4, reconciliation49, live-observer23, admission guards17 and
+three joint route jobs2 each. All9 artifacts were downloaded, SHA256 checked and JUnit/receipts independently
+matched to the source with no duplicate case IDs. New qualification contains15 addressed kernel/process
+cases and8 actual root/systemd cases. Local root-only skips are not counted as native successes.
+
+| Actual reader section | Automatic collector | Hold after explicit queue handshake | Same invocation result |
+| --- | --- | ---: | --- |
+| support-initial.before | bindings | 2.203s | success, actual publication |
+| support-initial.after | bindings | 2.304s | success, actual publication |
+| application.feed.after | bindings | 2.368s | success, actual publication |
+| application.feed yield-body | feed | 2.069s | success, actual feed publication |
+| normal.support.after | bindings | 2.283s | success, actual publication |
+| support-final.after | bindings | 2.284s | success, actual publication |
+
+These are real installed live checks, source/history/floors, worker, automatic systemd collectors,
+UID/hardening, TimerObservation and Driver.observe_collectors. Invocation waits2.233–3.223s and completes
+in3.370–4.503s; journal hashes, exact IDs, acquisition/release timestamps and vectors are retained privately.
+No later invocation substitutes for the encountered one. Unrelated Docker/pages adapters limit these
+results to component qualification, not an installed application acceptance or recovery interval.
+COMPLETE/original automatic proof, identity/key/business/thread anchors and one job/cursor remain stable.
+FIFO/death, competing manual writer, source/operation/boot/authority changes and deadlines have addressed
+process tests; existing strict floor/expiry/rollover/live and collector-first checks also pass.
+
+The original2024 collector entrypoint deterministically refuses INITIAL_CONTROLLER_BUSY with the reader
+holding source; its actual terminal vector/journal is retained. The corrected budget fixture records
+invocation07d9863b8e374714861594875f0f4985 exiting1 after25.004113s while still waiting, with no publication.
+Its test-only ExecStopPost socket barrier binds the terminal observation before a subsequent timer start;
+it neither extends runtime deadlines/cadence nor stops timers to make a positive case pass.
+First f84 joint job was cancelled at15min after six partial case proofs;3e guards had16 PASS/1 FAIL because
+polling crossed an invocation boundary. The exact old terminal result was not retained and stays unknown.
+Their artifacts and first local queue/fixture failures remain unchanged; new PASS does not rewrite them.
+
+Whole phase046596436896 SUCCESS/attempt1 includes host tests, networkless Docker tests and subsequent
+provision/failover/auth/offline/revocation/cleanup. Linux46596437124 and readiness46596436989 also succeed.
+HA-native46592921837 succeeds with362 PASS/0 skips on4698cc59; runtime, HA tests and HA workflow are byte
+equivalent to27fa. Artifact15459829392 SHA0977d378c7b923d1b53dc0d56f560688bdc039170a80a59ebeed332e8bafed47
+is independently checked. No unchanged workflow was manually rerun to green; documentation checkpoint
+does not redefine the tested/package source. Recorder3846/5001 historical cause remains UNKNOWN.
+
+### One immutable package
+
+`/mnt/data/fc-lab-storage-20261129/results/collector-admission-after2024d72b/relocated-installed-27fa5a68`
+
+- Manifest SHA256: `36caf2746345499849f322cd2f2dd720a8da149c23ebde14b356534098ba084b`.
+- Source27fa5a68;601877987 file bytes;609472512 allocated bytes, independently matching `du`.
+- Original pinned three images, Python3.14.4/runtime/support and dependency addendum are reused.
+- New admission, automatic entrypoint, observer and source helpers match exact Git bytes in initial.tar.
+- Trusted pinned reader and delivered reader both verify outside checkout, including contents, source,
+  dependencies, modes and links. Real service environment is qualified natively; clean-target Ubuntu26.04.1
+  service/runtime/application acceptance remains unperformed for this package.
+- `installation_qualified=false` remains immutable. No second full staging copy or old-package rewrite.
+- The post-build shell wrapper encountered zsh's readonly `status` variable after the Python assembler
+  had completed both verifications and sealed its final receipt. Readback confirmed all outputs; no rebuild.
+
+Target and existing-input commands are in INSTALL.txt: Ubuntu26.04.1 amd64, Python3.14.4, systemd/cgroup2,
+declared OS executables; existing private PG17/store/key/public/mailbox/gates/aliases/credential/mapping
+contracts. Fixtures remain external. Verify with the separately pinned manifest, then use delivered
+`fc_existing_installer.py preflight` and `apply` with the same package/configuration/inputs. Apply stages
+and arms, not activates or creates business data. This checkpoint makes no distribution/production claim.
+
+### Storage and installation boundary
+
+Exact authorized e595 leaf and backing match original shutdown pins.148 known QCOW headers show no
+dependent child. Disposable archive fixture confirms byte restoration and keep-size allocation beyond EOF.
+Measured deterministic lossless stream763280878 bytes/SHAf7b43fc7e8ec9dfdda584d02fe6dd3873d5a8ea9d9b942f4c0e2b2572daf9ec3
+would occupy763281408 rounded bytes on root; the measured root3342094336 preserves2GiB+64MiB allowance.
+Destination is verified private, same root ext4, not a LinuxData symlink. However a privileged current
+consumer census was not obtained: local sudo authentication remained unavailable. No large archive
+was written and no leaf unlinked. Full e595 bytes/reservation remain authoritative, not a cold locator.
+
+Assembly gate4268027904/3036676096 PASS, root3338592256 independently retains2GiB. Indexed post-package
+LinuxData3656658944/root3338321920 free; VM8589934592 gate FAIL by4933275648. No new VM, guest generations,
+activation, same-boot repeat, ordinary reboot or independent application timings exist for27fa.
+Space observations are samples, not a continuous peak. Complete the authorized archival census/write/
+streamed verification/fresh census before unlink, then remeasure; do not assume future VM capacity PASS.
+
+Fresh read-only unprivileged production before/after:177 objects/3 healthy/174 inactive; IDs/configuration/
+mappings/StartedAt/restarts unchanged, login GET200. Authenticated IPC errno13 means this reader lacked
+access, not support failure. No permissions, services, production holds, keys or Docker objects changed.
+Protected6f leaf and all retained records rehash unchanged; eight COMPLETEs and the original terminal
+collector failure are not repaired. Main da94566a stays clean. Full installed qualification, HA-02,
+production transfer, fleet encrypted kit/custody/source-host-free restore and onboarding remain open.
+
+## 1 December after2024d72b — implementation history before qualification
 
 Source3e2b497e partitions the matrix; six real joint routes and the original-code systemd baseline pass.
 Guards artifact15460887398, SHA143462e67512e4b6408267a9ab732b60814aba7af772adb106334ce40f288da1,

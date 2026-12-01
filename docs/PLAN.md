@@ -2,21 +2,26 @@
 
 ## Current engineering priority / Текущий critical path
 
-**Selected after2024d72b: qualify explicit automatic/observer admission.** Original reader-first
-source-lock → automatic mutation conflict is reproduced on real kernel flock. The FIFO admission
-candidate preserves direct mutation fail-fast, durable floors, live refresh protocol and deadlines.
-Complete the joint real worker/timer/collector native matrix and mandatory exact-source CI first.
-Include the reproduced normal ticket-exit race, automatic lock-identity pin and process-clock conversion
-follow-up; do not treat f84c6447 CI alone as qualification of these subsequent bytes.
-The first joint job exceeded its15min workflow limit after six successful case receipts; qualify the
-explicitly partitioned four-job matrix rather than rerunning that unchanged oversized job.
-The guards shard's terminal-budget observation missed its exact invocation before the next timer
-start; retain that failure and qualify the test-only terminal socket handshake, not a polling retry.
-Then only the user-pinned e595 leaf may be cold archived with streamed full-byte verification and
-per-filesystem2GiB reserves; no other cleanup is authorized. One immutable successor package follows
-independent contents/source/mode verification. One clean installed activation/repeat/ordinary-boot
-scenario requires fresh8589934592 LinuxData capacity and every applicable CI gate. Do not repair the
-6f target or retry its failed reader. Component PASS is not installed acceptance.
+**Selected after2024d72b: source/native/package DONE; installation BLOCKED before allocation.**
+Source27fa5a68 implements explicit FIFO automatic/observer admission without changing manual mutation
+fail-fast, rollback floors, live refresh, timer cadence or caller deadlines. Initial46596437013:269 PASS,
+0 skips, all9 jobs; six real joint intersections plus original-entrypoint refusal and exact terminal-budget
+proof. Whole phase046596436896, Linux46596437124 and readiness46596436989 pass. HA362 PASS is reused
+from4698cc59 only with exact runtime/tests/workflow equivalence. Prior failures remain evidence.
+One independent verified package manifest36caf274/27fa5a68 is prepared, installation_qualified=false.
+No new VM has been allocated. Do not reopen observer/recorder work absent a new demonstrated defect.
+
+**Single NEXT prerequisite:** local privileged live-consumer census for the explicitly authorized e595
+leaf. Exact leaf/backing/hash/metadata/known-child checks and763280878-byte stream measurement pass;
+root placement fits2GiB+64MiB reserve. No archive file or unlink has occurred because sudo access was
+not obtained. Preserve the full6f target and every other protected object. Then finish that one archive
+with independent full decompression/fsync/fresh census before unlink, and remeasure LinuxData.
+Indexed free3656658944 is4933275648 below the8589934592 VM gate; never sum root space or reduce reserve.
+Only after the gate passes: one new clean installed activation/full reader → same-boot repeat/full reader
+→ ordinary reboot/full reader, with unchanged170/150/55 and45/15/10/55/60 bounds and automatic timers.
+At first failure retain evidence and stop the owned VM normally; no second VM or retry-to-green.
+Production authenticated IPC is currently access-unverified, not failed. HA-02, transfer, custody,
+source-host-free restore and onboarding remain separate.
 
 **Selected afterd7d96862 ended at a concrete new installed boundary.** Recorder source6f40771d qualifies
 40 addressed cases in actual networkless Python3.13.15/UID1000 Docker; whole phase046581280060 passes,
