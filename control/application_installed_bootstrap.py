@@ -29,6 +29,11 @@ def restore(contract_path):
     staged = read(staged_path)
     pins(staged['manifest'])
     require(boot() != staged['armed_boot'],'INSTALLED_BOOTSTRAP_ARMED_BOOT')
+    if contract.get('support_backend', 'initial') == 'legacy-resume':
+        from control.application_legacy import Legacy
+        backend = Legacy(contract['support_configuration'])
+        backend.validate()
+        return
     support = read(contract['support_configuration'])
     backend = ApplicationSystem(contract['support_registry'])
     controller = Initial(backend.registry,backend)

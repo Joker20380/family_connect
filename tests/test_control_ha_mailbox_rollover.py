@@ -64,6 +64,7 @@ def staged(tmp_path, monkeypatch):
 
     monkeypatch.setattr(rollover, 'MailboxControl', Controller)
     monkeypatch.setattr(rollover, 'GenerationControl', Controller)
+    monkeypatch.setattr(rollover, 'active_arguments', lambda controller, observed: controller.plan['argv'])
 
     def reload(command, **kwargs):
         assert command == ['systemctl', 'daemon-reload']

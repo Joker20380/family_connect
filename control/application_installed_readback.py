@@ -92,23 +92,28 @@ def _observe(contract_path, manifest_path, operation, start, deadline, observer)
                         'APPLICATION_READER_NATIVE_DATA')
         support = driver.support_observe(observer=observer, stage='application.support-initial')
         require(support is not None,'APPLICATION_READER_SUPPORT_MISSING')
-        controller = Initial(driver.backend.registry,driver.backend)
-        support_plan = controller.plan(driver.backend.selected_operation(driver.support))
-        request = read(Path(support_plan['root'])/'request.json')
-        with driver.backend.live_observation(support_plan, request, observer, 'application.feed') as (source, current, observed_support):
-            require(observed_support == support, 'APPLICATION_READER_SUPPORT_INTERVAL')
-            require(source.feed_file() is not None,'APPLICATION_READER_FEED_MISSING')
-            expected = source.normal(current,accepted=True)
-            require(notifications.canonical(current['notifications'],now=time.time()) == expected,
-                    'APPLICATION_READER_FEED_NOT_APPLIED')
-            feeds = source.feed_history()
-            feed = feeds[-1]['feed'] if feeds else source.notification_context()
-            require(feed is not None and time.time() < feed['expires_at'],'APPLICATION_READER_FEED_EXPIRED')
-            progress = contract['acceptance']['notification_progress']
-            jobs = [value for name,value in current['notifications'].items() if name.startswith(notifications.PREFIX)]
-            require(current['notifications'].get(notifications.CURSOR,{}).get('position',-1) >= progress['minimum_position'] and
-                    len(jobs) == progress['jobs'],'APPLICATION_READER_NOTIFICATION_PROGRESS')
-            archive = source.audit()
+        if driver.legacy:
+            archive = driver.backend.notification_readback(automatic=True)
+            require(archive['support'] == support and archive['cursor']['position'] >=
+                    contract['acceptance']['notification_progress']['minimum_position'], 'APPLICATION_READER_LEGACY_PROGRESS')
+        else:
+            controller = Initial(driver.backend.registry,driver.backend)
+            support_plan = controller.plan(driver.backend.selected_operation(driver.support))
+            request = read(Path(support_plan['root'])/'request.json')
+            with driver.backend.live_observation(support_plan, request, observer, 'application.feed') as (source, current, observed_support):
+                require(observed_support == support, 'APPLICATION_READER_SUPPORT_INTERVAL')
+                require(source.feed_file() is not None,'APPLICATION_READER_FEED_MISSING')
+                expected = source.normal(current,accepted=True)
+                require(notifications.canonical(current['notifications'],now=time.time()) == expected,
+                        'APPLICATION_READER_FEED_NOT_APPLIED')
+                feeds = source.feed_history()
+                feed = feeds[-1]['feed'] if feeds else source.notification_context()
+                require(feed is not None and time.time() < feed['expires_at'],'APPLICATION_READER_FEED_EXPIRED')
+                progress = contract['acceptance']['notification_progress']
+                jobs = [value for name,value in current['notifications'].items() if name.startswith(notifications.PREFIX)]
+                require(current['notifications'].get(notifications.CURSOR,{}).get('position',-1) >= progress['minimum_position'] and
+                        len(jobs) == progress['jobs'],'APPLICATION_READER_NOTIFICATION_PROGRESS')
+                archive = source.audit()
         driver.pages(deadline=deadline)
         with driver.timer_observer(deadline).recorded(operation) as timers:
             invocations = driver.observe_collectors(timers, stage='application.timers')

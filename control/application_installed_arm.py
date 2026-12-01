@@ -58,7 +58,14 @@ def units(contract, support, contract_path, manifest_path, runtime_unit):
         '\nWorkingDirectory='+str(source)+'\nExecStart='+arguments+'\n[Install]\nWantedBy=multi-user.target\n'}
     for index,action in enumerate(('bindings','feed')):
         name = contract['collector_units'][index]
-        result[name+'.service'] = collector_unit(support,contract['support_registry'],contract['support_configuration'],action)
+        if contract.get('support_backend', 'initial') == 'legacy-resume':
+            from control.application_legacy import collector_unit as legacy_unit
+            kind = 'bindings' if index == 0 else 'notifications'
+            aliases = read(contract['support_configuration'])['collectors'][kind]['aliases']
+            result[name+'.service'] = legacy_unit(contract['support_configuration'], str(interpreter),
+                                                  kind, aliases=aliases)
+        else:
+            result[name+'.service'] = collector_unit(support,contract['support_registry'],contract['support_configuration'],action)
         result[name+'.timer'] = timer_unit(index)
     return result
 
@@ -66,6 +73,7 @@ def units(contract, support, contract_path, manifest_path, runtime_unit):
 def preflight(contract_path, inputs_path, manifest_path, runtime_unit):
     contract_path = path_name(str(contract_path))
     contract = load(contract_path)
+    require(contract.get('support_backend', 'initial') == 'initial', 'INSTALLED_LEGACY_DEDICATED_STAGE_REQUIRED')
     external = read(inputs_path)
     require(set(external) == {'schema','persistent','postgres'} and external['schema'] == 'fc-existing-application-inputs-v1',
             'INSTALLED_EXTERNAL_INPUTS')

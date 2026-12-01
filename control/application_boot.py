@@ -20,7 +20,7 @@ PHASES = ('images', 'postgres', 'support', 'console', 'publisher', 'normal')
 
 def safe_diagnostic(error, errors=b'', status=None):
     errors = errors.encode() if isinstance(errors, str) else errors or b''
-    codes = re.findall(rb'\b(?:INITIAL|PUBLISHER|APPLICATION|LAB)_[A-Z][A-Z0-9_]{1,100}\b', errors[:131072])
+    codes = re.findall(rb'\b(?:INITIAL|PUBLISHER|APPLICATION|LAB|LEGACY)_[A-Z][A-Z0-9_]{1,100}\b', errors[:131072])
     result = dict(error_type=type(error).__name__, exit_status=status,
                 stderr='\n'.join(code.decode() for code in codes[:16])[:2048],
                 stderr_bytes=len(errors), stderr_sha256=hashlib.sha256(errors).hexdigest())

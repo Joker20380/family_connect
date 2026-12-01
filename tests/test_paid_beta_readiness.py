@@ -1,3 +1,4 @@
+from contextlib import closing
 import copy
 import json
 import sqlite3
@@ -46,17 +47,25 @@ def test_non_cohort_readiness_is_byte_identical_to_legacy(paid_setup, tmp_path, 
         database.execute('UPDATE device_support SET version_code=?,app_version=? WHERE device=?',
             (code, f'0.1.18-beta{code}', device.reference))
     clone = tmp_path / 'legacy.db'
-    with sqlite3.connect(service.access.path) as source, sqlite3.connect(clone) as target:
+    with (closing(sqlite3.connect(service.access.path)) as source,
+          closing(sqlite3.connect(clone)) as target, source, target):
         source.backup(target)
-    with sqlite3.connect(clone) as database:
+    for connection in (source, target):
+        with pytest.raises(sqlite3.ProgrammingError, match='closed'):
+            connection.execute('SELECT 1')
+    with closing(sqlite3.connect(clone)) as database, database:
         database.execute('DROP TABLE paid_beta_subscriptions')
         database.execute('DROP TABLE paid_beta_events')
+    with pytest.raises(sqlite3.ProgrammingError, match='closed'):
+        database.execute('SELECT 1')
     legacy = copy.copy(service)
     legacy.access = Access(clone, clock=lambda: now)
     if cohort == 'absent':
-        with sqlite3.connect(service.access.path) as database:
+        with closing(sqlite3.connect(service.access.path)) as database, database:
             database.execute('DROP TABLE paid_beta_subscriptions')
             database.execute('DROP TABLE paid_beta_events')
+        with pytest.raises(sqlite3.ProgrammingError, match='closed'):
+            database.execute('SELECT 1')
     elif cohort == 'other':
         other, support = activated_device(service.access)
         payment((service, other, support, now))

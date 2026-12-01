@@ -1,3 +1,4 @@
+from contextlib import closing
 from copy import deepcopy
 import json
 import pytest
@@ -95,11 +96,13 @@ def test_preparation_reads_all_canonical_events_and_blocks_active_missing(tmp_pa
     import sqlite3
     from scripts.prepare_pseudonym_migration import build
     database=tmp_path/'registry.sqlite'
-    with sqlite3.connect(database) as connection:
+    with closing(sqlite3.connect(database)) as connection, connection:
         connection.execute('CREATE TABLE devices(device TEXT)')
         connection.execute('INSERT INTO devices VALUES (?)',('a'*32,))
         connection.execute('CREATE TABLE paid_beta_events(event_id TEXT)')
         connection.executemany('INSERT INTO paid_beta_events VALUES (?)',[(f'event-{number:05d}',) for number in range(1503)])
+    with pytest.raises(sqlite3.ProgrammingError, match='closed'):
+        connection.execute('SELECT 1')
     old=tmp_path/'old.key';new=tmp_path/'new.key'
     old.write_bytes(b'o'*32);old.chmod(0o600);new.write_bytes(b'n'*32);new.chmod(0o600)
     refs=tmp_path/'refs.json'
@@ -109,8 +112,10 @@ def test_preparation_reads_all_canonical_events_and_blocks_active_missing(tmp_pa
     assert report['canonical']['panel_event']==1503 and report['coverage']['events']['mapped']==1
     assert report['cutover']=='BLOCKED' and not report['activation_performed']
     assert build(database,old,new,refs,output)==report
-    with sqlite3.connect(database) as connection:
+    with closing(sqlite3.connect(database)) as connection, connection:
         connection.execute('INSERT INTO devices VALUES (?)',('b'*32,))
+    with pytest.raises(sqlite3.ProgrammingError, match='closed'):
+        connection.execute('SELECT 1')
     refs.write_text(json.dumps({'pending':dict(domain='device',counts={pseudonym(b'o'*32,'device','b'*32):1},critical=True)}))
     extended=build(database,old,new,refs,output)
     assert extended['canonical']['device']==2 and extended['coverage']['pending']['missing']==0

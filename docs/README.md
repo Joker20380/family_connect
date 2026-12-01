@@ -1915,3 +1915,4 @@ runbooks and STATUS before operating anything.
 - [Подпись Android APK из KeePassXC](android-vault-signing.ru.md).
 
 - [Актуальность локальных SQLite и границы классификации](local-sqlite-backup-review.ru.md).
+- [Legacy application · 1 December after74c4ec76: executable Resume backend, real native/SSH boundary; root installed application acceptance remains open](releases/2026-12-01-legacy-application.md).

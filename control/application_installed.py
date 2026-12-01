@@ -61,7 +61,7 @@ def notification_acceptance(progress):
 
 def load(path):
     contract = read(path)
-    require(set(contract) == {'schema','runtime','socket','docker','images_archive','archive_sha256',
+    require(set(contract)-{'support_backend'} == {'schema','runtime','socket','docker','images_archive','archive_sha256',
         'images','bridges','containers','support_registry','support_configuration','acceptance','collector_units'} and
         contract['schema'] == 'fc-installed-application-v1','APPLICATION_CONTRACT')
     require(set(contract['containers']) == {'postgres','console','publisher'} and len(contract['images']) == 3,
@@ -80,7 +80,15 @@ def load(path):
                 'APPLICATION_RESERVED_LABELS')
     require(len(contract['collector_units']) == 2 and len(set(contract['collector_units'])) == 2,
             'APPLICATION_COLLECTOR_SET')
-    notification_acceptance(contract['acceptance'].get('notification_progress'))
+    require(contract.get('support_backend', 'initial') in ('initial', 'legacy-resume'), 'APPLICATION_SUPPORT_BACKEND')
+    if contract.get('support_backend', 'initial') == 'initial':
+        notification_acceptance(contract['acceptance'].get('notification_progress'))
+    else:
+        progress = contract['acceptance'].get('notification_progress')
+        require(type(progress) is dict and set(progress) == {'contract', 'minimum_position'} and
+                progress['contract'] == 'fc-legacy-source-witnessed-v1' and
+                type(progress['minimum_position']) is int and progress['minimum_position'] >= 0,
+                'APPLICATION_LEGACY_NOTIFICATION_CONTRACT')
     return contract
 
 
@@ -94,7 +102,13 @@ class Driver:
                 'APPLICATION_RUNTIME_BINDING')
         self.api = API(contract['socket'],deadline=deadline)
         self.host = [contract['docker'],'--host=unix://'+contract['socket']]
-        self.backend = ApplicationSystem(contract['support_registry'])
+        self.legacy = contract.get('support_backend', 'initial') == 'legacy-resume'
+        if self.legacy:
+            from control.application_legacy import Legacy
+            self.backend = Legacy(contract['support_configuration'], operation)
+            require(str(self.backend.registry) == contract['support_registry'], 'APPLICATION_LEGACY_REGISTRY')
+        else:
+            self.backend = ApplicationSystem(contract['support_registry'])
         self.support = read(contract['support_configuration'])
 
     def container(self, role, *, apply=False):
@@ -159,6 +173,8 @@ class Driver:
         require(hashlib.sha256(result).hexdigest() == proof['result_sha256'],'APPLICATION_PG_EXISTING_DATA')
 
     def support_observe(self, *, observer=None, stage='support'):
+        if self.legacy:
+            return self.backend.observe()
         controller = Initial(self.backend.registry,self.backend)
         try:
             operation = self.backend.selected_operation(self.support)
@@ -263,6 +279,9 @@ class Driver:
         raise ValueError('APPLICATION_UNKNOWN_PHASE')
 
     def timer_observer(self, deadline):
+        if self.legacy:
+            return TimerObservation(deadline, self.backend.collector_sources(self.contract['collector_units']),
+                                    expected_boot=boot())
         sources = {}
         for index, action in enumerate(('bindings', 'feed')):
             name = self.contract['collector_units'][index]
@@ -320,6 +339,15 @@ class Driver:
                 execute(['systemctl','enable','--now',unit+'.timer'], seconds=remaining(deadline,10))
             progress_deadline = min(deadline, time.monotonic()+150)
             def progress_ready():
+                if self.legacy:
+                    try:
+                        result = self.backend.notification_readback(automatic=True)
+                    except ValueError as error:
+                        if str(error) not in ('LEGACY_NOTIFICATION_SOURCE_NOT_APPLIED', 'LEGACY_NOTIFICATION_JOB_SET',
+                                             'LEGACY_STORE_OBSERVATION_RACE', 'LEGACY_CURRENT_AUTOMATIC_SOURCE_REQUIRED'):
+                            raise
+                        return False
+                    return result['cursor']['position'] >= self.contract['acceptance']['notification_progress']['minimum_position']
                 current = self.backend.store(self.support,quiescent=False)['notifications']
                 progress = self.contract['acceptance']['notification_progress']
                 cursor = current.get('subscription-cursor',{})
@@ -333,6 +361,8 @@ class Driver:
         if not evidence.exists():
             return None
         self.observe_collectors(observer, stage='normal.timers')
+        if self.legacy:
+            self.backend.notification_readback(automatic=True)
         for role in ('postgres','console','support'):
             observed = (self.support_observe(observer=projection, stage='normal.support') if role == 'support'
                         else self.phase('observe',role))

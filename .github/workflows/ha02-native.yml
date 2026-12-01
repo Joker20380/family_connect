@@ -1,9 +1,9 @@
 name: HA-02 native support qualification
 on:
   push:
-    paths: ['scripts/control_ha_*.py', 'scripts/ci_*.py', 'scripts/ci_python314_context.sh', 'provisioning/**', 'messenger/**', 'control/capture*', 'deploy/support-chat/**', 'tests/test_control_ha_support*', 'tests/test_control_ha_owner_transition.py', 'tests/test_control_ha_legacy_support.py', 'tests/test_ci_support_fixture.py', 'tests/test_owner_collector_capture.py', 'tests/fixtures/support*', 'tests/fixtures/owner_collector_sandbox.py', '.github/workflows/ha02-native.yml']
+    paths: ['scripts/control_ha_*.py', 'scripts/ci_*.py', 'scripts/ci_python314_context.sh', 'scripts/ci_legacy_ssh.sh', 'provisioning/**', 'messenger/**', 'control/capture*', 'control/application*', 'deploy/support-chat/**', 'tests/test_control_ha_support*', 'tests/test_control_ha_owner_transition.py', 'tests/test_control_ha_legacy_support.py', 'tests/test_application_legacy*', 'tests/test_legacy_mailbox_endpoint.py', 'tests/test_ci_support_fixture.py', 'tests/test_owner_collector_capture.py', 'tests/fixtures/support*', 'tests/fixtures/legacy*', 'tests/fixtures/owner_collector_sandbox.py', '.github/workflows/ha02-native.yml']
   pull_request:
-    paths: ['scripts/control_ha_*.py', 'scripts/ci_*.py', 'scripts/ci_python314_context.sh', 'provisioning/**', 'messenger/**', 'control/capture*', 'deploy/support-chat/**', 'tests/test_control_ha_support*', 'tests/test_control_ha_owner_transition.py', 'tests/test_control_ha_legacy_support.py', 'tests/test_ci_support_fixture.py', 'tests/test_owner_collector_capture.py', 'tests/fixtures/support*', 'tests/fixtures/owner_collector_sandbox.py', '.github/workflows/ha02-native.yml']
+    paths: ['scripts/control_ha_*.py', 'scripts/ci_*.py', 'scripts/ci_python314_context.sh', 'scripts/ci_legacy_ssh.sh', 'provisioning/**', 'messenger/**', 'control/capture*', 'control/application*', 'deploy/support-chat/**', 'tests/test_control_ha_support*', 'tests/test_control_ha_owner_transition.py', 'tests/test_control_ha_legacy_support.py', 'tests/test_application_legacy*', 'tests/test_legacy_mailbox_endpoint.py', 'tests/test_ci_support_fixture.py', 'tests/test_owner_collector_capture.py', 'tests/fixtures/support*', 'tests/fixtures/legacy*', 'tests/fixtures/owner_collector_sandbox.py', '.github/workflows/ha02-native.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -46,6 +46,11 @@ jobs:
         run: |
           "$FC_TEST_SUPPORT_PYTHON" -m pytest -q --tb=short tests/test_control_ha_owner_transition.py --junitxml="$RUNNER_TEMP/owner-transition.xml"
           "$FC_TEST_SUPPORT_PYTHON" -c 'import sys,xml.etree.ElementTree as ET; cases=list(ET.parse(sys.argv[1]).iter("testcase")); assert cases and all(not any(case.find(name) is not None for name in ("skipped","failure","error")) for case in cases)' "$RUNNER_TEMP/owner-transition.xml"
+      - name: Legacy application native process and loopback SSH boundary
+        run: |
+          if [ ! -x /usr/sbin/sshd ]; then sudo apt-get update && sudo apt-get install -y openssh-server; fi
+          sudo mkdir -p /run/sshd
+          bash scripts/ci_legacy_ssh.sh
       - name: Require complete execution at this exact SHA
         if: always()
         run: |
@@ -71,4 +76,7 @@ jobs:
             ${{ runner.temp }}/support-native-receipt.json
             ${{ runner.temp }}/collector-sandbox.json
             ${{ runner.temp }}/owner-transition.xml
+            ${{ runner.temp }}/legacy-application.xml
+            ${{ runner.temp }}/legacy-application.log
+            ${{ runner.temp }}/legacy-capacity.json
           if-no-files-found: error

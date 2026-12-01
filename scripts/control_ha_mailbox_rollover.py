@@ -31,6 +31,16 @@ def call(controller, action, payload=None):
     return controller.call(dict(action=action, payload=payload, nonce=secrets.token_hex(32)))
 
 
+def active_arguments(controller, observed):
+    process = controller.validate()
+    admission.require(process == observed['observed']['ticket']['process'], 'ROLLOVER_PROCESS_CHANGED')
+    arguments = [os.fsdecode(value) for value in admission.read(
+        Path('/proc')/str(process['pid'])/'cmdline').split(b'\0') if value]
+    admission.require(arguments in (controller.plan['argv'], controller.plan['restart_argv']),
+                      'ROLLOVER_ACTIVE_COMMAND')
+    return arguments
+
+
 def limits(unit):
     raw = subprocess.check_output(['systemctl', 'show', unit, '--property=' + ','.join(LIMITS)], text=True, timeout=10)
     return dict(row.split('=', 1) for row in raw.splitlines())
@@ -51,6 +61,7 @@ def prepare(previous_path, root, manifest_path):
     admission.require(root.parent == STATE_ROOT, 'ROLLOVER_PATH_SCOPE')
     manifest = read(manifest_path)
     old = call(previous, 'observe')
+    running_arguments = active_arguments(previous, old)
     old_manifest = read(previous.plan['manifest'])
     admission.require(manifest['support_public'] == old_manifest['support_public'] and
                       manifest['generation'] != old_manifest['generation'] and
@@ -97,7 +108,7 @@ def prepare(previous_path, root, manifest_path):
     runtime = root / 'control'
     runtime.mkdir(mode=0o750)
     os.chown(runtime, 0, previous.plan['gid'])
-    current = dict(previous.plan, restart_argv=startup_arguments, runtime=str(runtime),
+    current = dict(previous.plan, argv=running_arguments, restart_argv=startup_arguments, runtime=str(runtime),
                    files={**previous.plan['files'], str(dropin): hashlib.sha256(content).hexdigest()},
                    sources={**previous.plan['sources'], **staged})
     save(root / 'transition.json', current)

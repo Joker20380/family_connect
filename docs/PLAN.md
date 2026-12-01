@@ -2,29 +2,31 @@
 
 ## Current engineering priority / Текущий critical path
 
-**Single current NEXT — HA-02 production-shaped legacy application backend and remote-generation reconciliation qualification (continuation after7219aa53).**
-Bounded Linux investigation after74c4ec76 strengthens strict identity accounting (90 targeted PASS;
-480 wider PASS/52 existing skips); original44/45 cause UNKNOWN. Full Linux workflow remains a gate,
-not grounds to repeat historical workflows until green. This diagnostic is not a second NEXT.
-Read-only preparation/preflight component is implemented; the first transition and subsequent boots
-are NOT complete. Fresh qualified observer refuses OBSERVER_REMOTE_BINDING (NL1 process/challenge
-changed, consumed=null, CLOSED). Preserve it; no active-predecessor Resume/production repair is selected.
-Preparation component native28 PASS/0 skips locally and in exact648ae HA-native46688500710;
-existing362 also PASS/0 skips. Readiness/phase0 PASS; Linux46688500467 FAIL on existing desktop
-completion teardown FD44/45; render/build skipped. Original75cb native CI failure retained; no reruns.
-This is not a transition acceptance or an all-CI gate.
-The [impact packet](operators/owner-transition-packet.md) is NOT READY, with missing executable
-application/collector/notification integration, successor package/configuration, OS compatibility,
-management recovery and storage/retention contracts. [Evidence](releases/2026-12-01-owner-transition.md).
-Continue connecting accepted legacy support history and the actual remote NL1 mailbox to the guarded cold
-runtime without relaxing Initial. Prepare/read-only validate a concrete transition, qualify its
-new boundary on separate isolated data, and produce the production transition/impact packet.
-Dependencies: accepted27fa installation lifecycle below, qualified support Resume/replacement/
-mailbox-generation guards and cold boot interlock. Gate: source-bound new-boundary evidence and
-explicit packet blockers; a plan alone is not readiness. No production reboot/restart, AuthZ arm,
-authority transfer, barrier closure or NL1 generation change in this iteration. No new VM/cleanup
-is implied. Production transfer, common encrypted kit/custody/source-host-free restore, HA-02 and
-onboarding remain open. All earlier NEXTs below are historical, not concurrent assignments.
+**Single current NEXT — complete the root-installed legacy application boundary: dedicated staging,
+real automatic collectors and independent whole-application acceptance.**
+Continuation after74c4ec76 now has an executable selected `legacy-resume` backend and real native
+Resume/mailbox SSH qualification: genuine predecessor history, linked first transition, lost SSH
+replies, actual controller death, same-operation read-only repeat, restart refusal and modelled next
+boot selection. Local new-boundary29 PASS/0 skips includes5 native/SSH scenarios; source/regression89
+PASS. The native run uses clean process exits and an explicitly substituted cold-selection boundary,
+not a new kernel reboot or the root production rollover endpoint. Initial remains strict.
+Root installed application staging, timed root/system/user collector execution and the full independent
+PG/console/publisher/application reader are still NOT qualified for legacy. No successor production
+package exists. See [current result](releases/2026-12-01-legacy-application.md) and
+[NOT READY packet](operators/owner-transition-packet.md). Preserve source/package scope distinctions.
+Bounded production read-only diagnosis confirms NL1 OOM-kill/SIGKILL at11:58:34UTC, automatic restart1
+and start11:58:40; reason for memory growth and whole-VPN impact remain UNKNOWN. Current selected
+support link is CLOSED/uninvalidated/consumed=null; no recovery, generation transfer or restart.
+Strict FD identity diagnostics exposed delayed disposal of previous-test SQLite connections in new
+Linux46701664811; original648ae44/45 cause remains UNKNOWN. Full Linux remains a gate until the actual
+render/build/extracted-runtime stages pass. Separate phase046701664529 FIFO INITIAL_CONTROL_FILE
+failure is retained; no guard/deadline relaxation or workflow retries to obtain green.
+Dependencies: unchanged27fa DONE, accepted Resume/replacement/generation and cold interlock. Completion
+gate: exact successor source/package, actual root installed legacy scenario and independent application
+readback, mandatory CI and explicit production impact/recovery/storage prerequisites. No production
+reboot, service/Docker/containerd changes, arming, authority transfer, capture or NL1 generation effects.
+No new VM, cleanup, protected-target changes, retention GC or automatic HA-02/onboarding closure.
+All earlier NEXTs below are historical, not concurrent assignments.
 
 **Selected aftere8a1ad5b DONE: e595 cold archival + one full installed27fa5a68 scenario PASS.**
 Trusted verify/preflight/apply/preboot repeat → activation/all six phases/full independent reader →

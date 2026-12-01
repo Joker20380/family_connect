@@ -1,10 +1,13 @@
 # OWNER legacy → guarded runtime: decision packet, NOT READY
 
-Selected scope: HA-02 continuation after7219aa53; **no production window is requested**.
-Only the read-only preparation adapter is implemented/qualified in this checkpoint.
-The legacy application driver, first transition and subsequent-boot integration are NOT implemented.
+Selected scope: HA-02 continuation after74c4ec76; **no production window is requested**.
+The read-only preparation phase remains separate. An executable `legacy-resume` backend now links
+accepted Resume, cold retirement, remote generation, notification continuity and application readers.
+Native process/SSH qualification is partial: it does not establish root-installed whole-application
+acceptance. Dedicated legacy staging and real automatic collector integration remain open.
 A prepared proposal never authorizes a writer, mailbox generation, capture barrier or installation.
-See [source/evidence result](../releases/2026-12-01-owner-transition.md) and
+See [current source/evidence result](../releases/2026-12-01-legacy-application.md),
+[historical preparation result](../releases/2026-12-01-owner-transition.md) and
 [accepted production Resume procedure](support-boot-resume.md).
 
 ## Exact existing target and inputs
@@ -59,7 +62,7 @@ to replace production data with a synthetic store. Aliases belong to10001; publi
 bindings projection to0/979. Preserve these distinct owners, SQLite identities, PG identity and both
 native support mappings. Inactive174 stay unstarted and undeleted; MicroTrader is permanently excluded.
 
-## Delivered source and deliberately missing contract
+## Delivered source and remaining installed boundary
 
 `scripts/control_ha_owner_transition.py prepare` uses the qualified read-only observer, not Resume.
 It binds exact existing history/authority, live identity/key hash, record hashes, pending markers,
@@ -81,18 +84,23 @@ fresh NL1 refusal. No production-ready successor package or configuration hashes
 
 The reusable production engine is `control_ha_support_resume.prepare/Resume`, plus replacement,
 startup, witness and remote mailbox generation/rollover. Initial and all five intentional synthetic/
-empty-spool/quiescent-target restrictions remain unchanged. The application driver/readback/timers
-still use Initial. Simply substituting a legacy store or the real NL1 channel would bypass those
-contracts. Native production notifications also include blocked/known-public jobs, whereas the
-accepted application notifications contract is explicitly **undelivered synthetic**.
+empty-spool/quiescent-target restrictions remain unchanged. Application configuration explicitly
+selects `initial` (unchanged default) or `legacy-resume`. Legacy uses its own pinned configuration,
+immutable operation registry and exact source-witnessed notification contract, not synthetic job
+counts. `control/application_legacy.py` checks live preparation separately from cold retirement and
+selects the latest actually accepted Resume operation for a subsequent boot. Capture is not inherited.
+`scripts/control_ha_legacy_mailbox.py` preserves invalidation/drain/readback and generation order;
+`control/application_legacy_collect.py` publishes source witnesses through the mandatory capture gate.
+`control/application_installed_readback.py` requires selected legacy authority and current source
+cycles in addition to the existing complete application checks. Support-open alone is insufficient.
 
-Missing executable interface: an explicit legacy support backend for application phases, remote
-generation preparation/reclosure/readback, source-witnessed notification evolution, exact host
-collector integration and a corresponding independent application reader. The adapter exposes no
-`apply`, `stage`, `admit`, stop, restart, generation or authority command. This is a deliberate
-incomplete implementation boundary, not a permissive flag awaiting an operator's value.
+Dedicated root legacy staging is not delivered: the Initial installer explicitly refuses legacy
+with `INSTALLED_LEGACY_DEDICATED_STAGE_REQUIRED`. Source hooks and native SSH tests are not evidence
+that real root/system/user collectors or the full console/publisher/PG reader have run. The root
+remote endpoint also needs its own installed qualification; the native fixture uses real restricted
+SSH and GenerationControl but a separate non-root fixture endpoint. No READY package is claimed.
 
-## Qualification boundary of this proposal
+## Historical preparation qualification (unchanged648ae scope)
 
 Exact component source is `648ae16a776b35760dd8700be19305a938f1e977`, not the installed27fa source.
 HA-native run46688500710 attempt1 verifies362 existing native tests and28 new preparation tests,
@@ -231,12 +239,59 @@ No production quiescence, firmware/boot, mount unlock, remote generation, applic
 controller replacement, full automatic-cycle or recovery-access interval has been measured here.
 Therefore this packet has no justified production interruption duration or RTO claim.
 
+## Current executable boundary and future command interface
+
+Private native evidence is in
+`/mnt/data/fc-lab-storage-20261129/results/legacy-backend-after74c4ec76/`.
+The new matrix covers actual support/mailbox processes, genuine Handoff/Resume history, existing
+message/job/cursor state, lost SSH replies, controller exit and same-operation repeat. Positive
+retirement tests use genuine clean exit plus an explicitly modelled cold selection; **no new kernel
+reboot or production acceptance**. The report distinguishes each PASS/FAIL/NOT_RUN.
+
+These are executable source interfaces for an independently reviewed future installed target, not
+commands to execute on current OWNER. Configuration/operation paths must come from its immutable
+packet; there is deliberately no fabricated production successor hash or automatic path selection:
+
+```sh
+: "${SUCCESSOR_PYTHON:?qualified successor interpreter}"
+: "${SUCCESSOR_SOURCE:?verified successor source root}"
+: "${LEGACY_CONFIG:?private pinned fc-legacy-application-v1 configuration}"
+: "${COLD_OPERATION:?selected qualified cold operation}"
+"$SUCCESSOR_PYTHON" -I -B "$SUCCESSOR_SOURCE/control/application_legacy.py" --configuration "$LEGACY_CONFIG" preflight
+```
+
+Only after a separately approved cold boundary, mount/credential recovery and proof of retirement:
+
+```sh
+"$SUCCESSOR_PYTHON" -I -B "$SUCCESSOR_SOURCE/control/application_legacy.py" --configuration "$LEGACY_CONFIG" --operation "$COLD_OPERATION" retirement
+"$SUCCESSOR_PYTHON" -I -B "$SUCCESSOR_SOURCE/control/application_legacy.py" --configuration "$LEGACY_CONFIG" --operation "$COLD_OPERATION" apply
+"$SUCCESSOR_PYTHON" -I -B "$SUCCESSOR_SOURCE/control/application_legacy.py" --configuration "$LEGACY_CONFIG" --operation "$COLD_OPERATION" observe
+```
+
+`observe` is authenticated support readback, not whole-application acceptance. Full admission still
+requires the installed application coordinator and independent application reader with automatic
+cycles. Their root installation commands cannot yet be supplied honestly: dedicated staging is open.
+After lost controller/SSH response, preserve the same operation/configuration and inspect durable
+registry, Resume and remote generation results. A complete repeat only observes; an incomplete one
+reconciles that same operation. Partial preparation or unproved effect fails UNKNOWN, not permission
+to create a replacement operation. Do not edit consumed/ticket/history, repeat an old opening request,
+inherit capture or restore an older business snapshot. Following cold/generation effects the old
+writer cannot simply be restarted. Failed application startup requires independent management
+access; this remains a prerequisite, not something the support reader can repair.
+
+Fresh read-only NL1 journal establishes OOM-kill/SIGKILL11:58:34UTC, automatic restart1 and
+start11:58:40UTC. Current source/unit pins match; same generation/manifest but new process/challenge,
+consumed=null/CLOSED, no current-manifest reclosure seal and invalidated=false. This explains the
+observed process replacement, not the cause of memory growth. Selected support admission is closed;
+whole VPN failure is not established. The zero-message spool count is not proof of prior delivery.
+No production recovery occurred. Current normal preflight refuses OBSERVER_REMOTE_BINDING.
+
 ## Decision gate
 
-NOT READY: Linux mandatory CI is not green; live accepted remote binding is currently not established;
-legacy application/collector/
-notification integration and its independent reader are missing; no executable OWNER transition
-package/production target hashes; OS conflict; unqualified management recovery; unbudgeted new
-runtime/staging/retention. Native preparation tests are not first-transition or ordinary-boot tests.
+NOT READY: full mandatory CI remains tracked separately from Linux candidate packaging; original
+failures are retained. Live accepted remote binding is not established; root installed legacy staging,
+real automatic collectors and independent whole-application acceptance remain unqualified. No complete
+successor package/production target hashes; OS profile conflict; unqualified management recovery;
+unbudgeted new runtime/staging/retention. Native process/SSH tests do not establish an ordinary boot.
 Keep27fa isolated lifecycle DONE, Initial strict, historical UNKNOWN and immutable receipts intact.
 HA-02, common encrypted kit, independent custody, source-host-free restore and onboarding stay open.

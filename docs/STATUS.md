@@ -1,15 +1,29 @@
 # Текущее состояние / Current state
 
-**1 December after74c4ec76 — bounded Linux FD diagnosis; backend implementation in progress.**
+**1 December after74c4ec76 — executable legacy Resume backend; application qualification PARTIAL.**
+Explicit legacy selection now connects cold retirement, accepted Resume and remote reclosure/generation
+to application support/normal/readback paths without changing Initial. Native loopback SSH matrix5
+PASS uses real support/mailbox processes, genuine history/jobs, lost remote replies, actual controller
+exit, same-operation repeat and next-operation selection under a modelled boot. New-boundary total29
+PASS/0 skips; relevant source/regression89 PASS. No actual cold reboot, root-installed application or
+automatic root/system/user collector acceptance is claimed. [Exact scope and evidence](releases/2026-12-01-legacy-application.md).
+Production diagnosis only: NL1 OOM-kill/SIGKILL11:58:34UTC → restart1 → start11:58:40, fresh challenge
+and consumed=null/CLOSED; selected support admissions remain refused, not a proven whole-VPN outage.
+No production recovery or mutation. Linux strict identities expose prior-fixture SQLite lifetime
+defects in new46701664811; original44/45 remains UNKNOWN. Full Linux and separate phase0 FIFO gate
+are still tracked, not all-CI PASS. Installed27fa remains DONE; packet NOT READY, production/HA-02/
+kit/custody/source-host-free restore/onboarding remain open. One NEXT: root-installed legacy boundary.
+
+**Historical intermediate result,1 December after74c4ec76 — bounded Linux FD diagnosis.**
 Original46688500467 artifacts preserved; historical44/45 cause remains UNKNOWN (no FD identities).
 Addressed accounting blind spot with strict FD number/target/device/inode/mode and thread identity
 equality, not a tolerance or lifecycle workaround. Four guard regressions added; targeted context90
 PASS, wider desktop prefix480 PASS/52 pre-existing system/root skips on Python3.14.4. Trace confirms
 operation/admission/watcher completion before the resource check in the reproduced case. This does
 not explain the original CI failure. Full Linux/render/build/extracted-runtime gate remains pending.
-Installed27fa remains DONE; no production transition. Main NEXT remains the executable legacy backend.
+Installed27fa remains DONE; no production transition. Its then-selected backend work is reported above.
 
-**1 December after7219aa53 — OWNER transition preparation PARTIAL; production packet NOT READY.**
+**Historical preparation-only result,1 December after7219aa53 — packet NOT READY.**
 New read-only adapter binds accepted legacy history/authority, source/target/package/mappings,
 remote mailbox and continuity floors without invoking Resume or granting authority. First-transition
 and subsequent-boot application integration remain unimplemented; Initial restrictions unchanged.
