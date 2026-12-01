@@ -1,5 +1,12 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+Continuation after7219aa53 selects a separate OWNER transition adapter/impact packet, not another
+27fa installation run. On1December the separate installation-acceptance.json was independently
+rehashed to1460ad7d0c2dba7b55ad24a5e218842d254d35b1990a7700e72f77146010fd62. The e595 archival
+and selected installation are DONE; earlier allocation/archive blockers below are historical.
+The immutable contents receipt remains installation_qualified=false. Pending fresh/expired branches
+retain only their exact component acceptance; the real ordinary reboot took the already-applied branch.
+
 ## 1 December aftere8a1ad5b — full27fa5a68 installed lifecycle accepted
 
 No source or package change and no accepted CI rerun. Tested/package source remains

@@ -2,6 +2,17 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Single current NEXT — HA-02 FC-only OWNER transition adapter (selected after7219aa53).**
+Connect accepted legacy support history and the actual remote NL1 mailbox to the guarded cold
+runtime without relaxing Initial. Prepare/read-only validate a concrete transition, qualify its
+new boundary on separate isolated data, and produce the production transition/impact packet.
+Dependencies: accepted27fa installation lifecycle below, qualified support Resume/replacement/
+mailbox-generation guards and cold boot interlock. Gate: source-bound new-boundary evidence and
+explicit packet blockers; a plan alone is not readiness. No production reboot/restart, AuthZ arm,
+authority transfer, barrier closure or NL1 generation change in this iteration. No new VM/cleanup
+is implied. Production transfer, common encrypted kit/custody/source-host-free restore, HA-02 and
+onboarding remain open. All earlier NEXTs below are historical, not concurrent assignments.
+
 **Selected aftere8a1ad5b DONE: e595 cold archival + one full installed27fa5a68 scenario PASS.**
 Trusted verify/preflight/apply/preboot repeat → activation/all six phases/full independent reader →
 same-boot installer repeat/full reader → actual ordinary reboot/full independent reader all accepted.
@@ -17,7 +28,9 @@ is short4939980800; no further allocation/cleanup is selected. Production read-o
 Remaining HA-02/production transfer/fleet custody/source-host-free restore/onboarding require their own
 selected work and acceptance. Do not reinterpret this isolated lifecycle PASS as those broader results.
 
-**Selected after2024d72b: source/native/package DONE; installation BLOCKED before allocation.**
+### Historical pre-installation checkpoint — archival and installation subsequently completed
+
+**Historical after2024d72b: source/native/package DONE; then installation BLOCKED before allocation.**
 Source27fa5a68 implements explicit FIFO automatic/observer admission without changing manual mutation
 fail-fast, rollback floors, live refresh, timer cadence or caller deadlines. Initial46596437013:269 PASS,
 0 skips, all9 jobs; six real joint intersections plus original-entrypoint refusal and exact terminal-budget
@@ -26,7 +39,7 @@ from4698cc59 only with exact runtime/tests/workflow equivalence. Prior failures 
 One independent verified package manifest36caf274/27fa5a68 is prepared, installation_qualified=false.
 No new VM has been allocated. Do not reopen observer/recorder work absent a new demonstrated defect.
 
-**Single NEXT prerequisite:** local privileged live-consumer census for the explicitly authorized e595
+**Historical prerequisite (completed in the accepted27fa lifecycle above):** local privileged live-consumer census for the explicitly authorized e595
 leaf. Exact leaf/backing/hash/metadata/known-child checks and763280878-byte stream measurement pass;
 root placement fits2GiB+64MiB reserve. No archive file or unlink has occurred because sudo access was
 not obtained. Preserve the full6f target and every other protected object. Then finish that one archive

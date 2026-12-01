@@ -1,5 +1,12 @@
 # Текущее состояние / Current state
 
+**1 December after7219aa53 — OWNER transition adapter preparation selected; production unchanged.**
+The isolated27fa installed lifecycle remains DONE. Its separate installation acceptance was rehashed
+as1460ad7d0c2dba7b55ad24a5e218842d254d35b1990a7700e72f77146010fd62; no immutable receipt changed.
+Current work is the separate legacy support/remote NL1 → guarded runtime adapter and impact packet,
+not another installation acceptance, production cutover or common fleet capture. Main remains at
+da94566acb770dc758a1e057f02bfef784585a75; work continues on the existing feature branch.
+
 **1 December aftere8a1ad5b — full isolated installed27fa5a68 scenario PASS.**
 Unchanged source27fa5a682aa1cad3680a06cec1d4427907582521/package manifest36caf274: trusted verify,
 existing-input/service preflight, apply/preboot repeat, six activation phases, independent reader,
@@ -27,7 +34,7 @@ and login GET200 pass. Full6f leaf and58 retained records rehash unchanged; main
 **Selected task DONE.** HA-02, production transfer, fleet kit/custody/source-host-free restore and VPS
 onboarding remain separate gates; no automatic continuation to those tasks.
 
-**1 December after2024d72b — admission/source/package qualified; installed scenario BLOCKED before allocation.**
+**Historical1 December after2024d72b — admission/source/package qualified; then installed scenario BLOCKED before allocation (resolved above).**
 Source27fa5a682aa1cad3680a06cec1d4427907582521 adds explicit FIFO admission for automatic collectors
 and each observer source section. Order is admission→registry→source for collectors, admission→source
 for observers; direct/manual mutation keeps serialized EX|NB fail-fast. No admission/source lock spans
