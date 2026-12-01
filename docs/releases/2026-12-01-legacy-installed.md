@@ -66,6 +66,117 @@ to POSIX symlink mode0777. Corrected only symlink handling: root ownership and i
 target remain mandatory; writable directories/files and escaping links still refuse. This is a new
 source correction, not a PASS for either refused package. Internal/escaping-link root regression added.
 
-Production packet still requires actual root sequence evidence, exact successor closure, independently
-qualified management recovery, host-profile qualification and bounded storage/retention. No implicit GC,
-HA-02, kit, custody, source-host-free restore or onboarding completion.
+## Root result at e5e574e5 — supersedes pending rows, not refused operations
+
+Source `e5e574e5e25d561b0fecddf82a036631b283202b`; complete dedicated candidate manifest
+`801cb6b28c31ca1301dd67e1181b2faccf7e73c64879b07fb1f4b6bded9dc715`.
+The verified persistent package is `package-e5e574e5` under the evidence directory above; the additional
+663579934 logical bytes passed its own destination budget with1GiB reserve before copy. Its new
+contents receipt still says `installation_qualified=false`. Source/dependencies are root-owned outside
+the checkout; delivered source hashes, dependency closure and original capsule are retained.
+
+| Boundary | Implemented / actually executed | Result and precise scope |
+| --- | --- | --- |
+| Dedicated closure delivery / repeat | `fc_legacy_stage.py deliver`, actual root guest, strict umask0077 | PASS at e5/801cb6b2; same immutable intent/completion and bytes; no arming |
+| Modes / target UID | Real delivered interpreter/archive/source access under service UID999/GID986; internal/escaping-link checks | PASS; not a claim about production997/980 access |
+| Application declaration / units staging | Separate `declare`, `preflight`, `stage` source paths exist | NOT_RUN with whole existing-input application; dedicated arming wiring still open; Initial refusal unchanged |
+| Broken before first preparation | Genuine accepted Handoff→Resume history; actual mailbox restart before Recovery.prepare | Root PASS; original OBSERVER_REMOTE_BINDING retained as RECOVERY_REQUIRED, no authority/open from preparation |
+| Real root endpoint | Delivered `control_ha_legacy_mailbox.py`, actual restricted SSH, root/system units and service UID | PASS; actual GenerationControl, rollover.prepare/activate, invalidation/drain/seal/readback; no fixture endpoint substitution |
+| Live predecessor / foreign inputs | `apply` while accepted writer lives; actual SSH source/initial/lineage/manifest negatives | PASS refusals; no admission from CLOSED alone; native component also covers changed durable bindings/UNKNOWN |
+| Effect reply loss / replacement | SSH wrapper exits75 after real rollover and after real Resume response; caller processes exit with RECOVERY_TRANSPORT_UNKNOWN | Two new controllers reconcile the actual effects; neither lost reply is presented as an initial successful response |
+| Independent support reader / repeat | Normal authenticated observer, exact remote ticket/consumed, semantic snapshot and old/new receipt hashes | PASS, no new advance/open/authority/job identity or changed history on completed repeat |
+| Automatic collectors / notification evolution | Existing source-witnessed backend is unchanged | Installed integration NOT_RUN; root data includes a real message, cursor and blocked job, not all production notification states |
+| Full independent application reader | PG identity, console/auth/pages, publisher readiness, networks/loopback and timers required together | NOT_RUN; support-only success is explicitly insufficient |
+| First cold transition / same-boot application repeat / ordinary boot | Strict Legacy.retired/BOOT_CHANGED unchanged | NOT_RUN; guest boots initialize the component lab only, mailbox restart is a process restart |
+| Production support recovery | Concrete separate executable packet | NOT_RUN / NOT READY; effective b7 integration, exact installed input/resource/management receipts missing |
+
+The real root sequence uses the accepted non-b7 laboratory baseline. It does not silently waive
+production's mandatory `owner-collectors-b7f4cbd2` gate. Native/process acceptance remains separately
+source-bound; its modelled cold selection is not relabelled as a kernel-boot proof.
+
+### Preserved root attempts and forward reconciliation
+
+1. Delivery a5 refuses retained tar uid1000 before intent. Delivery86 refuses symlink0777 incorrectly
+   treated as regular-file write permission. Both exact packages/logs remain refused; e5 fixes the
+   checker and uses a new package. Contract-file extraction is included in e5, not backfilled into a5.
+2. Root endpoint setup1 pins every delivered file into control JSON, producing79865 bytes against the
+   unchanged16384 reader limit: CONTROL_READ_CHANGED. The full package closure remains separate from
+   the bounded control source table; no reader-size guard was raised.
+3. Setup2's external60s harness returns WAITING_OLD_EXIT while the accepted protocol still has its
+   original360s deadline. One replacement controller observes the later state within that deadline,
+   but the manually started/unreferenced unit has lost the required systemd exit identity and ends
+   MANUAL_RECONCILIATION_REQUIRED / CANDIDATE_NOT_LIVE. The operation stays refused. No RNS worker
+   interval, cleanup deadline or retirement proof was relaxed.
+4. Fresh setup3 uses an enabled system support unit and the actual accepted Handoff supervisor.
+   WAITING_OLD_EXIT is followed by legitimate HANDOFF_OPEN_CAPTURE_DENIED before the existing deadline.
+   A genuine accepted Resume then supplies nonempty history; its mailbox is restarted before the first
+   recovery preparation. Root recovery passes the subsequent clean retirement and real remote sequence.
+   These controlled setups do not explain historical production OOM or memory growth.
+
+Private `root-case3-retained.tar.gz` SHA256
+`77931c03662af47e2f956875a0dba65871699620e0e3def0768bf440c7914b89` contains actual plans, receipts,
+bounded test programs, complete relevant service journal and final unit metadata. `root3-result.json`,
+`root3-independent-repeat.log`, `root3-replacement1-lost-resume.log`,
+`root3-replacement2-reconcile.log` and the original attempt logs distinguish each observation.
+No secret or message body is copied into Git/CI. All three owned guests are normally stopped;
+disks/failed operations remain retained. Only this iteration's loopback sshd/authorization is retired.
+
+### Capacity, package and unresolved installed boundary
+
+The selected new full installed scenario requires5GiB retained VM reservation +2GiB runtime/staging
+growth +1GiB ancillary/evidence =8589934592 bytes. Fresh20:37:41UTC check: chosen/tmp3586527232 free,
+short5003407360; LinuxData2730057728, short5859876864; root2482774016, short6107160576.
+`full-installed-capacity-after-root3.json` records FAIL, not permission to shrink a reservation.
+The smaller2GiB root/systemd/SSH component had its own preceding capacity PASS and ran successfully.
+It did not load the complete Docker/PG/console/publisher application or simulate its storage needs.
+Protected27fa/6f, backing chains, receipts, failed labs and reservations are untouched; no cleanup,
+disk archival or retention GC is bundled with the next step. current+one-prior remains a proposal.
+
+Available delivery commands for a separately declared laboratory target (not production commands):
+
+```sh
+/opt/basic-python/bin/python /opt/fc-legacy-payload/reader/fc_legacy_stage.py verify-delivery \
+  --expected-manifest 801cb6b28c31ca1301dd67e1181b2faccf7e73c64879b07fb1f4b6bded9dc715
+/opt/basic-python/bin/python /opt/fc-legacy-payload/reader/fc_legacy_stage.py deliver \
+  --expected-manifest 801cb6b28c31ca1301dd67e1181b2faccf7e73c64879b07fb1f4b6bded9dc715
+```
+
+Use the delivered `/opt/fc-legacy-source/scripts/fc_legacy_stage.py` for `declare`, `preflight`, `stage`
+with explicit `--contract`, `--inputs`, `--manifest`. These validate actual persisted mappings and
+the declaration/preparation pins, never seed/recreate business data. They do not currently implement
+the dedicated arming step; copying prepared files is not authority to start the application. This is
+an explicit remaining source/integration gate as well as a capacity gate, not a claim that capacity
+alone explains the missing full reader. Future activation must retain the actual cold interlock and
+independent application acceptance; do not route legacy through Initial installer.
+
+### Changed-source CI and scoped reuse
+
+- HA-native46732452233 at0e05d13e: SUCCESS362 native +28 preparation +36 legacy,0 skips.
+  ZIP SHA4873a3b0b16413eae270fd3d5e753d6f2e9fb7f441a740613bc577913cb23885;
+ 336 exact inputs unchanged0e→e5, mapSHA8c99dc3fcf15755b147eecec6d8f5727454e4a26a7f8ccd72ee877f59bee969b.
+- Phase046734243622 at e5: both jobs SUCCESS. Standard10433 PASS/1024 skips/724 deselected,
+  root258, snapshot98, native210 PASS/158 skips; coverage receipt PASS, no failures/errors.
+  Actual Cargo, Docker build, provision, failover, auth, offline, revocation and cleanup all SUCCESS.
+  Full artifact SHA891dab0d26ce93363ec530121ca031123dc76fe7cd214170a34a0d231f7567b8;
+  failover artifact SHA1e092f35ceeb17f3840852077960efa94e53a70d027e82b5b0a4e838f43035cc.
+- Readiness46734243721 e5 SUCCESS. Full Linux46734243613 is still pending; no all-CI claim yet.
+- Initial33 run46719877506 remains PASS271/0 skips:193 selected unchanged inputs,
+  mapSHA6ff4a0458ff8fb633bb96e447f9147199150954704175c16b2963dc02c635d2e.
+  Publisherdae5 run46710236830 retains its original PASS:25 unchanged inputs,
+  mapSHA98363e3af195c8869338402cba758e386680715bcf1e601f87c9f896949873df.
+  These components were NOT_RUN at e5; exact input tables are in `component-reuse-e5.json`.
+  Scope is their unchanged selected paths, not new legacy root/full application acceptance.
+
+## Operational decision
+
+The [support-only packet](../operators/support-only-recovery-packet.md) now has an executable,
+root-qualified clean-exit recovery path separate from Docker cold transition. It remains NOT READY
+for a working window until effective b7 interaction and actual production input/delivery/access/
+resource receipts are complete. No production recovery, stop, generation change or Resume ran.
+Last qualified observation remains local accepted authority/history preserved and remote support
+admission CLOSED/consumed=null/uninvalidated following the proven OOM/restart. OOM evidence and
+UNKNOWN memory growth/host pressure remain; limits unchanged, no leak fix or whole-VPN outage claim.
+General host-profile26.04 versus pinned26.04.1 mismatch, independent management, production storage/
+retention, full successor package and whole installed boot acceptance remain explicit gates.
+No isolated duration is a production downtime/RTO.27fa installed lifecycle remains DONE; production
+transition, HA-02, encrypted kit, custody, source-host-free restore and onboarding stay open.

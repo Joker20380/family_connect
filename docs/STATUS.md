@@ -1,21 +1,28 @@
 # Текущее состояние / Current state
 
-**1 December after05a85b39 — installed legacy boundary IN PROGRESS, not accepted.**
-Separate recovery-required entry and support-only clean-exit executor are implemented; the first
-real user-process/loopback-SSH broken-before-preparation case passes, including two lost replies
-and no repeated open. Root endpoint is not attributed to this fixture. Dedicated closure delivery
-and non-arming unit staging are implemented as a checkpoint; root integration and full reader remain
-pending. [Current iteration](releases/2026-12-01-legacy-installed.md).
-Dedicated package kind now binds its own staging reader/destinations;36 package/installer subset
-checks PASS,1 isolated-root component skip. This is not a full package or application acceptance.
-Expanded native recovery/observer/preparation/Resume context52 PASS, including actual controller
-death and lost signal/SSH replies. Root delivery first refuses operator tar ownership; preserved.
-Dedicated extraction now also includes both immutable support runtime contracts (37 subset PASS).
-Second root preflight identifies symlink-mode handling defect; corrected without weakening owner,
-regular-file modes or internal-target checks. Refused packages and logs remain immutable.
-Production support admission remains CLOSED after the observed OOM/restart; no production mutation.
-Previous accepted Linux/Initial/phase0/readiness and27fa DONE retain their exact source scopes;
-changed-source mandatory gates are pending. One NEXT remains the root-installed legacy boundary.
+**1 December after05a85b39 — root support recovery PASS; installed whole application PARTIAL.**
+Sourcee5e574e5 / dedicated manifest801cb6b2: real root-owned closure delivery and repeat PASS under
+umask0077, including service-UID read/execute and internal/escaping-link checks. The delivered root
+endpoint passes actual system-service/SSH broken-before-preparation → CLEAN_UNIT_EXIT → real
+reclosure/drain/rollover → Resume → independent authenticated readback. Two deliberately lost remote
+effect replies require two new controllers; completed repeat preserves authority/generation/history/jobs.
+Foreign source/initial/lineage/manifest refusals remain closed. This is a separate root component result,
+not the earlier user fixture, a b7 collector acceptance or a legacy cold/ordinary-boot acceptance.
+[Exact matrix, original refusals and evidence](releases/2026-12-01-legacy-installed.md).
+Native context52 PASS; package/installer subset37 PASS/1 explicit root skip. HA-native46732452233
+PASS362+28+36/0 skips at0e05d13e, exactly scoped reuse336 unchanged inputs at e5. Phase046734243622
+and readiness46734243721 SUCCESS at e5; full Linux46734243613 still pending. Initial33/publisherdae5
+retain checked unchanged-component scopes, not new runs. Original44/45 UNKNOWN is not reopened.
+Full installed allocation FAIL:8589934592 required versus3586527232 available on chosen/tmp,
+short5003407360. Protected27fa/6f, retained failed labs and reservations are untouched. All owned labs
+are stopped, records retained. Dedicated application declaration/unit staging is source-implemented,
+not root-qualified; dedicated arming, automatic collectors and the full independent reader remain open.
+Support-only [recovery packet](operators/support-only-recovery-packet.md) is executable and checkable,
+but NOT READY for production: effective b7 collector interaction, exact production endpoint/delivery,
+management and resource receipts remain. Last verified working support admission stays CLOSED after
+OOM/restart; no production mutation, memory-limit change or leak-fix claim.27fa installed remains DONE.
+One NEXT: qualify staged/armed legacy application with automatic collectors/full reader on a funded
+separate target, then actual cold/ordinary boot. HA-02, kit/custody/restore/onboarding stay open.
 
 **1 December after74c4ec76 — executable legacy Resume backend; application qualification PARTIAL.**
 Runtime76bcb284, corrected Initial fixtures33ced2a3, both pushed and remote-verified. HA-native46712493501

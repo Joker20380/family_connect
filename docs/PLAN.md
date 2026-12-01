@@ -2,17 +2,23 @@
 
 ## Current engineering priority / Текущий critical path
 
-**Single current NEXT — complete the root-installed legacy application boundary: dedicated staging,
-real automatic collectors and independent whole-application acceptance.**
-Current continuation from05a85b39: separate already-broken recovery preparation and support-only
-CLEAN_UNIT_EXIT executor; dedicated offline-closure delivery and staged-but-not-armed units.
-Dedicated legacy package schema is separate from unchanged Initial installation metadata.
-Native recovery context52 PASS; root delivery refusal is retained and corrected delivery uses
-a fresh source/package binding, including the mandatory support runtime contract files.
-Root preflight symlink-mode correction requires a new package/operation; earlier refusals stay FAIL.
-This is executable source work, not installed acceptance. Finish root component qualification,
-then collectors/whole reader and applicable real boot scenario only with fresh capacity PASS.
-Keep production recovery separate and unexecuted. [Iteration matrix](releases/2026-12-01-legacy-installed.md).
+**Single current NEXT — qualify dedicated legacy application staging/arming with automatic collectors
+and the full independent reader on a capacity-funded separate target.**
+Continuation from05a85b39: e5e574e5/801cb6b2 root closure delivery/repeat and real root SSH endpoint
+support-only recovery PASS. Broken-before-preparation, actual clean system-unit exit, real rollover/
+invalidation/drain, lost generation/open replies, replacement controllers and immutable repeat are
+qualified separately from application/boot acceptance. Earlier root delivery and Handoff refusals
+are preserved, not repeated for PASS. Native52 PASS; HA-native0e PASS362+28+36, scoped reuse at e5.
+Phase0/readiness e5 SUCCESS; full Linux pending. Initial/publisher unchanged inputs verified.
+Dedicated declaration/unit staging is source-implemented but not installed-qualified; arming wiring,
+b7 automatic collectors and whole PG/console/publisher/support/network reader are still open.
+New full installed budget8589934592 fails chosen/tmp free3586527232 (short5003407360); the separately
+budgeted2GiB root endpoint lab did run and PASS. No blanket VM budget blocked that smaller work.
+Keep production recovery separate and unexecuted; [specific packet](operators/support-only-recovery-packet.md)
+still needs exact production delivery/resource/management and effective b7 integration evidence.
+After staging and applicable CI, require fresh capacity PASS for first actual cold transition → full
+reader → same-boot repeat → actual ordinary boot/full reader. Do not model away BOOT_CHANGED.
+[Iteration matrix](releases/2026-12-01-legacy-installed.md). No hidden cleanup/retention or new production permission.
 Continuation after74c4ec76 delivers an executable selected `legacy-resume` backend. Runtime76bcb284
 HA-native46712493501 PASS362+28+32/0 skips includes5 actual native/SSH cases: genuine predecessor
 history, first transition, lost replies, controller death, repeat, restart refusal and latest accepted
@@ -38,7 +44,8 @@ Dependencies: unchanged27fa DONE, accepted Resume/replacement/generation and col
 gate: exact successor source/package, actual root installed legacy scenario and independent application
 readback, mandatory CI and explicit production impact/recovery/storage prerequisites. No production
 reboot, service/Docker/containerd changes, arming, authority transfer, capture or NL1 generation effects.
-No new VM, cleanup, protected-target changes, retention GC or automatic HA-02/onboarding closure.
+No further full VM without fresh capacity, cleanup, protected-target changes, retention GC or automatic
+HA-02/onboarding closure is authorized by the queue itself.
 All earlier NEXTs below are historical, not concurrent assignments.
 
 **Selected aftere8a1ad5b DONE: e595 cold archival + one full installed27fa5a68 scenario PASS.**

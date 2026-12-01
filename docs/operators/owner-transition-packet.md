@@ -1,5 +1,11 @@
 # OWNER legacy → guarded runtime: decision packet, NOT READY
 
+After05a85b39: [dedicated root delivery/endpoint result](../releases/2026-12-01-legacy-installed.md)
+and [separate support-only recovery packet](support-only-recovery-packet.md). The root support-only
+sequence is now qualified; full legacy application staging/arming, automatic collectors and actual
+cold/ordinary boot remain unqualified. The older native scope below is historical, not the new root
+evidence. Sourcee5e574e5/package801cb6b2 is a verified laboratory candidate, not a production successor.
+
 Selected scope: HA-02 continuation after74c4ec76; **no production window is requested**.
 The read-only preparation phase remains separate. An executable `legacy-resume` backend now links
 accepted Resume, cold retirement, remote generation, notification continuity and application readers.

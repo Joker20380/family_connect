@@ -1,0 +1,186 @@
+# OWNER/NL1 support-only recovery packet — after05a85b39
+
+**CHECKABLE, NOT READY / NOT AUTHORIZED for production.** The actual root support-only sequence is
+qualified on the separate e5 lab; effective production b7 collector interaction and exact production
+delivery/management/resource receipts are not. This packet does not require
+completion of HA-02 or the Docker cold transition. It must not be used to call the completed panel01
+Resume again. Its executable path is `scripts/control_ha_support_recovery.py`, distinct from normal
+application preparation and from `Legacy.retired`/BOOT_CHANGED. No production recovery ran here.
+
+## Selected baseline and refusal
+
+Last accepted OWNER root, selected from installed entry/authority, not directory age:
+`/opt/family-connect-support/ha02-forward-20261127-panel01`.
+Plan SHA256 `5eb719fb02428ca0198e53e9d2777837920f66894ea8099cc333c1b99b7b50db`;
+accepted receipt `22ecf3da4ec96248f7a1170767ccbdbbfe5e721d68bab97dddbd91d48db162d6`;
+opening receipt `c74698874221ddebcc03e6f1061ae87a025f7b0a42bfbd0cffbac275632d78c6`;
+resume request `168bbf85e21cb71683427baa9a8211643f36a9a01cf59f399dc54310cee7c584`.
+Support archive621009b8 and business identity remain unchanged. The original plan's collector
+baseline192343eb remains historical; the effective selection is **owner-collectors-b7f4cbd2**.
+
+Current accepted channel locator: that root's `mailbox-channel.json`; remote control:
+`/opt/apps/family_connect/state-ha02/forward-support-20261127-panel01/control.json` on NL1.
+The December1 bounded diagnosis proves OOM/SIGKILL11:58:34UTC, restart1/start11:58:40, new
+process/challenge, consumed=null, CLOSED, invalidated=false, no reclosure seal. Normal observer
+refuses OBSERVER_REMOTE_BINDING. These are retained observations, not a new normal acceptance.
+Memory-growth cause/host-pressure cause remain UNKNOWN; CPU100% and768MiB limits are not changed.
+No proof of failure of the whole VPN follows from this support admission refusal.
+
+## Exact prospective inputs
+
+Candidate source `e5e574e5e25d561b0fecddf82a036631b283202b`, package manifest
+`801cb6b28c31ca1301dd67e1181b2faccf7e73c64879b07fb1f4b6bded9dc715`.
+Private source/package/evidence locators are recorded in
+`/mnt/data/fc-lab-storage-20261129/results/legacy-installed-after05a85b39` and
+`/mnt/data/fc-lab-storage-20261129/results/legacy-installed-after05a85b39/package-e5e574e5`.
+The retained copy was independently reverified; contents verification is not application qualification.
+The immutable27fa installation receipt is not changed or reused as successor acceptance.
+
+Prospective, currently **not deployed** paths:
+
+- OWNER verified source capsule: `/opt/family-connect-support/ha02-recovery-e5e574e5`.
+- NL1 equivalent capsule: `/opt/apps/family_connect/state-ha02/tools-recovery-e5e574e5`.
+- NL1 root endpoint configuration: `/opt/apps/family_connect/state-ha02/legacy-recovery-20261201/endpoint.json`.
+- OWNER endpoint channel: `/opt/family-connect-support/recovery-endpoint-20261201.json`.
+- Recovery preparation/stop ledger: `/opt/family-connect-support/ha02-recovery-required-20261201`.
+- New Resume root: `/opt/family-connect-support/ha02-forward-recovery-20261201`.
+- New service participant: `/var/lib/family-connect-support/ha02-forward-recovery-20261201`.
+
+Do not precreate the last three directories. Source capsules must be root-owned, exact-byte
+verified, outside the editable checkout; service-readable files/directories must have explicit
+0644/0755 delivery modes, not accidental umask0077 defaults. Do not copy rootless tar ownership.
+Private JSON/keys stay0600; mailbox service directories/selected files use existing service GID
+0750/0640. Full source/dependency closure is required; the endpoint's small bounded source table
+is not a substitute for that closure. Control JSON must fit its existing16384-byte reader bound.
+
+Endpoint configuration uses schema `fc-legacy-mailbox-v1`, `initial` equal to the exact remote
+control locator above, its actual verified SHA256, a new `legacy-` plus32-hex namespace, and the
+exact required delivered sources from `Endpoint.__init__`. No mutable checkout paths. The endpoint
+channel copies the accepted channel's host/interpreter/local_uid and strict SSH pins, replacing only
+entry with delivered `scripts/control_ha_legacy_mailbox.py` and plan with the new endpoint configuration.
+No ticket, challenge, manifest, authority, consumed record or accepted history is edited.
+Endpoint/configuration assembly and independent installed-byte verification remain a required
+pre-window delivery receipt; this document is not such a receipt.
+
+## Future commands — not executed on production
+
+Run only after exact packet approval and verified source/endpoint delivery. `PY` is read from the
+accepted plan's executable and independently verified against its retained executable hash; do not
+guess an interpreter or install/update the OS. Use normal local authentication, no sudoers exception.
+
+```sh
+TOOLS=/opt/family-connect-support/ha02-recovery-e5e574e5
+PREVIOUS=/opt/family-connect-support/ha02-forward-20261127-panel01
+RECOVERY=/opt/family-connect-support/ha02-recovery-required-20261201
+PY="$(python3 -c 'import json; print(json.load(open("/opt/family-connect-support/ha02-forward-20261127-panel01/plan.json"))["executable"])')"
+cd "$TOOLS"
+"$PY" -B -m scripts.control_ha_support_recovery prepare --root "$RECOVERY" \
+  --previous "$PREVIOUS" --channel "$PREVIOUS/mailbox-channel.json" \
+  --endpoint /opt/family-connect-support/recovery-endpoint-20261201.json \
+  --successor /opt/family-connect-support/ha02-forward-recovery-20261201 \
+  --participant /var/lib/family-connect-support/ha02-forward-recovery-20261201 \
+  --collector-baseline owner-collectors-b7f4cbd2
+"$PY" -B -m scripts.control_ha_support_recovery preflight --root "$RECOVERY"
+```
+
+Only RECOVERY_REQUIRED is expected. Preparation is private read-only observation of live support,
+history, authority, store anchors/floors and exact durable remote binding. It must retain the original
+normal refusal. Changed generation/identity/manifest/OWNER-plan, another process since preparation,
+unknown remote state, missing history or changed mappings refuse; no ignore flag or normal proposal.
+Do not call normal `owner_transition.prepare` or `resume.prepare` against live panel01.
+
+After the separately approved support interruption:
+
+```sh
+"$PY" -B -m scripts.control_ha_support_recovery stop --root "$RECOVERY"
+"$PY" -B -m scripts.control_ha_support_recovery apply --root "$RECOVERY"
+"$PY" -B -m scripts.control_ha_support_recovery observe --root "$RECOVERY"
+"$PY" -B -m scripts.control_ha_support_observe \
+  --root /opt/family-connect-support/ha02-forward-recovery-20261201 \
+  --mailbox-channel /opt/family-connect-support/ha02-forward-recovery-20261201/mailbox-channel.json \
+  --collector-baseline owner-collectors-b7f4cbd2
+```
+
+`stop` binds the accepted PID through pidfd, records intent and sends SIGTERM once; it never calls
+systemctl stop with a forced-kill fallback. It requires the accepted service's last PID/clean status,
+empty service/control cgroup and service-account census via existing CLEAN_UNIT_EXIT evidence.
+Absence of IPC or one PID census alone does not pass. It preserves UNKNOWN/pending marker groups.
+If the signal reply is lost, the replacement controller inspects actual absence; it does not resend
+the signal. Alive/unclean/unknown predecessor blocks `apply`; no generation request is sent.
+
+After clean retirement, `apply` creates a new Resume plan on the same store/key/runtime mappings.
+The actual root endpoint performs accepted rollover.prepare/activate: independent reclosure,
+durable invalidation seal, in-process drain/work0, guarded closed generation advance and independent
+readback. CLOSED alone cannot satisfy that sequence. Only then may Resume issue process-bound
+authority and admit the new support process; old request/ticket is not transplanted.
+
+Restoration requires independent authenticated IPC **and** exact new ticket/consumed request,
+OPEN_LOCAL_ONLY support fence, actual accepted successor history, unchanged identity/archive/store
+anchors, preserved jobs/payload/expiry/cursor/pins/revocations/floors/terminal states. The semantic
+check cannot silently bless unexplained notification evolution: an unaccounted source event refuses.
+No capture permission, business snapshot restore or full application acceptance is granted.
+
+## Failure/replacement controller procedure
+
+- Before stop intent: abandon only this unexecuted proposal; keep it and the original refusal.
+- After stop intent with a live writer: UNKNOWN; inspect existing intent/actual clean-exit proof.
+  No repeated signal, SIGKILL, altered deadline or forced old-process restart for PASS.
+- Partial new Resume directory without a valid plan: RECOVERY_PREPARATION_UNKNOWN, preserve it.
+  No regeneration over that directory. Diagnose and select a separate legitimate operation.
+- Lost SSH reply: retain the operation. `apply` reconciles the deterministic generation through the
+  endpoint's intent/advanced record and independent observation; no second advance/open.
+- After reclosure/invalidation: the old generation cannot simply be reopened. After new authority,
+  the old writer cannot be started from its old authority. Forward recovery only; no data rollback.
+- Completed `apply`: read-only verification of the actual successor; never completed Resume.run.
+- Startup/readback refusal after an effect: keep all terminal receipts; do not treat UNKNOWN as
+  permission to replay. Maintain local console/strict SSH access; inspect root-owned receipts and
+  service state before any separately approved next operation. No automatic Docker/VPN fallback.
+
+## Impact, prerequisites, resources and remaining gates
+
+Only support IPC/writer and the selected NL1 support link are interrupted. The mailbox process is
+not restarted by rollover; non-support clients are not deliberately stopped. Existing panel containers,
+PostgreSQL, publisher, host collectors, SSH, Docker/containerd, VPN clients and laptop user session
+are not restarted or reconfigured. Panel support features can be temporarily unavailable/stale;
+collectors retain their original cadence and may report admission refusal during recovery. This is
+not a claim that every external client is unaffected by every failure; observe the selected link.
+The last inventory177/3/174 remains scoped: no enrollment/deletion of174 inactive objects or MicroTrader.
+
+Keep the current mounted store/runtime and credentials references available; validate source/interpreter
+readability under support UID997/GID980 and mailbox UID996/GID982 before stopping. Keep recovery tools,
+source package, direct root/local management and strict SSH credentials accessible independently of
+application startup. No capture lease crosses operations. No safe/HA-key changes or new authentication policy.
+
+Unchanged executable limits: stop wait30s without forced kill, SSH response20s, native mailbox probe5s,
+rollover available-memory minimum256MiB and existing CPU100%/MemoryMax768MiB. These are refusal bounds,
+not an end-to-end outage promise. Native isolated timings31.15s/611.73s and historical410.113/303.233s
+are **not production RTO**. Real root support-only recovery passes on a non-b7 laboratory baseline;
+mandatory b7 collector interaction and live memory-growth risk remain separate qualification/operational
+gates. No memory leak is claimed fixed. The root run performs an actual mailbox process restart, not
+a cold Docker transition or ordinary-boot application acceptance; it proves no historical OOM cause.
+
+## Applied isolated qualification, not production authority
+
+`root3-result.json` in the private evidence directory binds sourcee5e574e5 and manifest801cb6b2.
+The installed endpoint is the delivered `scripts/control_ha_legacy_mailbox.py`, not the user fixture;
+real GenerationControl, rollover.prepare/activate, root/system units and service UID999 are used.
+The bounded root SSH transport drops a reply only **after** real generation advance and again after
+real Resume opening. Two new controllers recover by observation; repeat leaves old/new receipts,
+authority, generation, ticket/consumed and semantic message/job/cursor state unchanged. Four real
+SSH negatives reject changed initial/source pins, unrelated lineage and malformed OWNER binding.
+Live-predecessor `apply` refuses RECOVERY_STOP_REQUIRED before a remote effect. Preparation records
+RECOVERY_REQUIRED with the original OBSERVER_REMOTE_BINDING, never fabricated normal acceptance.
+
+Native recovery tests additionally cover changed durable identity/generation/manifest/OWNER-plan,
+UNKNOWN remote state, a lost signal reply and controller death. Those are source0e/e5 unchanged-input
+component proofs, not a claim that every negative was rerun on root. Root qualification retains the
+two earlier distinct failed setup operations; neither was repaired/replayed into PASS. Full automatic
+collectors, known-public/terminal notification evolution and independent application reader are not
+attributed to this blocked-job root recovery fixture.
+
+Support-only storage needs: exact delivered source closure, new immutable operation/source copies and
+private semantic anchor/evidence, plus business growth. Pre-window measurement on the actual OWNER/NL1
+filesystems and retained prior-operation references is still required; no number from the disposable VM
+is substituted. No current+one-prior GC exists. The general Docker transition additionally remains blocked
+by host-profile26.04 versus pinned26.04.1, management recovery, runtime retention/storage and full
+successor application/ordinary-boot acceptance. These do not redefine support-only recovery as all HA-02.

@@ -1,5 +1,8 @@
 # Documentation
 
+[Legacy installed boundary · 1 December after05a85b39: dedicated root closure and real root SSH support recovery PASS; automatic application/boot integration remains open](releases/2026-12-01-legacy-installed.md).
+[Specific OWNER/NL1 support-only recovery packet — checkable, not authorized or production-ready](operators/support-only-recovery-packet.md).
+
 [OWNER transition · 1 December: read-only preparation component; actual NL1 binding refusal retained, concrete impact packet NOT READY, no production transition](releases/2026-12-01-owner-transition.md).
 [OWNER transition/impact packet and missing executable contracts](operators/owner-transition-packet.md).
 
