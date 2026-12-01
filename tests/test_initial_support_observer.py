@@ -336,7 +336,7 @@ def route(application, existing, registry, tmp_path, monkeypatch):
 
 @pytest.mark.parametrize('change', ['refresh', 'epoch', 'selected', 'process', 'authority', 'source',
                                   'request', 'application-selected', 'boot'])
-def test_installed_route_five_locks_one_deadline_and_fresh_final_validation(route, monkeypatch, change):
+def test_installed_route_one_deadline_and_fresh_final_validation(route, monkeypatch, change):
     original = ProjectionObservation.locked
     calls = []
     complete = Path(route.plan['root'])/'complete.json'
@@ -371,7 +371,7 @@ def test_installed_route_five_locks_one_deadline_and_fresh_final_validation(rout
     @contextmanager
     def contested(observer, directory, stage):
         calls.append((stage, observer.deadline, time.monotonic()))
-        with holder(directory, mutate if len(calls) == 5 else None) as (channel, process):
+        with holder(directory, mutate if stage == 'application.support-final.after' else None) as (channel, process):
             with monkeypatch.context() as patch:
                 seen = release_on_contention(patch, channel)
                 with original(observer, directory, stage):
@@ -396,7 +396,7 @@ def test_installed_route_five_locks_one_deadline_and_fresh_final_validation(rout
         with pytest.raises(ValueError, match='^'+reason+'$'):
             route.reader.observe(route.contract, route.manifest, route.operation)
     assert [entry[0] for entry in calls] == ['application.support-initial.before',
-        'application.support-initial.after', 'application.feed',
+        'application.support-initial.after', 'application.feed.before', 'application.feed.after',
         'application.support-final.before', 'application.support-final.after']
     assert len({entry[1] for entry in calls}) == 1
     assert complete.read_bytes() == complete_bytes
@@ -407,7 +407,7 @@ def test_installed_route_five_locks_one_deadline_and_fresh_final_validation(rout
     assert list(route.source.base.rglob('feed-observation-*.json'))
     assert list(route.source.base.rglob('observation-*.json'))
     evidence = read(next(route.operation.glob('projection-observer-*.json')))
-    assert len(evidence['events']) == 5 and all(event['contention'] for event in evidence['events'])
+    assert len(evidence['events']) == 6 and all(event['contention'] for event in evidence['events'])
     assert all(event['holder'] is None for event in evidence['events'])
 
 
@@ -435,7 +435,7 @@ def test_feed_progress_while_waiting_then_repeat_without_duplicate_job(route, mo
 
     @contextmanager
     def contested(observer, directory, stage):
-        if stage == 'application.feed':
+        if stage == 'application.feed.after':
             with holder(directory, publish) as (channel, process):
                 with monkeypatch.context() as patch:
                     release_on_contention(patch,channel)
@@ -513,4 +513,4 @@ def test_failed_export_keeps_primary_refusal_and_bounded_safe_diagnostics(route,
     assert note.startswith('APPLICATION_READER_OBSERVATION_EXPORT_FAILED ')
     assert len(note) < 16384 and 'private diagnostic' not in note
     events = json.loads(note.split(' ', 1)[1])
-    assert len(events) == 3 and all(event['lock_identity'] for event in events)
+    assert len(events) == 4 and all(event['lock_identity'] for event in events)

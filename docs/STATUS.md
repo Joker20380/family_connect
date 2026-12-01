@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+**1 December afterc6ca4aaf — live-observation correction in qualification.** Four controlled
+fork/flock cases reproduce the original IPC→publication→active-validation refusal, including both
+support observations, normal and application.feed; exact pending before-state is asserted. This is
+not recovery of the historical rejected rows. The explicit observer path validates anchors, history,
+floors and live expiry before each IPC; IPC runs without the projection lock. A final locked sample
+either proves applied state or retries only an exact witnessed pending publication newer than the
+pre-IPC document. Same-witness IPC success without application refuses. Stable bindings are rechecked;
+one absolute deadline and mutation fail-fast remain. Native/CI qualification is pending; no successor
+package, archival unlink or new VM has passed its technical gates in this iteration yet.
+The original e595 activation PASS/repeat refusal and protected target remain unchanged.
+
 **1 December aftere0112c88 — floor/package qualified; activation PASS, same-boot repeat REFUSED.**
 Exact ciphertext-row rollback P2→P1 reproduced through start_admission in same-operation and modelled
 linked contexts: two regression tests fail on the original code because no refusal occurs. The narrow

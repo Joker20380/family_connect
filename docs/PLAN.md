@@ -2,6 +2,15 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Selected afterc6ca4aaf IN PROGRESS:** qualify the common witness-bound live observer in normal,
+support-initial/final and application.feed, including real automatic collector/worker barriers.
+Preserve e595 durable floors before every IPC, honest pending classification, immutable COMPLETE and
+the original deadline. Native/CI and one-package verification precede the authorized d5-only cold
+archive and, only after the fresh 8589934592-byte gate, one new installed activation/repeat/reboot.
+No historical operation is reopened; no broad cleanup or replacement of protected targets.
+
+### Prior checkpoint (retained evidence, not the current scope)
+
 **Selected aftere0112c88 ended at a concrete same-boot repeat blocker.** The completed-reconciliation
 rollback is reproduced and closed by durable target/source/history-bound floors before COMPLETE,
 including new operation/boot and rollover. Sourcee595a965: native49 reconciliation +133 core +4

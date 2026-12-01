@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [core, timer-kernel, timer-application, reconciliation]
+        suite: [core, timer-kernel, timer-application, reconciliation, live-observer]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -33,6 +33,7 @@ jobs:
           set -o pipefail
           case '${{ matrix.suite }}' in
             reconciliation) tests=(tests/test_initial_support_reconcile.py tests/test_initial_support_reconcile_system.py --maxfail=1) ;;
+            live-observer) tests=(tests/test_initial_support_live.py) ;;
             core) tests=(tests/test_initial_support.py tests/test_initial_support_projections.py tests/test_initial_support_system.py tests/test_initial_support_notifications.py tests/test_initial_support_application.py tests/test_initial_support_application_system.py tests/test_initial_support_observer.py) ;;
             timer-kernel) tests=(tests/test_initial_support_timers.py -k 'not test_native_exact_routes') ;;
             timer-application) tests=(tests/test_initial_support_timers.py -k test_native_exact_routes) ;;

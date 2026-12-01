@@ -1,5 +1,58 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+## 1 December afterc6ca4aaf — coherent live observation, qualification in progress
+
+The original implementation fails four barrier-controlled fork/flock regressions with
+INITIAL_PROJECTION_UNWITNESSED_CHANGE: support-initial, support-final, normal.support and application.feed.
+Each asserts that the real SupportOwner applied P1, IPC finished, a separate publishing process wrote
+witnessed P2, and the final lock sees exactly accepted_before, not applied P2. These are new controlled
+reproductions; historical e595 rejected rows and the exact historical holder remain unavailable.
+Private evidence: results/live-observer-afterc6ca4aaf/original-race.log.
+
+The opt-in application observer now uses a shared live protocol. Under the exclusive source lock it
+checks selected plan/request, boot/process/authority/ticket, original inputs, history/audit and durable
+floors before authenticated IPC. It releases that lock during IPC, then reacquires and validates a
+fresh snapshot. Only an exact legal pending state with a strictly newer witnessed publication permits
+another observation; no exception-name retry occurs. IPC success with the same unapplied witness
+refuses. Expiry is checked at real current time. Feed ingestion/progress remain separate strict checks.
+Historical publications/checkpoint prefixes cannot change across IPC; process and selected bindings
+are checked after the final locked work. Stable support/normal results are unchanged. Existing
+projection/feed observation receipts and floors remain permitted service effects; no direct observer
+business writer, dispatch, historical reconciliation or lifecycle effect is added.
+
+The original deadline spans every iteration and IPC (individual cap10s), with no source lock across
+IPC or the whole reader. Diagnostic storage retains the last16 events/states plus total acquisition
+count; lawful repeated progress is bounded by time, not an arbitrary number of lock acquisitions.
+Records include stage, monotonic/deadline, history/publication/floor digests and applied/pending/unknown,
+not decrypted records. Existing fail-fast mutation serialization is unchanged.
+
+Timer-kernel artifact15442379868 remains FAILURE (36 PASS/1 FAIL): it has no failure-time timeout
+invocation vector, only post-teardown data. Therefore the historic held InvocationID and precise
+transition cannot be reconstructed. The fixture started its55s budget before awaiting the next
+automatic invocation; OnUnitActiveSec20 is also shorter than TimeoutStartSec25, so a failed invocation
+can be replaced before polling. The revised fixture starts its terminal observation only once the
+specific next invocation has reached its barrier, and holds its real timeout in ExecStopPost until
+the same InvocationID/Result=timeout is observed. Cadence/TimeoutStartSec/runtime deadlines unchanged;
+separate original-deadline exhaustion tests remain. Failure-path vectors are exported in finally.
+
+Legacy HA artifact15443613238 retains360 PASS/2 FAIL. The first is Replacement.run's OLD_RUNTIME_CHANGED
+before install-intent crash injection, using old_binding/predecessor worker checks. The second fails
+the handoff preparation before resume reclosure assertions (MANUAL_RECONCILIATION_REQUIRED, not its
+expected HANDOFF_OPEN_CAPTURE_DENIED). Initial boot uses Initial.admit_boot/ApplicationSystem rather
+than Replacement.run/Resume/handoff, and the live observer does not call either failing branch.
+Shared low-level process/mailbox/capture primitives remain exercised by the required native initial
+matrix; neither legacy failure is explained or cleared by this dependency classification. HA-02 OPEN.
+
+Early local qualification retained one fixture failure: a deadline interrupted in-process RNS parsing,
+whose library catch converted it to TypeError. The deadline fixture now performs three legal advances
+then blocks on a pipe, avoiding signal injection inside its simulated worker. This is not a runtime
+deadline increase or a retry-to-green of unchanged code. Final local focused selection:135 PASS/13
+explicit root-only skips; final live selection (including added rollover):20 PASS/3 root-only skips.
+Native/CI/package/installed results pending. The new native matrix job covers exact normal/support-final/
+feed routes with an actual timer-triggered collector, stopped-at-barrier real worker, asserted pending
+store before final validation, then real IPC application. Unrelated Docker/PG/web remain fixture
+adapters; this is not full installation acceptance.
+
 ## 1 December aftere0112c88 — completed historical-effect floor correction
 
 Original regression executed against fd97dbac code: both same-operation and new modelled boot/plan

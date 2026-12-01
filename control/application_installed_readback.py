@@ -94,11 +94,9 @@ def _observe(contract_path, manifest_path, operation, start, deadline, observer)
         require(support is not None,'APPLICATION_READER_SUPPORT_MISSING')
         controller = Initial(driver.backend.registry,driver.backend)
         support_plan = controller.plan(driver.backend.selected_operation(driver.support))
-        with driver.backend.source(support_plan).locked(observer=observer, stage='application.feed') as source:
-            controller.selected(support_plan)
-            require(support_plan['boot'] == boot(), 'APPLICATION_BOOT_CHANGED')
-            current = driver.backend.store(driver.support,quiescent=False)
-            source.verify(current,source.current_file(),active=True)
+        request = read(Path(support_plan['root'])/'request.json')
+        with driver.backend.live_observation(support_plan, request, observer, 'application.feed') as (source, current, observed_support):
+            require(observed_support == support, 'APPLICATION_READER_SUPPORT_INTERVAL')
             require(source.feed_file() is not None,'APPLICATION_READER_FEED_MISSING')
             expected = source.normal(current,accepted=True)
             require(notifications.canonical(current['notifications'],now=time.time()) == expected,

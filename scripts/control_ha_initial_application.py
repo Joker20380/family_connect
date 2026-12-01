@@ -341,6 +341,16 @@ class ApplicationSystem(System):
     def source(self, plan):
         return ApplicationSource(self.registry,plan)
 
+    def live_observation(self, plan, request, observer, stage):
+        from scripts.control_ha_initial_live import observe
+        return observe(self, plan, request, observer, stage)
+
+    def observe(self, plan, request, *, observer=None, stage='support'):
+        if observer is None:
+            return super().observe(plan, request)
+        with self.live_observation(plan, request, observer, stage) as observed:
+            return observed[2]
+
     def business(self, plan, retained, current):
         self.source(plan).business(current)
         for name in ('records','projections','startup_inbox','notifications'):

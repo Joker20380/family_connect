@@ -18,17 +18,26 @@ class ProjectionObservation:
         require(type(deadline) in (float, int) and math.isfinite(deadline), 'INITIAL_OBSERVER_DEADLINE')
         self.deadline = deadline
         self.events = []
+        self.event_count = 0
+        self.states = []
+
+    def state(self, value):
+        self.states.append(dict(value, monotonic=time.monotonic(), deadline=self.deadline,
+                                remaining_seconds=max(0, self.deadline-time.monotonic())))
+        self.states[:] = self.states[-16:]
 
     def remaining(self):
         return remaining(self.deadline, 1, 'INITIAL_OBSERVER_LOCK_DEADLINE')
 
     @contextmanager
     def locked(self, directory, stage):
-        require(len(self.events) < 16 and re.fullmatch(r'[a-z.-]{1,80}', stage), 'INITIAL_OBSERVER_STAGE')
+        require(re.fullmatch(r'[a-z.-]{1,80}', stage), 'INITIAL_OBSERVER_STAGE')
         event = dict(stage=stage, started_monotonic=time.monotonic(), deadline=self.deadline,
                      remaining_seconds=max(0, self.deadline-time.monotonic()), contention=False,
                      lock_identity=None, holder=None, result='PENDING')
         self.events.append(event)
+        self.event_count += 1
+        self.events[:] = self.events[-16:]
         descriptor = None
         try:
             with bounded(self.deadline, 'INITIAL_OBSERVER_LOCK_DEADLINE'):
@@ -80,4 +89,4 @@ class ProjectionObservation:
     def persist(self, operation):
         save(Path(operation)/('projection-observer-'+uuid.uuid4().hex+'.json'),
              dict(schema='fc-projection-observer-v1', observer_pid=os.getpid(),
-                  deadline=self.deadline, events=self.events))
+                  deadline=self.deadline, events=self.events, event_count=self.event_count, states=self.states))

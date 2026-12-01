@@ -335,6 +335,18 @@ def kernel_pairs():
         ' if action==b"signal": os.kill(os.getpid(),signal.SIGTERM)\n'
         ' sys.exit(0 if action==b"complete" else 7)\n')
     script.chmod(0o644)
+    stop_script = root/'stopped.py'
+    stop_script.write_text('import os,socket,sys\n'
+        'if os.environ.get("SERVICE_RESULT")=="timeout":\n'
+        ' with socket.socket(socket.AF_UNIX) as channel:\n'
+        '  channel.connect(sys.argv[1])\n'
+        '  channel.sendall(os.environ["INVOCATION_ID"].encode())\n'
+        '  channel.recv(32)\n')
+    stop_script.chmod(0o644)
+    stopped = socket.socket(socket.AF_UNIX)
+    stopped.bind(str(root/'stopped'))
+    (root/'stopped').chmod(0o666)
+    stopped.listen(2)
     barrier = socket.socket(socket.AF_UNIX)
     barrier.bind(str(root/'barrier'))
     (root/'barrier').chmod(0o666)
@@ -346,7 +358,8 @@ def kernel_pairs():
     for index, name in enumerate(names):
         service = ('[Service]\nType=oneshot\nUser=fc-initial-test\nGroup=fc-initial-test\n'
             'UMask=0077\nProtectSystem=strict\nProtectHome=yes\nPrivateTmp=yes\nNoNewPrivileges=yes\n'
-            'TimeoutStartSec=25\nExecStart=/usr/bin/python3 '+str(script)+' '+str(root/'barrier')+' '+name+'\n')
+            'TimeoutStartSec=25\nExecStart=/usr/bin/python3 '+str(script)+' '+str(root/'barrier')+' '+name+'\n'
+            'ExecStopPost=/usr/bin/python3 '+str(stop_script)+' '+str(root/'stopped')+'\n')
         for suffix, text in (('.service',service),('.timer',timers.timer_unit(index))):
             path = Path('/etc/systemd/system',name+suffix)
             assert not path.exists()
@@ -362,7 +375,7 @@ def kernel_pairs():
         connections.append(connection)
         return name, invocation, connection
     try:
-        yield SimpleNamespace(root=root,names=names,pins=pins,accept=accept)
+        yield SimpleNamespace(root=root,names=names,pins=pins,accept=accept,stopped=stopped)
     finally:
         for name in names:
             subprocess.run(['systemctl','disable','--now',name+'.timer'],capture_output=True,timeout=15)
@@ -374,6 +387,7 @@ def kernel_pairs():
         for connection in connections:
             connection.close()
         barrier.close()
+        stopped.close()
 
 
 @pytest.mark.parametrize('fault', ['exit','signal','timeout','disabled','interleave','overlap'])
@@ -433,13 +447,34 @@ def test_kernel_timer_transitions(kernel_pairs, monkeypatch, fault):
         assert set(result) == {name,second} and latched
         assert timers.state(name+'.service',deadline=observer.deadline)['ActiveState'] == 'activating'
     else:
+        waiting_started = time.monotonic()
         current, next_id, channel = fixture.accept()
         assert current == name and next_id != invocation
+        observer = timers.TimerObservation(time.monotonic()+55,fixture.pins,expected_boot=timers.boot())
         assert observer.pair(name,start,'native.next') is None
+        held = observer.events[-2]['vector']
+        assert held['InvocationID'] == next_id
+        terminal_channel = None
         if fault != 'timeout':
             channel.sendall(b'signal' if fault == 'signal' else b'fail')
-        with pytest.raises(ValueError,match='TERMINAL_FAILURE|EXIT_FAILURE'):
-            observer.observe([name],{name:'0'},stage='native.failure-after-success')
+        try:
+            if fault == 'timeout':
+                fixture.stopped.settimeout(timers.remaining(observer.deadline,30,timers.DEADLINE))
+                terminal_channel,_ = fixture.stopped.accept()
+                terminal_channel.settimeout(1)
+                assert terminal_channel.recv(128).decode() == next_id
+            with pytest.raises(ValueError,match='TERMINAL_FAILURE|EXIT_FAILURE'):
+                observer.observe([name],{name:'0'},stage='native.failure-after-success')
+            assert observer.events[-1]['vector']['InvocationID'] == next_id
+            if fault == 'timeout':
+                assert observer.events[-1]['vector']['Result'] == 'timeout'
+        finally:
+            observation(dict(case='kernel-terminal-'+fault, waiting_started=waiting_started,
+                observed_at=time.monotonic(), deadline=observer.deadline, held=held,
+                expected_invocation=next_id, events=list(observer.events)[-6:], full_installation_accepted=False))
+            if terminal_channel is not None:
+                terminal_channel.sendall(b'release')
+                terminal_channel.close()
     observation(dict(case='kernel-timer-'+fault,events=list(observer.events)[-6:],
         full_installation_accepted=False,successful_previous_invocation=invocation))
 
