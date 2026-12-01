@@ -8,11 +8,15 @@ floors and live expiry before each IPC; IPC runs without the projection lock. A 
 either proves applied state or retries only an exact witnessed pending publication newer than the
 pre-IPC document. Same-witness IPC success without application refuses. Stable bindings are rechecked;
 one absolute deadline and mutation fail-fast remain. Native/CI qualification is pending; no successor
-package, archival unlink or new VM has passed its technical gates in this iteration yet.
+package or new VM has passed its technical gates in this iteration yet.
 First native live job on4b17141c:21 PASS/2 FAIL (missing feed in the new fixture before the reader race).
 Test-only correction prepares feed through its real timer; runtime remains unchanged. Qualification
 also preserves the real60s worker cadence and150s prerequisite budget, with both collectors running.
 It is not yet PASS. The original e595 activation PASS/repeat refusal and protected target remain unchanged.
+Authorized d5-only cold archival is complete: full member2534146048/SHA7750521f verified;
+archive1121624064 allocated, leaf unlink frees5368766464 measured bytes. Post-unlink LinuxData10874249216,
+root3374063616 available. Parent evidence/backing/e595 remain unchanged. Native af5f62bb qualification
+is still required before successor packaging and a new VM; no installed attempt has begun.
 
 **1 December aftere0112c88 — floor/package qualified; activation PASS, same-boot repeat REFUSED.**
 Exact ciphertext-row rollback P2→P1 reproduced through start_admission in same-operation and modelled

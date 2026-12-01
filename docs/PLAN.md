@@ -12,6 +12,8 @@ Current qualification repair is test-only automatic feed preparation after two e
 APPLICATION_READER_FEED_MISSING refusals. Do not waive this prerequisite or count them as acceptance.
 Use the existing150s automatic preparation budget: the actual worker ingests every60s. The race barrier
 belongs to final-lock observation, not to an artificially prolonged IPC call.
+The authorized d5-only reversible archival is DONE with complete member verification and new locator;
+do not repeat unlink. Next: finish af5f62bb native/CI, one package, then fresh installation capacity gate.
 
 ### Prior checkpoint (retained evidence, not the current scope)
 

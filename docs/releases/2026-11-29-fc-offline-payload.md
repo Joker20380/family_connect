@@ -66,6 +66,29 @@ bindings barrier inside the observer's original deadline (not inside a newly ext
 and pauses the fixture worker only after the collector holds the lock, until the next real IPC.
 No production timer cadence or application/IPC deadline changes.
 
+Run46568095177/live-observer on test successor d6f32478 retains20 PASS/3 FAIL:
+FIXTURE_AUTOMATIC_FEED_NOT_PREPARED at the70s prerequisite wait (before the race). Artifact15448948316,
+SHA17f1206f375da2281b258f405b5a198b661122a7ace0d137c78b3f17d83a99b8, is retained. The af5f62bb
+test successor addresses the concrete worker60s/baseline→event cadence; no unchanged job is rerun
+manually. Runtime source remains4b17141c-equivalent. Final native qualification remains pending.
+
+The separately authorized d5 leaf retention transition is complete, not an installed acceptance.
+Only operations/installed-d5c3e4cc-20261201/candidate.qcow2 was unlinked after full verification;
+its shutdown-preservation pins match2534146048 EOF/5368791040 allocation/SHA7750521f.
+Known-inventory148 QCOW headers show no child dependency; fresh privileged409-process census has
+no consumers/mount/launch/production references. Backing SHA7b90593f remains unchanged.
+Deterministic stream measurement before writing:1121618375 bytes; single-filesystem capacity includes
+rounded archive allocation,64MiB ancillary allowance and2GiB reserve (root reserve checked separately).
+Small fixture proves byte restoration plus keep-size allocation beyond EOF. Independent streaming
+decompression of the complete archive reproduces2534146048 bytes/SHA7750521f, metadata and chain.
+Archive at archive/installed-d5-leaf-20261201/leaf-a.tar.zst, SHA888043e5dd6d1371e577ad0daaba18811702198f7a0c8ac5b40650cac8fca08d,
+allocated1121624064. Fsync and fresh source/hash/metadata/census checks precede unlink. Measured unlink
+free gain5368766464, not the net gain of moving historical data into compressed retention.
+Post-unlink LinuxData10874249216/root3374063616 available; no space is summed across partitions.
+Original parent receipts/UNKNOWN/backing and current e595 reservation remain unchanged. New private
+locator/RESTORE require fresh capacity, exact bytes, pinned absolute backing,5GiB keep-size reservation
+and QCOW check before a separately authorized diagnostic run. Same-NVMe cold storage is not custody.
+
 ## 1 December aftere0112c88 — completed historical-effect floor correction
 
 Original regression executed against fd97dbac code: both same-operation and new modelled boot/plan

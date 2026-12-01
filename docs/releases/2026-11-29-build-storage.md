@@ -1,5 +1,33 @@
 # LinuxData build storage — 29 November 2026
 
+## 1 December afterc6ca4aaf — exact d5 leaf cold retention
+
+Only `/mnt/data/fc-lab-storage-20261129/operations/installed-d5c3e4cc-20261201/candidate.qcow2`
+is moved from reserved leaf storage to lossless cold storage. Original shutdown receipt and fresh
+readback agree: SHA7750521fb791e438b0dd4852af58abf5441c9ce4c92b49f15f31aabf31bb520f,
+EOF2534146048, allocated5368791040.148 known QCOW header references have no dependent child;
+fresh privileged409-process census finds no open/mapped/launch/production consumer. This is an
+addressed inventory, not another disk audit. The pinned base SHA7b90593f is unchanged.
+
+Destination: `/mnt/data/fc-lab-storage-20261129/archive/installed-d5-leaf-20261201/` (private0700).
+`leaf-a.tar.zst`:1121618375 bytes/1121624064 allocated,
+SHA888043e5dd6d1371e577ad0daaba18811702198f7a0c8ac5b40650cac8fca08d.
+The deterministic stream was measured before allocation; capacity includes its rounded size,
+64MiB ancillary allowance and2GiB reserve independently on each filesystem. Small disposable fixture
+verified full bytes and keep-size allocation beyond EOF. Full streaming decompression of the large
+member independently matches the original hash/length/mode/uid/gid/mtime and metadata/chain. Fsync,
+fresh source/evidence/hash checks and second privileged consumer census precede the exact leaf unlink.
+Measured unlink free gain5368766464; the archive remains allocated, so this is not deletion of all
+historical content. Stream-measurement LinuxData free6627143680; post-unlink10874249216 (net4247105536,
+including contemporaneous small evidence/filesystem drift). Root post-unlink3374063616, untouched by
+archive placement. Package/VM costs are not yet incurred and require later fresh gates.
+
+Old parent receipts/UNKNOWN and backing remain in place. Separate cold-archive-relocation record,
+metadata, locator and RESTORE.txt explain exact restoration, fresh capacity,5GiB keep-size reservation,
+QCOW check and separate authorization before diagnostic launch. No old operation may be reopened.
+Physical inode/block restoration is not promised; same-NVMe storage is not independent custody.
+Current e595 leaf still has5368725504 allocation. All other VM/AVD/packages/archives remain unchanged.
+
 ## 1 December aftere0112c88 — two exact failed leaves, reversible cold storage
 
 Only installed-fc00e612-20261130/candidate.qcow2 (SHA307777251ec3c88be46fd9167332cb27f556af5481d3673ea8db5e729a814040,
