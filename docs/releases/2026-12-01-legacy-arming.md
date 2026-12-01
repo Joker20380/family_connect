@@ -1,6 +1,7 @@
 # Dedicated legacy arming and effective b7 recovery — afterf79e00f9
 
-Status: ROOT ARMING COMPONENT PASS atf769cf44; b7 and full application qualification incomplete.
+Status: ROOT ARMING COMPONENT PASS atf769cf44; loaded-unit hardening PASS at26f95e6d;
+effective b7 recovery FAIL at an exact proof-binding boundary. Full application/boot NOT_RUN.
 
 ## Implemented boundary
 
@@ -26,7 +27,7 @@ Future installed command (not executed on production):
   --manifest /etc/fc-installed/manifest.json
 ```
 
-## Qualification in progress
+## Exact qualification scopes
 
 Real root-installed component: sourcef769cf44a1d3782d0df8c40299beece299ef431b, dedicated manifest
 c877446135416071f3f16bc914cc823fcc5642e7819685293cea5c9bb9062f98. Genuine accepted Resume history,
@@ -39,7 +40,16 @@ this intentionally limited declaration must never be treated as full application
 Post-review source hardening additionally requires loaded systemd units with no unplanned drop-ins;
 reload/readback now precedes next-boot enablement. Bootstrap rechecks those properties. Two additional
 regressions prove a parse error/foreign drop-in leaves enablement and completion absent. This does not
-retroactively rebind the f769 root receipt to the later source.
+retroactively rebind the f769 root receipt to the later source. Source26f95e6d520ef501cf1eec0df94dbfff816b3f68
+also ran its actual system_readback against the published root units from an independently checked
+root-owned source closure outside the developer checkout. An actual unplanned systemd drop-in caused
+LEGACY_ARM_SYSTEMD_PUBLICATION. The test drop-in was retained outside the unit directory; a fresh
+read-only observation then passed. No application start occurred. This is not whole26 package arming.
+
+Source26 dedicated candidate manifest1e9537db3731683ce339b86050a5c2f2283a1af32e1071e3a0df0b4733a31a34
+is independently contents-verified at `/home/joker/.cache/fc-legacy-arming-package-26f95e6d`.
+Its immutable contents receipt remains installation_qualified=false. No full installed successor
+application acceptance or production package is asserted.
 
 Private evidence: `/mnt/data/fc-lab-storage-20261129/results/legacy-arming-afterf79e00f9`.
 The small root stand has its own2GiB disk/2GiB guest/4GiB RAM reserve/1GiB ancillary budget.
@@ -47,14 +57,77 @@ The first nonroot allocation failed despite filesystem space: tmpfs has a1282988
 with12836839424 bytes already charged to UID1000. The independent root-owned lab allocation succeeds;
 no quota, old reservation or protected leaf was changed. Original allocation/fixture refusals retained.
 
--25 addressed arming unit cases PASS: repeat, interrupted intent/each publication/staged/reload/
+-27 addressed arming unit cases PASS: repeat, interrupted intent/each publication/staged/reload/
   completion, replacement controller, drift in package/source/config/manifest/preparation/mapping/unit/
   blueprint, partial bootstrap refusal, modelled new-boot bootstrap and unchanged-source guard.
--Initial/legacy/stage/reader/notification context90 PASS/1 explicit root prerequisite skip before
-  adding9 staged-file drift cases. This is not root-installed or actual reboot evidence.
--Effective b7 automatic recovery, installed arming and full application reader NOT_RUN at this source
-  checkpoint. Package and changed-source CI not yet accepted. Original e5 delivery/root recovery and
-  closed Linux/Initial/phase0/readiness/HA scoped evidence remain unchanged.
+-Initial/legacy/stage/reader/notification context101 PASS/1 explicit root prerequisite skip after the
+  loaded-unit hardening. The skip is not counted as root qualification. Python3.14.4 local environment.
+-Real root staging/arming/repeat PASS and same-boot bootstrap refusal PASS are separate from these
+  unit tests. New-boot bootstrap progress is modelled in unit tests only; no actual reboot.
+
+## Effective b7: retained technical refusal
+
+The final independent fixture uses exact owner-collectors-b7f4cbd2 four-file hashes, real mandatory
+gate/binding with MANDATORY_BOUND_NO_ENVIRONMENT, support997:980 and mailbox996:982. It obtains actual
+Handoff/Resume history, seeds one synthetic message and one blocked notification job via the normal
+owner ingestion path (cursor1), and starts systemd timers, not manual collector invocations. Timers
+use the b7 scripts through a restricted SSH source, cadence20 seconds/AccuracySec1/TimeoutStartSec25.
+This verifies the effective collector/gate interaction, not the complete installed system/user unit set.
+
+Both collectors completed once before preparation/stop. Mailbox restart then happened before first
+recovery preparation. Preparation/preflight correctly returned RECOVERY_REQUIRED; apply with the old
+writer alive refused RECOVERY_STOP_REQUIRED. Clean stop produced genuine CLEAN_UNIT_EXIT. The first
+post-stop apply refused RECOVERY_SUCCESSOR_CHANGED before remote reclosure/generation/new authority.
+The immutable successor predecessor proof differs from stopped.json only by the exact b7
+baseline_transition annotation added by Resume.prepare. All core absence fields and actual source
+pins match. Independent readback verified unchanged old accepted history, same CLOSED/uninvalidated/
+consumed=null remote ticket, no successor authority/open/complete, and unchanged stopped semantics.
+
+This failure was not rerun. Failed root is `/root/root-endpoint-b7-fixed/recovery` in the preserved lab;
+successor `/opt/family-connect-support/root-b7-fixed-recovered` is an incomplete preparation, not
+accepted authority. Its predecessor is `/opt/family-connect-support/root-b7-fixed-first-resume`.
+While support remained stopped,20 further binding invocations succeeded and19 notification IPC
+invocations failed. Those failures remain in journals, not hidden by recovery/repeat. Timers were
+then stopped and the owned VM powered off normally; disk/reservation and original records retained.
+No collector deadline/cadence or runtime memory/CPU limit was changed.
+
+Recovery.observe with a live successor was NOT_RUN, so its empty-publication semantic contract is
+not certified sufficient and no source-evolution defect is assumed. The independent [] check on the
+unchanged stopped store passed only that narrow case. Known-public/terminal job evolution, fresh/
+expired pending branches and completed recovery repeat are not newly claimed. Existing receipts
+retain their original scope. Original setup refusals (UID collision, binding encoding, root projection
+ownership, and MAILBOX_APPLICATION_PIN in a different failed operation) are retained, not rewritten.
+
+Evidence: `b7-fixed.log`, `b7-refusal-readback.log`, corrected `b7-shape-and-timeline-corrected.log`,
+`final-root-readback.private.tar.gz` SHA256
+`c107aa0f98af739df2f440962c86fce529d7662560122d75e48a2faf6794090e` in the private evidence directory.
+The first diagnostic used a wrong job prefix and reported zero; its unmodified log is retained, and
+the corrected diagnostic imports the actual subscription-job prefix and reports one blocked job.
+The archive holds exact operation/source/publication/store evidence and must not enter Git or CI.
+
+## Result matrix
+
+| Boundary | Implemented / actually run | Result and limit |
+| --- | --- | --- |
+| Dedicated staged→armed→bootstrap | f769/c877 root stage/arm/repeat and same-boot refusal;26 loaded-unit guard actual root test;27 unit cases | PASS component. Complete stage, durable records, no writer startup; actual new-boot bootstrap NOT_RUN |
+| Effective b7 support-only | f769 delivered recovery + exact b7 source; real root/systemd/SSH/UID997:980 and996:982 | FAIL RECOVERY_SUCCESSOR_CHANGED after clean retirement, before new remote effect |
+| Support-only packet decision | Candidate commands/anchors and three states documented | NOT READY due reproduced proof-contract defect; production pre-stop delivery/resource checks NOT_RUN, not falsely required to preexist |
+| Automatic collectors/full reader | Both automatic timers ran before prepare/stop; post-stop failures retained | PARTIAL. Successor cycles/repeat, full PostgreSQL/console/publisher/network/notification reader NOT_RUN |
+| Actual cold/ordinary boot | Strict BOOT_CHANGED unchanged; no genuine new boot performed | NOT_RUN; do not substitute CLEAN_UNIT_EXIT or modelled tests |
+| Successor package/CI |26 manifest1e9537db contents verified; exact changed-source CI below | Package contents PASS, installed full application NOT_RUN |
+| Capacity/placement | Small root lab budget PASS; durable full scenario absent; three named old leaves measured | Full gate FAIL; concrete12GiB ext4 placement below, no archive/unlink/reservation change |
+
+## Changed-source CI
+
+At26f95e6d: Linux control46754127733 SUCCESS, all actual render/interaction, paired build,
+extracted-outside-checkout and extracted GTK/digest steps SUCCESS (not skipped). Full pytest
+coverage_pass=true, failure/error IDs empty, separate standard/root/snapshot314/native314 contexts
+complete. Full uploaded log and all three artifacts retained with API SHA256 verification.
+HA-native46754127536 SUCCESS:362 native +28 preparation +36 legacy process/SSH tests, zero skips.
+Initial46754127538 SUCCESS all9 jobs, exact-source/completeness checks succeeded; metadata/digests
+retained for its9 remote artifacts. Readiness46754127555 SUCCESS. Phase046754127740 is pending at
+this checkpoint; no all-CI claim yet. The f769 Linux run was cancelled by the substantive26 source
+push, not reported as PASS. The original e5 accepted scopes and historical refusals are unchanged.
 
 Support-only packet readiness must distinguish ready for a decision, ready to stop after future
 delivery/preflight, and actually recovered. Production delivery receipts cannot already exist for an
@@ -63,3 +136,41 @@ OOM evidence remains; memory growth/host pressure UNKNOWN, no memory/CPU/OS chan
 
 27fa installed remains DONE. Working support admission remains CLOSED, no production effects.
 HA-02, kit, custody, source-host-free restore and onboarding remain open.
+
+## Concrete placement, not an all-disk audit
+
+Fresh per-filesystem available bytes at22:01:39UTC: `/tmp`1434488832, LinuxData1469669376,
+root1926422528. These are not additive. `/tmp` is tmpfs with user quota; its allocation also consumes
+RAM/swap. The successful new root stand retains its own2GiB reservation and2GiB guest allocation;
+the earlier5/2/2GiB leaves remain unchanged and stopped. No allocation was reduced or unlinked.
+
+Only those three named old leaves were read through zstd1, then decompressed in a pipe and compared
+against their complete original SHA256 and logical size. Exact compressed stream sizes:
+
+| Leaf | Retained allocation | Lossless stream bytes |
+| --- | ---: | ---: |
+| `/tmp/fc-legacy-root-after05a85b39/candidate.qcow2` |5368709120|1077497144|
+| `/tmp/fc-legacy-root-component2/candidate.qcow2` |2147483648|416846931|
+| `/tmp/fc-legacy-root-component3/candidate.qcow2` |2147483648|417764352|
+
+All three have only the same read-only clean base as their observed backing chain; no current QEMU
+command references these leaves. This is bounded ownership/consumer evidence, not a global proof
+that arbitrary undiscovered files cannot reference them. Records, keys, receipts and failed operations
+are still needed for evidence; stopped does not mean disposable. No archive file was written.
+Restoration requires the exact recorded bytes/base SHA plus reinstatement of the original allocation,
+not merely decompression into a smaller reservation. Total measured archive bytes1912108427.
+
+**One durable full-application target proposal:** a separate ext4 filesystem of at least12GiB mounted
+at `/mnt/fc-lab-legacy-app`. It is not currently present. Require at least11575784843 available bytes
+on that single mount:8589934592 for the selected full scenario (5GiB leaf,2GiB staging/runtime,
+1GiB evidence/business growth),1912108427 for an optional explicitly approved archive of the three
+owned leaves, and1GiB extra reserve. The clean base remains at its existing pinned read-only locator.
+Existing root/LinuxData cannot provide that durable capacity; archiving tmpfs leaves does not create
+LinuxData space. Optional leaf archival is a separate decision and is not required to manufacture
+a PASS now. There is no hidden GC or protected27fa/6f consumer change.
+
+After the source/package/CI and whole-application input gates, validate the actual mount and quota,
+recalculate memory with retained tmpfs pages and guest RAM, and only then admit the full run. The
+proposed mount/capacity check must reject an ordinary directory that falls back to root/LinuxData.
+Private `capacity-placement.json` and `owned-leaf-archive-measure.json` retain the numbers, chain,
+roundtrip hashes and limits. Actual legacy cold/ordinary boot remains NOT_RUN.

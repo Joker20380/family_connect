@@ -2,13 +2,31 @@
 
 ## Current engineering priority / Текущий critical path
 
-Afterf79 continuation: f769/c877 root staged→armed→repeat component passes; full application/boot
-is not implied. Arming source now additionally checks loaded-unit/drop-in drift before enablement.
-b7 automatic recovery semantics and the final support-only decision packet are
-the immediate work within the single NEXT below. No new production effects are authorized.
+**Single current NEXT — correct exact b7 retirement-proof binding, then qualify a new support-only
+operation through automatic successor observation and completed repeat.**
+Afterf79: root f769/c877 staged→armed→repeat passes, same-boot bootstrap refuses and never starts a
+writer. Source26 adds loaded-unit/drop-in verification before enablement;27 targeted/101 context
+tests PASS (one explicit root skip), real root systemd drop-in refusal PASS. Full application/boot
+is not implied. Effective b7 root qualification reaches a precise refusal after CLEAN_UNIT_EXIT:
+Resume.prepare adds baseline_transition, while Recovery.apply demands the unaugmented stopped proof.
+Preserve failed operation/evidence; no repeat for PASS, no proof stripping or changed historical192
+plan. The fix must bind the exact allowed variant/source annotation and retain every absence field.
+The new operation must then address Recovery.observe's empty-publication contract using actual
+automatic cycles, not assumed forward progress. This is the support-only decision packet's current
+technical blocker; future production delivery/UID/resource checks belong in the pre-stop procedure.
 
-**Single current NEXT — qualify dedicated legacy application staging/arming with automatic collectors
-and the full independent reader on a capacity-funded separate target.**
+Root component and full app are distinct: automatic collectors ran before preparation/clean stop,
+but successor cycles/repeat and full PG/console/publisher/network reader are NOT_RUN. Actual cold and
+ordinary boots remain NOT_RUN, strict BOOT_CHANGED unchanged. A measured concrete placement is a new
+durable ext4 mount `/mnt/fc-lab-legacy-app` with11575784843 available bytes; it does not yet exist.
+Optional lossless archive of only the named old5/2/2GiB leaves is measured, not executed. No cleanup,
+reservation reduction or protected27fa/6f change. See [current matrix](releases/2026-12-01-legacy-arming.md).
+Linux/Initial/HA/readiness at26f95e6d PASS; phase0 still pending at this checkpoint. General management,
+host profile, full successor/application package and retention gates stay separate. Production
+admission remains CLOSED after the previously confirmed OOM/restart; no production action authorized.
+
+### Historical after05a85b39 and after74c4ec76 — not additional active NEXTs
+
 Continuation from05a85b39: e5e574e5/801cb6b2 root closure delivery/repeat and real root SSH endpoint
 support-only recovery PASS. Broken-before-preparation, actual clean system-unit exit, real rollover/
 invalidation/drain, lost generation/open replies, replacement controllers and immutable repeat are

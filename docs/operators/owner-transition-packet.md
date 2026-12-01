@@ -1,15 +1,19 @@
 # OWNER legacy → guarded runtime: decision packet, NOT READY
 
-After05a85b39: [dedicated root delivery/endpoint result](../releases/2026-12-01-legacy-installed.md)
-and [separate support-only recovery packet](support-only-recovery-packet.md). The root support-only
-sequence is now qualified; full legacy application staging/arming, automatic collectors and actual
-cold/ordinary boot remain unqualified. The older native scope below is historical, not the new root
-evidence. Sourcee5e574e5/package801cb6b2 is a verified laboratory candidate, not a production successor.
+Current afterf79: [root arming and effective b7 result](../releases/2026-12-01-legacy-arming.md).
+Dedicated declaration/staging/arming/repeat is root-component qualified atf769/c877;26f95e6d adds
+independent loaded-unit checking, with actual root/systemd refusal evidence. Complete application
+startup/reader and actual cold/ordinary boots remain unqualified, not the arming interface itself.
+The e5 root endpoint/support-only result remains accepted in its non-b7 component scope. Effective
+b7 now reaches a reproduced RECOVERY_SUCCESSOR_CHANGED refusal before remote effects; see the
+[separate support-only packet](support-only-recovery-packet.md). Neither packet is READY.
+Source26/package1e9537db is contents-verified, not a production successor/installed acceptance.
 
 ## Historical baseline: after74c4ec76 (not current blockers)
 
-The following source/CI/root-endpoint statements through the historical preparation section describe
-their original checkpoint only. Current e5 root endpoint and full Linux/phase0/readiness acceptance
+**All sections below, including their command examples and final Decision gate, are historical
+after74c4ec76 statements, not today's engineering blockers or a production procedure.** Current root
+endpoint and full Linux/phase0/readiness acceptance
 are recorded in the linked installed report; neither an old Linux failure nor untested root endpoint
 is a current gate. The full application/boot, host profile, management and retention gates remain.
 
@@ -261,7 +265,7 @@ No production quiescence, firmware/boot, mount unlock, remote generation, applic
 controller replacement, full automatic-cycle or recovery-access interval has been measured here.
 Therefore this packet has no justified production interruption duration or RTO claim.
 
-## Current executable boundary and future command interface
+## Historical executable boundary and future command interface
 
 Private native evidence is in
 `/mnt/data/fc-lab-storage-20261129/results/legacy-backend-after74c4ec76/`.
@@ -312,7 +316,7 @@ not establish a new preparation for today's already-refused production link. A s
 preparation/retirement contract for that current state remains part of the production gate; never
 fabricate a normal preflight receipt to obtain a proposal.
 
-## Decision gate
+## Historical decision gate
 
 NOT READY: full Linux46719877336 (including render/build/extracted), Initial46719877506 and
 phase046719877460 pass, distinct from candidate packaging; all original failures remain retained.

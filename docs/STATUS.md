@@ -1,6 +1,6 @@
 # Текущее состояние / Current state
 
-**Continuation afterf79e00f9 — root arming component PASS, b7 qualification in progress.**
+**Continuation afterf79e00f9 — root arming component PASS; b7 recovery has a reproduced blocker.**
 `control/application_legacy_arm.py` binds the immutable stage, complete delivery, preparation,
 manifest/configuration/mappings and rendered units; durable intent precedes atomic publication.
 Independent file/systemd readback precedes completion. Bootstrap requires completed publication and
@@ -9,11 +9,24 @@ ran real root declaration/preparation/stage/arm/repeat with unchanged support PI
 publication and same-boot bootstrap refusal. This is a component declaration (real isolated initdb,
 no database server, console or publisher provisioning), NOT full application or cold-boot acceptance.
 Post-review arming now refuses systemd drop-in/load errors before enablement and rechecks them in
-bootstrap;27 targeted cases PASS, broader context pending. No new runtime package acceptance implied.
-Root/b7 automatic qualification and support-only decision packet remain pending. Production remains
-read-only/CLOSED;27fa DONE and prior e5 component/CI scopes stay unchanged. One NEXT: finish the
-root-qualified arming/b7 boundary and its concrete recovery decision packet before full application boot.
+bootstrap;27 targeted cases and101-test context PASS (one explicit root prerequisite skip).
+Source26f95e6d loaded-unit check also ran against actual root/systemd publication and refused an
+unplanned drop-in. Exact full package1e9537db is contents-verified, not installed-application accepted.
+Effective b7/UID997:980 and996:982 ran automatic collectors, mandatory gate, broken-before-prepare,
+RECOVERY_REQUIRED and CLEAN_UNIT_EXIT. Apply then refused RECOVERY_SUCCESSOR_CHANGED: Resume.prepare
+adds the exact b7 baseline_transition annotation absent from the stopped proof. No remote advance,
+new authority/open or recovery completion occurred. History/store/job/cursor survived independent
+readback. Successor Recovery.observe with live automatic cycles and completed repeat were NOT_RUN;
+its empty-publication semantic contract is not cleared by the stopped-store equality check.
+Support-only packet is NOT READY for a decision because of this reproduced defect, not because
+future production-delivery receipts are missing. Full application/actual boot remain NOT_RUN.
+Linux46754127733 (render/build/extracted included), Initial46754127538, HA46754127536 and
+readiness46754127555 PASS at26f95e6d; phase046754127740 is still pending at this checkpoint.
+Production remains unchanged/CLOSED;27fa DONE. One NEXT: fix exact b7 retirement-proof binding and
+qualify a new operation through automatic successor observation/repeat before a recovery decision.
 [Current iteration](releases/2026-12-01-legacy-arming.md).
+
+### Historical checkpoints — accepted scopes retained, old NEXTs and capacity snapshots superseded
 
 **1 December after05a85b39 — root support recovery PASS; installed whole application PARTIAL.**
 Sourcee5e574e5 / dedicated manifest801cb6b2: real root-owned closure delivery and repeat PASS under

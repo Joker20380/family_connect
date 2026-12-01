@@ -1,11 +1,56 @@
-# OWNER/NL1 support-only recovery packet — after05a85b39
+# OWNER/NL1 support-only recovery packet — afterf79e00f9
+
+## Current reproduced pre-decision blocker
+
+Do not deliver/stop/apply this candidate on production. Effective b7 root qualification atf769cf44 /
+c8774461 (same recovery source in26f95e6d) reached RECOVERY_SUCCESSOR_CHANGED after a proved
+CLEAN_UNIT_EXIT. Resume.prepare legitimately adds the exact b7 baseline_transition/source_pins to
+predecessor.absence; Recovery.apply currently compares it to the unaugmented stopped.json. The
+independent diagnosis proves that this annotation is the sole difference. Original historical192
+plan is untouched. No new generation/open/authority was issued; remote stayed CLOSED, consumed=null,
+invalidated=false; accepted history and stopped store/job/cursor were independently unchanged.
+
+This is a concrete source-contract defect, not an operator permission, capacity or memory-growth
+blocker. Do not repair the failed operation by editing its proofs, stripping the annotation, changing
+old plans or rerunning apply. A source fix must bind both the unchanged absence proof and the exact
+permitted collector transition, then qualify a new operation. Subsequently test the live successor's
+Recovery.observe `notifications.verify(anchor,current,[])` under automatic source evolution; that
+boundary was not reached here and is neither certified sufficient nor declared defective.
+
+Actual mandatory MANDATORY_BOUND_NO_ENVIRONMENT and production-shaped UID/GID were verified. Both
+20-second timers completed once before preparation/stop. After support was stopped, bindings kept
+publishing, while notification IPC invocations failed; those terminal failures are retained and are
+not masked by a later success. Completed recovery repeat and successor automatic cycles are NOT_RUN.
+Only one blocked job/nonempty message fixture was exercised; no known-public/terminal coverage is
+attributed to it. [Exact evidence/matrix](../releases/2026-12-01-legacy-arming.md).
+
+The procedure below is the checkable candidate interface, **not an approved executable production
+packet** until this technical gate closes. Existing production inputs remain private locators; this
+iteration did not freshly deliver or mutate them. The immutable e5 root result remains non-b7 only.
 
 **CHECKABLE, NOT READY / NOT AUTHORIZED for production.** The actual root support-only sequence is
-qualified on the separate e5 lab; effective production b7 collector interaction and exact production
-delivery/management/resource receipts are not. This packet does not require
+qualified on the separate e5 lab; effective b7 automatic semantic acceptance is still a technical gate.
+Future production delivery/management/resource receipts are pre-stop conditions, not documents that
+must already exist before submitting a ready packet for a specific decision. This packet does not require
 completion of HA-02 or the Docker cold transition. It must not be used to call the completed panel01
 Resume again. Its executable path is `scripts/control_ha_support_recovery.py`, distinct from normal
 application preparation and from `Legacy.retired`/BOOT_CHANGED. No production recovery ran here.
+
+## Three separate decision states
+
+1. **Ready to request the bounded delivery/recovery decision: NOT READY** until the effective b7
+   automatic-cycle contract is qualified, including semantic readback/repeat. This is an engineering
+   prerequisite, not a request for permission to bypass it.
+2. **Ready to stop the selected support writer: NOT_RUN.** After a separately approved delivery,
+   the commands below must produce exact installed-byte, UID-access, independent-management,
+   per-filesystem/resource and live pre-stop receipts. Any refusal ends the sequence before `stop`.
+3. **Support restored in production: NOT_RUN.** Only independent joint ticket/consumed/IPC/semantic
+   acceptance of the new operation can establish it. Neither source/package contents nor preparation
+   alone changes this state.
+
+The host-profile/full-Docker transition/retention gates must not be used as substitute blockers for
+this independent support-only decision. Its own interpreter, dependencies, b7 source and resource
+contracts still need exact bindings; no Ubuntu VERSION gate is silently widened.
 
 ## Selected baseline and refusal
 
