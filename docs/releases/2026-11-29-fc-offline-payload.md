@@ -1,5 +1,24 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+## 1 December aftere8a1ad5b — privileged prerequisite and archival complete
+
+Actual local sudo execution completes the prepared read-only census:416 processes initially,418
+immediately before unlink; no consumer/mapping/launch references or errors. Production177/3healthy/
+174inactive matches prior IDs/configuration/StartedAt/restarts; authenticated IPC and login GET200 pass.
+Exact e595 archive is fsynced and independently fully decompressed: original1777074176-byte SHA b84b890e,
+uid/gid/mode/mtime/metadata, backing7b90593f and historical receipts all match.148 known QCOW headers
+show no dependent child. Fresh final census and source-drift check precede unlink of only that leaf.
+Archive763280878 bytes/763305984 actual allocated; SHA
+`f7b43fc7e8ec9dfdda584d02fe6dd3873d5a8ea9d9b942f4c0e2b2572daf9ec3`.
+Private location: `/home/joker/.local/share/fc-historical-leaves-20261201/installed-e595a965-after2024d72b9/`.
+Separate locator, metadata and RESTORE.txt bind original→member→backing→5GiB keep-size reservation.
+Fresh capacity and separately authorized diagnosis are required for restore/launch; physical inode
+is not preserved. This is cold history on the same NVMe, not independent custody.
+Sampled LinuxData gain5368717312; after unlink LinuxData9023078400/root2615980032 free. Parent evidence,
+full6f target and every other protected object remain. Package27fa5a68/manifest36caf274 and accepted CI
+are unchanged; contents installation_qualified=false. Next is one fresh installed scenario after current
+verification/capacity. No installed acceptance or historical-operation repair is claimed at this step.
+
 ## 1 December after2024d72b — qualified admission successor; capacity/access blocker
 
 Final source: `27fa5a682aa1cad3680a06cec1d4427907582521`. Runtime is unchanged from4698cc59;

@@ -1,5 +1,19 @@
 # LinuxData build storage — 29 November 2026
 
+## 1 December aftere8a1ad5b — selected e595 cold archival completed
+
+Only operations/installed-e595a965-20261201/candidate.qcow2 is unlinked after two privileged negative
+consumer censuses,148 known QCOW header checks, exact source/backing/metadata verification, fsync and
+independent full streaming restoration verification. Original1777074176 bytes/SHA b84b890e are retained
+in private root `/home/joker/.local/share/fc-historical-leaves-20261201/installed-e595a965-after2024d72b9/leaf-a.tar.zst`.
+Archive763280878 bytes/SHA f7b43fc7, actual763305984 allocated (24576 above rounded estimate).
+Former leaf allocation5368725504; measured free gain5368717312 after metadata costs. After unlink:
+LinuxData9023078400/root2615980032 available. This redistributes complete historical bytes, not deletes
+them. Both filesystems retain2GiB; source/destination UUIDs remain555f6113/f1f88f12 respectively.
+Parent receipts/UNKNOWN/backing remain, separate locator/RESTORE require fresh capacity, exact bytes,
+absolute pinned backing,5GiB keep-size reservation and QCOW check. No other cleanup or archive.
+Current27fa package is reused without a second copy; refresh8589934592 gate before the single new VM.
+
 ## 1 December after2024d72b — one package; addressed archive preflight only
 
 No broad audit/cleanup or VM allocation. Root remains ext4 UUIDf1f88f12-a7a4-4e56-a6b1-585ba5aefbec,

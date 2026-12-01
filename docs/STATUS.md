@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+**1 December aftere8a1ad5b — e595 archival complete; one installed scenario next.**
+Privileged read-only census executed:416 processes before/418 before unlink, no consumers or errors;
+148 known QCOW headers show no child dependency. Production177/3healthy/174inactive unchanged,
+authenticated IPC and login GET200 succeed. Only the selected e595 leaf was unlinked after full
+streamed verification. Root archive763280878 bytes/763305984 allocated, SHAf7b43fc7; original
+SHA/EOF/metadata/backing match. Parent history remains, with separate locator and RESTORE instructions.
+Sampled LinuxData gain5368717312 bytes is relocation, not destruction of history. After unlink:
+LinuxData9023078400/root2615980032 free. Package27fa5a68/manifest36caf274 and accepted CI unchanged.
+NEXT: fresh verification/capacity, one activation/full reader → repeat/full reader → ordinary boot/full
+reader. This archival checkpoint is not installed acceptance; stop at the first new refusal.
+
 **1 December after2024d72b — admission/source/package qualified; installed scenario BLOCKED before allocation.**
 Source27fa5a682aa1cad3680a06cec1d4427907582521 adds explicit FIFO admission for automatic collectors
 and each observer source section. Order is admission→registry→source for collectors, admission→source
