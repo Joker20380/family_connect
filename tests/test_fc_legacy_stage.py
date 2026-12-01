@@ -45,7 +45,7 @@ def test_delivery_intent_partial_reconciliation_and_exact_repeat(tmp_path, monke
                 real_require(condition, reason)
         monkeypatch.setattr(stage, 'require', nonroot_test)
     monkeypatch.setattr(stage, 'owned_tree', lambda root: None)
-    monkeypatch.setattr(stage, 'verify', lambda root, expected: {'initial': 'f'*40})
+    monkeypatch.setattr(stage, 'verify', lambda root, expected: {'initial': 'f'*40, 'schema': stage.LEGACY_SCHEMA})
     monkeypatch.setattr(stage, 'prerequisites', lambda: None)
     monkeypatch.setattr(stage, 'file_conflicts', lambda root: None)
     def capsule(unused, prepared, revision):

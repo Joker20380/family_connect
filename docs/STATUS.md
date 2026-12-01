@@ -6,6 +6,8 @@ real user-process/loopback-SSH broken-before-preparation case passes, including 
 and no repeated open. Root endpoint is not attributed to this fixture. Dedicated closure delivery
 and non-arming unit staging are implemented as a checkpoint; root integration and full reader remain
 pending. [Current iteration](releases/2026-12-01-legacy-installed.md). Production selected support
+Dedicated package kind now binds its own staging reader/destinations;36 package/installer subset
+checks PASS,1 isolated-root component skip. This is not a full package or application acceptance.
 admission remains CLOSED after the observed OOM/restart; no recovery or production mutation.
 Previous accepted Linux/Initial/phase0/readiness and27fa DONE retain their exact source scopes;
 changed-source mandatory gates are pending. One NEXT remains the root-installed legacy boundary.

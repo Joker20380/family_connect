@@ -10,7 +10,7 @@ import tempfile
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fc_existing_installer import (checksum, delivery_directory, file_conflicts, prerequisites,
                                    require, rootfs_stage, service_read_probe, source_tree, stage_source)
-from fc_software_directory import verify
+from fc_software_directory import verify, LEGACY_SCHEMA
 
 
 SOURCE = Path('/opt/fc-legacy-source')
@@ -33,6 +33,7 @@ def delivery(expected, *, apply=False):
     require(os.geteuid() == 0, 'LEGACY_STAGE_ROOT_REQUIRED')
     owned_tree(PACKAGE)
     receipt = verify(PACKAGE, expected)
+    require(receipt['schema'] == LEGACY_SCHEMA, 'LEGACY_PACKAGE_BACKEND_REQUIRED')
     prerequisites()
     file_conflicts(PACKAGE/'rootfs')
     with tempfile.TemporaryDirectory(prefix='fc-legacy-source-') as temporary:

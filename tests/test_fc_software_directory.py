@@ -8,6 +8,24 @@ import pytest
 from scripts.fc_software_directory import copy_regular, encoded, file_hash, inventory, relocate_links, verify
 
 
+@pytest.mark.parametrize('legacy', [False, True])
+def test_installer_backend_contract_cannot_be_substituted(tmp_path, legacy):
+    from scripts.fc_software_directory import APPLICATION, SUPPORT, INSTALLATION_SCHEMA, LEGACY_SCHEMA, INSTALLER, LEGACY_INSTALLER
+    manifest = dict(schema=LEGACY_SCHEMA if legacy else INSTALLATION_SCHEMA, application=APPLICATION,
+        initial='a'*40, support=SUPPORT, members={}, installable=True, limitations=[],
+        installer=INSTALLER if legacy else LEGACY_INSTALLER)
+    (tmp_path/'manifest.json').write_bytes(encoded(manifest))
+    with pytest.raises(ValueError, match='PAYLOAD_INSTALLER_CONTRACT'):
+        verify(tmp_path)
+
+
+def test_package_backends_are_mutually_exclusive(tmp_path):
+    from scripts.fc_software_directory import assemble
+    with pytest.raises(ValueError, match='PAYLOAD_BACKEND_SELECTION'):
+        assemble(tmp_path/'output', None, None, None, None, None, None, None, installed=True, legacy=True)
+    assert not (tmp_path/'output').exists()
+
+
 @pytest.fixture(autouse=True)
 def private_creation_mode():
     previous=os.umask(0o022)

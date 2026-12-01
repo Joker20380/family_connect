@@ -6,6 +6,7 @@
 real automatic collectors and independent whole-application acceptance.**
 Current continuation from05a85b39: separate already-broken recovery preparation and support-only
 CLEAN_UNIT_EXIT executor; dedicated offline-closure delivery and staged-but-not-armed units.
+Dedicated legacy package schema is separate from unchanged Initial installation metadata.
 This is executable source work, not installed acceptance. Finish root component qualification,
 then collectors/whole reader and applicable real boot scenario only with fresh capacity PASS.
 Keep production recovery separate and unexecuted. [Iteration matrix](releases/2026-12-01-legacy-installed.md).

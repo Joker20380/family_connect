@@ -18,6 +18,10 @@ from verify_runtime_images import verify as images
 
 SCHEMA = 'fc-offline-software-candidate-v1'
 INSTALLATION_SCHEMA = 'fc-offline-existing-input-candidate-v1'
+LEGACY_SCHEMA = 'fc-offline-legacy-stage-candidate-v1'
+LEGACY_INSTALLER = dict(entry='reader/fc_legacy_stage.py', target_package='/opt/fc-legacy-payload',
+    target_source='/opt/fc-legacy-source', activation='separate-guarded-arming-required',
+    input_schema='fc-existing-application-inputs-v1', qualification='pending-root-legacy-application-and-boot')
 INSTALLER = dict(entry='reader/fc_existing_installer.py',target_package='/opt/fc-installed-payload',
     target_source='/opt/fc-installed-source',activation='next-guarded-boot',
     input_schema='fc-existing-application-inputs-v1',qualification='pending-clean-target-install-and-reboot')
@@ -91,19 +95,20 @@ def verify(root, expected_manifest=None):
     require(expected_manifest is None or hashlib.sha256(manifest_raw).hexdigest()==expected_manifest,
             'PAYLOAD_MANIFEST_HASH')
     manifest = json.loads(manifest_raw)
-    installed = manifest.get('schema') == INSTALLATION_SCHEMA
+    legacy = manifest.get('schema') == LEGACY_SCHEMA
+    installed = manifest.get('schema') in (INSTALLATION_SCHEMA, LEGACY_SCHEMA)
     require(set(manifest)=={'schema','application','initial','support','members','installable','limitations'} |
             ({'installer'} if installed else set()),
             'PAYLOAD_MANIFEST_SCHEMA')
-    require(manifest['schema'] in (SCHEMA,INSTALLATION_SCHEMA) and manifest['application']==APPLICATION and
+    require(manifest['schema'] in (SCHEMA,INSTALLATION_SCHEMA,LEGACY_SCHEMA) and manifest['application']==APPLICATION and
             re.fullmatch('[0-9a-f]{40}',manifest['initial']) and manifest['support']==SUPPORT and
             manifest['installable'] is installed,'PAYLOAD_COMPONENT_BINDING')
     if installed:
-        require(manifest['installer'] == INSTALLER,'PAYLOAD_INSTALLER_CONTRACT')
+        require(manifest['installer'] == (LEGACY_INSTALLER if legacy else INSTALLER),'PAYLOAD_INSTALLER_CONTRACT')
     actual = inventory(root)
     require(actual==manifest['members'],'PAYLOAD_MEMBER_CHANGED')
     require(actual['components/support.pyz']['sha256']==SUPPORT,'PAYLOAD_SUPPORT_BINDING')
-    for name in READERS + (('fc_existing_installer.py',) if installed else ()):
+    for name in READERS + (('fc_existing_installer.py',) if installed else ()) + (('fc_legacy_stage.py',) if legacy else ()):
         require('reader/'+name in actual,'PAYLOAD_READER_MISSING')
     for name in ('application','initial'):
         require('components/'+name+'.tar' in actual,'PAYLOAD_SOURCE_MISSING')
@@ -152,7 +157,8 @@ def relocate_links(root, links):
         destination.symlink_to(os.path.relpath(resolved,destination.parent))
 
 
-def assemble(root, materials, support, repository, initial, addendum, addendum_receipt, addendum_hash, *, installed=False):
+def assemble(root, materials, support, repository, initial, addendum, addendum_receipt, addendum_hash, *, installed=False, legacy=False):
+    require(not (installed and legacy), 'PAYLOAD_BACKEND_SELECTION')
     require(re.fullmatch('[0-9a-f]{40}',initial),'PAYLOAD_SOURCE_ID')
     require(not root.exists() and not root.is_symlink(),'PAYLOAD_DESTINATION_EXISTS')
     runtime = dependencies(materials/'runtime')
@@ -198,7 +204,7 @@ def assemble(root, materials, support, repository, initial, addendum, addendum_r
             subprocess.run(['git','-C',str(repository),'archive','--format=tar',revision],stdout=stream,check=True,timeout=30)
             stream.flush()
             os.fsync(stream.fileno())
-    for name in READERS + (('fc_existing_installer.py',) if installed else ()):
+    for name in READERS + (('fc_existing_installer.py',) if installed or legacy else ()) + (('fc_legacy_stage.py',) if legacy else ()):
         committed = subprocess.check_output(['git','-C',str(repository),'show',initial+':scripts/'+name],timeout=10)
         require(committed==read_regular(repository/'scripts'/name),'PAYLOAD_READER_SOURCE_DRIFT')
         copy_regular(repository/'scripts'/name,root/'reader'/name,delivery_mode=0o644)
@@ -234,6 +240,12 @@ def assemble(root, materials, support, repository, initial, addendum, addendum_r
             'Ubuntu 26.04.1 amd64 Python3.14.4 only; isolated-synthetic custody required.',
             'External existing business/configuration/key inputs mandatory; no data or key initialization.',
             'Undelivered source-witnessed notifications only; recipient delivery is not qualified.'])
+    if legacy:
+        manifest.update(schema=LEGACY_SCHEMA, installable=True, installer=LEGACY_INSTALLER, limitations=[
+            'Dedicated legacy staging only; root application and boot acceptance recorded separately.',
+            'Ubuntu 26.04.1 amd64 Python3.14.4 only; host-profile contract unchanged.',
+            'Existing accepted history, authority, mappings and remote generation required; never seed data.',
+            'Staging does not arm interlock, enable services, stop writers or transfer authority.'])
     with (root/'manifest.json').open('xb') as stream:
         stream.write(encoded(manifest))
         stream.flush()
@@ -250,7 +262,7 @@ def assemble(root, materials, support, repository, initial, addendum, addendum_r
 def main():
     os.umask(0o022)
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=('assemble','verify'))
+    parser.add_argument('action',choices=('assemble','assemble-legacy','verify'))
     parser.add_argument('--root',type=Path,required=True)
     parser.add_argument('--materials',type=Path)
     parser.add_argument('--support',type=Path)
@@ -266,7 +278,7 @@ def main():
     require(args.action!='verify' or args.expected_manifest is not None,'PAYLOAD_EXPECTED_MANIFEST_REQUIRED')
     result=verify(args.root,args.expected_manifest) if args.action=='verify' else assemble(
         args.root,args.materials,args.support,args.repository,args.initial,args.addendum,args.addendum_receipt,args.addendum_hash,
-        installed=args.installed)
+        installed=args.installed,legacy=args.action=='assemble-legacy')
     with args.out.open('xb') as stream:
         stream.write(encoded(result))
         stream.flush()

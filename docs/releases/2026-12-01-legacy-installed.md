@@ -24,6 +24,10 @@ Linux/Initial/phase0/readiness are not reopened retrospectively. Changed-source 
   declaration, mappings, package, service UID access and exact units. Units remain under private
   staging evidence, never enabled/reloaded or copied into the live interlock by this command.
   Initial's `INSTALLED_LEGACY_DEDICATED_STAGE_REQUIRED` refusal remains unchanged.
+- Separate package kind `fc-offline-legacy-stage-candidate-v1` / `assemble-legacy` binds the
+  dedicated reader and destination. Cross-substituting Initial/legacy installer contracts refuses;
+  original package schemas and receipts are unchanged. `installation_qualified=false` still means
+  contents only, not installation acceptance. Package/installer subset tests36 PASS/1 explicit root skip.
 
 ## Qualification ledger
 
