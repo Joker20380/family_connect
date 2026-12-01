@@ -9,7 +9,8 @@ support-only recovery PASS. Broken-before-preparation, actual clean system-unit 
 invalidation/drain, lost generation/open replies, replacement controllers and immutable repeat are
 qualified separately from application/boot acceptance. Earlier root delivery and Handoff refusals
 are preserved, not repeated for PASS. Native52 PASS; HA-native0e PASS362+28+36, scoped reuse at e5.
-Phase0/readiness e5 SUCCESS; full Linux pending. Initial/publisher unchanged inputs verified.
+Phase0/readiness e5 SUCCESS; full Linux46734243613 SUCCESS including render/build/extracted-runtime
+and GTK. Initial/publisher unchanged inputs verified. No changed-source CI gate is being waived.
 Dedicated declaration/unit staging is source-implemented but not installed-qualified; arming wiring,
 b7 automatic collectors and whole PG/console/publisher/support/network reader are still open.
 New full installed budget8589934592 fails chosen/tmp free3586527232 (short5003407360); the separately

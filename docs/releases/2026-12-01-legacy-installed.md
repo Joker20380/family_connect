@@ -1,6 +1,8 @@
 # Legacy installed boundary after05a85b39
 
-Status: implementation checkpoint, **NOT READY**. No production recovery or transition.
+Status: root delivery/support-only recovery qualified; whole application **PARTIAL / NOT READY**.
+Final sourcee5 Linux/phase0/readiness SUCCESS, scoped HA/Initial/publisher reuse verified.
+No production recovery or transition.
 27fa installed lifecycle remains DONE. Historical FD44/45 remains UNKNOWN; accepted33ced2a3
 Linux/Initial/phase0/readiness are not reopened retrospectively. Changed-source gates are separate.
 
@@ -29,7 +31,7 @@ Linux/Initial/phase0/readiness are not reopened retrospectively. Changed-source 
   original package schemas and receipts are unchanged. `installation_qualified=false` still means
   contents only, not installation acceptance. Package/installer subset tests36 PASS/1 explicit root skip.
 
-## Qualification ledger
+## Intermediate qualification ledger — retained, final matrix below
 
 Private evidence: `/mnt/data/fc-lab-storage-20261129/results/legacy-installed-after05a85b39`.
 Each new test uses a new operation/root; no failed operation is replayed for PASS.
@@ -132,12 +134,14 @@ It did not load the complete Docker/PG/console/publisher application or simulate
 Protected27fa/6f, backing chains, receipts, failed labs and reservations are untouched; no cleanup,
 disk archival or retention GC is bundled with the next step. current+one-prior remains a proposal.
 
-Available delivery commands for a separately declared laboratory target (not production commands):
+Available delivery commands for a separately declared laboratory target (not production commands).
+Its bootstrap `/usr/bin/python3` must already satisfy the unchanged3.14.4 prerequisite; the delivered
+`/opt/basic-python` does not have to exist before the first delivery:
 
 ```sh
-/opt/basic-python/bin/python /opt/fc-legacy-payload/reader/fc_legacy_stage.py verify-delivery \
+/usr/bin/python3 -I -B /opt/fc-legacy-payload/reader/fc_legacy_stage.py verify-delivery \
   --expected-manifest 801cb6b28c31ca1301dd67e1181b2faccf7e73c64879b07fb1f4b6bded9dc715
-/opt/basic-python/bin/python /opt/fc-legacy-payload/reader/fc_legacy_stage.py deliver \
+/usr/bin/python3 -I -B /opt/fc-legacy-payload/reader/fc_legacy_stage.py deliver \
   --expected-manifest 801cb6b28c31ca1301dd67e1181b2faccf7e73c64879b07fb1f4b6bded9dc715
 ```
 
@@ -159,13 +163,34 @@ independent application acceptance; do not route legacy through Initial installe
   Actual Cargo, Docker build, provision, failover, auth, offline, revocation and cleanup all SUCCESS.
   Full artifact SHA891dab0d26ce93363ec530121ca031123dc76fe7cd214170a34a0d231f7567b8;
   failover artifact SHA1e092f35ceeb17f3840852077960efa94e53a70d027e82b5b0a4e838f43035cc.
-- Readiness46734243721 e5 SUCCESS. Full Linux46734243613 is still pending; no all-CI claim yet.
+- Readiness46734243721 e5 SUCCESS. Full Linux46734243613/job142953935639 e5 SUCCESS:
+  standard10433 PASS/1024 skips/724 deselected; root258, snapshot98, native210 PASS/158 skips;
+  coverage receipt PASS, no failures/errors. Actual render/interaction, paired build, extracted
+  runtime outside checkout and extracted GTK all SUCCESS, not skipped. Preview manifest35 files
+  independently verified; legacy archive remains six files. Full artifact SHA
+  f4f33c658e3e31cf6a7533fc17ef255f1002143c9712cd4b794481466095e1f1;
+  preview SHA d439fae3a747853a7ed41905bee03197385b06abc57614b6b49603cc704a3673;
+  conformance SHA c37b08c860047b8240b8de14aef50e9a6b4936596a4bde7af6c631d2230dfd0b.
+  Full uploaded test logs and exact completed step records are retained; no claim of complete raw
+  runner job-log retention. The accepted historical FD44/45 UNKNOWN is not reinterpreted by this PASS.
 - Initial33 run46719877506 remains PASS271/0 skips:193 selected unchanged inputs,
   mapSHA6ff4a0458ff8fb633bb96e447f9147199150954704175c16b2963dc02c635d2e.
   Publisherdae5 run46710236830 retains its original PASS:25 unchanged inputs,
   mapSHA98363e3af195c8869338402cba758e386680715bcf1e601f87c9f896949873df.
   These components were NOT_RUN at e5; exact input tables are in `component-reuse-e5.json`.
   Scope is their unchanged selected paths, not new legacy root/full application acceptance.
+
+Final private `final-ci-summary-e5.json` SHA256
+`7470429ff28b2067407abf638efed7965fa85c80f690694a2a7f47d181c3062f` combines exact runs, artifacts
+and source maps. Root component index `evidence-root-component-index.json` SHA256
+`7b329ae90c3cbe3f64bddeff62b151a65c4b55f7563249dda6a4842ee6f18f30` pins20 retained evidence files.
+All preceding source0e/a5/86 phase0 runs ended SUCCESS; their superseded Linux runs were CANCELLED,
+not used as the final gate. No workflow was rerun solely to replace a failed operation with PASS.
+Postcheck27fa installation receipt remains
+`1460ad7d0c2dba7b55ad24a5e218842d254d35b1990a7700e72f77146010fd62`.
+The separate clean lab base remains
+`7b90593f5532b49b7e3fe3d2743f0d1f0d822e5b07cebcd8e00c0df8069ecab9` before/after. Retained
+own lab allocations remain5GiB/2GiB/2GiB; `retained-lab-chains.json` records their unchanged base links.
 
 ## Operational decision
 

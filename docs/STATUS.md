@@ -11,7 +11,8 @@ not the earlier user fixture, a b7 collector acceptance or a legacy cold/ordinar
 [Exact matrix, original refusals and evidence](releases/2026-12-01-legacy-installed.md).
 Native context52 PASS; package/installer subset37 PASS/1 explicit root skip. HA-native46732452233
 PASS362+28+36/0 skips at0e05d13e, exactly scoped reuse336 unchanged inputs at e5. Phase046734243622
-and readiness46734243721 SUCCESS at e5; full Linux46734243613 still pending. Initial33/publisherdae5
+and readiness46734243721 SUCCESS at e5. Full Linux46734243613 SUCCESS, including full suite,
+render/interaction, paired build and extracted runtime/GTK. Initial33/publisherdae5
 retain checked unchanged-component scopes, not new runs. Original44/45 UNKNOWN is not reopened.
 Full installed allocation FAIL:8589934592 required versus3586527232 available on chosen/tmp,
 short5003407360. Protected27fa/6f, retained failed labs and reservations are untouched. All owned labs
