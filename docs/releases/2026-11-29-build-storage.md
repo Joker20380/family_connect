@@ -1,5 +1,32 @@
 # LinuxData build storage — 29 November 2026
 
+## 1 December afterd7d96862 — one successor and one stopped failed target
+
+No cleanup, archival, reservation reduction or full disk audit in this iteration. Existing archives and
+all historical leaves/backings/packages remain untouched. System / is ext4 UUIDf1f88f12-a7a4-4e56-a6b1-585ba5aefbec;
+LinuxData /mnt/data is ext4 UUID555f6113-dfe5-4df8-9ce4-7ea92be8c1b3. Their free space is never summed.
+Before assembly: LinuxData10254979072, root3346010112 available. Assembly3036676096 gate includes the
+2GiB reserve once; one package is built then renamed, without a second full staging copy.
+Package results/recorder-afterd7d96862/relocated-installed-6f40771d:601806307 bytes/609366016 allocated,
+manifest40b2ae62882507d64272be72d8e1dbbb0b19de963b4954407bc5142c8cda427d.
+Exact-source mandatory CI passes before allocation. Fresh LinuxData9645039616/8589934592 gate passes
+with1055105024 margin. New operations/installed-6f40771d-20261201 uses the readonly pinned clean backing,
+one5GiB reserved leaf and the existing synthetic-input contract; other images are not reused or repaired.
+Verify/preflight/apply/preboot repeat and coordinator complete; full activation reader refuses a terminal
+automatic collector failure. Repeat/ordinary reboot/second VM are not attempted. The target is normally
+powered off, QCOW checked, and its complete bytes/reservation/backing preserved:
+SHA45b7c85a07601f32e3f1399aab40effbc270765773afbe9483d12999b1e46351,
+EOF1775370240, allocation5368782848. No compaction/hole punching or reservation release.
+34 nominal15s samples: host minimum4275036160, guest minimum20052967424, allocated maximum5368782848;
+one guest runtime generation1545392128 bytes. Sampling excludes a guarantee of continuous peaks and final
+post-shutdown metadata/export costs. Indexed final /mnt/data4273537024 bytes/19021099 free inodes;
+/3348746240 bytes/8701238 free inodes. Both2GiB reserves remain. Assembly→final net LinuxData decrease
+5981442048 includes609366016 package +5368782848 leaf allocation and evidence/filesystem drift, not deletion.
+The next8589934592 VM gate is short4316397568; no additional cleanup or VM is selected automatically.
+Protected e595 leaf still hashes to b84b890e with1777074176 EOF/5368725504 allocation. Old af5 package
+manifest and original phase0 artifact hashes match. Production read-only comparison remains177/3/174,
+authenticated IPC/panel available; main unchanged. Detailed failure and CI bindings are in the offline report.
+
 ## 1 December afterc6ca4aaf — exact d5 leaf cold retention
 
 Only `/mnt/data/fc-lab-storage-20261129/operations/installed-d5c3e4cc-20261201/candidate.qcow2`

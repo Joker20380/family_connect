@@ -1,20 +1,34 @@
 # Текущее состояние / Current state
 
-**1 December afterd7d96862 — recorder boundary qualified locally; Docker/mandatory CI pending.**
-Original phase046568781013/failover142374363330 artifact15449823572 is retained at its verified
-92b13a87 SHA256. The historical3846/5001 cause remains UNKNOWN: no producer/stop/drain vector existed.
-Recorder diagnostics now latch the first trigger separately from the mutable final reason, with bounded
-signal/EOF/child/guard/count evidence, including exception cleanup. Synthetic receipts print directly
-into pytest/build output. The burst fixture uses prepared bytes, partial-write handling and an independent
-ready/completion protocol, not5001 individually scheduled prints. Controlled prefix, pipe-tail, duration,
-CPU, forced-stop and exception cases distinguish incomplete production from loss of already written data.
-Local recorder/context selection:64 PASS; first new forced-stop assertion was corrected to account for
-the existing second cleanup SIGKILL, without changing recorder termination semantics or limits.
-Docker tests now run an addressed networkless UID1000 recorder qualification via the real full-suite
-runner before the unchanged mandatory full-suite RUN. This is not a substitute for complete phase0.
-**NEXT:** exact-source Docker and mandatory CI; one verified successor package, then one fresh-capacity
-clean-target activation/repeat/ordinary-boot attempt only after all applicable gates pass. No new VM,
-cleanup or archive has occurred. Live observer af5f62bb and historical packages/targets remain unchanged.
+**1 December afterd7d96862 — recorder/mandatory CI/package PASS; new installed acceptance REFUSED.**
+Source6f40771d6ff2d06a41cedd8346be3fbe0a917c86 adds bounded first-trigger/signal/EOF/producer diagnostics
+and an acknowledged prepared-burst fixture. Full5001/905/4096, controlled prefix, pipe tail, duration/CPU,
+forced cleanup and exception/export cases pass without raising limits. Original3846/5001 artifact15449823572
+and its UNKNOWN historical cause remain unchanged. No lost already-written tail was established.
+Local64 recorder/context +10 contract PASS (40 addressed cases overlap). Matching networkless Docker
+Python3.13.15/UID1000/full-suite-runner addressed40 PASS. Exact-source phase046581280060 SUCCESS/attempt1:
+host suite, Docker full tests, provision, failover, auth, offline, revocation and cleanup all pass.
+Linux46581279935/readiness46581280126/HA-native46581279932 SUCCESS/attempt1; native362 PASS/0 skips.
+Initial observer246 PASS is reused from46568780958 with exact unchanged runtime/tests/workflow bindings.
+One package results/recorder-afterd7d96862/relocated-installed-6f40771d independently verifies outside
+checkout; manifest40b2ae62882507d64272be72d8e1dbbb0b19de963b4954407bc5142c8cda427d,
+601806307 bytes/609366016 allocated. Immutable contents receipt remains installation_qualified=false.
+Fresh VM gate9645039616/8589934592 PASS. ONE clean target installed-6f40771d-20261201 passes delivered
+verification, existing-input/service preflight, apply/preboot repeat and all six coordinator phases.
+Full independent activation reader refuses APPLICATION_COLLECTOR_TERMINAL_FAILURE at application.timers.
+Its actual vector identifies bindings invocation1db185d229bf437bb1dd3a4012d20fb3, exit1/failed; journal
+records INITIAL_CONTROLLER_BUSY from System.refresh → ApplicationSource.locked → serialized.
+Reader source-lock acquisition264.883341–266.391302 overlaps that refusal265.173196; this is fresh
+attempt evidence, not reconstruction of any historical holder. No separate kernel-holder census exists.
+Eight COMPLETEs and the original automatic proof are retained; no retroactive failed.json, reader retry,
+same-boot repeat, ordinary reboot or second VM. Normally stopped leaf SHA45b7c85a, EOF1775370240,
+allocation5368782848/backing intact. Failed reader external19.716190s and attempt276.599124s are not
+successful recovery intervals. Indexed LinuxData4273537024/root3348746240 free; next VM deficit4316397568.
+Fresh production before/after177/3healthy/174inactive, IDs/config/mappings/StartedAt/restarts, authenticated
+IPC and panel GET200 unchanged. Main da94566a and protected e595 leaf/old package/artifact unchanged.
+**NEXT:** qualify the installed reverse observer→automatic collector contention boundary while preserving
+mutation fail-fast, terminal-failure honesty, floors and deadlines. Do not repair/reopen this operation or
+weaken the timer observer to accept a failed invocation. Full installed ordinary-boot acceptance remains OPEN.
 
 **1 December afterc6ca4aaf — observer/package verified; installation BLOCKED by mandatory CI.**
 Source af5f62bb53289adc14b3eab6ef84de06166b25eb implements the common explicit live observer for support

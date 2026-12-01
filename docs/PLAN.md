@@ -2,15 +2,22 @@
 
 ## Current engineering priority / Текущий critical path
 
-**Selected afterd7d96862: recorder diagnostics/protocol → mandatory CI → one installed scenario.**
-Local changed-boundary/context tests64 PASS. Preserve the original3846-event Docker failure as UNKNOWN;
-controlled prefix/stop and acknowledged pipe-tail cases establish the new protocol, not historical causality.
-The addressed networkless Docker UID1000 qualification precedes the full-suite gate in Dockerfile.control.
-Do not waive phase0 or reuse successful host tests as the Docker result. After exact-source mandatory
-CI PASS, assemble one independently verified successor; retain af5 package unchanged. Fresh8589934592
-LinuxData VM gate and separate2GiB reserves are required before one clean-target activation/reader,
-same-boot repeat/reader and ordinary reboot/reader. Stop at first installed failure; no second VM,
-further cleanup or archival is authorized. Production/main and old targets/UNKNOWN remain protected.
+**Selected afterd7d96862 ended at a concrete new installed boundary.** Recorder source6f40771d qualifies
+40 addressed cases in actual networkless Python3.13.15/UID1000 Docker; whole phase046581280060 passes,
+including downstream failover/auth/offline/revocation. Linux/readiness/HA-native pass; old initial246-case
+qualification is reused only through exact source equivalence. Historical3846-event cause stays UNKNOWN.
+One independently verified package manifest40b2ae62 and one clean target follow fresh9645039616 capacity.
+Verify/preflight/apply/preboot repeat and six coordinator phases pass. Independent activation reader
+refuses APPLICATION_COLLECTOR_TERMINAL_FAILURE: actual automatic bindings invocation exits1 with
+INITIAL_CONTROLLER_BUSY at projection acquisition, overlapping the reader's recorded exclusive hold.
+No acceptance retry, same-boot repeat, ordinary reboot or second VM. Preserve eight COMPLETEs, automatic
+proof, exact vectors/journal, stopped leaf/backing/reservation and original anchors; no operation repair.
+**Single NEXT:** controlled installed-code reverse-contention qualification and narrow coordination between
+bounded observation and automatic collection. Retain mutation fail-fast, strict failures, unchanged receipts,
+rollback floors and all deadlines; do not turn BUSY into fabricated collector success or stop timers.
+A future full scenario needs newly qualified source/package plus fresh8589934592 capacity; indexed free
+4273537024 is short4316397568. No cleanup/archive/VM is queued automatically. Full installed ordinary boot,
+HA-02, production transfer/custody/source-host-free restore and onboarding remain open.
 
 ### Previous selected result
 

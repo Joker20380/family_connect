@@ -1,6 +1,103 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
-## 1 December afterd7d96862 — bounded recorder qualification checkpoint
+## 1 December afterd7d96862 — recorder gate closed; one installed attempt refused
+
+Source `6f40771d6ff2d06a41cedd8346be3fbe0a917c86` is qualified. Local recorder/context64 PASS and
+contract10 PASS; the addressed40-case matrix overlaps those counts. The actual Docker tests stage runs
+Python3.13.15/slim-bookworm, standard UID1000, networkless, through ci_full_pytest. Its addressed40 PASS
+receipt and bounded producer/recorder vectors survive directly in build.log before the separate full RUN.
+Full-burst producer acknowledges152811 bytes/SHAe3fd20fb, recorder sees5001/905/4096 with both EOFs,
+exit0, no partial tail/forced stop, stderr10 bytes/SHA4274b189 and honest complete=false. Controlled128-event
+prefix stops are incomplete; the acknowledged100-event tail-in-pipe case drains fully. Duration, CPU,
+forced cleanup, partial tail and exception/export cases pass. No recorder drain-loss mechanism was proved;
+the corrected fixture removes unacknowledged incremental production. It does not explain the old3846 count.
+
+### Exact-source CI and immutable package
+
+All attempt1, no unchanged reruns:
+
+| Gate | Run | Result |
+|---|---|---|
+| phase0, entire workflow | 46581280060 | SUCCESS |
+| Linux control preview | 46581279935 | SUCCESS |
+| readiness | 46581280126 | SUCCESS |
+| HA-native support | 46581279932 | SUCCESS;362 PASS/0 skips |
+
+Phase0 jobs142416177744/tests and142416177225/failover both pass. Docker full RUN exits0, creates the
+required tests-passed sentinel and builds runtime; provision/failover/auth/offline/revocation/cleanup then
+all pass. Its full RUN log is clipped by BuildKit at2MiB during collection: do not infer detailed Docker
+suite counts from this artifact. The separate addressed RUN is not clipped and preserves the40-case vector.
+The host receipt separately verifies four-context coverage and no failure/error IDs.
+Artifact15456915653 SHA219c826e98c050a465cf206b5eea1951b84c4ae64264108ddc7b884ca568d28f;
+host15456275929 SHA5b7d5b060bc9c2b3df2c85c72ed32de4222516fe7f6ee08e2fe81c04949de4a5;
+native15455613679 SHA62a80fbc9ea9d40d63942faacf1d8680eb81fa4b7221024f5bd1149f1135e8da.
+Initial support246 PASS/0 skips from af5f62bb/run46568780958 is reused: all observer/runtime/native-test/
+workflow paths are byte-identical. Only recorder, addressed runner/Docker step, related tests and docs change.
+Earlier HA failures and the original phase0 failure remain separate historical results, not retroactive PASS.
+
+One package: `/mnt/data/fc-lab-storage-20261129/results/recorder-afterd7d96862/relocated-installed-6f40771d`.
+Manifest SHA256 `40b2ae62882507d64272be72d8e1dbbb0b19de963b4954407bc5142c8cda427d`;
+601806307 bytes,609366016 allocated. Reused pinned three FC images, Python3.14.4/native/support/addendum
+materials; new exact-source initial capsule includes recorder/helpers/tests. Two outside-checkout readers,
+plus the preallocation trusted read, verify contents/source/dependencies/modes and delivered helpers.
+The old af5 candidate is unchanged; new contents installation_qualified=false is immutable.
+Actual guest installer command uses delivered rootfs/opt/basic-python/bin/python with
+reader/fc_existing_installer.py apply, --package /opt/fc-installed-payload, the exact --manifest-sha256,
+--configuration /etc/fc-installed/application.json and --inputs /etc/fc-installed/inputs.json.
+Synthetic existing inputs are prepared separately; installer does not create their business identity/PG state.
+
+### One clean-target attempt and first refusal
+
+New target: `/mnt/data/fc-lab-storage-20261129/operations/installed-6f40771d-20261201`.
+Fresh capacity9645039616 >=8589934592; root reserve separate. Clean pinned readonly backing SHA7b90593f,
+Ubuntu26.04.1 amd64, restricted egress, new5GiB reserved overlay. No old target or production identity reused.
+
+| Stage | Result |
+|---|---|
+| Delivered verify / existing-input OS/service UID/GID preflight | PASS |
+| Apply / preboot repeat | STAGED / ALREADY_STAGED, no activation claimed |
+| Activation coordinator images/PG/support/console/publisher/normal | Completed; eight COMPLETE records |
+| Full independent activation reader | REFUSED: APPLICATION_COLLECTOR_TERMINAL_FAILURE |
+| Same-boot repeat / ordinary reboot / second reader | NOT RUN |
+
+The reader reaches application.timers after PG/native-data, support initial, actual feed/cursor/jobs,
+console authentication/pages and publisher checks; these partial checks are not a full acceptance receipt.
+The captured failed vector is invocation `1db185d229bf437bb1dd3a4012d20fb3` of fc-installed-bindings.service:
+ActiveState/SubState failed, Result exit-code, ExecMainCode1/Status1, start264845210us/exit265199054us.
+Observation270.690765→270.709901 has37.262634s remaining in the unchanged55s reader deadline.
+Same-invocation journal at265.173196 records INITIAL_CONTROLLER_BUSY through System.refresh →
+ApplicationSource.locked → serialized (projection acquisition after registry acquisition).
+Reader PID18194's own receipt records source lock[64769,523596] acquired264.883341, released266.391302
+at application.support-initial.after. This supplies fresh overlap evidence; no separate /proc/locks holder
+sample was taken and no old failure's exact state/holder is reconstructed. Later automatic successes are
+diagnostic continuation, not a replacement for the observed terminal failure or a rerun of acceptance.
+
+Independent reader external duration19.716190s includes its observer export before process return.
+Attempt elapsed276.599124s includes subsequent diagnostic export; neither is a successful recovery budget.
+No timer pause, cadence/deadline increase, manual collector trigger, second reader or second VM.
+No retroactive failed.json is added: coordinator completion remains historical, while separate
+installed-attempt-refusal.json binds the failed application acceptance to this manifest/source/operation.
+Eight COMPLETE hashes, original automatic proof and bounded raw vectors/journal/observer records remain.
+Business data remain on the stopped disk; final support/binding checks and full post-attempt application
+preservation acceptance were not completed. Do not claim a new full application/data PASS from partial checks.
+
+Normal shutdown verifies QCOW chain/check and unchanged readonly base. Leaf SHA
+45b7c85a07601f32e3f1399aab40effbc270765773afbe9483d12999b1e46351, EOF1775370240,
+allocated5368782848; reservation retained.34 nominal15s samples: host minimum4275036160, guest minimum
+20052967424, allocated maximum5368782848; one runtime generation1545392128 bytes. These are sampled,
+not continuous peaks. Post-diagnostic indexed free LinuxData4273537024/root3348746240; future VM deficit
+4316397568. No cleanup/archive was performed. Protected e595 hash/EOF/allocation and af5 manifest/original
+failure artifact are independently unchanged. Fresh before/after production177/3healthy/174inactive,
+IDs/config/mappings/StartedAt/restarts, authenticated IPC and panel GET200 pass; no holds or mutations.
+Main da94566a clean. All private evidence is in results/recorder-afterd7d96862 and the new operation root.
+
+Next minimal correction: qualify observer→automatic collector reverse contention with the actual installed
+critical-section cost. Preserve mutation fail-fast and strict terminal-failure checks; do not fabricate
+success for BUSY, drop floors or pause timers. A new fully qualified scenario is still required for installed
+repeat/ordinary boot. HA-02, production transfer, fleet kit/custody/source-host-free restore and onboarding
+remain separate. Historical first diagnostic/source checkpoint follows for provenance.
+
+### Initial bounded recorder qualification checkpoint
 
 Original phase046568781013/failover142374363330 artifact15449823572, ZIP SHA256
 92b13a87d824ed5dcf76fcfb3643b5083cdb32cb364711254b6947683518b060, remains preserved.
