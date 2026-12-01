@@ -11,7 +11,8 @@ one absolute deadline and mutation fail-fast remain. Native/CI qualification is 
 package, archival unlink or new VM has passed its technical gates in this iteration yet.
 First native live job on4b17141c:21 PASS/2 FAIL (missing feed in the new fixture before the reader race).
 Test-only correction prepares feed through its real timer; runtime remains unchanged. Qualification
-is not yet PASS. The original e595 activation PASS/repeat refusal and protected target remain unchanged.
+also preserves the real60s worker cadence and150s prerequisite budget, with both collectors running.
+It is not yet PASS. The original e595 activation PASS/repeat refusal and protected target remain unchanged.
 
 **1 December aftere0112c88 — floor/package qualified; activation PASS, same-boot repeat REFUSED.**
 Exact ciphertext-row rollback P2→P1 reproduced through start_admission in same-operation and modelled

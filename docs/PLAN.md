@@ -10,6 +10,8 @@ archive and, only after the fresh 8589934592-byte gate, one new installed activa
 No historical operation is reopened; no broad cleanup or replacement of protected targets.
 Current qualification repair is test-only automatic feed preparation after two explicit native
 APPLICATION_READER_FEED_MISSING refusals. Do not waive this prerequisite or count them as acceptance.
+Use the existing150s automatic preparation budget: the actual worker ingests every60s. The race barrier
+belongs to final-lock observation, not to an artificially prolonged IPC call.
 
 ### Prior checkpoint (retained evidence, not the current scope)
 

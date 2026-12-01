@@ -253,11 +253,11 @@ def test_native_worker_applies_publication_after_ipc_from_automatic_collector(in
     fixture_bytes = (root/'fixture.json').read_bytes()
     fixture = json.loads(fixture_bytes)
     fixture['observer_barrier'] = str(root/'live.sock')
-    (root/'fixture.json').write_text(json.dumps(fixture))
     pending = []
     ready_calls = []
     applied = []
     stopped = []
+    armed = []
     original_ready = backend.ready
     original_flock = fcntl.flock
     original_locked = ProjectionObservation.locked
@@ -269,6 +269,14 @@ def test_native_worker_applies_publication_after_ipc_from_automatic_collector(in
     @contextmanager
     def locked(observer, directory, stage):
         active_stage[:] = [stage]
+        if stage == stage_target and armed and not pending:
+            barrier.settimeout(min(25,observer.deadline-time.monotonic()))
+            connection,_ = barrier.accept()
+            connection.settimeout(3)
+            assert connection.recv(32) == b'collector-locked'
+            pending.append(connection)
+            os.kill(process['pid'],signal.SIGSTOP)
+            stopped.append(True)
         with original_locked(observer,directory,stage):
             if pending and stage == stage_target and not applied:
                 current = backend.store(config,quiescent=False)
@@ -283,15 +291,10 @@ def test_native_worker_applies_publication_after_ipc_from_automatic_collector(in
             stopped.clear()
         result = original_ready(*args)
         ready_calls.append(result)
-        if active_stage == [stage_target.replace('.after','.before')] and not pending:
+        if active_stage == [stage_target.replace('.after','.before')] and not armed:
             assert result
-            os.kill(process['pid'],signal.SIGSTOP)
-            stopped.append(True)
-            command('systemctl','enable','--now',name+'.timer')
-            connection,_ = barrier.accept()
-            connection.settimeout(3)
-            assert connection.recv(32) == b'collector-locked'
-            pending.append(connection)
+            (root/'fixture.json').write_text(json.dumps(fixture))
+            armed.append(True)
         return result
     released = []
     def flock(descriptor, flags):
@@ -315,8 +318,8 @@ def test_native_worker_applies_publication_after_ipc_from_automatic_collector(in
     driver.observe_collectors = lambda *args,**kwargs: {}
     save(operation/'installed-automatic-cycles.json',dict(fixture='unrelated normal automatic proof adapter'))
     try:
-        command('systemctl','enable','--now',feed_name+'.timer')
-        until = time.monotonic()+70
+        command('systemctl','enable','--now',name+'.timer',feed_name+'.timer')
+        until = time.monotonic()+150
         while True:
             current = backend.store(config,quiescent=False)
             if current['notifications'].get('subscription-cursor',{}).get('position') == 1:

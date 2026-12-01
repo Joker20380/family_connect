@@ -59,6 +59,12 @@ APPLICATION_READER_FEED_MISSING before their selected race window because the ne
 automatic feed preparation. Artifact15448952662, SHAe5b91266109f9ebf9d3fcc080fbd1b3923d03310168adc2c053ef9c91d59e2ba,
 is retained. Test-only successor enables the real feed timer and waits for cursor1/one undelivered job
 before starting the observer; it keeps the timer running, cadence unchanged. Runtime bytes unchanged.
+Fixture review also identifies the worker's actual60s notification period: baseline then event require
+two periods, not the initially added70s preparation wait. Both genuine timers now run throughout the
+existing150s preparation bound. The selected post-IPC final-lock hook waits for the next automatic
+bindings barrier inside the observer's original deadline (not inside a newly extended IPC timeout),
+and pauses the fixture worker only after the collector holds the lock, until the next real IPC.
+No production timer cadence or application/IPC deadline changes.
 
 ## 1 December aftere0112c88 — completed historical-effect floor correction
 
