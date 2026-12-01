@@ -2,20 +2,20 @@
 
 ## Current engineering priority / Текущий critical path
 
-**Selected afterc6ca4aaf IN PROGRESS:** qualify the common witness-bound live observer in normal,
-support-initial/final and application.feed, including real automatic collector/worker barriers.
-Preserve e595 durable floors before every IPC, honest pending classification, immutable COMPLETE and
-the original deadline. Native/CI and one-package verification precede the authorized d5-only cold
-archive and, only after the fresh 8589934592-byte gate, one new installed activation/repeat/reboot.
-No historical operation is reopened; no broad cleanup or replacement of protected targets.
-Current qualification repair is test-only automatic feed preparation after two explicit native
-APPLICATION_READER_FEED_MISSING refusals. Do not waive this prerequisite or count them as acceptance.
-Use the existing150s automatic preparation budget: the actual worker ingests every60s. The race barrier
-belongs to final-lock observation, not to an artificially prolonged IPC call.
-The authorized d5-only reversible archival is DONE with complete member verification and new locator;
-do not repeat unlink. Native af5f62bb is qualified:246 PASS/0 skips, whole workflow46568780958 SUCCESS.
-Next: await exact-source phase0/Linux (readiness already PASS), one package, fresh installation gate,
-then the one authorized activation/full-reader/repeat/ordinary-reboot/full-reader scenario.
+**Selected afterc6ca4aaf: component/package DONE; installed stage BLOCKED by mandatory phase0.**
+Witness-bound live observation is qualified on af5f62bb:246 native PASS/0 skips, all five jobs and
+workflow46568780958 SUCCESS. Linux/readiness PASS. Immutable successor manifest0b0feb28 is independently
+verified outside checkout, installation_qualified=false. Exactly the authorized d5 leaf is cold archived
+with full bytes/reservation restore requirements; do not repeat unlink or archive other targets.
+Phase046568781013/tests PASS but failover build FAILURE: recorder test sees3846 of5001 expected events.
+Initial build artifact15449823572 retained; no failure-time stop/drain vector is available. The unchanged
+recorder is outside the observer fix; do not call it flaky, waive phase0 or silently repair unrelated code.
+**Single NEXT:** qualify the recorder failure boundary with bounded producer/stop/drain evidence and a
+concrete correction if established, then satisfy the mandatory CI gate before any new installed attempt.
+At indexed LinuxData10260955136, the8589934592 space gate passes by1671020544; recheck immediately before
+future allocation, separately retaining root2GiB. No new VM was created. Activation/full reader/repeat/
+ordinary reboot/second reader remain not run for af5f62bb. Preserve e595 partial acceptance/refusal and
+all old receipts, floors, reservations and UNKNOWN. No cleanup or additional archive is queued.
 
 ### Prior checkpoint (retained evidence, not the current scope)
 

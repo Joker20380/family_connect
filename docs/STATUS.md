@@ -1,25 +1,35 @@
 # Текущее состояние / Current state
 
-**1 December afterc6ca4aaf — live-observation correction in qualification.** Four controlled
-fork/flock cases reproduce the original IPC→publication→active-validation refusal, including both
-support observations, normal and application.feed; exact pending before-state is asserted. This is
-not recovery of the historical rejected rows. The explicit observer path validates anchors, history,
-floors and live expiry before each IPC; IPC runs without the projection lock. A final locked sample
-either proves applied state or retries only an exact witnessed pending publication newer than the
-pre-IPC document. Same-witness IPC success without application refuses. Stable bindings are rechecked;
-one absolute deadline and mutation fail-fast remain. Native/CI qualification is pending; no successor
-package or new VM has passed its technical gates in this iteration yet.
-First native live job on4b17141c:21 PASS/2 FAIL (missing feed in the new fixture before the reader race).
-Test-only correction prepares feed through its real timer; runtime remains unchanged. Qualification
-also preserves the real60s worker cadence and150s prerequisite budget, with both collectors running.
-It is not yet PASS. The original e595 activation PASS/repeat refusal and protected target remain unchanged.
-Authorized d5-only cold archival is complete: full member2534146048/SHA7750521f verified;
-archive1121624064 allocated, leaf unlink frees5368766464 measured bytes. Post-unlink LinuxData10874249216,
-root3374063616 available. Parent evidence/backing/e595 remain unchanged. Native af5f62bb qualification
-is complete: run46568780958 SUCCESS/attempt1,246 PASS/0 skips across all five jobs. Independent ZIP/XML/
-source receipts verify core133, timer-kernel37, timer-application4, reconciliation49 and live23.
-The three live native cases use automatic collectors and actual worker application; this is not installed
-acceptance. Exact-source phase0/Linux remain running; readiness46568781079 SUCCESS. No new VM has begun.
+**1 December afterc6ca4aaf — observer/package verified; installation BLOCKED by mandatory CI.**
+Source af5f62bb53289adc14b3eab6ef84de06166b25eb implements the common explicit live observer for support
+initial/final, normal and application.feed. Anchors/history/durable floors/expiry are checked before
+each IPC, without a projection lock during IPC. Only exact witnessed pending progress newer than the
+pre-IPC publication permits another observation; unknown changes/rollback and same-witness unapplied
+IPC success refuse. Final process/authority/selected bindings, strict application and one deadline
+remain mandatory. Four original-code controlled refusals and earlier fixture failures are preserved;
+they do not reconstruct historical e595 rows. COMPLETE shape and mutation fail-fast are unchanged.
+Native46568780958 SUCCESS/attempt1:246 PASS/0 skips (core133, timer-kernel37, timer-application4,
+reconciliation49, live23). Three real automatic collector/worker live cases prove pending→applied.
+Local focused135 PASS/13 root skips, final live20/3, installed regressions85 PASS; counts overlap.
+Linux46568781030/readiness46568781079 SUCCESS. Phase046568781013 is FAILURE: tests job PASS, but
+failover Docker build has one unrelated recorder assertion (events3846 vs5001); downstream failover/
+auth/offline/revocation commands were skipped. Artifact15449823572 retained; its stop reason was not
+exported. No flaky claim, unchanged rerun, unrelated repair or mandatory-gate waiver.
+One relocated package: results/live-observer-afterc6ca4aaf/relocated-installed-af5f62bb,
+manifest0b0feb289d29b0e9730b77b07329935674da60604ced0ed12d560eef7eace123,
+601775587 bytes/609341440 allocated. Two independent outside-checkout readers verify contents/source/
+dependencies/modes; delivered helpers match source. installation_qualified=false, installation CI gate
+false. It is a component-qualified software candidate, not an accepted installation.
+Authorized d5-only cold archival is complete: exact2534146048-byte member/SHA7750521f; archive1121624064
+allocated, measured unlink gain5368766464. Full restore instructions/metadata and parent evidence remain.
+Final indexed LinuxData10260955136/root3369971712 available; VM space gate8589934592 passes with
+1671020544 margin, but CI blocks allocation. No new VM, activation, repeat or ordinary reboot occurred.
+Current e595 leaf hash/EOF/reservation and old package remain unchanged. Fresh production before/after
+177/3healthy/174inactive, IDs/config/mappings/StartedAt/restarts unchanged, authenticated IPC and panel
+GET200 PASS. No holds, production mutation or broad cleanup. Main da94566a stays unchanged.
+**NEXT:** investigate the preserved recorder assertion with bounded producer/stop/drain evidence,
+then satisfy the mandatory phase0 gate before the one fresh-capacity installed scenario. Do not repair
+old targets or rerun unchanged jobs until green. Full installed ordinary-boot acceptance remains OPEN.
 
 **1 December aftere0112c88 — floor/package qualified; activation PASS, same-boot repeat REFUSED.**
 Exact ciphertext-row rollback P2→P1 reproduced through start_admission in same-operation and modelled

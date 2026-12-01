@@ -20,13 +20,31 @@ fresh source/evidence/hash checks and second privileged consumer census precede 
 Measured unlink free gain5368766464; the archive remains allocated, so this is not deletion of all
 historical content. Stream-measurement LinuxData free6627143680; post-unlink10874249216 (net4247105536,
 including contemporaneous small evidence/filesystem drift). Root post-unlink3374063616, untouched by
-archive placement. Package/VM costs are not yet incurred and require later fresh gates.
+archive placement. Subsequent package-only cost and final gate follow below; no new VM was allocated.
 
 Old parent receipts/UNKNOWN and backing remain in place. Separate cold-archive-relocation record,
 metadata, locator and RESTORE.txt explain exact restoration, fresh capacity,5GiB keep-size reservation,
 QCOW check and separate authorization before diagnostic launch. No old operation may be reopened.
 Physical inode/block restoration is not promised; same-NVMe storage is not independent custody.
 Current e595 leaf still has5368725504 allocation. All other VM/AVD/packages/archives remain unchanged.
+
+One successor package is subsequently assembled and renamed on the same filesystem:
+results/live-observer-afterc6ca4aaf/relocated-installed-af5f62bb, manifest0b0feb28,
+601775587 bytes/609341440 allocated. Fresh assembly gate10872201216 available versus3036676096 required
+includes2GiB reserve once; existing inputs/backing stay in place. Two streaming independent readers do
+not create another complete package. Pre/post free difference611246080 includes evidence/metadata and
+unrelated concurrent host writes, not just package allocation. No continuous storage peak was measured.
+
+| Final indexed storage | Available bytes | Free inodes |
+| --- | ---: | ---: |
+| LinuxData /mnt/data, UUID555f6113-dfe5-4df8-9ce4-7ea92be8c1b3 | 10260955136 | 19024402 |
+| System /, UUIDf1f88f12-a7a4-4e56-a6b1-585ba5aefbec | 3369971712 | 8700971 |
+
+LinuxData's8589934592 full-VM capacity gate now passes by1671020544; root capacity is not added to it.
+Both2GiB reserves remain. The mandatory phase0 failure, not storage, blocks the new installed attempt.
+No overlay/reservation was allocated, no guest capacity/boot measurement is claimed. Final e595 leaf
+hash/EOF/allocation match its original shutdown receipt; d5 archive/member locator and backing stay
+intact. No broader audit, cleanup, other archive or historical-operation repair occurred.
 
 ## 1 December aftere0112c88 — two exact failed leaves, reversible cold storage
 

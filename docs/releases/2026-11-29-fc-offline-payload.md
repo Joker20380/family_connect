@@ -1,6 +1,56 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
-## 1 December afterc6ca4aaf — coherent live observation, qualification in progress
+## 1 December afterc6ca4aaf — live observer/package verified; installed CI gate blocked
+
+Final source: **af5f62bb53289adc14b3eab6ef84de06166b25eb**. Exactly one assembly after fresh
+10872201216/3036676096-byte capacity PASS, then same-filesystem relocation (no second complete copy):
+`/mnt/data/fc-lab-storage-20261129/results/live-observer-afterc6ca4aaf/relocated-installed-af5f62bb`.
+Manifest SHA256 **0b0feb289d29b0e9730b77b07329935674da60604ced0ed12d560eef7eace123**;
+601775587 file bytes,609341440 allocated. Source-pinned reader and delivered reader both run from/tmp,
+outside checkout, and verify exact contents, images, imports/native closure, source and modes. Changed
+delivered helpers are additionally compared to committed archive bytes. Applicationdd50f537/support
+621009b8 pins remain. Ubuntu26.04.1 amd64/Python3.14.4 and mandatory external existing PG17/store/key/
+mailbox/config/aliases/gates/credentials remain the narrow contract; no production inputs enter payload.
+INSTALL.txt supplies verify/preflight/apply/repeat commands. installation_qualified=false stays immutable.
+Assembly uses the established022 delivery umask, private evidence077; prior target permission safeguards
+and actual service UID/hardening native cases remain. No fresh installed service probe is claimed.
+
+Mandatory CI is **not all green**: Linux46568781030/readiness46568781079 SUCCESS, native SUCCESS below,
+phase046568781013 **FAILURE**, attempt1. Its tests job142374363731 (full four-context pytest, coverage and
+Rust) succeeds; failover job142374363330 fails while building Dockerfile.control's test stage.
+`test_real_burst_eviction_and_tracer_error_visible` sees3846 events instead of5001. Standard context:
+10349 PASS/1 FAIL/991 skipped/724 deselected. Downstream failover/auth/offline/revocation steps are skipped.
+Artifact15449823572, SHA92b13a87d824ed5dcf76fcfb3643b5083cdb32cb364711254b6947683518b060, preserves the
+original build log; artifact15449578111/SHAe0ef947d42c1638516cb400c533707669b3e958e0329843d27bdb50c7cf2def1
+preserves the successful tests job. The failing test/recorder/Dockerfile/full-suite runner bytes are
+unchanged from c6ca4aaf. The assertion exports no stop reason, producer completion or drain vector;
+an underlying resource/timing cause is not established. No flaky claim, unrelated code repair or rerun
+to green. The required phase0 gate is retained, not replaced by the successful standalone tests job.
+The software assembly is allowed as a component-qualified candidate, but private CI/installation
+records explicitly block VM allocation. A package manifest is not installation acceptance.
+
+| New af5f62bb installed stage | Result |
+| --- | --- |
+| Trusted directory contents/source/dependencies/modes | PASS |
+| Full mandatory CI gate | BLOCKED: phase0 failover build assertion |
+| Capacity8589934592 | PASS at10260955136; margin1671020544 |
+| New clean-target/apply/preboot repeat | NOT RUN; no VM allocated |
+| Activation/full independent reader | NOT RUN |
+| Same-boot repeat/acceptance | NOT RUN |
+| Ordinary reboot/second independent reader | NOT RUN |
+
+No new recovery interval or installed qualification receipt exists. Private installed-not-attempted.json
+binds this result to source/manifest and CI failure. Current e595 target remains stopped with exact
+leaf SHAb84b890e/EOF1777074176/allocation5368725504 and old manifest845e1295 unchanged. Historical
+activation PASS/repeat refusal is not repaired or relabelled. Separate d5 archival retains exact bytes
+and all parent evidence; storage report has restoration details. Fresh production before/after read-only
+177/3healthy/174inactive comparison, IDs/config/mappings/StartedAt/restarts, authenticated IPC and panel
+GET200 pass. No production holds/restarts or new deployment. Main da94566a unchanged.
+Next minimal work: capture bounded recorder producer/stop/drain evidence in its failing Docker context,
+qualify a concrete correction if needed and satisfy phase0, then fresh capacity and the one installed
+activation/repeat/ordinary-boot scenario. HA-02, transfer, custody and onboarding remain separate.
+
+### Component qualification and preserved first failures
 
 Native qualification is now complete on af5f62bb53289adc14b3eab6ef84de06166b25eb:
 46568780958 SUCCESS/attempt1,246 PASS/0 skips. Independent artifact ZIP hashes, XML counts and source
@@ -17,7 +67,7 @@ Earlier test-only qualification failures remain:4b17141c21/2 (missing feed) and 
 prep insufficient for actual60s baseline/event cadence). The successor uses existing150s prep without
 changing runtime cadence or deadlines. Runtime/control/scripts/provisioning/workflow bytes are identical
 from4b17141c to af5f62bb; only live test and documentation corrections differ.
-Exact-source readiness46568781079 SUCCESS; phase046568781013/Linux46568781030 are still running.
+Exact-source readiness46568781079/Linux46568781030 SUCCESS; phase046568781013 outcome is split above.
 The new source's separate HA-native46567708513 also passed; older legacy HA failures remain unexplained,
 open historical results and are not converted to PASS by the new run.
 
