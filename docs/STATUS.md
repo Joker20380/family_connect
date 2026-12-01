@@ -16,7 +16,10 @@ It is not yet PASS. The original e595 activation PASS/repeat refusal and protect
 Authorized d5-only cold archival is complete: full member2534146048/SHA7750521f verified;
 archive1121624064 allocated, leaf unlink frees5368766464 measured bytes. Post-unlink LinuxData10874249216,
 root3374063616 available. Parent evidence/backing/e595 remain unchanged. Native af5f62bb qualification
-is still required before successor packaging and a new VM; no installed attempt has begun.
+is complete: run46568780958 SUCCESS/attempt1,246 PASS/0 skips across all five jobs. Independent ZIP/XML/
+source receipts verify core133, timer-kernel37, timer-application4, reconciliation49 and live23.
+The three live native cases use automatic collectors and actual worker application; this is not installed
+acceptance. Exact-source phase0/Linux remain running; readiness46568781079 SUCCESS. No new VM has begun.
 
 **1 December aftere0112c88 — floor/package qualified; activation PASS, same-boot repeat REFUSED.**
 Exact ciphertext-row rollback P2→P1 reproduced through start_admission in same-operation and modelled

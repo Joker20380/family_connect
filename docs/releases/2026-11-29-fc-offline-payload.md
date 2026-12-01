@@ -2,6 +2,25 @@
 
 ## 1 December afterc6ca4aaf — coherent live observation, qualification in progress
 
+Native qualification is now complete on af5f62bb53289adc14b3eab6ef84de06166b25eb:
+46568780958 SUCCESS/attempt1,246 PASS/0 skips. Independent artifact ZIP hashes, XML counts and source
+receipts verify core133 (15448578818), timer-kernel37 (15448429976), timer-application4 (15450405822),
+reconciliation49 (15450540363), live-observer23 (15449566728). All five jobs and the whole workflow pass.
+Actual live normal/independent/feed cases preserve anchors/COMPLETE and prove exact pending P2 followed
+by real worker application, with automatic collectors and original deadline. Docker/PG/web fixture
+adapters remain a limitation: this is not installed acceptance.
+The corrected timer timeout is invocation-bound:322ca2652d33443f8cc44101c7bba82a starts181.189084,
+exits206.429633 and is observed Result=timeout/stop-post with29.748757s remaining of the original55s.
+Waiting for that invocation began160.371353; the observation deadline236.211037 starts only after its
+barrier. This explains the new deterministic test, not the unrecorded original failure-time vector.
+Earlier test-only qualification failures remain:4b17141c21/2 (missing feed) and d6f3247820/3 (70s fixture
+prep insufficient for actual60s baseline/event cadence). The successor uses existing150s prep without
+changing runtime cadence or deadlines. Runtime/control/scripts/provisioning/workflow bytes are identical
+from4b17141c to af5f62bb; only live test and documentation corrections differ.
+Exact-source readiness46568781079 SUCCESS; phase046568781013/Linux46568781030 are still running.
+The new source's separate HA-native46567708513 also passed; older legacy HA failures remain unexplained,
+open historical results and are not converted to PASS by the new run.
+
 The original implementation fails four barrier-controlled fork/flock regressions with
 INITIAL_PROJECTION_UNWITNESSED_CHANGE: support-initial, support-final, normal.support and application.feed.
 Each asserts that the real SupportOwner applied P1, IPC finished, a separate publishing process wrote

@@ -13,7 +13,9 @@ APPLICATION_READER_FEED_MISSING refusals. Do not waive this prerequisite or coun
 Use the existing150s automatic preparation budget: the actual worker ingests every60s. The race barrier
 belongs to final-lock observation, not to an artificially prolonged IPC call.
 The authorized d5-only reversible archival is DONE with complete member verification and new locator;
-do not repeat unlink. Next: finish af5f62bb native/CI, one package, then fresh installation capacity gate.
+do not repeat unlink. Native af5f62bb is qualified:246 PASS/0 skips, whole workflow46568780958 SUCCESS.
+Next: await exact-source phase0/Linux (readiness already PASS), one package, fresh installation gate,
+then the one authorized activation/full-reader/repeat/ordinary-reboot/full-reader scenario.
 
 ### Prior checkpoint (retained evidence, not the current scope)
 
