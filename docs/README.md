@@ -1,5 +1,8 @@
 # Documentation
 
+[OWNER transition · 1 December: read-only preparation component; actual NL1 binding refusal retained, concrete impact packet NOT READY, no production transition](releases/2026-12-01-owner-transition.md).
+[OWNER transition/impact packet and missing executable contracts](operators/owner-transition-packet.md).
+
 [LinuxData storage · 29 November: first7.385GB cleanup plus approved5.854GB beta100–107 batch completed; artifacts/evidence preserved,21.715GB free and VM capacity still insufficient](releases/2026-11-29-build-storage.md).
 
 [FC publisher · 29 November: finite operation-bound continuation candidate, original UNKNOWN retained; exact native and changed VM gates](releases/2026-11-29-publisher-resume.md).

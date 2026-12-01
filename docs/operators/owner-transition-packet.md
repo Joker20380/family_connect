@@ -1,0 +1,207 @@
+# OWNER legacy → guarded runtime: decision packet, NOT READY
+
+Selected scope: HA-02 continuation after7219aa53; **no production window is requested**.
+Only the read-only preparation adapter is implemented/qualified in this checkpoint.
+The legacy application driver, first transition and subsequent-boot integration are NOT implemented.
+A prepared proposal never authorizes a writer, mailbox generation, capture barrier or installation.
+See [source/evidence result](../releases/2026-12-01-owner-transition.md) and
+[accepted production Resume procedure](support-boot-resume.md).
+
+## Exact existing target and inputs
+
+Target is the OWNER laptop, not RU/NL1/NL2 or a replacement VPS. Private machine hash, inode/dev/mode
+maps, effective units, source references and full Docker configuration are retained under
+`/mnt/data/fc-lab-storage-20261129/results/owner-transition-after7219aa/` (mode0600 evidence).
+`support-plan.private.json`, `owner-summary.private.json`, `runtime.private.json`,
+`inventory.private.json`, `mailbox-channel.private.json`, `remote-observation.private.json` and
+`support-store.private.json` are input locators, not public source artifacts or a backup/capture kit.
+The store export contains sealed-record hashes and selected projection/notification metadata, not
+private keys or message bodies. It is not a coherent all-writer snapshot and must remain private.
+
+| Binding | Observed1December; not inferred from directory date |
+| --- | --- |
+| Installed OWNER entry/authority → accepted root | `/opt/family-connect-support/ha02-forward-20261127-panel01`; argv, PID/boot and authority match |
+| Accepted plan SHA256 | `5eb719fb02428ca0198e53e9d2777837920f66894ea8099cc333c1b99b7b50db` |
+| Support archive | `/opt/family-connect-support/support-capture-v2-621009b8.pyz`; `621009b8df9baffb81e0d9069cfa52b3781e7dd7bf4e435dd89740e38cae5739` |
+| Source / collector selection | `/opt/family-connect-support/app`; retained plan records `owner-collectors-192343eb`, effective qualified observer selection is `owner-collectors-b7f4cbd2` |
+| Existing observer tooling | `/opt/family-connect-support/ha02-tools-8b9355db`, source `8b9355db6a114e13f53d3d7298060057acb06da8`; selected four tool files freshly compared, not a new375-file audit |
+| Native account | UID997/GID980, `fc-support`/`fc-support-ipc`; Python3.14.4 |
+| History / key reference | `/var/lib/family-connect-support/history`; `/etc/family-connect-support/store.key` (never copy to Git/CI) |
+| Native runtime / IPC | `/var/lib/family-connect-support/rns`; `/run/family-connect-support/worker.sock` |
+| Original gate / markers | `/var/lib/family-connect-support/ha02-joint-20261126/gate`; original plan33, fresh pending directory724; not one settled group |
+| State observation | 22 sealed records,12 message records,27 thread pins; cursor position/highwater4;3 notification records including one blocked job |
+| Projection floor | sequence549486; original expiry1796140391 at observation;27 verified/4 revoked/10 unregistered/31 not-enrolled bindings |
+| NL1 channel | accepted root's `mailbox-channel.json`, strict SSH to `root@185.10.158.212`; remote `.../state-ha02/forward-support-20261127-panel01/control.json` |
+
+**Fresh refusal, not normal acceptance:** qualified read-only observer returns
+`OBSERVER_REMOTE_BINDING`. A separate authenticated read-only diagnostic finds the same NL1
+generation/manifest/OWNER-plan/public-identity hashes, but different process and challenge,
+`consumed=null`, admission CLOSED, in-process work0, `opening_invalidated=false`.
+The accepted consumed opening is not currently established. Do not select a fabricated predecessor,
+call completed Resume.run, prepare against the active OWNER, or advance/reopen NL1 to make this green.
+Cause/time of the process change is not established by this observation. Original refusal is retained.
+
+Fresh Docker readback matches the prior accepted configuration/commands/images/backing/network
+attachments and all IDs/StartedAt/restart counts: **177 objects,3 running healthy,174 inactive**.
+Only these three FC images may be enrolled in the successor:
+
+- console `sha256:3af9fbf95b36b33f1c0414ac41b84687f502391e311ff0bc35658cbf50da5cb1`;
+- publisher `sha256:35158514371e2a321643dbfe4b64b9a87a9b85b32228a5184d2c95e3b8ac19e8`;
+- PostgreSQL `sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73`.
+
+Two bridge networks: `fc-control-plane-0_local_only` (172.19.0.0/16) and
+`fc-control-plane-0_loopback_ui` (172.20.0.0/16). Console port8000 is published **only** on
+127.0.0.1:8765. The private inventory pins endpoints, aliases, full configuration and exact mounts.
+PG backing is `/var/lib/docker/volumes/fc-control-plane-0_postgres_data/_data` UID/GID70;
+console backing `.../fc-control-plane-0_synthetic_state/_data` UID/GID10001. Its name is not permission
+to replace production data with a synthetic store. Aliases belong to10001; publisher gate to1000;
+bindings projection to0/979. Preserve these distinct owners, SQLite identities, PG identity and both
+native support mappings. Inactive174 stay unstarted and undeleted; MicroTrader is permanently excluded.
+
+## Delivered source and deliberately missing contract
+
+`scripts/control_ha_owner_transition.py prepare` uses the qualified read-only observer, not Resume.
+It binds exact existing history/authority, live identity/key hash, record hashes, pending markers,
+remote ticket/generation, host, target configuration/package/application/blueprint hashes, persistent
+dev/inode/UID/GID/mode and source closure. `preflight` reobserves rather than issuing authority.
+It checks identity anchors, projection/cursor floors, thread pins/revocation, immutable job identity/
+expiry and terminal-state rollback. A lost preparation reply is recovered by reading the existing
+plan and running preflight; a second prepare refuses to replace it. Changes/UNKNOWN fail closed.
+
+The target schema is `fc-owner-transition-target-v1`: `machine`, `runtime`, `files` (exact path/SHA256
+for package/configuration/application/blueprint), `mappings` (existing installer mapping shape),
+`resume_root`, `participant`. This is a **proposal binding**, not package-content verification or an
+accepted executable application manifest. No production target JSON is fabricated to bypass the
+fresh NL1 refusal. No production-ready successor package or configuration hashes exist yet.
+
+The reusable production engine is `control_ha_support_resume.prepare/Resume`, plus replacement,
+startup, witness and remote mailbox generation/rollover. Initial and all five intentional synthetic/
+empty-spool/quiescent-target restrictions remain unchanged. The application driver/readback/timers
+still use Initial. Simply substituting a legacy store or the real NL1 channel would bypass those
+contracts. Native production notifications also include blocked/known-public jobs, whereas the
+accepted application notifications contract is explicitly **undelivered synthetic**.
+
+Missing executable interface: an explicit legacy support backend for application phases, remote
+generation preparation/reclosure/readback, source-witnessed notification evolution, exact host
+collector integration and a corresponding independent application reader. The adapter exposes no
+`apply`, `stage`, `admit`, stop, restart, generation or authority command. This is a deliberate
+incomplete implementation boundary, not a permissive flag awaiting an operator's value.
+
+## Commands and future sequence
+
+The following read-only observer command is real; obtain root through normal local authentication.
+Its current refusal must remain evidence; it is **not** an instruction to retry until PASS:
+
+```sh
+sudo /opt/family-connect-support/venv/bin/python -I -B -c \
+ 'import runpy,sys;sys.path.insert(0,"/opt/family-connect-support/ha02-tools-8b9355db");runpy.run_module("scripts.control_ha_support_observe",run_name="__main__")' \
+ --root /opt/family-connect-support/ha02-forward-20261127-panel01 \
+ --mailbox-channel /opt/family-connect-support/ha02-forward-20261127-panel01/mailbox-channel.json \
+ --collector-baseline owner-collectors-b7f4cbd2
+```
+
+After the live binding discrepancy has been accounted for and a genuine target manifest exists,
+these preparation interfaces are executable from a separately pinned source/interpreter. Required
+variables deliberately have no invented production values:
+
+```sh
+: "${FC_TRANSITION_PYTHON:?pinned private interpreter}"
+: "${FC_TRANSITION_ROOT:?new private proposal directory}"
+: "${FC_TRANSITION_TARGET:?reviewed target JSON with actual file hashes}"
+"$FC_TRANSITION_PYTHON" -m scripts.control_ha_owner_transition --root "$FC_TRANSITION_ROOT" prepare \
+ --previous /opt/family-connect-support/ha02-forward-20261127-panel01 \
+ --channel /opt/family-connect-support/ha02-forward-20261127-panel01/mailbox-channel.json \
+ --target "$FC_TRANSITION_TARGET" --collector-baseline owner-collectors-b7f4cbd2
+"$FC_TRANSITION_PYTHON" -m scripts.control_ha_owner_transition --root "$FC_TRANSITION_ROOT" preflight
+```
+
+There is **no qualified executable full-OWNER apply/readback/recovery command in this packet**.
+The existing production support-only ordered commands in `support-boot-resume.md` remain valid only
+within their own stopped/cold predecessor gate; they are not a full runtime transition procedure.
+The missing future orchestration must implement, in order:
+
+1. Revalidate exact package/configuration, installed entry/authority, mappings, mounts, credentials,
+   space, independent recovery access and active legacy state without disturbing writers. Stage
+   immutable software; preserve old runtime/data and every historical proof. Do not inherit a lease.
+2. With a separately approved OWNER window, arm the qualified cold-generation interlock and perform
+   the host boundary. Only a new kernel **and** pinned effective interlocks preventing legacy Docker/
+   containerd restart can retire the old runtime/downstream work. PID census/socket absence alone
+   is insufficient. Support old entry/authority must remain unusable on the new boot.
+3. Check mappings and durable business state after the boundary. Prepare a new linked production
+   Resume operation; do not copy old authority. Authenticate/reclose/drain/invalidate the exact old
+   NL1 opening using the existing generation guard; retain original records. No generation advance
+   occurs in this iteration. UNKNOWN before/after any effect requires independent actual readback.
+4. Admit exactly one support writer through Resume, with new process-bound authority and linked
+   NL1 ticket; then exact console/publisher, normal host collectors/timers and independent authenticated
+   application readback. Do not turn support-open into whole-application acceptance.
+5. Subsequent boots select a fresh cold operation linked to the **last actually accepted** operation;
+   keep previous COMPLETEs and business data, original expiry, floors, pins and notification IDs.
+   Reconcile a lost response from actual effects, never blindly reissue authority or replay effects.
+
+Before a durable stage/admission intent exists, an unused proposal can simply remain unused. After
+interlock/boot or any generation/authority effect, **do not just start the old writer/runtime**.
+Recovery is forward, using actual current data and a new proven linked operation if necessary, never
+restoration of an old business snapshot. Preserve failed attempts, UNKNOWN and marker groups. A
+dead/replaced controller is not permission to clear them. Gate.drain continues to deny unsettled work.
+
+## Impact, prerequisites and recovery access
+
+- An OWNER reboot interrupts the laptop user session, panel, native support, local collectors and
+  any local VPN/client processes; it is not transparent maintenance. Remote RU/NL gateways are not
+  rebooted, but the selected support identity's NL1 handoff requires a bounded closed-link interval.
+  Other remote VPN clients must not be restarted or reconfigured; continuity is not newly measured.
+- Panel remains loopback-only after startup. Publisher, console and PG must be the exact three
+  approved images with persistent mounts, aliases and service accounts above, not auto-enrollment
+  of inactive objects. No Docker/containerd/FC stop/restart or interlock activation has happened.
+- Current system support order is network-online → bindings → support → notifications; system
+  bindings/notifications timers are enabled/active, last oneshots exit0. User monitor/probe timers
+  are separately enabled. Future ordering must also bind mounted data/credential references and
+  guarded runtime → PG → support → console → publisher → normal automatic cycles. Existing
+  system and user collectors must be mapped explicitly, not replaced by the two synthetic feeds.
+- Credential references include `/etc/family-connect-support/sender.env`,
+  `/etc/family-connect-support-bindings/source.env`, store.key, existing strict SSH custody and
+  publisher token at the exact private inventory locator. No key/safe changes or copied secrets.
+- Current OWNER is Ubuntu26.04, kernel7.0.0-44-generic, Python3.14.4, Docker29.1.3. Accepted package
+  installer requires Ubuntu26.04.1 and a runtime-free target; current VERSION does not satisfy that
+  prerequisite. Do not mutate OS/runtime prerequisites or weaken file-conflict/quiescence checks.
+- The active PG/console/support backings are on the root filesystem; publisher credential source
+  is on `/mnt/data`. Both mounts and access by their actual UIDs must precede application start.
+  Private inventory retains identities rather than assuming a same-named directory is the same data.
+- **Remote recovery is not proven:** `ssh.service` and `ssh.socket` are inactive with no UnitFileState
+  returned. Do not promise SSH survives/reappears after reboot. Normal local GUI authentication works
+  for bounded read-only root tasks today; the future packet must qualify independent offline console/
+  rescue access and root-owned pinned tooling before arming. Application startup failure must leave
+  management/diagnostics available without launching the old writer or removing interlocks.
+
+## Storage and timing: measured versus missing
+
+Fresh samples: root available2600759296 bytes; LinuxData3631624192 bytes (not additive).
+Bounded live allocations: PG2146537472, console5570560, support history221184, bindings2605056 bytes.
+These are live size observations, not consistent backups. Image logical sizes are69506220,
+69575338 and117204007 bytes; their sum is not overlay allocation or a boot space guarantee.
+Accepted unchanged27fa package allocation609472512 bytes already exists on LinuxData; do not stage
+a redundant copy or consume its preserved target. No successor runtime/staging/rollback size has
+been measured and no storage reservation is claimed. New native tests use small separate temporary
+fixtures; no new VM, archive, protected-data deletion or reservation reduction occurred.
+
+Budget before any future window must separately cover new runtime writable/image layers, verified
+staging/dependency material, retained legacy runtime, logs/evidence and business growth/WAL headroom
+on the filesystem actually holding each path. The current fresh-root-every-boot implementation has
+no qualified GC. **current+one-prior is a proposal, not retention code**: missing eligibility proof,
+atomic selection/rollback retention, no-live-reference deletion and fail-closed capacity checks must
+be implemented/qualified if production availability relies on that bound. No hidden cleanup.
+
+410.113s/303.233s are only the unchanged27fa isolated request→independent-reader observations.
+They are not production downtime/RTO. Existing component deadlines/cadence remain unchanged.
+No production quiescence, firmware/boot, mount unlock, remote generation, application restoration,
+controller replacement, full automatic-cycle or recovery-access interval has been measured here.
+Therefore this packet has no justified production interruption duration or RTO claim.
+
+## Decision gate
+
+NOT READY: live accepted remote binding is currently not established; legacy application/collector/
+notification integration and its independent reader are missing; no executable OWNER transition
+package/production target hashes; OS conflict; unqualified management recovery; unbudgeted new
+runtime/staging/retention. Native preparation tests are not first-transition or ordinary-boot tests.
+Keep27fa isolated lifecycle DONE, Initial strict, historical UNKNOWN and immutable receipts intact.
+HA-02, common encrypted kit, independent custody, source-host-free restore and onboarding stay open.

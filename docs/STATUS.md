@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+**1 December after7219aa53 — OWNER transition preparation PARTIAL; production packet NOT READY.**
+New read-only adapter binds accepted legacy history/authority, source/target/package/mappings,
+remote mailbox and continuity floors without invoking Resume or granting authority. First-transition
+and subsequent-boot application integration remain unimplemented; Initial restrictions unchanged.
+Fresh qualified observer refuses OBSERVER_REMOTE_BINDING: OWNER remains accepted panel01, but NL1
+process/challenge differ, consumed opening is absent and link admission CLOSED. No production mutation
+or repair attempted.177/3healthy/174inactive configuration/backings/StartedAt/restarts remain unchanged.
+Separate27fa isolated installation remains DONE. [Exact result](releases/2026-12-01-owner-transition.md)
+and [NOT READY impact packet](operators/owner-transition-packet.md) retain actual source/qualification,
+OS/storage/recovery-access and remote-binding blockers; no production permission is requested.
+
 **1 December after7219aa53 — OWNER transition adapter preparation selected; production unchanged.**
 The isolated27fa installed lifecycle remains DONE. Its separate installation acceptance was rehashed
 as1460ad7d0c2dba7b55ad24a5e218842d254d35b1990a7700e72f77146010fd62; no immutable receipt changed.
