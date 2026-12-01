@@ -1,5 +1,32 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+## 1 December after2024d72b — explicit admission candidate
+
+Original-code controlled reader-first reproduction uses a real child mutation process, registry→source
+locks and a parent exclusive projection observer. The child refuses INITIAL_CONTROLLER_BUSY before
+collection; the bounded receipt is retained privately in results/collector-admission-after2024d72b.
+This establishes the class, not an unrecorded historical kernel-holder census.
+
+Lock order: automatic admission→registry→source; observer admission→source. Direct/manual callers
+remain registry→source with unchanged nonblocking serialized. Each admission ticket owns a kernel
+flock until exit; a short queue mutex serializes insertion/reaping only. FIFO live tickets prevent
+later observer sections from overtaking an already queued collector. A dead participant's ticket is
+reaped only by obtaining its kernel lock. Maximum64 live tickets and the caller's original absolute
+deadline bound resource use; no daemon, shared source lock or BUSY-to-success conversion exists.
+Observer source FDs/parent identities are pinned before admission and rechecked afterwards; source is
+released before admission. IPC refresh and application I/O remain outside both locks. Observation and
+feed floors remain legitimate service writes, not business writes. Automatic units explicitly opt in;
+their deadline starts at process creation, not acquisition. Collection subprocess waits reserve one
+second of the same25s budget for owned-process cleanup; manual callers keep their previous limits.
+
+Local addressed98 PASS/3 root skips. The first focused failures exposed test interception of an own
+ticket probe and a test process-start ordering race; both were corrected with explicit ownership/order,
+and the first logs are retained. The new joint systemd matrix uses real TimerObservation and
+Driver.observe_collectors, actual restricted-source collectors, worker and service environment. It is
+still pending native execution, not a qualification claim. No archive, package or VM allocated yet.
+Initial small preflight: LinuxData4272848896/root3350249472 available; private diagnostic allowance64MiB,
+with2GiB retained on each filesystem. No broad audit or cleanup. Historical6f package/target unchanged.
+
 ## 1 December afterd7d96862 — recorder gate closed; one installed attempt refused
 
 Source `6f40771d6ff2d06a41cedd8346be3fbe0a917c86` is qualified. Local recorder/context64 PASS and

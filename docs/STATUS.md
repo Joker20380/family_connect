@@ -1,5 +1,19 @@
 # Текущее состояние / Current state
 
+**1 December after2024d72b — automatic/observer admission candidate; native qualification pending.**
+Controlled original-code reader-first flock reproduction refuses INITIAL_CONTROLLER_BUSY before mutation.
+The candidate uses a per-target, live-FD FIFO admission queue before observer source locks and before
+automatic collector registry/source locks. Manual controllers retain serialized EX|NB fail-fast.
+Observer sections release source before admission and never span IPC/pages/Docker; automatic work uses
+the process-start25s budget, with fresh selected/boot/process/authority/source validation after admission.
+Dead tickets are reaped only after successful exclusive kernel locking; queued collectors cannot be
+overtaken by newly joining readers. Source identity remains pinned before admission waiting.
+Focused98 PASS/3 root skips; new real systemd joint matrix is not yet qualified. It invokes actual
+Driver.timer_observer/observe_collectors and installed live checks, with only unrelated Docker/pages
+adapters. Original installed failure, eight COMPLETEs and the6f leaf remain untouched.
+**NEXT:** exact-source native/mandatory CI, then the explicitly authorized e595-only archive, one
+successor package and one new installed scenario only if all qualification/capacity gates pass.
+
 **1 December afterd7d96862 — recorder/mandatory CI/package PASS; new installed acceptance REFUSED.**
 Source6f40771d6ff2d06a41cedd8346be3fbe0a917c86 adds bounded first-trigger/signal/EOF/producer diagnostics
 and an acknowledged prepared-burst fixture. Full5001/905/4096, controlled prefix, pipe tail, duration/CPU,

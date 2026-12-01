@@ -8,6 +8,7 @@ from pathlib import Path
 import tempfile
 import time
 import re
+import sys
 
 from scripts.control_ha_initial import Initial, digest, read, require, save, serialized
 from scripts.control_ha_initial_projection_source import Source
@@ -26,7 +27,7 @@ def collector_unit(configuration, registry, configuration_file, action, *, fixtu
             'APPLICATION_UNIT_PATH')
     arguments = (configuration['python']+' -I -B -c "import runpy,sys;sys.path.insert(0,sys.argv.pop(1));'
                  'runpy.run_module(\'scripts.control_ha_initial_application\',run_name=\'__main__\')" '+
-                 configuration['source']+' '+action+' --registry '+str(registry)+' --configuration '+str(configuration_file))
+                 configuration['source']+' '+action+' --automatic --registry '+str(registry)+' --configuration '+str(configuration_file))
     writable = [str(registry),configuration['runtime'],configuration['gate'],configuration['projection_source']['gate']]
     return ('[Service]\nType=oneshot\nUMask=0077\n'+('Environment=FC_INITIAL_SYSTEM_FIXTURE=1\n' if fixture else '')+
         'ProtectSystem=strict\nProtectHome=yes\nPrivateTmp=yes\nNoNewPrivileges=yes\n'
@@ -60,16 +61,26 @@ class ApplicationSource(Source):
 
     @contextmanager
     def locked(self, *, observer=None, stage='support.validate'):
+        from scripts.control_ha_initial_admission import collection_event
         if observer is None and not self.base.exists():
             try:
                 self.base.mkdir(mode=0o700)
             except FileExistsError:
                 pass
-        with (serialized(self.base) if observer is None else observer.locked(self.base, stage)):
-            self.select_epoch()
-            if observer is None and not self.root.exists():
-                self.root.mkdir(mode=0o700)
-            yield self
+        event = collection_event.get() if observer is None else None
+        section = {}
+        try:
+            with (serialized(self.base) if observer is None else observer.locked(self.base, stage)):
+                if event is not None:
+                    section['acquired_monotonic'] = time.monotonic()
+                    event.setdefault('source_sections',[]).append(section)
+                self.select_epoch()
+                if observer is None and not self.root.exists():
+                    self.root.mkdir(mode=0o700)
+                yield self
+        finally:
+            if section:
+                section['released_monotonic'] = time.monotonic()
 
     def anchor(self):
         return self.checkpoint['projections'] if self.checkpoint else super().anchor()
@@ -485,16 +496,58 @@ class ApplicationSystem(System):
         require(plan['boot'] == self.boot(),'APPLICATION_BOOT_CHANGED')
         return operation
 
+    def automatic(self, action, configuration_file, deadline):
+        from control.publisher_deadline import bounded
+        from scripts.control_ha_initial_admission import admitted, collection_budget, DEADLINE
+        from scripts.control_ha_initial_live import bindings
+        event = dict(schema='fc-automatic-admission-v1', action=action, pid=os.getpid(),
+                     invocation=os.environ.get('INVOCATION_ID'), admission={})
+        try:
+            with bounded(deadline, DEADLINE), collection_budget(deadline,event):
+                require(action in ('bindings','feed'), 'APPLICATION_AUTOMATIC_ACTION')
+                require(re.fullmatch('[0-9a-f]{32}',event['invocation'] or ''), 'APPLICATION_AUTOMATIC_INVOCATION')
+                configuration = read(configuration_file)
+                operation = self.selected_operation(configuration)
+                controller = Initial(self.registry,self)
+                plan = controller.plan(operation)
+                request = read(Path(plan['root'])/'request.json')
+                before = bindings(self,plan,request)
+                source = self.source(plan)
+                event.update(operation=operation, boot=plan['boot'], source=digest(source.binding), deadline=deadline)
+                with admitted(source.base,deadline,event['admission']):
+                    require(read(configuration_file) == configuration, 'INITIAL_INPUT_CHANGED')
+                    require(bindings(self,plan,request) == before, 'INITIAL_OBSERVER_INTERVAL_CHANGED')
+                    if action == 'bindings':
+                        self.refresh(plan)
+                        result = dict(result='APPLICATION_BINDINGS_PUBLISHED')
+                    else:
+                        result = self.refresh_feed(operation)
+                    require(bindings(self,plan,request) == before, 'INITIAL_OBSERVER_INTERVAL_CHANGED')
+                return dict(result,operation=operation)
+        finally:
+            primary = sys.exception()
+            try:
+                with bounded(deadline,DEADLINE):
+                    print('FC_AUTOMATIC_ADMISSION '+json.dumps(event,sort_keys=True),file=sys.stderr,flush=True)
+            except BaseException:
+                if primary is None:
+                    raise
+                primary.add_note('INITIAL_AUTOMATIC_DIAGNOSTIC_INCOMPLETE')
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=('admit','bindings','feed','observe','audit'))
     parser.add_argument('--registry',type=Path,required=True)
     parser.add_argument('--configuration',type=Path,required=True)
+    parser.add_argument('--automatic',action='store_true')
     args = parser.parse_args()
     backend = ApplicationSystem(args.registry)
     configuration = read(args.configuration)
-    if args.action == 'admit':
+    if args.automatic:
+        from scripts.control_ha_initial_admission import process_deadline
+        result = backend.automatic(args.action,args.configuration,process_deadline())
+    elif args.action == 'admit':
         result = backend.boot_application(configuration)
     else:
         operation = backend.selected_operation(configuration)

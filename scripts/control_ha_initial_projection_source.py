@@ -209,6 +209,9 @@ class Source:
         self._publish(self.collect_document('provisioning.support_bindings'), current)
 
     def collect_document(self, module, extra=()):
+        from control.publisher_deadline import remaining
+        from scripts.control_ha_initial_admission import collection_deadline, DEADLINE
+        deadline = collection_deadline.get()
         require(module in ('provisioning.support_bindings','provisioning.subscription_collector'),
                 'INITIAL_COLLECTOR_MODULE')
         source = self.config['projection_source']
@@ -221,17 +224,24 @@ class Source:
                 '--known-hosts',source['known_hosts'],'--output',str(output),*extra]
             environment = dict(PATH='/usr/sbin:/usr/bin:/sbin:/bin',LANG='C',
                                FC_OWNER_CAPTURE_GATE=source['gate'],FC_PSEUDONYM_ALIASES=source['aliases'])
-            with subprocess.Popen(arguments,env=environment,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
-                                  stderr=subprocess.DEVNULL,start_new_session=True) as process:
+            seconds = 15 if deadline is None else remaining(deadline-1,15,DEADLINE)
+            process = subprocess.Popen(arguments,env=environment,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
+                                       stderr=subprocess.DEVNULL,start_new_session=True)
+            try:
                 try:
-                    status = process.wait(timeout=15)
+                    status = process.wait(timeout=seconds)
                 except subprocess.TimeoutExpired:
+                    raise ValueError('INITIAL_COLLECTOR_TIMEOUT') from None
+            except BaseException as error:
+                try:
                     try:
                         os.killpg(process.pid,signal.SIGKILL)
                     except ProcessLookupError:
                         pass
-                    process.wait(timeout=5)
-                    raise ValueError('INITIAL_COLLECTOR_TIMEOUT') from None
+                    process.wait(timeout=5 if deadline is None else remaining(deadline,1,DEADLINE))
+                except BaseException:
+                    error.add_note('INITIAL_COLLECTOR_CLEANUP_INCOMPLETE')
+                raise
             require(status == 0, 'INITIAL_COLLECTOR_REFUSED_'+str(status))
             for name in ('key','known_hosts','aliases'):
                 require(dict(pin=inputs.node(source[name],0),sha256=hashlib.sha256(inputs.raw(

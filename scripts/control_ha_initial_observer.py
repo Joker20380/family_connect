@@ -1,5 +1,5 @@
 """Explicit deadline-bound exclusive observation; mutation serialization stays fail-fast."""
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
 import fcntl
 import errno
 import math
@@ -11,6 +11,7 @@ import uuid
 
 from control.publisher_deadline import bounded, remaining
 from scripts.control_ha_initial import private, require, save
+from scripts.control_ha_initial_admission import admitted
 
 
 class ProjectionObservation:
@@ -40,7 +41,8 @@ class ProjectionObservation:
         self.events[:] = self.events[-16:]
         descriptor = None
         try:
-            with bounded(self.deadline, 'INITIAL_OBSERVER_LOCK_DEADLINE'):
+            event['admission'] = {}
+            with bounded(self.deadline, 'INITIAL_OBSERVER_LOCK_DEADLINE'), ExitStack() as stack:
                 directory = private(directory, directory=True)
                 path = private(directory/'controller.lock')
                 parents = {parent: (parent.stat().st_dev, parent.stat().st_ino)
@@ -57,6 +59,13 @@ class ProjectionObservation:
                             all((parent.stat().st_dev, parent.stat().st_ino) == pin
                                 for parent, pin in parents.items()), 'INITIAL_OBSERVER_LOCK_CHANGED')
 
+                def close_source():
+                    nonlocal descriptor
+                    os.close(descriptor)
+                    descriptor = None
+
+                stack.enter_context(admitted(directory, self.deadline, event['admission']))
+                stack.callback(close_source)
                 while True:
                     self.remaining()
                     unchanged()

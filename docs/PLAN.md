@@ -2,6 +2,16 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Selected after2024d72b: qualify explicit automatic/observer admission.** Original reader-first
+source-lock → automatic mutation conflict is reproduced on real kernel flock. The FIFO admission
+candidate preserves direct mutation fail-fast, durable floors, live refresh protocol and deadlines.
+Complete the joint real worker/timer/collector native matrix and mandatory exact-source CI first.
+Then only the user-pinned e595 leaf may be cold archived with streamed full-byte verification and
+per-filesystem2GiB reserves; no other cleanup is authorized. One immutable successor package follows
+independent contents/source/mode verification. One clean installed activation/repeat/ordinary-boot
+scenario requires fresh8589934592 LinuxData capacity and every applicable CI gate. Do not repair the
+6f target or retry its failed reader. Component PASS is not installed acceptance.
+
 **Selected afterd7d96862 ended at a concrete new installed boundary.** Recorder source6f40771d qualifies
 40 addressed cases in actual networkless Python3.13.15/UID1000 Docker; whole phase046581280060 passes,
 including downstream failover/auth/offline/revocation. Linux/readiness/HA-native pass; old initial246-case
