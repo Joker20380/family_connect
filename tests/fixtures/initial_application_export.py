@@ -24,9 +24,10 @@ if command == 'support-bindings':
             barrier.connect(configuration['observer_barrier'])
             barrier.sendall(b'collector-locked')
             assert barrier.recv(32) == b'release', 'FIXTURE_OBSERVER_BARRIER'
-    document = dict(schema=1,sequence=time.time_ns()//1000000,expires_at=now+100,
+    ttl = configuration.get('ttl',100)
+    document = dict(schema=1,sequence=time.time_ns()//1000000,expires_at=now+ttl,
         sender_public=configuration['public'],node=dict(host='127.0.0.2',port=41990,
-        public_key=configuration['public'],expires_at=now+100),devices=[configuration['peer']])
+        public_key=configuration['public'],expires_at=now+ttl),devices=configuration.get('peers',[configuration['peer']]))
     channel = 'support'
 else:
     assert command in ('subscription-notifications -1 none','subscription-notifications 0 '+genesis,
@@ -38,7 +39,7 @@ else:
     document = dict(schema=1,cursor=cursor,anchor=None if cursor == -1 else genesis if cursor == 0 else event_hash,
         position=0 if cursor == -1 else 1,position_hash=genesis if cursor == -1 else event_hash,
         highwater=0 if cursor == -1 else 1,baseline_count=0 if cursor == -1 else 1,
-        observed_at=now,expires_at=now+100,events=[event] if cursor == 0 else [],
+        observed_at=now,expires_at=now+configuration.get('ttl',100),events=[event] if cursor == 0 else [],
         subscriptions=[dict(device=device,pseudonym=pseudonym,public=None,state='active',version=1,
                            paid_until=configuration['created']+3600,grace_until=None,last_event_id=event['event_id'],
                            invited=1,device_revoked=0,support_sender=configuration['public'])])

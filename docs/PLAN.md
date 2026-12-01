@@ -2,6 +2,14 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Selected after3a694d76:** qualify the implemented pre-stage historical reconciliation writer and
+safe INITIAL diagnostics, then one independently verified successor package at fresh assembly PASS.
+Gates: focused real encrypted-store tests; root/systemd linked boot-path, loss/repeat and expiry;
+exact-source applicable CI; relocated contents/source/dependency/mode verification. This is not a new
+VM or permission to replay the old failure. The following full installed ordinary-boot scenario has
+its own8589934592-byte gate and stays unstarted. Details and honest component limits are recorded in
+the offline payload report. No new cleanup/archive or production effects are selected.
+
 **Selected after29ca263a ended with a specific ordinary-boot blocker.** Three historical packages
 are independently verified at private root locators; fresh9393266688/8589934592 capacity passes.
 ONE new immutable d5c3e4cc target passes install/preboot repeat, full activation acceptance255.294862s

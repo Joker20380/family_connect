@@ -362,7 +362,17 @@ class ApplicationSystem(System):
             actual = self._validate_inputs(plan)
             after = source.current_file(),source.feed_file()
             require(before == after,'APPLICATION_SOURCE_FILE_CHANGED')
-            source.verify(actual['store'],after[0],active=active)
+            if (not active and observer is None and after[0] is None and plan.get('predecessor') is not None and
+                    plan['boot'] == self.boot() and not (Path(plan['root'])/'stage-intent.json').exists()):
+                Initial(self.registry,self).selected(plan)
+                self.no_uid_writers(plan['configuration']['uid'])
+                require(self.process(plan) is None,'INITIAL_RECONCILE_WRITER_PRESENT')
+                source.audit()
+                source.floors(actual['store'],source.publications())
+                projections.verify(source.anchor(),actual['store']['projections'],source.publications(),source.config['public'])
+                source.normal(actual['store'])
+            else:
+                source.verify(actual['store'],after[0],active=active)
 
     def mappings(self, plan, actual, expected):
         actual_pins = dict(actual['pins'])
@@ -427,6 +437,9 @@ class ApplicationSystem(System):
             controller.selected(plan)
             with self.source(plan).locked() as source:
                 actual = self._validate_inputs(plan)
+                if plan['predecessor'] is not None and not (Path(plan['root'])/'stage-intent.json').exists():
+                    from scripts.control_ha_initial_reconcile import reconcile
+                    actual['store'] = reconcile(self,plan,source,actual['store'])
                 if source.current_file() is None or source.current_file()['document']['expires_at'] <= time.time():
                     require(self.process(plan) is None, 'APPLICATION_UNEXPECTED_SUPPORT')
                     source.collect(actual['store'])

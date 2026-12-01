@@ -360,4 +360,9 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except Exception as error:
+        from control.application_diagnostics import emit
+        emit(error)
+        raise

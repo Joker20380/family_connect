@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+**1 December after3a694d76 — boot-reconciliation source checkpoint, qualification in progress.**
+Selected scope is source/component/native/CI and one successor package only; no VM or storage cleanup.
+A new pre-stage historical writer reconciles the exact last witnessed before→after under the existing
+registry→projection locks, target UID Store owner lock and capture drain. Intent precedes the atomic
+SQLite update; response loss reads back the effect. It never grants live authority or dispatches.
+Projection expiry/sequence/pins and notification identity/cursor/original TTL remain unchanged;
+fresh collection/rollover follows applied-history verification. INITIAL categories and a separate,
+strict child-reason protocol retain safe diagnostics without raw stderr. Native/CI and package remain
+pending at this source checkpoint. Historical d5c3e4cc activation and repeat PASS remain accepted;
+its ordinary-boot failure/UNKNOWN/receipts/disk are untouched. Full ordinary-boot acceptance remains OPEN.
+
 **1 December after29ca263a — activation/repeat PASS; ordinary boot refused at support.**
 Unchanged d5c3e4cc package/manifest76533d54 passes trusted verification, existing-input preflight,
 apply/preboot repeat, all six activation phases and the full independent installed reader.

@@ -111,6 +111,52 @@ def test_callback_diagnostic_preserves_code_not_private_stderr():
     assert 'private-value' not in json.dumps(raised.value.diagnostic)
 
 
+def test_initial_child_reason_protocol_does_not_infer_traceback_causality():
+    program = ('from control.application_diagnostics import emit;import sys;'
+               'sys.stderr.write("private=synthetic-secret INITIAL_OTHER_CONTEXT\\n");'
+               'emit(ValueError("INITIAL_PROJECTION_UNWITNESSED_CHANGE"));sys.exit(9)')
+    with pytest.raises(ValueError,match='APPLICATION_CALLBACK_EXIT_9') as raised:
+        application.invoke([sys.executable,'-c',program],3)
+    result = raised.value.diagnostic
+    assert result['exit_status'] == 9 and result['stderr_bytes'] > 0
+    assert result['child_reason']['reason'] == 'INITIAL_PROJECTION_UNWITNESSED_CHANGE'
+    assert 'INITIAL_OTHER_CONTEXT' in result['categories']
+    assert 'synthetic-secret' not in json.dumps(result)
+
+
+@pytest.mark.parametrize('kind',['unknown','malformed','oversized','duplicate'])
+def test_untrusted_diagnostic_never_becomes_a_primary_reason(kind):
+    from control.application_diagnostics import PREFIX
+    line = PREFIX+json.dumps(dict(schema=1,error_type='ValueError',reason='INITIAL_EXACT'))+'\n'
+    raw = {'unknown':line.replace('INITIAL_EXACT','private-secret'),
+           'malformed':PREFIX+'{"private":"secret"}\n',
+           'oversized':line+'secret'*22000,'duplicate':line+line}[kind]
+    program = 'import sys;sys.stderr.write('+repr(raw)+');sys.exit(5)'
+    if kind == 'oversized':
+        program = 'import sys;sys.stderr.write('+repr(line)+'+"secret"*22000);sys.exit(5)'
+    with pytest.raises(ValueError,match='APPLICATION_CALLBACK_EXIT_5') as raised:
+        application.invoke([sys.executable,'-c',program],3)
+    assert 'child_reason' not in raised.value.diagnostic
+    assert 'secret' not in json.dumps(raised.value.diagnostic)
+
+
+def test_real_child_initial_failure_keeps_support_apply_bindings(configured):
+    root,manifest,operation = configured
+    states,effects = {},[]
+    normal = executor(states,effects)
+    def call(arguments,seconds):
+        if arguments[-3:-1] == ['apply','support']:
+            return application.invoke([sys.executable,'-c',
+                'from control.application_diagnostics import emit;emit(ValueError("INITIAL_EXACT"));raise SystemExit(4)'],2)
+        return normal(arguments,seconds)
+    with pytest.raises(ValueError,match='APPLICATION_CALLBACK_EXIT_4'):
+        application.run(root,manifest,call=call)
+    value = json.loads(next(operation.glob('callback-diagnostic-*.json')).read_bytes())
+    assert (value['operation'],value['phase'],value['action']) == (operation.name,'support','apply')
+    assert value['sources'] == json.loads(manifest.read_bytes())['sources']
+    assert value['child_reason']['reason'] == 'INITIAL_EXACT'
+
+
 def test_callback_cleanup_does_not_replace_timeout(monkeypatch):
     initial = subprocess.TimeoutExpired(['synthetic'], 1, stderr=b'PUBLISHER_CYCLE_FORMAT')
     class Process:

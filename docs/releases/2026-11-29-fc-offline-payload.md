@@ -1,5 +1,58 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+## 1 December after3a694d76 — historical reconciliation source checkpoint
+
+Qualification is in progress; this source checkpoint is not native, package or installed acceptance.
+The immutable d5c3e4cc package and installed-d5c3e4cc-20261201 target are not modified/replayed.
+Original ordinary-boot child reason remains UNKNOWN; subsequent code cannot reconstruct filtered stderr.
+
+### Transition and writer inventory
+
+`control_ha_initial_reconcile` is a new, explicit writer in the installed initial controller inventory.
+It is **not** an observer, collector, replacement worker, authority issuer or dispatcher. Before staging
+a selected linked operation it audits witnessed projection/feed history, epoch and accepted floors,
+classifies their applied/pending states separately, and binds an immutable intent to plan, boot,
+target/source/software/epoch/history and the complete current store readback. No global weakening of
+require_applied is made. Collector and controller locks retain registry→projection ordering/fail-fast.
+
+The bounded root controller invokes a target UID/GID child, with an authenticated root-parent process
+binding, current boot and source hashes. It holds the OWNER collector drain; the child holds the target
+capture drain and existing Store exclusive owner flock. No concurrent UID writer is admitted. A single
+FULL-synchronous SQLite transaction compares **all** sealed-record hashes and applies only changed
+support-bindings/support-threads plus the exact witnessed undelivered subscription baseline/cursor/jobs.
+Every other sealed record, identity/key, mapping and existing terminal floor is unchanged. No key/store
+creation, database replacement, network operation or delivery occurs. The exact after-state and untouched
+anchors reconcile a lost reply; receipts state HISTORICAL_EFFECTS_RECONCILED/live_authority=false.
+
+Fresh and expired witnesses use the same historical before→after semantics, retaining original sequence,
+expiry, event/request identity and TTL. This does not falsely attribute application to the old worker.
+Fresh pending bindings may restore the exact witnessed document only while still live; expired ones
+are never exposed as a live snapshot. Expiry during reconciliation does not extend credentials. Only
+after applied-history readback may collection/rollover proceed. Existing jobs keep their actual terminal
+status; new undelivered jobs retain original timestamps and are subject to normal expiry, never dispatch.
+An already applied missing feed is not enqueued again. No observation API gains a store-writing branch.
+
+Immutable intents and receipts are per history digest in the **new** operation. Old publications,
+accepted_before, COMPLETE, epoch archives and failures remain unchanged. A missing volatile file during
+pre-stage linked-plan retry is checked against audited history only after current selection and writer
+absence; this is not active acceptance and is not enabled for observers or an already staged writer.
+Unexpected SQLite recovery journals still refuse under the existing database-recovery guard; the new
+contract does not authorize arbitrary recovery of corrupt/unknown databases.
+
+### Diagnostics and qualification boundary
+
+Safe stderr categories now include INITIAL. A separate bounded single child-reason record distinguishes
+an exact child ValueError code from traceback tokens; unknown/malformed/oversized records are not primary
+reasons. Raw stderr length/hash, outer status and phase/source/operation bindings remain; secret strings
+and raw traceback do not enter public diagnostics. Timer diagnostic export failure cannot replace the
+outer failure. Original deadlines and process-group timeout cleanup remain unchanged.
+
+Local focused tests and root/systemd CI are tracked separately in private
+`results/boot-reconcile-after3a694d76`. The native fixture uses real workers/UID/hardening and an explicitly
+modelled boot-selection/volatile-loss boundary, not a real kernel reboot or full application acceptance.
+One successor assembly requires a fresh3036676096-byte gate (including2GiB reserve). No full VM is
+selected; its8589934592-byte gate remains separate. No fresh production PASS is claimed in this checkpoint.
+
 ## 1 December after29ca263a — installed activation/repeat PASS, ordinary support refusal
 
 ### Immutable candidate and executed scope

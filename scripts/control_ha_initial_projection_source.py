@@ -130,12 +130,18 @@ class Source:
                           previous=digest(publications[-1]) if publications else None,
                           accepted_before=current['projections'], snapshot=document, collected_at=time.time())
             save(self.root/f'publication-{len(publications):04d}.json', record)
+        self.restore_document(record['snapshot'])
+
+    def restore_document(self, document):
+        semantic.snapshot(document,self.config['public'],now=time.time())
+        publications = self.publications()
+        require(publications and publications[-1]['snapshot'] == document, 'INITIAL_PROJECTION_SOURCE')
         descriptor, temporary = tempfile.mkstemp(prefix='.projection-', dir=Path(self.config['snapshot']).parent)
         try:
             with os.fdopen(descriptor, 'wb') as stream:
                 os.fchown(stream.fileno(), self.config['uid'], self.config['gid'])
                 os.fchmod(stream.fileno(), 0o600)
-                stream.write(json.dumps(record['snapshot'], separators=(',', ':')).encode())
+                stream.write(json.dumps(document, separators=(',', ':')).encode())
                 stream.flush()
                 os.fsync(stream.fileno())
             os.replace(temporary, self.config['snapshot'])
