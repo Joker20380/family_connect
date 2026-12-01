@@ -44,13 +44,25 @@ target/source/software/epoch/history and the complete current store readback. No
 require_applied is made. Collector and controller locks retain registry→projection ordering/fail-fast.
 
 The bounded root controller invokes a target UID/GID child, with an authenticated root-parent process
-binding, current boot and source hashes. It holds the OWNER collector drain; the child holds the target
-capture drain and existing Store exclusive owner flock. No concurrent UID writer is admitted. A single
+binding, current boot and source hashes. It holds the OWNER collector drain; the child takes exclusive
+target admission/operations locks and the existing Store owner flock. The historical-only fence retains
+the exact intent-bound pending-marker names, nodes, modes, sizes and hashes before/after the transaction.
+It neither removes nor settles UNKNOWN; ordinary capture Gate.drain still refuses UNSETTLED_OPERATION.
+No concurrent UID writer is admitted. A single
 FULL-synchronous SQLite transaction compares **all** sealed-record hashes and applies only changed
 support-bindings/support-threads plus the exact witnessed undelivered subscription baseline/cursor/jobs.
 Every other sealed record, identity/key, mapping and existing terminal floor is unchanged. No key/store
 creation, database replacement, network operation or delivery occurs. The exact after-state and untouched
 anchors reconcile a lost reply; receipts state HISTORICAL_EFFECTS_RECONCILED/live_authority=false.
+
+Run46547346049/artifact15439358210 (SHA256
+b71376451c16f42192af873b08d723502cbc5b227b53136ca45578935ec8cecd) preserves31 PASS/1 FAIL at the
+first linked case. The separate no-effect UID probe passed. Sanitized child frame171 in capture_gate.py
+establishes its UNSETTLED_OPERATION refusal after stopping the actual guarded fixture worker. This is
+new observed evidence, not reconstruction of the installed target's UNKNOWN child stderr. The earlier
+use of capture drain was wrong for this non-capture historical writer. Its replacement is a distinct
+exclusive fence, with exact pending inventory checked before effects/commit and root readback; existing
+capture semantics are unchanged. Added real-process contention, marker-drift and capture-still-denied tests.
 
 Fresh and expired witnesses use the same historical before→after semantics, retaining original sequence,
 expiry, event/request identity and TTL. This does not falsely attribute application to the old worker.

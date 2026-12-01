@@ -45,7 +45,7 @@ def test_native_uid_writer_no_effect(target):
     before = backend.store(config,quiescent=True)
     before['notifications'] = {}
     intent = dict(schema=recovery.SCHEMA,boot=plan['boot'],before=before,publication=None,feed=None,
-                  after=recovery.transition(before,None,None,config['public']))
+                  after=recovery.transition(before,None,None,config['public']),pending=recovery.pending_markers(config))
     recovery.apply(backend,plan,intent)
     assert backend.store(config,quiescent=True)['records'] == before['records']
 
@@ -73,6 +73,7 @@ def test_native_pending_linked_boot_path(installed_source,monkeypatch,expired,fe
             ('--socket',str(Path(config['runtime'])/'support.sock'))) if feed else None
     for role in ('support','mailbox'): command('systemctl','stop',backend.unit(prior,role))
     backend.no_uid_writers(config['uid'])
+    preserved_pending = recovery.pending_markers(config)
     fixture = json.loads((root/'fixture.json').read_bytes())
     changed = deepcopy(fixture['peer'])
     changed['state'] = 'revoked'
@@ -132,6 +133,7 @@ def test_native_pending_linked_boot_path(installed_source,monkeypatch,expired,fe
         assert len([name for name in current['notifications'] if name.startswith(PREFIX)]) == 1
     assert current['records']['existing-proof'] == before['records']['existing-proof']
     assert controller.history(prior) == retained
+    assert all(recovery.pending_markers(config).get(name) == value for name,value in preserved_pending.items())
     sealed = controller.history(current_plan)
     process = backend.process(current_plan)
     assert backend.boot_application(config) == accepted
@@ -144,4 +146,5 @@ def test_native_pending_linked_boot_path(installed_source,monkeypatch,expired,fe
         before_sequence=pending['accepted_before']['support-bindings']['sequence'],
         pending_sequence=pending['snapshot']['sequence'],receipt=digest(receipt),pins_preserved=True,
         original_complete_preserved=True,modelled_volatile_loss=True,actual_reboot=False,
+        unsettled_markers_preserved=len(preserved_pending),capture_permitted=False,
         full_installation_accepted=False))

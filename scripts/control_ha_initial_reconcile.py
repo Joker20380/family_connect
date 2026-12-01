@@ -1,12 +1,13 @@
 """Fenced historical projection writer, not a live authority or notification dispatcher.
 
 Called only by the selected initial controller before staging its linked writer,
-under registry -> projection locks. The UID child additionally takes the capture
-drain and the existing Store owner lock. An immutable intent precedes one SQLite
+under registry -> projection locks. The UID child exclusively fences the target
+gate without settling UNKNOWN, and takes the Store owner lock. Intent precedes SQLite
 compare-and-apply transaction; an after-state readback reconciles a lost reply.
 """
 from copy import deepcopy
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
+import fcntl
 import hashlib
 import json
 import os
@@ -65,6 +66,35 @@ def parent_identity(pid):
     return root.joinpath('stat').read_text().rsplit(') ',1)[1].split()[19]
 
 
+def pending_markers(config):
+    root = Path(config['gate'])/'pending'
+    names = list(root.iterdir())
+    require(len(names) <= 1024,'INITIAL_RECONCILE_PENDING_LIMIT')
+    result = {}
+    for path in sorted(names):
+        require(re.fullmatch('[0-9a-f]{32}',path.name) is not None,'INITIAL_RECONCILE_PENDING_NAME')
+        pin = inputs.node(path,config['uid'])
+        raw = inputs.raw(path,1024)
+        require(inputs.node(path,config['uid']) == pin,'INITIAL_RECONCILE_PENDING_CHANGED')
+        result[path.name] = dict(pin=pin,sha256=hashlib.sha256(raw).hexdigest(),size=len(raw))
+    return result
+
+
+@contextmanager
+def historical_gate(config, pending):
+    from control.capture_gate import Gate
+    gate = Gate(config['gate'])
+    with gate.opened() as descriptors:
+        try:
+            for name in ('admission.lock','operations.lock'):
+                fcntl.flock(descriptors[name],fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise ValueError('INITIAL_RECONCILE_GATE_BUSY') from None
+        require(pending_markers(config) == pending,'INITIAL_RECONCILE_PENDING_CHANGED')
+        yield
+        require(pending_markers(config) == pending,'INITIAL_RECONCILE_PENDING_CHANGED')
+
+
 def write(request):
     intent, config = request['intent'], request['configuration']
     require(os.getuid() == config['uid'] and os.getgid() == config['gid'], 'INITIAL_RECONCILE_UID')
@@ -85,11 +115,10 @@ def write(request):
 
 
 def transaction(config, intent, fence):
-    from control.capture_gate import Gate
     from messenger.store import Store
 
     fence()
-    with Gate(config['gate']).drain(1):
+    with historical_gate(config,intent['pending']):
         store = Store(config['store'],inputs.raw(config['key'],32),create=False)
         try:
             current = inputs.store(config['store'],config['key'],config['public'],config['uid'],
@@ -105,6 +134,7 @@ def transaction(config, intent, fence):
                         if intent['before'][section].get(name) != value:
                             store._put(name,value)
                 fence()
+                require(pending_markers(config) == intent['pending'],'INITIAL_RECONCILE_PENDING_CHANGED')
         finally:
             store.close()
 
@@ -188,7 +218,7 @@ def _reconcile(backend, plan, source, current):
     receipt = root/(prefix+'-complete.json')
     def checked_intent():
         intent = read(path)
-        require(set(intent) == {'schema','plan','boot','operation','binding','history','before','publication','feed','after'} and
+        require(set(intent) == {'schema','plan','boot','operation','binding','history','before','publication','feed','after','pending'} and
                 intent['schema'] == SCHEMA and intent['plan'] == digest(plan) and intent['boot'] == plan['boot'] and
                 intent['operation'] == plan['operation'] and intent['binding'] == source.binding and
                 intent['history'] == history, 'INITIAL_RECONCILE_INTENT_BINDING')
@@ -201,10 +231,11 @@ def _reconcile(backend, plan, source, current):
         require(path.exists(), 'INITIAL_RECONCILE_INTENT_MISSING')
         sealed = read(receipt)
         intent = checked_intent()
-        require(set(sealed) == {'schema','intent','plan','after','result','live_authority','dispatch','writer'} and
+        require(set(sealed) == {'schema','intent','plan','after','result','live_authority','dispatch','writer','capture_permitted'} and
                 sealed['schema'] == SCHEMA and sealed['intent'] == digest(intent) and sealed['plan'] == digest(plan) and
                 sealed['result'] == 'HISTORICAL_EFFECTS_RECONCILED' and sealed['live_authority'] is False and
-                sealed['dispatch'] is False and sealed['writer'] == 'control_ha_initial_reconcile',
+                sealed['dispatch'] is False and sealed['capture_permitted'] is False and
+                sealed['writer'] == 'control_ha_initial_reconcile',
                 'INITIAL_RECONCILE_RECEIPT_BINDING')
         matches(sealed['after'],intent,after=True)
         return current
@@ -219,9 +250,11 @@ def _reconcile(backend, plan, source, current):
     else:
         intent = dict(schema=SCHEMA,plan=digest(plan),boot=plan['boot'],operation=plan['operation'],
                       binding=source.binding,history=history,before=current,publication=publication,feed=feed,
-                      after=transition(current,publication,feed,source.config['public']))
+                      after=transition(current,publication,feed,source.config['public']),
+                      pending=pending_markers(plan['configuration']))
         save(path,intent)
     intent = checked_intent()
+    require(pending_markers(plan['configuration']) == intent['pending'],'INITIAL_RECONCILE_PENDING_CHANGED')
     if all(current[section] == intent['after'][section] for section in ('projections','notifications')):
         matches(current,intent,after=True)
     else:
@@ -232,13 +265,14 @@ def _reconcile(backend, plan, source, current):
     controller.selected(plan)
     require(backend.boot() == plan['boot'],'INITIAL_RECONCILE_BOOT_CHANGED')
     backend._validate_inputs(plan)
+    require(pending_markers(plan['configuration']) == intent['pending'],'INITIAL_RECONCILE_PENDING_CHANGED')
     source.floors(current,publications)
     projections.verify(source.anchor(),current['projections'],publications,source.config['public'],require_applied=True)
     require(notifications.canonical(current['notifications'],now=time.time()) == source.normal(current,accepted=True),
             'INITIAL_RECONCILE_FEED_NOT_APPLIED')
     save(receipt,dict(schema=SCHEMA,intent=digest(intent),plan=digest(plan),after=current,
                       result='HISTORICAL_EFFECTS_RECONCILED',live_authority=False,dispatch=False,
-                      writer='control_ha_initial_reconcile'))
+                      writer='control_ha_initial_reconcile',capture_permitted=False))
     if intent['publication'] is not None and time.time() < intent['publication']['snapshot']['expires_at']:
         try:
             source.restore_document(intent['publication']['snapshot'])

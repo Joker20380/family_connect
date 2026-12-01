@@ -3,7 +3,7 @@
 **1 December after3a694d76 — boot-reconciliation source checkpoint, qualification in progress.**
 Selected scope is source/component/native/CI and one successor package only; no VM or storage cleanup.
 A new pre-stage historical writer reconciles the exact last witnessed before→after under the existing
-registry→projection locks, target UID Store owner lock and capture drain. Intent precedes the atomic
+registry→projection locks, target UID Store owner lock and historical-only gate fence. Intent precedes the atomic
 SQLite update; response loss reads back the effect. It never grants live authority or dispatches.
 Projection expiry/sequence/pins and notification identity/cursor/original TTL remain unchanged;
 fresh collection/rollover follows applied-history verification. INITIAL categories and a separate,
@@ -12,8 +12,9 @@ pending at this source checkpoint. Historical d5c3e4cc activation and repeat PAS
 First native reconciliation fixture refuses before the new boundary (cursor absent); the corrected
 fixture awaits the actual periodic feed application rather than assuming IPC performs ingestion.
 Retry now revalidates exact witnessed documents and volatile files before writes; tamper cases pass.
-Native UID-child execution still refuses (d5eb3441/faf00f3d); source-only results do not close this gate.
-Bounded child exit/hash diagnostics and a no-effect UID probe localize this boundary without replaying a VM.
+Native f4f88e21 localizes the child refusal to the retained target UNSETTLED_OPERATION marker.
+An explicit historical-only exclusive fence now preserves the exact marker inventory; capture drain
+continues to refuse UNKNOWN. This narrow correction still requires native qualification, not a VM replay.
 The automatically triggered unchanged publisher cadence workflow has a separately retained deadline-
 category assertion failure; it is not silently counted as PASS or retried.
 its ordinary-boot failure/UNKNOWN/receipts/disk are untouched. Full ordinary-boot acceptance remains OPEN.

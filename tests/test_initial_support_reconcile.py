@@ -1,13 +1,14 @@
 from copy import deepcopy
 import hashlib
 import json
+import multiprocessing
 import os
 from pathlib import Path
 import time
 
 import pytest
 
-from control.capture_gate import initialize
+from control.capture_gate import Gate, GateError, MARKER, initialize
 from messenger.store import Store
 from scripts import control_ha_initial_reconcile as recovery
 from scripts import control_ha_initial_notifications as notifications
@@ -56,6 +57,64 @@ def reconcile(prepared):
     source, backend, _ = prepared
     with source.locked():
         return recovery.reconcile(backend,source.plan,source,backend.store(source.config,quiescent=True))
+
+
+def test_historical_fence_preserves_unknown_without_authorizing_capture(prepared,existing):
+    source,backend,_ = prepared
+    marker = Path(source.config['gate'])/'pending'/('a'*32)
+    marker.write_bytes(MARKER)
+    marker.chmod(0o600)
+    retained = recovery.pending_markers(source.config)
+    with source.locked():
+        source.synthetic(document(existing[2],2,[peer(2)]),observation(existing))
+    with pytest.raises(GateError,match='UNSETTLED_OPERATION'):
+        with Gate(source.config['gate']).drain(1):
+            pytest.fail('UNKNOWN must continue to deny capture')
+    existing[0].close()
+    reconcile(prepared)
+    assert recovery.pending_markers(source.config) == retained
+    with pytest.raises(GateError,match='UNSETTLED_OPERATION'):
+        with Gate(source.config['gate']).drain(1):
+            pytest.fail('historical reconciliation must not settle UNKNOWN')
+
+
+def test_historical_fence_refuses_real_concurrent_operation(prepared):
+    source,_,_ = prepared
+    parent,child = multiprocessing.get_context('fork').Pipe()
+    def holder():
+        with Gate(source.config['gate']).operation():
+            child.send('held')
+            child.recv()
+    process = multiprocessing.get_context('fork').Process(target=holder)
+    process.start()
+    try:
+        assert parent.poll(5) and parent.recv() == 'held'
+        with pytest.raises(ValueError,match='^INITIAL_RECONCILE_GATE_BUSY$'):
+            with recovery.historical_gate(source.config,recovery.pending_markers(source.config)):
+                pytest.fail('competing operation must retain its exclusive boundary')
+        parent.send('release')
+        process.join(5)
+        assert process.exitcode == 0
+        with Gate(source.config['gate']).drain(1): pass
+    finally:
+        if process.is_alive(): process.kill(); process.join(5)
+        parent.close(); child.close()
+
+
+def test_historical_fence_refuses_changed_pending_inventory(prepared,existing,monkeypatch):
+    source,backend,_ = prepared
+    with source.locked():
+        source.synthetic(document(existing[2],2,[peer(2)]),observation(existing))
+    before = observation(existing)
+    existing[0].close()
+    def changed(*arguments):
+        marker = Path(source.config['gate'])/'pending'/('b'*32)
+        marker.write_bytes(MARKER)
+        marker.chmod(0o600)
+        recovery.transaction(source.config,arguments[-1],lambda:None)
+    monkeypatch.setattr(recovery,'apply',changed)
+    with pytest.raises(ValueError,match='^INITIAL_RECONCILE_PENDING_CHANGED$'): reconcile(prepared)
+    assert observation(existing)['records'] == before['records']
 
 
 @pytest.mark.parametrize('expired',[False,True])
