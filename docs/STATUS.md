@@ -1,6 +1,12 @@
 # Текущее состояние / Current state
 
 **1 December after74c4ec76 — executable legacy Resume backend; application qualification PARTIAL.**
+Exact runtime76bcb284 HA-native46712493501 PASS:362 existing +28 preparation +32 legacy, zero skips.
+Its Initial/phase0 gates expose a fixture integration defect: five Initial fixtures construct Driver
+without __init__ and omit the newly required explicit backend selection. They now select Initial
+(`legacy=False`); no production fallback or runtime guard changes. Addressed119 PASS/21 explicit
+native/root skips; full Linux/Initial/phase0 must run on the corrected fixture source. All original
+76 failures remain retained and must not be relabelled PASS. Root installed legacy remains NOT_RUN.
 Source checkpointdae5b2f2 is pushed and remote-verified; full Linux46710236812, phase046710237097,
 HA-native46710236745 and applicable Initial/publisher/readiness workflows started, not yet acceptance.
 Separate deterministic FIFO regression now proves retirement unlink changes an opened ticket's

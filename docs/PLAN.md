@@ -27,6 +27,9 @@ scanner mutex) and corrected with nonblocking synchronized unlink/deferred stale
 failed operation or reuse of27fa installation acceptance. Full installed legacy boundary stays NEXT.
 ca77 native/SSH32 PASS; a further renderer configuration correction has123 addressed PASS and needs
 exact-source CI. Pure rendering success is not root-installed collector/application acceptance.
+76 HA-native PASS362+28+32/0 skips. Its Initial/phase0 fixture Driver.legacy failures are retained;
+five constructor-bypassing Initial fixtures now explicitly select Initial,119 local PASS/21 native/root
+skips. Full mandatory CI for this fixture correction remains required; no runtime guard fallback.
 Dependencies: unchanged27fa DONE, accepted Resume/replacement/generation and cold interlock. Completion
 gate: exact successor source/package, actual root installed legacy scenario and independent application
 readback, mandatory CI and explicit production impact/recovery/storage prerequisites. No production

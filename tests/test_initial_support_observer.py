@@ -314,6 +314,7 @@ def route(application, existing, registry, tmp_path, monkeypatch):
     contract_path = tmp_path/'contract.json'
     save(contract_path, contract)
     driver = object.__new__(Driver)
+    driver.legacy = False
     driver.backend, driver.support = backend, plan['configuration']
     driver.plan = dict(socket='socket', publisher={}, plugin_socket='plugin')
     driver.api = SimpleNamespace(get=lambda *args: [{'Id': role} for role in ('postgres','console','publisher')])

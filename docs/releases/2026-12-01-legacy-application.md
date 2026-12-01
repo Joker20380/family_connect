@@ -106,6 +106,21 @@ new process authority and independent readback. None of those production effects
 
 ## Linux and other mandatory gates
 
+Runtime source `76bcb284fccc64a8e666d46a333e4c802acf5b82`: HA-native46712493501 PASS362+28+32,
+zero skips, artifact15524201931 SHA256
+`8f5f6e54868a5b35ea4fdb4b147f7faa9f62be95ee08c9b3d33ab1cddefd1004` downloaded/verified.
+Full root-installed application acceptance remains NOT_RUN despite that component result.
+
+The same source's Initial46712493452 fails8/9 jobs (reconciliation passes); phase046712493765 fails
+both full pytest and failover build. The concrete regression is `AttributeError: Driver.legacy` in
+Initial fixtures that intentionally bypass __init__. No runtime behavior is repaired with an implicit
+fallback: the five fixture constructors now explicitly select the unchanged Initial backend. Local
+addressed119 PASS/21 explicit root/native skips (`initial-fixture-backend-final.log`); root cases remain
+mandatory CI. Full phase0 standard37FAILED/10386PASS/1019skip; failover37FAILED/10382PASS/1023skip;
+all37 failure IDs use this missing fixture attribute. Downstream failover checks were skipped, not PASS.
+Original artifacts retained under `linux-fd-after74c4ec76/phase0-full-76bcb284/` and
+`phase0-failover-76bcb284/`; failed operations are not rerun or rewritten.
+
 Latest addressed source/regression pass:105 tests/0 skips (`source-fifth.log`), including collector
 startup-cycle prevention, rechecking notification history on completed normal observation and explicit
 read-only SQLite connection closure. Earlier89 and native29 results remain scoped to their snapshots.

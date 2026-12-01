@@ -309,6 +309,7 @@ def test_native_worker_applies_publication_after_ipc_from_automatic_collector(in
     monkeypatch.setattr(ProjectionObservation,'locked',locked)
     monkeypatch.setattr(fcntl,'flock',flock)
     driver = object.__new__(Driver)
+    driver.legacy = False
     driver.backend,driver.support,driver.operation = backend,config,operation
     driver.contract = dict(collector_units=[],runtime='fixture',socket='fixture',
                           acceptance=dict(notification_progress=dict(minimum_position=1,jobs=1)))

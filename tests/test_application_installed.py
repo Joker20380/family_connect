@@ -55,6 +55,7 @@ def prepared(monkeypatch):
                State=dict(Running=False,Status='created',StartedAt='0001-01-01T00:00:00Z'))
     row['HostConfig']['RestartPolicy']['MaximumRetryCount'] = 0
     driver = object.__new__(Driver)
+    driver.legacy = False
     driver.plan = {'operation':'a'*32}
     driver.api = Engine(row)
     network = driver.api.get('/networks/fc-network')

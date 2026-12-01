@@ -73,6 +73,7 @@ def joint(installed_source, monkeypatch, request):
     monkeypatch.setattr(installed,'collector_unit',service)
     command('systemctl','daemon-reload')
     driver = object.__new__(installed.Driver)
+    driver.legacy = False
     driver.backend,driver.support,driver.operation = backend,config,operation
     driver.contract = dict(collector_units=names,runtime='fixture-runtime',socket='fixture-socket',
         support_registry=str(controller.registry),support_configuration=str(root/'config.json'),

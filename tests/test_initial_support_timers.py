@@ -503,6 +503,7 @@ def test_native_exact_routes_automatic_timer_and_downstream_support(installed_so
             pins[str(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
     command('systemctl','daemon-reload')
     driver = object.__new__(Driver)
+    driver.legacy = False
     driver.backend, driver.support, driver.operation = backend, config, operation
     driver.contract = dict(collector_units=names,runtime='fixture-runtime',socket='fixture-socket',
         acceptance=dict(notification_progress=dict(minimum_position=1,jobs=1)))
