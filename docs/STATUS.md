@@ -1,20 +1,23 @@
 # Текущее состояние / Current state
 
-**2 December, after7bcf839f — proof-binding source checkpoint, not recovery acceptance.**
-New root operation at46449b25 passes CLEAN_UNIT_EXIT, exact historical192/effective-b7 proof,
-real reclosure/rollover/Resume and authenticated support observation. Semantic readback then refuses
-LEGACY_NOTIFICATION_SOURCE_NOT_APPLIED on an automatic support-bindings update. Source-journal replay
-explains that change; the failed operation is retained, not resumed. A bounded b7 publication journal
-adapter is implemented for a new operation with23 targeted tests PASS; root qualification and final
-CI remain pending. Packet remains NOT READY, now for this exact semantic boundary rather than equality.
-Resume and Recovery now share the exact source-validated baseline annotation constructor.
-Recovery compares the entire predecessor document and target/baseline bindings before remote effects;
-the immutable stopped proof is not rewritten. Prior Resume native context15 PASS. Extended genuine
-SSH-history variant/substitution tests16 PASS, typed/downgrade checks4 PASS, final validator1 PASS.
-A new small root-only stand has its own
-allocation; no old failed root is resumed. Live successor observation/repeat and packet decision
-readiness remain unqualified. Production remains unchanged/CLOSED; arming PASS and27fa DONE persist.
-One NEXT: qualify the new b7 operation through live automatic successor observation and repeat.
+**2 December, after7bcf839f — exact proof binding fixed; new b7 operation safely refuses.**
+Resume and Recovery share the source-validated annotation constructor and compare the entire
+predecessor proof, target and effective baseline before remote effects. Non-b7, explicit/inherited b7
+and genuine historical192/effective-b7 paths pass16 SSH cases; typed/downgrade4, final validator1,
+prior Resume15 and legacy context27 PASS. No historical proof/plan is rewritten.
+Root46449b25 performs CLEAN_UNIT_EXIT, lawful reclosure/rollover/Resume and authenticated observation,
+then semantic readback refuses LEGACY_NOTIFICATION_SOURCE_NOT_APPLIED on a genuine automatic update.
+Source d4d24385 adds exact publication witnesses with23 targeted cases PASS and real root b7 automatic
+producer invocations. Its NEW operation prepares/preflights and cleanly exits, but refuses
+RECOVERY_UNCERTAINTY_LOST:13 observed markers become12, while all4 accepted historical markers remain.
+The missing marker's ownership/settlement is UNKNOWN; no stopped receipt, new successor, generation,
+authority or open is issued by this operation. Both failures and stores/journals are retained;
+neither failed operation is replayed for PASS. Completed journal-backed readback/repeat remain NOT_RUN.
+Support-only packet is NOT READY for this exact retirement-marker contract, not missing future
+production-delivery receipts. Changed-source CI is recorded separately in the current report.
+Production remains unchanged/CLOSED; arming PASS and27fa DONE persist.
+One NEXT: qualify ownership/settlement of the missing retirement marker, then a NEW b7 operation
+through witnessed automatic successor observation and completed repeat, without weakening UNKNOWN.
 [Current report](releases/2026-12-02-recovery-proof.md).
 
 ### Historical preceding checkpoint — retained failure, not a second NEXT
@@ -48,7 +51,7 @@ No runtime/deadline/guard change. Final test-sourceaa32c582: Linux46759254382 SU
 render/build/extracted-runtime/GTK, Initial46759254119 all9 jobs SUCCESS, phase046759257195 both jobs
 and actual failover downstream SUCCESS, readiness46759253891 SUCCESS. HA26/publisherdae5 are reused
 only with338/25 exact unchanged inputs. Applicable CI is closed, not b7 recovery or full application.
-Production remains unchanged/CLOSED;27fa DONE. One NEXT: fix exact b7 retirement-proof binding and
+Production remains unchanged/CLOSED;27fa DONE. Historical NEXT: fix exact b7 retirement-proof binding and
 qualify a new operation through automatic successor observation/repeat before a recovery decision.
 [Current iteration](releases/2026-12-01-legacy-arming.md).
 

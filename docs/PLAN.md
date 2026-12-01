@@ -2,16 +2,23 @@
 
 ## Current engineering priority / Текущий critical path
 
-**Single current NEXT — qualify the corrected exact b7 retirement-proof binding in a new support-only
-operation through automatic successor observation and completed repeat.**
-Shared source-validated annotation construction passes15 prior Resume cases and16 remote-history
-cases; typed/downgrade checks4 PASS and final validator1 PASS. A new root operation actually reaches
-authenticated successor readback, then refuses LEGACY_NOTIFICATION_SOURCE_NOT_APPLIED on a witnessed
-automatic support-bindings update. Source publication journaling is implemented with23 targeted
-tests PASS; qualify a NEW root operation using that contract. Do not retry the retained failed one.
-This checkpoint does not clear live Recovery.observe or the support-only decision packet.
+**Single current NEXT — prove retirement-marker ownership/settlement, then qualify a NEW b7
+support-only operation through witnessed automatic successor observation and completed repeat.**
+Exact proof/baseline binding is implemented and tested, including genuine historical192/effective-b7
+and inherited b7. Root46449b25 reaches lawful Resume/authenticated observation; live semantic refusal
+LEGACY_NOTIFICATION_SOURCE_NOT_APPLIED demonstrates the need for exact automatic-publication witnesses.
+Source d4d24385 implements that journal,23 targeted tests PASS; actual root b7 producer cycles run.
+Its NEW operation instead refuses RECOVERY_UNCERTAINTY_LOST after CLEAN_UNIT_EXIT and before remote
+effects:13 prepared observed markers become12, all4 accepted historical markers retained. Ownership
+of the one missing marker is UNKNOWN. Preserve both failed operations; do not strip a marker, change
+their plans or replay them. Completion gate: evidence-backed distinction between cleanly settled
+operation work and retained uncertainty, strict negative cases, then a new root operation through
+actual witnessed semantic acceptance, subsequent automatic invocations and immutable completed repeat.
+The current packet is NOT READY for this one concrete technical boundary. Future production delivery,
+UID/resource/management checks remain mandatory pre-stop actions, not already-required receipts.
+[Exact source, matrix and evidence](releases/2026-12-02-recovery-proof.md).
 
-Historical origin and unchanged scope boundaries:
+### Historical origin and unchanged scope boundaries — not active blockers
 Afterf79: root f769/c877 staged→armed→repeat passes, same-boot bootstrap refuses and never starts a
 writer. Source26 adds loaded-unit/drop-in verification before enablement;27 targeted/101 context
 tests PASS (one explicit root skip), real root systemd drop-in refusal PASS. Full application/boot
@@ -19,9 +26,8 @@ is not implied. Effective b7 root qualification reaches a precise refusal after 
 Resume.prepare adds baseline_transition, while Recovery.apply demands the unaugmented stopped proof.
 Preserve failed operation/evidence; no repeat for PASS, no proof stripping or changed historical192
 plan. The fix must bind the exact allowed variant/source annotation and retain every absence field.
-The new operation must then address Recovery.observe's empty-publication contract using actual
-automatic cycles, not assumed forward progress. This is the support-only decision packet's current
-technical blocker; future production delivery/UID/resource checks belong in the pre-stop procedure.
+That checkpoint had not reached Recovery.observe's empty-publication contract. The current exact
+results and remaining retirement-marker refusal are above; historical equality is no longer a blocker.
 
 Root component and full app are distinct: automatic collectors ran before preparation/clean stop,
 but successor cycles/repeat and full PG/console/publisher/network reader are NOT_RUN. Actual cold and

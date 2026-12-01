@@ -1,18 +1,43 @@
-# OWNER/NL1 support-only recovery packet — afterf79e00f9
+# OWNER/NL1 support-only recovery packet — after7bcf839f
 
 ## 2 December continuation — current decision gate
 
-The exact proof mismatch is fixed and a NEW root46449b25 operation reaches lawful Resume and
-authenticated successor observation. Semantic acceptance refuses LEGACY_NOTIFICATION_SOURCE_NOT_APPLIED
-on a genuine automatic binding update; the failed operation and source witnesses remain immutable.
-The new source implements operation-bound publication journaling with strict replay, pending its
-own root qualification/CI. Decision readiness remains NOT_READY for this precise gate. Future
-production delivery/pre-stop checks and actual production recovery remain NOT_RUN, separately.
-Do not execute the historical candidate commands below against production.
+The exact proof mismatch is fixed: raw stop evidence is preserved, and the complete annotated proof
+is derived from the accepted predecessor/effective source-validated variant, not the successor.
+Root46449b25 actually reaches lawful Resume/authenticated observation, then refuses
+LEGACY_NOTIFICATION_SOURCE_NOT_APPLIED on a genuine automatic binding update. Its failed operation
+and exact source witnesses remain immutable. Source d4d24385 adds an explicitly pinned publication
+journal;23 targeted tests and actual root automatic producers run, without weakening semantic checks.
+
+**One current technical refusal: RECOVERY_UNCERTAINTY_LOST.** The NEW journal-backed operation
+prepares/preflights, sends one SIGTERM and proves CLEAN_UNIT_EXIT, but13 observed markers become12.
+All4 accepted historical markers remain. The missing marker's owner/effect/settlement is UNKNOWN;
+do not infer that it is transient or remove it from the prepared plan. The refusal precedes stopped
+receipt, successor preparation, remote reclosure, generation, authority and open. No completed repeat
+or journal-backed successor acceptance is claimed. [Exact matrix/evidence](../releases/2026-12-02-recovery-proof.md).
+
+1. **Package ready for a specific working decision: NOT READY**, solely for that reproduced boundary
+   and its uncompleted root acceptance. Candidate source d4d243853647728e2b878be8a52d750d278c2e4e;
+   private contents manifest0e1ff0089e0e4ce92e1cd579eed1f0d99e841e137b4867e6b88ec030353a8321.
+   This is its own complete source/dependency closure, not renamed package1e9537db or an installed receipt.
+2. **Ready to stop after future delivery/pre-stop checks: NOT_RUN.** Future authorization must cover
+   delivery → independent installed-byte/source/unit/UID verification → per-filesystem/resource and
+   independent-management checks → read-only recovery preparation/preflight. Every failure must stop
+   before SIGTERM; these production receipts do not already need to exist for packet preparation.
+3. **Production support recovered: NOT_RUN.** Working OWNER/NL1 remains last-confirmed CLOSED after
+   OOM/restart. No production delivery, stop, restart, authority, generation, open or capture ran.
+
+After the marker contract is qualified, the final procedure must include exact journal configuration
+and automatic source/unit/credential bindings (`--collector-publications`), clean retirement,
+reclosure/drain/rollover/Resume, independent ticket/consumed/IPC/semantic checks and completed repeat.
+Until then, do not execute the historical commands below on production. General Docker/HA-02
+completion is not required for this bounded recovery, and future delivery receipts are not the
+present technical blocker. OOM evidence is retained; memory-growth/host-pressure remain UNKNOWN;
+no memory/CPU limit change or leak-fix claim.
 
 ## Historical candidate and refusal — not current instructions to deploy
 
-## Current reproduced pre-decision blocker
+## Historical reproduced pre-decision blocker — fixed by46449b25
 
 Do not deliver/stop/apply this candidate on production. Effective b7 root qualification atf769cf44 /
 c8774461 (same recovery source in26f95e6d) reached RECOVERY_SUCCESSOR_CHANGED after a proved
@@ -48,7 +73,7 @@ completion of HA-02 or the Docker cold transition. It must not be used to call t
 Resume again. Its executable path is `scripts/control_ha_support_recovery.py`, distinct from normal
 application preparation and from `Legacy.retired`/BOOT_CHANGED. No production recovery ran here.
 
-## Three separate decision states
+## Historical three decision states — superseded by the current states above
 
 1. **Ready to request the bounded delivery/recovery decision: NOT READY** until the effective b7
    automatic-cycle contract is qualified, including semantic readback/repeat. This is an engineering

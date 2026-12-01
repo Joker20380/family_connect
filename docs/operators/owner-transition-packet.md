@@ -1,11 +1,14 @@
 # OWNER legacy → guarded runtime: decision packet, NOT READY
 
-Current afterf79: [root arming and effective b7 result](../releases/2026-12-01-legacy-arming.md).
+Current after7bcf839f: [exact proof and root b7 results](../releases/2026-12-02-recovery-proof.md).
 Dedicated declaration/staging/arming/repeat is root-component qualified atf769/c877;26f95e6d adds
 independent loaded-unit checking, with actual root/systemd refusal evidence. Complete application
 startup/reader and actual cold/ordinary boots remain unqualified, not the arming interface itself.
 The e5 root endpoint/support-only result remains accepted in its non-b7 component scope. Effective
-b7 now reaches a reproduced RECOVERY_SUCCESSOR_CHANGED refusal before remote effects; see the
+b7 proof equality is fixed. A new root operation reaches lawful Resume but refuses unwitnessed
+automatic semantic evolution; its publication-journal successor operation then refuses
+RECOVERY_UNCERTAINTY_LOST after clean exit (13 observed markers become12, accepted4 retained,
+missing ownership UNKNOWN), before remote effects. Both failures remain immutable; see the
 [separate support-only packet](support-only-recovery-packet.md). Neither packet is READY.
 Source26/package1e9537db is contents-verified, not a production successor/installed acceptance.
 
