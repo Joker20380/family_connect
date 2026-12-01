@@ -54,11 +54,21 @@ Initial local harness failures (missing pytest/LXMF and incompatible combined ha
 installation) are retained; dependencies were installed from control/identity and messenger lockfiles
 in separate pip invocations, with pip check PASS. Earlier native16 and expanded25-case runs PASS;
 the final marker-preservation extension and exact CI results are recorded in the continuation below.
-Final native matrix: **26 PASS/0 skips**,134.00s, `native-final.xml`/`native-final.log` at the private
+Initial completed native matrix: **26 PASS/0 skips**,134.00s, `native-final.xml`/`native-final.log` at the private
 root.17 real accepted-history preparation/refusal cases plus9 pure continuity-floor regressions;
 signed message, existing job/cursor and byte-identical old receipts/authorities are checked. The
 HA-native workflow now explicitly executes this matrix and rejects skips; exact remote CI is pending
 at this source checkpoint, not inferred from the earlier27fa acceptance.
+Exact source for that component is75cb236a9c889b839bb76885812611ff1260a11e; adapter SHA256
+82db34a6b6dd0586795ce24fcefb1e419e972bb0eaa8803d39ae35fb4f27e98e. Private evidence index
+3536cad5805f625a7a06afbaf65cbb964b26c49338134fd6e72c29117066bbf7 binds originals and all test inputs.
+The addressed follow-up also refuses changed/deleted retained non-evolving business records and
+qualifies an actual same-content/different-inode mapping substitution. Its complete local matrix is
+**28 PASS/0 skips**,266.14s (`native-retention.xml`/`native-retention.log`);19 real-history cases plus9
+pure floors. Adapter SHA2566d6eb251e13ac8ae48af23e7b86281fe13eed83a429c788ac46079f87a7ae253,
+tests0eee4dcaae4d9a3bc520f372ee0eb1f72e4fa8fd6dae937617d3737299f168cb. An ordinary legitimate
+retained-record change invalidates the proposal; it never becomes silent authority to accept new data.
+No old operation/receipt is retried or rewritten. Exact successor CI remains pending at this checkpoint.
 All gates are limited to preparation; no live-predecessor retirement/new writer/remote-generation/
 automatic collector integration/full authenticated application acceptance is claimed.
 

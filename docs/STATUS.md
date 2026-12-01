@@ -3,6 +3,8 @@
 **1 December after7219aa53 — OWNER transition preparation PARTIAL; production packet NOT READY.**
 New read-only adapter binds accepted legacy history/authority, source/target/package/mappings,
 remote mailbox and continuity floors without invoking Resume or granting authority. First-transition
+Native preparation matrix28 PASS/0 skips includes actual predecessor/message/job history, backing
+inode substitution and retained-record changes; exact successor CI pending at this source checkpoint.
 and subsequent-boot application integration remain unimplemented; Initial restrictions unchanged.
 Fresh qualified observer refuses OBSERVER_REMOTE_BINDING: OWNER remains accepted panel01, but NL1
 process/challenge differ, consumed opening is absent and link admission CLOSED. No production mutation

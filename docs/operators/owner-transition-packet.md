@@ -15,8 +15,9 @@ maps, effective units, source references and full Docker configuration are retai
 `support-plan.private.json`, `owner-summary.private.json`, `runtime.private.json`,
 `inventory.private.json`, `mailbox-channel.private.json`, `remote-observation.private.json` and
 `support-store.private.json` are input locators, not public source artifacts or a backup/capture kit.
-The store export contains sealed-record hashes and selected projection/notification metadata, not
-private keys or message bodies. It is not a coherent all-writer snapshot and must remain private.
+The store export contains sealed-record hashes and selected projection/notification fields, not
+private keys or decrypted chat-message records. Notification fields can include rendered service
+text and must remain private. This is not a coherent all-writer snapshot.
 
 | Binding | Observed1December; not inferred from directory date |
 | --- | --- |
@@ -65,7 +66,9 @@ It binds exact existing history/authority, live identity/key hash, record hashes
 remote ticket/generation, host, target configuration/package/application/blueprint hashes, persistent
 dev/inode/UID/GID/mode and source closure. `preflight` reobserves rather than issuing authority.
 It checks identity anchors, projection/cursor floors, thread pins/revocation, immutable job identity/
-expiry and terminal-state rollback. A lost preparation reply is recovered by reading the existing
+expiry and terminal-state rollback. Retained non-evolving business-record hashes must still match;
+a legitimate change also makes that proposal stale, rather than silently accepting a new history.
+A lost preparation reply is recovered by reading the existing
 plan and running preflight; a second prepare refuses to replace it. Changes/UNKNOWN fail closed.
 
 The target schema is `fc-owner-transition-target-v1`: `machine`, `runtime`, `files` (exact path/SHA256

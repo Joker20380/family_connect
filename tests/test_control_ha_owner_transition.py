@@ -110,9 +110,11 @@ def test_real_accepted_nonempty_history_readonly_prepare_repeat_and_controller_r
     ('application', 'OWNER_TRANSITION_FILE_CHANGED'),
     ('blueprint', 'OWNER_TRANSITION_FILE_CHANGED'),
     ('mapping', 'INSTALLED_MAPPING_OWNERSHIP'),
+    ('inode', 'OWNER_TRANSITION_APPLICATION_MAPPINGS'),
     ('source', 'OWNER_TRANSITION_SOURCE_CHANGED'),
     ('host', 'OWNER_TRANSITION_TARGET'),
     ('identity', 'OWNER_TRANSITION_IDENTITY_OR_MAPPING_CHANGED'),
+    ('business_history', 'OWNER_TRANSITION_RETAINED_DATA_CHANGED'),
     ('generation', 'OWNER_TRANSITION_PREDECESSOR_CHANGED'),
     ('history', 'OWNER_TRANSITION_HISTORY_CHANGED'),
     ('remote', 'OBSERVER_REMOTE_BINDING'),
@@ -130,17 +132,27 @@ def test_prepare_binds_source_target_identity_history_and_remote_without_mutatin
             stream.write(b'\n')
     elif changed == 'mapping':
         (accepted['data'] / 'key').chmod(0o640)
+    elif changed == 'inode':
+        path = accepted['data'] / 'key'
+        original = path.read_bytes()
+        path.rename(path.with_suffix('.retained'))
+        path.write_bytes(original)
+        path.chmod(0o600)
     elif changed == 'source':
         monkeypatch.setattr(transition, 'source_pins', lambda: {})
     elif changed == 'markers':
         monkeypatch.setattr(transition, 'markers', lambda plan: {})
     elif changed == 'host':
         monkeypatch.setattr(transition, 'machine', lambda: '0' * 64)
-    elif changed == 'identity':
+    elif changed in ('identity', 'business_history'):
         original = transition.store
         def different_store(*args, **kwargs):
             observed = original(*args, **kwargs)
-            observed['public'] = '0' * 128
+            if changed == 'identity':
+                observed['public'] = '0' * 128
+            else:
+                record = next(name for name in observed['records'] if name.startswith('message:'))
+                observed['records'][record] = '0' * 64
             return observed
         monkeypatch.setattr(transition, 'store', different_store)
     elif changed == 'history':

@@ -149,6 +149,11 @@ def anchors(before, after):
     require(all(before[name] == after[name] for name in ('pins', 'public', 'key_sha256')) and
             all(before['records'][name] == after['records'].get(name) for name in ('meta', 'identity')),
             'OWNER_TRANSITION_IDENTITY_OR_MAPPING_CHANGED')
+    evolving = {'inbox', 'support-bindings', 'support-threads', 'subscription-baseline', 'subscription-cursor'}
+    retained = {name: value for name, value in before['records'].items()
+                if name not in evolving and not name.startswith('subscription-job:')}
+    require(all(after['records'].get(name) == value for name, value in retained.items()),
+            'OWNER_TRANSITION_RETAINED_DATA_CHANGED')
 
 
 def prepare(root, previous, channel, target_path, *, baseline):
