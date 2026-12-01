@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 import fcntl
 import hashlib
+import inspect
 import json
 import os
 from pathlib import Path
@@ -195,7 +196,9 @@ def test_joint_reader_first_same_automatic_invocation(joint, monkeypatch, stage,
                     encountered[0]['released_at'] = time.monotonic()
 
     def normal(source, current, *, accepted=False):
-        if stage == 'application.feed.body' and accepted and active_stage and active_stage[-1][0] == 'application.feed.after':
+        caller = inspect.currentframe().f_back.f_code
+        if (stage == 'application.feed.body' and accepted and active_stage and
+                active_stage[-1][0] == 'application.feed.after' and caller is reader._observe.__code__):
             intersect(active_stage[-1][1])
         return original_normal(source,current,accepted=accepted)
 

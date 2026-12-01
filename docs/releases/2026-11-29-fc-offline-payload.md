@@ -36,6 +36,17 @@ time even after host suspend. Addressed15 PASS; new native budget case includes 
 original25s service deadline. This changes source and needs its own mandatory gates, not an unchanged
 rerun of f84c6447. First local failure logs and the original6f evidence remain intact.
 
+Native46591576912/job142450457239 is CANCELLED at its15min workflow limit, not a workflow PASS.
+Artifact15460262690 (3493 bytes, SHA d7ddaff821e2c56d140f8d3dcbc1a83c0a629b1d9407dfe76f10835030712988)
+contains18 completed pytest dots (12 unit +6 joint cases), six same-invocation observation receipts,
+and a FAIL aggregate receipt with no final JUnit. Each isolated fixture costs about130s including setup/
+teardown; this accumulated beyond the job budget. The six records prove activating/start invocations
+waited on admission, then actually published and completed successfully, preserving original receipts.
+They do not qualify the uncompleted original-entrypoint baseline case or the whole new matrix.
+Four disjoint jobs now cover guards/baseline/budget, support-initial, feed, and normal/support-final.
+The feed body barrier is restricted to the actual independent-reader yield body, not its preceding
+strict validation. Runtime25/55/150/170 budgets and timer cadence remain unchanged. No archive/VM yet.
+
 ## 1 December afterd7d96862 — recorder gate closed; one installed attempt refused
 
 Source `6f40771d6ff2d06a41cedd8346be3fbe0a917c86` is qualified. Local recorder/context64 PASS and

@@ -15,6 +15,11 @@ Candidate f84c6447 is under CI. An additional controlled predecessor-exit/list-o
 FileNotFoundError; the follow-up recognizes only that normal ticket disappearance, retaining all other
 identity/permission failures. Fifteen addressed cases pass, including source-lock replacement after
 waiting and CLOCK_BOOTTIME→monotonic process-budget conversion. Exact-source follow-up CI is required.
+First native46591576912: five old suites pass; six joint reader-first cases emit successful same-invocation
+proof, but their job hits its15min workflow limit before finishing the final baseline case. Artifact
+15460262690/SHA d7ddaff821e2c56d140f8d3dcbc1a83c0a629b1d9407dfe76f10835030712988 is retained;
+no complete JUnit/whole-matrix PASS is claimed. Split the new matrix into four bounded jobs; no runtime
+deadline or timer cadence changes. Source4698cc59 CI remains a distinct intermediate result.
 **NEXT:** exact-source native/mandatory CI, then the explicitly authorized e595-only archive, one
 successor package and one new installed scenario only if all qualification/capacity gates pass.
 

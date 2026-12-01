@@ -8,6 +8,8 @@ candidate preserves direct mutation fail-fast, durable floors, live refresh prot
 Complete the joint real worker/timer/collector native matrix and mandatory exact-source CI first.
 Include the reproduced normal ticket-exit race, automatic lock-identity pin and process-clock conversion
 follow-up; do not treat f84c6447 CI alone as qualification of these subsequent bytes.
+The first joint job exceeded its15min workflow limit after six successful case receipts; qualify the
+explicitly partitioned four-job matrix rather than rerunning that unchanged oversized job.
 Then only the user-pinned e595 leaf may be cold archived with streamed full-byte verification and
 per-filesystem2GiB reserves; no other cleanup is authorized. One immutable successor package follows
 independent contents/source/mode verification. One clean installed activation/repeat/ordinary-boot
