@@ -1,5 +1,33 @@
 # LinuxData build storage — 29 November 2026
 
+## 1 December aftere8a1ad5b — one accepted installed target retained
+
+No further cleanup, archive or package copy follows the selected e595 cold relocation. Fresh pre-archive
+root3327356928/LinuxData3654447104 available; exact archive consumes763305984 allocated bytes on root.
+Actual e595 unlink increases LinuxData free by5368717312 (leaf allocation5368725504 minus immediate
+metadata costs). After unlink root2615980032/LinuxData9023078400. Differences between root df movement
+and archive allocation include concurrent filesystem drift and are not attributed to our deletion.
+
+| Indexed point | System / free bytes | LinuxData free bytes |
+| --- | ---: | ---: |
+| Fresh archive preflight | 3327356928 | 3654447104 |
+| After verified archive and exact leaf unlink | 2615980032 | 9023078400 |
+| Later final readback after installed scenario | 2611437568 | 3649953792 |
+
+Immediately before allocation LinuxData9022255104 exceeds8589934592 by432320512; package/backing already
+present are not counted again, root free is not added and reserves are not reduced. ONE new
+operations/installed-27fa5a68-20261201 passes activation/repeat/ordinary-boot independent acceptance and
+is normally stopped. New leaf SHA9c55551d5e6b58bfbdeb50198ecfd0b8b3cce274224e54593df75d34291b4eb9,
+EOF2547122176, allocated5368733696, unchanged pinned backing;5GiB keep-size reservation remains.
+75 nominal15s samples: minimum host3651436544, guest19295641600, maximum allocated5368733696. These
+are sampling extrema, not continuous peaks; later final host metadata/evidence costs are outside samples.
+Guest `du -sx` per generation746397696/746409984 excludes mounted overlay views; raw monitor plain du
+includes those views and must not be added as independent physical storage. Guest final free19295682560,
+free inodes2734788 at that sample. Indexed host free inodes: root8700942/LinuxData19017659.
+Both filesystems retain2GiB. Another VM gate would be short4939980800; no new cleanup is selected.
+Full6f leaf/reservation,58 records and all other protected histories remain unchanged. Current source/
+package/CI reused unchanged; no full staging duplicate, Docker prune, compaction or reservation reduction.
+
 ## 1 December aftere8a1ad5b — selected e595 cold archival completed
 
 Only operations/installed-e595a965-20261201/candidate.qcow2 is unlinked after two privileged negative

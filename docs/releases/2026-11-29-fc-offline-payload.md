@@ -1,5 +1,101 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+## 1 December aftere8a1ad5b — full27fa5a68 installed lifecycle accepted
+
+No source or package change and no accepted CI rerun. Tested/package source remains
+`27fa5a682aa1cad3680a06cec1d4427907582521`, manifest
+`36caf2746345499849f322cd2f2dd720a8da149c23ebde14b356534098ba084b` at
+`/mnt/data/fc-lab-storage-20261129/results/collector-admission-after2024d72b/relocated-installed-27fa5a68`.
+Fresh trusted verification outside checkout passes before allocation; delivered verification passes
+inside the clean target. Prior phase046596436896/Linux46596437124/readiness46596436989/initial46596437013
+and exact-equivalence HA qualification remain the accepted source gates, not newly run results.
+
+Fresh LinuxData9022255104/8589934592 gate PASS (432320512 margin), root independently above2GiB.
+ONE new `operations/installed-27fa5a68-20261201` uses the pinned readonly clean backing,24GiB virtual
+leaf/5GiB keep-size reservation, KVM,4GiB RAM/2CPU, restricted egress and pinned loopback SSH. Guest
+Ubuntu26.04.1 amd64/Python3.14.4, initial free21701238784. Clean prestate excludes FC software/runtime/
+image cache. Existing package is streamed, not copied into another host staging directory; declared
+synthetic PG17/store/key/mailbox/gates/aliases/credential inputs are prepared separately from installer.
+Fixture contract uses notification_progress.jobs=1. Real service UID/GID read/traverse/import/archive
+probe passes before arming. Installer creates no business identity/key/database or demo state.
+
+| Stage | Result |
+| --- | --- |
+| Trusted/delivered verify; OS/input/service preflight | PASS |
+| Apply | INSTALLER_STAGED_NOT_APPLICATION_ACCEPTED; next boot armed only |
+| Preboot apply repeat | INSTALLER_ALREADY_STAGED; no activation/effect replay |
+| Activation: images/postgres/support/console/publisher/normal | All six COMPLETE |
+| Full independent activation reader | INSTALLED_APPLICATION_ACCEPTED |
+| Same-boot installer repeat, including independent reader | INSTALLED_APPLICATION_ACCEPTED |
+| Actual ordinary reboot and automatic recovery | PASS, new boot-bound operation/authority/generation |
+| Full independent ordinary-boot reader | INSTALLED_APPLICATION_ACCEPTED |
+
+The real reader validates runtime/AuthZ/cgroup, exactly three pinned containers/images, two bridges,
+loopback panel mapping, PostgreSQL/native readbacks, support authority/ticket/authenticated IPC,
+console authentication/pages/logout, publisher tmpfs/cycle progress, source-bound feed/job/cursor,
+automatic collector invocation proofs, source/history/floors and capture_lease=None. No Docker/pages
+fixture adapters, stopped timers, manual collectors, widened deadlines or acceptance retries.
+Same-boot preservation independently compares container IDs/StartedAt/restarts, process/authority/
+request/ticket, original persistent mappings/key/business/identity rows, eight COMPLETEs, initial
+automatic proof and publisher accepted/response ledger. All unchanged. After reboot16 COMPLETEs retain
+the original eight and both automatic proofs; publisher create/connect/start occurs once per boot.
+Cursor1 and the same single durable job survive; original event identity/TTL retained, no duplicate
+enqueue or recipient delivery. Current observation/floor records remain distinct from completions.
+
+Actual continuation binds support operation9a9888eae046221e280215fd3402b4e1 to
+284b1f6b8e26e250ea70c9e1e8a68fed across boots2033c100/af2f1fd2. The new predecessor proves old authority
+unusable/writers absent. No reconciliation intent/complete exists: pinned `_reconcile` takes its
+already-applied bindings/feed no-effect branch before new collection. Fresh/expired pending historical
+effects, crash and rollover branches are NOT claimed as newly exercised by this installed run; their
+accepted component qualification remains separate. Current protected floor guards are unchanged.
+
+Captured boot-specific collector journals show40+16 completed automatic admission invocations,7+6
+with contention; maximum observed admission waits2.207254/1.783700s. No terminal failure in those
+journals; the exact reader-observed invocations are retained in independent receipts. Timers stay
+enabled/active, with legitimate waiting/running transitions under the accepted pair observer. This is
+not a multi-hour soak or a claim that a currently running invocation already completed. Direct/manual
+mutation fail-fast is reused from exact unchanged qualified source, not a new installed fault injection.
+
+Timing ends at actual independent reader process return, including its observation export:
+
+| Measurement | Activation | Ordinary reboot |
+| --- | ---: | ---: |
+| Reboot request → full reader return, seconds | 410.113001 | 303.232893 |
+| External reader command, seconds | 42.297959 | 28.933362 |
+| Kernel uptime sampled just after acceptance, seconds | 402.28 | 278.94 |
+| Delay of that uptime sample after acceptance, seconds | 0.575317 | 0.260053 |
+
+Same-boot installer command75.366427s includes package reverification plus independent reader/export;
+its internal reader39.132364s is not presented as full external process time. Coordinator completion
+alone is not the acceptance endpoint.170/150/55 and45/15/10/55/60 budgets/TimeoutStart25/cadence unchanged.
+
+Supplementary host checks exposed retained tooling errors, not application refusals: a summary parser
+tried to parse verify's non-JSON confirmation; preservation helper looked for authority in registry
+instead of backend.control(plan); journalctl rejected a hyphenated boot UUID. The already saved repeat
+reader's exact authority/process/ticket/request hashes and retained preservation snapshots establish
+same-boot invariance without repeating reader or mutation. Corrected read-only proof/export helpers
+use the actual control path and canonical journal boot ID. Original diagnostic records and proof bytes
+remain; neither an operation nor package/source was repaired or reopened.
+
+VM is normally powered off and QCOW/backing checked. Leaf SHA
+`9c55551d5e6b58bfbdeb50198ecfd0b8b3cce274224e54593df75d34291b4eb9`,
+EOF2547122176, allocated5368733696;5GiB reservation retained.75 nominal15s samples observe host minimum
+3651436544, guest minimum19295641600 and allocation maximum5368733696; not continuous peak coverage.
+Final single-filesystem guest `du -sx` generations746397696/746409984 bytes excludes mounted overlay
+views (the raw monitor's plain du reports those views too). Indexed later host free: LinuxData3649953792,
+root2611437568; another8589934592 gate is short4939980800. No further cleanup or allocation.
+
+Separate private acceptance:
+`results/collector-admission-after2024d72b/installation-acceptance.json`, SHA
+`1460ad7d0c2dba7b55ad24a5e218842d254d35b1990a7700e72f77146010fd62`.
+`installed-final-supplement.json` links collector evidence, exact exercised reconciliation scope and
+retained host diagnostics. Immutable contents receipt remains installation_qualified=false.
+Fresh production before/after177/3healthy/174inactive, IDs/config/mappings/StartedAt/restarts unchanged;
+authorized authenticated IPC and login GET200 pass (not a new full production application qualification).
+Full6f leaf/reservation and58 records rehash unchanged. Main da94566a stays clean. All older failures/
+UNKNOWN remain historical. This accepts the isolated FC-only installed lifecycle, not HA-02 as a whole,
+production transfer, fleet kit, independent custody, source-host-free restore or VPS onboarding.
+
 ## 1 December aftere8a1ad5b — privileged prerequisite and archival complete
 
 Actual local sudo execution completes the prepared read-only census:416 processes initially,418

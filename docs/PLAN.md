@@ -2,14 +2,20 @@
 
 ## Current engineering priority / Текущий critical path
 
-**Selected aftere8a1ad5b: e595 archival DONE; one installed27fa5a68 scenario next.**
-Privileged current consumer census and independent full archive restoration verification pass.
-Exactly e595 leaf was unlinked; parent evidence/backing and full6f target stay protected. Root archive
-has locator/restore instructions; no further cleanup or archival here. Sampled LinuxData9023078400
-exceeds8589934592; root2615980032 separately retains2GiB. Recheck immediately before allocation.
-Use immutable27fa package/accepted CI without rebuilding. Run one fresh target through activation/full
-reader, same-boot repeat/full reader and ordinary reboot/full reader. First refusal stops subsequent
-acceptance; preserve and normally shut down the single target.
+**Selected aftere8a1ad5b DONE: e595 cold archival + one full installed27fa5a68 scenario PASS.**
+Trusted verify/preflight/apply/preboot repeat → activation/all six phases/full independent reader →
+same-boot installer repeat/full reader → actual ordinary reboot/full independent reader all accepted.
+Separate installation-acceptance.json SHA1460ad7d binds manifest36caf274 and both boot operations;
+immutable contents receipt remains installation_qualified=false. No source change, rebuild or CI rerun.
+Original anchors, cursor1/job1, eight COMPLETEs and automatic/publisher proof survive repeat;16 completions
+after reboot retain the original eight, with new lawful support authority/generation and no capture lease.
+56 journalled automatic admission completions include13 contended invocations and no terminal failure.
+The actual boot needs no historical effect; pending fresh/expired recovery retains its component scope.
+Only selected e595 leaf was replaced by verified cold archive. New27fa target is normally stopped and
+preserved with5GiB reservation. Current6f, other history and main remain untouched. Indexed next VM gate
+is short4939980800; no further allocation/cleanup is selected. Production read-only before/after passes.
+Remaining HA-02/production transfer/fleet custody/source-host-free restore/onboarding require their own
+selected work and acceptance. Do not reinterpret this isolated lifecycle PASS as those broader results.
 
 **Selected after2024d72b: source/native/package DONE; installation BLOCKED before allocation.**
 Source27fa5a68 implements explicit FIFO automatic/observer admission without changing manual mutation

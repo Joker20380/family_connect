@@ -1,15 +1,31 @@
 # Текущее состояние / Current state
 
-**1 December aftere8a1ad5b — e595 archival complete; one installed scenario next.**
-Privileged read-only census executed:416 processes before/418 before unlink, no consumers or errors;
-148 known QCOW headers show no child dependency. Production177/3healthy/174inactive unchanged,
-authenticated IPC and login GET200 succeed. Only the selected e595 leaf was unlinked after full
-streamed verification. Root archive763280878 bytes/763305984 allocated, SHAf7b43fc7; original
-SHA/EOF/metadata/backing match. Parent history remains, with separate locator and RESTORE instructions.
-Sampled LinuxData gain5368717312 bytes is relocation, not destruction of history. After unlink:
-LinuxData9023078400/root2615980032 free. Package27fa5a68/manifest36caf274 and accepted CI unchanged.
-NEXT: fresh verification/capacity, one activation/full reader → repeat/full reader → ordinary boot/full
-reader. This archival checkpoint is not installed acceptance; stop at the first new refusal.
+**1 December aftere8a1ad5b — full isolated installed27fa5a68 scenario PASS.**
+Unchanged source27fa5a682aa1cad3680a06cec1d4427907582521/package manifest36caf274: trusted verify,
+existing-input/service preflight, apply/preboot repeat, six activation phases, independent reader,
+same-boot installer repeat/reader and actual ordinary reboot/second reader all PASS. No CI rerun,
+rebuild, second VM or acceptance retry. Contents installation_qualified=false stays immutable;
+separate private installation-acceptance.json SHA1460ad7d0c2dba7b55ad24a5e218842d254d35b1990a7700e72f77146010fd62
+binds both boot operations, exact package, receipts and preservation proofs.
+Activation request→full reader return410.113s (reader42.298s); ordinary request→return303.233s
+(reader28.933s), including reader observation export. Same-boot full installer return75.366s includes
+package verification and reader. All deadlines/cadence unchanged. Eight COMPLETEs and original automatic/
+publisher proofs remain byte-identical across repeat and retained among16 after reboot. Same-boot
+container IDs/StartedAt/restarts/authority unchanged; new boot gets new authority/generation. Original
+business/key/identity anchors, pins, cursor1 and one undelivered job survive. No duplicate lifecycle effects.
+56 captured automatic admission completions,13 contended, no collector failure in the two boot journals.
+Actual boot reconciliation takes the already-applied/no-historical-write branch; fresh/expired pending
+effect branches remain component-qualified, not newly exercised by this VM. Supplementary host proof/
+export mistakes are retained and resolved read-only without repeating application acceptance.
+Only authorized e595 leaf archived/unlinked after root census and full streaming verification; root
+archive763280878 bytes/763305984 allocated, SHAf7b43fc7, with locator/RESTORE. Fresh VM gate9022255104/
+8589934592 PASS. New target installed-27fa5a68-20261201 normally stopped; leaf SHA9c55551d,EOF2547122176,
+allocation5368733696/backing intact.75 nominal15s samples are not a continuous peak. Indexed final
+LinuxData3649953792/root2611437568 free; another VM gate is short4939980800 (no further cleanup selected).
+Production before/after177/3healthy/174inactive, IDs/config/StartedAt/restarts unchanged, authenticated IPC
+and login GET200 pass. Full6f leaf and58 retained records rehash unchanged; main remains clean.
+**Selected task DONE.** HA-02, production transfer, fleet kit/custody/source-host-free restore and VPS
+onboarding remain separate gates; no automatic continuation to those tasks.
 
 **1 December after2024d72b — admission/source/package qualified; installed scenario BLOCKED before allocation.**
 Source27fa5a682aa1cad3680a06cec1d4427907582521 adds explicit FIFO admission for automatic collectors
