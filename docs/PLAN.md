@@ -9,6 +9,13 @@ fc00e612/f5720e5b leaves losslessly, assemble one independently verified success
 clean-target activation/repeat/ordinary-boot attempt under a fresh8589934592-byte capacity gate.
 No other cleanup/archival, old-operation repair or production mutation. Historical results stay sealed.
 
+Changed-boundary qualification now PASS on e595a965: native49 reconciliation +133 core +4 integrated
+timer/application, no skips. Whole initial workflow retains one unrelated unchanged timer-kernel
+negative assertion failure; do not relabel it PASS. Linux/readiness pass; phase0 pending. Exactly the
+two selected leaves are archived and originals unlinked after full byte-stream verification.
+Remaining selected work: applicable CI completion → one package → fresh VM capacity → one complete
+installed activation/repeat/ordinary-boot attempt. No additional archive or cleanup candidates.
+
 ### Prior completed component checkpoint
 
 **Selected after3a694d76 COMPLETE — component and one-package scope.** Sourcefd97dbac reconciles

@@ -15,7 +15,32 @@ All ordinary floor callers inherit rollback refusal; rollover hashes the floor i
 epoch and carries the accepted projection into the next checkpoint. Exact after-state retries do not
 rewrite ciphertext; lawful forward/witnessed pending and notification progress are not frozen.
 A completed receipt missing its required floor refuses rather than synthesizing lost evidence.
-Qualification and archival/package/installed gates remain pending at this source checkpoint.
+Source **e595a9654d662bc9f01889b632023a1b9a0ba82a**: final local70 PASS/9 explicit root-only skips,
+separate156 regression PASS. Native46555344772 independently checked artifacts:
+reconciliation49 PASS/0 skip (15443142932, SHA361a62a87c3753264345a7c2e590c2d37e91bc874167ef7e7ee69e9141b40f21),
+core133 PASS (15443881205, SHAaa0448ecb6eaf0875dde9fd346bf0460f655f17ad0e68dbaad65928675d1e38d),
+timer/application4 PASS (15442274842, SHA6c779df4bd43138a3c65095cde71fbab94aba86dbd1790ed8800babf7919fe29).
+Two real UID/systemd cases restore exact old projection ciphertext after the UID historical effect;
+same-operation start_admission and new-boot/new-operation prepare refuse INITIAL_ACCEPTED_PROJECTION_ROLLBACK,
+before collection/new writer/start, preserving original COMPLETE and business rows. Boot is modelled.
+
+Whole initial workflow is **FAIL**, not186/222 all-suite PASS: unchanged timer-kernel timeout case has
+36 PASS/1 FAIL, actual APPLICATION_TIMER_OBSERVATION_DEADLINE rather than asserted terminal failure.
+Artifact15442379868/SHA497355b62657e7629fa5506af85e0fca3bb0d00f88cb334fc71097e6dfb31a40 retained.
+Its teardown sees only9.42s elapsed for the current held invocation versus TimeoutStartSec25, after the
+shared55s observation budget has already expired. This is not a late PASS or proof of a historical
+timer holder/state. Exact timer runtime/fixture/workflow bytes equal qualified fd97dbac; the failed
+pure-kernel case does not call either changed helper. Reuse that unchanged component's prior qualified
+binding, retain this assertion failure, do not alter cadence/deadlines or rerun to green.
+Separate HA46555344824 retains360 PASS/2 legacy replacement/resume FAIL: OLD_RUNTIME_CHANGED at
+install-intent and MANUAL_RECONCILIATION_REQUIRED at predecessor reclosure. Artifact15443613238/
+SHAcd0eb9f33a4ae99befea89c9ada4e69777ff4c94e7a77de3a3e5f834ffd40ab2. Those unchanged paths do not call
+initial reconciliation. No full HA-02 PASS is claimed. Linux46555344893/readiness46555344750 SUCCESS;
+phase046555344760 still pending at this documentation checkpoint.
+
+After changed-boundary qualification only the two authorized historical leaves were archived, full
+member SHA/length independently streamed and checked before unlink. See the storage report. Package
+assembly/installed attempt remain next, conditional on applicable CI and fresh gates.
 
 ## 1 December after3a694d76 — qualified historical reconciliation and one successor
 

@@ -1,5 +1,36 @@
 # LinuxData build storage — 29 November 2026
 
+## 1 December aftere0112c88 — two exact failed leaves, reversible cold storage
+
+Only installed-fc00e612-20261130/candidate.qcow2 (SHA307777251ec3c88be46fd9167332cb27f556af5481d3673ea8db5e729a814040,
+EOF1776549888/allocation5368786944) and installed-f5720e5b-20261130/candidate.qcow2
+(SHA958f8353939b3f79d110726fc1416dfb87d32010b68291d8768502318c30e52a, EOF1780023296/allocation5368721408)
+were unlinked after lossless archival. No parent directories, original receipts, UNKNOWN or backing removed.
+Root read-only census411 processes: no open/mapping/mount/launch consumers, errors or Docker mappings.
+149 QCOW headers from the known inventory/FC roots have no child dependency on either leaf; pinned
+absolute clean backing SHA7b90593f remains unchanged, two-node chains/checks pass.
+
+Private destination: `/mnt/data/fc-lab-storage-20261129/archive/installed-observer-timer-leaves-20261201/`.
+Deterministic tar/PAX/zstd-3 single-thread stream was first measured into a counter/hash, without disk
+copy. Both fit LinuxData with2GiB reserve plus64MiB ancillary allowance; no root parts required.
+Small fixture proves exact restore and keep-size allocation beyond EOF. Each full archive is fsynced,
+independently decompressed to EOF with member length/SHA/metadata validation, then source drift and
+backing/evidence checks precede unlink. Original-path→member→chain→5GiB reservation records and
+RESTORE.txt are adjacent; separate relocation records are added to retained operation directories.
+
+| Archive | Bytes / allocation | Archive SHA256 |
+| --- | ---: | --- |
+| leaf-a.tar.zst | 763134393 /763162624 | f052aec885bcdca4aabd67a03399c5c27b6ee924aad9aec2b78b96c3d439d78a |
+| leaf-b.tar.zst | 762932584 /762937344 | e054d474d78e281d2bb639b90e90c8f684e4f67b78ccf3a2be74ffd0a31f1ee4 |
+
+Released leaf allocation10737488352, archived allocation1526099968; full historical bytes retained,
+not discarded. Initial indexed LinuxData3405598720→12614545408 free, root3395452928→3385651200 separately.
+Net df includes metadata/evidence and unrelated host activity; not equal to sum of released allocation.
+Restoration requires fresh capacity, exact bytes/hash/metadata/absolute backing, recreated5GiB keep-size
+reservation and read-only QCOW check before a separately authorized diagnostic scenario. Physical inode
+is not reproducible. These local same-NVMe archives are not independent custody. Other VM/AVD/packages,
+the last d5c3e4cc target and previous archives remain untouched. No new VM at this checkpoint.
+
 ## 1 December after3a694d76 — one source-qualified successor, no cleanup or VM
 
 Pinned LinuxData ext4/UUID555f6113-dfe5-4df8-9ce4-7ea92be8c1b3. Fresh assembly available4015992832,

@@ -1,13 +1,21 @@
 # Текущее состояние / Current state
 
-**1 December aftere0112c88 — historical projection rollback correction, qualification pending.**
+**1 December aftere0112c88 — projection floor qualified; two selected leaves archived.**
 Exact ciphertext-row rollback P2→P1 reproduced through start_admission in same-operation and modelled
 linked contexts: two regression tests fail on the original code because no refusal occurs. The narrow
 successor persists a target/source/history-bound historical projection floor before reconciliation
 COMPLETE. Validation, collection and checkpoint audit inherit it without granting live authority,
 dispatch or capture. Crash-window, forward/rollover and real UID/systemd regressions are added.
-Next: exact-source native/CI qualification, then only the two authorized leaf archives, one successor
-package and one new installed scenario if capacity passes. No archival or VM has started.
+Sourcee595a965: local70 PASS/9 root skips plus156 regressions. Native46555344772/reconciliation49 PASS,
+core133 PASS and timer-application4 PASS, no skips. Both real UID/systemd rollback cases refuse before
+effects. The unchanged timer-kernel negative case retains36 PASS/1 FAIL (deadline rather than expected
+terminal category); the workflow as a whole is not PASS. Prior accepted timer bytes are identical and
+the failed pure-kernel case never calls reconciliation. Separate unchanged legacy HA360/2 remains OPEN.
+Linux/readiness SUCCESS; phase0 still pending at this checkpoint. No retry to green.
+Exactly fc00e612/f5720e5b leaves moved into fully streamed-verified cold archives on LinuxData:
+10737488352 allocated bytes released, archives1526099968 allocated; original receipts/parents/backing
+preserved. Indexed data12614545408/root3385651200 free separately; no VM or package yet.
+Next: finish applicable CI, one successor package, then one installed scenario after fresh capacity PASS.
 Historical activation/repeat PASS and failed ordinary boot remain unchanged.
 
 **1 December after3a694d76 — boot-reconciliation component/package acceptance COMPLETE.**
