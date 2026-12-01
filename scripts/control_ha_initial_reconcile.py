@@ -141,8 +141,11 @@ def apply(backend, plan, intent):
             env=dict(PATH='/usr/sbin:/usr/bin:/sbin:/bin',HOME='/nonexistent',LANG='C'))
     if result.returncode:
         from control.application_diagnostics import primary
+        from control.application_boot import safe_diagnostic
         reason = primary(result.stderr)
-        raise ValueError(reason['reason'] if reason else 'INITIAL_RECONCILE_WRITER_REFUSED')
+        error = ValueError(reason['reason'] if reason else 'INITIAL_RECONCILE_WRITER_REFUSED')
+        error.diagnostic = safe_diagnostic(error,result.stderr,result.returncode)
+        raise error
     require(time.monotonic() < deadline,'INITIAL_RECONCILE_DEADLINE')
 
 
@@ -154,6 +157,8 @@ def reconcile(backend, plan, source, current):
         try:
             value = dict(schema=SCHEMA,result='UNKNOWN',plan=digest(plan),operation=plan['operation'],
                          boot=plan['boot'],stage='historical-reconciliation',reason=reason)
+            if hasattr(error,'diagnostic'):
+                value['diagnostic'] = error.diagnostic
             save(Path(plan['root'])/('reconciliation-unknown-'+digest(value)+'.json'),value)
         except Exception:
             pass

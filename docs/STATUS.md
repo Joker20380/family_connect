@@ -12,6 +12,8 @@ pending at this source checkpoint. Historical d5c3e4cc activation and repeat PAS
 First native reconciliation fixture refuses before the new boundary (cursor absent); the corrected
 fixture awaits the actual periodic feed application rather than assuming IPC performs ingestion.
 Retry now revalidates exact witnessed documents and volatile files before writes; tamper cases pass.
+Native UID-child execution still refuses (d5eb3441/faf00f3d); source-only results do not close this gate.
+Bounded child exit/hash diagnostics and a no-effect UID probe localize this boundary without replaying a VM.
 The automatically triggered unchanged publisher cadence workflow has a separately retained deadline-
 category assertion failure; it is not silently counted as PASS or retried.
 its ordinary-boot failure/UNKNOWN/receipts/disk are untouched. Full ordinary-boot acceptance remains OPEN.

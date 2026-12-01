@@ -28,6 +28,14 @@ Original ordinary-boot child reason remains UNKNOWN; subsequent code cannot reco
 
 ### Transition and writer inventory
 
+Native d5eb3441 (run46544157107/artifact15438955981, SHA256
+7d2d441be10365fc2381e721bf185dc91f398df4f91879eb98a800bb9b112463) reaches the new UID writer but
+refuses before effect. faf00f3d run46545432395/artifact15438229650 (SHA256
+f3d1ed4de32631d7984b1c81008d7021d5705d4bba05b0ff6996fffdd1556712) retains the same generic refusal:
+30 unit PASS/6 native FAIL, not a component PASS. Exact child cause was not retained in those artifacts.
+Bounded child status/hash and a synthetic no-effect UID probe now localize the failure; no exception
+arguments or store/feed content are exported. Local faf00f3d focused142 PASS/6 explicit root skips.
+
 `control_ha_initial_reconcile` is a new, explicit writer in the installed initial controller inventory.
 It is **not** an observer, collector, replacement worker, authority issuer or dispatcher. Before staging
 a selected linked operation it audits witnessed projection/feed history, epoch and accepted floors,

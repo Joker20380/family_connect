@@ -32,7 +32,7 @@ jobs:
         run: |
           set -o pipefail
           case '${{ matrix.suite }}' in
-            reconciliation) tests=(tests/test_initial_support_reconcile.py tests/test_initial_support_reconcile_system.py) ;;
+            reconciliation) tests=(tests/test_initial_support_reconcile.py tests/test_initial_support_reconcile_system.py --maxfail=1) ;;
             core) tests=(tests/test_initial_support.py tests/test_initial_support_projections.py tests/test_initial_support_system.py tests/test_initial_support_notifications.py tests/test_initial_support_application.py tests/test_initial_support_application_system.py tests/test_initial_support_observer.py) ;;
             timer-kernel) tests=(tests/test_initial_support_timers.py -k 'not test_native_exact_routes') ;;
             timer-application) tests=(tests/test_initial_support_timers.py -k test_native_exact_routes) ;;

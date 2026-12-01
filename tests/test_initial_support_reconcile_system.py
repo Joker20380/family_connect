@@ -4,6 +4,7 @@ import json
 import multiprocessing
 import os
 from pathlib import Path
+import re
 import signal
 import time
 import uuid
@@ -17,6 +18,36 @@ from scripts.control_ha_initial_observer import ProjectionObservation
 from tests.test_initial_support_system import target, observation
 from tests.test_initial_support_application_system import installed_source, command
 from tests.test_initial_support_projections import peer
+
+
+@pytest.fixture(autouse=True)
+def child_boundary_diagnostic(monkeypatch):
+    original = recovery.subprocess.run
+    def run(arguments, **options):
+        result = original(arguments,**options)
+        if result.returncode and any(isinstance(value,str) and 'import entry;entry()' in value for value in arguments):
+            raw = result.stderr[:131072].decode('utf-8','replace')
+            frames = [(Path(filename).name,int(line)) for filename,line in
+                re.findall(r'File "([^"]+)", line ([0-9]+)',raw)
+                if Path(filename).name in ('control_ha_initial_reconcile.py','control_ha_initial_inputs.py',
+                                          'capture_gate.py','store.py')]
+            classes = re.findall(r'^(PermissionError|FileNotFoundError|ModuleNotFoundError|ImportError|KeyError|'
+                                 r'TypeError|ValueError|GateError|Busy|OperationalError):',raw,re.M)
+            print('RECONCILIATION_CHILD_BOUNDARY '+json.dumps(dict(status=result.returncode,
+                frames=frames[-8:],exception_classes=classes[-2:])))
+        return result
+    monkeypatch.setattr(recovery.subprocess,'run',run)
+
+
+def test_native_uid_writer_no_effect(target):
+    controller,backend,config = target
+    plan = controller.prepare(config,uuid.uuid4().hex)
+    before = backend.store(config,quiescent=True)
+    before['notifications'] = {}
+    intent = dict(schema=recovery.SCHEMA,boot=plan['boot'],before=before,publication=None,feed=None,
+                  after=recovery.transition(before,None,None,config['public']))
+    recovery.apply(backend,plan,intent)
+    assert backend.store(config,quiescent=True)['records'] == before['records']
 
 
 @pytest.mark.parametrize('expired,feed,loss',[(False,False,None),(True,False,None),
