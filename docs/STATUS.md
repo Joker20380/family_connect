@@ -5,10 +5,12 @@ New read-only adapter binds accepted legacy history/authority, source/target/pac
 remote mailbox and continuity floors without invoking Resume or granting authority. First-transition
 and subsequent-boot application integration remain unimplemented; Initial restrictions unchanged.
 Native preparation matrix28 PASS/0 skips includes actual predecessor/message/job history, backing
-inode substitution and retained-record changes; exact successor CI pending at this source checkpoint.
-Fresh qualified observer refuses OBSERVER_REMOTE_BINDING: OWNER remains accepted panel01, but NL1
+inode substitution and retained-record changes. Exact648ae source HA-native46688500710 passes362+28
+tests/0 skips; readiness CI passes; phase0/Linux remain unfinished. Original75cb native failure retained.
+Fresh qualified observer refuses OBSERVER_REMOTE_BINDING: last local accepted history is panel01, but NL1
 process/challenge differ, consumed opening is absent and link admission CLOSED. No production mutation
-or repair attempted.177/3healthy/174inactive configuration/backings/StartedAt/restarts remain unchanged.
+or repair attempted; current joint OWNER/NL1 acceptance is not established.177/3healthy/174inactive
+configuration/backings/StartedAt/restarts remain unchanged.
 Separate27fa isolated installation remains DONE. [Exact result](releases/2026-12-01-owner-transition.md)
 and [NOT READY impact packet](operators/owner-transition-packet.md) retain actual source/qualification,
 OS/storage/recovery-access and remote-binding blockers; no production permission is requested.

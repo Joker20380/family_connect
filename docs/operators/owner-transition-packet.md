@@ -21,7 +21,7 @@ text and must remain private. This is not a coherent all-writer snapshot.
 
 | Binding | Observed1December; not inferred from directory date |
 | --- | --- |
-| Installed OWNER entry/authority → accepted root | `/opt/family-connect-support/ha02-forward-20261127-panel01`; argv, PID/boot and authority match |
+| Installed OWNER entry/authority → last locally accepted root | `/opt/family-connect-support/ha02-forward-20261127-panel01`; argv, PID/boot and authority match; current joint OWNER/NL1 acceptance is not established |
 | Accepted plan SHA256 | `5eb719fb02428ca0198e53e9d2777837920f66894ea8099cc333c1b99b7b50db` |
 | Support archive | `/opt/family-connect-support/support-capture-v2-621009b8.pyz`; `621009b8df9baffb81e0d9069cfa52b3781e7dd7bf4e435dd89740e38cae5739` |
 | Source / collector selection | `/opt/family-connect-support/app`; retained plan records `owner-collectors-192343eb`, effective qualified observer selection is `owner-collectors-b7f4cbd2` |
@@ -64,7 +64,9 @@ native support mappings. Inactive174 stay unstarted and undeleted; MicroTrader i
 `scripts/control_ha_owner_transition.py prepare` uses the qualified read-only observer, not Resume.
 It binds exact existing history/authority, live identity/key hash, record hashes, pending markers,
 remote ticket/generation, host, target configuration/package/application/blueprint hashes, persistent
-dev/inode/UID/GID/mode and source closure. `preflight` reobserves rather than issuing authority.
+dev/inode/UID/GID/mode and the declared controller source pins. This set is not a complete transitive
+successor package/source closure. The existing observer separately verifies its accepted baseline
+closure. `preflight` reobserves rather than issuing authority.
 It checks identity anchors, projection/cursor floors, thread pins/revocation, immutable job identity/
 expiry and terminal-state rollback. Retained non-evolving business-record hashes must still match;
 a legitimate change also makes that proposal stale, rather than silently accepting a new history.
@@ -89,6 +91,31 @@ generation preparation/reclosure/readback, source-witnessed notification evoluti
 collector integration and a corresponding independent application reader. The adapter exposes no
 `apply`, `stage`, `admit`, stop, restart, generation or authority command. This is a deliberate
 incomplete implementation boundary, not a permissive flag awaiting an operator's value.
+
+## Qualification boundary of this proposal
+
+Exact component source is `648ae16a776b35760dd8700be19305a938f1e977`, not the installed27fa source.
+HA-native run46688500710 attempt1 verifies362 existing native tests and28 new preparation tests,
+all with zero skips. Artifact15512655156 SHA256
+`deb311eb00086bfd46e0e1cec8683e34a8e0de346e6f04b66216c8fc70cc1baa` was downloaded and independently
+checked against its receipt/XML. This is not a successor runtime package or full application gate.
+
+| New property | Evidence and explicit limit |
+| --- | --- |
+| Bind genuine accepted history, message, job and cursor | Native predecessor/Handoff/Resume fixture; no manually fabricated accepted receipt |
+| Wrong identity/history/target/package/configuration/mapping/source/mailbox refuses | Preparation/preflight tests, including actual different inode; package files are unqualified proposals |
+| Preserve original authorities, COMPLETE/history records and uncertainty markers | Byte-identical originals before/after; no new authority interface |
+| Lost preparation response and replacement reader | Existing proposal readback/preflight; repeated prepare refuses; no repeated business effect because this phase has none |
+| UNKNOWN is not permission | Unknown remote read refuses before proposal creation |
+| Retire a live/unfenced predecessor and admit exactly one new writer | **Not implemented or qualified**; absence of an admission API is not a tested writer-retirement guarantee |
+| First cold transition, response loss around mutation, subsequent boots | **Not implemented or qualified**; old27fa installed lifecycle does not establish this new legacy boundary |
+| Actual remote generation/link, authenticated new IPC and automatic collectors | **Not qualified here**; tests use an in-process channel, not remote SSH or the production-shaped application |
+| Pending fresh/expired branches | Prior exact-source component acceptance only; the new preparation does not reconcile a pending business effect |
+
+Original source75cb native run46686708546 failed in the pre-existing support-resume test's notification
+snapshot JSON read; its new preparation step was skipped. Preserve artifact15509714346 and the refusal;
+the later648ae source run is not a rewrite or retry of that accepted/failed operation. The broader CI
+status and any unfinished mandatory gates are recorded separately in the dated report.
 
 ## Commands and future sequence
 
@@ -178,7 +205,8 @@ dead/replaced controller is not permission to clear them. Gate.drain continues t
 
 ## Storage and timing: measured versus missing
 
-Fresh samples: root available2600759296 bytes; LinuxData3631624192 bytes (not additive).
+First read-only samples: root available2600759296 bytes; LinuxData3631624192 bytes (not additive).
+The final postcheck records2592956416/3630145536 respectively; neither is a future reservation.
 Bounded live allocations: PG2146537472, console5570560, support history221184, bindings2605056 bytes.
 These are live size observations, not consistent backups. Image logical sizes are69506220,
 69575338 and117204007 bytes; their sum is not overlay allocation or a boot space guarantee.

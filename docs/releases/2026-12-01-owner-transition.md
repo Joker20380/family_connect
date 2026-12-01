@@ -57,8 +57,8 @@ the final marker-preservation extension and exact CI results are recorded in the
 Initial completed native matrix: **26 PASS/0 skips**,134.00s, `native-final.xml`/`native-final.log` at the private
 root.17 real accepted-history preparation/refusal cases plus9 pure continuity-floor regressions;
 signed message, existing job/cursor and byte-identical old receipts/authorities are checked. The
-HA-native workflow now explicitly executes this matrix and rejects skips; exact remote CI is pending
-at this source checkpoint, not inferred from the earlier27fa acceptance.
+HA-native workflow now explicitly executes this matrix and rejects skips; remote CI was pending
+at that source checkpoint, not inferred from the earlier27fa acceptance.
 Exact source for that component is75cb236a9c889b839bb76885812611ff1260a11e; adapter SHA256
 82db34a6b6dd0586795ce24fcefb1e419e972bb0eaa8803d39ae35fb4f27e98e. Private evidence index
 3536cad5805f625a7a06afbaf65cbb964b26c49338134fd6e72c29117066bbf7 binds originals and all test inputs.
@@ -68,9 +68,41 @@ qualifies an actual same-content/different-inode mapping substitution. Its compl
 pure floors. Adapter SHA2566d6eb251e13ac8ae48af23e7b86281fe13eed83a429c788ac46079f87a7ae253,
 tests0eee4dcaae4d9a3bc520f372ee0eb1f72e4fa8fd6dae937617d3737299f168cb. An ordinary legitimate
 retained-record change invalidates the proposal; it never becomes silent authority to accept new data.
-No old operation/receipt is retried or rewritten. Exact successor CI remains pending at this checkpoint.
+No old operation/receipt is retried or rewritten. Follow-up source is
+`648ae16a776b35760dd8700be19305a938f1e977`; exact CI evidence follows.
 All gates are limited to preparation; no live-predecessor retirement/new writer/remote-generation/
 automatic collector integration/full authenticated application acceptance is claimed.
+
+### Exact-source native CI and retained original failure
+
+HA-native46688500710 attempt1 **SUCCESS** for648ae16a:362 existing native tests PASS/0 skips,
+747.477s;28 new preparation tests PASS/0 skips,90.241s;5 existing collector sandbox cases PASS.
+Artifact15512655156 was downloaded to `native-retention-ci.zip`; its SHA256
+`deb311eb00086bfd46e0e1cec8683e34a8e0de346e6f04b66216c8fc70cc1baa`, source receipt and both XML
+counts were independently checked. Neither timing is a production transition/downtime measurement.
+Readiness wire46688500847 also SUCCESS. Phase046688500857 and Linux46688500467 remain unfinished
+at this observation; no all-CI PASS or production readiness is claimed.
+
+Original source75cb native46686708546 **FAILURE**,361 PASS/1 FAIL/0 skips,838.50s:
+`test_forward_resume_new_process_retains_nonempty_queue_and_old_authority[True-True-True]`
+fails reading a notification snapshot with JSONDecodeError; teardown LIVE_COMMAND_MISMATCH remains
+in its diagnostic. Cause is not established. The new preparation step was skipped, not accepted.
+Artifact15509714346 SHA256
+`42a2581edc3733d1bdd9345bb5ef364d7fdc44a6b670ebda96198b472b81ce3e` is retained as
+`native-original-artifact.zip` with `native-original-ci.log`. No rerun was requested; the648ae run
+was already launched for the retained-history source change. Original Linux cancellation is not PASS.
+
+Postcheck `production-after-summary.private.json` confirms177/3healthy/174inactive, unchanged
+Docker configuration/backings/StartedAt/restarts and the same native support PID. Supplemental
+panel GET `/login` returned404; the actual `/admin/login/?next=/` route returned200. Both observations
+remain in `panel-route-observation.private.json`; neither is authenticated application acceptance.
+Final sampled free space: root2592956416 and LinuxData3630145536 bytes, not additive. No new VM,
+staging/runtime allocation, protected-data deletion, reservation reduction or production mutation.
+Separate `evidence-retention-index.private.json` SHA256
+`f717e11d3728dcd9849f1de7c25c5a23e6d0ba3d91c71426969068e124f6d203` pins38 retained evidence files,
+the exact648ae native artifact/XML and the CI observations. It explicitly records all_ci_pass=false;
+the earlier75cb evidence index is preserved, not replaced. Read-only proposal source pins are not a
+complete transitive successor package closure. Documentation links and whitespace checks PASS.
 
 No product version, public artifact, installed runtime, safe or HA key changes. Source revert before
 any future activation requires no business rollback; retain private evidence and unused proposals.

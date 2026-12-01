@@ -6,7 +6,9 @@
 Read-only preparation/preflight component is implemented; the first transition and subsequent boots
 are NOT complete. Fresh qualified observer refuses OBSERVER_REMOTE_BINDING (NL1 process/challenge
 changed, consumed=null, CLOSED). Preserve it; no active-predecessor Resume/production repair is selected.
-Preparation component native28 PASS/0 skips; successor CI pending. This is not a transition acceptance.
+Preparation component native28 PASS/0 skips locally and in exact648ae HA-native46688500710;
+existing362 also PASS/0 skips. Readiness PASS; phase0/Linux unfinished; original75cb native CI failure retained.
+This is not a transition acceptance or an all-CI gate.
 The [impact packet](operators/owner-transition-packet.md) is NOT READY, with missing executable
 application/collector/notification integration, successor package/configuration, OS compatibility,
 management recovery and storage/retention contracts. [Evidence](releases/2026-12-01-owner-transition.md).
