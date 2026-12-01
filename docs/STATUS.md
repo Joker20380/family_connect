@@ -6,7 +6,8 @@ remote mailbox and continuity floors without invoking Resume or granting authori
 and subsequent-boot application integration remain unimplemented; Initial restrictions unchanged.
 Native preparation matrix28 PASS/0 skips includes actual predecessor/message/job history, backing
 inode substitution and retained-record changes. Exact648ae source HA-native46688500710 passes362+28
-tests/0 skips; readiness CI passes; phase0/Linux remain unfinished. Original75cb native failure retained.
+tests/0 skips; readiness and phase0 CI pass. Linux46688500467 fails the existing desktop completion
+test's teardown FD equality44/45; render/build skipped. Original75cb native failure retained; no reruns.
 Fresh qualified observer refuses OBSERVER_REMOTE_BINDING: last local accepted history is panel01, but NL1
 process/challenge differ, consumed opening is absent and link admission CLOSED. No production mutation
 or repair attempted; current joint OWNER/NL1 acceptance is not established.177/3healthy/174inactive

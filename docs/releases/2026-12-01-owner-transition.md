@@ -80,8 +80,22 @@ HA-native46688500710 attempt1 **SUCCESS** for648ae16a:362 existing native tests 
 Artifact15512655156 was downloaded to `native-retention-ci.zip`; its SHA256
 `deb311eb00086bfd46e0e1cec8683e34a8e0de346e6f04b66216c8fc70cc1baa`, source receipt and both XML
 counts were independently checked. Neither timing is a production transition/downtime measurement.
-Readiness wire46688500847 also SUCCESS. Phase046688500857 and Linux46688500467 remain unfinished
-at this observation; no all-CI PASS or production readiness is claimed.
+Readiness wire46688500847 also SUCCESS. Final phase046688500857 SUCCESS/attempt1: full pytest's
+four contexts return0, cargo, Docker build/provision, failover/auth/offline/revocation and cleanup PASS.
+Downloaded artifacts15511847643 (`phase0-tests-648ae16a.zip`, SHA256
+`a78863180fd8f286c0e91d9bcd14825a3a5f3b0da4dc7e9ea8972eb1f29aeb62`) and15512418190
+(`phase0-failover-648ae16a.zip`, SHA256
+`79e0d2a0921dd01663c45f8bd1d732c9217cff5556bd72e8be103e279e38cd48`) independently rehash.
+
+Linux46688500467 **FAILURE**/attempt1 in the full-suite standard context:10389 PASS/1014 skipped,
+724 deselected/1 teardown error; root/snapshot314/native314 contexts return0. Error is
+`clients/desktop/tests/test_chat_public_completion.py::test_control_completion_interruptions_are_bounded[prepare-deadline]`:
+`no_public_resource_leaks` at line23 observes44 descriptors against baseline45. Its cause is UNKNOWN;
+that existing desktop source/test was not changed. Render/interaction/build/extracted-runtime steps
+were skipped, not accepted. No retry, guard/deadline relaxation or unrelated fix. Artifact15513282889
+SHA256 `2d9931b72177b81465f85316966f5f3f7fc10b3a1fc89b57de56373f01907b5b` is retained as
+`linux-failure-648ae16a.zip` with its original receipt and `linux-failure-648ae16a.log`.
+Therefore the mandatory all-CI gate remains **FAIL**, independently of the missing full transition.
 
 Original source75cb native46686708546 **FAILURE**,361 PASS/1 FAIL/0 skips,838.50s:
 `test_forward_resume_new_process_retains_nonempty_queue_and_old_authority[True-True-True]`
@@ -103,6 +117,9 @@ Separate `evidence-retention-index.private.json` SHA256
 the exact648ae native artifact/XML and the CI observations. It explicitly records all_ci_pass=false;
 the earlier75cb evidence index is preserved, not replaced. Read-only proposal source pins are not a
 complete transitive successor package closure. Documentation links and whitespace checks PASS.
+The subsequent immutable `ci-final-648ae16a.private.json`, SHA256
+`6cc78b3d3e024f51197585f6c1a16bd56f00f4e9d60fdb0255f46a46d0eab00c`, records all four terminal
+attempt1 outcomes, source-bound receipts and artifact hashes without replacing either earlier index.
 
 No product version, public artifact, installed runtime, safe or HA key changes. Source revert before
 any future activation requires no business rollback; retain private evidence and unused proposals.

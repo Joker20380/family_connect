@@ -116,6 +116,9 @@ Original source75cb native run46686708546 failed in the pre-existing support-res
 snapshot JSON read; its new preparation step was skipped. Preserve artifact15509714346 and the refusal;
 the later648ae source run is not a rewrite or retry of that accepted/failed operation. The broader CI
 status and any unfinished mandatory gates are recorded separately in the dated report.
+Final CI: readiness/phase0/HA-native SUCCESS; Linux46688500467 FAILURE in an existing desktop
+completion teardown (FD count44 versus45), with render/build skipped. This original error remains an
+open mandatory gate; no rerun, deadline relaxation or unrelated desktop fix was used to obtain PASS.
 
 ## Commands and future sequence
 
@@ -230,7 +233,8 @@ Therefore this packet has no justified production interruption duration or RTO c
 
 ## Decision gate
 
-NOT READY: live accepted remote binding is currently not established; legacy application/collector/
+NOT READY: Linux mandatory CI is not green; live accepted remote binding is currently not established;
+legacy application/collector/
 notification integration and its independent reader are missing; no executable OWNER transition
 package/production target hashes; OS conflict; unqualified management recovery; unbudgeted new
 runtime/staging/retention. Native preparation tests are not first-transition or ordinary-boot tests.
