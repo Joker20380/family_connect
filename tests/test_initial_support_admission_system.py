@@ -6,6 +6,7 @@ import inspect
 import json
 import os
 from pathlib import Path
+import socket
 import subprocess
 import threading
 import time
@@ -29,12 +30,29 @@ from tests.test_initial_support_application_system import installed_source, comm
 def joint(installed_source, monkeypatch, request):
     controller, backend, config, root, gate = installed_source
     legacy = getattr(request,'param',None) == 'legacy'
+    budget = getattr(request,'param',None) == 'budget'
+    stopped = None
+    stop_script = root/'terminal.py'
+    if budget:
+        stop_script.write_text('import os,socket,sys\n'
+            'if os.environ.get("SERVICE_RESULT")!="success":\n'
+            ' with socket.socket(socket.AF_UNIX) as channel:\n'
+            '  channel.settimeout(8)\n'
+            '  channel.connect(sys.argv[1])\n'
+            '  channel.sendall(os.environ["INVOCATION_ID"].encode())\n'
+            '  channel.recv(32)\n')
+        stop_script.chmod(0o600)
+        stopped = socket.socket(socket.AF_UNIX)
+        stopped.bind(str(root/'terminal.sock'))
+        stopped.listen(1)
     if legacy:
         for module in ('control_ha_initial_application.py','control_ha_initial_observer.py'):
             raw = subprocess.check_output(['git','show','2024d72b9bbd16e5ed8ed1ffbbb5064581bfb0c8:scripts/'+module])
             Path(config['source'],'scripts',module).write_bytes(raw)
     def service(*args):
         value = collector_unit(*args,fixture=True)
+        if budget and args[-1] == 'bindings':
+            value += 'ExecStopPost=/usr/bin/python3 '+str(stop_script)+' '+str(root/'terminal.sock')+'\n'
         return value.replace(' --automatic ',' ') if legacy else value
     plan = controller.prepare(config, uuid.uuid4().hex)
     accepted = backend.start_admission(plan['operation'])
@@ -42,6 +60,8 @@ def joint(installed_source, monkeypatch, request):
     operation.mkdir(mode=0o700)
     names = ['fc-joint-'+action+'-'+plan['operation'] for action in ('bindings','feed')]
     pins = {}
+    if budget:
+        pins[str(stop_script)] = hashlib.sha256(stop_script.read_bytes()).hexdigest()
     for index, action in enumerate(('bindings','feed')):
         for suffix, text in (('.service',service(config,controller.registry,root/'config.json',action)),
                              ('.timer',timers.timer_unit(index))):
@@ -85,7 +105,7 @@ def joint(installed_source, monkeypatch, request):
         monkeypatch.setattr(reader,'Publisher',lambda *args:SimpleNamespace(observe=lambda:{'id':'publisher'}))
         yield SimpleNamespace(controller=controller,backend=backend,config=config,root=root,plan=plan,
             operation=operation,names=names,pins=pins,driver=driver,transition=transition,common=common,
-            stable=stable,manifest=manifest,contract=contract,accepted=accepted)
+            stable=stable,manifest=manifest,contract=contract,accepted=accepted,stopped=stopped)
     finally:
         for name in names:
             state = command('systemctl','show',name+'.service','-p','InvocationID,Result,ExecMainStatus,ActiveState')
@@ -95,6 +115,8 @@ def joint(installed_source, monkeypatch, request):
             for suffix in ('.timer','.service'):
                 Path('/etc/systemd/system',name+suffix).unlink()
         command('systemctl','daemon-reload')
+        if stopped is not None:
+            stopped.close()
 
 
 def wait_queued(fixture, name, deadline):
@@ -269,30 +291,38 @@ def test_original_entrypoint_reader_first_refuses_same_invocation(joint, monkeyp
         original_failure_preserved=True,historical_kernel_holder_identified=False,full_installation_accepted=False))
 
 
+@pytest.mark.parametrize('joint',['budget'],indirect=True)
 def test_joint_collector_budget_includes_admission_wait(joint):
     fixture = joint
     source = fixture.backend.source(fixture.plan)
-    initial = source.current_file()
     proof = (fixture.operation/'installed-automatic-cycles.json').read_bytes()
     observer = ProjectionObservation(time.monotonic()+55)
     with observer.locked(source.base,'joint.budget'):
+        initial = source.current_file()
         held = wait_queued(fixture,fixture.names[0],observer.deadline)
-        while True:
+        fixture.stopped.settimeout(timers.remaining(observer.deadline,30))
+        terminal,_ = fixture.stopped.accept()
+        terminal.settimeout(1)
+        try:
+            assert terminal.recv(128).decode() == held['vector']['InvocationID']
             state = timers.state(fixture.names[0]+'.service',deadline=observer.deadline)
             assert state['InvocationID'] == held['vector']['InvocationID']
-            if state['ActiveState'] == 'failed':
-                break
-            timers.remaining(observer.deadline,1)
-            threading.Event().wait(.02)
-        assert state['Result'] in ('exit-code','timeout') and state['ExecMainStatus'] != '0'
-        assert source.current_file() == initial
-        journal = subprocess.run(['journalctl','_SYSTEMD_INVOCATION_ID='+state['InvocationID'],
-            '--no-pager','-o','cat'],capture_output=True,text=True,check=True,
-            timeout=timers.remaining(observer.deadline,5)).stdout
-        assert 'INITIAL_AUTOMATIC_ADMISSION_DEADLINE' in journal or state['Result'] == 'timeout'
-        assert 'APPLICATION_BINDINGS_PUBLISHED' not in journal
-        with pytest.raises(ValueError,match='^APPLICATION_COLLECTOR_TERMINAL_FAILURE$'):
-            fixture.driver.observe_collectors(fixture.driver.timer_observer(observer.deadline),stage='joint.budget.failure')
+            assert state['Result'] in ('exit-code','timeout') and state['ExecMainStatus'] != '0'
+            assert source.current_file() == initial
+            journal = subprocess.run(['journalctl','_SYSTEMD_INVOCATION_ID='+state['InvocationID'],
+                '--no-pager','-o','cat'],capture_output=True,text=True,check=True,
+                timeout=timers.remaining(observer.deadline,5)).stdout
+            assert 'INITIAL_AUTOMATIC_ADMISSION_DEADLINE' in journal or state['Result'] == 'timeout'
+            assert 'APPLICATION_BINDINGS_PUBLISHED' not in journal
+            with pytest.raises(ValueError,match='^APPLICATION_COLLECTOR_TERMINAL_FAILURE$'):
+                fixture.driver.observe_collectors(fixture.driver.timer_observer(observer.deadline),stage='joint.budget.failure')
+        finally:
+            try:
+                terminal.sendall(b'observed')
+            except OSError:
+                pass
+            finally:
+                terminal.close()
     assert (fixture.operation/'installed-automatic-cycles.json').read_bytes() == proof
     observation(dict(case='joint-admission-budget',held=held,failed=state,at=time.monotonic(),
         deadline=observer.deadline,events=observer.events,

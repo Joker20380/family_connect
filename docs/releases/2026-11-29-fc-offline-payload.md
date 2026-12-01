@@ -2,6 +2,16 @@
 
 ## 1 December after2024d72b — explicit admission candidate
 
+Source3e2b497e partitions the matrix; six real joint routes and the original-code systemd baseline pass.
+Guards artifact15460887398, SHA143462e67512e4b6408267a9ab732b60814aba7af772adb106334ce40f288da1,
+retains16 PASS/1 FAIL: the budget test expected invocation240541a597b1473b9a283d3cf6fb34b3 but observed
+the following b72157e41b33462891320f5253c786c6. No failure-time terminal vector for the first invocation
+was retained; teardown's vector belongs to the next start. Correct the fixture using a bounded
+ExecStopPost socket handshake, with actual SERVICE_RESULT and INVOCATION_ID, before the next start.
+This does not change collector runtime,25s timeout,20s cadence, admission, timer observer or deadlines.
+The store baseline is sampled inside the source lock, not before waiting. Local15 PASS/8 explicit
+root-only skips; the corrected native case still needs execution. The initial result remains FAIL.
+
 Original-code controlled reader-first reproduction uses a real child mutation process, registry→source
 locks and a parent exclusive projection observer. The child refuses INITIAL_CONTROLLER_BUSY before
 collection; the bounded receipt is retained privately in results/collector-admission-after2024d72b.

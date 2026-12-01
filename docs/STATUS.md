@@ -22,6 +22,11 @@ no complete JUnit/whole-matrix PASS is claimed. Split the new matrix into four b
 deadline or timer cadence changes. Source4698cc59 CI remains a distinct intermediate result.
 **NEXT:** exact-source native/mandatory CI, then the explicitly authorized e595-only archive, one
 successor package and one new installed scenario only if all qualification/capacity gates pass.
+Source3e2b497e: six joint routes and original-entrypoint reader-first baseline pass. The separate
+budget fixture fails because the25s invocation completes and the20s timer immediately starts another
+before polling observes the terminal vector. Artifact15460887398/SHA143462e67512e4b6408267a9ab732b60814aba7af772adb106334ce40f288da1
+is retained. A test-only ExecStopPost socket handshake pins that exact terminal invocation for readback,
+as in the accepted timer-kernel fixture; no timer stop, cadence/deadline change or runtime retry.
 
 **1 December afterd7d96862 — recorder/mandatory CI/package PASS; new installed acceptance REFUSED.**
 Source6f40771d6ff2d06a41cedd8346be3fbe0a917c86 adds bounded first-trigger/signal/EOF/producer diagnostics
