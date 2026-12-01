@@ -2,8 +2,9 @@
 
 ## Current engineering priority / Текущий critical path
 
-Afterf79 continuation: dedicated arming is now source-implemented with25 targeted unit checks;
-installed arming, b7 automatic recovery semantics and the final support-only decision packet are
+Afterf79 continuation: f769/c877 root staged→armed→repeat component passes; full application/boot
+is not implied. Arming source now additionally checks loaded-unit/drop-in drift before enablement.
+b7 automatic recovery semantics and the final support-only decision packet are
 the immediate work within the single NEXT below. No new production effects are authorized.
 
 **Single current NEXT — qualify dedicated legacy application staging/arming with automatic collectors

@@ -1,6 +1,6 @@
 # Dedicated legacy arming and effective b7 recovery — afterf79e00f9
 
-Status: SOURCE CHECKPOINT, not installed acceptance or production authorization.
+Status: ROOT ARMING COMPONENT PASS atf769cf44; b7 and full application qualification incomplete.
 
 ## Implemented boundary
 
@@ -27,6 +27,25 @@ Future installed command (not executed on production):
 ```
 
 ## Qualification in progress
+
+Real root-installed component: sourcef769cf44a1d3782d0df8c40299beece299ef431b, dedicated manifest
+c877446135416071f3f16bc914cc823fcc5642e7819685293cea5c9bb9062f98. Genuine accepted Resume history,
+production-shaped support UID997/GID980 and mailbox UID996/GID982, real isolated PostgreSQL17 initdb
+from the packaged image (not started), actual stage/declaration/arming publication and completed repeat.
+Same-boot bootstrap refuses INSTALLED_BOOTSTRAP_ARMED_BOOT and leaves the support PID unchanged;
+application/runtime units remain inactive. Console/publisher acceptance inputs are not provisioned:
+this intentionally limited declaration must never be treated as full application acceptance.
+
+Post-review source hardening additionally requires loaded systemd units with no unplanned drop-ins;
+reload/readback now precedes next-boot enablement. Bootstrap rechecks those properties. Two additional
+regressions prove a parse error/foreign drop-in leaves enablement and completion absent. This does not
+retroactively rebind the f769 root receipt to the later source.
+
+Private evidence: `/mnt/data/fc-lab-storage-20261129/results/legacy-arming-afterf79e00f9`.
+The small root stand has its own2GiB disk/2GiB guest/4GiB RAM reserve/1GiB ancillary budget.
+The first nonroot allocation failed despite filesystem space: tmpfs has a12829888-KiB per-user quota,
+with12836839424 bytes already charged to UID1000. The independent root-owned lab allocation succeeds;
+no quota, old reservation or protected leaf was changed. Original allocation/fixture refusals retained.
 
 -25 addressed arming unit cases PASS: repeat, interrupted intent/each publication/staged/reload/
   completion, replacement controller, drift in package/source/config/manifest/preparation/mapping/unit/

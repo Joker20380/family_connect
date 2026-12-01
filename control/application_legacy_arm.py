@@ -148,9 +148,10 @@ def verify_publication(plan):
 def system_readback(plan):
     for name in plan['units']:
         if '/' not in name:
-            output = execute(['systemctl', 'show', name, '--property=FragmentPath,NeedDaemonReload'])
+            output = execute(['systemctl', 'show', name, '--property=FragmentPath,NeedDaemonReload,DropInPaths,LoadState'])
             values = dict(line.split('=', 1) for line in output.decode().splitlines() if '=' in line)
-            require(values == dict(FragmentPath=str(unit_path(name)), NeedDaemonReload='no'),
+            require(values == dict(FragmentPath=str(unit_path(name)), NeedDaemonReload='no',
+                                   DropInPaths='', LoadState='loaded'),
                     'LEGACY_ARM_SYSTEMD_PUBLICATION')
 
 
@@ -175,10 +176,11 @@ def arm(contract_path, inputs_path, manifest_path):
                 check_file(path, hashlib.sha256(content.encode()).hexdigest())
         if (home/'arming-complete.json').exists():
             verify_armed(contract_path)
-            system_readback(plan)
             return dict(result='LEGACY_ARMED_NEXT_BOOT', application_qualified=False, capture_lease=None)
         for name, content in plan['units'].items():
             publish_unit(name, content)
+        execute(['systemctl', 'daemon-reload'])
+        system_readback(plan)
         wanted = UNIT_ROOT/WANTS
         directory(wanted.parent)
         if not wanted.is_symlink():
@@ -189,8 +191,6 @@ def arm(contract_path, inputs_path, manifest_path):
         publish(home/'arming-staged.json', dict(manifest_sha256=digest(manifest_path),
             units={name: hashlib.sha256(content.encode()).hexdigest() for name, content in plan['units'].items()},
             armed_boot=plan['armed_boot'], capture_lease=None))
-        execute(['systemctl', 'daemon-reload'])
-        system_readback(plan)
         publish(home/'arming-complete.json', dict(intent_sha256=digest(intent),
             staged_sha256=digest(home/'arming-staged.json'), result='LEGACY_ARMED_NEXT_BOOT', capture_lease=None))
         verify_armed(contract_path)
@@ -212,6 +212,7 @@ def verify_armed(contract_path):
                 armed_boot=plan['armed_boot'], capture_lease=None)
             and read(plan['manifest_path']) == plan['manifest'], 'LEGACY_ARM_COMPLETION_BINDING')
     verify_publication(plan)
+    system_readback(plan)
     return plan
 
 

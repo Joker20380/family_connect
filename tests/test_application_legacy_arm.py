@@ -43,7 +43,7 @@ def staged(tmp_path, monkeypatch):
     def command(arguments):
         calls.append(tuple(arguments))
         if arguments[1] == 'show':
-            return ('FragmentPath='+str(units/arguments[2])+'\nNeedDaemonReload=no\n').encode()
+            return ('FragmentPath='+str(units/arguments[2])+'\nNeedDaemonReload=no\nDropInPaths=\nLoadState=loaded\n').encode()
         assert arguments == ['systemctl', 'daemon-reload']
         return b''
     monkeypatch.setattr(arm, 'execute', command)
@@ -149,6 +149,23 @@ def test_installed_unit_drift_refused_before_reload(staged):
     with pytest.raises(ValueError, match='LEGACY_ARM_UNIT_DRIFT'):
         arm.arm(contract, inputs, manifest)
     assert calls.count(('systemctl', 'daemon-reload')) == 1
+
+
+@pytest.mark.parametrize('fault', ['dropin', 'load-error'])
+def test_systemd_override_or_parse_failure_never_enables(staged, monkeypatch, fault):
+    contract, inputs, manifest, plan, calls = staged
+    original = arm.execute
+    def command(arguments):
+        output = original(arguments)
+        if arguments[1] == 'show':
+            output = (output.replace(b'DropInPaths=', b'DropInPaths=/foreign.conf') if fault == 'dropin'
+                      else output.replace(b'LoadState=loaded', b'LoadState=error'))
+        return output
+    monkeypatch.setattr(arm, 'execute', command)
+    with pytest.raises(ValueError, match='LEGACY_ARM_SYSTEMD_PUBLICATION'):
+        arm.arm(contract, inputs, manifest)
+    assert not (arm.UNIT_ROOT/arm.WANTS).exists()
+    assert not (Path(plan['manifest']['runtime'])/'application-arming/arming-complete.json').exists()
 
 
 @pytest.mark.parametrize('missing', ['arming-staged.json', 'arming-complete.json'])

@@ -1,11 +1,15 @@
 # Текущее состояние / Current state
 
-**Continuation afterf79e00f9 — dedicated arming source checkpoint, qualification in progress.**
+**Continuation afterf79e00f9 — root arming component PASS, b7 qualification in progress.**
 `control/application_legacy_arm.py` binds the immutable stage, complete delivery, preparation,
 manifest/configuration/mappings and rendered units; durable intent precedes atomic publication.
 Independent file/systemd readback precedes completion. Bootstrap requires completed publication and
-the unchanged new-boot guard; no writer start occurs during arming. Addressed25 unit cases PASS
-(modelled boot, not installed acceptance); previous context90 PASS/1 explicit root skip.
+the unchanged new-boot guard; no writer start occurs during arming. Sourcef769cf44/packagec8774461
+ran real root declaration/preparation/stage/arm/repeat with unchanged support PID, real systemd
+publication and same-boot bootstrap refusal. This is a component declaration (real isolated initdb,
+no database server, console or publisher provisioning), NOT full application or cold-boot acceptance.
+Post-review arming now refuses systemd drop-in/load errors before enablement and rechecks them in
+bootstrap;27 targeted cases PASS, broader context pending. No new runtime package acceptance implied.
 Root/b7 automatic qualification and support-only decision packet remain pending. Production remains
 read-only/CLOSED;27fa DONE and prior e5 component/CI scopes stay unchanged. One NEXT: finish the
 root-qualified arming/b7 boundary and its concrete recovery decision packet before full application boot.
