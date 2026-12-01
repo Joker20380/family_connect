@@ -3,6 +3,11 @@
 ## 1 December after3a694d76 — historical reconciliation source checkpoint
 
 Qualification is in progress; this source checkpoint is not native, package or installed acceptance.
+First source5cf9cefc native run46543563280/reconciliation retains26 PASS/6 FAIL: the fixture incorrectly
+assumed notification_cursor IPC also ingested feed. The pinned worker ingests on its60-second periodic
+loop. Corrected fixture waits bounded75s for actual cursor0 before creating the pending publication;
+no worker interval, admission deadline or application code is changed for this correction. Original
+artifact15436913873/SHA256bbd797c17f4dbde8eea7593e7b84613196fb4f45da74e18c4b4271ccc6307a14 is retained.
 The immutable d5c3e4cc package and installed-d5c3e4cc-20261201 target are not modified/replayed.
 Original ordinary-boot child reason remains UNKNOWN; subsequent code cannot reconstruct filtered stderr.
 

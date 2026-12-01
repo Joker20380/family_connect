@@ -27,8 +27,13 @@ def test_native_pending_linked_boot_path(installed_source,monkeypatch,expired,fe
     backend.start_admission(prior['operation'])
     backend.refresh_feed(prior['operation'])
     assert backend.ready(prior,backend.process(prior))
-    before = backend.store(config,quiescent=False)
-    assert before['notifications'][CURSOR]['position'] == 0
+    deadline = time.monotonic()+75
+    while True:
+        before = backend.store(config,quiescent=False)
+        if before['notifications'].get(CURSOR,{}).get('position') == 0:
+            break
+        assert time.monotonic() < deadline, 'FIXTURE_BASELINE_APPLICATION_DEADLINE'
+        time.sleep(.1)
     fixture = json.loads((root/'fixture.json').read_bytes())
     fixture['ttl'] = 20 if expired else 100
     (root/'fixture.json').write_text(json.dumps(fixture))

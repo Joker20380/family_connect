@@ -9,6 +9,8 @@ Projection expiry/sequence/pins and notification identity/cursor/original TTL re
 fresh collection/rollover follows applied-history verification. INITIAL categories and a separate,
 strict child-reason protocol retain safe diagnostics without raw stderr. Native/CI and package remain
 pending at this source checkpoint. Historical d5c3e4cc activation and repeat PASS remain accepted;
+First native reconciliation fixture refuses before the new boundary (cursor absent); the corrected
+fixture awaits the actual periodic feed application rather than assuming IPC performs ingestion.
 its ordinary-boot failure/UNKNOWN/receipts/disk are untouched. Full ordinary-boot acceptance remains OPEN.
 
 **1 December after29ca263a — activation/repeat PASS; ordinary boot refused at support.**
