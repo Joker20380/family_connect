@@ -40,7 +40,23 @@ phase046555344760 still pending at this documentation checkpoint.
 
 After changed-boundary qualification only the two authorized historical leaves were archived, full
 member SHA/length independently streamed and checked before unlink. See the storage report. Package
-assembly/installed attempt remain next, conditional on applicable CI and fresh gates.
+assembly/installed attempt were conditional on applicable CI and fresh gates.
+
+All three applicable broad CI now SUCCESS attempt1 on e595a965: phase046555344760,
+Linux46555344893, readiness46555344750. The explicitly retained initial-matrix/HA failures above
+remain failures, not overwritten by these successes. Exactly one assembly produces relocated package
+`/mnt/data/fc-lab-storage-20261129/results/reconcile-floor-aftere0112c88/relocated-installed-e595a965`:
+manifest **845e129575b94c8c73b7b91b0d86e7b722a6c47d72425225d8320c5d25ca23df**,
+601714147 regular-file bytes/609296384 allocated. Independent source-pinned and relocated readers from
+/tmp verify contents/source/dependencies/modes and actual delivered helper bytes. Original packages
+remain unchanged; contents installation_qualified=false. No extra full staging copy.
+
+Fresh capacity12003905536 available exceeds8589934592 (5GiB overlay+2GiB reserve+1GiB allowance),
+root reserve retained; clean Ubuntu26.04.1 amd64 guest21701251072 available. One new target
+`operations/installed-e595a965-20261201`, pinned read-only clean backing, full keep-size reservation,
+RLIMIT_FSIZE/CORE and egress-disabled QEMU contract. Trusted verify, external synthetic inputs,
+service-UID/preflight, apply and preboot repeat PASS; apply only arms next boot. Activation is running
+at this documentation checkpoint, not yet full installed acceptance. No old target was repaired.
 
 ## 1 December after3a694d76 — qualified historical reconciliation and one successor
 

@@ -16,6 +16,11 @@ two selected leaves are archived and originals unlinked after full byte-stream v
 Remaining selected work: applicable CI completion → one package → fresh VM capacity → one complete
 installed activation/repeat/ordinary-boot attempt. No additional archive or cleanup candidates.
 
+CI completion and one package now DONE: phase046555344760/Linux46555344893/readiness46555344750
+SUCCESS; package845e1295 sourcee595a965, independently verified twice outside checkout.
+One VM allocated after12003905536/8589934592 capacity PASS. Existing-input verify/preflight/apply and
+preboot repeat PASS; activation in progress. Continue this target only; do not allocate another VM.
+
 ### Prior completed component checkpoint
 
 **Selected after3a694d76 COMPLETE — component and one-package scope.** Sourcefd97dbac reconciles

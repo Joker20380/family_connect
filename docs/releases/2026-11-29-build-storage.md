@@ -31,6 +31,12 @@ reservation and read-only QCOW check before a separately authorized diagnostic s
 is not reproducible. These local same-NVMe archives are not independent custody. Other VM/AVD/packages,
 the last d5c3e4cc target and previous archives remain untouched. No new VM at this checkpoint.
 
+Subsequent authorized allocation: one package601714147 bytes/609296384 allocated after fresh small
+assembly gate. One new installed-e595a965 target allocated only after12003905536 available bytes
+passes8589934592, without charging existing package/backing twice. Guest free21701251072 on clean
+Ubuntu26.04.1;24GiB virtual size and5GiB host keep-size reservation,2GiB host/guest reserves retained.
+Activation is running; final sampled usage and preservation are not yet claimed at this checkpoint.
+
 ## 1 December after3a694d76 — one source-qualified successor, no cleanup or VM
 
 Pinned LinuxData ext4/UUID555f6113-dfe5-4df8-9ce4-7ea92be8c1b3. Fresh assembly available4015992832,

@@ -11,11 +11,15 @@ core133 PASS and timer-application4 PASS, no skips. Both real UID/systemd rollba
 effects. The unchanged timer-kernel negative case retains36 PASS/1 FAIL (deadline rather than expected
 terminal category); the workflow as a whole is not PASS. Prior accepted timer bytes are identical and
 the failed pure-kernel case never calls reconciliation. Separate unchanged legacy HA360/2 remains OPEN.
-Linux/readiness SUCCESS; phase0 still pending at this checkpoint. No retry to green.
+Exact-source phase046555344760/Linux46555344893/readiness46555344750 SUCCESS, attempt1. No retry to green.
 Exactly fc00e612/f5720e5b leaves moved into fully streamed-verified cold archives on LinuxData:
 10737488352 allocated bytes released, archives1526099968 allocated; original receipts/parents/backing
-preserved. Indexed data12614545408/root3385651200 free separately; no VM or package yet.
-Next: finish applicable CI, one successor package, then one installed scenario after fresh capacity PASS.
+preserved. One independently verified package `results/reconcile-floor-aftere0112c88/relocated-installed-e595a965`:
+manifest845e129575b94c8c73b7b91b0d86e7b722a6c47d72425225d8320c5d25ca23df,601714147 bytes/
+609296384 allocated; installation_qualified=false. Fresh VM gate12003905536/8589934592 PASS,
+guest21701251072 free. One new isolated target installed-e595a965-20261201 is running: trusted verify,
+existing-input preflight/apply/preboot repeat PASS; activation/full reader not yet accepted here.
+Next: finish this single activation → independent acceptance → repeat → ordinary reboot → acceptance.
 Historical activation/repeat PASS and failed ordinary boot remain unchanged.
 
 **1 December after3a694d76 — boot-reconciliation component/package acceptance COMPLETE.**
