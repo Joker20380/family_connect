@@ -43,9 +43,11 @@ generation/manifest/OWNER-plan/public-identity hashes, but different process and
 `consumed=null`, admission CLOSED, in-process work0, `opening_invalidated=false`.
 The accepted consumed opening is not currently established. Do not select a fabricated predecessor,
 call completed Resume.run, prepare against the active OWNER, or advance/reopen NL1 to make this green.
-Cause/time of the process change is not established by this observation. Original refusal is retained.
+That earlier observation did not establish cause/time. The subsequent bounded journal read below
+establishes OOM-kill11:58:34UTC and restart11:58:40, not the cause of memory growth. Original refusal
+is retained and the link has not been opened.
 
-Fresh Docker readback matches the prior accepted configuration/commands/images/backing/network
+The last confirmed Docker readback matches the prior accepted configuration/commands/images/backing/network
 attachments and all IDs/StartedAt/restart counts: **177 objects,3 running healthy,174 inactive**.
 Only these three FC images may be enrolled in the successor:
 

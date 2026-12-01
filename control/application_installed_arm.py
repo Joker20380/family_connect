@@ -45,8 +45,15 @@ def units(contract, support, contract_path, manifest_path, runtime_unit):
     require(re.fullmatch('fc-[a-z0-9-]+\\.service',runtime_unit),'INSTALLED_RUNTIME_UNIT')
     for name in contract['collector_units']:
         require(re.fullmatch('fc-[a-z0-9-]+',name),'INSTALLED_COLLECTOR_UNIT')
-    source = path_name(support['source'])
-    interpreter = path_name(support['python'])
+    legacy = contract.get('support_backend', 'initial') == 'legacy-resume'
+    if legacy:
+        interpreters = {value['python'] for value in support['collectors'].values()}
+        require(len(interpreters) == 1, 'LEGACY_COLLECTOR_INTERPRETER')
+        source = path_name(str(Path(__file__).resolve().parents[1]))
+        interpreter = path_name(next(iter(interpreters)))
+    else:
+        source = path_name(support['source'])
+        interpreter = path_name(support['python'])
     arguments = (str(interpreter)+' -I -B -c "import runpy,sys;sys.path.insert(0,sys.argv.pop(1));'
                  'runpy.run_module(\'control.application_boot\',run_name=\'__main__\')" '+str(source)+
                  ' --root '+str(path_name(contract['runtime']))+' --manifest '+str(path_name(str(manifest_path))))
@@ -58,10 +65,10 @@ def units(contract, support, contract_path, manifest_path, runtime_unit):
         '\nWorkingDirectory='+str(source)+'\nExecStart='+arguments+'\n[Install]\nWantedBy=multi-user.target\n'}
     for index,action in enumerate(('bindings','feed')):
         name = contract['collector_units'][index]
-        if contract.get('support_backend', 'initial') == 'legacy-resume':
+        if legacy:
             from control.application_legacy import collector_unit as legacy_unit
             kind = 'bindings' if index == 0 else 'notifications'
-            aliases = read(contract['support_configuration'])['collectors'][kind]['aliases']
+            aliases = support['collectors'][kind]['aliases']
             result[name+'.service'] = legacy_unit(contract['support_configuration'], str(interpreter),
                                                   kind, aliases=aliases)
         else:

@@ -8,6 +8,10 @@ nlink1→0 while another scanner holds the queue mutex. Retirement now uses that
 or closes its lease and leaves a stale ticket for the next locked scanner; unchanged strict link/
 identity/deadline guards. Addressed admission suite17 PASS. Original CI failure-time inode state was
 not captured, so this is not a retrospective proof of that precise CI execution. New-source CI needed.
+Exactca77 native/SSH matrix32 PASS/0 skips109.77s. A subsequent addressed renderer test exposed an
+Initial-only `source`/`python` lookup in the legacy unit renderer; the explicit legacy branch now uses
+its pinned controller tree and one common configured interpreter. Both renderers/related suites123
+PASS/0 skips; no Initial staging bypass. Root installed legacy acceptance remains NOT_RUN.
 Explicit legacy selection now connects cold retirement, accepted Resume and remote reclosure/generation
 to application support/normal/readback paths without changing Initial. Native loopback SSH matrix5
 PASS uses real support/mailbox processes, genuine history/jobs, lost remote replies, actual controller

@@ -46,6 +46,16 @@ count alone. These root timed cycles are **not yet run in the full legacy instal
 
 ## Qualification matrix
 
+Exact `ca77ac41c1d8bc04efad086d739b3c6dd5d4fcf4`:32 new-boundary PASS/0 skips109.77s,
+including5 actual native/SSH cases (`legacy-ca77.xml/log`), after the FIFO retirement correction.
+Subsequent source review caught the legacy renderer looking up Initial-only `source`/`python` fields:
+`legacy-render-before.log` preserves the deterministic KeyError. Rendering now selects the pinned
+controller source tree and one common configured interpreter, preserves aliases and unchanged timer
+cadence, rejects a differing interpreter, and does not reread a different configuration mid-render.
+New regression plus adjacent suites123 PASS/0 skips (`source-render-final.log`). Initial installation
+continues to reject legacy; this does not implement a dedicated stage or authorize installation.
+The renderer itself is included in legacy source pins. Exact successor CI is tracked separately.
+
 | Boundary | Implemented | Actually run / result / scope |
 | --- | --- | --- |
 | Preparation/live preflight | Existing separate API | Historical648ae28 native PASS; not remote writer/application acceptance; not rerun merely for reporting |

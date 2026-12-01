@@ -27,6 +27,7 @@ def source_pins():
         'control/application_legacy.py', 'control/application_legacy_collect.py',
         'control/application_legacy_notifications.py', 'control/application_installed.py',
         'control/application_installed_readback.py', 'control/application_installed_bootstrap.py',
+        'control/application_installed_arm.py',
         'control/application_timers.py', 'scripts/control_ha_initial_admission.py',
         'scripts/control_ha_initial_projections.py', 'scripts/control_ha_legacy_mailbox.py',
         'scripts/control_ha_mailbox_control.py', 'scripts/control_ha_mailbox_generation.py',
@@ -58,6 +59,8 @@ class Legacy:
         self.operation = Path(operation) if operation is not None else None
         require(set(value['remote']) == {'path', 'sha256'} and value['sources'] and
                 set(value['collectors']) == {'bindings', 'notifications'}, 'LEGACY_APPLICATION_INPUTS')
+        require(len({collector['python'] for collector in value['collectors'].values()}) == 1,
+                'LEGACY_COLLECTOR_INTERPRETER')
         for collector in value['collectors'].values():
             require(set(collector) == {'unit', 'python', 'host', 'key', 'known_hosts', 'output', 'aliases'} and
                     re.fullmatch('fc-[a-z0-9-]{1,80}', collector['unit']), 'LEGACY_COLLECTOR_CONFIGURATION')

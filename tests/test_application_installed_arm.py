@@ -127,3 +127,22 @@ def test_persistent_boot_and_collectors_have_no_startup_ordering_cycle():
         assert 'WantedBy=fc-installed-normal.target' in rendered[name+'.timer']
         assert '/var/lib/fc/collector-gate' in rendered[name+'.service']
         assert 'FC_INITIAL_SYSTEM_FIXTURE' not in rendered[name+'.service']
+
+
+def test_legacy_renderer_does_not_require_initial_configuration_fields(tmp_path):
+    support = dict(collectors={kind:dict(python='/opt/qualified/bin/python', aliases='/etc/fc/aliases.json')
+                              for kind in ('bindings','notifications')})
+    contract = dict(support_backend='legacy-resume', collector_units=['fc-bindings','fc-feed'],
+        runtime='/var/lib/fc/runtime', support_registry='/var/lib/fc/legacy',
+        support_configuration=str(tmp_path/'legacy.json'))
+    rendered = units(contract, support, tmp_path/'application.json', tmp_path/'manifest.json', 'fc-runtime.service')
+    assert 'control.application_boot' in rendered['fc-installed-application.service']
+    assert '/opt/qualified/bin/python' in rendered['fc-installed-application.service']
+    for name in contract['collector_units']:
+        assert 'application_legacy_collect.py' in rendered[name+'.service']
+        assert 'FC_PSEUDONYM_ALIASES=/etc/fc/aliases.json' in rendered[name+'.service']
+        assert 'After=fc-installed-application' not in rendered[name+'.service']
+        assert 'OnUnitActiveSec=20' in rendered[name+'.timer']
+    support['collectors']['bindings']['python'] = '/opt/foreign/bin/python'
+    with pytest.raises(ValueError, match='LEGACY_COLLECTOR_INTERPRETER'):
+        units(contract, support, tmp_path/'application.json', tmp_path/'manifest.json', 'fc-runtime.service')

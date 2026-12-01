@@ -25,6 +25,8 @@ An addressed deterministic ticket-retirement race was subsequently reproduced (n
 scanner mutex) and corrected with nonblocking synchronized unlink/deferred stale-ticket reaping.
 17 admission tests pass; this substantive source correction requires its own CI, not a retry of the
 failed operation or reuse of27fa installation acceptance. Full installed legacy boundary stays NEXT.
+ca77 native/SSH32 PASS; a further renderer configuration correction has123 addressed PASS and needs
+exact-source CI. Pure rendering success is not root-installed collector/application acceptance.
 Dependencies: unchanged27fa DONE, accepted Resume/replacement/generation and cold interlock. Completion
 gate: exact successor source/package, actual root installed legacy scenario and independent application
 readback, mandatory CI and explicit production impact/recovery/storage prerequisites. No production
