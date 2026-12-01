@@ -6,6 +6,13 @@ sequence is now qualified; full legacy application staging/arming, automatic col
 cold/ordinary boot remain unqualified. The older native scope below is historical, not the new root
 evidence. Sourcee5e574e5/package801cb6b2 is a verified laboratory candidate, not a production successor.
 
+## Historical baseline: after74c4ec76 (not current blockers)
+
+The following source/CI/root-endpoint statements through the historical preparation section describe
+their original checkpoint only. Current e5 root endpoint and full Linux/phase0/readiness acceptance
+are recorded in the linked installed report; neither an old Linux failure nor untested root endpoint
+is a current gate. The full application/boot, host profile, management and retention gates remain.
+
 Selected scope: HA-02 continuation after74c4ec76; **no production window is requested**.
 The read-only preparation phase remains separate. An executable `legacy-resume` backend now links
 accepted Resume, cold retirement, remote generation, notification continuity and application readers.
@@ -139,7 +146,7 @@ Original source75cb native run46686708546 failed in the pre-existing support-res
 snapshot JSON read; its new preparation step was skipped. Preserve artifact15509714346 and the refusal;
 the later648ae source run is not a rewrite or retry of that accepted/failed operation. The broader CI
 status and any unfinished mandatory gates are recorded separately in the dated report.
-Final CI: readiness/phase0/HA-native SUCCESS; Linux46688500467 FAILURE in an existing desktop
+Historical preparation CI only: readiness/phase0/HA-native SUCCESS; Linux46688500467 FAILURE in an existing desktop
 completion teardown (FD count44 versus45), with render/build skipped. This original error remains an
 open mandatory gate; no rerun, deadline relaxation or unrelated desktop fix was used to obtain PASS.
 

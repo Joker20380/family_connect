@@ -113,6 +113,7 @@ def application(contract_path, inputs_path, manifest_path, *, apply=False, decla
     require({str(path.relative_to(SOURCE)): checksum(path) for path in SOURCE.rglob('*') if path.is_file()}
             == intent['source_files'], 'LEGACY_INSTALLED_SOURCE_DRIFT')
     contract = load(contract_path)
+    require(Path(contract_path) == Path('/etc/fc-installed/application.json'), 'LEGACY_STAGE_BOOTSTRAP_CONTRACT')
     require(contract.get('support_backend') == 'legacy-resume', 'LEGACY_STAGE_BACKEND')
     support = read(contract['support_configuration'])
     require(support['schema'] == 'fc-legacy-application-v1', 'LEGACY_STAGE_SUPPORT_SCHEMA')
@@ -151,7 +152,8 @@ def application(contract_path, inputs_path, manifest_path, *, apply=False, decla
     pins.update({str(Path('/')/path.relative_to(PACKAGE/'rootfs')): checksum(path)
                  for path in (PACKAGE/'rootfs').rglob('*') if path.is_file()})
     pins.update({str(path): checksum(path) for path in (contract_path, inputs_path,
-        Path(contract['support_configuration']), EVIDENCE/'delivery-complete.json', PACKAGE/'manifest.json')})
+        Path(contract['support_configuration']), Path(contract['runtime'])/'blueprint.json',
+        EVIDENCE/'delivery-complete.json', PACKAGE/'manifest.json')})
     import hashlib
     pins.update({str(Path('/etc/systemd/system')/name): hashlib.sha256(content.encode()).hexdigest()
                  for name, content in planned.items()})

@@ -27,6 +27,9 @@ def restore(contract_path):
     contract = load(contract_path)
     staged_path = Path(contract['runtime'])/'application-arming/arming-intent.json'
     staged = read(staged_path)
+    if contract.get('support_backend', 'initial') == 'legacy-resume':
+        from control.application_legacy_arm import verify_armed
+        require(verify_armed(contract_path) == staged, 'LEGACY_BOOTSTRAP_ARMING_CHANGED')
     pins(staged['manifest'])
     require(boot() != staged['armed_boot'],'INSTALLED_BOOTSTRAP_ARMED_BOOT')
     if contract.get('support_backend', 'initial') == 'legacy-resume':

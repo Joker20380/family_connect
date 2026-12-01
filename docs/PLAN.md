@@ -2,6 +2,10 @@
 
 ## Current engineering priority / Текущий critical path
 
+Afterf79 continuation: dedicated arming is now source-implemented with25 targeted unit checks;
+installed arming, b7 automatic recovery semantics and the final support-only decision packet are
+the immediate work within the single NEXT below. No new production effects are authorized.
+
 **Single current NEXT — qualify dedicated legacy application staging/arming with automatic collectors
 and the full independent reader on a capacity-funded separate target.**
 Continuation from05a85b39: e5e574e5/801cb6b2 root closure delivery/repeat and real root SSH endpoint
