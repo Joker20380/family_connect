@@ -9,7 +9,9 @@ either proves applied state or retries only an exact witnessed pending publicati
 pre-IPC document. Same-witness IPC success without application refuses. Stable bindings are rechecked;
 one absolute deadline and mutation fail-fast remain. Native/CI qualification is pending; no successor
 package, archival unlink or new VM has passed its technical gates in this iteration yet.
-The original e595 activation PASS/repeat refusal and protected target remain unchanged.
+First native live job on4b17141c:21 PASS/2 FAIL (missing feed in the new fixture before the reader race).
+Test-only correction prepares feed through its real timer; runtime remains unchanged. Qualification
+is not yet PASS. The original e595 activation PASS/repeat refusal and protected target remain unchanged.
 
 **1 December aftere0112c88 — floor/package qualified; activation PASS, same-boot repeat REFUSED.**
 Exact ciphertext-row rollback P2→P1 reproduced through start_admission in same-operation and modelled

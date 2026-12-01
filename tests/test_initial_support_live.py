@@ -229,10 +229,18 @@ def test_native_worker_applies_publication_after_ipc_from_automatic_collector(in
     complete = Path(plan['root'], 'complete.json').read_bytes()
     original = backend.store(config, quiescent=False)
     name = 'fc-live-'+plan['operation']
+    feed_name = 'fc-live-feed-'+plan['operation']
     pins = {}
     for suffix,text in (('.service', collector_unit(config,controller.registry,root/'config.json','bindings',fixture=True)),
                         ('.timer', timer_unit(0))):
         path = Path('/etc/systemd/system',name+suffix)
+        assert not path.exists()
+        path.write_text(text)
+        path.chmod(0o644)
+        pins[str(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+    for suffix,text in (('.service', collector_unit(config,controller.registry,root/'config.json','feed',fixture=True)),
+                        ('.timer', timer_unit(1))):
+        path = Path('/etc/systemd/system',feed_name+suffix)
         assert not path.exists()
         path.write_text(text)
         path.chmod(0o644)
@@ -307,6 +315,16 @@ def test_native_worker_applies_publication_after_ipc_from_automatic_collector(in
     driver.observe_collectors = lambda *args,**kwargs: {}
     save(operation/'installed-automatic-cycles.json',dict(fixture='unrelated normal automatic proof adapter'))
     try:
+        command('systemctl','enable','--now',feed_name+'.timer')
+        until = time.monotonic()+70
+        while True:
+            current = backend.store(config,quiescent=False)
+            if current['notifications'].get('subscription-cursor',{}).get('position') == 1:
+                break
+            assert time.monotonic() < until, 'FIXTURE_AUTOMATIC_FEED_NOT_PREPARED'
+            time.sleep(.1)
+        assert len([key for key in current['notifications'] if key.startswith('subscription-job:')]) == 1
+        original = current
         if call == 'normal':
             Driver.normal(driver,'observe',dict(phase='normal'))
         else:
@@ -348,8 +366,9 @@ def test_native_worker_applies_publication_after_ipc_from_automatic_collector(in
             connection.close()
         barrier.close()
         (root/'fixture.json').write_bytes(fixture_bytes)
-        subprocess.run(['systemctl','disable','--now',name+'.timer'],capture_output=True,timeout=15)
-        subprocess.run(['systemctl','stop',name+'.service'],capture_output=True,timeout=30)
-        for suffix in ('.timer','.service'):
-            Path('/etc/systemd/system',name+suffix).unlink()
+        for unit in (name,feed_name):
+            subprocess.run(['systemctl','disable','--now',unit+'.timer'],capture_output=True,timeout=15)
+            subprocess.run(['systemctl','stop',unit+'.service'],capture_output=True,timeout=30)
+            for suffix in ('.timer','.service'):
+                Path('/etc/systemd/system',unit+suffix).unlink()
         command('systemctl','daemon-reload')

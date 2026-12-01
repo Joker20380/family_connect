@@ -8,6 +8,8 @@ Preserve e595 durable floors before every IPC, honest pending classification, im
 the original deadline. Native/CI and one-package verification precede the authorized d5-only cold
 archive and, only after the fresh 8589934592-byte gate, one new installed activation/repeat/reboot.
 No historical operation is reopened; no broad cleanup or replacement of protected targets.
+Current qualification repair is test-only automatic feed preparation after two explicit native
+APPLICATION_READER_FEED_MISSING refusals. Do not waive this prerequisite or count them as acceptance.
 
 ### Prior checkpoint (retained evidence, not the current scope)
 

@@ -53,6 +53,13 @@ feed routes with an actual timer-triggered collector, stopped-at-barrier real wo
 store before final validation, then real IPC application. Unrelated Docker/PG/web remain fixture
 adapters; this is not full installation acceptance.
 
+First exact-source run46567708503/live-observer on4b17141c:21 PASS/2 FAIL, no skips. The normal
+real-worker/automatic-publication case passes; both independent-reader cases refuse
+APPLICATION_READER_FEED_MISSING before their selected race window because the new fixture omitted
+automatic feed preparation. Artifact15448952662, SHAe5b91266109f9ebf9d3fcc080fbd1b3923d03310168adc2c053ef9c91d59e2ba,
+is retained. Test-only successor enables the real feed timer and waits for cursor1/one undelivered job
+before starting the observer; it keeps the timer running, cadence unchanged. Runtime bytes unchanged.
+
 ## 1 December aftere0112c88 — completed historical-effect floor correction
 
 Original regression executed against fd97dbac code: both same-operation and new modelled boot/plan
