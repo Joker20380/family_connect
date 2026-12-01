@@ -5,6 +5,7 @@
 **Selected after3a694d76:** qualify the implemented pre-stage historical reconciliation writer and
 safe INITIAL diagnostics, then one independently verified successor package at fresh assembly PASS.
 Retain first native fixture failure; qualify its corrected bounded baseline-application barrier.
+Exact witness/file retry guards and safe pre-stage UNKNOWN are part of the selected source gate.
 Gates: focused real encrypted-store tests; root/systemd linked boot-path, loss/repeat and expiry;
 exact-source applicable CI; relocated contents/source/dependency/mode verification. This is not a new
 VM or permission to replay the old failure. The following full installed ordinary-boot scenario has

@@ -8,6 +8,21 @@ assumed notification_cursor IPC also ingested feed. The pinned worker ingests on
 loop. Corrected fixture waits bounded75s for actual cursor0 before creating the pending publication;
 no worker interval, admission deadline or application code is changed for this correction. Original
 artifact15436913873/SHA256bbd797c17f4dbde8eea7593e7b84613196fb4f45da74e18c4b4271ccc6307a14 is retained.
+Retry review also requires the intent's actual document to equal the selected history witness, not
+merely its history digest, and rejects an existing mismatched volatile file before any store write.
+Four tamper tests cover witness/operation/target/file;30 reconciliation tests pass locally. Retry and
+diagnostic selection59 PASS (the separately passed history-limit test is deselected); delivery27 PASS.
+New pre-stage errors retain a sanitized UNKNOWN in the new operation; diagnostic failure does not
+replace the exception. The UID child propagates only a validated structured primary code.
+
+Auto-triggered unchanged publisher run46543563180 is **not PASS**: retained artifact15438340879
+(SHA25600a17a7c39ec4aa9ac96d8a8c15e49444b5d52bd4b127b101dff00c044b5efde) has both16/19-second
+positive cadence cases, but stalled readers refuse PUBLISHER_CYCLE_IO_DEADLINE near45.002s instead of
+the fixture's asserted PUBLISHER_CYCLE_NOT_ADVANCING_DEADLINE. No late PASS occurs. Publisher runtime,
+application_readback, native publisher fixtures and workflow have an empty diff from d5c3e4cc; no new
+reconciliation path is called by that cadence test. Retain the refusal separately, without retrying
+to green or claiming all workflows passed. It is not a new installed acceptance or an explanation of
+any earlier historical failure.
 The immutable d5c3e4cc package and installed-d5c3e4cc-20261201 target are not modified/replayed.
 Original ordinary-boot child reason remains UNKNOWN; subsequent code cannot reconstruct filtered stderr.
 

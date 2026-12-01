@@ -11,6 +11,9 @@ strict child-reason protocol retain safe diagnostics without raw stderr. Native/
 pending at this source checkpoint. Historical d5c3e4cc activation and repeat PASS remain accepted;
 First native reconciliation fixture refuses before the new boundary (cursor absent); the corrected
 fixture awaits the actual periodic feed application rather than assuming IPC performs ingestion.
+Retry now revalidates exact witnessed documents and volatile files before writes; tamper cases pass.
+The automatically triggered unchanged publisher cadence workflow has a separately retained deadline-
+category assertion failure; it is not silently counted as PASS or retried.
 its ordinary-boot failure/UNKNOWN/receipts/disk are untouched. Full ordinary-boot acceptance remains OPEN.
 
 **1 December after29ca263a — activation/repeat PASS; ordinary boot refused at support.**

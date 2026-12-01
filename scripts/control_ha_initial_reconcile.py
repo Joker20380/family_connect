@@ -11,7 +11,9 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
+import sys
 import time
 
 from scripts.control_ha_initial import Initial, digest, read, require, save
@@ -107,6 +109,17 @@ def transaction(config, intent, fence):
             store.close()
 
 
+def entry():
+    try:
+        raw = sys.stdin.buffer.read(1024**2+1)
+        require(len(raw) <= 1024**2,'INITIAL_RECONCILE_REQUEST_SIZE')
+        write(json.loads(raw))
+    except Exception as error:
+        from control.application_diagnostics import emit
+        emit(error)
+        raise
+
+
 def apply(backend, plan, intent):
     config = plan['configuration']
     deadline = min(time.monotonic()+10, float(os.environ.get('FC_APPLICATION_CALLBACK_DEADLINE','inf')))
@@ -116,8 +129,8 @@ def apply(backend, plan, intent):
     payload = json.dumps(request).encode()
     require(len(payload) <= 1024**2, 'INITIAL_RECONCILE_REQUEST_SIZE')
     arguments = [config['python'],'-I','-B','-c',
-        'import sys,json;sys.path.insert(0,sys.argv[1]);'
-        'from scripts.control_ha_initial_reconcile import write;write(json.load(sys.stdin))',config['source']]
+        'import sys;sys.path.insert(0,sys.argv[1]);'
+        'from scripts.control_ha_initial_reconcile import entry;entry()',config['source']]
     require(time.monotonic() < deadline,'INITIAL_RECONCILE_DEADLINE')
     from control.capture_gate import Gate
     gate = config['projection_source'].get('gate')
@@ -126,16 +139,38 @@ def apply(backend, plan, intent):
         result = subprocess.run(arguments,input=payload,capture_output=True,user=config['uid'],group=config['gid'],
             extra_groups=(),timeout=deadline-time.monotonic(),
             env=dict(PATH='/usr/sbin:/usr/bin:/sbin:/bin',HOME='/nonexistent',LANG='C'))
-    require(result.returncode == 0, 'INITIAL_RECONCILE_WRITER_REFUSED')
+    if result.returncode:
+        from control.application_diagnostics import primary
+        reason = primary(result.stderr)
+        raise ValueError(reason['reason'] if reason else 'INITIAL_RECONCILE_WRITER_REFUSED')
     require(time.monotonic() < deadline,'INITIAL_RECONCILE_DEADLINE')
 
 
 def reconcile(backend, plan, source, current):
+    try:
+        return _reconcile(backend,plan,source,current)
+    except Exception as error:
+        reason = str(error) if re.fullmatch(r'(?:INITIAL|APPLICATION)_[A-Z0-9_]{1,100}',str(error)) else type(error).__name__
+        try:
+            value = dict(schema=SCHEMA,result='UNKNOWN',plan=digest(plan),operation=plan['operation'],
+                         boot=plan['boot'],stage='historical-reconciliation',reason=reason)
+            save(Path(plan['root'])/('reconciliation-unknown-'+digest(value)+'.json'),value)
+        except Exception:
+            pass
+        raise
+
+
+def _reconcile(backend, plan, source, current):
     controller = Initial(backend.registry,backend)
     controller.selected(plan)
     require(plan['boot'] == backend.boot(), 'INITIAL_RECONCILE_BOOT_CHANGED')
     source.audit()
     publications, feeds = source.publications(), source.feed_history()
+    file = source.current_file()
+    if file is not None:
+        require(file['document'] == (publications[-1]['snapshot'] if publications else
+                                    source.anchor().get('support-bindings')), 'INITIAL_PROJECTION_SOURCE')
+    source.feed_file()
     source.floors(current,publications)
     expected = projections.verify(source.anchor(),current['projections'],publications,source.config['public'])
     expected_feed = source.normal(current)
@@ -146,10 +181,21 @@ def reconcile(backend, plan, source, current):
     prefix = 'reconciliation-'+digest(history)
     path = root/(prefix+'-intent.json')
     receipt = root/(prefix+'-complete.json')
+    def checked_intent():
+        intent = read(path)
+        require(set(intent) == {'schema','plan','boot','operation','binding','history','before','publication','feed','after'} and
+                intent['schema'] == SCHEMA and intent['plan'] == digest(plan) and intent['boot'] == plan['boot'] and
+                intent['operation'] == plan['operation'] and intent['binding'] == source.binding and
+                intent['history'] == history, 'INITIAL_RECONCILE_INTENT_BINDING')
+        require((intent['publication'] is None or publications and intent['publication'] == publications[-1]) and
+                (intent['feed'] is None or feeds and intent['feed'] == feeds[-1]), 'INITIAL_RECONCILE_WITNESS_CHANGED')
+        require(intent['after'] == transition(intent['before'],intent['publication'],intent['feed'],source.config['public']),
+                'INITIAL_RECONCILE_TRANSITION')
+        return intent
     if receipt.exists():
         require(path.exists(), 'INITIAL_RECONCILE_INTENT_MISSING')
         sealed = read(receipt)
-        intent = read(path)
+        intent = checked_intent()
         require(set(sealed) == {'schema','intent','plan','after','result','live_authority','dispatch','writer'} and
                 sealed['schema'] == SCHEMA and sealed['intent'] == digest(intent) and sealed['plan'] == digest(plan) and
                 sealed['result'] == 'HISTORICAL_EFFECTS_RECONCILED' and sealed['live_authority'] is False and
@@ -164,17 +210,13 @@ def reconcile(backend, plan, source, current):
     backend.no_uid_writers(plan['configuration']['uid'])
     require(backend.process(plan) is None,'INITIAL_RECONCILE_WRITER_PRESENT')
     if path.exists():
-        intent = read(path)
+        intent = checked_intent()
     else:
         intent = dict(schema=SCHEMA,plan=digest(plan),boot=plan['boot'],operation=plan['operation'],
                       binding=source.binding,history=history,before=current,publication=publication,feed=feed,
                       after=transition(current,publication,feed,source.config['public']))
         save(path,intent)
-    require(intent['schema'] == SCHEMA and intent['plan'] == digest(plan) and intent['boot'] == plan['boot'] and
-            intent['operation'] == plan['operation'] and intent['binding'] == source.binding and
-            intent['history'] == history, 'INITIAL_RECONCILE_INTENT_BINDING')
-    require(intent['after'] == transition(intent['before'],intent['publication'],intent['feed'],source.config['public']),
-            'INITIAL_RECONCILE_TRANSITION')
+    intent = checked_intent()
     if all(current[section] == intent['after'][section] for section in ('projections','notifications')):
         matches(current,intent,after=True)
     else:

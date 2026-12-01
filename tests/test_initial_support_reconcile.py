@@ -226,3 +226,28 @@ def test_expiry_between_intent_and_effect_preserves_original_document(prepared,e
     monkeypatch.setattr(recovery,'apply',expires)
     assert reconcile(prepared)['projections']['support-bindings'] == snapshot
     assert not Path(source.config['snapshot']).exists()
+
+
+@pytest.mark.parametrize('fault',['witness','operation','target','file'])
+def test_retry_revalidates_exact_witness_and_files_before_any_write(prepared,existing,monkeypatch,fault):
+    source,backend,_ = prepared
+    store,owner,public,key = existing
+    with source.locked(): source.synthetic(document(public,2,[peer(2)]),observation(existing))
+    store.close()
+    original = recovery.apply
+    def lost(*args): raise RuntimeError('before-effect')
+    monkeypatch.setattr(recovery,'apply',lost)
+    with pytest.raises(RuntimeError,match='before-effect'): reconcile(prepared)
+    path = next(Path(source.plan['root']).glob('*-intent.json'))
+    intent = read(path)
+    if fault == 'witness':
+        intent['publication']['snapshot']['devices'] = []
+        intent['after'] = recovery.transition(intent['before'],intent['publication'],intent['feed'],public)
+    elif fault == 'operation': intent['operation'] = 'f'*32
+    elif fault == 'target': intent['binding']['target'] = 'e'*64
+    else: Path(source.config['snapshot']).write_text(json.dumps(document(public,3,[])))
+    path.write_text(json.dumps(intent))
+    before = backend.store(source.config,quiescent=True)
+    monkeypatch.setattr(recovery,'apply',original)
+    with pytest.raises(ValueError,match='INITIAL_RECONCILE_|INITIAL_PROJECTION_SOURCE'): reconcile(prepared)
+    assert backend.store(source.config,quiescent=True) == before
