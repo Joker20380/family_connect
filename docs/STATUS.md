@@ -25,7 +25,10 @@ readiness46754127555 PASS at26f95e6d. Phase046754127740 tests/Cargo PASS but Doc
 deadline test regex included a legitimate exception diagnostic note. Exact primary-deadline-plus-note
 case reproduced; test now checks the unchanged exact error.args and separately validates bounded
 diagnostics, including a forced primary-deadline branch.57 observer/arming cases PASS locally.
-No runtime/deadline/guard change. New mandatory CI is required for this substantive test correction.
+No runtime/deadline/guard change. Final test-sourceaa32c582: Linux46759254382 SUCCESS including
+render/build/extracted-runtime/GTK, Initial46759254119 all9 jobs SUCCESS, phase046759257195 both jobs
+and actual failover downstream SUCCESS, readiness46759253891 SUCCESS. HA26/publisherdae5 are reused
+only with338/25 exact unchanged inputs. Applicable CI is closed, not b7 recovery or full application.
 Production remains unchanged/CLOSED;27fa DONE. One NEXT: fix exact b7 retirement-proof binding and
 qualify a new operation through automatic successor observation/repeat before a recovery decision.
 [Current iteration](releases/2026-12-01-legacy-arming.md).

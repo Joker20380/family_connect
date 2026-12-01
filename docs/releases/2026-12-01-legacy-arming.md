@@ -64,6 +64,8 @@ no quota, old reservation or protected leaf was changed. Original allocation/fix
   loaded-unit hardening. The skip is not counted as root qualification. Python3.14.4 local environment.
 -Real root staging/arming/repeat PASS and same-boot bootstrap refusal PASS are separate from these
   unit tests. New-boot bootstrap progress is modelled in unit tests only; no actual reboot.
+  The stand's initial VM startup is not an application cold-transition proof; it was never booted
+  again after arming. Its final poweroff preserves the armed-but-not-application-accepted disk.
 
 ## Effective b7: retained technical refusal
 
@@ -73,6 +75,9 @@ Handoff/Resume history, seeds one synthetic message and one blocked notification
 owner ingestion path (cursor1), and starts systemd timers, not manual collector invocations. Timers
 use the b7 scripts through a restricted SSH source, cadence20 seconds/AccuracySec1/TimeoutStartSec25.
 This verifies the effective collector/gate interaction, not the complete installed system/user unit set.
+The lab's accepted predecessor already records b7, following a genuine baseline→b7 Resume. It does
+not fabricate a historical192 plan. Production's retained192/effective-b7 transition remains an
+additional exact history binding for the eventual qualified recovery, not a rewritten old receipt.
 
 Both collectors completed once before preparation/stop. Mailbox restart then happened before first
 recovery preparation. Preparation/preflight correctly returned RECOVERY_REQUIRED; apply with the old
@@ -114,10 +119,10 @@ The archive holds exact operation/source/publication/store evidence and must not
 | Support-only packet decision | Candidate commands/anchors and three states documented | NOT READY due reproduced proof-contract defect; production pre-stop delivery/resource checks NOT_RUN, not falsely required to preexist |
 | Automatic collectors/full reader | Both automatic timers ran before prepare/stop; post-stop failures retained | PARTIAL. Successor cycles/repeat, full PostgreSQL/console/publisher/network/notification reader NOT_RUN |
 | Actual cold/ordinary boot | Strict BOOT_CHANGED unchanged; no genuine new boot performed | NOT_RUN; do not substitute CLEAN_UNIT_EXIT or modelled tests |
-| Successor package/CI |26 manifest1e9537db contents verified; exact changed-source CI below | Package contents PASS, installed full application NOT_RUN |
+| Successor package/CI |26 manifest1e9537db contents verified; final test-sourceaa32 mandatory CI PASS with exact HA26/publisherdae5 reuse | Package contents PASS, installed full application NOT_RUN; no package rebinding to aa32 |
 | Capacity/placement | Small root lab budget PASS; durable full scenario absent; three named old leaves measured | Full gate FAIL; concrete12GiB ext4 placement below, no archive/unlink/reservation change |
 
-## Changed-source CI
+## Historical26 changed-source CI
 
 At26f95e6d: Linux control46754127733 SUCCESS, all actual render/interaction, paired build,
 extracted-outside-checkout and extracted GTK/digest steps SUCCESS (not skipped). Full pytest
@@ -146,7 +151,41 @@ separately, not used as the reproduction. The exact corrected reproduction and o
 Only the test changes: exact error.args equality, the same150ms deadline and800ms elapsed assertion,
 separate diagnostic-note shape/size checks, and an added forced primary-deadline case. Runtime code,
 locks, cleanup, timer cadence and rejection guards are untouched. Observer+arming context57 PASS,
-no skips. This substantive correction needs its own mandatory CI; the failed26 workflow is not rerun.
+no skips. The failed26 workflow is not rerun; the substantive test correction has its own new-source
+CI result below. No old installed acceptance or historical FD diagnosis is rewritten.
+
+## Final applicable CI ataa32c582
+
+Exact test-source `aa32c5825d84d86daac975a80403fdacde6a10c3`; runtime remains26f95e6d, package1e9537db
+retains its own source binding. All four selected workflows finished attempt1 SUCCESS:
+
+- Linux46759254382: full suite10461 PASS/1024 skips/724 deselected/7 subtests, root258 PASS,
+  snapshot31498 PASS, native314210 PASS/158 skips; coverage_pass=true, failure/error IDs empty.
+  Render/interaction, paired build, extracted-outside-checkout and extracted GTK/digest all SUCCESS.
+  Preview manifest35 file hashes independently checked; legacy artifact remains six files.
+- Initial46759254119: all9 jobs SUCCESS with exact-source/completeness checks. Core artifact verifies
+ 134 PASS/zero skips, including both deadline cases. Other8 artifact IDs/digests and successful
+  completeness steps retained; their ZIPs remain remote, no unsupported aggregate XML count claim.
+- Phase046759257195: both jobs SUCCESS. Full tests have the same10461/258/98/210 PASS contexts,
+  with recorded skips and coverage PASS; Cargo succeeds. Docker build, provision, failover, auth,
+  offline, revocation and cleanup all actually SUCCESS, not skipped. BuildKit clipping is not used
+  to infer an independent internal Docker pytest count.
+- Readiness46759253891 SUCCESS. No runtime source, host configuration or production state changed
+  to obtain these results; no failed operation/workflow was simply repeated for PASS.
+
+HA-native26 run46754127536 retains362+28+36 PASS/zero skips;338 exact scoped inputs are unchanged at
+aa32, with an additional whole-tree diff guard showing only docs and the Initial observer test changed.
+Publisherdae5 run46710236830 retains its accepted component result over25 exact unchanged inputs.
+Both are NOT_RUN ataa32, not relabelled new tests. Scoped reuse receipt
+`component-reuse-aa32-complete.json` SHA083377c5b9c1e44b302f31e2702905bcae1fa55c606b57068e63fd62836cc61d.
+
+Final private `final-ci-aa32-summary.json` SHA256
+`772cb0b39244873c4ed451842591748b9f8609d1c184b96678b853cc6c905f74` records exact jobs/steps/artifacts,
+local retention versus remote-only artifacts and limits. Complete uploaded pytest logs are retained;
+no claim of complete raw runner job-log retention. The component evidence index covers25 selected
+files/archives/budgets, SHA`a24c4dfd79aee9d4d712cfb205380d7a01515b316c97704165fd471c4252be8d`.
+Both indexes live under the private evidence directory above, outside Git/CI. All original failures
+remain; CI success does not resolve the independently reproduced b7 recovery refusal.
 
 Support-only packet readiness must distinguish ready for a decision, ready to stop after future
 delivery/preflight, and actually recovered. Production delivery receipts cannot already exist for an
