@@ -173,11 +173,25 @@ class Recovery:
             replacement.Replacement(successor).plan, quiescent=False), [])
         return result
 
+    def successor(self, previous):
+        root = Path(self.plan['successor'])
+        require((root/'plan.json').is_file(), 'RECOVERY_PREPARATION_UNKNOWN')
+        expected = resume.successor_proof(previous, read(self.root/'stopped.json'))
+        plan = read(root/'plan.json')
+        require(read(root/'predecessor.json') == dict(root=self.plan['previous'], absence=expected) and
+                plan['root'] == str(root) and plan['participant'] == self.plan['participant'] and
+                plan.get('baseline_variant') == previous.baseline_variant and
+                plan['baseline'] == previous.plan['baseline'] and
+                plan['baseline_pins'] == previous.plan['baseline_pins'] and
+                plan['old_binding'] == expected['old_binding'], 'RECOVERY_SUCCESSOR_CHANGED')
+        return plan
+
     def apply(self):
         with serialized(self.root):
-            self.validate()
+            previous = self.validate()
             successor = Path(self.plan['successor'])
             if (self.root/'complete.json').exists():
+                self.successor(previous)
                 require(read(self.root/'complete.json')['history'] == preparation.history(successor),
                         'RECOVERY_SUCCESSOR_HISTORY_CHANGED')
                 return self.observe()
@@ -186,11 +200,7 @@ class Recovery:
                 require(self.retirement() == read(self.root/'stopped.json'), 'RECOVERY_RETIREMENT_CHANGED')
                 resume.prepare(self.plan['previous'], successor, self.plan['participant'],
                                baseline_variant=self.plan['baseline'])
-            require((successor/'plan.json').is_file(), 'RECOVERY_PREPARATION_UNKNOWN')
-            plan = read(successor/'plan.json')
-            require(read(successor/'predecessor.json')['root'] == self.plan['previous'] and
-                    read(successor/'predecessor.json')['absence'] == read(self.root/'stopped.json') and
-                    plan['participant'] == self.plan['participant'], 'RECOVERY_SUCCESSOR_CHANGED')
+            plan = self.successor(previous)
             channel_path = successor/'mailbox-channel.json'
             if not channel_path.exists():
                 require(self.retirement() == read(self.root/'stopped.json'), 'RECOVERY_RETIREMENT_CHANGED')

@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+**2 December, after7bcf839f — proof-binding source checkpoint, not recovery acceptance.**
+Resume and Recovery now share the exact source-validated baseline annotation constructor.
+Recovery compares the entire predecessor document and target/baseline bindings before remote effects;
+the immutable stopped proof is not rewritten. Prior Resume native context15 PASS. Extended genuine
+SSH-history variant/substitution tests are in progress. A new small root-only stand has its own
+allocation; no old failed root is resumed. Live successor observation/repeat and packet decision
+readiness remain unqualified. Production remains unchanged/CLOSED; arming PASS and27fa DONE persist.
+One NEXT: qualify the new b7 operation through live automatic successor observation and repeat.
+[Current report](releases/2026-12-02-recovery-proof.md).
+
+### Historical preceding checkpoint — retained failure, not a second NEXT
+
 **Continuation afterf79e00f9 — root arming component PASS; b7 recovery has a reproduced blocker.**
 `control/application_legacy_arm.py` binds the immutable stage, complete delivery, preparation,
 manifest/configuration/mappings and rendered units; durable intent precedes atomic publication.

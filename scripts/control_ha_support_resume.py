@@ -98,6 +98,18 @@ def absence(previous, *, installed_collectors=False):
                 graceful_exit_proven=not cold, settlement_proven=False, capture_permitted=False)
 
 
+def successor_proof(previous, proof, *, installed_collectors=False):
+    replace.require('baseline_transition' not in proof, 'ABSENCE_ALREADY_ANNOTATED')
+    variant = replace.admission.COLLECTOR_BASELINE if installed_collectors else previous.baseline_variant
+    replace.admission.sources(previous.plan['baseline'], previous.plan['baseline_pins'],
+                              installed_collectors=installed_collectors,
+                              baseline_variant=previous.baseline_variant)
+    if variant is None:
+        return dict(proof)
+    return dict(proof, baseline_transition=dict(variant=variant,
+                source_pins=dict(replace.admission.COLLECTOR_VARIANTS[variant])))
+
+
 def prepare(previous_root, root, participant, *, installed_collectors=False, baseline_variant=None):
     previous = replace.Replacement(previous_root, baseline_variant=baseline_variant)
     root, participant = Path(root).absolute(), Path(participant).absolute()
@@ -106,7 +118,8 @@ def prepare(previous_root, root, participant, *, installed_collectors=False, bas
         replace.require(root.parent == Path('/opt/family-connect-support') and
                         participant.parent == Path('/var/lib/family-connect-support'), 'RESUME_PATH_SCOPE')
     with replace.controller_lock(previous.root):
-        proof = absence(previous, installed_collectors=installed_collectors)
+        proof = successor_proof(previous, absence(previous, installed_collectors=installed_collectors),
+                                installed_collectors=installed_collectors)
         before = previous.manager.state()
         original = previous.plan
         root.mkdir(mode=0o700)
@@ -151,14 +164,8 @@ def prepare(previous_root, root, participant, *, installed_collectors=False, bas
                     sources={name: replace.digest(root / name) for name in sources}, dropin=str(dropin),
                     dropin_sha256=hashlib.sha256(content).hexdigest(), handoff=True,
                     pending=sorted(path.name for path in (Path(original['gate']) / 'pending').iterdir()))
-        if installed_collectors:
-            plan['baseline_variant'] = replace.admission.COLLECTOR_BASELINE
-            proof['baseline_transition'] = dict(variant=replace.admission.COLLECTOR_BASELINE,
-                                               source_pins=replace.admission.COLLECTOR_SOURCES)
-        elif previous.baseline_variant is not None:
-            plan['baseline_variant'] = previous.baseline_variant
-            proof['baseline_transition'] = dict(variant=previous.baseline_variant,
-                source_pins=replace.admission.COLLECTOR_VARIANTS[previous.baseline_variant])
+        if 'baseline_transition' in proof:
+            plan['baseline_variant'] = proof['baseline_transition']['variant']
         previous.validate(installed_collectors=installed_collectors)
         replace.require(previous.manager.state() == before, 'PRESTATE_CHANGED')
         replace.admission.write(root / 'plan.json', plan)

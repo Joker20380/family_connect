@@ -2,8 +2,13 @@
 
 ## Current engineering priority / Текущий critical path
 
-**Single current NEXT — correct exact b7 retirement-proof binding, then qualify a new support-only
+**Single current NEXT — qualify the corrected exact b7 retirement-proof binding in a new support-only
 operation through automatic successor observation and completed repeat.**
+Shared source-validated annotation construction is implemented after7bcf839f; prior Resume native
+context15 PASS. Extended remote-history tests and a separately budgeted new root stand are underway.
+This checkpoint does not clear live Recovery.observe or the support-only decision packet.
+
+Historical origin and unchanged scope boundaries:
 Afterf79: root f769/c877 staged→armed→repeat passes, same-boot bootstrap refuses and never starts a
 writer. Source26 adds loaded-unit/drop-in verification before enablement;27 targeted/101 context
 tests PASS (one explicit root skip), real root systemd drop-in refusal PASS. Full application/boot

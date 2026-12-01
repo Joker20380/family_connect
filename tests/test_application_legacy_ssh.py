@@ -22,7 +22,7 @@ from scripts.control_ha_initial import read, save
 from scripts.control_ha_mailbox_control import sha
 from scripts.control_ha_support_witness import sha as document_sha
 from test_control_ha_support_replace import service
-from test_control_ha_legacy_support import installed, wait_for
+from test_control_ha_legacy_support import installed, wait_for, install_collector_sources
 from test_control_ha_support_handoff import run
 from test_control_ha_owner_transition import proposed_target
 
@@ -70,6 +70,8 @@ def native(service, tmp_path, monkeypatch, request):
         pytest.skip('explicit loopback OpenSSH/native process qualification required')
     assert tmp_path.is_relative_to(Path(os.environ['FC_TEST_LEGACY_SSH']))
     manager, plan, root, data = service
+    selection = getattr(request, 'param', True)
+    variant = selection.get('variant') if isinstance(selection, dict) else None
     directory = tmp_path/'remote'
     directory.mkdir(mode=0o700)
     (directory/'control-runtime').mkdir(mode=0o700)
@@ -116,7 +118,10 @@ def native(service, tmp_path, monkeypatch, request):
         wait_for(lambda: manager.state()['MainPID'] == '0', seconds=15)
         instrument_resume(monkeypatch)
         predecessor = directory/'predecessor'
-        previous = resume.prepare(root, predecessor, data/'predecessor')
+        if variant is not None:
+            install_collector_sources(Path(plan['baseline']),
+                mandatory=variant == replacement.admission.MANDATORY_COLLECTOR_BASELINE)
+        previous = resume.prepare(root, predecessor, data/'predecessor', baseline_variant=variant)
         manifest = dict(read(directory/'manifest.json'), generation=secrets.token_hex(32),
             owner_binding_sha256=document_sha(previous['old_binding']), replacement_plan_sha256=sha(predecessor/'plan.json'))
         advanced = remote.call('legacy-transition', dict(previous=str(control), manifest=manifest))
@@ -162,13 +167,14 @@ def native(service, tmp_path, monkeypatch, request):
         target_value = read(target)
         target_value['files']['configuration'] = dict(path=str(configuration), sha256=sha(configuration))
         save(target, target_value, replace=True)
-        if getattr(request, 'param', True):
+        if selection and not isinstance(selection, dict):
             preparation.prepare(prepared, root, channel, target, baseline=None)
         operation = directory/'cold-operation'
         operation.mkdir(mode=0o700)
         save(operation/'plan.json', dict(old_boot='modeled-prior-boot'))
         yield dict(configuration=configuration, operation=operation, manager=manager, root=root, data=data,
-                   remote=remote, mailbox_unit=unit, directory=directory, channel=channel)
+                   remote=remote, mailbox_unit=unit, directory=directory, channel=channel,
+                   variant=variant, selection=selection)
     finally:
         subprocess.run(['systemctl', '--user', 'stop', unit], check=True, capture_output=True, timeout=15)
         fragment.unlink()
@@ -292,12 +298,21 @@ def test_actual_controller_exit_reconciles_real_remote_effect(native, monkeypatc
 
 
 @pytest.mark.parametrize('service', [True], indirect=True)
-@pytest.mark.parametrize('native', [False], indirect=True)
+@pytest.mark.parametrize('native', [False,
+    dict(variant=replacement.admission.MANDATORY_COLLECTOR_BASELINE),
+    dict(variant=replacement.admission.MANDATORY_COLLECTOR_BASELINE, explicit=True),
+    dict(variant=replacement.admission.COLLECTOR_BASELINE)], indirect=True)
 @pytest.mark.parametrize('interruption', ['replies', 'stop-reply', 'after-legacy-transition', 'after-resume'])
 def test_broken_before_first_preparation_support_only_recovery(native, monkeypatch, interruption):
     from copy import deepcopy
     from scripts import control_ha_support_recovery as recovery
     monkeypatch.setattr(recovery, 'Channel', Remote)
+    baseline = None
+    if native['variant'] == replacement.admission.COLLECTOR_BASELINE:
+        install_collector_sources(Path(read(native['root']/'plan.json')['baseline']), mandatory=True)
+        baseline = replacement.admission.MANDATORY_COLLECTOR_BASELINE
+    elif isinstance(native['selection'], dict) and native['selection'].get('explicit'):
+        baseline = native['variant']
     assert not Path(read(native['configuration'])['preparation']).exists()
     old_history = preparation.history(native['root'])
     owner_pid = native['manager'].state()['MainPID']
@@ -306,8 +321,8 @@ def test_broken_before_first_preparation_support_only_recovery(native, monkeypat
     pid = subprocess.check_output(['systemctl', '--user', 'show', native['mailbox_unit'], '-p', 'MainPID', '--value'], text=True).strip()
     wait_for(lambda: bool(list(Path(control['wakeup_directory']).glob(pid+'-*.json'))))
     with pytest.raises(ValueError, match='OBSERVER_REMOTE_BINDING'):
-        observer.observe(native['root'], native['remote'])
-    current = replacement.Replacement(native['root'])
+        observer.observe(native['root'], native['remote'], baseline_variant=baseline)
+    current = replacement.Replacement(native['root'], baseline_variant=baseline)
     observed = native['remote'].call('observe')
     class Changed:
         def __init__(self, value):
@@ -329,7 +344,8 @@ def test_broken_before_first_preparation_support_only_recovery(native, monkeypat
     root = native['directory']/'support-only-recovery'
     successor = native['directory']/'support-only-successor'
     participant = native['data']/'support-only-participant'
-    prepared = recovery.prepare(root, native['root'], native['channel'], native['channel'], successor, participant)
+    prepared = recovery.prepare(root, native['root'], native['channel'], native['channel'], successor, participant,
+                                baseline=baseline)
     assert prepared['result'] == 'RECOVERY_REQUIRED' and not prepared['opening_permitted']
     assert recovery.Recovery(root).preflight()['result'] == 'RECOVERY_REQUIRED'
     with pytest.raises(ValueError, match='RECOVERY_STOP_REQUIRED'):
@@ -348,6 +364,53 @@ def test_broken_before_first_preparation_support_only_recovery(native, monkeypat
         wait_for(lambda: native['manager'].state()['MainPID'] == '0', seconds=15)
     assert recovery.Recovery(root).stop()['result'] == 'RECOVERY_SUPPORT_CLEANLY_RETIRED'
     assert recovery.Recovery(root).stop()['result'] == 'RECOVERY_SUPPORT_CLEANLY_RETIRED'
+    original_prepare = resume.prepare
+    def lost_preparation_response(*args, **kwargs):
+        original_prepare(*args, **kwargs)
+        raise TimeoutError('QUALIFICATION_PREPARATION_RESPONSE_LOST')
+    calls = list(Remote.actions)
+    stopped = (root/'stopped.json').read_bytes()
+    with monkeypatch.context() as patch:
+        patch.setattr(resume, 'prepare', lost_preparation_response)
+        with pytest.raises(TimeoutError, match='PREPARATION_RESPONSE_LOST'):
+            recovery.Recovery(root).apply()
+    predecessor = read(successor/'predecessor.json')
+    successor_plan = read(successor/'plan.json')
+    changes = [('root', 'foreign')]
+    changes += [('absence.'+name, 'changed') for name in read(root/'stopped.json')]
+    changes += [('absence.unknown', True), ('unknown', True)]
+    if native['variant'] is not None:
+        annotation = predecessor['absence']['baseline_transition']
+        changes += [('absence.baseline_transition', None),
+                    ('absence.baseline_transition.variant', replacement.admission.COLLECTOR_BASELINE),
+                    ('absence.baseline_transition.unknown', True),
+                    ('absence.baseline_transition.source_pins', {}),
+                    ('absence.baseline_transition.source_pins', dict(annotation['source_pins'], extra='f'*64))]
+        for name in annotation['source_pins']:
+            changes.append(('absence.baseline_transition.source_pins', dict(annotation['source_pins'], **{name:'f'*64})))
+            changes.append(('absence.baseline_transition.source_pins',
+                            {key:value for key,value in annotation['source_pins'].items() if key != name}))
+    else:
+        changes.append(('absence.baseline_transition', dict(variant='unknown', source_pins={})))
+    for path, value in changes:
+        changed = deepcopy(predecessor)
+        target = changed
+        components = path.split('.')
+        for component in components[:-1]:
+            target = target[component]
+        target[components[-1]] = value
+        save(successor/'predecessor.json', changed, replace=True)
+        with pytest.raises(ValueError, match='RECOVERY_SUCCESSOR_CHANGED'):
+            recovery.Recovery(root).apply()
+    save(successor/'predecessor.json', predecessor, replace=True)
+    for name in ('root', 'participant', 'baseline_variant', 'baseline', 'baseline_pins', 'old_binding'):
+        save(successor/'plan.json', dict(successor_plan, **{name:'foreign'}), replace=True)
+        with pytest.raises(ValueError, match='RECOVERY_SUCCESSOR_CHANGED'):
+            recovery.Recovery(root).apply()
+    save(successor/'plan.json', successor_plan, replace=True)
+    assert Remote.actions == calls
+    assert (root/'stopped.json').read_bytes() == stopped
+    assert not Path(successor_plan['start_authority']).exists()
     if interruption == 'replies':
         Remote.lost = 'legacy-transition'
         with pytest.raises(TimeoutError, match='REPLY_LOST'):
