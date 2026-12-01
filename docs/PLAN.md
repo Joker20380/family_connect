@@ -5,8 +5,8 @@
 **Single current NEXT — HA-02 production-shaped legacy application backend and remote-generation reconciliation qualification (continuation after7219aa53).**
 Read-only preparation/preflight component is implemented; the first transition and subsequent boots
 are NOT complete. Fresh qualified observer refuses OBSERVER_REMOTE_BINDING (NL1 process/challenge
-Preparation component native28 PASS/0 skips; successor CI pending. This is not a transition acceptance.
 changed, consumed=null, CLOSED). Preserve it; no active-predecessor Resume/production repair is selected.
+Preparation component native28 PASS/0 skips; successor CI pending. This is not a transition acceptance.
 The [impact packet](operators/owner-transition-packet.md) is NOT READY, with missing executable
 application/collector/notification integration, successor package/configuration, OS compatibility,
 management recovery and storage/retention contracts. [Evidence](releases/2026-12-01-owner-transition.md).
