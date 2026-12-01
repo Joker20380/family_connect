@@ -14,13 +14,72 @@ from test_mesh_chat_service import service
 from provisioning import chat_bridge_protocol as wire
 
 
+def public_resources():
+    descriptors = {}
+    for descriptor in os.listdir('/proc/self/fd'):
+        path = '/proc/self/fd/' + descriptor
+        try:
+            target = os.readlink(path)
+            metadata = os.stat(path)
+        except FileNotFoundError:
+            continue
+        descriptors[int(descriptor)] = dict(target=target, device=metadata.st_dev,
+                                             inode=metadata.st_ino, mode=metadata.st_mode)
+    threads = {thread: (thread.name, thread.ident, thread.native_id)
+               for thread in threading.enumerate() if thread.name.startswith('fc-chat-')}
+    return dict(descriptors=descriptors, threads=threads)
+
+
+def assert_public_resources(before, after):
+    assert after['threads'] == before['threads']
+    assert after['descriptors'] == before['descriptors']
+
+
 @pytest.fixture(autouse=True)
 def no_public_resource_leaks():
-    before = {thread for thread in threading.enumerate() if thread.name.startswith('fc-chat-')}
-    descriptors = len(os.listdir('/proc/self/fd'))
+    before = public_resources()
     yield
-    assert {thread for thread in threading.enumerate() if thread.name.startswith('fc-chat-')} == before
-    assert len(os.listdir('/proc/self/fd')) == descriptors
+    assert_public_resources(before, public_resources())
+
+
+def test_resource_guard_rejects_descriptor_replacement_at_equal_count(tmp_path):
+    with (tmp_path / 'original').open('w') as original, (tmp_path / 'replacement').open('w') as replacement:
+        before = public_resources()
+        os.dup2(replacement.fileno(), original.fileno())
+        after = public_resources()
+        assert len(after['descriptors']) == len(before['descriptors'])
+        assert before['descriptors'][original.fileno()]['inode'] != after['descriptors'][original.fileno()]['inode']
+        with pytest.raises(AssertionError):
+            assert_public_resources(before, after)
+
+
+@pytest.mark.parametrize('change', ['opened', 'closed'])
+def test_resource_guard_rejects_descriptor_addition_and_loss(tmp_path, change):
+    before = public_resources()
+    with (tmp_path / 'owned').open('w'):
+        opened = public_resources()
+        if change == 'opened':
+            with pytest.raises(AssertionError):
+                assert_public_resources(before, opened)
+    if change == 'closed':
+        with pytest.raises(AssertionError):
+            assert_public_resources(opened, public_resources())
+    assert_public_resources(before, public_resources())
+
+
+def test_resource_guard_requires_owned_thread_completion():
+    before = public_resources()
+    release = threading.Event()
+    worker = threading.Thread(target=release.wait, name='fc-chat-resource-guard')
+    worker.start()
+    try:
+        with pytest.raises(AssertionError):
+            assert_public_resources(before, public_resources())
+    finally:
+        release.set()
+        worker.join(3)
+    assert not worker.is_alive()
+    assert_public_resources(before, public_resources())
 
 
 @pytest.fixture(params=['probe', 'prepare'])

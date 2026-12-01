@@ -127,3 +127,18 @@ Never restore a stale business snapshot or launch old authority after a future c
 HA-02, production transfer, common kit, independent custody, source-host-free restore and onboarding
 remain open. The next engineering step is the production-shaped legacy application backend and
 remote-generation reconciliation qualification, with the current live binding refusal retained.
+# Continuation after74c4ec76: Linux resource identity diagnostic
+
+Original run46688500467/source648ae16a/attempt1 artifact and log retained unchanged. They record only
+44/45, not FD identities; historical cause **UNKNOWN**, no lifecycle fix claimed. The strict public
+completion guard now compares FD number→target/device/inode/mode and the existing worker identities.
+Four regressions reject same-count replacement, addition, loss and unfinished owned worker. No
+tolerance, sleep/GC, assertion suppression or production change. Python3.14.4 local targeted context
+90 PASS/0 skips; wider desktop prefix480 PASS/52 existing system/root skips. Addressed strace/profile
+case1 PASS shows client/server/listener closure, operation completion, admission join and watcher join
+before the guard. Full required Linux render/build/extracted-runtime still pending, not all-CI PASS.
+
+Private evidence: `/mnt/data/fc-lab-storage-20261129/results/linux-fd-after74c4ec76/diagnosis.json`,
+SHA256 `219bb1dea5e42c7216b89949737e63761fd9a0bec4cb2f63865794f35ba6e37a`.
+Executable legacy backend remains the sole current implementation task; installed27fa stays DONE.
+

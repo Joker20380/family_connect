@@ -3,6 +3,9 @@
 ## Current engineering priority / Текущий critical path
 
 **Single current NEXT — HA-02 production-shaped legacy application backend and remote-generation reconciliation qualification (continuation after7219aa53).**
+Bounded Linux investigation after74c4ec76 strengthens strict identity accounting (90 targeted PASS;
+480 wider PASS/52 existing skips); original44/45 cause UNKNOWN. Full Linux workflow remains a gate,
+not grounds to repeat historical workflows until green. This diagnostic is not a second NEXT.
 Read-only preparation/preflight component is implemented; the first transition and subsequent boots
 are NOT complete. Fresh qualified observer refuses OBSERVER_REMOTE_BINDING (NL1 process/challenge
 changed, consumed=null, CLOSED). Preserve it; no active-predecessor Resume/production repair is selected.

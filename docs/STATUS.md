@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+**1 December after74c4ec76 — bounded Linux FD diagnosis; backend implementation in progress.**
+Original46688500467 artifacts preserved; historical44/45 cause remains UNKNOWN (no FD identities).
+Addressed accounting blind spot with strict FD number/target/device/inode/mode and thread identity
+equality, not a tolerance or lifecycle workaround. Four guard regressions added; targeted context90
+PASS, wider desktop prefix480 PASS/52 pre-existing system/root skips on Python3.14.4. Trace confirms
+operation/admission/watcher completion before the resource check in the reproduced case. This does
+not explain the original CI failure. Full Linux/render/build/extracted-runtime gate remains pending.
+Installed27fa remains DONE; no production transition. Main NEXT remains the executable legacy backend.
+
 **1 December after7219aa53 — OWNER transition preparation PARTIAL; production packet NOT READY.**
 New read-only adapter binds accepted legacy history/authority, source/target/package/mappings,
 remote mailbox and continuity floors without invoking Resume or granting authority. First-transition
