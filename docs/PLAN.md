@@ -2,24 +2,28 @@
 
 ## Current engineering priority / Текущий critical path
 
-**Selected aftere0112c88 IN PROGRESS:** close the reproduced completed-reconciliation projection
-rollback before collection/writer/start, including new operation/boot and rollover. Qualify exact
-source with focused/native CI. Only after qualification: archive the two explicitly authorized
-fc00e612/f5720e5b leaves losslessly, assemble one independently verified successor, then one new
-clean-target activation/repeat/ordinary-boot attempt under a fresh8589934592-byte capacity gate.
-No other cleanup/archival, old-operation repair or production mutation. Historical results stay sealed.
+**Selected aftere0112c88 ended at a concrete same-boot repeat blocker.** The completed-reconciliation
+rollback is reproduced and closed by durable target/source/history-bound floors before COMPLETE,
+including new operation/boot and rollover. Sourcee595a965: native49 reconciliation +133 core +4
+integrated timer/application PASS, no skips; whole initial matrix retains one unchanged timer-kernel
+negative assertion failure. Separate legacy HA failures remain. Exact-source phase046555344760,
+Linux46555344893/readiness46555344750 SUCCESS. No retry to green.
+Exactly the authorized fc00e612/f5720e5b leaves are losslessly archived with full member verification.
+One relocated package845e1295/e595a965 passes independent contents/source/dependency/mode checks.
+One VM allocated after12003905536/8589934592 capacity PASS: existing-input install/preboot repeat,
+six activation phases and full independent reader PASS (264.185538s request→full return).
+Same-boot repeat refuses INITIAL_PROJECTION_UNWITNESSED_CHANGE at application.support-final.after;
+ordinary reboot is correctly not attempted. The target is normally stopped, not reopened or repaired.
+Eight COMPLETEs, automatic proof, publisher ledger, business/key/pins and single job/cursor preserved.
 
-Changed-boundary qualification now PASS on e595a965: native49 reconciliation +133 core +4 integrated
-timer/application, no skips. Whole initial workflow retains one unrelated unchanged timer-kernel
-negative assertion failure; do not relabel it PASS. Linux/readiness pass; phase0 pending. Exactly the
-two selected leaves are archived and originals unlinked after full byte-stream verification.
-Remaining selected work: applicable CI completion → one package → fresh VM capacity → one complete
-installed activation/repeat/ordinary-boot attempt. No additional archive or cleanup candidates.
-
-CI completion and one package now DONE: phase046555344760/Linux46555344893/readiness46555344750
-SUCCESS; package845e1295 sourcee595a965, independently verified twice outside checkout.
-One VM allocated after12003905536/8589934592 capacity PASS. Existing-input verify/preflight/apply and
-preboot repeat PASS; activation in progress. Continue this target only; do not allocate another VM.
+**Single NEXT:** controlled reproduction of a bindings publication between IPC ready/refresh and final
+active validation, followed by bounded coherent observation of the exact witnessed state. Preserve
+actual primary refusals, shared deadline, exclusive lock order and all rollback floors; do not blanket
+retry ValueError or accept pending as applied. The exact rejected store rows were not captured, so
+the observed publication/lock window is evidence of this boundary, not a reconstructed store snapshot.
+Then qualify a successor before any separately selected full installed repeat/ordinary-boot scenario.
+No second VM, archive expansion or cleanup follows this checkpoint. Indexed next8589934592 gate is
+short1958330368 bytes; reserves remain intact. Historical d5 activation/repeat PASS stays unchanged.
 
 ### Prior completed component checkpoint
 
@@ -31,7 +35,7 @@ including40 reconciliation cases/six root-systemd linked cases + one UID probe; 
 One relocated successor manifestb0c26d67 is independently contents/dependency/mode verified outside
 checkout; installation_qualified=false. No VM, cleanup/archive or old-operation repair was performed.
 
-**Single NEXT:** a new full installed scenario using immutable fd97dbac package, after a separately
+**Historical NEXT at the prior checkpoint (not active):** a new full installed scenario using immutable fd97dbac package, after a separately
 addressed fresh capacity prerequisite. Indexed LinuxData3406262272 versus8589934592 required gives
 5183672320 deficit; do not lower reservation/reserve or automatically clean/archive protected data.
 Then verify/apply/preboot repeat → activation/full independent acceptance → same-boot repeat → real

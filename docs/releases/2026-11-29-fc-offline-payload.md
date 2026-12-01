@@ -15,6 +15,11 @@ All ordinary floor callers inherit rollback refusal; rollover hashes the floor i
 epoch and carries the accepted projection into the next checkpoint. Exact after-state retries do not
 rewrite ciphertext; lawful forward/witnessed pending and notification progress are not frozen.
 A completed receipt missing its required floor refuses rather than synthesizing lost evidence.
+Focused cases cover effect-before-floor, floor-before-COMPLETE and lost reply after COMPLETE:
+exact committed after-state resumes without another mutation; old ciphertext rollback refuses in
+same/new operation, and forward pending plus epoch rollover/audit preserve the accepted floor.
+Existing fresh/expired binding/feed, sticky identity, CAS, no-duplicate-job, UNKNOWN/capture and safe
+INITIAL diagnostic regressions remain included; no arbitrary hot-journal repair is introduced.
 Source **e595a9654d662bc9f01889b632023a1b9a0ba82a**: final local70 PASS/9 explicit root-only skips,
 separate156 regression PASS. Native46555344772 independently checked artifacts:
 reconciliation49 PASS/0 skip (15443142932, SHA361a62a87c3753264345a7c2e590c2d37e91bc874167ef7e7ee69e9141b40f21),
@@ -35,8 +40,7 @@ binding, retain this assertion failure, do not alter cadence/deadlines or rerun 
 Separate HA46555344824 retains360 PASS/2 legacy replacement/resume FAIL: OLD_RUNTIME_CHANGED at
 install-intent and MANUAL_RECONCILIATION_REQUIRED at predecessor reclosure. Artifact15443613238/
 SHAcd0eb9f33a4ae99befea89c9ada4e69777ff4c94e7a77de3a3e5f834ffd40ab2. Those unchanged paths do not call
-initial reconciliation. No full HA-02 PASS is claimed. Linux46555344893/readiness46555344750 SUCCESS;
-phase046555344760 still pending at this documentation checkpoint.
+initial reconciliation. No full HA-02 PASS is claimed. All broad exact-source CI outcomes are listed below.
 
 After changed-boundary qualification only the two authorized historical leaves were archived, full
 member SHA/length independently streamed and checked before unlink. See the storage report. Package
@@ -55,8 +59,67 @@ Fresh capacity12003905536 available exceeds8589934592 (5GiB overlay+2GiB reserve
 root reserve retained; clean Ubuntu26.04.1 amd64 guest21701251072 available. One new target
 `operations/installed-e595a965-20261201`, pinned read-only clean backing, full keep-size reservation,
 RLIMIT_FSIZE/CORE and egress-disabled QEMU contract. Trusted verify, external synthetic inputs,
-service-UID/preflight, apply and preboot repeat PASS; apply only arms next boot. Activation is running
-at this documentation checkpoint, not yet full installed acceptance. No old target was repaired.
+service-UID/preflight, apply and preboot repeat PASS; apply only arms next boot. No old target was repaired.
+
+### Installed result: activation accepted, repeat refused
+
+| Stage on the one new target | Result |
+| --- | --- |
+| Trusted contents / existing-input preflight | PASS |
+| Apply / preboot repeat | STAGED / ALREADY_STAGED, no activation yet |
+| Activation boot / six coordinator phases | PASS |
+| Full independent installed application reader | PASS;264.185538s request→full return |
+| Same-boot installer repeat | REFUSED: INITIAL_PROJECTION_UNWITNESSED_CHANGE |
+| Ordinary reboot / second independent acceptance | NOT EXECUTED after repeat refusal |
+
+External first-reader duration13.883627s includes the reader's final observation export; internal reader
+duration is not substituted. Sampled kernel uptime260.28s at0.369729s after full return, not an exact
+kernel-to-acceptance stopwatch. The later harness diagnostic/receipt exports took an additional1.584s.
+Budgets170/150/55 and45/15/10/55/60 unchanged. Activation checks actual Docker/PG/support/IPC/web login,
+pages/logout, publisher progression, mandatory cgroups, three exact containers/two bridges/loopback,
+and both real automatic collectors. No production peers or recipient delivery; synthetic cursor1 and
+exactly one durable undelivered event/job. Source/initial mappings were independently preserved.
+
+Repeat exits1 after38.674170s; this is failure duration, not a successful recovery budget. Its actual
+trace identifies System.observe's final active validate at application.support-final.after. Safe primary
+category INITIAL_PROJECTION_UNWITNESSED_CHANGE; original stderr1619 bytes, SHA
+262cfe08bf2ae6c1158a9eaa9d2b851f84f30054693952ba26f353f29e9a52af. All five observer acquisitions used
+one387.944849260 monotonic deadline. Final acquisition contended from345.907846467 until348.345678024,
+then refused at349.051458629, not deadline exhaustion. Journal independently records the automatic
+bindings collector publication at348.332037. Timer vectors, bounded journal, observer records and
+receipt exports are retained privately. The observer did not record the exact rejected store rows.
+
+Source diagnosis: ready/IPC refresh precedes final projection lock acquisition; a new witnessed
+publication can arrive in that gap. Active semantic verification requires its applied after-state,
+whereas passive verification allows the exact last pending before-state. An offline diagnostic using
+the actual witnessed publication1796091420114 reproduces that category for its exact before-state;
+this is not proof that those were the historically rejected rows. Later read-only diagnostic state
+had caught up, and is not substituted for the refusal or retried acceptance. No timer changes,
+blanket exception retry, floor weakening or second VM. Next work is a barrier-controlled reproduction
+and bounded coherent IPC-readiness/publication/final-validation contract, preserving the shared budget.
+
+Separate independent host verification of activation exports and the later refusal export confirms:
+all eight COMPLETE hashes unchanged, original automatic-cycles proof and publisher create/connect/start
+admission ledger unchanged, same bound support process at diagnostic time, key/public/business rows/
+thread pins unchanged, cursor1 and the same single undelivered job (including original TTL/identity),
+no duplicate enqueue. No retroactive application failed.json: the coordinator had completed and the
+observer refusal is recorded separately in private installation-attempt.json, bound to manifest845e1295.
+This is not installation-acceptance.json or full installed qualification; the immutable contents receipt
+remains installation_qualified=false. No ordinary-boot reconciliation branch ran in this attempt;
+fresh/expired/rollback/rollover boot-path claims remain the component qualification described above.
+
+Own VM normally powered off. Leaf SHA b84b890e2c352845128a5d29810406fe6b3c425403b1e0a0febff74d36130fb1,
+EOF1777074176, allocation5368725504; QCOW check and pinned two-node backing chain PASS.43 nominal15s
+samples (not a continuous peak): minimum host6633103360, guest20052852736; maximum sampled allocation
+5368725504. One runtime generation1545379840 allocated bytes; second generation absent. Indexed final
+LinuxData6631604224/root3381649408 free,2GiB reserves retained; next VM gate deficit1958330368.
+Fresh production before/after177 objects/3healthy/174inactive, IDs/config/mappings/StartedAt/restarts
+unchanged; authenticated read-only IPC ok and panel GET200/login form. No production mutations.
+Historical fd97/d5 packages, old d5 target and all non-selected archives/backings/VM/AVD remain protected.
+Targeted final rehash of the old d5 leaf matches7750521fb791e438b0dd4852af58abf5441c9ce4c92b49f15f31aabf31bb520f,
+EOF2534146048/allocation5368791040; both historical package manifests still match their original pins.
+Full installed repeat/ordinary-boot acceptance, HA-02, transfer, fleet kit/custody/source-host-free restore
+and onboarding remain OPEN; first activation of this successor is a distinct accepted partial result.
 
 ## 1 December after3a694d76 — qualified historical reconciliation and one successor
 

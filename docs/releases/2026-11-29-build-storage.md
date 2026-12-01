@@ -29,13 +29,32 @@ Net df includes metadata/evidence and unrelated host activity; not equal to sum 
 Restoration requires fresh capacity, exact bytes/hash/metadata/absolute backing, recreated5GiB keep-size
 reservation and read-only QCOW check before a separately authorized diagnostic scenario. Physical inode
 is not reproducible. These local same-NVMe archives are not independent custody. Other VM/AVD/packages,
-the last d5c3e4cc target and previous archives remain untouched. No new VM at this checkpoint.
+the last d5c3e4cc target and previous archives remain untouched.
 
 Subsequent authorized allocation: one package601714147 bytes/609296384 allocated after fresh small
 assembly gate. One new installed-e595a965 target allocated only after12003905536 available bytes
 passes8589934592, without charging existing package/backing twice. Guest free21701251072 on clean
 Ubuntu26.04.1;24GiB virtual size and5GiB host keep-size reservation,2GiB host/guest reserves retained.
-Activation is running; final sampled usage and preservation are not yet claimed at this checkpoint.
+The one new target passes activation/full independent reader, then refuses same-boot repeat; no ordinary
+reboot or second target. Normal poweroff preserves leaf SHA b84b890e2c352845128a5d29810406fe6b3c425403b1e0a0febff74d36130fb1,
+EOF1777074176/allocation5368725504, QCOW integrity and unchanged absolute backing. No reservation release.
+
+| Indexed point | LinuxData available bytes | System / available bytes |
+| --- | ---: | ---: |
+| Before selected archival | 3405598720 | 3395452928 |
+| After both archives/unlinks | 12614545408 | 3385651200 |
+| Before new VM allocation, package already present | 12003905536 | reserve at least2147483648 |
+| After normal poweroff | 6633099264 | 3382771712 |
+| Final evidence readback | 6631604224 | 3381649408 |
+
+Final free inodes19027705/data and8700861/root. Mount UUIDs unchanged; separate partitions of the same
+NVMe, no summing their capacity.43 nominal15s samples include bounded SSH latency: minimum host6633103360,
+guest20052852736, maximum allocated overlay5368725504, maximum sampled EOF1776943104. Final EOF is
+slightly larger than that sampled maximum. This is sampled usage, not a continuous peak. One runtime
+generation1545379840 allocated; no second boot generation exists. Both2GiB reserves retained and no
+storage stop/ENOSPC/EFBIG. Later df changes include evidence/filesystem metadata and other host activity.
+Next full8589934592 VM gate is short1958330368 bytes at final readback; it does not authorize another
+attempt or additional cleanup. Keep the new refused target and full archive restore dependencies.
 
 ## 1 December after3a694d76 — one source-qualified successor, no cleanup or VM
 

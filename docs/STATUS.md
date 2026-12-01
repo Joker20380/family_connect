@@ -1,6 +1,6 @@
 # Текущее состояние / Current state
 
-**1 December aftere0112c88 — projection floor qualified; two selected leaves archived.**
+**1 December aftere0112c88 — floor/package qualified; activation PASS, same-boot repeat REFUSED.**
 Exact ciphertext-row rollback P2→P1 reproduced through start_admission in same-operation and modelled
 linked contexts: two regression tests fail on the original code because no refusal occurs. The narrow
 successor persists a target/source/history-bound historical projection floor before reconciliation
@@ -17,10 +17,23 @@ Exactly fc00e612/f5720e5b leaves moved into fully streamed-verified cold archive
 preserved. One independently verified package `results/reconcile-floor-aftere0112c88/relocated-installed-e595a965`:
 manifest845e129575b94c8c73b7b91b0d86e7b722a6c47d72425225d8320c5d25ca23df,601714147 bytes/
 609296384 allocated; installation_qualified=false. Fresh VM gate12003905536/8589934592 PASS,
-guest21701251072 free. One new isolated target installed-e595a965-20261201 is running: trusted verify,
-existing-input preflight/apply/preboot repeat PASS; activation/full reader not yet accepted here.
-Next: finish this single activation → independent acceptance → repeat → ordinary reboot → acceptance.
-Historical activation/repeat PASS and failed ordinary boot remain unchanged.
+guest21701251072 free. One new isolated target installed-e595a965-20261201: trusted verify,
+existing-input preflight/apply/preboot repeat, six activation phases and full independent reader PASS.
+Activation request→full reader return264.185538s; external reader13.883627s including its export.
+Same-boot installer repeat REFUSED with INITIAL_PROJECTION_UNWITNESSED_CHANGE at final support
+validation after projection-lock contention. Its rejected store snapshot was not exported; later
+diagnosis is not reconstruction or acceptance. Ordinary reboot/second reader were not executed.
+Eight COMPLETEs, initial automatic proof, publisher admission ledger, original business/key/identity/
+thread anchors and one undelivered job/cursor1 remain unchanged. No acceptance retry or second VM.
+Own VM normally powered off; leaf SHA b84b890e, allocation5368725504 and pinned backing/check preserved.
+Separate private installation-attempt.json records the refusal; no full installed qualification or
+retroactive failed.json. Current contents receipt still installation_qualified=false.
+Final indexed LinuxData6631604224/root3381649408 available; next VM gate deficit1958330368.
+Fresh production before/after177/3healthy/174inactive, IDs/config/mappings/StartedAt/restarts unchanged,
+authenticated support IPC and panel GET200 PASS. Historical d5 activation/repeat and failures unchanged.
+**NEXT:** reproduce/synchronize final IPC-readiness→witnessed-publication→active-validation boundary
+under the original deadline, without accepting pending as applied or weakening rollback floors.
+Full installed repeat/ordinary-boot acceptance and broader HA/transfer/custody/onboarding remain OPEN.
 
 **1 December after3a694d76 — boot-reconciliation component/package acceptance COMPLETE.**
 Source **fd97dbac12a109a09dd786d108ed68d4235136a3** qualifies the exact witnessed historical before→after
