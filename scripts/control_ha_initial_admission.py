@@ -33,7 +33,10 @@ def collection_budget(deadline, event):
 
 def process_deadline():
     fields = Path('/proc/self/stat').read_text().rsplit(')', 1)[1].split()
-    return int(fields[19])/os.sysconf('SC_CLK_TCK') + 25
+    observed = time.monotonic()
+    age = time.clock_gettime(time.CLOCK_BOOTTIME)-int(fields[19])/os.sysconf('SC_CLK_TCK')
+    require(age >= 0, 'INITIAL_AUTOMATIC_PROCESS_TIME')
+    return observed + 25 - age
 
 
 class Queue:
@@ -99,8 +102,9 @@ class Queue:
             if path == own:
                 result.append(path)
                 continue
-            descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            descriptor = None
             try:
+                descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
                 self.identity(path, descriptor)
                 try:
                     fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -111,8 +115,11 @@ class Queue:
                 else:
                     self.identity(path, descriptor)
                     path.unlink()
+            except FileNotFoundError:
+                self.check()
             finally:
-                os.close(descriptor)
+                if descriptor is not None:
+                    os.close(descriptor)
         return result
 
 

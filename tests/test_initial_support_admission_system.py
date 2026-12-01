@@ -100,6 +100,7 @@ def wait_queued(fixture, name, deadline):
     source = fixture.backend.source(fixture.plan)
     while True:
         vector = timers.state(name+'.service',deadline=deadline)
+        assert vector['ActiveState'] != 'failed', json.dumps(vector,sort_keys=True)
         for path in (source.base/'automatic-admission').glob('ticket-*'):
             try:
                 ticket = read(path)
@@ -163,6 +164,7 @@ def test_joint_reader_first_same_automatic_invocation(joint, monkeypatch, stage,
             return
         value = wait_queued(fixture,name,observer.deadline)
         value['sequence_before'] = source.current_file()['document']['sequence']
+        value['feed_count_before'] = len(source.feed_history())
         value['deadline'] = observer.deadline
         entered = threading.Event()
         release = threading.Event()
@@ -211,6 +213,8 @@ def test_joint_reader_first_same_automatic_invocation(joint, monkeypatch, stage,
     result = invocation_result(fixture,name,encountered[0],encountered[0]['deadline'])
     if action == 'bindings':
         assert source.current_file()['document']['sequence'] > encountered[0]['sequence_before']
+    else:
+        assert len(source.feed_history()) > encountered[0]['feed_count_before']
     observer = ProjectionObservation(encountered[0]['deadline'])
     assert fixture.driver.support_observe(observer=observer,stage='joint.final') == fixture.accepted['observed']
     current = fixture.backend.store(fixture.config,quiescent=False)
@@ -260,3 +264,33 @@ def test_original_entrypoint_reader_first_refuses_same_invocation(joint, monkeyp
     assert len(rejected) == 1
     observation(dict(case='joint-original-reader-first',rejected=rejected,
         original_failure_preserved=True,historical_kernel_holder_identified=False,full_installation_accepted=False))
+
+
+def test_joint_collector_budget_includes_admission_wait(joint):
+    fixture = joint
+    source = fixture.backend.source(fixture.plan)
+    initial = source.current_file()
+    proof = (fixture.operation/'installed-automatic-cycles.json').read_bytes()
+    observer = ProjectionObservation(time.monotonic()+55)
+    with observer.locked(source.base,'joint.budget'):
+        held = wait_queued(fixture,fixture.names[0],observer.deadline)
+        while True:
+            state = timers.state(fixture.names[0]+'.service',deadline=observer.deadline)
+            assert state['InvocationID'] == held['vector']['InvocationID']
+            if state['ActiveState'] == 'failed':
+                break
+            timers.remaining(observer.deadline,1)
+            threading.Event().wait(.02)
+        assert state['Result'] in ('exit-code','timeout') and state['ExecMainStatus'] != '0'
+        assert source.current_file() == initial
+        journal = subprocess.run(['journalctl','_SYSTEMD_INVOCATION_ID='+state['InvocationID'],
+            '--no-pager','-o','cat'],capture_output=True,text=True,check=True,
+            timeout=timers.remaining(observer.deadline,5)).stdout
+        assert 'INITIAL_AUTOMATIC_ADMISSION_DEADLINE' in journal or state['Result'] == 'timeout'
+        assert 'APPLICATION_BINDINGS_PUBLISHED' not in journal
+        with pytest.raises(ValueError,match='^APPLICATION_COLLECTOR_TERMINAL_FAILURE$'):
+            fixture.driver.observe_collectors(fixture.driver.timer_observer(observer.deadline),stage='joint.budget.failure')
+    assert (fixture.operation/'installed-automatic-cycles.json').read_bytes() == proof
+    observation(dict(case='joint-admission-budget',held=held,failed=state,at=time.monotonic(),
+        deadline=observer.deadline,events=observer.events,
+        journal_sha256=hashlib.sha256(journal.encode()).hexdigest(),full_installation_accepted=False))

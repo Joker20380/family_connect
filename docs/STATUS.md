@@ -11,6 +11,10 @@ overtaken by newly joining readers. Source identity remains pinned before admiss
 Focused98 PASS/3 root skips; new real systemd joint matrix is not yet qualified. It invokes actual
 Driver.timer_observer/observe_collectors and installed live checks, with only unrelated Docker/pages
 adapters. Original installed failure, eight COMPLETEs and the6f leaf remain untouched.
+Candidate f84c6447 is under CI. An additional controlled predecessor-exit/list-open race refused
+FileNotFoundError; the follow-up recognizes only that normal ticket disappearance, retaining all other
+identity/permission failures. Fifteen addressed cases pass, including source-lock replacement after
+waiting and CLOCK_BOOTTIME→monotonic process-budget conversion. Exact-source follow-up CI is required.
 **NEXT:** exact-source native/mandatory CI, then the explicitly authorized e595-only archive, one
 successor package and one new installed scenario only if all qualification/capacity gates pass.
 

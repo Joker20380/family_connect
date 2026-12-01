@@ -189,10 +189,41 @@ def test_collector_deadline_starts_at_process_not_admission():
     assert process_deadline() <= time.monotonic()+25
 
 
+def test_process_budget_converts_boottime_to_monotonic(monkeypatch):
+    fields = ['0']*20
+    fields[19] = str(1000*os.sysconf('SC_CLK_TCK'))
+    monkeypatch.setattr(Path,'read_text',lambda *args,**kwargs:'123 (python) '+' '.join(fields))
+    monkeypatch.setattr(time,'clock_gettime',lambda clock:1003)
+    monkeypatch.setattr(time,'monotonic',lambda:3)
+    assert process_deadline() == 25
+
+
+def test_exit_between_ticket_listing_and_open_is_completion(tmp_path, monkeypatch):
+    with launched(tmp_path) as (channel, process):
+        receive(channel, 'acquired')
+        queue = Queue(tmp_path,time.monotonic()+3)
+        original = os.open
+        released = []
+        def opened(path, flags, *args, **kwargs):
+            if Path(path).name.startswith('ticket-') and not released:
+                released.append(True)
+                channel.send('release')
+                receive(channel,'ended')
+            return original(path,flags,*args,**kwargs)
+        monkeypatch.setattr(os,'open',opened)
+        with queue.mutex():
+            assert queue.live() == []
+        assert released
+        process.join(2)
+        assert process.exitcode == 0
+
+
 def test_automatic_does_not_wait_for_competing_mutation_controller(route, monkeypatch):
     from scripts.control_ha_initial import save
     configuration = route.backend.registry/'automatic.json'
     save(configuration,route.plan['configuration'])
+    with serialized(route.source.base):
+        pass
     monkeypatch.setenv('INVOCATION_ID','b'*32)
     context = multiprocessing.get_context('fork')
     parent,child = context.Pipe()
@@ -227,11 +258,14 @@ def test_automatic_does_not_wait_for_competing_mutation_controller(route, monkey
 
 @pytest.mark.parametrize('change,reason',[
     ('selected','INITIAL_SUPERSEDED'),('process','INITIAL_OBSERVER_INTERVAL_CHANGED'),
-    ('boot','APPLICATION_BOOT_CHANGED'),('authority','INITIAL_OBSERVER_AUTHORITY')])
+    ('boot','APPLICATION_BOOT_CHANGED'),('authority','INITIAL_OBSERVER_AUTHORITY'),
+    ('lock','INITIAL_AUTOMATIC_LOCK_CHANGED')])
 def test_automatic_rechecks_bindings_after_wait_before_mutation(route, monkeypatch, change, reason):
     from scripts.control_ha_initial import save
     configuration = route.source.base.parent/'automatic-config.json'
     save(configuration,route.plan['configuration'])
+    with serialized(route.source.base):
+        pass
     effects = route.source.base.parent/'unexpected-effect'
     monkeypatch.setattr(route.backend,'refresh',lambda plan:effects.touch())
     monkeypatch.setenv('INVOCATION_ID','a'*32)
@@ -269,9 +303,13 @@ def test_automatic_rechecks_bindings_after_wait_before_mutation(route, monkeypat
                 save(route.process,dict(read(route.process),pid=456),replace=True)
             elif change == 'boot':
                 save(route.process.parent/'boot.json',{'boot':'next'},replace=True)
-            else:
+            elif change == 'authority':
                 authority = route.backend.control(route.plan)/'authority.json'
                 save(authority,dict(read(authority),archive_sha256='0'*64),replace=True)
+            else:
+                lock = route.source.base/'controller.lock'
+                lock.rename(lock.with_suffix('.retained'))
+                lock.touch(mode=0o600)
         assert parent.poll(3) and parent.recv() == reason
         process.join(2)
         assert process.exitcode == 0 and not effects.exists()

@@ -27,6 +27,15 @@ still pending native execution, not a qualification claim. No archive, package o
 Initial small preflight: LinuxData4272848896/root3350249472 available; private diagnostic allowance64MiB,
 with2GiB retained on each filesystem. No broad audit or cleanup. Historical6f package/target unchanged.
 
+Follow-up after candidate f84c6447: a pipe-controlled predecessor exit between ticket enumeration and
+open reproduced FileNotFoundError. Only disappearance of another participant's ticket is treated as
+completed departure; changed identities/types/permissions still refuse. A caller's own source-lock
+identity is pinned before waiting and rechecked after admission and inside mutation. Process age is
+converted from Linux CLOCK_BOOTTIME ticks to the current monotonic clock, preserving elapsed startup
+time even after host suspend. Addressed15 PASS; new native budget case includes admission within the
+original25s service deadline. This changes source and needs its own mandatory gates, not an unchanged
+rerun of f84c6447. First local failure logs and the original6f evidence remain intact.
+
 ## 1 December afterd7d96862 — recorder gate closed; one installed attempt refused
 
 Source `6f40771d6ff2d06a41cedd8346be3fbe0a917c86` is qualified. Local recorder/context64 PASS and

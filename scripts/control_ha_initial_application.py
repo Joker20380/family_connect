@@ -10,7 +10,7 @@ import time
 import re
 import sys
 
-from scripts.control_ha_initial import Initial, digest, read, require, save, serialized
+from scripts.control_ha_initial import Initial, digest, private, read, require, save, serialized
 from scripts.control_ha_initial_projection_source import Source
 from scripts.control_ha_initial_system import System
 from scripts import control_ha_initial_inputs as inputs
@@ -72,12 +72,19 @@ class ApplicationSource(Source):
         try:
             with (serialized(self.base) if observer is None else observer.locked(self.base, stage)):
                 if event is not None:
+                    current = private(self.base/'controller.lock').stat()
+                    require([current.st_dev,current.st_ino] == event['source_lock_identity'],
+                            'INITIAL_AUTOMATIC_LOCK_CHANGED')
                     section['acquired_monotonic'] = time.monotonic()
                     event.setdefault('source_sections',[]).append(section)
                 self.select_epoch()
                 if observer is None and not self.root.exists():
                     self.root.mkdir(mode=0o700)
                 yield self
+                if event is not None:
+                    current = private(self.base/'controller.lock').stat()
+                    require([current.st_dev,current.st_ino] == event['source_lock_identity'],
+                            'INITIAL_AUTOMATIC_LOCK_CHANGED')
         finally:
             if section:
                 section['released_monotonic'] = time.monotonic()
@@ -513,8 +520,12 @@ class ApplicationSystem(System):
                 request = read(Path(plan['root'])/'request.json')
                 before = bindings(self,plan,request)
                 source = self.source(plan)
-                event.update(operation=operation, boot=plan['boot'], source=digest(source.binding), deadline=deadline)
+                lock = private(source.base/'controller.lock').stat()
+                event.update(operation=operation, boot=plan['boot'], source=digest(source.binding), deadline=deadline,
+                             source_lock_identity=[lock.st_dev,lock.st_ino])
                 with admitted(source.base,deadline,event['admission']):
+                    lock = private(source.base/'controller.lock').stat()
+                    require([lock.st_dev,lock.st_ino] == event['source_lock_identity'], 'INITIAL_AUTOMATIC_LOCK_CHANGED')
                     require(read(configuration_file) == configuration, 'INITIAL_INPUT_CHANGED')
                     require(bindings(self,plan,request) == before, 'INITIAL_OBSERVER_INTERVAL_CHANGED')
                     if action == 'bindings':
