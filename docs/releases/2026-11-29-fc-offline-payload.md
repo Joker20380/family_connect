@@ -1,8 +1,104 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
-## 1 December after3a694d76 — historical reconciliation source checkpoint
+## 1 December after3a694d76 — qualified historical reconciliation and one successor
 
-Qualification is in progress; this source checkpoint is not native, package or installed acceptance.
+Component source **fd97dbac12a109a09dd786d108ed68d4235136a3**. The pre-stage linked boot path now
+classifies applied/pending bindings and feed separately, reconciles the exact witnessed historical
+effects before fresh collection/fully-applied rollover checks, and retains original sequence/expiry,
+identity/thread restrictions, event/job identity, cursor/anchor/highwater and terminal-expired floors.
+Fresh/expired pending both recover automatically within this historical contract; expired topology is
+never promoted to live authority. A fresh live collection remains necessary before active acceptance.
+No duplicate enqueue, dispatch, store/key creation, database replacement or general require_applied=False.
+
+The new writer changes only support-bindings/support-threads and witnessed undelivered subscription
+baseline/cursor/new jobs. All other encrypted-record hashes are compared unchanged in one SQLite CAS.
+Intent precedes effect; current selection/boot/source/gates and exact witness/files are rechecked.
+An after-state readback reconciles a committed effect without replay. UNKNOWN markers are an exact
+intent-bound retained set, not cleared by the historical-only exclusive gate fence. Capture drain and
+mutation-controller fail-fast behavior are unchanged. Reconciliation receipts explicitly deny capture,
+live authority and dispatch. Existing hot-journal/corrupt-database recovery refusal remains a boundary;
+the qualification covers controller death before effect and after committed effect, not arbitrary
+database-journal repair. Old COMPLETE/publications/accepted_before remain immutable.
+
+### Final qualification and bindings
+
+| Check on fd97dbac | Result / exact run |
+| --- | --- |
+| Final local reconciliation/diagnostic selection | 63 PASS; seven explicit root-only skips |
+| Local gate/installed/notification/projection/observer regressions | 203 PASS |
+| Initial support native workflow | 46548572324, attempt1,214 PASS/0 skip |
+| New reconciliation suite | 40 PASS:33 focused + six root/systemd linked cases + one UID probe |
+| phase0 | 46548572303 SUCCESS, attempt1 |
+| Linux control preview | 46548572392 SUCCESS, attempt1 |
+| Readiness wire contract | 46548572333 SUCCESS, attempt1 |
+
+Native cases use the pinned actual worker, target UID999, actual systemd hardening, restricted SSH
+publication and independent authenticated readback. Six linked cases cover fresh/expired bindings,
+simultaneous pending feed, and synchronized controller SIGKILL before effect/after durable effect.
+New pin/revoke restrictions, the existing nonempty business record, old COMPLETE and six observed
+unsettled markers per case survive; repeat creates no new writer or job. The seventh UID case proves
+a no-effect child invocation. Boot selection and volatile snapshot/feed loss are explicitly fixture-
+modelled on one kernel, **not an installed ordinary reboot**. Focused cases additionally exercise
+identity_changed, exact store/witness/source/operation refusals, marker drift/kernel contention,
+expiry during effect, transaction rollback, original TTL and history-limit rollover. Existing rollback
+floor/active-verification tests remain green. INITIAL subprocess diagnostics retain safe categories,
+an independently parsed exact primary reason when available, outer status and raw stderr length/hash;
+secrets/arguments/traceback are not exported. Cleanup/diagnostic failures do not replace the first error.
+
+Independently downloaded native artifacts, exact source + JUnit/no-skip readback:
+
+| Suite / artifact | SHA256 |
+| --- | --- |
+| core /15439772763 | 1612dccb1179b9f44d57f62a74dbd9b8e658f85ac508694008c0a23a27a8942e |
+| timer-kernel /15440237190 | 330d14cd5d187c7f3415c9bbc41ac78d503c2e519ad0d55deca542a6a663070c |
+| timer-application /15439788663 | 1e23d8c896530fd8c51355eaaa250a366a55e85c89b074be4c6883c3fe0ba743 |
+| reconciliation /15441235530 | d887e6211a88a7848c785fcdd0f85a9765b080bfed9cffed7e27a4a631031a86 |
+
+The automatically triggered HA-native run46548572246 also reports SUCCESS on this source; it does not
+erase prior failures or close the full HA-02 acceptance. The earlier unchanged publisher assertion
+failure below is preserved separately and was not rerun to obtain green.
+
+### One immutable successor package
+
+Private path:
+`/mnt/data/fc-lab-storage-20261129/results/boot-reconcile-after3a694d76/relocated-installed-fd97dbac`
+
+Manifest SHA256 **b0c26d6792e2bff231607c1af75331e3c56c373771df5f9fe839be6fa80e8de2**.
+601693667 file bytes;609288192 allocated. Exactly one assembly, then same-filesystem rename; no second
+full staging copy. Two fresh reader processes outside checkout (`cwd=/tmp`), one independently pinned
+from git, verify contents/source/dependencies/modes. Delivered initial.tar helper bytes match fd97dbac,
+including reconciliation, application adapter, projection source, INITIAL diagnostic and child entrypoint.
+The accepted dd50f537 application archive, support archive621009b8 and exact image/runtime dependency
+bindings are retained rather than rebuilt. Delivery/control permission safeguards remain; target OS
+contract remains Ubuntu26.04.1 amd64/Python3.14.4, not generalized by Ubuntu24.04 native CI.
+Both contents receipts retain **installation_qualified=false**; INSTALL.txt remains the actual existing-
+input entrypoint instruction. No installer, clean-target VM or actual reboot was run in this iteration.
+
+Fresh assembly gate4015992832/3036676096 PASS on the pinned LinuxData UUID/ext4;2GiB reserve counted once.
+Indexed end: LinuxData3406262272 available/19031066 inodes, root3392176128 separately. Twelve2-second
+samples observe minima3406262272/LinuxData and3392442368/root; sampling began after launch, not a
+continuous peak guarantee. Final package allocation is609288192. Next8589934592 installation gate
+**FAIL: deficit5183672320**. No cleanup/archive or reservation reduction occurred.
+
+Private evidence: `results/boot-reconcile-after3a694d76/{native-independent.json,ci-qualified.json,
+package-independent-final.json,final-index.json}` and the retained first-failure artifacts.
+Protected installed-d5c3e4cc target independently rehashes to7750521fb791e438b0dd4852af58abf5441c9ce4c92b49f15f31aabf31bb520f,
+EOF2534146048/allocated5368791040; its prior attempt receipt remains97b2157f4bd8a0d27b336e0b7a1892e01bb22586e7328598ea8f16f3948ebf4b.
+The old package manifest76533d54 is unchanged. Initial installed activation/same-boot repeat stay PASS;
+the old ordinary-boot child reason is still UNKNOWN, not reconstructed from these component failures.
+Fresh read-only production:177 objects/3healthy/174inactive; identities/config/mappings/StartedAt/restarts
+unchanged (raw Mounts array order normalized/verified, not treated as a configuration change); panel
+GET200/login form. Current authenticated IPC readback is unavailable to this user (errno13), so no fresh
+IPC PASS is claimed. No production service or Docker mutation occurred. Main is unchanged.
+
+**Next:** separately satisfy capacity, then one new installed successor activation/repeat/ordinary-boot
+scenario. Full ordinary-boot acceptance, production transfer, fleet/custody/source-host-free restore,
+HA-02 and onboarding remain separate OPEN gates.
+
+### Qualification development history — retained first refusals
+
+The following intermediate checkpoints were not native/package acceptance; final qualification above
+does not rewrite their failures or their original evidence.
 First source5cf9cefc native run46543563280/reconciliation retains26 PASS/6 FAIL: the fixture incorrectly
 assumed notification_cursor IPC also ingested feed. The pinned worker ingests on its60-second periodic
 loop. Corrected fixture waits bounded75s for actual cursor0 before creating the pending publication;

@@ -1,23 +1,28 @@
 # Текущее состояние / Current state
 
-**1 December after3a694d76 — boot-reconciliation source checkpoint, qualification in progress.**
-Selected scope is source/component/native/CI and one successor package only; no VM or storage cleanup.
-A new pre-stage historical writer reconciles the exact last witnessed before→after under the existing
-registry→projection locks, target UID Store owner lock and historical-only gate fence. Intent precedes the atomic
-SQLite update; response loss reads back the effect. It never grants live authority or dispatches.
-Projection expiry/sequence/pins and notification identity/cursor/original TTL remain unchanged;
-fresh collection/rollover follows applied-history verification. INITIAL categories and a separate,
-strict child-reason protocol retain safe diagnostics without raw stderr. Native/CI and package remain
-pending at this source checkpoint. Historical d5c3e4cc activation and repeat PASS remain accepted;
-First native reconciliation fixture refuses before the new boundary (cursor absent); the corrected
-fixture awaits the actual periodic feed application rather than assuming IPC performs ingestion.
-Retry now revalidates exact witnessed documents and volatile files before writes; tamper cases pass.
-Native f4f88e21 localizes the child refusal to the retained target UNSETTLED_OPERATION marker.
-An explicit historical-only exclusive fence now preserves the exact marker inventory; capture drain
-continues to refuse UNKNOWN. This narrow correction still requires native qualification, not a VM replay.
-The automatically triggered unchanged publisher cadence workflow has a separately retained deadline-
-category assertion failure; it is not silently counted as PASS or retried.
-its ordinary-boot failure/UNKNOWN/receipts/disk are untouched. Full ordinary-boot acceptance remains OPEN.
+**1 December after3a694d76 — boot-reconciliation component/package acceptance COMPLETE.**
+Source **fd97dbac12a109a09dd786d108ed68d4235136a3** qualifies the exact witnessed historical before→after
+before linked admission collection/rollover, including expired bindings/feed without extending TTL or
+using expired topology as authority. Only declared projection/undelivered-notification records change;
+business/key/pins, original event/job identity and UNKNOWN markers survive. Intent + atomic SQLite CAS
+and an exact after-state readback reconcile lost replies. The historical-only exclusive gate fence
+does not settle UNKNOWN or permit capture; ordinary capture drain still refuses unsettled markers.
+INITIAL categories, bounded primary child reason and separate stderr length/hash preserve diagnostics.
+Native run46548572324: **214 PASS/0 skip**, including40 reconciliation cases (six root/systemd linked
+cases + one UID probe; boot/volatile loss modelled, not a real reboot). Local final selections63+203 PASS,
+seven root-only skips. Exact-source phase0/46548572303, Linux/46548572392, readiness/46548572333 SUCCESS,
+attempt1. Prior fixture/UID-drain failures and the separate unchanged publisher assertion failure remain.
+One relocated package: `results/boot-reconcile-after3a694d76/relocated-installed-fd97dbac`, manifest
+**b0c26d6792e2bff231607c1af75331e3c56c373771df5f9fe839be6fa80e8de2**;601693667 file bytes,
+609288192 allocated. Two independent outside-checkout contents readers PASS; installation_qualified=false.
+Assembly gate4015992832/3036676096 PASS. Indexed LinuxData3406262272 free, root3392176128 separately;
+next8589934592 VM gate deficit5183672320. No new VM, cleanup/archive or production changes.
+Fresh read-only Docker177/3healthy/174inactive and IDs/config/mappings/StartedAt/restarts unchanged;
+panel GET200. Authenticated support IPC was not verified: local socket permission denied (errno13).
+Protected d5c3e4cc disk hash7750521f/allocation5368791040 and historical attempt receipt unchanged.
+Its first installed activation and same-boot repeat remain PASS; exact old child exception remains UNKNOWN.
+**NEXT:** address the separate capacity prerequisite, then select one new installed successor ordinary-boot
+scenario. Full installed ordinary-boot acceptance, HA-02, transfer, custody and onboarding remain OPEN.
 
 **1 December after29ca263a — activation/repeat PASS; ordinary boot refused at support.**
 Unchanged d5c3e4cc package/manifest76533d54 passes trusted verification, existing-input preflight,

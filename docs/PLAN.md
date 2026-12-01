@@ -2,16 +2,24 @@
 
 ## Current engineering priority / Текущий critical path
 
-**Selected after3a694d76:** qualify the implemented pre-stage historical reconciliation writer and
-safe INITIAL diagnostics, then one independently verified successor package at fresh assembly PASS.
-Retain first native fixture failure; qualify its corrected bounded baseline-application barrier.
-Exact witness/file retry guards and safe pre-stage UNKNOWN are part of the selected source gate.
-Qualify the historical-only exclusive fence: preserve unsettled markers and keep capture drain closed.
-Gates: focused real encrypted-store tests; root/systemd linked boot-path, loss/repeat and expiry;
-exact-source applicable CI; relocated contents/source/dependency/mode verification. This is not a new
-VM or permission to replay the old failure. The following full installed ordinary-boot scenario has
-its own8589934592-byte gate and stays unstarted. Details and honest component limits are recorded in
-the offline payload report. No new cleanup/archive or production effects are selected.
+**Selected after3a694d76 COMPLETE — component and one-package scope.** Sourcefd97dbac reconciles
+fresh/expired witnessed pending bindings/feed before collection/rollover, preserving exact business
+anchors, pins, TTL, jobs, floors and unsettled markers. Capture remains denied. Structured INITIAL
+diagnostics preserve cause classification separately from traceback categories. Native214 PASS/0 skip,
+including40 reconciliation cases/six root-systemd linked cases + one UID probe; phase0/Linux/readiness PASS.
+One relocated successor manifestb0c26d67 is independently contents/dependency/mode verified outside
+checkout; installation_qualified=false. No VM, cleanup/archive or old-operation repair was performed.
+
+**Single NEXT:** a new full installed scenario using immutable fd97dbac package, after a separately
+addressed fresh capacity prerequisite. Indexed LinuxData3406262272 versus8589934592 required gives
+5183672320 deficit; do not lower reservation/reserve or automatically clean/archive protected data.
+Then verify/apply/preboot repeat → activation/full independent acceptance → same-boot repeat → real
+ordinary reboot/full independent acceptance, preserving old receipts and using the qualified bounded
+readers. Modelled component boot selection is not this gate. Historical d5c3e4cc activation/repeat PASS
+and its later UNKNOWN failure remain unchanged. No queued task authorizes a VM in this completed turn.
+HA-02, production transfer/custody/source-host-free restore and onboarding stay separate.
+
+### Superseded checkpoint context (not additional active NEXTs)
 
 **Selected after29ca263a ended with a specific ordinary-boot blocker.** Three historical packages
 are independently verified at private root locators; fresh9393266688/8589934592 capacity passes.
@@ -32,8 +40,6 @@ Any successor requires changed-boundary tests/package verification and fresh cap
 installed scenario. Indexed LinuxData4020842496 leaves4569092096 deficit against8589934592; root is
 separate. No automatic cleanup or another VM is selected. Full installed ordinary-boot acceptance,
 HA-02, production transfer/custody/onboarding remain open. Prior component CI is not rerun.
-
-### Superseded checkpoint context (not additional active NEXTs)
 
 **Selected after556053d2 COMPLETE — component scope only.** Shared timer/service observation qualifies
 both exact normal/independent routes, including real automatic collectors, projection contention,

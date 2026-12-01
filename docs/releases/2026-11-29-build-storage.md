@@ -1,5 +1,22 @@
 # LinuxData build storage — 29 November 2026
 
+## 1 December after3a694d76 — one source-qualified successor, no cleanup or VM
+
+Pinned LinuxData ext4/UUID555f6113-dfe5-4df8-9ce4-7ea92be8c1b3. Fresh assembly available4015992832,
+inodes19034234 passes3036676096 =805306368 package ceiling +2147483648 reserve +83886080 ancillary.
+Existing material archives/backing are read in place. Exactly one assembly and same-filesystem rename
+produce `results/boot-reconcile-after3a694d76/relocated-installed-fd97dbac`; no extra full staging tree.
+Manifestb0c26d6792e2bff231607c1af75331e3c56c373771df5f9fe839be6fa80e8de2 independently verified twice.
+File bytes601693667; allocated609288192. No protected files, caches, archives or reservations removed.
+
+LinuxData4015992832→3406262272 free (net609730560 consumption includes evidence/metadata/other host
+activity, not identical to payload allocation). Root3392839680→3392176128 separately;2GiB reserve
+retained on both. Twelve2-second samples began after launch: minima3406262272/data and3392442368/root;
+these are sampled observations, not a continuous storage peak. End inodes19031066/data,8700947/root.
+Next full-VM8589934592 gate FAIL, deficit5183672320; no allocation or new VM attempt was made.
+Protected d5c3e4cc leaf rehash/EOF/reservation match prior accepted storage; historical receipt unchanged.
+Cold archives, relocated historical software, other VM/AVD chains and main remain untouched.
+
 ## 1 December after29ca263a — three explicit software relocations
 
 Destination: `/home/joker/.local/share/fc-historical-software-20261130/`, private0700 on root ext4
