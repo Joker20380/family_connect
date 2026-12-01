@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+**1 December after05a85b39 — installed legacy boundary IN PROGRESS, not accepted.**
+Separate recovery-required entry and support-only clean-exit executor are implemented; the first
+real user-process/loopback-SSH broken-before-preparation case passes, including two lost replies
+and no repeated open. Root endpoint is not attributed to this fixture. Dedicated closure delivery
+and non-arming unit staging are implemented as a checkpoint; root integration and full reader remain
+pending. [Current iteration](releases/2026-12-01-legacy-installed.md). Production selected support
+admission remains CLOSED after the observed OOM/restart; no recovery or production mutation.
+Previous accepted Linux/Initial/phase0/readiness and27fa DONE retain their exact source scopes;
+changed-source mandatory gates are pending. One NEXT remains the root-installed legacy boundary.
+
 **1 December after74c4ec76 — executable legacy Resume backend; application qualification PARTIAL.**
 Runtime76bcb284, corrected Initial fixtures33ced2a3, both pushed and remote-verified. HA-native46712493501
 PASS362 existing +28 preparation +32 legacy, zero skips. The5 native/SSH cases exercise genuine

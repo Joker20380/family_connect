@@ -4,6 +4,11 @@
 
 **Single current NEXT — complete the root-installed legacy application boundary: dedicated staging,
 real automatic collectors and independent whole-application acceptance.**
+Current continuation from05a85b39: separate already-broken recovery preparation and support-only
+CLEAN_UNIT_EXIT executor; dedicated offline-closure delivery and staged-but-not-armed units.
+This is executable source work, not installed acceptance. Finish root component qualification,
+then collectors/whole reader and applicable real boot scenario only with fresh capacity PASS.
+Keep production recovery separate and unexecuted. [Iteration matrix](releases/2026-12-01-legacy-installed.md).
 Continuation after74c4ec76 delivers an executable selected `legacy-resume` backend. Runtime76bcb284
 HA-native46712493501 PASS362+28+32/0 skips includes5 actual native/SSH cases: genuine predecessor
 history, first transition, lost replies, controller death, repeat, restart refusal and latest accepted

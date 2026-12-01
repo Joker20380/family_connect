@@ -65,7 +65,7 @@ class Remote:
 
 
 @pytest.fixture
-def native(service, tmp_path, monkeypatch):
+def native(service, tmp_path, monkeypatch, request):
     if not os.environ.get('FC_TEST_LEGACY_SSH'):
         pytest.skip('explicit loopback OpenSSH/native process qualification required')
     assert tmp_path.is_relative_to(Path(os.environ['FC_TEST_LEGACY_SSH']))
@@ -162,7 +162,8 @@ def native(service, tmp_path, monkeypatch):
         target_value = read(target)
         target_value['files']['configuration'] = dict(path=str(configuration), sha256=sha(configuration))
         save(target, target_value, replace=True)
-        preparation.prepare(prepared, root, channel, target, baseline=None)
+        if getattr(request, 'param', True):
+            preparation.prepare(prepared, root, channel, target, baseline=None)
         operation = directory/'cold-operation'
         operation.mkdir(mode=0o700)
         save(operation/'plan.json', dict(old_boot='modeled-prior-boot'))
@@ -288,3 +289,87 @@ def test_actual_controller_exit_reconciles_real_remote_effect(native, monkeypatc
     assert result['result'] == 'ACCEPTED_SUPPORT_READ_ONLY_NORMAL'
     assert backend.boot_application() == result
     assert backend.notification_readback()['jobs'] == 1
+
+
+@pytest.mark.parametrize('service', [True], indirect=True)
+@pytest.mark.parametrize('native', [False], indirect=True)
+@pytest.mark.parametrize('interruption', ['replies', 'stop-reply', 'after-legacy-transition', 'after-resume'])
+def test_broken_before_first_preparation_support_only_recovery(native, monkeypatch, interruption):
+    from copy import deepcopy
+    from scripts import control_ha_support_recovery as recovery
+    monkeypatch.setattr(recovery, 'Channel', Remote)
+    assert not Path(read(native['configuration'])['preparation']).exists()
+    old_history = preparation.history(native['root'])
+    owner_pid = native['manager'].state()['MainPID']
+    subprocess.run(['systemctl', '--user', 'restart', native['mailbox_unit']], check=True, capture_output=True)
+    control = read(native['remote'].plan['plan'])
+    pid = subprocess.check_output(['systemctl', '--user', 'show', native['mailbox_unit'], '-p', 'MainPID', '--value'], text=True).strip()
+    wait_for(lambda: bool(list(Path(control['wakeup_directory']).glob(pid+'-*.json'))))
+    with pytest.raises(ValueError, match='OBSERVER_REMOTE_BINDING'):
+        observer.observe(native['root'], native['remote'])
+    current = replacement.Replacement(native['root'])
+    observed = native['remote'].call('observe')
+    class Changed:
+        def __init__(self, value):
+            self.value = value
+        def call(self, action):
+            assert action == 'observe'
+            return self.value
+    for field in recovery.DURABLE:
+        changed = deepcopy(observed)
+        changed['observed']['ticket'][field] = 'f'*64
+        with pytest.raises(ValueError, match='BINDING'):
+            recovery.broken(current, Changed(changed))
+    for field, value in (('opening_invalidated', True), ('in_process_drained', False),
+                         ('accepted_target_work', 1), ('new_link_admission', 'UNKNOWN')):
+        changed = deepcopy(observed)
+        changed['observed']['fence'][field] = value
+        with pytest.raises(ValueError, match='RECOVERY_STATE_UNKNOWN'):
+            recovery.broken(current, Changed(changed))
+    root = native['directory']/'support-only-recovery'
+    successor = native['directory']/'support-only-successor'
+    participant = native['data']/'support-only-participant'
+    prepared = recovery.prepare(root, native['root'], native['channel'], native['channel'], successor, participant)
+    assert prepared['result'] == 'RECOVERY_REQUIRED' and not prepared['opening_permitted']
+    assert recovery.Recovery(root).preflight()['result'] == 'RECOVERY_REQUIRED'
+    with pytest.raises(ValueError, match='RECOVERY_STOP_REQUIRED'):
+        recovery.Recovery(root).apply()
+    assert native['manager'].state()['MainPID'] == owner_pid
+    assert native['remote'].call('observe')['observed']['consumed'] is None
+    if interruption == 'stop-reply':
+        original_signal = recovery.signal.pidfd_send_signal
+        def lost_signal_response(*args):
+            original_signal(*args)
+            raise TimeoutError('QUALIFICATION_SIGNAL_RESPONSE_LOST')
+        with monkeypatch.context() as patch:
+            patch.setattr(recovery.signal, 'pidfd_send_signal', lost_signal_response)
+            with pytest.raises(TimeoutError, match='SIGNAL_RESPONSE_LOST'):
+                recovery.Recovery(root).stop()
+        wait_for(lambda: native['manager'].state()['MainPID'] == '0', seconds=15)
+    assert recovery.Recovery(root).stop()['result'] == 'RECOVERY_SUPPORT_CLEANLY_RETIRED'
+    assert recovery.Recovery(root).stop()['result'] == 'RECOVERY_SUPPORT_CLEANLY_RETIRED'
+    if interruption == 'replies':
+        Remote.lost = 'legacy-transition'
+        with pytest.raises(TimeoutError, match='REPLY_LOST'):
+            recovery.Recovery(root).apply()
+        Remote.lost = 'resume'
+        with pytest.raises(TimeoutError, match='REPLY_LOST'):
+            recovery.Recovery(root).apply()
+    elif interruption.startswith('after-'):
+        controller = os.fork()
+        if controller == 0:
+            Remote.crash = interruption
+            try:
+                recovery.Recovery(root).apply()
+            finally:
+                os._exit(92)
+        waited, status = os.waitpid(controller, 0)
+        assert waited == controller and os.waitstatus_to_exitcode(status) == 91
+    result = recovery.Recovery(root).apply()
+    assert result['result'] == 'ACCEPTED_SUPPORT_READ_ONLY_NORMAL'
+    calls = Remote.actions.count('resume')
+    retained = preparation.history(successor)
+    assert recovery.Recovery(root).apply() == result
+    assert Remote.actions.count('resume') == calls
+    assert preparation.history(successor) == retained and preparation.history(native['root']) == old_history
+    assert read(root/'complete.json')['application_qualified'] is False

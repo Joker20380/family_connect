@@ -18,7 +18,7 @@ def document(path):
     return json.loads(owned(path, os.geteuid()), object_pairs_hook=unique)
 
 
-def observe(root, mailbox, *, baseline_variant=None):
+def local(root, *, baseline_variant=None):
     current = replace.Replacement(root, baseline_variant=baseline_variant)
     plan = current.plan
     require = replace.require
@@ -73,26 +73,37 @@ def observe(root, mailbox, *, baseline_variant=None):
     require(cursor.get('ok') is True, 'OBSERVER_CURSOR_IPC')
     request = document(current.root / 'resume-request.json')['request']
     witness.validate_ticket(request['ticket'], plan, history['plan.json'])
-    remote = mailbox.call('observe')
-    require(remote.get('unit_verified') is True and remote.get('restart_guard_verified') is True and
-            remote.get('controller_uid') == os.geteuid(), 'INDEPENDENT_MAILBOX_REQUIRED')
-    observed = remote['observed']
-    require(observed['ticket'] == request['ticket'] and observed['capture_permitted'] is False and
-            observed['consumed']['request_sha256'] == witness.sha(request), 'OBSERVER_REMOTE_BINDING')
-    fence = observed['fence']
-    require(fence['new_link_admission'] == 'OPEN_LOCAL_ONLY' and fence['opening_invalidated'] is False and
-            fence['accepted_target_work'] == 0 and fence['direct_support_writes_closed'] is True and
-            fence['old_links_excluded'] is True, 'OBSERVER_REMOTE_NOT_NORMAL')
     current.validate()
     require(replace.admission.binding(binding['pid']) == binding and
             replace.digest(plan['start_authority']) == authority and
             all(replace.digest(current.root / name) == digest for name, digest in history.items()),
             'OBSERVER_INTERVAL_CHANGED')
-    return dict(result='ACCEPTED_SUPPORT_READ_ONLY_NORMAL', binding=binding, archive_sha256=replace.CANDIDATE,
+    return dict(result='LOCAL_ACCEPTED_AUTHORITY_ONLY', binding=binding, archive_sha256=replace.CANDIDATE,
                 authority_sha256=authority, history=history, baseline_variant=current.baseline_variant,
                 source_pins=replace.admission.COLLECTOR_VARIANTS.get(current.baseline_variant, {}),
                 collector_binding=collector, generation=request['ticket']['generation'],
                 cursor_sha256=witness.sha(cursor), history_settled=False, capture_permitted=False)
+
+
+def observe(root, mailbox, *, baseline_variant=None):
+    before = local(root, baseline_variant=baseline_variant)
+    request = document(Path(root) / 'resume-request.json')['request']
+    remote = mailbox.call('observe')
+    require = replace.require
+    require(remote.get('unit_verified') is True and remote.get('restart_guard_verified') is True and
+            remote.get('controller_uid') == os.geteuid(), 'INDEPENDENT_MAILBOX_REQUIRED')
+    observed = remote['observed']
+    require(observed['ticket'] == request['ticket'] and observed['capture_permitted'] is False and
+            type(observed['consumed']) is dict and
+            observed['consumed']['request_sha256'] == witness.sha(request), 'OBSERVER_REMOTE_BINDING')
+    fence = observed['fence']
+    require(fence['new_link_admission'] == 'OPEN_LOCAL_ONLY' and fence['opening_invalidated'] is False and
+            fence['accepted_target_work'] == 0 and fence['direct_support_writes_closed'] is True and
+            fence['old_links_excluded'] is True, 'OBSERVER_REMOTE_NOT_NORMAL')
+    after = local(root, baseline_variant=baseline_variant)
+    require(all(before[name] == after[name] for name in before if name != 'cursor_sha256'),
+            'OBSERVER_INTERVAL_CHANGED')
+    return dict(before, result='ACCEPTED_SUPPORT_READ_ONLY_NORMAL')
 
 
 def main():
