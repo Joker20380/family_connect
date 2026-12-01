@@ -5,10 +5,13 @@ Separate recovery-required entry and support-only clean-exit executor are implem
 real user-process/loopback-SSH broken-before-preparation case passes, including two lost replies
 and no repeated open. Root endpoint is not attributed to this fixture. Dedicated closure delivery
 and non-arming unit staging are implemented as a checkpoint; root integration and full reader remain
-pending. [Current iteration](releases/2026-12-01-legacy-installed.md). Production selected support
+pending. [Current iteration](releases/2026-12-01-legacy-installed.md).
 Dedicated package kind now binds its own staging reader/destinations;36 package/installer subset
 checks PASS,1 isolated-root component skip. This is not a full package or application acceptance.
-admission remains CLOSED after the observed OOM/restart; no recovery or production mutation.
+Expanded native recovery/observer/preparation/Resume context52 PASS, including actual controller
+death and lost signal/SSH replies. Root delivery first refuses operator tar ownership; preserved.
+Dedicated extraction now also includes both immutable support runtime contracts (37 subset PASS).
+Production support admission remains CLOSED after the observed OOM/restart; no production mutation.
 Previous accepted Linux/Initial/phase0/readiness and27fa DONE retain their exact source scopes;
 changed-source mandatory gates are pending. One NEXT remains the root-installed legacy boundary.
 

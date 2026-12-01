@@ -10,6 +10,24 @@ import pytest
 from scripts import fc_legacy_stage as stage
 
 
+def test_legacy_capsule_includes_exact_runtime_contracts(tmp_path):
+    import io
+    import tarfile
+    capsule = tmp_path/'source.tar'
+    names = ('control/application_legacy.py', 'deploy/support-chat/support-capture-v1.json',
+             'deploy/support-chat/support-capture-v2.json')
+    with tarfile.open(capsule, 'w', format=tarfile.PAX_FORMAT, pax_headers={'comment': 'a'*40}) as archive:
+        for name in names:
+            member = tarfile.TarInfo(name)
+            member.mode, member.size = 0o644, 3
+            archive.addfile(member, io.BytesIO(b'{}\n'))
+    output = tmp_path/'output'
+    output.mkdir()
+    stage.legacy_source_tree(capsule, output, 'a'*40)
+    assert {str(path.relative_to(output)) for path in output.rglob('*') if path.is_file()} == set(names)
+    assert all((output/name).read_bytes() == b'{}\n' for name in names)
+
+
 def test_initial_preflight_still_refuses_legacy(tmp_path, monkeypatch):
     from control import application_installed_arm as arm
     monkeypatch.setattr(arm, 'load', lambda path: {'support_backend': 'legacy-resume'})
@@ -54,7 +72,7 @@ def test_delivery_intent_partial_reconciliation_and_exact_repeat(tmp_path, monke
             path = prepared/name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(Path(stage.__file__).read_bytes() if path.name == 'fc_legacy_stage.py' else b'pass\n')
-    monkeypatch.setattr(stage, 'source_tree', capsule)
+    monkeypatch.setattr(stage, 'legacy_source_tree', capsule)
     copied = stage.stage_source
     completed = False
     def copy(prepared, destination):

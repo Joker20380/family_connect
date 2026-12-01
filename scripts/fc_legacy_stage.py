@@ -6,6 +6,7 @@ from pathlib import Path
 import stat
 import sys
 import tempfile
+import tarfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fc_existing_installer import (checksum, delivery_directory, file_conflicts, prerequisites,
@@ -16,6 +17,21 @@ from fc_software_directory import verify, LEGACY_SCHEMA
 SOURCE = Path('/opt/fc-legacy-source')
 PACKAGE = Path('/opt/fc-legacy-payload')
 EVIDENCE = Path('/var/lib/fc-legacy-stage')
+
+
+def legacy_source_tree(capsule, destination, revision):
+    source_tree(capsule, destination, revision)
+    with tarfile.open(capsule, 'r:') as archive:
+        for name in ('deploy/support-chat/support-capture-v1.json', 'deploy/support-chat/support-capture-v2.json'):
+            member = archive.getmember(name)
+            require(member.isfile() and member.size <= 65536, 'LEGACY_PACKAGE_CONTRACT_TYPE')
+            path = Path(destination)/name
+            delivery_directory(path.parent)
+            with archive.extractfile(member) as incoming, path.open('xb') as outgoing:
+                outgoing.write(incoming.read())
+                os.fchmod(outgoing.fileno(), 0o644)
+                outgoing.flush()
+                os.fsync(outgoing.fileno())
 
 
 def owned_tree(root):
@@ -38,7 +54,7 @@ def delivery(expected, *, apply=False):
     file_conflicts(PACKAGE/'rootfs')
     with tempfile.TemporaryDirectory(prefix='fc-legacy-source-') as temporary:
         prepared = Path(temporary)
-        source_tree(PACKAGE/'components/initial.tar', prepared, receipt['initial'])
+        legacy_source_tree(PACKAGE/'components/initial.tar', prepared, receipt['initial'])
         require((prepared/'control/application_legacy.py').is_file() and
                 (prepared/'scripts/control_ha_legacy_mailbox.py').is_file() and
                 checksum(prepared/'scripts/fc_legacy_stage.py') == checksum(__file__),

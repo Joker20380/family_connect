@@ -37,9 +37,9 @@ Each new test uses a new operation/root; no failed operation is replayed for PAS
 | Boundary | Executed result | Limits |
 | --- | --- | --- |
 | Broken before first proposal | First native test PASS,31.15s | Genuine user support/mailbox processes and restricted loopback SSH; fixture endpoint, not root rollover |
-| Recovery faults/replacement controller | Expanded native context running | No acceptance claim until final receipt |
+| Recovery faults/replacement controller |52 native context PASS,611.73s | Four new recovery cases: remote replies, lost SIGTERM reply, actual controller death after generation/after Resume; includes unchanged observer/preparation/Resume context |
 | Dedicated delivery/repeat |21 unit tests PASS,1 explicit root skip | Includes existing installer tests; package verifier/dependency effects substituted in delivery unit tests |
-| Root UID delivery / actual endpoint | NOT_RUN at checkpoint | Separate disposable VM requested by local runner after its own capacity check |
+| Root UID delivery / actual endpoint | Delivery attempt1 REFUSED, endpoint NOT_RUN | Root package retained tar uid1000; `LEGACY_DELIVERY_ROOT` before intent/effects, not a bypassed guard |
 | Automatic collectors/full application reader | NOT_RUN | Support-open is not application acceptance |
 | Legacy cold/ordinary boot | NOT_RUN | No weakening of Legacy.retired or BOOT_CHANGED |
 | Successor package/changed-source CI | PENDING | Prior receipts are not successor acceptance |
@@ -49,6 +49,16 @@ directory was absent. Its log/XML are retained. Corrected lab authorization only
 uses new operations. Context3 selected a nonexistent test path and ran no tests, retained as such.
 Original OOM evidence and UNKNOWN memory growth/host pressure are unchanged. No memory/CPU
 limit changes and no leak-fix claim. Isolated timings are not production downtime/RTO.
+
+New packagea5b312d5 contents PASS, manifest9de5f163e5427df6cefe883d7dd17af0a94eb406a3fe701c81416723d867ef02;
+`installation_qualified=false`. Separate root VM uses clean base read-only, own tmpfs5GiB disk cap,
+4GiB guest RAM,4GiB memory reserve,1GiB ancillary budget; actual free/memory checks PASS before launch.
+This boot creates the lab, not a legacy cold-transition acceptance. No protected target is used as
+a mutable base. Delivery operator must use root ownership explicitly (`tar --no-same-owner`), not
+relax the ownership guard. Source review also identified legacy runtime contract files omitted by
+the Initial source subset; dedicated extraction includes both pinned support-capture JSON contracts.
+New extraction/backend/package subset37 PASS/1 explicit root skip. Earlier source/package remains
+immutable and is not promoted by a newer test result.
 
 Production packet still requires actual root sequence evidence, exact successor closure, independently
 qualified management recovery, host-profile qualification and bounded storage/retention. No implicit GC,
