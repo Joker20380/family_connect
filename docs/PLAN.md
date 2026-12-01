@@ -4,12 +4,14 @@
 
 **Single current NEXT — complete the root-installed legacy application boundary: dedicated staging,
 real automatic collectors and independent whole-application acceptance.**
-Continuation after74c4ec76 now has an executable selected `legacy-resume` backend and real native
-Resume/mailbox SSH qualification: genuine predecessor history, linked first transition, lost SSH
-replies, actual controller death, same-operation read-only repeat, restart refusal and modelled next
-boot selection. Local new-boundary29 PASS/0 skips includes5 native/SSH scenarios; source/regression89
-PASS. The native run uses clean process exits and an explicitly substituted cold-selection boundary,
-not a new kernel reboot or the root production rollover endpoint. Initial remains strict.
+Continuation after74c4ec76 delivers an executable selected `legacy-resume` backend. Runtime76bcb284
+HA-native46712493501 PASS362+28+32/0 skips includes5 actual native/SSH cases: genuine predecessor
+history, first transition, lost replies, controller death, repeat, restart refusal and latest accepted
+operation selection. Positive cold selection is modelled with real clean process exit, not a kernel
+reboot or root production endpoint acceptance. Initial remains strict; fixture correction33ced2a3
+does not change runtime/HA qualification inputs. Final Initial46719877506 PASS9 jobs/271 tests/0 skips;
+Full Linux46719877336 PASS including render/build/extracted runtime+GTK; phase046719877460 PASS,
+including actual downstream failover/auth/offline/revocation. Component gates do not make a package READY.
 Root installed application staging, timed root/system/user collector execution and the full independent
 PG/console/publisher/application reader are still NOT qualified for legacy. No successor production
 package exists. See [current result](releases/2026-12-01-legacy-application.md) and
@@ -17,19 +19,12 @@ package exists. See [current result](releases/2026-12-01-legacy-application.md) 
 Bounded production read-only diagnosis confirms NL1 OOM-kill/SIGKILL at11:58:34UTC, automatic restart1
 and start11:58:40; reason for memory growth and whole-VPN impact remain UNKNOWN. Current selected
 support link is CLOSED/uninvalidated/consumed=null; no recovery, generation transfer or restart.
-Strict FD identity diagnostics exposed delayed disposal of previous-test SQLite connections in new
-Linux46701664811; original648ae44/45 cause remains UNKNOWN. Full Linux remains a gate until the actual
-render/build/extracted-runtime stages pass. Separate phase046701664529 FIFO INITIAL_CONTROL_FILE
-failure is retained; no guard/deadline relaxation or workflow retries to obtain green.
-An addressed deterministic ticket-retirement race was subsequently reproduced (nlink1→0 despite
-scanner mutex) and corrected with nonblocking synchronized unlink/deferred stale-ticket reaping.
-17 admission tests pass; this substantive source correction requires its own CI, not a retry of the
-failed operation or reuse of27fa installation acceptance. Full installed legacy boundary stays NEXT.
-ca77 native/SSH32 PASS; a further renderer configuration correction has123 addressed PASS and needs
-exact-source CI. Pure rendering success is not root-installed collector/application acceptance.
-76 HA-native PASS362+28+32/0 skips. Its Initial/phase0 fixture Driver.legacy failures are retained;
-five constructor-bypassing Initial fixtures now explicitly select Initial,119 local PASS/21 native/root
-skips. Full mandatory CI for this fixture correction remains required; no runtime guard fallback.
+Strict FD diagnostics exposed earlier-fixture SQLite lifetime defects, now explicitly closed;
+original648ae44/45 remains UNKNOWN. A deterministic FIFO retirement race has its own synchronized
+nonblocking correction; original CI failure-time inode state remains unavailable. All original failures
+and intermediate CI outcomes remain in the dated report. No tolerances, guard/deadline weakening or
+retries of old failed operations. Full Linux includes real render/build/extracted-runtime, not candidate
+packaging alone; source/component success does not replace full installed legacy acceptance.
 Dependencies: unchanged27fa DONE, accepted Resume/replacement/generation and cold interlock. Completion
 gate: exact successor source/package, actual root installed legacy scenario and independent application
 readback, mandatory CI and explicit production impact/recovery/storage prerequisites. No production

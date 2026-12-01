@@ -10,6 +10,13 @@ See [current source/evidence result](../releases/2026-12-01-legacy-application.m
 [historical preparation result](../releases/2026-12-01-owner-transition.md) and
 [accepted production Resume procedure](support-boot-resume.md).
 
+Current runtime source is `76bcb284fccc64a8e666d46a333e4c802acf5b82`; Initial fixture correction
+`33ced2a350ca21668d835e629a49b0262db7a317` changes no runtime or HA qualification inputs.
+HA-native46712493501 qualifies362+28+32 tests/0 skips, with the limited scope below. No production
+successor package/configuration SHA is fabricated. Native private evidence index:
+`/mnt/data/fc-lab-storage-20261129/results/legacy-backend-after74c4ec76/evidence-native-final-index.json`,
+SHA256 `ab5179b591a4892f08cf5160c0a1e4bec3008666ceed89531bc8098fb01ef95a`.
+
 ## Exact existing target and inputs
 
 Target is the OWNER laptop, not RU/NL1/NL2 or a replacement VPS. Private machine hash, inode/dev/mode
@@ -287,11 +294,17 @@ consumed=null/CLOSED, no current-manifest reclosure seal and invalidated=false. 
 observed process replacement, not the cause of memory growth. Selected support admission is closed;
 whole VPN failure is not established. The zero-message spool count is not proof of prior delivery.
 No production recovery occurred. Current normal preflight refuses OBSERVER_REMOTE_BINDING.
+The native restart scenario retains a proposal made while its original link was accepted. This does
+not establish a new preparation for today's already-refused production link. A sanctioned recovery
+preparation/retirement contract for that current state remains part of the production gate; never
+fabricate a normal preflight receipt to obtain a proposal.
 
 ## Decision gate
 
-NOT READY: full mandatory CI remains tracked separately from Linux candidate packaging; original
-failures are retained. Live accepted remote binding is not established; root installed legacy staging,
+NOT READY: full Linux46719877336 (including render/build/extracted), Initial46719877506 and
+phase046719877460 pass, distinct from candidate packaging; all original failures remain retained.
+HA76 and publisherdae5 retain exact unchanged-component reuse bindings, not a new installed receipt.
+Live accepted remote binding is not established; root installed legacy staging,
 real automatic collectors and independent whole-application acceptance remain unqualified. No complete
 successor package/production target hashes; OS profile conflict; unqualified management recovery;
 unbudgeted new runtime/staging/retention. Native process/SSH tests do not establish an ordinary boot.

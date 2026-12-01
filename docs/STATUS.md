@@ -1,35 +1,26 @@
 # Текущее состояние / Current state
 
 **1 December after74c4ec76 — executable legacy Resume backend; application qualification PARTIAL.**
-Exact runtime76bcb284 HA-native46712493501 PASS:362 existing +28 preparation +32 legacy, zero skips.
-Its Initial/phase0 gates expose a fixture integration defect: five Initial fixtures construct Driver
-without __init__ and omit the newly required explicit backend selection. They now select Initial
-(`legacy=False`); no production fallback or runtime guard changes. Addressed119 PASS/21 explicit
-native/root skips; full Linux/Initial/phase0 must run on the corrected fixture source. All original
-76 failures remain retained and must not be relabelled PASS. Root installed legacy remains NOT_RUN.
-Source checkpointdae5b2f2 is pushed and remote-verified; full Linux46710236812, phase046710237097,
-HA-native46710236745 and applicable Initial/publisher/readiness workflows started, not yet acceptance.
-Separate deterministic FIFO regression now proves retirement unlink changes an opened ticket's
-nlink1→0 while another scanner holds the queue mutex. Retirement now uses that mutex nonblocking,
-or closes its lease and leaves a stale ticket for the next locked scanner; unchanged strict link/
-identity/deadline guards. Addressed admission suite17 PASS. Original CI failure-time inode state was
-not captured, so this is not a retrospective proof of that precise CI execution. New-source CI needed.
-Exactca77 native/SSH matrix32 PASS/0 skips109.77s. A subsequent addressed renderer test exposed an
-Initial-only `source`/`python` lookup in the legacy unit renderer; the explicit legacy branch now uses
-its pinned controller tree and one common configured interpreter. Both renderers/related suites123
-PASS/0 skips; no Initial staging bypass. Root installed legacy acceptance remains NOT_RUN.
-Explicit legacy selection now connects cold retirement, accepted Resume and remote reclosure/generation
-to application support/normal/readback paths without changing Initial. Native loopback SSH matrix5
-PASS uses real support/mailbox processes, genuine history/jobs, lost remote replies, actual controller
-exit, same-operation repeat and next-operation selection under a modelled boot. New-boundary total29
-PASS/0 skips; relevant source/regression89 PASS. No actual cold reboot, root-installed application or
-automatic root/system/user collector acceptance is claimed. [Exact scope and evidence](releases/2026-12-01-legacy-application.md).
-Production diagnosis only: NL1 OOM-kill/SIGKILL11:58:34UTC → restart1 → start11:58:40, fresh challenge
-and consumed=null/CLOSED; selected support admissions remain refused, not a proven whole-VPN outage.
-No production recovery or mutation. Linux strict identities expose prior-fixture SQLite lifetime
-defects in new46701664811; original44/45 remains UNKNOWN. Full Linux and separate phase0 FIFO gate
-are still tracked, not all-CI PASS. Installed27fa remains DONE; packet NOT READY, production/HA-02/
-kit/custody/source-host-free restore/onboarding remain open. One NEXT: root-installed legacy boundary.
+Runtime76bcb284, corrected Initial fixtures33ced2a3, both pushed and remote-verified. HA-native46712493501
+PASS362 existing +28 preparation +32 legacy, zero skips. The5 native/SSH cases exercise genuine
+support/mailbox processes, history/jobs, lost remote replies, actual controller exit, repeat and latest
+accepted predecessor selection under a modelled boot. No real cold reboot or root endpoint acceptance
+is attributed to them. Initial stays strict. [Exact matrix/evidence](releases/2026-12-01-legacy-application.md).
+Final fixture-source Initial46719877506 PASS all9 jobs/271 tests/0 skips; readiness46719877083 PASS.
+Full Linux46719877336 PASS including render/build/extracted runtime+GTK; phase046719877460 PASS,
+including pytest/Cargo/build/provision/failover/auth/offline/revocation. Failed76 receipts stay preserved,
+not reclassified; Linux candidate was not used as this gate. HA76/publisherdae5 reuse is byte-bound.
+Strict FD identities proved delayed disposal of earlier-fixture SQLite connections; explicit closure
+fixes that lifetime defect without tolerances. Original648ae44/45 cause remains UNKNOWN. Separately,
+deterministic FIFO retirement race nlink1→0 under another scanner's mutex is corrected by nonblocking
+synchronized unlink or deferred locked reaping; floors, fail-fast, drain and deadlines are unchanged.
+Production read-only diagnosis: NL1 OOM-kill/SIGKILL11:58:34UTC → restart1 → start11:58:40; new
+process/challenge, consumed=null/CLOSED and no reclosure seal. Reason for memory growth UNKNOWN;
+selected support admission refused, not a proven whole-VPN outage. No production recovery/mutation.
+Dedicated legacy staging, root remote endpoint, real automatic root/system/user collectors and full
+independent application acceptance remain NOT_RUN. Packet NOT READY: successor package, host profile,
+management recovery and runtime storage/retention gates remain. Installed27fa stays DONE; production,
+HA-02, kit/custody/source-host-free restore/onboarding stay open. One NEXT: root-installed legacy boundary.
 
 **Historical intermediate result,1 December after74c4ec76 — bounded Linux FD diagnosis.**
 Original46688500467 artifacts preserved; historical44/45 cause remains UNKNOWN (no FD identities).

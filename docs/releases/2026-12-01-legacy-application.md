@@ -120,6 +120,10 @@ mandatory CI. Full phase0 standard37FAILED/10386PASS/1019skip; failover37FAILED/
 all37 failure IDs use this missing fixture attribute. Downstream failover checks were skipped, not PASS.
 Original artifacts retained under `linux-fd-after74c4ec76/phase0-full-76bcb284/` and
 `phase0-failover-76bcb284/`; failed operations are not rerun or rewritten.
+Linux46712493473 also failed with the same37 IDs; render/build/extracted stages were skipped. Its
+artifact15526241960 SHA256 `445c0ab3f6285bf882b14d24b2de9614cf2f53603cd64130850901c44197c5d5`
+was retained before pushing the fixture correction. Earlierdae5/ca77 Linux runs were cancelled by
+substantive source updates, not accepted; their terminal summaries remain retained separately.
 
 Latest addressed source/regression pass:105 tests/0 skips (`source-fifth.log`), including collector
 startup-cycle prevention, rechecking notification history on completed normal observation and explicit
@@ -161,13 +165,65 @@ admission cases pass17/0 skips (`fifo-retirement-after.log`). This source is not
 receives separate CI; that immutable installed result remains DONE. New full CI is not a rerun of an
 old failed operation.
 
+## Final-source CI ledger
+
+Qualification source `33ced2a350ca21668d835e629a49b0262db7a317` changes only five Initial fixture
+backend assignments and documentation relative to runtime76bcb284. Source76 runtime, HA workflow,
+native tests and their imported fixture inputs are byte-identical; HA46712493501 is reused only for
+that explicit unchanged component scope. Likewise publisher46710236830 atdae5b2f2 passes and its
+watched runtime/workflow/fixture inputs remain unchanged. No manual dispatch of unchanged components.
+
+- Initial46719877506: SUCCESS, all9 jobs,271 tests/0 skips. Core133, reconciliation49, timer kernel37,
+  live23, timer application4, collector19, admission feed/initial/final2 each. Nine downloaded artifact
+  ZIPs and every XML/receipt verified; all receipts bind33. This is Initial regression acceptance,
+  **not** legacy automatic collector or installed27fa reacceptance.
+- Initial receipt `linux-fd-after74c4ec76/initial-33ced2a3-all-nine-receipt.json`, SHA256
+  `386fce26dc3a89c2dfd848e7642786c79d9714329ec9fb2f9e40439d9b7abd40`.
+- Readiness46719877083: SUCCESS.
+- Full Linux46719877336: SUCCESS, real full pytest, GTK render, build, extracted runtime outside
+  checkout and extracted GTK stages all SUCCESS, not skipped. Standard10423 PASS/1019 skips;
+  root258 PASS; snapshot98 PASS; native210 PASS/158 skips; full context coverage true. These full-suite
+  context skips are distinct from the separate zero-skip HA/Initial qualification matrices. Three
+  artifacts downloaded/verified;35 preview-manifest hashes and six-file desktop archive checked.
+  Receipt `linux-fd-after74c4ec76/linux-33ced2a3-terminal-receipt.json`, SHA256
+  `104951b61935214eb20450249926b8567b3e12bc6d697f42e5cdee9516b0c017`.
+  Complete uploaded pytest logs and exact raw job steps retained; complete raw Actions job log was
+  unavailable through local authentication. Successful render/extracted steps are evidenced by the
+  job receipt, not a claim that the missing complete raw job log was recovered. No release/install.
+- Phase046719877460: SUCCESS both jobs; full pytest and Cargo, Docker build, provision, failover,
+  auth, offline, revocation and cleanup actually executed successfully. Full pytest context counts
+  match Linux. Docker BuildKit clipped its internal build log at2MiB, so no complete Docker-internal
+  pytest count is claimed; the build/downstream step receipts prove their execution and success.
+  Failover artifact15527703746 SHA256
+  `65f979b8357988df734128d1a9ee8dbdae82d55b3d8f7657621145b18dddf417`; full artifact15527349953
+  SHA256 `1822a8c10057cab1cdcf48e18fd31862b4032ee47a781c5a71e6bc9567d10e6b` downloaded/verified.
+
+Consolidated receipt:
+`/mnt/data/fc-lab-storage-20261129/results/linux-fd-after74c4ec76/ci-33ced2a3-terminal-summary.json`,
+SHA256 `03c99f887781dbf6f397ae2aa842c44670a20a6c2bb2aad9198eee4d81d78808`.
+Reuse input ledger `ci-33ced2a3-component-reuse-inputs.json` SHA256
+`8ec952c261de6437dd8ab060c8b3cb7151d6224da39d5c8561bee00c09c3aecb` verifies335 scoped HA inputs
+and25 publisher inputs unchanged. Publisher artifact15521476087 SHA256
+`992b9e3a5337d675d092ab1cf50b5f739636dc7b174824ae65b293e3aec06e2a` retains122 unit PASS/0 skips
+and8 native cases atdae5. Neither unchanged component is mislabeled as newly run at33.
+
+Native evidence index `legacy-backend-after74c4ec76/evidence-native-final-index.json` SHA256
+`ab5179b591a4892f08cf5160c0a1e4bec3008666ceed89531bc8098fb01ef95a` retains failures, private
+diagnostics and source-qualified stand results. Only the newly created loopback sshd was stopped;
+its temporary authorization was removed and private fixture archives retained. No production service
+was stopped. Final documentation changes do not alter the tested runtime/fixture sources above.
+
 ## Remaining production gates
 
 Dedicated root legacy staging and real root remote endpoint/application integration; actual timed
-system/user collectors and independent full application reader; mandatory CI; reviewed successor
+system/user collectors and independent full application reader; reviewed successor
 package/configuration/target hashes; Ubuntu26.04 vs pinned26.04.1 profile contract (not claimed ABI
 incompatibility); independent management recovery; per-filesystem new runtime/staging/retained-old/
 growth budget and retention contract. No GC is implemented by saying current+one-prior.
+Current production normal preflight still refuses the unbound OWNER/NL1 link. The native restart test
+had a proposal accepted before its controlled restart; it does not manufacture a new normal proposal
+for today's already-refused production state. Its sanctioned recovery preparation/retirement contract
+also remains open. Passing current CI is not production successor-package or installation readiness.
 
 Native stand budget was separate from VM capacity: sampled /tmp free14603141120 bytes, budget512MiB
 disk/1GiB memory; extracted sshd tools3440114 bytes, standalone loopback user daemon, no installed
