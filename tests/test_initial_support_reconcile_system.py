@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import signal
+import sqlite3
 import time
 import uuid
 
@@ -18,6 +19,58 @@ from scripts.control_ha_initial_observer import ProjectionObservation
 from tests.test_initial_support_system import target, observation
 from tests.test_initial_support_application_system import installed_source, command
 from tests.test_initial_support_projections import peer
+
+
+@pytest.mark.parametrize('linked',[False,True])
+def test_native_completed_floor_refuses_projection_ciphertext_rollback(installed_source,monkeypatch,linked):
+    controller,backend,config,root,gate = installed_source
+    prior = controller.prepare(config,uuid.uuid4().hex)
+    backend.start_admission(prior['operation'])
+    assert backend.ready(prior,backend.process(prior))
+    for role in ('support','mailbox'): command('systemctl','stop',backend.unit(prior,role))
+    backend.no_uid_writers(config['uid'])
+    database = Path(config['store'])/'history.sqlite'
+    with sqlite3.connect(database) as connection:
+        rows = connection.execute('SELECT id,sealed FROM records WHERE id IN (?,?)',
+                                  ('support-bindings','support-threads')).fetchall()
+    before = backend.store(config,quiescent=True)
+    retained = controller.history(prior)
+    with backend.source(prior).locked() as source:
+        source.collect(before)
+        assert source.publications()[-1]['accepted_before'] == before['projections']
+    plan = controller.prepare(config,uuid.uuid4().hex,predecessor=prior['operation'])
+    with backend.source(plan).locked() as source:
+        accepted = recovery.reconcile(backend,plan,source,backend.store(config,quiescent=True))
+        assert accepted['projections']['support-bindings']['sequence'] > before['projections']['support-bindings']['sequence']
+        assert len(list(source.root.glob('reconciliation-floor-*.json'))) == 1
+    complete = next(Path(plan['root']).glob('reconciliation-*-complete.json'))
+    sealed = complete.read_bytes()
+    snapshot = Path(config['snapshot']).read_bytes()
+    stat = database.stat()
+    with sqlite3.connect(database) as connection:
+        connection.executemany('UPDATE records SET sealed=? WHERE id=?',[(sealed,name) for name,sealed in rows])
+    assert (database.stat().st_ino,database.stat().st_mode) == (stat.st_ino,stat.st_mode)
+    current = backend.store(config,quiescent=True)
+    assert current['records'] == before['records']
+    with monkeypatch.context() as patch:
+        patch.setattr(recovery,'apply',lambda *args:pytest.fail('rollback must not invoke writer'))
+        patch.setattr(type(source),'collect',lambda *args:pytest.fail('rollback must not collect'))
+        if linked:
+            patch.setattr(backend,'boot',lambda:'modelled-next-boot')
+            operation = uuid.uuid4().hex
+            with pytest.raises(ValueError,match='^INITIAL_ACCEPTED_PROJECTION_ROLLBACK$'):
+                controller.prepare(config,operation,predecessor=plan['operation'])
+            assert not (controller.registry/operation).exists()
+        else:
+            with pytest.raises(ValueError,match='^INITIAL_ACCEPTED_PROJECTION_ROLLBACK$'):
+                backend.start_admission(plan['operation'])
+    assert backend.process(plan) is None
+    assert complete.read_bytes() == sealed and controller.history(prior) == retained
+    assert Path(config['snapshot']).read_bytes() == snapshot
+    observation(dict(case='completed-floor-ciphertext-rollback',new_operation=linked,
+        real_writer_uid=config['uid'],prestage_refusal='INITIAL_ACCEPTED_PROJECTION_ROLLBACK',
+        original_complete_preserved=True,new_effects=False,actual_reboot=False,
+        full_installation_accepted=False))
 
 
 @pytest.fixture(autouse=True)

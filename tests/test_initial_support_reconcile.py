@@ -3,6 +3,7 @@ import hashlib
 import json
 import multiprocessing
 import os
+import sqlite3
 from pathlib import Path
 import time
 
@@ -13,6 +14,7 @@ from messenger.store import Store
 from scripts import control_ha_initial_reconcile as recovery
 from scripts import control_ha_initial_notifications as notifications
 from scripts.control_ha_initial import Initial, digest, read, save
+from scripts.control_ha_initial_application import ApplicationSource, ApplicationSystem
 from scripts.control_ha_initial_inputs import store as read_store
 from tests.test_initial_support_application import application, observation
 from tests.test_initial_support_projections import existing, peer, document
@@ -57,6 +59,108 @@ def reconcile(prepared):
     source, backend, _ = prepared
     with source.locked():
         return recovery.reconcile(backend,source.plan,source,backend.store(source.config,quiescent=True))
+
+
+@pytest.mark.parametrize('linked',[False,True])
+def test_completed_projection_rollback_rejected_by_prestage(prepared,existing,monkeypatch,linked):
+    source,backend,_ = prepared
+    store,owner,public,key = existing
+    rows = store._db.execute('SELECT id,sealed FROM records WHERE id IN (?,?)',
+                            ('support-bindings','support-threads')).fetchall()
+    with source.locked():
+        source.synthetic(document(public,2,[peer(2)]),observation(existing))
+    store.close()
+    accepted = reconcile(prepared)
+    history = {path:str(hashlib.sha256(path.read_bytes()).hexdigest())
+               for root in (source.base,Path(source.plan['root'])) for path in root.glob('*.json')}
+    snapshot = Path(source.config['snapshot']).read_bytes()
+    database = Path(source.config['store'])/'history.sqlite'
+    inode = database.stat().st_ino
+    with sqlite3.connect(database) as connection:
+        connection.executemany('UPDATE records SET sealed=? WHERE id=?',[(sealed,name) for name,sealed in rows])
+    assert database.stat().st_ino == inode
+    current = backend.store(source.config,quiescent=True)
+    assert current['projections']['support-bindings']['sequence'] == 1
+    assert all(current['records'][name] == value for name,value in accepted['records'].items()
+               if name not in ('support-bindings','support-threads'))
+    if linked:
+        source.plan = deepcopy(source.plan)
+        source.plan.update(operation='e'*32,boot='next-modelled-boot',root=str(source.base.parent/('e'*32)))
+        Path(source.plan['root']).mkdir(mode=0o700)
+        backend.boot = lambda:'next-modelled-boot'
+    backend.source = lambda plan:ApplicationSource(backend.registry,plan)
+    monkeypatch.setattr(Initial,'plan',lambda self,operation:source.plan)
+    effects = []
+    monkeypatch.setattr(Initial,'run',lambda self,operation:effects.append('worker-start'))
+    monkeypatch.setattr(ApplicationSource,'collect',lambda self,current:effects.append('collection'))
+    original = recovery.apply
+    monkeypatch.setattr(recovery,'apply',lambda *args:(effects.append('writer'),original(*args))[1])
+    with pytest.raises(ValueError,match='^INITIAL_ACCEPTED_PROJECTION_ROLLBACK$'):
+        ApplicationSystem.start_admission(backend,source.plan['operation'])
+    assert effects == []
+    assert Path(source.config['snapshot']).read_bytes() == snapshot
+    assert all(hashlib.sha256(path.read_bytes()).hexdigest() == value for path,value in history.items())
+
+
+@pytest.mark.parametrize('boundary',['before-floor','after-floor','after-complete'])
+def test_floor_crash_windows_reconcile_without_rewriting_effect(prepared,existing,monkeypatch,boundary):
+    source,backend,_ = prepared
+    with source.locked():
+        source.synthetic(document(existing[2],2,[peer(2)]),observation(existing))
+    existing[0].close()
+    original_floor = ApplicationSource.historical_floor
+    original_save = recovery.save
+    def interrupted_floor(self,*args,**kwargs):
+        if boundary == 'after-floor': original_floor(self,*args,**kwargs)
+        raise RuntimeError('controlled-floor-response-loss')
+    def interrupted_save(path,value,**kwargs):
+        result = original_save(path,value,**kwargs)
+        if str(path).endswith('-complete.json'): raise RuntimeError('controlled-complete-response-loss')
+        return result
+    with monkeypatch.context() as patch:
+        if boundary == 'after-complete': patch.setattr(recovery,'save',interrupted_save)
+        else: patch.setattr(ApplicationSource,'historical_floor',interrupted_floor)
+        with pytest.raises(RuntimeError,match='controlled-'): reconcile(prepared)
+    committed = backend.store(source.config,quiescent=True)
+    assert committed['projections']['support-bindings']['sequence'] == 2
+    before = {path:path.read_bytes() for path in source.base.glob('reconciliation-floor-*.json')}
+    monkeypatch.setattr(recovery,'apply',lambda *args:pytest.fail('committed SQLite effect must not repeat'))
+    assert reconcile(prepared) == committed
+    assert reconcile(prepared) == committed
+    assert len(list(source.base.glob('reconciliation-floor-*.json'))) == 1
+    assert all(path.read_bytes() == value for path,value in before.items())
+    assert read(next(Path(source.plan['root']).glob('*-complete.json')))['capture_permitted'] is False
+
+
+def test_historical_floor_allows_pending_forward_progress_and_rollover(prepared,existing):
+    source,backend,_ = prepared
+    with source.locked(): source.synthetic(document(existing[2],2,[peer(2)]),observation(existing))
+    existing[0].close()
+    accepted = reconcile(prepared)
+    complete = next(Path(source.plan['root']).glob('*-complete.json'))
+    sealed = complete.read_bytes()
+    with source.locked():
+        source.synthetic(document(existing[2],3,[]),accepted)
+        source.verify(accepted,source.current_file())
+    advanced = reconcile(prepared)
+    assert advanced['projections']['support-bindings']['sequence'] == 3
+    assert advanced['projections']['support-threads'] == accepted['projections']['support-threads']
+    with source.locked():
+        source.rollover(advanced)
+        assert source.audit()['epochs'] == 1
+        source.verify(advanced,source.current_file())
+        with pytest.raises(ValueError,match='INITIAL_ACCEPTED_PROJECTION_ROLLBACK'):
+            source.verify(accepted,source.current_file())
+    assert complete.read_bytes() == sealed
+
+
+def test_completed_reconciliation_missing_floor_is_not_recreated(prepared,existing):
+    source,backend,_ = prepared
+    with source.locked(): source.synthetic(document(existing[2],2,[]),observation(existing))
+    existing[0].close()
+    reconcile(prepared)
+    next(source.base.glob('reconciliation-floor-*.json')).unlink()
+    with pytest.raises(ValueError,match='INITIAL_RECONCILE_FLOOR_MISSING'): reconcile(prepared)
 
 
 def test_historical_fence_preserves_unknown_without_authorizing_capture(prepared,existing):

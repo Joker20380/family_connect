@@ -1,5 +1,22 @@
 # FC-only offline payload — capacity/preparation checkpoint
 
+## 1 December aftere0112c88 — completed historical-effect floor correction
+
+Original regression executed against fd97dbac code: both same-operation and new modelled boot/plan
+start_admission paths accepted exact restored P1 ciphertext rows after P2 reconciliation COMPLETE.
+Only support-bindings/support-threads were rolled back; inode, business/identity records, fresh P2
+file, witnesses and historical receipts were preserved. Private rollback-original.log retains both
+failed assertions. This is runtime reproduction with boundary adapters, not native-systemd evidence.
+
+The successor adds immutable historical projection floors under the shared target projection history.
+The floor is fsynced before COMPLETE, binds plan/operation/boot/intent/source and publication prefix,
+and records accepted semantic projections with unchanged expiry, no authority/dispatch/capture.
+All ordinary floor callers inherit rollback refusal; rollover hashes the floor into its archived
+epoch and carries the accepted projection into the next checkpoint. Exact after-state retries do not
+rewrite ciphertext; lawful forward/witnessed pending and notification progress are not frozen.
+A completed receipt missing its required floor refuses rather than synthesizing lost evidence.
+Qualification and archival/package/installed gates remain pending at this source checkpoint.
+
 ## 1 December after3a694d76 — qualified historical reconciliation and one successor
 
 Component source **fd97dbac12a109a09dd786d108ed68d4235136a3**. The pre-stage linked boot path now

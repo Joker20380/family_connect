@@ -238,6 +238,7 @@ def _reconcile(backend, plan, source, current):
                 sealed['writer'] == 'control_ha_initial_reconcile',
                 'INITIAL_RECONCILE_RECEIPT_BINDING')
         matches(sealed['after'],intent,after=True)
+        source.historical_floor(current,intent,completed=True)
         return current
     if not path.exists() and publication is None and feed is None:
         return current
@@ -270,6 +271,7 @@ def _reconcile(backend, plan, source, current):
     projections.verify(source.anchor(),current['projections'],publications,source.config['public'],require_applied=True)
     require(notifications.canonical(current['notifications'],now=time.time()) == source.normal(current,accepted=True),
             'INITIAL_RECONCILE_FEED_NOT_APPLIED')
+    source.historical_floor(current,intent)
     save(receipt,dict(schema=SCHEMA,intent=digest(intent),plan=digest(plan),after=current,
                       result='HISTORICAL_EFFECTS_RECONCILED',live_authority=False,dispatch=False,
                       writer='control_ha_initial_reconcile',capture_permitted=False))

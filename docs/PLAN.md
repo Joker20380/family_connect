@@ -2,6 +2,15 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Selected aftere0112c88 IN PROGRESS:** close the reproduced completed-reconciliation projection
+rollback before collection/writer/start, including new operation/boot and rollover. Qualify exact
+source with focused/native CI. Only after qualification: archive the two explicitly authorized
+fc00e612/f5720e5b leaves losslessly, assemble one independently verified successor, then one new
+clean-target activation/repeat/ordinary-boot attempt under a fresh8589934592-byte capacity gate.
+No other cleanup/archival, old-operation repair or production mutation. Historical results stay sealed.
+
+### Prior completed component checkpoint
+
 **Selected after3a694d76 COMPLETE — component and one-package scope.** Sourcefd97dbac reconciles
 fresh/expired witnessed pending bindings/feed before collection/rollover, preserving exact business
 anchors, pins, TTL, jobs, floors and unsettled markers. Capture remains denied. Structured INITIAL

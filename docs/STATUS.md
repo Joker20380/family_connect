@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+**1 December aftere0112c88 — historical projection rollback correction, qualification pending.**
+Exact ciphertext-row rollback P2→P1 reproduced through start_admission in same-operation and modelled
+linked contexts: two regression tests fail on the original code because no refusal occurs. The narrow
+successor persists a target/source/history-bound historical projection floor before reconciliation
+COMPLETE. Validation, collection and checkpoint audit inherit it without granting live authority,
+dispatch or capture. Crash-window, forward/rollover and real UID/systemd regressions are added.
+Next: exact-source native/CI qualification, then only the two authorized leaf archives, one successor
+package and one new installed scenario if capacity passes. No archival or VM has started.
+Historical activation/repeat PASS and failed ordinary boot remain unchanged.
+
 **1 December after3a694d76 — boot-reconciliation component/package acceptance COMPLETE.**
 Source **fd97dbac12a109a09dd786d108ed68d4235136a3** qualifies the exact witnessed historical before→after
 before linked admission collection/rollover, including expired bindings/feed without extending TTL or

@@ -72,6 +72,32 @@ class Source:
         introduced = self.business(current)
         observations = sorted(self.root.glob('observation-*.json'))
         require(len(observations) <= 512, 'INITIAL_PROJECTION_OBSERVATION_LIMIT')
+        historical = sorted(self.root.glob('reconciliation-floor-*.json'))
+        require(len(historical) <= 256, 'INITIAL_PROJECTION_HISTORY_LIMIT')
+        for path in historical:
+            record = read(path)
+            require(set(record) == {'schema','binding','operation','boot','plan','intent','publications_sha256',
+                                    'publication_count','accepted','introduced_records','live_authority',
+                                    'dispatch','capture_permitted'} and
+                    record['schema'] == 'fc-initial-historical-projection-floor-v1' and
+                    record['binding'] == self.binding and
+                    all(semantic.hexadecimal(record[name],64) for name in ('plan','intent')) and
+                    type(record['operation']) is str and type(record['boot']) is str and
+                    record['live_authority'] is False and record['dispatch'] is False and
+                    record['capture_permitted'] is False and
+                    path.name == 'reconciliation-floor-'+record['intent']+'.json',
+                    'INITIAL_RECONCILE_FLOOR_BINDING')
+            count = record['publication_count']
+            require(type(count) is int and 0 < count <= len(publications) and
+                    digest(publications[:count]) == record['publications_sha256'],
+                    'INITIAL_PROJECTION_HISTORY_TRUNCATED')
+            semantic.verify(self.anchor(),record['accepted'],publications[:count],
+                            self.config['public'],require_applied=True)
+            floor = record['accepted']['support-bindings']['sequence']
+            require(current['projections'].get('support-bindings',{}).get('sequence',0) >= floor,
+                    'INITIAL_ACCEPTED_PROJECTION_ROLLBACK')
+            require(all(current['records'].get(name) == value for name,value in record['introduced_records'].items()),
+                    'INITIAL_INTRODUCED_RECORD_CHANGED')
         for path in observations:
             observation = read(path)
             require(set(observation) == {'schema','binding','operation','publications_sha256','publication_count',
@@ -93,6 +119,26 @@ class Source:
             require(all(current['records'].get(name) == value for name,value in observation['introduced_records'].items()),
                     'INITIAL_INTRODUCED_RECORD_CHANGED')
         return introduced
+
+    def historical_floor(self, current, intent, *, completed=False):
+        if intent['publication'] is None:
+            return
+        publications = self.publications()
+        introduced = self.floors(current,publications)
+        semantic.verify(self.anchor(),intent['after']['projections'],publications,
+                        self.config['public'],require_applied=True)
+        record = dict(schema='fc-initial-historical-projection-floor-v1',binding=self.binding,
+                      operation=intent['operation'],boot=intent['boot'],plan=intent['plan'],intent=digest(intent),
+                      publications_sha256=digest(publications),publication_count=len(publications),
+                      accepted=intent['after']['projections'],introduced_records=introduced,
+                      live_authority=False,dispatch=False,capture_permitted=False)
+        path = self.root/('reconciliation-floor-'+digest(intent)+'.json')
+        if completed:
+            require(path.exists(),'INITIAL_RECONCILE_FLOOR_MISSING')
+            require(read(path) == record,'INITIAL_RECONCILE_FLOOR_BINDING')
+        else:
+            require(current['projections'] == intent['after']['projections'],'INITIAL_RECONCILE_TRANSITION')
+            save(path,record)
 
     def business(self, current):
         return semantic.business(self.plan['inputs']['store'],current)
