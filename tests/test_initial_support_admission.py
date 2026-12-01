@@ -124,6 +124,46 @@ def test_fifo_prevents_new_readers_overtaking_waiting_collector(tmp_path):
     assert not list((tmp_path/'automatic-admission').glob('ticket-*'))
 
 
+def test_ticket_retirement_does_not_unlink_during_another_scanners_mutex(tmp_path):
+    with launched(tmp_path) as (channel, process):
+        receive(channel, 'acquired')
+        queue = Queue(tmp_path, time.monotonic()+3)
+        with queue.mutex():
+            ticket = next(queue.root.glob('ticket-*'))
+            descriptor = os.open(ticket, os.O_RDONLY | os.O_NOFOLLOW)
+            try:
+                original = os.fstat(descriptor)
+                channel.send('release')
+                receive(channel, 'ended')
+                current = os.fstat(descriptor)
+                assert current.st_nlink == original.st_nlink == 1
+                assert ticket.exists()
+                assert queue.live() == []
+            finally:
+                os.close(descriptor)
+        process.join(2)
+        assert process.exitcode == 0
+    assert not list((tmp_path/'automatic-admission').glob('ticket-*'))
+
+
+def test_nonblocking_retirement_does_not_relax_ticket_link_validation(tmp_path):
+    with launched(tmp_path) as (channel, process):
+        receive(channel, 'acquired')
+        queue = Queue(tmp_path, time.monotonic()+3)
+        ticket = next(queue.root.glob('ticket-*'))
+        extra = tmp_path/'foreign-link'
+        os.link(ticket, extra)
+        try:
+            with queue.mutex(), pytest.raises(ValueError, match='INITIAL_CONTROL_FILE'):
+                queue.live()
+        finally:
+            extra.unlink()
+        channel.send('release')
+        receive(channel, 'ended')
+        process.join(2)
+        assert process.exitcode == 0
+
+
 def test_reader_then_collector_waits_before_registry_and_source(tmp_path):
     source = tmp_path/'source'
     source.mkdir(mode=0o700)

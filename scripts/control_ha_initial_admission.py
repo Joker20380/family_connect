@@ -73,7 +73,7 @@ class Queue:
         time.sleep(remaining(self.deadline, .02, DEADLINE))
 
     @contextmanager
-    def mutex(self):
+    def mutex(self, *, blocking=True):
         self.check()
         path = self.root/'queue.lock'
         descriptor = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
@@ -85,6 +85,8 @@ class Queue:
                     break
                 except BlockingIOError as error:
                     if error.errno not in (errno.EAGAIN, errno.EWOULDBLOCK):
+                        raise
+                    if not blocking:
                         raise
                     self.pause()
             self.identity(path, descriptor)
@@ -129,6 +131,7 @@ def admitted(directory, deadline, event):
     queue = None
     ticket = None
     descriptor = None
+    failure = None
     try:
         with bounded(deadline, DEADLINE):
             queue = Queue(directory, deadline)
@@ -158,18 +161,28 @@ def admitted(directory, deadline, event):
             queue.identity(ticket, descriptor)
             event['result'] = 'COMPLETED'
     except BaseException as error:
+        failure = error
         event['result'] = str(error) if isinstance(error, ValueError) and re.fullmatch(
             r'[A-Z][A-Z0-9_]{1,120}', str(error)) else type(error).__name__
         raise
     finally:
         if descriptor is not None:
             try:
-                current = ticket.lstat()
-                opened = os.fstat(descriptor)
-                if (current.st_dev, current.st_ino) == (opened.st_dev, opened.st_ino):
-                    ticket.unlink()
+                with queue.mutex(blocking=False):
+                    current = ticket.lstat()
+                    opened = os.fstat(descriptor)
+                    if (current.st_dev, current.st_ino) == (opened.st_dev, opened.st_ino):
+                        ticket.unlink()
             except OSError:
                 event['cleanup'] = 'STALE_TICKET_REAPED_BY_NEXT_PARTICIPANT'
+            except ValueError as error:
+                if str(error) == DEADLINE:
+                    event['cleanup'] = 'STALE_TICKET_REAPED_BY_NEXT_PARTICIPANT'
+                elif failure is not None:
+                    failure.add_note('INITIAL_ADMISSION_CLEANUP_'+str(error))
+                else:
+                    event['result'] = str(error)
+                    raise
             finally:
                 os.close(descriptor)
         event['ended_monotonic'] = time.monotonic()

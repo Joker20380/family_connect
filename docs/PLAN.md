@@ -21,6 +21,10 @@ Strict FD identity diagnostics exposed delayed disposal of previous-test SQLite 
 Linux46701664811; original648ae44/45 cause remains UNKNOWN. Full Linux remains a gate until the actual
 render/build/extracted-runtime stages pass. Separate phase046701664529 FIFO INITIAL_CONTROL_FILE
 failure is retained; no guard/deadline relaxation or workflow retries to obtain green.
+An addressed deterministic ticket-retirement race was subsequently reproduced (nlink1→0 despite
+scanner mutex) and corrected with nonblocking synchronized unlink/deferred stale-ticket reaping.
+17 admission tests pass; this substantive source correction requires its own CI, not a retry of the
+failed operation or reuse of27fa installation acceptance. Full installed legacy boundary stays NEXT.
 Dependencies: unchanged27fa DONE, accepted Resume/replacement/generation and cold interlock. Completion
 gate: exact successor source/package, actual root installed legacy scenario and independent application
 readback, mandatory CI and explicit production impact/recovery/storage prerequisites. No production

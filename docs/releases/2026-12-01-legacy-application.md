@@ -119,6 +119,23 @@ Linux workflow is required after this substantive fix; a later PASS cannot expla
 Separate phase046701664529 failed FIFO ordering with INITIAL_CONTROL_FILE,10388PASS/1FAIL/1018skips;
 cause not attributed to the FD fix and guards/deadlines unchanged. These original failures remain.
 
+### Bounded FIFO retirement correction afterdae5b2f2
+
+Source inspection identified terminal ticket unlink outside the scanner's queue mutex. A new real
+two-process regression holds that mutex, opens the holder's ticket, requests normal completion and
+observes the same inode's nlink change1→0 underneath the scanner. Original source fails deterministically
+(`fifo-retirement-before.log`). This proves an unsynchronized retirement boundary; the original CI
+artifact has no failure-time inode trace, so it does not retrospectively identify its exact syscall race.
+
+Cleanup now attempts the same mutex **nonblocking** before unlink. If a scanner holds it or the original
+deadline has elapsed, completion closes the ticket lease and leaves its unchanged file for normal locked
+stale-ticket reaping. No waiting/deadline extension, pid-only absence inference, link-count tolerance,
+guard suppression, admission reordering or manual-mutation change. Primary exceptions are retained if
+cleanup also fails. The controlled regression and a hard-link-refusal regression plus all addressed
+admission cases pass17/0 skips (`fifo-retirement-after.log`). This source is not installed27fa and
+receives separate CI; that immutable installed result remains DONE. New full CI is not a rerun of an
+old failed operation.
+
 ## Remaining production gates
 
 Dedicated root legacy staging and real root remote endpoint/application integration; actual timed

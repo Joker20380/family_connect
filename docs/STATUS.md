@@ -1,6 +1,13 @@
 # Текущее состояние / Current state
 
 **1 December after74c4ec76 — executable legacy Resume backend; application qualification PARTIAL.**
+Source checkpointdae5b2f2 is pushed and remote-verified; full Linux46710236812, phase046710237097,
+HA-native46710236745 and applicable Initial/publisher/readiness workflows started, not yet acceptance.
+Separate deterministic FIFO regression now proves retirement unlink changes an opened ticket's
+nlink1→0 while another scanner holds the queue mutex. Retirement now uses that mutex nonblocking,
+or closes its lease and leaves a stale ticket for the next locked scanner; unchanged strict link/
+identity/deadline guards. Addressed admission suite17 PASS. Original CI failure-time inode state was
+not captured, so this is not a retrospective proof of that precise CI execution. New-source CI needed.
 Explicit legacy selection now connects cold retirement, accepted Resume and remote reclosure/generation
 to application support/normal/readback paths without changing Initial. Native loopback SSH matrix5
 PASS uses real support/mailbox processes, genuine history/jobs, lost remote replies, actual controller
