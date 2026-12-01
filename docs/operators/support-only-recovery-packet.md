@@ -1,5 +1,17 @@
 # OWNER/NL1 support-only recovery packet — afterf79e00f9
 
+## 2 December continuation — current decision gate
+
+The exact proof mismatch is fixed and a NEW root46449b25 operation reaches lawful Resume and
+authenticated successor observation. Semantic acceptance refuses LEGACY_NOTIFICATION_SOURCE_NOT_APPLIED
+on a genuine automatic binding update; the failed operation and source witnesses remain immutable.
+The new source implements operation-bound publication journaling with strict replay, pending its
+own root qualification/CI. Decision readiness remains NOT_READY for this precise gate. Future
+production delivery/pre-stop checks and actual production recovery remain NOT_RUN, separately.
+Do not execute the historical candidate commands below against production.
+
+## Historical candidate and refusal — not current instructions to deploy
+
 ## Current reproduced pre-decision blocker
 
 Do not deliver/stop/apply this candidate on production. Effective b7 root qualification atf769cf44 /

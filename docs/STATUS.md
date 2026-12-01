@@ -1,10 +1,17 @@
 # Текущее состояние / Current state
 
 **2 December, after7bcf839f — proof-binding source checkpoint, not recovery acceptance.**
+New root operation at46449b25 passes CLEAN_UNIT_EXIT, exact historical192/effective-b7 proof,
+real reclosure/rollover/Resume and authenticated support observation. Semantic readback then refuses
+LEGACY_NOTIFICATION_SOURCE_NOT_APPLIED on an automatic support-bindings update. Source-journal replay
+explains that change; the failed operation is retained, not resumed. A bounded b7 publication journal
+adapter is implemented for a new operation with23 targeted tests PASS; root qualification and final
+CI remain pending. Packet remains NOT READY, now for this exact semantic boundary rather than equality.
 Resume and Recovery now share the exact source-validated baseline annotation constructor.
 Recovery compares the entire predecessor document and target/baseline bindings before remote effects;
 the immutable stopped proof is not rewritten. Prior Resume native context15 PASS. Extended genuine
-SSH-history variant/substitution tests are in progress. A new small root-only stand has its own
+SSH-history variant/substitution tests16 PASS, typed/downgrade checks4 PASS, final validator1 PASS.
+A new small root-only stand has its own
 allocation; no old failed root is resumed. Live successor observation/repeat and packet decision
 readiness remain unqualified. Production remains unchanged/CLOSED; arming PASS and27fa DONE persist.
 One NEXT: qualify the new b7 operation through live automatic successor observation and repeat.

@@ -4,8 +4,11 @@
 
 **Single current NEXT — qualify the corrected exact b7 retirement-proof binding in a new support-only
 operation through automatic successor observation and completed repeat.**
-Shared source-validated annotation construction is implemented after7bcf839f; prior Resume native
-context15 PASS. Extended remote-history tests and a separately budgeted new root stand are underway.
+Shared source-validated annotation construction passes15 prior Resume cases and16 remote-history
+cases; typed/downgrade checks4 PASS and final validator1 PASS. A new root operation actually reaches
+authenticated successor readback, then refuses LEGACY_NOTIFICATION_SOURCE_NOT_APPLIED on a witnessed
+automatic support-bindings update. Source publication journaling is implemented with23 targeted
+tests PASS; qualify a NEW root operation using that contract. Do not retry the retained failed one.
 This checkpoint does not clear live Recovery.observe or the support-only decision packet.
 
 Historical origin and unchanged scope boundaries:

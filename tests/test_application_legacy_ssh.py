@@ -378,6 +378,12 @@ def test_broken_before_first_preparation_support_only_recovery(native, monkeypat
     successor_plan = read(successor/'plan.json')
     changes = [('root', 'foreign')]
     changes += [('absence.'+name, 'changed') for name in read(root/'stopped.json')]
+    changes += [('absence.'+name, int(value)) for name,value in read(root/'stopped.json').items()
+                if type(value) is bool]
+    changes.append(('absence.schema', True))
+    for name in ('history', 'old_binding'):
+        changes += [('absence.'+name, dict(predecessor['absence'][name], **{key:'changed'}))
+                    for key in predecessor['absence'][name]]
     changes += [('absence.unknown', True), ('unknown', True)]
     if native['variant'] is not None:
         annotation = predecessor['absence']['baseline_transition']
@@ -408,6 +414,18 @@ def test_broken_before_first_preparation_support_only_recovery(native, monkeypat
         with pytest.raises(ValueError, match='RECOVERY_SUCCESSOR_CHANGED'):
             recovery.Recovery(root).apply()
     save(successor/'plan.json', successor_plan, replace=True)
+    if native['variant'] is not None:
+        for variant in (None, replacement.admission.COLLECTOR_BASELINE):
+            save(successor/'plan.json', dict(successor_plan, baseline_variant=variant), replace=True)
+            with pytest.raises(ValueError, match='RECOVERY_SUCCESSOR_CHANGED'):
+                recovery.Recovery(root).apply()
+        save(successor/'plan.json', successor_plan, replace=True)
+        source = Path(successor_plan['baseline'])/'provisioning/owner_capture.py'
+        content = source.read_bytes()
+        source.write_bytes(content+b'\n')
+        with pytest.raises(ValueError, match='SOURCE_PIN'):
+            recovery.Recovery(root).apply()
+        source.write_bytes(content)
     assert Remote.actions == calls
     assert (root/'stopped.json').read_bytes() == stopped
     assert not Path(successor_plan['start_authority']).exists()

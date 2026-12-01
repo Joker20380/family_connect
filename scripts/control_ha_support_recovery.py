@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import signal
 import time
+from contextlib import nullcontext
 
 from control import application_legacy_notifications as notifications
 from scripts import control_ha_owner_transition as preparation
@@ -26,7 +27,8 @@ def sources():
     root = Path(__file__).resolve().parents[1]
     names = set(preparation.SOURCES) | {'scripts/control_ha_support_recovery.py',
         'scripts/control_ha_legacy_mailbox.py', 'scripts/control_ha_mailbox_generation.py',
-        'scripts/control_ha_mailbox_rollover.py', 'control/application_legacy_notifications.py'}
+        'scripts/control_ha_mailbox_rollover.py', 'scripts/control_ha_support_publications.py',
+        'control/application_legacy_notifications.py'}
     return {name: preparation.checksum(root/name) for name in sorted(names)}
 
 
@@ -64,7 +66,7 @@ def broken(previous, mailbox):
                 capture_permitted=False)
 
 
-def prepare(root, previous, channel, endpoint, successor, participant, *, baseline=None):
+def prepare(root, previous, channel, endpoint, successor, participant, *, baseline=None, publications=None):
     root, previous, channel, endpoint, successor, participant = map(preparation.absolute,
         map(str, (root, previous, channel, endpoint, successor, participant)))
     require(not any(path.exists() or path.is_symlink() for path in (root, successor, participant)),
@@ -73,6 +75,15 @@ def prepare(root, previous, channel, endpoint, successor, participant, *, baseli
             all(not left.is_relative_to(right) for left in (root, successor, participant)
                 for right in (root, previous, successor, participant) if left != right), 'RECOVERY_PATH_OVERLAP')
     current = replacement.Replacement(previous, baseline_variant=baseline)
+    publication_binding = None
+    if publications is not None:
+        from scripts.control_ha_support_publications import Journal
+        journal = Journal(publications)
+        require(journal.previous.root == previous and current.baseline_variant ==
+                replacement.admission.MANDATORY_COLLECTOR_BASELINE, 'RECOVERY_PUBLICATION_PREDECESSOR')
+        with journal.interval():
+            journal.latest()
+        publication_binding = dict(path=str(journal.path), sha256=journal.digest)
     state = broken(current, Channel(channel))
     retained = preparation.history(previous)
     captured = preparation.store(current.plan, quiescent=False)
@@ -80,7 +91,7 @@ def prepare(root, previous, channel, endpoint, successor, participant, *, baseli
         channel_sha256=preparation.checksum(private(channel)), endpoint=str(endpoint),
         endpoint_sha256=preparation.checksum(private(endpoint)), successor=str(successor), participant=str(participant),
         sources=sources(), history=retained, observed=state, store=captured,
-        pending=preparation.markers(current.plan), capture_lease=None)
+        pending=preparation.markers(current.plan), publications=publication_binding, capture_lease=None)
     require(preparation.history(previous) == retained, 'RECOVERY_HISTORY_CHANGED')
     root.mkdir(mode=0o700)
     save(root/'plan.json', plan)
@@ -121,7 +132,21 @@ class Recovery:
         preparation.anchors(self.plan['store'], captured)
         preparation.floors(self.plan['store'], captured)
         self.validate()
+        journal = self.publications()
+        if journal is not None:
+            with journal.interval():
+                journal.latest()
         return dict(result='RECOVERY_REQUIRED', normal_accepted=False, opening_permitted=False, capture_lease=None)
+
+    def publications(self):
+        binding = self.plan.get('publications')
+        if binding is None:
+            return None
+        from scripts.control_ha_support_publications import Journal
+        journal = Journal(binding['path'])
+        require(journal.digest == binding['sha256'] and str(journal.previous.root) == self.plan['previous'],
+                'RECOVERY_PUBLICATION_CONFIGURATION_CHANGED')
+        return journal
 
     def retirement(self):
         previous = self.validate()
@@ -153,24 +178,38 @@ class Recovery:
             if path.exists():
                 require(read(path) == proof, 'RECOVERY_RETIREMENT_CHANGED')
             else:
-                captured = preparation.store(previous.plan, quiescent=True)
-                preparation.anchors(self.plan['store'], captured)
-                preparation.floors(self.plan['store'], captured)
-                anchor = notifications.snapshot(previous.plan, quiescent=True)
-                anchor_path = self.root/'anchor.json'
-                if anchor_path.exists():
-                    require(read(anchor_path) == anchor, 'RECOVERY_ANCHOR_CHANGED')
-                else:
-                    save(anchor_path, anchor)
-                save(path, proof)
+                journal = self.publications()
+                with journal.interval() if journal is not None else nullcontext():
+                    captured = preparation.store(previous.plan, quiescent=True)
+                    preparation.anchors(self.plan['store'], captured)
+                    preparation.floors(self.plan['store'], captured)
+                    anchor = notifications.snapshot(previous.plan, quiescent=True)
+                    anchor_path = self.root/'anchor.json'
+                    if anchor_path.exists():
+                        require(read(anchor_path) == anchor, 'RECOVERY_ANCHOR_CHANGED')
+                    else:
+                        save(anchor_path, anchor)
+                    if journal is not None:
+                        publication_anchor = self.root/'publication-anchor.json'
+                        expected = journal.anchor(anchor)
+                        if publication_anchor.exists():
+                            require(read(publication_anchor) == expected, 'RECOVERY_PUBLICATION_ANCHOR_CHANGED')
+                        else:
+                            save(publication_anchor, expected)
+                    save(path, proof)
             return dict(result='RECOVERY_SUPPORT_CLEANLY_RETIRED', capture_lease=None)
 
     def observe(self):
         self.validate()
         successor = Path(self.plan['successor'])
         result = observer.observe(successor, Channel(successor/'mailbox-channel.json'))
-        notifications.verify(read(self.root/'anchor.json'), notifications.snapshot(
-            replacement.Replacement(successor).plan, quiescent=False), [])
+        journal = self.publications()
+        with journal.interval() if journal is not None else nullcontext():
+            publications = [] if journal is None else journal.since(read(self.root/'publication-anchor.json'))
+            notifications.verify(read(self.root/'anchor.json'), notifications.snapshot(
+                replacement.Replacement(successor).plan, quiescent=False), publications)
+        require(observer.observe(successor, Channel(successor/'mailbox-channel.json')) == result,
+                'RECOVERY_OBSERVATION_INTERVAL')
         return result
 
     def successor(self, previous):
@@ -178,12 +217,13 @@ class Recovery:
         require((root/'plan.json').is_file(), 'RECOVERY_PREPARATION_UNKNOWN')
         expected = resume.successor_proof(previous, read(self.root/'stopped.json'))
         plan = read(root/'plan.json')
-        require(read(root/'predecessor.json') == dict(root=self.plan['previous'], absence=expected) and
+        require(encoded(read(root/'predecessor.json')) == encoded(dict(root=self.plan['previous'], absence=expected)) and
                 plan['root'] == str(root) and plan['participant'] == self.plan['participant'] and
                 plan.get('baseline_variant') == previous.baseline_variant and
                 plan['baseline'] == previous.plan['baseline'] and
                 plan['baseline_pins'] == previous.plan['baseline_pins'] and
-                plan['old_binding'] == expected['old_binding'], 'RECOVERY_SUCCESSOR_CHANGED')
+                encoded(plan['old_binding']) == encoded(expected['old_binding']), 'RECOVERY_SUCCESSOR_CHANGED')
+        replacement.Replacement(root).validate()
         return plan
 
     def apply(self):
@@ -233,11 +273,12 @@ def main():
     for name in ('previous', 'channel', 'endpoint', 'successor', 'participant'):
         parser.add_argument('--'+name, type=Path)
     parser.add_argument('--collector-baseline', choices=replacement.admission.COLLECTOR_VARIANTS)
+    parser.add_argument('--collector-publications', type=Path)
     args = parser.parse_args()
     if args.action == 'prepare':
         require(all((args.previous, args.channel, args.endpoint, args.successor, args.participant)), 'RECOVERY_INPUTS')
         result = prepare(args.root, args.previous, args.channel, args.endpoint, args.successor, args.participant,
-                         baseline=args.collector_baseline)
+                         baseline=args.collector_baseline, publications=args.collector_publications)
     else:
         result = getattr(Recovery(args.root), args.action)()
     print(encoded(result).decode())
