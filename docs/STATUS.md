@@ -21,7 +21,11 @@ its empty-publication semantic contract is not cleared by the stopped-store equa
 Support-only packet is NOT READY for a decision because of this reproduced defect, not because
 future production-delivery receipts are missing. Full application/actual boot remain NOT_RUN.
 Linux46754127733 (render/build/extracted included), Initial46754127538, HA46754127536 and
-readiness46754127555 PASS at26f95e6d; phase046754127740 is still pending at this checkpoint.
+readiness46754127555 PASS at26f95e6d. Phase046754127740 tests/Cargo PASS but Docker build FAIL:
+deadline test regex included a legitimate exception diagnostic note. Exact primary-deadline-plus-note
+case reproduced; test now checks the unchanged exact error.args and separately validates bounded
+diagnostics, including a forced primary-deadline branch.57 observer/arming cases PASS locally.
+No runtime/deadline/guard change. New mandatory CI is required for this substantive test correction.
 Production remains unchanged/CLOSED;27fa DONE. One NEXT: fix exact b7 retirement-proof binding and
 qualify a new operation through automatic successor observation/repeat before a recovery decision.
 [Current iteration](releases/2026-12-01-legacy-arming.md).

@@ -21,7 +21,10 @@ ordinary boots remain NOT_RUN, strict BOOT_CHANGED unchanged. A measured concret
 durable ext4 mount `/mnt/fc-lab-legacy-app` with11575784843 available bytes; it does not yet exist.
 Optional lossless archive of only the named old5/2/2GiB leaves is measured, not executed. No cleanup,
 reservation reduction or protected27fa/6f change. See [current matrix](releases/2026-12-01-legacy-arming.md).
-Linux/Initial/HA/readiness at26f95e6d PASS; phase0 still pending at this checkpoint. General management,
+Linux/Initial/HA/readiness at26f95e6d PASS; phase0 Docker build refused a deadline-test regex that also
+matched diagnostic notes. The exact case was reproduced and corrected without runtime/deadline
+changes;57 local observer/arming tests PASS. New mandatory CI is pending for that test-only correction.
+This does not change the main b7 NEXT or permit a failed recovery replay. General management,
 host profile, full successor/application package and retention gates stay separate. Production
 admission remains CLOSED after the previously confirmed OOM/restart; no production action authorized.
 

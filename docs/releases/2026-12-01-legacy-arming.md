@@ -125,9 +125,28 @@ coverage_pass=true, failure/error IDs empty, separate standard/root/snapshot314/
 complete. Full uploaded log and all three artifacts retained with API SHA256 verification.
 HA-native46754127536 SUCCESS:362 native +28 preparation +36 legacy process/SSH tests, zero skips.
 Initial46754127538 SUCCESS all9 jobs, exact-source/completeness checks succeeded; metadata/digests
-retained for its9 remote artifacts. Readiness46754127555 SUCCESS. Phase046754127740 is pending at
-this checkpoint; no all-CI claim yet. The f769 Linux run was cancelled by the substantive26 source
+retained for its9 remote artifacts. Readiness46754127555 SUCCESS. Phase046754127740 tests/Cargo PASS,
+but its Docker build FAILS one existing observer test; provision/failover/auth/offline/revocation were
+skipped, cleanup succeeded. No all-CI claim at26. The f769 Linux run was cancelled by the substantive26 source
 push, not reported as PASS. The original e5 accepted scopes and historical refusals are unchanged.
+
+### New exact CI failure and test correction
+
+Original artifact15545807950 SHA11252c49077adb9d56cf41c79d246d53f8a42741168803d411fe16fecad52316
+and raw job/step metadata retained. `test_observer_export_uses_remaining_application_deadline` expected
+the exact primary ValueError using an anchored pytest regex. In this execution the primary error was
+indeed READER_APPLICATION_DEADLINE, but an already-expired export also attached the intended bounded
+diagnostic note. Pytest matches exception notes too; the anchored match incorrectly rejected it.
+The recorded application.feed.after lock elapsed407ms, crossing the original150ms application bound.
+No claim is made about why this runner was delayed or about historical FD44/45.
+
+A forced primary-deadline-before-export reproduction fails the original assertion. One preliminary
+diagnostic plugin had a missing keyword-argument parameter and failed TypeError; that log is retained
+separately, not used as the reproduction. The exact corrected reproduction and original CI log agree.
+Only the test changes: exact error.args equality, the same150ms deadline and800ms elapsed assertion,
+separate diagnostic-note shape/size checks, and an added forced primary-deadline case. Runtime code,
+locks, cleanup, timer cadence and rejection guards are untouched. Observer+arming context57 PASS,
+no skips. This substantive correction needs its own mandatory CI; the failed26 workflow is not rerun.
 
 Support-only packet readiness must distinguish ready for a decision, ready to stop after future
 delivery/preflight, and actually recovered. Production delivery receipts cannot already exist for an

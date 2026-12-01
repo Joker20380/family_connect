@@ -490,13 +490,26 @@ def test_installed_route_does_not_reset_deadline_at_final_lock(route, monkeypatc
         pass
 
 
-def test_observer_export_uses_remaining_application_deadline(route, monkeypatch):
+@pytest.mark.parametrize('primary_deadline', [False, True])
+def test_observer_export_uses_remaining_application_deadline(route, monkeypatch, primary_deadline):
     monkeypatch.setattr(route.reader, 'APPLICATION_SECONDS', .15)
     monkeypatch.setattr(ProjectionObservation, 'persist', lambda *args: signal.pause())
+    if primary_deadline:
+        monkeypatch.setattr(route.driver, 'pages', lambda *args, **kwargs: signal.pause())
     started = time.monotonic()
-    with pytest.raises(ValueError, match='^READER_APPLICATION_DEADLINE$'):
+    with pytest.raises(ValueError) as error:
         route.reader.observe(route.contract, route.manifest, route.operation)
+    assert error.value.args == ('READER_APPLICATION_DEADLINE',)
     assert time.monotonic()-started < .8
+    notes = getattr(error.value, '__notes__', [])
+    if primary_deadline:
+        assert len(notes) == 1
+    if notes:
+        note, = notes
+        assert note.startswith('APPLICATION_READER_OBSERVATION_EXPORT_FAILED ')
+        assert len(note) < 16384
+        events = json.loads(note.split(' ', 1)[1])
+        assert events and all(event['lock_identity'] for event in events)
 
 
 def test_failed_export_keeps_primary_refusal_and_bounded_safe_diagnostics(route, monkeypatch):
