@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+**21:02UTC operational continuation — autonomy NOT YET accepted.** Fresh all-three readbacks
+confirm valid leaf/CRL through23:48:44UTC, floor27494, unchanged authority, current signed
+directories, stable gateways, COMMITTED/CLEANED manual recovery and no owners. OWNER forwarding
+remains active, expiring01:15UTC3December. Direct renewal-sandbox RPCs still fail closed;
+reverse NL→RU SSH banners are intermittent (1/3 on each), not yet an authenticated transport PASS.
+New narrowly pinned server-originated loopback transport candidate passes158 focused tests;
+it is NOT installed or accepted yet. One operational NEXT: qualify both reverse server tunnels
+and all three maintenance consumers, then observe natural due renewal with OWNER forwarding off.
+Support75/main/application/HA remain unchanged and queued. See the
+[autonomous maintenance work log](releases/2026-12-02-mesh-autonomous-maintenance.md).
+
 **20:24UTC — NL1 and NL2 USER ACCESS RESTORED after expiry.** Both real native probes pass
 HTTP200 directory delivery/import, Family authentication,4HTTPS/3DNS and expected NL egress.
 Load-only successor8578fb8d is installed; three later public collection cycles pass on BOTH NL

@@ -2,6 +2,13 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Current21:02UTC operational NEXT:** qualify the source-bound NL-originated server control
+transport, migrate renewal/directory/load between operations, then accept natural due renewal
+with OWNER forwarding disabled. Fresh state is valid/unowned; direct RPCs still fail, reverse
+SSH establishment is intermittent.158 focused tests pass; no autonomous deployment/acceptance yet.
+Keep the working OWNER path until replacement acceptance; do not start application/HA/support75.
+[Current work log and lifecycle](releases/2026-12-02-mesh-autonomous-maintenance.md).
+
 **Selected operational priority — restore MESH credential renewal and NL1/NL2 availability.**
 Current20:24UTC: user access RESTORED on both NL after new ordinary manual operation
 `owner-mesh-20261202-owner-control-recovery`, COMMITTED/CLEANED and independently read back.
