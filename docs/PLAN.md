@@ -2,6 +2,14 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Current22:05UTC operational gate:** server-route sustained/reconnect qualification FAILED.
+Its candidate services/grants are retired; all three consumers retain the working OWNER path.
+One NEXT: preserve bounded maintenance continuity and accept the real scheduled due operation plus
+both full native user paths. OWNER-off acceptance remains blocked on a reliable server control
+route; no migration is authorized by the earlier component PASS. Application/HA/support75 stay queued.
+
+Earlier checkpoints below are historical evidence, not concurrent active NEXTs.
+
 **Latest21:32UTC:** server-originated restricted RPCs/reconciliation and all six resource-bound
 load reads PASS;159 tests PASS. Consumers remain on OWNER pending physical loss/reconnect gate.
 Keep NL2's two fresh HTTPS/mux refusals separate from valid credentials and from the historical

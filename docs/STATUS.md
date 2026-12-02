@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+**22:05UTC — autonomy qualification REFUSED; working OWNER path preserved.** The server-originated
+candidate passed individual authenticated RPC/load reads but failed sustained connection and
+physical loss/reconnection acceptance. Both loopback endpoints subsequently refused; no maintenance
+consumer was switched. Its services/timers and exact added key grants/sshd overrides are retired,
+with independent restoration checks; original OWNER grants, gateways and timer policies remain.
+Natural due renewal is still pending (due22:18:44UTC, next poll approximately22:31UTC).
+**Single operational NEXT:** preserve explicitly bounded OWNER continuity and observe the actual due
+operation/full user paths; autonomy requires a reliably reachable server control path, not another
+short TCP success. No HA/application/support75 work. The original outage cause remains UNKNOWN.
+
+### Earlier autonomous-route checkpoints — not current acceptance
+
 **21:32UTC — server-route component qualification, not autonomy acceptance.** Both real NL
 restricted RPCs and all-three reconciliation pass under the renewal sandbox through NL-originated
 reverse SSH; six load reads pass3.52–4.41s under UID994/GID982/CPU5%/96MiB/6s.159 focused tests pass,

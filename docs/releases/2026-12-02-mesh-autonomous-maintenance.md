@@ -1,5 +1,35 @@
 # 2 December — autonomous NL maintenance, operational qualification
 
+## 22:05UTC sustained/reconnect gate failed; candidate retired
+
+The earlier component PASS does not survive the required loss/reconnection gate. Pausing only
+the task's NL1 tunnel produces the expected readback refusal; the server removes its abandoned
+listener under the dedicated15s/two-miss policy. After resume, repeated bounded SSH reconnects
+fail. NL2 independently loses its connection and also fails reconnects. A subsequent complete
+readback refuses both loopback endpoints. No mutation RPC, credential operation or consumer
+switch uses this candidate. The original network/outage cause remains UNKNOWN.
+
+NL2→NL1 management banners pass3/3 in15–25ms, but the common NL→RU leg remains unreliable; this
+does not qualify an alternative relay. The NLs have no assigned global IPv6 address; bounded
+router-advertisement observation returns no prefix. No IPv6 configuration or firewall change is
+made. A dedicated-user IPQoS trial does not qualify stable service. No additional trusted,
+always-on server is established from the current inventory; excluded/retired addresses are not used.
+
+The task's candidate units/expiry timers are stopped and disabled; exact unit/config files are
+retained in private retirement custody. Only its added key lines are removed, restoring recorded
+prestate hashes (including the original working OWNER grants). Its dedicated RU Match overrides
+and public grants are retired after hash checks; sshd validates, and default effective policy
+matches prestate. Task-owned listener sessions are retired; neither loopback endpoint remains.
+New transport accounts/keys and source packages remain dormant in private custody, with no active
+grant or scheduled reconnect. No hidden infinite retry remains. Existing gateways, profiles,
+maintenance units and original timer policies are unchanged; no maintenance holds were introduced.
+
+Evidence: `NL1-candidate-retired.private.json`, `NL2-candidate-retired.private.json`,
+`RU-candidate-retired.private.json`, `reverse-after-loss.private.json`, plus original loss intents
+and failure receipts in the private evidence directory. OWNER remains bounded until01:15UTC;
+its replacement is NOT accepted. The next step is explicit bounded continuity and observation of
+the natural due renewal, not a forced invocation or an unsupported autonomy claim.
+
 ## 21:32UTC component qualification
 
 Source ee8c2baa47796f7b90ef196db42ad2ebc45649f1; adapter SHA256
