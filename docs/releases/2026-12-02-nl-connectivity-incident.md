@@ -1,6 +1,27 @@
 # NL connectivity incident — 2 December 2026
 
-## Current20:24UTC — both NL user paths restored; temporary maintenance dependency
+## Current22:49UTC — genuine scheduled renewal; OWNER dependency remains
+
+The natural22:31 invocation `45d9f6805c634cf4a24e3f2f5db00de3` creates real operation
+`scheduled-1796250690-b9d3213c2f27ce49`, COMMITTED22:32:56UTC without manual recovery. All three
+archives independently validate CLEANED and owners are absent. New leaf/CRL expire3December02:32:13UTC,
+floor27495; authority/identities preserved. Both later native probes pass HTTP200/import/authentication,
+4HTTPS/3DNS/expected egress. This is automatic renewal through OWNER, NOT autonomous acceptance.
+
+Server-originated control passes individual RPCs but fails sustained/loss/reconnect qualification;
+its units/grants are retired without switching consumers. Reverse existing HTTPS8443 also refuses
+3/3 on each NL. A separately qualified bounded OWNER replacement now serves renewal/directory/load
+until04:00UTC; old forward and old leased grants retired, original timer/resource policies preserved.
+The laptop still cannot be switched off without losing maintenance. No support75/application/HA work.
+
+Fresh intermediate HTTPS/DNS/HTTP refusals remain separate evidence. NL1's final egress-only refusal
+is traced to an NL2-only guard in the diagnostic CLI and corrected there; this does not explain earlier
+media failures or the historical outage. Final load is fresh on both NL; one intervening public HTTP
+connect failure is retained. Historical network cause remains UNKNOWN. See the
+[operational report](2026-12-02-mesh-autonomous-maintenance.md) and
+[immutable receipt](2026-12-02-mesh-autonomous-maintenance.receipt.json).
+
+## Earlier20:24UTC — both NL user paths restored; temporary maintenance dependency
 
 New ordinary manual operation `owner-mesh-20261202-owner-control-recovery` is COMMITTED/CLEANED.
 Independent strict readback verifies both valid successor profiles, shared CRL/floor27494 and

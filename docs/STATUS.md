@@ -1,5 +1,23 @@
 # Текущее состояние / Current state
 
+**22:49UTC — both NL full user paths PASS; real natural renewal PASS through OWNER only.**
+Scheduled invocation `45d9f6805c634cf4a24e3f2f5db00de3` / operation
+`scheduled-1796250690-b9d3213c2f27ce49` completes COMMITTED22:32:56UTC without manual intervention.
+All three independent archives validate CLEANED; owners absent. Leaf/CRL expire3December02:32:13UTC,
+floor27495; authority unchanged through16January. NL1/NL2 pass HTTP200/import/Family authentication,
+4HTTPS/3DNS/expected egress after renewal. Final public load17.2%/12.4%, fresh; intermediate refusals
+remain recorded. NL1 egress diagnostic's NL2-only guard was corrected in the CLI only, not production.
+All three maintenance consumers now use a verified replacement **OWNER-dependent** lease through
+04:00UTC (forward stops03:59:59); old forward and its leased grants retired. Original timer policies,
+UID994/GID982/CPU5%/96MiB/6s load limits preserved; no holds. Later22:46 check is a successful NOOP.
+**Do not switch off OWNER:** autonomous server-route reconnection failed; candidate retired. Existing
+reverse HTTPS8443 also times out3/3 on each NL. One operational NEXT: restore/obtain a verified stable
+server-only management path, then accept all3 consumers and a natural due cycle with OWNER off.
+Full installed application/HA remain queued; support75 READY/not-delivered, main/cf9/27fa/arming unchanged.
+[Final operational receipt](releases/2026-12-02-mesh-autonomous-maintenance.receipt.json).
+
+### Earlier checkpoints — not active NEXTs
+
 **22:25UTC operational checkpoint:** a replacement, explicitly temporary OWNER lease is staged
 through04:00UTC3December (less than6h; unchanged accepted adapters8258/8578). Its new bounded
 forward and socket mount bindings pass root reconciliation and six UID994 resource-bound load reads.

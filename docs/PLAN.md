@@ -2,6 +2,19 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Current22:49UTC — operational task partly completed, autonomy remains blocked.** Both NL now pass
+the complete native user sequence after genuine automatic operation
+`scheduled-1796250690-b9d3213c2f27ce49`, COMMITTED/CLEANED all3, floor27495, leaf/CRL02:32:13UTC.
+Maintenance works through the new explicitly bounded OWNER lease until04:00UTC3December; old forward
+and old leased grants are retired, original timer/resource policies restored, no current owners/holds.
+**Single NEXT:** establish a stable authenticated server-only RU↔NL management route and qualify all
+three consumers plus natural due renewal with OWNER off. Current direct/reverse routes fail sustained
+acceptance; no other trusted reachable always-on server is established. Do not invent a relay or treat
+the temporary lease as autonomy. Next due window01:02:13UTC; no TTL/clock/cadence change.
+Full installed legacy application successor, boot/HA-02 and support75 delivery remain deferred.
+
+### Earlier operational checkpoints — not concurrent active NEXTs
+
 **22:25UTC checkpoint:** bounded OWNER replacement qualified/staged until04:00UTC, not switched
 and NOT autonomous. Preserve the active path for the natural22:31 due invocation. Exact installed-
 source native traffic checks retain NL1 DNS timeouts and NL2 HTTPS/mux failure despite valid Family
