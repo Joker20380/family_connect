@@ -2,8 +2,16 @@
 
 ## Current engineering priority / Текущий critical path
 
-**Single current NEXT — prove retirement-marker ownership/settlement, then qualify a NEW b7
-support-only operation through witnessed automatic successor observation and completed repeat.**
+**Single current NEXT — qualify ONE NEW root b7 support-only operation through journal-backed
+semantic observation, automatic successor advancement and completed repeat.**
+The existing-v1 prospective settlement companion and strict publication grouping are implemented;
+component/native-SSH checks pass, but root acceptance and changed-source CI are still pending.
+[Current implementation and limits](releases/2026-12-02-recovery-settlement.md). Historical e825d35e
+remains UNKNOWN. Do not edit or resume the failed operations, alter reservations, or run production
+delivery/recovery.27fa and arming remain accepted; full application/cold/ordinary boot are excluded.
+
+### Historical d4 checkpoint — not another active NEXT
+
 Exact proof/baseline binding is implemented and tested, including genuine historical192/effective-b7
 and inherited b7. Root46449b25 reaches lawful Resume/authenticated observation; live semantic refusal
 LEGACY_NOTIFICATION_SOURCE_NOT_APPLIED demonstrates the need for exact automatic-publication witnesses.

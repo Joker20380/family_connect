@@ -1,9 +1,11 @@
 """Support-only recovery from a verified restart refusal; never a cold-runtime admission."""
 import argparse
+import json
 import os
 from pathlib import Path
 import re
 import signal
+import sys
 import time
 from contextlib import nullcontext
 
@@ -13,6 +15,7 @@ from scripts import control_ha_support_observe as observer
 from scripts import control_ha_support_replace as replacement
 from scripts import control_ha_support_resume as resume
 from scripts import control_ha_support_witness as witness
+from scripts import control_ha_support_settlement as settlement
 from scripts.control_ha_handoff import SSHMailbox
 from scripts.control_ha_initial import digest, private, read, require, save, serialized
 from scripts.control_ha_mailbox_startup import encoded
@@ -20,7 +23,7 @@ from scripts.control_ha_mailbox_startup import encoded
 
 DURABLE = ('generation', 'manifest_sha256', 'support_public_sha256',
            'owner_binding_sha256', 'replacement_plan_sha256')
-SCHEMA = 'fc-support-recovery-required-v1'
+SCHEMA = 'fc-support-recovery-required-v2'
 
 
 def sources():
@@ -28,6 +31,7 @@ def sources():
     names = set(preparation.SOURCES) | {'scripts/control_ha_support_recovery.py',
         'scripts/control_ha_legacy_mailbox.py', 'scripts/control_ha_mailbox_generation.py',
         'scripts/control_ha_mailbox_rollover.py', 'scripts/control_ha_support_publications.py',
+        'scripts/control_ha_support_settlement.py',
         'control/application_legacy_notifications.py'}
     return {name: preparation.checksum(root/name) for name in sorted(names)}
 
@@ -87,11 +91,13 @@ def prepare(root, previous, channel, endpoint, successor, participant, *, baseli
     state = broken(current, Channel(channel))
     retained = preparation.history(previous)
     captured = preparation.store(current.plan, quiescent=False)
+    marker_bindings = settlement.inventory(current.plan)
     plan = dict(schema=SCHEMA, previous=str(previous), baseline=baseline, channel=str(channel),
         channel_sha256=preparation.checksum(private(channel)), endpoint=str(endpoint),
         endpoint_sha256=preparation.checksum(private(endpoint)), successor=str(successor), participant=str(participant),
         sources=sources(), history=retained, observed=state, store=captured,
-        pending=preparation.markers(current.plan), publications=publication_binding, capture_lease=None)
+        pending={name:pin['sha256'] for name, pin in marker_bindings.items()}, marker_bindings=marker_bindings,
+        publications=publication_binding, capture_lease=None)
     require(preparation.history(previous) == retained, 'RECOVERY_HISTORY_CHANGED')
     root.mkdir(mode=0o700)
     save(root/'plan.json', plan)
@@ -116,10 +122,48 @@ class Recovery:
         current = replacement.Replacement(plan['previous'], baseline_variant=plan['baseline'])
         require(preparation.checksum(current.plan['start_authority']) ==
                 plan['observed']['local']['authority_sha256'], 'RECOVERY_AUTHORITY_CHANGED')
-        pending = preparation.markers(current.plan)
-        require(all(pending.get(name) == value for name, value in plan['pending'].items()),
-                'RECOVERY_UNCERTAINTY_LOST')
+        pending = settlement.inventory(current.plan)
+        missing = [name for name, value in plan['marker_bindings'].items() if pending.get(name) != value]
+        if missing:
+            require(len(missing) == 1 and missing[0] not in current.plan['pending'] and
+                    missing[0] not in pending and (self.root/'settlement-intent.json').is_file(),
+                    'RECOVERY_UNCERTAINTY_LOST')
+            directory, request = self.settlement(current)
+            observed = settlement.terminal(directory, request)
+            require(missing == [observed['marker']] and observed['pin'] == plan['marker_bindings'][missing[0]],
+                    'RECOVERY_SETTLEMENT_MARKER_CHANGED')
+            proof = resume.absence(current)
+            require(proof['reason'] == 'CLEAN_UNIT_EXIT' and proof['graceful_exit_proven'] is True and
+                    proof['old_binding'] == plan['observed']['local']['binding'], 'RECOVERY_SETTLEMENT_EXIT_UNPROVEN')
         return current
+
+    def settlement(self, previous):
+        intent = read(self.root/'settlement-intent.json')
+        directory = settlement.stage(previous, self.root, self.plan_hash, self.plan['marker_bindings'], create=False)
+        require(intent == dict(directory=str(directory), pins={name:preparation.checksum(directory/name)
+                for name in ('witness.py', 'admission.py', 'request.json', 'invoke.py')}),
+                'RECOVERY_SETTLEMENT_INPUT_CHANGED')
+        return directory, json.loads(replacement.admission.read(directory/'request.json'))
+
+    def arm_settlement(self, previous):
+        path = self.root/'settlement-intent.json'
+        if not path.exists():
+            directory = settlement.stage(previous, self.root, self.plan_hash, self.plan['marker_bindings'])
+            save(path, dict(directory=str(directory), pins={name:preparation.checksum(directory/name)
+                for name in ('witness.py', 'admission.py', 'request.json', 'invoke.py')}))
+        directory, request = self.settlement(previous)
+        binding = self.plan['observed']['local']['binding']
+        require(replacement.admission.binding(binding['pid']) == binding, 'RECOVERY_STOP_PROCESS_CHANGED')
+        if not (directory/'ready.json').exists():
+            sys.remote_exec(binding['pid'], str(directory/'invoke.py'))
+            deadline = time.monotonic()+3
+            while not (directory/'ready.json').exists():
+                require(time.monotonic() < deadline, 'RECOVERY_SETTLEMENT_PREPARATION_UNKNOWN')
+                time.sleep(.02)
+        observed = settlement.ready(directory, request)
+        require(observed['marker'] not in previous.plan['pending'] and
+                settlement.inventory(previous.plan).get(observed['marker']) == observed['pin'],
+                'RECOVERY_SETTLEMENT_OWNER_CHANGED')
 
     def preflight(self):
         previous = self.validate()
@@ -161,6 +205,7 @@ class Recovery:
             intent = self.root/'stop-intent.json'
             if not intent.exists():
                 self.preflight()
+                self.arm_settlement(previous)
                 binding = self.plan['observed']['local']['binding']
                 descriptor = os.pidfd_open(binding['pid'])
                 try:

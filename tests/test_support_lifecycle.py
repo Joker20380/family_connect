@@ -124,6 +124,38 @@ def test_runtime_lifetime_prevents_capture_before_store_close(launch, tmp_path):
         pass
 
 
+def test_v1_live_marker_is_not_a_durable_retirement_witness(launch, tmp_path):
+    from scripts.control_ha_owner_transition import markers
+
+    process = launch('idle')
+    plan = dict(gate=str(tmp_path/'gate'))
+    before = markers(plan)
+    assert before
+    process.terminate()
+    assert_finished(process, tmp_path)
+    after = markers(plan)
+    assert not after
+    assert any(after.get(name) != value for name, value in before.items())
+    assert all((tmp_path/'gate'/name).exists() for name in ('admission.lock', 'operations.lock', 'pending'))
+
+
+def test_v1_process_death_cannot_settle_a_live_marker(launch, tmp_path):
+    from scripts.control_ha_owner_transition import markers
+
+    process = launch('idle')
+    plan = dict(gate=str(tmp_path/'gate'))
+    before = markers(plan)
+    assert before
+    process.kill()
+    assert process.wait(10) == -signal.SIGKILL
+    assert markers(plan) == before
+    assert not (tmp_path/'finished').exists()
+    assert not (tmp_path/'store-closed').exists()
+    with pytest.raises(GateError, match='UNSETTLED_OPERATION'):
+        with Gate(tmp_path/'gate').drain(.2):
+            pytest.fail('PID absence is not settlement')
+
+
 def test_support_store_stays_open_until_async_rns_write_finishes(launch, tmp_path):
     process = launch('runtime-async')
     wait_for(lambda: (tmp_path / 'runtime-writer-entered').exists())

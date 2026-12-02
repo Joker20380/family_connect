@@ -62,12 +62,39 @@ class ReplayStore:
         return {name: json.loads(value) for name, value in self._db.execute('SELECT id,value FROM records')}
 
 
-def replay(anchor, publications, public):
+def canonical(value):
+    return json.dumps(value, sort_keys=True, separators=(',', ':'))
+
+
+def consumption_group(values, records, actual):
+    require(len(records) <= 128, 'LEGACY_PUBLICATION_APPLICATION_LIMIT')
+    payloads = {canonical({name: value for name, value in record['document'].items()
+                          if name not in ('observed_at', 'expires_at')}) for record in records}
+    require(len(payloads) == 1, 'LEGACY_PUBLICATION_APPLICATION_UNPROVEN')
+    candidates = {}
+    for record in records:
+        candidate = ReplayStore(values)
+        notification = Notifications(SimpleNamespace(store=candidate, capture_gate=SimpleNamespace(operation=nullcontext)))
+        try:
+            notification.ingest(record['document'], now=record['collected_at'])
+            result = candidate.values()
+            jobs = {name: value for name, value in result.items() if name.startswith(PREFIX)}
+            if all(name in actual and canonical({key: value for key, value in job.items() if key not in MUTABLE}) ==
+                   canonical({key: value for key, value in actual[name].items() if key not in MUTABLE})
+                   for name, job in jobs.items()) and result.get('subscription-baseline') == actual.get('subscription-baseline'):
+                candidates[canonical(record['document'])] = record
+        finally:
+            candidate._db.close()
+    require(len(candidates) == 1, 'LEGACY_PUBLICATION_APPLICATION_UNPROVEN')
+    return next(iter(candidates.values()))
+
+
+def replay(anchor, publications, public, actual):
     store = ReplayStore(anchor)
     owner = SimpleNamespace(store=store, capture_gate=SimpleNamespace(operation=nullcontext))
     notifications = Notifications(owner)
     try:
-        previous = -1
+        groups, previous, active = {}, -1, None
         for record in publications:
             require(record['sequence'] == previous+1 and record['kind'] in ('bindings', 'notifications'),
                     'LEGACY_PUBLICATION_ORDER')
@@ -76,12 +103,39 @@ def replay(anchor, publications, public):
             collected = record['collected_at']
             require(collected < document['expires_at'] <= collected+120, 'LEGACY_PUBLICATION_EXPIRED')
             if record['kind'] == 'notifications':
-                notifications.ingest(document, now=collected)
+                request = canonical([document['cursor'], document['anchor']])
+                if document['position'] > document['cursor']:
+                    if active is not None and active[0] == request:
+                        groups[active[1]].append(record)
+                        groups[record['sequence']] = None
+                    else:
+                        active = request, record['sequence']
+                        groups[record['sequence']] = [record]
+                else:
+                    active = None
+        for record in publications:
+            if record['sequence'] in groups:
+                group = groups[record['sequence']]
+                if group is None:
+                    continue
+                if len(group) > 1:
+                    record = consumption_group(store.values(), group, actual)
+            document, collected = record['document'], record['collected_at']
+            if record['kind'] == 'notifications':
+                cursor = notifications.cursor()
+                if (document['cursor'], document['anchor']) == (cursor['cursor'], cursor['anchor']):
+                    notifications.ingest(document, now=collected)
+                else:
+                    require(notifications.current is not None and
+                            canonical(document) == canonical(notifications.current) and
+                            store._get('subscription-cursor') == dict(position=document['position'],
+                                position_hash=document['position_hash'], highwater=document['highwater']),
+                            'LEGACY_PUBLICATION_APPLICATION_UNPROVEN')
             else:
                 before = {name: store._get(name) for name in projections.NAMES if store._get(name) is not None}
                 for name, value in projections.advance(before, document, public).items():
                     store._put(name, value)
-        return store.values()
+        return store.values(), notifications.current
     finally:
         store._db.close()
 
@@ -91,7 +145,7 @@ def verify(anchor, current, publications, *, now=None):
     require(all(anchor[name] == current[name] for name in ('pins', 'public', 'key_sha256')),
             'LEGACY_NOTIFICATION_STORE_BINDING')
     original, actual = anchor['values'], current['values']
-    expected = replay(original, publications, current['public'])
+    expected, applied_feed = replay(original, publications, current['public'], actual)
     jobs = {name: value for name, value in actual.items() if name.startswith(PREFIX)}
     desired = {name: value for name, value in expected.items() if name.startswith(PREFIX)}
     require(jobs.keys() == desired.keys(), 'LEGACY_NOTIFICATION_JOB_SET')
@@ -104,8 +158,7 @@ def verify(anchor, current, publications, *, now=None):
                             chat=SimpleNamespace(public=bytes.fromhex(current['public'])))
     owner.binding = lambda pseudonym: SupportOwner.binding(owner, pseudonym)
     notifications = Notifications(owner)
-    feeds = [record['document'] for record in publications if record['kind'] == 'notifications']
-    notifications.current = feeds[-1] if feeds else None
+    notifications.current = applied_feed
     try:
         for name, job in jobs.items():
             before = original.get(name)

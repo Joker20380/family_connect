@@ -1,6 +1,20 @@
 # OWNER/NL1 support-only recovery packet — after7bcf839f
 
-## 2 December continuation — current decision gate
+## Afterd4297fce — current decision gate
+
+**NOT READY pending ONE NEW root b7 acceptance of the v2 settlement companion and consumption replay.**
+The prospective witness applies to an existing v1 worker; it does not attribute the historical missing
+marker. New `stop` stages pinned companion inputs under the predecessor participant, observes the live
+admitted generator via CPython3.14 remote execution, and requires readiness before SIGTERM. This is
+an explicitly scoped process modification in the future approved stop sequence, **not read-only prepare**.
+Complete terminal/unlink evidence and independent CLEAN_UNIT_EXIT are both required. Old v1 recovery
+plans/refusals are not upgraded or replayed. [Current contract/evidence](../releases/2026-12-02-recovery-settlement.md).
+
+Package decision readiness: pending root qualification/CI. Readiness to stop after future authorized
+delivery, installed-byte/UID/resource/management checks: NOT_RUN. Production restored: NOT_RUN.
+No production delivery or process modification is authorized by this source checkpoint.
+
+## Historical d4 continuation — previous decision gate
 
 The exact proof mismatch is fixed: raw stop evidence is preserved, and the complete annotated proof
 is derived from the accepted predecessor/effective source-validated variant, not the successor.

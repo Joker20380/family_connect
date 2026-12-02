@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+**2 December, afterd4297fce — v1 settlement companion implemented; new root gate pending.**
+The actual old worker/Gate lifecycle and publication replay counterexample are reproduced. A separate
+prospective companion binds the live admitted generator, marker inode and exact source to terminal
+drain/store closure and durable unlink completion; historical/unclassified markers remain protected.
+The e825d35e historical owner/settlement stays UNKNOWN. Grouped publications require a unique applied
+document explaining immutable job metadata; no cursor-only skipping. Components and16 genuine-history
+SSH cases pass; new root/automatic-successor/repeat acceptance and changed-source CI remain pending.
+One NEXT: ONE NEW root b7 recovery through journal-backed observation, automatic successor advancement
+and completed repeat. Production remains unchanged/CLOSED;27fa DONE and arming PASS are not reopened.
+[Current source checkpoint](releases/2026-12-02-recovery-settlement.md).
+
+### Historical preceding checkpoint — retained root refusal and closed d4 CI
+
 **2 December, after7bcf839f — exact proof binding fixed; new b7 operation safely refuses.**
 Resume and Recovery share the source-validated annotation constructor and compare the entire
 predecessor proof, target and effective baseline before remote effects. Non-b7, explicit/inherited b7
@@ -19,7 +32,7 @@ phase046771740796 and readiness46771741037 SUCCESS. Full Linux46771741021 attemp
 including actual render/build/extracted-runtime/GTK; attempt1's1-hour limit after43m43s apt is retained,
 not relabelled PASS. Initial own inputs and publisher25-input component retain their original scopes.
 Production remains unchanged/CLOSED; arming PASS and27fa DONE persist.
-One NEXT: qualify ownership/settlement of the missing retirement marker, then a NEW b7 operation
+Historical NEXT: qualify ownership/settlement of the missing retirement marker, then a NEW b7 operation
 through witnessed automatic successor observation and completed repeat, without weakening UNKNOWN.
 [Current report](releases/2026-12-02-recovery-proof.md).
 

@@ -63,7 +63,8 @@ def close(store):
     (root / 'store-closed').touch()
 
 
-worker.SupportStore.close = close
+if not os.environ.get('FC_TEST_SETTLEMENT_EXACT_CLOSE'):
+    worker.SupportStore.close = close
 original_initialize = worker.initialize
 
 
@@ -140,6 +141,8 @@ worker.main(['--store', str(root / 'store'), '--key', str(root / 'store.key'),
              '--sender-public', public, '--snapshot', str(root / 'unused-snapshot'),
              '--runtime', str(root / 'runtime'), '--socket', str(root / 'worker.sock'),
              '--capture-gate', str(root / 'gate'), '--snapshot-uid', str(os.getuid())])
+if os.environ.get('FC_TEST_SETTLEMENT_EXACT_CLOSE'):
+    (root / 'store-closed').touch()
 (root / 'finished').touch()
 if archive:
     check_imports()

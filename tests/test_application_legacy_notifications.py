@@ -1,4 +1,5 @@
 from copy import deepcopy
+import json
 import os
 import sqlite3
 import time
@@ -68,6 +69,75 @@ def test_real_known_public_job_payload_cursor_and_repeat(history):
     owner.notifications = Notifications(owner)
     owner.notifications.dispatch(now=now)
     assert legacy.verify(anchor, capture(existing), records, now=now)['jobs'] == 1
+
+
+@pytest.mark.parametrize('fault', [None, 'expiry', 'payload', 'position', 'anchor',
+                                 'highwater', 'extra', 'missing', 'boolean'])
+def test_two_advancing_publications_before_one_worker_ingestion(history, tmp_path, fault):
+    existing, anchor, feed, now = history
+    store, owner, public, key = existing
+    event = dict(feed['events'][0], event_id='second-payment', version=3, position=2,
+                 prior=dict(paid_until=feed['events'][0]['paid_until'], grace_until=None))
+    following = dict(feed, cursor=1, anchor='b'*64, position=2, position_hash='c'*64,
+                     highwater=2, events=[event])
+    path = tmp_path/'feed.json'
+    records = []
+    for sequence in range(2):
+        path.write_text(json.dumps(following))
+        path.chmod(0o640)
+        records.append(dict(sequence=sequence, kind='notifications', document=deepcopy(following), collected_at=now))
+    before = deepcopy(owner.notifications.jobs())
+    owner.notifications.refresh(path, uid=os.getuid())
+    assert owner.notifications.error is None
+    assert owner.notifications.cursor() == dict(cursor=2, anchor='c'*64)
+    assert len(owner.notifications.jobs()) == 2
+    for prior in before:
+        after = next(job for job in owner.notifications.jobs() if job['key'] == prior['key'])
+        assert {name: value for name, value in after.items() if name not in legacy.MUTABLE} == {
+            name: value for name, value in prior.items() if name not in legacy.MUTABLE}
+    current = capture(existing)
+    if fault is None:
+        assert legacy.verify(anchor, current, records, now=now)['jobs'] == 2
+        assert legacy.verify(anchor, current, records, now=now)['jobs'] == 2
+    else:
+        changed = records[-1]['document']
+        if fault == 'missing':
+            records = records[-1:]
+            records[0]['sequence'] = 0
+            anchor = current
+        elif fault == 'payload':
+            changed['events'][0]['event_id'] = 'unwitnessed-payment'
+        elif fault == 'extra':
+            changed['extra'] = 'not-an-application-witness'
+        elif fault == 'anchor':
+            changed['anchor'] = 'd'*64
+        elif fault == 'boolean':
+            changed['cursor'] = True
+        else:
+            changed[dict(expiry='expires_at', observed_at='observed_at', position='position',
+                         highwater='highwater')[fault]] += 1
+        with pytest.raises(ValueError, match='LEGACY_PUBLICATION_APPLICATION_UNPROVEN'):
+            legacy.verify(anchor, current, records, now=now)
+
+
+@pytest.mark.parametrize('selected', [0, 1])
+def test_distinct_publication_times_require_exact_applied_job_binding(history, selected):
+    existing, anchor, feed, now = history
+    store, owner, public, key = existing
+    event = dict(feed['events'][0], event_id='timed-payment', version=3, position=2,
+                 prior=dict(paid_until=feed['events'][0]['paid_until'], grace_until=None))
+    first = dict(feed, cursor=1, anchor='b'*64, position=2, position_hash='c'*64, highwater=2, events=[event])
+    second = dict(first, observed_at=now+1, expires_at=now+111)
+    records = [dict(sequence=index, kind='notifications', document=document, collected_at=now+index)
+               for index, document in enumerate((first, second))]
+    owner.notifications.ingest(records[selected]['document'], now=now+selected)
+    current = capture(existing)
+    assert legacy.verify(anchor, current, records, now=now+selected)['jobs'] == 2
+    changed = deepcopy(current)
+    changed['values']['subscription-job:event:timed-payment']['created_at'] += 10
+    changed['values']['subscription-job:event:timed-payment']['expires_at'] += 10
+    with pytest.raises(ValueError, match='APPLICATION_UNPROVEN'):
+        legacy.verify(anchor, changed, records, now=now+selected)
 
 
 @pytest.mark.parametrize('fault', ['delete', 'extra', 'expiry', 'payload', 'request', 'cursor', 'message', 'pin', 'revocation'])
