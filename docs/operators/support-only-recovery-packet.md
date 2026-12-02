@@ -13,6 +13,9 @@ checks the selected successor and old-process absence, not absence of the legiti
 Old v1 recovery
 plans/refusals are not upgraded or replayed. [Current contract/evidence](../releases/2026-12-02-recovery-settlement.md).
 
+The first newc469 operation refuses INITIAL_PATH_OWNER before SIGTERM in service-owned companion
+staging. Its operation/store/receipts are retained. The corrected writer is separately root997:980
+component-tested; this is not permission to replay the old operation or claim full recovery acceptance.
 Package decision readiness: pending root qualification/CI. Readiness to stop after future authorized
 delivery, installed-byte/UID/resource/management checks: NOT_RUN. Production restored: NOT_RUN.
 No production delivery or process modification is authorized by this source checkpoint.

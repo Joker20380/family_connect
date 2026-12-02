@@ -64,6 +64,27 @@ The prior root leaves, journals, stores, reservations and evidence root remain u
 
 ## Remaining gate
 
+### First new root operation: preserved pre-signal refusal
+
+Sourcec46962c56fdf3ed97a8a6fc33996c9c1ea41bf43, complete support manifest
+0490d2bd2bc77010431989b079f524be8392480482ce8149d0c878fcaf67b3fb, ran in a separate
+root/systemd/SSH VM with support997:980 and mailbox996:982. Genuine Handoff→Resume192 history was
+created normally; effective b7 did not rewrite its192 plan. Actual journal-backed automatic producers
+ran before preparation. Recovery prepared/preflighted, then `stop` refused `INITIAL_PATH_OWNER`
+while writing its prospective witness request under the service-owned participant. No SIGTERM intent,
+remote reclosure/advance, new authority, open or completed acceptance was issued by this operation.
+It is not retried. Private refusal archive SHA256
+5568511e0888229f89ceee250fa8b1ecde369c1a2b6e4aa245d9d0595d116cf0 retains the operation,
+store backup, history, partial stage and journals. A prior harness-only missing-initial-bindings
+KeyError occurred before any Recovery; its partial setup/log also remains retained.
+
+The exact cause is the root-only Initial `save` helper rejecting a service-owned ancestor, not a
+missing permission for the service. The narrow fix uses the settlement module's existing exclusive,
+fsynced canonical writer for its own request. Initial ownership guards are unchanged. A real root
+component regression is RED on the installed c469 source and PASS on the separately pinned fixed
+helper: strict umask0077, participant997:980, four0600 files readable by actual997:980, exact-byte/inode
+repeat, no injection/startup/terminal evidence. This component is not a repaired/replayed Recovery.
+
 ### Phase-specific retirement follow-up
 
 Source39a2f356's16 native SSH cases retained their main uncertainty marker. They did not exercise

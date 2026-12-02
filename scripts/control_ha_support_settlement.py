@@ -193,7 +193,7 @@ def execute(directory):
 
 def stage(previous, recovery_root, plan_hash, markers, *, create=True):
     from scripts import control_ha_support_replace as replacement
-    from scripts.control_ha_initial import read, save
+    from scripts.control_ha_initial import read
     directory = previous.participant/('settlement-'+plan_hash)
     plan = previous.plan
     request = dict(recovery_root=str(recovery_root), recovery_sha256=plan_hash,
@@ -211,7 +211,7 @@ def stage(previous, recovery_root, plan_hash, markers, *, create=True):
                 stream.write(source.read_bytes())
                 stream.flush()
                 os.fsync(stream.fileno())
-        save(directory/'request.json', request)
+        write(directory/'request.json', request)
         pins = {name:checksum(directory/name) for name in ('witness.py', 'admission.py', 'request.json')}
         launcher = ('import hashlib,pathlib,runpy\n'+f'root=pathlib.Path({str(directory)!r})\n'+
             f'assert all(hashlib.sha256((root/name).read_bytes()).hexdigest()==value for name,value in {pins!r}.items())\n'+

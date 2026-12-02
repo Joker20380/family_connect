@@ -46,6 +46,10 @@ jobs:
         run: |
           "$FC_TEST_SUPPORT_PYTHON" -m pytest -q --tb=short tests/test_control_ha_support_settlement.py tests/test_support_lifecycle.py -k 'settlement or v1_' --junitxml="$RUNNER_TEMP/support-settlement.xml" 2>&1 | tee "$RUNNER_TEMP/support-settlement.log"
           "$FC_TEST_SUPPORT_PYTHON" -c 'import sys,xml.etree.ElementTree as ET; cases=list(ET.parse(sys.argv[1]).iter("testcase")); assert cases and all(not any(case.find(name) is not None for name in ("skipped","failure","error")) for case in cases)' "$RUNNER_TEMP/support-settlement.xml"
+      - name: Root companion staging across service UID boundary
+        run: |
+          sudo --preserve-env=LD_LIBRARY_PATH env FC_TEST_ROOT_SETTLEMENT=1 "$FC_TEST_SUPPORT_PYTHON" -m pytest -q tests/test_support_settlement_root.py --junitxml="$RUNNER_TEMP/support-root-stage.xml"
+          python -c 'import sys,xml.etree.ElementTree as ET; cases=list(ET.parse(sys.argv[1]).iter("testcase")); assert len(cases)==1 and all(not any(case.find(name) is not None for name in ("skipped","failure","error")) for case in cases)' "$RUNNER_TEMP/support-root-stage.xml"
       - name: OWNER transition read-only preparation boundary
         run: |
           "$FC_TEST_SUPPORT_PYTHON" -m pytest -q --tb=short tests/test_control_ha_owner_transition.py --junitxml="$RUNNER_TEMP/owner-transition.xml"
@@ -80,6 +84,7 @@ jobs:
             ${{ runner.temp }}/support-native-receipt.json
             ${{ runner.temp }}/support-settlement.xml
             ${{ runner.temp }}/support-settlement.log
+            ${{ runner.temp }}/support-root-stage.xml
             ${{ runner.temp }}/collector-sandbox.json
             ${{ runner.temp }}/owner-transition.xml
             ${{ runner.temp }}/legacy-application.xml
