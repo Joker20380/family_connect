@@ -3,6 +3,15 @@
 ## Current engineering priority / Текущий critical path
 
 **Selected operational priority — restore MESH credential renewal and NL1/NL2 availability.**
+Latest18:26UTC: still blocked,13 due failures; newest c48b2927a69848bda4153e2f050de737 terminates
+FAIL_CLOSED18:25:45UTC, operation UNKNOWN. Controlled per-flow paired captures reproduce missing
+SYNs on22/443, not just SSH; IPQoS diagnostic is rejected, not a deployed fix. Both native probes
+still stop at challenge503; no post-expiry traffic acceptance. No current owner/new commit.
+**One operational NEXT:** investigate/repair packet delivery between RU/NL interfaces using the
+[concrete handoff](releases/2026-12-02-mesh-transport-boundary.md#network-handoff--prepared-not-sent),
+then recheck native readback and ordinary recovery prerequisites. Do not retry mutations across an
+unqualified route. Support75 READY and full installed application successor queue remain unchanged.
+
 18:01UTC follow-up remains NOT RECOVERED: eleventh due failure4fb59400e7414a1b8951faef8a5bf540,
 FAIL_CLOSED17:55:48.291583UTC/service exit1 at17:57:16.190087UTC, operation/phase UNKNOWN.
 Current node ownership/ledgers/material are independently refreshed; no new recovery is performed.

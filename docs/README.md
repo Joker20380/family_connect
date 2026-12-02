@@ -1,6 +1,6 @@
 # Documentation
 
-[2 December18:01UTC: MESH NOT RECOVERED, eleven due failures; fresh node state, source-bound diagnostics and unknown network actor](releases/2026-12-02-mesh-renewal-readback.md).
+[2 December18:26UTC: MESH NOT RECOVERED, thirteen due failures; controlled22/443 paired captures, refused IPQoS experiment and concrete network handoff](releases/2026-12-02-mesh-transport-boundary.md).
 [2 December connectivity incident: original failures and earlier scoped recovery preserved](releases/2026-12-02-nl-connectivity-incident.md).
 
 [2 December successor75: exact production30s/HMAC collector profile, new root b7 recovery/repeat and applicable CI PASS; no production recovery](releases/2026-12-02-recovery-settlement.md).

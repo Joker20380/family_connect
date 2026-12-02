@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+**18:26UTC operational checkpoint: MESH still NOT RECOVERED.** Native due invocation
+c48b2927a69848bda4153e2f050de737 fails18:25:45UTC; thirteen due failures retained, operation UNKNOWN.
+Fresh three-node profiles/state/ledgers remain unchanged and unowned; both gateways failed/PID0.
+Controlled paired captures now bind individual probes:3/12 TCP connections succeed;9 time out,
+with their SYN sequences observed at RU egress but not in the destination NL capture, on22 AND443.
+Read-only renewal-sandbox IPQoS experiment refuses4/4; baseline succeeds2/4. No fix is deployed.
+User probes still stop at verified-TLS challenge503; public load has no NL samples.
+**Operational NEXT: obtain network-path delivery investigation/repair using the concrete paired
+capture handoff, then require native readback before ordinary renewal/directory recovery.**
+Network actor and original outage cause remain UNKNOWN. No timer holds, policy changes or75 delivery.
+[Bounded continuation and unsent network handoff](releases/2026-12-02-mesh-transport-boundary.md).
+
 **18:01UTC follow-up: still NOT RECOVERED.** The next natural invocation
 4fb59400e7414a1b8951faef8a5bf540 reports FAIL_CLOSED17:55:48.291583UTC and service exit1 at
 17:57:16.190087UTC; operation/phase UNKNOWN. This is the eleventh observed due failure.

@@ -1,5 +1,18 @@
 # NL connectivity incident — 2 December 2026
 
+## Current18:26UTC — controlled transport boundary, not restored
+
+Two additional natural due failures are preserved:51831e55a3c6479c89039a8ac869de99 at18:10:36UTC
+and c48b2927a69848bda4153e2f050de737 at18:25:45UTC. Both FAIL_CLOSED, operation/phase UNKNOWN;
+thirteen observed due failures in total. Fresh post-terminal three-node state is unowned and
+unchanged; both NL gateway units failed/PID0 with expired material. Native probes still stop at503.
+Controlled paired packet captures distinguish twelve exact test flows on22/443: three connect;
+nine time out and their SYN sequences are absent from the destination capture. A diagnostic-only
+IPQoS change fails all four calls; no production fix, forced renewal or old operation replay occurs.
+See [bounded continuation, evidence and unsent network handoff](2026-12-02-mesh-transport-boundary.md).
+The network actor and historical outage cause remain UNKNOWN. Hosting settings being unchanged
+does not contradict these measured losses. Support-only75 is unchanged and not delivered.
+
 ## Current18:01UTC — unchanged expired material, next natural failure retained
 
 New invocation`4fb59400e7414a1b8951faef8a5bf540` reports FAIL_CLOSED17:55:48.291583UTC;
