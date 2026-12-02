@@ -3,6 +3,9 @@
 ## Current engineering priority / Текущий critical path
 
 **Single engineering NEXT — finish final applicable Linux CI and decision-readiness of successor75.**
+Final16:25 check retains that NEXT: Linux46917863013 has no terminal acceptance. Separate operational
+control retains a fifth due-renewal FAIL_CLOSED (5629fcc59a5b4be5896b780e34a2fdc1), not a new task
+authorization. No production recovery/delivery or broader application work started.
 The exact source-bound production profile is root-qualified on a NEW operation: real30s timer
 semantics/HMAC alias consumption, preserved sandbox/deadlines/UIDs, mandatory b7, clean retirement,
 authenticated semantic observation, automatic cursor/jobs1→2 and immutable completed repeat.

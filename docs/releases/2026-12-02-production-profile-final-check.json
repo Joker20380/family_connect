@@ -1,0 +1,40 @@
+{
+  "earlier_due_receipt_unchanged": true,
+  "engineering_next": "Complete exact75 Linux full/render/build/extracted-runtime gate; do not relabel an older run",
+  "linux_acceptance": "NOT_CLAIMED",
+  "linux_run": 46917863013,
+  "linux_status": "in_progress",
+  "mesh": [
+    {
+      "invocation": "5629fcc59a5b4be5896b780e34a2fdc1",
+      "operation_id": null,
+      "terminal": {
+        "automatic_retry": false,
+        "cause": "REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED",
+        "remote_alert_delivery": "UNAVAILABLE",
+        "result": "FAIL_CLOSED"
+      },
+      "terminal_at": "2026-12-02T16:25:10.074942+00:00"
+    }
+  ],
+  "mesh_private_read_sha256": "43c51cf6df82058609c93c86076bab0e531c2d2dc2fcdd827960f1e172cf468b",
+  "mesh_read_at": "2026-12-02T16:25:47+00:00",
+  "packet_shell_syntax_blocks": 8,
+  "production_changes": false,
+  "retained_backing_hashes_verified": {
+    "/home/joker/.cache/fc-settlement-root-20261202/candidate.qcow2": {
+      "allocated": 1073917952,
+      "bytes": 401014784,
+      "sha256": "3eb205d518d794265eff89fc9941f7985fdf9d92ededcbd261ac6c5daef6651f",
+      "unchanged": true
+    },
+    "/mnt/data/fc-lab-storage-20261129/operations/production-profile-4f2a7d1e/candidate.qcow2": {
+      "allocated": 335646720,
+      "bytes": 188416000,
+      "sha256": "d4def052d3acc4b8d2c8f1a6ac295b472a4fbf0808dbb9595893dc38cca3de85",
+      "unchanged": true
+    }
+  },
+  "schema": "fc-recovery-iteration-final-check-v1",
+  "source": "75cbad43e46ddf2535b51c6db02f875b9540b5c8"
+}

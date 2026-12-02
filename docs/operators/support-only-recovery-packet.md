@@ -125,8 +125,8 @@ Neither the small laboratory disk cap nor a desktop free-space total is a produc
 systemctl show family-connect-support.service family-connect-support-bindings.service family-connect-subscription-notifications.service -p Id -p User -p Group -p SupplementaryGroups -p MainPID -p MemoryMax -p MemoryCurrent -p CPUQuotaPerSecUSec -p ReadWritePaths -p NeedDaemonReload
 id fc-support
 stat -c '%u:%g %a %n' /var/lib/fc-support-bindings /var/lib/fc-support-bindings/current.json /var/lib/fc-support-bindings/subscriptions.json
-runuser -u fc-support -- test -r /opt/family-connect-support/ha02-recovery-production-20261202/scripts/control_ha_support_recovery.py
-runuser -u fc-support -- test -r /var/lib/fc-support-bindings/current.json
+runuser -u fc-support -g fc-support-ipc -G fc-support-read -- test -r /opt/family-connect-support/ha02-recovery-production-20261202/scripts/control_ha_support_recovery.py
+runuser -u fc-support -g fc-support-ipc -G fc-support-read -- test -r /var/lib/fc-support-bindings/current.json
 findmnt -T /var/lib/family-connect-support
 df -B1 /opt/family-connect-support /var/lib/family-connect-support /var/lib/fc-support-bindings
 grep -E 'MemAvailable|SwapFree' /proc/meminfo

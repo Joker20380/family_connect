@@ -2,6 +2,16 @@
 
 ## Successor75cbad43 — exact-profile root PASS; final Linux CI pending
 
+Final bounded check at16:25UTC: Linux46917863013 is still without terminal acceptance; the one
+engineering NEXT remains closing that exact-source gate. The packet is concrete but not declared
+READY for execution approval.8 shell blocks pass syntax checking; independent service-account
+commands explicitly include supplemental GID979 rather than assuming ordinary login membership.
+Both protected backing hashes are independently unchanged after own-VM teardown. A fifth scheduled
+MESH invocation5629fcc59a5b4be5896b780e34a2fdc1 fails at16:25:10.074942UTC with the same explicit
+REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED result; operation ID still unobserved, not substituted.
+[Separate final-check receipt](2026-12-02-production-profile-final-check.json) preserves the earlier
+due-cycle receipt unchanged. No production stop/delivery/authority change or version change.
+
 Source `75cbad43e46ddf2535b51c6db02f875b9540b5c8` on the existing feature is independently delivered
 and qualified on a NEW bounded root/systemd/SSH overlay. Production remains unchanged. This source
 adds exact root:9790750 output-directory and root:9790640 latest-output checks after the retained

@@ -1,5 +1,11 @@
 # NL connectivity incident — 2 December 2026
 
+Final16:25UTC read-only follow-up: the16:24 invocation5629fcc59a5b4be5896b780e34a2fdc1 terminates
+FAIL_CLOSED/REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED at16:25:10.074942UTC. This is the fifth retained
+failure in the due window, not NOOP or a committed renewal. Earlier receipts are unchanged;
+[new final-check receipt](2026-12-02-production-profile-final-check.json). The last independently
+checked NL credential/CRL expiry remains16:45:45UTC /17:45:45Brussels. No force/replay/service change.
+
 ## Due-renewal follow-up — observed through16:11UTC, FAIL_CLOSED
 
 The earlier12:54–12:58 recovery acceptance remains in its measured scope, not sustained health.

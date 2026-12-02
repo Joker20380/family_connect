@@ -1,5 +1,11 @@
 # Текущее состояние / Current state
 
+**Final16:25UTC check:** fifth due invocation5629fcc59a5b4be5896b780e34a2fdc1 also FAIL_CLOSED;
+no due-renewal PASS. Linux46917863013 still has no terminal acceptance; packet is not declared READY.
+Only engineering NEXT remains the exact75 Linux gate. Both own VMs are retired, retained backing
+hashes unchanged,8 packet shell blocks syntax-checked with explicit service supplementary group.
+[Final check](releases/2026-12-02-production-profile-final-check.json). No production actions.
+
 **2 December,16:14UTC — successor75 exact production collector profile ROOT PASS; final Linux CI pending.**
 New genuine b7 root operation5 completes retirement/reclosure/drain/rollover/Resume, authenticated and
 semantic observation, real30s successor cycles, cursor/jobs1→2 and new-controller completed repeat.
