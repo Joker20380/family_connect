@@ -32,6 +32,13 @@ def sources():
         'scripts/control_ha_legacy_mailbox.py', 'scripts/control_ha_mailbox_generation.py',
         'scripts/control_ha_mailbox_rollover.py', 'scripts/control_ha_support_publications.py',
         'scripts/control_ha_support_settlement.py',
+        'scripts/control_ha_support_profile.py',
+        'scripts/control_ha_initial_admission.py', 'control/publisher_deadline.py',
+        'control/friends/pseudonyms.py',
+        'deploy/support-chat/family-connect-support-bindings.service',
+        'deploy/support-chat/family-connect-support-bindings.timer',
+        'deploy/support-chat/family-connect-subscription-notifications.service',
+        'deploy/support-chat/family-connect-subscription-notifications.timer',
         'control/application_legacy_notifications.py'}
     return {name: preparation.checksum(root/name) for name in sorted(names)}
 

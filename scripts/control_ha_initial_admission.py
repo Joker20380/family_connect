@@ -31,12 +31,13 @@ def collection_budget(deadline, event):
         collection_deadline.reset(token)
 
 
-def process_deadline():
+def process_deadline(*, seconds=25):
+    require(type(seconds) is int and 0 < seconds <= 25, 'INITIAL_AUTOMATIC_PROCESS_BUDGET')
     fields = Path('/proc/self/stat').read_text().rsplit(')', 1)[1].split()
     observed = time.monotonic()
     age = time.clock_gettime(time.CLOCK_BOOTTIME)-int(fields[19])/os.sysconf('SC_CLK_TCK')
     require(age >= 0, 'INITIAL_AUTOMATIC_PROCESS_TIME')
-    return observed + 25 - age
+    return observed + seconds - age
 
 
 class Queue:

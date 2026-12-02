@@ -2,6 +2,22 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Single engineering NEXT — qualify the explicit production collector profile in ONE NEW isolated
+root/systemd/SSH recovery operation, then finalize the bound successor closure and decision packet.**
+The2December owner request resumes this engineering task while separately observing the scheduled
+MESH gate; the older deferred wording below is historical. Exact installed fragments/drop-in bytes
+are now captured read-only. Source implements30s active/inactive timer semantics, HMAC/alias pins,
+20s/25s process budgets and the existing strict writable sandbox;197 components pass. Root/HMAC
+chain, actual successor cycles/repeat and applicable changed-source CI remain unqualified. Current
+production NeedDaemonReload=yes must refuse, never trigger an engineering production reload.
+Keep cf9/b7 settlement/grouped replay,27fa and arming scopes; no historical operation is replayed.
+MESH operational follow-up remains PENDING for a due renewal, not a simultaneous engineering task:
+post-repair remote-readback failures are retained,14:24/14:39 NOOP is not a due-renewal PASS.
+Production delivery/stop/authority transfer, full application/boot and wider HA-02 stay separate.
+[Current source/profile checkpoint](releases/2026-12-02-recovery-settlement.md).
+
+### Historical incident queue — superseded by the owner's engineering continuation
+
 **Single current NEXT — verify the next due automatic credential renewal and both NL
 nodes' fresh load/authenticated traffic before16:45:45UTC on2 December.** Availability
 recovery is complete in the measured12:54–12:58UTC MESH/load scope: both real native

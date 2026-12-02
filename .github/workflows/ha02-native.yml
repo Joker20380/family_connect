@@ -46,6 +46,10 @@ jobs:
         run: |
           "$FC_TEST_SUPPORT_PYTHON" -m pytest -q --tb=short tests/test_control_ha_support_settlement.py tests/test_support_lifecycle.py -k 'settlement or v1_' --junitxml="$RUNNER_TEMP/support-settlement.xml" 2>&1 | tee "$RUNNER_TEMP/support-settlement.log"
           "$FC_TEST_SUPPORT_PYTHON" -c 'import sys,xml.etree.ElementTree as ET; cases=list(ET.parse(sys.argv[1]).iter("testcase")); assert cases and all(not any(case.find(name) is not None for name in ("skipped","failure","error")) for case in cases)' "$RUNNER_TEMP/support-settlement.xml"
+      - name: Exact production collector profile component refusals
+        run: |
+          "$FC_TEST_SUPPORT_PYTHON" -m pytest -q tests/test_control_ha_support_profile.py tests/test_control_ha_support_publications.py tests/test_initial_support_admission.py tests/test_pseudonym_generation.py tests/test_owner_collector_capture.py tests/test_application_legacy_notifications.py --junitxml="$RUNNER_TEMP/support-production-profile.xml"
+          "$FC_TEST_SUPPORT_PYTHON" -c 'import sys,xml.etree.ElementTree as ET; cases=list(ET.parse(sys.argv[1]).iter("testcase")); assert cases and all(not any(case.find(name) is not None for name in ("skipped","failure","error")) for case in cases)' "$RUNNER_TEMP/support-production-profile.xml"
       - name: Root companion staging across service UID boundary
         run: |
           sudo --preserve-env=LD_LIBRARY_PATH env FC_TEST_ROOT_SETTLEMENT=1 "$FC_TEST_SUPPORT_PYTHON" -m pytest -q tests/test_support_settlement_root.py --junitxml="$RUNNER_TEMP/support-root-stage.xml"
@@ -84,6 +88,7 @@ jobs:
             ${{ runner.temp }}/support-native-receipt.json
             ${{ runner.temp }}/support-settlement.xml
             ${{ runner.temp }}/support-settlement.log
+            ${{ runner.temp }}/support-production-profile.xml
             ${{ runner.temp }}/support-root-stage.xml
             ${{ runner.temp }}/collector-sandbox.json
             ${{ runner.temp }}/owner-transition.xml

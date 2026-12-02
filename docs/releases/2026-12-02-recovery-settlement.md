@@ -1,5 +1,76 @@
 # 2 December — existing v1 retirement witness and publication consumption
 
+## Production-profile successor — source checkpoint, not root acceptance
+
+Continuation from9c2ce384f3ec5e8fc2cd57d0abb5632eb245625e on the existing feature; main da94566a
+is retained. Profile `owner-production-collectors-20261202-v1` is explicit source code, not an
+auto-enrolled snapshot or `allow_dropins` switch. The old v1 laboratory renderer remains20s/no
+drop-ins. The new configuration schema is `fc-support-publications-production-v1`.
+
+Fresh read-only OWNER observation independently matches all four installed fragment bytes to the
+repository templates. The equality is observed, not assumed from Git. Both HMAC fragments are
+94 bytes, SHA256 `77cd897c000ad19c25d946b4a8b82dc04ed3f3365bc1d3df7d3bf042d9cc700c`,
+root:root0644 under root:root0700 directories; the only directive is the exact existing aliases
+environment assignment. Alias file ownership is997:980/0600 and generation2. Private manifest
+digest/credentials are retained locally. Both source.env and pinned SSH files are root:root0600.
+
+| Preserved binding | Explicit profile |
+|---|---|
+| bindings timer | OnBoot15s, OnUnitActive30s; Accuracy1s |
+| notifications timer | OnBoot25s, OnUnitInactive30s; Accuracy1s |
+| identity / interpreter | root/default root group, no DynamicUser; existing venv Python resolved/hash-bound to accepted plan |
+| working directory / EnvironmentFile | `/opt/family-connect-support/app`; `/etc/family-connect-support-bindings/source.env` |
+| timeouts | bindings20s, notifications25s, both stop90s; process-start deadline includes validation/queue/collection |
+| outputs | `/var/lib/fc-support-bindings/current.json` and `subscriptions.json`; bindings null/null, notifications journal/inherit |
+| sandbox | existing ProtectSystem=strict, ProtectHome, PrivateTmp/Devices, NoNewPrivileges, kernel/module/cgroup protections and address-family restriction retained |
+| writes | only existing `/var/lib/fc-support-bindings`; registry/staging/witness under `recovery-publications-20261202` there |
+| execution delta | replace only the service fragment's ExecStart with isolated Python journal wrapper; no new drop-in, timer edit or HMAC edit |
+
+Planned immutable source is `/opt/family-connect-support/ha02-recovery-production-20261202`;
+configuration is `/etc/family-connect-support-bindings/recovery-publications-20261202.json`.
+These are not installed destinations yet. Extra exact-unit, type-wide, prefix or runtime drop-ins
+refuse, including ones not yet loaded. Validator checks disk bytes/ownership/modes, loaded command,
+all listed sandbox/output/time settings, ordered DropInPaths, source/interpreter/baseline pins,
+SSH/output/alias contracts and NeedDaemonReload=no. Generation/channel/manifest binding is retained
+in production journal records. Existing unseal/alias translation is reused; no new cryptography.
+
+Actual systemd observation currently reports **NeedDaemonReload=yes on all four production units**.
+No daemon-reload, delivery or producer restart is performed to obtain PASS. A future authorized
+delivery must resolve and independently verify loaded/disk agreement before stop. The engineering
+stand must demonstrate actual sandbox access and the complete HMAC chain; source tests do not do so.
+
+197 selected local tests PASS/0 skips with control and identity lock versions verified. The exact
+profile matrix, journal records, existing alias tests, collector admission and semantic replay are
+covered. New root operation, real pinned-SSH HMAC successor cycles/repeat, complete successor
+contents/installed-byte manifests and changed-source CI remain **NOT_YET_QUALIFIED**. cf9 receipts
+are unchanged. This checkpoint is not a ready execution packet or a production recovery.
+
+Private evidence: `/mnt/data/fc-lab-storage-20261129/results/production-collector-profile-20261202`.
+Installed observation SHA256 `9d13a5bb2c32e769c7fc0a49f5e353823202e74c1b42562c34880dcfdec3853a`;
+loaded observation `310edcf9e3b5c0e71d71e692f4512a34ea88bae6da2bc2a8ecca0dfbcddf428b`;
+component XML `342f6fdc7a4af05b571eed7334fe8fbf38adf81c4f624e71c5f96d0c72599d66`.
+The already-used OWNER Docker read channel was narrowed to three read-only mounts, no network,
+read-only container root, no service-management socket and no service action; existing local image
+e44c3423 was reused, not built/pulled. Host sudo noninteractive authentication was unavailable;
+no sudoers/authentication policy was changed. Raw private inputs/secrets are not committed.
+
+Single engineering NEXT: a fresh scoped-capacity PASS and isolated root/systemd/SSH qualification
+of this exact profile through a new b7 recovery, automatic successors and immutable completed repeat,
+then its concrete closure/packet. No full PG/console/publisher boot target or general disk audit.
+
+### Separate scheduled MESH observation
+
+Read-only14:53–14:56UTC inspection retains four post-repair invocations with
+FAIL_CLOSED / REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED (automatic_retry=false), followed by NOOP
+invocations91d44d7e5a8b46dfb2dceb9d5ca84e1d and68169277f2c24e80bc0c09980b82bb9f.
+Their due arrays are empty; no writes/restarts. Current durable operation remains the original
+manual COMMITTED recovery, with original NEW_DIRECTORY_NOT_READY cause. Due renewal is PENDING
+against16:45:45UTC expiry; no invocation of that completed operation or forced renewal occurred.
+The normal aggregate journal read stalled and was terminated locally; a separate bounded direct
+journal-file read succeeded. Original read results and all four failures are preserved. Neither
+later NOOP nor restored SSH explains the earlier network loss. RU direct AWG/TCP/paid-watch remains
+separate. Recheck once before ending; do not wait indefinitely or claim new traffic acceptance yet.
+
 ## Result — root support-only acceptance; production profile remains blocked
 
 Runtime **cf9acc39069228beafdd92883d4ca11157e44da5**, immutable contents manifest

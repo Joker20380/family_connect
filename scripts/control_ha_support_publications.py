@@ -20,6 +20,7 @@ from scripts import control_ha_support_replace as replacement
 from scripts.control_ha_initial import private, read, require, save, serialized
 from scripts.control_ha_initial_admission import admitted, process_deadline
 from scripts.control_ha_mailbox_startup import encoded
+from scripts import control_ha_support_profile as production
 
 
 def unit(configuration, python, source, baseline, kind, aliases):
@@ -37,8 +38,12 @@ class Journal:
         self.configuration = read(path)
         self.digest = replacement.digest(path)
         value = self.configuration
-        require(set(value) == {'schema', 'previous', 'plan_sha256', 'registry', 'source', 'python', 'collectors', 'sources'} and
-                value['schema'] == 'fc-support-publications-v1' and set(value['collectors']) == {'bindings', 'notifications'},
+        fields = {'schema', 'previous', 'plan_sha256', 'registry', 'source', 'python', 'collectors', 'sources'}
+        if value.get('schema') == 'fc-support-publications-production-v1':
+            fields |= {'profile', 'environment_sha256', 'generation', 'aliases_digest'}
+        require(set(value) == fields and
+                value['schema'] in ('fc-support-publications-v1', 'fc-support-publications-production-v1') and
+                set(value['collectors']) == {'bindings', 'notifications'},
                 'RECOVERY_PUBLICATION_CONFIGURATION')
         self.previous = replacement.Replacement(value['previous'],
             baseline_variant=replacement.admission.MANDATORY_COLLECTOR_BASELINE)
@@ -57,6 +62,8 @@ class Journal:
             baseline_variant=replacement.admission.MANDATORY_COLLECTOR_BASELINE)
         require(value['python'] == plan['executable'] or
                 Path(value['python']).resolve() == Path(plan['executable']).resolve(), 'RECOVERY_PUBLICATION_PYTHON')
+        require(replacement.digest(plan['executable']) == plan['executable_sha256'], 'RECOVERY_PUBLICATION_PYTHON_PIN')
+        is_production = value['schema'] == 'fc-support-publications-production-v1'
         for index, kind in enumerate(('bindings', 'notifications')):
             specification = value['collectors'][kind]
             require(set(specification) == {'unit', 'host', 'key', 'known_hosts', 'output', 'aliases',
@@ -64,12 +71,16 @@ class Journal:
                     re.fullmatch('[a-zA-Z0-9_-]{1,90}', specification['unit']) is not None,
                     'RECOVERY_PUBLICATION_COLLECTOR')
             for name in ('key', 'known_hosts', 'aliases'):
+                if is_production and name == 'aliases':
+                    continue
                 require(specification[name+'_sha256'] == (None if specification[name] is None else
                         replacement.digest(private(specification[name]))), 'RECOVERY_PUBLICATION_CREDENTIAL_CHANGED')
             arguments = plan['new_argv']
             option = '--snapshot' if kind == 'bindings' else '--subscription-feed'
             require(arguments.count(option) == 1 and arguments[arguments.index(option)+1] == specification['output'],
                     'RECOVERY_PUBLICATION_MAPPING')
+            if is_production:
+                continue
             expected = {'.service':unit(self.path, value['python'], value['source'], plan['baseline'], kind, specification['aliases']),
                         '.timer':timer_unit(index)}
             for suffix, content in expected.items():
@@ -82,6 +93,8 @@ class Journal:
                     '--property=FragmentPath,NeedDaemonReload,DropInPaths,LoadState'], text=True, timeout=10)
                 require(dict(row.split('=', 1) for row in raw.splitlines()) == dict(FragmentPath=str(path),
                     NeedDaemonReload='no', DropInPaths='', LoadState='loaded'), 'RECOVERY_PUBLICATION_LOADED_UNIT')
+        if is_production:
+            production.validate(self)
 
     def records(self, *, pending=False):
         result = []
@@ -89,7 +102,13 @@ class Journal:
         for path in paths:
             require(path.name == 'publication-'+str(len(result)).zfill(6)+'.json', 'RECOVERY_PUBLICATION_SEQUENCE')
             record = read(path)
-            require(set(record) == {'sequence', 'kind', 'document', 'collected_at', 'configuration_sha256', 'invocation', 'boot'} and
+            fields = {'sequence', 'kind', 'document', 'collected_at', 'configuration_sha256', 'invocation', 'boot'}
+            if self.configuration.get('schema') == 'fc-support-publications-production-v1':
+                fields.add('ingress')
+                require(record.get('kind') in ('bindings', 'notifications') and
+                        record.get('ingress') == production.ingress(self.configuration, record['kind']),
+                        'RECOVERY_PUBLICATION_INGRESS')
+            require(set(record) == fields and
                     record['sequence'] == len(result) and record['configuration_sha256'] == self.digest and
                     record['kind'] in self.configuration['collectors'] and
                     re.fullmatch('[0-9a-f]{32}', record['invocation']) is not None and
@@ -192,7 +211,9 @@ def publish(output, document):
 
 def collect(path, kind):
     from provisioning import owner_capture, support_bindings, subscription_collector
-    deadline = process_deadline()
+    configuration = read(path)
+    deadline = process_deadline(seconds=production.DEADLINES[kind]
+        if configuration.get('schema') == 'fc-support-publications-production-v1' else 25)
     with bounded(deadline, 'RECOVERY_COLLECTOR_DEADLINE'):
         journal = Journal(path)
         specification = journal.configuration['collectors'][kind]
@@ -212,6 +233,8 @@ def collect(path, kind):
             record = dict(sequence=len(records), kind=kind, document=document, collected_at=time.time(),
                           configuration_sha256=journal.digest, invocation=invocation,
                           boot=Path('/proc/sys/kernel/random/boot_id').read_text().strip())
+            if journal.configuration['schema'] == 'fc-support-publications-production-v1':
+                record['ingress'] = production.ingress(journal.configuration, kind)
             witness = journal.root/('publication-'+str(len(records)).zfill(6)+'.json')
             save(witness, record)
             require(time.time() < document['expires_at'], 'RECOVERY_PUBLICATION_EXPIRED')

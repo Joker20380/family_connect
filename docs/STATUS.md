@@ -1,5 +1,24 @@
 # Текущее состояние / Current state
 
+**2 December,15:13UTC — exact production collector profile implemented; qualification IN PROGRESS.**
+Feature continuation starts at9c2ce384; main da94566a is untouched. Independent read-only OWNER
+capture verifies all four installed fragments against their explicit source pins and both94-byte
+HMAC drop-ins (root:root0644, directories0700). Aliases are997:980/0600, not root-owned;
+the new explicit profile preserves that contract, both different30s timers,20s/25s deadlines,
+strict sandbox and narrow writable path. Only ExecStart is planned to change.197 focused tests pass;
+new root/systemd/SSH recovery, successor cycles/repeat and changed-source CI are NOT_YET_QUALIFIED.
+Current loaded observation reports NeedDaemonReload=yes for all four units; no reload was performed.
+Single engineering NEXT: qualify the exact source-bound profile in an isolated root/systemd/SSH
+operation and finalize its successor closure/decision packet. cf9 root acceptance,27fa DONE and
+arming PASS keep their previous scopes; historical e825d35e remains UNKNOWN.
+Separate operational MESH gate: next due renewal remains PENDING. Read-only14:53–14:56 observation
+retains four new post-repair FAIL_CLOSED/REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED invocations,
+then14:24/14:39 NOOPs; the current transaction remains the original COMMITTED manual recovery.
+NOOP is not renewal acceptance. No production delivery, stop, restart, authority transfer or policy
+change. [Exact profile, evidence and remaining gates](releases/2026-12-02-recovery-settlement.md).
+
+### Earlier availability checkpoint — due-renewal follow-up is separate from engineering
+
 **2 December,12:58UTC — both NL MESH connections and public load recovered.**
 Direct pinned RU→NL SSH recovered before the manual repair; its earlier path failure
 cause remains UNKNOWN. The next automatic renewal aborted with DIRECTORY_INVALID and

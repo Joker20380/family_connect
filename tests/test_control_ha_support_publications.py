@@ -11,6 +11,7 @@ from scripts.control_ha_initial import save
 from scripts.control_ha_mailbox_startup import encoded
 from test_application_legacy_notifications import history, capture
 from tests.test_initial_support_projections import existing
+from scripts import control_ha_support_profile as profile
 
 
 def journal(tmp_path):
@@ -112,3 +113,25 @@ def test_expired_unknown_publication_does_not_repeat_effect(tmp_path, monkeypatc
     monkeypatch.setattr(publications, 'publish', lambda *args:pytest.fail('unknown expired effect repeated'))
     with pytest.raises(ValueError, match='EXPIRED_UNKNOWN'):
         value.reconcile()
+
+
+@pytest.mark.parametrize('fault', [None, 'channel', 'generation', 'aliases_digest', 'missing'])
+def test_production_records_bind_existing_generation_channel_contract(tmp_path, fault):
+    value = journal(tmp_path)
+    value.configuration.update(schema='fc-support-publications-production-v1', generation=2, aliases_digest='d'*64)
+    document = dict(sequence=0, kind='notifications', document=dict(expires_at=time.time()+100),
+        collected_at=time.time(), configuration_sha256=value.digest, invocation='b'*32,
+        boot=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+        ingress=profile.ingress(value.configuration, 'notifications'))
+    if fault == 'missing':
+        del document['ingress']
+    elif fault:
+        document['ingress'][fault] = 3 if fault == 'generation' else 'foreign'
+    path = tmp_path/'publication-000000.json'
+    save(path, document)
+    save(path.with_suffix('.complete.json'), dict(sha256=publications.replacement.digest(path), result='PUBLISHED'))
+    if fault:
+        with pytest.raises(ValueError, match='RECOVERY_PUBLICATION_INGRESS'):
+            value.records()
+    else:
+        assert value.records() == [document]

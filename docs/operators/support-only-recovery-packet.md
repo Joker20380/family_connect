@@ -1,5 +1,29 @@
 # OWNER/NL1 support-only recovery packet — after7bcf839f
 
+## Production-profile successor checkpoint — NOT READY
+
+The owner-selected continuation now has an explicit source-bound production profile
+`owner-production-collectors-20261202-v1`, separate from the cf9 laboratory profile below.
+[Exact bytes, modes, deadlines, proposed execution delta and evidence](../releases/2026-12-02-recovery-settlement.md#production-profile-successor--source-checkpoint-not-root-acceptance).
+197 components pass; actual root/HMAC successor recovery and changed-source CI are not qualified.
+The only planned fragment edit is ExecStart on the two collectors. Timers,94-byte HMAC drop-ins,
+aliases, UIDs, deadlines and hardening stay unchanged. No production changes have been performed.
+
+Proposed source: `/opt/family-connect-support/ha02-recovery-production-20261202`.
+Configuration: `/etc/family-connect-support-bindings/recovery-publications-20261202.json`.
+Registry/staging/witness: `/var/lib/fc-support-bindings/recovery-publications-20261202` (root0700).
+Do not use the historical `/root` journal placement under ProtectHome/ProtectSystem=strict.
+Current production NeedDaemonReload=yes is an independent pre-stop refusal, not permission to reload.
+Full closure, installed-byte/access/resource/management checks and executable final preparation
+commands must be bound after qualification; cf9 manifest must not be relabelled as this candidate.
+
+1. Ready for the specific production execution decision: **NOT READY**, pending new root qualification/CI/closure.
+2. Stop permitted after separately authorized delivery and independent checks: **NOT_RUN**.
+3. Production support recovery actually completed: **NOT_RUN**.
+
+Future delivery receipts are not demanded to prepare a ready packet; the current missing item is
+engineering qualification. No production delivery/stop/restart/authority transfer in this iteration.
+
 ## Current cf9 candidate — root accepted, exact production profile refuses
 
 **Decision packet: NOT READY for production execution approval.** Root support-only recovery,
