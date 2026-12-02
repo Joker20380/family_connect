@@ -2,21 +2,19 @@
 
 ## Current engineering priority / Текущий critical path
 
-**Single current NEXT — restore verified ordinary RU→NL control-channel reachability,
-then complete normal renewal and independently verify both nodes' load and authenticated
-traffic.** The requested December1 regression check finds no replacement of the selected
-installed gateway/watch/load/renewal sources or units; accepted November hashes still match.
-Last renewal COMMITTED05:27:30; observed remote-readback refusal06:26:54 precedes expiry
-09:26:51 and NL1's explicit CREDENTIALS_REJECTED. Exact fc-load/pinned SSH checks still
-time out11:46, without the renewal SSH wrapper. The11:28 matrix is asymmetric: NL2→RU
-connects, RU→bothNL does not; preserve the earlier all-timeout observation as history.
-The actual next automatic renewal11:56–11:57 also fails remote readback; the05:27
-terminal operation remains unchanged. This is not a disabled timer or a completed repair.
-Investigate this direct-path failure without assuming its actor or changing topology.
-Authenticated upstream management is not supplied by the existing pinned host SSH;
-no provider ticket has been sent. Do not roll back unchanged services, restart healthy
-engines, accept expired credentials or transfer support authority. Owner rejects bypasses.
-[Urgent incident and bounded evidence](releases/2026-12-02-nl-connectivity-incident.md).
+**Single current NEXT — verify the next due automatic credential renewal and both NL
+nodes' fresh load/authenticated traffic before16:45:45UTC on2 December.** Availability
+recovery is complete in the measured12:54–12:58UTC MESH/load scope: both real native
+probes pass authentication/4 HTTPS/3 DNS/correct egress; ordinary paid decisions reach
+both NL, own timer holds are removed, renewal NOOP and four automatic directory syncs
+pass. NOOP is not a due-renewal/stability proof. Do not repeat the committed recovery
+as a health check, weaken expiry/deny or add a relay. Direct pinned SSH recovered before
+manual repair; the earlier inter-site failure's actor/cause remains UNKNOWN.
+The December1 regression hypothesis has no installed-byte evidence in the checked scope.
+RU's older direct AWG/TCP/paid-watch failure is retained, not repaired or attributed to
+this incident; no healthy/foreign service is restarted. The interrupted engineering
+task remains deferred, not a simultaneous NEXT.
+[Completed bounded recovery and retained failures](releases/2026-12-02-nl-connectivity-incident.md).
 
 **Deferred engineering step — qualify the journal adapter against the exact production30s collector
 timers and HMAC drop-ins, without changing cadence or loosening source/alias guards.**

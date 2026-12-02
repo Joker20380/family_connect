@@ -1,5 +1,7 @@
 # Documentation
 
+[2 December12:58UTC: both NL MESH connections and public load recovered through normal current-commit reconciliation; next due renewal remains to verify](releases/2026-12-02-nl-connectivity-incident.md).
+
 [2 December cf9: root b7 support-only recovery and witnessed successor repeat; production30s collector profile remains blocked](releases/2026-12-02-recovery-settlement.md).
 
 [Legacy installed boundary · 1 December after05a85b39: dedicated root closure and real root SSH support recovery PASS; automatic application/boot integration remains open](releases/2026-12-01-legacy-installed.md).

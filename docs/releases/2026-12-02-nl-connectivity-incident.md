@@ -1,5 +1,118 @@
 # NL connectivity incident — 2 December 2026
 
+## Authorized normal recovery —12:34–12:58UTC
+
+**RECOVERED in the measured NL MESH/public-load scope**, not all-user/device/transport
+or sustained-stability acceptance. [Sanitized recovery receipt](2026-12-02-nl-recovery.receipt.json).
+No product source/binary/unit definition, release version, routing, firewall, paid/deny
+policy, TTL or CPU/memory limit changes. No emergency relay, expired-credential acceptance,
+Docker/containerd restart, OWNER reboot, capture or support-mailbox authority transfer.
+
+### Actual sequence and effects
+
+1. Both exact fc-load UID/pinned SSH reads succeed at12:34. This precedes manual repair;
+   no path repair or particular provider cause is claimed. RU→NL443 still times out in
+   that sample. The earlier packet captures and failed automatic invocations remain.
+2. The automatic12:26:38–12:27:56 operation
+   `scheduled-1796214398-29d2a21ee606ee3a` reaches all three nodes, then ABORTED /
+   DIRECTORY_INVALID / ROLLED_BACK_READERS_STOPPED, commit_decided=false. It restores
+   its owned predecessor state and leaves expired readers stopped; it is not replayed.
+   NL1's directory expired09:27:18; its credential/CRL expiry was09:26:51. NL2's later
+   directory is also expired by the bounded recovery preparation.
+3. Own RU renewal/directory-sync **timer** holds are durably recorded; existing oneshots
+   finish rather than being killed. No enablement or cadence change. The accepted
+   bounded publisher `f44ace11…` is already installed on both NL and independently
+   verified. Root-owned short-lived configurations bind each actual profile, key/authority,
+   locator, publisher source contract and directory inode/ownership. Only NL1's saved
+   failed bootstrap latch is reset after proving PID0/empty cgroup; no live gateway stop.
+4. First publisher stage fails on both nodes: the operator's plain runuser invocation
+   omitted the existing service EnvironmentFile, yielding provider_credentials_unavailable.
+   Both failed generation directories/attempt records remain. Exact evidence proves the
+   attempt contains no room record or published directory. A **distinct** configuration
+   generation uses transient systemd execution with the real family-restricted UID/GID
+   and existing `provider.env`, never printing or copying its values. Both actual room
+   stages and accepted atomic promotions pass. No READY flag or directory is fabricated.
+5. Ordinary operator operation `owner-live-mesh-20261202-directory-recovery` uses unchanged
+   source inventory `e9fd3175…`, the actual coordinator and both forced SSH endpoints.
+   Equal three-node reconciliation and COMMIT_DECIDED succeed. Protected device/invite/
+   restricted-certificate rows remain exact. The saved gateways were inactive, so the
+   automatic resume contract does not start them; NEW_DIRECTORY_NOT_READY is retained
+   with commit_decided=true and RECOVERY_REQUIRED. No old profile/DB is restored.
+6. The accepted [current-commit forward procedure](2026-11-27-mesh-forward-reconciliation.md)
+   is narrowed to this observed cause and **inactive/no-prior-start-intent** state.
+   Under the actual coordinator lock and each node lock, require unchanged transaction,
+   matching three-node readbacks, current signature/key/CRL/floors and >1800s headroom,
+   exact installed gateway bytes, disabled boot policy and stopped state. A new audit
+   intent authorizes one start per gateway. Both first invocations stay active/NRestarts0,
+   publish genuinely new valid directories and preserve protected bytes. The still-locked
+   controller's normal recover finishes COMMITTED with original first_cause unchanged.
+   No second credential/generation issuance or old record edit.
+7. Independent strict readback verifies both actual profiles, original family/gateway
+   anchors, current CRL27493/revision1 and expiry **16:45:45UTC**. All three owner records
+   are absent; completed ledgers and every current archive-manifest member verify
+   (RU8/NL1 seven/NL2 seven files). All442/248 observed prior NL1/NL2 completed entries
+   remain exact. RU protected product rows were verified separately; no unsupported
+   claim of a full historical RU archive audit.
+8. The first independent readiness probe retains HTTP502: the RU HTTP reader was also
+   previously inactive. Only after strict COMMITTED/cleanup verification, under actual
+   locks, its exact allowlisted unit gets one separately journalled start. The next
+   probes use new evidence paths. Both obtain node-bound challenge/proof/delivery over
+   normal verified HTTPS, import through the pinned native reader, and pass real
+   Telemost/bootstrap + dedicated Family mux,4 HTTPS,3 DNS and expected node egress.
+   The existing FLEET_MESH_PROBE_1 identity is unchanged; no real recipient, new invitation,
+   SSH forward or emergency carrier fallback. No owner-phone/Android test is implied.
+9. Both temporary publisher configurations are retired root-only with hashes retained;
+   no old directory/profile is restored. Only own timer holds are removed, restoring
+   original active/enabled policy. Actual automatic renewal invocation
+   `36c9ca5bee584109b4c63e459e59fdf3` exits0/NOOP; four observed directory-sync invocations
+   return DIRECTORIES_SYNCED. Both public NL load samples remain fresh at12:58:46UTC.
+
+### Independent final observations
+
+| Check | Result and measured boundary |
+| --- | --- |
+| NL1 gateway | PID3536005, invocationa3ca1b50e63c45b7abff28bca7279cf3, started12:50:28UTC; active/NRestarts0 at12:56:41 |
+| NL2 gateway | PID4155152, invocatione70fb30dbb4c41b8aedebf41c3ae58a9, started12:50:32UTC; active/NRestarts0 at12:56:41 |
+| RU HTTP | PID178983, invocation6f73b62ec1334d1da48d40aea0a6fb11, active/NRestarts0 |
+| Native public MESH probes | NL1 PASS12:54:44UTC; NL2 PASS12:56:09UTC; each authentication +4 HTTPS +3 DNS + exact egress |
+| Access enforcement | Both NL automatic reconciliation results applied; fresh decisions, zero expired cohort decisions; watcher/AWG/TCP original PIDs unchanged |
+| Public user load | Both actual node samples fresh/non-null on normal HTTPS status endpoint12:58:46UTC |
+| Scheduler | Timers active; actual NOOP and directory-sync PASS, **next due renewal NOT_YET_OBSERVED** |
+
+RU paid-reconcile still reports `gateway-ru: unavailable` while both NL are `applied`.
+Its direct AWG unit has been failed since22November, TCP is inactive since07:43UTC and
+paid-watch continues restarting; the retained engine-query failure is older than this
+repair. These are **not** healthy-service claims or proof that the owner's working RU
+path is down. No blind RU engine restart or deny bypass is attempted. RU I/O pressure
+fell substantially during observation, without a resource policy change; cause remains
+unestablished. Likewise, restored SSH does not establish a durable inter-host path fix.
+
+### Retention, recovery boundary and next check
+
+Private evidence: `nl-incident-20261202T1041/recovery-1233/` under the original lab results
+root; index SHA256 `42ec3b6728848a5e54b363bafeb405ec42b86f81bfc1143d450a1842a98efe79`.
+Own root audit directories are `/root/fc-nl-recovery-20261202T1240` on RU/NL1/NL2; local
+private tar copies and hashes are in the sanitized receipt. The explicit current-commit
+adapter SHA256 is `d087c5623141824454909cc9dcccec64f7991ffd32fb97ab6bf20978053195e1`.
+It reuses the accepted27November guard sequence, with the exact current operation/cause
+and proven inactive/absent-start-intent branch, not an unrestricted recovery flag.
+
+All original failures remain failures, including the publisher context error and the
+first502 probe. In a lost-response case read the actual durable transaction/node/intent
+state; do not reissue a start or rerun a completed operation. No rollback to expired
+credentials, old database or directory. Temporary configuration retirement preserves
+the original attempts. If the next operation fails, preserve its own first cause and
+reconcile its actual decision/ownership, not this completed operation.
+
+Single next operational gate: observe the next **due** normal renewal and both nodes'
+traffic/load before16:45:45UTC. This repair does not close that gate, HA-02, support-only
+production recovery, full application/boot, custody or onboarding.27fa DONE and arming
+PASS remain untouched. No new runtime source/package/CI acceptance is claimed: only
+safe documentation/receipt validation is applicable to this repository delta; production
+readback and native traffic evidence qualify this bounded operational repair.
+
+## Historical diagnosis — before authorized recovery
+
 Status: **NOT RECOVERED**, observation10:40–11:57UTC. Owner reports both NL nodes
 unusable, missing load and failed connections, then requests urgent restoration.
 This interrupts the planned support-only collector-profile qualification.27fa DONE,

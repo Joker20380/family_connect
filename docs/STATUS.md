@@ -1,5 +1,27 @@
 # Текущее состояние / Current state
 
+**2 December,12:58UTC — both NL MESH connections and public load recovered.**
+Direct pinned RU→NL SSH recovered before the manual repair; its earlier path failure
+cause remains UNKNOWN. The next automatic renewal aborted with DIRECTORY_INVALID and
+expired readers stopped. Under the owner's ordinary-recovery authorization, the accepted
+bounded publisher restored both directories, then the unchanged three-node controller
+committed current leaf/CRL material. Its retained NEW_DIRECTORY_NOT_READY refusal was
+resolved by explicitly starting the previously inactive gateways under current-commit
+locks/readbacks, followed by normal recovery and the RU HTTP reader's checked start.
+Both independent existing-identity MESH probes pass Family authentication,4 HTTPS,3 DNS
+and correct node egress; both public load samples are fresh. Both NL paid decisions are
+fresh/applied, with no expired cohort decision. Own timer holds are removed; automatic
+renewal NOOP and four directory-sync invocations pass. No bypass, runtime replacement,
+expired-profile acceptance, Docker restart, support authority transfer or reboot.
+This is bounded availability recovery, not proof of every client/transport or sustained
+stability. RU's older direct AWG/TCP/paid-watch health remains a separate unresolved issue;
+its current reconcile result is unavailable while both NL are applied. Single current
+NEXT: verify the next **due** automatic renewal and both nodes before16:45:45UTC expiry;
+NOOP is not that acceptance.27fa DONE, arming PASS and wider HA-02 gates remain separate.
+[Recovery sequence, retained failures and receipt](releases/2026-12-02-nl-connectivity-incident.md).
+
+### Historical incident checkpoint — subsequently recovered in the scope above
+
 **2 December,10:40–11:57UTC — urgent NL incident; NOT RECOVERED.** The owner's
 suspected December1 service regression is checked against installed bytes and journals,
 not inferred from Git dates. Selected NL gateway/watch/load binaries and units retain

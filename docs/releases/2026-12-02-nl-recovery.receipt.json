@@ -1,0 +1,291 @@
+{
+  "evidence": {
+    "forward_adapter_sha256": "d087c5623141824454909cc9dcccec64f7991ffd32fb97ab6bf20978053195e1",
+    "index_sha256": "42ec3b6728848a5e54b363bafeb405ec42b86f81bfc1143d450a1842a98efe79",
+    "private_root": "/mnt/data/fc-lab-storage-20261129/results/nl-incident-20261202T1041/recovery-1233",
+    "remote_archives": {
+      "NL1": "b137d338fce70c2a1ecb92e2915068feed5521450df5451e5143a291b379d67f",
+      "NL2": "352bd6d127dce72806b98a017c320641a7c5a92c794595d9be9c7ecfa6e50183",
+      "RU": "7160e2fda525d37ddb3b1367ec1f6207af1cef179a27f9f73d97d4629441f497"
+    },
+    "remote_root": "/root/fc-nl-recovery-20261202T1240"
+  },
+  "forward_result": {
+    "first_cause": "NEW_DIRECTORY_NOT_READY",
+    "operation_id": "owner-live-mesh-20261202-directory-recovery",
+    "receipt_written": true,
+    "result": "COMMITTED"
+  },
+  "gateways": {
+    "NL1": {
+      "bootstrap": {
+        "ActiveState": "active",
+        "ExecMainExitTimestamp": "",
+        "ExecMainStartTimestamp": "Wed 2026-12-02 12:50:28 UTC",
+        "ExecMainStatus": "0",
+        "Id": "family-connect-restricted-bootstrap.service",
+        "InvocationID": "a3ca1b50e63c45b7abff28bca7279cf3",
+        "LoadState": "loaded",
+        "MainPID": "3536005",
+        "NRestarts": "0",
+        "SubState": "running",
+        "UnitFileState": "disabled"
+      },
+      "cohort_decisions_expired": 0,
+      "node_archive": {
+        "archive_files_verified": 7,
+        "new_completed": "CLEANED",
+        "old_completed_records_preserved": 442
+      }
+    },
+    "NL2": {
+      "bootstrap": {
+        "ActiveState": "active",
+        "ExecMainExitTimestamp": "",
+        "ExecMainStartTimestamp": "Wed 2026-12-02 12:50:32 UTC",
+        "ExecMainStatus": "0",
+        "Id": "family-connect-restricted-bootstrap.service",
+        "InvocationID": "e70fb30dbb4c41b8aedebf41c3ae58a9",
+        "LoadState": "loaded",
+        "MainPID": "4155152",
+        "NRestarts": "0",
+        "SubState": "running",
+        "UnitFileState": "disabled"
+      },
+      "cohort_decisions_expired": 0,
+      "node_archive": {
+        "archive_files_verified": 7,
+        "new_completed": "CLEANED",
+        "old_completed_records_preserved": 248
+      }
+    }
+  },
+  "http": {
+    "ActiveState": "active",
+    "ExecMainExitTimestamp": "",
+    "ExecMainStartTimestamp": "Wed 2026-12-02 15:53:02 MSK",
+    "ExecMainStatus": "0",
+    "Id": "family-connect-friends-http-candidate.service",
+    "InvocationID": "6f73b62ec1334d1da48d40aea0a6fb11",
+    "LoadState": "loaded",
+    "MainPID": "178983",
+    "NRestarts": "0",
+    "SubState": "running",
+    "UnitFileState": "enabled"
+  },
+  "installed_sources": {
+    "bounded_publisher_sha256": "f44ace11d7013cdf2908e888a5ed6175a936970ab9c9195ddf9846d77f587995",
+    "working_runtime_binaries_or_unit_definitions_changed": false,
+    "gateway_sha256": "70e6c0fc1b920ad308e24667be94f674c34979dab6aa518e1a8194fff7c131b6",
+    "maintenance_inventory_sha256": "e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc"
+  },
+  "limitations": [
+    "Inter-site path failure root cause UNKNOWN; direct pinned SSH recovered before manual production repair",
+    "RU direct AWG/TCP/paid-watch health is not repaired or relabelled; current paid-reconcile reports gateway-ru unavailable and both NL applied",
+    "Automatic NOOP and directory sync are not the next due renewal; validate it before 16:45:45UTC expiry",
+    "No owner-phone/Android or every-user AWG/TCP traffic acceptance; native existing-identity MESH probes only",
+    "No production support mailbox recovery, HA-02 completion, Docker restart, route/firewall change, bypass, expiry relaxation or reboot"
+  ],
+  "normal_automatic_results": [
+    {
+      "invocation": "fb10ae6fa0744fdb8334644b2fabb8e5",
+      "result": "DIRECTORIES_SYNCED",
+      "timestamp_usec": "1796216068499805",
+      "unit": "family-connect-restricted-directory-sync.service"
+    },
+    {
+      "invocation": "36c9ca5bee584109b4c63e459e59fdf3",
+      "result": "NOOP",
+      "timestamp_usec": "1796216077478326",
+      "unit": "family-connect-credential-renewal.service"
+    },
+    {
+      "invocation": "0b8376f8c89f4b27870ae7595d74330f",
+      "result": "DIRECTORIES_SYNCED",
+      "timestamp_usec": "1796216103283947",
+      "unit": "family-connect-restricted-directory-sync.service"
+    },
+    {
+      "invocation": "fa951a9bf3fa46cfad379460cc7e90ec",
+      "result": "DIRECTORIES_SYNCED",
+      "timestamp_usec": "1796216137992717",
+      "unit": "family-connect-restricted-directory-sync.service"
+    },
+    {
+      "invocation": "b062dbd17d504c14bd8a99e34f720481",
+      "result": "DIRECTORIES_SYNCED",
+      "timestamp_usec": "1796216172625866",
+      "unit": "family-connect-restricted-directory-sync.service"
+    }
+  ],
+  "observed_until_utc": "2026-12-02T12:58:46+00:00",
+  "operation": "owner-live-mesh-20261202-directory-recovery",
+  "public_load": {
+    "both_nodes_fresh": true,
+    "endpoint": "https://185.251.89.19:8443/status/server-load.json",
+    "sha256": "571b1513b6f88649994ddd61dd171367c2601d490513b7fe26bf0408a5a5b4c6"
+  },
+  "result": "RECOVERED_IN_MEASURED_NL_MESH_AND_LOAD_SCOPE",
+  "retained_failures": [
+    {
+      "commit_decided": false,
+      "first_cause": "DIRECTORY_INVALID",
+      "operation": "scheduled-1796214398-29d2a21ee606ee3a",
+      "state": "ABORTED",
+      "terminal_result": "ROLLED_BACK_READERS_STOPPED"
+    },
+    {
+      "cause": "provider_credentials_unavailable",
+      "effects": "attempt records only; no room/publication; failed generations retained",
+      "operator_context": "plain runuser did not load service EnvironmentFile",
+      "scope": "first bounded publisher stage on each NL",
+      "successor": "distinct generation-20261202T1246 with actual EnvironmentFile under service UID"
+    },
+    {
+      "commit_decided": true,
+      "first_cause": "NEW_DIRECTORY_NOT_READY",
+      "initial_state": "RECOVERY_REQUIRED",
+      "operation": "owner-live-mesh-20261202-directory-recovery",
+      "resolution": "guarded explicit current-commit starts from saved inactive state; normal recover; original cause preserved"
+    },
+    {
+      "cause": "RU HTTP reader still inactive after previous fenced rollback",
+      "result": "FAIL_RETAINED",
+      "scope": "first NL1 public-readiness probe",
+      "status": 502,
+      "successor": "new probe path after explicit strict-current-commit HTTP startup"
+    }
+  ],
+  "ru_node_archive": {
+    "archive_files_verified": 8,
+    "new_completed": "CLEANED"
+  },
+  "schema": 1,
+  "scope": "authorized production ordinary availability recovery; not support authority/HA-02/boot acceptance",
+  "strict_readback": {
+    "at": "2026-12-02T12:51:20.518662+00:00",
+    "gateways": {
+      "NL1": {
+        "crl_next_update": "2026-12-02T16:45:45+00:00",
+        "leaf_not_after": "2026-12-02T16:45:45+00:00",
+        "leaf_not_before": "2026-12-02T12:45:45+00:00",
+        "minimum_crl": 27493,
+        "minimum_revision": 1,
+        "profile_sha256": "f801064afce5dcf3bc760263f7488d0a78bbc188cb60b155dc191406ea22d286",
+        "strict_validation": true
+      },
+      "NL2": {
+        "crl_next_update": "2026-12-02T16:45:45+00:00",
+        "leaf_not_after": "2026-12-02T16:45:45+00:00",
+        "leaf_not_before": "2026-12-02T12:45:45+00:00",
+        "minimum_crl": 27493,
+        "minimum_revision": 1,
+        "profile_sha256": "864bab67e35ea907b2a8a4c861a60f0b669232981398a67438fb5611c302e0d9",
+        "strict_validation": true
+      }
+    },
+    "operation": "owner-live-mesh-20261202-directory-recovery",
+    "pending_revocations": false,
+    "plan_sha256": "f802d0b5bc5d7fbf2c7432c8e477ef4da48af9793f1143b614d73823060b074a",
+    "result": "COMMITTED_STRICT_READBACK",
+    "source_sha256": "e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc",
+    "transaction_sha256": "2e71ef186afec9aa2f246e1d8f75007b3a6fd5927eb21e3e514a89d3f4df63bc"
+  },
+  "temporary_publisher_configs_retired": {
+    "NL1": "c780af861127e4a145a775ef808d3e2d1b45aa043a7c5dd3aaff200649d5e61e",
+    "NL2": "d0424bbc734450fce85d21f5d3c73e990aa60f4e1126df34718f7c5f5eb2f147"
+  },
+  "timers": {
+    "result": "OWN_TIMER_HOLDS_REMOVED",
+    "timers": {
+      "family-connect-credential-renewal.timer": {
+        "ActiveState": "active",
+        "InvocationID": "50d21a964ee64a00bd837799067cea0c",
+        "SubState": "running",
+        "UnitFileState": "enabled"
+      },
+      "family-connect-restricted-directory-sync.timer": {
+        "ActiveState": "active",
+        "InvocationID": "8d1693e2d93d4ec193d09f48a334d605",
+        "SubState": "running",
+        "UnitFileState": "enabled"
+      }
+    }
+  },
+  "traffic": {
+    "NL1": {
+      "at": 1796216084,
+      "binary_sha256": "344db2c25d978473a096f70e83d23fe8a9ee618f4ac1951e330bfc9fee0b5a02",
+      "cleanup": {
+        "identity_unchanged": true,
+        "native_probe_reaped": true,
+        "no_ssh_forward": true
+      },
+      "directory_source": "AUTHENTICATED_HTTPS_READINESS_NATIVE_IMPORT",
+      "dns_pass": 3,
+      "events": {
+        "bootstrap_cache_loaded": 1,
+        "bootstrap_carrier_connected": 1,
+        "bootstrap_closed_before_dedicated": 1,
+        "bootstrap_descriptor_received": 1,
+        "bootstrap_family_auth": 1,
+        "bootstrap_normal_control_unavailable": 1,
+        "connected": 1,
+        "family_auth": 1,
+        "fleet_probe_egress": 1,
+        "mux_dns": 3,
+        "mux_https": 4,
+        "mux_open": 1,
+        "mux_result": 1,
+        "mux_sample": 4,
+        "reliability_final": 1,
+        "start": 1,
+        "summary": 1
+      },
+      "expected_egress": true,
+      "family_authenticated": true,
+      "https_pass": 4,
+      "mux_pass": true,
+      "node": "NL1",
+      "receipt_sha256": "d3298383c4b8ece7c1d7edd74936f6a6b8ddcfcfd9723557d99cce6496dd669a",
+      "returncode": 0
+    },
+    "NL2": {
+      "at": 1796216169,
+      "binary_sha256": "0552949c1b45375cc42c08c2956a5dd51b75e93f259635a99faa3c66440c59e2",
+      "cleanup": {
+        "identity_unchanged": true,
+        "native_probe_reaped": true,
+        "no_ssh_forward": true
+      },
+      "directory_source": "AUTHENTICATED_HTTPS_READINESS_NATIVE_IMPORT",
+      "dns_pass": 3,
+      "events": {
+        "bootstrap_cache_loaded": 1,
+        "bootstrap_carrier_connected": 1,
+        "bootstrap_closed_before_dedicated": 1,
+        "bootstrap_descriptor_received": 1,
+        "bootstrap_family_auth": 1,
+        "bootstrap_normal_control_unavailable": 1,
+        "connected": 1,
+        "family_auth": 1,
+        "mesh2_probe_egress": 1,
+        "mux_dns": 3,
+        "mux_https": 4,
+        "mux_open": 1,
+        "mux_result": 1,
+        "mux_sample": 7,
+        "reliability_final": 1,
+        "start": 1,
+        "summary": 1
+      },
+      "expected_egress": true,
+      "family_authenticated": true,
+      "https_pass": 4,
+      "mux_pass": true,
+      "node": "NL2",
+      "receipt_sha256": "9767a4a42c59ecf1fe57007c795c9378d0409550b4db5f24524ec7d98862f70d",
+      "returncode": 0
+    }
+  }
+}
