@@ -2,6 +2,12 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Latest21:32UTC:** server-originated restricted RPCs/reconciliation and all six resource-bound
+load reads PASS;159 tests PASS. Consumers remain on OWNER pending physical loss/reconnect gate.
+Keep NL2's two fresh HTTPS/mux refusals separate from valid credentials and from the historical
+outage; full traffic acceptance is still required. One NEXT: complete safe consumer migration,
+then accept natural due renewal and both user paths with OWNER forwarding off.
+
 **Current21:02UTC operational NEXT:** qualify the source-bound NL-originated server control
 transport, migrate renewal/directory/load between operations, then accept natural due renewal
 with OWNER forwarding disabled. Fresh state is valid/unowned; direct RPCs still fail, reverse

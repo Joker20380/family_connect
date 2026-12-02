@@ -1,5 +1,43 @@
 # 2 December — autonomous NL maintenance, operational qualification
 
+## 21:32UTC component qualification
+
+Source ee8c2baa47796f7b90ef196db42ad2ebc45649f1; adapter SHA256
+552fbdfeb5ef prefix. Dedicated NL units/keys and RU loopback grants are installed for qualification,
+not used by existing maintenance consumers yet. RU still owns authority, signing keys and state.
+Transport grants expire2027-01-01 00:00UTC; schedule rotation by25December, never by extending
+the emergency OWNER lease. OWNER is still active with its original01:15UTC3December deadline.
+
+Real all-three readback at21:31:40 through the new transport validates public-authority, both
+public-gateways, all inspect responses and reconciliation (NOOP, no due material). Four remote RPCs
+complete1.73–2.04s. Six native fc-load reads complete3.52–4.41s under actual UID994/GID982,
+CPU5%,96MiB and6s call deadline, with the original output bind. This is component qualification,
+not installed-consumer, natural-renewal or OWNER-off acceptance.
+
+159 tests pass, adding a real TCP stream whose server records a synthetic effect then loses the
+reply: the stream connects once, does not resend and returns no invented acknowledgement. Existing
+native controller tests separately qualify post-effect unknown-outcome reconciliation and terminal
+no-repeat behavior. No synthetic mutation was sent to production business state.
+
+Installation refusals are retained: an initial generated-script syntax error executes nothing;
+NL2's different authorized-key location stops preparation before grants, then exact installed bytes
+are reconciled without regenerating its key. Restrictive installer umask leaves new package paths
+0700 and causes executable access refusal; only the newly created public-package/key-container
+directory modes are corrected. A redundant invalid authorized-key `permitopen="none"` option is
+removed; effective `PermitOpen none`, remote-only forwarding and MaxSessions0 remain enforced
+by the dedicated-user Match blocks. A transient SSH reload state is read back, not blindly reloaded.
+
+Intermittent establishment remains: bounded IPQoS=none tests do not improve acceptance and are
+not deployed. Old stopped-client reverse sessions can retain listeners; exact task-owned sessions
+are retired after command/PID checks, and dedicated-user ClientAliveInterval15/CountMax2 now bounds
+server cleanup. Global/default SSH policy is byte-for-byte unchanged. Physical loss/reconnect is
+being qualified before consumer migration. No claim that the original network cause is repaired.
+
+Fresh user traffic: NL1 passes the complete native sequence. NL2 twice passes HTTP200/import and
+Family authentication, then fails HTTPS parsing/mux (0/4 and2/4); DNS and egress tests are not reached.
+TLS handshakes validate, but some streams close before an HTTP response is accepted. Credentials
+are still current; these new failures are not attributed to expiry or the historical outage.
+
 ## 21:02UTC source checkpoint, not deployment or acceptance
 
 Base b15d38b93bb9c9098e9b05f7f8b10e6a0cf3e4f6. Fresh20:58UTC independent RU/NL1/NL2

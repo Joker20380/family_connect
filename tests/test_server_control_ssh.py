@@ -2,6 +2,8 @@ import copy
 import hashlib
 import json
 import os
+import socket
+import threading
 
 import pytest
 
@@ -152,3 +154,34 @@ def test_stream_refuses_unapproved_or_expired_endpoint_without_connect(arguments
     monkeypatch.setattr(stream.time, 'time', lambda: 150)
     monkeypatch.setattr(stream.socket, 'socket', lambda *args: pytest.fail('must not connect'))
     assert stream.main(arguments) == 255
+
+
+def test_real_stream_lost_reply_after_effect_does_not_reconnect_or_replay(monkeypatch):
+    original_socket = socket.socket
+    with original_socket() as listener:
+        listener.bind(('127.0.0.1', 0))
+        listener.listen(1)
+        listener.settimeout(3)
+        effects, connections, replies = [], [], []
+        def server():
+            connection, address = listener.accept()
+            with connection:
+                connection.settimeout(3)
+                effects.append(connection.recv(65536))
+        worker = threading.Thread(target=server)
+        worker.start()
+        class RoutedSocket(original_socket):
+            def connect(self, address):
+                assert address == ('127.0.0.1', 40212)
+                connections.append(address)
+                return super().connect(listener.getsockname())
+        messages = iter([b'committed-effect', b''])
+        monkeypatch.setattr(stream.socket, 'socket', RoutedSocket)
+        monkeypatch.setattr(stream.os, 'read', lambda descriptor, size: next(messages))
+        monkeypatch.setattr(stream.os, 'write', lambda descriptor, data: replies.append(bytes(data)))
+        monkeypatch.setattr(stream.signal, 'alarm', lambda seconds: None)
+        monkeypatch.setattr(stream.time, 'time', lambda: 150)
+        assert stream.main(['40212', '200']) == 0
+        worker.join(timeout=3)
+        assert not worker.is_alive()
+        assert effects == [b'committed-effect'] and len(connections) == 1 and replies == []

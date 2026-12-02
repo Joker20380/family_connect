@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+**21:32UTC — server-route component qualification, not autonomy acceptance.** Both real NL
+restricted RPCs and all-three reconciliation pass under the renewal sandbox through NL-originated
+reverse SSH; six load reads pass3.52–4.41s under UID994/GID982/CPU5%/96MiB/6s.159 focused tests pass,
+including a real TCP reply lost after a synthetic effect with no reconnect/replay. Existing consumers
+still use OWNER; no maintenance switch or new credential operation yet. New endpoints have dedicated
+keys, loopback-only grants through1January2027, server units and scoped server-side liveness checks.
+Fresh user probe: NL1 full PASS; NL2 import/authentication PASS but two distinct HTTPS/mux refusals
+(0/4 then2/4 HTTPS; DNS/egress not reached) retained while credentials remain valid.
+**Operational NEXT:** finish disconnect/reconnect acceptance, migrate the three consumers without
+OWNER dependence, and observe due renewal plus both full user paths. No HA/application/support75 work.
+
 **21:02UTC operational continuation — autonomy NOT YET accepted.** Fresh all-three readbacks
 confirm valid leaf/CRL through23:48:44UTC, floor27494, unchanged authority, current signed
 directories, stable gateways, COMMITTED/CLEANED manual recovery and no owners. OWNER forwarding
