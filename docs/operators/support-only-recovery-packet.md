@@ -1,6 +1,126 @@
 # OWNER/NL1 support-only recovery packet — after7bcf839f
 
-## Afterd4297fce — current decision gate
+## Current cf9 candidate — root accepted, exact production profile refuses
+
+**Decision packet: NOT READY for production execution approval.** Root support-only recovery,
+journal-backed semantic observation, automatic successor cursor/jobs1→2 and completed repeat pass
+on cf9acc39069228beafdd92883d4ca11157e44da5. Original c469 pre-signal failure and read-only busy
+observation remain retained. Exact cf9 HA-native/full Linux/phase0/readiness gates are SUCCESS;
+unchanged Initial/publisher components retain their original runs and exact input scopes.
+[Source/root/CI evidence and limits](../releases/2026-12-02-recovery-settlement.md).
+
+The one reproduced remaining contract mismatch is the **existing collector unit profile**, not
+missing receipts from an unapproved production delivery. Fresh read-only systemd evidence gives:
+
+| Existing production unit | Preserved configuration | Current journal validator |
+|---|---|---|
+| `family-connect-support-bindings.timer` | OnBoot15s, OnUnitActive30s | Requires exact rendered20s timer |
+| `family-connect-subscription-notifications.timer` | OnBoot25s, OnUnitInactive30s | Requires exact rendered20s timer |
+| Both corresponding services | `hmac-generation.conf`; aliases `/etc/family-connect-support/pseudonym-aliases.json` | Requires no drop-ins |
+
+The strict comparisons deterministically refuse `RECOVERY_PUBLICATION_UNIT/LOADED_UNIT`. They must
+not be bypassed by replacing30s with20s, dropping HMAC configuration or running duplicate collectors.
+The isolated root result uses20s/no-drop-in units and does not qualify this different production profile.
+Next work is that single exact profile qualification, followed by updated source/closure bindings.
+
+Three statuses are separate:
+1. Candidate prepared for technical review: **yes; execution decision NOT READY** for the mismatch above.
+2. Ready to stop after authorized delivery/installed-byte/UID/resource/management checks: **NOT_RUN**.
+3. Production support restored: **NOT_RUN**; last confirmed admission remains CLOSED after OOM/restart.
+
+### Pinned candidate and private inputs
+
+- cf9 source archive `support-source-cf9acc39.tar.gz`: SHA256
+  `f96f0e5765c9467bf97a9ec9a4cd3db1f8a7d6e7a0221b7f704c15c83b9ef97d`.
+- Complete isolated qualification closure `support-package-cf9acc39.json`: SHA256
+  `cedf4ce70812c39fd3f7d170aed87ad33dea076b7abfbb5d1ff4eb49abe68b08`; its immutable contents-only
+  `installed:false` is not rewritten. Separate root receipt is77785260… (full hash in report).
+- Private root: `/mnt/data/fc-lab-storage-20261129/results/recovery-marker-afterd4297fce`.
+  `production-collector-readonly.private.json` and `production-collector-profile.private.json` retain
+  exact read-only observed units; `production-collector-profile-exact-refusal.json` binds the mismatch.
+- The accepted OWNER predecessor is still `ha02-forward-20261127-panel01`, with hashes in the
+  frozen baseline section below. Keep its archive621009b8, original192 plan and effective b7 sources.
+  The laboratory runtime/baseline tarballs are qualification inputs: **do not unpack them over OWNER**.
+  Future delivery must independently verify the already installed accepted interpreter/dependency/
+  archive/baseline bindings and refuse any difference; no pip/OS update or baseline rewrite is implied.
+- Future unused local source path: `/opt/family-connect-support/ha02-recovery-cf9acc39`;
+  NL1 counterpart `/opt/apps/family_connect/state-ha02/tools-recovery-cf9acc39`.
+  Endpoint configuration `/opt/apps/family_connect/state-ha02/legacy-recovery-20261202/endpoint.json`;
+  local channel `/opt/family-connect-support/recovery-endpoint-20261202.json`.
+  These are proposed destinations, not claimed deliveries or installed-byte receipts.
+
+### Exact blocked sequence for the next decision
+
+No command here was executed on production. After a separately reviewed candidate closes the
+profile mismatch, delivery must verify full source bytes against its own immutable manifest, set
+root0755 directories/0644 source files and0600 private configuration, and test actual997:980 and
+996:982 read/execute access. Never execute from a mutable checkout. Retain the original capsule,
+receipts, controller and management tools. Do not copy laboratory keys/identities/seed data.
+
+The endpoint/channel construction preserves the frozen accepted remote control, strict SSH pins,
+interpreter and local_uid; only the new delivered endpoint and private configuration are selected.
+Configuration pins the exact predecessor control/manifest/source hashes. Existing ticket/challenge/
+consumed/history are not edited. The two collector wrappers must use the same host, readonly key,
+known_hosts, output mappings and alias manifest, with source-publication journal and **the unchanged
+existing cadence/drop-ins**. That is precisely what currentcf9 cannot yet validate.
+
+Mandatory pre-stop read-only commands for a delivered candidate, run through normal local root
+authentication and independently retained output:
+
+```sh
+TOOLS=/opt/family-connect-support/ha02-recovery-cf9acc39
+PREVIOUS=/opt/family-connect-support/ha02-forward-20261127-panel01
+RECOVERY=/opt/family-connect-support/ha02-recovery-required-20261202
+SUCCESSOR=/opt/family-connect-support/ha02-forward-recovery-20261202
+PUBLICATIONS=/opt/family-connect-support/recovery-publications-20261202.json
+PY="$(python3 -c 'import json; print(json.load(open("/opt/family-connect-support/ha02-forward-20261127-panel01/plan.json"))["executable"])')"
+cd "$TOOLS"
+"$PY" -B -c 'import sys; from scripts.control_ha_support_publications import Journal; Journal(sys.argv[1]).validate()' "$PUBLICATIONS"
+"$PY" -B -m scripts.control_ha_support_recovery prepare --root "$RECOVERY" \
+  --previous "$PREVIOUS" --channel "$PREVIOUS/mailbox-channel.json" \
+  --endpoint /opt/family-connect-support/recovery-endpoint-20261202.json \
+  --successor "$SUCCESSOR" --participant /var/lib/family-connect-support/ha02-forward-recovery-20261202 \
+  --collector-baseline owner-collectors-b7f4cbd2 --collector-publications "$PUBLICATIONS"
+"$PY" -B -m scripts.control_ha_support_recovery preflight --root "$RECOVERY"
+```
+
+Currentcf9 must refuse the production profile; **stop here**. A revised candidate must replace the
+source/hash/path bindings explicitly, not silently reuse the cf9 label. After every pre-stop gate
+passes and the exact bounded interruption is approved, the supported command chain is
+`recovery stop → recovery apply → recovery observe`, then independent `control_ha_support_observe`
+with successor/channel/b7 and a new-controller completed `recovery apply`. Observe actual successor
+automatic invocation IDs and source-witnessed semantics, not just support-open or old producer success.
+
+### Refusal, management and resources
+
+The prospective companion is installed/attached only inside approved `stop`, before its one pidfd
+SIGTERM. Its3s readiness and30s clean-exit limits are unchanged. Missing/unclassified/historical
+markers, unproven descendants/persistence, stale inode/process/source or incomplete terminal/unlink
+evidence refuse. Lost response is reconciled from exact immutable intent/receipts and actual state,
+not a repeated signal. After lawful retirement, the endpoint independently invalidates/drains/seals,
+advances generation, and Resume issues process-bound authority once. CLOSED alone grants nothing.
+After generation/authority effects, never simply start the old writer or restore an old business DB.
+
+`INITIAL_CONTROLLER_BUSY` is a preserved read-only fail-fast result, not a successful observation or
+an automatic retry permission. A separate observer may read after a specific later automatic
+invocation finishes, checking the same completed operation and unchanged authority/history/ticket.
+It does not reopen a failed operation. Unknown effect/reclosure/source state stops the procedure.
+
+Before stop, independently verify local console/root tooling and strict NL1 SSH access without the
+support process, including the delivered endpoint and controllers. If startup fails, these remain the
+management route; inspect the retained forward-only operation and repair under a new reviewed plan.
+No Docker, network/VPN, laptop-session, safe/HA-key or general host collector restart is required.
+The bounded interruption affects the support process/IPC/remote support link and these two support
+projection producers; services may retain post-stop IPC failures. It does not prove a whole-VPN outage.
+
+Budget each filesystem separately:19,207,279B source archive plus measured unpacked closure/staging,
+old capsule retained, journal/operation/store growth, and a fresh1GiB free-space/256MiB available-memory
+refusal floor already used by the remote contract. Measure exact installed dependencies/mappings and
+quota before stop; never sum OWNER and NL1 free space or infer production capacity from the root VM.
+Keep current CPU/MemoryMax; OOM evidence is retained, memory-growth/host-pressure cause UNKNOWN and
+recurrence risk remains. No retention GC or leak fix is claimed. No isolated time is production RTO.
+
+## Historical afterd4297fce decision gate — superseded by cf9 above
 
 **NOT READY pending ONE NEW root b7 acceptance of the v2 settlement companion and consumption replay.**
 The prospective witness applies to an existing v1 worker; it does not attribute the historical missing

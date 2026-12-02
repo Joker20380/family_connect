@@ -1,6 +1,16 @@
 # OWNER legacy → guarded runtime: decision packet, NOT READY
 
-Current after7bcf839f: [exact proof and root b7 results](../releases/2026-12-02-recovery-proof.md).
+Current cf9: [root b7 support-only recovery, witnessed source evolution and completed repeat](../releases/2026-12-02-recovery-settlement.md)
+are qualified in the separate small root/systemd/SSH scope. The original marker/refusal evidence stays
+immutable and e825d35e remains UNKNOWN. The next support-only blocker is now the exact production
+collector profile:30s/HMAC drop-ins versus the qualified journal's20s/no-drop-in profile. No cadence
+or production unit is changed. See the [current support-only decision packet](support-only-recovery-packet.md).
+This does not qualify whole-application startup/reader, cold/ordinary boots, host profile, independent
+management recovery or retention for the full OWNER transition.27fa DONE and arming PASS persist.
+
+## Historical after7bcf839f checkpoint — superseded for support-only recovery
+
+After7bcf839f: [exact proof and earlier root b7 results](../releases/2026-12-02-recovery-proof.md).
 Dedicated declaration/staging/arming/repeat is root-component qualified atf769/c877;26f95e6d adds
 independent loaded-unit checking, with actual root/systemd refusal evidence. Complete application
 startup/reader and actual cold/ordinary boots remain unqualified, not the arming interface itself.

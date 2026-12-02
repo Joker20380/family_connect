@@ -1,6 +1,6 @@
 # Documentation
 
-[2 December afterd4297fce: existing-v1 settlement companion and publication consumption; new root gate pending](releases/2026-12-02-recovery-settlement.md).
+[2 December cf9: root b7 support-only recovery and witnessed successor repeat; production30s collector profile remains blocked](releases/2026-12-02-recovery-settlement.md).
 
 [Legacy installed boundary · 1 December after05a85b39: dedicated root closure and real root SSH support recovery PASS; automatic application/boot integration remains open](releases/2026-12-01-legacy-installed.md).
 [Specific OWNER/NL1 support-only recovery packet — checkable, not authorized or production-ready](operators/support-only-recovery-packet.md).

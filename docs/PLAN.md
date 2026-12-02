@@ -2,7 +2,19 @@
 
 ## Current engineering priority / Текущий critical path
 
-**Single current NEXT — qualify ONE NEW root b7 support-only operation through journal-backed
+**Single current NEXT — qualify the journal adapter against the exact production30s collector
+timers and HMAC drop-ins, without changing cadence or loosening source/alias guards.**
+cf9acc39 root support-only acceptance now covers lawful retirement/reclosure/Resume, journal-backed
+observation, automatic successor cursor/jobs1→2 and new-controller completed repeat. The original
+pre-signal c469 failure and busy observer refusal are retained. The next profile mismatch is concrete:
+Journal requires20s/no drop-ins while fresh read-only production systemd evidence shows30s plus
+hmac-generation.conf. No production unit is changed. Applicable cf9 HA-native/full Linux/phase0/
+readiness are SUCCESS; unchanged Initial/publisher scopes retain their exact prior bindings. Wider
+application/boot/HA-02 gates stay open. [Result and exact blocker](releases/2026-12-02-recovery-settlement.md).
+
+### Historical selected task — root boundary subsequently qualified
+
+**Historical NEXT — qualify ONE NEW root b7 support-only operation through journal-backed
 semantic observation, automatic successor advancement and completed repeat.**
 The existing-v1 prospective settlement companion and strict publication grouping are implemented;
 component/native-SSH checks pass, including4 genuine-unlink/Resume/repeat cases after the reproduced

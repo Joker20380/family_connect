@@ -1,6 +1,23 @@
 # Текущее состояние / Current state
 
-**2 December, afterd4297fce — v1 settlement companion implemented; new root gate pending.**
+**2 December, cf9acc39 — root b7 support-only recovery qualified; production unit profile blocked.**
+The distinct cf9 operation reaches clean retirement, real remote reclosure/drain/rollover, Resume,
+authenticated journal-backed observation, real automatic successor cycles, cursor/jobs1→2 and
+completed repeat by a new controller. Original c469 pre-signal INITIAL_PATH_OWNER and later read-only
+INITIAL_CONTROLLER_BUSY remain failures; neither is rewritten. Historical e825d35e stays UNKNOWN.
+Root retains all10 observed markers; actual clean v1 unlink has separate process/SSH coverage.
+Current packet is NOT READY: fresh read-only production observation shows30s timers and HMAC drop-ins,
+but the qualified journal profile requires20s/no drop-ins. One NEXT: qualify that exact production
+collector profile without changing cadence or weakening source/alias guards. Exact cf9 HA-native,
+full Linux (including render/build/extracted GTK), phase0 and readiness are SUCCESS; Initial40 and
+publisher25 unchanged-input components retain their original runs/scopes. Production support
+admission remains last-confirmed CLOSED; no production
+action ran.27fa DONE, arming PASS and wider HA-02/boot/application/custody gates remain separate.
+[Current source/root evidence and limits](releases/2026-12-02-recovery-settlement.md).
+
+### Historical source checkpoint — root gate subsequently qualified
+
+**2 December, afterd4297fce — v1 settlement companion implemented; new root gate pending then.**
 The actual old worker/Gate lifecycle and publication replay counterexample are reproduced. A separate
 prospective companion binds the live admitted generator, marker inode and exact source to terminal
 drain/store closure and durable unlink completion; historical/unclassified markers remain protected.
@@ -12,7 +29,7 @@ cases without demanding successor-unit absence. The first NEW c469 root operatio
 preflight but safely refuses INITIAL_PATH_OWNER in companion staging before SIGTERM; it is retained,
 not replayed. A separate root997:980 staging regression proves the narrow writer fix. New root
 automatic-successor acceptance and changed-source CI remain pending.
-One NEXT: ONE NEW root b7 recovery through journal-backed observation, automatic successor advancement
+Historical NEXT: ONE NEW root b7 recovery through journal-backed observation, automatic successor advancement
 and completed repeat. Production remains unchanged/CLOSED;27fa DONE and arming PASS are not reopened.
 [Current source checkpoint](releases/2026-12-02-recovery-settlement.md).
 

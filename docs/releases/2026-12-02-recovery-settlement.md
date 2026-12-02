@@ -1,6 +1,87 @@
 # 2 December — existing v1 retirement witness and publication consumption
 
-## Source checkpoint; root acceptance pending
+## Result — root support-only acceptance; production profile remains blocked
+
+Runtime **cf9acc39069228beafdd92883d4ca11157e44da5**, immutable contents manifest
+**cedf4ce70812c39fd3f7d170aed87ad33dea076b7abfbb5d1ff4eb49abe68b08**. The manifest's
+`installed:false` remains contents-only; the separate root receipt records actual qualification.
+Source archive SHA256 `f96f0e5765c9467bf97a9ec9a4cd3db1f8a7d6e7a0221b7f704c15c83b9ef97d`;
+4,641 installed source files were independently byte/owner/mode verified. Runtime/dependency tar
+47c289cc03f328ac38c8cb3154b8c7367016f953d8f632b094ca45bb7bcc7a18 and baseline tar
+4afd32868a29eb8f2b309bfef9f02f8b3dbfd99563b9c08a5846c8de78db7a62 are separately retained,
+not replaced by hashes of a few endpoint sources. The actual endpoint retained its unchanged c469
+closure; the new local helper was delivered in a separate immutable cf9 capsule.
+
+| Boundary | Executed result and limit |
+|---|---|
+| Existing v1 marker ownership/settlement | Actual unchanged621 archive/process tests PASS; exact generator/inode/source/terminal evidence, including genuine clean unlink and interruption windows. No attribution of historical e825d35e |
+| Root service-owned staging | Installed c469 RED `INITIAL_PATH_OWNER`; separate corrected-helper root997:980 strict-umask/readability/repeat PASS. Initial guard unchanged; failed c469 Recovery never replayed |
+| NEW cf9 root operation | Genuine historical192/effective-b7 predecessor,997:980/996:982, root systemd/SSH endpoint, mandatory `MANDATORY_BOUND_NO_ENVIRONMENT`; prepare/preflight → single clean retirement → reclosure/drain/rollover → Resume → authenticated observation PASS |
+| Automatic successor cycles / completed repeat | Actual timer invocation receipts after admission, independent reader and new-controller completed repeat PASS; original authority bytes/mtime, history, stop intent and ticket/consumed stay unchanged |
+| Journal/source evolution | Actual automatic source event advances cursor1→2 and jobs1→2, preserves old immutable job metadata/expiry and anchors. First read-only event observation refuses `INITIAL_CONTROLLER_BUSY`; a separate read after subsequent automatic invocations plus completed repeat PASS. Original refusal/controller exit78 remains FAIL, not relabelled |
+| Uncertainty at root | All10 prepared markers retained, including2 historical markers. The root predecessor's main operation remained uncertain: no terminal/unlink receipt was manufactured. Clean-unlink coverage is the separate genuine-v1 process/SSH component, not falsely attributed to root |
+| Production / full application / boots | NOT_RUN. No production delivery, stop, authority, generation, open, interlock or capture. No full reader, cold or ordinary-boot acceptance |
+
+The completed root operation is `/root/settlement-cf9-b7-operation/recovery` in the isolated guest;
+plan52ba40c58cbcaecd7677ebc3d6bca9352852e95a7b9992ec16e86c0f0c0a5ad6,
+stopd86f267d131baf299b601eee729bcd4f19371640208c5b745ead81a63616e99c,
+complete8dbc11b633359b5bd9cb1329273231074a8e9433a8f46ec71c55c75c74bbad98.
+The c469 pre-signal failure is a distinct immutable operation, not a phase of this accepted one.
+Neither the busy observer refusal nor post-stop IPC failures are hidden by later success.
+
+Private evidence root: `/mnt/data/fc-lab-storage-20261129/results/recovery-marker-afterd4297fce`.
+`root-qualified-summary.private.json` SHA7778526015c98fb193d9a60c465d90eb682c7f4559bb84c2afae12625918ac27;
+`cf9-final-private.tar.gz` SHA7813db2f9a90b7d6f558dbb8bb6f87ce4ce4ea761b63ab555cb2a5e6479728b5;
+remote retained records/spool supplement SHAd2822a83d0e06dbbb066e00e9cad697bc9be8e074c610e7fd1b42f643a48d3b0.
+They contain synthetic private state/keys and must not enter Git or CI.
+Final selected evidence index: `final-evidence-index.json`, SHA256
+51e2d8fd0c19e9b76112532bfc2becd6cf92adffb2f745c306d70ba98cf393a9.
+
+Fresh scoped capacity PASS: existing host ext4 `/`1,876,668,416B available for a new1GiB retained
+overlay+128MiB ancillary+512MiB headroom;10,447,433,728B available RAM,1536MiB guest,4GiB reserve.
+Separate `/mnt/data` evidence budget64MiB with1,190,256,640B available; capacities are not summed.
+User quota query reports disabled ESRCH; swap is not budget. Follow-up cf9 staging used the same
+reserved overlay, with128MiB incremental guest budget and a fresh capacity check. QEMU used the
+existing user KVM ACL, not a host-root exception. After evidence retention the guest was stopped;
+its `/home/joker/.cache/fc-settlement-root-20261202/candidate.qcow2` reservation and every older
+protected target remain intact. This is not a boot test or production downtime/RTO measurement.
+
+**One next engineering step:** qualify the journal adapter against the exact existing production
+collector unit profile, preserving its30-second timers and HMAC drop-ins. A bounded read-only
+systemd observation finds30s `OnUnitActive` bindings and30s `OnUnitInactive` notifications,
+plus `hmac-generation.conf` on both services. Current Journal.validate requires the exact rendered
+20s timers and no drop-ins: deterministic `RECOVERY_PUBLICATION_UNIT/LOADED_UNIT` mismatch.
+Comparison receipt SHA c96441e3a923f881e199e8b4e57a7aedaf8fbda1a770800e0429f098b7f47a8f.
+No cadence or production units were changed. The packet is therefore **NOT READY for execution
+approval**, not blocked on imaginary future delivery receipts. See the current packet section.
+Changed-source cf9 CI is closed in its applicable scope below.27fa DONE, arming PASS and all wider
+HA-02 gates retain their previous scopes.
+
+## Final applicable CI — exact cf9 source, attempt1
+
+| Gate | Actual terminal result |
+|---|---|
+| HA-native46802776813 | SUCCESS:362 native+20 existing-v1 settlement+1 actual root997:980 staging+28 preparation+63 legacy/process/SSH cases; every selected XML zero failures/errors/skips |
+| Full Linux46802776768 | SUCCESS:10485 passed/1059 skipped/724 deselected+7 subtests in standard context; root258, snapshot98, native210/158skip; coverage_pass=true. Actual render, build, extracted-outside-checkout and extracted GTK steps SUCCESS, not skipped |
+| phase046802776916 | SUCCESS: full pytest and cargo; Docker build, provision, failover, auth, offline, revocation and cleanup all SUCCESS |
+| Readiness46802776774 | SUCCESS |
+| Initial | Original39a2 source/run46797736477 SUCCESS/all9 jobs. Exact40 selected inputs unchanged39a2→cf9; NOT_RUN atcf9. This scoped reuse is not a claim that every transitive legacy import is unchanged |
+| Publisher | Originaldae5b2f2/run46710236830 retains its accepted component result; exact25 mode/type/blob inputs unchanged tocf9, NOT_RUN atcf9 |
+
+All six cf9 uploaded artifacts are locally retained with API digest verification. Preview manifest's
+35 file hashes verify; the legacy tar retains six files. No product release/installer/catalog was
+published. Complete uploaded test logs and raw run/job-step metadata are retained; complete raw
+GitHub runner logs are not claimed. Docker BuildKit's own output limit does not establish a full
+test count from its clipped log. CI receipt `ci-cf9-terminal-summary.json` SHA256
+55fc3e4ee80e1188757528bc117df611dae2fb0be03896519b4c5690abd14ff3.
+
+The39a2 Linux run46797736441 andc469 Linux46800909020/HA46800909000 are retained as CANCELLED,
+not PASS. Their substantive successors were not reruns of refused operations. Earlier39a2 HA/Initial/
+phase0/readiness andc469 phase0/readiness terminal results remain separately recorded. Original d4
+Linux attempt1 timeout and attempt2 SUCCESS remain distinct unchanged evidence; FD44/45 stays UNKNOWN.
+Final documentation-only changes do not relabel the cf9 runtime, manifest or CI source bindings.
+
+## Historical implementation checkpoints and retained failures
 
 Continuation fromd4297fce. No production action, historical receipt rewrite or failed-operation
 replay.27fa DONE and arming PASS retain their original scope. The d4 Linux attempt1 timeout and
@@ -62,7 +143,7 @@ No TTL, deadline, cadence, Gate.drain or manual fail-fast change is made.
 Private evidence: `/mnt/data/fc-lab-storage-20261129/results/recovery-marker-afterd4297fce`.
 The prior root leaves, journals, stores, reservations and evidence root remain untouched.
 
-## Remaining gate
+## Historical checkpoints before the accepted cf9 root operation
 
 ### First new root operation: preserved pre-signal refusal
 
@@ -105,7 +186,7 @@ The new quiet native SSH variant passes all4 interruption cases (118.94s), with 
 lawful Resume, authenticated observation and completed repeat. This is native/user SSH component
 coverage, not root automatic-collector acceptance. Historical markers remain protected.
 
-One NEXT: qualify ONE NEW root b7 operation with this companion and semantic replay through
+Historical NEXT (completed by the cf9 result above): qualify ONE NEW root b7 operation with this companion and semantic replay through
 authenticated observation, real automatic successor cycles/source advancement and completed repeat.
 Root operation, successor manifest and changed-source CI are pending at this source checkpoint.
 The support-only decision packet is NOT READY yet; future authorized delivery/pre-stop receipts are
