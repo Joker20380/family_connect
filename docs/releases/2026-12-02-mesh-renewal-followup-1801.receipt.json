@@ -1,0 +1,56 @@
+{
+  "schema": "fc-mesh-renewal-followup-v1",
+  "feature_source": "dc763e1710d1751907e66e1f2a01f608758ade65",
+  "observed_at": "2026-12-02T18:01:41Z",
+  "result": "NOT_RECOVERED",
+  "owner_observation": {
+    "hosting_settings_unchanged_since_previous_day": true,
+    "mesh_worked_earlier_today": true,
+    "source": "OWNER_REPORT",
+    "earlier_mesh_pass_independent_evidence": "2026-12-02-nl-recovery.receipt.json"
+  },
+  "new_scheduled_failure": {
+    "invocation": "4fb59400e7414a1b8951faef8a5bf540",
+    "terminal_receipt_at": "2026-12-02T17:55:48.291583Z",
+    "service_exit_at": "2026-12-02T17:57:16.190087Z",
+    "result": "FAIL_CLOSED",
+    "cause": "REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED",
+    "exit_status": 1,
+    "automatic_retry": false,
+    "remote_alert_delivery": "UNAVAILABLE",
+    "operation_id": null,
+    "operation_id_status": "UNKNOWN",
+    "exact_phase": "UNKNOWN_NOT_LOGGED"
+  },
+  "due_failures_observed": 11,
+  "earlier_receipts_unchanged": true,
+  "three_node_readback": {
+    "window_utc": ["2026-12-02T18:01:14.550813Z", "2026-12-02T18:01:15.426399Z"],
+    "current_owners": {"RU": null, "NL1": null, "NL2": null},
+    "state_files_and_completed_ledgers_unchanged": true,
+    "current_material_expiry": "2026-12-02T16:45:45Z",
+    "crl_sequence": 27493,
+    "both_nl_gateway_units": "FAILED_PID_ZERO",
+    "coordinator_operation": "owner-live-mesh-20261202-directory-recovery",
+    "coordinator_state": "COMMITTED_HISTORICAL_CLEANED_NOT_REPLAYED",
+    "source_sha256": "e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc",
+    "source_matches_midday_recovery": true,
+    "interpreter_controller_config_ssh_bindings_unchanged_since_prior_readback": true,
+    "ru_database_digest_changed": true,
+    "ru_database_change_attribution": "NOT_ESTABLISHED"
+  },
+  "hosting_change_or_provider_fault_proven": false,
+  "original_outage_cause": "UNKNOWN",
+  "production_mutations_this_followup": 0,
+  "new_manual_recovery": false,
+  "new_successful_due_renewal": false,
+  "full_post_expiry_traffic_accepted": false,
+  "support_only_75": "READY_UNCHANGED_NOT_DELIVERED",
+  "private_evidence_root": "/mnt/data/fc-lab-storage-20261129/results/mesh-followup-20261202-1801",
+  "evidence_sha256": {
+    "RU-current.private.json": "563c7fdd760e204563e8ebda6187ce65dc7a1a20a436a5cacafd46b2b55f5657",
+    "NL1-current.private.json": "c0f865f66bab2dec7ed54e6040d0e005fb4a4099a3e165e3498cf13bb3404cdd",
+    "NL2-current.private.json": "2bb2398ed15c4a4539d8ed3477ed88a2868759ce4eaedcda80c698538ee54a3f",
+    "renewal-current.private.txt": "5d5a6ad1b31e1159b65421f7c061fe8ba9d5ad02081c633bb68294306aea8ae8"
+  }
+}

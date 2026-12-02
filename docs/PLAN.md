@@ -3,6 +3,15 @@
 ## Current engineering priority / Текущий critical path
 
 **Selected operational priority — restore MESH credential renewal and NL1/NL2 availability.**
+18:01UTC follow-up remains NOT RECOVERED: eleventh due failure4fb59400e7414a1b8951faef8a5bf540,
+FAIL_CLOSED17:55:48.291583UTC/service exit1 at17:57:16.190087UTC, operation/phase UNKNOWN.
+Current node ownership/ledgers/material are independently refreshed; no new recovery is performed.
+Owner reports no hosting-setting change; earlier full MESH PASS and unchanged runtime source are
+consistent with a later time-dependent expiry after failed renewals. Provider fault is not established.
+The operational NEXT remains native read-path restoration/recovery, not a speculative hosting change.
+[Immutable follow-up](releases/2026-12-02-mesh-renewal-followup-1801.receipt.json).
+
+Earlier detailed17:47UTC checkpoint:
 17:47UTC fresh readback: NOT RECOVERED, both gateways failed/PID0, leaf/CRL expired16:45:45UTC,
 directories expired16:50UTC. Ten due failures retained; newest389453f8e0ff4a8fa316fef9ccf62883
 terminates17:40:47.130942UTC; operation UNKNOWN. No new automatic COMMITTED/manual recovery.

@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+**18:01UTC follow-up: still NOT RECOVERED.** The next natural invocation
+4fb59400e7414a1b8951faef8a5bf540 reports FAIL_CLOSED17:55:48.291583UTC and service exit1 at
+17:57:16.190087UTC; operation/phase UNKNOWN. This is the eleventh observed due failure.
+Fresh three-node readbacks retain expired material, both gateway units failed/PID0, no current
+owner and unchanged completed ledgers. Runtime source matches today's accepted recovery source;
+no new configuration defect or provider cause is demonstrated. Owner reports unchanged hosting
+settings since yesterday; today's earlier full MESH PASS is independently recorded. Neither fact
+requires a hosting change to explain the later expiry. Network-operator involvement is a diagnostic
+option, not proof of provider fault or a newly authorized policy change.
+[Separate follow-up receipt](releases/2026-12-02-mesh-renewal-followup-1801.receipt.json).
+
 **Operational priority,2 December17:47UTC: MESH NOT RECOVERED on NL1/NL2.**
 Fresh independent three-node readback still finds expired leaf/CRL and directories, both gateway
 units failed/PID0; no new COMMITTED renewal or manual recovery. Ten due failures are now observed;

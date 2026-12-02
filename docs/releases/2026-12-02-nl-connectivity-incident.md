@@ -1,5 +1,16 @@
 # NL connectivity incident — 2 December 2026
 
+## Current18:01UTC — unchanged expired material, next natural failure retained
+
+New invocation`4fb59400e7414a1b8951faef8a5bf540` reports FAIL_CLOSED17:55:48.291583UTC;
+unit exit1 is separately observed17:57:16.190087UTC. Operation and exact phase remain UNKNOWN.
+Fresh three-node readback still finds both gateways failed/PID0, expired leaf/CRL, no current owner
+and unchanged completed ledgers. This follow-up performs no recovery or production mutation. Owner reports unchanged hosting
+settings; today's earlier successful MESH is confirmed by the original native probe receipts.
+Neither a hosting change nor provider fault is inferred. See the
+[separate follow-up receipt](2026-12-02-mesh-renewal-followup-1801.receipt.json) and
+[readback report](2026-12-02-mesh-renewal-readback.md#follow-up1801utc--unchanged-hosting-is-not-a-causal-diagnosis).
+
 ## Current17:47UTC — restoration blocked on native inter-site connectivity
 
 Both NL gateways are still failed/PID0 with expired leaf/CRL and directories. No new successful

@@ -1,5 +1,30 @@
 # MESH renewal restoration — service-context readback,2 December2026
 
+## Follow-up18:01UTC — unchanged hosting is not a causal diagnosis
+
+Owner reports no hosting configuration change since yesterday and that MESH worked today.
+The latter is independently confirmed: both original native probes passed full authentication,
+HTTPS/DNS/egress at12:54–12:56UTC. This does not imply continued health after expiry. Due renewals
+subsequently failed; current leaf/CRL expired16:45:45UTC. A time-dependent failure does not require
+a new deployment or panel configuration change. The original outage/network actor remains UNKNOWN;
+the earlier network handoff is an investigation option, not proof of a provider fault.
+
+Fresh three-node readbacks18:01:14–18:01:15UTC retain failed/PID0 gateways, expired material,
+unchanged node state files and completed ledgers, absent current ownership and the old cleaned
+COMMITTED coordinator. Runtime aggregate remains the same e9fd source as the accepted midday
+recovery; interpreter/config/SSH bindings match the previous observation. RU's database digest
+does change, so this is deliberately not a claim that the live product database is frozen or
+that every background effect is absent. Its cause is not assigned to a scheduled invocation.
+
+The new natural invocation`4fb59400e7414a1b8951faef8a5bf540` reports FAIL_CLOSED /
+REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED at17:55:48.291583UTC. Service exit1 follows separately
+at17:57:16.190087UTC. Operation ID and exact phase are not emitted and remain UNKNOWN. This is
+the eleventh observed due failure, not the preceding invocation or old manual recovery.
+No new manual recovery, forced renewal, settings change or user traffic acceptance occurs.
+[Separate immutable receipt](2026-12-02-mesh-renewal-followup-1801.receipt.json).
+
+## Detailed17:47UTC checkpoint — retained
+
 Status at **17:47:45UTC /18:47:45Europe/Brussels: NOT RECOVERED**. Both NL MESH gateways are
 failed/PID0; complete post-expiry connection and real due automatic renewal have NOT passed.
 This is an operational incident, not a planned engineering outage. Work starts at feature

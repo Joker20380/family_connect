@@ -1,6 +1,6 @@
 # Documentation
 
-[2 December17:47UTC: MESH NOT RECOVERED, ten due failures; source-bound renewal-sandbox diagnostics, unresolved inter-site TCP boundary and expired material](releases/2026-12-02-mesh-renewal-readback.md).
+[2 December18:01UTC: MESH NOT RECOVERED, eleven due failures; fresh node state, source-bound diagnostics and unknown network actor](releases/2026-12-02-mesh-renewal-readback.md).
 [2 December connectivity incident: original failures and earlier scoped recovery preserved](releases/2026-12-02-nl-connectivity-incident.md).
 
 [2 December successor75: exact production30s/HMAC collector profile, new root b7 recovery/repeat and applicable CI PASS; no production recovery](releases/2026-12-02-recovery-settlement.md).
