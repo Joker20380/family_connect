@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+**22:25UTC operational checkpoint:** a replacement, explicitly temporary OWNER lease is staged
+through04:00UTC3December (less than6h; unchanged accepted adapters8258/8578). Its new bounded
+forward and socket mount bindings pass root reconciliation and six UID994 resource-bound load reads.
+Consumers still use the original01:15 lease; transition waits for the natural22:31 due operation.
+Fresh traffic is NOT fully accepted: the exact installed-source CLI passes NL1 authentication/4HTTPS
+but DNS times out; NL2 authenticates but HTTPS/mux still refuses. Older CLI failures are retained.
+No gateway restart, timer/TTL change, mutation RPC or support75 delivery is used to obtain a PASS.
+Autonomy remains blocked; one operational NEXT is the actual due operation, safe bounded continuity
+and post-operation full user checks. See the operational report for CI and diagnostic bindings.
+
 **22:05UTC — autonomy qualification REFUSED; working OWNER path preserved.** The server-originated
 candidate passed individual authenticated RPC/load reads but failed sustained connection and
 physical loss/reconnection acceptance. Both loopback endpoints subsequently refused; no maintenance

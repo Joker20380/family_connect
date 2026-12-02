@@ -1,5 +1,46 @@
 # 2 December — autonomous NL maintenance, operational qualification
 
+## 22:25UTC temporary continuity staged; user traffic still not fully accepted
+
+No reliable autonomous server route is established. To avoid a hidden expiry dependency, a new
+temporary OWNER configuration is staged with issue22:04:52UTC and expiry04:00UTC3December,
+within the unchanged6h guard. This is explicitly emergency continuity, NOT autonomy. Exact accepted
+root8258/e68f8579 and load8578/a19aca2a code and ff1e3d89 stream helper are unchanged. New packages
+end in `-continuity-2208`; root route/launcher hashes are8764d416/75cb5e62, load581c49cb/646359e4.
+Restricted key grants retain the same source/key/forced command and have the same04:00 expiry;
+original lines and old receipts remain preserved. One failed line-hash precondition caused no grant
+write; fresh exact readback reconciled the newline representation before the separate staged action.
+
+New OWNER unit `fc-mesh-owner-control-continuity-20261202.service`, invocation
+`fd388a65264046428538246d999288f0`, is bounded to03:59:59UTC with Restart=no. Its two new Unix
+sockets are root:982/0660 inside the existing root:982/0750 directory. Root reconciliation passes9.04s;
+six load reads pass3.61–4.06s under UID994/GID982, CPU5%,96MiB,6s deadline and the real writable
+mapping. The new sockets bind to canonical names inside the service namespace: no relaxed path
+validator, arbitrary SSH proxy or changed host pins. Original forwarding remains active; production
+consumers still use it. Consumer transition and retirement of old OWNER-only grants wait until the
+natural operation is terminal. A no-op RuntimeMax property capability check was rejected without
+changing the old unit; a separate bounded unit is used instead.
+
+The newer accepted historical CLI7ea4ad28 also refuses NL2 HTTPS (0/4 then1/4); selecting it did
+not fix the fresh failure. A small diagnostic CLI is built from the independently checked297-member
+installed-runtime capsule a597d2ad, manifest c0007c08, with the two previously accepted CLI-only
+egress-observation overlays (mux aec8fa82, tcp7e6d16ee). Core/wire/policy sources are unchanged.
+Build e113e7e9266419ab4a845a19a5538b4d59a6eed599ad68d071afe65f251afe05 and targeted CLI tests
+pass. No server executable is changed. Initial isolated build attempts fail on unavailable cache and
+the existing Docker bridge; those failures are retained, and no Docker/network repair is attempted.
+
+Exact-source native probes: NL2 authenticates but0/4 HTTPS; NL1 authenticates and4/4 HTTPS,
+then0/3 DNS (5s deadlines). Neither completes egress acceptance. NL2 direct HTTPS at the node
+previously passed4/4, while native transport witnesses retain retransmissions, unacknowledged DATA
+and delayed delivery. These localize the observed user-path refusal after Family authentication,
+not an expired-credential or proven provider cause. Original historical traffic failures remain separate.
+
+CI6a2: Linux46976233546 and readiness46976233714 PASS. Phase046976233621 FAIL on the existing
+`test_v1_live_marker_is_not_a_durable_retirement_witness`: a pending-marker file disappears between
+enumeration and read. The test/owner-transition/admission sources are byte-identical to accepted ee8;
+its focused rerun passes1/1. This is retained as a failed full run, not relabelled green or fixed by
+unrelated HA changes. The transport's159 focused tests remain PASS; ee8 transport sources unchanged.
+
 ## 22:05UTC sustained/reconnect gate failed; candidate retired
 
 The earlier component PASS does not survive the required loss/reconnection gate. Pausing only

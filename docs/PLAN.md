@@ -2,6 +2,12 @@
 
 ## Current engineering priority / Текущий critical path
 
+**22:25UTC checkpoint:** bounded OWNER replacement qualified/staged until04:00UTC, not switched
+and NOT autonomous. Preserve the active path for the natural22:31 due invocation. Exact installed-
+source native traffic checks retain NL1 DNS timeouts and NL2 HTTPS/mux failure despite valid Family
+authentication. Single operational NEXT: reconcile the real due operation, complete guarded temporary
+continuity and verify both full user paths. Do not start queued HA/application/support75 work.
+
 **Current22:05UTC operational gate:** server-route sustained/reconnect qualification FAILED.
 Its candidate services/grants are retired; all three consumers retain the working OWNER path.
 One NEXT: preserve bounded maintenance continuity and accept the real scheduled due operation plus
