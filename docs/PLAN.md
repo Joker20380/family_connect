@@ -3,6 +3,16 @@
 ## Current engineering priority / Текущий critical path
 
 **Selected operational priority — restore MESH credential renewal and NL1/NL2 availability.**
+Current19:47UTC: qualified temporary control-only OWNER route, not a user-traffic carrier.
+Exact real-host/restricted-key RPCs and reconciliation pass inside the renewal sandbox; physical
+disconnect/reconnect and131 tests pass, including post-effect lost-reply recovery. Both fc-load
+reads pass with existing5% CPU/96M limits. Credentials remain expired; user access is NOT accepted.
+**One operational NEXT: finish new ordinary operator renewal plus bounded directory recovery,
+then verify both native user-traffic paths and restore held maintenance timers.** OWNER dependency
+expires01:15UTC3December; do not call it autonomous infrastructure. No75 delivery or application work.
+[Bindings and scope](releases/2026-12-02-mesh-owner-control-recovery.md).
+
+Earlier18:26UTC boundary (superseded as the selected NEXT, evidence retained):
 Latest18:26UTC: still blocked,13 due failures; newest c48b2927a69848bda4153e2f050de737 terminates
 FAIL_CLOSED18:25:45UTC, operation UNKNOWN. Controlled per-flow paired captures reproduce missing
 SYNs on22/443, not just SSH; IPQoS diagnostic is rejected, not a deployed fix. Both native probes

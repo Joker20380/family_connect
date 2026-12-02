@@ -306,6 +306,41 @@ def test_unreachable_secondary_after_commit_fences_ru_until_reconnected(fleet):
     assert_committed(fleet,before)
 
 
+@pytest.mark.parametrize('action', ['promote', 'commit-decision', 'resume', 'cleanup'])
+def test_secondary_lost_reply_after_effect_reconciles_exact_operation(fleet, action):
+    before = profiles(fleet)
+    original = fleet.controller.nodes['NL2']
+    lost = []
+    class LostReplyOnce:
+        def call(self, called, *args):
+            result = original.call(called, *args)
+            if called == action and not lost:
+                lost.append(called)
+                raise Rejected('REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED')
+            return result
+    fleet.controller.nodes['NL2'] = LostReplyOnce()
+    fleet.now += 12000
+    result = fleet.scheduled()
+    assert lost == [action]
+    record = json.loads((fleet.controller.root/'transaction.json').read_bytes())
+    operation = record['operation_id']
+    if result['result'] == 'CLEANUP_REQUIRED':
+        result = fleet.controller.recover(record)
+    if action == 'promote':
+        assert result['result'] == 'ABORTED'
+        assert profiles(fleet) == before
+    else:
+        assert result['result'] == 'COMMITTED'
+        assert_committed(fleet, before)
+    terminal = json.loads((fleet.controller.root/'transaction.json').read_bytes())
+    assert terminal['operation_id'] == operation
+    states = inspected(fleet)
+    starts = {role: node.barrier.starts for role, node in fleet.nodes.items()}
+    fleet.controller.recover(terminal)
+    assert inspected(fleet) == states
+    assert {role: node.barrier.starts for role, node in fleet.nodes.items()} == starts
+
+
 def test_mismatched_secondary_receipt_cannot_commit(fleet):
     before = profiles(fleet)
     original = fleet.controller.nodes['NL2']

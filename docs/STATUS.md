@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+**19:47UTC restoration IN PROGRESS, not user-connectivity acceptance.** Owner explicitly authorizes
+a bounded control-only OWNER route. Both real NL restricted RPCs and reconciliation now PASS from
+the renewal sandbox; physical route loss fails closed and reconnect readback passes.131 focused
+tests include post-effect lost replies and terminal repeat. The fc-load sandbox also reads both NL.
+Only leased key-source grants and the accounted OWNER forwarding unit are installed so far; no new
+credentials yet. Two RU timers are temporarily held with recorded prestate for ordinary recovery.
+**Operational NEXT: fresh unowned-state gate, bounded directories and a new operator renewal.**
+Support75 stays READY/not delivered; application/HA work remains queued.
+[Current restoration](releases/2026-12-02-mesh-owner-control-recovery.md).
+
+### Earlier operational observations — not current health
+
 **18:26UTC operational checkpoint: MESH still NOT RECOVERED.** Native due invocation
 c48b2927a69848bda4153e2f050de737 fails18:25:45UTC; thirteen due failures retained, operation UNKNOWN.
 Fresh three-node profiles/state/ledgers remain unchanged and unowned; both gateways failed/PID0.
