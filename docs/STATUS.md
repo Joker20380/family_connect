@@ -1,6 +1,6 @@
 # Текущее состояние / Current state
 
-**2 December,10:40–10:56UTC — urgent NL incident; NOT RECOVERED.** Both NL hosts and
+**2 December,10:40–11:09UTC — urgent NL incident; NOT RECOVERED.** Both NL hosts and
 their TCP443 listeners are reachable from OWNER; local load samples and transport
 watchers are fresh. The public RU load endpoint returns HTTP200 but omits both NL
 nodes. RU→NL TCP22/443 and NL→RU22/443/8443 probes time out; a bounded simultaneous SYN
@@ -11,7 +11,13 @@ not proof that either whole server is down, nor a support-mailbox diagnosis.
 ICMP succeeds in both directions while TCP fails; host routes, inspected firewall
 and interface filters do not explain the loss. No production recovery or configuration
 change performed. Owner explicitly rejects emergency bypasses; normal direct-path
-restoration requires upstream network/provider action, not an OWNER relay.
+restoration requires resolving the direct network-path failure, not an OWNER relay.
+Documentation confirms the post-migration NL1 `.212` and NL2 `.196`, not retired
+`186.246.45.246`; the NL2 owner registration records TrainHosting/Amsterdam. IP-allocation
+names are not a substitute for that hosting record. Fresh11:09 probes pass OWNER→all
+three hosts and NL1↔NL2 TCP22/443, but fail RU↔bothNL on those ports. No hosting-panel
+change or support ticket has been performed; an authenticated upstream-management
+channel was not established in the inspected inputs.
 [Incident evidence and recovery boundary](releases/2026-12-02-nl-connectivity-incident.md).
 The engineering collector-profile NEXT below is deferred by this urgent incident.
 

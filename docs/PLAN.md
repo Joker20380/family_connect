@@ -5,8 +5,13 @@
 **Single current NEXT — restore the interrupted RU↔NL management path, then verify ordinary
 credential renewal, transport admission and public load on both NL nodes.** Current direct
 path times out although ICMP succeeds; installed NL leaf/CRL material is expired.
-Owner rejects all emergency bypasses. Resolve the direct-path filtering with the
-hosting network, without changing credentials or topology. Do not mask this with restarted healthy VPN engines,
+The checked nodes are the documented post-migration `.212`/`.196`; NL2 registration
+names TrainHosting/Amsterdam, not the IP allocator.11:09 direct probes pass NL1↔NL2
+and OWNER→all hosts, but fail RU↔bothNL TCP22/443. Owner rejects all emergency bypasses.
+Resolve the direct-path failure through authenticated network management/support,
+without assuming the dropping provider or changing credentials/topology. That
+external-management access is not established by the available pinned host SSH.
+Do not mask this with restarted healthy VPN engines,
 expired-credential acceptance or a support-mailbox authority transfer.
 [Urgent incident and bounded evidence](releases/2026-12-02-nl-connectivity-incident.md).
 

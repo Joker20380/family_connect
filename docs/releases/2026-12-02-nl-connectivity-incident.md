@@ -1,9 +1,27 @@
 # NL connectivity incident — 2 December 2026
 
-Status: **NOT RECOVERED**, observation10:40–10:56UTC. Owner reports both NL nodes
+Status: **NOT RECOVERED**, observation10:40–11:09UTC. Owner reports both NL nodes
 unusable, missing load and failed connections, then requests urgent restoration.
 This interrupts the planned support-only collector-profile qualification.27fa DONE,
 component arming PASS and prior isolated support recovery scopes remain unchanged.
+
+## Current targets and hosting-record correction
+
+The diagnosis uses the post-migration targets, not the retired NL server:
+
+| Role | Current target | Binding |
+| --- | --- | --- |
+| RU control/public load | `185.251.89.19` | Installed RU load configuration and existing pinned SSH |
+| NL1 | `185.10.158.212` | [October30 replacement](2026-10-30-nl-gateway-replacement.md), current collector catalog and pinned SSH |
+| NL2 | `185.10.158.196` | [November3 permanent activation](2026-11-03-second-nl-mesh.md), current collector catalog and pinned SSH |
+
+The owner-supplied NL2 registration explicitly names `trainhosting`/`amsterdam`:
+[enrollment receipt](2026-11-01-fleet-bootstrap-2-host-enrollment.receipt.json) and
+[registration report](2026-11-01-fleet-bootstrap-2.md). Its private registration
+permit binds `.196` to the same approved SSH fingerprint. This historical provider
+declaration is not a new inspection of its hosting panel, nor independent proof of
+NL1's retail account. Earlier attribution based on RIPE allocation must not override
+these records. Retired`186.246.45.246` and excluded`186.246.51.201` were not contacted.
 
 ## Established facts
 
@@ -37,6 +55,15 @@ component arming PASS and prior isolated support recovery scopes remain unchange
 - RU also shows severe concurrent I/O pressure (full avg60≈75.59%) and memory
   pressure. This is retained as a separate availability risk, not proof of the
   inter-host packet loss cause. No disk cleanup, resource-limit change or reboot.
+- At11:09:20–11:09:38UTC, a fresh bounded socket-connect matrix uses the same pinned
+  SSH to run read-only probes on each host. OWNER→RU/NL1/NL2 TCP22/443 all connect;
+  NL1↔NL2 TCP22/443 connect in≈1ms. All eight RU↔NL TCP22/443 probes time out at4s.
+  This narrows the observed failure to the inter-site path, not both NL listeners
+  or use of the retired address. It does not identify the upstream filtering actor
+  or independently prove user VPN traffic.
+- At11:08UTC, RU renewal still reports failed/1 for its automatic10:56:34–10:57:01UTC
+  invocation. A separately bounded journal read times out; no missing journal
+  message is inferred from that failure. No manual renewal or restart is issued.
 
 ## Recovery boundary
 
@@ -51,9 +78,13 @@ relay was never installed and is not an authorized NEXT. No new listener, SSH
 configuration, copied key, alternate route or firewall exception is introduced.
 
 RIPE records identify RU allocation`RU-SPRINTHOST-RU-20180322` and NL allocation
-`NL-INTERRACKS-20121120`; this does not establish the NL retail vendor. No usable
-hosting-management connector was found; mail connector is not connected. Do not
-claim a provider ticket was sent or a provider-side policy inspected.
+`NL-INTERRACKS-20121120`; those are address-allocation records, not the hosting
+account or proof of the responsible network. Use the documented TrainHosting
+registration rather than inferring a retail vendor from RIPE. The bounded check of
+the replacement/enrollment inputs establishes pinned host SSH, not an authenticated
+provider-panel/API channel. No relevant TrainHosting management connector was found;
+mail connector is not connected. No provider ticket was sent or provider-side policy
+inspected. Host SSH access alone cannot change an upstream network policy.
 
 After the hosting network restores the direct path, verify the existing restricted
 load/management channels with the existing pins. Ordinary scheduled renewal must use its current
@@ -74,10 +105,11 @@ not part of this incident's proposed normal-path recovery.
 ## Exact hosting escalation, prepared but NOT SENT
 
 Please investigate direct TCP filtering between RU VPS`185.251.89.19` and NL
-VPSs`185.10.158.212`/`185.10.158.196` on2December2026,10:40–10:56UTC. RU→NL ports22
+VPSs`185.10.158.212`/`185.10.158.196` on2December2026,10:40–11:09UTC. RU→NL ports22
 and443 time out; NL→RU22/443/8443 also time out. ICMP works both ways,≈45ms. These
 hosts are independently reachable by pinned SSH from the operator network. RU
 packet capture shows outbound SYNs; simultaneous NL1 capture sees no arrival.
+NL1↔NL2 TCP22/443 connections work; the direct RU↔NL probes still fail at11:09UTC.
 No matching host firewall/XDP/tc block was found. Please check upstream ACL,
 anti-DDoS/security filtering and routing for these exact addresses and restore
 normal direct TCP reachability without changing VPS addresses or credentials.
@@ -89,6 +121,11 @@ are needed for the network investigation.
 
 Private bounded observations, scripts and raw journals:
 `/mnt/data/fc-lab-storage-20261129/results/nl-incident-20261202T1041/`.
+The original evidence index remains unchanged. Additional provider follow-up is
+under its `provider-followup/` child: `path-matrix-110938Z.json` SHA256
+`4adb36dce5d8a0c053186c9bf65f9468420182a0fbf6a3cce0760ec10ff23b85`;
+the bounded read-only probe source SHA256 is
+`48aabb6c50ad809d9a39173de0e98a6ac896772b196adbcb51c8a92a7ad92bd5`.
 No message, private key, individual device record or profile is committed.
 Inspection source is feature checkpoint`cee9bdbb`, runtime`cf9acc39`; production
 runtime remains unchanged. This documentation change requires only link/scope and
