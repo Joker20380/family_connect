@@ -2,6 +2,23 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Current23:03UTC readback — operational autonomy blocked on an explicitly supplied server route.**
+The saved reverse failure boundary is now invocation/time/stage-bound: intentional NL1 pause and
+verified listener cleanup, subsequent TCP connect timeouts on both NL, and independent NL2 established
+stream timeouts. Earlier corrected local defects are not the reconnect cause. No unchanged candidate
+retry or production switch. Current credentials, directories, unowned COMMITTED/CLEANED state and
+the accepted OWNER-based scheduled renewal are preserved. OWNER remains active but Restart=no,
+stop03:59:59UTC/grants04:00UTC3December; no automatic extension or new hidden process.
+**Single NEXT:** obtain the explicit authorized always-on server address/access/pin and qualify
+the [service relay contract](operators/mesh-service-relay-contract.md), or independently establish
+changed conditions repairing the existing path. Then all3 real-sandbox consumers, OWNER-off directory/
+load/native traffic and natural due renewal are mandatory. No assumed relay or excluded node.
+[Diagnostic boundary and finite continuity](releases/2026-12-03-mesh-reverse-boundary.md).
+Full installed application/boot/HA-02 and support75 delivery remain deferred.
+The in-flight phase0 at96344c51 completes PASS; it does not qualify a missing autonomous route.
+
+### Prior22:49UTC acceptance — not a separate NEXT
+
 **Current22:49UTC — operational task partly completed, autonomy remains blocked.** Both NL now pass
 the complete native user sequence after genuine automatic operation
 `scheduled-1796250690-b9d3213c2f27ce49`, COMMITTED/CLEANED all3, floor27495, leaf/CRL02:32:13UTC.

@@ -1,5 +1,10 @@
 # MESH restoration continuation — controlled transport boundary,2 December2026
 
+Current addendum: user access and natural renewal through OWNER are subsequently accepted;
+[exact reverse establishment/reconnect diagnostics](#reverse-establishment-and-reconnect-addendum)
+and [server relay selection contract](../operators/mesh-service-relay-contract.md) are ready for an
+operator. No request has been sent. The18:26 record below is historical, not current user availability.
+
 **18:26UTC /19:26Brussels: NOT RECOVERED.** Both NL gateways remain failed/PID0; no real
 automatic renewal or manual recovery has completed. Feature source is c1ada10d452fed6093c47685cf0dc521b6b34aa5.
 This continues the [readback incident](2026-12-02-mesh-renewal-readback.md), not support75 delivery.
@@ -67,7 +72,46 @@ No support ticket/email was sent and no hosting setting was changed. Raw capture
 The current guest evidence does not establish a safe in-guest corrective change. Another blind
 service restart cannot replace expired material or repair the unqualified native read path.
 
-## User path, recovery gate and preserved scope
+## Reverse establishment and reconnect addendum
+
+Prepared for the network operator, **not sent**. Historical2December UTC times below come from
+dedicated NL systemd invocation records and RU auth/listener evidence, not a new network sweep.
+The [complete stage-separated report](2026-12-03-mesh-reverse-boundary.md) and its receipt retain
+original raw hashes. Providers should correlate delivery/established traffic at both guest/hypervisor
+edges; this does not assert which provider, route or filter caused the failure.
+
+- NL1→RU:22 successfully authenticated at21:30:58.680296, NL source port55514, invocation
+  `44c0c06efc994de4975b465b8184d77b`. Complete authenticated restricted RPC/load reads then passed.
+  The deliberate NL1 process pause21:37:35.909919–21:38:26.717098 led to expected RU ClientAlive
+  timeout21:38:22.982440 and a confirmed free40212 listener by21:38:26.096455. **Do not investigate
+  that injected close as a spontaneous outage.** The relevant failure is subsequent reconnect:
+  invocation `228cf0643d1d4b12b26af4f3f9126eef`, start21:38:36.749156, TCP connect timeout
+  21:38:44.959224, exit255 at21:38:44.965927; again `850c264f13e944df8dd314ab60923849`,
+  start21:39:13.570406, timeout21:39:21.794625, exit255 at21:39:21.800102.
+- NL2→RU:22 authenticated21:25:49.642686, source port54046, invocation
+  `53c261d71e284b44a29f28db31f40733`. No NL2 loss was injected. Client reports
+  `Timeout, server 185.251.89.19 not responding.` at21:38:31.895801, exit255 at21:38:31.899256;
+  RU matching session closes21:38:31.897600. Reconnect `3bd5f7906b0242e19e1fb199f1795c12`
+  starts21:38:42.049272 and fails TCP connect21:38:50.268848, exit25521:38:50.274086.
+  `84d3a7c83d13490b851d75cc6ff4acdd` starts21:39:18.546567, fails connect21:39:26.755602,
+  exit25521:39:26.758304. RU loopback40196 was no longer accepting at21:39:22–23;
+  exact deletion time was not sampled. This is not a still-occupied-listener explanation.
+- NL2 briefly reauthenticates21:39:37.606808, source port41366, invocation
+  `5987fc1550c14cfebfc5c641ccbb5ade`, then loses established-stream liveness again21:40:22.895901,
+  exit25521:40:22.898745. Thus isolated establishment PASS is insufficient for restoration.
+- Failed reconnect ephemeral source ports/paired packet captures were **not** recorded for these
+  exact invocations; do not substitute ports from successful sessions. Earlier controlled paired
+  RU-originated SYN cases remain valid in their separate18:19–18:20 window above. Subsequent HTTPS8443
+  reverse probes also refused, but do not identify the original outage's responsible network element.
+
+Needed result: stable authenticated server-only connectivity and demonstrable recovery after loss,
+not a blanket firewall relaxation. No unchanged reverse candidate is being reinstalled. Alternatively,
+provide the explicitly authorized always-on server and existing access for the bounded
+[service-relay contract](../operators/mesh-service-relay-contract.md). Current user MESH traffic is
+not routed through that control proposal. OWNER remains the temporary maintenance path until04:00UTC
+3December, with Restart=no and no automatic authorization extension.
+
+## User path, recovery gate and preserved scope — original18:26 evidence
 
 The existing authorized probe identity receives verified TLS1.3 challenge503 for both NL at18:22.
 Delivery/import, Family authentication,4 HTTPS,3 DNS and expected egress are therefore NOT_RUN,

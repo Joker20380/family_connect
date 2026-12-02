@@ -1,5 +1,17 @@
 # NL connectivity incident — 2 December 2026
 
+## 23:03UTC update — reverse refusal localized, OWNER continuity retained
+
+[Exact invocation-bound diagnostics](2026-12-03-mesh-reverse-boundary.md) distinguish corrected local
+startup/auth/listener errors from subsequent TCP reconnect failures and NL2 established-stream loss.
+No new network sweep, candidate replay, production mutation or provider message. Current valid
+material/floor27495, signed directories, running gateways/HTTP and COMMITTED/CLEANED unowned state
+are independently read back. The accepted full user paths and real renewal through OWNER stand;
+autonomy does not. OWNER forwarding is active, Restart=no, stops03:59:59UTC; lease/grants04:00UTC.
+One NEXT: explicit authorized always-on server/access/pin for the
+[service relay contract](../operators/mesh-service-relay-contract.md), or proven repaired existing path.
+Historical network attribution remains UNKNOWN; main/support75/HA scope is unchanged.
+
 ## Current22:49UTC — genuine scheduled renewal; OWNER dependency remains
 
 The natural22:31 invocation `45d9f6805c634cf4a24e3f2f5db00de3` creates real operation

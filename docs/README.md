@@ -1,5 +1,7 @@
 # Documentation
 
+[3 December Brussels /2 December23:03UTC: exact reverse invocation/stage failures, finite OWNER continuity and explicit always-on relay selection contract](releases/2026-12-03-mesh-reverse-boundary.md).
+
 [2 December18:26UTC: MESH NOT RECOVERED, thirteen due failures; controlled22/443 paired captures, refused IPQoS experiment and concrete network handoff](releases/2026-12-02-mesh-transport-boundary.md).
 [2 December connectivity incident: original failures and earlier scoped recovery preserved](releases/2026-12-02-nl-connectivity-incident.md).
 

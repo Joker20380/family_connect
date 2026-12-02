@@ -1,0 +1,685 @@
+{
+  "schema": 1,
+  "task": "reverse-boundary-and-explicit-service-relay-handoff",
+  "checkpoint": "96344c5181baa8ba8096c563fdbe7a1224ba72ae",
+  "result": "DIAGNOSTIC_BOUNDARY_CLOSED_AUTONOMY_BLOCKED_RELAY_NOT_SUPPLIED",
+  "production_changes": [],
+  "fresh_nodes": {
+    "RU": {
+      "at": "2026-12-02T23:03:44.273217+00:00",
+      "ownership": null,
+      "crl": {
+        "sequence": 27495,
+        "expires_at": "2026-12-03 02:32:13+00:00",
+        "sha256": "be50ac339b6faeb5b0c679752ad79e03be7cefa13792410727b104b414395c81"
+      },
+      "leaf": null,
+      "authorities": {
+        "authority": {
+          "signature_verified": true,
+          "authority_sha256": "39919c91656e1b760088419de8cd2818ac1fad085ffedf8475f947d6a30f3922",
+          "issued_at": 1792363008,
+          "expires_at": 1800139008,
+          "minimum_revision": 1,
+          "issuer_expiry": "2027-01-16 22:36:48+00:00"
+        },
+        "secondary_authority": {
+          "signature_verified": true,
+          "authority_sha256": "63f6ac9b425d3646f0c636e0fda5be77feacf3d3b4107235a03e509329e048c6",
+          "issued_at": 1793731277,
+          "expires_at": 1800139008,
+          "minimum_revision": 1,
+          "issuer_expiry": "2027-01-16 22:36:48+00:00"
+        }
+      },
+      "directories": {
+        "NL": {
+          "sha256": "385fcd0a76d3517720511bc1241d1e3bd172acc360a464f49b6b38833c6ad37f",
+          "issued_at": "2026-12-02T22:32:45.505633114Z",
+          "expires_at": "2026-12-03T02:32:43.119435322Z",
+          "current_validation": "PASS"
+        },
+        "NL2": {
+          "sha256": "843f731d7c0c2e1685aebc408db572e589180a15beb0e1c45944b2d1f4030bbc",
+          "issued_at": "2026-12-02T22:32:47.272376769Z",
+          "expires_at": "2026-12-03T02:32:45.222794309Z",
+          "current_validation": "PASS"
+        }
+      },
+      "completed_operation": "scheduled-1796250690-b9d3213c2f27ce49",
+      "archive": {
+        "manifest_sha256": "fcdb01322ccefe2d28b7cde04d21b28c31c8729faa819a523b04952d80cceb5d",
+        "verified": true,
+        "member_count": 9,
+        "ledger": {
+          "manifest_sha256": "fcdb01322ccefe2d28b7cde04d21b28c31c8729faa819a523b04952d80cceb5d",
+          "result": "CLEANED",
+          "timestamp": 1796250771
+        },
+        "start_intents": [
+          "start-intent-0.json"
+        ]
+      },
+      "services": {
+        "family-connect-friends-http-candidate.service": {
+          "ActiveState": "active",
+          "SubState": "running",
+          "InvocationID": "a3e73d9620fa449db2b3a33a3e25d82b",
+          "MainPID": "1793899",
+          "Result": "success",
+          "NRestarts": "0"
+        },
+        "family-connect-restricted-sync.timer": {
+          "ActiveState": "inactive",
+          "SubState": "dead",
+          "InvocationID": "",
+          "Result": "success"
+        },
+        "family-connect-restricted-sync.service": {
+          "ActiveState": "inactive",
+          "SubState": "dead",
+          "InvocationID": "",
+          "MainPID": "0",
+          "Result": "success",
+          "NRestarts": "0"
+        },
+        "family-connect-restricted-directory-sync.timer": {
+          "ActiveState": "active",
+          "SubState": "running",
+          "InvocationID": "6876223710c24c03a2e22469ccdc9d96",
+          "Result": "success"
+        },
+        "family-connect-restricted-directory-sync.service": {
+          "ActiveState": "activating",
+          "SubState": "start",
+          "InvocationID": "5c4fc7e340414d3f848b8a2a09ff3391",
+          "MainPID": "1881586",
+          "Result": "success",
+          "NRestarts": "0"
+        }
+      },
+      "reverse_unit": "LoadState=not-found\nActiveState=inactive\nUnitFileState=\nMainPID=0\n"
+    },
+    "NL1": {
+      "at": "2026-12-02T23:03:46.553665+00:00",
+      "ownership": null,
+      "crl": {
+        "sequence": 27495,
+        "expires_at": "2026-12-03 02:32:13+00:00",
+        "sha256": "be50ac339b6faeb5b0c679752ad79e03be7cefa13792410727b104b414395c81"
+      },
+      "leaf": {
+        "expires_at": "2026-12-03 02:32:13+00:00",
+        "minimum_crl": 27495,
+        "minimum_revision": 1
+      },
+      "authorities": {
+        "authority": {
+          "signature_verified": true,
+          "authority_sha256": "39919c91656e1b760088419de8cd2818ac1fad085ffedf8475f947d6a30f3922",
+          "issued_at": 1792363008,
+          "expires_at": 1800139008,
+          "minimum_revision": 1,
+          "issuer_expiry": "2027-01-16 22:36:48+00:00"
+        }
+      },
+      "directories": {
+        "NL": {
+          "sha256": "385fcd0a76d3517720511bc1241d1e3bd172acc360a464f49b6b38833c6ad37f",
+          "issued_at": "2026-12-02T22:32:45.505633114Z",
+          "expires_at": "2026-12-03T02:32:43.119435322Z",
+          "current_validation": "PASS"
+        }
+      },
+      "completed_operation": "scheduled-1796250690-b9d3213c2f27ce49",
+      "archive": {
+        "manifest_sha256": "b127338486b98676d7d927257f4509b13be30bb64ff62a7ec950333f66cc8631",
+        "verified": true,
+        "member_count": 8,
+        "ledger": {
+          "manifest_sha256": "b127338486b98676d7d927257f4509b13be30bb64ff62a7ec950333f66cc8631",
+          "result": "CLEANED",
+          "timestamp": 1796250773
+        },
+        "start_intents": [
+          "start-intent-0.json"
+        ]
+      },
+      "services": {
+        "family-connect-restricted-bootstrap.service": {
+          "ActiveState": "active",
+          "SubState": "running",
+          "InvocationID": "a238d219b9fa46f9bfdfd73c6f703d0a",
+          "MainPID": "3914868",
+          "Result": "success",
+          "NRestarts": "0"
+        }
+      },
+      "reverse_unit": "LoadState=not-found\nActiveState=inactive\nUnitFileState=\nMainPID=0\n"
+    },
+    "NL2": {
+      "at": "2026-12-02T23:03:48.233998+00:00",
+      "ownership": null,
+      "crl": {
+        "sequence": 27495,
+        "expires_at": "2026-12-03 02:32:13+00:00",
+        "sha256": "be50ac339b6faeb5b0c679752ad79e03be7cefa13792410727b104b414395c81"
+      },
+      "leaf": {
+        "expires_at": "2026-12-03 02:32:13+00:00",
+        "minimum_crl": 27495,
+        "minimum_revision": 1
+      },
+      "authorities": {
+        "authority": {
+          "signature_verified": true,
+          "authority_sha256": "63f6ac9b425d3646f0c636e0fda5be77feacf3d3b4107235a03e509329e048c6",
+          "issued_at": 1793731277,
+          "expires_at": 1800139008,
+          "minimum_revision": 1,
+          "issuer_expiry": "2027-01-16 22:36:48+00:00"
+        }
+      },
+      "directories": {
+        "NL2": {
+          "sha256": "843f731d7c0c2e1685aebc408db572e589180a15beb0e1c45944b2d1f4030bbc",
+          "issued_at": "2026-12-02T22:32:47.272376769Z",
+          "expires_at": "2026-12-03T02:32:45.222794309Z",
+          "current_validation": "PASS"
+        }
+      },
+      "completed_operation": "scheduled-1796250690-b9d3213c2f27ce49",
+      "archive": {
+        "manifest_sha256": "ca06eaa1f2b15c5addaff08a1c7fd70069fc48ce0c117dfad1794858287282f3",
+        "verified": true,
+        "member_count": 8,
+        "ledger": {
+          "manifest_sha256": "ca06eaa1f2b15c5addaff08a1c7fd70069fc48ce0c117dfad1794858287282f3",
+          "result": "CLEANED",
+          "timestamp": 1796250776
+        },
+        "start_intents": [
+          "start-intent-0.json"
+        ]
+      },
+      "services": {
+        "family-connect-restricted-bootstrap.service": {
+          "MainPID": "224696",
+          "Result": "success",
+          "NRestarts": "0",
+          "ActiveState": "active",
+          "SubState": "running",
+          "InvocationID": "ce736f8052d74e2e9b3ee6db7110948c"
+        }
+      },
+      "reverse_unit": "MainPID=0\nLoadState=not-found\nActiveState=inactive\nUnitFileState=\n"
+    }
+  },
+  "selected_tunnel_invocations": {
+    "NL1": [
+      {
+        "invocation": "668364ad42474bafa3fb937d4dfc270b",
+        "first_record": "2026-12-02T21:07:52.354627+00:00",
+        "failure_at": "2026-12-02T21:07:52.469720+00:00",
+        "terminal": "family-connect-mesh-control.service: Main process exited, code=exited, status=2/INVALIDARGUMENT",
+        "stage": "local_startup",
+        "original_diagnostics": [
+          {
+            "at": "2026-12-02T21:07:52.457556+00:00",
+            "message": "/usr/bin/python3.14: can't open file '/opt/apps/family_connect/mesh-control/server-control-552fbdfeb5ef/server_control_ssh.py': [Errno 13] Permission denied"
+          }
+        ]
+      },
+      {
+        "invocation": "eeb59e54e6ab41b6b4e2c8044594a5ba",
+        "first_record": "2026-12-02T21:10:46.569236+00:00",
+        "failure_at": "2026-12-02T21:10:47.234445+00:00",
+        "terminal": "family-connect-mesh-control.service: Main process exited, code=exited, status=255/EXCEPTION",
+        "stage": "ssh_authentication",
+        "original_diagnostics": [
+          {
+            "at": "2026-12-02T21:10:47.230325+00:00",
+            "message": "fc-mesh-nl1@185.251.89.19: Permission denied (publickey)."
+          }
+        ]
+      },
+      {
+        "invocation": "91f40fc46d3046b09e167700770647bb",
+        "first_record": "2026-12-02T21:11:33.815976+00:00",
+        "failure_at": "2026-12-02T21:11:42.041804+00:00",
+        "terminal": "family-connect-mesh-control.service: Main process exited, code=exited, status=255/EXCEPTION",
+        "stage": "pre_auth_banner",
+        "original_diagnostics": [
+          {
+            "at": "2026-12-02T21:11:42.036910+00:00",
+            "message": "Connection timed out during banner exchange"
+          },
+          {
+            "at": "2026-12-02T21:11:42.036910+00:00",
+            "message": "Connection to 185.251.89.19 port 22 timed out"
+          }
+        ]
+      },
+      {
+        "invocation": "0a913d9c2d0f44f39dfc1085791d0b43",
+        "first_record": "2026-12-02T21:20:21.818904+00:00",
+        "failure_at": "2026-12-02T21:20:22.732127+00:00",
+        "terminal": "family-connect-mesh-control.service: Main process exited, code=exited, status=255/EXCEPTION",
+        "stage": "forwarding_listener",
+        "original_diagnostics": [
+          {
+            "at": "2026-12-02T21:20:22.729102+00:00",
+            "message": "Error: remote port forwarding failed for listen port 40212"
+          }
+        ]
+      },
+      {
+        "invocation": "44c0c06efc994de4975b465b8184d77b",
+        "first_record": "2026-12-02T21:30:58.068759+00:00",
+        "failure_at": "2026-12-02T21:38:26.734593+00:00",
+        "terminal": "family-connect-mesh-control.service: Main process exited, code=exited, status=255/EXCEPTION",
+        "stage": "established_stream",
+        "original_diagnostics": [
+          {
+            "at": "2026-12-02T21:38:26.720019+00:00",
+            "message": "Connection to 185.251.89.19 closed by remote host."
+          }
+        ]
+      },
+      {
+        "invocation": "228cf0643d1d4b12b26af4f3f9126eef",
+        "first_record": "2026-12-02T21:38:36.749156+00:00",
+        "failure_at": "2026-12-02T21:38:44.965927+00:00",
+        "terminal": "family-connect-mesh-control.service: Main process exited, code=exited, status=255/EXCEPTION",
+        "stage": "tcp_connect",
+        "original_diagnostics": [
+          {
+            "at": "2026-12-02T21:38:44.959224+00:00",
+            "message": "ssh: connect to host 185.251.89.19 port 22: Connection timed out"
+          }
+        ]
+      },
+      {
+        "invocation": "850c264f13e944df8dd314ab60923849",
+        "first_record": "2026-12-02T21:39:13.570406+00:00",
+        "failure_at": "2026-12-02T21:39:21.800102+00:00",
+        "terminal": "family-connect-mesh-control.service: Main process exited, code=exited, status=255/EXCEPTION",
+        "stage": "tcp_connect",
+        "original_diagnostics": [
+          {
+            "at": "2026-12-02T21:39:21.794625+00:00",
+            "message": "ssh: connect to host 185.251.89.19 port 22: Connection timed out"
+          }
+        ]
+      }
+    ],
+    "NL2": [
+      {
+        "invocation": "ada1025ffd1f4faeb9d731eb6f05ec84",
+        "first_record": "2026-12-02T21:07:54.490569+00:00",
+        "failure_at": "2026-12-02T21:07:54.598301+00:00",
+        "terminal": "family-connect-mesh-control.service: Main process exited, code=exited, status=2/INVALIDARGUMENT",
+        "stage": "local_startup",
+        "original_diagnostics": [
+          {
+            "at": "2026-12-02T21:07:54.587299+00:00",
+            "message": "/usr/bin/python3.12: can't open file '/opt/apps/family_connect/mesh-control/server-control-552fbdfeb5ef/server_control_ssh.py': [Errno 13] Permission denied"
+          }
+        ]
+      },
+      {
+        "invocation": "c910d2314f544dedba7dc24ccba3e229",
+        "first_record": "2026-12-02T21:09:52.545954+00:00",
+        "failure_at": "2026-12-02T21:09:53.328659+00:00",
+        "terminal": "family-connect-mesh-control.service: Main process exited, code=exited, status=255/EXCEPTION",
+        "stage": "ssh_authentication",
+        "original_diagnostics": [
+          {
+            "at": "2026-12-02T21:09:53.326652+00:00",
+            "message": "fc-mesh-nl2@185.251.89.19: Permission denied (publickey)."
+          }
+        ]
+      },
+      {
+        "invocation": "997b501d678d49c3a5610d665e3f173b",
+        "first_record": "2026-12-02T21:12:15.051026+00:00",
+        "failure_at": "2026-12-02T21:12:23.291949+00:00",
+        "terminal": "family-connect-mesh-control.service: Main process exited, code=exited, status=255/EXCEPTION",
+        "stage": "pre_auth_banner",
+        "original_diagnostics": [
+          {
+            "at": "2026-12-02T21:12:23.289870+00:00",
+            "message": "Connection timed out during banner exchange"
+          },
+          {
+            "at": "2026-12-02T21:12:23.289870+00:00",
+            "message": "Connection to 185.251.89.19 port 22 timed out"
+          }
+        ]
+      },
+      {
+        "invocation": "53c261d71e284b44a29f28db31f40733",
+        "first_record": "2026-12-02T21:25:48.898767+00:00",
+        "failure_at": "2026-12-02T21:38:31.899256+00:00",
+        "terminal": "family-connect-mesh-control.service: Main process exited, code=exited, status=255/EXCEPTION",
+        "stage": "established_stream",
+        "original_diagnostics": [
+          {
+            "at": "2026-12-02T21:38:31.895801+00:00",
+            "message": "Timeout, server 185.251.89.19 not responding."
+          }
+        ]
+      },
+      {
+        "invocation": "3bd5f7906b0242e19e1fb199f1795c12",
+        "first_record": "2026-12-02T21:38:42.049272+00:00",
+        "failure_at": "2026-12-02T21:38:50.274086+00:00",
+        "terminal": "family-connect-mesh-control.service: Main process exited, code=exited, status=255/EXCEPTION",
+        "stage": "tcp_connect",
+        "original_diagnostics": [
+          {
+            "at": "2026-12-02T21:38:50.268848+00:00",
+            "message": "ssh: connect to host 185.251.89.19 port 22: Connection timed out"
+          }
+        ]
+      },
+      {
+        "invocation": "84d3a7c83d13490b851d75cc6ff4acdd",
+        "first_record": "2026-12-02T21:39:18.546567+00:00",
+        "failure_at": "2026-12-02T21:39:26.758304+00:00",
+        "terminal": "family-connect-mesh-control.service: Main process exited, code=exited, status=255/EXCEPTION",
+        "stage": "tcp_connect",
+        "original_diagnostics": [
+          {
+            "at": "2026-12-02T21:39:26.755602+00:00",
+            "message": "ssh: connect to host 185.251.89.19 port 22: Connection timed out"
+          }
+        ]
+      },
+      {
+        "invocation": "5987fc1550c14cfebfc5c641ccbb5ade",
+        "first_record": "2026-12-02T21:39:36.792581+00:00",
+        "failure_at": "2026-12-02T21:40:22.898745+00:00",
+        "terminal": "family-connect-mesh-control.service: Main process exited, code=exited, status=255/EXCEPTION",
+        "stage": "established_stream",
+        "original_diagnostics": [
+          {
+            "at": "2026-12-02T21:40:22.895901+00:00",
+            "message": "Timeout, server 185.251.89.19 not responding."
+          }
+        ]
+      }
+    ]
+  },
+  "nl1_injected_loss": {
+    "invocation": "44c0c06efc994de4975b465b8184d77b",
+    "pid": 3868482,
+    "sigstop_intent_utc": "2026-12-02T21:37:35.909919+00:00",
+    "sigcont_utc": "2026-12-02T21:38:26.717098+00:00",
+    "ru_client_timeout_utc": "2026-12-02T21:38:22.982440+00:00",
+    "listener_40212_absent_at": "2026-12-02T21:38:26.096455+00:00",
+    "rpc_effect_injection": false
+  },
+  "reverse_after_loss": {
+    "start": "2026-12-02T21:39:22.309210+00:00",
+    "end": "2026-12-02T21:39:23.423636+00:00",
+    "wrapper_exit": 0,
+    "rpc_result": "REFUSED",
+    "inner_ssh_exit": 255,
+    "stdout_bytes": 0,
+    "local_listener_result": "CONNECTION_REFUSED_BOTH_PORTS",
+    "parser": "MALFORMED_INPUT",
+    "controller_result": "REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED",
+    "nl2_listener_deletion_time": "UNKNOWN"
+  },
+  "nl2_later_short_reestablishment": {
+    "invocation": "5987fc1550c14cfebfc5c641ccbb5ade",
+    "ru_key_accepted_at": "2026-12-02T21:39:37.606808+00:00",
+    "source_port": 41366,
+    "sustained_recovery": false
+  },
+  "attribution": {
+    "reconnect_stage": "TCP_CONNECT_TIMEOUT",
+    "nl1_original_stream_close": "EXPECTED_AFTER_INJECTED_PAUSE",
+    "nl2_unanswered_keepalive_cause": "UNKNOWN",
+    "responsible_network_element": "UNKNOWN",
+    "original_outage_cause": "UNKNOWN",
+    "current_local_code_defect_proven": false,
+    "new_network_probes": 0,
+    "candidate_restarted": false
+  },
+  "continuity": {
+    "unit": "fc-mesh-owner-control-continuity-20261202.service",
+    "invocation": "fd388a65264046428538246d999288f0",
+    "pid": 629104,
+    "state": "active",
+    "restart": "no",
+    "stop_at": "2026-12-03T03:59:59Z",
+    "grant_and_config_expiry": "2026-12-03T04:00:00Z",
+    "extension_in_this_iteration": false,
+    "requires_owner": true,
+    "automatic_reconnect": false
+  },
+  "credential_due_threshold": "2026-12-03T01:02:13Z",
+  "next_renewal_check_at_preflight": "2026-12-02T23:16:30Z",
+  "public_load": {
+    "at": "2026-12-02T23:14:21.660616+00:00",
+    "http_status": 200,
+    "nodes": {
+      "nl-amsterdam-1": {
+        "observed_at": 1796253236,
+        "load_percent": 13.3,
+        "reason": null,
+        "age_seconds": 25.66
+      },
+      "nl-amsterdam-2": {
+        "observed_at": 1796253243,
+        "load_percent": 7.1,
+        "reason": null,
+        "age_seconds": 18.66
+      }
+    }
+  },
+  "prior_user_acceptance": "BOTH_FULL_NATIVE_PATHS_ACCEPTED_AT_96344c51_NOT_RERUN_THIS_ITERATION",
+  "prior_real_renewal": {
+    "invocation": "45d9f6805c634cf4a24e3f2f5db00de3",
+    "operation": "scheduled-1796250690-b9d3213c2f27ce49",
+    "result": "COMMITTED_CLEANED",
+    "topology": "OWNER",
+    "autonomous": false
+  },
+  "candidate_source": "ee8c2baa47796f7b90ef196db42ad2ebc45649f1",
+  "source_files": {
+    "scripts/server_control_ssh.py": "552fbdfeb5ef199c700fb854d59981fcda20c3be80605a787c75df303e050149",
+    "scripts/server_control_stream.py": "b9b8ed5d97f69d441bbb0a0896278795485f302eb4c969de2b1cef3f99f33638"
+  },
+  "relay": {
+    "status": "CONTRACT_ONLY",
+    "address": null,
+    "access": null,
+    "required_input": "Explicit authorized always-on server address, existing access and trusted host pin",
+    "contract": "docs/operators/mesh-service-relay-contract.md",
+    "handoff_sent": false
+  },
+  "ci": {
+    "id": 46989433556,
+    "name": "phase0",
+    "head_sha": "96344c5181baa8ba8096c563fdbe7a1224ba72ae",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/Joker20380/family_connect/actions/runs/46989433556"
+  },
+  "ru_journal_read": {
+    "exit": 124,
+    "bytes": 0,
+    "result": "RETAINED_TIMEOUT",
+    "fallback": "BOUNDED_EXISTING_AUTH_LOG_READ_ONLY"
+  },
+  "evidence": [
+    {
+      "path": "mesh-autonomous-20261202/reverse-after-loss.private.json",
+      "bytes": 3484,
+      "sha256": "44a5c927585050f7a02112ea2b405b0573507ca5c0cf0e336d14f2275c19345c"
+    },
+    {
+      "path": "mesh-autonomous-20261202/reverse-root-3.private.json",
+      "bytes": 3761,
+      "sha256": "08758a6f484439b4850aa47bedfeddb296db63dac86d9b061e38b7a2309b6095"
+    },
+    {
+      "path": "mesh-autonomous-20261202/reverse-load-1.private.json",
+      "bytes": 2599,
+      "sha256": "20ce471ade83b78502e76d8f8a506230751c3e54b7d891b88b1e99503858e45b"
+    },
+    {
+      "path": "mesh-autonomous-20261202/NL1-physical-loss2-intent.private.json",
+      "bytes": 536,
+      "sha256": "7ce197173d516772bf76385d9c4cb7dce05af30bf56db8e234bee3e5dd3a5062"
+    },
+    {
+      "path": "mesh-autonomous-20261202/NL1-physical-loss2-resumed.private.json",
+      "bytes": 51,
+      "sha256": "c61c9ebba2afdafc558e43878f94559e805ae380436ba80880b4a8a497dee82c"
+    },
+    {
+      "path": "mesh-autonomous-20261202/RU-physical-loss2-refusal.private.json",
+      "bytes": 1103,
+      "sha256": "6abe2b4afd1b3d623896f0842187edd1e0877e803467367cc4320cffdbbe3258"
+    },
+    {
+      "path": "mesh-autonomous-20261202/NL1-after-loss-unit.private.json",
+      "bytes": 278,
+      "sha256": "b104be78f5015fc672ba5213146d54aff2855eafef58ce0b3970e0f91c54d6dd"
+    },
+    {
+      "path": "mesh-autonomous-20261202/NL2-after-loss-unit.private.json",
+      "bytes": 280,
+      "sha256": "1a7db4d7578edd835cb18f1a2dd2ef64c2762e73ab92beb73e212a0fdc6be405"
+    },
+    {
+      "path": "mesh-autonomous-20261202/NL1-post-loss-diagnostics.private.json",
+      "bytes": 7368,
+      "sha256": "87d89cb478fa468fe1f19cbab41aa525a5e38951202a0e7c045d744bab7155f2"
+    },
+    {
+      "path": "mesh-autonomous-20261202/NL2-post-loss-diagnostics.private.json",
+      "bytes": 4133,
+      "sha256": "cb4712c6e4630128ae52e4a1d2f2de56acfdb210ff2ba551a969673de3dfa6b0"
+    },
+    {
+      "path": "mesh-autonomous-20261202/RU-liveness-listeners.private.json",
+      "bytes": 3065,
+      "sha256": "ff1e2506335a315459f50c3d45e5c19c1d1d8b7cbcab9b518e9cc915e60c74be"
+    },
+    {
+      "path": "mesh-autonomous-20261202/RU-reverse-listener-qualification.private.json",
+      "bytes": 4026,
+      "sha256": "2014e74f9d4e24173576abe4b105713d8fd36f641e07d39cd908c65b1c2260d2"
+    },
+    {
+      "path": "mesh-autonomous-20261202/RU-stale-transport-retirement.private.json",
+      "bytes": 113,
+      "sha256": "42ae13cff1ee4e8821e8e72565842b420dd72293500f88d27df10b5c76272cd5"
+    },
+    {
+      "path": "mesh-autonomous-20261202/RU-server-liveness-install.private.json",
+      "bytes": 218,
+      "sha256": "e23e5aa694549e02f68860cc3747a3c8cdacc23eddbaf3598defffc7b739c479"
+    },
+    {
+      "path": "mesh-autonomous-20261202/NL1-directory-mode-correction.private.json",
+      "bytes": 357,
+      "sha256": "ac5b8e1c5adb39d8a26b24dd985f4d1e41f59722d4166051bd7904ea22a5355c"
+    },
+    {
+      "path": "mesh-autonomous-20261202/NL2-directory-mode-correction.private.json",
+      "bytes": 356,
+      "sha256": "d3fadbc09a7779e939cc8af06578ade666ac428f4ebb88f21cd82647b9295800"
+    },
+    {
+      "path": "mesh-autonomous-20261202/RU-key-option-correction.private.json",
+      "bytes": 553,
+      "sha256": "d8af258d5dcede1e42a0beca1196e899e41eaa88c14d0a46c20d816d457b54d9"
+    },
+    {
+      "path": "mesh-autonomous-20261202/NL1-candidate-retired.private.json",
+      "bytes": 1103,
+      "sha256": "5db0226f1108a02d94a70c3611f4a80bfd0fdc2f1221080b651adb4c9971976d"
+    },
+    {
+      "path": "mesh-autonomous-20261202/NL2-candidate-retired.private.json",
+      "bytes": 748,
+      "sha256": "58caaa59adbe76f4ff662f60e62ef55892bb185f694f78d42f251e64d320c68d"
+    },
+    {
+      "path": "mesh-autonomous-20261202/RU-candidate-retired.private.json",
+      "bytes": 1455,
+      "sha256": "8847ef896f7cb8a2246c3f15c8e887872eadc68af2d922d1e37195be1a8c1481"
+    },
+    {
+      "path": "mesh-reverse-boundary-20261202/NL1-current-state.private.json",
+      "bytes": 82194,
+      "sha256": "18b4dcc23bd58739c66da253d83f5603fb800871956701c1e652d8f5dbe31da9"
+    },
+    {
+      "path": "mesh-reverse-boundary-20261202/NL1-historical-tunnel-journal.private.json",
+      "bytes": 782746,
+      "sha256": "0cfba9269442eaf31109fb4ad35699b18d16a7fd46d41384e270bedfbc2f6182"
+    },
+    {
+      "path": "mesh-reverse-boundary-20261202/NL2-current-state.private.json",
+      "bytes": 47854,
+      "sha256": "5d29a45cdc020ab5384ba206f3bd4789e38a2b3e74e1e0a210ab83e9b98f252a"
+    },
+    {
+      "path": "mesh-reverse-boundary-20261202/NL2-historical-tunnel-journal.private.json",
+      "bytes": 634216,
+      "sha256": "2da76e32a22eeaa3fd059a082d017e733dc2650a361c5028c74d7b920ddecce8"
+    },
+    {
+      "path": "mesh-reverse-boundary-20261202/RU-current-control.private.json",
+      "bytes": 49043,
+      "sha256": "da7561af3bd600ca102d2fd2c00f90b2193c49718f33c2ce55bf9a1907f39269"
+    },
+    {
+      "path": "mesh-reverse-boundary-20261202/RU-current-state.private.json",
+      "bytes": 84615,
+      "sha256": "a4237489d5c2d958799eaa7b2bf7ff676994d24ee0f6d69b79bbc9b774a52998"
+    },
+    {
+      "path": "mesh-reverse-boundary-20261202/RU-historical-dedicated-auth.private.json",
+      "bytes": 15691,
+      "sha256": "9bbdba70be9d69fdb570f7570278e6bc592760272fe963bca629b81fd7fe7de6"
+    },
+    {
+      "path": "mesh-reverse-boundary-20261202/RU-historical-tunnel-journal.private.json",
+      "bytes": 375,
+      "sha256": "cff5f26077a5a3aa477c7fe0e7c2ec1143234fafc746ef80955f6562dbfe2a7d"
+    },
+    {
+      "path": "mesh-reverse-boundary-20261202/public-load-current.private.json",
+      "bytes": 1146,
+      "sha256": "600fcee966aaa6b83edff24bc2bb2f24deabbdc053e7faab472db25f99a6a7ef"
+    },
+    {
+      "path": "mesh-reverse-boundary-20261202/OWNER-current-forward.private.txt",
+      "bytes": 894,
+      "sha256": "b9aff2b03613d35352764e3bad3e732c545436be6982325f2a97bb2423849bc9"
+    },
+    {
+      "path": "mesh-reverse-boundary-20261202/ci-96344c51-final.json",
+      "bytes": 238,
+      "sha256": "ae0c4c1e6b3528d6c2ae2b17be409490b1d2bd867b51dd400a1c9742aadcb258"
+    }
+  ],
+  "ci_completed_evidence": {
+    "path": "mesh-reverse-boundary-20261202/ci-96344c51-completed.json",
+    "sha256": "38c238fb1771ec46ff79a2cf34cd4cd7b5fce50e8f255fc45c9a9670dcf2476b",
+    "observed_at": "2026-12-02T23:17:03.921622+00:00"
+  },
+  "preserved": {
+    "main": true,
+    "support75": true,
+    "historical_failures_and_unknown": true
+  }
+}

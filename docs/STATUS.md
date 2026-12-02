@@ -1,5 +1,23 @@
 # Текущее состояние / Current state
 
+**23:03UTC readback /3December Brussels — OWNER still required; exact reverse refusal localized.**
+Both gateways/HTTP, valid directories, floor27495 and02:32:13UTC leaf/CRL remain intact; all3 nodes
+unowned, the accepted scheduled operation COMMITTED/CLEANED. No production changes or operation replay.
+Historical invocation-bound logs prove: NL1's deliberate pause freed40212, then automatic reconnect
+failed at TCP connect; NL2's established stream timed out, followed by TCP failures and one short-lived
+reauthentication, not sustained recovery. Earlier corrected local startup/auth/listener refusals are
+separate. No unchanged reverse-candidate retry. OWNER forwarding remains active, Restart=no, stop
+03:59:59UTC; route/grants expire04:00UTC3December. A disconnect needs explicit bounded recovery.
+**One NEXT:** supply the authorized always-on service server's address, existing access and trusted
+host pin, then qualify the [concrete relay contract](operators/mesh-service-relay-contract.md) before
+switching consumers. No suitable server is implicitly selected. [Exact diagnostic report/receipt](releases/2026-12-03-mesh-reverse-boundary.md)
+and the unsent network handoff preserve all original failures/UNKNOWN. Full application/HA and
+support75 READY/not-delivered stay queued; main and accepted results unchanged.
+Follow-up23:14 public load is fresh on both NL;23:16 OWNER unit remains active. Existing phase0
+46989433556 at96344c51 finishes PASS (tests/failover), with unchanged runtime/test inputs.
+
+### Prior22:49UTC acceptance — preserved scope
+
 **22:49UTC — both NL full user paths PASS; real natural renewal PASS through OWNER only.**
 Scheduled invocation `45d9f6805c634cf4a24e3f2f5db00de3` / operation
 `scheduled-1796250690-b9d3213c2f27ce49` completes COMMITTED22:32:56UTC without manual intervention.
