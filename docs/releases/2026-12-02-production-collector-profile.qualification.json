@@ -1,0 +1,74 @@
+{
+  "alias_translation_consumed": true,
+  "cold_boot": false,
+  "complete_sha256": "21303940c28cf1e28878437917c0680cb026716803c1fd5cb353788c04f5bd78",
+  "completed_repeat_new_controller": true,
+  "cursor_after": 2,
+  "cursor_before": 1,
+  "duplicate_signal_generation_authority_open_business_effect": false,
+  "evidence": {
+    "capacity_sha256": "6124430e9dda07a9fa1977d8aa64f624f08ce905e5940efd29ecb092d69f72f2",
+    "failed_4f2_archive_sha256": "30170ea0bff520afe6b2eb7fdab4c2936c2e9bab506910bad82b535d3195f6e4",
+    "independent_audit_summary_sha256": "519c32e9d188f7865dd6aca5347c85681549b4283d55724ba74e00c2bd59abf5",
+    "private_root": "/mnt/data/fc-lab-storage-20261129/results/production-collector-profile-20261202",
+    "qualified_archive_sha256": "f2bb7c27961c2a8409b2e05aa9dc3596d56b6085702a06ead2dc7b9b3887bcc3",
+    "supplementary_archive_sha256": "c89834230cddfd3e1de777ed83a87572ee92e22f999e27eedd95e19d2ac3c851"
+  },
+  "final_jobs": 2,
+  "full_application": false,
+  "generation": 2,
+  "historical_markers": 2,
+  "local_components": {
+    "passed": 202,
+    "skipped": 0,
+    "xml_sha256": "d11b3e84631ba2cb1fe4b1e1559e220563b79ecae3587ed3e1ee6d0213e28ef0"
+  },
+  "mandatory_gate": "MANDATORY_BOUND_NO_ENVIRONMENT",
+  "manifest_sha256": "995736f5454cff6465511fa4bd9eb73a61eb128ce5ddbedcb29327ecd284aae8",
+  "missing_markers": 0,
+  "negative_cases": [
+    "changed-alias",
+    "changed-dropin",
+    "channel",
+    "expiry",
+    "foreign-dropin",
+    "generation",
+    "loaded-disk-mismatch",
+    "missing-alias",
+    "output-binding",
+    "python-binding",
+    "reader-group",
+    "source-binding"
+  ],
+  "ordinary_boot": false,
+  "original_jobs": 1,
+  "original_payload_expiry_identity_floors_preserved": true,
+  "plan_sha256": "c865b2f6556bafbbeaa44a55a7d20e84b2579190e916acf2f539e690ff7577cf",
+  "prepared_markers": 9,
+  "production_delivery": false,
+  "production_recovery": false,
+  "profile": "owner-production-collectors-20261202-v1",
+  "reader_access": {
+    "directory": "root:9790750",
+    "outputs": "root:9790640",
+    "supplementary_gid": 979,
+    "support_gid": 980,
+    "support_uid": 997
+  },
+  "real_recipient_delivery": false,
+  "result": "ROOT_EXACT_PRODUCTION_PROFILE_SUPPORT_ONLY_ACCEPTED",
+  "root_operation": "/root/production-profile-operation5/recovery",
+  "sandbox": {
+    "ProtectHome": true,
+    "ProtectSystem": "strict",
+    "ReadWritePaths": "/var/lib/fc-support-bindings",
+    "TimeoutStartSec": {
+      "bindings": 20,
+      "notifications": 25
+    }
+  },
+  "schema": "fc-support-production-profile-qualification-v1",
+  "source": "75cbad43e46ddf2535b51c6db02f875b9540b5c8",
+  "source_driven_automatic_successor_cycles": true,
+  "terminal_unlink_exercised": false
+}

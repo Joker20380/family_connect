@@ -1,30 +1,212 @@
 # OWNER/NL1 support-only recovery packet — after7bcf839f
 
-## Production-profile successor checkpoint — NOT READY
+## Production-shaped successor75cbad43 — root qualified, final CI pending
 
-The owner-selected continuation now has an explicit source-bound production profile
-`owner-production-collectors-20261202-v1`, separate from the cf9 laboratory profile below.
-[Exact bytes, modes, deadlines, proposed execution delta and evidence](../releases/2026-12-02-recovery-settlement.md#production-profile-successor--source-checkpoint-not-root-acceptance).
-197 components pass; actual root/HMAC successor recovery and changed-source CI are not qualified.
-The only planned fragment edit is ExecStart on the two collectors. Timers,94-byte HMAC drop-ins,
-aliases, UIDs, deadlines and hardening stay unchanged. No production changes have been performed.
+This is the concrete successor packet, not instructions to execute it during this engineering turn.
+Source `75cbad43e46ddf2535b51c6db02f875b9540b5c8`, explicit profile
+`owner-production-collectors-20261202-v1`,202 components and a NEW isolated root b7 operation pass.
+Real automatic successor cycles consume generation2 aliases, advance cursor/jobs1→2, and pass
+new-controller completed repeat. Twelve refusals run inside the actual service sandbox.
+[Qualification and limitations](../releases/2026-12-02-recovery-settlement.md),
+[source/closure manifest](../releases/2026-12-02-production-collector-profile.manifest.json),
+[root receipt](../releases/2026-12-02-production-collector-profile.qualification.json).
 
-Proposed source: `/opt/family-connect-support/ha02-recovery-production-20261202`.
-Configuration: `/etc/family-connect-support-bindings/recovery-publications-20261202.json`.
-Registry/staging/witness: `/var/lib/fc-support-bindings/recovery-publications-20261202` (root0700).
-Do not use the historical `/root` journal placement under ProtectHome/ProtectSystem=strict.
-Current production NeedDaemonReload=yes is an independent pre-stop refusal, not permission to reload.
-Full closure, installed-byte/access/resource/management checks and executable final preparation
-commands must be bound after qualification; cf9 manifest must not be relabelled as this candidate.
+Three separate states:
+1. **Specific production-decision packet: final Linux CI pending**; root/profile/closure qualified.
+2. **Permission to stop support after separately authorized delivery and all checks: NOT_RUN**.
+3. **Production support recovery performed: NOT_RUN**.
 
-1. Ready for the specific production execution decision: **NOT READY**, pending new root qualification/CI/closure.
-2. Stop permitted after separately authorized delivery and independent checks: **NOT_RUN**.
-3. Production support recovery actually completed: **NOT_RUN**.
+Future delivery receipts are not required to review this packet. They are required before stop.
+Current operational refusals include production NeedDaemonReload=yes and failing RU→NL management/
+load channels during the due MESH renewal. They are not bypassed by laboratory acceptance.
+No production delivery, daemon-reload, stop/restart, authority or generation change occurred here.
 
-Future delivery receipts are not demanded to prepare a ready packet; the current missing item is
-engineering qualification. No production delivery/stop/restart/authority transfer in this iteration.
+### Immutable payload and preserved profile
 
-## Current cf9 candidate — root accepted, exact production profile refuses
+- Archive `support-source-75cbad43.tar.gz`: SHA256
+  `ef78e52e16a3a34c37dadef7512727bf7c970336aa222d1b9d9adcd6625c5586`.
+- Closure manifest SHA256 `995736f5454cff6465511fa4bd9eb73a61eb128ce5ddbedcb29327ecd284aae8`.
+  The separate cf9 contents receipt remains unchanged. This manifest is not a production installed receipt.
+- Private staging/evidence root:
+  `/mnt/data/fc-lab-storage-20261129/results/production-collector-profile-20261202`.
+  Proposed config `production-publications-75.proposed.private.json`, SHA256
+  `ec9a918bd5fd7ca76dae0b838f71dde4c9329569a3790d17c7f6a0b7b7ca924f`, binds the read-only observed
+  production keys/host pins/alias digest and accepted predecessor5eb719fb…; contains no key bytes.
+  Do not substitute the synthetic laboratory config, credentials, aliases, data or identities.
+- OWNER source: `/opt/family-connect-support/ha02-recovery-production-20261202`;
+  NL1 source: `/opt/apps/family_connect/state-ha02/tools-recovery-75cbad43`.
+  Source files root:root0644, directories0755. Private JSON0600; preserve service-owned modes.
+- Existing interpreter resolves to `/usr/bin/python3.14`, SHA256
+  `52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41`.
+  Keep `/opt/family-connect-support/venv`, accepted archive621009b8, original192 plan and effective
+  mandatory b7 baseline. Never unpack qualification runtime/baselines tarballs over production.
+  Production dependency map1083 files is pinned separately in the closure; no pip/OS upgrade.
+
+Only **ExecStart** changes in `family-connect-support-bindings.service` and
+`family-connect-subscription-notifications.service`, rendered by the pinned
+`control_ha_support_profile.render`. It becomes the existing venv Python with `-I -B -c`, explicit
+`sys.path[:0]=[BASELINE,SOURCE]`, journal main, exact `--configuration` and bindings/notifications kind.
+Import origins must independently resolve to the delivered candidate for the journal/profile/recovery,
+and the accepted baseline for the native collector; do not rely on an environment PYTHONPATH.
+
+Preserve both timer bytes: bindings OnBoot15/OnUnitActive30; notifications OnBoot25/OnUnitInactive30.
+Preserve both exact94-byte hmac-generation.conf files/root0644 under root0700 directories,
+aliases997:9800600, generation2/current channel contract, root collector identity, working directory,
+source.env,20s/25s start deadlines,90s stop deadline, output mappings/null-journal settings and all
+hardening. No generic drop-in allowance. Registry/staging/witness is exclusively
+`/var/lib/fc-support-bindings/recovery-publications-20261202` (root:root0700), inside the existing
+ReadWritePaths. Parent remains root:9790750 and outputs root:9790640; support997:980 retains
+SupplementaryGroups=fc-support-read/GID979. Do not widen writable paths or use `/root` for the journal.
+
+### Authorized delivery preparation — future only
+
+First verify an independent pinned management path to OWNER and NL1, checked prestate and rollback.
+Retain exact current fragments/drop-ins, modes, loaded state, enablement/timer state, old capsule,
+control receipts and data. A separately approved delivery may briefly pause only these two producer
+timers while staging; it must not restart the support/mailbox worker to manufacture recovery state.
+Deliver the two full source capsules, root0700 empty journal directory, private proposed config, and
+new endpoint/channel below. Atomically replace only the two service fragments using the renderer;
+preserve timers/HMAC. Resolve daemon-reload only in that authorized window and independently check
+NeedDaemonReload=no, exact loaded argv/fragment/drop-in order/bytes and effective limits. Restore
+the original timer enablement and require genuine automatic publications from both30s semantics.
+
+Proposed NL1 endpoint: `/opt/apps/family_connect/state-ha02/legacy-recovery-75cbad43/endpoint.json`;
+OWNER channel: `/opt/family-connect-support/recovery-endpoint-75cbad43.json`.
+Construct schema `fc-legacy-mailbox-v1` with `initial` and its SHA from the frozen accepted remote
+control `/opt/apps/family_connect/state-ha02/forward-support-20261127-panel01/control.json`;
+use new namespace `legacy-75cbad43e46ddf2535b51c6db02f875b`. `sources` includes the delivered
+legacy endpoint, rollover and every `rollover.SOURCES` file; hash after full archive verification.
+`Endpoint(endpoint_path)` must validate locally on NL1. Copy the accepted OWNER mailbox channel,
+preserving host, interpreter, local_uid, SSH key and known_hosts; replace only entry/plan with the
+new delivered endpoint/config paths. Do not edit the existing remote control, ticket or consumed record.
+Endpoint construction/delivery receipts are a future verification gate, not evidence already claimed.
+The accepted channel is root@185.10.158.212 with local_uid1000; preserve that credential-custody
+boundary, not the synthetic root-only loopback channel used in the stand.
+
+Before executing candidate code, an independent reader must compare every source member against
+the pinned archive, root ownership and0644/0755 modes on both hosts. Verify current production
+dependencies against the1083-file private manifest and the executable hash above. A minimal
+source check on OWNER, with the verified archive retained at the stated root-only staging path:
+
+```sh
+ARCHIVE=/root/fc-recovery-75cbad43/support-source-75cbad43.tar.gz
+printf '%s  %s\n' ef78e52e16a3a34c37dadef7512727bf7c970336aa222d1b9d9adcd6625c5586 "$ARCHIVE" | sha256sum -c -
+/usr/bin/python3.14 -I -B - "$ARCHIVE" /opt/family-connect-support/ha02-recovery-production-20261202 <<'PY'
+import hashlib, os, stat, sys, tarfile
+from pathlib import Path
+root = Path(sys.argv[2])
+with tarfile.open(sys.argv[1]) as archive:
+    for member in archive.getmembers():
+        path = root/member.name
+        assert not path.is_symlink() and '..' not in Path(member.name).parts
+        info = path.lstat()
+        assert (info.st_uid, info.st_gid) == (0, 0)
+        if member.isfile():
+            assert stat.S_ISREG(info.st_mode) and stat.S_IMODE(info.st_mode) == 0o644
+            assert path.read_bytes() == archive.extractfile(member).read()
+        elif member.isdir():
+            assert stat.S_ISDIR(info.st_mode) and stat.S_IMODE(info.st_mode) == 0o755
+        else:
+            raise ValueError('UNREVIEWED_ARCHIVE_MEMBER')
+print('INDEPENDENT_SOURCE_BYTES_AND_MODES_PASS')
+PY
+```
+
+Run the same archive comparison on NL1 against its exact source destination. Check source ancestry
+for symlinks/writable parents, actual service UID/GID/supplementary groups and no foreign controller.
+Use `runuser` under actual service accounts for source/entry readability and installed IPC access;
+the actual collector unit must prove registry/staging/witness writes under its preserved sandbox.
+Root outside systemd is not sandbox acceptance. Record fresh per-filesystem space/quota, available
+memory, live cgroups and retained source/store/journal growth budgets. Keep the existing1GiB disk/
+256MiB memory remote refusal floors, resource limits and a working independent management route.
+Neither the small laboratory disk cap nor a desktop free-space total is a production budget.
+
+```sh
+systemctl show family-connect-support.service family-connect-support-bindings.service family-connect-subscription-notifications.service -p Id -p User -p Group -p SupplementaryGroups -p MainPID -p MemoryMax -p MemoryCurrent -p CPUQuotaPerSecUSec -p ReadWritePaths -p NeedDaemonReload
+id fc-support
+stat -c '%u:%g %a %n' /var/lib/fc-support-bindings /var/lib/fc-support-bindings/current.json /var/lib/fc-support-bindings/subscriptions.json
+runuser -u fc-support -- test -r /opt/family-connect-support/ha02-recovery-production-20261202/scripts/control_ha_support_recovery.py
+runuser -u fc-support -- test -r /var/lib/fc-support-bindings/current.json
+findmnt -T /var/lib/family-connect-support
+df -B1 /opt/family-connect-support /var/lib/family-connect-support /var/lib/fc-support-bindings
+grep -E 'MemAvailable|SwapFree' /proc/meminfo
+```
+
+On NL1 independently inspect `family-connect-mailbox.service`, its actual996:982 process credentials,
+source/entry readability under fc-mailbox, resource/space/quota budget, and the unchanged strict
+management pins. Treat missing accounts/properties, failed runuser access or stale samples as refusal.
+Swap is not an available-RAM budget. These checks do not authorize a service start or limit change.
+
+### Read-only preparation and preflight — future delivered candidate
+
+Do not precreate RECOVERY, SUCCESSOR or participant. Every command uses a new controller process.
+The following variables also apply to the separately approved stop/apply block.
+
+```sh
+TOOLS=/opt/family-connect-support/ha02-recovery-production-20261202
+PREVIOUS=/opt/family-connect-support/ha02-forward-20261127-panel01
+RECOVERY=/opt/family-connect-support/ha02-recovery-required-75cbad43
+SUCCESSOR=/opt/family-connect-support/ha02-forward-recovery-75cbad43
+PUBLICATIONS=/etc/family-connect-support-bindings/recovery-publications-20261202.json
+PY=/opt/family-connect-support/venv/bin/python
+cd "$TOOLS"
+"$PY" -I -B -c 'import sys; sys.path[:0]=["/opt/family-connect-support/app","/opt/family-connect-support/ha02-recovery-production-20261202"]; from scripts.control_ha_support_publications import Journal; journal=Journal(sys.argv[1]); journal.validate(); print(journal.digest)' "$PUBLICATIONS"
+"$PY" -B -m scripts.control_ha_support_recovery prepare --root "$RECOVERY" \
+  --previous "$PREVIOUS" --channel "$PREVIOUS/mailbox-channel.json" \
+  --endpoint /opt/family-connect-support/recovery-endpoint-75cbad43.json \
+  --successor "$SUCCESSOR" --participant /var/lib/family-connect-support/ha02-forward-recovery-75cbad43 \
+  --collector-baseline owner-collectors-b7f4cbd2 --collector-publications "$PUBLICATIONS"
+"$PY" -B -m scripts.control_ha_support_recovery preflight --root "$RECOVERY"
+```
+
+Expected RECOVERY_REQUIRED includes genuine changed process/challenge, retained durable identity/
+generation/floors, CLOSED unconsumed/drained remote state and original normal observer refusal.
+Unexpected accepted/open state is **not** permission to restart a mailbox and force this workflow.
+Any missing source/alias/loaded/management/capacity/history evidence blocks the support stop.
+
+### Separately approved bounded support interruption — NOT executed
+
+```sh
+"$PY" -B -m scripts.control_ha_support_recovery stop --root "$RECOVERY"
+"$PY" -B -m scripts.control_ha_support_recovery apply --root "$RECOVERY"
+"$PY" -B -m scripts.control_ha_support_recovery observe --root "$RECOVERY"
+"$PY" -B -m scripts.control_ha_support_observe --root "$SUCCESSOR" \
+  --mailbox-channel "$SUCCESSOR/mailbox-channel.json" --collector-baseline owner-collectors-b7f4cbd2
+```
+
+Retain original stop intent/companion readiness and CLEAN_UNIT_EXIT. Require reclosure, drain,
+rollover, one process-bound authority/Resume and authenticated/semantic observation. Then record
+post-open invocation IDs, wait at most80s for both actual automatic successor services to complete
+successfully within20s/25s, and correlate each InvocationID to a completed journal witness. Require
+another automatic pair and source-driven semantic verification; producer success before stop is
+not enough. Do not send a test message to a real recipient or synthesize a production payment.
+Use independently observed legitimate source events when assessing any cursor/job change.
+
+After `complete.json` exists and independent observation passes, repeat `recovery apply` in another
+controller. Hash complete/stop/authority/history before and after; verify unchanged remote ticket/
+consumed/generation. Re-run semantic observation. Only journal-witnessed automatic business progress
+is allowed; repeat must not signal, roll generation, reopen authority or duplicate jobs/messages.
+
+```sh
+"$PY" -B -m scripts.control_ha_support_recovery apply --root "$RECOVERY"
+"$PY" -B -m scripts.control_ha_support_recovery observe --root "$RECOVERY"
+```
+
+### Failure and lost-response handling
+
+Keep original refusal/receipt bytes. Pre-stop refusal means no SIGTERM. Stop response loss requires
+readback of exact intent, process/start/boot identity, clean unit/UID census and scoped settlement;
+never send SIGTERM again merely because an answer was lost. After rollover/authority/open, preserve
+forward-only state: never restore an old DB, copy an old authority or start the old writer.
+Transport ambiguity remains UNKNOWN unless exact durable readback reconciles it under the existing
+contract. `INITIAL_CONTROLLER_BUSY` permits a separate bounded read-only observation after a new
+automatic witness; it does not permit broad retries or editing a failed operation. Semantic refusal
+is not automatically a transient busy condition. Original4f2 failed operation was not replayed.
+Before authority effects, a reviewed delivery rollback restores saved unit/config bytes and original
+timer states without changing the support process. After effects, retain the forward-recovery state
+and independent management path; use a separately reviewed recovery plan, not old-writer rollback.
+
+## Historical cf9 candidate — root accepted, exact production profile refuses
 
 **Decision packet: NOT READY for production execution approval.** Root support-only recovery,
 journal-backed semantic observation, automatic successor cursor/jobs1→2 and completed repeat pass

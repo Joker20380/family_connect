@@ -1,0 +1,154 @@
+{
+  "application_qualified": false,
+  "original_cf9_contents_receipt_unchanged": "cedf4ce70812c39fd3f7d170aed87ad33dea076b7abfbb5d1ff4eb49abe68b08",
+  "packages": {
+    "baselines.tar": {
+      "bytes": 184320,
+      "production_delivery": false,
+      "sha256": "4afd32868a29eb8f2b309bfef9f02f8b3dbfd99563b9c08a5846c8de78db7a62"
+    },
+    "support-runtime.tar": {
+      "bytes": 37642240,
+      "production_delivery": false,
+      "sha256": "47c289cc03f328ac38c8cb3154b8c7367016f953d8f632b094ca45bb7bcc7a18"
+    },
+    "support-source-75cbad43.tar.gz": {
+      "bytes": 19235365,
+      "production_delivery": true,
+      "sha256": "ef78e52e16a3a34c37dadef7512727bf7c970336aa222d1b9d9adcd6625c5586"
+    }
+  },
+  "paths": {
+    "configuration": "/etc/family-connect-support-bindings/recovery-publications-20261202.json",
+    "registry": "/var/lib/fc-support-bindings/recovery-publications-20261202",
+    "source": "/opt/family-connect-support/ha02-recovery-production-20261202"
+  },
+  "production_dependencies": {
+    "files": 1083,
+    "installed_preserved": true,
+    "manifest_path": "/mnt/data/fc-lab-storage-20261129/results/production-collector-profile-20261202/production-dependencies.private.json",
+    "manifest_sha256": "178335793262d089cbf579e6304639864cfce8192d2e346afbe962843cf7fd99",
+    "path": "/opt/family-connect-support/venv/lib/python3.14/site-packages"
+  },
+  "production_installed": false,
+  "production_predecessor": {
+    "files": {
+      "accepted.json": {
+        "gid": 0,
+        "mode": "0o600",
+        "sha256": "22ecf3da4ec96248f7a1170767ccbdbbfe5e721d68bab97dddbd91d48db162d6",
+        "uid": 0
+      },
+      "handoff-open.json": {
+        "gid": 0,
+        "mode": "0o600",
+        "sha256": "c74698874221ddebcc03e6f1061ae87a025f7b0a42bfbd0cffbac275632d78c6",
+        "uid": 0
+      },
+      "mailbox-channel.json": {
+        "gid": 0,
+        "mode": "0o600",
+        "sha256": "db6f6e2a573c68289251b38ca0493d8b2013aef342bdd7ce9c1947215dbe4fc0",
+        "uid": 0
+      },
+      "plan.json": {
+        "gid": 0,
+        "mode": "0o600",
+        "sha256": "5eb719fb02428ca0198e53e9d2777837920f66894ea8099cc333c1b99b7b50db",
+        "uid": 0
+      }
+    },
+    "interpreter": "/usr/bin/python3.14",
+    "interpreter_sha256": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41",
+    "path": "/opt/family-connect-support/ha02-forward-20261127-panel01",
+    "plan_sha256": "5eb719fb02428ca0198e53e9d2777837920f66894ea8099cc333c1b99b7b50db"
+  },
+  "profile": "owner-production-collectors-20261202-v1",
+  "proposed_configuration": {
+    "path": "/mnt/data/fc-lab-storage-20261129/results/production-collector-profile-20261202/production-publications-75.proposed.private.json",
+    "sha256": "ec9a918bd5fd7ca76dae0b838f71dde4c9329569a3790d17c7f6a0b7b7ca924f"
+  },
+  "root_qualification": {
+    "complete_sha256": "21303940c28cf1e28878437917c0680cb026716803c1fd5cb353788c04f5bd78",
+    "derived_bytecode_files": 91,
+    "derived_bytecode_verified_by_compilation": true,
+    "plan_sha256": "c865b2f6556bafbbeaa44a55a7d20e84b2579190e916acf2f539e690ff7577cf",
+    "runtime_files": 1432,
+    "runtime_files_sha256": "86ef13427943834fcb38bd36081ad6e28ee64f510418904d1c0461924a9be54b",
+    "source_files_sha256": "374f46a4d2e623c2629fee36655a0f286d515c78a24fc5687771846d540efbad",
+    "summary_sha256": "519c32e9d188f7865dd6aca5347c85681549b4283d55724ba74e00c2bd59abf5"
+  },
+  "schema": "fc-support-production-profile-closure-v1",
+  "scope": "support-only source successor; no production delivery or recovery",
+  "source": "75cbad43e46ddf2535b51c6db02f875b9540b5c8",
+  "source_file_count": 4645,
+  "source_files_mode": "root:root0644; directories root:root0755",
+  "source_files_sha256": "374f46a4d2e623c2629fee36655a0f286d515c78a24fc5687771846d540efbad",
+  "sources": {
+    "control/application_installed_arm.py": "9c440185f0e7d2d715c6c5b69fec8937180597fe1690a25ef90fb33f3e45a092",
+    "control/application_legacy_notifications.py": "8cacefd482ab26c3abcf89dc909321c7f774c289f8d29caca5ef05b7566aa200",
+    "control/docker_boot.py": "f4ecda343df69d9875f6ac64953649fc00136e7fa8f83babaca3d35eb15b2b0e",
+    "control/docker_cold.py": "b98db7fca6c16c7ed4ecd224e2a4da165aaa536307b51107c2caa4ec2002a050",
+    "control/friends/pseudonyms.py": "ada9defd475c676e2f27398060ecbbe493a264b030385ae5ef83182b136ab6e9",
+    "control/publisher_deadline.py": "6075ae635ade8a4529cb871ee188bc23c4dbaa8b57c9363b49d54634db3a44f5",
+    "deploy/support-chat/family-connect-subscription-notifications.service": "be933a37a1ed37e9a2bc21ccfa213b9459a84493e339f3ae029ac109724b7a1b",
+    "deploy/support-chat/family-connect-subscription-notifications.timer": "c6a6a36b170d3186cdfbf2b47a555c7874493707c7a60c036dfdddbdf48e4192",
+    "deploy/support-chat/family-connect-support-bindings.service": "ad81ae4b7abd5d871e90d46a65fd6567d737e4d18062883f2512579ae7889154",
+    "deploy/support-chat/family-connect-support-bindings.timer": "70672dedc6f109c427e2ae70bad4cb9b43b28fead41330bae59ec7f0d090356f",
+    "deploy/support-chat/support-capture-v1.json": "e29c13c87cc3fba7cd05c44c4008e7c594bf60ebe4848b8dbf291079dbf76aa3",
+    "deploy/support-chat/support-capture-v2.json": "979afbecedfada559231cc80d49daf5338415678e98013333afda9d246b80b54",
+    "provisioning/support_runtime.py": "5e0c455ae22752f19191980aab2d048f51b90854e6cc2141cae6e372ef3d5cf3",
+    "scripts/control_ha_handoff.py": "a0b697be07c9deaa89a57451d15e3c998faa45048723be749d1f9259cd09ae76",
+    "scripts/control_ha_initial.py": "52c716b246b2048815a399cfb5bf3e10134b04667a2f767f4bc612128e2b9b29",
+    "scripts/control_ha_initial_admission.py": "b70299d50daa09ff77e39b719414fade955453b3ebdcf41cfb372f0bbe912775",
+    "scripts/control_ha_initial_inputs.py": "3913ed83b4f43085fe618188b85cf3dba333d053cfb0e8acdf354485b28be8d0",
+    "scripts/control_ha_legacy_http.py": "4498f0f82df93cd20c383455dea6c6d20edd91dfdfd79222f3b973f442f0b87e",
+    "scripts/control_ha_legacy_mailbox.py": "b5561474f945dc56e3c874fe885266187fad010a0b7cc2e97c1bb106bd37c76d",
+    "scripts/control_ha_legacy_support.py": "44a2ecce1c55edff7290f836e3886f35738c95658b3b9fd1d98debdf5d153b4a",
+    "scripts/control_ha_mailbox_control.py": "0f8aeec60389e6cf07265e8af840281152e594d433cd25d3432180d67d3212df",
+    "scripts/control_ha_mailbox_fence.py": "6bac997f0cbc21c8ed67fca15a8c7659e3dfdaea1d5c592f6aef7ac845a54c12",
+    "scripts/control_ha_mailbox_generation.py": "67c1fef1a3d1fe18e718001ce04bf04db3d44e26a09f1d56bc8996d43b3ad42d",
+    "scripts/control_ha_mailbox_links.py": "64a3ccd284a070fdef45d61914f5bc73aee01bbd3a88a345cb77856bc097a9c9",
+    "scripts/control_ha_mailbox_rollover.py": "18f0ffcd704cb00845b749b594fd358e0b142fe199400681154ed3e04489e1bd",
+    "scripts/control_ha_mailbox_startup.py": "8184d594bcf0d051585de00eaf9cdad149b4c3b214aaaa78476ca8149d1c94a6",
+    "scripts/control_ha_owner_transition.py": "6d6eb251e13ac8ae48af23e7b86281fe13eed83a429c788ac46079f87a7ae253",
+    "scripts/control_ha_receiver_replace.py": "0d181404201b8d273546b8934c67c9628fb27c29502979f4d04820bc2c8f6590",
+    "scripts/control_ha_support_entry.py": "93311f59204e15b4226c6cfd061ba1034a0dadedf97389c3f8d73c006a7d6c44",
+    "scripts/control_ha_support_exit.py": "274c835c7ff5159fbcf80a624390c3dcf07fd383d993c6858d8fa20d6e0969ff",
+    "scripts/control_ha_support_observe.py": "319ca3579034390277f5912b1f468fdcee9d4191a3b599821585602c300d28e1",
+    "scripts/control_ha_support_profile.py": "fe96d842b46928f08a6491cf1537b5e1438ad29863727fa789730f7f2ce2fa6e",
+    "scripts/control_ha_support_publications.py": "33614fb2ac92239d0e6f5c3f9a32a8e6afcf7249c4a3d1a16612f7c728d4bfe5",
+    "scripts/control_ha_support_quiesce.py": "3d7abc6a27045c1aa1177bda7df8fdaa8cae2a750bc907db48f8a87b1a39322c",
+    "scripts/control_ha_support_recovery.py": "b852f1957c881913dd3cb475a169c0b2cf258153a783454f85223aa7b7636df3",
+    "scripts/control_ha_support_replace.py": "a7174b5cfe2d4869046b4c1077f31ff95ea09af835628f8bf8d0ac484bdf85db",
+    "scripts/control_ha_support_resume.py": "77c21d563e7845a69eebc58b6c6c4f816fba85f2e90f90e227381c3830c6684d",
+    "scripts/control_ha_support_settlement.py": "427240690a9bbb21dbbabda953a376c1dd80a0aa680dd9679fe9a4aa20a54af8",
+    "scripts/control_ha_support_witness.py": "33a02518ecde4aa9b2ba710bc7592c22d140280eb64efa7bd4ab7a0a47a2a6d6"
+  },
+  "units": {
+    "family-connect-subscription-notifications.service": {
+      "gid": 0,
+      "mode": "0o644",
+      "sha256": "34fa66ce7e05f017b107227a5e9f458f9db8d7c485e5e474d117322e8053ed96",
+      "uid": 0
+    },
+    "family-connect-subscription-notifications.timer": {
+      "gid": 0,
+      "mode": "0o644",
+      "sha256": "c6a6a36b170d3186cdfbf2b47a555c7874493707c7a60c036dfdddbdf48e4192",
+      "uid": 0
+    },
+    "family-connect-support-bindings.service": {
+      "gid": 0,
+      "mode": "0o644",
+      "sha256": "e8c7c5281bc8e53b21ae314bdd7d63ebeb72cd8c9489b2bb6c8e016686633a3e",
+      "uid": 0
+    },
+    "family-connect-support-bindings.timer": {
+      "gid": 0,
+      "mode": "0o644",
+      "sha256": "70672dedc6f109c427e2ae70bad4cb9b43b28fead41330bae59ec7f0d090356f",
+      "uid": 0
+    }
+  }
+}

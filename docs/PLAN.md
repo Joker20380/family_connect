@@ -2,6 +2,26 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Single engineering NEXT — finish final applicable Linux CI and decision-readiness of successor75.**
+The exact source-bound production profile is root-qualified on a NEW operation: real30s timer
+semantics/HMAC alias consumption, preserved sandbox/deadlines/UIDs, mandatory b7, clean retirement,
+authenticated semantic observation, automatic cursor/jobs1→2 and immutable completed repeat.
+202 local components and12 actual service negatives pass; HA-native/phase0/readiness75 SUCCESS.
+Closure and concrete support-only packet are prepared; Linux46917863013 remains pending.
+Do not reopen cf9 settlement,27fa DONE or arming PASS. e825d35e remains UNKNOWN; refused4f2 retained.
+After this closure, full installed application successor qualification is queued, **not authorized to
+start automatically**; full PG/console/publisher and actual cold/ordinary boots remain separate gates.
+
+Operational MESH alert is distinct from this engineering NEXT: the due window began15:15:45UTC,
+four scheduled invocations through16:10 terminate FAIL_CLOSED/REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED.
+No new renewal commit; both NL leaf/CRL expiry16:45:45UTC. Fresh native authentication succeeds but
+full traffic/load checks fail. Preserve failures; do not force renewal or replay the manual operation.
+Any production delivery/support interruption still needs its separate decision and fresh independent
+installed-byte/UID/resource/management gates. No such action occurred in this iteration.
+[Current qualification/operational evidence](releases/2026-12-02-recovery-settlement.md).
+
+### Historical production-profile implementation queue
+
 **Single engineering NEXT — qualify the explicit production collector profile in ONE NEW isolated
 root/systemd/SSH recovery operation, then finalize the bound successor closure and decision packet.**
 The2December owner request resumes this engineering task while separately observing the scheduled

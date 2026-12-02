@@ -1,5 +1,28 @@
 # Текущее состояние / Current state
 
+**2 December,16:14UTC — successor75 exact production collector profile ROOT PASS; final Linux CI pending.**
+New genuine b7 root operation5 completes retirement/reclosure/drain/rollover/Resume, authenticated and
+semantic observation, real30s successor cycles, cursor/jobs1→2 and new-controller completed repeat.
+Exact HMAC aliases/generation2,20s/25s deadlines, sandbox and reader-group access are exercised;
+12 service-level refusals and202 local components pass. New closure/packet is assembled; old cf9
+contents receipt and refused4f2 operation are unchanged. No production recovery/delivery occurred.
+Exact75 HA-native/phase0/readiness pass; Initial4f2 and publisherdae5 have independently unchanged
+40/25 input bindings. **Single engineering NEXT: finish applicable Linux CI and packet readiness.**
+Production installed-byte/UID/resource/management and interruption approval, full application/boot
+and wider HA-02 remain separate. Main da94566a,27fa/arming scopes and e825d35e UNKNOWN are preserved.
+
+**Separate operational alert: due MESH renewal FAILED CLOSED, not PENDING or NOOP/PASS.**
+Installed90-minute threshold makes leaf/CRL due15:15:45UTC. Scheduled15:24/15:39/15:54/16:09 invocations
+terminate REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED; no new committed renewal is observed. Both NL
+credentials/CRL still expire16:45:45UTC /17:45:45Brussels. Native authentication/current directories
+work, but fresh traffic fails (NL1 HTTPS2/4, NL2 HTTPS3/4; DNS0/3/no expected-egress acceptance), and
+RU's штатные load routes time out to both NL22/443. Direct pinned management reaches both NL.
+No forced renewal or replay of the completed manual repair. Prior outage cause UNKNOWN; older RU
+direct AWG/TCP/paid-watch remains separate. [Due-cycle receipt](releases/2026-12-02-mesh-due-renewal.receipt.json),
+[qualification and packet](releases/2026-12-02-recovery-settlement.md).
+
+### Historical source/qualification checkpoints
+
 **2 December,15:42UTC — exact production collector profile qualification IN PROGRESS; root refusal retained.**
 First4f2 root operation cleanly retires, recloses and Resumes, but semantic observation refuses
 LEGACY_NOTIFICATION_SOURCE_NOT_APPLIED: the harness reset the output directory to root:root0755,

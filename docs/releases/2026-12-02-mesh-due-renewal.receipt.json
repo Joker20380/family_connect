@@ -1,0 +1,133 @@
+{
+  "direct_management": {
+    "NL1": "PASS",
+    "NL2": "PASS_AFTER_USING_EXISTING_INVENTORY_PIN"
+  },
+  "due_at": "2026-12-02T15:15:45+00:00",
+  "evidence": {
+    "files": {
+      "NL2-current-readback.private.txt": "fd876d5d373658c80a50eb56c41274d8926a432072c58ff4a3efc8a75468480f",
+      "mesh-1544.private.txt": "98af1ed9d06b0bb7b6a5f532f2b8515abd530b40c8fbf67f6785a75c327d75a7",
+      "mesh-1556.private.txt": "2c98077ef977dd64a7129f587fb6cf2bffed3b91af047fdca3be6478dcd9aa78",
+      "mesh-1611.private.txt": "bcb29b6c6d642a0304c095e8b6d4da0ec938e7531214f71ed41ed78692d82227",
+      "mesh-current-policy.json": "a7be4421311c4eab7f86fac26bb52311493ac8e613592a6c15363839f65f723c",
+      "mesh-due-preflight.private.jsonl": "e2d96b316cf2bf6c8d22f2642eee11ffb1481d0a358c6f4c237812da28187c5c",
+      "mesh-due-readonly.stderr": "fea5105342154debcbf5d8de318e3419eb1d712da535489c2784d90ca36feebb"
+    },
+    "private_root": "/mnt/data/fc-lab-storage-20261129/results/production-collector-profile-20261202"
+  },
+  "expiry_brussels": "2026-12-02T17:45:45+01:00",
+  "expiry_utc": "2026-12-02T16:45:45+00:00",
+  "forced_renewal": false,
+  "historical_outage_cause": "UNKNOWN",
+  "invocations": [
+    {
+      "invocation": "7467ab4408494a87b5b9799496bc6c3b",
+      "operation_id": null,
+      "operation_identity": "not emitted in terminal log; not recovered from inspected durable transaction",
+      "terminal": {
+        "automatic_retry": false,
+        "cause": "REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED",
+        "remote_alert_delivery": "UNAVAILABLE",
+        "result": "FAIL_CLOSED"
+      },
+      "terminal_at": "2026-12-02T15:25:17.748369+00:00"
+    },
+    {
+      "invocation": "89d5ae5fca1d4f97a17c388fbf9b6f56",
+      "operation_id": null,
+      "operation_identity": "not emitted in terminal log; not recovered from inspected durable transaction",
+      "terminal": {
+        "automatic_retry": false,
+        "cause": "REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED",
+        "remote_alert_delivery": "UNAVAILABLE",
+        "result": "FAIL_CLOSED"
+      },
+      "terminal_at": "2026-12-02T15:40:37.775050+00:00"
+    },
+    {
+      "invocation": "776bb17bdb2a4cc191362da64584fbd2",
+      "operation_id": null,
+      "operation_identity": "not emitted in terminal log; not recovered from inspected durable transaction",
+      "terminal": {
+        "automatic_retry": false,
+        "cause": "REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED",
+        "remote_alert_delivery": "UNAVAILABLE",
+        "result": "FAIL_CLOSED"
+      },
+      "terminal_at": "2026-12-02T15:55:06.459955+00:00"
+    },
+    {
+      "invocation": "cf5c3d158e724729a91a2851a9765b49",
+      "operation_id": null,
+      "operation_identity": "not emitted in terminal log; not recovered from inspected durable transaction",
+      "terminal": {
+        "automatic_retry": false,
+        "cause": "REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED",
+        "remote_alert_delivery": "UNAVAILABLE",
+        "result": "FAIL_CLOSED"
+      },
+      "terminal_at": "2026-12-02T16:10:06.772964+00:00"
+    }
+  ],
+  "last_noop": {
+    "at": "2026-12-02T15:10:40.609843+00:00",
+    "due": [],
+    "invocation": "e034a38f1f8f467ba3f9ae555eaeb1ba",
+    "leaf_crl_headroom": 5705
+  },
+  "last_observed_durable_transaction": {
+    "commit_decided": true,
+    "new_scheduled_commit_observed": false,
+    "operation_id": "owner-live-mesh-20261202-directory-recovery",
+    "state": "COMMITTED"
+  },
+  "load_channels": {
+    "NL1": "RU_FC_LOAD_SSH22_TIMEOUT_TCP443_TIMEOUT",
+    "NL2": "RU_FC_LOAD_SSH22_TIMEOUT_TCP443_TIMEOUT"
+  },
+  "manual_recovery_replayed": false,
+  "observed_until": "2026-12-02T16:11:46+00:00",
+  "production_service_changes": false,
+  "result": "DUE_WINDOW_AUTOMATIC_FAIL_CLOSED",
+  "retained_diagnostic_limits": [
+    "aggregate journal stalled; bounded direct journal succeeded",
+    "NL2 system cryptography lacks UTC convenience attributes; separate legacy-property readback succeeded",
+    "cross-node strict readback failed at NL public-gateway",
+    "scheduled operation ids unknown; do not substitute the historical manual operation"
+  ],
+  "ru_direct_awg_tcp_paid_watch": "SEPARATE_UNRESOLVED",
+  "schema": "fc-mesh-due-renewal-observation-v1",
+  "traffic": {
+    "NL1": {
+      "at": 1796227141,
+      "binary_sha256": "344db2c25d978473a096f70e83d23fe8a9ee618f4ac1951e330bfc9fee0b5a02",
+      "directory": {
+        "expires_at": "2026-12-02T16:50:28.512911479Z",
+        "issued_at": "2026-12-02T15:50:34.903249938Z"
+      },
+      "dns_pass": 0,
+      "expected_egress": false,
+      "family_authenticated": true,
+      "https_pass": 2,
+      "leaf_crl_expiry": "2026-12-02T16:45:45+00:00",
+      "mux_pass": false,
+      "returncode": 1
+    },
+    "NL2": {
+      "at": 1796227195,
+      "binary_sha256": "0552949c1b45375cc42c08c2956a5dd51b75e93f259635a99faa3c66440c59e2",
+      "directory": {
+        "expires_at": "2026-12-02T16:50:33.114179468Z",
+        "issued_at": "2026-12-02T15:50:38.254345385Z"
+      },
+      "dns_pass": 0,
+      "expected_egress": false,
+      "family_authenticated": true,
+      "https_pass": 3,
+      "leaf_crl_expiry": "2026-12-02T16:45:45+00:00",
+      "mux_pass": false,
+      "returncode": 1
+    }
+  }
+}

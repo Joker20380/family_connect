@@ -1,6 +1,112 @@
 # 2 December — existing v1 retirement witness and publication consumption
 
-## Production-profile reader-group refusal — retained, new source required
+## Successor75cbad43 — exact-profile root PASS; final Linux CI pending
+
+Source `75cbad43e46ddf2535b51c6db02f875b9540b5c8` on the existing feature is independently delivered
+and qualified on a NEW bounded root/systemd/SSH overlay. Production remains unchanged. This source
+adds exact root:9790750 output-directory and root:9790640 latest-output checks after the retained
+4f2 fixture refusal. It does not relax validation or replay that operation. Original main da94566a,
+cf9 root settlement/grouped replay,27fa DONE and arming PASS keep their accepted scopes; e825d35e UNKNOWN.
+
+| Binding | Exact result |
+|---|---|
+| Explicit profile | `owner-production-collectors-20261202-v1`; old laboratory v1 unchanged |
+| Installed source |4645 files independently compared with archive, root0644/directories0755 |
+| Archive SHA256 |`ef78e52e16a3a34c37dadef7512727bf7c970336aa222d1b9d9adcd6625c5586` |
+| New closure SHA256 |`995736f5454cff6465511fa4bd9eb73a61eb128ce5ddbedcb29327ecd284aae8` |
+| New operation |`/root/production-profile-operation5/recovery` in the isolated VM |
+| Operation plan SHA256 |`c865b2f6556bafbbeaa44a55a7d20e84b2579190e916acf2f539e690ff7577cf` |
+| Complete receipt SHA256 |`21303940c28cf1e28878437917c0680cb026716803c1fd5cb353788c04f5bd78` |
+| Mandatory baseline |genuine original192 predecessor, accepted Resume, effective b7; no environment opt-in |
+| New root lifecycle |prepare/preflight → one clean retirement → reclosure/drain/rollover → Resume → independent authenticated/semantic observation |
+| Successors |real30s automatic invocations after open, then nonempty source event; cursor1→2, jobs1→2 |
+| Repeat |new controller before and after the event; no repeated signal, generation, authority/open, job or message |
+
+The installed units retain both different30s semantics, exact HMAC drop-ins, source.env, root identity,
+working directory,20s/25s start and90s stop timeouts, output mappings and original hardening.
+Only ExecStart changes. Under actual ProtectSystem=strict/ProtectHome, registry/staging/witness
+writes work in `/var/lib/fc-support-bindings/recovery-publications-20261202`, not `/root` and not a
+broader writable tree. Support UID997/GID980 plus supplementary979 consumes root:9790640 files.
+Mandatory collector gate is bound without an environment switch. Root outside a unit is not the proof.
+
+Positive chain is actual pinned SSH to a source-hashed synthetic producer, existing HMAC-derived
+pseudonym generation2 plus generation/channel/alias-digest envelope, existing unseal translating the
+current alias to the stored handle, journal/publication, and real worker consumption. Binding data,
+synthetic subscription event and retained store history are nonempty. Freshness/expiry checks remain.
+No new cryptography or claim of a separately signed envelope; authenticated SSH is the source channel.
+Synthetic public=None/unregistered recipients cannot receive messages. Original payload/expiry,
+store identity/key pins, cursor floors and historical request/message state are verified unchanged.
+
+Twelve real service negative invocations refuse without changing journal/output bytes: missing or
+changed aliases; wrong generation; wrong channel; expired payload; extra or changed HMAC drop-in;
+loaded/disk disagreement; source, interpreter or output mismatch; wrong reader group. Test failures
+retain invocation/deadline witnesses. Timers resume normally before the NEW recovery operation.
+This matrix is independent of202 local component PASS/0 skips with control/identity lock versions checked.
+
+This retirement has9 prepared markers, including2 historical markers, with none missing; clean unit
+exit and UID census are proven. No terminal/unlink marker transition is claimed in this run:
+`settlement_proven=false`, terminal/unlink absent. The previously accepted cf9 missing-marker settlement
+case remains the separate evidence for that path. Nothing is erased to manufacture acceptance.
+
+Independent audit first retains a read-only INITIAL_CONTROLLER_BUSY collision, then a raw bytecode
+comparison refusal. A separate auditor verifies all1432 runtime files: changed .pyc entries are
+explicitly recorded and their code objects match compilation of the byte-identical trusted sources;
+no changed executable/module source is ignored. The original runtime archive is not rewritten.
+The production1083-file dependency map is separately pinned. Lab has the same Python executable and
+RNS1.5.1/LXMF1.1.1/cryptography46.0.7/cffi2.1.1; pycparser3.12 versus production3.0 and production's
+additional web packages are not represented as a complete production-venv acceptance. They stay
+untouched and are an installed-byte pre-stop check, not a reason to install the laboratory runtime.
+
+Fresh scoped capacity PASS:725708800B free,128MiB preallocated/RLIMIT-bounded overlay,16MiB ancillary,
+24MiB evidence,512MiB disk headroom,1536MiB guest RAM,4GiB memory reserve; no competing QEMU at PASS.
+The first successor capacity observation refused while the prior own QEMU was still exiting; preserved.
+The new stand uses KVM, loopback-only pinned SSH and restricted networking. Old overlays/backings and
+reservations stay intact. Both own VMs are now retired; no full PG/console/publisher boot target or
+general disk audit was run. The source4f2 failed overlay is retained read-only beneath the new overlay.
+
+### Applicable CI and separate decisions
+
+- Exact75 HA-native46917862161, phase046917862533 and readiness46917862857: SUCCESS.
+- Exact75 Linux46917863013: pending; final render/build/extracted-runtime gate not yet claimed.
+  At16:20UTC it is still in Local HTTP contract proxy (APT preparation, since15:43:20); full-suite,
+  render/build/extracted stages have not run. Job143590770350 logs return404 BlobNotFound while
+  running, so the particular APT/network cause is UNKNOWN. Do not equate this with a test failure
+  or silently replace it with4f2 PASS. [Exact CI and reuse inputs](2026-12-02-production-collector-profile.ci.json).
+- Initial46912256768 at4f2: SUCCESS;40 exact mode/type/blob inputs unchanged to75.
+- Publisher46710236830 atdae5: accepted original component;25 exact inputs unchanged to75; NOT_RUN at75.
+- All five4f2 gates succeeded, but4f2 CI is not a substitute for the changed75 root/profile gate.
+
+[New sanitized closure](2026-12-02-production-collector-profile.manifest.json),
+[new root receipt](2026-12-02-production-collector-profile.qualification.json), and
+[concrete execution packet](../operators/support-only-recovery-packet.md) bind this successor.
+Private evidence remains in `production-collector-profile-20261202`, including failed operations,
+the qualification/supplement archives, source/runtime file maps, proposed production config, CI input
+comparisons and actual loaded states. Original cf9 contents receipt cedf4ce7… is independently unchanged.
+
+Engineering NEXT is only final applicable Linux CI and packet decision-readiness closure. Separate
+future production delivery/installed-byte/UID/resource/management gates must precede any support stop.
+Production support recovery, full installed application, cold/ordinary boot and wider HA-02 are NOT_RUN.
+No release version/tag/catalog/installer changed. Source commits are not deployment receipts.
+
+### Scheduled MESH result — due automatic cycles FAIL_CLOSED, not NOOP/PASS
+
+Installed policy confirms leaf/CRL due at90-minute headroom:15:15:45UTC, before the retained
+16:45:45UTC /17:45:45Brussels expiry. Last successful NOOP was15:10:40UTC, due=[], headroom5705s.
+The15:24/15:39/15:54/16:09 scheduled invocations terminate FAIL_CLOSED with
+REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED, automatic_retry=false. Exact invocation IDs and times
+are retained in the separate incident follow-up. No new COMMITTED renewal is observed; the durable
+transaction is still the earlier manual directory recovery. New scheduled operation IDs are not
+emitted by these terminal logs or recovered from that transaction: UNKNOWN, not the manual ID.
+
+Read-only15:59–16:02 checks find both NL leaf/CRL still expiring16:45:45. Native authenticated
+readiness/import and fresh directories succeed; full MESH traffic FAILS: NL1 HTTPS2/4, NL2 HTTPS3/4,
+DNS0/3 and no expected-egress acceptance. RU's штатные fc-load channels time out to both NL22/443;
+independent direct management reads reach both NL with sufficient local memory/disk. This does not
+prove the historical network outage's cause, and later PASS cannot rewrite these failures. RU's
+older direct AWG/TCP/paid-watch issue remains separate. No forced renewal or replay of the completed
+manual recovery, policy change, daemon-reload or working-service restart was performed.
+
+## Historical production-profile reader-group refusal — retained
 
 4f2a7d1e65be62c0472cdae7bc13668f7650977b passes exact loaded collector validation and genuine
 automatic systemd/HMAC/SSH publication. Its new operation3 reaches clean retirement, reclosure,
@@ -20,7 +126,7 @@ Private evidence: `production-collector-profile-20261202/output-access.private.j
 `operation3-refusal-readback.txt`, `operation3-semantic-diagnostic.private.json`, `operation3-access.txt`.
 No production changes, no cf9 receipt edits, no full application/boot acceptance.
 
-## Production-profile successor — source checkpoint, not root acceptance
+## Historical production-profile successor — source checkpoint, not root acceptance
 
 Continuation from9c2ce384f3ec5e8fc2cd57d0abb5632eb245625e on the existing feature; main da94566a
 is retained. Profile `owner-production-collectors-20261202-v1` is explicit source code, not an

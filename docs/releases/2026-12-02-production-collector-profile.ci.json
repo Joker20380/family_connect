@@ -1,0 +1,390 @@
+{
+  "at": "2026-12-02T16:20:15.676219+00:00",
+  "downloaded_new_artifact_bytes": false,
+  "linux_full_gate": "PENDING_NOT_PASS",
+  "linux_runner_log": "unavailable while running: GitHub job logs 404 BlobNotFound at16:17UTC",
+  "reused": {
+    "initial": {
+      "exact_equal": true,
+      "inputs": {
+        ".github/workflows/initial-support.yml": {
+          "git_blob": "31824e8c971bfd57169724f32d5f4f000b6c2fd6",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "control/application_boot.py": {
+          "git_blob": "c914a5de47c16f41d0211f68c1b39c2bfd106b60",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "control/application_diagnostics.py": {
+          "git_blob": "2195f56fb3206f40bcba442f9196d66e28cd70ef",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "control/application_installed.py": {
+          "git_blob": "32114534b179d33efcb0807f98d42137b50c8c6f",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "control/application_installed_api.py": {
+          "git_blob": "39f5f93dbc86824a9b4a2ef6bc9ef35a34082f40",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "control/application_installed_arm.py": {
+          "git_blob": "e5965babdbe32d68f025f202e49204da8b0fa459",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "control/application_installed_bootstrap.py": {
+          "git_blob": "e20c8b214e3f8ba3d44b1b8328d782bc32e04621",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "control/application_installed_readback.py": {
+          "git_blob": "14242515eef59713778f229278c9bce7cf31b6e1",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "control/application_installed_runtime.py": {
+          "git_blob": "5dcc3d745676962dde302fef08b62be8deec9feb",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "control/application_legacy.py": {
+          "git_blob": "a2389f4c326f5e7bc04c76e5fa3c5b655b4e587e",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "control/application_legacy_arm.py": {
+          "git_blob": "2f7e9082e7719c087b2ec5e104e8e643e88b4f85",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "control/application_legacy_collect.py": {
+          "git_blob": "f5bbab1f093906233c8f63f35e8b5fe410601b76",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "control/application_legacy_notifications.py": {
+          "git_blob": "84a1424c3075119d5e083a8e9df9ee8032ca8ad1",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "control/application_timers.py": {
+          "git_blob": "0c20188ca924800d1433b3d36c5f6f6f2d7cc16b",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "scripts/control_ha_initial.py": {
+          "git_blob": "6a30d1bc0e4157f6f8d28adf2190d550aac3018e",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "scripts/control_ha_initial_admission.py": {
+          "git_blob": "3e101ccf3c006579a838b8b2e5a8962788c340b1",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "scripts/control_ha_initial_application.py": {
+          "git_blob": "fb630b7a0283b583f7a69282e513144b88910d2b",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "scripts/control_ha_initial_inputs.py": {
+          "git_blob": "26a6818f5f40356657ed59168c8068094641acd0",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "scripts/control_ha_initial_live.py": {
+          "git_blob": "3e490ba614c3f0c631e2cfe1c667f3f763cafacd",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "scripts/control_ha_initial_mailbox.py": {
+          "git_blob": "6e1d6a15f7a99eee5de072cc1d32bdd4e7c8dee8",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "scripts/control_ha_initial_mailbox_server.py": {
+          "git_blob": "94c48bbb8dada4351d41cd2ca51c77caa024a89b",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "scripts/control_ha_initial_notifications.py": {
+          "git_blob": "0f581cb9dee19fa062fd9c8ae6df95677c0bd12f",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "scripts/control_ha_initial_observer.py": {
+          "git_blob": "485aae2042f2af09b481f10dc24d57a2136ad7ca",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "scripts/control_ha_initial_projection_source.py": {
+          "git_blob": "51263ac6c73b3e98430c30e8fc0678a36a46b30f",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "scripts/control_ha_initial_projections.py": {
+          "git_blob": "d3313379849b4b603215130e2207e28e5b7db296",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "scripts/control_ha_initial_reconcile.py": {
+          "git_blob": "d3a2ab718adeb2eb564128eb607afc62c4c7a0cd",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "scripts/control_ha_initial_system.py": {
+          "git_blob": "06df1a051187baa9ceb54483d74959fbe5286bd8",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "tests/test_initial_support.py": {
+          "git_blob": "e8a0a43c86c494278535cdc572e7565a60bfe402",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "tests/test_initial_support_admission.py": {
+          "git_blob": "13b0f6f706f9236aaa7404f93c027e64e0d9adc0",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "tests/test_initial_support_admission_system.py": {
+          "git_blob": "fcd82073dc37de89367b2b5d8089fd6d3b1d8276",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "tests/test_initial_support_application.py": {
+          "git_blob": "8636ec6e36320ae6868a5059936bf28335c16604",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "tests/test_initial_support_application_system.py": {
+          "git_blob": "c6f8eb8f7362bc207dfabf248ab14c190f74f168",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "tests/test_initial_support_live.py": {
+          "git_blob": "42e4758431caabf84e77e1c24b9c8493151ddd01",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "tests/test_initial_support_notifications.py": {
+          "git_blob": "ae70d729a5fe5cdc1bd706fb2ffb49ddc32d1705",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "tests/test_initial_support_observer.py": {
+          "git_blob": "d4c64ce300725a0fd0feb980dfb6b1d20c933dcc",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "tests/test_initial_support_projections.py": {
+          "git_blob": "46094518829385c72cbc8018e77b69c6c8d2e4b8",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "tests/test_initial_support_reconcile.py": {
+          "git_blob": "16fda9656564157b29dce456c147c640a4cf5bda",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "tests/test_initial_support_reconcile_system.py": {
+          "git_blob": "b8bb25f1e7aff8f5c3fb0e9c10bb91baf865fbed",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "tests/test_initial_support_system.py": {
+          "git_blob": "0d4478a55f8d94e67aea4881e5fe2e648490ca4b",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "tests/test_initial_support_timers.py": {
+          "git_blob": "d3069aef89df0c0f952546b177eb020358142dbc",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      "not_run_at_target": true,
+      "original_run": 46912256768,
+      "original_source": "4f2a7d1e65be62c0472cdae7bc13668f7650977b",
+      "target": "75cbad43e46ddf2535b51c6db02f875b9540b5c8"
+    },
+    "publisher": {
+      "exact_equal": true,
+      "inputs": {
+        ".github/workflows/publisher-resume.yml": {
+          "git_blob": "5f12cb458cc7c3ef289af7d1ba1d0898c73255ac",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "control/application_boot.py": {
+          "git_blob": "c914a5de47c16f41d0211f68c1b39c2bfd106b60",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "control/capture_docker.py": {
+          "git_blob": "2e0ecfd432a82be3130f4d50682997241902f119",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "control/capture_docker_domain.py": {
+          "git_blob": "f696bf84242f4f16ab8967067d1edabebeb2950e",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "control/capture_docker_network.py": {
+          "git_blob": "f33c5d81ca0852b73c6cc4b9113f7b334919db0c",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "control/publisher_cycle.py": {
+          "git_blob": "ef35afda7548dcb0e0afc1a1b927f11b5c3a4100",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "control/publisher_deadline.py": {
+          "git_blob": "de383e407165654fc168ff5d18a7994abef4c2b7",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "control/publisher_lifecycle.py": {
+          "git_blob": "8b8b009f3e785384b91719af2f216a299062b6e4",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "control/publisher_resume.py": {
+          "git_blob": "e674ebd5b61cee2f38397e767ad69c28c7759d37",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "control/requirements.lock": {
+          "git_blob": "3ae63d612c3b58aa083bc19b16ea04608f5d4066",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "device_identity/requirements.lock": {
+          "git_blob": "e941ebf3cb1dc098de30bc51e2a0f6441f74a58f",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "pytest.ini": {
+          "git_blob": "f1a8c2e63fc9bc401df393b6868714d32159a9ed",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "tests/fixtures/application_readback.py": {
+          "git_blob": "ffc699310050e09ac06a5e1d27389364c9b2ef63",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "tests/fixtures/application_runtime.py": {
+          "git_blob": "8da1c02ff3dfceed2674524c81264501d4f650a9",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "tests/fixtures/publisher_cadence_native.py": {
+          "git_blob": "17a340f13c447fbbd2e0d413ab75f60208de23d5",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "tests/fixtures/publisher_cycle_native.py": {
+          "git_blob": "389baf467160dfb8190217f6ee62d91a93908498",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "tests/fixtures/publisher_native.py": {
+          "git_blob": "8cde59d2b294f15e5a79f633cff18a50b9134a36",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "tests/fixtures/publisher_vm_arm.py": {
+          "git_blob": "912975f40961721ed60505d5fe35213438fad9bb",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "tests/fixtures/publisher_vm_driver.py": {
+          "git_blob": "07213cc071e55e73b1634beb15a0e36ac86d4941",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "tests/test_application_boot.py": {
+          "git_blob": "3719d9beeb6e446a777d69fc88344cd0a85fa2b4",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "tests/test_application_runtime_fixture.py": {
+          "git_blob": "db1f6de45b6cb396ba1214addebc1081790c7fd9",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "tests/test_capture_docker_network.py": {
+          "git_blob": "9aae00580527dd6a437143d7199b8e456954b825",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "tests/test_publisher_cycle.py": {
+          "git_blob": "34e54e175d61ec47040f7a1c2602250375c20ede",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "tests/test_publisher_deadline.py": {
+          "git_blob": "7f2c4df617adebdd9e9e31ce692777de38eb8230",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "tests/test_publisher_resume.py": {
+          "git_blob": "7c193abaad1aff08293a01c3ad4362262755bfe1",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      "not_run_at_target": true,
+      "original_run": 46710236830,
+      "original_source": "dae5b2f2f0b7cb14ac0f05ee74315483b4a227a9",
+      "target": "75cbad43e46ddf2535b51c6db02f875b9540b5c8"
+    }
+  },
+  "runs": {
+    "ha_native": {
+      "conclusion": "success",
+      "head_sha": "75cbad43e46ddf2535b51c6db02f875b9540b5c8",
+      "html_url": "https://github.com/Joker20380/family_connect/actions/runs/46917862161",
+      "id": 46917862161,
+      "status": "completed"
+    },
+    "linux": {
+      "active_steps": [
+        {
+          "name": "Protocol, crash recovery, arbiter and packaging regression",
+          "started_at": "2026-12-02T16:18:14Z",
+          "status": "in_progress"
+        }
+      ],
+      "conclusion": null,
+      "head_sha": "75cbad43e46ddf2535b51c6db02f875b9540b5c8",
+      "html_url": "https://github.com/Joker20380/family_connect/actions/runs/46917863013",
+      "id": 46917863013,
+      "status": "in_progress"
+    },
+    "phase0": {
+      "conclusion": "success",
+      "head_sha": "75cbad43e46ddf2535b51c6db02f875b9540b5c8",
+      "html_url": "https://github.com/Joker20380/family_connect/actions/runs/46917862533",
+      "id": 46917862533,
+      "status": "completed"
+    },
+    "readiness": {
+      "conclusion": "success",
+      "head_sha": "75cbad43e46ddf2535b51c6db02f875b9540b5c8",
+      "html_url": "https://github.com/Joker20380/family_connect/actions/runs/46917862857",
+      "id": 46917862857,
+      "status": "completed"
+    }
+  },
+  "schema": "fc-source-ci-observation-v1",
+  "source": "75cbad43e46ddf2535b51c6db02f875b9540b5c8"
+}

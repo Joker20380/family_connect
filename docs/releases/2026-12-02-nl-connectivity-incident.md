@@ -1,5 +1,40 @@
 # NL connectivity incident — 2 December 2026
 
+## Due-renewal follow-up — observed through16:11UTC, FAIL_CLOSED
+
+The earlier12:54–12:58 recovery acceptance remains in its measured scope, not sustained health.
+Installed policy has90-minute leaf/CRL threshold: due15:15:45UTC; retained expiry16:45:45UTC /
+17:45:45Europe/Brussels. The15:10:40 NOOP had5705s headroom and due=[]; it is not renewal acceptance.
+
+| Scheduled start UTC | Invocation | Terminal UTC | Result |
+|---|---|---|---|
+|15:24 |`7467ab4408494a87b5b9799496bc6c3b` |15:25:17.748369 |FAIL_CLOSED |
+|15:39 |`89d5ae5fca1d4f97a17c388fbf9b6f56` |15:40:37.775050 |FAIL_CLOSED |
+|15:54 |`776bb17bdb2a4cc191362da64584fbd2` |15:55:06.459955 |FAIL_CLOSED |
+|16:09 |`cf5c3d158e724729a91a2851a9765b49` |16:10:06.772964 |FAIL_CLOSED |
+
+All report REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED, automatic_retry=false and alert delivery
+UNAVAILABLE. The inspected durable coordinator transaction remains the original manual
+owner-live-mesh-20261202-directory-recovery/COMMITTED; no new scheduled commit is observed.
+Failed scheduled operation IDs are not emitted in terminal logs or recovered from that transaction;
+they remain UNKNOWN. Do not assign the historical manual ID to these invocations or claim no effects
+solely from missing new receipts. [Separate due-cycle receipt](2026-12-02-mesh-due-renewal.receipt.json).
+
+Fresh15:58–16:02 native readiness/import and MESH authentication succeed on both NL; signed imported
+directories are issued15:50 and expire16:50. Both installed leaf/CRL still expire16:45:45, unchanged.
+Full bounded traffic FAILS: NL1 HTTPS2/4, NL2 HTTPS3/4, DNS0/3 on both, no expected-egress acceptance.
+Both probes reap their own processes and preserve the existing identity; no relay/SSH forward.
+RU's штатные fc-load SSH routes to both NL22 and TCP443 time out. Direct laptop pinned management
+reaches both nodes; local load/memory/disk are observed without a resource-limit or service change.
+Cross-node strict credential readback also refuses at NL public-gateway. NL2's older system
+cryptography lacks UTC convenience attributes; a separate compatible read-only check succeeds.
+
+These are new retained failures, not overwritten by earlier recovery PASS. They do not establish
+the actor/cause of the previous outage. RU direct AWG/TCP/paid-watch remains separate. No forced
+renewal, replay of the completed manual repair, production delivery/restart, policy or authority change.
+Operational next decision: investigate this due-renewal/readback failure before credential expiry;
+it is separate from the exact collector-profile engineering/CI NEXT and is not executed in this turn.
+
 ## Authorized normal recovery —12:34–12:58UTC
 
 **RECOVERED in the measured NL MESH/public-load scope**, not all-user/device/transport
