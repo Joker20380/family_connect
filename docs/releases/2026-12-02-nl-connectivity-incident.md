@@ -1,6 +1,6 @@
 # NL connectivity incident — 2 December 2026
 
-Status: **NOT RECOVERED**, observation10:40–11:09UTC. Owner reports both NL nodes
+Status: **NOT RECOVERED**, observation10:40–11:57UTC. Owner reports both NL nodes
 unusable, missing load and failed connections, then requests urgent restoration.
 This interrupts the planned support-only collector-profile qualification.27fa DONE,
 component arming PASS and prior isolated support recovery scopes remain unchanged.
@@ -23,7 +23,7 @@ declaration is not a new inspection of its hosting panel, nor independent proof 
 NL1's retail account. Earlier attribution based on RIPE allocation must not override
 these records. Retired`186.246.45.246` and excluded`186.246.51.201` were not contacted.
 
-## Established facts
+## Initial observations — 10:40–11:09UTC
 
 - Both current NL hosts respond to existing pinned SSH from OWNER. Independent
   TCP443 connects succeed in22/14ms. AWG/TCP/watch/load services run. This does not
@@ -65,6 +65,89 @@ these records. Retired`186.246.45.246` and excluded`186.246.51.201` were not con
   invocation. A separately bounded journal read times out; no missing journal
   message is inferred from that failure. No manual renewal or restart is issued.
 
+## Requested December1 regression check — 11:37–11:50UTC
+
+The owner suspects yesterday's changes broke a service and reports that Russia is
+currently usable. That is a hypothesis to test, not permission for a blind rollback.
+The December1 legacy application/arming/installed reports describe isolated work and
+explicitly record production delivery/recovery NOT_RUN. Fresh installed-byte checks:
+
+| Actual input | Current SHA256 | Installed timestamp / comparison |
+| --- | --- | --- |
+| Both NL gateway executables | `70e6c0fc1b920ad308e24667be94f674c34979dab6aa518e1a8194fff7c131b6` | November4; matches accepted November27 runtime |
+| Both NL paid watcher source | `69f32dbfdf0db5f57fb598d58935b5f2b098e53d0c0e2ac24517ad299ced26bf` | November7; processes still running since then |
+| Both NL Xray executable | `4f7a4436f86798bbb5c875014e352021a1673710a45e170ccc507c5f59341940` | October30 / November2; no December1 binary replacement |
+| RU/NL load monitor | `f9ec91fbcc680faf3b3b0e176b4cae38b6c6b09cbd3707dc5155ae4257253299` | November2; exact repository source match |
+| RU renewal runtime controller | `59604820123def4c6b705fdddcc3075613b7360134f7cc1c4714e68f61f28fb6` | November3; exact repository source match |
+| RU serialization wrapper | `9a0df90fbfe461f3e826d31bb9124b4c3dc50d2ecac273c927ff14c9bc238353` | November6; exact accepted installation/source match |
+| RU scoped SSH connection wrapper | `6aa6d6797cc7aa94a0376d67e22cfdd6a60e33dac5649df7d0ecdcbd37cf5d2b` | November27; exact accepted installation match |
+
+Selected effective unit/drop-in metadata also predates December1. This is a bounded
+comparison of the relevant installed components, not an audit of every file or proof
+that no other action occurred. NL1 TCP's December1 21:26:37 process start is not a
+binary deployment; its initiating cause is not established by the selected journal.
+Do not roll back a working source merely because a different laboratory source was
+committed later. The previously confirmed NL1 support-mailbox OOM remains a distinct
+incident; it is not shown to explain both nodes' VPN/load failure.
+
+The actual fleet coordinator retains operation
+`scheduled-1796189185-3544292832b2370a`, COMMITTED with no first cause, all three nodes
+acquired/quiesced and terminal receipt05:27:30UTC. A bounded read of the active journal
+file establishes automatic renewal FAIL_CLOSED/REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED
+at06:26:54,06:42:14,06:56:55 and11:42:13. Earlier rotated-journal coverage is not
+established:06:26 is the earliest covered refusal, not an asserted incident origin.
+No failed/completed operation is replayed. At11:40 the coordinator still retains the
+05:27 COMMITTED record; no new ACQUIRING transaction is shown by that snapshot.
+
+NL1's exact fatal receipts09:28:50/09:29:20/09:29:51 report PROFILE /
+**CREDENTIALS_REJECTED**, expiry09:26:51, negative credential headroom and completed
+cleanup. The runtime binary remains70e6c0fc. This identifies the immediate MESH start
+refusal; it does not explain an earlier carrier failure or prove every AWG/TCP path
+failed for the same reason. NL2 remains running with expired material.
+
+At11:46, the actual installed load key/pins and **fc-load** UID fail direct SSH to
+both nodes with `connect ... port 22: Connection timed out`, before SSH authentication.
+These commands use ordinary `/usr/bin/ssh`, not the renewal unit's scoped wrapper;
+rolling that wrapper back cannot explain away this separate observed failure.
+Port443 socket probes also time out. Timers are still active; they are not silently
+disabled. Directory sync explicitly reports GATEWAY_READ_UNAVAILABLE for both nodes,
+zero writes/publications/restarts. Paid reconciliation records one NL1 `applied` at
+11:44 amid `unavailable` results: reachability is intermittent, not a proven permanent
+total block. A partial producer success is not fleet recovery.
+
+RU active-journal targeting succeeds after broad journal queries time out. The original
+260-second aggregate read timeout and22-second journal timeouts remain failures.
+RU memory available≈1.21GiB of1.92GiB and swap used≈666MiB; IO full avg60≈84.10% and
+memory full≈51.92% were observed. No resource policy or unrelated workload was changed;
+this pressure is not established as the cause of the inter-host packet loss.
+
+A bounded independent observer then watches the next **actual automatic** renewal,
+invocation`33e7c2fd498f4af2bba812b11b8281de`, start11:56:36 and exit1 at11:57:03UTC.
+Its own journal again reports FAIL_CLOSED/REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED.
+The terminal receipt still identifies05:27 operation`scheduled-1796189185-3544292832b2370a`.
+No manual start, copied operation, altered intent or replay was issued by the observer.
+This establishes an enabled but unsuccessful scheduler, not restoration of either node.
+
+## Synchronized path refinement — 11:28UTC
+
+Actual header-only captures have readiness and positive OWNER→each-host controls;
+final tcpdump status reports zero kernel drops. They refine, rather than overwrite,
+the earlier11:09 all-timeout matrix:
+
+- RU→NL1 and RU→NL2 ports22/443: outbound SYN observed on RU, matching arrival not
+  observed at either NL capture, connections time out.
+- NL1→RU ports22/443: SYN arrives at RU and RU emits SYN-ACK; the reply is not observed
+  at NL1 and connection times out.
+- NL2→RU ports22/443: actual handshake/connect succeeds, approximately44/48ms.
+
+This bounds a directional loss between guest capture points. It does not locate the
+hypervisor/router/ACL or establish which provider or actor is responsible. Host
+firewall/legacy-table/tc/XDP checks do not identify a matching drop. Aggregate NIC
+counters are not packet-specific evidence. Diagnostic controllers with failed capture
+readiness and a later EADDRINUSE source-port control remain failed/partial attempts;
+only the separate complete11:28 capture supports this matrix. No routes, services,
+listeners or firewall rules were changed between these observations.
+
 ## Recovery boundary
 
 No production recovery, deployment, restart, capture, support authority transfer or
@@ -102,7 +185,17 @@ with the retained mesh2 runtime/configuration. It has not been manually invoked.
 No failed/completed HA support operation is reopened; support mailbox recovery is
 not part of this incident's proposed normal-path recovery.
 
-## Exact hosting escalation, prepared but NOT SENT
+The normal source already distinguishes an expired **predecessor** from permission
+to serve with expired credentials: all-activated renewal validates the signed old
+leaf/CRL as input and requires a newly valid successor. The NL resume barrier includes
+a previously failed bootstrap, but only after commit/reconciliation and a durable
+single start intent. Thus neither an expiry bypass nor a new manual start loop is
+needed. Use this existing path only after direct channel/prestate checks pass; stop
+on an unresolved transaction or retained failed start, and use its specific recovery
+contract rather than repeating an effect. No claim is made that these future checks
+or authenticated traffic acceptance have already passed.
+
+## Initial hosting escalation — historical wording, NOT SENT
 
 Please investigate direct TCP filtering between RU VPS`185.251.89.19` and NL
 VPSs`185.10.158.212`/`185.10.158.196` on2December2026,10:40–11:09UTC. RU→NL ports22
@@ -117,6 +210,13 @@ The interruption prevents monitoring and scheduled credential renewal. Retained
 bounded MTR and header-only observations are available; no keys or user records
 are needed for the network investigation.
 
+The later private `control-1130/network-ticket.txt` and filtered
+`provider-syn-headers.txt` supersede this all-direction wording for submission: they
+include the successful NL2→RU direction and exact failed packet tuples. Neither is
+sent. They omit operator/internal addresses, secrets and user records. Official
+TrainHosting support form/contact discovery is not authenticated account access and
+does not identify NL1's retail account independently.
+
 ## Evidence and source
 
 Private bounded observations, scripts and raw journals:
@@ -130,3 +230,18 @@ No message, private key, individual device record or profile is committed.
 Inspection source is feature checkpoint`cee9bdbb`, runtime`cf9acc39`; production
 runtime remains unchanged. This documentation change requires only link/scope and
 whitespace validation, not a new historical application/arming/27fa test campaign.
+
+Follow-up installed-source/journal evidence is in `service-chronology-1140/` under the
+same private root; its diagnostic-status record distinguishes failed aggregate reads
+from successful separate queries. Inspection checkpoint is `ff8bff0f`; no runtime
+source change or deployment occurred. `control-1130/` retains the separate completed
+network observation and its index. The earlier evidence index remains immutable.
+The chronology index SHA256 is
+`5f7abb05801639c7bee5ccb04dd50c1a4cb0a47c4add849cb1c183ad8bc269ea`;
+morning renewal journal SHA256
+`5fea7f28e1e2c09a25d489dc481d8c97d12cada6015bb170f6a9fda93ecf7541`;
+actual fc-load channel receipt SHA256
+`6e92feba116de749ef09132dd51a0a53b4712af888b415b5ecdc97bf47586c37`.
+The separate `automatic-1156/observation.private.jsonl` SHA256 is
+`d4fedfe3c120fd28958258727b53b144280dd302464aee2f4c9c039b940b0ed6`;
+its index is`75f2bbb8e0d9b709fc19830ee5b714d0d1878b17be3a646b75314f41f4a8b213`.

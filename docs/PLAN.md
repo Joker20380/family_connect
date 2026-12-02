@@ -2,17 +2,20 @@
 
 ## Current engineering priority / Текущий critical path
 
-**Single current NEXT — restore the interrupted RU↔NL management path, then verify ordinary
-credential renewal, transport admission and public load on both NL nodes.** Current direct
-path times out although ICMP succeeds; installed NL leaf/CRL material is expired.
-The checked nodes are the documented post-migration `.212`/`.196`; NL2 registration
-names TrainHosting/Amsterdam, not the IP allocator.11:09 direct probes pass NL1↔NL2
-and OWNER→all hosts, but fail RU↔bothNL TCP22/443. Owner rejects all emergency bypasses.
-Resolve the direct-path failure through authenticated network management/support,
-without assuming the dropping provider or changing credentials/topology. That
-external-management access is not established by the available pinned host SSH.
-Do not mask this with restarted healthy VPN engines,
-expired-credential acceptance or a support-mailbox authority transfer.
+**Single current NEXT — restore verified ordinary RU→NL control-channel reachability,
+then complete normal renewal and independently verify both nodes' load and authenticated
+traffic.** The requested December1 regression check finds no replacement of the selected
+installed gateway/watch/load/renewal sources or units; accepted November hashes still match.
+Last renewal COMMITTED05:27:30; observed remote-readback refusal06:26:54 precedes expiry
+09:26:51 and NL1's explicit CREDENTIALS_REJECTED. Exact fc-load/pinned SSH checks still
+time out11:46, without the renewal SSH wrapper. The11:28 matrix is asymmetric: NL2→RU
+connects, RU→bothNL does not; preserve the earlier all-timeout observation as history.
+The actual next automatic renewal11:56–11:57 also fails remote readback; the05:27
+terminal operation remains unchanged. This is not a disabled timer or a completed repair.
+Investigate this direct-path failure without assuming its actor or changing topology.
+Authenticated upstream management is not supplied by the existing pinned host SSH;
+no provider ticket has been sent. Do not roll back unchanged services, restart healthy
+engines, accept expired credentials or transfer support authority. Owner rejects bypasses.
 [Urgent incident and bounded evidence](releases/2026-12-02-nl-connectivity-incident.md).
 
 **Deferred engineering step — qualify the journal adapter against the exact production30s collector

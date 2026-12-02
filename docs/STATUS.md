@@ -1,23 +1,25 @@
 # Текущее состояние / Current state
 
-**2 December,10:40–11:09UTC — urgent NL incident; NOT RECOVERED.** Both NL hosts and
-their TCP443 listeners are reachable from OWNER; local load samples and transport
-watchers are fresh. The public RU load endpoint returns HTTP200 but omits both NL
-nodes. RU→NL TCP22/443 and NL→RU22/443/8443 probes time out; a bounded simultaneous SYN
-observation sees RU transmission but no matching arrival at NL1. Both NL installed
-gateway certificates/CRLs expired09:26:51UTC; NL1 bootstrap is failed and NL2 remains
-running with expired material. RU scheduled renewal/reconciliation fail. This is
-not proof that either whole server is down, nor a support-mailbox diagnosis.
-ICMP succeeds in both directions while TCP fails; host routes, inspected firewall
-and interface filters do not explain the loss. No production recovery or configuration
-change performed. Owner explicitly rejects emergency bypasses; normal direct-path
-restoration requires resolving the direct network-path failure, not an OWNER relay.
-Documentation confirms the post-migration NL1 `.212` and NL2 `.196`, not retired
-`186.246.45.246`; the NL2 owner registration records TrainHosting/Amsterdam. IP-allocation
-names are not a substitute for that hosting record. Fresh11:09 probes pass OWNER→all
-three hosts and NL1↔NL2 TCP22/443, but fail RU↔bothNL on those ports. No hosting-panel
-change or support ticket has been performed; an authenticated upstream-management
-channel was not established in the inspected inputs.
+**2 December,10:40–11:57UTC — urgent NL incident; NOT RECOVERED.** The owner's
+suspected December1 service regression is checked against installed bytes and journals,
+not inferred from Git dates. Selected NL gateway/watch/load binaries and units retain
+their November bindings; RU renewal controller/serialization and scoped SSH wrapper
+also match their accepted sources. No December1 replacement is established in that
+scope. Last fleet renewal COMMITTED05:27:30; the current journal proves remote-readback
+refusals from06:26:54, before both NL leaf/CRL expiries09:26:51. NL1 fatal receipts now
+specifically establish CREDENTIALS_REJECTED, not merely a generic process exit.
+The actual fc-load UID's direct pinned SSH reads still time out to both NL at11:46.
+The independently watched automatic11:56–11:57 renewal again refuses remote readback;
+its terminal receipt remains the earlier05:27 COMMITTED operation. No manual retry.
+Both hosts/listeners remain reachable from OWNER. Synchronized11:28 observations
+narrow the earlier all-timeout matrix: NL2→RU22/443 succeeds, while RU→bothNL fails;
+NL1 SYN reaches RU, whose SYN-ACK is not observed back at NL1. This is an asymmetric,
+changing path failure, not proof of a particular hosting provider's fault or all-user
+VPN failure. Severe RU I/O pressure is a separate observed risk. No production change,
+blind rollback, healthy-service restart, support recovery, relay or provider ticket
+has been performed. Current post-migration targets remain `.212`/`.196`. Restore the
+normal control path, then verify ordinary renewal and authenticated node traffic;
+do not accept expired profiles or use a completed support operation as a health check.
 [Incident evidence and recovery boundary](releases/2026-12-02-nl-connectivity-incident.md).
 The engineering collector-profile NEXT below is deferred by this urgent incident.
 
