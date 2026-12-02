@@ -132,10 +132,27 @@ class Recovery:
             observed = settlement.terminal(directory, request)
             require(missing == [observed['marker']] and observed['pin'] == plan['marker_bindings'][missing[0]],
                     'RECOVERY_SETTLEMENT_MARKER_CHANGED')
-            proof = resume.absence(current)
+            if (Path(plan['successor'])/'plan.json').exists():
+                self.retirement_boundary()
+                self.successor(current)
+                proof = read(self.root/'stopped.json')
+                require(proof['boot'] == Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+                        'RECOVERY_SETTLEMENT_BOOT_CHANGED')
+                try:
+                    live = replacement.admission.binding(proof['old_binding']['pid'])
+                except (FileNotFoundError, ProcessLookupError):
+                    live = None
+                require(live != proof['old_binding'], 'RECOVERY_RETIRED_PROCESS_PRESENT')
+            else:
+                proof = resume.absence(current)
             require(proof['reason'] == 'CLEAN_UNIT_EXIT' and proof['graceful_exit_proven'] is True and
                     proof['old_binding'] == plan['observed']['local']['binding'], 'RECOVERY_SETTLEMENT_EXIT_UNPROVEN')
         return current
+
+    def retirement_boundary(self):
+        value = dict(plan_sha256=self.plan_hash, stopped_sha256=preparation.checksum(self.root/'stopped.json'))
+        require(read(self.root/'retirement-boundary.json') == value, 'RECOVERY_RETIREMENT_BOUNDARY_CHANGED')
+        return value
 
     def settlement(self, previous):
         intent = read(self.root/'settlement-intent.json')
@@ -242,6 +259,11 @@ class Recovery:
                         else:
                             save(publication_anchor, expected)
                     save(path, proof)
+            boundary = dict(plan_sha256=self.plan_hash, stopped_sha256=preparation.checksum(self.root/'stopped.json'))
+            if (self.root/'retirement-boundary.json').exists():
+                self.retirement_boundary()
+            else:
+                save(self.root/'retirement-boundary.json', boundary)
             return dict(result='RECOVERY_SUPPORT_CLEANLY_RETIRED', capture_lease=None)
 
     def observe(self):
@@ -281,6 +303,7 @@ class Recovery:
                         'RECOVERY_SUCCESSOR_HISTORY_CHANGED')
                 return self.observe()
             require((self.root/'stopped.json').is_file(), 'RECOVERY_STOP_REQUIRED')
+            self.retirement_boundary()
             if not successor.exists():
                 require(self.retirement() == read(self.root/'stopped.json'), 'RECOVERY_RETIREMENT_CHANGED')
                 resume.prepare(self.plan['previous'], successor, self.plan['participant'],

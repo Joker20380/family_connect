@@ -7,7 +7,10 @@ The prospective witness applies to an existing v1 worker; it does not attribute 
 marker. New `stop` stages pinned companion inputs under the predecessor participant, observes the live
 admitted generator via CPython3.14 remote execution, and requires readiness before SIGTERM. This is
 an explicitly scoped process modification in the future approved stop sequence, **not read-only prepare**.
-Complete terminal/unlink evidence and independent CLEAN_UNIT_EXIT are both required. Old v1 recovery
+Complete terminal/unlink evidence and independent CLEAN_UNIT_EXIT are both required. A separate exact
+retirement-boundary receipt seals the raw proof before successor preparation; subsequent observation
+checks the selected successor and old-process absence, not absence of the legitimate successor unit.
+Old v1 recovery
 plans/refusals are not upgraded or replayed. [Current contract/evidence](../releases/2026-12-02-recovery-settlement.md).
 
 Package decision readiness: pending root qualification/CI. Readiness to stop after future authorized

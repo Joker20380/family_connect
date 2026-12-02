@@ -113,6 +113,11 @@ def native(service, tmp_path, monkeypatch, request):
     monkeypatch.setattr(legacy, 'Channel', Remote)
     monkeypatch.setattr(preparation.handoff, 'SSHMailbox', Remote)
     try:
+        if isinstance(selection, dict) and selection.get('snapshot'):
+            public = plan['new_argv'][plan['new_argv'].index('--sender-public')+1]
+            expires = int(time.time())+110
+            save(data/'unused-snapshot', dict(schema=1, sequence=1, expires_at=expires, sender_public=public,
+                devices=[], node=dict(host='127.0.0.1', port=9, public_key=public, expires_at=expires)))
         assert run(root, remote) == 'HANDOFF_OPEN_CAPTURE_DENIED'
         manager.call('kill', '--signal=SIGTERM', '--kill-whom=main', manager.unit)
         wait_for(lambda: manager.state()['MainPID'] == '0', seconds=15)
@@ -301,7 +306,8 @@ def test_actual_controller_exit_reconciles_real_remote_effect(native, monkeypatc
 @pytest.mark.parametrize('native', [False,
     dict(variant=replacement.admission.MANDATORY_COLLECTOR_BASELINE),
     dict(variant=replacement.admission.MANDATORY_COLLECTOR_BASELINE, explicit=True),
-    dict(variant=replacement.admission.COLLECTOR_BASELINE)], indirect=True)
+    dict(variant=replacement.admission.COLLECTOR_BASELINE),
+    dict(variant=replacement.admission.MANDATORY_COLLECTOR_BASELINE, snapshot=True)], indirect=True)
 @pytest.mark.parametrize('interruption', ['replies', 'stop-reply', 'after-legacy-transition', 'after-resume'])
 def test_broken_before_first_preparation_support_only_recovery(native, monkeypatch, interruption):
     from copy import deepcopy
@@ -364,12 +370,23 @@ def test_broken_before_first_preparation_support_only_recovery(native, monkeypat
         wait_for(lambda: native['manager'].state()['MainPID'] == '0', seconds=15)
     assert recovery.Recovery(root).stop()['result'] == 'RECOVERY_SUPPORT_CLEANLY_RETIRED'
     assert recovery.Recovery(root).stop()['result'] == 'RECOVERY_SUPPORT_CLEANLY_RETIRED'
+    if isinstance(native['selection'], dict) and native['selection'].get('snapshot'):
+        directory = Path(read(root/'settlement-intent.json')['directory'])
+        assert (directory/'unlinked.json').is_file()
     original_prepare = resume.prepare
     def lost_preparation_response(*args, **kwargs):
         original_prepare(*args, **kwargs)
         raise TimeoutError('QUALIFICATION_PREPARATION_RESPONSE_LOST')
     calls = list(Remote.actions)
     stopped = (root/'stopped.json').read_bytes()
+    boundary = read(root/'retirement-boundary.json')
+    for changed in ({}, dict(boundary, unknown=True), dict(boundary, stopped_sha256='0'*64),
+                    dict(boundary, plan_sha256='0'*64)):
+        save(root/'retirement-boundary.json', changed, replace=True)
+        with pytest.raises(ValueError, match='RECOVERY_RETIREMENT_BOUNDARY_CHANGED'):
+            recovery.Recovery(root).apply()
+    save(root/'retirement-boundary.json', boundary, replace=True)
+    assert Remote.actions == calls
     with monkeypatch.context() as patch:
         patch.setattr(resume, 'prepare', lost_preparation_response)
         with pytest.raises(TimeoutError, match='PREPARATION_RESPONSE_LOST'):

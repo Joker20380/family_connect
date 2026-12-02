@@ -6,7 +6,9 @@ prospective companion binds the live admitted generator, marker inode and exact 
 drain/store closure and durable unlink completion; historical/unclassified markers remain protected.
 The e825d35e historical owner/settlement stays UNKNOWN. Grouped publications require a unique applied
 document explaining immutable job metadata; no cursor-only skipping. Components and16 genuine-history
-SSH cases pass; new root/automatic-successor/repeat acceptance and changed-source CI remain pending.
+SSH cases pass. A new quiet-worker variant exposes a phase-specific39a2 refusal after lawful Resume;
+the follow-up seals the original retirement boundary and passes4 genuine-unlink interruption/repeat
+cases without demanding successor-unit absence. New root/automatic-successor acceptance and CI remain pending.
 One NEXT: ONE NEW root b7 recovery through journal-backed observation, automatic successor advancement
 and completed repeat. Production remains unchanged/CLOSED;27fa DONE and arming PASS are not reopened.
 [Current source checkpoint](releases/2026-12-02-recovery-settlement.md).

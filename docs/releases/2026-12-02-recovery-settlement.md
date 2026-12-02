@@ -64,6 +64,26 @@ The prior root leaves, journals, stores, reservations and evidence root remain u
 
 ## Remaining gate
 
+### Phase-specific retirement follow-up
+
+Source39a2f356's16 native SSH cases retained their main uncertainty marker. They did not exercise
+post-admission validation of a genuinely settled/missing lifetime marker. A new valid snapshot fixture
+allows the original worker to complete normally and writes actual terminal/unlink evidence. On39 it
+reproduces `UNEXPECTED_DISK_DROPIN`: validation asks the retired unit to remain absent after legitimate
+successor installation. The failure and interrupted diagnostic run are retained, not relabelled PASS.
+
+The follow-up seals the already independently verified raw stop proof in a separate immutable
+`retirement-boundary.json` before successor preparation. Before admission, the original absence check
+still applies. Once a successor plan exists, validation requires this exact boundary, the complete
+source-validated successor/predecessor proof, unchanged boot and absence of the original process
+binding. It does not demand that the new admitted unit be empty. No old stopped proof is rewritten.
+Missing/incomplete boundary fails before remote effects; replacement `stop` reconciles the
+stopped-proof→boundary window by rechecking original retirement, not by manufacturing settlement.
+
+The new quiet native SSH variant passes all4 interruption cases (118.94s), with actual marker unlink,
+lawful Resume, authenticated observation and completed repeat. This is native/user SSH component
+coverage, not root automatic-collector acceptance. Historical markers remain protected.
+
 One NEXT: qualify ONE NEW root b7 operation with this companion and semantic replay through
 authenticated observation, real automatic successor cycles/source advancement and completed repeat.
 Root operation, successor manifest and changed-source CI are pending at this source checkpoint.
