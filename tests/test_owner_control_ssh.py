@@ -27,7 +27,7 @@ def test_exact_route_preserves_real_target_pins_and_forced_command(route):
     result = adapter.command(config, arguments, 0, 150)
     assert result[-len(arguments):] == arguments
     assert result[:5] == ['/run/family-connect-ssh-original', '-F', '/dev/null', '-o', 'ConnectionAttempts=1']
-    assert ('ProxyCommand=/usr/bin/python3.14 -I /var/lib/fc-profile-control/owner-control-test/owner_control_stream.py '
+    assert ('ProxyCommand=/usr/bin/python3.14 -I -S /var/lib/fc-profile-control/owner-control-test/owner_control_stream.py '
             '/run/fc-mesh-owner-control-20261202/nl1.sock 200') in result
 
 
@@ -98,3 +98,10 @@ def test_exec_once_preserves_lost_response_without_retry(route, monkeypatch):
     with pytest.raises(ConnectionError):
         adapter.main(['--config', '/config', '--sha256', 'digest', '--', *arguments])
     assert len(calls) == 1
+
+
+@pytest.mark.parametrize('arguments', [[], ['--help'], ['--sha256', 'hash', '--config', '/config', '--'],
+                                    ['--config', '/config', '--sha256', 'hash', 'shell']])
+def test_fixed_cli_rejects_malformed_arguments_before_access(arguments, monkeypatch):
+    monkeypatch.setattr(adapter, 'checked_file', lambda binding: pytest.fail('must not read'))
+    assert adapter.main(arguments) == 255

@@ -1,5 +1,4 @@
 """Lease-bound, exact-argv SSH carrier for an explicitly installed recovery route."""
-import argparse
 import hashlib
 import json
 import os
@@ -71,23 +70,20 @@ def command(config, arguments, uid, now):
     checked_socket(route['socket'])
     require(any(binding['path'] == '/usr/bin/python3.14' for binding in config['bindings']),
             'PROXY_INTERPRETER_BINDING')
-    proxy = shlex.join(['/usr/bin/python3.14', '-I', config['proxy']['path'],
+    proxy = shlex.join(['/usr/bin/python3.14', '-I', '-S', config['proxy']['path'],
                         route['socket']['path'], str(config['expires_at'])])
     return [config['ssh']['path'], '-F', '/dev/null', '-o', 'ConnectionAttempts=1',
             '-o', 'ProxyCommand=' + proxy, *arguments]
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--config', required=True)
-    parser.add_argument('--sha256', required=True)
-    parser.add_argument('ssh_arguments', nargs=argparse.REMAINDER)
-    options = parser.parse_args(argv)
     try:
-        raw = checked_file(dict(path=options.config, sha256=options.sha256, uid=0, gid=0, mode=0o644))
+        supplied = list(sys.argv[1:] if argv is None else argv)
+        require(len(supplied) >= 5 and supplied[0] == '--config' and supplied[2] == '--sha256'
+                and supplied[4] == '--', 'SSH_ARGUMENT_SEPARATOR')
+        raw = checked_file(dict(path=supplied[1], sha256=supplied[3], uid=0, gid=0, mode=0o644))
         config = json.loads(raw)
-        require(options.ssh_arguments[:1] == ['--'], 'SSH_ARGUMENT_SEPARATOR')
-        arguments = command(config, options.ssh_arguments[1:], os.geteuid(), time.time())
+        arguments = command(config, supplied[5:], os.geteuid(), time.time())
     except (ValueError, KeyError, TypeError, OSError):
         print('OWNER_CONTROL_ROUTE_REFUSED', file=sys.stderr)
         return 255

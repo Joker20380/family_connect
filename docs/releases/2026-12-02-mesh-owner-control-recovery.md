@@ -1,5 +1,31 @@
 # 2 December — bounded OWNER control route and production MESH recovery
 
+## 20:18UTC — user access restored; load-only successor qualified
+
+New operation `owner-mesh-20261202-owner-control-recovery` reaches COMMIT_DECIDED, then retains
+NEW_DIRECTORY_NOT_READY/RECOVERY_REQUIRED because the predecessor readers were inactive. A lost
+outer operator response is not replayed: independent transaction and stopped-unit readback gates
+the existing current-commit forward procedure. Under coordinator/node locks, exact equal readbacks,
+valid successor material, no prior start intent and pinned binaries, each NL starts once. Forward
+result is COMMITTED at19:59:03UTC; all three terminal archives verify/CLEANED, current owners absent.
+Strict independent readback20:00:01 confirms leaf/CRL23:48:44UTC, floor27494 and unchanged authority.
+Both native probes pass HTTP200/import, Family authentication,4HTTPS/3DNS/expected egress; neither
+uses the control tunnel. Own holds and temporary publisher configurations are retired. First natural
+renewal invocation92ade9bc1c56476dbe3b39005ea434cb reports NOOP20:01:34UTC, not a due-renewal PASS.
+
+Both public load samples initially return, but later bounded observation loses NL2 and sees aged
+NL1. The original5.282–6.084s sandbox observations had insufficient margin under the unchanged6s
+caller deadline and CPU5% limit. A small load-only successor removes argparse startup and disables
+site initialization (`-I -S`); cryptographic/file/UID/argv/socket/lease checks remain unchanged.
+Source SHA256 `a19aca2a84386ef0140d3f74f3054a37fb4d955a1b2923381e2f4d45b0e46dea`, unchanged
+stream helper `ff1e3d8937a0c07aa402937e3eea379bd19c7baf90d6c5895f8a2f7245087e94`;
+package `/var/lib/fc-profile-control/owner-control-a19aca2a8438`, exactly two UID994 load routes,
+configuration `920976ff8aa20909d841fdeb886f8c2debc9ef55fa26e5e3bee03e08f66eefb5`, launcher
+`8d0bc52f965d55cb95ace173c5ff3bb4526951fedeb00bb91d639cf23ab45866`. Same01:15UTC lease.
+135 focused tests PASS; six actual-sandbox load calls PASS3.596–4.400s, measured child CPU0.111–0.179s.
+This checkpoint qualifies the load-only delivery; its installed readback/public samples are still
+required. Renewal/directory-sync keep their already qualified8258a48a adapter, not this successor.
+
 ## In progress: source qualification, not restored user service
 
 Feature starts at aa454fccb7e4040a5a9396fb51631bcb7f709b4d; main and accepted support75

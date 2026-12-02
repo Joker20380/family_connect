@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+**20:18UTC: both NL user paths restored after expiry.** New operator operation
+`owner-mesh-20261202-owner-control-recovery` is COMMITTED/CLEANED after guarded forward recovery.
+Both native probes pass directory/import/authentication/4HTTPS/3DNS/expected egress. Leaf/CRL now
+expire23:48:44UTC, floor27494; authority unchanged. Own timer holds removed. Natural renewal check
+92ade9bc1c56476dbe3b39005ea434cb is NOOP, not due-renewal acceptance. OWNER control lease remains
+01:15UTC3December. Load intermittency was observed; a load-only low-startup-overhead adapter now
+passes135 tests and six actual UID994/5%-CPU reads in3.596–4.400s versus the unchanged6s deadline.
+**Immediate operational NEXT: apply this qualified load-only candidate and verify public samples.**
+Do not begin application/HA work; support75 remains untouched.
+
 **19:47UTC restoration IN PROGRESS, not user-connectivity acceptance.** Owner explicitly authorizes
 a bounded control-only OWNER route. Both real NL restricted RPCs and reconciliation now PASS from
 the renewal sandbox; physical route loss fails closed and reconnect readback passes.131 focused

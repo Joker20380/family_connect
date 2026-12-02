@@ -3,6 +3,12 @@
 ## Current engineering priority / Текущий critical path
 
 **Selected operational priority — restore MESH credential renewal and NL1/NL2 availability.**
+Current20:18UTC: both native user-traffic probes PASS after the new COMMITTED/CLEANED manual recovery.
+Timers restored; first natural scheduled check is NOOP, next real due renewal remains pending.
+One immediate operational NEXT: deploy the qualified load-only low-overhead adapter and check fresh
+public samples; then retain the explicit OWNER-independent maintenance/due-cycle gate.135 tests and
+six UID994/CPU5%/96M native6s calls pass. No authority, credential policy or resource-limit changes.
+
 Current19:47UTC: qualified temporary control-only OWNER route, not a user-traffic carrier.
 Exact real-host/restricted-key RPCs and reconciliation pass inside the renewal sandbox; physical
 disconnect/reconnect and131 tests pass, including post-effect lost-reply recovery. Both fc-load
