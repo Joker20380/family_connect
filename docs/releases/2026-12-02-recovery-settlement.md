@@ -1,16 +1,24 @@
 # 2 December — existing v1 retirement witness and publication consumption
 
-## Successor75cbad43 — exact-profile root PASS; final Linux CI pending
+## Successor75cbad43 — exact-profile root/CI PASS; decision packet READY
 
-Final bounded check at16:25UTC: Linux46917863013 is still without terminal acceptance; the one
-engineering NEXT remains closing that exact-source gate. The packet is concrete but not declared
-READY for execution approval.8 shell blocks pass syntax checking; independent service-account
+**Separate post-expiry operational readback16:47:13UTC:** both NL current leaf/CRL expired at
+16:45:45UTC. Strict pinned direct SSH reads confirm unchanged profile hashes and expiry; no later
+credential replacement observed. Earlier authenticated traffic is not post-expiry health evidence.
+[New read-only receipt](2026-12-02-mesh-post-expiry.receipt.json). No recovery or service mutation.
+
+Final bounded check at16:42UTC: exact-source Linux46917863013 SUCCESS (job completed16:34:18UTC),
+including full-suite coverage, GTK rendering/interaction, build and extracted-runtime gates.
+The selected engineering task is DONE; the concrete packet is READY for a separate production
+decision, not authorized for execution.8 shell blocks pass syntax checking; independent service-account
 commands explicitly include supplemental GID979 rather than assuming ordinary login membership.
-Both protected backing hashes are independently unchanged after own-VM teardown. A fifth scheduled
-MESH invocation5629fcc59a5b4be5896b780e34a2fdc1 fails at16:25:10.074942UTC with the same explicit
+Both protected backing hashes are independently unchanged after own-VM teardown. A sixth scheduled
+MESH invocation3701ed7abefe415bb4ddca52027330ae fails at16:40:11.546756UTC with the explicit
 REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED result; operation ID still unobserved, not substituted.
-[Separate final-check receipt](2026-12-02-production-profile-final-check.json) preserves the earlier
-due-cycle receipt unchanged. No production stop/delivery/authority change or version change.
+[Latest scheduled failure](2026-12-02-mesh-due-renewal-final.receipt.json) preserves the earlier
+due-cycle and16:25 final-check receipts unchanged. Last checked leaf/CRL expiry remains16:45:45UTC /
+17:45:45Brussels; this is an operational alert, not a due-renewal PASS. No production
+stop/delivery/authority change or version change.
 
 Source `75cbad43e46ddf2535b51c6db02f875b9540b5c8` on the existing feature is independently delivered
 and qualified on a NEW bounded root/systemd/SSH overlay. Production remains unchanged. This source
@@ -77,11 +85,15 @@ general disk audit was run. The source4f2 failed overlay is retained read-only b
 ### Applicable CI and separate decisions
 
 - Exact75 HA-native46917862161, phase046917862533 and readiness46917862857: SUCCESS.
-- Exact75 Linux46917863013: pending; final render/build/extracted-runtime gate not yet claimed.
-  At16:20UTC it is still in Local HTTP contract proxy (APT preparation, since15:43:20); full-suite,
-  render/build/extracted stages have not run. Job143590770350 logs return404 BlobNotFound while
-  running, so the particular APT/network cause is UNKNOWN. Do not equate this with a test failure
-  or silently replace it with4f2 PASS. [Exact CI and reuse inputs](2026-12-02-production-collector-profile.ci.json).
+- Exact75 Linux46917863013/job143590770350: SUCCESS; full-suite coverage PASS, no failure/error IDs.
+  Standard:10590 passed/1059 skipped/724 deselected; root:258 passed; snapshot314:98 passed;
+  native314:210 passed/158 skipped. Context collections cover the declared inventory; these skip
+  counts are not hidden by the separate202/0-skips component gate. GTK render/interaction, paired
+  build and extracted-runtime checks all succeed. The earlier running/APT observation is retained,
+  not rewritten as an earlier PASS. [Final CI receipt](2026-12-02-production-collector-profile.ci-final.json)
+  and [earlier observation/reuse inputs](2026-12-02-production-collector-profile.ci.json).
+  Three downloaded ZIP digests match GitHub metadata; the preview's35 manifest members verify and
+  the legacy archive retains six files. These are CI artifacts, not new public installers or rollout.
 - Initial46912256768 at4f2: SUCCESS;40 exact mode/type/blob inputs unchanged to75.
 - Publisher46710236830 atdae5: accepted original component;25 exact inputs unchanged to75; NOT_RUN at75.
 - All five4f2 gates succeeded, but4f2 CI is not a substitute for the changed75 root/profile gate.
@@ -93,7 +105,8 @@ Private evidence remains in `production-collector-profile-20261202`, including f
 the qualification/supplement archives, source/runtime file maps, proposed production config, CI input
 comparisons and actual loaded states. Original cf9 contents receipt cedf4ce7… is independently unchanged.
 
-Engineering NEXT is only final applicable Linux CI and packet decision-readiness closure. Separate
+Selected engineering objective is complete. Single queued NEXT is full installed legacy application
+successor qualification with fresh scoped capacity, not started or automatically authorized. Separate
 future production delivery/installed-byte/UID/resource/management gates must precede any support stop.
 Production support recovery, full installed application, cold/ordinary boot and wider HA-02 are NOT_RUN.
 No release version/tag/catalog/installer changed. Source commits are not deployment receipts.

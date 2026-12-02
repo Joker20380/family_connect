@@ -1,0 +1,275 @@
+{
+  "applicable_ci": "PASS",
+  "closure_sha256": "995736f5454cff6465511fa4bd9eb73a61eb128ce5ddbedcb29327ecd284aae8",
+  "decision_packet": "READY_FOR_SEPARATE_PRODUCTION_DECISION",
+  "downloaded_artifacts": [
+    {
+      "downloaded_bytes": 274174,
+      "github_digest_match": true,
+      "id": 15632310748,
+      "name": "linux-control-preview",
+      "sha256": "9d8c3b8872f37cd5ca4abff4a7ee41d0c66ae8a11bc848b355ee917bc458d0ea"
+    },
+    {
+      "downloaded_bytes": 515346,
+      "github_digest_match": true,
+      "id": 15630328595,
+      "name": "control-full-pytest",
+      "sha256": "67d4fde868daf55c360fd76efdb704d53881468d23ba308be94d56b7aeef52c5"
+    },
+    {
+      "downloaded_bytes": 48716,
+      "github_digest_match": true,
+      "id": 15630238749,
+      "name": "control-conformance-v1-TEST-ONLY",
+      "sha256": "46fda6ae92ad869b22f135b02085624fa015529589c73b7c080d7fc2d9b85406"
+    }
+  ],
+  "full_suite": {
+    "completed": true,
+    "context_collections": [
+      {
+        "collection_sha256": "a06c8ae767c727403e28c5de20036eba0b1e7b507b4dec8d0776664ba493b96f",
+        "context": "standard",
+        "returncode": 0,
+        "tests": 11649
+      },
+      {
+        "collection_sha256": "672e7c7784d2c49ba472f2d4e325d9742a2fff36faf0053d98883ac003d95ae3",
+        "context": "root",
+        "returncode": 0,
+        "tests": 258
+      },
+      {
+        "collection_sha256": "a463d77b0f38a1200ba7aecf3622d35eba7bfd71ad8df6f1ffd50275ad45e3fc",
+        "context": "snapshot314",
+        "returncode": 0,
+        "tests": 98
+      },
+      {
+        "collection_sha256": "72ceb049f0cf91e95b7317bf8afdc757aca83bcf86e61b1e4742ea2d6f25cb35",
+        "context": "native314",
+        "returncode": 0,
+        "tests": 368
+      }
+    ],
+    "coverage_pass": true,
+    "error_ids": [],
+    "failure_ids": [],
+    "receipt_sha256": "68ac378a204ee8236e7c37d6c3cdc710bda645e6d69f496656534bdf940687f4",
+    "summary_lines": [
+      "10590 passed, 1059 skipped, 724 deselected, 117 warnings, 7 subtests passed in 837.04s (0:13:57)",
+      "258 passed, 5 warnings in 5.13s",
+      "98 passed in 1.50s",
+      "210 passed, 158 skipped in 27.51s"
+    ]
+  },
+  "observed_at": "2026-12-02T16:46:18.665181+00:00",
+  "preview_manifest": {
+    "all_member_hashes_verified": true,
+    "control_archive_sha256": "235cac5925d938ae3bf60655f28f330b7b18afb869bc7115be7d25a517c5c719",
+    "file_count": 35,
+    "legacy_archive_sha256": "1d7a8de2650a91e82306a40bba5d18b9a71fc9659744647065f3e55f25496c47",
+    "legacy_file_count": 6
+  },
+  "production_delivery": "NOT_RUN",
+  "production_recovery": "NOT_RUN",
+  "production_stop": "NOT_RUN",
+  "profile": "owner-production-collectors-20261202-v1",
+  "public_artifacts_changed": false,
+  "release_version_changed": false,
+  "reuse_evidence": {
+    "path": "docs/releases/2026-12-02-production-collector-profile.ci.json",
+    "sha256": "4dc5546c09b41fa67976bb946ebaefc62169d9ffbfdb8228803545317ee81155"
+  },
+  "reused": {
+    "initial": {
+      "exact_mode_type_blob_input_count": 40,
+      "executed_at_target": false,
+      "input_equality_verified": true,
+      "original_run": 46912256768,
+      "original_source": "4f2a7d1e65be62c0472cdae7bc13668f7650977b",
+      "target": "75cbad43e46ddf2535b51c6db02f875b9540b5c8"
+    },
+    "publisher": {
+      "exact_mode_type_blob_input_count": 25,
+      "executed_at_target": false,
+      "input_equality_verified": true,
+      "original_run": 46710236830,
+      "original_source": "dae5b2f2f0b7cb14ac0f05ee74315483b4a227a9",
+      "target": "75cbad43e46ddf2535b51c6db02f875b9540b5c8"
+    }
+  },
+  "runs": {
+    "ha_native": {
+      "conclusion": "success",
+      "head_sha": "75cbad43e46ddf2535b51c6db02f875b9540b5c8",
+      "html_url": "https://github.com/Joker20380/family_connect/actions/runs/46917862161",
+      "id": 46917862161,
+      "status": "completed"
+    },
+    "linux": {
+      "conclusion": "success",
+      "head_sha": "75cbad43e46ddf2535b51c6db02f875b9540b5c8",
+      "html_url": "https://github.com/Joker20380/family_connect/actions/runs/46917863013",
+      "id": 46917863013,
+      "job_completed_at": "2026-12-02T16:34:18Z",
+      "job_id": 143590770350,
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/setup-python@v5",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Isolated root-owned Python 3.14 launcher fixture",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/setup-python@v5",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Local HTTP contract proxy",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Prepare Python 3.13 and verify real full-suite imports",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Targeted desktop dependency regressions",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Build version-pinned networkless native maintenance fixture",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/setup-go@v5",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run go mod download",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Provision source-pinned release fixtures",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Protocol, crash recovery, arbiter and packaging regression",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Record sanitized full-suite failure IDs",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "System GTK dependencies",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Render and interaction regression",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Build paired preview and legacy six-file archive",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run extracted artifacts outside checkout",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Extracted GTK recovery and public bundle digest",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/setup-go@v5",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Complete job",
+          "status": "completed"
+        }
+      ],
+      "updated_at": "2026-12-02T16:34:19Z"
+    },
+    "phase0": {
+      "conclusion": "success",
+      "head_sha": "75cbad43e46ddf2535b51c6db02f875b9540b5c8",
+      "html_url": "https://github.com/Joker20380/family_connect/actions/runs/46917862533",
+      "id": 46917862533,
+      "status": "completed"
+    },
+    "readiness": {
+      "conclusion": "success",
+      "head_sha": "75cbad43e46ddf2535b51c6db02f875b9540b5c8",
+      "html_url": "https://github.com/Joker20380/family_connect/actions/runs/46917862857",
+      "id": 46917862857,
+      "status": "completed"
+    }
+  },
+  "schema": "fc-source-ci-final-v1",
+  "source": "75cbad43e46ddf2535b51c6db02f875b9540b5c8"
+}

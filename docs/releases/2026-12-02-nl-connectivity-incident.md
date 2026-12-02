@@ -1,5 +1,23 @@
 # NL connectivity incident — 2 December 2026
 
+**16:47:13UTC independent read-only confirmation: both NL current leaf AND CRL are expired.**
+NL1/NL2 original profile hashes remain unchanged; expiry16:45:45UTC /17:45:45Brussels is now past.
+No successful due renewal or replacement credentials is observed. Direct management SSH remains
+reachable with existing strict pins; that is not MESH authentication/traffic acceptance.
+[Post-expiry receipt](2026-12-02-mesh-post-expiry.receipt.json). No forced renewal, replay or mutation.
+
+Latest16:42:20UTC read-only follow-up: the16:39:40 invocation
+`3701ed7abefe415bb4ddca52027330ae` terminates16:40:11.546756UTC with
+FAIL_CLOSED/REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED, automatic_retry=false and alert delivery
+UNAVAILABLE. This is the sixth due failure, not NOOP or successful renewal. Its operation ID is
+not exposed by the terminal receipt and remains UNKNOWN. Last checked leaf/CRL expiry is
+16:45:45UTC /17:45:45Brussels; no later successful renewal is observed. No force, manual replay or
+production service change. [New bounded receipt](2026-12-02-mesh-due-renewal-final.receipt.json).
+Collector-profile CI/root acceptance does not resolve this operational failure or establish the
+cause of the original network interruption. Earlier receipts and observations remain unchanged.
+
+### Earlier bounded observations
+
 Final16:25UTC read-only follow-up: the16:24 invocation5629fcc59a5b4be5896b780e34a2fdc1 terminates
 FAIL_CLOSED/REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED at16:25:10.074942UTC. This is the fifth retained
 failure in the due window, not NOOP or a committed renewal. Earlier receipts are unchanged;

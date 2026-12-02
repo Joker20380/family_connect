@@ -2,23 +2,27 @@
 
 ## Current engineering priority / Текущий critical path
 
-**Single engineering NEXT — finish final applicable Linux CI and decision-readiness of successor75.**
-Final16:25 check retains that NEXT: Linux46917863013 has no terminal acceptance. Separate operational
-control retains a fifth due-renewal FAIL_CLOSED (5629fcc59a5b4be5896b780e34a2fdc1), not a new task
-authorization. No production recovery/delivery or broader application work started.
+**Selected exact production-profile task DONE — successor75 and concrete decision packet READY.**
+Exact-source Linux46917863013 is SUCCESS, including full-suite coverage, GTK interaction/render,
+paired build and extracted-artifact checks; downloaded artifacts and their manifests verify.
+No production recovery/delivery or broader application work started.
 The exact source-bound production profile is root-qualified on a NEW operation: real30s timer
 semantics/HMAC alias consumption, preserved sandbox/deadlines/UIDs, mandatory b7, clean retirement,
 authenticated semantic observation, automatic cursor/jobs1→2 and immutable completed repeat.
 202 local components and12 actual service negatives pass; HA-native/phase0/readiness75 SUCCESS.
-Closure and concrete support-only packet are prepared; Linux46917863013 remains pending.
+Closure, final CI and concrete support-only packet are complete; future production receipts are not
+required to prepare the packet for a separate decision, but are mandatory before any support stop.
 Do not reopen cf9 settlement,27fa DONE or arming PASS. e825d35e remains UNKNOWN; refused4f2 retained.
-After this closure, full installed application successor qualification is queued, **not authorized to
-start automatically**; full PG/console/publisher and actual cold/ordinary boots remain separate gates.
+**Single queued engineering NEXT — full installed legacy application successor qualification with
+fresh scoped capacity. Not authorized to start automatically.** Full PG/console/publisher and actual
+cold/ordinary boots remain separate gates; no broader target was booted in this iteration.
 
 Operational MESH alert is distinct from this engineering NEXT: the due window began15:15:45UTC,
-four scheduled invocations through16:10 terminate FAIL_CLOSED/REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED.
-No new renewal commit; both NL leaf/CRL expiry16:45:45UTC. Fresh native authentication succeeds but
-full traffic/load checks fail. Preserve failures; do not force renewal or replay the manual operation.
+six scheduled invocations through16:39 terminate FAIL_CLOSED/REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED.
+Latest3701ed7abefe415bb4ddca52027330ae terminates16:40:11.546756UTC, read16:42:20UTC. No successful
+due renewal is observed;16:47:13UTC direct readback confirms BOTH NL leaf/CRL expired16:45:45UTC.
+Earlier native authentication succeeded but full traffic/load checks failed; this is not post-expiry
+health acceptance. Preserve failures; do not force renewal or replay the manual operation.
 Any production delivery/support interruption still needs its separate decision and fresh independent
 installed-byte/UID/resource/management gates. No such action occurred in this iteration.
 [Current qualification/operational evidence](releases/2026-12-02-recovery-settlement.md).

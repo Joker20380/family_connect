@@ -1,0 +1,37 @@
+{
+  "active_state": "failed",
+  "automatic_retry": false,
+  "cause": "REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED",
+  "due_failure_count_observed": 6,
+  "due_since": "2026-12-02T15:15:45Z",
+  "exec_main_status": 1,
+  "forced_renewal": false,
+  "host": "185.251.89.19",
+  "invocation": "3701ed7abefe415bb4ddca52027330ae",
+  "last_checked_leaf_crl_expiry": "2026-12-02T16:45:45Z",
+  "last_checked_leaf_crl_expiry_brussels": "2026-12-02T17:45:45+01:00",
+  "manual_recovery_replayed": false,
+  "observed_at": "2026-12-02T16:42:20Z",
+  "operation_id": null,
+  "operation_id_status": "UNKNOWN_NOT_EXPOSED_BY_TERMINAL_RECEIPT",
+  "original_network_interruption_cause": "UNKNOWN",
+  "prior_noop_is_renewal_acceptance": false,
+  "prior_receipts_preserved": [
+    "2026-12-02-mesh-due-renewal.receipt.json",
+    "2026-12-02-production-profile-final-check.json"
+  ],
+  "production_service_changes": false,
+  "raw_private_evidence": {
+    "filename": "mesh-final-ci.private.txt",
+    "sha256": "096fcc5f05d6b8bd6749b93dcc51aba83bd5b0ac1bf819ab006555f50db765c0"
+  },
+  "read_only": true,
+  "remote_alert_delivery": "UNAVAILABLE",
+  "result": "FAIL_CLOSED",
+  "ru_direct_awg_tcp_paid_watch": "SEPARATE_UNRESOLVED",
+  "scheduled_start": "2026-12-02T16:39:40.834003Z",
+  "schema": "fc-mesh-due-renewal-final-observation-v1",
+  "successful_due_renewal_observed": false,
+  "terminal_at": "2026-12-02T16:40:11.546756Z",
+  "unit": "family-connect-credential-renewal.service"
+}

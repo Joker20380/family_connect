@@ -1,6 +1,6 @@
 # OWNER/NL1 support-only recovery packet — after7bcf839f
 
-## Production-shaped successor75cbad43 — root qualified, final CI pending
+## Production-shaped successor75cbad43 — qualified and ready for a separate decision
 
 This is the concrete successor packet, not instructions to execute it during this engineering turn.
 Source `75cbad43e46ddf2535b51c6db02f875b9540b5c8`, explicit profile
@@ -9,16 +9,23 @@ Real automatic successor cycles consume generation2 aliases, advance cursor/jobs
 new-controller completed repeat. Twelve refusals run inside the actual service sandbox.
 [Qualification and limitations](../releases/2026-12-02-recovery-settlement.md),
 [source/closure manifest](../releases/2026-12-02-production-collector-profile.manifest.json),
-[root receipt](../releases/2026-12-02-production-collector-profile.qualification.json).
+[root receipt](../releases/2026-12-02-production-collector-profile.qualification.json),
+[final exact-source CI](../releases/2026-12-02-production-collector-profile.ci-final.json).
 
 Three separate states:
-1. **Specific production-decision packet: final Linux CI pending**; root/profile/closure qualified.
+1. **Specific production-decision packet: READY**; root/profile/closure and applicable CI qualified.
 2. **Permission to stop support after separately authorized delivery and all checks: NOT_RUN**.
 3. **Production support recovery performed: NOT_RUN**.
 
 Future delivery receipts are not required to review this packet. They are required before stop.
 Current operational refusals include production NeedDaemonReload=yes and failing RU→NL management/
 load channels during the due MESH renewal. They are not bypassed by laboratory acceptance.
+At16:42:20UTC the sixth due invocation is independently confirmed FAIL_CLOSED; last checked leaf/CRL
+expiry is16:45:45UTC. READY means ready to review the bounded proposal, not current operational
+health, delivery permission or permission to stop. Refresh these management/credential gates before
+any later execution decision; retain unknown outcomes instead of silently retrying them.
+Independent16:47:13UTC readback now confirms both NL leaf AND CRL expired at that boundary.
+No replacement credentials observed; earlier authenticated probes are not post-expiry acceptance.
 No production delivery, daemon-reload, stop/restart, authority or generation change occurred here.
 
 ### Immutable payload and preserved profile

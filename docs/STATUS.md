@@ -1,31 +1,39 @@
 # Текущее состояние / Current state
 
-**Final16:25UTC check:** fifth due invocation5629fcc59a5b4be5896b780e34a2fdc1 also FAIL_CLOSED;
-no due-renewal PASS. Linux46917863013 still has no terminal acceptance; packet is not declared READY.
-Only engineering NEXT remains the exact75 Linux gate. Both own VMs are retired, retained backing
-hashes unchanged,8 packet shell blocks syntax-checked with explicit service supplementary group.
-[Final check](releases/2026-12-02-production-profile-final-check.json). No production actions.
+**Operational alert16:47:13UTC: independent pinned SSH readback confirms expired leaf AND CRL on
+both NL1/NL2 (expiry16:45:45UTC /17:45:45Brussels).** No successful due renewal or replacement
+credentials observed. Earlier authenticated probes do not prove post-expiry health.
+[Post-expiry receipt](releases/2026-12-02-mesh-post-expiry.receipt.json). No production mutation.
 
-**2 December,16:14UTC — successor75 exact production collector profile ROOT PASS; final Linux CI pending.**
+**2 December,16:42UTC — successor75 exact production collector profile DONE; decision packet READY.**
 New genuine b7 root operation5 completes retirement/reclosure/drain/rollover/Resume, authenticated and
 semantic observation, real30s successor cycles, cursor/jobs1→2 and new-controller completed repeat.
 Exact HMAC aliases/generation2,20s/25s deadlines, sandbox and reader-group access are exercised;
 12 service-level refusals and202 local components pass. New closure/packet is assembled; old cf9
 contents receipt and refused4f2 operation are unchanged. No production recovery/delivery occurred.
-Exact75 HA-native/phase0/readiness pass; Initial4f2 and publisherdae5 have independently unchanged
-40/25 input bindings. **Single engineering NEXT: finish applicable Linux CI and packet readiness.**
+Exact75 HA-native/phase0/readiness and Linux46917863013 SUCCESS. Full-suite coverage, GTK rendering/
+interaction, paired build and extracted-artifact gates pass; downloaded CI artifact digests verify.
+Initial4f2 and publisherdae5 have independently unchanged40/25 input bindings. Both own VMs are
+retired; backings/reservations remain intact. Eight packet shell blocks pass syntax checking.
+**Single queued engineering NEXT: full installed legacy application successor qualification with
+fresh scoped capacity; not started or authorized automatically by completing this task.**
 Production installed-byte/UID/resource/management and interruption approval, full application/boot
 and wider HA-02 remain separate. Main da94566a,27fa/arming scopes and e825d35e UNKNOWN are preserved.
+[Final CI receipt](releases/2026-12-02-production-collector-profile.ci-final.json),
+[concrete decision packet](operators/support-only-recovery-packet.md).
 
 **Separate operational alert: due MESH renewal FAILED CLOSED, not PENDING or NOOP/PASS.**
-Installed90-minute threshold makes leaf/CRL due15:15:45UTC. Scheduled15:24/15:39/15:54/16:09 invocations
-terminate REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED; no new committed renewal is observed. Both NL
-credentials/CRL still expire16:45:45UTC /17:45:45Brussels. Native authentication/current directories
-work, but fresh traffic fails (NL1 HTTPS2/4, NL2 HTTPS3/4; DNS0/3/no expected-egress acceptance), and
+Installed90-minute threshold makes leaf/CRL due15:15:45UTC. Six scheduled invocations through16:39
+terminate REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED; the latest3701ed7abefe415bb4ddca52027330ae
+fails16:40:11.546756UTC, independently read16:42:20UTC. No successful due renewal is observed;
+its operation ID is UNKNOWN, not the old manual operation. Last checked NL credentials/CRL expire
+16:45:45UTC /17:45:45Brussels. At15:58–16:02 native authentication/current directories
+worked, but traffic failed (NL1 HTTPS2/4, NL2 HTTPS3/4; DNS0/3/no expected-egress acceptance), and
 RU's штатные load routes time out to both NL22/443. Direct pinned management reaches both NL.
 No forced renewal or replay of the completed manual repair. Prior outage cause UNKNOWN; older RU
 direct AWG/TCP/paid-watch remains separate. [Due-cycle receipt](releases/2026-12-02-mesh-due-renewal.receipt.json),
 [qualification and packet](releases/2026-12-02-recovery-settlement.md).
+[Latest scheduled failure](releases/2026-12-02-mesh-due-renewal-final.receipt.json).
 
 ### Historical source/qualification checkpoints
 

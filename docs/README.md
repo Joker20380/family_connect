@@ -1,11 +1,11 @@
 # Documentation
 
-[2 December12:58UTC: both NL MESH connections and public load recovered through normal current-commit reconciliation; next due renewal remains to verify](releases/2026-12-02-nl-connectivity-incident.md).
+[2 December16:47UTC: six due automatic MESH renewals FAIL_CLOSED; both NL leaf/CRL confirmed expired16:45:45UTC, prior recovery remains scoped](releases/2026-12-02-nl-connectivity-incident.md).
 
-[2 December cf9: root b7 support-only recovery and witnessed successor repeat; production30s collector profile remains blocked](releases/2026-12-02-recovery-settlement.md).
+[2 December successor75: exact production30s/HMAC collector profile, new root b7 recovery/repeat and applicable CI PASS; no production recovery](releases/2026-12-02-recovery-settlement.md).
 
 [Legacy installed boundary · 1 December after05a85b39: dedicated root closure and real root SSH support recovery PASS; automatic application/boot integration remains open](releases/2026-12-01-legacy-installed.md).
-[Specific OWNER/NL1 support-only recovery packet — checkable, not authorized or production-ready](operators/support-only-recovery-packet.md).
+[Specific OWNER/NL1 support-only recovery packet — READY for a separate production decision; delivery/stop and actual production recovery NOT_RUN](operators/support-only-recovery-packet.md).
 [2 December: exact retirement/baseline binding fixed; new root b7 marker refusal retained](releases/2026-12-02-recovery-proof.md).
 
 [OWNER transition · 1 December: read-only preparation component; actual NL1 binding refusal retained, concrete impact packet NOT READY, no production transition](releases/2026-12-01-owner-transition.md).

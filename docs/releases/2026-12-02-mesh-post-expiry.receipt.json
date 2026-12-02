@@ -1,0 +1,46 @@
+{
+  "earlier_traffic_is_post_expiry_acceptance": false,
+  "forced_renewal": false,
+  "manual_recovery_replayed": false,
+  "observations": {
+    "NL1": {
+      "observation": {
+        "at": "2026-12-02T16:47:13.535466+00:00",
+        "profiles": [
+          {
+            "crl_expired": true,
+            "crl_expiry": "2026-12-02T16:45:45+00:00",
+            "leaf_expired": true,
+            "leaf_expiry": "2026-12-02T16:45:45+00:00",
+            "path": "/etc/fc-canonical-pinned-venv/profile.json",
+            "profile_sha256": "f801064afce5dcf3bc760263f7488d0a78bbc188cb60b155dc191406ea22d286"
+          }
+        ]
+      },
+      "private_readback_sha256": "2e4b5fe0b3b92220c3c769c5530e491e6a5156957c796200388367d83cd2482f"
+    },
+    "NL2": {
+      "observation": {
+        "at": "2026-12-02T16:47:13.435131+00:00",
+        "profiles": [
+          {
+            "crl_expired": true,
+            "crl_expiry": "2026-12-02T16:45:45+00:00",
+            "leaf_expired": true,
+            "leaf_expiry": "2026-12-02T16:45:45+00:00",
+            "path": "/etc/fc-canonical-mesh2/profile.json",
+            "profile_sha256": "864bab67e35ea907b2a8a4c861a60f0b669232981398a67438fb5611c302e0d9"
+          }
+        ]
+      },
+      "private_readback_sha256": "136e7cb93df9b6daccf1460a63a4209416edf8b32933b95ce7d2347afdfbecc3"
+    }
+  },
+  "prior_terminal_receipt_preserved": "2026-12-02-mesh-due-renewal-final.receipt.json",
+  "production_service_changes": false,
+  "read_only": true,
+  "result": "BOTH_NL_LEAF_AND_CRL_EXPIRED",
+  "schema": "fc-mesh-post-expiry-observation-v1",
+  "strict_existing_ssh_pins": true,
+  "successful_due_renewal_observed": false
+}
