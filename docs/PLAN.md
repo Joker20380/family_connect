@@ -2,7 +2,15 @@
 
 ## Current engineering priority / Текущий critical path
 
-**Single current NEXT — qualify the journal adapter against the exact production30s collector
+**Single current NEXT — restore the interrupted RU↔NL management path, then verify ordinary
+credential renewal, transport admission and public load on both NL nodes.** Current direct
+path times out although ICMP succeeds; installed NL leaf/CRL material is expired.
+Owner rejects all emergency bypasses. Resolve the direct-path filtering with the
+hosting network, without changing credentials or topology. Do not mask this with restarted healthy VPN engines,
+expired-credential acceptance or a support-mailbox authority transfer.
+[Urgent incident and bounded evidence](releases/2026-12-02-nl-connectivity-incident.md).
+
+**Deferred engineering step — qualify the journal adapter against the exact production30s collector
 timers and HMAC drop-ins, without changing cadence or loosening source/alias guards.**
 cf9acc39 root support-only acceptance now covers lawful retirement/reclosure/Resume, journal-backed
 observation, automatic successor cursor/jobs1→2 and new-controller completed repeat. The original

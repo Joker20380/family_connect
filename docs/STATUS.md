@@ -1,5 +1,20 @@
 # Текущее состояние / Current state
 
+**2 December,10:40–10:56UTC — urgent NL incident; NOT RECOVERED.** Both NL hosts and
+their TCP443 listeners are reachable from OWNER; local load samples and transport
+watchers are fresh. The public RU load endpoint returns HTTP200 but omits both NL
+nodes. RU→NL TCP22/443 and NL→RU22/443/8443 probes time out; a bounded simultaneous SYN
+observation sees RU transmission but no matching arrival at NL1. Both NL installed
+gateway certificates/CRLs expired09:26:51UTC; NL1 bootstrap is failed and NL2 remains
+running with expired material. RU scheduled renewal/reconciliation fail. This is
+not proof that either whole server is down, nor a support-mailbox diagnosis.
+ICMP succeeds in both directions while TCP fails; host routes, inspected firewall
+and interface filters do not explain the loss. No production recovery or configuration
+change performed. Owner explicitly rejects emergency bypasses; normal direct-path
+restoration requires upstream network/provider action, not an OWNER relay.
+[Incident evidence and recovery boundary](releases/2026-12-02-nl-connectivity-incident.md).
+The engineering collector-profile NEXT below is deferred by this urgent incident.
+
 **2 December, cf9acc39 — root b7 support-only recovery qualified; production unit profile blocked.**
 The distinct cf9 operation reaches clean retirement, real remote reclosure/drain/rollover, Resume,
 authenticated journal-backed observation, real automatic successor cycles, cursor/jobs1→2 and
