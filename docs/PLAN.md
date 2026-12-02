@@ -17,6 +17,10 @@ actual witnessed semantic acceptance, subsequent automatic invocations and immut
 The current packet is NOT READY for this one concrete technical boundary. Future production delivery,
 UID/resource/management checks remain mandatory pre-stop actions, not already-required receipts.
 [Exact source, matrix and evidence](releases/2026-12-02-recovery-proof.md).
+Changed-source d4 HA-native/phase0/readiness and full Linux SUCCESS (including render/build/extracted
+runtime/GTK). Linux attempt1 timeout is retained; one unchanged-source/timeout retry completed.
+This closes applicable CI, not the marker refusal or installed root acceptance.27fa and arming stay
+accepted in their original scopes; full application and actual cold/ordinary boot remain excluded.
 
 ### Historical origin and unchanged scope boundaries — not active blockers
 Afterf79: root f769/c877 staged→armed→repeat passes, same-boot bootstrap refuses and never starts a

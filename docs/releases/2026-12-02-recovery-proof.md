@@ -17,6 +17,59 @@ The original7bc failure, proofs, source/package1e9537db, stores and reservations
 | Support-only decision packet | Concrete source/closure and pre-stop sequence documented separately from execution | NOT_READY: one remaining retirement-marker ownership/settlement refusal; future delivery checks and production recovery NOT_RUN |
 | Full application/cold/ordinary boot | Excluded from this iteration | NOT_RUN; small VM/systemd execution is not installed application or boot acceptance |
 
+## Changed-source CI
+
+Exact runtime d4d243853647728e2b878be8a52d750d278c2e4e:
+
+- HA-native46771740926 SUCCESS:362 native +28 preparation +48 legacy/process/SSH cases, zero skips.
+  This checks the changed common Resume path, not installed root/boot acceptance. Artifact15553724363
+  SHA256 `acadab26520114e523c1d902377f1e27152dc375488f3920659a28082163898d` retained.
+- Phase046771740796 SUCCESS, both jobs: full pytest10472 PASS/1036 skips/724 deselected/7 subtests;
+  root258, snapshot31498, native314210/158 skips; coverage PASS and no failure/error IDs. New
+  publication tests are present in the full log. Cargo and actual Docker build → provision → failover
+  → auth → offline → revocation → cleanup all SUCCESS. Complete uploaded logs/artifacts retained:
+  full15554895538 SHA256 `6423feaa6c3149bb4fcf6b6980972e8611d4ab973887e8de445a01f19dc105ae`;
+  failover15552893326 SHA256 `4f9e03239a1b3499f0ed0cee12c4e739781f27d6d649c5ec41a53a821dfb344a`.
+- Readiness46771741037 SUCCESS. Initial46759254119 ataa32 remains accepted:40 exact own source,
+  test and workflow inputs unchanged at d4. This is not whole imported dependency closure reuse;
+  changed Resume is covered by the new native/full-suite runs. No new Initial/arming/27fa run.
+  Publisher46710236830 atdae5 retains25 exact unchanged inputs; NOT_RUN at d4. Private scoped
+  input receipts: `initial-d4-inputs.json`, `publisher-d4-reuse.json`.
+- Linux46771741021 attempt1 CANCELLED by the unchanged1-hour job limit. Check annotation explicitly
+  records the maximum execution time. Successful apt setup consumed43m43s; standard/root/snapshot
+  contexts completed without failure/error IDs, native314 was interrupted. Full coverage is false;
+  render/build/extracted-runtime/GTK were SKIPPED, not PASS. Original artifact15556991114 SHA256
+  `6e3564563c90fcb6d149f3d64ec8ae22648fa96ce725bc093d2338e66d7066f8`, raw job/check/annotation
+  metadata and complete uploaded pytest logs are retained under `linux-d4-attempt1*`.
+  One bounded retry of only that CI job was requested at unchanged source and unchanged timeout,
+  after retaining the original. Attempt2/job143119958658 SUCCESS: full pytest10472 PASS/1036 skips/
+  724 deselected/7 subtests, root258, snapshot31498, native314210/158 skips, complete coverage and no
+  failure/error IDs. Render/interaction, paired build, extracted runtime outside checkout and extracted
+  GTK/digest steps17–20 actually SUCCESS, not skipped. No source, timeout or test change between
+  attempts; no recovery operation was retried. Artifact15560505814 SHA256
+  `79a15c61ba37125059f11da258dd875f1eeb3047f5bc994c049de18a474e8c35` retained. Preview15560645676
+  SHA256 `5a2bb3c1b45fa327c6a8d338d645cef5699770d12825db7ab128b6d24d947403`, conformance15560550778
+  SHA256 `de98ae0015ba2d58a40cad4309199e6c82bcc30e6bdd27aec1ca56149fe634a6` retained;35 preview
+  manifest file hashes verified and legacy archive retains6 files. These are CI artifacts, not a
+  release, production delivery or new public installer.
+
+The earlier proof-only464 HA46768327833 and phase046768327794 succeeded; its Linux46768327869 was
+superseded/cancelled by the substantive journal-source push, not claimed PASS. Full raw runner logs
+are not claimed retained: the connector returns head/tail truncation; complete uploaded test logs
+and exact job steps are retained. Historical FD44/45 remains UNKNOWN and was not investigated anew.
+CI results cannot promote the refused root operation or the support-only packet to READY.
+Final `ci-d4-terminal-summary.json` SHA256
+`2d87a090d6805c4b5014f13f818069657acd5fb81855dc53746232c12a1aedcc` records all gates, separate
+attempts and original scoped inputs. `qualification-summary.json` SHA256
+`91b73754a357227431d6a01fe1f249d85585e3f4d27faa5d23901c6e2dd6e69f` records the root refusal.
+`final-evidence-index.json` SHA256
+`423748bed561448e171179b9c8e911a1241d9c51e000561c4bcaa307afff53c4` indexes205 user-readable
+private evidence files; two root-owned launch/capacity originals are explicitly excluded from that
+index and retained without permission changes. Their capacity values and stopped leaf allocation
+were separately read with normal local root authentication in `stand-retained-readback.json`.
+
+## Proof and root evidence
+
 Negative proof cases cover every original absence field, boot/old binding, accepted/history/authority
 hashes, reason/graceful-exit/empty-census flags, predecessor/root/participant/operation, unknown fields,
 variant/downgrade and missing/extra/changed source pins. Exact canonical bytes distinguish Boolean
@@ -49,6 +102,8 @@ IPC failures remain failures; later bindings success does not erase them. Root s
 evolution and completed repeat are NOT_RUN. The targeted unit verifier does exercise known-public
 state, a genuine ingested event/cursor2, old payload/expiry retention, exact witness substitution and
 lost publication replies, without weakening floors, Gate.drain, deadlines or cadence.
+The retained effective-b7 and before-preparation local observations both report
+`MANDATORY_BOUND_NO_ENVIRONMENT`; the mandatory binding is not replaced by an environment override.
 
 ### Retained closure and resource evidence
 

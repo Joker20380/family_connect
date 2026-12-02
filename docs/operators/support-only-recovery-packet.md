@@ -20,6 +20,8 @@ or journal-backed successor acceptance is claimed. [Exact matrix/evidence](../re
    and its uncompleted root acceptance. Candidate source d4d243853647728e2b878be8a52d750d278c2e4e;
    private contents manifest0e1ff0089e0e4ce92e1cd579eed1f0d99e841e137b4867e6b88ec030353a8321.
    This is its own complete source/dependency closure, not renamed package1e9537db or an installed receipt.
+   Applicable changed-source HA-native, phase0, readiness and full Linux gates now PASS; neither CI nor
+   the unchanged accepted arming/27fa components replace the refused b7 root acceptance.
 2. **Ready to stop after future delivery/pre-stop checks: NOT_RUN.** Future authorization must cover
    delivery → independent installed-byte/source/unit/UID verification → per-filesystem/resource and
    independent-management checks → read-only recovery preparation/preflight. Every failure must stop

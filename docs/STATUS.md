@@ -14,7 +14,10 @@ The missing marker's ownership/settlement is UNKNOWN; no stopped receipt, new su
 authority or open is issued by this operation. Both failures and stores/journals are retained;
 neither failed operation is replayed for PASS. Completed journal-backed readback/repeat remain NOT_RUN.
 Support-only packet is NOT READY for this exact retirement-marker contract, not missing future
-production-delivery receipts. Changed-source CI is recorded separately in the current report.
+production-delivery receipts. Changed-source d4 CI: HA46771740926 (362+28+48/zero skips),
+phase046771740796 and readiness46771741037 SUCCESS. Full Linux46771741021 attempt2 SUCCESS,
+including actual render/build/extracted-runtime/GTK; attempt1's1-hour limit after43m43s apt is retained,
+not relabelled PASS. Initial own inputs and publisher25-input component retain their original scopes.
 Production remains unchanged/CLOSED; arming PASS and27fa DONE persist.
 One NEXT: qualify ownership/settlement of the missing retirement marker, then a NEW b7 operation
 through witnessed automatic successor observation and completed repeat, without weakening UNKNOWN.
