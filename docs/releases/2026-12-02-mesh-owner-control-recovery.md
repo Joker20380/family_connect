@@ -1,6 +1,85 @@
 # 2 December — bounded OWNER control route and production MESH recovery
 
-## 20:18UTC — user access restored; load-only successor qualified
+## Final20:24UTC — user access restored, autonomous maintenance not yet accepted
+
+| Check | NL1 | NL2 |
+|---|---|---|
+| Verified HTTPS directory delivery / native import | HTTP200 / PASS | HTTP200 / PASS |
+| Native MESH / Family authentication | PASS | PASS |
+| HTTPS / DNS / expected egress | 4/4 /3/3 /PASS | 4/4 /3/3 /PASS |
+| Fresh public load after load-only delivery | 3 advancing cycles PASS | 3 advancing cycles PASS |
+| Gateway | PID3800258, no restart | PID134361, no restart |
+| Leaf and CRL expiry / floor | 23:48:44UTC /27494 | 23:48:44UTC /27494 |
+
+New operation `owner-mesh-20261202-owner-control-recovery`: **COMMITTED19:59:03UTC, CLEANED on
+RU/NL1/NL2**; independent strict readback20:00:01, verified archives, no unresolved owners. Authority
+remains valid until2027-01-16 22:36:48UTC. Initial invocation
+`f0d5c926b9ca4c99a3f3e3fc9d5f6d4b` retains native RECOVERY_REQUIRED/NEW_DIRECTORY_NOT_READY.
+Its outer response was lost; no repeat of the original operator command was performed. Independent
+stopped-controller/current-state checks preceded the exact locked forward procedure, not rollback.
+The original expired predecessor, prior manual operation and historical scheduled UNKNOWNs remain.
+
+The load-only8578fb8d package is independently checked in the actual PID1412742 mount namespace:
+UID994/GID982, NoNewPrivs1, launcher SHA8d0bc52f…, invocation
+`1290a3273bcb4ba7bd8a7f73d204a615`. Root renewal/directory units retain8258a48a. Only three scoped
+SSH bind drop-ins change; all effective commands, sandbox constraints, writable/output mappings,
+UID/GID, deadlines and limits are preserved. No support authority, Docker, firewall or architecture
+change. Initial delivery verification refusals are retained: resetting BindReadOnlyPaths also resets
+BindPaths (fixed before load restart), and an omitted empty EnvironmentFiles property caused a
+verification KeyError before the successor restart. Independent readback proved unchanged constraints
+and the original PID before the single reconciled successor restart; neither failed script was replayed.
+
+135 focused tests pass. Six post-qualification load calls pass3.596–4.400s under the native6s deadline;
+three **post-installation** public observations20:21:12,20:21:47,20:22:23UTC show advancing samples for
+both nodes, maximum observed age33.70s, no unavailable reason. Last measured loads18.5% and9.0%.
+The prior intermittent/aged observation is retained, not replaced. This bounds observed behavior,
+not an attribution of all network latency to CPU overhead.
+
+Devices/invitations remain identical. A literal certificate-table comparison correctly refuses:
+ordinary readiness fetches prune18 already expired cache rows and add3 certificates for existing
+identities (one probe certificate reused for both tests, two other existing identities). Every added
+certificate matches its existing public key/subject, current authority/CRL and a readiness-fetch witness;
+retained old rows are identical. Both failed overly broad comparisons and the successful scoped
+reconciliation are preserved; the original full private DB snapshot remains. No invitation, recipient,
+message, device identity or signing authority was created for these tests.
+
+### Automatic maintenance and remaining gate
+
+- Renewal timer: OnBootSec120, OnUnitActiveSec900; directory timer: OnBootSec30,
+  OnUnitInactiveSec30. Both active/enabled, own holds removed; bounded publisher configs retired.
+- Natural invocation92ade9bc1c56476dbe3b39005ea434cb: NOOP20:01:34.932953UTC.
+- Natural invocation10dfc65dfc2f4c9abf56d3ba4d16dfc7: NOOP20:16:31.326193UTC.
+  Both explicitly report zero remote writes, file changes and restarts. Their generated operation IDs
+  are not persisted in NOOP output and remain UNKNOWN; the manual ID is not substituted.
+- Directory invocationdc285e90e78749a985412c3b46d3fe20 exits0/success20:12:04UTC. Load collection
+  is verified through its public output and actual service sandbox, not merely active/running.
+- **Natural real due renewal remains PENDING.** The unchanged90min threshold opens22:18:44UTC;
+  first later normal timer poll is approximately22:31UTC. No shortened TTL or forced renewal.
+- **OWNER must remain online.** The control route/key grants/adapter expire01:15UTC3December
+  (02:15Brussels). This is not permanent autonomous infrastructure. User traffic uses native MESH.
+- One operational NEXT: qualify an OWNER-independent control path and observe its natural due cycle.
+  Full application/boot/HA-02 remain queued; support75 READY/not delivered, cf9/27fa/arming unchanged.
+  No new large VM, cleanup, provider message, release/public installer or main change.
+
+### Change removal / continuity
+
+Do not remove the OWNER path while it is the only accepted maintenance route. First qualify both
+native restricted RPCs under the real renewal identity/sandbox, then record timer prestate, stop only
+these timers and wait for current oneshots to finish. Reconcile any real unresolved operation before
+changing transport. Remove only this task's exact `99-owner-control-20261202.conf` files from the
+three named services after verifying their receipt hashes; reload and independently compare restored
+bindings/constraints. Restart only the load collector as required, restore original timers, qualify
+native reads/load and only then stop the OWNER forwarding unit and remove the exact appended leased
+key entries (before/after/line digests are retained privately). Do not alter original authorized-key
+lines, source pins, credential state or completed archives. Never restore expired predecessor profiles.
+Lease expiry fails closed; it is not proof that the original route works.
+
+[Machine-readable source/installed/qualification receipt](2026-12-02-mesh-owner-control-recovery.receipt.json).
+Private evidence root below retains failed attempts, originals, per-node audit archives and successful
+readbacks; no raw credential, provider environment or DB content is committed. Diagnostic probes are
+reaped and transient diagnostic units gone; only the explicitly leased OWNER control unit remains.
+
+## Earlier20:18UTC — user access restored; load-only successor qualified
 
 New operation `owner-mesh-20261202-owner-control-recovery` reaches COMMIT_DECIDED, then retains
 NEW_DIRECTORY_NOT_READY/RECOVERY_REQUIRED because the predecessor readers were inactive. A lost
@@ -26,7 +105,7 @@ configuration `920976ff8aa20909d841fdeb886f8c2debc9ef55fa26e5e3bee03e08f66eefb5`
 This checkpoint qualifies the load-only delivery; its installed readback/public samples are still
 required. Renewal/directory-sync keep their already qualified8258a48a adapter, not this successor.
 
-## In progress: source qualification, not restored user service
+## Earlier19:47UTC — source qualification, not restored user service
 
 Feature starts at aa454fccb7e4040a5a9396fb51631bcb7f709b4d; main and accepted support75
 are unchanged. Owner authorizes this temporary control-only path and ordinary operator recovery.

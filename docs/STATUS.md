@@ -1,5 +1,25 @@
 # Текущее состояние / Current state
 
+**20:24UTC — NL1 and NL2 USER ACCESS RESTORED after expiry.** Both real native probes pass
+HTTP200 directory delivery/import, Family authentication,4HTTPS/3DNS and expected NL egress.
+Load-only successor8578fb8d is installed; three later public collection cycles pass on BOTH NL
+(20:21–20:22UTC), with original UID994/CPU5%/96M/6s limits.135 focused tests PASS.
+New ordinary manual operation `owner-mesh-20261202-owner-control-recovery` is COMMITTED/CLEANED;
+three independent archives validate, no current ownership, both gateway PIDs stable/no restarts.
+Leaf/CRL valid until23:48:44UTC, floor27494; authority unchanged through16January2027.
+Own holds removed, original renewal15min/directory30s policies restored. Natural scheduled checks
+92ade9bc1c56476dbe3b39005ea434cb and10dfc65dfc2f4c9abf56d3ba4d16dfc7 are successful NOOPs,
+NOT real due-renewal acceptance. Due window opens22:18:44UTC; first later poll approximately22:31UTC.
+**Temporary dependency:** maintenance uses the OWNER computer, bounded until01:15UTC3December.
+This is not autonomous permanent infrastructure; native user traffic does not use this tunnel.
+**One operational NEXT: qualify an OWNER-independent control path and its natural due-renewal cycle.**
+Do not start queued full installed legacy application/boot/HA-02 work or deliver support75 (still READY).
+Historical network/outage cause remains UNKNOWN; originals/cf9/27fa/arming/main are preserved.
+[Restoration report](releases/2026-12-02-mesh-owner-control-recovery.md),
+[source/installed/traffic receipt](releases/2026-12-02-mesh-owner-control-recovery.receipt.json).
+
+### Earlier restoration checkpoints — not active NEXTs
+
 **20:18UTC: both NL user paths restored after expiry.** New operator operation
 `owner-mesh-20261202-owner-control-recovery` is COMMITTED/CLEANED after guarded forward recovery.
 Both native probes pass directory/import/authentication/4HTTPS/3DNS/expected egress. Leaf/CRL now

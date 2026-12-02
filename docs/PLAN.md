@@ -3,13 +3,22 @@
 ## Current engineering priority / Текущий critical path
 
 **Selected operational priority — restore MESH credential renewal and NL1/NL2 availability.**
-Current20:18UTC: both native user-traffic probes PASS after the new COMMITTED/CLEANED manual recovery.
-Timers restored; first natural scheduled check is NOOP, next real due renewal remains pending.
-One immediate operational NEXT: deploy the qualified load-only low-overhead adapter and check fresh
-public samples; then retain the explicit OWNER-independent maintenance/due-cycle gate.135 tests and
-six UID994/CPU5%/96M native6s calls pass. No authority, credential policy or resource-limit changes.
+Current20:24UTC: user access RESTORED on both NL after new ordinary manual operation
+`owner-mesh-20261202-owner-control-recovery`, COMMITTED/CLEANED and independently read back.
+Both native HTTP200/import/authentication/4HTTPS/3DNS/egress probes PASS; installed load-only8578fb8d
+passes three fresh subsequent public cycles on both nodes, with original UID994/CPU5%/96M/6s limits.
+135 focused tests PASS. Leaf/CRL expire23:48:44UTC, floor27494; authority and identities unchanged.
+Original renewal15min and directory30s timer policies restored, own holds removed; natural20:01 and
+20:16 checks are NOOP, not due-renewal acceptance. Real due window opens22:18:44UTC, expected first
+later poll about22:31UTC. Control is temporarily OWNER-dependent until01:15UTC3December.
+**One operational NEXT: qualify an OWNER-independent control path and observe its natural due renewal.**
+No claim of autonomous recovery yet. Full installed legacy application successor remains queued
+behind this operational gate; application/boot/HA-02 gates and support75 READY/not-delivered remain
+separate. No75 delivery or new HA/application work. Original outage cause remains UNKNOWN.
+[Restoration and installed-byte receipt](releases/2026-12-02-mesh-owner-control-recovery.md).
 
-Current19:47UTC: qualified temporary control-only OWNER route, not a user-traffic carrier.
+Earlier restoration checkpoints below are evidence, not concurrent active NEXTs.
+19:47UTC: qualified temporary control-only OWNER route, not a user-traffic carrier.
 Exact real-host/restricted-key RPCs and reconciliation pass inside the renewal sandbox; physical
 disconnect/reconnect and131 tests pass, including post-effect lost-reply recovery. Both fc-load
 reads pass with existing5% CPU/96M limits. Credentials remain expired; user access is NOT accepted.

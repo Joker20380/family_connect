@@ -1,0 +1,550 @@
+{
+  "schema": 1,
+  "at": "2026-12-02T20:24:06.574058+00:00",
+  "user_access": "RESTORED_BOTH_NL_NATIVE_POST_EXPIRY",
+  "production_recovery": {
+    "mode": "MANUAL_ORDINARY_LEAF_CRL",
+    "operation_id": "owner-mesh-20261202-owner-control-recovery",
+    "state": "COMMITTED",
+    "first_cause": "NEW_DIRECTORY_NOT_READY",
+    "initial_invocation": "f0d5c926b9ca4c99a3f3e3fc9d5f6d4b",
+    "initial_application_result": "RECOVERY_REQUIRED",
+    "initial_outer_response": "LOST_NOT_REPLAYED",
+    "forward_unit": "fc-mesh-owner-forward-20261202.service",
+    "forward_completed_at": "2026-12-02T19:59:03.608093Z",
+    "transaction_sha256": "7795165af8cff002110536e5a4bd12abf95e8f0bde18a84cff6352892aa1f17c",
+    "plan_sha256": "94e164f2d2bdec7e760a1ff04c7e737186b31bb097b58e908eed0aec43f51221",
+    "strict_readback_at": "2026-12-02T20:00:01.636705+00:00"
+  },
+  "sources": {
+    "renewal_runtime_sha256": "e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc",
+    "renewal_directory_adapter_commit": "8258a48a240d84806a36f159afead4aa1af8c373",
+    "load_adapter_commit": "8578fb8dd28f58e59496bcc54ab764e9927c60bf",
+    "installed_files": [
+      {
+        "path": "/var/lib/fc-profile-control/owner-control-e68f85796712/owner_control_ssh.py",
+        "sha256": "e68f857967120f2035520ea3e75803170460b0096290565cd22df477392e4a09",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o644"
+      },
+      {
+        "path": "/var/lib/fc-profile-control/owner-control-e68f85796712/owner_control_stream.py",
+        "sha256": "ff1e3d8937a0c07aa402937e3eea379bd19c7baf90d6c5895f8a2f7245087e94",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o644"
+      },
+      {
+        "path": "/var/lib/fc-profile-control/owner-control-e68f85796712/route.json",
+        "sha256": "f402030f52cf6da825f5962c5831ee12dd7e7f7901110dbe7fa489c900a55e12",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o644"
+      },
+      {
+        "path": "/var/lib/fc-profile-control/owner-control-e68f85796712/ssh",
+        "sha256": "20ada67d8b9c79f235c257a921a86d978af66ad0b78d51d7a5516cd30de51606",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o755"
+      },
+      {
+        "path": "/var/lib/fc-profile-control/owner-control-a19aca2a8438/owner_control_ssh.py",
+        "sha256": "a19aca2a84386ef0140d3f74f3054a37fb4d955a1b2923381e2f4d45b0e46dea",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o644"
+      },
+      {
+        "path": "/var/lib/fc-profile-control/owner-control-a19aca2a8438/owner_control_stream.py",
+        "sha256": "ff1e3d8937a0c07aa402937e3eea379bd19c7baf90d6c5895f8a2f7245087e94",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o644"
+      },
+      {
+        "path": "/var/lib/fc-profile-control/owner-control-a19aca2a8438/route.json",
+        "sha256": "920976ff8aa20909d841fdeb886f8c2debc9ef55fa26e5e3bee03e08f66eefb5",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o644"
+      },
+      {
+        "path": "/var/lib/fc-profile-control/owner-control-a19aca2a8438/ssh",
+        "sha256": "8d0bc52f965d55cb95ace173c5ff3bb4526951fedeb00bb91d639cf23ab45866",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o755"
+      },
+      {
+        "path": "/etc/systemd/system/family-connect-credential-renewal.service.d/99-owner-control-20261202.conf",
+        "sha256": "179ce13ff0564d4232e1b078d9f9c78837b5777d635a5db18651ed8d866205fc",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o644"
+      },
+      {
+        "path": "/etc/systemd/system/family-connect-restricted-directory-sync.service.d/99-owner-control-20261202.conf",
+        "sha256": "179ce13ff0564d4232e1b078d9f9c78837b5777d635a5db18651ed8d866205fc",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o644"
+      },
+      {
+        "path": "/etc/systemd/system/family-connect-server-load.service.d/99-owner-control-20261202.conf",
+        "sha256": "cb37f1a0d0f1275aae4a80b91c00558fd343c90314b25989a0fc39e19583bbf5",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o644"
+      }
+    ]
+  },
+  "qualification": {
+    "focused_tests": 135,
+    "physical_readonly_disconnect_reconnect": "PASS",
+    "post_effect_lost_reply_unit_tests": [
+      "promote",
+      "commit-decision",
+      "resume",
+      "cleanup"
+    ],
+    "load_actual_sandbox_reads": 6,
+    "load_read_wall_seconds": [
+      3.596,
+      4.4,
+      4.002,
+      3.81,
+      3.689,
+      3.797
+    ],
+    "load_unchanged_constraints": {
+      "uid": 994,
+      "gid": 982,
+      "cpu_quota_percent": 5,
+      "memory_max_bytes": 100663296,
+      "ssh_timeout_seconds": 6
+    },
+    "load_installed_process": {
+      "ActiveState": "active",
+      "ActiveEnterTimestamp": "Wed 2026-12-02 23:20:03 MSK",
+      "InvocationID": "1290a3273bcb4ba7bd8a7f73d204a615",
+      "MainPID": "1412742",
+      "Result": "success"
+    },
+    "load_mount_sha256": "8d0bc52f965d55cb95ace173c5ff3bb4526951fedeb00bb91d639cf23ab45866"
+  },
+  "nodes": {
+    "RU": {
+      "current_owner": null,
+      "terminal": {
+        "manifest_sha256": "f15ccbe11eccd2988b94bc7f98ae434c5f395b13805894a2d719f44e3a6647fb",
+        "result": "CLEANED",
+        "timestamp": 1796241539
+      },
+      "crl": {
+        "sequence": 27494,
+        "expires_at": "2026-12-02 23:48:44+00:00",
+        "sha256": "3e5467211a769cdcd981a6a68af327e3b84b57a52bb9fa4ab82bb0e4206d45e4"
+      },
+      "leaf": null,
+      "authorities": {
+        "authority": {
+          "signature_verified": true,
+          "authority_sha256": "39919c91656e1b760088419de8cd2818ac1fad085ffedf8475f947d6a30f3922",
+          "issued_at": 1792363008,
+          "expires_at": 1800139008,
+          "minimum_revision": 1,
+          "issuer_expiry": "2027-01-16 22:36:48+00:00"
+        },
+        "secondary_authority": {
+          "signature_verified": true,
+          "authority_sha256": "63f6ac9b425d3646f0c636e0fda5be77feacf3d3b4107235a03e509329e048c6",
+          "issued_at": 1793731277,
+          "expires_at": 1800139008,
+          "minimum_revision": 1,
+          "issuer_expiry": "2027-01-16 22:36:48+00:00"
+        }
+      },
+      "directories": {
+        "NL": {
+          "path": "/opt/apps/family_connect/friends-restricted/directory.json",
+          "bytes": 292,
+          "sha256": "74be75036c6846211c9db13613dd4ade58fbffe5a248c990e7b23fbccd432c4f",
+          "uid": 0,
+          "gid": 0,
+          "mode": "0o600",
+          "issued_at": "2026-12-02T19:58:28.066758437Z",
+          "expires_at": "2026-12-02T23:58:25.833969416Z",
+          "current_validation": "PASS"
+        },
+        "NL2": {
+          "path": "/opt/apps/family_connect/friends-restricted/gateways/nl-amsterdam-2/directory.json",
+          "bytes": 292,
+          "sha256": "1821fb933d97f9288bd9a0107e7021f4696402984a4739412f6b12050cfe3aae",
+          "uid": 0,
+          "gid": 0,
+          "mode": "0o600",
+          "issued_at": "2026-12-02T19:58:32.030739729Z",
+          "expires_at": "2026-12-02T23:58:30.118045312Z",
+          "current_validation": "PASS"
+        }
+      }
+    },
+    "NL1": {
+      "current_owner": null,
+      "terminal": {
+        "manifest_sha256": "d2dc1b3aec174a07b44ca3637e2c4c1afd4f7df5809b0a5bddf74b4f8fa6f3ec",
+        "result": "CLEANED",
+        "timestamp": 1796241541
+      },
+      "crl": {
+        "sequence": 27494,
+        "expires_at": "2026-12-02 23:48:44+00:00",
+        "sha256": "3e5467211a769cdcd981a6a68af327e3b84b57a52bb9fa4ab82bb0e4206d45e4"
+      },
+      "leaf": {
+        "expires_at": "2026-12-02 23:48:44+00:00",
+        "minimum_crl": 27494,
+        "minimum_revision": 1
+      },
+      "authorities": {
+        "authority": {
+          "signature_verified": true,
+          "authority_sha256": "39919c91656e1b760088419de8cd2818ac1fad085ffedf8475f947d6a30f3922",
+          "issued_at": 1792363008,
+          "expires_at": 1800139008,
+          "minimum_revision": 1,
+          "issuer_expiry": "2027-01-16 22:36:48+00:00"
+        }
+      },
+      "directories": {
+        "NL": {
+          "path": "/opt/apps/family_connect/friends-restricted/directory.json",
+          "bytes": 292,
+          "sha256": "74be75036c6846211c9db13613dd4ade58fbffe5a248c990e7b23fbccd432c4f",
+          "uid": 979,
+          "gid": 979,
+          "mode": "0o600",
+          "issued_at": "2026-12-02T19:58:28.066758437Z",
+          "expires_at": "2026-12-02T23:58:25.833969416Z",
+          "current_validation": "PASS"
+        }
+      },
+      "traffic": {
+        "at": 1796241619,
+        "binary_sha256": "344db2c25d978473a096f70e83d23fe8a9ee618f4ac1951e330bfc9fee0b5a02",
+        "directory_source": "AUTHENTICATED_HTTPS_READINESS_NATIVE_IMPORT",
+        "dns_pass": 3,
+        "events": {
+          "bootstrap_cache_loaded": 1,
+          "bootstrap_carrier_connected": 1,
+          "bootstrap_closed_before_dedicated": 1,
+          "bootstrap_descriptor_received": 1,
+          "bootstrap_family_auth": 1,
+          "bootstrap_normal_control_unavailable": 1,
+          "connected": 1,
+          "family_auth": 1,
+          "fleet_probe_egress": 1,
+          "mux_dns": 3,
+          "mux_https": 4,
+          "mux_open": 1,
+          "mux_result": 1,
+          "mux_sample": 4,
+          "reliability_final": 1,
+          "start": 1,
+          "summary": 1
+        },
+        "expected_egress": true,
+        "family_authenticated": true,
+        "https_pass": 4,
+        "mux_pass": true,
+        "node": "NL1",
+        "returncode": 0
+      },
+      "probe_cleanup": {
+        "no_ssh_forward": true,
+        "native_probe_reaped": true,
+        "identity_unchanged": true
+      }
+    },
+    "NL2": {
+      "current_owner": null,
+      "terminal": {
+        "manifest_sha256": "36a1653c9281f4371d336d650160491dfed1c3aa8143cda33a5b2f1a9caed558",
+        "result": "CLEANED",
+        "timestamp": 1796241543
+      },
+      "crl": {
+        "sequence": 27494,
+        "expires_at": "2026-12-02 23:48:44+00:00",
+        "sha256": "3e5467211a769cdcd981a6a68af327e3b84b57a52bb9fa4ab82bb0e4206d45e4"
+      },
+      "leaf": {
+        "expires_at": "2026-12-02 23:48:44+00:00",
+        "minimum_crl": 27494,
+        "minimum_revision": 1
+      },
+      "authorities": {
+        "authority": {
+          "signature_verified": true,
+          "authority_sha256": "63f6ac9b425d3646f0c636e0fda5be77feacf3d3b4107235a03e509329e048c6",
+          "issued_at": 1793731277,
+          "expires_at": 1800139008,
+          "minimum_revision": 1,
+          "issuer_expiry": "2027-01-16 22:36:48+00:00"
+        }
+      },
+      "directories": {
+        "NL2": {
+          "path": "/opt/apps/family_connect/friends-restricted/directory.json",
+          "bytes": 292,
+          "sha256": "1821fb933d97f9288bd9a0107e7021f4696402984a4739412f6b12050cfe3aae",
+          "uid": 993,
+          "gid": 993,
+          "mode": "0o600",
+          "issued_at": "2026-12-02T19:58:32.030739729Z",
+          "expires_at": "2026-12-02T23:58:30.118045312Z",
+          "current_validation": "PASS"
+        }
+      },
+      "traffic": {
+        "at": 1796241697,
+        "binary_sha256": "0552949c1b45375cc42c08c2956a5dd51b75e93f259635a99faa3c66440c59e2",
+        "directory_source": "AUTHENTICATED_HTTPS_READINESS_NATIVE_IMPORT",
+        "dns_pass": 3,
+        "events": {
+          "bootstrap_cache_loaded": 1,
+          "bootstrap_carrier_connected": 1,
+          "bootstrap_closed_before_dedicated": 1,
+          "bootstrap_descriptor_received": 1,
+          "bootstrap_family_auth": 1,
+          "bootstrap_normal_control_unavailable": 1,
+          "connected": 1,
+          "family_auth": 1,
+          "mesh2_probe_egress": 1,
+          "mux_dns": 3,
+          "mux_https": 4,
+          "mux_open": 1,
+          "mux_result": 1,
+          "mux_sample": 5,
+          "reliability_final": 1,
+          "start": 1,
+          "summary": 1
+        },
+        "expected_egress": true,
+        "family_authenticated": true,
+        "https_pass": 4,
+        "mux_pass": true,
+        "node": "NL2",
+        "returncode": 0
+      },
+      "probe_cleanup": {
+        "no_ssh_forward": true,
+        "native_probe_reaped": true,
+        "identity_unchanged": true
+      }
+    }
+  },
+  "public_load": {
+    "result": "THREE_FRESH_PUBLIC_CYCLES_BOTH_NL",
+    "observations": [
+      {
+        "at": "2026-12-02T20:21:12.702490+00:00",
+        "sample": 1,
+        "nodes": {
+          "nl-amsterdam-1": {
+            "observed_at": 1796242839,
+            "age_seconds": 33.7,
+            "load_percent": 25.1,
+            "reason": null
+          },
+          "nl-amsterdam-2": {
+            "observed_at": 1796242845,
+            "age_seconds": 27.7,
+            "load_percent": 10.0,
+            "reason": null
+          }
+        }
+      },
+      {
+        "at": "2026-12-02T20:21:47.832255+00:00",
+        "sample": 2,
+        "nodes": {
+          "nl-amsterdam-1": {
+            "observed_at": 1796242899,
+            "age_seconds": 8.83,
+            "load_percent": 16.7,
+            "reason": null
+          },
+          "nl-amsterdam-2": {
+            "observed_at": 1796242890,
+            "age_seconds": 17.83,
+            "load_percent": 9.4,
+            "reason": null
+          }
+        }
+      },
+      {
+        "at": "2026-12-02T20:22:23.113858+00:00",
+        "sample": 3,
+        "nodes": {
+          "nl-amsterdam-1": {
+            "observed_at": 1796242914,
+            "age_seconds": 29.11,
+            "load_percent": 18.5,
+            "reason": null
+          },
+          "nl-amsterdam-2": {
+            "observed_at": 1796242920,
+            "age_seconds": 23.11,
+            "load_percent": 9.0,
+            "reason": null
+          }
+        }
+      }
+    ]
+  },
+  "maintenance": {
+    "timers_restored": true,
+    "own_holds_removed": true,
+    "renewal_policy": {
+      "on_boot_seconds": 120,
+      "on_unit_active_seconds": 900
+    },
+    "directory_sync_policy": {
+      "on_boot_seconds": 30,
+      "on_unit_inactive_seconds": 30
+    },
+    "automatic_checks": [
+      {
+        "invocation": "92ade9bc1c56476dbe3b39005ea434cb",
+        "at": "2026-12-02T20:01:34.932953+00:00",
+        "operation_id": "UNKNOWN_NOT_PERSISTED_FOR_NOOP",
+        "result": {
+          "alerts": [],
+          "due": [],
+          "files_changed": 0,
+          "headroom": {
+            "authority": 3897314,
+            "crl": 13630,
+            "leaf": 13630
+          },
+          "policy": "CURRENT_PRODUCTION_VALIDITY_LIMITS",
+          "remote_alert_delivery": "UNAVAILABLE",
+          "remote_writes": 0,
+          "restarts": 0,
+          "result": "NOOP"
+        }
+      },
+      {
+        "invocation": "10dfc65dfc2f4c9abf56d3ba4d16dfc7",
+        "at": "2026-12-02T20:16:31.326193+00:00",
+        "operation_id": "UNKNOWN_NOT_PERSISTED_FOR_NOOP",
+        "result": {
+          "alerts": [],
+          "due": [],
+          "files_changed": 0,
+          "headroom": {
+            "authority": 3896417,
+            "crl": 12733,
+            "leaf": 12733
+          },
+          "policy": "CURRENT_PRODUCTION_VALIDITY_LIMITS",
+          "remote_alert_delivery": "UNAVAILABLE",
+          "remote_writes": 0,
+          "restarts": 0,
+          "result": "NOOP"
+        }
+      }
+    ],
+    "directory_terminal": {
+      "invocation": "dc285e90e78749a985412c3b46d3fe20",
+      "at": "2026-12-02T20:12:04Z",
+      "result": "success",
+      "exit_code": 0
+    },
+    "natural_due_renewal": "PENDING_NOT_A_NOOP_ACCEPTANCE",
+    "due_boundary": "2026-12-02T22:18:44Z",
+    "expected_first_due_poll": "approximately 2026-12-02T22:31Z subject to original timer accuracy",
+    "autonomous_without_owner": false
+  },
+  "temporary_control": {
+    "owner_user_unit": "fc-mesh-owner-control-reconnected-20261202.service",
+    "invocation": "40b07606702742df9fa438ca4de02c50",
+    "expires_at": "2026-12-03T01:15:00Z",
+    "end_to_end_real_nl_host_pins": true,
+    "restricted_keys_and_forced_commands": true,
+    "ru_authority_and_coordinator_retained": true,
+    "no_user_traffic_tunnel": true
+  },
+  "preservation": {
+    "historical_failures_and_unknowns_retained": true,
+    "old_manual_operation_not_replayed": true,
+    "devices_and_invites_unchanged": true,
+    "certificate_cache": {
+      "result": "EXPECTED_LIVE_READINESS_CERTIFICATE_CACHE_ACTIVITY",
+      "devices_unchanged": true,
+      "invites_unchanged": true,
+      "old_retained_certificates_unchanged": true,
+      "removed_only_previously_expired": true,
+      "removed_count": 18,
+      "added": [
+        {
+          "authorized_probe": false,
+          "existing_identity": true,
+          "signature_binding": true,
+          "readiness_fetch_count": 1,
+          "not_before": "2026-12-02T20:01:44+00:00",
+          "expires": "2026-12-02T23:48:44+00:00"
+        },
+        {
+          "authorized_probe": true,
+          "existing_identity": true,
+          "signature_binding": true,
+          "readiness_fetch_count": 2,
+          "not_before": "2026-12-02T19:59:29+00:00",
+          "expires": "2026-12-02T23:48:44+00:00"
+        },
+        {
+          "authorized_probe": false,
+          "existing_identity": true,
+          "signature_binding": true,
+          "readiness_fetch_count": 1,
+          "not_before": "2026-12-02T20:03:09+00:00",
+          "expires": "2026-12-02T23:48:44+00:00"
+        }
+      ],
+      "before_snapshot_preserved": true
+    },
+    "support75_manifest_sha256": "995736f5454cff6465511fa4bd9eb73a61eb128ce5ddbedcb29327ecd284aae8",
+    "support75": "READY_NOT_DELIVERED",
+    "main": "UNCHANGED",
+    "original_outage_cause": "UNKNOWN"
+  },
+  "remaining_step": "Qualify an OWNER-independent control path and observe a natural due renewal; do not start application/HA work.",
+  "private_evidence": {
+    "root": "/mnt/data/fc-lab-storage-20261129/results/mesh-owner-control-20261202",
+    "sha256": {
+      "RU-recovery-audit-final.private.tar.gz": "e69da1b08930d4174aba9b8fff16db65d22578d6fc4f3ac200ff43b115f69a0f",
+      "component-tests-v3.txt": "54d965635ea9807ab4309d144a1092a6f1dec1473e40dedab4b41a189b41351d",
+      "component-tests-load-v3.txt": "b97059324c947e20683dc8857850d06e3f3cbbc46250bd7796adb3a837a72ea6",
+      "owner-route-read-v2b.private.jsonl": "5a306d4bb08f32ff58a1c2fe1d5c88837aa27d5a8b9e335544e775bc1a028b5c",
+      "owner-channel-loss.stdout": "c666c6817982d1f503c67cb10d77c8c173578ada3a0bf21f23413e5c0c213c0f",
+      "owner-channel-reconnected.stdout": "79824507722f78f29e6c01f96646eb92f69c53713e5388449e92701bba666a0a",
+      "load-read-v3.private.jsonl": "e60d5e7e25c5cc19b5e4664b37355ed2c1e27ba2f097274554f8d4558a854f32",
+      "strict-readback.private.json": "b02e4e46433cce58bb38e8eda3001e32b3d9a8712f6c345e614926d5b4292d37",
+      "forward-run.jsonl": "6b929a39f4882a7d26d40fce0e692e99a7b58d23953e34d8ca0a9d19648b276f",
+      "operator-independent-terminal.private.txt": "6b098764255c827f2c6de74cc61e884553ef00fbf0b00f7c2b5aa2261c02b82e",
+      "installed-final.private.json": "216d130a60eece3834ba9a3f6fee23e50d0c7eb4d7d7c1e7963f6ba04a2c6f2a",
+      "protected-data-result.json": "d45740edac2149294fbde82dc3eeacdcfd00611ff447da211a8921d29dfe45b1",
+      "protected-data-probe-reconciliation.json": "b36c5743879a9770d633d0f322841c3751e4ba2e217972f00324d339b504d996",
+      "protected-data-live-readback.json": "8fcf79abe2c740a879d3ab2fe1189bcf2aaa9018fb2a29080bb10de63ce33875",
+      "load-v3-completed-delivery.private.json": "35ef256890782c9cfdad584e4b84ddfe4c0badc59c1f6da09cca8180420358cf",
+      "load-v3b-observation.json": "faeeb130b815f056e9e75361d5a425065223c6a68712f8316477c79ea71a12b9",
+      "RU-recovery-audit.private.tar.gz": "3f68ff5fb8905993fda844365df65341347b3d2ad2820d7429b664695e1a25e4",
+      "NL1-recovery-audit.private.tar.gz": "6f6ae490091c5e03adcab665f6de376549e9de726f96882b1aad42df0db02050",
+      "NL2-recovery-audit.private.tar.gz": "7c315a741d3ccc3e5837d5da3f02806d5210da5ac47f0d0f441374af6547f860"
+    }
+  }
+}

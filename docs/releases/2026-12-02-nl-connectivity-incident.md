@@ -1,6 +1,28 @@
 # NL connectivity incident — 2 December 2026
 
-## Current18:26UTC — controlled transport boundary, not restored
+## Current20:24UTC — both NL user paths restored; temporary maintenance dependency
+
+New ordinary manual operation `owner-mesh-20261202-owner-control-recovery` is COMMITTED/CLEANED.
+Independent strict readback verifies both valid successor profiles, shared CRL/floor27494 and
+unchanged authority; leaf/CRL expire23:48:44UTC. All three terminal archives validate, owners absent.
+Both native probes pass HTTP200 directory/import, Family authentication,4HTTPS/3DNS and correct NL
+egress after expiry; no SSH tunnel carries user traffic. Both public loads pass three subsequent
+cycles20:21–20:22UTC after the load-only low-overhead adapter, without raising CPU/memory/deadlines.
+
+The direct RU→NL path was not repaired or accepted as autonomous. A qualified, leased control-only
+OWNER route preserves end-to-end NL host pins, restricted keys/forced commands and RU authority/state.
+It requires the OWNER computer online and expires01:15UTC3December. Timers retain original policies,
+own holds are removed; natural20:01/20:16 invocations report successful NOOPs, not due renewals.
+Real due opens22:18:44UTC, first later normal poll approximately22:31UTC. **Remaining operational
+gate: OWNER-independent control and a natural due-renewal witness.** Do not switch to HA/application.
+Support75 is READY and untouched/not delivered. Historical failures and UNKNOWN operation identities
+are retained. The original outage/network actor remains UNKNOWN; post-expiry recovery does not
+explain the earlier pre-expiry traffic failures or the separate RU direct AWG/TCP/paid-watch issue.
+
+[Exact restoration, constraints and rollback](2026-12-02-mesh-owner-control-recovery.md),
+[new immutable receipt](2026-12-02-mesh-owner-control-recovery.receipt.json).
+
+## Historical18:26UTC — controlled transport boundary, not restored
 
 Two additional natural due failures are preserved:51831e55a3c6479c89039a8ac869de99 at18:10:36UTC
 and c48b2927a69848bda4153e2f050de737 at18:25:45UTC. Both FAIL_CLOSED, operation/phase UNKNOWN;
