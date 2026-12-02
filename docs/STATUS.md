@@ -1,5 +1,27 @@
 # Текущее состояние / Current state
 
+**Operational priority,2 December17:47UTC: MESH NOT RECOVERED on NL1/NL2.**
+Fresh independent three-node readback still finds expired leaf/CRL and directories, both gateway
+units failed/PID0; no new COMMITTED renewal or manual recovery. Ten due failures are now observed;
+latest invocation389453f8e0ff4a8fa316fef9ccf62883 fails17:40:47.130942UTC, operation UNKNOWN.
+Read-only diagnostics in the actual renewal sandbox isolate intermittent RU→NL SSH connection
+timeouts before forced-command replies. Matched captures see outgoing RU SYNs absent at NL ingress;
+the responsible network component/provider and original outage cause remain UNKNOWN. A bounded
+SSH-session-reuse experiment also refuses; it is NOT a qualified or installed fix.
+Authority remains valid until16January2027. Current owners/plans/reconciliation are absent; three
+completed ledgers and terminal archives agree with the historical cleaned manual operation, which
+must not be replayed. Native post-expiry probes stop at HTTPS challenge503; auth/traffic/egress are
+NOT accepted, public load has no NL samples. Timers retain active/enabled policy, no own holds or
+diagnostic processes remain. No production service/configuration, expiry, pins or network changes.
+**Operational NEXT: restore/verify the native RU↔NL TCP path at the unresolved network boundary,
+then re-evaluate ordinary leaf/CRL + expired-directory recovery prerequisites.** Direct laptop SSH
+is not this gate. Support-only75 remains READY for its separate decision, NOT delivered; full
+installed legacy application successor stays queued after this blocker. No full VM/HA-02 capture.
+[Fresh incident/readback](releases/2026-12-02-mesh-renewal-readback.md),
+[new immutable receipt](releases/2026-12-02-mesh-renewal-readback.receipt.json).
+
+### Earlier operational observations — preserved, not current health
+
 **Operational alert16:47:13UTC: independent pinned SSH readback confirms expired leaf AND CRL on
 both NL1/NL2 (expiry16:45:45UTC /17:45:45Brussels).** No successful due renewal or replacement
 credentials observed. Earlier authenticated probes do not prove post-expiry health.

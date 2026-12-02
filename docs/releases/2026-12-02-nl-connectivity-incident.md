@@ -1,5 +1,27 @@
 # NL connectivity incident — 2 December 2026
 
+## Current17:47UTC — restoration blocked on native inter-site connectivity
+
+Both NL gateways are still failed/PID0 with expired leaf/CRL and directories. No new successful
+automatic renewal or manual recovery; ten due failures now observed. Latest scheduled invocation
+`389453f8e0ff4a8fa316fef9ccf62883` fails17:40:47.130942UTC; operation ID UNKNOWN, not the old manual ID.
+The service-context read path, safe error/response diagnostics, exact current three-node ownership,
+archives, source/pins, bounded packet captures and post-expiry probes are recorded separately:
+[restoration/readback report](2026-12-02-mesh-renewal-readback.md),
+[receipt](2026-12-02-mesh-renewal-readback.receipt.json).
+
+The concrete observed refusal is intermittent RU→NL TCP connection establishment failure before
+the forced-command response; its network actor and the original interruption cause remain UNKNOWN.
+No installed parsing/key/source defect is demonstrated. Connection reuse was tested read-only and
+also refused, not deployed. Valid authority does not authorize expired readers. No current unresolved
+node ownership was found; old COMMITTED/CLEANED recovery is not replayed. Native post-expiry probes
+fail at challenge503, before directory delivery/authentication/traffic. Timers remain active/enabled;
+no own holds or diagnostic processes remain. Production recovery is NOT performed. External
+network-path visibility/repair is needed before the checked ordinary recovery prerequisites hold.
+Support-only75 READY and the queued full application successor remain separate and untouched.
+
+## Earlier16:47UTC observation — retained
+
 **16:47:13UTC independent read-only confirmation: both NL current leaf AND CRL are expired.**
 NL1/NL2 original profile hashes remain unchanged; expiry16:45:45UTC /17:45:45Brussels is now past.
 No successful due renewal or replacement credentials is observed. Direct management SSH remains

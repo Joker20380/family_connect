@@ -2,6 +2,22 @@
 
 ## Current engineering priority / Текущий critical path
 
+**Selected operational priority — restore MESH credential renewal and NL1/NL2 availability.**
+17:47UTC fresh readback: NOT RECOVERED, both gateways failed/PID0, leaf/CRL expired16:45:45UTC,
+directories expired16:50UTC. Ten due failures retained; newest389453f8e0ff4a8fa316fef9ccf62883
+terminates17:40:47.130942UTC; operation UNKNOWN. No new automatic COMMITTED/manual recovery.
+Actual renewal-sandbox diagnostics isolate RU→NL connection establishment timeouts, including
+empty replies/SSH255; provider/filter/router attribution remains UNKNOWN. Simultaneous captures
+bound missing SYNs between observed RU egress and NL ingress, not a proven code regression.
+Bounded connection-reuse diagnostics also fail; no speculative transport change is installed.
+Current three-node ownership/ledgers/archives have no unresolved operation; authority is current.
+**One operational NEXT: restore and independently verify this native TCP path**, then recheck
+expired-directory/ordinary renewal prerequisites. Do not start expired readers, replay the cleaned
+manual operation, force renewal or substitute laptop SSH for the controller route. Require new
+valid material, terminal cleanup and both full native traffic/load probes before closing incident;
+manual recovery, if needed, does not prove a later natural due renewal. Timers remain unchanged.
+[Source-bound diagnostics and network handoff](releases/2026-12-02-mesh-renewal-readback.md).
+
 **Selected exact production-profile task DONE — successor75 and concrete decision packet READY.**
 Exact-source Linux46917863013 is SUCCESS, including full-suite coverage, GTK interaction/render,
 paired build and extracted-artifact checks; downloaded artifacts and their manifests verify.
@@ -17,7 +33,7 @@ Do not reopen cf9 settlement,27fa DONE or arming PASS. e825d35e remains UNKNOWN;
 fresh scoped capacity. Not authorized to start automatically.** Full PG/console/publisher and actual
 cold/ordinary boots remain separate gates; no broader target was booted in this iteration.
 
-Operational MESH alert is distinct from this engineering NEXT: the due window began15:15:45UTC,
+Earlier16:47UTC operational checkpoint (superseded by the selected priority above): due began15:15:45UTC,
 six scheduled invocations through16:39 terminate FAIL_CLOSED/REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED.
 Latest3701ed7abefe415bb4ddca52027330ae terminates16:40:11.546756UTC, read16:42:20UTC. No successful
 due renewal is observed;16:47:13UTC direct readback confirms BOTH NL leaf/CRL expired16:45:45UTC.
