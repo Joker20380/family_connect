@@ -36,6 +36,8 @@ staged exact configuration/bytes and read-only sandbox qualification before swit
 only an identified key/line and stop its service; never delete existing management keys. Establish
 and document the installed expiry and rotation deadline before acceptance. No hidden indefinite
 process or emergency lease bypass is authorized by this source checkpoint.
+Tunnel validation returns78; installed units must use `RestartPreventExitStatus=78` so an
+expired or changed grant stops rather than causing an endless retry of rejected configuration.
 
 The RU adapter allowlists exact UID/argv, original SSH, helper/interpreter, source/config,
 key/known_hosts hashes/modes and fixed node-to-loopback mappings. Actual load UID994/GID982,

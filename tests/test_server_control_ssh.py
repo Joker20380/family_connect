@@ -141,6 +141,9 @@ def test_tunnel_fixed_endpoints_nonroot_identity_and_absolute_expiry(monkeypatch
     monkeypatch.setattr(adapter.os, 'execv', lambda path, values: calls.append(values))
     adapter.main(['--config', '/config', '--sha256', 'hash', '--tunnel'])
     assert alarms == [50] and calls == [command]
+    monkeypatch.setattr(adapter.time, 'time', lambda: 201)
+    assert adapter.main(['--config', '/config', '--sha256', 'hash', '--tunnel']) == 78
+    assert calls == [command] and alarms == [50]
 
 
 @pytest.mark.parametrize('arguments', [[], ['1', '200'], ['40212', '0'], ['40196', 'bad'],

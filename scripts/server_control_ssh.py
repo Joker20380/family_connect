@@ -103,7 +103,7 @@ def main(argv=None):
             arguments = command(config, supplied[5:], os.geteuid(), now)
     except (ValueError, KeyError, TypeError, OSError):
         print('SERVER_CONTROL_ROUTE_REFUSED', file=sys.stderr)
-        return 255
+        return 78 if len(supplied) >= 5 and supplied[4] == '--tunnel' else 255
     os.execv(arguments[0], arguments)
 
 
