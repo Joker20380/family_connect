@@ -125,6 +125,21 @@ def test_explicit_profile_accepts_only_reviewed_configuration(configured):
     assert files[profile.ALIASES]
 
 
+def test_output_directory_requires_production_reader_group(configured, monkeypatch):
+    journal, files = configured
+    observed = []
+    monkeypatch.setattr(profile, 'directory', lambda path, **kwargs: observed.append((str(path), kwargs)))
+    profile.validate(journal)
+    assert ('/var/lib/fc-support-bindings', dict(mode=0o750, gid=979)) in observed
+
+
+@pytest.mark.parametrize('gid,mode', [(0, 0o750), (980, 0o750), (979, 0o755), (979, 0o770)])
+def test_reader_directory_rejects_wrong_group_or_access(tmp_path, monkeypatch, gid, mode):
+    monkeypatch.setattr(Path, 'lstat', lambda path: SimpleNamespace(st_mode=0o040000|mode, st_uid=0, st_gid=gid))
+    with pytest.raises(ValueError, match='RECOVERY_PROFILE_PARENT'):
+        profile.directory(tmp_path, mode=0o750, gid=979)
+
+
 @pytest.mark.parametrize('field', ['host', 'key', 'known_hosts', 'output', 'aliases', 'unit', 'aliases_sha256', 'key_sha256', 'known_hosts_sha256'])
 def test_collector_mapping_and_pins_are_not_enrolled_by_discovery(configured, field):
     journal, files = configured

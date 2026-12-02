@@ -51,10 +51,10 @@ def checksum(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def directory(path, *, mode=None):
+def directory(path, *, mode=None, gid=0):
     info = Path(path).lstat()
     require(stat.S_ISDIR(info.st_mode) and info.st_uid == 0 and not info.st_mode & 0o022 and
-            (mode is None or (info.st_gid == 0 and stat.S_IMODE(info.st_mode) == mode)),
+            (mode is None or (info.st_gid == gid and stat.S_IMODE(info.st_mode) == mode)),
             'RECOVERY_PROFILE_PARENT')
 
 
@@ -168,6 +168,7 @@ def validate_loaded(name, kind, suffix, source):
 
 def validate(journal):
     value, plan = journal.configuration, journal.previous.plan
+    directory('/var/lib/fc-support-bindings', mode=0o750, gid=979)
     require(value['profile'] == PROFILE and str(journal.path) == CONFIGURATION and
             str(journal.root) == REGISTRY and plan['baseline'] == BASELINE and value['python'] == PYTHON and
             value['source'] == SOURCE and plan['socket'] == '/run/family-connect-support/worker.sock',

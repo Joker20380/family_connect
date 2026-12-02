@@ -1,5 +1,25 @@
 # 2 December — existing v1 retirement witness and publication consumption
 
+## Production-profile reader-group refusal — retained, new source required
+
+4f2a7d1e65be62c0472cdae7bc13668f7650977b passes exact loaded collector validation and genuine
+automatic systemd/HMAC/SSH publication. Its new operation3 reaches clean retirement, reclosure,
+rollover and accepted Resume, then refuses LEGACY_NOTIFICATION_SOURCE_NOT_APPLIED; no complete
+receipt is written. Independent readback finds null worker projections versus journal publications.
+The fixture's mandatory-gate setup reset `/var/lib/fc-support-bindings` to root:root0755, causing
+root:root0640 output inaccessible to UID997. Preserve this failed operation and all original receipts;
+do not rerun it after changing its bindings. The earlier attempt2 refused RECOVERY_RESTART_REQUIRED
+before creating an operation; it is retained separately.
+
+Read-only production metadata independently verifies directory root:9790750, both outputs
+root:9790640, and support SupplementaryGroups=fc-support-read (GID979). The successor adds exact
+directory and latest-output reader-group validation; laboratory profile stays unchanged.202 scoped
+components pass before the latest-output guard; final selected tests are recorded with the source
+checkpoint. Next root fixture must preserve this directory and the actual supplemental reader group.
+Private evidence: `production-collector-profile-20261202/output-access.private.json`,
+`operation3-refusal-readback.txt`, `operation3-semantic-diagnostic.private.json`, `operation3-access.txt`.
+No production changes, no cf9 receipt edits, no full application/boot acceptance.
+
 ## Production-profile successor — source checkpoint, not root acceptance
 
 Continuation from9c2ce384f3ec5e8fc2cd57d0abb5632eb245625e on the existing feature; main da94566a

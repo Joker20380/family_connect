@@ -1,6 +1,14 @@
 # Текущее состояние / Current state
 
-**2 December,15:13UTC — exact production collector profile implemented; qualification IN PROGRESS.**
+**2 December,15:42UTC — exact production collector profile qualification IN PROGRESS; root refusal retained.**
+First4f2 root operation cleanly retires, recloses and Resumes, but semantic observation refuses
+LEGACY_NOTIFICATION_SOURCE_NOT_APPLIED: the harness reset the output directory to root:root0755,
+so UID997 could not consume root:root0640 publications. Original receipts and operation remain
+unchanged. Independent production stat verifies root:9790750 and outputs root:9790640; the
+successor validator now binds those exact permissions.202 focused tests pass. A new source and
+new genuine predecessor/operation are required; this is not production recovery or a replay.
+
+Earlier source checkpoint:
 Feature continuation starts at9c2ce384; main da94566a is untouched. Independent read-only OWNER
 capture verifies all four installed fragments against their explicit source pins and both94-byte
 HMAC drop-ins (root:root0644, directories0700). Aliases are997:980/0600, not root-owned;

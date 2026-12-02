@@ -5,6 +5,10 @@
 **Single engineering NEXT — qualify the explicit production collector profile in ONE NEW isolated
 root/systemd/SSH recovery operation, then finalize the bound successor closure and decision packet.**
 The2December owner request resumes this engineering task while separately observing the scheduled
+MESH gate.4f2 operation3 retained LEGACY_NOTIFICATION_SOURCE_NOT_APPLIED after Resume: the fixture
+reset reader-group permissions. The exact production root:9790750/0640 binding is now enforced;
+202 components pass. Qualify on a new source/predecessor/operation, never rewrite the refused run.
+Earlier checkpoint: the owner request resumes this engineering task while separately observing the scheduled
 MESH gate; the older deferred wording below is historical. Exact installed fragments/drop-in bytes
 are now captured read-only. Source implements30s active/inactive timer semantics, HMAC/alias pins,
 20s/25s process budgets and the existing strict writable sandbox;197 components pass. Root/HMAC

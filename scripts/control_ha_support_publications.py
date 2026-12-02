@@ -146,6 +146,8 @@ class Journal:
             require(matching, 'RECOVERY_PUBLICATION_CYCLE_REQUIRED')
             record = matching[-1]
             path = Path(self.configuration['collectors'][kind]['output'])
+            if self.configuration.get('schema') == 'fc-support-publications-production-v1':
+                production.trusted_file(path, gid=979, mode=0o640)
             info = path.lstat()
             require(stat.S_ISREG(info.st_mode) and info.st_uid == 0 and info.st_nlink == 1 and
                     stat.S_IMODE(info.st_mode) == 0o640 and
