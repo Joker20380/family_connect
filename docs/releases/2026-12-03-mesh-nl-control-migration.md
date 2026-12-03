@@ -1,5 +1,33 @@
 # NL1 MESH control relocation — preparation checkpoint,3 December2026
 
+## 20:57UTC final observation — retained load exception and exact successor status
+
+Independent RU/NL1/NL2 readbacks remain CLEANED/unowned for scheduled-1796328462-f38f2f5bbc7cff12,
+floor27502/leaf-CRL4December00:08:19UTC; directories validate. The last three-load sequence fails:
+20:49:37 publicHTTP200 contains only RU and nodes={}. Its original receipt and observer KeyError
+are retained. Installed monitor silently omits a node on RPC/parse/freshness error, and its journal
+has no corresponding diagnostic. That cause is UNKNOWN, not attributed to the transport or fixture.
+One bounded diagnostic uses actual load UID994/GID982, CPU5%,96MiB, unchanged6s deadline and
+current BindPaths/BindReadOnlyPaths. Both restricted load RPCs succeed (3.935/4.016s; sample ages
+9.8/11.8s), with empty stderr.20:57 independent publicHTTP200 again has NL1/NL2 (ages22.85/20.85s).
+No collector restart, policy/resource/clock change or retry loop is used. This observation does not
+erase the missing-node sample and cannot establish sustained availability.
+
+Independent root readback verifies deterministic delivered receiver package
+1d02c52a025707e70d0da5e173691da519549ef9cf96863499300b625d2f9fdd, owner0:0/mode0600;
+zero loaded owned fixture units. MESH bootstrap, paid-watch, AWG and TCP remain active, no restarts
+caused by this fixture. OWNER ecf0d9b8 remains active/Restart=no, stop00:29:59/grants00:30UTC;
+no continuation was installed. About3h32 remains at this observation.
+
+Source b888fe4a is pushed with matching remote; main remains da94566a. Current phase047200296792,
+Linux47200297052 and automatically triggered support47200296905 are running; wire47200296785
+SUCCESS.49ea support47196966466 SUCCESS/phase047196966388 still running/Linux cancelled by the
+successor, not failed. Parent composition b15 phase0/Linux SUCCESS is independently retrieved.
+No new manual Android/native build or HA VM campaign was started. Signed127 remains exact
+9f4a17f3…e90fecc, uninstalled/unpublished. Production writer/signer/state remain RU; no synthetic
+proof has been used to activate NL1. Full transfer, permanent API ingress/reload and rollout remain
+open; the next engineering boundary is actual initial legacy/downstream retirement.
+
 ## 20:50UTC — descendant defect fixed; initial legacy transition still refuses
 
 [Successor receipt](2026-12-03-mesh-receiver-descendants.receipt.json) preserves the prior receipt.

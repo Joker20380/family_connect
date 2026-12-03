@@ -21,6 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+20:57 operational caveat: preserve the20:49 empty-public-load failure; cause UNKNOWN because the
+installed monitor suppressed the exception. One actual-sandbox read-only diagnostic succeeds for
+both NL within the existing6s budget;20:57 public samples are fresh again, not a stability acceptance.
+Source b888fe4a scoped81 root checks pass; exact successor phase0/Linux are still running, not PASS.
+The legacy retirement NEXT is unchanged. OWNER00:30UTC remains the finite operational deadline.
+
 20:50UTC successor: launcher now waits for adopted native descendants; predecessor early-drain
 counterexample is reproduced and fixed (81 root tests). Exact NL SSH fixture v7 exercises real
 preauthenticated late exec without fallback, nonempty prepare, active-child drain refusal, durable

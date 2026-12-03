@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+20:57 final observation: all three participants independently remain CLEANED/unowned/floor27502,
+with validating directories. The final load sequence is **not** accepted as three healthy cycles:
+20:49:37 HTTP200 returned only RU and `nodes={}`. The installed monitor suppresses its remote
+exception, so that sample's cause remains UNKNOWN. One bounded read-only diagnostic under actual
+UID994/GID982, CPU5%,96MiB,6s deadline and current mount bindings returns both NL samples in3.94/4.02s.
+20:57 public HTTP200 again shows both NL (ages23/21s); this does not erase the empty sample or prove
+stable traffic. Forwarding remains active, Restart=no, with about3h32 until00:30UTC. No lease change.
+Independent root readback matches delivered capture package `1d02c52a…d2f9fdd`, root:root0600;
+no fixture units remain loaded and paid-watch/AWG/TCP/MESH services remain active. Signed127 hash
+is unchanged. Source b888fe4a is pushed; phase047200296792/Linux47200297052 are pending,
+wire47200296785 SUCCESS. Parent b15 full phase0/Linux SUCCESS is retained only for unchanged inputs.
+
 **20:50UTC — descendant admission defect fixed; production transfer remains refused.**
 Packaged launcher previously admitted drain after its direct native child exited while a detached
 grandchild could still write. Reproduced on49ea; successor uses a Linux subreaper and keeps Gate
