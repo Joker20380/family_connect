@@ -1,5 +1,18 @@
 # NL1 MESH control relocation — preparation checkpoint,3 December2026
 
+## 23:08UTC — final applicable successor CI accepted
+
+Sourcea4a4e6bf801243286a13626ffac20ea4e29b35d3 completes phase047220397944 SUCCESS
+(tests144660806658 and failover144660807062), Linux47220398020/job144660807868 SUCCESS,
+and wire47220398257/job144660808568 SUCCESS. All are first attempts, not unchanged retries.
+Runtime17585011 remains byte-identical; a4 adds15 partial-proof refusal cases,52 whole-state
+checks total. The complete non-doc `git ls-tree -rz --full-tree` records match the docs-only93186f21
+successor, not merely a selection of known paths. See the [CI binding receipt](2026-12-03-mesh-retirement-ci-final.receipt.json).
+Public source guard checks4726 index entries with zero blocked files; JSON invariants, local links
+and whitespace pass. Native/Android inputs and the already signed127 APK remain unchanged.
+Original b888/555 failures and root-fixture failures are retained; this does not change their cause
+or elevate partial retirement witnesses to full production CLOSED proofs. No cutover/issuer change.
+
 ## 23:01UTC — finite continuity, actual due renewal and fresh user traffic
 
 The single authorized OWNER continuation is delivered and independently read back. New unit

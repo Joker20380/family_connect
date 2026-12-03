@@ -21,6 +21,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+23:08UTC: a4a4e6bf phase0/tests/failover, Linux and wire gates all SUCCESS. Complete non-doc
+Git-tree hashes prove reuse for the documentation-only successor. No new runtime/Android/native
+build is needed for these documentation changes. Full actual receiver/cohort closure remains NEXT,
+not reopening accepted HA/support75 or treating successful CI as permission for NL1 admission.
+
 23:01UTC continuity closed within its finite scope: new2232 route has a real natural renewal,
 `scheduled-1796338366-124eb0a8963837fd`, COMMITTED/CLEANED/unowned all three nodes; floor27503,
 leaf/CRL02:53:17UTC4December. Both one-shot post-renewal native tests pass4HTTPS/3DNS/egress;

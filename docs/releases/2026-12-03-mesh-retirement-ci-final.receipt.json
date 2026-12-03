@@ -1,0 +1,72 @@
+{
+  "docs_only_successor": "93186f2197d8819bb8f26be03097561c4f0b4755",
+  "full_receiver_closure": false,
+  "partial_proof_negative_regressions": 15,
+  "production_cutover": false,
+  "reuse_binding": {
+    "algorithm": "SHA256 of git ls-tree -rz --full-tree records excluding docs/, preserving NUL record separators",
+    "non_docs_tree_sha256": {
+      "93186f2197d8819bb8f26be03097561c4f0b4755": "8ca6809e8c6ba0172230ce6f4424e8cc703934f0c5e360e28f97b83381b7ea69",
+      "a4a4e6bf801243286a13626ffac20ea4e29b35d3": "8ca6809e8c6ba0172230ce6f4424e8cc703934f0c5e360e28f97b83381b7ea69"
+    }
+  },
+  "runs": [
+    {
+      "conclusion": "success",
+      "head_sha": "a4a4e6bf801243286a13626ffac20ea4e29b35d3",
+      "id": 47220397944,
+      "jobs": [
+        {
+          "conclusion": "success",
+          "id": 144660806658,
+          "name": "tests"
+        },
+        {
+          "conclusion": "success",
+          "id": 144660807062,
+          "name": "failover"
+        }
+      ],
+      "name": "phase0",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-03T23:08:26Z"
+    },
+    {
+      "conclusion": "success",
+      "head_sha": "a4a4e6bf801243286a13626ffac20ea4e29b35d3",
+      "id": 47220398020,
+      "jobs": [
+        {
+          "conclusion": "success",
+          "id": 144660807868,
+          "name": "linux-control"
+        }
+      ],
+      "name": "Linux control preview",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-03T23:08:00Z"
+    },
+    {
+      "conclusion": "success",
+      "head_sha": "a4a4e6bf801243286a13626ffac20ea4e29b35d3",
+      "id": 47220398257,
+      "jobs": [
+        {
+          "conclusion": "success",
+          "id": 144660808568,
+          "name": "golden"
+        }
+      ],
+      "name": "Android Friends readiness wire contract",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-03T22:44:54Z"
+    }
+  ],
+  "runtime_source": "17585011b0b9ba15bd5e901550b1f11e38185746",
+  "runtime_source_unchanged": true,
+  "schema": "fc-mesh-migration-ci-observation-v1",
+  "whole_state_test_count": 52
+}

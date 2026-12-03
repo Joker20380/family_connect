@@ -1,5 +1,12 @@
 # Текущее состояние / Current state
 
+23:08UTC final composition CI: sourcea4a4e6bf phase047220397944 (tests and failover),
+Linux47220398020 and wire47220398257 all SUCCESS, first attempts. Runtime17585011 is unchanged;
+the documentation-only successor has identical complete non-doc Git-tree records, verified by hash.
+Thus the new partial-proof negative regressions are accepted, not a production receiver closure.
+[CI/source binding receipt](releases/2026-12-03-mesh-retirement-ci-final.receipt.json).
+The operational state and single migration NEXT below remain unchanged; no production cutover.
+
 23:01UTC operational acceptance: the natural22:52 invocation
 `fd0e21fcef3842439140f2bd7deec64d` completed operation
 `scheduled-1796338366-124eb0a8963837fd` COMMITTED; independent RU/NL1/NL2 archives are
