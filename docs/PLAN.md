@@ -2,7 +2,7 @@
 
 ## Current engineering priority / Текущий critical path
 
-**3 December15:29UTC — selected task: move the single MESH control owner to existing NL1.**
+**3 December15:38UTC — selected task: move the single MESH control owner to existing NL1.**
 Owner explicitly authorizes preparation/qualification/production transfer; no repeat direction approval.
 Physical RU need not participate in NL renewal. Logical role `RU` may remain for history/compatibility.
 NL1 capacity/interpreter match and real both-NL read-only RPC/reconnect under strict sandbox PASS.
@@ -18,13 +18,19 @@ under root/strict sandbox, with all temporary units/listeners/firewall rules rem
 production-identity bootstrap, writer transfer or lost-handoff-response acceptance. Exact18-file renewal
 closure is staged independently under `mesh-control/nl-owner-20261203`, without authority/database/key,
 active units or scheduled authorization. Linux internal47135436355 SUCCESS on62ac68cd; other CI pending.
-**Single NEXT:** qualify the compatible NL1 issuance endpoint and single-writer transfer boundary.
+**Single NEXT:** qualify the single-writer transfer boundary with preserved historical HTTP uncertainty.
+Read-only15:34 inspection finds7,526 opaque pending HTTP capture markers, not renewal owners. The
+installed writer has infinite stop timeout/mixed kill/no SIGKILL; no empty-gate or bounded-stop
+assumption is accepted. Exact installed gate source's3 refusal cases PASS. Carry and bind uncertainty
+without deleting markers, guessing outcomes or replaying effects. Do not reopen unrelated HA scopes.
 Dependencies: platform CI/signed compatible client packages; valid NL1 public TLS; whole shared registry
 and all actual writers; inactive isolated target runtime; persistent old timer/service/manual/boot fence;
 loss/response-loss/duplicate/stale-writer/floor tests; guarded production transfer between operations.
 Completion: only NL1 coordinator/signer active; original gateway identities; OWNER off; fresh automatic
 directory/load; genuine scheduled COMMITTED/CLEANED renewal/no owners; existing-identity fresh bootstrap
 and both4HTTPS/3DNS/egress paths; control-service restart recovery. NOOP/manual/cache are not acceptance.
+62ac68cd Linux internal and control CI PASS; phase0 tests PASS but its failover job fails the unchanged
+attribution-recorder test (artifact15744820194). Android is still running; whole release is not accepted.
 Preserve current OWNER until replacement passes. Bounded continuation now ends20:30UTC (planned
 stop20:29:59, Restart=no), with original timers restored and no own holds. First load qualification's
 6s refusal is retained; observed6/6 samples pass unchanged UID994/GID982/5%/96MiB/6s limits.

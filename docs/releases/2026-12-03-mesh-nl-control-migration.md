@@ -230,3 +230,36 @@ fence, consistent whole-state transfer and fault-qualified forward recovery, per
 lifecycle, and a signed/installed compatible client before fencing its old issuer. These have **not**
 been executed. No production authority transfer, automatic NL renewal or OWNER independence is claimed.
 [Additional sanitized qualification receipt](2026-12-03-mesh-nl-api-qualification.receipt.json).
+
+## 15:38 actual writer retirement boundary
+
+The additional scoped RU read is **read-only**, with unchanged HTTP invocation and no production
+drain/fence/stop. It observes7,526 retained markers in the active HTTP capture gate, each36bytes with
+SHA256 `c4e67451aea52629858944ca2f0625f159cf1d15beb32c04e2bd60603a4fc957`; oldest25November15:04:28UTC,
+newest3December15:34:21UTC. This is a live observation, not an atomic quiescent marker snapshot.
+The payload is the same opaque capture-operation marker; it does not identify a request, outcome or
+scheduled operation. No guess or replay is permitted, and these must not be described as7,526 current
+renewal owners. Current renewal remains COMMITTED/CLEANED/unowned independently.
+
+Installed `control/capture_gate.py` equals current tested source SHA256
+`da28d940e2e17e2dbb1fbbde8cc04c59d29cffc8762ada717135504e2ffa4906`. The three existing focused
+ambiguous/unknown-marker tests pass and demonstrate `UNSETTLED_OPERATION` without marker removal.
+The installed HTTP writer additionally has TimeoutStopUSec=infinity, KillMode=mixed, SendSIGKILL=no.
+Neither a new empty gate nor the synthetic bounded unit proves safe production writer retirement.
+This establishes the next concrete implementation/qualification boundary: operation-bound persistent
+fencing and a complete state/history handoff that retains historical ambiguity, prevents stale-writer
+restart and supports forward readback without repeating unknown effects. It is not authorization to
+delete the markers, declare their business effects complete, or require unrelated full HA acceptance.
+
+Independent schema comparison corrects the earlier prose count28 to27; initial/current table-name
+sets are identical. Original private observations/failed receipts are not rewritten.
+
+At15:38: Linux internal47135436355 and Linux control47135436303 SUCCESS. Phase0 tests job144356125777
+SUCCESS; failover144356126481 fails the same unchanged
+`tests/test_ru_attribution_recorder.py::test_real_burst_eviction_and_tracer_error_visible`.
+Downloaded artifact15744820194 SHA256
+`dc0afaf72354b0ba3e91f7037b15f7dab4795df419fdb91cdcc595903a313d29` confirms the specific failure.
+Neither recorder source nor its test changes in this migration. Android144356680875 is still running;
+no fabricated build/signing/installation PASS. OWNER1450 remains active at15:38 with unchanged absolute
+20:30 expiry. No service state is changed by this read. Main/support75 remain untouched.
+[Writer-boundary receipt](2026-12-03-mesh-nl-writer-boundary.receipt.json).

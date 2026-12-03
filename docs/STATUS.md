@@ -1,5 +1,19 @@
 # Текущее состояние / Current state
 
+**3 December15:38UTC — concrete transfer boundary: preserve unresolved HTTP history, not just renewal state.**
+Fresh read-only writer inspection observes7,526 durable pending markers in the active RU HTTP capture
+gate (25November15:04 through3December15:34UTC). These are **not**7,526 renewal owners/operations;
+renewal owners remain absent. Identical opaque marker payloads do not recover their business outcomes.
+The exact installed gate source matches repository SHAda28d940; its existing3 focused refusal tests
+PASS: a pending marker prevents drain and is not deleted. No production drain/stop/fence was attempted.
+HTTP currently has TimeoutStopSec=infinity, KillMode=mixed, SendSIGKILL=no. A laboratory bounded stop
+does not qualify this installed writer. **One NEXT:** qualify a single-writer handoff that preserves
+this historical uncertainty and final whole-state/floors, without replay or marker deletion; compatible
+signed client delivery remains a pre-cutover dependency. Do not start a second signer to bypass it.
+Linux internal and Linux control CI on62ac68cd PASS; phase0 tests job PASS, failover job fails the
+unchanged attribution-recorder test. Android job remains running; no overall release PASS. OWNER1450
+is independently active at15:38, still expires20:30UTC/21:30Brussels. Production cutover remains NOT DONE.
+
 **3 December15:29UTC continuation — still RU-owned; NL1 inactive runtime and synthetic issuance qualified.**
 Independent15:21–15:23 reads preserve27500/18:38:07UTC, CLEANED all3/no owners, valid directories,
 advancing HTTP200 load and unchanged gateways. Latest15:22 invocation `e8cfc61a96224fcbb2b7f1df7bf3c74a`

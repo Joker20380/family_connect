@@ -30,12 +30,21 @@ not a production registry replica. Its transient TLS test wrapper is not a perma
 | RU remaining public role | RU static invitation/download/update content and RU-local VPN services | May remain RU | No hidden mandatory RU/OWNER request in NL credential lifecycle; RU-specific operations require an explicit supported route |
 
 The installed renewal `GrantDatabase.TABLES` projection includes devices, invites, restricted_grants,
-restricted_certificates and restricted_crl_sequence. The live database has **28 tables**, including
+restricted_certificates and restricted_crl_sequence. The live database has **27 tables**, including
 activation challenges, referrals, paid subscriptions/events, chat bindings/sequence, support IDs,
 gateway assignments/selection and readiness/owner-handoff ledgers. A projection snapshot is **not** a
 complete migration backup. An empty open-file scan is not evidence that short-lived/manual writers
 do not exist. Current installed HTTP and legacy CLI/boot/capture entrypoints must be enumerated and
 fenced together before the final SQLite snapshot; that exhaustive fencing gate remains open.
+
+15:34 read-only inspection observes7,526 retained pending HTTP capture markers. Their constant opaque
+payload carries no request/operation identity, and presence does not prove a still-running business
+operation. Do not map them to renewal owners or erase them for drain PASS. The exact installed gate
+source refuses drain with `UNSETTLED_OPERATION`; admission alone can still work. Current HTTP stop
+timeout is infinite, KillMode=mixed, SendSIGKILL=no. A transfer contract must bind and preserve this
+history and qualify actual writer retirement/forward recovery; the synthetic empty-gate test does not.
+The earlier prose count28 was a counting error: both saved initial and current schemas contain the
+same27 table names, not an observed dropped table. Original raw observations are unchanged.
 
 Transfer set: whole consistent registry and its exact schema; issuer signing key plus signed primary
 and secondary delegations, admission, revocations and monotonic CRL/revision/certificate counters;

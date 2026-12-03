@@ -1,0 +1,67 @@
+{
+  "active_owner": "RU",
+  "ci": {
+    "android": "IN_PROGRESS_AT_15_38_UTC",
+    "android_job": 144356680875,
+    "failed_test": "tests/test_ru_attribution_recorder.py::test_real_burst_eviction_and_tracer_error_visible",
+    "failover_artifact_id": 15744820194,
+    "failover_artifact_sha256": "dc0afaf72354b0ba3e91f7037b15f7dab4795df419fdb91cdcc595903a313d29",
+    "linux_control": "SUCCESS",
+    "linux_control_run": 47135436303,
+    "linux_internal": "SUCCESS",
+    "linux_internal_run": 47135436355,
+    "phase0_failover": "FAILURE",
+    "phase0_failover_job": 144356126481,
+    "phase0_tests": "SUCCESS",
+    "phase0_tests_job": 144356125777,
+    "source": "62ac68cdfccd508a369a9495b7ae22d4c88660bd"
+  },
+  "database": {
+    "earlier_prose_count_corrected_from": 28,
+    "initial_and_current_table_names_equal": true,
+    "table_count": 27,
+    "whole_state_transfer_done": false
+  },
+  "http": {
+    "invocation": "8326112ae5234491a9c0e9b94c4c4d41",
+    "kill_mode": "mixed",
+    "pid": 324132,
+    "send_sigkill": false,
+    "timeout_stop": "infinity"
+  },
+  "intended_owner": "NL1",
+  "next_boundary": "Qualified whole-state single-writer handoff preserving historical ambiguity and refusing stale-writer replay; compatible client delivery required before cutover",
+  "observed_at_utc": "2026-12-03T15:34:50.809652+00:00",
+  "pending_markers": {
+    "atomic_quiescent_snapshot": false,
+    "business_outcomes": "UNKNOWN",
+    "markers_deleted": 0,
+    "newest_utc": "2026-12-03T15:34:21.378870+00:00",
+    "observed_count": 7526,
+    "oldest_utc": "2026-11-25T15:04:28.045068+00:00",
+    "operation_id_recoverable_from_payload": false,
+    "payload_sha256_classes": {
+      "c4e67451aea52629858944ca2f0625f159cf1d15beb32c04e2bd60603a4fc957": 7526
+    },
+    "renewal_ownership_equivalence": false,
+    "size_distribution": {
+      "36": 7526
+    }
+  },
+  "private_evidence": {
+    "name": "RU-final-writer-gate-readback.private.json",
+    "sha256": "9a38c236d668e57c91f11e88dfa0e6735fc5bad7324a9084f11ba3990002d7fd"
+  },
+  "production_cutover": false,
+  "production_stop_or_drain_attempted": false,
+  "read_only": true,
+  "schema": "fc-mesh-nl-writer-boundary-v1",
+  "source_checkpoint": "62ac68cdfccd508a369a9495b7ae22d4c88660bd",
+  "tested_gate": {
+    "focused_existing_tests": 3,
+    "installed_source_identical": true,
+    "result": "PASS_UNSETTLED_DRAIN_REFUSAL_WITH_MARKER_PRESERVATION",
+    "sha256": "da28d940e2e17e2dbb1fbbde8cc04c59d29cffc8762ada717135504e2ffa4906"
+  },
+  "writer_fence_installed": false
+}
