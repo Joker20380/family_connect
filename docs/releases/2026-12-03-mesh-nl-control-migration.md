@@ -1,5 +1,18 @@
 # NL1 MESH control relocation — preparation checkpoint,3 December2026
 
+## 19:38UTC — exact capture dependency and delivery set
+
+Capture source `2a86accb975e65cbf2da48096d3a875c9b354d47348dff985da4ef71a37b9ffa`
+pins retirement dependency `1f8206e7718376d6859f157dea60f9e23023dfe28ae7e09ee738720c453befac`
+and rejects unbound delivered roots/proofs.26 root tests PASS under the same bounded Python3.13 Docker
+context. Independent NL1 root verification of `synthetic-transfer-operation-v5` PASS:
+plan `d26ca9ff44ccd45efdc2702ec897aa34f1749b9d9a798166d849c7ed9f2b539a`,
+capture `222e4adf7781439c0e2ddbd6e28c2b2ab0873ffaff79b24cd52a270719acc7b1`,
+archive `707d7c7f96ac8e1d50b463cc555081f16684e8b108723065a64d05a66c99c488`.
+All closure proofs in this fixture are synthetic; it does not prove production receiver retirement.
+No production data/keys transferred, gateway invocation unchanged, activation forbidden. Historical
+v4 evidence remains immutable. Real full-cohort/receiver closure is still the primary open boundary.
+
 ## 19:31UTC — whole-state copying is executable; receiver closure/admission still open
 
 New `scripts/mesh_whole_state.py` source b84cd6b7bda653b6ff96ebb6218d361f3181118a5e0b66b321cf4f8c9f44d33b

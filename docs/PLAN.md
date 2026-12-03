@@ -1,5 +1,10 @@
 # План / Android controlled beta and paused desktop queue
 
+19:38 scoped refinement: whole-state capture/verify2a86accb pins the retirement dependency and refuses
+unbound delivered entries (26 root tests; independent NL1 synthetic v5 PASS). No activation or actual
+receiver settlement is implied. NEXT remains complete legacy receiver/full-cohort closure and live
+successor admission; do not start HA/support75 or declare the whole transfer accepted.
+
 ## Current engineering priority / Текущий critical path
 
 19:31 checkpoint: executable whole-state capture/independent delivery verification is now tested,

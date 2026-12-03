@@ -41,6 +41,7 @@ def prepared(tmp_path):
     plan = dict(schema='fc-mesh-whole-state-plan-v1', operation='synthetic-transfer-operation',
                 old_owner='RU', new_owner='NL1', expires_at=int(time.time()) + 120,
                 source_sha256=transfer.digest(Path(transfer.__file__).read_bytes()),
+                retirement_sha256=transfer.digest(Path(transfer.__file__).with_name('mesh_http_retirement.py').read_bytes()),
                 contract_sha256=transfer.digest(transfer.CONTRACT.read_bytes()), manifest_sha256='1' * 64,
                 roots=roots, databases=databases, registry_tables=tables, proofs={}, database_schemas={})
     for name, members in databases.items():
@@ -119,7 +120,7 @@ def test_missing_or_wrong_closure_cannot_start_snapshot(prepared, change):
     assert not output.exists()
 
 
-@pytest.mark.parametrize('change', ['payload', 'database', 'mode', 'unknown', 'proof'])
+@pytest.mark.parametrize('change', ['payload', 'database', 'mode', 'unknown', 'proof', 'extra-payload', 'extra-proof'])
 def test_independent_verification_refuses_changed_delivery(prepared, change):
     plan, path, output = prepared
     pin = seal(plan, path)
@@ -131,6 +132,8 @@ def test_independent_verification_refuses_changed_delivery(prepared, change):
     elif change == 'mode': (output / 'payload/restricted/issuer.key').chmod(0o644)
     elif change == 'unknown': (output / 'payload/journals/http/pending/historical-0').unlink()
     elif change == 'proof': (output / 'proofs/RU.json').write_bytes(b'{}')
+    elif change == 'extra-payload': (output / 'payload/unbound').write_bytes(b'unbound')
+    elif change == 'extra-proof': (output / 'proofs/unbound.json').write_bytes(b'{}')
     with pytest.raises(ValueError):
         transfer.verify(path, pin, output, capture)
 
@@ -209,3 +212,12 @@ def test_changed_schema_with_same_table_names_refuses(prepared):
     with pytest.raises(ValueError, match='SOURCE_DATABASE_SCHEMA_CHANGED'):
         transfer.capture(path, pin, output)
     assert not (output / 'capture.json').exists()
+
+
+def test_changed_retirement_dependency_refuses_before_capture(prepared):
+    plan, path, output = prepared
+    plan['retirement_sha256'] = '0' * 64
+    pin = seal(plan, path)
+    with pytest.raises(ValueError, match='TRANSFER_SOURCE_CONTRACT_PIN'):
+        transfer.capture(path, pin, output)
+    assert not output.exists()

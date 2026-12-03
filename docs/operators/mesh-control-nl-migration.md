@@ -10,7 +10,9 @@ records actual effects; this manifest is not permission to skip its remaining ac
 --plan-sha256 PLAN_SHA --output /PRIVATE/NEW_CAPTURE`, then independently on the inactive target
 `python -m scripts.mesh_whole_state verify --plan /PRIVATE/plan.json --plan-sha256 PLAN_SHA
 --output /PRIVATE/DELIVERED_CAPTURE --capture-sha256 CAPTURE_SHA`. These are command templates,
-not a supplied/accepted production plan. Both require root and the exact source/contract pins.
+not a supplied/accepted production plan. Both require root and the exact source/retirement-dependency/
+contract pins. The delivered payload and proof sets must contain exactly the bound roots and roles;
+unbound extra entries refuse independent verification.
 The operator manifest must bind the full nonoverlapping access/restricted/journals/exports roots,
 all SQLite schemas, and six exact operation/source/schema-bound proofs: HTTP, whole cohort,
 RU/NL1/NL2 register/prepare/reconcile receivers, and chat lease publisher. Each actual receiver

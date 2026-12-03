@@ -1,5 +1,11 @@
 # Текущее состояние / Current state
 
+19:38 closure hardening: capture candidate2a86accb also pins its retirement/Budget dependency and
+rejects extra delivered payload/proof entries.26 root tests and independent NL1 synthetic v5 delivery
+verification PASS, with no gateway change and activation still forbidden. This does not close actual
+legacy receiver/full-cohort retirement or change the single NEXT below.19:22 scheduled invocation
+d37c1fe4e0164ddd8801dd65bc3d8241 was NOOP, not a new renewal; due19:53 remains pending.
+
 **3 December19:31UTC — executable capture/independent verify qualified; whole transfer NOT qualified.**
 `mesh_whole_state` preserves all27 registry tables, related SQLite stores including committed WAL,
 private files/modes and opaque history, with exact operation/source/schema/proof pins and one deadline.

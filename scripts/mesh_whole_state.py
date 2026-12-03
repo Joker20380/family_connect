@@ -34,6 +34,7 @@ def plan_read(path, pin):
             re.fullmatch('[a-z0-9-]{8,100}', plan['operation']) and
             plan['old_owner'] == 'RU' and plan['new_owner'] == 'NL1', 'TRANSFER_SCOPE')
     require(plan['source_sha256'] == digest(Path(__file__).read_bytes()) and
+            plan['retirement_sha256'] == digest(Path(__file__).with_name('mesh_http_retirement.py').read_bytes()) and
             plan['contract_sha256'] == digest(CONTRACT.read_bytes()), 'TRANSFER_SOURCE_CONTRACT_PIN')
     require(type(plan['expires_at']) is int and 0 < plan['expires_at'] - time.time() <= 600,
             'TRANSFER_ABSOLUTE_DEADLINE')
@@ -214,6 +215,9 @@ def verify(plan_path, pin, output, capture_pin):
     receipt = json.loads(raw)
     require(receipt['schema'] == 'fc-mesh-whole-state-capture-v1' and receipt['operation'] == plan['operation']
             and receipt['plan_sha256'] == pin and receipt['activation_permitted'] is False, 'CAPTURE_BINDING')
+    require({path.name for path in (output / 'payload').iterdir()} == set(plan['roots']) and
+            {path.name for path in (output / 'proofs').iterdir()} == {role + '.json' for role in plan['proofs']},
+            'UNEXPECTED_DELIVERED_ENTRY')
     require(proofs_read(plan, budget, output / 'proofs') == receipt['proofs'], 'CLOSURE_CHANGED')
     require(inventory({name: output / 'payload' / name for name in plan['roots']}, budget, plan['databases']) == receipt['payload'],
             'DELIVERED_BYTES_MODES_CHANGED')
