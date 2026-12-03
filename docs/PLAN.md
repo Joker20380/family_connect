@@ -2,6 +2,11 @@
 
 ## Current engineering priority / Текущий critical path
 
+17:26 scope update: catalog-target/physical-placement validation separated after four exact6dd CI
+HTTP failures. Successor99bf48a2 passes92 Docker/Python3.13.15 checks (1 skip), including the nginx
+selection path; no production replacement. Native chat endpoint consistency is under qualification.
+Full writer-cohort/admitted-remote-effect fencing remains the transfer gate, not another HA campaign.
+
 **17:07UTC placement:** candidate8dc28681 fixes chat HTTP/timer registry roots and explicit notices
 export; every Friends route is classified with full registry/related stores and downstream effects.
 Real NL1 synthetic public-TLS issuance/replay/refetch/restart PASS with cleanup, not production handoff.

@@ -5,6 +5,30 @@ existing NL, not a new VPS or another unchanged RU↔NL network experiment. Star
 `5b16033347c30568821ac200dc1adc6d3cf0f5f5`; main and support75 remain untouched.
 [Migration/state/writer manifest](../operators/mesh-control-nl-migration.md).
 
+##17:26 catalog dispatch correction — successor, not a replayed CI job
+
+6dd00b5e phase0 run47154865834/job144425999921 reports4 failed,10682 passed,1063 skipped,
+724 deselected. The four failures are gateway-routing proof, gateway-selection proof with/without
+nginx, and own-status/subscription configuration guard. The new physical-local-placement whitelist
+incorrectly rejected legitimate catalog-selected192.0.2.* remote test targets before strict SSH.
+Remote catalog target validation now follows canonical unicast IPv4 restrictions, with retired and
+excluded addresses denied; local placement remains explicitly bound to one of the three known nodes.
+No fallback origin, SSH pin weakening or blind mutation replay was introduced.
+
+Scoped local result93 PASS/1 skip; DockerPython3.13.15/nginx result92 PASS/1 skip under768MiB/2CPU.
+The three prior container collection failures (noexec temporary dependency mount, missing LXMF,
+mixed hashed/unhashed dependency install) are preserved separately; none executed these tests.
+The corrected environment installs unchanged control/identity locks and the independently hashed
+messenger lock. Full exact-source CI remains required. Original CI artifact15752243692 has SHA256
+`c63917a99fbcdb52ea6c9b9aae81ef9b9e7f028f337a47137d07c6ffdc22d4bf`.
+The recorder41 checks pass in that failed job; this is not recurrence of its old batch CPU refusal.
+
+New HTTP closure/archive SHA256:
+`99bf48a23fcc0b5fed3791d10eb7ab17b806100f6d37cb85f1f0bb49526ca7f2`.
+Private artifact/source inventory: `fc-mesh-transfer-20261203-1600/http-catalog-candidate`.
+Built and isolated-import checked, not installed as production writer. Prior8dc/51f/58c receipts
+are immutable. No production timer/service, registry, authority, grant or floor changed in this fix.
+
 ## Fresh state and selected target
 
 13:51UTC strict-pinned reads confirm operation `scheduled-1796298731-99c7f354ed37cb1b`

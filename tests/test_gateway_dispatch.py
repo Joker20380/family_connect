@@ -26,6 +26,15 @@ def test_unbound_target_or_local_placement_refused(invalid):
         registration_command('185.10.158.212', invalid)
 
 
+def test_catalog_selected_successor_keeps_pinned_remote_transport():
+    command = registration_command('192.0.2.21', '185.10.158.212')
+    assert command[-2:] == ['root@192.0.2.21', 'register']
+    assert 'StrictHostKeyChecking=yes' in command
+    assert 'UserKnownHostsFile=/opt/apps/family_connect/friends-awg/known_hosts' in command
+    with pytest.raises(ValueError, match='UNBOUND_GATEWAY_PLACEMENT'):
+        registration_command('185.10.158.212', '192.0.2.21')
+
+
 def test_actual_http_handler_on_nl1_never_registers_ru_locally(monkeypatch, tmp_path):
     import http.client
     from http.server import ThreadingHTTPServer

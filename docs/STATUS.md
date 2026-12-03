@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+**3 December17:26UTC — catalog dispatch regression corrected; no production cutover.**
+6dd phase0 failover144425999921 fails four HTTP tests because the new physical-placement guard also
+restricted catalog-selected remote targets to the three current IPs. The successor preserves strict
+SSH host pins and validates canonical catalog IPv4 separately from the explicitly bound local role.
+Docker/Python3.13.15 with nginx:92 PASS/1 skip; local affected selection93 PASS/1 skip. Exact HTTP
+archive99bf48a2 is built/import-checked, not installed. Original CI failure and its artifact remain.
+This is unrelated to the accepted recorder correction:0a52 phase0 completed SUCCESS.
+The17:22 scheduled invocation reports COMMITTED; independent archives and native traffic are being
+checked before acceptance. Full writer/remote-effect retirement remains the one transfer NEXT.
+
 **3 December17:07UTC — shared API placement candidate8dc28681 qualified, not installed as writer.**
 Chat HTTP/timer now bind their registry/key/lock root explicitly; notices export has an explicit CLI
 mapping. Actual constructors and route coverage check all supported Friends routes against the complete
