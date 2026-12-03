@@ -1,0 +1,357 @@
+{
+  "active_authoritative_owner": "RU",
+  "android": {
+    "apk_sha256": "9f4a17f3a27b23eb8e004ef651b3557dc0c8666e62dc7db61e7ded692e90fecc",
+    "installed": false,
+    "package": "com.familyconnect.app.friends",
+    "publicly_distributed": false,
+    "signed": true,
+    "version": 127
+  },
+  "can_turn_off_owner": false,
+  "composition_test_source": "a4a4e6bf801243286a13626ffac20ea4e29b35d3",
+  "continuity": {
+    "active_at_readback": true,
+    "actual_load_namespace_verified": true,
+    "all_three_consumer_delivered_bytes_verified": true,
+    "authorized_extensions_used": 1,
+    "automatic_reconnect": false,
+    "directory_after_old_retirement": [
+      {
+        "at": 1796338619.634615,
+        "invocation": "f6fa72b239bf4f8583fe54ef5dd8611a",
+        "result": "DIRECTORIES_SYNCED"
+      },
+      {
+        "at": 1796338655.961402,
+        "invocation": "3b8196327b434d9fb8dc0b1b03a23933",
+        "result": "DIRECTORIES_SYNCED"
+      }
+    ],
+    "directory_policy": {
+      "OnBootSec": 30,
+      "OnUnitInactiveSec": 30
+    },
+    "disconnect_result": "Management stops; neither laptop uptime nor renewal extends route/grant expiry",
+    "independent_receipt_sha256": "7bf0babda4530816083655237c933f5f9c3fa7dfaa962de15964ebc0cecbd4a9",
+    "invocation": "c8e7d89dba904358991478fec4c5909a",
+    "load_after_old_retirement": [
+      {
+        "at": 1796338801.468491,
+        "http_status": 200,
+        "nodes": {
+          "nl-amsterdam-1": {
+            "age_seconds": 25.468,
+            "observed_at": 1796338776,
+            "reason": null
+          },
+          "nl-amsterdam-2": {
+            "age_seconds": 9.468,
+            "observed_at": 1796338792,
+            "reason": null
+          }
+        },
+        "private_receipt_sha256": "086036bc24476811c956ebaf5debd470b70031eded6a2988ad081d854972c753"
+      },
+      {
+        "at": 1796338836.605837,
+        "http_status": 200,
+        "nodes": {
+          "nl-amsterdam-1": {
+            "age_seconds": 30.606,
+            "observed_at": 1796338806,
+            "reason": null
+          },
+          "nl-amsterdam-2": {
+            "age_seconds": 29.606,
+            "observed_at": 1796338807,
+            "reason": null
+          }
+        },
+        "private_receipt_sha256": "aa67314710345a3a6c2bb7eac052e22321a1df58e40c0af5e65d8578077a511a"
+      },
+      {
+        "at": 1796338871.7434268,
+        "http_status": 200,
+        "nodes": {
+          "nl-amsterdam-1": {
+            "age_seconds": 20.743,
+            "observed_at": 1796338851,
+            "reason": null
+          },
+          "nl-amsterdam-2": {
+            "age_seconds": 4.743,
+            "observed_at": 1796338867,
+            "reason": null
+          }
+        },
+        "private_receipt_sha256": "75a54ed0e8617bdaefa07ccc9fbb489ccb4e016f68ed1a017de3daddef67b82b"
+      }
+    ],
+    "load_cpu_quota": "5%",
+    "load_gid": 982,
+    "load_memory_max_bytes": 100663296,
+    "load_rpc_deadline_seconds": 6,
+    "load_uid": 994,
+    "monitor_sha256": "f9ec91fbcc680faf3b3b0e176b4cae38b6c6b09cbd3707dc5155ae4257253299",
+    "old_exact_grants_removed": {
+      "NL1": {
+        "at": 1796338669.5097077,
+        "new_exact_grants_present": true,
+        "old_grants_absent": true,
+        "private_receipt_sha256": "7b88d5de9626278fd58b90adce2dabb60c7dc5fa4f0a73bee2321fb659804944"
+      },
+      "NL2": {
+        "at": 1796338670.35889,
+        "new_exact_grants_present": true,
+        "old_grants_absent": true,
+        "private_receipt_sha256": "8c4cba197bf2f5ad74be5f5ab2cfb0cd97a308a16ca4f76c94a47f352d77a691"
+      }
+    },
+    "old_forward_inactive": true,
+    "original_sandboxes_and_resources_preserved": true,
+    "own_holds_removed": true,
+    "renewal_policy": {
+      "OnBootSec": 120,
+      "OnUnitActiveSec": 900
+    },
+    "restart": "no",
+    "route_and_grants_expire_utc": "2026-12-04T04:30:00Z",
+    "stop_utc": "2026-12-04T04:29:59Z",
+    "timers_restored": true,
+    "unit": "fc-mesh-owner-control-continuity-20261203-2232.service"
+  },
+  "cutover_gates_remaining": [
+    "Actual pre-existing SSH/PAM/preauthentication and alternate-entrypoint closure; chat and full sender cohort proofs",
+    "Real whole-state capture/independent verify/live fences/single NL1 admission",
+    "Permanent NL1 API ingress/reload and explicit126/desktop compatibility or rollout"
+  ],
+  "natural_renewal": {
+    "autonomous_acceptance": false,
+    "coordinator": "COMMITTED",
+    "first_cause": null,
+    "invocation": "fd0e21fcef3842439140f2bd7deec64d",
+    "next_due_opens_utc": "2026-12-04T01:23:17Z",
+    "next_due_poll_estimate_not_observation": true,
+    "next_due_poll_estimate_utc": "2026-12-04T01:37:46Z",
+    "operation": "scheduled-1796338366-124eb0a8963837fd",
+    "participants": {
+      "NL1": {
+        "archive_manifest_sha256": "1e396334e3054346f965c049322d544eb3331a351134da823b842056dc6c398a",
+        "archive_verified": true,
+        "at": "2026-12-03T22:55:24.620425+00:00",
+        "authorities": {
+          "authority": {
+            "authority_sha256": "39919c91656e1b760088419de8cd2818ac1fad085ffedf8475f947d6a30f3922",
+            "expires_at": 1800139008,
+            "issued_at": 1792363008,
+            "issuer_expiry": "2027-01-16 22:36:48+00:00",
+            "minimum_revision": 1,
+            "signature_verified": true
+          }
+        },
+        "crl": {
+          "expires_at": "2026-12-04 02:53:17+00:00",
+          "sequence": 27503,
+          "sha256": "f331a86d86c382de2af2552fd854cd538d5eeaf4be479691c67dc08c4572556a"
+        },
+        "directories": {
+          "NL": {
+            "current_validation": "PASS",
+            "expires_at": "2026-12-04T02:53:47.179603877Z",
+            "issued_at": "2026-12-03T22:53:49.434268332Z",
+            "sha256": "61d11b7c8ee036583a037ab262b0b7baf79022d279365e3dd878218d70f993e9"
+          }
+        },
+        "leaf": {
+          "expires_at": "2026-12-04 02:53:17+00:00",
+          "minimum_crl": 27503,
+          "minimum_revision": 1
+        },
+        "ownership": null,
+        "private_receipt_sha256": "5e261233f8ba7816fd4b6cdd4ef85dece7463c8255f791c61bc2450317dfe3bb",
+        "profile_binding": "PASS_CURRENT_SUCCESSOR",
+        "source_sha256": "e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc",
+        "terminal": "CLEANED"
+      },
+      "NL2": {
+        "archive_manifest_sha256": "42107156c15a3238c007cebc9516370f131c0797cebca8fa94b55e8a119770d2",
+        "archive_verified": true,
+        "at": "2026-12-03T22:55:25.785233+00:00",
+        "authorities": {
+          "authority": {
+            "authority_sha256": "63f6ac9b425d3646f0c636e0fda5be77feacf3d3b4107235a03e509329e048c6",
+            "expires_at": 1800139008,
+            "issued_at": 1793731277,
+            "issuer_expiry": "2027-01-16 22:36:48+00:00",
+            "minimum_revision": 1,
+            "signature_verified": true
+          }
+        },
+        "crl": {
+          "expires_at": "2026-12-04 02:53:17+00:00",
+          "sequence": 27503,
+          "sha256": "f331a86d86c382de2af2552fd854cd538d5eeaf4be479691c67dc08c4572556a"
+        },
+        "directories": {
+          "NL2": {
+            "current_validation": "PASS",
+            "expires_at": "2026-12-04T02:53:49.305684044Z",
+            "issued_at": "2026-12-03T22:53:51.561707986Z",
+            "sha256": "ac648140dc1307a119fa107f3bae4052d9ba35728dfb78b5421c67372dc4a71a"
+          }
+        },
+        "leaf": {
+          "expires_at": "2026-12-04 02:53:17+00:00",
+          "minimum_crl": 27503,
+          "minimum_revision": 1
+        },
+        "ownership": null,
+        "private_receipt_sha256": "577305d4946dfd12828ed1d79262c1a741db75e77ea60a07d0a7f14f7eb54eb7",
+        "profile_binding": "PASS_CURRENT_SUCCESSOR",
+        "source_sha256": "e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc",
+        "terminal": "CLEANED"
+      },
+      "RU": {
+        "archive_manifest_sha256": "4a5bd01ecefa7fd554c0ba965f125f702db98f71e9ced9e4be629a37c4fda5f9",
+        "archive_verified": true,
+        "at": "2026-12-03T22:55:22.951745+00:00",
+        "authorities": {
+          "authority": {
+            "authority_sha256": "39919c91656e1b760088419de8cd2818ac1fad085ffedf8475f947d6a30f3922",
+            "expires_at": 1800139008,
+            "issued_at": 1792363008,
+            "issuer_expiry": "2027-01-16 22:36:48+00:00",
+            "minimum_revision": 1,
+            "signature_verified": true
+          },
+          "secondary_authority": {
+            "authority_sha256": "63f6ac9b425d3646f0c636e0fda5be77feacf3d3b4107235a03e509329e048c6",
+            "expires_at": 1800139008,
+            "issued_at": 1793731277,
+            "issuer_expiry": "2027-01-16 22:36:48+00:00",
+            "minimum_revision": 1,
+            "signature_verified": true
+          }
+        },
+        "crl": {
+          "expires_at": "2026-12-04 02:53:17+00:00",
+          "sequence": 27503,
+          "sha256": "f331a86d86c382de2af2552fd854cd538d5eeaf4be479691c67dc08c4572556a"
+        },
+        "directories": {
+          "NL": {
+            "current_validation": "PASS",
+            "expires_at": "2026-12-04T02:53:47.179603877Z",
+            "issued_at": "2026-12-03T22:53:49.434268332Z",
+            "sha256": "61d11b7c8ee036583a037ab262b0b7baf79022d279365e3dd878218d70f993e9"
+          },
+          "NL2": {
+            "current_validation": "PASS",
+            "expires_at": "2026-12-04T02:53:49.305684044Z",
+            "issued_at": "2026-12-03T22:53:51.561707986Z",
+            "sha256": "ac648140dc1307a119fa107f3bae4052d9ba35728dfb78b5421c67372dc4a71a"
+          }
+        },
+        "leaf": null,
+        "ownership": null,
+        "private_receipt_sha256": "b24ed6b7a5a7ed00fec4d168a9c3a943c364d9a1eadc2882f5aec63a6a3227cf",
+        "profile_binding": null,
+        "source_sha256": "e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc",
+        "terminal": "CLEANED"
+      }
+    },
+    "route": "RU coordinator through finite OWNER control route to NL1/NL2",
+    "terminal_at": "2026-12-03T22:53:59.066666+00:00"
+  },
+  "owner_independence": false,
+  "preserved_failures": [
+    "20:49 nodes={} cause UNKNOWN",
+    "22:34 node-set assertion failure; helper did not persist failing payload; exact node set and cause UNKNOWN",
+    "Historical NL1 HTTP-header EOF and NL1/NL2 HTTPS3/4 not explained by this single subsequent PASS",
+    "Original CI and root-fixture refusals remain unchanged"
+  ],
+  "production_cutover": false,
+  "production_receiver_retirement": false,
+  "retirement_candidate_source": "17585011b0b9ba15bd5e901550b1f11e38185746",
+  "schema": "fc-mesh-owner-continuity-observation-v1",
+  "status": "FINITE_OWNER_CONTINUITY_NOT_NL_CONTROL_CUTOVER",
+  "traffic_after_renewal": {
+    "NL1": {
+      "challenge_http": 200,
+      "delivery_http": 200,
+      "identity_unchanged": true,
+      "no_user_traffic_ssh_forward": true,
+      "private_receipt_sha256": "a468ebef7692981a76baaf6d553c7129f91cfd596c8cdaa6c2fc39ec2a334da4",
+      "result": {
+        "at": 1796338614,
+        "binary_sha256": "47996b050529269c9007354adf05c28eb83368727f40006c2149d12b94308e5c",
+        "directory_source": "AUTHENTICATED_HTTPS_READINESS_NATIVE_IMPORT",
+        "dns_pass": 3,
+        "events": {
+          "bootstrap_cache_loaded": 1,
+          "bootstrap_carrier_connected": 1,
+          "bootstrap_closed_before_dedicated": 1,
+          "bootstrap_descriptor_received": 1,
+          "bootstrap_family_auth": 1,
+          "bootstrap_normal_control_unavailable": 1,
+          "connected": 1,
+          "family_auth": 1,
+          "mesh2_probe_egress": 1,
+          "mux_dns": 3,
+          "mux_https": 4,
+          "mux_open": 1,
+          "mux_result": 1,
+          "mux_sample": 4,
+          "reliability_final": 1,
+          "start": 1,
+          "summary": 1
+        },
+        "expected_egress": true,
+        "family_authenticated": true,
+        "https_pass": 4,
+        "mux_pass": true,
+        "node": "NL1",
+        "returncode": 0
+      }
+    },
+    "NL2": {
+      "challenge_http": 200,
+      "delivery_http": 200,
+      "identity_unchanged": true,
+      "no_user_traffic_ssh_forward": true,
+      "private_receipt_sha256": "ca64404ae120e1828138228a518a2caf58070291781c777371e3a5410aebfbdf",
+      "result": {
+        "at": 1796338677,
+        "binary_sha256": "e113e7e9266419ab4a845a19a5538b4d59a6eed599ad68d071afe65f251afe05",
+        "directory_source": "AUTHENTICATED_HTTPS_READINESS_NATIVE_IMPORT",
+        "dns_pass": 3,
+        "events": {
+          "bootstrap_cache_loaded": 1,
+          "bootstrap_carrier_connected": 1,
+          "bootstrap_closed_before_dedicated": 1,
+          "bootstrap_descriptor_received": 1,
+          "bootstrap_family_auth": 1,
+          "bootstrap_normal_control_unavailable": 1,
+          "connected": 1,
+          "family_auth": 1,
+          "mesh2_probe_egress": 1,
+          "mux_dns": 3,
+          "mux_https": 4,
+          "mux_open": 1,
+          "mux_result": 1,
+          "mux_sample": 4,
+          "reliability_final": 1,
+          "start": 1,
+          "summary": 1
+        },
+        "expected_egress": true,
+        "family_authenticated": true,
+        "https_pass": 4,
+        "mux_pass": true,
+        "node": "NL2",
+        "returncode": 0
+      }
+    }
+  }
+}

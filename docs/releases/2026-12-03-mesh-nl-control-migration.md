@@ -1,5 +1,58 @@
 # NL1 MESH control relocation — preparation checkpoint,3 December2026
 
+## 23:01UTC — finite continuity, actual due renewal and fresh user traffic
+
+The single authorized OWNER continuation is delivered and independently read back. New unit
+`fc-mesh-owner-control-continuity-20261203-2232.service`, invocation
+`c8e7d89dba904358991478fec4c5909a`, started22:30:10UTC; RuntimeMax5h59m49s and Restart=no
+give04:29:59UTC stop, with route and restricted grants expiring04:30UTC4December.
+The absolute authorization is not extended by credential renewal, a running laptop or reconnect.
+Loss of this forwarding stops the management path; no automatic reconnect or indefinite extension
+was added. The sole finite-extension permission for this iteration has been consumed.
+
+Transition checks ran between operations: original ownership/prestate and effective consumer policies
+were saved, root/directory and six load RPCs were qualified, only the renewal/directory timers were
+briefly held, and their original policies were restored. Only the load monitor was restarted to adopt
+the new mount binding. Independent bytes/config/UID/resource/namespace checks preserve its actual
+UID994/GID982, CPU5%, MemoryMax96MiB and6s RPC limit. Monitor source is unchanged. No production
+receiver wrapper, gateway identity, authority, writer fence or MESH control role was changed.
+
+Natural invocation `fd0e21fcef3842439140f2bd7deec64d` produced
+`scheduled-1796338366-124eb0a8963837fd`, terminal COMMITTED at22:53:59.066666UTC.
+Readbacks22:55:22–25 independently verify all three terminal archives CLEANED and no ownership,
+floor27503, current signed directories and valid successor material. Leaf/CRL expires
+4December02:53:17UTC; both unchanged authorities expire16January2027 22:36:48UTC.
+The22:37 invocation `6ae2b0ad090b40b5bdb098e331239bf0` was NOOP and is not this renewal.
+This accepted renewal uses **physical RU plus the new finite OWNER path**, not NL1 autonomy.
+Next due opens01:23:17UTC; with unchanged15-minute policy the due poll is estimated near01:37:46,
+not yet observed. No TTL/threshold/clock/cadence was changed or renewal manually replayed.
+
+After the independent terminal readback, only old1855 OWNER forwarding and its exact owned00:30
+grant lines were retired. Original unrelated authorized-key lines and new04:30 grants remain.
+Independent SSH configuration, grants, delivered bytes and actual consumer mount checks pass.
+Directory invocations `f6fa72b239bf4f8583fe54ef5dd8611a` and
+`3b8196327b434d9fb8dc0b1b03a23933` report DIRECTORIES_SYNCED after old forwarding retirement.
+Three new post-retirement load samples at23:00:01/23:00:36/23:01:11 have both fresh NL entries.
+This is a distinct topology acceptance, not an explanation of the preserved20:49/22:34 failures.
+The22:34 helper asserted before saving its failing payload: the exact missing node set is UNKNOWN.
+
+Exactly one fresh native user test per NL after this renewal succeeds: readiness challenge/delivery
+HTTP200, checked import on the existing probe identity, Family authentication, HTTPS4/4, DNS3/3 and
+expected NL-egress; completed22:56:54(NL1) and22:57:57(NL2). User traffic used native public MESH,
+not SSH forwarding. The existing diagnostic probes intentionally use a newly fetched/imported
+directory and a disabled normal-control endpoint; they do not prove127 deployment or the future
+NL1 issuer's normal API. Identities are unchanged and probe processes reaped. Historical NL1 header
+EOF, NL1/NL2 HTTPS3/4 and the original network cause remain unexplained; one subsequent PASS is not
+a reliability repair. [Exact sanitized receipt](2026-12-03-mesh-owner-continuity-2232.receipt.json).
+
+**Production cutover is not performed.** Runtime17585011 remains a qualified dedicated-domain
+retirement candidate, not full closure of actual historical SSH/PAM/preauthentication, alternate
+manual/boot paths, chat and the fixed old sender cohort. No synthetic partial proof permits capture
+or NL1 admission. That full closure is the next executable boundary; accepted capture/verify follows
+it. Permanent NL1 API ingress/reload and explicit126/desktop compatibility/rollout remain separate
+cutover prerequisites. Signed127 is retained unchanged, neither installed nor publicly distributed.
+Writer/signer/authoritative state remain RU and OWNER cannot yet be switched off.
+
 ## 22:43UTC — partial proofs refuse composition; finite route installed
 
 Fifteen explicit cross-scope tests bind the actual partial producer schema/source to a transfer plan:

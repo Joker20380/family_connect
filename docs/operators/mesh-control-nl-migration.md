@@ -1,5 +1,18 @@
 # MESH control relocation — NL1, not a second authority writer
 
+## Current finite operational boundary
+
+Readback3December23:01UTC: production writer/signer is still RU. Natural renewal
+`scheduled-1796338366-124eb0a8963837fd` is COMMITTED/CLEANED/unowned all participants,
+floor27503, leaf/CRL through4December02:53:17UTC. Both fresh native traffic tests pass,
+but historical EOF/load failures are not explained. The2232 OWNER unit alone provides temporary
+management: stop04:29:59UTC, route/grants04:30UTC/05:30Brussels, Restart=no. Old1855 unit/grants
+are retired; original consumer policies restored. OWNER uptime does not guarantee forwarding.
+The one authorized continuation is consumed; do not extend it silently or restart a relative-runtime
+unit as an indefinite lease. Next due opens01:23:17UTC, estimated timer poll01:37:46, still PENDING.
+Use the [continuity receipt](../releases/2026-12-03-mesh-owner-continuity-2232.receipt.json) for exact
+bindings/readbacks. Do not replay the completed operation, reopen old receivers or infer NL autonomy.
+
 ## Bounded legacy-local retirement candidate
 
 Runtime17585011 is CI-qualified and has real native-engine dedicated-domain fixtures for NL1/NL2

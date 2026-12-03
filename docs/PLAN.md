@@ -21,6 +21,17 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+23:01UTC continuity closed within its finite scope: new2232 route has a real natural renewal,
+`scheduled-1796338366-124eb0a8963837fd`, COMMITTED/CLEANED/unowned all three nodes; floor27503,
+leaf/CRL02:53:17UTC4December. Both one-shot post-renewal native tests pass4HTTPS/3DNS/egress;
+historical failures remain unexplained. Old1855 forward/grants are removed; new OWNER04:30UTC
+deadline/Restart=no is explicit, original consumer budgets/timers restored. This is not autonomy.
+**One NEXT remains actual historical SSH/PAM/alternate-entrypoint and full receiver/sender-cohort
+retirement**, followed by actual proofs → capture/verify/live fences → single NL1 admission.
+Do not substitute the dedicated-domain qualification or the new operational PASS for that proof.
+Next natural due opens01:23:17UTC, expected poll around01:37:46; observe rather than force it.
+The single authorized finite extension has been consumed; no automatic further extension exists.
+
 22:43 guard coverage:52 whole-state checks pass, including15 refusals to substitute the new partial
 admission/local/job receipts for full closure; UNKNOWN bytes remain unchanged. Runtime175 is unchanged.
 New OWNER route is installed through04:30UTC; natural due22:52 remains to be observed. Retain the

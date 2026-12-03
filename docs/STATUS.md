@@ -1,5 +1,24 @@
 # Текущее состояние / Current state
 
+23:01UTC operational acceptance: the natural22:52 invocation
+`fd0e21fcef3842439140f2bd7deec64d` completed operation
+`scheduled-1796338366-124eb0a8963837fd` COMMITTED; independent RU/NL1/NL2 archives are
+CLEANED, verified and unowned. Floor27503, leaf/CRL valid through4December02:53:17UTC;
+authority unchanged through16January2027. This is **RU renewal through OWNER, not NL autonomy**.
+The one authorized continuation is installed: new OWNER unit2232 stops4December04:29:59UTC,
+route/grants expire04:30UTC/05:30Brussels, Restart=no. Old1855 forwarding and only its exact
+00:30 grants are retired; all three consumer bytes, effective sandboxes and load mount namespace
+are independently checked. Load keeps UID994/GID982,5% CPU,96MiB,6s; original timers/holds restored.
+Directory cycles and three fresh load cycles pass with the old forwarding absent.
+One fresh post-renewal native test per NL passes HTTP200 readiness/import, authentication,
+HTTPS4/4, DNS3/3 and expected NL-egress at22:56:54/22:57:57. No user-traffic SSH carrier,
+no identity change and no retries to green. This does **not** explain historical EOF/3-of-4 or
+the20:49/22:34 load failures. Next due opens01:23:17UTC; poll near01:37:46 is an estimate, PENDING.
+Production writer/signer stays RU; OWNER still cannot be switched off. Actual historical SSH/PAM/
+alternate receiver paths and the full chat/sender cohort remain the engineering closure NEXT;
+API ingress/reload and126/desktop rollout still block cutover. Signed127 is not installed/published.
+[Finite continuation and renewal receipt](releases/2026-12-03-mesh-owner-continuity-2232.receipt.json).
+
 22:43UTC — fifteen explicit partial-receipt composition regressions pass (52 whole-state tests):
 ADMISSION_CLOSED, local RETIRING and PID1 OBSERVED_JOBS_DRAINED cannot authorize any receiver/chat/
 cohort capture even with matching source/operation bindings; seven opaque UNKNOWN markers stay intact.
