@@ -108,3 +108,47 @@ def test_packaged_close_command_does_not_run_receiver(launcher, gate, tmp_path):
                             '--manifest-sha256', 'f' * 64], env=environment(), capture_output=True, timeout=5)
     assert reply.returncode == 0, reply.stderr
     assert json.loads(reply.stdout)['result'] == 'ADMISSION_CLOSED' and not pending(gate)
+
+
+@pytest.mark.parametrize('child_exit', [0, 1])
+def test_detached_native_descendant_retains_admission_until_exit(launcher, gate, tmp_path, child_exit):
+    effect = tmp_path / 'descendant-effect'
+    child = (f'from pathlib import Path\nprint("DESCENDANT", flush=True)\ninput()\n'
+             f'Path({str(effect)!r}).write_text("finished")\nraise SystemExit({child_exit})')
+    binding = write_binding(tmp_path, gate,
+        f'import subprocess,sys\nsubprocess.Popen([sys.executable,"-c",{child!r}],start_new_session=True)')
+    policy = policy_file(tmp_path, gate)
+    process = subprocess.Popen(command(launcher, binding, policy), env=environment(), stdin=subprocess.PIPE,
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    try:
+        assert line(process).strip() == 'DESCENDANT'
+        close(gate, policy)
+        with pytest.raises(GateError, match='DRAIN_TIMEOUT'):
+            with gate.drain(.1):
+                pytest.fail('native exit admitted capture before descendant')
+        assert process.poll() is None and not effect.exists()
+        process.communicate('finish\n', timeout=5)
+        assert effect.read_text() == 'finished'
+        assert process.returncode == child_exit
+        assert len(pending(gate)) == child_exit
+    finally:
+        if process.poll() is None:
+            process.kill()
+        process.communicate(timeout=5)
+
+
+def test_subreaper_does_not_take_over_unrelated_existing_child():
+    import sys
+    process = subprocess.Popen([sys.executable, '-c', 'input()'], stdin=subprocess.PIPE,
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    try:
+        with pytest.raises(ValueError, match='CAPTURE_BINDING_REFUSED'):
+            with receiver.descendant_wait():
+                pytest.fail('unrelated process ownership accepted')
+        assert process.poll() is None
+        process.communicate(b'finish\n', timeout=5)
+        assert process.returncode == 0
+    finally:
+        if process.poll() is None:
+            process.kill()
+        process.communicate(timeout=5)

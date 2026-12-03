@@ -1,6 +1,7 @@
 """Explicit pinned one-shot receiver admission; no installation, retry or remote cancellation."""
 import argparse
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
+import ctypes
 import fcntl
 import hashlib
 import json
@@ -23,6 +24,8 @@ ENTRIES = {
     'profile-launcher': ('restricted-sync', 'profile-launcher', (), False),
     'fleet-agent': ('fleet-v1', 'script', (), False),
 }
+PR_SET_CHILD_SUBREAPER = 36
+PR_GET_CHILD_SUBREAPER = 37
 BOOTSTRAP = '''import json, os, runpy, sys, types
 descriptor, spelling, kind, arguments, libraries, profile_command = json.loads(sys.argv[1])
 if kind == 'profile-launcher':
@@ -183,6 +186,31 @@ def close_admission(gate, policy, policy_sha256, operation, manifest_sha256):
                 'legacy_workloads': 'NOT_ATTESTED', 'descendants': 'NOT_ATTESTED'}
 
 
+@contextmanager
+def descendant_wait():
+    library = ctypes.CDLL(None, use_errno=True)
+    previous = ctypes.c_int()
+    require(library.prctl(PR_GET_CHILD_SUBREAPER, ctypes.byref(previous), 0, 0, 0) == 0)
+    require(previous.value == 0 and len(list(Path('/proc/self/task').iterdir())) == 1 and
+            not Path(f'/proc/self/task/{os.getpid()}/children').read_text().strip())
+    require(library.prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0) == 0)
+    try:
+        yield
+    finally:
+        require(library.prctl(PR_SET_CHILD_SUBREAPER, previous.value, 0, 0, 0) == 0)
+
+
+def wait_descendants():
+    failed = False
+    while True:
+        try:
+            _, status = os.waitpid(-1, 0)
+        except ChildProcessError:
+            break
+        failed = failed or os.waitstatus_to_exitcode(status) != 0
+    return failed
+
+
 def run(gate, invocation, *, policy=None, policy_sha256=None):
     entry, spelling, form, arguments, libraries, profile_command = invocation
     with ExitStack() as stack:
@@ -198,12 +226,14 @@ def run(gate, invocation, *, policy=None, policy_sha256=None):
                     raise Busy('CAPTURE_RECEIVER_GENERATION_CLOSED')
         else:
             stack.enter_context(gate.operation())
-        process = subprocess.Popen([sys.executable, '-I', '-B', '-c', BOOTSTRAP,
-                                    json.dumps((entry, spelling, form, arguments, libraries, profile_command))],
-                                   pass_fds=(entry, *libraries))
-        outcome = process.wait()
-        if outcome != 0:
-            raise GateError('CAPTURE_NATIVE_UNSETTLED')
+        with descendant_wait():
+            process = subprocess.Popen([sys.executable, '-I', '-B', '-c', BOOTSTRAP,
+                                        json.dumps((entry, spelling, form, arguments, libraries, profile_command))],
+                                       pass_fds=(entry, *libraries))
+            outcome = process.wait()
+            descendants_failed = wait_descendants()
+            if outcome != 0 or descendants_failed:
+                raise GateError('CAPTURE_NATIVE_UNSETTLED')
 
 
 def main(argv=None):

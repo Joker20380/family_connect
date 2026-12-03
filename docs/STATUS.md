@@ -1,5 +1,25 @@
 # Текущее состояние / Current state
 
+**20:50UTC — descendant admission defect fixed; production transfer remains refused.**
+Packaged launcher previously admitted drain after its direct native child exited while a detached
+grandchild could still write. Reproduced on49ea; successor uses a Linux subreaper and keeps Gate
+admission until descendants exit; errors/parent death preserve UNKNOWN. 81 root tests PASS.
+Exact NL receiver/paid archive SSH fixture accepts nonempty prepare, refuses drain with an active
+native child, keeps CLOSE after replacement controller/service invocation and runs three paid-watch
+cycles with explicitly synthetic engines. Legacy code loaded before installation still mutates after
+CLOSE: no real full-receiver/cohort closure proof, no production fence/cutover. V3 preauthenticated
+session classification is withdrawn (ControlPath collision); v7 proves it with a real master and
+disabled fallback. [Successor receipt](releases/2026-12-03-mesh-receiver-descendants.receipt.json).
+Fresh traffic: NL1 20:31 and NL2 20:34 authenticate/TLS4/4 but HTTPS3/4; DNS/egress are not reached.
+NL1's single instrumented observation identifies HTTP-header `unexpected EOF`, not a TLS error;
+NL2 current exception remains UNKNOWN. No retry-to-green, gateway restart or timeout increase.
+Real scheduled20:07 COMMITTED/CLEANED remains floor27502/leaf-CRL4December00:08:19UTC;20:37 is NOOP.
+OWNER remains required, stop00:29:59/grants00:30UTC/Restart=no. No extension performed. If migration
+is still blocked near23:30UTC, explicit bounded continuity to04:30UTC is the proposed next lease,
+not an installed promise or autonomy. Main/support75 unchanged; signed127 remains uninstalled.
+**Single NEXT: persistent retirement of pre-launcher legacy workloads and accepted downstream
+effects, then actual cohort proofs/capture/admission; ingress/rollout/full traffic remain gates.**
+
 **20:14–20:35UTC — real scheduled renewal accepted; first receiver transition is NOT closed.**
 20:07 invocation `0fda8d7bff354106aae044d7a4cb52e3` →
 `scheduled-1796328462-f38f2f5bbc7cff12`: COMMITTED, independently CLEANED/unowned RU/NL1/NL2,

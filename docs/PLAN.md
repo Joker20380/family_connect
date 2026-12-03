@@ -21,6 +21,17 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+20:50UTC successor: launcher now waits for adopted native descendants; predecessor early-drain
+counterexample is reproduced and fixed (81 root tests). Exact NL SSH fixture v7 exercises real
+preauthenticated late exec without fallback, nonempty prepare, active-child drain refusal, durable
+CLOSE repeat/new service invocation and actual paid archive cycles with synthetic engines. It also
+retains the still-failing pre-launcher legacy late-effect case. No full CLOSED proof or activation.
+V3's preauthenticated classification is withdrawn due to a harness ControlPath directory collision;
+original receipts/failures stay intact. **One NEXT remains initial legacy lifetime/downstream-effect
+retirement and full cohort proof composition**, not HA/support75. Both fresh user probes are3/4 HTTPS;
+NL1 header unexpected EOF is localized, DNS/egress not accepted, no retry-to-green. OWNER00:30UTC
+remains finite/required; a04:30UTC continuation is only a proposed explicit option if still blocked.
+
 20:35UTC refinement: actual20:07 scheduled RU/OWNER renewal is COMMITTED/CLEANED/unowned on all three
 participants, floor27502, leaf/CRL4December00:08:19UTC. OWNER deadline remains00:30UTC/Restart=no.
 The existing capture launcher and explicit mandatory entrypoint now have durable admission CLOSE;

@@ -1,5 +1,50 @@
 # NL1 MESH control relocation — preparation checkpoint,3 December2026
 
+## 20:50UTC — descendant defect fixed; initial legacy transition still refuses
+
+[Successor receipt](2026-12-03-mesh-receiver-descendants.receipt.json) preserves the prior receipt.
+The actual packaged49ea launcher could return0 and let ordinary Gate.drain succeed while a detached
+native grandchild was waiting to write. A bounded predecessor/candidate experiment reproduces that
+specific defect. The successor becomes a Linux child subreaper before native execution and waits for
+all adopted descendants before settling admission. A failed descendant retains UNKNOWN; unrelated
+existing children/multithreaded contexts refuse. No kill, resource-budget change, retry or weakening
+of Gate.drain was introduced. 81 root tests PASS; the25 unchanged CI-context checks are reused.
+
+Final isolated v7 uses exact69f32dbf receiver/f7571bd4 paid archive and an authenticated SSH master;
+fallback is disabled for late exec. It verifies nonempty prepare, active native-command child/drain
+refusal, completion after CLOSE, replacement-controller repeat with identical durable bytes, and
+refusal after a new service invocation. Three actual paid-watch archive cycles proceed with CLOSE;
+their AWG/TCP commands are synthetic, so this is not native engine or production enforcement
+acceptance. The original loaded legacy Python still changes prepared state after CLOSE and exits0.
+It remains a concrete retirement refusal, not an accepted closure producer. All owned fixture units
+are removed/stopped; production gateway invocation/PID/restart state is unchanged.
+
+Evidence correction: v3/v4 used a ControlPath colliding with the source `control` directory; their
+late request was not proven to use a preauthenticated connection. That classification in the first
+receipt is withdrawn, not silently rewritten. V5 preserved a startup-observation failure; Type=exec,
+actual listener readiness, a distinct socket and master check fix the harness binding. V6 retains a
+bounded native-child setup failure; v7 uses the already authenticated channel for that scenario,
+keeps the same wait/resource limits and forbids fallback. No unchanged retry is declared acceptance.
+
+Saved19:09 NL1 evidence establishes TLS4/4 but lacks HTTP error detail. One existing source-bound
+diagnostic-only binary observation at20:31 gives auth/TLS4/4, HTTPS3/4: stream1/example.com fails
+inside HTTP response-header parsing with unexpected EOF, without a deadline/reset/TLS error. Other
+three requests returnHTTP200. It neither explains the historical initial network outage nor proves
+the root cause of this EOF. NL2's single20:34 unchanged native probe also gives auth/TLS4/4, HTTPS3/4;
+its current exception is not captured, so remains UNKNOWN. Neither probe reaches DNS/egress acceptance.
+Both probes reap their native processes, preserve the existing identity and use no SSH traffic carrier.
+
+Parent composition b15 phase047190090503 and Linux47190090194 are now SUCCESS. Current successor
+needs its own applicable CI; no Android rebuild/signature or release replacement was requested.
+20:37 invocation4a9f2c4e47a7482d961286445b0ea795 is NOOP, not another renewal. Real20:07 operation
+scheduled-1796328462-f38f2f5bbc7cff12 remains COMMITTED, floor27502/expiry4December00:08:19UTC.
+No production writer/receiver fencing or API activation occurred. RU remains authoritative;
+API ingress/reload and old126/desktop rollout are still open. OWNER stop00:29:59/grants00:30UTC,
+Restart=no: lost forwarding will not restart automatically. At20:50 about3h40 remains. If this
+boundary is still open near23:30, the concrete finite continuity option is a new checked route/unit/
+grants through04:30UTC using the accepted between-operations procedure. This option is NOT applied
+or promised as background work; no hidden lease extension has been installed.
+
 ## 20:35UTC — mandatory admission installed in isolated SSH fixture, legacy gap reproduced
 
 [Exact component/operational receipt](2026-12-03-mesh-receiver-admission.receipt.json).

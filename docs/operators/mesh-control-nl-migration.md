@@ -2,6 +2,13 @@
 
 ## Mandatory receiver entrypoint candidate (not a retirement permit)
 
+The successor launcher also waits for adopted native descendants with Linux subreaper semantics.
+This closes early settlement for workloads admitted by that launcher, not retroactive ownership of
+legacy Python/SSH or asynchronous server effects. A whole-state closure must still prove those
+separate lifetimes. Root qualification v7 uses a checked SSH master with fallback forbidden; v3's
+earlier preauthenticated-session classification is withdrawn because its ControlPath collided with
+a directory. Persistent CLOSE survives a service invocation replacement; no host reboot was tested.
+
 `scripts/mesh_receiver_entrypoint.py` installs a pinned register-only dispatcher at the exact
 canonical path. Keep a separate immutable native source copy and the participant-specific paid
 archive, packaged capture launcher, binding, interpreter and admission policy. The installation plan
