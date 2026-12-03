@@ -106,11 +106,14 @@ def test_confirmed_full_burst(tmp_path):
 
 @pytest.mark.parametrize('stop', ['requested', 'duration', 'batch'])
 def test_unfinished_prefix_has_actual_not_planned_count(tmp_path, monkeypatch, stop):
-    if stop == 'batch':
-        monkeypatch.setattr(recorder, 'CPU_LIMIT', 0)
     with Producer(tmp_path, 'prefix') as producer:
+        def prefix_ready():
+            producer.wait('prefix')
+            if stop == 'batch':
+                monkeypatch.setattr(recorder, 'CPU_LIMIT', 0)
+
         result = recorder.record(producer.command(), tmp_path / 'failure', 5,
-            ready=lambda: producer.wait('prefix'),
+            ready=prefix_ready,
             stop_requested=lambda: stop == 'requested' and producer.events['prefix'].is_set(),
             diagnostic=diagnostic)
         producer.wait('exit')

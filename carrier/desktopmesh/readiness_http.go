@@ -16,7 +16,7 @@ import (
 	"github.com/Joker20380/family_connect/carrier/wholedevice"
 )
 
-const readinessOrigin = "https://185.251.89.19:8443"
+const readinessOrigin = "https://185.10.158.212:8443"
 
 type ReadinessHTTPS struct {
 	client *http.Client

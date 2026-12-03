@@ -281,3 +281,43 @@ Fresh readback:15:52 invocation62014dba60f940908eaf09b5f9f46cca is NOOP. Coordin
 the real14:37 scheduled operation as COMMITTED. OWNER1450 remains active under its original finite
 20:30UTC authorization and Restart=no; no continuity policy was changed. The new user explicitly scopes
 the native omission and recorder resource refusal into this task. Neither is waived by older CI passes.
+
+## 16:29UTC native candidate and recorder correction
+
+`readinessOrigin` is corrected to NL1; `NewNormalHTTPS` consumes that same binding. Real constructors
+are exercised without changing their origin: protected sockets reach a local TLS server holding a
+synthetic certificate for the NL1 IP. Tests verify unchanged proof bytes, redirect refusal, one request
+after response loss, and untrusted-certificate rejection. Desktopmesh/underlay race tests PASS; all
+worker packages also PASS race tests in the candidate package build. Historical106/native references
+are not rewritten. `--control-candidate` selects the exact separately sealed source inventory; the
+default historical builder remains strict. Candidate reference is `nl-control-native-candidate-v1`.
+
+Built Linux binary SHA256 `367332b8aa43a834106a9d8d69729d5fedfe0e8cc32aa1bd0e548693db78eec2`,
+29,163,055bytes, source digest `22f257439070277a453146a1a919e330253f3268e0c579118485aa02c903d505`,
+Go1.26.1. Build/source/dependency/license manifests remain with private build evidence, not Git binaries.
+`tests/fixtures/nl_native_package.py` verifies binary/source hashes, then actually invokes both stdio
+entrypoints in a disposable loopback-only network namespace with a synthetic NL1-IP interface/TLS
+certificate. Observed paths are `/friends/challenge` and `/friends/restricted-readiness/challenge`;
+public synthetic identity is unchanged. This verifies shipped transport, not real production issuance.
+Original harness framing error remains retained; corrected framing matches the existing four-byte
+length protocol. The new source-closure/package-adjacent Python selection passes37 tests.
+
+The recorder's read quantum was equal to its65,536-byte line bound: one batch parsed thousands of
+records before checking0.2CPU/10s limits. In Docker/Python3.13.15, a controlled150µs/event workload
+reproduces batch_cost_limit/SIGINT/4299events/missingEND/partial23bytes at65,536-byte reads. With the
+same producer/cost/limits and4,096-byte reads,5001events/905evictions/4096retained/END/full-drain PASS;
+maximum batch CPU0.022702s versus0.332322s in the reproduction. The64KiB line bound and all resource,
+stop, accounting and eviction policies stay intact. This reproduces the mechanism, **not** the unknown
+origin of CI's0.238118543 CPU cost or historical3846/5001. A separate bounded heap diagnostic does not
+establish GC as that cause.41 scoped recorder/protocol tests PASS in the corresponding Python Docker
+version; the full-suite successor job is still required.
+
+The focused run also exposed two test-fixture races: injecting CPU exhaustion before producer-ready,
+and SIGINT during interpreter teardown after the synthetic producer had already completed. Injection
+now follows the existing ready witness; only the completed synthetic burst ignores the late signal.
+Incomplete-prefix/forced-stop fixtures and production SIGINT/SIGKILL policy remain unchanged.
+The original failing runs/receipts are preserved, not reclassified as PASS.
+
+Previous Android job144356680875 on62ac completed SUCCESS at16:02:31UTC. No duplicate job was launched;
+its success does not cover the new native inputs or imply signing/install/publication. No APK, catalog,
+old126/desktop installation, online authority or production service is changed by this checkpoint.

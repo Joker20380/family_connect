@@ -60,6 +60,7 @@ def main():
         else:
             write_all(payload)
             completed = True
+            signal.signal(signal.SIGINT, signal.SIG_IGN)
             report('completed')
             os.write(2, b'test error')
     except Stopped:

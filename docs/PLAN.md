@@ -2,6 +2,14 @@
 
 ## Current engineering priority / Текущий critical path
 
+**16:29UTC progress:** native readiness/normal source and exact candidate Linux package now pass real
+constructor TLS/no-replay and delivered stdio network-namespace checks. Legacy native references stay
+immutable. The recorder read-quantum correction passes41 Docker/Python3.13 tests and a controlled
+4299→5001 reproduction with unchanged resource/eviction guards; original high CPU cause is not inferred.
+Required next gate remains executable retirement/full-state transfer and remote-effect fencing, not
+another empty-gate capture. Successor CI and signed client rollout/TLS lifecycle are dependencies;
+62ac Android finished SUCCESS but cannot cover this changed native source. No production transfer.
+
 **16:00UTC entry update:** Git ENOSPC/ref reconciliation is complete by preserved stash plus ordinary
 fast-forward to verifiedf9957469; alternate objects/indexes remain intact. One exact Go cache is
 relocated with all6169 files/hash/modes preserved. Git reserve is about24MiB; subsequent build scratch

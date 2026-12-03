@@ -97,11 +97,10 @@ def command(source):
 
 def test_guard_latched_after_receipt_eviction_and_first_failure(tmp_path, monkeypatch):
     monkeypatch.setattr(recorder, 'BATCH_BYTES', 64)
-    calls = []
+    admitted = []
 
     def cpu_clock():
-        calls.append(None)
-        return 0 if len(calls) == 1 else .3
+        return .3 if admitted else 0
 
     monkeypatch.setattr(recorder.time, 'process_time', cpu_clock)
     failure = tmp_path / 'failure'
@@ -113,8 +112,11 @@ for index in range(2, 1000):
     print(f'E {index} 0 {index} 10 1 1 1 1 0 0 0', flush=True)
 print('E 1000 0 1000 21 0 0 0 0 0 0 0', flush=True)
 '''
-    value = recorder.record(command(source), failure, 5,
-                            ready=lambda: failure.write_text('{"budget":8,"elapsed":9}'))
+    def ready():
+        admitted.append(True)
+        failure.write_text('{"budget":8,"elapsed":9}')
+
+    value = recorder.record(command(source), failure, 5, ready=ready)
     assert value['batch_count'] > 60
     assert all(batch['cpu'] == 0 for batch in value['batches'])
     assert value['stop_reason'] == 'first_failure'
@@ -322,6 +324,31 @@ def test_resource_guard_stops_without_raising_limit(tmp_path, monkeypatch):
     value = recorder.record(command(source), tmp_path / 'failure', 5)
     assert value['stop_reason'] == 'batch_cost_limit'
     assert not value['budget_ok']
+
+
+def test_costly_full_burst_uses_bounded_read_quanta(tmp_path, monkeypatch):
+    import time
+    from tests.test_ru_recorder_protocol import Producer, diagnostic
+    original = recorder.event
+
+    def costly_event(line):
+        started = time.thread_time()
+        result = original(line)
+        while time.thread_time() - started < 0.00015:
+            pass
+        return result
+
+    monkeypatch.setattr(recorder, 'event', costly_event)
+    assert recorder.CPU_LIMIT == 0.2 and recorder.WALL_LIMIT == 10
+    assert recorder.READ_BYTES == 4096 and recorder.BATCH_BYTES == 65536
+    with Producer(tmp_path) as producer:
+        value = recorder.record(producer.command(), tmp_path / 'failure', 5, diagnostic=diagnostic)
+        producer.wait('completed')
+        assert value['stdout_bytes'] == len(producer.payload)
+    assert value['budget_ok'] and value['drain_complete'] and value['end_marker']
+    assert value['events_seen'] == 5001 and value['evicted'] == 905
+    assert len(value['events']) == 4096 and len(value['batches']) <= 60
+    assert value['stderr_bytes'] == 10 and not value['complete']
 
 
 def test_exclusive_output(tmp_path):

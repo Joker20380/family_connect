@@ -16,6 +16,7 @@ import time
 RING = 4096
 MAP_KEYS = 256
 BATCH_BYTES = 65536
+READ_BYTES = 4096
 CPU_LIMIT = 0.2
 WALL_LIMIT = 10
 STOP_SECONDS = 8
@@ -308,7 +309,7 @@ def record(command, failure, seconds, stop_requested=lambda: False, ready=lambda
                 send(signal.SIGKILL, 'drain_deadline')
                 break
             for key, _ in selector.select(0.05):
-                raw = os.read(key.fd, BATCH_BYTES)
+                raw = os.read(key.fd, min(READ_BYTES, BATCH_BYTES))
                 if not raw:
                     pipe_eof['stdout' if key.fileobj is child.stdout else 'stderr'] = True
                     selector.unregister(key.fileobj)

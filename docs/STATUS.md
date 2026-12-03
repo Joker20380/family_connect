@@ -1,5 +1,20 @@
 # Текущее состояние / Current state
 
+**3 December16:29UTC — native endpoint/package omission fixed; transfer not yet qualified.**
+Real readiness/normal constructors now target NL1. Protected TLS, redirect refusal and lost-mutation-
+response no-retry tests PASS; all native worker packages pass race tests. A new explicit candidate
+closure builds fc-mesh367332b8; an isolated network-namespace test executes the delivered binary's
+materials/normal stdio paths against NL1-addressed synthetic TLS, without origin overrides. Historical
+references and published releases are unchanged. This is not a signed desktop rollout or production issuance.
+Recorder's65,536-byte processing quantum reproduces4299/incomplete under controlled per-event CPU cost;
+4,096-byte reads complete5001 with905 evictions under unchanged0.2CPU/10s guards.41 scoped Docker/Python3.13
+tests PASS. Two synthetic producer startup/shutdown races are corrected, not production stop policy.
+Original CI cost cause remains UNKNOWN; successor full-suite CI is still required. Previous62ac Android
+job144356680875 completed SUCCESS at16:02:31UTC, not acceptance of these changed native inputs.
+16:02 independent readbacks remain CLEANED all3/no owners, floor27500,18:38:07UTC; public loads advance.
+OWNER remains required and finite until20:30UTC. One NEXT: executable full-state writer retirement/
+downstream-effect fence and handoff, with compatible signed client delivery and ordinary TLS lifecycle.
+
 **3 December16:00UTC — Git repaired; production control remains RU-owned.**
 Feature fast-forwarded normally from370595ab to verified remotef9957469 (four commits).
 Checkpoint index/tree matches published bytes; object connectivity passes. Both indexes, alternate
