@@ -26,6 +26,7 @@ def test_new_chat_runtime_closure_and_legacy_shape(tmp_path):
     assert (bundle / 'provisioning/chat_bridge.py').is_file()
     assert (bundle / 'provisioning/chat_bridge_protocol.py').is_file()
     assert (bundle / 'provisioning/chat_direct.py').is_file()
+    assert (bundle / 'provisioning/control_endpoint.py').is_file()
     assert (bundle / 'provisioning/support.py').is_file()
     assert (bundle / 'provisioning/support_client.py').is_file()
     assert (bundle / 'clients/desktop/support_daemon.py').is_file()
@@ -39,6 +40,8 @@ def test_new_chat_runtime_closure_and_legacy_shape(tmp_path):
               'from provisioning.chat_owner import ChatOwner;'
               'from provisioning.chat_bridge import ChatBridge;'
               'from provisioning.chat_direct import DirectBridge;'
+              'from provisioning.control_endpoint import ORIGIN;'
+              'assert ORIGIN=="https://185.10.158.212:8443";'
               'from provisioning.chat_transport import ExistingExitMailbox;'
               'from provisioning.support_client import SupportClient;'
               'import support_daemon;from support_daemon import SupportSession;'

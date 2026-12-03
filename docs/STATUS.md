@@ -7,7 +7,9 @@ NL1 matches RU's exact Python3.14 interpreter and has scoped RAM/disk capacity. 
 restricted RPC qualification passes under actual root/strict sandbox/deadlines, including reconnect
 and wrong-source refusal; no mutation RPC or authority/database transfer. Temporary own grant restored.
 Android127/desktop/relay endpoint source candidate targets NL1; published126 and installed apps unchanged.
-98 focused and96 overlapping adjacent Python tests PASS; platform CI/signing/TLS/live issuance pending.
+98 focused and96 overlapping adjacent Python tests PASS; follow-up91 package/endpoint checks PASS.
+CI found and fixed an endpoint-module omission in both Linux package closures; platform signing/TLS/
+live issuance remain pending. Existing Android106 carrier-source drift is a separate retained CI refusal.
 **One NEXT:** qualify NL1's compatible client-delivery and single-writer state-transfer boundary, then
 perform the authorized move. Current public APK pins RU; do not fence its only issuer before a tested
 compatible update/path exists. Whole shared registry/writers, not just renewal's five-table projection,

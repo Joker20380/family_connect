@@ -10,6 +10,12 @@ from provisioning import control_endpoint, readiness_relay
 from provisioning.friends_owner import FriendsOwner
 
 
+def test_control_preview_includes_endpoint_dependency():
+    from scripts.package_control import FILES
+
+    assert 'provisioning/control_endpoint.py' in FILES
+
+
 @pytest.mark.parametrize('path', [
     '/friends/challenge', '/friends/activate', '/friends/restricted-readiness',
     '/friends/restricted-readiness/ack', '/friends/device/subscription',

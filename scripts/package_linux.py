@@ -31,7 +31,7 @@ DESKTOP_RUNTIME = (
 DEVICE_IDENTITY = ('__init__.py', 'device.py', 'friends.py')
 PROVISIONING = (
     '__init__.py', 'ack.py', 'application.py', 'auth.py', 'cache.py',
-    'configuration.py', 'control_route.py', 'envelope.py', 'models.py',
+    'configuration.py', 'control_endpoint.py', 'control_route.py', 'envelope.py', 'models.py',
     'relay.py', 'reticulum.py', 'runtime.py', 'transaction.py',
     'friends.py', 'friends_application.py', 'friends_catalog.py',
     'friends_owner.py', 'friends_store.py', 'support.py', 'support_client.py', 'requirements.lock',

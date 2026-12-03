@@ -64,3 +64,19 @@ Current owner phone has no ADB connection; no install or fresh native user-path 
 Do not disable current RU/OWNER maintenance merely because the NL-to-NL read-only path passed.
 Natural due after migration, OWNER-off maintenance and both full native tests remain mandatory.
 Historical NL1 HTTPS failures/NL2 EOF, original UNKNOWN and all earlier acceptances remain in scope.
+
+## Client packaging follow-up,14:25UTC
+
+Source checkpoint `4b306f455f73392c3a47c67610aa33f520d8b2e5` is pushed and remote-verified.
+CI47124762924 exposed a real new closure omission: Linux bundle imported the new endpoint module
+without packaging it. Both explicit Linux package manifests now include `control_endpoint.py`, with
+an isolated bundle-import regression.91 focused package/endpoint/owner/readiness/vector checks PASS
+using the locked environment plus the matching system GI bindings. Initial local environments lacking
+GI or LXMF failed distinctly; no dependency failure is called a product PASS.
+
+Android readiness wire47124763120 and Windows control conformance47124763151 PASS on4b306f45.
+Desktop Auto47124763003 refuses48 existing Android106 carrier-source mismatches; these carrier inputs
+and reference manifests are unchanged by this endpoint change. That refusal is preserved, not waived
+by modifying accepted hashes. Platform build/release gates remain pending; nothing is signed/published.
+The legacy readiness installer accepts a three-file closure and is not applicable unchanged to the
+new endpoint-dependent relay. Any new server package must explicitly include that dependency.

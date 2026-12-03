@@ -8,7 +8,8 @@ Physical RU need not participate in NL renewal. Logical role `RU` may remain for
 NL1 capacity/interpreter match and real both-NL read-only RPC/reconnect under strict sandbox PASS.
 The current writer is still RU; no transferred authority/database or production cutover exists yet.
 Source candidate moves Android127/desktop/relay API+load origin to NL1 with unchanged authentication;
-public126 and installed clients remain unchanged.98 focused/96 overlapping adjacent tests PASS.
+public126 and installed clients remain unchanged.98 focused/96 overlapping adjacent tests PASS;
+follow-up91 package/endpoint checks PASS after CI exposed a missing Linux endpoint dependency.
 **Single NEXT:** qualify the compatible NL1 issuance endpoint and single-writer transfer boundary.
 Dependencies: platform CI/signed compatible client packages; valid NL1 public TLS; whole shared registry
 and all actual writers; inactive isolated target runtime; persistent old timer/service/manual/boot fence;
