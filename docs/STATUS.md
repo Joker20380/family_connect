@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+21:29UTC successor work: b888 phase047200296792 and Linux full-suite failures are retained.
+Sealed-source tests now load, replace originals and execute sealed descriptors in a new one-shot
+process; no production subreaper guard is weakened. Root entrypoint fixtures use a private root-owned
+interpreter copy, not the runner-owned toolchain as a trusted installer input. Exact host predicate
+metadata is emitted by these tests for the successor full-suite; predecessor artifacts lack those
+values, so their precise failing predicate is not yet asserted.85 scoped Docker/Python3.13 tests PASS.
+Paid-watch/run/preflight dispatch now checks its own native/paid/interpreter dependencies, independently
+of register admission policy/launcher; SSH still cannot use enforcement modes. Not deployed.
+21:23 readback: all three participants CLEANED/unowned/floor27502, validating directories; latest
+completed poll21:07 is NOOP, not a renewal. Leaf/CRL00:08:19UTC; OWNER00:30UTC/Restart=no unchanged.
+21:24 public load has both NL fresh. One explicit continuation to04:30UTC is now authorized, not yet
+installed. **NEXT remains bounded legacy/downstream retirement and real full-cohort proof composition.**
+
 20:57 final observation: all three participants independently remain CLEANED/unowned/floor27502,
 with validating directories. The final load sequence is **not** accepted as three healthy cycles:
 20:49:37 HTTP200 returned only RU and `nodes={}`. The installed monitor suppresses its remote

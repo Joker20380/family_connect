@@ -23,7 +23,10 @@ plan = json.loads(%r)
 try:
     assert os.geteuid() == 0
     assert sys.argv[1:] in (['register'], ['run'], ['paid-watch'], ['paid-preflight'])
-    for role in ('native', 'paid', 'launcher', 'binding', 'policy', 'python'):
+    roles = ('native', 'paid', 'python')
+    if sys.argv[1:] == ['register']:
+        roles += ('launcher', 'binding', 'policy')
+    for role in roles:
         item = plan[role]
         path = Path(item['path'])
         assert not any(part.is_symlink() for part in (path, *path.parents))

@@ -4,6 +4,9 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import sysconfig
+import shutil
+import stat
 
 import pytest
 
@@ -21,7 +24,7 @@ def sha(path):
 
 
 @pytest.fixture
-def installed(tmp_path, monkeypatch):
+def installed(tmp_path, monkeypatch, capfd):
     import zipfile
     gate = initialize(tmp_path/'gate')
     native = tmp_path/'native.py'
@@ -44,13 +47,33 @@ def installed(tmp_path, monkeypatch):
     policy.chmod(0o600)
     target = tmp_path/'awg-gateway.py'
     target.write_bytes(native.read_bytes());target.chmod(0o600)
+    original = Path(sys.executable).resolve()
+    info = original.stat()
+    with capfd.disabled():
+        print('ENTRYPOINT_TEST_INTERPRETER', json.dumps(dict(path=str(original), uid=info.st_uid,
+            gid=info.st_gid, euid=os.geteuid(), mode=oct(info.st_mode), nlink=info.st_nlink,
+            size=info.st_size, regular=stat.S_ISREG(info.st_mode))), flush=True)
+    runtime = tmp_path/'runtime'
+    (runtime/'bin').mkdir(parents=True)
+    python = runtime/'bin/python'
+    shutil.copyfile(original, python)
+    python.chmod(0o755)
+    (runtime/'pyvenv.cfg').write_text(f'home = {Path(sys.base_prefix)/"bin"}\ninclude-system-site-packages = false\n')
+    if sysconfig.get_config_var('Py_ENABLE_SHARED'):
+        library = Path(sysconfig.get_config_var('LIBDIR')) / sysconfig.get_config_var('INSTSONAME')
+        (runtime/'lib').mkdir()
+        shutil.copyfile(library, runtime/'lib'/library.name)
+    assert python.stat().st_uid == 0 and python.stat().st_nlink == 1
     plan = dict(schema=1, operation='test-one', participant='NL1', entrypoint=str(target))
     for role, path in dict(native=native, paid=paid, launcher=launcher, binding=binding,
-                           policy=policy, python=Path(sys.executable).resolve()).items():
+                           policy=policy, python=python).items():
         plan[role] = dict(path=str(path), sha256=sha(path))
     plan_path = tmp_path/'plan.json'
     plan_path.write_text(json.dumps(plan));plan_path.chmod(0o600)
-    return plan_path, plan, gate
+    try:
+        yield plan_path, plan, gate
+    finally:
+        shutil.rmtree(runtime)
 
 
 def test_install_repeat_manual_close_and_paid_watch_dispatch(installed):
@@ -78,6 +101,31 @@ def test_actual_dispatch_refuses_changed_dependency(installed, role):
     reply = subprocess.run([sys.executable, plan['entrypoint'], 'register'], capture_output=True, timeout=5)
     assert reply.returncode == 1 and not reply.stdout
     assert reply.stderr == b'MESH_RECEIVER_ENTRYPOINT_REFUSED\n'
+
+
+@pytest.mark.parametrize('role', ['launcher', 'binding', 'policy'])
+@pytest.mark.parametrize('mode', ['paid-watch', 'paid-preflight', 'run'])
+def test_enforcement_does_not_depend_on_admission(installed, role, mode):
+    plan_path, plan, gate = installed
+    entrypoint.install(plan_path, sha(plan_path))
+    close_admission(gate, Path(plan['policy']['path']), plan['policy']['sha256'], 'move', 'a'*64)
+    Path(plan[role]['path']).write_bytes(b'changed')
+    watch = subprocess.run([sys.executable, plan['entrypoint'], mode], capture_output=True, timeout=5)
+    assert watch.returncode == 0 and watch.stdout == f"NATIVE ['{mode}']\n".encode()
+    denied = subprocess.run([sys.executable, plan['entrypoint'], mode], capture_output=True, timeout=5,
+                            env=dict(os.environ, SSH_CONNECTION='127.0.0.1 1 127.0.0.1 2'))
+    assert denied.returncode == 1 and not denied.stdout
+    register = subprocess.run([sys.executable, plan['entrypoint'], 'register'], capture_output=True, timeout=5)
+    assert register.returncode == 1 and not register.stdout
+
+
+@pytest.mark.parametrize('role', ['native', 'paid', 'python'])
+def test_enforcement_requires_own_dependencies(installed, role):
+    plan_path, plan, gate = installed
+    entrypoint.install(plan_path, sha(plan_path))
+    Path(plan[role]['path']).write_bytes(b'changed')
+    result = subprocess.run([sys.executable, plan['entrypoint'], 'paid-watch'], capture_output=True, timeout=5)
+    assert result.returncode == 1 and result.stderr == b'MESH_RECEIVER_ENTRYPOINT_REFUSED\n'
 
 
 def test_substituted_native_or_binding_is_not_installed(installed):

@@ -11,7 +11,7 @@ import pytest
 from control import capture_profile, capture_receiver as receiver
 from scripts.build_profile_snapshot_launcher import expected_argv, render_argv
 from test_capture_gate import gate, pending
-from test_capture_receivers import digest, environment, invocation, launcher, write_binding
+from test_capture_receivers import digest, environment, invocation, launcher, write_binding, sealed_run
 
 
 def profile_binding(tmp_path, gate, body, *, read_only=False):
@@ -93,15 +93,11 @@ def test_binding_refuses_noncanonical_wrapper_or_mismatched_chain(launcher, gate
     assert result.stderr == b'CAPTURE_RECEIVER_REFUSED\n' and not pending(gate)
 
 
-def test_sealed_wrapper_and_snapshot_survive_path_replacement(gate, tmp_path, monkeypatch, capfd):
+def test_sealed_wrapper_and_snapshot_survive_path_replacement(gate, tmp_path, capfd):
     binding, entry, archive = profile_binding(tmp_path, gate, 'print("PINNED_SNAPSHOT")')
-    monkeypatch.setenv('SSH_ORIGINAL_COMMAND', 'restricted-sync')
-    with ExitStack() as stack:
-        admitted, call = receiver.load(stack, binding, digest(binding.read_bytes()))
-        entry.write_text('raise RuntimeError("replacement")')
-        archive.write_bytes(b'not an archive')
-        receiver.run(admitted, call)
-    assert capfd.readouterr().out == 'PINNED_SNAPSHOT\n' and not pending(gate)
+    output = sealed_run(binding, {entry: 'raise RuntimeError("replacement")',
+                                  archive: 'not an archive'}, 'profile-launcher', capfd)
+    assert output == 'PINNED_SNAPSHOT\n' and not pending(gate)
 
 
 @pytest.mark.parametrize('raw', [b'', b'COMMAND = __import__("os")\nREAD_ONLY=False',

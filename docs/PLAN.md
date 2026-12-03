@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+21:29UTC: address b888 integration context failures without relaxing installer/subreaper guards;
+85 scoped Docker checks pass, exact full-suite predicate diagnostics and successor gates pending.
+Enforcement dispatch is independent of admission-only dependencies; no production deployment yet.
+Proceed with the single NEXT: bounded legacy/downstream retirement, actual cohort proofs and handoff.
+Preserve RU authority/current service. User allows one finite OWNER continuation to4December04:30UTC;
+it must be installed and consumer-verified between operations, not silently inferred from renewal.
+
 20:57 operational caveat: preserve the20:49 empty-public-load failure; cause UNKNOWN because the
 installed monitor suppressed the exception. One actual-sandbox read-only diagnostic succeeds for
 both NL within the existing6s budget;20:57 public samples are fresh again, not a stability acceptance.

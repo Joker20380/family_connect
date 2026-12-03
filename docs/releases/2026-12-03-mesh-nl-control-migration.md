@@ -1,5 +1,32 @@
 # NL1 MESH control relocation — preparation checkpoint,3 December2026
 
+## 21:29UTC — integration-context correction and enforcement separation
+
+Original b888 phase0 full-pytest and failover build artifacts are retained privately, unchanged.
+The Docker build fails in its full-suite step, not in recorder cost guards. Two sealed-byte tests
+call a one-shot launcher inside the shared pytest process; seven root entrypoint tests fail in
+the aggregate pinned-file guard. Original logs do not identify the individual predicate. New tests
+record host subreaper/thread/children and interpreter path/UID/GID/type/mode/nlink/size, without secrets.
+Full-collection-only local Docker has one thread/no children/subreaper0 and a root-owned interpreter:
+that narrower context does not reproduce the original complete-suite state and is not root-cause proof.
+
+The sealed-byte tests now actually load sealed descriptors, replace original entry/library paths,
+verify a write to the sealed descriptor refuses, and execute in a fresh process. The root fixture
+copies its interpreter into a private root-owned runtime (including shared library where required).
+Production trust predicates/toolchain remain unchanged. Actual packaged dispatch tests additionally
+prove that damaged admission policy/binding/launcher refuses register but not run/paid-watch/preflight;
+their own native/paid/interpreter corruption still refuses, and SSH enforcement dispatch stays denied.
+85 scoped tests PASS under Docker Python3.13.15. First fixture run retained: a noexec64MiB tmpfs
+refused the copied executable and per-case copies exhausted tmpfs; explicit executable fixture mount
+and per-case cleanup correct that test setup, not production permissions or resource policies.
+
+Fresh21:23 readback independently validates all three CLEANED/unowned archives for the real20:07
+operation, floor27502 and signed directories.21:07 poll is NOOP;21:22 was still activating at initial
+readback. Leaf/CRL expire4December00:08:19UTC; OWNER active/Restart=no stops00:29:59/grants00:30UTC.
+21:24 public load contains both actual gateway IDs with ages6/5s. No user traffic retry or gateway
+restart. No production receiver change/cutover. Native/Android inputs and signed127 remain unchanged.
+An explicitly authorized single OWNER continuation to04:30UTC remains to be installed if needed.
+
 ## 20:57UTC final observation — retained load exception and exact successor status
 
 Independent RU/NL1/NL2 readbacks remain CLEANED/unowned for scheduled-1796328462-f38f2f5bbc7cff12,

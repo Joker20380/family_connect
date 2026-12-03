@@ -170,22 +170,51 @@ def test_native_failure_retains_marker_even_after_success(launcher, gate, tmp_pa
             pytest.fail('failed receiver admitted capture')
 
 
-def test_sealed_entry_and_library_are_used_after_originals_change(gate, tmp_path, monkeypatch, capfd):
+def sealed_run(binding, replacements, kind, capfd):
+    import ctypes
+    previous = ctypes.c_int()
+    assert ctypes.CDLL(None).prctl(37, ctypes.byref(previous), 0, 0, 0) == 0
+    with capfd.disabled():
+        print('SEALED_TEST_HOST', json.dumps(dict(subreaper=previous.value,
+            threads=len(list(Path('/proc/self/task').iterdir())),
+            children=bool(Path(f'/proc/self/task/{os.getpid()}/children').read_text().strip()))), flush=True)
+    program = '''
+import json, os, sys
+from contextlib import ExitStack
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from control import capture_receiver as receiver
+with ExitStack() as stack:
+    admitted, call = receiver.load(stack, Path(sys.argv[2]), sys.argv[3])
+    for name, value in json.loads(sys.argv[4]).items():
+        Path(name).write_text(value)
+    try:
+        os.write(call[0], b'changed')
+    except OSError:
+        pass
+    else:
+        raise AssertionError('unsealed source')
+    receiver.run(admitted, call)
+'''
+    result = subprocess.run([sys.executable, '-I', '-B', '-c', program,
+        str(Path(__file__).resolve().parents[1]), str(binding), digest(binding.read_bytes()),
+        json.dumps({str(path): value for path, value in replacements.items()})],
+        env=environment(kind), capture_output=True, timeout=5)
+    assert result.returncode == 0, result.stderr
+    assert all(path.read_text() == value for path, value in replacements.items())
+    return result.stdout.decode()
+
+
+def test_sealed_entry_and_library_are_used_after_originals_change(gate, tmp_path, capfd):
     library = tmp_path / 'library.pyz'
     with zipfile.ZipFile(library, 'w') as bundle:
         bundle.writestr('capture_probe.py', 'VALUE = "PINNED"')
     library.chmod(0o600)
     binding = write_binding(tmp_path, gate, 'from capture_probe import VALUE\nprint(VALUE)\n',
                             libraries=[dict(path=str(library), sha256=digest(library.read_bytes()))])
-    monkeypatch.setenv('SSH_ORIGINAL_COMMAND', 'register')
-    with ExitStack() as stack:
-        admitted, call = receiver.load(stack, binding, digest(binding.read_bytes()))
-        (tmp_path / 'native.py').write_text('raise RuntimeError("changed")')
-        library.write_bytes(b'changed')
-        with pytest.raises(OSError):
-            os.write(call[0], b'changed')
-        receiver.run(admitted, call)
-    assert capfd.readouterr().out == 'PINNED\n' and not pending(gate)
+    output = sealed_run(binding, {tmp_path/'native.py': 'raise RuntimeError("changed")',
+                                  library: 'changed'}, 'awg-register', capfd)
+    assert output == 'PINNED\n' and not pending(gate)
 
 
 @pytest.mark.parametrize('kind', ['awg-register', 'profile-launcher'])
