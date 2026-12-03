@@ -11,6 +11,7 @@ import httpx
 from . import chat_bridge_protocol as wire
 from .chat_bridge import ChatBridge
 from .friends import FriendsError
+from .control_endpoint import ORIGIN
 
 
 def authority_digest(response):
@@ -74,7 +75,7 @@ class DirectBridge(ChatBridge):
 
 
 class DirectHTTP:
-    base_url = httpx.URL('https://185.251.89.19:8443')
+    base_url = httpx.URL(ORIGIN)
 
     def __init__(self, bridge):
         self.bridge = bridge

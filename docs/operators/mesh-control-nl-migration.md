@@ -1,0 +1,76 @@
+# MESH control relocation — NL1, not a second authority writer
+
+Status: **PREPARATION / NOT CUT OVER**. Owner decision3December supersedes the earlier requirement
+that the physical RU remain coordinator. No new CA, device identity, gateway identity or offline-root
+operation is needed. Support75, full HA/application qualification, console/fleet/custody and onboarding
+are outside this task. The [operational report](../releases/2026-12-03-mesh-nl-control-migration.md)
+records actual effects; this manifest is not permission to skip its remaining acceptance gates.
+
+## Placement and indivisible state
+
+| Logical component | Current physical owner | Intended owner/path | Constraint |
+|---|---|---|---|
+| Renewal role `RU`, coordinator and online issuer | RU185.251.89.19 | NL1 185.10.158.212, `/opt/apps/family_connect/mesh-control/restricted` | Preserve historical logical role; no network call to physical RU in renewal |
+| NL1 gateway role `NL` | NL1 | Existing canonical profile/locator and unit name retained | Control role must not overwrite gateway identity/state; separately bind any `--chat-api-target` change |
+| NL2 gateway role `NL`/slot `NL2` | NL2 | Existing canonical profile/locator and unit name retained | Preserve slot, gateway ID, service UID and floors; explicitly relocate API target |
+| Authoritative Friends registry | RU `friends-access/access.db` | NL1 `/opt/apps/family_connect/mesh-control/access/access.db` | Transfer the whole consistent database, not the five-table renewal projection |
+| API/readiness/activation/subscription/revoke writers | RU HTTP archive and authorized maintenance entrypoints | One NL1 writer cohort, explicit relocated root/environment | No independently writable RU database after NL1 acceptance |
+| Source/runtime and operation history | RU pinned receiver/renewal packages and state | Dedicated NL1 versioned packages and control state | Preserve original transaction/terminal archives; new relocation ID, never replay a completed renewal |
+| Public issuance and load | RU HTTPS8443 | NL1 HTTPS8443, valid public IP certificate | Existing trust anchors/identities retained; no redirect or expired certificate acceptance |
+| RU remaining public role | RU static invitation/download/update content and RU-local VPN services | May remain RU | No hidden mandatory RU/OWNER request in NL credential lifecycle; RU-specific operations require an explicit supported route |
+
+The installed renewal `GrantDatabase.TABLES` projection includes devices, invites, restricted_grants,
+restricted_certificates and restricted_crl_sequence. The live database has **28 tables**, including
+activation challenges, referrals, paid subscriptions/events, chat bindings/sequence, support IDs,
+gateway assignments/selection and readiness/owner-handoff ledgers. A projection snapshot is **not** a
+complete migration backup. An empty open-file scan is not evidence that short-lived/manual writers
+do not exist. Current installed HTTP and legacy CLI/boot/capture entrypoints must be enumerated and
+fenced together before the final SQLite snapshot; that exhaustive fencing gate remains open.
+
+Transfer set: whole consistent registry and its exact schema; issuer signing key plus signed primary
+and secondary delegations, admission, revocations and monotonic CRL/revision/certificate counters;
+gateway membership; signed catalogs/directories and publication metadata; required RPC keys/host pins;
+coordinator/node histories, completed ledgers and recovery bindings. Additional writable DBs referenced
+by the moved HTTP archive (notices/diagnostics/technical metadata) require consistent placement or an
+explicit preserved API boundary. Do not copy a running SQLite file or silently omit WAL/SHM state.
+No production authority/database copy has been activated on NL1 in the preparation checkpoint.
+
+## Compatibility prerequisite
+
+Public Android126 hardcodes RU HTTPS8443 in FriendsAccessAndroid and ServerLoad; its public build
+uses provisioningDisabled. Desktop readiness/load and the readiness relay also have RU bindings.
+Changing only a timer, gateway `--chat-api-target`, a DNS record, HTTP redirect or server-side directory
+cannot move those old clients. A proposed RU HTTP frontend has no qualified RU→NL server path and
+must not be claimed working. Old APK126 is not silently made compatible by the candidate sources.
+
+The new source candidate routes direct Friends API, load and readiness relay to
+`https://185.10.158.212:8443`. It has **one build-bound owner**, unchanged TLS validation and request
+proofs, no origin fallback/retry and no identity recreation. Android candidate is127; published signed
+126/catalog9 and all current installed apps remain unchanged. Candidate127 must not be installed or
+published while the NL1 TLS/API path is unavailable. Desktop sources are candidates only; immutable
+published desktop releases must not be replaced under their old versions.
+
+Before a production writer switch: qualify the NL1 TLS/public endpoint, obtain exact platform CI and
+signed release packages, verify existing-identity fresh issuance in the transfer rehearsal, and arrange
+the required client update without uninstall/data deletion. Android production signing uses the
+existing vault workflow and existing signer pin; no signing secret goes to NL/CI. ADB was absent in
+this checkpoint; no physical installation can be inferred from a compiled or signed artifact.
+
+## Transfer/recovery gate
+
+1. Prepare exact runtime/config/units inactive under dedicated control paths. Keep current OWNER/RU
+   service live; monitor its finite permission and the real next scheduled operation.
+2. Qualify co-location, all affected writers and client path on isolated synthetic state. Test loss of
+   controller/response at the actual transfer commit, repeated reconciliation and stale-writer refusal.
+   Read-only SSH reconnect success alone does not satisfy this business-effect gate.
+3. Between operations, reconcile any real owner, retain timer prestate, drain writers, and establish a
+   persistent old-writer prohibition across timer/service/manual/boot paths. Stopping one timer or
+   chmod on a root-writable database is insufficient. Verify final full-state digest/floors and transfer.
+4. Activate only the new writer after independent old-fence and installed-state checks. Once NL1
+   accepts a write, recovery is forward from that state; do not restart RU against its old database.
+5. Restore original maintenance cadence, retire only this operation's temporary artifacts, then test
+   OWNER-off directory/load, real scheduled COMMITTED/CLEANED renewal, no owners, fresh client
+   bootstrap/readiness and full4HTTPS/3DNS/egress for both NL. Preserve historical traffic refusals.
+
+This document does not supply an executable production cutover command before the fencing/client
+gates exist. The accepted renewal controller keeps its source, role, operation and state guards.

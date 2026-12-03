@@ -1,5 +1,7 @@
 # Documentation
 
+[3 December: authorized single-owner MESH relocation to existing NL1; capacity/RPC/reconnect qualified, client endpoint candidate, production transfer NOT DONE](releases/2026-12-03-mesh-nl-control-migration.md).
+
 [3 December12:39UTC: live OWNER maintenance, valid material/no owners; provider network access/observation required; exact unsent handoff and16:45UTC boundary](releases/2026-12-03-mesh-hosting-access.md).
 
 [Historical3 December12:12UTC: new natural due COMMITTED/CLEANED; existing RU is the primary target, bounded UDP reveals one-way delivery; OWNER16:45UTC, traffic instability retained](releases/2026-12-03-mesh-ru-management-udp.md).

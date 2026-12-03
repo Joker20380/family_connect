@@ -1378,12 +1378,14 @@ class Linux:
             endpoint=records.get(ident,{}).get('endpoint')
             country={'185.251.89.19':'ru','186.246.45.246':'nl'}.get(endpoint)
         if country is None:return None
-        request=urllib.request.Request('https://185.251.89.19:8443/status/server-load.json',
+        from provisioning.control_endpoint import url
+        request=urllib.request.Request(url('/status/server-load.json'),
             headers={'Accept':'application/json','Cache-Control':'no-cache'})
         with urllib.request.urlopen(request,timeout=5) as response:payload=response.read(8193)
         return verified_server_load(payload,country,time.time())
     def server_loads(self):
-        request=urllib.request.Request('https://185.251.89.19:8443/status/server-load.json',
+        from provisioning.control_endpoint import url
+        request=urllib.request.Request(url('/status/server-load.json'),
             headers={'Accept':'application/json','Cache-Control':'no-cache'})
         with urllib.request.urlopen(request,timeout=5) as response:payload=response.read(8193)
         return verified_server_loads(payload,time.time())

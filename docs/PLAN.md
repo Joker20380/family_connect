@@ -2,6 +2,28 @@
 
 ## Current engineering priority / Текущий critical path
 
+**3 December14:14UTC — selected task: move the single MESH control owner to existing NL1.**
+Owner explicitly authorizes preparation/qualification/production transfer; no repeat direction approval.
+Physical RU need not participate in NL renewal. Logical role `RU` may remain for history/compatibility.
+NL1 capacity/interpreter match and real both-NL read-only RPC/reconnect under strict sandbox PASS.
+The current writer is still RU; no transferred authority/database or production cutover exists yet.
+Source candidate moves Android127/desktop/relay API+load origin to NL1 with unchanged authentication;
+public126 and installed clients remain unchanged.98 focused/96 overlapping adjacent tests PASS.
+**Single NEXT:** qualify the compatible NL1 issuance endpoint and single-writer transfer boundary.
+Dependencies: platform CI/signed compatible client packages; valid NL1 public TLS; whole shared registry
+and all actual writers; inactive isolated target runtime; persistent old timer/service/manual/boot fence;
+loss/response-loss/duplicate/stale-writer/floor tests; guarded production transfer between operations.
+Completion: only NL1 coordinator/signer active; original gateway identities; OWNER off; fresh automatic
+directory/load; genuine scheduled COMMITTED/CLEANED renewal/no owners; existing-identity fresh bootstrap
+and both4HTTPS/3DNS/egress paths; control-service restart recovery. NOOP/manual/cache are not acceptance.
+Preserve current OWNER until replacement passes, and its finite16:45UTC permission (Restart=no).
+Current leaf/CRL15:52:40UTC, floor27499; next natural due around14:37 remains pending, not forced.
+[Manifest](operators/mesh-control-nl-migration.md) / [current report](releases/2026-12-03-mesh-nl-control-migration.md).
+Provider repair/extra relay is no longer the primary NEXT. Main, support75, HA/application, original
+failures/UNKNOWN and existing public artifacts remain preserved.
+
+### Prior12:39UTC provider-access checkpoint — superseded direction
+
 **3 December12:39UTC — existing RU management delivery; provider observation/access required.**
 Fresh material/archives confirm real11:52 scheduled operation COMMITTED/CLEANED all3, floor27499,
 leaf/CRL15:52:40UTC, no unresolved owners.12:37 scheduled invocation is separately NOOP, not renewal.

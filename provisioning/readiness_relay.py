@@ -5,6 +5,7 @@ import http.client
 import json
 import ssl
 import threading
+from .control_endpoint import HOST, PORT
 
 
 PATHS = frozenset('/friends/restricted-readiness' + suffix for suffix in
@@ -16,7 +17,7 @@ MAX_RESPONSE = 65536
 class ReadinessRelay:
     def __init__(self, connection=None):
         self.connection = connection or (lambda: http.client.HTTPSConnection(
-            '185.251.89.19', 8443, timeout=10, context=ssl.create_default_context()))
+            HOST, PORT, timeout=10, context=ssl.create_default_context()))
         self.slots = threading.BoundedSemaphore(4)
 
     @staticmethod

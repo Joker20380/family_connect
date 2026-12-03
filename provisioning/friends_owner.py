@@ -13,12 +13,13 @@ from device_identity.device import _private_directory
 from .friends import FriendsClient, FriendsError
 from .friends_store import FriendsConfigurationStore
 from .friends_catalog import GATEWAY_CHOICES
+from .control_endpoint import ORIGIN
 
 
 class FriendsOwner:
     def __init__(self, path, anchor_path, *, http_factory=None):
         self.path=Path(path);self.anchor_path=Path(anchor_path)
-        self.http_factory=http_factory or (lambda: httpx.Client(base_url='https://185.251.89.19:8443',timeout=12,follow_redirects=False))
+        self.http_factory=http_factory or (lambda: httpx.Client(base_url=ORIGIN,timeout=12,follow_redirects=False))
 
     def _device(self, create=False):
         # Parent is application-owned persistent state, separate from versioned builds.

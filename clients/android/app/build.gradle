@@ -19,8 +19,8 @@ android {
         minSdk 26
         targetSdk 35
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
-        versionCode 126
-        versionName '0.1.18-beta126'
+        versionCode 127
+        versionName '0.1.18-beta127'
         buildConfigField 'boolean', 'PROVISIONING_TEST_SEAM', 'false'
         buildConfigField 'String', 'PROVISIONING_SEAM_SOURCE', '""'
         buildConfigField 'boolean', 'BASIC_METADATA_APPROVED', 'false'

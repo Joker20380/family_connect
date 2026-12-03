@@ -28,9 +28,9 @@ def test_android_changes_do_not_start_desktop_suites():
     assert not any(platforms(['docs/STATUS.md']).values())
 
 
-def test_android126_candidate_keeps_test_seam_disabled_and_requires_native_provenance():
+def test_android127_candidate_keeps_test_seam_disabled_and_requires_native_provenance():
     gradle = (ROOT / 'clients/android/app/build.gradle').read_text()
-    assert 'versionCode 126' in gradle and "versionName '0.1.18-beta126'" in gradle
+    assert 'versionCode 127' in gradle and "versionName '0.1.18-beta127'" in gradle
     assert "withBuildType('friends')) { builder -> builder.minSdk = 27 }" in gradle
     assert "buildConfigField 'boolean', 'PROVISIONING_TEST_SEAM', 'false'" in gradle
     assert 'src/provisioningResearch' not in gradle
@@ -218,11 +218,24 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
     for filename, digest in metadata_overlay.items():
         name = 'clients/android/app/src/main/java/com/familyconnect/app/' + filename
         current = '8e95113d7b228a915d3176732342b3e48e9267ff2456d343502dd608df97d965' if filename == 'FriendsAccessAndroid.java' else digest
-        assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == current
+        raw = (ROOT / name).read_bytes()
+        if filename == 'FriendsAccessAndroid.java':
+            assert hashlib.sha256(raw).hexdigest() == '14ead48437352629686f73ea089d77ee813a35d3e30107a3a85da64d157a2795'
+            assert raw.count(b'ControlEndpoint.url(path)') == 2
+            raw = raw.replace(b'ControlEndpoint.url(path)', b'"https://185.251.89.19:8443"+path')
+        assert hashlib.sha256(raw).hexdigest() == current
         destination = tmp_path / name
         destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / name, destination)
+        destination.write_bytes(raw)
         restored[name] = destination
+    name = 'clients/android/app/src/main/java/com/familyconnect/app/ServerLoad.java'
+    raw = (ROOT / name).read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == 'ed731a31d338bc13a76dac08403f13260594477c8dbf073d539ff9bb9e5746a0'
+    assert raw.count(b'ControlEndpoint.url("/status/server-load.json")') == 2
+    destination = tmp_path / name
+    destination.write_bytes(raw.replace(b'ControlEndpoint.url("/status/server-load.json")',
+                                       b'"https://185.251.89.19:8443/status/server-load.json"'))
+    restored[name] = destination
     subprocess.run(['git', 'apply', '--reverse', str(basic_patch)], cwd=tmp_path, check=True, capture_output=True)
     for filename, digest in metadata_overlay.items():
         assert hashlib.sha256((tmp_path / 'clients/android/app/src/main/java/com/familyconnect/app' / filename).read_bytes()).hexdigest() == digest

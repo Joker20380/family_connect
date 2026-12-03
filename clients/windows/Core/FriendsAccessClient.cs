@@ -22,7 +22,7 @@ internal sealed class FriendsAccessClient : IDisposable
     {
         this.identity = identity;
         this.clock = clock ?? (() => DateTimeOffset.UtcNow.ToUnixTimeSeconds());
-        http = new HttpClient(handler) { BaseAddress = new Uri("https://185.251.89.19:8443"),
+        http = new HttpClient(handler) { BaseAddress = new Uri(ControlEndpoint.Origin),
             Timeout = TimeSpan.FromSeconds(12) };
     }
 

@@ -1,5 +1,23 @@
 # Текущее состояние / Current state
 
+**3 December14:14UTC — owner authorizes MESH control relocation; NL1 selected, NOT CUT OVER.**
+Fresh13:51 preflight: current RU operation COMMITTED/CLEANED all3, no owners, floor27499,
+leaf/CRL15:52:40UTC. OWNER remains active until16:45UTC (planned stop16:44:59, Restart=no).
+NL1 matches RU's exact Python3.14 interpreter and has scoped RAM/disk capacity. New NL1→both-NL
+restricted RPC qualification passes under actual root/strict sandbox/deadlines, including reconnect
+and wrong-source refusal; no mutation RPC or authority/database transfer. Temporary own grant restored.
+Android127/desktop/relay endpoint source candidate targets NL1; published126 and installed apps unchanged.
+98 focused and96 overlapping adjacent Python tests PASS; platform CI/signing/TLS/live issuance pending.
+**One NEXT:** qualify NL1's compatible client-delivery and single-writer state-transfer boundary, then
+perform the authorized move. Current public APK pins RU; do not fence its only issuer before a tested
+compatible update/path exists. Whole shared registry/writers, not just renewal's five-table projection,
+must move consistently. Current control remains RU/OWNER; natural due14:37 is still pending.
+[Current report](releases/2026-12-03-mesh-nl-control-migration.md) and
+[migration manifest](operators/mesh-control-nl-migration.md). This replaces the provider-network repair
+NEXT. Main/support75 and queued HA/application remain unchanged; no new VPS or old network reprobe.
+
+### Prior12:39UTC provider-access checkpoint — superseded direction, retained evidence
+
 **3 December12:39UTC readback — maintenance is live through OWNER; hosting-network access is the blocker.**
 Fresh strict-pinned reads12:37–12:39 confirm the same real11:52 renewal
 `scheduled-1796298731-99c7f354ed37cb1b`, COMMITTED/CLEANED all3, floor27499, no current ownership,

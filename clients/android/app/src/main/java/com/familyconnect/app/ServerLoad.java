@@ -46,7 +46,7 @@ final class ServerLoad {
         return result;
     }
     static Map<String,ServerLoad> fetchAll()throws IOException {
-        HttpsURLConnection c=(HttpsURLConnection)new URL("https://185.251.89.19:8443/status/server-load.json").openConnection();
+        HttpsURLConnection c=(HttpsURLConnection)new URL(ControlEndpoint.url("/status/server-load.json")).openConnection();
         c.setConnectTimeout(5000);c.setReadTimeout(5000);c.setInstanceFollowRedirects(false);c.setUseCaches(false);
         try{if(c.getResponseCode()!=200)throw new IOException();
             ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buffer=new byte[1024];
@@ -56,7 +56,7 @@ final class ServerLoad {
         }finally{c.disconnect();}
     }
     static ServerLoad fetch(String country)throws IOException {
-        HttpsURLConnection c=(HttpsURLConnection)new URL("https://185.251.89.19:8443/status/server-load.json").openConnection();
+        HttpsURLConnection c=(HttpsURLConnection)new URL(ControlEndpoint.url("/status/server-load.json")).openConnection();
         c.setConnectTimeout(5000);c.setReadTimeout(5000);c.setInstanceFollowRedirects(false);c.setUseCaches(false);
         try{if(c.getResponseCode()!=200)throw new IOException();
             ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buffer=new byte[1024];

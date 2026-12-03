@@ -16,10 +16,20 @@ internal static class FriendsAccessChecks
 
     internal static async Task Run()
     {
+        if (ControlEndpoint.Url("/status/server-load.json") != "https://185.10.158.212:8443/status/server-load.json")
+            throw new Exception("Load and issuer owner mismatch");
+        foreach (var path in new[]{"//elsewhere/friends/challenge", "/friends/../challenge", "/friends/challenge?next=ru", "/friends/challenge\r\n", "/admin"})
+        {
+            bool refused = false;
+            try { ControlEndpoint.Url(path); } catch (ArgumentException) { refused = true; }
+            if (!refused) throw new Exception("Untrusted control path accepted");
+        }
         using var identity = ControlIdentity.Restore(Enumerable.Range(0, 96).Select(i => (byte)i).ToArray());
         string nonce = Convert.ToBase64String(Enumerable.Range(0, 32).Select(i => (byte)i).ToArray());
         int proofs = 0, claims = 0;
         var handler = new Handler(request => {
+            if (request.RequestUri!.GetLeftPart(UriPartial.Authority) != ControlEndpoint.Origin)
+                throw new Exception("Wrong issuance owner");
             string path = request.RequestUri!.AbsolutePath;
             if(path=="/friends/referral/claim"){
                 using var claim=JsonDocument.Parse(request.Content!.ReadAsStringAsync().GetAwaiter().GetResult());

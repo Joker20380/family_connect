@@ -26,10 +26,10 @@ internal static class ServerLoad
         bool estimated=o.TryGetProperty("capacity_basis",out var b)&&b.GetString()=="provider-default-estimate";
         var result=new LoadSample(country,at,cpu,rx,tx,percent,estimated);if(!result.FreshAt(now))throw new FormatException();return result;
     }
-    internal static async Task<LoadSample> Fetch(string country)=>Parse(await http.GetStringAsync("https://185.251.89.19:8443/status/server-load.json"),country,DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+    internal static async Task<LoadSample> Fetch(string country)=>Parse(await http.GetStringAsync(ControlEndpoint.Url("/status/server-load.json")),country,DateTimeOffset.UtcNow.ToUnixTimeSeconds());
     internal static async Task<Dictionary<string,LoadSample>> FetchAll()
     {
-        var raw=await http.GetStringAsync("https://185.251.89.19:8443/status/server-load.json");
+        var raw=await http.GetStringAsync(ControlEndpoint.Url("/status/server-load.json"));
         var now=DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         using var doc=JsonDocument.Parse(raw);var root=doc.RootElement;
         if(root.GetProperty("schema").GetInt32()!=1)throw new FormatException();
