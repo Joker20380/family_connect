@@ -1,5 +1,49 @@
 # NL1 MESH control relocation — preparation checkpoint,3 December2026
 
+## 21:53UTC — bounded local legacy retirement; downstream scope remains explicit
+
+`mesh_receiver_retirement` adds prepare/retire/observe for an already isolated, source-pinned legacy
+register unit. It requires exact root process/boot/starttime/session/cgroup/argv/executable bindings,
+dedicated protected cgroup, unchanged unit fragments/drop-ins and their metadata, mandatory CLOSED
+entrypoint, no automatic restart or SIGKILL. It does not move a live process into a cgroup and call
+that complete history. Unknown/shared domains refuse before signals. Persistent ConditionPathExists
+and RefuseManualStart fence survives controller loss. The one qualified stdin SIGTERM uses pidfd;
+a persisted intent without a sent receipt refuses replay and requires readback. Accepted effects
+may finish after CLOSE. Empty MainPID is insufficient: setsid descendants must leave the original
+domain. One absolute budget bounds command I/O, waiting and terminal acceptance; late readback refuses.
+
+`mesh_receiver_jobs` subscribes to systemd D-Bus before initial ListJobs and records the actual
+JobNew/JobRemoved IDs, units and terminal outcomes. Its finite independent observer survives migration
+controller loss; it never cancels jobs or replays operations. Job observation is not AWG/Xray engine
+readback. `OBSERVED_JOBS_DRAINED` explicitly leaves engine_effects NOT_ATTESTED. The local operation
+likewise returns RETIRING/local_workloads QUIESCENT, never the existing whole-state CLOSED schema.
+These are real limited witnesses, not fabricated activation receipts.
+
+Small private-network/mount fixtures on NL1 retain exact69f32 receiver/f757 paid archive:
+late failure after accepted state triggers real PID1 stop jobs for isolated fixture units; local
+exit precedes their actual JobRemoved(done). Separate blocked-stdin pidfd termination makes no
+fixture state change. A setsid descendant lives beyond native exit and keeps retirement pending
+while the actual paid archive advances three cycles; after explicit fixture release it completes
+its late write, then the domain becomes quiescent. Replacement observe leaves receipt bytes unchanged;
+manual unit restart refuses. No production gateway or shared sshd is stopped. Engine commands in
+these fixtures remain synthetic: no claim of actual AWG/TCP acceptance, reboot acceptance, RU receiver
+qualification, chat closure, general root-SSH history or production cutover. Initial stand failures
+(empty ExecStartPre omitted by systemctl; shim omitted is-active) are preserved, corrected explicitly.
+106 composed Docker tests,25 context tests and33 noexec/executable-root separation checks pass.
+Final108 composed checks add the observed unit-read/cgroup-disappearance race: a fresh independent
+empty-unit readback may continue retirement; a missing domain with a live PID refuses. Original2162
+failure is preserved;2163 qualifies the successor. Exact per-case/source hashes and partial scope:
+[local retirement receipt](2026-12-03-mesh-legacy-local-retirement.receipt.json).
+
+55582b32 phase0 artifact now resolves original integration predicates: shared standard process has
+three threads, subreaper0 and no children; root-context Python is
+/opt/hostedtoolcache/Python/3.13.18/x64/bin/python3.13, UID1001/GID1000,0777,nlink1,regular,17752bytes.
+Both owner and writable-mode predicates reject it. Sealed subprocess tests pass. The first copied
+runtime fixture introduced an executable-in-noexec temporary-root problem; the corrected fixture
+uses the pre-existing FC_TEST_SNAPSHOT_ROOT executable location, probes the actual runtime and keeps
+private state in the original root temp area. No production trust or global CI toolchain is relaxed.
+Exact successor full workflows remain required. Native/Android artifact inputs are unchanged.
+
 ## 21:29UTC — integration-context correction and enforcement separation
 
 Original b888 phase0 full-pytest and failover build artifacts are retained privately, unchanged.

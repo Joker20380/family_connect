@@ -1,0 +1,119 @@
+{
+  "activation_permitted": false,
+  "base_commit": "55582b3286b2b354468a05e41a4ae5cdfe1e9520",
+  "cases": [
+    {
+      "case": "setsid",
+      "changed_after_close": true,
+      "jobs": {},
+      "local_result": "RETIRING",
+      "local_workloads": "QUIESCENT",
+      "manual_start_refused": true,
+      "paid_watch_cycles": [
+        1796334511,
+        1796334515,
+        1796334518
+      ],
+      "private_receipt_sha256": "4cb030d4e2bc7fe25ba38da24e5a9332f697dd3efaaf2b295f91e0b07fb7041a",
+      "repeat": "PASS",
+      "scope": "ACTUAL_PINNED_NL_RECEIVER_REAL_SYSTEMD_SYNTHETIC_ENGINES",
+      "sources": {
+        "control/capture_receiver.py": "fc3095ca8227b3cc0bc9a7a867411a91ebc44228a04f4a66447ed33fc1de704f",
+        "scripts/mesh_http_retirement.py": "fb5c42b775636d288d5ac5b7c34a7312dbb166dbcceae2a2d10db8db96eeed6f",
+        "scripts/mesh_receiver_entrypoint.py": "bf4c1fdf2f42a374b154ab3687bb963e45cc716bde8b3fa8a37269f7a25c9c20",
+        "scripts/mesh_receiver_jobs.py": "6c44659ac581a2eb6854fc4cab9f8b160c59a98c8a384f45484eb4261b18d67f",
+        "scripts/mesh_receiver_retirement.py": "b8393a29022737a169aed57fb54ce1a1d18b2fa7cc4e3e22d217b9292702cb26"
+      },
+      "unit_inactive": true
+    },
+    {
+      "case": "stdin",
+      "changed_after_close": false,
+      "jobs": {},
+      "local_result": "RETIRING",
+      "local_workloads": "QUIESCENT",
+      "manual_start_refused": true,
+      "paid_watch_cycles": null,
+      "private_receipt_sha256": "3fd31277a9fd1191c5f8eb6cf5219005a2bd5179741b22c46805829199af9ea9",
+      "repeat": "PASS",
+      "scope": "ACTUAL_PINNED_NL_RECEIVER_REAL_SYSTEMD_SYNTHETIC_ENGINES",
+      "sources": {
+        "control/capture_receiver.py": "fc3095ca8227b3cc0bc9a7a867411a91ebc44228a04f4a66447ed33fc1de704f",
+        "scripts/mesh_http_retirement.py": "fb5c42b775636d288d5ac5b7c34a7312dbb166dbcceae2a2d10db8db96eeed6f",
+        "scripts/mesh_receiver_entrypoint.py": "bf4c1fdf2f42a374b154ab3687bb963e45cc716bde8b3fa8a37269f7a25c9c20",
+        "scripts/mesh_receiver_jobs.py": "6c44659ac581a2eb6854fc4cab9f8b160c59a98c8a384f45484eb4261b18d67f",
+        "scripts/mesh_receiver_retirement.py": "b8393a29022737a169aed57fb54ce1a1d18b2fa7cc4e3e22d217b9292702cb26"
+      },
+      "unit_inactive": true
+    },
+    {
+      "case": "late",
+      "changed_after_close": true,
+      "jobs": {
+        "133733383": {
+          "result": "done",
+          "unit": "fc-mesh-downstream-awg-2163.service"
+        },
+        "133733384": {
+          "result": "done",
+          "unit": "fc-mesh-downstream-tcp-2163.service"
+        }
+      },
+      "local_result": "RETIRING",
+      "local_workloads": "QUIESCENT",
+      "manual_start_refused": true,
+      "paid_watch_cycles": null,
+      "private_receipt_sha256": "170280e2a79e450b962e58d529bd08b358ee3839022dad11c0e7d113655ae0eb",
+      "repeat": "PASS",
+      "scope": "ACTUAL_PINNED_NL_RECEIVER_REAL_SYSTEMD_SYNTHETIC_ENGINES",
+      "sources": {
+        "control/capture_receiver.py": "fc3095ca8227b3cc0bc9a7a867411a91ebc44228a04f4a66447ed33fc1de704f",
+        "scripts/mesh_http_retirement.py": "fb5c42b775636d288d5ac5b7c34a7312dbb166dbcceae2a2d10db8db96eeed6f",
+        "scripts/mesh_receiver_entrypoint.py": "bf4c1fdf2f42a374b154ab3687bb963e45cc716bde8b3fa8a37269f7a25c9c20",
+        "scripts/mesh_receiver_jobs.py": "6c44659ac581a2eb6854fc4cab9f8b160c59a98c8a384f45484eb4261b18d67f",
+        "scripts/mesh_receiver_retirement.py": "f0d31dc55db3138bde7eab34648d67cc90cb25610f001fdbb369ae6a17dc52ea"
+      },
+      "unit_inactive": true
+    }
+  ],
+  "correction_2162": "Independent empty-unit readback required; disappearing live domain still refuses; two regression tests added",
+  "incomplete": [
+    "actual AWG/Xray effects",
+    "historical unscoped SSH workload origins",
+    "RU receiver variant",
+    "chat receiver",
+    "complete RU writer cohort",
+    "whole-state admission"
+  ],
+  "operational": {
+    "authority": "RU",
+    "continuation_installed": false,
+    "finite_continuation_authorized_to": "2026-12-04T04:30:00Z",
+    "floor": 27502,
+    "leaf_crl_expires_at": "2026-12-04T00:08:19Z",
+    "owner_forwarding_required": true,
+    "owner_grants_expires_at": "2026-12-04T00:30:00Z"
+  },
+  "preserved_failures": [
+    "b888 phase0 47200296792",
+    "55582b32 phase0 47207365941",
+    "stand 2143/2144 missing empty ExecStartPre",
+    "stand 2157 shim denied is-active",
+    "stand 2162 cgroup disappeared after unit read"
+  ],
+  "production_cutover": false,
+  "result": "PARTIAL_RETIRING_NOT_RETIRED",
+  "schema": "fc-mesh-legacy-local-qualification-v1",
+  "source_bindings": {
+    "control/capture_receiver.py": "fc3095ca8227b3cc0bc9a7a867411a91ebc44228a04f4a66447ed33fc1de704f",
+    "scripts/mesh_http_retirement.py": "fb5c42b775636d288d5ac5b7c34a7312dbb166dbcceae2a2d10db8db96eeed6f",
+    "scripts/mesh_receiver_entrypoint.py": "bf4c1fdf2f42a374b154ab3687bb963e45cc716bde8b3fa8a37269f7a25c9c20",
+    "scripts/mesh_receiver_jobs.py": "6c44659ac581a2eb6854fc4cab9f8b160c59a98c8a384f45484eb4261b18d67f",
+    "scripts/mesh_receiver_retirement.py": "f0d31dc55db3138bde7eab34648d67cc90cb25610f001fdbb369ae6a17dc52ea"
+  },
+  "tests": {
+    "composed_docker": 108,
+    "context": 25,
+    "noexec_split": 33
+  }
+}

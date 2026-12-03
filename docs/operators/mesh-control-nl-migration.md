@@ -1,5 +1,25 @@
 # MESH control relocation — NL1, not a second authority writer
 
+## Bounded legacy-local retirement candidate
+
+`python -m scripts.mesh_receiver_retirement prepare --root "$RETIREMENT" --plan "$PLAN"
+--plan-sha256 "$PLAN_SHA"`, then `retire` or read-only `observe` with the same root/hash, handles
+only an already dedicated `fc-mesh-legacy-*.service` whose main process is the exact pinned legacy
+register. The plan binds the nonempty process cohort and the installed entrypoint/admission policy.
+It does not retroactively classify a shared production sshd/session cgroup, migrate a process or
+admit arbitrary unit names. `wait-only` allows completion; `qualified-stdin-sigterm` is qualified
+only for the exact isolated legacy stdin binding. Do not deploy this termination mode against a
+different workload on the strength of its name. Timeout/unknown signal delivery preserves CLOSED
+and the original receipts; never delete intent and resend. No application.lock migration fence.
+
+The independent finite `mesh_receiver_jobs` observer must be ready before the work whose job lifetime
+is to be covered. It records only the two explicit AWG/TCP or isolated fixture units. It observes
+real job IDs and outcomes, not current active state; it cannot attest engine projection or effects
+accepted before its observation window. Its completion and local quiescence are NOT whole-state
+closure proofs. The current candidate deliberately remains RETIRING until those missing scopes
+are proven. Existing `mesh_whole_state.proofs_read` refuses these partial schemas. Production
+admission still requires the complete actual RU/NL/chat/cohort proof set and continuous old fences.
+
 ## Mandatory receiver entrypoint candidate (not a retirement permit)
 
 The successor launcher also waits for adopted native descendants with Linux subreaper semantics.

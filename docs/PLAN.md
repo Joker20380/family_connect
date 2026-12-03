@@ -21,6 +21,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+21:53 refinement: local legacy workload retirement is now executable with a durable admission/unit
+fence, exact process/pidfd bindings, absolute budget and read-only terminal repeat. An independent
+finite D-Bus witness follows actual PID1 job identities/results beyond systemctl-client exit.
+Neither component claims AWG/Xray engine closure or full historical SSH/cohort coverage; local
+QUIESCENT remains RETIRING. **One NEXT: complete actual engine/receiver and full old-writer cohort
+closure, then accepted whole-state capture/verify/live-fence admission.** No activation on partial
+receipts. Keep finite OWNER continuity and current service while this boundary remains open.
+
 21:29UTC: address b888 integration context failures without relaxing installer/subreaper guards;
 85 scoped Docker checks pass, exact full-suite predicate diagnostics and successor gates pending.
 Enforcement dispatch is independent of admission-only dependencies; no production deployment yet.

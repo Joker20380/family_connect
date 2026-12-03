@@ -1,5 +1,19 @@
 # Текущее состояние / Current state
 
+21:53UTC — executable local legacy retirement and a separate PID1 job witness are qualified on
+the small NL1 fixture. Exact pinned NL receiver loaded before CLOSE: accepted late state is preserved;
+blocked stdin receives one pidfd-bound SIGTERM; setsid descendant prevents acceptance after native
+exit. Persistent unit/manual-start fence, replacement-controller read-only repeat and real asynchronous
+systemd job terminal outcomes are checked. Actual paid archive keeps cycling while admission is closed.
+AWG/Xray engines are synthetic in this fixture: **result remains RETIRING/local QUIESCENT, not RETIRED
+or a whole-state CLOSED proof**. Actual engine effects, historical unscoped SSH workloads, RU/chat/full
+cohort closure still block production capture/admission. No production receiver/writer change.
+106 composed Docker tests +25 context checks PASS. The separate noexec root-fixture matrix passes33.
+Full555 diagnostic confirms predecessor host has3 threads/subreaper0/no children; runner Python is
+UID1001/GID1000/mode0777/nlink1. Sealed tests now pass; copied runtime in noexec root temporary area
+caused a new fixture refusal, fixed by the existing executable FC_TEST_SNAPSHOT_ROOT contract.
+Successor CI is required; original artifacts remain. Native/Android/TLS inputs are unchanged.
+
 21:29UTC successor work: b888 phase047200296792 and Linux full-suite failures are retained.
 Sealed-source tests now load, replace originals and execute sealed descriptors in a new one-shot
 process; no production subreaper guard is weakened. Root entrypoint fixtures use a private root-owned
