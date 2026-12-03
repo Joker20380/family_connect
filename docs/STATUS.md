@@ -1,5 +1,20 @@
 # Текущее состояние / Current state
 
+**19:52UTC — actual local HTTP proof is composed with whole-state capture; no production cutover.**
+New read-only `mesh_http_proof` independently revalidates the accepted systemd retirement before
+binding operation/manifest/source/deadline. Capture verifies the exact retired pending inventory,
+not just a supplied LOCAL_RETIRED string. Missing completed fences now refuse without recreation.
+61 root component tests +25 CI-context tests PASS. NL1 isolated acceptance composes the actual accepted
+retirement with all38 historical markers, full27-table synthetic registry and independent delivered
+verification; other cohort/receiver proofs remain explicitly synthetic. **Whole transfer is NOT ready.**
+phase047179256719/6463 and47182603226/6e both SUCCESS; successor composition CI remains pending.
+19:43–19:44 independent readbacks remain CLEANED/unowned/floor27501/leaf-CRL21:23:04UTC, valid
+directories and3 fresh load cycles.19:37 invocation ead18f5c3b334ab3883790060f40e815 was NOOP;
+natural due19:53/eligible poll about20:07 remains PENDING. OWNER active until00:29:59, grants00:30,
+Restart=no. NL1 HTTPS0/4 at19:09 remains unresolved; NL2 full PASS19:10 is separate. API8443 ingress/
+reload and rollout are not complete; no old126/desktop endpoint disabled. Signed127 is not installed.
+**Single NEXT: executable actual legacy receiver/full-cohort closure before NL1 admission.**
+
 19:38 closure hardening: capture candidate2a86accb also pins its retirement/Budget dependency and
 rejects extra delivered payload/proof entries.26 root tests and independent NL1 synthetic v5 delivery
 verification PASS, with no gateway change and activation still forbidden. This does not close actual

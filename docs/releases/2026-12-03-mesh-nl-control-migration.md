@@ -1,5 +1,44 @@
 # NL1 MESH control relocation — preparation checkpoint,3 December2026
 
+## 19:52UTC — actual local proof composed; full legacy closure still required
+
+New [component receipt](2026-12-03-mesh-http-state-composition.receipt.json) binds the exact
+retirement/proof/capture runtime fb5c42b7/e2f04057/73ec23fc and unchanged state contract.
+The read-only proof producer requires an actual completed retirement and independently revalidates
+the unit, archive, persistent fence, stopped workload and UNKNOWN inventory. Completed repeat now
+refuses missing marker/drop-in without recreating either. The capture rejects substituted unit,
+retirement/dependency/deadline and missing/added/modified historical markers.
+
+Qualification:61 tests PASS in bounded root Python3.13 Docker;25 CI-context tests PASS in the normal
+Git-equipped environment. An earlier combined run correctly exposed two context tests requiring
+Git absent from the root image; the original failure is preserved, not labelled flaky or retried with
+unchanged inputs. NL1 actual root/systemd proof of the accepted isolated1910 retirement composes
+with the synthetic27-table registry and related stores; all38 original pending markers survive an
+independent delivered-directory verification. Repeat changes no retirement files or signal state.
+Other cohort/RU/NL1/NL2/chat closure proofs remain **synthetic**: this does not accept actual legacy
+receivers, activate NL1, settle UNKNOWN or permit the old general HA capture. A separate exact
+restricted-bootstrap readback matches19:43 prestate; the first v6 harness queried a nonexistent
+gateway unit and that sample is explicitly not used as gateway evidence. Final v7 directly checks the
+correct active restricted-bootstrap invocation/pid before/after. Proof read-only mode cannot fall back
+to sending a stop if the terminal record disappears; it refuses before any retirement effects.
+
+CI retrieved, not relaunched: phase047179256719 on6463 and47182603226 on6e both SUCCESS. The exact
+composition successor still needs its own CI result. Native/Android a56 inputs are unchanged: the
+only source differences since a56 are server retirement/capture, test-context routing, fixtures/tests
+and documentation. Signed127 remains NOT_INSTALLED/NOT_PUBLISHED;126/desktop retain RU endpoint.
+Fresh19:41 NL1 preflight confirms no API8443 listener/nginx service, valid IP certificate through
+10December05:35:56UTC and enabled TLS timer next4December00:08:24UTC. No ingress mutation was made;
+certificate maintenance alone is not API readiness/reload integration.
+
+19:43–19:44 RU/NL1/NL2 are CLEANED/unowned for scheduled-1796318552-83a4b72f9b4ad8b7,
+floor27501/leaf-CRL21:23:04UTC. Three fresh public load cycles and signed directories validate.
+19:37 renewal invocation ead18f5c3b334ab3883790060f40e815 is NOOP, not a new renewal.
+Natural due19:53:04/eligible poll about20:07 is still pending. OWNER ecf0d9b8 remains active,
+Restart=no, planned stop4December00:29:59/grants00:30UTC. No holds or production writer transfer.
+The19:09 NL1 HTTPS failure is not erased by management/readback PASS;19:10 NL2 full traffic PASS
+is retained separately. The primary NEXT is actual full-cohort/legacy receiver closure and admission;
+API/rollout/fresh issuance remain required cutover gates, not silently waived.
+
 ## 19:38UTC — exact capture dependency and delivery set
 
 Capture source `2a86accb975e65cbf2da48096d3a875c9b354d47348dff985da4ef71a37b9ffa`

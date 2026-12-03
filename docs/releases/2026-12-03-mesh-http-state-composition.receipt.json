@@ -1,0 +1,74 @@
+{
+  "android": {
+    "apk_sha256": "9f4a17f3a27b23eb8e004ef651b3557dc0c8666e62dc7db61e7ded692e90fecc",
+    "client_ci": 47165960770,
+    "signer_sha256": "67a90d1bfcd5a2c0666f0cff1b0ac5e43aaa661ca1196f89e879aa39fe20848a",
+    "source": "a56e7929e42f6f432120b21ac6c86115547ac3cd",
+    "status": "SIGNED_NOT_INSTALLED_OR_PUBLISHED",
+    "version_code": 127
+  },
+  "ci": {
+    "fixtures_phase0": {
+      "conclusion": "success",
+      "run": 47179256719,
+      "source": "6463b2263aa28637fd9f39d7b85bf7d62d15e5ae"
+    },
+    "retirement_phase0": {
+      "conclusion": "success",
+      "run": 47182603226,
+      "source": "6e27cb824e39c17808870f74b488d19830d0b85d"
+    },
+    "this_successor": "PENDING"
+  },
+  "next": "Actual legacy receiver/full-cohort closure before successor admission; no fabricated CLOSED proofs",
+  "production": {
+    "active_authoritative_owner": "RU",
+    "credentials_expire_utc": "2026-12-03T21:23:04Z",
+    "cutover": false,
+    "floor": 27501,
+    "next_natural_due": "PENDING",
+    "owner_forwarding_required": true,
+    "owner_grants_expire_utc": "2026-12-04T00:30:00Z",
+    "owner_planned_stop_utc": "2026-12-04T00:29:59Z",
+    "owner_restart": "no",
+    "production_state_copied": false,
+    "scheduled_renewal_operation": "scheduled-1796318552-83a4b72f9b4ad8b7"
+  },
+  "qualification": {
+    "archive_sha256": "ac9babf66fb513c9ddaca59b68881d9b456264e991f4a03836ce5017d7eb35cb",
+    "capture_sha256": "7441d8458f9f284a00ac25600218c5793aaad9364e8a4ff3fac1bdc1862b7d71",
+    "completed_repeat_changed_files": false,
+    "gateway_observation": "v7 exact restricted-bootstrap active invocation/pid unchanged; original v6 absent-unit sample excluded",
+    "historical_markers": 38,
+    "http_proof": "ACTUAL_ACCEPTED_ISOLATED_SYSTEMD_RETIREMENT",
+    "http_retirement_plan_sha256": "2f5a7478344d5ab70c628f3f38cf8d0ab3744d72b8e39a7281b83bc55c1a59dc",
+    "http_terminal_sha256": "91bdb920506791b3c78429eaff3d1df8c34d56367400fab5db1407128213b884",
+    "independent_readback": {
+      "activation_permitted": false,
+      "capture_sha256": "7441d8458f9f284a00ac25600218c5793aaad9364e8a4ff3fac1bdc1862b7d71",
+      "current_old_owner_fence": "LIVE_READBACK_REQUIRED_BEFORE_ADMISSION",
+      "operation": "synthetic-http-state-v7",
+      "result": "WHOLE_STATE_VERIFIED_INACTIVE",
+      "successor_admission": "SEPARATE_EXECUTABLE_FENCE_GATE_REQUIRED"
+    },
+    "operation": "synthetic-http-state-v7",
+    "other_closure_proofs": "SYNTHETIC_NOT_PRODUCTION_SETTLEMENT",
+    "pending_inventory_sha256": "d9b3fb235d92217ecbb2f84af1521412f525e1ab11e4aa81707eba383a48dd5c",
+    "plan_sha256": "fc2f500fedae6eff915408455fb7c09f39827bf0d69e5cc14a0f09657578e437"
+  },
+  "schema": "fc-mesh-http-whole-state-component-receipt-v1",
+  "source_base": "107979b2b3588c6bcdf0bdd27691417f157bf293",
+  "sources": {
+    "deploy/friends/restricted/nl-control-state-contract.json": "7598b61ac669f4bd0f51d9b30ff0297352b2c9d6a4d23d70b443f5b3d951d4ec",
+    "scripts/mesh_http_proof.py": "e2f04057469dd5ff24337e1bf2296277666c5d384ce9e601807fb1478c3bc18f",
+    "scripts/mesh_http_retirement.py": "fb5c42b775636d288d5ac5b7c34a7312dbb166dbcceae2a2d10db8db96eeed6f",
+    "scripts/mesh_whole_state.py": "73ec23fcd6d3aa193600be408125f4819d537ad3e6ad1912069c358b5b8983db"
+  },
+  "status": "COMPONENT_QUALIFIED_NOT_WHOLE_TRANSFER",
+  "tests": {
+    "ci_context_passed": 25,
+    "earlier_combined_context_refusal": "two git-dependent context tests used an image without git; exact corrected contexts pass, original log retained",
+    "root_passed": 61,
+    "root_python": "3.13.15"
+  }
+}

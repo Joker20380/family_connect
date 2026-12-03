@@ -43,7 +43,8 @@ def prepared(tmp_path):
                 source_sha256=transfer.digest(Path(transfer.__file__).read_bytes()),
                 retirement_sha256=transfer.digest(Path(transfer.__file__).with_name('mesh_http_retirement.py').read_bytes()),
                 contract_sha256=transfer.digest(transfer.CONTRACT.read_bytes()), manifest_sha256='1' * 64,
-                roots=roots, databases=databases, registry_tables=tables, proofs={}, database_schemas={})
+                roots=roots, databases=databases, registry_tables=tables, proofs={}, database_schemas={},
+                http_pending_relative='journals/http/pending')
     for name, members in databases.items():
         label, relative = name.split('/', 1)
         plan['database_schemas'][name] = transfer.database_readback(Path(roots[label]) / relative, members,
@@ -55,7 +56,16 @@ def prepared(tmp_path):
                      admission_fenced=True, boot_fenced=True, manual_fenced=True, fence_id='synthetic-fence',
                      effective_bindings_sha256='3' * 64, legacy_admission_closed=True, late_effects_closed=True)
         if role == 'http':
-            proof.update(schema='fc-mesh-http-retirement-proof-v1', result='LOCAL_RETIRED', history='PRESERVED_NOT_SETTLED')
+            pending = Path(roots['journals']) / 'http/pending'
+            history = {entry.name: transfer.digest(entry.read_bytes()) for entry in pending.iterdir()}
+            proof.update(schema='fc-mesh-http-retirement-proof-v1', result='LOCAL_RETIRED', history='PRESERVED_NOT_SETTLED',
+                         source_sha256=transfer.digest(Path(transfer.__file__).with_name('mesh_http_proof.py').read_bytes()),
+                         retirement_sha256=plan['retirement_sha256'], retirement_plan_sha256='5' * 64,
+                         terminal_sha256='6' * 64, pending_inventory_sha256=transfer.digest(transfer.canonical(history) + b'\n'),
+                         pending_count=len(history), gate=str(pending.parent),
+                         unit='synthetic-http.service', archive_sha256=transfer.ARCHIVE_SHA256,
+                         expires_at=plan['expires_at'], observed_at=time.time(),
+                         whole_writer_cohort='NOT_ATTESTED', downstream_effects='NOT_ATTESTED')
         if role in transfer.RECEIVERS:
             proof.update(receiver_sha256=transfer.RECEIVERS[role][0], paid_archive_sha256=transfer.RECEIVERS[role][1],
                          actions=['register', 'prepare', 'reconcile'], paid_watch_preserved=True)
@@ -66,6 +76,8 @@ def prepared(tmp_path):
         plan['proofs'][role] = dict(path=str(path), sha256=transfer.digest(path.read_bytes()),
                                     source_sha256=proof['source_sha256'], schema=proof['schema'],
                                     fence_id=proof['fence_id'], effective_bindings_sha256=proof['effective_bindings_sha256'])
+        if role == 'http':
+            plan['proofs'][role].update(retirement_plan_sha256=proof['retirement_plan_sha256'], unit=proof['unit'])
     return plan, tmp_path / 'plan.json', tmp_path / 'captured'
 
 
@@ -219,5 +231,41 @@ def test_changed_retirement_dependency_refuses_before_capture(prepared):
     plan['retirement_sha256'] = '0' * 64
     pin = seal(plan, path)
     with pytest.raises(ValueError, match='TRANSFER_SOURCE_CONTRACT_PIN'):
+        transfer.capture(path, pin, output)
+    assert not output.exists()
+
+
+@pytest.mark.parametrize('field,value', [('source_sha256', '0' * 64), ('retirement_sha256', '0' * 64),
+                                      ('retirement_plan_sha256', '0' * 64), ('unit', 'foreign.service'),
+                                      ('archive_sha256', '0' * 64), ('expires_at', 1),
+                                      ('whole_writer_cohort', 'CLOSED')])
+def test_http_proof_requires_bound_readback_not_declarative_result(prepared, field, value):
+    plan, path, output = prepared
+    binding = plan['proofs']['http']
+    proof_path = Path(binding['path'])
+    proof = json.loads(proof_path.read_bytes())
+    proof[field] = value
+    proof_path.write_bytes(transfer.canonical(proof))
+    binding['sha256'] = transfer.digest(proof_path.read_bytes())
+    pin = seal(plan, path)
+    with pytest.raises(ValueError):
+        transfer.capture(path, pin, output)
+    assert not output.exists()
+
+
+@pytest.mark.parametrize('change', ['missing', 'changed', 'added', 'wrong-root'])
+def test_snapshot_must_preserve_exact_retired_http_history(prepared, change):
+    plan, path, output = prepared
+    pending = Path(plan['roots']['journals']) / 'http/pending'
+    if change == 'missing':
+        (pending / 'historical-0').unlink()
+    elif change == 'changed':
+        (pending / 'historical-0').write_bytes(b'different unknown')
+    elif change == 'added':
+        (pending / 'late-unbound').write_bytes(b'unknown')
+    else:
+        plan['http_pending_relative'] = 'journals/another/pending'
+    pin = seal(plan, path)
+    with pytest.raises(ValueError, match='HTTP_HISTORY|HTTP_PENDING'):
         transfer.capture(path, pin, output)
     assert not output.exists()

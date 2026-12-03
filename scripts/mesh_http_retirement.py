@@ -159,20 +159,26 @@ def retire(root, expected, seconds):
         raise
 
 
-def retire_bounded(root, expected, plan, terminal, budget):
+def retire_bounded(root, expected, plan, terminal, budget, *, read_only=False):
     budget.remaining()
+    completed = terminal.exists()
+    require(not read_only or completed, 'COMPLETED_RETIREMENT_REQUIRED')
     marker = root / 'unit-fence.json'
     dropin = SYSTEMD_ROOT / (plan['unit'] + '.d') / ('99-mesh-retirement-' + root.name + '.conf')
     content = ('[Unit]\nConditionPathExists=!' + str(marker) + '\n').encode()
+    if completed:
+        require(marker.is_file() and dropin.is_file(), 'COMPLETED_FENCE_MISSING')
     if not marker.exists():
         require(observed(plan['unit'], budget) == plan['before'], 'UNIT_CHANGED_BEFORE_FENCE')
         require(all(digest(read(path)) == checksum for path, checksum in plan['files'].items()), 'INSTALLED_BYTES_CHANGED')
         require(digest(read(plan['archive'])) == plan['archive_sha256'], 'ARCHIVE_CHANGED')
         save(marker, dict(plan=expected, boot_persistent=True, manual_python_fenced=False))
     require(json.loads(read(marker))['plan'] == expected, 'FENCE_OWNER')
-    dropin.parent.mkdir(mode=0o755, exist_ok=True)
+    if not completed:
+        dropin.parent.mkdir(mode=0o755, exist_ok=True)
     require(not dropin.parent.is_symlink(), 'DROPIN_SYMLINK')
-    sync_directory(dropin.parent.parent)
+    if not completed:
+        sync_directory(dropin.parent.parent)
     if not dropin.exists():
         descriptor = os.open(dropin, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644)
         with os.fdopen(descriptor, 'wb') as stream:
@@ -183,7 +189,7 @@ def retire_bounded(root, expected, plan, terminal, budget):
     require(read(dropin) == content, 'FENCE_BYTES')
     require(all(digest(read(path)) == checksum for path, checksum in plan['files'].items()), 'INSTALLED_BYTES_CHANGED')
     require(digest(read(plan['archive'])) == plan['archive_sha256'], 'ARCHIVE_CHANGED')
-    if not terminal.exists():
+    if not completed:
         command('/usr/bin/systemctl', 'daemon-reload', budget=budget)
     current = observed(plan['unit'], budget)
     budget.remaining()
@@ -192,9 +198,11 @@ def retire_bounded(root, expected, plan, terminal, budget):
     for field in set(PROPERTIES) - {'DropInPaths', 'NeedDaemonReload', 'MainPID', 'InvocationID',
                                     'ControlGroup', 'ActiveState', 'SubState', 'Job'}:
         require(current[field] == plan['before'][field], 'UNIT_BINDING_CHANGED')
-    if terminal.exists():
+    if completed:
         local_stopped(plan, current)
         result = json.loads(read(terminal))
+        require(result['plan'] == expected and result['result'] == 'LOCAL_RETIRED' and
+                result['activation_permitted'] is False, 'TERMINAL_OWNER')
         raw_history = read(root / 'pending-inventory.json')
         require(digest(raw_history) == result['pending_inventory_sha256'] and
                 pending_inventory(plan) == json.loads(raw_history), 'HISTORY_CHANGED_AFTER_RETIREMENT')

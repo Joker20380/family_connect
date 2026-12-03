@@ -1,5 +1,14 @@
 # План / Android controlled beta and paused desktop queue
 
+**19:52UTC update:** accepted local HTTP retirement now has an executable read-only proof producer,
+and whole-state capture binds/copies its exact UNKNOWN inventory.61 root +25 context tests and an
+independent NL1 delivered-byte check preserve38 real isolated-retirement markers. Other closure
+proofs in that fixture are synthetic, so the whole transfer/production activation gate stays CLOSED.
+One NEXT remains actual legacy receiver/full-cohort retirement and successor admission. Permanent
+API/reload, desktop rollout and post-activation127 issuance remain dependencies, not completed tasks.
+Corrected fixtures/retirement phase0 runs47179256719/47182603226 SUCCESS; composition successor CI
+pending. Natural due is pending; RU remains authoritative and finite OWNER maintenance stays required.
+
 19:38 scoped refinement: whole-state capture/verify2a86accb pins the retirement dependency and refuses
 unbound delivered entries (26 root tests; independent NL1 synthetic v5 PASS). No activation or actual
 receiver settlement is implied. NEXT remains complete legacy receiver/full-cohort closure and live

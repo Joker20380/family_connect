@@ -6,6 +6,20 @@ operation is needed. Support75, full HA/application qualification, console/fleet
 are outside this task. The [operational report](../releases/2026-12-03-mesh-nl-control-migration.md)
 records actual effects; this manifest is not permission to skip its remaining acceptance gates.
 
+The HTTP proof is now executable, not an operator-authored LOCAL_RETIRED assertion:
+`python -m scripts.mesh_http_proof --root /PRIVATE/COMPLETED_RETIREMENT
+--retirement-plan-sha256 RETIREMENT_PLAN_SHA --retirement-sha256 RETIREMENT_SOURCE_SHA
+--operation RELOCATION_ID --manifest-sha256 MANIFEST_SHA --expires-at ABSOLUTE_UNIX_DEADLINE`.
+Capture stdout as a new private0600 receipt; preserve any failed attempt instead of overwriting it.
+This command requires an existing terminal retirement and revalidates loaded/disk unit bindings,
+archive, persistent fence, stopped local workload and exact pending inventory. It neither sends stop
+nor recreates missing fences. It explicitly does NOT attest manual writers or remote effects.
+Bind its exact output/hash/source plus retirement plan/unit in `proofs.http`. Set
+`http_pending_relative` to the journals-relative pending directory. Its resolved source must match
+the retired gate, and every marker hash/count must match the accepted retirement inventory before
+capture and independent delivery acceptance. All components use the same relocation expiry.
+The final delivered runtime also includes the pinned `scripts/mesh_http_proof.py` dependency.
+
 19:31 executable component: `python -m scripts.mesh_whole_state capture --plan /PRIVATE/plan.json
 --plan-sha256 PLAN_SHA --output /PRIVATE/NEW_CAPTURE`, then independently on the inactive target
 `python -m scripts.mesh_whole_state verify --plan /PRIVATE/plan.json --plan-sha256 PLAN_SHA

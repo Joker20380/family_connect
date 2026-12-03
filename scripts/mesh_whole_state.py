@@ -10,6 +10,7 @@ import stat
 import time
 
 from scripts.mesh_http_retirement import Budget, digest, read, require, save, sync_directory
+from scripts.mesh_http_retirement import ARCHIVE_SHA256
 
 CONTRACT = Path(__file__).resolve().parents[1] / 'deploy/friends/restricted/nl-control-state-contract.json'
 RECEIVERS = {
@@ -56,6 +57,10 @@ def plan_read(path, pin):
     require(set(plan['database_schemas']) == set(plan['databases']) and
             all(re.fullmatch('[a-f0-9]{64}', value) for value in plan['database_schemas'].values()),
             'EXPLICIT_DATABASE_SCHEMA_PINS')
+    pending = Path(plan['http_pending_relative'])
+    require(not pending.is_absolute() and '..' not in pending.parts and
+            len(pending.parts) >= 2 and pending.parts[0] == 'journals' and pending.name == 'pending',
+            'HTTP_PENDING_ROOT_BINDING')
     return plan
 
 
@@ -74,6 +79,16 @@ def proofs_read(plan, budget, directory=None):
             require(proof['schema'] == 'fc-mesh-http-retirement-proof-v1' and
                     proof['result'] == 'LOCAL_RETIRED' and proof['history'] == 'PRESERVED_NOT_SETTLED',
                     'HTTP_RETIREMENT_PROOF')
+            require(proof['source_sha256'] == digest(Path(__file__).with_name('mesh_http_proof.py').read_bytes()) and
+                    proof['retirement_sha256'] == plan['retirement_sha256'] and
+                    proof['retirement_plan_sha256'] == binding['retirement_plan_sha256'] and
+                    proof['unit'] == binding['unit'] and proof['archive_sha256'] == ARCHIVE_SHA256 and
+                    proof['expires_at'] == plan['expires_at'] and proof['observed_at'] <= time.time() and
+                    proof['whole_writer_cohort'] == proof['downstream_effects'] == 'NOT_ATTESTED' and
+                    all(re.fullmatch('[a-f0-9]{64}', proof[key]) for key in
+                        ('terminal_sha256', 'pending_inventory_sha256')) and
+                    type(proof['pending_count']) is int and proof['pending_count'] >= 0,
+                    'EXECUTABLE_HTTP_READBACK_REQUIRED')
         else:
             require(proof['schema'] == 'fc-mesh-retirement-closure-v1' and
                     proof['result'] == 'CLOSED' and proof['outstanding_workloads'] == [] and
@@ -92,6 +107,24 @@ def proofs_read(plan, budget, directory=None):
         result[role] = digest(raw)
     budget.remaining()
     return result
+
+
+def history_binding(plan, records, proof_directory=None):
+    binding = plan['proofs']['http']
+    raw = read(Path(proof_directory) / 'http.json' if proof_directory is not None else binding['path'])
+    require(digest(raw) == binding['sha256'], 'HTTP_PROOF_CHANGED')
+    proof = json.loads(raw)
+    relative = Path(plan['http_pending_relative'])
+    require(Path(plan['roots']['journals']).joinpath(*relative.parts[1:]) == Path(proof['gate']) / 'pending',
+            'HTTP_PENDING_SOURCE_PATH')
+    prefix = relative.as_posix() + '/'
+    entries = {name[len(prefix):]: record for name, record in records.items() if name.startswith(prefix)}
+    require(all('/' not in name and record['kind'] == 'file' for name, record in entries.items()),
+            'HTTP_PENDING_ENTRY_KIND')
+    history = {name: record['sha256'] for name, record in entries.items()}
+    require(len(history) == proof['pending_count'] and
+            digest(canonical(history) + b'\n') == proof['pending_inventory_sha256'],
+            'HTTP_HISTORY_DIFFERS_FROM_RETIREMENT')
 
 
 def inventory(roots, budget, databases=()):
@@ -147,6 +180,7 @@ def capture(plan_path, pin, output):
     require(output.is_absolute() and output.resolve() == output and not output.exists(), 'CREATE_ONLY_CAPTURE')
     require(all(Path(value) not in output.parents for value in plan['roots'].values()), 'CAPTURE_INSIDE_SOURCE')
     before = inventory(plan['roots'], budget, plan['databases'])
+    history_binding(plan, before)
     require(set(plan['databases']) == {name for name, record in before.items() if record.get('sqlite')},
             'DATABASE_MAPPING')
     output.mkdir(mode=0o700)
@@ -219,6 +253,7 @@ def verify(plan_path, pin, output, capture_pin):
             {path.name for path in (output / 'proofs').iterdir()} == {role + '.json' for role in plan['proofs']},
             'UNEXPECTED_DELIVERED_ENTRY')
     require(proofs_read(plan, budget, output / 'proofs') == receipt['proofs'], 'CLOSURE_CHANGED')
+    history_binding(plan, receipt['payload'], output / 'proofs')
     require(inventory({name: output / 'payload' / name for name in plan['roots']}, budget, plan['databases']) == receipt['payload'],
             'DELIVERED_BYTES_MODES_CHANGED')
     for name, tables in plan['databases'].items():
