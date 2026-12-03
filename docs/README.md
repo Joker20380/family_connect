@@ -1,5 +1,7 @@
 # Documentation
 
+[3 December06:53UTC: NL1/NL2 native traffic restored after expired OWNER lease; new manual recovery, finite12:00UTC lease, autonomous maintenance still blocked](releases/2026-12-03-mesh-expired-owner-recovery.md).
+
 [3 December Brussels /2 December23:03UTC: exact reverse invocation/stage failures, finite OWNER continuity and explicit always-on relay selection contract](releases/2026-12-03-mesh-reverse-boundary.md).
 
 [2 December18:26UTC: MESH NOT RECOVERED, thirteen due failures; controlled22/443 paired captures, refused IPQoS experiment and concrete network handoff](releases/2026-12-02-mesh-transport-boundary.md).

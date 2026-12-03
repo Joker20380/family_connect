@@ -1,5 +1,30 @@
 # Текущее состояние / Current state
 
+**3 December06:53UTC — both NL user paths restored again; maintenance still OWNER-dependent.**
+Fresh preflight confirms the previous finite OWNER forward ended03:59:59UTC, its lease/grants expired
+04:00UTC, and overnight successor leaf/CRL expired05:17:18UTC. Both gateways were failed/stopped;
+this was an outage, not planned HA work. New authorized ordinary manual operation
+`owner-mesh-20261203-expired-owner-channel-recovery` is COMMITTED/CLEANED on all3, with no owners.
+Its original `NEW_DIRECTORY_NOT_READY` refusal is retained; the current-commit forward branch starts
+only verified valid successor readers, without issuing another generation. Floor27497; leaf/CRL
+valid until **10:31:15UTC /11:31:15Brussels**, unchanged authority through16January.
+Both native paths now pass HTTP200/import/Family authentication,4HTTPS/3DNS/expected NL egress;
+NL1 also passes an unchanged-CLI repeat. Three fresh public load samples pass. Initial post-recovery
+HTTPS/mux failures remain recorded, cause UNKNOWN; later PASS is not a sustained availability claim.
+All3 consumers use a newly qualified **temporary OWNER lease until12:00UTC /13:00Brussels**;
+forward stops11:59:59UTC, Restart=no. Original timers/resources restored, own holds removed.
+Direct native restricted RPC still refuses. Natural due on this new lease is PENDING (opens09:01:15UTC,
+normal first poll about09:06:53UTC); manual recovery is not automatic renewal. The overnight scheduled
+operation is separately archived; its invocation remains UNKNOWN. **Do not switch off OWNER.**
+**One NEXT:** supply the authorized always-on server/address/access/host pin and qualify the existing
+[relay contract](operators/mesh-service-relay-contract.md) before the finite lease ends; then accept
+all3 consumers, natural due and native traffic with OWNER off. No implicit relay or automatic extension.
+[Restoration report and immutable receipt](releases/2026-12-03-mesh-expired-owner-recovery.md).
+Phase0 at03a09ebd PASS; main, support75 READY/not-delivered, cf9/27fa/arming remain unchanged.
+Full installed application/boot/HA-02 remain queued, not authorized by this operational checkpoint.
+
+### Prior23:03UTC readback — historical, not current availability
+
 **23:03UTC readback /3December Brussels — OWNER still required; exact reverse refusal localized.**
 Both gateways/HTTP, valid directories, floor27495 and02:32:13UTC leaf/CRL remain intact; all3 nodes
 unowned, the accepted scheduled operation COMMITTED/CLEANED. No production changes or operation replay.

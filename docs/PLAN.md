@@ -2,6 +2,26 @@
 
 ## Current engineering priority / Текущий critical path
 
+**3 December06:53UTC — user-access recovery accepted; permanent maintenance remains blocked.**
+The finite04:00UTC OWNER lease ended, followed by05:17:18UTC leaf/CRL expiry and stopped gateways.
+New ordinary manual operation `owner-mesh-20261203-expired-owner-channel-recovery` is COMMITTED /
+CLEANED all3 after guarded current-commit forward completion; original directory-readiness refusal
+is retained. Both native paths pass HTTP200/import/authentication/4HTTPS/3DNS/expected egress and
+fresh load; first transient mux failures remain UNKNOWN, not erased by PASS. Floor27497, leaf/CRL
+10:31:15UTC. Timers and all3 real-sandbox consumers work through a **new bounded OWNER lease until
+12:00UTC**, not an autonomous route. Restart=no; no own holds or automatic lease extension.
+**Single NEXT:** obtain the explicit authorized always-on server address/access/pin and qualify the
+[existing service-relay contract](operators/mesh-service-relay-contract.md) before this lease ends.
+Direct restricted RPC still refuses; do not retry the unchanged reverse candidate or invent a server.
+Completion requires all3 consumer sandboxes/deadlines, OWNER-off directory/load/native traffic and
+natural due renewal. New-lease due opens09:01:15UTC, expected poll about09:06:53UTC: PENDING, not forced.
+Manual recovery and archived overnight scheduled operation are separate results; no historical replay.
+[Current operational report/receipt](releases/2026-12-03-mesh-expired-owner-recovery.md).
+Phase0 at03a09ebd PASS with unchanged runtime/test inputs. Full installed legacy application,
+boot/HA-02 and support75 READY/not-delivered stay queued; main and earlier acceptance scopes preserved.
+
+### Prior23:03UTC readback — superseded operational checkpoint
+
 **Current23:03UTC readback — operational autonomy blocked on an explicitly supplied server route.**
 The saved reverse failure boundary is now invocation/time/stage-bound: intentional NL1 pause and
 verified listener cleanup, subsequent TCP connect timeouts on both NL, and independent NL2 established

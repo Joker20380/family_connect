@@ -1,0 +1,2048 @@
+{
+  "schema": 1,
+  "task": "restore-nl-user-access-after-expired-owner-maintenance-lease",
+  "checkpoint": "03a09ebddfb09f6fd9df2bd3bf3b530a44987ab0",
+  "result": "USER_TRAFFIC_RECOVERED_MANUAL_RENEWAL_OWNER_DEPENDENT_AUTONOMY_BLOCKED",
+  "previous_channel": {
+    "unit": "fc-mesh-owner-control-continuity-20261202.service",
+    "invocation": "fd388a65264046428538246d999288f0",
+    "stopped_at": "2026-12-03T03:59:59Z",
+    "result": "timeout",
+    "restart": "no",
+    "lease_expiry": "2026-12-03T04:00:00Z",
+    "credential_expiry": "2026-12-03T05:17:18Z",
+    "floor": 27496
+  },
+  "overnight_scheduled": {
+    "operation": "scheduled-1796260598-9f90a96a789d2941",
+    "state": "COMMITTED",
+    "nodes": "CLEANED",
+    "systemd_invocation": "UNKNOWN",
+    "leaf_crl_expiry": "2026-12-03T05:17:18Z",
+    "floor": 27496,
+    "acceptance": "ARCHIVE_AND_CURRENT_PRESTATE_VERIFIED; not a new invocation-linked autonomous acceptance"
+  },
+  "recovery": {
+    "operation": "owner-mesh-20261203-expired-owner-channel-recovery",
+    "mode": "operator",
+    "maintenance_authorized": true,
+    "unit": "fc-mesh-owner-operator-20261203.service",
+    "invocation": "e35b5cb4eea04da192cd7ce713280513",
+    "start": "2026-12-03T06:30:38Z",
+    "initial_terminal": "RECOVERY_REQUIRED",
+    "first_cause": "NEW_DIRECTORY_NOT_READY",
+    "initial_unit_exit": 1,
+    "initial_runtime_exit": 75,
+    "final": "COMMITTED",
+    "cleanup": "CLEANED_ALL_THREE",
+    "forward": "current-commit equality/validity/stopped/start-intent guarded branch; no new generation",
+    "automatic_renewal": false,
+    "protected_product_tables_unchanged": true,
+    "source_sha256": "e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc"
+  },
+  "nodes": {
+    "RU": {
+      "at": "2026-12-03T06:50:35.065777+00:00",
+      "source_sha256": "e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc",
+      "ownership": null,
+      "crl": {
+        "sequence": 27497,
+        "expires_at": "2026-12-03 10:31:15+00:00",
+        "sha256": "5bee8a9cc4ead45523aca1897af496ddbcb99a8699ff5dffae18e2b627414773"
+      },
+      "leaf": null,
+      "authorities": {
+        "authority": {
+          "signature_verified": true,
+          "authority_sha256": "39919c91656e1b760088419de8cd2818ac1fad085ffedf8475f947d6a30f3922",
+          "issued_at": 1792363008,
+          "expires_at": 1800139008,
+          "minimum_revision": 1,
+          "issuer_expiry": "2027-01-16 22:36:48+00:00"
+        },
+        "secondary_authority": {
+          "signature_verified": true,
+          "authority_sha256": "63f6ac9b425d3646f0c636e0fda5be77feacf3d3b4107235a03e509329e048c6",
+          "issued_at": 1793731277,
+          "expires_at": 1800139008,
+          "minimum_revision": 1,
+          "issuer_expiry": "2027-01-16 22:36:48+00:00"
+        }
+      },
+      "directories": {
+        "NL": {
+          "sha256": "8e428781767e1ce48f97cbb958a52ff960fd5d78227a6670f3ea447b2521f895",
+          "issued_at": "2026-12-03T06:35:53.233290222Z",
+          "expires_at": "2026-12-03T10:35:51.147314431Z",
+          "current_validation": "PASS"
+        },
+        "NL2": {
+          "sha256": "247b255429322578a259d108962a70a307d5e70f2413d24531524d193aac46f3",
+          "issued_at": "2026-12-03T06:35:57.968652141Z",
+          "expires_at": "2026-12-03T10:35:55.596078067Z",
+          "current_validation": "PASS"
+        }
+      },
+      "services": {
+        "family-connect-friends-http-candidate.service": {
+          "ActiveState": "active",
+          "SubState": "running",
+          "InvocationID": "226218bc7906435c98fce97d8fa6ad0a",
+          "MainPID": "3137704",
+          "Result": "success",
+          "NRestarts": "0"
+        },
+        "family-connect-restricted-sync.timer": {
+          "ActiveState": "inactive",
+          "SubState": "dead",
+          "InvocationID": "",
+          "Result": "success"
+        },
+        "family-connect-restricted-sync.service": {
+          "ActiveState": "inactive",
+          "SubState": "dead",
+          "InvocationID": "",
+          "MainPID": "0",
+          "Result": "success",
+          "NRestarts": "0"
+        },
+        "family-connect-restricted-directory-sync.timer": {
+          "ActiveState": "active",
+          "SubState": "waiting",
+          "InvocationID": "31312b878bd14ee5ba2fb6328d97c615",
+          "Result": "success"
+        },
+        "family-connect-restricted-directory-sync.service": {
+          "ActiveState": "inactive",
+          "SubState": "dead",
+          "InvocationID": "b427b7dc0a784b458f568067b4dc9ed8",
+          "MainPID": "0",
+          "Result": "success",
+          "NRestarts": "0"
+        }
+      },
+      "recovery_archive": {
+        "manifest_sha256": "f25b393f441a6e3a32fd602d6d6c364cc073ba9d903f6d38bf606bf7300da2f3",
+        "verified": true,
+        "member_count": 9,
+        "ledger": {
+          "manifest_sha256": "f25b393f441a6e3a32fd602d6d6c364cc073ba9d903f6d38bf606bf7300da2f3",
+          "result": "CLEANED",
+          "timestamp": 1796279778
+        },
+        "start_intents": [
+          "start-intent-0.json"
+        ]
+      },
+      "overnight_archive": {
+        "manifest_sha256": "cd50fc57aa237afb06d5c98d0fa59e119e8ead96e838acf898af7f9cf6982dfa",
+        "verified": true,
+        "member_count": 9,
+        "ledger": {
+          "manifest_sha256": "cd50fc57aa237afb06d5c98d0fa59e119e8ead96e838acf898af7f9cf6982dfa",
+          "result": "CLEANED",
+          "timestamp": 1796260677
+        },
+        "start_intents": [
+          "start-intent-0.json"
+        ]
+      }
+    },
+    "NL1": {
+      "at": "2026-12-03T06:50:37.782210+00:00",
+      "source_sha256": "e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc",
+      "ownership": null,
+      "crl": {
+        "sequence": 27497,
+        "expires_at": "2026-12-03 10:31:15+00:00",
+        "sha256": "5bee8a9cc4ead45523aca1897af496ddbcb99a8699ff5dffae18e2b627414773"
+      },
+      "leaf": {
+        "expires_at": "2026-12-03 10:31:15+00:00",
+        "minimum_crl": 27497,
+        "minimum_revision": 1
+      },
+      "authorities": {
+        "authority": {
+          "signature_verified": true,
+          "authority_sha256": "39919c91656e1b760088419de8cd2818ac1fad085ffedf8475f947d6a30f3922",
+          "issued_at": 1792363008,
+          "expires_at": 1800139008,
+          "minimum_revision": 1,
+          "issuer_expiry": "2027-01-16 22:36:48+00:00"
+        }
+      },
+      "directories": {
+        "NL": {
+          "sha256": "8e428781767e1ce48f97cbb958a52ff960fd5d78227a6670f3ea447b2521f895",
+          "issued_at": "2026-12-03T06:35:53.233290222Z",
+          "expires_at": "2026-12-03T10:35:51.147314431Z",
+          "current_validation": "PASS"
+        }
+      },
+      "services": {
+        "family-connect-restricted-bootstrap.service": {
+          "ActiveState": "active",
+          "SubState": "running",
+          "InvocationID": "984b2589795944c0ab2a7cafe65ce0b7",
+          "MainPID": "11094",
+          "Result": "success",
+          "NRestarts": "0"
+        }
+      },
+      "recovery_archive": {
+        "manifest_sha256": "3703251d2279d2d8b8119aa82f97d50c1bfde05093ed68a08bf924bf0a7ec4a9",
+        "verified": true,
+        "member_count": 7,
+        "ledger": {
+          "manifest_sha256": "3703251d2279d2d8b8119aa82f97d50c1bfde05093ed68a08bf924bf0a7ec4a9",
+          "result": "CLEANED",
+          "timestamp": 1796279780
+        },
+        "start_intents": []
+      },
+      "overnight_archive": {
+        "manifest_sha256": "e654cc3c067d70db75f8f4e8014ca1f089b6cb45fd039f795d0859afb0168df9",
+        "verified": true,
+        "member_count": 8,
+        "ledger": {
+          "manifest_sha256": "e654cc3c067d70db75f8f4e8014ca1f089b6cb45fd039f795d0859afb0168df9",
+          "result": "CLEANED",
+          "timestamp": 1796260679
+        },
+        "start_intents": [
+          "start-intent-0.json"
+        ]
+      }
+    },
+    "NL2": {
+      "at": "2026-12-03T06:50:40.290115+00:00",
+      "source_sha256": "e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc",
+      "ownership": null,
+      "crl": {
+        "sequence": 27497,
+        "expires_at": "2026-12-03 10:31:15+00:00",
+        "sha256": "5bee8a9cc4ead45523aca1897af496ddbcb99a8699ff5dffae18e2b627414773"
+      },
+      "leaf": {
+        "expires_at": "2026-12-03 10:31:15+00:00",
+        "minimum_crl": 27497,
+        "minimum_revision": 1
+      },
+      "authorities": {
+        "authority": {
+          "signature_verified": true,
+          "authority_sha256": "63f6ac9b425d3646f0c636e0fda5be77feacf3d3b4107235a03e509329e048c6",
+          "issued_at": 1793731277,
+          "expires_at": 1800139008,
+          "minimum_revision": 1,
+          "issuer_expiry": "2027-01-16 22:36:48+00:00"
+        }
+      },
+      "directories": {
+        "NL2": {
+          "sha256": "247b255429322578a259d108962a70a307d5e70f2413d24531524d193aac46f3",
+          "issued_at": "2026-12-03T06:35:57.968652141Z",
+          "expires_at": "2026-12-03T10:35:55.596078067Z",
+          "current_validation": "PASS"
+        }
+      },
+      "services": {
+        "family-connect-restricted-bootstrap.service": {
+          "MainPID": "456761",
+          "Result": "success",
+          "NRestarts": "0",
+          "ActiveState": "active",
+          "SubState": "running",
+          "InvocationID": "a303f335fb6243818a3f0f49991201d8"
+        }
+      },
+      "recovery_archive": {
+        "manifest_sha256": "b122a0f183645b4e54899efce01493a8ecbe8d04982c8ad5d8aa9277d5fcadb2",
+        "verified": true,
+        "member_count": 7,
+        "ledger": {
+          "manifest_sha256": "b122a0f183645b4e54899efce01493a8ecbe8d04982c8ad5d8aa9277d5fcadb2",
+          "result": "CLEANED",
+          "timestamp": 1796279783
+        },
+        "start_intents": []
+      },
+      "overnight_archive": {
+        "manifest_sha256": "2b6af6379706e69c4f191c9b234a97864ef42678124573ace1a244b7965347ed",
+        "verified": true,
+        "member_count": 8,
+        "ledger": {
+          "manifest_sha256": "2b6af6379706e69c4f191c9b234a97864ef42678124573ace1a244b7965347ed",
+          "result": "CLEANED",
+          "timestamp": 1796260681
+        },
+        "start_intents": [
+          "start-intent-0.json"
+        ]
+      }
+    }
+  },
+  "traffic": [
+    {
+      "evidence": "traffic-NL1",
+      "at": "2026-12-03T06:38:01+00:00",
+      "node": "NL1",
+      "returncode": 1,
+      "binary_sha256": "47996b050529269c9007354adf05c28eb83368727f40006c2149d12b94308e5c",
+      "directory_source": "AUTHENTICATED_HTTPS_READINESS_NATIVE_IMPORT",
+      "family_authenticated": true,
+      "https_pass": 2,
+      "dns_pass": 0,
+      "mux_pass": false,
+      "expected_egress": false,
+      "cleanup": {
+        "no_ssh_forward": true,
+        "native_probe_reaped": true,
+        "identity_unchanged": true
+      },
+      "challenge": {
+        "status": 200,
+        "tls_version": "TLSv1.3"
+      },
+      "delivery": {
+        "status": 200,
+        "tls_version": "TLSv1.3"
+      }
+    },
+    {
+      "evidence": "traffic-NL2",
+      "at": "2026-12-03T06:37:58+00:00",
+      "node": "NL2",
+      "returncode": 1,
+      "binary_sha256": "e113e7e9266419ab4a845a19a5538b4d59a6eed599ad68d071afe65f251afe05",
+      "directory_source": "AUTHENTICATED_HTTPS_READINESS_NATIVE_IMPORT",
+      "family_authenticated": true,
+      "https_pass": 0,
+      "dns_pass": 0,
+      "mux_pass": false,
+      "expected_egress": false,
+      "cleanup": {
+        "no_ssh_forward": true,
+        "native_probe_reaped": true,
+        "identity_unchanged": true
+      },
+      "challenge": {
+        "status": 200,
+        "tls_version": "TLSv1.3"
+      },
+      "delivery": {
+        "status": 200,
+        "tls_version": "TLSv1.3"
+      }
+    },
+    {
+      "evidence": "traffic-NL1-diagnostic",
+      "at": "2026-12-03T06:46:41+00:00",
+      "node": "NL1",
+      "returncode": 0,
+      "binary_sha256": "a6ed9136f803f25b908d66a253e8aff0de61f9db01e181fa78a5e575c16f6521",
+      "directory_source": "AUTHENTICATED_HTTPS_READINESS_NATIVE_IMPORT",
+      "family_authenticated": true,
+      "https_pass": 4,
+      "dns_pass": 3,
+      "mux_pass": true,
+      "expected_egress": true,
+      "cleanup": {
+        "no_ssh_forward": true,
+        "native_probe_reaped": true,
+        "identity_unchanged": true
+      },
+      "challenge": {
+        "status": 200,
+        "tls_version": "TLSv1.3"
+      },
+      "delivery": {
+        "status": 200,
+        "tls_version": "TLSv1.3"
+      }
+    },
+    {
+      "evidence": "traffic-NL2-isolated",
+      "at": "2026-12-03T06:47:56+00:00",
+      "node": "NL2",
+      "returncode": 0,
+      "binary_sha256": "e113e7e9266419ab4a845a19a5538b4d59a6eed599ad68d071afe65f251afe05",
+      "directory_source": "AUTHENTICATED_HTTPS_READINESS_NATIVE_IMPORT",
+      "family_authenticated": true,
+      "https_pass": 4,
+      "dns_pass": 3,
+      "mux_pass": true,
+      "expected_egress": true,
+      "cleanup": {
+        "no_ssh_forward": true,
+        "native_probe_reaped": true,
+        "identity_unchanged": true
+      },
+      "challenge": {
+        "status": 200,
+        "tls_version": "TLSv1.3"
+      },
+      "delivery": {
+        "status": 200,
+        "tls_version": "TLSv1.3"
+      }
+    },
+    {
+      "evidence": "traffic-NL1-isolated",
+      "at": "2026-12-03T06:50:36+00:00",
+      "node": "NL1",
+      "returncode": 0,
+      "binary_sha256": "47996b050529269c9007354adf05c28eb83368727f40006c2149d12b94308e5c",
+      "directory_source": "AUTHENTICATED_HTTPS_READINESS_NATIVE_IMPORT",
+      "family_authenticated": true,
+      "https_pass": 4,
+      "dns_pass": 3,
+      "mux_pass": true,
+      "expected_egress": true,
+      "cleanup": {
+        "no_ssh_forward": true,
+        "native_probe_reaped": true,
+        "identity_unchanged": true
+      },
+      "challenge": {
+        "status": 200,
+        "tls_version": "TLSv1.3"
+      },
+      "delivery": {
+        "status": 200,
+        "tls_version": "TLSv1.3"
+      }
+    }
+  ],
+  "traffic_limitations": {
+    "first_parallel_attempt": "NL1 HTTPS2/4, NL2 HTTPS0/4, DNS/egress not reached; TLS authenticated; original failures retained",
+    "cause": "UNKNOWN; observed retransmission/window stalls are not a proven network actor or concurrency cause",
+    "diagnostic": "CLI response-error observation only, targeted Go tests PASS; no production code/timeout/policy change",
+    "nl2_diagnostic_build": "Tests PASS; artifact copy ENOSPC, not deployed or executed",
+    "final": "Sequential exact-core acceptance PASS on both; NL1 repeat with original accepted CLI PASS; not a sustained availability guarantee"
+  },
+  "control": {
+    "route": "RU canonical UDS -> bounded OWNER SSH forwarding -> real NL SSH endpoint",
+    "owner_required": true,
+    "unit": "fc-mesh-owner-control-recovery-20261203.service",
+    "invocation": "4e6d514621484680b39584a4f35cfb59",
+    "lease_expiry": "2026-12-03T12:00:00Z",
+    "unit_stop_at": "2026-12-03T11:59:59Z",
+    "restart": "no",
+    "automatic_lease_extension": false,
+    "final_unit": "ActiveState=active\nInvocationID=4e6d514621484680b39584a4f35cfb59\nRestart=no\nRuntimeMaxUSec=5h 33min 24s\nMainPID=1142060\nExecMainStartTimestamp=Thu 2026-12-03 07:26:35 CET\n",
+    "packages": {
+      "owner-control-e68f85796712-continuity-2208": {
+        "package": "/var/lib/fc-profile-control/owner-control-e68f85796712-recovery-20261203",
+        "files": [
+          {
+            "path": "/var/lib/fc-profile-control/owner-control-e68f85796712-recovery-20261203/owner_control_ssh.py",
+            "sha256": "e68f857967120f2035520ea3e75803170460b0096290565cd22df477392e4a09",
+            "uid": 0,
+            "gid": 0,
+            "mode": 420
+          },
+          {
+            "path": "/var/lib/fc-profile-control/owner-control-e68f85796712-recovery-20261203/owner_control_stream.py",
+            "sha256": "ff1e3d8937a0c07aa402937e3eea379bd19c7baf90d6c5895f8a2f7245087e94",
+            "uid": 0,
+            "gid": 0,
+            "mode": 420
+          },
+          {
+            "path": "/var/lib/fc-profile-control/owner-control-e68f85796712-recovery-20261203/route.json",
+            "sha256": "d8e6a0de0efc8a7b24ccc3f8df9c2cbffce74edec5b0a46808043d684572f343",
+            "uid": 0,
+            "gid": 0,
+            "mode": 420
+          },
+          {
+            "path": "/var/lib/fc-profile-control/owner-control-e68f85796712-recovery-20261203/ssh",
+            "sha256": "2c1009a7264c0eaa76b95afa26ea83ff5aa4294075e87852ea8583f94d5e8121",
+            "uid": 0,
+            "gid": 0,
+            "mode": 493
+          }
+        ],
+        "issued_at": 1796279190,
+        "expires_at": 1796299200
+      },
+      "owner-control-a19aca2a8438-continuity-2208": {
+        "package": "/var/lib/fc-profile-control/owner-control-a19aca2a8438-recovery-20261203",
+        "files": [
+          {
+            "path": "/var/lib/fc-profile-control/owner-control-a19aca2a8438-recovery-20261203/owner_control_ssh.py",
+            "sha256": "a19aca2a84386ef0140d3f74f3054a37fb4d955a1b2923381e2f4d45b0e46dea",
+            "uid": 0,
+            "gid": 0,
+            "mode": 420
+          },
+          {
+            "path": "/var/lib/fc-profile-control/owner-control-a19aca2a8438-recovery-20261203/owner_control_stream.py",
+            "sha256": "ff1e3d8937a0c07aa402937e3eea379bd19c7baf90d6c5895f8a2f7245087e94",
+            "uid": 0,
+            "gid": 0,
+            "mode": 420
+          },
+          {
+            "path": "/var/lib/fc-profile-control/owner-control-a19aca2a8438-recovery-20261203/route.json",
+            "sha256": "ddebb1fbe8863b013d6094a3c43097894297f2f714bde45d4c5e9511474d6945",
+            "uid": 0,
+            "gid": 0,
+            "mode": 420
+          },
+          {
+            "path": "/var/lib/fc-profile-control/owner-control-a19aca2a8438-recovery-20261203/ssh",
+            "sha256": "4f52a0f5079605ff71a40d8efeaa147fbef7b834dbab3618319a1ef584ee5581",
+            "uid": 0,
+            "gid": 0,
+            "mode": 493
+          }
+        ],
+        "issued_at": 1796279190,
+        "expires_at": 1796299200
+      }
+    },
+    "root_qualification": {
+      "exit": 0,
+      "elapsed": 9.793183728121221,
+      "authenticated_reconciliation": "PASS"
+    },
+    "load_qualification": {
+      "uid": 994,
+      "gid": 982,
+      "cpu_percent": 5,
+      "memory_bytes": 100663296,
+      "deadline_seconds": 6,
+      "calls": [
+        {
+          "target": "root@185.10.158.212",
+          "exit": 0,
+          "elapsed": 4.999604776501656,
+          "length": 275,
+          "sha256": "8b8006e07993569b51e4ef514568ef52956839effaa90bba5b38c9cf047d3b16",
+          "stderr": "",
+          "keys": [
+            "capacity_basis",
+            "capacity_direction",
+            "capacity_mbps",
+            "channel_percent",
+            "country",
+            "cpu_percent",
+            "gateway_id",
+            "load_percent",
+            "observed_at",
+            "reason",
+            "rx_mbps",
+            "tx_mbps"
+          ]
+        },
+        {
+          "target": "root@185.10.158.196",
+          "exit": 0,
+          "elapsed": 4.999594712629914,
+          "length": 275,
+          "sha256": "b0d4cee38fe41813257493ada985e49cef97e0e74a36ce83c962713161f35481",
+          "stderr": "",
+          "keys": [
+            "capacity_basis",
+            "capacity_direction",
+            "capacity_mbps",
+            "channel_percent",
+            "country",
+            "cpu_percent",
+            "gateway_id",
+            "load_percent",
+            "observed_at",
+            "reason",
+            "rx_mbps",
+            "tx_mbps"
+          ]
+        },
+        {
+          "target": "root@185.10.158.212",
+          "exit": 0,
+          "elapsed": 3.7998389722779393,
+          "length": 273,
+          "sha256": "49d1c2408aaa5e2db20db0070fee75f966766c4a1fa40a89b3dcb0ed1c17527b",
+          "stderr": "",
+          "keys": [
+            "capacity_basis",
+            "capacity_direction",
+            "capacity_mbps",
+            "channel_percent",
+            "country",
+            "cpu_percent",
+            "gateway_id",
+            "load_percent",
+            "observed_at",
+            "reason",
+            "rx_mbps",
+            "tx_mbps"
+          ]
+        },
+        {
+          "target": "root@185.10.158.196",
+          "exit": 0,
+          "elapsed": 4.0013674180954695,
+          "length": 273,
+          "sha256": "ff5defecdd8e26072ce8698245c7b6ecf2da60ce806d37599da6921c94f269e3",
+          "stderr": "",
+          "keys": [
+            "capacity_basis",
+            "capacity_direction",
+            "capacity_mbps",
+            "channel_percent",
+            "country",
+            "cpu_percent",
+            "gateway_id",
+            "load_percent",
+            "observed_at",
+            "reason",
+            "rx_mbps",
+            "tx_mbps"
+          ]
+        },
+        {
+          "target": "root@185.10.158.212",
+          "exit": 0,
+          "elapsed": 4.098525715991855,
+          "length": 273,
+          "sha256": "49d1c2408aaa5e2db20db0070fee75f966766c4a1fa40a89b3dcb0ed1c17527b",
+          "stderr": "",
+          "keys": [
+            "capacity_basis",
+            "capacity_direction",
+            "capacity_mbps",
+            "channel_percent",
+            "country",
+            "cpu_percent",
+            "gateway_id",
+            "load_percent",
+            "observed_at",
+            "reason",
+            "rx_mbps",
+            "tx_mbps"
+          ]
+        },
+        {
+          "target": "root@185.10.158.196",
+          "exit": 0,
+          "elapsed": 4.42408046964556,
+          "length": 273,
+          "sha256": "ff5defecdd8e26072ce8698245c7b6ecf2da60ce806d37599da6921c94f269e3",
+          "stderr": "",
+          "keys": [
+            "capacity_basis",
+            "capacity_direction",
+            "capacity_mbps",
+            "channel_percent",
+            "country",
+            "cpu_percent",
+            "gateway_id",
+            "load_percent",
+            "observed_at",
+            "reason",
+            "rx_mbps",
+            "tx_mbps"
+          ]
+        }
+      ]
+    },
+    "direct_native_readback": [
+      {
+        "node": "NL1",
+        "action": "public-gateway",
+        "elapsed": 8.059766455553472,
+        "result": "REFUSED",
+        "category": "Rejected",
+        "cause": "REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED"
+      },
+      {
+        "node": "NL1",
+        "action": "inspect",
+        "elapsed": 8.070634211413562,
+        "result": "REFUSED",
+        "category": "Rejected",
+        "cause": "REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED"
+      },
+      {
+        "node": "NL2",
+        "action": "public-gateway",
+        "elapsed": 8.07538237888366,
+        "result": "REFUSED",
+        "category": "Rejected",
+        "cause": "REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED"
+      },
+      {
+        "node": "NL2",
+        "action": "inspect",
+        "elapsed": 8.066099879331887,
+        "result": "REFUSED",
+        "category": "Rejected",
+        "cause": "REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED"
+      }
+    ],
+    "direct_diagnostic_v1": "Local import path failure before RPC; retained, corrected only in diagnostic v2",
+    "installed": {
+      "at": 1796280797.7242436,
+      "files": [
+        {
+          "path": "/var/lib/fc-profile-control/owner-control-e68f85796712-recovery-20261203/owner_control_ssh.py",
+          "sha256": "e68f857967120f2035520ea3e75803170460b0096290565cd22df477392e4a09",
+          "uid": 0,
+          "gid": 0,
+          "mode": 420
+        },
+        {
+          "path": "/var/lib/fc-profile-control/owner-control-e68f85796712-recovery-20261203/owner_control_stream.py",
+          "sha256": "ff1e3d8937a0c07aa402937e3eea379bd19c7baf90d6c5895f8a2f7245087e94",
+          "uid": 0,
+          "gid": 0,
+          "mode": 420
+        },
+        {
+          "path": "/var/lib/fc-profile-control/owner-control-e68f85796712-recovery-20261203/route.json",
+          "sha256": "d8e6a0de0efc8a7b24ccc3f8df9c2cbffce74edec5b0a46808043d684572f343",
+          "uid": 0,
+          "gid": 0,
+          "mode": 420
+        },
+        {
+          "path": "/var/lib/fc-profile-control/owner-control-e68f85796712-recovery-20261203/ssh",
+          "sha256": "2c1009a7264c0eaa76b95afa26ea83ff5aa4294075e87852ea8583f94d5e8121",
+          "uid": 0,
+          "gid": 0,
+          "mode": 493
+        },
+        {
+          "path": "/var/lib/fc-profile-control/owner-control-a19aca2a8438-recovery-20261203/owner_control_ssh.py",
+          "sha256": "a19aca2a84386ef0140d3f74f3054a37fb4d955a1b2923381e2f4d45b0e46dea",
+          "uid": 0,
+          "gid": 0,
+          "mode": 420
+        },
+        {
+          "path": "/var/lib/fc-profile-control/owner-control-a19aca2a8438-recovery-20261203/owner_control_stream.py",
+          "sha256": "ff1e3d8937a0c07aa402937e3eea379bd19c7baf90d6c5895f8a2f7245087e94",
+          "uid": 0,
+          "gid": 0,
+          "mode": 420
+        },
+        {
+          "path": "/var/lib/fc-profile-control/owner-control-a19aca2a8438-recovery-20261203/route.json",
+          "sha256": "ddebb1fbe8863b013d6094a3c43097894297f2f714bde45d4c5e9511474d6945",
+          "uid": 0,
+          "gid": 0,
+          "mode": 420
+        },
+        {
+          "path": "/var/lib/fc-profile-control/owner-control-a19aca2a8438-recovery-20261203/ssh",
+          "sha256": "4f52a0f5079605ff71a40d8efeaa147fbef7b834dbab3618319a1ef584ee5581",
+          "uid": 0,
+          "gid": 0,
+          "mode": 493
+        },
+        {
+          "path": "/etc/systemd/system/family-connect-credential-renewal.service.d/99-owner-recovery-20261203.conf",
+          "sha256": "5845dce3be0b0e89e6691188de7f562d9c94989f9ffbab8c0047bcd5362c3bd1",
+          "uid": 0,
+          "gid": 0,
+          "mode": 420
+        },
+        {
+          "path": "/etc/systemd/system/family-connect-restricted-directory-sync.service.d/99-owner-recovery-20261203.conf",
+          "sha256": "5845dce3be0b0e89e6691188de7f562d9c94989f9ffbab8c0047bcd5362c3bd1",
+          "uid": 0,
+          "gid": 0,
+          "mode": 420
+        },
+        {
+          "path": "/etc/systemd/system/family-connect-server-load.service.d/99-owner-recovery-20261203.conf",
+          "sha256": "6d21fce33068d0db69a9560368be512b83497e06c93aef56e3234b0846f58977",
+          "uid": 0,
+          "gid": 0,
+          "mode": 420
+        }
+      ],
+      "units": {
+        "credential-renewal.service": {
+          "ActiveState": "inactive",
+          "SubState": "dead",
+          "Result": "success",
+          "MainPID": "0",
+          "InvocationID": "dd61f150131b496181a9f4915da10e80",
+          "ExecMainStatus": "0",
+          "ExecMainStartTimestamp": "Thu 2026-12-03 09:51:53 MSK",
+          "ExecMainExitTimestamp": "Thu 2026-12-03 09:52:05 MSK",
+          "User": "root",
+          "Group": null,
+          "CPUQuotaPerSecUSec": "infinity",
+          "MemoryMax": "infinity",
+          "NeedDaemonReload": "no",
+          "BindReadOnlyPaths": "/usr/bin/ssh:/run/family-connect-ssh-original:rbind /var/lib/fc-profile-control/owner-control-e68f85796712-recovery-20261203/ssh:/usr/bin/ssh:rbind /run/fc-mesh-owner-control-20261202/nl1-recovery-20261203.sock:/run/fc-mesh-owner-control-20261202/nl1.sock:rbind /run/fc-mesh-owner-control-20261202/nl2-recovery-20261203.sock:/run/fc-mesh-owner-control-20261202/nl2.sock:rbind",
+          "BindPaths": null
+        },
+        "restricted-directory-sync.service": {
+          "ActiveState": "inactive",
+          "SubState": "dead",
+          "Result": "success",
+          "MainPID": "0",
+          "InvocationID": "5e01ff0d2a1343099664253348e601f5",
+          "ExecMainStatus": "0",
+          "ExecMainStartTimestamp": "Thu 2026-12-03 09:53:00 MSK",
+          "ExecMainExitTimestamp": "Thu 2026-12-03 09:53:06 MSK",
+          "User": "root",
+          "Group": null,
+          "CPUQuotaPerSecUSec": "infinity",
+          "MemoryMax": "infinity",
+          "NeedDaemonReload": "no",
+          "BindReadOnlyPaths": "/usr/bin/ssh:/run/family-connect-ssh-original:rbind /var/lib/fc-profile-control/owner-control-e68f85796712-recovery-20261203/ssh:/usr/bin/ssh:rbind /run/fc-mesh-owner-control-20261202/nl1-recovery-20261203.sock:/run/fc-mesh-owner-control-20261202/nl1.sock:rbind /run/fc-mesh-owner-control-20261202/nl2-recovery-20261203.sock:/run/fc-mesh-owner-control-20261202/nl2.sock:rbind",
+          "BindPaths": null
+        },
+        "server-load.service": {
+          "ActiveState": "active",
+          "SubState": "running",
+          "Result": "success",
+          "MainPID": "3115536",
+          "InvocationID": "4a903676b37f4e1c973ec4da95a08e00",
+          "ExecMainStatus": "0",
+          "ExecMainStartTimestamp": "Thu 2026-12-03 09:28:30 MSK",
+          "ExecMainExitTimestamp": null,
+          "User": "fc-load",
+          "Group": "fc-load",
+          "CPUQuotaPerSecUSec": "50ms",
+          "MemoryMax": "100663296",
+          "NeedDaemonReload": "no",
+          "BindReadOnlyPaths": "/opt/apps/family_connect/server-load/owner-control-view:/var/lib/fc-profile-control:rbind /usr/bin/ssh:/run/family-connect-ssh-original:rbind /var/lib/fc-profile-control/owner-control-a19aca2a8438-recovery-20261203/ssh:/usr/bin/ssh:rbind /run/fc-mesh-owner-control-20261202/nl1-recovery-20261203.sock:/run/fc-mesh-owner-control-20261202/nl1.sock:rbind /run/fc-mesh-owner-control-20261202/nl2-recovery-20261203.sock:/run/fc-mesh-owner-control-20261202/nl2.sock:rbind",
+          "BindPaths": "/opt/apps/family_connect/state-product-https/config/server-load:/opt/apps/family_connect/server-load/public:rbind"
+        }
+      },
+      "timers": {
+        "credential-renewal.timer": {
+          "show": "ActiveState=active\nUnitFileState=enabled\nTimersMonotonic={ OnUnitActiveUSec=15min ; next_elapse=3month 1d 11h 23min 26.851387s }\nTimersMonotonic={ OnBootUSec=2min ; next_elapse=2min }\nNextElapseUSecMonotonic=3month 1d 11h 23min 26.851387s\nLastTriggerUSec=Thu 2026-12-03 09:51:53 MSK\nAccuracyUSec=10s\n",
+          "cat": "# /etc/systemd/system/family-connect-credential-renewal.timer\n[Unit]\nDescription=Evaluate current-policy restricted credentials every15minutes\n\n[Timer]\nOnBootSec=2min\nOnUnitActiveSec=15min\nAccuracySec=10s\nUnit=family-connect-credential-renewal.service\n\n[Install]\nWantedBy=timers.target\n"
+        },
+        "restricted-directory-sync.timer": {
+          "show": "ActiveState=active\nUnitFileState=enabled\nTimersMonotonic={ OnUnitInactiveUSec=30s ; next_elapse=3month 1d 11h 10min 10.234657s }\nTimersMonotonic={ OnBootUSec=30s ; next_elapse=30s }\nNextElapseUSecMonotonic=3month 1d 11h 10min 10.234657s\nLastTriggerUSec=Thu 2026-12-03 09:53:00 MSK\nAccuracyUSec=1s\n",
+          "cat": "# /etc/systemd/system/family-connect-restricted-directory-sync.timer\n[Unit]\nDescription=Preserve directory distribution independently of credential publication\n\n[Timer]\nOnBootSec=30s\nOnUnitInactiveSec=30s\nAccuracySec=1s\nUnit=family-connect-restricted-directory-sync.service\n\n[Install]\nWantedBy=timers.target\n"
+        }
+      },
+      "timer_listing": "NEXT                         LEFT LAST                              PASSED UNIT                                           ACTIVATES\nThu 2026-12-03 09:53:36 MSK   19s Thu 2026-12-03 09:53:00 MSK      16s ago family-connect-restricted-directory-sync.timer family-connect-restricted-directory-sync.service\nThu 2026-12-03 10:06:53 MSK 13min Thu 2026-12-03 09:51:53 MSK 1min 24s ago family-connect-credential-renewal.timer        family-connect-credential-renewal.service\n\n2 timers listed.\n",
+      "load_uid": 994,
+      "load_gid": 982,
+      "mounted_load_launcher_sha256": "4f52a0f5079605ff71a40d8efeaa147fbef7b834dbab3618319a1ef584ee5581"
+    }
+  },
+  "public_load": [
+    {
+      "at": 1796280640.6526508,
+      "http_status": 200,
+      "nodes": {
+        "nl-amsterdam-1": {
+          "observed_at": 1796280602,
+          "load_percent": 16.0,
+          "age_seconds": 38.653,
+          "reason": null
+        },
+        "nl-amsterdam-2": {
+          "observed_at": 1796280609,
+          "load_percent": 9.3,
+          "age_seconds": 31.653,
+          "reason": null
+        }
+      }
+    },
+    {
+      "at": 1796280675.7886825,
+      "http_status": 200,
+      "nodes": {
+        "nl-amsterdam-1": {
+          "observed_at": 1796280663,
+          "load_percent": 13.6,
+          "age_seconds": 12.789,
+          "reason": null
+        },
+        "nl-amsterdam-2": {
+          "observed_at": 1796280654,
+          "load_percent": 12.1,
+          "age_seconds": 21.789,
+          "reason": null
+        }
+      }
+    },
+    {
+      "at": 1796280710.9245408,
+      "http_status": 200,
+      "nodes": {
+        "nl-amsterdam-1": {
+          "observed_at": 1796280678,
+          "load_percent": 18.5,
+          "age_seconds": 32.925,
+          "reason": null
+        },
+        "nl-amsterdam-2": {
+          "observed_at": 1796280684,
+          "load_percent": 9.7,
+          "age_seconds": 26.925,
+          "reason": null
+        }
+      }
+    }
+  ],
+  "maintenance": {
+    "original_policies_restored": true,
+    "own_holds_removed": true,
+    "renewal": "OnBootSec=120; OnUnitActiveSec=900; AccuracySec=10",
+    "directory": "OnBootSec=30; OnUnitInactiveSec=30; AccuracySec=1",
+    "next_due_opens": "2026-12-03T09:01:15Z",
+    "expected_first_due_poll": "about 2026-12-03T09:06:53Z, subject to normal timer accuracy/runtime",
+    "natural_due_on_new_lease": "PENDING_NOT_FORCED",
+    "post_recovery_scheduled": "service exits0, no new coordinator transaction; exact stdout unavailable after bounded journal timeout, not due-renewal acceptance"
+  },
+  "ci": [
+    {
+      "id": 46993291358,
+      "name": "phase0",
+      "head_sha": "03a09ebddfb09f6fd9df2bd3bf3b530a44987ab0",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/Joker20380/family_connect/actions/runs/46993291358",
+      "event": "push"
+    }
+  ],
+  "unchanged": {
+    "main": "da94566acb770dc758a1e057f02bfef784585a75",
+    "support75_manifest_sha256": "995736f5454cff6465511fa4bd9eb73a61eb128ce5ddbedcb29327ecd284aae8",
+    "support75": "READY_NOT_DELIVERED",
+    "authority_keys_identities_floors_history": "PRESERVED",
+    "historical_network_cause": "UNKNOWN",
+    "ha_application": "NOT_STARTED"
+  },
+  "next": "Supply authorized always-on server/address/access/host pin for existing service-relay contract; qualify all three consumers and natural due with OWNER off before switching",
+  "private_artifact_sha256": [
+    {
+      "root": "initial",
+      "name": "traffic-NL1/receipt.json",
+      "bytes": 680,
+      "sha256": "d01acc3a49b9cbe07e102de9c081d2b16b5d2b2aad2c2f8b5678171c02265d65"
+    },
+    {
+      "root": "initial",
+      "name": "traffic-NL1/mux.stdout",
+      "bytes": 211938,
+      "sha256": "e4c09460f075cacb2e3088ea3dbe977e7502fd16e4889c54955c674e8706f49f"
+    },
+    {
+      "root": "initial",
+      "name": "traffic-NL1/mux.stderr",
+      "bytes": 23,
+      "sha256": "821cfd884d3a498639e627d9008037cca118b97ade6c8d60e6dd3d5e0a19a7ad"
+    },
+    {
+      "root": "initial",
+      "name": "traffic-NL1/cleanup.json",
+      "bytes": 81,
+      "sha256": "f71c5c543eea346d363d8142c3ec33d20de3cd077e4f3dd3d00d40d05a288725"
+    },
+    {
+      "root": "initial",
+      "name": "traffic-NL1/import.stdout",
+      "bytes": 342,
+      "sha256": "274ddd0b77494086b23988d17468a02a3ce5b1a3e6be5c7e77e52a2d3b3aa60b"
+    },
+    {
+      "root": "initial",
+      "name": "traffic-NL1/import.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "traffic-NL1/directory.json",
+      "bytes": 306,
+      "sha256": "c241e34d30dc39bab0e0d70e7bfa69968bfadc9f40a6910e7ed6bc88d3a64b54"
+    },
+    {
+      "root": "initial",
+      "name": "traffic-NL2/receipt.json",
+      "bytes": 680,
+      "sha256": "1290bc8e3dae09c6cb1b6b5824f8fb571c057facad8a8d530a92ea05f757a996"
+    },
+    {
+      "root": "initial",
+      "name": "traffic-NL2/mux.stdout",
+      "bytes": 214956,
+      "sha256": "3296f50e93d55688c96667f981308fb4e55e7511d983b61cc635d270a0baa5fe"
+    },
+    {
+      "root": "initial",
+      "name": "traffic-NL2/mux.stderr",
+      "bytes": 23,
+      "sha256": "821cfd884d3a498639e627d9008037cca118b97ade6c8d60e6dd3d5e0a19a7ad"
+    },
+    {
+      "root": "initial",
+      "name": "traffic-NL2/cleanup.json",
+      "bytes": 81,
+      "sha256": "f71c5c543eea346d363d8142c3ec33d20de3cd077e4f3dd3d00d40d05a288725"
+    },
+    {
+      "root": "initial",
+      "name": "traffic-NL2/import.stdout",
+      "bytes": 342,
+      "sha256": "8fb025ffb04921380b7ce2b13e49778a177f37a326f91238aa23b54837bacb55"
+    },
+    {
+      "root": "initial",
+      "name": "traffic-NL2/import.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "traffic-NL2/directory.json",
+      "bytes": 306,
+      "sha256": "247d49e25d6ae8980be59ee0c0b38d9b01be19af76d12df76b8ed639885ae825"
+    },
+    {
+      "root": "continuation",
+      "name": "traffic-NL1-diagnostic/receipt.json",
+      "bytes": 717,
+      "sha256": "62f64780a665ca421c29cf6dfc71f25ec7e04e99a24dd4cb0e979dec610c2130"
+    },
+    {
+      "root": "continuation",
+      "name": "traffic-NL1-diagnostic/mux.stdout",
+      "bytes": 390836,
+      "sha256": "80689cdb130c2fd48d6cbe79116d54376ccb8405a10ccd5517de69b0d37f6dbd"
+    },
+    {
+      "root": "continuation",
+      "name": "traffic-NL1-diagnostic/mux.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "continuation",
+      "name": "traffic-NL1-diagnostic/cleanup.json",
+      "bytes": 81,
+      "sha256": "f71c5c543eea346d363d8142c3ec33d20de3cd077e4f3dd3d00d40d05a288725"
+    },
+    {
+      "root": "continuation",
+      "name": "traffic-NL1-diagnostic/import.stdout",
+      "bytes": 342,
+      "sha256": "dd8c59bee493326e2aa329ae28209d777983ee4a0d391c74ac3ed9a215f18652"
+    },
+    {
+      "root": "continuation",
+      "name": "traffic-NL1-diagnostic/import.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "continuation",
+      "name": "traffic-NL1-diagnostic/directory.json",
+      "bytes": 306,
+      "sha256": "c241e34d30dc39bab0e0d70e7bfa69968bfadc9f40a6910e7ed6bc88d3a64b54"
+    },
+    {
+      "root": "continuation",
+      "name": "traffic-NL1-isolated/receipt.json",
+      "bytes": 717,
+      "sha256": "8b86e8bcee1e424b5ba5540d519a90e7f140c00b53064be5d0be2d8de81df3c4"
+    },
+    {
+      "root": "continuation",
+      "name": "traffic-NL1-isolated/mux.stdout",
+      "bytes": 395743,
+      "sha256": "f4456ddd467479518c0814362dcadf61963758ed34fe256de10ecc62a2504df6"
+    },
+    {
+      "root": "continuation",
+      "name": "traffic-NL1-isolated/mux.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "continuation",
+      "name": "traffic-NL1-isolated/cleanup.json",
+      "bytes": 81,
+      "sha256": "f71c5c543eea346d363d8142c3ec33d20de3cd077e4f3dd3d00d40d05a288725"
+    },
+    {
+      "root": "continuation",
+      "name": "traffic-NL1-isolated/import.stdout",
+      "bytes": 342,
+      "sha256": "61ba36226936476bb2cd98acdc777a5a1feec76d34518ad5458ca43d2fa93e30"
+    },
+    {
+      "root": "continuation",
+      "name": "traffic-NL1-isolated/import.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "continuation",
+      "name": "traffic-NL1-isolated/directory.json",
+      "bytes": 306,
+      "sha256": "c241e34d30dc39bab0e0d70e7bfa69968bfadc9f40a6910e7ed6bc88d3a64b54"
+    },
+    {
+      "root": "continuation",
+      "name": "traffic-NL2-isolated/receipt.json",
+      "bytes": 717,
+      "sha256": "e9bf0c4c1df06083e1a769b0eb92f100392a9a7e28ed3f25ab3ac4bba935b5c3"
+    },
+    {
+      "root": "continuation",
+      "name": "traffic-NL2-isolated/mux.stdout",
+      "bytes": 218550,
+      "sha256": "e32c31782c60483b1f146fb6545c281e83fb61fde315c77706ce500063d1edc4"
+    },
+    {
+      "root": "continuation",
+      "name": "traffic-NL2-isolated/mux.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "continuation",
+      "name": "traffic-NL2-isolated/cleanup.json",
+      "bytes": 81,
+      "sha256": "f71c5c543eea346d363d8142c3ec33d20de3cd077e4f3dd3d00d40d05a288725"
+    },
+    {
+      "root": "continuation",
+      "name": "traffic-NL2-isolated/import.stdout",
+      "bytes": 342,
+      "sha256": "b1c81b91d5eb9091e815974ac2877572699cdc99aa78a142898bff3047cee350"
+    },
+    {
+      "root": "continuation",
+      "name": "traffic-NL2-isolated/import.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "continuation",
+      "name": "traffic-NL2-isolated/directory.json",
+      "bytes": 306,
+      "sha256": "247d49e25d6ae8980be59ee0c0b38d9b01be19af76d12df76b8ed639885ae825"
+    },
+    {
+      "root": "initial",
+      "name": "diagnostic-probe-NL1/intent.json",
+      "bytes": 1318,
+      "sha256": "269429ac6a16486b746b30b78912906cb39ed370cfc199572c2b461d01028508"
+    },
+    {
+      "root": "initial",
+      "name": "diagnostic-probe-NL1/build.log",
+      "bytes": 77,
+      "sha256": "7ba70ebf0dda5445a70913ca0853041368699aa1a9610427cb8b0432ef7d4e30"
+    },
+    {
+      "root": "initial",
+      "name": "diagnostic-probe-NL1/receipt.json",
+      "bytes": 89,
+      "sha256": "673c7dd897ec1360e50dd77d1a83ce9b93d07458db449c74892529d37a703b45"
+    },
+    {
+      "root": "initial",
+      "name": "diagnostic-probe-NL1/tcp.go",
+      "bytes": 11262,
+      "sha256": "f2871d81d654fd0309671016f4d734e30b917bf63e1fe83ce6af514df036eab6"
+    },
+    {
+      "root": "initial",
+      "name": "diagnostic-probe-NL1/mux.go",
+      "bytes": 12494,
+      "sha256": "aec8fa826bb6bc703116c4ee21200ee595dc574006a158dff11f0906f0bc7474"
+    },
+    {
+      "root": "initial",
+      "name": "diagnostic-probe-NL2/intent.json",
+      "bytes": 1318,
+      "sha256": "aef236ce3e8addc77947b4284c0f4225639efab95a0c5d8b54289c6ec95caec2"
+    },
+    {
+      "root": "initial",
+      "name": "diagnostic-probe-NL2/build.log",
+      "bytes": 344,
+      "sha256": "82cdb0d9f11cf9a2823ec5b5c7c1a4424c1ddd856cda94bdc3772c8c1b9ba085"
+    },
+    {
+      "root": "initial",
+      "name": "diagnostic-probe-NL2/tcp.go",
+      "bytes": 11264,
+      "sha256": "8eb4d9cde5d5d29be6ef7eedacee4e40820f6d0f663d4bcd14324e9ff8951ee9"
+    },
+    {
+      "root": "initial",
+      "name": "diagnostic-probe-NL2/mux.go",
+      "bytes": 12494,
+      "sha256": "aec8fa826bb6bc703116c4ee21200ee595dc574006a158dff11f0906f0bc7474"
+    }
+  ],
+  "private_evidence_roots": {
+    "initial": "/mnt/data/fc-lab-storage-20261129/results/mesh-outage-20261203",
+    "continuation": "/home/joker/.local/state/fc-mesh-outage-20261203"
+  },
+  "private_evidence_sha256": [
+    {
+      "root": "initial",
+      "name": "NL1-independent-final-script.py",
+      "bytes": 7682,
+      "sha256": "b306283c3f506ebf7b55e3ce84034d3041f41ea26b71cf7ae799e1cb4cc50daa"
+    },
+    {
+      "root": "initial",
+      "name": "NL1-independent-final.private.json",
+      "bytes": 81755,
+      "sha256": "cab86bf2a307ba2935cf7a57d98c407f140c6eab33d09d46ff30128393f61cd2"
+    },
+    {
+      "root": "initial",
+      "name": "NL1-independent-final.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "NL1-new-bounded-grants-script.py",
+      "bytes": 2413,
+      "sha256": "25c01f1092448d4f8a455ca7ac55ffa8842f7a68be7c323bf8ce16f17f8172fd"
+    },
+    {
+      "root": "initial",
+      "name": "NL1-new-bounded-grants.private.json",
+      "bytes": 790,
+      "sha256": "a18a18532717e368f29e305ac2ce069cafa8574e5c2c9cb849c9c9940983b8ab"
+    },
+    {
+      "root": "initial",
+      "name": "NL1-new-bounded-grants.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "NL1-node-preflight-script.py",
+      "bytes": 8038,
+      "sha256": "bca9f3f89de3d4e1dd32741a58adcdf748291af0e3d2d92d9393042b077cc18e"
+    },
+    {
+      "root": "initial",
+      "name": "NL1-node-preflight.private.json",
+      "bytes": 84363,
+      "sha256": "77f06f89bee2a9ee171ca37a890ab308c33edd1f8d741311f76a09725a49b883"
+    },
+    {
+      "root": "initial",
+      "name": "NL1-node-preflight.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "NL1-publisher-prepared-script.py",
+      "bytes": 5557,
+      "sha256": "3cb6c957d6a538c635f18d2f80350b9636ed224fa456fc32ff2e8a09b7e65898"
+    },
+    {
+      "root": "initial",
+      "name": "NL1-publisher-prepared.private.json",
+      "bytes": 377,
+      "sha256": "1327b4b62b50b064d8976b5918cfa37dde0351673a22f32ec1066105972f0b12"
+    },
+    {
+      "root": "initial",
+      "name": "NL1-publisher-prepared.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "NL1-publisher-promote-script.py",
+      "bytes": 2535,
+      "sha256": "755e3cb36cadd4700099900fbf5b9ec0be1ef7460fddc7b96c88dc2e1a1a164d"
+    },
+    {
+      "root": "initial",
+      "name": "NL1-publisher-promote.private.json",
+      "bytes": 213,
+      "sha256": "cb9322b8d1c87af461d806f1a1f71d3c7172976cda5b2217feff88e260ecb8f6"
+    },
+    {
+      "root": "initial",
+      "name": "NL1-publisher-promote.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "NL1-publisher-retired-script.py",
+      "bytes": 1697,
+      "sha256": "9a6a11860af82240cac79f497d4f7dd39586f2572cf96113209b5b51ae8f4c4b"
+    },
+    {
+      "root": "initial",
+      "name": "NL1-publisher-retired.private.json",
+      "bytes": 355,
+      "sha256": "88324de1e43e88bffc734cfe34508a9e20fb9edd33b97d2051f5808f3ae7decc"
+    },
+    {
+      "root": "initial",
+      "name": "NL1-publisher-retired.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "NL1-publisher-stage-script.py",
+      "bytes": 2533,
+      "sha256": "8b3a024e6072ff7ea93185b7299ee00cc0c1f27c6fae47317d8da29e253fca2d"
+    },
+    {
+      "root": "initial",
+      "name": "NL1-publisher-stage.private.json",
+      "bytes": 209,
+      "sha256": "221aff1f5d576e2c9295a01a1f3959cb213d56259ecbd84591fba68c1d58afa2"
+    },
+    {
+      "root": "initial",
+      "name": "NL1-publisher-stage.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "NL1-traffic-diagnostics-script.py",
+      "bytes": 2299,
+      "sha256": "a0382651c28f0bd69b96628cb9bf978afe2c77e2764dfef6e5879fb378a03066"
+    },
+    {
+      "root": "initial",
+      "name": "NL1-traffic-diagnostics.private.json",
+      "bytes": 140677,
+      "sha256": "fb993fd9606eacafe14df64f9f4107ae80257c1a55d3e787e6637894522ba2f7"
+    },
+    {
+      "root": "initial",
+      "name": "NL1-traffic-diagnostics.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "NL2-independent-final-script.py",
+      "bytes": 7690,
+      "sha256": "09069ebabcfb4a04c32c1aa7ddcea0603faf608455bc2ba48edfd3ad553f31e6"
+    },
+    {
+      "root": "initial",
+      "name": "NL2-independent-final.private.json",
+      "bytes": 47604,
+      "sha256": "d7e2481e39dfddc0beb0afce0b1fae11caaa1e423104c93273035ac302755775"
+    },
+    {
+      "root": "initial",
+      "name": "NL2-independent-final.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "NL2-new-bounded-grants-script.py",
+      "bytes": 2172,
+      "sha256": "bb838e274390f771fca1febc97acbc57c8c25a3c6f132897123261c8ae6170b6"
+    },
+    {
+      "root": "initial",
+      "name": "NL2-new-bounded-grants.private.json",
+      "bytes": 399,
+      "sha256": "658574cef16f66cb00011c22c529405a18c605f260f4cac056df0396d9fc541b"
+    },
+    {
+      "root": "initial",
+      "name": "NL2-new-bounded-grants.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "NL2-node-preflight-script.py",
+      "bytes": 8046,
+      "sha256": "d044dd8c3aaa235d9103bba25a6c0f9475c44e960624a19df89a28d77af44a0f"
+    },
+    {
+      "root": "initial",
+      "name": "NL2-node-preflight.private.json",
+      "bytes": 49705,
+      "sha256": "a11a48bdf3a13fb1ff7cc57f911ec5458cfbac4724e4f5b7cdcc177af0678ec8"
+    },
+    {
+      "root": "initial",
+      "name": "NL2-node-preflight.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "NL2-publisher-prepared-script.py",
+      "bytes": 5557,
+      "sha256": "1c9f88194065b2069d4a9c84548f53387da2f26b84b96cc578ce611391b0c258"
+    },
+    {
+      "root": "initial",
+      "name": "NL2-publisher-prepared.private.json",
+      "bytes": 377,
+      "sha256": "21189c88ea303553f3014da4cec3e6a8f69806869d0c6271bce31ea62ed3eb8f"
+    },
+    {
+      "root": "initial",
+      "name": "NL2-publisher-prepared.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "NL2-publisher-promote-script.py",
+      "bytes": 2535,
+      "sha256": "755e3cb36cadd4700099900fbf5b9ec0be1ef7460fddc7b96c88dc2e1a1a164d"
+    },
+    {
+      "root": "initial",
+      "name": "NL2-publisher-promote.private.json",
+      "bytes": 213,
+      "sha256": "3e884483c3f5c533ddfadd73eab177feb1d188a81fe6dc5cc77ebb133a535aa6"
+    },
+    {
+      "root": "initial",
+      "name": "NL2-publisher-promote.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "NL2-publisher-retired-script.py",
+      "bytes": 1697,
+      "sha256": "9a6a11860af82240cac79f497d4f7dd39586f2572cf96113209b5b51ae8f4c4b"
+    },
+    {
+      "root": "initial",
+      "name": "NL2-publisher-retired.private.json",
+      "bytes": 356,
+      "sha256": "566a8690e89bfcdf478e58eec444a60e3be7e258500e591e2af3eaff5776cbb8"
+    },
+    {
+      "root": "initial",
+      "name": "NL2-publisher-retired.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "NL2-publisher-stage-script.py",
+      "bytes": 2533,
+      "sha256": "8b3a024e6072ff7ea93185b7299ee00cc0c1f27c6fae47317d8da29e253fca2d"
+    },
+    {
+      "root": "initial",
+      "name": "NL2-publisher-stage.private.json",
+      "bytes": 209,
+      "sha256": "c1189fb0d84c75a6ba5dce4833a49d5478ddbc80a7dc77b596fe15e0c085842b"
+    },
+    {
+      "root": "initial",
+      "name": "NL2-publisher-stage.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "NL2-traffic-diagnostics-script.py",
+      "bytes": 2299,
+      "sha256": "a0382651c28f0bd69b96628cb9bf978afe2c77e2764dfef6e5879fb378a03066"
+    },
+    {
+      "root": "initial",
+      "name": "NL2-traffic-diagnostics.private.json",
+      "bytes": 139869,
+      "sha256": "536e788b06a2b74c034185f6ac520b99af3148fc2d9ebcb1f822fec1641cdf8a"
+    },
+    {
+      "root": "initial",
+      "name": "NL2-traffic-diagnostics.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "OWNER-expired-forward.private.txt",
+      "bytes": 9857,
+      "sha256": "c4ba74f6f27fd29253f04eda07d01dac133f5c62ece1975c82fa50230c30bd0f"
+    },
+    {
+      "root": "initial",
+      "name": "OWNER-forward-intent.private.json",
+      "bytes": 891,
+      "sha256": "35d9f89130556bb10a3a8c242a2271585fd49a8bc75bd4fa31e000366bfbf59c"
+    },
+    {
+      "root": "initial",
+      "name": "OWNER-new-forward.private.txt",
+      "bytes": 9765,
+      "sha256": "5f06fbed5ed7c47a788c9e0e022f1050ae764a72d0c5887a873a550724c0ae25"
+    },
+    {
+      "root": "initial",
+      "name": "RU-channel-delivered-script.py",
+      "bytes": 112184,
+      "sha256": "578185ee5af9608ef7ccdf94b9572aae96893838ebc8ff55a87abc347355b063"
+    },
+    {
+      "root": "initial",
+      "name": "RU-channel-delivered.private.json",
+      "bytes": 49136,
+      "sha256": "daeabbe202d50a00016d25adb127dc222763103b7c7e0c637d83a75e6ff4685c"
+    },
+    {
+      "root": "initial",
+      "name": "RU-channel-delivered.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "RU-expiry-renewal-journal-script.py",
+      "bytes": 1201,
+      "sha256": "fdaca880a37457de6b7ddf1257d05d73e8f8b8c7b3f5980486887e86a853e733"
+    },
+    {
+      "root": "initial",
+      "name": "RU-expiry-renewal-journal.private.json",
+      "bytes": 159,
+      "sha256": "a828f098a5da6136d92ac2be33eff938a58d9165e2591c0464c66be88ea57329"
+    },
+    {
+      "root": "initial",
+      "name": "RU-expiry-renewal-journal.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "RU-held-packages-staged-script.py",
+      "bytes": 19570,
+      "sha256": "ee811337f44aa02d1657b572904138c90bd54aad1a5b87cc7a25d2268fcebfab"
+    },
+    {
+      "root": "initial",
+      "name": "RU-held-packages-staged.private.json",
+      "bytes": 2192,
+      "sha256": "ae84dbcc9bd68314922ea661613c125c66815f844a02a32dc24ae72a289666ca"
+    },
+    {
+      "root": "initial",
+      "name": "RU-held-packages-staged.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "RU-independent-final-script.py",
+      "bytes": 7682,
+      "sha256": "b306283c3f506ebf7b55e3ce84034d3041f41ea26b71cf7ae799e1cb4cc50daa"
+    },
+    {
+      "root": "initial",
+      "name": "RU-independent-final.private.json",
+      "bytes": 84859,
+      "sha256": "62da1f1f9c68b1c803465b041ab46750253416431bca5d3b33797ce1da1ba42c"
+    },
+    {
+      "root": "initial",
+      "name": "RU-independent-final.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "RU-new-operator-result-script.py",
+      "bytes": 5433,
+      "sha256": "48bf1c18429a5e3f36697748995be882655f2c2320df26fbe7f045f12fcd3b11"
+    },
+    {
+      "root": "initial",
+      "name": "RU-new-operator-result.private.json",
+      "bytes": 893,
+      "sha256": "52990ca2d726111331bf72cee724fa4e55cb653a1067648eaadffe020d704fd2"
+    },
+    {
+      "root": "initial",
+      "name": "RU-new-operator-result.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "RU-new-sockets-ready-script.py",
+      "bytes": 1226,
+      "sha256": "6bae1b11f590d094a4f6fb9fac77cb45a6560a02eb40ff70be773e5ff93bd285"
+    },
+    {
+      "root": "initial",
+      "name": "RU-new-sockets-ready.private.json",
+      "bytes": 300,
+      "sha256": "37a54cd3aba5f93d90c3fe7cb2222e6fb46a35100915c311da5d098643253e2d"
+    },
+    {
+      "root": "initial",
+      "name": "RU-new-sockets-ready.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "RU-node-preflight-script.py",
+      "bytes": 8038,
+      "sha256": "bca9f3f89de3d4e1dd32741a58adcdf748291af0e3d2d92d9393042b077cc18e"
+    },
+    {
+      "root": "initial",
+      "name": "RU-node-preflight.private.json",
+      "bytes": 86006,
+      "sha256": "841090ae68fc64bee523a65fb875fd3baf1feca8a5ba57d2dce9103b83d9ee0f"
+    },
+    {
+      "root": "initial",
+      "name": "RU-node-preflight.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "RU-operator-progress-2-script.py",
+      "bytes": 1263,
+      "sha256": "9b551b0f0e6092fa4e48f13106dd511d8b5a3aa838c97d3a4baa2926a6b298b3"
+    },
+    {
+      "root": "initial",
+      "name": "RU-operator-progress-2.private.json",
+      "bytes": 9660,
+      "sha256": "b28aa6d353198afd90371f485dabdfecfed5492cc4cc4910a3a7611d8fa24d77"
+    },
+    {
+      "root": "initial",
+      "name": "RU-operator-progress-2.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "RU-operator-progress-script.py",
+      "bytes": 1103,
+      "sha256": "59458b15c2f49bc8e9c26e85f0aed7866664eb399f2197d588c375ede750dc92"
+    },
+    {
+      "root": "initial",
+      "name": "RU-operator-progress.private.json",
+      "bytes": 10194,
+      "sha256": "68a146cb75f1a37b3e20196aa7bf906bea0a674df78fc7e50d213e240ce1fdfd"
+    },
+    {
+      "root": "initial",
+      "name": "RU-operator-progress.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "RU-preflight-script.py",
+      "bytes": 1996,
+      "sha256": "80e0c42808497dc6f6bd88c1028d12bd2bcd3ce712fb14346b63bda837b2f6c4"
+    },
+    {
+      "root": "initial",
+      "name": "RU-preflight.private.json",
+      "bytes": 107407,
+      "sha256": "07c2d906c775197dafdb74e5250156f02c1ec1ea387db08b747edf6ca82236d7"
+    },
+    {
+      "root": "initial",
+      "name": "RU-preflight.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "RU-socket-preflight-script.py",
+      "bytes": 928,
+      "sha256": "f2f4329d6a49afc9fb60142bee97730bda5f5bb602c81ff271de41410e31b9a2"
+    },
+    {
+      "root": "initial",
+      "name": "RU-socket-preflight.private.json",
+      "bytes": 46,
+      "sha256": "2f684494cc5694dc3b024b837a4664b43538b164120a95555fc00c6a2f0eedab"
+    },
+    {
+      "root": "initial",
+      "name": "RU-socket-preflight.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "RU-timers-restored-script.py",
+      "bytes": 1990,
+      "sha256": "5a1bd3366a2d8ec2a663f226c3ab403be7fd7e9e293770f2ee47ed214b1cecfe"
+    },
+    {
+      "root": "initial",
+      "name": "RU-timers-restored.private.json",
+      "bytes": 5704,
+      "sha256": "41baf72728446a9c677f319b1c200b409ac1889734099a565fd8af6fe276314e"
+    },
+    {
+      "root": "initial",
+      "name": "RU-timers-restored.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "build-diagnostic-probe.py",
+      "bytes": 3255,
+      "sha256": "3751f8fe80a64cda00c99e22679c93aa2b13aac577147e9ba0212774a9bc791a"
+    },
+    {
+      "root": "initial",
+      "name": "finalize-recovery.py",
+      "bytes": 4101,
+      "sha256": "eaad776280ad75ae6189a3c277641064543377fbf5fe0b52259699794f179314"
+    },
+    {
+      "root": "initial",
+      "name": "forward-current.py",
+      "bytes": 1338,
+      "sha256": "46e99ee356736a11206de9184fca6adf279b4eb2aa368e75774bbc2b680c9240"
+    },
+    {
+      "root": "initial",
+      "name": "forward-run.jsonl",
+      "bytes": 1210,
+      "sha256": "7194eb7a5818a75ce1058de7e21f58696ba08ef0c63571b42438e82da1b154db"
+    },
+    {
+      "root": "initial",
+      "name": "forward-run.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "load-qualified-script.py",
+      "bytes": 2310,
+      "sha256": "bc2a581deb74fba524a76d76e7b7c6331cef5aeff04f615ee8059aad2f13db4b"
+    },
+    {
+      "root": "initial",
+      "name": "load-qualified.private.json",
+      "bytes": 2594,
+      "sha256": "c79b2488111041e949ee18e1388acfa15433d3836d9c84607287f3e102382527"
+    },
+    {
+      "root": "initial",
+      "name": "load-qualified.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "migrate-channel.py",
+      "bytes": 4894,
+      "sha256": "e5b660b96adf7595d96dead5f1fc1da7a25077aece8e520d274342550ce687df"
+    },
+    {
+      "root": "initial",
+      "name": "preflight.py",
+      "bytes": 4222,
+      "sha256": "eb3861f9acdb824357584189aa6ab7a1bc37fbc4369af017dc6945ed7c2d00c5"
+    },
+    {
+      "root": "initial",
+      "name": "publish-directories.py",
+      "bytes": 1894,
+      "sha256": "39d4ac786f9c8695c896870f6451eb6ff8c983e6d07db4cd946c1683efcd27d7"
+    },
+    {
+      "root": "initial",
+      "name": "qualify-channel.py",
+      "bytes": 730,
+      "sha256": "6e566a25235172217b0d21096c366b58210891d5185b682866cb9906d16dc4fc"
+    },
+    {
+      "root": "initial",
+      "name": "recovery-load-script-script.py",
+      "bytes": 1494,
+      "sha256": "a444870bdec15337fd25085753a43bd7123f723b2d41a2d59ba395277e1a8e9b"
+    },
+    {
+      "root": "initial",
+      "name": "recovery-load-script.private.json",
+      "bytes": 19,
+      "sha256": "522102ed0df7acbeb335bc9dd9c063139b82f9738276f1add312ef0fa2bbf643"
+    },
+    {
+      "root": "initial",
+      "name": "recovery-load-script.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "restore-channel.py",
+      "bytes": 7611,
+      "sha256": "90897807afa98aa39cdb53ef668722760b476ed0145e6759f79300cbdf4f1f8c"
+    },
+    {
+      "root": "initial",
+      "name": "root-qualified-script.py",
+      "bytes": 1991,
+      "sha256": "4a3cd120ada15b76e053e69d31c01d48667f81ae77e5e942a65b8bc4c8176176"
+    },
+    {
+      "root": "initial",
+      "name": "root-qualified.private.json",
+      "bytes": 3963,
+      "sha256": "e6b58ca8438ceef5c56ae03f63d1d5c1f2788b68103e5ac7aefd602d49ad541c"
+    },
+    {
+      "root": "initial",
+      "name": "root-qualified.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "initial",
+      "name": "start-renewal.py",
+      "bytes": 2796,
+      "sha256": "bf9ec4279463e5d73fee5e5b794f91dcc34d7cb139452a6484ae5e432e977bbb"
+    },
+    {
+      "root": "initial",
+      "name": "traffic-diagnostics.py",
+      "bytes": 2181,
+      "sha256": "e8ff154b24b63745a6ff6fa3ec0b3310329eac2448bc7f36b43fa9febe4cde1a"
+    },
+    {
+      "root": "initial",
+      "name": "traffic.py",
+      "bytes": 1444,
+      "sha256": "4144760a22c14c3c24dbcdcf58ae82060a5157b199c90e996ebc56403312f42a"
+    },
+    {
+      "root": "continuation",
+      "name": "NL1-final-observation-script.py",
+      "bytes": 7682,
+      "sha256": "318022830fd93fedd770abc7fd372e2552532ffccefc0b63a8179a6f2d412416"
+    },
+    {
+      "root": "continuation",
+      "name": "NL1-final-observation.private.json",
+      "bytes": 81755,
+      "sha256": "9904b380b12834d236f8d3c07a83546e5b61a805d1d322089d2be4b76c50dd54"
+    },
+    {
+      "root": "continuation",
+      "name": "NL1-final-observation.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "continuation",
+      "name": "NL2-final-observation-script.py",
+      "bytes": 7690,
+      "sha256": "d6d3b449eff70554f8b7cbe8902bb3cba36e0157474a218aa034e5a8495ee806"
+    },
+    {
+      "root": "continuation",
+      "name": "NL2-final-observation.private.json",
+      "bytes": 47604,
+      "sha256": "1d789962916be2945d896328a764c4c0fd2ecda884ff8e5f2a0491f21113cf15"
+    },
+    {
+      "root": "continuation",
+      "name": "NL2-final-observation.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "continuation",
+      "name": "OWNER-final-forward.private.txt",
+      "bytes": 171,
+      "sha256": "e146080ff7edf0cc1b0906ad22628e55be0aa7bb64342740fe1835d46efc59c2"
+    },
+    {
+      "root": "continuation",
+      "name": "RU-direct-management-read-script.py",
+      "bytes": 2862,
+      "sha256": "9bf3c372982bf35796ac7a16bf13d2504fa8ed4214e0704bfeb0f09d7a6d2a76"
+    },
+    {
+      "root": "continuation",
+      "name": "RU-direct-management-read-v2-script.py",
+      "bytes": 2847,
+      "sha256": "504260e6ebcf5bcec7be2fdf91662a2c99d2950438af080b7b4850b5253b630d"
+    },
+    {
+      "root": "continuation",
+      "name": "RU-direct-management-read-v2.private.json",
+      "bytes": 1044,
+      "sha256": "71f1373035b7f91b6353ddce2ee39a2fb036f4dca3dfd6371aa9a476b28515fa"
+    },
+    {
+      "root": "continuation",
+      "name": "RU-direct-management-read-v2.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "continuation",
+      "name": "RU-direct-management-read.private.json",
+      "bytes": 496,
+      "sha256": "be50216de53a3914e63f44b75d22c2465b3d24efbfa1631a645a6ec21399960e"
+    },
+    {
+      "root": "continuation",
+      "name": "RU-direct-management-read.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "continuation",
+      "name": "RU-final-observation-script.py",
+      "bytes": 7682,
+      "sha256": "318022830fd93fedd770abc7fd372e2552532ffccefc0b63a8179a6f2d412416"
+    },
+    {
+      "root": "continuation",
+      "name": "RU-final-observation.private.json",
+      "bytes": 84858,
+      "sha256": "c110f854075b0a4961f7bc84dac3717fa3cf64bbd11ae8a76efb6b46466edef1"
+    },
+    {
+      "root": "continuation",
+      "name": "RU-final-observation.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "continuation",
+      "name": "RU-installed-final-script.py",
+      "bytes": 7971,
+      "sha256": "2f8a2ca38cf228f9a22a175afddd5071a4aaf1134e64b2c051c162de0aa02f3c"
+    },
+    {
+      "root": "continuation",
+      "name": "RU-installed-final.private.json",
+      "bytes": 7109,
+      "sha256": "4cb9013e8ba97143ce8659aff4a0d5087a64485989bf2b2c25aa4f1abee16769"
+    },
+    {
+      "root": "continuation",
+      "name": "RU-installed-final.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "continuation",
+      "name": "RU-maintenance-current-script.py",
+      "bytes": 1699,
+      "sha256": "bc4524700fd44058413345dfbf6f04ebbcf54f57aa09637e110fe59b07ccdd8c"
+    },
+    {
+      "root": "continuation",
+      "name": "RU-maintenance-current.private.json",
+      "bytes": 41143,
+      "sha256": "ace6f5d9077ee18831c56a2cfb0a9182d8d417182317cf74a8851b6029441259"
+    },
+    {
+      "root": "continuation",
+      "name": "RU-maintenance-current.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "root": "continuation",
+      "name": "build-safe-receipt.py",
+      "bytes": 7555,
+      "sha256": "758d0abf4dd5817e8145cd4a024217881265ae1e344c53964b3347997be10a95"
+    },
+    {
+      "root": "continuation",
+      "name": "ci-03a09ebd.json",
+      "bytes": 245,
+      "sha256": "ad6e924066e743ecf887a342dc7ec6f236ac602ba6ad9cb5f44a9833eda6046e"
+    },
+    {
+      "root": "continuation",
+      "name": "direct-management-read.py",
+      "bytes": 2608,
+      "sha256": "1d51adc844d3a7134b772744cb9f68332eb0f7c020d0906205f4bb29769e1725"
+    },
+    {
+      "root": "continuation",
+      "name": "final-observation.py",
+      "bytes": 2941,
+      "sha256": "e1f7f345705556b7d70dbee0168d9b08b444c4f21affc6a263b18b46c412444f"
+    },
+    {
+      "root": "continuation",
+      "name": "installed-check.py",
+      "bytes": 2732,
+      "sha256": "dc4e317a25eda9dc09184073e3f8ee67abbc0d3f76eb6fe7357ffa7e7829db89"
+    },
+    {
+      "root": "continuation",
+      "name": "maintenance-readback.py",
+      "bytes": 2117,
+      "sha256": "2e29bb415fe7cab98a83a8de2f2a3d8932a003a6ab4179de5dc4c710578122e8"
+    },
+    {
+      "root": "continuation",
+      "name": "public-load-current.private.json",
+      "bytes": 1305,
+      "sha256": "862c97d140815ba3bfc024c6e09a20146afdc29345621d70909b5c6017771cee"
+    },
+    {
+      "root": "continuation",
+      "name": "public-load-cycle-0.private.json",
+      "bytes": 1545,
+      "sha256": "d2b6505f9788680867fab0c152402bd87f9c1033c1faa85c81a5f5c1b8611913"
+    },
+    {
+      "root": "continuation",
+      "name": "public-load-cycle-1.private.json",
+      "bytes": 1547,
+      "sha256": "a8f8ebe4c754683afcb83a5a12232e6c8d40d6ebff5c67b81ca7f451e5dda677"
+    },
+    {
+      "root": "continuation",
+      "name": "public-load-cycle-2.private.json",
+      "bytes": 1545,
+      "sha256": "7384d027be3d0b7f88bb0ecb81ccd18881e30a078ac4d605b939c61220a88588"
+    },
+    {
+      "root": "continuation",
+      "name": "traffic-sequential.py",
+      "bytes": 1803,
+      "sha256": "9222a753625abead7f0a869f5eabe566d0a74e939bcbe2f7a7394b8dc1837115"
+    }
+  ]
+}

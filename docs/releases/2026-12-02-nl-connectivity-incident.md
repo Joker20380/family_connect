@@ -1,5 +1,28 @@
 # NL connectivity incident — 2 December 2026
 
+## 3 December06:53UTC — repeat expiry outage, manual recovery completed
+
+The previous OWNER forward stopped03:59:59UTC at its finite deadline; route/grants expired04:00UTC.
+An intervening overnight scheduled operation is COMMITTED/CLEANED, floor27496, but its successor
+leaf/CRL expired05:17:18UTC. At fresh06:24 preflight both gateways were failed/stopped and profiles
+expired, with no current owners. This establishes the current lease/expiry failure chain, not the
+historical network actor or the cause of earlier pre-expiry traffic failures.
+
+New ordinary manual operation `owner-mesh-20261203-expired-owner-channel-recovery` finishes
+COMMITTED/CLEANED all3 after preserving its initial `NEW_DIRECTORY_NOT_READY` result and using the
+checked current-commit forward branch. No old manual replay, new authority, expired reader or
+weakened pin. Current floor27497 and leaf/CRL10:31:15UTC; signed directories agree. Both full native
+user paths subsequently pass, including4HTTPS/3DNS/expected egress; NL1 unchanged-CLI repeat and
+three fresh public load samples pass. Initial mux refusals remain separate UNKNOWN evidence.
+
+New source-pinned OWNER packages/grants expire12:00UTC, forward stops11:59:59, Restart=no. All3
+consumers retain actual UID/sandbox/deadlines; original timers restored and own holds removed.
+This is **temporary manual restoration, not OWNER independence or new automatic-renewal acceptance**.
+Natural due on the replacement lease opens09:01:15UTC. Direct restricted RPC still refuses; one NEXT
+is the explicitly supplied always-on server and existing relay qualification contract. No provider
+message, unverified relay, reverse-candidate replay, support75 delivery or HA/application work.
+[Exact effects, failures, rollback boundary and receipt](2026-12-03-mesh-expired-owner-recovery.md).
+
 ## 23:03UTC update — reverse refusal localized, OWNER continuity retained
 
 [Exact invocation-bound diagnostics](2026-12-03-mesh-reverse-boundary.md) distinguish corrected local
