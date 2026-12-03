@@ -2,6 +2,16 @@
 
 ## Current engineering priority / Текущий critical path
 
+19:31 checkpoint: executable whole-state capture/independent delivery verification is now tested,
+not the complete transfer controller. It checks full27-table/schema pins, related stores/WAL, exact
+proof sets and retained UNKNOWN; activation is always false.23 root/25 context tests and combined
+96 PASS/7 historical private-archive skips; exact-source independent NL1 synthetic verification PASS.
+No production capture is attempted using fabricated closure receipts. The **one NEXT** is the actual
+legacy receiver/full-cohort retirement producer (register/prepare/reconcile/chat, manual/boot), then
+compose live successor admission with this component. Client rollout/permanent ingress remain gates.
+b6 phase0 finished with only the six addressed fixture failures; current successor CI remains pending.
+OWNER continuity ends4December00:30UTC; natural due after19:53 remains a separate future observation.
+
 19:14 update: finite OWNER continuation is accepted until4December00:30UTC, stop00:29:59/Restart=no.
 All3 consumers retain real sandboxes/limits; timers restored/no holds, old own channel/grants retired.
 Signed127 exact a56 artifact is verified, not installed or published; current126/desktop remain on RU.

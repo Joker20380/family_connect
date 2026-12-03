@@ -1,0 +1,244 @@
+"""Private whole-state capture after exact retirement proofs; never activates a writer."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import sqlite3
+import stat
+import time
+
+from scripts.mesh_http_retirement import Budget, digest, read, require, save, sync_directory
+
+CONTRACT = Path(__file__).resolve().parents[1] / 'deploy/friends/restricted/nl-control-state-contract.json'
+RECEIVERS = {
+    'RU': ('9023d2c3f7c3a5127d67c509a16eb2d974810ff54d5b76cc225cd9b93e0b4234',
+           '125c796a30c3fba1772c47b96963517350087ad04aad675b6f33a31a5383276c'),
+    'NL1': ('69f32dbfdf0db5f57fb598d58935b5f2b098e53d0c0e2ac24517ad299ced26bf',
+            'f7571bd42bbd583017fc590b20c7c7097059d7f202fef8323558c4fa8f47885d'),
+    'NL2': ('69f32dbfdf0db5f57fb598d58935b5f2b098e53d0c0e2ac24517ad299ced26bf',
+            'f7571bd42bbd583017fc590b20c7c7097059d7f202fef8323558c4fa8f47885d'),
+}
+
+
+def canonical(value):
+    return json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
+
+
+def plan_read(path, pin):
+    raw = read(path)
+    require(digest(raw) == pin, 'TRANSFER_PLAN_PIN')
+    plan = json.loads(raw)
+    require(plan['schema'] == 'fc-mesh-whole-state-plan-v1' and
+            re.fullmatch('[a-z0-9-]{8,100}', plan['operation']) and
+            plan['old_owner'] == 'RU' and plan['new_owner'] == 'NL1', 'TRANSFER_SCOPE')
+    require(plan['source_sha256'] == digest(Path(__file__).read_bytes()) and
+            plan['contract_sha256'] == digest(CONTRACT.read_bytes()), 'TRANSFER_SOURCE_CONTRACT_PIN')
+    require(type(plan['expires_at']) is int and 0 < plan['expires_at'] - time.time() <= 600,
+            'TRANSFER_ABSOLUTE_DEADLINE')
+    require(set(plan['proofs']) == {'http', 'cohort', 'RU', 'NL1', 'NL2', 'chat'}, 'PROOF_SET')
+    roots = plan['roots']
+    require(set(roots) == {'access', 'restricted', 'journals', 'exports'}, 'WHOLE_STATE_ROOTS')
+    paths = [Path(value) for value in roots.values()]
+    require(all(path.is_absolute() and '..' not in path.parts for path in paths),
+            'STATE_ROOT_BINDING')
+    require(all(left != right and left not in right.parents for left in paths for right in paths if left is not right),
+            'OVERLAPPING_STATE_ROOTS')
+    require(plan['databases']['access/access.db'] == plan['registry_tables'] and
+            sorted(plan['registry_tables']) == sorted(json.loads(CONTRACT.read_bytes())['observed_production_table_names']) and
+            len(plan['registry_tables']) == len(set(plan['registry_tables'])) == 27,
+            'FULL_27_TABLE_REGISTRY_REQUIRED')
+    require(set(plan['databases']) >= {'access/access.db', 'access/notices.sqlite',
+                                     'access/diagnostics.sqlite', 'access/technical-metadata.sqlite'},
+            'RELATED_SQLITE_STORES_REQUIRED')
+    require(set(plan['database_schemas']) == set(plan['databases']) and
+            all(re.fullmatch('[a-f0-9]{64}', value) for value in plan['database_schemas'].values()),
+            'EXPLICIT_DATABASE_SCHEMA_PINS')
+    return plan
+
+
+def proofs_read(plan, budget, directory=None):
+    result = {}
+    for role, binding in plan['proofs'].items():
+        budget.remaining()
+        raw = read(Path(directory) / (role + '.json') if directory is not None else binding['path'])
+        require(digest(raw) == binding['sha256'], 'PROOF_BYTES_CHANGED')
+        proof = json.loads(raw)
+        require(proof['operation'] == plan['operation'] and proof['manifest_sha256'] == plan['manifest_sha256']
+                and proof['source_sha256'] == binding['source_sha256'] and
+                proof['schema'] == binding['schema'] and proof['activation_permitted'] is False,
+                'PROOF_OPERATION_SOURCE_SCHEMA')
+        if role == 'http':
+            require(proof['schema'] == 'fc-mesh-http-retirement-proof-v1' and
+                    proof['result'] == 'LOCAL_RETIRED' and proof['history'] == 'PRESERVED_NOT_SETTLED',
+                    'HTTP_RETIREMENT_PROOF')
+        else:
+            require(proof['schema'] == 'fc-mesh-retirement-closure-v1' and
+                    proof['result'] == 'CLOSED' and proof['outstanding_workloads'] == [] and
+                    proof['admission_fenced'] is True and proof['boot_fenced'] is True and
+                    proof['manual_fenced'] is True and proof['fence_id'] == binding['fence_id'],
+                    'RETIREMENT_CLOSURE_REQUIRED')
+            require(proof['effective_bindings_sha256'] == binding['effective_bindings_sha256'] and
+                    proof['legacy_admission_closed'] is True and proof['late_effects_closed'] is True,
+                    'LEGACY_AND_DOWNSTREAM_CLOSURE_REQUIRED')
+            if role in RECEIVERS:
+                require((proof['receiver_sha256'], proof['paid_archive_sha256']) == RECEIVERS[role] and
+                        proof['actions'] == ['register', 'prepare', 'reconcile'] and
+                        proof['paid_watch_preserved'] is True, 'ACTUAL_RECEIVER_BINDINGS')
+            if role == 'chat':
+                require(proof['actions'] == ['chat-sync'], 'CHAT_LEASE_CLOSURE')
+        result[role] = digest(raw)
+    budget.remaining()
+    return result
+
+
+def inventory(roots, budget, databases=()):
+    records = {}
+    for label, root in roots.items():
+        root = Path(root)
+        require(root.is_dir() and root.resolve() == root, 'STATE_ROOT_MISSING')
+        for path in [root, *sorted(root.rglob('*'))]:
+            budget.remaining()
+            info = path.lstat()
+            require(not path.is_symlink() and info.st_uid == 0 and not info.st_mode & 0o022,
+                    'UNSAFE_STATE_ENTRY')
+            if path.is_dir():
+                records[label + '/' + path.relative_to(root).as_posix()] = dict(
+                    kind='directory', uid=info.st_uid, gid=info.st_gid, mode=stat.S_IMODE(info.st_mode))
+                continue
+            require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, 'NONREGULAR_STATE_ENTRY')
+            name = label + '/' + path.relative_to(root).as_posix()
+            if name.endswith('-shm') and name[:-4] in databases:
+                require(path.with_name(path.name[:-4]).is_file(), 'ORPHAN_SQLITE_SHM')
+                continue
+            checksum = hashlib.sha256()
+            with path.open('rb') as stream:
+                is_sqlite = stream.read(16) == b'SQLite format 3\0'
+                stream.seek(0)
+                while chunk := stream.read(1024 * 1024):
+                    budget.remaining()
+                    checksum.update(chunk)
+            records[name] = dict(
+                kind='file', sqlite=is_sqlite, sha256=checksum.hexdigest(), size=info.st_size, uid=info.st_uid, gid=info.st_gid,
+                mode=stat.S_IMODE(info.st_mode))
+    return records
+
+
+def database_readback(path, tables, budget):
+    with sqlite3.connect(path.as_uri() + '?mode=ro', uri=True, timeout=min(5, budget.remaining())) as database:
+        database.set_progress_handler(lambda: int(time.time() >= budget.expires_at), 1000)
+        require(database.execute('PRAGMA integrity_check').fetchall() == [('ok',)], 'SQLITE_INTEGRITY')
+        schema = database.execute("SELECT name,sql FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").fetchall()
+        require([row[0] for row in schema] == sorted(tables), 'SQLITE_COMPLETE_SCHEMA')
+        checksum = hashlib.sha256()
+        for statement in database.iterdump():
+            budget.remaining()
+            checksum.update(statement.encode() + b'\n')
+        return dict(logical_sha256=checksum.hexdigest(), schema_sha256=digest(canonical(schema)))
+
+
+def capture(plan_path, pin, output):
+    require(os.geteuid() == 0, 'ROOT_REQUIRED')
+    plan = plan_read(plan_path, pin)
+    budget = Budget(plan['expires_at'])
+    proofs = proofs_read(plan, budget)
+    require(output.is_absolute() and output.resolve() == output and not output.exists(), 'CREATE_ONLY_CAPTURE')
+    require(all(Path(value) not in output.parents for value in plan['roots'].values()), 'CAPTURE_INSIDE_SOURCE')
+    before = inventory(plan['roots'], budget, plan['databases'])
+    require(set(plan['databases']) == {name for name, record in before.items() if record.get('sqlite')},
+            'DATABASE_MAPPING')
+    output.mkdir(mode=0o700)
+    sync_directory(output.parent)
+    (output / 'proofs').mkdir(mode=0o700)
+    for role, binding in plan['proofs'].items():
+        raw = read(binding['path'])
+        require(digest(raw) == proofs[role], 'CLOSURE_CHANGED_BEFORE_COPY')
+        with (output / 'proofs' / (role + '.json')).open('xb') as copied:
+            os.fchmod(copied.fileno(), 0o600)
+            copied.write(raw)
+            copied.flush()
+            os.fsync(copied.fileno())
+    sync_directory(output / 'proofs')
+    save(output / 'intent.json', dict(schema='fc-mesh-whole-state-intent-v1', operation=plan['operation'],
+                                     plan_sha256=pin, source_inventory=before, proofs=proofs))
+    databases = {}
+    for name, record in before.items():
+        budget.remaining()
+        label, relative = name.split('/', 1)
+        source = Path(plan['roots'][label]) / relative
+        if name.endswith('-wal') and name[:-4] in plan['databases']:
+            continue
+        target = output / 'payload' / name
+        target.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+        if record['kind'] == 'directory':
+            target.mkdir(mode=record['mode'], exist_ok=True)
+            os.chmod(target, record['mode'])
+            os.chown(target, record['uid'], record['gid'])
+            continue
+        if name in plan['databases']:
+            original = database_readback(source, plan['databases'][name], budget)
+            require(original['schema_sha256'] == plan['database_schemas'][name], 'SOURCE_DATABASE_SCHEMA_CHANGED')
+            with sqlite3.connect(source.as_uri() + '?mode=ro', uri=True, timeout=min(5, budget.remaining())) as database:
+                with sqlite3.connect(target) as copy:
+                    database.backup(copy, pages=64, progress=lambda status, remaining, total: budget.remaining(), sleep=.01)
+            require(database_readback(target, plan['databases'][name], budget) == original, 'DATABASE_COPY_MISMATCH')
+            databases[name] = original
+        else:
+            with source.open('rb') as incoming, target.open('xb') as outgoing:
+                while chunk := incoming.read(1024 * 1024):
+                    budget.remaining()
+                    outgoing.write(chunk)
+                outgoing.flush()
+                os.fsync(outgoing.fileno())
+        os.chmod(target, record['mode'])
+        os.chown(target, record['uid'], record['gid'])
+    require(inventory(plan['roots'], budget, plan['databases']) == before, 'STATE_CHANGED_DURING_CAPTURE')
+    require(proofs_read(plan, budget) == proofs, 'CLOSURE_CHANGED_DURING_CAPTURE')
+    payload = inventory({name: output / 'payload' / name for name in plan['roots']}, budget, plan['databases'])
+    result = dict(schema='fc-mesh-whole-state-capture-v1', operation=plan['operation'], plan_sha256=pin,
+                  source_sha256=plan['source_sha256'], manifest_sha256=plan['manifest_sha256'],
+                  proofs=proofs, databases=databases, payload=payload, activation_permitted=False,
+                  historical_unknown='RETAINED_NOT_REPLAYED', expires_at=plan['expires_at'])
+    budget.remaining()
+    save(output / 'capture.json', result)
+    return digest(read(output / 'capture.json'))
+
+
+def verify(plan_path, pin, output, capture_pin):
+    require(os.geteuid() == 0, 'ROOT_REQUIRED')
+    plan = plan_read(plan_path, pin)
+    budget = Budget(plan['expires_at'])
+    raw = read(output / 'capture.json')
+    require(digest(raw) == capture_pin, 'CAPTURE_PIN')
+    receipt = json.loads(raw)
+    require(receipt['schema'] == 'fc-mesh-whole-state-capture-v1' and receipt['operation'] == plan['operation']
+            and receipt['plan_sha256'] == pin and receipt['activation_permitted'] is False, 'CAPTURE_BINDING')
+    require(proofs_read(plan, budget, output / 'proofs') == receipt['proofs'], 'CLOSURE_CHANGED')
+    require(inventory({name: output / 'payload' / name for name in plan['roots']}, budget, plan['databases']) == receipt['payload'],
+            'DELIVERED_BYTES_MODES_CHANGED')
+    for name, tables in plan['databases'].items():
+        require(database_readback(output / 'payload' / name, tables, budget) == receipt['databases'][name],
+                'DELIVERED_DATABASE_CHANGED')
+    budget.remaining()
+    return dict(result='WHOLE_STATE_VERIFIED_INACTIVE', operation=plan['operation'], capture_sha256=capture_pin,
+                activation_permitted=False, successor_admission='SEPARATE_EXECUTABLE_FENCE_GATE_REQUIRED',
+                current_old_owner_fence='LIVE_READBACK_REQUIRED_BEFORE_ADMISSION')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('action', choices=('capture', 'verify'))
+    parser.add_argument('--plan', type=Path, required=True)
+    parser.add_argument('--plan-sha256', required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--capture-sha256')
+    args = parser.parse_args()
+    if args.action == 'capture':
+        print(json.dumps(dict(capture_sha256=capture(args.plan, args.plan_sha256, args.output))))
+    else:
+        print(json.dumps(verify(args.plan, args.plan_sha256, args.output, args.capture_sha256)))
+
+
+if __name__ == '__main__':
+    main()

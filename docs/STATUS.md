@@ -1,5 +1,21 @@
 # Текущее состояние / Current state
 
+**3 December19:31UTC — executable capture/independent verify qualified; whole transfer NOT qualified.**
+`mesh_whole_state` preserves all27 registry tables, related SQLite stores including committed WAL,
+private files/modes and opaque history, with exact operation/source/schema/proof pins and one deadline.
+It refuses incomplete local-only/legacy-effect proofs and never authorizes activation.23 root tests,
+25 CI-context tests and the combined96 PASS/7 historical-archive skips pass; root-context CI routing is
+explicit. Independent NL1 verification of the exact b84cd6b7 component and nonempty synthetic bundle
+passes after preserving delivered directory modes. This is **not** actual production receiver closure.
+Whole writer-cohort/manual/boot and admitted legacy register/prepare/reconcile/chat effects still need
+an executable accepted fence/settlement producer, then live admission and rollout gates. No production
+state/signing keys transferred; authoritative state remains RU. Support75/main unchanged.
+b6 phase047168585597 completed failure: exact same6 fixture IDs; root/snapshot314/native314 contexts
+succeeded. Corrected successor CI is pending, not full-suite PASS. Android127 is locally signed/verified,
+not installed/public. OWNER remains required until the finite00:30UTC4December boundary; timers active.
+Current traffic distinction remains NL1 HTTPS refusal19:09 versus NL2 full PASS19:10.
+**Single NEXT: close actual legacy receiver/full-cohort retirement before successor admission.**
+
 **3 December19:14UTC — bounded continuity and signed127; production writer still RU.**
 OWNER continuation is delivered/verified for renewal, directory-sync and load until **4December00:30UTC**
 (01:30Brussels), planned stop00:29:59, Restart=no, invocation ecf0d9b8cfa640cb862be2f9b2831be4.

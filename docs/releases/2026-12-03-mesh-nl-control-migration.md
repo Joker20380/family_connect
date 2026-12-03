@@ -1,5 +1,42 @@
 # NL1 MESH control relocation — preparation checkpoint,3 December2026
 
+## 19:31UTC — whole-state copying is executable; receiver closure/admission still open
+
+New `scripts/mesh_whole_state.py` source b84cd6b7bda653b6ff96ebb6218d361f3181118a5e0b66b321cf4f8c9f44d33b
+implements create-only private capture and independent inactive-target verification. It requires the
+exact state contract7598b61a, full27-table registry and related stores/schema pins; SQLite backup includes
+committed WAL rows, files/history preserve bytes/modes/UID/GID, pre/post inventory/proof changes refuse.
+One absolute deadline covers the copy/readback; no old marker deletion, outcome inference, mutation
+replay, general HA capture or activation. Exact operation/manifest/source/schema/receiver pins are checked.
+RU9023d2c3/paid125c796a remain distinct from NL69f32dbf/paidf7571bd4. No production proof is invented.
+
+23 explicit root tests cover complete/nonempty history, all27 tables, related stores/WAL, changed schemas,
+delayed write during snapshot, partial capture/controller loss, incomplete or foreign proofs, altered
+payload/modes/UNKNOWN and missing closure.25 context tests pass; the new tests are assigned to required
+root CI, not silently skipped in standard context. Combined Docker/Python3.13.15 selection:96 PASS,
+7 existing private historical-archive skips, bounded256MiB/one CPU/64 tasks/network none.
+Independent root verification on NL1 accepts exact synthetic operation-v4:
+plan a300e17dd4e1a78be98cea322e3f490ab5101768a264abac69834091368a7fb1,
+capture0832f741c0d6df1e7b47fe94aab25b3912a634e02f68de63d655bca363ae8ec9.
+Its closure inputs are explicitly SYNTHETIC. First delivery correctly refused changed directory modes
+from tar's data filter; original refusal retained, corrected delivery preserves verified metadata.
+A separate fixture preparation refused mixed operation IDs; original remains. Gateway unchanged.
+
+**This is not a qualified whole-state transfer or activation controller.** Actual old service/manual/boot
+fencing and admitted legacy register/prepare/reconcile/chat completion still lack accepted executable
+closure proofs. In particular, delayed stdin in the old receiver has no generation guard. Grant revocation,
+an empty process sample or local HTTP retirement cannot substitute for that missing proof. Production
+authority/27-table database/related stores/signing keys remain on RU; none were captured or moved here.
+Next work is this precise closure producer and its actual pinned receiver qualification, then live
+successor admission. API ingress/reload, desktop rollout and production127 issuance remain dependencies.
+
+b6 phase047168585597 finished failure. Verified artifacts15763631566/full9b5cf8c1 and
+15758492294/failover55a6eed2 contain exactly the same six chat/notices fixture failures; root,
+snapshot314 and native314 contexts pass. The recorder-specific build gate is not the failing test.
+6463/6e successor CI was started normally by source pushes; no duplicate Android rebuild/dispatch.
+Source-specific CI acceptance remains pending. Signing/artifact reuse is restricted to unchanged a56
+client/native/package inputs; it is not acceptance of these server-side transfer components.
+
 ## 19:14UTC — finite continuity, signed127, bounded retirement windows
 
 New OWNER operation `fc-mesh-continuity-20261203-1855` stages exact source-bound root and lightweight

@@ -21,6 +21,10 @@ def test_full_inventory_covers_every_explicit_native_file():
         assert any(Path(native).is_relative_to(path) for path in paths), native
 
 
+def test_whole_state_capture_is_an_explicit_root_fixture():
+    assert contexts.context('tests/test_mesh_whole_state.py::test_complete_registry_related_stores_unknown_and_modes_preserved') == 'root'
+
+
 def test_coverage_still_rejects_missing_duplicate_and_extra_tests(capsys):
     from scripts import ci_full_pytest as full
     expected = {name: ['fixture::test_case', 'fixture::test_case'] for name in contexts.CONTEXTS}
@@ -184,7 +188,8 @@ def test_root_entrypoint_is_scoped_and_does_not_use_shared_tmp(monkeypatch, tmp_
         with pytest.raises(SystemExit) as result:
             root.main()
         assert result.value.code == 0
-        assert calls[0][-4:] == [*sorted(contexts.ROOT_FILES), contexts.ROOT_CLASS.removesuffix('::')]
+        expected = [*sorted(contexts.ROOT_FILES), contexts.ROOT_CLASS.removesuffix('::')]
+        assert calls[0][-len(expected):] == expected
         assert '--basetemp=' + str(tmp_path) + '/pytest' in calls[0]
         assert os.environ['TMPDIR'] == str(tmp_path)
     finally:

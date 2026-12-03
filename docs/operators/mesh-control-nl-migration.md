@@ -6,6 +6,25 @@ operation is needed. Support75, full HA/application qualification, console/fleet
 are outside this task. The [operational report](../releases/2026-12-03-mesh-nl-control-migration.md)
 records actual effects; this manifest is not permission to skip its remaining acceptance gates.
 
+19:31 executable component: `python -m scripts.mesh_whole_state capture --plan /PRIVATE/plan.json
+--plan-sha256 PLAN_SHA --output /PRIVATE/NEW_CAPTURE`, then independently on the inactive target
+`python -m scripts.mesh_whole_state verify --plan /PRIVATE/plan.json --plan-sha256 PLAN_SHA
+--output /PRIVATE/DELIVERED_CAPTURE --capture-sha256 CAPTURE_SHA`. These are command templates,
+not a supplied/accepted production plan. Both require root and the exact source/contract pins.
+The operator manifest must bind the full nonoverlapping access/restricted/journals/exports roots,
+all SQLite schemas, and six exact operation/source/schema-bound proofs: HTTP, whole cohort,
+RU/NL1/NL2 register/prepare/reconcile receivers, and chat lease publisher. Each actual receiver
+retains its own baseline/paid-archive pin. Local HTTP retirement alone is insufficient.
+No producer for the full production closure proof is accepted yet: **do not synthesize CLOSED
+receipts or treat this component as successor admission**. Its result is always inactive, with a
+separate live old-owner-fence/admission gate required. It does not relax ordinary Gate.drain.
+Partial capture retains its intent/files and cannot be overwritten by repeat. Inspect that operation;
+do not replay opaque effects. A committed capture can be verified read-only by its exact hash.
+Expired attempts refuse instead of extending their deadline. Delivery must preserve all file AND
+directory modes/owners; default safe tar extraction can change directory modes and correctly refuses.
+The qualified fixture contains synthetic closure receipts; it proves copying/verification, not legacy
+receiver retirement, production activation or a general HA capture. Real scopes remain unclosed.
+
 17:57 correction: the local retirement candidate f350a870 also reconciles controller death between
 `pending-inventory.json` and `local-retired.json`. It compares the complete saved inventory with the
 current immutable history before emitting a terminal record; mismatch refuses, never overwrites.
