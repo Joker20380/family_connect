@@ -2,7 +2,7 @@
 
 ## Current engineering priority / Текущий critical path
 
-**3 December14:14UTC — selected task: move the single MESH control owner to existing NL1.**
+**3 December15:29UTC — selected task: move the single MESH control owner to existing NL1.**
 Owner explicitly authorizes preparation/qualification/production transfer; no repeat direction approval.
 Physical RU need not participate in NL renewal. Logical role `RU` may remain for history/compatibility.
 NL1 capacity/interpreter match and real both-NL read-only RPC/reconnect under strict sandbox PASS.
@@ -13,6 +13,11 @@ latest98 package/endpoint checks PASS after CI exposed user/system Linux closure
 Linux candidate47133133571 then refuses four unrefreshed source bindings; these alone are updated,
 with native/RNS references preserved and56 focused checks PASS. Platform build acceptance remains open.
 NL1 public IP TLS is issued and independently verified, not yet a permanent serving/renewal lifecycle.
+Actual pinned HTTP archive also passes synthetic-only HTTPS issuance/replay/refetch/restart on NL1
+under root/strict sandbox, with all temporary units/listeners/firewall rules removed. This is not a
+production-identity bootstrap, writer transfer or lost-handoff-response acceptance. Exact18-file renewal
+closure is staged independently under `mesh-control/nl-owner-20261203`, without authority/database/key,
+active units or scheduled authorization. Linux internal47135436355 SUCCESS on62ac68cd; other CI pending.
 **Single NEXT:** qualify the compatible NL1 issuance endpoint and single-writer transfer boundary.
 Dependencies: platform CI/signed compatible client packages; valid NL1 public TLS; whole shared registry
 and all actual writers; inactive isolated target runtime; persistent old timer/service/manual/boot fence;

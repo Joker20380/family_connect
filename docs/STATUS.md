@@ -1,5 +1,21 @@
 # Текущее состояние / Current state
 
+**3 December15:29UTC continuation — still RU-owned; NL1 inactive runtime and synthetic issuance qualified.**
+Independent15:21–15:23 reads preserve27500/18:38:07UTC, CLEANED all3/no owners, valid directories,
+advancing HTTP200 load and unchanged gateways. Latest15:22 invocation `e8cfc61a96224fcbb2b7f1df7bf3c74a`
+is NOOP, not renewal. OWNER1450 remains active until20:30UTC/21:30Brussels, Restart=no; it cannot yet
+be switched off. Next natural due remains17:08 open / estimated17:22 eligible poll, PENDING.
+NL1's root/strict sandbox passes public-TLS **synthetic-only** fresh issuance, used-proof refusal,
+certificate retention after application-side result discard and service restart; no gateway restart.
+Original test startup refusal and incorrect CN assertion remain separately retained. Temporary test
+units/listeners/firewall changes are removed; this does not qualify production handoff response loss.
+Exact18-file controller closure is independently verified in inactive `mesh-control/nl-owner-20261203`;
+no authority/registry/RPC private key or active units there, scheduled authorization=false. Old reverse
+candidate files were discovered at the parent path and preserved. Linux internal47135436355 SUCCESS
+on62ac68cd; Android/client and phase0 completion still pending at15:29. Public126/installed apps unchanged.
+**Single NEXT remains:** finish the full shared-state/writer-fence and compatible-client delivery boundary
+before one authorized production transfer. Neither the source candidate nor synthetic API is that transfer.
+
 **3 December14:54UTC — NL1 control preparation advances; production owner is still RU, NOT CUT OVER.**
 Real14:37 scheduled operation `scheduled-1796308645-9b87ed066fbc87b7` is COMMITTED/CLEANED all3,
 no owners, floor27500, leaf/CRL18:38:07UTC. Both fresh unchanged native probes pass directory/import/

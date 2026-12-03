@@ -1,0 +1,172 @@
+{
+  "active_owner": "RU",
+  "api": {
+    "archive": {
+      "gid": 0,
+      "mode": 384,
+      "path": "/var/lib/fc-mesh-control-api-20261203-1525/friends-http.pyz",
+      "sha256": "58c5fde9b91a8997a2ebe2c881c43d8032eb82899d1d3c510390dd61efdab627",
+      "uid": 0
+    },
+    "certificate_retained_after_new_challenge": true,
+    "certificate_retained_after_restart": true,
+    "cleanup": {
+      "at": 1796311172.7435966,
+      "firewall_restored": true,
+      "gateway_unchanged": true,
+      "listener_absent": true,
+      "own_unit_removed": true,
+      "pending_count": 0,
+      "synthetic_state_retained": true
+    },
+    "counts": {
+      "devices": 1,
+      "restricted_certificates": 1,
+      "restricted_grants": 1
+    },
+    "environment": {
+      "gid": 0,
+      "mode": 384,
+      "path": "/var/lib/fc-mesh-control-api-20261203-1525/synthetic-v3.env",
+      "sha256": "4637f1a86a776e27570998f39d5f5e993b6378fb4d1d16695ccdd862d6ae9966",
+      "uid": 0
+    },
+    "fixture": "SYNTHETIC_ONLY",
+    "initial_invocation": "17ee4add5da84c5faec3d418c03f36b0",
+    "interpreter": {
+      "gid": 0,
+      "mode": 493,
+      "path": "/usr/bin/python3.14",
+      "sha256": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41",
+      "uid": 0
+    },
+    "package_count": 26,
+    "production_fresh_issuance": false,
+    "requirements": {
+      "gid": 0,
+      "mode": 384,
+      "path": "/var/lib/fc-mesh-control-api-20261203-1525/requirements.lock",
+      "sha256": "3eee3cd6425ac51710316b9e9de9063b4a582f21af80679361f74ba92c520096",
+      "uid": 0
+    },
+    "restarted_invocation": "fbcc312b2f1b4140b6c782cd9e219a71",
+    "result_loss_scope": "Application discards received result; not ownership-transfer RPC response loss",
+    "unit": {
+      "gid": 0,
+      "mode": 420,
+      "path": "/run/systemd/system/fc-mesh-nl-api-synthetic-20261203-1525-v3.service",
+      "sha256": "81f41caad8ad2a26c0534aad72682a00a7209500db5d54c7678ce0d6d916fd81",
+      "uid": 0
+    },
+    "used_proof_status": 403,
+    "wrapper": {
+      "gid": 0,
+      "mode": 384,
+      "path": "/var/lib/fc-mesh-control-api-20261203-1525/synthetic-tls-wrapper-v3.py",
+      "sha256": "571225aa1389b744e070f2b67b6d0e7c6b68adaea52c3eaefa6f642c8e6816d8",
+      "uid": 0
+    }
+  },
+  "ci": {
+    "client_builds": {
+      "result": "IN_PROGRESS_AT_15_29_UTC",
+      "run_id": 47135436055
+    },
+    "focused_tests": {
+      "passed": 56
+    },
+    "linux_internal": {
+      "result": "SUCCESS",
+      "run_id": 47135436355
+    },
+    "phase0": {
+      "result": "IN_PROGRESS_AT_15_29_UTC",
+      "run_id": 47135436478
+    }
+  },
+  "controller_stage": {
+    "at": 1796311708.8068697,
+    "controller": {
+      "gid": 0,
+      "mode": 384,
+      "path": "/opt/apps/family_connect/mesh-control/nl-owner-20261203/runtime/e9fd31754bdf-inactive/controller-inactive.json",
+      "sha256": "02fe67be2cfd940b666d21cbbf209f66aca4633e30e0028b4c25ca82f9782128",
+      "uid": 0
+    },
+    "file_count": 18,
+    "gateway": "ActiveState=active\nInvocationID=3e3463732b4a4fd4a05be994e412515e\nMainPID=371485\nNRestarts=0\n",
+    "https_listener_absent": true,
+    "interpreter": {
+      "gid": 0,
+      "mode": 493,
+      "path": "/usr/bin/python3.14",
+      "sha256": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41",
+      "uid": 0
+    },
+    "manifest": {
+      "gid": 0,
+      "mode": 384,
+      "path": "/opt/apps/family_connect/mesh-control/nl-owner-20261203/runtime/e9fd31754bdf-inactive/stage-manifest.json",
+      "sha256": "1fb35cdfc75c0da87f2bdaafa6495b594212e8d922624a85fe8ae7214ce2957b",
+      "uid": 0
+    },
+    "no_authority_registry_or_key": true,
+    "node": {
+      "gid": 0,
+      "mode": 384,
+      "path": "/opt/apps/family_connect/mesh-control/nl-owner-20261203/runtime/e9fd31754bdf-inactive/node-inactive.json",
+      "sha256": "fc7bd13d5ee26d5005837ba8cd78f2499e08cba31348507fc6432810e1c2918b",
+      "uid": 0
+    },
+    "result": "INACTIVE_STAGE_BYTES_AND_GATEWAY_PRESERVATION_PASS",
+    "scheduled_disabled": true,
+    "source_sha256": "e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc",
+    "units_absent": true
+  },
+  "credential_expiry_utc": "2026-12-03T18:38:07Z",
+  "crl_floor": 27500,
+  "intended_owner": "NL1",
+  "latest_poll": {
+    "invocation": "e8cfc61a96224fcbb2b7f1df7bf3c74a",
+    "new_renewal": false,
+    "result": "NOOP"
+  },
+  "natural_renewal": {
+    "invocation": "d4a0a71036f040eabe4b87e721c0b6ce",
+    "no_current_owners": true,
+    "operation": "scheduled-1796308645-9b87ed066fbc87b7",
+    "participants": "CLEANED",
+    "result": "COMMITTED",
+    "topology": "RU-via-OWNER"
+  },
+  "observed_at_utc": "2026-12-03T15:19:30.685233+00:00",
+  "outstanding": [
+    "complete-shared-state-writer-cohort",
+    "persistent-old-writer-fence-and-forward-recovery",
+    "permanent-public-ingress-and-TLS-lifecycle",
+    "signed-compatible-client-installation",
+    "production-transfer",
+    "natural-NL-due-renewal-with-OWNER-off",
+    "production-fresh-issuance-and-both-native-traffic-paths"
+  ],
+  "owner_channel_expires_at_utc": "2026-12-03T20:30:00Z",
+  "owner_dependency": true,
+  "private_evidence": {
+    "NL1-api-runtime-stage.private.json": "9db636e92202ba24acc7b49bdc85e461a2c6c9f4319c1dc1442bc941b47da585",
+    "NL1-api-synthetic-v3-cleanup.private.json": "204b497a74589266db671a4c445c020dbdc9a8fc36b8887844726b87c6a29d30",
+    "NL1-api-synthetic-v3-restart.private.json": "d3cd95f08668aa4062931bba6d46d53aa20f7b99b84a5edacfebf876da23218c",
+    "NL1-api-synthetic-v3-start.private.json": "fc080a52f9b7e5c2660981f7c1439945acc0ef8aa54a196f9034947480a6bc25",
+    "NL1-inactive-controller-independent-readback.private.json": "6f07a53df637bebb3172f65a2e36a2ed02b1247a54352a83e0361011e1550e0e",
+    "OWNER-nl-api-synthetic-v3.private.json": "f690126401b687452f1999bbb0f983ea37acc0c24020779a8f764c49ece74eac",
+    "RU-due-1529-readback.private.json": "eaab106b6248fb80f2c038e092668e65bf0f833b56de13ef92e9c4824df64834"
+  },
+  "production_cutover": false,
+  "retained_refusals": [
+    "synthetic-start-client-connection-refused-before-bounded-listener-readiness",
+    "synthetic-v2-harness-expected-CN-instead-of-SERIAL_NUMBER",
+    "controller-create-only-existing-historical-reverse-root-refusal",
+    "empty-unit-list-readback-exit-1"
+  ],
+  "schema": "fc-mesh-nl-control-preparation-v2",
+  "source_checkpoint": "62ac68cdfccd508a369a9495b7ae22d4c88660bd"
+}

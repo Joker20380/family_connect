@@ -174,3 +174,59 @@ endpoint/packaging/owner/readiness tests PASS. An initial invocation selected a 
 and ran no tests; the corrected selection is the56-test result. No production service changes here.
 Published126 and client installation are unchanged; successful unrelated jobs do not satisfy signing,
 fresh NL issuance or the single-writer cutover gates.
+
+## 15:29 inactive runtime and bounded NL1 HTTPS qualification
+
+Linux internal candidate47135436355 on62ac68cdfccd508a369a9495b7ae22d4c88660bd is **SUCCESS**, including
+the real isolated packaging/privilege gates that previously refused the incomplete source closure.
+Client builds47135436055: Linux/Windows/Windows-compatibility SUCCESS; Android still running its real
+emulator lifecycle at15:29. Phase0 and Linux control remain in progress. No signed127/package install
+or publication is claimed; original126/catalog9 remain immutable and current for users.
+
+NL1 has an isolated root-private26-package Python3.14 environment at
+`/var/lib/fc-mesh-control-api-20261203-1525`, installed from the existing control/identity version locks
+and a resolved hash lock `3eee3cd6425ac51710316b9e9de9063b4a582f21af80679361f74ba92c520096`.
+Pip dependency check and the exact installed HTTP archive's isolated import PASS. The archive remains
+`58c5fde9b91a8997a2ebe2c881c43d8032eb82899d1d3c510390dd61efdab627`; no production state/key is copied.
+
+15:19 synthetic qualification uses this real archive, separate fixture issuer/identity/registry and
+the publicly trusted NL1 IP TLS certificate. Unit UID/GID0, ProtectSystem=strict, ProtectHome=yes,
+NoNewPrivileges=yes, explicit EnvironmentFile and only fixture-state/gate writable mappings;
+MemoryMax192MiB, CPU20%, RuntimeMax180s, stop15s. These are bounded **test** units, not an accepted
+permanent ingress or the load consumer's limits. Initial invocation
+`17ee4add5da84c5faec3d418c03f36b0` and restart `fbcc312b2f1b4140b6c782cd9e219a71` pass:
+HTTPS fresh challenge/issuance, delegated-signature/leaf/directory validation, used-proof403,
+fresh challenge after discarding the previous application result retains one certificate, and a
+service restart preserves that certificate and fixture identity/grant. Independent SQLite readback
+has1device/1grant/1certificate and no pending gate marker; peak26,038,272bytes. This does **not** simulate
+a lost SSH handoff reply after an ownership effect, nor accept fresh production-identity issuance.
+
+Original failures are retained: first client receives connection-refused after a fixed one-second
+startup wait; no certificate issued and no recorded server exit failure. A new fixture waits for the
+actual bounded listener. Its test then incorrectly expects identity in certificate CN; this service
+uses SERIAL_NUMBER. It issued one synthetic certificate before that harness assertion. A third fresh
+fixture corrects that assertion and passes. No production gateway is restarted to obtain the PASS.
+All own transient units/listeners and exact source-restricted8443 rules are removed; original firewall
+and production gateway invocation `3e3463732b4a4fd4a05be994e412515e`/NRestarts0 are independently retained.
+
+Controller staging initially refuses an existing `/opt/apps/family_connect/mesh-control`; inspection
+finds the historical reverse candidate, not an active relocated authority. Nothing there is erased or
+replayed. A separate `nl-owner-20261203/runtime/e9fd31754bdf-inactive` subtree now holds18 exact public
+source/API/anchor/host-pin files, logical-role-preserving drafts and no signer, registry or RPC private
+key. Import uses the actual renewal interpreter contract `-E -s -B`, not an invented isolated-script
+import policy. Independent readback validates delivered bytes/modes/UID/interpreter/drafts and the
+absence of active units, state roots and scheduling permission. Stage-manifest SHA256:
+`1fb35cdfc75c0da87f2bdaafa6495b594212e8d922624a85fe8ae7214ce2957b`.
+
+15:21–15:23 independent RU/NL1/NL2 observations still confirm27500,18:38:07UTC, COMMITTED/CLEANED
+`scheduled-1796308645-9b87ed066fbc87b7`, no owners, valid directories and three advancing HTTP200 load
+cycles.15:29 journal readback identifies15:22 invocation `e8cfc61a96224fcbb2b7f1df7bf3c74a` as **NOOP**,
+not another renewal. Current OWNER1450 is active, Restart=no, absolute expiry20:30UTC. Natural renewal
+on NL is not accepted; production control remains RU. The last full native tests are14:51/14:52 PASS,
+not replaced by this synthetic test. Historical NL1 HTTPS/NL2 EOF causes remain separate.
+
+Remaining transfer gate is still substantive: complete shared writer-cohort binding/persistent old
+fence, consistent whole-state transfer and fault-qualified forward recovery, permanent NL ingress/TLS
+lifecycle, and a signed/installed compatible client before fencing its old issuer. These have **not**
+been executed. No production authority transfer, automatic NL renewal or OWNER independence is claimed.
+[Additional sanitized qualification receipt](2026-12-03-mesh-nl-api-qualification.receipt.json).

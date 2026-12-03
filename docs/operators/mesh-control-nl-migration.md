@@ -6,14 +6,24 @@ operation is needed. Support75, full HA/application qualification, console/fleet
 are outside this task. The [operational report](../releases/2026-12-03-mesh-nl-control-migration.md)
 records actual effects; this manifest is not permission to skip its remaining acceptance gates.
 
+15:27 placement refinement: `/opt/apps/family_connect/mesh-control` already contains the preserved
+historical `server-control-552fbdfeb5ef` reverse-candidate files. The initial create-only staging guard
+refused before writing anything. Use the distinct root
+`/opt/apps/family_connect/mesh-control/nl-owner-20261203` for this new owner. Its18-file source-only
+`runtime/e9fd31754bdf-inactive` is independently verified; node/controller drafts point at that root's
+future `restricted`, `access` and `keys`, which **do not yet exist**. `approved_leaf_crl_schedule=false`,
+no units installed. The drafts are not the complete writer-cohort activation manifest.
+Public-TLS synthetic issuance qualification uses a separate root-private `/var/lib` fixture/runtime,
+not a production registry replica. Its transient TLS test wrapper is not a permanent public ingress.
+
 ## Placement and indivisible state
 
 | Logical component | Current physical owner | Intended owner/path | Constraint |
 |---|---|---|---|
-| Renewal role `RU`, coordinator and online issuer | RU185.251.89.19 | NL1 185.10.158.212, `/opt/apps/family_connect/mesh-control/restricted` | Preserve historical logical role; no network call to physical RU in renewal |
+| Renewal role `RU`, coordinator and online issuer | RU185.251.89.19 | NL1 185.10.158.212, `/opt/apps/family_connect/mesh-control/nl-owner-20261203/restricted` | Preserve historical logical role; no network call to physical RU in renewal |
 | NL1 gateway role `NL` | NL1 | Existing canonical profile/locator and unit name retained | Control role must not overwrite gateway identity/state; separately bind any `--chat-api-target` change |
 | NL2 gateway role `NL`/slot `NL2` | NL2 | Existing canonical profile/locator and unit name retained | Preserve slot, gateway ID, service UID and floors; explicitly relocate API target |
-| Authoritative Friends registry | RU `friends-access/access.db` | NL1 `/opt/apps/family_connect/mesh-control/access/access.db` | Transfer the whole consistent database, not the five-table renewal projection |
+| Authoritative Friends registry | RU `friends-access/access.db` | NL1 `/opt/apps/family_connect/mesh-control/nl-owner-20261203/access/access.db` | Transfer the whole consistent database, not the five-table renewal projection |
 | API/readiness/activation/subscription/revoke writers | RU HTTP archive and authorized maintenance entrypoints | One NL1 writer cohort, explicit relocated root/environment | No independently writable RU database after NL1 acceptance |
 | Source/runtime and operation history | RU pinned receiver/renewal packages and state | Dedicated NL1 versioned packages and control state | Preserve original transaction/terminal archives; new relocation ID, never replay a completed renewal |
 | Public issuance and load | RU HTTPS8443 | NL1 HTTPS8443, valid public IP certificate | Existing trust anchors/identities retained; no redirect or expired certificate acceptance |
