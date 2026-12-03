@@ -1,5 +1,48 @@
 # NL1 MESH control relocation — preparation checkpoint,3 December2026
 
+## 19:14UTC — finite continuity, signed127, bounded retirement windows
+
+New OWNER operation `fc-mesh-continuity-20261203-1855` stages exact source-bound root and lightweight
+adapters with expiry4December00:30UTC. Real renewal/root and directory sandbox RPC pass, load6/6
+samples pass with UID994/GID982, CPU5%, MemoryMax96MiB and6s per call. Between completed operations,
+only renewal/directory timers were held; exact prestate/effective units were verified, mappings moved,
+load's own service restarted, original timer policies restored. No authority/gateway/HTTP restart.
+New forward invocation ecf0d9b8cfa640cb862be2f9b2831be4 starts18:56:12UTC, RuntimeMax5h33m47s,
+Restart=no: planned stop00:29:59UTC. Its expiry does not move on transport loss. Only the exact old
+1450 unit and owned20:30 grants were retired after fresh automatic directories passed. First journal
+query selected a future window and was empty; preserved separately, not called a service failure.
+The subsequent query/readbacks and three load cycles pass. Laptop is still required; no autonomy.
+
+19:06–19:07 RU/NL1/NL2 remain CLEANED/unowned for scheduled-1796318552-83a4b72f9b4ad8b7,
+floor27501/leaf-CRL21:23:04UTC. Next natural due opens19:53:04; eligible poll about20:07 is PENDING.
+Native19:09 NL1 obtains/imports directory and Family auth; all4 end-site TLS handshakes verify but
+HTTPS assertions fail, DNS/egress are not reached/accepted. No gateway restart or timeout increase.
+Native19:10 NL2 independently passes directory/import/auth/HTTPS4/DNS3/expected egress. Original
+failures and previous full PASS are retained; management continuity does not resolve native EOF/HTTPS.
+
+Local retirement now persists `deadline.json`; recovery cannot silently allocate a new deadline.
+Every systemctl call uses remaining budget and is checked on return before terminal acceptance.
+An intent without accepted stop plus still-active unit refuses `STOP_DELIVERY_UNKNOWN_READBACK_REQUIRED`;
+it never reissues SIGTERM. A stopped independent readback within budget may complete the same operation.
+Expired attempts remain refused, with their fence/history intact; no late PASS by retrying with larger seconds.
+16 component tests pass. Small NL1 root/systemd qualification uses the actual58c5 archive and installed
+infinite-stop/mixed/no-SIGKILL lifecycle: controller death immediately after intent refuses until the
+fixture supervisor explicitly stops its own unit; late stopped readback refuses with no terminal receipt.
+37 original markers are hash-preserved; gateway invocation unchanged. Initial harness had a wrong literal
+marker expectation, retained as refusal; corrected harness compares actual prestate hashes. No production
+writer retirement, receiver closure, whole-state acceptance or activation is implied.
+
+Accepted Android artifact15759547892 from47165960770/a56 is downloaded and ZIP SHA256e9403f5c verified.
+Unsigned APK dba714c8,50462105bytes; signed **9f4a17f3a27b23eb8e004ef651b3557dc0c8666e62dc7db61e7ded692e90fecc**,
+50482592bytes, package com.familyconnect.app.friends/code127/ARM64/16KiB, payload unchanged. Certificate
+67a90d1bfcd5a2c0666f0cff1b0ac5e43aaa661ca1196f89e879aa39fe20848a matches published126.
+Signing uses the user-specified working vault, local entry selection/password and existing signing helper;
+historical126 receipt actually referenced a backup vault, which was **not substituted**. First selected
+attachment failed validation; its safe refusal remains, second exact selection passed. Secrets/entry/member
+metadata remain private. APK is local in `fc-mesh-transfer-20261203-1845`, not installed/publicly distributed.
+Do not uninstall/clear data/downgrade old clients. Production127 issuance follows real NL issuer activation;
+no old126/desktop endpoint shutdown is authorized by this signing result alone.
+
 ## 18:54UTC — explicit publication fixtures, accepted Android artifact
 
 Reproduced b6's six chat/notices failures locally:6 failed/48 passed/7 historical private-archive

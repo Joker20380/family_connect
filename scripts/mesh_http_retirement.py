@@ -58,15 +58,30 @@ def sync_directory(path):
         os.close(directory)
 
 
-def command(*args):
-    return subprocess.check_output(args, timeout=10, text=True, stderr=subprocess.PIPE)
+class Budget:
+    def __init__(self, expires_at):
+        self.expires_at = expires_at
+        self.monotonic_end = time.monotonic() + max(0, expires_at - time.time())
+
+    def remaining(self):
+        remaining = min(self.expires_at - time.time(), self.monotonic_end - time.monotonic())
+        require(remaining > 0, 'RETIREMENT_DEADLINE_EXCEEDED')
+        return remaining
 
 
-def observed(unit):
-    raw = command('/usr/bin/systemctl', 'show', '--all', unit, '-p', ','.join(PROPERTIES))
+def command(*args, budget=None):
+    timeout = min(10, budget.remaining()) if budget is not None else 10
+    result = subprocess.check_output(args, timeout=timeout, text=True, stderr=subprocess.PIPE)
+    if budget is not None:
+        budget.remaining()
+    return result
+
+
+def observed(unit, budget=None):
+    raw = command('/usr/bin/systemctl', 'show', '--all', unit, '-p', ','.join(PROPERTIES), budget=budget)
     value = dict(line.split('=', 1) for line in raw.splitlines())
     if 'EnvironmentFiles' not in value:
-        value['EnvironmentFiles'] = command('/usr/bin/systemctl', 'show', unit, '-p', 'EnvironmentFiles', '--value').strip()
+        value['EnvironmentFiles'] = command('/usr/bin/systemctl', 'show', unit, '-p', 'EnvironmentFiles', '--value', budget=budget).strip()
     require(set(value) == set(PROPERTIES), 'UNIT_PROPERTIES')
     value['ExecStart'] = value['ExecStart'].split(' ; start_time=')[0]
     return value
@@ -126,11 +141,31 @@ def retire(root, expected, seconds):
     plan = json.loads(raw)
     require(plan['activation_permitted'] is False, 'RETIREMENT_ONLY')
     terminal = root / 'local-retired.json'
+    deadline_path = root / 'deadline.json'
+    if not terminal.exists() and not deadline_path.exists():
+        save(deadline_path, dict(plan=expected, expires_at=time.time() + seconds))
+    if terminal.exists():
+        budget = Budget(time.time() + seconds)
+    else:
+        deadline = json.loads(read(deadline_path))
+        require(deadline['plan'] == expected, 'DEADLINE_OWNER')
+        budget = Budget(deadline['expires_at'])
+    try:
+        return retire_bounded(root, expected, plan, terminal, budget)
+    except (ValueError, subprocess.TimeoutExpired) as error:
+        save(root / ('refusal-' + str(time.time_ns()) + '.json'),
+             dict(plan=expected, cause=str(error) if isinstance(error, ValueError) else 'RETIREMENT_IO_TIMEOUT',
+                  stop_repeated=False, forced_kill=False, fence_retained=(root / 'unit-fence.json').exists()))
+        raise
+
+
+def retire_bounded(root, expected, plan, terminal, budget):
+    budget.remaining()
     marker = root / 'unit-fence.json'
     dropin = SYSTEMD_ROOT / (plan['unit'] + '.d') / ('99-mesh-retirement-' + root.name + '.conf')
     content = ('[Unit]\nConditionPathExists=!' + str(marker) + '\n').encode()
     if not marker.exists():
-        require(observed(plan['unit']) == plan['before'], 'UNIT_CHANGED_BEFORE_FENCE')
+        require(observed(plan['unit'], budget) == plan['before'], 'UNIT_CHANGED_BEFORE_FENCE')
         require(all(digest(read(path)) == checksum for path, checksum in plan['files'].items()), 'INSTALLED_BYTES_CHANGED')
         require(digest(read(plan['archive'])) == plan['archive_sha256'], 'ARCHIVE_CHANGED')
         save(marker, dict(plan=expected, boot_persistent=True, manual_python_fenced=False))
@@ -149,8 +184,9 @@ def retire(root, expected, seconds):
     require(all(digest(read(path)) == checksum for path, checksum in plan['files'].items()), 'INSTALLED_BYTES_CHANGED')
     require(digest(read(plan['archive'])) == plan['archive_sha256'], 'ARCHIVE_CHANGED')
     if not terminal.exists():
-        command('/usr/bin/systemctl', 'daemon-reload')
-    current = observed(plan['unit'])
+        command('/usr/bin/systemctl', 'daemon-reload', budget=budget)
+    current = observed(plan['unit'], budget)
+    budget.remaining()
     require(current['NeedDaemonReload'] == 'no' and str(dropin) in current['DropInPaths'].split(), 'FENCE_NOT_LOADED')
     require(set(current['DropInPaths'].split()) == set(plan['before']['DropInPaths'].split()) | {str(dropin)}, 'DROPIN_CHANGED')
     for field in set(PROPERTIES) - {'DropInPaths', 'NeedDaemonReload', 'MainPID', 'InvocationID',
@@ -162,6 +198,7 @@ def retire(root, expected, seconds):
         raw_history = read(root / 'pending-inventory.json')
         require(digest(raw_history) == result['pending_inventory_sha256'] and
                 pending_inventory(plan) == json.loads(raw_history), 'HISTORY_CHANGED_AFTER_RETIREMENT')
+        budget.remaining()
         return result
     intent = root / 'stop-intent.json'
     if not intent.exists():
@@ -171,11 +208,14 @@ def retire(root, expected, seconds):
         require(Path('/proc', current['MainPID'], 'stat').read_text().rsplit(')', 1)[1].split()[19] ==
                 plan['process_start'], 'PROCESS_REUSED')
         save(intent, dict(plan=expected, invocation=current['InvocationID'], pid=current['MainPID']))
-        command('/usr/bin/systemctl', 'stop', '--no-block', plan['unit'])
+        command('/usr/bin/systemctl', 'stop', '--no-block', plan['unit'], budget=budget)
         save(root / 'stop-accepted.json', dict(plan=expected))
-    deadline = time.monotonic() + seconds
+    elif not (root / 'stop-accepted.json').exists() and current['ActiveState'] == 'active':
+        raise ValueError('STOP_DELIVERY_UNKNOWN_READBACK_REQUIRED')
     while True:
-        current = observed(plan['unit'])
+        budget.remaining()
+        current = observed(plan['unit'], budget)
+        budget.remaining()
         if current['ActiveState'] == 'inactive' and current['MainPID'] == '0':
             local_stopped(plan, current)
             result = dict(plan=expected, result='LOCAL_RETIRED', activation_permitted=False,
@@ -188,14 +228,10 @@ def retire(root, expected, seconds):
                     'HISTORY_CHANGED_AFTER_RETIREMENT')
             result['pending_inventory_sha256'] = digest(read(root / 'pending-inventory.json'))
             result['pending_count'] = len(history)
+            budget.remaining()
             save(terminal, result)
             return result
-        if time.monotonic() >= deadline:
-            attempt = root / ('refusal-' + str(time.time_ns()) + '.json')
-            save(attempt, dict(plan=expected, cause='LOCAL_WORKLOAD_NOT_RETIRED', observed=current,
-                              stop_repeated=False, forced_kill=False, fence_retained=True))
-            raise ValueError('LOCAL_WORKLOAD_NOT_RETIRED')
-        time.sleep(.1)
+        time.sleep(min(.1, budget.remaining()))
 
 
 def main():

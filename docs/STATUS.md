@@ -1,5 +1,23 @@
 # Текущее состояние / Current state
 
+**3 December19:14UTC — bounded continuity and signed127; production writer still RU.**
+OWNER continuation is delivered/verified for renewal, directory-sync and load until **4December00:30UTC**
+(01:30Brussels), planned stop00:29:59, Restart=no, invocation ecf0d9b8cfa640cb862be2f9b2831be4.
+Only old1450 forwarding/exact owned20:30 grants were retired; original timer policies restored/no holds.
+Real root/directory sandboxes and load UID994/GID982/5%/96MiB/6s pass; fresh directory invocations and
+three load cycles advance.19:06–19:07 archives remain CLEANED/unowned/floor27501/expiry21:23:04UTC.
+Next natural due opens19:53:04/eligible poll about20:07; no new renewal acceptance or autonomy.
+19:09 NL1 directory/import/auth/TLS succeed but HTTPS0/4, DNS/egress unaccepted;19:10 NL2 full4/3/egress
+PASS. Preserve this independent native traffic failure; do not infer a transport fix or restart gateway.
+
+Android127/a56 is now **SIGNED_NOT_INSTALLED_OR_PUBLISHED**, SHA2569f4a17f3, same accepted126 signer,
+payload/package/ABI/16KiB alignment verified. Existing126/desktop endpoint and identities are unchanged.
+Local retirement now persists one absolute deadline, rejects late readbacks and distinguishes a saved
+stop intent from delivery.16 tests and two new actual root/systemd windows PASS; no SIGTERM replay or
+activation. A whole-state capture component is in development, not an accepted executable transfer.
+**One NEXT:** close actual legacy receiver/full-cohort retirement, then qualify whole-state handoff and
+successor admission. Signed rollout/permanent API ingress/fresh issuance remain cutover prerequisites.
+
 **3 December18:54UTC — six chat/notices fixture failures corrected; transfer remains gated.**
 Predecessor reproduces6 failures; explicit root/export fixtures and actual packaged CLI checks
 pass57 tests (7 private historical-archive skips). Negative chat reaches support publication before

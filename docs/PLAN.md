@@ -2,6 +2,14 @@
 
 ## Current engineering priority / Текущий critical path
 
+19:14 update: finite OWNER continuation is accepted until4December00:30UTC, stop00:29:59/Restart=no.
+All3 consumers retain real sandboxes/limits; timers restored/no holds, old own channel/grants retired.
+Signed127 exact a56 artifact is verified, not installed or published; current126/desktop remain on RU.
+16 scoped retirement tests and two root/systemd cases close stop-intent-before-send and late-readback
+windows without enabling activation. Whole-state capture is being implemented; full legacy receiver
+and actual writer-cohort closure remains the single NEXT before transfer/admission. NL1's19:09 native
+HTTPS refusal is separate; NL2's19:10 full traffic PASS does not repair it. No HA/support75 work.
+
 18:54 refinement: six b6 fixture failures are reproduced and corrected using exact root/export
 bindings, not permissive kwargs;57 selected tests PASS/7 private-archive skips, including actual
 packaged CLI effects. Runtime/package inputs are unchanged: reuse a56 native47165960913 and now

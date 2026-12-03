@@ -37,9 +37,9 @@ def completed(tmp_path, monkeypatch):
     dropin.parent.mkdir()
     dropin.write_text('[Unit]\nConditionPathExists=!' + str(root / 'unit-fence.json') + '\n')
     current = dict(before, MainPID='0', ActiveState='inactive', DropInPaths=str(dropin), NeedDaemonReload='no')
-    monkeypatch.setattr(retirement, 'observed', lambda unit: current.copy())
+    monkeypatch.setattr(retirement, 'observed', lambda unit, budget=None: current.copy())
     commands = []
-    monkeypatch.setattr(retirement, 'command', lambda *args: commands.append(args))
+    monkeypatch.setattr(retirement, 'command', lambda *args, budget=None: commands.append(args))
     retirement.save(root / 'pending-inventory.json', retirement.pending_inventory(plan))
     result = dict(activation_permitted=False, downstream_effects='NOT_ATTESTED', result='LOCAL_RETIRED',
                   pending_inventory_sha256=retirement.digest((root / 'pending-inventory.json').read_bytes()))
@@ -89,13 +89,71 @@ def test_unknown_stop_response_does_not_repeat_sigterm(completed, monkeypatch):
     (root / 'local-retired.json').unlink()
     retirement.save(root / 'stop-intent.json', dict(plan=pin, invocation='a' * 32))
     current.update(ActiveState='deactivating', MainPID='37')
-    moments = iter([0, 2])
-    monkeypatch.setattr(retirement.time, 'monotonic', lambda: next(moments))
-    with pytest.raises(ValueError, match='LOCAL_WORKLOAD_NOT_RETIRED'):
+    clock = [0.0]
+    monkeypatch.setattr(retirement.time, 'monotonic', lambda: clock[0])
+    monkeypatch.setattr(retirement.time, 'sleep', lambda delay: clock.__setitem__(0, clock[0] + 2))
+    with pytest.raises(ValueError, match='RETIREMENT_DEADLINE_EXCEEDED'):
         retirement.retire(root, pin, 1)
     assert commands == [('/usr/bin/systemctl', 'daemon-reload')]
     refusal = json.loads(next(root.glob('refusal-*.json')).read_text())
     assert not refusal['stop_repeated'] and not refusal['forced_kill'] and refusal['fence_retained']
+
+
+def test_stop_intent_without_delivery_is_not_completion_or_replayed(completed):
+    root, pin, plan, current, commands, result = completed
+    (root / 'local-retired.json').unlink()
+    retirement.save(root / 'stop-intent.json', dict(plan=pin, invocation='a' * 32))
+    current.update(ActiveState='active', MainPID='37')
+    with pytest.raises(ValueError, match='STOP_DELIVERY_UNKNOWN_READBACK_REQUIRED'):
+        retirement.retire(root, pin, 1)
+    assert commands == [('/usr/bin/systemctl', 'daemon-reload')]
+    assert not (root / 'local-retired.json').exists()
+    assert not (root / 'stop-accepted.json').exists()
+    refusal = json.loads(next(root.glob('refusal-*.json')).read_text())
+    assert refusal['cause'] == 'STOP_DELIVERY_UNKNOWN_READBACK_REQUIRED'
+    current.update(ActiveState='inactive', MainPID='0')
+    assert retirement.retire(root, pin, 1)['result'] == 'LOCAL_RETIRED'
+    assert all('stop' not in command for command in commands)
+
+
+def test_late_stopped_readback_cannot_publish_terminal_receipt(completed, monkeypatch):
+    root, pin, plan, current, commands, result = completed
+    (root / 'local-retired.json').unlink()
+    retirement.save(root / 'stop-intent.json', dict(plan=pin, invocation='a' * 32))
+    clock = [0.0]
+    monkeypatch.setattr(retirement.time, 'monotonic', lambda: clock[0])
+    def observe(unit, budget=None):
+        clock[0] += .6
+        return current.copy()
+    monkeypatch.setattr(retirement, 'observed', observe)
+    with pytest.raises(ValueError, match='RETIREMENT_DEADLINE_EXCEEDED'):
+        retirement.retire(root, pin, 1)
+    assert not (root / 'local-retired.json').exists()
+    assert commands == [('/usr/bin/systemctl', 'daemon-reload')]
+
+
+def test_controller_restart_does_not_extend_absolute_deadline(completed, monkeypatch):
+    root, pin, plan, current, commands, result = completed
+    (root / 'local-retired.json').unlink()
+    retirement.save(root / 'deadline.json', dict(plan=pin, expires_at=100))
+    monkeypatch.setattr(retirement.time, 'time', lambda: 101)
+    with pytest.raises(ValueError, match='RETIREMENT_DEADLINE_EXCEEDED'):
+        retirement.retire(root, pin, 120)
+    assert not commands and not (root / 'local-retired.json').exists()
+
+
+def test_command_uses_remaining_budget_and_rejects_late_return(monkeypatch):
+    clock = [10.0]
+    monkeypatch.setattr(retirement.time, 'time', lambda: clock[0])
+    monkeypatch.setattr(retirement.time, 'monotonic', lambda: clock[0])
+    budget = retirement.Budget(10.25)
+    def subprocess_call(args, *, timeout, text, stderr):
+        assert timeout == .25 and text and stderr == retirement.subprocess.PIPE
+        clock[0] = 10.3
+        return 'ActiveState=inactive\n'
+    monkeypatch.setattr(retirement.subprocess, 'check_output', subprocess_call)
+    with pytest.raises(ValueError, match='RETIREMENT_DEADLINE_EXCEEDED'):
+        retirement.command('/usr/bin/systemctl', 'show', budget=budget)
 
 
 def test_controller_loss_after_history_before_terminal_resumes_without_stop(completed):
