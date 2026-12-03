@@ -21,6 +21,15 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+23:37UTC: separate SSH/PAM wait-only profile and real small PAM fixture are implemented; no signals,
+shared-sshd stop, scope drop-ins or process migration. Its local QUIESCENT result explicitly excludes
+loaded forced-command configuration, alternate entrypoints and downstream effect acceptance; it cannot
+replace a full closure proof.118 root +26 context checks pass; exact successor CI pending.
+**One NEXT: complete actual loaded dispatch/static-path and chat/full-sender coverage and live closure
+producers, then capture/independent verify/continuous-fence admission.** Do not close production writers
+while dependencies are still being prepared. Keep RU/OWNER and the04:30UTC absolute authorization;
+there is no further extension permission. The01:23 opening/~01:37 due poll remains PENDING.
+
 23:08UTC: a4a4e6bf phase0/tests/failover, Linux and wire gates all SUCCESS. Complete non-doc
 Git-tree hashes prove reuse for the documentation-only successor. No new runtime/Android/native
 build is needed for these documentation changes. Full actual receiver/cohort closure remains NEXT,

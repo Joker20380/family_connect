@@ -1,5 +1,22 @@
 # Текущее состояние / Current state
 
+23:37UTC checkpoint: a separate **wait-only SSH/PAM session** retirement profile is implemented;
+the dedicated-service17585011 contract is unchanged. The small NL1 SSH/PAM fixture uses the actual
+pinned legacy receiver/archive: authenticated late exec is refused, already-loaded Python completes
+its admitted late write, a setsid child survives SSH-client exit, and a ready-before-work PID1 witness
+observes the separate job through terminal done. Replacement controller/repeat sends no signals or
+RPCs; three actual paid-archive cycles continue with synthetic engine commands. This is local
+SESSIONS_QUIESCENT, **not** a full receiver/cohort CLOSED proof or native-engine requalification.
+118 scoped root checks and26 host context checks pass; five new composition cases reject this partial
+receipt. Source-specific CI is pending; checkpoint16fb phase047224803005 is SUCCESS.
+Fresh23:23 production readback retains scheduled1796338366 COMMITTED/CLEANED/unowned all three,
+floor27503, leaf/CRL02:53:17UTC. Later23:07/23:22 polls are NOOP, not new renewals. Directories
+validate and both public load samples are fresh. OWNER2232 remains active, Restart=no, absolute
+stop04:29:59/grants04:30UTC4December; **no additional extension is authorized or installed**.
+One NEXT: complete loaded SSH-command/alternate-path, chat and sender-cohort coverage, generate real
+full closure proofs, then compose capture/verify/live-fence admission. Production remains RU;
+normal NL1 API and126/desktop rollout are also unaccepted. OWNER cannot be switched off.
+
 23:08UTC final composition CI: sourcea4a4e6bf phase047220397944 (tests and failover),
 Linux47220398020 and wire47220398257 all SUCCESS, first attempts. Runtime17585011 is unchanged;
 the documentation-only successor has identical complete non-doc Git-tree records, verified by hash.

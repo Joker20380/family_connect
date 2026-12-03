@@ -1,5 +1,57 @@
 # NL1 MESH control relocation — preparation checkpoint,3 December2026
 
+## 23:37UTC — separate SSH/PAM wait-only retirement candidate
+
+`scripts/mesh_ssh_retirement.py` adds a separate profile, not a relaxation of the dedicated-unit
+adapter. It binds root-owned canonical dispatch/admission files, exact restricted key line/fingerprint,
+the live PAM session/leader, trusted journal authentication PID/boot/executable/starttime, receiver
+argv/UID/GID, pidfds and the exact existing session cgroup inode. It waits for the entire bound scope,
+including setsid/orphan descendants; it never sends signals, stops a scope or moves processes.
+The deadline remains absolute across replacement controllers. A lost prepare rebinds still-live work;
+missing provenance after exit refuses. PID reuse, scope replacement/escape, foreign principal/member,
+changed fences and a readback after deadline refuse. Completed repeat does not recreate a removed lock.
+
+The new receipt is deliberately `fc-mesh-ssh-local-retirement-v1/SESSIONS_QUIESCENT`, with UNKNOWN
+history, downstream/full-launch coverage NOT_ATTESTED and activation=false. An Accepted publickey
+journal event proves authentication, **not the loaded forced command**. Current on-disk key bytes
+cannot fill that historical gap. Five additional whole-state composition cases reject this partial
+receipt for RU/NL1/NL2/chat/cohort; ordinary Gate.drain and opaque UNKNOWN markers stay unchanged.
+
+Fresh private observations use the existing read-only SSH/writer tools on all three nodes; unit
+snapshots are stable (RU33/NL111/NL25). Actual RU/NL1 processes include sshd-session/sshd-auth;
+NL2 uses sshd. Preauthentication occupies shared ssh.service, authenticated commands PAM scopes.
+No production path is declared fenced by that inventory. The actual NL1 chat forced command is still
+mailbox-pilot/accept_membership.py, not chat-sync.py. RU receiver/archive pins differ from NL pins.
+The first local OWNER query accidentally addressed the system manager: its inactive result is retained
+but is not the forwarding state. Correct user-manager readback confirms invocationc8e7d89dba904358991478fec4c5909a
+active/PID2205043/Restart=no. A comma-joined loginctl selector returned no properties; it is not session
+evidence. The new adapter uses show-session --all and validates the complete required property set.
+
+Small NL1 stand2358 passes real PAM + actual pinned legacy Python late write/replacement controller.
+Stand2359 refuses before witness readiness: its fixture unit name is outside the existing PID1 witness
+allowlist; original receipt remains (witness stderr was not retained). Corrected names use the existing
+fc-mesh-downstream namespace, not broader production permissions. Stands2360/2361 additionally prove
+SSH-client exit before setsid-child completion, PID1 terminal job plus independent synthetic effect file,
+unchanged repeat, preserved preauthenticated master and three paid-watch cycles.2361 binds source
+SHA256a9bbb870b3b2942809454ef6bec22ec98208d6af52469583def47512d2ee6826.
+Production gateway invocation remains unchanged; fixture cleanup reports no remaining owned processes.
+These are synthetic engine commands with real receiver/archive/PAM/PID1, not a replacement for the
+previous actual AWG/Xray dedicated-domain qualification or a full production closure proof.
+
+118 scoped root tests and26 host context tests pass. The first combined local Docker check also tried
+two Git-dependent context tests in the existing no-Git image; both refuse with FileNotFoundError:git.
+They pass in the actual host Git context; the image/toolchain was not changed. The new tests are explicitly
+assigned to the mandatory root CI partition, not silently skipped in the unprivileged partition.
+Checkpoint16fb phase047224803005 is SUCCESS; successor workflow outcomes remain PENDING.
+
+Production23:23 readback: scheduled-1796338366-124eb0a8963837fd remains COMMITTED and all three
+participant terminal archives verify CLEANED/unowned, floor27503, expiry4December02:53:17UTC.
+23:07 invocationa1d0eff314224586a3603a7b2e190037 and23:22 invocation9fa988ba683d4aa08ced0c010c83ae2f
+are NOOP. Current directories validate; both public load ages are below18s. No new traffic probe or
+normal API acceptance is inferred from this readback. OWNER stop04:29:59, grants04:30UTC are unchanged.
+Full installed launch closure/chat/cohort producers, normal ingress/client rollout and NL1 admission
+remain open. No authoritative state, signer, gateway identity or production receiver was changed.
+
 ## 23:08UTC — final applicable successor CI accepted
 
 Sourcea4a4e6bf801243286a13626ffac20ea4e29b35d3 completes phase047220397944 SUCCESS

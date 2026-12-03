@@ -1,5 +1,25 @@
 # MESH control relocation — NL1, not a second authority writer
 
+## SSH/PAM retirement profile — bounded local evidence only
+
+`python -m scripts.mesh_ssh_retirement prepare --root "$RETIREMENT" --plan "$PLAN"
+--plan-sha256 "$PLAN_SHA"`, followed by `retire` or read-only `observe` with the same root/hash,
+handles an explicit nonempty root register PAM session. Canonical JSON plan keys are validated by
+`load_plan`; its maximum window is600s and the deadline never moves on repeat. Bind the actual
+entrypoint plan/native/archive/interpreter, authorized-key bytes/line/fingerprint, journal file,
+sshd or sshd-session executable, manifest, session ID and exact live receiver lifetime. The profile
+does not discover arbitrary sessions and trust them automatically. It refuses own/shared/unattributed
+work and has **no termination mode**: unknown or hung work times out with CLOSED preserved.
+
+The canonical CLOSED dispatch is persistent; no transient PAM scope drop-in substitutes for it.
+No shared sshd/administrative session/OWNER route is stopped. An authenticated master whose future
+command is not proved canonical remains a separate unresolved launch path. Accepted-publickey logs
+do not attest loaded command options; an INFO-level historical session cannot gain that proof from
+today's authorized_keys. Whole-scope quiescence is still useful bounded local evidence, not a permit
+to activate NL1. Full closure must also bind static/manual/boot paths, all other masters/receivers,
+ready-before-work PID1 witnesses and independent engine readbacks. Seal witnesses only after their
+covered producers stop. Do not present synthetic engine fixture receipts as actual AWG/Xray outcomes.
+
 ## Current finite operational boundary
 
 Readback3December23:01UTC: production writer/signer is still RU. Natural renewal

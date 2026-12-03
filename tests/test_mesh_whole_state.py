@@ -136,6 +136,7 @@ def test_missing_or_wrong_closure_cannot_start_snapshot(prepared, change):
 @pytest.mark.parametrize('schema,result,source', [
     ('fc-mesh-legacy-local-retirement-v1', 'RETIRING', 'scripts/mesh_receiver_retirement.py'),
     ('fc-mesh-systemd-jobs-v1', 'OBSERVED_JOBS_DRAINED', 'scripts/mesh_receiver_jobs.py'),
+    ('fc-mesh-ssh-local-retirement-v1', 'SESSIONS_QUIESCENT', 'scripts/mesh_ssh_retirement.py'),
     ('fc-mesh-receiver-admission-v1', 'ADMISSION_CLOSED', 'control/capture_receiver.py'),
 ])
 def test_partial_runtime_receipts_never_authorize_whole_capture(prepared, role, schema, result, source):

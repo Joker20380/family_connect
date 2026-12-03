@@ -1,0 +1,279 @@
+"""Wait-only retirement of authenticated legacy PAM sessions; never whole-cohort admission."""
+import argparse
+import base64
+from contextlib import ExitStack
+import fcntl
+import json
+import os
+from pathlib import Path
+import re
+import select
+import shlex
+import time
+
+from control.capture_receiver import pinned
+from scripts.mesh_http_retirement import Budget, command, digest, read, require, save, sync_directory
+from scripts.mesh_receiver_retirement import admission_read, process_matches, process_read
+from scripts.mesh_whole_state import RECEIVERS
+
+CGROUP_ROOT = Path('/sys/fs/cgroup')
+PROC_ROOT = Path('/proc')
+SESSION_FIELDS = ('Id', 'Leader', 'Name', 'User', 'RemoteHost', 'Service', 'Scope', 'Remote')
+
+
+def session_read(session, budget):
+    raw = command('/usr/bin/loginctl', 'show-session', session, '--all', budget=budget)
+    values = dict(line.split('=', 1) for line in raw.splitlines())
+    require(all(name in values for name in SESSION_FIELDS), 'PAM_SESSION_PROPERTIES')
+    result = {name: values[name] for name in SESSION_FIELDS}
+    require(result['Id'] == session and result['Service'] == 'sshd' and result['Remote'] == 'yes'
+            and result['Scope'] == 'session-' + session + '.scope', 'NOT_SSH_PAM_SESSION')
+    return result
+
+
+def scope_read(session, budget):
+    group = '/user.slice/user-' + session['User'] + '.slice/' + session['Scope']
+    path = CGROUP_ROOT / group.lstrip('/')
+    if not path.exists():
+        budget.remaining()
+        return None
+    require(not path.is_symlink() and not list(path.glob('*/cgroup.procs')), 'UNEXPECTED_SESSION_SUBGROUP')
+    before = path.stat()
+    members = (path / 'cgroup.procs').read_text().split()
+    require(len(members) <= 64, 'PAM_SESSION_SIZE')
+    processes = []
+    for member in members:
+        budget.remaining()
+        try:
+            observed = process_read(int(member))
+        except (FileNotFoundError, ProcessLookupError):
+            continue
+        require(observed['cgroup'] == '0::' + group, 'PROCESS_LEFT_PAM_SCOPE')
+        processes.append(observed)
+    events = (path / 'cgroup.events').read_text()
+    after = path.stat()
+    require((before.st_dev, before.st_ino) == (after.st_dev, after.st_ino), 'PAM_SCOPE_REPLACED')
+    budget.remaining()
+    return dict(identity=[before.st_dev, before.st_ino], group=group, processes=processes,
+                empty='populated 0' in events and not processes)
+
+
+def key_read(binding, entry):
+    raw = read(binding['path'])
+    require(digest(raw) == binding['sha256'], 'AUTHORIZED_KEYS_CHANGED')
+    matches = [line for line in raw.decode().splitlines() if digest(line.encode()) == binding['line_sha256']]
+    require(len(matches) == 1, 'FORCED_KEY_LINE_MISSING')
+    line = matches[0]
+    match = re.fullmatch(r'(?:from="[0-9.]+",)?restrict,command="([^"\\]+)" ssh-ed25519 ([A-Za-z0-9+/=]+)(?: .*)?', line)
+    require(match is not None, 'EXPLICIT_RESTRICTED_ED25519_COMMAND_REQUIRED')
+    tokens = shlex.split(match[1])
+    require(len(tokens) == 3 and tokens[1:] == [entry['entrypoint'], 'register'] and
+            str(Path(tokens[0]).resolve(strict=True)) == entry['python']['path'], 'FORCED_COMMAND_BYPASS')
+    fingerprint = 'SHA256:' + base64.b64encode(bytes.fromhex(digest(base64.b64decode(match[2], validate=True)))).decode().rstrip('=')
+    require(fingerprint == binding['fingerprint'], 'FORCED_KEY_FINGERPRINT')
+    return dict(sha256=digest(raw), line_sha256=binding['line_sha256'], fingerprint=fingerprint)
+
+
+def authentication_read(plan, session, leader, budget):
+    journal = plan['journal']
+    require(re.fullmatch(r'/var/log/journal/[a-f0-9]{32}/system\.journal', journal), 'JOURNAL_SCOPE')
+    raw = command('/usr/bin/journalctl', '--file=' + journal, '--no-pager', '-o', 'json', '-n', '64',
+                  '_BOOT_ID=' + leader['boot'].replace('-', ''), '_PID=' + str(leader['pid']), budget=budget)
+    accepted = []
+    for line in raw.splitlines():
+        record = json.loads(line)
+        match = re.fullmatch(r'Accepted publickey for (\S+) from (\S+) port (\d+) ssh2: ED25519 (SHA256:[A-Za-z0-9+/]+)',
+                             record.get('MESSAGE', ''))
+        if match is None:
+            continue
+        require(record.get('_BOOT_ID') == leader['boot'].replace('-', '') and
+                record.get('_PID') == str(leader['pid']) and record.get('_EXE') == leader['executable'] and
+                record.get('_UID') == '0' and int(record['__MONOTONIC_TIMESTAMP']) >=
+                int(leader['start']) * 1000000 // os.sysconf('SC_CLK_TCK'), 'AUTHENTICATION_LIFETIME')
+        require(match[1] == session['Name'] == plan['principal'] and match[2] == session['RemoteHost'] and
+                match[4] == plan['authorized_key']['fingerprint'], 'FOREIGN_AUTHENTICATION')
+        accepted.append(dict(cursor=record['__CURSOR'], record_sha256=digest(line.encode()),
+                             peer=match[2], port=int(match[3]), fingerprint=match[4],
+                             loaded_forced_command='NOT_ATTESTED_BY_ACCEPTED_PUBLICKEY'))
+    require(len(accepted) == 1, 'UNIQUE_LIVE_AUTHENTICATION_REQUIRED')
+    return accepted[0]
+
+
+def load_plan(path, expected):
+    require(os.geteuid() == 0, 'ROOT_REQUIRED')
+    raw = read(path)
+    require(digest(raw) == expected, 'SSH_PLAN_PIN')
+    plan = json.loads(raw)
+    require(raw == json.dumps(plan, sort_keys=True, separators=(',', ':')).encode() + b'\n',
+            'CANONICAL_PLAN_REQUIRED')
+    require(set(plan) == {'schema', 'operation', 'participant', 'manifest_sha256', 'source_sha256',
+                         'entrypoint_plan', 'expires_at', 'principal', 'authorized_key', 'journal',
+                         'sshd', 'sessions'}, 'SSH_PLAN_FIELDS')
+    require(plan['schema'] == 'fc-mesh-ssh-retirement-plan-v1' and
+            re.fullmatch('[a-z0-9-]{8,100}', plan['operation']) and plan['participant'] in RECEIVERS and
+            re.fullmatch('[a-f0-9]{64}', plan['manifest_sha256']) and
+            plan['source_sha256'] == digest(Path(__file__).read_bytes()), 'SSH_PLAN_BINDING')
+    require(type(plan['expires_at']) is int and 0 < plan['expires_at'] - time.time() <= 600,
+            'SSH_ABSOLUTE_DEADLINE')
+    require(plan['principal'] == 'root' and isinstance(plan['sessions'], list) and
+            0 < len(plan['sessions']) <= 8 and all(re.fullmatch('[a-zA-Z0-9]{1,24}', value['session'])
+                for value in plan['sessions']) and len({value['session'] for value in plan['sessions']}) ==
+            len(plan['sessions']), 'EXPLICIT_ROOT_RECEIVER_SESSIONS_REQUIRED')
+    return plan
+
+
+def fences(plan):
+    admission = admission_read(plan)
+    entry = json.loads(read(plan['entrypoint_plan']['path']))
+    key = key_read(plan['authorized_key'], entry)
+    with ExitStack() as stack:
+        pinned(stack, plan['sshd']['path'], plan['sshd']['sha256'], 32 * 1024 * 1024)
+    return dict(admission=admission, key=key)
+
+
+def bind_session(plan, target, budget, stack):
+    session = session_read(target['session'], budget)
+    require(session['Name'] == plan['principal'] and session['User'] == '0', 'SESSION_PRINCIPAL')
+    scope = scope_read(session, budget)
+    require(scope is not None and not scope['empty'], 'NONEMPTY_LEGACY_SESSION_REQUIRED')
+    processes = {item['pid']: item for item in scope['processes']}
+    require(int(session['Leader']) in processes and target['receiver']['pid'] in processes and
+            os.getpid() not in processes, 'SESSION_LEADER_RECEIVER_OR_OWN_CONTROLLER')
+    leader = processes[int(session['Leader'])]
+    require(leader['executable'] == plan['sshd']['path'] and leader['uid'] == leader['gid'] == ['0'] * 4,
+            'SSH_LEADER_EXECUTABLE')
+    auth = authentication_read(plan, session, leader, budget)
+    receiver = processes[target['receiver']['pid']]
+    process_matches(receiver, target['receiver'])
+    entry = json.loads(read(plan['entrypoint_plan']['path']))
+    argv = (PROC_ROOT / str(receiver['pid']) / 'cmdline').read_bytes().rstrip(b'\0').decode().split('\0')
+    require(receiver['executable'] == entry['python']['path'] and receiver['uid'] == receiver['gid'] == ['0'] * 4 and
+            len(argv) == 3 and argv[1] in (entry['entrypoint'], entry['native']['path']) and
+            argv[2] == 'register' and str(Path(argv[0]).resolve()) == entry['python']['path'],
+            'EXACT_LEGACY_REGISTER_REQUIRED')
+    for observed in processes.values():
+        handle = os.pidfd_open(observed['pid'])
+        stack.callback(os.close, handle)
+        process_matches(process_read(observed['pid']), observed)
+        require(not select.select([handle], [], [], 0)[0], 'SESSION_CHANGED_DURING_BIND')
+        ancestor = observed
+        visited = set()
+        while ancestor['pid'] != leader['pid']:
+            require(ancestor['pid'] not in visited and ancestor['ppid'] in processes,
+                    'SHARED_OR_UNATTRIBUTED_PAM_SCOPE')
+            visited.add(ancestor['pid'])
+            ancestor = processes[ancestor['ppid']]
+    budget.remaining()
+    return dict(session=session, scope=scope, authentication=auth, receiver=receiver)
+
+
+def prepare(root, path, expected):
+    plan = load_plan(path, expected)
+    budget = Budget(plan['expires_at'])
+    binding = fences(plan)
+    if root.exists():
+        require(digest(read(root / 'plan.json')) == expected, 'SSH_PREPARE_REPEAT_PLAN')
+        if (root / 'prepared.json').exists():
+            previous = json.loads(read(root / 'prepared.json'))
+            require(previous['fences'] == binding, 'SSH_PREPARE_REPEAT_FENCES')
+            budget.remaining()
+            return previous
+    with ExitStack() as stack:
+        sessions = [bind_session(plan, target, budget, stack) for target in plan['sessions']]
+        require(fences(plan) == binding, 'SSH_FENCE_CHANGED_DURING_BIND')
+        budget.remaining()
+        require(root.is_absolute() and root == root.resolve(), 'SSH_OPERATION_PATH')
+        if not root.exists():
+            root.mkdir(mode=0o700)
+            sync_directory(root.parent)
+            save(root / 'plan.json', plan)
+        if not (root / 'controller.lock').exists():
+            save(root / 'controller.lock', dict(plan_sha256=expected))
+        result = dict(schema='fc-mesh-ssh-prepared-v1', operation=plan['operation'],
+                      boot=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+                      plan_sha256=expected, fences=binding, sessions=sessions,
+                      activation_permitted=False, signals_sent=False)
+        save(root / 'prepared.json', result)
+        budget.remaining()
+        return result
+
+
+def observe(root, expected):
+    plan = load_plan(root / 'plan.json', expected)
+    budget = Budget(plan['expires_at'])
+    prepared = json.loads(read(root / 'prepared.json'))
+    require(prepared['plan_sha256'] == expected and prepared['boot'] ==
+            Path('/proc/sys/kernel/random/boot_id').read_text().strip(), 'SSH_PREPARED_LIFETIME')
+    require(fences(plan) == prepared['fences'], 'SSH_PERSISTENT_FENCE_CHANGED')
+    remaining = []
+    for bound in prepared['sessions']:
+        scope = scope_read(bound['session'], budget)
+        if scope is not None:
+            require(scope['identity'] == bound['scope']['identity'], 'SSH_SCOPE_REPLACED')
+            remaining.extend(item['pid'] for item in scope['processes'])
+            require(scope['empty'] or bool(scope['processes']), 'SSH_UNCLASSIFIED_POPULATED_SCOPE')
+        for observed in bound['scope']['processes']:
+            try:
+                current = process_read(observed['pid'])
+            except (FileNotFoundError, ProcessLookupError):
+                continue
+            require(current['boot'] == observed['boot'] and current['start'] == observed['start'], 'SSH_PID_REUSED')
+            require(current['cgroup'] == observed['cgroup'], 'SSH_WORKLOAD_ESCAPED_SCOPE')
+            if current['state'] != 'Z':
+                remaining.append(current['pid'])
+    require(fences(plan) == prepared['fences'], 'SSH_FINAL_FENCE_CHANGED')
+    budget.remaining()
+    result = dict(schema='fc-mesh-ssh-local-retirement-v1', operation=plan['operation'],
+                  participant=plan['participant'], manifest_sha256=plan['manifest_sha256'],
+                  source_sha256=plan['source_sha256'], plan_sha256=expected,
+                  result='RETIRING' if remaining else 'SESSIONS_QUIESCENT',
+                  outstanding_pids=sorted(set(remaining)), downstream_effects='NOT_ATTESTED',
+                  historical_outcomes='UNKNOWN', full_launch_coverage='NOT_ATTESTED',
+                  activation_permitted=False, signals_sent=False, observed_at=time.time())
+    if (root / 'sessions-quiescent.json').exists():
+        require(not remaining, 'SSH_COMPLETED_SCOPE_REPOPULATED')
+    return result
+
+
+def retire(root, expected):
+    plan = load_plan(root / 'plan.json', expected)
+    budget = Budget(plan['expires_at'])
+    descriptor = os.open(root / 'controller.lock', os.O_RDWR | os.O_NOFOLLOW)
+    try:
+        fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if (root / 'sessions-quiescent.json').exists():
+            observe(root, expected)
+            budget.remaining()
+            return json.loads(read(root / 'sessions-quiescent.json'))
+        if not (root / 'wait-intent.json').exists():
+            save(root / 'wait-intent.json', dict(at=time.time(), plan_sha256=expected, mode='wait-only'))
+        while True:
+            result = observe(root, expected)
+            budget.remaining()
+            if result['result'] == 'SESSIONS_QUIESCENT':
+                save(root / 'sessions-quiescent.json', result)
+                budget.remaining()
+                return result
+            time.sleep(min(.05, budget.remaining()))
+    except Exception as error:
+        save(root / ('refusal-' + str(time.time_ns()) + '.json'), dict(result='REFUSED', reason=str(error),
+             activation_permitted=False, historical_outcomes='UNKNOWN', admission='REMAINS_CLOSED'))
+        raise
+    finally:
+        os.close(descriptor)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('action', choices=('prepare', 'retire', 'observe'))
+    parser.add_argument('--root', type=Path, required=True)
+    parser.add_argument('--plan', type=Path)
+    parser.add_argument('--plan-sha256', required=True)
+    args = parser.parse_args()
+    result = (prepare(args.root, args.plan, args.plan_sha256) if args.action == 'prepare' else
+              retire(args.root, args.plan_sha256) if args.action == 'retire' else observe(args.root, args.plan_sha256))
+    print(json.dumps(result, sort_keys=True))
+
+
+if __name__ == '__main__':
+    main()
