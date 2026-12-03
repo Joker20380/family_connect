@@ -9,7 +9,8 @@ NL1 capacity/interpreter match and real both-NL read-only RPC/reconnect under st
 The current writer is still RU; no transferred authority/database or production cutover exists yet.
 Source candidate moves Android127/desktop/relay API+load origin to NL1 with unchanged authentication;
 public126 and installed clients remain unchanged.98 focused/96 overlapping adjacent tests PASS;
-follow-up91 package/endpoint checks PASS after CI exposed a missing Linux endpoint dependency.
+latest98 package/endpoint checks PASS after CI exposed user/system Linux closure omissions.
+NL1 public IP TLS is issued and independently verified, not yet a permanent serving/renewal lifecycle.
 **Single NEXT:** qualify the compatible NL1 issuance endpoint and single-writer transfer boundary.
 Dependencies: platform CI/signed compatible client packages; valid NL1 public TLS; whole shared registry
 and all actual writers; inactive isolated target runtime; persistent old timer/service/manual/boot fence;
@@ -17,8 +18,12 @@ loss/response-loss/duplicate/stale-writer/floor tests; guarded production transf
 Completion: only NL1 coordinator/signer active; original gateway identities; OWNER off; fresh automatic
 directory/load; genuine scheduled COMMITTED/CLEANED renewal/no owners; existing-identity fresh bootstrap
 and both4HTTPS/3DNS/egress paths; control-service restart recovery. NOOP/manual/cache are not acceptance.
-Preserve current OWNER until replacement passes, and its finite16:45UTC permission (Restart=no).
-Current leaf/CRL15:52:40UTC, floor27499; next natural due around14:37 remains pending, not forced.
+Preserve current OWNER until replacement passes. Bounded continuation now ends20:30UTC (planned
+stop20:29:59, Restart=no), with original timers restored and no own holds. First load qualification's
+6s refusal is retained; observed6/6 samples pass unchanged UID994/GID982/5%/96MiB/6s limits.
+14:39 readback accepts real14:37 renewal via RU/OWNER: leaf/CRL18:38:07UTC, floor27500, CLEANED all3.
+Full unchanged native paths pass14:51/14:52; historical NL1 HTTPS/NL2 EOF remain separate. Next due
+opens17:08:07UTC, expected poll17:22; no future PASS or permanent continuity is claimed.
 [Manifest](operators/mesh-control-nl-migration.md) / [current report](releases/2026-12-03-mesh-nl-control-migration.md).
 Provider repair/extra relay is no longer the primary NEXT. Main, support75, HA/application, original
 failures/UNKNOWN and existing public artifacts remain preserved.

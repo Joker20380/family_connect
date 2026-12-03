@@ -35,6 +35,18 @@ by the moved HTTP archive (notices/diagnostics/technical metadata) require consi
 explicit preserved API boundary. Do not copy a running SQLite file or silently omit WAL/SHM state.
 No production authority/database copy has been activated on NL1 in the preparation checkpoint.
 
+The installed writer inventory additionally includes chat-sync and paid-reconcile timers/services,
+RU-local paid-watch, and a disabled legacy restricted-sync entrypoint pointing at a retired host.
+Never start that legacy entrypoint. Shared subscription/chat writers and local RU enforcement are not
+equivalent: preserve enforcement, relocate authoritative changes, and bind any residual RU read path
+explicitly. Current failed chat-sync/paid-reconcile states are retained, not repaired by this migration.
+The actual active HTTP archive is `friends-http.pyz` SHA256
+`58c5fde9b91a8997a2ebe2c881c43d8032eb82899d1d3c510390dd61efdab627`, with `friends_http.py` entry
+and a capture gate. Repository access-api.py alone does not establish its installed closure.
+
+NL1 public IP TLS material is now issued and independently verified; no permanent API listener or
+certificate-renewal timer is installed. Deploy the bound TLS lifecycle before using it as issuance.
+
 ## Compatibility prerequisite
 
 Public Android126 hardcodes RU HTTPS8443 in FriendsAccessAndroid and ServerLoad; its public build

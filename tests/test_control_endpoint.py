@@ -2,6 +2,8 @@ from pathlib import Path
 import base64
 import json
 import ssl
+import ast
+import importlib.util
 
 import httpx
 import pytest
@@ -14,6 +16,31 @@ def test_control_preview_includes_endpoint_dependency():
     from scripts.package_control import FILES
 
     assert 'provisioning/control_endpoint.py' in FILES
+
+
+def test_system_component_and_candidate_bind_endpoint_dependency():
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location('endpoint_mesh_installer', root / 'clients/linux/install-mesh-bundle.py')
+    installer = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(installer)
+    assert 'provisioning/control_endpoint.py' in installer.COMMON
+    assert 'lib/provisioning/control_endpoint.py' in installer.FILES
+    spec = importlib.util.spec_from_file_location('endpoint_candidate_runtime', root / 'packaging/linux/candidate_runtime.py')
+    candidate = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(candidate)
+    assert 'provisioning/control_endpoint.py' in candidate.REQUIRED
+
+
+def test_legacy_six_file_load_does_not_require_new_package():
+    root = Path(__file__).resolve().parents[1]
+    tree = ast.parse((root / 'clients/desktop/backend.py').read_text())
+    functions = [node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)
+                 and node.name in ('server_load', 'server_loads')]
+    assert len(functions) == 2
+    for function in functions:
+        assert not any(isinstance(node, (ast.Import, ast.ImportFrom)) for node in ast.walk(function))
+        assert control_endpoint.url('/status/server-load.json') in [
+            node.value for node in ast.walk(function) if isinstance(node, ast.Constant)]
 
 
 @pytest.mark.parametrize('path', [

@@ -19,7 +19,7 @@ CONFIG_DIRECTORIES = (Path('/etc/family-connect/awg'), Path('/etc/family-connect
 MODULES = ('backend.py', 'profile_config.py', 'system_runtime.py', 'chat_direct_host.py', 'mesh_chat_service.py', 'mesh_ipc.py', 'mesh_chat.py', 'mesh_chat_host.py', 'mesh_materials.py', 'mesh_network.py', 'mesh_intent.py', 'mesh_service.py', 'mesh_system.py', 'mesh_ownership.py',
            'auto_guard.py', 'auto_policy.py', 'auto_mesh.py', 'auto_configuration.py', 'auto_normal.py', 'auto_normal_worker.py',
            'auto_platform.py', 'auto_runtime.py', 'auto_ipc.py', 'auto_intent.py', 'auto_service.py', 'awg_lifecycle.py')
-COMMON = ('provisioning/__init__.py', 'provisioning/friends_catalog.py', 'provisioning/chat_bridge_protocol.py', 'clients/desktop/profile_config.py',
+COMMON = ('provisioning/__init__.py', 'provisioning/control_endpoint.py', 'provisioning/friends_catalog.py', 'provisioning/chat_bridge_protocol.py', 'clients/desktop/profile_config.py',
           'provisioning/chat_bridge.py', 'provisioning/chat_direct.py', 'provisioning/friends.py', 'provisioning/support.py',
           'device_identity/__init__.py', 'device_identity/device.py', 'device_identity/friends.py',
           'messenger/__init__.py', 'messenger/admission.py', 'messenger/codec.py')

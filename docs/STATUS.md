@@ -1,22 +1,34 @@
 # Текущее состояние / Current state
 
-**3 December14:14UTC — owner authorizes MESH control relocation; NL1 selected, NOT CUT OVER.**
-Fresh13:51 preflight: current RU operation COMMITTED/CLEANED all3, no owners, floor27499,
-leaf/CRL15:52:40UTC. OWNER remains active until16:45UTC (planned stop16:44:59, Restart=no).
+**3 December14:54UTC — NL1 control preparation advances; production owner is still RU, NOT CUT OVER.**
+Real14:37 scheduled operation `scheduled-1796308645-9b87ed066fbc87b7` is COMMITTED/CLEANED all3,
+no owners, floor27500, leaf/CRL18:38:07UTC. Both fresh unchanged native probes pass directory/import/
+authentication/4HTTPS/3DNS/NL-egress at14:51:11/14:52:10UTC, with three advancing public load samples.
+Explicit bounded OWNER continuation is installed until **20:30UTC (21:30Brussels)**; planned stop
+20:29:59, Restart=no, invocation `dd1f3382abb6400ca1b232fa9cf6d5ae`. All3 consumer bindings verified;
+original timers restored/no holds. Only the previous own forwarding/grants were retired. Laptop still
+required; transport loss is not automatically repaired. Next due opens17:08:07, expected poll17:22UTC.
 NL1 matches RU's exact Python3.14 interpreter and has scoped RAM/disk capacity. New NL1→both-NL
 restricted RPC qualification passes under actual root/strict sandbox/deadlines, including reconnect
 and wrong-source refusal; no mutation RPC or authority/database transfer. Temporary own grant restored.
 Android127/desktop/relay endpoint source candidate targets NL1; published126 and installed apps unchanged.
-98 focused and96 overlapping adjacent Python tests PASS; follow-up91 package/endpoint checks PASS.
-CI found and fixed an endpoint-module omission in both Linux package closures; platform signing/TLS/
-live issuance remain pending. Existing Android106 carrier-source drift is a separate retained CI refusal.
+98 focused and96 overlapping adjacent Python tests PASS; latest98 closure/endpoint checks PASS.
+Both user and privileged Linux closures now bind the new module. NL1 public IP TLS material is issued
+and independently verified; permanent API/TLS lifecycle, signing and fresh issuance remain pending.
+14:39 actual renewal is COMMITTED/CLEANED all3/no owners, floor27500, leaf/CRL18:38:07UTC, via RU/OWNER.
+Existing Android106 carrier-source drift is a separate retained CI refusal.
+Phase0 on370595ab completed FAILED: full-pytest receipt names the unchanged attribution-recorder test;
+failover build also failed. Do not claim whole-CI PASS or reopen unrelated accepted HA work.
 **One NEXT:** qualify NL1's compatible client-delivery and single-writer state-transfer boundary, then
 perform the authorized move. Current public APK pins RU; do not fence its only issuer before a tested
 compatible update/path exists. Whole shared registry/writers, not just renewal's five-table projection,
-must move consistently. Current control remains RU/OWNER; natural due14:37 is still pending.
+must move consistently. Current control remains RU/OWNER; natural due14:37 is accepted only there.
 [Current report](releases/2026-12-03-mesh-nl-control-migration.md) and
 [migration manifest](operators/mesh-control-nl-migration.md). This replaces the provider-network repair
 NEXT. Main/support75 and queued HA/application remain unchanged; no new VPS or old network reprobe.
+Git metadata volume reached ENOSPC. Source/data/evidence are preserved; no disk cleanup authorized or
+performed. The checkpoint procedure retains public Git objects separately if normal ref writes fail;
+verify remote SHA and reconcile local metadata after space is available, without reset/clean.
 
 ### Prior12:39UTC provider-access checkpoint — superseded direction, retained evidence
 

@@ -80,3 +80,82 @@ and reference manifests are unchanged by this endpoint change. That refusal is p
 by modifying accepted hashes. Platform build/release gates remain pending; nothing is signed/published.
 The legacy readiness installer accepts a three-file closure and is not applicable unchanged to the
 new endpoint-dependent relay. Any new server package must explicitly include that dependency.
+
+## TLS and second packaging boundary
+
+NL1's installed distro Certbot4 is too old for IP certificates. A separate root-private Certbot5.4
+environment was staged under `/var/lib/fc-mesh-control-tls-20261203`, using a hash-locked dependency
+resolution (`4b2d28d66669c0332bfebc44378339543e80578c8ed1b00d34dfe501d20f9801`). No global package,
+Docker, gateway service, MESH key or registry change. First ACME staging invocation
+`5567cdaf7b4b489e8dd0174ebd5e3825` fails connect; independent listener/curl/nft readback identifies
+the specific local ingress policy lacking TCP80. This is **not** the cause of the historical RU↔NL loss.
+
+With an exact temporary eth0→NL1:80 rule, new staging invocation
+`433a26fc9822474da5c85345f5f15db6` succeeds. Production ACME invocation
+`a2667802e7994e6885bcb226f24704ad` issues an IP-SAN certificate, valid through
+**10December2026 05:35:56UTC**. Independent default-trust HTTPS8443 nonce verification passes;
+certificate SHA256 `c27a9f225100c43ae5aa258b23a7ffa15a36df9eb0bc42e4dc2a6883437cbe3f`.
+Only the verifier's OWNER source was allowed on8443. All own probe services/listeners/rules are retired
+and exact firewall prestate restored. This is staged TLS material, **not an active API or an installed
+TLS renewal service**. Those lifecycle/binding gates remain before production use.
+
+CI47126627401 Linux voice PASS after the first closure fix.47126627387 exposes the separate privileged
+system-component closure, which also imports chat_direct. Its installer inventory now includes the
+endpoint module; the internal candidate requires it. Legacy six-file load stays self-contained, with
+an origin-equality test rather than a new missing-package dependency.98 focused closure/endpoint/
+owner/readiness/vector/CI checks PASS. Android source inputs remain unchanged since4b306f45; cancelled
+builds are not acceptance. Release/signing/installation and fresh client issuance remain pending.
+
+14:39 independent reads confirm the next real scheduled operation
+`scheduled-1796308645-9b87ed066fbc87b7`, invocation `d4a0a71036f040eabe4b87e721c0b6ce`,
+COMMITTED/CLEANED all3/no owners, floor27500, leaf/CRL **18:38:07UTC**. This still uses RU/OWNER,
+not the proposed NL control role. The preceding14:22 NOOP remains distinct.
+
+## Explicit finite continuity and final operational acceptance
+
+The move cannot yet replace the only compatible issuer: client signing/delivery, full shared-state
+writer fencing and fault-qualified transfer remain open. To avoid the known16:45 channel deadline,
+the accepted unchanged OWNER adapters were source-bound into a new **20:30UTC** continuation, with
+new exact grant lines and sockets. No cadence, TTL, clocks, authentication, runtime limits or automatic
+renewal policy changed. This is continuity, **not NL autonomy**. New OWNER invocation
+`dd1f3382abb6400ca1b232fa9cf6d5ae`, PID1645957, started14:41:04UTC, RuntimeMax5h48m55s,
+planned stop20:29:59UTC, Restart=no. Loss requires guarded repair; no RPC replay/reconnect daemon.
+
+First load qualification hits its original6s deadline, retained with original output. Existing live
+load was still fresh; added bounded deadline/exit observation then measures six authenticated reads
+at4.49–5.29s, unchanged UID994/GID982, CPU5%, MemoryMax96MiB,6s deadline. No claim that the first
+timeout's root cause was identified. Root and directory contexts pass; before transition current
+oneshots finish and no ownership is present. Exact drop-ins, dependencies, UID/resource and mounted
+sockets are independently checked. Original timer policies are restored, all own holds removed.
+
+Only the old1045 forwarding unit and exact owned16:45 grant lines are retired. Its first retirement
+guard refused changed dynamic ExecStart telemetry; same InvocationID/MainPID, actual `/proc` argv,
+executable and lifetime/policy were independently reconciled before retirement. No guessed PID stop.
+New directory invocations advance;14:52 invocation `8c64ce52ef9c4a52bd9f685ae7bccc9d` is successful
+**NOOP**, not a second renewal. The14:37 real renewal used the old OWNER topology;20:30 continuation
+has not itself reached a natural due yet. Next due opens17:08:07UTC, eligible poll expected17:22.
+
+Fresh existing-probe-identity issuance still uses RU HTTPS, then native directory import and normal
+MESH, not the management tunnel: **NL1 14:51:11UTC / NL2 14:52:10UTC**, both authentication PASS,
+HTTPS4/4, DNS3/3, expected egress. Three independent HTTP200 public-load samples advance for both.
+These are real current user paths, **not a fresh NL-issued bootstrap**. Historical intermittent NL1
+HTTPS and NL2 EOF remain unresolved separately. No production control cutover or new-writer recovery
+acceptance is claimed. [Sanitized receipt](2026-12-03-mesh-nl-control-migration.receipt.json).
+
+Private continuation evidence: `/home/joker/.local/state/fc-mesh-continuity-20261203-1450`.
+Initial native harness imports failed before any probe effect; corrected locked Python/import path
+uses the original pinned native probes. No credentials/identities/failed receipts are overwritten.
+
+## CI and local checkpoint boundary
+
+Phase0 47126626935 on370595ab is FAILED, not reused as PASS. Its full-pytest artifact15735078893
+identifies `tests/test_ru_attribution_recorder.py::test_real_burst_eviction_and_tracer_error_visible`;
+root, snapshot314 and native314 contexts pass. The failover image gate also fails its full suite.
+Those unchanged recorder/failover inputs are retained separately; the changed packaging failures
+are addressed locally, with98 focused checks passing. Android build/release acceptance remains pending.
+
+The Git metadata filesystem `/mnt/data` reached ENOSPC during checkpoint. Only this worktree's
+backed-up index was converted with Git's supported v4 format; no data/evidence/backing cleanup.
+If the final fast-forward is pushed using preserved alternate Git objects, ordinary local HEAD/ref
+updates still need free space and explicit readback reconciliation. Keep the saved object store and
+index under the private migration evidence root; never reset/clean or force-push to hide divergence.

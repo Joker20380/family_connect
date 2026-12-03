@@ -15,7 +15,7 @@ REQUIRED = {'launcher.py', 'candidate_setup.py', 'candidate_runtime.py', 'embedd
             'clients/desktop/chat_ui.py', 'clients/desktop/chat_notifications.py', 'clients/desktop/chat_voice.py',
             'clients/desktop/friends_ui.py', 'clients/desktop/updates.py', 'clients/desktop/update.pub',
             'provisioning/chat_client.py', 'provisioning/chat_rpc.py', 'provisioning/chat_owner.py',
-            'provisioning/chat_bridge.py', 'provisioning/chat_direct.py', 'provisioning/chat_events.py',
+            'provisioning/chat_bridge.py', 'provisioning/chat_direct.py', 'provisioning/chat_events.py', 'provisioning/control_endpoint.py',
             'device_identity/device.py', 'messenger/store.py', 'python-runtime.json', 'remove_user_service.py',
             'integration/family-connect-chat.service', 'integration/com.familyconnect.Chat1.service',
             'integration/AppRun', 'integration/postinst', 'integration/prerm'}
