@@ -1,0 +1,120 @@
+{
+  "activation_permitted": false,
+  "authority_location": "RU",
+  "client_ci": {
+    "android_job": 144466124032,
+    "result": "IN_PROGRESS",
+    "run": 47165960770,
+    "source": "a56e7929e42f6f432120b21ac6c86115547ac3cd"
+  },
+  "component_tests": {
+    "predecessor_failed": 2,
+    "successor_passed": 12
+  },
+  "full_writer_cohort": "NOT_ATTESTED",
+  "independent": {
+    "at": 1796320546.9795153,
+    "history_count": 38,
+    "history_unchanged": true,
+    "local_workload_empty": true,
+    "production_changed": false,
+    "source": {
+      "gid": 0,
+      "mode": 384,
+      "path": "/var/lib/fc-mesh-http-retirement-20261203-1757/retire.py",
+      "sha256": "f350a8705d50bf778b8e7150ab88b8b8f4b29d215d6f30c214a443eb59893ad7",
+      "uid": 0
+    },
+    "terminal": {
+      "activation_permitted": false,
+      "downstream_effects": "NOT_ATTESTED",
+      "historical_pending": "PRESERVED_NOT_SETTLED",
+      "pending_count": 38,
+      "pending_inventory_sha256": "d57ef862e3ce4195509a74ba3ef1f3c88917f0b473256c8e7bcc27ec6dc23c72",
+      "plan": "6515ae344895267299357acf328e398470ff4502bd65b602f4d1a2bf88b9fc85",
+      "result": "LOCAL_RETIRED",
+      "unit_fence_persistent": true,
+      "whole_writer_cohort": "NOT_ATTESTED"
+    },
+    "unit": "ActiveState=inactive\nNeedDaemonReload=no\nConditionResult=no\nInvocationID=\nTimeoutStopUSec=infinity\nMainPID=0\nKillMode=mixed\nSendSIGKILL=no\n"
+  },
+  "native_ci": {
+    "jobs": [
+      144466002598,
+      144466003255,
+      144466003245
+    ],
+    "result": "SUCCESS",
+    "run": 47165960913,
+    "source": "a56e7929e42f6f432120b21ac6c86115547ac3cd"
+  },
+  "operational_readbacks": {
+    "NL1-final-observation.private.json": "ffc7ad44e840627741803f99961d0541913143b7b45caa93080630df105a9b5b",
+    "NL2-final-observation.private.json": "112b98c0d8f8a55d2f6a3aca4d68f86891cb5bf21828f18fbcf9c348789cac09",
+    "RU-final-observation.private.json": "4d8cec8934a09980dd5d7abde085184d1a0535cfbb9acb99a725afc29e9030d4",
+    "public-load-cycle-0.private.json": "dc02d0a628b84e071c38073c2ec0db6eaea966ac28d9cf69c89fb6488ed93eca",
+    "public-load-cycle-1.private.json": "0f466062ffd4804d77ea29729170a41402eddb79564a81099f12c1543b93b900",
+    "public-load-cycle-2.private.json": "c0a69552295a8799f78cf47f01dbfefeb8d543913b08524c2a0a463dbbb6eab6"
+  },
+  "owner_forwarding": {
+    "absolute_expiry": "2026-12-03T20:30:00Z",
+    "active": true,
+    "can_turn_off": false,
+    "restart": "no"
+  },
+  "private_evidence_hashes": {
+    "NL1-retirement-history-independent.private.json": "6e36144735d8214afc94ded769be09139960560fc1a784d53ed4afb6fd02034d",
+    "NL1-retirement-history-v5.private.json": "6bab1babbd37118a2ed5a6f2b74afb59355bac5ee2934c4fb05aa79387f594d0",
+    "retirement-history-predecessor.log": "69488db59a02b4c66c295472d913c140c328cd1d32aad09f7a14086d4d33f119",
+    "retirement-history-successor.log": "3124d6df0c747c9c4523685d93a8d241d5d133598f93c84f9f86185b4a6eb2b7"
+  },
+  "production_cutover": false,
+  "qualification": {
+    "at": 1796320483.091053,
+    "capacity_mem_available_kib": 1222700,
+    "gateway_unchanged": true,
+    "production_changed": false,
+    "results": [
+      {
+        "case": "history-loss",
+        "elapsed": null,
+        "history_unchanged": true,
+        "plan": "6515ae344895267299357acf328e398470ff4502bd65b602f4d1a2bf88b9fc85",
+        "restart_refused": true,
+        "result": {
+          "activation_permitted": false,
+          "downstream_effects": "NOT_ATTESTED",
+          "historical_pending": "PRESERVED_NOT_SETTLED",
+          "pending_count": 38,
+          "pending_inventory_sha256": "d57ef862e3ce4195509a74ba3ef1f3c88917f0b473256c8e7bcc27ec6dc23c72",
+          "plan": "6515ae344895267299357acf328e398470ff4502bd65b602f4d1a2bf88b9fc85",
+          "result": "LOCAL_RETIRED",
+          "unit_fence_persistent": true,
+          "whole_writer_cohort": "NOT_ATTESTED"
+        },
+        "unit": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/fc-mesh-http-retirement-history-loss-v5-20261203.service",
+          "sha256": "5569e91c5d009a7822f5b5ff4842e6eb3954563e901b3ae4f9cfcb0a71f5212c",
+          "uid": 0
+        }
+      }
+    ],
+    "source": {
+      "gid": 0,
+      "mode": 384,
+      "path": "/var/lib/fc-mesh-http-retirement-20261203-1757/retire.py",
+      "sha256": "f350a8705d50bf778b8e7150ab88b8b8f4b29d215d6f30c214a443eb59893ad7",
+      "uid": 0
+    },
+    "units_left_inactive_fenced": true
+  },
+  "remote_effects": "NOT_ATTESTED",
+  "schema": "fc-mesh-local-retirement-history-recovery-v1",
+  "source": {
+    "scripts/mesh_http_retirement.py": "f350a8705d50bf778b8e7150ab88b8b8f4b29d215d6f30c214a443eb59893ad7",
+    "tests/test_mesh_http_retirement.py": "7ed5ff52525e60fa468c602ffb6727bca10b5819f376936a78e8776984659b21"
+  },
+  "source_base": "a56e7929e42f6f432120b21ac6c86115547ac3cd"
+}

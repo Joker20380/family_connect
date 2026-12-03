@@ -1,5 +1,20 @@
 # Текущее состояние / Current state
 
+**3 December17:57UTC — controller-loss recovery corrected; production control remains RU.**
+Local retirement now resumes the exact persisted uncertainty inventory if the controller dies before
+the terminal receipt. Changed history refuses without overwrite; no repeated stop or activation.
+Predecessor reproduction:2 failures; successor:12 tests PASS and independent NL1 root/systemd PASS
+with the exact infinite-stop/mixed/no-SIGKILL legacy lifecycle and38 retained UNKNOWN markers.
+This does not close whole-writer/manual-entrypoint or accepted remote-register retirement.
+Native a56e7929 CI47165960913 is SUCCESS on Linux/kernel/lifetime and Windows protocol; unchanged
+native inputs can reuse that acceptance. Android47165960770 and phase047165960843 remain running,
+not relabeled PASS. No signed127, desktop rollout or production writer transfer.
+17:55–17:57 independent readbacks remain CLEANED/no owners/floor27501/expiry21:23:04UTC;
+directories validate and three public load cycles advance. Latest complete traffic tests remain
+17:26/17:27 PASS, not fresh127 issuance. OWNER is active with unchanged20:30UTC absolute expiry,
+Restart=no. **Do not turn OWNER off.** One NEXT remains full-cohort/remote-effect retirement and
+consistent whole-state handoff, subject to signed compatible client delivery; main/support75 preserved.
+
 **3 December17:43UTC — user access preserved; native candidate qualified; transfer still NOT executed.**
 Real scheduled17:22 invocation8c1e27d0 / operation scheduled-1796318552-83a4b72f9b4ad8b7 is
 COMMITTED and independently CLEANED on RU/NL1/NL2, no owners. Leaf/CRL now21:23:04UTC, floor27501.

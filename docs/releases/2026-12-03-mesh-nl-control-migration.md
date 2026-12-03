@@ -5,6 +5,44 @@ existing NL, not a new VPS or another unchanged RU↔NL network experiment. Star
 `5b16033347c30568821ac200dc1adc6d3cf0f5f5`; main and support75 remain untouched.
 [Migration/state/writer manifest](../operators/mesh-control-nl-migration.md).
 
+##17:57 local retirement history recovery and exact native CI
+
+New [history-loss receipt](2026-12-03-mesh-retirement-history.receipt.json) preserves the prior
+local-retirement receipt unchanged. A deterministic reproduction shows that controller loss after
+persisting `pending-inventory.json` but before the terminal receipt raises `FileExistsError` on the
+next controller. Both new regression tests fail on the predecessor. Successor f350a870 reads and
+compares the already captured inventory instead of creating it again; different history is a refusal,
+not an overwrite or a reason to clear opaque markers.12 component tests PASS.
+
+Separate NL1 root fixture `/var/lib/fc-mesh-http-retirement-20261203-1757` binds installed HTTP
+archive58c5 with `TimeoutStopSec=infinity`, `KillMode=mixed`, `SendSIGKILL=no`. Only the test
+controller receives SIGTERM after durable history capture; the writer follows its original lifecycle.
+A new controller finishes and repeats with the same stop intent/history,37 historical and one newly
+disconnected UNKNOWN. Independent readback confirms source f350a870,38 exact marker hashes,
+inactive/empty workload, persistent restart refusal and `activation_permitted=false`. Original
+refusals and v4 evidence remain; production gateway invocation and production state are unchanged.
+This is not full writer retirement: all manual/boot entrypoints and admitted remote register effects
+still need independently accepted closure before a consistent full27-table/related-store transfer.
+
+Exact native source a56e7929 CI47165960913 completed SUCCESS: Windows protocol144466002598,
+Linux protocol144466003255 and isolated Linux144466003245, including kernel/DIRECT and real
+service-lifetime tests. No unchanged retry was submitted. Android47165960770/job144466124032
+and phase047165960843 (tests144466001973/failover144466001436) are still in progress at17:57.
+This retirement-only change leaves native closure/package/client workflow inputs unchanged; preserve
+that ongoing client run. Previous0a52 Android SUCCESS does not substitute for changed native inputs.
+
+Read-only production observation17:55–17:57 independently confirms all3 CLEANED/no owners,
+current directories, floor27501 and leaf/CRL expiry21:23:04UTC. Three public HTTP200 load samples
+advance; final NL1/NL2 ages17/14seconds. Full native traffic acceptance remains the separate
+17:26/17:27 observation. OWNER forwarding is active at its original invocation, Restart=no,
+absolute stop20:29:59UTC/grants20:30UTC. No timer hold, lease extension, receiver grant change,
+new authority writer, signed release or old API shutdown occurred. Next due remains PENDING.
+
+Local/remote a56e7929 were independently matched before this correction; main remains da94566a.
+Common Git has20MiB free with387KiB worktree index (separate build tmpfs was removed); root has208MiB.
+This is sufficient for the small source checkpoint, not a local APK/VM build reservation.
+Alternate objects, saved indexes, private source packages and original failures remain preserved.
+
 ##17:43 exact native successor and preserved production availability
 
 [Renewal receipt](2026-12-03-mesh-renewal-1723.receipt.json) links invocation

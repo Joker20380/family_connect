@@ -6,6 +6,14 @@ operation is needed. Support75, full HA/application qualification, console/fleet
 are outside this task. The [operational report](../releases/2026-12-03-mesh-nl-control-migration.md)
 records actual effects; this manifest is not permission to skip its remaining acceptance gates.
 
+17:57 correction: the local retirement candidate f350a870 also reconciles controller death between
+`pending-inventory.json` and `local-retired.json`. It compares the complete saved inventory with the
+current immutable history before emitting a terminal record; mismatch refuses, never overwrites.
+Its terminal record still denies activation and does not attest the whole writer cohort/remote effects.
+The exact a56e7929 native CI is now accepted; release Android and phase0 checks are separate pending
+gates. Signing requires the operator-selected existing vault path/entry and local unlock; no credentials
+are guessed or requested in chat. Published126 and desktop clients retain their original rollout state.
+
 17:43 refinement: all delivered fc-mesh readiness/normal/protected-chat/DIRECT paths now share the
 build-bound NL1 origin. Candidate51f2dddc has an independent complete native closure and actual-package
 acceptance, not a rewritten106 reference.0a52 Android CI is SUCCESS only for its own earlier inputs;

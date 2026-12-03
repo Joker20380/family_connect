@@ -182,7 +182,10 @@ def retire(root, expected, seconds):
                           downstream_effects='NOT_ATTESTED', whole_writer_cohort='NOT_ATTESTED',
                           historical_pending='PRESERVED_NOT_SETTLED', unit_fence_persistent=True)
             history = pending_inventory(plan)
-            save(root / 'pending-inventory.json', history)
+            if not (root / 'pending-inventory.json').exists():
+                save(root / 'pending-inventory.json', history)
+            require(json.loads(read(root / 'pending-inventory.json')) == history,
+                    'HISTORY_CHANGED_AFTER_RETIREMENT')
             result['pending_inventory_sha256'] = digest(read(root / 'pending-inventory.json'))
             result['pending_count'] = len(history)
             save(terminal, result)

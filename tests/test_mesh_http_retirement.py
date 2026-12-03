@@ -96,3 +96,31 @@ def test_unknown_stop_response_does_not_repeat_sigterm(completed, monkeypatch):
     assert commands == [('/usr/bin/systemctl', 'daemon-reload')]
     refusal = json.loads(next(root.glob('refusal-*.json')).read_text())
     assert not refusal['stop_repeated'] and not refusal['forced_kill'] and refusal['fence_retained']
+
+
+def test_controller_loss_after_history_before_terminal_resumes_without_stop(completed):
+    root, pin, plan, current, commands, result = completed
+    (root / 'local-retired.json').unlink()
+    retirement.save(root / 'stop-intent.json', dict(plan=pin, invocation='a' * 32))
+    history = (root / 'pending-inventory.json').read_bytes()
+    resumed = retirement.retire(root, pin, 1)
+    assert resumed['result'] == 'LOCAL_RETIRED'
+    assert resumed['pending_count'] == 1
+    assert not resumed['activation_permitted']
+    assert (root / 'pending-inventory.json').read_bytes() == history
+    assert commands == [('/usr/bin/systemctl', 'daemon-reload')]
+    assert retirement.retire(root, pin, 1) == resumed
+    assert commands == [('/usr/bin/systemctl', 'daemon-reload')]
+
+
+def test_changed_history_after_controller_loss_refuses_without_overwrite(completed):
+    root, pin, plan, current, commands, result = completed
+    (root / 'local-retired.json').unlink()
+    retirement.save(root / 'stop-intent.json', dict(plan=pin, invocation='a' * 32))
+    history = (root / 'pending-inventory.json').read_bytes()
+    (Path(plan['gate']) / 'pending' / 'late-unknown').write_bytes(b'late opaque history')
+    with pytest.raises(ValueError, match='HISTORY_CHANGED_AFTER_RETIREMENT'):
+        retirement.retire(root, pin, 1)
+    assert (root / 'pending-inventory.json').read_bytes() == history
+    assert not (root / 'local-retired.json').exists()
+    assert commands == [('/usr/bin/systemctl', 'daemon-reload')]

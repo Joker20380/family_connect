@@ -2,6 +2,15 @@
 
 ## Current engineering priority / Текущий critical path
 
+17:57 refinement: executable local retirement recovers controller loss after history capture and before
+terminal publication without repeating stop or rewriting UNKNOWN.12 scoped tests and independent
+root/systemd qualification PASS. Full-cohort/manual-entrypoint and late remote-register retirement
+remain unqualified: the single NEXT is still that complete boundary, then consistent whole-state
+handoff. Never use local retirement as activation authority. Native a56e7929 CI47165960913 SUCCESS;
+Android47165960770 and phase047165960843 are running. Native source/package inputs are unchanged by
+this retirement-only correction; do not cancel/relaunch the current Android run. Current RU state,
+floor27501/leaf-CRL21:23:04UTC and OWNER20:30UTC expiry remain; no production cutover or old-client outage.
+
 17:43 current operational boundary: real RU/OWNER scheduled17:22 renewal COMMITTED/CLEANED all3;
 leaf/CRL21:23:04UTC, floor27501, no owners, both full user paths PASS17:26/17:27. OWNER20:30UTC
 absolute expiry remains, Restart=no; next due opens19:53:04UTC, eligible poll estimated20:07 PENDING.
