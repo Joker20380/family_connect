@@ -3,6 +3,7 @@ import base64,ipaddress,json,logging,subprocess,threading,sys
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 ROOT=Path('/opt/apps/family_connect/friends-access')
+LOCAL_GATEWAY='185.251.89.19'
 if __name__=='__main__':sys.path.insert(0,str(ROOT/'app'))
 from control.friends.access import Access,Rejected
 from control.friends.chat import ChatAccess
@@ -124,8 +125,8 @@ class Handler(BaseHTTPRequestHandler):
     from control.friends.transport_policy import configuration_decision,node_for_host
     node=node_for_host(ROOT,host)
     if node is not None:record=configuration_decision(access,ROOT,node,record)
-    if country=='ru':command=['/usr/bin/python3','/opt/apps/family_connect/friends-awg/awg-gateway.py','register']
-    else:command=['/usr/bin/ssh','-i','/opt/apps/family_connect/friends-awg/registration-key','-o','IdentitiesOnly=yes','-o','BatchMode=yes','-o','ConnectTimeout=5','-o','StrictHostKeyChecking=yes','-o','UserKnownHostsFile=/opt/apps/family_connect/friends-awg/known_hosts','root@'+host,'register']
+    from control.friends.gateway_dispatch import registration_command
+    command=registration_command(host,LOCAL_GATEWAY)
     with external_operation():
      reply=subprocess.run(command,input=json.dumps(record).encode(),capture_output=True,timeout=15)
      if reply.returncode:raise RuntimeError('Gateway unavailable')
@@ -144,15 +145,17 @@ class Handler(BaseHTTPRequestHandler):
    self.reply(503,{'error':'unavailable'})
 def main():
  import argparse
- global ROOT,access,chat_access,capture_gate
+ global ROOT,LOCAL_GATEWAY,access,chat_access,capture_gate
  parser=argparse.ArgumentParser(description=__doc__)
  parser.add_argument('--root',type=Path,default=ROOT)
+ parser.add_argument('--local-gateway',choices=('185.251.89.19','185.10.158.212','185.10.158.196'),default=LOCAL_GATEWAY)
  parser.add_argument('--port',type=int,default=18084)
  parser.add_argument('--capture-gate',type=Path)
  parser.add_argument('--readiness-ack',metavar='CORRELATION_ID')
  parser.add_argument('--material',type=Path)
  parser.add_argument('--gateway-routing-request',type=Path)
  args=parser.parse_args()
+ LOCAL_GATEWAY=args.local_gateway
  capture_gate=Gate(args.capture_gate)
  ROOT=args.root.resolve();access=Access(ROOT/'access.db');chat_access=ChatAccess(access)
  if args.gateway_routing_request is not None:

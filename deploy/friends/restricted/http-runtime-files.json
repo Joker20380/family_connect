@@ -5,6 +5,7 @@
   "control/friends/access.py",
   "control/friends/gateway_routing.py",
   "control/friends/gateway_selection.py",
+  "control/friends/gateway_dispatch.py",
   "control/friends/support_ids.py",
   "control/friends/diagnostics.py",
   "control/friends/technical_metadata.py",

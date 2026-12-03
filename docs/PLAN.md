@@ -2,7 +2,15 @@
 
 ## Current engineering priority / Текущий critical path
 
-**16:29UTC progress:** native readiness/normal source and exact candidate Linux package now pass real
+**16:46UTC progress:** executable local HTTP retirement now passes bounded refusal, controller loss,
+read-only repeat, exact historical-marker preservation and persistent unit-restart refusal against the
+installed archive's actual infinite/mixed/no-SIGKILL lifecycle. It intentionally cannot activate a
+successor: manual/full-cohort fences and late remote register completion remain unqualified. Physical
+gateway dispatch is fixed and its candidate archive sealed. Native CI selects the new closure explicitly;
+no historical reference is altered. Production control remains RU; no cutover or old-client interruption.
+Continue the same single full-state transfer gate, not general HA/application work.
+
+**16:20UTC progress:** native readiness/normal source and exact candidate Linux package now pass real
 constructor TLS/no-replay and delivered stdio network-namespace checks. Legacy native references stay
 immutable. The recorder read-quantum correction passes41 Docker/Python3.13 tests and a controlled
 4299→5001 reproduction with unchanged resource/eviction guards; original high CPU cause is not inferred.

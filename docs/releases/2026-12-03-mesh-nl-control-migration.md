@@ -282,7 +282,7 @@ the real14:37 scheduled operation as COMMITTED. OWNER1450 remains active under i
 20:30UTC authorization and Restart=no; no continuity policy was changed. The new user explicitly scopes
 the native omission and recorder resource refusal into this task. Neither is waived by older CI passes.
 
-## 16:29UTC native candidate and recorder correction
+## 16:20UTC native candidate and recorder correction
 
 `readinessOrigin` is corrected to NL1; `NewNormalHTTPS` consumes that same binding. Real constructors
 are exercised without changing their origin: protected sockets reach a local TLS server holding a
@@ -321,3 +321,34 @@ The original failing runs/receipts are preserved, not reclassified as PASS.
 Previous Android job144356680875 on62ac completed SUCCESS at16:02:31UTC. No duplicate job was launched;
 its success does not cover the new native inputs or imply signing/install/publication. No APK, catalog,
 old126/desktop installation, online authority or production service is changed by this checkpoint.
+
+## 16:46UTC executable local retirement and physical dispatch
+
+The exact installed58c5 archive, not the older bridge, is exercised on two isolated NL1 units with
+its real infinite stop timeout, mixed kill mode and SendSIGKILL=no. A partial HTTP request remains
+admitted during SIGTERM. The bounded controller returns a retained refusal in2.18s; it never kills
+the writer. Once that connection closes, another controller observes empty local workload and finishes.
+The second case kills only the synthetic migration controller after its durable stop-accepted witness;
+a new controller continues the same plan. Both completed repeats issue no new stop, preserve history
+and revalidate source/fence/workload. A persistent ConditionPathExists fence survives daemon-reload
+and refuses systemd restart. No actual machine reboot is claimed.
+
+Source97254f8c binds the root qualification and independent readback. All37 original opaque markers
+remain byte-identical; the disconnected HTTP request adds one more unresolved marker.38 is the actual
+final count, not37. The earlier fixture's incorrect37 assertion and first EnvironmentFiles observation
+refusal are retained separately. No historical business outcome is inferred. The ordinary strict Gate
+is unchanged. This component explicitly reports activation false, downstream effects NOT_ATTESTED
+and full writer cohort NOT_ATTESTED. Manual entrypoints, delayed remote register and full27-table plus
+related stores remain the transfer gate; **this is not executable full relocation acceptance**.
+
+Physical dispatch now uses the selected host and explicit local gateway placement. On NL1, RU requests
+use the existing pinned remote registration path rather than running RU's register role locally.
+Candidate HTTP archive SHA25651f88ecfcb434baf8b978e1166485e10ce81b87afcb3d1bcd69ba89a3558d5d0
+has a deterministic source/dependency closure and isolated import PASS.17 dispatch tests include the
+actual handler and archive bytes.10 retirement tests cover repeat, source/drop-in/marker drift, active
+or detached workload and unknown stop response without another SIGTERM. No production dispatch delivery.
+
+0a52 phase0 full-pytest and Docker failover build now pass; remaining steps are observed rather than
+retried. Native bridge CI144406405903 refused the old shared106 reference before building. Its workflow
+now explicitly selects the separately sealed control candidate; historical106 pins remain immutable.
+Previous section's16:29 heading was a prose clock-label error, corrected to16:20; raw evidence unchanged.

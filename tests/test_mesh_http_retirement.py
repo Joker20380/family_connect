@@ -1,0 +1,98 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from scripts import mesh_http_retirement as retirement
+
+
+@pytest.fixture
+def completed(tmp_path, monkeypatch):
+    monkeypatch.setattr(retirement.os, 'geteuid', lambda: 0)
+    monkeypatch.setattr(retirement, 'read', lambda path: Path(path).read_bytes())
+    monkeypatch.setattr(retirement, 'SYSTEMD_ROOT', tmp_path / 'systemd')
+    monkeypatch.setattr(retirement, 'CGROUP_ROOT', tmp_path / 'cgroup')
+    monkeypatch.setattr(retirement, 'PROC_ROOT', tmp_path / 'proc')
+    retirement.SYSTEMD_ROOT.mkdir()
+    retirement.CGROUP_ROOT.mkdir()
+    retirement.PROC_ROOT.mkdir()
+    root = tmp_path / 'operation'
+    root.mkdir()
+    archive = tmp_path / 'friends-http.pyz'
+    archive.write_bytes(b'pinned synthetic source')
+    fragment = tmp_path / 'writer.service'
+    fragment.write_bytes(b'pinned synthetic unit')
+    gate = tmp_path / 'gate'
+    (gate / 'pending').mkdir(parents=True)
+    (gate / 'pending' / 'unknown-old-operation').write_bytes(b'opaque pending history')
+    before = dict.fromkeys(retirement.PROPERTIES, '')
+    before.update(MainPID='37', InvocationID='a' * 32, ActiveState='active', ControlGroup='/writer.service')
+    plan = dict(activation_permitted=False, unit='writer.service', before=before,
+                archive=str(archive), archive_sha256=retirement.digest(archive.read_bytes()),
+                files={str(fragment): retirement.digest(fragment.read_bytes())}, gate=str(gate))
+    retirement.save(root / 'plan.json', plan)
+    pin = retirement.digest((root / 'plan.json').read_bytes())
+    retirement.save(root / 'unit-fence.json', dict(plan=pin))
+    dropin = retirement.SYSTEMD_ROOT / 'writer.service.d' / '99-mesh-retirement-operation.conf'
+    dropin.parent.mkdir()
+    dropin.write_text('[Unit]\nConditionPathExists=!' + str(root / 'unit-fence.json') + '\n')
+    current = dict(before, MainPID='0', ActiveState='inactive', DropInPaths=str(dropin), NeedDaemonReload='no')
+    monkeypatch.setattr(retirement, 'observed', lambda unit: current.copy())
+    commands = []
+    monkeypatch.setattr(retirement, 'command', lambda *args: commands.append(args))
+    retirement.save(root / 'pending-inventory.json', retirement.pending_inventory(plan))
+    result = dict(activation_permitted=False, downstream_effects='NOT_ATTESTED', result='LOCAL_RETIRED',
+                  pending_inventory_sha256=retirement.digest((root / 'pending-inventory.json').read_bytes()))
+    retirement.save(root / 'local-retired.json', result)
+    return root, pin, plan, current, commands, result
+
+
+def test_completed_repeat_is_read_only_not_transfer_acceptance(completed):
+    root, pin, plan, current, commands, result = completed
+    assert retirement.retire(root, pin, 1) == result
+    assert not commands
+    assert list((Path(plan['gate']) / 'pending').iterdir())
+    assert result['activation_permitted'] is False
+    assert result['downstream_effects'] == 'NOT_ATTESTED'
+
+
+@pytest.mark.parametrize('change', ['pending', 'fragment', 'archive', 'dropin', 'owner', 'active', 'cgroup', 'detached'])
+def test_completed_repeat_revalidates_fence_and_local_workload(completed, change):
+    root, pin, plan, current, commands, result = completed
+    if change == 'pending':
+        (Path(plan['gate']) / 'pending' / 'new-unknown').write_bytes(b'late effect')
+    elif change == 'fragment':
+        Path(next(iter(plan['files']))).write_bytes(b'changed')
+    elif change == 'archive':
+        Path(plan['archive']).write_bytes(b'changed')
+    elif change == 'dropin':
+        current['DropInPaths'] += ' /foreign.conf'
+    elif change == 'owner':
+        (root / 'unit-fence.json').write_text(json.dumps(dict(plan='foreign')))
+    elif change == 'active':
+        current.update(ActiveState='active', MainPID='38')
+    elif change == 'cgroup':
+        path = retirement.CGROUP_ROOT / 'writer.service'
+        path.mkdir()
+        (path / 'cgroup.events').write_text('populated 1\n')
+    else:
+        path = retirement.PROC_ROOT / '38'
+        path.mkdir()
+        (path / 'cmdline').write_bytes(b'python\0-I\0' + plan['archive'].encode() + b'\0')
+    with pytest.raises(ValueError):
+        retirement.retire(root, pin, 1)
+    assert not commands
+
+
+def test_unknown_stop_response_does_not_repeat_sigterm(completed, monkeypatch):
+    root, pin, plan, current, commands, result = completed
+    (root / 'local-retired.json').unlink()
+    retirement.save(root / 'stop-intent.json', dict(plan=pin, invocation='a' * 32))
+    current.update(ActiveState='deactivating', MainPID='37')
+    moments = iter([0, 2])
+    monkeypatch.setattr(retirement.time, 'monotonic', lambda: next(moments))
+    with pytest.raises(ValueError, match='LOCAL_WORKLOAD_NOT_RETIRED'):
+        retirement.retire(root, pin, 1)
+    assert commands == [('/usr/bin/systemctl', 'daemon-reload')]
+    refusal = json.loads(next(root.glob('refusal-*.json')).read_text())
+    assert not refusal['stop_repeated'] and not refusal['forced_kill'] and refusal['fence_retained']

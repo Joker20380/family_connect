@@ -1,0 +1,109 @@
+{
+  "activation_permitted": false,
+  "full_writer_cohort": "NOT_ATTESTED",
+  "http_candidate_sha256": "51f88ecfcb434baf8b978e1166485e10ce81b87afcb3d1bcd69ba89a3558d5d0",
+  "independent": {
+    "at": 1796316337.9884126,
+    "original_refusals_preserved": true,
+    "records": [
+      {
+        "activation_permitted": false,
+        "case": "bounded",
+        "current_pending": 38,
+        "historical_exact": 37,
+        "unit": "ActiveState=inactive\nNeedDaemonReload=no\nConditionResult=no\nTimeoutStopUSec=infinity\nMainPID=0\nKillMode=mixed\nSendSIGKILL=no\n"
+      },
+      {
+        "activation_permitted": false,
+        "case": "controller-loss",
+        "current_pending": 38,
+        "historical_exact": 37,
+        "unit": "ActiveState=inactive\nNeedDaemonReload=no\nConditionResult=no\nTimeoutStopUSec=infinity\nMainPID=0\nKillMode=mixed\nSendSIGKILL=no\n"
+      }
+    ],
+    "source": "97254f8c36dfbc24d00821a60c953b268858d6600fee7661a4c8c23a7fbf0be7"
+  },
+  "private_evidence_hashes": {
+    "NL1-retirement-qualification-v4.private.json": "2b6c72dec93aae4e5797189f6d122e5bc733e59bf87c7468e96eb82c968a20d9",
+    "NL1-retirement-v4-independent.private.json": "ff2ba98ba68848bc47cdaab5ddcd4e0c2e8d516eee54fb697d0a8a80bab5ebfe"
+  },
+  "production_cutover": false,
+  "qualification": {
+    "at": 1796316135.6526287,
+    "capacity_mem_available_kib": 1194312,
+    "gateway_unchanged": true,
+    "production_changed": false,
+    "results": [
+      {
+        "case": "bounded",
+        "elapsed": 2.1750841988250613,
+        "history_unchanged": true,
+        "plan": "ac350e3d2f3477ec4aec1899714c90a64bd17cde561b088c63714edbf1ed7515",
+        "restart_refused": true,
+        "result": {
+          "activation_permitted": false,
+          "downstream_effects": "NOT_ATTESTED",
+          "historical_pending": "PRESERVED_NOT_SETTLED",
+          "pending_count": 38,
+          "pending_inventory_sha256": "9e1572b3f949d1018882a2bba3206ca9dce3e8b77b7bcb5c95b6fd9275c2140a",
+          "plan": "ac350e3d2f3477ec4aec1899714c90a64bd17cde561b088c63714edbf1ed7515",
+          "result": "LOCAL_RETIRED",
+          "unit_fence_persistent": true,
+          "whole_writer_cohort": "NOT_ATTESTED"
+        },
+        "unit": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/fc-mesh-http-retirement-bounded-v4-20261203.service",
+          "sha256": "c92161f794654a3ef21f4dccbdfcf098d68d12b80ac91b61712b091788673ee2",
+          "uid": 0
+        }
+      },
+      {
+        "case": "controller-loss",
+        "elapsed": null,
+        "history_unchanged": true,
+        "plan": "908d6c8fc4800212d760e0fe13fb2a9a09ba411c85d6c66a47fed57fddebc8a9",
+        "restart_refused": true,
+        "result": {
+          "activation_permitted": false,
+          "downstream_effects": "NOT_ATTESTED",
+          "historical_pending": "PRESERVED_NOT_SETTLED",
+          "pending_count": 38,
+          "pending_inventory_sha256": "d4d4a7ae1fbaff135dfa5a4e8aa9c380b6c5b7610bc83d982f2a1bccb83c67ae",
+          "plan": "908d6c8fc4800212d760e0fe13fb2a9a09ba411c85d6c66a47fed57fddebc8a9",
+          "result": "LOCAL_RETIRED",
+          "unit_fence_persistent": true,
+          "whole_writer_cohort": "NOT_ATTESTED"
+        },
+        "unit": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/fc-mesh-http-retirement-controller-loss-v4-20261203.service",
+          "sha256": "ef4dc8eb806e4acdf90ede120a33c3903506e0b323c0ed34ebce8ff4e0dc77ea",
+          "uid": 0
+        }
+      }
+    ],
+    "source": {
+      "gid": 0,
+      "mode": 384,
+      "path": "/var/lib/fc-mesh-http-retirement-20261203-1644/retire.py",
+      "sha256": "97254f8c36dfbc24d00821a60c953b268858d6600fee7661a4c8c23a7fbf0be7",
+      "uid": 0
+    },
+    "units_left_inactive_fenced": true
+  },
+  "remote_effects": "NOT_ATTESTED",
+  "schema": "fc-mesh-local-retirement-candidate-v1",
+  "source": {
+    ".github/workflows/desktop-auto-bridge.yml": "c460952aa9f7f07d38f3cf36478e9bb77bc4404f931b2f02afe8a725a66cfd09",
+    "control/friends/gateway_dispatch.py": "7c6195410c1236749eac8f3bb76ece2c745a468984dd43003fe550ce17ab0549",
+    "deploy/friends/access-api.py": "cf62ef52b36cd1eff2026411a16c7e34429e4e0a0d8fa8777a438c1e59295857",
+    "deploy/friends/restricted/http-runtime-files.json": "dc1d7eb3b08b4899b769210c36a329132a803cc5b1115dc41998d9ebe3b7ced0",
+    "scripts/mesh_http_retirement.py": "97254f8c36dfbc24d00821a60c953b268858d6600fee7661a4c8c23a7fbf0be7",
+    "tests/test_gateway_dispatch.py": "aecc5a44ba856b077421c37ef8422b1696eb5f9d02fb522fe38973576f2e5e03",
+    "tests/test_mesh_http_retirement.py": "c60a63222c6c4e05e0f51230d297f918ac0bcfcd59fb2ddcbe47a937e018f3b6"
+  },
+  "source_base": "0a52c4a373af854730ff8831871b181993c68497"
+}

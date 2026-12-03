@@ -6,6 +6,16 @@ operation is needed. Support75, full HA/application qualification, console/fleet
 are outside this task. The [operational report](../releases/2026-12-03-mesh-nl-control-migration.md)
 records actual effects; this manifest is not permission to skip its remaining acceptance gates.
 
+16:46 refinement: `scripts/mesh_http_retirement.py` is an executable **local-unit-only** component,
+not the relocation controller. It binds the installed58c5 archive, exact disk/loaded unit, process and
+invocation; records a persistent unit-start fence before one stop intent; bounds observation and keeps
+separate refusals. Completed repeat rechecks fence/source/full local workload and the pending inventory.
+Its terminal record always says `activation_permitted=false`, `downstream_effects=NOT_ATTESTED` and
+`whole_writer_cohort=NOT_ATTESTED`. Do not use it to bypass the missing manual-entrypoint or remote
+receiver fences. Ordinary `Gate.drain` is unchanged. Current source candidate HTTP51f88ecf must run
+with `--local-gateway 185.10.158.212` on NL1: local register is selected by physical placement, not
+`country=='ru'`. RU legacy registration is a separately pinned remote effect, not a local NL operation.
+
 15:27 placement refinement: `/opt/apps/family_connect/mesh-control` already contains the preserved
 historical `server-control-552fbdfeb5ef` reverse-candidate files. The initial create-only staging guard
 refused before writing anything. Use the distinct root

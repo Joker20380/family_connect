@@ -1,6 +1,21 @@
 # Текущее состояние / Current state
 
-**3 December16:29UTC — native endpoint/package omission fixed; transfer not yet qualified.**
+**3 December16:46UTC — bounded local HTTP retirement executable; complete transfer still gated.**
+Exact installed58c5 archive is qualified with infinite stop timeout/mixed/no SIGKILL on NL1 isolated
+units. A blocked request causes a bounded refusal with its fence retained; new controllers finish
+after workload exit and repeat without another stop. Controller death after accepted stop also resumes.
+All37 historical opaque markers survive; an additional disconnected request remains UNKNOWN (38 total),
+not deleted or declared completed. Persistent unit restart is refused; source97254f8c and independent
+readback bind this result. This **does not** fence manual writers or settle remote register effects:
+activation remains explicitly false. No production HTTP stop, authority copy or cutover was performed.
+RU-country registration now dispatches by physical gateway placement, with an explicit NL1 argument;
+actual handler and archive closure checks pass. This does not prove NL1-to-RU legacy AWG connectivity.
+Native CI now explicitly selects the new candidate closure instead of rewriting historical106 pins.
+0a52 full-pytest and Docker failover build PASS; remaining failover/Android steps are still running.
+Single NEXT remains full writer-cohort/downstream-effect fencing and consistent state handoff, with
+signed client delivery and TLS lifecycle dependencies. RU/OWNER remains the active control placement.
+
+**3 December16:20UTC — native endpoint/package omission fixed; transfer not yet qualified.**
 Real readiness/normal constructors now target NL1. Protected TLS, redirect refusal and lost-mutation-
 response no-retry tests PASS; all native worker packages pass race tests. A new explicit candidate
 closure builds fc-mesh367332b8; an isolated network-namespace test executes the delivered binary's
