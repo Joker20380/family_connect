@@ -21,6 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+22:43 guard coverage:52 whole-state checks pass, including15 refusals to substitute the new partial
+admission/local/job receipts for full closure; UNKNOWN bytes remain unchanged. Runtime175 is unchanged.
+New OWNER route is installed through04:30UTC; natural due22:52 remains to be observed. Retain the
+22:34 load node-set failure separately, not as an inferred network cause or three-cycle acceptance.
+The single engineering NEXT remains actual SSH/session/alternate-path and full-cohort closure.
+
 22:27 refinement:17585011 phase0/Linux/wire SUCCESS closes the concrete integration failures.
 Real native AWG/Xray dedicated-domain fixtures pass on NL1/NL2; distinct RU receiver/archive pass
 in isolated NL1. Accepted prepare/reconcile, controller replacement, PID1 jobs and paid-watch are

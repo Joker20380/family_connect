@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+22:43UTC — fifteen explicit partial-receipt composition regressions pass (52 whole-state tests):
+ADMISSION_CLOSED, local RETIRING and PID1 OBSERVED_JOBS_DRAINED cannot authorize any receiver/chat/
+cohort capture even with matching source/operation bindings; seven opaque UNKNOWN markers stay intact.
+Runtime17585011 is unchanged. The new finite OWNER route/grants are installed to04:30UTC4December,
+all three consumer bindings verified, original timers restored. Old forwarding is temporarily retained
+pending the next natural due readback. Two fresh load cycles pass; the third22:34 observation fails
+the node-set assertion. That helper did not persist its failing payload, so the exact missing set and
+cause remain UNKNOWN;22:35 HTTP200 with both NL does not explain it. No retry-to-green acceptance.
+
 22:27UTC — source17585011 phase047211907690, Linux47211907861 and wire47211907667
 are SUCCESS (automatic support47211908076 also succeeds; no new HA acceptance is claimed).
 Full-suite metadata identifies3 pytest threads, subreaper0, no children; runner interpreter

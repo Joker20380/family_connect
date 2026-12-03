@@ -1,5 +1,30 @@
 # NL1 MESH control relocation — preparation checkpoint,3 December2026
 
+## 22:43UTC — partial proofs refuse composition; finite route installed
+
+Fifteen explicit cross-scope tests bind the actual partial producer schema/source to a transfer plan:
+ADMISSION_CLOSED, RETIRING/local QUIESCENT and OBSERVED_JOBS_DRAINED each refuse RU/NL1/NL2/chat/
+cohort capture before creating an output. Seven nonempty opaque UNKNOWN markers remain byte-identical.
+The whole-state selection passes52 tests in the root Docker context. Runtime17585011 is unchanged;
+this is additional refusal coverage, not a new receiver closure producer or activation permit.
+
+Authorized finite continuation has been staged and installed on the actual three consumers. The
+new OWNER invocationc8e7d89dba904358991478fec4c5909a started22:30:10UTC, RuntimeMax5h59m49s,
+Restart=no: intended stop04:29:59UTC, route/key grants expire04:30UTC4December. Root restricted RPC,
+directory inspection and six lightweight load RPCs pass their checked sandboxes before switching.
+Only renewal/directory timers were briefly held; original policies are restored, and actual directory
+invocationsba5e170c63484960be69086a8a1dd5b0/5a21cef7f5c84cdfb0419c7e7bb9bc0a report DIRECTORIES_SYNCED.
+Load remains UID994/GID982,5% CPU,96MiB,6s per RPC; its real namespace has the new pinned adapter.
+No authority/profile/identity move or MESH gateway restart was performed.
+
+The subsequent three-sample load observation is NOT accepted: first two HTTP200 payloads contain
+both NL, but the third around22:34:41UTC fails the exact node-set assertion. The observation helper
+wrote only after validation, so that failed response was not retained: exact missing keys and cause
+are UNKNOWN. The exception and preceding samples are preserved; an independent22:35:37 HTTP200
+payload again has both NL. It is not a diagnosis of the failed sample or of20:49 nodes={}. Future
+observers must persist before validating. Old forwarding/grants remain temporarily present until
+the scheduled due readback; consumers already use the new path. No renewal is forced or replayed.
+
 ## 22:27UTC — actual engine qualification and exact CI completion
 
 Runtime17585011 now passes phase047211907690 (tests and failover), Linux47211907861 and

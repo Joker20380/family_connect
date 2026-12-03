@@ -132,6 +132,30 @@ def test_missing_or_wrong_closure_cannot_start_snapshot(prepared, change):
     assert not output.exists()
 
 
+@pytest.mark.parametrize('role', ['RU', 'NL1', 'NL2', 'chat', 'cohort'])
+@pytest.mark.parametrize('schema,result,source', [
+    ('fc-mesh-legacy-local-retirement-v1', 'RETIRING', 'scripts/mesh_receiver_retirement.py'),
+    ('fc-mesh-systemd-jobs-v1', 'OBSERVED_JOBS_DRAINED', 'scripts/mesh_receiver_jobs.py'),
+    ('fc-mesh-receiver-admission-v1', 'ADMISSION_CLOSED', 'control/capture_receiver.py'),
+])
+def test_partial_runtime_receipts_never_authorize_whole_capture(prepared, role, schema, result, source):
+    plan, path, output = prepared
+    pending = Path(plan['roots']['journals']) / 'http/pending'
+    history = {member.name: member.read_bytes() for member in pending.iterdir()}
+    record = plan['proofs'][role]
+    proof_path = Path(record['path'])
+    source_path = Path(__file__).parents[1] / source
+    proof = dict(schema=schema, result=result, operation=plan['operation'],
+                 manifest_sha256=plan['manifest_sha256'], source_sha256=transfer.digest(source_path.read_bytes()),
+                 activation_permitted=False, local_workloads='QUIESCENT', historical_outcomes='PRESERVED_UNKNOWN')
+    proof_path.write_bytes(transfer.canonical(proof))
+    record.update(sha256=transfer.digest(proof_path.read_bytes()), source_sha256=proof['source_sha256'], schema=schema)
+    with pytest.raises(ValueError, match='RETIREMENT_CLOSURE_REQUIRED'):
+        transfer.capture(path, seal(plan, path), output)
+    assert not output.exists()
+    assert {member.name: member.read_bytes() for member in pending.iterdir()} == history
+
+
 @pytest.mark.parametrize('change', ['payload', 'database', 'mode', 'unknown', 'proof', 'extra-payload', 'extra-proof'])
 def test_independent_verification_refuses_changed_delivery(prepared, change):
     plan, path, output = prepared
