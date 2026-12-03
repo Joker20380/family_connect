@@ -1,5 +1,20 @@
 # NL1 MESH control relocation — preparation checkpoint,3 December2026
 
+## 19:55UTC final readback — natural renewal still pending
+
+RU readback binds19:52 invocation `cef0f3c9a3664800a5740041a6f6a155` to NOOP, zero files/remote
+writes/restarts; no new operation is invented from the previous transaction ID. Current coordinator
+transaction remains scheduled-1796318552-83a4b72f9b4ad8b7 COMMITTED; the three independent19:43–44
+archives/ownership readbacks remain the latest CLEANED/unowned evidence. Leaf/CRL21:23:04UTC and
+floor27501 are unchanged. Natural due window is open; next scheduled poll20:07:39UTC is PENDING.
+OWNER remains active until the explicit4December00:29:59 stop/00:30 grant expiry, Restart=no.
+
+CI retrieved without reruns:4b capture phase047185998877 SUCCESS;107 phase047187650615 still running.
+Latest source b15ac7a7 phase047190090503 and Linux47190090194 still running, wire47190090621 SUCCESS.
+Their result cannot be replaced by an earlier green source. Local/remote b15ac7a7 agree, main remains
+da94566a. No production cutover/issuer activation/old-client shutdown; root/state qualification files
+remain isolated and private. No diagnostic containers or newly unbounded processes remain.
+
 ## 19:52UTC — actual local proof composed; full legacy closure still required
 
 New [component receipt](2026-12-03-mesh-http-state-composition.receipt.json) binds the exact

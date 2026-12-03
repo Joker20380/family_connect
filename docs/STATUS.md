@@ -1,5 +1,12 @@
 # Текущее состояние / Current state
 
+19:55 final readback: scheduled19:52 invocation cef0f3c9a3664800a5740041a6f6a155 is another
+successful NOOP (zero files/writes/restarts), not a new operation. Due window is now open; next real
+poll20:07:39UTC is PENDING. Existing credentials/floor/COMMITTED transaction are unchanged. OWNER
+continuation is active and finite00:30UTC4December; it must not be switched off. phase047185998877
+on4b capture checkpoint is now SUCCESS. Latest composition source b15ac7a7 phase047190090503 and
+Linux47190090194 are still running; wire47190090621 SUCCESS. No completed-current-CI claim.
+
 **19:52UTC — actual local HTTP proof is composed with whole-state capture; no production cutover.**
 New read-only `mesh_http_proof` independently revalidates the accepted systemd retirement before
 binding operation/manifest/source/deadline. Capture verifies the exact retired pending inventory,
