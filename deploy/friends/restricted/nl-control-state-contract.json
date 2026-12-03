@@ -1,0 +1,174 @@
+{
+  "admission": {
+    "activation_permitted": false,
+    "new_gate": "requires explicit accepted transfer; never replace old pending gate to obtain drain PASS",
+    "old_gate": "preserve all pending/uncertainty, ordinary drain remains strict"
+  },
+  "authoritative_owner_after": "physical NL1; logical RU role retained",
+  "authoritative_owner_before": "physical RU",
+  "full_registry_transfer_required": true,
+  "groups": {
+    "activation-subscription-referral-support": {
+      "effects": [
+        "local device/invitation/challenge/subscription/referral/support transactions"
+      ],
+      "routes": [
+        "/friends/challenge",
+        "/friends/activate",
+        "/friends/referral/issue",
+        "/friends/referral/claim",
+        "/friends/device/status",
+        "/friends/device/subscription",
+        "/friends/device/support"
+      ],
+      "stores": [
+        "access.db",
+        "referral.key"
+      ]
+    },
+    "chat": {
+      "effects": [
+        "local proof and membership/sequence/support transactions",
+        "configured chat-node forced-command chat-sync receiver"
+      ],
+      "routes": [
+        "/friends/chat/challenge",
+        "/friends/chat/register"
+      ],
+      "stores": [
+        "access.db",
+        "chat-node.json",
+        "chat-sync-key",
+        "chat-known-hosts",
+        "chat-publishers.json",
+        "chat-support.json",
+        "chat-sync.lock"
+      ]
+    },
+    "diagnostics": {
+      "effects": [
+        "local proof consumption and retained diagnostic transaction"
+      ],
+      "routes": [
+        "/friends/device/diagnostics"
+      ],
+      "stores": [
+        "access.db",
+        "diagnostics.sqlite"
+      ]
+    },
+    "gateway-configuration": {
+      "effects": [
+        "local proof/assignment/selection/paid projection transactions",
+        "physical RU/NL1/NL2 awg-gateway register and peer/TCP stores"
+      ],
+      "routes": [
+        "/friends/configuration/ru",
+        "/friends/configuration/nl",
+        "/friends/gateway-configuration/nl-amsterdam-1",
+        "/friends/gateway-configuration/nl-amsterdam-2"
+      ],
+      "stores": [
+        "access.db",
+        "catalog.json",
+        "transport-enforcement.json",
+        "gateway-routing/*.policy.json",
+        "gateway-routing/*.selection.json",
+        "gateway-routing/*.catalog.json"
+      ]
+    },
+    "metadata": {
+      "effects": [
+        "local proof consumption and retained metadata transaction"
+      ],
+      "routes": [
+        "/friends/device/technical-metadata/v1"
+      ],
+      "stores": [
+        "access.db",
+        "technical-metadata.sqlite"
+      ]
+    },
+    "notices": {
+      "effects": [
+        "local proof consumption and notices transaction",
+        "atomic configured public event export"
+      ],
+      "routes": [
+        "/friends/notices/publish",
+        "/friends/notices/device/role",
+        "/friends/notices/device/publish",
+        "/friends/notices/device/list",
+        "/friends/notices/device/edit"
+      ],
+      "stores": [
+        "access.db",
+        "notices.sqlite",
+        "notices-public-export"
+      ]
+    },
+    "readiness": {
+      "effects": [
+        "local grant/certificate/floor/challenge/ack transactions",
+        "NL gateway certificate validation; signed directory consumer"
+      ],
+      "routes": [
+        "/friends/restricted-readiness",
+        "/friends/restricted-readiness/challenge",
+        "/friends/restricted-readiness/ack-challenge",
+        "/friends/restricted-readiness/ack"
+      ],
+      "stores": [
+        "access.db",
+        "restricted/anchor.pub",
+        "restricted/directory.json",
+        "restricted/issuer.json",
+        "restricted/issuer.key",
+        "restricted/admission.json",
+        "restricted/revocations.pem",
+        "restricted/online-delivery.json",
+        "restricted/gateways/*"
+      ]
+    }
+  },
+  "observed_production_table_names": [
+    "challenges",
+    "chat_bindings",
+    "chat_challenges",
+    "chat_sequence",
+    "chat_service_senders",
+    "device_support",
+    "devices",
+    "field_support_audit",
+    "gateway_assignment_events",
+    "gateway_assignments",
+    "gateway_routing_state",
+    "gateway_selection_events",
+    "invites",
+    "paid_beta_events",
+    "paid_beta_subscriptions",
+    "referral_claims",
+    "referral_links",
+    "restricted_certificates",
+    "restricted_challenges",
+    "restricted_crl_sequence",
+    "restricted_grants",
+    "restricted_owner_handoff",
+    "restricted_owner_handoff_current",
+    "restricted_owner_handoff_operations",
+    "restricted_owner_handoff_schema",
+    "restricted_owner_handoff_security",
+    "restricted_readiness_results"
+  ],
+  "other_writers": {
+    "chat-sync": "authoritative chat sequence plus remote lease publication; root and key bindings must move",
+    "legacy-admin-entrypoints": "activation/revoke/subscription/manual/boot cohort still requires exact installed inventory and persistent fences",
+    "paid-reconcile": "read-only authoritative projection, remote enforcement effects; never classify as DB writer by name",
+    "paid-watch": "RU/NL local deny enforcement remains active",
+    "renewal": "authoritative issuer/grants/CRL/counters and coordinator/node transaction histories"
+  },
+  "schema": "fc-nl-control-route-state-candidate-v1",
+  "source_sha256": "a3bd0ede27a2c07b51a4aa114f0d2c58bfdbb8c60b8d467148e08bb2a84bdf2c",
+  "status": "CANDIDATE_NOT_TRANSFER_ACCEPTANCE",
+  "table_observation": "2026-12-03T15:34:50.809652+00:00; refresh atomically after whole-cohort retirement"
+}

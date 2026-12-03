@@ -64,6 +64,26 @@ by the moved HTTP archive (notices/diagnostics/technical metadata) require consi
 explicit preserved API boundary. Do not copy a running SQLite file or silently omit WAL/SHM state.
 No production authority/database copy has been activated on NL1 in the preparation checkpoint.
 
+The machine-checked candidate [route/state contract](../../deploy/friends/restricted/nl-control-state-contract.json)
+lists all27 observed table names and exactly every actual Friends POST route. It binds candidate API
+bytes, not a fresh installed atomic snapshot. Final transfer must refresh the schema/state after the
+whole-cohort fence; none of these tables may be replaced by the five-table renewal projection.
+
+| Route group | Authoritative state at new owner | Additional effect / receiver |
+| --- | --- | --- |
+| challenge/activate/status/subscription/referral/support | Whole access.db; referral key | Proof consumption, identity, entitlement/referral/support transactions |
+| restricted-readiness/challenge/ack | access.db plus existing issuer/anchor/admission/CRL/directories | Certificate/grant/floor and signed delivery; preserve all gateway identities |
+| configuration and gateway-configuration | access.db, catalog, transport-enforcement, gateway-routing files | Exact selected RU/NL register receiver; peer/TCP stores are not the central registry |
+| chat/challenge/register | access.db plus chat-node, keys/pins, publishers/support and sync lock | Configured mailbox chat-sync lease; sequence/support publication also writes locally |
+| notices/publish/device operations | access.db and notices.sqlite | Explicit configured public event export, not an accidental old physical path |
+| diagnostics and technical metadata | access.db and their separate SQLite stores | Proof consumption, retained diagnostics/metadata and retention workers |
+
+Candidate8dc28681 adds explicit chat registry-root plumbing for both HTTP and timer, and
+`--notices-export` for the HTTP constructor. Its isolated actual-package TLS/issuance/restart test passes;
+this does not qualify every production remote receiver. `paid-reconcile` is a read-only central
+projection with downstream enforcement effects; `paid-watch` remains local deny enforcement. Neither
+may be stopped merely because its name appears in a broad writer grep.
+
 The installed writer inventory additionally includes chat-sync and paid-reconcile timers/services,
 RU-local paid-watch, and a disabled legacy restricted-sync entrypoint pointing at a retired host.
 Never start that legacy entrypoint. Shared subscription/chat writers and local RU enforcement are not
@@ -106,6 +126,16 @@ signed release packages, verify existing-identity fresh issuance in the transfer
 the required client update without uninstall/data deletion. Android production signing uses the
 existing vault workflow and existing signer pin; no signing secret goes to NL/CI. ADB was absent in
 this checkpoint; no physical installation can be inferred from a compiled or signed artifact.
+
+Current signed catalogs still name Android126, Linux0.2.11 and Windows0.2.16; source changes and CI
+artifacts do not update those installations. Do not publish changed desktop bytes under those names.
+The pre-cutover update packet must contain an accepted signed127 and separately versioned desktop
+assets, their hashes/signing receipts, download path and preservation instructions (in-place upgrade,
+no uninstall/profile deletion). These assets are not yet all prepared. If no tested RU compatibility
+frontend exists, old clients lose fresh API/bootstrap after old-writer retirement until updated; disclose
+that interruption and arrange the update before the actual cutover. Existing sessions are not proof
+that old126 remains compatible. Production127 fresh issuance is a post-activation check, not an impossible
+pre-activation prerequisite. No user interruption is being scheduled or imposed by this candidate.
 
 ## Transfer/recovery gate
 

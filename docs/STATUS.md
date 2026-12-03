@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+**3 December17:07UTC — shared API placement candidate8dc28681 qualified, not installed as writer.**
+Chat HTTP/timer now bind their registry/key/lock root explicitly; notices export has an explicit CLI
+mapping. Actual constructors and route coverage check all supported Friends routes against the complete
+27-table registry plus related stores/effects. The contract is candidate-only, not a consistent capture.
+Exact archive8dc28681 passes NL1 root/strict public-TLS synthetic issuance, used-proof refusal, retained
+certificate after discarded result and restart. Temporary listener/rule/unit removed; gateway unchanged.
+Full writer cohort/manual entrypoints and admitted remote register effects remain the precise unclosed
+transfer boundary. Production authority/state remains RU; no two writable registry copies were created.
+
 **3 December16:57UTC — NL1 ordinary TLS maintenance installed; both existing VPN paths pass.**
 NL1's source-bound root/strict certbot service passes real ACME dry-run and interrupted-firewall cleanup;
 its twice-daily persistent timer is enabled, next00:04:32UTC4December. Normal execution is NOOP for the

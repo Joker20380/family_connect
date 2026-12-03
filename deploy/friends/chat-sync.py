@@ -12,14 +12,16 @@ from control.friends.chat_sync import ROOT
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--capture-gate',type=Path)
+    parser.add_argument('--root',type=Path,default=ROOT)
     args=parser.parse_args(argv)
+    if not args.root.is_absolute() or args.root!=args.root.resolve():parser.error('Canonical absolute registry root required')
     try:
         with Gate(args.capture_gate).operation():
-            access=Access(ROOT/'access.db')
-            snapshot,node=synchronize(ChatAccess(access))
-            if (ROOT/'chat-support.json').exists():
+            access=Access(args.root/'access.db')
+            snapshot,node=synchronize(ChatAccess(access),root=args.root)
+            if (args.root/'chat-support.json').exists():
                 from control.friends.support import publish
-                publish(access,ROOT,node)
+                publish(access,args.root,node)
     except Busy:return 75
     except Exception:return 1
     return 0

@@ -2,6 +2,12 @@
 
 ## Current engineering priority / Текущий critical path
 
+**17:07UTC placement:** candidate8dc28681 fixes chat HTTP/timer registry roots and explicit notices
+export; every Friends route is classified with full registry/related stores and downstream effects.
+Real NL1 synthetic public-TLS issuance/replay/refetch/restart PASS with cleanup, not production handoff.
+One NEXT: complete persistent whole-writer-cohort and admitted remote-register fencing, then consistent
+whole-state transfer. Client release/delivery and permanent API serving remain required dependencies.
+
 **16:57UTC dependency closed in part:** ordinary NL1 TLS certificate maintenance is delivered with
 root/strict sandbox, real ACME dry-run, cancellation cleanup and enabled twice-daily timer. This is not
 permanent API ingress or new-issuer acceptance. Both existing user paths and fresh directories/load

@@ -1,0 +1,109 @@
+{
+  "activation_permitted": false,
+  "archive_sha256": "8dc28681029ec74b574c91fbc5cec31b13d82aa9817391ded108cdf5844663fe",
+  "authoritative_state": "RU_ONLY",
+  "package_closure_sha256": "35d71970b0ff10edf77a0dab83072ec210d3544396b93b77a5c1e34113955f9a",
+  "production_cutover": false,
+  "qualifications": {
+    "NL1-api-synthetic-placement-v4-cleanup.private.json": {
+      "at": 1796317367.9265413,
+      "firewall_restored": true,
+      "gateway_unchanged": true,
+      "listener_absent": true,
+      "own_unit_removed": true,
+      "pending_count": 0,
+      "synthetic_state_retained": true
+    },
+    "NL1-api-synthetic-placement-v4-start.private.json": {
+      "archive": {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-mesh-control-api-20261203-1525/friends-http-placement.pyz",
+        "sha256": "8dc28681029ec74b574c91fbc5cec31b13d82aa9817391ded108cdf5844663fe",
+        "uid": 0
+      },
+      "at": 1796317357.6967402,
+      "environment": {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-mesh-control-api-20261203-1525/synthetic-placement-v4.env",
+        "sha256": "2a72c382c7f5f646547880739b8866855f45fe55f7a9de8efa062b8641fceeb5",
+        "uid": 0
+      },
+      "fixture": "synthetic-only",
+      "production_signer_or_registry_copied": false,
+      "properties": "ActiveState=active\nNeedDaemonReload=no\nInvocationID=4462fb4c33b541789d4c5e244bc59a10\nRuntimeMaxUSec=3min\nMainPID=480323\nCPUQuotaPerSecUSec=200ms\nMemoryMax=201326592\nEnvironmentFiles=/var/lib/fc-mesh-control-api-20261203-1525/synthetic-placement-v4.env (ignore_errors=no)\nUser=root\nGroup=root\nReadWritePaths=/var/lib/fc-mesh-control-api-20261203-1525/state-placement-v4 /var/lib/fc-mesh-control-api-20261203-1525/gate-placement-v4\nProtectHome=yes\nProtectSystem=strict\nNoNewPrivileges=yes\n",
+      "unit": {
+        "gid": 0,
+        "mode": 420,
+        "path": "/run/systemd/system/fc-mesh-nl-api-synthetic-20261203-1525-placement-v4.service",
+        "sha256": "69807f65b43f3a9abb6b270d6c4f891a5c54df6d1ef5b50e00e56e0b759472b1",
+        "uid": 0
+      },
+      "wrapper": {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-mesh-control-api-20261203-1525/synthetic-tls-wrapper-placement-v4.py",
+        "sha256": "411adacc7cf4a25c890bbcd299c25682180bf393dd29ae28e344887636d31870",
+        "uid": 0
+      }
+    },
+    "OWNER-nl-api-synthetic-placement-v4.private.json": {
+      "api_sha256": "8dc28681029ec74b574c91fbc5cec31b13d82aa9817391ded108cdf5844663fe",
+      "client_result_loss_reconciled_without_second_certificate": true,
+      "first_issuance": {
+        "certificate_sha256": "bde723d4d32b3c748b47f8a1a4aba7ab87f6f5ad3689442b174fe4f6ef20c0e0",
+        "expires_at": 1796320951,
+        "floor": 1
+      },
+      "observed_at": 1796317365.944212,
+      "production_cutover": false,
+      "production_fresh_issuance": false,
+      "restart": {
+        "after": "9c9c2a0473b842998c5b8ed03c2ccf69",
+        "at": 1796317364.842828,
+        "before": "4462fb4c33b541789d4c5e244bc59a10",
+        "counts": {
+          "devices": 1,
+          "restricted_certificates": 1,
+          "restricted_grants": 1
+        },
+        "gate_pending": 0,
+        "gateway_unchanged": true,
+        "properties": "ActiveState=active\nInvocationID=9c9c2a0473b842998c5b8ed03c2ccf69\nMainPID=480454\nExecMainStatus=0\nMemoryPeak=26402816\n"
+      },
+      "result": "PASS_SYNTHETIC_ISSUANCE_ONLY",
+      "second_issuance": {
+        "certificate_sha256": "bde723d4d32b3c748b47f8a1a4aba7ab87f6f5ad3689442b174fe4f6ef20c0e0",
+        "expires_at": 1796320951
+      },
+      "third_certificate_retained": true,
+      "used_proof_replay": {
+        "category": "access-rejected",
+        "status": 403
+      }
+    }
+  },
+  "remaining_transfer_boundary": "Full installed writer cohort/manual/boot fence and late accepted remote register settlement/fence, before consistent full-state capture",
+  "schema": "fc-mesh-http-placement-candidate-v1",
+  "source": {
+    "control/friends/chat_sync.py": "43c08df0750568e8e4f21a5b41f05b8a6c0d0eec52f0583f81590d09240249f4",
+    "deploy/friends/access-api.py": "a3bd0ede27a2c07b51a4aa114f0d2c58bfdbb8c60b8d467148e08bb2a84bdf2c",
+    "deploy/friends/chat-sync.py": "a036e9b489bd31ca5d92506f62207200ad1b199dbe477ed3011d2ae97ebe2367",
+    "deploy/friends/restricted/nl-control-state-contract.json": "7598b61ac669f4bd0f51d9b30ff0297352b2c9d6a4d23d70b443f5b3d951d4ec",
+    "tests/test_gateway_dispatch.py": "fcbbbdb32269c6ba0a7ce1c080cbf718a609480a16f6b18f70c6a3259769dfd5",
+    "tests/test_nl_control_state_contract.py": "5bb7cf3ac333210c359d8ba6d07d2aac6cc18fb2e1c9939306ade0cc6a377290"
+  },
+  "source_base": "30b7ae06ea205186c436bc41670e32a3226953d8",
+  "tests": {
+    "constructors_and_route_contract": 21,
+    "http_lifecycle": {
+      "passed": 51,
+      "skipped": 17
+    },
+    "scoped_state": {
+      "passed": 96,
+      "skipped": 53
+    }
+  }
+}

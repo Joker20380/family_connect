@@ -4,6 +4,7 @@ from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 ROOT=Path('/opt/apps/family_connect/friends-access')
 LOCAL_GATEWAY='185.251.89.19'
+NOTICES_EXPORT=Path('/opt/apps/family_connect/state-product-https/config/downloads/family-connect-events-v1.json')
 if __name__=='__main__':sys.path.insert(0,str(ROOT/'app'))
 from control.friends.access import Access,Rejected
 from control.friends.chat import ChatAccess
@@ -65,12 +66,12 @@ class Handler(BaseHTTPRequestHandler):
     result=request(access,action,value,request_id=self.headers.get('X-FC-Probe-ID'))
    elif self.path.startswith('/friends/notices/device/'):
     from control.friends.notices import device_request,NoticeDenied,NoticeConflict
-    try:result=device_request(access,ROOT/'notices.sqlite',Path('/opt/apps/family_connect/state-product-https/config/downloads/family-connect-events-v1.json'),self.path.rsplit('/',1)[1],value)
+    try:result=device_request(access,ROOT/'notices.sqlite',NOTICES_EXPORT,self.path.rsplit('/',1)[1],value)
     except NoticeDenied:raise Rejected()
     except NoticeConflict:self.reply(409,{'error':'notice-changed'});return
    elif self.path=='/friends/notices/publish':
     from control.friends.notices import publish,NoticeDenied
-    try:result=publish(ROOT/'notices.sqlite',Path('/opt/apps/family_connect/state-product-https/config/downloads/family-connect-events-v1.json'),self.headers.get('Authorization',''),value)
+    try:result=publish(ROOT/'notices.sqlite',NOTICES_EXPORT,self.headers.get('Authorization',''),value)
     except NoticeDenied:raise Rejected()
    elif self.path=='/friends/referral/issue':
     result=Referrals(access,(ROOT/'referral.key').read_bytes()).issue(value)
@@ -86,7 +87,7 @@ class Handler(BaseHTTPRequestHandler):
     assert set(value)=={'proof','chat_public','chat_signature'}
     result=chat_access.register(**value)
     if (ROOT/'chat-node.json').exists():
-     snapshot,node=synchronize(chat_access)
+     snapshot,node=synchronize(chat_access,root=ROOT)
      if value['chat_public'] not in snapshot['public_keys']:raise Rejected()
      result.update(status='active',node=node)
      from control.friends.chat_publishers import configured
@@ -145,10 +146,11 @@ class Handler(BaseHTTPRequestHandler):
    self.reply(503,{'error':'unavailable'})
 def main():
  import argparse
- global ROOT,LOCAL_GATEWAY,access,chat_access,capture_gate
+ global ROOT,LOCAL_GATEWAY,NOTICES_EXPORT,access,chat_access,capture_gate
  parser=argparse.ArgumentParser(description=__doc__)
  parser.add_argument('--root',type=Path,default=ROOT)
  parser.add_argument('--local-gateway',choices=('185.251.89.19','185.10.158.212','185.10.158.196'),default=LOCAL_GATEWAY)
+ parser.add_argument('--notices-export',type=Path,default=NOTICES_EXPORT)
  parser.add_argument('--port',type=int,default=18084)
  parser.add_argument('--capture-gate',type=Path)
  parser.add_argument('--readiness-ack',metavar='CORRELATION_ID')
@@ -156,6 +158,8 @@ def main():
  parser.add_argument('--gateway-routing-request',type=Path)
  args=parser.parse_args()
  LOCAL_GATEWAY=args.local_gateway
+ if not args.notices_export.is_absolute() or '..' in args.notices_export.parts:parser.error('Absolute notices export required')
+ NOTICES_EXPORT=args.notices_export
  capture_gate=Gate(args.capture_gate)
  ROOT=args.root.resolve();access=Access(ROOT/'access.db');chat_access=ChatAccess(access)
  if args.gateway_routing_request is not None:

@@ -74,3 +74,78 @@ def test_actual_http_handler_on_nl1_never_registers_ru_locally(monkeypatch, tmp_
         worker.join(3)
         server.server_close()
         assert not worker.is_alive()
+
+
+def test_relocated_chat_publisher_uses_same_registry_root(monkeypatch, tmp_path):
+    import json
+    from types import SimpleNamespace
+    from control.friends import chat_sync
+
+    node = {'host': '185.10.158.196', 'node': 'synthetic-mailbox'}
+    (tmp_path / 'chat-node.json').write_text(json.dumps(node))
+    snapshot = {'sequence': 27500, 'expires_at': 2000000000, 'public_keys': []}
+    registry = SimpleNamespace(access=SimpleNamespace(enrollment_repository=None), snapshot=lambda: snapshot)
+    calls = []
+
+    def run(command, **kwargs):
+        calls.append(command)
+        assert json.loads(kwargs['input']) == snapshot and kwargs['timeout'] == 10
+        return SimpleNamespace(returncode=0, stdout=json.dumps(dict(sequence=27500, expires_at=2000000000, **node)).encode())
+
+    monkeypatch.setattr(chat_sync.subprocess, 'run', run)
+    monkeypatch.setattr(chat_sync, 'ROOT', tmp_path / 'forbidden-old-root')
+    result = chat_sync.synchronize(registry, root=tmp_path)
+    assert result[0] == snapshot
+    assert (tmp_path / 'chat-sync.lock').exists()
+    assert str(tmp_path / 'chat-sync-key') in calls[0]
+    assert 'UserKnownHostsFile=' + str(tmp_path / 'chat-known-hosts') in calls[0]
+    assert calls[0][-2:] == ['root@185.10.158.196', 'chat-sync']
+
+
+def test_real_api_constructor_binds_registry_and_notice_export(monkeypatch, tmp_path):
+    import importlib.util
+    from pathlib import Path
+    import sys
+    from control.friends import http_lifecycle
+
+    path = Path(__file__).resolve().parents[1] / 'deploy/friends/access-api.py'
+    spec = importlib.util.spec_from_file_location('relocated_constructor', path)
+    runtime = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(runtime)
+    export = tmp_path / 'public/events.json'
+    calls = []
+
+    def serve(address, handler, factories):
+        calls.append(address)
+        assert runtime.ROOT == tmp_path
+        assert runtime.access.path == tmp_path / 'access.db'
+        assert runtime.NOTICES_EXPORT == export and runtime.LOCAL_GATEWAY == '185.10.158.212'
+        assert handler is runtime.Handler and len(factories) == 2
+
+    monkeypatch.setattr(http_lifecycle, 'serve', serve)
+    monkeypatch.setattr(sys, 'argv', [str(path), '--root', str(tmp_path), '--local-gateway', '185.10.158.212',
+                                    '--notices-export', str(export), '--port', '18084'])
+    runtime.main()
+    assert calls == [('127.0.0.1', 18084)]
+
+
+def test_chat_timer_constructor_uses_relocated_registry(monkeypatch, tmp_path):
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / 'deploy/friends/chat-sync.py'
+    spec = importlib.util.spec_from_file_location('relocated_chat_timer', path)
+    runtime = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(runtime)
+    calls = []
+
+    def synchronize(registry, *, root):
+        calls.append(root)
+        assert registry.access.path == tmp_path / 'access.db'
+        return {}, {}
+
+    monkeypatch.setattr(runtime, 'synchronize', synchronize)
+    assert runtime.main(['--root', str(tmp_path)]) == 0
+    assert calls == [tmp_path]
+    with pytest.raises(SystemExit):
+        runtime.main(['--root', 'relative'])

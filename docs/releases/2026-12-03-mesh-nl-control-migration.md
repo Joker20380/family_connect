@@ -379,3 +379,30 @@ is still PENDING, not the current16:52 poll or TLS NOOP. No holds or production 
 Docker/full-suite CPU refusal gate is therefore passed on the bounded-quantum successor, without
 raising limits or retrying unchanged source. Android144406559499 remains running (Android15 accepted,
 8.1 stage ongoing); no signing/publication or overall Android PASS is claimed.
+
+## 17:07UTC shared state placement, not a projection-only transfer
+
+The relocated API previously retained a hidden chat-sync ROOT and hardcoded notices export. HTTP and
+the chat timer now pass the selected registry root to the existing pinned/forced-command chat publisher;
+its lock/key/known_hosts follow that root. HTTP exposes a bound absolute notices-export argument.
+Default old placement remains compatible; future NL1 units must explicitly bind root/export and
+physical local-gateway. No arbitrary request field can select these administrative mappings.
+
+Archive8dc28681029ec74b574c91fbc5cec31b13d82aa9817391ded108cdf5844663fe is built with its full
+deterministic source/dependency closure and isolated import PASS. NL1 runs those exact bytes under
+the existing root/strict synthetic fixture and verified public IP TLS. Fresh synthetic issuance,
+used-proof refusal, unchanged certificate after application-discarded result, and control restart PASS;
+all own temporary public ingress/unit changes are removed, gateway invocation unchanged. This is not
+production client issuance or actual ownership-transfer response-loss qualification.
+
+The checked route/state contract covers every allowed Friends POST and the27-table production census,
+plus notices/diagnostics/technical metadata, routing and chat sources/effects. It explicitly requires a
+fresh consistent full-state capture after cohort retirement and does not permit activation. Central
+paid-reconcile projection and RU-local paid-watch are classified separately; no deny enforcement is
+disabled. The exact manual/boot writer census and delayed accepted remote-register fence remain open.
+Original HTTP51f88ecf and58c5 receipts remain immutable; no production DB/key copy or writer switch.
+
+96 scoped checks PASS with53 environment-dependent skips;51 HTTP/lifecycle checks PASS with17 fixture
+skips. Real root/TLS fixture supplies the specific package/issuance/restart evidence, not coverage for
+the skipped entire platform/HA suites. Additional constructor/route tests verify CLI root/export and
+physical dispatch. Old126 and published desktop versions are unchanged; signed rollout remains open.
