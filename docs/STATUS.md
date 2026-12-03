@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+**3 December16:00UTC — Git repaired; production control remains RU-owned.**
+Feature fast-forwarded normally from370595ab to verified remotef9957469 (four commits).
+Checkpoint index/tree matches published bytes; object connectivity passes. Both indexes, alternate
+objects and the pre-repair worktree stash remain preserved. One reproducible Go cache was relocated
+byte-for-byte, not discarded; common Git storage now has approximately24MiB headroom. Build scratch
+must use a separate bounded allocation, not consume this Git reserve. Main is unchanged.
+Latest15:52 renewal invocation62014dba is NOOP; the real14:37 operation remains COMMITTED.
+OWNER1450 is active, finite until20:30UTC, Restart=no. The selected task remains executable whole-state
+relocation: native endpoint/package, retirement/downstream fences, client rollout, ordinary TLS
+lifecycle and the explicitly scoped recorder CI failure. Production cutover is not done.
+
 **3 December15:38UTC — concrete transfer boundary: preserve unresolved HTTP history, not just renewal state.**
 Fresh read-only writer inspection observes7,526 durable pending markers in the active RU HTTP capture
 gate (25November15:04 through3December15:34UTC). These are **not**7,526 renewal owners/operations;

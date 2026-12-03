@@ -2,6 +2,15 @@
 
 ## Current engineering priority / Текущий critical path
 
+**16:00UTC entry update:** Git ENOSPC/ref reconciliation is complete by preserved stash plus ordinary
+fast-forward to verifiedf9957469; alternate objects/indexes remain intact. One exact Go cache is
+relocated with all6169 files/hash/modes preserved. Git reserve is about24MiB; subsequent build scratch
+requires its own bounded capacity. The current user extends the same relocation task to the native
+readiness/normal constructors, executable historical-uncertainty retirement and the specific recorder
+batch CPU refusal. Do not reopen unrelated HA/support75 work or repeat the unchanged failing CI job.
+Client gate order: qualify and prepare signed update/delivery before transfer; production existing-
+identity fresh issuance follows activation of the real NL issuer. Old126/desktop impact must be explicit.
+
 **3 December15:38UTC — selected task: move the single MESH control owner to existing NL1.**
 Owner explicitly authorizes preparation/qualification/production transfer; no repeat direction approval.
 Physical RU need not participate in NL renewal. Logical role `RU` may remain for history/compatibility.

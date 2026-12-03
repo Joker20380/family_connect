@@ -263,3 +263,21 @@ Neither recorder source nor its test changes in this migration. Android144356680
 no fabricated build/signing/installation PASS. OWNER1450 remains active at15:38 with unchanged absolute
 20:30 expiry. No service state is changed by this read. Main/support75 remain untouched.
 [Writer-boundary receipt](2026-12-03-mesh-nl-writer-boundary.receipt.json).
+
+## 16:00UTC Git recovery and current scope
+
+Common Git filesystem had zero available bytes but18,992,856 free inodes. The exact already-inventoried
+`state-client-build/mesh-perf-3/cache` was copied to private local storage, all6169 file hashes/modes
+verified, then its original path replaced by a symlink. No cache content, evidence, Git objects or
+reservations were discarded. Private receipt/index backups live in `fc-mesh-transfer-20261203-1600`.
+Fetch obtained the four linear descendants of370595ab; saved checkpoint index and worktree match
+f9957469. Object connectivity passes. A retained stash preserves the original index/worktree/untracked
+files; `merge --ff-only` leaves local/remote feature equal atf99574699f8a24d3967b1f2c12d87b7923857575
+with clean status. Main is unchanged. Approximately24MiB remains for Git; do not build into that reserve.
+Bounded ephemeral Docker/tmpfs scratch is the intended separate native-build allocation; a successful
+allocation/build is not yet claimed. Root storage has approximately393MiB, not enough for a full APK build.
+
+Fresh readback:15:52 invocation62014dba60f940908eaf09b5f9f46cca is NOOP. Coordinator still records
+the real14:37 scheduled operation as COMMITTED. OWNER1450 remains active under its original finite
+20:30UTC authorization and Restart=no; no continuity policy was changed. The new user explicitly scopes
+the native omission and recorder resource refusal into this task. Neither is waived by older CI passes.
