@@ -1,5 +1,33 @@
 # Текущее состояние / Current state
 
+**3 December11:12UTC — morning automatic renewal accepted; finite OWNER continuity extended.**
+Natural09:07 invocation `8cf2f27219cc417a87c74df5b2fbdc49` produced
+`scheduled-1796288826-cd0437383d77c31a`: COMMITTED09:08:15UTC, independently CLEANED on all3,
+no current owners/plans/start intents. Floor27498; leaf/CRL valid until **13:07:34UTC /14:07:34Brussels**;
+authority unchanged through16January22:36:48UTC. This is genuine due renewal through OWNER, not NOOP.
+Latest unchanged native probes pass HTTP200/import/Family authentication,4HTTPS/3DNS/expected egress:
+NL1 **11:05:01UTC**, NL2 **11:10:16UTC**. Public load is fresh11:12:38UTC on both nodes.
+NL2's earlier3/4,0/4 and diagnostic3/4 HTTPS refusals remain: destination TLS succeeds, one HTTP
+response ends with `unexpected EOF`; DNS/egress are not reached in those failed runs. Cause UNKNOWN;
+later PASS does **not** close intermittent traffic instability or establish historical network attribution.
+All3 consumers now use checked source-bound packages/grants until **16:45UTC /17:45Brussels**.
+New OWNER forward stops16:44:59UTC, **Restart=no**; previous forward and exact owned noon grants retired.
+Renewal/directory real sandboxes and load UID994/GID982/CPU5%/96MiB/6s pass; actual mount bindings,
+directory cycles and advancing public load verified. Original timer policies restored; own holds removed.
+Natural11:07 invocation on the extended route is NOOP/exit0, separately from the morning renewal.
+Next due opens11:37:34UTC; expected due poll about11:52UTC remains PENDING. No clock/TTL/cadence change.
+**Do not switch off OWNER:** connection loss stops maintenance; no reconnect, RPC replay or automatic
+lease extension is installed. Current availability is not protection against the next finite deadline.
+**One NEXT:** supply the authorized always-on server/address/existing access/trusted host pin and
+qualify the [service-relay contract](operators/mesh-service-relay-contract.md) before16:45UTC,
+including OWNER-off all3 consumers, natural due and both complete user paths. No unchanged reverse retry.
+[Current report and immutable receipt](releases/2026-12-03-mesh-morning-renewal-continuity.md).
+Phase0 at13dbe8e3: tests PASS; failover build FAIL in an unchanged HTTP-transition test, not an overall
+CI PASS.15 focused adapter checks pass. Main, support75 READY/not-delivered, cf9/27fa/arming and
+full application/boot/HA-02 remain unchanged and queued. No new credential operation is issued here.
+
+### Prior06:53UTC restoration — historical, not current deadlines
+
 **3 December06:53UTC — both NL user paths restored again; maintenance still OWNER-dependent.**
 Fresh preflight confirms the previous finite OWNER forward ended03:59:59UTC, its lease/grants expired
 04:00UTC, and overnight successor leaf/CRL expired05:17:18UTC. Both gateways were failed/stopped;

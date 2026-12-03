@@ -1,0 +1,1939 @@
+{
+  "schema": 1,
+  "task": "morning-due-renewal-readback-and-finite-owner-continuity",
+  "checkpoint": "13dbe8e334032de6d58f02a31f0a2a174374f2a3",
+  "result": "MORNING_AUTOMATIC_RENEWAL_ACCEPTED_BOUNDED_OWNER_CONTINUITY_ACTIVE_AUTONOMY_BLOCKED",
+  "morning": {
+    "unit": "family-connect-credential-renewal.service",
+    "invocation": "8cf2f27219cc417a87c74df5b2fbdc49",
+    "operation_id": "scheduled-1796288826-cd0437383d77c31a",
+    "started_at": "2026-12-03T09:07:00.850966Z",
+    "committed_at": "2026-12-03T09:08:15.430806+00:00",
+    "terminal": "COMMITTED",
+    "systemd_result": "success",
+    "cleanup": "CLEANED_ALL_THREE",
+    "first_cause": null,
+    "source": "NATURAL_SCHEDULED_DUE",
+    "topology": "PREVIOUS_VALID_OWNER_ROUTE",
+    "manual_replay": false,
+    "floor": 27498,
+    "leaf_crl_expiry": "2026-12-03T13:07:34Z",
+    "authority_expiry": "2027-01-16T22:36:48Z"
+  },
+  "nodes": {
+    "RU": {
+      "at": "2026-12-03T11:00:47.328043+00:00",
+      "source_sha256": "e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc",
+      "ownership": null,
+      "current_state_files": {
+        "completed.json": "d37aebefc52198b33e19980f877b77a209de6ae1281837c26e2dc11af9cab0ee",
+        "operation.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "archive": {
+        "manifest_sha256": "727055065b1d5cfc9c55034b0bc73ad87a565106bd275be4b8608ecb523f4835",
+        "verified": true,
+        "member_count": 9,
+        "ledger": {
+          "manifest_sha256": "727055065b1d5cfc9c55034b0bc73ad87a565106bd275be4b8608ecb523f4835",
+          "result": "CLEANED",
+          "timestamp": 1796288891
+        },
+        "start_intents": [
+          "start-intent-0.json"
+        ]
+      },
+      "crl": {
+        "sequence": 27498,
+        "expires_at": "2026-12-03 13:07:34+00:00",
+        "sha256": "1a112fe0ffaa59c8285dae3b2a3087c0116911e2ecb88d5b9c03cd478d69ef70"
+      },
+      "leaf": null,
+      "authorities": {
+        "authority": {
+          "signature_verified": true,
+          "authority_sha256": "39919c91656e1b760088419de8cd2818ac1fad085ffedf8475f947d6a30f3922",
+          "issued_at": 1792363008,
+          "expires_at": 1800139008,
+          "minimum_revision": 1,
+          "issuer_expiry": "2027-01-16 22:36:48+00:00"
+        },
+        "secondary_authority": {
+          "signature_verified": true,
+          "authority_sha256": "63f6ac9b425d3646f0c636e0fda5be77feacf3d3b4107235a03e509329e048c6",
+          "issued_at": 1793731277,
+          "expires_at": 1800139008,
+          "minimum_revision": 1,
+          "issuer_expiry": "2027-01-16 22:36:48+00:00"
+        }
+      },
+      "services": {
+        "family-connect-friends-http-candidate.service": {
+          "ActiveState": "active",
+          "SubState": "running",
+          "InvocationID": "7dd08bab25f0480ab720e0d6be9f92ed",
+          "MainPID": "3579834",
+          "Result": "success",
+          "NRestarts": "0"
+        },
+        "family-connect-restricted-sync.timer": {
+          "ActiveState": "inactive",
+          "SubState": "dead",
+          "InvocationID": "",
+          "Result": "success"
+        },
+        "family-connect-restricted-sync.service": {
+          "ActiveState": "inactive",
+          "SubState": "dead",
+          "InvocationID": "",
+          "MainPID": "0",
+          "Result": "success",
+          "NRestarts": "0"
+        },
+        "family-connect-restricted-directory-sync.timer": {
+          "ActiveState": "active",
+          "SubState": "waiting",
+          "InvocationID": "c1c2dc2089ff40189aa01197c1683856",
+          "Result": "success"
+        },
+        "family-connect-restricted-directory-sync.service": {
+          "ActiveState": "inactive",
+          "SubState": "dead",
+          "InvocationID": "c70bf2a476e447a58edb38df7c6ca74f",
+          "MainPID": "0",
+          "Result": "success",
+          "NRestarts": "0"
+        }
+      },
+      "profile_validation": null,
+      "directories": {
+        "NL": {
+          "path": "/opt/apps/family_connect/friends-restricted/directory.json",
+          "bytes": 292,
+          "sha256": "1f7f842ef5d431b47bd441d78dfb1fcc0b0dbf48c9adb72bc819f358242b04de",
+          "uid": 0,
+          "gid": 0,
+          "mode": "0o600",
+          "issued_at": "2026-12-03T09:08:07.001218966Z",
+          "expires_at": "2026-12-03T13:08:04.060966647Z",
+          "current_validation": "PASS"
+        },
+        "NL2": {
+          "path": "/opt/apps/family_connect/friends-restricted/gateways/nl-amsterdam-2/directory.json",
+          "bytes": 292,
+          "sha256": "6b3074ab56d8eda9e040c96583f7d0fc549d9c5f271e7be59396411a042ac807",
+          "uid": 0,
+          "gid": 0,
+          "mode": "0o600",
+          "issued_at": "2026-12-03T09:08:08.293941418Z",
+          "expires_at": "2026-12-03T13:08:06.175709938Z",
+          "current_validation": "PASS"
+        }
+      }
+    },
+    "NL1": {
+      "at": "2026-12-03T11:00:49.316442+00:00",
+      "source_sha256": "e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc",
+      "ownership": null,
+      "current_state_files": {
+        "operation.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "completed.json": "b8fbda7a409abea549091044add0e13a51e122a9fd1b79a7bd65224f2d5d3f44"
+      },
+      "archive": {
+        "manifest_sha256": "d73ccd150e9685c8f0a73ed38aee367b1563e33763630a428fe50fe1230c84ea",
+        "verified": true,
+        "member_count": 8,
+        "ledger": {
+          "manifest_sha256": "d73ccd150e9685c8f0a73ed38aee367b1563e33763630a428fe50fe1230c84ea",
+          "result": "CLEANED",
+          "timestamp": 1796288892
+        },
+        "start_intents": [
+          "start-intent-0.json"
+        ]
+      },
+      "crl": {
+        "sequence": 27498,
+        "expires_at": "2026-12-03 13:07:34+00:00",
+        "sha256": "1a112fe0ffaa59c8285dae3b2a3087c0116911e2ecb88d5b9c03cd478d69ef70"
+      },
+      "leaf": {
+        "expires_at": "2026-12-03 13:07:34+00:00",
+        "minimum_crl": 27498,
+        "minimum_revision": 1
+      },
+      "authorities": {
+        "authority": {
+          "signature_verified": true,
+          "authority_sha256": "39919c91656e1b760088419de8cd2818ac1fad085ffedf8475f947d6a30f3922",
+          "issued_at": 1792363008,
+          "expires_at": 1800139008,
+          "minimum_revision": 1,
+          "issuer_expiry": "2027-01-16 22:36:48+00:00"
+        }
+      },
+      "services": {
+        "family-connect-restricted-bootstrap.service": {
+          "ActiveState": "active",
+          "SubState": "running",
+          "InvocationID": "5dcd1a9c8cbd4983ba2a50872a794ccd",
+          "MainPID": "124887",
+          "Result": "success",
+          "NRestarts": "0"
+        }
+      },
+      "profile_validation": "PASS_CURRENT_SUCCESSOR",
+      "directories": {
+        "NL": {
+          "path": "/opt/apps/family_connect/friends-restricted/directory.json",
+          "bytes": 292,
+          "sha256": "1f7f842ef5d431b47bd441d78dfb1fcc0b0dbf48c9adb72bc819f358242b04de",
+          "uid": 979,
+          "gid": 979,
+          "mode": "0o600",
+          "issued_at": "2026-12-03T09:08:07.001218966Z",
+          "expires_at": "2026-12-03T13:08:04.060966647Z",
+          "current_validation": "PASS"
+        }
+      }
+    },
+    "NL2": {
+      "at": "2026-12-03T11:00:50.508896+00:00",
+      "source_sha256": "e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc",
+      "ownership": null,
+      "current_state_files": {
+        "operation.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "completed.json": "216629142249020c91fb4712f56a100460fca769944d6a4c244c8db565a424f2"
+      },
+      "archive": {
+        "manifest_sha256": "24350d963a847245de4ff9ea137590e3748df7bed28c3c05a11a13924a87d054",
+        "verified": true,
+        "member_count": 8,
+        "ledger": {
+          "manifest_sha256": "24350d963a847245de4ff9ea137590e3748df7bed28c3c05a11a13924a87d054",
+          "result": "CLEANED",
+          "timestamp": 1796288895
+        },
+        "start_intents": [
+          "start-intent-0.json"
+        ]
+      },
+      "crl": {
+        "sequence": 27498,
+        "expires_at": "2026-12-03 13:07:34+00:00",
+        "sha256": "1a112fe0ffaa59c8285dae3b2a3087c0116911e2ecb88d5b9c03cd478d69ef70"
+      },
+      "leaf": {
+        "expires_at": "2026-12-03 13:07:34+00:00",
+        "minimum_crl": 27498,
+        "minimum_revision": 1
+      },
+      "authorities": {
+        "authority": {
+          "signature_verified": true,
+          "authority_sha256": "63f6ac9b425d3646f0c636e0fda5be77feacf3d3b4107235a03e509329e048c6",
+          "issued_at": 1793731277,
+          "expires_at": 1800139008,
+          "minimum_revision": 1,
+          "issuer_expiry": "2027-01-16 22:36:48+00:00"
+        }
+      },
+      "services": {
+        "family-connect-restricted-bootstrap.service": {
+          "MainPID": "543889",
+          "Result": "success",
+          "NRestarts": "0",
+          "ActiveState": "active",
+          "SubState": "running",
+          "InvocationID": "17410b2647ff4ea5a63f6adaa59579bc"
+        }
+      },
+      "profile_validation": "PASS_CURRENT_SUCCESSOR",
+      "directories": {
+        "NL2": {
+          "path": "/opt/apps/family_connect/friends-restricted/directory.json",
+          "bytes": 292,
+          "sha256": "6b3074ab56d8eda9e040c96583f7d0fc549d9c5f271e7be59396411a042ac807",
+          "uid": 993,
+          "gid": 993,
+          "mode": "0o600",
+          "issued_at": "2026-12-03T09:08:08.293941418Z",
+          "expires_at": "2026-12-03T13:08:06.175709938Z",
+          "current_validation": "PASS"
+        }
+      }
+    }
+  },
+  "traffic": [
+    {
+      "evidence": "traffic-NL1-isolated",
+      "at": "2026-12-03T10:47:11+00:00",
+      "node": "NL1",
+      "returncode": 0,
+      "binary_sha256": "47996b050529269c9007354adf05c28eb83368727f40006c2149d12b94308e5c",
+      "directory_source": "AUTHENTICATED_HTTPS_READINESS_NATIVE_IMPORT",
+      "family_authenticated": true,
+      "https_pass": 4,
+      "dns_pass": 3,
+      "mux_pass": true,
+      "expected_egress": true,
+      "challenge": {
+        "status": 200,
+        "tls_version": "TLSv1.3"
+      },
+      "delivery": {
+        "status": 200,
+        "tls_version": "TLSv1.3"
+      },
+      "cleanup": {
+        "no_ssh_forward": true,
+        "native_probe_reaped": true,
+        "identity_unchanged": true
+      }
+    },
+    {
+      "evidence": "traffic-NL2-isolated",
+      "at": "2026-12-03T10:50:51+00:00",
+      "node": "NL2",
+      "returncode": 1,
+      "binary_sha256": "e113e7e9266419ab4a845a19a5538b4d59a6eed599ad68d071afe65f251afe05",
+      "directory_source": "AUTHENTICATED_HTTPS_READINESS_NATIVE_IMPORT",
+      "family_authenticated": true,
+      "https_pass": 3,
+      "dns_pass": 0,
+      "mux_pass": false,
+      "expected_egress": false,
+      "challenge": {
+        "status": 200,
+        "tls_version": "TLSv1.3"
+      },
+      "delivery": {
+        "status": 200,
+        "tls_version": "TLSv1.3"
+      },
+      "cleanup": {
+        "no_ssh_forward": true,
+        "native_probe_reaped": true,
+        "identity_unchanged": true
+      }
+    },
+    {
+      "evidence": "traffic-post-NL2-isolated",
+      "at": "2026-12-03T11:01:38+00:00",
+      "node": "NL2",
+      "returncode": 1,
+      "binary_sha256": "e113e7e9266419ab4a845a19a5538b4d59a6eed599ad68d071afe65f251afe05",
+      "directory_source": "AUTHENTICATED_HTTPS_READINESS_NATIVE_IMPORT",
+      "family_authenticated": true,
+      "https_pass": 0,
+      "dns_pass": 0,
+      "mux_pass": false,
+      "expected_egress": false,
+      "challenge": {
+        "status": 200,
+        "tls_version": "TLSv1.3"
+      },
+      "delivery": {
+        "status": 200,
+        "tls_version": "TLSv1.3"
+      },
+      "cleanup": {
+        "no_ssh_forward": true,
+        "native_probe_reaped": true,
+        "identity_unchanged": true
+      }
+    },
+    {
+      "evidence": "traffic-post-NL1-isolated",
+      "at": "2026-12-03T11:05:01+00:00",
+      "node": "NL1",
+      "returncode": 0,
+      "binary_sha256": "47996b050529269c9007354adf05c28eb83368727f40006c2149d12b94308e5c",
+      "directory_source": "AUTHENTICATED_HTTPS_READINESS_NATIVE_IMPORT",
+      "family_authenticated": true,
+      "https_pass": 4,
+      "dns_pass": 3,
+      "mux_pass": true,
+      "expected_egress": true,
+      "challenge": {
+        "status": 200,
+        "tls_version": "TLSv1.3"
+      },
+      "delivery": {
+        "status": 200,
+        "tls_version": "TLSv1.3"
+      },
+      "cleanup": {
+        "no_ssh_forward": true,
+        "native_probe_reaped": true,
+        "identity_unchanged": true
+      }
+    },
+    {
+      "evidence": "traffic-NL2-diagnostic",
+      "at": "2026-12-03T11:06:28+00:00",
+      "node": "NL2",
+      "returncode": 1,
+      "binary_sha256": "3838911892ccbff1abba47bbb3ca87478ab8a1d19f304b9ddd7be4f9217fd175",
+      "directory_source": "AUTHENTICATED_HTTPS_READINESS_NATIVE_IMPORT",
+      "family_authenticated": true,
+      "https_pass": 3,
+      "dns_pass": 0,
+      "mux_pass": false,
+      "expected_egress": false,
+      "challenge": {
+        "status": 200,
+        "tls_version": "TLSv1.3"
+      },
+      "delivery": {
+        "status": 200,
+        "tls_version": "TLSv1.3"
+      },
+      "cleanup": {
+        "no_ssh_forward": true,
+        "native_probe_reaped": true,
+        "identity_unchanged": true
+      }
+    },
+    {
+      "evidence": "traffic-confirm-NL2-isolated",
+      "at": "2026-12-03T11:10:16+00:00",
+      "node": "NL2",
+      "returncode": 0,
+      "binary_sha256": "e113e7e9266419ab4a845a19a5538b4d59a6eed599ad68d071afe65f251afe05",
+      "directory_source": "AUTHENTICATED_HTTPS_READINESS_NATIVE_IMPORT",
+      "family_authenticated": true,
+      "https_pass": 4,
+      "dns_pass": 3,
+      "mux_pass": true,
+      "expected_egress": true,
+      "challenge": {
+        "status": 200,
+        "tls_version": "TLSv1.3"
+      },
+      "delivery": {
+        "status": 200,
+        "tls_version": "TLSv1.3"
+      },
+      "cleanup": {
+        "no_ssh_forward": true,
+        "native_probe_reaped": true,
+        "identity_unchanged": true
+      }
+    }
+  ],
+  "traffic_limitations": {
+    "nl2_original_attempts": "HTTPS3/4,0/4; DNS/egress not reached",
+    "nl2_observation_only_attempt": "HTTPS3/4; example.com destination TLS verified, http.ReadResponse unexpected EOF, remote-half-closed",
+    "nl2_final_unchanged_cli": "PASS; not proof of eliminating the earlier intermittent failure",
+    "cause": "UNKNOWN; neither credential expiry nor responsible network actor established",
+    "production_gateway_change": false,
+    "diagnostic_installed": false,
+    "diagnostic_build": {
+      "exit": 0,
+      "sha256": "3838911892ccbff1abba47bbb3ca87478ab8a1d19f304b9ddd7be4f9217fd175",
+      "observation_only": true,
+      "installed": false
+    },
+    "direct_same_uid_namespace": "example.com HTTP200, expected NL2 egress HTTP200; speed.cloudflare.com HTTPError with status not captured, not a MESH traffic acceptance"
+  },
+  "control": {
+    "route": "RU canonical UDS -> finite OWNER forward -> real pinned NL SSH; native MESH user traffic unchanged",
+    "owner_required": true,
+    "unit": "fc-mesh-owner-control-continuity-20261203-1045.service",
+    "invocation": "0cdcc70a1afc4f4db98c94aabc41b959",
+    "pid": 1402791,
+    "issued_at": "2026-12-03T10:49:28+00:00",
+    "expires_at": "2026-12-03T16:45:00Z",
+    "unit_stop_at": "2026-12-03T16:44:59Z",
+    "restart": "no",
+    "automatic_extension": false,
+    "automatic_reconnect": false,
+    "rpc_retry": false,
+    "loss": "maintenance path unavailable until an explicitly checked bounded transport replacement; existing credentials remain valid only until their own expiry",
+    "old_unit": "fc-mesh-owner-control-recovery-20261203.service",
+    "old_unit_stopped": true,
+    "old_exact_noon_grants_retired": true,
+    "packages": {
+      "owner-control-e68f85796712-recovery-20261203": {
+        "package": "/var/lib/fc-profile-control/owner-control-e68f85796712-continuity-20261203-1045",
+        "files": [
+          {
+            "path": "/var/lib/fc-profile-control/owner-control-e68f85796712-continuity-20261203-1045/owner_control_ssh.py",
+            "sha256": "e68f857967120f2035520ea3e75803170460b0096290565cd22df477392e4a09",
+            "uid": 0,
+            "gid": 0,
+            "mode": 420
+          },
+          {
+            "path": "/var/lib/fc-profile-control/owner-control-e68f85796712-continuity-20261203-1045/owner_control_stream.py",
+            "sha256": "ff1e3d8937a0c07aa402937e3eea379bd19c7baf90d6c5895f8a2f7245087e94",
+            "uid": 0,
+            "gid": 0,
+            "mode": 420
+          },
+          {
+            "path": "/var/lib/fc-profile-control/owner-control-e68f85796712-continuity-20261203-1045/route.json",
+            "sha256": "eb7df49045cff9e234f7f0ee48977bac6e57b7feb81f2a2d7a2eb80287674a9a",
+            "uid": 0,
+            "gid": 0,
+            "mode": 420
+          },
+          {
+            "path": "/var/lib/fc-profile-control/owner-control-e68f85796712-continuity-20261203-1045/ssh",
+            "sha256": "e74efeb117f7d2c5dffb80876eace10943e5664b645c9fd5f833040028e5fc45",
+            "uid": 0,
+            "gid": 0,
+            "mode": 493
+          }
+        ],
+        "issued_at": 1796294968,
+        "expires_at": 1796316300
+      },
+      "owner-control-a19aca2a8438-recovery-20261203": {
+        "package": "/var/lib/fc-profile-control/owner-control-a19aca2a8438-continuity-20261203-1045",
+        "files": [
+          {
+            "path": "/var/lib/fc-profile-control/owner-control-a19aca2a8438-continuity-20261203-1045/owner_control_ssh.py",
+            "sha256": "a19aca2a84386ef0140d3f74f3054a37fb4d955a1b2923381e2f4d45b0e46dea",
+            "uid": 0,
+            "gid": 0,
+            "mode": 420
+          },
+          {
+            "path": "/var/lib/fc-profile-control/owner-control-a19aca2a8438-continuity-20261203-1045/owner_control_stream.py",
+            "sha256": "ff1e3d8937a0c07aa402937e3eea379bd19c7baf90d6c5895f8a2f7245087e94",
+            "uid": 0,
+            "gid": 0,
+            "mode": 420
+          },
+          {
+            "path": "/var/lib/fc-profile-control/owner-control-a19aca2a8438-continuity-20261203-1045/route.json",
+            "sha256": "3f2596580923ed21cb57b0f482942bd24b8a6d61d86733db70072354d6fa5ce7",
+            "uid": 0,
+            "gid": 0,
+            "mode": 420
+          },
+          {
+            "path": "/var/lib/fc-profile-control/owner-control-a19aca2a8438-continuity-20261203-1045/ssh",
+            "sha256": "a1c1876bc4d40422ad4d60cdbd28a225de180449caec5e524277c5f1e7633a3c",
+            "uid": 0,
+            "gid": 0,
+            "mode": 493
+          }
+        ],
+        "issued_at": 1796294968,
+        "expires_at": 1796316300
+      }
+    },
+    "delivery_changes": [
+      {
+        "name": "credential-renewal",
+        "before": {
+          "path": "/etc/systemd/system/family-connect-credential-renewal.service.d/99-owner-recovery-20261203.conf",
+          "sha256": "5845dce3be0b0e89e6691188de7f562d9c94989f9ffbab8c0047bcd5362c3bd1",
+          "uid": 0,
+          "gid": 0,
+          "mode": 420
+        },
+        "after_path": "/etc/systemd/system/family-connect-credential-renewal.service.d/99-owner-continuity-20261203-1045.conf",
+        "text": "[Service]\nBindReadOnlyPaths=\nBindReadOnlyPaths=/usr/bin/ssh:/run/family-connect-ssh-original\nBindReadOnlyPaths=/var/lib/fc-profile-control/owner-control-e68f85796712-continuity-20261203-1045/ssh:/usr/bin/ssh\nBindReadOnlyPaths=/run/fc-mesh-owner-control-20261202/nl1-continuity-20261203-1045.sock:/run/fc-mesh-owner-control-20261202/nl1.sock\nBindReadOnlyPaths=/run/fc-mesh-owner-control-20261202/nl2-continuity-20261203-1045.sock:/run/fc-mesh-owner-control-20261202/nl2.sock\n",
+        "after_sha256": "2e4b76e9ff090e485cf7b915d2d6f03ddb60561266dfede3d25241e05f7bfa1c",
+        "package": "/var/lib/fc-profile-control/owner-control-e68f85796712-continuity-20261203-1045"
+      },
+      {
+        "name": "restricted-directory-sync",
+        "before": {
+          "path": "/etc/systemd/system/family-connect-restricted-directory-sync.service.d/99-owner-recovery-20261203.conf",
+          "sha256": "5845dce3be0b0e89e6691188de7f562d9c94989f9ffbab8c0047bcd5362c3bd1",
+          "uid": 0,
+          "gid": 0,
+          "mode": 420
+        },
+        "after_path": "/etc/systemd/system/family-connect-restricted-directory-sync.service.d/99-owner-continuity-20261203-1045.conf",
+        "text": "[Service]\nBindReadOnlyPaths=\nBindReadOnlyPaths=/usr/bin/ssh:/run/family-connect-ssh-original\nBindReadOnlyPaths=/var/lib/fc-profile-control/owner-control-e68f85796712-continuity-20261203-1045/ssh:/usr/bin/ssh\nBindReadOnlyPaths=/run/fc-mesh-owner-control-20261202/nl1-continuity-20261203-1045.sock:/run/fc-mesh-owner-control-20261202/nl1.sock\nBindReadOnlyPaths=/run/fc-mesh-owner-control-20261202/nl2-continuity-20261203-1045.sock:/run/fc-mesh-owner-control-20261202/nl2.sock\n",
+        "after_sha256": "2e4b76e9ff090e485cf7b915d2d6f03ddb60561266dfede3d25241e05f7bfa1c",
+        "package": "/var/lib/fc-profile-control/owner-control-e68f85796712-continuity-20261203-1045"
+      },
+      {
+        "name": "server-load",
+        "before": {
+          "path": "/etc/systemd/system/family-connect-server-load.service.d/99-owner-recovery-20261203.conf",
+          "sha256": "6d21fce33068d0db69a9560368be512b83497e06c93aef56e3234b0846f58977",
+          "uid": 0,
+          "gid": 0,
+          "mode": 420
+        },
+        "after_path": "/etc/systemd/system/family-connect-server-load.service.d/99-owner-continuity-20261203-1045.conf",
+        "text": "[Service]\nBindReadOnlyPaths=\nBindReadOnlyPaths=/opt/apps/family_connect/server-load/owner-control-view:/var/lib/fc-profile-control\nBindReadOnlyPaths=/usr/bin/ssh:/run/family-connect-ssh-original\nBindReadOnlyPaths=/var/lib/fc-profile-control/owner-control-a19aca2a8438-continuity-20261203-1045/ssh:/usr/bin/ssh\nBindPaths=/opt/apps/family_connect/state-product-https/config/server-load:/opt/apps/family_connect/server-load/public\nBindReadOnlyPaths=/run/fc-mesh-owner-control-20261202/nl1-continuity-20261203-1045.sock:/run/fc-mesh-owner-control-20261202/nl1.sock\nBindReadOnlyPaths=/run/fc-mesh-owner-control-20261202/nl2-continuity-20261203-1045.sock:/run/fc-mesh-owner-control-20261202/nl2.sock\n",
+        "after_sha256": "404d1b09205133a5ea9021e838d3829b2dcf092f2c970e2af7f692fef4373226",
+        "package": "/var/lib/fc-profile-control/owner-control-a19aca2a8438-continuity-20261203-1045"
+      }
+    ],
+    "grant_retirements": {
+      "NL1": {
+        "at": 1796295626.848311,
+        "grants": [
+          {
+            "before": {
+              "path": "/root/.ssh/authorized_keys",
+              "sha256": "7943562a78f5bc2273192e148f6bcecffe11f44fbcdb34b5d1f748849e36dde5",
+              "uid": 0,
+              "gid": 0,
+              "mode": 384
+            },
+            "after": {
+              "path": "/root/.ssh/authorized_keys",
+              "sha256": "95edb9eda5aa9bd00c7523119efa73a6ba7fffa25e1d9036103fc3ee11b83505",
+              "uid": 0,
+              "gid": 0,
+              "mode": 384
+            },
+            "removed_line_sha256": "7a41b30ab15a62131cd26f8979f1646921a71b3891e114d2d66f8225a70c54c0",
+            "retained_line_sha256": "25a13671ceca5a211789807097f433b989929f463b303d595913531ad1a7ea1e",
+            "expires_at": 1796316300
+          },
+          {
+            "before": {
+              "path": "/var/lib/family-connect-restricted/.ssh/authorized_keys",
+              "sha256": "9571b10f66d256c41a93b060e30800165793cc687885f5183b5ff5443b24fbd1",
+              "uid": 0,
+              "gid": 979,
+              "mode": 416
+            },
+            "after": {
+              "path": "/var/lib/family-connect-restricted/.ssh/authorized_keys",
+              "sha256": "f45580f1485468987fcf5cd16a577e3211ffdf392384be5a70317ed460284298",
+              "uid": 0,
+              "gid": 979,
+              "mode": 416
+            },
+            "removed_line_sha256": "571e6f5a022c702ab56ea864b9b92901ce0acb9d5a7be1035c2d8785ad7ac2c9",
+            "retained_line_sha256": "f81953f50a03fffd4425e638ac781923ac7c844216321f251bc53b2e58ac1afc",
+            "expires_at": 1796316300
+          }
+        ]
+      },
+      "NL2": {
+        "at": 1796295627.7410688,
+        "grants": [
+          {
+            "before": {
+              "path": "/root/.ssh/authorized_keys",
+              "sha256": "b5cf4d69d6a27a59b93e264f7bc8f522160fdb99959eb39c72eaea5cb10c762f",
+              "uid": 0,
+              "gid": 0,
+              "mode": 384
+            },
+            "after": {
+              "path": "/root/.ssh/authorized_keys",
+              "sha256": "2e20f23e3757823c1ae033ca61d42058dcee461523df15507db6564c81908d32",
+              "uid": 0,
+              "gid": 0,
+              "mode": 384
+            },
+            "removed_line_sha256": "7a41b30ab15a62131cd26f8979f1646921a71b3891e114d2d66f8225a70c54c0",
+            "retained_line_sha256": "25a13671ceca5a211789807097f433b989929f463b303d595913531ad1a7ea1e",
+            "expires_at": 1796316300
+          }
+        ]
+      }
+    },
+    "qualification": {
+      "root-qualified": {
+        "exit": 0,
+        "elapsed": 10.734026798047125
+      },
+      "transition-root-qualified": {
+        "exit": 0,
+        "elapsed": 9.240099281072617
+      },
+      "post-root-qualified": {
+        "exit": 0,
+        "elapsed": 10.208143291063607
+      },
+      "directory-qualified-v2": {
+        "exit": 0,
+        "elapsed": 4.3235742608085275
+      },
+      "load-qualified": {
+        "exit": 0,
+        "elapsed": 31.254456486552954
+      }
+    },
+    "load_calls": [
+      {
+        "target": "root@185.10.158.212",
+        "exit": 0,
+        "elapsed": 4.398616197519004,
+        "length": 275,
+        "sha256": "d8a01b27018551928b466753b4e7828f195d5171eecdaa317e493f34485e2211",
+        "stderr": "",
+        "keys": [
+          "capacity_basis",
+          "capacity_direction",
+          "capacity_mbps",
+          "channel_percent",
+          "country",
+          "cpu_percent",
+          "gateway_id",
+          "load_percent",
+          "observed_at",
+          "reason",
+          "rx_mbps",
+          "tx_mbps"
+        ]
+      },
+      {
+        "target": "root@185.10.158.196",
+        "exit": 0,
+        "elapsed": 5.037495668046176,
+        "length": 272,
+        "sha256": "42086ef1f05158dbab104386df6eee7d8b0aa96d37580cfed13a4b2dad6bf43f",
+        "stderr": "",
+        "keys": [
+          "capacity_basis",
+          "capacity_direction",
+          "capacity_mbps",
+          "channel_percent",
+          "country",
+          "cpu_percent",
+          "gateway_id",
+          "load_percent",
+          "observed_at",
+          "reason",
+          "rx_mbps",
+          "tx_mbps"
+        ]
+      },
+      {
+        "target": "root@185.10.158.212",
+        "exit": 0,
+        "elapsed": 4.1880711345002055,
+        "length": 275,
+        "sha256": "e684374583dd3d742da0d022d202da3e58d1fabbd8315e1f3481174a82b56e6b",
+        "stderr": "",
+        "keys": [
+          "capacity_basis",
+          "capacity_direction",
+          "capacity_mbps",
+          "channel_percent",
+          "country",
+          "cpu_percent",
+          "gateway_id",
+          "load_percent",
+          "observed_at",
+          "reason",
+          "rx_mbps",
+          "tx_mbps"
+        ]
+      },
+      {
+        "target": "root@185.10.158.196",
+        "exit": 0,
+        "elapsed": 4.470329562202096,
+        "length": 275,
+        "sha256": "e7a4bfa259a26b0b1a550a428358c96575a83e94ebc7e8efe1f85079a8f83e5b",
+        "stderr": "",
+        "keys": [
+          "capacity_basis",
+          "capacity_direction",
+          "capacity_mbps",
+          "channel_percent",
+          "country",
+          "cpu_percent",
+          "gateway_id",
+          "load_percent",
+          "observed_at",
+          "reason",
+          "rx_mbps",
+          "tx_mbps"
+        ]
+      },
+      {
+        "target": "root@185.10.158.212",
+        "exit": 0,
+        "elapsed": 4.105408860370517,
+        "length": 275,
+        "sha256": "e684374583dd3d742da0d022d202da3e58d1fabbd8315e1f3481174a82b56e6b",
+        "stderr": "",
+        "keys": [
+          "capacity_basis",
+          "capacity_direction",
+          "capacity_mbps",
+          "channel_percent",
+          "country",
+          "cpu_percent",
+          "gateway_id",
+          "load_percent",
+          "observed_at",
+          "reason",
+          "rx_mbps",
+          "tx_mbps"
+        ]
+      },
+      {
+        "target": "root@185.10.158.196",
+        "exit": 0,
+        "elapsed": 4.068021669052541,
+        "length": 275,
+        "sha256": "e7a4bfa259a26b0b1a550a428358c96575a83e94ebc7e8efe1f85079a8f83e5b",
+        "stderr": "",
+        "keys": [
+          "capacity_basis",
+          "capacity_direction",
+          "capacity_mbps",
+          "channel_percent",
+          "country",
+          "cpu_percent",
+          "gateway_id",
+          "load_percent",
+          "observed_at",
+          "reason",
+          "rx_mbps",
+          "tx_mbps"
+        ]
+      }
+    ],
+    "load_uid": 994,
+    "load_gid": 982,
+    "cpu_percent": 5,
+    "memory_bytes": 100663296,
+    "deadline_seconds": 6,
+    "units": {
+      "credential-renewal.service": {
+        "InvocationID": "2264e896e45542bbaf1719451cf4a126",
+        "ActiveState": "inactive",
+        "SubState": "dead",
+        "Result": "success",
+        "MainPID": "0",
+        "ExecMainCode": "1",
+        "ExecMainStatus": "0",
+        "ExecMainStartTimestamp": "Thu 2026-12-03 14:07:07 MSK",
+        "ExecMainExitTimestamp": "Thu 2026-12-03 14:07:17 MSK",
+        "User": "root",
+        "Group": null,
+        "CPUQuotaPerSecUSec": "infinity",
+        "MemoryMax": "infinity",
+        "NeedDaemonReload": "no",
+        "BindReadOnlyPaths": "/usr/bin/ssh:/run/family-connect-ssh-original:rbind /var/lib/fc-profile-control/owner-control-e68f85796712-continuity-20261203-1045/ssh:/usr/bin/ssh:rbind /run/fc-mesh-owner-control-20261202/nl1-continuity-20261203-1045.sock:/run/fc-mesh-owner-control-20261202/nl1.sock:rbind /run/fc-mesh-owner-control-20261202/nl2-continuity-20261203-1045.sock:/run/fc-mesh-owner-control-20261202/nl2.sock:rbind",
+        "BindPaths": null,
+        "ReadWritePaths": "/opt/apps/family_connect/friends-restricted /opt/apps/family_connect/friends-access",
+        "TimeoutStartUSec": "10min",
+        "TimeoutStopUSec": "1min 30s",
+        "Restart": "no"
+      },
+      "restricted-directory-sync.service": {
+        "InvocationID": "5d9483bfba3b49ccb150afb9f045d963",
+        "ActiveState": "inactive",
+        "SubState": "dead",
+        "Result": "success",
+        "MainPID": "0",
+        "ExecMainCode": "1",
+        "ExecMainStatus": "0",
+        "ExecMainStartTimestamp": "Thu 2026-12-03 14:09:18 MSK",
+        "ExecMainExitTimestamp": "Thu 2026-12-03 14:09:23 MSK",
+        "User": "root",
+        "Group": null,
+        "CPUQuotaPerSecUSec": "infinity",
+        "MemoryMax": "infinity",
+        "NeedDaemonReload": "no",
+        "BindReadOnlyPaths": "/usr/bin/ssh:/run/family-connect-ssh-original:rbind /var/lib/fc-profile-control/owner-control-e68f85796712-continuity-20261203-1045/ssh:/usr/bin/ssh:rbind /run/fc-mesh-owner-control-20261202/nl1-continuity-20261203-1045.sock:/run/fc-mesh-owner-control-20261202/nl1.sock:rbind /run/fc-mesh-owner-control-20261202/nl2-continuity-20261203-1045.sock:/run/fc-mesh-owner-control-20261202/nl2.sock:rbind",
+        "BindPaths": null,
+        "ReadWritePaths": "/opt/apps/family_connect/friends-restricted",
+        "TimeoutStartUSec": "1min",
+        "TimeoutStopUSec": "1min 30s",
+        "Restart": "no"
+      },
+      "server-load.service": {
+        "InvocationID": "cc60a3fe89e549ef84c47a2566330ca5",
+        "ActiveState": "active",
+        "SubState": "running",
+        "Result": "success",
+        "MainPID": "3900481",
+        "ExecMainCode": "0",
+        "ExecMainStatus": "0",
+        "ExecMainStartTimestamp": "Thu 2026-12-03 13:58:25 MSK",
+        "ExecMainExitTimestamp": null,
+        "User": "fc-load",
+        "Group": "fc-load",
+        "CPUQuotaPerSecUSec": "50ms",
+        "MemoryMax": "100663296",
+        "NeedDaemonReload": "no",
+        "BindReadOnlyPaths": "/opt/apps/family_connect/server-load/owner-control-view:/var/lib/fc-profile-control:rbind /usr/bin/ssh:/run/family-connect-ssh-original:rbind /var/lib/fc-profile-control/owner-control-a19aca2a8438-continuity-20261203-1045/ssh:/usr/bin/ssh:rbind /run/fc-mesh-owner-control-20261202/nl1-continuity-20261203-1045.sock:/run/fc-mesh-owner-control-20261202/nl1.sock:rbind /run/fc-mesh-owner-control-20261202/nl2-continuity-20261203-1045.sock:/run/fc-mesh-owner-control-20261202/nl2.sock:rbind",
+        "BindPaths": "/opt/apps/family_connect/state-product-https/config/server-load:/opt/apps/family_connect/server-load/public:rbind",
+        "ReadWritePaths": "/opt/apps/family_connect/server-load/snapshot /opt/apps/family_connect/server-load/public",
+        "TimeoutStartUSec": "1min 30s",
+        "TimeoutStopUSec": "1min 30s",
+        "Restart": "on-failure"
+      },
+      "friends-http-candidate.service": {
+        "InvocationID": "7dd08bab25f0480ab720e0d6be9f92ed",
+        "ActiveState": "active",
+        "SubState": "running",
+        "Result": "success",
+        "MainPID": "3579834",
+        "ExecMainCode": "0",
+        "ExecMainStatus": "0",
+        "ExecMainStartTimestamp": "Thu 2026-12-03 12:08:10 MSK",
+        "ExecMainExitTimestamp": null,
+        "User": null,
+        "Group": null,
+        "CPUQuotaPerSecUSec": "infinity",
+        "MemoryMax": "268435456",
+        "NeedDaemonReload": "no",
+        "BindReadOnlyPaths": null,
+        "BindPaths": null,
+        "ReadWritePaths": null,
+        "TimeoutStartUSec": "1min 30s",
+        "TimeoutStopUSec": "infinity",
+        "Restart": "no"
+      }
+    },
+    "sockets": [
+      {
+        "path": "/run/fc-mesh-owner-control-20261202/nl1-continuity-20261203-1045.sock",
+        "inode": 47808460,
+        "mounted_inode": 47808460,
+        "uid": 0,
+        "gid": 982,
+        "mode": 432
+      },
+      {
+        "path": "/run/fc-mesh-owner-control-20261202/nl2-continuity-20261203-1045.sock",
+        "inode": 47808461,
+        "mounted_inode": 47808461,
+        "uid": 0,
+        "gid": 982,
+        "mode": 432
+      }
+    ],
+    "dependencies": [
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/opt/apps/family_connect/friends-restricted/sync.key",
+        "sha256": "d64f95a1fd3b69f2664cee996fa90afd452acc8213f1855a5fab2de5ecb82e3f",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/pinned-venv-cutover/nl-replacement-known-hosts",
+        "sha256": "ddc9b032d763393c9d205f34670795a4732f0b123ca108845c6ecdd1238de3eb",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/controller-fleet.json",
+        "sha256": "a3fae10e013b770bf4edf1e18ceec3046c4670feee784f3f567ea0a256c30801",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/node-fleet.json",
+        "sha256": "1c67646a0648a0c80e8ee01f177e237edf89abf977a6f4303c7b7f5bfc673668",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/credential_renewal.py",
+        "sha256": "7023c93815fab82460f5e539d6ba9e356e67a39543b0981d6526d589c18d22c9",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/expired_recovery.py",
+        "sha256": "6555e97250615f049acb18d88a88a5e07bb70e20feea101a3e5f800860c84631",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/gateway_set.py",
+        "sha256": "5d7b672e980376b59a625728745337cab04c46fd7daf2bb9b219788ffd9a9cb4",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/grant_cutover.py",
+        "sha256": "7ff7998b99fc3e315e9bc92c6786134f1de3a05a1849640ae9c81552a5ac142d",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/maintenance_policy.py",
+        "sha256": "4944dcc16769ccbd8bb46a926c088055743db264036dc704da42a6c75a537070",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/node.py",
+        "sha256": "c1f713069be5123dd4db1544a89800b2efc9422a1732dcec8ccfd0d485fb6d06",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/offline_handoff.py",
+        "sha256": "e5dcd526212f72f50b5193c0745d262f0a1cac3ead9c9345b9461507544e0802",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/production_controller.py",
+        "sha256": "1116e1949fd07b82ae91bba8b2e525490a53dc511fc61218a8145934f9162f8b",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/production_node.py",
+        "sha256": "5ac29e12c8a85c381f5f1948791b3aa87297f44028e55cb46fc67d86cd24c207",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/production_transport.py",
+        "sha256": "596120f562ea50ea13a29f143393db3688eeab845bf2fa19f47499fc0012c7ef",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/renewal_cli.py",
+        "sha256": "4e6ef83e5b238a4c8c5b07ef00d461e088fdf50ea44a404a60171b2f65130977",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/renewal_health.py",
+        "sha256": "5dc3f459be0dffebd36bfd2f3a56787c2373620d5c8f142cf891c392d98d3664",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/runtime_controller.py",
+        "sha256": "59604820123def4c6b705fdddcc3075613b7360134f7cc1c4714e68f61f28fb6",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/scheduled_evaluate.py",
+        "sha256": "53f5e256667b8724d344b216b4e51e1986c7ce8eadb875ab77f06d55fd866c0e",
+        "uid": 0
+      },
+      {
+        "gid": 982,
+        "mode": 384,
+        "path": "/opt/apps/family_connect/server-load/state/read-nl",
+        "sha256": "4f4df90e2b4481f6af6d3eade18686ee43921ffb703a5b562267771bd42ab6fe",
+        "uid": 994
+      },
+      {
+        "gid": 982,
+        "mode": 384,
+        "path": "/opt/apps/family_connect/server-load/state/known_hosts",
+        "sha256": "a0ea332d1c7ef02777774f4ab9ff5987fa197cefc5c4c8b287ed41e8c3c87f2e",
+        "uid": 994
+      },
+      {
+        "gid": 0,
+        "mode": 420,
+        "path": "/opt/apps/family_connect/server-load/monitor.py",
+        "sha256": "f9ec91fbcc680faf3b3b0e176b4cae38b6c6b09cbd3707dc5155ae4257253299",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 420,
+        "path": "/opt/apps/family_connect/server-load/config.json",
+        "sha256": "c541dc9e334d4e038a675175fe89665e5f156aa77fc7ffb62944c4261f211a8a",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/opt/apps/family_connect/friends-restricted/sync.key",
+        "sha256": "d64f95a1fd3b69f2664cee996fa90afd452acc8213f1855a5fab2de5ecb82e3f",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/ams2-known-hosts",
+        "sha256": "85ca69aeac744f271294739322d355daf247a500efe6052f05f3ad2eacc9d797",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/controller-fleet.json",
+        "sha256": "a3fae10e013b770bf4edf1e18ceec3046c4670feee784f3f567ea0a256c30801",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/node-fleet.json",
+        "sha256": "1c67646a0648a0c80e8ee01f177e237edf89abf977a6f4303c7b7f5bfc673668",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/credential_renewal.py",
+        "sha256": "7023c93815fab82460f5e539d6ba9e356e67a39543b0981d6526d589c18d22c9",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/expired_recovery.py",
+        "sha256": "6555e97250615f049acb18d88a88a5e07bb70e20feea101a3e5f800860c84631",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/gateway_set.py",
+        "sha256": "5d7b672e980376b59a625728745337cab04c46fd7daf2bb9b219788ffd9a9cb4",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/grant_cutover.py",
+        "sha256": "7ff7998b99fc3e315e9bc92c6786134f1de3a05a1849640ae9c81552a5ac142d",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/maintenance_policy.py",
+        "sha256": "4944dcc16769ccbd8bb46a926c088055743db264036dc704da42a6c75a537070",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/node.py",
+        "sha256": "c1f713069be5123dd4db1544a89800b2efc9422a1732dcec8ccfd0d485fb6d06",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/offline_handoff.py",
+        "sha256": "e5dcd526212f72f50b5193c0745d262f0a1cac3ead9c9345b9461507544e0802",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/production_controller.py",
+        "sha256": "1116e1949fd07b82ae91bba8b2e525490a53dc511fc61218a8145934f9162f8b",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/production_node.py",
+        "sha256": "5ac29e12c8a85c381f5f1948791b3aa87297f44028e55cb46fc67d86cd24c207",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/production_transport.py",
+        "sha256": "596120f562ea50ea13a29f143393db3688eeab845bf2fa19f47499fc0012c7ef",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/renewal_cli.py",
+        "sha256": "4e6ef83e5b238a4c8c5b07ef00d461e088fdf50ea44a404a60171b2f65130977",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/renewal_health.py",
+        "sha256": "5dc3f459be0dffebd36bfd2f3a56787c2373620d5c8f142cf891c392d98d3664",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/runtime_controller.py",
+        "sha256": "59604820123def4c6b705fdddcc3075613b7360134f7cc1c4714e68f61f28fb6",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/scheduled_evaluate.py",
+        "sha256": "53f5e256667b8724d344b216b4e51e1986c7ce8eadb875ab77f06d55fd866c0e",
+        "uid": 0
+      },
+      {
+        "gid": 982,
+        "mode": 384,
+        "path": "/opt/apps/family_connect/server-load/state/read-nl",
+        "sha256": "4f4df90e2b4481f6af6d3eade18686ee43921ffb703a5b562267771bd42ab6fe",
+        "uid": 994
+      },
+      {
+        "gid": 982,
+        "mode": 384,
+        "path": "/opt/apps/family_connect/server-load/state/known_hosts",
+        "sha256": "a0ea332d1c7ef02777774f4ab9ff5987fa197cefc5c4c8b287ed41e8c3c87f2e",
+        "uid": 994
+      },
+      {
+        "gid": 0,
+        "mode": 420,
+        "path": "/opt/apps/family_connect/server-load/monitor.py",
+        "sha256": "f9ec91fbcc680faf3b3b0e176b4cae38b6c6b09cbd3707dc5155ae4257253299",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 420,
+        "path": "/opt/apps/family_connect/server-load/config.json",
+        "sha256": "c541dc9e334d4e038a675175fe89665e5f156aa77fc7ffb62944c4261f211a8a",
+        "uid": 0
+      },
+      {
+        "gid": 982,
+        "mode": 384,
+        "path": "/opt/apps/family_connect/server-load/state/read-nl",
+        "sha256": "4f4df90e2b4481f6af6d3eade18686ee43921ffb703a5b562267771bd42ab6fe",
+        "uid": 994
+      },
+      {
+        "gid": 982,
+        "mode": 384,
+        "path": "/opt/apps/family_connect/server-load/state/known_hosts",
+        "sha256": "a0ea332d1c7ef02777774f4ab9ff5987fa197cefc5c4c8b287ed41e8c3c87f2e",
+        "uid": 994
+      },
+      {
+        "gid": 0,
+        "mode": 420,
+        "path": "/opt/apps/family_connect/server-load/monitor.py",
+        "sha256": "f9ec91fbcc680faf3b3b0e176b4cae38b6c6b09cbd3707dc5155ae4257253299",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 420,
+        "path": "/opt/apps/family_connect/server-load/config.json",
+        "sha256": "c541dc9e334d4e038a675175fe89665e5f156aa77fc7ffb62944c4261f211a8a",
+        "uid": 0
+      },
+      {
+        "gid": 982,
+        "mode": 384,
+        "path": "/opt/apps/family_connect/server-load/state/read-nl",
+        "sha256": "4f4df90e2b4481f6af6d3eade18686ee43921ffb703a5b562267771bd42ab6fe",
+        "uid": 994
+      },
+      {
+        "gid": 982,
+        "mode": 384,
+        "path": "/opt/apps/family_connect/server-load/state/known_hosts",
+        "sha256": "a0ea332d1c7ef02777774f4ab9ff5987fa197cefc5c4c8b287ed41e8c3c87f2e",
+        "uid": 994
+      },
+      {
+        "gid": 0,
+        "mode": 420,
+        "path": "/opt/apps/family_connect/server-load/monitor.py",
+        "sha256": "f9ec91fbcc680faf3b3b0e176b4cae38b6c6b09cbd3707dc5155ae4257253299",
+        "uid": 0
+      },
+      {
+        "gid": 0,
+        "mode": 420,
+        "path": "/opt/apps/family_connect/server-load/config.json",
+        "sha256": "c541dc9e334d4e038a675175fe89665e5f156aa77fc7ffb62944c4261f211a8a",
+        "uid": 0
+      }
+    ],
+    "initial_directory_qualification": "OPERATION_BUSY before remote read; preserved, requalified only after current oneshot completion and bounded timer hold"
+  },
+  "maintenance": {
+    "original_policies_restored": true,
+    "own_holds_removed": true,
+    "renewal_policy": "OnBootSec=120; OnUnitActiveSec=900; AccuracySec=10",
+    "directory_policy": "OnBootSec=30; OnUnitInactiveSec=30; AccuracySec=1",
+    "timer_readback": {
+      "credential-renewal.timer": "ActiveState=active\nUnitFileState=enabled\nTimersMonotonic={ OnUnitActiveUSec=15min ; next_elapse=3month 1d 15h 38min 40.834486s }\nTimersMonotonic={ OnBootUSec=2min ; next_elapse=2min }\nNextElapseUSecMonotonic=3month 1d 15h 38min 40.834486s\nLastTriggerUSec=Thu 2026-12-03 14:07:07 MSK\nAccuracyUSec=10s\n",
+      "restricted-directory-sync.timer": "ActiveState=active\nUnitFileState=enabled\nTimersMonotonic={ OnUnitInactiveUSec=30s ; next_elapse=3month 1d 15h 26min 26.672066s }\nTimersMonotonic={ OnBootUSec=30s ; next_elapse=30s }\nNextElapseUSecMonotonic=3month 1d 15h 26min 26.672066s\nLastTriggerUSec=Thu 2026-12-03 14:09:18 MSK\nAccuracyUSec=1s\n"
+    },
+    "post_switch_events": [
+      {
+        "at": "2026-12-03T11:00:23.095030+00:00",
+        "invocation": "c70bf2a476e447a58edb38df7c6ca74f",
+        "unit": "family-connect-restricted-directory-sync.service",
+        "result": "DIRECTORIES_SYNCED",
+        "operation_id": null
+      },
+      {
+        "at": "2026-12-03T11:00:58.573980+00:00",
+        "invocation": "c2ef1e97cc3444e4a5c55a1e1f8d9ff1",
+        "unit": "family-connect-restricted-directory-sync.service",
+        "result": "DIRECTORIES_SYNCED",
+        "operation_id": null
+      },
+      {
+        "at": "2026-12-03T11:01:33.784952+00:00",
+        "invocation": "62b676d7f3a540d89e747c854df80344",
+        "unit": "family-connect-restricted-directory-sync.service",
+        "result": "DIRECTORIES_SYNCED",
+        "operation_id": null
+      },
+      {
+        "at": "2026-12-03T11:02:09.148355+00:00",
+        "invocation": "aade9733944d4ecba76b09195078baea",
+        "unit": "family-connect-restricted-directory-sync.service",
+        "result": "DIRECTORIES_SYNCED",
+        "operation_id": null
+      },
+      {
+        "at": "2026-12-03T11:02:44.199947+00:00",
+        "invocation": "0f1281d317844a7993a698ddc2d7c3d0",
+        "unit": "family-connect-restricted-directory-sync.service",
+        "result": "DIRECTORIES_SYNCED",
+        "operation_id": null
+      },
+      {
+        "at": "2026-12-03T11:03:19.932943+00:00",
+        "invocation": "809f57b1984f4b10847a4824e671fc47",
+        "unit": "family-connect-restricted-directory-sync.service",
+        "result": "DIRECTORIES_SYNCED",
+        "operation_id": null
+      },
+      {
+        "at": "2026-12-03T11:03:55.751150+00:00",
+        "invocation": "c63aa6dc167b44b89dbebd6faa6f825c",
+        "unit": "family-connect-restricted-directory-sync.service",
+        "result": "DIRECTORIES_SYNCED",
+        "operation_id": null
+      },
+      {
+        "at": "2026-12-03T11:04:34.900968+00:00",
+        "invocation": "c301d04d1c56425f81b30d78186b8e92",
+        "unit": "family-connect-restricted-directory-sync.service",
+        "result": "DIRECTORIES_SYNCED",
+        "operation_id": null
+      },
+      {
+        "at": "2026-12-03T11:05:12.542821+00:00",
+        "invocation": "8fb6c18eec814288bd63bac2e8d0ac1b",
+        "unit": "family-connect-restricted-directory-sync.service",
+        "result": "DIRECTORIES_SYNCED",
+        "operation_id": null
+      },
+      {
+        "at": "2026-12-03T11:05:47.862965+00:00",
+        "invocation": "f40ebcbf774b4c86b347f6222c7e5dfe",
+        "unit": "family-connect-restricted-directory-sync.service",
+        "result": "DIRECTORIES_SYNCED",
+        "operation_id": null
+      },
+      {
+        "at": "2026-12-03T11:06:25.251660+00:00",
+        "invocation": "c1ff66da9280429aaa1a2fde05daa65e",
+        "unit": "family-connect-restricted-directory-sync.service",
+        "result": "DIRECTORIES_SYNCED",
+        "operation_id": null
+      },
+      {
+        "at": "2026-12-03T11:07:00.266379+00:00",
+        "invocation": "1cbb7afe573f41de83a0bd91f9cf4346",
+        "unit": "family-connect-restricted-directory-sync.service",
+        "result": "DIRECTORIES_SYNCED",
+        "operation_id": null
+      },
+      {
+        "at": "2026-12-03T11:07:17.672961+00:00",
+        "invocation": "2264e896e45542bbaf1719451cf4a126",
+        "unit": "family-connect-credential-renewal.service",
+        "result": "NOOP",
+        "operation_id": null
+      },
+      {
+        "at": "2026-12-03T11:07:36.724591+00:00",
+        "invocation": "b3fa56c47e264b9c85c5516bbfad6c78",
+        "unit": "family-connect-restricted-directory-sync.service",
+        "result": "DIRECTORIES_SYNCED",
+        "operation_id": null
+      },
+      {
+        "at": "2026-12-03T11:08:12.571937+00:00",
+        "invocation": "1cde47d3cf2349c9af99ed9a7f49212a",
+        "unit": "family-connect-restricted-directory-sync.service",
+        "result": "DIRECTORIES_SYNCED",
+        "operation_id": null
+      },
+      {
+        "at": "2026-12-03T11:08:48.416985+00:00",
+        "invocation": "5451af5a63c24f4f9cf2923b3c249ca1",
+        "unit": "family-connect-restricted-directory-sync.service",
+        "result": "DIRECTORIES_SYNCED",
+        "operation_id": null
+      },
+      {
+        "at": "2026-12-03T11:09:23.279378+00:00",
+        "invocation": "5d9483bfba3b49ccb150afb9f045d963",
+        "unit": "family-connect-restricted-directory-sync.service",
+        "result": "DIRECTORIES_SYNCED",
+        "operation_id": null
+      }
+    ],
+    "post_switch_scheduled": "11:07:07 invocation2264e896e45542bbaf1719451cf4a126: NOOP, exit0, not due-renewal acceptance",
+    "next_due_opens": "2026-12-03T11:37:34Z",
+    "estimated_first_due_poll": "about11:52UTC under current unchanged cadence; subject to actual timer timing",
+    "next_due_on_extended_route": "PENDING_NOT_FORCED"
+  },
+  "public_load": [
+    {
+      "at": 1796295650.8656075,
+      "http_status": 200,
+      "nodes": {
+        "nl-amsterdam-1": {
+          "observed_at": 1796295622,
+          "load_percent": 24.9,
+          "age_seconds": 28.866,
+          "reason": null
+        },
+        "nl-amsterdam-2": {
+          "observed_at": 1796295627,
+          "load_percent": 9.9,
+          "age_seconds": 23.866,
+          "reason": null
+        }
+      }
+    },
+    {
+      "at": 1796295686.0193207,
+      "http_status": 200,
+      "nodes": {
+        "nl-amsterdam-1": {
+          "observed_at": 1796295652,
+          "load_percent": 20.0,
+          "age_seconds": 34.019,
+          "reason": null
+        },
+        "nl-amsterdam-2": {
+          "observed_at": 1796295657,
+          "load_percent": 9.8,
+          "age_seconds": 29.019,
+          "reason": null
+        }
+      }
+    },
+    {
+      "at": 1796295721.1702237,
+      "http_status": 200,
+      "nodes": {
+        "nl-amsterdam-1": {
+          "observed_at": 1796295697,
+          "load_percent": 22.4,
+          "age_seconds": 24.17,
+          "reason": null
+        },
+        "nl-amsterdam-2": {
+          "observed_at": 1796295702,
+          "load_percent": 14.1,
+          "age_seconds": 19.17,
+          "reason": null
+        }
+      }
+    },
+    {
+      "at": 1796296358.4756117,
+      "http_status": 200,
+      "nodes": {
+        "nl-amsterdam-1": {
+          "observed_at": 1796296327,
+          "load_percent": 18.6,
+          "age_seconds": 31.476,
+          "reason": null
+        },
+        "nl-amsterdam-2": {
+          "observed_at": 1796296332,
+          "load_percent": 10.8,
+          "age_seconds": 26.476,
+          "reason": null
+        }
+      }
+    }
+  ],
+  "ci": {
+    "head": "13dbe8e334032de6d58f02a31f0a2a174374f2a3",
+    "workflow_run": 47054097839,
+    "conclusion": "failure",
+    "tests_job": 144073050104,
+    "tests": "success",
+    "failover_job": 144073049800,
+    "failover": "failure during Docker full-suite build; subsequent failover checks skipped",
+    "failed_test": "tests/test_http_transition.py::test_failed_real_switch_restores_routing_before_candidate_stop",
+    "failure": "DID NOT RAISE ConnectionRefusedError at line374",
+    "scope": "unrelated unchanged HTTP transition test; no overall CI PASS claimed",
+    "standard_summary": "1 failed,10628 passed,1063 skipped,724 deselected;7 subtests passed",
+    "artifact_id": 15694579175,
+    "artifact_sha256": "6ed6378080ec22e0814dc10e74e36943c344e1b9e6b1ba3b5343b0f19f586b5c",
+    "focused_tests": "15 passed; test_owner_control_ssh.py; expiry/pin/UID/argv/one-exec lost reply checks",
+    "unchanged_ci_inputs": "git diff03a09ebd..13dbe8e3 contains only docs; no runtime/test/CI input changed this iteration"
+  },
+  "source_files": {
+    "scripts/owner_control_ssh.py": {
+      "sha256": "a19aca2a84386ef0140d3f74f3054a37fb4d955a1b2923381e2f4d45b0e46dea",
+      "git_blob": "53d6eddb4735d6772b9f3ffc512381fe4916f521"
+    },
+    "scripts/owner_control_stream.py": {
+      "sha256": "ff1e3d8937a0c07aa402937e3eea379bd19c7baf90d6c5895f8a2f7245087e94",
+      "git_blob": "e2941708c0c3cc08d54cbbf73833b597107b7bc5"
+    },
+    "tests/test_owner_control_ssh.py": {
+      "sha256": "e30d05d5389de8a60c4dae3d640313cf5318da30a238bf9d958c856eb6a9a693",
+      "git_blob": "96c93b99e8a75fe01c81b4faa2849a0325bfe43f"
+    },
+    ".github/workflows/test.yml": {
+      "sha256": "057f3896e616a063e949847c4f260a7c5dda95c77ac7b9edd8228d4c91774d8a",
+      "git_blob": "3d1fd56aa0c63c883a93a9a3f070a97d81ee9713"
+    },
+    "tests/test_http_transition.py": {
+      "sha256": "3d2c581b3f744a807f044f3b5e929c32105a55509e9cef7c39efd1aa99594bf6",
+      "git_blob": "27b14e77a3ea667d0404355066bcf373152bd18d"
+    }
+  },
+  "unchanged": {
+    "main": "da94566acb770dc758a1e057f02bfef784585a75",
+    "support75_manifest_sha256": "995736f5454cff6465511fa4bd9eb73a61eb128ce5ddbedcb29327ecd284aae8",
+    "support75": "READY_NOT_DELIVERED",
+    "runtime_source_sha256": "e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc",
+    "ha_application": "NOT_STARTED",
+    "historical_network_cause": "UNKNOWN",
+    "original_receipts": "PRESERVED"
+  },
+  "next": "Explicit authorized always-on server/address/existing access/trusted host pin, then service-relay contract gates; OWNER continuity is finite, not autonomy",
+  "private_evidence_root": "/home/joker/.local/state/fc-mesh-continuity-20261203-1045",
+  "private_evidence_sha256": [
+    {
+      "name": "NL1-final-observation.private.json",
+      "bytes": 81940,
+      "sha256": "b204167e5b17e76e9d91e965b64549399d5f12dffc3f6a10df59a7ad37fde724"
+    },
+    {
+      "name": "NL1-final-observation.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "NL1-new-bounded-grants.private.json",
+      "bytes": 790,
+      "sha256": "e2a0fde5e35d83fe5defa3b4fe70fc6e5a43aa37cae2e55cf5424000fe7a72b0"
+    },
+    {
+      "name": "NL1-new-bounded-grants.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "NL1-node-preflight.private.json",
+      "bytes": 85171,
+      "sha256": "612dad10e9056271ccd38296b4ff14f97e0936238c1eb14da8b04e61748c87d3"
+    },
+    {
+      "name": "NL1-node-preflight.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "NL1-old-grants-retired.private.json",
+      "bytes": 1164,
+      "sha256": "a4157fa08ff3c155e5cbc507d363279ca304208316a3f829b31d0d5a49001098"
+    },
+    {
+      "name": "NL1-old-grants-retired.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "NL2-final-observation.private.json",
+      "bytes": 47788,
+      "sha256": "dfdca2ea52931687356c9ec3491aed891f5b8e8326c710070ae2c1e456c8fd1f"
+    },
+    {
+      "name": "NL2-final-observation.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "NL2-new-bounded-grants.private.json",
+      "bytes": 399,
+      "sha256": "37171c48177b176390c947d59c2ee4e4db7373408770c5fbaac6ae14b3179e11"
+    },
+    {
+      "name": "NL2-new-bounded-grants.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "NL2-node-preflight.private.json",
+      "bytes": 50252,
+      "sha256": "3225ea6795946c31765d0e94f43af78ec2fbfca1bf2a438aa9bc5f2299310146"
+    },
+    {
+      "name": "NL2-node-preflight.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "NL2-old-grants-retired.private.json",
+      "bytes": 571,
+      "sha256": "61be9df0de64b87a2c9c3c49e6059983672c017ac7e35bf20bd8f420926bd8cb"
+    },
+    {
+      "name": "NL2-old-grants-retired.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "NL2-traffic-diagnostics.private.json",
+      "bytes": 278522,
+      "sha256": "3345cc5a3cb9b7ddfb7395434b84b222af59ffbdea2f4b7fe09de2008a60cd57"
+    },
+    {
+      "name": "NL2-traffic-diagnostics.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "OWNER-current-forward.private.txt",
+      "bytes": 9767,
+      "sha256": "676f10d41195b34384b0102806fee7bdddca2a12590f71c79c1a396902f052bd"
+    },
+    {
+      "name": "OWNER-final-forward.private.txt",
+      "bytes": 171,
+      "sha256": "5d5534d5ab6c611fab937135b6403d40882c32b6b253fee2f812418b8ae8e4e6"
+    },
+    {
+      "name": "OWNER-forward-intent.private.json",
+      "bytes": 912,
+      "sha256": "62e6f4e25effb4edef6238eb22a97cc5aaf04bbb38474994c053769869bee8b4"
+    },
+    {
+      "name": "OWNER-handoff-after-noop.private.txt",
+      "bytes": 9836,
+      "sha256": "4d02b42e9996c07aadd4a6ddadf765e020857e619dad1461a6f524d102783e03"
+    },
+    {
+      "name": "OWNER-handoff-forward.private.txt",
+      "bytes": 9836,
+      "sha256": "f6387cd2b0f6bf8b47e891948da599861b8f9b9b4d4033ae9f9e94d8edb2bb8c"
+    },
+    {
+      "name": "OWNER-new-forward.private.txt",
+      "bytes": 9835,
+      "sha256": "32d91b62419c141dfd6f0f2772dec5fc944d95e9881a02026f8402c1cf509473"
+    },
+    {
+      "name": "OWNER-old-retired.private.txt",
+      "bytes": 7157,
+      "sha256": "2b5197d14081f6fb47e402028f127d2a466659b06482713529db3efa0466d60f"
+    },
+    {
+      "name": "OWNER-old-retirement-intent.private.json",
+      "bytes": 20225,
+      "sha256": "0040a08494c21aefb40bde00fdaf6cc7c9b2667fdd12d22c1e616e7a12ab7000"
+    },
+    {
+      "name": "RU-channel-delivered.private.json",
+      "bytes": 49347,
+      "sha256": "e93c4875cdbe1bbf0c6d6e15866cc368043e7f49835425372f2425f1e2ad7ac2"
+    },
+    {
+      "name": "RU-channel-delivered.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "RU-due-journal.private.json",
+      "bytes": 99,
+      "sha256": "f86a3eb21ad67a60114843524c560771d398c52fad72ef6b421f7e7ef8bfdcc7"
+    },
+    {
+      "name": "RU-due-journal.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "RU-due-single-journal.private.json",
+      "bytes": 1659,
+      "sha256": "06209587d91618733f0721d735e29ab770071b65a7cb5d919bc1ddc42240c6a8"
+    },
+    {
+      "name": "RU-due-single-journal.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "RU-due-terminal-journal.private.json",
+      "bytes": 5686,
+      "sha256": "7274437d67ae0778b3ddf181144e5ede69b1f965c2c03cad7d3bd4fa68c614a4"
+    },
+    {
+      "name": "RU-due-terminal-journal.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "RU-final-control.private.json",
+      "bytes": 98242,
+      "sha256": "07415e168dc523792155e2d66ccd7d5b1630becd7aebb8ad2282059071eaa256"
+    },
+    {
+      "name": "RU-final-control.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "RU-final-observation.private.json",
+      "bytes": 84953,
+      "sha256": "147e94bd83d3833897484e535a39a93354bb810fd1f9e0b4311ed7bcee322489"
+    },
+    {
+      "name": "RU-final-observation.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "RU-handoff-control.private.json",
+      "bytes": 113775,
+      "sha256": "b31bd02f74bd5cc4fc83f4e8afb56cc7aa7cce403439f84d68a723fa329c2115"
+    },
+    {
+      "name": "RU-handoff-control.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "RU-installed-final.private.json",
+      "bytes": 7234,
+      "sha256": "bcd397dc735195f071f5d29b704c45e492a3add182849423f4fa4148690eaa68"
+    },
+    {
+      "name": "RU-installed-final.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "RU-journal-files.private.json",
+      "bytes": 2363,
+      "sha256": "0fd45b0ae3b094f2149a4a8e3ce3ef46821831df96a39bdd9f4f40f5fa2c4000"
+    },
+    {
+      "name": "RU-journal-files.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "RU-new-directory-journal.private.json",
+      "bytes": 5428,
+      "sha256": "6bc6301580414e88b4c23a83a903934967cdaa4a62a23c3a995e3d1e7f97203c"
+    },
+    {
+      "name": "RU-new-directory-journal.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "RU-new-sockets-ready.private.json",
+      "bytes": 314,
+      "sha256": "dec4a3293e06642e6d03bb425aef026168d3a0e58e04018cde941222afecadad"
+    },
+    {
+      "name": "RU-new-sockets-ready.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "RU-node-preflight.private.json",
+      "bytes": 86321,
+      "sha256": "3af0bdd610c8d1942bc86580093996aa2ef898ccd22700daf357be994391eaab"
+    },
+    {
+      "name": "RU-node-preflight.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "RU-packages-staged.private.json",
+      "bytes": 2216,
+      "sha256": "8fd9da7049ef435bcba32bb5f6c22bd1eba61223eb28f5af83e9dd398e508879"
+    },
+    {
+      "name": "RU-packages-staged.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "RU-preflight.private.json",
+      "bytes": 107924,
+      "sha256": "ca6b343955dc9c5d0ea7080443a12792cea4a560cbdc3456bedd06a0393eba7d"
+    },
+    {
+      "name": "RU-preflight.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "RU-socket-preflight.private.json",
+      "bytes": 46,
+      "sha256": "d546c4ce5f4b9cf1ee52afeda64b4fe5bf1bee2f28ff121a7ffcbd1acdf7e8ac"
+    },
+    {
+      "name": "RU-socket-preflight.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "RU-timers-held.private.json",
+      "bytes": 11445,
+      "sha256": "84de996b5bd791bf11424a2b1c78a5bcb0b981d38d383fa15a2130c4a9a6fa9c"
+    },
+    {
+      "name": "RU-timers-held.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "RU-timers-restored.private.json",
+      "bytes": 6379,
+      "sha256": "ffd7c22f7dc92da4bd3b79ab0693ea06652d8fd4dfc18392b8ec53cae292c1a5"
+    },
+    {
+      "name": "RU-timers-restored.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "directory-qualified-v2.private.json",
+      "bytes": 1153,
+      "sha256": "0496818b49d1af995d2b228b69768779d90482449ace4101c0fca2594ee46c78"
+    },
+    {
+      "name": "directory-qualified-v2.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "directory-qualified.private.json",
+      "bytes": 939,
+      "sha256": "3b3e3b00c371e04880a04ab9c08ccb3f75dfe31f0d816305b529ad916936c6cb"
+    },
+    {
+      "name": "directory-qualified.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "load-qualified.private.json",
+      "bytes": 2593,
+      "sha256": "01ee57a8540db51f324e503efed91aefdf1a215c3203b2387ab1fd89b0c6c826"
+    },
+    {
+      "name": "load-qualified.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "owner-adapter-tests.txt",
+      "bytes": 99,
+      "sha256": "64c5b6193505bb9c57ec66aee092bae206d5b02e559a456546311d9e60e7d43d"
+    },
+    {
+      "name": "owner-continuity-load-script.private.json",
+      "bytes": 19,
+      "sha256": "522102ed0df7acbeb335bc9dd9c063139b82f9738276f1add312ef0fa2bbf643"
+    },
+    {
+      "name": "owner-continuity-load-script.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "phase0-13dbe8e3-failover.zip",
+      "bytes": 102823,
+      "sha256": "6ed6378080ec22e0814dc10e74e36943c344e1b9e6b1ba3b5343b0f19f586b5c"
+    },
+    {
+      "name": "post-root-qualified.private.json",
+      "bytes": 3762,
+      "sha256": "269511df8fc23e6d0e9cbdbb566e4e567356b3b104e35be4db4e22feed911e14"
+    },
+    {
+      "name": "post-root-qualified.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "public-load-cycle-0.private.json",
+      "bytes": 1544,
+      "sha256": "aadb56b905c73cabf34d01208b07a7fc91fbd0170323e37ffe75b751828c1ce1"
+    },
+    {
+      "name": "public-load-cycle-1.private.json",
+      "bytes": 1543,
+      "sha256": "c909d0e0e3a7fbc29c33a32bf26bd56ce630768c13323cccdd52b41c01845323"
+    },
+    {
+      "name": "public-load-cycle-2.private.json",
+      "bytes": 1546,
+      "sha256": "4b6e178696b0fa5c150c8dc078ba6eaac4bf6ba746893c4dfb079b36063a8941"
+    },
+    {
+      "name": "public-load-handoff.private.json",
+      "bytes": 1548,
+      "sha256": "1bbaa507f08808d45c08e3e2e3421f32c4cffaa9df25b55710fba9aa2739dca4"
+    },
+    {
+      "name": "root-qualified.private.json",
+      "bytes": 3761,
+      "sha256": "5d87ef806efc1014cf0bad3e5c3918294ac187e1ba30f361d2d89ac37b2de5fe"
+    },
+    {
+      "name": "root-qualified.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "transition-root-qualified.private.json",
+      "bytes": 3761,
+      "sha256": "e320b5ea0cc229e31021615d5f2170df960357e35f0d7a71cc5e9599475c7f23"
+    },
+    {
+      "name": "transition-root-qualified.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

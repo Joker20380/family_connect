@@ -2,6 +2,30 @@
 
 ## Current engineering priority / Текущий critical path
 
+**3 December11:12UTC — morning due accepted; bounded continuity secured, autonomy still blocked.**
+Natural invocation `8cf2f27219cc417a87c74df5b2fbdc49` maps to actual operation
+`scheduled-1796288826-cd0437383d77c31a`, COMMITTED/CLEANED all3, floor27498, no current ownership.
+Current leaf/CRL expire13:07:34UTC; authority unchanged. Both latest unchanged native probes pass
+HTTP200/import/authentication/4HTTPS/3DNS/NL-egress, with fresh public load. NL2's preceding HTTPS
+refusals and diagnostic `unexpected EOF` remain separate UNKNOWN evidence, not repaired by a later PASS.
+All3 consumers have independently checked finite OWNER continuation until **16:45UTC /17:45Brussels**;
+forward stops16:44:59UTC, Restart=no. Original timers/resources restored, exact obsolete own grants/
+forward retired, own holds removed. New-route11:07 scheduled NOOP is not another due-renewal acceptance.
+Next due opens11:37:34UTC, expected poll about11:52UTC; leave natural policy unchanged, do not force.
+**Single NEXT:** obtain the explicit authorized always-on server address/existing access/trusted host
+pin and qualify the [service-relay contract](operators/mesh-service-relay-contract.md) before16:45UTC.
+Its gate still requires all3 real UID/sandbox/deadline consumers, OWNER-off directory/load and both
+full native paths, followed by natural due renewal. Do not retry the unchanged reverse candidate.
+Until then OWNER must remain connected; disconnect requires explicit checked bounded recovery,
+not silent retry or indefinite extension. No supplied server/access means no autonomous-route PASS.
+[Current report/receipt](releases/2026-12-03-mesh-morning-renewal-continuity.md).
+15 focused adapter tests PASS.13dbe8e3 phase0 tests job PASS, failover Docker full-suite build FAIL at
+unchanged `test_failed_real_switch_restores_routing_before_candidate_stop`; retain that failure and
+do not claim a green full CI. No runtime/test/CI input changed. Full installed legacy application,
+boot/HA-02 and support75 READY/not-delivered remain queued; main and historical acceptance preserved.
+
+### Prior06:53UTC restoration — superseded operational checkpoint
+
 **3 December06:53UTC — user-access recovery accepted; permanent maintenance remains blocked.**
 The finite04:00UTC OWNER lease ended, followed by05:17:18UTC leaf/CRL expiry and stopped gateways.
 New ordinary manual operation `owner-mesh-20261203-expired-owner-channel-recovery` is COMMITTED /

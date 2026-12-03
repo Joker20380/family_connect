@@ -1,5 +1,24 @@
 # NL connectivity incident — 2 December 2026
 
+## 3 December11:12UTC — morning scheduled renewal and finite continuity
+
+Fresh readback, not the06:53 report, establishes natural09:07 invocation
+`8cf2f27219cc417a87c74df5b2fbdc49` → `scheduled-1796288826-cd0437383d77c31a` → COMMITTED09:08:15UTC /
+CLEANED all3. Floor27498, current leaf/CRL13:07:34UTC; authority/identities preserved, no current owners.
+Latest unchanged native tests pass both complete user paths (NL1 11:05:01, NL2 11:10:16UTC), with
+fresh load11:12:38UTC. NL2 also has separately preserved3/4,0/4 and diagnostic3/4 HTTPS failures:
+destination TLS verified, HTTP response `unexpected EOF`, DNS/egress not reached. Subsequent PASS
+does not identify their cause or establish sustained stability. Historical network cause stays UNKNOWN.
+
+Before the noon deadline, unchanged accepted adapters are qualified with new finite grants/configs
+through16:45UTC and switched between operations. Renewal/directory/load pass their actual restrictions,
+old forward and exact owned noon grants are retired, original timers restored and own holds removed.
+New forward stops16:44:59UTC, Restart=no; it remains dependent on OWNER and has no implicit renewal.
+Post-switch11:07 scheduled NOOP/exit0 confirms ordinary readback, not another due renewal. Next due
+opens11:37:34UTC, expected poll about11:52UTC. No manual/scheduled replay, new authority, reverse retry,
+provider message, support75 delivery or HA work. Permanent transition needs the explicit server/access/
+trusted pin required by the existing relay contract. [Exact evidence and effects](2026-12-03-mesh-morning-renewal-continuity.md).
+
 ## 3 December06:53UTC — repeat expiry outage, manual recovery completed
 
 The previous OWNER forward stopped03:59:59UTC at its finite deadline; route/grants expired04:00UTC.
