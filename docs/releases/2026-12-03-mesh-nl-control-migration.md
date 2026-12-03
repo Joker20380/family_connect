@@ -352,3 +352,30 @@ or detached workload and unknown stop response without another SIGTERM. No produ
 retried. Native bridge CI144406405903 refused the old shared106 reference before building. Its workflow
 now explicitly selects the separately sealed control candidate; historical106 pins remain immutable.
 Previous section's16:29 heading was a prose clock-label error, corrected to16:20; raw evidence unchanged.
+
+## 16:57UTC normal NL1 TLS lifecycle and current availability
+
+Installed source3cfe3d66, unit05dbdacb, timer82a23ff0; hash-locked certbot5.4.0 lock4b2d28d6.
+Actual system service runs root with ProtectSystem=strict/ProtectHome,128MiB,32tasks,190s deadline and
+only its TLS state directory writable. ACME staging dry-run invocation6b53038b07b34bad81853b052ab09376
+PASS preserves the production certificate. Interruption test0e8bddf8148149c6b639357d801edd64 terminates
+only a no-certbot challenge-rule fixture; ExecStopPost removes precisely the helper-owned rule.
+The original gateway invocation/firewall are independently unchanged. Normal invocation
+08bc151eeeb644de9a2a692145b48c7d succeeds without replacing the still-valid certificate (NOOP).
+Timer enabled, next4December00:04:32UTC; no qualification drop-ins remain. Certificate still expires
+10December05:35:56UTC. No long-lived TCP80 allow rule or public API8443 listener was installed.
+Future ingress reload integration and permanent API serving remain required; no fresh NL production
+issuance is claimed. [Independent lifecycle receipt](2026-12-03-mesh-nl-tls-lifecycle.receipt.json).
+
+16:53–16:55 exact current profiles/directories validate on RU/NL1/NL2, all unowned with CLEANED archives
+for scheduled-1796308645-9b87ed066fbc87b7, floor27500, leaf/CRL18:38:07UTC. Three HTTP200 load samples
+advance. Native approved-identity tests at16:54:08/16:55:10UTC pass both directories/import, Family auth,
+4HTTPS/3DNS/expected egress. This is the existing RU-issued topology, not candidate127 or NL issuance.
+Historical traffic failures remain independently unresolved. OWNER1450 remains active and finite to
+20:30UTC; Restart=no means lost forwarding does not self-repair. Next eligible MESH due around17:22UTC
+is still PENDING, not the current16:52 poll or TLS NOOP. No holds or production gateway changes.
+
+0a52 phase0 full-pytest144406404866 and complete failover144406405352 now SUCCESS. The exact recorded
+Docker/full-suite CPU refusal gate is therefore passed on the bounded-quantum successor, without
+raising limits or retrying unchanged source. Android144406559499 remains running (Android15 accepted,
+8.1 stage ongoing); no signing/publication or overall Android PASS is claimed.

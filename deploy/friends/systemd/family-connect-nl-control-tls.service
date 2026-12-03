@@ -1,0 +1,27 @@
+[Unit]
+Description=NL1 control IP TLS certificate maintenance
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+UMask=0077
+ExecStartPre=/usr/bin/python3 -I /var/lib/fc-mesh-control-tls-20261203/lifecycle/renew.py cleanup
+ExecStart=/usr/bin/python3 -I /var/lib/fc-mesh-control-tls-20261203/lifecycle/renew.py renew
+ExecStopPost=/usr/bin/python3 -I /var/lib/fc-mesh-control-tls-20261203/lifecycle/renew.py cleanup
+TimeoutStartSec=190
+TimeoutStopSec=15
+KillMode=control-group
+Restart=no
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/fc-mesh-control-tls-20261203
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_BIND_SERVICE
+MemoryMax=128M
+TasksMax=32
+

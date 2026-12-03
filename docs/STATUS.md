@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+**3 December16:57UTC — NL1 ordinary TLS maintenance installed; both existing VPN paths pass.**
+NL1's source-bound root/strict certbot service passes real ACME dry-run and interrupted-firewall cleanup;
+its twice-daily persistent timer is enabled, next00:04:32UTC4December. Normal execution is NOOP for the
+valid certificate, not a renewal claim. Certificate remains valid until10December05:35:56UTC. Exact
+temporary TCP80 rule is removed after every attempt; gateway invocation and prior firewall are unchanged.
+Permanent API ingress/reload integration is still pending, so this is not a live NL1 issuer.
+16:53–16:55 readbacks: all3 CLEANED/no owners, floor27500, MESH leaf/CRL18:38:07UTC. Both existing
+native paths pass authenticated HTTP/import, Family authentication, HTTPS4/4, DNS3/3 and expected egress;
+three load samples advance. Historical NL1 HTTPS failures/NL2 EOF are not explained or erased.
+OWNER remains active until20:30UTC, Restart=no; it cannot yet be disabled. Natural eligible poll around
+17:22 remains PENDING.0a52 phase0 full-pytest and complete failover job PASS; Android is still running.
+One NEXT remains complete writer-cohort/remote-effect retirement and full-state transfer, not HA work.
+
 **3 December16:46UTC — bounded local HTTP retirement executable; complete transfer still gated.**
 Exact installed58c5 archive is qualified with infinite stop timeout/mixed/no SIGKILL on NL1 isolated
 units. A blocked request causes a bounded refusal with its fence retained; new controllers finish

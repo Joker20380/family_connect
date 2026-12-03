@@ -73,8 +73,18 @@ The actual active HTTP archive is `friends-http.pyz` SHA256
 `58c5fde9b91a8997a2ebe2c881c43d8032eb82899d1d3c510390dd61efdab627`, with `friends_http.py` entry
 and a capture gate. Repository access-api.py alone does not establish its installed closure.
 
-NL1 public IP TLS material is now issued and independently verified; no permanent API listener or
-certificate-renewal timer is installed. Deploy the bound TLS lifecycle before using it as issuance.
+NL1 public IP TLS material is issued and independently verified. At16:57 the normal certificate
+maintenance service/timer is installed: `family-connect-nl-control-tls.{service,timer}`, root/strict,
+128MiB/32tasks/190s, writable only `/var/lib/fc-mesh-control-tls-20261203`. It uses the existing
+hash-locked certbot5.4.0, due policy and shortlived profile, no force/TTL change. Twice-daily checks
+have15min jitter. A dedicated exact NL1/eth0/TCP80 rule exists only while the challenge helper runs;
+ExecStopPost reconciles its exact expression/ownership after interruption. Real dry-run and interrupted
+cleanup PASS; independent bytes/modes/effective bindings verify. Normal valid-cert execution is NOOP.
+No permanent API ingress/reload integration exists yet; do not treat this timer as issuer activation.
+Inspect with `systemctl status family-connect-nl-control-tls.timer` and the private invocation result
+under `/var/lib/fc-mesh-control-tls-20261203/lifecycle/`. Rollback stops/disables only this new timer,
+stops its service (owned-rule cleanup), verifies the prior firewall and preserves all cert/key/evidence
+files. Never disable the existing MESH renewal or gateway to roll back this TLS-only dependency.
 
 ## Compatibility prerequisite
 

@@ -1,0 +1,85 @@
+{
+  "certificate_replaced": false,
+  "evidence": {
+    "NL1-tls-lifecycle-dry-run.private.json": "89fd7a9f78689822025b3dd79f2992e06c8fb279cd7613899494c6551dafc2bb",
+    "NL1-tls-lifecycle-independent.private.json": "3e7cb61db5dd27f7308bf27cffbb1ba2d48fceb422d23e20bae1f131dfc434eb",
+    "NL1-tls-lifecycle-installed.private.json": "ba9fb84ffe4f9634f0fbdf7a10f04ad68163219b6287bb36566c975c3440078f",
+    "NL1-tls-lifecycle-prestate.private.json": "3af55c7b0f664c8c171d5473cef8d6d62a94c7608e7819b1111e4da306c75a39"
+  },
+  "independent": {
+    "api_ingress_active": false,
+    "at": 1796316832.8774614,
+    "bindings": {
+      "/etc/systemd/system/family-connect-nl-control-tls.service": {
+        "gid": 0,
+        "mode": 420,
+        "path": "/etc/systemd/system/family-connect-nl-control-tls.service",
+        "sha256": "05dbdacbc53999faa06cf059530894e7553a62af4477ee07018f264d72abf814",
+        "uid": 0
+      },
+      "/etc/systemd/system/family-connect-nl-control-tls.timer": {
+        "gid": 0,
+        "mode": 420,
+        "path": "/etc/systemd/system/family-connect-nl-control-tls.timer",
+        "sha256": "82a23ff0d8b448bd968e5d08032283cd618b272a2f603c54c36c50922f463275",
+        "uid": 0
+      },
+      "/var/lib/fc-mesh-control-tls-20261203/lifecycle/renew.py": {
+        "gid": 0,
+        "mode": 384,
+        "path": "/var/lib/fc-mesh-control-tls-20261203/lifecycle/renew.py",
+        "sha256": "3cfe3d667a2a8577df838c10db7e97f140986e981dbe13d3a2b1fae1696d23ba",
+        "uid": 0
+      }
+    },
+    "cert": "notBefore=Dec  3 13:35:57 2026 GMT\nnotAfter=Dec 10 05:35:56 2026 GMT\nX509v3 Subject Alternative Name: critical\n    IP Address:185.10.158.212\nsha256 Fingerprint=C2:7A:9F:22:51:00:C4:3A:E5:AA:25:8B:23:A7:FF:A1:5A:36:DF:9E:B0:BC:42:E4:DC:2A:68:83:43:7C:BE:3F\n",
+    "firewall_restored": true,
+    "gateway_unchanged": true,
+    "requirements": {
+      "gid": 0,
+      "mode": 384,
+      "path": "/var/lib/fc-mesh-control-tls-20261203/requirements.lock",
+      "sha256": "4b2d28d66669c0332bfebc44378339543e80578c8ed1b00d34dfe501d20f9801",
+      "uid": 0
+    },
+    "timer": "ActiveState=active\nUnitFileState=enabled\nTimersCalendar={ OnCalendar=*-*-* 00,12:00:00 UTC ; next_elapse=Fri 2026-12-04 00:00:00 UTC }\nNextElapseUSecRealtime=Fri 2026-12-04 00:04:32 UTC\n",
+    "unit": "ActiveState=inactive\nDropInPaths=\nNeedDaemonReload=no\nTimeoutStartUSec=3min 10s\nResult=success\nExecMainStatus=0\nMemoryMax=134217728\nTasksMax=32\nUser=root\nGroup=root\nReadWritePaths=/var/lib/fc-mesh-control-tls-20261203\nProtectHome=yes\nProtectSystem=strict\n"
+  },
+  "permanent_api_ingress": false,
+  "production_control_owner": "RU",
+  "production_cutover": false,
+  "qualification": {
+    "firewall_restored": true,
+    "gateway_unchanged": true,
+    "interrupted_cleanup": "PASS",
+    "pins": {
+      "deploy/friends/systemd/family-connect-nl-control-tls.service": "05dbdacbc53999faa06cf059530894e7553a62af4477ee07018f264d72abf814",
+      "deploy/friends/systemd/family-connect-nl-control-tls.timer": "82a23ff0d8b448bd968e5d08032283cd618b272a2f603c54c36c50922f463275",
+      "scripts/mesh_nl_tls_renew.py": "3cfe3d667a2a8577df838c10db7e97f140986e981dbe13d3a2b1fae1696d23ba"
+    },
+    "records": [
+      {
+        "after_sha256": "825f0d4af494ee46c1da447a639ad9f8faec44c40b18d65051e029f33d0ad5ef",
+        "before_sha256": "825f0d4af494ee46c1da447a639ad9f8faec44c40b18d65051e029f33d0ad5ef",
+        "dry_run": true,
+        "exit": 0,
+        "finished": 1796316332.5646281,
+        "firewall_closed": true,
+        "invocation": "6b53038b07b34bad81853b052ab09376",
+        "started": 1796316323.6836326
+      },
+      {
+        "after_sha256": "825f0d4af494ee46c1da447a639ad9f8faec44c40b18d65051e029f33d0ad5ef",
+        "before_sha256": "825f0d4af494ee46c1da447a639ad9f8faec44c40b18d65051e029f33d0ad5ef",
+        "dry_run": false,
+        "exit": 0,
+        "finished": 1796316524.781876,
+        "firewall_closed": true,
+        "invocation": "08bc151eeeb644de9a2a692145b48c7d",
+        "started": 1796316523.48369
+      }
+    ]
+  },
+  "schema": "fc-mesh-nl-tls-lifecycle-v1",
+  "source_base": "6dd00b5e72109c52b854330a821a487b72c53a4f"
+}

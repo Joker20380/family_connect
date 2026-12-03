@@ -1,0 +1,11 @@
+[Unit]
+Description=Check NL1 control TLS renewal twice daily
+
+[Timer]
+OnCalendar=*-*-* 00,12:00:00 UTC
+RandomizedDelaySec=15m
+Persistent=true
+Unit=family-connect-nl-control-tls.service
+
+[Install]
+WantedBy=timers.target

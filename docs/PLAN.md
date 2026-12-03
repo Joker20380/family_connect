@@ -2,6 +2,12 @@
 
 ## Current engineering priority / Текущий critical path
 
+**16:57UTC dependency closed in part:** ordinary NL1 TLS certificate maintenance is delivered with
+root/strict sandbox, real ACME dry-run, cancellation cleanup and enabled twice-daily timer. This is not
+permanent API ingress or new-issuer acceptance. Both existing user paths and fresh directories/load
+pass at16:53–16:55 under the current RU/OWNER topology. Full-pytest and failover CI on0a52 now PASS;
+Android remains running. Do not equate these with the still-open full transfer/client rollout gates.
+
 **16:46UTC progress:** executable local HTTP retirement now passes bounded refusal, controller loss,
 read-only repeat, exact historical-marker preservation and persistent unit-restart refusal against the
 installed archive's actual infinite/mixed/no-SIGKILL lifecycle. It intentionally cannot activate a
