@@ -4,6 +4,7 @@ import json
 import ssl
 import ast
 import importlib.util
+import hashlib
 
 import httpx
 import pytest
@@ -29,6 +30,22 @@ def test_system_component_and_candidate_bind_endpoint_dependency():
     candidate = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(candidate)
     assert 'provisioning/control_endpoint.py' in candidate.REQUIRED
+
+
+def test_system_reference_pins_complete_python_closure():
+    root = Path(__file__).resolve().parents[1]
+    reference = json.loads((root / 'packaging/linux/system-reference.json').read_text())
+    spec = importlib.util.spec_from_file_location('endpoint_reference_installer', root / 'clients/linux/install-mesh-bundle.py')
+    installer = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(installer)
+    sources = {'install.py': 'clients/linux/install-mesh-bundle.py'}
+    sources.update({'lib/' + name: name for name in installer.COMMON})
+    sources.update({'lib/' + name: ('clients/desktop/' if name in ('backend.py', 'profile_config.py')
+                                   else 'clients/linux/') + name for name in installer.MODULES})
+    for target, source in sources.items():
+        assert reference['source_files'][target] == hashlib.sha256((root / source).read_bytes()).hexdigest(), target
+    native = json.loads((root / 'packaging/linux/native-reference.json').read_text())
+    assert reference['native_source_digest'] == native['native_source_digest']
 
 
 def test_legacy_six_file_load_does_not_require_new_package():

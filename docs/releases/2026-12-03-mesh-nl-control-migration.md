@@ -159,3 +159,18 @@ backed-up index was converted with Git's supported v4 format; no data/evidence/b
 If the final fast-forward is pushed using preserved alternate Git objects, ordinary local HEAD/ref
 updates still need free space and explicit readback reconciliation. Keep the saved object store and
 index under the private migration evidence root; never reset/clean or force-push to hide divergence.
+
+## 15:11 exact Linux candidate source bindings
+
+Checkpoint79a38b0e39d0b193de2af90561b19433ff6af031 was fast-forward pushed and independently verified
+at the remote feature ref. Local HEAD remains370595ab because the common metadata filesystem cannot
+write ref updates. The complete public object store and checkpoint index are retained; main is unchanged.
+
+CI47133133571 now passes packaging/privilege regressions and system smoke, then refuses the old
+`system-reference.json` Python-source pins. Only installer, backend load origin, chat issuer and the
+new endpoint dependency differ. Their exact hashes are updated; native/RNS/carrier pins are untouched.
+A new regression compares the entire installer Python closure to that explicit reference.56 focused
+endpoint/packaging/owner/readiness tests PASS. An initial invocation selected a nonexistent test file
+and ran no tests; the corrected selection is the56-test result. No production service changes here.
+Published126 and client installation are unchanged; successful unrelated jobs do not satisfy signing,
+fresh NL issuance or the single-writer cutover gates.

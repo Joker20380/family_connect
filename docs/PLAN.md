@@ -10,6 +10,8 @@ The current writer is still RU; no transferred authority/database or production 
 Source candidate moves Android127/desktop/relay API+load origin to NL1 with unchanged authentication;
 public126 and installed clients remain unchanged.98 focused/96 overlapping adjacent tests PASS;
 latest98 package/endpoint checks PASS after CI exposed user/system Linux closure omissions.
+Linux candidate47133133571 then refuses four unrefreshed source bindings; these alone are updated,
+with native/RNS references preserved and56 focused checks PASS. Platform build acceptance remains open.
 NL1 public IP TLS is issued and independently verified, not yet a permanent serving/renewal lifecycle.
 **Single NEXT:** qualify the compatible NL1 issuance endpoint and single-writer transfer boundary.
 Dependencies: platform CI/signed compatible client packages; valid NL1 public TLS; whole shared registry

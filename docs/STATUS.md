@@ -27,8 +27,11 @@ must move consistently. Current control remains RU/OWNER; natural due14:37 is ac
 [migration manifest](operators/mesh-control-nl-migration.md). This replaces the provider-network repair
 NEXT. Main/support75 and queued HA/application remain unchanged; no new VPS or old network reprobe.
 Git metadata volume reached ENOSPC. Source/data/evidence are preserved; no disk cleanup authorized or
-performed. The checkpoint procedure retains public Git objects separately if normal ref writes fail;
-verify remote SHA and reconcile local metadata after space is available, without reset/clean.
+performed. Checkpoint79a38b0e is pushed and remote-verified using retained public Git objects outside
+that filesystem; local HEAD remains370595ab until safe metadata reconciliation with available space.
+15:11 scoped continuation fixes Linux candidate47133133571's exact reference refusal: three changed
+Python/installer pins plus the new endpoint module; native/RNS references remain unchanged.56 focused
+checks PASS, including a complete installer Python-source inventory check. This is not a release PASS.
 
 ### Prior12:39UTC provider-access checkpoint — superseded direction, retained evidence
 
