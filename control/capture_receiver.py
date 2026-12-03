@@ -11,6 +11,7 @@ import resource
 import stat
 import subprocess
 import sys
+import time
 import zipfile
 
 from .capture_gate import Busy, Gate, GateError
@@ -144,9 +145,59 @@ def load(stack, path, digest):
     return gate, (entry, binding['entry_path'], form, arguments, libraries, profile_command)
 
 
-def run(gate, invocation):
+def admission_policy(stack, gate, path, digest):
+    require(gate.directory is not None)
+    _, raw = pinned(stack, str(path), digest, 65536, private=True)
+    value = json.loads(raw, object_pairs_hook=unique)
+    require(type(value) is dict and set(value) == {'schema', 'generation', 'capture_gate'} and
+            type(value['schema']) is int and value['schema'] == 1 and
+            type(value['generation']) is str and re.fullmatch('[a-zA-Z0-9_-]{1,80}', value['generation']) and
+            value['capture_gate'] == str(gate.directory))
+    return value
+
+
+def close_admission(gate, policy, policy_sha256, operation, manifest_sha256):
+    require(type(operation) is str and re.fullmatch('[a-zA-Z0-9_-]{1,100}', operation) and
+            type(manifest_sha256) is str and re.fullmatch('[a-f0-9]{64}', manifest_sha256))
+    with ExitStack() as stack:
+        value = admission_policy(stack, gate, policy, policy_sha256)
+        descriptors = stack.enter_context(gate.opened())
+        fcntl.flock(descriptors['admission.lock'], fcntl.LOCK_EX | fcntl.LOCK_NB)
+        record = dict(schema=1, generation=value['generation'], operation=operation,
+                      manifest_sha256=manifest_sha256, policy_sha256=policy_sha256)
+        path = gate.directory / 'receiver-closed.json'
+        encoded = json.dumps(record, sort_keys=True).encode() + b'\n'
+        if path.exists() or path.is_symlink():
+            _, raw = pinned(stack, str(path), hashlib.sha256(encoded).hexdigest(),
+                            65536, private=True)
+            require(json.loads(raw, object_pairs_hook=unique) == record)
+        else:
+            descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+            with os.fdopen(descriptor, 'wb') as output:
+                output.write(encoded)
+                output.flush()
+                os.fsync(output.fileno())
+            os.fsync(descriptors['.'])
+        return {**record, 'schema': 'fc-mesh-receiver-admission-v1', 'result': 'ADMISSION_CLOSED',
+                'observed_at': time.time(), 'activation_permitted': False,
+                'legacy_workloads': 'NOT_ATTESTED', 'descendants': 'NOT_ATTESTED'}
+
+
+def run(gate, invocation, *, policy=None, policy_sha256=None):
     entry, spelling, form, arguments, libraries, profile_command = invocation
-    with gate.operation():
+    with ExitStack() as stack:
+        if policy is not None:
+            admission_policy(stack, gate, policy, policy_sha256)
+            with gate.opened() as descriptors:
+                fcntl.flock(descriptors['admission.lock'], fcntl.LOCK_SH | fcntl.LOCK_NB)
+                try:
+                    os.stat('receiver-closed.json', dir_fd=descriptors['.'], follow_symlinks=False)
+                except FileNotFoundError:
+                    stack.enter_context(gate.operation())
+                else:
+                    raise Busy('CAPTURE_RECEIVER_GENERATION_CLOSED')
+        else:
+            stack.enter_context(gate.operation())
         process = subprocess.Popen([sys.executable, '-I', '-B', '-c', BOOTSTRAP,
                                     json.dumps((entry, spelling, form, arguments, libraries, profile_command))],
                                    pass_fds=(entry, *libraries))
@@ -159,13 +210,25 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binding', type=Path, required=True)
     parser.add_argument('--binding-sha256', required=True)
+    parser.add_argument('--admission-policy', type=Path)
+    parser.add_argument('--admission-policy-sha256')
+    parser.add_argument('--close-operation')
+    parser.add_argument('--manifest-sha256')
     args = parser.parse_args(argv)
     os.umask(0o077)
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     try:
         with ExitStack() as stack:
+            require((args.admission_policy is None) == (args.admission_policy_sha256 is None))
             gate, invocation = load(stack, args.binding, args.binding_sha256)
-            run(gate, invocation)
+            if args.close_operation is not None:
+                require(args.admission_policy is not None)
+                print(json.dumps(close_admission(gate, args.admission_policy,
+                    args.admission_policy_sha256, args.close_operation, args.manifest_sha256), sort_keys=True))
+            else:
+                require(args.manifest_sha256 is None)
+                run(gate, invocation, policy=args.admission_policy,
+                    policy_sha256=args.admission_policy_sha256)
         return 0
     except Busy:
         print('CAPTURE_BUSY', file=sys.stderr)

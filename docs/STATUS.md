@@ -1,5 +1,21 @@
 # Текущее состояние / Current state
 
+**20:14–20:35UTC — real scheduled renewal accepted; first receiver transition is NOT closed.**
+20:07 invocation `0fda8d7bff354106aae044d7a4cb52e3` →
+`scheduled-1796328462-f38f2f5bbc7cff12`: COMMITTED, independently CLEANED/unowned RU/NL1/NL2,
+floor27502, leaf/CRL through **4December00:08:19UTC**. Signed directories and three advancing public
+load samples PASS. This renewal still uses OWNER; active forwarding stops00:29:59/grants00:30UTC,
+Restart=no, not extended by this renewal. No production writer or receiver changed.
+Existing capture launcher now supports explicit durable, operation-bound admission CLOSE; mandatory
+canonical register dispatch is installed only in a small private-network SSH/mount-namespace fixture.
+Exact NL source/paid archive: new SSH, pre-authenticated SSH/late exec and local manual register refuse
+before stdin; a previously loaded legacy receiver **still writes after CLOSE**. This counterexample
+is retained, not a CLOSED proof. 47 root tests +56 gate/context tests PASS. Paid native engine acceptance,
+legacy descendants/late effects and full cohort closure remain open. See the
+[admission receipt](releases/2026-12-03-mesh-receiver-admission.receipt.json).
+**Single NEXT: executable retirement of previously admitted legacy workloads and downstream effects,
+then compose real closure proofs with accepted whole-state capture and NL1 admission.**
+
 19:55 final readback: scheduled19:52 invocation cef0f3c9a3664800a5740041a6f6a155 is another
 successful NOOP (zero files/writes/restarts), not a new operation. Due window is now open; next real
 poll20:07:39UTC is PENDING. Existing credentials/floor/COMMITTED transaction are unchanged. OWNER

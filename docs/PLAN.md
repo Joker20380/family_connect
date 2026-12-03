@@ -21,6 +21,16 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+20:35UTC refinement: actual20:07 scheduled RU/OWNER renewal is COMMITTED/CLEANED/unowned on all three
+participants, floor27502, leaf/CRL4December00:08:19UTC. OWNER deadline remains00:30UTC/Restart=no.
+The existing capture launcher and explicit mandatory entrypoint now have durable admission CLOSE;
+47 root +56 gate/context checks pass. Small isolated SSH qualification with the actual NL receiver
+and paid archive proves new SSH, already-authenticated/late-exec and local register refusal, but also
+reproduces a legacy process writing after CLOSE. Admission closure is not receiver retirement.
+**One NEXT remains: retire already-admitted legacy processes/descendants/downstream effects with
+live proof, then full writer-cohort capture/admission.** No production receiver fence or NL1 activation
+is authorized by the partial receipt. Client rollout/ingress and full traffic remain cutover gates.
+
 19:31 checkpoint: executable whole-state capture/independent delivery verification is now tested,
 not the complete transfer controller. It checks full27-table/schema pins, related stores/WAL, exact
 proof sets and retained UNKNOWN; activation is always false.23 root/25 context tests and combined

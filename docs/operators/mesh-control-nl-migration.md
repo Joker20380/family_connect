@@ -1,5 +1,33 @@
 # MESH control relocation — NL1, not a second authority writer
 
+## Mandatory receiver entrypoint candidate (not a retirement permit)
+
+`scripts/mesh_receiver_entrypoint.py` installs a pinned register-only dispatcher at the exact
+canonical path. Keep a separate immutable native source copy and the participant-specific paid
+archive, packaged capture launcher, binding, interpreter and admission policy. The installation plan
+binds all their paths/hashes and the original source; an already different canonical entrypoint refuses.
+Run only against an isolated/prepared target until initial legacy retirement is proven:
+
+```sh
+python3 -m scripts.mesh_receiver_entrypoint --plan "$PLAN" --plan-sha256 "$PLAN_SHA256"
+python3 "$LAUNCHER" --binding "$BINDING" --binding-sha256 "$BINDING_SHA256" \
+  --admission-policy "$POLICY" --admission-policy-sha256 "$POLICY_SHA256" \
+  --close-operation "$OPERATION" --manifest-sha256 "$MANIFEST_SHA256"
+```
+
+Policy schema1 contains `generation` and `capture_gate`; policy/binding files are owner-only0600.
+CLOSE is durable and repeat-bound to the same operation/manifest/policy. It is not a request to stop
+already admitted work. The canonical wrapper preserves run/paid-watch/paid-preflight dispatch and
+never holds application.lock as a migration fence. Standard local invocation has no inherited SSH
+forced-command environment; genuine SSH uses the exact existing restricted command contract.
+`ENTRYPOINT_INSTALLED` and `ADMISSION_CLOSED` both have activation=false and NOT_ATTESTED legacy/
+descendant scope. **Neither may replace a `mesh_whole_state.proofs_read` closure proof.**
+The actual isolated SSH qualification demonstrates why: a Python process loaded before installation,
+waiting on stdin, can still mutate after CLOSE. Previously authenticated sessions whose exec starts
+after installation do refuse. Initial transition still needs actual legacy process/descendant and
+downstream-effect retirement, plus complete manual/boot/SSH binding checks. Do not copy fixture
+receipts into a production transfer plan or reset retained Gate pending markers.
+
 Status: **PREPARATION / NOT CUT OVER**. Owner decision3December supersedes the earlier requirement
 that the physical RU remain coordinator. No new CA, device identity, gateway identity or offline-root
 operation is needed. Support75, full HA/application qualification, console/fleet/custody and onboarding

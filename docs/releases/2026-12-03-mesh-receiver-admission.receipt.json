@@ -1,0 +1,61 @@
+{
+  "activation_permitted": false,
+  "owner": {
+    "grants_expire_at": "2026-12-04T00:30:00Z",
+    "restart": "no",
+    "stop_at": "2026-12-04T00:29:59Z",
+    "unit": "fc-mesh-owner-control-continuity-20261203-1855.service"
+  },
+  "production_cutover": false,
+  "qualification": {
+    "authenticated_before_close_exec_after_exit": 75,
+    "closure": "REFUSED_LEGACY_GENERATION_WAS_ADMITTED_BEFORE_LAUNCHER",
+    "installation": {
+      "activation_permitted": false,
+      "alternate_entrypoints": "NOT_ATTESTED",
+      "entrypoint_sha256": "264435949bd7ef0c5d7893a253177286038d5f53b1a99be089ec5f843db1169e",
+      "legacy_workloads": "NOT_ATTESTED",
+      "operation": "initial-rig",
+      "participant": "NL1",
+      "plan_sha256": "b1d0a524f16f3435a1190547ef50f72112bd3c5954f8e598b81fa4d4c302b90e",
+      "result": "ENTRYPOINT_INSTALLED",
+      "schema": "fc-mesh-receiver-entrypoint-v1",
+      "ssh_configuration": "NOT_ATTESTED"
+    },
+    "legacy_late_effect": {
+      "exit": 0,
+      "reply_bytes": 61,
+      "state_changed": true
+    },
+    "manual_exit": 75,
+    "native_engines": "SYNTHETIC_COMMANDS_NOT_ENGINE_ACCEPTANCE",
+    "new_ssh_exit": 75,
+    "owned_fixture_unit_removed": true,
+    "paid_archive_sha256": "f7571bd42bbd583017fc590b20c7c7097059d7f202fef8323558c4fa8f47885d",
+    "production_gateway_unchanged": true,
+    "receiver_sha256": "69f32dbfdf0db5f57fb598d58935b5f2b098e53d0c0e2ac24517ad299ced26bf",
+    "root": "/var/lib/fc-mesh-receiver-qualification-20261203-2050",
+    "source_zip_sha256": "48b6b7e920f83d537fa5c3f1b4e48baafe5212f11c18135217bc26177f35d7df"
+  },
+  "scheduled": {
+    "floor": 27502,
+    "invocation": "0fda8d7bff354106aae044d7a4cb52e3",
+    "leaf_crl_expires_at": "2026-12-04T00:08:19Z",
+    "operation": "scheduled-1796328462-f38f2f5bbc7cff12",
+    "participants": "RU/NL1/NL2 CLEANED unowned",
+    "result": "COMMITTED",
+    "topology": "OWNER"
+  },
+  "schema": 1,
+  "source": {
+    "control/capture_receiver.py": "adb295eecf9ed29e901182dee1cac9c3fecb1ae452ae98931becfdc4f8d3ef8f",
+    "scripts/mesh_receiver_entrypoint.py": "345164dcac15556e2682f232f75b40c327e4a528536601a9962f2fa2d0d3cf80",
+    "scripts/package_capture_receivers.py": "e35b726648f801eee23b623cc06259bf0ff9ac8a0d6b4e68156990342c2ad269"
+  },
+  "status": "PARTIAL_INITIAL_ADMISSION_NOT_RETIREMENT",
+  "tests": {
+    "gate_and_context": 56,
+    "root": 47
+  },
+  "writer": "RU"
+}

@@ -1,5 +1,37 @@
 # NL1 MESH control relocation — preparation checkpoint,3 December2026
 
+## 20:35UTC — mandatory admission installed in isolated SSH fixture, legacy gap reproduced
+
+[Exact component/operational receipt](2026-12-03-mesh-receiver-admission.receipt.json).
+The existing `capture_receiver`/deterministic package is reused, not replaced with a capture framework.
+An optional pinned policy and durable operation/manifest-bound CLOSED record serialize admission
+against CLOSE. Closed requests do not execute native code, consume stdin or add ambiguous markers.
+Ordinary Gate.drain remains strict; admission CLOSE never settles historical pending work.
+The canonical entrypoint installer preserves pinned native bytes, pins interpreter/archive/launcher/
+binding/policy, and routes only register through admission; run/paid-watch/paid-preflight stay separate.
+Installer/CLOSE receipts explicitly do not attest legacy workloads or authorize activation.
+
+47 tests PASS in bounded root Python3.13 context;56 gate/context checks PASS in Git-equipped context.
+On NL1, a dedicated loopback sshd in a private network and mount namespace uses the exact actual NL
+receiver69f32dbf and paid archive f7571bd4. No general sshd or production gateway is stopped/changed.
+New SSH, SSH authenticated before CLOSE with exec after CLOSE, and local/manual register return75
+without output. A legacy Python process observed waiting for stdin before installation subsequently
+accepts reconcile, changes its isolated state and returns success **after CLOSE**. This is a concrete
+counterexample to claiming closure from launcher installation/key replacement alone. Its outcome is
+REFUSED_LEGACY_GENERATION_WAS_ADMITTED_BEFORE_LAUNCHER, not whole-state capture permission.
+Native engine commands in this fixture are synthetic; it does not accept real AWG/TCP/paid-watch
+preservation. The exact production restricted-bootstrap invocation/PID/restart state is unchanged.
+Owned fixture unit/processes are stopped and its unit removed; files/evidence remain private.
+Earlier fixture v1 (kernel wait-name observer) and v2 (inherited SSH environment in a local test) failures
+are retained; v3 fixes those harness bindings, not timeouts or the installed legacy receiver.
+
+20:14–16 independent operations readback: invocation0fda8d7bff354106aae044d7a4cb52e3 maps to real
+scheduled-1796328462-f38f2f5bbc7cff12 COMMITTED/CLEANED RU/NL1/NL2, no owners, floor27502,
+leaf/CRL00:08:19UTC4December. Directories validate and three public load observations advance.
+OWNER remains ecf0d9b8, Restart=no, stop00:29:59/grants00:30UTC; this task has not extended it.
+CI107 phase047187650615 is now SUCCESS; b15 phase047190090503/Linux47190090194 were still running
+at this read, wire47190090621 SUCCESS. No Android/native release inputs changed or signing repeated.
+
 ## 19:55UTC final readback — natural renewal still pending
 
 RU readback binds19:52 invocation `cef0f3c9a3664800a5740041a6f6a155` to NOOP, zero files/remote

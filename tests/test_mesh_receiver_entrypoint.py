@@ -1,0 +1,87 @@
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+import pytest
+
+from control.capture_gate import initialize
+from control.capture_receiver import close_admission
+from scripts import mesh_receiver_entrypoint as entrypoint
+from scripts.package_capture_receivers import build
+
+
+pytestmark = pytest.mark.skipif(os.geteuid() != 0, reason='actual root-owned entrypoint required')
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+@pytest.fixture
+def installed(tmp_path, monkeypatch):
+    import zipfile
+    gate = initialize(tmp_path/'gate')
+    native = tmp_path/'native.py'
+    native.write_text('import sys\nprint("NATIVE", sys.argv[1:])\n')
+    native.chmod(0o600)
+    paid = tmp_path/'paid.pyz'
+    with zipfile.ZipFile(paid, 'w') as archive:
+        archive.writestr('fixture.py', 'VALUE = 1')
+    paid.chmod(0o600)
+    monkeypatch.setitem(entrypoint.RECEIVERS, 'NL1', (sha(native), sha(paid)))
+    launcher = tmp_path/'receiver.pyz'
+    build(launcher)
+    launcher.chmod(0o600)
+    binding = tmp_path/'binding.json'
+    binding.write_text(json.dumps(dict(schema=1, kind='awg-register', capture_gate=str(gate.directory),
+        entry_path=str(native), entry_sha256=sha(native), libraries=[dict(path=str(paid), sha256=sha(paid))])))
+    binding.chmod(0o600)
+    policy = tmp_path/'policy.json'
+    policy.write_text(json.dumps(dict(schema=1, generation='old', capture_gate=str(gate.directory))))
+    policy.chmod(0o600)
+    target = tmp_path/'awg-gateway.py'
+    target.write_bytes(native.read_bytes());target.chmod(0o600)
+    plan = dict(schema=1, operation='test-one', participant='NL1', entrypoint=str(target))
+    for role, path in dict(native=native, paid=paid, launcher=launcher, binding=binding,
+                           policy=policy, python=Path(sys.executable).resolve()).items():
+        plan[role] = dict(path=str(path), sha256=sha(path))
+    plan_path = tmp_path/'plan.json'
+    plan_path.write_text(json.dumps(plan));plan_path.chmod(0o600)
+    return plan_path, plan, gate
+
+
+def test_install_repeat_manual_close_and_paid_watch_dispatch(installed):
+    plan_path, plan, gate = installed
+    result = entrypoint.install(plan_path, sha(plan_path))
+    assert result['activation_permitted'] is False and result['legacy_workloads'] == 'NOT_ATTESTED'
+    target = Path(plan['entrypoint'])
+    original = target.read_bytes()
+    assert entrypoint.install(plan_path, sha(plan_path)) == result
+    assert target.read_bytes() == original
+    before = subprocess.run([sys.executable, str(target), 'register'], capture_output=True, timeout=5)
+    assert before.returncode == 0 and b"['register']" in before.stdout
+    close_admission(gate, Path(plan['policy']['path']), plan['policy']['sha256'], 'move', 'a'*64)
+    after = subprocess.run([sys.executable, str(target), 'register'], input=b'{}', capture_output=True, timeout=5)
+    assert after.returncode == 75 and not after.stdout
+    watch = subprocess.run([sys.executable, str(target), 'paid-watch'], capture_output=True, timeout=5)
+    assert watch.returncode == 0 and b"['paid-watch']" in watch.stdout
+
+
+@pytest.mark.parametrize('role', ['native', 'paid', 'launcher', 'binding', 'policy'])
+def test_actual_dispatch_refuses_changed_dependency(installed, role):
+    plan_path, plan, gate = installed
+    entrypoint.install(plan_path, sha(plan_path))
+    Path(plan[role]['path']).write_bytes(b'changed')
+    reply = subprocess.run([sys.executable, plan['entrypoint'], 'register'], capture_output=True, timeout=5)
+    assert reply.returncode == 1 and not reply.stdout
+    assert reply.stderr == b'MESH_RECEIVER_ENTRYPOINT_REFUSED\n'
+
+
+def test_substituted_native_or_binding_is_not_installed(installed):
+    plan_path, plan, gate = installed
+    Path(plan['entrypoint']).write_text('different original')
+    with pytest.raises(ValueError, match='ENTRYPOINT_PRESTATE'):
+        entrypoint.install(plan_path, sha(plan_path))
