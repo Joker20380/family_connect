@@ -1,5 +1,28 @@
 # NL1 MESH control relocation — preparation checkpoint,3 December2026
 
+## 18:54UTC — explicit publication fixtures, accepted Android artifact
+
+Reproduced b6's six chat/notices failures locally:6 failed/48 passed/7 historical private-archive
+skips. Corrected fixtures bind the exact keyword-only chat root and explicit NOTICES_EXPORT;
+the negative chat test proves synchronize and the intended publication failure both occurred.
+Actual packaged dispatcher and HTTP CLI checks exercise the root/export mappings, publication
+gate lifetime and both notices exports before ACK. Successor selection:57 passed/7 same skips.
+No waits/resource limits or runtime sources changed. Existing proof, lost-ACK/export-error UNKNOWN
+checks remain. Private logs are in `fc-mesh-transfer-20261203-1845`; no original receipt changed.
+
+Client47165960770/a56e7929 is SUCCESS (Android finished18:36:54UTC), native47165960913 SUCCESS.
+This tests/docs-only change does not alter their source/package closure; reuse those exact artifacts,
+not an unverified rebuild. Android signing/install/publication and desktop rollout remain pending.
+b6 phase047168585597 failover is failed and tests still running; do not describe the whole gate as PASS.
+
+18:46–18:48 independent readback confirms all3 unowned/CLEANED for the17:22 scheduled operation,
+floor27501 and leaf/CRL21:23:04UTC, valid directories and advancing load.18:37 invocation
+9dd56fde20784d8c9c311a792fb563ac was NOOP. OWNER forward dd1f3382 remains active/Restart=no,
+absolute stop20:29:59/grants20:30UTC. No production writer or receiver changed in this checkpoint.
+Removed only the verified unused reproducible Playwright chromium-1255 cache and repository pytest
+cache: root reserve about600MiB, common Git25MiB; artifact reservation220MiB/Git8MiB, scratch512MiB.
+Protected objects, indexes, evidence and VM reservations are intact. No local Android rebuild.
+
 **Active control remains RU; no production ownership transfer.** New owner direction selects an
 existing NL, not a new VPS or another unchanged RU↔NL network experiment. Starting feature is
 `5b16033347c30568821ac200dc1adc6d3cf0f5f5`; main and support75 remain untouched.

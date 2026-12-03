@@ -71,30 +71,82 @@ def test_chat_holds_gate_through_support_publication(chat, gate, tmp_path, monke
     (tmp_path / 'chat-support.json').write_text('{}')
     calls = []
     def access(path):
+        assert path == tmp_path / 'access.db'
         assert len(pending(gate)) == 1
         calls.append('access')
         return object()
-    def publish(*args):
+    def synchronize(access, *, root):
+        assert root == tmp_path and len(pending(gate)) == 1
+        calls.append('synchronize')
+        return {}, {}
+    def publish(access, root, node):
+        assert root == tmp_path and node == {}
         assert len(pending(gate)) == 1
         calls.append('publish')
     monkeypatch.setattr(chat, 'Access', access)
     monkeypatch.setattr(chat, 'ChatAccess', lambda access: access)
-    monkeypatch.setattr(chat, 'synchronize', lambda access: ({}, {}))
+    monkeypatch.setattr(chat, 'synchronize', synchronize)
     monkeypatch.setattr(support, 'publish', publish)
-    assert chat.main(['--capture-gate', str(gate.directory)]) == 0
-    assert calls == ['access', 'publish'] and not pending(gate)
+    assert chat.main(['--capture-gate', str(gate.directory), '--root', str(tmp_path)]) == 0
+    assert calls == ['access', 'synchronize', 'publish'] and not pending(gate)
 
 
 def test_chat_publication_error_retains_uncertainty(chat, gate, tmp_path, monkeypatch):
     (tmp_path / 'chat-support.json').write_text('{}')
-    monkeypatch.setattr(chat, 'synchronize', lambda access: ({}, {}))
-    def fail(*args):
+    calls = []
+    def synchronize(access, *, root):
+        assert root == tmp_path and len(pending(gate)) == 1
+        calls.append('synchronize')
+        return {}, {}
+    monkeypatch.setattr(chat, 'synchronize', synchronize)
+    def fail(access, root, node):
+        assert root == tmp_path and node == {} and len(pending(gate)) == 1
+        calls.append('publication-error')
         raise OSError('private details')
     monkeypatch.setattr(support, 'publish', fail)
-    assert chat.main(['--capture-gate', str(gate.directory)]) == 1
+    assert chat.main(['--capture-gate', str(gate.directory), '--root', str(tmp_path)]) == 1
+    assert calls == ['synchronize', 'publication-error']
     with pytest.raises(GateError, match='UNSETTLED_OPERATION'):
         with gate.drain(.1):
             pytest.fail('lost partial publication')
+
+
+@pytest.mark.parametrize('fail_publication', [False, True])
+def test_packaged_chat_cli_binds_root_through_publication(gate, tmp_path, fail_publication):
+    archive = tmp_path / 'chat.pyz'
+    build(archive, 'chat-sync')
+    root = tmp_path / 'relocated'
+    root.mkdir()
+    (root / 'chat-support.json').write_text('{}')
+    code = '''import json,sys
+from pathlib import Path
+sys.path.insert(0,sys.argv[1])
+import friends_chat_sync as dispatcher
+from control.friends import support
+expected=Path(sys.argv[2]);gate=Path(sys.argv[3]);fail=sys.argv[4]=='True';calls=[]
+assert dispatcher.__file__.startswith(sys.argv[1]+'/')
+def synchronize(registry, *, root):
+ assert root==expected and registry.access.path==expected/'access.db'
+ assert len(list((gate/'pending').iterdir()))==1
+ calls.append('synchronize')
+ return {},{'expires_at':100}
+def publish(access, root, node):
+ assert access.path==expected/'access.db' and root==expected and node=={'expires_at':100}
+ assert len(list((gate/'pending').iterdir()))==1
+ calls.append('publication')
+ if fail:raise OSError('synthetic publication refusal')
+dispatcher.synchronize=synchronize;support.publish=publish
+sys.argv=['chat.pyz','--root',str(expected),'--capture-gate',str(gate)]
+result=dispatcher.main()
+print(json.dumps(dict(result=result,calls=calls,root=str(expected))))
+'''
+    result = subprocess.run([sys.executable, '-I', '-B', '-c', code, str(archive), str(root),
+                             str(gate.directory), str(fail_publication)], cwd=tmp_path,
+                            capture_output=True, timeout=5)
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout) == dict(result=int(fail_publication),
+        calls=['synchronize', 'publication'], root=str(root))
+    assert len(pending(gate)) == int(fail_publication)
 
 
 def test_paid_cli_busy_before_connection_then_unchanged_migration(gate, registry, capsys, monkeypatch):

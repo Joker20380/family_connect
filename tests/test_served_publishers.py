@@ -145,8 +145,13 @@ def test_packaged_authenticated_publisher_delivery(runtime, case):
     if case == 'oversize': raw += ' ' * 8192
     if case == 'duplicate_json': raw = raw.replace('"schema": 1', '"schema": 1, "schema": 1')
     (runtime['state'] / 'chat-publishers.json').write_text(raw)
-    code = ('import sys; sys.path.insert(0,sys.argv[1]); import friends_http; '
-        'friends_http.synchronize=lambda registry: (registry.snapshot(), {"expires_at":int(registry.access.clock())+100}); '
+    witness = runtime['state'] / 'synchronize-observed.json'
+    code = ('import json,sys; from pathlib import Path; sys.path.insert(0,sys.argv[1]); import friends_http\n'
+        'def synchronize(registry, *, root):\n'
+        f' assert root == Path({str(runtime["state"])!r})\n'
+        f' Path({str(witness)!r}).write_text(json.dumps({{"root":str(root),"effect":"synchronize"}}))\n'
+        ' return registry.snapshot(), {"expires_at":int(registry.access.clock())+100}\n'
+        'friends_http.synchronize=synchronize\n'
         'sys.argv=sys.argv[1:]; friends_http.main()')
     runtime['command'] = [sys.executable, '-I', '-c', code, *runtime['command'][2:]]
     with running(runtime):
@@ -163,6 +168,7 @@ def test_packaged_authenticated_publisher_delivery(runtime, case):
         bad = dict(proof, chat_signature='0' * 128)
         assert request(runtime['backend'], '/friends/chat/register', body=bad)[0] == 403
         status, raw = request(runtime['backend'], '/friends/chat/register', body=proof)
+        assert json.loads(witness.read_text()) == dict(root=str(runtime['state']), effect='synchronize')
         if case not in ('empty', 'valid'):
             assert status == 400 and json.loads(raw) == {'error': 'invalid-request'}
             assert publisher.encode() not in raw

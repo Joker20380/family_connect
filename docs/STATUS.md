@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+**3 December18:54UTC — six chat/notices fixture failures corrected; transfer remains gated.**
+Predecessor reproduces6 failures; explicit root/export fixtures and actual packaged CLI checks
+pass57 tests (7 private historical-archive skips). Negative chat reaches support publication before
+its deliberate failure and retains UNKNOWN; notices bind both exports before ACK. Runtime/native/
+client package inputs are unchanged. Android47165960770 on a56e7929 completed SUCCESS18:36:54UTC;
+native47165960913 remains SUCCESS. Exact artifacts are reusable, not yet signed127/installed/published.
+b6 phase047168585597 failover failed/tests still running. No whole-CI PASS or cutover is claimed.
+18:46–18:48 readbacks: scheduled-1796318552-83a4b72f9b4ad8b7 CLEANED/unowned all3, floor27501,
+leaf/CRL21:23:04UTC, valid directories, three advancing public load samples.18:37 invocation
+9dd56fde20784d8c9c311a792fb563ac was NOOP. OWNER remains active, Restart=no, stop20:29:59/grants20:30.
+One NEXT: qualify full-cohort/receiver closure and executable whole-state handoff; old RU remains
+the sole authoritative writer. Compatible signed delivery/permanent API ingress are cutover gates.
+
 **3 December17:57UTC — controller-loss recovery corrected; production control remains RU.**
 Local retirement now resumes the exact persisted uncertainty inventory if the controller dies before
 the terminal receipt. Changed history refuses without overwrite; no repeated stop or activation.

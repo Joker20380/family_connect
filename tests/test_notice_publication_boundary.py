@@ -1,3 +1,4 @@
+import http.client
 import importlib.util
 import json
 import os
@@ -10,6 +11,7 @@ import struct
 import subprocess
 import sys
 import threading
+import time
 
 import pytest
 
@@ -225,11 +227,11 @@ def test_real_http_receiver_does_not_ack_before_both_exports(publication, monkey
     spec.loader.exec_module(module)
     module.ROOT = registry.parent
     module.capture_gate = gate
-    default = '/opt/apps/family_connect/state-product-https/config/downloads/family-connect-events-v1.json'
-    module.Path = lambda value: output if str(value) == default else Path(value)
+    monkeypatch.setattr(module, 'NOTICES_EXPORT', output)
     first, resume, finished = threading.Event(), threading.Event(), threading.Event()
     original = Notices._write_feed
     def write(store, path, version, now):
+        assert Path(path) == (output if version == 1 else output.with_name('family-connect-events-v2.json'))
         original(store, path, version, now)
         if version == 1:
             first.set()
@@ -310,3 +312,40 @@ print('PACKAGED_EXPORT_OK')
         str(registry), str(token), str(output), json.dumps(NOTICE)], cwd=tmp_path, capture_output=True, timeout=10)
     assert result.returncode == 0 and result.stdout == b'PACKAGED_EXPORT_OK\n' and not result.stderr
     assert not pending(gate) and len(feeds(output)) == 2
+
+
+def test_actual_packaged_cli_uses_explicit_root_and_export(publication, tmp_path):
+    from scripts.package_friends_http import build, ARCHIVE
+    gate, registry, token, output = publication
+    bundle = tmp_path / 'bundle'
+    build(bundle)
+    with socket.socket() as reservation:
+        reservation.bind(('127.0.0.1', 0))
+        port = reservation.getsockname()[1]
+    command = [sys.executable, '-I', '-B', str(bundle / ARCHIVE), '--root', str(registry.parent),
+               '--notices-export', str(output), '--capture-gate', str(gate.directory), '--port', str(port)]
+    process = subprocess.Popen(command, cwd=tmp_path, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    try:
+        deadline = time.monotonic() + 3
+        while True:
+            try:
+                with socket.create_connection(('127.0.0.1', port), timeout=.2):
+                    break
+            except OSError:
+                assert process.poll() is None and time.monotonic() < deadline
+                time.sleep(.02)
+        connection = http.client.HTTPConnection('127.0.0.1', port, timeout=3)
+        try:
+            connection.request('POST', '/friends/notices/publish', json.dumps(NOTICE),
+                headers={'Authorization': 'Bearer ' + token.read_text().strip(), 'Content-Type': 'application/json'})
+            response = connection.getresponse()
+            assert response.status == 200
+            assert json.loads(response.read(65536)) == dict(id=NOTICE['id'], status='published')
+            assert [value['version'] for value in feeds(output)] == [1, 2]
+            assert all(value['events'][0]['id'] == NOTICE['id'] for value in feeds(output))
+        finally:
+            connection.close()
+    finally:
+        process.terminate()
+        process.communicate(timeout=5)
+    assert process.returncode == 0 and not pending(gate)

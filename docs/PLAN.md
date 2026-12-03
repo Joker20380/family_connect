@@ -2,6 +2,15 @@
 
 ## Current engineering priority / Текущий critical path
 
+18:54 refinement: six b6 fixture failures are reproduced and corrected using exact root/export
+bindings, not permissive kwargs;57 selected tests PASS/7 private-archive skips, including actual
+packaged CLI effects. Runtime/package inputs are unchanged: reuse a56 native47165960913 and now
+completed Android47165960770 SUCCESS. b6 phase0 failover failed/tests still running; successor CI
+is required for changed tests. Signing/delivery and whole-state transfer remain unaccepted.
+Single NEXT remains persistent full-cohort/receiver closure plus executable consistent whole-state
+handoff. Preserve current RU/OWNER service (floor27501/expiry21:23:04); arrange explicit finite
+continuation before20:30UTC while this boundary remains open. No HA/support75 work is resumed.
+
 17:57 refinement: executable local retirement recovers controller loss after history capture and before
 terminal publication without repeating stop or rewriting UNKNOWN.12 scoped tests and independent
 root/systemd qualification PASS. Full-cohort/manual-entrypoint and late remote-register retirement
