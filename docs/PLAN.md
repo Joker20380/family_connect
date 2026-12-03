@@ -21,6 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+23:53UTC: reject a reproduced shared-sibling hole in the new PAM profile; only pinned SSH ancestry
+and selected receiver descendants qualify.121 root checks pass; final successor CI/stand results
+remain to be recorded. Installed observation is explicit evidence, not a closed launch manifest.
+The single full receiver/chat/cohort proof-composition NEXT and04:30UTC finite operational boundary
+are unchanged. Do not activate from local QUIESCENT or stop shared sessions.
+
 23:37UTC: separate SSH/PAM wait-only profile and real small PAM fixture are implemented; no signals,
 shared-sshd stop, scope drop-ins or process migration. Its local QUIESCENT result explicitly excludes
 loaded forced-command configuration, alternate entrypoints and downstream effect acceptance; it cannot

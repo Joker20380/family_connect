@@ -131,6 +131,27 @@ def fences(plan):
     return dict(admission=admission, key=key)
 
 
+def lineage(processes, leader, receiver, executable):
+    ancestors = set()
+    current = receiver
+    while current['pid'] != leader['pid']:
+        require(current['pid'] not in ancestors and current['ppid'] in processes,
+                'SHARED_OR_UNATTRIBUTED_PAM_SCOPE')
+        ancestors.add(current['pid'])
+        current = processes[current['ppid']]
+        require(current['executable'] == executable and current['uid'] == current['gid'] == ['0'] * 4,
+                'UNBOUND_SSH_ANCESTOR')
+    ancestors.add(leader['pid'])
+    for observed in processes.values():
+        current, visited = observed, set()
+        while current['pid'] not in ancestors:
+            require(current['pid'] not in visited and current['ppid'] in processes,
+                    'SHARED_OR_UNATTRIBUTED_PAM_SCOPE')
+            visited.add(current['pid'])
+            current = processes[current['ppid']]
+        require(not visited or current['pid'] == receiver['pid'], 'SHARED_NON_RECEIVER_BRANCH')
+
+
 def bind_session(plan, target, budget, stack):
     session = session_read(target['session'], budget)
     require(session['Name'] == plan['principal'] and session['User'] == '0', 'SESSION_PRINCIPAL')
@@ -151,18 +172,12 @@ def bind_session(plan, target, budget, stack):
             len(argv) == 3 and argv[1] in (entry['entrypoint'], entry['native']['path']) and
             argv[2] == 'register' and str(Path(argv[0]).resolve()) == entry['python']['path'],
             'EXACT_LEGACY_REGISTER_REQUIRED')
+    lineage(processes, leader, receiver, plan['sshd']['path'])
     for observed in processes.values():
         handle = os.pidfd_open(observed['pid'])
         stack.callback(os.close, handle)
         process_matches(process_read(observed['pid']), observed)
         require(not select.select([handle], [], [], 0)[0], 'SESSION_CHANGED_DURING_BIND')
-        ancestor = observed
-        visited = set()
-        while ancestor['pid'] != leader['pid']:
-            require(ancestor['pid'] not in visited and ancestor['ppid'] in processes,
-                    'SHARED_OR_UNATTRIBUTED_PAM_SCOPE')
-            visited.add(ancestor['pid'])
-            ancestor = processes[ancestor['ppid']]
     budget.remaining()
     return dict(session=session, scope=scope, authentication=auth, receiver=receiver)
 

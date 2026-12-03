@@ -110,6 +110,27 @@ def test_unrelated_member_refused_without_signals(pam):
     assert pam['legacy']['process'].poll() is None
 
 
+def test_sibling_of_receiver_in_same_authenticated_scope_is_not_owned(pam):
+    pam['processes'].append(dict(pam['receiver'], pid=111111, ppid=pam['leader']['pid']))
+    with pytest.raises(ValueError, match='SHARED_NON_RECEIVER_BRANCH'):
+        prepare(pam)
+    assert pam['legacy']['process'].poll() is None and not pam['root'].exists()
+
+
+def test_native_descendant_in_same_scope_is_owned(pam):
+    child = dict(pam['receiver'], pid=111111, ppid=pam['receiver']['pid'])
+    processes = {item['pid']: item for item in [*pam['processes'], child]}
+    ssh.lineage(processes, pam['leader'], pam['receiver'], pam['leader']['executable'])
+
+
+def test_shell_between_ssh_and_receiver_requires_its_own_profile(pam):
+    shell = dict(pam['receiver'], pid=111111, ppid=pam['leader']['pid'], executable='/bin/bash')
+    receiver = dict(pam['receiver'], ppid=shell['pid'])
+    processes = {item['pid']: item for item in [pam['leader'], shell, receiver]}
+    with pytest.raises(ValueError, match='UNBOUND_SSH_ANCESTOR'):
+        ssh.lineage(processes, pam['leader'], receiver, pam['leader']['executable'])
+
+
 def test_process_starttime_substitution_refused(pam):
     pam['plan']['sessions'][0]['receiver'] = dict(pam['receiver'], start='1')
     pam['path'].write_bytes(canonical(pam['plan']))

@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+23:53UTC refinement: a targeted predecessor check reproduces5058 accepting an unrelated sibling
+under the same authenticated session leader. The successor accepts only the pinned sshd ancestor
+chain plus the selected receiver's descendants; sibling/shell branches refuse without signals.
+121 scoped root tests pass. No production fence or writer was changed. The separately published
+[installed launch observation](releases/2026-12-03-mesh-installed-launch-observation.json) records
+exact current units/source/forced-command hashes, not loaded-command or CLOSED proof.
+23:48 independent readback confirms all three current consumer bytes/sandboxes, load UID994/GID982,
+5%/96MiB/6s and actual mount binding; original finite grants remain exactly04:30UTC. OWNER is active.
+
 23:37UTC checkpoint: a separate **wait-only SSH/PAM session** retirement profile is implemented;
 the dedicated-service17585011 contract is unchanged. The small NL1 SSH/PAM fixture uses the actual
 pinned legacy receiver/archive: authenticated late exec is refused, already-loaded Python completes

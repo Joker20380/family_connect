@@ -1,5 +1,31 @@
 # NL1 MESH control relocation — preparation checkpoint,3 December2026
 
+## 23:53UTC — shared-sibling refusal and actual installed observation
+
+A source5058 counterexample in the isolated root fixture proves that the original ancestry check
+accepted a sibling of the selected receiver under the same authenticated leader. It did not send
+signals or authorize activation, but did not prove exclusive FC lineage. The successor now verifies
+the exact pinned SSH ancestor chain and permits additional processes only below the selected receiver.
+Unrelated sibling and shell ancestors refuse; native descendants retain coverage.121 scoped root
+tests pass, with the original acceptance reproduction retained privately. Dedicated17585011 and
+the independent PID1 observer remain byte-identical. New runtime workflow outcomes are still pending.
+
+The [installed observation](2026-12-03-mesh-installed-launch-observation.json) binds the three actual
+read-only collections, unit snapshots/source hashes and per-key forced command lines. It explicitly
+denies capture and is not an authoritative CLOSED manifest. Unrelated pressure/HA units in the
+observation are not thereby selected for retirement. NL1 mailbox receiver source exactly matches
+`pilot/messenger/accept_membership.py`, SHA2567e575dd6d3f030b1fc5e6398491088ad5e5a29a99331c14afa99f0d20f2d0023;
+its forced command includes the mailbox venv and-B, unlike register. No generic register profile
+is claimed to cover this receiver or the old chat sender. Full sender/static/manual coverage remains open.
+
+23:48 independent continuity readback verifies current route/config/launcher bytes, all three effective
+consumer sandboxes and the live load namespace, UID994/GID982,5% CPU,96MiB,6s. Both nodes' exact new
+grant lines remain once, old grant lines absent, expiry04:30UTC. OWNER user-unit remains active under
+its original invocation and absolute stop04:29:59UTC; Restart=no. No extension or production mutation.
+NL1 ingress preflight finds no nginx binary/service, no control HTTP service and no8443 listener;
+the existing TLS renewal timer is active. Thus TLS lifecycle remains accepted, normal API/ingress/reload
+and rollout remain unaccepted. Existing127 APK rehash matches9f4a17f3…e90fecc; no signing/rebuild/install.
+
 ## 23:37UTC — separate SSH/PAM wait-only retirement candidate
 
 `scripts/mesh_ssh_retirement.py` adds a separate profile, not a relaxation of the dedicated-unit

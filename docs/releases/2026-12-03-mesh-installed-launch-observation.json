@@ -1,0 +1,1529 @@
+{
+  "capture_permitted": false,
+  "checkpoint": "16fb6172e43036d90c476aeedf21f5848e1addb1",
+  "closed": false,
+  "nodes": {
+    "NL1": {
+      "collector_source_bindings": {
+        "control_ha_installed_census": "e0bd54e5a075f7b91e62114607bdaafc3583f0e8ea72b3ce1ab1baa21aeb4ef6",
+        "control_ha_ssh_binding": "593acfdb98ea6e7ece1fa842120e360956bce30bc58a5beaed40d4e86d040c4f",
+        "control_ha_writer_preflight": "730e411e147b182aa81eab9dbb4cde2163dfa13bb9d919a1db23437f500d005a"
+      },
+      "files": {
+        "/opt/apps/family_connect/friends-awg/awg-gateway.py": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/opt/apps/family_connect/friends-awg/awg-gateway.py",
+          "sha256": "69f32dbfdf0db5f57fb598d58935b5f2b098e53d0c0e2ac24517ad299ced26bf",
+          "uid": 0
+        },
+        "/opt/apps/family_connect/friends-awg/paid-transport.pyz": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/opt/apps/family_connect/friends-awg/paid-transport.pyz",
+          "sha256": "f7571bd42bbd583017fc590b20c7c7097059d7f202fef8323558c4fa8f47885d",
+          "uid": 0
+        },
+        "/opt/apps/family_connect/friends-awg/transport-enforcement.json": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/opt/apps/family_connect/friends-awg/transport-enforcement.json",
+          "sha256": "ed729eee89ef8192b816f5f902254ba23e4e9338e2056f2233cfae00c392e1af",
+          "uid": 0
+        },
+        "/opt/apps/family_connect/mailbox-pilot/accept_membership.py": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/opt/apps/family_connect/mailbox-pilot/accept_membership.py",
+          "sha256": "7e575dd6d3f030b1fc5e6398491088ad5e5a29a99331c14afa99f0d20f2d0023",
+          "uid": 0
+        }
+      },
+      "forced_receiver_lines": [
+        {
+          "account": "root",
+          "dispatch": "/usr/bin/python3 /opt/apps/family_connect/friends-awg/awg-gateway.py register",
+          "key_file_sha256": "09411d7fc38d82f162f05b612f5f7a8655d36a17b99104a697838433831708e2",
+          "line_sha256": "49c699dbaba046355e7bcc9fb47212986d482a46d8d440a8c6a6c15396da8b6d",
+          "loaded_command_at_authentication": "NOT_ATTESTED"
+        },
+        {
+          "account": "root",
+          "dispatch": "/opt/apps/family_connect/mailbox-pilot/venv/bin/python -B /opt/apps/family_connect/mailbox-pilot/accept_membership.py",
+          "key_file_sha256": "09411d7fc38d82f162f05b612f5f7a8655d36a17b99104a697838433831708e2",
+          "line_sha256": "38a45c629525111d1cee5e4fd0a8b2ffa0ea1110a7883ee96ad7965574cac102",
+          "loaded_command_at_authentication": "NOT_ATTESTED"
+        }
+      ],
+      "observed_at": 1796340337.1434815,
+      "private_detail_sha256": "cdeec146a6e127a64d42d12d2b4db95369dd2973d0ca2f3ac945b3f33adbb687",
+      "private_readback_sha256": "a305d73c0156c46490ef09bf158aca000101cbc0f82267901a79d6747e5d57d9",
+      "unit_snapshots_equal": true,
+      "units": {
+        "family-connect-ams-firewall.service": {
+          "entrypoint_source_sha256": {},
+          "fragment_sha256": "6c6f2d2cb9b9e7c9f493c6b77749f4aa7fad25af7056cb58cbbc809933d626b6",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "551a913789e04ba28e2cd3d21c3ba5db3b8192adaba26c8b7b45345a5f1d5f9d",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "bdcca110f8c42cdd91656572df6a657b14497b999da72462c490a4cc9a1d0d17"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-ams-firewall.service",
+            "LoadState": "loaded",
+            "MainPID": "0",
+            "NRestarts": "0",
+            "Restart": "no",
+            "Result": "success",
+            "SubState": "exited",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "oneshot"
+          }
+        },
+        "family-connect-awg31.service": {
+          "entrypoint_source_sha256": {},
+          "fragment_sha256": "389a7259a9dc831e56cffab5d75323a94233aecbf59dac7a8b9a58dbbdbbd86c",
+          "private_field_sha256": {
+            "ControlGroup": "cbc9928d9dc1f42c1dc11b1f01d0f1e7fc18087b295ac7ef6026f90c0d779a2a",
+            "DropInPaths": "da1dc55716a2fb3102d3787b48210a85cd8cf584366906b83c3fcd55c6a39bb7",
+            "Environment": "ac5890029be743823640873227dcc7c88ae37365db92e865fde0e19150e21845",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "e214565bf0ca090135b3429cb59de04b78067023a61e3cba0721e432df2d20b6"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-awg31.service",
+            "LoadState": "loaded",
+            "MainPID": "3552",
+            "NRestarts": "0",
+            "Restart": "on-failure",
+            "Result": "success",
+            "SubState": "running",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "simple"
+          }
+        },
+        "family-connect-friends-awg.service": {
+          "entrypoint_source_sha256": {
+            "/opt/apps/family_connect/friends-awg/awg-gateway.py": {
+              "sha256": "69f32dbfdf0db5f57fb598d58935b5f2b098e53d0c0e2ac24517ad299ced26bf"
+            }
+          },
+          "fragment_sha256": "46b04571f038ec5961f61d2e3c552a71dfd3fe680819c4e78361133e6dbceb45",
+          "private_field_sha256": {
+            "ControlGroup": "897586f9f8a41e4d682cb02556a5bac9f48e994fc19abbb1f1ebaf86db6dc018",
+            "DropInPaths": "c7873480878855dc3b2c3e33d7b45746ece7752d68ed8471e819c3ccc1d24f78",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "3f62a56efd4d4ccd71cb51f9273c2e9eb7c733096748df521a57d8d9e67296c7"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-friends-awg.service",
+            "LoadState": "loaded",
+            "MainPID": "1913904",
+            "NRestarts": "0",
+            "Restart": "on-failure",
+            "Result": "success",
+            "SubState": "running",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "simple"
+          }
+        },
+        "family-connect-friends-tcp.service": {
+          "entrypoint_source_sha256": {},
+          "fragment_sha256": "b59be3c131ba2e6c81acd4cf18c0be3730e81fd9df1c6d8631b9a03a49fec867",
+          "private_field_sha256": {
+            "ControlGroup": "ad4bb8dd23d377e33c5cdaba9d09cf1885413be5ea5b333b10d3c3ee14efe5c7",
+            "DropInPaths": "a3e7c8b5325973e9802409820709acfcf3a51b73e02c63f53fe728460ef842cd",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "2dedb6b3afce8a4e3f056e21b6edc78620582aac71c91fccfafe560f12aa2c93"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-friends-tcp.service",
+            "LoadState": "loaded",
+            "MainPID": "3743559",
+            "NRestarts": "0",
+            "Restart": "on-failure",
+            "Result": "success",
+            "SubState": "running",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "simple"
+          }
+        },
+        "family-connect-mailbox.service": {
+          "entrypoint_source_sha256": {
+            "/opt/apps/family_connect/state-ha02/forward-support-20261127-panel01/startup.py": {
+              "sha256": "202d042c261f0b99be241c12d57c2c3bb8bb40a94bb3de48c114d4c651009e6f"
+            }
+          },
+          "fragment_sha256": "ff35aab79f74ef615b8399580ba0f251ffd0f32ab3ccf558d55f38479a335311",
+          "private_field_sha256": {
+            "ControlGroup": "811acf03856b46a57d92ca9364d51d21c4f0fde118fc12c4a722b82ab44ce55a",
+            "DropInPaths": "81a0971685ef7d37f2b4518186366e62046f4c4b5a0de73b3876b8ba4ddaaccc",
+            "Environment": "e091b3ab8d0c9274f6b236eb451a73347749ba3dcd8be76635610c3a1ca69284",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "f4d40f310aed32494fb41d1900b0c09e1f34e61f314598b4409b66300893566a"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-mailbox.service",
+            "LoadState": "loaded",
+            "MainPID": "1966477",
+            "NRestarts": "1",
+            "Restart": "on-failure",
+            "Result": "success",
+            "SubState": "running",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "simple"
+          }
+        },
+        "family-connect-nl-control-tls.service": {
+          "entrypoint_source_sha256": {},
+          "fragment_sha256": "05dbdacbc53999faa06cf059530894e7553a62af4477ee07018f264d72abf814",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "37966f64016cc521f98d664b2c0335de7f34a8dd6af119d56242990252b1c2c7"
+          },
+          "state": {
+            "ActiveState": "inactive",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-nl-control-tls.service",
+            "LoadState": "loaded",
+            "MainPID": "0",
+            "NRestarts": "0",
+            "Restart": "no",
+            "Result": "success",
+            "SubState": "dead",
+            "TriggeredBy": "family-connect-nl-control-tls.timer",
+            "Triggers": "",
+            "Type": "oneshot"
+          }
+        },
+        "family-connect-nl-control-tls.timer": {
+          "entrypoint_source_sha256": {},
+          "fragment_sha256": "82a23ff0d8b448bd968e5d08032283cd618b272a2f603c54c36c50922f463275",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "",
+            "ExecMainStatus": "",
+            "Id": "family-connect-nl-control-tls.timer",
+            "LoadState": "loaded",
+            "MainPID": "",
+            "NRestarts": "",
+            "Restart": "",
+            "Result": "success",
+            "SubState": "waiting",
+            "TriggeredBy": "",
+            "Triggers": "family-connect-nl-control-tls.service",
+            "Type": ""
+          }
+        },
+        "family-connect-paid-watch.service": {
+          "entrypoint_source_sha256": {
+            "/opt/apps/family_connect/friends-awg/awg-gateway.py": {
+              "sha256": "69f32dbfdf0db5f57fb598d58935b5f2b098e53d0c0e2ac24517ad299ced26bf"
+            }
+          },
+          "fragment_sha256": "e9a9d82841d0d5aa257780660107d9588af80a24b32d604dccf9c81c2730523a",
+          "private_field_sha256": {
+            "ControlGroup": "b1d558a131b99f595f5636d7c7981e9d536f2f88c7aa943e66e4e05621a2a6ff",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "5bf3887de0ae8ad1e6b51747c6d77966fedfc8fe1ccbb4e1b16c4a2316955266"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-paid-watch.service",
+            "LoadState": "loaded",
+            "MainPID": "1913886",
+            "NRestarts": "0",
+            "Restart": "on-failure",
+            "Result": "success",
+            "SubState": "running",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "notify"
+          }
+        },
+        "family-connect-restricted-bootstrap.service": {
+          "entrypoint_source_sha256": {},
+          "fragment_sha256": "306aef9328bac4ae2fca2d2b4b6f17d1f87315d192e5f5b6e7906a6c20ae5f68",
+          "private_field_sha256": {
+            "ControlGroup": "7e08ca78b425bdac238de514fe618c6790451b7e3ea75b2824c5626824aa88d4",
+            "DropInPaths": "f5eaa9c1ee4c1b0d3b4830ed46720cffffca42cbdb6051cfadaa59a203f52f1b",
+            "Environment": "9ecf1176f5f93da33ed13fad9456ce46e16e052fce7da6aa9f39fde17e8d9da6",
+            "EnvironmentFiles": "b2cbac216c40add6c3c459f76ead4a4a3ccc52a43428455e8fc8cfde527b2ef3",
+            "ExecStart": "69d035d4ac97ea6817f10ab134d737de762f6bb8a597dddc7ce250f0b6c23001"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-restricted-bootstrap.service",
+            "LoadState": "loaded",
+            "MainPID": "743566",
+            "NRestarts": "0",
+            "Restart": "always",
+            "Result": "success",
+            "SubState": "running",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "simple"
+          }
+        },
+        "family-connect-reticulum.service": {
+          "entrypoint_source_sha256": {
+            "/opt/apps/family_connect/reticulum/app/scripts/run_control_preview.py": {
+              "sha256": "018e56ca0e5eda7c05aa77877c9e5f3c7e0fe14e727253585421679ab9a879f5"
+            }
+          },
+          "fragment_sha256": "ef3c61556981acfc586c3d0da3e608ecfc4c0c4aac2cf1f3f2f3bc374326b183",
+          "private_field_sha256": {
+            "ControlGroup": "68ad562be3d3aec2451e955d23e06140307ac49d9dfc5243b2b022677295b1b5",
+            "DropInPaths": "4bfb0d094ccb3f55e879b825d15a98f1969653ce9d5cfd51922fcb47d6042552",
+            "Environment": "402624638e6bb363053bdd8933fdbcdc17ee640a0b80bcded834412b7b892ec7",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "42bc43cd756a5f605e56ff3ab1f52a467ae9d7791b8a31d0d2e562b8cdef4610"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-reticulum.service",
+            "LoadState": "loaded",
+            "MainPID": "3769",
+            "NRestarts": "0",
+            "Restart": "on-failure",
+            "Result": "success",
+            "SubState": "running",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "simple"
+          }
+        },
+        "family-connect-server-load.service": {
+          "entrypoint_source_sha256": {
+            "/opt/apps/family_connect/server-load/monitor.py": {
+              "sha256": "f9ec91fbcc680faf3b3b0e176b4cae38b6c6b09cbd3707dc5155ae4257253299"
+            }
+          },
+          "fragment_sha256": "9db78e50a83af3ddc8cd443359662756c9a6522640ed2673a168bb51ff2453ee",
+          "private_field_sha256": {
+            "ControlGroup": "f925d35f6e9953abba87ace8849f366d02078b4ed5be70308d868adb4c85ac26",
+            "DropInPaths": "17d0f840a5c3666ee9c298a6f585be2994213d54e31df358becdb4b1517a7231",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "6624fa8e76d74d1bad7d55f72f0054800df83793df1bbad12406119bb33e31b7"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-server-load.service",
+            "LoadState": "loaded",
+            "MainPID": "2601981",
+            "NRestarts": "0",
+            "Restart": "on-failure",
+            "Result": "success",
+            "SubState": "running",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "simple"
+          }
+        }
+      }
+    },
+    "NL2": {
+      "collector_source_bindings": {
+        "control_ha_installed_census": "e0bd54e5a075f7b91e62114607bdaafc3583f0e8ea72b3ce1ab1baa21aeb4ef6",
+        "control_ha_ssh_binding": "593acfdb98ea6e7ece1fa842120e360956bce30bc58a5beaed40d4e86d040c4f",
+        "control_ha_writer_preflight": "730e411e147b182aa81eab9dbb4cde2163dfa13bb9d919a1db23437f500d005a"
+      },
+      "files": {
+        "/opt/apps/family_connect/friends-awg/awg-gateway.py": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/opt/apps/family_connect/friends-awg/awg-gateway.py",
+          "sha256": "69f32dbfdf0db5f57fb598d58935b5f2b098e53d0c0e2ac24517ad299ced26bf",
+          "uid": 0
+        },
+        "/opt/apps/family_connect/friends-awg/paid-transport.pyz": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/opt/apps/family_connect/friends-awg/paid-transport.pyz",
+          "sha256": "f7571bd42bbd583017fc590b20c7c7097059d7f202fef8323558c4fa8f47885d",
+          "uid": 0
+        },
+        "/opt/apps/family_connect/friends-awg/transport-enforcement.json": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/opt/apps/family_connect/friends-awg/transport-enforcement.json",
+          "sha256": "feed7e4f364aee576a5667ce9f41ceee1072442f2efba4788cbcec337e6766b4",
+          "uid": 0
+        }
+      },
+      "forced_receiver_lines": [
+        {
+          "account": "root",
+          "dispatch": "/usr/bin/python3 /opt/apps/family_connect/friends-awg/awg-gateway.py register",
+          "key_file_sha256": "0566f7f8e5c13afadc301fa31e1e79646860c11428ed8fd9cdf0a7d38c12c468",
+          "line_sha256": "bd64646745a3cd9c86864129bf96d66cac7dc366a0df8db2938d8ba8e420a6e4",
+          "loaded_command_at_authentication": "NOT_ATTESTED"
+        }
+      ],
+      "observed_at": 1796340338.0522823,
+      "private_detail_sha256": "2612c58fd4dacdd4d04945d32c5a5daf59760a40b4deafb4de33db2abc39beef",
+      "private_readback_sha256": "a3298ef3635c4b07c8fc3fe8a66eacea44fcdeab0f788c7fdd6c53d878262123",
+      "unit_snapshots_equal": true,
+      "units": {
+        "family-connect-friends-awg.service": {
+          "entrypoint_source_sha256": {
+            "/opt/apps/family_connect/friends-awg/awg-gateway.py": {
+              "sha256": "69f32dbfdf0db5f57fb598d58935b5f2b098e53d0c0e2ac24517ad299ced26bf"
+            }
+          },
+          "fragment_sha256": "b0ecdb01a93336b54808e3884234563e6a2e51e35ca09a2913cf0f082492644b",
+          "private_field_sha256": {
+            "ControlGroup": "897586f9f8a41e4d682cb02556a5bac9f48e994fc19abbb1f1ebaf86db6dc018",
+            "DropInPaths": "5196149c77ec04a34036f293b87036d1ae4f9573a68a10e0260914eedccdae2a",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "3f62a56efd4d4ccd71cb51f9273c2e9eb7c733096748df521a57d8d9e67296c7"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-friends-awg.service",
+            "LoadState": "loaded",
+            "MainPID": "5829",
+            "NRestarts": "0",
+            "Restart": "on-failure",
+            "Result": "success",
+            "SubState": "running",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "simple"
+          }
+        },
+        "family-connect-friends-tcp.service": {
+          "entrypoint_source_sha256": {},
+          "fragment_sha256": "c438d0b9a3a1d76d30d95a39ae832d4702249e312f787886f37aa79d5095c528",
+          "private_field_sha256": {
+            "ControlGroup": "ad4bb8dd23d377e33c5cdaba9d09cf1885413be5ea5b333b10d3c3ee14efe5c7",
+            "DropInPaths": "ff1dcbad3efdeb8b89c6f7ae0892554c12fb701e0b32411fe0e07f683770e376",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "2dedb6b3afce8a4e3f056e21b6edc78620582aac71c91fccfafe560f12aa2c93"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-friends-tcp.service",
+            "LoadState": "loaded",
+            "MainPID": "4080107",
+            "NRestarts": "0",
+            "Restart": "on-failure",
+            "Result": "success",
+            "SubState": "running",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "simple"
+          }
+        },
+        "family-connect-paid-watch.service": {
+          "entrypoint_source_sha256": {
+            "/opt/apps/family_connect/friends-awg/awg-gateway.py": {
+              "sha256": "69f32dbfdf0db5f57fb598d58935b5f2b098e53d0c0e2ac24517ad299ced26bf"
+            }
+          },
+          "fragment_sha256": "e9a9d82841d0d5aa257780660107d9588af80a24b32d604dccf9c81c2730523a",
+          "private_field_sha256": {
+            "ControlGroup": "b1d558a131b99f595f5636d7c7981e9d536f2f88c7aa943e66e4e05621a2a6ff",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "5bf3887de0ae8ad1e6b51747c6d77966fedfc8fe1ccbb4e1b16c4a2316955266"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-paid-watch.service",
+            "LoadState": "loaded",
+            "MainPID": "5827",
+            "NRestarts": "0",
+            "Restart": "on-failure",
+            "Result": "success",
+            "SubState": "running",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "notify"
+          }
+        },
+        "family-connect-restricted-bootstrap.service": {
+          "entrypoint_source_sha256": {},
+          "fragment_sha256": "89763069c22df5c9c35be3eb9637e1f4bed6c42cf9e9e2e5b6d77210d70ee06b",
+          "private_field_sha256": {
+            "ControlGroup": "7e08ca78b425bdac238de514fe618c6790451b7e3ea75b2824c5626824aa88d4",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "b2cbac216c40add6c3c459f76ead4a4a3ccc52a43428455e8fc8cfde527b2ef3",
+            "ExecStart": "5d194a75da23b16a8c11ab60b17ffe55b8e1b6b9a81121c63aa1b7d99fbf9a2f"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-restricted-bootstrap.service",
+            "LoadState": "loaded",
+            "MainPID": "1014772",
+            "NRestarts": "0",
+            "Restart": "always",
+            "Result": "success",
+            "SubState": "running",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "simple"
+          }
+        },
+        "family-connect-server-load.service": {
+          "entrypoint_source_sha256": {
+            "/opt/apps/family_connect/server-load/monitor.py": {
+              "sha256": "f9ec91fbcc680faf3b3b0e176b4cae38b6c6b09cbd3707dc5155ae4257253299"
+            }
+          },
+          "fragment_sha256": "9db78e50a83af3ddc8cd443359662756c9a6522640ed2673a168bb51ff2453ee",
+          "private_field_sha256": {
+            "ControlGroup": "f925d35f6e9953abba87ace8849f366d02078b4ed5be70308d868adb4c85ac26",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "6624fa8e76d74d1bad7d55f72f0054800df83793df1bbad12406119bb33e31b7"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-server-load.service",
+            "LoadState": "loaded",
+            "MainPID": "17489",
+            "NRestarts": "11",
+            "Restart": "on-failure",
+            "Result": "success",
+            "SubState": "running",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "simple"
+          }
+        }
+      }
+    },
+    "RU": {
+      "collector_source_bindings": {
+        "control_ha_installed_census": "e0bd54e5a075f7b91e62114607bdaafc3583f0e8ea72b3ce1ab1baa21aeb4ef6",
+        "control_ha_ssh_binding": "593acfdb98ea6e7ece1fa842120e360956bce30bc58a5beaed40d4e86d040c4f",
+        "control_ha_writer_preflight": "730e411e147b182aa81eab9dbb4cde2163dfa13bb9d919a1db23437f500d005a"
+      },
+      "files": {
+        "/opt/apps/family_connect/friends-access/chat-node.json": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/opt/apps/family_connect/friends-access/chat-node.json",
+          "sha256": "4600d9f50bf75b97eb475dbb24d8f78cfd084787350239f128fe4f2161913d65",
+          "uid": 0
+        },
+        "/opt/apps/family_connect/friends-access/transport-commands.json": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/opt/apps/family_connect/friends-access/transport-commands.json",
+          "sha256": "d07803df7c82d4dfabd6eb1131d8c9132a1df8f1a84f2103ca33fe13a5d48b11",
+          "uid": 0
+        },
+        "/opt/apps/family_connect/friends-awg/awg-gateway.py": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/opt/apps/family_connect/friends-awg/awg-gateway.py",
+          "sha256": "9023d2c3f7c3a5127d67c509a16eb2d974810ff54d5b76cc225cd9b93e0b4234",
+          "uid": 0
+        },
+        "/opt/apps/family_connect/friends-awg/paid-transport.pyz": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/opt/apps/family_connect/friends-awg/paid-transport.pyz",
+          "sha256": "125c796a30c3fba1772c47b96963517350087ad04aad675b6f33a31a5383276c",
+          "uid": 0
+        },
+        "/opt/apps/family_connect/friends-awg/transport-enforcement.json": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/opt/apps/family_connect/friends-awg/transport-enforcement.json",
+          "sha256": "d7265c1ddc55629d7438db74fdf6bbe0824f0e2344a99b3e0275a55dcda1bd8f",
+          "uid": 0
+        }
+      },
+      "forced_receiver_lines": [],
+      "observed_at": 1796340335.2386043,
+      "private_detail_sha256": "157337dc56936aeb4a702868be77d3a728b25a25ecfaa3e05ec45c940046ed18",
+      "private_readback_sha256": "33fa98528da45ce659b50b8409b5ff42d98931e3167a9ccc51721a93ab5d2d10",
+      "unit_snapshots_equal": true,
+      "units": {
+        "family-connect-chat-sync.service": {
+          "entrypoint_source_sha256": {
+            "/opt/apps/family_connect/friends-access/chat-sync.py": {
+              "sha256": "74234eb8ef84e6d0a140a1da4f20f968c50f863ac815680b874e3799b65ad294"
+            }
+          },
+          "fragment_sha256": "035e073f1d9d9b2027292bef75b05025a8b3c3bde14f8776998d88f06c1beb0e",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "ab974a7771ae15eb930af65e486fd0833c68987fc293ec2670ae941e75b5e996"
+          },
+          "state": {
+            "ActiveState": "failed",
+            "ControlPID": "0",
+            "ExecMainStatus": "1",
+            "Id": "family-connect-chat-sync.service",
+            "LoadState": "loaded",
+            "MainPID": "0",
+            "NRestarts": "0",
+            "Restart": "no",
+            "Result": "exit-code",
+            "SubState": "failed",
+            "TriggeredBy": "family-connect-chat-sync.timer",
+            "Triggers": "",
+            "Type": "oneshot"
+          }
+        },
+        "family-connect-chat-sync.timer": {
+          "entrypoint_source_sha256": {},
+          "fragment_sha256": "56edba2478ca4e9255608b52f190b4db9495cffa789598cee121321dc972e074",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "",
+            "ExecMainStatus": "",
+            "Id": "family-connect-chat-sync.timer",
+            "LoadState": "loaded",
+            "MainPID": "",
+            "NRestarts": "",
+            "Restart": "",
+            "Result": "success",
+            "SubState": "waiting",
+            "TriggeredBy": "",
+            "Triggers": "family-connect-chat-sync.service",
+            "Type": ""
+          }
+        },
+        "family-connect-credential-health.service": {
+          "entrypoint_source_sha256": {
+            "/opt/apps/family_connect/friends-restricted/renewal/renewal_health.py": {
+              "sha256": "a3cb5913a87bbfc86712756bf0eaa35878d324e5621eb4f1d05db805809888de"
+            }
+          },
+          "fragment_sha256": "1a03b681fe8e8a94aa412b4a0f6e13913c3131b9c44b8c8c4169853c4d7e0b5e",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "ce60f9bde61d0c1fe65428f9e05c56b47559b7f9b0ddaf50ffd48e82b306de0f"
+          },
+          "state": {
+            "ActiveState": "inactive",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-credential-health.service",
+            "LoadState": "loaded",
+            "MainPID": "0",
+            "NRestarts": "0",
+            "Restart": "no",
+            "Result": "success",
+            "SubState": "dead",
+            "TriggeredBy": "family-connect-credential-health.timer",
+            "Triggers": "",
+            "Type": "oneshot"
+          }
+        },
+        "family-connect-credential-health.timer": {
+          "entrypoint_source_sha256": {},
+          "fragment_sha256": "b0fa1bfe29207b44bf2040a4c2c3c7e059a26e3c5b63dfbbcc40a185c6ead7d9",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "",
+            "ExecMainStatus": "",
+            "Id": "family-connect-credential-health.timer",
+            "LoadState": "loaded",
+            "MainPID": "",
+            "NRestarts": "",
+            "Restart": "",
+            "Result": "success",
+            "SubState": "waiting",
+            "TriggeredBy": "",
+            "Triggers": "family-connect-credential-health.service",
+            "Type": ""
+          }
+        },
+        "family-connect-credential-renewal-alert.service": {
+          "entrypoint_source_sha256": {},
+          "fragment_sha256": "b628ffad3a6ac52f0b3a65a377f22e0735235449f707e4abf70eafcfa84e7edf",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "75a1ffa19960cfd2a9648744aa4c7c01ec4767fc9e9ff770dc2323d2704b7bb1"
+          },
+          "state": {
+            "ActiveState": "inactive",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-credential-renewal-alert.service",
+            "LoadState": "loaded",
+            "MainPID": "0",
+            "NRestarts": "0",
+            "Restart": "no",
+            "Result": "success",
+            "SubState": "dead",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "oneshot"
+          }
+        },
+        "family-connect-credential-renewal.service": {
+          "entrypoint_source_sha256": {
+            "/var/lib/fc-profile-control/mesh-serialization-ea1bfc9/run_serialized_renewal.py": {
+              "sha256": "9a0df90fbfe461f3e826d31bb9124b4c3dc50d2ecac273c927ff14c9bc238353"
+            }
+          },
+          "fragment_sha256": "ed0a197396d419696e50d5d34572276a12963059fa453f5b416828e9ef9da561",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "ede328d4b432ae7b75b2a4698ae12139dd9428ea06d47eb3a44e094db7a14857",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "05caec151ea68bc990a9dae507d916faaf4f6c47d53403dad7326a275f3f7efb"
+          },
+          "state": {
+            "ActiveState": "inactive",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-credential-renewal.service",
+            "LoadState": "loaded",
+            "MainPID": "0",
+            "NRestarts": "0",
+            "Restart": "no",
+            "Result": "success",
+            "SubState": "dead",
+            "TriggeredBy": "family-connect-credential-renewal.timer",
+            "Triggers": "",
+            "Type": "oneshot"
+          }
+        },
+        "family-connect-credential-renewal.timer": {
+          "entrypoint_source_sha256": {},
+          "fragment_sha256": "8b12b62b40e11e24b9e5a0cdf35eeae5820fddd609edba6219016efa4d4e51f7",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "",
+            "ExecMainStatus": "",
+            "Id": "family-connect-credential-renewal.timer",
+            "LoadState": "loaded",
+            "MainPID": "",
+            "NRestarts": "",
+            "Restart": "",
+            "Result": "success",
+            "SubState": "waiting",
+            "TriggeredBy": "",
+            "Triggers": "family-connect-credential-renewal.service",
+            "Type": ""
+          }
+        },
+        "family-connect-friends-access.service": {
+          "entrypoint_source_sha256": {
+            "/opt/apps/family_connect/friends-access/access-api.py": {
+              "sha256": "16e557b1ceb4099897558ade00b53b265566e34e76ab88d4a673af444ab1795a"
+            }
+          },
+          "fragment_sha256": "bd02c9c819459316292bdaecba06a640d8a19d4d93f889597abd350d967e1acb",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "ed64958462e65f6b4b2c4b01eb18c6d438fd68ed41647d9337631469e4d79d4e"
+          },
+          "state": {
+            "ActiveState": "inactive",
+            "ControlPID": "0",
+            "ExecMainStatus": "15",
+            "Id": "family-connect-friends-access.service",
+            "LoadState": "loaded",
+            "MainPID": "0",
+            "NRestarts": "0",
+            "Restart": "on-failure",
+            "Result": "success",
+            "SubState": "dead",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "simple"
+          }
+        },
+        "family-connect-friends-awg.service": {
+          "entrypoint_source_sha256": {
+            "/opt/apps/family_connect/friends-awg/awg-gateway.py": {
+              "sha256": "9023d2c3f7c3a5127d67c509a16eb2d974810ff54d5b76cc225cd9b93e0b4234"
+            }
+          },
+          "fragment_sha256": "46b04571f038ec5961f61d2e3c552a71dfd3fe680819c4e78361133e6dbceb45",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "3105e09cf3f56fd8162de8d3a3cb800ff373967423703bc5ac2bc8390160cde1",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "3f62a56efd4d4ccd71cb51f9273c2e9eb7c733096748df521a57d8d9e67296c7"
+          },
+          "state": {
+            "ActiveState": "failed",
+            "ControlPID": "0",
+            "ExecMainStatus": "9",
+            "Id": "family-connect-friends-awg.service",
+            "LoadState": "loaded",
+            "MainPID": "0",
+            "NRestarts": "0",
+            "Restart": "on-failure",
+            "Result": "timeout",
+            "SubState": "failed",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "simple"
+          }
+        },
+        "family-connect-friends-http-candidate.service": {
+          "entrypoint_source_sha256": {
+            "/opt/apps/family_connect/private-ha02-receiver-0d181404201b8d27/activation/friends-http.pyz": {
+              "sha256": "58c5fde9b91a8997a2ebe2c881c43d8032eb82899d1d3c510390dd61efdab627"
+            }
+          },
+          "fragment_sha256": "a338635937bb9e36d8d99fcbe9fa08dd1857cae5f62fcb5238c2148c10138520",
+          "private_field_sha256": {
+            "ControlGroup": "2f5f44d5d28454aa153b4f26959dc9bc9b12cfd520f192e7772c828ec6809dd4",
+            "DropInPaths": "ab55331f996f44d8dc090f5de14f78596f3ea6900562dc2f06ea07698686e482",
+            "Environment": "bb077c1d07cf5eb2e29121ab585b9a525bdf6f4a1a4393e43761534e84f8d148",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "ac86138434232e7ff7036ba536e18fc01e7e5e0df469458de7e9aaf23571abf6"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-friends-http-candidate.service",
+            "LoadState": "loaded",
+            "MainPID": "1751963",
+            "NRestarts": "0",
+            "Restart": "no",
+            "Result": "success",
+            "SubState": "running",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "simple"
+          }
+        },
+        "family-connect-friends-tcp.service": {
+          "entrypoint_source_sha256": {},
+          "fragment_sha256": "b59be3c131ba2e6c81acd4cf18c0be3730e81fd9df1c6d8631b9a03a49fec867",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "8a8ae48b3f96838e23132a4d84d43d7e87d673cfc43b6006e693261d5cd49aa4",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "2dedb6b3afce8a4e3f056e21b6edc78620582aac71c91fccfafe560f12aa2c93"
+          },
+          "state": {
+            "ActiveState": "inactive",
+            "ControlPID": "0",
+            "ExecMainStatus": "15",
+            "Id": "family-connect-friends-tcp.service",
+            "LoadState": "loaded",
+            "MainPID": "0",
+            "NRestarts": "0",
+            "Restart": "on-failure",
+            "Result": "success",
+            "SubState": "dead",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "simple"
+          }
+        },
+        "family-connect-ha02-connect-recovery-20261127.service": {
+          "entrypoint_source_sha256": {
+            "/var/lib/fc-profile-control/ha02-connect-recovery-20261127/launcher.py": {
+              "sha256": "c58ddbaf27b7fe458987c16f0dc0c945b966fb72865ef4ab26d9108245172f82"
+            }
+          },
+          "fragment_sha256": "aaf2d0b80d4788a2f505e72723e5d9d8ac63d797c09117b5cca6372623daae8d",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "617d434eebb798a4e64d5d1409a9f7323f259c7f98b0f49bd7a3f8490e1b4795"
+          },
+          "state": {
+            "ActiveState": "failed",
+            "ControlPID": "0",
+            "ExecMainStatus": "1",
+            "Id": "family-connect-ha02-connect-recovery-20261127.service",
+            "LoadState": "loaded",
+            "MainPID": "0",
+            "NRestarts": "0",
+            "Restart": "no",
+            "Result": "exit-code",
+            "SubState": "failed",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "oneshot"
+          }
+        },
+        "family-connect-paid-reconcile.service": {
+          "entrypoint_source_sha256": {
+            "/opt/apps/family_connect/private-paid-transport-v2/paid-reconcile.pyz": {
+              "sha256": "ff4601aa3bb0990b4f8566aadde1fd6b12120bffbd912b4b901e2d77a114d6aa"
+            }
+          },
+          "fragment_sha256": "358592c38534cd22d93569fc95f2282c1fe97f1f2aabac629b1876d5f6ca8d3c",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "b20172672b99db6cc8e30f9f44a6952c4030bbb4fded526195ac41e571b8a454"
+          },
+          "state": {
+            "ActiveState": "failed",
+            "ControlPID": "0",
+            "ExecMainStatus": "1",
+            "Id": "family-connect-paid-reconcile.service",
+            "LoadState": "loaded",
+            "MainPID": "0",
+            "NRestarts": "0",
+            "Restart": "no",
+            "Result": "exit-code",
+            "SubState": "failed",
+            "TriggeredBy": "family-connect-paid-reconcile.timer",
+            "Triggers": "",
+            "Type": "oneshot"
+          }
+        },
+        "family-connect-paid-reconcile.timer": {
+          "entrypoint_source_sha256": {},
+          "fragment_sha256": "0957e810d5f84b3b45c6e2b54899fd97500b1aa8421b1a829c39c2491e38719e",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "",
+            "ExecMainStatus": "",
+            "Id": "family-connect-paid-reconcile.timer",
+            "LoadState": "loaded",
+            "MainPID": "",
+            "NRestarts": "",
+            "Restart": "",
+            "Result": "success",
+            "SubState": "waiting",
+            "TriggeredBy": "",
+            "Triggers": "family-connect-paid-reconcile.service",
+            "Type": ""
+          }
+        },
+        "family-connect-paid-watch.service": {
+          "entrypoint_source_sha256": {
+            "/opt/apps/family_connect/friends-awg/awg-gateway.py": {
+              "sha256": "9023d2c3f7c3a5127d67c509a16eb2d974810ff54d5b76cc225cd9b93e0b4234"
+            }
+          },
+          "fragment_sha256": "e9a9d82841d0d5aa257780660107d9588af80a24b32d604dccf9c81c2730523a",
+          "private_field_sha256": {
+            "ControlGroup": "b1d558a131b99f595f5636d7c7981e9d536f2f88c7aa943e66e4e05621a2a6ff",
+            "DropInPaths": "d2f3c0d6dc5ceca12ae58acdae53614fbbac9f69f48f74678cfbec02e3185528",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "f395a088ee38e0752927719868b3145973c605c07239120894e8eeccca045f1c"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-paid-watch.service",
+            "LoadState": "loaded",
+            "MainPID": "1838444",
+            "NRestarts": "1969",
+            "Restart": "on-failure",
+            "Result": "success",
+            "SubState": "running",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "notify"
+          }
+        },
+        "family-connect-peer-worker.service": {
+          "entrypoint_source_sha256": {},
+          "fragment_sha256": "5a95fa0a6970147fd4031c3705b9bf2da430a134462d8866fabcde3cca7526ea",
+          "private_field_sha256": {
+            "ControlGroup": "c76b6f89b3d20c12a9ece64c1ba2439c7ef7347c706ab066aa8205c2484d4ab4",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "88e2d5bb8081ef07bfc7dd0425aaf772248d540dde767e09e495c603831af1de",
+            "ExecStart": "40b671196f0bcf00c10766b8805ee0e655da5e46bc4399b4c98914ada4223094"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-peer-worker.service",
+            "LoadState": "loaded",
+            "MainPID": "3967036",
+            "NRestarts": "0",
+            "Restart": "always",
+            "Result": "success",
+            "SubState": "running",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "simple"
+          }
+        },
+        "family-connect-peers.service": {
+          "entrypoint_source_sha256": {},
+          "fragment_sha256": "0872439e9a3111fd65a489964858e4d98364fd22249e43b3f7a93f0f079fafaa",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "88e2d5bb8081ef07bfc7dd0425aaf772248d540dde767e09e495c603831af1de",
+            "ExecStart": "d4934d3caf5260df46139cdae4d84012785fdd51cd410381ef197f62eeadd094"
+          },
+          "state": {
+            "ActiveState": "inactive",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-peers.service",
+            "LoadState": "loaded",
+            "MainPID": "0",
+            "NRestarts": "0",
+            "Restart": "no",
+            "Result": "success",
+            "SubState": "dead",
+            "TriggeredBy": "family-connect-peers.timer",
+            "Triggers": "",
+            "Type": "oneshot"
+          }
+        },
+        "family-connect-peers.timer": {
+          "entrypoint_source_sha256": {},
+          "fragment_sha256": "7bf6f0d0c11781f50414356d4321d4d002940f3c56f25fb6d7e862ddd1fa239e",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "state": {
+            "ActiveState": "inactive",
+            "ControlPID": "",
+            "ExecMainStatus": "",
+            "Id": "family-connect-peers.timer",
+            "LoadState": "loaded",
+            "MainPID": "",
+            "NRestarts": "",
+            "Restart": "",
+            "Result": "success",
+            "SubState": "dead",
+            "TriggeredBy": "",
+            "Triggers": "family-connect-peers.service",
+            "Type": ""
+          }
+        },
+        "family-connect-product-cert-renew.service": {
+          "entrypoint_source_sha256": {
+            "/opt/apps/family_connect/product-https-pilot/pilot.py": {
+              "sha256": "9e35ab8d1f494a2451888345729a7bfa3bb5685c88d70504abfe2fc4d1c615e6"
+            }
+          },
+          "fragment_sha256": "b125097a4bd593bea5ab6c4456f5dc9b45f806c087c72b58ffe965c52e2f569f",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "8af8f8d09e26f7076fd6fb78363a2f217dbbf5b7295d94297d2adfbfd5df2a79"
+          },
+          "state": {
+            "ActiveState": "inactive",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-product-cert-renew.service",
+            "LoadState": "loaded",
+            "MainPID": "0",
+            "NRestarts": "0",
+            "Restart": "no",
+            "Result": "success",
+            "SubState": "dead",
+            "TriggeredBy": "family-connect-product-cert-renew.timer",
+            "Triggers": "",
+            "Type": "oneshot"
+          }
+        },
+        "family-connect-product-cert-renew.timer": {
+          "entrypoint_source_sha256": {},
+          "fragment_sha256": "a7c77bc1011247ffa544b8a8416b73875780afc3589156728c2ece8103a59278",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "",
+            "ExecMainStatus": "",
+            "Id": "family-connect-product-cert-renew.timer",
+            "LoadState": "loaded",
+            "MainPID": "",
+            "NRestarts": "",
+            "Restart": "",
+            "Result": "success",
+            "SubState": "waiting",
+            "TriggeredBy": "",
+            "Triggers": "family-connect-product-cert-renew.service",
+            "Type": ""
+          }
+        },
+        "family-connect-restricted-directory-sync.service": {
+          "entrypoint_source_sha256": {
+            "/var/lib/fc-profile-control/mesh2-fcb3116414571654/renewal/scheduled_evaluate.py": {
+              "sha256": "53f5e256667b8724d344b216b4e51e1986c7ce8eadb875ab77f06d55fd866c0e"
+            }
+          },
+          "fragment_sha256": "e80469d5a93385f17c97525b8762b4f2b35798bb9876f7e0bfc1acf902e801e2",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "a9788b63f742c782a8e342d4340ad6c75fc9b7b5b730845296d7dd0ae0e2fc5d",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "37dd4f1fde1147cef0100a9e68cd3c4474d60b603a8e7aab858dc24d354998e8"
+          },
+          "state": {
+            "ActiveState": "inactive",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-restricted-directory-sync.service",
+            "LoadState": "loaded",
+            "MainPID": "0",
+            "NRestarts": "0",
+            "Restart": "no",
+            "Result": "success",
+            "SubState": "dead",
+            "TriggeredBy": "family-connect-restricted-directory-sync.timer",
+            "Triggers": "",
+            "Type": "oneshot"
+          }
+        },
+        "family-connect-restricted-directory-sync.timer": {
+          "entrypoint_source_sha256": {},
+          "fragment_sha256": "7fc3035b37cf8947f8d50aee62d4bfe09dee860bbf13f3196c88cbd878ef22b6",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "",
+            "ExecMainStatus": "",
+            "Id": "family-connect-restricted-directory-sync.timer",
+            "LoadState": "loaded",
+            "MainPID": "",
+            "NRestarts": "",
+            "Restart": "",
+            "Result": "success",
+            "SubState": "waiting",
+            "TriggeredBy": "",
+            "Triggers": "family-connect-restricted-directory-sync.service",
+            "Type": ""
+          }
+        },
+        "family-connect-restricted-sync.service": {
+          "entrypoint_source_sha256": {
+            "/opt/apps/family_connect/friends-access/sync-clock-skew-20261005.pyz": {
+              "sha256": "9faaa1c27f534e71774f5b4f34872e87747f391409c4958562694f07f86d64d1"
+            }
+          },
+          "fragment_sha256": "b400bf9f1f3e2943728b2c9303499bcd126336cfc134aa31039e1e0e5d27beb6",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "7df00a98e169fe5483d469b0ab963f85baf3b79eb38b0a4a61358328c9702bf2",
+            "Environment": "3c029d6d30c34a8f84ddfd74aad8dc89617483ad9545ea0c65195a5abb44e5c0",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "da8b001133bc91041a30357fc2270c9f6489db3a7b1bd4d1bb5d564d2415f3e0"
+          },
+          "state": {
+            "ActiveState": "inactive",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-restricted-sync.service",
+            "LoadState": "loaded",
+            "MainPID": "0",
+            "NRestarts": "0",
+            "Restart": "no",
+            "Result": "success",
+            "SubState": "dead",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "oneshot"
+          }
+        },
+        "family-connect-restricted-sync.timer": {
+          "entrypoint_source_sha256": {},
+          "fragment_sha256": "30bbf64f6b27b56d5f9822d7282df506139b3850dd3450a701e152c3795db89b",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "state": {
+            "ActiveState": "inactive",
+            "ControlPID": "",
+            "ExecMainStatus": "",
+            "Id": "family-connect-restricted-sync.timer",
+            "LoadState": "loaded",
+            "MainPID": "",
+            "NRestarts": "",
+            "Restart": "",
+            "Result": "success",
+            "SubState": "dead",
+            "TriggeredBy": "",
+            "Triggers": "family-connect-restricted-sync.service",
+            "Type": ""
+          }
+        },
+        "family-connect-ru-pressure-20261114-38e9f403.service": {
+          "entrypoint_source_sha256": {},
+          "fragment_sha256": "b82c9bac0ccf7e695be04829abbd767ed3cc2124be44492c6c00c3daa8d1b31f",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "0bd9d4f91ecbd5e03acb74a1e7adf4ee7c5820ed627875ca235278025ab08882"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-ru-pressure-20261114-38e9f403.service",
+            "LoadState": "loaded",
+            "MainPID": "0",
+            "NRestarts": "0",
+            "Restart": "no",
+            "Result": "success",
+            "SubState": "exited",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "simple"
+          }
+        },
+        "family-connect-ru-pressure-20261114-43eb84eb.service": {
+          "entrypoint_source_sha256": {},
+          "fragment_sha256": "043460313ced216d42c47d2e058bcfa621b642924959cccc1067bce9fe7e534d",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "a938054223f195c2640114de065b76be6ed2d9319f7e2c0baa8df92434963167"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-ru-pressure-20261114-43eb84eb.service",
+            "LoadState": "loaded",
+            "MainPID": "0",
+            "NRestarts": "0",
+            "Restart": "no",
+            "Result": "success",
+            "SubState": "exited",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "simple"
+          }
+        },
+        "family-connect-ru-pressure-probe2.service": {
+          "entrypoint_source_sha256": {},
+          "fragment_sha256": "f4fc1e8b37b23c121c614b46359482be5079496ef97c8da31296c3febebdba2e",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "e2b89a6eeb07ca6958ad69124e3083d6e0924daf3c42d12d0ed3043b21760b71"
+          },
+          "state": {
+            "ActiveState": "failed",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-ru-pressure-probe2.service",
+            "LoadState": "loaded",
+            "MainPID": "0",
+            "NRestarts": "0",
+            "Restart": "no",
+            "Result": "timeout",
+            "SubState": "failed",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "simple"
+          }
+        },
+        "family-connect-ru-pressure-qualification2.service": {
+          "entrypoint_source_sha256": {},
+          "fragment_sha256": "063e3939abd63aaec38a5641694a5aa0f6a52f11ea0dceadceb36caa9009fd19",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "c6bb0a884765adc1cc5aa23024eefbaa50bb940783c8d9be71d7a37985ba8f82"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-ru-pressure-qualification2.service",
+            "LoadState": "loaded",
+            "MainPID": "0",
+            "NRestarts": "0",
+            "Restart": "no",
+            "Result": "success",
+            "SubState": "exited",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "simple"
+          }
+        },
+        "family-connect-ru-pressure-qualification3.service": {
+          "entrypoint_source_sha256": {},
+          "fragment_sha256": "433194b146334a77b2e9603d303aabc7e72b9c2c34e2c24db6c3100bd6a16697",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "723193b665cef4a0c39dacf40cc323230dd5482aad1f1346739b284014d9cc6a"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-ru-pressure-qualification3.service",
+            "LoadState": "loaded",
+            "MainPID": "0",
+            "NRestarts": "0",
+            "Restart": "no",
+            "Result": "success",
+            "SubState": "exited",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "simple"
+          }
+        },
+        "family-connect-ru-pressure-qualification4.service": {
+          "entrypoint_source_sha256": {},
+          "fragment_sha256": "4f50aa35af2ea4623e3e2c43e54efea4c5fa4556fc53fde83ff3943ef3f2b2ed",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "1287dc64d42d98cc47f9787e105388b307262a6406ac5212fe72d82eefcdcc4b"
+          },
+          "state": {
+            "ActiveState": "failed",
+            "ControlPID": "0",
+            "ExecMainStatus": "1",
+            "Id": "family-connect-ru-pressure-qualification4.service",
+            "LoadState": "loaded",
+            "MainPID": "0",
+            "NRestarts": "0",
+            "Restart": "no",
+            "Result": "exit-code",
+            "SubState": "failed",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "simple"
+          }
+        },
+        "family-connect-ru-pressure-qualification5.service": {
+          "entrypoint_source_sha256": {},
+          "fragment_sha256": "c7c5f3c8a3189e9044b57fe100fd1967bb69599ada1304110f36d2493d23ee9f",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "78f6748322bafdb639a8383df7557298935dbc10ef053130d42765261c102e98"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-ru-pressure-qualification5.service",
+            "LoadState": "loaded",
+            "MainPID": "0",
+            "NRestarts": "0",
+            "Restart": "no",
+            "Result": "success",
+            "SubState": "exited",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "simple"
+          }
+        },
+        "family-connect-ru-pressure-qualification6.service": {
+          "entrypoint_source_sha256": {},
+          "fragment_sha256": "4a18638fb62d9719f841f9d8d02f4837c315044f1dfa06db48fc0a5c5db2c364",
+          "private_field_sha256": {
+            "ControlGroup": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "DropInPaths": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "f0ced29b372b9e7000abf86c44d7a2d9a588921eb064c7c9c0e7607dbf648155"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-ru-pressure-qualification6.service",
+            "LoadState": "loaded",
+            "MainPID": "0",
+            "NRestarts": "0",
+            "Restart": "no",
+            "Result": "success",
+            "SubState": "exited",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "simple"
+          }
+        },
+        "family-connect-server-load.service": {
+          "entrypoint_source_sha256": {
+            "/opt/apps/family_connect/server-load/monitor.py": {
+              "sha256": "f9ec91fbcc680faf3b3b0e176b4cae38b6c6b09cbd3707dc5155ae4257253299"
+            }
+          },
+          "fragment_sha256": "0ee75ff493882ed8724b512ae4e59caf6a66d7410dbff33ac4f5b55e16eae229",
+          "private_field_sha256": {
+            "ControlGroup": "f925d35f6e9953abba87ace8849f366d02078b4ed5be70308d868adb4c85ac26",
+            "DropInPaths": "230728e2f1b44b460c7a8f5e610ce91f0344c5d37a3e92a54fdb7f5e338118af",
+            "Environment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "EnvironmentFiles": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ExecStart": "d3fb4b8b4ecd08f11702f6b56085a0a175324823756d2b7e54489262bff02b4d"
+          },
+          "state": {
+            "ActiveState": "active",
+            "ControlPID": "0",
+            "ExecMainStatus": "0",
+            "Id": "family-connect-server-load.service",
+            "LoadState": "loaded",
+            "MainPID": "1690480",
+            "NRestarts": "0",
+            "Restart": "on-failure",
+            "Result": "success",
+            "SubState": "running",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "Type": "simple"
+          }
+        }
+      }
+    }
+  },
+  "schema": "fc-mesh-installed-launch-observation-v1",
+  "scope": "OBSERVED_FC_UNITS_EXPLICIT_ACCOUNTS_AND_LITERAL_CRON_ONLY",
+  "unresolved": [
+    "LOADED_SSH_COMMAND_OPTIONS",
+    "ALTERNATE_MANUAL_AND_GENERIC_LAUNCHERS",
+    "CHAT_RECEIVER_RETIREMENT",
+    "COMPLETE_OLD_SENDER_COHORT",
+    "ATOMIC_FINAL_CENSUS_AFTER_ADMISSION_CLOSE"
+  ]
+}
