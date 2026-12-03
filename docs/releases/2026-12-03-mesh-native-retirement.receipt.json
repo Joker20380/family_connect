@@ -1,0 +1,312 @@
+{
+  "activation_permitted": false,
+  "cases": [
+    {
+      "boot_dependency": null,
+      "controller_loss": null,
+      "fixture": "2205",
+      "host": "NL1",
+      "independent_engines": {
+        "awg": "EXACT_PEER",
+        "receiver_unit": "ActiveState=inactive\nInvocationID=\nMainPID=0\nNRestarts=0\nControlGroup=\n",
+        "tcp": "EXACT_USER"
+      },
+      "jobs": {
+        "133748186": {
+          "result": "done",
+          "unit": "fc-mesh-downstream-tcp-2205.service"
+        }
+      },
+      "local_result": "RETIRING",
+      "manual": null,
+      "native_engine_pins": {
+        "amneziawg-go": "e7f00e47d6df853ade5dcd2fe79240f01ff897d75088c768316a444c27c87e0f",
+        "awg": "906d6795af1dd4adee7b11bf1e7fa133d4795c8a8d6e2099b34a026f810a3278",
+        "xray": "4f7a4436f86798bbb5c875014e352021a1673710a45e170ccc507c5f59341940"
+      },
+      "paid_watch_cycles": [
+        1796335244,
+        1796335247,
+        1796335249
+      ],
+      "private_receipt_sha256": "ddce96db018f49566c54b5b4197d44251e70f82c8f3a0fbb31ad57ebecfd3faa",
+      "receiver_variant": "NL1",
+      "repeat": null,
+      "result": "NATIVE_ENGINE_READBACK_PASS_NOT_FULL_RECEIVER_CLOSURE",
+      "runtime_identity": null,
+      "source_package_sha256": "8f4d35df096007372f1c7bb07df129be81a44254fb9a7545260f4c3539bf9fef",
+      "sources": {
+        "initial-rig.py": "141f320347ea0ad1c6101d91772a11f23bb80c5930b0a6833242b3e286f47a36",
+        "rig.py": "c3e97a42c9b8c04852614588146ae7f60da71282438798bdf832998522c790d0",
+        "scripts/mesh_receiver_entrypoint.py": "bf4c1fdf2f42a374b154ab3687bb963e45cc716bde8b3fa8a37269f7a25c9c20",
+        "scripts/mesh_receiver_jobs.py": "6c44659ac581a2eb6854fc4cab9f8b160c59a98c8a384f45484eb4261b18d67f",
+        "scripts/mesh_receiver_retirement.py": "f0d31dc55db3138bde7eab34648d67cc90cb25610f001fdbb369ae6a17dc52ea"
+      }
+    },
+    {
+      "boot_dependency": "ActiveState=inactive\nConditionResult=no\nMainPID=0\n",
+      "controller_loss": "Result=success\nExecMainCode=0\nExecMainStatus=0\n",
+      "fixture": "2216",
+      "host": "NL1",
+      "independent_engines": {
+        "awg": "EXACT_PEER",
+        "receiver_unit": "ActiveState=inactive\nInvocationID=\nMainPID=0\nNRestarts=0\nControlGroup=\n",
+        "tcp": "EXACT_USER"
+      },
+      "jobs": {
+        "133769562": {
+          "result": "done",
+          "unit": "fc-mesh-downstream-tcp-2216.service"
+        }
+      },
+      "local_result": "RETIRING",
+      "manual": "REFUSED",
+      "native_engine_pins": {
+        "amneziawg-go": "e7f00e47d6df853ade5dcd2fe79240f01ff897d75088c768316a444c27c87e0f",
+        "awg": "906d6795af1dd4adee7b11bf1e7fa133d4795c8a8d6e2099b34a026f810a3278",
+        "xray": "4f7a4436f86798bbb5c875014e352021a1673710a45e170ccc507c5f59341940"
+      },
+      "paid_watch_cycles": [
+        1796335865,
+        1796335867,
+        1796335869
+      ],
+      "private_receipt_sha256": "4f84b59d5f928973271e30a8fea1823cb41abbdbcdcaae91f01cc4620d997629",
+      "receiver_variant": "NL1",
+      "repeat": "UNCHANGED",
+      "result": "NATIVE_ENGINE_READBACK_PASS_NOT_FULL_RECEIVER_CLOSURE",
+      "runtime_identity": null,
+      "source_package_sha256": "0ccf8a6504d3dfcaac398adf32bb35b926f5beb5da873238ce478013cea8f171",
+      "sources": {
+        "initial-rig.py": "141f320347ea0ad1c6101d91772a11f23bb80c5930b0a6833242b3e286f47a36",
+        "rig.py": "f64f387870848fca263fdc44a5187222838e15afd4aa4af80e7b7dd79866ce56",
+        "scripts/mesh_receiver_entrypoint.py": "bf4c1fdf2f42a374b154ab3687bb963e45cc716bde8b3fa8a37269f7a25c9c20",
+        "scripts/mesh_receiver_jobs.py": "6c44659ac581a2eb6854fc4cab9f8b160c59a98c8a384f45484eb4261b18d67f",
+        "scripts/mesh_receiver_retirement.py": "f0d31dc55db3138bde7eab34648d67cc90cb25610f001fdbb369ae6a17dc52ea"
+      }
+    },
+    {
+      "boot_dependency": "ActiveState=inactive\nConditionResult=no\nMainPID=0\n",
+      "controller_loss": "Result=success\nExecMainCode=0\nExecMainStatus=0\n",
+      "fixture": "2224",
+      "host": "NL1",
+      "independent_engines": {
+        "awg": "EXACT_PEER",
+        "receiver_unit": "ActiveState=inactive\nInvocationID=\nMainPID=0\nNRestarts=0\nControlGroup=\n",
+        "tcp": "EXACT_USER"
+      },
+      "jobs": {
+        "133780232": {
+          "result": "done",
+          "unit": "fc-mesh-downstream-tcp-2224.service"
+        }
+      },
+      "local_result": "RETIRING",
+      "manual": "REFUSED",
+      "native_engine_pins": {
+        "amneziawg-go": "e7f00e47d6df853ade5dcd2fe79240f01ff897d75088c768316a444c27c87e0f",
+        "awg": "906d6795af1dd4adee7b11bf1e7fa133d4795c8a8d6e2099b34a026f810a3278",
+        "xray": "4f7a4436f86798bbb5c875014e352021a1673710a45e170ccc507c5f59341940"
+      },
+      "paid_watch_cycles": [
+        1796336142,
+        1796336144,
+        1796336146
+      ],
+      "private_receipt_sha256": "29ca3bfa758bb25d931b372802b8db0e35e6b7917483695ee35bba79ade13978",
+      "receiver_variant": "RU",
+      "repeat": "UNCHANGED",
+      "result": "NATIVE_ENGINE_READBACK_PASS_NOT_FULL_RECEIVER_CLOSURE",
+      "runtime_identity": null,
+      "source_package_sha256": "d7ee851aba7d9d792cade786ad5fe2fec886ecc5b497b72d7d9bebd1eab2eb03",
+      "sources": {
+        "initial-rig.py": "757984a2007495c0f96d85e2d8faac20e4740f4f70530e1285def1cdf4657000",
+        "rig.py": "0f2093c6caf8ba7d42cb3bea4e7eb42f2dd0b82c90ba5478e17214b88df99c37",
+        "scripts/mesh_receiver_entrypoint.py": "bf4c1fdf2f42a374b154ab3687bb963e45cc716bde8b3fa8a37269f7a25c9c20",
+        "scripts/mesh_receiver_jobs.py": "6c44659ac581a2eb6854fc4cab9f8b160c59a98c8a384f45484eb4261b18d67f",
+        "scripts/mesh_receiver_retirement.py": "f0d31dc55db3138bde7eab34648d67cc90cb25610f001fdbb369ae6a17dc52ea"
+      }
+    },
+    {
+      "boot_dependency": "MainPID=0\nActiveState=inactive\nConditionResult=no\n",
+      "controller_loss": "Result=success\nExecMainCode=0\nExecMainStatus=0\n",
+      "fixture": "2234",
+      "host": "NL2",
+      "independent_engines": {
+        "awg": "EXACT_PEER",
+        "receiver_unit": "MainPID=0\nNRestarts=0\nControlGroup=\nActiveState=inactive\nInvocationID=\n",
+        "tcp": "EXACT_USER"
+      },
+      "jobs": {
+        "60700657": {
+          "result": "done",
+          "unit": "fc-mesh-downstream-tcp-2234.service"
+        }
+      },
+      "local_result": "RETIRING",
+      "manual": "REFUSED",
+      "native_engine_pins": {
+        "amneziawg-go": "e7f00e47d6df853ade5dcd2fe79240f01ff897d75088c768316a444c27c87e0f",
+        "awg": "906d6795af1dd4adee7b11bf1e7fa133d4795c8a8d6e2099b34a026f810a3278",
+        "xray": "4f7a4436f86798bbb5c875014e352021a1673710a45e170ccc507c5f59341940"
+      },
+      "paid_watch_cycles": [
+        1796336493,
+        1796336497,
+        1796336499
+      ],
+      "private_receipt_sha256": "f0033110b923d8bdb526ff659645c4f948f04396502fde5b148e35704a49e5af",
+      "receiver_variant": "NL2",
+      "repeat": "UNCHANGED",
+      "result": "NATIVE_ENGINE_READBACK_PASS_NOT_FULL_RECEIVER_CLOSURE",
+      "runtime_identity": {
+        "initial_engine_readbacks": "PASS",
+        "tcp_group": 995
+      },
+      "source_package_sha256": "4cad32a4ebf572d2a1585ef5d7fcf9b7a11a71130233e424dc5d041c24b2e5f0",
+      "sources": {
+        "initial-rig.py": "1c8375621e0d11b3c56235ee8989f0ac4c94403f91018c8da785b0b16cfe5bbb",
+        "rig.py": "38eec8f47e44a37f6664046c0bf3938b612c9bd02990d865222cd19507d7f1e8",
+        "scripts/mesh_receiver_entrypoint.py": "bf4c1fdf2f42a374b154ab3687bb963e45cc716bde8b3fa8a37269f7a25c9c20",
+        "scripts/mesh_receiver_jobs.py": "6c44659ac581a2eb6854fc4cab9f8b160c59a98c8a384f45484eb4261b18d67f",
+        "scripts/mesh_receiver_retirement.py": "f0d31dc55db3138bde7eab34648d67cc90cb25610f001fdbb369ae6a17dc52ea"
+      }
+    },
+    {
+      "boot_dependency": "ActiveState=inactive\nConditionResult=no\nMainPID=0\n",
+      "controller_loss": null,
+      "fixture": "2236",
+      "host": "NL1",
+      "independent_engines": {
+        "action": "prepare",
+        "awg": "EMPTY_AS_REQUIRED",
+        "receiver_unit": "ActiveState=inactive\nInvocationID=\nMainPID=0\nNRestarts=0\nControlGroup=\n",
+        "state_sha256": "f95b6a53540c76411b54454206c8465f451f2ee6d9f3b5d84807f6e1b1fcc75a",
+        "tcp": "EMPTY_AS_REQUIRED"
+      },
+      "jobs": {},
+      "local_result": "RETIRING",
+      "manual": "REFUSED",
+      "native_engine_pins": {
+        "amneziawg-go": "e7f00e47d6df853ade5dcd2fe79240f01ff897d75088c768316a444c27c87e0f",
+        "awg": "906d6795af1dd4adee7b11bf1e7fa133d4795c8a8d6e2099b34a026f810a3278",
+        "xray": "4f7a4436f86798bbb5c875014e352021a1673710a45e170ccc507c5f59341940"
+      },
+      "paid_watch_cycles": [
+        1796336603,
+        1796336605,
+        1796336607
+      ],
+      "private_receipt_sha256": "ed4f3b1cb7019d0bd7fe6434011be47e5b1e81335ca56b39ae03901ab481aa9c",
+      "receiver_variant": "NL1",
+      "repeat": "UNCHANGED",
+      "result": "NATIVE_ENGINE_READBACK_PASS_NOT_FULL_RECEIVER_CLOSURE",
+      "runtime_identity": {
+        "initial_engine_readbacks": "PASS",
+        "tcp_group": 981
+      },
+      "source_package_sha256": "8f119828affc6cda0aa1c5843807e08b298b38cbd4272fddcc80c2ae2b5de6ba",
+      "sources": {
+        "initial-rig.py": "141f320347ea0ad1c6101d91772a11f23bb80c5930b0a6833242b3e286f47a36",
+        "rig.py": "3460337f21ef21c3e1ec97c1d316dd217014f8918d7cc94e9f156fe55887c94b",
+        "scripts/mesh_receiver_entrypoint.py": "bf4c1fdf2f42a374b154ab3687bb963e45cc716bde8b3fa8a37269f7a25c9c20",
+        "scripts/mesh_receiver_jobs.py": "6c44659ac581a2eb6854fc4cab9f8b160c59a98c8a384f45484eb4261b18d67f",
+        "scripts/mesh_receiver_retirement.py": "f0d31dc55db3138bde7eab34648d67cc90cb25610f001fdbb369ae6a17dc52ea"
+      }
+    },
+    {
+      "boot_dependency": "ActiveState=inactive\nConditionResult=no\nMainPID=0\n",
+      "controller_loss": null,
+      "fixture": "2238",
+      "host": "NL1",
+      "independent_engines": {
+        "action": "reconcile",
+        "awg": "EMPTY_AS_REQUIRED",
+        "receiver_unit": "ActiveState=inactive\nInvocationID=\nMainPID=0\nNRestarts=0\nControlGroup=\n",
+        "state_sha256": "0c88c3c833f2844970e82b935c231f4f8350dc0b17472088c44ef3b9a284ffb1",
+        "tcp": "EMPTY_AS_REQUIRED"
+      },
+      "jobs": {},
+      "local_result": "RETIRING",
+      "manual": "REFUSED",
+      "native_engine_pins": {
+        "amneziawg-go": "e7f00e47d6df853ade5dcd2fe79240f01ff897d75088c768316a444c27c87e0f",
+        "awg": "906d6795af1dd4adee7b11bf1e7fa133d4795c8a8d6e2099b34a026f810a3278",
+        "xray": "4f7a4436f86798bbb5c875014e352021a1673710a45e170ccc507c5f59341940"
+      },
+      "paid_watch_cycles": [
+        1796336687,
+        1796336689,
+        1796336691
+      ],
+      "private_receipt_sha256": "130d28498b516679a80acd3279358ef58ddc14816bf32e37ae0e7acc0603a311",
+      "receiver_variant": "NL1",
+      "repeat": "UNCHANGED",
+      "result": "NATIVE_ENGINE_READBACK_PASS_NOT_FULL_RECEIVER_CLOSURE",
+      "runtime_identity": {
+        "initial_engine_readbacks": "PASS",
+        "tcp_group": 981
+      },
+      "source_package_sha256": "c2641e7a71ddd5b4e0387a62bf59d1209f80c0994b483de792f059bb0cfc89da",
+      "sources": {
+        "initial-rig.py": "141f320347ea0ad1c6101d91772a11f23bb80c5930b0a6833242b3e286f47a36",
+        "rig.py": "3460337f21ef21c3e1ec97c1d316dd217014f8918d7cc94e9f156fe55887c94b",
+        "scripts/mesh_receiver_entrypoint.py": "bf4c1fdf2f42a374b154ab3687bb963e45cc716bde8b3fa8a37269f7a25c9c20",
+        "scripts/mesh_receiver_jobs.py": "6c44659ac581a2eb6854fc4cab9f8b160c59a98c8a384f45484eb4261b18d67f",
+        "scripts/mesh_receiver_retirement.py": "f0d31dc55db3138bde7eab34648d67cc90cb25610f001fdbb369ae6a17dc52ea"
+      }
+    }
+  ],
+  "ci": {
+    "automatic_support": {
+      "result": "SUCCESS",
+      "run": 47211908076
+    },
+    "context": {
+      "ci_interpreter_gid": 1000,
+      "ci_interpreter_mode": "0777",
+      "ci_interpreter_uid": 1001,
+      "existing_children": false,
+      "root_fixture_noexec": true,
+      "subreaper": 0,
+      "threads": 3
+    },
+    "linux": {
+      "result": "SUCCESS",
+      "run": 47211907861
+    },
+    "phase0": {
+      "artifact_sha256": "52a723541bd7365f25ba43b5cb235dd4f013c5dc1ef02fed88e086e6de31c947",
+      "full_pytest_artifact": 15779426399,
+      "result": "SUCCESS",
+      "run": 47211907690
+    },
+    "wire": {
+      "result": "SUCCESS",
+      "run": 47211907667
+    }
+  },
+  "failures": [
+    {
+      "fixture": "NL2-2226",
+      "reason": "FIXTURE_TCP_CONFIG_GID981_INSTEAD_OF_ACTUAL995",
+      "receipt_sha256": "57aeb522f8b6b6a22f32b1a53c5ad3c75a23ddc2f10ae066f0d822b9a8b33195"
+    },
+    {
+      "fixture": "NL2-2230",
+      "reason": "FIXTURE_GRPC_READBACK_BEFORE_LISTENER_READY_1S_TIMEOUT",
+      "receipt_sha256": "32bfc910fd361a04587cfceeef1543f6c3fc5c9b20b387238845daa42b9fed93"
+    }
+  ],
+  "production_cutover": false,
+  "remaining": [
+    "actual preexisting SSH/PAM/preauthentication origin and retirement",
+    "mandatory alternate/manual/boot entrypoint closure",
+    "chat and complete old writer/sender cohort",
+    "full live closure producers and whole-state admission",
+    "API ingress/reload and existing-client transition"
+  ],
+  "runtime_commit": "17585011b0b9ba15bd5e901550b1f11e38185746",
+  "schema": "fc-mesh-native-retirement-qualification-v1",
+  "scope": "ISOLATED_DEDICATED_LEGACY_DOMAINS_NOT_FULL_PRODUCTION_RECEIVERS"
+}

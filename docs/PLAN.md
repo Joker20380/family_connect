@@ -21,6 +21,15 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+22:27 refinement:17585011 phase0/Linux/wire SUCCESS closes the concrete integration failures.
+Real native AWG/Xray dedicated-domain fixtures pass on NL1/NL2; distinct RU receiver/archive pass
+in isolated NL1. Accepted prepare/reconcile, controller replacement, PID1 jobs and paid-watch are
+observed, not inferred from process exit. **NEXT: extend retirement to the actual historical SSH/PAM
+and preauthentication boundary plus all alternate entrypoints; then close chat/full sender cohort
+and compose live proofs with capture/verify/admission.** Do not treat dedicated-domain receipts as
+whole-receiver CLOSED. Production remains RU; keep the authorized finite OWNER continuity until a
+complete replacement is accepted. API ingress/reload and126/desktop rollout remain cutover gates.
+
 21:53 refinement: local legacy workload retirement is now executable with a durable admission/unit
 fence, exact process/pidfd bindings, absolute budget and read-only terminal repeat. An independent
 finite D-Bus witness follows actual PID1 job identities/results beyond systemctl-client exit.

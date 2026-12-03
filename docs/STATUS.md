@@ -1,5 +1,23 @@
 # Текущее состояние / Current state
 
+22:27UTC — source17585011 phase047211907690, Linux47211907861 and wire47211907667
+are SUCCESS (automatic support47211908076 also succeeds; no new HA acceptance is claimed).
+Full-suite metadata identifies3 pytest threads, subreaper0, no children; runner interpreter
+UID1001/GID1000/mode0777 and root fixture noexec=true. Isolated sealed execution and executable
+private root runtime pass without relaxing production guards. Composed scoped total is108, not106.
+Small native-engine fixtures now exercise the pinned NL receivers on NL1/NL2 and the distinct RU
+source/paid archive on isolated NL1: real AWG peer/Xray user readback, accepted late prepare/reconcile,
+PID1 job terminal witnesses, controller death/replacement, unchanged completed repeat, denied manual
+start and skipped boot-style dependency activation. Paid-watch keeps cycling. Two NL2 fixture failures
+are preserved: wrong copied group981 versus actual995; premature gRPC query before listener readiness.
+The successor retains the same five-second overall readiness budget and actual service group.
+These are **dedicated-domain qualifications, not full production receiver closure**. Live SSH uses
+PAM session scopes; preauthentication also occupies shared ssh.service. The candidate must not stop
+that shared domain or infer historical closure from an empty sample. Old RU writer/signer stays active.
+[Native fixture receipt](releases/2026-12-03-mesh-native-retirement.receipt.json).
+One NEXT: close actual legacy SSH/session and alternate-entrypoint coverage, then chat/full cohort
+and real proof composition. Finite OWNER continuation to04:30UTC is prepared, not yet installed.
+
 21:53UTC — executable local legacy retirement and a separate PID1 job witness are qualified on
 the small NL1 fixture. Exact pinned NL receiver loaded before CLOSE: accepted late state is preserved;
 blocked stdin receives one pidfd-bound SIGTERM; setsid descendant prevents acceptance after native

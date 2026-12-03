@@ -2,6 +2,14 @@
 
 ## Bounded legacy-local retirement candidate
 
+Runtime17585011 is CI-qualified and has real native-engine dedicated-domain fixtures for NL1/NL2
+and the distinct RU source/archive on isolated NL1. See the
+[qualification receipt](../releases/2026-12-03-mesh-native-retirement.receipt.json).
+These fixtures prove local/domain and specific downstream job behavior, not origin/closure of
+production SSH sessions. Production PAM scopes and preauthentication in shared ssh.service require
+their own exact-principal coverage; never stop shared ssh.service or move a process and infer that
+all prior work moved with it. Full receiver/cohort producers remain required before capture/admission.
+
 `python -m scripts.mesh_receiver_retirement prepare --root "$RETIREMENT" --plan "$PLAN"
 --plan-sha256 "$PLAN_SHA"`, then `retire` or read-only `observe` with the same root/hash, handles
 only an already dedicated `fc-mesh-legacy-*.service` whose main process is the exact pinned legacy

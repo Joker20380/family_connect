@@ -1,5 +1,51 @@
 # NL1 MESH control relocation — preparation checkpoint,3 December2026
 
+## 22:27UTC — actual engine qualification and exact CI completion
+
+Runtime17585011 now passes phase047211907690 (tests and failover), Linux47211907861 and
+wire47211907667. Automatic support47211908076 also succeeds within its existing scope.
+The saved full-pytest artifact15779426399 records standard11796 collected, root330 passed,
+snapshot31498 passed and native314210 passed/158 context skips, all four return codes0.
+It confirms the previously ambiguous predicates: shared pytest has3 threads/subreaper0/no children;
+CI Python is UID1001/GID1000/mode0777/nlink1, and the root temporary fixture filesystem is noexec.
+The strict launcher/installer are unchanged by the fixture corrections. The scoped composed total
+is108 (the earlier106 count omitted the two final unit/cgroup-disappearance regressions).
+Native/Android/package inputs remain byte-identical to their accepted source; no new signing/build.
+
+The small isolated fixture now uses the installed pinned AWG CLI/amneziawg-go/Xray, not synthetic
+engines. Exact NL1 and NL2 sources run on their own hosts; the different RU source9023d2c3 and paid
+archive125c796a run in an isolated NL1 namespace, explicitly not a RU-host acceptance. A legacy
+Python loaded before CLOSE consumes its late register and produces one actual peer and Xray user.
+The independent readbacks match that synthetic identity. A dedicated D-Bus witness follows the
+specific TCP restart job to its real terminal result; disappearance of its client is not used as
+completion. Separate late prepare and revoke/reconcile scenarios retain nonempty cache changes and
+the required empty runtime projections. Actual paid-watch advances three cycles while admission is
+closed. No application.lock migration fence, production gateway restart or real recipient is used.
+
+One controller is terminated by its checked pidfd after durable fence creation while legacy stdin
+still waits. A replacement continues the same absolute plan, accepts the original late effect and
+does not resend it. Completed retire/observe leaves its private retirement files unchanged; manual
+unit start refuses. A separate target requesting the unit as a boot-style dependency is skipped by
+the persistent ConditionPathExists fence. This tests that systemd activation boundary, not a host
+reboot. Fixture units are stopped and their owned failed-unit prestate is retained before cleanup.
+
+Original NL2 failures remain separate:2226 copied NL1 group981, but actual fc-friends is995, so Xray
+could not read its0640 config;2230 queried gRPC before listener readiness and hit its one-second
+per-query limit. The corrected fixture uses the actual service group and waits for the scoped kernel
+listener before the query, within the same five-second overall readiness deadline. It does not
+increase production resource limits or deadlines. Successor2234 passes; the failures are not erased.
+
+[Exact qualification receipt](2026-12-03-mesh-native-retirement.receipt.json) binds delivered fixture
+bytes, runtime, native engine binaries, actual PID1 outcomes and private evidence hashes. The local
+runtime deliberately still returns RETIRING/QUIESCENT, not a full receiver closure. Current read-only
+origin inspection finds SSH in actual PAM session scopes and preauthentication in shared ssh.service;
+initial sshd-only filtering missed newer sshd-session/sshd-auth names and is superseded by the retained
+corrected observation. No process census is used as retirement proof. Historic SSH/session origin,
+alternate/generic/manual paths, chat and the complete RU writer/sender cohort remain unclosed.
+Therefore no synthetic CLOSED document, whole-state production capture or NL1 admission is issued.
+Writer/signer/state remain RU. The authorized04:30UTC OWNER continuation is prepared separately;
+its installation and the next natural due are not implied by these engineering results.
+
 ## 21:53UTC — bounded local legacy retirement; downstream scope remains explicit
 
 `mesh_receiver_retirement` adds prepare/retire/observe for an already isolated, source-pinned legacy
