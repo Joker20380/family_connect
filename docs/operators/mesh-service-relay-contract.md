@@ -1,8 +1,12 @@
 # MESH maintenance: explicit always-on service relay contract
 
 Status: **DESIGN/HANDOFF ONLY — no relay address or existing access supplied; not qualified or installed.**
-This is the next operational route candidate after the [reverse-transport refusal](../releases/2026-12-03-mesh-reverse-boundary.md),
-not an extension of the OWNER emergency lease and not permission to use an arbitrary VPS.
+This remains a **fallback**, not the selected mandatory next route or a requirement to buy a VPS.
+The current priority is independent management from the existing RU; the
+[3December UDP delivery boundary](../releases/2026-12-03-mesh-ru-management-udp.md) records its latest gate.
+The [reverse-transport refusal](../releases/2026-12-03-mesh-reverse-boundary.md) remains valid in its scope.
+This contract is not an extension of the OWNER emergency lease or permission to use an arbitrary VPS.
+Substituting SVC=RU does not repair the measured RU→NL path.
 
 ## Required operator input and connectivity gate
 

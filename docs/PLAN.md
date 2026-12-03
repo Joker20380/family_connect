@@ -2,6 +2,33 @@
 
 ## Current engineering priority / Текущий critical path
 
+**3 December12:12UTC — existing RU autonomous management path; one-way UDP is the current blocker.**
+Natural11:52 invocation `432b608cdc074570aeb2790a10d530cb` maps to
+`scheduled-1796298731-99c7f354ed37cb1b`, COMMITTED/CLEANED all3, floor27499, leaf/CRL15:52:40UTC,
+no unresolved ownership. This is another genuine OWNER-based renewal, not NOOP or server-only acceptance.
+Current directories/readers/load pass; NL2 unchanged native4HTTPS/3DNS/egress passes. NL1 unchanged
+HTTPS0/4 refusal and subsequent diagnostic full PASS both remain; historical NL2 EOF is not repaired.
+No ready alternate assigned address/route: neither NL has a public IPv6 address. Bounded new UDP51871
+test delivers8/8 NL→RU requests per node before/after pause; RU originals and replies never appear in
+either NL ingress capture. All exact temporary rules/processes retired; no consumer/tunnel installation.
+**Single NEXT:** obtain repair of this measured **existing RU→NL delivery boundary** or a genuinely
+assigned alternative management route, then qualify a standard secure management tunnel independent of
+MESH credentials. Completion: loss/recovery, wrong peer/pins/config and no RPC replay; all3 real consumer
+sandboxes/deadlines; guarded switch; OWNER forwarding off; automatic directory/load, natural due with
+COMMITTED/CLEANED all3/no owners, and both full native user paths. Do not retry unchanged TCP/reverse or
+UDP inputs, invent an address, or make an additional VPS mandatory. The [service-relay contract](operators/mesh-service-relay-contract.md)
+remains an explicitly supplied/qualified fallback. RU retains all authority, keys, coordinator and state.
+Keep the current finite OWNER path until replacement acceptance: stop16:44:59UTC, lease/owned grants
+16:45UTC /17:45Brussels, Restart=no. Loss requires explicit repair; no hidden retries/lease extension.
+Next due opens14:22:40UTC, expected poll about14:37UTC; do not force or wait into a predictable expiry.
+Original timers, UID994/GID982 load CPU5%/96MiB/6s and mappings preserved, no own holds.
+[Current report/receipt and exact network handoff](releases/2026-12-03-mesh-ru-management-udp.md).
+Phase0 **47094742227 at6aae8014 SUCCESS**, verified; runtime/test/CI inputs unchanged in this task.
+Keep the earlier HTTP-transition failure separate. Full installed legacy application, boot/HA-02 and
+support75 READY/not-delivered remain queued; main and all prior bounded acceptances are preserved.
+
+### Prior11:12UTC continuity — superseded operational checkpoint
+
 **3 December11:12UTC — morning due accepted; bounded continuity secured, autonomy still blocked.**
 Natural invocation `8cf2f27219cc417a87c74df5b2fbdc49` maps to actual operation
 `scheduled-1796288826-cd0437383d77c31a`, COMMITTED/CLEANED all3, floor27498, no current ownership.

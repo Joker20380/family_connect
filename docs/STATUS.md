@@ -1,5 +1,34 @@
 # Текущее состояние / Current state
 
+**3 December12:12UTC — existing RU remains the target; UDP return-path gate refused.**
+Fresh natural11:52 invocation `432b608cdc074570aeb2790a10d530cb` produced
+`scheduled-1796298731-99c7f354ed37cb1b`: COMMITTED11:53:22UTC, independently CLEANED on RU/NL1/NL2,
+floor27499, no current owners/plans/start intents. Leaf/CRL now expire **15:52:40UTC /16:52:40Brussels**;
+authority unchanged through16January22:36:48UTC. This renewal used OWNER, not an autonomous route.
+Directories validate, gateways/HTTP readers run without diagnostic restarts, load advances in3 fresh
+samples. NL2 unchanged native probe passes HTTP200/import/authentication/4HTTPS/3DNS/egress12:05:32UTC.
+NL1 unchanged probe fails HTTPS0/4 after verified destination TLS; observation-only diagnostic passes
+the full path12:07:04UTC. Preserve both: neither this PASS nor the NL2 PASS closes intermittent traffic
+instability. Historical NL2 `unexpected EOF` remains unresolved and separate from management transport.
+No ready assigned alternate management address exists: RU has public IPv6, neither NL does.
+New bounded UDP51871 diagnostic,12:06:05–43UTC: each NL→RU delivers8/8 nonce/sequence-matched requests,
+including after a32s pause; RU emits8 originals+8 responses to each NL, but each NL ingress capture sees0.
+Exact temporary rules are removed, prestate verified, diagnostic units stopped. This is a measured
+RU-egress→NL-ingress boundary, **not proof that all UDP fails or identification of the responsible hop**.
+No tunnel or consumer switch is justified by this one-way result; closed TCP/reverse tests are not rerun.
+OWNER remains active, **Restart=no**, planned stop16:44:59UTC/configs and owned grants expire16:45UTC.
+All3 consumers retain their checked packages, sandboxes/resources/mappings and original timers; no holds.
+12:07 is separately NOOP. Next due opens14:22:40UTC, estimated eligible poll14:37UTC, not yet observed.
+**One NEXT:** restore measured bidirectional management delivery on the **existing RU/NL** path (or
+provide an actually assigned alternative address/route), then qualify a standard isolated secure tunnel,
+all3 consumers, OWNER-off natural due and both full native paths. The [service relay](operators/mesh-service-relay-contract.md)
+is a fallback, not a required new VPS. OWNER must stay available; no automatic reconnect or lease extension.
+[Current report and immutable receipt](releases/2026-12-03-mesh-ru-management-udp.md).
+Phase0 **47094742227 /6aae8014 SUCCESS** independently verified; unchanged source/test/CI inputs reused.
+Prior HTTP-transition failure remains separate/UNKNOWN. Main, support75 and queued HA/application untouched.
+
+### Prior11:12UTC continuity — historical, not current deadlines or NEXT
+
 **3 December11:12UTC — morning automatic renewal accepted; finite OWNER continuity extended.**
 Natural09:07 invocation `8cf2f27219cc417a87c74df5b2fbdc49` produced
 `scheduled-1796288826-cd0437383d77c31a`: COMMITTED09:08:15UTC, independently CLEANED on all3,

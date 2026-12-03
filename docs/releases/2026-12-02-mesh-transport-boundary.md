@@ -1,9 +1,55 @@
 # MESH restoration continuation — controlled transport boundary,2 December2026
 
-Current addendum: user access and natural renewal through OWNER are subsequently accepted;
+Current addendum: existing RU remains the primary maintenance host. The new
+[paired UDP result](#existing-ru-udp-addendum--3december1206utc) and prior
 [exact reverse establishment/reconnect diagnostics](#reverse-establishment-and-reconnect-addendum)
-and [server relay selection contract](../operators/mesh-service-relay-contract.md) are ready for an
-operator. No request has been sent. The18:26 record below is historical, not current user availability.
+are ready for an operator; the [server relay contract](../operators/mesh-service-relay-contract.md)
+is a fallback only. No request has been sent. Current material/user-path details are in the
+[3December report](2026-12-03-mesh-ru-management-udp.md). The18:26 record below is historical.
+
+## Existing RU UDP addendum — 3December12:06UTC
+
+**Unsent operator handoff.** Investigate/restore bidirectional delivery for the explicitly selected
+management endpoints **RU185.251.89.19:51871/UDP ↔ NL1 185.10.158.212:51871/UDP and
+NL2 185.10.158.196:51871/UDP**, including replies to NL-originated traffic. Do not blanket-open a
+firewall, change default routes or reuse user VPN profiles. This is a new bounded UDP observation,
+not an inference from previous TCP failures or proof that all UDP/alternative routes fail.
+
+At12:06:05.288564–12:06:43.346336UTC each NL sends8 nonce/sequence-correlated141-byte requests:
+4 at one-second intervals,32-second quiet interval, then4 more. All8 from each NL are captured at
+RU ens3 and accepted by the exact-peer diagnostic. RU emits8 originals plus8 matched replies to each
+NL; none appears in either NL eth0 ingress capture. Each NL capture contains only its8 outgoing packets.
+RU captures48 packets; independent payload hashes/sequence comparison and no capture drops verified.
+Correlation nonce SHA256 `5247db957bc3beb62df326747423255965f2fdc750c5167c888324c5dc457b49`.
+This verifies packet correspondence, not cryptographic tunnel authentication.
+
+Dedicated invocation IDs: RU `a268630eb173499d9f88cd6e1acf5998`, NL1
+`d14fb1982a9c48f281e7aae68783b807`, NL2 `ce182222e61743299cffc108847a66d3`.
+PCAP SHA256: RU `b6e1e11d2f4af6986472f69467d5e18d6b34115f4dc7ba6649e7a4822b7fc99e`,
+NL1 `036a9f259d509b93544a8757f372973efe08fe5b97cf598b1072c81d8be1e140`,
+NL2 `b9cd655034d720ecdcec67c3e1b1292ffdd054c308c9f364fe4adca2b2bf67f6`.
+Captures/source/result remain private on the corresponding node under
+`/root/fc-mesh-udp-20261203-1205`; sanitized [receipt](2026-12-03-mesh-ru-management-udp.receipt.json)
+binds independent readbacks. All units exit0/inactive and listeners disappear. Exact temporary RU
+two-source INPUT accepts and NL1 one-source ingress accept are removed; original rules match prestate.
+NL2 needed no rule. No permanent tunnel/key, forwarding, consumer or MESH change was made.
+
+**Known boundary:** RU guest-interface egress capture → NL guest-interface ingress capture.
+**Unknown:** failing hop/device/policy/provider, and the original historical outage cause. Reverse
+delivery is still absent after an NL-originated request and after the pause. A new secure tunnel
+cannot pass bidirectional/loss-recovery acceptance on this evidence; do not reinstall the same failed
+reverse candidate or probe identical inputs repeatedly without a concrete change.
+
+Fresh assignment inventory provides no ready alternative: RU has public IPv6, NLs do not; their
+private VPN addresses are not independent management routes. A genuinely assigned alternative address
+and route is acceptable instead of repair. A separately supplied always-on/access-pinned relay is a
+fallback, not required procurement. RU retains coordinator/authority/signing and RPC keys/state.
+
+Current natural11:52 renewal is COMMITTED/CLEANED all3 via OWNER; floor27499, leaf/CRL15:52:40UTC.
+OWNER remains active but Restart=no, stop16:44:59UTC, route/owned grants16:45UTC. Repair/qualification
+must not consume that finite window into another predictable expiry. No provider message was sent.
+
+## Original18:26 checkpoint — historical
 
 **18:26UTC /19:26Brussels: NOT RECOVERED.** Both NL gateways remain failed/PID0; no real
 automatic renewal or manual recovery has completed. Feature source is c1ada10d452fed6093c47685cf0dc521b6b34aa5.

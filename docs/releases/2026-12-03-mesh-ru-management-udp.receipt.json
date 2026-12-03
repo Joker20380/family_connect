@@ -1,0 +1,1543 @@
+{
+  "assigned_network": {
+    "NL1_public_ipv6": false,
+    "NL2_public_ipv6": false,
+    "RU_public_ipv6": true,
+    "explanation": "Only existing public IPv4 on NLs; private VPN addresses are not independent management paths. No address/default-route/profile changes.",
+    "result": "NO_READY_ALTERNATE_ROUTE"
+  },
+  "autonomous": false,
+  "checkpoint": "6aae8014c0c0ee88f3c869dd600558a01472c02d",
+  "ci": {
+    "conclusion": "success",
+    "created_at": "2026-12-03T11:19:04Z",
+    "head_sha": "6aae8014c0c0ee88f3c869dd600558a01472c02d",
+    "html_url": "https://github.com/Joker20380/family_connect/actions/runs/47094742227",
+    "id": 47094742227,
+    "status": "completed",
+    "updated_at": "2026-12-03T11:43:22Z"
+  },
+  "consumers": {
+    "cycle_events": [
+      {
+        "at": "2026-12-03T12:07:23.387185+00:00",
+        "invocation": "624313fe3967496bb2df2d201d8ad12d",
+        "result": "NOOP"
+      },
+      {
+        "at": "2026-12-03T12:07:33.123502+00:00",
+        "invocation": "18f8917d76d54b21bab7206237d75e9c",
+        "result": "DIRECTORIES_SYNCED"
+      },
+      {
+        "at": "2026-12-03T12:08:08.385724+00:00",
+        "invocation": "7c7d205d73b545b0894bf0ed820ac4cd",
+        "result": "DIRECTORIES_SYNCED"
+      },
+      {
+        "at": "2026-12-03T12:08:43.792948+00:00",
+        "invocation": "2d64ccd319b44537b9cdb2a5939e69aa",
+        "result": "DIRECTORIES_SYNCED"
+      },
+      {
+        "at": "2026-12-03T12:09:19.376947+00:00",
+        "invocation": "6e230a9c3d1640b3ae128802daa708df",
+        "result": "DIRECTORIES_SYNCED"
+      },
+      {
+        "at": "2026-12-03T12:09:54.331951+00:00",
+        "invocation": "a6610be10a10496bb9cd5aa648012c9f",
+        "result": "DIRECTORIES_SYNCED"
+      }
+    ],
+    "load_call_deadline_seconds": 6,
+    "load_cpu": "5%",
+    "load_identity": {
+      "Gid": [
+        "982",
+        "982",
+        "982",
+        "982"
+      ],
+      "Uid": [
+        "994",
+        "994",
+        "994",
+        "994"
+      ]
+    },
+    "load_invocation": "cc60a3fe89e549ef84c47a2566330ca5",
+    "load_memory_bytes": 100663296,
+    "need_daemon_reload": {
+      "credential-renewal.service": "no",
+      "friends-http-candidate.service": "no",
+      "restricted-directory-sync.service": "no",
+      "server-load.service": "no"
+    },
+    "own_holds": [],
+    "socket_mounts": [
+      {
+        "gid": 982,
+        "inode": 47808460,
+        "mode": 432,
+        "mounted_inode": 47808460,
+        "path": "/run/fc-mesh-owner-control-20261202/nl1-continuity-20261203-1045.sock",
+        "uid": 0
+      },
+      {
+        "gid": 982,
+        "inode": 47808461,
+        "mode": 432,
+        "mounted_inode": 47808461,
+        "path": "/run/fc-mesh-owner-control-20261202/nl2-continuity-20261203-1045.sock",
+        "uid": 0
+      }
+    ],
+    "source_packages_unchanged": true,
+    "timer_listing": "NEXT                         LEFT LAST                              PASSED UNIT                                           ACTIVATES\nThu 2026-12-03 12:10:24 UTC   18s Thu 2026-12-03 12:09:49 UTC      16s ago family-connect-restricted-directory-sync.timer family-connect-restricted-directory-sync.service\nThu 2026-12-03 12:22:11 UTC 12min Thu 2026-12-03 12:07:11 UTC 2min 54s ago family-connect-credential-renewal.timer        family-connect-credential-renewal.service\n\n2 timers listed.\n",
+    "timers": {
+      "credential-renewal.timer": "ActiveState=active\nUnitFileState=enabled\nTimersMonotonic={ OnUnitActiveUSec=15min ; next_elapse=3month 1d 16h 38min 45.109395s }\nTimersMonotonic={ OnBootUSec=2min ; next_elapse=2min }\nNextElapseUSecMonotonic=3month 1d 16h 38min 45.109395s\nLastTriggerUSec=Thu 2026-12-03 15:07:11 MSK\nAccuracyUSec=10s\n",
+      "restricted-directory-sync.timer": "ActiveState=active\nUnitFileState=enabled\nTimersMonotonic={ OnUnitInactiveUSec=30s ; next_elapse=3month 1d 16h 26min 57.699559s }\nTimersMonotonic={ OnBootUSec=30s ; next_elapse=30s }\nNextElapseUSecMonotonic=3month 1d 16h 26min 57.699559s\nLastTriggerUSec=Thu 2026-12-03 15:09:49 MSK\nAccuracyUSec=1s\n"
+    }
+  },
+  "load_samples": [
+    {
+      "at": 1796299757.9447072,
+      "http_status": 200,
+      "nodes": {
+        "nl-amsterdam-1": {
+          "age_seconds": 24.94470715522766,
+          "load_percent": 19.8,
+          "observed_at": 1796299733,
+          "reason": null
+        },
+        "nl-amsterdam-2": {
+          "age_seconds": 19.94470715522766,
+          "load_percent": 6.4,
+          "observed_at": 1796299738,
+          "reason": null
+        }
+      }
+    },
+    {
+      "at": 1796299793.0827754,
+      "http_status": 200,
+      "nodes": {
+        "nl-amsterdam-1": {
+          "age_seconds": 15.082775354385376,
+          "load_percent": 12.5,
+          "observed_at": 1796299778,
+          "reason": null
+        },
+        "nl-amsterdam-2": {
+          "age_seconds": 10.082775354385376,
+          "load_percent": 5.5,
+          "observed_at": 1796299783,
+          "reason": null
+        }
+      }
+    },
+    {
+      "at": 1796299828.2266347,
+      "http_status": 200,
+      "nodes": {
+        "nl-amsterdam-1": {
+          "age_seconds": 20.226634740829468,
+          "load_percent": 8.9,
+          "observed_at": 1796299808,
+          "reason": null
+        },
+        "nl-amsterdam-2": {
+          "age_seconds": 15.226634740829468,
+          "load_percent": 7.1,
+          "observed_at": 1796299813,
+          "reason": null
+        }
+      }
+    }
+  ],
+  "native_traffic": [
+    {
+      "at": 1796299447,
+      "binary_sha256": "47996b050529269c9007354adf05c28eb83368727f40006c2149d12b94308e5c",
+      "directory_source": "AUTHENTICATED_HTTPS_READINESS_NATIVE_IMPORT",
+      "dns_pass": 0,
+      "events": {
+        "bootstrap_cache_loaded": 1,
+        "bootstrap_carrier_connected": 1,
+        "bootstrap_closed_before_dedicated": 1,
+        "bootstrap_descriptor_received": 1,
+        "bootstrap_family_auth": 1,
+        "bootstrap_normal_control_unavailable": 1,
+        "connected": 1,
+        "family_auth": 1,
+        "mux_https": 4,
+        "mux_open": 1,
+        "mux_result": 1,
+        "mux_sample": 5,
+        "reliability_final": 1,
+        "start": 1,
+        "summary": 1
+      },
+      "expected_egress": false,
+      "family_authenticated": true,
+      "gateway_invocation": "fde24b4c649c4e339271a5a99554d467",
+      "https_pass": 0,
+      "mux_pass": false,
+      "node": "NL1",
+      "probe_kind": "isolated",
+      "returncode": 1
+    },
+    {
+      "at": 1796299532,
+      "binary_sha256": "e113e7e9266419ab4a845a19a5538b4d59a6eed599ad68d071afe65f251afe05",
+      "directory_source": "AUTHENTICATED_HTTPS_READINESS_NATIVE_IMPORT",
+      "dns_pass": 3,
+      "events": {
+        "bootstrap_cache_loaded": 1,
+        "bootstrap_carrier_connected": 1,
+        "bootstrap_closed_before_dedicated": 1,
+        "bootstrap_descriptor_received": 1,
+        "bootstrap_family_auth": 1,
+        "bootstrap_normal_control_unavailable": 1,
+        "connected": 1,
+        "family_auth": 1,
+        "mesh2_probe_egress": 1,
+        "mux_dns": 3,
+        "mux_https": 4,
+        "mux_open": 1,
+        "mux_result": 1,
+        "mux_sample": 7,
+        "reliability_final": 1,
+        "start": 1,
+        "summary": 1
+      },
+      "expected_egress": true,
+      "family_authenticated": true,
+      "gateway_invocation": "aa224f5df9ab43e98aa096ad9020d204",
+      "https_pass": 4,
+      "mux_pass": true,
+      "node": "NL2",
+      "probe_kind": "isolated",
+      "returncode": 0
+    },
+    {
+      "at": 1796299624,
+      "binary_sha256": "a6ed9136f803f25b908d66a253e8aff0de61f9db01e181fa78a5e575c16f6521",
+      "directory_source": "AUTHENTICATED_HTTPS_READINESS_NATIVE_IMPORT",
+      "dns_pass": 3,
+      "events": {
+        "bootstrap_cache_loaded": 1,
+        "bootstrap_carrier_connected": 1,
+        "bootstrap_closed_before_dedicated": 1,
+        "bootstrap_descriptor_received": 1,
+        "bootstrap_family_auth": 1,
+        "bootstrap_normal_control_unavailable": 1,
+        "connected": 1,
+        "family_auth": 1,
+        "mesh2_probe_egress": 1,
+        "mux_dns": 3,
+        "mux_https": 4,
+        "mux_open": 1,
+        "mux_result": 1,
+        "mux_sample": 6,
+        "reliability_final": 1,
+        "start": 1,
+        "summary": 1
+      },
+      "expected_egress": true,
+      "family_authenticated": true,
+      "gateway_invocation": "fde24b4c649c4e339271a5a99554d467",
+      "https_pass": 4,
+      "mux_pass": true,
+      "node": "NL1",
+      "probe_kind": "diagnostic",
+      "returncode": 0
+    }
+  ],
+  "natural_due": {
+    "autonomous_due": "NOT_ACCEPTED",
+    "commit_decided": true,
+    "floor": 27499,
+    "invocation": "432b608cdc074570aeb2790a10d530cb",
+    "leaf_crl_expiry": "2026-12-03T15:52:40Z",
+    "messages": [
+      {
+        "invocation": "432b608cdc074570aeb2790a10d530cb",
+        "message": {
+          "first_cause": null,
+          "operation_id": "scheduled-1796298731-99c7f354ed37cb1b",
+          "policy": "CURRENT_PRODUCTION_VALIDITY_LIMITS",
+          "receipt_written": true,
+          "remote_alert_delivery": "UNAVAILABLE",
+          "result": "COMMITTED"
+        },
+        "utc": "2026-12-03T11:53:22.739887+00:00"
+      }
+    ],
+    "next_due_eligible": "2026-12-03T14:22:40Z",
+    "next_due_poll_estimate": "2026-12-03T14:37Z",
+    "operation_id": "scheduled-1796298731-99c7f354ed37cb1b",
+    "state": "COMMITTED",
+    "terminal": "CLEANED_ALL_THREE",
+    "transport": "OWNER"
+  },
+  "next": "Restore bidirectional UDP51871 delivery on existing RU/NL or provide an actually assigned alternative route; then qualify a standard isolated management tunnel, all3 consumers, OWNER-off natural due and full native traffic. Service relay is fallback only.",
+  "nodes": {
+    "NL1": {
+      "at": "2026-12-03T12:12:31.912139+00:00",
+      "authorities": {
+        "authority": {
+          "authority_sha256": "39919c91656e1b760088419de8cd2818ac1fad085ffedf8475f947d6a30f3922",
+          "expires_at": 1800139008,
+          "issued_at": 1792363008,
+          "issuer_expiry": "2027-01-16 22:36:48+00:00",
+          "minimum_revision": 1,
+          "signature_verified": true
+        }
+      },
+      "crl": {
+        "expires_at": "2026-12-03 15:52:40+00:00",
+        "sequence": 27499,
+        "sha256": "e0a17a9c039bdb72eb197ec4efae86b001e02512f71fd3fdcd2de28b070b581a"
+      },
+      "directories": {
+        "NL": {
+          "bytes": 292,
+          "current_validation": "PASS",
+          "expires_at": "2026-12-03T15:53:09.770100551Z",
+          "gid": 979,
+          "issued_at": "2026-12-03T11:53:12.309989069Z",
+          "mode": "0o600",
+          "path": "/opt/apps/family_connect/friends-restricted/directory.json",
+          "sha256": "fd1d2001e5a5f9a963e4b9c72928f9f0fc70be7fa3a5c720730887188bd55f82",
+          "uid": 979
+        }
+      },
+      "interpreter": {
+        "path": "/opt/apps/family_connect/friends-access/venv/bin/python",
+        "resolved": "/usr/bin/python3.14",
+        "sha256": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41"
+      },
+      "leaf": {
+        "expires_at": "2026-12-03 15:52:40+00:00",
+        "minimum_crl": 27499,
+        "minimum_revision": 1
+      },
+      "ownership": null,
+      "profile_validation": "PASS_CURRENT_SUCCESSOR",
+      "services": {
+        "family-connect-restricted-bootstrap.service": {
+          "ActiveState": "active",
+          "InvocationID": "fde24b4c649c4e339271a5a99554d467",
+          "MainPID": "249088",
+          "NRestarts": "0",
+          "Result": "success",
+          "SubState": "running"
+        }
+      },
+      "source_sha256": "e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc",
+      "state_files": {
+        "completed.json": "ac8df04ce4507aff20d3fa5074806badcbf331110ce3b1f3538eef4b6472474c",
+        "operation.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "terminal_archive": {
+        "ledger": {
+          "manifest_sha256": "a78ad286209adf9fb66ac2f45542fccc353309e1f8694bb88c04584d0158dcf6",
+          "result": "CLEANED",
+          "timestamp": 1796298799
+        },
+        "manifest_sha256": "a78ad286209adf9fb66ac2f45542fccc353309e1f8694bb88c04584d0158dcf6",
+        "member_count": 8,
+        "start_intents": [
+          "start-intent-0.json"
+        ],
+        "verified": true
+      }
+    },
+    "NL2": {
+      "at": "2026-12-03T12:12:33.525716+00:00",
+      "authorities": {
+        "authority": {
+          "authority_sha256": "63f6ac9b425d3646f0c636e0fda5be77feacf3d3b4107235a03e509329e048c6",
+          "expires_at": 1800139008,
+          "issued_at": 1793731277,
+          "issuer_expiry": "2027-01-16 22:36:48+00:00",
+          "minimum_revision": 1,
+          "signature_verified": true
+        }
+      },
+      "crl": {
+        "expires_at": "2026-12-03 15:52:40+00:00",
+        "sequence": 27499,
+        "sha256": "e0a17a9c039bdb72eb197ec4efae86b001e02512f71fd3fdcd2de28b070b581a"
+      },
+      "directories": {
+        "NL2": {
+          "bytes": 292,
+          "current_validation": "PASS",
+          "expires_at": "2026-12-03T15:53:12.043477205Z",
+          "gid": 993,
+          "issued_at": "2026-12-03T11:53:14.216980464Z",
+          "mode": "0o600",
+          "path": "/opt/apps/family_connect/friends-restricted/directory.json",
+          "sha256": "45820163ecbf8430dc7d989091792a4f6fcf305f02e2f1f1bcf8bcaae41ca9a4",
+          "uid": 993
+        }
+      },
+      "interpreter": {
+        "path": "/opt/apps/family_connect/friends-restricted-runtime/venv/bin/python",
+        "resolved": "/usr/bin/python3.12",
+        "sha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f"
+      },
+      "leaf": {
+        "expires_at": "2026-12-03 15:52:40+00:00",
+        "minimum_crl": 27499,
+        "minimum_revision": 1
+      },
+      "ownership": null,
+      "profile_validation": "PASS_CURRENT_SUCCESSOR",
+      "services": {
+        "family-connect-restricted-bootstrap.service": {
+          "ActiveState": "active",
+          "InvocationID": "aa224f5df9ab43e98aa096ad9020d204",
+          "MainPID": "639870",
+          "NRestarts": "0",
+          "Result": "success",
+          "SubState": "running"
+        }
+      },
+      "source_sha256": "e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc",
+      "state_files": {
+        "completed.json": "744cd1acd17ddf9ef563b4ddff99d4fca5fc9ea9050859641cbb10d6defae4c3",
+        "operation.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "terminal_archive": {
+        "ledger": {
+          "manifest_sha256": "02e92521bed163469b33bd2b820a8d0b3dcfcb63e0617d0ae9d523060d6517ba",
+          "result": "CLEANED",
+          "timestamp": 1796298802
+        },
+        "manifest_sha256": "02e92521bed163469b33bd2b820a8d0b3dcfcb63e0617d0ae9d523060d6517ba",
+        "member_count": 8,
+        "start_intents": [
+          "start-intent-0.json"
+        ],
+        "verified": true
+      }
+    },
+    "RU": {
+      "at": "2026-12-03T12:12:29.862224+00:00",
+      "authorities": {
+        "authority": {
+          "authority_sha256": "39919c91656e1b760088419de8cd2818ac1fad085ffedf8475f947d6a30f3922",
+          "expires_at": 1800139008,
+          "issued_at": 1792363008,
+          "issuer_expiry": "2027-01-16 22:36:48+00:00",
+          "minimum_revision": 1,
+          "signature_verified": true
+        },
+        "secondary_authority": {
+          "authority_sha256": "63f6ac9b425d3646f0c636e0fda5be77feacf3d3b4107235a03e509329e048c6",
+          "expires_at": 1800139008,
+          "issued_at": 1793731277,
+          "issuer_expiry": "2027-01-16 22:36:48+00:00",
+          "minimum_revision": 1,
+          "signature_verified": true
+        }
+      },
+      "crl": {
+        "expires_at": "2026-12-03 15:52:40+00:00",
+        "sequence": 27499,
+        "sha256": "e0a17a9c039bdb72eb197ec4efae86b001e02512f71fd3fdcd2de28b070b581a"
+      },
+      "directories": {
+        "NL": {
+          "bytes": 292,
+          "current_validation": "PASS",
+          "expires_at": "2026-12-03T15:53:09.770100551Z",
+          "gid": 0,
+          "issued_at": "2026-12-03T11:53:12.309989069Z",
+          "mode": "0o600",
+          "path": "/opt/apps/family_connect/friends-restricted/directory.json",
+          "sha256": "fd1d2001e5a5f9a963e4b9c72928f9f0fc70be7fa3a5c720730887188bd55f82",
+          "uid": 0
+        },
+        "NL2": {
+          "bytes": 292,
+          "current_validation": "PASS",
+          "expires_at": "2026-12-03T15:53:12.043477205Z",
+          "gid": 0,
+          "issued_at": "2026-12-03T11:53:14.216980464Z",
+          "mode": "0o600",
+          "path": "/opt/apps/family_connect/friends-restricted/gateways/nl-amsterdam-2/directory.json",
+          "sha256": "45820163ecbf8430dc7d989091792a4f6fcf305f02e2f1f1bcf8bcaae41ca9a4",
+          "uid": 0
+        }
+      },
+      "interpreter": {
+        "path": "/opt/apps/family_connect/friends-access/venv/bin/python",
+        "resolved": "/usr/bin/python3.14",
+        "sha256": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41"
+      },
+      "ownership": null,
+      "services": {
+        "family-connect-friends-http-candidate.service": {
+          "ActiveState": "active",
+          "InvocationID": "1ab1bd20fd6f43019a9473a386bcae18",
+          "MainPID": "4059302",
+          "NRestarts": "0",
+          "Result": "success",
+          "SubState": "running"
+        },
+        "family-connect-restricted-directory-sync.service": {
+          "ActiveState": "inactive",
+          "InvocationID": "45ff27f03ee14f68b6c47d6432bfd23f",
+          "MainPID": "0",
+          "NRestarts": "0",
+          "Result": "success",
+          "SubState": "dead"
+        },
+        "family-connect-restricted-directory-sync.timer": {
+          "ActiveState": "active",
+          "InvocationID": "4139c9dbc58242fea901eb2f60bbe99e",
+          "Result": "success",
+          "SubState": "waiting"
+        },
+        "family-connect-restricted-sync.service": {
+          "ActiveState": "inactive",
+          "InvocationID": "",
+          "MainPID": "0",
+          "NRestarts": "0",
+          "Result": "success",
+          "SubState": "dead"
+        },
+        "family-connect-restricted-sync.timer": {
+          "ActiveState": "inactive",
+          "InvocationID": "",
+          "Result": "success",
+          "SubState": "dead"
+        }
+      },
+      "source_sha256": "e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc",
+      "state_files": {
+        "completed.json": "68bf6b492c6bdfca49c7786f8cbe9f44afcdf18cf0358006c173fa3c4a1563cd",
+        "operation.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "terminal_archive": {
+        "ledger": {
+          "manifest_sha256": "666789e7a715e2374818e2b50627de2c2317f94b0fa3aae50afbb302b939ddaa",
+          "result": "CLEANED",
+          "timestamp": 1796298797
+        },
+        "manifest_sha256": "666789e7a715e2374818e2b50627de2c2317f94b0fa3aae50afbb302b939ddaa",
+        "member_count": 9,
+        "start_intents": [
+          "start-intent-0.json"
+        ],
+        "verified": true
+      }
+    }
+  },
+  "observed_until_utc": "2026-12-03T12:12:33.525716+00:00",
+  "owner": {
+    "active": "active",
+    "extended_in_this_iteration": false,
+    "grant_config_expiry_utc": "2026-12-03T16:45:00Z",
+    "grant_line_counts": {
+      "NL1": {
+        "/root/.ssh/authorized_keys": 1,
+        "/var/lib/family-connect-restricted/.ssh/authorized_keys": 1
+      },
+      "NL2": {
+        "/root/.ssh/authorized_keys": 1,
+        "/var/lib/fc-mesh2/.ssh/authorized_keys": 0
+      },
+      "RU": {
+        "/root/.ssh/authorized_keys": 0
+      }
+    },
+    "invocation": "0cdcc70a1afc4f4db98c94aabc41b959",
+    "loss_effect": "Maintenance unavailable until explicit repair; no automatic reconnect or RPC replay. Existing valid material is not future-expiry protection.",
+    "packages": {
+      "owner-control-a19aca2a8438-continuity-20261203-1045": {
+        "expires_at": 1796316300,
+        "files": [
+          {
+            "gid": 0,
+            "mode": 420,
+            "path": "/var/lib/fc-profile-control/owner-control-a19aca2a8438-continuity-20261203-1045/owner_control_ssh.py",
+            "sha256": "a19aca2a84386ef0140d3f74f3054a37fb4d955a1b2923381e2f4d45b0e46dea",
+            "uid": 0
+          },
+          {
+            "gid": 0,
+            "mode": 420,
+            "path": "/var/lib/fc-profile-control/owner-control-a19aca2a8438-continuity-20261203-1045/owner_control_stream.py",
+            "sha256": "ff1e3d8937a0c07aa402937e3eea379bd19c7baf90d6c5895f8a2f7245087e94",
+            "uid": 0
+          },
+          {
+            "gid": 0,
+            "mode": 420,
+            "path": "/var/lib/fc-profile-control/owner-control-a19aca2a8438-continuity-20261203-1045/route.json",
+            "sha256": "3f2596580923ed21cb57b0f482942bd24b8a6d61d86733db70072354d6fa5ce7",
+            "uid": 0
+          },
+          {
+            "gid": 0,
+            "mode": 493,
+            "path": "/var/lib/fc-profile-control/owner-control-a19aca2a8438-continuity-20261203-1045/ssh",
+            "sha256": "a1c1876bc4d40422ad4d60cdbd28a225de180449caec5e524277c5f1e7633a3c",
+            "uid": 0
+          }
+        ],
+        "issued_at": 1796294968
+      },
+      "owner-control-e68f85796712-continuity-20261203-1045": {
+        "expires_at": 1796316300,
+        "files": [
+          {
+            "gid": 0,
+            "mode": 420,
+            "path": "/var/lib/fc-profile-control/owner-control-e68f85796712-continuity-20261203-1045/owner_control_ssh.py",
+            "sha256": "e68f857967120f2035520ea3e75803170460b0096290565cd22df477392e4a09",
+            "uid": 0
+          },
+          {
+            "gid": 0,
+            "mode": 420,
+            "path": "/var/lib/fc-profile-control/owner-control-e68f85796712-continuity-20261203-1045/owner_control_stream.py",
+            "sha256": "ff1e3d8937a0c07aa402937e3eea379bd19c7baf90d6c5895f8a2f7245087e94",
+            "uid": 0
+          },
+          {
+            "gid": 0,
+            "mode": 420,
+            "path": "/var/lib/fc-profile-control/owner-control-e68f85796712-continuity-20261203-1045/route.json",
+            "sha256": "eb7df49045cff9e234f7f0ee48977bac6e57b7feb81f2a2d7a2eb80287674a9a",
+            "uid": 0
+          },
+          {
+            "gid": 0,
+            "mode": 493,
+            "path": "/var/lib/fc-profile-control/owner-control-e68f85796712-continuity-20261203-1045/ssh",
+            "sha256": "e74efeb117f7d2c5dffb80876eace10943e5664b645c9fd5f833040028e5fc45",
+            "uid": 0
+          }
+        ],
+        "issued_at": 1796294968
+      }
+    },
+    "pid": "1402791",
+    "planned_stop_utc": "2026-12-03T16:44:59Z",
+    "restart": "no",
+    "unit": "fc-mesh-owner-control-continuity-20261203-1045.service"
+  },
+  "preserved": [
+    "OWNER forwarding and original timer policies",
+    "Authority/signing/RPC keys and identities",
+    "MESH user traffic and gateway processes",
+    "Original failures/UNKNOWN/archives",
+    "main",
+    "support-only75",
+    "HA/application queue"
+  ],
+  "private_evidence": [
+    {
+      "bytes": 1307,
+      "path": "NL1-assigned-network-script.py",
+      "sha256": "4dfe4f86e32242d1e4376db7ceb6db7e400155e643a47aeb94623f4100fa795d"
+    },
+    {
+      "bytes": 21389,
+      "path": "NL1-assigned-network.private.json",
+      "sha256": "d19b18bd3d11a4d9deef69e31c263c8787e92cecae3ea272ff3ebb35e0a8accf"
+    },
+    {
+      "bytes": 0,
+      "path": "NL1-assigned-network.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 8038,
+      "path": "NL1-node-end-script.py",
+      "sha256": "bca9f3f89de3d4e1dd32741a58adcdf748291af0e3d2d92d9393042b077cc18e"
+    },
+    {
+      "bytes": 85347,
+      "path": "NL1-node-end.private.json",
+      "sha256": "a6fbd634cec16d7d8010846fc597e5127321ec9cfd4813f3952a0cc31f1d792e"
+    },
+    {
+      "bytes": 0,
+      "path": "NL1-node-end.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 8038,
+      "path": "NL1-node-preflight-script.py",
+      "sha256": "bca9f3f89de3d4e1dd32741a58adcdf748291af0e3d2d92d9393042b077cc18e"
+    },
+    {
+      "bytes": 85347,
+      "path": "NL1-node-preflight.private.json",
+      "sha256": "7f08112bd848c819c57a9dc6a262a579a12ddae1658a98902c7ea249f75fb5e5"
+    },
+    {
+      "bytes": 0,
+      "path": "NL1-node-preflight.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1889,
+      "path": "NL1-udp-independent-script.py",
+      "sha256": "58f2f509a1a20b8574b0c93ef8fd8fcc69696b5f6fb4c87e6071f4ef58c64172"
+    },
+    {
+      "bytes": 297111,
+      "path": "NL1-udp-independent.private.json",
+      "sha256": "4655a37e23b752a1b7364bdb810c48441b887b56db76f1a6700c143d55c57cb4"
+    },
+    {
+      "bytes": 0,
+      "path": "NL1-udp-independent.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 707,
+      "path": "NL1-udp-ingress-script.py",
+      "sha256": "6f28e156397a9dcc0fc409b75a7981854f06b7ce13af0ca1ef08a7ae3f752e74"
+    },
+    {
+      "bytes": 364,
+      "path": "NL1-udp-ingress.private.json",
+      "sha256": "a7cae35d555329ea349fecaf02910c5c562b975a423227f88e5e91066a97deb5"
+    },
+    {
+      "bytes": 0,
+      "path": "NL1-udp-ingress.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1053,
+      "path": "NL1-udp-prestate-script.py",
+      "sha256": "2cc5a53ab817a8ce1090740aa266446af946d288c7c1e230aeba6fb33af98be7"
+    },
+    {
+      "bytes": 486,
+      "path": "NL1-udp-prestate.private.json",
+      "sha256": "aa7436d8bd04e3e4d4cb98d0263e406f095cf7a8586238018502fc762756ce96"
+    },
+    {
+      "bytes": 0,
+      "path": "NL1-udp-prestate.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1299,
+      "path": "NL1-udp-result-script.py",
+      "sha256": "0cccd94ba77e84a25ea0d75921e080fca2e6fc6e8d7b25d3997edfcb34908a0e"
+    },
+    {
+      "bytes": 2822,
+      "path": "NL1-udp-result.private.json",
+      "sha256": "b2c64abe169aaeb6a907c2f8ddeb05a1e1fc35045e82abcd3710d599f65004aa"
+    },
+    {
+      "bytes": 0,
+      "path": "NL1-udp-result.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 8147,
+      "path": "NL1-udp-start-script.py",
+      "sha256": "ca74e15baad29d4540ccfd626e3a6b05ff47732c49ec1d1aebb8ed3f92e10630"
+    },
+    {
+      "bytes": 321,
+      "path": "NL1-udp-start.private.json",
+      "sha256": "897316bc2f379382d29c6428ed8e5be4b6f475e21df04532540793879d64d442"
+    },
+    {
+      "bytes": 0,
+      "path": "NL1-udp-start.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1307,
+      "path": "NL2-assigned-network-script.py",
+      "sha256": "4dfe4f86e32242d1e4376db7ceb6db7e400155e643a47aeb94623f4100fa795d"
+    },
+    {
+      "bytes": 9575,
+      "path": "NL2-assigned-network.private.json",
+      "sha256": "87951ce984293fef08ea7e6bb321ee120eab1e7b105c433ee32632b6817f85b7"
+    },
+    {
+      "bytes": 0,
+      "path": "NL2-assigned-network.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 8046,
+      "path": "NL2-node-end-script.py",
+      "sha256": "d044dd8c3aaa235d9103bba25a6c0f9475c44e960624a19df89a28d77af44a0f"
+    },
+    {
+      "bytes": 50428,
+      "path": "NL2-node-end.private.json",
+      "sha256": "57d538f62bb10c28cc7cbb6238599577554d9aa927ae3dea6e69f8d5db10870d"
+    },
+    {
+      "bytes": 0,
+      "path": "NL2-node-end.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 8046,
+      "path": "NL2-node-preflight-script.py",
+      "sha256": "d044dd8c3aaa235d9103bba25a6c0f9475c44e960624a19df89a28d77af44a0f"
+    },
+    {
+      "bytes": 50428,
+      "path": "NL2-node-preflight.private.json",
+      "sha256": "3d2ba9f3483e9c39792d555c538a8f3b559f6055b3f16f9c230b1d54b81cbb42"
+    },
+    {
+      "bytes": 0,
+      "path": "NL2-node-preflight.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1889,
+      "path": "NL2-udp-independent-script.py",
+      "sha256": "58f2f509a1a20b8574b0c93ef8fd8fcc69696b5f6fb4c87e6071f4ef58c64172"
+    },
+    {
+      "bytes": 172413,
+      "path": "NL2-udp-independent.private.json",
+      "sha256": "3860677ff600accbf91addd27453bcdc9d2cbe35c2396a89fb3b929c8cb5a761"
+    },
+    {
+      "bytes": 0,
+      "path": "NL2-udp-independent.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1053,
+      "path": "NL2-udp-prestate-script.py",
+      "sha256": "2cc5a53ab817a8ce1090740aa266446af946d288c7c1e230aeba6fb33af98be7"
+    },
+    {
+      "bytes": 298,
+      "path": "NL2-udp-prestate.private.json",
+      "sha256": "699b83c3007313a1b11bf05b6de7044156bbbfd2f14368d67ebe4c621248ea4e"
+    },
+    {
+      "bytes": 0,
+      "path": "NL2-udp-prestate.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1299,
+      "path": "NL2-udp-result-script.py",
+      "sha256": "0cccd94ba77e84a25ea0d75921e080fca2e6fc6e8d7b25d3997edfcb34908a0e"
+    },
+    {
+      "bytes": 2456,
+      "path": "NL2-udp-result.private.json",
+      "sha256": "bd1eca6117a688d55bf5a4ec32edfed48b91a7b3a9aac25615db3523fb5ff4b3"
+    },
+    {
+      "bytes": 0,
+      "path": "NL2-udp-result.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 8147,
+      "path": "NL2-udp-start-script.py",
+      "sha256": "67b29cd8e2c2c5117a4cf5ea6fad9b3ac4d5a9da8ed1b9a9f423c36ce08b7e35"
+    },
+    {
+      "bytes": 320,
+      "path": "NL2-udp-start.private.json",
+      "sha256": "0765e42e696e1a2a0ebf3577536d94356d9a09fa34b19676860fd8cb1ea41f12"
+    },
+    {
+      "bytes": 0,
+      "path": "NL2-udp-start.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 9837,
+      "path": "OWNER-current-forward.private.txt",
+      "sha256": "073f9d152ed19f59a46ddbff3bd3838172e03aedc2aaa3a8adf1e9c8c69b3e7d"
+    },
+    {
+      "bytes": 9837,
+      "path": "OWNER-end-forward.private.txt",
+      "sha256": "b412ea63f7f2dfeb62b617945a06d6758937c2682c4a76a18afac30ca70d4f31"
+    },
+    {
+      "bytes": 9837,
+      "path": "OWNER-handoff-forward.private.txt",
+      "sha256": "c06bb418d147a439b7c214a62d313ad6b3463f660d031b5ce5448715de576a22"
+    },
+    {
+      "bytes": 1307,
+      "path": "RU-assigned-network-script.py",
+      "sha256": "4dfe4f86e32242d1e4376db7ceb6db7e400155e643a47aeb94623f4100fa795d"
+    },
+    {
+      "bytes": 31032,
+      "path": "RU-assigned-network.private.json",
+      "sha256": "83ac878f38afb0e3e7fdb83dd0df9dce969049109f6deae335f4ef023f0a1625"
+    },
+    {
+      "bytes": 0,
+      "path": "RU-assigned-network.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1195,
+      "path": "RU-due-journal-script.py",
+      "sha256": "d211bc557cbb40738494496545b424e18fe28fa6d55cdb5a8ab89e61036e4c7b"
+    },
+    {
+      "bytes": 6885,
+      "path": "RU-due-journal.private.json",
+      "sha256": "e51dfc9a9146a73d50661e27eaa821207595d4ea33556718a23bd909f9321593"
+    },
+    {
+      "bytes": 0,
+      "path": "RU-due-journal.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2014,
+      "path": "RU-end-preflight-script.py",
+      "sha256": "f34e6a5266093ba83dce6fdd428b8912608ff42dea29f6812fca960bcae14b43"
+    },
+    {
+      "bytes": 108192,
+      "path": "RU-end-preflight.private.json",
+      "sha256": "bb06f72b5e0a6657f89ee306a01422078f9dba5fd7ed76358024fe0de4e7fd18"
+    },
+    {
+      "bytes": 0,
+      "path": "RU-end-preflight.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 3534,
+      "path": "RU-final-control-script.py",
+      "sha256": "cd9214c5ceaf7d96bef1a706cb43dca8aa6a1a1f64a9a4f6929942e5aa46541c"
+    },
+    {
+      "bytes": 83956,
+      "path": "RU-final-control.private.json",
+      "sha256": "69dfd06b7cffc554fdfe390173d2fb45e9c4039a8e97ac4ed8b98557b55bd1fc"
+    },
+    {
+      "bytes": 0,
+      "path": "RU-final-control.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1375,
+      "path": "RU-load-identity-script.py",
+      "sha256": "f26506718b9df4a8382b63641dde2ae6ae84e904bfe605cd83c56cc1fe156abd"
+    },
+    {
+      "bytes": 13123,
+      "path": "RU-load-identity.private.json",
+      "sha256": "cf311975eab00cf343755502a583222823c893fd4bd1a2af5f51fc1c922a65ec"
+    },
+    {
+      "bytes": 0,
+      "path": "RU-load-identity.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 8038,
+      "path": "RU-node-end-script.py",
+      "sha256": "bca9f3f89de3d4e1dd32741a58adcdf748291af0e3d2d92d9393042b077cc18e"
+    },
+    {
+      "bytes": 86497,
+      "path": "RU-node-end.private.json",
+      "sha256": "f0e657383e096ca01a38af39c66c52246b721c1a32aaba06b90c9ed48c2e802a"
+    },
+    {
+      "bytes": 0,
+      "path": "RU-node-end.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 8038,
+      "path": "RU-node-preflight-script.py",
+      "sha256": "bca9f3f89de3d4e1dd32741a58adcdf748291af0e3d2d92d9393042b077cc18e"
+    },
+    {
+      "bytes": 86497,
+      "path": "RU-node-preflight.private.json",
+      "sha256": "1efacf3fc1d318039ebefc1b2cb0fa290274bb47bae655a9746a3673e33c9075"
+    },
+    {
+      "bytes": 0,
+      "path": "RU-node-preflight.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2014,
+      "path": "RU-preflight-script.py",
+      "sha256": "f34e6a5266093ba83dce6fdd428b8912608ff42dea29f6812fca960bcae14b43"
+    },
+    {
+      "bytes": 108179,
+      "path": "RU-preflight.private.json",
+      "sha256": "a84481525757c0baa166f05800e9b2f280941148e9ef6ceec96cee7bf4b6a24f"
+    },
+    {
+      "bytes": 0,
+      "path": "RU-preflight.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1889,
+      "path": "RU-udp-independent-script.py",
+      "sha256": "58f2f509a1a20b8574b0c93ef8fd8fcc69696b5f6fb4c87e6071f4ef58c64172"
+    },
+    {
+      "bytes": 29615,
+      "path": "RU-udp-independent.private.json",
+      "sha256": "c51632db4f843b363464f4ddc488c77be8d965d688015a120099c5022a2c65c9"
+    },
+    {
+      "bytes": 0,
+      "path": "RU-udp-independent.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1053,
+      "path": "RU-udp-prestate-script.py",
+      "sha256": "2cc5a53ab817a8ce1090740aa266446af946d288c7c1e230aeba6fb33af98be7"
+    },
+    {
+      "bytes": 763,
+      "path": "RU-udp-prestate.private.json",
+      "sha256": "9dd244363cce5cc33462000ba67b4d89768e52ebaf101dab8bc96ae1fad4fdd8"
+    },
+    {
+      "bytes": 0,
+      "path": "RU-udp-prestate.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1299,
+      "path": "RU-udp-result-script.py",
+      "sha256": "0cccd94ba77e84a25ea0d75921e080fca2e6fc6e8d7b25d3997edfcb34908a0e"
+    },
+    {
+      "bytes": 12749,
+      "path": "RU-udp-result.private.json",
+      "sha256": "ca09b16323d4ece6a3db55e4b41a1e849ad269538ba5c4c7a79f4f29e27be15d"
+    },
+    {
+      "bytes": 0,
+      "path": "RU-udp-result.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 8145,
+      "path": "RU-udp-start-script.py",
+      "sha256": "b75dd0477ec36247b24743400094578a50a1387246fae18478955fd804441437"
+    },
+    {
+      "bytes": 320,
+      "path": "RU-udp-start.private.json",
+      "sha256": "679e2b6ac63c7c65c38bba5423cd6e5dc866b164d8e43962adfc81e5b477dd79"
+    },
+    {
+      "bytes": 0,
+      "path": "RU-udp-start.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 304,
+      "path": "control-current.py",
+      "sha256": "2e3618730b27f4e0cb4ee3f93c111de791d1fbf254541535d99dba76c16119ff"
+    },
+    {
+      "bytes": 1929,
+      "path": "discovery.py",
+      "sha256": "22520879967df4c72e65a9db4c92fd8599649f67a8b57f018d04bd13f24183e6"
+    },
+    {
+      "bytes": 620,
+      "path": "end-state.py",
+      "sha256": "9e90513376955fb4939e9d4a88f0a4103fa04c7d06699d64dfd8f1fc8c3c7d38"
+    },
+    {
+      "bytes": 1085,
+      "path": "load-identity.py",
+      "sha256": "9c25fc38f5a3457b5777690ce44167b18336ba43bb3b0d39fde06b8a94b3d717"
+    },
+    {
+      "bytes": 2599,
+      "path": "observe.py",
+      "sha256": "0ade391056d30e552324ecf7cd22a55d01cbb7346f95e785fb2ba9c967a6d32b"
+    },
+    {
+      "bytes": 300,
+      "path": "phase0-6aae-summary.json",
+      "sha256": "f0dbeaebc0cd0293c76eb20425e1213674a72709bee6e63572cfad443928606b"
+    },
+    {
+      "bytes": 532,
+      "path": "preflight.py",
+      "sha256": "8ffe820fb0b811baa5b2a3862c8fc224e2e302eebed4af4844ad1d4c6626a9a6"
+    },
+    {
+      "bytes": 4703,
+      "path": "public-load-current.private.json",
+      "sha256": "edcfc1e7027ea2cc3224ae836ff594eef9bd18b39b811ff2c39a6e608d8be01a"
+    },
+    {
+      "bytes": 2457,
+      "path": "run-udp.py",
+      "sha256": "91c0f9fea3f9b23c1b2475d068517763003332cab7d4c670d920fba7f25bfa6d"
+    },
+    {
+      "bytes": 32,
+      "path": "traffic-NL1-diagnostic/anchor.pub",
+      "sha256": "6a09fb42468acdb4cfcb4f0888e27c13705ac437a45a6624fc21dddbe83fed83"
+    },
+    {
+      "bytes": 41,
+      "path": "traffic-NL1-diagnostic/challenge.http.json",
+      "sha256": "32b621ce072c326a90857f3894289136a640ae785921ae55da8c155b92a55115"
+    },
+    {
+      "bytes": 169,
+      "path": "traffic-NL1-diagnostic/challenge.raw.json",
+      "sha256": "22255468d298508b0146459939f60fdc89d3b74dad23a3e30dacecb304028fc4"
+    },
+    {
+      "bytes": 81,
+      "path": "traffic-NL1-diagnostic/cleanup.json",
+      "sha256": "f71c5c543eea346d363d8142c3ec33d20de3cd077e4f3dd3d00d40d05a288725"
+    },
+    {
+      "bytes": 41,
+      "path": "traffic-NL1-diagnostic/delivery.http.json",
+      "sha256": "32b621ce072c326a90857f3894289136a640ae785921ae55da8c155b92a55115"
+    },
+    {
+      "bytes": 3254,
+      "path": "traffic-NL1-diagnostic/delivery.json",
+      "sha256": "9ecf4936e59c2fd7360fffad7f93d1fd3af16c429588c3ebc6750c145a67dcaf"
+    },
+    {
+      "bytes": 3259,
+      "path": "traffic-NL1-diagnostic/delivery.raw.json",
+      "sha256": "a4b7248a7eb023279c859dcac60b2ca930c71a2cbdde62cd7708e9123ab0b0af"
+    },
+    {
+      "bytes": 306,
+      "path": "traffic-NL1-diagnostic/directory.json",
+      "sha256": "ab842b2e048922de8ca6a6e99f9400f807d5c53550b441961e1a7aed1e17a5af"
+    },
+    {
+      "bytes": 0,
+      "path": "traffic-NL1-diagnostic/directory.json.lock",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1,
+      "path": "traffic-NL1-diagnostic/import.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "bytes": 0,
+      "path": "traffic-NL1-diagnostic/import.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 342,
+      "path": "traffic-NL1-diagnostic/import.stdout",
+      "sha256": "87a7a8d7c74ebe94d488703774cdf5fc9f71b99805b9c3b0307b30d78bd41650"
+    },
+    {
+      "bytes": 1,
+      "path": "traffic-NL1-diagnostic/mux.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "bytes": 43,
+      "path": "traffic-NL1-diagnostic/mux.json",
+      "sha256": "bcdab13b2f85fad0a06809e690493e9d7157ddb769e5df274e27e51fedf2ee19"
+    },
+    {
+      "bytes": 0,
+      "path": "traffic-NL1-diagnostic/mux.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 342260,
+      "path": "traffic-NL1-diagnostic/mux.stdout",
+      "sha256": "34d0a97145623ddc55b69743c5a9781dea2e7b1da495cb40be66f2496d89e691"
+    },
+    {
+      "bytes": 2407,
+      "path": "traffic-NL1-diagnostic/profile.json",
+      "sha256": "d204a5fc6e3643814b5a914b5914f22843b7ab5a15f54b15b9cb9a322ddf11a0"
+    },
+    {
+      "bytes": 717,
+      "path": "traffic-NL1-diagnostic/receipt.json",
+      "sha256": "cb0b5ceb13c8878e5cc6170d898f9c5e453890ddf65bf21438a012f9461b4ba0"
+    },
+    {
+      "bytes": 32,
+      "path": "traffic-NL1-isolated/anchor.pub",
+      "sha256": "6a09fb42468acdb4cfcb4f0888e27c13705ac437a45a6624fc21dddbe83fed83"
+    },
+    {
+      "bytes": 41,
+      "path": "traffic-NL1-isolated/challenge.http.json",
+      "sha256": "32b621ce072c326a90857f3894289136a640ae785921ae55da8c155b92a55115"
+    },
+    {
+      "bytes": 169,
+      "path": "traffic-NL1-isolated/challenge.raw.json",
+      "sha256": "50690c310e1367d268ae8fbdc0e308494cae8fa27a7348f56d3584712c005553"
+    },
+    {
+      "bytes": 81,
+      "path": "traffic-NL1-isolated/cleanup.json",
+      "sha256": "f71c5c543eea346d363d8142c3ec33d20de3cd077e4f3dd3d00d40d05a288725"
+    },
+    {
+      "bytes": 41,
+      "path": "traffic-NL1-isolated/delivery.http.json",
+      "sha256": "32b621ce072c326a90857f3894289136a640ae785921ae55da8c155b92a55115"
+    },
+    {
+      "bytes": 3254,
+      "path": "traffic-NL1-isolated/delivery.json",
+      "sha256": "c05c686aacd5b277d755c0a7f8cdc680463d4c4f3712d36603f1e8c0ca2fbcf4"
+    },
+    {
+      "bytes": 3259,
+      "path": "traffic-NL1-isolated/delivery.raw.json",
+      "sha256": "bc3fc8778175348e9e4b9220f7b0cbeff0717fc39fbba93714a84f287c8ac7e9"
+    },
+    {
+      "bytes": 306,
+      "path": "traffic-NL1-isolated/directory.json",
+      "sha256": "ab842b2e048922de8ca6a6e99f9400f807d5c53550b441961e1a7aed1e17a5af"
+    },
+    {
+      "bytes": 0,
+      "path": "traffic-NL1-isolated/directory.json.lock",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1,
+      "path": "traffic-NL1-isolated/import.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "bytes": 0,
+      "path": "traffic-NL1-isolated/import.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 342,
+      "path": "traffic-NL1-isolated/import.stdout",
+      "sha256": "5f0df58f1326b45660fad6ed1530d2d218fce413d51647202b81acf3f9dc7c28"
+    },
+    {
+      "bytes": 1,
+      "path": "traffic-NL1-isolated/mux.exit",
+      "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    {
+      "bytes": 43,
+      "path": "traffic-NL1-isolated/mux.json",
+      "sha256": "bcdab13b2f85fad0a06809e690493e9d7157ddb769e5df274e27e51fedf2ee19"
+    },
+    {
+      "bytes": 23,
+      "path": "traffic-NL1-isolated/mux.stderr",
+      "sha256": "821cfd884d3a498639e627d9008037cca118b97ade6c8d60e6dd3d5e0a19a7ad"
+    },
+    {
+      "bytes": 294943,
+      "path": "traffic-NL1-isolated/mux.stdout",
+      "sha256": "b58c7b75b1870aca0ee55bec5c6174685dd9d7cc538723856430761eb7f385dd"
+    },
+    {
+      "bytes": 2407,
+      "path": "traffic-NL1-isolated/profile.json",
+      "sha256": "d204a5fc6e3643814b5a914b5914f22843b7ab5a15f54b15b9cb9a322ddf11a0"
+    },
+    {
+      "bytes": 680,
+      "path": "traffic-NL1-isolated/receipt.json",
+      "sha256": "984914a787222ebf5f02365c239bc11069422f11d1dbcd8653a3a2b9fc053b9c"
+    },
+    {
+      "bytes": 32,
+      "path": "traffic-NL2-isolated/anchor.pub",
+      "sha256": "6a09fb42468acdb4cfcb4f0888e27c13705ac437a45a6624fc21dddbe83fed83"
+    },
+    {
+      "bytes": 41,
+      "path": "traffic-NL2-isolated/challenge.http.json",
+      "sha256": "32b621ce072c326a90857f3894289136a640ae785921ae55da8c155b92a55115"
+    },
+    {
+      "bytes": 169,
+      "path": "traffic-NL2-isolated/challenge.raw.json",
+      "sha256": "b20a8768c9d095245fe7947b829fdc5f6e76f4b34443f3cd892d62cbe2561fa1"
+    },
+    {
+      "bytes": 81,
+      "path": "traffic-NL2-isolated/cleanup.json",
+      "sha256": "f71c5c543eea346d363d8142c3ec33d20de3cd077e4f3dd3d00d40d05a288725"
+    },
+    {
+      "bytes": 41,
+      "path": "traffic-NL2-isolated/delivery.http.json",
+      "sha256": "32b621ce072c326a90857f3894289136a640ae785921ae55da8c155b92a55115"
+    },
+    {
+      "bytes": 3250,
+      "path": "traffic-NL2-isolated/delivery.json",
+      "sha256": "d51f7b4e68e422b487e3e342194db23ec0c0019bcb993938782b086e5c818692"
+    },
+    {
+      "bytes": 3255,
+      "path": "traffic-NL2-isolated/delivery.raw.json",
+      "sha256": "f302a6ac480dcbba78a8c6305aeaa1c2a4065bc138c698f285cbdaf3f4652e10"
+    },
+    {
+      "bytes": 306,
+      "path": "traffic-NL2-isolated/directory.json",
+      "sha256": "557dfa939aa37b5b74bc4924f3030c05fbe80b276ec17c258f7dfa35a8dddaa2"
+    },
+    {
+      "bytes": 0,
+      "path": "traffic-NL2-isolated/directory.json.lock",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1,
+      "path": "traffic-NL2-isolated/import.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "bytes": 0,
+      "path": "traffic-NL2-isolated/import.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 342,
+      "path": "traffic-NL2-isolated/import.stdout",
+      "sha256": "0bfa37772bca0b1ce58a1c60fa1a862026b2b4de39d908594c2bf9c2a59efd75"
+    },
+    {
+      "bytes": 1,
+      "path": "traffic-NL2-isolated/mux.exit",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "bytes": 43,
+      "path": "traffic-NL2-isolated/mux.json",
+      "sha256": "bcdab13b2f85fad0a06809e690493e9d7157ddb769e5df274e27e51fedf2ee19"
+    },
+    {
+      "bytes": 0,
+      "path": "traffic-NL2-isolated/mux.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 389689,
+      "path": "traffic-NL2-isolated/mux.stdout",
+      "sha256": "bbf03f6c611d7be531ec115ac2b70f9e171134142f4d8b1233fbc6adb5804756"
+    },
+    {
+      "bytes": 2407,
+      "path": "traffic-NL2-isolated/profile.json",
+      "sha256": "5b4428a193a3310e77341fed6630e53d73e3a296326d530698e891137386e52d"
+    },
+    {
+      "bytes": 717,
+      "path": "traffic-NL2-isolated/receipt.json",
+      "sha256": "5c3ef15ebdce4aad99ad119634b46005b006e14dd41bdeb57f1d8456825452ff"
+    },
+    {
+      "bytes": 228,
+      "path": "traffic.py",
+      "sha256": "db19f2761b71db44d2ffcc6572e5fdaa1b3a77364fd9f8b0bbe72881319ac639"
+    },
+    {
+      "bytes": 750,
+      "path": "udp-prestate.py",
+      "sha256": "6cb745dbff9be1f88674b5cfd53ac2cb5e44a66208b6c4064ed69d992fb61884"
+    },
+    {
+      "bytes": 4990,
+      "path": "udp-probe.py",
+      "sha256": "9ed13b84d4b117b79455031ad5e562a6f582be67b5298fa760f1cf6283647778"
+    },
+    {
+      "bytes": 967,
+      "path": "udp-verified.summary.json",
+      "sha256": "8ea60ae09342cbed26828024d6036dcd7a8c809ea5998991073e381b71a5d7ef"
+    },
+    {
+      "bytes": 3778,
+      "path": "verify-evidence.py",
+      "sha256": "fc3f254b88d24e5b997a0fe5d72d610be8269f9c7f59f543b42ec4d1fc930ebf"
+    }
+  ],
+  "production_changes": [
+    "Bounded diagnostic processes and private evidence on three hosts",
+    "Two exact temporary RU UDP INPUT rules and one exact NL1 UDP ingress rule, all removed and prestate checked"
+  ],
+  "result": "AUTONOMY_BLOCKED_ON_MEASURED_RU_TO_NL_UDP_DELIVERY",
+  "schema": 1,
+  "traffic_limitations": {
+    "NL1": "Unchanged probe HTTPS0/4 after verified destination TLS, remote-half-closed streams1/3/5/7; later observation-only diagnostic4/4, DNS3/3, egress PASS does not erase refusal.",
+    "NL2": "Current unchanged probe4/4 HTTPS,3/3 DNS,egress PASS; previous unexpected EOF remains unresolved."
+  },
+  "udp": {
+    "capture_packets": {
+      "NL1": 8,
+      "NL2": 8,
+      "RU": 48
+    },
+    "matrix": {
+      "NL1": {
+        "first_sent": 1796299565.329331,
+        "last_sent": 1796299603.346336,
+        "nl_ingress_originals": 0,
+        "nl_ingress_responses": 0,
+        "nl_to_ru_after_pause": 4,
+        "nl_to_ru_initial": 4,
+        "payload_bytes": 141,
+        "ru_originals_sent": 8,
+        "ru_responses_sent": 8
+      },
+      "NL2": {
+        "first_sent": 1796299565.30734,
+        "last_sent": 1796299603.308748,
+        "nl_ingress_originals": 0,
+        "nl_ingress_responses": 0,
+        "nl_to_ru_after_pause": 4,
+        "nl_to_ru_initial": 4,
+        "payload_bytes": 141,
+        "ru_originals_sent": 8,
+        "ru_responses_sent": 8
+      }
+    },
+    "no_probe_processes": true,
+    "nonce_sha256": "5247db957bc3beb62df326747423255965f2fdc750c5167c888324c5dc457b49",
+    "readbacks": {
+      "NL1": {
+        "capture": {
+          "gid": 115,
+          "mode": 384,
+          "path": "/root/fc-mesh-udp-20261203-1205/packets.pcap",
+          "sha256": "036a9f259d509b93544a8757f372973efe08fe5b97cf598b1072c81d8be1e140",
+          "uid": 109
+        },
+        "invocation": "d14fb1982a9c48f281e7aae68783b807",
+        "result": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/root/fc-mesh-udp-20261203-1205/result.json",
+          "sha256": "7e15c08d337376b95a147006e2966e3a6dbd3aff38bfb3d82fe2fc5595e25ef7",
+          "uid": 0
+        },
+        "source": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/root/fc-mesh-udp-20261203-1205/probe.py",
+          "sha256": "9ed13b84d4b117b79455031ad5e562a6f582be67b5298fa760f1cf6283647778",
+          "uid": 0
+        },
+        "start_utc": "2026-12-03T12:05:42.460126+00:00",
+        "tcpdump_stderr": "tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 512 bytes\n8 packets captured\n8 packets received by filter\n0 packets dropped by kernel\n"
+      },
+      "NL2": {
+        "capture": {
+          "gid": 115,
+          "mode": 384,
+          "path": "/root/fc-mesh-udp-20261203-1205/packets.pcap",
+          "sha256": "b9cd655034d720ecdcec67c3e1b1292ffdd054c308c9f364fe4adca2b2bf67f6",
+          "uid": 109
+        },
+        "invocation": "ce182222e61743299cffc108847a66d3",
+        "result": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/root/fc-mesh-udp-20261203-1205/result.json",
+          "sha256": "cd4bf78b2b7246bc741aaa24d6a76defb1e190d3c8bcf4202cdd6b18a3c2d7a8",
+          "uid": 0
+        },
+        "source": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/root/fc-mesh-udp-20261203-1205/probe.py",
+          "sha256": "9ed13b84d4b117b79455031ad5e562a6f582be67b5298fa760f1cf6283647778",
+          "uid": 0
+        },
+        "start_utc": "2026-12-03T12:05:43.065359+00:00",
+        "tcpdump_stderr": "tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 512 bytes\n8 packets captured\n8 packets received by filter\n0 packets dropped by kernel\n"
+      },
+      "RU": {
+        "capture": {
+          "gid": 985,
+          "mode": 384,
+          "path": "/root/fc-mesh-udp-20261203-1205/packets.pcap",
+          "sha256": "b6e1e11d2f4af6986472f69467d5e18d6b34115f4dc7ba6649e7a4822b7fc99e",
+          "uid": 985
+        },
+        "invocation": "a268630eb173499d9f88cd6e1acf5998",
+        "result": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/root/fc-mesh-udp-20261203-1205/result.json",
+          "sha256": "26fbb72a30461bfb68d13290bae6ee72e394a669b96b45532678e2f9de2faffa",
+          "uid": 0
+        },
+        "source": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/root/fc-mesh-udp-20261203-1205/probe.py",
+          "sha256": "9ed13b84d4b117b79455031ad5e562a6f582be67b5298fa760f1cf6283647778",
+          "uid": 0
+        },
+        "start_utc": "2026-12-03T12:05:41.280974+00:00",
+        "tcpdump_stderr": "tcpdump: listening on ens3, link-type EN10MB (Ethernet), snapshot length 512 bytes\n48 packets captured\n48 packets received by filter\n0 packets dropped by kernel\n"
+      }
+    },
+    "rules_restored": true,
+    "source_sha256": "9ed13b84d4b117b79455031ad5e562a6f582be67b5298fa760f1cf6283647778",
+    "units_inactive": true
+  },
+  "udp_boundary": {
+    "endpoint_port": 51871,
+    "packet_size_bytes": 141,
+    "period": "2026-12-03T12:06:05Z/2026-12-03T12:06:43Z",
+    "result": "NL_TO_RU_8_OF_8_EACH_RU_TO_NL_0_OF_16_EACH",
+    "scope": "RU ens3 egress capture to each NL eth0 ingress capture; responsible hop UNKNOWN, not all UDP or all routes.",
+    "security": "Nonce/sequence correlation only, not cryptographic tunnel authentication.",
+    "tunnel_qualification": "NOT_RUN_NO_BIDIRECTIONAL_PATH"
+  }
+}

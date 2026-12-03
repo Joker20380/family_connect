@@ -1,6 +1,8 @@
 # Documentation
 
-[3 December11:12UTC: actual morning due COMMITTED/CLEANED, full latest native tests, finite OWNER continuity until16:45UTC; intermittent NL2 HTTPS refusals retained, autonomy still blocked](releases/2026-12-03-mesh-morning-renewal-continuity.md).
+[3 December12:12UTC: new natural due COMMITTED/CLEANED; existing RU is the primary target, bounded UDP reveals one-way delivery; OWNER16:45UTC, traffic instability retained](releases/2026-12-03-mesh-ru-management-udp.md).
+
+[Historical3 December11:12UTC: morning due and finite OWNER continuity until16:45UTC](releases/2026-12-03-mesh-morning-renewal-continuity.md).
 
 [3 December06:53UTC: NL1/NL2 native traffic restored after expired OWNER lease; new manual recovery, finite12:00UTC lease, autonomous maintenance still blocked](releases/2026-12-03-mesh-expired-owner-recovery.md).
 
