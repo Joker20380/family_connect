@@ -14,6 +14,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/Joker20380/family_connect/carrier/controlendpoint"
 	"github.com/Joker20380/family_connect/carrier/restrictedowner"
 	"github.com/Joker20380/family_connect/carrier/wholedevice"
 )
@@ -21,7 +22,7 @@ import (
 const MaxRequest = 8192
 const MaxResponse = 16384
 const MaxDuration = 30 * time.Second
-const apiOrigin = "https://185.251.89.19:8443"
+const apiOrigin = controlendpoint.Origin
 
 var ErrDenied = errors.New("chat service denied")
 var ErrConflict = errors.New("chat registration conflict")

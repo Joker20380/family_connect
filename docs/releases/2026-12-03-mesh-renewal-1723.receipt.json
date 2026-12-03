@@ -1,0 +1,100 @@
+{
+  "active_coordinator": "RU",
+  "authority_expiry_utc": "2027-01-16T22:36:48Z",
+  "autonomous_nl_acceptance": false,
+  "crl": {
+    "expires_at": "2026-12-03 21:23:04+00:00",
+    "sequence": 27501,
+    "sha256": "88554cf3ecb753a022b63f6b6028c1336b48405633ddde340651bc8d357a985a"
+  },
+  "invocation": "8c1e27d086614d30bce3ccca4a220640",
+  "leaf": {
+    "NL1": {
+      "expires_at": "2026-12-03 21:23:04+00:00",
+      "minimum_crl": 27501,
+      "minimum_revision": 1
+    },
+    "NL2": {
+      "expires_at": "2026-12-03 21:23:04+00:00",
+      "minimum_crl": 27501,
+      "minimum_revision": 1
+    }
+  },
+  "load_cycles": 3,
+  "load_observations_sha256": [
+    "229645a9f0e0ac57c98293bdc3f50c77b57ed8922e8e3398f6f1f5dff24ecacb",
+    "3a5f9d0a6660bb9844ba4e8043de9ec0bec97adfc3b5a5ca5af1b694fd6206b1",
+    "6097e506ed070a5eac6e5370c3d3dd486d1ab0364254944374411ed9df44eb5c"
+  ],
+  "next_due_opens_utc": "2026-12-03T19:53:04Z",
+  "next_due_result": "PENDING",
+  "nodes": {
+    "NL1": {
+      "directories_verified": true,
+      "ownership": null,
+      "private_readback_sha256": "00eacfcd80afa6491cc93bd9cd67278ccf1495fc58d4f190c9b05762df770ff7",
+      "terminal": {
+        "manifest_sha256": "e86213087bfc7b96bc6307412d3642265e130a149c00d779ed3d51e6bff2f870",
+        "result": "CLEANED",
+        "timestamp": 1796318630
+      }
+    },
+    "NL2": {
+      "directories_verified": true,
+      "ownership": null,
+      "private_readback_sha256": "3ca862ac54683b5d66dcf6ed658911cc37482f43ad54d52fa718c81708bd146c",
+      "terminal": {
+        "manifest_sha256": "13820651fbc17f90341aaf228d8d339c8f5790e3cb95524e2aedfd12cdde305f",
+        "result": "CLEANED",
+        "timestamp": 1796318632
+      }
+    },
+    "RU": {
+      "directories_verified": true,
+      "ownership": null,
+      "private_readback_sha256": "f882c63b8cb886233a7b7dc3fcb4d2c0049a9a32a8c072d6592526640636b2ab",
+      "terminal": {
+        "manifest_sha256": "8ccb9123b6bfa395b60b913f08d8cd8639dde4fd24462bf2746831fb4ac38ff7",
+        "result": "CLEANED",
+        "timestamp": 1796318627
+      }
+    }
+  },
+  "observed_scope": "fresh production checks through17:27:53UTC; not a future monitoring service",
+  "operation_id": "scheduled-1796318552-83a4b72f9b4ad8b7",
+  "owner": {
+    "active": true,
+    "can_turn_off": false,
+    "grant_expiry_utc": "2026-12-03T20:30:00Z",
+    "invocation": "dd1f3382abb6400ca1b232fa9cf6d5ae",
+    "planned_stop_utc": "2026-12-03T20:29:59Z",
+    "restart": "no",
+    "unit": "fc-mesh-owner-control-continuity-20261203-1450.service"
+  },
+  "production_cutover": false,
+  "schema": "fc-mesh-renewal-observation-v1",
+  "terminal": "COMMITTED",
+  "traffic": [
+    {
+      "at_utc": "2026-12-03T17:26:40+00:00",
+      "binary_sha256": "47996b050529269c9007354adf05c28eb83368727f40006c2149d12b94308e5c",
+      "directory_source": "AUTHENTICATED_HTTPS_READINESS_NATIVE_IMPORT",
+      "dns_pass": 3,
+      "expected_egress": true,
+      "family_authenticated": true,
+      "https_pass": 4,
+      "node": "NL1"
+    },
+    {
+      "at_utc": "2026-12-03T17:27:53+00:00",
+      "binary_sha256": "e113e7e9266419ab4a845a19a5538b4d59a6eed599ad68d071afe65f251afe05",
+      "directory_source": "AUTHENTICATED_HTTPS_READINESS_NATIVE_IMPORT",
+      "dns_pass": 3,
+      "expected_egress": true,
+      "family_authenticated": true,
+      "https_pass": 4,
+      "node": "NL2"
+    }
+  ],
+  "transport": "TEMPORARY_OWNER_FORWARDING"
+}

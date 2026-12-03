@@ -1,11 +1,31 @@
 # Текущее состояние / Current state
 
+**3 December17:43UTC — user access preserved; native candidate qualified; transfer still NOT executed.**
+Real scheduled17:22 invocation8c1e27d0 / operation scheduled-1796318552-83a4b72f9b4ad8b7 is
+COMMITTED and independently CLEANED on RU/NL1/NL2, no owners. Leaf/CRL now21:23:04UTC, floor27501.
+Both native user paths pass fresh authenticated directory/import, Family auth, HTTPS4/4, DNS3/3,
+expected egress at17:26/17:27; three load cycles advance. This renewal still uses RU/OWNER.
+OWNER remains finite until20:30UTC/21:30Brussels, Restart=no; it cannot yet be switched off.
+Next natural due opens19:53:04UTC (eligible poll estimated20:07), not an accepted future result.
+
+Native51f2dddc unifies readiness/normal and protected/direct chat on NL1; delivered-binary TLS,
+proofs, denied/fatal-TLS no-fallback and guarded DIRECT checks pass. Exact fixture15 lifetime tests
+pass after correcting its bypassed overlay boundary; full source-specific CI is pending.
+0a52 Android CI completed SUCCESS; that older APK is not acceptance of these changed native inputs.
+No signed127 or new desktop release is installed/published. ADB has no connected device.
+The executable local HTTP retirement retains all opaque markers and never permits activation.
+Whole writer-cohort/manual-entrypoint and late remote-register fencing is still unqualified: one NEXT
+is to close that boundary and perform a consistent full-state handoff, with signed client delivery
+as a cutover prerequisite. Authoritative databases/signer remain only on RU. Main/support75 unchanged.
+
 **3 December17:26UTC — catalog dispatch regression corrected; no production cutover.**
 6dd phase0 failover144425999921 fails four HTTP tests because the new physical-placement guard also
 restricted catalog-selected remote targets to the three current IPs. The successor preserves strict
 SSH host pins and validates canonical catalog IPv4 separately from the explicitly bound local role.
-Docker/Python3.13.15 with nginx:92 PASS/1 skip; local affected selection93 PASS/1 skip. Exact HTTP
+Docker/Python3.13.15:92 PASS/1 skip; local affected selection93 PASS/1 skip. Exact HTTP
 archive99bf48a2 is built/import-checked, not installed. Original CI failure and its artifact remain.
+The skipped nginx case was subsequently exercised explicitly as UID1000:2 PASS/0 skip. The initial
+root fixture failed on snapshot permissions, not registration; no production permission was changed.
 This is unrelated to the accepted recorder correction:0a52 phase0 completed SUCCESS.
 The17:22 scheduled invocation reports COMMITTED; independent archives and native traffic are being
 checked before acceptance. Full writer/remote-effect retirement remains the one transfer NEXT.

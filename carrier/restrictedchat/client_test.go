@@ -169,7 +169,7 @@ func TestHTTPStatusRedirectAndProofBytesPreserved(test *testing.T) {
 			var received atomic.Int64
 			server := httptest.NewTLSServer(http.HandlerFunc(func(response http.ResponseWriter, request *http.Request) {
 				raw, err := io.ReadAll(request.Body)
-				if err != nil || !bytes.Equal(raw, body) || request.Method != "POST" || request.URL.Path != "/friends/chat/register" || request.Host != "185.251.89.19:8443" || request.Header.Get("Content-Type") != "application/json" {
+				if err != nil || !bytes.Equal(raw, body) || request.Method != "POST" || request.URL.Path != "/friends/chat/register" || request.Host != "185.10.158.212:8443" || request.Header.Get("Content-Type") != "application/json" {
 					test.Error("request contract changed")
 				}
 				received.Add(1)

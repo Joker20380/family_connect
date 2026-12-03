@@ -6,6 +6,21 @@ operation is needed. Support75, full HA/application qualification, console/fleet
 are outside this task. The [operational report](../releases/2026-12-03-mesh-nl-control-migration.md)
 records actual effects; this manifest is not permission to skip its remaining acceptance gates.
 
+17:43 refinement: all delivered fc-mesh readiness/normal/protected-chat/DIRECT paths now share the
+build-bound NL1 origin. Candidate51f2dddc has an independent complete native closure and actual-package
+acceptance, not a rewritten106 reference.0a52 Android CI is SUCCESS only for its own earlier inputs;
+the new native change needs successor CI/signature. Public126 and desktop versions are unchanged.
+Before a user-visible outage, finish signed compatible deliveries and agree their installation order;
+there is no verified RU frontend backend path. Current ADB list is empty; device upgrade cannot be claimed.
+
+Fresh remote receiver inventory17:29 confirms both NL forced registration commands execute
+`/usr/bin/python3 /opt/apps/family_connect/friends-awg/awg-gateway.py register` with source69f32dbf
+and paid archivef7571bd4. RU local registration source9023d2c3/archive125c796a differs. Current process
+samples contain paid-watch/AWG run, not register; **this is not a durable retirement proof**. An accepted
+SSH command can still start later. Bind those receivers/source generations and settle/fence admitted
+work before full-state capture. Preserve paid-watch and RU-local deny enforcement; do not stop them
+merely because their command names share the gateway path. No receiver grants or code changed here.
+
 16:46 refinement: `scripts/mesh_http_retirement.py` is an executable **local-unit-only** component,
 not the relocation controller. It binds the installed58c5 archive, exact disk/loaded unit, process and
 invocation; records a persistent unit-start fence before one stop intent; bounds observation and keeps

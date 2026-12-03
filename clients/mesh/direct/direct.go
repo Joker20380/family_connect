@@ -17,11 +17,12 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/Joker20380/family_connect/carrier/controlendpoint"
 	"github.com/Joker20380/family_connect/carrier/underlay"
 	"github.com/Joker20380/family_connect/desktopbridge/worker"
 )
 
-const Origin = "https://185.251.89.19:8443"
+const Origin = controlendpoint.Origin
 
 type Command struct {
 	Action string `json:"action"`
@@ -84,7 +85,7 @@ func Request(ctx context.Context, command Command, dial func(context.Context, st
 	if ctx.Err() != nil {
 		return Reply{Code: failure(ctx, ctx.Err())}
 	}
-	connection, err := dial(ctx, "tcp4", "185.251.89.19:8443")
+	connection, err := dial(ctx, "tcp4", controlendpoint.Address)
 	if err != nil {
 		return Reply{Code: failure(ctx, err)}
 	}
@@ -92,7 +93,7 @@ func Request(ctx context.Context, command Command, dial func(context.Context, st
 	var dialed atomic.Bool
 	transport := &http.Transport{TLSClientConfig: trust, DisableKeepAlives: true, DisableCompression: true,
 		MaxResponseHeaderBytes: 16384, DialContext: func(ctx context.Context, network, address string) (net.Conn, error) {
-			if address != "185.251.89.19:8443" || !dialed.CompareAndSwap(false, true) {
+			if address != controlendpoint.Address || !dialed.CompareAndSwap(false, true) {
 				return nil, underlay.ErrDenied
 			}
 			return connection, nil

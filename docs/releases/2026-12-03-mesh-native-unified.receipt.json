@@ -1,0 +1,66 @@
+{
+  "evidence": {
+    "catalog-dispatch-nginx-unprivileged.log": "95a61341422ba246be4cbea92d9392abced9c955b7860d2794d1e8ffa23e0f43",
+    "native-chat-lifetime-stage.log": "3452de3338b1f33c7a1f5e05148c2802ada7e83393d1d783e75ef0897a827ce6",
+    "native-unified-blackbox.log": "7959103db2d130f5978abf32d32845b15dd7e39f17b434a20c2e15f130dc1064",
+    "native-unified-direct-v5.log": "64fe6af950bcb8896244c6c8fca5bc142bc341cb98594f2963e7e0a999f6b832",
+    "native-unified-lifetime.log": "431a8d916979893050aa97bff74b890686cf6c77f12efb7105d660b691bf94ae",
+    "native-unified-successor-build.log": "ae43a0e0c47f883b6c531fa8d8be5b81b548fabadf3ab4a98daf13f8a994668b"
+  },
+  "package": {
+    "arch": "amd64",
+    "build_tags": [],
+    "chat_integration": {
+      "desktop_api_mailbox_ipc": "linux-existing-exit-host-source",
+      "private_worker_ipc": "inherited-unix-stream-v1",
+      "process_ownership": "linux-flock-drain-source",
+      "protected_underlying_direct": "linux-fixed-chat-host-source",
+      "service_only_host": "linux-demand-host-source-partial",
+      "vpn_ownership": "integrated"
+    },
+    "chat_reference_manifest": "9e89de27fd970ad387a7841dace204c9d55748cc60b36e652d489a2a366de6d5",
+    "control_candidate_closure_sha256": "27fe4da87da163fda4f020838c67772c8e27d4289353e34aadb081d350a2ec52",
+    "control_origin": "https://185.10.158.212:8443",
+    "files": {
+      "fc-mesh": {
+        "sha256": "51f2dddccc75df0f52793a1dbd5b0f86482b871a02ef75af6ec76ea9c696b132",
+        "size": 29163959
+      }
+    },
+    "go": "go version go1.26.1 linux/amd64",
+    "installed": false,
+    "local_packet_ipc_tests": "PASS",
+    "os": "linux",
+    "publicly_distributed": false,
+    "reference": "nl-control-native-candidate-v1",
+    "runtime_acceptance": "NOT_RUN",
+    "schema": 1,
+    "source_digest": "631aae79bb26938ae4409d4ac4828a5285d5da664656d6adc6a1f8b29d8d9634",
+    "xray_patch_sha256": "eaeb30fd1e2aa52272d7f3a2a06bcad7b983ca9866a87fbd0a614eede6048872",
+    "xray_revision": "d2758a023cd7f4174a5a5fa4ff66e487d4342ba0"
+  },
+  "prior_native_ci": {
+    "job": 144425999331,
+    "mechanism": "fixture intercepted openDirectory; provisioned acquisition calls openDirectoryWithTransport",
+    "reproduced": true,
+    "result": "FAILURE",
+    "run": 47154865681,
+    "source": "6dd00b5e72109c52b854330a821a487b72c53a4f",
+    "source_changed_before_retry": true,
+    "stage": "service-only lifetime"
+  },
+  "production_installed": false,
+  "publicly_distributed": false,
+  "qualification": {
+    "materials_and_normal_delivered_binary": "PASS",
+    "protected_direct_delivered_binary": "PASS",
+    "python_scoped_tests": 46,
+    "real_constructor_tls_proof_redirect_and_no_replay": "PASS",
+    "root_fixture_note": "fixture-only carrier overlay; FamilyTLS/mux/proofs real; not external VPN acceptance",
+    "service_only_authenticated_lifetime_tests": 15
+  },
+  "schema": "fc-nl-native-control-qualification-v2",
+  "signed_release": false,
+  "source_parent": "c0df73b3dd472f42536b4e2650d4234d61f324fa",
+  "successor_ci": "PENDING"
+}

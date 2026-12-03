@@ -32,6 +32,7 @@ from mesh_ownership import OwnershipError
 import mesh_service
 from provisioning.chat_bridge import ChatBridge
 from provisioning import chat_bridge_protocol as wire
+from provisioning.control_endpoint import HOST
 from control.friends.access import Rejected
 from control.friends.chat import ChatAccess
 from control.friends.restricted import utc
@@ -136,7 +137,7 @@ def authenticated(tmp_path, monkeypatch, request):
     certificate = (x509.CertificateBuilder().subject_name(subject).issuer_name(subject).public_key(key.public_key())
                    .serial_number(1).not_valid_before(utc(now - 60)).not_valid_after(utc(now + 3600))
                    .add_extension(x509.BasicConstraints(ca=True, path_length=None), True)
-                   .add_extension(x509.SubjectAlternativeName([x509.IPAddress(ipaddress.ip_address('185.251.89.19'))]), False)
+                   .add_extension(x509.SubjectAlternativeName([x509.IPAddress(ipaddress.ip_address(HOST))]), False)
                    .sign(key, hashes.SHA256()))
     cert_path, key_path = tmp_path / 'api.pem', tmp_path / 'api.key'
     cert_path.write_bytes(certificate.public_bytes(Encoding.PEM))

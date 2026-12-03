@@ -53,7 +53,7 @@ func TestFixedHTTPBoundsTerminalAndNoReplay(test *testing.T) {
 			roots.AddCert(server.Certificate())
 			dial := func(ctx context.Context, network, address string) (net.Conn, error) {
 				dials.Add(1)
-				if address != "185.251.89.19:8443" {
+				if address != "185.10.158.212:8443" {
 					test.Fatal("untrusted destination")
 				}
 				connection, err := (&net.Dialer{}).DialContext(ctx, network, server.Listener.Addr().String())

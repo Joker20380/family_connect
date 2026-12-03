@@ -5,6 +5,56 @@ existing NL, not a new VPS or another unchanged RU↔NL network experiment. Star
 `5b16033347c30568821ac200dc1adc6d3cf0f5f5`; main and support75 remain untouched.
 [Migration/state/writer manifest](../operators/mesh-control-nl-migration.md).
 
+##17:43 exact native successor and preserved production availability
+
+[Renewal receipt](2026-12-03-mesh-renewal-1723.receipt.json) links invocation
+`8c1e27d086614d30bce3ccca4a220640` to real scheduled operation
+`scheduled-1796318552-83a4b72f9b4ad8b7`: COMMITTED, CLEANED all3, no owners. CRL/leaf expiry is
+21:23:04UTC, floor27501; authority remains16January22:36:48UTC. Native user tests pass NL1 at17:26:40
+and NL2 at17:27:53UTC, each fresh HTTPS directory/import, Family auth, HTTPS4/4, DNS3/3 and expected
+egress. Three independently fetched load samples advance. This is RU/OWNER acceptance, **not NL1
+cutover or127 issuance**. Historical HTTPS/EOF failures remain unexplained separate observations.
+OWNER unit is active, Restart=no, planned stop20:29:59UTC, grants20:30UTC; no extension/restart/hold
+was introduced. Loss of forwarding needs guarded repair. Next due opens19:53:04UTC and is PENDING;
+estimated first eligible poll20:07. No persistent watcher or future continuity guarantee is installed.
+
+[Native successor receipt](2026-12-03-mesh-native-unified.receipt.json) binds binary
+`51f2dddccc75df0f52793a1dbd5b0f86482b871a02ef75af6ec76ea9c696b132` and full source inventory
+`631aae79bb26938ae4409d4ac4828a5285d5da664656d6adc6a1f8b29d8d9634`.
+One carrier constant now supplies readiness/normal, restricted chat HTTP and desktop protected DIRECT
+address/origin. Actual constructor/proof/TLS/redirect/no-replay checks and all worker race tests pass.
+Delivered binary materials/normal stdio reaches only the NL1-addressed synthetic TLS peer. Actual
+root-owned packaged DIRECT passes real proof exchange, guarded underlay/mailbox, identity reopen,
+revocation and fatal-TLS no fallback in a disposable namespace. Neither test sends production messages.
+The fixed native lifetime fixture passes15 tests on the exact successor build, plus46 scoped Python checks.
+
+6dd native bridge47154865681/job144425999331 failed15 lifetime tests. Reproduction observes native
+materials READY/VALIDATED_CACHE and lease events, but no fixture transport-open event; requests expire.
+`OpenProvisioned` now calls `openDirectoryWithTransport`, bypassing the fixture's old `openDirectory`
+hook. The fixture now replaces the common boundary, still using real FamilyTLS/mux/refcount behavior;
+no production networking, resource guard or deadline is weakened. Initial fixture interruption and
+container setup refusals remain private evidence; the corrected run completes15/15 in119.40s.
+The existing source build/source-package failures are retained, not relabeled as network outages.
+
+Correction to17:26 wording: the92/1 Docker run skipped nginx because FC_TEST_NGINX was absent.
+Explicit root nginx fixtures fail to read a private pytest snapshot (permission denied); UID1000
+with the real nginx executable passes both selection cases2/2, matching unprivileged CI execution.
+No product service/permissions changed. Current feature CI must still accept the precise successor.
+
+Already running Android0a52 run47149420852/job144406559499 completed SUCCESS17:18UTC, including
+Android15/8.1/9/12 runtime gates and unsigned ARM64 release payload verification. Artifact15753613035
+is57,494,599bytes, published CI digest09596bc13f7e28915d08d5594181b01946151249c4fcf0a08b75905570497ca8.
+It is **not selected for signing** after the new native change. No duplicate manual workflow was started.
+New client CI is required; release signing still needs the operator-selected existing vault/local unlock.
+ADB reports no devices. No127 installation/publication or desktop version replacement occurred.
+
+Remaining transfer boundary: local HTTP retirement is executable/qualified but its terminal result
+explicitly refuses activation. Complete manual/boot writer fencing and late register receiver closure
+are still absent, so no consistent final27-table/related-store transfer or production cutover was tried.
+Receiver readbacks pin NL source69f32dbf/paid archivef7571bd4, distinct RU source9023d2c3/archive125c796a;
+an empty instantaneous register-process census does not close late authenticated SSH work. Paid-watch
+and RU-local deny enforcement remain running. No secondary authoritative database or signer was created.
+
 ##17:26 catalog dispatch correction — successor, not a replayed CI job
 
 6dd00b5e phase0 run47154865834/job144425999921 reports4 failed,10682 passed,1063 skipped,

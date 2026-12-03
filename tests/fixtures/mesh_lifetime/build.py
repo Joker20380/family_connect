@@ -26,9 +26,9 @@ def build(go, output, xray_source):
                    env=dict(os.environ, GIT_CEILING_DIRECTORIES=str(output)))
     source = ROOT / 'carrier/wholedevice/session.go'
     text = source.read_text().replace('import (', 'import (\n "os"\n "net/netip"', 1)
-    signature = 'func openDirectory(ctx context.Context, raw []byte, directory bootstrap.Directory, network *underlay.Network, event func(string)) (*Session, error) {'
+    signature = 'func openDirectoryWithTransport(ctx context.Context, raw []byte, directory bootstrap.Directory, network *underlay.Network, event func(string), transport *PacketTransport) (*Session, error) {'
     assert text.count(signature) == 1
-    text = text.replace(signature, signature + '\n return l021Open(ctx, raw)\n}\n\n' + signature.replace('openDirectory(', 'unusedProductionDirectory('))
+    text = text.replace(signature, signature + '\n return l021Open(ctx, raw)\n}\n\n' + signature.replace('openDirectoryWithTransport(', 'unusedProductionDirectory('))
     replacement = output / 'session.go'
     replacement.write_text(text + '\n' + Path(__file__).with_name('session.go.txt').read_text())
     overlay = output / 'overlay.json'

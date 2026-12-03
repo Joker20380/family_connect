@@ -12,11 +12,12 @@ import (
 	"net/url"
 	"sync"
 
+	"github.com/Joker20380/family_connect/carrier/controlendpoint"
 	"github.com/Joker20380/family_connect/carrier/underlay"
 	"github.com/Joker20380/family_connect/carrier/wholedevice"
 )
 
-const readinessOrigin = "https://185.10.158.212:8443"
+const readinessOrigin = controlendpoint.Origin
 
 type ReadinessHTTPS struct {
 	client *http.Client

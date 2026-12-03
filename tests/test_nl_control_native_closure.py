@@ -8,6 +8,8 @@ from scripts import build_desktop_mesh as build
 def test_current_candidate_has_exact_native_closure():
     manifest = build.verify_control_candidate()
     for path in ('carrier/desktopmesh/readiness_http.go', 'carrier/desktopmesh/normal_http.go',
+                 'carrier/controlendpoint/origin.go', 'carrier/restrictedchat/client.go',
+                 'clients/mesh/direct/direct.go',
                  'carrier/desktopmesh/control_origin_test.go', 'clients/mesh/materials/prepare.go',
                  'clients/mesh/normal/normal.go'):
         assert manifest['sources'][path]

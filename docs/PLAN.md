@@ -2,9 +2,18 @@
 
 ## Current engineering priority / Текущий critical path
 
+17:43 current operational boundary: real RU/OWNER scheduled17:22 renewal COMMITTED/CLEANED all3;
+leaf/CRL21:23:04UTC, floor27501, no owners, both full user paths PASS17:26/17:27. OWNER20:30UTC
+absolute expiry remains, Restart=no; next due opens19:53:04UTC, eligible poll estimated20:07 PENDING.
+Native51f2dddc closes readiness/normal/protected-chat/DIRECT origin mismatch and passes delivered-byte
+checks plus15 exact-source service lifetime tests. Successor CI and signed client rollout remain gates.
+**One NEXT:** persistent full old-writer cohort and admitted remote-register fencing, then consistent
+whole27-table/related-store/uncertainty transfer. Local-unit retirement alone must not activate NL1.
+No production writer transfer or old API shutdown while126/desktop compatibility remains unresolved.
+
 17:26 scope update: catalog-target/physical-placement validation separated after four exact6dd CI
-HTTP failures. Successor99bf48a2 passes92 Docker/Python3.13.15 checks (1 skip), including the nginx
-selection path; no production replacement. Native chat endpoint consistency is under qualification.
+HTTP failures. Successor99bf48a2 passes92 Docker/Python3.13.15 checks (1 skip); the separate explicit
+UID1000 nginx selection check passes2/2. No production replacement. Native chat endpoint is qualified.
 Full writer-cohort/admitted-remote-effect fencing remains the transfer gate, not another HA campaign.
 
 **17:07UTC placement:** candidate8dc28681 fixes chat HTTP/timer registry roots and explicit notices

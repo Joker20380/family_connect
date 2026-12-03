@@ -20,6 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / 'clients/linux'), str(ROOT / 'clients/desktop'),
                 str(ROOT / 'clients/desktop/tests')]
+from provisioning.control_endpoint import HOST
 
 
 def peer(directory):
@@ -50,7 +51,7 @@ def peer(directory):
             self.send_header('Content-Length', str(len(raw)))
             self.end_headers()
             self.wfile.write(raw)
-    server = ThreadingHTTPServer(('185.251.89.19', 8443), Handler)
+    server = ThreadingHTTPServer((HOST, 8443), Handler)
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.load_cert_chain(directory / 'cert.pem', directory / 'key.pem')
     def service_actions():
@@ -111,7 +112,7 @@ def run(worker, host_netns):
         for interface in ('all', 'default', 'eth0'):
             Path('/proc/sys/net/ipv4/conf/' + interface + '/rp_filter').write_text('0')
         command('-n', 'fc-l01-peer', 'addr', 'add', '192.0.2.1/24', 'dev', 'peer0')
-        command('-n', 'fc-l01-peer', 'addr', 'add', '185.251.89.19/32', 'dev', 'peer0')
+        command('-n', 'fc-l01-peer', 'addr', 'add', HOST + '/32', 'dev', 'peer0')
         command('-n', 'fc-l01-peer', 'link', 'set', 'peer0', 'up')
         command('route', 'add', 'default', 'via', '192.0.2.1', 'dev', 'eth0')
         directory = Path(cleanup.enter_context(tempfile.TemporaryDirectory(prefix='fc-chat-kernel-')))
@@ -121,7 +122,7 @@ def run(worker, host_netns):
         key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
         name = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, 'disposable chat peer')])
         now = datetime.now(timezone.utc)
-        cert = x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key()).serial_number(1).not_valid_before(now-timedelta(minutes=1)).not_valid_after(now+timedelta(minutes=10)).add_extension(x509.SubjectAlternativeName([x509.IPAddress(ipaddress.ip_address('185.251.89.19'))]), critical=False).add_extension(x509.BasicConstraints(ca=True, path_length=None), critical=True).sign(key, hashes.SHA256())
+        cert = x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key()).serial_number(1).not_valid_before(now-timedelta(minutes=1)).not_valid_after(now+timedelta(minutes=10)).add_extension(x509.SubjectAlternativeName([x509.IPAddress(ipaddress.ip_address(HOST))]), critical=False).add_extension(x509.BasicConstraints(ca=True, path_length=None), critical=True).sign(key, hashes.SHA256())
         (directory / 'cert.pem').write_bytes(cert.public_bytes(serialization.Encoding.PEM))
         (directory / 'key.pem').write_bytes(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
         os.environ['SSL_CERT_FILE'] = str(directory / 'cert.pem')
@@ -160,9 +161,9 @@ def run(worker, host_netns):
             if guarded:
                 for arguments in mesh_network.guard_commands('add'):
                     command(*arguments[1:])
-                route = json.loads(command('-j', '-4', 'route', 'get', '185.251.89.19', 'mark', str(mesh_network.MARK)))
+                route = json.loads(command('-j', '-4', 'route', 'get', HOST, 'mark', str(mesh_network.MARK)))
                 assert route[0]['dev'] == 'eth0'
-                assert subprocess.run(['ip', '-4', 'route', 'get', '185.251.89.19'], capture_output=True).returncode != 0
+                assert subprocess.run(['ip', '-4', 'route', 'get', HOST], capture_output=True).returncode != 0
             owner.node = None
             owner.next_enrollment = 0
             owner.tick(online=True, visible=True)
