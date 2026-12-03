@@ -2,6 +2,31 @@
 
 ## Current engineering priority / Текущий critical path
 
+**3 December12:39UTC — existing RU management delivery; provider observation/access required.**
+Fresh material/archives confirm real11:52 scheduled operation COMMITTED/CLEANED all3, floor27499,
+leaf/CRL15:52:40UTC, no unresolved owners.12:37 scheduled invocation is separately NOOP, not renewal.
+Directories validate/sync, gateway/HTTP services run and two new load samples advance; this is not a
+fresh full native traffic acceptance. Preserve NL1 HTTPS failures and NL2 unexpected EOF independently.
+**Single NEXT:** arrange authenticated hosting-network inspection/repair for the already measured
+RU guest-egress→NL guest-ingress loss, or a genuinely assigned alternate route. The bounded supplied
+access inventory yields guest SSH only, not a provider panel/API credential/session. Use the
+[unsent exact operator handoff](releases/2026-12-02-mesh-transport-boundary.md#hosting-access-handoff--3december1244utc):
+the actual authorized account/server scope and secure access reference, or provider NOC/vNIC/vSwitch
+observations, are the missing input. No guessed provider endpoint, unchanged-path retry or tunnel.
+Completion after changed delivery: bounded bidirectional/loss-recovery measurement; standard isolated
+management tunnel with independent credentials, endpoint pins/forced commands and no RPC replay;
+all3 real UID/sandbox/deadline consumers; guarded transition; OWNER-off directory/load, real natural
+COMMITTED/CLEANED due/no owners, and both full native tests. RU retains authority/coordinator/keys/state.
+Keep OWNER live: stop16:44:59UTC, route/owned grants16:45UTC, Restart=no, no automatic reconnect or
+extension. Next due opens14:22:40UTC, expected eligible poll14:37UTC; check it and secure explicit
+bounded continuity before permission expiry if the provider gate remains blocked. No watcher installed
+by this checkpoint. Original timer/resource/mapping policies unchanged and no own holds.
+[Current report/receipt](releases/2026-12-03-mesh-hosting-access.md). The existing service-relay contract
+is fallback only. Phase0 47105015536/5f8960fd still in progress at12:43UTC;47094742227/6aae8014 SUCCESS
+reused only for unchanged runtime/test/CI inputs. Main/support75 and queued HA/application are untouched.
+
+### Prior12:12UTC UDP checkpoint — superseded operational summary, retained delivery evidence
+
 **3 December12:12UTC — existing RU autonomous management path; one-way UDP is the current blocker.**
 Natural11:52 invocation `432b608cdc074570aeb2790a10d530cb` maps to
 `scheduled-1796298731-99c7f354ed37cb1b`, COMMITTED/CLEANED all3, floor27499, leaf/CRL15:52:40UTC,

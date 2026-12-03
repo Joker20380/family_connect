@@ -1,5 +1,33 @@
 # Текущее состояние / Current state
 
+**3 December12:39UTC readback — maintenance is live through OWNER; hosting-network access is the blocker.**
+Fresh strict-pinned reads12:37–12:39 confirm the same real11:52 renewal
+`scheduled-1796298731-99c7f354ed37cb1b`, COMMITTED/CLEANED all3, floor27499, no current ownership,
+leaf/CRL **15:52:40UTC**, unchanged authority16January22:36:48UTC.12:37 invocation
+`8b5ce44891354319a39816c99733537f` ends successfully **NOOP**, not a new renewal/operation.
+Directories validate and automatic sync succeeds; both gateways/HTTP readers remain running.
+Two new HTTP200 load samples advance for both NL; last ages11s/7s at12:39:20UTC.
+No new full native test: prior NL1 HTTPS failures and NL2 EOF remain separate unresolved evidence.
+All3 consumer bindings and load socket mounts verify; original timers/resources remain, no own holds.
+OWNER remains active, Restart=no, **planned stop16:44:59UTC / configs and grants16:45UTC (17:45Brussels)**.
+No lease extension or new reconnect process. Transport loss needs explicit guarded repair; an enabled
+laptop is not a guarantee of forwarding. Next due opens14:22:40UTC, estimated eligible poll14:37UTC,
+still PENDING. Inspect that result and arrange bounded continuity before16:45 if delivery remains blocked;
+this checkpoint does not install a future watcher or guarantee service beyond the finite permission.
+**One NEXT:** obtain provider-side observation/repair of the measured existing RU→NL boundary, using
+the [ready unsent request](releases/2026-12-02-mesh-transport-boundary.md#hosting-access-handoff--3december1244utc).
+Available supplied inputs establish guest SSH, not an authenticated provider panel/API account or
+network ACL/vNIC/vSwitch access. Local console credentials are not hosting credentials. No provider
+configuration was read/changed, no new unchanged-path probes or tunnel installation, no message sent.
+An actual authorized panel/API access reference plus server/account scope, or the hosting network/NOC
+with paired observation points, is needed. A separate service relay remains fallback, not mandatory.
+Then the unchanged tunnel/all3-consumer/OWNER-off natural-due/native-traffic gates apply.
+[Fresh report/immutable receipt](releases/2026-12-03-mesh-hosting-access.md). Phase0 on5f8960fd
+**47105015536 in progress** at12:43UTC; accepted47094742227/6aae8014 remains reusable for unchanged
+runtime/test/CI inputs. Main, support75, historical failures and queued HA/application remain unchanged.
+
+### Prior12:12UTC UDP checkpoint — historical; measured network boundary retained
+
 **3 December12:12UTC — existing RU remains the target; UDP return-path gate refused.**
 Fresh natural11:52 invocation `432b608cdc074570aeb2790a10d530cb` produced
 `scheduled-1796298731-99c7f354ed37cb1b`: COMMITTED11:53:22UTC, independently CLEANED on RU/NL1/NL2,

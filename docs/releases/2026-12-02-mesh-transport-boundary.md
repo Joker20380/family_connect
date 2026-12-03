@@ -5,7 +5,48 @@ Current addendum: existing RU remains the primary maintenance host. The new
 [exact reverse establishment/reconnect diagnostics](#reverse-establishment-and-reconnect-addendum)
 are ready for an operator; the [server relay contract](../operators/mesh-service-relay-contract.md)
 is a fallback only. No request has been sent. Current material/user-path details are in the
-[3December report](2026-12-03-mesh-ru-management-udp.md). The18:26 record below is historical.
+[3December12:39 readback](2026-12-03-mesh-hosting-access.md). The18:26 record below is historical.
+
+## Hosting access handoff — 3December12:44UTC
+
+**Ready to send, NOT sent.** No new delivery experiment or provider mutation in this iteration.
+The bounded check of supplied access found strict-pinned guest SSH and Family Connect application
+credentials, **not an authenticated hosting panel/API account, session or network-control endpoint**.
+This does not prove that the owner lacks such an account. The signed NL2 enrollment names
+`trainhosting/amsterdam`; it does not establish current panel access or independently identify the
+NL1/RU retail accounts. RIPE allocation labels do not identify a responsible operator or failing hop.
+Do not pass local Family Connect console credentials to a provider or guess panel/API addresses.
+
+**Текст обращения оператору сети хостинга:**
+
+> Просим локализовать потерю UDP между принадлежащими нам VPS:
+> RU185.251.89.19:51871 ↔ NL1 185.10.158.212:51871 и NL2 185.10.158.196:51871.
+> Окно: 2026-12-03 12:06:05.288564–12:06:43.346336 UTC.
+> От каждого NL все8 запросов получены RU. На RU guest egress записаны8 исходных
+> пакетов и8 соответствующих ответов каждому NL; на обоих NL guest ingress —0 этих пакетов.
+> Пакеты141 байт, сопоставлены по nonce/sequence и payload hashes; capture drops отсутствуют.
+> Нужна проверка provider firewall/security groups/ACL и flow/drop events для точных peers,
+> а также прохождения на RU vNIC/vSwitch egress и NL vNIC/vSwitch ingress/межоператорском пути.
+> Просим указать конкретный drop point/rule либо согласовать окно с этими дополнительными
+> точками наблюдения. При наличии действительно назначенного альтернативного адреса/маршрута
+> просим сообщить его binding. Общую защиту/default routes/VPN-профили менять не требуется.
+> Парные PCAP и filter prestate сохранены; готовы предоставить относящийся к окну материал
+> по согласованному защищённому каналу. Причина и ответственный участок пока не установлены.
+
+Required next actor: **hosting network/NOC for the actual RU and NL accounts**, with access beyond
+guest root/console to the pertinent ACL and vNIC/vSwitch observation. NL2's supplied enrollment names
+TrainHosting; owner must identify/authorize the actual account scopes for the other hosts rather than
+infer them from IP allocation. Alternatively supply the already authorized **actual panel/API URL,
+account/project/server IDs and secure access reference**; never post passwords/tokens in the ticket.
+An ordinary guest SSH/VNC login alone is not the missing upstream access.
+
+No identical probe until a concrete configuration/route change or an operator-coordinated window
+adds observation. UDP51871 diagnostic listeners/rules are already removed; coordinate any new bounded
+guest setup with prestate/cleanup rather than expecting a permanent listener. There is no basis yet
+for a specific safe provider-rule edit, a WireGuard installation, or attribution of historical failure.
+The original paired evidence immediately below remains unchanged. Current OWNER permission ends
+16:45UTC; forwarding stops16:44:59UTC and has Restart=no. Preserve it until replacement acceptance;
+provider escalation by itself does not extend that permission or install automatic recovery.
 
 ## Existing RU UDP addendum — 3December12:06UTC
 

@@ -1,0 +1,571 @@
+{
+  "schema": 1,
+  "checkpoint": "2026-12-03-mesh-hosting-access",
+  "source_head": "5f8960fdf5f030aaf4babe9195df454ed20da25e",
+  "result": "PROVIDER_NETWORK_ACCESS_REQUIRED_OWNER_DEPENDENCY_REMAINS",
+  "production_mutations": [],
+  "new_transport_probes": [],
+  "provider_message_sent": false,
+  "prior_network_receipt": {
+    "path": "docs/releases/2026-12-03-mesh-ru-management-udp.receipt.json",
+    "sha256": "6eb1bfcf6995d4549542be8f0e900009a8a2fe9874f180f751b17dc6c12c9d9f"
+  },
+  "latest_real_renewal": {
+    "invocation": "432b608cdc074570aeb2790a10d530cb",
+    "invocation_binding_source": "docs/releases/2026-12-03-mesh-ru-management-udp.receipt.json",
+    "operation": "scheduled-1796298731-99c7f354ed37cb1b",
+    "state": "COMMITTED",
+    "commit_decided": true,
+    "committed_at": "2026-12-03T11:53:22+00:00",
+    "transport": "OWNER",
+    "replayed": false
+  },
+  "nodes": {
+    "RU": {
+      "observed_at": "2026-12-03T12:37:05.459832+00:00",
+      "ownership": null,
+      "current_state_files": [
+        "completed.json",
+        "operation.lock"
+      ],
+      "terminal_archive": {
+        "manifest_sha256": "666789e7a715e2374818e2b50627de2c2317f94b0fa3aae50afbb302b939ddaa",
+        "verified": true,
+        "member_count": 9,
+        "ledger": {
+          "manifest_sha256": "666789e7a715e2374818e2b50627de2c2317f94b0fa3aae50afbb302b939ddaa",
+          "result": "CLEANED",
+          "timestamp": 1796298797
+        },
+        "start_intents": [
+          "start-intent-0.json"
+        ]
+      },
+      "crl": {
+        "sequence": 27499,
+        "expires_at": "2026-12-03 15:52:40+00:00",
+        "sha256": "e0a17a9c039bdb72eb197ec4efae86b001e02512f71fd3fdcd2de28b070b581a"
+      },
+      "leaf": null,
+      "authority": {
+        "authority": {
+          "signature_verified": true,
+          "authority_sha256": "39919c91656e1b760088419de8cd2818ac1fad085ffedf8475f947d6a30f3922",
+          "issued_at": 1792363008,
+          "expires_at": 1800139008,
+          "minimum_revision": 1,
+          "issuer_expiry": "2027-01-16 22:36:48+00:00"
+        },
+        "secondary_authority": {
+          "signature_verified": true,
+          "authority_sha256": "63f6ac9b425d3646f0c636e0fda5be77feacf3d3b4107235a03e509329e048c6",
+          "issued_at": 1793731277,
+          "expires_at": 1800139008,
+          "minimum_revision": 1,
+          "issuer_expiry": "2027-01-16 22:36:48+00:00"
+        }
+      },
+      "directories": {
+        "NL": {
+          "path": "/opt/apps/family_connect/friends-restricted/directory.json",
+          "bytes": 292,
+          "sha256": "fd1d2001e5a5f9a963e4b9c72928f9f0fc70be7fa3a5c720730887188bd55f82",
+          "uid": 0,
+          "gid": 0,
+          "mode": "0o600",
+          "issued_at": "2026-12-03T11:53:12.309989069Z",
+          "expires_at": "2026-12-03T15:53:09.770100551Z",
+          "current_validation": "PASS"
+        },
+        "NL2": {
+          "path": "/opt/apps/family_connect/friends-restricted/gateways/nl-amsterdam-2/directory.json",
+          "bytes": 292,
+          "sha256": "45820163ecbf8430dc7d989091792a4f6fcf305f02e2f1f1bcf8bcaae41ca9a4",
+          "uid": 0,
+          "gid": 0,
+          "mode": "0o600",
+          "issued_at": "2026-12-03T11:53:14.216980464Z",
+          "expires_at": "2026-12-03T15:53:12.043477205Z",
+          "current_validation": "PASS"
+        }
+      },
+      "services": {
+        "family-connect-friends-http-candidate.service": {
+          "ActiveState": "active",
+          "SubState": "running",
+          "InvocationID": "1ab1bd20fd6f43019a9473a386bcae18",
+          "MainPID": "4059302",
+          "Result": "success",
+          "NRestarts": "0"
+        },
+        "family-connect-restricted-sync.timer": {
+          "ActiveState": "inactive",
+          "SubState": "dead",
+          "InvocationID": "",
+          "Result": "success"
+        },
+        "family-connect-restricted-sync.service": {
+          "ActiveState": "inactive",
+          "SubState": "dead",
+          "InvocationID": "",
+          "MainPID": "0",
+          "Result": "success",
+          "NRestarts": "0"
+        },
+        "family-connect-restricted-directory-sync.timer": {
+          "ActiveState": "active",
+          "SubState": "waiting",
+          "InvocationID": "2753b96785464f6e8e206dde6846f3ee",
+          "Result": "success"
+        },
+        "family-connect-restricted-directory-sync.service": {
+          "ActiveState": "inactive",
+          "SubState": "dead",
+          "InvocationID": "89615dec2f524514856cfb2ca00c8ab5",
+          "MainPID": "0",
+          "Result": "success",
+          "NRestarts": "0"
+        }
+      }
+    },
+    "NL1": {
+      "observed_at": "2026-12-03T12:37:07.125851+00:00",
+      "ownership": null,
+      "current_state_files": [
+        "completed.json",
+        "operation.lock"
+      ],
+      "terminal_archive": {
+        "manifest_sha256": "a78ad286209adf9fb66ac2f45542fccc353309e1f8694bb88c04584d0158dcf6",
+        "verified": true,
+        "member_count": 8,
+        "ledger": {
+          "manifest_sha256": "a78ad286209adf9fb66ac2f45542fccc353309e1f8694bb88c04584d0158dcf6",
+          "result": "CLEANED",
+          "timestamp": 1796298799
+        },
+        "start_intents": [
+          "start-intent-0.json"
+        ]
+      },
+      "crl": {
+        "sequence": 27499,
+        "expires_at": "2026-12-03 15:52:40+00:00",
+        "sha256": "e0a17a9c039bdb72eb197ec4efae86b001e02512f71fd3fdcd2de28b070b581a"
+      },
+      "leaf": {
+        "expires_at": "2026-12-03 15:52:40+00:00",
+        "minimum_crl": 27499,
+        "minimum_revision": 1
+      },
+      "authority": {
+        "authority": {
+          "signature_verified": true,
+          "authority_sha256": "39919c91656e1b760088419de8cd2818ac1fad085ffedf8475f947d6a30f3922",
+          "issued_at": 1792363008,
+          "expires_at": 1800139008,
+          "minimum_revision": 1,
+          "issuer_expiry": "2027-01-16 22:36:48+00:00"
+        }
+      },
+      "directories": {
+        "NL": {
+          "path": "/opt/apps/family_connect/friends-restricted/directory.json",
+          "bytes": 292,
+          "sha256": "fd1d2001e5a5f9a963e4b9c72928f9f0fc70be7fa3a5c720730887188bd55f82",
+          "uid": 979,
+          "gid": 979,
+          "mode": "0o600",
+          "issued_at": "2026-12-03T11:53:12.309989069Z",
+          "expires_at": "2026-12-03T15:53:09.770100551Z",
+          "current_validation": "PASS"
+        }
+      },
+      "services": {
+        "family-connect-restricted-bootstrap.service": {
+          "ActiveState": "active",
+          "SubState": "running",
+          "InvocationID": "fde24b4c649c4e339271a5a99554d467",
+          "MainPID": "249088",
+          "Result": "success",
+          "NRestarts": "0"
+        }
+      }
+    },
+    "NL2": {
+      "observed_at": "2026-12-03T12:37:09.273464+00:00",
+      "ownership": null,
+      "current_state_files": [
+        "completed.json",
+        "operation.lock"
+      ],
+      "terminal_archive": {
+        "manifest_sha256": "02e92521bed163469b33bd2b820a8d0b3dcfcb63e0617d0ae9d523060d6517ba",
+        "verified": true,
+        "member_count": 8,
+        "ledger": {
+          "manifest_sha256": "02e92521bed163469b33bd2b820a8d0b3dcfcb63e0617d0ae9d523060d6517ba",
+          "result": "CLEANED",
+          "timestamp": 1796298802
+        },
+        "start_intents": [
+          "start-intent-0.json"
+        ]
+      },
+      "crl": {
+        "sequence": 27499,
+        "expires_at": "2026-12-03 15:52:40+00:00",
+        "sha256": "e0a17a9c039bdb72eb197ec4efae86b001e02512f71fd3fdcd2de28b070b581a"
+      },
+      "leaf": {
+        "expires_at": "2026-12-03 15:52:40+00:00",
+        "minimum_crl": 27499,
+        "minimum_revision": 1
+      },
+      "authority": {
+        "authority": {
+          "signature_verified": true,
+          "authority_sha256": "63f6ac9b425d3646f0c636e0fda5be77feacf3d3b4107235a03e509329e048c6",
+          "issued_at": 1793731277,
+          "expires_at": 1800139008,
+          "minimum_revision": 1,
+          "issuer_expiry": "2027-01-16 22:36:48+00:00"
+        }
+      },
+      "directories": {
+        "NL2": {
+          "path": "/opt/apps/family_connect/friends-restricted/directory.json",
+          "bytes": 292,
+          "sha256": "45820163ecbf8430dc7d989091792a4f6fcf305f02e2f1f1bcf8bcaae41ca9a4",
+          "uid": 993,
+          "gid": 993,
+          "mode": "0o600",
+          "issued_at": "2026-12-03T11:53:14.216980464Z",
+          "expires_at": "2026-12-03T15:53:12.043477205Z",
+          "current_validation": "PASS"
+        }
+      },
+      "services": {
+        "family-connect-restricted-bootstrap.service": {
+          "MainPID": "639870",
+          "Result": "success",
+          "NRestarts": "0",
+          "ActiveState": "active",
+          "SubState": "running",
+          "InvocationID": "aa224f5df9ab43e98aa096ad9020d204"
+        }
+      }
+    }
+  },
+  "consumer_observed_at": "2026-12-03T12:38:44.717162+00:00",
+  "consumer_units": {
+    "credential-renewal.service": {
+      "ActiveState": "inactive",
+      "Result": "success",
+      "ExecMainStatus": "0",
+      "InvocationID": "8b5ce44891354319a39816c99733537f",
+      "User": "root",
+      "Group": null,
+      "CPUQuotaPerSecUSec": "infinity",
+      "MemoryMax": "infinity",
+      "NeedDaemonReload": "no"
+    },
+    "restricted-directory-sync.service": {
+      "ActiveState": "inactive",
+      "Result": "success",
+      "ExecMainStatus": "0",
+      "InvocationID": "11c79f61afdc4d389534884ee4c73a1c",
+      "User": "root",
+      "Group": null,
+      "CPUQuotaPerSecUSec": "infinity",
+      "MemoryMax": "infinity",
+      "NeedDaemonReload": "no"
+    },
+    "server-load.service": {
+      "ActiveState": "active",
+      "Result": "success",
+      "ExecMainStatus": "0",
+      "InvocationID": "cc60a3fe89e549ef84c47a2566330ca5",
+      "User": "fc-load",
+      "Group": "fc-load",
+      "CPUQuotaPerSecUSec": "50ms",
+      "MemoryMax": "100663296",
+      "NeedDaemonReload": "no"
+    },
+    "friends-http-candidate.service": {
+      "ActiveState": "active",
+      "Result": "success",
+      "ExecMainStatus": "0",
+      "InvocationID": "1ab1bd20fd6f43019a9473a386bcae18",
+      "User": null,
+      "Group": null,
+      "CPUQuotaPerSecUSec": "infinity",
+      "MemoryMax": "268435456",
+      "NeedDaemonReload": "no"
+    }
+  },
+  "package_dependencies_and_socket_mounts": "VERIFIED_BY_BOUND_READ_ONLY_OBSERVER",
+  "journal": [
+    {
+      "at": "2026-12-03T12:30:12.693947+00:00",
+      "invocation": "a171113ca5fc4c2ca13c87feaf8024c4",
+      "unit": "family-connect-restricted-directory-sync.service",
+      "result": "DIRECTORIES_SYNCED"
+    },
+    {
+      "at": "2026-12-03T12:30:48.200939+00:00",
+      "invocation": "33680aa6178345cfad8d80bbcd023c2a",
+      "unit": "family-connect-restricted-directory-sync.service",
+      "result": "DIRECTORIES_SYNCED"
+    },
+    {
+      "at": "2026-12-03T12:31:23.570717+00:00",
+      "invocation": "ad77d4ed91364a66a8fd21725483a2dc",
+      "unit": "family-connect-restricted-directory-sync.service",
+      "result": "DIRECTORIES_SYNCED"
+    },
+    {
+      "at": "2026-12-03T12:31:59.039272+00:00",
+      "invocation": "d836426eb09240b990bb952896c69d7c",
+      "unit": "family-connect-restricted-directory-sync.service",
+      "result": "DIRECTORIES_SYNCED"
+    },
+    {
+      "at": "2026-12-03T12:32:34.735177+00:00",
+      "invocation": "5d76b980adcc44c681be810252aa17dd",
+      "unit": "family-connect-restricted-directory-sync.service",
+      "result": "DIRECTORIES_SYNCED"
+    },
+    {
+      "at": "2026-12-03T12:33:10.228873+00:00",
+      "invocation": "f981f4ff02524d5087efcf53c667ff3d",
+      "unit": "family-connect-restricted-directory-sync.service",
+      "result": "DIRECTORIES_SYNCED"
+    },
+    {
+      "at": "2026-12-03T12:33:45.410517+00:00",
+      "invocation": "1ba741144c5f4ed68ed4e387ccfbddd4",
+      "unit": "family-connect-restricted-directory-sync.service",
+      "result": "DIRECTORIES_SYNCED"
+    },
+    {
+      "at": "2026-12-03T12:34:21.144602+00:00",
+      "invocation": "3b31e9fceac040ccafac2f48b9eb7019",
+      "unit": "family-connect-restricted-directory-sync.service",
+      "result": "DIRECTORIES_SYNCED"
+    },
+    {
+      "at": "2026-12-03T12:34:56.476474+00:00",
+      "invocation": "a9f8491d53424b77b7027908af3fc1b1",
+      "unit": "family-connect-restricted-directory-sync.service",
+      "result": "DIRECTORIES_SYNCED"
+    },
+    {
+      "at": "2026-12-03T12:35:32.544971+00:00",
+      "invocation": "4b9f09d52e154e1192d79f11c0588729",
+      "unit": "family-connect-restricted-directory-sync.service",
+      "result": "DIRECTORIES_SYNCED"
+    },
+    {
+      "at": "2026-12-03T12:36:08.011954+00:00",
+      "invocation": "9276f2ba51774bd18c2c830634fe65ce",
+      "unit": "family-connect-restricted-directory-sync.service",
+      "result": "DIRECTORIES_SYNCED"
+    },
+    {
+      "at": "2026-12-03T12:36:44.671262+00:00",
+      "invocation": "89615dec2f524514856cfb2ca00c8ab5",
+      "unit": "family-connect-restricted-directory-sync.service",
+      "result": "DIRECTORIES_SYNCED"
+    },
+    {
+      "at": "2026-12-03T12:37:22.590952+00:00",
+      "invocation": "8b5ce44891354319a39816c99733537f",
+      "unit": "family-connect-credential-renewal.service",
+      "result": "NOOP"
+    },
+    {
+      "at": "2026-12-03T12:37:26.899102+00:00",
+      "invocation": "44d10f4f1ae44741894dfbe7b1634a91",
+      "unit": "family-connect-restricted-directory-sync.service",
+      "result": "DIRECTORIES_SYNCED"
+    },
+    {
+      "at": "2026-12-03T12:38:02.893962+00:00",
+      "invocation": "b58ed46c093f45a0ad56eb2641dcc48a",
+      "unit": "family-connect-restricted-directory-sync.service",
+      "result": "DIRECTORIES_SYNCED"
+    },
+    {
+      "at": "2026-12-03T12:38:38.637733+00:00",
+      "invocation": "11c79f61afdc4d389534884ee4c73a1c",
+      "unit": "family-connect-restricted-directory-sync.service",
+      "result": "DIRECTORIES_SYNCED"
+    }
+  ],
+  "timer_readback": {
+    "credential-renewal.timer": "ActiveState=active\nUnitFileState=enabled\nTimersMonotonic={ OnUnitActiveUSec=15min ; next_elapse=3month 1d 17h 8min 46.065773s }\nTimersMonotonic={ OnBootUSec=2min ; next_elapse=2min }\nNextElapseUSecMonotonic=3month 1d 17h 8min 46.065773s\nLastTriggerUSec=Thu 2026-12-03 15:37:12 MSK\nAccuracyUSec=10s\n",
+    "restricted-directory-sync.timer": "ActiveState=active\nUnitFileState=enabled\nTimersMonotonic={ OnUnitInactiveUSec=30s ; next_elapse=3month 1d 16h 55min 42.058617s }\nTimersMonotonic={ OnBootUSec=30s ; next_elapse=30s }\nNextElapseUSecMonotonic=3month 1d 16h 55min 42.058617s\nLastTriggerUSec=Thu 2026-12-03 15:38:33 MSK\nAccuracyUSec=1s\n"
+  },
+  "timer_listing_utc": "NEXT                         LEFT LAST                              PASSED UNIT                                           ACTIVATES\nThu 2026-12-03 12:39:08 UTC   24s Thu 2026-12-03 12:38:33 UTC      10s ago family-connect-restricted-directory-sync.timer family-connect-restricted-directory-sync.service\nThu 2026-12-03 12:52:12 UTC 13min Thu 2026-12-03 12:37:12 UTC 1min 31s ago family-connect-credential-renewal.timer        family-connect-credential-renewal.service\n\n2 timers listed.\n",
+  "timer_policy_changed": false,
+  "own_holds": [],
+  "due_opens_at": "2026-12-03T14:22:40Z",
+  "estimated_first_eligible_poll": "2026-12-03T14:37:00Z",
+  "next_due_result": "PENDING_NOT_FORCED",
+  "owner_forwarding": {
+    "unit": "fc-mesh-owner-control-continuity-20261203-1045.service",
+    "properties": {
+      "ActiveState": "active",
+      "SubState": "running",
+      "MainPID": "1402791",
+      "InvocationID": "0cdcc70a1afc4f4db98c94aabc41b959",
+      "Restart": "no",
+      "RuntimeMaxUSec": "5h 55min 29s",
+      "ExecMainStartTimestamp": "Thu 2026-12-03 11:49:30 CET",
+      "NRestarts": "0"
+    },
+    "planned_stop_utc": "2026-12-03T16:44:59Z",
+    "config_and_owned_grant_expiry_utc": "2026-12-03T16:45:00Z",
+    "lease_extended": false,
+    "failure_consequence": "No automatic reconnect. New maintenance RPCs fail; current MESH material does not expire merely from tunnel loss. Bounded guarded operator repair is required before material expiry."
+  },
+  "public_load": [
+    {
+      "at": 1796301525.0171561,
+      "http_status": 200,
+      "nodes": {
+        "nl-amsterdam-1": {
+          "observed_at": 1796301504,
+          "load_percent": 20.1,
+          "age_seconds": 21.01715612411499,
+          "reason": null
+        },
+        "nl-amsterdam-2": {
+          "observed_at": 1796301508,
+          "load_percent": 9.3,
+          "age_seconds": 17.01715612411499,
+          "reason": null
+        }
+      }
+    },
+    {
+      "at": 1796301560.1563911,
+      "http_status": 200,
+      "nodes": {
+        "nl-amsterdam-1": {
+          "observed_at": 1796301549,
+          "load_percent": 18.5,
+          "age_seconds": 11.156391143798828,
+          "reason": null
+        },
+        "nl-amsterdam-2": {
+          "observed_at": 1796301553,
+          "load_percent": 13.0,
+          "age_seconds": 7.156391143798828,
+          "reason": null
+        }
+      }
+    }
+  ],
+  "full_native_tests_this_iteration": "NOT_RERUN_UNCHANGED_ROUTE",
+  "traffic_limits": [
+    "Prior NL1 HTTPS0/4 is not repaired by its later diagnostic PASS",
+    "Historical NL2 unexpected EOF remains open despite last full PASS"
+  ],
+  "hosting_access": {
+    "observed_at": "2026-12-03T12:44:00Z",
+    "scope": "Existing supplied Family Connect inventory and administrative inputs only",
+    "available": [
+      "Strict-pinned guest root SSH to RU/NL1/NL2",
+      "Existing restricted consumer routes through OWNER"
+    ],
+    "provider_admin_access": "NOT_PROVIDED_OR_VERIFIED_IN_CHECKED_INPUTS",
+    "provider_network_configuration_read": false,
+    "provider_network_change": false,
+    "provider_message_sent": false,
+    "evidence": [
+      {
+        "path": "control_plane/.local/operator-login.json",
+        "inspection": "Key names only: username/password. Local Family Connect console, not hosting",
+        "scope_reference": "control_plane/README.md:446"
+      },
+      {
+        "path": "control_plane/.env",
+        "inspection": "Variable names only: CONTROL_PLANE_MODE, DJANGO_SECRET_KEY, POSTGRES_PASSWORD. Local application/database"
+      },
+      {
+        "path": "state-client-build/fleet-bootstrap-2/host-472-role-rehearsal/registration-permit.json",
+        "inspection": "Signed body schema and public provider/region only; trainhosting/amsterdam. Enrollment permission, not a provider API token"
+      },
+      {
+        "path": "docs/releases/2026-11-01-fleet-bootstrap-2-host-enrollment.receipt.json",
+        "inspection": "Public NL2 enrollment binds trainhosting; no independent NL1 or RU retail-account identification"
+      },
+      {
+        "path": "control_plane/.local/nl-amsterdam-1-20261102T233827891395.json",
+        "inspection": "Inventory schema, not a hosting administrative endpoint"
+      },
+      {
+        "path": "control_plane/.local/nl-amsterdam-2-20261102T233829119174.json",
+        "inspection": "Inventory schema, not a hosting administrative endpoint"
+      },
+      {
+        "source": "Current process environment",
+        "inspection": "Hosting/provider-related variable names only; no matching configured credential reference"
+      },
+      {
+        "source": "Plugin discovery: TrainHosting hosting firewall VPS administration",
+        "inspection": "Only unrelated Floot/Replit/Lovable/Render/Wix results, not installed or used. Non-exhaustive discovery; no matching usable provider integration confirmed"
+      }
+    ],
+    "not_inspected": [
+      "Browser cookies",
+      "Password stores",
+      "Unrelated accounts or mail",
+      "Guessed panel URLs or API endpoints"
+    ],
+    "required_external_input": "Actual authorized provider panel/API account and server scope with an existing secure access reference, or hosting network/NOC observation of exact peers at vNIC/vSwitch/filtering points in a coordinated window",
+    "limitations": "This bounded result is not proof that the owner has no provider account. Guest SSH does not establish access to upstream ACLs. RIPE allocation is not retail-account identification or attribution of fault."
+  },
+  "ci": {
+    "observed_at": "2026-12-03T12:43:23.363954+00:00",
+    "head_sha": "5f8960fdf5f030aaf4babe9195df454ed20da25e",
+    "runs": [
+      {
+        "id": 47105015536,
+        "name": "phase0",
+        "head_sha": "5f8960fdf5f030aaf4babe9195df454ed20da25e",
+        "event": "push",
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/Joker20380/family_connect/actions/runs/47105015536",
+        "updated_at": "2026-12-03T12:22:46Z"
+      }
+    ]
+  },
+  "accepted_ci_reuse": {
+    "run": 47094742227,
+    "source": "6aae8014",
+    "result": "SUCCESS",
+    "unchanged_inputs": "git diff 6aae8014..5f8960fd contains only docs; no runtime/test/CI dependency changes"
+  },
+  "private_evidence": {
+    "root": "/home/joker/.local/state/fc-mesh-hosting-20261203-1236",
+    "sha256": {
+      "RU-node-preflight.private.json": "4c1c7e7a90744915268c6ff501fc4dc2384be19182a97fae1bf4d6b644587cc0",
+      "NL1-node-preflight.private.json": "f59337ee649511b0be995ebc1784a0da7bdc38f4348cc65ad9bf6971c975afae",
+      "NL2-node-preflight.private.json": "171976d78e3e960d7a204c548813c89693147934301682c11db0646530efdcb7",
+      "RU-preflight.private.json": "24c56389f10791758c1b4bc0fd76c68cc6825771d676f96effbac595d15f285b",
+      "RU-final-control.private.json": "1686f67b4df4c91f19dc6f34a30d860d9a514d520c2f9f8310a128ef331a5580",
+      "OWNER-current-forward.private.txt": "821728bbbce1db596a84695442994e7f1717866ffc2ea3a899e4b5296a4e45ac",
+      "OWNER-handoff-forward.private.txt": "af8f3b3c41cd3f71c4fa66685b99fee198a5bc531d6aa24194f7200a43ba3363",
+      "public-load-current.private.json": "e7a1a33d007c72e3d9f3ae9491381917547ecb472c4ae62eb2139251e044cc33",
+      "hosting-access-scope.private.json": "80db15de67ab8934d75f4a16e99ad63775ad3e67ec162d1cf9fc5b501a27911f",
+      "ci-5f8960fd.json": "b45aff18fbdee9a0954ac02973d4de5702b4f5b8eb7fb04ffaf8bfa3e310c416",
+      "preflight.py": "f1e7b28acd86d2597f724792766303f41a873cd25d095ab2e4ba2158dc1a007a",
+      "observe.py": "5a069778ddcf9f97a89906cfb0d9fee5b0557ae92a43fecfe87d81271599e98e",
+      "build-public-receipt.py": "d5fa411f7905c147c84ebfd27beebba132bc2ee8b15faa46ecb22970d68e6fb3"
+    }
+  }
+}

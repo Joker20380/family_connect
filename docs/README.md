@@ -1,6 +1,8 @@
 # Documentation
 
-[3 December12:12UTC: new natural due COMMITTED/CLEANED; existing RU is the primary target, bounded UDP reveals one-way delivery; OWNER16:45UTC, traffic instability retained](releases/2026-12-03-mesh-ru-management-udp.md).
+[3 December12:39UTC: live OWNER maintenance, valid material/no owners; provider network access/observation required; exact unsent handoff and16:45UTC boundary](releases/2026-12-03-mesh-hosting-access.md).
+
+[Historical3 December12:12UTC: new natural due COMMITTED/CLEANED; existing RU is the primary target, bounded UDP reveals one-way delivery; OWNER16:45UTC, traffic instability retained](releases/2026-12-03-mesh-ru-management-udp.md).
 
 [Historical3 December11:12UTC: morning due and finite OWNER continuity until16:45UTC](releases/2026-12-03-mesh-morning-renewal-continuity.md).
 
