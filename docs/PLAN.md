@@ -21,6 +21,18 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+4December12:50UTC — migration resumed by explicit user request, not by the storage queue.
+Fresh outage recovery uses a separately approved OWNER window to18:00UTC and a NEW operation,
+now COMMITTED/CLEANED all three, floor27505/expiry16:38:29UTC. Keep its original refusal and the
+distinct6s load qualification failure. No old operation replay, automatic extension or NL1 activation.
+Exact static legacy metadata/parent transition is implemented and isolated-qualified (118 root
+tests, actual installed generations, SIGKILL/replacement/repeat), **not deployed/full closure**.
+NEXT remains the single complete sender/receiver/downstream executable closure →27-table capture →
+independent verify →live old-writer fences →separate NL1 admission. Prepare normal API/ingress/client
+transition without activating signer/state; no device is connected. Fresh scoped Linux CI and support
+precondition diagnostics remain required. Do not start full HA-02/support75 or promote partial proofs.
+[Contract, operational result and exact remaining checks](releases/2026-12-04-mesh-recovery-closure.md).
+
 4December12:19UTC — user-selected cleanup and root→LinuxData relocation are COMPLETE.
 All60 selected directories are verified on LinuxData;17 worktrees preserve HEAD/uncommitted state.
 Root now has67.47GB free. Future development follows the capacity/reuse/end-of-task cleanup

@@ -1,6 +1,7 @@
 import json
 import os
 from pathlib import Path
+import signal
 import subprocess
 import sys
 import time
@@ -127,3 +128,135 @@ def test_completed_repeat_refuses_drift_and_late_readback(cohort,monkeypatch,fau
         monkeypatch.setattr(static,'http_readback',late)
     with pytest.raises(ValueError):static.close(root,expected)
     assert (root/'closed.json').read_bytes()==original
+
+
+@pytest.fixture
+def legacy_cohort(cohort, tmp_path):
+    _, _, plan, _, _, _ = cohort
+    plan['schema'] = 'fc-mesh-static-close-plan-v2'
+    paid = Path(plan['files'][static.LEGACY_PAID]['path'])
+    os.chown(paid, 1000, 1000)
+    paid.chmod(0o664)
+    os.chown(static.BASE, 1000, 1000)
+    static.BASE.chmod(0o775)
+    for name, binding in list(plan['files'].items()):
+        before = static.metadata(Path(binding['path']).lstat())
+        plan['files'][name] = dict(path=binding['path'], sha256=binding['sha256'], before=before,
+                                  after=static.CLOSED_METADATA if name == static.LEGACY_PAID else before)
+    plan['parents'] = {}
+    for name in static.SOURCES:
+        for path in (static.BASE/name).parents:
+            info = path.lstat()
+            before = static.metadata(info)
+            after = dict(uid=0, gid=1000, mode=0o755) if path == static.BASE else before
+            plan['parents'][str(path)] = dict(before=before, after=after, device=info.st_dev, inode=info.st_ino)
+    path = tmp_path/'legacy-plan.json'
+    http.save(path, plan)
+    expected = http.digest(path.read_bytes())
+    root = tmp_path/'legacy-operation'
+    static.prepare(root, path, expected)
+    return root, expected, plan, paid
+
+
+def test_legacy_metadata_transition_preserves_original_and_paid_watch_access(legacy_cohort):
+    root, expected, plan, paid = legacy_cohort
+    original = paid.read_bytes()
+    with pytest.raises(ValueError, match='INPUT_BINDING'):
+        static.read(paid)
+    watch = paid.parent/'paid-watch-unrelated'
+    watch.write_bytes(b'preserved independent paid-watch')
+    before = watch.stat()
+    result = static.close(root, expected)
+    assert result['result'] == 'STATIC_ADMISSION_CLOSED'
+    assert static.metadata(paid.stat()) == static.CLOSED_METADATA
+    assert static.metadata(static.BASE.stat()) == dict(uid=0, gid=1000, mode=0o755)
+    assert (root/'originals'/http.digest(static.LEGACY_PAID.encode())).read_bytes() == original
+    assert json.loads((root/'plan.json').read_bytes())['files'][static.LEGACY_PAID]['before'] == static.LEGACY_METADATA
+    assert json.loads((root/'parent-intent.json').read_bytes())['parents'] == plan['parents']
+    assert watch.stat() == before and watch.read_bytes() == b'preserved independent paid-watch'
+    descriptor = os.open(static.BASE, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        denied = subprocess.run([sys.executable, '-I', '-c',
+            'import os,sys; os.open("unowned",os.O_CREAT|os.O_WRONLY,dir_fd=int(sys.argv[1]))', str(descriptor)],
+            pass_fds=(descriptor,), user=1000, group=1000, extra_groups=[], capture_output=True, timeout=3)
+    finally:
+        os.close(descriptor)
+    assert denied.returncode != 0 and b'PermissionError' in denied.stderr
+    assert not (static.BASE/'unowned').exists()
+    retained = {path: path.read_bytes() for path in root.rglob('*') if path.is_file()}
+    assert static.close(root, expected) == result
+    assert retained == {path: path.read_bytes() for path in root.rglob('*') if path.is_file()}
+
+
+@pytest.mark.parametrize('point', ['parent-chown', 'legacy-replace', 'terminal'])
+def test_legacy_sigkill_replacement_controller_and_completed_repeat(legacy_cohort, monkeypatch, point):
+    root, expected, plan, paid = legacy_cohort
+    replace, chown, save = os.replace, os.fchown, static.save
+    def killed():
+        os.kill(os.getpid(), signal.SIGKILL)
+    def replace_and_die(source, target):
+        replace(source, target)
+        if target == paid:
+            killed()
+    def chown_and_die(descriptor, uid, gid):
+        chown(descriptor, uid, gid)
+        killed()
+    def save_and_die(path, value):
+        save(path, value)
+        if path.name == 'closed.json':
+            killed()
+    with monkeypatch.context() as patch:
+        if point == 'parent-chown':
+            patch.setattr(static.os, 'fchown', chown_and_die)
+        elif point == 'legacy-replace':
+            patch.setattr(static.os, 'replace', replace_and_die)
+        else:
+            patch.setattr(static, 'save', save_and_die)
+        child = os.fork()
+        if child == 0:
+            static.close(root, expected)
+            os._exit(99)
+        _, status = os.waitpid(child, 0)
+    assert os.WIFSIGNALED(status) and os.WTERMSIG(status) == signal.SIGKILL
+    assert (root/'close-intent.json').exists() and (root/'parent-intent.json').exists()
+    inode = paid.stat().st_ino
+    result = static.close(root, expected)
+    if point != 'parent-chown':
+        assert paid.stat().st_ino == inode
+    assert static.close(root, expected) == result
+    assert static.observe(root, expected)['result'] == 'STATIC_ADMISSION_CLOSED'
+
+
+@pytest.mark.parametrize('fault', ['legacy-mode', 'legacy-owner', 'legacy-bytes', 'parent-mode', 'parent-inode'])
+def test_legacy_prestate_or_parent_drift_never_yields_closed(legacy_cohort, fault):
+    root, expected, _, paid = legacy_cohort
+    if fault == 'legacy-mode':
+        paid.chmod(0o660)
+    elif fault == 'legacy-owner':
+        os.chown(paid, 1001, 1000)
+    elif fault == 'legacy-bytes':
+        paid.write_bytes(b'different installed generation')
+    elif fault == 'parent-mode':
+        static.BASE.chmod(0o777)
+    else:
+        moved = static.BASE.with_name('different-parent')
+        static.BASE.rename(moved)
+        static.BASE.mkdir()
+    with pytest.raises((ValueError, FileNotFoundError)):
+        static.close(root, expected)
+    assert not (root/'closed.json').exists()
+
+
+@pytest.mark.parametrize('target', ['legacy', 'parent'])
+def test_legacy_postclose_guard_requires_permanent_protected_metadata(legacy_cohort, target):
+    root, expected, _, paid = legacy_cohort
+    static.close(root, expected)
+    terminal = (root/'closed.json').read_bytes()
+    if target == 'legacy':
+        os.chown(paid, 1000, 1000)
+        paid.chmod(0o664)
+    else:
+        static.BASE.chmod(0o775)
+    with pytest.raises(ValueError):
+        static.close(root, expected)
+    assert (root/'closed.json').read_bytes() == terminal

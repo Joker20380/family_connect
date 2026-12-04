@@ -27,6 +27,19 @@ SOURCES = {
     'friends-access/access-api.py':
         '16e557b1ceb4099897558ade00b53b265566e34e76ab88d4a673af444ab1795a',
 }
+LEGACY_PAID = 'private-paid-transport-v2/paid-reconcile.pyz'
+LEGACY_METADATA = dict(uid=1000, gid=1000, mode=0o664)
+CLOSED_METADATA = dict(uid=0, gid=0, mode=0o600)
+
+
+def metadata(info):
+    return dict(uid=info.st_uid, gid=info.st_gid, mode=stat.S_IMODE(info.st_mode))
+
+
+def secure_metadata(value):
+    return (set(value) == {'uid', 'gid', 'mode'} and
+            all(type(item) is int for item in value.values()) and value['uid'] == 0 and
+            value['gid'] >= 0 and 0 < value['mode'] <= 0o777 and not value['mode'] & 0o022)
 
 
 def closed_bytes(name, operation, manifest):
@@ -49,9 +62,11 @@ def load_plan(path, expected):
     raw = read(path)
     require(digest(raw) == expected, 'STATIC_PLAN_PIN')
     plan = json.loads(raw)
+    version_two = plan.get('schema') == 'fc-mesh-static-close-plan-v2'
     require(set(plan) == {'schema', 'operation', 'participant', 'manifest_sha256', 'source_sha256',
-                         'expires_at', 'files', 'http_retirement'}, 'STATIC_PLAN_FIELDS')
-    require(plan['schema'] == 'fc-mesh-static-close-plan-v1' and plan['participant'] == 'RU' and
+                         'expires_at', 'files', 'http_retirement'} | ({'parents'} if version_two else set()),
+            'STATIC_PLAN_FIELDS')
+    require(plan['schema'] in ('fc-mesh-static-close-plan-v1', 'fc-mesh-static-close-plan-v2') and plan['participant'] == 'RU' and
             re.fullmatch('[a-z0-9-]{8,100}', plan['operation']) and
             re.fullmatch('[a-f0-9]{64}', plan['manifest_sha256']) and
             plan['source_sha256'] == digest(Path(__file__).read_bytes()), 'STATIC_SCOPE_SOURCE')
@@ -63,20 +78,109 @@ def load_plan(path, expected):
                 ('plan_sha256', 'source_sha256')), 'STATIC_HTTP_DEPENDENCY')
     require(set(plan['files']) == set(SOURCES), 'EXACT_STATIC_COHORT')
     for name, binding in plan['files'].items():
+        if version_two:
+            require(set(binding) == {'path', 'sha256', 'before', 'after'} and
+                    binding['path'] == str(BASE/name) and binding['sha256'] == SOURCES[name],
+                    'EXACT_INSTALLED_STATIC_BINDING')
+            if name == LEGACY_PAID:
+                require(binding['before'] == LEGACY_METADATA and binding['after'] == CLOSED_METADATA,
+                        'EXACT_LEGACY_METADATA_TRANSITION')
+            else:
+                require(secure_metadata(binding['before']) and binding['after'] == binding['before'],
+                        'STATIC_METADATA_TRANSITION_SCOPE')
+            continue
         require(set(binding) == {'path', 'sha256', 'uid', 'gid', 'mode'} and
                 binding['path'] == str(BASE / name) and binding['sha256'] == SOURCES[name] and
                 binding['uid'] == 0 and type(binding['gid']) is int and binding['gid'] >= 0 and
                 type(binding['mode']) is int and 0 < binding['mode'] <= 0o777 and
                 not binding['mode'] & 0o022, 'EXACT_INSTALLED_STATIC_BINDING')
+    if version_two:
+        parents = {str(parent) for name in SOURCES for parent in (BASE/name).parents}
+        require(set(plan['parents']) == parents, 'STATIC_PARENT_COHORT')
+        for name, binding in plan['parents'].items():
+            require(set(binding) == {'before', 'after', 'device', 'inode'} and
+                    type(binding['device']) is int and type(binding['inode']) is int and
+                    binding['inode'] > 0 and binding['device'] >= 0, 'STATIC_PARENT_FIELDS')
+            if name == str(BASE):
+                require(binding['before'] == dict(uid=1000, gid=1000, mode=0o775) and
+                        binding['after'] == dict(uid=0, gid=1000, mode=0o755), 'STATIC_PARENT_TRANSITION')
+            else:
+                require(secure_metadata(binding['before']) and binding['before'] == binding['after'],
+                        'STATIC_PARENT_UNSAFE')
     return plan
 
 
-def file_read(binding):
+def file_read(binding, final=False):
+    if 'before' in binding:
+        path = Path(binding['path'])
+        require(not any(item.is_symlink() for item in (path, *path.parents)), 'UNSAFE_PATH')
+        if not final and metadata(path.lstat()) == LEGACY_METADATA:
+            require(path == BASE/LEGACY_PAID and binding['before'] == LEGACY_METADATA and
+                    binding['after'] == CLOSED_METADATA and binding['sha256'] == SOURCES[LEGACY_PAID],
+                    'LEGACY_STATIC_SCOPE')
+            descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+            with os.fdopen(descriptor, 'rb') as stream:
+                before = os.fstat(stream.fileno())
+                require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1 and
+                        before.st_size <= 2 * 1024 * 1024 and metadata(before) == LEGACY_METADATA,
+                        'LEGACY_STATIC_METADATA')
+                raw = stream.read(2 * 1024 * 1024 + 1)
+                after = os.fstat(stream.fileno())
+                identity = lambda value: (value.st_dev, value.st_ino, value.st_size, value.st_mtime_ns,
+                                          value.st_ctime_ns, value.st_uid, value.st_gid, value.st_mode,
+                                          value.st_nlink)
+                require(identity(before) == identity(after) == identity(path.lstat()) and
+                        digest(raw) == SOURCES[LEGACY_PAID],
+                        'LEGACY_STATIC_CHANGED')
+            return raw
+        raw = read(path)
+        require(metadata(path.lstat()) == binding['after'], 'STATIC_METADATA_CHANGED')
+        return raw
     raw = read(binding['path'])
     info = Path(binding['path']).stat(follow_symlinks=False)
     require((info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) ==
             (binding['uid'], binding['gid'], binding['mode']), 'STATIC_METADATA_CHANGED')
     return raw
+
+
+def check_parents(plan, final=False):
+    for name, binding in plan.get('parents', {}).items():
+        path = Path(name)
+        require(not any(item.is_symlink() for item in (path, *path.parents)), 'UNSAFE_PATH')
+        info = path.lstat()
+        require(stat.S_ISDIR(info.st_mode) and (info.st_dev, info.st_ino) ==
+                (binding['device'], binding['inode']), 'STATIC_PARENT_REPLACED')
+        permitted = [binding['after']]
+        if not final:
+            permitted.append(binding['before'])
+            if name == str(BASE):
+                permitted.append(dict(binding['after'], mode=binding['before']['mode']))
+        require(metadata(info) in permitted, 'STATIC_PARENT_METADATA_CHANGED')
+
+
+def fence_parents(root, expected, plan, budget):
+    if 'parents' not in plan:
+        return
+    check_parents(plan)
+    path = root/'parent-intent.json'
+    intent = dict(plan_sha256=expected, parents=plan['parents'])
+    if not path.exists():
+        save(path, intent)
+    require(json.loads(read(path)) == intent, 'STATIC_PARENT_INTENT')
+    binding = plan['parents'][str(BASE)]
+    descriptor = os.open(BASE, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        info = os.fstat(descriptor)
+        require((info.st_dev, info.st_ino) == (binding['device'], binding['inode']), 'STATIC_PARENT_REPLACED')
+        if metadata(info) != binding['after']:
+            budget.remaining()
+            os.fchown(descriptor, binding['after']['uid'], binding['after']['gid'])
+            os.fsync(descriptor)
+            os.fchmod(descriptor, binding['after']['mode'])
+            os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+    check_parents(plan, final=True)
 
 
 def store_bytes(path, raw):
@@ -95,8 +199,11 @@ def prepare(root, path, expected):
             not any(value.is_symlink() for value in (root, *root.parents)) and
             BASE not in root.parents, 'PRIVATE_STATIC_OPERATION_ROOT')
     if not root.exists():
+        check_parents(plan)
         originals = {}
         for name, binding in plan['files'].items():
+            if 'before' in binding:
+                require(metadata(Path(binding['path']).lstat()) == binding['before'], 'STATIC_PRESTATE_METADATA')
             originals[name] = file_read(binding)
             require(digest(originals[name]) == binding['sha256'], 'STATIC_PRESTATE')
             budget.remaining()
@@ -142,10 +249,11 @@ def observe(root, expected):
     plan = load_plan(root/'plan.json', expected)
     budget = Budget(plan['expires_at'])
     require(json.loads(read(root/'close-intent.json')) == dict(plan_sha256=expected), 'STATIC_CLOSE_INTENT')
+    check_parents(plan, final=True)
     files = {}
     for name, binding in plan['files'].items():
         require(digest(read(root/'originals'/digest(name.encode()))) == binding['sha256'], 'STATIC_ORIGINAL_CHANGED')
-        raw = file_read(binding)
+        raw = file_read(binding, final=True)
         require(raw == closed_bytes(name, plan['operation'], plan['manifest_sha256']), 'STATIC_FENCE_LOST')
         files[name] = digest(raw)
         budget.remaining()
@@ -179,6 +287,7 @@ def close(root, expected):
         require(json.loads(read(intent)) == dict(plan_sha256=expected), 'STATIC_CLOSE_OWNER')
         http_readback(root, expected, plan)
         budget.remaining()
+        fence_parents(root, expected, plan, budget)
         for name, binding in plan['files'].items():
             budget.remaining()
             target = Path(binding['path'])
@@ -186,12 +295,21 @@ def close(root, expected):
             if before == closed:
                 continue
             require(digest(before) == binding['sha256'], 'STATIC_SOURCE_CHANGED')
+            if 'before' in binding:
+                require(metadata(target.lstat()) == binding['before'], 'STATIC_PRESTATE_METADATA')
             temporary = target.with_name(target.name+'.closed-'+plan['operation'])
             if not temporary.exists():
                 store_bytes(temporary, closed)
             require(read(temporary) == closed, 'STATIC_TEMPORARY_CHANGED')
-            os.chown(temporary, binding['uid'], binding['gid'])
-            os.chmod(temporary, binding['mode'])
+            target_metadata = binding.get('after', binding)
+            os.chown(temporary, target_metadata['uid'], target_metadata['gid'])
+            os.chmod(temporary, target_metadata['mode'])
+            temporary_descriptor = os.open(temporary, os.O_RDONLY | os.O_NOFOLLOW)
+            try:
+                os.fsync(temporary_descriptor)
+            finally:
+                os.close(temporary_descriptor)
+            check_parents(plan, final=True)
             require(file_read(binding) == before, 'STATIC_REPLACE_RACE')
             budget.remaining()
             os.replace(temporary, target)

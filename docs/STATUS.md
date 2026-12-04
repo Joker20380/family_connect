@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+4December12:50UTC — fresh expired-material outage confirmed; separately approved OWNER recovery
+through18:00UTC completes the new operation `owner-mesh-20261204-expired-channel-recovery-1`
+COMMITTED/CLEANED on all three nodes, unowned, floor27505, leaf/CRL16:38:29UTC. Original
+NEW_DIRECTORY_NOT_READY remains in history. Directory checks pass; timers restored, temporary
+publisher configs retired. Root renewal/directory use the new finite channel; load6s refusal is
+retained separately. No autonomy or NL1 writer admission is claimed.
+Static v2 now explicitly handles the exact legacy1000:1000:0664 archive and replaceable0775
+ancestor, without weakening shared read/post-CLOSE guards.118 focused root tests and actual-byte,
+actual-metadata NL1 isolated PID1/namespace/SIGKILL/replacement/repeat qualification pass; live
+services unchanged by qualification. No production CLOSE/capture/verify/admission. Full executable
+sender/downstream composition and normal API/client gates remain unfinished; OWNER still required.
+[Current recovery, transition contract, tests and remaining gates](releases/2026-12-04-mesh-recovery-closure.md).
+
 4December12:19UTC — selected local storage task completed; no production/migration deployment.
 About135.5GB of obsolete SSD allocation and6.2GB tmpfs allocation removed across the cleanup
 phases. Retained FC data then moved off root:59 directories/57.45GB plus the small audit directory,

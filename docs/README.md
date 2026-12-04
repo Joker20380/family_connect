@@ -1,5 +1,7 @@
 # Documentation
 
+[4 December: new authorized expired-channel recovery and exact legacy static metadata transition; full transfer remains open](releases/2026-12-04-mesh-recovery-closure.md).
+
 [4 December: storage policy, verified obsolete-development cleanup and retained OWNER data relocated to LinuxData](development-storage.md).
 
 [3 December: authorized single-owner MESH relocation to existing NL1; capacity/RPC/reconnect qualified, client endpoint candidate, production transfer NOT DONE](releases/2026-12-03-mesh-nl-control-migration.md).
