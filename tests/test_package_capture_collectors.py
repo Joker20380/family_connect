@@ -27,14 +27,19 @@ def pins_for(root, role):
     return {name: package.digest(raw) for name, raw in package.snapshot(root, role).items()}
 
 
-def test_previous_reviewed_helper_is_preserved_for_exact_rollback(baseline, tmp_path):
+@pytest.mark.parametrize(('name', 'fixture'), [
+    ('control_plane/fc_control_plane/capture.py', 'capture_before_orm.py'),
+    ('control_plane/collector_binding.py', 'collector_binding_before_relocation.py'),
+])
+def test_previous_reviewed_helper_is_preserved_for_exact_rollback(baseline, tmp_path, name, fixture):
     root, role = baseline
-    name = 'control_plane/fc_control_plane/capture.py'
-    previous = (package.ROOT / 'tests/fixtures/owner_upgrade/capture_before_orm.py').read_bytes()
+    previous = (package.ROOT / 'tests/fixtures/owner_upgrade' / fixture).read_bytes()
     assert package.digest(previous) in package.ADMISSION_HISTORY[name]
     (root / name).write_bytes(previous)
     output = tmp_path / 'updated.zip'
     receipt = package.build(root, role, pins_for(root, role), output)
+    assert receipt['candidate'] == 'owner-user-collectors-relocated-probe-v1'
+    assert receipt['baseline'] == 'owner-user-collectors-mandatory-v1'
     assert receipt['restore_on_rollback'][name] == package.digest(previous)
     with zipfile.ZipFile(output) as archive:
         assert archive.read('rollback/' + name) == previous

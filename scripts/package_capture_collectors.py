@@ -15,9 +15,10 @@ ADMISSION = {
     'control/capture_gate.py': 'da28d940e2e17e2dbb1fbbde8cc04c59d29cffc8762ada717135504e2ffa4906',
     'control_plane/fc_control_plane/capture.py': '0cb1ad0190ddc0d0043c93df80a72f751627a29d054ef104fcf5d1732dca434b',
     'control_plane/collector_admission.py': 'bdb9e7711cb21a889a42f663bea49fc2bab371aba5b74eacdce9c4b849954721',
-    'control_plane/collector_binding.py': '19d90668a3d261ceb361e244c6932aa4843f1c9fa3f7bc0d93450250b3dec1b9',
+    'control_plane/collector_binding.py': 'cdc4d037ba09cb28155e817348df3be4753c3900d4831846e27da8f8b60a6278',
 }
 ADMISSION_HISTORY = {
+    'control_plane/collector_binding.py': ('19d90668a3d261ceb361e244c6932aa4843f1c9fa3f7bc0d93450250b3dec1b9',),
     'control_plane/fc_control_plane/capture.py': ('d4f5a258232d505f3ded09b7ce16a58f013a48dd451fa878d2a191c42ac7d60d',),
     'control_plane/collector_admission.py': ('1e2e52abb618b620f9ba1e38dc9011d0143021d98cb3e5bfa535a3f79669808f',),
 }
@@ -120,6 +121,7 @@ def build(baseline, role, pins, output, source=ROOT):
         after[name] = raw
     require(pins == {name: digest(raw) for name, raw in snapshot(baseline, role).items()}, 'BASELINE_CHANGED')
     receipt = dict(schema=1, baseline='owner-user-collectors-mandatory-v1', role=role,
+                   candidate='owner-user-collectors-relocated-probe-v1',
                    before=pins, after={name: digest(raw) for name, raw in after.items()},
                    changed=sorted(name for name, raw in after.items() if digest(raw) != pins[name]),
                    installed=False, capture_permitted=False, runtime_qualified=False)

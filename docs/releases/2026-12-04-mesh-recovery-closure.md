@@ -1,5 +1,34 @@
 # 4 December: expired-channel recovery and legacy static metadata
 
+## Approved source amendment and packaging correction,13:58UTC
+
+After the separate user approval, exactly109.137.209.84 was appended to the pinned forced-command
+grants for root NL1/NL2 and the restricted NL1 user. Commands, keys and18:00UTC expiry are unchanged;
+old entries are retained. Each host keeps intent, exact preimages and completed readback under
+`/root/fc-mesh-source-amendment-20261204-1800`. Atomic replacement preserves file metadata and
+`sshd -t` passes, without a daemon restart. No other access or duration is added.
+Standard root readback now passes (exit0,11.419s, reconciliation PASS), following the actual changed
+source binding; the original NL1 refusal is retained. Forwarding invocation11c63995aceb4f41ab991ed8e6f5efad
+is active, Restart=no, with17:59:59UTC stop. Grants expire18:00UTC; no further window is approved.
+Fresh13:56UTC observations independently retain the current COMMITTED operation, exact CLEANED
+archives/unowned participants, floor27505 and16:38:29UTC expiry, matching directories and unchanged
+active gateways. This is OWNER-assisted continuity, not autonomous renewal or reconnect acceptance.
+
+Control-panel47346220847/55d7 fails11 of159 selected tests at CANDIDATE_PIN. The source change was
+explicitly admitted operationally but its packaging candidate still pinned the predecessor helper.
+Artifact15848470224 is retained (ZIP SHA256
+`d18914ec8545ee975df6093815222a308e779bdf03545d8c101da5c3462e7bd3`).
+The correction pins collector_binding tocdc4d037ba09cb28155e817348df3be4753c3900d4831846e27da8f8b60a6278,
+admits the exact19d906 predecessor only in history, and preserves its full bytes for rollback.
+Receipt baseline remains mandatory-v1; the separate candidate label names relocated-probe-v1.
+No reader/admission/source guard is loosened.161 workflow-selected tests and72 fresh-process,
+network-isolated UID1000 namespace cases pass, including old and canonical probe scopes.
+Two preliminary container invocations failed before tests (missing/usr/bin/python3; nonroot image
+USER); the explicit root disposable container supplies the expected interpreter alias. These are
+not production changes. Corrected panel CI is still required; no release or deployment is implied.
+a208 phase047343565581 is SUCCESS. Linux47343565700 passed dependency preparation but was
+superseded/cancelled during the full suite, before render/build/extracted gates; it is not PASS.
+
 ## 13:29 UTC final readback and native CI result
 
 RU freshly identifies `owner-mesh-20261204-expired-channel-recovery-1` as COMMITTED with

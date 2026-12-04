@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+4December13:58UTC — separately approved source109.137.209.84 amendment is APPLIED to the
+same forced-command root NL1/NL2 and restricted-user NL1 grants, still expiring18:00UTC.
+Original entries/preimages/intent are preserved; sshd was not restarted. Standard root readback
+passes after the changed input; its earlier refusal remains recorded. OWNER forwarding is active,
+Restart=no, stop17:59:59UTC. Fresh13:56 readbacks retain COMMITTED/CLEANED/unowned all three,
+floor27505/expiry16:38:29UTC and unchanged active gateways. No renewal replay or autonomy claim.
+55d7 panel CI47346220847 fails11/159 cases at CANDIDATE_PIN: the packager retained the old
+collector-binding hash. Explicit successor pin/history and exact rollback fixture now pass161
+focused tests plus72 isolated native UID1000 cases; fresh CI is required. a208 phase0 succeeded;
+its Linux job was superseded/cancelled, not accepted. Complete closure/admission remain unfinished.
+
 4December13:47UTC — user confirms AWG connected and panel recovered. Canonical collector
 rebinding installed after89 focused tests and15 isolated UID1000 mandatory-admission cases.
 All815 inventory/101 probe historical markers retained byte-for-byte; no drain/capture permit.

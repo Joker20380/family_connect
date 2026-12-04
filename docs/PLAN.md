@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+4December13:58UTC — approved OWNER source amendment applied within the existing18:00 window;
+root consumer readback PASS, no extension or old-operation replay. Current gateways remain active.
+Address the fresh panel packaging CANDIDATE_PIN failure with explicit candidate/history pins,
+not relaxed admission.161 focused/72 native cases pass; corrected scoped CI remains required.
+Continue the selected complete sender/receiver/downstream closure→capture→verify→admission.
+No production CLOSE from component results; load consumer binding and normal API are still open.
+
 4December13:47UTC — panel incident recovered and confirmed by user. Resume the selected complete
 closure→capture→independent verify→separate admission composition, not full HA/support75.
 Keep the AWG transient cause unresolved; source55d7ad44 only registers relocated probe admission,
