@@ -23,12 +23,35 @@ from test_control_ha_support_resume import stage_generation, Channel
 
 def accepted(paired, tmp_path):
     manager, plan, root, data, mailbox = paired
-    assert run(root, mailbox) == 'HANDOFF_OPEN_CAPTURE_DENIED'
+    outcome = run(root, mailbox)
+    diagnostic = {}
+    if outcome != 'HANDOFF_OPEN_CAPTURE_DENIED':
+        for path in (root/'terminal-failure.json', Path(plan['participant'])/'drain/error.json',
+                     root/'handoff-recovery-intent.json'):
+            if path.exists():
+                diagnostic[str(path.relative_to(root)) if path.is_relative_to(root) else path.name] = read(path)
+    assert outcome == 'HANDOFF_OPEN_CAPTURE_DENIED', dict(result=outcome, precondition=diagnostic)
     before = notice_snapshot(data, int(manager.state()['MainPID']), seed=True)
     with Gate(plan['gate']).operation() as operation:
         operation.uncertain()
     controller = stopped.StoppedSupport(root, tmp_path / 'stopped-component', mailbox)
     return controller, before
+
+
+@pytest.mark.parametrize('terminal_present', [True, False])
+def test_failed_handoff_precondition_preserves_original_terminal_reason(tmp_path, monkeypatch, terminal_present):
+    root = tmp_path/'handoff'
+    root.mkdir()
+    participant = tmp_path/'participant'
+    (participant/'drain').mkdir(parents=True)
+    refusal = dict(reason='ORIGINAL_TERMINAL_REFUSAL', irreversible=True, capture_permitted=False)
+    (participant/'drain/error.json').write_text(json.dumps(refusal))
+    if terminal_present:
+        (root/'terminal-failure.json').write_text(json.dumps(refusal))
+    monkeypatch.setitem(accepted.__globals__, 'run', lambda *args: 'MANUAL_RECONCILIATION_REQUIRED')
+    with pytest.raises(AssertionError, match='ORIGINAL_TERMINAL_REFUSAL'):
+        accepted((None, dict(participant=str(participant)), root, None, None), tmp_path)
+    assert read(participant/'drain/error.json') == refusal
 
 
 @pytest.mark.parametrize('service', [True], indirect=True)

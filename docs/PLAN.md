@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+4December13:00UTC — recovered NL1/NL2 native traffic checks pass without changing identity;
+normal API/client rollout and autonomy remain distinct. Preserve ab10 support361/1: original
+artifact lacks terminal reason, so diagnose the unchanged handoff guard with retained terminal
+records before its SIGKILL test. Diagnostic unit cases pass; native execution remains required.
+Current scoped Linux job has passed dependency preparation, but its remaining mandatory stages
+are pending. No new deployment or expansion into support-only75 follows from these checks.
+
 4December12:50UTC — migration resumed by explicit user request, not by the storage queue.
 Fresh outage recovery uses a separately approved OWNER window to18:00UTC and a NEW operation,
 now COMMITTED/CLEANED all three, floor27505/expiry16:38:29UTC. Keep its original refusal and the

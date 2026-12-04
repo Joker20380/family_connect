@@ -1,5 +1,37 @@
 # 4 December: expired-channel recovery and legacy static metadata
 
+## 13:00 UTC traffic and scoped CI follow-up
+
+Reused the accepted native binaries (NL1 `47996b050529269c9007354adf05c28eb83368727f40006c2149d12b94308e5c`,
+NL2 `e113e7e9266419ab4a845a19a5538b4d59a6eed599ad68d071afe65f251afe05`) and unchanged existing
+identity. Fresh sequential probes at12:48/12:49 UTC pass authenticated family, HTTPS4/4,
+DNS3/3, expected egress and mux; both native processes are reaped. HTTP readiness and
+native import return200. No SSH user-traffic forwarding is used. Receipts stay private
+in the current LinuxData task directory. This does not accept normal NL1 API, upgrade a
+physical device or prove OWNER-free operation. Host import failures before execution
+remain recorded; the reused dependency container supplied the missing imports.
+
+Original native-support47244815440 artifact contains XML/log/receipt/collector-sandbox,
+but no original terminal-failure reason. It records361 PASS/1 FAIL before SIGKILL at
+`accepted()`: expected HANDOFF_OPEN_CAPTURE_DENIED, got MANUAL_RECONCILIATION_REQUIRED.
+The diagnostic-only test assertion now includes the terminal-failure, participant drain
+error and handoff recovery intent on that exact refusal. Two focused cases pass,
+including an absent terminal document with the original drain error retained. Runtime
+guards, timeout and production support-only75 are unchanged. This is diagnostic readiness,
+not resolution of the original failure; a new isolated native result is still required.
+The first local collection lacked LXMF; the successful2-test run used the existing image
+with the hash-locked messenger dependency in an ephemeral directory. No shared Docker
+network or service was changed when the default bridge was found absent.
+
+Original Linux47244815414 reached the60-minute limit during Local HTTP contract proxy
+dependency preparation and was CANCELLED before the suite/render/build/extracted checks.
+The exact stalled download is not established by the available log excerpt. New scoped
+candidatea959b31d Linux47337993188 passes that dependency step and reaches the full suite,
+confirming this obstacle is absent on the new runner, not establishing the old root cause
+or an overall PASS. Wire47337992997 is SUCCESS; phase047337993119 is pending. These are
+source CI runs, not deployment. Accepted historical phase0/wire/runtime inputs retain only
+their original scope; no independent workflow was manually rerun without changed inputs.
+
 ## Scope and fresh prestate
 
 Selected work resumes checkpoint `7f2e733d` on the existing

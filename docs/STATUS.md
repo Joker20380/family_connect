@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+4December13:00UTC — both recovered gateways pass fresh existing-identity native traffic:
+HTTPS4/4, DNS3/3, authenticated family, expected egress and mux; no SSH user-traffic fallback.
+This is not normal NL1 API acceptance, device rollout or OWNER independence. The ab10 native
+artifact did not retain the handoff's original terminal reason; a diagnostic-only assertion now
+includes the terminal/drain/recovery records before the SIGKILL scenario (2 focused tests pass).
+The original361 PASS/1 FAIL remains unresolved; no guard or production support75 change.
+Candidatea959b31d Linux47337993188 has passed the dependency step that stalled in47244815414;
+full-suite/render/build/extracted-runtime are not yet accepted. Wire47337992997 is SUCCESS;
+phase047337993119 remains pending. See the [current report](releases/2026-12-04-mesh-recovery-closure.md).
+
 4December12:50UTC — fresh expired-material outage confirmed; separately approved OWNER recovery
 through18:00UTC completes the new operation `owner-mesh-20261204-expired-channel-recovery-1`
 COMMITTED/CLEANED on all three nodes, unowned, floor27505, leaf/CRL16:38:29UTC. Original
