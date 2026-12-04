@@ -1,5 +1,21 @@
 # Текущее состояние / Current state
 
+4December15:27UTC — OWNER forwarder failed255 at14:58:54UTC; actual source changed again,
+109.137.209.84→94.109.163.8 (confirmed by both NL SSH_CONNECTION readbacks). A separate OWNER
+decision approves this source within the SAME18:00UTC end. Two NL1 grants (load/restricted) and
+two NL2 grants (load/register) are added with preserved preimages, forced commands, restrict,
+expiry and exact-line cleanup timers; no sshd restart. New forward invocation4cf35b73 stops17:59:59.
+Root readback now passes RU/NL1/NL2. The load collector is restarted once to remount replacement
+socket inodes; same-invocation reconciliation611f95ea verifies the mounts after the immediate
+namespace check failed. All original renewal/directory timers are restored; no operation replay.
+HTTP registration carrier is staged, NOT active yet. It preserves exact installed58c5fde9/key/pins,
+allows only both exact register argv until17:59:30, and passes unrelated SSH unchanged.53 tests
+pass; one native user-systemd drain test passes after supplying the missing pinned RNS dependency.
+Isolated transition qualifies late child, controller SIGKILL, replacement and completed repeat.
+Both real pinned SSH routes reach the installed gateway's expected EMPTY-input rejection before
+paid_engine; no profile/peer mutation requested. Phone recovery remains unaccepted until activation
+and user-path verification. No CLOSE/capture/admission or autonomous acceptance; RU remains writer.
+
 4December14:25UTC — user corrects the earlier recovery report: AWG works only intermittently
 on NL2, and the app reports failure to obtain the server list. Availability is NOT accepted.
 Installed HTTP58c5fde9 performs a synchronous pinned `register` SSH before returning an explicit

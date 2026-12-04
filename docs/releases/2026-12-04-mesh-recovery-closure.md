@@ -44,6 +44,60 @@ not production changes. Corrected panel CI is still required; no release or depl
 a208 phase047343565581 is SUCCESS. Linux47343565700 passed dependency preparation but was
 superseded/cancelled during the full suite, before render/build/extracted gates; it is not PASS.
 
+## 15:27 UTC source change and qualified registration recovery
+
+At14:58:54UTC the OWNER user forwarder exits255, explicitly reporting a timeout to RU. A stale
+RU reverse-forward session remains listening. Fresh coordinator/participant readbacks establish
+the exact `owner-mesh-20261204-expired-channel-recovery-1` as COMMITTED/CLEANED/unowned all three,
+floor27505, leaf/CRL expiry16:38:29UTC. Only the orphan forwarding session is terminated after
+PID/start-time/socket-FD/empty-child/source checks, using pidfd SIGTERM; general sshd is untouched.
+Fresh relay invocation `4cf35b731425452889980beb0132bff1` retains18:00 expiry/17:59:59 stop/Restart=no.
+
+Both NL report OWNER source94.109.163.8, not the previously approved109.137.209.84. Initial NL1
+restricted readback is REFUSED, not a successful retry. The separate subsequent OWNER decision
+authorizes this exact new source within the same18:00 window. NL1 load/restricted and NL2 load/
+register receive narrowly added source-bound forced grants; previous lines and metadata remain.
+Each node retains intent/preimages/completion under `/root/fc-mesh-source-amendment-20261204-1518`.
+An18:00 UTC cleanup timer removes only the exact additions; expiry independently denies new auth.
+No shell grant, identity change or sshd restart. Root readbacks then pass all six RU/NL phases.
+
+The load collector is restarted once to remount the recreated sockets. Its immediate namespace
+assertion fails; independent reconciliation of invocation `611f95ea339e42a382d3a2e931714dec` verifies
+the actual mounts without another restart and restores both original timers. An earlier operator
+precheck fails before mutation because its string replacement also altered the retained unit text;
+the corrected comparison uses the unmodified prestate. Both failures are retained in private evidence.
+
+`scripts/http_registration_ssh.py` is a separate HTTP-only carrier, not a relaxation of the existing
+renewal/load adapter. It checks exact root-owned config/dependencies, installed archive/key/pins,
+two exact register argv, root-owned sockets and a finite window. New dispatch stops17:59:30UTC;
+the stream expires18:00. Selected failures never fall back or replay; unrelated HTTP SSH retains
+the original binary/argv, including after expiry. The permanent source/global SSH is not replaced.
+Staged package: `/var/lib/fc-profile-control/http-register-20261204-1800-9a2c2893c8db`.
+The installed HTTP remains58c5fde9, invocation5386fc64, until the separately reconciled transition.
+
+Qualification:53 selected tests PASS/one explicit native skip in the prepared image. The native
+user-systemd test initially fails BEFORE listening because the host interpreter lacks RNS; journal
+preserves ModuleNotFoundError. Installing the identity lock into a private test venv yields1 PASS.
+The actual installed lifecycle source matches the tested source. The isolated root/PID1 transition
+qualifies an admitted late child, controller SIGKILL while draining, replacement controller,
+ignored completed response and completed repeat without restart. Operator SHA256:
+`c17e662ee358621017c3e9f26d3e16dd2f16c77d4ac681868ecf1e1badb4de89`.
+Qualification first finds a missing inactive InvocationID lookup (fixed with an explicit optional
+read), then a fixture missing its SSH mount source (supplied only in the isolated fixture). Neither
+failure is suppressed or called flaky. The fixture uses synthetic SSH for mount lifecycle only.
+
+Separately, real strict-pinned SSH with the installed registration key reaches BOTH actual gateway
+generations69f32dbf, at2.367/1.673s. Empty input is deliberately rejected before paid_engine/DB work.
+The initial expected JSONDecodeError assertion was wrong: inspection of the pinned installed
+gateway confirms its outer handler emits `Open AWG service unavailable`; the observed original
+result is retained. No registration request, peer change or paid operation is replayed.
+
+Production HTTP activation and phone acceptance are still pending at this source checkpoint.
+The recovery executor and exact prestate/intent/qualified bytes are retained privately; do not
+fabricate closure proofs from this availability transition. At expiry the carrier remains closed
+for register, not automatically replaced with an unqualified direct fallback. Rollback requires
+graceful draining and removal of only the new service drop-in; it is not proof direct RU→NL works.
+
 ## 14:25 UTC corrected incident: profile registration and load are separate
 
 The user retracts the earlier broad recovery observation: only NL2 AWG connects intermittently,

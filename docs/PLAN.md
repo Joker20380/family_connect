@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+4December15:27UTC — new OWNER-source decision is applied within18:00, root readbacks pass and
+original timers are restored. Finish the qualified HTTP-only registration-carrier activation,
+reconcile its actual mounted bindings, then verify public load and BOTH handset AWG paths.
+Native transition qualification includes late effects/controller loss/replacement/completed repeat;
+this is an availability transition, NOT migration closure. Preserve expiry and original failures.
+Resume the selected full closure composition only after this operational interruption is resolved.
+
 4December14:25UTC — operational incident supersedes sender implementation: the user's corrected
 AWG/profile-fetch failures remain OPEN. Load alone is restored and publicly verified on both NL.
 The installed profile handler still calls direct RU→NL SSH register; read-only probes reproduce NL1
