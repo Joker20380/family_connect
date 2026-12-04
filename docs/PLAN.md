@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+4December01:12UTC: actual mailbox dispatcher/import sealing is implemented and passes the bounded
+real SSH/PAM fixture without changing production. Continue the **same integrated operation**:
+static/sender retirement, covered old lifetimes, actual closure producers, capture/verify and separate
+live-fence admission. Mailbox CLOSE alone cannot supply chat CLOSED. Preserve04:30 OWNER hard limit;
+no new continuation authorized. NL1 bootstrap exchange substage remains UNKNOWN, not proven missing
+descriptor: its event follows BYE. Accepted source inputs must be checked before CI reuse.
+
 00:45UTC: runtimef47b61a8 phase0/Linux/wire all SUCCESS; final real PAM/source qualification is
 recorded without expanding local QUIESCENT to receiver closure. The selected NEXT remains complete
 actual mandatory/static/mailbox/full-sender coverage and live closure proofs → capture/verify/live-fence
@@ -29,7 +36,7 @@ API/rollout and NL1's incomplete traffic acceptance explicit.00:40 owners absent
 OWNER deadline is unchanged, and the next natural due is still future/PENDING. No further grant authorized.
 
 00:23UTC operational gate: NL2 full native PASS; NL1's single fresh probe refuses bootstrap after
-its bootstrap-auth event, before descriptor/dedicated authentication. Preserve exact client output
+its bootstrap-auth event, within an unresolved bootstrap exchange and before dedicated authentication. Preserve exact client output
 and gateway invocation/trace; later carrier handshake timeout is not proven root cause. No repeats
 to green or timeout increases. Keep this separate from full receiver proof implementation and old EOF.
 

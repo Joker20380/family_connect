@@ -39,6 +39,18 @@ if kind == 'profile-launcher':
         os.set_inheritable(libraries[0], True)
         native_exec(executable, [*argv[:-1], '/proc/self/fd/' + str(libraries[0])], environment)
     os.execve = snapshot_exec
+elif kind == 'mesh-mailbox':
+    for name, import_descriptor in zip(('messenger', 'messenger.membership'), libraries):
+        imported = types.ModuleType(name)
+        imported.__file__ = '/proc/self/fd/' + str(import_descriptor)
+        imported.__package__ = 'messenger'
+        if name == 'messenger':
+            imported.__path__ = []
+        sys.modules[name] = imported
+        with open(imported.__file__, 'rb') as source:
+            exec(compile(source.read(), imported.__file__, 'exec'), imported.__dict__)
+        if name == 'messenger.membership':
+            sys.modules['messenger'].membership = imported
 else:
     sys.path[:0] = ['/proc/self/fd/' + str(item) for item in libraries]
 sys.argv = [spelling, *arguments]

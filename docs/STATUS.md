@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+4December01:12UTC: the exact installed mailbox has an implemented mandatory dispatcher with
+sealed native and explicit messenger imports, admitted before imports/stdin/effect.41 scoped checks
+and a small real NL1 SSH/PAM namespace fixture pass: packaged publication/ACK, stale refusal,
+loaded legacy late write after CLOSE with discarded ACK, closed SSH/manual refusal and replacement
+controller CLOSE readback. Production mailbox/gateway/paid-watch invocations are unchanged.
+This is not full chat/cohort closure or cutover; the integrated operation still needs static/sender
+coverage and live proof composition. Source CI remains required.01:01 readback remains CLEANED,
+unowned all three, floor27503, expiry02:53:17UTC; latest00:52 poll is NOOP. OWNER ends04:30UTC.
+Correction to the00:23 classification: `bootstrap_descriptor_received` follows the complete
+requestTransport exchange, including BYE. Its absence does **not** prove missing descriptor delivery.
+NL1 bootstrap exchange substage remains UNKNOWN; dedicated auth/traffic were not reached.
+
 00:45UTC checkpoint: runtimef47b61a8 phase047234816255 (tests/failover), Linux47234816238 and
 wire47234816242 all SUCCESS, first attempts.123 scoped root +26 context checks pass. Independent
 post-fixture readbacks verify delivered capsule hashes, owner/modes and cleanup for NL1/NL2/distinct
@@ -14,7 +26,7 @@ Normal NL1 API/126-desktop rollout and the new incomplete NL1 traffic probe rema
 
 00:23UTC operational update: one fresh native attempt per NL. NL2 passes readiness/import,
 dedicated Family authentication, HTTPS4/4, DNS3/3 and expected egress. NL1 imports the signed
-directory but rejects bootstrap before receiving the dedicated descriptor: bootstrap_protocol_rejected.
+directory but rejects the bootstrap exchange: bootstrap_protocol_rejected; its precise substage is UNKNOWN.
 Its bootstrap Family-auth event is present; dedicated authentication/HTTPS/DNS/egress are NOT_REACHED,
 not four proven HTTPS failures. The same gateway invocation later reports RELIABLE_HANDSHAKE_TIMEOUT;
 this temporal observation does not establish the earlier client's root cause. No retry/restart/limit change.

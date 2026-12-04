@@ -1,5 +1,35 @@
 # NL1 MESH control relocation — preparation checkpoint,3 December2026
 
+## 4December01:12UTC — mandatory actual mailbox, not full closure
+
+New `capture_mailbox` pins the installed7e575dd6 native and5276c4de/a0c7513c messenger modules.
+After admission, the child preloads these sealed modules before executing native bytes; the native
+`ROOT/app` sys.path insertion cannot redirect the imports. The ordinary lock, sequence/expiry,
+atomic replacement, fsync,0640/group and ACK algorithm is unchanged. Register matching is unchanged.
+Canonical installer validates exact source/import/interpreter/policy/package bindings and preserves
+the SSH `python -B accept_membership.py` contract. It does not attest alternate launch paths or
+already-loaded code. Generic launcher bypass and sender/static closure remain required inputs.
+
+41 targeted root checks PASS. Private small real NL1 SSH/PAM fixture0111 uses exact installed bytes
+and a mount-isolated mailbox with synthetic keys only: packaged nonempty publication and exact ACK,
+stale refusal, old Python loaded before replacement/CLOSE completing its late sequence2 write with
+discarded ACK, subsequent SSH/manual refusal, replacement-controller CLOSE with unchanged durable
+marker, and changed import rejection before effect. Original production gateway, mailbox and
+paid-watch invocations remain unchanged; own SSH unit/processes removed. Fixture0110's comparison
+incorrectly included volatile observed_at in repeat equality; its failed evidence is retained, and0111
+checks stable fields plus exact marker bytes. No production receiver installation or full closure proof.
+
+01:01UTC readback independently verifies the same scheduled1796338366 COMMITTED/CLEANED archives,
+unowned all three, floor27503, leaf/CRL02:53:17UTC. Latest00:52 invocation
+dad526cbf30b4c69976c1dc4a9bc413c is NOOP; true next due remains pending. Load ages26.95/25.95s.
+OWNER2232 remains original invocation, Restart=no, stop04:29:59/grants04:30; no extension installed.
+Normal API8443, rollout and complete transfer are unaccepted. Signed127 is not rebuilt or signed.
+
+Correction to prior NL1 wording: absence of bootstrap_descriptor_received does not prove that the
+descriptor was never received; the event follows requestTransport including BYE. Preserve raw receipts,
+classify the exchange substage UNKNOWN and dedicated auth/traffic NOT_REACHED. The later gateway
+RELIABLE_HANDSHAKE_TIMEOUT still does not establish cause of the earlier client rejection.
+
 ## 4December00:45UTC — source gates closed, production handoff still blocked
 
 Runtimef47b61a8a0e64bdc174d7c0f112b3c2e320f89a0 passes phase047234816255 (tests and failover),
