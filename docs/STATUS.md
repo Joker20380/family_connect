@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+00:23UTC operational update: one fresh native attempt per NL. NL2 passes readiness/import,
+dedicated Family authentication, HTTPS4/4, DNS3/3 and expected egress. NL1 imports the signed
+directory but rejects bootstrap before receiving the dedicated descriptor: bootstrap_protocol_rejected.
+Its bootstrap Family-auth event is present; dedicated authentication/HTTPS/DNS/egress are NOT_REACHED,
+not four proven HTTPS failures. The same gateway invocation later reports RELIABLE_HANDSHAKE_TIMEOUT;
+this temporal observation does not establish the earlier client's root cause. No retry/restart/limit change.
+Both load samples remain fresh. [Operational receipt](releases/2026-12-04-mesh-pam-operational.receipt.json).
+Migration/cutover and full user stability are still unaccepted; this new refusal is separate from historical EOF.
+
 00:15UTC: a new targeted regression reproduces completed-repeat accepting a receipt read that
 finishes after the deadline. The successor checks the budget after reading and binds the retained
 receipt to the current exact observation (except its original timestamp).123 root tests pass;

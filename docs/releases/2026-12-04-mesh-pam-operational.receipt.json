@@ -1,0 +1,263 @@
+{
+  "active_writer": "RU",
+  "client_rollout_accepted": false,
+  "coordinator_operation": "scheduled-1796338366-124eb0a8963837fd",
+  "coordinator_state": "COMMITTED",
+  "last_poll": {
+    "at": "2026-12-04T00:07:59.202452Z",
+    "invocation": "b6d24cefe02b4273ab1068ed4e40f652",
+    "result": "NOOP"
+  },
+  "load": {
+    "ages_seconds": {
+      "nl-amsterdam-1": 17.57448673248291,
+      "nl-amsterdam-2": 15.57448673248291
+    },
+    "at": 1796343654.5744867,
+    "http_status": 200,
+    "private_sha256": "2b52f51f2f54914f88748cbae840c20f27f654f4b6874243b9f234a82c73946d"
+  },
+  "new_due_renewal": false,
+  "nl1_gateway_observation": {
+    "causality": "ONE_GATEWAY_TRACE_IN_WINDOW; later gateway timeout does not establish cause of earlier client protocol rejection",
+    "client_failure_substage": "UNKNOWN_WITH_CURRENT_PROBE_DIAGNOSTICS",
+    "gateway_failure": {
+      "ack_seen": false,
+      "at": "2026-12-04T00:18:17.248Z",
+      "close_source": "RELIABLE_EXHAUSTION",
+      "reason": "RELIABLE_HANDSHAKE_TIMEOUT",
+      "reliable_ack_age_ms": 20000,
+      "rx": 0,
+      "stage": "CARRIER",
+      "tx": 0
+    },
+    "invocation": "eb248a6c8bcc49a4bafa034a8e7c7252",
+    "private_sha256": "deb326f87293f8d5607420f5fe639296622c4930a352e65b7e35e081b21c05d5",
+    "restarts": 0,
+    "start_utc": "2026-12-03T22:53:47Z",
+    "trace_tag_sha256": "1b67acebfdd92b5aab42dc4b9e1fe87d97d5786b8294b4e593b205d6bda4f82a",
+    "window": [
+      "2026-12-04T00:17:30Z",
+      "2026-12-04T00:19:00Z"
+    ]
+  },
+  "nodes": {
+    "NL1": {
+      "archive_verified": true,
+      "at": "2026-12-04T00:11:40.784188+00:00",
+      "authorities": {
+        "authority": {
+          "authority_sha256": "39919c91656e1b760088419de8cd2818ac1fad085ffedf8475f947d6a30f3922",
+          "expires_at": 1800139008,
+          "issued_at": 1792363008,
+          "issuer_expiry": "2027-01-16 22:36:48+00:00",
+          "minimum_revision": 1,
+          "signature_verified": true
+        }
+      },
+      "crl": {
+        "expires_at": "2026-12-04 02:53:17+00:00",
+        "sequence": 27503,
+        "sha256": "f331a86d86c382de2af2552fd854cd538d5eeaf4be479691c67dc08c4572556a"
+      },
+      "directories": {
+        "NL": {
+          "expires_at": "2026-12-04T02:53:47.179603877Z",
+          "validation": "PASS"
+        }
+      },
+      "leaf": {
+        "expires_at": "2026-12-04 02:53:17+00:00",
+        "minimum_crl": 27503,
+        "minimum_revision": 1
+      },
+      "ownership": null,
+      "private_sha256": "d7b0571b46bf6cbf611be5eb4ff8c000d09addd083c3ae7107f1d9d141c4f43b",
+      "terminal": "CLEANED"
+    },
+    "NL2": {
+      "archive_verified": true,
+      "at": "2026-12-04T00:11:42.014802+00:00",
+      "authorities": {
+        "authority": {
+          "authority_sha256": "63f6ac9b425d3646f0c636e0fda5be77feacf3d3b4107235a03e509329e048c6",
+          "expires_at": 1800139008,
+          "issued_at": 1793731277,
+          "issuer_expiry": "2027-01-16 22:36:48+00:00",
+          "minimum_revision": 1,
+          "signature_verified": true
+        }
+      },
+      "crl": {
+        "expires_at": "2026-12-04 02:53:17+00:00",
+        "sequence": 27503,
+        "sha256": "f331a86d86c382de2af2552fd854cd538d5eeaf4be479691c67dc08c4572556a"
+      },
+      "directories": {
+        "NL2": {
+          "expires_at": "2026-12-04T02:53:49.305684044Z",
+          "validation": "PASS"
+        }
+      },
+      "leaf": {
+        "expires_at": "2026-12-04 02:53:17+00:00",
+        "minimum_crl": 27503,
+        "minimum_revision": 1
+      },
+      "ownership": null,
+      "private_sha256": "589cc488b0287c39cc764698145fc98f486a0511b83a289c28b88e79e88aa607",
+      "terminal": "CLEANED"
+    },
+    "RU": {
+      "archive_verified": true,
+      "at": "2026-12-04T00:11:39.194348+00:00",
+      "authorities": {
+        "authority": {
+          "authority_sha256": "39919c91656e1b760088419de8cd2818ac1fad085ffedf8475f947d6a30f3922",
+          "expires_at": 1800139008,
+          "issued_at": 1792363008,
+          "issuer_expiry": "2027-01-16 22:36:48+00:00",
+          "minimum_revision": 1,
+          "signature_verified": true
+        },
+        "secondary_authority": {
+          "authority_sha256": "63f6ac9b425d3646f0c636e0fda5be77feacf3d3b4107235a03e509329e048c6",
+          "expires_at": 1800139008,
+          "issued_at": 1793731277,
+          "issuer_expiry": "2027-01-16 22:36:48+00:00",
+          "minimum_revision": 1,
+          "signature_verified": true
+        }
+      },
+      "crl": {
+        "expires_at": "2026-12-04 02:53:17+00:00",
+        "sequence": 27503,
+        "sha256": "f331a86d86c382de2af2552fd854cd538d5eeaf4be479691c67dc08c4572556a"
+      },
+      "directories": {
+        "NL": {
+          "expires_at": "2026-12-04T02:53:47.179603877Z",
+          "validation": "PASS"
+        },
+        "NL2": {
+          "expires_at": "2026-12-04T02:53:49.305684044Z",
+          "validation": "PASS"
+        }
+      },
+      "leaf": null,
+      "ownership": null,
+      "private_sha256": "115bb12be4ac9bc90d5afde8254a0c111938fb672de51be9a0de460b6cb494dc",
+      "terminal": "CLEANED"
+    }
+  },
+  "normal_nl1_api_accepted": false,
+  "observed_at": 1796343097.9361434,
+  "owner": {
+    "active": true,
+    "grant_expiry_utc": "2026-12-04T04:30:00Z",
+    "invocation": "c8e7d89dba904358991478fec4c5909a",
+    "new_extension": false,
+    "private_sha256": "04d3e3818f768fb8f5efa2643a6a999f31f16446bfeedce090d2eb88d2539a6c",
+    "restart": "no",
+    "stop_utc": "2026-12-04T04:29:59Z"
+  },
+  "owner_independence": false,
+  "pre_network_fixture_failures": "First launch omitted repository PYTHONPATH; both imports refused before identity/RPC/network work. Original logs retained; one actual native probe per NL after restoring required import context.",
+  "production_cutover": false,
+  "schema": "fc-mesh-migration-live-observation-v1",
+  "traffic": {
+    "NL1": {
+      "challenge": {
+        "status": 200,
+        "tls_version": "TLSv1.3"
+      },
+      "classification": "BOOTSTRAP_PROTOCOL_REJECTED_AFTER_BOOTSTRAP_FAMILY_AUTH_BEFORE_DESCRIPTOR_RECEIVED; dedicated Family authentication/HTTPS/DNS/egress NOT_REACHED",
+      "cleanup": {
+        "identity_unchanged": true,
+        "native_probe_reaped": true,
+        "no_ssh_forward": true
+      },
+      "delivery": {
+        "status": 200,
+        "tls_version": "TLSv1.3"
+      },
+      "evidence_sha256": {
+        "cleanup.json": "f71c5c543eea346d363d8142c3ec33d20de3cd077e4f3dd3d00d40d05a288725",
+        "mux.stderr": "69aa86f65c78f2ebf1170718c52980ebfd22cdf76751cb908783d20a00ade00f",
+        "mux.stdout": "b786fca5fe5875d7fdfe5c85ed010c4f89d7d405f60572662e855ebc5ac9fd16",
+        "receipt.json": "2631a7fbd7760292c8775dc2c80003b683d949fc8b7e88036511ede25641b0b9"
+      },
+      "receipt": {
+        "at": 1796343483,
+        "binary_sha256": "47996b050529269c9007354adf05c28eb83368727f40006c2149d12b94308e5c",
+        "directory_source": "AUTHENTICATED_HTTPS_READINESS_NATIVE_IMPORT",
+        "dns_pass": 0,
+        "events": {
+          "bootstrap_cache_loaded": 1,
+          "bootstrap_carrier_connected": 1,
+          "bootstrap_family_auth": 1,
+          "bootstrap_normal_control_unavailable": 1
+        },
+        "expected_egress": false,
+        "family_authenticated": false,
+        "https_pass": 0,
+        "mux_pass": false,
+        "node": "NL1",
+        "returncode": 1
+      },
+      "stderr": "room broker: bootstrap_protocol_rejected"
+    },
+    "NL2": {
+      "challenge": {
+        "status": 200,
+        "tls_version": "TLSv1.3"
+      },
+      "cleanup": {
+        "identity_unchanged": true,
+        "native_probe_reaped": true,
+        "no_ssh_forward": true
+      },
+      "delivery": {
+        "status": 200,
+        "tls_version": "TLSv1.3"
+      },
+      "evidence_sha256": {
+        "cleanup.json": "f71c5c543eea346d363d8142c3ec33d20de3cd077e4f3dd3d00d40d05a288725",
+        "mux.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "mux.stdout": "789401b05515d429b8e460c9a1e94fe4a001fe3b90a47de2e94379b87bf4477d",
+        "receipt.json": "e5d055099405e279dc5cf3cbe923c0f7eafb00ef50047dd99b383354e2f7de6b"
+      },
+      "receipt": {
+        "at": 1796343546,
+        "binary_sha256": "e113e7e9266419ab4a845a19a5538b4d59a6eed599ad68d071afe65f251afe05",
+        "directory_source": "AUTHENTICATED_HTTPS_READINESS_NATIVE_IMPORT",
+        "dns_pass": 3,
+        "events": {
+          "bootstrap_cache_loaded": 1,
+          "bootstrap_carrier_connected": 1,
+          "bootstrap_closed_before_dedicated": 1,
+          "bootstrap_descriptor_received": 1,
+          "bootstrap_family_auth": 1,
+          "bootstrap_normal_control_unavailable": 1,
+          "connected": 1,
+          "family_auth": 1,
+          "mesh2_probe_egress": 1,
+          "mux_dns": 3,
+          "mux_https": 4,
+          "mux_open": 1,
+          "mux_result": 1,
+          "mux_sample": 6,
+          "reliability_final": 1,
+          "start": 1,
+          "summary": 1
+        },
+        "expected_egress": true,
+        "family_authenticated": true,
+        "https_pass": 4,
+        "mux_pass": true,
+        "node": "NL2",
+        "returncode": 0
+      }
+    }
+  }
+}

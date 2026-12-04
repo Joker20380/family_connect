@@ -1,5 +1,34 @@
 # NL1 MESH control relocation — preparation checkpoint,3 December2026
 
+## 4December00:23UTC — fresh traffic is not uniformly accepted
+
+Exactly one actual native attempt per NL uses the retained authorized probe identity and unchanged
+source/binary pins. A first local harness launch omitted repository PYTHONPATH and refused during
+import before identity access or networking; both logs are retained. Restoring that required context
+did not change transport, deadlines or credentials. Native processes are reaped and identity hashes
+unchanged; no SSH user-traffic carrier, gateway restart or retry-to-green.
+
+NL2 at00:19:06UTC passes readiness HTTP200/import, dedicated Family authentication, HTTPS4/4,
+DNS3/3 and expected NL2 egress. NL1 at00:18:03UTC has HTTP200/import and bootstrap_family_auth,
+then `room broker: bootstrap_protocol_rejected`, no bootstrap_descriptor_received. Dedicated
+Family authentication, HTTPS, DNS and egress are NOT_REACHED. This is not the earlier HTTPS header EOF,
+not certificate-expiry evidence, and not a passed full user path.
+
+Bounded existing NL1 journal readback00:17:30–00:19:00 has one session trace under unchanged gateway
+invocationeb248a6c8bcc49a4bafa034a8e7c7252 (started22:53:47,NRestarts0). It records authorization,
+room creation, ICE/peer connection established, descriptor issued and bootstrap_handoff. Later at
+00:18:17.248, CARRIER fails RELIABLE_HANDSHAKE_TIMEOUT/RELIABLE_EXHAUSTION with ack_seen=false,
+20,000ms ack age and zero payload counters. This follows the earlier client rejection; it may be a
+consequence and is **not assigned as its cause**. The client binary lacks the exact receive/parse
+substage in this output. No payload was collected. The immutable private journal and hashed session
+tag are bound in the [operational receipt](2026-12-04-mesh-pam-operational.receipt.json).
+
+A separate post-traffic public load read returns HTTP200 with both NL and ages<18s. This does not
+explain the new rejection or historical empty-load/EOF failures. Credentials/floors/ownership and
+the finite OWNER expiry remain as independently observed00:11. No production closure or mutation.
+The single engineering NEXT remains full actual receiver/static/chat/sender-cohort proof composition;
+NL1's incomplete traffic, normal API/rollout and autonomous due remain separate acceptance gates.
+
 ## 4December00:15UTC — completed-repeat boundary repaired
 
 A root regression against sourcefdeed reproduces a late completed-receipt read returning PASS:

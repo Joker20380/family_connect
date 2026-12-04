@@ -21,6 +21,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+00:23UTC operational gate: NL2 full native PASS; NL1's single fresh probe refuses bootstrap after
+its bootstrap-auth event, before descriptor/dedicated authentication. Preserve exact client output
+and gateway invocation/trace; later carrier handshake timeout is not proven root cause. No repeats
+to green or timeout increases. Keep this separate from full receiver proof implementation and old EOF.
+
 00:15UTC: completed-repeat deadline and exact retained-receipt binding are corrected after a
 reproduced late-read counterexample.123 scoped root checks and fresh real PAM2371–2373 pass;
 new source CI is required.00:11 operations remain CLEANED/unowned, floor27503, expiry02:53:17;
