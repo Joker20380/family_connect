@@ -1,5 +1,7 @@
 # Documentation
 
+[4 December: storage policy, verified obsolete-development cleanup and retained OWNER data relocated to LinuxData](development-storage.md).
+
 [3 December: authorized single-owner MESH relocation to existing NL1; capacity/RPC/reconnect qualified, client endpoint candidate, production transfer NOT DONE](releases/2026-12-03-mesh-nl-control-migration.md).
 
 [3 December12:39UTC: live OWNER maintenance, valid material/no owners; provider network access/observation required; exact unsent handoff and16:45UTC boundary](releases/2026-12-03-mesh-hosting-access.md).

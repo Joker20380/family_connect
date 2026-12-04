@@ -199,6 +199,63 @@ Private receipts: `development-retirement-receipt.private.json` and
 could not write its plan with read-only privileges and stopped before effects; the successful
 audit used an explicitly writable evidence directory, with candidate storage still read-only.
 
+## Retained OWNER data relocated to LinuxData
+
+The owner separately requested moving project-related storage off the system partition while
+preserving everything needed for development. Completed at12:19UTC:59 selected directories
+(57447772160 allocated bytes in the pre-copy inventory) plus the small cleanup audit directory.
+The destination is `/mnt/data/family-connect-work/owner-home`, preserving the relative OWNER-home
+layout. This includes17 FC Git worktrees, VM/backing files, private migration/recovery evidence,
+the vault, local FC state and retained packages. Main/common Git metadata were already on LinuxData.
+
+Each directory followed copy → checksum/content and mode/UID/GID/link/ACL/xattr comparison →
+fresh process/fd/mapping/mount check → compatibility-path switch → recheck → original removal.
+Sparse copies restore required QCOW/beyond-EOF allocation before acceptance. A small fixture
+confirmed regular-file, closed UNIX-socket and FIFO preservation. No live database writer or VM
+consumer was admitted for relocation. The otherwise idle ADB server had zero attached devices;
+it was restarted with cwd on LinuxData to release the active worktree directory, preserving keys
+and the existing SDK. No emulator, gateway, shared Docker service or new VM was started/restarted.
+
+The first copy refused a destination timestamp changed by reservation allocation, before path
+switching. Source timestamps were restored after allocation and the same copy was verified again.
+A later observer refused an exiting process's EINVAL mountinfo read after29 completed moves;
+recovery skips completed moves by path/Git readback and ignores EINVAL only for an independently
+absent or Z/X process. Original data remained until each respective verification succeeded.
+These storage refusals and their exact recovery records remain private; neither caused data loss.
+
+Old paths are owner-owned symlinks to the new copies. Git's worktree repair updates registrations;
+each worktree's HEAD and complete porcelain status matched before/after. No branch reset, clean,
+object deletion or history rewrite was used. Historical source/path receipts remain unchanged.
+Filesystem inodes and canonical paths necessarily change: compatibility is not a new strict
+no-symlink/inode launch qualification. Recheck those gates before future use, including VM capacity.
+
+Independent final checks:52 retained APKs and the separately pinned signed127/vault/signing key
+match their saved hashes; both base images pass `qemu-img check` with0 errors; Git connectivity
+passes; the existing3 Docker services remain healthy. An audit-home scan finds no remaining real
+FC directories in the selected root-home categories or FC worktree locations. Shared Docker,
+Codex/application configuration, unrelated projects, Windows and partition layout were not moved.
+
+| Filesystem | Available12:19:00UTC |
+| --- | ---: |
+| System `/` | 67466944512 bytes /67.47GB |
+| LinuxData `/mnt/data` | 68796125184 bytes /68.80GB |
+| `/tmp` | 6416773120 bytes /6.42GB |
+
+Relocation redistributes retained data; it is not additional deletion. The preceding cleanup
+reclaimed about135.5GB net SSD availability and6.2GB tmpfs. The shared disk is not resized.
+The canonical final private readback is `final-after-relocation-v2.private.json`, after the audit
+itself moved; the earlier readback's60-directory count was provisional until that last move.
+An initial audit-move helper failed importing Python modules after chroot, before effects; running
+the host interpreter completed the same checked move. `relocation-receipt.private.json` records
+the59 main moves; its before/after space is the last resumed segment, not the entire relocation.
+The prior cleanup observation and final readback bound the overall space change.
+
+Future storage use follows AGENTS and `docs/development-storage.md`: verify the LinuxData mount,
+budget peak use, share SDK/caches, retire replaced intermediates and unused test instances, and
+retain only named current environments plus required unique state and compact evidence.
+Rollback of a storage move requires fresh free-space/in-use checks and a verified copy back;
+do not simply remove compatibility links or reactivate any historical operation.
+
 ## Separate operational warning
 
 At11:10UTC the local OWNER reconnect unit was failed/inactive, MainPID0, Result=timeout.

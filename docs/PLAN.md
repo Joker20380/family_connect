@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+4December12:19UTC — user-selected cleanup and root→LinuxData relocation are COMPLETE.
+All60 selected directories are verified on LinuxData;17 worktrees preserve HEAD/uncommitted state.
+Root now has67.47GB free. Future development follows the capacity/reuse/end-of-task cleanup
+policy in AGENTS and [development-storage.md](development-storage.md); no silent root fallback.
+The migration engineering queue below is preserved, not started by completion of this task.
+Its resumption requires fresh operational readback and revalidation of changed local storage bindings.
+
 4December11:51UTC — selected storage task: obsolete AVD/cache retirement completed; retain inputs
 needed for further development. Next: copy/verify/switch retained root-filesystem FC directories to
 LinuxData without losing private state, worktrees or current backing chains. Do not move live DBs

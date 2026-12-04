@@ -1,5 +1,20 @@
 # Текущее состояние / Current state
 
+4December12:19UTC — selected local storage task completed; no production/migration deployment.
+About135.5GB of obsolete SSD allocation and6.2GB tmpfs allocation removed across the cleanup
+phases. Retained FC data then moved off root:59 directories/57.45GB plus the small audit directory,
+including17 worktrees, private state/vault and preserved VM/backing material. Every copy was
+content/metadata verified before deleting its original; old paths resolve through compatibility
+symlinks and Git worktree registrations were repaired without reset or history changes.
+Final available space: root67.47GB, LinuxData68.80GB, tmpfs6.42GB.52 APK hashes, signed127,
+vault and signing key verify; both base QCOW checks report0 errors; Git connectivity passes.
+Shared Docker's3 existing services remain healthy; OS/Windows/other projects are unchanged.
+No real FC directories remain in the audited root-home categories/worktree locations; shared
+application/tool storage is intentionally outside this move. Strict inode/no-symlink launch
+bindings must be revalidated before future qualification, not inferred from compatibility paths.
+[Storage policy](development-storage.md) and [full cleanup/move report](releases/2026-12-04-disk-cleanup.md).
+The earlier migration operational observations remain historical; OWNER permission was not extended.
+
 4December11:51UTC — additional explicit retirement of obsolete development environments completed.
 Removed69 inactive old Android AVDs (latest selected modification15November) and selected build
 caches/intermediates:103.705GB allocated across115 targets.52 retained APKs passed hash verification;

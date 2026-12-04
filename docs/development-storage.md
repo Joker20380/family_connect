@@ -16,6 +16,15 @@ SDK copy, build intermediate or emulator generation.
 - Before large downloads, builds, VM reservations or copies, measure free bytes and inodes on
   the actual filesystem. Account for simultaneous old/new copies and leave an explicit reserve.
   Stop before ENOSPC; a free-space figure on another partition is not a capacity PASS.
+- Confirm `/mnt/data` is the mounted LinuxData filesystem, not an ordinary directory on `/`.
+  Missing storage must fail closed instead of silently filling the system partition again.
+
+As of4December12:19UTC,60 retained FC directories, including17 Git worktrees and the cleanup
+audit, have moved from the system filesystem into `family-connect-work/owner-home`. Old OWNER
+paths remain compatibility symlinks. Git registrations point to the relocated worktrees; the
+active feature worktree is `owner-home/.codex/worktrees/dad9/family_connect` beneath that root.
+The main repository/common Git metadata were already on LinuxData and remain there.
+Shared Docker, OS/tool configuration and other projects were not moved or restarted.
 
 ## End-of-task cleanup
 

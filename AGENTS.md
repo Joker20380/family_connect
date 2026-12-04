@@ -41,6 +41,8 @@ development data on LinuxData, not the system filesystem. Use
 LinuxData repository for source. See `docs/development-storage.md`.
 
 - Check free bytes/inodes and budget peak copy/build/reservation space before large work.
+- Confirm LinuxData is actually mounted before creating large files; never fall back to the
+  underlying system-disk mountpoint when the data filesystem is unavailable.
 - Reuse a maintained SDK/toolchain and bounded caches; do not clone them for every experiment.
 - When a replacement is verified, remove superseded regenerable intermediates and unused
   temporary copies. Finish each task with a cleanup/retention summary, not another full archive.
