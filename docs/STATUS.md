@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+4December13:14UTC — independent13:04–13:05 readbacks retain COMMITTED/CLEANED/unowned,
+floor27505 and16:38:29UTC leaf/CRL. Both gateways retain their recovery invocations with
+NRestarts0; OWNER1800 is active, finite, Restart=no. The load diagnostic still fails its
+unchanged6s contract on NL2; BrokenPipe follows controller timeout and is not a proven cause.
+Root consumers use the new window; load remains on the old expired binding, not silently migrated.
+Fresh installed-source inventory exposes nine further archive launch paths beyond the static-six
+cohort, including paid-operator1000:1000:0664 and a root:0664 HTTP archive. They are NOT fenced.
+Full sender/receiver closure, capture/verify/admission and normal API remain unimplemented/unaccepted.
+The [client handoff](releases/2026-12-04-mesh-client-handoff.md) pins the unchanged signed127 and
+identity-preserving upgrade, with no connected device or accepted new desktop installer.
+Diagnostic source2262a97f is pushed/remote-verified. Its native47339224675 and Linux47339224720
+remain running; a959 Linux was superseded/cancelled by the branch concurrency policy, not PASS.
+
 4December13:00UTC — both recovered gateways pass fresh existing-identity native traffic:
 HTTPS4/4, DNS3/3, authenticated family, expected egress and mux; no SSH user-traffic fallback.
 This is not normal NL1 API acceptance, device rollout or OWNER independence. The ab10 native

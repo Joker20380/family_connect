@@ -21,6 +21,15 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+4December13:14UTC — concrete closure gap: the installed census finds nine additional archive
+launch paths outside the static-six contract. Bind/retire those actual generations and complete
+the whole sender invocation (not just SSH child/timer) before sealing downstream observers.
+Preserve the newly observed live chat parent+SSH binding as historical observation, not a future
+stop permit. Full executable composition and separate admission are still missing mechanisms;
+do not fabricate proofs or cut over from the static component. Normal API inactive units/ingress/
+reload also remain unstaged. Exact client package/instructions are prepared, not rollout; actual
+device and accepted desktop delivery are external inputs. Current source CI is running.
+
 4December13:00UTC — recovered NL1/NL2 native traffic checks pass without changing identity;
 normal API/client rollout and autonomy remain distinct. Preserve ab10 support361/1: original
 artifact lacks terminal reason, so diagnose the unchanged handoff guard with retained terminal

@@ -1,5 +1,60 @@
 # 4 December: expired-channel recovery and legacy static metadata
 
+## 13:14 UTC closure blockers and current operation
+
+Fresh13:04–13:05 independent observations retain the same new operation, all three CLEANED
+archives verified, no owners, floor27505, leaf/CRL16:38:29UTC and matching directories.
+NL1/NL2 gateway invocations remain `8cd96dc404a84c15a178b1200c7bd652` /
+`33ce436384a74456936ef11ce065d8e0`, NRestarts0. OWNER window1800 remains active under
+invocation `9b2e888e973d472bb80d4ef46c05e5ee`, Restart=no; no extension is installed.
+
+The additional unchanged-profile load diagnostic retains NL1 success5.936s followed by
+NL2's6s timeout (7.602s including kill/reap), UID994/GID982, CPU5%,96MiB. Captured stderr
+is BrokenPipe in the stream after the caller times out; this is a consequence, **not an
+established transport root cause**. No production load migration, timeout/quota increase,
+new grants or successful-load claim follows. Its old expired consumer binding remains a
+specific outstanding continuity defect. Root renewal/directory bindings are the new ones.
+
+[Fresh installed sender observation](2026-12-04-mesh-installed-sender-observation.json)
+records hashes/metadata only; raw installed source/configuration stays private. It finds nine
+additional FC archive launch paths outside the static-six cohort: seven historical HTTP
+archives in friends-access plus private-paid-transport-v2/friends-http.pyz and paid-operator.pyz.
+The latter two have root:root0664 and1000:1000:0664 respectively. No generic reader exception,
+untracked permission repair or production closure is applied to them. Bounded installed
+inventory is not an exhaustive audit of root commands and not proof these paths are retired.
+
+Actual chat74234eb8 imports the installed app, notably chat_sync f65d3efb and chat23660396,
+not today's repository. Its snapshot commits the sequence before SSH; support fcb13432 may
+publish after a successful chat ACK. Paidff4601aa main invokes transport_reconcile5ab44907,
+which catches each node error and continues the remaining node loop. Its12s per-command
+timeout is not a whole-invocation settlement. Fresh census even observes the live chat parent
+and SSH child in the same service cgroup; a previous PID0 snapshot is not a current stop permit.
+Neither publication nor local committed changes can be rolled back/replayed on missing ACK.
+
+**No production launch path has been closed.** Missing mechanisms are the complete installed
+sender/alternate-launch lifetime executor, its composition with receiver/PAM/mailbox/PID1 jobs
+and independent engines, and separate admission after capture/verify/live fences. Thus no full
+CLOSED proofs,27-table capture, independent delivered verification or successor admission exist.
+RU remains writer/signer. This checkpoint does not replace the requested full composition with
+a successful partial receipt. Paid-watch, active gateways, shared sshd and administrative/control
+access are not retired. The [exact client handoff](2026-12-04-mesh-client-handoff.md) also records
+the unstaged normal API/ingress/reload dependencies, unchanged signed127 and missing device/
+accepted desktop installer. Production issuance follows legal admission, not a circular pre-gate.
+
+Source2262a97f was pushed and remote-verified. New native-support47339224675 is running with
+the diagnostic assertion. New Linux47339224720 supersedes a959's47337993188 under the existing
+`control-preview-${github.ref}` cancel-in-progress policy: the latter's dependencies passed,
+but it was cancelled in the full suite, before render/build/extracted-runtime. That cancellation
+is not another dependency outage and not an overall PASS. Wire47339224741 is SUCCESS; no
+manual duplicate run or production support75 change. Historical ab10 native361/1 remains a
+separate unresolved fact even if a later run passes. Final mandatory gates remain open.
+
+Task scratch occupies about5.1MiB on mounted LinuxData; ephemeral test containers are removed.
+Retain the original failures, private source/metadata snapshots and native traffic receipts for
+the named unfinished closure task. No VM, SDK, signing copy or large build tree was created;
+no shared Docker service/network was repaired or pruned. Main and separate HA/support/custody/
+onboarding results remain untouched.
+
 ## 13:00 UTC traffic and scoped CI follow-up
 
 Reused the accepted native binaries (NL1 `47996b050529269c9007354adf05c28eb83368727f40006c2149d12b94308e5c`,

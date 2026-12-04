@@ -1,6 +1,8 @@
 # Documentation
 
 [4 December: new authorized expired-channel recovery and exact legacy static metadata transition; full transfer remains open](releases/2026-12-04-mesh-recovery-closure.md).
+[Installed sender/alternate archive observations — not CLOSED](releases/2026-12-04-mesh-installed-sender-observation.json),
+[identity-preserving client handoff and missing delivery inputs](releases/2026-12-04-mesh-client-handoff.md).
 
 [4 December: storage policy, verified obsolete-development cleanup and retained OWNER data relocated to LinuxData](development-storage.md).
 

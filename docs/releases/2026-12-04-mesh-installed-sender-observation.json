@@ -1,0 +1,253 @@
+{
+  "activation_permitted": false,
+  "command_config": {
+    "gid": 0,
+    "mode": 384,
+    "path": "/opt/apps/family_connect/private-paid-transport-v2/commands.private.json",
+    "sha256": "d07803df7c82d4dfabd6eb1131d8c9132a1df8f1a84f2103ca33fe13a5d48b11",
+    "uid": 0
+  },
+  "interpreters": {
+    "/opt/apps/family_connect/friends-access/venv/bin/python": {
+      "binding": {
+        "gid": 0,
+        "mode": 493,
+        "path": "/usr/bin/python3.14",
+        "sha256": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41",
+        "uid": 0
+      },
+      "link": "/usr/bin/python3.14"
+    }
+  },
+  "launchers": {
+    "/opt/apps/family_connect/friends-access/access-api.py": {
+      "gid": 0,
+      "mode": 384,
+      "path": "/opt/apps/family_connect/friends-access/access-api.py",
+      "sha256": "16e557b1ceb4099897558ade00b53b265566e34e76ab88d4a673af444ab1795a",
+      "uid": 0
+    },
+    "/opt/apps/family_connect/friends-access/chat-sync.py": {
+      "gid": 0,
+      "mode": 420,
+      "path": "/opt/apps/family_connect/friends-access/chat-sync.py",
+      "sha256": "74234eb8ef84e6d0a140a1da4f20f968c50f863ac815680b874e3799b65ad294",
+      "uid": 0
+    },
+    "/opt/apps/family_connect/friends-access/friends-http.pyz": {
+      "gid": 0,
+      "mode": 384,
+      "path": "/opt/apps/family_connect/friends-access/friends-http.pyz",
+      "sha256": "ef9f2faf31ab66e119eb44f95f30aab94b9b6d3da11e36958b4689316e996291",
+      "uid": 0
+    },
+    "/opt/apps/family_connect/friends-access/http-aki-20261009.pyz": {
+      "gid": 0,
+      "mode": 420,
+      "path": "/opt/apps/family_connect/friends-access/http-aki-20261009.pyz",
+      "sha256": "9f39474e9469aa2eed3666276826eae0cf6665c3de91df3c8b69ee8720b33503",
+      "uid": 0
+    },
+    "/opt/apps/family_connect/friends-access/http-beta62-window.pyz": {
+      "gid": 0,
+      "mode": 420,
+      "path": "/opt/apps/family_connect/friends-access/http-beta62-window.pyz",
+      "sha256": "098889496b9327a18c6ef08bba57ff73e81a9eae170a5d2d5030301cbaa544e1",
+      "uid": 0
+    },
+    "/opt/apps/family_connect/friends-access/http-clock-skew-20261005.pyz": {
+      "gid": 0,
+      "mode": 420,
+      "path": "/opt/apps/family_connect/friends-access/http-clock-skew-20261005.pyz",
+      "sha256": "43b9978317dd39e93f369f9b691627287464cb4f942a1aa759e62262cb4b5dc0",
+      "uid": 0
+    },
+    "/opt/apps/family_connect/friends-access/http-publisher-research74-20261010.pyz": {
+      "gid": 0,
+      "mode": 420,
+      "path": "/opt/apps/family_connect/friends-access/http-publisher-research74-20261010.pyz",
+      "sha256": "12ca0c72a89ff20c1b3c70a1182a2d5d98d4d78d25e7a079bb4d75bdf34060ed",
+      "uid": 0
+    },
+    "/opt/apps/family_connect/friends-access/private-beta-e986f98e70ff7f1abc2678566dd360bb6555583f2e1744ea985c63699bcb3ef7.pyz": {
+      "gid": 0,
+      "mode": 384,
+      "path": "/opt/apps/family_connect/friends-access/private-beta-e986f98e70ff7f1abc2678566dd360bb6555583f2e1744ea985c63699bcb3ef7.pyz",
+      "sha256": "e986f98e70ff7f1abc2678566dd360bb6555583f2e1744ea985c63699bcb3ef7",
+      "uid": 0
+    },
+    "/opt/apps/family_connect/friends-access/support-21d64558e542ff6ad80fb9b13799fbcb333167ffb5a79ec841e7c94dc65d71fa.pyz": {
+      "gid": 0,
+      "mode": 384,
+      "path": "/opt/apps/family_connect/friends-access/support-21d64558e542ff6ad80fb9b13799fbcb333167ffb5a79ec841e7c94dc65d71fa.pyz",
+      "sha256": "21d64558e542ff6ad80fb9b13799fbcb333167ffb5a79ec841e7c94dc65d71fa",
+      "uid": 0
+    },
+    "/opt/apps/family_connect/friends-access/support-delivery-5e0008c.pyz": {
+      "gid": 0,
+      "mode": 384,
+      "path": "/opt/apps/family_connect/friends-access/support-delivery-5e0008c.pyz",
+      "sha256": "ef9f2faf31ab66e119eb44f95f30aab94b9b6d3da11e36958b4689316e996291",
+      "uid": 0
+    },
+    "/opt/apps/family_connect/private-paid-transport-v2/friends-http.pyz": {
+      "gid": 0,
+      "mode": 436,
+      "path": "/opt/apps/family_connect/private-paid-transport-v2/friends-http.pyz",
+      "sha256": "4e2df679761ba9e7af74128984ef2e19e8e7b228f1cc85b36d50be2b0bc24ce8",
+      "uid": 0
+    },
+    "/opt/apps/family_connect/private-paid-transport-v2/paid-operator.pyz": {
+      "gid": 1000,
+      "mode": 436,
+      "path": "/opt/apps/family_connect/private-paid-transport-v2/paid-operator.pyz",
+      "sha256": "19efd0b46fb145dcef06a9a092ee0d8ee4d062d09d99b1b0e0065425be02d90f",
+      "uid": 1000
+    },
+    "/opt/apps/family_connect/private-paid-transport-v2/paid-reconcile.pyz": {
+      "gid": 1000,
+      "mode": 436,
+      "path": "/opt/apps/family_connect/private-paid-transport-v2/paid-reconcile.pyz",
+      "sha256": "ff4601aa3bb0990b4f8566aadde1fd6b12120bffbd912b4b901e2d77a114d6aa",
+      "uid": 1000
+    }
+  },
+  "observed_at": "2026-12-04T13:10:41.162105+00:00",
+  "observed_project_imports": {
+    "control/friends/__init__.py": {
+      "gid": 0,
+      "mode": 384,
+      "path": "/opt/apps/family_connect/friends-access/app/control/friends/__init__.py",
+      "sha256": "efb76720b2ad1c9594aee9488b342e3311ed01a4bff3082c2fa3999663354cc8",
+      "uid": 0
+    },
+    "control/friends/access.py": {
+      "gid": 0,
+      "mode": 384,
+      "path": "/opt/apps/family_connect/friends-access/app/control/friends/access.py",
+      "sha256": "f37fe6eccdc6609159d26363b457c62e18b71c7036ca449a6d692349c3a3d48e",
+      "uid": 0
+    },
+    "control/friends/chat.py": {
+      "gid": 0,
+      "mode": 420,
+      "path": "/opt/apps/family_connect/friends-access/app/control/friends/chat.py",
+      "sha256": "23660396b126f7c3f685c21292be57c4660ab02ec9ce592dc098b2868047df0a",
+      "uid": 0
+    },
+    "control/friends/chat_publishers.py": {
+      "gid": 0,
+      "mode": 420,
+      "path": "/opt/apps/family_connect/friends-access/app/control/friends/chat_publishers.py",
+      "sha256": "b51537e8a6c2d7d2aa61191001adfc274f1872a8dc6715fd4548159be16686ce",
+      "uid": 0
+    },
+    "control/friends/chat_sync.py": {
+      "gid": 0,
+      "mode": 384,
+      "path": "/opt/apps/family_connect/friends-access/app/control/friends/chat_sync.py",
+      "sha256": "f65d3efb5e68ac7248288050abe7761375048690372d5fa99c9e0e853433c97b",
+      "uid": 0
+    },
+    "control/friends/pseudonyms.py": {
+      "gid": 0,
+      "mode": 420,
+      "path": "/opt/apps/family_connect/friends-access/app/control/friends/pseudonyms.py",
+      "sha256": "ada9defd475c676e2f27398060ecbbe493a264b030385ae5ef83182b136ab6e9",
+      "uid": 0
+    },
+    "control/friends/support.py": {
+      "gid": 0,
+      "mode": 420,
+      "path": "/opt/apps/family_connect/friends-access/app/control/friends/support.py",
+      "sha256": "fcb134324d4e8f868cdc8757d52095e9d0d6c7f44f738de93c149b309f42f0cf",
+      "uid": 0
+    },
+    "device_identity/device.py": {
+      "gid": 0,
+      "mode": 384,
+      "path": "/opt/apps/family_connect/friends-access/app/device_identity/device.py",
+      "sha256": "88eb1ac63c6dc3ba5b3725639b2cac9dd44897bf12009a534bbfcfd565cbba3f",
+      "uid": 0
+    },
+    "provisioning/chat_publishers.py": {
+      "gid": 0,
+      "mode": 420,
+      "path": "/opt/apps/family_connect/friends-access/app/provisioning/chat_publishers.py",
+      "sha256": "2115d7f485b2ac2c1ee546783c39b733ea752399e9624490dcf2ada763fd44c2",
+      "uid": 0
+    }
+  },
+  "paid_members": {
+    "__main__.py": "a29a950ead3592de91bd5b5049cb360381718d52bd9c95ea01268729af4898c9",
+    "control/friends/transport_reconcile.py": "5ab449072359ab7d7b69bdd4c3fc7ebafeeb13b5da0b9d9d4fb11e8e916ff60d"
+  },
+  "participant": "RU",
+  "private_evidence_sha256": "8f61719d9c8d6ce35bf2be85d8d38cf852efb71d47dfb69238f160e1d225cc69",
+  "processes": [
+    {
+      "argv_sha256": "41abdf0aad4dbb4df7e77efd0fe85fdeae43730aad5d0257b7177453f7f223de",
+      "cgroup": "0::/system.slice/family-connect-chat-sync.service\n",
+      "executable": "/usr/bin/python3.14",
+      "pid": 4009729,
+      "ppid": 1,
+      "start": "812503348"
+    },
+    {
+      "argv_sha256": "d7d6b78eb47b3881e5cee69503f363bd6a32a6eaf656202f881cb657aa51104d",
+      "cgroup": "0::/system.slice/family-connect-chat-sync.service\n",
+      "executable": "/usr/bin/ssh",
+      "pid": 4009799,
+      "ppid": 4009729,
+      "start": "812503393"
+    }
+  ],
+  "result": "OBSERVED_NOT_CLOSED",
+  "schema": "fc-mesh-installed-sender-observation-v1",
+  "scope": {
+    "alternate_search": [
+      "/usr/local/bin",
+      "/usr/local/sbin",
+      "/etc/cron.d",
+      "/var/spool/cron/crontabs"
+    ],
+    "closed_production_paths": [],
+    "full_launch_coverage": "NOT_ATTESTED",
+    "source_directories": [
+      "/opt/apps/family_connect/friends-access",
+      "/opt/apps/family_connect/private-paid-transport-v2"
+    ],
+    "unit_directory": "/etc/systemd/system/family-connect*"
+  },
+  "unit_observations_sha256": "3b0610b8348586fe8a2e29260deab36187b68243213a7d3f4991a224ad195343",
+  "unit_sources": {
+    "/etc/systemd/system/family-connect-chat-sync.service": {
+      "gid": 0,
+      "mode": 420,
+      "path": "/etc/systemd/system/family-connect-chat-sync.service",
+      "sha256": "035e073f1d9d9b2027292bef75b05025a8b3c3bde14f8776998d88f06c1beb0e",
+      "uid": 0
+    },
+    "/etc/systemd/system/family-connect-paid-reconcile.service": {
+      "gid": 0,
+      "mode": 420,
+      "path": "/etc/systemd/system/family-connect-paid-reconcile.service",
+      "sha256": "358592c38534cd22d93569fc95f2282c1fe97f1f2aabac629b1876d5f6ca8d3c",
+      "uid": 0
+    },
+    "/etc/systemd/system/family-connect-paid-reconcile.timer": {
+      "gid": 0,
+      "mode": 420,
+      "path": "/etc/systemd/system/family-connect-paid-reconcile.timer",
+      "sha256": "0957e810d5f84b3b45c6e2b54899fd97500b1aa8421b1a829c39c2491e38719e",
+      "uid": 0
+    },
+    "/etc/systemd/system/family-connect-restricted-sync.service.d/61-diagnostic-window.conf": {
+      "gid": 0,
+      "mode": 420,
+      "path": "/etc/systemd/system/family-connect-restricted-sync.service.d/61-diagnostic-window.conf",
+      "sha256": "7cf9217087f989dfdb4facaf9bc76e6e7fcee92bf622e5e77a1713995dcf4b6f",
+      "uid": 0
+    }
+  }
+}
