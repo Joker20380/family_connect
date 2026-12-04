@@ -1,5 +1,26 @@
 # Текущее состояние / Current state
 
+4December19:24UTC — OWNER explicitly approves the proposed longer window through
+2026-12-05T19:00:00Z (20:00Brussels). Qualify the bounded at-most24h carrier/transport contract,
+then execute the exact recovery scope below with fresh inputs. This decision is not installation,
+service acceptance, autonomous renewal, closure or successor admission. No deadline auto-extension.
+
+4December19:22UTC — new outage is NOT recovered. The approved OWNER transport stopped at
+17:59:59UTC (exit78); both NL mobility grant cleanups succeeded and all four additions are absent.
+RU expiry cleanup succeeded, stable sockets are inactive, and load quota is back to5% as scheduled.
+Public normal-TLS load responds200 with nodes={}: this is a failure, not availability acceptance.
+The19:13–19:19 reads retain HTTPa265ab00/load5bd0bfe9 and both AWG/TCP/paid-watch invocations;
+renewal fails226/NAMESPACE before application startup. RU's freshly read transaction is
+scheduled-1796397595-bc1515a86cf198ec, COMMITTED, with verified CLEANED archives on RU/NL1/NL2
+and no owners. NL floor27506 and leaf/CRL end19:20:44UTC: that observed material is now expired.
+No old operation replay. Initial RU SSH/banner/full-read timeouts are retained; smaller pinned
+authenticated reads succeed. A separate journal read times out without proving its terminal cause.
+No server mutation, new grant or extension in this incident. OWNER requests a longer window;
+proposed end2026-12-05T19:00:00Z (20:00Brussels) needs an exact-window decision and qualification
+beyond the current6h executor limit. It is NOT authorized/installed. The earlier00:30 proposal is
+superseded, not approved. See the dated report for bindings, stop/cleanup and readback. Full transfer
+remains open; RU remains writer/signer, and OWNER-free service/due/reconnect remain unaccepted.
+
 4December16:24UTC — bounded mobility recovery is installed and server-side independently verified.
 OWNER e5571f26 uses the already-authorized pinned agent identity, automatic transport reconnect and
 the verified-session watchdog; stable PID1 sockets preserve consumer mounts. Four forced-command

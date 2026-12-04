@@ -31,7 +31,7 @@ def read_config(path, digest, now):
     config = json.loads(raw)
     require(config['schema'] == 1 and type(config['issued_at']) is int and
             type(config['expires_at']) is int and
-            0 < config['expires_at'] - config['issued_at'] <= 21600 and
+            0 < config['expires_at'] - config['issued_at'] <= 86400 and
             config['issued_at'] <= now < config['expires_at'], 'WINDOW_CLOSED')
     require(len(config['ports']) == 2 and len(set(config['ports'])) == 2 and
             all(type(port) is int and 1024 < port < 65536 for port in config['ports']),

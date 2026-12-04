@@ -88,8 +88,8 @@ def accept_loop(address):
 
 for address in ['127.0.0.2', '127.0.0.3']:
     threading.Thread(target=accept_loop, args=(address,), daemon=True).start()
-issued = int(time.time())
-expiry = issued + 85
+issued = int(time.time()) - 86400 + 85
+expiry = issued + 86400
 guard = dict(schema=1, role='watchdog', issued_at=issued, expires_at=expiry,
              ports=[48212, 48196], audit=str(audit))
 guard_sha = write(root / 'guard.json', json.dumps(guard))

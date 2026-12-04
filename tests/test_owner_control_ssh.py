@@ -37,6 +37,17 @@ def test_lease_fails_closed(route, now):
         adapter.command(*route, 0, now)
 
 
+def test_day_window_retains_absolute_expiry_and_upper_bound(route):
+    config, arguments = route
+    config['expires_at'] = config['issued_at'] + 86400
+    assert adapter.command(config, arguments, 0, config['expires_at'] - 1)
+    with pytest.raises(ValueError, match='LEASE'):
+        adapter.command(config, arguments, 0, config['expires_at'])
+    config['expires_at'] += 1
+    with pytest.raises(ValueError, match='LEASE'):
+        adapter.command(config, arguments, 0, config['issued_at'])
+
+
 @pytest.mark.parametrize('suffix', [['-p', '2222'], ['-o', 'StrictHostKeyChecking=no'], ['shell']])
 def test_unlisted_arguments_refused_before_network(route, suffix):
     config, arguments = route

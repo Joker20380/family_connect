@@ -21,6 +21,22 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+4December19:24UTC — exact longer window approved:5December19:00UTC/20:00Brussels. Qualify the
+at-most24h contract and perform the bounded recovery/readback, retaining all original failures.
+No further permission is needed for this exact window; no later grant extension is authorized.
+
+4December19:22UTC — availability interruption takes priority: the18:00 OWNER window expired,
+four grants were removed, stable sockets stopped, and load is empty despiteHTTP200. Renewal
+fails226/NAMESPACE before application startup; observed leaf/CRL19:20:44 has now expired.
+Do not replay the last COMMITTED/CLEANED operation or infer one from an unsuccessful read.
+OWNER requests longer continuity: propose2026-12-05T19:00:00Z, replacing the unapproved00:30
+proposal. Obtain the exact-window decision before new grants/lease, and qualify the longer finite
+contract (current executor max6h); do not silently bypass its guard or install recurring extensions.
+After approval, refresh all preconditions; preserve transport-only reconnect, exact consumer bindings,
+HTTP drain, writable publication mount, old UNKNOWN and independent readback/cleanup. No blanket
+gateway/sshd restart. This is not installed recovery or an autonomous solution. After availability
+acceptance, resume the same complete closure/capture/verify/admission task, not HA/support75.
+
 4December16:24UTC — bounded mobility recovery passes independent server checks, including six
 consecutive BOTH-NL fresh public load responses. Await handset AWG/list/load reacceptance and a real
 uplink-change check; do not call the native reconnect fixture a production/OWNER-excluded proof.

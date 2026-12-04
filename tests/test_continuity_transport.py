@@ -45,7 +45,17 @@ def test_absolute_window_fails_closed(config, tmp_path, now):
         transport.read_config(path, digest, now)
 
 
-@pytest.mark.parametrize('change', [dict(expires_at=21701), dict(issued_at=True),
+def test_day_window_retains_absolute_expiry(config, tmp_path):
+    config['expires_at'] = config['issued_at'] + 86400
+    path = tmp_path / 'config.json'
+    path.write_text(json.dumps(config))
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    assert transport.read_config(path, digest, config['expires_at'] - 1) == config
+    with pytest.raises(ValueError, match='WINDOW_CLOSED'):
+        transport.read_config(path, digest, config['expires_at'])
+
+
+@pytest.mark.parametrize('change', [dict(expires_at=86501), dict(issued_at=True),
                                     dict(ports=[22, 23]), dict(ports=[48212, 48212])])
 def test_invalid_contract_refused(config, tmp_path, change):
     config.update(change)

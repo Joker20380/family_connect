@@ -46,7 +46,7 @@ def command(config, arguments, uid, now):
     require(set(config) == {'schema', 'issued_at', 'expires_at', 'ssh', 'proxy', 'bindings', 'routes'}
             and config['schema'] == 1, 'CONFIG_SCHEMA')
     require(type(config['issued_at']) is int and type(config['expires_at']) is int and
-            0 < config['expires_at'] - config['issued_at'] <= 21600 and
+            0 < config['expires_at'] - config['issued_at'] <= 86400 and
             config['issued_at'] <= now < config['expires_at'], 'LEASE_EXPIRED_OR_INVALID')
     matches = [route for route in config['routes'] if route['argv'] == arguments and route['uid'] == uid]
     require(len(matches) == 1, 'UNAPPROVED_SSH_COMMAND')

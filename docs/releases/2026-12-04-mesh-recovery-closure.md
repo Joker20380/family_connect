@@ -1,5 +1,129 @@
 # 4 December: expired-channel recovery and legacy static metadata
 
+## 19:24 UTC exact longer-window decision
+
+After the explicit proposal ending **2026-12-05T19:00:00Z (20:00Brussels)**, OWNER answers «да».
+The continuity-20261205-1900 scope below is authorized, not yet installed or accepted. Engineering
+changes only the finite maximum duration from6h to24h; absolute expiry,30s registration admission
+margin, metadata/pins/exact argv, no application replay and terminal authentication refusal remain.
+Require boundary tests and scoped native qualification before using the new package. Preserve
+installed root-carrier generation differences; a current repository file is not its historical bytes.
+
+Qualification:73 focused root tests pass; both delivered legacy carrier variants are additionally
+checked with their exact route sets at86400seconds, expiry and86401 refusal. The isolated native
+OpenSSH/PID1 fixture admits an actual86400second contract near its end and passes heartbeat loss,
+SIGKILL/replacement, stable UID994 consumer socket inodes, no ACK-loss replay and absolute expiry.
+It does not wait a full day or prove production uptime. Initial Docker bridge/private-cgroup startup
+failures and the default container sshd port22 collision are retained. The final network-none fixture
+uses the existing host-cgroup setup and stops only the disposable container's default sshd before
+creating its dedicated test server; no host/production sshd or Docker network is modified.
+Native qualification is complete; production installation/readbacks remain the next step.
+
+## 19:22 UTC outage readback and proposed longer recovery window
+
+**NOT RECOVERED. No production mutation in this incident.** OWNER reports another outage and,
+after the expired-window diagnosis, requests longer continuity. The initial proposed00:30UTC end
+was not approved; it is superseded by **2026-12-05T19:00:00Z /20:00Europe/Brussels**. This proposed
+end requires a separate exact-window decision and qualification; neither a grant nor an extension
+has been installed. The current carrier/transport guards allow at most21600seconds. Do not edit
+only a timestamp, remove this guard, silently rotate grants, or describe a longer contract as tested.
+
+### Observed failure, not another gateway restart
+
+- OWNER transport `fc-mesh-owner-mobility-20261204-1602.service` lost its connection17:50:35UTC,
+  automatically reattached17:50:41, then stopped at its authorized17:59:59 deadline with exit78.
+  This reconnect is OWNER-assisted, not an excluded-OWNER acceptance proof.
+- Both NL `fc-mesh-mobility-grant-cleanup-1553.service` executions report success. Fresh authorized
+  key census confirms zero of the four exact mobility additions remain. Expired source-specific
+  historical lines are retained; they are not current grants and must not be reinterpreted as such.
+- RU expiry/socket cleanup and load-budget restoration report success. Both mobility sockets are
+  inactive; load quota is50ms/sec (5%). Renewal invocation `b01e04f7de33403ab490ae87497f7085`
+  fails226/NAMESPACE before application startup. The old consumer contract references the stopped
+  temporary socket sources. A detailed renewal journal read timed out; that failed read is retained.
+- Normal-TLS public load returnsHTTP200 with an empty `nodes` object. HTTP invocationa265ab00
+  and load5bd0bfe9 are unchanged. This is a confirmed availability failure, not a successful load
+  response. The19:13 AWG/TCP/paid-watch reads retain the earlier invocations on both NL; there
+  are no AWG handshakes within180seconds. That is not proof of any particular phone's failure cause.
+- Fresh RU transaction read: `scheduled-1796397595-bc1515a86cf198ec`, COMMITTED. Its RU/NL1/NL2
+  archive manifests verify, terminal ledgers sayCLEANED, and all three owner records are absent.
+  NL floor27506, leaf/CRL19:20:44UTC: the observed material has since expired. No operation replay.
+  Directory byte hashes have changed since16:16 and retain the19:21 deadlines; do not reuse the
+  earlier directory digest as a current baseline.
+- Initial RU banner/full-read timeouts are retained. Subsequent strictly pinned, authenticated
+  small reads succeed, using the existing accepted agent identity. Raw22 banner probes succeed
+  from OWNER/NL2 and time out fromNL1;443 probes time out. These samples do not establish an
+  autonomous server-to-server route, a permanent network repair, or a new approved admin grant.
+
+Private readbacks and original failures stay in the mounted LinuxData incident directory
+`mesh-outage-20261204-1913`; no key/profile/database is copied into Git. No large build/container
+is created. Source70e91ae8 and installed runtimes are unchanged; this is a documentation checkpoint,
+not a release, deployment, full CI result or service acceptance.
+
+### Concrete pending operation: continuity-20261205-1900
+
+Scope is availability recovery on the already selected RU/NL1/NL2, not production CLOSE/admission.
+Target expiry is5December19:00:00UTC; new profile dispatch stops18:59:30, forwarding18:59:59,
+and exact added grants expire/are cleaned19:00. No automatic extension. Before installation,
+qualify a finite at-most86400second contract with this absolute end; preserve metadata/pin/argv
+checks, terminal authentication refusal, transport-only reconnect and no RPC replay. The pending
+long-window work is not covered by the earlier6h qualification merely because the source is similar.
+
+Exact scope of the four proposed, source-IP-independent additions, all with existing keys,
+`restrict`, the unchanged forced command, and `expiry-time="20261205190000Z"`:
+
+| Host/account | Existing decoded public-key SHA256 | Forced command |
+| --- | --- | --- |
+| NL1/root | `9d3d91fca1533b4e0bc638082284e7e7d812eba8e6ac2e9d6d8066e5f6359593` | `/usr/bin/cat /opt/apps/family_connect/server-load/snapshot/snapshot.json` |
+| NL1/family-restricted | `becc7b6efd7a7b91f128f12de7ab648b9b23ef396f259afeb4a888621948e202` | `/opt/apps/family_connect/friends-restricted/bin/restricted-sync-command` |
+| NL2/root | `9d3d91fca1533b4e0bc638082284e7e7d812eba8e6ac2e9d6d8066e5f6359593` | `/usr/bin/cat /opt/apps/family_connect/server-load/snapshot/snapshot.json` |
+| NL2/root | `9e48edd6899664f84bb27b1d23910b25eacd0c13c13407ee14003ba31bc17d4a` | `/usr/bin/python3 /opt/apps/family_connect/friends-awg/awg-gateway.py register` |
+
+Root authorized-key files retainroot:root0600; NL1 restricted file retainsroot:GID9790640.
+Preserve all existing lines and metadata. No new identity, general-shell grant, sshd restart,
+source-bound fallback, recursive permissions change or replacement of permanent grants.
+NL1's existing source-independent register grant and existing NL2 restricted route are not broadened.
+
+Transport/consumer plan, contingent on fresh checked inputs and the exact-window decision:
+
+1. Reconcile any newly unfinished coordinator operation first; never substitute the last known ID
+   for UNKNOWN. Refresh terminal archives, owners, floors, directories and all source/binary/unit
+   bindings. If unchanged, reuse the accepted components only in their actual scope. Preserve the
+   original successful transaction; a new due attempt must use the installed executor's new ID.
+2. Use the same accepted OWNER administrative public anchor
+   `SHA256:lpgvRPkBNtqos0Ryiqt6uHzTE+OEozj/5aMCgNjl32E` and existing strict host pins. Reuse only
+   loopback RU48212→NL1:22 and48196→NL2:22, after proving those ports unowned/free. New PID1 UDS
+   sources are `/run/fc-mesh-owner-control-20261202/nl1-continuity-20261205-1900.sock` and its
+   `nl2` counterpart, root:GID9820660 with root:GID9820750 parent. Persist session PID/start-time,
+   nonce and listener bindings; watchdog may terminate only its exact forwarding session.
+3. Use new immutable packages/config hashes, not edits to expired packages. Bind the new sources
+   onto existing `nl1.sock`/`nl2.sock` aliases only for credential-renewal, restricted-directory-sync,
+   server-load and the HTTP registration carrier. Preserve original SSH binaries/keys/pins and
+   exact application argv; unrelated commands do not acquire a new route. For load, preserve
+   UID994/GID982,96MiB,6s deadline, plus the explicit writable publication bind from
+   `state-product-https/config/server-load` to `server-load/public`. Any temporary10% headroom is
+   separately recorded and restored at expiry with the existing ownership/hash guards.
+4. Persist preimages, metadata, desired bindings, intents and cleanup before changes. Hold only
+   relevant scheduled producers while rebinding; drain accepted HTTP work using the qualified
+   no-force-kill transition, preserving UNKNOWN/local writes. Do not kill one SSH child and call
+   its parent work complete. Completed transition repeat reads the recorded/current result;
+   partial/uncertain transitions require reconciliation, not replay or rollback to dead inodes.
+5. Before enabling consumers, install absolute cleanup timers. Cleanup removes only exact new
+   grant lines, stops only this operation's sockets/proxies/forwarding session, and restores only
+   its owned load quota override. Preserve expiry as an independent authentication boundary.
+   Accepted application work is not blanket-killed by cleanup. New calls fail closed after expiry.
+6. Independent acceptance reads: actual namespaces/UIDs and mount inodes, safe empty registration
+   rejection on both gateways, exact current renewal COMMITTED/CLEANED/unowned readbacks with new
+   valid floor/leaf/CRL and matching directories, six BOTH-NL fresh normal-TLS load samples, and
+   real phone list/AWG traffic on each server. A readiness probe is not a real registration/rollout.
+   Qualify lost reply/process, replacement, completed repeat, long-window boundary and real uplink
+   reconnect before claiming the corresponding result. Preserve all original failures.
+
+No retired FC sender entrypoint has been closed by this incident. Full closure,27-table capture,
+independent delivered verification and separate NL1 admission remain undone. RU is the writer/signer;
+normal NL1 API/client rollout and full BOTH-NL user path are unaccepted. No genuine OWNER-excluded
+due renewal/reconnect exists. This proposed window still needs the laptop; it does not make it safe
+to switch OWNER off. The permanent fix remains the selected executable transfer, not endless windows.
+
 ## 16:24 UTC installed mobility recovery and actual consumer verification
 
 - Source70e91ae8d8e4a4c80d296df871a08774484fe638 is pushed and remote-verified; installed reconnect

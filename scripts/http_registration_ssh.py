@@ -35,7 +35,7 @@ def command(config, arguments, uid, now):
         return [ORIGINAL, *arguments]
     binding.require(all(type(config[name]) is int for name in
                         ('issued_at', 'stop_dispatch_at', 'expires_at')) and
-                    30 < config['expires_at'] - config['issued_at'] <= 21600 and
+                    30 < config['expires_at'] - config['issued_at'] <= 86400 and
                     config['stop_dispatch_at'] == config['expires_at'] - 30 and
                     config['issued_at'] <= now < config['stop_dispatch_at'],
                     'REGISTRATION_WINDOW_CLOSED')

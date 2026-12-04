@@ -35,6 +35,20 @@ def test_registration_cannot_start_outside_dispatch_window(config, now):
         adapter.command(config, adapter.registration('185.10.158.212'), 0, now)
 
 
+def test_day_window_preserves_dispatch_drain_margin_and_upper_bound(config):
+    config['expires_at'] = config['issued_at'] + 86400
+    config['stop_dispatch_at'] = config['expires_at'] - 30
+    arguments = adapter.registration('185.10.158.212')
+    assert adapter.command(config, arguments, 0, config['stop_dispatch_at'] - 1)
+    for now in [config['stop_dispatch_at'], config['expires_at']]:
+        with pytest.raises(ValueError, match='WINDOW_CLOSED'):
+            adapter.command(config, arguments, 0, now)
+    config['expires_at'] += 1
+    config['stop_dispatch_at'] += 1
+    with pytest.raises(ValueError, match='WINDOW_CLOSED'):
+        adapter.command(config, arguments, 0, config['issued_at'])
+
+
 @pytest.mark.parametrize('arguments', [
     ['-i', '/chat-key', 'root@185.10.158.212', 'chat-sync'],
     ['-i', '/paid-key', 'root@185.10.158.196', 'reconcile'],
