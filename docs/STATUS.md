@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+4December11:51UTC — additional explicit retirement of obsolete development environments completed.
+Removed69 inactive old Android AVDs (latest selected modification15November) and selected build
+caches/intermediates:103.705GB allocated across115 targets.52 retained APKs passed hash verification;
+signed127, working SDK/ADB, vault, signing key, Git and current migration/VM backing state remain.
+Historical emulator device state is intentionally discarded, not recoverable from Git; compact
+metadata and original external reports remain. Free space: root10.00GB, LinuxData126.12GB.
+The requested next storage step is verified relocation of retained large FC data from root to
+LinuxData; it is not yet complete in this checkpoint. The owner-directed
+[storage/cleanup policy](development-storage.md) is now part of AGENTS instructions.
+
 4December11:31UTC — user-directed disk cleanup and LinuxData visibility, not a migration/deployment step.
 Removed only checked Android intermediates, Go/Gradle caches, unused Docker build cache,
 two inactive tool versions and one verified duplicate temporary package. After the user's follow-up,

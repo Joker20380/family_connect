@@ -166,6 +166,39 @@ This makes the second Linux filesystem visible; it does not merge its capacity i
 For rollback, remove only these two display options after a fresh fstab comparison; do not overwrite
 later unrelated changes with the saved complete file. Automatic mounting already existed and remains.
 
+## Later explicit retirement of obsolete development environments
+
+After the11:31 cleanup, the owner explicitly requested maximum cleanup of obsolete development
+data while keeping everything needed for further work. A separate exact allowlist selected69
+inactive Android emulator directories,33 Go caches and13 Android intermediate directories.
+The selected objects' latest modification was15November; newer candidates were left alone.
+The second Android batch recognizes the custom `build/android/app/intermediates` layout and
+preserves its sibling APK outputs, sources and receipts.
+
+Two completed batches released94895468544 and8809353216 allocated bytes. The115 selected paths
+had no open/mapped/mounted consumers in an independent privileged observer. No tracked source
+was selected by the first batch; paths are regenerable intermediates or explicitly retired old
+test-device instances, not production stores. All52 retained output APKs verified unchanged.
+The signed127 APK, working shared SDK and running ADB, vault and release signing key also remain
+unchanged. Git connectivity passes; worktree source changes are preserved.
+
+This changes the earlier retention boundary deliberately: the69 retired emulators' guest/device
+state is deleted, not recoverable from Git. Small AVD configuration metadata and private file
+inventories were retained, along with existing external failure/UNKNOWN reports. No historical
+business outcome is reclassified. Current VM/backing chains, reservations, installed clients,
+production identities, product stores and current migration inputs were not retired.
+
+At11:51:23UTC root had10002403328 bytes available and LinuxData126118002688. Combined SSD free
+space increased by about135.47GB from the initial observation; tmpfs recovery remains separate.
+The subsequent request to move retained FC data off root is a new storage step, not yet performed
+by this retirement receipt. The ongoing storage policy is documented in
+[`development-storage.md`](../development-storage.md) and AGENTS.
+
+Private receipts: `development-retirement-receipt.private.json` and
+`android-development-retirement-receipt.private.json` in the audit directory. An initial audit
+could not write its plan with read-only privileges and stopped before effects; the successful
+audit used an explicitly writable evidence directory, with candidate storage still read-only.
+
 ## Separate operational warning
 
 At11:10UTC the local OWNER reconnect unit was failed/inactive, MainPID0, Result=timeout.

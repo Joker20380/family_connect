@@ -21,6 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+4December11:51UTC — selected storage task: obsolete AVD/cache retirement completed; retain inputs
+needed for further development. Next: copy/verify/switch retained root-filesystem FC directories to
+LinuxData without losing private state, worktrees or current backing chains. Do not move live DBs
+or the shared Docker daemon blindly. Follow [development storage policy](development-storage.md).
+Migration implementation remains paused by the selected storage work, not resumed automatically.
+
 4December11:31UTC — selected user tasks: reclaim unnecessary disk allocation and show LinuxData.
 Completed:31.783GB net SSD plus6.173GB tmpfs recovered, all state/evidence/VM-chain payloads retained.
 The follow-up permits release of unneeded allocation: only four exact historical stopped targets'

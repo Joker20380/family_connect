@@ -33,6 +33,27 @@ with this directory as the project root so these instructions are loaded.
 User instructions take precedence. Continue authorized work; do not ask again merely
 because a runbook describes a deployment step. Respect actual sandbox permissions.
 
+## Development storage and cleanup
+
+Owner instruction,2026-12-04: minimize local storage and keep large Family Connect
+development data on LinuxData, not the system filesystem. Use
+`/mnt/data/family-connect-work` for new scratch/build/test storage and the existing
+LinuxData repository for source. See `docs/development-storage.md`.
+
+- Check free bytes/inodes and budget peak copy/build/reservation space before large work.
+- Reuse a maintained SDK/toolchain and bounded caches; do not clone them for every experiment.
+- When a replacement is verified, remove superseded regenerable intermediates and unused
+  temporary copies. Finish each task with a cleanup/retention summary, not another full archive.
+- Keep an emulator/VM only for a named active need, with a retirement condition. Retain compact
+  reports, source/artifact hashes and required original failures instead of every old machine.
+- Never infer that Git backs up keys, vaults, databases, uncommitted changes or ignored state.
+  Preserve these, current release/rollback artifacts, active backing chains and unresolved evidence.
+- Check process/mount/backing references before removal. Do not blanket-prune Docker, worktrees,
+  `.cache`, `state-client-build`, private evidence or another project's files.
+- Relocation is copy, content/metadata verification, path switch, then removal of the old copy;
+  preserve effective paths or explicitly repair their bindings. Do not move a live database blindly.
+- No automatic age-only deletion of state, or unbounded background cleanup job, is authorized.
+
 ## Commit and push policy
 
 Owner instruction,2026-10-24: commit and push every completed logical change
