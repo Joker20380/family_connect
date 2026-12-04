@@ -1,0 +1,77 @@
+{
+  "episode": "you-are-a-programmer-v001",
+  "profile": "draft",
+  "distribution": "local draft; not published",
+  "artifacts": [
+    {
+      "path": "output/family_connect_v001.blend",
+      "bytes": 1029308,
+      "sha256": "e3598377ab0d371174b7f175e18910d78c5f1fa2c76bc14c55c89aff0ee6aec7"
+    },
+    {
+      "path": "output/family_connect_A_draft.mp4",
+      "bytes": 1235576,
+      "sha256": "26bf54358bade1a556ffa6857774b973cfab33f927284e32d5c40c95463f0c64"
+    },
+    {
+      "path": "output/family_connect_B_draft.mp4",
+      "bytes": 1182225,
+      "sha256": "534b96a2dd789b6e84cfdf307721bb9f9ef76a623e6e74d5f12eb95acc7759f0"
+    },
+    {
+      "path": "output/contact_sheet.jpg",
+      "bytes": 324843,
+      "sha256": "b3a53c1bec050a1e1fae9c4a8685b7dfc38ea62ad9ed6fe5fea68d453a2dc5a1"
+    },
+    {
+      "path": "output/opening_B.png",
+      "bytes": 585346,
+      "sha256": "d1ad2255795e3c08d7ef509d772f953c18219c5e253da063140512cfaa3a0cff"
+    },
+    {
+      "path": "output/key_fantasy.png",
+      "bytes": 623343,
+      "sha256": "0ee382f2b2f3a6fe00e9638ecbb8703efc8a791ec23d64d9b4292e14fd2c7c4a"
+    },
+    {
+      "path": "output/key_reaction.png",
+      "bytes": 642593,
+      "sha256": "c5a2fc1981f18ac1d202a3b9582615c57819035e6cf2d6df2b22d724804e4a4d"
+    },
+    {
+      "path": "output/key_end.png",
+      "bytes": 48666,
+      "sha256": "aee9a49b4bd6a0c0dac877e81030acbe76b1a5ea4fe4bc98bbf12e09d7a164b0"
+    },
+    {
+      "path": "output/validation.json",
+      "bytes": 1036,
+      "sha256": "b21ebd93c6c0dc5a8640a5ccd03d7480965ca7c314bcaddfca53188f182259a4"
+    },
+    {
+      "path": "output/subtitles/all.ass",
+      "bytes": 1604,
+      "sha256": "e4db76efe39977a4e5480a30310a52dd809c7103417dff923b7e37a35d8234c8"
+    },
+    {
+      "path": "output/subtitles/all.srt",
+      "bytes": 472,
+      "sha256": "49fce5fa69b53f8068b7fc5959e7daee8bbca8af1b2f30684d2810e9cc272e79"
+    },
+    {
+      "path": "output/subtitles/mother.srt",
+      "bytes": 279,
+      "sha256": "c16f84813cde600e2a6661522567a1e48ffa0dc1699701958ef762bef635bad7"
+    },
+    {
+      "path": "output/subtitles/son.srt",
+      "bytes": 192,
+      "sha256": "526bef1d4a29e99bc894c31702b5563a532b320f450afc53b412550170db6033"
+    },
+    {
+      "path": "build/audio/effects.wav",
+      "bytes": 4608044,
+      "sha256": "a4e056b1fba926120a282a7b7b44da03aa9596439e62f9d1a367417099ff4051"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+[
+  {"start": 0.3, "end": 2.95, "speaker": "Мама", "track": "mother", "text": "Сынок, ты же\nпрограммист…"},
+  {"start": 3.05, "end": 4.95, "speaker": "Мама", "track": "mother", "text": "Помоги разобраться\nс VPN"},
+  {"start": 5.35, "end": 8.85, "speaker": "Сын", "track": "son", "text": "Так. Сначала немного\nо маршрутизации…"},
+  {"start": 9.65, "end": 11.95, "speaker": "Мама", "track": "mother", "text": "Мне не лекция.\nПокажи, что нажать"},
+  {"start": 12.35, "end": 14.8, "speaker": "Сын", "track": "son", "text": "Да, мам.\nСейчас покажу"}
+]

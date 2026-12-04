@@ -1,0 +1,75 @@
+{
+  "id": "you-are-a-programmer-v001",
+  "title": "Ты же программист",
+  "duration": 24,
+  "language": "ru",
+  "draft": true,
+  "profiles": {
+    "draft": {"width": 540, "height": 960, "fps": 12, "samples": 64},
+    "final": {"width": 1080, "height": 1920, "fps": 24, "samples": 64}
+  },
+  "render": {"engine": "BLENDER_EEVEE", "threads": 4, "crf": 18, "preset": "medium"},
+  "motion": {
+    "blinks": [2.4, 4.5, 8.3, 10.1, 13.8], "blink_close": 0.09, "blink_open": 0.12,
+    "lift_delay": 0.15, "lift_duration": 0.8, "panel_transition": 0.7,
+    "gesture_duration": 0.8, "nod_start": 0.5, "nod_end": 2.5,
+    "nod_amplitude": 0.10, "nod_hz": 1.0, "panel_float_amplitude": 0.035,
+    "panel_float_rate": 1.4, "end_ease_duration": 0.6
+  },
+  "sound_events": [
+    {"start": 0.25, "duration": 0.22, "frequencies": [660, 880], "volume": 0.11},
+    {"start": 0.63, "duration": 0.22, "frequencies": [660, 880], "volume": 0.11},
+    {"start": 1.65, "duration": 0.22, "frequencies": [660, 880], "volume": 0.11},
+    {"start": 2.03, "duration": 0.22, "frequencies": [660, 880], "volume": 0.11},
+    {"start": 5.0, "duration": 0.6, "frequencies": [200], "volume": 0.18, "noise": true},
+    {"start": 9.0, "duration": 0.075, "frequencies": [320], "volume": 0.10},
+    {"start": 12.0, "duration": 0.5, "frequencies": [200], "volume": 0.12, "noise": true},
+    {"start": 21.2, "duration": 0.55, "frequencies": [523.25, 659.25, 783.99], "volume": 0.08}
+  ],
+  "colors": {
+    "wall": "315B55", "wall_side": "E0CDB5", "floor": "927259",
+    "wood": "C39870", "wood_edge": "735343", "skin": "D59572",
+    "skin_light": "EAB08A", "hair": "302729", "sweater": "AF4E34",
+    "cuff": "9B4C38", "pants": "263C43", "cream": "F4EBDD",
+    "mint": "98F7D8", "deep": "112E2D", "cyan": "6DDDD2",
+    "ochre": "D6A75F", "ink": "192D32", "eye": "FFF6EA", "iris": "55665C",
+    "pupil": "171B1C", "screen": "143A3A"
+  },
+  "fonts": {"regular": "assets/fonts/DejaVuSans.ttf", "bold": "assets/fonts/DejaVuSans-Bold.ttf"},
+  "copy": {
+    "brand": "Family Connect", "opening_b": "Когда ты единственный\nайтишник в семье",
+    "call_title": "Мама звонит.", "panel_labels": ["МАРШРУТ", "СЕТЬ", "ПАКЕТЫ"],
+    "insert_heading": "Family Connect · Android",
+    "placeholder": "Место для реальной\nзаписи Family Connect",
+    "placeholder_note": "Запись интерфейса ещё не добавлена",
+    "cta": "Посмотри,\nкак это работает",
+    "draft_label": "ЧЕРНОВИК · БЕЗ ОЗВУЧКИ",
+    "series": "СЕМЕЙНЫЙ ТЕХПОДДЕРЖ · 01",
+    "fantasy": "РЕЖИМ ЭКСПЕРТА",
+    "pause": "ЛЕКЦИЯ ОТМЕНЯЕТСЯ"
+  },
+  "audio": {"mother": null, "son": null, "effects": "build/audio/effects.wav", "generate_effects": true, "sample_rate": 48000, "voice_status": "not_provided"},
+  "recording": {"path": null, "source_start": 0, "duration": 6, "fit": "contain"},
+  "shots": [
+    {"id": "call", "start": 0, "end": 3, "camera_a": "PhoneCamera", "camera_b": "HeroCamera", "reaction_at": 1.65, "reaction_camera": "HeroCamera"},
+    {"id": "answer", "start": 3, "end": 5, "camera_a": "HeroCamera", "camera_b": "HeroCamera"},
+    {"id": "fantasy", "start": 5, "end": 9, "camera_a": "FantasyCamera", "camera_b": "FantasyCamera"},
+    {"id": "pause", "start": 9, "end": 12, "camera_a": "ReactionCamera", "camera_b": "ReactionCamera"},
+    {"id": "nod", "start": 12, "end": 15, "camera_a": "HeroCamera", "camera_b": "HeroCamera"},
+    {"id": "demo", "start": 15, "end": 21, "camera_a": "HeroCamera", "camera_b": "HeroCamera"},
+    {"id": "end", "start": 21, "end": 24, "camera_a": "HeroCamera", "camera_b": "HeroCamera"}
+  ],
+  "keyframes": [1.25, 3.9, 6.5, 8.5, 10.6, 13.4, 17.5, 22.5],
+  "lights": {
+    "key": {"location": [-3, -4, 6], "target": [0, 0, 2], "energy": 520, "color": "FFE0B5", "size": 4},
+    "fill": {"location": [3, -2, 4], "target": [0, 0, 2.4], "energy": 260, "color": "CFEEE7", "size": 3},
+    "rim": {"location": [-1, 2, 5], "target": [0, 0, 2.5], "energy": 430, "color": "FFD1A3", "size": 2},
+    "fantasy": {"location": [1.8, -1.5, 3], "target": [0, 0, 2.7], "energy": 240, "color": "6DDDD2", "size": 2}
+  },
+  "cameras": {
+    "PhoneCamera": {"location": [-1.25, -2.7, 3.8], "target": [-0.74, -0.62, 1.65], "lens": 55},
+    "HeroCamera": {"location": [0.8, -6.5, 3.4], "target": [0, -0.05, 2.15], "lens": 50},
+    "FantasyCamera": {"location": [1.1, -8.6, 4.0], "target": [0, 0, 2.15], "lens": 47},
+    "ReactionCamera": {"location": [0.65, -5.7, 3.55], "target": [0, 0, 2.45], "lens": 58}
+  }
+}

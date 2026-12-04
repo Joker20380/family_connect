@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+build/
+output/
+*.blend1
+*.blend2
+assets/recordings/*
+assets/audio/*.wav
+assets/audio/*.mp3
+!assets/recordings/.gitkeep
