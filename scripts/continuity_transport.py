@@ -11,6 +11,7 @@ import signal
 import stat
 import subprocess
 import sys
+import tempfile
 import time
 import uuid
 
@@ -75,7 +76,9 @@ def owner_command(config, token):
 
 
 def owner(config):
-    child = subprocess.Popen(owner_command(config, uuid.uuid4().hex), stdin=subprocess.PIPE)
+    errors = tempfile.TemporaryFile()
+    child = subprocess.Popen(owner_command(config, uuid.uuid4().hex), stdin=subprocess.PIPE,
+                             stderr=errors)
     try:
         while child.poll() is None and time.time() < config['expires_at']:
             child.stdin.write(b'heartbeat\n')
@@ -98,6 +101,16 @@ def owner(config):
         except subprocess.TimeoutExpired:
             child.kill()
             child.wait()
+    errors.seek(0)
+    diagnostic = errors.read(65536)
+    errors.close()
+    if diagnostic:
+        sys.stderr.write(diagnostic.decode(errors='replace'))
+    if any(marker in diagnostic for marker in (b'Permission denied (publickey',
+                                               b'Host key verification failed',
+                                               b'REMOTE HOST IDENTIFICATION HAS CHANGED',
+                                               b'CONTINUITY_REFUSED:')):
+        return 78
     return 78 if time.time() >= config['expires_at'] else 255
 
 

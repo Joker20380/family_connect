@@ -21,6 +21,10 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+4December16:03UTC — retain the initial authentication failure; use the independently observed
+existing accepted agent identity and terminal-refusal correction. Revised transport has63 focused
+checks and exact native PASS. Verify both real routes before draining/rebinding consumers once.
+
 4December15:57UTC — mobility interruption is OPEN. Install the qualified bounded transport-only
 reconnect with stable PID1 sockets, then drain/rebind HTTP and remount the load collector once.
 Keep exact forced-command grants, keys, no replay,17:59:30 dispatch stop/17:59:59 forwarding stop/

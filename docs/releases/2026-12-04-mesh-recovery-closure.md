@@ -1,5 +1,21 @@
 # 4 December: expired-channel recovery and legacy static metadata
 
+## 16:03 UTC administrative identity correction
+
+Source42725fda is pushed/verified. Its first production outer transport fails authentication:
+unlike the historical command it enforces IdentitiesOnly=yes. The diagnostics identity explicitly
+named by the historical command was not the key that RU accepted; that command fell through to
+another already-authorized identity in SSH-agent. A separate verbose read-only authentication
+establishes the actual accepted public anchor. No new administrative key or server grant is added.
+The initial reconnecting unit is stopped; its original publickey refusals and subsequent short
+pre-auth "Not allowed at this time" response are retained, not labelled a provider failure.
+
+Authentication, host-key and watchdog-contract refusals now end78, preventing a reconnect loop;
+ordinary transport loss remains reconnectable.63 focused tests pass and the exact updated source
+repeats the isolated native qualification successfully. The corrected configuration pins only the
+public half of the same accepted agent identity; private material is neither copied nor exported.
+The stable sockets remain staged and production HTTP/load consumers unchanged at this checkpoint.
+
 ## 15:57 UTC mobility cause and qualified bounded reconnect
 
 The user briefly confirms recovery, then reports another outage after changing the laptop uplink.

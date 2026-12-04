@@ -72,7 +72,10 @@ def test_ssh_arguments_are_not_extended(config, field, value):
         transport.owner_command(config, 'a' * 32)
 
 
-def test_no_retry_within_attempt_or_rpc_replay(config, monkeypatch):
+@pytest.mark.parametrize('diagnostic,expected', [(b'', 255),
+    (b'root@host: Permission denied (publickey).', 78),
+    (b'Host key verification failed.', 78), (b'CONTINUITY_REFUSED:ValueError:PORTS', 78)])
+def test_no_retry_within_attempt_or_rpc_replay(config, monkeypatch, diagnostic, expected):
     calls = []
     class Exited:
         stdin = open(os.devnull, 'wb')
@@ -82,10 +85,11 @@ def test_no_retry_within_attempt_or_rpc_replay(config, monkeypatch):
             return 255
     def start(arguments, **options):
         calls.append(arguments)
+        options['stderr'].write(diagnostic)
         return Exited()
     monkeypatch.setattr(transport.subprocess, 'Popen', start)
     monkeypatch.setattr(transport.time, 'time', lambda: 150)
-    assert transport.owner(config) == 255
+    assert transport.owner(config) == expected
     assert len(calls) == 1
     assert calls[0][-2] == config['host']
 

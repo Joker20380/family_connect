@@ -1,5 +1,12 @@
 # Текущее состояние / Current state
 
+4December16:03UTC — initial mobility transport refuses the configured diagnostics key: the old
+administrative command actually succeeded via a different already-authorized agent identity.
+Stop its retrying unit; retain the denial and short server pre-auth penalty. Add terminal handling
+for authentication/host-key/watchdog refusal (no reconnect loop),63 tests and exact native
+qualification PASS. Pin the actually accepted existing public agent identity, not a new grant.
+Stable sockets are staged, consumers still unchanged; recovery is not yet accepted.
+
 4December15:57UTC — user's brief recovery confirmation is superseded by another outage after
 switching the laptop uplink. OWNER relay exits255 at15:40:40; its Restart=no and inode-bound consumer
 sockets cannot recover automatically. Fresh source is109.137.209.84; NL2's register grant still
