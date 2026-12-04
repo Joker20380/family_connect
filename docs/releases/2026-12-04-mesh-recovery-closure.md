@@ -1,5 +1,20 @@
 # 4 December: expired-channel recovery and legacy static metadata
 
+## Historical custody fixture,14:12UTC
+
+5f094a panel47348999478 passes the corrected collector source/native stage, then has69 setup
+errors in the next102-case custody stage (33 pass,0 assertion failures). Artifact15850086492
+ZIP SHA256124a8f7cd4fc8fb0f2b394fe846c138c113a5018e1eb3349a3a6c3297c3c19a0 retains the
+exact cdc4d037-versus19d906 mismatch. That historical manifest must not be changed merely to
+make today's repository source fit. Its fixture now loads the retained predecessor for all three
+profiles, and three explicit tests prove that the relocated helper is rejected as HOST_SOURCE_CHANGED.
+266 selected collector/custody checks pass with the lockfile-prepared Python image and explicit
+UID1000. Preliminary host collection lacked RNS; the image's default console UID also correctly
+failed SOURCE_SHAPE on UID1000 checkout files. Neither restriction is bypassed or counted as PASS.
+No installed custody collector, capsule baseline, production source, gate or history is changed.
+The relocated live OWNER configuration requires a separately explicit future custody binding;
+this compatibility correction is not that acceptance or a capture permit.
+
 ## Approved source amendment and packaging correction,13:58UTC
 
 After the separate user approval, exactly109.137.209.84 was appended to the pinned forced-command

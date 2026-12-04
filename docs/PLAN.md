@@ -21,6 +21,10 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+4December14:12UTC — preserve the historical custody manifest instead of silently rebasing it to
+the relocated helper. Corrected exact-generation fixture and new mismatch tests pass266 selected
+checks; fresh panel CI is required. Sender-lifetime engineering continues without production CLOSE.
+
 4December13:58UTC — approved OWNER source amendment applied within the existing18:00 window;
 root consumer readback PASS, no extension or old-operation replay. Current gateways remain active.
 Address the fresh panel packaging CANDIDATE_PIN failure with explicit candidate/history pins,

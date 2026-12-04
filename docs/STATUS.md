@@ -1,5 +1,12 @@
 # Текущее состояние / Current state
 
+4December14:12UTC — 5f094a panel CI passes the corrected collector/native stage, then fails
+the historical OWNER custody fixture:69 setup errors substitute today's helper for the pinned
+19d906 generation. The fixture now uses the exact predecessor; production custody guards and
+the old manifest are unchanged.266 selected tests pass, including rejection of the new helper
+by that old custody contract. This is not a new live custody acceptance after storage relocation.
+Sender-unit retirement is being implemented locally; it is not installed or a full closure result.
+
 4December13:58UTC — separately approved source109.137.209.84 amendment is APPLIED to the
 same forced-command root NL1/NL2 and restricted-user NL1 grants, still expiring18:00UTC.
 Original entries/preimages/intent are preserved; sshd was not restarted. Standard root readback
