@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+4December13:29UTC — current operation is independently read from RU, not substituted from
+history: owner-mesh-20261204-expired-channel-recovery-1 COMMITTED; its exact RU/NL1/NL2
+archives verify CLEANED/unowned. Both NL gateways remain active with their recovery invocations,
+NRestarts0, floor27505/expiry16:38:29UTC. OWNER is still needed; window ends18:00UTC.
+Native-support47339224675/2262a97f is SUCCESS:364 PASS,0 skips plus all subsequent workflow
+stages. Originalab10 361/1 remains separately unexplained; the new diagnostic did not reproduce
+its refusal. Corrected sourcea2089b78 is pushed/remote-verified; Linux47343565700 and
+phase047343565581 are running, wire47343565515 SUCCESS. No full closure/capture/admission
+or normal API/client rollout. The exact mandatory gates and scoped reuse are in the current report.
+
 4December CI follow-up — a959 phase047337993119 fails one root-context test; failover passes.
 Saved artifact identifies PermissionError launching the CI-private Python as UID1000, before
 the intended parent-directory write check. The test now forks, drops/verifies all UID/GID values

@@ -1,5 +1,35 @@
 # 4 December: expired-channel recovery and legacy static metadata
 
+## 13:29 UTC final readback and native CI result
+
+RU freshly identifies `owner-mesh-20261204-expired-channel-recovery-1` as COMMITTED with
+the retained NEW_DIRECTORY_NOT_READY cause. An independent targeted read verifies this
+exact operation's CLEANED archive on RU/NL1/NL2 and absence of every owner. A generic earlier
+listing used dictionary order and therefore showed old scheduled archives, not the current
+operation; it was corrected to timestamp order. A subsequent RU journal read timed out and
+is retained as a read failure. The final targeted state/archive read does not need journalctl,
+does not mutate or retry an operation, and does not substitute the historical scheduled ID.
+NL gateway invocations remain unchanged/NRestarts0; floor27505 and16:38:29UTC expiry remain.
+
+TLS source, service, timer and dependency-lock bytes are independently reread from NL1 and
+match all four accepted hashes. The currently running maintenance is not permanent normal API
+ingress or reload integration. OWNER is still required; stop17:59:59UTC/grants18:00UTC remain
+the only approved current window. A future window still requires its own separate decision.
+
+Native-support47339224675 at2262a97f is SUCCESS. Downloaded artifact15845017350 has ZIP SHA256
+`2d61c2a2c1feed2440ad9e649e62df5c60d34b8bfee7a795a80aeea6dbf574e6`. The primary native suite
+is364 PASS/0 skip; settlement20, production-profile202, root-stage1, OWNER-transition28 and
+legacy-application63 also have zero failures/errors/skips. All workflow stages, including its
+complete-execution gate, pass. The originalab10 361/1 remains an unexplained historical refusal;
+its artifact did not preserve the terminal cause and this diagnostic run did not reproduce it.
+It is not declared flaky, overwritten or retroactively accepted. No production support75 change.
+
+Corrected sourcea2089b78ca065865bd821c255ca9854ccd12c7f0 is pushed and remote-verified.
+Linux47343565700 and phase047343565581 are running; wire47343565515 is SUCCESS. Native inputs
+are unchanged from2262 and that independent workflow is not restarted. This documentation-only
+successor does not replace the required source CI gates. No full closure, capture, independent
+verify, NL1 admission, normal API rollout or OWNER-free due/reconnect acceptance is claimed.
+
 ## Addressed new CI fixture failure
 
 a959 phase047337993119 completes failover successfully but fails the root context in

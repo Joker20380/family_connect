@@ -21,6 +21,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+4December13:29UTC — new native-support diagnostic qualification completes364/0 and all workflow
+stages; reuse it from2262 for unchanged native inputs, keeping originalab10 361/1 separate.
+Corrected a208 root test is qualified locally; scoped Linux47343565700 and phase047343565581
+remain required. Operational recovery is independently confirmed for the exact current operation,
+not the lexicographically last archive. Full closure/composition, API staging and separate admission
+remain the selected unfinished work; no production CLOSE or new OWNER extension is authorized
+by a CI PASS. Physical upgrade device and accepted desktop installer remain missing inputs.
+
 CI follow-up: the newly exposed root test failure is addressed at its actual fixture boundary
 (UID1000 cannot execute the runner-private interpreter), not by loosening metadata guards.
 118 checks pass with the private-interpreter condition reproduced. Require the corrected
