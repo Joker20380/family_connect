@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+01:33UTC: compose the new actual static/HTTP and mailbox/PAM boundaries with the **complete sender
+unit/lifetime and alternate-launch closure**. That is the remaining single engineering NEXT, before
+full proofs → capture/independent verify → live-fence admission. Static CLOSE is not sender retirement;
+its six fixed installed generations exclude paid-watch.216 scoped root checks cover the new exact
+profile, post-CLOSE HTTP proof, interrupted static replacement, partial/lost-response capture and
+closure deadline/participant refusal. Final runtime CI is required; no production fence installed.
+
 4December01:12UTC: actual mailbox dispatcher/import sealing is implemented and passes the bounded
 real SSH/PAM fixture without changing production. Continue the **same integrated operation**:
 static/sender retirement, covered old lifetimes, actual closure producers, capture/verify and separate

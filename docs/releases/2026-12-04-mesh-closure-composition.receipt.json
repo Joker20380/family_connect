@@ -1,0 +1,79 @@
+{
+  "active_writer": "RU",
+  "bootstrap_correction": {
+    "dedicated_authentication": "NOT_REACHED",
+    "descriptor_absence_proven": false,
+    "exchange_substage": "UNKNOWN",
+    "traffic": "NOT_REACHED"
+  },
+  "client_rollout": false,
+  "fixtures": [
+    {
+      "activation_permitted": false,
+      "exit": 0,
+      "full_closure": false,
+      "name": "NL1-mailbox-0111.private.json",
+      "private_sha256": "91788db5f7032ea49d6f76e7d28ddd00dfd51eecd4a37732cad3300ecf3f94cc",
+      "production_services_unchanged": true,
+      "result": "MANDATORY_MAILBOX_CLOSE_LATE_LEGACY_ACK_LOSS_PRESERVED"
+    },
+    {
+      "activation_permitted": false,
+      "exit": 0,
+      "full_closure": false,
+      "name": "NL1-mailbox-0114.private.json",
+      "private_sha256": "5ecb5a17080dd46a650f780a05268fcfca8a9d30d86e52c789a8ac236d843d8a",
+      "production_services_unchanged": true,
+      "result": "MANDATORY_MAILBOX_CLOSE_LATE_LEGACY_ACK_LOSS_PRESERVED"
+    },
+    {
+      "activation_permitted": false,
+      "exit": 0,
+      "full_closure": false,
+      "name": "NL1-static-0124.private.json",
+      "private_sha256": "c8d2ed81c0f0aa8ea82fbf666eca23a082c8addb49e9dc5067e823a8192f4378",
+      "production_services_unchanged": true,
+      "result": "EXACT_STATIC_HTTP_COMPOSITION"
+    }
+  ],
+  "full_closure": false,
+  "normal_api_accepted": false,
+  "original_refusals": [
+    {
+      "name": "NL1-mailbox-0110.private.json",
+      "production_services_unchanged": true,
+      "reason": "FIXTURE_COMPARED_VOLATILE_OBSERVED_AT_ON_CLOSE_REPEAT",
+      "sha256": "ce0bb6a62b61282084d165ee6b92812168e5f79835cfb1749d6d970967f917b9"
+    }
+  ],
+  "owner_channel": {
+    "extension_installed": false,
+    "grants_expire": "2026-12-04T04:30:00Z",
+    "restart": "no",
+    "stop": "2026-12-04T04:29:59Z"
+  },
+  "owner_forwarding_required": true,
+  "production_capture": false,
+  "production_cutover": false,
+  "remaining": "FULL_ACTUAL_SENDER_LIFETIME_ALTERNATE_PATH_AND_DOWNSTREAM_CLOSURE",
+  "schema": "fc-mesh-closure-composition-checkpoint-v1",
+  "source_bindings": {
+    "control/capture_mailbox.py": "9b789572a967a8d9cccd2e8726cfd3455959f4e474cace34b73e8ff111c168cf",
+    "control/capture_receiver.py": "c3cde084194c158527790ff46592ae4ddb6afa1dedd501be3e6357be9fcf8aba",
+    "scripts/mesh_http_proof.py": "91545302a9c686e1d288a5ffb4490fea936452474ff75a53247e6f04c202f6ae",
+    "scripts/mesh_http_retirement.py": "c6c286bc6ad5467c0ea2cd1eb52b2b95163f8a1d886baaaae39cf02ab1a397ca",
+    "scripts/mesh_mailbox_entrypoint.py": "3d1e878cc6f99aa67afe70341218aa0810b76f4377cb9ba0ae0966f540b7d7a4",
+    "scripts/mesh_ssh_retirement.py": "f0d018acd72722084d01760154779153555c736fb89a042aa5ebd66beb4b04a1",
+    "scripts/mesh_static_close.py": "e860a75e525f1776fd2dedae3fc914eaab1c8fcac352138c40488df2c74728b1",
+    "scripts/mesh_whole_state.py": "cc0adeed2ba1f320057c9e8f67a6ea40afca35291f0c3311e73f156b0d1ce226",
+    "scripts/package_mesh_mailbox.py": "2d17247e4692f96490eca0290cfd9046abe87ad85981147cda6c4d5d3198a587"
+  },
+  "successor_admission": false,
+  "test_log_sha256": "7404cb412a320752f100a19094dbf19cc9bcb09806820c0d7f32b8a3aee77c89",
+  "tests": {
+    "closure_predecessor_failures_reproduced": 4,
+    "host_context": 26,
+    "mandatory_ci": "PENDING",
+    "scoped_root": 216
+  }
+}

@@ -1,5 +1,20 @@
 # Текущее состояние / Current state
 
+01:33UTC composition checkpoint: exact six RU static dispatcher generations now have a finite,
+recoverable CLOSE executor. It requires accepted local HTTP retirement, preserves original bytes,
+and supplies a separately checked archive-original binding to the live HTTP proof after canonical
+dispatch is closed. Actual pinned packages pass the small NL1 namespace/systemd composition:
+premature CLOSE refused, seven UNKNOWN markers preserved, all six manual commands refused,
+HTTP boot entry refused, completed repeat read-only. No production path is closed.
+Mailbox has a separate exact wait-only SSH/PAM profile; actual loaded receiver/late write/discarded
+ACK/replacement-controller repeat pass.216 scoped root and26 context checks pass; final source CI
+is required. Whole-state continuation now distinguishes retained partial capture from a verified
+completed response loss; it never recaptures a partial directory or issues admission.
+Full producer coverage is still missing: installed sender-unit/lifetime closure, alternate dispatches
+and receiver/downstream evidence under one manifest. Partial static/PAM records remain rejected.
+Capture also now rejects expired/future/foreign-participant full closure records (four reproduced
+predecessor acceptances). This is progress in composition, not full closure/capture or NL1 admission.
+
 4December01:12UTC: the exact installed mailbox has an implemented mandatory dispatcher with
 sealed native and explicit messenger imports, admitted before imports/stdin/effect.41 scoped checks
 and a small real NL1 SSH/PAM namespace fixture pass: packaged publication/ACK, stale refusal,

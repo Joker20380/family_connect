@@ -92,6 +92,23 @@ def install(path, expected):
                 loaded_ssh_commands='NOT_ATTESTED', activation_permitted=False)
 
 
+def admission_read(plan):
+    raw = read(plan['entrypoint_plan']['path'])
+    require(digest(raw) == plan['entrypoint_plan']['sha256'], 'MAILBOX_ENTRYPOINT_PLAN_PIN')
+    entry = json.loads(raw)
+    _, policy = validate(entry)
+    require(entry['operation'] == plan['operation'] and plan['participant'] == 'NL1',
+            'MAILBOX_OPERATION_BINDING')
+    require(read(entry['entrypoint']) == render(entry), 'MAILBOX_CANONICAL_DISPATCH_CHANGED')
+    path = Path(policy['capture_gate']) / 'receiver-closed.json'
+    closed_raw = read(path)
+    require(json.loads(closed_raw) == dict(schema=1, generation=policy['generation'],
+            operation=plan['operation'], manifest_sha256=plan['manifest_sha256'],
+            policy_sha256=entry['policy']['sha256']), 'MAILBOX_DURABLE_CLOSE_BINDING')
+    return dict(entrypoint_sha256=digest(read(entry['entrypoint'])), closed_sha256=digest(closed_raw),
+                closed_path=str(path), generation=policy['generation'])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--plan', type=Path, required=True)

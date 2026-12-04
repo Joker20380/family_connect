@@ -1,5 +1,38 @@
 # MESH control relocation — NL1, not a second authority writer
 
+## Executable composition checkpoint — not yet a production window
+
+`scripts/mesh_static_close.py` has a closed six-path RU source allowlist, not a general host fencer.
+Its plan binds exact installed hashes, ownership/modes, operation/manifest, one absolute deadline
+and the local HTTP retirement root/plan/source. `prepare --root "$STATIC" --plan "$PLAN"
+--plan-sha256 "$SHA"` saves private originals without closing dispatch. `close` with that root/hash
+requires an already accepted local HTTP retirement; it never stops HTTP itself. It atomically closes
+the canonical sources/archives and preserves durable intent across controller loss. `observe` and
+completed `close` reread the fences and HTTP retirement without sending stop, SSH or business RPC.
+It returns STATIC_ADMISSION_CLOSED, **not** whole-cohort CLOSED. Loaded senders, alternate dispatches,
+remote receiver lifetimes and downstream effects remain separate mandatory evidence.
+
+After static CLOSE, ordinary HTTP proof intentionally rejects the changed archive path. The exact
+composed invocation adds `--static-root "$STATIC" --static-plan-sha256 "$SHA"` to
+`python -m scripts.mesh_http_proof ...`: it checks the saved original archive and exact generated
+closed canonical bytes, operation/manifest/deadline, original unit/fence/workload/history readback.
+This does not allow arbitrary replacement archives or relax HTTP stop/marker guards. Stage every
+dependency before a real window; the new static close executor is not permission to stop writers now.
+
+The mailbox installer is `python -m scripts.mesh_mailbox_entrypoint --plan "$PLAN"
+--plan-sha256 "$SHA"`. Its launcher is produced by `scripts/package_mesh_mailbox.py`; admission
+policy is mandatory, including direct launcher use. Exact sealed native/messenger modules execute
+only inside admitted one-shot lifetime. The separate `fc-mesh-mailbox-ssh-retirement-plan-v1` profile
+accepts only NL1's explicit Python/-B/mailbox shape. It preserves the register profile and waits only;
+no signals, sshd stop or scope reassignment. Result is local SESSIONS_QUIESCENT, not chat CLOSED.
+
+`python -m scripts.mesh_whole_state reconcile --plan "$PLAN" --plan-sha256 "$SHA"
+--output "$CAPTURE"` is read-only. `continue` creates a capture only when not started; an already
+completed response loss is independently verified without copying again. Partial/unbound directories
+remain retained and refuse automatic continuation. None of these commands admits or starts NL1.
+Fresh live full fences and single-writer activation remain a separate mandatory gate. No production
+cutover window is ready while the sender/alternate-launch evidence and client/API gates are missing.
+
 ## Finite continuity option — NOT AUTHORIZED, NOT INSTALLED
 
 Current authorization ends4December04:30UTC/05:30Brussels; the forwarding unit stops one second

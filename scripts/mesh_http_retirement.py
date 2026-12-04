@@ -159,10 +159,20 @@ def retire(root, expected, seconds):
         raise
 
 
-def retire_bounded(root, expected, plan, terminal, budget, *, read_only=False):
+def archive_readback(plan, static_close=None):
+    if static_close is None:
+        raw = read(plan['archive'])
+    else:
+        from scripts.mesh_static_close import original_read
+        raw = original_read(*static_close, plan['archive'])
+    require(digest(raw) == plan['archive_sha256'], 'ARCHIVE_CHANGED')
+
+
+def retire_bounded(root, expected, plan, terminal, budget, *, read_only=False, static_close=None):
     budget.remaining()
     completed = terminal.exists()
     require(not read_only or completed, 'COMPLETED_RETIREMENT_REQUIRED')
+    require(static_close is None or (read_only and completed), 'STATIC_REQUIRES_COMPLETED_HTTP')
     marker = root / 'unit-fence.json'
     dropin = SYSTEMD_ROOT / (plan['unit'] + '.d') / ('99-mesh-retirement-' + root.name + '.conf')
     content = ('[Unit]\nConditionPathExists=!' + str(marker) + '\n').encode()
@@ -171,7 +181,7 @@ def retire_bounded(root, expected, plan, terminal, budget, *, read_only=False):
     if not marker.exists():
         require(observed(plan['unit'], budget) == plan['before'], 'UNIT_CHANGED_BEFORE_FENCE')
         require(all(digest(read(path)) == checksum for path, checksum in plan['files'].items()), 'INSTALLED_BYTES_CHANGED')
-        require(digest(read(plan['archive'])) == plan['archive_sha256'], 'ARCHIVE_CHANGED')
+        archive_readback(plan, static_close)
         save(marker, dict(plan=expected, boot_persistent=True, manual_python_fenced=False))
     require(json.loads(read(marker))['plan'] == expected, 'FENCE_OWNER')
     if not completed:
@@ -188,7 +198,7 @@ def retire_bounded(root, expected, plan, terminal, budget, *, read_only=False):
         sync_directory(dropin.parent)
     require(read(dropin) == content, 'FENCE_BYTES')
     require(all(digest(read(path)) == checksum for path, checksum in plan['files'].items()), 'INSTALLED_BYTES_CHANGED')
-    require(digest(read(plan['archive'])) == plan['archive_sha256'], 'ARCHIVE_CHANGED')
+    archive_readback(plan, static_close)
     if not completed:
         command('/usr/bin/systemctl', 'daemon-reload', budget=budget)
     current = observed(plan['unit'], budget)

@@ -19,6 +19,7 @@ from scripts.mesh_whole_state import RECEIVERS
 CGROUP_ROOT = Path('/sys/fs/cgroup')
 PROC_ROOT = Path('/proc')
 SESSION_FIELDS = ('Id', 'Leader', 'Name', 'User', 'RemoteHost', 'Service', 'Scope', 'Remote')
+MAILBOX_SCHEMA = 'fc-mesh-mailbox-ssh-retirement-plan-v1'
 
 
 def session_read(session, budget):
@@ -58,7 +59,7 @@ def scope_read(session, budget):
                 empty='populated 0' in events and not processes)
 
 
-def key_read(binding, entry):
+def key_read(binding, entry, *, mailbox=False):
     raw = read(binding['path'])
     require(digest(raw) == binding['sha256'], 'AUTHORIZED_KEYS_CHANGED')
     matches = [line for line in raw.decode().splitlines() if digest(line.encode()) == binding['line_sha256']]
@@ -67,7 +68,8 @@ def key_read(binding, entry):
     match = re.fullmatch(r'(?:from="[0-9.]+",)?restrict,command="([^"\\]+)" ssh-ed25519 ([A-Za-z0-9+/=]+)(?: .*)?', line)
     require(match is not None, 'EXPLICIT_RESTRICTED_ED25519_COMMAND_REQUIRED')
     tokens = shlex.split(match[1])
-    require(len(tokens) == 3 and tokens[1:] == [entry['entrypoint'], 'register'] and
+    arguments = ['-B', entry['entrypoint']] if mailbox else [entry['entrypoint'], 'register']
+    require(len(tokens) == 3 and tokens[1:] == arguments and
             str(Path(tokens[0]).resolve(strict=True)) == entry['python']['path'], 'FORCED_COMMAND_BYPASS')
     fingerprint = 'SHA256:' + base64.b64encode(bytes.fromhex(digest(base64.b64decode(match[2], validate=True)))).decode().rstrip('=')
     require(fingerprint == binding['fingerprint'], 'FORCED_KEY_FINGERPRINT')
@@ -109,10 +111,11 @@ def load_plan(path, expected):
     require(set(plan) == {'schema', 'operation', 'participant', 'manifest_sha256', 'source_sha256',
                          'entrypoint_plan', 'expires_at', 'principal', 'authorized_key', 'journal',
                          'sshd', 'sessions'}, 'SSH_PLAN_FIELDS')
-    require(plan['schema'] == 'fc-mesh-ssh-retirement-plan-v1' and
+    require(plan['schema'] in ('fc-mesh-ssh-retirement-plan-v1', MAILBOX_SCHEMA) and
             re.fullmatch('[a-z0-9-]{8,100}', plan['operation']) and plan['participant'] in RECEIVERS and
             re.fullmatch('[a-f0-9]{64}', plan['manifest_sha256']) and
             plan['source_sha256'] == digest(Path(__file__).read_bytes()), 'SSH_PLAN_BINDING')
+    require(plan['schema'] != MAILBOX_SCHEMA or plan['participant'] == 'NL1', 'MAILBOX_PARTICIPANT')
     require(type(plan['expires_at']) is int and 0 < plan['expires_at'] - time.time() <= 600,
             'SSH_ABSOLUTE_DEADLINE')
     require(plan['principal'] == 'root' and isinstance(plan['sessions'], list) and
@@ -123,9 +126,14 @@ def load_plan(path, expected):
 
 
 def fences(plan):
-    admission = admission_read(plan)
+    mailbox = plan['schema'] == MAILBOX_SCHEMA
+    if mailbox:
+        from scripts.mesh_mailbox_entrypoint import admission_read as mailbox_admission
+        admission = mailbox_admission(plan)
+    else:
+        admission = admission_read(plan)
     entry = json.loads(read(plan['entrypoint_plan']['path']))
-    key = key_read(plan['authorized_key'], entry)
+    key = key_read(plan['authorized_key'], entry, mailbox=mailbox)
     with ExitStack() as stack:
         pinned(stack, plan['sshd']['path'], plan['sshd']['sha256'], 32 * 1024 * 1024)
     return dict(admission=admission, key=key)
@@ -168,10 +176,14 @@ def bind_session(plan, target, budget, stack):
     process_matches(receiver, target['receiver'])
     entry = json.loads(read(plan['entrypoint_plan']['path']))
     argv = (PROC_ROOT / str(receiver['pid']) / 'cmdline').read_bytes().rstrip(b'\0').decode().split('\0')
-    require(receiver['executable'] == entry['python']['path'] and receiver['uid'] == receiver['gid'] == ['0'] * 4 and
-            len(argv) == 3 and argv[1] in (entry['entrypoint'], entry['native']['path']) and
-            argv[2] == 'register' and str(Path(argv[0]).resolve()) == entry['python']['path'],
-            'EXACT_LEGACY_REGISTER_REQUIRED')
+    mailbox = plan['schema'] == MAILBOX_SCHEMA
+    shape = (len(argv) == 3 and argv[1] == '-B' and
+             argv[2] in (entry['entrypoint'], entry['native']['path'])) if mailbox else (
+             len(argv) == 3 and argv[1] in (entry['entrypoint'], entry['native']['path']) and argv[2] == 'register')
+    require(shape and receiver['executable'] == entry['python']['path'] and
+            receiver['uid'] == receiver['gid'] == ['0'] * 4 and
+            str(Path(argv[0]).resolve()) == entry['python']['path'],
+            'EXACT_LEGACY_MAILBOX_REQUIRED' if mailbox else 'EXACT_LEGACY_REGISTER_REQUIRED')
     lineage(processes, leader, receiver, plan['sshd']['path'])
     for observed in processes.values():
         handle = os.pidfd_open(observed['pid'])
@@ -245,6 +257,8 @@ def observe(root, expected):
                   outstanding_pids=sorted(set(remaining)), downstream_effects='NOT_ATTESTED',
                   historical_outcomes='UNKNOWN', full_launch_coverage='NOT_ATTESTED',
                   activation_permitted=False, signals_sent=False, observed_at=time.time())
+    if plan['schema'] == MAILBOX_SCHEMA:
+        result['schema'] = 'fc-mesh-mailbox-ssh-local-retirement-v1'
     if (root / 'sessions-quiescent.json').exists():
         require(not remaining, 'SSH_COMPLETED_SCOPE_REPOPULATED')
     return result

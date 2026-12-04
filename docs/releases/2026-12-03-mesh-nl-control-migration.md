@@ -1,5 +1,40 @@
 # NL1 MESH control relocation — preparation checkpoint,3 December2026
 
+## 4December01:33UTC — static/HTTP and mailbox/PAM composition checkpoint
+
+The fixed RU source set is independently read from installed paths: active HTTP58c5, legacy
+HTTPef9f, access-api16e5, chat-sync7423, paid-reconcileff46 and disabled restricted-sync9faa.
+No excluded host is contacted and the disabled sync is never started. New static CLOSE preserves
+these exact originals and atomically denies canonical Python/archive dispatch after accepted local
+HTTP retirement. Controller loss after replacement continues the same intent; completed repeat never
+replaces files. This is not a complete sender or loaded-session proof and does not touch paid-watch.
+
+Small NL1 stand0124 uses all six actual RU generations in isolated mount/network namespaces and
+the exact HTTP infinite-stop/mixed/no-SIGKILL lifecycle. Premature static CLOSE refuses before any
+replacement. Genuine HTTP retirement then permits static closure, all six canonical manual commands
+return75, the original unit cannot start, and the composed HTTP proof verifies original archive bytes,
+current closed dispatch and unchanged seven UNKNOWN markers. Production gateway/mailbox/paid-watch
+invocations are independently unchanged; own HTTP/anchor units are inactive and removed. This is
+not a full cohort proof, production capture or activation. No synthetic CLOSED documents were used.
+
+Mailbox stand0114 uses a separate exact NL1 SSH/PAM wait-only profile, the actual venv/-B/native shape,
+journal/key/lifetime binding, late accepted write after CLOSE and discarded ACK. Its controller dies
+after wait-intent; replacement observes the completed session and repeats without signals/RPC/effect.
+The generic register argv contract is not broadened. Original historical outcomes remain UNKNOWN.
+
+Four direct regressions reproduce the previous full-proof parser accepting expired/future observations,
+foreign participant and missing deadline. The same proof schema now requires the exact operation
+deadline and physical role; partial static/mailbox/PAM proofs still fail. Whole-state `continue` and
+read-only `reconcile` distinguish not-started, retained partial and independently verified completed
+capture after response loss. No discarded partial state, repeat business effect or admission token.
+216 scoped root checks and26 host-context checks PASS; mandatory CI for the successor remains pending.
+
+The actual production sender-unit and alternate-launch cohort is not retired. In particular canonical
+CLOSE cannot certify already-loaded chat-sync/paid-reconcile SSH work or a generic launcher bypass.
+No full closure producer, capture/verify or live-fence admission has passed for production. The next
+engineering step is exactly that missing cohort/lifetime composition, not another HA campaign.
+Normal API8443, client rollout and full NL1 traffic remain open independent acceptance requirements.
+
 ## 4December01:12UTC — mandatory actual mailbox, not full closure
 
 New `capture_mailbox` pins the installed7e575dd6 native and5276c4de/a0c7513c messenger modules.

@@ -55,6 +55,8 @@ def prepared(tmp_path):
                      activation_permitted=False, result='CLOSED', outstanding_workloads=[],
                      admission_fenced=True, boot_fenced=True, manual_fenced=True, fence_id='synthetic-fence',
                      effective_bindings_sha256='3' * 64, legacy_admission_closed=True, late_effects_closed=True)
+        proof.update(participant={'cohort': 'RU', 'chat': 'NL1', 'http': 'RU'}.get(role, role),
+                     expires_at=plan['expires_at'], observed_at=time.time())
         if role == 'http':
             pending = Path(roots['journals']) / 'http/pending'
             history = {entry.name: transfer.digest(entry.read_bytes()) for entry in pending.iterdir()}
@@ -84,6 +86,27 @@ def prepared(tmp_path):
 def seal(plan, path):
     transfer.save(path, plan)
     return transfer.digest(path.read_bytes())
+
+
+@pytest.mark.parametrize('fault', ['expired', 'future', 'foreign-participant', 'missing-deadline'])
+def test_full_closure_must_share_deadline_and_participant(prepared, fault):
+    plan, path, output = prepared
+    binding = plan['proofs']['chat']
+    proof_path = Path(binding['path'])
+    proof = json.loads(proof_path.read_bytes())
+    if fault == 'expired':
+        proof['expires_at'] = int(time.time()) - 1
+    elif fault == 'future':
+        proof['observed_at'] = plan['expires_at'] + 1
+    elif fault == 'foreign-participant':
+        proof['participant'] = 'RU'
+    else:
+        del proof['expires_at']
+    proof_path.write_bytes(transfer.canonical(proof))
+    binding['sha256'] = transfer.digest(proof_path.read_bytes())
+    with pytest.raises(ValueError, match='CLOSURE_LIFETIME_PARTICIPANT'):
+        transfer.capture(path, seal(plan, path), output)
+    assert not output.exists()
 
 
 def test_complete_registry_related_stores_unknown_and_modes_preserved(prepared):
@@ -138,6 +161,8 @@ def test_missing_or_wrong_closure_cannot_start_snapshot(prepared, change):
     ('fc-mesh-systemd-jobs-v1', 'OBSERVED_JOBS_DRAINED', 'scripts/mesh_receiver_jobs.py'),
     ('fc-mesh-ssh-local-retirement-v1', 'SESSIONS_QUIESCENT', 'scripts/mesh_ssh_retirement.py'),
     ('fc-mesh-receiver-admission-v1', 'ADMISSION_CLOSED', 'control/capture_receiver.py'),
+    ('fc-mesh-mailbox-ssh-local-retirement-v1', 'SESSIONS_QUIESCENT', 'scripts/mesh_ssh_retirement.py'),
+    ('fc-mesh-static-close-v1', 'STATIC_ADMISSION_CLOSED', 'scripts/mesh_static_close.py'),
 ])
 def test_partial_runtime_receipts_never_authorize_whole_capture(prepared, role, schema, result, source):
     plan, path, output = prepared
@@ -155,6 +180,57 @@ def test_partial_runtime_receipts_never_authorize_whole_capture(prepared, role, 
         transfer.capture(path, seal(plan, path), output)
     assert not output.exists()
     assert {member.name: member.read_bytes() for member in pending.iterdir()} == history
+
+
+def test_capture_response_loss_reconciles_without_copy_or_effect_replay(prepared, monkeypatch):
+    plan,path,output=prepared
+    pin=seal(plan,path)
+    original=transfer.capture
+    calls=[]
+    def lose_response(*args):
+        calls.append(args)
+        original(*args)
+        raise RuntimeError('lost capture response')
+    monkeypatch.setattr(transfer,'capture',lose_response)
+    with pytest.raises(RuntimeError,match='lost capture response'):
+        transfer.continue_capture(path,pin,output)
+    before={member:member.read_bytes() for member in output.rglob('*') if member.is_file()}
+    result=transfer.continue_capture(path,pin,output)
+    assert len(calls)==1 and result['result']=='WHOLE_STATE_VERIFIED_INACTIVE'
+    assert result['activation_permitted'] is False and result['repeated_capture'] is False
+    assert result['current_old_owner_fence']=='LIVE_READBACK_REQUIRED_BEFORE_ADMISSION'
+    assert before=={member:member.read_bytes() for member in output.rglob('*') if member.is_file()}
+
+
+@pytest.mark.parametrize('intent', [False, True])
+def test_partial_capture_never_restarts_copy_or_discards_history(prepared,monkeypatch,intent):
+    plan,path,output=prepared
+    pin=seal(plan,path)
+    output.mkdir()
+    (output/'partial-evidence').write_bytes(b'unknown partial copy')
+    if intent:
+        transfer.save(output/'intent.json',dict(schema='fc-mesh-whole-state-intent-v1',operation=plan['operation'],
+            plan_sha256=pin,source_inventory={},proofs=transfer.proofs_read(plan,transfer.Budget(plan['expires_at']))))
+    before={member:member.read_bytes() for member in output.iterdir()}
+    monkeypatch.setattr(transfer,'capture',lambda *args:pytest.fail('must not restart copying'))
+    result=transfer.reconcile(path,pin,output)
+    assert result['result']==('PARTIAL_CAPTURE_RETAINED' if intent else 'PARTIAL_UNBOUND_CAPTURE_RETAINED')
+    with pytest.raises(ValueError,match=result['result']):transfer.continue_capture(path,pin,output)
+    assert before=={member:member.read_bytes() for member in output.iterdir()}
+
+
+def test_reconcile_late_result_is_not_terminal_acceptance(prepared,monkeypatch):
+    plan,path,output=prepared
+    pin=seal(plan,path)
+    transfer.capture(path,pin,output)
+    original=transfer.verify
+    def late(*args):
+        result=original(*args)
+        monkeypatch.setattr(transfer.time,'time',lambda:plan['expires_at']+1)
+        return result
+    monkeypatch.setattr(transfer,'verify',late)
+    with pytest.raises(ValueError,match='RETIREMENT_DEADLINE_EXCEEDED'):
+        transfer.reconcile(path,pin,output)
 
 
 @pytest.mark.parametrize('change', ['payload', 'database', 'mode', 'unknown', 'proof', 'extra-payload', 'extra-proof'])

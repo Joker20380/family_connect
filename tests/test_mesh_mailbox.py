@@ -14,6 +14,7 @@ from control.capture_gate import initialize
 from control.capture_receiver import BOOTSTRAP, close_admission, pinned
 from scripts import mesh_mailbox_entrypoint as entrypoint
 from scripts.package_mesh_mailbox import build
+from scripts import mesh_ssh_retirement as retirement
 from test_mesh_receiver_entrypoint import installed
 
 pytestmark = pytest.mark.skipif(os.geteuid() != 0, reason='root-owned isolated mailbox bindings')
@@ -132,3 +133,36 @@ def test_package_is_deterministic_and_contains_only_closed_sources(tmp_path):
         assert set(archive.namelist()) == {'control/', '__main__.py', 'control/capture_gate.py',
                                           'control/capture_receiver.py', 'control/capture_mailbox.py'}
     assert not result['activation_permitted']
+
+
+def test_mailbox_close_readback_is_operation_bound_not_full_proof(bound):
+    plan, path, gate = bound
+    entrypoint.install(path, sha(path))
+    close_admission(gate, Path(plan['policy']['path']), plan['policy']['sha256'], 'mailbox-test', 'a'*64)
+    retirement_plan = dict(operation='mailbox-test', participant='NL1', manifest_sha256='a'*64,
+                           entrypoint_plan=dict(path=str(path), sha256=sha(path)))
+    result = entrypoint.admission_read(retirement_plan)
+    assert result['generation'] == 'old' and result['closed_sha256'] == sha(gate.directory/'receiver-closed.json')
+    retirement_plan['manifest_sha256'] = 'b'*64
+    with pytest.raises(ValueError, match='MAILBOX_DURABLE_CLOSE_BINDING'):
+        entrypoint.admission_read(retirement_plan)
+
+
+def test_explicit_mailbox_ssh_profile_does_not_broaden_register_matching(bound, tmp_path):
+    import base64
+    plan, _, _ = bound
+    payload = base64.b64encode(b'fixture-public-key').decode()
+    line = f'restrict,command="{plan["python"]["path"]} -B {plan["entrypoint"]}" ssh-ed25519 {payload}'
+    path = tmp_path / 'authorized_keys'
+    path.write_text(line+'\n')
+    path.chmod(0o600)
+    binding = dict(path=str(path), sha256=sha(path), line_sha256=retirement.digest(line.encode()),
+                   fingerprint='SHA256:'+base64.b64encode(hashlib.sha256(b'fixture-public-key').digest()).decode().rstrip('='))
+    assert retirement.key_read(binding, plan, mailbox=True)['sha256'] == sha(path)
+    with pytest.raises(ValueError, match='FORCED_COMMAND_BYPASS'):
+        retirement.key_read(binding, plan)
+    altered = line.replace(' -B ', ' -I -B ')
+    path.write_text(altered+'\n')
+    binding.update(sha256=sha(path), line_sha256=retirement.digest(altered.encode()))
+    with pytest.raises(ValueError, match='FORCED_COMMAND_BYPASS'):
+        retirement.key_read(binding, plan, mailbox=True)

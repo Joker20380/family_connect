@@ -1,0 +1,784 @@
+{
+  "capture_permitted": false,
+  "classification": "SELECTED_MIGRATION_SOURCES_AND_PRESERVED_MAINTENANCE_UNITS_NOT_WHOLE_COHORT_PROOF",
+  "closed": false,
+  "loaded_ssh_commands": "NOT_ATTESTED",
+  "nodes": {
+    "NL1": {
+      "at": 1796346410.6024048,
+      "files": {
+        "/etc/systemd/system/family-connect-paid-watch.service": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-paid-watch.service",
+          "sha256": "e9a9d82841d0d5aa257780660107d9588af80a24b32d604dccf9c81c2730523a",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-server-load.service": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-server-load.service",
+          "sha256": "9db78e50a83af3ddc8cd443359662756c9a6522640ed2673a168bb51ff2453ee",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-server-load.service.d/00-restoration-inactive.conf": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-server-load.service.d/00-restoration-inactive.conf",
+          "sha256": "04f62904c42faa266192ceccedaa8c0fc6929f79a6b9c5b9c5639fd8f8f0fb86",
+          "uid": 0
+        },
+        "/opt/apps/family_connect/friends-awg/awg-gateway.py": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/opt/apps/family_connect/friends-awg/awg-gateway.py",
+          "sha256": "69f32dbfdf0db5f57fb598d58935b5f2b098e53d0c0e2ac24517ad299ced26bf",
+          "uid": 0
+        },
+        "/opt/apps/family_connect/friends-awg/paid-transport.pyz": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/opt/apps/family_connect/friends-awg/paid-transport.pyz",
+          "sha256": "f7571bd42bbd583017fc590b20c7c7097059d7f202fef8323558c4fa8f47885d",
+          "uid": 0
+        },
+        "/opt/apps/family_connect/friends-awg/transport-enforcement.json": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/opt/apps/family_connect/friends-awg/transport-enforcement.json",
+          "sha256": "ed729eee89ef8192b816f5f902254ba23e4e9338e2056f2233cfae00c392e1af",
+          "uid": 0
+        },
+        "/opt/apps/family_connect/mailbox-pilot/accept_membership.py": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/opt/apps/family_connect/mailbox-pilot/accept_membership.py",
+          "sha256": "7e575dd6d3f030b1fc5e6398491088ad5e5a29a99331c14afa99f0d20f2d0023",
+          "uid": 0
+        },
+        "/opt/apps/family_connect/mailbox-pilot/app/messenger/__init__.py": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/opt/apps/family_connect/mailbox-pilot/app/messenger/__init__.py",
+          "sha256": "5276c4dec78953223d5bc4296242b30411baf74ae2e5de55471a7485effbf415",
+          "uid": 0
+        },
+        "/opt/apps/family_connect/mailbox-pilot/app/messenger/membership.py": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/opt/apps/family_connect/mailbox-pilot/app/messenger/membership.py",
+          "sha256": "a0c7513ceed6e58e83026066db5b3d01a595c408424185e9ebc8e21bd89cc4b4",
+          "uid": 0
+        }
+      },
+      "private_sha256": "6ba3e8279f27eed153171a8d1fce315c9be35bc001cf89e600e2bc6061fd8a56",
+      "units": {
+        "family-connect-chat-sync.service": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "4398dd8bce2cec62998e502431db609ac4ed479d082d337399115bc3d251238c",
+          "load_state": "not-found",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-chat-sync.timer": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "f9403fcce13a6fc9ad8f9fd980c58ac1b87c2eff4f15135253d6c14df70c6235",
+          "load_state": "not-found",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-credential-renewal.service": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "4398dd8bce2cec62998e502431db609ac4ed479d082d337399115bc3d251238c",
+          "load_state": "not-found",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-credential-renewal.timer": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "f9403fcce13a6fc9ad8f9fd980c58ac1b87c2eff4f15135253d6c14df70c6235",
+          "load_state": "not-found",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-friends-access.service": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "4398dd8bce2cec62998e502431db609ac4ed479d082d337399115bc3d251238c",
+          "load_state": "not-found",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-friends-http-candidate.service": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "4398dd8bce2cec62998e502431db609ac4ed479d082d337399115bc3d251238c",
+          "load_state": "not-found",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-paid-reconcile.service": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "4398dd8bce2cec62998e502431db609ac4ed479d082d337399115bc3d251238c",
+          "load_state": "not-found",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-paid-reconcile.timer": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "f9403fcce13a6fc9ad8f9fd980c58ac1b87c2eff4f15135253d6c14df70c6235",
+          "load_state": "not-found",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-paid-watch.service": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "94a9c2e13360d3b029859622f8e285f224c83c8913c58830549c6cc037c37af0",
+          "load_state": "loaded",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-restricted-directory-sync.service": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "4398dd8bce2cec62998e502431db609ac4ed479d082d337399115bc3d251238c",
+          "load_state": "not-found",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-restricted-directory-sync.timer": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "f9403fcce13a6fc9ad8f9fd980c58ac1b87c2eff4f15135253d6c14df70c6235",
+          "load_state": "not-found",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-restricted-sync.service": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "4398dd8bce2cec62998e502431db609ac4ed479d082d337399115bc3d251238c",
+          "load_state": "not-found",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-restricted-sync.timer": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "f9403fcce13a6fc9ad8f9fd980c58ac1b87c2eff4f15135253d6c14df70c6235",
+          "load_state": "not-found",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-server-load.service": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "1b1526f02a5708ac8d0403d2c444b0a240aa27f9335492cebc2d1a7f6afdfcf8",
+          "load_state": "loaded",
+          "need_daemon_reload": "no"
+        }
+      }
+    },
+    "NL2": {
+      "at": 1796346411.3809307,
+      "files": {
+        "/etc/systemd/system/family-connect-paid-watch.service": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-paid-watch.service",
+          "sha256": "e9a9d82841d0d5aa257780660107d9588af80a24b32d604dccf9c81c2730523a",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-server-load.service": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/etc/systemd/system/family-connect-server-load.service",
+          "sha256": "9db78e50a83af3ddc8cd443359662756c9a6522640ed2673a168bb51ff2453ee",
+          "uid": 0
+        },
+        "/opt/apps/family_connect/friends-awg/awg-gateway.py": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/opt/apps/family_connect/friends-awg/awg-gateway.py",
+          "sha256": "69f32dbfdf0db5f57fb598d58935b5f2b098e53d0c0e2ac24517ad299ced26bf",
+          "uid": 0
+        },
+        "/opt/apps/family_connect/friends-awg/paid-transport.pyz": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/opt/apps/family_connect/friends-awg/paid-transport.pyz",
+          "sha256": "f7571bd42bbd583017fc590b20c7c7097059d7f202fef8323558c4fa8f47885d",
+          "uid": 0
+        },
+        "/opt/apps/family_connect/friends-awg/transport-enforcement.json": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/opt/apps/family_connect/friends-awg/transport-enforcement.json",
+          "sha256": "feed7e4f364aee576a5667ce9f41ceee1072442f2efba4788cbcec337e6766b4",
+          "uid": 0
+        }
+      },
+      "private_sha256": "bf1076c0ac94c84b9528db55ccad421b31bef0459f499b33364471bcec912d61",
+      "units": {
+        "family-connect-chat-sync.service": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "4398dd8bce2cec62998e502431db609ac4ed479d082d337399115bc3d251238c",
+          "load_state": "not-found",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-chat-sync.timer": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "f9403fcce13a6fc9ad8f9fd980c58ac1b87c2eff4f15135253d6c14df70c6235",
+          "load_state": "not-found",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-credential-renewal.service": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "4398dd8bce2cec62998e502431db609ac4ed479d082d337399115bc3d251238c",
+          "load_state": "not-found",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-credential-renewal.timer": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "f9403fcce13a6fc9ad8f9fd980c58ac1b87c2eff4f15135253d6c14df70c6235",
+          "load_state": "not-found",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-friends-access.service": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "4398dd8bce2cec62998e502431db609ac4ed479d082d337399115bc3d251238c",
+          "load_state": "not-found",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-friends-http-candidate.service": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "4398dd8bce2cec62998e502431db609ac4ed479d082d337399115bc3d251238c",
+          "load_state": "not-found",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-paid-reconcile.service": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "4398dd8bce2cec62998e502431db609ac4ed479d082d337399115bc3d251238c",
+          "load_state": "not-found",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-paid-reconcile.timer": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "f9403fcce13a6fc9ad8f9fd980c58ac1b87c2eff4f15135253d6c14df70c6235",
+          "load_state": "not-found",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-paid-watch.service": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "94a9c2e13360d3b029859622f8e285f224c83c8913c58830549c6cc037c37af0",
+          "load_state": "loaded",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-restricted-directory-sync.service": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "4398dd8bce2cec62998e502431db609ac4ed479d082d337399115bc3d251238c",
+          "load_state": "not-found",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-restricted-directory-sync.timer": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "f9403fcce13a6fc9ad8f9fd980c58ac1b87c2eff4f15135253d6c14df70c6235",
+          "load_state": "not-found",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-restricted-sync.service": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "4398dd8bce2cec62998e502431db609ac4ed479d082d337399115bc3d251238c",
+          "load_state": "not-found",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-restricted-sync.timer": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "f9403fcce13a6fc9ad8f9fd980c58ac1b87c2eff4f15135253d6c14df70c6235",
+          "load_state": "not-found",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-server-load.service": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "6f72433492a8cb7ec1db183fa15c43694e86d8488e6539af0c6dcf62bc8109a7",
+          "load_state": "loaded",
+          "need_daemon_reload": "no"
+        }
+      }
+    },
+    "RU": {
+      "at": 1796346409.7387812,
+      "files": {
+        "/etc/systemd/system/family-connect-chat-sync.service": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-chat-sync.service",
+          "sha256": "035e073f1d9d9b2027292bef75b05025a8b3c3bde14f8776998d88f06c1beb0e",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-chat-sync.timer": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-chat-sync.timer",
+          "sha256": "56edba2478ca4e9255608b52f190b4db9495cffa789598cee121321dc972e074",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-credential-renewal.service": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-credential-renewal.service",
+          "sha256": "ed0a197396d419696e50d5d34572276a12963059fa453f5b416828e9ef9da561",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-credential-renewal.service.d/90-canonical-profile.conf": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-credential-renewal.service.d/90-canonical-profile.conf",
+          "sha256": "5f99651e8a3291b275c0b8e7d8b3ade196f17034229c0e3350c2b4150ba95ff6",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-credential-renewal.service.d/95-ha02-connect-bounded-4da8d7dc.conf": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-credential-renewal.service.d/95-ha02-connect-bounded-4da8d7dc.conf",
+          "sha256": "377d4dbfa7bb90ca5057ddc68792a905c65302957efd7e0e15a446355aec6835",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-credential-renewal.service.d/99-owner-continuity-20261203-2232.conf": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-credential-renewal.service.d/99-owner-continuity-20261203-2232.conf",
+          "sha256": "2226ccda56e389255c4c14426a70474670785010657ef21d3bfcc19b97e9aeb4",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-credential-renewal.service.d/zzzz-nl-replacement-runtime.conf": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-credential-renewal.service.d/zzzz-nl-replacement-runtime.conf",
+          "sha256": "35a6a3a5881f61e142023a0cc0337925867badf71b7ad7bdc0733da9528941a6",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-credential-renewal.service.d/zzzzz-mesh2-fleet.conf": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-credential-renewal.service.d/zzzzz-mesh2-fleet.conf",
+          "sha256": "57ec2002811025cff597f2c7bac897d646eef201bf92d2787e5d3c7fc12fca1d",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-credential-renewal.service.d/zzzzzz-serialized-directory.conf": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-credential-renewal.service.d/zzzzzz-serialized-directory.conf",
+          "sha256": "e423fe1ca218e6a065055967fedcc1be94ec47a7fb58699b2f59a46efb4370af",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-credential-renewal.timer": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-credential-renewal.timer",
+          "sha256": "8b12b62b40e11e24b9e5a0cdf35eeae5820fddd609edba6219016efa4d4e51f7",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-friends-access.service": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-friends-access.service",
+          "sha256": "bd02c9c819459316292bdaecba06a640d8a19d4d93f889597abd350d967e1acb",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-friends-http-candidate.service": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/etc/systemd/system/family-connect-friends-http-candidate.service",
+          "sha256": "a338635937bb9e36d8d99fcbe9fa08dd1857cae5f62fcb5238c2148c10138520",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-friends-http-candidate.service.d/62-four-hour.conf": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-friends-http-candidate.service.d/62-four-hour.conf",
+          "sha256": "a2247aca6e717a24f4388b6fde4f2c9d4b010a192a4442f30efe74cfcd9e5122",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-friends-http-candidate.service.d/95-issuer-aki.conf": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-friends-http-candidate.service.d/95-issuer-aki.conf",
+          "sha256": "b290b9b94879eb574f30ecdc9d0d7fc2b7c56c6a704c6319132e9846b4904085",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-friends-http-candidate.service.d/96-owner74-publisher.conf": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-friends-http-candidate.service.d/96-owner74-publisher.conf",
+          "sha256": "50c06c7f704b7dd09e2c4a3f912f5cfc864252ee81e7e96344bf250f57265fbe",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-friends-http-candidate.service.d/zz-private-beta-existing-users.conf": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-friends-http-candidate.service.d/zz-private-beta-existing-users.conf",
+          "sha256": "b24a54d042fe075d7d20cf700aa579edab7b54eab2537e65d9f3604561213927",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-friends-http-candidate.service.d/zzz-support-diagnostics.conf": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-friends-http-candidate.service.d/zzz-support-diagnostics.conf",
+          "sha256": "57fe645f5de2d7df5f326f3a3042675fde2b19eeb7d853f9c96161d85fb36bcf",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-friends-http-candidate.service.d/zzzz-control-plane-2-paid-boundary.conf": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/etc/systemd/system/family-connect-friends-http-candidate.service.d/zzzz-control-plane-2-paid-boundary.conf",
+          "sha256": "4ab62dd9a692413f704d206db5bb8a95ccf51033e457fc443147fee6072685b0",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-friends-http-candidate.service.d/zzzzz-nl-replacement-routing.conf": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-friends-http-candidate.service.d/zzzzz-nl-replacement-routing.conf",
+          "sha256": "7d85fb4e6f797c7cdde31192cf561db830f94f37cc163b093d019550a5e2e1fb",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-friends-http-candidate.service.d/zzzzzz-paid-baseline108.conf": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-friends-http-candidate.service.d/zzzzzz-paid-baseline108.conf",
+          "sha256": "1f582535c152de5952d896bf737873688b1c17f6539d9c8515c8ebdd54f08924",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-friends-http-candidate.service.d/zzzzzzz-second-nl-routing.conf": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-friends-http-candidate.service.d/zzzzzzz-second-nl-routing.conf",
+          "sha256": "d76ba31c9fce267ed69e0c2c3228084a5bdc51411407dd0775174207a9c745a4",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-friends-http-candidate.service.d/zzzzzzzz-gateway-selection.conf": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-friends-http-candidate.service.d/zzzzzzzz-gateway-selection.conf",
+          "sha256": "90ede8319e43e43c5b8a4e0cf07bae07a7c014a648708a155e2b6f4220b050ff",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-friends-http-candidate.service.d/zzzzzzzzz-mesh2-readiness.conf": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-friends-http-candidate.service.d/zzzzzzzzz-mesh2-readiness.conf",
+          "sha256": "bb80c829b9006125b8f85434de6c9e886e727e59bc45ccd102499cc146a2fce3",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-friends-http-candidate.service.d/zzzzzzzzzz-subscription.conf": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-friends-http-candidate.service.d/zzzzzzzzzz-subscription.conf",
+          "sha256": "d3cfc41e6ed7744a543bba9572881fa9b80d4eac96d5a90a3d9498019b528cde",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-friends-http-candidate.service.d/zzzzzzzzzz-subscription.conf.paid119.conf": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/etc/systemd/system/family-connect-friends-http-candidate.service.d/zzzzzzzzzz-subscription.conf.paid119.conf",
+          "sha256": "c3465d747abddd5fd0310fd2ed8a32b8cbc87210ff024de356fd530ed6357850",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-friends-http-candidate.service.d/zzzzzzzzzzz-paid-transports-v2.conf": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-friends-http-candidate.service.d/zzzzzzzzzzz-paid-transports-v2.conf",
+          "sha256": "bfca30627e0fb70ebd1c1ddbebc3cc14c96d76b89bea4c8e11de32767ff5ab71",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-friends-http-candidate.service.d/zzzzzzzzzzzzzzzz-ha02-receiver-capture.conf": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/etc/systemd/system/family-connect-friends-http-candidate.service.d/zzzzzzzzzzzzzzzz-ha02-receiver-capture.conf",
+          "sha256": "4084458366f89bafb1322321aeb24204664b25914369412878e1efbaa1ed930d",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-paid-reconcile.service": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-paid-reconcile.service",
+          "sha256": "358592c38534cd22d93569fc95f2282c1fe97f1f2aabac629b1876d5f6ca8d3c",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-paid-reconcile.timer": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-paid-reconcile.timer",
+          "sha256": "0957e810d5f84b3b45c6e2b54899fd97500b1aa8421b1a829c39c2491e38719e",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-paid-watch.service": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-paid-watch.service",
+          "sha256": "e9a9d82841d0d5aa257780660107d9588af80a24b32d604dccf9c81c2730523a",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-paid-watch.service.d/90-optional-stderr-null.conf": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-paid-watch.service.d/90-optional-stderr-null.conf",
+          "sha256": "94e55b4fb640b7dd6c689b260fbcdc3f14ad9d933ce5451568a94656cd97d42a",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-restricted-directory-sync.service": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-restricted-directory-sync.service",
+          "sha256": "e80469d5a93385f17c97525b8762b4f2b35798bb9876f7e0bfc1acf902e801e2",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-restricted-directory-sync.service.d/95-ha02-connect-bounded-4da8d7dc.conf": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-restricted-directory-sync.service.d/95-ha02-connect-bounded-4da8d7dc.conf",
+          "sha256": "377d4dbfa7bb90ca5057ddc68792a905c65302957efd7e0e15a446355aec6835",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-restricted-directory-sync.service.d/99-owner-continuity-20261203-2232.conf": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-restricted-directory-sync.service.d/99-owner-continuity-20261203-2232.conf",
+          "sha256": "2226ccda56e389255c4c14426a70474670785010657ef21d3bfcc19b97e9aeb4",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-restricted-directory-sync.service.d/zzzz-nl-replacement-runtime.conf": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-restricted-directory-sync.service.d/zzzz-nl-replacement-runtime.conf",
+          "sha256": "e3eec7c0d81c58ad39942913ec8167f8054dad6c33294dc20dbaaa832af27275",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-restricted-directory-sync.service.d/zzzzz-mesh2-fleet.conf": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-restricted-directory-sync.service.d/zzzzz-mesh2-fleet.conf",
+          "sha256": "61f152c7e1dbddf203302f75026e8348925145c7c857572802fa747181ba1f0e",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-restricted-directory-sync.timer": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-restricted-directory-sync.timer",
+          "sha256": "7fc3035b37cf8947f8d50aee62d4bfe09dee860bbf13f3196c88cbd878ef22b6",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-restricted-sync.service": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-restricted-sync.service",
+          "sha256": "b400bf9f1f3e2943728b2c9303499bcd126336cfc134aa31039e1e0e5d27beb6",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-restricted-sync.service.d/61-diagnostic-window.conf": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-restricted-sync.service.d/61-diagnostic-window.conf",
+          "sha256": "7cf9217087f989dfdb4facaf9bc76e6e7fcee92bf622e5e77a1713995dcf4b6f",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-restricted-sync.service.d/99-controller-v1-disabled.conf": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-restricted-sync.service.d/99-controller-v1-disabled.conf",
+          "sha256": "788a40b2a16d5b2b41c6d743ae949b2e71336522b7259e053a546da7b522bf0f",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-restricted-sync.timer": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-restricted-sync.timer",
+          "sha256": "30bbf64f6b27b56d5f9822d7282df506139b3850dd3450a701e152c3795db89b",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-server-load.service": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-server-load.service",
+          "sha256": "0ee75ff493882ed8724b512ae4e59caf6a66d7410dbff33ac4f5b55e16eae229",
+          "uid": 0
+        },
+        "/etc/systemd/system/family-connect-server-load.service.d/99-owner-continuity-20261203-2232.conf": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/etc/systemd/system/family-connect-server-load.service.d/99-owner-continuity-20261203-2232.conf",
+          "sha256": "283bf547a79fc4f927e7ee21b7b61818434b8ef0de8c4e8742aabf7cb1e94dcb",
+          "uid": 0
+        },
+        "/opt/apps/family_connect/friends-access/access-api.py": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/opt/apps/family_connect/friends-access/access-api.py",
+          "sha256": "16e557b1ceb4099897558ade00b53b265566e34e76ab88d4a673af444ab1795a",
+          "uid": 0
+        },
+        "/opt/apps/family_connect/friends-access/chat-node.json": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/opt/apps/family_connect/friends-access/chat-node.json",
+          "sha256": "4600d9f50bf75b97eb475dbb24d8f78cfd084787350239f128fe4f2161913d65",
+          "uid": 0
+        },
+        "/opt/apps/family_connect/friends-access/chat-sync.py": {
+          "gid": 0,
+          "mode": 420,
+          "path": "/opt/apps/family_connect/friends-access/chat-sync.py",
+          "sha256": "74234eb8ef84e6d0a140a1da4f20f968c50f863ac815680b874e3799b65ad294",
+          "uid": 0
+        },
+        "/opt/apps/family_connect/friends-access/friends-http.pyz": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/opt/apps/family_connect/friends-access/friends-http.pyz",
+          "sha256": "ef9f2faf31ab66e119eb44f95f30aab94b9b6d3da11e36958b4689316e996291",
+          "uid": 0
+        },
+        "/opt/apps/family_connect/friends-access/transport-commands.json": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/opt/apps/family_connect/friends-access/transport-commands.json",
+          "sha256": "d07803df7c82d4dfabd6eb1131d8c9132a1df8f1a84f2103ca33fe13a5d48b11",
+          "uid": 0
+        },
+        "/opt/apps/family_connect/friends-awg/awg-gateway.py": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/opt/apps/family_connect/friends-awg/awg-gateway.py",
+          "sha256": "9023d2c3f7c3a5127d67c509a16eb2d974810ff54d5b76cc225cd9b93e0b4234",
+          "uid": 0
+        },
+        "/opt/apps/family_connect/friends-awg/paid-transport.pyz": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/opt/apps/family_connect/friends-awg/paid-transport.pyz",
+          "sha256": "125c796a30c3fba1772c47b96963517350087ad04aad675b6f33a31a5383276c",
+          "uid": 0
+        },
+        "/opt/apps/family_connect/friends-awg/transport-enforcement.json": {
+          "gid": 0,
+          "mode": 384,
+          "path": "/opt/apps/family_connect/friends-awg/transport-enforcement.json",
+          "sha256": "d7265c1ddc55629d7438db74fdf6bbe0824f0e2344a99b3e0275a55dcda1bd8f",
+          "uid": 0
+        }
+      },
+      "private_sha256": "12521259111ef3295324a17af8639ec89ad8f50f5b517aaa206a8fd3b2c9cddb",
+      "units": {
+        "family-connect-chat-sync.service": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "f5928c192044394559213ec0ac0f28f584137a6cf908a22d0adac72cef94c561",
+          "load_state": "loaded",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-chat-sync.timer": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "885766c223ba83c8399a5e6d6f8622a7aae3b0e027f35ed88c3103732a7ed5c3",
+          "load_state": "loaded",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-credential-renewal.service": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "f1bf81044b5d0e4b1cc30fd8ff074882e260950723155bb8f9377ee51493da50",
+          "load_state": "loaded",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-credential-renewal.timer": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "0803ee995c22183b7a292b73d402a6464fed99016dee7c33e83b804b26c3a151",
+          "load_state": "loaded",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-friends-access.service": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "1ec1c4af84daa0c60d9d31ce4605aa4791858f5fee955ecadd505446d71952aa",
+          "load_state": "loaded",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-friends-http-candidate.service": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "b7b4a4980004eeccfa843b255e21f3af8e5812acc538ccbf7a289d7f2120dba4",
+          "load_state": "loaded",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-paid-reconcile.service": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "0d19c90772b8e84e16a8760dac80aeadd8eca6527cf133adc1672c6415d921a5",
+          "load_state": "loaded",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-paid-reconcile.timer": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "ce60a4e4698b17976f01e87ab0508961ecec3eced353c9bf3a6b2d83f8b0945e",
+          "load_state": "loaded",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-paid-watch.service": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "7a17ba47297d2e5db78d8ffea171e6a0bec4a70e2253cd4c70555fd80e5fd780",
+          "load_state": "loaded",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-restricted-directory-sync.service": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "e00667f66d048695683e6468bb3eb148e582784d57d348c13352521824f7e6cc",
+          "load_state": "loaded",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-restricted-directory-sync.timer": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "92fd140b0814e70eb9494ae9e6728c63e4c9812e2c25a7da2b850b31d6bebc01",
+          "load_state": "loaded",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-restricted-sync.service": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "69959dfdafb3048f97717463247cce1cb0b9723a2f044712a642654c6c6a102c",
+          "load_state": "loaded",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-restricted-sync.timer": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "c715086374f7be9bb58808f4d5fea2ed86b8d5d70e27d8c69d10e590acef7201",
+          "load_state": "loaded",
+          "need_daemon_reload": "no"
+        },
+        "family-connect-server-load.service": {
+          "classification": "OBSERVED_NOT_CLOSED",
+          "effective_binding_sha256": "7bb62764e292a31a7d619a65c2aca047bf42ad670227995eb7b879a482b4dbf5",
+          "load_state": "loaded",
+          "need_daemon_reload": "no"
+        }
+      }
+    }
+  },
+  "schema": "fc-mesh-selected-launch-observation-v1",
+  "static_sources": {
+    "/opt/apps/family_connect/friends-access/access-api.py": {
+      "gid": 0,
+      "mode": 384,
+      "path": "/opt/apps/family_connect/friends-access/access-api.py",
+      "sha256": "16e557b1ceb4099897558ade00b53b265566e34e76ab88d4a673af444ab1795a",
+      "uid": 0
+    },
+    "/opt/apps/family_connect/friends-access/chat-sync.py": {
+      "gid": 0,
+      "mode": 420,
+      "path": "/opt/apps/family_connect/friends-access/chat-sync.py",
+      "sha256": "74234eb8ef84e6d0a140a1da4f20f968c50f863ac815680b874e3799b65ad294",
+      "uid": 0
+    },
+    "/opt/apps/family_connect/friends-access/friends-http.pyz": {
+      "gid": 0,
+      "mode": 384,
+      "path": "/opt/apps/family_connect/friends-access/friends-http.pyz",
+      "sha256": "ef9f2faf31ab66e119eb44f95f30aab94b9b6d3da11e36958b4689316e996291",
+      "uid": 0
+    },
+    "/opt/apps/family_connect/friends-access/sync-clock-skew-20261005.pyz": {
+      "gid": 0,
+      "mode": 420,
+      "path": "/opt/apps/family_connect/friends-access/sync-clock-skew-20261005.pyz",
+      "sha256": "9faaa1c27f534e71774f5b4f34872e87747f391409c4958562694f07f86d64d1",
+      "uid": 0
+    },
+    "/opt/apps/family_connect/private-ha02-receiver-0d181404201b8d27/activation/friends-http.pyz": {
+      "gid": 0,
+      "mode": 384,
+      "path": "/opt/apps/family_connect/private-ha02-receiver-0d181404201b8d27/activation/friends-http.pyz",
+      "sha256": "58c5fde9b91a8997a2ebe2c881c43d8032eb82899d1d3c510390dd61efdab627",
+      "uid": 0
+    },
+    "/opt/apps/family_connect/private-paid-transport-v2/paid-reconcile.pyz": {
+      "gid": 1000,
+      "mode": 436,
+      "path": "/opt/apps/family_connect/private-paid-transport-v2/paid-reconcile.pyz",
+      "sha256": "ff4601aa3bb0990b4f8566aadde1fd6b12120bffbd912b4b901e2d77a114d6aa",
+      "uid": 1000
+    }
+  }
+}

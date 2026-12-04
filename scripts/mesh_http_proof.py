@@ -9,7 +9,7 @@ import time
 from scripts import mesh_http_retirement as retirement
 
 
-def attest(root, plan_sha256, operation, manifest_sha256, expires_at, retirement_sha256):
+def attest(root, plan_sha256, operation, manifest_sha256, expires_at, retirement_sha256, *, static_close=None):
     retirement.require(os.geteuid() == 0 and re.fullmatch('[a-z0-9-]{8,100}', operation) and
                        re.fullmatch('[a-f0-9]{64}', manifest_sha256), 'PROOF_SCOPE')
     retirement.require(type(expires_at) is int and 0 < expires_at - time.time() <= 600,
@@ -24,7 +24,15 @@ def attest(root, plan_sha256, operation, manifest_sha256, expires_at, retirement
     terminal = root / 'local-retired.json'
     retirement.require(terminal.is_file() and plan['activation_permitted'] is False,
                        'COMPLETED_RETIREMENT_REQUIRED')
-    result = retirement.retire_bounded(root, plan_sha256, plan, terminal, budget, read_only=True)
+    if static_close is not None:
+        from scripts.mesh_static_close import load_plan
+        static = load_plan(static_close[0] / 'plan.json', static_close[1])
+        retirement.require(static['operation'] == operation and static['manifest_sha256'] == manifest_sha256 and
+                           static['expires_at'] == expires_at and
+                           static['http_retirement'] == dict(root=str(root), plan_sha256=plan_sha256,
+                               source_sha256=retirement_sha256), 'HTTP_STATIC_OPERATION_BINDING')
+    result = retirement.retire_bounded(root, plan_sha256, plan, terminal, budget, read_only=True,
+                                       static_close=static_close)
     retirement.require(result['historical_pending'] == 'PRESERVED_NOT_SETTLED' and
                        result['whole_writer_cohort'] == 'NOT_ATTESTED' and
                        result['downstream_effects'] == 'NOT_ATTESTED', 'LOCAL_PROOF_SCOPE')
@@ -51,9 +59,13 @@ def main():
     parser.add_argument('--operation', required=True)
     parser.add_argument('--manifest-sha256', required=True)
     parser.add_argument('--expires-at', type=int, required=True)
+    parser.add_argument('--static-root', type=Path)
+    parser.add_argument('--static-plan-sha256')
     args = parser.parse_args()
+    retirement.require((args.static_root is None) == (args.static_plan_sha256 is None), 'STATIC_PROOF_ARGUMENTS')
     result = attest(args.root, args.retirement_plan_sha256, args.operation, args.manifest_sha256,
-                    args.expires_at, args.retirement_sha256)
+                    args.expires_at, args.retirement_sha256,
+                    static_close=None if args.static_root is None else (args.static_root, args.static_plan_sha256))
     retirement.Budget(args.expires_at).remaining()
     print(json.dumps(result, sort_keys=True))
 

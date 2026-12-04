@@ -95,6 +95,12 @@ def proofs_read(plan, budget, directory=None):
                     proof['admission_fenced'] is True and proof['boot_fenced'] is True and
                     proof['manual_fenced'] is True and proof['fence_id'] == binding['fence_id'],
                     'RETIREMENT_CLOSURE_REQUIRED')
+            participant = {'cohort': 'RU', 'chat': 'NL1'}.get(role, role)
+            require(proof.get('participant') == participant and
+                    type(proof.get('expires_at')) is int and proof['expires_at'] == plan['expires_at'] and
+                    type(proof.get('observed_at')) in (int, float) and
+                    plan['expires_at'] - 600 <= proof['observed_at'] <= time.time() < plan['expires_at'],
+                    'CLOSURE_LIFETIME_PARTICIPANT')
             require(proof['effective_bindings_sha256'] == binding['effective_bindings_sha256'] and
                     proof['legacy_admission_closed'] is True and proof['late_effects_closed'] is True,
                     'LEGACY_AND_DOWNSTREAM_CLOSURE_REQUIRED')
@@ -265,9 +271,53 @@ def verify(plan_path, pin, output, capture_pin):
                 current_old_owner_fence='LIVE_READBACK_REQUIRED_BEFORE_ADMISSION')
 
 
+def reconcile(plan_path, pin, output):
+    require(os.geteuid() == 0, 'ROOT_REQUIRED')
+    plan = plan_read(plan_path, pin)
+    budget = Budget(plan['expires_at'])
+    require(output.is_absolute() and output.resolve() == output and
+            not any(path.is_symlink() for path in (output, *output.parents)), 'RECONCILE_OUTPUT_PATH')
+    common = dict(operation=plan['operation'], plan_sha256=pin, activation_permitted=False,
+                  successor_admission='SEPARATE_EXECUTABLE_FENCE_GATE_REQUIRED',
+                  current_old_owner_fence='LIVE_READBACK_REQUIRED_BEFORE_ADMISSION')
+    if not output.exists():
+        budget.remaining()
+        return dict(common, result='CAPTURE_NOT_STARTED')
+    require(output.is_dir(), 'CAPTURE_OUTPUT_NOT_DIRECTORY')
+    intent = output/'intent.json'
+    if not intent.exists():
+        require(not (output/'capture.json').exists(), 'CAPTURE_WITHOUT_INTENT')
+        budget.remaining()
+        return dict(common, result='PARTIAL_UNBOUND_CAPTURE_RETAINED')
+    value = json.loads(read(intent))
+    require(value['schema'] == 'fc-mesh-whole-state-intent-v1' and
+            value['operation'] == plan['operation'] and value['plan_sha256'] == pin,
+            'CAPTURE_INTENT_OWNER')
+    require(value['proofs'] == proofs_read(plan, budget), 'CAPTURE_INTENT_PROOFS_CHANGED')
+    terminal = output/'capture.json'
+    if not terminal.exists():
+        budget.remaining()
+        return dict(common, result='PARTIAL_CAPTURE_RETAINED',
+                    recovery='NEW_CAPTURE_ONLY_AFTER_LIVE_FENCE_READBACK; ORIGINAL_REMAINS_UNCHANGED')
+    capture_pin = digest(read(terminal))
+    result = verify(plan_path, pin, output, capture_pin)
+    budget.remaining()
+    return dict(common, result=result['result'], capture_sha256=capture_pin,
+                replayed_effects=False, repeated_capture=False)
+
+
+def continue_capture(plan_path, pin, output):
+    status = reconcile(plan_path, pin, output)
+    if status['result'] == 'CAPTURE_NOT_STARTED':
+        capture(plan_path, pin, output)
+        return reconcile(plan_path, pin, output)
+    require(status['result'] == 'WHOLE_STATE_VERIFIED_INACTIVE', status['result'])
+    return status
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('capture', 'verify'))
+    parser.add_argument('action', choices=('capture', 'verify', 'continue', 'reconcile'))
     parser.add_argument('--plan', type=Path, required=True)
     parser.add_argument('--plan-sha256', required=True)
     parser.add_argument('--output', type=Path, required=True)
@@ -275,6 +325,10 @@ def main():
     args = parser.parse_args()
     if args.action == 'capture':
         print(json.dumps(dict(capture_sha256=capture(args.plan, args.plan_sha256, args.output))))
+    elif args.action in ('continue', 'reconcile'):
+        require(args.capture_sha256 is None, 'RECONCILE_DERIVES_RETAINED_CAPTURE_PIN')
+        action = continue_capture if args.action == 'continue' else reconcile
+        print(json.dumps(action(args.plan, args.plan_sha256, args.output)))
     else:
         print(json.dumps(verify(args.plan, args.plan_sha256, args.output, args.capture_sha256)))
 
