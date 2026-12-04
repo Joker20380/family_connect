@@ -176,12 +176,26 @@ def test_legacy_metadata_transition_preserves_original_and_paid_watch_access(leg
     assert watch.stat() == before and watch.read_bytes() == b'preserved independent paid-watch'
     descriptor = os.open(static.BASE, os.O_RDONLY | os.O_DIRECTORY)
     try:
-        denied = subprocess.run([sys.executable, '-I', '-c',
-            'import os,sys; os.open("unowned",os.O_CREAT|os.O_WRONLY,dir_fd=int(sys.argv[1]))', str(descriptor)],
-            pass_fds=(descriptor,), user=1000, group=1000, extra_groups=[], capture_output=True, timeout=3)
+        child = os.fork()
+        if child == 0:
+            try:
+                os.setgroups([])
+                os.setgid(1000)
+                os.setuid(1000)
+                assert os.getresuid() == os.getresgid() == (1000, 1000, 1000) and not os.getgroups()
+            except BaseException:
+                os._exit(2)
+            try:
+                os.open('unowned', os.O_CREAT | os.O_WRONLY, dir_fd=descriptor)
+            except PermissionError:
+                os._exit(0)
+            except BaseException:
+                os._exit(3)
+            os._exit(4)
+        _, status = os.waitpid(child, 0)
     finally:
         os.close(descriptor)
-    assert denied.returncode != 0 and b'PermissionError' in denied.stderr
+    assert os.WIFEXITED(status) and os.WEXITSTATUS(status) == 0
     assert not (static.BASE/'unowned').exists()
     retained = {path: path.read_bytes() for path in root.rglob('*') if path.is_file()}
     assert static.close(root, expected) == result

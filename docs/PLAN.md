@@ -21,6 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+CI follow-up: the newly exposed root test failure is addressed at its actual fixture boundary
+(UID1000 cannot execute the runner-private interpreter), not by loosening metadata guards.
+118 checks pass with the private-interpreter condition reproduced. Require the corrected
+Linux/phase0 gates; reuse the independently running native2262 diagnostic job only for its
+unchanged inputs. Production closure/admission remain prohibited by the concrete gaps below.
+
 4December13:14UTC — concrete closure gap: the installed census finds nine additional archive
 launch paths outside the static-six contract. Bind/retire those actual generations and complete
 the whole sender invocation (not just SSH child/timer) before sealing downstream observers.

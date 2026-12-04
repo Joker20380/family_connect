@@ -1,5 +1,13 @@
 # Текущее состояние / Current state
 
+4December CI follow-up — a959 phase047337993119 fails one root-context test; failover passes.
+Saved artifact identifies PermissionError launching the CI-private Python as UID1000, before
+the intended parent-directory write check. The test now forks, drops/verifies all UID/GID values
+and supplementary groups, then checks the real write denial without executing that interpreter.
+118 focused tests pass under a deliberately root-private interpreter; runtime guards are unchanged.
+Original artifact/failure retained. The corrected test requires fresh scoped Linux/phase0 execution;
+native-support2262 inputs are unchanged and its running job is not manually restarted.
+
 4December13:14UTC — independent13:04–13:05 readbacks retain COMMITTED/CLEANED/unowned,
 floor27505 and16:38:29UTC leaf/CRL. Both gateways retain their recovery invocations with
 NRestarts0; OWNER1800 is active, finite, Restart=no. The load diagnostic still fails its

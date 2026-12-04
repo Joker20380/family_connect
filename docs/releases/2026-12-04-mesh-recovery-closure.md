@@ -1,5 +1,41 @@
 # 4 December: expired-channel recovery and legacy static metadata
 
+## Addressed new CI fixture failure
+
+a959 phase047337993119 completes failover successfully but fails the root context in
+`test_legacy_metadata_transition_preserves_original_and_paid_watch_access`. Artifact
+15844855807 ZIP SHA256 `61dc784cfcc563b440ab193911d6a8ac9832a6154f32d08b89d9a5a4abaab2da`
+retains the exact reason: UID1000 cannot execute the runner-private
+`/home/runner/work/_temp/fc-python313-env/bin/python`. The directory-write assertion
+was not reached. Standard, snapshot314 and native314 contexts return0; this is not
+an overall phase0 PASS or a native-support workflow result.
+
+The test now forks from its existing interpreter, clears supplementary groups, sets
+all real/effective/saved UID/GID values to1000, verifies them with getresuid/getresgid,
+and only then attempts the parent-directory creation through the inherited descriptor.
+UID transition failure is a different exit and cannot pass as a permission refusal.
+Production code/read/post-CLOSE guards do not change.118 focused static/HTTP/capture
+checks pass with a deliberately root-private Python path. The first local fork test
+found the fixture's patched geteuid function; its failure remains, and the final check
+uses the real getresuid/getresgid system calls instead. No skipped assertion or relaxed
+permission is used. A new scoped Linux/phase0 job is required for this corrected test;
+do not rerun the independent native2262 job whose inputs are unchanged.
+
+### Required gates and scoped reuse
+
+| Gate | Current evidence / limit |
+| --- | --- |
+| Legacy static metadata | a959 runtime,118 focused checks and actual-byte/native1247 SIGKILL/replacement/repeat; no production installation |
+| Receiver/PAM/mailbox/jobs | Relevant runtime files are byte-unchanged fromab10; reuse component scope, never infer full CLOSED |
+| HTTP composition | HTTP source is unchanged; static dependency changed and was requalified in1247; no whole-cohort claim |
+| Full closure and admission | Missing executable sender/alternate-path/downstream composition and separate admission; production remains blocked |
+| Capture/independent verify | Existing continue/reconcile unchanged; no production capture or verify has run |
+| TLS lifecycle | Source/unit/timer repository hashes match accepted3cfe/05db/82a; fresh installed source and timer readback, not normal API/reload acceptance |
+| Android127/native client | a56 client/native/provisioning/identity paths have no diff; signed APK hash matches; retain accepted result, no rebuild/sign/rollout |
+| Linux | Dependency step succeeds on new runners; original cancelled run and later superseded run remain distinct; corrected full-suite/render/build/extracted gates pending |
+| Native support | Originalab10 361/1 retained;2262 diagnostic-only job running, no support75 deployment |
+| Real autonomy | No OWNER-excluded due renewal or post-break control recovery; OWNER must remain available within the approved window |
+
 ## 13:14 UTC closure blockers and current operation
 
 Fresh13:04–13:05 independent observations retain the same new operation, all three CLEANED
