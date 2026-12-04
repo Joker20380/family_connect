@@ -1,5 +1,22 @@
 # Текущее состояние / Current state
 
+4December14:25UTC — user corrects the earlier recovery report: AWG works only intermittently
+on NL2, and the app reports failure to obtain the server list. Availability is NOT accepted.
+Installed HTTP58c5fde9 performs a synchronous pinned `register` SSH before returning an explicit
+gateway profile. Read-only14:20 TCP checks fail to both nodes;14:24 actual-key authentication-only
+checks time out to NL1 but authenticate to NL2. No remote registration was dispatched. This proves
+a failing/intermittent RU→NL control dependency, not an AWG daemon failure or a proven provider cause.
+AWG/paid-watch remain unchanged; recent client metadata is beta126, not evidence of APK127 rollout.
+Load recovery IS independently verified: only the RU load collector was rebound from expired2232
+to the approved18:00 channel and restarted once. Six post-source-amendment reads pass the unchanged
+6s/UID994/GID982/CPU5% contract; three public TLS-verified HTTP200 samples contain fresh BOTH-NL load.
+Its immediate post-restart UID check failed; same-invocation independent reconciliation verifies
+the actual IDs, wrapper and socket inodes without a second restart. Original failure is retained.
+Proposed registration continuity adds ONLY the existing forced-register key's OWNER source on NL2,
+ending4December18:00UTC; NL1's existing grant needs no addition. No new grant or HTTP route installed.
+Separate decision and qualified receiver/carrier transition remain required. Transfer CLOSE/capture/
+verify/admission remain absent; RU is writer/signer and OWNER cannot be switched off.
+
 4December14:12UTC — 5f094a panel CI passes the corrected collector/native stage, then fails
 the historical OWNER custody fixture:69 setup errors substitute today's helper for the pinned
 19d906 generation. The fixture now uses the exact predecessor; production custody guards and

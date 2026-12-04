@@ -44,6 +44,99 @@ not production changes. Corrected panel CI is still required; no release or depl
 a208 phase047343565581 is SUCCESS. Linux47343565700 passed dependency preparation but was
 superseded/cancelled during the full suite, before render/build/extracted gates; it is not PASS.
 
+## 14:25 UTC corrected incident: profile registration and load are separate
+
+The user retracts the earlier broad recovery observation: only NL2 AWG connects intermittently,
+and the app sometimes reports “Не удалось получить список серверов”. Do not treat the13:47
+panel recovery or another device's handshake as acceptance of this phone's two-node path.
+In the Android explicit AWG flow this generic message can mean profile acquisition failed BEFORE
+starting the tunnel. Recent reporting devices identify beta126; none proves a127 installation.
+
+Read-only inspection pins the **installed**, running RU HTTP archive to
+`58c5fde9b91a8997a2ebe2c881c43d8032eb82899d1d3c510390dd61efdab627`;
+its current invocation is5386fc64e88b4f1c864c4ebd5e3b26d9. Its explicit-gateway handler first
+validates identity/catalog/paid policy, then calls SSH `register` with a15s subprocess bound
+and5s connect bound, before returning the profile. It does NOT use the restricted-renewal or
+load continuity namespace. No source from today's repository was substituted for this inspection.
+
+At14:20:43UTC read-only TCP/banner probes from RU time out to BOTH NL. At14:24:39UTC probes
+using the actual registration identity and strict host pins, **with `-N` and no remote command**,
+time out connecting to NL1 after5.033s; NL2 authenticates successfully. The bounded auth-only
+NL2 connection is then closed. This establishes a failing/intermittent dependency consistent
+with the reported profile-fetch failures, not the terminal result of a particular handset request.
+HTTP stdout/stderr are null; bounded journal reads returned no data and are not success evidence.
+The inspected NL1 ingress allows TCP22, its fail2ban set does not include RU, and NL2 has no
+fail2ban unit. These observations do not identify a provider or prove that every network path works.
+No AWG, Xray, peer, firewall, paid-watch, sshd or product identity was changed during this incident.
+
+### Load restoration, actual effect and reconciliation
+
+The RU load collector was still mounted to `owner-control-a19aca2a8438-continuity-20261203-2232`
+and the expired old sockets. Its public JSON had only RU and an empty `nodes` object, while
+both NL's own snapshots were fresh. Following the separately approved source amendment, six
+new reads through the18:00 channel pass at UID994/GID982, CPUQuota5%, MemoryMax96MiB and the
+UNCHANGED6s deadline (3.999–5.982s). The earlier pre-amendment6s failure is retained, not relabeled.
+
+Only `family-connect-server-load.service` was rebound and restarted once. Its existing drop-in
+filename is retained, but its exact package/socket contents point to `recovery-20261204-1800`.
+Intent, preimage, replacement hash and restart intent are retained under
+`/root/fc-mesh-recovery-20261204-1800/load-rebinding-1425`. Unrelated service properties, resource
+limits and protection settings are compared unchanged. An immediate post-restart UID assertion
+failed; the failing sample's complete `/proc/status` was not retained, so its specific cause is
+not asserted. Independent reconciliation of the SAME new invocation
+`00cd0ef8074d48f2b7a16e3beb491e40` confirms UID994/GID982, exact mounted wrapper bytes and
+both live socket device/inode bindings. It records completed state without another restart.
+
+Three independent public requests to the existing RU `/status/server-load.json` endpoint return
+HTTP200 with normal TLS verification,0.158–0.160s latency, both named NL nodes and sample ages
+6–28s. This verifies load delivery, NOT normal NL1 API acceptance, handset AWG traffic or autonomy.
+Rollback restores only the retained drop-in atomically, reloads systemd and restarts only this
+collector; the old lease is expired and is explicitly NOT a working availability fallback.
+The installed route fails closed at the approved18:00 deadline; OWNER forwarding stops17:59:59.
+
+### Proposed bounded registration recovery — NOT authorized/applied
+
+Operation: `owner-profile-registration-continuity-20261204-1800`.
+Absolute end: **2026-12-04T18:00:00Z (19:00 Europe/Brussels)**; no extension is proposed.
+The new privilege is ONLY one additional NL2 `/root/.ssh/authorized_keys` line for the existing
+registration public-key SHA256
+`9e48edd6899664f84bb27b1d23910b25eacd0c13c13407ee14003ba31bc17d4a`:
+the exact current OWNER source retained in the private preflight, `restrict`,
+`expiry-time="20261204180000Z"`, same forced command
+`/usr/bin/python3 /opt/apps/family_connect/friends-awg/awg-gateway.py register`.
+Keep the original RU-source grant and all unrelated grants byte-for-byte; no sshd restart.
+The current NL1 registration grant already has no source restriction; do not broaden or replace it.
+The proposed added-line hash is
+`15d6af2373d70ee1a43d5608c89558e5b9ae70dbfc3253315aa4c9e4a193f4d5`.
+NL2 installed register source is69f32dbfdf0db5f57fb598d58935b5f2b098e53d0c0e2ac24517ad299ced26bf,
+root:root0600. Private preflight retains exact original bytes/metadata; no write was issued.
+
+The proposed consumer is ONLY the selected RU HTTP service's exact installed registration argv:
+the existing `friends-awg/registration-key`, `friends-awg/known_hosts`, root@185.10.158.212 or
+root@185.10.158.196 and terminal `register`, through the existing finite OWNER sockets.
+Keep strict target pins and stdin/stdout semantics, one dispatch/no response-loss replay.
+Do not silently redirect chat-sync, paid-reconcile, administrative SSH or other consumers.
+The service-scoped carrier and graceful receiver transition still require implementation and
+qualification; this grant preflight is NOT an executable full recovery or closure receipt.
+Before activation, qualify exact argv/source/expiry, no replay, original unrelated command paths,
+receiver drain/accepted jobs, controller-loss reconciliation and both downstream readbacks.
+
+Stop new registration dispatch by17:59:30UTC, preserve the existing forwarding stop17:59:59UTC
+and grant expiry18:00UTC. Cleanup removes only the exact added line, keeps preimages/intent and
+does not undo accepted peer/sequence/state effects. Any unfinished remote effect remains pending
+for independent reconciliation, never inferred complete from a killed local SSH process. Inspect
+the real receiver/AWG/Xray state, load endpoint and actual handset path separately after recovery.
+This registration grant was not covered by the earlier restricted/load source amendment and
+requires a separate decision; no such new grant or HTTP redirection has been installed.
+
+Migration status remains: no production entrypoint CLOSE, no full closure, no27-table capture,
+no independent capture verify and no successor admission. RU remains writer/signer. Normal NL1
+API and client rollout, both-node full user path, OWNER-excluded due renewal and reconnect remain
+unaccepted; OWNER cannot yet be switched off. The sender-unit source draft stays uninstalled.
+The earlier473ce37c push failed at DNS resolution; a subsequent ordinary push succeeds and the
+remote branch is verified at473ce37cab4df045d5a909885d06af967a5eef47. That source still needs its
+fresh scoped CI result; this incident documentation is not a replacement for its required gates.
+
 ## 13:29 UTC final readback and native CI result
 
 RU freshly identifies `owner-mesh-20261204-expired-channel-recovery-1` as COMMITTED with

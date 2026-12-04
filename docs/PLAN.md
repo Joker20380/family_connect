@@ -21,6 +21,17 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+4December14:25UTC — operational incident supersedes sender implementation: the user's corrected
+AWG/profile-fetch failures remain OPEN. Load alone is restored and publicly verified on both NL.
+The installed profile handler still calls direct RU→NL SSH register; read-only probes reproduce NL1
+timeout and NL2 changing from timeout to authenticated. Do not restart healthy gateways, relax
+profile/revocation guards or call this recovered from a successful retry. Prepare bounded exact-argv
+registration continuity using the existing18:00 OWNER transport, with separate approval for the new
+NL2 source grant, qualified receiver transition, unchanged identities and no lost-ACK replay.
+Stop new dispatch17:59:30UTC/forwarding17:59:59UTC; grant expiry18:00UTC. This is a proposal, not an
+installed path or an autonomous acceptance. Keep the uninstalled sender-unit draft and all earlier
+failures; resume the selected full closure composition only after this operational interruption.
+
 4December14:12UTC — preserve the historical custody manifest instead of silently rebasing it to
 the relocated helper. Corrected exact-generation fixture and new mismatch tests pass266 selected
 checks; fresh panel CI is required. Sender-lifetime engineering continues without production CLOSE.
