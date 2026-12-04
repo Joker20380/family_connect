@@ -21,6 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+4December13:47UTC — panel incident recovered and confirmed by user. Resume the selected complete
+closure→capture→independent verify→separate admission composition, not full HA/support75.
+Keep the AWG transient cause unresolved; source55d7ad44 only registers relocated probe admission,
+not an AWG fix. OWNER source109.137.209.84 amendment in the existing18:00 window requires its
+separate decision before any new grants. Existing partial readbacks do not establish autonomy.
+
 4December13:40UTC incident priority: restore truthful fresh panel observations through explicit
 canonical gate/inode rebinding after storage relocation, retaining all pending/UNKNOWN markers.
 Register the relocated probe as a mandatory scope, never an opt-in fallback.89 focused tests pass;

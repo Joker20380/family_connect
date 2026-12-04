@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+4December13:47UTC — user confirms AWG connected and panel recovered. Canonical collector
+rebinding installed after89 focused tests and15 isolated UID1000 mandatory-admission cases.
+All815 inventory/101 probe historical markers retained byte-for-byte; no drain/capture permit.
+Regular monitor/probe cycles import fresh observations; actual panel projection shows AWG/MESH
+active on both NL at13:46. No AWG/peer/firewall/paid-watch restart or alteration. The recent
+reporting device obtains a new NL1 handshake13:46:04 and increasing counters; NL2 handset path
+remains unverified. AWG transient root cause is not established by this recovery correlation.
+Source55d7ad44 is pushed/remote-verified; main is unchanged. OWNER channel reconnect is finite
+but NL1 source-IP grant refuses; a specific109.137.209.84 amendment within18:00 was requested,
+NOT applied. Migration engineering resumes; no closure/capture/admission or autonomy acceptance.
+
 4December13:40UTC — panel incident: its MESH failures are retained12:09 snapshots, not fresh
 service state. NL1/NL2 gateways are active with the same recovery invocations. OWNER inventory
 fails GATE_PATH after storage relocation: the old gate path contains a compatibility symlink,

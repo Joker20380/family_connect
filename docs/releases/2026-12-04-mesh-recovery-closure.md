@@ -292,3 +292,35 @@ Both AWG units remain active with their original November invocations. NL1 has t
 handshakes; NL2 has none in the five-minute observation. This is not proof of the phone's path.
 No AWG restart, peer reissue, payment/deny bypass or firewall alteration is performed.
 
+## Panel recovery and phone observation,13:47UTC
+
+User confirms AWG connects and the panel is alive. Source55d7ad446f39c206cd34c321ea1f08c2686358a1
+is pushed/remote-verified.89 focused tests plus15 native UID1000 cases in network-isolated
+containers pass: all three installed scopes, normal admission, missing binding, replaced pins,
+closed admission and changed source. No live gates are used by the fixture.
+
+The operational correction pauses only the two user collection timers, waits for their cycles,
+takes both gates' exclusive admission/operation locks, and retains every815 inventory/101 probe
+marker unchanged. Three root-owned0644 binding files now explicitly pin canonical LinuxData
+gate paths/current inodes; the probe source alone is upgraded to the recognized canonical scope.
+Its source hash and application path are updated explicitly. Other installed source hashes,
+main checkout, panel images, data, and historical uncertainty remain unchanged. Intent/preimages/
+after-hashes and completed receipt remain private under mesh-resume-20261204-1240/panel-bindings-1348.
+Rollback requires fresh cycle/lock holds and the exact preimages; restoring old bindings alone
+would deliberately fail closed against the moved storage, not make the old path valid again.
+
+Original timers are restored. Ordinary13:44:46–13:44:58 collection imports RU/NL1/NL2 and technical
+metadata; independent TCP observations also import all three. The next automatic cycle succeeds.
+Actual panel production projection at13:47 reads13:46:03/06 snapshots with AWG and MESH active
+on both NL. No hand-authored healthy snapshots or bypass of admission/import were used.
+
+The latest reporting device had READY/TRANSPORT on Wi-Fi at13:39, with its peer registered and
+allowed on both nodes, but no recent handshake. It obtains NL1 handshake13:46:04 and grows both
+counters in the following minute. This does not identify why the previous attempt failed or prove
+the NL2 phone path. The bounded header-only observer returns137 on NL1 after its kill deadline
+and124 on NL2; preserve those outcomes, not a clean packet-capture PASS. No AWG mutation occurs.
+
+An explicit source-grant amendment was requested for109.137.209.84, same forced-command keys
+and participants (root NL1/NL2, restricted-user NL1), same18:00UTC end and17:59:59 forwarding stop.
+No new grants or extension are installed without that decision. Reconnect alone is not root
+qualification: NL1 refuses the changed source address. Full migration gates remain open.
