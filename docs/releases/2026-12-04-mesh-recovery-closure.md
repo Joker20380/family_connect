@@ -1,5 +1,37 @@
 # 4 December: expired-channel recovery and legacy static metadata
 
+## 15:57 UTC mobility cause and qualified bounded reconnect
+
+The user briefly confirms recovery, then reports another outage after changing the laptop uplink.
+Readbacks identify109.137.209.84 on all three hosts and the OWNER relay's15:40:40UTC timeout255.
+The old unit has Restart=no; replacing its SSH-created Unix sockets also strands existing consumer
+bind mounts. NL2 registration's temporary source grant does not cover this returned uplink.
+This is not evidence that AWG daemons crashed. Current27506 terminal archives verify CLEANED on
+all participants, owners null, leaf/CRL19:20:44UTC, accepted directory hashes unchanged.
+
+The OWNER separately approves four IP-independent **existing-key forced-command** grants through
+18:00UTC only: NL1 snapshot/restricted-sync and NL2 snapshot/register. Existing lines/metadata
+remain; the additions retain restrict and expiry, with exact-line cleanup timers and private
+preimages/intents/completion under `/root/fc-mesh-mobility-grants-20261204-1553`. No sshd restart,
+general login grant, different identity or extension. NL1's existing register grant is unchanged.
+
+`scripts/continuity_transport.py` reconnects only a transport session. Exact pinned SSH, identity,
+host keys and two loopback reverse endpoints are bound in a private approved-window config.
+Heartbeat loss makes a server watchdog terminate only its own verified SSH ancestor using a pidfd,
+start time and both listening-socket descriptors. It neither restarts sshd nor replays a profile,
+publication or renewal. Stable root:9820660 PID1 Unix sockets proxy to the loopback endpoints;
+application mounts retain their inodes across backend reconnection. Outer retries use fresh SSH
+sessions; disconnected application operations remain uncertain, not retried by this mechanism.
+
+60 focused tests pass. `tests/fixtures/continuity_native.py`, executed only in an isolated root
+OpenSSH/systemd container with network=none, qualifies heartbeat loss, controller SIGKILL,
+replacement, unchanged socket inodes and UID994 consumer invocation, lost-response/no replay,
+both endpoints, absolute expiry and unaffected sshd. First fixture fails before transport startup
+because group982 is absent; the fixture explicitly supplies the actual identity contract. Corrected
+qualification passes, then the exact final source passes again. The fixture uses synthetic byte
+traffic, not production issuance or whole migration closure. Existing HTTP/lifecycle generations
+are unchanged. Production activation and handset reacceptance remain NEXT at this checkpoint.
+
 ## 15:35 UTC active HTTP recovery and independent readback
 
 Source `744dd6168e33363979a4b040dd18823e569f83e6` is pushed and remote-verified on the agreed

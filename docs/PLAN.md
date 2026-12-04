@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+4December15:57UTC — mobility interruption is OPEN. Install the qualified bounded transport-only
+reconnect with stable PID1 sockets, then drain/rebind HTTP and remount the load collector once.
+Keep exact forced-command grants, keys, no replay,17:59:30 dispatch stop/17:59:59 forwarding stop/
+18:00 cleanup. Separate approval for IP-independent four grants is applied. Independently verify
+actual consumer namespaces, both load snapshots and registration routes; ask for handset outcome.
+Only then resume complete closure→capture→verify→NL1 admission. No autonomy/closure from recovery.
+
 4December15:35UTC — bounded HTTP carrier is active and independently reconciled; both actual
 namespace routes and fresh public load pass. Await the handset BOTH-NL connection/load check;
 do not equate empty-input carrier qualification with successful profile issuance or full service

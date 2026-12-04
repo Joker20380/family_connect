@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+4December15:57UTC — user's brief recovery confirmation is superseded by another outage after
+switching the laptop uplink. OWNER relay exits255 at15:40:40; its Restart=no and inode-bound consumer
+sockets cannot recover automatically. Fresh source is109.137.209.84; NL2's register grant still
+allowed only the other uplink. Separate OWNER approval installs four expiry-bound, forced-command
+grants independent of source IP (NL1 load/restricted, NL2 load/register), with exact-line cleanup
+at18:00UTC. No general shell grant or extension. New transport-only heartbeat/watchdog and stable
+PID1 sockets qualify60 focused tests and isolated OpenSSH/systemd loss, SIGKILL, same UID994
+consumer/inodes, no command replay and absolute expiry. First fixture lacked group982; corrected
+fixture and exact final source pass. Production transport/consumer activation is NEXT, not yet
+recovered. Scheduled27506 remains COMMITTED/CLEANED/unowned; RU writer/signer unchanged.
+
 4December15:35UTC — HTTP-only registration continuity is ACTIVE, same archive58c5fde9,
 invocationab45adb678b94b8998c4ba2f37c18e62. Independent replacement-controller repeat is read-only;
 both exact register routes in the LIVE HTTP mount namespace reach their pinned gateways and reject
