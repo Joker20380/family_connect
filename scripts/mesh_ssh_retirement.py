@@ -257,9 +257,13 @@ def retire(root, expected):
     try:
         fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if (root / 'sessions-quiescent.json').exists():
-            observe(root, expected)
+            current = observe(root, expected)
+            result = json.loads(read(root / 'sessions-quiescent.json'))
+            require({name: value for name, value in result.items() if name != 'observed_at'} ==
+                    {name: value for name, value in current.items() if name != 'observed_at'},
+                    'SSH_COMPLETED_RECEIPT_BINDING')
             budget.remaining()
-            return json.loads(read(root / 'sessions-quiescent.json'))
+            return result
         if not (root / 'wait-intent.json').exists():
             save(root / 'wait-intent.json', dict(at=time.time(), plan_sha256=expected, mode='wait-only'))
         while True:

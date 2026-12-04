@@ -1,5 +1,32 @@
 # NL1 MESH control relocation — preparation checkpoint,3 December2026
 
+## 4December00:15UTC — completed-repeat boundary repaired
+
+A root regression against sourcefdeed reproduces a late completed-receipt read returning PASS:
+the budget check preceded the file read. The successor reads the retained receipt, compares all its
+bindings/result fields with the live observation (preserving the original timestamp), and only then
+checks the absolute deadline. An unrelated retained plan also refuses. Original receipts and business
+state remain unchanged; neither error causes signal/RPC replay or reopening.123 root checks pass.
+Fresh real PAM cases2371(NL1/shared sibling),2372(NL2) and2373(distinct RU bytes on isolated NL1)
+repeat response-loss/replacement, late writes, descendants/PID1, paid cycles, manual and own-sshd-restart
+checks using the exact new adaptercf809d7439baf775c242548430a912ec667a5f4311c3652af86189a2bf6ae26a.
+All fixture cleanup is verified; production gateway invocations remain unchanged. No physical reboot
+or full receiver closure is claimed. [New qualification receipt](2026-12-04-mesh-pam-repeat.receipt.json)
+preserves the prior receipt and failed regression log hashes. New mandatory CI is required.
+
+00:11 independent production readback still finds scheduled1796338366 COMMITTED/CLEANED and no owners
+on RU/NL1/NL2, floor27503, leaf/CRL02:53:17UTC.23:52bb01ebbbd68f4872b94221f231c6cf06 and
+00:07b6d24cefe02b4273ab1068ed4e40f652 are NOOP, not new renewals. Directories validate, HTTP200 load
+has both nodes with ages20.36/19.36s. Original OWNER invocation remains active with Restart=no and
+04:29:59 stop/04:30 expiry. No fresh native traffic test or normal API acceptance is inferred from this.
+
+Actual mailbox library readback now also pins installed messenger/__init__.py and membership.py,
+both exactly matching repository bytes. The native receiver inserts its installed app directory on
+sys.path; a future canonical wrapper must bind those imports as well as native code and mandatory
+admission. Merely supplying a generic launcher library is not a full installed mailbox closure.
+No mailbox/state/production writer changes were made. Full loaded/static-path and sender coverage,
+actual closure proofs, API ingress and client rollout remain open; old RU remains authoritative.
+
 ## 4December00:09UTC — final real PAM qualification, no production closure
 
 Sourcefdeeddbd/adapter18aa34509c7bc9d159a60c994e1b16253cab190abb132ec8a4e41f2e14c6ff3b

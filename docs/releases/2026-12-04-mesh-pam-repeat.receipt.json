@@ -1,0 +1,171 @@
+{
+  "activation_permitted": false,
+  "cases": [
+    {
+      "cleanup": {
+        "gateway_unchanged": true,
+        "remaining": []
+      },
+      "fixture": "2371",
+      "job_event_sha256": "c08329e9e67933f20ce3103e032785daab531375c0614872dc4dd5a8b49b6d4a",
+      "job_outcomes": {
+        "134021624": {
+          "result": "done",
+          "unit": "fc-mesh-downstream-pam-2371.service"
+        },
+        "134022031": {
+          "result": "done",
+          "unit": "fc-mesh-downstream-pam-2371.service"
+        }
+      },
+      "late_effect_preserved": true,
+      "lost_ack": "LOST_STDOUT_NO_RPC_RETRY",
+      "manual_closed": true,
+      "paid_watch_cycles": [
+        1796343237,
+        1796343239,
+        1796343241
+      ],
+      "physical_host": "NL1",
+      "private_evidence_sha256": "87e8359356cf585f64fda69f8a8ffd32a8c567674a1d7f75aef6ec5374bd1f3a",
+      "receiver_variant": "NL1",
+      "repeat": "READ_ONLY_NO_SIGNAL_NO_RPC_REPLAY",
+      "retirement": {
+        "activation_permitted": false,
+        "downstream_effects": "NOT_ATTESTED",
+        "full_launch_coverage": "NOT_ATTESTED",
+        "historical_outcomes": "UNKNOWN",
+        "manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observed_at": 1796343251.4411469,
+        "operation": "pam-rig-test",
+        "outstanding_pids": [],
+        "participant": "NL1",
+        "plan_sha256": "1da8a43c0901262a4d2de27589f8cd488401d407870697b55b6ab105f2bdfdc9",
+        "result": "SESSIONS_QUIESCENT",
+        "schema": "fc-mesh-ssh-local-retirement-v1",
+        "signals_sent": false,
+        "source_sha256": "cf809d7439baf775c242548430a912ec667a5f4311c3652af86189a2bf6ae26a"
+      },
+      "sshd_restart": "PASS_NOT_HOST_REBOOT"
+    },
+    {
+      "cleanup": {
+        "gateway_unchanged": true,
+        "remaining": []
+      },
+      "fixture": "2372",
+      "job_event_sha256": "7dac3bfc82120b45ca57f413d12a8ac634d86a205dc8ec2ce94e193e905ed294",
+      "job_outcomes": {
+        "60827059": {
+          "result": "done",
+          "unit": "fc-mesh-downstream-pam-2372.service"
+        }
+      },
+      "late_effect_preserved": true,
+      "lost_ack": "LOST_STDOUT_NO_RPC_RETRY",
+      "manual_closed": true,
+      "paid_watch_cycles": [
+        1796343258,
+        1796343261,
+        1796343263
+      ],
+      "physical_host": "NL2",
+      "private_evidence_sha256": "22f8acb1baec6229b7bd18af1422bb0f25b8e71f2d8ac009c27ce7065f4a356b",
+      "receiver_variant": "NL2",
+      "repeat": "READ_ONLY_NO_SIGNAL_NO_RPC_REPLAY",
+      "retirement": {
+        "activation_permitted": false,
+        "downstream_effects": "NOT_ATTESTED",
+        "full_launch_coverage": "NOT_ATTESTED",
+        "historical_outcomes": "UNKNOWN",
+        "manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observed_at": 1796343268.930559,
+        "operation": "pam-rig-test",
+        "outstanding_pids": [],
+        "participant": "NL2",
+        "plan_sha256": "11fda65ba370e931bdd5d2ceb824d54c36a91c8e62ee0a55956470c4cc5bee41",
+        "result": "SESSIONS_QUIESCENT",
+        "schema": "fc-mesh-ssh-local-retirement-v1",
+        "signals_sent": false,
+        "source_sha256": "cf809d7439baf775c242548430a912ec667a5f4311c3652af86189a2bf6ae26a"
+      },
+      "sshd_restart": "PASS_NOT_HOST_REBOOT"
+    },
+    {
+      "cleanup": {
+        "gateway_unchanged": true,
+        "remaining": []
+      },
+      "fixture": "2373",
+      "job_event_sha256": "00c1525cee050aa0a6bec9dfa21b4953e967f1c4c9f72134d6b8a2d18890166d",
+      "job_outcomes": {
+        "134023940": {
+          "result": "done",
+          "unit": "fc-mesh-downstream-pam-2373.service"
+        }
+      },
+      "late_effect_preserved": true,
+      "lost_ack": "LOST_STDOUT_NO_RPC_RETRY",
+      "manual_closed": true,
+      "paid_watch_cycles": [
+        1796343276,
+        1796343278,
+        1796343280
+      ],
+      "physical_host": "NL1",
+      "private_evidence_sha256": "ad0a17596e5b86688815d3798711946b7a2a3383f3626c19a0f4f2e8b28a0d13",
+      "receiver_variant": "RU",
+      "repeat": "READ_ONLY_NO_SIGNAL_NO_RPC_REPLAY",
+      "retirement": {
+        "activation_permitted": false,
+        "downstream_effects": "NOT_ATTESTED",
+        "full_launch_coverage": "NOT_ATTESTED",
+        "historical_outcomes": "UNKNOWN",
+        "manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observed_at": 1796343286.311331,
+        "operation": "pam-rig-test",
+        "outstanding_pids": [],
+        "participant": "RU",
+        "plan_sha256": "d00dc59eaa370de1344a8eb3933f07194937b9b2bc6e04d7d70f5d1d61a48cb8",
+        "result": "SESSIONS_QUIESCENT",
+        "schema": "fc-mesh-ssh-local-retirement-v1",
+        "signals_sent": false,
+        "source_sha256": "cf809d7439baf775c242548430a912ec667a5f4311c3652af86189a2bf6ae26a"
+      },
+      "sshd_restart": "PASS_NOT_HOST_REBOOT"
+    }
+  ],
+  "ci": "SUCCESSOR_REQUIRED",
+  "engine_boundary": "SYNTHETIC_ENGINES_NATIVE_RECEIVER_REAL_PAM",
+  "full_receiver_closure": false,
+  "historical_outcomes": "UNKNOWN",
+  "mailbox_read_only_binding": {
+    "closed": false,
+    "init_sha256": "5276c4dec78953223d5bc4296242b30411baf74ae2e5de55471a7485effbf415",
+    "membership_sha256": "a0c7513ceed6e58e83026066db5b3d01a595c408424185e9ebc8e21bd89cc4b4",
+    "native_sha256": "7e575dd6d3f030b1fc5e6398491088ad5e5a29a99331c14afa99f0d20f2d0023",
+    "receipt_sha256": "bdd4e62be117f96f841d4d2d39db34267114cffdfc3a5e3667ddea2e8c787242"
+  },
+  "parent_checkpoint": "a44d5520c006cf075817544b62e1115a33e7f21c",
+  "production_cutover": false,
+  "reproduced_failure": {
+    "private_log_sha256": "8b3fbf8521fe2ef4a9049c38f2058cc853ee93d5bc2f08309773cc83df0b37e8",
+    "result": "DID_NOT_RAISE",
+    "scope": "fdeed completed-repeat read finishes after absolute deadline",
+    "test": "test_completed_repeat_checks_deadline_after_receipt_read"
+  },
+  "root_tests": 123,
+  "runtime_source_sha256": "cf809d7439baf775c242548430a912ec667a5f4311c3652af86189a2bf6ae26a",
+  "schema": "fc-mesh-pam-repeat-qualification-v1",
+  "source_files": {
+    "control/capture_gate.py": "da28d940e2e17e2dbb1fbbde8cc04c59d29cffc8762ada717135504e2ffa4906",
+    "control/capture_receiver.py": "fc3095ca8227b3cc0bc9a7a867411a91ebc44228a04f4a66447ed33fc1de704f",
+    "scripts/mesh_http_retirement.py": "fb5c42b775636d288d5ac5b7c34a7312dbb166dbcceae2a2d10db8db96eeed6f",
+    "scripts/mesh_receiver_entrypoint.py": "bf4c1fdf2f42a374b154ab3687bb963e45cc716bde8b3fa8a37269f7a25c9c20",
+    "scripts/mesh_receiver_jobs.py": "6c44659ac581a2eb6854fc4cab9f8b160c59a98c8a384f45484eb4261b18d67f",
+    "scripts/mesh_receiver_retirement.py": "f0d31dc55db3138bde7eab34648d67cc90cb25610f001fdbb369ae6a17dc52ea",
+    "scripts/mesh_ssh_retirement.py": "cf809d7439baf775c242548430a912ec667a5f4311c3652af86189a2bf6ae26a",
+    "scripts/mesh_whole_state.py": "73ec23fcd6d3aa193600be408125f4819d537ad3e6ad1912069c358b5b8983db"
+  },
+  "tests_log_sha256": "e0a72a4cc295dcd659d8be3e77b3c97bc74db091e033ddf1af2ff38a4cdb6920"
+}

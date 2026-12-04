@@ -32,6 +32,11 @@ dependence, not NL1 autonomy, client rollout or production cutover.
 
 ## SSH/PAM retirement profile — bounded local evidence only
 
+Completed repeat must finish its receipt read within the original deadline and match its retained
+plan/source/result fields to a fresh observation. It preserves the original receipt timestamp and
+never substitutes a newly generated success for the old evidence. Sourcecf809d74 corrects a reproduced
+late-read acceptance; the earlier qualification receipt remains immutable. No completed repeat admits NL1.
+
 `python -m scripts.mesh_ssh_retirement prepare --root "$RETIREMENT" --plan "$PLAN"
 --plan-sha256 "$PLAN_SHA"`, followed by `retire` or read-only `observe` with the same root/hash,
 handles an explicit nonempty root register PAM session. Canonical JSON plan keys are validated by

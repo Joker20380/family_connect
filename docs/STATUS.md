@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+00:15UTC: a new targeted regression reproduces completed-repeat accepting a receipt read that
+finishes after the deadline. The successor checks the budget after reading and binds the retained
+receipt to the current exact observation (except its original timestamp).123 root tests pass;
+fresh PAM2371/2372/2373 cases cover NL1/NL2 and distinct RU bytes with unchanged original receipts.
+[Repeat qualification](releases/2026-12-04-mesh-pam-repeat.receipt.json). Successor CI is required.
+00:11 live readback: same scheduled1796338366 COMMITTED/CLEANED/unowned all three, floor27503,
+leaf/CRL02:53:17UTC; latest00:07 invocationb6d24cefe02b4273ab1068ed4e40f652 is NOOP.
+Directories validate, both load ages<21s, OWNER2232 active/Restart=no/original04:30 expiry.
+No production path was closed. Full actual mailbox/static/sender-cohort proof remains the NEXT.
+
 4December00:09UTC: final PAM sourcefdeeddbd passes the small real SSH/PAM stands on NL1 and NL2,
 plus the different RU receiver/archive on isolated NL1. Shared authenticated-master sibling work
 is refused without signals, then allowed to finish before a fresh exact binding. Late native writes,

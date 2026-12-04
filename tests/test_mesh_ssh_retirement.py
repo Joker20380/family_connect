@@ -218,6 +218,40 @@ def test_completed_repeat_does_not_recreate_removed_lock(pam):
     assert not (pam['root'] / 'controller.lock').exists()
 
 
+def test_completed_repeat_checks_deadline_after_receipt_read(pam, monkeypatch):
+    prepare(pam)
+    finish(pam)
+    ssh.retire(pam['root'], sha(pam['path']))
+    completed = pam['root'] / 'sessions-quiescent.json'
+    before = completed.read_bytes()
+    original = ssh.read
+
+    def delayed(path):
+        value = original(path)
+        if Path(path) == completed:
+            monkeypatch.setattr(time, 'time', lambda: pam['plan']['expires_at'] + 1)
+        return value
+
+    monkeypatch.setattr(ssh, 'read', delayed)
+    with pytest.raises(ValueError, match='RETIREMENT_DEADLINE_EXCEEDED'):
+        ssh.retire(pam['root'], sha(pam['path']))
+    assert completed.read_bytes() == before
+    assert (pam['legacy']['directory'] / 'effect').read_bytes() == b'accepted late state'
+
+
+def test_completed_repeat_rejects_receipt_from_another_plan(pam):
+    prepare(pam)
+    finish(pam)
+    receipt = ssh.retire(pam['root'], sha(pam['path']))
+    completed = pam['root'] / 'sessions-quiescent.json'
+    receipt['plan_sha256'] = 'b' * 64
+    completed.write_bytes(canonical(receipt))
+    before = completed.read_bytes()
+    with pytest.raises(ValueError, match='SSH_COMPLETED_RECEIPT_BINDING'):
+        ssh.retire(pam['root'], sha(pam['path']))
+    assert completed.read_bytes() == before
+
+
 def test_canonical_plan_check_precedes_operation_directory(pam):
     pam['path'].write_text(json.dumps(pam['plan']))
     with pytest.raises(ValueError, match='CANONICAL_PLAN_REQUIRED'):

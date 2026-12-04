@@ -21,6 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+00:15UTC: completed-repeat deadline and exact retained-receipt binding are corrected after a
+reproduced late-read counterexample.123 scoped root checks and fresh real PAM2371–2373 pass;
+new source CI is required.00:11 operations remain CLEANED/unowned, floor27503, expiry02:53:17;
+00:07 is NOOP, next real due still pending. This does not change the full closure/composition NEXT
+or permit new OWNER grants. Preserve04:30 hard boundary and the separate uninstalled continuity option.
+
 4December00:09UTC: final sourcefdeeddbd real PAM qualification covers NL1/NL2 and distinct RU
 receiver bytes on isolated NL1, including shared-sibling refusal and response loss. Scope remains
 local QUIESCENT, not full closure.121 root/26 context checks pass; exact phase0/Linux pending.
