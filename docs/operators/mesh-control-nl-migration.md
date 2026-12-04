@@ -32,6 +32,10 @@ dependence, not NL1 autonomy, client rollout or production cutover.
 
 ## SSH/PAM retirement profile — bounded local evidence only
 
+Runtimef47b61a8 now has successful phase0/Linux/wire gates and independent delivered-byte checks;
+see [final CI receipt](../releases/2026-12-04-mesh-pam-ci-final.receipt.json). This does not authorize
+installing a partial CLOSED proof. Production dispatch and authoritative state remain on RU.
+
 Completed repeat must finish its receipt read within the original deadline and match its retained
 plan/source/result fields to a fresh observation. It preserves the original receipt timestamp and
 never substitutes a newly generated success for the old evidence. Sourcecf809d74 corrects a reproduced

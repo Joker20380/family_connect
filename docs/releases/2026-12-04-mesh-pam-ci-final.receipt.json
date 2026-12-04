@@ -1,0 +1,171 @@
+{
+  "accepted_175_modules_unchanged": true,
+  "active_writer": "RU",
+  "client_rollout": false,
+  "docs_only_successor": "08675be763464c3b7f5a0c98782bba0888bf7643",
+  "full_receiver_proof": false,
+  "host_context_tests": 26,
+  "independent_stand_bytes": [
+    {
+      "at": 1796343533.3186111,
+      "cleanup": {
+        "gateway_unchanged": true,
+        "remaining": []
+      },
+      "files_verified": 12,
+      "fixture": "2371",
+      "host": "NL1",
+      "private_sha256": "ef4771cc3922427c55f8490bc0a611840743bc5dcfd4e6b32aa4cd1ad046894f"
+    },
+    {
+      "at": 1796343533.9102256,
+      "cleanup": {
+        "gateway_unchanged": true,
+        "remaining": []
+      },
+      "files_verified": 12,
+      "fixture": "2372",
+      "host": "NL2",
+      "private_sha256": "3619cd360ae886867959416b3fdc3660510e33314ec29624415951a729bb06ca"
+    },
+    {
+      "at": 1796343534.512147,
+      "cleanup": {
+        "gateway_unchanged": true,
+        "remaining": []
+      },
+      "files_verified": 14,
+      "fixture": "2373",
+      "host": "NL1",
+      "private_sha256": "a5d3b76569672a6d1482ddc65aae59955d7be9daa245b4f3102f828a2bb8fd0e"
+    }
+  ],
+  "native_android_artifact_inputs_changed": false,
+  "normal_nl1_api": false,
+  "operational_readback": {
+    "at": 1796344858.4904094,
+    "grants_expire_utc": "2026-12-04T04:30:00Z",
+    "latest_poll_invocation": "9c3dd4f2862342ec8125ca11421c076d",
+    "latest_poll_result": "NOOP",
+    "latest_poll_terminal_utc": "2026-12-04T00:38:01.247061Z",
+    "next_real_due": "PENDING_OPENS_2026-12-04T01:23:17Z",
+    "nodes": {
+      "NL1": {
+        "archive_verified": true,
+        "crl": {
+          "expires_at": "2026-12-04 02:53:17+00:00",
+          "sequence": 27503,
+          "sha256": "f331a86d86c382de2af2552fd854cd538d5eeaf4be479691c67dc08c4572556a"
+        },
+        "ownership": null,
+        "private_sha256": "06911ca709889aaf016c6107aaa03597df7badb6c8e11d5a483f2bbe124eabf0",
+        "terminal": "CLEANED"
+      },
+      "NL2": {
+        "archive_verified": true,
+        "crl": {
+          "expires_at": "2026-12-04 02:53:17+00:00",
+          "sequence": 27503,
+          "sha256": "f331a86d86c382de2af2552fd854cd538d5eeaf4be479691c67dc08c4572556a"
+        },
+        "ownership": null,
+        "private_sha256": "a5911c86adcab3941d57fd6b2f2e7bf9e9d13c328da8205c2a10f11dc8b40c13",
+        "terminal": "CLEANED"
+      },
+      "RU": {
+        "archive_verified": true,
+        "crl": {
+          "expires_at": "2026-12-04 02:53:17+00:00",
+          "sequence": 27503,
+          "sha256": "f331a86d86c382de2af2552fd854cd538d5eeaf4be479691c67dc08c4572556a"
+        },
+        "ownership": null,
+        "private_sha256": "ce833b036b2743105ddd91e97ceb20db11dc2967e8f28f68c8bf07ee171797a5",
+        "terminal": "CLEANED"
+      }
+    },
+    "operation": "scheduled-1796338366-124eb0a8963837fd",
+    "owner_active": true,
+    "owner_invocation": "c8e7d89dba904358991478fec4c5909a",
+    "owner_restart": "no",
+    "owner_stop_utc": "2026-12-04T04:29:59Z",
+    "private_load_sha256": "90658171894c9d181276a8fa4eb157b9cbc57a27b32a3d8f0bc11a6bd0814b07",
+    "private_owner_sha256": "48a931d0363e69a8cfdfacf9e2ea99364f29c4714c66e715e59acd83b61f0d67",
+    "state": "COMMITTED"
+  },
+  "owner_independence": false,
+  "production_cutover": false,
+  "production_launch_paths_closed": [],
+  "reuse_binding": {
+    "algorithm": "SHA256 of git ls-tree -rz --full-tree records excluding docs/, preserving NUL separators",
+    "non_docs_tree_sha256": {
+      "08675be763464c3b7f5a0c98782bba0888bf7643": "ab513b93d0925030d8c1ecb6476d36802cce3b2547503600e51a8ed2d3c8a56f",
+      "f47b61a8a0e64bdc174d7c0f112b3c2e320f89a0": "ab513b93d0925030d8c1ecb6476d36802cce3b2547503600e51a8ed2d3c8a56f"
+    }
+  },
+  "root_tests": 123,
+  "runs": [
+    {
+      "conclusion": "success",
+      "head_sha": "f47b61a8a0e64bdc174d7c0f112b3c2e320f89a0",
+      "id": 47234816255,
+      "jobs": [
+        {
+          "conclusion": "success",
+          "id": 144710984320,
+          "name": "failover",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 144710985050,
+          "name": "tests",
+          "status": "completed"
+        }
+      ],
+      "name": "phase0",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-04T00:43:27Z"
+    },
+    {
+      "conclusion": "success",
+      "head_sha": "f47b61a8a0e64bdc174d7c0f112b3c2e320f89a0",
+      "id": 47234816238,
+      "jobs": [
+        {
+          "conclusion": "success",
+          "id": 144711137657,
+          "name": "linux-control",
+          "status": "completed"
+        }
+      ],
+      "name": "Linux control preview",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-04T00:41:06Z"
+    },
+    {
+      "conclusion": "success",
+      "head_sha": "f47b61a8a0e64bdc174d7c0f112b3c2e320f89a0",
+      "id": 47234816242,
+      "jobs": [
+        {
+          "conclusion": "success",
+          "id": 144710984382,
+          "name": "golden",
+          "status": "completed"
+        }
+      ],
+      "name": "Android Friends readiness wire contract",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-04T00:17:12Z"
+    }
+  ],
+  "runtime_sha256": "cf809d7439baf775c242548430a912ec667a5f4311c3652af86189a2bf6ae26a",
+  "runtime_source": "f47b61a8a0e64bdc174d7c0f112b3c2e320f89a0",
+  "schema": "fc-mesh-pam-final-ci-v1",
+  "scope": "LOCAL_SSH_PAM_QUIESCENCE_ONLY; NOT_FULL_CLOSURE",
+  "traffic": "See separate immutable operational receipt: NL1 incomplete bootstrap, NL2 full PASS"
+}

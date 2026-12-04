@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+00:45UTC checkpoint: runtimef47b61a8 phase047234816255 (tests/failover), Linux47234816238 and
+wire47234816242 all SUCCESS, first attempts.123 scoped root +26 context checks pass. Independent
+post-fixture readbacks verify delivered capsule hashes, owner/modes and cleanup for NL1/NL2/distinct
+RU variants. [Final CI/source receipt](releases/2026-12-04-mesh-pam-ci-final.receipt.json).
+**No production launch path is closed; writer/signer/authoritative state remain RU. OWNER cannot
+be switched off.** SSH/PAM local QUIESCENT is not a full closure proof or NL1 admission.
+00:40 readback: same COMMITTED/CLEANED/unowned operation/floor27503/expiry02:53:17UTC; latest
+00:37 poll (terminal00:38) is NOOP. Directories/load remain valid/fresh; OWNER still stops04:29:59,
+grants expire04:30UTC/05:30Brussels, Restart=no. Next due01:23/~01:37 remains PENDING.
+Full actual mailbox/static/sender-cohort closure and proof composition is the single engineering NEXT.
+Normal NL1 API/126-desktop rollout and the new incomplete NL1 traffic probe remain separate gates.
+
 00:23UTC operational update: one fresh native attempt per NL. NL2 passes readiness/import,
 dedicated Family authentication, HTTPS4/4, DNS3/3 and expected egress. NL1 imports the signed
 directory but rejects bootstrap before receiving the dedicated descriptor: bootstrap_protocol_rejected.

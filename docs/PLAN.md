@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+00:45UTC: runtimef47b61a8 phase0/Linux/wire all SUCCESS; final real PAM/source qualification is
+recorded without expanding local QUIESCENT to receiver closure. The selected NEXT remains complete
+actual mandatory/static/mailbox/full-sender coverage and live closure proofs → capture/verify/live-fence
+admission. Do not start production closure before all subsequent dependencies are ready. Keep normal
+API/rollout and NL1's incomplete traffic acceptance explicit.00:40 owners absent; original04:30
+OWNER deadline is unchanged, and the next natural due is still future/PENDING. No further grant authorized.
+
 00:23UTC operational gate: NL2 full native PASS; NL1's single fresh probe refuses bootstrap after
 its bootstrap-auth event, before descriptor/dedicated authentication. Preserve exact client output
 and gateway invocation/trace; later carrier handshake timeout is not proven root cause. No repeats

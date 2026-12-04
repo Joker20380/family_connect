@@ -1,5 +1,31 @@
 # NL1 MESH control relocation — preparation checkpoint,3 December2026
 
+## 4December00:45UTC — source gates closed, production handoff still blocked
+
+Runtimef47b61a8a0e64bdc174d7c0f112b3c2e320f89a0 passes phase047234816255 (tests and failover),
+Linux47234816238 and wire47234816242 on first attempts.123 scoped root and26 host-context tests pass.
+The earlierfdeed phase0 also succeeds; its Linux cancellation after the new source push is not reused
+as a PASS. Complete non-doc Git-tree records match the documentation-only successor, so no additional
+unchanged runtime build is required. [Final CI/source receipt](2026-12-04-mesh-pam-ci-final.receipt.json).
+Independent strict-SSH readbacks after cleanup verify all12/12/14 delivered capsule files against
+retained archives, root ownership/non-writable modes and no remaining fixture processes. Dedicated175,
+native/Android artifacts, signed127, TLS lifecycle and main remain unchanged; no release was published.
+
+00:40 independent readback retains scheduled1796338366 COMMITTED/CLEANED on all three nodes, no
+owners, floor27503, leaf/CRL through02:53:17UTC. Latest poll invocation9c3dd4f2862342ec8125ca11421c076d
+is NOOP (terminal00:38:01), not due-renewal acceptance. Directories validate and HTTP200 load contains
+both nodes, ages40.81/24.81s. OWNER2232 remains active with its original invocation, Restart=no,
+04:29:59 stop/04:30 permission expiry. Natural due01:23 opening/~01:37 poll remains PENDING.
+
+Production paths closed: **none**. State/online signer remain RU; only isolated fixtures installed
+canonical fences. No full mailbox/sender-cohort proof or NL1 admission exists, so cutover would be
+unsafe. Normal NL1 API8443/reload and real126/desktop rollout are not accepted; APK127 remains signed
+but uninstalled. NL1's new bootstrap refusal and historical EOF/load failures are preserved separately.
+Authorized readiness probes produced their ordinary effects under the existing RU owner; no production
+configuration, admission fence, writer-transfer or new transport grant was applied. All diagnostic
+native processes and isolated units are accounted for; no background renewal/retry loop is left.
+The finite08:30UTC fallback is only a prepared option for a separate decision, not an installed extension.
+
 ## 4December00:23UTC — fresh traffic is not uniformly accepted
 
 Exactly one actual native attempt per NL uses the retained authorized probe identity and unchanged
@@ -25,7 +51,8 @@ tag are bound in the [operational receipt](2026-12-04-mesh-pam-operational.recei
 
 A separate post-traffic public load read returns HTTP200 with both NL and ages<18s. This does not
 explain the new rejection or historical empty-load/EOF failures. Credentials/floors/ownership and
-the finite OWNER expiry remain as independently observed00:11. No production closure or mutation.
+the finite OWNER expiry remain as independently observed00:11. No production configuration or closure
+change; authorized readiness probes retain their normal effects under the existing RU owner.
 The single engineering NEXT remains full actual receiver/static/chat/sender-cohort proof composition;
 NL1's incomplete traffic, normal API/rollout and autonomous due remain separate acceptance gates.
 
