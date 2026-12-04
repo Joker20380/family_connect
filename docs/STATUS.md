@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+4December00:09UTC: final PAM sourcefdeeddbd passes the small real SSH/PAM stands on NL1 and NL2,
+plus the different RU receiver/archive on isolated NL1. Shared authenticated-master sibling work
+is refused without signals, then allowed to finish before a fresh exact binding. Late native writes,
+setsid descendants, PID1 terminal witnesses, lost ACK and replacement read-only repeat are covered;
+paid-watch continues. These are local QUIESCENT results with synthetic engines, not production closure.
+[Qualification receipt](releases/2026-12-04-mesh-pam-qualification.receipt.json).
+Phase047231993139/Linux47231993199 pending; wire47231993029 SUCCESS. No production mutation.
+The operator contract includes a concrete finite04:30→08:30UTC continuity option for a **separate
+decision only**; no new grant/unit is installed or authorized. Original04:30 limit remains hard.
+
 23:53UTC refinement: a targeted predecessor check reproduces5058 accepting an unrelated sibling
 under the same authenticated session leader. The successor accepts only the pinned sshd ancestor
 chain plus the selected receiver's descendants; sibling/shell branches refuse without signals.

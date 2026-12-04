@@ -1,5 +1,36 @@
 # NL1 MESH control relocation — preparation checkpoint,3 December2026
 
+## 4December00:09UTC — final real PAM qualification, no production closure
+
+Sourcefdeeddbd/adapter18aa34509c7bc9d159a60c994e1b16253cab190abb132ec8a4e41f2e14c6ff3b
+passes fixtures2366(NL1),2369(NL2),2368(distinct RU receiver on isolated NL1) and2370(shared PAM
+master negative/recovery). The last case first refuses the additional admitted sibling without
+signals, lets that command complete, then binds the remaining invocation. After both commands exit,
+the fixture's own client closes its master; retirement never signals or stops the shared scope.
+Other cases retain their unrelated authenticated master. Administrative management SSH and actual
+production gateway invocations remain unchanged. Fixture processes are accounted for and cleaned up.
+
+Accepted late prepare writes remain intact. Lost stdout is not replayed or classified as business
+success: independent state is read back, historical UNKNOWN remains. Native setsid descendants and
+ready-before-work PID1 jobs outlive the SSH client; exact JobRemoved outcomes are done. The separate
+synthetic file effect is independently verified. Three actual paid-archive cycles run while old stdin
+waits. This does not requalify real AWG/Xray engines or complete receiver retirement. Canonical manual
+dispatch stays closed after the fixture's own sshd restart, not a physical host reboot.
+
+Original2365/2367 refusals are preserved: connection attempted before the private fixture listener
+was ready. The harness now observes LISTEN within the original five-second absolute startup budget;
+no production timeout/resource/transport policy changes.2362 remains non-acceptance for NL2 because
+its participant was NL1 and its early synthetic sentinel could be consumed by paid-watch.
+[Exact qualification receipt](2026-12-04-mesh-pam-qualification.receipt.json) binds plans and private
+evidence hashes; activation=false throughout.121 root and26 host-context tests pass. Sourcefdeed
+phase047231993139/Linux47231993199 are pending; wire47231993029 succeeds. Source5058 Linux cancellation
+is not a PASS. Native/Android inputs and APK127 are unchanged; no rebuild/sign/install/publication.
+
+All production admission remains open under RU, with no transfer or new grants. Original OWNER2232
+stops04:29:59UTC, permissions expire04:30UTC; Restart=no. The operator plan now contains an explicit
+08:30UTC alternative for a separate decision, not an installed or automatically authorized continuation.
+The next01:23 opening/~01:37 poll is still future, not accepted renewal. Normal API/rollout remain open.
+
 ## 23:53UTC — shared-sibling refusal and actual installed observation
 
 A source5058 counterexample in the isolated root fixture proves that the original ancestry check

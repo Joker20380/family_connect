@@ -1,5 +1,35 @@
 # MESH control relocation — NL1, not a second authority writer
 
+## Finite continuity option — NOT AUTHORIZED, NOT INSTALLED
+
+Current authorization ends4December04:30UTC/05:30Brussels; the forwarding unit stops one second
+earlier and has Restart=no. The migration is not ready to replace it. A concrete fallback for a
+**separate owner decision** is one new continuation ending4December08:30UTC/09:30Brussels.
+This proposal creates no key, grant, route, unit, timer hold or background renewal process.
+It is not approval to extend the current unit or restart it with a fresh relative RuntimeMax.
+
+If explicitly selected, begin between operations at04:00UTC, not at expiry: retain current
+coordinator operation/three archives/owners and all timer/unit/key/route prestate. Reconcile any
+unfinished operation first. Use the same qualified OWNER→RU reverse Unix-socket control topology
+and exact final NL host/forced-command/source pins, but new operation-owned socket/package/key
+bindings, never a replay of2232. Candidate socket suffix is `continuity-20261204-0400`; candidate
+user-unit is `fc-mesh-owner-control-continuity-20261204-0400.service`. All new grants and route
+configs must contain the same absolute08:30UTC expiry. Compute its one-shot RuntimeMax from
+the absolute08:29:59 stop at actual launch; keep Restart=no. Reconnection cannot extend permission.
+
+Qualify renewal and directory RPC under their actual sandboxes plus load UID994/GID982, CPU5%,
+96MiB and6s, then switch only between completed oneshots with no ownership. Independently verify
+bytes, mount bindings and loaded units, restore exact original timer policies, observe directory
+and several fresh load cycles. Only then stop2232 and remove its exact retained grant lines;
+preserve unrelated original keys and all operation records. Before04:30, a failed transition may
+return to the still-valid2232 route after readback; it must never replay an uncertain renewal.
+No fallback using an expired route is allowed. Aim to finish these checks by04:15UTC.
+
+If no additional decision is made, **04:30UTC remains the hard boundary**: management RPC/directory
+refresh/load will lose this path even if the laptop remains on and MESH leaf certificates are still
+valid. Fresh renewal does not extend transport permission. This option remains temporary OWNER
+dependence, not NL1 autonomy, client rollout or production cutover.
+
 ## SSH/PAM retirement profile — bounded local evidence only
 
 `python -m scripts.mesh_ssh_retirement prepare --root "$RETIREMENT" --plan "$PLAN"

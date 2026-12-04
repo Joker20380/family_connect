@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+4December00:09UTC: final sourcefdeeddbd real PAM qualification covers NL1/NL2 and distinct RU
+receiver bytes on isolated NL1, including shared-sibling refusal and response loss. Scope remains
+local QUIESCENT, not full closure.121 root/26 context checks pass; exact phase0/Linux pending.
+Continue the same NEXT: mandatory loaded/static dispatch, actual mailbox and complete sender cohort,
+live closure proofs and continuous-fence transfer. Do not start production closure before readiness.
+The uninstalled08:30UTC continuity proposal requires a separate decision;04:30 remains the current limit.
+
 23:53UTC: reject a reproduced shared-sibling hole in the new PAM profile; only pinned SSH ancestry
 and selected receiver descendants qualify.121 root checks pass; final successor CI/stand results
 remain to be recorded. Installed observation is explicit evidence, not a closed launch manifest.
