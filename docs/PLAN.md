@@ -21,6 +21,15 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+4December15:35UTC — bounded HTTP carrier is active and independently reconciled; both actual
+namespace routes and fresh public load pass. Await the handset BOTH-NL connection/load check;
+do not equate empty-input carrier qualification with successful profile issuance or full service
+acceptance. Retain the distinct failed paid-reconcile invocation; any repair there needs its own
+exact installed-sender qualification, not silently extending this HTTP-only namespace.
+Scheduled27506 renewal is COMMITTED/CLEANED through OWNER, not autonomy.18:00 grants/stop remain.
+After the incident is accepted, resume the selected complete closure→capture→verify→NL1 admission;
+no production CLOSE or sender replay follows from this recovery. Preserve the unfinished sender draft.
+
 4December15:27UTC — new OWNER-source decision is applied within18:00, root readbacks pass and
 original timers are restored. Finish the qualified HTTP-only registration-carrier activation,
 reconcile its actual mounted bindings, then verify public load and BOTH handset AWG paths.

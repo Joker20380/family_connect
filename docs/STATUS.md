@@ -1,5 +1,24 @@
 # Текущее состояние / Current state
 
+4December15:35UTC — HTTP-only registration continuity is ACTIVE, same archive58c5fde9,
+invocationab45adb678b94b8998c4ba2f37c18e62. Independent replacement-controller repeat is read-only;
+both exact register routes in the LIVE HTTP mount namespace reach their pinned gateways and reject
+empty input before mutation. Three public normal-TLS HTTP200 load samples contain BOTH fresh NL
+nodes (16–34s old). AWG/TCP/paid-watch NL invocations remain unchanged. Handset BOTH-NL recovery
+is still awaiting the user's check; a successful registration/profile response was NOT synthesized.
+The initial activation refuses stale invocation5386: scheduled renewal had already restarted HTTP
+to a0c5a8e3. Exact verified archives explain that change. Fresh prestate is retained separately and
+the qualified executor then drains/rebinds/starts HTTP without forcing descendants or replaying RPCs.
+12148 pre-existing pending marker inode/size pairs remain unchanged; one marker present during live
+prestate is absent after drain. No marker was removed by the operator; no capture/closure claim.
+New scheduled-1796397595-bc1515a86cf198ec is COMMITTED/CLEANED/unowned all three, floor27506,
+leaf/CRL19:20:44UTC and matching accepted directories. This scheduled renewal uses OWNER, NOT
+autonomous due-renewal acceptance. The OWNER/grant deadline remains18:00UTC, not19:20.
+Paid-reconcile's latest failure is retained, timer active, and was not broadened into this HTTP-only
+repair. RU remains writer/signer; no production retirement, full closure, capture, verify, NL1 normal
+API/admission or client rollout. Full user paths/OWNER exclusion remain unaccepted. Source744dd616
+is pushed/verified; its wire47365044010 passes, Linux47365043972/phase047365043986 are in progress.
+
 4December15:27UTC — OWNER forwarder failed255 at14:58:54UTC; actual source changed again,
 109.137.209.84→94.109.163.8 (confirmed by both NL SSH_CONNECTION readbacks). A separate OWNER
 decision approves this source within the SAME18:00UTC end. Two NL1 grants (load/restricted) and

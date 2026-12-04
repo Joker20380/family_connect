@@ -1,5 +1,66 @@
 # 4 December: expired-channel recovery and legacy static metadata
 
+## 15:35 UTC active HTTP recovery and independent readback
+
+Source `744dd6168e33363979a4b040dd18823e569f83e6` is pushed and remote-verified on the agreed
+branch. The recovery executor installs only
+`family-connect-friends-http-candidate.service.d/99-registration-continuity-20261204-1800.conf`.
+It binds the pinned original SSH, the qualified HTTP carrier and the current two relay sockets in
+this service's namespace; no host-wide SSH replacement and no chat/paid sender retirement.
+Installed HTTP archive remains58c5fde9. Current invocation:
+`ab45adb678b94b8998c4ba2f37c18e62`, PID211329 at readback. The old invocation drains under the
+accepted KillMode=mixed/SendSIGKILL=no/infinite-stop lifecycle, with empty old cgroup before start.
+
+The first activation explicitly refuses before any stop/drop-in because invocation5386 had changed.
+This is subsequently explained by the NEW scheduled renewal, not treated as UNKNOWN→old operation:
+`scheduled-1796397595-bc1515a86cf198ec`. Its verified RU archive records5386 in services-before and
+a HTTP start intent at15:21:29UTC, matching new invocationa0c5a8e3. A bounded journal query times
+out; the retained archive supplies the evidence instead. Fresh prestate is captured with all unit
+bytes, argv and installed dependencies checked unchanged; the old prestate and refusal remain.
+Only then does the same qualified executor drain/rebind/start the actual current invocation.
+
+Independent execution of the retained continuation returns `COMPLETED_REPEAT_READ_ONLY` without
+another restart. Real `nsenter -m` observations of the LIVE HTTP namespace confirm both exact
+registration routes reach the installed forced gateway and return the expected empty-input error.
+No registration payload, successful profile, user identity or remote-effect closure is fabricated.
+The executor does not alter capture markers. Of12149 markers observed while HTTP was live,12148
+retain the same inode and size; one is absent after normal drain. Its earlier active/uncertain state
+was not captured, so this is not a blanket claim that12149 historical UNKNOWNs were cleared safely.
+No missing marker is recreated, replayed or used to grant capture. Full closure remains absent.
+
+Recovery after controller loss: inspect `/root/fc-http-registration-20261204-1800` first, then run
+its pinned `transition.py` with `/usr/bin/python3.14 -I`. Completed repeats validate live state only.
+A partial drain is waited for, never force-killed. A failed/uncertain start intent is not blindly
+replayed. Original prestate, rebound prestate, activation/stop/start intents and completion/readback
+are retained. Exact source SHA remainsc17e662e from the isolated native qualification. Source/grant
+expiry is18:00UTC; new profile dispatch stops17:59:30 and OWNER relay stops17:59:59. Grants have
+exact-line cleanup timers; the HTTP carrier remains fail-closed after expiry, with no silent fallback.
+
+Fresh independent observations15:31–15:35UTC:
+
+- New scheduled operation COMMITTED, exact RU/NL1/NL2 terminal archives verified CLEANED, no owners.
+- Floor27506; both leaf/CRL expiry19:20:44UTC. RU and participants have matching accepted directory
+  hashes (NL1 expires19:21:19.832UTC; NL2 expires19:21:23.127UTC). Timers are active as before.
+- This renewal succeeds THROUGH OWNER after reconnect/source amendment. It does not accept a
+  due renewal or connection recovery with OWNER excluded, and does not extend grants past18:00.
+- Three independent public TLS-verified `/status/server-load.json` reads return200,0.247–0.266s,
+  both NL node entries, sample ages16–34s. This replaces the earlier interrupted load observation.
+- NL AWG/TCP/paid-watch retain their previous invocations (AWG since7November); no gateway or
+  enforcement restart is part of this repair. NL1 has a recent handshake; NL2 has none within180s
+  at that sample. Neither observation establishes the owner's handset identity or two-node acceptance.
+- The latest RU paid-reconcile service remains failed with its timer active. It is not silently
+  repaired by widening the HTTP carrier; its exact sender semantics and independent readbacks remain
+  a separate necessary check before broad operational/closure acceptance.
+-744dd616 wire47365044010 is SUCCESS; Linux47365043972 and phase047365043986 are IN_PROGRESS
+  at observation. No unrelated native-support75 rerun, release build, signing or production change.
+
+Transfer status remains explicit: no production entrypoint retired; no full closure,27-table capture,
+independent capture verify or successor admission. RU is the writer/signer. Normal NL1 API and
+APK127/desktop rollout are not accepted; beta126 clients still use RU. Directory and load readbacks
+are verified, not the complete user path of both NL. OWNER cannot be switched off. The remaining
+external input for this incident is the user's BOTH-NL phone connection/load check; complete
+sender/receiver closure and separate NL1 admission remain missing engineering mechanisms.
+
 ## Historical custody fixture,14:12UTC
 
 5f094a panel47348999478 passes the corrected collector source/native stage, then has69 setup
