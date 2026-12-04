@@ -1,5 +1,30 @@
 # 4 December: expired-channel recovery and legacy static metadata
 
+## 16:14 UTC HTTP recovered; writable publication correction
+
+HTTP now uses the stable sockets: invocationa265ab00f943457e870444c158a44ed4. Independent completed
+repeat is read-only; both live-namespace exact registration routes reject empty input before any
+paid-engine mutation. All12148 pre-transition pending marker inode/size pairs remain unchanged.
+NL AWG/TCP/paid-watch invocations remain unchanged. The accepted existing agent key authenticates
+with IdentitiesOnly=yes; OWNER transporte5571f26 is active without reconnects.
+
+Keep two operational precondition failures: daemon-reload clears oneshot ExecStart execution
+timestamps/status (not its executable/argv), and an earlier unit-cat check assumed the new drop-in
+sorts last although zzzz-nl-replacement-runtime sorts later. Independent readback verifies the exact
+unchanged argv, prior unit text with only the one known added section, and all other service guards;
+no blind replay, old operation reuse or guard relaxation. Only then does continuation restart load
+and launch the qualified HTTP drain executor; original timer states are restored.
+
+The first load publication check returns200 but empty nodes/stale output. This is NOT recovery.
+The new override's empty BindReadOnlyPaths assignment resets both systemd bind lists and omitted
+load's prior writable publication mapping. Native inputs were incomplete for this dimension; it is
+an introduced availability regression, not a provider or AWG failure. Original before/after unit
+state and load's automatic restart are retained. The other three consumers had no writable binds.
+`scripts/continuity_mounts.py` explicitly restores both lists after the reset.70 focused tests pass;
+the isolated PID1 fixture verifies actual UID994 writes reach the original published-output source
+while the readonly bind remains. The exact original publication mapping must now be restored and
+both nodes checked for freshness before claiming load or handset recovery.
+
 ## 16:03 UTC administrative identity correction
 
 Source42725fda is pushed/verified. Its first production outer transport fails authentication:

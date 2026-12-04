@@ -21,6 +21,10 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+4December16:14UTC — restore load's original writable publication bind alongside the new stable
+readonly sockets. HTTP independent repeat/routes pass, but200 with empty nodes is NOT load PASS.
+Use the qualified two-list renderer and actual UID994/public readbacks; no HTTP/gateway restart.
+
 4December16:03UTC — retain the initial authentication failure; use the independently observed
 existing accepted agent identity and terminal-refusal correction. Revised transport has63 focused
 checks and exact native PASS. Verify both real routes before draining/rebinding consumers once.

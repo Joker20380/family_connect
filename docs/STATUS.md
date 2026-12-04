@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+4December16:14UTC — HTTP mobility transition is independently complete (a265ab00), both real
+registration routes pass empty-input rejection and all12148 historical pending markers retain
+inode/size. NL AWG/TCP/paid-watch invocations are unchanged. Public HTTP200 alone was insufficient:
+nodes remained empty because the new load override reset BindReadOnlyPaths, which also clears
+BindPaths in systemd. The separate writable published-output mount must be explicitly preserved.
+Only load is affected; the other three consumers had no writable binds. Corrected mount renderer
+passes70 selected tests and an actual UID994/PID1 writable-publication fixture. Restore the exact
+original writable mount and verify BOTH fresh public nodes before accepting load recovery.
+
 4December16:03UTC — initial mobility transport refuses the configured diagnostics key: the old
 administrative command actually succeeded via a different already-authorized agent identity.
 Stop its retrying unit; retain the denial and short server pre-auth penalty. Add terminal handling
