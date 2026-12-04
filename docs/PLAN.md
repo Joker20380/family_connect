@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+4December13:40UTC incident priority: restore truthful fresh panel observations through explicit
+canonical gate/inode rebinding after storage relocation, retaining all pending/UNKNOWN markers.
+Register the relocated probe as a mandatory scope, never an opt-in fallback.89 focused tests pass;
+qualify/install the narrow change before claiming panel recovery. Diagnose the reported phone AWG
+failure independently from active systemd state. OWNER reconnect retains18:00/no-new-grants but
+NL1 source-address refusal remains; no due/autonomy acceptance or migration CLOSE follows.
+
 4December13:29UTC — new native-support diagnostic qualification completes364/0 and all workflow
 stages; reuse it from2262 for unchanged native inputs, keeping originalab10 361/1 separate.
 Corrected a208 root test is qualified locally; scoped Linux47343565700 and phase047343565581

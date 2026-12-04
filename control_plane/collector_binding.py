@@ -15,7 +15,8 @@ from control.capture_gate import CURRENT, Gate, GateError, external_operation, r
 
 INSTALLED_APP = Path('/mnt/data/PycharmProjects/family_connect')
 INVENTORY_APP = Path('/mnt/data/fc-subscription-operations-20261107/collector-runtime')
-PROBE_APP = Path('/home/joker/.local/share/family-connect/control-ha/20261125-collector-activation-4sc56eop/probe-runtime')
+LEGACY_PROBE_APP = Path('/home/joker/.local/share/family-connect/control-ha/20261125-collector-activation-4sc56eop/probe-runtime')
+PROBE_APP = Path('/mnt/data/family-connect-work/owner-home/.local/share/family-connect/control-ha/20261125-collector-activation-4sc56eop/probe-runtime')
 INSTALLED_BINDING = Path('/etc/family-connect/owner-user-collectors.json')
 BINDING_UID = 0
 BASELINE = 'owner-user-collectors-mandatory-v1'
@@ -43,6 +44,7 @@ def installed_scopes():
         INSTALLED_APP: (INSTALLED_BINDING, SOURCE_NAMES, ROLES),
         INVENTORY_APP: (INSTALLED_BINDING.with_name('owner-user-inventory.json'), SOURCE_NAMES, ('inventory',)),
         PROBE_APP: (INSTALLED_BINDING.with_name('owner-user-probe.json'), PROBE_SOURCES, ('probe',)),
+        LEGACY_PROBE_APP: (INSTALLED_BINDING.with_name('owner-user-probe.json'), PROBE_SOURCES, ('probe',)),
     }
 
 

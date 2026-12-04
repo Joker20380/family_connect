@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+4December13:40UTC — panel incident: its MESH failures are retained12:09 snapshots, not fresh
+service state. NL1/NL2 gateways are active with the same recovery invocations. OWNER inventory
+fails GATE_PATH after storage relocation: the old gate path contains a compatibility symlink,
+and the root-pinned gate inodes changed. Canonical rebinding is being prepared; no guard bypass.
+Probe's relocated runtime also needs explicit mandatory-scope registration.89 focused tests pass;
+installation/readback pending. Separately OWNER forwarding timed out13:20UTC; reconnect uses the
+same18:00 deadline/no new grants, but NL1 refuses the changed sourceIP. Original timers restored;
+root qualification is NOT PASS. User reports phone AWG failure; fresh AWG services are active on
+both nodes, NL1 has recent handshakes. Device/server-specific diagnosis remains open.
+
 4December13:29UTC — current operation is independently read from RU, not substituted from
 history: owner-mesh-20261204-expired-channel-recovery-1 COMMITTED; its exact RU/NL1/NL2
 archives verify CLEANED/unowned. Both NL gateways remain active with their recovery invocations,

@@ -95,6 +95,39 @@ def test_replaced_application_symlink_does_not_fall_back_to_opt_in(installed):
         binding.configured_gate('inventory')
 
 
+@pytest.mark.parametrize('legacy', [False, True])
+def test_relocated_and_legacy_probe_keep_mandatory_binding(installed, monkeypatch, legacy):
+    monkeypatch.setattr(binding, 'INSTALLED_APP', installed.application.with_name('other-checkout'))
+    monkeypatch.setattr(binding, 'LEGACY_PROBE_APP' if legacy else 'PROBE_APP', installed.application)
+    filename = installed.filename.with_name('owner-user-probe.json')
+    installed.document['sources'] = {name: value for name, value in installed.document['sources'].items()
+                                     if name in binding.PROBE_SOURCES}
+    write_binding(filename, installed.document)
+    assert binding.configured_gate('probe').pins == installed.gates['probe'].pins
+    filename.unlink()
+    with pytest.raises(GateError, match='BINDING_UNAVAILABLE'):
+        binding.configured_gate('probe')
+
+
+def test_relocated_gate_requires_explicit_pins_and_canonical_path(installed):
+    original = installed.gates['inventory'].directory
+    retained = original.with_name('relocated-inventory')
+    original.rename(retained)
+    original.symlink_to(retained, target_is_directory=True)
+    with pytest.raises(GateError, match='GATE_PATH'):
+        binding.configured_gate('inventory')
+    installed.document['gates']['inventory']['directory'] = str(retained)
+    original_pin = installed.document['gates']['inventory']['pins']['.']
+    installed.document['gates']['inventory']['pins']['.'] = (original_pin[0], original_pin[1] + 1)
+    write_binding(installed.filename, installed.document)
+    with pytest.raises(GateError, match='GATE_REPLACED'):
+        binding.configured_gate('inventory')
+    installed.document['gates']['inventory']['pins']['.'] = original_pin
+    write_binding(installed.filename, installed.document)
+    with binding.operation('inventory'):
+        pass
+
+
 @pytest.mark.parametrize('entry', ['monitor', 'inventory', 'metadata', 'probe'])
 def test_direct_entry_refuses_before_io(installed, monkeypatch, tmp_path, entry):
     def forbidden(*args, **kwargs):

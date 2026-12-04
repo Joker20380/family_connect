@@ -264,3 +264,31 @@ exact new grant/drop-in bindings, preserving unrelated services, keys and eviden
 No production writer rollback is authorized after the first accepted NL1 write.
 Raw state, originals and failure evidence stay private on LinuxData; no signing key,
 profile, database, backup or source capsule is committed.
+# Panel / AWG follow-up, 4 December13:40UTC
+
+User still observes MESH service failures in the local panel, then reports phone AWG failure
+while MESH connects. Fresh13:35/13:39UTC gateway readbacks preserve both recovery invocations,
+active/running, NRestarts0. The panel database instead retains12:09UTC failed snapshots.
+The inventory timer fails before collection with CAPTURE_UNAVAILABLE; direct diagnostic gives
+GATE_PATH. Storage relocation replaced the old family-connect ancestor with a symlink and
+changed all four pinned objects in each user collector gate. Do not refresh projections manually
+or weaken no-symlink/inode checks. Prepare canonical root bindings with original source hashes,
+retained gates/markers and explicit relocation evidence, then run ordinary collection/import.
+
+The relocated probe runtime must remain a recognized mandatory installed scope. The narrow
+source change registers its physical LinuxData path and retains the old path as mandatory;
+missing binding, symlink gate, changed pins and role guards still refuse.89 focused binding/
+collector tests pass. Installation and actual panel readback are pending at this source checkpoint.
+
+Separately, OWNER reverse forwarding failed13:20:08UTC with server timeout (not a scheduled end).
+The same18:00 approved window is reused by reconnect1340, with no grants added/extended and
+stop17:59:59UTC. Its initial root readback exits0 but contains NL1 Permission denied, hence the
+asserted reconciliation PASS is correctly refused. Fresh SSH source changed to109.137.209.84,
+whereas the new-window grants bind94.109.154.202. The prior successful13:29 narrative did not
+establish a fresh live OWNER channel. Both original maintenance timers are restored with this
+refusal retained; no renewal is replayed. A changed grant requires an explicit bounded decision.
+
+Both AWG units remain active with their original November invocations. NL1 has three recent
+handshakes; NL2 has none in the five-minute observation. This is not proof of the phone's path.
+No AWG restart, peer reissue, payment/deny bypass or firewall alteration is performed.
+
