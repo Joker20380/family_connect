@@ -21,6 +21,15 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+4December16:24UTC — bounded mobility recovery passes independent server checks, including six
+consecutive BOTH-NL fresh public load responses. Await handset AWG/list/load reacceptance and a real
+uplink-change check; do not call the native reconnect fixture a production/OWNER-excluded proof.
+Then resume the selected complete sender/receiver/downstream closure→27-table capture→independent
+verify→separate NL1 admission. Include the new stable sockets/proxy/watchdog, HTTP bindings and
+temporary load10% cap in the live-input census. No production CLOSE from these availability receipts.
+Keep17:59:30/17:59:59/18:00 boundaries and exact cleanup, including CPU-cap restoration. No extension
+without another explicit window decision. Preserve original failures, UNKNOWN, main and sender drafts.
+
 4December16:14UTC — restore load's original writable publication bind alongside the new stable
 readonly sockets. HTTP independent repeat/routes pass, but200 with empty nodes is NOT load PASS.
 Use the qualified two-list renderer and actual UID994/public readbacks; no HTTP/gateway restart.

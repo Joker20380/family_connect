@@ -1,5 +1,26 @@
 # Текущее состояние / Current state
 
+4December16:24UTC — bounded mobility recovery is installed and server-side independently verified.
+OWNER e5571f26 uses the already-authorized pinned agent identity, automatic transport reconnect and
+the verified-session watchdog; stable PID1 sockets preserve consumer mounts. Four forced-command
+grants no longer depend on laptop IP, but still expire18:00UTC. HTTPa265ab00 and load5bd0bfe9 are
+active without restarts after correction; the original writable publication mount is restored.
+Six consecutive normal-TLS public200 samples contain BOTH NL nodes, ages6.18–33.75s, no reasons.
+Actual registration routes reach both pinned gateways; no real profile payload was synthesized.
+NL AWG/TCP/paid-watch remain the same invocations. Handset recovery and an actual uplink switch
+with the new route still need the user's check; native loss/reconnect qualification is not that check.
+One public omission after writable-bind restoration remains retained.5%-CPU isolated reads all pass
+but take4.06–4.81s;10% takes2.27–2.53s. Only load's CPU cap is temporarily10% (same invocation,
+UID994/GID982,96MiB,6s deadline, same SSH), with guarded18:00 restoration to5%. This is measured
+headroom mitigation, not a proven retrospective cause of that omission. Original failure retained.
+Forward stop17:59:59/profile dispatch stop17:59:30/grant cleanup18:00 are unchanged. Latest27506
+COMMITTED/CLEANED/unowned and19:20:44 leaf/CRL remain; no new operation replay. RU remains the only
+writer/signer. No sender CLOSE/full closure/capture/verify/NL1 admission or normal API/client rollout;
+OWNER-excluded due renewal/reconnect/full BOTH-NL user path remain unaccepted. OWNER cannot be off.
+70 selected tests and native transport/mount fixtures pass. Source70e91ae8 is pushed/verified;
+wire47373556811 passes, Linux47373556856/phase047373556709 remain in progress. Native scratch
+containers/image are removed; compact original failures, live package and private evidence retained.
+
 4December16:14UTC — HTTP mobility transition is independently complete (a265ab00), both real
 registration routes pass empty-input rejection and all12148 historical pending markers retain
 inode/size. NL AWG/TCP/paid-watch invocations are unchanged. Public HTTP200 alone was insufficient:

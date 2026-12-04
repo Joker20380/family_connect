@@ -1,5 +1,62 @@
 # 4 December: expired-channel recovery and legacy static metadata
 
+## 16:24 UTC installed mobility recovery and actual consumer verification
+
+- Source70e91ae8d8e4a4c80d296df871a08774484fe638 is pushed and remote-verified; installed reconnect
+  runtime remains exact9f75144a/continuity source8a75781bf813. The later mount renderer changes no
+  transport executable.70 selected tests pass, plus actual OpenSSH/PID1 loss/replacement/deadline
+  and UID994 writable-publication fixtures. Wire47373556811 passes; Linux47373556856 and
+  phase047373556709 are in progress, not accepted. Earlier native/support/CI failures remain separate.
+- OWNER user unit `fc-mesh-owner-mobility-20261204-1602.service`, invocation
+  `e5571f2649c044bcb4c8bcc01ffcaed8`, uses the independently verified existing administrative
+  agent anchor with IdentitiesOnly=yes and strict host pins. Readback confirms that existing outer
+  key has no source-IP restriction. No new administrative key/grant is installed. Its restart
+  policy reconnects transport only; authentication/host-key/contract failure stops78.
+- RU socket units `fc-mesh-mobility-nl1-1800.socket` and `fc-mesh-mobility-nl2-1800.socket` own
+  stable root:9820660 sockets, proxying to loopback48212/48196. The remote watchdog has verified
+  its own SSH ancestor/start time/listener descriptors. Forward expiry is17:59:59UTC; no old
+  recovery socket listeners remain. General sshd/admin sessions are not restarted or killed.
+- Actual HTTP invocation `a265ab00f943457e870444c158a44ed4` and load invocation
+  `5bd0bfe99df0429ab9926401faebbdf7` are active with no automatic restarts after final correction.
+  HTTP's independent completed repeat is read-only. Both exact live register routes reach the
+  installed gateway and reject EMPTY input before mutation; this does not prove a real handset
+  issuance. All12148 pre-drain pending marker inode/size pairs remain unchanged at readback.
+- The load publication mapping is restored exactly, not replaced by a new output directory.
+  Source and actual UID994 namespace target have the same device/inode. A public omission after
+  that restoration is retained. A separate actual-systemd qualification under the original5% cap
+  passes6/6 reads at4.06–4.81s;10% passes6/6 at2.27–2.53s. Only this collector receives temporary
+  CPUQuota10% without a restart; UID994/GID982,96MiB,6s application deadline, keys/argv/pins and
+  both bind lists are unchanged. This improves measured headroom but does not prove the exact
+  cause of the earlier individual omission. `fc-mesh-mobility-load-budget-restore-1800.timer`
+  restores5% at18:00 only after checking the owned override hash/current quota.
+- Six consecutive ordinary TLS-verified public HTTP200 samples then contain BOTH node IDs and
+  no failure reasons, ages6.18–33.75s, response0.13–0.21s. This checks node content/freshness,
+  not just status200. NL AWG/TCP/paid-watch invocations stay unchanged. Current public load
+  recovery is verified; handset reacceptance and a real uplink change with this new route are pending.
+
+Recovery records are private under `/root/fc-mesh-mobility-20261204-1558` on RU. Its
+`http-transition/transition.py` is the previously qualified drain/continue executor with explicit
+new audit/drop-in/socket bindings. Completed repeat verifies without restarting. The load publication
+repair, intermediate precondition refusals and original failed output are separate retained records.
+Do not rerun initial stage/rebind scripts after an uncertain response: read these records and actual
+invocations first. Reverting to old dead socket inodes is not an availability rollback. No successful
+closure/capture document was fabricated and no old scheduled/manual operation was replayed.
+
+Profile dispatch stops17:59:30UTC, forwarding17:59:59UTC, and four new IP-independent grants expire
+and have exact-line cleanup at18:00UTC (19:00Brussels); these are not extended by leaf/CRL19:20:44.
+Root timers are restored. Current scheduled-1796397595-bc1515a86cf198ec remains COMMITTED with
+verified CLEANED RU/NL1/NL2 archives, null owners and floor27506. Accepted directory hashes remain
+matched. RU retains writer/signer; no sender retirement, full closure,27-table capture, independent
+verify, NL1 admission, normal API/client rollout or OWNER-excluded due/reconnect acceptance occurs.
+Existing APK127/TLS results are not rebuilt or re-signed. Full handset user paths on both NL remain
+an external input; OWNER cannot yet be switched off. Resume only the selected complete composition,
+including these changed live transport/consumer inputs, not full HA/support75.
+
+Only this incident's native containers and temporary native image are removed after journal retention;
+the active OWNER package and compact original failures/private evidence remain on LinuxData.
+Unfinished sender sources remain untracked and uninstalled. No main write/reset/merge was performed;
+freshly observed main isdee8f899d4470a2d1377f33a1b8c33113fd6d163, not assumed from an older checkpoint.
+
 ## 16:14 UTC HTTP recovered; writable publication correction
 
 HTTP now uses the stable sockets: invocationa265ab00f943457e870444c158a44ed4. Independent completed
