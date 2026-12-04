@@ -21,6 +21,22 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+4December11:31UTC — selected user tasks: reclaim unnecessary disk allocation and show LinuxData.
+Completed:31.783GB net SSD plus6.173GB tmpfs recovered, all state/evidence/VM-chain payloads retained.
+The follow-up permits release of unneeded allocation: only four exact historical stopped targets'
+beyond-EOF reservations were released, with unchanged hashes/sizes and clean QCOW checks.
+Their new storage records prohibit launch until fresh capacity and the original reservation are restored.
+See [cleanup inventory and boundaries](releases/2026-12-04-disk-cleanup.md).
+Root3.81GiB remains tight; LinuxData26.40GiB is now visible in GNOME at its existing mount.
+Further large reclamation needs a specifically selected historical VM/AVD retirement/archive,
+not blanket deletion of `state-client-build` or `.cache`; their names conceal retained disks.
+Complete read-only follow-up identifies188.24GB in historical build/emulator trees and42.49GB
+in lab storage; retaining every generation is not a requirement for running the project.
+No automatic cleanup/expiry policy, repartitioning or migration/HA work starts from this task.
+OWNER unit observed failed/inactive at11:10UTC, existing04:30 authorization expired; no extension
+was authorized or installed. Fresh operational readback is required before resuming the migration
+NEXT below; the older02:08 availability claim is not current acceptance.
+
 4December02:08UTC: continue **full actual sender-unit/lifetime/alternate-path and downstream closure**
 over the implemented mailbox/PAM + static/HTTP composition, then real proofs/capture/verify/live-fence
 admission. No production CLOSE until the complete short-window dependencies and client/API gates

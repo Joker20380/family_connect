@@ -1,5 +1,28 @@
 # Текущее состояние / Current state
 
+4December11:31UTC — user-directed disk cleanup and LinuxData visibility, not a migration/deployment step.
+Removed only checked Android intermediates, Go/Gradle caches, unused Docker build cache,
+two inactive tool versions and one verified duplicate temporary package. After the user's follow-up,
+released only beyond-EOF reservations of four exact stopped historical test disks: all payload hashes,
+logical sizes and QCOW integrity remain intact. Net available space increased31.783GB on SSD and
+6.173GB in `/tmp`; final free space is3.81GiB root,26.40GiB LinuxData and5.98GiB tmpfs.
+Root remains tight. These four old reservations must be restored after fresh capacity checks before
+any separately authorized diagnostic launch; cleanup does not authorize another VM campaign.
+37 retained APKs, signed127, Git objects/indexes/history, product state/keys, original evidence,
+VM/AVD/backing bytes, all other reservations and Docker containers/images/volumes are preserved.
+The large remaining consumers are historical build/emulator trees and protected VM disks,
+not Git. `LinuxData` is now an unshadowed GNOME disk at `/mnt/data` via two fstab display options;
+existing automount remains, no partition/Windows/mount relocation changed.
+Complete privileged read-only follow-up corrects the permission-limited initial directory census:
+LinuxData holds311.09GB of allocated files, including188.24GB in historical `state-client-build`
+and42.49GB in lab storage. These are retained development environments, not runtime requirements;
+the follow-up does not authorize indiscriminate removal of unique state or backing dependencies.
+[Exact scope and measurements](releases/2026-12-04-disk-cleanup.md).
+At11:10UTC the existing OWNER reconnect unit is failed/inactive, Result=timeout, MainPID=0;
+its04:30 grant deadline is past. No new grant, restart or remote service change was made.
+The earlier credential/traffic observations below are historical, not a fresh health check.
+Migration remains incomplete and its engineering NEXT is unchanged; cleanup does not resume it.
+
 4December02:08UTC operational update: OWNER2232 exited255 at01:21:51 (SSH server-alive timeout).
 The01:23/01:37 polls failed closed; their operation IDs remain UNKNOWN. Three fresh readbacks
 retained the prior CLEANED/unowned state. The same authorized channel was reconnected, without
