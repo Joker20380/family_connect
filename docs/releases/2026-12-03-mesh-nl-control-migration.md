@@ -1,5 +1,72 @@
 # NL1 MESH control relocation — preparation checkpoint,3 December2026
 
+## 4December02:08UTC — finite reconnect, natural renewal and exact composition check
+
+During the source work the original OWNER2232 process exited255 at01:21:51UTC with an SSH
+server-alive timeout to RU. This is the observed transport failure, not proof of a provider cause.
+Renewal invocations577f08f2c6354cf5b26ba8a514a17b46 and5ac699afac3f42fdb5fbb4dff2efd88d returned
+FAIL_CLOSED/REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED. Their operation IDs remain UNKNOWN.
+Fresh coordinator and all three independent node readbacks retained scheduled1796338366
+COMMITTED/CLEANED/unowned; no old manual/scheduled operation was replayed.
+
+Recovery stayed inside the existing permission: after retaining prestate and briefly holding only
+renewal/directory timers, verify no active oneshots/ownership, verify stale socket inodes have no
+listeners, unlink only those owned sockets, and reconnect the same pinned SSH command/endpoints.
+New user unit `fc-mesh-owner-control-reconnect-20261204-0145.service` has invocation
+d1ddc194056b4d65af6ecb0470f7559b, Restart=no and a remaining RuntimeMax ending before the original
+04:30UTC authorization. No new grants, key/route/source/SSH-policy/resource changes or automatic
+extension. Independent readback confirms all grant and route bytes unchanged. The load service
+was restarted once to remount replacement socket inodes; UID994/GID982, CPU5%,96MiB,6s stay intact.
+An initial post-restart guard compared volatile ExecStart status fields; its refusal is retained.
+Read-only reconciliation checked stable argv and actual mount inodes, without another restart,
+then restored original timer policies. No own holds remain. The original failed2232 unit is retained.
+
+The next **natural**, unforced poll01:52:52 invoked e67634c21a0d475998b4cf2131010313 and created
+scheduled-1796349172-8eb005b411f46d2e. At01:54:23 it reported COMMITTED. Independent terminal archives
+verify CLEANED and no owners on RU/NL1/NL2, floor27504, leaf/CRL through05:53:33UTC. Authority and
+identities are preserved. A read during NL2_QUIESCED was retained as in-progress, not classified as
+a failed renewal or reused as terminal evidence. This successful renewal is still **through OWNER**.
+Next due opens04:23:33, estimated natural poll04:37:52, after the current transport hard stop.
+The concrete08:30 continuation remains only a proposal requiring a separate decision.
+
+One private source-bound NL1 diagnostic, after this renewal, preserves existing protocol checks and
+timeouts, adds only safe stage/category/duration/session-hash observation, and leaves public APK127
+unchanged. Exact common-source manifest c0007c08 is verified file-by-file; pinned original tcp/mux
+inputs are reused. The private overlay passes bootstrap and native probe tests. Initial noexec fixture
+and invalid synthetic HELLO-ID fixture failures remain preserved; only those fixtures were corrected.
+The resulting binary aa35836b accepts HELLO, TRANSPORT_READY, BYE and complete in5.076s, correlated
+with56 events in gateway invocation35cc319599bd451eb6b268ccd8dcdad9. This one observation passes
+directory/import, Family authentication, HTTPS4/4, DNS3/3 and expected egress. A subsequent single
+NL2 probe on unchanged binarye113e7e9 passes the same full path. Both preserve the existing identity,
+use ordinary MESH for user traffic and reap their processes. There is no retry-to-green, gateway
+restart or timeout increase. The earlier bootstrap rejection/EOF causes remain UNKNOWN; this PASS
+does not explain them. These are readiness/bootstrap paths, **not normal NL1 API acceptance**.
+
+Load recovery is not declared stable: two restricted reads under the real lightweight sandbox pass
+in4.100s/4.900s, but the live collection window includes a one-node sample followed by two complete
+fresh samples, and the01:55 observation again has nodes={}. All samples remain retained, cause
+UNKNOWN. No resource/deadline relaxation or substitution of the root reader for load acceptance.
+[Independent operational evidence](2026-12-04-mesh-owner-reconnect-renewal.receipt.json).
+
+Migration runtime ab10ee0187d5a0c2770bcb38129601ffbaa039c7 has216 scoped root and26 context PASS.
+The final exact mailbox/PAM fixture0200 is repeated only because shared dependency files changed
+after0114; loaded native/late effect/discarded ACK/replacement controller and readonly repeat pass.
+Independent strict-SSH readback verifies all10 delivered mailbox files and3 static/HTTP files
+against the exact candidate capsules, ownership/modes/nlink and cleanup. Production mailbox,
+paid-watch and gateway invocations remain unchanged by the fixtures. This remains partial operation
+qualification: **no production entrypoint is closed, no full closure/capture/admission or cutover**.
+
+phase047244815269 (both jobs) and wire47244815434 succeed. Linux47244815414 remains pending.
+Separate native-support47244815440/job144745257364 fails at unchanged handoff setup in
+test_native_sigkill_capture_controller_preserves_partial_and_releases_owned_locks[True]: expected
+HANDOFF_OPEN_CAPTURE_DENIED, observed MANUAL_RECONCILIATION_REQUIRED, before its SIGKILL scenario.
+Artifact15792693036 (SHA2564f91f058…) is retained. The underlying setup refusal is not established by
+that assertion; do not call it flaky, retry it unchanged, weaken guards or reopen support-only75.
+Writer/signer/all authoritative state stay RU. Normal API8443, rollout and complete sender/receiver
+proof composition remain unaccepted. Single engineering NEXT: installed sender-unit/lifetime and
+alternate-path/downstream closure composed with these actual components, then capture/verify/live-fence
+admission. OWNER cannot be switched off. Main and separate HA/support/custody/onboarding are unchanged.
+
 ## 4December01:33UTC — static/HTTP and mailbox/PAM composition checkpoint
 
 The fixed RU source set is independently read from installed paths: active HTTP58c5, legacy

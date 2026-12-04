@@ -1,5 +1,32 @@
 # Текущее состояние / Current state
 
+4December02:08UTC operational update: OWNER2232 exited255 at01:21:51 (SSH server-alive timeout).
+The01:23/01:37 polls failed closed; their operation IDs remain UNKNOWN. Three fresh readbacks
+retained the prior CLEANED/unowned state. The same authorized channel was reconnected, without
+new grants or changed route bytes, using unit `fc-mesh-owner-control-reconnect-20261204-0145.service`.
+Only exact stale non-listening sockets were replaced; load was restarted once to remount those
+inodes. Its UID994/GID982, CPU5%,96MiB,6s remain unchanged. Original timer policies are restored;
+no own holds remain. **Original04:30UTC/05:30Brussels expiry and Restart=no still apply.**
+
+Natural01:52 invocation `e67634c21a0d475998b4cf2131010313` completed operation
+`scheduled-1796349172-8eb005b411f46d2e`: COMMITTED, independently CLEANED/unowned RU/NL1/NL2,
+floor27504, leaf/CRL through05:53:33UTC. This renewal used OWNER, not autonomous NL control.
+Next due opens04:23:33; the unchanged cadence predicts a due poll near04:37:52, **after** transport
+expiry. The finite08:30 proposal remains NOT AUTHORIZED/NOT INSTALLED; do not extend silently.
+Both post-renewal native attempts pass directory/import/authentication, HTTPS4/4, DNS3/3 and egress.
+NL1's one private source-bound diagnostic records accepted HELLO/TRANSPORT_READY/BYE/complete,
+correlated to its gateway trace; this does not explain the earlier refusal/EOF. Public APK127 unchanged.
+Load remains intermittent: the observation window contains a partial sample, then two complete fresh
+samples, and a later empty sample. Preserve all; do not claim sustained load acceptance or its cause.
+[Operational receipt](releases/2026-12-04-mesh-owner-reconnect-renewal.receipt.json).
+Writer/signer/state remain RU; no production launch path is fenced, no full closure/capture/admission
+or normal NL1 API/client rollout is accepted. **OWNER still cannot be switched off.**
+The engineering NEXT remains the integrated sender-unit/lifetime/alternate-path/downstream closure.
+Final ab10 mailbox/PAM fixture0200 and independent delivered-byte checks pass;216 root/26 context
+checks and phase047244815269 pass. Linux47244815414 is pending. Separate native-support47244815440
+fails an unchanged handoff setup assertion (MANUAL_RECONCILIATION_REQUIRED, not expected HANDOFF_OPEN);
+the failure/artifact are retained, not retried or relabeled PASS. No change to support-only75.
+
 01:33UTC composition checkpoint: exact six RU static dispatcher generations now have a finite,
 recoverable CLOSE executor. It requires accepted local HTTP retirement, preserves original bytes,
 and supplies a separately checked archive-original binding to the live HTTP proof after canonical

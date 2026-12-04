@@ -35,6 +35,16 @@ cutover window is ready while the sender/alternate-launch evidence and client/AP
 
 ## Finite continuity option — NOT AUTHORIZED, NOT INSTALLED
 
+4December02:08 update:2232's SSH process failed at01:21:51, exit255/server-alive timeout. The channel
+is currently supplied by `fc-mesh-owner-control-reconnect-20261204-0145.service`, invocation
+`d1ddc194056b4d65af6ecb0470f7559b`, with the **same2232 grants/routes and04:30 expiry**. Reconnection
+recomputed only the remaining RuntimeMax to the original04:29:59 target, not a fresh six-hour lease.
+The old failed invocation and both FAIL_CLOSED polls remain preserved. One load restart remounted
+new socket inodes; no gateway restart was used as a probe. Renewal's own normal stop/start effects
+belong to scheduled1796349172, independently CLEANED all three at floor27504/expiry05:53:33.
+The next due opens04:23:33 and the unchanged poll is expected around04:37:52: current permission
+will end first. A working laptop, fresh leaf or this reconnect does not authorize an extension.
+
 Current authorization ends4December04:30UTC/05:30Brussels; the forwarding unit stops one second
 earlier and has Restart=no. The migration is not ready to replace it. A concrete fallback for a
 **separate owner decision** is one new continuation ending4December08:30UTC/09:30Brussels.
@@ -53,7 +63,8 @@ the absolute08:29:59 stop at actual launch; keep Restart=no. Reconnection cannot
 Qualify renewal and directory RPC under their actual sandboxes plus load UID994/GID982, CPU5%,
 96MiB and6s, then switch only between completed oneshots with no ownership. Independently verify
 bytes, mount bindings and loaded units, restore exact original timer policies, observe directory
-and several fresh load cycles. Only then stop2232 and remove its exact retained grant lines;
+and several fresh load cycles. Only then stop the actual current reconnect forwarding unit after
+verifying its invocation and remove the exact retained2232 grant lines;
 preserve unrelated original keys and all operation records. Before04:30, a failed transition may
 return to the still-valid2232 route after readback; it must never replay an uncertain renewal.
 No fallback using an expired route is allowed. Aim to finish these checks by04:15UTC.

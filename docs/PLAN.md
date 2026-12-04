@@ -21,6 +21,19 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+4December02:08UTC: continue **full actual sender-unit/lifetime/alternate-path and downstream closure**
+over the implemented mailbox/PAM + static/HTTP composition, then real proofs/capture/verify/live-fence
+admission. No production CLOSE until the complete short-window dependencies and client/API gates
+are ready. Component qualification is not the full operation. ab10 phase0 and216 root/26 context
+checks pass; Linux is pending; preserve the separate native-support handoff-precondition refusal.
+Operational continuity: reconnect after01:21 SSH timeout retained the SAME04:30 authorization;
+no grants added, original timers restored, no holds. Real scheduled1796349172 is COMMITTED/CLEANED
+all three, floor27504, expiry05:53:33; both post-renewal native traffic probes pass. Load samples
+remain intermittently incomplete. Next due04:23:33/~04:37:52 crosses the transport hard stop:
+present the existing bounded08:30 proposal for a separate decision; it is not installed or authorized.
+Normal NL1 API/126-desktop rollout, sustained load and historical bootstrap/EOF causes remain separate
+unaccepted gates. Do not equate this successful OWNER renewal with autonomy or transfer.
+
 01:33UTC: compose the new actual static/HTTP and mailbox/PAM boundaries with the **complete sender
 unit/lifetime and alternate-launch closure**. That is the remaining single engineering NEXT, before
 full proofs → capture/independent verify → live-fence admission. Static CLOSE is not sender retirement;
