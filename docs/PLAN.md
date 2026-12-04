@@ -21,6 +21,22 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+4December20:15UTC — approved day continuity is installed. Preserve5December18:59:30 dispatch stop,
+18:59:59 forwarding stop and19:00UTC grants/cleanup/CPU restoration; no rolling extension. RU remains
+writer/signer. COMMITTED/CLEANED27507 is independently verified on all three nodes; current leaf/CRL
+end23:48:51. Normal signed RU API configurations, BOTH-NL load and actual panel projection pass.
+NL2's original bootstrap_protocol_rejected is still an open intermittent failure; the single qualified
+diagnostic attempt with unchanged profile/directory passes but provides no retrospective substage.
+Keep its original failure and later success distinct; no flaky label, retry-to-green or guard weakening.
+Phone/full BOTH-NL user path and a real new-channel uplink change remain unaccepted while OWNER is
+away. Read-only observation ends4December22:45UTC, covering the next22:18:51 natural-due opening;
+inspect its actual operation/material/archives later, not merely a successful poll. It cannot repair,
+extend grants or establish OWNER-free service. Full Linux47409032060, phase047409032080 and
+wire47409031842 pass for da9bd93b; old native-support361/1 remains separate. Resume the selected
+complete closure→27-table capture→independent verify→separate NL1 admission after availability
+acceptance, including these new live bindings. No CLOSE from recovery receipts, no HA/support75
+expansion and no OWNER power-off. See the dated report and generated availability-only readback.
+
 4December19:24UTC — exact longer window approved:5December19:00UTC/20:00Brussels. Qualify the
 at-most24h contract and perform the bounded recovery/readback, retaining all original failures.
 No further permission is needed for this exact window; no later grant extension is authorized.

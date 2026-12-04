@@ -1,0 +1,510 @@
+{
+  "acceptance": {
+    "capture_27_tables": false,
+    "client_rollout": false,
+    "full_closure": false,
+    "handset_both_nl_path": false,
+    "independent_capture_verify": false,
+    "nl1_admitted": false,
+    "normal_nl1_api": false,
+    "owner_can_power_off": false,
+    "owner_excluded_control_reconnect": false,
+    "owner_excluded_due_renewal": false,
+    "production_sender_entrypoints_closed": [],
+    "sole_writer_signer": "RU"
+  },
+  "authorization_end": "2026-12-05T19:00:00Z",
+  "coordinator": {
+    "commit_decided": true,
+    "first_cause": "NEW_DIRECTORY_NOT_READY",
+    "operation_id": "owner-mesh-20261204-day-continuity-recovery-1",
+    "state": "COMMITTED"
+  },
+  "forwarding_stop": "2026-12-05T18:59:59Z",
+  "independent_bindings": {
+    "all_four_day_grants_present": true,
+    "gateway_services_unchanged": true,
+    "historical_missing_already_observed": true,
+    "historical_pending_preserved": 12148,
+    "normal_live_bindings_verified": true,
+    "previous_receipt_sha256": "b2cb09cad5e54a5a60b8259f1bb74e45e5ee9343ab76fb8132129b98c09b87ab"
+  },
+  "installed_package_sha256": {
+    "/var/lib/fc-profile-control/http-register-20261205-1900-568e3af18251/carrier.pyz": "568e3af182514e4c2eece01bec32c5660d68069e9947d34cea1015fdc6412a48",
+    "/var/lib/fc-profile-control/http-register-20261205-1900-568e3af18251/route.json": "b04e9c92c1981783ffd4e2d0e833d6f3f47cd0806ee383735396077dcf4285a7",
+    "/var/lib/fc-profile-control/http-register-20261205-1900-568e3af18251/ssh": "940d119e3aabc1b520df8e0b205664bb6235d163fdf77d7c07b8da0daba50912",
+    "/var/lib/fc-profile-control/owner-control-065d2c8e0386-continuity-20261205-1900/owner_control_ssh.py": "065d2c8e0386b678e8ececcf724062917176a955a303599b35d322dbb18ba6f6",
+    "/var/lib/fc-profile-control/owner-control-065d2c8e0386-continuity-20261205-1900/owner_control_stream.py": "ff1e3d8937a0c07aa402937e3eea379bd19c7baf90d6c5895f8a2f7245087e94",
+    "/var/lib/fc-profile-control/owner-control-065d2c8e0386-continuity-20261205-1900/route.json": "f9b10f3cae2f9d5f29f0d000c857165f1ae2a2ce9c55a670c7808b1c69b497bf",
+    "/var/lib/fc-profile-control/owner-control-065d2c8e0386-continuity-20261205-1900/ssh": "eff4e6fb5cbbfd98afc2ce0eb70e21270b612fabedafa09ecaab59b81b65fe74",
+    "/var/lib/fc-profile-control/owner-control-c72775966ed1-continuity-20261205-1900/owner_control_ssh.py": "c72775966ed1370d7911913c22638a4f5e4b6582bf53564e96e076d7955d21d6",
+    "/var/lib/fc-profile-control/owner-control-c72775966ed1-continuity-20261205-1900/owner_control_stream.py": "ff1e3d8937a0c07aa402937e3eea379bd19c7baf90d6c5895f8a2f7245087e94",
+    "/var/lib/fc-profile-control/owner-control-c72775966ed1-continuity-20261205-1900/route.json": "168e50708d58fa9c7f216b15fa81e7cb3f1f04915f0e0e36306ed4fd82edd41f",
+    "/var/lib/fc-profile-control/owner-control-c72775966ed1-continuity-20261205-1900/ssh": "ed765202a3e68d59f82e6da21142e8ba986103667a7ce2c59fec1fd91ca45509"
+  },
+  "kind": "availability_recovery_readback_not_closure",
+  "nl1_native": {
+    "at": 1796414184,
+    "binary_sha256": "47996b050529269c9007354adf05c28eb83368727f40006c2149d12b94308e5c",
+    "directory_source": "AUTHENTICATED_HTTPS_READINESS_NATIVE_IMPORT",
+    "dns_pass": 3,
+    "events": {
+      "bootstrap_cache_loaded": 1,
+      "bootstrap_carrier_connected": 1,
+      "bootstrap_closed_before_dedicated": 1,
+      "bootstrap_descriptor_received": 1,
+      "bootstrap_family_auth": 1,
+      "bootstrap_normal_control_unavailable": 1,
+      "connected": 1,
+      "family_auth": 1,
+      "mesh2_probe_egress": 1,
+      "mux_dns": 3,
+      "mux_https": 4,
+      "mux_open": 1,
+      "mux_result": 1,
+      "mux_sample": 2,
+      "reliability_final": 1,
+      "start": 1,
+      "summary": 1
+    },
+    "expected_egress": true,
+    "family_authenticated": true,
+    "https_pass": 4,
+    "mux_pass": true,
+    "node": "NL1",
+    "returncode": 0
+  },
+  "nl2_diagnostic_qualification": {
+    "baseline_reproduced": true,
+    "baseline_sha256": "e113e7e9266419ab4a845a19a5538b4d59a6eed599ad68d071afe65f251afe05",
+    "diagnostic_sha256": "889149eb7eb5457d14b50182b489793a4a47537e6bc760fcecac8d887695dc53",
+    "exit": 0,
+    "pass_count": 98,
+    "skip_count": 11
+  },
+  "nl2_intermittency_resolved": false,
+  "nl2_one_diagnostic_attempt": {
+    "at": 1796414788.8335223,
+    "diagnostic": [
+      {
+        "attempt": 1,
+        "cause": "NONE",
+        "complete": true,
+        "completed_ms": 41550,
+        "directory_fingerprint": "80634a0ac7f89df8d6f1220ba074b45a0c39f7fbad24d18bc2b71b7363553dcd",
+        "observed_ms": -1,
+        "schema": 1,
+        "stage": "STARTUP",
+        "started_unix_ms": 1796414747275,
+        "status": "SUCCEEDED"
+      }
+    ],
+    "dns_pass": 3,
+    "exit": 0,
+    "expected_egress": true,
+    "family_authenticated": true,
+    "https_pass": 4,
+    "inputs_unchanged": true,
+    "original_failure_erased": false
+  },
+  "nl2_original_cause": "bootstrap_protocol_rejected; exact rejection substage unavailable in original executable",
+  "nl2_original_native": {
+    "at": 1796414201,
+    "binary_sha256": "e113e7e9266419ab4a845a19a5538b4d59a6eed599ad68d071afe65f251afe05",
+    "directory_source": "AUTHENTICATED_HTTPS_READINESS_NATIVE_IMPORT",
+    "dns_pass": 0,
+    "events": {
+      "bootstrap_cache_loaded": 1,
+      "bootstrap_carrier_connected": 1,
+      "bootstrap_family_auth": 1,
+      "bootstrap_normal_control_unavailable": 1
+    },
+    "expected_egress": false,
+    "family_authenticated": false,
+    "https_pass": 0,
+    "mux_pass": false,
+    "node": "NL2",
+    "returncode": 1
+  },
+  "nodes": {
+    "NL1": {
+      "at": "2026-12-04T19:54:24.081757+00:00",
+      "crl": {
+        "expires_at": "2026-12-04 23:48:51+00:00",
+        "sequence": 27507,
+        "sha256": "cf1e7664cb250ae1899cfe3421170192225603280123821429f3510e503d8e52"
+      },
+      "directories": {
+        "NL": {
+          "current_validation": "PASS",
+          "expires_at": "2026-12-04T23:53:00.084903647Z",
+          "issued_at": "2026-12-04T19:53:02.543897099Z",
+          "sha256": "b3caca890fd67ffef7be77017e1e5e5ca75877cb34cffd2a08147de8426f89ff"
+        }
+      },
+      "leaf": {
+        "expires_at": "2026-12-04 23:48:51+00:00",
+        "minimum_crl": 27507,
+        "minimum_revision": 1
+      },
+      "ownership": null,
+      "source_sha256": "e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc",
+      "terminal_results": {
+        "owner-mesh-20261204-day-continuity-recovery-1": {
+          "manifest_sha256": "7e63f126bf089b9f27324899d8e81c1773331aa9f57bc4b9b1263593688e54d8",
+          "result": "CLEANED",
+          "timestamp": 1796414006
+        },
+        "scheduled-1796413280-8cea2ca8d5138841": {
+          "manifest_sha256": "03cab4e34067bbfc62842bd5b64c540b79dcac004401d2641189e1cad0be9e17",
+          "result": "CLEANED_FENCED_ROLLBACK",
+          "timestamp": 1796413364
+        }
+      }
+    },
+    "NL2": {
+      "at": "2026-12-04T19:54:25.820259+00:00",
+      "crl": {
+        "expires_at": "2026-12-04 23:48:51+00:00",
+        "sequence": 27507,
+        "sha256": "cf1e7664cb250ae1899cfe3421170192225603280123821429f3510e503d8e52"
+      },
+      "directories": {
+        "NL2": {
+          "current_validation": "PASS",
+          "expires_at": "2026-12-04T23:53:04.513278498Z",
+          "issued_at": "2026-12-04T19:53:06.430617719Z",
+          "sha256": "80634a0ac7f89df8d6f1220ba074b45a0c39f7fbad24d18bc2b71b7363553dcd"
+        }
+      },
+      "leaf": {
+        "expires_at": "2026-12-04 23:48:51+00:00",
+        "minimum_crl": 27507,
+        "minimum_revision": 1
+      },
+      "ownership": null,
+      "source_sha256": "e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc",
+      "terminal_results": {
+        "owner-mesh-20261204-day-continuity-recovery-1": {
+          "manifest_sha256": "3f82abdeaa39597b969bbefa44276179b89707d8b0a28abd353c91de2309836a",
+          "result": "CLEANED",
+          "timestamp": 1796414008
+        },
+        "scheduled-1796413280-8cea2ca8d5138841": {
+          "manifest_sha256": "fba47758b3019fe55286763abc1d70aba4fa81dce01e3ab1917a596a94395430",
+          "result": "CLEANED_FENCED_ROLLBACK",
+          "timestamp": 1796413366
+        }
+      }
+    },
+    "RU": {
+      "at": "2026-12-04T19:54:21.986250+00:00",
+      "crl": {
+        "expires_at": "2026-12-04 23:48:51+00:00",
+        "sequence": 27507,
+        "sha256": "cf1e7664cb250ae1899cfe3421170192225603280123821429f3510e503d8e52"
+      },
+      "directories": {
+        "NL": {
+          "current_validation": "PASS",
+          "expires_at": "2026-12-04T23:53:00.084903647Z",
+          "issued_at": "2026-12-04T19:53:02.543897099Z",
+          "sha256": "b3caca890fd67ffef7be77017e1e5e5ca75877cb34cffd2a08147de8426f89ff"
+        },
+        "NL2": {
+          "current_validation": "PASS",
+          "expires_at": "2026-12-04T23:53:04.513278498Z",
+          "issued_at": "2026-12-04T19:53:06.430617719Z",
+          "sha256": "80634a0ac7f89df8d6f1220ba074b45a0c39f7fbad24d18bc2b71b7363553dcd"
+        }
+      },
+      "leaf": null,
+      "ownership": null,
+      "source_sha256": "e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc",
+      "terminal_results": {
+        "owner-mesh-20261204-day-continuity-recovery-1": {
+          "manifest_sha256": "0f300ffc3669122a8da5528a93ea42f0299e020cf9ba5be24bf89853fd9a9808",
+          "result": "CLEANED",
+          "timestamp": 1796414004
+        },
+        "scheduled-1796413280-8cea2ca8d5138841": {
+          "manifest_sha256": "88d85b7353556a810beb479d0b437b887a81435b96fac4b530b2a5aa83d04d5c",
+          "result": "CLEANED_FENCED_ROLLBACK",
+          "timestamp": 1796413361
+        }
+      }
+    }
+  },
+  "normal_tls_configuration": {
+    "at": "2026-12-04T19:55:34.366278+00:00",
+    "identity_unchanged": true,
+    "nodes": {
+      "nl-amsterdam-1": {
+        "result": "TLS_CONFIGURATION_SIGNATURE_VERIFIED",
+        "seconds": 1.562
+      },
+      "nl-amsterdam-2": {
+        "result": "TLS_CONFIGURATION_SIGNATURE_VERIFIED",
+        "seconds": 1.225
+      }
+    },
+    "requests": [
+      {
+        "path": "/friends/challenge",
+        "status": 200
+      },
+      {
+        "path": "/friends/gateway-configuration/nl-amsterdam-1",
+        "status": 200
+      },
+      {
+        "path": "/friends/challenge",
+        "status": 200
+      },
+      {
+        "path": "/friends/gateway-configuration/nl-amsterdam-2",
+        "status": 200
+      }
+    ]
+  },
+  "observed_at": "2026-12-04T20:13:36.313013+00:00",
+  "observer": {
+    "all_load_samples_fresh": true,
+    "automatic_recovery": false,
+    "deadline": "2026-12-04T22:45:00Z",
+    "failed_node_reads": 0,
+    "load_samples": 9,
+    "read_only": true,
+    "samples_through": 1796415186.1457582,
+    "unit": "fc-mesh-day-observe-2245.service"
+  },
+  "operation_id": "owner-mesh-20261204-day-continuity-recovery-1",
+  "panel": {
+    "at": "2026-12-04T20:11:35.341742+00:00",
+    "servers": [
+      {
+        "issue": "TCP: Остановлен",
+        "services": [
+          {
+            "name": "AWG",
+            "state": "failed",
+            "text": "Ошибка службы"
+          },
+          {
+            "name": "TCP",
+            "state": "inactive",
+            "text": "Остановлен"
+          },
+          {
+            "name": "MESH · bootstrap",
+            "state": "not_found",
+            "text": "Нет службы"
+          }
+        ],
+        "snapshot_at": "2026-12-04T20:10:26.320251+00:00",
+        "source": "gateway-ru",
+        "state": "observed_active"
+      },
+      {
+        "issue": null,
+        "services": [
+          {
+            "name": "AWG",
+            "state": "active",
+            "text": "Процесс работает"
+          },
+          {
+            "name": "TCP",
+            "state": "active",
+            "text": "Процесс работает"
+          },
+          {
+            "name": "MESH · bootstrap",
+            "state": "active",
+            "text": "Процесс работает"
+          }
+        ],
+        "snapshot_at": "2026-12-04T20:10:29.324263+00:00",
+        "source": "nl-amsterdam-1",
+        "state": "observed_active"
+      },
+      {
+        "issue": null,
+        "services": [
+          {
+            "name": "AWG",
+            "state": "active",
+            "text": "Процесс работает"
+          },
+          {
+            "name": "TCP",
+            "state": "active",
+            "text": "Процесс работает"
+          },
+          {
+            "name": "MESH · bootstrap",
+            "state": "active",
+            "text": "Процесс работает"
+          }
+        ],
+        "snapshot_at": "2026-12-04T20:10:31.977489+00:00",
+        "source": "nl-amsterdam-2",
+        "state": "observed_active"
+      }
+    ]
+  },
+  "private_evidence_sha256": {
+    "NL1-day-independent-final.private.json": "70574213926981c8c1ca0eb18d5f526e4d5bfe97922acd782206bf7d51d3ae50",
+    "NL2-day-independent-final.private.json": "3323eda88a5a6202ec94fbe31d98fd6ae8dd9f88e00e0ad124be5987cdef2938",
+    "RU-day-independent-final.private.json": "1e979ffc4a42cf6dc204381021bee659fb314ea666fa3195e7e787fd31dae8da",
+    "RU-day-independent-live.private.json": "4dce46a9731963de89a6ddd8bb9c4dcbb03764d2cdd4d80d82fc2dfc66e3dba3",
+    "live-observer-qualified.json": "90dbc402972fc12f6421b54244a1a1f85686c2f753db4b68a460d992b364df30",
+    "nl2-diagnostic/capsule-qualified-receipt.json": "547ad1704ef304c0ce997732d2575a46532d84afafd9ddc6361d64f53da01f69",
+    "panel-production-2013.private.txt": "54de314e5311db4580936334d6ff58e512e30a1c4069fdacf150a0e35bfd329d",
+    "public-soak-after-renewal.private.json": "7df3b66b967976738fdcfbd97c2a250bc8b5ed7220c508c05771bf4555872102",
+    "server-list-1796414084306835296.json": "28723a67611561d3e818bee32fe5b221d97b3f032e545259dc4ae0c53bd29d5b",
+    "server-list-1796414137193373413.json": "2447b21f07ddfb3c8e41166dfa605049d7aa0899aaefc170af42e035e891b665",
+    "traffic-NL1-isolated/receipt.json": "34d013aaeaf2e61ab7972bbab02be7ce12c246445628e51b7d5df1a647ffe8c4",
+    "traffic-NL2-diagnostic/receipt.json": "2fe7c127b8af2a8ccb4a1596b613e115f21b071aa3548462f67c88ca25e79024",
+    "traffic-NL2-isolated/receipt.json": "0b18346017916efa8969a19977a9c1512d7162f1c6707474447b0cbbb4fd92d3"
+  },
+  "profile_dispatch_stop": "2026-12-05T18:59:30Z",
+  "public_load_soak": [
+    {
+      "ages": {
+        "nl-amsterdam-1": 31.85,
+        "nl-amsterdam-2": 17.85
+      },
+      "at": 1796414515.8468168,
+      "elapsed": 0.16323952691163868,
+      "pass": true,
+      "status": 200
+    },
+    {
+      "ages": {
+        "nl-amsterdam-1": 12.0,
+        "nl-amsterdam-2": 13.0
+      },
+      "at": 1796414525.9953356,
+      "elapsed": 0.1478434259770438,
+      "pass": true,
+      "status": 200
+    },
+    {
+      "ages": {
+        "nl-amsterdam-1": 22.15,
+        "nl-amsterdam-2": 23.15
+      },
+      "at": 1796414536.1533985,
+      "elapsed": 0.1576927340356633,
+      "pass": true,
+      "status": 200
+    },
+    {
+      "ages": {
+        "nl-amsterdam-1": 17.3,
+        "nl-amsterdam-2": 18.3
+      },
+      "at": 1796414546.2969627,
+      "elapsed": 0.1426178680267185,
+      "pass": true,
+      "status": 200
+    },
+    {
+      "ages": {
+        "nl-amsterdam-1": 27.43,
+        "nl-amsterdam-2": 28.43
+      },
+      "at": 1796414556.4333532,
+      "elapsed": 0.1356279329629615,
+      "pass": true,
+      "status": 200
+    },
+    {
+      "ages": {
+        "nl-amsterdam-1": 22.58,
+        "nl-amsterdam-2": 8.58
+      },
+      "at": 1796414566.5844812,
+      "elapsed": 0.1501295460620895,
+      "pass": true,
+      "status": 200
+    }
+  ],
+  "ru_units": {
+    "family-connect-credential-renewal.service": {
+      "ActiveState": "inactive",
+      "CPUQuotaPerSecUSec": "infinity",
+      "ExecMainStatus": "0",
+      "InvocationID": "3d86d569ece042d7a32bcecf51283dd0",
+      "MainPID": "0",
+      "Result": "success",
+      "SubState": "dead"
+    },
+    "family-connect-credential-renewal.timer": {
+      "ActiveState": "active",
+      "CPUQuotaPerSecUSec": null,
+      "ExecMainStatus": null,
+      "InvocationID": "5dd572da818d4a3cba576e9ee69f0b9d",
+      "MainPID": null,
+      "Result": "success",
+      "SubState": "waiting"
+    },
+    "family-connect-friends-http-candidate.service": {
+      "ActiveState": "active",
+      "CPUQuotaPerSecUSec": "infinity",
+      "ExecMainStatus": "0",
+      "InvocationID": "bc4a07e00b6c47e6a9ecb885123c068a",
+      "MainPID": "957343",
+      "Result": "success",
+      "SubState": "running"
+    },
+    "family-connect-restricted-directory-sync.service": {
+      "ActiveState": "activating",
+      "CPUQuotaPerSecUSec": "infinity",
+      "ExecMainStatus": "0",
+      "InvocationID": "f68452a27cbb4b1d92b54d96a6c34b2b",
+      "MainPID": "977974",
+      "Result": "success",
+      "SubState": "start"
+    },
+    "family-connect-restricted-directory-sync.timer": {
+      "ActiveState": "active",
+      "CPUQuotaPerSecUSec": null,
+      "ExecMainStatus": null,
+      "InvocationID": "bd2b0cd4b9fe4e36bcb3a4da91c454b6",
+      "MainPID": null,
+      "Result": "success",
+      "SubState": "running"
+    },
+    "family-connect-server-load.service": {
+      "ActiveState": "active",
+      "CPUQuotaPerSecUSec": "100ms",
+      "ExecMainStatus": "0",
+      "InvocationID": "2f9ebf53a9274e05bd1b843e2912e259",
+      "MainPID": "911263",
+      "Result": "success",
+      "SubState": "running"
+    },
+    "fc-http-day-transition-1900.service": {
+      "ActiveState": "inactive",
+      "CPUQuotaPerSecUSec": "infinity",
+      "ExecMainStatus": "0",
+      "InvocationID": null,
+      "MainPID": "0",
+      "Result": "success",
+      "SubState": "dead"
+    },
+    "fc-mesh-day-operator-1900.service": {
+      "ActiveState": "failed",
+      "CPUQuotaPerSecUSec": "infinity",
+      "ExecMainStatus": "1",
+      "InvocationID": "12a39905b34a4f31857047a2dcb03d54",
+      "MainPID": "0",
+      "Result": "exit-code",
+      "SubState": "failed"
+    }
+  },
+  "schema": 1,
+  "source_commit": "da9bd93b9a2ecd714b3bb2d675c7e02c669b5f29"
+}

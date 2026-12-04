@@ -1,5 +1,28 @@
 # Текущее состояние / Current state
 
+4December20:15UTC — the approved day-bounded recovery is installed; normal RU API configuration
+fetch and fresh load work for BOTH NL. The actual panel projection at20:11 shows both NL AWG/TCP/
+MESH active, without issues. This is scoped recovery, NOT full handset/stability/autonomy acceptance.
+New operation owner-mesh-20261204-day-continuity-recovery-1 is COMMITTED/CLEANED independently on
+RU/NL1/NL2, owners absent, floor27507, leaf/CRL through23:48:51UTC. Preserve first cause
+NEW_DIRECTORY_NOT_READY and the preceding scheduled DIRECTORY_INVALID fenced rollback; neither
+was hidden or replayed. HTTPbc4a07e0/load2f9ebf53 and original maintenance timers are live. All12148
+previously present pending markers retain inode/size; the one older absence is separately evidenced.
+Four exact forced-command grants, stable sockets and transport-only reconnect end5December19:00UTC
+(20:00Brussels); profile dispatch stops18:59:30, forwarding18:59:59. No automatic extension. The
+load-only10% CPU headroom returns to5% at expiry; writable publication binding and6s deadline remain.
+NL AWG/TCP/paid-watch invocations are unchanged. NL1 exact native traffic passes. NL2's original
+bootstrap_protocol_rejected remains unresolved: one source/byte-qualified diagnostic attempt passes
+with the SAME retained inputs, but does not explain or erase the first failure. No repeat-to-green
+acceptance or protocol change. Phone upgrade/full BOTH-NL handset path and real new-channel uplink
+switch remain unverified. Read-only observation runs until4December22:45UTC; next natural due opens
+22:18:51UTC and is not yet observed. Keep OWNER online; RU remains sole writer/signer. No sender
+CLOSE/full closure/capture/independent capture verify/NL1 admission or normal NL1 API/client rollout.
+Source da9bd93b is pushed/verified; phase0 47409032080, wire47409031842 and full Linux47409032060
+SUCCESS, including dependencies/full suite/render/build/extracted runtime. Historical native-support
+361/1 failure is not superseded. [Recovery readback](releases/2026-12-04-mesh-day-continuity-readback.json)
+and [report](releases/2026-12-04-mesh-recovery-closure.md); no release/version/artifact publication.
+
 4December19:24UTC — OWNER explicitly approves the proposed longer window through
 2026-12-05T19:00:00Z (20:00Brussels). Qualify the bounded at-most24h carrier/transport contract,
 then execute the exact recovery scope below with fresh inputs. This decision is not installation,

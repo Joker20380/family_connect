@@ -1,5 +1,135 @@
 # 4 December: expired-channel recovery and legacy static metadata
 
+## 20:15 UTC installed day continuity and scoped recovery
+
+**Installed within the explicitly approved window; NOT a transfer/closure receipt.**
+The newer observations here supersede the19:22 outage and19:24 preparation status below, without
+erasing those failures. OWNER's subsequent instruction to restore service while away does not
+authorize a later deadline. [Generated readback](2026-12-04-mesh-day-continuity-readback.json) selects
+actual independent receipts and preserves original failed traffic alongside the diagnostic result.
+Private raw evidence, profiles, source capsules and product state stay outside Git.
+
+### Actual operation and service state
+
+- The new ordinary scheduler attempt `scheduled-1796413280-8cea2ca8d5138841` rejects the expired
+  directory with `DIRECTORY_INVALID`, commit not decided. Standard reconciliation ends ABORTED /
+  ROLLED_BACK_READERS_STOPPED. All three archives independently verify `CLEANED_FENCED_ROLLBACK`.
+  Do not rename that terminal outcome CLEANED. HTTP readers were stopped by that fenced rollback.
+- After bounded publisher recovery, the new operation
+  `owner-mesh-20261204-day-continuity-recovery-1` reaches COMMITTED. Its initial
+  `NEW_DIRECTORY_NOT_READY` and failed operator invocation remain recorded. The original controller
+  timeout is reconciled against the accepted PID1 operation, not treated as permission to replay.
+  Known-operation forward reconciliation completes; independent RU/NL1/NL2 archive verification
+  confirms CLEANED and absent owners. Floor/CRL27507 and leaf/CRL expiry23:48:51UTC are current
+  observations, not the previous checkpoint's27504/27506 baseline. Protected product rows are unchanged.
+- Current directory signatures/identity/expiry validation passes on all three nodes. Temporary
+  publisher worker configurations are retired to root0600 audit files only after terminal completion;
+  the two new gateway invocations remain active, without restarts. Original renewal15min and
+  directory-sync30s timers are restored. The subsequent ordinary renewal poll succeeds without a
+  new transaction: that is not a true due renewal. The next due threshold opens22:18:51UTC.
+- HTTP is restored explicitly only after COMMITTED/unowned verification, because recovery correctly
+  preserved its stopped prestate. Current HTTP invocation `bc4a07e00b6c47e6a9ecb885123c068a` runs
+  unchanged root0600 archive58c5fde9. The initial post-renewal502 probe is preserved. Load invocation
+  `2f9ebf53a9274e05bd1b843e2912e259` retains UID994/GID982,96MiB and6s deadline. Only its CPU cap
+  is10%, with guarded5% restoration at the approved expiry. Actual UID994 reads take2.05–2.79s.
+- Both NL AWG, TCP and paid-watch retain their original invocations. No AWG restart, general sshd
+  restart, peer replacement, payment/deny bypass, recursive permission change or static paid sender
+  normalization is used.12148 historical pending files retain inode/size. A naive initial12149-file
+  comparison fails; its one absence already existed in the retained15:08 receipt and is NOT attributed
+  to this transition. Both the failed comparison and its independently matched historical explanation
+  remain. An expired cleanup timer is not a gateway service and is not required to remain active.
+
+### Bound route, consumers and cleanup
+
+The approved operation label is `continuity-20261205-1900`, distinct from the MESH transaction ID.
+New registration stops **5December18:59:30UTC**; forwarding stops **18:59:59UTC**; forced-command
+grants, expiry cleanup and load-budget restoration end **19:00UTC /20:00Brussels**. No daily rotation
+or automatic extension is installed. Existing keys/pins/forced commands/identities are preserved.
+The four additions listed in the19:22 scope are now applied without laptop-source-IP restrictions,
+but retain their exact forced commands and absolute end. No unrestricted new admin grant is added.
+
+OWNER unit `fc-mesh-owner-day-20261205-1900.service`, invocation
+`8ff3ad50d11649e5a2af60dd101c2023`, uses the already accepted agent identity and bounded transport-only
+reconnect. Stable PID1 sockets are
+`/run/fc-mesh-owner-control-20261202/nl1-continuity-20261205-1900.sock` and its `nl2` counterpart,
+0:982/0660, parent0:982/0750; independent inode readbacks are48466882/48466886 on device28.
+Loopback48212/48196 feed the corresponding pinned NL SSH destinations. No application request is
+automatically replayed on ACK loss. Native loss/reconnect qualification is not a production uplink
+switch test, and neither is an OWNER-excluded reconnect proof.
+
+Four exact consumer overrides `zzzz-continuity-20261205-1900.conf` bind renewal, directory sync,
+load and HTTP to the new contracts. Root's preserved legacy carrier generation is
+`owner-control-c72775966ed1-continuity-20261205-1900`; load's distinct installed generation is
+`owner-control-065d2c8e0386-continuity-20261205-1900`; HTTP uses
+`http-register-20261205-1900-568e3af18251`. The readback records all11 installed file hashes.
+Load also receives the exact four-file package in its service-specific `owner-control-view` mount.
+Both BindPaths and BindReadOnlyPaths are rendered, preserving the original writable publication
+mount and its actual inode. Only three newly created public-package directories needed0755 after
+umask created0700; exact prestate/intent/after metadata are retained. This is not a change to the
+legacy paid-reconcile0664 prestate or any general read/post-CLOSE guard.
+
+RU durable audit: `/root/fc-mesh-day-20261205-1900`; NL grant audits:
+`/root/fc-mesh-day-grants-20261205-1900`. Consumer overrides/preimages, expiry/session bindings,
+grant before-images, transition intents and completed readbacks remain there. Cleanup timers are
+`fc-mesh-day-expiry-1900.timer` on RU and `fc-mesh-day-grant-cleanup-1900.timer` on both NL;
+load restoration has its separately guarded receipt. A replacement controller must read these
+receipts, current inodes/invocations and latest coordinator/participant state before any action;
+completed transitions are not blindly re-executed. Returning to expired old overrides is NOT a
+working rollback. New failures use current-state reconciliation, not the old manual/scheduled ID.
+
+### Observed user-facing service and remaining NL2 failure
+
+- 19:55:34 normal TLS `/friends/challenge` and `/friends/gateway-configuration/<node>` return200
+  for BOTH NL; signatures verify, using the existing probe identity with unchanged keys.1.562s/
+  1.225s include actual gateway registration. This is normal RU API acceptance for these requests,
+  not normal NL1 API admission, a phone connection, a client upgrade or a new signer.
+- Six consecutive public load samples after renewal contain both fresh NL nodes, ages8.58–31.85s,
+  no reasons. The earlier post-budget six-sample result is retained separately. Actual panel
+  production projection at20:11:35 reads20:10:29/31 NL snapshots, both AWG/TCP/MESH active and no
+  NL issues. Ordinary collectors/importers run successfully; no healthy snapshots are hand-written.
+  RU's existing AWG/TCP service observations remain failed/inactive, not silently turned green or
+  repaired as part of this NL-only gateway recovery.
+- Exact NL1 native47996b05 passes family authentication,4 HTTPS,3 DNS and expected NL1 egress.
+  Exact NL2 nativee113e7e9 initially fails `room broker: bootstrap_protocol_rejected` after bootstrap
+  family authentication; dedicated authentication/traffic is not reached. Original receipt/logs
+  remain. Its matching gateway later reports RELIABLE_HANDSHAKE_TIMEOUT with no ACK; this later
+  event does not establish the earlier client's exact rejection substage.
+- One bounded diagnostic attempt uses the SAME retained NL2 profile and directory, without another
+  profile issuance. Its source is the297-file capsule manifestc0007c08, not merely the historical
+  Git label. The uninstrumented build reproduces e113e7e9 byte-for-byte; the only overlay attaches
+  existing startup diagnostics.98 selected tests pass,11 fixture-dependent cases skip. Earlier
+  incomplete-source/missing-fixture build results are retained. Diagnostic889149eb passes dedicated
+  auth,4 HTTPS,3 DNS and expected NL2 egress at20:06:28. No protocol/deadline/retry/credential or
+  production binary changes. This successful observation does NOT explain or erase the initial
+  intermittent failure; exact failure-substage evidence remains missing. Do not label it flaky or
+  claim sustained BOTH-NL handset acceptance from this diagnostic attempt.
+
+Read-only OWNER unit `fc-mesh-day-observe-2245.service` records normal-TLS load each minute and
+strictly pinned three-node operation/terminal/unit readbacks every5min, ending4December22:45UTC.
+It performs no recovery, renewal trigger, grant update or policy change. The generated receipt
+records only already observed samples; future uptime/due renewal are not claimed. Raw records are
+`mesh-outage-20261204-1913/return-observation.jsonl`. Keep OWNER powered/networked; AC sleep is
+already disabled, unchanged. Battery sleep policy is not altered. Phone and real uplink-switch
+checks remain external inputs while the user is away.
+
+### Qualification and transfer boundary
+
+Source `da9bd93b9a2ecd714b3bb2d675c7e02c669b5f29` is pushed and remote-verified.73 focused root
+tests and actual OpenSSH/PID1 day-contract qualification pass, including heartbeat loss, controller
+SIGKILL/replacement, stable UID994 sockets, no replay and absolute expiry. Phase0 **47409032080**,
+wire **47409031842**, Linux **47409032060** are SUCCESS. The latter finishes dependencies, full
+protocol/crash/packaging suite, GTK render/interaction, build and extracted runtime checks; it is
+not the earlier cancelled Linux run. The old native-support361 PASS/1 FAIL handoff result remains
+separate and is not superseded by this Linux result. Unchanged accepted independent component/TLS/
+APK127 results retain only their established input scopes. No version bump, signing or publication.
+
+No production sender launch path is retired. No full composed closure,27-table capture, independent
+capture verification or NL1 admission is executed. RU remains the sole writer/signer; normal NL1 API,
+permanent ingress/client rollout and126/desktop transition remain open. No true due renewal or
+post-break control recovery with OWNER excluded is accepted. Therefore OWNER cannot be switched
+off. After availability acceptance, resume the same complete transfer composition with these actual
+live bindings, rather than treating an availability receipt as CLOSED or starting full HA/support75.
+
 ## 19:24 UTC exact longer-window decision
 
 After the explicit proposal ending **2026-12-05T19:00:00Z (20:00Brussels)**, OWNER answers «да».
