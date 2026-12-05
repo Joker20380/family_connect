@@ -2,6 +2,18 @@
 
 ## Current procedure — 5 December, full composition not yet admitted
 
+02:03 update: the old recursive inventory refusal now has an executable
+[state projection/inactive apply component](../releases/2026-12-05-mesh-state-projection.md).
+Use the244-entry template `deploy/friends/restricted/ru-state-projection-v1.json`, bind fresh
+namespace/target identity inputs, and pin it in `fc-mesh-whole-state-plan-v2`. Never run the public
+template as an operation: it deliberately lacks live machine/process bindings and closure proofs.
+Preflight: `python3 -m scripts.mesh_whole_state preflight --plan "$PLAN" --plan-sha256 "$PIN"`.
+Only after actual complete closure use the existing capture/continue/reconcile and independent verify,
+then `python3 -m scripts.mesh_target_apply --plan "$PLAN" --plan-sha256 "$PIN" --capture "$CAPTURE" --capture-sha256 "$CAPTURE_PIN"`
+on the bound inactive target. Apply is not admission; its output explicitly forbids activation.
+Keep the separate live-old-fence admission gate and prepare actual normal API/runtime dependencies
+before CLOSE. The successful production preflight is not a new whole-cohort closure certificate.
+
 Latest source is0a9070a6 (deadline fix98566158). At01:19UTC a fresh three-participant readback
 verifies scheduled-1796433098-891d11034b13b664 COMMITTED/CLEANED/unowned, floor27509 and material
 through05:12:35UTC. HTTP now9254432c; do not use the earlier ae37adec invocation or floor27508.

@@ -11,6 +11,7 @@ import time
 
 from scripts.mesh_http_retirement import Budget, digest, read, require, save, sync_directory
 from scripts.mesh_http_retirement import ARCHIVE_SHA256
+from scripts import mesh_state_projection as projection
 
 CONTRACT = Path(__file__).resolve().parents[1] / 'deploy/friends/restricted/nl-control-state-contract.json'
 RECEIVERS = {
@@ -31,7 +32,7 @@ def plan_read(path, pin):
     raw = read(path)
     require(digest(raw) == pin, 'TRANSFER_PLAN_PIN')
     plan = json.loads(raw)
-    require(plan['schema'] == 'fc-mesh-whole-state-plan-v1' and
+    require(plan['schema'] in ('fc-mesh-whole-state-plan-v1', 'fc-mesh-whole-state-plan-v2') and
             re.fullmatch('[a-z0-9-]{8,100}', plan['operation']) and
             plan['old_owner'] == 'RU' and plan['new_owner'] == 'NL1', 'TRANSFER_SCOPE')
     require(plan['source_sha256'] == digest(Path(__file__).read_bytes()) and
@@ -41,7 +42,13 @@ def plan_read(path, pin):
             'TRANSFER_ABSOLUTE_DEADLINE')
     require(set(plan['proofs']) == {'http', 'cohort', 'RU', 'NL1', 'NL2', 'chat'}, 'PROOF_SET')
     roots = plan['roots']
-    require(set(roots) == {'access', 'restricted', 'journals', 'exports'}, 'WHOLE_STATE_ROOTS')
+    if plan['schema'] == 'fc-mesh-whole-state-plan-v1':
+        require(set(roots) == {'access', 'restricted', 'journals', 'exports'}, 'WHOLE_STATE_ROOTS')
+    else:
+        require(set(roots) >= {'access', 'restricted', 'journals'} and
+                all(re.fullmatch('[a-z][a-z0-9-]*', label) for label in roots), 'WHOLE_STATE_ROOTS')
+        require(digest(canonical(plan['projection'])) == plan['projection_sha256'], 'PROJECTION_PIN')
+        projection.validate(plan['projection'], roots, plan['databases'])
     paths = [Path(value) for value in roots.values()]
     require(all(path.is_absolute() and '..' not in path.parts for path in paths),
             'STATE_ROOT_BINDING')
@@ -178,6 +185,31 @@ def database_readback(path, tables, budget):
         return dict(logical_sha256=checksum.hexdigest(), schema_sha256=digest(canonical(schema)))
 
 
+def state_inventory(plan, budget, output=None):
+    roots = plan['roots'] if output is None else {name: output / 'payload' / name for name in plan['roots']}
+    if plan['schema'] == 'fc-mesh-whole-state-plan-v2':
+        return projection.inventory(plan['projection'], roots, budget, plan['databases'], delivered=output is not None)
+    return inventory(roots, budget, plan['databases'])
+
+
+def preflight(plan_path, pin):
+    require(os.geteuid() == 0, 'ROOT_REQUIRED')
+    plan = plan_read(plan_path, pin)
+    budget = Budget(plan['expires_at'])
+    records = state_inventory(plan, budget)
+    require(set(plan['databases']) == {name for name, record in records.items() if record.get('sqlite')},
+            'DATABASE_MAPPING')
+    for name, tables in plan['databases'].items():
+        label, relative = name.split('/', 1)
+        observed = database_readback(Path(plan['roots'][label]) / relative, tables, budget)
+        require(observed['schema_sha256'] == plan['database_schemas'][name], 'SOURCE_DATABASE_SCHEMA_CHANGED')
+    budget.remaining()
+    return dict(result='STATE_PROJECTION_PREFLIGHT_ONLY', operation=plan['operation'], plan_sha256=pin,
+                inventory_sha256=digest(canonical(records)), inventory_entries=len(records),
+                database_count=len(plan['databases']), activation_permitted=False,
+                closure='NOT_ATTESTED', capture='NOT_PERFORMED', target_admission='NOT_PERFORMED')
+
+
 def capture(plan_path, pin, output):
     require(os.geteuid() == 0, 'ROOT_REQUIRED')
     plan = plan_read(plan_path, pin)
@@ -185,7 +217,7 @@ def capture(plan_path, pin, output):
     proofs = proofs_read(plan, budget)
     require(output.is_absolute() and output.resolve() == output and not output.exists(), 'CREATE_ONLY_CAPTURE')
     require(all(Path(value) not in output.parents for value in plan['roots'].values()), 'CAPTURE_INSIDE_SOURCE')
-    before = inventory(plan['roots'], budget, plan['databases'])
+    before = state_inventory(plan, budget)
     history_binding(plan, before)
     require(set(plan['databases']) == {name for name, record in before.items() if record.get('sqlite')},
             'DATABASE_MAPPING')
@@ -216,6 +248,9 @@ def capture(plan_path, pin, output):
             target.mkdir(mode=record['mode'], exist_ok=True)
             os.chmod(target, record['mode'])
             os.chown(target, record['uid'], record['gid'])
+            if plan['schema'] == 'fc-mesh-whole-state-plan-v2':
+                sync_directory(target)
+                sync_directory(target.parent)
             continue
         if name in plan['databases']:
             original = database_readback(source, plan['databases'][name], budget)
@@ -223,6 +258,10 @@ def capture(plan_path, pin, output):
             with sqlite3.connect(source.as_uri() + '?mode=ro', uri=True, timeout=min(5, budget.remaining())) as database:
                 with sqlite3.connect(target) as copy:
                     database.backup(copy, pages=64, progress=lambda status, remaining, total: budget.remaining(), sleep=.01)
+            if plan['schema'] == 'fc-mesh-whole-state-plan-v2':
+                with sqlite3.connect(target) as copy:
+                    require(copy.execute('PRAGMA journal_mode=DELETE').fetchone() == ('delete',),
+                            'CAPTURE_DATABASE_STANDALONE')
             require(database_readback(target, plan['databases'][name], budget) == original, 'DATABASE_COPY_MISMATCH')
             databases[name] = original
         else:
@@ -234,16 +273,25 @@ def capture(plan_path, pin, output):
                 os.fsync(outgoing.fileno())
         os.chmod(target, record['mode'])
         os.chown(target, record['uid'], record['gid'])
-    require(inventory(plan['roots'], budget, plan['databases']) == before, 'STATE_CHANGED_DURING_CAPTURE')
+        if plan['schema'] == 'fc-mesh-whole-state-plan-v2':
+            with target.open('rb') as copied:
+                os.fsync(copied.fileno())
+            sync_directory(target.parent)
+    require(state_inventory(plan, budget) == before, 'STATE_CHANGED_DURING_CAPTURE')
     require(proofs_read(plan, budget) == proofs, 'CLOSURE_CHANGED_DURING_CAPTURE')
-    payload = inventory({name: output / 'payload' / name for name in plan['roots']}, budget, plan['databases'])
+    payload = state_inventory(plan, budget, output)
     result = dict(schema='fc-mesh-whole-state-capture-v1', operation=plan['operation'], plan_sha256=pin,
                   source_sha256=plan['source_sha256'], manifest_sha256=plan['manifest_sha256'],
                   proofs=proofs, databases=databases, payload=payload, activation_permitted=False,
                   historical_unknown='RETAINED_NOT_REPLAYED', expires_at=plan['expires_at'])
+    if plan['schema'] == 'fc-mesh-whole-state-plan-v2':
+        result['projection_sha256'] = plan['projection_sha256']
+        result['derived_history'] = projection.derived_history(plan['projection'], output / 'derived-history', budget)
     budget.remaining()
     save(output / 'capture.json', result)
-    return digest(read(output / 'capture.json'))
+    capture_pin = digest(read(output / 'capture.json'))
+    budget.remaining()
+    return capture_pin
 
 
 def verify(plan_path, pin, output, capture_pin):
@@ -255,12 +303,15 @@ def verify(plan_path, pin, output, capture_pin):
     receipt = json.loads(raw)
     require(receipt['schema'] == 'fc-mesh-whole-state-capture-v1' and receipt['operation'] == plan['operation']
             and receipt['plan_sha256'] == pin and receipt['activation_permitted'] is False, 'CAPTURE_BINDING')
+    if plan['schema'] == 'fc-mesh-whole-state-plan-v2':
+        require(receipt['projection_sha256'] == plan['projection_sha256'], 'CAPTURE_PROJECTION_CHANGED')
+        projection.verify_derived(plan['projection'], receipt['derived_history'], output / 'derived-history', budget)
     require({path.name for path in (output / 'payload').iterdir()} == set(plan['roots']) and
             {path.name for path in (output / 'proofs').iterdir()} == {role + '.json' for role in plan['proofs']},
             'UNEXPECTED_DELIVERED_ENTRY')
     require(proofs_read(plan, budget, output / 'proofs') == receipt['proofs'], 'CLOSURE_CHANGED')
     history_binding(plan, receipt['payload'], output / 'proofs')
-    require(inventory({name: output / 'payload' / name for name in plan['roots']}, budget, plan['databases']) == receipt['payload'],
+    require(state_inventory(plan, budget, output) == receipt['payload'],
             'DELIVERED_BYTES_MODES_CHANGED')
     for name, tables in plan['databases'].items():
         require(database_readback(output / 'payload' / name, tables, budget) == receipt['databases'][name],
@@ -317,19 +368,25 @@ def continue_capture(plan_path, pin, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('capture', 'verify', 'continue', 'reconcile'))
+    parser.add_argument('action', choices=('preflight', 'capture', 'verify', 'continue', 'reconcile'))
     parser.add_argument('--plan', type=Path, required=True)
     parser.add_argument('--plan-sha256', required=True)
-    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--output', type=Path)
     parser.add_argument('--capture-sha256')
     args = parser.parse_args()
-    if args.action == 'capture':
+    if args.action == 'preflight':
+        require(args.output is None and args.capture_sha256 is None, 'PREFLIGHT_HAS_NO_OUTPUT_CAPTURE')
+        print(json.dumps(preflight(args.plan, args.plan_sha256)))
+    elif args.action == 'capture':
+        require(args.output is not None, 'CAPTURE_OUTPUT_REQUIRED')
         print(json.dumps(dict(capture_sha256=capture(args.plan, args.plan_sha256, args.output))))
     elif args.action in ('continue', 'reconcile'):
+        require(args.output is not None, 'CAPTURE_OUTPUT_REQUIRED')
         require(args.capture_sha256 is None, 'RECONCILE_DERIVES_RETAINED_CAPTURE_PIN')
         action = continue_capture if args.action == 'continue' else reconcile
         print(json.dumps(action(args.plan, args.plan_sha256, args.output)))
     else:
+        require(args.output is not None, 'CAPTURE_OUTPUT_REQUIRED')
         print(json.dumps(verify(args.plan, args.plan_sha256, args.output, args.capture_sha256)))
 
 

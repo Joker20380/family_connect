@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+5December02:03UTC — selected RU→NL1 state-projection component is implemented, not transfer accepted.
+Explicit244-entry/six-root model separates state, runtime, config, derived load and retained history.
+Real read-only preflight inventories19,431 entries, four SQLite stores and all27 tables without venv;
+actual load ownership mapping isfc-load994:982 → NL1fc-load993:980. V2 capture/verify and inactive
+create-only target apply share the model; post-I/O deadlines/WAL/lost-response/SIGKILL/UID checks
+are covered by252 root-test PASS. Full real receiver/renewal/directory cohort proofs, permanent fences,
+separate admission and executable normal8443/reload staging are STILL missing. No production CLOSE,
+capture/admission or signer activation. RU remains sole writer. RU paid-watch current exit1 has
+discarded stderr/bounded journal timeout; RU AWG failed/TCP inactive, both NL engines/watch active.
+All0a907 wire/phase0/Linux gates finish SUCCESS; changed-source gates remain separate. OWNER
+invocation/config unchanged; keep19:00UTC end,18:59:30/18:59:59 stops and CPU10→5%.
+[Detailed scope and remaining mechanisms](releases/2026-12-05-mesh-state-projection.md).
+
 5December01:21UTC — runtime0a9070a6 and deadline fix98566158 are pushed/remote-SHA verified.
 Fresh01:19 readbacks observe the NEW scheduled-1796433098-891d11034b13b664 COMMITTED/CLEANED on
 all three participants, no owner, floor27509, leaf/CRL through05:12:35UTC; directory ends05:13:13/15.

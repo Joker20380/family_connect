@@ -7,6 +7,56 @@ import time
 import pytest
 
 from scripts import mesh_whole_state as transfer
+from scripts import mesh_state_projection as projection
+from scripts import mesh_target_apply as target_apply
+
+
+@pytest.fixture(autouse=True)
+def isolated_machine_id(tmp_path, monkeypatch):
+    machine = tmp_path / 'machine-id'
+    machine.write_text('a' * 32 + '\n')
+    machine.chmod(0o600)
+    monkeypatch.setattr(target_apply, 'MACHINE_ID', machine)
+
+
+def projected(prepared):
+    plan, path, output = prepared
+    access = Path(plan['roots']['access'])
+    (access / 'venv/bin').mkdir(parents=True)
+    (access / 'venv/bin/python').symlink_to('/usr/bin/python3')
+    (access / 'closed-original.pyz').write_bytes(b'retained original, never successor executable')
+    (Path(plan['roots']['exports']) / 'notices').mkdir(mode=0o700)
+    identity = dict(name='root', uid=0, gid=0)
+    mapping = dict(schema=projection.SCHEMA, source_sha256=transfer.digest(Path(projection.__file__).read_bytes()),
+                   physical_target='NL1', logical_authority='RU', roots={}, entries={},
+                   target=dict(root=str(output.parent / 'inactive'), machine_id=target_apply.MACHINE_ID.read_text().strip(),
+                               api=dict(root='state/access', notices_export='state/exports/notices',
+                                        physical_gateway='185.10.158.212')))
+    for label, root in plan['roots'].items():
+        root = Path(root)
+        def meta(item):
+            info = item.lstat()
+            return dict(kind='directory' if item.is_dir() else 'file', uid=info.st_uid, gid=info.st_gid, mode=info.st_mode & 0o777)
+        mapping['roots'][label] = dict(source=str(root), metadata=meta(root))
+        for child in root.iterdir():
+            name = label + '/' + child.name
+            entry = dict(role='isolated-contract-test', source=str(child), producer='test-writer', barrier='test-closure',
+                         source_identity=identity, target_identity=identity, required=True, metadata=meta(child),
+                         target_metadata=meta(child), **{'class': 'authoritative'}, destination='state/' + name,
+                         content=dict(kind='sqlite' if name in plan['databases'] else 'opaque'),
+                         completeness='recursive-final-inventory', descendant_modes=dict(directory=[0o700, 0o755], file=[0o600, 0o644]))
+            if child.name in ('venv', 'closed-original.pyz'):
+                entry.update({'class': 'runtime' if child.name == 'venv' else 'fence-evidence'}, destination=None,
+                             disposition='verified-runtime-package' if child.name == 'venv' else 'retain-source',
+                             runtime_input_sha256='e' * 64, runtime_delivery='SEPARATE_VERIFIED_PACKAGE_REQUIRED')
+            mapping['entries'][name] = entry
+    plan.update(schema='fc-mesh-whole-state-plan-v2', projection=mapping)
+    return plan, path, output
+
+
+def seal_projected(plan, path):
+    plan['projection_sha256'] = transfer.digest(transfer.canonical(plan['projection']))
+    return seal(plan, path)
 
 
 @pytest.fixture
@@ -370,3 +420,309 @@ def test_snapshot_must_preserve_exact_retired_http_history(prepared, change):
     with pytest.raises(ValueError, match='HTTP_HISTORY|HTTP_PENDING'):
         transfer.capture(path, pin, output)
     assert not output.exists()
+
+
+def test_projected_mixed_runtime_capture_independent_apply_and_repeat(prepared, monkeypatch):
+    plan, path, output = projected(prepared)
+    pin = seal_projected(plan, path)
+    assert transfer.preflight(path, pin)['closure'] == 'NOT_ATTESTED'
+    assert not output.exists()
+    capture_pin = transfer.capture(path, pin, output)
+    assert not (output / 'payload/access/venv').exists()
+    assert not (output / 'payload/access/closed-original.pyz').exists()
+    assert (Path(plan['roots']['access']) / 'venv/bin/python').is_symlink()
+    result = target_apply.apply(path, pin, output, capture_pin)
+    assert result['result'] == 'TARGET_APPLIED_INACTIVE'
+    assert result['activation_permitted'] is False
+    target = Path(plan['projection']['target']['root'])
+    assert len(list((target / 'state/journals/http/pending').iterdir())) == 7
+    assert len(json.loads((output / 'capture.json').read_bytes())['databases']) == 4
+    monkeypatch.setattr(transfer, 'capture', lambda *args: pytest.fail('must not recopy'))
+    assert transfer.continue_capture(path, pin, output)['repeated_capture'] is False
+    assert target_apply.apply(path, pin, output, capture_pin) == result
+
+
+@pytest.mark.parametrize('fault', ['new-file', 'missing', 'symlink', 'metadata', 'destination', 'overlap', 'source', 'api'])
+def test_projection_refuses_unclassified_or_changed_layout_before_copy(prepared, fault):
+    plan, path, output = projected(prepared)
+    access = Path(plan['roots']['access'])
+    entry = plan['projection']['entries']['access/access.db']
+    if fault == 'new-file': (access / 'unclassified-writer-state').write_bytes(b'unknown')
+    elif fault == 'missing': (access / 'access.db').unlink()
+    elif fault == 'symlink':
+        (access / 'access.db').rename(access / 'moved')
+        (access / 'access.db').symlink_to(access / 'moved')
+    elif fault == 'metadata': (access / 'access.db').chmod(0o666)
+    elif fault == 'destination': entry['destination'] = 'runtime/access.db'
+    elif fault == 'overlap': entry['destination'] = 'state/access/notices.sqlite'
+    elif fault == 'source': entry['source'] += '-different'
+    elif fault == 'api': plan['projection']['target']['api']['root'] = 'state/incorrect'
+    with pytest.raises(ValueError, match='PROJECTION_'):
+        transfer.capture(path, seal_projected(plan, path), output)
+    assert not output.exists()
+
+
+def test_projection_enumerates_future_journal_records_not_frozen_filenames(prepared):
+    plan, path, output = projected(prepared)
+    journal = Path(plan['roots']['restricted']) / 'transactions'
+    journal.mkdir(mode=0o700)
+    entry = dict(plan['projection']['entries']['journals/http'])
+    entry.update(source=str(journal), destination='state/restricted/transactions',
+                 metadata=dict(kind='directory', uid=0, gid=0, mode=0o700))
+    plan['projection']['entries']['restricted/transactions'] = entry
+    (journal / 'new-renewal-not-known-at-planning').write_bytes(b'UNKNOWN must remain')
+    pin = seal_projected(plan, path)
+    transfer.capture(path, pin, output)
+    assert (output / 'payload/restricted/transactions/new-renewal-not-known-at-planning').read_bytes() == b'UNKNOWN must remain'
+
+
+def test_projected_committed_wal_and_partial_preservation(prepared, monkeypatch):
+    plan, path, output = projected(prepared)
+    database_path = Path(plan['roots']['access']) / 'access.db'
+    database = sqlite3.connect(database_path)
+    try:
+        database.execute('PRAGMA journal_mode=WAL')
+        database.execute("INSERT INTO chat_sequence VALUES ('wal-only', 27509, 1, X'ff')")
+        database.commit()
+        pin = seal_projected(plan, path)
+        capture_pin = transfer.capture(path, pin, output)
+        assert transfer.verify(path, pin, output, capture_pin)['activation_permitted'] is False
+        with sqlite3.connect(output / 'payload/access/access.db') as copied:
+            assert copied.execute("SELECT floor FROM chat_sequence WHERE identity='wal-only'").fetchone() == (27509,)
+        assert not (output / 'payload/access/access.db-wal').exists()
+    finally:
+        database.close()
+
+
+@pytest.mark.parametrize('boundary', ['terminal-save', 'terminal-fsync', 'terminal-read', 'completed-read', 'apply-save', 'apply-repeat'])
+def test_last_io_crossing_deadline_retains_durable_terminal(prepared, monkeypatch, boundary):
+    plan, path, output = projected(prepared)
+    pin = seal_projected(plan, path)
+    if boundary not in ('terminal-save', 'terminal-fsync', 'terminal-read'):
+        capture_pin = transfer.capture(path, pin, output)
+    if boundary == 'apply-repeat':
+        target_apply.apply(path, pin, output, capture_pin)
+    expired = False
+    original_remaining = transfer.Budget.remaining
+    def remaining(budget):
+        if expired:
+            raise ValueError('RETIREMENT_DEADLINE_EXCEEDED')
+        return original_remaining(budget)
+    monkeypatch.setattr(transfer.Budget, 'remaining', remaining)
+    if boundary == 'terminal-fsync':
+        original_fsync = os.fsync
+        def fsync_late(descriptor):
+            nonlocal expired
+            original_fsync(descriptor)
+            if os.readlink('/proc/self/fd/' + str(descriptor)).endswith('/capture.json'):
+                expired = True
+        monkeypatch.setattr(os, 'fsync', fsync_late)
+    elif boundary in ('terminal-save', 'apply-save'):
+        module = target_apply if boundary == 'apply-save' else transfer
+        original_save = module.save
+        def save_late(destination, value):
+            nonlocal expired
+            original_save(destination, value)
+            if destination.name in ('capture.json', 'applied.json'):
+                expired = True
+        monkeypatch.setattr(module, 'save', save_late)
+    else:
+        module = target_apply if boundary == 'apply-repeat' else transfer
+        original_read = module.read
+        def read_late(destination):
+            nonlocal expired
+            raw = original_read(destination)
+            if Path(destination).name in ('capture.json', 'applied.json'):
+                expired = True
+            return raw
+        monkeypatch.setattr(module, 'read', read_late)
+    with pytest.raises(ValueError, match='DEADLINE_EXCEEDED'):
+        if boundary.startswith('apply'):
+            target_apply.apply(path, pin, output, capture_pin)
+        elif boundary == 'completed-read':
+            transfer.continue_capture(path, pin, output)
+        else:
+            transfer.capture(path, pin, output)
+    assert (output / 'capture.json').exists()
+    expired = False
+    monkeypatch.undo()
+    assert transfer.continue_capture(path, pin, output)['repeated_capture'] is False
+
+
+def test_target_read_access_uses_real_service_identity(prepared):
+    plan, path, output = projected(prepared)
+    pin = seal_projected(plan, path)
+    capture_pin = transfer.capture(path, pin, output)
+    import pwd
+    account = pwd.getpwnam('nobody')
+    with pytest.raises(ValueError, match='TARGET_SERVICE_READ_DENIED'):
+        target_apply.readable(output / 'payload/access/access.db', dict(uid=account.pw_uid, gid=account.pw_gid))
+    plan['projection']['target']['machine_id'] = 'f' * 32
+    path = path.with_name('wrong-target-plan.json')
+    with pytest.raises(ValueError, match='TARGET_MACHINE_BINDING'):
+        target_apply.apply(path, seal_projected(plan, path), output, capture_pin)
+
+
+def derived_plan(prepared):
+    plan, path, output = projected(prepared)
+    load = output.parent / 'actual-writable-bind-source'
+    load.mkdir(mode=0o755)
+    os.chown(load, 994, 982)
+    snapshot = load / 'snapshot.json'
+    snapshot.write_text('{"generated_at":"2000-01-01T00:00:00Z","nodes":[]}')
+    snapshot.chmod(0o644)
+    os.chown(snapshot, 994, 982)
+    os.utime(snapshot, ns=(123000000000, 123000000000))
+    plan['roots']['load'] = str(load)
+    plan['projection']['roots']['load'] = dict(source=str(load), metadata=dict(kind='directory', uid=994, gid=982, mode=0o755))
+    proc = Path('/proc') / str(os.getpid())
+    import pwd
+    account = pwd.getpwnam('nobody')
+    entry = dict(role='derived-load-snapshot', source=str(snapshot), producer='source-load', barrier='not-authoritative',
+                 required=True, metadata=dict(kind='file', uid=994, gid=982, mode=0o644),
+                 source_identity=dict(name='source-load', uid=994, gid=982),
+                 target_identity=dict(name=account.pw_name, uid=account.pw_uid, gid=account.pw_gid),
+                 destination=None, disposition='regenerate-after-admission',
+                 freshness='unavailable-until-new-valid-sample', new_producer='target-load',
+                 target_public_destination='derived/load/public/snapshot.json',
+                 binding=dict(source=str(snapshot), destination=str(snapshot), pid=os.getpid(),
+                              start_ticks=(proc / 'stat').read_text().rsplit(')', 1)[1].split()[19],
+                              boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+                              cgroup=(proc / 'cgroup').read_text(), mountinfo_sha256=transfer.digest((proc / 'mountinfo').read_bytes())),
+                 **{'class': 'derived'})
+    plan['projection']['entries']['load/snapshot.json'] = entry
+    return plan, path, output
+
+
+def test_service_owned_derived_snapshot_is_history_not_authority(prepared):
+    plan, path, output = derived_plan(prepared)
+    pin = seal_projected(plan, path)
+    capture_pin = transfer.capture(path, pin, output)
+    assert not (output / 'payload/load/snapshot.json').exists()
+    snapshot = output / 'derived-history/load--snapshot.json'
+    assert snapshot.stat().st_mtime_ns == 123000000000
+    assert snapshot.stat().st_uid == 0
+    Path(plan['projection']['entries']['load/snapshot.json']['source']).write_text('{"new_sample":true}')
+    assert transfer.verify(path, pin, output, capture_pin)['activation_permitted'] is False
+    target_apply.apply(path, pin, output, capture_pin)
+    target = Path(plan['projection']['target']['root'])
+    assert not (target / 'derived/load/public/snapshot.json').exists()
+    config = json.loads((target / 'config/normal-api.json').read_bytes())
+    assert config['derived_exports']['load/snapshot.json']['imported_current_sample'] is False
+
+
+@pytest.mark.parametrize('fault', ['empty-host-destination', 'wrong-source', 'mount', 'uid', 'pid', 'orphan', 'nonroot-authority'])
+def test_exact_export_contract_not_generic_nonroot_exception(prepared, fault):
+    plan, path, output = derived_plan(prepared)
+    entry = plan['projection']['entries']['load/snapshot.json']
+    if fault == 'empty-host-destination':
+        empty = output.parent / 'empty-mountpoint'
+        empty.mkdir()
+        entry['binding']['destination'] = str(empty)
+    elif fault == 'wrong-source': entry['binding']['source'] = str(output)
+    elif fault == 'mount': entry['binding']['mountinfo_sha256'] = '0' * 64
+    elif fault == 'uid': os.chown(entry['source'], 993, 980)
+    elif fault == 'pid': entry['binding']['start_ticks'] = '0'
+    elif fault == 'orphan': (Path(plan['roots']['access']) / 'invented.db-wal').write_bytes(b'unknown')
+    elif fault == 'nonroot-authority':
+        plan['projection']['entries']['access/access.db']['metadata']['uid'] = 994
+    with pytest.raises(ValueError, match='PROJECTION_'):
+        transfer.capture(path, seal_projected(plan, path), output)
+    assert not output.exists()
+
+
+def test_target_partial_is_retained_and_never_activated(prepared, monkeypatch):
+    plan, path, output = projected(prepared)
+    pin = seal_projected(plan, path)
+    capture_pin = transfer.capture(path, pin, output)
+    original = target_apply.save
+    def die_after_intent(destination, value):
+        original(destination, value)
+        if destination.name == 'intent.json':
+            raise RuntimeError('controller lost')
+    monkeypatch.setattr(target_apply, 'save', die_after_intent)
+    with pytest.raises(RuntimeError, match='controller lost'):
+        target_apply.apply(path, pin, output, capture_pin)
+    monkeypatch.setattr(target_apply, 'save', original)
+    with pytest.raises(ValueError, match='PARTIAL_TARGET_RETAINED'):
+        target_apply.apply(path, pin, output, capture_pin)
+    assert (Path(plan['projection']['target']['root']) / 'intent.json').exists()
+
+
+def test_nested_mixed_runtime_configuration_requires_explicit_partition(prepared):
+    plan, path, output = projected(prepared)
+    mixed = Path(plan['roots']['restricted']) / 'renewal'
+    mixed.mkdir(mode=0o700)
+    (mixed / 'launcher.py').write_bytes(b'installed launcher not state')
+    (mixed / 'identity.json').write_bytes(b'{"authority":"preserved"}')
+    parent = dict(plan['projection']['entries']['journals/http'])
+    parent.update(source=str(mixed), destination=None, disposition='partition',
+                  metadata=dict(kind='directory', uid=0, gid=0, mode=0o700), **{'class': 'partition'})
+    plan['projection']['entries']['restricted/renewal'] = parent
+    code = dict(plan['projection']['entries']['access/closed-original.pyz'])
+    code.update(source=str(mixed / 'launcher.py'))
+    plan['projection']['entries']['restricted/renewal/launcher.py'] = code
+    identity = dict(plan['projection']['entries']['exports/current.json'])
+    identity.update(source=str(mixed / 'identity.json'), destination='state/restricted/renewal/identity.json')
+    plan['projection']['entries']['restricted/renewal/identity.json'] = identity
+    pin = seal_projected(plan, path)
+    capture_pin = transfer.capture(path, pin, output)
+    target_apply.apply(path, pin, output, capture_pin)
+    assert not (output / 'payload/restricted/renewal/launcher.py').exists()
+    assert (Path(plan['projection']['target']['root']) / 'state/restricted/renewal/identity.json').is_file()
+    (mixed / 'unclassified-config').write_bytes(b'new')
+    with pytest.raises(ValueError, match='PROJECTION_UNCLASSIFIED:restricted/renewal:unclassified-config'):
+        transfer.state_inventory(plan, transfer.Budget(plan['expires_at']))
+
+
+@pytest.mark.parametrize('point', ['capture-partial', 'capture-terminal', 'target-terminal'])
+def test_sigkill_replacement_preserves_partial_or_reconciles_terminal(prepared, point):
+    import signal
+    plan, path, output = projected(prepared)
+    pin = seal_projected(plan, path)
+    capture_pin = transfer.capture(path, pin, output) if point == 'target-terminal' else None
+    process = os.fork()
+    if process == 0:
+        module = target_apply if point == 'target-terminal' else transfer
+        original_save = module.save
+        selected = {'capture-partial': 'intent.json', 'capture-terminal': 'capture.json', 'target-terminal': 'applied.json'}[point]
+        def terminate(destination, value):
+            original_save(destination, value)
+            if destination.name == selected:
+                os.kill(os.getpid(), signal.SIGKILL)
+        module.save = terminate
+        try:
+            if point == 'target-terminal':
+                target_apply.apply(path, pin, output, capture_pin)
+            else:
+                transfer.capture(path, pin, output)
+        except BaseException:
+            os._exit(98)
+        os._exit(99)
+    _, status = os.waitpid(process, 0)
+    assert os.WIFSIGNALED(status) and os.WTERMSIG(status) == signal.SIGKILL
+    if point == 'capture-partial':
+        with pytest.raises(ValueError, match='PARTIAL_CAPTURE_RETAINED'):
+            transfer.continue_capture(path, pin, output)
+        assert (output / 'intent.json').exists()
+    elif point == 'capture-terminal':
+        assert transfer.continue_capture(path, pin, output)['repeated_capture'] is False
+    else:
+        assert target_apply.apply(path, pin, output, capture_pin)['activation_permitted'] is False
+
+
+def test_observed_production_template_requires_live_bindings_and_separates_runtime():
+    path = Path(transfer.__file__).resolve().parents[1] / 'deploy/friends/restricted/ru-state-projection-v1.json'
+    mapping = json.loads(path.read_bytes())
+    assert len(mapping['entries']) == 244
+    assert mapping['entries']['load/snapshot.json']['source_identity']['uid'] == 994
+    assert mapping['entries']['load/snapshot.json']['target_identity']['uid'] == 993
+    assert mapping['entries']['access/venv']['class'] == 'runtime'
+    assert mapping['entries']['access/chat-sync.py']['class'] == 'fence-evidence'
+    assert mapping['entries']['restricted/renewal-state']['completeness'] == 'recursive-final-inventory'
+    roots = {name: entry['source'] for name, entry in mapping['roots'].items()}
+    databases = {name: [] for name, entry in mapping['entries'].items() if entry.get('content', {}).get('kind') == 'sqlite'}
+    with pytest.raises(ValueError, match='PROJECTION_TARGET_HOST'):
+        projection.validate(mapping, roots, databases)
+    mapping['target']['machine_id'] = 'a' * 32
+    projection.validate(mapping, roots, databases)

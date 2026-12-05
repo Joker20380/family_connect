@@ -21,6 +21,16 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+5December02:03UTC — projected capture/verify/inactive apply executes with252 root-test PASS;
+real preflight covers244 explicit entries/six roots,19,431 inventory entries, all27 tables and
+three related stores. This supersedes the venv/non-root-export component refusal, NOT full closure.
+NEXT remains the selected composition: actual renewal/directory/manual permanent fences + real
+receiver/PAM/PID1/engine proof producers → complete CLOSED → final projected capture/independent
+verify → separate live-fence admission. Complete runtime/config/normal8443/reload before freezing RU.
+[Projection checkpoint](releases/2026-12-05-mesh-state-projection.md) records limits and current RU
+paid-watch UNKNOWN/failed engine prestate. No new grants, extension, HA/support75 expansion,
+published client-version overwrite or OWNER-off. Current source still needs its own CI gates.
+
 5December01:21UTC — runtime0a9070a6 pushed/verified; candidate wire PASS, phase0/Linux pending.
 New actual scheduled-1796433098-891d11034b13b664 is CLEANED/unowned all three, floor27509,
 material through05:12:35UTC via OWNER. HTTP invocation9254432c replaces ae37adec. Preserve19:00UTC
