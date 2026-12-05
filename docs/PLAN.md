@@ -8,8 +8,11 @@ not a new HA/fleet task. Dependencies: existing ChatGPT login, compatible local
 app-server, separate bearer token, owner-held persistent thread and reachable
 phone network. Laptop implementation and safe live qualification are complete;
 LAN Android reachability and owner Tailscale enrollment remain blocked on local
-network/admin/account actions. USB-forwarded Android HTTP passes; MIUI UI input
-requires the owner's security-debugging toggle. Completion gate: real G2 voice request and visible
+network/admin/account actions. USB-forwarded Android HTTP passes; the owner also
+reports success after manual Even entry, then loss on unplugging as expected.
+Do not pursue account-gated MIUI injection: manual entry is the chosen path.
+Laptop browser login and Android Tailscale are opened; await same-account owner
+authentication, private Serve and the actual tailnet URL. Completion gate: real G2 voice request and visible
 reply, then remote test with Android Tailscale connected (VPN-slot conflict must
 be acknowledged). No automatic notification delivery is claimed. Next: owner
 network/login step, then one Custom Agent voice test; do not start a queued HA or

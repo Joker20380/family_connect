@@ -106,7 +106,10 @@ root, shell-permission or other workaround bypasses that restriction here.
 Owner reports that Xiaomi-account gating blocks that option and chooses manual
 entry instead. Even's edit screen is restored; name and USB URL are supplied,
 and the bearer token is displayed only in a local graphical terminal for copying.
-This does not constitute a saved connection or a voice/display acceptance yet.
+The owner subsequently reports that it works after manual entry, then stops when
+USB is unplugged. This is owner-reported USB success, consistent with the temporary
+localhost forwarding; it is not internet acceptance or an independently observed
+voice/display test. No MIUI account or input restriction is bypassed.
 
 No usable pre-existing phone/laptop protected route was found. Installed official
 Tailscale **1.106.4** static amd64 binaries, SHA256 checked against the official
@@ -114,6 +117,12 @@ HTTPS `.sha256`: `b2ed0c7b6109669d690ceef57e9112a0fc24f45c5cafacdc2ae999a91d1050
 Private `even-codex-tailscale.service` uses userspace networking, no root/TUN or
 host routing change. It is active but **Logged out**. Enrollment must be performed
 by the owner, not inferred from installed binaries. No100.x address is invented.
+On the owner's continuation request, the login link is opened in the local browser
+without printing it to captured output, and Tailscale is opened on Android. A local
+graphical terminal runs login followed by private Serve on successful enrollment.
+The latest observed state is still `NeedsLogin`; no phone identity, VPN permission
+or account is chosen automatically. The next step is owner authentication in the
+same tailnet on both devices, followed by reading the actual assigned IP.
 
 ```sh
 sh ~/.local/share/even-codex/tailscale-setup.sh login

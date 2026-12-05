@@ -9,11 +9,15 @@ Both authenticated JSON routes, real model/context across restart, busy status,
 real numbered question/approval and confirmed interruption pass on the laptop.
 LAN-IP self-test passes, but the actual Android→laptop TCP test times out; root
 firewall access is unavailable and Wi-Fi client isolation is not excluded.
-Owner-authorized USB forwarding now passes both HTTP routes from the physical
-Android; MIUI blocks actual UI taps with INJECT_EVENTS pending its security toggle.
+Owner-authorized USB forwarding passes both HTTP routes from physical Android.
+After manual Even entry, the owner reports it works with USB but stops unplugged;
+this confirms the USB dependency, not remote or independently observed G2 acceptance.
+MIUI account-gated UI injection is not bypassed; continue with manual phone input.
 Tailscale1.106.4 userspace service is installed, checksum verified, **logged out**:
 owner login and Android VPN setup remain; official checksum-verified Android
-Tailscale1.106.4 is now installed over USB. No remote or G2 voice/display PASS.
+Tailscale1.106.4 is now installed over USB. Owner login is opened in the laptop
+browser and Tailscale on Android; authentication remains pending, no tailnet IP
+or remote PASS yet. The local login window configures private Serve after login.
 No product version, public artifact/catalog, fleet service or deployment changed.
 [Exact tests, blockers, setup and rollback](releases/2026-12-05-even-codex.md).
 

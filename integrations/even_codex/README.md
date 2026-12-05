@@ -92,8 +92,11 @@ on **the phone** is forwarded to the laptop. Both routes were verified from Andr
 through this mapping. This is a temporary USB exception to the usual “localhost
 means phone” rule, **not** LAN/remote success. Remove with
 `adb reverse --remove tcp:18790`. It does not change the phone's VPN slot.
+If the connection works with USB but stops when unplugged, replace this temporary
+localhost URL with the actual private tailnet URL after the enrollment below.
 MIUI can separately deny UI input with `INJECT_EVENTS`; the owner must explicitly
-enable “USB debugging (Security settings)” to permit ADB taps. Do not bypass it.
+enable “USB debugging (Security settings)” to permit ADB taps, or enter the fields
+manually without that permission. Do not bypass it; this owner chose manual entry.
 
 Bind only loopback and the configured LAN IP, not `0.0.0.0` or a public interface.
 After changing Wi-Fi, update `listen` in private config and restart. Missing LAN
@@ -117,11 +120,18 @@ sh ~/.local/share/even-codex/tailscale-setup.sh expose
 Login in the browser as the owner; do not share the login link. Use the resulting
 `100.x.x.x` in the full HTTP URL. Do not enable Funnel/public exposure. For a DNS
 hostname Even requires HTTPS, so this setup uses the numeric tailnet address.
+In Even's existing Custom agent, change only the URL to
+`http://ACTUAL_TAILSCALE_IP:18790/v1/chat/completions`; keep the same name and token.
+Never paste the placeholder: take the assigned numeric IP from `expose` after login.
 On Android install Tailscale and sign into the same tailnet, then connect it.
 **Android has one VPN slot**: this can disconnect Family Connect's VPN; switching
 back can disconnect Tailscale. No simultaneous-VPN promise is made. Keep LAN for
 the first test without changing the phone VPN. Alternative simultaneous access
 requires separately designed/verified routing, not an unreviewed public relay.
+For remote acceptance, disconnect USB, turn off phone Wi-Fi, leave mobile data and
+Tailscale connected, save the new Even URL, then request the project name and result
+through G2. Keep the laptop awake and its user services running. Laptop-local tests
+do not establish this mobile-data/glasses path.
 
 ## Service, tests and removal
 
