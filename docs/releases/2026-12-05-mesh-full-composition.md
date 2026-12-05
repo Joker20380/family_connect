@@ -1,5 +1,48 @@
 # MESH RU → NL1: executable composition checkpoint, 5 December 2026
 
+## 18:30 actual closure, transfer recovery and rejected direct TLS route
+
+Operation `isolated-native-transfer-20261205-1826` has top plan
+`e8b2977f1bae87a0030ff01d94dffd2f46d0e47c30ce08ea481aa514adcace79` and manifest
+`edd86d8da4a35721ee2078f38b886dfd540a6d8452d6f74e1df0f037b98e9bd0`. All35 closure steps finish
+from real installed runtime observations, held effects, PAM/cgroups and witnessed PID1 jobs.
+The finalizer emits all six http/cohort/RU/NL1/NL2/chat proofs and capture plan
+`efeb82e396164d2c7df0996373f1f41a138b608ba2b86e7d30f56539d0f801f9`. The original controller is
+actually SIGKILLed while accepted effects are held; its independently running closure completes
+after the authorized release. Subsequent controllers are SIGKILLed after durable capture and
+target apply; completed continuation verifies existing results without repeating business effects.
+
+Capture SHA256 is `835c70209ab0926c640b024f692d4570bf34411e375e2ddd48a269615990982a`.
+Delivered independent verification returns `WHOLE_STATE_VERIFIED_INACTIVE`; inactive apply retains
+the required databases, history and UNKNOWN with configuration
+`1435dfbf416820e9e67d9e3554c968b1c310bc2d8c785512bd59b9e14f51fa22`. These are actual isolated
+results, not production acceptance or fabricated CLOSED receipts. Admission stops at
+`ADMISSION_FRESH_INACTIVE_RUNTIME`: all16 units are loaded/inactive, service MainPID is0, but
+timer/path units correctly omit that service-only property. No authority claim/admission or
+successor effect occurs. The original source-bound operation is retained, not patched or replayed.
+Evidence: `mesh-composition-20261205-1334/native-1825-admission-unit-refusal/`, including original
+terminals, SIGKILL receipts, current readiness and the complete private retained archive.
+
+The independent RU-origin compatibility experiment uses the exact deployed nginx1.30.4 and all
+six mapped ELF inputs (capsule SHA256
+`90316b80debee7d659454edd01a426c3816cde13e609805f7554aaaca6253245`). The first preparation image
+lacks a machine identity; the next attempt exposes incomplete synthetic certificate extensions.
+Both refusals are retained. The corrected synthetic certificates pass strict OpenSSL chain,
+purpose and numeric-IP checks; no TLS verifier guard is relaxed (56 regression tests PASS).
+The actual matrix then returns `DIRECT_NGINX_IP_TLS_NOT_QUALIFIED`: correct IP SAN is refused,
+wrong-IP/deceptive-CN and DNS-literal certificates each consume a request, while wrong-IP-only,
+expired and untrusted certificates are refused. Direct nginx numeric upstream-name validation
+therefore cannot qualify this migration route. It was never installed in production. Preserve
+the existing authority/certificates and qualify a separate numeric-IP-verifying transport adapter;
+never disable verification or claim that this negative result accepts existing-identity rollout.
+Signed existing-identity traffic and current-load acceptance remain pending independently.
+
+Compatibility evidence is under `task-c-ru-compat-20261205-1726/native-matrix-{1820,1822,1827}`;
+only public source/tests are committed, not capsules, generated keys or private responses.
+Fresh production18:25 confirms the same real COMMITTED/CLEANED/unowned renewal27515 and21:27:51UTC
+credentials. RU paid-watch is auto-restarting with6284 restarts; causeUNKNOWN is retained.
+The19:00UTC OWNER ending and the unapproved23:00 proposal are unchanged.
+
 ## 18:21 common-operation preflight and retained partial closure
 
 Checkpoint `df61682d11cecc81cd4c72457e8f54b9217e103f` is pushed and remote-verified. All three

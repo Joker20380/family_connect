@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+5December18:30UTC — the1825 isolated operation now produces all six real closure proofs, completes
+capture/delivered independent verify/inactive apply, and recovers after actual controller SIGKILL
+at closure, capture and apply without replay. Admission remains refused: its inactive-unit guard
+incorrectly requires MainPID on systemd timer/path units, although all16 delivered units are truly
+inactive. No successor permit or writer activation occurs; exact receipts and the stopped stand
+are retained. A narrowly typed admission check is being qualified for the next fresh operation.
+Separately, the exact deployed RU nginx/ELF TLS matrix rejects the proposed direct IP-SAN upstream
+design: valid IP SAN is refused while deceptive CN/DNS-literal alternatives are accepted. This
+candidate route was never installed. A properly IP-verifying adapter is needed; production TLS
+verification must not be disabled. Production18:25 still has the same real27515 renewal and21:27:51
+credentials; RU paid-watch6284/auto-restart remains UNKNOWN. OWNER19:00 ending is unchanged.
+
 5December18:21UTC — checkpointdf61682d is pushed and remote-SHA verified; all three2742450c
 workflows finish SUCCESS without cancellation. The1757 full-operation attempt really fences the
 finite cohort, installed senders, HTTP/static15 and receiver/mailbox admissions, but stops before

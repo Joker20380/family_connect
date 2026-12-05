@@ -21,6 +21,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+5December18:30UTC — full real closure through delivered verify/inactive apply now passes on1825,
+including actual SIGKILL/replacement recovery. Finish the typed timer/path inactive-admission
+correction, then one fresh complete operation through successor activation and real cycles.
+Do not replay1825 or weaken service-PID/fence checks. For RU-origin126/desktop continuity, the
+exact nginx IP-SAN matrix rejects direct upstream verification; qualify an explicit IP-verifying
+adapter without disabling verification or changing identities. These are engineering blockers,
+not permission to close production or extend OWNER beyond19:00UTC.
+
 5December18:25UTC — continue the SAME full-operation acceptance on the freshly prepared1825
 stand after the typed operation/source-graph and component-input preflights. Do not replay1757's
 partial fences or1806's source-ownership refusal. All actual late effects, full proofs, capture,
