@@ -1,5 +1,39 @@
 # MESH RU → NL1: executable composition checkpoint, 5 December 2026
 
+## 17:08 fixture source checkpoint — native operation not yet accepted
+
+Four disposable-only executables are now retained in source: `mesh_transfer_native.py` stages the
+exact installed runtime and real namespace/systemd/SSH/PAM/engine substrate; `mesh_transfer_chain.py`
+builds the common operation and real mapped state; `mesh_transfer_retirement.py` produces scoped
+observations and late native effects; `mesh_transfer_faults.py` injects controller SIGKILL only after
+real durable boundaries. The fault driver is create-only and does not synthesize closure receipts.
+No executable fixture is permission to replay a retained attempt or to modify production.
+
+The ordering checkpoint pins chain source
+`18bdf97f9e02cbff340968f1d37e389503cfe57a1bf8bf3d85485cadd5b0fb99` and retirement source
+`ef99f10b84a1167f18419582bfd3e1be862386a4790a86bac54fc949cb1f6820`. Its immutable producer contract
+precedes the common600-second budget and actual paid sender. Three real PID1 witnesses start before
+that sender; a successful terminal, three native ACKs, complete PAM drain and independent cache/
+engine observations precede the strictly newer manual snapshots. The later build consumes the
+same witnesses and never starts that sender again. Actual payload/receipt hashes are pinned in the
+child plans and operation steps. Historical non-cohort peers remain in the expected engine union.
+
+The completed invalid-input mailbox probe is never repeated. Before starting held work, a new
+bounded read-only census waits for logind's naturally delayed teardown; the existing A preflight
+guard remains unchanged. This wait is outside transfer authority and does not extend an old deadline.
+
+Default-discovery entrypoints retain44 retirement-fixture and19 chain checks. The combined root
+SSH/fixture run has113 PASS in2.98s (`A-paid-ordering-20261205T170316Z.log`); default fixture discovery
+has44 PASS in0.61s (`A-default-discovery-20261205T170636Z.log`); the chain selection has19 PASS in0.32s
+(`B-fresh-ordering-final-20261205T170425Z.log`). These are component checks. The fault driver has
+syntax/CLI checks but still requires the actual native operation. Fresh1658 uses the same bounded
+image/resources after capacity preflight; the stopped1622 state and deadline refusal remain intact.
+
+All three exact-source1d132247 gates finish SUCCESS: Linux47542804239, phase047542804243 and
+wire47542804359. Documentation-only successor `1d5d74e81f9a82e65cce143e6097463599ddd349` is pushed and
+remote-verified without rerunning unchanged source checks. The new fixture inputs require their
+own applicable CI and, independently, the requested complete native rehearsal.
+
 ## 17:00 retained native refusal — no production change
 
 The1622 holder starts at16:30:13UTC and reaches its existing20-minute limit at16:50:14:

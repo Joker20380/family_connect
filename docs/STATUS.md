@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+5December17:08UTC — the disposable full-operation fixture is now a source checkpoint, not an
+acceptance result. It stages real installed senders/receivers/engines, pins a common operation before
+the paid cycle, starts PID1 witnesses first, requires its three actual acknowledgements and drains
+PAM before creating newer manual requests. The original non-cohort peer is preserved.44 retirement
+fixture and19 chain regressions are discoverable by normal pytest; root SSH+fixture selection has
+113 PASS. A create-only fault driver is prepared for actual controller death after durable boundaries.
+Fresh1658 substrate, real PAM, business/native preflight and inactive input preparation are running;
+no full closure is claimed. All1d132247 workflows now finish SUCCESS, attempt1, without cancellation.
+
 5December17:00UTC — the1622 isolated preparation is retained and stopped, not replayed. Its
 20-minute held-input limit expired at16:50:14 before any common operation, late payload, CLOSE
 or admission. Actual installed paid-watch correctly retains the original non-cohort probe;

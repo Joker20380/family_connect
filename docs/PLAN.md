@@ -21,6 +21,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+5December17:08UTC — run the now source-bound1658 chain, including the read-only PID1 namespace
+probe before CLOSE, actual late engine/mailbox effects, controller replacement at capture/apply/
+admission and the successor's real cycles.44+19 fixture tests and the prior CI are preparation,
+not the completion gate. Do not rerun or extend the stopped1622 preparation.
+
 5December17:00UTC — continue the SAME integration on a fresh isolated stand only after correcting
 the real paid-sender ordering. The1622 held-input deadline is terminal: do not recreate its sessions,
 extend its authority or replay chat/registration. Preserve the non-cohort probe instead of expecting
