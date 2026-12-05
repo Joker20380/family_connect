@@ -21,6 +21,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+5December14:56UTC — integrate the separate successor receiver cohort and derived-load publisher
+into the SAME full operation. Do not reopen old receiver gates for new publishers. Keep actual
+maintenance1f1d2c8e, snapshot6dd51ead and normal HTTP8dc28681 archives separate; the native preflight
+now passes on both isolated NL nodes. Complete late real effects, full proofs, transfer/admission,
+mapped API and automatic cycles; component tests and UID load reads do not close this gate.
+Fresh production27514/18:44:22 credentials and CLEANED scheduled-1796481743-8d184ef3eda3def7 are
+OWNER-assisted. No extension of the19:00UTC OWNER window is implied.
+
 5December14:32UTC — finite-cohort fencing and an observation-based proof producer join the
 composer/admission source checkpoint. Continue their native integration rather than another
 standalone helper campaign: fix the retained synthetic-business diagnostics precondition, connect

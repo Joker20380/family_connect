@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+5December14:56UTC — fresh production readback finds a new real renewal,
+scheduled-1796481743-8d184ef3eda3def7: COMMITTED, verified CLEANED archives and no owner on
+RU/NL1/NL2; floor27514, leaf/CRL through18:44:22UTC. This is still OWNER-assisted, not autonomy.
+The isolated target now has separately pinned actual maintenance and HTTP archives; both NL
+native read-only preflights pass without issuance. New disjoint successor receiver admissions
+and a fresh-load publisher have component tests; actual UID993:GID980 reads all three isolated
+load endpoints, but no current load is published before admission. Full chain integration
+continues; no production closure/admission or client rollout. The19:00UTC OWNER ending is unchanged.
+
 5December14:32UTC — composer/admission checkpointd80c2f4452275349d0577ccbaa46ed82439e3d67 is
 pushed and remote-verified (37 focused root PASS). Finite renewal/directory admissions and the
 native closure-proof producer now have a separate50-test component checkpoint; integration remains

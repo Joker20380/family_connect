@@ -56,8 +56,11 @@ pass. The exact test command, image ID and four source hashes are retained in
 `B-checkpoint-37-tests.log` at the private evidence locator below.
 
 Checkpoint `d80c2f4452275349d0577ccbaa46ed82439e3d67` is pushed and its remote branch SHA
-verified. Its wire47530315909 is SUCCESS; Linux47530315855 and phase047530315869 were
-IN_PROGRESS at14:27UTC, not cancelled or substituted.
+verified. Its wire47530315909 and phase047530315869 finish SUCCESS; Linux47530315855 is
+CANCELLED after the subsequent source push, not PASS or manually rerun to hide a failure.
+The next checkpointcd6cf2c55950f8ef84085cfbfd892d4f44ab74fc is pushed and remote-verified;
+its Linux47531097038 and wire47531096985 are SUCCESS, phase047531096971 remains IN_PROGRESS
+at14:55UTC. No unchanged workflow was manually restarted.
 
 ## Permanent admissions and proof producer component
 
@@ -88,6 +91,40 @@ installed receiver bytes are untouched. The failed stand remains retained. A sec
 business-preparation refusal, `snapshots.support` NOT NULL, is retained rather than
 replaying completed issuance/migrations. At14:26UTC fresh three-node production reads
 still show the same CLEANED operation, no owner, floor27513 and16:12:38 expiry.
+
+## Separate successor receivers and derived load
+
+`scripts/mesh_successor_receiver.py --plan PATH --plan-sha256 SHA prepare|observe|activate`
+creates a disjoint receiver cohort. Activation additionally requires the exact runtime plan,
+separate admission, canonical successor claim and inactive target-apply snapshot. Its native
+register/mailbox dispatchers preserve the old permanent fences instead of reopening the old
+keys or canonical paths.19 focused root tests PASS in1.00s, including actual native-child
+effects, changed permit/dependency/key refusals and retained UNKNOWN/no replay. Exact hashes
+and command are in `A-successor-checkpoint-20261205T145400Z.log`. This is not a full native
+multihost transport or composed closure result.
+
+`scripts/mesh_successor_load.py --config PATH --config-sha256 SHA --output PATH sample|status`
+uses three explicit pinned read-only SSH bindings under targetfc-load993:980. Each source's
+physical role and original timestamp are checked; stale, incomplete or malformed observations
+produce UNAVAILABLE, never a historical capture relabelled as fresh. Capacity-unknown stays
+unknown. The output is separate derived state, not immutable authoritative capture.27 focused
+tests PASS in0.39s (`load-component-1.log`); an actual UID993:GID980 read-only preflight reaches
+all three isolated endpoints (`load-native-uid-readonly.log`). It does not publish before
+admission; the API load result remains unavailable until its first valid admitted sample.
+
+Native integration caught an archive-role mismatch: the installed maintenance node requires
+`api.pyz` SHA1f1d2c8e56119c58a44fd3edf7cedf167f6761b7c81a6023e8b600a6049720e4,
+not normal HTTP8dc28681. The installed read-only snapshot is separately pinned at
+6dd51ead36a977abd4e6afee978d81df229ac767a6315bc4b2347328bde60c84. The create-only isolated
+correction retains prior configs, keys and refusal evidence; it does not rewrite either archive,
+rerun business initialization or issue credentials. Both actual native read-only participant
+preflights pass (`chain-1436-bind-native.log`, `chain-1436-preflight-native.log`).
+
+At14:55:53UTC the fresh production readback establishes a new actual renewal,
+scheduled-1796481743-8d184ef3eda3def7, COMMITTED/CLEANED/unowned on all three nodes, floor27514
+and leaf/CRL through18:44:22UTC. Evidence is `readback-1458/` (directory name is only a locator;
+the actual timestamps are inside its readbacks). This remains OWNER-assisted. No production
+grant, route, writer or window was changed by these read-only checks.
 
 ## Evidence and retained boundaries
 
