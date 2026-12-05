@@ -27,6 +27,7 @@ RESTRICTED = Path('/opt/apps/family_connect/friends-restricted')
 API_SHA256 = '8dc28681029ec74b574c91fbc5cec31b13d82aa9817391ded108cdf5844663fe'
 PYTHON_SHA256 = '52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41'
 BUSINESS_PYTHON = ACCESS / 'venv/bin/python'
+PAID_TERMINAL_SOURCE = REPO / 'tests/fixtures/mesh_transfer_paid_terminal.py'
 CONFIG_RESUME_ABSENT = (
     'late-inputs-intent.json', 'late-inputs-terminal.json', 'retirement/late-inputs.json',
     'retirement/build-intent.json', 'retirement/build.json', 'retirement/chat-sender-unknown.json',
@@ -1089,6 +1090,7 @@ def late_input_contract(root, retirement, prepared):
         policy_baseline=pin(root / 'noncohort-baseline.json'),
         source_chat_attempt=pin(root / 'retirement/chat-sender-staged.json'),
         source_paid=dict(producer=pin(Path(retirement.__file__).resolve()),
+                         terminal_verifier=pin(PAID_TERMINAL_SOURCE),
                          receipt_path=str(root / 'retirement/paid-sender-staged.json'),
                          result='SOURCE_PAID_CYCLE_APPLIED_NOT_CLOSURE'),
         outputs=dict(intent=str(root / 'late-inputs-intent.json'), terminal=str(root / 'late-inputs-terminal.json'),
@@ -1104,6 +1106,7 @@ def paid_late_context(root, retirement, prepared):
     manifest = json.loads(read(root / 'manifest.json'))
     require(common['manifest_sha256'] == sha(root / 'manifest.json') and
             manifest['late_inputs_contract'] == pin(root / 'late-inputs-contract.json') and
+            manifest['paid_terminal_verifier'] == contract['source_paid']['terminal_verifier'] and
             manifest['source_sha256'] == sha(__file__), 'FIXTURE_LATE_COMMON_BINDING')
     budget = Budget(common['expires_at'])
     budget.remaining()
@@ -1111,6 +1114,7 @@ def paid_late_context(root, retirement, prepared):
     paid = json.loads(read(receipt['path']))
     native = fixture('mesh_transfer_native')
     require(paid['result'] == contract['source_paid']['result'] and paid['source_sha256'] == sha(retirement.__file__) and
+            paid['terminal_verifier'] == contract['source_paid']['terminal_verifier'] and
             all(paid[name] == common[name] for name in ('operation', 'manifest_sha256', 'expires_at')) and
             paid['acknowledgements'] == {value[0]: 'applied' for value in native.NODES.values()} and
             set(paid['node_states']) == set(native.NODES) and paid['source_invocation'], 'FIXTURE_PAID_STAGE_BINDING')
@@ -1307,7 +1311,8 @@ def project(root, gate, *, readonly=False):
 
 
 def step_files(source):
-    files = {str(Path('/usr/bin/python3.14')): PYTHON_SHA256, str(source): sha(source)}
+    files = {str(Path('/usr/bin/python3.14')): PYTHON_SHA256, str(source): sha(source),
+             str(PAID_TERMINAL_SOURCE): sha(PAID_TERMINAL_SOURCE)}
     for path in sorted((REPO / 'scripts').glob('mesh_*.py')):
         files[str(path)] = sha(path)
     files[str(REPO / 'control/capture_receiver.py')] = sha(REPO / 'control/capture_receiver.py')
@@ -1529,6 +1534,8 @@ def build(root, operation_id, engine_reference, *, resume=False, config_resume=N
     for path, checksum in runtime_inputs.items():
         require(sha(path) == checksum, 'FIXTURE_OPERATIONAL_IMPORT_CHANGED:' + path)
     retirement = fixture('mesh_transfer_retirement')
+    paid_terminal = pin(PAID_TERMINAL_SOURCE)
+    inputs[paid_terminal['path']] = paid_terminal['sha256']
     closure_paths = [str(retirement.static.BASE / name) for name in
                      retirement.static.SOURCES | retirement.static.ALTERNATE_SOURCES]
     expected_extra = [str(retirement.SERIALIZER), str(retirement.SERIALIZED_PROBE),
@@ -1662,6 +1669,7 @@ def build(root, operation_id, engine_reference, *, resume=False, config_resume=N
     manifest = dict(prepared=pin(root / 'prepared.json'), configured=pin(root / 'configured.json'),
                     native_runtime=pin(root / 'native-runtime.json'), staged=pin(root / 'staged-inputs.json'),
                     normal_config=runtime_config, projection_sha256=projection_pin,
+                    paid_terminal_verifier=paid_terminal,
                     late_inputs_contract=producer_contract, engine_reference=pin(engine_reference),
                     historical_load=dict(**pin(historical), metadata=metadata(historical), disposition='RETAIN_SOURCE_NOT_CURRENT'),
                     prepared_inputs=dict(inputs), operational_imports=runtime_inputs, closure_pin_audit=pin_audit,
@@ -1672,8 +1680,11 @@ def build(root, operation_id, engine_reference, *, resume=False, config_resume=N
     write(root / 'manifest.json', manifest)
     expires = int(time.time()) + 600
     write(root / 'build-intent.json', dict(operation=operation_id, manifest_sha256=manifest_sha256, expires_at=expires))
+    require(pin(PAID_TERMINAL_SOURCE) == paid_terminal ==
+            load(producer_contract['path'])['source_paid']['terminal_verifier'], 'FIXTURE_PAID_TERMINAL_SOURCE_CHANGED')
     paid_attempt = retirement.stage_paid_sender(retirement_root, operation_id, manifest_sha256, expires)
     require(paid_attempt['result'] == 'SOURCE_PAID_CYCLE_APPLIED_NOT_CLOSURE' and
+            paid_attempt['terminal_verifier'] == paid_terminal and
             paid_attempt['receipt'] == pin(retirement_root / 'paid-sender-staged.json'), 'FIXTURE_SOURCE_PAID_STAGE_RECEIPT')
     transfer.Budget(expires).remaining()
     command([BUSINESS_PYTHON, '-I', '-B', Path(__file__), 'late-inputs', '--root', root],
@@ -2170,6 +2181,11 @@ def test_manifest_precedes_paid_witnesses_and_actual_payload_is_pinned():
     assert manifest < deadline < common < paid < manual < closure
     definition = next(text for text in statements if text.startswith('manifest ='))
     assert 'late_inputs_contract=producer_contract' in definition and 'late_inputs=pin(' not in definition
+    assert 'paid_terminal_verifier=paid_terminal' in definition
+    verifier = next(index for index, text in enumerate(statements) if text.startswith('paid_terminal ='))
+    audit = next(index for index, text in enumerate(statements) if text.startswith('pin_audit ='))
+    assert verifier < audit < manifest
+    assert "inputs[paid_terminal['path']] = paid_terminal['sha256']" in ast.unparse(function)
     bindings = next(text for text in statements if text.startswith('late_bindings ='))
     assert all(name in bindings for name in ('build-intent.json', 'late-inputs-intent.json', 'late-inputs-terminal.json',
                                            'late-inputs.json', 'paid-sender-staged.json'))
@@ -2223,15 +2239,21 @@ def test_paid_late_contract_binds_exact_identity_sources_and_deadline(tmp_path, 
     for name in ('business.json', 'late-baseline.json', 'noncohort-baseline.json', 'retirement/chat-sender-staged.json'):
         write(tmp_path / name, {'device': 'device'} if name == 'business.json' else {})
     producer = write(tmp_path / 'retirement.py', b'paid producer generation')
+    terminal_source = tmp_path / 'paid-terminal.py'
+    terminal_binding = write(terminal_source, b'exact terminal verifier generation')
+    monkeypatch.setitem(globals(), 'PAID_TERMINAL_SOURCE', terminal_source)
     archive = write(tmp_path / 'archive.pyz', b'accepted test archive')
     retirement = SimpleNamespace(__file__=producer['path'])
     prepared = dict(archive=archive)
     contract = late_input_contract(tmp_path, retirement, prepared)
+    assert contract['source_paid']['terminal_verifier'] == terminal_binding
     binding = write(tmp_path / 'late-inputs-contract.json', contract)
-    manifest = write(tmp_path / 'manifest.json', dict(late_inputs_contract=binding, source_sha256=sha(__file__)))
+    manifest = write(tmp_path / 'manifest.json', dict(late_inputs_contract=binding, source_sha256=sha(__file__),
+                                                    paid_terminal_verifier=terminal_binding))
     common = dict(operation='same-operation', manifest_sha256=manifest['sha256'], expires_at=int(time.time()) + 60)
     write(tmp_path / 'build-intent.json', common)
     paid = dict(common, result='SOURCE_PAID_CYCLE_APPLIED_NOT_CLOSURE', source_sha256=producer['sha256'],
+                terminal_verifier=terminal_binding,
                 acknowledgements={'gateway-ru': 'applied'}, node_states={'RU': {}}, source_invocation='once-only')
     retirement.staged_paid_read = lambda *args, **kwargs: copy.deepcopy(paid)
     receipt = write(tmp_path / 'retirement/paid-sender-staged.json', paid)
@@ -2240,6 +2262,15 @@ def test_paid_late_contract_binds_exact_identity_sources_and_deadline(tmp_path, 
     observed_contract, observed_common, _, observed_receipt, budget = paid_late_context(tmp_path, retirement, prepared)
     assert observed_contract == contract and observed_common == common and observed_receipt == receipt
     assert budget.expires_at == common['expires_at']
+    terminal_source.write_bytes(b'different verifier generation')
+    with pytest.raises(ValueError, match='FIXTURE_LATE_PRODUCER_CONTRACT_CHANGED'):
+        paid_late_context(tmp_path, retirement, prepared)
+    terminal_source.write_bytes(b'exact terminal verifier generation')
+    paid['terminal_verifier'] = dict(terminal_binding, sha256='f' * 64)
+    Path(receipt['path']).write_bytes(canonical(paid))
+    with pytest.raises(ValueError, match='FIXTURE_PAID_STAGE_BINDING'):
+        paid_late_context(tmp_path, retirement, prepared)
+    paid['terminal_verifier'] = terminal_binding
     paid['expires_at'] += 1
     Path(receipt['path']).write_bytes(canonical(paid))
     with pytest.raises(ValueError, match='FIXTURE_PAID_STAGE_BINDING'):
@@ -2249,6 +2280,27 @@ def test_paid_late_contract_binds_exact_identity_sources_and_deadline(tmp_path, 
         database.execute('UPDATE devices SET wg=?', ('changed',))
     with pytest.raises(ValueError, match='FIXTURE_LATE_PRODUCER_CONTRACT_CHANGED'):
         paid_late_context(tmp_path, retirement, prepared)
+
+
+def test_paid_terminal_dependency_has_explicit_component_pin(tmp_path, monkeypatch):
+    import pytest
+    (tmp_path / 'scripts').mkdir()
+    (tmp_path / 'control').mkdir()
+    write(tmp_path / 'control/capture_receiver.py', b'exact receiver')
+    source = tmp_path / 'component.py'
+    write(source, b'exact component')
+    terminal = tmp_path / 'paid-terminal.py'
+    binding = write(terminal, b'exact terminal verifier')
+    unrelated = tmp_path / 'other-terminal.py'
+    write(unrelated, b'not a declared dependency')
+    monkeypatch.setitem(globals(), 'REPO', tmp_path)
+    monkeypatch.setitem(globals(), 'PAID_TERMINAL_SOURCE', terminal)
+    component = step(dict(path='immutable-plan', sha256='a' * 64), source, ['run'], ['status'], 'READY')
+    assert component['files'][binding['path']] == binding['sha256']
+    assert str(unrelated) not in component['files']
+    terminal.unlink()
+    with pytest.raises(FileNotFoundError):
+        step_files(source)
 
 
 def test_preparation_quiet_waits_past_user_manager_teardown_readonly(monkeypatch):

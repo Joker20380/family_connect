@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+5December17:31UTC — a collected one-shot systemd unit is no longer mistaken for an unknown
+sender result when retained live process evidence and the exact trusted PID1 journal prove its
+terminal outcome. The1658 original UNKNOWN stays unchanged; a separate read-only observation
+verifies its three acknowledgements and drain, without permitting continuation or admission.
+The next1717 operation passes this boundary but refuses an already accepted mailbox process
+whose SSH parent exited: the same receiver remains in its PAM scope with PPID1. Generic process
+and authentication guards are not weakened. Both stands are retained/stopped, not replayed;
+the next missing mechanism is live session enrollment before parent loss. No full closure,
+capture/apply/admission or production mutation occurred. Fresh17:26 production still has27514,
+credentials through18:44:22UTC and the same verified COMMITTED/CLEANED/unowned real renewal.
+NL1's existing inactive runtime/TLS bytes are freshly checked, but normal8443/API units remain
+absent. OWNER remains required and its19:00UTC end is unchanged. Full native rehearsal remains NEXT.
+
 5December17:08UTC — the disposable full-operation fixture is now a source checkpoint, not an
 acceptance result. It stages real installed senders/receivers/engines, pins a common operation before
 the paid cycle, starts PID1 witnesses first, requires its three actual acknowledgements and drains

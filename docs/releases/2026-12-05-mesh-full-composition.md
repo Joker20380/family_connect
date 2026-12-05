@@ -1,5 +1,62 @@
 # MESH RU → NL1: executable composition checkpoint, 5 December 2026
 
+## 17:31 collected-unit terminal and retained orphan refusal
+
+Checkpoint `f157eb03d8fda4135e19ec796983365d13b2f3c3` is pushed and remote-verified. Its
+wire47546048824 succeeds; Linux47546048797 and phase047546048816 are still running at17:26,
+not cancelled or treated as successful. The previously accepted capture implementation is unchanged.
+
+The real1658 operation `isolated-native-transfer-20261205-1708`, manifest
+`3b78addd7cad8d2a82d0d28dffb1e45d9be360a942313df5df0e063059aa755e`, has actual paid sender
+invocation `6587283cfbd146feb26bacd0c9c9d03a`: retained live PID/start/runtime observations,
+three native acknowledgements and the matching trusted PID1 start/deactivate/finished job3965.
+Systemd subsequently collects the inactive one-shot unit and clears its reported InvocationID.
+The earlier observer correctly retained UNKNOWN rather than guessing success from the empty unit.
+
+`mesh_transfer_paid_terminal.py observe` now independently verifies that exact bounded journal,
+retained live identity, installed runtime, drained source/PAM work, unchanged engine/allocator
+baseline and live job witnesses. Its actual17:15:31 read-only result is
+`SOURCE_PAID_TERMINAL_VERIFIED_NOT_CLOSURE`, with activation and continuation both forbidden.
+The original UNKNOWN, deadline and candidate sources remain unchanged. The separate receipt is
+`native-1658-paid-refusal/reconciliation.private.json`, SHA256
+`d13ba92d647076b65521d00cff90c0ef4a65a751efb353b4d4ed6c933b3910f2`.
+The stopped stand's retained operation archive has SHA256
+`fdb04298543f0e1c67f71b12a54a7dbc238c74fe4c65ce3649198c25c5059e37`.
+
+Future source preparation pins this verifier in its immutable producer contract, actual receipt
+and every component step. Completed-source reads require the same journal identity; no source
+invocation is replayed.46 retirement plus22 terminal root checks pass in0.69s, and20 chain checks
+pass in0.33s. A final same-budget check after the observer's own last source read adds two focused
+expiry regressions (24 terminal tests pass). The exact staged46+24+20 selection then passes all90
+root tests in1.09s using the real SSH key generator. The first test image lacked that binary
+(89 PASS/1 environmental failure), and the native image lacked pytest; both unsuccessful harness
+attempts remain recorded. `GC-staged-root-complete-20261205T1735Z.log` identifies the actual image
+and binary. These component tests do not attest full closure.
+
+Fresh1717 operation `isolated-native-transfer-20261205-1718`, manifest
+`d7275c2149fd66a2f171585ef5ae5107ce4dd5f07140d8c47af25e138958f172`, passes the actual collected-unit
+boundary and creates its single newer manual requests. Before installing receiver entry fences,
+it refuses `LEGACY_PROCESS_BINDING_CHANGED`: authenticated mailbox receiver1930 in sessionc21
+keeps its boot/start/executable/argv/UID/cgroup identity, but its parent changes1929→1 when the
+source SSH client times out. Refreshing that PID or removing the PPID guard would not establish
+the required authenticated lifetime. A separately implemented pre-parent-loss enrollment is needed.
+There is no full operation plan, capture, target or admission. The expired requests are not renewed.
+The stand is stopped and retained; `native-1717-orphan-refusal/` contains the exact observations,
+source receipt, real engine readback, journal and archive with SHA256
+`b66053678e119674de989e542baa1e456e989d5fa629d171745952b042b12480`.
+
+Fresh17:26:56 production readbacks in `readback-1727/` still verify
+`scheduled-1796481743-8d184ef3eda3def7`, COMMITTED/CLEANED/unowned on all three nodes,
+floor27514 and leaf/CRL expiry18:44:22UTC. RU remains the authoritative side; OWNER assistance
+continues. No production CLOSE, capture, verify, apply, admission or client rollout has occurred.
+The original18:59:30/18:59:59/19:00UTC stop/cleanup schedule is unchanged.
+
+The17:17:11 bounded NL1 readback separately verifies the existing18-file inactive native package,
+HTTP8dc and TLS material/pins; the public certificate expires10December05:35:56UTC. Normal API
+units and8443 listener remain absent. The generic venv inventory cap is not a complete operational
+import closure. Concrete target staging, effective UID/namespace probes and legacy126/desktop
+RU-origin continuity are still pre-CLOSE gates, not inferred from these reused bytes.
+
 ## 17:08 fixture source checkpoint — native operation not yet accepted
 
 Four disposable-only executables are now retained in source: `mesh_transfer_native.py` stages the

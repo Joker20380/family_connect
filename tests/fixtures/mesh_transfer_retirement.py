@@ -14,6 +14,7 @@ import stat
 import subprocess
 import sys
 import time
+from types import SimpleNamespace
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
@@ -21,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
 
 import mesh_transfer_native as native
+import mesh_transfer_paid_terminal as paid_terminal
 from control.capture_gate import Gate, initialize
 from control import capture_mailbox
 from scripts import mesh_closure_proof as closure
@@ -816,6 +818,27 @@ def paid_acknowledgements(state, budget):
     return dict(acknowledgements=expected, journal=records[0])
 
 
+def paid_terminal_read(intent, observations, budget):
+    assert intent['terminal_verifier'] == pin(paid_terminal.__file__), 'PAID_TERMINAL_VERIFIER_CHANGED'
+    http.read(paid_terminal.__file__)
+    return paid_terminal.read_terminal(SimpleNamespace(http=http, receiver=receiver,
+        sender=sender, file_pin=file_pin), intent, observations, budget)
+
+
+def paid_terminal_state(current, invocation):
+    outcome = current['outcome']
+    if current['unit']['ActiveState'] != 'inactive' or current['unit']['MainPID'] != '0' or \
+            current['group']['populated'] or current['group']['processes']:
+        return False
+    if any(outcome[name] != value for name, value in
+           dict(Result='success', ExecMainStatus='0', NRestarts='0').items()):
+        return False
+    if current['unit']['InvocationID'] == '':
+        return outcome['ExecMainPID'] == '0' and outcome['ExecMainCode'] == '0'
+    return current['unit']['InvocationID'] == invocation and outcome['ExecMainCode'] == '1' and \
+        outcome['ExecMainPID'].isdecimal() and int(outcome['ExecMainPID']) > 0
+
+
 def paid_sessions_drained(current, baseline):
     if current is None or set(current) != set(baseline):
         return False
@@ -886,7 +909,7 @@ def stage_paid_sender(root, operation, manifest_sha256, expires_at):
     context = dict(operation=operation, manifest_sha256=manifest_sha256, expires_at=expires_at,
         source_sha256=sha(__file__), readiness=pin(root/'readiness.json'))
     save(root/'paid-sender-intent.json', dict(context, before=before, baseline=baseline, pam_baseline=pam_baseline, node_before=node_before,
-        chat=chat, started_at=time.time(), stage_expires_at=budget.expires_at))
+        chat=chat, terminal_verifier=pin(paid_terminal.__file__), started_at=time.time(), stage_expires_at=budget.expires_at))
     witnesses, continuity, observations = {}, [], []
     observation_bytes = 0
     try:
@@ -924,12 +947,12 @@ def stage_paid_sender(root, operation, manifest_sha256, expires_at):
             assert observation_bytes <= 768*1024, 'PAID_OBSERVATION_BYTES_BOUND'
             assert len(observations) <= 1200, 'PAID_OBSERVATION_BOUND'
             if invocation and current['unit']['ActiveState'] in ('inactive', 'failed') and not current['group']['populated'] and not current['group']['processes']:
-                assert all(current['outcome'][key] == value for key, value in
-                    dict(Result='success', ExecMainCode='1', ExecMainStatus='0', NRestarts='0').items()), 'PAID_SOURCE_CYCLE_NOT_SUCCESSFUL'
+                assert paid_terminal_state(current, invocation), 'PAID_SOURCE_CYCLE_NOT_SUCCESSFUL'
                 if paid_sessions_drained(sessions, baseline) and paid_pam_drained(pam, pam_baseline):
                     break
             time.sleep(min(.05, budget.remaining()))
-        acknowledgements = paid_acknowledgements(current, budget)
+        terminal = paid_terminal_read(read(root/'paid-sender-intent.json'), observations, budget)
+        assert terminal['invocation'] == invocation, 'PAID_TERMINAL_INVOCATION_CHANGED'
         node_after = paid_node_observations(readiness, budget)
         assert all(all(node_after[role][key] == node_before[role][key] for key in
             ('engines', 'allocator', 'allocator_identity')) for role in native.NODES), 'PAID_PREMANUAL_ENGINE_BASELINE_CHANGED'
@@ -940,7 +963,9 @@ def stage_paid_sender(root, operation, manifest_sha256, expires_at):
             before=before, final=current, observations=observations, baseline=baseline, sessions=sessions,
             pam_baseline=pam_baseline, pam=pam,
             node_before=node_before, node_after=node_after, node_states={role: value['state'] for role, value in node_after.items()},
-            **acknowledgements, observed_at=time.time(), activation_permitted=False)
+            terminal_verifier=pin(paid_terminal.__file__), terminal=terminal,
+            acknowledgements=terminal['acknowledgements'], journal=terminal['journal'],
+            observed_at=time.time(), activation_permitted=False)
         budget.remaining()
         assert len(cohort.canonical(result)) <= 2*1024*1024, 'PAID_STAGED_RECEIPT_BOUND'
         save(root/'paid-sender-staged.json', result)
@@ -961,9 +986,11 @@ def staged_paid_read(root, operation, manifest_sha256, expires_at, *, late=None,
     current = paid_source_state(budget)
     final = staged['final']
     assert current['runtime'] == final['runtime'] and sender.profile(current['unit']) == sender.profile(final['unit']) and \
-        current['outcome'] == final['outcome'] and current['unit']['InvocationID'] == staged['source_invocation'] and \
-        current['unit']['ActiveState'] == 'inactive' and current['unit']['MainPID'] == '0' and \
-        not current['group']['populated'] and not current['group']['processes'], 'PAID_STAGED_SENDER_CHANGED'
+        paid_terminal_state(current, staged['source_invocation']), 'PAID_STAGED_SENDER_CHANGED'
+    assert staged['terminal_verifier'] == pin(paid_terminal.__file__), 'PAID_TERMINAL_VERIFIER_CHANGED'
+    terminal = paid_terminal_read(read(root/'paid-sender-intent.json'), staged['observations'], budget)
+    assert terminal['records_sha256'] == staged['terminal']['records_sha256'] and \
+        terminal['invocation'] == staged['source_invocation'], 'PAID_STAGED_TERMINAL_CHANGED'
     assert sender.unit_read(sender.TIMERS[1], budget)['ActiveState'] == 'inactive', 'PAID_TIMER_MUST_BE_INACTIVE'
     assert paid_sessions_drained(sessions_read(), staged['baseline']), 'PAID_NEW_PAM_REMAINS'
     assert paid_pam_drained(paid_pam_census(budget), staged['pam_baseline']), 'PAID_NEW_FULL_PAM_REMAINS'
@@ -2222,7 +2249,7 @@ def paid_sender_test_inputs(tmp_path, monkeypatch):
     events = []
     before = dict(unit=dict(InvocationID='old', ActiveState='inactive', MainPID='0'),
         group=dict(populated=False, processes=[]), runtime={'installed': 'pinned'},
-        outcome=dict(Result='success', ExecMainCode='1', ExecMainStatus='0', NRestarts='0'))
+        outcome=dict(Result='success', ExecMainPID='12', ExecMainCode='1', ExecMainStatus='0', NRestarts='0'))
     final = copy.deepcopy(before)
     final['unit']['InvocationID'] = 'new'
     states = [before, final]
@@ -2248,6 +2275,8 @@ def paid_sender_test_inputs(tmp_path, monkeypatch):
     monkeypatch.setitem(globals(), 'paid_source_state', lambda budget: copy.deepcopy(states.pop(0) if states else final))
     monkeypatch.setitem(globals(), 'paid_node_observations', lambda *args: copy.deepcopy(nodes))
     monkeypatch.setitem(globals(), 'paid_acknowledgements', lambda *args: dict(
+        acknowledgements={value[0]: 'applied' for value in native.NODES.values()}, journal={'verified': 'fixture'}))
+    monkeypatch.setitem(globals(), 'paid_terminal_read', lambda *args: dict(invocation='new', records_sha256='e'*64,
         acknowledgements={value[0]: 'applied' for value in native.NODES.values()}, journal={'verified': 'fixture'}))
     monkeypatch.setitem(globals(), 'witness', witness_fixture)
     monkeypatch.setitem(globals(), 'paid_witnesses_read', lambda *args: events.append('witness-read'))
@@ -2331,6 +2360,44 @@ def test_paid_readonly_stage_requires_newer_manual_and_unchanged_source(tmp_path
     with pytest.raises(AssertionError, match='PAID_STAGED_SENDER_CHANGED'):
         staged_paid_read(root, 'paid-ordering-test', 'a'*64, expires)
     assert before == {str(path): path.read_bytes() for path in root.rglob('*') if path.is_file()}
+
+
+def test_paid_gc_terminal_requires_retained_invocation_and_stable_journal(tmp_path, monkeypatch):
+    import copy
+    import pytest
+    root, expires, states, final, baseline, nodes, events = paid_sender_test_inputs(tmp_path, monkeypatch)
+    running = copy.deepcopy(final)
+    running['unit'].update(ActiveState='activating', MainPID='12')
+    running['group'] = dict(populated=True, processes=[dict(pid=12)])
+    states.insert(1, running)
+    final['unit']['InvocationID'] = ''
+    final['outcome'].update(ExecMainPID='0', ExecMainCode='0')
+    result = stage_paid_sender(root, 'paid-ordering-test', 'a'*64, expires)
+    assert result['source_invocation'] == 'new' and result['final']['unit']['InvocationID'] == ''
+    assert result['terminal']['records_sha256'] == 'e'*64 and events.count('paid-dispatch') == 1
+    node_root = tmp_path/'nodes'
+    monkeypatch.setitem(globals(), 'ROOT', node_root)
+    for role, value in nodes.items():
+        directory = node_root/role/'awg'
+        directory.mkdir(parents=True)
+        save(directory/'transport-state.json', value['state'])
+    staged_paid_read(root, 'paid-ordering-test', 'a'*64, expires)
+    monkeypatch.setitem(globals(), 'paid_terminal_read', lambda *args: dict(invocation='new', records_sha256='f'*64))
+    with pytest.raises(AssertionError, match='PAID_STAGED_TERMINAL_CHANGED'):
+        staged_paid_read(root, 'paid-ordering-test', 'a'*64, expires)
+    assert events.count('paid-dispatch') == 1
+
+
+def test_paid_gc_without_success_journal_stays_unknown(tmp_path, monkeypatch):
+    import pytest
+    root, expires, states, final, baseline, nodes, events = paid_sender_test_inputs(tmp_path, monkeypatch)
+    def reject(*args):
+        raise ValueError('TERMINAL_JOB_NOT_SUCCESSFUL')
+    monkeypatch.setitem(globals(), 'paid_terminal_read', reject)
+    with pytest.raises(ValueError, match='TERMINAL_JOB_NOT_SUCCESSFUL'):
+        stage_paid_sender(root, 'paid-ordering-test', 'a'*64, expires)
+    assert read(root/'paid-sender-unknown.json')['result'] == 'UNKNOWN'
+    assert not (root/'paid-sender-staged.json').exists() and events.count('paid-dispatch') == 1
 
 
 def test_paid_pam_drain_never_ignores_a_new_session(tmp_path, monkeypatch):

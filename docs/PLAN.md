@@ -21,6 +21,15 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+5December17:31UTC — continue the SAME full-operation integration with a durable live observation
+of accepted SSH/PAM work before its parent can exit. Later retirement may use that exact provenance
+only with permanent gates and the same receiver/scope identity; do not remove generic PPID or
+authentication guards. The1717 late requests and stopped1658 UNKNOWN are retained, never refreshed
+or replayed. The collected-unit terminal reader is a qualified component boundary, not closure.
+Then complete the real late effects, proofs, transfer, admission and successor-cycle gate. Normal
+NL1 runtime/ingress and RU-origin client continuity remain mandatory before production CLOSE;
+fresh17:26 credentials expire18:44:22UTC and OWNER cleanup remains19:00UTC.
+
 5December17:08UTC — run the now source-bound1658 chain, including the read-only PID1 namespace
 probe before CLOSE, actual late engine/mailbox effects, controller replacement at capture/apply/
 admission and the successor's real cycles.44+19 fixture tests and the prior CI are preparation,
