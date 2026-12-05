@@ -205,7 +205,9 @@ def prepare(root, operation, manifest, expires_at):
         if (root/'plan.json').exists():
             plan = json.loads(read(root/'plan.json'))
             require(plan['intent'] == intent, 'SENDER_PREPARE_REPEAT')
-            return dict(plan_sha256=digest(read(root/'plan.json')), activation_permitted=False)
+            result = dict(plan_sha256=digest(read(root/'plan.json')), activation_permitted=False)
+            budget.remaining()
+            return result
         sources = source_read()
         runtime = runtime_read()
         units = {unit: unit_read(unit, budget) for unit in UNITS}
@@ -229,7 +231,9 @@ def prepare(root, operation, manifest, expires_at):
         plan = dict(intent=intent, units=units, files=files, sources=sources, groups=groups, runtime=runtime)
         budget.remaining()
         save(root/'plan.json', plan)
-        return dict(plan_sha256=digest(read(root/'plan.json')), activation_permitted=False)
+        result = dict(plan_sha256=digest(read(root/'plan.json')), activation_permitted=False)
+        budget.remaining()
+        return result
 
 
 def load(root, expected):
@@ -286,7 +290,9 @@ def fence(root, expected):
     with controller(root):
         if (root/'units-fenced.json').exists():
             fences_read(root, expected, plan, budget)
-            return json.loads(read(root/'units-fenced.json'))
+            result = json.loads(read(root/'units-fenced.json'))
+            budget.remaining()
+            return result
         inputs_read(plan)
         if not (root/'closed.json').exists():
             require(source_read() == plan['sources'], 'SENDER_SOURCE_CHANGED_BEFORE_FENCE')
@@ -307,6 +313,7 @@ def fence(root, expected):
         result = dict(plan_sha256=expected, observed_at=time.time(), units=units,
                       sender_signals_sent=False, activation_permitted=False)
         save(root/'units-fenced.json', result)
+        budget.remaining()
         return result
 
 
@@ -343,6 +350,7 @@ def observe(root, expected):
                   history='PRESERVED_NOT_REPLAYED', activation_permitted=False)
     if (root/'quiescent.json').exists():
         require(not outstanding, 'SENDER_COMPLETED_REPOPULATED')
+    budget.remaining()
     return result
 
 
@@ -354,6 +362,7 @@ def settle(root, expected):
             result = json.loads(read(root/'quiescent.json'))
             require(result['plan_sha256'] == expected and result['result'] == 'SENDER_UNITS_QUIESCENT',
                     'SENDER_TERMINAL_OWNER')
+            budget.remaining()
             return result
         while True:
             result = observe(root, expected)
@@ -361,6 +370,7 @@ def settle(root, expected):
             if result['result'] == 'SENDER_UNITS_QUIESCENT':
                 budget.remaining()
                 save(root/'quiescent.json', result)
+                budget.remaining()
                 return result
             time.sleep(min(.25, budget.remaining()))
 

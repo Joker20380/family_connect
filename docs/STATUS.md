@@ -1,5 +1,20 @@
 # Текущее состояние / Current state
 
+5December01:02UTC — selected full RU→NL1 composition continues, not a production freeze. Fresh00:48
+readbacks verify current scheduled-1796423191-2e95a35964994e91 COMMITTED/CLEANED/unowned all three,
+floor27508 and leaf/CRL through02:27:09UTC. HTTPae37adec/load2f9ebf53 remain live. OWNER transport
+has replaced its invocation at00:36:35UTC (6ad3a8b9, NRestarts1); the previously observed8ff3ad50 is
+not current. The installed absolute19:00UTC end is unchanged, with18:59:30/18:59:59 stops and CPU
+restoration. No application replay, grants, production fencing or signer activation is performed.
+Sender successful prepare/fence/observe/settle responses now check the same budget after final I/O,
+including completed repeats; durable late terminals remain retained.219 focused root tests pass,
+including terminal read/save/fsync deadline crossings. This source fix is not an incident cause.
+7656 Linux47454858355 and native47454858546 jobs finish SUCCESS; phase0 tests pass but its failover
+job is still running. No cancellation. Current-source CI and complete installed-generation rehearsal
+remain required. Read-only actual import resolution including optional support captures256 bindings
+without publishing. The new isolated actual-sender fixture is still under preparation; no full
+closure/capture/independent verify/admission/normal API acceptance follows. OWNER remains required.
+
 5December00:35UTC — source7656af20 is committed, pushed and remote-SHA verified. Final local
 qualification is210 focused root tests +27 CI-context tests and the synthetic native PID1 fixture.
 Candidate wire47454858384 SUCCESS; phase047454858395, Linux47454858355 and native-support

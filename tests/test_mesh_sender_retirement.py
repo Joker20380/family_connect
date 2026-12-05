@@ -69,6 +69,84 @@ def prepared(installed):
     return sender.prepare(installed['root'], 'sender-test-operation', 'a'*64, int(time.time())+60)['plan_sha256']
 
 
+@pytest.mark.parametrize('action,terminal', [('prepare', 'plan.json'),
+    ('fence', 'units-fenced.json'), ('settle', 'quiescent.json')])
+@pytest.mark.parametrize('completed', [False, True])
+def test_terminal_io_crosses_absolute_deadline(installed, monkeypatch, action, terminal, completed):
+    root = installed['root']
+    deadline = int(time.time()) + 60
+    def invoke():
+        if action == 'prepare':
+            return sender.prepare(root, 'sender-test-operation', 'a'*64, deadline)
+        return getattr(sender, action)(root, pin)
+    if action != 'prepare':
+        pin = sender.prepare(root, 'sender-test-operation', 'a'*64, deadline)['plan_sha256']
+    if action == 'settle':
+        sender.fence(root, pin)
+    if completed:
+        invoke()
+    calls = installed['calls'][:]
+    original = sender.read if completed else sender.save
+    def late_io(path, *args):
+        result = original(path, *args)
+        if path == root/terminal:
+            monkeypatch.setattr(sender.time, 'time', lambda: deadline + 1)
+        return result
+    monkeypatch.setattr(sender, 'read' if completed else 'save', late_io)
+    with pytest.raises(ValueError, match='RETIREMENT_DEADLINE_EXCEEDED'):
+        invoke()
+    durable = (root/terminal).read_bytes()
+    after_calls = installed['calls'][:]
+    if completed or action != 'fence':
+        assert after_calls == calls
+    with pytest.raises(ValueError, match='SENDER_DEADLINE|RETIREMENT_DEADLINE_EXCEEDED'):
+        invoke()
+    assert (root/terminal).read_bytes() == durable
+    assert installed['calls'] == after_calls
+    assert json.loads((root/'controller.lock').read_bytes())['expires_at'] == deadline
+
+
+def test_observe_crosses_deadline_during_final_readback(installed, monkeypatch):
+    pin = prepared(installed)
+    root = installed['root']
+    sender.fence(root, pin)
+    deadline = json.loads(sender.read(root/'plan.json'))['intent']['expires_at']
+    original = sender.fences_read
+    count = 0
+    def late_read(*args):
+        nonlocal count
+        result = original(*args)
+        count += 1
+        if count == 2:
+            monkeypatch.setattr(sender.time, 'time', lambda: deadline + 1)
+        return result
+    monkeypatch.setattr(sender, 'fences_read', late_read)
+    calls = installed['calls'][:]
+    with pytest.raises(ValueError, match='RETIREMENT_DEADLINE_EXCEEDED'):
+        sender.observe(root, pin)
+    assert installed['calls'] == calls
+    assert not (root/'quiescent.json').exists()
+
+
+@pytest.mark.parametrize('action,terminal', [('fence', 'units-fenced.json'),
+                                           ('settle', 'quiescent.json')])
+def test_terminal_fsync_crosses_monotonic_budget(installed, monkeypatch, action, terminal):
+    root = installed['root']
+    pin = prepared(installed)
+    if action == 'settle':
+        sender.fence(root, pin)
+    original = sender.os.fsync
+    expired = time.monotonic() + 120
+    def late_fsync(descriptor):
+        original(descriptor)
+        if os.readlink('/proc/self/fd/'+str(descriptor)) == str(root/terminal):
+            monkeypatch.setattr(sender.time, 'monotonic', lambda: expired)
+    monkeypatch.setattr(sender.os, 'fsync', late_fsync)
+    with pytest.raises(ValueError, match='RETIREMENT_DEADLINE_EXCEEDED'):
+        getattr(sender, action)(root, pin)
+    assert json.loads((root/terminal).read_bytes())['plan_sha256'] == pin
+
+
 def test_fence_only_stops_timers_and_never_restarts_or_signals_senders(installed):
     pin = prepared(installed)
     root = installed['root']

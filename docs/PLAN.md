@@ -21,6 +21,15 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+5December01:02UTC — continue ONE installed full-cohort composition through capture/independent verify
+and separate admission; no phone prerequisite for backend engineering. The narrow sender late-I/O
+contract fix passes219 focused tests, including completed reads and terminal fsync. Current runbook
+now uses15-path v3 and the installed5December19:00UTC continuity receipt; obsolete04:30/08:30
+instructions are marked historical.00:48 readbacks are CLEANED/unowned; OWNER invocation changed,
+so do not reuse historical process bindings. Actual256-module runtime capsule includes optional
+support; isolated launcher execution remains in preparation, not accepted full closure.7656 Linux
+and native jobs succeed; phase0 tests succeed/failover still running. Retain all original refusals.
+
 5December00:35UTC — source7656af20 pushed/remote-verified;210 root +27 context tests and synthetic
 native fixture PASS. Candidate wire47454858384 passes; phase047454858395/Linux47454858355/native
 47454858546 are running. Do not cancel/replay these gates or promote their pending status. Linux

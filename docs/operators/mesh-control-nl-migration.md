@@ -1,14 +1,38 @@
 # MESH control relocation — NL1, not a second authority writer
 
-## Executable composition checkpoint — not yet a production window
+## Current procedure — 5 December, full composition not yet admitted
 
-`scripts/mesh_static_close.py` has a closed six-path RU source allowlist, not a general host fencer.
+Baseline source is7656af20 and documentation checkpoint c932d818. The successor source adds
+post-I/O sender deadline checks, not a new deadline or an outage-cause claim. At00:48UTC fresh
+readbacks independently verify scheduled-1796423191-2e95a35964994e91 COMMITTED/CLEANED on all
+three nodes, no owner, floor27508 and leaf/CRL through02:27:09UTC. These values are observations,
+not constants for another operation. Re-read current operations/archives/owners/credentials,
+directory, unit invocations and consumer bindings before any change; reconcile unfinished work.
+
+The **already authorized and installed** OWNER window ends **2026-12-05T19:00:00Z /20:00 Brussels**.
+Dispatch stops18:59:30UTC, forwarding18:59:59UTC; grants/cleanup and load CPU10%→5% restoration
+remain19:00UTC. Do not request this same window again or extend it. Use the exact stable sockets,
+four consumer bindings and operation-owned cleanup in the
+[installed continuity receipt](../releases/2026-12-04-mesh-day-continuity-readback.json).
+Reconnect is transport-only; it cannot replay application publication/issuance/renewal or reset
+an absolute expiry. A later window requires a separate OWNER decision. The04:30/08:30 material
+below is explicitly historical, not a currently executable plan.
+
+`scripts/mesh_static_close.py` v3 has a closed **15-path** RU allowlist (six canonical plus nine
+observed alternates), not a general host fencer. Use the v3 before/after contract: the two legacy
+1000:1000/0664 archives and root-owned0664 alternate transition to protected dispatchers inside
+the operation, with original bytes/metadata/intent retained. The app parent1000:1000/0775 moves
+to0:1000/0755 inside that same operation. No preliminary chown/chmod, recursive normalization
+or weakening of generic read/post-CLOSE guards is permitted.
 Its plan binds exact installed hashes, ownership/modes, operation/manifest, one absolute deadline
 and the local HTTP retirement root/plan/source. `prepare --root "$STATIC" --plan "$PLAN"
 --plan-sha256 "$SHA"` saves private originals without closing dispatch. `close` with that root/hash
 requires an already accepted local HTTP retirement; it never stops HTTP itself. It atomically closes
 the canonical sources/archives and preserves durable intent across controller loss. `observe` and
 completed `close` reread the fences and HTTP retirement without sending stop, SSH or business RPC.
+Sender `prepare`/`fence` precedes replacement while original bytes are still required. Its terminal
+reads and saves must finish within the original budget; a terminal saved before a late return stays
+durable. A timeout does not authorize another stop/publication or a longer deadline.
 It returns STATIC_ADMISSION_CLOSED, **not** whole-cohort CLOSED. Loaded senders, alternate dispatches,
 remote receiver lifetimes and downstream effects remain separate mandatory evidence.
 
@@ -31,9 +55,10 @@ no signals, sshd stop or scope reassignment. Result is local SESSIONS_QUIESCENT,
 completed response loss is independently verified without copying again. Partial/unbound directories
 remain retained and refuse automatic continuation. None of these commands admits or starts NL1.
 Fresh live full fences and single-writer activation remain a separate mandatory gate. No production
-cutover window is ready while the sender/alternate-launch evidence and client/API gates are missing.
+cutover window is ready while full installed-generation closure, admission and normal API dependencies
+are missing. Phone absence blocks physical client upgrade, not backend preparation/rehearsal.
 
-## Finite continuity option — NOT AUTHORIZED, NOT INSTALLED
+## Historical 4 December continuity proposal — superseded, never execute now
 
 4December02:08 update:2232's SSH process failed at01:21:51, exit255/server-alive timeout. The channel
 is currently supplied by `fc-mesh-owner-control-reconnect-20261204-0145.service`, invocation
@@ -45,7 +70,7 @@ belong to scheduled1796349172, independently CLEANED all three at floor27504/exp
 The next due opens04:23:33 and the unchanged poll is expected around04:37:52: current permission
 will end first. A working laptop, fresh leaf or this reconnect does not authorize an extension.
 
-Current authorization ends4December04:30UTC/05:30Brussels; the forwarding unit stops one second
+The authorization at that historical checkpoint ended4December04:30UTC/05:30Brussels; the forwarding unit stopped one second
 earlier and has Restart=no. The migration is not ready to replace it. A concrete fallback for a
 **separate owner decision** is one new continuation ending4December08:30UTC/09:30Brussels.
 This proposal creates no key, grant, route, unit, timer hold or background renewal process.
@@ -103,7 +128,7 @@ to activate NL1. Full closure must also bind static/manual/boot paths, all other
 ready-before-work PID1 witnesses and independent engine readbacks. Seal witnesses only after their
 covered producers stop. Do not present synthetic engine fixture receipts as actual AWG/Xray outcomes.
 
-## Current finite operational boundary
+## Historical 3 December finite operational boundary — superseded
 
 Readback3December23:01UTC: production writer/signer is still RU. Natural renewal
 `scheduled-1796338366-124eb0a8963837fd` is COMMITTED/CLEANED/unowned all participants,

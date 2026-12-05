@@ -155,3 +155,33 @@ normal NL1 API acceptance has occurred. RU remains the sole active coordinator/w
 first accepted successor write, restoring old RU write admission is not a simple rollback. Main, original
 refusals/UNKNOWN and separate HA/support/custody/onboarding results remain intact. No application version,
 release tag, catalog, installer, signing operation or public artifact changes in this checkpoint.
+# 01:02 UTC continuation — deadline contract, not production closure
+
+Baseline7656af20/c932d818 is retained. The source successor checks the existing absolute Budget
+after terminal reads and saves in prepare/fence/settle and after the last observe readback. Nine
+new regressions cover fresh/completed terminal I/O and monotonic expiry during actual terminal
+fsync.219 focused root tests pass. Saved terminals remain durable after a refused late response;
+completed late repeats issue no additional timer stop, dispatch or publication. No new deadline
+mechanism, production outage attribution or installed runtime change is implied.
+
+At00:48UTC strict-pinned readbacks independently verify scheduled-1796423191-2e95a35964994e91
+COMMITTED/CLEANED on RU/NL1/NL2, owners absent, floor27508 and leaf/CRL end02:27:09UTC. Directory
+digests remain c54cfea8/e0335b6a with end02:27:39/41UTC. At00:51 the HTTP/load invocations remain
+ae37adec/2f9ebf53. OWNER now6ad3a8b9, restart count1, start00:36:35UTC; do not copy the historical
+8ff3ad50 binding. The same installed absolute OWNER window ends19:00UTC; no extension or new grant.
+RU paid-watch's invocation changes/NRestarts4514 are observed, not an asserted outage cause or
+an unchanged-process claim; the bounded journal query times out. It is not stopped or modified.
+
+7656 Linux47454858355 completes dependency/full-suite/render/build/extracted gates SUCCESS;
+native47454858546's support314 job SUCCESS; wire47454858384 SUCCESS. Phase0 tests PASS while
+its failover build remains in progress. Existing runs are not cancelled. A read-only import probe
+adds optional installed support imports:256 loaded file bindings, including163 standard-library
+files matching the local exact3.14 interpreter runtime. This is input evidence, not execution or
+whole-composition acceptance. Private capsules and failed fixture preparations stay out of Git.
+
+The operator runbook now distinguishes current15-path v3/19:00 installed continuity from obsolete
+six-path and04:30/08:30 historical material. Production CLOSE, capture, independent verify,
+admission, normal NL1 API and physical client rollout remain NOT_RUN. No new release or rollback
+is installed. Preserve RU as sole writer/signer and all existing fences; after successor writes,
+recovery must follow accepted successor state, never reopen an old RU snapshot.
+
