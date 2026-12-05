@@ -1,0 +1,160 @@
+# EVEN-CODEX-1 — personal Even G2 / Codex checkpoint, 5 December 2026
+
+## Scope and prestate
+
+Owner explicitly selected personal voice control through **Even AI → Settings →
+Agent configuration → Custom agent**, with remote access. The selected executor
+is Codex; neither choice was asked again. This is a workstation integration, not
+a Family Connect product release or permission to resume HA-02/HA-03 operations.
+The latest recorded fleet deployment/recovery result at entry was the existing
+27 November MESH forward-reconciliation report; no fresh fleet health claim is made.
+Git was clean on existing `main`/`origin/main`, entry commit `dee8f899`.
+
+Canonical target: `/mnt/data/PycharmProjects/family_connect`; the home-directory
+PyCharm path refers to the same checkout. No ambiguity and no neighbouring project.
+Source lives separately in `integrations/even_codex`; installed runtime is a copy
+under `~/.local/share/even-codex`, not mutable app code in the running checkout.
+The persistent thread ID is created by app-server and kept only in the private
+state file, not selected from the setup task or `resume --last`. `even-agent status`
+shows the exact thread ID and project. Never attach a competing client to it.
+
+Detected pre-existing Even Terminal0.10.5 runs `even-terminal.service`; its installed
+routes do not implement the Custom Agent pair. It and its sessions remain untouched
+(same process observed before/after). Codex0.174.0 supports stdio, Unix and WebSocket
+transports; this bridge uses **stdio only**, no app-server network listener.
+Existing ChatGPT Pro login is reused without copying/replacing credentials. The
+custom picker catalog lists DeepSeek entries, while the existing Even launcher
+pins OpenAI `gpt-6-astra`; that model is verified by real successful replies here.
+The same scoped `on-request`/`workspace-write` policy is retained, including network
+disabled in the workspace sandbox. The setup CLI's unrestricted profile is not
+inherited by the service; global Codex configuration is not changed.
+
+## Installed and tested on the laptop
+
+- Adapter **1.0.0**, system Python3.14.4, no extra runtime dependencies; user unit
+  `even-codex.service`, enabled/active. User login autostart, not boot/linger guarantee.
+- Separate 256-bit bearer token, protected directories0700/files0600, both endpoints
+  reject a wrong token with401. Loopback and configured LAN-address models requests
+  return200; chat returns200/application-json/nonempty `choices[0].message.content`.
+  `stream:true` still returns JSON; `openclaw`/`main` are protocol compatibility values.
+- Real Codex remembers “синий маяк482” across two sequential questions and again
+  after a normal systemd restart, with the **same saved thread**. Actual test text
+  includes a space before482; retained exact output is in the private journal.
+- A safe `sleep45; printf EVEN_LONG_OK` command actually starts; status remains
+  available during it. Stop issues `turn/interrupt`, then terminal `interrupted`
+  confirms the response. No task writes, network changes or product work requested.
+- Real `item/tool/requestUserInput` is exercised in a bounded Plan-mode test using
+  the same bridge/HTTP handler. Busy status exposes the numbered question, wrong ID
+  is rejected, `ответ N: синий` unblocks it, and the final reply confirms the color.
+  The following test restores Default mode; normal voice commands use that mode.
+- Real `item/commandExecution/requestApproval` for **only** `printf EVEN_APPROVAL_OK`
+  is shown with a unique number. Explicit HTTP `разрешаю N` responds with `accept`,
+  not `acceptForSession`; actual command/output and terminal completion are observed.
+- Actual safe-task process-loss test kills only this bridge's main process through
+  systemd; the service restarts with the same thread, an **unknown** task outcome
+  and no additional task/execution. No operation is automatically replayed. The
+  sleep-only test is explicitly reconciled locally before new work is enabled.
+- 28 focused Python tests cover auth/JSON, concurrent requests, durable idempotency,
+  fallback window, active ownership/project refusal, pending answers, stale IDs,
+  MCP form response, unsupported request types, stop races, redaction and loss state.
+  `py_compile`, shell syntax and whitespace checks are also run.
+
+Live raw events and full history remain private, outside Git. Tests of uncommon
+request types are protocol simulations, **not** claims of live verification of
+every MCP server, device-authentication flow or tool. Unknown requests stay named
+pending waits; they are not silently approved or reported as endless computation.
+
+Even provides no guaranteed request/conversation ID. Stable caller IDs, if present,
+are deduplicated durably. Without them the adapter suppresses identical text for
+180 seconds; this is a heuristic, not exactly-once delivery. It can suppress an
+intentional repeat, and cannot distinguish a delayed retry outside the window.
+No unsolicited notification delivery to glasses is implemented or claimed.
+
+## Network: prepared, not end-to-end accepted
+
+At this checkpoint the LAN URL is:
+
+`http://192.168.129.37:18790/v1/chat/completions`
+
+Laptop loopback/LAN-address self-tests pass. **Actual Android TCP request via ADB
+over the shared Wi-Fi times out**, despite both devices having addresses on the
+same subnet. UFW is active; its existing Even Terminal setup used another port and
+older subnet. `sudo -n` requires authentication; firewall rules/kernel logs cannot
+be inspected with current access. UFW versus Wi-Fi peer isolation is therefore
+not conclusively distinguished. No broad firewall exception or router forwarding
+was added. Owner may first apply this narrow rule locally, then repeat the test:
+
+```sh
+sudo ufw allow in on wlp0s20f3 proto tcp from 192.168.129.42 to 192.168.129.37 port 18790
+```
+
+If the Wi-Fi blocks peer access, use a trusted shared Wi-Fi or the private tailnet.
+These are observed DHCP addresses, not fixed permanent addresses; update the
+private config and exact firewall rule if either device changes address.
+
+The owner then explicitly authorized operation of the USB-connected phone.
+`adb reverse tcp:18790 tcp:18790` is installed; both authenticated HTTP routes
+actually return200/application-json from physical Android through USB. The
+temporary working phone URL is **`http://127.0.0.1:18790/v1/chat/completions`**.
+Here localhost works only because of the explicit USB forwarding; unplugging
+the phone removes this connectivity, and this is not remote acceptance.
+Even Android2.5.0/build250 is already on its Custom agent edit screen, with the
+agent name entered and URL/token fields empty. A normal ADB tap is explicitly
+denied by MIUI `INJECT_EVENTS`. User authorization does not override the OS:
+“USB debugging (Security settings)” must be granted by the owner. No accessibility,
+root, shell-permission or other workaround bypasses that restriction here.
+Owner reports that Xiaomi-account gating blocks that option and chooses manual
+entry instead. Even's edit screen is restored; name and USB URL are supplied,
+and the bearer token is displayed only in a local graphical terminal for copying.
+This does not constitute a saved connection or a voice/display acceptance yet.
+
+No usable pre-existing phone/laptop protected route was found. Installed official
+Tailscale **1.106.4** static amd64 binaries, SHA256 checked against the official
+HTTPS `.sha256`: `b2ed0c7b6109669d690ceef57e9112a0fc24f45c5cafacdc2ae999a91d1050f1`.
+Private `even-codex-tailscale.service` uses userspace networking, no root/TUN or
+host routing change. It is active but **Logged out**. Enrollment must be performed
+by the owner, not inferred from installed binaries. No100.x address is invented.
+
+```sh
+sh ~/.local/share/even-codex/tailscale-setup.sh login
+sh ~/.local/share/even-codex/tailscale-setup.sh expose
+```
+
+The helper disables acceptance of DNS/routes and configures private TCP Serve
+only after login, forwarding tailnet18790 to127.0.0.1:18790. No Funnel/public URL.
+On Android, Tailscale was absent at entry. After explicit owner authorization to
+operate the USB phone, official **1.106.4 universal APK** was downloaded, matched
+to the official HTTPS checksum
+`2e74591e1f7ddee4d1070ebe3b1cd7a5786dd882759d0d9a7ca25552147ca7e1`,
+and `adb install -r` completed **Success**. Login and VPN connection are not yet
+performed. Sign into the same tailnet and enable its VPN. **That occupies Android's single VPN slot and may
+disconnect Family Connect VPN.** Neither VPN is silently switched by this setup.
+Use the resulting numeric Tailscale IP for the remote chat URL. Remote access and
+phone-to-laptop Tailscale traffic still require real verification.
+
+## Handoff and rollback
+
+Agent display name: **Codex — Family Connect**. Token: run `even-agent token`
+in a local laptop terminal (never from a captured command/log). Project/session:
+`even-agent status`. Normal start/status/restart/stop commands and removal are in
+[the integration runbook](../../integrations/even_codex/README.md).
+
+After LAN reachability or Tailscale is resolved, enter the name/full URL/token
+in Custom agent, save/select it, and say **“Hey Even, назови подключённый проект”**.
+An acceptance acknowledgement may arrive before the result; then say **“покажи
+результат”**. Need actual G2 input and displayed answer before full acceptance.
+ADB HTTP testing is not a glasses voice test. No physical display result is claimed.
+
+Rollback: disable/stop only `even-codex.service` and the separate
+`even-codex-tailscale.service`; remove their unit files/launcher as documented.
+Retain private state and Codex history until deliberately discarded. If the owner
+adds the narrow UFW rule, remove that exact rule with `sudo ufw delete allow ...`.
+Do not delete or stop Even Terminal, existing Codex tasks or Family Connect services.
+No signing key, product DB, backup, public installer or update catalog is touched;
+installed/public/invitation product versions are unchanged.
+
+Sources: [Even official guide](https://support.evenrealities.com/hc/en-us/articles/18505639031055-Custom-Agent-Setup-Guide),
+[Codex app-server](https://developers.openai.com/codex/app-server),
+[Codex auth](https://developers.openai.com/codex/auth),
+[Tailscale userspace](https://tailscale.com/kb/1112/userspace-networking),
+[Tailscale Serve](https://tailscale.com/kb/1242/tailscale-serve).

@@ -1,5 +1,8 @@
 # Documentation
 
+[EVEN-CODEX-1 · 5 December: personal Even G2 Custom Agent adapter installed; real Codex tests pass, phone LAN/remote enrollment and G2 display acceptance remain](releases/2026-12-05-even-codex.md).
+[Setup, voice commands, permissions, service and removal](../integrations/even_codex/README.md).
+
 [CONTROL-HA · 27 November05:05UTC: committed-current MESH forward reconciliation and independent terminal archives; both traffic probes/panel/normal dependencies PASS, old intents and marker partitions retained](releases/2026-11-27-mesh-forward-reconciliation.md).
 
 [CONTROL-HA · 27 November04:40UTC: explicit new-image/host-source custody successor,188 tests and isolated native readback; current MESH outage takes priority, no capture permit](releases/2026-11-27-owner-runtime-current.md).

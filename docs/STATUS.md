@@ -1,5 +1,22 @@
 # Текущее состояние / Current state
 
+**5 December — EVEN-CODEX-1, personal workstation integration checkpoint.**
+Independent Even Custom Agent adapter1.0.0 is installed as a user service for this
+Family Connect checkout, using Codex0.174.0/ChatGPT/gpt-6-astra over private stdio.
+Existing scoped on-request/workspace-write permissions and global login/config
+are preserved; the separate Even Terminal0.10.5 process/sessions remain unchanged.
+Both authenticated JSON routes, real model/context across restart, busy status,
+real numbered question/approval and confirmed interruption pass on the laptop.
+LAN-IP self-test passes, but the actual Android→laptop TCP test times out; root
+firewall access is unavailable and Wi-Fi client isolation is not excluded.
+Owner-authorized USB forwarding now passes both HTTP routes from the physical
+Android; MIUI blocks actual UI taps with INJECT_EVENTS pending its security toggle.
+Tailscale1.106.4 userspace service is installed, checksum verified, **logged out**:
+owner login and Android VPN setup remain; official checksum-verified Android
+Tailscale1.106.4 is now installed over USB. No remote or G2 voice/display PASS.
+No product version, public artifact/catalog, fleet service or deployment changed.
+[Exact tests, blockers, setup and rollback](releases/2026-12-05-even-codex.md).
+
 **27 November05:05UTC — bounded MESH forward recovery and panel normal baseline PASS.**
 Current committed renewal scheduled-1795749826-f5ee70e0e85b504d had remained RECOVERY_REQUIRED after
 SERVICE_ACTION_FAILED. Under coordinator/node locks, one explicit current-profile start per NL preserved

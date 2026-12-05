@@ -2,6 +2,20 @@
 
 ## Current engineering priority / Текущий critical path
 
+**EVEN-CODEX-1 — user-selected personal integration, 5 December; DEVICE_ACCEPTANCE_PENDING.**
+Prepare Even AI Custom Agent→local Codex→the existing Family Connect repository,
+not a new HA/fleet task. Dependencies: existing ChatGPT login, compatible local
+app-server, separate bearer token, owner-held persistent thread and reachable
+phone network. Laptop implementation and safe live qualification are complete;
+LAN Android reachability and owner Tailscale enrollment remain blocked on local
+network/admin/account actions. USB-forwarded Android HTTP passes; MIUI UI input
+requires the owner's security-debugging toggle. Completion gate: real G2 voice request and visible
+reply, then remote test with Android Tailscale connected (VPN-slot conflict must
+be acknowledged). No automatic notification delivery is claimed. Next: owner
+network/login step, then one Custom Agent voice test; do not start a queued HA or
+production task because this workstation setup ends.
+[Runbook](../integrations/even_codex/README.md) · [checkpoint](releases/2026-12-05-even-codex.md).
+
 **FLEET-PRODUCTION-ONBOARDING-1 — принят 25 ноября, IMPLEMENTATION_PENDING.**
 Владелец требует полный процесс VPS → IP/защищённый доступ/роли → штатный ввод →
 проверенный активный узел. [Навигация и границы](releases/2026-11-25-fleet-onboarding-requirement.md);
