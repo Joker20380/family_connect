@@ -1476,6 +1476,33 @@ def build_configuration_file(path, value, *, readonly=False):
     return pin(path)
 
 
+def chat_enrollment_bindings(root, retirement, operation, attempt):
+    require(attempt['operation'] == operation, 'FIXTURE_CHAT_ENROLLMENT_OPERATION')
+    sessions = attempt['sender_sessions']
+    require(isinstance(sessions, list) and len(sessions) == 1 and
+            re.fullmatch('[a-zA-Z0-9]{1,24}', sessions[0]['target']['session']),
+            'FIXTURE_CHAT_ENROLLMENT_COHORT')
+    target = sessions[0]['target']
+    identifier = target['session']
+    require(isinstance(attempt['enrollments'], dict) and set(attempt['enrollments']) == {identifier},
+            'FIXTURE_CHAT_ENROLLMENT_COHORT')
+    binding = attempt['enrollments'][identifier]
+    expected_root = root / ('chat-session-' + identifier)
+    require(set(binding) == {'path', 'sha256'} and binding['path'] == str(expected_root / 'enrolled.json') and
+            sessions[0]['enrollment'] == binding, 'FIXTURE_CHAT_ENROLLMENT_PATH')
+    source = pin(Path(retirement.ssh.__file__).resolve())
+    observed = retirement.ssh.enrollment_read(binding, operation)
+    require(observed['operation'] == operation and observed['participant'] == 'NL1' and
+            observed['source_sha256'] == source['sha256'] and
+            observed['capture_plan']['receiver_schema'] == retirement.ssh.MAILBOX_SCHEMA and
+            observed['capture_plan']['target'] == target, 'FIXTURE_CHAT_ENROLLMENT_TARGET')
+    intent = observed['intent']
+    require(set(intent) == {'path', 'sha256'} and intent['path'] == str(expected_root / 'intent.json') and
+            pin(intent['path']) == intent and pin(binding['path']) == binding and
+            pin(source['path']) == source, 'FIXTURE_CHAT_ENROLLMENT_CHANGED')
+    return {entry['path']: entry['sha256'] for entry in (source, intent, binding)}
+
+
 def build(root, operation_id, engine_reference, *, resume=False, config_resume=None, tail_resume=None):
     guard(root)
     from scripts import mesh_transfer_operation as composer
@@ -1588,10 +1615,12 @@ def build(root, operation_id, engine_reference, *, resume=False, config_resume=N
             path = Path(spelling)
             if path.name in ('node-fleet.json', 'controller-fleet.json', 'gateway-routes.json'):
                 verified_copy(path, originals / hashlib.sha256(spelling.encode()).hexdigest(), sha(path))
-        chat_attempt = retirement.stage_chat_sender(retirement_root)
+        chat_attempt = retirement.stage_chat_sender(retirement_root, operation_id)
     require(chat_attempt['result'] == 'SOURCE_CHAT_SNAPSHOT_OBSERVED_NOT_PUBLICATION_SUCCESS' and
+            chat_attempt['operation'] == operation_id and
             chat_attempt['receipt'] == pin(retirement_root / 'chat-sender-staged.json'),
             'FIXTURE_SOURCE_CHAT_STAGE_RECEIPT')
+    inputs.update(chat_enrollment_bindings(retirement_root, retirement, operation_id, chat_attempt))
     roots, mapping, databases, schemas = project(root, NATIVE / 'http-gate', readonly=config_resume is not None)
     projection_pin = hashlib.sha256(canonical(mapping)).hexdigest()
     mapping_template = build_configuration_file(root / 'normal-api-template.json', dict(schema='fc-mesh-normal-api-mapping-v1',
@@ -2301,6 +2330,80 @@ def test_paid_terminal_dependency_has_explicit_component_pin(tmp_path, monkeypat
     terminal.unlink()
     with pytest.raises(FileNotFoundError):
         step_files(source)
+
+
+def test_chat_enrollment_pins_exact_core_receipt_and_intent_readonly(tmp_path, monkeypatch):
+    import pytest
+    from types import SimpleNamespace
+    from scripts import mesh_ssh_retirement as ssh
+    monkeypatch.setattr(ssh, 'read', lambda path: Path(path).read_bytes())
+    monkeypatch.setattr(ssh, 'clock_anchor_read', lambda binding: None)
+    operation = 'future-chat-operation'
+    identifier = 'c21'
+    root = tmp_path / ('chat-session-' + identifier)
+    root.mkdir()
+    process = dict(pid=1930, start='1234', boot='same-boot', uid=['0'] * 4, gid=['0'] * 4,
+                   argv_sha256='a' * 64, executable='/usr/bin/python3.14', cgroup='session-c21.scope',
+                   session=identifier, ppid=1929)
+    target = dict(session=identifier, receiver=process)
+    source = pin(Path(ssh.__file__).resolve())
+    intent_value = dict(operation=operation, participant='NL1', source_sha256=source['sha256'],
+                        receiver_schema=ssh.MAILBOX_SCHEMA, target=target, clock_anchor={}, expires_at=100)
+    intent = write(root / 'intent.json', intent_value)
+    record = dict(schema=ssh.ENROLLMENT_SCHEMA, operation=operation, participant='NL1',
+        source_sha256=source['sha256'], result='LIVE_SESSION_ENROLLED_NOT_RETIRED', intent=intent,
+        observed_at=99, boot=process['boot'], bound=dict(session=dict(Id=identifier), receiver=process),
+        activation_permitted=False, historical_outcomes='UNKNOWN', signals_sent=False)
+    binding = write(root / 'enrolled.json', record)
+    attempt = dict(operation=operation, enrollments={identifier: binding},
+                   sender_sessions=[dict(target=target, enrollment=binding)])
+    retirement = SimpleNamespace(ssh=ssh)
+    before = {str(path): (path.stat().st_ino, sha(path)) for path in root.iterdir()}
+    assert chat_enrollment_bindings(tmp_path, retirement, operation, attempt) == {
+        entry['path']: entry['sha256'] for entry in (source, intent, binding)}
+    assert before == {str(path): (path.stat().st_ino, sha(path)) for path in root.iterdir()}
+    with pytest.raises(ValueError, match='FIXTURE_CHAT_ENROLLMENT_OPERATION'):
+        chat_enrollment_bindings(tmp_path, retirement, 'other-operation', attempt)
+    alternate = copy.deepcopy(attempt)
+    alternate['enrollments']['foreign'] = binding
+    with pytest.raises(ValueError, match='FIXTURE_CHAT_ENROLLMENT_COHORT'):
+        chat_enrollment_bindings(tmp_path, retirement, operation, alternate)
+    alternate = copy.deepcopy(attempt)
+    alternate['sender_sessions'][0]['enrollment']['sha256'] = 'f' * 64
+    with pytest.raises(ValueError, match='ENROLLMENT_RECEIPT_PIN'):
+        chat_enrollment_bindings(tmp_path, retirement, operation, alternate)
+    alternate = copy.deepcopy(attempt)
+    alternate['sender_sessions'][0]['target']['receiver']['pid'] += 1
+    with pytest.raises(ValueError, match='FIXTURE_CHAT_ENROLLMENT_TARGET'):
+        chat_enrollment_bindings(tmp_path, retirement, operation, alternate)
+    alternate = copy.deepcopy(attempt)
+    alternate['enrollments'][identifier] = dict(binding, path=str(tmp_path / 'elsewhere/enrolled.json'))
+    alternate['sender_sessions'][0]['enrollment'] = alternate['enrollments'][identifier]
+    with pytest.raises(ValueError, match='FIXTURE_CHAT_ENROLLMENT_PATH'):
+        chat_enrollment_bindings(tmp_path, retirement, operation, alternate)
+    Path(intent['path']).write_bytes(canonical(dict(intent_value, operation='another-operation')))
+    with pytest.raises(ValueError, match='ENROLLMENT_INTENT_PIN'):
+        chat_enrollment_bindings(tmp_path, retirement, operation, attempt)
+    Path(intent['path']).write_bytes(canonical(intent_value))
+    write(root / 'unknown.json', dict(result='UNKNOWN'))
+    with pytest.raises(ValueError, match='ENROLLMENT_UNKNOWN_OR_INTENT'):
+        chat_enrollment_bindings(tmp_path, retirement, operation, attempt)
+
+
+def test_chat_enrollment_inputs_precede_common_manifest_and_guard_every_component():
+    function = next(node for node in ast.parse(Path(__file__).read_bytes()).body
+                    if isinstance(node, ast.FunctionDef) and node.name == 'build')
+    calls = [node for node in ast.walk(function) if isinstance(node, ast.Call) and
+             ast.unparse(node.func) == 'retirement.stage_chat_sender']
+    assert len(calls) == 1 and [ast.unparse(value) for value in calls[0].args] == ['retirement_root', 'operation_id']
+    statements = [ast.unparse(node) for node in function.body]
+    enrollment = next(index for index, text in enumerate(statements)
+                      if text == 'inputs.update(chat_enrollment_bindings(retirement_root, retirement, operation_id, chat_attempt))')
+    projection = next(index for index, text in enumerate(statements) if text.startswith('roots, mapping,'))
+    manifest = next(index for index, text in enumerate(statements) if text.startswith('manifest ='))
+    assert enrollment < projection < manifest
+    assert 'prepared_inputs=dict(inputs)' in statements[manifest]
+    assert "component['files'].update(inputs)" in ast.unparse(function)
 
 
 def test_preparation_quiet_waits_past_user_manager_teardown_readonly(monkeypatch):

@@ -10,6 +10,7 @@ from pathlib import Path
 import pwd
 import signal
 import socket
+import stat
 import sqlite3
 import ssl
 import subprocess
@@ -618,6 +619,103 @@ def test_load_contract_never_uses_historical_or_partial_data(prepared):
     samples['ru']['observed_at'] -= 46
     output.write_bytes(target.canonical(sample))
     assert not target.load_observation(config)['current']
+
+
+def test_load_interpreter_requires_exact_operational_pin(monkeypatch):
+    executable = str(Path(sys.executable).resolve())
+    config = dict(python='/private/inaccessible/venv/bin/python',
+                  runtime_namespace=dict(executable=executable), operational_files={executable: 'a' * 64})
+    monkeypatch.setattr(target, 'operational_digest', lambda value: 'a' * 64)
+    monkeypatch.setattr(target, 'interpreter', lambda value: Path(value))
+    assert target.load_interpreter(config) == executable
+    config['operational_files'][executable] = 'b' * 64
+    with pytest.raises(ValueError, match='TARGET_LOAD_INTERPRETER_PIN'):
+        target.load_interpreter(config)
+
+
+def test_load_runner_uses_system_python_without_changing_normal_python(monkeypatch, tmp_path):
+    module = runner_module()
+    (tmp_path / 'records').mkdir()
+    settings = dict(script=dict(path='/public/load.py', sha256='a' * 64),
+                    config=dict(path='/public/plan.json', sha256='b' * 64), output='/derived/load.json',
+                    identity=dict(name='fc-load', uid=993, gid=980))
+    config = dict(root=str(tmp_path), python='/private/venv/bin/python', load_publisher=settings)
+    calls = []
+    monkeypatch.setattr(module, 'invocation', lambda: 'load-identity-test')
+    monkeypatch.setattr(module, 'process_identity', lambda: dict(pid=123))
+    monkeypatch.setattr(module.target, 'pinned', lambda binding: b'public')
+    monkeypatch.setattr(module.target, 'load_interpreter', lambda value: '/usr/bin/python3.14')
+    monkeypatch.setattr(module.target.pwd, 'getpwnam', lambda name: SimpleNamespace(pw_uid=993, pw_gid=980))
+    monkeypatch.setattr(module.target, 'load_observation', lambda value: dict(result='CURRENT', current=True))
+    monkeypatch.setattr(module.target, 'save', lambda path, value: path.write_bytes(target.canonical(value)))
+    monkeypatch.setattr(module.target, 'read', lambda path: Path(path).read_bytes())
+    monkeypatch.setattr(module.subprocess, 'run', lambda arguments, **options: calls.append((arguments, options)))
+    module.sample_load(config, dict(effect_id='c' * 64))
+    assert calls[0][0][:4] == ['/usr/bin/python3.14', '-I', '-B', '/public/load.py']
+    assert callable(calls[0][1]['preexec_fn'])
+    assert config['python'] == '/private/venv/bin/python'
+
+
+def test_actual_load_exec_has_no_capabilities_and_private_venv_is_not_needed(prepared):
+    service = dict(name='fc-load', uid=993, gid=980)
+    for parent in (prepared.base, *prepared.base.parents):
+        if parent == Path('/tmp'):
+            break
+        parent.chmod(0o755)
+    public = prepared.base / 'load-public'
+    public.mkdir(mode=0o755)
+    source = public / 'load.py'
+    source.write_bytes((ROOT / 'scripts/mesh_successor_load.py').read_bytes())
+    source.chmod(0o644)
+    output_parent = public / 'derived'
+    output_parent.mkdir(mode=0o755)
+    os.chown(output_parent, 993, 980)
+    output = output_parent / 'load.json'
+    key = public / 'synthetic-key'
+    key.write_bytes(b'PUBLIC TEST BYTES, NOT A KEY')
+    key.chmod(0o640)
+    os.chown(key, 0, 980)
+    hosts = public / 'synthetic-hosts'
+    hosts.write_bytes(b'PUBLIC TEST BYTES, NOT A HOST PIN')
+    hosts.chmod(0o640)
+    os.chown(hosts, 0, 980)
+    def binding(path):
+        info = path.stat()
+        return dict(path=str(path), sha256=target.digest(path.read_bytes()), uid=info.st_uid,
+                    gid=info.st_gid, mode=stat.S_IMODE(info.st_mode))
+    plan = dict(schema='fc-mesh-successor-load-plan-v1', identity=dict(uid=993, gid=980),
+        output=str(output), ssh=binding(Path('/usr/bin/ssh')), nodes={
+            name: dict(host='192.0.2.' + str(index), key=binding(key), known_hosts=binding(hosts),
+                       country=country, gateway_id=name)
+            for index, (name, country) in enumerate((('ru', 'ru'), ('nl-amsterdam-1', 'nl'),
+                                                     ('nl-amsterdam-2', 'nl')), 1)})
+    configuration = public / 'load-config.json'
+    configuration.write_bytes(target.canonical(plan))
+    configuration.chmod(0o640)
+    os.chown(configuration, 0, 980)
+    private = prepared.base / 'private-access'
+    private.mkdir(mode=0o700)
+    python = private / 'python'
+    python.symlink_to(Path(sys.executable).resolve())
+    executable = str(Path(sys.executable).resolve())
+    config = dict(python=str(python), runtime_namespace=dict(executable=executable),
+                  operational_files={executable: target.operational_digest(executable)}, load_publisher=dict(
+        identity=service, output=str(output),
+        script=dict(path=str(source), sha256=target.digest(source.read_bytes())),
+        config=dict(path=str(configuration), sha256=target.digest(configuration.read_bytes()))))
+    with pytest.raises(PermissionError):
+        subprocess.run([str(python), '-I', '-B', '-c', 'pass'], timeout=5,
+                       preexec_fn=lambda: target.drop_load_identity(service))
+    before = sorted(public.rglob('*'))
+    observed = target.load_preflight(config, target.Budget(time.time() + 10))
+    assert observed['uid'] == 993 and observed['gid'] == 980 and observed['groups'] == []
+    assert observed['capabilities'] == dict(CapEff=0, CapPrm=0, CapBnd=0, CapAmb=0)
+    assert observed['executable'] == executable and observed['business_effect'] is False
+    assert not output.exists() and sorted(public.rglob('*')) == before
+    hosts.chmod(0o600)
+    with pytest.raises(ValueError, match='TARGET_LOAD_EXEC_PREFLIGHT'):
+        target.load_preflight(config, target.Budget(time.time() + 10))
+    assert not output.exists()
 
 
 def test_readiness_refuses_a_live_unit(prepared, monkeypatch):

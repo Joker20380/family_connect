@@ -30,16 +30,26 @@ def test_actual_sample_shape_and_preserved_timestamp(identifier):
 
 @pytest.mark.parametrize('field,value', [
     ('country', 'ru'), ('gateway_id', 'nl-amsterdam-2'), ('observed_at', 1),
-    ('observed_at', int(time.time()) + 600), ('observed_at', True),
+    ('observed_at', 'future'), ('observed_at', True),
     ('cpu_percent', float('nan')), ('cpu_percent', 101), ('rx_mbps', -1),
     ('capacity_mbps', 0), ('channel_percent', None), ('capacity_direction', 'sum'),
     ('private_profile', 'must-not-be-exported'),
 ])
 def test_wrong_or_stale_sample_refuses(field, value):
-    received = sample('nl-amsterdam-1')
-    received[field] = value
+    observed_at = time.time()
+    received = sample('nl-amsterdam-1', observed_at)
+    received[field] = int(observed_at) + 600 if value == 'future' else value
     with pytest.raises(ValueError):
-        load.validate_sample(received, 'nl-amsterdam-1', time.time())
+        load.validate_sample(received, 'nl-amsterdam-1', observed_at)
+
+
+def test_future_case_uses_execution_time_after_delayed_collection(monkeypatch):
+    collection_time = 1796490660
+    execution_time = collection_time + 600
+    received = sample('nl-amsterdam-1', collection_time + 600)
+    assert load.validate_sample(received, 'nl-amsterdam-1', execution_time) is received
+    monkeypatch.setattr(time, 'time', lambda: execution_time)
+    test_wrong_or_stale_sample_refuses('observed_at', 'future')
 
 
 def test_unknown_capacity_remains_unknown():

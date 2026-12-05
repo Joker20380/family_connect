@@ -487,10 +487,9 @@ def sample_load(config, receipt):
     identity = settings['identity']
     account = target.pwd.getpwnam(identity['name'])
     target.require((account.pw_uid, account.pw_gid) == (identity['uid'], identity['gid']), 'TARGET_LOAD_IDENTITY')
+    executable = target.load_interpreter(config)
     def drop_identity():
-        os.setgroups([])
-        os.setgid(identity['gid'])
-        os.setuid(identity['uid'])
+        target.drop_load_identity(identity)
         os.umask(0o022)
         resource.setrlimit(resource.RLIMIT_FSIZE, (2 * 1024 * 1024, 2 * 1024 * 1024))
 
@@ -498,7 +497,7 @@ def sample_load(config, receipt):
     target.save(prefix.with_suffix('.intent.json'), dict(effect_id=receipt['effect_id'],
                 identity=identity, process=process_identity(), at=time.time()))
     with prefix.with_suffix('.stdout').open('xb') as output, prefix.with_suffix('.stderr').open('xb') as errors:
-        subprocess.run([config['python'], '-I', '-B', settings['script']['path'], '--config', settings['config']['path'],
+        subprocess.run([executable, '-I', '-B', settings['script']['path'], '--config', settings['config']['path'],
             '--config-sha256', settings['config']['sha256'], '--output', settings['output'], 'sample'],
             stdout=output, stderr=errors, timeout=40, check=True, preexec_fn=drop_identity)
     observed = target.load_observation(config)

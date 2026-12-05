@@ -1,6 +1,7 @@
 """One disposable native chain with real process loss after durable boundaries."""
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -141,29 +142,50 @@ def install_units(plan):
     save(EVIDENCE / 'units-installed-inactive.json', dict(files={name: sha(name) for name in contents},
          staged_sha256=sha(Path(config['root']) / 'staged.json'), effective=effective))
     probe_unit = config['unit_prefix'] + '-namespace-probe.service'
-    save(EVIDENCE / 'namespace-probe-intent.json', dict(unit=probe_unit,
-         unit_sha256=sha(Path('/etc/systemd/system') / probe_unit), at=time.time()))
+    checker_path = REPO / 'tests/fixtures/mesh_transfer_successor_check.py'
+    checker_pin = sha(checker_path)
+    specification = importlib.util.spec_from_file_location('successor_namespace_checker', checker_path)
+    checker = importlib.util.module_from_spec(specification)
+    specification.loader.exec_module(checker)
+    manager_path = Path('/proc/1/exe').resolve(strict=True)
+    require(manager_path == Path('/usr/lib/systemd/systemd'), 'NAMESPACE_PID1_IDENTITY')
+    manager = dict(pid=1, executable=str(manager_path), sha256=sha(manager_path),
+                   boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip())
+    intent = dict(unit=probe_unit, unit_sha256=sha(Path('/etc/systemd/system') / probe_unit), at=time.time(),
+        operation=plan['operation'], plan_sha256=plan['admission']['runtime']['plan']['sha256'],
+        effect_id=staged['effect_id'], source_sha256=staged['source_sha256'], runtime_sha256=staged['runtime_sha256'],
+        manager=manager, checker=dict(path=str(checker_path), sha256=checker_pin))
+    save(EVIDENCE / 'namespace-probe-intent.json', intent)
     completed = subprocess.run(['/usr/bin/systemctl', 'start', probe_unit], capture_output=True,
                                timeout=min(35, budget.remaining()))
     observation = subprocess.check_output(['/usr/bin/systemctl', 'show', probe_unit,
-        '-p', 'InvocationID,Result,ExecMainStatus,MainPID,ActiveState'], timeout=5).decode()
+        '-p', 'InvocationID,Result,ExecMainPID,ExecMainStatus,MainPID,ActiveState'], timeout=5).decode()
     properties = dict(line.split('=', 1) for line in observation.splitlines())
-    require(len(properties['InvocationID']) == 32, 'NAMESPACE_PROBE_INVOCATION')
-    journal = subprocess.check_output(['/usr/bin/journalctl', '--no-pager', '-o', 'cat', '-n', '12',
-        '_SYSTEMD_INVOCATION_ID=' + properties['InvocationID']], timeout=5)
+    observed_at = time.time()
+    journal = subprocess.check_output(['/usr/bin/journalctl', '--no-pager', '-o', 'json', '-n', '129',
+        '--since=@' + str(intent['at']), '--until=@' + str(observed_at), '-u', probe_unit,
+        '_BOOT_ID=' + manager['boot_id'].replace('-', '')], timeout=min(5, budget.remaining()))
     with (EVIDENCE / 'namespace-probe-journal.private.log').open('xb') as stream:
         stream.write(journal)
-    save(EVIDENCE / 'namespace-probe-observation.json', dict(command_returncode=completed.returncode,
-         properties=properties, journal_sha256=hashlib.sha256(journal).hexdigest(), at=time.time()))
+        stream.flush()
+        os.fsync(stream.fileno())
+    observation = dict(command_returncode=completed.returncode,
+        properties=properties, journal_sha256=hashlib.sha256(journal).hexdigest(), at=observed_at)
+    save(EVIDENCE / 'namespace-probe-raw-observation.json', observation)
     require(completed.returncode == 0 and properties['Result'] == 'success' and
             properties['ExecMainStatus'] == '0' and properties['MainPID'] == '0' and
             properties['ActiveState'] == 'inactive', 'NAMESPACE_PROBE_FAILED_RETAIN_EVIDENCE')
-    responses = [json.loads(line) for line in journal.splitlines() if line.startswith(b'{')]
-    require(len(responses) == 1 and responses[0]['result'] == 'RUNTIME_NAMESPACE_OBSERVED' and
-            responses[0]['operation'] == plan['operation'] and
-            responses[0]['plan_sha256'] == plan['admission']['runtime']['plan']['sha256'] and
-            responses[0]['effect_id'] == staged['effect_id'] and responses[0]['business_effect'] is False,
+    response, terminal = checker.namespace_terminal(journal, intent, observation,
+                                                    config['runtime_namespace']['executable'])
+    require(response['result'] == 'RUNTIME_NAMESPACE_OBSERVED' and
+            response['operation'] == plan['operation'] and
+            response['plan_sha256'] == plan['admission']['runtime']['plan']['sha256'] and
+            response['effect_id'] == staged['effect_id'] and response['business_effect'] is False,
             'NAMESPACE_PROBE_BINDING')
+    require(Path('/proc/1/exe').resolve(strict=True) == manager_path and sha(manager_path) == manager['sha256'] and
+            Path('/proc/sys/kernel/random/boot_id').read_text().strip() == manager['boot_id'] and
+            sha(checker_path) == checker_pin, 'NAMESPACE_PROBE_OBSERVER_BINDING')
+    save(EVIDENCE / 'namespace-probe-observation.json', dict(observation, terminal_provenance=terminal))
     require(not (Path(config['root']) / 'activation-intent.json').exists(), 'PREFLIGHT_ACTIVATED_RUNTIME')
     budget.remaining()
 

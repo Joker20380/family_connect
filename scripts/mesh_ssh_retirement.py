@@ -21,6 +21,7 @@ PROC_ROOT = Path('/proc')
 SESSION_FIELDS = ('Id', 'Leader', 'Name', 'User', 'RemoteHost', 'Service', 'Scope', 'Remote')
 MAILBOX_SCHEMA = 'fc-mesh-mailbox-ssh-retirement-plan-v1'
 CLOCK_SCHEMA = 'fc-mesh-ssh-birth-clock-v1'
+ENROLLMENT_SCHEMA = 'fc-mesh-ssh-live-enrollment-v1'
 
 
 def clock_context(budget):
@@ -226,6 +227,11 @@ def fences(plan):
     if 'clock_anchor' in plan:
         clock_anchor_read(plan['clock_anchor'])
         result['clock_anchor'] = plan['clock_anchor']
+    enrolled = [target['enrollment'] for target in plan['sessions'] if 'enrollment' in target]
+    if enrolled:
+        for binding in enrolled:
+            enrollment_read(binding, plan['operation'])
+        result['enrollments'] = enrolled
     return result
 
 
@@ -284,6 +290,193 @@ def bind_session(plan, target, budget, stack):
     return dict(session=session, scope=scope, authentication=auth, receiver=receiver)
 
 
+def enrollment_namespaces(identifier):
+    result = {}
+    for kind in ('mnt', 'net', 'time'):
+        info = (PROC_ROOT / str(identifier) / 'ns' / kind).stat()
+        result[kind] = [info.st_dev, info.st_ino]
+    return result
+
+
+def enrollment_capture(plan, budget, stack):
+    for name in ('native', 'python', 'sshd'):
+        pinned(stack, plan[name]['path'], plan[name]['sha256'], 32 * 1024 * 1024)
+    key = key_read(plan['authorized_key'], dict(entrypoint=plan['native']['path'], python=plan['python']),
+                   mailbox=plan['receiver_schema'] == MAILBOX_SCHEMA)
+    target = plan['target']
+    session = session_read(target['session'], budget)
+    require(session['Name'] == plan['principal'] and session['User'] == '0', 'ENROLLMENT_PRINCIPAL')
+    scope = scope_read(session, budget)
+    require(scope is not None and not scope['empty'], 'ENROLLMENT_LIVE_SCOPE_REQUIRED')
+    processes = {value['pid']: value for value in scope['processes']}
+    require(int(session['Leader']) in processes and target['receiver']['pid'] in processes and
+            os.getpid() not in processes, 'ENROLLMENT_LIVE_LEADER_REQUIRED')
+    leader, receiver = processes[int(session['Leader'])], processes[target['receiver']['pid']]
+    require(leader['executable'] == plan['sshd']['path'] and leader['uid'] == leader['gid'] == ['0'] * 4,
+            'ENROLLMENT_SSH_HELPER_IDENTITY')
+    process_matches(receiver, target['receiver'])
+    lineage(processes, leader, receiver, plan['sshd']['path'])
+    ancestors, current = {receiver['pid']}, receiver
+    while current['pid'] != leader['pid']:
+        current = processes[current['ppid']]
+        ancestors.add(current['pid'])
+    require(ancestors == set(processes), 'ENROLLMENT_FOREIGN_BRANCH')
+    handles = []
+    for value in processes.values():
+        handle = os.pidfd_open(value['pid'])
+        stack.callback(os.close, handle)
+        handles.append(handle)
+        process_matches(process_read(value['pid']), value)
+    arguments = (PROC_ROOT / str(receiver['pid']) / 'cmdline').read_bytes().rstrip(b'\0').decode().split('\0')
+    suffix = ['-B', plan['native']['path']] if plan['receiver_schema'] == MAILBOX_SCHEMA else [plan['native']['path'], 'register']
+    require(len(arguments) == 3 and arguments[1:] == suffix and
+            str(Path(arguments[0]).resolve()) == receiver['executable'] == plan['python']['path'] and
+            receiver['uid'] == receiver['gid'] == ['0'] * 4, 'ENROLLMENT_NATIVE_ARGUMENTS')
+    physical = Path(plan['native']['path']).stat()
+    viewed = (PROC_ROOT / str(receiver['pid']) / 'root' / plan['native']['path'].lstrip('/')).stat()
+    require((physical.st_dev, physical.st_ino) == (viewed.st_dev, viewed.st_ino), 'ENROLLMENT_NATIVE_NAMESPACE')
+    namespaces = enrollment_namespaces(receiver['pid'])
+    authentication = authentication_read(plan, session, leader, budget)
+    require(authentication['lifetime']['anchor'] == plan['clock_anchor'], 'ENROLLMENT_PREBIRTH_ANCHOR_REQUIRED')
+    repeated = scope_read(session, budget)
+    require(repeated is not None and repeated['identity'] == scope['identity'] and
+            {value['pid'] for value in repeated['processes']} == set(processes), 'ENROLLMENT_SCOPE_CHANGED')
+    for value in repeated['processes']:
+        process_matches(value, processes[value['pid']])
+    require(enrollment_namespaces(receiver['pid']) == namespaces and not select.select(handles, [], [], 0)[0],
+            'ENROLLMENT_CHANGED_DURING_CAPTURE')
+    budget.remaining()
+    return dict(session=session, scope=scope, receiver=receiver, authentication=authentication,
+                namespaces=namespaces, key=key)
+
+
+def enroll(root, plan):
+    require(os.geteuid() == 0, 'ROOT_REQUIRED')
+    fields = {'schema', 'operation', 'participant', 'source_sha256', 'receiver_schema', 'target',
+              'principal', 'authorized_key', 'journal', 'sshd', 'clock_anchor', 'native', 'python', 'expires_at'}
+    require(set(plan) == fields and plan['schema'] == ENROLLMENT_SCHEMA and
+            plan['receiver_schema'] in (MAILBOX_SCHEMA, 'fc-mesh-ssh-retirement-plan-v1') and
+            re.fullmatch('[a-z0-9-]{8,100}', plan['operation']) and plan['participant'] in RECEIVERS and
+            plan['principal'] == 'root' and plan['source_sha256'] == digest(Path(__file__).read_bytes()),
+            'ENROLLMENT_PLAN_BINDING')
+    require(plan['receiver_schema'] != MAILBOX_SCHEMA or plan['participant'] == 'NL1', 'ENROLLMENT_MAILBOX_PARTICIPANT')
+    require(0 < plan['expires_at'] - time.time() <= 60, 'ENROLLMENT_CAPTURE_DEADLINE')
+    clock_anchor_read(plan['clock_anchor'])
+    budget = Budget(plan['expires_at'])
+    require(root.is_absolute() and root == root.resolve() and not root.exists(), 'ENROLLMENT_ONCE_ONLY')
+    info = root.parent.stat()
+    require(info.st_uid == 0 and not info.st_mode & 0o022, 'ENROLLMENT_ROOT_OWNER')
+    root.mkdir(mode=0o700)
+    sync_directory(root.parent)
+    save(root / 'intent.json', plan)
+    try:
+        with ExitStack() as stack:
+            bound = enrollment_capture(plan, budget, stack)
+            result = dict(schema=ENROLLMENT_SCHEMA, operation=plan['operation'], participant=plan['participant'],
+                source_sha256=plan['source_sha256'], boot=bound['receiver']['boot'],
+                intent=dict(path=str(root / 'intent.json'), sha256=digest(read(root / 'intent.json'))),
+                bound=bound, observed_at=time.time(), result='LIVE_SESSION_ENROLLED_NOT_RETIRED',
+                activation_permitted=False, historical_outcomes='UNKNOWN', signals_sent=False)
+            budget.remaining()
+            save(root / 'enrolled.json', result)
+            budget.remaining()
+            return result
+    except Exception as error:
+        save(root / 'unknown.json', dict(result='UNKNOWN', reason=str(error), observed_at=time.time(), activation_permitted=False))
+        raise
+
+
+def enrollment_read(binding, operation):
+    require(set(binding) == {'path', 'sha256'} and Path(binding['path']).name == 'enrolled.json', 'ENROLLMENT_RECEIPT_PATH')
+    raw = read(binding['path'])
+    require(digest(raw) == binding['sha256'], 'ENROLLMENT_RECEIPT_PIN')
+    value = json.loads(raw)
+    require(value['schema'] == ENROLLMENT_SCHEMA and value['operation'] == operation and
+            value['source_sha256'] == digest(Path(__file__).read_bytes()) and
+            value['result'] == 'LIVE_SESSION_ENROLLED_NOT_RETIRED' and value['activation_permitted'] is False and
+            value['historical_outcomes'] == 'UNKNOWN' and value['signals_sent'] is False, 'ENROLLMENT_RECEIPT_BINDING')
+    parent = Path(binding['path']).parent
+    require(value['intent']['path'] == str(parent / 'intent.json') and not (parent / 'unknown.json').exists(),
+            'ENROLLMENT_UNKNOWN_OR_INTENT')
+    intent_raw = read(value['intent']['path'])
+    require(digest(intent_raw) == value['intent']['sha256'], 'ENROLLMENT_INTENT_PIN')
+    intent = json.loads(intent_raw)
+    require(all(intent[name] == value[name] for name in ('operation', 'participant', 'source_sha256')) and
+            value['observed_at'] <= intent['expires_at'] and value['boot'] == value['bound']['receiver']['boot'],
+            'ENROLLMENT_INTENT_BINDING')
+    require(value['bound']['session']['Id'] == intent['target']['session'], 'ENROLLMENT_SESSION_BINDING')
+    process_matches(value['bound']['receiver'], intent['target']['receiver'])
+    clock_anchor_read(intent['clock_anchor'])
+    return dict(value, capture_plan=intent)
+
+
+def enrollment_current(binding, operation, budget):
+    enrolled = enrollment_read(binding, operation)
+    bound, capture = enrolled['bound'], enrolled['capture_plan']
+    expected = bound['receiver']
+    require(enrolled['boot'] == (PROC_ROOT / 'sys/kernel/random/boot_id').read_text().strip(), 'ENROLLMENT_BOOT_CHANGED')
+    session = session_read(bound['session']['Id'], budget)
+    require(session == bound['session'], 'ENROLLMENT_SESSION_CHANGED')
+    scope = scope_read(session, budget)
+    require(scope is not None and not scope['empty'] and scope['identity'] == bound['scope']['identity'] and
+            scope['group'] == bound['scope']['group'], 'ENROLLMENT_SCOPE_REPLACED')
+    current = {value['pid']: value for value in scope['processes']}
+    initial = {value['pid']: value for value in bound['scope']['processes']}
+    require(expected['pid'] in current and os.getpid() not in current, 'ENROLLMENT_RECEIVER_MISSING')
+    receiver = current[expected['pid']]
+    mode = 'ORIGINAL_LIVE_LINEAGE'
+    if receiver['ppid'] == expected['ppid']:
+        require(set(current) == set(initial), 'ENROLLMENT_PARTIAL_LINEAGE')
+        for identifier, value in current.items():
+            process_matches(value, initial[identifier])
+    else:
+        require(receiver['ppid'] == 1 and set(current) == {expected['pid']}, 'ENROLLMENT_ORPHAN_OR_FOREIGN_BRANCH')
+        process_matches(dict(receiver, ppid=expected['ppid']), expected)
+        require(all(not (PROC_ROOT / str(identifier)).exists() for identifier in initial if identifier != expected['pid']),
+                'ENROLLMENT_PARENT_NOT_GONE')
+        mode = 'SAME_RECEIVER_REPARENTED_TO_PID1'
+    require(enrollment_namespaces(expected['pid']) == bound['namespaces'], 'ENROLLMENT_NAMESPACE_CHANGED')
+    anchor, sample = clock_anchor_read(capture['clock_anchor']), clock_sample(budget)
+    lifetime = bound['authentication']['lifetime']
+    require(sample['context'] == anchor['context'] == lifetime['observation']['context'] and
+            sample['monotonic_before_ns'] >= lifetime['observation']['monotonic_after_ns'] and
+            max(lifetime['offset_ns'][0], sample['boottime_ns'] - sample['monotonic_after_ns']) <=
+            min(lifetime['offset_ns'][1], sample['boottime_ns'] - sample['monotonic_before_ns']),
+            'ENROLLMENT_CLOCK_CONTEXT_CHANGED')
+    with ExitStack() as stack:
+        handle = os.pidfd_open(expected['pid'])
+        stack.callback(os.close, handle)
+        process_matches(process_read(expected['pid']), receiver)
+        require(not select.select([handle], [], [], 0)[0], 'ENROLLMENT_RECEIVER_EXITED_DURING_BIND')
+        repeated = scope_read(session, budget)
+        require(repeated is not None and repeated['identity'] == scope['identity'] and
+                {value['pid'] for value in repeated['processes']} == set(current), 'ENROLLMENT_SCOPE_CHANGED_DURING_BIND')
+        for value in repeated['processes']:
+            process_matches(value, current[value['pid']])
+        budget.remaining()
+    return dict(session=session, scope=bound['scope'], authentication=bound['authentication'], receiver=receiver,
+                enrollment=binding, enrollment_mode=mode, observed_at=time.time())
+
+
+def bind_enrolled_session(plan, target, budget, stack):
+    enrolled = enrollment_read(target['enrollment'], plan['operation'])
+    capture = enrolled['capture_plan']
+    entry = json.loads(read(plan['entrypoint_plan']['path']))
+    require(capture['receiver_schema'] == plan['schema'] and capture['participant'] == plan['participant'] and
+            all(capture[name] == plan[name] for name in ('principal', 'authorized_key', 'journal', 'sshd', 'clock_anchor')) and
+            capture['native']['path'] == entry['entrypoint'] and capture['native']['sha256'] == entry['native']['sha256'] and
+            capture['python'] == entry['python'] and target['session'] == capture['target']['session'],
+            'ENROLLMENT_RETIREMENT_BINDING')
+    process_matches(target['receiver'], enrolled['bound']['receiver'])
+    result = enrollment_current(target['enrollment'], plan['operation'], budget)
+    handle = os.pidfd_open(result['receiver']['pid'])
+    stack.callback(os.close, handle)
+    process_matches(process_read(result['receiver']['pid']), result['receiver'])
+    require(not select.select([handle], [], [], 0)[0], 'ENROLLMENT_CHANGED_BEFORE_PREPARE')
+    budget.remaining()
+    return result
+
+
 def prepare(root, path, expected):
     plan = load_plan(path, expected)
     budget = Budget(plan['expires_at'])
@@ -296,7 +489,8 @@ def prepare(root, path, expected):
             budget.remaining()
             return previous
     with ExitStack() as stack:
-        sessions = [bind_session(plan, target, budget, stack) for target in plan['sessions']]
+        sessions = [(bind_enrolled_session(plan, target, budget, stack) if 'enrollment' in target else
+                     bind_session(plan, target, budget, stack)) for target in plan['sessions']]
         require(fences(plan) == binding, 'SSH_FENCE_CHANGED_DURING_BIND')
         budget.remaining()
         require(root.is_absolute() and root == root.resolve(), 'SSH_OPERATION_PATH')
@@ -386,15 +580,54 @@ def retire(root, expected):
         os.close(descriptor)
 
 
+def enrollment_plan(path, expected):
+    raw = read(path)
+    require(digest(raw) == expected, 'ENROLLMENT_PLAN_PIN')
+    plan = json.loads(raw)
+    require(plan['schema'] == ENROLLMENT_SCHEMA and
+            plan['source_sha256'] == digest(Path(__file__).read_bytes()), 'ENROLLMENT_PLAN_BINDING')
+    return plan
+
+
+def enrollment_status(root, path, expected):
+    plan = enrollment_plan(path, expected)
+    require(root.is_absolute() and root == root.resolve(), 'ENROLLMENT_ROOT_PATH')
+    intent = read(root / 'intent.json')
+    require(json.loads(intent) == plan, 'ENROLLMENT_STATUS_INTENT_BINDING')
+    result = dict(schema='fc-mesh-ssh-live-enrollment-status-v1', operation=plan['operation'],
+        participant=plan['participant'], source_sha256=plan['source_sha256'], plan_sha256=expected,
+        intent=dict(path=str(root / 'intent.json'), sha256=digest(intent)), result='UNKNOWN',
+        historical_only=True, current_liveness='NOT_OBSERVED', historical_outcomes='UNKNOWN',
+        activation_permitted=False, transfer_authority=False, signals_sent=False)
+    if (root / 'unknown.json').exists():
+        raw = read(root / 'unknown.json')
+        unknown = json.loads(raw)
+        require(unknown['result'] == 'UNKNOWN' and unknown['activation_permitted'] is False,
+                'ENROLLMENT_UNKNOWN_BINDING')
+        result.update(unknown=unknown, unknown_receipt=dict(path=str(root / 'unknown.json'), sha256=digest(raw)))
+    elif (root / 'enrolled.json').exists():
+        binding = dict(path=str(root / 'enrolled.json'), sha256=digest(read(root / 'enrolled.json')))
+        record = enrollment_read(binding, plan['operation'])
+        require(record['capture_plan'] == plan, 'ENROLLMENT_STATUS_CAPTURE_BINDING')
+        result.update(result=record['result'], receipt=binding, record=record)
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('prepare', 'retire', 'observe'))
+    parser.add_argument('action', choices=('prepare', 'retire', 'observe', 'enroll', 'enrollment-status'))
     parser.add_argument('--root', type=Path, required=True)
     parser.add_argument('--plan', type=Path)
     parser.add_argument('--plan-sha256', required=True)
     args = parser.parse_args()
-    result = (prepare(args.root, args.plan, args.plan_sha256) if args.action == 'prepare' else
-              retire(args.root, args.plan_sha256) if args.action == 'retire' else observe(args.root, args.plan_sha256))
+    if args.action in ('enroll', 'enrollment-status'):
+        if args.plan is None:
+            parser.error('--plan is required for enrollment actions')
+        result = (enroll(args.root, enrollment_plan(args.plan, args.plan_sha256)) if args.action == 'enroll' else
+                  enrollment_status(args.root, args.plan, args.plan_sha256))
+    else:
+        result = (prepare(args.root, args.plan, args.plan_sha256) if args.action == 'prepare' else
+                  retire(args.root, args.plan_sha256) if args.action == 'retire' else observe(args.root, args.plan_sha256))
     print(json.dumps(result, sort_keys=True))
 
 

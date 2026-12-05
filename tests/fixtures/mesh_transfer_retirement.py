@@ -644,8 +644,27 @@ def chat_sender_session(target, group, budget, *, diagnostics=None, clock_anchor
     return dict(observed, client=clients[0], connection=connections[0], observed_at=time.time())
 
 
-def stage_chat_sender(root):
+def enroll_chat_session(root, operation, observed, clock_anchor, budget):
+    target = observed['target']
+    plan = dict(schema=ssh.ENROLLMENT_SCHEMA, operation=operation, participant='NL1',
+        source_sha256=sha(ssh.__file__), receiver_schema=ssh.MAILBOX_SCHEMA, target=target,
+        principal='root', authorized_key=key_binding('chat'),
+        journal='/var/log/journal/'+cohort.MACHINE.read_text().strip()+'/system.journal',
+        sshd={name: observed['session_binary'][name] for name in ('path', 'sha256')},
+        clock_anchor=clock_anchor, native=pin(capture_mailbox.ROOT/'accept_membership.py'),
+        python=pin(PYTHON), expires_at=min(int(budget.expires_at), int(time.time())+15))
+    directory = root/('chat-session-'+target['session'])
+    ssh.enroll(directory, plan)
+    binding = pin(directory/'enrolled.json')
+    ssh.enrollment_read(binding, operation)
+    budget.remaining()
+    return binding
+
+
+def stage_chat_sender(root, operation):
     root = guarded(root)
+    assert isinstance(operation, str) and 8 <= len(operation) <= 100 and \
+        all(character in 'abcdefghijklmnopqrstuvwxyz0123456789-' for character in operation), 'CHAT_OPERATION_REQUIRED'
     assert not any((root/name).exists() for name in ('chat-sender-intent.json', 'chat-sender-staged.json', 'chat-sender-unknown.json', 'build-intent.json')), 'SOURCE_CHAT_ONCE_ONLY_RETAIN_UNKNOWN'
     preflight = held_pam_preflight(root)
     budget = http.Budget(time.time()+20)
@@ -656,7 +675,7 @@ def stage_chat_sender(root):
     assert before['unit']['ActiveState'] in ('inactive', 'failed') and before['unit']['MainPID'] == '0' and not before['group']['populated'] and not before['group']['processes'], 'CHAT_SOURCE_ALREADY_RUNNING'
     timer = sender.unit_read(sender.TIMERS[0], budget)
     assert timer['ActiveState'] == 'inactive', 'CHAT_TIMER_MUST_BE_INACTIVE'
-    save(root/'chat-sender-intent.json', dict(source_sha256=sha(__file__), started_at=time.time(),
+    save(root/'chat-sender-intent.json', dict(operation=operation, source_sha256=sha(__file__), started_at=time.time(),
         expires_at=budget.expires_at, baseline=baseline, before=before, held_lock=lock, timer=timer,
         preflight=preflight))
     observations, accepted, candidates = [], {}, []
@@ -682,8 +701,10 @@ def stage_chat_sender(root):
             assert len(fresh) <= 1, 'CHAT_UNATTRIBUTED_NEW_PAM_SESSIONS'
             for target in fresh:
                 if target['session'] not in accepted:
-                    accepted[target['session']] = chat_sender_session(target, current['group'], budget,
+                    observed = chat_sender_session(target, current['group'], budget,
                         diagnostics=candidates, clock_anchor=preflight['clock_anchor'])
+                    enrolled = enroll_chat_session(root, operation, observed, preflight['clock_anchor'], budget)
+                    accepted[target['session']] = dict(observed, enrollment=enrolled)
             assert len(observations) <= 200, 'CHAT_SOURCE_OBSERVATION_BOUND'
             if invocation and current['unit']['ActiveState'] in ('inactive', 'failed') and not current['group']['populated'] and not current['group']['processes']:
                 assert current['sequence'] == before['sequence']+1 and len(accepted) == 1, 'CHAT_ATTEMPT_NOT_OBSERVED'
@@ -692,7 +713,8 @@ def stage_chat_sender(root):
                 break
             time.sleep(min(.05, budget.remaining()))
         held = manual_chat_lock(root, lock)
-        result = dict(result='SOURCE_CHAT_SNAPSHOT_OBSERVED_NOT_PUBLICATION_SUCCESS', source_sha256=sha(__file__),
+        result = dict(result='SOURCE_CHAT_SNAPSHOT_OBSERVED_NOT_PUBLICATION_SUCCESS', operation=operation,
+            enrollments={name: observed['enrollment'] for name, observed in accepted.items()}, source_sha256=sha(__file__),
             source_sequence=current['sequence'], source_invocation=invocation, held_lock_owner=held['owner'],
             held_lock=held, before=before, final=current, sender_sessions=list(accepted.values()), observations=observations,
             candidates=candidates,
@@ -745,7 +767,7 @@ def paid_chat_guard(root, budget):
         sender.profile(current['unit']) == sender.profile(final['unit']) and current['outcome'] == final['outcome'] and \
         all(current['unit'][key] == final['unit'][key] for key in ('InvocationID', 'ActiveState', 'SubState', 'MainPID')) and \
         not current['group']['populated'] and not current['group']['processes'], 'PAID_CHAT_CHANGED_BEFORE_MANUAL_SNAPSHOT'
-    return dict(receipt=pin(root/'chat-sender-staged.json'), held_lock=held)
+    return dict(receipt=pin(root/'chat-sender-staged.json'), held_lock=held, operation=staged['operation'])
 
 
 def paid_node_observations(readiness, budget):
@@ -897,6 +919,7 @@ def stage_paid_sender(root, operation, manifest_sha256, expires_at):
     assert type(expires_at) is int and 0 < expires_at-time.time() <= 600, 'PAID_COMMON_DEADLINE'
     budget = http.Budget(min(expires_at, time.time()+60))
     chat = paid_chat_guard(root, budget)
+    assert chat['operation'] == operation, 'PAID_CHAT_OPERATION_CHANGED'
     baseline = sessions_read()
     assert baseline is not None, 'PAID_BASELINE_PAM_REQUIRED'
     pam_baseline = paid_pam_census(budget)
@@ -1481,16 +1504,18 @@ def build(root, operation, manifest_sha256, expires_at):
         result='LIVE_NATIVE_MANUAL_LOCK_HELD_THROUGH_JOB_WITNESS_START', observed_at=time.time()))
     sessions = wait(sessions_read)
     manual_chat_lock(root, chat_attempt['held_lock'])
-    for observation in read(root/'chat-sender-staged.json')['sender_sessions']:
+    chat_staged = read(root/'chat-sender-staged.json')
+    assert chat_staged['operation'] == operation, 'CHAT_RETIREMENT_OPERATION_CHANGED'
+    for observation in chat_staged['sender_sessions']:
         target = observation['target']
-        try:
-            actual = receiver.process_read(target['receiver']['pid'])
-        except (FileNotFoundError, ProcessLookupError):
-            continue
-        if (actual['start'], actual['boot']) == (target['receiver']['start'], target['receiver']['boot']):
-            receiver.process_matches(actual, target['receiver'])
-            assert any(item['session'] == target['session'] and item['receiver']['pid'] == actual['pid']
-                       for item in sessions['chat']), 'LIVE_SOURCE_CHAT_PAM_OMITTED'
+        binding = chat_staged['enrollments'][target['session']]
+        assert binding == observation['enrollment'], 'CHAT_ENROLLMENT_RECEIPT_CHANGED'
+        observed = ssh.enrollment_current(binding, operation, http.Budget(expires_at))
+        selected = [index for index, item in enumerate(sessions['chat'])
+                    if item['session'] == target['session'] and item['receiver']['pid'] == target['receiver']['pid']]
+        assert len(selected) == 1, 'LIVE_SOURCE_CHAT_PAM_OMITTED'
+        receiver.process_matches(sessions['chat'][selected[0]]['receiver'], observed['receiver'])
+        sessions['chat'][selected[0]] = dict(target, enrollment=binding)
     entries = {role: stage_entry(root, role, readiness['namespaces']['NL1' if role == 'chat' else role])
                for role in (*native.NODES, 'chat')}
     components = receiver_plans(root, readiness, entries, sessions, operation, manifest_sha256, expires_at)
@@ -1995,22 +2020,56 @@ def chat_sender_test_inputs(tmp_path, monkeypatch):
         events.append('pam-and-socket')
         return dict(target=fresh, scope=group)
     monkeypatch.setitem(globals(), 'chat_sender_session', session)
+    def enroll(value, operation, observed, clock_anchor, budget):
+        assert value == root and operation == 'fixture-chat' and observed['target'] == fresh
+        events.append('durable-live-enrollment')
+        return dict(path=str(root/'chat-session-source/enrolled.json'), sha256='e'*64)
+    monkeypatch.setitem(globals(), 'enroll_chat_session', enroll)
     return root, states, events, lock
 
 
 def test_chat_source_once_only_and_no_publication_claim(tmp_path, monkeypatch):
     import pytest
     root, states, events, lock = chat_sender_test_inputs(tmp_path, monkeypatch)
-    result = stage_chat_sender(root)
+    result = stage_chat_sender(root, 'fixture-chat')
     assert result['result'] == 'SOURCE_CHAT_SNAPSHOT_OBSERVED_NOT_PUBLICATION_SUCCESS'
     assert result['source_sequence'] == 3 and result['source_invocation'] == 'new'
     assert result['publication'] == 'UNKNOWN_NOT_ACKNOWLEDGED' and result['held_lock_owner'] == lock['owner']
     assert result['receipt'] == pin(root/'chat-sender-staged.json')
+    assert result['operation'] == read(root/'chat-sender-intent.json')['operation'] == 'fixture-chat'
+    assert result['enrollments'] == {'source': result['sender_sessions'][0]['enrollment']}
+    assert result['sender_sessions'][0]['target'] == dict(session='source', receiver=dict(pid=11))
     assert [event for event in events if type(event) is tuple] == [('/usr/bin/systemctl', 'start', '--no-block', sender.SERVICES[0])]
-    assert events.index('pam-and-socket') > 0 and not states
+    assert 0 < events.index('pam-and-socket') < events.index('durable-live-enrollment') and not states
     assert all('runtime' not in observation['state'] for observation in result['observations'])
     with pytest.raises(AssertionError, match='SOURCE_CHAT_ONCE_ONLY'):
-        stage_chat_sender(root)
+        stage_chat_sender(root, 'fixture-chat')
+
+
+def test_chat_operation_required_before_any_launch(tmp_path, monkeypatch):
+    import pytest
+    root, states, events, lock = chat_sender_test_inputs(tmp_path, monkeypatch)
+    with pytest.raises(AssertionError, match='CHAT_OPERATION_REQUIRED'):
+        stage_chat_sender(root, None)
+    assert not events and len(states) == 3 and not list(root.iterdir())
+
+
+def test_chat_enrollment_refusal_retains_unknown_never_relaunches(tmp_path, monkeypatch):
+    import pytest
+    root, states, events, lock = chat_sender_test_inputs(tmp_path, monkeypatch)
+    def refused(*args):
+        assert events[-1] == 'pam-and-socket' and len(states) == 1
+        raise ValueError('ENROLLMENT_LIVE_LEADER_REQUIRED')
+    monkeypatch.setitem(globals(), 'enroll_chat_session', refused)
+    with pytest.raises(ValueError, match='ENROLLMENT_LIVE_LEADER_REQUIRED'):
+        stage_chat_sender(root, 'fixture-chat')
+    unknown = read(root/'chat-sender-unknown.json')
+    assert unknown['result'] == 'UNKNOWN' and unknown['sender_sessions'] == []
+    assert unknown['observations'][-1]['verification'] == 'NOT_VERIFIED'
+    assert not (root/'chat-sender-staged.json').exists()
+    with pytest.raises(AssertionError, match='SOURCE_CHAT_ONCE_ONLY'):
+        stage_chat_sender(root, 'fixture-chat')
+    assert len([event for event in events if type(event) is tuple]) == 1
 
 
 def test_chat_source_lock_loss_retains_unknown_no_retry(tmp_path, monkeypatch):
@@ -2023,11 +2082,11 @@ def test_chat_source_lock_loss_retains_unknown_no_retry(tmp_path, monkeypatch):
         return original(value, expected)
     monkeypatch.setitem(globals(), 'manual_chat_lock', held)
     with pytest.raises(RuntimeError, match='CHAT_MANUAL_FLOCK_OWNER'):
-        stage_chat_sender(root)
+        stage_chat_sender(root, 'fixture-chat')
     assert read(root/'chat-sender-unknown.json')['result'] == 'UNKNOWN'
     assert not (root/'chat-sender-staged.json').exists()
     with pytest.raises(AssertionError, match='SOURCE_CHAT_ONCE_ONLY'):
-        stage_chat_sender(root)
+        stage_chat_sender(root, 'fixture-chat')
 
 
 def test_chat_source_requires_real_new_pam_not_initial_manual(tmp_path, monkeypatch):
@@ -2035,7 +2094,7 @@ def test_chat_source_requires_real_new_pam_not_initial_manual(tmp_path, monkeypa
     root, states, events, lock = chat_sender_test_inputs(tmp_path, monkeypatch)
     monkeypatch.setitem(globals(), 'sessions_read', lambda: dict(chat=[dict(session='manual', receiver=dict(pid=10))]))
     with pytest.raises(AssertionError, match='CHAT_ATTEMPT_NOT_OBSERVED'):
-        stage_chat_sender(root)
+        stage_chat_sender(root, 'fixture-chat')
     assert read(root/'chat-sender-unknown.json')['sender_sessions'] == []
 
 
@@ -2044,7 +2103,7 @@ def test_chat_source_rejects_repeated_snapshot_and_success_ack(tmp_path, monkeyp
     root, states, events, lock = chat_sender_test_inputs(tmp_path, monkeypatch)
     states[1]['sequence'] = 4
     with pytest.raises(AssertionError, match='CHAT_SOURCE_SEQUENCE_NOT_ONCE'):
-        stage_chat_sender(root)
+        stage_chat_sender(root, 'fixture-chat')
     assert not (root/'chat-sender-staged.json').exists()
 
 
@@ -2053,13 +2112,13 @@ def test_chat_source_rejects_success_while_native_lock_held(tmp_path, monkeypatc
     root, states, events, lock = chat_sender_test_inputs(tmp_path, monkeypatch)
     states[-1]['outcome']['ExecMainStatus'] = '0'
     with pytest.raises(AssertionError, match='CHAT_BLOCKED_NATIVE_OUTCOME_UNEXPECTED'):
-        stage_chat_sender(root)
+        stage_chat_sender(root, 'fixture-chat')
 
 
 def test_chat_staged_requires_newer_manual_and_unchanged_invocation(tmp_path, monkeypatch):
     import pytest
     root, states, events, lock = chat_sender_test_inputs(tmp_path, monkeypatch)
-    result = stage_chat_sender(root)
+    result = stage_chat_sender(root, 'fixture-chat')
     final = dict(result['final'], sequence=4)
     monkeypatch.setitem(globals(), 'chat_source_state', lambda budget: final)
     with pytest.raises(AssertionError, match='CHAT_MANUAL_SNAPSHOT_MUST_SUPERSEDE_SOURCE'):
@@ -2133,7 +2192,7 @@ def test_chat_candidate_failure_retains_current_not_attested(tmp_path, monkeypat
         raise AssertionError('EXACT_CANDIDATE_REFUSED')
     monkeypatch.setitem(globals(), 'chat_sender_session', rejected)
     with pytest.raises(AssertionError, match='EXACT_CANDIDATE_REFUSED'):
-        stage_chat_sender(root)
+        stage_chat_sender(root, 'fixture-chat')
     unknown = read(root/'chat-sender-unknown.json')
     assert unknown['sender_sessions'] == [] and unknown['result'] == 'UNKNOWN'
     assert unknown['observations'][-1]['state']['sequence'] == 3
@@ -2165,7 +2224,7 @@ def test_chat_preflight_refusal_happens_before_intent_or_source_launch(tmp_path,
         raise ValueError('HELD_SSH_SESSION_HELPER_IDENTITY')
     monkeypatch.setitem(globals(), 'held_pam_preflight', refused)
     with pytest.raises(ValueError, match='HELD_SSH_SESSION_HELPER_IDENTITY'):
-        stage_chat_sender(root)
+        stage_chat_sender(root, 'fixture-chat')
     assert list(root.iterdir()) == [] and events == [] and len(states) == 3
 
 
@@ -2269,7 +2328,7 @@ def paid_sender_test_inputs(tmp_path, monkeypatch):
         events.append('paid-dispatch')
         return ''
     monkeypatch.setitem(globals(), 'guarded', lambda value: value)
-    monkeypatch.setitem(globals(), 'paid_chat_guard', lambda *args: dict(receipt={'chat': 'pin'}, held_lock={'owner': 10}))
+    monkeypatch.setitem(globals(), 'paid_chat_guard', lambda *args: dict(receipt={'chat': 'pin'}, held_lock={'owner': 10}, operation='paid-ordering-test'))
     monkeypatch.setitem(globals(), 'sessions_read', lambda: copy.deepcopy(baseline))
     monkeypatch.setitem(globals(), 'paid_pam_census', lambda budget: {'held-pam': {'Leader': '10'}})
     monkeypatch.setitem(globals(), 'paid_source_state', lambda budget: copy.deepcopy(states.pop(0) if states else final))
@@ -2459,7 +2518,7 @@ def test_build_consumes_paid_stage_without_restarting_any_sender(tmp_path, monke
     root, expires, states, final, baseline, nodes, events = paid_sender_test_inputs(tmp_path, monkeypatch)
     result = stage_paid_sender(root, 'paid-ordering-test', 'a'*64, expires)
     save(root/'late-inputs.json', dict(requests={'chat': {'sequence': 2}}))
-    save(root/'chat-sender-staged.json', dict(sender_sessions=[]))
+    save(root/'chat-sender-staged.json', dict(sender_sessions=[], operation='paid-ordering-test'))
     monkeypatch.setitem(globals(), 'validate_late_inputs', lambda value: read(value/'late-inputs.json'))
     monkeypatch.setitem(globals(), 'staged_chat_read', lambda *args: dict(receipt={'chat': 'pin'}, held_lock={}))
     monkeypatch.setitem(globals(), 'staged_paid_read', lambda *args, **kwargs: result)
@@ -2475,6 +2534,41 @@ def test_build_consumes_paid_stage_without_restarting_any_sender(tmp_path, monke
         build(root, 'paid-ordering-test', 'a'*64, expires)
     assert read(root/'build-intent.json')['paid_attempt'] == result['receipt']
     assert events.count('paid-dispatch') == 1
+
+
+def test_build_preserves_enrolled_target_instead_of_rebinding_orphan_parent(tmp_path, monkeypatch):
+    import pytest
+    root, expires, states, final, baseline, nodes, events = paid_sender_test_inputs(tmp_path, monkeypatch)
+    paid = stage_paid_sender(root, 'paid-ordering-test', 'a'*64, expires)
+    original = dict(pid=20, start=30, boot='boot', uid=['0']*4, gid=['0']*4, argv_sha256='argv',
+                    executable='/usr/bin/python3', cgroup='0::/session-c1.scope', session=20, ppid=19)
+    target = dict(session='c1', receiver=original)
+    current = dict(original, ppid=1)
+    census = dict(chat=[dict(session='c1', receiver=current)])
+    binding = dict(path=str(root/'chat-session-c1/enrolled.json'), sha256='e'*64)
+    save(root/'late-inputs.json', dict(requests={'chat': {'sequence': 2}}))
+    save(root/'chat-sender-staged.json', dict(operation='paid-ordering-test', enrollments={'c1': binding},
+        sender_sessions=[dict(target=target, enrollment=binding)]))
+    monkeypatch.setitem(globals(), 'validate_late_inputs', lambda value: read(value/'late-inputs.json'))
+    monkeypatch.setitem(globals(), 'staged_chat_read', lambda *args: dict(receipt={'chat': 'pin'}, held_lock={}))
+    monkeypatch.setitem(globals(), 'staged_paid_read', lambda *args, **kwargs: paid)
+    monkeypatch.setitem(globals(), 'manual_chat_lock', lambda *args: {})
+    monkeypatch.setitem(globals(), 'sessions_read', lambda: census)
+    def enrolled(pin_value, operation, budget):
+        assert pin_value == binding and operation == 'paid-ordering-test' and budget.expires_at == expires
+        return dict(receiver=current)
+    monkeypatch.setattr(ssh, 'enrollment_current', enrolled)
+    def tail(*args):
+        assert census['chat'] == [dict(target, enrollment=binding)]
+        raise RuntimeError('TEST_TAIL_BOUNDARY')
+    monkeypatch.setitem(globals(), 'stage_entry', tail)
+    monkeypatch.setattr(http, 'command', lambda *args, **kwargs: pytest.fail('sender replay'))
+    readiness = read(root/'readiness.json')
+    readiness['namespaces'] = {role: {} for role in native.NODES}
+    (root/'readiness.json').write_bytes(cohort.canonical(readiness))
+    with pytest.raises(RuntimeError, match='TEST_TAIL_BOUNDARY'):
+        build(root, 'paid-ordering-test', 'a'*64, expires)
+    assert events.count('paid-dispatch') == 1 and current['ppid'] == 1 and original['ppid'] == 19
 
 
 def main():
@@ -2497,7 +2591,7 @@ def main():
         selected = dict(path=str(args.stage_source), sha256=args.stage_source_sha256) if args.stage_source else None
         result = held_pam_preflight(args.root, stage_source=selected)
     elif args.action == 'stage-chat':
-        result = stage_chat_sender(args.root)
+        result = stage_chat_sender(args.root, args.operation)
     elif args.action == 'hold':
         hold(args.root)
         return

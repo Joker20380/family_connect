@@ -1,5 +1,21 @@
 # Текущее состояние / Current state
 
+5December17:57UTC — actual1732 operation `isolated-native-transfer-20261205-1753` now passes
+live SSH/PAM enrollment, installed sender completion, full plan construction, inactive runtime
+staging and the real PID1 namespace probe. It stops before closure dispatch: the common pin reader
+rejects three legitimate zero-byte installed runtime files. Its durable intent, expired late
+requests and all evidence are retained; the stopped stand is not replayed. A narrowly bounded
+component-input reader and pre-intent check are being integrated before another full rehearsal.
+Live enrollment has174 focused root checks; namespace terminal observation has110 checks and a
+real PID1 collected-unit probe; actual UID993 load execution has62 root checks. These are separate
+component results, not full closure. Production17:44:53 verifies real OWNER-assisted renewal
+scheduled-1796491640-0833ea8d6ac2848d, COMMITTED/CLEANED/unowned on all three nodes, floor27515,
+leaf/CRL through21:27:51UTC. RU paid-watch6217 restarts remains UNKNOWN. OWNER still ends19:00UTC.
+Checkpoint2742450c is remote-verified; its wire passes, Linux/phase0 continue. The earlier f157
+Linux failure is traced to a test's collection-time future timestamp, not a runtime freshness
+defect;28 targeted checks pass after computing that timestamp at execution time. Original CI
+failure/artifact remain retained. Full composition, production transfer and OWNER-off remain open.
+
 5December17:31UTC — a collected one-shot systemd unit is no longer mistaken for an unknown
 sender result when retained live process evidence and the exact trusted PID1 journal prove its
 terminal outcome. The1658 original UNKNOWN stays unchanged; a separate read-only observation

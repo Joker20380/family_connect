@@ -164,6 +164,56 @@ def identity_binding(context, identity, unit):
                 'CHECK_RUNTIME_IMPORT_PIN')
 
 
+def namespace_terminal(journal, intent, observation, executable):
+    require(len(journal) <= 2 * 1024 * 1024, 'CHECK_PROBE_JOURNAL_BOUND')
+    records = [json.loads(line) for line in journal.splitlines()]
+    require(len(records) == 4, 'CHECK_PROBE_TERMINAL_RECORD_COUNT')
+    require(len({record['__CURSOR'] for record in records}) == 4, 'CHECK_PROBE_DUPLICATE_CURSOR')
+    times = [int(record['__REALTIME_TIMESTAMP']) / 1000000 for record in records]
+    monotonic = [int(record['__MONOTONIC_TIMESTAMP']) for record in records]
+    require(all(intent['at'] <= value <= observation['at'] for value in times) and
+            all(left < right for left, right in zip(monotonic, monotonic[1:])), 'CHECK_PROBE_JOURNAL_ORDER')
+    start, output, deactivated, finished = records
+    response = json.loads(output['MESSAGE'])
+    process = response['process']
+    invocation = process['invocation_id']
+    manager = intent['manager']
+    boot = manager['boot_id'].replace('-', '')
+    require(re.fullmatch('[a-f0-9]{32}', boot) and re.fullmatch('[a-f0-9]{32}', invocation) and
+            process['boot_id'].replace('-', '') == boot and type(process['pid']) is int and
+            process['pid'] > 1 and str(process['start_ticks']).isdigit() and
+            int(process['start_ticks']) > 0 and all(record['_BOOT_ID'] == boot for record in records),
+            'CHECK_PROBE_PROCESS_BOOT')
+    require(manager['pid'] == 1 and manager['executable'] == '/usr/lib/systemd/systemd' and
+            re.fullmatch('[a-f0-9]{64}', manager['sha256']), 'CHECK_PROBE_MANAGER_BINDING')
+    identifiers = ('7d4958e842da4a758f6c1cdc7b36dcc5', '7ad2d189f7e94e70a38c781354912448',
+                   '39f53479d3a045ac8e11786248231fbf')
+    for record, identifier in zip((start, deactivated, finished), identifiers):
+        require(record.get('MESSAGE_ID') == identifier and record.get('UNIT') == intent['unit'] and
+                record.get('INVOCATION_ID') == invocation and record.get('_PID') == '1' and
+                record.get('_UID') == '0' and record.get('_GID') == '0' and
+                record.get('_EXE') == manager['executable'] and record.get('_TRANSPORT') == 'journal' and
+                record.get('_SYSTEMD_UNIT') == 'init.scope', 'CHECK_PROBE_PID1_RECORD')
+    require(start.get('JOB_TYPE') == finished.get('JOB_TYPE') == 'start' and
+            start.get('JOB_ID', '').isdigit() and int(start['JOB_ID']) > 0 and
+            start['JOB_ID'] == finished.get('JOB_ID') and finished.get('JOB_RESULT') == 'done',
+            'CHECK_PROBE_PID1_JOB')
+    require(output.get('_PID') == str(process['pid']) and output.get('_EXE') == executable and
+            output.get('_UID') == '0' and output.get('_GID') == '0' and
+            output.get('_SYSTEMD_UNIT') == intent['unit'] and output.get('_SYSTEMD_INVOCATION_ID') == invocation and
+            output.get('_TRANSPORT') == 'stdout' and response['identity']['executable_realpath'] == executable,
+            'CHECK_PROBE_RUNNER_RECORD')
+    properties = observation['properties']
+    require(properties['InvocationID'] in ('', invocation), 'CHECK_PROBE_RAW_INVOCATION_CONFLICT')
+    if 'ExecMainPID' in properties:
+        require(properties['ExecMainPID'] in ('0', str(process['pid'])), 'CHECK_PROBE_RAW_PID_CONFLICT')
+    terminal = dict(schema='fc-mesh-namespace-terminal-v1', provenance='TRUSTED_PID1_JOURNAL_AND_RUNNER_STDOUT',
+        invocation_id=invocation, pid=process['pid'], boot_id=manager['boot_id'], job_id=start['JOB_ID'],
+        journal_sha256=digest(journal), manager_sha256=manager['sha256'],
+        cursors=[record['__CURSOR'] for record in records], raw_properties_preserved=True)
+    return response, terminal
+
+
 def namespace_probe(context):
     root, config = context['runtime'], context['config']
     evidence = context['root'] / 'evidence/fault-harness'
@@ -177,6 +227,9 @@ def namespace_probe(context):
     intent = json.loads(intent_raw)
     observation_raw = read(evidence / 'namespace-probe-observation.json')
     observation = json.loads(observation_raw)
+    raw_observation = load(evidence / 'namespace-probe-raw-observation.json')
+    require(raw_observation == {name: value for name, value in observation.items()
+                               if name != 'terminal_provenance'}, 'CHECK_PROBE_RAW_OBSERVATION')
     journal = read(evidence / 'namespace-probe-journal.private.log')
     expected_unit = context['receipt']['pins']['artifacts']['units/' + unit]
     require(installed['staged_sha256'] == digest(staged_raw) and
@@ -185,27 +238,32 @@ def namespace_probe(context):
             staged['source_sha256'] == context['receipt']['source_sha256'] and
             staged['runtime_sha256'] == context['receipt']['runtime_sha256'] and
             intent['unit'] == unit and intent['unit_sha256'] == expected_unit and
+            intent['operation'] == context['master']['operation'] and
+            intent['plan_sha256'] == context['binding']['sha256'] and
+            intent['effect_id'] == staged['effect_id'] and intent['source_sha256'] == staged['source_sha256'] and
+            intent['runtime_sha256'] == staged['runtime_sha256'] and
+            intent['checker'] == dict(path=str(Path(__file__).resolve()), sha256=digest(read(Path(__file__).resolve()))) and
             installed['files']['/etc/systemd/system/' + unit] == expected_unit and
             digest(read(root / 'units' / unit)) == expected_unit, 'CHECK_PROBE_C_PINS')
     properties = observation['properties']
     require(observation['command_returncode'] == 0 and properties['Result'] == 'success' and
             properties['ExecMainStatus'] == '0' and properties['MainPID'] == '0' and
             properties['ActiveState'] == 'inactive' and
-            re.fullmatch('[a-f0-9]{32}', properties['InvocationID']) and
             observation['journal_sha256'] == digest(journal), 'CHECK_PROBE_COMPLETION')
     require(all(type(value) in (int, float) and math.isfinite(value)
                 for value in (intent['at'], observation['at'])) and
             intent['at'] <= observation['at'] <= context['active']['admitted_at'] and
             observation['at'] <= context['receipt']['expires_at'], 'CHECK_PROBE_ORIGINAL_WINDOW')
-    responses = [json.loads(line) for line in journal.splitlines() if line.startswith(b'{')]
-    require(len(responses) == 1, 'CHECK_PROBE_RESPONSE_COUNT')
-    response = responses[0]
+    require(intent['manager']['boot_id'] == read('/proc/sys/kernel/random/boot_id').decode().strip() and
+            digest(read(intent['manager']['executable'])) == intent['manager']['sha256'],
+            'CHECK_PROBE_CURRENT_MANAGER')
+    response, terminal = namespace_terminal(journal, intent, observation, config['runtime_namespace']['executable'])
+    require(observation['terminal_provenance'] == terminal, 'CHECK_PROBE_TERMINAL_PROVENANCE')
     require(response['result'] == 'RUNTIME_NAMESPACE_OBSERVED' and
             response['operation'] == context['master']['operation'] and
             response['plan_sha256'] == context['binding']['sha256'] and
             response['effect_id'] == context['receipt']['effect_id'] and
-            response['business_effect'] is False and
-            response['process']['invocation_id'] == properties['InvocationID'], 'CHECK_PROBE_RESPONSE_BINDING')
+            response['business_effect'] is False, 'CHECK_PROBE_RESPONSE_BINDING')
     identity_binding(context, response['identity'], unit)
     identity_binding(context, response['publisher']['identity'], unit)
     chat = response['publisher']['chat']
@@ -218,7 +276,8 @@ def namespace_probe(context):
             'CHECK_PROBE_PRIVATE_NAMESPACE')
     return dict(result='VERIFIED', operation=response['operation'], plan_sha256=response['plan_sha256'],
                 source_sha256=staged['source_sha256'], runtime_sha256=staged['runtime_sha256'],
-                effect_id=response['effect_id'], invocation_id=properties['InvocationID'],
+                effect_id=response['effect_id'], invocation_id=terminal['invocation_id'],
+                terminal_provenance=terminal, raw_properties=properties,
                 unit_sha256=expected_unit, intent_sha256=digest(intent_raw),
                 observation_sha256=digest(observation_raw), journal_sha256=digest(journal),
                 identity=response['identity'], publisher=response['publisher'], scope='ORIGINAL_WINDOW_PRE_ADMISSION_PROBE')

@@ -65,11 +65,17 @@ class SyntheticEvidence:
             staged_sha256=check.digest(self.files[self.context['runtime'] / 'staged.json']),
             files={'/etc/systemd/system/' + self.unit: checksum}))
         self.put(self.evidence / 'namespace-probe-intent.json', dict(
-            unit=self.unit, unit_sha256=checksum, at=100.0))
+            unit=self.unit, unit_sha256=checksum, at=100.0, operation='operation-one',
+            plan_sha256='b' * 64, effect_id='c' * 64, source_sha256='d' * 64, runtime_sha256='f' * 64,
+            manager=dict(pid=1, executable='/usr/lib/systemd/systemd', sha256=check.digest(b'systemd'),
+                         boot_id='8' * 32), checker=dict(path=str(SIDECAR), sha256=check.digest(b'synthetic-sidecar'))))
+        self.files[Path('/proc/sys/kernel/random/boot_id')] = ('8' * 32).encode()
+        self.files[Path('/usr/lib/systemd/systemd')] = b'systemd'
+        self.files[SIDECAR] = b'synthetic-sidecar'
         self.response = dict(
             result='RUNTIME_NAMESPACE_OBSERVED', operation='operation-one', plan_sha256='b' * 64,
             effect_id='c' * 64, business_effect=False,
-            process=dict(pid=234, start_ticks='456', boot_id='boot-one', invocation_id='4' * 32),
+            process=dict(pid=234, start_ticks='456', boot_id='8' * 32, invocation_id='4' * 32),
             identity=self.identity(self.unit),
             api_module='/synthetic-runtime/application/friends-http.pyz/control/friends/chat_sync.py',
             publisher=dict(identity=self.identity(self.unit), chat=dict(
@@ -126,9 +132,30 @@ class SyntheticEvidence:
         self.put(path, value)
 
     def sync_probe(self):
-        journal = check.canonical(self.response) + b'\n'
+        manager = dict(_PID='1', _UID='0', _GID='0', _EXE='/usr/lib/systemd/systemd',
+                       _TRANSPORT='journal', _SYSTEMD_UNIT='init.scope', UNIT=self.unit, INVOCATION_ID='4' * 32)
+        rows = [dict(manager, MESSAGE_ID='7d4958e842da4a758f6c1cdc7b36dcc5', JOB_TYPE='start', JOB_ID='17'),
+                dict(_PID='234', _UID='0', _GID='0', _EXE='/synthetic/python3.14', _TRANSPORT='stdout',
+                     _SYSTEMD_UNIT=self.unit, _SYSTEMD_INVOCATION_ID='4' * 32,
+                     MESSAGE=check.canonical(self.response).decode()),
+                dict(manager, MESSAGE_ID='7ad2d189f7e94e70a38c781354912448'),
+                dict(manager, MESSAGE_ID='39f53479d3a045ac8e11786248231fbf', JOB_TYPE='start', JOB_ID='17', JOB_RESULT='done')]
+        for index, row in enumerate(rows):
+            row.update(__CURSOR='cursor-' + str(index), __REALTIME_TIMESTAMP=str(100100000 + index * 100000),
+                       __MONOTONIC_TIMESTAMP=str(5000000 + index * 100000), _BOOT_ID='8' * 32)
+        self.sync_journal(rows)
+
+    def sync_journal(self, rows):
+        journal = b''.join(check.canonical(row) + b'\n' for row in rows)
         self.files[self.evidence / 'namespace-probe-journal.private.log'] = journal
         self.probe_observation['journal_sha256'] = check.digest(journal)
+        self.probe_observation.pop('terminal_provenance', None)
+        self.put(self.evidence / 'namespace-probe-raw-observation.json', self.probe_observation)
+        self.probe_observation['terminal_provenance'] = dict(schema='fc-mesh-namespace-terminal-v1',
+            provenance='TRUSTED_PID1_JOURNAL_AND_RUNNER_STDOUT', invocation_id='4' * 32, pid=234,
+            boot_id='8' * 32, job_id='17', journal_sha256=check.digest(journal),
+            manager_sha256=check.digest(b'systemd'), cursors=['cursor-' + str(index) for index in range(4)],
+            raw_properties_preserved=True)
         self.put(self.evidence / 'namespace-probe-observation.json', self.probe_observation)
 
     def start_path(self, role):
@@ -151,6 +178,89 @@ def test_namespace_success(evidence):
     assert result['result'] == 'VERIFIED'
     assert result['plan_sha256'] == 'b' * 64
     assert result['runtime_sha256'] == 'f' * 64
+
+
+def test_namespace_collected_oneshot_keeps_raw_properties(evidence):
+    evidence.probe_observation['properties'].update(InvocationID='', ExecMainPID='0')
+    evidence.sync_probe()
+    before = copy.deepcopy(evidence.files)
+    result = check.namespace_probe(evidence.context)
+    assert result['result'] == 'VERIFIED'
+    assert result['invocation_id'] == '4' * 32
+    assert result['raw_properties']['InvocationID'] == ''
+    assert result['raw_properties']['ExecMainPID'] == '0'
+    assert result['terminal_provenance']['pid'] == 234
+    assert result['terminal_provenance']['provenance'] == 'TRUSTED_PID1_JOURNAL_AND_RUNNER_STDOUT'
+    assert evidence.files == before
+
+
+@pytest.mark.parametrize('row,field,replacement', [
+    (0, '_PID', '234'), (0, '_UID', '993'), (0, '_GID', '980'),
+    (0, '_EXE', '/untrusted/systemd'), (0, '_TRANSPORT', 'stdout'),
+    (0, '_SYSTEMD_UNIT', 'other.service'), (0, 'UNIT', 'other.service'),
+    (0, 'INVOCATION_ID', '0' * 32), (0, 'MESSAGE_ID', '0' * 32),
+    (0, 'JOB_TYPE', 'stop'), (0, 'JOB_ID', '0'),
+    (1, '_PID', '235'), (1, '_UID', '993'), (1, '_GID', '980'),
+    (1, '_EXE', '/untrusted/python'), (1, '_TRANSPORT', 'journal'),
+    (1, '_SYSTEMD_UNIT', 'other.service'), (1, '_SYSTEMD_INVOCATION_ID', '0' * 32),
+    (2, 'INVOCATION_ID', '0' * 32), (2, '_PID', '234'),
+    (3, 'JOB_ID', '18'), (3, 'JOB_RESULT', 'failed'), (3, '_PID', '234'),
+    (3, 'MESSAGE_ID', '0' * 32), (3, '_BOOT_ID', '0' * 32),
+    (3, '__CURSOR', 'cursor-0'), (3, '__MONOTONIC_TIMESTAMP', '5000000'),
+    (3, '__REALTIME_TIMESTAMP', '102000000'), (0, '__REALTIME_TIMESTAMP', '99000000'),
+])
+def test_namespace_journal_trust_boundary(evidence, row, field, replacement):
+    rows = [json.loads(line) for line in evidence.files[
+        evidence.evidence / 'namespace-probe-journal.private.log'].splitlines()]
+    rows[row][field] = replacement
+    evidence.sync_journal(rows)
+    result = check.proof_observation(lambda: check.namespace_probe(evidence.context))
+    assert result['result'] == 'NOT_VERIFIED'
+    assert result['reason'].startswith('CHECK_PROBE_')
+
+
+@pytest.mark.parametrize('count', [0, 1, 2, 3, 5])
+def test_namespace_journal_incomplete_or_foreign_records(evidence, count):
+    rows = [json.loads(line) for line in evidence.files[
+        evidence.evidence / 'namespace-probe-journal.private.log'].splitlines()]
+    evidence.sync_journal((rows + [dict(rows[-1], UNIT='foreign.service')])[:count])
+    with pytest.raises(ValueError, match='CHECK_PROBE_TERMINAL_RECORD_COUNT'):
+        check.namespace_probe(evidence.context)
+
+
+@pytest.mark.parametrize('property_name,replacement', [('InvocationID', '0' * 32), ('ExecMainPID', '235')])
+def test_namespace_raw_properties_conflicting_identity(evidence, property_name, replacement):
+    evidence.probe_observation['properties'][property_name] = replacement
+    evidence.sync_probe()
+    with pytest.raises(ValueError, match='CHECK_PROBE_RAW_'):
+        check.namespace_probe(evidence.context)
+
+
+def test_namespace_raw_receipt_not_rewritten(evidence):
+    evidence.change_file(evidence.evidence / 'namespace-probe-raw-observation.json',
+                         ('properties', 'InvocationID'), '')
+    with pytest.raises(ValueError, match='CHECK_PROBE_RAW_OBSERVATION'):
+        check.namespace_probe(evidence.context)
+
+
+def test_namespace_terminal_provenance_not_self_attested(evidence):
+    evidence.change_file(evidence.evidence / 'namespace-probe-observation.json',
+                         ('terminal_provenance', 'pid'), 235)
+    with pytest.raises(ValueError, match='CHECK_PROBE_TERMINAL_PROVENANCE'):
+        check.namespace_probe(evidence.context)
+
+
+@pytest.mark.parametrize('fields,replacement', [
+    (('operation',), 'other'), (('plan_sha256',), '0' * 64), (('effect_id',), '0' * 64),
+    (('source_sha256',), '0' * 64), (('runtime_sha256',), '0' * 64),
+    (('checker', 'sha256'), '0' * 64), (('manager', 'boot_id'), '0' * 32),
+    (('manager', 'sha256'), '0' * 64), (('manager', 'pid'), 234),
+])
+def test_namespace_full_intent_and_manager_binding(evidence, fields, replacement):
+    evidence.change_file(evidence.evidence / 'namespace-probe-intent.json', fields, replacement)
+    result = check.proof_observation(lambda: check.namespace_probe(evidence.context))
+    assert result['result'] == 'NOT_VERIFIED'
+    assert result['reason'].startswith('CHECK_PROBE_')
 
 
 @pytest.mark.parametrize('role', ['api', 'signer'])

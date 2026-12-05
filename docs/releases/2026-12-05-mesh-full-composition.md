@@ -1,5 +1,62 @@
 # MESH RU → NL1: executable composition checkpoint, 5 December 2026
 
+## 17:57 live enrollment, target namespace and retained pre-dispatch refusal
+
+Checkpoint `2742450c17359795978674d43aa592a6818da125` is pushed and remote-verified. Its
+wire47549157100 succeeds; Linux47549157003 and phase047549156936 remain running at17:54.
+No workflow is cancelled to replace its result.
+
+The new live enrollment captures the authenticated receiver, parent chain, namespace, scope inode,
+clock binding and pidfds before the SSH parent can exit. Later retirement permits only the same
+receiver reparented to PID1 with all recorded parents absent, the same scope and permanent entry
+gates. Direct process/authentication guards stay unchanged. `enroll` and `enrollment-status` are
+explicit CLI actions; historical observation neither admits work nor grants transfer authority.
+103 SSH,49 native-fixture and22 chain root checks pass (174 total). The original1717 UNKNOWN is
+not retrospectively enrolled or replayed.
+
+The namespace-probe terminal reader preserves raw systemd properties and derives a collected
+one-shot outcome only from the exact trusted PID1/runner journal.110 regression checks pass;
+the actual PID1 shape probe also passes with empty current InvocationID. Its archive SHA256 is
+`b468694f17949bf43da95d7cbe9b5e63e0d498315c80781c801636e9cb5195a1`. This is not a full-chain proof.
+
+Actual cap-empty UID993 cannot execute the private canonical venv. The load-only child now uses
+the separately pinned public system interpreter, drops all retained execution capabilities before
+exec, and performs a read-only input/identity preflight before staging. API/signer venv and private
+state permissions are unchanged.62 exact root tests pass in8.93s. The preceding missing-SSH test
+image failure is retained, not hidden by changing a guard.
+
+Operation `isolated-native-transfer-20261205-1753` constructs exact plan
+`1a8fc1af27d50481685c5edde39113c4cf42b4c52bb7bc37fb4cb0f8d59e6836`; actual enrollment, installed
+paid completion, inactive staging and PID1 namespace observation pass. Before spawning closure,
+`capture_receiver.pinned` refuses three zero-length installed inputs: cryptography's `py.typed`
+and the two Python compression package initializers. All are root-owned0644, single-link, with
+pinned bytes. No future fence is installed by the closure producer and no capture/apply/admission
+occurs. The shared `closure-intent.json` remains UNKNOWN; late requests are not renewed or replayed.
+The stand is retained/stopped. A component-specific bounded reader and pre-intent validation are
+the next integration fix; the generic capture guard must remain unchanged.
+
+The original f157 Linux47546048797 fails in its standard suite (10914 PASS/1 FAIL/1269 SKIP);
+root563, snapshot31498 and native314368 pass, while render/build/extracted gates are not reached.
+`test_wrong_or_stale_sample_refuses` computed `time.time()+600` during collection; after the long
+suite that value was no longer future, so the runtime correctly accepted it. The test now computes
+its timestamp at execution and includes the exact collection-delay counterexample;28 targeted
+checks pass. No runtime freshness rule changes. Artifact15944702995 SHA256 is
+`560799db26f703bcfebb2553459d4578a98f8172071eff589e64206ac3c29e91`.
+
+Production17:44:53 verifies real renewal `scheduled-1796491640-0833ea8d6ac2848d`, COMMITTED with
+checksummed CLEANED archives and no owner on RU/NL1/NL2, floor27515 and leaf/CRL through21:27:51UTC.
+It remains OWNER-assisted. RU paid-watch is running with6217 restarts, not a healthy prestate;
+the cause stays UNKNOWN. No production service/policy changes or OWNER-window extension occur.
+Dispatch18:59:30, forwarding18:59:59 and cleanup/CPU restoration19:00UTC remain mandatory.
+
+Private evidence under the existing `mesh-composition-20261205-1334` locator:
+`A-orphan-cli-20261205T174011Z.log`, `C-load-cap-62-attempt2.{log,xml}`,
+`chain-1732-build-1753.log`, `chain-1732-faults-1753.log`,
+`native-1732-preclosure-refusal/`, `ci-f157-linux/`,
+`load-ci-execution-clock-regression.log`, and `readback-1745/`.
+The standalone namespace regressions/manifest are in `task-c-namespace-gc-20261205-1740/`.
+Component checks, full native acceptance, production cutover and autonomy remain distinct.
+
 ## 17:31 collected-unit terminal and retained orphan refusal
 
 Checkpoint `f157eb03d8fda4135e19ec796983365d13b2f3c3` is pushed and remote-verified. Its

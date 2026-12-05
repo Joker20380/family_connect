@@ -1,5 +1,7 @@
 """Inactive mapped successor staging; activation requires separate pinned admission."""
 import argparse
+import ctypes
+import errno
 import grp
 import hashlib
 import importlib
@@ -510,6 +512,7 @@ def artifacts(plan_path, pin, plan, config, mapping):
 
 def stage(plan_path, pin):
     plan, config, mapping, budget = load(plan_path, pin, stage_only=True)
+    load_identity = load_preflight(config, budget) if config.get('load_publisher') else None
     root = Path(config['root'])
     files = artifacts(plan_path, pin, plan, config, mapping)
     pins = dict(config=plan['pinnedconfigs']['normal_target']['sha256'], mapping=config['mapping']['sha256'],
@@ -530,6 +533,9 @@ def stage(plan_path, pin):
     root.mkdir(mode=0o700)
     sync_directory(root.parent)
     save(root / 'stage-intent.json', response)
+    if load_identity is not None:
+        save(root / 'load-preflight.json', dict(load_identity, operation=plan['operation'], plan_sha256=pin,
+             effect_id=response['effect_id'], at=time.time()))
     for directory in ('scripts', 'application', 'config', 'units', 'records'):
         (root / directory).mkdir(mode=0o700)
         sync_directory(root)
@@ -610,6 +616,69 @@ def actual_readable(path, identity, budget):
             os.kill(child, 9)
             os.waitpid(child, 0)
     budget.remaining()
+
+
+def load_interpreter(config):
+    executable = str(absolute(config['runtime_namespace']['executable']))
+    require(config['operational_files'].get(executable) == operational_digest(executable),
+            'TARGET_LOAD_INTERPRETER_PIN')
+    return str(interpreter(executable))
+
+
+def drop_load_identity(identity):
+    library = ctypes.CDLL(None, use_errno=True)
+    require(library.prctl(38, 1, 0, 0, 0) == 0, 'TARGET_LOAD_NO_NEW_PRIVILEGES')
+    for capability in range(64):
+        present = library.prctl(23, capability, 0, 0, 0)
+        if present == -1 and ctypes.get_errno() == errno.EINVAL:
+            break
+        require(present in (0, 1), 'TARGET_LOAD_CAPABILITY_READ')
+        if present:
+            require(library.prctl(24, capability, 0, 0, 0) == 0, 'TARGET_LOAD_CAPABILITY_DROP')
+    os.setgroups([])
+    os.setgid(identity['gid'])
+    os.setuid(identity['uid'])
+    observed = dict(line.split(':', 1) for line in Path('/proc/self/status').read_text().splitlines())
+    require(all(int(observed[name], 16) == 0 for name in ('CapEff', 'CapPrm', 'CapBnd', 'CapAmb')) and
+            observed['NoNewPrivs'].strip() == '1', 'TARGET_LOAD_CAPABILITIES')
+
+
+def load_preflight(config, budget):
+    settings = config['load_publisher']
+    identity = settings['identity']
+    account = pwd.getpwnam(identity['name'])
+    require((account.pw_uid, account.pw_gid) == (identity['uid'], identity['gid']) == (993, 980),
+            'TARGET_LOAD_IDENTITY')
+    for name in ('script', 'config'):
+        pinned(settings[name])
+    executable = load_interpreter(config)
+    code = '''import hashlib,importlib.util,json,os,sys
+from pathlib import Path
+script,script_pin,configuration,configuration_pin,output=sys.argv[1:]
+assert hashlib.sha256(Path(script).read_bytes()).hexdigest()==script_pin
+spec=importlib.util.spec_from_file_location('pinned_load_preflight',script)
+module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+module.plan_read(Path(configuration),configuration_pin,Path(output))
+status=dict(line.split(':',1) for line in Path('/proc/self/status').read_text().splitlines())
+caps={name:int(status[name],16) for name in ('CapEff','CapPrm','CapBnd','CapAmb')}
+assert all(value==0 for value in caps.values()) and status['NoNewPrivs'].strip()=='1'
+print(json.dumps(dict(result='LOAD_EXEC_INPUTS_VERIFIED_NO_SAMPLE',uid=os.geteuid(),gid=os.getegid(),
+groups=os.getgroups(),executable=str(Path('/proc/self/exe').resolve()),capabilities=caps,
+no_new_privileges=True,script_sha256=script_pin,config_sha256=configuration_pin,business_effect=False)))
+'''
+    completed = subprocess.run([executable, '-I', '-B', '-c', code, settings['script']['path'],
+        settings['script']['sha256'], settings['config']['path'], settings['config']['sha256'], settings['output']],
+        capture_output=True, timeout=min(10, budget.remaining()), preexec_fn=lambda: drop_load_identity(identity))
+    budget.remaining()
+    require(completed.returncode == 0 and not completed.stderr and len(completed.stdout) < 4096,
+            'TARGET_LOAD_EXEC_PREFLIGHT')
+    observed = json.loads(completed.stdout)
+    require(observed['uid'] == identity['uid'] and observed['gid'] == identity['gid'] and
+            observed['groups'] == [] and observed['executable'] == executable and
+            observed['script_sha256'] == settings['script']['sha256'] and
+            observed['config_sha256'] == settings['config']['sha256'] and observed['business_effect'] is False,
+            'TARGET_LOAD_EXEC_IDENTITY')
+    return observed
 
 
 def tls_paths(config):
@@ -697,6 +766,7 @@ def readiness(plan_path, pin):
         actual_readable(within(check['path'], Path(config['target_root'])), check['identity'], budget)
     if config.get('load_publisher') is not None:
         settings = config['load_publisher']
+        load_preflight(config, budget)
         for name in ('script', 'config'):
             actual_readable(settings[name]['path'], settings['identity'], budget)
         output = absolute(settings['output'])

@@ -21,6 +21,15 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+5December17:57UTC — continue the SAME full-operation gate after1732's pre-dispatch refusal.
+Support exactly pinned empty runtime inputs in the component boundary without relaxing the generic
+capture reader, and validate every component input before writing the shared intent. Preserve1732's
+intent and late requests; do not replay them. The real live-enrollment and PID1 namespace boundaries
+now pass in that stand, but no closure/capture/apply/admission occurred. Complete the next qualified
+full chain, including successor cycles and controller replacement. Production remains RU-authoritative,
+OWNER-assisted (27515/21:27:51 credentials);19:00UTC cleanup is unchanged. Normal NL1 ingress/runtime
+and exact RU-origin client continuity remain required before production CLOSE.
+
 5December17:31UTC — continue the SAME full-operation integration with a durable live observation
 of accepted SSH/PAM work before its parent can exit. Later retirement may use that exact provenance
 only with permanent gates and the same receiver/scope identity; do not remove generic PPID or
