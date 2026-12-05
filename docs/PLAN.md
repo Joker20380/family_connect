@@ -21,6 +21,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+5December17:00UTC — continue the SAME integration on a fresh isolated stand only after correcting
+the real paid-sender ordering. The1622 held-input deadline is terminal: do not recreate its sessions,
+extend its authority or replay chat/registration. Preserve the non-cohort probe instead of expecting
+paid-watch to expire it. Start scoped job witnesses, settle the actual paid-reconcile cycle and its
+remote results, then generate the strictly newer manual request within the same operation/deadline.
+Use the full capture/verify/apply/admission and actual successor-cycle gate, not these fixture fixes
+as acceptance. Production remains OWNER-assisted, with18:44:22 credentials and19:00 cleanup.
+
 5December16:33UTC — continue the SAME full-operation integration after the accepted native clock
 and PAM preflight, not another standalone capture campaign. Recover the exact1622 post-config
 partial without restarting its installed chat invocation or rewriting its prepared inputs. Then

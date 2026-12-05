@@ -1,5 +1,19 @@
 # Текущее состояние / Current state
 
+5December17:00UTC — the1622 isolated preparation is retained and stopped, not replayed. Its
+20-minute held-input limit expired at16:50:14 before any common operation, late payload, CLOSE
+or admission. Actual installed paid-watch correctly retains the original non-cohort probe;
+the fixture's empty-engine expectation was wrong. A separate real-source ordering race is also
+identified: paid-reconcile can publish a newer decision before a previously prepared manual
+request. The next rehearsal must witness and settle that one real sender cycle before creating
+the later request, preserving the original probe and all UNKNOWN. No production mutation occurred.
+Fresh16:52 production readback still verifies floor27514, credentials through18:44:22UTC and
+COMMITTED/CLEANED/unowned scheduled-1796481743-8d184ef3eda3def7. RU paid-watch is auto-restarting
+with6131 restarts/exit-code; its cause stays UNKNOWN. Both NL paid-watch units have zero restarts.
+OWNER732b115d/NRestarts29 is still active; the19:00UTC limit is unchanged. Checkpoint1d132247 is
+remote-verified; its Linux/wire gates pass while phase0 failover is still running, not cancelled.
+The requested full native chain, production transition and OWNER-free acceptance remain open.
+
 5December16:33UTC — native integration exposes and fixes a separate SSH timestamp-domain defect:
 `/proc` birth ticks include suspend, whereas journal authentication timestamps are monotonic.
 An explicitly pinned pre-birth clock observation now supplies a conservative lifetime bound;

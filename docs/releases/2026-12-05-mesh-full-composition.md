@@ -1,5 +1,45 @@
 # MESH RU → NL1: executable composition checkpoint, 5 December 2026
 
+## 17:00 retained native refusal — no production change
+
+The1622 holder starts at16:30:13UTC and reaches its existing20-minute limit at16:50:14:
+`FIXTURE_HELD_INPUT_DEADLINE`. The common manifest, late-input intent, release and operation plan
+are absent. It is not safe to manufacture their missing observations or restart the held sessions.
+The stopped container retains its state; `native-1622-terminal/` contains independent final engine,
+session and process readbacks and retained receipts. The receipt archive SHA256 is
+`22c7951faac04c55eccbd78f809cf74b587c887305f57d2475a42e5985360093`.
+
+Before that limit, exact post-config recovery preserves all22 pinned earlier files, the source-chat
+attempt and the private0700 authority parent. Its subsequent refusal is
+`FIXTURE_EXPIRED_PROBE_NOT_SETTLED`. Read-only inspection of both installed paid archives establishes
+the cause: `Gateway.allowed()` deliberately does not expire an allowed, unprepared non-cohort record.
+The initial `b` probe is such a record. The correct expected engine state preserves it and adds only
+the new client; disabling enforcement, clearing engines or changing its policy is not a remedy.
+See `native-1622-noncohort-policy.private.json` and `native-1622-late-baseline-refusal.private.json`.
+The unused exact tail inventory is retained, not executed after holder expiry.
+
+A separate source-order audit confirms that the actual paid-reconcile launcher snapshots each node
+before its SSH dispatch, and the installed register receiver accepts reconciliation requests. The
+receiver reads input before taking its serialization lock. Launching that sender after preparing
+the manual request can therefore install a newer decision first and correctly reject the older
+request. The next fixture must settle a real, witnessed paid cycle before generating the manual
+request; it must not guess timestamps, weaken stale-decision guards or substitute a denied dispatch
+for a successful remote effect. Neither finding explains historical production outages.
+
+Fresh production16:52:49–50UTC (`readback-1654/`, a locator rather than an observation timestamp)
+again verifies COMMITTED/CLEANED/unowned `scheduled-1796481743-8d184ef3eda3def7` on all participants,
+floor27514 and NL leaf/CRL through18:44:22UTC. RU paid-watch is `activating/auto-restart`,6131 restarts,
+`Result=exit-code`; its discarded-error UNKNOWN remains. Both NL paid-watch units are active with
+zero restarts. OWNER16:58 readback retains invocation732b115d, PID859788 and29 restarts. The approved
+dispatch18:59:30, forwarding18:59:59 and cleanup/CPU restoration19:00UTC limits are unchanged.
+
+All three5f3b20bf workflows finish SUCCESS. On remote-verified
+`1d1322478b00587d1e1d7bbd5b728f55203c3ad9`, Linux47542804239 and wire47542804359 succeed;
+phase047542804243 has successful tests/cargo but its failover job is still running. No workflow is
+cancelled to start another. Main's independently advanced `d232a7c47c281ebf3255d4c9c2a2ce19496c034f`
+and its unrelated uncommitted changes remain untouched. No production closure/capture/verify/apply/
+admission, normal API rollout or OWNER-free acceptance is claimed.
+
 ## 16:33 native observation checkpoint — full operation still open
 
 Two distinct native refusals are retained. The disposable OpenSSH deployment uses the pinned
