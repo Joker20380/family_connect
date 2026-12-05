@@ -21,6 +21,18 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+5December01:18UTC — the selected chain reaches a concrete pre-freeze refusal, not full acceptance.
+Actual installed sender+HTTP+15-path static fixture passes its local/metadata/crash boundaries;
+existing capture inventory refuses the actual-shaped access root's venv symlink. Resolve an
+explicit complete state/runtime projection and service-UID export mapping (real load source994:982),
+then compose renewal/directory/manual/receiver/PAM/jobs/engine evidence and separate admission.
+Do not replace the refusal with manual CLOSED receipts, untracked staging, chown/chmod or a generic
+symlink exception. The [finite writer matrix](releases/2026-12-05-mesh-writer-cohort.md) identifies
+each missing fence/lifetime rather than treating two units/15 paths as the entire cohort.256 runtime
+pins,220 focused +27 context and the exact-generation fixture qualify only their stated scope.
+7656's four workflows are SUCCESS; final changed-source gates remain separate. No production
+freeze, target activation or new OWNER permission. Normal API/client/autonomy acceptance stays open.
+
 5December01:02UTC — continue ONE installed full-cohort composition through capture/independent verify
 and separate admission; no phone prerequisite for backend engineering. The narrow sender late-I/O
 contract fix passes219 focused tests, including completed reads and terminal fsync. Current runbook

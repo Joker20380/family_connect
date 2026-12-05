@@ -185,3 +185,42 @@ admission, normal NL1 API and physical client rollout remain NOT_RUN. No new rel
 is installed. Preserve RU as sole writer/signer and all existing fences; after successor writes,
 recovery must follow accepted successor state, never reopen an old RU snapshot.
 
+## 01:18 UTC — installed-generation coupling and retained preflight refusal
+
+The successor runtime contract023ad5e6fbdc06baa1bad6f01ce6052a8e4304697e57c42477202dfa64c38db2
+pins256 observed module files rather than just nine project modules. All prior86 bindings match;
+the actual RU read-only runtime validator reports INPUTS_MATCH at01:11UTC. A source-capsule refresh
+initially produces an unlocalized assertion failure; that original stderr is retained. The subsequent
+per-field diagnostic confirms all24 earlier source bytes/UID/GID/modes, no changed stat fields,
+symlinks or extra links. It does not retrospectively invent a cause for the original assertion.
+
+220 focused root tests and27 CI-context tests pass. The final networkless native fixture executes
+actual installed chat/paid launchers and HTTP archive, preserves UNKNOWN and sequence after ACK loss,
+closes15 paths with exact legacy and parent metadata, permits the already-loaded paid invocation to
+finish its later nodes, and recovers from SIGKILL after replacement/static terminal/sender terminal.
+No current repository sender replaces installed code. Temporary sshd package10.2p1-2ubuntu3.8
+(test-only deb SHA256 d14910ed045bd4a2a4c9a4eeb6b3edf08d527fb4cdee5cf527fe66b8bb364c31) supplies
+isolated test peers; preparation failures and all final operation evidence are retained privately.
+No disposable fixture container remains. The peers are NOT actual AWG/Xray/mailbox receiver proofs.
+
+The same fixture's whole-state preflight refuses UNSAFE_STATE_ENTRY at the access runtime layout.
+Fresh production confirms the venv symlink and the nonroot994:982 writable load export. Exact state
+projection, service-UID export binding, all-writer proof producer and separate admission remain
+concrete missing mechanisms; see the [writer matrix](2026-12-05-mesh-writer-cohort.md). This is not a
+completed full-cohort rehearsal or a permission to CLOSE production. No fake CLOSED receipts,
+capture, independent delivered-state verification, admission or normal API activation is produced.
+
+7656 phase047454858395, Linux47454858355, native47454858546 and wire47454858384 all finish SUCCESS.
+The original47244815440 361/1 remains a separate failure. Reuse unchanged mailbox/PAM/receiver/jobs,
+TLS lifecycle, signed APK127 and accepted native-support only within their matching input scope.
+98566158 wire47458390634 passes; phase047458390635/Linux47458390630 are still pending at this
+observation. Final successor CI is distinct. Required final local gates are220 focused +27 context
+and actual-generation fixture; full production closure/capture/admission gates are NOT_RUN.
+
+Operationally01:09 archives remain CLEANED/unowned27508; the19:00UTC end is unchanged. RU paid-watch
+has a real exit1/restart observation, not an unchanged-healthy claim. Its preserved22November
+tcp-query failure cannot explain today's exits. At01:14 one public load sample lacks NL2; this
+failure is retained separately from later observations. No full BOTH-NL user-path/autonomy acceptance.
+Normal NL1 API still has no ingress listener/unit;8dc28681/TLS3cfe3d66 remain unchanged. Prepared
+Linux artifacts and checksums are in the client handoff, not public rollout; no existing0.2.11
+release or signed APK127 is overwritten. RU stays sole writer/signer and OWNER stays required.

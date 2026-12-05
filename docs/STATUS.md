@@ -1,5 +1,23 @@
 # Текущее состояние / Current state
 
+5December01:18UTC — post98566158 candidate pins256 observed runtime files (all prior86 unchanged),
+including optional support; a fresh production READ-ONLY check returns INPUTS_MATCH.220 focused
+root tests and27 context tests pass. Actual74234eb8/ff4601aa senders, Python3.14/256 imports and58c5
+HTTP now execute together in a networkless PID1 fixture:15-path v3 metadata transition, late paid
+dispatch, lost chat ACK/sequence preservation, three SIGKILL/replacement points and repeats pass.
+Its SSH peers are test doubles, NOT production receiver/engine closure. The real-shaped capture
+preflight refuses UNSAFE_STATE_ENTRY on the venv inside access state; actual load export is994:982
+at the writable bind source, not the empty host mountpoint. Full state/runtime projection, complete
+renewal/directory/manual/receiver proofs and separate admission are still missing mechanisms.
+No production CLOSE/capture/admission or normal API staging is attempted across that known gap.
+RU remains sole writer/signer. See the [finite cohort and blockers](releases/2026-12-05-mesh-writer-cohort.md).
+01:09 three-node readbacks remain CLEANED/unowned27508. RU paid-watch is observed auto-restarting
+with exit1; its22November first-cause record is not a diagnosis of today's exits. A01:14 default-TLS
+load sample contains only NL1, so availability is not accepted. All7656 workflows now SUCCESS.
+98566158 wire SUCCESS; its phase0/Linux remain running. Preserve source-specific CI scope. The
+verified Linux CI artifacts are private candidates, not an immutable new desktop release. APK127
+unchanged, phone absent; neither blocks backend engineering. OWNER-off remains forbidden.
+
 5December01:02UTC — selected full RU→NL1 composition continues, not a production freeze. Fresh00:48
 readbacks verify current scheduled-1796423191-2e95a35964994e91 COMMITTED/CLEANED/unowned all three,
 floor27508 and leaf/CRL through02:27:09UTC. HTTPae37adec/load2f9ebf53 remain live. OWNER transport

@@ -30,7 +30,7 @@ DYNAMIC = {'ActiveState', 'SubState', 'MainPID', 'InvocationID', 'ControlGroup',
            'DropInPaths', 'NeedDaemonReload', 'RefuseManualStart', 'Conditions'}
 LAUNCHERS = ('friends-access/chat-sync.py', static.LEGACY_PAID)
 INPUT_CONTRACT = Path(__file__).resolve().parents[1]/'deploy/friends/restricted/ru-sender-inputs.json'
-INPUT_CONTRACT_SHA256 = '0e3db2accc1baea56042ac3a76f6d466528a350ff4e00e9f7268c107fdfc03f2'
+INPUT_CONTRACT_SHA256 = '023ad5e6fbdc06baa1bad6f01ce6052a8e4304697e57c42477202dfa64c38db2'
 CONFIG_NAMES = ('chat-node.json', 'chat-publishers.json', 'chat-support.json',
                 'chat-known-hosts', 'chat-sync-key')
 

@@ -2,6 +2,12 @@
 
 ## Current procedure — 5 December, full composition not yet admitted
 
+Before a real freeze, resolve the [observed whole-state layout refusal and finite writer matrix](../releases/2026-12-05-mesh-writer-cohort.md).
+The installed-generation local fixture is not a substitute for complete receiver/engine proofs.
+Capture v1 cannot recursively consume the real access root including its venv symlinks, nor the
+994:982 load export under its current root-only state guard. Do not copy to an unaccounted staging
+tree, normalize metadata or manufacture successful closure proofs to get past those refusals.
+
 Baseline source is7656af20 and documentation checkpoint c932d818. The successor source adds
 post-I/O sender deadline checks, not a new deadline or an outage-cause claim. At00:48UTC fresh
 readbacks independently verify scheduled-1796423191-2e95a35964994e91 COMMITTED/CLEANED on all

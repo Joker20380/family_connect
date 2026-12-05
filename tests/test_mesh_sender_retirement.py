@@ -69,6 +69,19 @@ def prepared(installed):
     return sender.prepare(installed['root'], 'sender-test-operation', 'a'*64, int(time.time())+60)['plan_sha256']
 
 
+def test_committed_runtime_contract_covers_observed_packages_and_optional_support():
+    raw = sender.INPUT_CONTRACT.read_bytes()
+    assert sender.digest(raw) == sender.INPUT_CONTRACT_SHA256
+    bindings = json.loads(raw)['imports']
+    assert len(bindings) >= 86
+    assert {'RNS', 'cryptography', 'device_identity', 'messenger', 'messenger.admission',
+            'messenger.support', 'control.friends.support', 'control.friends.chat_publishers',
+            'control.friends.pseudonyms'} <= set(bindings)
+    replaced = {str(sender.static.BASE/name) for name in sender.static.SOURCES | sender.static.ALTERNATE_SOURCES}
+    assert not replaced.intersection(entry['path'] for entry in bindings.values())
+    assert all(set(entry) == {'path', 'sha256', 'uid', 'gid', 'mode'} for entry in bindings.values())
+
+
 @pytest.mark.parametrize('action,terminal', [('prepare', 'plan.json'),
     ('fence', 'units-fenced.json'), ('settle', 'quiescent.json')])
 @pytest.mark.parametrize('completed', [False, True])

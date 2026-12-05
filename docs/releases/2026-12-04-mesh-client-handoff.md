@@ -55,8 +55,19 @@ generation. Linux requires full-suite, rendering/interaction, six-file build and
 extracted-runtime checks. Windows requires its native Windows gate and signed
 independent catalog with a higher sequence. No new desktop version/catalog/package
 is approved or published by this handoff. Linux47409032060 passed for da9bd93b; current
-7656af20 Linux47454858355 is running, with dependencies complete and full suite in progress. A concrete
-accepted desktop installer is still a missing delivery input. Keep existing identities
+7656af20 Linux47454858355 now passes full-suite/render/build/extracted gates. Its private delivery
+artifact15905835473 is downloaded and verified: ZIP SHA256
+`1a2969151156723aacfd370040b9e50e5f6e8747d5d5b4b32fbaddd8c853fd6e`;
+six-file `FamilyConnect-Linux-0.2.11.tar.gz` SHA256
+`9c745c511850418feb8bf85b266017a4aa05764bd298098384c2b4763cf2997a`.
+It is retained at `/mnt/data/family-connect-work/mesh-composition-20261205-0045/desktop-delivery/clients`.
+The paired control preview `FamilyConnect-Control-Linux-preview-e9797089229ecf3a.tar.gz` has SHA256
+`f98b1044a19329ce7a899dda2e2be0656cf096ae3c4e8e49f509ef72a7e606d0` and is in the sibling `control`
+directory. Extracted `provisioning/control_endpoint.py` binds NL1:8443; extracted desktop backend
+load URLs also bind NL1. The legacy six-file archive alone is not the whole normal-API client bundle.
+This CI candidate is not a published release: **do not replace an already published0.2.11 with
+these different bytes**. Public delivery requires an immutable new version/catalog under the
+normal release gates; Windows still requires its own accepted native artifact/catalog. Keep existing identities
 and do not silently redirect old binaries pinned to RU.
 
 ## Server-side dependency status
@@ -67,6 +78,8 @@ through10December05:35:56UTC and active renewal timer. It also confirms **no ngi
 binary/service and no normal HTTP candidate unit**. Permanent8443 ingress, a tested
 certificate-reload hook and inactive normal API/coordinator/signer units are not yet
 staged. The accepted TLS lifecycle is reused, not counted as that missing integration.
+5December01:14UTC fresh readback confirms the same8dc28681 API archive,3cfe3d66 TLS source and
+IP-SAN certificate/expiry, active TLS timer, absent nginx/normal API unit and no8443 listener.
 The normal API must explicitly bind relocated registry/root, notices export, local
 gateway NL1 and the accepted transfer's new gate; signer/state activation is permitted
 only by separate admission. Current synthetic HTTP8dc28681 acceptance is not production
