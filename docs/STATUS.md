@@ -5,7 +5,8 @@ capture/delivered independent verify/inactive apply, and recovers after actual c
 at closure, capture and apply without replay. Admission remains refused: its inactive-unit guard
 incorrectly requires MainPID on systemd timer/path units, although all16 delivered units are truly
 inactive. No successor permit or writer activation occurs; exact receipts and the stopped stand
-are retained. A narrowly typed admission check is being qualified for the next fresh operation.
+are retained. A narrowly typed admission check now passes123 root tests and accepts the exact
+retained16-unit shape without executing admission; a fresh1829 operation is running with this source.
 Separately, the exact deployed RU nginx/ELF TLS matrix rejects the proposed direct IP-SAN upstream
 design: valid IP SAN is refused while deceptive CN/DNS-literal alternatives are accepted. This
 candidate route was never installed. A properly IP-verifying adapter is needed; production TLS

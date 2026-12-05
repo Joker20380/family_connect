@@ -16,6 +16,82 @@ from test_mesh_transfer_operation import composed, step_fixture, write_json
 from test_mesh_whole_state import prepared, isolated_machine_id
 
 
+def inactive_unit_observation(prefix='fc-mesh-successor-test'):
+    suffixes = dict(signer='signer.service', api='api.service', coordinator='coordinator.service',
+                    schedule='coordinator.timer', **{'namespace-probe': 'namespace-probe.service'})
+    suffixes.update({name: name for name in ('chat.service', 'chat.timer', 'directory.service', 'directory.timer',
+        'paid.service', 'paid.timer', 'tls-reload.service', 'tls-reload.path', 'tls-reload.timer', 'load.service', 'load.timer')})
+    observed = {}
+    for role, suffix in suffixes.items():
+        unit = dict(ActiveState='inactive', LoadState='loaded', NeedDaemonReload='no', DropInPaths='',
+                    FragmentPath='/etc/systemd/system/' + prefix + '-' + suffix, InvocationID='')
+        if suffix.endswith('.service'):
+            unit.update(MainPID='0', Restart='on-failure' if role in ('signer', 'api') else 'no')
+        observed[role] = unit
+    return observed
+
+
+def test_actual_shaped_inactive_service_timer_and_path_units():
+    value = dict(units=inactive_unit_observation())
+    config = dict(unit_prefix='fc-mesh-successor-test', auxiliary_units={}, publishers={}, load_publisher={})
+    assert len(value['units']) == 16
+    assert 'MainPID' not in value['units']['schedule']
+    assert value['units']['schedule']['FragmentPath'].endswith('-coordinator.timer')
+    assert 'MainPID' not in value['units']['tls-reload.path']
+    admission.inactive_runtime(value, config)
+
+
+@pytest.mark.parametrize('role', ['signer', 'namespace-probe', 'chat.service'])
+@pytest.mark.parametrize('pid', [None, '', '123'])
+def test_inactive_service_requires_explicit_zero_pid(role, pid):
+    value = dict(units=inactive_unit_observation())
+    if pid is None:
+        value['units'][role].pop('MainPID')
+    else:
+        value['units'][role]['MainPID'] = pid
+    with pytest.raises(ValueError, match='ADMISSION_FRESH_INACTIVE_RUNTIME'):
+        admission.inactive_runtime(value, dict(unit_prefix='fc-mesh-successor-test', publishers={}, load_publisher={}))
+
+
+@pytest.mark.parametrize('field,value', [
+    ('ActiveState', 'active'), ('ActiveState', 'activating'), ('ActiveState', 'failed'), ('ActiveState', 'unknown'),
+    ('LoadState', 'not-found'), ('NeedDaemonReload', 'yes'), ('DropInPaths', '/unbound.conf'),
+    ('MainPID', None), ('MainPID', '55'),
+    ('FragmentPath', '/etc/systemd/system/fc-mesh-successor-test-coordinator.service'),
+    ('FragmentPath', '/etc/systemd/system/fc-mesh-successor-other-coordinator.timer'),
+    ('FragmentPath', 'fc-mesh-successor-test-coordinator.timer'),
+])
+def test_timer_alias_never_bypasses_identity_or_inactive_guards(field, value):
+    observed = dict(units=inactive_unit_observation())
+    observed['units']['schedule'][field] = value
+    with pytest.raises(ValueError, match='ADMISSION_FRESH_INACTIVE_RUNTIME'):
+        admission.inactive_runtime(observed, dict(unit_prefix='fc-mesh-successor-test', publishers={}, load_publisher={}))
+
+
+@pytest.mark.parametrize('field', ['ActiveState', 'LoadState', 'NeedDaemonReload', 'DropInPaths', 'FragmentPath'])
+def test_nonprocess_unit_still_requires_all_identity_metadata(field):
+    observed = dict(units=inactive_unit_observation())
+    observed['units']['tls-reload.path'].pop(field)
+    with pytest.raises(ValueError, match='ADMISSION_FRESH_INACTIVE_RUNTIME'):
+        admission.inactive_runtime(observed, dict(unit_prefix='fc-mesh-successor-test', publishers={}, load_publisher={}))
+
+
+@pytest.mark.parametrize('role', ['signer', 'schedule', 'tls-reload.path'])
+def test_readiness_cannot_omit_configured_unit(role):
+    observed = dict(units=inactive_unit_observation())
+    observed['units'].pop(role)
+    with pytest.raises(ValueError, match='ADMISSION_FRESH_INACTIVE_RUNTIME'):
+        admission.inactive_runtime(observed, dict(unit_prefix='fc-mesh-successor-test', publishers={}, load_publisher={}))
+
+
+def test_readiness_cannot_add_unknown_nonprocess_unit():
+    observed = dict(units=inactive_unit_observation())
+    observed['units']['unbound.timer'] = dict(observed['units']['schedule'],
+        FragmentPath='/etc/systemd/system/fc-mesh-successor-test-unbound.timer')
+    with pytest.raises(ValueError, match='ADMISSION_FRESH_INACTIVE_RUNTIME'):
+        admission.inactive_runtime(observed, dict(unit_prefix='fc-mesh-successor-test', publishers={}, load_publisher={}))
+
+
 @pytest.fixture
 def admission_plan(composed, monkeypatch):
     plan, path, pin = composed
@@ -27,7 +103,8 @@ def admission_plan(composed, monkeypatch):
     native_config = root / 'native-config.json'
     template = json.loads(Path(plan['capture']['template']['path']).read_bytes())
     target_root = template['projection']['target']['root']
-    config_pin = write_json(native_config, dict(root=str(runtime_root), target_root=target_root))
+    config_pin = write_json(native_config, dict(root=str(runtime_root), target_root=target_root,
+        unit_prefix='fc-mesh-successor-test', auxiliary_units={}, publishers={}, load_publisher={}))
     actor = root / 'actor.py'
     runtime = step_fixture(root, plan, 'runtime', actor)
     native_path = Path(runtime['plan']['path'])
@@ -78,8 +155,7 @@ def admission_plan(composed, monkeypatch):
             write_json(node, dict(role='RU', source_sha256='e' * 64, state=str(Path(target_root) / 'state/access/maintenance')))
             return dict(value, result='STAGED_INACTIVE')
         if step[action][-1] == 'readiness':
-            return dict(value, result='READY_INACTIVE', units={role: dict(ActiveState='inactive', MainPID='0')
-                        for role in ('signer', 'api', 'coordinator')})
+            return dict(value, result='READY_INACTIVE', units=inactive_unit_observation())
         if step[action][-1] == 'activate':
             permit = json.loads(Path(admission).read_bytes())
             assert permit['snapshot'] == snapshot and permit['operation_plan_sha256'] == pin

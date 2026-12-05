@@ -85,11 +85,36 @@ def runtime_binding(value, snapshot):
     require(all(value.get(key) == snapshot[key] for key in SNAPSHOT_FIELDS), 'ADMISSION_RUNTIME_BINDING')
 
 
-def inactive_runtime(value):
+def inactive_runtime(value, config):
+    prefix = config.get('unit_prefix')
+    require(isinstance(prefix, str) and re.fullmatch(r'fc-mesh-successor-[a-z0-9-]+', prefix),
+            'ADMISSION_FRESH_INACTIVE_RUNTIME')
+    names = {role: prefix + '-' + role + '.service' for role in ('signer', 'api', 'coordinator', 'namespace-probe')}
+    names['schedule'] = prefix + '-coordinator.timer'
+    names.update({name: name for name in config.get('auxiliary_units', {})})
+    if config.get('publishers') is not None:
+        names.update({name: prefix + '-' + name for name in
+                      ('chat.service', 'chat.timer', 'directory.service', 'directory.timer',
+                       'paid.service', 'paid.timer', 'tls-reload.service', 'tls-reload.path', 'tls-reload.timer')})
+    if config.get('load_publisher') is not None:
+        names.update({name: prefix + '-' + name for name in ('load.service', 'load.timer')})
     units = value.get('units', {})
-    require({'signer', 'api', 'coordinator'} <= set(units) and all(
-        unit.get('ActiveState') == 'inactive' and unit.get('MainPID') in ('', '0')
-        for unit in units.values()), 'ADMISSION_FRESH_INACTIVE_RUNTIME')
+    require(isinstance(units, dict) and set(units) == set(names), 'ADMISSION_FRESH_INACTIVE_RUNTIME')
+    for role, name in names.items():
+        unit = units[role]
+        require(isinstance(unit, dict) and unit.get('ActiveState') == 'inactive' and
+                unit.get('LoadState') == 'loaded' and unit.get('NeedDaemonReload') == 'no' and
+                unit.get('DropInPaths') == '' and isinstance(unit.get('FragmentPath'), str),
+                'ADMISSION_FRESH_INACTIVE_RUNTIME')
+        fragment = Path(unit['FragmentPath'])
+        require(fragment.is_absolute() and '..' not in fragment.parts and fragment.name == name,
+                'ADMISSION_FRESH_INACTIVE_RUNTIME')
+        if fragment.suffix == '.service':
+            require(unit.get('MainPID') == '0', 'ADMISSION_FRESH_INACTIVE_RUNTIME')
+        else:
+            require(fragment.suffix in ('.timer', '.path') and
+                    ('MainPID' not in unit or unit['MainPID'] in ('', '0')),
+                    'ADMISSION_FRESH_INACTIVE_RUNTIME')
 
 
 def retained_snapshot(plan, pin, root):
@@ -323,7 +348,7 @@ def run(plan_path, pin, action, *, history=False):
                 operation.component(config['runtime'], 'run', plan, budget)
                 ready = operation.component(config['runtime'], 'status', plan, budget)
             runtime_binding(ready, snapshot)
-            inactive_runtime(ready)
+            inactive_runtime(ready, normal_config(plan)[0])
             require(ready['result'] == config['runtime']['success_result'], 'ADMISSION_RUNTIME_UNKNOWN_NO_REPLAY')
             if not runtime_terminal.exists():
                 save(runtime_terminal, binding(plan, pin, snapshot, result='RUNTIME_READY', receipt=ready))

@@ -23,6 +23,16 @@ successor effect occurs. The original source-bound operation is retained, not pa
 Evidence: `mesh-composition-20261205-1334/native-1825-admission-unit-refusal/`, including original
 terminals, SIGKILL receipts, current readiness and the complete private retained archive.
 
+The successor-admission correction derives the exact expected unit identities from pinned normal
+configuration. Every observed role, fragment name, loaded/inactive state, no-reload status and
+absence of drop-ins must match. MainPID remains mandatory0 for services; only identified timer/path
+units can omit the property. Explicit null, live PID, active state, missing/extra role or wrong
+schedule alias still refuse.123 focused root tests PASS in18.09s, and a read-only host check accepts
+the retained real16-unit observation. Source SHA256 is
+`cae31780f134d884a3aecc2331334aa9cea2a147fba62ec7c235ad0e2fa42fca`; evidence is
+`B-inactive-unit-root-1832.log` and `B-inactive-unit-types-host-20261205T183205Z.log`.
+This does not retroactively admit1825. A fresh1829 stand runs a new source-bound operation.
+
 The independent RU-origin compatibility experiment uses the exact deployed nginx1.30.4 and all
 six mapped ELF inputs (capsule SHA256
 `90316b80debee7d659454edd01a426c3816cde13e609805f7554aaaca6253245`). The first preparation image
