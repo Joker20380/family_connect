@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+5December01:21UTC — runtime0a9070a6 pushed/verified; candidate wire PASS, phase0/Linux pending.
+New actual scheduled-1796433098-891d11034b13b664 is CLEANED/unowned all three, floor27509,
+material through05:12:35UTC via OWNER. HTTP invocation9254432c replaces ae37adec. Preserve19:00UTC
+permission end and original failures; this is NOT OWNER-free renewal. NEXT is still the one full
+composition, now with the concrete state/runtime/export mapping refusal identified below. Do not
+start production CLOSE or substitute manual proofs while that downstream capture gate cannot run.
+
 5December01:18UTC — the selected chain reaches a concrete pre-freeze refusal, not full acceptance.
 Actual installed sender+HTTP+15-path static fixture passes its local/metadata/crash boundaries;
 existing capture inventory refuses the actual-shaped access root's venv symlink. Resolve an

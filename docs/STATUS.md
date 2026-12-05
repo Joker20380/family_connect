@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+5December01:21UTC — runtime0a9070a6 and deadline fix98566158 are pushed/remote-SHA verified.
+Fresh01:19 readbacks observe the NEW scheduled-1796433098-891d11034b13b664 COMMITTED/CLEANED on
+all three participants, no owner, floor27509, leaf/CRL through05:12:35UTC; directory ends05:13:13/15.
+This due renewal ran THROUGH OWNER, not autonomy. HTTP is now9254432c/PID1863619, not ae37adec;
+RU load remains2f9ebf53. No manual operation replay or permission extension. Five fixed subsequent
+load reads have BOTH fresh NL (1.7–31.2s), but the prior01:14 missing-NL2 sample remains a failure.
+Candidate0a9070a6 wire47460562912 SUCCESS; phase047460562806/Linux47460562817 are IN_PROGRESS.
+Intermediate98566158 Linux47458390630 is CANCELLED by the next source push/concurrency policy,
+not an infrastructure recovery or PASS. All original7656 gates completed successfully beforehand.
+The [sanitized checkpoint](releases/2026-12-05-mesh-composition-checkpoint.json) retains exact scope.
+Full composition remains blocked at the actual state-layout/proof boundary below. No production
+entrypoint is closed, no capture/verify/admission/API activation occurs. Keep OWNER online.
+
 5December01:18UTC — post98566158 candidate pins256 observed runtime files (all prior86 unchanged),
 including optional support; a fresh production READ-ONLY check returns INPUTS_MATCH.220 focused
 root tests and27 context tests pass. Actual74234eb8/ff4601aa senders, Python3.14/256 imports and58c5

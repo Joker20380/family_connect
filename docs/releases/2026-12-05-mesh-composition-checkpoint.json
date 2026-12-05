@@ -1,0 +1,156 @@
+{
+  "acceptance": "NOT_TRANSFER_ACCEPTED",
+  "ci": {
+    "baseline_7656": {
+      "linux": 47454858355,
+      "native": 47454858546,
+      "phase0": 47454858395,
+      "result": "SUCCESS",
+      "wire": 47454858384
+    },
+    "candidate": {
+      "linux": {
+        "run": 47460562817,
+        "status": "IN_PROGRESS"
+      },
+      "phase0": {
+        "run": 47460562806,
+        "status": "IN_PROGRESS"
+      },
+      "wire": {
+        "run": 47460562912,
+        "status": "SUCCESS"
+      }
+    }
+  },
+  "coordinator": {
+    "before_sha256": "1faf1368f7b466c1a0823ca80535079b2f29ebd052e86a417777a3e49191a863",
+    "first_cause": null,
+    "grant_successor_model": "MAINTENANCE_CUTOVER_NO_OVERLAP",
+    "operation_id": "scheduled-1796433098-891d11034b13b664",
+    "remote_alert_delivery": "UNAVAILABLE",
+    "schema": 1,
+    "state": "COMMITTED",
+    "timestamp": 1796433208
+  },
+  "deadline_fix_commit": "98566158cf43e4759a5f524cbff546e2adf63496",
+  "due_renewal_route": "OWNER_ASSISTED_NOT_AUTONOMOUS",
+  "evidence_sha256": {
+    "RU-capture-layout.private.json": "45aae6e761782e3a66cc0b11f02e54808edf0b7db4ff972d52e2c69d8079ff68",
+    "RU-paid-watch-observation.private.json": "cbb8567d05ad836caef43f91c205e364c92e7d8182abf9f3992fea1ced3428f8",
+    "RU-static-diagnostic.private.json": "7aef5441d85063c857fee5b0b3004c40b7b59b069b7ee0763a8e2b8482f74721",
+    "final-candidate-native.log": "9f543cc3926d503615a9c5508542a42d780c2852d1618fdb21d9d144196b5e48",
+    "final-context-tests.log": "26e34c15c6c4656e2f225b2a9c223ec586030dc26becf46b2cd012307ad197e9",
+    "final-focused-tests.log": "4e3b9953a5d0d13578d22bbc227091986380a40ef4d2b553a78d84624ac54b11",
+    "fixed-load-observation.private.jsonl": "a4f0220c6ba1790550a25175487560e42e31c44a009bbfbd87f1b18bddef6061",
+    "runtime.private.json": "df5f62a5d35b83a3bc2b02f944edacf3b7d66d21354441360de7cfa7f31f542a"
+  },
+  "fixed_load_observation": {
+    "both_nodes": 5,
+    "prior_missing_nl2_retained": true,
+    "samples": 5
+  },
+  "forwarding_stop": "2026-12-05T18:59:59Z",
+  "operation": "scheduled-1796433098-891d11034b13b664",
+  "owner_continuity_end": "2026-12-05T19:00:00Z",
+  "participants": {
+    "NL1": {
+      "archive_verified": true,
+      "at": "2026-12-05T01:19:45.116342+00:00",
+      "crl": {
+        "expires_at": "2026-12-05 05:12:35+00:00",
+        "sequence": 27509
+      },
+      "directories": {
+        "NL": {
+          "expires_at": "2026-12-05T05:13:13.26092385Z",
+          "issued_at": "2026-12-05T01:13:15.53351532Z",
+          "sha256": "cb14f36f225840a26026a03a6161777fbfafe680b381ee4159d94e6b34aaf9b8"
+        }
+      },
+      "leaf": {
+        "expires_at": "2026-12-05 05:12:35+00:00",
+        "minimum_crl": 27509
+      },
+      "owner": null,
+      "terminal": "CLEANED"
+    },
+    "NL2": {
+      "archive_verified": true,
+      "at": "2026-12-05T01:19:46.741467+00:00",
+      "crl": {
+        "expires_at": "2026-12-05 05:12:35+00:00",
+        "sequence": 27509
+      },
+      "directories": {
+        "NL2": {
+          "expires_at": "2026-12-05T05:13:15.90571474Z",
+          "issued_at": "2026-12-05T01:13:17.98311287Z",
+          "sha256": "ab576f211cc02b0c7af5f0941c671c9e789fadb9af5b7ef439c1584823ffda91"
+        }
+      },
+      "leaf": {
+        "expires_at": "2026-12-05 05:12:35+00:00",
+        "minimum_crl": 27509
+      },
+      "owner": null,
+      "terminal": "CLEANED"
+    },
+    "RU": {
+      "archive_verified": true,
+      "at": "2026-12-05T01:19:46.844282+00:00",
+      "crl": {
+        "expires_at": "2026-12-05 05:12:35+00:00",
+        "sequence": 27509
+      },
+      "directories": {
+        "NL": {
+          "expires_at": "2026-12-05T05:13:13.26092385Z",
+          "issued_at": "2026-12-05T01:13:15.53351532Z",
+          "sha256": "cb14f36f225840a26026a03a6161777fbfafe680b381ee4159d94e6b34aaf9b8"
+        },
+        "NL2": {
+          "expires_at": "2026-12-05T05:13:15.90571474Z",
+          "issued_at": "2026-12-05T01:13:17.98311287Z",
+          "sha256": "ab576f211cc02b0c7af5f0941c671c9e789fadb9af5b7ef439c1584823ffda91"
+        }
+      },
+      "leaf": null,
+      "owner": null,
+      "terminal": "CLEANED"
+    }
+  },
+  "production": {
+    "admission": false,
+    "autonomy": false,
+    "capture": false,
+    "client_rollout": false,
+    "full_closure": false,
+    "independent_capture_verify": false,
+    "new_closed_entrypoints": [],
+    "normal_nl1_api": false,
+    "owner_off_permitted": false,
+    "sole_writer_signer": "RU"
+  },
+  "profile_dispatch_stop": "2026-12-05T18:59:30Z",
+  "qualification": {
+    "capture_preflight": "UNSAFE_STATE_ENTRY",
+    "closure": "NOT_ATTESTED",
+    "http_history": "PRESERVED_NOT_SETTLED",
+    "late_paid_dispatch": true,
+    "lost_chat_ack_not_replayed": true,
+    "replacement_controller": true,
+    "result": "INSTALLED_SENDERS_LOCAL_PASS",
+    "runtime_bindings": 256,
+    "sequence": 1,
+    "static_paths": 15,
+    "terminal_repeat": true
+  },
+  "runtime_commit": "0a9070a61fde8494932e88472979ab68470047ac",
+  "runtime_contract_sha256": "023ad5e6fbdc06baa1bad6f01ce6052a8e4304697e57c42477202dfa64c38db2",
+  "schema": "fc-mesh-migration-checkpoint-v1",
+  "tests": {
+    "ci_context": 27,
+    "focused_root": 220
+  }
+}

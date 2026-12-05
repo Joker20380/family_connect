@@ -224,3 +224,27 @@ failure is retained separately from later observations. No full BOTH-NL user-pat
 Normal NL1 API still has no ingress listener/unit;8dc28681/TLS3cfe3d66 remain unchanged. Prepared
 Linux artifacts and checksums are in the client handoff, not public rollout; no existing0.2.11
 release or signed APK127 is overwritten. RU stays sole writer/signer and OWNER stays required.
+
+## 01:21 UTC source checkpoint and new natural renewal
+
+Runtime0a9070a61fde8494932e88472979ab68470047ac and deadline fix98566158cf43e4759a5f524cbff546e2adf63496
+are committed, pushed and remote-SHA verified. Source publication does not deploy them. The final
+native fixture and220 focused/27 context checks pass their explicitly local scope. All disposable
+containers are removed after private evidence retention; no client keys, DB or capsule enters Git.
+
+At01:19 the next real scheduled operation1796433098-891d11034b13b664 is COMMITTED/CLEANED and
+unowned independently on RU/NL1/NL2. New floor27509, leaf/CRL through05:12:35UTC; directories
+cb14f36f/ab576f21 end05:13:13/15UTC. HTTP9254432c/PID1863619 is a new invocation after renewal;
+RU load2f9ebf53 remains active. This is OWNER-assisted due renewal, not autonomy or an OWNER-off
+permit. No operation was manually replayed; the fixed19:00 end and earlier stops are unchanged.
+The five fixed later load observations contain both NL with ages1.7–31.2s; do not erase the earlier
+01:14 absent-NL2 sample or claim uninterrupted service/full handset acceptance.
+
+Final source wire47460562912 SUCCESS; phase047460562806 and Linux47460562817 IN_PROGRESS.
+Intermediate98566158 Linux47458390630 was cancelled by the subsequent changed-source push under
+workflow concurrency; it is not PASS or the old dependency incident. Original7656 phase0/Linux/
+native/wire all completed SUCCESS and were not cancelled. No blanket reuse for new sender inputs:
+their220 focused and exact-generation local tests are separate, and final CI remains pending.
+Unchanged native-support/mailbox/PAM/receiver/jobs/TLS/APK inputs retain only their existing scope.
+See the [machine-readable checkpoint](2026-12-05-mesh-composition-checkpoint.json). Full production
+closure/capture/independent verify/admission/normal API/client rollout/autonomy are NOT_RUN.

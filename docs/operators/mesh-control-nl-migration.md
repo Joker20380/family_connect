@@ -2,6 +2,12 @@
 
 ## Current procedure — 5 December, full composition not yet admitted
 
+Latest source is0a9070a6 (deadline fix98566158). At01:19UTC a fresh three-participant readback
+verifies scheduled-1796433098-891d11034b13b664 COMMITTED/CLEANED/unowned, floor27509 and material
+through05:12:35UTC. HTTP now9254432c; do not use the earlier ae37adec invocation or floor27508.
+This natural renewal uses OWNER and does not change the authorized19:00UTC boundary. Re-read all
+bindings for a real operation; these observations are not future plan constants.
+
 Before a real freeze, resolve the [observed whole-state layout refusal and finite writer matrix](../releases/2026-12-05-mesh-writer-cohort.md).
 The installed-generation local fixture is not a substitute for complete receiver/engine proofs.
 Capture v1 cannot recursively consume the real access root including its venv symlinks, nor the
