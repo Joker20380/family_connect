@@ -1,0 +1,34 @@
+[Unit]
+Description=Mapped online delegated issuer RPC, never offline root signer
+ConditionPathExists=@ROOT@/activation.json
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=root
+Group=root
+UMask=0077
+ExecStart=@PYTHON@ -I -B @ROOT@/runner.py --plan @PLAN@ --plan-sha256 @PIN@ signer
+Restart=on-failure
+RestartSec=3
+KillMode=mixed
+SendSIGKILL=no
+TimeoutStopSec=infinity
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+ReadWritePaths=@TARGET@ @ROOT@/records @ROOT@/gate
+Environment=PYTHONDONTWRITEBYTECODE=1
+MemoryMax=512M
+TasksMax=64
+LimitCORE=0

@@ -1,0 +1,10 @@
+[Unit]
+Description=Admitted successor schedule; unknown cycle blocks further business effects
+ConditionPathExists=@ROOT@/activation.json
+
+[Timer]
+OnActiveSec=60
+OnUnitInactiveSec=60
+AccuracySec=5
+Unit=@COORDINATOR_UNIT@
+Persistent=false

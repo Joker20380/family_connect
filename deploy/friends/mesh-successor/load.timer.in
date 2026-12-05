@@ -1,0 +1,10 @@
+[Unit]
+Description=Fresh successor load only; no captured historical snapshot
+ConditionPathExists=@ROOT@/activation.json
+
+[Timer]
+OnActiveSec=30
+OnUnitInactiveSec=30
+AccuracySec=1
+Unit=@SERVICE_UNIT@
+Persistent=false

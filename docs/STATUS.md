@@ -1,5 +1,13 @@
 # Текущее состояние / Current state
 
+5December15:12UTC — mapped API/coordinator/signer, native chat/paid/directory publishers,
+disjoint receiver admission, fresh-load hooks and TLS listener/reload now have an executable
+target component (47 focused root PASS). This is not a full native operation or production
+staging/acceptance. The complete isolated chain is still integrating. Exact source packages,
+old fixture refusals and explicit no-replay recovery remain retained; production is unchanged.
+Receiver/load checkpointf34cbd770c9cf2a95ef394b4237982fae8bebafe is pushed/remote-verified;
+its wire47533404749 passes, Linux/phase0 continue. All three cd6cf2c5 gates pass.
+
 5December14:56UTC — fresh production readback finds a new real renewal,
 scheduled-1796481743-8d184ef3eda3def7: COMMITTED, verified CLEANED archives and no owner on
 RU/NL1/NL2; floor27514, leaf/CRL through18:44:22UTC. This is still OWNER-assisted, not autonomy.

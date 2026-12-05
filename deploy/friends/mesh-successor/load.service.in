@@ -1,0 +1,31 @@
+[Unit]
+Description=Admitted successor physical-role load samples
+ConditionPathExists=@ROOT@/activation.json
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+UMask=0027
+ExecStart=@PYTHON@ -I -B @ROOT@/runner.py --binding @ROOT@/config/binding.json load
+Restart=no
+TimeoutStartSec=45
+KillMode=control-group
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=CAP_SETUID CAP_SETGID
+ReadWritePaths=@OUTPUT_PARENT@ @ROOT@/records
+Environment=PYTHONDONTWRITEBYTECODE=1
+MemoryMax=128M
+TasksMax=24
+LimitCORE=0

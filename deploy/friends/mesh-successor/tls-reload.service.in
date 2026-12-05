@@ -1,0 +1,23 @@
+[Unit]
+Description=Reload and verify the actual successor TLS listener
+ConditionPathExists=@ROOT@/activation.json
+Requisite=@API_UNIT@
+After=@API_UNIT@
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+UMask=0077
+ExecStart=@PYTHON@ -I -B @ROOT@/runner.py --plan @PLAN@ --plan-sha256 @PIN@ reload-tls
+Restart=no
+TimeoutStartSec=30
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+ReadWritePaths=@ROOT@/records
+LimitCORE=0

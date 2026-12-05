@@ -1,0 +1,9 @@
+[Unit]
+Description=Observe retained TLS lineage and reload the admitted listener
+ConditionPathExists=@ROOT@/activation.json
+
+[Path]
+PathChanged=@CERTIFICATE@
+PathChanged=@PRIVATE_KEY@
+PathChanged=@TLS_LIVE@
+Unit=@TLS_RELOAD_UNIT@

@@ -1,0 +1,34 @@
+[Unit]
+Description=Admitted successor @ROLE@ publication with durable no-replay intent
+ConditionPathExists=@ROOT@/activation.json
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+UMask=0077
+ExecStart=@PYTHON@ -I -B @ROOT@/runner.py --binding @ROOT@/config/binding.json @ROLE@
+Restart=no
+KillMode=mixed
+SendSIGKILL=no
+TimeoutStartSec=90
+TimeoutStopSec=infinity
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateMounts=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+ReadWritePaths=@TARGET@ @ROOT@/records @ROOT@/gate
+@NAMESPACE@
+Environment=PYTHONDONTWRITEBYTECODE=1
+MemoryMax=512M
+TasksMax=64
+LimitCORE=0

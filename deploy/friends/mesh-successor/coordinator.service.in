@@ -1,0 +1,34 @@
+[Unit]
+Description=Single admitted successor renewal operation, no automatic replay
+ConditionPathExists=@ROOT@/activation.json
+Requires=@SIGNER_UNIT@
+After=@SIGNER_UNIT@ @API_UNIT@
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+UMask=0077
+ExecStart=@PYTHON@ -I -B @ROOT@/runner.py --plan @PLAN@ --plan-sha256 @PIN@ coordinator
+Restart=no
+KillMode=mixed
+SendSIGKILL=no
+TimeoutStartSec=900
+TimeoutStopSec=infinity
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+ReadWritePaths=@TARGET@ @ROOT@/records @ROOT@/gate
+Environment=PYTHONDONTWRITEBYTECODE=1
+MemoryMax=512M
+TasksMax=64
+LimitCORE=0

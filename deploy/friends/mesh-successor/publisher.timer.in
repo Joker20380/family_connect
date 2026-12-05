@@ -1,0 +1,10 @@
+[Unit]
+Description=Bounded successor @ROLE@ publication cadence
+ConditionPathExists=@ROOT@/activation.json
+
+[Timer]
+OnActiveSec=20
+OnUnitInactiveSec=20
+AccuracySec=1
+Persistent=false
+Unit=@SERVICE_UNIT@

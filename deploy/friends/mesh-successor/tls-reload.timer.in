@@ -1,0 +1,10 @@
+[Unit]
+Description=Reconcile the admitted listener with the retained TLS lifecycle
+ConditionPathExists=@ROOT@/activation.json
+
+[Timer]
+OnActiveSec=30
+OnUnitInactiveSec=60
+AccuracySec=5
+Persistent=false
+Unit=@TLS_RELOAD_UNIT@

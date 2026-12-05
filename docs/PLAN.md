@@ -21,6 +21,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+5December15:12UTC — mapped target runtime implementation is ready for native integration;
+47 component checks do not meet the selected full-operation gate. Complete the same real
+receiver/PAM/PID1 closure and capture/verify/apply/admission, then actual successor publications,
+COMMITTED renewal, further automatic cycle, TLS/restart/replacement and existing-identity checks.
+Retain the native synthetic-authority validity refusal and source-package metadata refusal;
+recover only observed partial preparation without reissuing identities or replaying registration.
+Do not treat first native dispatch as proof that no earlier API/publication write occurred.
+
 5December14:56UTC — integrate the separate successor receiver cohort and derived-load publisher
 into the SAME full operation. Do not reopen old receiver gates for new publishers. Keep actual
 maintenance1f1d2c8e, snapshot6dd51ead and normal HTTP8dc28681 archives separate; the native preflight

@@ -126,6 +126,51 @@ and leaf/CRL through18:44:22UTC. Evidence is `readback-1458/` (directory name is
 the actual timestamps are inside its readbacks). This remains OWNER-assisted. No production
 grant, route, writer or window was changed by these read-only checks.
 
+## Mapped target component
+
+`scripts/mesh_normal_target.py --plan PATH --plan-sha256 SHA` exposes `stage`, `bind`,
+`readiness`, `activate`, `status`; activation requires the separately produced admission.
+`stage` prepares the pinned runtime and inactive unit artifacts. `bind` materializes only
+the two allowed capture-hash slots after actual inactive apply. `readiness` and `status`
+are read-only. Effective API/coordinator/signer and publisher units are checked, real UID
+input access is tested, and the original deadline is checked after terminal I/O.
+
+The delivered runtime keeps normal HTTP8dc28681 separate from native maintenance1f1d2c8e,
+uses actual mapped paths, and dispatches native chat/paid/directory producers only after
+separate new-receiver admission. The HTTPS listener has actual reload handling; its new
+path/timer observes the retained TLS lifecycle rather than replacing it. The fresh derived
+load route is `/status/server-load.json`. Actual installed venv256+101 runtime bindings,
+native archives, receiver dependencies, TLS and load inputs remain explicit external package
+requirements, not hidden imports supplied by a repository checkout.
+
+47 focused root tests PASS in12.12s on final component source, including actual accepted HTTP
+existing-identity issuance, replay refusal, preserved certificate serial, TLS reload, installed
+RU acquisition, UID traversal, source/transport pins and post-fsync deadline crossings.
+Evidence: `/mnt/data/family-connect-work/task-c-review-20261205-1504/pytest-47-final.raw.log`,
+its JUnit file, `C-files.sha256`, `review-manifest.json` and source-only package. The package
+does not contain private archives, state, keys or client identities. The earlier47-test run
+is retained with its earlier source scope, not relabelled as the final source.
+
+First-effect observation explicitly covers native signer dispatch only. API and publication
+writes may occur earlier; absent dispatch is not proof of absent authoritative effects.
+Every target result forbids reopening the old writer. Native owner acquisition still does
+not establish completed issuance. Runtime cycle/publication bounds are finite and documented
+in the target README; no indefinite-autonomy or automatic history deletion is claimed.
+
+Receiver/load checkpointf34cbd770c9cf2a95ef394b4237982fae8bebafe is pushed and remote-verified.
+Wire47533404749 is SUCCESS; Linux47533404772/phase047533404706 are IN_PROGRESS at15:08UTC.
+The preceding cd6cf2c5 Linux/wire/phase0 all finish SUCCESS. Native fixtures remain uncommitted
+work in progress until the single-operation integration is qualified.
+
+The isolated1436 fixture's real installed Validator rejects its synthetic authority duration
+as `AUTHORITY_VALIDITY`. Its state is retained unchanged. A new small1500 fixture, after a scoped
+capacity check, uses corrected synthetic input construction and passes both actual native
+Validators. The1500 partial receiver preparation then exposes group-writable code introduced
+by the local source-package extraction, not production permissions. Only that candidate source
+package is corrected to its intended root-owned read-only metadata with unchanged hashes.
+Keys, identities and earlier chat registration are retained; recovery must validate them and
+must not repeat key generation, key append, unit restart or completed business registration.
+
 ## Evidence and retained boundaries
 
 Private evidence locator: `mesh-composition-20261205-1334` under the existing
