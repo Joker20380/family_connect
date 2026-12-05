@@ -1,5 +1,13 @@
 # RU → NL1 state projection checkpoint — 5 December 2026
 
+02:12 follow-up: runtime **5c5b3902418975d57673ef5d348598c73d1b1545** is pushed/remote-verified.
+Final-source production read-only preflight passes19,451 entries/four SQLite/all27 tables. Preserve
+the earlier19,431 preflight as historical: producers are not fenced and neither inventory is a final
+capture.02:08 readbacks remain COMMITTED/CLEANED/unowned27509 all three. Configured RU8443 load
+returns both NL with02:11:29 samples. A wrong-port443 probe refused TLS; no TLS verification was
+disabled and that wrong endpoint is not a MESH-service diagnosis. The current source's wire47465545432
+is SUCCESS; phase047465545464/Linux47465545410 remain IN_PROGRESS. No cancellation or premature PASS.
+
 ## Scope and live baseline
 
 This is **not transfer acceptance**. It continues runtime0a9070a6/checkpoint0f7c1ef8 on the

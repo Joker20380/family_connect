@@ -21,6 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+5December02:12UTC — pushed runtime5c5b3902, final-source real preflight19,451 entries/four SQLite,
+252 root +27 context PASS. Current wire SUCCESS; phase047465545464/Linux47465545410 running.
+Do not cancel these or treat pending as PASS. The next engineering work is still full-cohort permanent
+fences/proofs/composer plus separate admission and executable normal API dependencies, not another
+state-only acceptance or production CLOSE. RU engine/paid-watch negative prestate is retained.
+
 5December02:03UTC — projected capture/verify/inactive apply executes with252 root-test PASS;
 real preflight covers244 explicit entries/six roots,19,431 inventory entries, all27 tables and
 three related stores. This supersedes the venv/non-root-export component refusal, NOT full closure.

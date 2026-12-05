@@ -14,13 +14,19 @@ on the bound inactive target. Apply is not admission; its output explicitly forb
 Keep the separate live-old-fence admission gate and prepare actual normal API/runtime dependencies
 before CLOSE. The successful production preflight is not a new whole-cohort closure certificate.
 
-Latest source is0a9070a6 (deadline fix98566158). At01:19UTC a fresh three-participant readback
+Current runtime is5c5b3902:252 root +27 context tests pass; final-source read-only projection preflight
+passes19,451 selected entries/four SQLite/all27 tables. This is NOT a CLOSED/capture/admission receipt.
+At02:08UTC the real current operation remains CLEANED/unowned27509 on all three nodes; the existing
+19:00UTC authorization and stop/cleanup boundaries remain unchanged. Current source CI is separate.
+
+Historical source0a9070a6 (deadline fix98566158): at01:19UTC a three-participant readback
 verifies scheduled-1796433098-891d11034b13b664 COMMITTED/CLEANED/unowned, floor27509 and material
 through05:12:35UTC. HTTP now9254432c; do not use the earlier ae37adec invocation or floor27508.
 This natural renewal uses OWNER and does not change the authorized19:00UTC boundary. Re-read all
 bindings for a real operation; these observations are not future plan constants.
 
-Before a real freeze, resolve the [observed whole-state layout refusal and finite writer matrix](../releases/2026-12-05-mesh-writer-cohort.md).
+Before a real freeze, complete the remaining [whole-cohort writer matrix](../releases/2026-12-05-mesh-writer-cohort.md);
+the old state-layout component refusal is superseded by the projection checkpoint, not by full closure.
 The installed-generation local fixture is not a substitute for complete receiver/engine proofs.
 Capture v1 cannot recursively consume the real access root including its venv symlinks, nor the
 994:982 load export under its current root-only state guard. Do not copy to an unaccounted staging

@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+5December02:12UTC — runtime5c5b3902418975d57673ef5d348598c73d1b1545 pushed and remote-SHA verified.
+Final-source read-only preflight passes:19,451 selected inventory entries/four SQLite/all27 tables;
+earlier19,431 observation remains historical, not a byte-stable capture.02:08 actual operation remains
+scheduled-1796433098-891d11034b13b664 COMMITTED/CLEANED/unowned all three, floor27509, material
+through05:12:35UTC. Configured RU8443 public load returns both NL with02:11:29 samples; a wrong-port
+443 diagnostic refused TLS and was not bypassed. This is not a full client-path or autonomy PASS.
+Current5c5b wire47465545432 SUCCESS; phase047465545464/Linux47465545410 IN_PROGRESS, no cancellation.
+Full closure/admission/normal API remain unimplemented gates as detailed below; no production freeze.
+
 5December02:03UTC — selected RU→NL1 state-projection component is implemented, not transfer accepted.
 Explicit244-entry/six-root model separates state, runtime, config, derived load and retained history.
 Real read-only preflight inventories19,431 entries, four SQLite stores and all27 tables without venv;
