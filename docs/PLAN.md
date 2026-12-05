@@ -21,6 +21,16 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+5December14:20UTC — continue the SAME full transfer operation. Pinned composition and separate
+admission source now exist, including no-replay recovery and the single canonical successor claim;
+their component checks are not a full native rehearsal. Integrate the actual finite-cohort fences,
+late sender/receiver/PAM/PID1 effects, sealed independent engine/mailbox readbacks and mapped target
+API/coordinator/signer. Execute one common closure/capture/delivered verify/apply/admission operation
+and actual automatic cycles before any production CLOSE. The native stand and target publisher are
+being prepared; no new HA/support/custody scope is selected. Preserve original failures and UNKNOWN,
+the approved19:00UTC OWNER limit, and the separate physical-client/OWNER-free acceptance gates.
+See [the in-progress composition report](releases/2026-12-05-mesh-full-composition.md).
+
 5December12:48UTC — source2f180a49 is pushed;268 root/27 context checks and independent delivered
 capture/apply recovery on inactive NL1 pass only their explicit component scope. The requested full
 rehearsal is NOT complete. Continue the SAME selected operation: actual renewal/directory/manual

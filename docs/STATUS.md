@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+5December14:20UTC — the selected single-operation MESH transfer continues from80d5665f/2f180a49.
+The new pinned composer and separate successor-admission source are a component checkpoint, not
+production acceptance. They retain stage intents/UNKNOWN, delivered verification and inactive apply,
+require fresh six-role old-fence observations and a canonical successor registry, and distinguish
+the first native owner acquisition from a completed credential renewal. Full native integration is
+in progress on a bounded network-isolated PID1/SSH/PAM/AWG/Xray/mailbox stand; no production CLOSE,
+capture, target activation or rollout has occurred. Fresh13:35UTC readback still finds27513 and
+COMMITTED/CLEANED/unowned scheduled-1796472726-b501caecf37fb4cd on all three nodes, credentials through
+16:12:38UTC. RU remains authoritative; this renewal is OWNER-assisted. The19:00UTC OWNER end and
+earlier dispatch/forwarding deadlines remain unchanged. RU paid-watch UNKNOWN is retained despite
+running/restarting. [Composition checkpoint and exact acceptance boundaries](releases/2026-12-05-mesh-full-composition.md).
+
 5December12:48UTC — source2f180a49bcc4a6edb59a221deea146eda4c4595e is pushed and remote-SHA verified;
 main remainsdee8f899. The source→payload/receipt-scale/historical-recovery correction passes268 root
 +27 context tests and an independently delivered inactive-NL1 SIGKILL/expired-replacement rehearsal.
