@@ -21,6 +21,15 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+5December18:45UTC — finish the SAME full-operation gate after1832's partial successor activation.
+Preserve its canonical claim/permit, real initial publications and old fences; do not retry an
+UNKNOWN activation or reopen RU. Qualify the exact load sandbox and capability drop under PID1
+before the next CLOSE, then run one fresh complete operation through actual coordinator cycles,
+existing-identity API use and replacement recovery. The existing19:00 OWNER ending is unchanged;
+production continuity beyond it requires the separately proposed, still unapproved decision.
+Normal NL1 production staging, verified RU-origin compatibility and OWNER-free due renewal remain
+distinct mandatory gates, not consequences of isolated closure/transfer success.
+
 5December18:30UTC — full real closure through delivered verify/inactive apply now passes on1825,
 including actual SIGKILL/replacement recovery. Finish the typed timer/path inactive-admission
 correction (123 root PASS), then one fresh complete operation through successor activation and real cycles.

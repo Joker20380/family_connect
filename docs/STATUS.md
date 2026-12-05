@@ -1,5 +1,19 @@
 # Текущее состояние / Current state
 
+5December18:45UTC — a second real isolated operation, isolated-native-transfer-20261205-1832,
+passes full closure, capture, delivered verify and inactive apply with controller-loss recovery.
+Its separate admission reserves the canonical exclusive authority and supplies the exact permit;
+new receivers, mapped API/signer and the initial paid/chat/directory publications actually start.
+Activation then remains UNKNOWN: the load child fails before execution because the real systemd
+sandbox removes effective CAP_SETUID, and the coordinator is not started. A new read-only diagnostic
+under the identical unit policy reproduces EPERM at setuid993. The permit, accepted publications,
+old fences and UNKNOWN are retained; neither activation nor admission is replayed, and native-owner
+absence is not evidence that no successor effect occurred. Full successor cycles and acceptance
+remain open. Production18:43 still verifies real renewal27515/CLEANED/unowned with21:27:51UTC
+credentials; RU paid-watch6316 restarts remains UNKNOWN. OWNER still ends19:00UTC; no later window
+is approved. All three df61682d workflows finish SUCCESS; completed checkpoints through210a2c69
+are now pushed and remote-SHA verified. New source gates are separate from production acceptance.
+
 5December18:30UTC — the1825 isolated operation now produces all six real closure proofs, completes
 capture/delivered independent verify/inactive apply, and recovers after actual controller SIGKILL
 at closure, capture and apply without replay. Admission remains refused: its inactive-unit guard

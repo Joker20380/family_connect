@@ -2,16 +2,19 @@
 
 ## Current procedure — 5 December, full composition not yet admitted
 
-Current readback17:44:53UTC: actual operation `scheduled-1796491640-0833ea8d6ac2848d` is
+Current readback18:43:46–47UTC: actual operation `scheduled-1796491640-0833ea8d6ac2848d` is
 COMMITTED with verified CLEANED archives and no owner on RU/NL1/NL2; floor27515 and leaf/CRL
-through21:27:51UTC. This is OWNER-assisted. OWNER readback17:37 has invocation
+through21:27:51UTC. This is OWNER-assisted. OWNER readback18:46 has invocation
 732b115d0ffc48babff9937b186321cd, PID859788, NRestarts29 and bounded `Restart=on-failure`;
 preserve stable consumer sockets. Re-read all of these observations before a modifying step.
 Fresh window-unit reads preserve18:59:30 dispatch,18:59:59 forwarding and19:00UTC cleanup/CPU10→5%.
 Neither this source checkpoint nor the elapsed fixture preparation extends that authority.
 The finite cohort/proof producer, composer, separate admission, disjoint successor receivers and
-mapped runtime now exist as source components. Their common native operation is still unqualified;
-do not infer CLOSED from the earlier partial results or freeze production yet.
+mapped runtime now execute real isolated closure through delivered verify/inactive apply. The1832
+operation additionally reserves exclusive authority and starts receivers/API/signer plus initial
+publications, but activation remains UNKNOWN after a load sandbox failure; coordinator cycles are
+not accepted. Preserve its permit, effects and old fences without replay or snapshot rollback.
+Do not treat this partial activation as full rehearsal acceptance or freeze production yet.
 NL1 readback17:17UTC confirms actual `fc-load`993:980, active TLS maintenance and its certificate
 through10December05:35:56UTC, but no normal API unit or8443 listener. Before CLOSE, use the staged
 read-only namespace probe to verify the canonical interpreter/venv/import origins under the private

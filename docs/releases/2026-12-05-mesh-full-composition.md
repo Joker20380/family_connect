@@ -1,5 +1,42 @@
 # MESH RU → NL1: executable composition checkpoint, 5 December 2026
 
+## 18:45 partial successor activation, not completed admission
+
+Operation `isolated-native-transfer-20261205-1832` uses top plan
+`c371649167f4b81871fb1c7d1cc76d3cb25f0dd28fceb84cf190f3f0d028c2d0` and manifest
+`726d810184e52c22cb5179afba068cd073ca0377039da252698145c079ad0668`.
+Full real closure, controller replacement, capture, delivered verification and inactive apply
+complete again. Capture is `21a26dce95ade22423016faa11da9d294c1ae3b841b518cc39fbc5bc1f2e998f`,
+applied receipt `edba48b7001adda388c5c6559d38ae0d001ba2024a0f8fd42af3addf96d2f0a1`.
+The separately checked admission reserves the canonical successor claim and issues permit
+`e12a86775aa70123fa315f23ede2fb79ec941bdb62a118236c566ea30d96806c`. New receiver gates activate;
+API and signer actually run on the mapped state, and paid/chat/directory initial publications
+have durable real results. These effects must not be discarded or replayed.
+
+Activation stops before coordinator startup: the load oneshot raises SubprocessError before its
+sampler executes. Its output is absent. A different, explicitly read-only diagnostic unit copies
+the exact hardening and records bounding capabilities01c0 but effective/permitted0140; dropping
+bounding capabilities and switching groups succeed, while setuid993 fails EPERM. Python has no
+file capabilities. No load sample, activation retry or authority change is performed by that
+diagnostic. C status is ACTIVATION_UNKNOWN and B status ADMISSION_UNKNOWN_NO_REPLAY. Neither
+activated.json nor the B admission terminal exists. Native-owner NOT_ATTEMPTED has only native
+scope and cannot negate already accepted API/publication effects. The original18:43:01 deadline
+is preserved; subsequent inspection is historical and cannot complete admission or reopen RU.
+
+Private evidence locators under `mesh-composition-20261205-1334/` include
+`chain-1829-activation-readonly.private.txt`, `chain-1829-admission-status.private.txt`,
+`chain-1829-load-drop-diagnostic.private.txt` and `chain-1829-load-cap-inputs.private.txt`.
+The next source must pass the real load unit sandbox before CLOSE and then complete a fresh
+operation with successor cycles; this is not a full rehearsal or production acceptance.
+
+Fresh production18:43:46–47 verifies the same real OWNER-assisted renewal27515, all three CLEANED
+archives and no owner, with leaf/CRL expiry21:27:51UTC. RU paid-watch6316 restarts remains UNKNOWN;
+both NL watches are active without restarts. Production writer/signer stays RU, no production CLOSE
+or target activation occurs, and OWNER19:00 cleanup is unchanged. The proposed23:00 continuation
+still has no approval. Exact df61682d workflows47552539133/47552539135/47552539144 all finish SUCCESS
+without cancellation. Completed local changes through210a2c6980d17096ab5d6106164d1b9b5ebef80f are
+ordinary-pushed and remote-verified; subsequent changed-input CI remains a separate gate.
+
 ## 18:30 actual closure, transfer recovery and rejected direct TLS route
 
 Operation `isolated-native-transfer-20261205-1826` has top plan
