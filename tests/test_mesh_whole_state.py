@@ -11,6 +11,25 @@ from scripts import mesh_state_projection as projection
 from scripts import mesh_target_apply as target_apply
 
 
+def test_same_size_payload_corruption_before_terminal_refuses(prepared, monkeypatch):
+    plan, path, output = projected(prepared)
+    pin = seal_projected(plan, path)
+    original_inventory = transfer.state_inventory
+
+    def corrupt_payload(plan, budget, destination=None):
+        if destination is not None:
+            target = destination / 'payload/restricted/issuer.key'
+            raw = target.read_bytes()
+            target.write_bytes(bytes([raw[0] ^ 1]) + raw[1:])
+        return original_inventory(plan, budget, destination)
+
+    monkeypatch.setattr(transfer, 'state_inventory', corrupt_payload)
+    with pytest.raises(ValueError, match='SOURCE_PAYLOAD_MISMATCH:restricted/issuer.key'):
+        transfer.capture(path, pin, output)
+    assert (output / 'intent.json').is_file()
+    assert not (output / 'capture.json').exists()
+
+
 @pytest.fixture(autouse=True)
 def isolated_machine_id(tmp_path, monkeypatch):
     machine = tmp_path / 'machine-id'
@@ -527,15 +546,15 @@ def test_last_io_crossing_deadline_retains_durable_terminal(prepared, monkeypatc
                 expired = True
         monkeypatch.setattr(module, 'save', save_late)
     else:
-        module = target_apply if boundary == 'apply-repeat' else transfer
-        original_read = module.read
+        module = transfer
+        original_read = module.read_receipt
         def read_late(destination):
             nonlocal expired
             raw = original_read(destination)
             if Path(destination).name in ('capture.json', 'applied.json'):
                 expired = True
             return raw
-        monkeypatch.setattr(module, 'read', read_late)
+        monkeypatch.setattr(module, 'read_receipt', read_late)
     with pytest.raises(ValueError, match='DEADLINE_EXCEEDED'):
         if boundary.startswith('apply'):
             target_apply.apply(path, pin, output, capture_pin)
@@ -547,6 +566,126 @@ def test_last_io_crossing_deadline_retains_durable_terminal(prepared, monkeypatc
     expired = False
     monkeypatch.undo()
     assert transfer.continue_capture(path, pin, output)['repeated_capture'] is False
+
+
+@pytest.mark.parametrize('boundary', ['capture', 'apply'])
+def test_replacement_after_expiry_verifies_durable_history_without_authority(prepared, monkeypatch, boundary):
+    plan, path, output = projected(prepared)
+    pin = seal_projected(plan, path)
+    capture_pin = transfer.capture(path, pin, output)
+    if boundary == 'apply':
+        target_apply.apply(path, pin, output, capture_pin)
+    original_plan = path.read_bytes()
+    original_capture = (output / 'capture.json').read_bytes()
+    monkeypatch.setattr(transfer.time, 'time', lambda: plan['expires_at'] + 10)
+    monkeypatch.setattr(transfer, 'capture', lambda *args: pytest.fail('must not recopy'))
+    monkeypatch.setattr(transfer, 'save', lambda *args: pytest.fail('must not write history'))
+    monkeypatch.setattr(target_apply, 'save', lambda *args: pytest.fail('must not apply history'))
+    assert transfer.verify(path, pin, output, capture_pin, history=True)['activation_permitted'] is False
+    result = transfer.reconcile(path, pin, output, history=True)
+    assert result['repeated_capture'] is result['replayed_effects'] is False
+    if boundary == 'apply':
+        assert target_apply.apply(path, pin, output, capture_pin, history=True)['result'] == 'TARGET_APPLIED_INACTIVE'
+    else:
+        with pytest.raises(ValueError, match='HISTORY_CANNOT_AUTHORIZE_TARGET_APPLY'):
+            target_apply.apply(path, pin, output, capture_pin, history=True)
+    with pytest.raises(ValueError, match='TRANSFER_ABSOLUTE_DEADLINE'):
+        transfer.continue_capture(path, pin, output)
+    with pytest.raises(ValueError, match='TRANSFER_ABSOLUTE_DEADLINE'):
+        target_apply.apply(path, pin, output, capture_pin)
+    assert path.read_bytes() == original_plan
+    assert (output / 'capture.json').read_bytes() == original_capture
+
+
+def test_verifier_rejects_rehashed_corrupted_payload_receipt(prepared):
+    plan, path, output = projected(prepared)
+    pin = seal_projected(plan, path)
+    transfer.capture(path, pin, output)
+    target = output / 'payload/restricted/issuer.key'
+    raw = target.read_bytes()
+    target.write_bytes(bytes([raw[0] ^ 1]) + raw[1:])
+    terminal = output / 'capture.json'
+    receipt = json.loads(terminal.read_bytes())
+    receipt['payload']['restricted/issuer.key']['sha256'] = transfer.digest(target.read_bytes())
+    terminal.write_bytes(transfer.canonical(receipt) + b'\n')
+    with pytest.raises(ValueError, match='SOURCE_PAYLOAD_MISMATCH:restricted/issuer.key'):
+        transfer.verify(path, pin, output, transfer.digest(terminal.read_bytes()))
+
+
+@pytest.mark.parametrize('tamper', ['entry', 'metadata', 'manifest', 'database'])
+def test_source_manifest_and_full_entry_set_are_verified(prepared, tamper):
+    plan, path, output = projected(prepared)
+    pin = seal_projected(plan, path)
+    transfer.capture(path, pin, output)
+    terminal = output / 'capture.json'
+    receipt = json.loads(terminal.read_bytes())
+    if tamper == 'entry':
+        del receipt['payload']['restricted/anchor.pub']
+    elif tamper == 'metadata':
+        receipt['payload']['restricted/issuer.key']['mode'] = 0o400
+    elif tamper == 'manifest':
+        receipt['source_manifest_sha256'] = 'f' * 64
+    else:
+        receipt['databases']['access/access.db']['logical_sha256'] = 'f' * 64
+    terminal.write_bytes(transfer.canonical(receipt) + b'\n')
+    with pytest.raises(ValueError, match='SOURCE_(MANIFEST|PAYLOAD)'):
+        transfer.verify(path, pin, output, transfer.digest(terminal.read_bytes()))
+
+
+@pytest.mark.parametrize('unsafe', ['limit', 'mode', 'symlink', 'schema'])
+def test_inventory_reader_has_own_bounded_guard(prepared, unsafe):
+    plan, path, output = prepared
+    terminal = path.parent / 'capture.json'
+    terminal.write_bytes(transfer.canonical(dict(schema='fc-mesh-whole-state-capture-v2', payload={})))
+    terminal.chmod(0o600)
+    if unsafe == 'limit':
+        with terminal.open('r+b') as stream:
+            stream.truncate(transfer.INVENTORY_RECEIPT_LIMIT + 1)
+    elif unsafe == 'mode':
+        terminal.chmod(0o664)
+    elif unsafe == 'symlink':
+        actual = terminal.with_name('actual.json')
+        terminal.rename(actual)
+        terminal.symlink_to(actual)
+    else:
+        terminal.write_text('{"schema":"unrelated"}')
+    with pytest.raises(ValueError, match='RECEIPT'):
+        transfer.read_receipt(terminal)
+
+
+def test_production_scale_receipts_round_trip(prepared):
+    plan, path, output = prepared
+    journal = Path(plan['roots']['journals']) / 'coordinator-history'
+    journal.mkdir(mode=0o700)
+    for group in range(500):
+        directory = journal / ('scheduled-1796462822-' + str(group).zfill(16))
+        directory.mkdir(mode=0o700)
+        for index in range(60):
+            record = directory / ('retained-terminal-' + str(index).zfill(48) + '.json')
+            record.write_text('{"outcome":"UNKNOWN","replay":false}')
+            record.chmod(0o600)
+    plan['expires_at'] = int(time.time()) + 600
+    for binding in plan['proofs'].values():
+        proof_path = Path(binding['path'])
+        proof = json.loads(proof_path.read_bytes())
+        proof['expires_at'] = plan['expires_at']
+        proof['observed_at'] = time.time()
+        proof_path.write_bytes(transfer.canonical(proof) + b'\n')
+        binding['sha256'] = transfer.digest(proof_path.read_bytes())
+    plan, path, output = projected((plan, path, output))
+    pin = seal_projected(plan, path)
+    capture_pin = transfer.capture(path, pin, output)
+    assert transfer.verify(path, pin, output, capture_pin)['activation_permitted'] is False
+    assert transfer.continue_capture(path, pin, output)['repeated_capture'] is False
+    target_apply.apply(path, pin, output, capture_pin)
+    target_apply.apply(path, pin, output, capture_pin)
+    target = Path(plan['projection']['target']['root'])
+    for terminal in (output / 'intent.json', output / 'capture.json', target / 'applied.json'):
+        assert 2 * 1024 * 1024 < terminal.stat().st_size < transfer.INVENTORY_RECEIPT_LIMIT
+        assert transfer.read_receipt(terminal) == terminal.read_bytes()
+        with pytest.raises(ValueError, match='INPUT_BINDING'):
+            transfer.read(terminal)
+        print(terminal.name, terminal.stat().st_size)
 
 
 def test_target_read_access_uses_real_service_identity(prepared):
@@ -676,7 +815,8 @@ def test_nested_mixed_runtime_configuration_requires_explicit_partition(prepared
 
 
 @pytest.mark.parametrize('point', ['capture-partial', 'capture-terminal', 'target-terminal'])
-def test_sigkill_replacement_preserves_partial_or_reconciles_terminal(prepared, point):
+@pytest.mark.parametrize('expired', [False, True])
+def test_sigkill_replacement_preserves_partial_or_reconciles_terminal(prepared, monkeypatch, point, expired):
     import signal
     plan, path, output = projected(prepared)
     pin = seal_projected(plan, path)
@@ -701,6 +841,15 @@ def test_sigkill_replacement_preserves_partial_or_reconciles_terminal(prepared, 
         os._exit(99)
     _, status = os.waitpid(process, 0)
     assert os.WIFSIGNALED(status) and os.WTERMSIG(status) == signal.SIGKILL
+    if expired:
+        monkeypatch.setattr(transfer.time, 'time', lambda: plan['expires_at'] + 10)
+        if point == 'capture-partial':
+            assert transfer.reconcile(path, pin, output, history=True)['result'] == 'PARTIAL_CAPTURE_RETAINED'
+        elif point == 'capture-terminal':
+            assert transfer.reconcile(path, pin, output, history=True)['repeated_capture'] is False
+        else:
+            assert target_apply.apply(path, pin, output, capture_pin, history=True)['activation_permitted'] is False
+        return
     if point == 'capture-partial':
         with pytest.raises(ValueError, match='PARTIAL_CAPTURE_RETAINED'):
             transfer.continue_capture(path, pin, output)

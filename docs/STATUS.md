@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+5December12:18UTC — selected migration continues from50737e65/5c5b3902, not main. The reported
+same-size payload corruption is reproduced on exact5c5b source: unchanged verify incorrectly accepts
+it. This candidate binds a v2 source manifest (including logical SQLite/WAL state) to capture and
+delivered bytes; ordinary corruption now refuses. Schema-specific32MiB inventory receipts retain
+the generic2MiB guard. Actual read-only census:21,336 entries/4,422,615 inventory JSON bytes.
+A conservative30,000-file/500-directory round trip produces8.61/8.61/8.80MB intent/capture/applied
+and completes capture, verify, apply and repeats;268 focused root tests PASS. Explicit `--history`
+allows bounded read-only recovery after expiry, never new copying/apply/admission or edited expiry.
+Fresh11:54 renewal scheduled-1796462822-824347515a3a0620 is COMMITTED/CLEANED/unowned all three,
+floor27512, leaf/CRL through13:27:37UTC, still OWNER-assisted. OWNER remains bounded to19:00UTC.
+Full actual writer/receiver composer, admission and normal API are NOT implemented by this patch;
+no production CLOSE/capture/apply/admission. [Capture/recovery evidence and open chain](releases/2026-12-05-mesh-capture-recovery.md).
+
 5December02:12UTC — runtime5c5b3902418975d57673ef5d348598c73d1b1545 pushed and remote-SHA verified.
 Final-source read-only preflight passes:19,451 selected inventory entries/four SQLite/all27 tables;
 earlier19,431 observation remains historical, not a byte-stable capture.02:08 actual operation remains

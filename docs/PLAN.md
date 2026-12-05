@@ -21,6 +21,16 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+5December12:18UTC — capture/recovery integrity, receipt scale and expired historical reads are fixed
+as a source component (268 focused root PASS), not full transfer acceptance. Exact5c5b corruption
+counterexample and all intermediate failures remain retained. Do not use legacy unbound captures
+as admission evidence or edit expired plans. NEXT remains the SAME selected full operation: finite
+renewal/directory/manual permanent fences + real receiver/PAM/PID1/engine proof producers → mapped
+capture/delivered verify/apply → separately qualified admission → actual normal API/coordinator/signer.
+Prepare the entire chain before production CLOSE; no HA/support75/custody scope expansion. OWNER
+window still ends19:00UTC, with18:59:30 dispatch and18:59:59 forwarding stops. See
+[the candidate report](releases/2026-12-05-mesh-capture-recovery.md); a helper PASS is not completion.
+
 5December02:12UTC — pushed runtime5c5b3902, final-source real preflight19,451 entries/four SQLite,
 252 root +27 context PASS. Current wire SUCCESS; phase047465545464/Linux47465545410 running.
 Do not cancel these or treat pending as PASS. The next engineering work is still full-cohort permanent

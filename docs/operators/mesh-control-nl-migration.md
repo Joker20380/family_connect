@@ -2,6 +2,25 @@
 
 ## Current procedure — 5 December, full composition not yet admitted
 
+12:18 capture/recovery correction: new captures use `fc-mesh-whole-state-intent-v2` and
+`fc-mesh-whole-state-capture-v2`. The terminal pins the original inventory/logical-database manifest;
+verify compares every transferred entry to that manifest, not just to hashes of the delivered copy.
+WAL is merged into standalone SQLite and checked logically; SHM is not authoritative. Legacy v1
+terminals are not rewritten or promoted to source-bound evidence. Keep their original source capsule.
+Inventory receipts alone have a32MiB/100,000-entry/4096-byte-name reader; generic control files keep
+their2MiB limit. Preflight reports doubled-inventory plus4MiB-envelope capacity against the limit.
+Do not treat entry count as byte size, or skip this gate before closing writers.
+
+After the original deadline, `mesh_whole_state verify` or `reconcile` accepts `--history` and uses
+a separate120s **read-only** budget; wrap remote execution in an external130s timeout. It preserves
+the original plan/expiry/terminals and reads delivered proof copies, not a new successful operation.
+`mesh_target_apply --history` verifies an already applied inactive target only; absent/partial target
+is retained/refused. Historical success never admits NL1 and cannot begin capture/apply. A subsequent
+modifying operation needs its own live authorization and fresh old-writer fences; this patch does
+not implement that separate admission executor. Never extend `expires_at` in the old plan.
+The [source/capacity/recovery report](../releases/2026-12-05-mesh-capture-recovery.md) keeps unit-test
+synthetic proofs separate from actual cohort/engine acceptance. The production chain remains open.
+
 02:03 update: the old recursive inventory refusal now has an executable
 [state projection/inactive apply component](../releases/2026-12-05-mesh-state-projection.md).
 Use the244-entry template `deploy/friends/restricted/ru-state-projection-v1.json`, bind fresh
@@ -14,7 +33,7 @@ on the bound inactive target. Apply is not admission; its output explicitly forb
 Keep the separate live-old-fence admission gate and prepare actual normal API/runtime dependencies
 before CLOSE. The successful production preflight is not a new whole-cohort closure certificate.
 
-Current runtime is5c5b3902:252 root +27 context tests pass; final-source read-only projection preflight
+Previous runtime5c5b3902:252 root +27 context tests pass; its read-only projection preflight
 passes19,451 selected entries/four SQLite/all27 tables. This is NOT a CLOSED/capture/admission receipt.
 At02:08UTC the real current operation remains CLEANED/unowned27509 on all three nodes; the existing
 19:00UTC authorization and stop/cleanup boundaries remain unchanged. Current source CI is separate.
