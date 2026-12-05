@@ -1,5 +1,34 @@
 # MESH RU → NL1: executable composition checkpoint, 5 December 2026
 
+## 18:52 exact load sandbox qualification
+
+The read-only1829 diagnostic reproduces missing effective SETUID under systemd259 despite that
+capability being in the bounding set. The systemd seccomp setup drops SETUID unless explicitly
+retained for execution. A separate new diagnostic unit changes only AmbientCapabilities=CAP_SETUID
+and then clears ambient capabilities, drops the bounding set, changes groups/UID, and explicitly
+clears inheritable/effective/permitted sets. Actual PID1 execution verifies UID993:GID980, empty
+supplementary groups, all five capability sets0, NoNewPrivileges1 and the2MiB file-size limit.
+It performs no sample, SSH, state write or activation retry. The original admitted unit is unchanged.
+
+The next target source applies that narrow load-only policy and requires a separate load-probe
+unit before closure. It uses the actual staged runtime, same hardening and exact pinned sampler
+inputs but performs only read-only exec/input checks. Trusted PID1 terminal provenance is retained,
+including collected one-shots; the independent acceptance reader verifies child UID/capabilities,
+executable, cgroup and input pins. Admission adds exactly the configured load-probe.service role,
+not an arbitrary-unit exception.192 root target/reader checks PASS9.52s and133 root
+composer/admission checks PASS18.24s. Two earlier local test-harness refusals (image default UID,
+then world-writable temporary ancestor) are retained; guards and source were not weakened.
+
+Source pins: target `43a12712d8f02e4b42dee21c4fffd99c2d7e18e8f9e3ae69898ba2740a57db4c`,
+runner `ee3c6a1bd25879124844982f888f6a0ef76ea948ce07327fdebd75c20ac40030`,
+admission `4e9193c05b4045219bf91826870d63f3553776481e07201334d83c4d6c670498`.
+Evidence: `C-load-pid1-192-1852.log`, `B-load-probe-root-1849.log` and
+`native-1829-partial-activation/`. The retained stopped1829 state archive is
+`6bd8020a346c0b92166f4eadfb879ad9d28a66207e9e47f8973703f1c3a9e0f2`; its canonical authority archive
+is `1a1a9e6664392ee9efbf2dc90c82326f15b6bffe352a1c4172df398ee1f9271f`.
+The fresh1844 stand starts operation isolated-native-transfer-20261205-1852 with root-owned exact
+source pins and automatic pre-CLOSE probes. Component checks do not predict or replace its result.
+
 ## 18:45 partial successor activation, not completed admission
 
 Operation `isolated-native-transfer-20261205-1832` uses top plan

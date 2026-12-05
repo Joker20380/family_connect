@@ -112,6 +112,42 @@ class SyntheticEvidence:
         self.current = dict(result='ACTIVATION_DISPATCHED', units=self.observed,
                             initial_publications=dict(result='CONFIRMED'), publications={},
                             first_effect=dict(result='SIGNER_DISPATCH'))
+        self.add_load_probe()
+
+    def add_load_probe(self):
+        unit = 'fc-synthetic-load-probe.service'
+        self.config['load_publisher'] = dict(identity=dict(uid=993, gid=980),
+            script=dict(sha256='a' * 64), config=dict(sha256='b' * 64))
+        raw_unit = b'synthetic load probe unit bytes'
+        checksum = check.digest(raw_unit)
+        self.files[self.context['runtime'] / 'units' / unit] = raw_unit
+        self.context['receipt']['pins']['artifacts']['units/' + unit] = checksum
+        installed_path = self.evidence / 'units-installed-inactive.json'
+        installed = json.loads(self.files[installed_path])
+        installed['files']['/etc/systemd/system/' + unit] = checksum
+        self.put(installed_path, installed)
+        for path, raw in tuple(self.files.items()):
+            if path.parent == self.evidence and path.name.startswith('namespace-probe-'):
+                self.files[path.with_name(path.name.replace('namespace-probe-', 'load-probe-'))] = raw.replace(
+                    self.unit.encode(), unit.encode()).replace(('4' * 32).encode(), ('9' * 32).encode())
+        self.change_file(self.evidence / 'load-probe-intent.json', ('unit_sha256',), checksum)
+        response = copy.deepcopy(self.response)
+        response.pop('api_module')
+        response.pop('publisher')
+        response.update(result='LOAD_SANDBOX_OBSERVED', identity=self.identity(unit), load=dict(
+            result='LOAD_EXEC_INPUTS_VERIFIED_NO_SAMPLE', business_effect=False, uid=993, gid=980, groups=[],
+            capabilities=dict(CapInh=0, CapEff=0, CapPrm=0, CapBnd=0, CapAmb=0), no_new_privileges=True,
+            executable='/synthetic/python3.14', script_sha256='a' * 64, config_sha256='b' * 64, pid=235,
+            cgroup='0::/system.slice/' + unit + '\n'))
+        response['process']['invocation_id'] = '9' * 32
+        journal_path = self.evidence / 'load-probe-journal.private.log'
+        rows = [json.loads(line) for line in self.files[journal_path].splitlines()]
+        rows[1]['MESSAGE'] = check.canonical(response).decode()
+        self.files[journal_path] = b''.join(check.canonical(row) + b'\n' for row in rows)
+        journal_pin = check.digest(self.files[journal_path])
+        for name in ('load-probe-raw-observation.json', 'load-probe-observation.json'):
+            self.change_file(self.evidence / name, ('journal_sha256',), journal_pin)
+        self.change_file(self.evidence / 'load-probe-observation.json', ('terminal_provenance', 'journal_sha256'), journal_pin)
 
     def identity(self, unit):
         return dict(
@@ -178,6 +214,40 @@ def test_namespace_success(evidence):
     assert result['result'] == 'VERIFIED'
     assert result['plan_sha256'] == 'b' * 64
     assert result['runtime_sha256'] == 'f' * 64
+
+
+def test_load_sandbox_proof_is_readonly_and_exact(evidence):
+    before = copy.deepcopy(evidence.files)
+    result = check.namespace_probe(evidence.context, 'load')
+    assert result['result'] == 'VERIFIED'
+    assert result['invocation_id'] == '9' * 32
+    assert result['load']['capabilities'] == dict(CapInh=0, CapEff=0, CapPrm=0, CapBnd=0, CapAmb=0)
+    assert result['load']['uid'] == 993 and result['load']['gid'] == 980
+    assert evidence.files == before
+
+
+@pytest.mark.parametrize('fields,replacement', [
+    (('uid',), 0), (('gid',), 982), (('groups',), [0]),
+    (('capabilities', 'CapInh'), 256), (('capabilities', 'CapEff'), 128),
+    (('capabilities', 'CapPrm'), 128), (('capabilities', 'CapBnd'), 128),
+    (('capabilities', 'CapAmb'), 128), (('no_new_privileges',), False),
+    (('script_sha256',), '0' * 64), (('config_sha256',), '0' * 64),
+    (('executable',), '/private/venv/python'), (('pid',), 234),
+    (('business_effect',), True), (('cgroup',), '0::/system.slice/other.service\n'),
+])
+def test_load_sandbox_response_refuses_wrong_identity_or_capability(evidence, fields, replacement):
+    rows = [json.loads(line) for line in evidence.files[evidence.evidence / 'load-probe-journal.private.log'].splitlines()]
+    response = json.loads(rows[1]['MESSAGE'])
+    replace_field(response['load'], fields, replacement)
+    with pytest.raises(ValueError, match='CHECK_LOAD_SANDBOX_IDENTITY|CHECK_PROCESS_UNIT_CGROUP'):
+        check.load_probe_response(evidence.config, response, 'fc-synthetic-load-probe.service')
+
+
+def test_missing_load_sandbox_proof_prevents_qualification(evidence):
+    del evidence.files[evidence.evidence / 'load-probe-observation.json']
+    result = check.runtime_readiness(evidence.context, evidence.current, {}, dict(result='OBSERVED'))
+    assert result['result'] == 'NOT_QUALIFIED'
+    assert 'load_sandbox' in result['blockers']
 
 
 def test_namespace_collected_oneshot_keeps_raw_properties(evidence):

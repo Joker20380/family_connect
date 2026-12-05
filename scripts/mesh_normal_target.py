@@ -445,6 +445,12 @@ def artifacts(plan_path, pin, plan, config, mapping):
                 text = text.replace('@' + name + '@', value)
             require('@' not in text, 'TARGET_TEMPLATE_PLACEHOLDER')
             files['units/' + config['unit_prefix'] + '-load.' + suffix] = text.encode()
+            if suffix == 'service':
+                probe = text.replace('ConditionPathExists=' + str(root) + '/activation.json\n', '')
+                probe = probe.replace('Description=Admitted successor physical-role load samples',
+                                      'Description=Read-only successor load sandbox qualification')
+                probe = probe.replace('/config/binding.json load\n', '/config/binding.json load-check\n')
+                files['units/' + unit_name('load-probe', config)] = probe.encode()
     for role in (*ROLES, 'tls-reload'):
         template = read(ASSETS / (role + '.service.in')).decode()
         replacements = dict(ROOT=str(root), PYTHON=str(interpreter(config['python'])), PLAN=str(absolute(plan_path)),
@@ -628,6 +634,7 @@ def load_interpreter(config):
 def drop_load_identity(identity):
     library = ctypes.CDLL(None, use_errno=True)
     require(library.prctl(38, 1, 0, 0, 0) == 0, 'TARGET_LOAD_NO_NEW_PRIVILEGES')
+    require(library.prctl(47, 4, 0, 0, 0) == 0, 'TARGET_LOAD_AMBIENT_CLEAR')
     for capability in range(64):
         present = library.prctl(23, capability, 0, 0, 0)
         if present == -1 and ctypes.get_errno() == errno.EINVAL:
@@ -638,8 +645,17 @@ def drop_load_identity(identity):
     os.setgroups([])
     os.setgid(identity['gid'])
     os.setuid(identity['uid'])
+    class Header(ctypes.Structure):
+        _fields_ = [('version', ctypes.c_uint32), ('pid', ctypes.c_int)]
+    class Data(ctypes.Structure):
+        _fields_ = [('effective', ctypes.c_uint32), ('permitted', ctypes.c_uint32), ('inheritable', ctypes.c_uint32)]
+    header = Header(0x20080522, 0)
+    values = (Data * 2)()
+    library.capset.argtypes = [ctypes.POINTER(Header), ctypes.POINTER(Data)]
+    library.capset.restype = ctypes.c_int
+    require(library.capset(ctypes.byref(header), values) == 0, 'TARGET_LOAD_CAPSET_CLEAR')
     observed = dict(line.split(':', 1) for line in Path('/proc/self/status').read_text().splitlines())
-    require(all(int(observed[name], 16) == 0 for name in ('CapEff', 'CapPrm', 'CapBnd', 'CapAmb')) and
+    require(all(int(observed[name], 16) == 0 for name in ('CapInh', 'CapEff', 'CapPrm', 'CapBnd', 'CapAmb')) and
             observed['NoNewPrivs'].strip() == '1', 'TARGET_LOAD_CAPABILITIES')
 
 
@@ -660,10 +676,11 @@ spec=importlib.util.spec_from_file_location('pinned_load_preflight',script)
 module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 module.plan_read(Path(configuration),configuration_pin,Path(output))
 status=dict(line.split(':',1) for line in Path('/proc/self/status').read_text().splitlines())
-caps={name:int(status[name],16) for name in ('CapEff','CapPrm','CapBnd','CapAmb')}
+caps={name:int(status[name],16) for name in ('CapInh','CapEff','CapPrm','CapBnd','CapAmb')}
 assert all(value==0 for value in caps.values()) and status['NoNewPrivs'].strip()=='1'
-print(json.dumps(dict(result='LOAD_EXEC_INPUTS_VERIFIED_NO_SAMPLE',uid=os.geteuid(),gid=os.getegid(),
+print(json.dumps(dict(result='LOAD_EXEC_INPUTS_VERIFIED_NO_SAMPLE',uid=os.geteuid(),gid=os.getegid(),pid=os.getpid(),
 groups=os.getgroups(),executable=str(Path('/proc/self/exe').resolve()),capabilities=caps,
+cgroup=Path('/proc/self/cgroup').read_text(),
 no_new_privileges=True,script_sha256=script_pin,config_sha256=configuration_pin,business_effect=False)))
 '''
     completed = subprocess.run([executable, '-I', '-B', '-c', code, settings['script']['path'],
@@ -723,7 +740,8 @@ def units(config, budget, *, inactive):
                         ('chat.service', 'chat.timer', 'directory.service', 'directory.timer',
                          'paid.service', 'paid.timer', 'tls-reload.service', 'tls-reload.path', 'tls-reload.timer')})
     if config.get('load_publisher') is not None:
-        entries.update({name: config['unit_prefix'] + '-' + name for name in ('load.service', 'load.timer')})
+        entries.update({name: config['unit_prefix'] + '-' + name for name in
+                        ('load.service', 'load.timer', 'load-probe.service')})
     for role, name in entries.items():
         output = command(['/usr/bin/systemctl', 'show', name, '--property=LoadState,ActiveState,MainPID,'
                           'FragmentPath,DropInPaths,NeedDaemonReload,Restart,InvocationID'], budget)

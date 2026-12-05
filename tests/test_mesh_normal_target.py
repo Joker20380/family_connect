@@ -633,6 +633,32 @@ def test_load_interpreter_requires_exact_operational_pin(monkeypatch):
         target.load_interpreter(config)
 
 
+def test_load_unit_declares_only_required_ambient_capability():
+    text = (RUNNER.parent / 'load.service.in').read_text()
+    assert 'CapabilityBoundingSet=CAP_SETUID CAP_SETGID CAP_SETPCAP\n' in text
+    assert 'AmbientCapabilities=CAP_SETUID\n' in text
+    assert text.count('AmbientCapabilities=') == 1
+    assert 'NoNewPrivileges=yes' in text and 'RestrictSUIDSGID=yes' in text
+    assert 'RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6' in text
+
+
+def test_load_probe_uses_exact_service_sandbox_before_capture(prepared):
+    config = dict(prepared.config, load_publisher=dict(
+        script=store(prepared.base / 'load-script.py', 'public probe fixture'),
+        config=store(prepared.base / 'load-config.json', {}), identity=dict(name='fc-load', uid=993, gid=980),
+        output=str(prepared.base / 'derived-load/snapshot.json')))
+    plan, _, mapping, _ = target.load(prepared.path, prepared.pin, stage_only=True)
+    files = target.artifacts(prepared.path, prepared.pin, plan, config, mapping)
+    unit = files['units/fc-mesh-successor-fixture-load.service'].decode()
+    expected = unit.replace('ConditionPathExists=' + str(prepared.root) + '/activation.json\n', '')
+    expected = expected.replace('Description=Admitted successor physical-role load samples',
+                                'Description=Read-only successor load sandbox qualification')
+    expected = expected.replace('/config/binding.json load\n', '/config/binding.json load-check\n')
+    assert files['units/fc-mesh-successor-fixture-load-probe.service'] == expected.encode()
+    assert 'Wants=' not in expected and 'ConditionPathExists=' not in expected
+    assert not (prepared.root / 'capture-binding.json').exists()
+
+
 def test_load_runner_uses_system_python_without_changing_normal_python(monkeypatch, tmp_path):
     module = runner_module()
     (tmp_path / 'records').mkdir()
@@ -709,13 +735,38 @@ def test_actual_load_exec_has_no_capabilities_and_private_venv_is_not_needed(pre
     before = sorted(public.rglob('*'))
     observed = target.load_preflight(config, target.Budget(time.time() + 10))
     assert observed['uid'] == 993 and observed['gid'] == 980 and observed['groups'] == []
-    assert observed['capabilities'] == dict(CapEff=0, CapPrm=0, CapBnd=0, CapAmb=0)
+    assert observed['capabilities'] == dict(CapInh=0, CapEff=0, CapPrm=0, CapBnd=0, CapAmb=0)
     assert observed['executable'] == executable and observed['business_effect'] is False
     assert not output.exists() and sorted(public.rglob('*')) == before
     hosts.chmod(0o600)
     with pytest.raises(ValueError, match='TARGET_LOAD_EXEC_PREFLIGHT'):
         target.load_preflight(config, target.Budget(time.time() + 10))
     assert not output.exists()
+
+
+def test_actual_drop_clears_explicitly_inherited_and_ambient_setuid(prepared):
+    code = '''import ctypes,json,os,sys
+from pathlib import Path
+sys.path.insert(0,sys.argv[1])
+from scripts.mesh_normal_target import drop_load_identity
+library=ctypes.CDLL(None,use_errno=True)
+header=(ctypes.c_uint32*2)(0x20080522,0)
+values=(ctypes.c_uint32*6)()
+assert library.capget(ctypes.byref(header),ctypes.byref(values))==0
+assert values[1] & (1<<7) and values[1] & (1<<8)
+values[2] |= (1<<7)|(1<<8)
+assert library.capset(ctypes.byref(header),ctypes.byref(values))==0
+assert library.prctl(47,2,7,0,0)==0
+drop_load_identity(dict(uid=993,gid=980))
+status=dict(line.split(':',1) for line in Path('/proc/self/status').read_text().splitlines())
+assert all(int(status[name],16)==0 for name in ('CapInh','CapPrm','CapEff','CapBnd','CapAmb'))
+assert os.geteuid()==993 and os.getegid()==980 and os.getgroups()==[]
+assert status['NoNewPrivs'].strip()=='1'
+print('ACTUAL_INHERITED_AMBIENT_DROP_NO_SAMPLE')
+'''
+    completed = subprocess.run([sys.executable, '-I', '-B', '-c', code, str(ROOT)], capture_output=True, timeout=5)
+    assert completed.returncode == 0, completed.stderr.decode()[-1500:]
+    assert completed.stdout.strip() == b'ACTUAL_INHERITED_AMBIENT_DROP_NO_SAMPLE'
 
 
 def test_readiness_refuses_a_live_unit(prepared, monkeypatch):

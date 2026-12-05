@@ -141,7 +141,15 @@ def install_units(plan):
     effective = normal_target.units(config, budget, inactive=True)
     save(EVIDENCE / 'units-installed-inactive.json', dict(files={name: sha(name) for name in contents},
          staged_sha256=sha(Path(config['root']) / 'staged.json'), effective=effective))
-    probe_unit = config['unit_prefix'] + '-namespace-probe.service'
+    installed_probe(plan, config, staged, budget, 'namespace')
+    if config.get('load_publisher') is not None:
+        installed_probe(plan, config, staged, budget, 'load')
+
+
+def installed_probe(plan, config, staged, budget, role):
+    require(role in ('namespace', 'load'), 'PREFLIGHT_PROBE_ROLE')
+    prefix = role + '-probe'
+    probe_unit = config['unit_prefix'] + '-' + prefix + '.service'
     checker_path = REPO / 'tests/fixtures/mesh_transfer_successor_check.py'
     checker_pin = sha(checker_path)
     specification = importlib.util.spec_from_file_location('successor_namespace_checker', checker_path)
@@ -155,7 +163,7 @@ def install_units(plan):
         operation=plan['operation'], plan_sha256=plan['admission']['runtime']['plan']['sha256'],
         effect_id=staged['effect_id'], source_sha256=staged['source_sha256'], runtime_sha256=staged['runtime_sha256'],
         manager=manager, checker=dict(path=str(checker_path), sha256=checker_pin))
-    save(EVIDENCE / 'namespace-probe-intent.json', intent)
+    save(EVIDENCE / (prefix + '-intent.json'), intent)
     completed = subprocess.run(['/usr/bin/systemctl', 'start', probe_unit], capture_output=True,
                                timeout=min(35, budget.remaining()))
     observation = subprocess.check_output(['/usr/bin/systemctl', 'show', probe_unit,
@@ -165,27 +173,29 @@ def install_units(plan):
     journal = subprocess.check_output(['/usr/bin/journalctl', '--no-pager', '-o', 'json', '-n', '129',
         '--since=@' + str(intent['at']), '--until=@' + str(observed_at), '-u', probe_unit,
         '_BOOT_ID=' + manager['boot_id'].replace('-', '')], timeout=min(5, budget.remaining()))
-    with (EVIDENCE / 'namespace-probe-journal.private.log').open('xb') as stream:
+    with (EVIDENCE / (prefix + '-journal.private.log')).open('xb') as stream:
         stream.write(journal)
         stream.flush()
         os.fsync(stream.fileno())
     observation = dict(command_returncode=completed.returncode,
         properties=properties, journal_sha256=hashlib.sha256(journal).hexdigest(), at=observed_at)
-    save(EVIDENCE / 'namespace-probe-raw-observation.json', observation)
+    save(EVIDENCE / (prefix + '-raw-observation.json'), observation)
     require(completed.returncode == 0 and properties['Result'] == 'success' and
             properties['ExecMainStatus'] == '0' and properties['MainPID'] == '0' and
             properties['ActiveState'] == 'inactive', 'NAMESPACE_PROBE_FAILED_RETAIN_EVIDENCE')
     response, terminal = checker.namespace_terminal(journal, intent, observation,
                                                     config['runtime_namespace']['executable'])
-    require(response['result'] == 'RUNTIME_NAMESPACE_OBSERVED' and
+    require(response['result'] == ('RUNTIME_NAMESPACE_OBSERVED' if role == 'namespace' else 'LOAD_SANDBOX_OBSERVED') and
             response['operation'] == plan['operation'] and
             response['plan_sha256'] == plan['admission']['runtime']['plan']['sha256'] and
             response['effect_id'] == staged['effect_id'] and response['business_effect'] is False,
             'NAMESPACE_PROBE_BINDING')
+    if role == 'load':
+        checker.load_probe_response(config, response, probe_unit)
     require(Path('/proc/1/exe').resolve(strict=True) == manager_path and sha(manager_path) == manager['sha256'] and
             Path('/proc/sys/kernel/random/boot_id').read_text().strip() == manager['boot_id'] and
             sha(checker_path) == checker_pin, 'NAMESPACE_PROBE_OBSERVER_BINDING')
-    save(EVIDENCE / 'namespace-probe-observation.json', dict(observation, terminal_provenance=terminal))
+    save(EVIDENCE / (prefix + '-observation.json'), dict(observation, terminal_provenance=terminal))
     require(not (Path(config['root']) / 'activation-intent.json').exists(), 'PREFLIGHT_ACTIVATED_RUNTIME')
     budget.remaining()
 

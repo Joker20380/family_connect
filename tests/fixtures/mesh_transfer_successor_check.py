@@ -214,23 +214,43 @@ def namespace_terminal(journal, intent, observation, executable):
     return response, terminal
 
 
-def namespace_probe(context):
+def load_probe_response(config, response, unit):
+    settings = config['load_publisher']
+    observed = response['load']
+    require(response['result'] == 'LOAD_SANDBOX_OBSERVED' and response['business_effect'] is False and
+            observed['result'] == 'LOAD_EXEC_INPUTS_VERIFIED_NO_SAMPLE' and observed['business_effect'] is False and
+            observed['uid'] == settings['identity']['uid'] == 993 and
+            observed['gid'] == settings['identity']['gid'] == 980 and observed['groups'] == [] and
+            observed['capabilities'] == dict(CapInh=0, CapEff=0, CapPrm=0, CapBnd=0, CapAmb=0) and
+            observed['no_new_privileges'] is True and
+            observed['executable'] == config['runtime_namespace']['executable'] and
+            observed['script_sha256'] == settings['script']['sha256'] and
+            observed['config_sha256'] == settings['config']['sha256'] and
+            type(observed['pid']) is int and observed['pid'] > 1 and observed['pid'] != response['process']['pid'],
+            'CHECK_LOAD_SANDBOX_IDENTITY')
+    unit_cgroup(observed['cgroup'], unit)
+    return observed
+
+
+def namespace_probe(context, role='namespace'):
+    require(role in ('namespace', 'load'), 'CHECK_PROBE_ROLE')
     root, config = context['runtime'], context['config']
     evidence = context['root'] / 'evidence/fault-harness'
-    unit = config['unit_prefix'] + '-namespace-probe.service'
+    prefix = role + '-probe'
+    unit = config['unit_prefix'] + '-' + prefix + '.service'
     harness = load(evidence / 'intent.json')
     require(harness['operation_plan'] == context['built']['operation_plan'], 'CHECK_PROBE_OPERATION_PLAN')
     staged_raw = read(root / 'staged.json')
     staged = json.loads(staged_raw)
     installed = load(evidence / 'units-installed-inactive.json')
-    intent_raw = read(evidence / 'namespace-probe-intent.json')
+    intent_raw = read(evidence / (prefix + '-intent.json'))
     intent = json.loads(intent_raw)
-    observation_raw = read(evidence / 'namespace-probe-observation.json')
+    observation_raw = read(evidence / (prefix + '-observation.json'))
     observation = json.loads(observation_raw)
-    raw_observation = load(evidence / 'namespace-probe-raw-observation.json')
+    raw_observation = load(evidence / (prefix + '-raw-observation.json'))
     require(raw_observation == {name: value for name, value in observation.items()
                                if name != 'terminal_provenance'}, 'CHECK_PROBE_RAW_OBSERVATION')
-    journal = read(evidence / 'namespace-probe-journal.private.log')
+    journal = read(evidence / (prefix + '-journal.private.log'))
     expected_unit = context['receipt']['pins']['artifacts']['units/' + unit]
     require(installed['staged_sha256'] == digest(staged_raw) and
             staged['plan_sha256'] == context['binding']['sha256'] and
@@ -259,28 +279,33 @@ def namespace_probe(context):
             'CHECK_PROBE_CURRENT_MANAGER')
     response, terminal = namespace_terminal(journal, intent, observation, config['runtime_namespace']['executable'])
     require(observation['terminal_provenance'] == terminal, 'CHECK_PROBE_TERMINAL_PROVENANCE')
-    require(response['result'] == 'RUNTIME_NAMESPACE_OBSERVED' and
+    require(response['result'] == ('RUNTIME_NAMESPACE_OBSERVED' if role == 'namespace' else 'LOAD_SANDBOX_OBSERVED') and
             response['operation'] == context['master']['operation'] and
             response['plan_sha256'] == context['binding']['sha256'] and
             response['effect_id'] == context['receipt']['effect_id'] and
             response['business_effect'] is False, 'CHECK_PROBE_RESPONSE_BINDING')
     identity_binding(context, response['identity'], unit)
-    identity_binding(context, response['publisher']['identity'], unit)
-    chat = response['publisher']['chat']
-    require(response['api_module'] == str(root / 'application/friends-http.pyz/control/friends/chat_sync.py') and
-            chat['module'] == str(root / 'chat-imports/control/friends/chat_sync.py') and
-            chat['sha256'] == config['publishers']['chat']['imports']['control/friends/chat_sync.py']['sha256'] and
-            chat['adapter'] == config['runtime_namespace']['chat_root_adapter'] and
-            chat['root'] == str(Path(config['target_root']) / context['mapping']['root']) and
-            response['identity']['mount_namespace'] == response['publisher']['identity']['mount_namespace'],
-            'CHECK_PROBE_PRIVATE_NAMESPACE')
+    if role == 'load':
+        load_probe_response(config, response, unit)
+    else:
+        identity_binding(context, response['publisher']['identity'], unit)
+        chat = response['publisher']['chat']
+        require(response['api_module'] == str(root / 'application/friends-http.pyz/control/friends/chat_sync.py') and
+                chat['module'] == str(root / 'chat-imports/control/friends/chat_sync.py') and
+                chat['sha256'] == config['publishers']['chat']['imports']['control/friends/chat_sync.py']['sha256'] and
+                chat['adapter'] == config['runtime_namespace']['chat_root_adapter'] and
+                chat['root'] == str(Path(config['target_root']) / context['mapping']['root']) and
+                response['identity']['mount_namespace'] == response['publisher']['identity']['mount_namespace'],
+                'CHECK_PROBE_PRIVATE_NAMESPACE')
     return dict(result='VERIFIED', operation=response['operation'], plan_sha256=response['plan_sha256'],
                 source_sha256=staged['source_sha256'], runtime_sha256=staged['runtime_sha256'],
                 effect_id=response['effect_id'], invocation_id=terminal['invocation_id'],
                 terminal_provenance=terminal, raw_properties=properties,
                 unit_sha256=expected_unit, intent_sha256=digest(intent_raw),
                 observation_sha256=digest(observation_raw), journal_sha256=digest(journal),
-                identity=response['identity'], publisher=response['publisher'], scope='ORIGINAL_WINDOW_PRE_ADMISSION_PROBE')
+                identity=response['identity'], **({'load': response['load']} if role == 'load' else
+                                                  {'publisher': response['publisher']}),
+                scope='ORIGINAL_WINDOW_PRE_ADMISSION_PROBE')
 
 
 def active_timers(context, observed):
@@ -365,6 +390,8 @@ def proof_observation(callback):
 def runtime_readiness(context, current, actions, cycle_observation):
     proofs = dict(namespace_probe=proof_observation(lambda: namespace_probe(context)),
                   timers=proof_observation(lambda: active_timers(context, current['units'])))
+    if context['config'].get('load_publisher') is not None:
+        proofs['load_sandbox'] = proof_observation(lambda: namespace_probe(context, 'load'))
     for role in ('api', 'signer'):
         proofs[role] = proof_observation(lambda selected=role: live_start(context, selected, current['units']))
     blockers = [name for name, value in proofs.items() if value['result'] != 'VERIFIED']

@@ -20,7 +20,8 @@ def inactive_unit_observation(prefix='fc-mesh-successor-test'):
     suffixes = dict(signer='signer.service', api='api.service', coordinator='coordinator.service',
                     schedule='coordinator.timer', **{'namespace-probe': 'namespace-probe.service'})
     suffixes.update({name: name for name in ('chat.service', 'chat.timer', 'directory.service', 'directory.timer',
-        'paid.service', 'paid.timer', 'tls-reload.service', 'tls-reload.path', 'tls-reload.timer', 'load.service', 'load.timer')})
+        'paid.service', 'paid.timer', 'tls-reload.service', 'tls-reload.path', 'tls-reload.timer',
+        'load.service', 'load.timer', 'load-probe.service')})
     observed = {}
     for role, suffix in suffixes.items():
         unit = dict(ActiveState='inactive', LoadState='loaded', NeedDaemonReload='no', DropInPaths='',
@@ -34,14 +35,16 @@ def inactive_unit_observation(prefix='fc-mesh-successor-test'):
 def test_actual_shaped_inactive_service_timer_and_path_units():
     value = dict(units=inactive_unit_observation())
     config = dict(unit_prefix='fc-mesh-successor-test', auxiliary_units={}, publishers={}, load_publisher={})
-    assert len(value['units']) == 16
+    assert len(value['units']) == 17
     assert 'MainPID' not in value['units']['schedule']
     assert value['units']['schedule']['FragmentPath'].endswith('-coordinator.timer')
     assert 'MainPID' not in value['units']['tls-reload.path']
+    assert value['units']['load-probe.service']['MainPID'] == '0'
+    assert value['units']['load-probe.service']['FragmentPath'].endswith('-load-probe.service')
     admission.inactive_runtime(value, config)
 
 
-@pytest.mark.parametrize('role', ['signer', 'namespace-probe', 'chat.service'])
+@pytest.mark.parametrize('role', ['signer', 'namespace-probe', 'chat.service', 'load-probe.service'])
 @pytest.mark.parametrize('pid', [None, '', '123'])
 def test_inactive_service_requires_explicit_zero_pid(role, pid):
     value = dict(units=inactive_unit_observation())
@@ -76,7 +79,7 @@ def test_nonprocess_unit_still_requires_all_identity_metadata(field):
         admission.inactive_runtime(observed, dict(unit_prefix='fc-mesh-successor-test', publishers={}, load_publisher={}))
 
 
-@pytest.mark.parametrize('role', ['signer', 'schedule', 'tls-reload.path'])
+@pytest.mark.parametrize('role', ['signer', 'schedule', 'tls-reload.path', 'load-probe.service'])
 def test_readiness_cannot_omit_configured_unit(role):
     observed = dict(units=inactive_unit_observation())
     observed['units'].pop(role)
@@ -90,6 +93,31 @@ def test_readiness_cannot_add_unknown_nonprocess_unit():
         FragmentPath='/etc/systemd/system/fc-mesh-successor-test-unbound.timer')
     with pytest.raises(ValueError, match='ADMISSION_FRESH_INACTIVE_RUNTIME'):
         admission.inactive_runtime(observed, dict(unit_prefix='fc-mesh-successor-test', publishers={}, load_publisher={}))
+
+
+@pytest.mark.parametrize('field,value', [
+    ('ActiveState', 'active'), ('ActiveState', 'unknown'),
+    ('FragmentPath', '/etc/systemd/system/fc-mesh-successor-test-load-probe.timer'),
+    ('FragmentPath', '/etc/systemd/system/fc-mesh-successor-other-load-probe.service'),
+    ('FragmentPath', 'fc-mesh-successor-test-load-probe.service'),
+])
+def test_load_probe_requires_exact_inactive_service_identity(field, value):
+    observed = dict(units=inactive_unit_observation())
+    observed['units']['load-probe.service'][field] = value
+    with pytest.raises(ValueError, match='ADMISSION_FRESH_INACTIVE_RUNTIME'):
+        admission.inactive_runtime(observed, dict(unit_prefix='fc-mesh-successor-test', publishers={}, load_publisher={}))
+
+
+def test_load_probe_is_only_allowed_with_configured_load_publisher():
+    observed = dict(units=inactive_unit_observation())
+    probe = observed['units'].pop('load-probe.service')
+    for role in ('load.service', 'load.timer'):
+        observed['units'].pop(role)
+    config = dict(unit_prefix='fc-mesh-successor-test', publishers={})
+    admission.inactive_runtime(observed, config)
+    observed['units']['load-probe.service'] = probe
+    with pytest.raises(ValueError, match='ADMISSION_FRESH_INACTIVE_RUNTIME'):
+        admission.inactive_runtime(observed, config)
 
 
 @pytest.fixture

@@ -18,7 +18,11 @@ Do not treat this partial activation as full rehearsal acceptance or freeze prod
 NL1 readback17:17UTC confirms actual `fc-load`993:980, active TLS maintenance and its certificate
 through10December05:35:56UTC, but no normal API unit or8443 listener. Before CLOSE, use the staged
 read-only namespace probe to verify the canonical interpreter/venv/import origins under the private
-app mount, then preserve whole SQLite-directory/WAL semantics in the mapped application.
+app mount, and the separate load sandbox probe under the exact load-unit policy before CLOSE.
+The latter must execute as993:980 with no supplementary groups, all five capability sets empty
+and NoNewPrivileges, without SSH, samples or business writes. Admit only the exact configured
+17-unit set when load is enabled; services still require MainPID0 while inactive. Preserve whole
+SQLite-directory/WAL semantics in the mapped application.
 See [current composition evidence and remaining gate](../releases/2026-12-05-mesh-full-composition.md).
 
 At17:59UTC a separate continuity window **through2026-12-05T23:00:00Z** (00:00Brussels6December)

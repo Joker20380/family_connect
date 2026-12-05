@@ -509,8 +509,20 @@ def sample_load(config, receipt):
 def run(args):
     history = args.action != 'initialize-gate'
     plan, config, mapping, budget = target.load(args.plan, args.plan_sha256, history=history,
-                                               stage_only=args.action == 'namespace-check')
+                                               stage_only=args.action in ('namespace-check', 'load-check'))
     root = Path(config['root'])
+    if args.action == 'load-check':
+        receipt = json.loads(target.read(root / 'staged.json'))
+        target.require(receipt == target.result(plan, args.plan_sha256, config, 'STAGED_INACTIVE',
+                       receipt['pins'], package=True), 'TARGET_STAGE_BINDING')
+        target.verify_files(root, receipt, budget)
+        identity = target.runtime_identity(config)
+        observed = target.load_preflight(config, budget)
+        budget.remaining()
+        print(json.dumps(dict(result='LOAD_SANDBOX_OBSERVED', operation=plan['operation'],
+              plan_sha256=args.plan_sha256, effect_id=receipt['effect_id'], process=process_identity(),
+              identity=identity, load=observed, business_effect=False)))
+        return
     if args.action == 'namespace-check':
         receipt = json.loads(target.read(root / 'staged.json'))
         target.require(receipt == target.result(plan, args.plan_sha256, config, 'STAGED_INACTIVE',
@@ -586,7 +598,7 @@ def main():
     parser.add_argument('--plan-sha256')
     parser.add_argument('--binding', type=Path)
     parser.add_argument('action', choices=('check', 'initialize-gate', 'api', 'signer', 'coordinator',
-                                         'reload-tls', 'chat', 'paid', 'directory', 'load', 'namespace-check'))
+                                         'reload-tls', 'chat', 'paid', 'directory', 'load', 'namespace-check', 'load-check'))
     args = parser.parse_args()
     try:
         if args.binding is not None:

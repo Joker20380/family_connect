@@ -24,6 +24,7 @@ RestrictSUIDSGID=yes
 LockPersonality=yes
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 CapabilityBoundingSet=CAP_SETUID CAP_SETGID CAP_SETPCAP
+AmbientCapabilities=CAP_SETUID
 ReadWritePaths=@OUTPUT_PARENT@ @ROOT@/records
 Environment=PYTHONDONTWRITEBYTECODE=1
 MemoryMax=128M

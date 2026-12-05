@@ -21,6 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+5December18:52UTC — the exact PID1 load capability boundary and a mandatory read-only pre-CLOSE
+load probe now have192/133 focused root checks. Complete the fresh1852 native operation with
+this17-unit finite contract, actual successor cycles, existing-identity issuance and replacement
+readback. Do not retry1829 or infer autonomy from the load diagnostic. Production and OWNER-window
+gates below remain unchanged.
+
 5December18:45UTC — finish the SAME full-operation gate after1832's partial successor activation.
 Preserve its canonical claim/permit, real initial publications and old fences; do not retry an
 UNKNOWN activation or reopen RU. Qualify the exact load sandbox and capability drop under PID1

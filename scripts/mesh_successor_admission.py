@@ -97,7 +97,7 @@ def inactive_runtime(value, config):
                       ('chat.service', 'chat.timer', 'directory.service', 'directory.timer',
                        'paid.service', 'paid.timer', 'tls-reload.service', 'tls-reload.path', 'tls-reload.timer')})
     if config.get('load_publisher') is not None:
-        names.update({name: prefix + '-' + name for name in ('load.service', 'load.timer')})
+        names.update({name: prefix + '-' + name for name in ('load.service', 'load.timer', 'load-probe.service')})
     units = value.get('units', {})
     require(isinstance(units, dict) and set(units) == set(names), 'ADMISSION_FRESH_INACTIVE_RUNTIME')
     for role, name in names.items():

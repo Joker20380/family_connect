@@ -1,5 +1,13 @@
 # Текущее состояние / Current state
 
+5December18:52UTC — the isolated load failure is reproduced under identical PID1 hardening and
+corrected narrowly: retain only the already-bounded SETUID capability through systemd execution,
+then explicitly clear ambient/inheritable/effective/permitted/bounding capabilities before the
+UID993 sampler. A new read-only load sandbox unit runs before CLOSE, with exact finite admission
+unit bindings.192 target/reader and133 composer/admission root checks PASS; the original failed
+1829 activation and a separate successful process-only diagnostic remain retained. The next1844
+stand is running one fresh source-bound complete operation; no production transfer is implied.
+
 5December18:45UTC — a second real isolated operation, isolated-native-transfer-20261205-1832,
 passes full closure, capture, delivered verify and inactive apply with controller-loss recovery.
 Its separate admission reserves the canonical exclusive authority and supplies the exact permit;
