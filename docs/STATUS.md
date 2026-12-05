@@ -19,8 +19,11 @@ Physical Android→laptop tailnet HTTP passes both authenticated JSON routes and
 both wrong-token401 checks. With phone Wi-Fi temporarily disabled, mobile-data
 GET models and POST status also pass200; original Wi-Fi state is restored.
 USB carries only diagnostic shell control for these checks, not HTTP forwarding.
-Remote network qualification passes; manually replacing Even's USB URL with the
-assigned tailnet URL and a cable-free G2 voice/display test remain pending.
+Remote network qualification passes. After the exact tailnet URL and cable-free
+G2 test instructions, the owner confirms “все работает”: user-reported end-to-end
+acceptance, distinct from the independently executed mobile-data HTTP checks.
+The integration is accepted for personal use; automatic notifications remain
+unsupported and direct LAN reachability remains an optional unresolved path.
 No product version, public artifact/catalog, fleet service or deployment changed.
 [Exact tests, blockers, setup and rollback](releases/2026-12-05-even-codex.md).
 

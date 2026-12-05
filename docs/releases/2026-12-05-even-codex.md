@@ -70,7 +70,7 @@ are deduplicated durably. Without them the adapter suppresses identical text for
 intentional repeat, and cannot distinguish a delayed retry outside the window.
 No unsolicited notification delivery to glasses is implemented or claimed.
 
-## Network: mobile-data transport verified, G2 acceptance pending
+## Network: mobile-data transport verified, owner reports G2 acceptance
 
 At this checkpoint the LAN URL is:
 
@@ -159,8 +159,11 @@ Physical-phone network qualification now passes:
 
 The private receipt is `~/.local/state/even-codex/remote-network-check.json`, outside
 Git. The token is passed via shell stdin, not command arguments or source/logs.
-Owner must now replace only the existing Even Custom Agent URL with the supplied
-tailnet URL, preserving name/token. Cable-free G2 voice/display acceptance remains.
+The owner was instructed to replace only the existing Even Custom Agent URL with
+the supplied tailnet URL, preserving name/token, and perform a cable-free G2 test.
+The subsequent owner response is “все работает”, followed by a request for usage
+instructions. This closes the user-reported end-to-end acceptance gate; it does
+not convert the shell tests into an independently observed glasses display test.
 
 ## Handoff and rollback
 
@@ -174,8 +177,12 @@ the existing Custom agent, save/select it, unplug USB and turn off phone Wi-Fi
 while keeping mobile data and Tailscale connected. Then say
 **“Hey Even, назови подключённый проект”**.
 An acceptance acknowledgement may arrive before the result; then say **“покажи
-результат”**. Need actual G2 input and displayed answer before full acceptance.
-ADB HTTP testing is not a glasses voice test. No physical display result is claimed.
+результат”**. The owner now confirms this setup works. ADB HTTP testing is not a
+glasses voice test; the physical-device acceptance is explicitly owner-reported.
+No unsolicited notification delivery is implemented or claimed. The runbook now
+includes a Russian task/permission quickstart; runtime1.0.0 and product versions
+are unchanged. Direct LAN reachability is still an optional unresolved path,
+not a blocker for the verified Tailscale route.
 
 Rollback: disable/stop only `even-codex.service` and the separate
 `even-codex-tailscale.service`; remove their unit files/launcher as documented.

@@ -2,7 +2,7 @@
 
 ## Current engineering priority / Текущий critical path
 
-**EVEN-CODEX-1 — user-selected personal integration, 5 December; DEVICE_ACCEPTANCE_PENDING.**
+**EVEN-CODEX-1 — user-selected personal integration, 5 December; OWNER_REPORTED_ACCEPTED.**
 Prepare Even AI Custom Agent→local Codex→the existing Family Connect repository,
 not a new HA/fleet task. Dependencies: existing ChatGPT login, compatible local
 app-server, separate bearer token, owner-held persistent thread and reachable
@@ -14,11 +14,11 @@ USB-forwarded Android HTTP passes; the owner also
 reports success after manual Even entry, then loss on unplugging as expected.
 Do not pursue account-gated MIUI injection: manual entry is the chosen path.
 The actual assigned tailnet URL is supplied privately to the owner; token and
-persistent Codex thread are unchanged. Completion gate: real cable-free G2 voice
-request and visible reply over mobile data with Android Tailscale connected;
-the VPN-slot conflict has been disclosed. No automatic notifications are claimed.
-Next: owner replaces only Even's URL, then one remote Custom Agent voice test;
-do not start a queued HA or
+persistent Codex thread are unchanged. After the cable-free G2 voice/display test
+instructions the owner confirms “все работает”; record this as owner-reported
+acceptance, not an independently observed physical display. The VPN-slot conflict
+has been disclosed; no automatic notifications are claimed. Usage guidance is in
+the runbook. No further implementation is selected; do not start a queued HA or
 production task because this workstation setup ends.
 [Runbook](../integrations/even_codex/README.md) · [checkpoint](releases/2026-12-05-even-codex.md).
 

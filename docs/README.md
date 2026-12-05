@@ -1,6 +1,6 @@
 # Documentation
 
-[EVEN-CODEX-1 · 5 December: personal Even G2 Custom Agent adapter installed; real Codex and Android mobile-data/Tailscale HTTP checks pass, Even URL replacement and cable-free G2 display acceptance remain](releases/2026-12-05-even-codex.md).
+[EVEN-CODEX-1 · 5 December: personal Even G2 Custom Agent accepted by the owner after remote setup; real Codex and Android mobile-data/Tailscale HTTP checks independently pass](releases/2026-12-05-even-codex.md).
 [Setup, voice commands, permissions, service and removal](../integrations/even_codex/README.md).
 
 [CONTROL-HA · 27 November05:05UTC: committed-current MESH forward reconciliation and independent terminal archives; both traffic probes/panel/normal dependencies PASS, old intents and marker partitions retained](releases/2026-11-27-mesh-forward-reconciliation.md).
