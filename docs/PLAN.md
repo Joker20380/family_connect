@@ -21,6 +21,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+5December16:33UTC — continue the SAME full-operation integration after the accepted native clock
+and PAM preflight, not another standalone capture campaign. Recover the exact1622 post-config
+partial without restarting its installed chat invocation or rewriting its prepared inputs. Then
+execute the PID1 namespace probe, closure/capture/verify/apply/admission and actual successor
+cycles. Keep the stopped1539 proof gap/UNKNOWN and discarded-result boundaries as separate facts.
+The pre-birth clock anchor is not retroactive evidence or new authority; no guard/deadline is
+relaxed. Production remains unchanged, OWNER-assisted and bounded to19:00UTC.
+
 5December16:02UTC — integrate the qualified canonical-venv/timer correction into the SAME native
 operation.59 component checks are not a full chain. Correct the retained pre-intent build defect,
 execute the PID1 namespace probe before CLOSE, then real closure/capture/verify/apply/admission,

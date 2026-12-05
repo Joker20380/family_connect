@@ -304,3 +304,213 @@ def test_authentication_is_a_trusted_lifetime_not_just_message(pam, monkeypatch,
     original.command = ssh.command
     with pytest.raises(ValueError, match='AUTHENTICATION'):
         original.authentication_read(pam['plan'], pam['session'], leader, ssh.Budget(time.time()+5))
+
+
+@pytest.fixture
+def birth_clock(tmp_path, monkeypatch):
+    namespace = tmp_path/'proc/42/ns/time'
+    namespace.parent.mkdir(parents=True)
+    namespace.touch()
+    info = namespace.stat()
+    context = dict(boot='a'*32, time_namespace=[info.st_dev, info.st_ino],
+                   offsets=dict(monotonic=[0, 0], boottime=[0, 0]),
+                   journald=dict(pid=24, start=12, boot='a'*32, executable='/usr/lib/systemd/systemd-journald'))
+    anchor = dict(schema=ssh.CLOCK_SCHEMA, context=context, monotonic_before_ns=100*10**9,
+                  boottime_ns=8708*10**9+1000, monotonic_after_ns=100*10**9+2000,
+                  ticks_per_second=100)
+    current = dict(anchor, monotonic_before_ns=120*10**9,
+                   boottime_ns=8728*10**9+1000, monotonic_after_ns=120*10**9+2000)
+    path = tmp_path/'anchor.json'
+    path.write_bytes(canonical(anchor))
+    plan = dict(clock_anchor=dict(path=str(path), sha256=sha(path)), journal='/var/log/journal/'+'a'*32+'/system.journal',
+                principal='root', authorized_key=dict(fingerprint='SHA256:abc'))
+    leader = dict(pid=42, start=870900, boot='a'*32, executable='/usr/lib/openssh/sshd-session')
+    session = dict(Name='root', RemoteHost='127.0.0.1')
+    record = dict(_PID='42', _EXE=leader['executable'], _UID='0', _BOOT_ID='a'*32,
+                  __MONOTONIC_TIMESTAMP='101020000', __CURSOR='fixture',
+                  MESSAGE='Accepted publickey for root from 127.0.0.1 port 42 ssh2: ED25519 SHA256:abc')
+    monkeypatch.setattr(ssh, 'PROC_ROOT', tmp_path/'proc')
+    monkeypatch.setattr(ssh, 'clock_sample', lambda budget: current)
+    monkeypatch.setattr(ssh, 'command', lambda *args, **kwargs: json.dumps(record))
+    monkeypatch.setattr(ssh.os, 'sysconf', lambda name: 100)
+    return dict(plan=plan, anchor=anchor, current=current, path=path, leader=leader, session=session, record=record)
+
+
+def authenticate_clock(value):
+    return ssh.authentication_read(value['plan'], value['session'], value['leader'], ssh.Budget(time.time()+5))
+
+
+def test_prebirth_anchor_accepts_existing_suspend_offset_without_mutation(birth_clock):
+    before = birth_clock['path'].read_bytes()
+    lifetime = authenticate_clock(birth_clock)['lifetime']
+    assert lifetime['minimum_us'] == 101010001
+    assert lifetime['maximum_us'] == 120000002
+    assert lifetime['offset_ns'] == [8608*10**9-1000, 8608*10**9+1000]
+    assert lifetime['anchor'] == birth_clock['plan']['clock_anchor']
+    assert birth_clock['path'].read_bytes() == before
+
+
+@pytest.mark.parametrize('timestamp,accepted', [(101010000, False), (101010001, True),
+    (120000002, True), (120000003, False), (100000000, False)])
+def test_anchor_authentication_conservative_birth_and_present_bounds(birth_clock, timestamp, accepted):
+    birth_clock['record']['__MONOTONIC_TIMESTAMP'] = str(timestamp)
+    if accepted:
+        assert authenticate_clock(birth_clock)['cursor'] == 'fixture'
+    else:
+        with pytest.raises(ValueError, match='AUTHENTICATION_LIFETIME'):
+            authenticate_clock(birth_clock)
+
+
+def test_unanchored_plan_preserves_old_strict_refusal(birth_clock):
+    del birth_clock['plan']['clock_anchor']
+    with pytest.raises(ValueError, match='AUTHENTICATION_LIFETIME'):
+        authenticate_clock(birth_clock)
+    birth_clock['record']['__MONOTONIC_TIMESTAMP'] = '8709000000'
+    assert authenticate_clock(birth_clock)['lifetime'] == dict(
+        minimum_us=8709000000, clock_domain='LEGACY_STRICT_UNCONVERTED')
+
+
+def test_retroactive_anchor_is_refused(birth_clock):
+    birth_clock['leader']['start'] = 870800
+    with pytest.raises(ValueError, match='AUTHENTICATION_CLOCK_ANCHOR_AFTER_BIRTH'):
+        authenticate_clock(birth_clock)
+
+
+@pytest.mark.parametrize('change', [-3000, 3000, 10**9])
+def test_offset_interval_disjoint_after_anchor_refuses(birth_clock, change):
+    birth_clock['current']['boottime_ns'] += change
+    with pytest.raises(ValueError, match='AUTHENTICATION_CLOCK_SUSPEND_OR_EPOCH_CHANGE'):
+        authenticate_clock(birth_clock)
+
+
+@pytest.mark.parametrize('field,value', [('boot', 'b'*32), ('time_namespace', [1, 2]),
+    ('offsets', dict(monotonic=[1, 0], boottime=[0, 0])), ('journald', {'pid': 25})])
+def test_clock_context_change_refuses(birth_clock, field, value):
+    birth_clock['current']['context'] = dict(birth_clock['current']['context'], **{field: value})
+    with pytest.raises(ValueError, match='AUTHENTICATION_CLOCK_CONTEXT_CHANGED'):
+        authenticate_clock(birth_clock)
+
+
+def test_changed_tick_frequency_refuses(birth_clock):
+    birth_clock['current']['ticks_per_second'] = 1000
+    with pytest.raises(ValueError, match='AUTHENTICATION_CLOCK_CONTEXT_CHANGED'):
+        authenticate_clock(birth_clock)
+
+
+def test_foreign_leader_time_namespace_refuses(birth_clock):
+    namespace = ssh.PROC_ROOT/'42/ns/time'
+    namespace.rename(namespace.with_name('original'))
+    namespace.touch()
+    with pytest.raises(ValueError, match='AUTHENTICATION_CLOCK_LEADER_NAMESPACE'):
+        authenticate_clock(birth_clock)
+
+
+@pytest.mark.parametrize('change,reason', [('bytes', 'ANCHOR_PIN'), ('writable', 'INPUT_BINDING'),
+    ('nonroot', 'INPUT_BINDING'), ('hardlink', 'INPUT_BINDING'), ('symlink', 'UNSAFE_PATH'),
+    ('binding', 'ANCHOR_BINDING')])
+def test_clock_anchor_file_guards(birth_clock, change, reason):
+    path = birth_clock['path']
+    if change == 'bytes':
+        path.write_bytes(path.read_bytes()+b' ')
+    elif change == 'writable':
+        path.chmod(0o666)
+    elif change == 'nonroot':
+        os.chown(path, 1000, 1000)
+    elif change == 'hardlink':
+        os.link(path, path.with_name('linked'))
+    elif change == 'symlink':
+        saved = path.with_name('original')
+        path.rename(saved)
+        path.symlink_to(saved)
+    else:
+        birth_clock['plan']['clock_anchor']['extra'] = True
+    with pytest.raises(ValueError, match=reason):
+        authenticate_clock(birth_clock)
+
+
+@pytest.mark.parametrize('field,value', [('ticks_per_second', True), ('ticks_per_second', 0),
+    ('monotonic_after_ns', 99*10**9), ('monotonic_after_ns', 102*10**9),
+    ('boottime_ns', 99*10**9), ('schema', 'other')])
+def test_invalid_pinned_clock_anchor_refuses(birth_clock, field, value):
+    birth_clock['anchor'][field] = value
+    birth_clock['path'].write_bytes(canonical(birth_clock['anchor']))
+    birth_clock['plan']['clock_anchor']['sha256'] = sha(birth_clock['path'])
+    with pytest.raises(ValueError, match='AUTHENTICATION_CLOCK_ANCHOR'):
+        authenticate_clock(birth_clock)
+
+
+def test_anchor_observation_retains_original_budget(birth_clock):
+    with pytest.raises(ValueError, match='RETIREMENT_DEADLINE_EXCEEDED'):
+        ssh.authentication_birth_bound(birth_clock['plan'], birth_clock['leader'], ssh.Budget(time.time()-1))
+
+
+def test_clock_sample_uses_ordered_clock_domains(monkeypatch):
+    observed = []
+    values = iter([100, 8608000000110, 120])
+    monkeypatch.setattr(ssh, 'clock_context', lambda budget: {'identity': 'unchanged'})
+    def clock_gettime_ns(domain):
+        observed.append(domain)
+        return next(values)
+    monkeypatch.setattr(ssh.time, 'clock_gettime_ns', clock_gettime_ns)
+    sample = ssh.clock_sample(ssh.Budget(time.time()+5))
+    assert observed == [time.CLOCK_MONOTONIC, time.CLOCK_BOOTTIME, time.CLOCK_MONOTONIC]
+    assert sample['monotonic_before_ns'] == 100 and sample['monotonic_after_ns'] == 120
+
+
+def test_clock_sample_refuses_context_changed_mid_sample(monkeypatch):
+    contexts = iter([{'identity': 'before'}, {'identity': 'after'}])
+    monkeypatch.setattr(ssh, 'clock_context', lambda budget: next(contexts))
+    with pytest.raises(ValueError, match='AUTHENTICATION_CLOCK_SAMPLE_CHANGED'):
+        ssh.clock_sample(ssh.Budget(time.time()+5))
+
+
+@pytest.mark.parametrize('change', ['namespace', 'offset', 'journal-uid', 'boot'])
+def test_clock_context_requires_same_zero_offset_journald_namespace(tmp_path, monkeypatch, change):
+    root = tmp_path/'proc'
+    for selected in ('self', '1', '24'):
+        directory = root/selected
+        (directory/'ns').mkdir(parents=True)
+        (directory/'timens_offsets').write_text('monotonic 0 0\nboottime 0 0\n')
+        if selected == 'self':
+            (directory/'ns/time').touch()
+        else:
+            os.link(root/'self/ns/time', directory/'ns/time')
+    boot = root/'sys/kernel/random/boot_id'
+    boot.parent.mkdir(parents=True)
+    boot.write_text('a'*32)
+    journal = dict(pid=24, start=12, boot='a'*32, executable='/usr/lib/systemd/systemd-journald',
+                   uid=['0']*4, gid=['0']*4, argv_sha256='b'*64, cgroup='/system.slice/journald', session=1, ppid=1)
+    monkeypatch.setattr(ssh, 'PROC_ROOT', root)
+    monkeypatch.setattr(ssh, 'command', lambda *args, **kwargs: '24')
+    monkeypatch.setattr(ssh, 'process_read', lambda identifier: dict(journal))
+    assert ssh.clock_context(ssh.Budget(time.time()+5))['boot'] == 'a'*32
+    if change == 'namespace':
+        (root/'24/ns/time').unlink()
+        (root/'24/ns/time').touch()
+    elif change == 'offset':
+        (root/'1/timens_offsets').write_text('monotonic 1 0\nboottime 0 0\n')
+    elif change == 'journal-uid':
+        journal['uid'] = ['1']*4
+    else:
+        boot.write_text('b'*32)
+    with pytest.raises(ValueError, match='AUTHENTICATION_CLOCK_'):
+        ssh.clock_context(ssh.Budget(time.time()+5))
+
+
+def test_ssh_plan_accepts_only_explicit_pinned_optional_anchor(pam, birth_clock):
+    pam['plan']['clock_anchor'] = birth_clock['plan']['clock_anchor']
+    pam['path'].write_bytes(canonical(pam['plan']))
+    assert ssh.load_plan(pam['path'], sha(pam['path']))['clock_anchor'] == pam['plan']['clock_anchor']
+    pam['plan']['clock_override'] = True
+    pam['path'].write_bytes(canonical(pam['plan']))
+    with pytest.raises(ValueError, match='SSH_PLAN_FIELDS'):
+        ssh.load_plan(pam['path'], sha(pam['path']))
+
+
+def test_historical_fences_recheck_anchor_pin_without_clock_sampling(pam, birth_clock, monkeypatch):
+    pam['plan']['clock_anchor'] = birth_clock['plan']['clock_anchor']
+    monkeypatch.setattr(ssh, 'clock_sample', lambda budget: pytest.fail('historical clock sample'))
+    assert ssh.fences(pam['plan'])['clock_anchor'] == pam['plan']['clock_anchor']
+    birth_clock['path'].write_bytes(birth_clock['path'].read_bytes()+b' ')
+    with pytest.raises(ValueError, match='AUTHENTICATION_CLOCK_ANCHOR_PIN'):
+        ssh.fences(pam['plan'])

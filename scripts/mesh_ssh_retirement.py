@@ -20,6 +20,87 @@ CGROUP_ROOT = Path('/sys/fs/cgroup')
 PROC_ROOT = Path('/proc')
 SESSION_FIELDS = ('Id', 'Leader', 'Name', 'User', 'RemoteHost', 'Service', 'Scope', 'Remote')
 MAILBOX_SCHEMA = 'fc-mesh-mailbox-ssh-retirement-plan-v1'
+CLOCK_SCHEMA = 'fc-mesh-ssh-birth-clock-v1'
+
+
+def clock_context(budget):
+    identifier = int(command('/usr/bin/systemctl', 'show', 'systemd-journald.service',
+                             '-p', 'MainPID', '--value', budget=budget).strip())
+    require(identifier > 1, 'AUTHENTICATION_CLOCK_JOURNALD_PID')
+    journal = process_read(identifier)
+    require(journal['uid'] == ['0']*4 and journal['gid'] == ['0']*4, 'AUTHENTICATION_CLOCK_JOURNALD_IDENTITY')
+    namespaces, offsets = [], []
+    for selected in ('self', '1', str(identifier)):
+        root = PROC_ROOT/selected
+        info = (root/'ns/time').stat()
+        namespaces.append([info.st_dev, info.st_ino])
+        values = [line.split() for line in (root/'timens_offsets').read_text().splitlines()]
+        require(len(values) == 2 and all(len(value) == 3 for value in values), 'AUTHENTICATION_CLOCK_NAMESPACE_OFFSETS')
+        offsets.append({value[0]: [int(value[1]), int(value[2])] for value in values})
+    require(all(value == namespaces[0] for value in namespaces) and
+            all(value == {'monotonic': [0, 0], 'boottime': [0, 0]} for value in offsets),
+            'AUTHENTICATION_CLOCK_NAMESPACE_MISMATCH')
+    boot = (PROC_ROOT/'sys/kernel/random/boot_id').read_text().strip()
+    require(journal['boot'] == boot, 'AUTHENTICATION_CLOCK_BOOT')
+    process_matches(process_read(identifier), journal)
+    budget.remaining()
+    return dict(boot=boot, time_namespace=namespaces[0], offsets=offsets[0],
+                journald={key: journal[key] for key in ('pid', 'start', 'boot', 'executable')})
+
+
+def clock_sample(budget):
+    context = clock_context(budget)
+    before = time.clock_gettime_ns(time.CLOCK_MONOTONIC)
+    boot = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+    after = time.clock_gettime_ns(time.CLOCK_MONOTONIC)
+    require(context == clock_context(budget) and 0 <= before <= after and after-before <= 10**9,
+            'AUTHENTICATION_CLOCK_SAMPLE_CHANGED')
+    require(boot >= before, 'AUTHENTICATION_CLOCK_DOMAINS')
+    budget.remaining()
+    return dict(schema=CLOCK_SCHEMA, context=context, monotonic_before_ns=before,
+                boottime_ns=boot, monotonic_after_ns=after, ticks_per_second=os.sysconf('SC_CLK_TCK'))
+
+
+def clock_anchor_read(binding):
+    require(isinstance(binding, dict) and set(binding) == {'path', 'sha256'} and
+            re.fullmatch('[a-f0-9]{64}', binding['sha256']), 'AUTHENTICATION_CLOCK_ANCHOR_BINDING')
+    raw = read(binding['path'])
+    require(digest(raw) == binding['sha256'], 'AUTHENTICATION_CLOCK_ANCHOR_PIN')
+    value = json.loads(raw)
+    require(isinstance(value, dict) and set(value) == {'schema', 'context', 'monotonic_before_ns',
+            'boottime_ns', 'monotonic_after_ns', 'ticks_per_second'} and value['schema'] == CLOCK_SCHEMA,
+            'AUTHENTICATION_CLOCK_ANCHOR_SCHEMA')
+    require(all(type(value[name]) is int and value[name] >= 0 for name in
+            ('monotonic_before_ns', 'boottime_ns', 'monotonic_after_ns', 'ticks_per_second')) and
+            value['ticks_per_second'] > 0 and value['monotonic_before_ns'] <= value['monotonic_after_ns'] and
+            value['monotonic_after_ns']-value['monotonic_before_ns'] <= 10**9 and
+            value['boottime_ns'] >= value['monotonic_before_ns'], 'AUTHENTICATION_CLOCK_ANCHOR_VALUES')
+    return value
+
+
+def authentication_birth_bound(plan, leader, budget):
+    if 'clock_anchor' not in plan:
+        return dict(minimum_us=int(leader['start'])*1000000//os.sysconf('SC_CLK_TCK'),
+                    clock_domain='LEGACY_STRICT_UNCONVERTED')
+    anchor = clock_anchor_read(plan['clock_anchor'])
+    current = clock_sample(budget)
+    require(anchor['context'] == current['context'] and leader['boot'] == current['context']['boot'] and
+            anchor['ticks_per_second'] == current['ticks_per_second'], 'AUTHENTICATION_CLOCK_CONTEXT_CHANGED')
+    info = (PROC_ROOT/str(leader['pid'])/'ns/time').stat()
+    require([info.st_dev, info.st_ino] == current['context']['time_namespace'], 'AUTHENTICATION_CLOCK_LEADER_NAMESPACE')
+    lower = max(0, anchor['boottime_ns']-anchor['monotonic_after_ns'])
+    upper = anchor['boottime_ns']-anchor['monotonic_before_ns']
+    current_lower = max(0, current['boottime_ns']-current['monotonic_after_ns'])
+    current_upper = current['boottime_ns']-current['monotonic_before_ns']
+    require(current['monotonic_before_ns'] >= anchor['monotonic_after_ns'] and
+            max(lower, current_lower) <= min(upper, current_upper), 'AUTHENTICATION_CLOCK_SUSPEND_OR_EPOCH_CHANGE')
+    ticks = anchor['ticks_per_second']
+    require(int(leader['start'])*10**9//ticks >= anchor['boottime_ns'], 'AUTHENTICATION_CLOCK_ANCHOR_AFTER_BIRTH')
+    birth_upper = ((int(leader['start'])+1)*10**9+ticks-1)//ticks-lower
+    budget.remaining()
+    return dict(minimum_us=(birth_upper+999)//1000, maximum_us=current['monotonic_after_ns']//1000,
+                clock_domain='MONOTONIC_FROM_PINNED_PREBIRTH_BOOTTIME_INTERVAL',
+                anchor=plan['clock_anchor'], offset_ns=[lower, upper], observation=current)
 
 
 def session_read(session, budget):
@@ -81,6 +162,7 @@ def authentication_read(plan, session, leader, budget):
     require(re.fullmatch(r'/var/log/journal/[a-f0-9]{32}/system\.journal', journal), 'JOURNAL_SCOPE')
     raw = command('/usr/bin/journalctl', '--file=' + journal, '--no-pager', '-o', 'json', '-n', '64',
                   '_BOOT_ID=' + leader['boot'].replace('-', ''), '_PID=' + str(leader['pid']), budget=budget)
+    lifetime = authentication_birth_bound(plan, leader, budget)
     accepted = []
     for line in raw.splitlines():
         record = json.loads(line)
@@ -90,13 +172,14 @@ def authentication_read(plan, session, leader, budget):
             continue
         require(record.get('_BOOT_ID') == leader['boot'].replace('-', '') and
                 record.get('_PID') == str(leader['pid']) and record.get('_EXE') == leader['executable'] and
-                record.get('_UID') == '0' and int(record['__MONOTONIC_TIMESTAMP']) >=
-                int(leader['start']) * 1000000 // os.sysconf('SC_CLK_TCK'), 'AUTHENTICATION_LIFETIME')
+                record.get('_UID') == '0' and int(record['__MONOTONIC_TIMESTAMP']) >= lifetime['minimum_us'] and
+                ('maximum_us' not in lifetime or int(record['__MONOTONIC_TIMESTAMP']) <= lifetime['maximum_us']),
+                'AUTHENTICATION_LIFETIME')
         require(match[1] == session['Name'] == plan['principal'] and match[2] == session['RemoteHost'] and
                 match[4] == plan['authorized_key']['fingerprint'], 'FOREIGN_AUTHENTICATION')
         accepted.append(dict(cursor=record['__CURSOR'], record_sha256=digest(line.encode()),
                              peer=match[2], port=int(match[3]), fingerprint=match[4],
-                             loaded_forced_command='NOT_ATTESTED_BY_ACCEPTED_PUBLICKEY'))
+                             loaded_forced_command='NOT_ATTESTED_BY_ACCEPTED_PUBLICKEY', lifetime=lifetime))
     require(len(accepted) == 1, 'UNIQUE_LIVE_AUTHENTICATION_REQUIRED')
     return accepted[0]
 
@@ -108,9 +191,12 @@ def load_plan(path, expected):
     plan = json.loads(raw)
     require(raw == json.dumps(plan, sort_keys=True, separators=(',', ':')).encode() + b'\n',
             'CANONICAL_PLAN_REQUIRED')
-    require(set(plan) == {'schema', 'operation', 'participant', 'manifest_sha256', 'source_sha256',
+    fields = {'schema', 'operation', 'participant', 'manifest_sha256', 'source_sha256',
                          'entrypoint_plan', 'expires_at', 'principal', 'authorized_key', 'journal',
-                         'sshd', 'sessions'}, 'SSH_PLAN_FIELDS')
+                         'sshd', 'sessions'}
+    require(set(plan) in (fields, fields | {'clock_anchor'}), 'SSH_PLAN_FIELDS')
+    if 'clock_anchor' in plan:
+        clock_anchor_read(plan['clock_anchor'])
     require(plan['schema'] in ('fc-mesh-ssh-retirement-plan-v1', MAILBOX_SCHEMA) and
             re.fullmatch('[a-z0-9-]{8,100}', plan['operation']) and plan['participant'] in RECEIVERS and
             re.fullmatch('[a-f0-9]{64}', plan['manifest_sha256']) and
@@ -136,7 +222,11 @@ def fences(plan):
     key = key_read(plan['authorized_key'], entry, mailbox=mailbox)
     with ExitStack() as stack:
         pinned(stack, plan['sshd']['path'], plan['sshd']['sha256'], 32 * 1024 * 1024)
-    return dict(admission=admission, key=key)
+    result = dict(admission=admission, key=key)
+    if 'clock_anchor' in plan:
+        clock_anchor_read(plan['clock_anchor'])
+        result['clock_anchor'] = plan['clock_anchor']
+    return result
 
 
 def lineage(processes, leader, receiver, executable):

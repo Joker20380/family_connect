@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+5December16:33UTC — native integration exposes and fixes a separate SSH timestamp-domain defect:
+`/proc` birth ticks include suspend, whereas journal authentication timestamps are monotonic.
+An explicitly pinned pre-birth clock observation now supplies a conservative lifetime bound;
+old plans keep their strict guard.69 SSH checks plus35 fixture checks pass, and the fresh1622
+stand verifies actual held PAM sessions and one installed chat invocation without claiming its
+publication succeeded. The1539 UNKNOWN and both original refusals remain retained, not replayed.
+The successor acceptance reader also has62 regression checks for actual namespace/timer/current
+process evidence; these are not full-chain acceptance.1622 is recovering a pre-operation config
+directory-mode refusal, before late payloads, CLOSE, capture or admission. Production16:10 remains
+floor27514, credentials through18:44:22UTC and the same verified CLEANED/unowned real renewal.
+OWNER732b115d/NRestarts29 still assists management; RU paid-watch6061 restarts remains UNKNOWN.
+The19:00UTC end is unchanged. Full rehearsal, production migration and OWNER-off remain open.
+
 5December16:02UTC — the mapped runtime now preserves its canonical venv instead of hiding it
 under the state mount. Exact operational imports, a read-only PID1 namespace probe, post-initial
 publication timer admission and native directory→chat timer resume are implemented;59 focused root

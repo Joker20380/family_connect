@@ -1,5 +1,52 @@
 # MESH RU → NL1: executable composition checkpoint, 5 December 2026
 
+## 16:33 native observation checkpoint — full operation still open
+
+Two distinct native refusals are retained. The disposable OpenSSH deployment uses the pinned
+`sshd-session` process for PAM leaders, not the listener executable. After correcting that fixture
+binding, the lifetime guard refuses a real clock-domain mismatch: process birth ticks use BOOTTIME,
+while authentication journal records use MONOTONIC. This laptop has approximately8608 seconds of
+accumulated suspend. Neither failure is established as the cause of earlier production outages.
+
+`mesh_ssh_retirement` now accepts an optional immutable `clock_anchor:{path,sha256}`. The executor
+observes it before covered SSH processes are born, with ordered MONOTONIC/BOOTTIME/MONOTONIC reads,
+boot/time-namespace/journald identity, zero namespace offsets and a checked live offset interval.
+The authentication timestamp must follow a conservative upper birth bound. Old plans retain their
+strict unconverted comparison; an absent historical anchor cannot be reconstructed from today's
+offset. There is no tolerance-based bypass, retrospective permission or deadline extension.
+
+Exact source `e855a09b4201dd76900d83a58f97cf59f556be72e5fed3a99fad3f00e6394b92` has69 focused
+SSH checks; the retirement fixture adds35 checks. The combined104 checks PASS in2.76s, recorded in
+`mesh-composition-20261205-1334/A-clock-anchor-20261205T162722Z.log` under the existing private
+evidence root. Fresh1622 also verifies the real four held PAM sessions and the installed chat
+invocation:52 observations, one bound source SSH/PAM session and sequence1. Publication remains
+`UNKNOWN_NOT_ACKNOWLEDGED`; the held native mailbox lock still prevents its downstream effect.
+This is native preparation evidence, not full closure.
+
+The1539 attempt lacks the historical source socket/PAM link after its failure. Its original
+UNKNOWN, sources, journal and state are retained in the stopped container; no successful receipt
+is manufactured and no sender is replayed.1622's completed invalid-input mailbox probe is recovered
+read-only after logind's natural user-manager teardown. Its next refusal is a requested0755 parent
+created0700 under umask077. The private directory is not normalized out of band. Explicit recovery
+must verify the prepared config and sender bindings before executing only the missing tail.
+
+The separate successor acceptance reader now verifies namespace-probe pins, live publisher timers
+and current API/signer invocation/process identities.62 repository regressions pass on synthetic
+public records and read-only local process observations. Evidence is
+`task-c-sidecar-review-20261205-1620/repository-regressions`; actual admitted-runtime acceptance is
+still outstanding. Reader failures/earlier UNKNOWN never authorize replay or RU reopening.
+
+Fresh production16:10:46UTC (`readback-1614`, whose filename is only a locator) still verifies
+`scheduled-1796481743-8d184ef3eda3def7` COMMITTED/CLEANED/unowned on all three nodes, floor27514 and
+leaf/CRL through18:44:22UTC. RU paid-watch is running with6061 restarts, not a healthy prestate;
+its discarded-stderr UNKNOWN remains. OWNER invocation732b115d/NRestarts29 uses bounded reconnect.
+No production closure, capture, target apply, admission or rollout occurred.19:00UTC cleanup and
+the18:59:30/18:59:59 stop times remain unchanged. Main's newer independent changes are untouched.
+
+CI for unchanged target checkpoint5f3b20bf: Linux47539728744 and wire47539728652 SUCCESS;
+phase047539728637 remains in progress, not cancelled manually. All three a23d7d91 gates finish
+SUCCESS. Changed clock/acceptance-reader inputs require their own applicable gates.
+
 ## 16:02 integration checkpoint — not full acceptance
 
 The pre-admission runtime audit found that a whole-access-directory bind hid the canonical venv.
