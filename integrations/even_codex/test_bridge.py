@@ -3,8 +3,9 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import AsyncMock, patch
 
-from integrations.even_codex.bridge import Bridge, HTTP, Store
+from integrations.even_codex.bridge import Bridge, HTTP, RPC, Store
 
 
 class FakeRPC:
@@ -68,6 +69,51 @@ class BridgeTests(unittest.IsolatedAsyncioTestCase):
         await self.accept()
         self.assertIn("выполняется", await self.bridge.command("статус"))
         self.assertEqual(len(self.bridge.rpc.calls), 1)
+
+    async def test_slow_status_and_busy_admission_are_explicit(self):
+        await self.accept()
+        self.bridge.job["created"] -= 120
+        answer = await self.bridge.command("Новая задача")
+        self.assertIn("Прошло 120 с", answer)
+        self.assertIn("останови текущую задачу", answer)
+        self.assertIn("в очередь не добавлено", answer)
+        self.assertEqual(len(self.store.data["jobs"]), 1)
+
+    async def test_natural_control_aliases_bypass_active_job(self):
+        await self.accept()
+        for phrase in ("Покажи мне статус.", "Статус задачи?", "Что с задачей?", "  Покажи   мне результат… "):
+            answer = await self.bridge.command(phrase)
+            self.assertIn("Задача 1", answer)
+            self.assertNotIn("Новое выполнение", answer)
+        self.assertEqual(len(self.bridge.rpc.calls), 1)
+
+    async def test_agent_identity_does_not_start_or_repeat_work(self):
+        self.store.data["runtime"] = {"model": "actual-model"}
+        answer = await self.bridge.command("На каком агенте ты сейчас работаешь?")
+        self.assertIn("actual-model", answer)
+        self.assertEqual(self.bridge.rpc.calls, [])
+        await self.accept()
+        self.question(command="printf SAFE", method="item/commandExecution/requestApproval")
+        answer = await self.bridge.command("Кто ты?")
+        self.assertIn("Запрос 1", answer)
+        self.assertEqual(len(self.bridge.rpc.calls), 1)
+        self.assertEqual(self.bridge.rpc.sent, [])
+
+    async def test_scoped_model_catalog_keeps_policy_and_transport(self):
+        self.bridge.config.update(codex="codex", model="test-model", model_catalog_json="/private/catalog.json")
+        rpc = RPC(self.bridge)
+        process = unittest.mock.Mock()
+        process.stdout.readline = AsyncMock(return_value=b"")
+        process.stderr.readline = AsyncMock(return_value=b"")
+        with patch("asyncio.create_subprocess_exec", new_callable=AsyncMock, return_value=process) as launch:
+            with patch.object(rpc, "call", new_callable=AsyncMock), patch.object(rpc, "send"):
+                await rpc.start()
+            await asyncio.gather(rpc.reader, rpc.stderr_reader)
+        arguments = launch.call_args.args
+        self.assertIn('model_catalog_json="/private/catalog.json"', arguments)
+        self.assertIn('approval_policy="on-request"', arguments)
+        self.assertIn('sandbox_mode="workspace-write"', arguments)
+        self.assertEqual(arguments[-3:], ("app-server", "--listen", "stdio://"))
 
     async def test_idempotency_survives_restart(self):
         await self.accept(key="delivery-1")

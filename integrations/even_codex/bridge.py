@@ -15,7 +15,7 @@ import signal
 import time
 
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 ACTIVE = {"accepted", "running", "waiting", "stopping"}
 LABELS = {"accepted": "принята", "running": "выполняется", "waiting": "ожидает ответа",
           "completed": "завершено", "error": "ошибка", "interrupted": "прервано",
@@ -125,10 +125,13 @@ class RPC:
         config = self.bridge.config
         environment = {key: value for key, value in os.environ.items()
                        if not key.startswith("CODEX_")}
+        overrides = []
+        if config.get("model_catalog_json"):
+            overrides = ["-c", "model_catalog_json=" + json.dumps(config["model_catalog_json"])]
         self.proc = await asyncio.create_subprocess_exec(
             config["codex"], "-c", 'model="' + config["model"] + '"',
             "-c", 'approval_policy="on-request"', "-c", 'sandbox_mode="workspace-write"',
-            "app-server", "--listen", "stdio://", cwd=config["project"], env=environment,
+            *overrides, "app-server", "--listen", "stdio://", cwd=config["project"], env=environment,
             stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE, limit=16 * 1024 * 1024)
         self.reader = asyncio.create_task(self.read())
@@ -348,6 +351,13 @@ class Bridge:
                 text += " " + short(job.get("detail") or "Подтверждённого успешного итога нет.")
             else:
                 text += " " + short(job.get("result") or job.get("detail") or "Итогового текста пока нет.")
+        elif job["status"] == "running":
+            elapsed = max(0, int(time.time() - job["created"]))
+            text += f" Прошло {elapsed} с. Итогового ответа пока нет."
+            if job.get("detail"):
+                text += " " + short(job["detail"])
+            if elapsed >= 60:
+                text += " Для остановки скажите «останови текущую задачу»."
         elif job.get("detail"):
             text += " " + short(job["detail"])
         if not self.ready:
@@ -408,11 +418,17 @@ class Bridge:
         return f"Family Connect. Ответ на запрос {identity} отправлен Codex. Скажите «статус»."
 
     async def command(self, text, request_key=None):
-        normalized = text.lower().strip().rstrip(".!?…")
-        if normalized in ("статус", "покажи статус"):
+        normalized = " ".join(text.lower().split()).rstrip(".!?…").strip()
+        if normalized in ("статус", "покажи статус", "покажи мне статус", "статус задачи", "что с задачей"):
             return self.status()
-        if normalized in ("покажи результат", "результат"):
+        if normalized in ("покажи результат", "результат", "покажи мне результат", "результат задачи"):
             return self.status(result=True)
+        if normalized in ("кто ты", "какой агент", "какая модель", "на каком агенте ты сейчас работаешь"):
+            runtime = self.store.data.get("runtime", {})
+            model = runtime.get("model") or self.config.get("model", "не определена")
+            return f"Family Connect. Исполнитель — Codex, модель {model}. " + (
+                "Выделенная постоянная сессия очков. " + self.status()
+                if self.ready else self.problem)
         if normalized in ("останови текущую задачу", "останови", "стоп"):
             return await self.stop()
         if re.match(r"^(разрешаю|отклоняю|ответ)\b", normalized):
@@ -420,7 +436,7 @@ class Bridge:
         if self.requests:
             return self.status()
         if self.job and self.job["status"] in ACTIVE:
-            return self.status() + " Новое выполнение не запущено."
+            return self.status() + " Новое выполнение не запущено и в очередь не добавлено. Повторите поручение после завершения или остановки."
         if not self.ready:
             return "Family Connect. " + self.problem
         if self.job and self.job["status"] == "unknown":

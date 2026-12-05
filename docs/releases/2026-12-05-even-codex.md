@@ -31,7 +31,8 @@ inherited by the service; global Codex configuration is not changed.
 
 ## Installed and tested on the laptop
 
-- Adapter **1.0.0**, system Python3.14.4, no extra runtime dependencies; user unit
+- Initial adapter **1.0.0**, updated to **1.0.1** in the follow-up below;
+  system Python3.14.4, no extra runtime dependencies; user unit
   `even-codex.service`, enabled/active. User login autostart, not boot/linger guarantee.
 - Separate 256-bit bearer token, protected directories0700/files0600, both endpoints
   reject a wrong token with401. Loopback and configured LAN-address models requests
@@ -180,9 +181,49 @@ An acceptance acknowledgement may arrive before the result; then say **“пок
 результат”**. The owner now confirms this setup works. ADB HTTP testing is not a
 glasses voice test; the physical-device acceptance is explicitly owner-reported.
 No unsolicited notification delivery is implemented or claimed. The runbook now
-includes a Russian task/permission quickstart; runtime1.0.0 and product versions
-are unchanged. Direct LAN reachability is still an optional unresolved path,
+includes a Russian task/permission quickstart. At acceptance runtime was1.0.0;
+the follow-up below installs1.0.1 without product version changes. Direct LAN
+reachability is still an optional unresolved path,
 not a blocker for the verified Tailscale route.
+
+## Follow-up: repeated busy replies, adapter1.0.1
+
+The owner reported repeated “task12 running; new execution not started”. The
+private journal proves that the identity question's turn actually completed after
+304.78s, with first answer output only around303s. Intervening normal prompts were
+refused by the single-worker policy, not queued, and are not replayed by this fix.
+No pending approval or lost-process state explains that observed interval.
+
+The selected model was missing from the global custom picker catalog. App-server
+explicitly warned about fallback metadata and possible performance degradation.
+The existing Codex cache contains matching model metadata (cache dated26September);
+a private selected-model-only snapshot is now passed via scoped CLI configuration.
+The warning disappears. This is a verified configuration defect, not proof that
+it alone caused the original delay; no refreshed-cache or universal latency claim.
+Global configuration/login, model choice, reasoning effort and approval/sandbox
+policies remain unchanged. No competing app-server attaches to the saved thread.
+
+Adapter1.0.1 also adds local identity responses, elapsed-time status with a stop
+hint after60s, exact natural-language control aliases and explicit no-queue guidance.
+It does not kill slow jobs automatically, broaden approval matching or turn
+unaccepted utterances into deferred execution. The installer retains the optional
+private model catalog on subsequent installs.
+
+Validation:32 focused tests, including busy admission, control aliases, local
+identity during pending permission, and scoped process policy/transport; Python
+compile and documentation checks pass. After an idle-only service update, a safe
+no-tools/no-files live probe finishes in4.62s with the expected response, and local
+identity replies in0.01s without a new job. No model-metadata warning occurs in the
+probe; saved thread and token persist. Private receipt: `metadata-fix-check.json`
+in the existing state directory. No original refused owner task is submitted.
+
+Rollback for this update: after confirming no active task, stop only
+`even-codex.service`; restore `bridge.py` and `README.md` from the private
+`~/.local/state/even-codex/rollback-1.0.0/` directory to the installed runtime,
+restore that directory's `config.json` to `~/.config/even-codex/config.json`, then
+start the service. Retain the state/thread/token; do not stop Tailscale or other
+Codex/Family Connect services. No product installer, fleet deployment, public
+catalog, invitation version or signing material changes in this follow-up.
 
 Rollback: disable/stop only `even-codex.service` and the separate
 `even-codex-tailscale.service`; remove their unit files/launcher as documented.

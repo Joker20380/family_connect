@@ -1,7 +1,7 @@
 # Текущее состояние / Current state
 
 **5 December — EVEN-CODEX-1, personal workstation integration checkpoint.**
-Independent Even Custom Agent adapter1.0.0 is installed as a user service for this
+Independent Even Custom Agent adapter1.0.1 is installed as a user service for this
 Family Connect checkout, using Codex0.174.0/ChatGPT/gpt-6-astra over private stdio.
 Existing scoped on-request/workspace-write permissions and global login/config
 are preserved; the separate Even Terminal0.10.5 process/sessions remain unchanged.
@@ -24,6 +24,14 @@ G2 test instructions, the owner confirms “все работает”: user-rep
 acceptance, distinct from the independently executed mobile-data HTTP checks.
 The integration is accepted for personal use; automatic notifications remain
 unsupported and direct LAN reachability remains an optional unresolved path.
+Follow-up for repeated busy replies: the reported job actually completed after
+304.78s; later prompts during it were rejected, not queued. The global custom
+model picker omitted the selected model, producing a fallback-metadata warning.
+Scoped cached metadata removes that warning without changing model, reasoning,
+login or permissions. Live safe probe finishes in4.62s; local identity in0.01s.
+32 focused tests pass. Added elapsed-time/stop guidance and exact natural control
+aliases; no rejected owner task is replayed. Prior speed cause is not proven by
+one before/after sample. Same persistent thread and Tailscale route are retained.
 No product version, public artifact/catalog, fleet service or deployment changed.
 [Exact tests, blockers, setup and rollback](releases/2026-12-05-even-codex.md).
 

@@ -1,4 +1,4 @@
-# Even G2 → Codex (personal adapter 1.0.0)
+# Even G2 → Codex (personal adapter 1.0.1)
 
 Independent **Custom Agent** integration, not Even Terminal/Terminal Mode. The
 existing Even Terminal 0.10.5 lacks `/v1/models` and `/v1/chat/completions`; leave
@@ -45,6 +45,13 @@ then private state and `thread/resume`; ID/project/runtime are visible with
 `even-agent status`. Do not concurrently open this dedicated thread in another
 client. App-server is private to the service; existing Codex sessions are not resumed.
 
+This installation scopes `model_catalog_json` to private metadata for the selected
+model, taken from the existing Codex model cache. The global custom picker catalog
+does not contain that model and caused fallback-metadata warnings. Global config,
+login, selected model and reasoning effort remain unchanged. The installer accepts
+`--model-catalog /absolute/private/catalog.json` and preserves this setting on
+subsequent installs. Do not commit the private catalog or account cache.
+
 ## Быстрый старт: задачи через очки
 
 После «Hey Even» говорите поручение обычным языком. Проект Family Connect уже
@@ -61,6 +68,10 @@ client. App-server is private to the service; existing Codex sessions are not re
 Результат не приходит сам. Пока задача выполняется, новое обычное поручение
 не ставится в очередь: дождитесь окончания или остановите текущую задачу.
 Команды управления ниже произносите отдельно, без дополнительных просьб.
+«Кто ты», «какая модель» и «на каком агенте ты сейчас работаешь» отвечают локально,
+без нового обращения к модели. «Покажи мне статус» и «покажи мне результат» тоже
+поддерживаются. Статус выполнения показывает прошедшее время; это не оценка
+оставшегося времени. При долгом ожидании доступна остановка, а не скрытый перезапуск.
 
 Для запроса разрешения используйте его номер, не номер задачи: «разрешаю 12»
 или «отклоняю 12». Для вопроса: «ответ 12: только Android». Номер должен быть
@@ -79,7 +90,11 @@ client. App-server is private to the service; existing Codex sessions are not re
 
 - Ordinary task: durable receipt and immediate “Задача N принята. Выполняю…”.
   HTTP disconnect does not cancel work. One task at a time; no hidden task queue.
-- `статус`, `покажи результат`: actual state/latest result, even while busy.
+- `статус`, `покажи результат`: actual state/latest result, even while busy;
+  also `покажи мне статус`, `статус задачи`, `что с задачей`, `покажи мне результат`,
+  `результат задачи`. Running status includes elapsed time and a stop hint after60s.
+- `кто ты`, `какая модель`, `какой агент`, `на каком агенте ты сейчас работаешь`:
+  local runtime identity/status, without another model turn or approval grant.
 - `продолжай`: new turn in the same thread, only after completion/interruption;
   not an approval and not an automatic replay of an uncertain action.
 - `останови текущую задачу`: `turn/interrupt`; “прервано” only after the terminal

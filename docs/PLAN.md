@@ -17,8 +17,11 @@ The actual assigned tailnet URL is supplied privately to the owner; token and
 persistent Codex thread are unchanged. After the cable-free G2 voice/display test
 instructions the owner confirms “все работает”; record this as owner-reported
 acceptance, not an independently observed physical display. The VPN-slot conflict
-has been disclosed; no automatic notifications are claimed. Usage guidance is in
-the runbook. No further implementation is selected; do not start a queued HA or
+has been disclosed; no automatic notifications are claimed. The subsequent busy
+reply complaint is addressed in adapter1.0.1: scoped model metadata, local identity,
+elapsed status and control aliases;32 focused tests and a4.62s safe live probe pass.
+No refused task is replayed; no general latency guarantee follows from one probe.
+Usage guidance is in the runbook. No further implementation is selected; do not start a queued HA or
 production task because this workstation setup ends.
 [Runbook](../integrations/even_codex/README.md) · [checkpoint](releases/2026-12-05-even-codex.md).
 

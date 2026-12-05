@@ -18,6 +18,7 @@ def main():
     parser.add_argument("--project", required=True, type=Path)
     parser.add_argument("--lan", required=True)
     parser.add_argument("--model", default="gpt-6-astra")
+    parser.add_argument("--model-catalog", type=Path)
     args = parser.parse_args()
     import ipaddress
     address = ipaddress.ip_address(args.lan)
@@ -40,6 +41,14 @@ def main():
         previous = json.loads(CONFIG.read_text())
         if previous["project"] != str(project):
             raise SystemExit("Refusing to rebind an existing installation")
+        if previous.get("model_catalog_json"):
+            configuration["model_catalog_json"] = previous["model_catalog_json"]
+    if args.model_catalog:
+        catalog = args.model_catalog.expanduser().resolve(strict=True)
+        entries = json.loads(catalog.read_text())["models"]
+        if not any(model.get("slug") == args.model for model in entries):
+            raise SystemExit("Selected model is missing from the scoped catalog")
+        configuration["model_catalog_json"] = str(catalog)
     state_file = STATE / "state.json"
     if state_file.exists():
         jobs = json.loads(state_file.read_text())["jobs"]
