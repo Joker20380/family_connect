@@ -282,7 +282,9 @@ def run(plan_path, pin, action, *, history=False):
     config = plan['admission']
     common = dict(operation=plan['operation'], manifest_sha256=plan['manifest_sha256'], plan_sha256=pin,
                   expires_at=plan['expires_at'], mode='HISTORICAL_READ_ONLY' if history else
-                  'READ_ONLY' if readonly else 'ORIGINAL_WINDOW', repeated_business_effect=False)
+                  'READ_ONLY' if readonly else 'ORIGINAL_WINDOW', repeated_business_effect=False,
+                  first_effect_scope='NATIVE_OWNER_ONLY', earlier_api_publication_effects_possible=True,
+                  authoritative_effect_absence_proven=False, old_writer_reopen_permitted=False)
     authority_plan = dict(plan, state_root=config['authority_root'])
     with ExitStack() as stack:
         if readonly:

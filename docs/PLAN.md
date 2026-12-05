@@ -21,6 +21,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+5December15:16UTC — retain the exact native-owner-only evidence boundary during common-operation
+recovery: absent native dispatch never proves absence of earlier API/publication writes and never
+permits RU rollback.38 focused checks close this source clarification only; continue the full native
+operation and keep production unchanged until its complete gate is satisfied.
+
 5December15:12UTC — mapped target runtime implementation is ready for native integration;
 47 component checks do not meet the selected full-operation gate. Complete the same real
 receiver/PAM/PID1 closure and capture/verify/apply/admission, then actual successor publications,

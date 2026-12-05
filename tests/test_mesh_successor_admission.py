@@ -149,6 +149,21 @@ def test_separate_admission_then_actual_ledger_recovery(admission_plan):
     assert calls.count(('activate', 'run')) == 1
 
 
+def test_missing_native_effect_never_proves_no_api_effects_or_allows_old_writer(admission_plan):
+    plan, path, pin, calls = admission_plan
+    for action in ('status', 'admit', 'status', 'first-effect'):
+        result = admission.run(path, pin, action)
+        assert result['first_effect_scope'] == 'NATIVE_OWNER_ONLY'
+        assert result['earlier_api_publication_effects_possible'] is True
+        assert result['authoritative_effect_absence_proven'] is False
+        assert result['old_writer_reopen_permitted'] is False
+    signer_evidence(plan, completed=False)
+    result = admission.run(path, pin, 'status')
+    assert result['result'] == 'FIRST_EFFECT_UNKNOWN_NO_REPLAY'
+    assert result['old_writer_reopen_permitted'] is False
+    assert result['authoritative_effect_absence_proven'] is False
+
+
 def test_post_first_write_does_not_require_unchanged_target_database(admission_plan):
     plan, path, pin, calls = admission_plan
     admission.run(path, pin, 'admit')

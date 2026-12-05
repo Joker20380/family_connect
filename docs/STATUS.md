@@ -1,5 +1,10 @@
 # Текущее состояние / Current state
 
+5December15:16UTC — mapped-runtime checkpoint6c0691ef4889651a18e374fe3f2c9ab018881b2a is
+pushed/remote-verified. The admission observer now explicitly distinguishes its native-owner-only
+evidence from earlier API/publication effects; neither NOT_ATTEMPTED nor UNKNOWN permits reopening
+RU.38 focused composer/admission checks pass. Native integration remains in progress, not accepted.
+
 5December15:12UTC — mapped API/coordinator/signer, native chat/paid/directory publishers,
 disjoint receiver admission, fresh-load hooks and TLS listener/reload now have an executable
 target component (47 focused root PASS). This is not a full native operation or production

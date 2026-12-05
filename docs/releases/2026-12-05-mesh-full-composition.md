@@ -173,6 +173,14 @@ must not repeat key generation, key append, unit restart or completed business r
 
 ## Evidence and retained boundaries
 
+Mapped-runtime checkpoint6c0691ef4889651a18e374fe3f2c9ab018881b2a is pushed and remote-verified.
+A subsequent narrow admission-observer correction makes its `NATIVE_OWNER_ONLY` scope explicit
+also for NOT_ATTEMPTED/UNKNOWN. It reports possible earlier API/publication effects, does not claim
+their absence, and never authorizes reopening RU.38 focused composer/admission tests PASS in24.17s;
+exact source/command/image and retained first test-expectation refusal are in
+`B-native-effect-scope-tests-2.log` and `B-native-effect-scope-tests.log`. No accepted capture,
+sender deadline or generic-reader guard is changed by this correction.
+
 Private evidence locator: `mesh-composition-20261205-1334` under the existing
 `/mnt/data/family-connect-work` evidence area. It contains bounded operational readbacks,
 the fresh256-binding sender runtime match, actual installed receiver/mailbox/runtime
