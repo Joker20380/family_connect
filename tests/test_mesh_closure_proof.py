@@ -356,6 +356,242 @@ def test_composer_never_accepts_arbitrary_shell_step(synthetic_finalizer):
         closure.run(root, pin)
 
 
+@pytest.fixture
+def entry_graph(tmp_path, monkeypatch):
+    root = tmp_path/'entry'
+    root.mkdir(mode=0o700)
+    entry = dict(schema=1, operation='entry-graph-test', participant='NL1', entrypoint=str(root/'entry.py'))
+    for role in ('native', 'paid', 'launcher', 'python'):
+        path = root/(role+'.py')
+        entry[role] = dict(path=str(path), sha256=write(path, (role+'\n').encode()))
+    monkeypatch.setitem(whole.RECEIVERS, 'NL1', (entry['native']['sha256'], entry['paid']['sha256']))
+    native_binding = dict(schema=1, kind='awg-register', capture_gate=str(root/'gate'),
+        entry_path=entry['native']['path'], entry_sha256=entry['native']['sha256'], libraries=[entry['paid']])
+    policy = dict(schema=1, generation='test', capture_gate=str(root/'gate'))
+    for role, value in (('binding', native_binding), ('policy', policy)):
+        path = root/(role+'.json')
+        entry[role] = dict(path=str(path), sha256=write(path, value))
+    write(Path(entry['entrypoint']), closure.receiver_entrypoint.render(entry))
+    path = root/'plan.json'
+    checksum = write(path, entry)
+    child = dict(operation=entry['operation'], participant='NL1',
+                 entrypoint_plan=dict(path=str(path), sha256=checksum))
+    return root, child, entry
+
+
+def test_entry_preflight_is_readonly_and_needs_no_closed_marker(entry_graph):
+    root, child, entry = entry_graph
+    before = {path.name: path.read_bytes() for path in root.iterdir()}
+    assert closure.entry_plan_preflight(child, 'receiver', closure.Budget(time.time()+10)) == child['entrypoint_plan']
+    assert before == {path.name: path.read_bytes() for path in root.iterdir()}
+    assert not (root/'gate').exists()
+
+
+@pytest.mark.parametrize('bad', ['operation', 'participant', 'pin', 'wrapper', 'native', 'policy', 'schema'])
+def test_entry_preflight_rejects_mismatched_graph(entry_graph, bad):
+    root, child, entry = entry_graph
+    if bad == 'operation':
+        entry['operation'] = 'fixture-staging'
+    elif bad == 'participant':
+        entry['participant'] = 'RU'
+    elif bad == 'pin':
+        child['entrypoint_plan']['sha256'] = 'f'*64
+    elif bad == 'wrapper':
+        write(Path(entry['entrypoint']), b'raise SystemExit(1)\n')
+    elif bad == 'native':
+        write(Path(entry['native']['path']), b'changed\n')
+    elif bad == 'policy':
+        write(Path(entry['policy']['path']), dict(schema=1, generation='other', capture_gate=str(root/'other')))
+    else:
+        entry['schema'] = 99
+    if bad in ('operation', 'participant', 'schema'):
+        child['entrypoint_plan']['sha256'] = write(root/'plan.json', entry)
+    with pytest.raises(ValueError):
+        closure.entry_plan_preflight(child, 'receiver', closure.Budget(time.time()+10))
+
+
+def test_mailbox_preflight_uses_native_validator_without_install(entry_graph, monkeypatch):
+    root, child, entry = entry_graph
+    events = []
+    monkeypatch.setattr(closure.mailbox_entrypoint, 'validate', lambda value: events.append(value))
+    monkeypatch.setattr(closure.mailbox_entrypoint, 'render', closure.receiver_entrypoint.render)
+    monkeypatch.setattr(closure.mailbox_entrypoint, 'install', lambda *args: pytest.fail('install during preflight'))
+    closure.entry_plan_preflight(child, 'mailbox', closure.Budget(time.time()+10))
+    assert events == [entry]
+    entry['operation'] = 'fixture-staging'
+    child['entrypoint_plan']['sha256'] = write(root/'plan.json', entry)
+    with pytest.raises(ValueError, match='CLOSURE_ENTRY_OPERATION_PARTICIPANT'):
+        closure.entry_plan_preflight(child, 'mailbox', closure.Budget(time.time()+10))
+    assert events == [dict(entry, operation=child['operation'])]
+
+
+def test_actual_mailbox_validator_reads_all_pins_before_closed_marker(entry_graph, monkeypatch):
+    root, child, entry = entry_graph
+    native = closure.mailbox_entrypoint.capture_mailbox
+    monkeypatch.setattr(native, 'ROOT', root)
+    monkeypatch.setattr(native, 'NATIVE', entry['native']['sha256'])
+    (root/'app').mkdir(mode=0o700)
+    checksum = write(root/'app/import.py', b'VALUE = 1\n')
+    monkeypatch.setattr(native, 'IMPORTS', (('import.py', checksum),))
+    entry.pop('paid')
+    entry.update(schema='fc-mesh-mailbox-entrypoint-v1', entrypoint=str(root/'accept_membership.py'))
+    binding = dict(schema='fc-mesh-mailbox-binding-v1', capture_gate=str(root/'gate'), native=entry['native'],
+        python=entry['python'], imports=[dict(path=str(root/'app/import.py'), sha256=checksum)])
+    entry['binding']['sha256'] = write(Path(entry['binding']['path']), binding)
+    write(Path(entry['entrypoint']), closure.mailbox_entrypoint.render(entry))
+    child['entrypoint_plan']['sha256'] = write(root/'plan.json', entry)
+    closure.entry_plan_preflight(child, 'mailbox', closure.Budget(time.time()+10))
+    assert not (root/'gate').exists()
+    write(root/'app/import.py', b'VALUE = 2\n')
+    with pytest.raises(ValueError):
+        closure.entry_plan_preflight(child, 'mailbox', closure.Budget(time.time()+10))
+
+
+@pytest.mark.parametrize('bad', ['operation', 'participant', 'entry_pin', 'child_pin', 'source', 'expiry', 'kind'])
+def test_final_child_refusal_precedes_every_step_and_controller_intent(tmp_path, monkeypatch, bad):
+    root = tmp_path/'finalizer'
+    root.mkdir(mode=0o700)
+    operation_id, expiry = 'source-graph-test', int(time.time())+90
+    plan = dict(operation=operation_id, manifest_sha256='a'*64, expires_at=expiry)
+    sequence, live = [], {}
+    for role in closure.REQUIRED:
+        directory = root/role
+        directory.mkdir(mode=0o700)
+        checksum = write(directory/'plan.json', dict(plan, role=role))
+        item = dict(kind='proof', action='prepare', root=str(directory), plan_sha256=checksum)
+        sequence.append(item)
+        live[role] = dict(root=str(directory), plan_sha256=checksum)
+    directory = root/'mailbox'
+    directory.mkdir(mode=0o700)
+    entry = dict(operation=operation_id, participant='NL1')
+    if bad in ('operation', 'participant'):
+        entry[bad] = 'fixture-staging' if bad == 'operation' else 'RU'
+    checksum = write(directory/'entry.json', entry)
+    child = dict(plan, schema=closure.ssh.MAILBOX_SCHEMA, participant='NL1',
+        source_sha256=cohort.digest(Path(closure.ssh.__file__).read_bytes()),
+        entrypoint_plan=dict(path=str(directory/'entry.json'), sha256=checksum), principal='root',
+        authorized_key={}, journal='unused', sshd={}, sessions=[dict(session='c1')])
+    if bad == 'entry_pin':
+        child['entrypoint_plan']['sha256'] = 'f'*64
+    elif bad == 'source':
+        child['source_sha256'] = 'f'*64
+    elif bad == 'expiry':
+        child['expires_at'] -= 1
+    elif bad == 'kind':
+        child['schema'] = 'fc-mesh-ssh-retirement-plan-v1'
+    checksum = write(directory/'plan.json', child)
+    sequence.append(dict(kind='mailbox', action='prepare', root=str(directory),
+                         plan_sha256='f'*64 if bad == 'child_pin' else checksum))
+    config = dict(sequence=sequence, live=live)
+    def plans(path, expected, **kwargs):
+        if path == root:
+            return plan, config, closure.Budget(expiry)
+        return plan, dict(role=path.name, components=[]), closure.Budget(expiry)
+    monkeypatch.setattr(closure, 'config_read', plans)
+    monkeypatch.setattr(closure.mailbox_entrypoint, 'validate', lambda *args: pytest.fail('unbound entry validated'))
+    monkeypatch.setattr(closure, 'prepare', lambda *args: pytest.fail('producer prepared before complete preflight'))
+    with pytest.raises(ValueError):
+        closure.run(root, 'b'*64)
+    assert not list(root.glob('step-*')) and not (root/'cohort-controller.lock').exists()
+
+
+@pytest.mark.parametrize('kind', ['receiver', 'ssh', 'mailbox', 'static', 'sender', 'cohort'])
+def test_sequence_preflight_calls_each_typed_reader(tmp_path, monkeypatch, kind):
+    root = tmp_path/'child'
+    root.mkdir(mode=0o700)
+    plan = dict(operation='typed-plan-test', manifest_sha256='a'*64, expires_at=int(time.time())+90)
+    child = dict(plan, schema=closure.ssh.MAILBOX_SCHEMA if kind == 'mailbox' else 'fc-mesh-ssh-retirement-plan-v1')
+    checksum = write(root/'plan.json', child)
+    item = dict(kind=kind, root=str(root), plan_sha256=checksum)
+    def typed(*args, **kwargs):
+        raise ValueError('TYPED_READER_REACHED')
+    module = closure.MODULES[kind]
+    monkeypatch.setattr(module, 'load' if kind in ('sender', 'cohort') else 'load_plan', typed)
+    with pytest.raises(ValueError, match='TYPED_READER_REACHED'):
+        closure.sequence_child_preflight(plan, {}, item, closure.Budget(plan['expires_at']))
+
+
+def test_preflight_deadline_checked_after_last_read(tmp_path, monkeypatch):
+    clock = [100.0]
+    monkeypatch.setattr(closure.http.time, 'time', lambda: clock[0])
+    budget = closure.Budget(110)
+    def observed(*args):
+        clock[0] = 111
+    monkeypatch.setattr(closure, 'sequence_child_preflight', observed)
+    with pytest.raises(ValueError, match='DEADLINE'):
+        closure.source_graph_preflight({}, dict(sequence=[dict(kind='static', action='close')]), budget)
+
+
+@pytest.mark.parametrize('fail_at', [None, 2, 7])
+def test_run_dispatches_preflighted_sequence_and_finalizes_only_after_all_results(synthetic_finalizer, monkeypatch, fail_at):
+    root, unused, config, plan, capture = synthetic_finalizer
+    children, sequence, live = {}, [], {'http': {}}
+    for role in closure.REQUIRED:
+        directory = root/role
+        directory.mkdir(mode=0o700)
+        child_config = dict(role=role, components=[])
+        child = dict(plan, steps={'closure': child_config})
+        checksum = write(directory/'plan.json', child)
+        children[directory] = (child, child_config)
+        binding = dict(root=str(directory), plan_sha256=checksum)
+        live[role] = binding
+        sequence.append(dict(kind='proof', action='prepare', **binding))
+    sequence += [dict(item, action='attest') for item in sequence]
+    config.update(sequence=sequence, live=live)
+    checksum = write(root/'plan.json', plan)
+    original_config = closure.config_read
+    def config_read(path, expected, **kwargs):
+        if path in children:
+            assert cohort.digest(closure.read(path/'plan.json')) == expected
+            child, child_config = children[path]
+            return child, child_config, closure.Budget(plan['expires_at'])
+        return original_config(path, expected, **kwargs)
+    monkeypatch.setattr(closure, 'config_read', config_read)
+    checked, dispatched = [], []
+    original_child = closure.sequence_child_preflight
+    def child_read(*args):
+        result = original_child(*args)
+        checked.append(args[2]['root'])
+        return result
+    monkeypatch.setattr(closure, 'sequence_child_preflight', child_read)
+    def dispatch(action, path, expected):
+        index = len(dispatched)
+        assert len(checked) == 5
+        item = sequence[index]
+        assert item['action'] == action and item['root'] == str(path) and item['plan_sha256'] == expected
+        prefix = root/('step-'+str(index).zfill(2))
+        intent = cohort.parsed(Path(str(prefix)+'-intent.json'))
+        assert intent == dict(operation=plan['operation'], plan_sha256=checksum, step=item)
+        dispatched.append((action, path.name))
+        if index == fail_at:
+            raise ValueError('CONTROLLED_CHILD_REFUSAL')
+        return dict(result='TEST_CHILD_'+action.upper(), activation_permitted=False)
+    monkeypatch.setattr(closure, 'prepare', lambda path, expected: dispatch('prepare', path, expected))
+    monkeypatch.setattr(closure, 'attest', lambda path, expected: dispatch('attest', path, expected))
+    monkeypatch.setattr(closure, 'http_observe', lambda *args: cohort.parsed(Path(config['proofs']['http']['path'])))
+    def live_read(*args, **kwargs):
+        assert len(dispatched) == 10 and len(list(root.glob('step-*-result.json'))) == 10
+        return dict(result='TEST_LIVE_READBACK')
+    monkeypatch.setattr(closure, 'live_status', live_read)
+    if fail_at is not None:
+        with pytest.raises(ValueError, match='CONTROLLED_CHILD_REFUSAL'):
+            closure.run(root, checksum)
+        assert len(dispatched) == fail_at+1
+        assert len(list(root.glob('step-*-intent.json'))) == fail_at+1
+        assert len(list(root.glob('step-*-result.json'))) == fail_at
+        assert not (root/'finalized.json').exists()
+        return
+    receipt = closure.run(root, checksum)
+    assert receipt['result'] == 'CAPTURE_PLAN_FINALIZED'
+    assert dispatched == [(action, role) for action in ('prepare', 'attest') for role in closure.REQUIRED]
+    for index, item in enumerate(sequence):
+        result = cohort.parsed(root/('step-'+str(index).zfill(2)+'-result.json'))
+        assert result == dict(operation=plan['operation'], plan_sha256=checksum, step=item,
+            result=dict(result='TEST_CHILD_'+item['action'].upper(), activation_permitted=False))
+    final = whole.plan_read(Path(config['output']), receipt['capture_plan_sha256'])
+    assert whole.proofs_read(final, closure.Budget(plan['expires_at'])) == receipt['proofs']
+
+
 def test_direct_file_cli_does_not_depend_on_pythonpath():
     import subprocess
     import sys

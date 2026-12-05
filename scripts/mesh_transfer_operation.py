@@ -17,7 +17,7 @@ if __package__ in (None, ''):
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from control.capture_receiver import pinned
+from control.capture_receiver import identity as pinned_identity, pinned
 from scripts import mesh_http_retirement as retirement
 from scripts import mesh_state_projection as projection
 from scripts import mesh_target_apply as target_apply
@@ -29,6 +29,8 @@ PARTICIPANTS = {'OWNER', 'RU', 'NL1', 'NL2'}
 STAGES = ('closure', 'capture', 'delivery', 'verify', 'apply')
 SOURCES = ('mesh_transfer_operation.py', 'mesh_successor_admission.py', 'mesh_whole_state.py',
            'mesh_state_projection.py', 'mesh_target_apply.py', 'mesh_http_retirement.py')
+EMPTY_SHA256 = digest(b'')
+COMPONENT_OUTPUT_LIMIT = 2 * 1024 * 1024
 
 
 def sha256(value):
@@ -102,6 +104,7 @@ def validate_step(step, plan):
     config = bound_json(step['plan'])
     shared_binding(config, plan)
     require(config.get('source_sha256') == step['source_sha256'] and sha256(step['source_sha256']) and
+            step['source_sha256'] != EMPTY_SHA256 and
             isinstance(step['success_result'], str) and step['success_result'] not in ('CLOSED', 'UNKNOWN'),
             'OPERATION_COMPONENT_SOURCE_RESULT')
     require(isinstance(step['files'], dict) and step['files'], 'OPERATION_COMPONENT_FILES')
@@ -111,7 +114,7 @@ def validate_step(step, plan):
                 all(isinstance(item, str) and '\x00' not in item and len(item) <= 4096 for item in arguments),
                 'OPERATION_EXECUTABLE_ARGV')
         executable = absolute(arguments[0])
-        require(str(executable) in step['files'] and executable.name not in
+        require(str(executable) in step['files'] and step['files'][str(executable)] != EMPTY_SHA256 and executable.name not in
                 ('sh', 'bash', 'dash', 'zsh', 'env', 'echo', 'printf', 'true') and
                 not any(item in ('-c', '--command', '-m') for item in arguments), 'OPERATION_NO_SHELL')
         require('--plan' in arguments and '--plan-sha256' in arguments and
@@ -122,12 +125,117 @@ def validate_step(step, plan):
     require(step['source_sha256'] in step['files'].values(), 'OPERATION_EXECUTABLE_SOURCE_PIN')
 
 
+def operational_file(stack, spelling, checksum):
+    path = absolute(spelling)
+    require(sha256(checksum), 'OPERATION_FILE_PIN')
+    if checksum != EMPTY_SHA256:
+        return pinned(stack, str(path), checksum, 64 * 1024 * 1024)
+    descriptor = os.open(path, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK)
+    stack.callback(os.close, descriptor)
+    before = os.fstat(descriptor)
+    require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1 and before.st_uid == 0 and
+            not before.st_mode & 0o7022 and before.st_size == 0, 'OPERATION_EMPTY_FILE_BINDING')
+    require(os.read(descriptor, 1) == b'' and
+            pinned_identity(os.fstat(descriptor)) == pinned_identity(before) and
+            pinned_identity(path.stat(follow_symlinks=False)) == pinned_identity(before),
+            'OPERATION_EMPTY_FILE_CHANGED')
+    snapshot = os.memfd_create('fc-operation-empty-input', os.MFD_CLOEXEC | os.MFD_ALLOW_SEALING)
+    stack.callback(os.close, snapshot)
+    fcntl.fcntl(snapshot, fcntl.F_ADD_SEALS,
+                fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_SEAL)
+    return snapshot, b''
+
+
+def preflight_files(plan, budget):
+    steps = list(plan['steps'].values())
+    if 'admission' in plan:
+        steps.extend(plan['admission'][name] for name in ('runtime', 'activate', 'live_fences'))
+    files = {}
+    for step in steps:
+        budget.remaining()
+        validate_step(step, plan)
+        for path, checksum in step['files'].items():
+            require(path not in files or files[path] == checksum, 'OPERATION_CONFLICTING_FILE_PINS')
+            files[path] = checksum
+    for path, checksum in files.items():
+        budget.remaining()
+        with ExitStack() as stack:
+            operational_file(stack, path, checksum)
+        budget.remaining()
+
+
+def failure_stream(source, destination, budget):
+    budget.remaining()
+    observed_size = os.fstat(source.fileno()).st_size
+    raw = os.pread(source.fileno(), min(observed_size, COMPONENT_OUTPUT_LIMIT), 0)
+    descriptor = os.open(destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(descriptor, 'wb') as stream:
+        stream.write(raw)
+        stream.flush()
+        os.fsync(stream.fileno())
+    sync_directory(destination.parent)
+    budget.remaining()
+    return dict(path=str(destination), sha256=digest(raw), retained_bytes=len(raw),
+                observed_bytes=observed_size, truncated=observed_size > len(raw))
+
+
+def component_failure(step, arguments, plan, budget, process, output, errors, failure):
+    budget.remaining()
+    candidates = [(name, item) for name, item in plan['steps'].items()]
+    if 'admission' in plan:
+        candidates.extend((name, plan['admission'][name]) for name in ('runtime', 'activate'))
+    names = [name for name, candidate in candidates if candidate is step]
+    require(len(names) == 1, 'OPERATION_FAILURE_STEP_BINDING')
+    name = names[0]
+    root = private_directory(plan['state_root'])
+    intent = root / (('admission' if name == 'activate' else name) + '-intent.json')
+    intent_raw = read(intent)
+    intent_value = json.loads(intent_raw)
+    shared_binding(intent_value, plan)
+    require(intent_value.get('plan_sha256') == plan['_plan_sha256'], 'OPERATION_FAILURE_INTENT_PIN')
+    if name in plan['steps']:
+        require(intent_value.get('schema') == 'fc-mesh-transfer-stage-v1' and
+                intent_value.get('stage') == name and intent_value.get('result') == 'INTENT',
+                'OPERATION_FAILURE_INTENT')
+    else:
+        require(intent_value.get('schema') == 'fc-mesh-successor-admission-v1' and
+                intent_value.get('result') == ('ADMISSION_INTENT' if name == 'activate' else 'RUNTIME_INTENT'),
+                'OPERATION_FAILURE_INTENT')
+    parent = root / 'component-failures'
+    if not parent.exists():
+        budget.remaining()
+        parent.mkdir(mode=0o700)
+        sync_directory(root)
+    private_directory(parent)
+    destination = parent / name
+    budget.remaining()
+    destination.mkdir(mode=0o700)
+    sync_directory(parent)
+    private_directory(destination)
+    streams = {label: failure_stream(stream, destination / (label + '.bin'), budget)
+               for label, stream in (('stdout', output), ('stderr', errors))}
+    receipt = destination / 'failure.json'
+    budget.remaining()
+    save(receipt, dict(schema='fc-mesh-component-failure-v1', result='DIAGNOSTIC_ONLY',
+        operation=plan['operation'], manifest_sha256=plan['manifest_sha256'],
+        expires_at=plan['expires_at'], plan_sha256=plan['_plan_sha256'], step=name, action='run',
+        source_sha256=plan['source_sha256'], component_source_sha256=step['source_sha256'],
+        component_plan=step['plan'], files=step['files'], argv=arguments,
+        intent=dict(path=str(intent), sha256=digest(intent_raw)), pid=process.pid, returncode=process.returncode,
+        observed_at=time.time(), error_type=type(failure).__name__, error=str(failure)[:512],
+        streams=streams, replay_permitted=False, activation_permitted=False,
+        authoritative_effect_absence_proven=False))
+    budget.remaining()
+    return receipt
+
+
 def component(step, action, plan, budget, *, admission=None):
     validate_step(step, plan)
     budget.remaining()
     with ExitStack() as stack:
         for path, checksum in step['files'].items():
-            pinned(stack, str(absolute(path)), checksum, 64 * 1024 * 1024)
+            operational_file(stack, path, checksum)
+            budget.remaining()
         arguments = list(step[action])
         if admission is not None:
             require(action == 'run' and 'activate' in arguments and '--admission' not in arguments and
@@ -138,22 +246,32 @@ def component(step, action, plan, budget, *, admission=None):
                                        stderr=errors, close_fds=True, start_new_session=True,
                                        env={'PATH': '/usr/bin:/bin', 'LANG': 'C.UTF-8', 'PYTHONDONTWRITEBYTECODE': '1'})
             try:
-                process.wait(timeout=budget.remaining())
-            except BaseException:
                 try:
-                    os.killpg(process.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
-                process.wait()
+                    process.wait(timeout=budget.remaining())
+                except BaseException:
+                    try:
+                        os.killpg(process.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                    process.wait()
+                    raise
+                budget.remaining()
+                require(process.returncode == 0, 'OPERATION_COMPONENT_REFUSED')
+                require(output.tell() <= COMPONENT_OUTPUT_LIMIT, 'OPERATION_COMPONENT_OUTPUT_LIMIT')
+                output.seek(0)
+                value = json.load(output)
+                shared_binding(value, plan)
+                require(value.get('source_sha256') == step['source_sha256'] and
+                        isinstance(value.get('result'), str), 'OPERATION_COMPONENT_RECEIPT')
+            except BaseException as failure:
+                if action == 'run':
+                    try:
+                        receipt = component_failure(step, arguments, plan, budget, process, output, errors, failure)
+                    except Exception as diagnostic_failure:
+                        failure.add_note('OPERATION_FAILURE_EVIDENCE_INCOMPLETE: ' + str(diagnostic_failure))
+                    else:
+                        failure.add_note('OPERATION_FAILURE_EVIDENCE: ' + str(receipt))
                 raise
-            budget.remaining()
-            require(process.returncode == 0, 'OPERATION_COMPONENT_REFUSED')
-            require(output.tell() <= 2 * 1024 * 1024, 'OPERATION_COMPONENT_OUTPUT_LIMIT')
-            output.seek(0)
-            value = json.load(output)
-    shared_binding(value, plan)
-    require(value.get('source_sha256') == step['source_sha256'] and
-            isinstance(value.get('result'), str), 'OPERATION_COMPONENT_RECEIPT')
     return value
 
 
@@ -286,6 +404,8 @@ def run(plan_path, pin, action='continue', *, history=False):
         from scripts import mesh_successor_admission
         return mesh_successor_admission.run(plan_path, pin, action, history=history)
     budget = Budget(time.time() + 120 if history else plan['expires_at'])
+    if not readonly:
+        preflight_files(plan, budget)
     common = dict(schema='fc-mesh-transfer-operation-status-v1', operation=plan['operation'],
                   manifest_sha256=plan['manifest_sha256'], plan_sha256=pin, expires_at=plan['expires_at'],
                   activation_permitted=False, admission='SEPARATE_EXECUTABLE_REQUIRED',

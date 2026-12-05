@@ -8,6 +8,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import socket
 import sqlite3
 import stat
@@ -403,7 +404,8 @@ def sessions_read():
     return found if set(found) == {*native.NODES, 'chat'} else None
 
 
-def stage_entry(root, role, binding):
+def stage_entry(root, role, binding, operation):
+    assert isinstance(operation, str) and re.fullmatch('[a-z0-9-]{8,100}', operation), 'ENTRY_OPERATION_REQUIRED'
     directory = root/('entry-'+role)
     directory.mkdir(mode=0o700)
     gate = initialize(directory/'gate')
@@ -424,7 +426,7 @@ def stage_entry(root, role, binding):
                 entry_path=str(retained), entry_sha256=sha(retained), libraries=[pin(target.parent/'paid-transport.pyz')])
         save(directory/'binding.json', configuration)
         save(directory/'policy.json', dict(schema=1, generation='fixture-legacy', capture_gate=str(gate.directory)))
-        plan = dict(schema='fc-mesh-mailbox-entrypoint-v1' if mailbox else 1, operation='fixture-staging',
+        plan = dict(schema='fc-mesh-mailbox-entrypoint-v1' if mailbox else 1, operation=operation,
             participant='NL1' if mailbox else role, entrypoint=str(target), native=pin(retained),
             launcher=pin(launcher), binding=pin(directory/'binding.json'), policy=pin(directory/'policy.json'),
             python=pin(PYTHON))
@@ -435,7 +437,8 @@ def stage_entry(root, role, binding):
     return dict(path=str(directory/'plan.json'), sha256=expected)
 
 
-def prepare(root, runtime_source=None):
+def prepare(root, runtime_source=None, *, operation):
+    assert isinstance(operation, str) and re.fullmatch('[a-z0-9-]{8,100}', operation), 'PREPARE_OPERATION_REQUIRED'
     root = guarded(root)
     assert not root.exists(), 'FIXTURE_PREPARE_IS_CREATE_ONLY_RETAIN_PARTIAL_STATE'
     root.mkdir(mode=0o700)
@@ -443,7 +446,7 @@ def prepare(root, runtime_source=None):
     save(root/'ssh-clock-anchor.json', ssh.clock_sample(http.Budget(time.time()+15)))
     legacy = stage_held(root)
     sessions = wait(sessions_read)
-    result = dict(schema='fc-mesh-native-retirement-staged-v1', root=str(root), source_sha256=sha(__file__),
+    result = dict(schema='fc-mesh-native-retirement-staged-v1', operation=operation, root=str(root), source_sha256=sha(__file__),
         namespaces=observations, legacy=legacy, sessions=sessions,
         clock_anchor=pin(root/'ssh-clock-anchor.json'),
         http=stage_http(root), extra=stage_extra(runtime_source or ROOT/'RU-runtime', root),
@@ -665,6 +668,7 @@ def stage_chat_sender(root, operation):
     root = guarded(root)
     assert isinstance(operation, str) and 8 <= len(operation) <= 100 and \
         all(character in 'abcdefghijklmnopqrstuvwxyz0123456789-' for character in operation), 'CHAT_OPERATION_REQUIRED'
+    assert read(root/'readiness.json')['operation'] == operation, 'CHAT_PREPARATION_OPERATION'
     assert not any((root/name).exists() for name in ('chat-sender-intent.json', 'chat-sender-staged.json', 'chat-sender-unknown.json', 'build-intent.json')), 'SOURCE_CHAT_ONCE_ONLY_RETAIN_UNKNOWN'
     preflight = held_pam_preflight(root)
     budget = http.Budget(time.time()+20)
@@ -914,6 +918,7 @@ def stage_paid_sender(root, operation, manifest_sha256, expires_at):
     root = guarded(root)
     readiness = read(root/'readiness.json')
     assert readiness['source_sha256'] == sha(__file__), 'PAID_FRESH_PREPARATION_SOURCE'
+    assert readiness['operation'] == operation, 'PAID_PREPARATION_OPERATION'
     assert not any((root/name).exists() for name in ('paid-sender-intent.json', 'paid-sender-staged.json',
         'paid-sender-unknown.json', 'late-inputs.json', 'build-intent.json')), 'PAID_ONCE_ONLY_PREMANUAL_PHASE'
     assert type(expires_at) is int and 0 < expires_at-time.time() <= 600, 'PAID_COMMON_DEADLINE'
@@ -1326,7 +1331,7 @@ def static_plan(root, readiness, operation, manifest, expires):
 def cohort_plan(root, readiness, operation, manifest, expires):
     extra = readiness['extra']
     files = [dict(file_pin(path), kind='python' if path.endswith('.py') else 'config') for path in extra['files']]
-    units = {name: sender.unit_read(name, http.Budget(expires)) for name in sorted(cohort.UNIT_NAMES)}
+    units = {name: cohort.unit_read(name, http.Budget(expires)) for name in sorted(cohort.UNIT_NAMES)}
     runtime = [file_pin(path) for path in extra['runtime']]
     for unit_value in units.values():
         runtime.extend(file_pin(path) for path in [unit_value['FragmentPath'], *unit_value['DropInPaths'].split()])
@@ -1488,6 +1493,7 @@ def build(root, operation, manifest_sha256, expires_at):
     root = guarded(root)
     readiness = read(root/'readiness.json')
     assert readiness['source_sha256'] == sha(__file__)
+    assert readiness['operation'] == operation, 'BUILD_PREPARATION_OPERATION'
     http.Budget(expires_at).remaining()
     assert not (root/'build-intent.json').exists(), 'RETAIN_PARTIAL_BUILD_DO_NOT_RELAUNCH_SENDERS'
     late = validate_late_inputs(root)
@@ -1516,7 +1522,7 @@ def build(root, operation, manifest_sha256, expires_at):
         assert len(selected) == 1, 'LIVE_SOURCE_CHAT_PAM_OMITTED'
         receiver.process_matches(sessions['chat'][selected[0]]['receiver'], observed['receiver'])
         sessions['chat'][selected[0]] = dict(target, enrollment=binding)
-    entries = {role: stage_entry(root, role, readiness['namespaces']['NL1' if role == 'chat' else role])
+    entries = {role: stage_entry(root, role, readiness['namespaces']['NL1' if role == 'chat' else role], operation)
                for role in (*native.NODES, 'chat')}
     components = receiver_plans(root, readiness, entries, sessions, operation, manifest_sha256, expires_at)
     sender_item = dict(kind='sender', root=str(root/'sender'), runtime_contract=pin(ROOT/'sender-runtime-contract.json'))
@@ -1986,6 +1992,7 @@ def test_chat_sequence_readonly_actual_sqlite(tmp_path, monkeypatch):
 def chat_sender_test_inputs(tmp_path, monkeypatch):
     root = tmp_path/'chat-staging'
     root.mkdir()
+    save(root/'readiness.json', dict(operation='fixture-chat'))
     manual = dict(session='manual', receiver=dict(pid=10))
     fresh = dict(session='source', receiver=dict(pid=11))
     lock = dict(owner=manual['receiver'], identity=[1, 2], descriptor='3')
@@ -2051,7 +2058,7 @@ def test_chat_operation_required_before_any_launch(tmp_path, monkeypatch):
     root, states, events, lock = chat_sender_test_inputs(tmp_path, monkeypatch)
     with pytest.raises(AssertionError, match='CHAT_OPERATION_REQUIRED'):
         stage_chat_sender(root, None)
-    assert not events and len(states) == 3 and not list(root.iterdir())
+    assert not events and len(states) == 3 and list(root.iterdir()) == [root/'readiness.json']
 
 
 def test_chat_enrollment_refusal_retains_unknown_never_relaunches(tmp_path, monkeypatch):
@@ -2225,7 +2232,7 @@ def test_chat_preflight_refusal_happens_before_intent_or_source_launch(tmp_path,
     monkeypatch.setitem(globals(), 'held_pam_preflight', refused)
     with pytest.raises(ValueError, match='HELD_SSH_SESSION_HELPER_IDENTITY'):
         stage_chat_sender(root, 'fixture-chat')
-    assert list(root.iterdir()) == [] and events == [] and len(states) == 3
+    assert list(root.iterdir()) == [root/'readiness.json'] and events == [] and len(states) == 3
 
 
 def test_held_pam_preflight_readonly_and_retained_source_binding(tmp_path, monkeypatch):
@@ -2280,9 +2287,10 @@ def test_prepare_pins_clock_epoch_before_any_held_launch(tmp_path, monkeypatch):
     monkeypatch.setitem(globals(), 'wait', lambda operation: {})
     monkeypatch.setitem(globals(), 'stage_http', lambda value: {})
     monkeypatch.setitem(globals(), 'stage_extra', lambda source, value: {})
-    result = prepare(root)
+    result = prepare(root, operation='prepare-clock-test')
     assert events == ['views', 'clock', 'held']
     assert result['clock_anchor'] == pin(root/'ssh-clock-anchor.json')
+    assert result['operation'] == 'prepare-clock-test'
 
 
 def test_prepare_clock_refusal_never_launches_held_processes(tmp_path, monkeypatch):
@@ -2295,8 +2303,66 @@ def test_prepare_clock_refusal_never_launches_held_processes(tmp_path, monkeypat
     monkeypatch.setattr(ssh, 'clock_sample', refused)
     monkeypatch.setitem(globals(), 'stage_held', lambda value: pytest.fail('held launch before valid epoch'))
     with pytest.raises(ValueError, match='AUTHENTICATION_CLOCK_NAMESPACE_MISMATCH'):
-        prepare(root)
+        prepare(root, operation='prepare-clock-test')
     assert list(root.iterdir()) == []
+
+
+def test_prepare_requires_operation_before_any_staging(tmp_path, monkeypatch):
+    import pytest
+    root = tmp_path/'retirement'
+    monkeypatch.setitem(globals(), 'stage_views', lambda: pytest.fail('staged without operation'))
+    for operation in (None, '', 'bad operation', 'short'):
+        with pytest.raises(AssertionError, match='PREPARE_OPERATION_REQUIRED'):
+            prepare(root, operation=operation)
+    assert not root.exists()
+
+
+def test_all_entry_plans_use_exact_common_operation(tmp_path, monkeypatch):
+    from contextlib import nullcontext
+    root = tmp_path/'retirement'
+    root.mkdir()
+    python = tmp_path/'python'
+    native.write(python, b'isolated interpreter binding\n')
+    monkeypatch.setitem(globals(), 'PYTHON', python)
+    monkeypatch.setitem(globals(), 'view', lambda binding: nullcontext())
+    monkeypatch.setitem(globals(), 'package_mailbox', lambda path: native.write(path, b'mailbox launcher\n'))
+    monkeypatch.setitem(globals(), 'package_receiver', lambda path: native.write(path, b'receiver launcher\n'))
+    installed = []
+    def install(path, expected):
+        value = read(path)
+        assert sha(path) == expected and value['operation'] == 'common-entry-operation'
+        installed.append(value)
+    monkeypatch.setattr(mailbox_entrypoint, 'install', install)
+    monkeypatch.setattr(entrypoint, 'install', install)
+    for role in (*native.NODES, 'chat'):
+        directory = tmp_path/role
+        directory.mkdir()
+        monkeypatch.setattr(native, 'CANONICAL', directory)
+        monkeypatch.setattr(capture_mailbox, 'ROOT', directory)
+        target = directory/('accept_membership.py' if role == 'chat' else 'awg-gateway.py')
+        native.write(target, b'isolated original\n')
+        native.write(directory/'paid-transport.pyz', b'isolated paid\n')
+        binding = stage_entry(root, role, {}, 'common-entry-operation')
+        assert binding == pin(root/('entry-'+role)/'plan.json')
+    assert [value['participant'] for value in installed] == [*native.NODES, 'NL1']
+
+
+def test_wrong_operation_refuses_chat_paid_and_build_before_side_effects(tmp_path, monkeypatch):
+    import pytest
+    root = tmp_path/'retirement'
+    root.mkdir()
+    save(root/'readiness.json', dict(operation='original-operation', source_sha256=sha(__file__)))
+    monkeypatch.setitem(globals(), 'guarded', lambda path: path)
+    monkeypatch.setitem(globals(), 'held_pam_preflight', lambda *args: pytest.fail('chat preflight on foreign operation'))
+    monkeypatch.setitem(globals(), 'paid_chat_guard', lambda *args: pytest.fail('paid on foreign operation'))
+    monkeypatch.setitem(globals(), 'validate_late_inputs', lambda *args: pytest.fail('build on foreign operation'))
+    with pytest.raises(AssertionError, match='CHAT_PREPARATION_OPERATION'):
+        stage_chat_sender(root, 'different-operation')
+    with pytest.raises(AssertionError, match='PAID_PREPARATION_OPERATION'):
+        stage_paid_sender(root, 'different-operation', 'a'*64, int(time.time())+60)
+    with pytest.raises(AssertionError, match='BUILD_PREPARATION_OPERATION'):
+        build(root, 'different-operation', 'a'*64, int(time.time())+60)
+    assert list(root.iterdir()) == [root/'readiness.json']
 
 
 def paid_sender_test_inputs(tmp_path, monkeypatch):
@@ -2304,7 +2370,7 @@ def paid_sender_test_inputs(tmp_path, monkeypatch):
     root = tmp_path/'retirement'
     root.mkdir()
     expires = int(time.time())+120
-    save(root/'readiness.json', dict(source_sha256=sha(__file__)))
+    save(root/'readiness.json', dict(operation='paid-ordering-test', source_sha256=sha(__file__)))
     events = []
     before = dict(unit=dict(InvocationID='old', ActiveState='inactive', MainPID='0'),
         group=dict(populated=False, processes=[]), runtime={'installed': 'pinned'},
@@ -2585,7 +2651,7 @@ def main():
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     if args.action == 'prepare':
-        result = prepare(args.root, args.runtime_source)
+        result = prepare(args.root, args.runtime_source, operation=args.operation)
     elif args.action == 'preflight-pam':
         assert (args.stage_source is None) == (args.stage_source_sha256 is None)
         selected = dict(path=str(args.stage_source), sha256=args.stage_source_sha256) if args.stage_source else None

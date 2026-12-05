@@ -279,6 +279,8 @@ def run(plan_path, pin, action, *, history=False):
     require(not history or readonly, 'HISTORY_CANNOT_AUTHORIZE_EFFECTS')
     plan = load_plan(plan_path, pin, history=history)
     budget = Budget(time.time() + 120 if history else plan['expires_at'])
+    if not readonly:
+        operation.preflight_files(plan, budget)
     config = plan['admission']
     common = dict(operation=plan['operation'], manifest_sha256=plan['manifest_sha256'], plan_sha256=pin,
                   expires_at=plan['expires_at'], mode='HISTORICAL_READ_ONLY' if history else

@@ -21,6 +21,15 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+5December18:25UTC — continue the SAME full-operation acceptance on the freshly prepared1825
+stand after the typed operation/source-graph and component-input preflights. Do not replay1757's
+partial fences or1806's source-ownership refusal. All actual late effects, full proofs, capture,
+delivered verify, inactive apply, separate admission, successor cycles and controller recovery
+remain required.284/92 component checks and earlier CI are not this gate. Preserve1820's exact
+pre-dispatch NameError and UNKNOWN; the corrected executor must run only under a new source-bound operation. Production normal API,
+exact RU-origin client compatibility and current operational bindings remain mandatory before
+CLOSE. The19:00UTC OWNER ending is unchanged; the23:00 proposal is unapproved, not authority.
+
 5December17:57UTC — continue the SAME full-operation gate after1732's pre-dispatch refusal.
 Support exactly pinned empty runtime inputs in the component boundary without relaxing the generic
 capture reader, and validate every component input before writing the shared intent. Preserve1732's

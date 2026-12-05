@@ -43,6 +43,10 @@ def admission_plan(composed, monkeypatch):
     activate['run'][-1], activate['status'][-1] = 'activate', 'status'
     activate['success_result'] = 'ACTIVATION_DISPATCHED'
     live = step_fixture(root, plan, 'live', actor)
+    live_input = root / 'live-only-input'
+    live_input.write_bytes(b'only required for fresh live-fence observation')
+    live_input.chmod(0o600)
+    live['files'][str(live_input)] = operation.digest(live_input.read_bytes())
     live['success_result'] = 'LIVE_FENCES_OBSERVED'
     plan['admission'] = dict(source_sha256=operation.digest(Path(admission.__file__).read_bytes()),
                              authority_root=str(authority), runtime=runtime, activate=activate, live_fences=live)
@@ -305,6 +309,28 @@ def test_expiry_only_allows_byte_preserving_historical_status(admission_plan, mo
         admission.run(path, pin, 'admit', history=True)
 
 
+@pytest.mark.parametrize('defect', ['missing', 'changed'])
+@pytest.mark.parametrize('admitted', [False, True])
+def test_historical_status_does_not_preflight_unexecuted_live_fence_inputs(admission_plan, monkeypatch, defect, admitted):
+    plan, path, pin, calls = admission_plan
+    if admitted:
+        admission.run(path, pin, 'admit')
+    future = path.parent / 'live-only-input'
+    if defect == 'missing':
+        future.unlink()
+    else:
+        future.write_bytes(b'changed after retained snapshot')
+    before = {str(item): item.read_bytes() for item in path.parent.rglob('*') if item.is_file()}
+    calls.clear()
+    monkeypatch.setattr(time, 'time', lambda: plan['expires_at'] + 10)
+    monkeypatch.setattr(operation, 'preflight_files', lambda *args: pytest.fail('readonly whole-plan preflight'))
+    result = admission.run(path, pin, 'status', history=True)
+    assert result['result'] == ('FIRST_EFFECT_NOT_ATTEMPTED' if admitted else 'ADMISSION_NOT_STARTED')
+    assert result['mode'] == 'HISTORICAL_READ_ONLY'
+    assert calls == ([('status', 'status')] if admitted else [])
+    assert before == {str(item): item.read_bytes() for item in path.parent.rglob('*') if item.is_file()}
+
+
 def test_pre_admission_tampered_target_refuses(admission_plan):
     plan, path, pin, calls = admission_plan
     loaded = operation.load_plan(path, pin)
@@ -421,3 +447,16 @@ def test_last_read_crossing_deadline_retains_terminal_without_success(admission_
     assert admission.run(path, pin, 'status', history=True)['result'] == 'FIRST_EFFECT_NOT_ATTEMPTED'
     assert terminal.read_bytes() == retained
     assert calls.count(('activate', 'run')) == 1
+
+
+def test_admission_preflight_refuses_changed_inputs_before_shared_intents(admission_plan):
+    plan, path, pin, calls = admission_plan
+    root = Path(plan['state_root'])
+    before = {item.name: item.read_bytes() for item in root.iterdir()}
+    actor = path.parent / 'actor.py'
+    actor.write_bytes(actor.read_bytes() + b'\nchanged = True\n')
+    with pytest.raises(ValueError, match='CAPTURE_BINDING_REFUSED'):
+        admission.run(path, pin, 'admit')
+    assert {item.name: item.read_bytes() for item in root.iterdir()} == before
+    assert list(Path(plan['admission']['authority_root']).iterdir()) == []
+    assert calls == []

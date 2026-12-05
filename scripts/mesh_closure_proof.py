@@ -28,6 +28,8 @@ from control.capture_receiver import close_admission
 from scripts import mesh_cohort_retirement as cohort
 from scripts import mesh_receiver_jobs as job_witness
 from scripts import mesh_receiver_retirement as receiver
+from scripts import mesh_receiver_entrypoint as receiver_entrypoint
+from scripts import mesh_mailbox_entrypoint as mailbox_entrypoint
 from scripts import mesh_sender_retirement as sender
 from scripts import mesh_ssh_retirement as ssh
 from scripts import mesh_static_close as static
@@ -677,6 +679,115 @@ def admission_fence(plan, item):
                            plan['operation'], plan['manifest_sha256'])
 
 
+def entry_plan_preflight(plan, kind, budget):
+    binding = plan['entrypoint_plan']
+    require(set(binding) == {'path', 'sha256'}, 'CLOSURE_ENTRY_PLAN_FIELDS')
+    raw = read(binding['path'])
+    require(digest(raw) == binding['sha256'], 'CLOSURE_ENTRY_PLAN_PIN')
+    entry = json.loads(raw)
+    require(entry['operation'] == plan['operation'] and entry['participant'] == plan['participant'],
+            'CLOSURE_ENTRY_OPERATION_PARTICIPANT')
+    if kind == 'mailbox':
+        mailbox_entrypoint.validate(entry)
+        rendered = mailbox_entrypoint.render(entry)
+    else:
+        require(set(entry) == {'schema', 'operation', 'participant', 'entrypoint', 'native', 'paid',
+                'launcher', 'binding', 'policy', 'python'} and entry['schema'] == 1,
+                'CLOSURE_RECEIVER_ENTRY_FIELDS')
+        require((entry['native']['sha256'], entry['paid']['sha256']) == whole.RECEIVERS[plan['participant']],
+                'CLOSURE_INSTALLED_RECEIVER_PINS')
+        paths = []
+        for role in ('native', 'paid', 'launcher', 'binding', 'policy', 'python'):
+            item = entry[role]
+            require(set(item) == {'path', 'sha256'}, 'CLOSURE_ENTRY_ROLE_FIELDS')
+            paths.append(item['path'])
+            with ExitStack() as stack:
+                receiver.pinned(stack, item['path'], item['sha256'], 32 * 1024 * 1024)
+            budget.remaining()
+        require(len(paths) == len(set(paths)) and entry['entrypoint'] not in paths, 'CLOSURE_ENTRY_OVERLAP')
+        native_binding = json.loads(read(entry['binding']['path']))
+        policy = json.loads(read(entry['policy']['path']))
+        require(set(native_binding) == {'schema', 'kind', 'capture_gate', 'entry_path', 'entry_sha256',
+                'libraries'} and native_binding['schema'] == 1 and native_binding['kind'] == 'awg-register' and
+                native_binding['entry_path'] == entry['native']['path'] and
+                native_binding['entry_sha256'] == entry['native']['sha256'] and
+                native_binding['libraries'] == [entry['paid']], 'CLOSURE_ENTRY_NATIVE_BINDING')
+        require(set(policy) == {'schema', 'generation', 'capture_gate'} and policy['schema'] == 1 and
+                re.fullmatch('[a-zA-Z0-9_-]{1,80}', policy['generation']) and
+                policy['capture_gate'] == native_binding['capture_gate'], 'CLOSURE_ENTRY_POLICY_BINDING')
+        rendered = receiver_entrypoint.render(entry)
+    require(read(entry['entrypoint']) == rendered, 'CLOSURE_ENTRY_WRAPPER_CHANGED')
+    budget.remaining()
+    return binding
+
+
+def sequence_child_preflight(plan, config, item, budget):
+    root = Path(item['root'])
+    cohort.secure_directory(root if root.exists() else root.parent)
+    path = Path(item.get('plan_path', root/'plan.json'))
+    raw = read(path)
+    require(digest(raw) == item['plan_sha256'], 'CLOSURE_SEQUENCE_PLAN_PIN')
+    child = json.loads(raw)
+    kind = item['kind']
+    if kind == 'http':
+        binding = config['live']['http']
+        require(binding['root'] == str(root) and binding['plan_sha256'] == item['plan_sha256'] and
+                binding['retirement_sha256'] == digest(read(http.__file__)), 'CLOSURE_HTTP_SOURCE_BINDING')
+        require(set(child) == {'schema', 'unit', 'archive', 'archive_sha256', 'before', 'files',
+                'argv_sha256', 'gate', 'boot', 'process_start', 'activation_permitted'} and
+                child['schema'] == 1 and child['activation_permitted'] is False and
+                child['archive_sha256'] == http.ARCHIVE_SHA256, 'CLOSURE_HTTP_PLAN_SCOPE')
+    else:
+        shared(plan, child.get('intent', child))
+        if kind == 'proof':
+            child, child_config, unused = config_read(root, item['plan_sha256'], plan_path=path)
+            role = child_config['role']
+            live = config['live'][role]
+            require(live['root'] == str(root) and live['plan_sha256'] == item['plan_sha256'] and
+                    live.get('namespace') == item.get('namespace'), 'CLOSURE_PROOF_SEQUENCE_BINDING')
+            for component in child_config['components']:
+                require(any(all(candidate.get(key) == component.get(key) for key in
+                    ('kind', 'root', 'plan_sha256', 'plan_path', 'runtime_contract')) and
+                    candidate.get('namespace') == item.get('namespace') for candidate in config['sequence']),
+                    'CLOSURE_PROOF_COMPONENT_NOT_IN_SEQUENCE')
+                value = component_plan(plan, component)
+                intent = value.get('intent', value)
+                owner = intent['steps']['cohort']['participant'] if component['kind'] == 'cohort' else intent['participant']
+                require(owner == participant(role), 'CLOSURE_PROOF_COMPONENT_PARTICIPANT')
+        elif kind == 'cohort':
+            child, child_config, unused = cohort.load(root, item['plan_sha256'], plan_path=path)
+            cohort.validate(child_config)
+        elif kind == 'sender':
+            require(path == root/'plan.json', 'CLOSURE_SENDER_PLAN_PATH')
+            child, unused = sender.load(root, item['plan_sha256'])
+        elif kind == 'static':
+            child = static.load_plan(path, item['plan_sha256'])
+            live = config['live']['http']
+            require(child['http_retirement'] == dict(root=live['root'], plan_sha256=live['plan_sha256'],
+                    source_sha256=live['retirement_sha256']), 'CLOSURE_STATIC_HTTP_BINDING')
+        else:
+            require(kind in ('receiver', 'ssh', 'mailbox'), 'CLOSURE_COMPONENT_KIND')
+            child = (receiver if kind == 'receiver' else ssh).load_plan(path, item['plan_sha256'])
+            require(kind == 'receiver' or (child['schema'] == ssh.MAILBOX_SCHEMA) == (kind == 'mailbox'),
+                    'CLOSURE_SSH_SCHEMA_KIND')
+            entry_plan_preflight(child, kind, budget)
+    budget.remaining()
+    return child
+
+
+def source_graph_preflight(plan, config, budget):
+    checked = set()
+    for item in config['sequence']:
+        budget.remaining()
+        identity = digest(cohort.canonical({key: value for key, value in item.items() if key != 'action'}))
+        if identity in checked:
+            continue
+        with entered(item.get('namespace'), budget), component_runtime(item):
+            sequence_child_preflight(plan, config, item, budget)
+        checked.add(identity)
+    budget.remaining()
+
+
 def live_status(root, plan_sha256, *, plan_path=None):
     root = Path(root)
     plan, config, budget = config_read(root, plan_sha256, plan_path=plan_path, step='finalize')
@@ -713,9 +824,7 @@ def live_status(root, plan_sha256, *, plan_path=None):
                           participants=plan['participants'], observed_at=time.time())
 
 
-def run(root, plan_sha256, *, plan_path=None):
-    root = Path(root)
-    plan, config, budget = config_read(root, plan_sha256, plan_path=plan_path, step='finalize')
+def sequence_preflight(plan, config, budget):
     sequence = config['sequence']
     require(0 < len(sequence) <= 64, 'CLOSURE_SEQUENCE_LIMIT')
     allowed = {'cohort': {'prepare', 'fence', 'settle'}, 'sender': {'fence', 'settle'},
@@ -734,6 +843,21 @@ def run(root, plan_sha256, *, plan_path=None):
         elif item['action'] not in ('prepare',):
             require(prepared_roles == set(REQUIRED), 'ALL_FIVE_WITNESS_PREPARATIONS_REQUIRED')
             mutation_started = True
+    source_graph_preflight(plan, config, budget)
+
+
+def preflight(root, plan_sha256, *, plan_path=None):
+    plan, config, budget = config_read(Path(root), plan_sha256, plan_path=plan_path, step='finalize')
+    sequence_preflight(plan, config, budget)
+    budget.remaining()
+    return cohort.binding(plan, plan_sha256, 'CLOSURE_SOURCE_GRAPH_VERIFIED_NOT_CLOSED')
+
+
+def run(root, plan_sha256, *, plan_path=None):
+    root = Path(root)
+    plan, config, budget = config_read(root, plan_sha256, plan_path=plan_path, step='finalize')
+    sequence_preflight(plan, config, budget)
+    sequence = config['sequence']
     with cohort.controller(root, plan_sha256):
         for index, item in enumerate(sequence):
             prefix = root/('step-'+str(index).zfill(2))
@@ -799,7 +923,7 @@ def run(root, plan_sha256, *, plan_path=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('prepare', 'attest', 'observe', 'finalize', 'status', 'live-status', 'run'))
+    parser.add_argument('action', choices=('prepare', 'attest', 'observe', 'finalize', 'status', 'live-status', 'preflight', 'run'))
     parser.add_argument('--root', type=Path, required=True)
     parser.add_argument('--plan', type=Path)
     parser.add_argument('--plan-sha256', required=True)

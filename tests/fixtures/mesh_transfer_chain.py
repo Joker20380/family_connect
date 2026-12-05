@@ -1608,7 +1608,7 @@ def build(root, operation_id, engine_reference, *, resume=False, config_resume=N
         os.chown(historical, 994, 982)
         with historical.open('rb') as stream:
             os.fsync(stream.fileno())
-        readiness = retirement.prepare(retirement_root, root / 'inputs/renewal')
+        readiness = retirement.prepare(retirement_root, root / 'inputs/renewal', operation=operation_id)
         require(set(readiness['extra']['files']) == set(expected_extra), 'FIXTURE_CLOSURE_WRITE_SET_CHANGED')
         originals = directory(root / 'old-history/original-configs')
         for spelling in readiness['extra']['files']:
@@ -2011,6 +2011,9 @@ def test_config_resume_branch_has_no_preparation_replay():
     assert "'late-baseline'" not in ast.unparse(phase.body)
     assert 'config_resume_chat(' in ast.unparse(phase.body)
     assert 'retirement.prepare(' in ast.unparse(phase.orelse)
+    preparation = next(node for node in ast.walk(phase) if isinstance(node, ast.Call) and
+                       ast.unparse(node.func) == 'retirement.prepare')
+    assert {keyword.arg: ast.unparse(keyword.value) for keyword in preparation.keywords} == {'operation': 'operation_id'}
     assert 'retirement.stage_chat_sender(' in ast.unparse(phase.orelse)
     assert 'mode=0o755' not in ast.unparse(function)
     assert ast.unparse(function).count('config_resume_inventory(') == 2

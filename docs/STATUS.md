@@ -1,5 +1,21 @@
 # Текущее состояние / Current state
 
+5December18:21UTC — checkpointdf61682d is pushed and remote-SHA verified; all three2742450c
+workflows finish SUCCESS without cancellation. The1757 full-operation attempt really fences the
+finite cohort, installed senders, HTTP/static15 and receiver/mailbox admissions, but stops before
+drain completion: the mailbox entry plan still carried fixture-staging instead of the common
+operation. No full closure/capture/apply/admission is claimed; the stopped stand and all fences,
+receipts and expired requests remain retained. Explicit common-operation propagation and a typed
+read-only graph preflight now pass284 focused root checks, including positive executor dispatch.
+The1820 attempt exposed a missing local sequence binding after the preflight refactor; its exact
+child diagnostics and UNKNOWN are retained, and the next source fixes that boundary. Bounded operational empty-file pins,
+private child-failure diagnostics and historical read-only recovery pass92 root checks. These are
+component gates, not the requested full rehearsal. The1806 attempt separately refuses a local
+source-copy ownership mistake before chat dispatch; it is retained/stopped, not replayed. A fresh
+root-owned1825 stand is preparing the same complete operation. Production remains unchanged and
+RU-authoritative (fresh18:25 real renewal27515, credentials21:27:51UTC). OWNER still ends
+19:00UTC; the separately proposed23:00 window has no approval and has not been installed.
+
 5December17:57UTC — actual1732 operation `isolated-native-transfer-20261205-1753` now passes
 live SSH/PAM enrollment, installed sender completion, full plan construction, inactive runtime
 staging and the real PID1 namespace probe. It stops before closure dispatch: the common pin reader

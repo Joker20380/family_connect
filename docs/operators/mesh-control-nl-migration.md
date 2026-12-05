@@ -2,20 +2,35 @@
 
 ## Current procedure — 5 December, full composition not yet admitted
 
-Current readback15:32UTC: actual operation `scheduled-1796481743-8d184ef3eda3def7` is
-COMMITTED with verified CLEANED archives and no owner on RU/NL1/NL2; floor27514 and leaf/CRL
-through18:44:22UTC. This is OWNER-assisted. OWNER invocation349b87bc4b384cd48ce686bf9f5f27a4,
-PID828460, NRestarts12, uses bounded `Restart=on-failure`; preserve stable consumer sockets.
+Current readback17:44:53UTC: actual operation `scheduled-1796491640-0833ea8d6ac2848d` is
+COMMITTED with verified CLEANED archives and no owner on RU/NL1/NL2; floor27515 and leaf/CRL
+through21:27:51UTC. This is OWNER-assisted. OWNER readback17:37 has invocation
+732b115d0ffc48babff9937b186321cd, PID859788, NRestarts29 and bounded `Restart=on-failure`;
+preserve stable consumer sockets. Re-read all of these observations before a modifying step.
 Fresh window-unit reads preserve18:59:30 dispatch,18:59:59 forwarding and19:00UTC cleanup/CPU10→5%.
 Neither this source checkpoint nor the elapsed fixture preparation extends that authority.
 The finite cohort/proof producer, composer, separate admission, disjoint successor receivers and
 mapped runtime now exist as source components. Their common native operation is still unqualified;
 do not infer CLOSED from the earlier partial results or freeze production yet.
-NL1 readback15:40UTC confirms actual `fc-load`993:980, active TLS maintenance and its certificate
+NL1 readback17:17UTC confirms actual `fc-load`993:980, active TLS maintenance and its certificate
 through10December05:35:56UTC, but no normal API unit or8443 listener. Before CLOSE, use the staged
 read-only namespace probe to verify the canonical interpreter/venv/import origins under the private
 app mount, then preserve whole SQLite-directory/WAL semantics in the mapped application.
 See [current composition evidence and remaining gate](../releases/2026-12-05-mesh-full-composition.md).
+
+At17:59UTC a separate continuity window **through2026-12-05T23:00:00Z** (00:00Brussels6December)
+is proposed to OWNER, **not approved or installed**. The proposal keeps the same finite NL1/NL2
+routes, strict host/key pins, stable consumer sockets and transport-only bounded reconnect;
+no application replay, arbitrary SSH route or authority migration is added. Its proposed stop
+boundaries are22:59:30 dispatch,22:59:59 forwarding and23:00 grants/cleanup/CPU10%→5%.
+Before any installation, require that separate decision, a fresh actual operation/owner/consumer
+readback, reconciliation rather than replay of unfinished work, and a new immutable package/receipt
+with the exact future expiry and operation-owned cleanup. Independently verify the installed route,
+grant and consumer pins plus all stop timers. Without that decision and verified installation,
+the existing19:00UTC end and cleanup stay authoritative. Do not edit an old plan's expiry.
+
+Historical15:32 readback: scheduled-1796481743-8d184ef3eda3def7 was COMMITTED/CLEANED/unowned,
+floor27514, credentials through18:44:22; OWNER349b87bc/PID828460/NRestarts12. Superseded, not replayed.
 
 Historical12:48 baseline (superseded by the readback above):
 

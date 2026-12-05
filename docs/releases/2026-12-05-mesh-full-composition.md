@@ -1,5 +1,55 @@
 # MESH RU → NL1: executable composition checkpoint, 5 December 2026
 
+## 18:21 common-operation preflight and retained partial closure
+
+Checkpoint `df61682d11cecc81cd4c72457e8f54b9217e103f` is pushed and remote-verified. All three
+2742450c attempt1 workflows now finish SUCCESS: Linux47549157003, phase047549156936 and
+wire47549157100. Original f157 failures remain unchanged; new changed-source gates are separate.
+
+Operation `isolated-native-transfer-20261205-1802`, top plan
+`92398866110f4cb732fff8e28f018ebba047e229d68f795e7670ada9555c87b6`, passes actual namespace and
+load preflights and executes closure sequence steps00–19: witnesses, permanent finite-cohort and
+sender fences, HTTP retirement, static15 replacement and register/mailbox admission closure.
+The next mailbox/PAM prepare refuses `MAILBOX_OPERATION_BINDING`: its entry plan names
+`fixture-staging`, not the common operation. A bounded read-only bind diagnostic confirms this;
+the failed step is not replayed. No held valid request is released, no full closure is formed,
+and capture/apply/admission do not occur. The stopped1757 stand retains its partial fences,
+UNKNOWN, original receipts and expired requests.
+
+The new preparation explicitly propagates the common operation into every entry plan. The
+closure executor's `preflight` CLI validates all typed child plans, exact source/runtime/native
+wrapper pins and operation/participant bindings before its first intent or fence. `run` performs
+the same check. Local cohort unit observations retain exact D-Bus ExecStart/ExecStartPre arguments
+but exclude execution timestamps; timer MainPID absence is allowed only with inactivity, no job
+and an empty cgroup. Service and generic process/authentication guards stay strict. The initial281
+checks do not expose a missing local sequence binding in `run` after preflight extraction. The1820
+native attempt records that exact NameError before sequence dispatch; its UNKNOWN is not replayed.
+A narrow local binding correction and three positive executor-dispatch regressions bring the
+selection to284 root PASS in6.42s across closure, fixture, SSH, cohort and sender tests.
+
+The composer allows only exactly pinned empty operational inputs, never empty executable/source
+or generic capture files, and checks all component inputs before new mutation intents. Historical
+status does not require missing or changed operational inputs and remains read-only. Failed child
+execution now retains bounded private stdout/stderr and a `DIAGNOSTIC_ONLY` receipt tied to the
+intent, argv, plan, source, PID, return code and original deadline. Truncation/partial evidence are
+explicit; these diagnostics never attest absence of effects or authorize replay.92 root checks
+pass in17.90s, including historical recovery and late diagnostic fsync.
+
+The1806 attempt then catches a separate operator-side package error: six updated candidate source
+files were copied as1000:1000 rather than root-owned. The original guard refuses before chat
+dispatch. No guard or production metadata is changed to hide it; the partial preparation is
+retained/stopped. Both1820 and the next1825 substrate use verified root-owned tar extraction;
+1825 is prepared for the corrected full operation, not a repeat of1820.
+
+Private evidence under `mesh-composition-20261205-1334`: `native-1757-mailbox-refusal/`,
+`A-cohort-preflight-20261205T180127Z.log`, `A-operation-preflight-20261205T181405Z.log`,
+`B-diagnostics-history-root-1812.log`, `native-1806-source-owner-refusal/`,
+`native-1820-sequence-name-refusal/`, `A-run-dispatch-20261205T182514Z.log` and the1825 bootstrap
+logs. Fresh18:25 readback confirms the same real COMMITTED/CLEANED/unowned operation, floor27515
+and21:27:51UTC credentials. Full-chain and all production acceptance remain open. No production service/policy changes
+or OWNER extension occur; the23:00UTC continuity proposal requires a separate answer and is not
+installed. Existing19:00UTC cleanup remains mandatory.
+
 ## 17:57 live enrollment, target namespace and retained pre-dispatch refusal
 
 Checkpoint `2742450c17359795978674d43aa592a6818da125` is pushed and remote-verified. Its

@@ -25,7 +25,7 @@ if __package__ in (None, ''):
 from control.capture_renewal import RenewalState, unique
 from scripts.mesh_http_retirement import Budget, command, digest, read, require, save, sync_directory
 from scripts.mesh_receiver_retirement import process_read, process_matches
-from scripts.mesh_sender_retirement import runtime_file_read, unit_read, profile
+from scripts.mesh_sender_retirement import runtime_file_read, unit_read as sender_unit_read, profile
 from scripts.mesh_static_close import store_bytes
 
 MACHINE = Path('/etc/machine-id')
@@ -41,6 +41,27 @@ UNIT_NAMES = {'family-connect-restricted-directory-sync.service',
               'family-connect-credential-renewal.service',
               'family-connect-credential-renewal.timer'}
 FILE_KEYS = {'path', 'sha256', 'uid', 'gid', 'mode'}
+
+
+def unit_read(name, budget):
+    value = sender_unit_read(name, budget)
+    if name.endswith('.service'):
+        object_name = ''.join(character if character.isascii() and character.isalnum() else
+                              '_'+format(ord(character), '02x') for character in name)
+        for field in ('ExecStart', 'ExecStartPre'):
+            raw = json.loads(command('/usr/bin/busctl', '--json=short', 'get-property',
+                'org.freedesktop.systemd1', '/org/freedesktop/systemd1/unit/'+object_name,
+                'org.freedesktop.systemd1.Service', field, budget=budget))
+            require(raw['type'] == 'a(sasbttttuii)' and isinstance(raw['data'], list) and
+                    len(raw['data']) <= 32 and (field != 'ExecStart' or len(raw['data']) == 1) and
+                    all(isinstance(item, list) and len(item) == 10 and
+                        isinstance(item[0], str) and item[0].startswith('/') and
+                        isinstance(item[1], list) and item[1] and
+                        all(isinstance(argument, str) for argument in item[1]) and type(item[2]) is bool
+                        for item in raw['data']), 'COHORT_EXECUTION_PROFILE')
+            value[field] = [item[:3] for item in raw['data']]
+    budget.remaining()
+    return value
 
 
 def canonical(value):
@@ -431,7 +452,8 @@ def observe(root, plan_sha256, *, plan_path=None, history=False):
         history_snapshot = retained_readback(root, config, budget)
         units = fence_read(root, plan, config, budget)
         group = groups(config, budget)
-        remaining = [name for name, current in units.items() if current['MainPID'] != '0' or
+        remaining = [name for name, current in units.items() if
+                     current['MainPID'] not in (('', '0') if name.endswith('.timer') else ('0',)) or
                      current['Job'] or current['ActiveState'] not in ('inactive', 'failed') or
                      group[name]['populated'] or group[name]['processes']]
         for process in config['processes']:

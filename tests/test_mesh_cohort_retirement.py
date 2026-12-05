@@ -56,8 +56,9 @@ def installed(tmp_path, monkeypatch):
         fragment = systemd/name
         write(fragment, b'[Unit]\nDescription=synthetic fixture\n')
         runtime_files.append(file_pin(fragment))
-        values = dict.fromkeys(cohort.unit_read.__globals__['PROPERTIES'], '')
-        values.update(LoadState='loaded', NeedDaemonReload='no', FragmentPath=str(fragment), MainPID='0',
+        values = dict.fromkeys(cohort.sender_unit_read.__globals__['PROPERTIES'], '')
+        values.update(LoadState='loaded', NeedDaemonReload='no', FragmentPath=str(fragment),
+                      MainPID='' if name.endswith('.timer') else '0',
                       ActiveState='active' if name.endswith('.timer') else 'inactive', SubState='waiting',
                       RefuseManualStart='no', Conditions=[], ExecStart=[], ControlGroup='/system.slice/'+name)
         units[name] = values
@@ -245,3 +246,77 @@ def test_machine_boot_pin_refuses_before_mutation(installed, field):
     with pytest.raises(ValueError, match='MACHINE_BOOT'):
         cohort.prepare(installed['root'], pin)
     assert not (installed['root']/'cohort-controller.lock').exists()
+
+
+@pytest.mark.parametrize('identifier', ['', '0'])
+def test_inactive_timer_without_mainpid_is_quiescent(installed, identifier):
+    root, pin = installed['root'], installed['pin']
+    cohort.prepare(root, pin)
+    cohort.fence(root, pin)
+    for name, value in installed['units'].items():
+        if name.endswith('.timer'):
+            value['MainPID'] = identifier
+    result = cohort.settle(root, pin)
+    assert result['result'] == 'COHORT_QUIESCENT' and result['outstanding_workloads'] == []
+
+
+@pytest.mark.parametrize('suffix,changes', [('.timer', {'MainPID': '123'}),
+    ('.timer', {'Job': '123'}), ('.timer', {'ActiveState': 'active'}),
+    ('.service', {'MainPID': ''}), ('.service', {'MainPID': '123'})])
+def test_missing_timer_pid_does_not_hide_other_work(installed, suffix, changes):
+    root, pin = installed['root'], installed['pin']
+    cohort.prepare(root, pin)
+    cohort.fence(root, pin)
+    name = next(name for name in installed['units'] if name.endswith(suffix))
+    installed['units'][name].update(changes)
+    result = cohort.observe(root, pin)
+    assert result['result'] == 'RETIRING' and name in result['outstanding_workloads']
+    assert not (root/'cohort-settled.json').exists()
+
+
+@pytest.mark.parametrize('name', sorted(name for name in cohort.UNIT_NAMES if name.endswith('.service')))
+def test_typed_execution_profile_preserves_argv_across_runtime_completion(monkeypatch, name):
+    import copy
+    original = dict(ExecStart='unprintable lifecycle', ExecStartPre='unprintable lifecycle', Conditions=[])
+    start = ['/usr/bin/python3', ['/usr/bin/python3', '-B', '/installed/source', 'pid=100 ; status=literal'], False]
+    before = ['/usr/bin/test', ['/usr/bin/test', '-r', '/installed/config'], True]
+    records = dict(ExecStart=[start+[0, 0, 0, 0, 0, 0, 0]], ExecStartPre=[before+[0, 0, 0, 0, 0, 0, 0]])
+    monkeypatch.setattr(cohort, 'sender_unit_read', lambda *args: dict(original))
+    calls = []
+    def command(*args, **kwargs):
+        calls.append(args)
+        assert args[0] == '/usr/bin/busctl' and args[-2] == 'org.freedesktop.systemd1.Service'
+        return json.dumps(dict(type='a(sasbttttuii)', data=records[args[-1]]))
+    monkeypatch.setattr(cohort, 'command', command)
+    initial = cohort.unit_read(name, cohort.Budget(time.time()+5))
+    assert initial['ExecStart'] == [start] and initial['ExecStartPre'] == [before]
+    for selected in records.values():
+        selected[0][3:] = [11, 12, 21, 22, 400, 1, 0]
+    original.update(ExecStart='new pid and stop time', ExecStartPre='new pid and stop time')
+    finished = cohort.unit_read(name, cohort.Budget(time.time()+5))
+    assert finished == initial and cohort.profile(finished) == cohort.profile(initial)
+    for field in ('ExecStart', 'ExecStartPre'):
+        for index, replacement in ((0, '/other/executable'), (1, ['/other/argv']), (2, not records[field][0][2])):
+            saved = copy.deepcopy(records[field][0][index])
+            records[field][0][index] = replacement
+            assert cohort.profile(cohort.unit_read(name, cohort.Budget(time.time()+5))) != cohort.profile(initial)
+            records[field][0][index] = saved
+    assert calls[0][-1] == 'ExecStart' and calls[1][-1] == 'ExecStartPre'
+
+
+def test_timer_reader_does_not_invent_service_execution_or_mainpid(monkeypatch):
+    value = dict(MainPID='', ActiveState='inactive', ExecStart='', ExecStartPre='')
+    monkeypatch.setattr(cohort, 'sender_unit_read', lambda *args: dict(value))
+    monkeypatch.setattr(cohort, 'command', lambda *args, **kwargs: pytest.fail('timer service-property lookup'))
+    assert cohort.unit_read('family-connect-credential-renewal.timer', cohort.Budget(time.time()+5)) == value
+
+
+@pytest.mark.parametrize('data', [[], [['/bin/true', ['/bin/true'], False]],
+    [['/bin/true', ['/bin/true'], 0, 0, 0, 0, 0, 0, 0, 0]],
+    [['relative', ['/bin/true'], False, 0, 0, 0, 0, 0, 0, 0]],
+    [['/bin/true', [], False, 0, 0, 0, 0, 0, 0, 0]]])
+def test_malformed_typed_execution_refuses(monkeypatch, data):
+    monkeypatch.setattr(cohort, 'sender_unit_read', lambda *args: {})
+    monkeypatch.setattr(cohort, 'command', lambda *args, **kwargs: json.dumps(dict(type='a(sasbttttuii)', data=data)))
+    with pytest.raises(ValueError, match='COHORT_EXECUTION_PROFILE'):
+        cohort.unit_read('family-connect-credential-renewal.service', cohort.Budget(time.time()+5))
