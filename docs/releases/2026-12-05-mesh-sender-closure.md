@@ -1,0 +1,128 @@
+# RU → NL1 sender closure — source checkpoint, not production admission
+
+## Current operational evidence
+
+At5December00:00UTC /01:00Brussels, independent strict-pinned reads find:
+
+- `scheduled-1796423191-2e95a35964994e91` is COMMITTED, first cause absent; all members of
+  its RU/NL1/NL2 terminal archives verify CLEANED. All three owners are absent. No old manual
+  or scheduled operation was replayed, and UNKNOWN was not replaced with a historical ID.
+- Floor/CRL27508 and current leaf/CRL expire5December02:27:09UTC. The due renewal actually
+  occurred4December22:26–22:27. It used OWNER; this does not accept OWNER-free renewal.
+- NL1 directory digest `c54cfea852084d7e097fea7d4e3f383fdd16061b7e1189e84f5a177b98e11f9c`,
+  expiry02:27:39UTC; NL2 `e0335b6a16e12a6a358234e81ab2413ca3c9872b8aa079a09e2289e57aa5b8cf`,
+  expiry02:27:41UTC. These are observed values, not a forever-current baseline.
+- HTTP invocation is now `ae37adec4b2d4abab8da8d6f36e74f51`, PID1387377 after the natural
+  renewal, not the old bc4a binding. Load retains `2f9ebf53a9274e05bd1b843e2912e259`, PID911263.
+  OWNER transport retains `8ff3ad50d11649e5a2af60dd101c2023`, with no systemd restart.
+- The approved window still ends5December19:00UTC /20:00Brussels. Dispatch ends18:59:30,
+  forwarding18:59:59; grants/cleanup/CPU restoration19:00. No later grant or extension is installed.
+
+The read-only observer stopped at its22:45UTC deadline. It retained160 public HTTP200 load
+samples and32 fleet readbacks. **Only157/160 load samples are BOTH-NL fresh.** At21:14:06 and
+21:16:06 nodes were empty; at21:15:06 both samples were56–57s old. Preserve these three failures.
+HTTP200 alone is not availability, and later fresh samples do not explain the gap. The original
+NL2 `bootstrap_protocol_rejected` also remains unresolved; its later diagnostic pass is separate.
+No current physical-phone, real-uplink-change or uninterrupted full-user-path acceptance exists.
+
+## Implemented source boundary
+
+`scripts/mesh_sender_retirement.py` adds a bounded, root-owned unit component:
+
+1. Prepare pins the exact two installed launcher generations, effective service/timer properties,
+   fragments/drop-ins, typed D-Bus ExecStart argv/ignore-errors, interpreter, observed project imports,
+   private command-config digest and present/absent chat configurations. Configuration bytes and
+   keys are never emitted. Source/dependency hashes, boot, operation, manifest and deadline bind recovery.
+2. Fence installs permanent negative path conditions and RefuseManualStart on exactly the two
+   services and their timers, then stops only the timers. It does not kill/restart a sender, paid-watch,
+   gateway, general sshd or administrative/control connection. Writable/symlinked drop-in parents refuse.
+3. Settle waits for the entire dedicated cgroups, nested descendants, live main processes and accepted
+   PID1 jobs. A child SSH exit is not sender completion. A changing readback remains RETIRING; it cannot
+   create a terminal proof. Captured process start/cgroup identities reject reuse/escape.
+4. Replacement controllers resume the same durable intent. Completed repeats recheck fences, runtime
+   and effective bindings without replaying application work or restoring removed fences. Sequence,
+   expiry, revocations, existing UNKNOWN and local committed changes are not rewound.
+
+The explicit result is `SENDER_UNITS_QUIESCENT`, with manual paths and downstream effects
+`NOT_ATTESTED`, activation false. It is not a full-cohort or receiver CLOSED proof.
+
+`deploy/friends/restricted/ru-sender-inputs.json` pins the observed nine project modules, installed
+CPython3.14 binary and private commands digest. Fresh read-only validation on RU at00:18:33 matches.
+The executable may exceed the common2MiB JSON/input limit: a separate bounded streaming reader
+checks root/no-write/no-symlink/single-link metadata and unchanged file identity. The generic
+`mesh_http_retirement.read()` is unchanged. This inventory does not claim that every external import,
+cached module or optional publication dependency has received end-to-end generation qualification.
+
+Static plan v3 binds exactly15 launch paths: the existing six plus nine discovered alternate archives.
+The explicit legacy transitions are paid-reconcile and paid-operator1000:1000/0664→0:0/0600, and the
+old private-paid HTTP archive0:0/0664→0:0/0600. All other metadata remain guarded. Older six-file v1/v2
+contracts do not silently admit the extra paths. Original bytes/metadata and per-step intent are retained;
+post-CLOSE guards remain strict. The explicitly recorded application-parent1000:1000/0775→0:1000/0755
+transition remains necessary to prevent replacement through its ancestor; it is not recursive chmod.
+
+At00:20:06, read-only re-fetch matches all15 pinned source hashes and metadata plus nine project imports.
+All13 observed ancestors have no extended attributes; the writable ancestor is still the actual legacy
+prestate, not silently normalized production. Source capsule/evidence remain private on LinuxData.
+**No file, directory mode, service or production entrypoint was changed by these checks.**
+
+## Qualification and retained failures
+
+- Final focused isolated root run: **210 PASS**, no skips, across sender, static, HTTP retirement,
+  receiver retirement, SSH/PAM retirement, PID1 jobs and whole-state capture. It uses a compatible
+  image/interpreter and a secure `/run` fixture root, with network disabled.
+- A real disposable PID1/cgroup fixture verifies a failed first child, a still-live parent, a later
+  second dispatch, descendants, SIGKILL after fence intent and after terminal write, replacement,
+  completed repeat and refusal after fence removal. PASS on final source. Its senders are deliberately
+  synthetic: **not** installed-generation or whole-composition qualification.
+- The first native attempt refused `SENDER_READBACK_CHANGED` when a sender naturally exited between
+  two reads. The fix waits while readings differ; it does not discard an outstanding job/process or
+  weaken final fence checks. Preserve that original failure alongside the corrected result.
+- Initial broad test setup lacked libpython in the minimal systemd image and mixed incompatible
+  host/container Python packages; it produced185 PASS/3 FAIL/46 setup errors. The compatible root
+  image then passes208, and the final two added parent-guard tests produce210. The initial result
+  remains recorded; no runtime guard was relaxed to accommodate it.
+- The CI partition explicitly assigns sender tests to the root context so standard unprivileged
+  execution cannot silently count them as skipped coverage. Full final-candidate Linux/native gates
+  remain required; source tests do not imply deployment or acceptance.
+
+Earlier phase047409032080, wire47409031842 and Linux47409032060 pass for da9bd93b, including dependency
+preparation/full-suite/render/build/extracted-runtime. This independently shows the earlier Linux
+dependency obstacle did not recur; it does not establish the old stalled-download cause.
+
+Native-support47339224675 at2262a97f is now independently checked: artifact15845017350 has SHA256
+`2d61c2a2c1feed2440ad9e649e62df5c60d34b8bfee7a795a80aeea6dbf574e6`,364 tests/zero skips/PASS,
+including the real controller SIGKILL case and both precondition-diagnostic cases. Settlement20,
+production-profile202, root-stage1, OWNER-transition28 and legacy-application63 also have no failures,
+errors or skips in their XML. Reuse only unchanged component inputs; the whole current candidate
+still needs its changed-input gates. Original47244815440 remains361 PASS/1 FAIL before SIGKILL.
+Its terminal cause was not saved; diagnostic readiness and this later PASS do not retrospectively
+prove a cause or justify calling the old failure flaky. Production support-only75 is untouched.
+
+## Remaining executable gates — production CLOSE forbidden until ready
+
+1. Bind the full installed runtime/configuration/import closure, finite alternate/manual launch census
+   and accepted manual lifetimes into the same operation as unit/static closure. Qualify actual installed
+   generations and service-UID access, including preserved paid-watch, not only synthetic processes.
+2. Start downstream register/mailbox/PAM/PID1 witnesses before covered producers finish. Close future
+   receiver admission; drain actual accepted sessions, descendants and jobs; independently read final
+   AWG/Xray/mailbox state; seal only after covered senders have settled. Produce proofs from these real
+   reads with one operation/manifest/deadline and exact participants/sources. Neither STATIC_ADMISSION_CLOSED
+   nor SESSIONS_QUIESCENT can be renamed CLOSED.
+3. Exercise the **whole** composition with late effect, lost response/process, replacement controller and
+   completed repeat. Then reuse existing capture/continue/reconcile for27 tables and stores/exports/history;
+   verify delivered bytes independently on inactive NL1, preserving partial capture and avoiding recopy of
+   completed capture after ACK loss. Recheck live old-writer fences and use a separate admission executor.
+4. Stage normal NL1 API, permanent ingress, TLS reload and inactive units/configs before the short window.
+   Preserve authority/identities and activate signer/state only through admission. Existing-identity issuance
+   rehearsal is allowed before admission; production issuance is tested afterward, not a circular pre-gate.
+5. Reuse unchanged TLS qualification and signed APK127. Follow the
+   [in-place identity-preserving handoff](2026-12-04-mesh-client-handoff.md); old126/desktop remain RU-bound. The intended device and an accepted
+   concrete desktop delivery artifact remain missing external inputs; signing/readiness is not rollout.
+6. Observe BOTH-NL directory/load/full user traffic with OWNER route excluded, a real natural due renewal,
+   and recovery after management-connection interruption. Only then can OWNER be powered off.
+
+No complete closure, production capture, independent delivered capture verification, NL1 admission or
+normal NL1 API acceptance has occurred. RU remains the sole active coordinator/writer/signer. After the
+first accepted successor write, restoring old RU write admission is not a simple rollback. Main, original
+refusals/UNKNOWN and separate HA/support/custody/onboarding results remain intact. No application version,
+release tag, catalog, installer, signing operation or public artifact changes in this checkpoint.

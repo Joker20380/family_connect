@@ -1,0 +1,88 @@
+{
+  "commands": {
+    "gid": 0,
+    "mode": 384,
+    "path": "/opt/apps/family_connect/private-paid-transport-v2/commands.private.json",
+    "sha256": "d07803df7c82d4dfabd6eb1131d8c9132a1df8f1a84f2103ca33fe13a5d48b11",
+    "uid": 0
+  },
+  "imports": {
+    "control/friends/__init__.py": {
+      "gid": 0,
+      "mode": 384,
+      "path": "/opt/apps/family_connect/friends-access/app/control/friends/__init__.py",
+      "sha256": "efb76720b2ad1c9594aee9488b342e3311ed01a4bff3082c2fa3999663354cc8",
+      "uid": 0
+    },
+    "control/friends/access.py": {
+      "gid": 0,
+      "mode": 384,
+      "path": "/opt/apps/family_connect/friends-access/app/control/friends/access.py",
+      "sha256": "f37fe6eccdc6609159d26363b457c62e18b71c7036ca449a6d692349c3a3d48e",
+      "uid": 0
+    },
+    "control/friends/chat.py": {
+      "gid": 0,
+      "mode": 420,
+      "path": "/opt/apps/family_connect/friends-access/app/control/friends/chat.py",
+      "sha256": "23660396b126f7c3f685c21292be57c4660ab02ec9ce592dc098b2868047df0a",
+      "uid": 0
+    },
+    "control/friends/chat_publishers.py": {
+      "gid": 0,
+      "mode": 420,
+      "path": "/opt/apps/family_connect/friends-access/app/control/friends/chat_publishers.py",
+      "sha256": "b51537e8a6c2d7d2aa61191001adfc274f1872a8dc6715fd4548159be16686ce",
+      "uid": 0
+    },
+    "control/friends/chat_sync.py": {
+      "gid": 0,
+      "mode": 384,
+      "path": "/opt/apps/family_connect/friends-access/app/control/friends/chat_sync.py",
+      "sha256": "f65d3efb5e68ac7248288050abe7761375048690372d5fa99c9e0e853433c97b",
+      "uid": 0
+    },
+    "control/friends/pseudonyms.py": {
+      "gid": 0,
+      "mode": 420,
+      "path": "/opt/apps/family_connect/friends-access/app/control/friends/pseudonyms.py",
+      "sha256": "ada9defd475c676e2f27398060ecbbe493a264b030385ae5ef83182b136ab6e9",
+      "uid": 0
+    },
+    "control/friends/support.py": {
+      "gid": 0,
+      "mode": 420,
+      "path": "/opt/apps/family_connect/friends-access/app/control/friends/support.py",
+      "sha256": "fcb134324d4e8f868cdc8757d52095e9d0d6c7f44f738de93c149b309f42f0cf",
+      "uid": 0
+    },
+    "device_identity/device.py": {
+      "gid": 0,
+      "mode": 384,
+      "path": "/opt/apps/family_connect/friends-access/app/device_identity/device.py",
+      "sha256": "88eb1ac63c6dc3ba5b3725639b2cac9dd44897bf12009a534bbfcfd565cbba3f",
+      "uid": 0
+    },
+    "provisioning/chat_publishers.py": {
+      "gid": 0,
+      "mode": 420,
+      "path": "/opt/apps/family_connect/friends-access/app/provisioning/chat_publishers.py",
+      "sha256": "2115d7f485b2ac2c1ee546783c39b733ea752399e9624490dcf2ada763fd44c2",
+      "uid": 0
+    }
+  },
+  "interpreters": {
+    "/opt/apps/family_connect/friends-access/venv/bin/python": {
+      "binding": {
+        "gid": 0,
+        "mode": 493,
+        "path": "/usr/bin/python3.14",
+        "sha256": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41",
+        "uid": 0
+      },
+      "link": "/usr/bin/python3.14"
+    }
+  },
+  "participant": "RU",
+  "schema": "fc-mesh-installed-sender-inputs-v1"
+}

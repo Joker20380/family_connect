@@ -29,6 +29,10 @@ def test_ssh_retirement_runs_in_root_context_not_a_skipped_standard_suite():
     assert contexts.context('tests/test_mesh_ssh_retirement.py::test_wait_keeps_late_effect_and_readonly_repeat') == 'root'
 
 
+def test_sender_retirement_runs_in_root_context_not_a_skipped_standard_suite():
+    assert contexts.context('tests/test_mesh_sender_retirement.py::test_exact_effective_sender_arguments_required') == 'root'
+
+
 def test_coverage_still_rejects_missing_duplicate_and_extra_tests(capsys):
     from scripts import ci_full_pytest as full
     expected = {name: ['fixture::test_case', 'fixture::test_case'] for name in contexts.CONTEXTS}

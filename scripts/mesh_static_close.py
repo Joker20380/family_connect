@@ -30,6 +30,34 @@ SOURCES = {
 LEGACY_PAID = 'private-paid-transport-v2/paid-reconcile.pyz'
 LEGACY_METADATA = dict(uid=1000, gid=1000, mode=0o664)
 CLOSED_METADATA = dict(uid=0, gid=0, mode=0o600)
+ALTERNATE_SOURCES = {
+    'friends-access/http-aki-20261009.pyz':
+        '9f39474e9469aa2eed3666276826eae0cf6665c3de91df3c8b69ee8720b33503',
+    'friends-access/http-beta62-window.pyz':
+        '098889496b9327a18c6ef08bba57ff73e81a9eae170a5d2d5030301cbaa544e1',
+    'friends-access/http-clock-skew-20261005.pyz':
+        '43b9978317dd39e93f369f9b691627287464cb4f942a1aa759e62262cb4b5dc0',
+    'friends-access/http-publisher-research74-20261010.pyz':
+        '12ca0c72a89ff20c1b3c70a1182a2d5d98d4d78d25e7a079bb4d75bdf34060ed',
+    'friends-access/private-beta-e986f98e70ff7f1abc2678566dd360bb6555583f2e1744ea985c63699bcb3ef7.pyz':
+        'e986f98e70ff7f1abc2678566dd360bb6555583f2e1744ea985c63699bcb3ef7',
+    'friends-access/support-21d64558e542ff6ad80fb9b13799fbcb333167ffb5a79ec841e7c94dc65d71fa.pyz':
+        '21d64558e542ff6ad80fb9b13799fbcb333167ffb5a79ec841e7c94dc65d71fa',
+    'friends-access/support-delivery-5e0008c.pyz':
+        'ef9f2faf31ab66e119eb44f95f30aab94b9b6d3da11e36958b4689316e996291',
+    'private-paid-transport-v2/friends-http.pyz':
+        '4e2df679761ba9e7af74128984ef2e19e8e7b228f1cc85b36d50be2b0bc24ce8',
+    'private-paid-transport-v2/paid-operator.pyz':
+        '19efd0b46fb145dcef06a9a092ee0d8ee4d062d09d99b1b0e0065425be02d90f',
+}
+
+
+def legacy_metadata(name):
+    if name in (LEGACY_PAID, 'private-paid-transport-v2/paid-operator.pyz'):
+        return LEGACY_METADATA
+    if name == 'private-paid-transport-v2/friends-http.pyz':
+        return dict(uid=0, gid=0, mode=0o664)
+    return None
 
 
 def metadata(info):
@@ -62,11 +90,14 @@ def load_plan(path, expected):
     raw = read(path)
     require(digest(raw) == expected, 'STATIC_PLAN_PIN')
     plan = json.loads(raw)
-    version_two = plan.get('schema') == 'fc-mesh-static-close-plan-v2'
+    version_three = plan.get('schema') == 'fc-mesh-static-close-plan-v3'
+    version_two = plan.get('schema') == 'fc-mesh-static-close-plan-v2' or version_three
+    sources = SOURCES | ALTERNATE_SOURCES if version_three else SOURCES
     require(set(plan) == {'schema', 'operation', 'participant', 'manifest_sha256', 'source_sha256',
                          'expires_at', 'files', 'http_retirement'} | ({'parents'} if version_two else set()),
             'STATIC_PLAN_FIELDS')
-    require(plan['schema'] in ('fc-mesh-static-close-plan-v1', 'fc-mesh-static-close-plan-v2') and plan['participant'] == 'RU' and
+    require(plan['schema'] in ('fc-mesh-static-close-plan-v1', 'fc-mesh-static-close-plan-v2',
+                              'fc-mesh-static-close-plan-v3') and plan['participant'] == 'RU' and
             re.fullmatch('[a-z0-9-]{8,100}', plan['operation']) and
             re.fullmatch('[a-f0-9]{64}', plan['manifest_sha256']) and
             plan['source_sha256'] == digest(Path(__file__).read_bytes()), 'STATIC_SCOPE_SOURCE')
@@ -76,14 +107,14 @@ def load_plan(path, expected):
             Path(plan['http_retirement']['root']).is_absolute() and
             all(re.fullmatch('[a-f0-9]{64}', plan['http_retirement'][key]) for key in
                 ('plan_sha256', 'source_sha256')), 'STATIC_HTTP_DEPENDENCY')
-    require(set(plan['files']) == set(SOURCES), 'EXACT_STATIC_COHORT')
+    require(set(plan['files']) == set(sources), 'EXACT_STATIC_COHORT')
     for name, binding in plan['files'].items():
         if version_two:
             require(set(binding) == {'path', 'sha256', 'before', 'after'} and
-                    binding['path'] == str(BASE/name) and binding['sha256'] == SOURCES[name],
+                    binding['path'] == str(BASE/name) and binding['sha256'] == sources[name],
                     'EXACT_INSTALLED_STATIC_BINDING')
-            if name == LEGACY_PAID:
-                require(binding['before'] == LEGACY_METADATA and binding['after'] == CLOSED_METADATA,
+            if legacy_metadata(name) is not None:
+                require(binding['before'] == legacy_metadata(name) and binding['after'] == CLOSED_METADATA,
                         'EXACT_LEGACY_METADATA_TRANSITION')
             else:
                 require(secure_metadata(binding['before']) and binding['after'] == binding['before'],
@@ -95,7 +126,7 @@ def load_plan(path, expected):
                 type(binding['mode']) is int and 0 < binding['mode'] <= 0o777 and
                 not binding['mode'] & 0o022, 'EXACT_INSTALLED_STATIC_BINDING')
     if version_two:
-        parents = {str(parent) for name in SOURCES for parent in (BASE/name).parents}
+        parents = {str(parent) for name in sources for parent in (BASE/name).parents}
         require(set(plan['parents']) == parents, 'STATIC_PARENT_COHORT')
         for name, binding in plan['parents'].items():
             require(set(binding) == {'before', 'after', 'device', 'inode'} and
@@ -114,15 +145,18 @@ def file_read(binding, final=False):
     if 'before' in binding:
         path = Path(binding['path'])
         require(not any(item.is_symlink() for item in (path, *path.parents)), 'UNSAFE_PATH')
-        if not final and metadata(path.lstat()) == LEGACY_METADATA:
-            require(path == BASE/LEGACY_PAID and binding['before'] == LEGACY_METADATA and
-                    binding['after'] == CLOSED_METADATA and binding['sha256'] == SOURCES[LEGACY_PAID],
+        name = path.relative_to(BASE).as_posix() if BASE in path.parents else None
+        before_metadata = legacy_metadata(name)
+        if not final and before_metadata is not None and metadata(path.lstat()) == before_metadata:
+            sources = SOURCES | ALTERNATE_SOURCES
+            require(name in sources and binding['before'] == before_metadata and
+                    binding['after'] == CLOSED_METADATA and binding['sha256'] == sources[name],
                     'LEGACY_STATIC_SCOPE')
             descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
             with os.fdopen(descriptor, 'rb') as stream:
                 before = os.fstat(stream.fileno())
                 require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1 and
-                        before.st_size <= 2 * 1024 * 1024 and metadata(before) == LEGACY_METADATA,
+                        before.st_size <= 2 * 1024 * 1024 and metadata(before) == before_metadata,
                         'LEGACY_STATIC_METADATA')
                 raw = stream.read(2 * 1024 * 1024 + 1)
                 after = os.fstat(stream.fileno())
@@ -130,7 +164,7 @@ def file_read(binding, final=False):
                                           value.st_ctime_ns, value.st_uid, value.st_gid, value.st_mode,
                                           value.st_nlink)
                 require(identity(before) == identity(after) == identity(path.lstat()) and
-                        digest(raw) == SOURCES[LEGACY_PAID],
+                        digest(raw) == sources[name],
                         'LEGACY_STATIC_CHANGED')
             return raw
         raw = read(path)

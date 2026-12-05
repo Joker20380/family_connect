@@ -21,6 +21,24 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+5December00:30UTC — same selected RU→NL1 task, no new target decision. Current natural renewal
+is scheduled-1796423191-2e95a35964994e91, CLEANED/unowned on all three nodes, floor27508,
+material through02:27:09UTC; OWNER-assisted only. Preserve5December19:00UTC cleanup, no extension.
+Do not treat the observer's157/160 fresh-load samples as uninterrupted availability: retain the
+21:14–21:16 gap and original NL2 native refusal. No production service/permission change this turn.
+The sender-unit executor and15-path static v3 contract qualify as bounded components (210 root
+tests; native synthetic late-dispatch/SIGKILL/replacement/repeat), not CLOSED or full-generation
+acceptance. NEXT remains ONE executable installed sender/manual + receiver/PAM/mailbox + PID1 jobs
++ independent AWG/Xray/mailbox composition, with witnesses ready before completion and sealed only
+after producers. Integrate exact runtime imports/configs, not merely the nine observed project files.
+Then use existing capture/continue/reconcile for all27 tables and stores/history, independent inactive
+NL1 verification, live old fences and a separate admission executor. All must be executable and
+qualified before production CLOSE. Stage normal API/ingress/TLS/inactive units and identity-preserving
+client handoff without activating signer/state early; device and accepted desktop delivery remain
+external inputs. No HA/support75 expansion, fake closure receipts, old-operation replay or OWNER-off.
+Native-support47339224675 artifact364/0-skip PASS is separate from historical361/1; final changed
+candidate gates remain open. See [5December checkpoint](releases/2026-12-05-mesh-sender-closure.md).
+
 4December20:15UTC — approved day continuity is installed. Preserve5December18:59:30 dispatch stop,
 18:59:59 forwarding stop and19:00UTC grants/cleanup/CPU restoration; no rolling extension. RU remains
 writer/signer. COMMITTED/CLEANED27507 is independently verified on all three nodes; current leaf/CRL

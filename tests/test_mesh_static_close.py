@@ -158,6 +158,114 @@ def legacy_cohort(cohort, tmp_path):
     return root, expected, plan, paid
 
 
+@pytest.fixture
+def alternate_cohort(legacy_cohort, tmp_path, monkeypatch):
+    _, _, plan, _ = legacy_cohort
+    plan = json.loads(json.dumps(plan))
+    plan['schema'] = 'fc-mesh-static-close-plan-v3'
+    sources = {}
+    for name in static.ALTERNATE_SOURCES:
+        path = static.BASE/name
+        path.write_text('raise RuntimeError("synthetic alternate dispatcher")\n')
+        before = static.legacy_metadata(name) or dict(uid=0, gid=0, mode=0o644)
+        os.chown(path, before['uid'], before['gid'])
+        path.chmod(before['mode'])
+        sources[name] = http.digest(path.read_bytes())
+        plan['files'][name] = dict(path=str(path), sha256=sources[name], before=before,
+            after=static.CLOSED_METADATA if static.legacy_metadata(name) is not None else before)
+    monkeypatch.setattr(static, 'ALTERNATE_SOURCES', sources)
+    path = tmp_path/'alternate-plan.json'
+    http.save(path, plan)
+    expected = http.digest(path.read_bytes())
+    root = tmp_path/'alternate-operation'
+    static.prepare(root, path, expected)
+    return root, expected, plan
+
+
+def test_finite_alternates_close_with_exact_legacy_metadata(alternate_cohort):
+    root, expected, plan = alternate_cohort
+    assert len(plan['files']) == 15
+    originals = {name: Path(binding['path']).read_bytes() for name, binding in plan['files'].items()}
+    for name in static.ALTERNATE_SOURCES:
+        if static.legacy_metadata(name) is not None:
+            with pytest.raises(ValueError, match='INPUT_BINDING'):
+                static.read(plan['files'][name]['path'])
+    result = static.close(root, expected)
+    assert result['result'] == 'STATIC_ADMISSION_CLOSED'
+    assert result['loaded_workloads'] == result['downstream_effects'] == 'NOT_ATTESTED'
+    for name, binding in plan['files'].items():
+        path = Path(binding['path'])
+        assert static.metadata(path.stat()) == binding['after']
+        assert (root/'originals'/http.digest(name.encode())).read_bytes() == originals[name]
+        dispatch = subprocess.run([sys.executable, '-I', str(path)], capture_output=True)
+        assert dispatch.returncode == 75 and b'MESH_OLD_OWNER_CLOSED' in dispatch.stderr
+    before = {path: (path.read_bytes(), path.stat().st_ino) for path in root.rglob('*') if path.is_file()}
+    assert static.close(root, expected) == result
+    assert before == {path: (path.read_bytes(), path.stat().st_ino) for path in root.rglob('*') if path.is_file()}
+
+
+@pytest.mark.parametrize('point', ['private-paid-transport-v2/friends-http.pyz',
+                                  'private-paid-transport-v2/paid-operator.pyz', 'terminal'])
+def test_alternate_sigkill_replacement_preserves_completed_paths(alternate_cohort, monkeypatch, point):
+    root, expected, plan = alternate_cohort
+    original_replace, original_save = os.replace, static.save
+    def replace(source, target):
+        original_replace(source, target)
+        if str(target) == str(static.BASE/point):
+            os.kill(os.getpid(), signal.SIGKILL)
+    def save(path, value):
+        original_save(path, value)
+        if point == 'terminal' and path == root/'closed.json':
+            os.kill(os.getpid(), signal.SIGKILL)
+    with monkeypatch.context() as patches:
+        patches.setattr(os, 'replace', replace)
+        patches.setattr(static, 'save', save)
+        child = os.fork()
+        if child == 0:
+            static.close(root, expected)
+            os._exit(10)
+        _, status = os.waitpid(child, 0)
+        assert os.WIFSIGNALED(status) and os.WTERMSIG(status) == signal.SIGKILL
+    retained = {name: Path(binding['path']).stat().st_ino for name, binding in plan['files'].items()
+                if Path(binding['path']).read_bytes() == static.closed_bytes(name, plan['operation'], plan['manifest_sha256'])}
+    assert retained
+    assert static.close(root, expected)['result'] == 'STATIC_ADMISSION_CLOSED'
+    assert retained == {name: Path(plan['files'][name]['path']).stat().st_ino for name in retained}
+    assert static.close(root, expected)['result'] == 'STATIC_ADMISSION_CLOSED'
+
+
+@pytest.mark.parametrize('fault', ['missing', 'extra', 'wrong-owner', 'wrong-hash', 'old-schema'])
+def test_alternate_manifest_cannot_broaden_legacy_read(alternate_cohort, tmp_path, fault):
+    _, _, plan = alternate_cohort
+    plan = json.loads(json.dumps(plan))
+    name = 'private-paid-transport-v2/paid-operator.pyz'
+    if fault == 'missing':
+        plan['files'].pop(name)
+    elif fault == 'extra':
+        plan['files']['unrelated.pyz'] = plan['files'][name]
+    elif fault == 'wrong-owner':
+        plan['files'][name]['before']['uid'] = 1
+    elif fault == 'wrong-hash':
+        plan['files'][name]['sha256'] = '0'*64
+    else:
+        plan['schema'] = 'fc-mesh-static-close-plan-v2'
+    path = tmp_path/'bad-alternate-plan.json'
+    http.save(path, plan)
+    with pytest.raises(ValueError):
+        static.load_plan(path, http.digest(path.read_bytes()))
+
+
+@pytest.mark.parametrize('name', ['private-paid-transport-v2/friends-http.pyz',
+                                'private-paid-transport-v2/paid-operator.pyz'])
+def test_alternate_completed_repeat_rejects_restored_writable_mode(alternate_cohort, name):
+    root, expected, plan = alternate_cohort
+    static.close(root, expected)
+    path = Path(plan['files'][name]['path'])
+    path.chmod(0o664)
+    with pytest.raises(ValueError, match='INPUT_BINDING'):
+        static.close(root, expected)
+
+
 def test_legacy_metadata_transition_preserves_original_and_paid_watch_access(legacy_cohort):
     root, expected, plan, paid = legacy_cohort
     original = paid.read_bytes()

@@ -1,5 +1,7 @@
 # Documentation
 
+[5 December: natural OWNER-assisted renewal, retained load gap, exact sender-unit/static-v3 source checkpoint; full composition/admission not yet qualified](releases/2026-12-05-mesh-sender-closure.md).
+
 [4 December: new authorized expired-channel recovery and exact legacy static metadata transition; full transfer remains open](releases/2026-12-04-mesh-recovery-closure.md).
 [Installed sender/alternate archive observations — not CLOSED](releases/2026-12-04-mesh-installed-sender-observation.json),
 [identity-preserving client handoff and missing delivery inputs](releases/2026-12-04-mesh-client-handoff.md).

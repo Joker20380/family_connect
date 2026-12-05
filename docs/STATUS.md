@@ -1,5 +1,28 @@
 # Текущее состояние / Current state
 
+5December00:30UTC — engineering resumes, with no production CLOSE or new grants. Fresh pinned
+readbacks at00:00 independently verify scheduled-1796423191-2e95a35964994e91 COMMITTED/CLEANED
+on RU/NL1/NL2, owners absent, floor27508 and leaf/CRL through02:27:09UTC. This is a real natural
+due renewal THROUGH OWNER, not autonomy. HTTP now uses ae37adec, not the earlier bc4a07e0;
+load remains2f9ebf53 and OWNER8ff3ad50. The19:00UTC end and earlier dispatch/forwarding stops
+remain unchanged. The retained observer has160 HTTP200 samples but only157 BOTH-NL fresh samples:
+21:14/21:16 empty and21:15 stale load are failures, not an all-green soak. NL2's original native
+bootstrap refusal and handset/real-uplink acceptance remain open. No old operation is replayed.
+
+Sender-unit retirement now pins typed effective argv, installed generations, nine observed project
+imports, interpreter and command configuration, waits for entire cgroups/descendants/PID1 jobs,
+and retains permanent unit fences across controller loss/repeat. Static v3 adds the nine discovered
+alternate archives to the six canonical paths with explicit legacy before/after metadata. Fresh
+read-only source/metadata checks match all15 files; no production chown/chmod/replacement occurs.
+210 focused root tests and a synthetic native PID1 late-effect/SIGKILL/replacement/repeat fixture
+pass; an initial readback-transition refusal is retained and addressed by waiting, not weakening
+the final guard. These are components, NOT full installed-generation composition qualification.
+Full sender/manual/receiver/jobs/engine proof production and separate NL1 admission remain missing;
+capture/independent verify/normal NL1 API/client rollout are NOT_RUN. RU remains sole writer/signer.
+Keep OWNER online. Native-support47339224675 at2262a97f has a verified364/0-skip PASS artifact,
+including SIGKILL; it does not erase the old47244815440 361/1 failure or establish its lost cause.
+Final candidate CI is still required. [Checkpoint and exact gates](releases/2026-12-05-mesh-sender-closure.md).
+
 4December20:15UTC — the approved day-bounded recovery is installed; normal RU API configuration
 fetch and fresh load work for BOTH NL. The actual panel projection at20:11 shows both NL AWG/TCP/
 MESH active, without issues. This is scoped recovery, NOT full handset/stability/autonomy acceptance.
