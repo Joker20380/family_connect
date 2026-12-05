@@ -24,6 +24,9 @@ Fresh5December00:32UTC hash verification matches the accepted bytes. `adb device
 shows no device. No installation or public distribution has occurred. The missing
 external input is the intended existing device, unlocked with USB debugging approved.
 
+5December capture/recovery iteration rechecks the same APK hash without rebuilding/signing or
+opening the vault. No physical upgrade or normal production NL1 API acceptance is added.
+
 Once the complete server sequence is qualified and a device is available:
 
 1. Select the intended serial from `adb devices -l`; inspect installed package/version
@@ -80,6 +83,8 @@ certificate-reload hook and inactive normal API/coordinator/signer units are not
 staged. The accepted TLS lifecycle is reused, not counted as that missing integration.
 5December01:14UTC fresh readback confirms the same8dc28681 API archive,3cfe3d66 TLS source and
 IP-SAN certificate/expiry, active TLS timer, absent nginx/normal API unit and no8443 listener.
+5December capture/recovery dependency readback confirms the same pins/certificate and the same missing
+normal ingress/API unit; the later capture/apply fixture does not install these services.
 The normal API must explicitly bind relocated registry/root, notices export, local
 gateway NL1 and the accepted transfer's new gate; signer/state activation is permitted
 only by separate admission. Current synthetic HTTP8dc28681 acceptance is not production

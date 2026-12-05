@@ -1,5 +1,23 @@
 # Текущее состояние / Current state
 
+5December12:48UTC — source2f180a49bcc4a6edb59a221deea146eda4c4595e is pushed and remote-SHA verified;
+main remainsdee8f899. The source→payload/receipt-scale/historical-recovery correction passes268 root
++27 context tests and an independently delivered inactive-NL1 SIGKILL/expired-replacement rehearsal.
+That fixture uses synthetic closure proofs and is NOT the requested full writer/receiver composition.
+Fresh real operation is now scheduled-1796472726-b501caecf37fb4cd: COMMITTED, verified CLEANED archives
+and no owner on all three nodes; floor27513, leaf/CRL through16:12:38UTC. Renewal is still OWNER-assisted.
+RU HTTP is16b606b7/PID3754774, OWNER905d0a10/NRestarts7; do not reuse the11:54 HTTP binding.
+RU paid-watch now has5720 restarts, despite a running/success readback; discarded-error UNKNOWN stays.
+The actual19:00 cleanup timers and temporary RU load10% are reread, not extended; NL load remains5%.
+Full renewal/directory/manual permanent fences, real unified receiver/PAM/PID1/engine proof producer,
+separate admission and mapped normal API/8443/reload staging remain unimplemented. This is unfinished
+engineering, not a missing OWNER permission or a phone blocker. No production CLOSE/capture/apply/
+admission or client rollout; RU remains sole writer/signer and OWNER-off is unsafe. At12:52UTC all
+source2f180 attempt1 gates finish SUCCESS: wire47519180347, Linux47519180318 (full-suite/render/build/
+extracted) and phase047519180507 (tests/cargo plus complete failover). No cancellation or replacement
+of original failures; CI is not migration acceptance.
+[Exact scopes, evidence and remaining mechanisms](releases/2026-12-05-mesh-capture-recovery.md).
+
 5December12:18UTC — selected migration continues from50737e65/5c5b3902, not main. The reported
 same-size payload corruption is reproduced on exact5c5b source: unchanged verify incorrectly accepts
 it. This candidate binds a v2 source manifest (including logical SQLite/WAL state) to capture and

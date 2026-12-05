@@ -4,7 +4,30 @@ This is a source-component checkpoint on the selected RU→NL1 branch, **not ful
 production closure or admission**. Starting checkpoint50737e650b2db7101ae9ea57c7ccb3fcf977d010,
 runtime5c5b3902418975d57673ef5d348598c73d1b1545. Main and existing work remain unchanged.
 
+Source commit `2f180a49bcc4a6edb59a221deea146eda4c4595e` is committed, pushed normally and independently
+matched to the remote branch. Main remains `dee8f899d4470a2d1377f33a1b8c33113fd6d163`.
+The following documentation checkpoint does not change those executable inputs or deploy them.
+
 ## Fresh operating conditions
+
+Latest12:48:26–27UTC readback supersedes the11:54 baseline below. A new real renewal
+`scheduled-1796472726-b501caecf37fb4cd` is COMMITTED with independently hash-verified CLEANED
+archives and no owner on RU/NL1/NL2. Floor/CRL is27513; both leaf/CRL expiries are16:12:38UTC.
+Directories expire16:13:09.240752909/16:13:11.567895416UTC. This renewal used OWNER; no manual
+dispatch, application replay or new permission was installed. Later polling is not counted as renewal.
+RU HTTP is now16b606b7a141472ab424e6ae9bbbf261/PID3754774, not the11:54 instance. OWNER is active
+905d0a1014714ce0b3e82029a258c467/NRestarts7, still bounded reconnect with the same config pin/window.
+RU paid-watch is observed running3178d3016ad040d8bd1139d43553f647 with5720 restarts; current success
+does not explain prior exit1 or recover discarded stderr. Keep its failure history/UNKNOWN.
+Both NL paid-watch invocations remain unchanged/active. No enforcement or gateway change is made.
+
+12:45 exact installed-window readback verifies RU `fc-mesh-day-expiry-1900.timer` at18:59:59UTC,
+`fc-mesh-day-load-budget-restore-1900.timer` at19:00UTC and both NL
+`fc-mesh-day-grant-cleanup-1900.timer` at19:00UTC. RU load CPU is10%; both NL load CPU is5%.
+Keep the configured18:59:30 dispatch deadline and19:00 restoration; no rolling extension.
+Evidence: `current-1250/`, `*-window-1245.private.json`, `OWNER-1250.txt` in the private evidence root.
+
+Historical entry readback retained:
 
 At11:54:47UTC all three independent archives verify CLEANED for the latest actual
 `scheduled-1796462822-824347515a3a0620`; RU coordinator is COMMITTED and owners are null.
@@ -117,6 +140,38 @@ remain RU-bound. New Linux bytes must use a new immutable version/catalog; Windo
 an accepted artifact. No client rollout or normal NL1 API acceptance is claimed. OWNER-free due
 renewal, reconnection, directory/load and both complete user paths are not accepted; OWNER-off is unsafe.
 
+## Backend and acceptance boundary
+
+Fresh readback reuses the actual NL1 API archive
+`8dc28681029ec74b574c91fbc5cec31b13d82aa9817391ded108cdf5844663fe` and TLS lifecycle source
+`3cfe3d667a2a8577df838c10db7e97f140986e981dbe13d3a2b1fae1696d23ba`. The IP-SAN certificate ends
+10December05:35:56UTC and its maintenance timer is active. There is still no normal API unit,
+nginx binary or8443 listener; no normal ingress/reload staging was installed in this turn.
+`normal-api.json` from inactive apply is a checked mapping, not a running consumer of that mapping.
+The actual target load identity isfc-load993:980, not source994:982; historic load is not a fresh sample.
+The accepted APK127 hash is checked again unchanged; no signing/build/vault access, installation or
+catalog publication occurred. The existing [handoff](2026-12-04-mesh-client-handoff.md) remains applicable.
+
+| Required result | Actual outcome in this iteration |
+| --- | --- |
+| Source→payload, receipt size, expired recovery | Implemented and qualified on exact new source; old failures retained |
+| Full actual writer/receiver composition | NOT DONE; no full operation or real unified closure proof produced |
+| Production closure | NOT DONE; none of the15 static paths, renewal/directory admissions or receiver lifetimes retired |
+| Capture / delivered verify / inactive apply | Synthetic recovery fixture PASS; production capture/verify/apply NOT DONE |
+| Separate admission / first successor effect | NOT IMPLEMENTED; no NL1 production write or signer activation |
+| Normal API / client rollout | NOT ACCEPTED; archive/TLS reused, real ingress/reload/units missing;127 not installed |
+| OWNER-free due renewal / reconnect / both user paths | NOT ACCEPTED; latest real due renewal is OWNER-assisted; OWNER-off unsafe |
+
+The missing finite closure mechanism specifically includes installed
+`mesh-serialization-ea1bfc9/run_serialized_renewal.py` and the `mesh2-fcb3116414571654/renewal`
+scheduled/controller/node paths outside static15, plus their manual/RPC admissions and already
+accepted work. CLEANED27513 does not prevent the next launch. Existing local receiver/SSH/jobs
+observers still explicitly report downstream/full-launch scope NOT_ATTESTED; a unified producer
+must join those lifetimes with independent engine/mailbox readbacks before it may emit CLOSED.
+No script in this change upgrades those partial observations. These are unfinished engineering
+dependencies, not a newly established external blocker, a need to select NL1 again or missing OWNER
+permission. The absent phone affects physical upgrade only, not permission to finish backend work.
+
 ## Evidence and gate scope
 
 Private evidence: `/mnt/data/family-connect-work/mesh-transfer-20261205-1155/` (not Git):
@@ -128,6 +183,10 @@ Local capacity preflight: LinuxData mountedext4,64GB free,18.85M free inodes; no
 or active backing is removed. Disposable test containers are removed, compact logs/capsules retained.
 
 Starting5c5b Linux47465545410, phase047465545464 and wire47465545432 are SUCCESS attempt1, reused
-only for unchanged inputs. New source needs its applicable automatic phase0/Linux/wire gates after
-push. No native-support rerun solely for workflow count;27fa/support75/HA-02/custody/onboarding remain
+only for unchanged inputs. All source2f180 attempt1 workflows finish SUCCESS by12:52UTC:
+wire47519180347; Linux47519180318/job145671441317, including full-suite/render/build/extracted-runtime;
+phase047519180507, including tests/cargo job145671441703 and full failover job145671441902. The12:48
+IN_PROGRESS observation is superseded by terminal results, not by cancellation or another attempt.
+No cancellation/restart/retry-to-green is performed. No native-support rerun solely for workflow
+count;27fa/support75/HA-02/custody/onboarding remain
 separate. Source/checkpoint pushes are not deployment, public release or transfer acceptance.

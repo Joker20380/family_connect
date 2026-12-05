@@ -21,6 +21,19 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+5December12:48UTC — source2f180a49 is pushed;268 root/27 context checks and independent delivered
+capture/apply recovery on inactive NL1 pass only their explicit component scope. The requested full
+rehearsal is NOT complete. Continue the SAME selected operation: actual renewal/directory/manual
+permanent admissions and unified receiver/PAM/PID1/engine proofs, then separate admission with
+first-successor-effect recovery and normal API/coordinator/signer consuming the target mapping.
+These are missing engineering mechanisms, not an external permission/phone gate. Do not freeze
+production while they are absent or manufacture CLOSED from the retained synthetic fixture.
+Fresh27513/16:12:38 material and COMMITTED/CLEANED/unowned operation scheduled-1796472726-b501caecf37fb4cd
+are OWNER-assisted. Keep19:00UTC end and exact earlier dispatch/forwarding stops. At12:52UTC all three
+new-source attempt1 workflows finish SUCCESS, including Linux render/extracted and phase0 failover;
+no cancellation or repeat. This closes source CI, not the unfinished composition/admission gate.
+No additional HA/support75/custody/onboarding work is selected.
+
 5December12:18UTC — capture/recovery integrity, receipt scale and expired historical reads are fixed
 as a source component (268 focused root PASS), not full transfer acceptance. Exact5c5b corruption
 counterexample and all intermediate failures remain retained. Do not use legacy unbound captures

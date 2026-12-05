@@ -1,5 +1,7 @@
 # Documentation
 
+[5 December: source→payload integrity, measured large receipts and delivered expired-controller recovery; full MESH composition/admission remains unfinished](releases/2026-12-05-mesh-capture-recovery.md).
+
 [5 December: natural OWNER-assisted renewal, retained load gap, exact sender-unit/static-v3 source checkpoint; full composition/admission not yet qualified](releases/2026-12-05-mesh-sender-closure.md).
 
 [4 December: new authorized expired-channel recovery and exact legacy static metadata transition; full transfer remains open](releases/2026-12-04-mesh-recovery-closure.md).

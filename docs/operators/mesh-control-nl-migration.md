@@ -2,6 +2,16 @@
 
 ## Current procedure — 5 December, full composition not yet admitted
 
+12:48 readback: actual renewal `scheduled-1796472726-b501caecf37fb4cd` is COMMITTED/CLEANED/unowned
+on RU/NL1/NL2, floor27513 and leaf/CRL through16:12:38UTC. It uses OWNER. RU HTTP has changed to
+16b606b7a141472ab424e6ae9bbbf261/PID3754774; bind the next operation freshly, not to11:54 or night PIDs.
+OWNER905d0a1014714ce0b3e82029a258c467 has bounded `Restart=on-failure`, NRestarts7, unchanged
+f952cf91 configuration and19:00 authorization.12:45 reads verify RU expiry timer18:59:59UTC,
+load-budget restoration19:00UTC, and both NL grant-cleanup timers19:00UTC. Current RU load10% is
+temporary; both NL remain5%. Do not replace these with historical18:00 cleanup instructions.
+Source2f180a49 fixes the capture boundaries below but adds no full composer, actual admission or
+normal API activation. The independent NL1 delivered fixture proves recovery only, not CLOSED.
+
 12:18 capture/recovery correction: new captures use `fc-mesh-whole-state-intent-v2` and
 `fc-mesh-whole-state-capture-v2`. The terminal pins the original inventory/logical-database manifest;
 verify compares every transferred entry to that manifest, not just to hashes of the delivered copy.
