@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+5December00:35UTC — source7656af20 is committed, pushed and remote-SHA verified. Final local
+qualification is210 focused root tests +27 CI-context tests and the synthetic native PID1 fixture.
+Candidate wire47454858384 SUCCESS; phase047454858395, Linux47454858355 and native-support
+47454858546 remain in progress. Linux dependency/native-fixture preparation passes and the full
+suite is running; render/build/extracted gates are not yet observed. No acceptance from pending CI.
+Read-only import resolution of installed74234eb8 succeeds and records86 loaded module bindings,
+including messenger and external packages; publication is never called. This is additional input
+evidence, not a complete runtime or closure proof. At00:33UTC three normal-TLS load reads contain
+BOTH fresh NL (15–36s), no reasons. The earlier21:14–21:16 gap is not explained: bounded RU journal
+queries time out, while live HTTP/load keep their invocations and report no restart. Preserve the
+timeouts; do not infer a recovered historical cause. APK127 still matches9f4a17f3 and adb has no
+device. No deployment, signer change, grants/extension or capture/admission occurs. OWNER still required.
+
 5December00:30UTC — engineering resumes, with no production CLOSE or new grants. Fresh pinned
 readbacks at00:00 independently verify scheduled-1796423191-2e95a35964994e91 COMMITTED/CLEANED
 on RU/NL1/NL2, owners absent, floor27508 and leaf/CRL through02:27:09UTC. This is a real natural

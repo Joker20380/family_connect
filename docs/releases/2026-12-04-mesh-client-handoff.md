@@ -20,7 +20,7 @@ Reuse the accepted signed APK; do not unlock the vault, sign or rebuild it again
 - ARM64,16KiB alignment; accepted payload and release certificate unchanged.
 - Certificate SHA256: `67a90d1bfcd5a2c0666f0cff1b0ac5e43aaa661ca1196f89e879aa39fe20848a` (same as126).
 
-Fresh4December hash verification matches the accepted bytes. `adb devices -l`
+Fresh5December00:32UTC hash verification matches the accepted bytes. `adb devices -l`
 shows no device. No installation or public distribution has occurred. The missing
 external input is the intended existing device, unlocked with USB debugging approved.
 
@@ -54,7 +54,8 @@ for an in-place upgrade; never substitute current repository source for its inst
 generation. Linux requires full-suite, rendering/interaction, six-file build and
 extracted-runtime checks. Windows requires its native Windows gate and signed
 independent catalog with a higher sequence. No new desktop version/catalog/package
-is approved or published by this handoff. Current Linux CI is pending; a concrete
+is approved or published by this handoff. Linux47409032060 passed for da9bd93b; current
+7656af20 Linux47454858355 is running, with dependencies complete and full suite in progress. A concrete
 accepted desktop installer is still a missing delivery input. Keep existing identities
 and do not silently redirect old binaries pinned to RU.
 

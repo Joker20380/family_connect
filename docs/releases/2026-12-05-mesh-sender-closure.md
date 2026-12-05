@@ -1,5 +1,34 @@
 # RU → NL1 sender closure — source checkpoint, not production admission
 
+## Source delivery and final readback
+
+Source `7656af20d5e8251f6043ade27d4c6f5de8b59981` is committed, ordinarily pushed to the existing
+feature branch and independently matched with its remote ref. No main/history rewrite. Final local
+checks:210 focused root tests,27 CI-context tests, native synthetic PID1 late-effect/recovery fixture.
+The context run uses matching dependencies and a read-only Git executable/history mount; earlier
+host missing-RNS and minimal-image missing-Git attempts remain retained, not runtime failures.
+Disposable sender containers are removed after their original/final operation evidence is retained.
+
+Candidate wire47454858384 is SUCCESS. Phase047454858395, Linux47454858355 and native-support
+47454858546 are still running at00:35UTC. Linux has passed dependency preparation, native fixture
+build and source fixtures and reached the full suite. Render/build/extracted-runtime are not yet
+observed. These are automatic changed-input gates; no unrelated independent workflow was manually
+rerun. A documentation-only successor does not deploy this source or turn pending CI into PASS.
+
+Read-only import resolution of the actual74234eb8 launcher under its installed interpreter succeeds
+at00:33:17, with86 loaded file bindings, including messenger/RNS/cryptography. The import probe uses
+a non-main module name, prohibits application file writes/network/subprocesses, and never invokes
+snapshot/synchronize/publication. This is input evidence, not execution of accepted sender work or
+an exhaustive optional-import/generation qualification. Preserve it for composition; do not equate
+the initial nine-module manifest with complete import closure.
+
+At00:33:33–00:33:54, three default-trust HTTPS load responses contain both fresh NL,15–36s old,
+without reasons. Live HTTP/load invocations remain unchanged, NRestarts0. The historical21:14–21:16
+load failure is **not explained**: both bounded RU journal requests time out, retained separately;
+OWNER has no journal records for that interval. None of these absences identifies a terminal cause.
+No service restart, quota change or application retry was performed. APK127 is freshly rehashed to
+the accepted9f4a17f3 bytes; `adb devices -l` is empty. No handset upgrade or normal API rollout.
+
 ## Current operational evidence
 
 At5December00:00UTC /01:00Brussels, independent strict-pinned reads find:

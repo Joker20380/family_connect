@@ -21,6 +21,16 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+5December00:35UTC — source7656af20 pushed/remote-verified;210 root +27 context tests and synthetic
+native fixture PASS. Candidate wire47454858384 passes; phase047454858395/Linux47454858355/native
+47454858546 are running. Do not cancel/replay these gates or promote their pending status. Linux
+dependencies and native fixture preparation pass; full-suite/render/build/extracted completion must
+still be checked. Fresh load3/3 is good but does not erase the retained three-sample nighttime gap;
+its bounded journal reads time out. Installed read-only chat import resolution adds86 observed module
+bindings without publication; fold those and optional runtime dependencies into exact-generation
+qualification. Same full composition/admission NEXT below, no production CLOSE/HA expansion. APK127
+unchanged and no adb device; no second signing/build or identity reset. OWNER cannot be switched off.
+
 5December00:30UTC — same selected RU→NL1 task, no new target decision. Current natural renewal
 is scheduled-1796423191-2e95a35964994e91, CLEANED/unowned on all three nodes, floor27508,
 material through02:27:09UTC; OWNER-assisted only. Preserve5December19:00UTC cleanup, no extension.
