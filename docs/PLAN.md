@@ -21,6 +21,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+5December14:32UTC — finite-cohort fencing and an observation-based proof producer join the
+composer/admission source checkpoint. Continue their native integration rather than another
+standalone helper campaign: fix the retained synthetic-business diagnostics precondition, connect
+real successor publishers and complete one operation with late effects, recovery and automatic
+cycles.50 fence/proof component tests and37 composer/admission tests are distinct from this still
+unmet full-chain gate. Production is not frozen, no permission is inferred from remaining time,
+and the approved19:00UTC OWNER ending is unchanged.
+
 5December14:20UTC — continue the SAME full transfer operation. Pinned composition and separate
 admission source now exist, including no-replay recovery and the single canonical successor claim;
 their component checks are not a full native rehearsal. Integrate the actual finite-cohort fences,

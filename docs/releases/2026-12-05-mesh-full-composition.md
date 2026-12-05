@@ -55,6 +55,40 @@ not replace the native receiver/engine chain. Both isolated `-I -B --help` entry
 pass. The exact test command, image ID and four source hashes are retained in
 `B-checkpoint-37-tests.log` at the private evidence locator below.
 
+Checkpoint `d80c2f4452275349d0577ccbaa46ed82439e3d67` is pushed and its remote branch SHA
+verified. Its wire47530315909 is SUCCESS; Linux47530315855 and phase047530315869 were
+IN_PROGRESS at14:27UTC, not cancelled or substituted.
+
+## Permanent admissions and proof producer component
+
+`scripts/mesh_cohort_retirement.py` exposes `prepare`, `fence`, `observe`, `settle` for
+the pinned finite renewal/directory/manual/RPC cohort. It retains original source/config
+bytes, uses permanent launch tombstones and effective unit conditions, inspects accepted
+invocations/descendants and native renewal history, and never promotes COHORT_QUIESCENT
+to a complete downstream proof.
+
+`scripts/mesh_closure_proof.py` exposes witness preparation, attestation, finalization,
+`run` and fresh `live-status`. Its producer requires the exact component set per role,
+live gate drains, finite-launch census, pre-producer PID1 witnesses, post-producer sealing
+and actual independent AWG/Xray/mailbox observations. A witnessed engine restart requires
+the pinned immutable runtime/profile, a sealed successful job and a verified final process;
+it is not accepted merely because a different PID appears. The fixed capture template's
+proof-hash slots are finalized only after the accepted whole-state proof reader validates
+the produced evidence.
+
+50 focused root fence/proof tests PASS in1.27s, recorded with exact four source/test hashes
+in `A-checkpoint-20261205T143013Z.log`. This is a separate component result, not a native
+full-chain PASS. The create-only native fixtures are still under integration and are not
+part of that component acceptance.
+
+The first native preparation failed because the new isolated mailbox forced command's
+SSH mount namespace lacked its exact writable mailbox directory (`EROFS` before stdin).
+The fixture now adds only that directory to its own disposable unit; production sshd and
+installed receiver bytes are untouched. The failed stand remains retained. A second
+business-preparation refusal, `snapshots.support` NOT NULL, is retained rather than
+replaying completed issuance/migrations. At14:26UTC fresh three-node production reads
+still show the same CLEANED operation, no owner, floor27513 and16:12:38 expiry.
+
 ## Evidence and retained boundaries
 
 Private evidence locator: `mesh-composition-20261205-1334` under the existing

@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+5December14:32UTC — composer/admission checkpointd80c2f4452275349d0577ccbaa46ed82439e3d67 is
+pushed and remote-verified (37 focused root PASS). Finite renewal/directory admissions and the
+native closure-proof producer now have a separate50-test component checkpoint; integration remains
+in progress, not full closure. The first native preparation exposed an exact mailbox SSH mount
+write-denial, fixed in the isolated fixture without changing installed receiver bytes; its failed
+stand and UNKNOWN are retained. The next business fixture exposed an actual diagnostics/support
+precondition and is retained for correction, not replayed.14:26 fresh production readback still
+finds27513/16:12:38UTC and the same verified CLEANED operation. Production remains unchanged and
+RU authoritative; full rehearsal, production freeze and OWNER-free acceptance remain open.
+
 5December14:20UTC — the selected single-operation MESH transfer continues from80d5665f/2f180a49.
 The new pinned composer and separate successor-admission source are a component checkpoint, not
 production acceptance. They retain stage intents/UNKNOWN, delivered verification and inactive apply,

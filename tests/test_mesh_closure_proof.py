@@ -1,0 +1,451 @@
+from contextlib import ExitStack
+import json
+import os
+from pathlib import Path
+import time
+
+import pytest
+
+from scripts import mesh_closure_proof as closure
+from scripts import mesh_cohort_retirement as cohort
+from scripts import mesh_whole_state as whole
+from test_mesh_whole_state import prepared
+
+pytestmark = pytest.mark.skipif(os.geteuid() != 0, reason='isolated root-owned proof fixture')
+
+
+def write(path, value):
+    raw = value if isinstance(value, bytes) else cohort.canonical(value)+b'\n'
+    path.write_bytes(raw)
+    path.chmod(0o600)
+    return cohort.digest(raw)
+
+
+@pytest.fixture(autouse=True)
+def machine(tmp_path, monkeypatch):
+    path = tmp_path/'machine-id'
+    write(path, b'a'*32+b'\n')
+    monkeypatch.setattr(cohort, 'MACHINE', path)
+
+
+def operation(root, config, step='closure', operation='synthetic-closure-operation', expires_at=None,
+              manifest_sha256='a'*64):
+    source = cohort.digest(Path(closure.__file__).read_bytes())
+    config.update(source_sha256=source)
+    if step == 'closure':
+        config['effective_bindings_sha256'] = cohort.digest(cohort.canonical(config))
+    value = dict(schema=cohort.SCHEMA, operation=operation, manifest_sha256=manifest_sha256,
+                 expires_at=expires_at or int(time.time())+120, source_sha256=source,
+                 participants={role: dict(machine_id=cohort.MACHINE.read_text().strip(),
+                     boot_id=cohort.BOOT.read_text().strip()) for role in ('OWNER', 'RU', 'NL1', 'NL2')},
+                 steps={step: config})
+    return value, write(root/'plan.json', value)
+
+
+@pytest.fixture
+def synthetic_finalizer(prepared, tmp_path):
+    capture, path, output = prepared
+    root = tmp_path/'finalizer'
+    root.mkdir(mode=0o700)
+    for binding in capture['proofs'].values():
+        binding['sha256'] = None
+    template = tmp_path/'capture-template.json'
+    checksum = write(template, capture)
+    config = dict(participant='RU', template=dict(path=str(template), sha256=checksum),
+                  proofs={role: dict(path=binding['path']) for role, binding in capture['proofs'].items()},
+                  output=str(path))
+    value, pin = operation(root, config, 'finalize', capture['operation'], capture['expires_at'], capture['manifest_sha256'])
+    return root, pin, config, value, capture
+
+
+def test_finalizer_changes_only_six_hash_slots_and_is_repeatable(synthetic_finalizer):
+    root, pin, config, value, capture = synthetic_finalizer
+    receipt = closure.finalize(root, pin)
+    assert receipt['result'] == 'CAPTURE_PLAN_FINALIZED'
+    final = whole.plan_read(Path(config['output']), receipt['capture_plan_sha256'])
+    assert whole.proofs_read(final, whole.Budget(value['expires_at'])) == receipt['proofs']
+    for binding in final['proofs'].values():
+        binding['sha256'] = None
+    assert final == capture
+    assert closure.finalize(root, pin) == receipt
+    assert closure.status(root, pin) == receipt
+
+
+@pytest.mark.parametrize('bad', ['partial', 'expiry', 'participant', 'fence', 'source', 'outstanding', 'paidwatch'])
+def test_partial_or_foreign_receipts_never_finalize(synthetic_finalizer, bad):
+    root, pin, config, value, capture = synthetic_finalizer
+    path = Path(capture['proofs']['RU']['path'])
+    proof = cohort.parsed(path)
+    if bad == 'partial':
+        proof['result'] = 'RETIRING'
+    elif bad == 'expiry':
+        proof['expires_at'] -= 1
+    elif bad == 'participant':
+        proof['participant'] = 'NL1'
+    elif bad == 'fence':
+        proof['fence_id'] = 'other'
+    elif bad == 'source':
+        proof['source_sha256'] = 'b'*64
+    elif bad == 'outstanding':
+        proof['outstanding_workloads'] = [123]
+    else:
+        proof['paid_watch_preserved'] = False
+    write(path, proof)
+    with pytest.raises(ValueError):
+        closure.finalize(root, pin)
+    assert not Path(config['output']).exists()
+    assert not (root/'finalized.json').exists()
+
+
+def test_finalize_refuses_changed_template_and_foreign_output(synthetic_finalizer):
+    root, pin, config, value, capture = synthetic_finalizer
+    write(Path(config['output']), dict(capture, new_owner='OTHER'))
+    with pytest.raises(ValueError, match='ALREADY_DIFFERS'):
+        closure.finalize(root, pin)
+    assert not (root/'finalized.json').exists()
+
+
+def test_finalize_history_expiry_never_runs_live_readback(synthetic_finalizer, monkeypatch):
+    root, pin, config, value, capture = synthetic_finalizer
+    closure.finalize(root, pin)
+    before = {path.name: path.read_bytes() for path in root.iterdir()}
+    monkeypatch.setattr(closure.time, 'time', lambda: value['expires_at']+1)
+    with pytest.raises(ValueError, match='DEADLINE'):
+        closure.status(root, pin)
+    assert closure.status(root, pin, history=True)['result'] == 'HISTORICAL_ONLY'
+    assert before == {path.name: path.read_bytes() for path in root.iterdir()}
+
+
+@pytest.fixture
+def mailbox(tmp_path):
+    root = tmp_path/'mailbox'
+    root.mkdir(mode=0o700)
+    write(root/'.members.lock', b'')
+    write(root/'members.json', dict(sequence=7, expires_at=int(time.time())+90, public_keys=['a'*128]))
+    write(root/'settings.json', dict(public_key='b'*128))
+    write(root/'bootstrap.json', dict(server='127.0.0.1', port=4242, public_key='b'*128))
+    info = (root/'.members.lock').stat()
+    binding = dict(root=str(root), lock=[info.st_dev, info.st_ino])
+    current = closure.mailbox_read(binding, whole.Budget(time.time()+60))
+    binding['expected_sha256'] = cohort.digest(cohort.canonical(current))
+    return root, binding
+
+
+def test_independent_mailbox_readback_preserves_sequence_expiry_and_deny(mailbox):
+    root, binding = mailbox
+    config = dict(role='chat', readbacks={'mailbox': binding})
+    before = {path.name: path.read_bytes() for path in root.iterdir()}
+    assert closure.readbacks(config, whole.Budget(time.time()+60)) == {'mailbox': binding['expected_sha256']}
+    assert before == {path.name: path.read_bytes() for path in root.iterdir()}
+    members = cohort.parsed(root/'members.json')
+    members['sequence'] += 1
+    write(root/'members.json', members)
+    with pytest.raises(ValueError, match='READBACK_MISMATCH'):
+        closure.readbacks(config, whole.Budget(time.time()+60))
+
+
+def test_mailbox_accepted_writer_lock_is_not_closed(mailbox):
+    import fcntl
+    root, binding = mailbox
+    with (root/'.members.lock').open('rb') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        with pytest.raises(BlockingIOError):
+            closure.mailbox_read(binding, whole.Budget(time.time()+60))
+
+
+@pytest.fixture
+def witness(tmp_path, monkeypatch):
+    root, watch = tmp_path/'proof', tmp_path/'witness'
+    root.mkdir(mode=0o700)
+    watch.mkdir(mode=0o700)
+    units = ['fc-mesh-downstream-awg-ru.service', 'fc-mesh-downstream-tcp-ru.service']
+    plan = dict(operation='synthetic-witness-operation', manifest_sha256='a'*64, expires_at=int(time.time())+60)
+    start = time.time()-.1
+    ready = dict(plan, observed_at=start)
+    write(watch/'ready.json', ready)
+    prepared = dict(witness=dict(ready_sha256=cohort.digest(cohort.read(watch/'ready.json')), observed_at=start,
+                                 process={'pid': 1234}))
+    config = dict(witness=dict(root=str(watch), units=units))
+    write(root/'closure-producers.json', dict(observed_at=start+.02))
+    write(watch/'seal-request.json', dict(operation=plan['operation'], manifest_sha256=plan['manifest_sha256']))
+    events = [dict(event='Snapshot', active={}, at=start-.01),
+              dict(event='JobNew', job=42, unit=units[0], result=None, at=start+.01),
+              dict(event='JobRemoved', job=42, unit=units[0], result='done', at=start+.03),
+              dict(event='Snapshot', active={}, at=start+.04)]
+    raw = b''.join(cohort.canonical(event)+b'\n' for event in events)
+    write(watch/'events.jsonl', raw)
+    terminal = dict(plan, schema='fc-mesh-systemd-jobs-v1',
+                    source_sha256=cohort.digest(Path(closure.job_witness.__file__).read_bytes()),
+                    result='OBSERVED_JOBS_DRAINED', units=units, activation_permitted=False,
+                    observed_at=start+.05, events_sha256=cohort.digest(raw),
+                    outcomes={'42': dict(unit=units[0], result='done')})
+    write(watch/'terminal.json', terminal)
+    return root, watch, plan, config, prepared, events, terminal
+
+
+def test_pid1_witness_replay_checks_every_accepted_job(witness):
+    root, watch, plan, config, prepared, events, terminal = witness
+    assert closure.witness_seal(root, plan, config, prepared, whole.Budget(plan['expires_at'])) == cohort.digest(
+        cohort.read(watch/'terminal.json'))
+
+
+@pytest.mark.parametrize('bad', ['failed', 'gap', 'unfinished', 'early-seal', 'changed-events'])
+def test_job_witness_unknown_or_incomplete_refuses(witness, bad):
+    root, watch, plan, config, prepared, events, terminal = witness
+    if bad == 'failed':
+        events[2]['result'] = 'failed'
+        terminal['outcomes']['42']['result'] = 'failed'
+    elif bad == 'gap':
+        del events[1]
+    elif bad == 'unfinished':
+        del events[2]
+    elif bad == 'early-seal':
+        terminal['observed_at'] = cohort.parsed(root/'closure-producers.json')['observed_at']-.01
+    else:
+        write(watch/'events.jsonl', b'{}\n')
+    if bad != 'changed-events':
+        raw = b''.join(cohort.canonical(event)+b'\n' for event in events)
+        terminal['events_sha256'] = write(watch/'events.jsonl', raw)
+    write(watch/'terminal.json', terminal)
+    with pytest.raises(ValueError):
+        closure.witness_seal(root, plan, config, prepared, whole.Budget(plan['expires_at']))
+
+
+def test_engine_queries_are_fixed_read_only_and_independent(tmp_path, monkeypatch):
+    binary = tmp_path/'engine'
+    write(binary, b'pinned-test-reader')
+    executable = cohort.runtime_file_read(binary)
+    queries = []
+
+    def query(binding, argv, budget):
+        queries.append(argv)
+        return 'public-key\t10.0.0.2/32\n' if argv[1] == 'show' else '{"users":[]}'
+
+    process = closure.receiver.process_read(os.getpid())
+    monkeypatch.setattr(closure, 'engine_live', lambda *args: process)
+    monkeypatch.setattr(closure, 'engine_command', query)
+    config = dict(role='RU', readbacks={
+        'awg': dict(executable=executable, interface='fcopen31',
+                    expected_sha256=cohort.digest(cohort.canonical({'public-key': '10.0.0.2/32'}))),
+        'xray': dict(executable=executable, expected_sha256=cohort.digest(cohort.canonical({})))})
+    closure.readbacks(config, whole.Budget(time.time()+60))
+    assert queries == [[str(binary), 'show', 'fcopen31', 'allowed-ips'],
+                       [str(binary), 'api', 'inbounduser', '--server=127.0.0.1:18085', '-tag=friends']]
+    config['readbacks']['awg']['expected_sha256'] = 'f'*64
+    with pytest.raises(ValueError, match='EFFECT_READBACK_MISMATCH'):
+        closure.readbacks(config, whole.Budget(time.time()+60))
+
+
+def test_component_missing_or_partial_cannot_attest(tmp_path, monkeypatch):
+    root = tmp_path/'partial'
+    root.mkdir(mode=0o700)
+    config = dict(role='chat', components=[dict(kind='mailbox', root=str(root), plan_sha256='b'*64)])
+    monkeypatch.setattr(closure, 'component_plan', lambda *args: {})
+    with pytest.raises(ValueError, match='TERMINAL_REQUIRED'):
+        closure.live_components({}, config, whole.Budget(time.time()+60))
+    write(root/'sessions-quiescent.json', dict(result='SESSIONS_QUIESCENT'))
+    monkeypatch.setattr(closure.ssh, 'observe', lambda *args: dict(result='RETIRING', activation_permitted=False))
+    with pytest.raises(ValueError, match='NOT_QUIESCENT'):
+        closure.live_components({}, config, whole.Budget(time.time()+60))
+
+
+@pytest.fixture
+def chat_producer(tmp_path, mailbox, monkeypatch):
+    from control.capture_gate import initialize
+    mailbox_root, mailbox_binding = mailbox
+    root = tmp_path/'chat-proof'
+    child = tmp_path/'chat-pam'
+    root.mkdir(mode=0o700)
+    child.mkdir(mode=0o700)
+    gate = initialize(tmp_path/'gate')
+    policy = tmp_path/'policy.json'
+    write(policy, dict(capture_gate=str(gate.directory)))
+    native = tmp_path/'native.py'
+    write(native, b'raise SystemExit(75)\n')
+    entry = tmp_path/'entry.json'
+    write(entry, dict(policy=dict(path=str(policy)), entrypoint=str(native),
+                     native=dict(path=str(native)), launcher=dict(path=str(native)), binding=dict(path=str(policy))))
+    expires = int(time.time())+90
+    op = 'synthetic-chat-proof-operation'
+    manifest = 'a'*64
+    child_plan = dict(operation=op, manifest_sha256=manifest, expires_at=expires,
+                      source_sha256=cohort.digest(Path(closure.ssh.__file__).read_bytes()),
+                      entrypoint_plan=dict(path=str(entry), sha256=cohort.digest(entry.read_bytes())))
+    child_pin = write(child/'plan.json', child_plan)
+    marker = gate.directory/'receiver-closed.json'
+    closed_pin = write(marker, dict(operation=op, manifest_sha256=manifest))
+    config = dict(role='chat', fence_id='synthetic-chat-fence',
+                  components=[dict(kind='mailbox', root=str(child), plan_sha256=child_pin)],
+                  gates=[dict(path=str(gate.directory), pins={name: list(pair) for name, pair in gate.pins.items()},
+                              closed_sha256=closed_pin)], witness=None, paid_watch=None,
+                  readbacks={'mailbox': mailbox_binding})
+    plan, pin = operation(root, config, operation=op, expires_at=expires, manifest_sha256=manifest)
+    monkeypatch.setattr(closure.ssh, 'observe', lambda *args: dict(result='SESSIONS_QUIESCENT',
+        activation_permitted=False, outstanding_pids=[]))
+    return root, child, gate, config, plan, pin
+
+
+def test_real_gate_mailbox_join_produces_exact_consumable_schema(chat_producer):
+    root, child, gate, config, plan, pin = chat_producer
+    closure.prepare(root, pin)
+    write(child/'sessions-quiescent.json', dict(result='SESSIONS_QUIESCENT'))
+    proof = closure.attest(root, pin)
+    assert proof['result'] == 'CLOSED' and proof['actions'] == ['chat-sync']
+    binding = dict(path=str(root/'proof.json'), sha256=cohort.digest((root/'proof.json').read_bytes()),
+                   source_sha256=config['source_sha256'], schema=proof['schema'], fence_id=config['fence_id'],
+                   effective_bindings_sha256=config['effective_bindings_sha256'])
+    assert whole.proofs_read(dict(plan, proofs={'chat': binding}), whole.Budget(plan['expires_at'])) == {
+        'chat': binding['sha256']}
+    assert closure.attest(root, pin) == proof
+    before = {path.name: path.read_bytes() for path in root.iterdir()}
+    observed = closure.observe(root, pin)
+    assert observed['observed_at'] >= proof['observed_at']
+    assert before == {path.name: path.read_bytes() for path in root.iterdir()}
+
+
+def test_witness_preparation_cannot_follow_producer_terminal(chat_producer):
+    root, child, gate, config, plan, pin = chat_producer
+    write(child/'sessions-quiescent.json', dict(result='SESSIONS_QUIESCENT'))
+    with pytest.raises(ValueError, match='PRECEDE_PRODUCERS'):
+        closure.prepare(root, pin)
+    assert not (root/'closure-prepared.json').exists()
+
+
+def test_unsettled_gate_receipt_cannot_be_promoted(chat_producer):
+    root, child, gate, config, plan, pin = chat_producer
+    closure.prepare(root, pin)
+    write(child/'sessions-quiescent.json', dict(result='SESSIONS_QUIESCENT'))
+    write(gate.directory/'pending'/'unknown', b'uncertain effect')
+    with pytest.raises(OSError, match='UNSETTLED_OPERATION'):
+        closure.attest(root, pin)
+    assert not (root/'proof.json').exists()
+
+
+def test_final_proof_post_io_deadline_never_returns_closed(chat_producer, monkeypatch):
+    root, child, gate, config, plan, pin = chat_producer
+    closure.prepare(root, pin)
+    write(child/'sessions-quiescent.json', dict(result='SESSIONS_QUIESCENT'))
+    original = closure.save
+
+    def delayed(path, value):
+        original(path, value)
+        if path.name == 'proof.json':
+            monkeypatch.setattr(closure.time, 'time', lambda: plan['expires_at']+1)
+
+    monkeypatch.setattr(closure, 'save', delayed)
+    with pytest.raises(ValueError, match='DEADLINE'):
+        closure.attest(root, pin)
+    assert (root/'proof.json').exists()
+    assert closure.observe(root, pin, history=True)['result'] == 'HISTORICAL_ONLY'
+
+
+def test_composer_rejects_mutation_before_all_witnesses(synthetic_finalizer):
+    root, pin, config, plan, capture = synthetic_finalizer
+    config['sequence'] = [dict(kind='cohort', action='fence', root=str(root/'child'), plan_sha256='b'*64)]
+    pin = write(root/'plan.json', plan)
+    with pytest.raises(ValueError, match='ALL_FIVE_WITNESS'):
+        closure.run(root, pin)
+    assert not (root/'step-00-intent.json').exists()
+
+
+def test_composer_never_accepts_arbitrary_shell_step(synthetic_finalizer):
+    root, pin, config, plan, capture = synthetic_finalizer
+    config['sequence'] = [dict(kind='shell', action='run', root=str(root/'child'), plan_sha256='b'*64)]
+    pin = write(root/'plan.json', plan)
+    with pytest.raises(ValueError, match='SEQUENCE_ACTION'):
+        closure.run(root, pin)
+
+
+def test_direct_file_cli_does_not_depend_on_pythonpath():
+    import subprocess
+    import sys
+    for module in (cohort, closure):
+        result = subprocess.run([sys.executable, '-I', str(Path(module.__file__).resolve()), '--help'],
+                                env={'PATH': '/usr/bin:/bin'}, capture_output=True, timeout=5)
+        assert result.returncode == 0, result.stderr
+
+
+def test_staged_component_plan_does_not_forge_preparation(chat_producer):
+    root, child, gate, config, plan, checksum = chat_producer
+    original = config['components'][0]
+    staged = root/'staged-child.json'
+    staged.write_bytes((child/'plan.json').read_bytes())
+    staged.chmod(0o600)
+    item = dict(original, root=str(root/'not-created'), plan_path=str(staged))
+    assert closure.component_plan(plan, item) == cohort.parsed(staged)
+    assert not Path(item['root']).exists()
+    write(staged, {'unbound': True})
+    with pytest.raises(ValueError, match='COMPONENT_PLAN_PIN'):
+        closure.component_plan(plan, item)
+
+
+def test_component_runtime_is_pinned_and_restores_after_failure(tmp_path):
+    path = tmp_path/'runtime-contract.json'
+    checksum = write(path, {'schema': 'not-consumed-by-this-context-test'})
+    item = dict(kind='sender', runtime_contract=dict(path=str(path), sha256=checksum))
+    before = closure.sender.INPUT_CONTRACT, closure.sender.INPUT_CONTRACT_SHA256
+    with pytest.raises(RuntimeError, match='injected'):
+        with closure.component_runtime(item):
+            assert closure.sender.INPUT_CONTRACT == path
+            assert closure.sender.INPUT_CONTRACT_SHA256 == checksum
+            raise RuntimeError('injected')
+    assert (closure.sender.INPUT_CONTRACT, closure.sender.INPUT_CONTRACT_SHA256) == before
+    item['kind'] = 'receiver'
+    with pytest.raises(ValueError, match='RUNTIME_SCOPE'):
+        with closure.component_runtime(item):
+            pytest.fail('foreign runtime accepted')
+
+
+@pytest.fixture
+def restarted_engine(tmp_path, monkeypatch):
+    current = closure.receiver.process_read(os.getpid())
+    before = dict(current, pid=99999999, start='1')
+    unit_file = tmp_path/'engine.service'
+    write(unit_file, b'[Service]\n')
+    properties = dict(ActiveState='active', SubState='running', Job='', MainPID=str(current['pid']),
+                      NeedDaemonReload='no', FragmentPath=str(unit_file))
+    monkeypatch.setattr(closure.receiver, 'unit_read', lambda *args: properties)
+    monkeypatch.setattr(closure, 'engine_profile', lambda *args: {'immutable': True})
+    native_read = closure.receiver.process_read
+
+    def process_read(pid):
+        if pid == before['pid']:
+            raise FileNotFoundError()
+        return native_read(pid)
+
+    monkeypatch.setattr(closure.receiver, 'process_read', process_read)
+    binding = dict(unit='fc-mesh-downstream-awg-ru.service', process=before,
+        executable=cohort.runtime_file_read(Path(current['executable'])),
+        witnessed_restart=dict(profile={'immutable': True}, files=[cohort.runtime_file_read(unit_file)]))
+    witness = tmp_path/'witness'
+    witness.mkdir(mode=0o700)
+    age = float(Path('/proc/uptime').read_text().split()[0])-int(current['start'])/os.sysconf('SC_CLK_TCK')
+    write(witness/'ready.json', dict(observed_at=time.time()-age-2))
+    terminal = dict(result='OBSERVED_JOBS_DRAINED', observed_at=time.time(),
+        outcomes={'1': dict(unit=binding['unit'], result='done')})
+    write(witness/'terminal.json', terminal)
+    return binding, dict(role='RU', witness={'root': str(witness)}), properties, terminal, current
+
+
+def test_successful_witness_binds_actual_restarted_engine(restarted_engine):
+    binding, config, properties, terminal, current = restarted_engine
+    observed = closure.engine_live('awg', binding, config, whole.Budget(time.time()+60))
+    closure.receiver.process_matches(observed, current)
+
+
+@pytest.mark.parametrize('bad', ['job', 'unit', 'runtime', 'profile', 'startup'])
+def test_restarted_engine_unknown_or_unpinned_refuses(restarted_engine, bad):
+    binding, config, properties, terminal, current = restarted_engine
+    if bad == 'job':
+        terminal['outcomes']['1']['result'] = 'failed'
+    elif bad == 'unit':
+        terminal['outcomes']['1']['unit'] = 'other.service'
+    elif bad == 'runtime':
+        binding['witnessed_restart']['files'] = []
+    elif bad == 'profile':
+        binding['witnessed_restart']['profile'] = {'different': True}
+    else:
+        terminal['observed_at'] = 1
+    write(Path(config['witness']['root'])/'terminal.json', terminal)
+    with pytest.raises(ValueError):
+        closure.engine_live('awg', binding, config, whole.Budget(time.time()+60))
