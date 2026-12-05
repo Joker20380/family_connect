@@ -70,7 +70,7 @@ are deduplicated durably. Without them the adapter suppresses identical text for
 intentional repeat, and cannot distinguish a delayed retry outside the window.
 No unsolicited notification delivery to glasses is implemented or claimed.
 
-## Network: prepared, not end-to-end accepted
+## Network: mobile-data transport verified, G2 acceptance pending
 
 At this checkpoint the LAN URL is:
 
@@ -115,14 +115,16 @@ No usable pre-existing phone/laptop protected route was found. Installed officia
 Tailscale **1.106.4** static amd64 binaries, SHA256 checked against the official
 HTTPS `.sha256`: `b2ed0c7b6109669d690ceef57e9112a0fc24f45c5cafacdc2ae999a91d1050f1`.
 Private `even-codex-tailscale.service` uses userspace networking, no root/TUN or
-host routing change. It is active but **Logged out**. Enrollment must be performed
-by the owner, not inferred from installed binaries. No100.x address is invented.
+host routing change. Initially it was active but **Logged out**. Enrollment must
+be performed by the owner, not inferred from installed binaries.
 On the owner's continuation request, the login link is opened in the local browser
 without printing it to captured output, and Tailscale is opened on Android. A local
 graphical terminal runs login followed by private Serve on successful enrollment.
-The latest observed state is still `NeedsLogin`; no phone identity, VPN permission
-or account is chosen automatically. The next step is owner authentication in the
-same tailnet on both devices, followed by reading the actual assigned IP.
+The initial observed state was `NeedsLogin`; no phone identity, VPN permission
+or account was chosen automatically. The owner subsequently confirmed login on
+both devices. Fresh daemon status now verifies `Running`, self online, an online
+Android peer and no health warnings. The assigned numeric tailnet address is read
+from this daemon, not guessed; the exact full URL is supplied directly to the owner.
 
 ```sh
 sh ~/.local/share/even-codex/tailscale-setup.sh login
@@ -135,11 +137,30 @@ On Android, Tailscale was absent at entry. After explicit owner authorization to
 operate the USB phone, official **1.106.4 universal APK** was downloaded, matched
 to the official HTTPS checksum
 `2e74591e1f7ddee4d1070ebe3b1cd7a5786dd882759d0d9a7ca25552147ca7e1`,
-and `adb install -r` completed **Success**. Login and VPN connection are not yet
-performed. Sign into the same tailnet and enable its VPN. **That occupies Android's single VPN slot and may
-disconnect Family Connect VPN.** Neither VPN is silently switched by this setup.
-Use the resulting numeric Tailscale IP for the remote chat URL. Remote access and
-phone-to-laptop Tailscale traffic still require real verification.
+and `adb install -r` completed **Success**. The owner has now completed login and
+connected the phone VPN. **That occupies Android's single VPN slot and may
+disconnect Family Connect VPN.** This conflict was disclosed before connection.
+Fresh Serve status confirms only TCP18790 forwarding to127.0.0.1:18790, with no
+public Funnel. The existing Codex thread, model, approval policy and token remain
+unchanged; no bridge restart or task execution is needed for this network change.
+
+Physical-phone network qualification now passes:
+
+- Android shell sends HTTP directly to the laptop's assigned tailnet IP, not its
+  USB localhost mapping. Both routes reject a wrong token with401.
+- Authenticated GET models and POST chat/status return200/application-json, with
+  a nonempty chat message; Even's `openclaw`/`main` and `stream:true` are accepted.
+- Phone prestate Wi-Fi on/mobile data on is checked. Wi-Fi is temporarily disabled;
+  both authenticated routes still return200 through mobile data and Tailscale.
+  The original Wi-Fi enabled state is restored in a `finally` block and verified.
+- USB remains attached solely to drive the diagnostic shell; the HTTP destination
+  is the tailnet IP, so ADB reverse is not the HTTP transport. This is a real mobile
+  network test, not yet a physically unplugged Even/G2 voice-display test.
+
+The private receipt is `~/.local/state/even-codex/remote-network-check.json`, outside
+Git. The token is passed via shell stdin, not command arguments or source/logs.
+Owner must now replace only the existing Even Custom Agent URL with the supplied
+tailnet URL, preserving name/token. Cable-free G2 voice/display acceptance remains.
 
 ## Handoff and rollback
 
@@ -148,8 +169,10 @@ in a local laptop terminal (never from a captured command/log). Project/session:
 `even-agent status`. Normal start/status/restart/stop commands and removal are in
 [the integration runbook](../../integrations/even_codex/README.md).
 
-After LAN reachability or Tailscale is resolved, enter the name/full URL/token
-in Custom agent, save/select it, and say **“Hey Even, назови подключённый проект”**.
+Tailscale mobile-data reachability is now verified. Replace only the full URL in
+the existing Custom agent, save/select it, unplug USB and turn off phone Wi-Fi
+while keeping mobile data and Tailscale connected. Then say
+**“Hey Even, назови подключённый проект”**.
 An acceptance acknowledgement may arrive before the result; then say **“покажи
 результат”**. Need actual G2 input and displayed answer before full acceptance.
 ADB HTTP testing is not a glasses voice test. No physical display result is claimed.

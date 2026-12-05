@@ -13,11 +13,14 @@ Owner-authorized USB forwarding passes both HTTP routes from physical Android.
 After manual Even entry, the owner reports it works with USB but stops unplugged;
 this confirms the USB dependency, not remote or independently observed G2 acceptance.
 MIUI account-gated UI injection is not bypassed; continue with manual phone input.
-Tailscale1.106.4 userspace service is installed, checksum verified, **logged out**:
-owner login and Android VPN setup remain; official checksum-verified Android
-Tailscale1.106.4 is now installed over USB. Owner login is opened in the laptop
-browser and Tailscale on Android; authentication remains pending, no tailnet IP
-or remote PASS yet. The local login window configures private Serve after login.
+Owner completed Tailscale1.106.4 enrollment on both devices: laptop Running,
+Android peer online, private TCP Serve18790→loopback active, public Funnel absent.
+Physical Android→laptop tailnet HTTP passes both authenticated JSON routes and
+both wrong-token401 checks. With phone Wi-Fi temporarily disabled, mobile-data
+GET models and POST status also pass200; original Wi-Fi state is restored.
+USB carries only diagnostic shell control for these checks, not HTTP forwarding.
+Remote network qualification passes; manually replacing Even's USB URL with the
+assigned tailnet URL and a cable-free G2 voice/display test remain pending.
 No product version, public artifact/catalog, fleet service or deployment changed.
 [Exact tests, blockers, setup and rollback](releases/2026-12-05-even-codex.md).
 

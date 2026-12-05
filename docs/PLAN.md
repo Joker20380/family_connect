@@ -6,16 +6,19 @@
 Prepare Even AI Custom Agent→local Codex→the existing Family Connect repository,
 not a new HA/fleet task. Dependencies: existing ChatGPT login, compatible local
 app-server, separate bearer token, owner-held persistent thread and reachable
-phone network. Laptop implementation and safe live qualification are complete;
-LAN Android reachability and owner Tailscale enrollment remain blocked on local
-network/admin/account actions. USB-forwarded Android HTTP passes; the owner also
+phone network. Laptop implementation and safe live qualification are complete.
+LAN Android reachability remains unresolved, but the selected Tailscale route now
+passes physical Android HTTP checks, including mobile data with phone Wi-Fi off.
+Both devices are enrolled/online; private TCP Serve is active without Funnel.
+USB-forwarded Android HTTP passes; the owner also
 reports success after manual Even entry, then loss on unplugging as expected.
 Do not pursue account-gated MIUI injection: manual entry is the chosen path.
-Laptop browser login and Android Tailscale are opened; await same-account owner
-authentication, private Serve and the actual tailnet URL. Completion gate: real G2 voice request and visible
-reply, then remote test with Android Tailscale connected (VPN-slot conflict must
-be acknowledged). No automatic notification delivery is claimed. Next: owner
-network/login step, then one Custom Agent voice test; do not start a queued HA or
+The actual assigned tailnet URL is supplied privately to the owner; token and
+persistent Codex thread are unchanged. Completion gate: real cable-free G2 voice
+request and visible reply over mobile data with Android Tailscale connected;
+the VPN-slot conflict has been disclosed. No automatic notifications are claimed.
+Next: owner replaces only Even's URL, then one remote Custom Agent voice test;
+do not start a queued HA or
 production task because this workstation setup ends.
 [Runbook](../integrations/even_codex/README.md) · [checkpoint](releases/2026-12-05-even-codex.md).
 
