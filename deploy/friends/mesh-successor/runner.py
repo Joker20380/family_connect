@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import resource
+import re
 import signal
 import secrets
 import socket
@@ -193,6 +194,7 @@ def bind_gateway_routes(config):
     original = gateway_dispatch.registration_command
     roles = {'185.251.89.19': 'RU', '185.10.158.212': 'NL1', '185.10.158.196': 'NL2'}
     def registration_command(host, local_gateway):
+        target.require(host in roles and local_gateway in roles, 'TARGET_UNMAPPED_LOGICAL_GATEWAY')
         command = original(host, local_gateway)
         if host == local_gateway:
             target.require(roles[host] == 'NL1', 'TARGET_LOCAL_RECEIVER_ROLE')
@@ -507,8 +509,26 @@ def sample_load(config, receipt):
 
 def run(args):
     history = args.action != 'initialize-gate'
-    plan, config, mapping, budget = target.load(args.plan, args.plan_sha256, history=history)
+    plan, config, mapping, budget = target.load(args.plan, args.plan_sha256, history=history,
+                                               stage_only=args.action == 'namespace-check')
     root = Path(config['root'])
+    if args.action == 'namespace-check':
+        receipt = json.loads(target.read(root / 'staged.json'))
+        target.require(receipt == target.result(plan, args.plan_sha256, config, 'STAGED_INACTIVE',
+                       receipt['pins'], package=True), 'TARGET_STAGE_BINDING')
+        target.verify_files(root, receipt, budget)
+        identity = target.runtime_identity(config)
+        sys.path.insert(0, str(root / 'application/friends-http.pyz'))
+        module = importlib.import_module('control.friends.chat_sync')
+        expected = str(root / 'application/friends-http.pyz/control/friends/chat_sync.py')
+        target.require(module.__file__ == expected, 'TARGET_API_IMPORT_PROVENANCE')
+        output = target.command([config['python'], '-I', '-B', str(root / 'publisher.py'),
+                                 '--root', str(root), 'namespace-check'], budget)
+        budget.remaining()
+        print(json.dumps(dict(result='RUNTIME_NAMESPACE_OBSERVED', operation=plan['operation'],
+              plan_sha256=args.plan_sha256, effect_id=receipt['effect_id'], process=process_identity(),
+              identity=identity, api_module=expected, publisher=json.loads(output), business_effect=False)))
+        return
     receipt = target.staged_receipt(plan, args.plan_sha256, config, budget)
     archive = 'friends-http.pyz' if args.action == 'api' else 'native-api.pyz'
     sys.path[:0] = [str(root / 'application'), str(root / 'application' / archive)]
@@ -531,6 +551,9 @@ def run(args):
                    activation['admission_sha256'] == intent['admission_sha256'], 'TARGET_ACTIVATION_BINDING')
     target.admission_read(intent['admission_path'], intent['admission_sha256'], plan, args.plan_sha256,
                           receipt['effect_id'], budget, receipt, admitted_at=activation['admitted_at'])
+    publications = target.initial_publications(config, receipt)
+    if args.action == 'coordinator' or (root / 'activated.json').exists():
+        target.require(publications['result'] == 'CONFIRMED', 'TARGET_INITIAL_PUBLICATIONS_MISSING')
     if args.action == 'reload-tls':
         observed = target.units(config, budget, inactive=False)
         target.require(observed['api']['ActiveState'] == 'active' and int(observed['api']['MainPID']) > 1,
@@ -543,7 +566,8 @@ def run(args):
                          invocation=observed['api']['InvocationID'], result='ACTUAL_TLS_LISTENER_VERIFIED'))
         return
     target.save(root / 'records' / (args.action + '-start-' + invocation() + '.json'),
-                dict(effect_id=receipt['effect_id'], process=process_identity(), business_replay=False))
+                dict(effect_id=receipt['effect_id'], process=process_identity(), business_replay=False,
+                     runtime_identity=target.runtime_identity(config)))
     if args.action == 'api':
         serve_api(config, mapping, receipt)
     elif args.action == 'signer':
@@ -563,7 +587,7 @@ def main():
     parser.add_argument('--plan-sha256')
     parser.add_argument('--binding', type=Path)
     parser.add_argument('action', choices=('check', 'initialize-gate', 'api', 'signer', 'coordinator',
-                                         'reload-tls', 'chat', 'paid', 'directory', 'load'))
+                                         'reload-tls', 'chat', 'paid', 'directory', 'load', 'namespace-check'))
     args = parser.parse_args()
     try:
         if args.binding is not None:
@@ -572,8 +596,11 @@ def main():
             args.plan, args.plan_sha256 = Path(binding['plan_path']), binding['plan_sha256']
         target.require(args.plan is not None and args.plan_sha256 is not None, 'TARGET_PLAN_REQUIRED')
         run(args)
-    except Exception:
-        print(json.dumps(dict(result='UNKNOWN_OR_REFUSED', automatic_retry=False)))
+    except Exception as error:
+        reason = str(error)
+        reason = reason if re.fullmatch(r'[A-Z][A-Z0-9_]{0,95}', reason) else 'PRECONDITION_OR_RUNTIME_EXCEPTION'
+        print(json.dumps(dict(result='UNKNOWN_OR_REFUSED', automatic_retry=False,
+                              reason=reason, exception_type=type(error).__name__[:64])))
         raise SystemExit(1) from None
 
 

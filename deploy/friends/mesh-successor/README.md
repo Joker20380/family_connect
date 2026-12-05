@@ -87,7 +87,12 @@ Native controller retains schema2 and actual fields `node_config,coordinator_sta
 nl_source_sha256,ssh,approved_leaf_crl_schedule,secondary`. SSH uses
 `key,known_hosts,target`. Barrier units are exactly API service, chat timer, chat
 service, directory timer, directory service, all with the new prefix. Coordinator
-Requires signer, not API. API Wants chat.timer, restoring it on native barrier resume.
+Requires signer, not API. API has no publisher Wants dependency. Native RU barrier
+resume starts only indices0 and3: API and directory.timer. Directory.timer Wants
+chat.timer; both timers require the initial-publications marker, as does paid.timer.
+Activation seals that marker only after all three initial publications are verified.
+The marker binds operation, plan, effect, admission and exact publication receipts;
+status and runtime starts validate those bindings without creating new markers.
 
 ## Publishers and receivers
 
@@ -105,9 +110,32 @@ Chat SHA is `74234eb8ef84e6d0a140a1da4f20f968c50f863ac815680b874e3799b65ad294`;
 paid SHA is `ff4601aa3bb0990b4f8566aadde1fd6b12120bffbd912b4b901e2d77a114d6aa`.
 Imports are the separately pinned original app `.py` tree. Existing support
 publication additionally requires `chat-support.json` and `support-inventory-hmac.key`.
-Private namespaces bind target Access state, new imports and new configuration over
-the original chat ROOT. API receives equivalent bindings and new paid commands;
-the captured CLOSED gate is never used as target runtime.
+Private namespaces retain the canonical venv and bind only pinned app imports and
+new configuration files. No whole Access directory or SQLite/WAL file is bound.
+Normal HTTP uses its original `--root` argument. The separate chat adapter verifies
+the pinned installed `control.friends.chat_sync` module, sets its `ROOT` to mapped
+Access, then executes unchanged74234. This is declared runtime input plumbing,
+not a claim that the original script supports a root argument. DB/WAL and atomic
+support-file replacement use the same real mapped directory. The captured CLOSED
+gate is never used as target runtime.
+
+`prepare_configuration(..., operational_files={absolute_source_path:sha256})`
+accepts the exact256+101 runtime dependency manifest, plus resolved Python and
+canonical `pyvenv.cfg` (idempotently added and checked). Configuration retains the
+exact map and `runtime_namespace`; no module discovery substitutes for supplied
+pins. Every load checks those bytes. Real service start records include actual
+UID/GID, `sys.prefix`, executable, RNS/cryptography file origins, mount namespace,
+cgroup and the dependency-map hash. File change detection excludes access time.
+
+Before capture, install the staged units inactive, then explicitly run
+`systemctl start <prefix>-namespace-probe.service` and retain its invocation-scoped
+journal. Its structured `RUNTIME_NAMESPACE_OBSERVED` verifies canonical Python,
+normal HTTP imports and a separate original-chat process under the private app
+bind, without business writes or admission. The probe intentionally excludes
+finite target configuration mounts until the mapped target exists after apply;
+actual API/chat start records and publication receipts supply that later proof.
+The probe is not an issuer, readiness or continuity acceptance. Refusals report a
+bounded precondition code/type, never arbitrary exception text.
 
 Directory routes are native `{schema:1,gateways:{nl-amsterdam-1:{gateway,ssh},
 nl-amsterdam-2:{gateway,ssh}}}`, exactly matching node/controller identities.

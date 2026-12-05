@@ -139,13 +139,14 @@ def prepared(tmp_path, monkeypatch):
                   restricted_dir='state/restricted', python=sys.executable,
                   archive=dict(path=str(archive), sha256=target.ARCHIVE_SHA256),
                   tls=dict(root=str(tls), certificate=str(tls / 'fullchain.pem'), private_key=str(tls / 'privkey.pem'),
-                           bind='127.0.0.1', probe_host='127.0.0.1', server_name='localhost', port=8443),
+                           bind='127.0.0.2', probe_host='127.0.0.2', server_name='localhost', port=8443),
                   runtime=dict(files=runtime, node_config=node, coordinator_config=coordinator,
                                native_archive=dict(path=str(archive), sha256=target.digest(archive.read_bytes()))),
                   barrier_units=barrier, auxiliary_units={}, publishers=publishers,
                   successor_receiver=dict(script=fixture_file('receiver.py', b'pass\n'),
                       plan=store(tmp_path / 'receivers.json', receiver_plan)), api_bindings=api_bindings,
                   read_checks=[dict(path=str(state / 'state/access/access.db'), identity=dict(name='root', uid=0, gid=0))])
+    config['operational_files'], config['runtime_namespace'] = target.runtime_environment(sys.executable, {})
     config_pin = store(tmp_path / 'normal.json', config)
     plan = dict(schema='fc-mesh-transfer-operation-v1', operation=mapping['operation'], manifest_sha256='4' * 64,
                 expires_at=int(time.time()) + 600, source_sha256='5' * 64, pinnedconfigs=dict(normal_target=config_pin))
@@ -168,8 +169,9 @@ def prepared(tmp_path, monkeypatch):
         if arguments[1:2] == ['show']:
             name = arguments[2]
             restart = 'on-failure' if name.endswith(('-api.service', '-signer.service')) else 'no'
-            return ('LoadState=loaded\nActiveState=inactive\nMainPID=0\nDropInPaths=\nNeedDaemonReload=no\n'
-                    'Restart=' + restart + '\nInvocationID=\nFragmentPath=' + str(Path(config['root']) / 'units' / name) + '\n')
+            process = 'MainPID=0\nRestart=' + restart + '\n' if name.endswith('.service') else ''
+            return ('LoadState=loaded\nActiveState=inactive\nDropInPaths=\nNeedDaemonReload=no\n' + process +
+                    'InvocationID=\nFragmentPath=' + str(Path(config['root']) / 'units' / name) + '\n')
         return ''
 
     monkeypatch.setattr(target, 'command', command)
@@ -184,6 +186,34 @@ def rebind(fixture):
     fixture.plan['pinnedconfigs']['normal_target']['sha256'] = target.digest(path.read_bytes())
     fixture.path.write_bytes(target.canonical(fixture.plan) + b'\n')
     fixture.pin = target.digest(fixture.path.read_bytes())
+
+
+def mock_publications(monkeypatch, fixture):
+    original = target.publication_history
+    def observe(root, role, effect_id, **options):
+        cycle = root / 'records/publications' / role / 'component-fixture'
+        if not cycle.exists():
+            cycle.mkdir(parents=True)
+            active = json.loads((root / 'activation.json').read_bytes())
+            now = time.time()
+            intent = store(cycle / 'intent.json', dict(role=role, effect_id=effect_id,
+                transfer_operation=fixture.plan['operation'], admission_sha256=active['admission_sha256'],
+                created_at=now, expires_at=now + 60))
+            prefix = cycle / 'command-0'
+            prefix.with_suffix('.request').write_bytes(b'component request')
+            prefix.with_suffix('.response').write_bytes(b'component response')
+            command_intent = store(prefix.with_suffix('.intent.json'), dict(at=now, expires_at=now + 60))
+            command = dict(intent_sha256=command_intent['sha256'], at=now,
+                           request_sha256=target.digest(b'component request'),
+                           response_sha256=target.digest(b'component response'))
+            store(prefix.with_suffix('.result.json'), command)
+            value = dict(result=role.upper() + '_PUBLISHED')
+            native = store(cycle / 'native-result.json', dict(intent_sha256=intent['sha256'], value=value,
+                           commands=[dict(prefix=str(prefix), **command)], at=now))
+            store(cycle / 'result.json', dict(effect_id=effect_id, intent_sha256=intent['sha256'],
+                  native_result_sha256=native['sha256'], value=value, at=now))
+        return original(root, role, effect_id, **options)
+    monkeypatch.setattr(target, 'publication_history', observe)
 
 
 def admission(fixture, response, **overrides):
@@ -226,9 +256,7 @@ def test_terminal_fsync_crossing_deadline_retains_receipt_without_success(prepar
         receipt = target.stage(prepared.path, prepared.pin)
     if action == 'activate':
         approval = admission(prepared, receipt)
-        monkeypatch.setattr(target, 'publication_history', lambda root, role, effect_id, **kwargs:
-            dict(result='NATIVE_PUBLICATION_RECORDED', latest=dict(created_at=clock[0],
-                 value=dict(result=role.upper() + '_PUBLISHED'))))
+        mock_publications(monkeypatch, prepared)
     original = target.save
     def save(path, value):
         original(path, value)
@@ -382,14 +410,20 @@ def test_real_publisher_units_use_private_new_routes_not_captured_runtime(prepar
     target.stage(prepared.path, prepared.pin)
     api = (prepared.root / 'units/fc-mesh-successor-fixture-api.service').read_text()
     chat = (prepared.root / 'units/fc-mesh-successor-fixture-chat.service').read_text()
-    assert 'Wants=fc-mesh-successor-fixture-chat.timer' in api
+    assert 'Wants=' not in api
     assert 'api-register.py:/opt/apps/family_connect/friends-awg/awg-gateway.py' in api
     assert 'config/api/registration_key:/opt/apps/family_connect/friends-awg/registration-key' in api
     assert 'config/paid-commands.json:' + str(prepared.state / 'state/access/transport-commands.json') in api
-    assert 'BindPaths=' + str(prepared.state / 'state/access') + ':' + target.LEGACY_CHAT_ROOT in chat
+    assert 'BindPaths=' not in chat and 'BindPaths=' not in api
+    assert str(prepared.state / 'state/access/chat-sync-key') in chat
     assert 'chat-imports:' + target.LEGACY_CHAT_ROOT + '/app' in chat
     assert 'Restart=no' in chat and 'Persistent=false' in (prepared.root / 'units/fc-mesh-successor-fixture-paid.timer').read_text()
     assert not list(prepared.root.glob('activation*'))
+    directory = (prepared.root / 'units/fc-mesh-successor-fixture-directory.timer').read_text()
+    assert 'Wants=fc-mesh-successor-fixture-chat.timer' in directory
+    for role in ('paid', 'chat', 'directory'):
+        timer = (prepared.root / ('units/fc-mesh-successor-fixture-' + role + '.timer')).read_text()
+        assert 'ConditionPathExists=' + str(prepared.root / 'initial-publications.json') in timer
 
 
 @pytest.mark.parametrize('fault', ['expired', 'nan', 'machine', 'archive', 'port', 'mapping', 'live', 'database', 'coordinator'])
@@ -463,9 +497,7 @@ def test_activation_intent_precedes_every_effect_and_refuses_replay(prepared, mo
 def test_activation_dispatch_is_not_effect_acceptance(prepared, monkeypatch):
     response = target.stage(prepared.path, prepared.pin)
     approval = admission(prepared, response)
-    monkeypatch.setattr(target, 'publication_history', lambda root, role, effect_id, **kwargs:
-        dict(result='NATIVE_PUBLICATION_RECORDED', latest=dict(created_at=time.time(),
-             value=dict(result=role.upper() + '_PUBLISHED'))))
+    mock_publications(monkeypatch, prepared)
     activated = target.activate(prepared.path, prepared.pin, approval['path'], approval['sha256'])
     assert activated['result'] == 'ACTIVATION_DISPATCHED'
     observed = target.status(prepared.path, prepared.pin)
@@ -477,6 +509,12 @@ def test_activation_dispatch_is_not_effect_acceptance(prepared, monkeypatch):
         assert not evidence['old_writer_reopen_permitted']
     starts = [command for command in prepared.commands if 'start' in command]
     assert len(starts) == 12 and '--no-block' in starts[-2]
+    services = [next(index for index, command in enumerate(starts)
+                if command[-1].endswith('-' + role + '.service')) for role in ('paid', 'chat', 'directory')]
+    timers = [next(index for index, command in enumerate(starts)
+              if command[-1].endswith('-' + role + '.timer')) for role in ('paid', 'chat', 'directory')]
+    assert max(services) < min(timers)
+    assert observed['initial_publications']['result'] == 'CONFIRMED'
     assert not activated['continuity_qualified'] and not activated['production_freeze_permitted']
 
 
@@ -671,7 +709,7 @@ def test_units_restarts_only_listener_processes_not_business_cycles():
         assert ('Restart=on-failure' if path.name in ('api.service.in', 'signer.service.in') else 'Restart=no') in text
         assert '[Install]' not in text
         assert 'ProtectSystem=strict' in text and 'NoNewPrivileges=yes' in text
-        if path.name not in ('tls-reload.service.in', 'load.service.in'):
+        if path.name not in ('tls-reload.service.in', 'load.service.in', 'namespace-probe.service.in'):
             assert 'SendSIGKILL=no' in text and 'TimeoutStopSec=infinity' in text
     assert 'Persistent=false' in (RUNNER.parent / 'coordinator.timer.in').read_text()
 
@@ -687,11 +725,10 @@ def test_rpc_framing_has_size_limit():
 def test_admitted_listener_restarts_after_transfer_expiry_without_replay(prepared, monkeypatch):
     receipt = target.stage(prepared.path, prepared.pin)
     approval = admission(prepared, receipt)
-    monkeypatch.setattr(target, 'publication_history', lambda root, role, effect_id, **kwargs:
-        dict(result='NATIVE_PUBLICATION_RECORDED', latest=dict(created_at=time.time(),
-             value=dict(result=role.upper() + '_PUBLISHED'))))
+    mock_publications(monkeypatch, prepared)
     target.activate(prepared.path, prepared.pin, approval['path'], approval['sha256'])
     module = runner_module()
+    monkeypatch.setattr(target, 'runtime_identity', lambda config: dict(result='COMPONENT_TEST_ONLY'))
     seen = []
     monkeypatch.setattr(target.time, 'time', lambda: prepared.plan['expires_at'] + 100)
     monkeypatch.setattr(module, 'serve_api', lambda *args: seen.append('listener'))
@@ -746,10 +783,12 @@ def test_expired_after_native_dispatch_preserves_unknown_not_success(prepared, m
     assert not list((prepared.root / 'records').glob('rpc-*-result.json'))
 
 
-def test_actual_accepted_archive_tls_mapping_and_real_reload(prepared):
+def test_actual_accepted_archive_tls_mapping_and_real_reload(prepared, record_property):
     if not ARCHIVE.exists():
         pytest.skip('accepted private archive not supplied')
     assert target.digest(ARCHIVE.read_bytes()) == '8dc28681029ec74b574c91fbc5cec31b13d82aa9817391ded108cdf5844663fe'
+    prepared.config['tls'].update(bind='127.0.0.1', probe_host='127.0.0.1')
+    rebind(prepared)
     receipt = target.stage(prepared.path, prepared.pin)
     (prepared.state / 'state/access/access.db').unlink()
     sys.path.insert(0, str(ARCHIVE))
@@ -849,6 +888,12 @@ module.serve_api(config,mapping,receipt)
         except subprocess.TimeoutExpired:
             process.kill()
             process.communicate(timeout=5)
+        assert process.returncode is not None
+        states = [line.split()[3] for line in Path('/proc/net/tcp').read_text().splitlines()[1:]
+                  if line.split()[1] == '0100007F:20FB']
+        record_property('tls_server_exit_code', process.returncode)
+        record_property('tls_post_exit_8443_states', json.dumps(states))
+        assert '0A' not in states, 'Actual TLS child exited but a listener remains on its isolated address'
 
 
 def test_actual_installed_node_acquire_persists_owner_and_first_effect(tmp_path):
@@ -905,3 +950,139 @@ os.close(node.pinned_archive_descriptor)
     assert observed['result'] == 'ACTUAL_NATIVE_ACQUIRE_OBSERVED'
     assert observed['node_sha256'] == target.digest((native / 'node.py').read_bytes())
     assert observed['business_completion'] == 'NOT_COMMITTED'
+
+
+def test_operational_digest_allows_own_atime_update(prepared, monkeypatch):
+    source = prepared.base / 'dependency.py'
+    source.write_bytes(b'actual pinned dependency')
+    original = target.os.fstat
+    observed_times = []
+    def fstat(descriptor):
+        observed = original(descriptor)
+        fields = {name: getattr(observed, name) for name in dir(observed) if name.startswith('st_')}
+        fields['st_atime_ns'] = len(observed_times) + 1
+        fields['st_atime'] = fields['st_atime_ns'] / 1e9
+        observed_times.append(fields['st_atime_ns'])
+        return SimpleNamespace(**fields)
+    monkeypatch.setattr(target.os, 'fstat', fstat)
+    assert target.operational_digest(source) == target.digest(source.read_bytes())
+    assert observed_times == [1, 2]
+
+
+def test_operational_digest_rejects_in_read_content_change(prepared, monkeypatch):
+    source = prepared.base / 'dependency.py'
+    source.write_bytes(b'actual pinned dependency')
+    original = target.os.fstat
+    calls = []
+    def fstat(descriptor):
+        observed = original(descriptor)
+        fields = {name: getattr(observed, name) for name in dir(observed) if name.startswith('st_')}
+        fields['st_mtime_ns'] += len(calls)
+        calls.append(True)
+        return SimpleNamespace(**fields)
+    monkeypatch.setattr(target.os, 'fstat', fstat)
+    with pytest.raises(ValueError, match='OPERATIONAL_FILE_CHANGED'):
+        target.operational_digest(source)
+
+
+def test_operational_manifest_rejects_changed_or_unpinned_python(prepared):
+    source = prepared.base / 'dependency.py'
+    source.write_bytes(b'accepted')
+    prepared.config['operational_files'][str(source)] = target.digest(source.read_bytes())
+    rebind(prepared)
+    source.write_bytes(b'changed!')
+    with pytest.raises(ValueError, match='OPERATIONAL_PIN_CHANGED'):
+        target.stage(prepared.path, prepared.pin)
+    assert not prepared.root.exists()
+    source.write_bytes(b'accepted')
+    del prepared.config['operational_files'][str(Path(sys.executable).resolve())]
+    rebind(prepared)
+    with pytest.raises(ValueError, match='RUNTIME_NAMESPACE'):
+        target.stage(prepared.path, prepared.pin)
+
+
+@pytest.mark.parametrize('field', ['operation', 'plan_sha256', 'effect_id', 'admission_sha256'])
+def test_initial_publication_marker_not_merely_path_authority(prepared, monkeypatch, field):
+    staged = target.stage(prepared.path, prepared.pin)
+    approval = admission(prepared, staged)
+    mock_publications(monkeypatch, prepared)
+    target.activate(prepared.path, prepared.pin, approval['path'], approval['sha256'])
+    marker = prepared.root / 'initial-publications.json'
+    value = json.loads(marker.read_bytes())
+    value[field] = 'f' * 64
+    marker.write_bytes(target.canonical(value))
+    before = list(prepared.commands)
+    with pytest.raises(ValueError, match='INITIAL_PUBLICATIONS_BINDING'):
+        target.status(prepared.path, prepared.pin)
+    assert not any('start' in command for command in prepared.commands[len(before):])
+
+
+def test_namespace_probe_is_readonly_private_app_binding(prepared):
+    target.stage(prepared.path, prepared.pin)
+    unit = (prepared.root / 'units/fc-mesh-successor-fixture-namespace-probe.service').read_text()
+    assert 'namespace-check' in unit and 'ConditionPathExists=' not in unit
+    assert 'ReadWritePaths=' not in unit and 'Wants=' not in unit and 'Restart=no' in unit
+    assert 'BindReadOnlyPaths=' + str(prepared.root / 'chat-imports') + ':' + target.LEGACY_CHAT_ROOT + '/app' in unit
+    assert not (prepared.root / 'capture-binding.json').exists()
+
+
+@pytest.mark.parametrize('fault', ['missing_service_pid', 'timer_pid', 'timer_active'])
+def test_units_actual_timer_shape_does_not_weaken_service_pid(prepared, monkeypatch, fault):
+    target.stage(prepared.path, prepared.pin)
+    observed = target.units(prepared.config, target.Budget(time.time() + 10), inactive=True)
+    assert 'MainPID' not in observed['schedule'] and 'Restart' not in observed['schedule']
+    original = target.command
+    def command(arguments, budget):
+        value = original(arguments, budget)
+        if arguments[1:2] == ['show']:
+            if fault == 'missing_service_pid' and arguments[2].endswith('-api.service'):
+                value = value.replace('MainPID=0\n', '')
+            elif fault == 'timer_pid' and arguments[2].endswith('-coordinator.timer'):
+                value += 'MainPID=123\n'
+            elif fault == 'timer_active' and arguments[2].endswith('-coordinator.timer'):
+                value = value.replace('ActiveState=inactive', 'ActiveState=active')
+        return value
+    monkeypatch.setattr(target, 'command', command)
+    with pytest.raises(ValueError, match='SERVICE_PROPERTIES|NONPROCESS_UNIT_PROPERTIES|NOT_INACTIVE'):
+        target.units(prepared.config, target.Budget(time.time() + 10), inactive=True)
+
+
+def test_actual_native_barrier_resume_restores_only_post_initial_timers(prepared):
+    native = Path(os.environ.get('FC_TEST_NATIVE', '/accepted'))
+    if not (native / 'production_transport.py').is_file():
+        pytest.skip('installed native SystemdBarrier source not supplied')
+    target.stage(prepared.path, prepared.pin)
+    code = '''
+import json,sys
+from pathlib import Path
+sys.path.insert(0,sys.argv[1])
+from production_transport import SystemdBarrier
+root=Path(sys.argv[2]);root.mkdir(mode=0o700);units=json.loads(sys.argv[3]);stage=Path(sys.argv[4])
+barrier=SystemdBarrier('RU',root,units=units)
+states={name:'active' for name in units};calls=[];marker=False
+assert 'Wants='+units[1] in (stage/'units'/units[3]).read_text()
+assert 'Wants=' not in (stage/'units'/units[0]).read_text()
+def state(unit): return dict(ActiveState=states[unit],SubState='running',MainPID='0')
+def invoke(action,unit):
+    calls.append((action,unit))
+    if action=='stop': states[unit]='inactive';return
+    if unit.endswith('.timer') and not marker: return
+    states[unit]='active'
+    if unit==units[3]: states[units[1]]='active'
+barrier.state=state;barrier.invoke=invoke
+barrier.quiesce();assert all(value=='inactive' for value in states.values())
+invoke('start',units[0]);assert states[units[1]]=='inactive'
+invoke('start',units[3]);assert states[units[1]]==states[units[3]]=='inactive'
+states[units[0]]='inactive';calls.clear();marker=True
+barrier.resume(commit_decided=True,equality_verified=True)
+assert calls==[('start',units[0]),('start',units[3])]
+assert states[units[1]]==states[units[3]]=='active'
+assert states[units[2]]==states[units[4]]=='inactive'
+previous=list(calls);barrier.resume(commit_decided=True,equality_verified=True);assert calls==previous
+print('ACTUAL_NATIVE_BARRIER_COMPONENT_NO_PID1_CLAIM')
+'''
+    completed = subprocess.run([sys.executable, '-I', '-B', '-c', code, str(native),
+        str(prepared.base / 'barrier'), json.dumps(prepared.config['barrier_units']), str(prepared.root)],
+        capture_output=True, timeout=15)
+    assert completed.returncode == 0, completed.stderr.decode()[-1500:]
+    assert completed.stdout.strip() == b'ACTUAL_NATIVE_BARRIER_COMPONENT_NO_PID1_CLAIM'

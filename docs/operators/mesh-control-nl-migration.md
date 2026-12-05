@@ -2,6 +2,23 @@
 
 ## Current procedure — 5 December, full composition not yet admitted
 
+Current readback15:32UTC: actual operation `scheduled-1796481743-8d184ef3eda3def7` is
+COMMITTED with verified CLEANED archives and no owner on RU/NL1/NL2; floor27514 and leaf/CRL
+through18:44:22UTC. This is OWNER-assisted. OWNER invocation349b87bc4b384cd48ce686bf9f5f27a4,
+PID828460, NRestarts12, uses bounded `Restart=on-failure`; preserve stable consumer sockets.
+Fresh window-unit reads preserve18:59:30 dispatch,18:59:59 forwarding and19:00UTC cleanup/CPU10→5%.
+Neither this source checkpoint nor the elapsed fixture preparation extends that authority.
+The finite cohort/proof producer, composer, separate admission, disjoint successor receivers and
+mapped runtime now exist as source components. Their common native operation is still unqualified;
+do not infer CLOSED from the earlier partial results or freeze production yet.
+NL1 readback15:40UTC confirms actual `fc-load`993:980, active TLS maintenance and its certificate
+through10December05:35:56UTC, but no normal API unit or8443 listener. Before CLOSE, use the staged
+read-only namespace probe to verify the canonical interpreter/venv/import origins under the private
+app mount, then preserve whole SQLite-directory/WAL semantics in the mapped application.
+See [current composition evidence and remaining gate](../releases/2026-12-05-mesh-full-composition.md).
+
+Historical12:48 baseline (superseded by the readback above):
+
 12:48 readback: actual renewal `scheduled-1796472726-b501caecf37fb4cd` is COMMITTED/CLEANED/unowned
 on RU/NL1/NL2, floor27513 and leaf/CRL through16:12:38UTC. It uses OWNER. RU HTTP has changed to
 16b606b7a141472ab424e6ae9bbbf261/PID3754774; bind the next operation freshly, not to11:54 or night PIDs.

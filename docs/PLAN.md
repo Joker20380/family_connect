@@ -21,6 +21,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+5December16:02UTC — integrate the qualified canonical-venv/timer correction into the SAME native
+operation.59 component checks are not a full chain. Correct the retained pre-intent build defect,
+execute the PID1 namespace probe before CLOSE, then real closure/capture/verify/apply/admission,
+successor API and automatic cycles with replacement-controller evidence. Preserve the stopped1500
+fixture and all refusals; do not extend its expired synthetic credentials or replay its operations.
+Fresh production27514/18:44:22 and current OWNER349b87bc remain assisted, not autonomous.
+The approved19:00UTC end is unchanged; production remains untouched until the complete gate passes.
+
 5December15:16UTC — retain the exact native-owner-only evidence boundary during common-operation
 recovery: absent native dispatch never proves absence of earlier API/publication writes and never
 permits RU rollback.38 focused checks close this source clarification only; continue the full native

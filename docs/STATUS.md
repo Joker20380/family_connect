@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+5December16:02UTC — the mapped runtime now preserves its canonical venv instead of hiding it
+under the state mount. Exact operational imports, a read-only PID1 namespace probe, post-initial
+publication timer admission and native directory→chat timer resume are implemented;59 focused root
+checks PASS. The package-ownership and fixed-port test-isolation failures remain retained, not flaky.
+Full native integration is still open: fresh1539 substrate/real PAM/engines/business/native preflight
+pass, but its first build refuses before any operation intent on a fixture plan-construction defect.
+No production closure/admission occurred.15:32 production readback remains27514, credentials through
+18:44:22UTC and verified CLEANED/unowned scheduled-1796481743-8d184ef3eda3def7; OWNER-assisted.
+OWNER now349b87bc/PID828460/NRestarts12 with bounded reconnect;19:00 ending is unchanged.
+NL1 TLS maintenance remains active, but public8443 has no listener and the normal API unit is absent.
+The requested full chain, production staging/transition and OWNER-free acceptance remain separate gates.
+
 5December15:16UTC — mapped-runtime checkpoint6c0691ef4889651a18e374fe3f2c9ab018881b2a is
 pushed/remote-verified. The admission observer now explicitly distinguishes its native-owner-only
 evidence from earlier API/publication effects; neither NOT_ATTEMPTED nor UNKNOWN permits reopening

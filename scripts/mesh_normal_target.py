@@ -1,6 +1,8 @@
 """Inactive mapped successor staging; activation requires separate pinned admission."""
 import argparse
 import grp
+import hashlib
+import importlib
 import json
 import math
 import os
@@ -67,11 +69,78 @@ def pinned(binding):
     return raw
 
 
+def operational_digest(value):
+    path = absolute(value)
+    descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    with os.fdopen(descriptor, 'rb') as stream:
+        info = os.fstat(stream.fileno())
+        require(stat.S_ISREG(info.st_mode) and info.st_uid == 0 and not info.st_mode & 0o022 and
+                info.st_nlink == 1 and info.st_size <= 64 * 1024 * 1024, 'TARGET_OPERATIONAL_FILE')
+        hasher = hashlib.sha256()
+        for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+            hasher.update(chunk)
+        after = os.fstat(stream.fileno())
+        fields = ('st_dev', 'st_ino', 'st_mode', 'st_uid', 'st_gid', 'st_nlink', 'st_size',
+                  'st_mtime_ns', 'st_ctime_ns')
+        require(all(getattr(after, field) == getattr(info, field) for field in fields),
+                'TARGET_OPERATIONAL_FILE_CHANGED')
+    return hasher.hexdigest()
+
+
+def runtime_environment(python, operational_files):
+    executable = interpreter(python)
+    files = dict(operational_files)
+    required = [executable.resolve()]
+    configuration = executable.parent.parent / 'pyvenv.cfg'
+    if configuration.is_file():
+        required.append(configuration)
+    for path in required:
+        observed = operational_digest(path)
+        require(files.get(str(path), observed) == observed, 'TARGET_OPERATIONAL_PIN_CHANGED')
+        files[str(path)] = observed
+    namespace = dict(schema='fc-mesh-runtime-namespace-v1', python=str(executable),
+                     executable=str(executable.resolve()), prefix=str(executable.parent.parent),
+                     pyvenv=str(configuration) if configuration.is_file() else None,
+                     chat_root_adapter='PINNED_CHAT_SYNC_ROOT_BEFORE_ORIGINAL_74234',
+                     api_root_adapter='ORIGINAL_8DC_ROOT_ARGUMENT', uid=0, gid=0)
+    return files, namespace
+
+
+def verify_operational(config):
+    files = config['operational_files']
+    require(isinstance(files, dict) and 1 <= len(files) <= 1024, 'TARGET_OPERATIONAL_FILES')
+    for path, pin in files.items():
+        require(isinstance(pin, str) and re.fullmatch('[a-f0-9]{64}', pin) and
+                operational_digest(path) == pin, 'TARGET_OPERATIONAL_PIN_CHANGED')
+    expected, namespace = runtime_environment(config['python'], files)
+    require(files == expected and config['runtime_namespace'] == namespace, 'TARGET_RUNTIME_NAMESPACE')
+
+
+def runtime_identity(config):
+    namespace = config['runtime_namespace']
+    require(str(Path(sys.executable).resolve()) == namespace['executable'] and
+            sys.prefix == namespace['prefix'] and os.geteuid() == namespace['uid'] and
+            os.getegid() == namespace['gid'], 'TARGET_PYTHON_NAMESPACE')
+    modules = {}
+    for name in ('RNS', 'cryptography'):
+        module = importlib.import_module(name)
+        path = str(absolute(module.__file__))
+        observed = operational_digest(path)
+        require(config['operational_files'].get(path) == observed, 'TARGET_IMPORT_PROVENANCE')
+        modules[name] = dict(path=path, sha256=observed)
+    return dict(schema='fc-mesh-runtime-identity-v1', executable=sys.executable,
+                executable_realpath=namespace['executable'], prefix=sys.prefix, base_prefix=sys.base_prefix,
+                uid=os.geteuid(), gid=os.getegid(), modules=modules,
+                mount_namespace=os.readlink('/proc/self/ns/mnt'),
+                cgroup=Path('/proc/self/cgroup').read_text(),
+                operational_files_sha256=digest(canonical(config['operational_files'])))
+
+
 def prepare_configuration(destination, *, root, target_root, mapping_template, archive, runtime_files,
                           node_config, coordinator_config, tls, read_checks, python, unit_prefix,
                           restricted_dir, auxiliary_units=None, publishers=None, machine_id=None,
                           cycle_seconds=600, max_cycles=1440, successor_receiver=None, api_bindings=None,
-                          load_publisher=None, native_archive=None):
+                          load_publisher=None, native_archive=None, operational_files=None):
     def binding(path):
         path = absolute(path)
         return dict(path=str(path), sha256=digest(read(path)))
@@ -88,6 +157,8 @@ def prepare_configuration(destination, *, root, target_root, mapping_template, a
                   barrier_units=[unit_prefix + '-' + name for name in
                                  ('api.service', 'chat.timer', 'chat.service', 'directory.timer', 'directory.service')],
                   auxiliary_units={name: binding(path) for name, path in (auxiliary_units or {}).items()})
+    config['operational_files'], config['runtime_namespace'] = runtime_environment(python, operational_files or {})
+    verify_operational(config)
     original_node = json.loads(pinned(config['runtime']['node_config']))
     config['runtime']['native_archive'] = binding(native_archive or original_node['api_archive'])
     if publishers is not None:
@@ -135,6 +206,7 @@ def load(plan_path, pin, *, history=False, stage_only=False):
     require(type(config.get('cycle_seconds', 600)) is int and
             1 <= config.get('cycle_seconds', 600) <= 600, 'TARGET_CYCLE_DEADLINE')
     interpreter(config['python'])
+    verify_operational(config)
     require(config['archive']['sha256'] == ARCHIVE_SHA256, 'TARGET_ACCEPTED_ARCHIVE')
     binding = config['mapping']
     if binding['sha256'] is None:
@@ -320,7 +392,9 @@ def publisher_artifacts(config, mapping, node, coordinator):
     files['config/publishers.json'] = canonical(dict(root=str(root), target_root=config['target_root'],
              access=str(Path(config['target_root']) / mapping['root']), legacy_chat_root=LEGACY_CHAT_ROOT,
              chat_bindings=sorted(chat['bindings']), expected_gateways=node['gateway_ids'],
-             primary_ssh=coordinator['ssh'], cycle_seconds=60))
+             primary_ssh=coordinator['ssh'], cycle_seconds=60,
+             chat_root_adapter=config['runtime_namespace']['chat_root_adapter'],
+             chat_sync_sha256=chat['imports']['control/friends/chat_sync.py']['sha256']))
     require('scheduled_evaluate.py' in config['runtime']['files'], 'TARGET_DIRECTORY_RUNTIME_REQUIRED')
     require(sum(len(raw) for raw in files.values()) <= 32 * 1024 * 1024, 'TARGET_PUBLISHER_SIZE')
     return files
@@ -374,13 +448,17 @@ def artifacts(plan_path, pin, plan, config, mapping):
         replacements = dict(ROOT=str(root), PYTHON=str(interpreter(config['python'])), PLAN=str(absolute(plan_path)),
                             PIN=pin, TARGET=str(Path(config['target_root'])),
                             TLS=str(absolute(config['tls']['root'])),
-                            API_UNIT=unit_name('api', config), SIGNER_UNIT=unit_name('signer', config),
-                            PUBLISHER_DEPENDENCIES=('Wants=' + config['unit_prefix'] + '-chat.timer'
-                                                    if config.get('publishers') is not None else ''))
+                            API_UNIT=unit_name('api', config), SIGNER_UNIT=unit_name('signer', config))
         for name, value in replacements.items():
             template = template.replace('@' + name + '@', value)
         require('@' not in template, 'TARGET_TEMPLATE_PLACEHOLDER')
         files['units/' + unit_name(role, config)] = template.encode()
+    template = read(ASSETS / 'namespace-probe.service.in').decode()
+    for name, value in replacements.items():
+        template = template.replace('@' + name + '@', value)
+    template = template.replace('@LEGACY@', LEGACY_CHAT_ROOT)
+    require('@' not in template, 'TARGET_TEMPLATE_PLACEHOLDER')
+    files['units/' + unit_name('namespace-probe', config)] = template.encode()
     for name, binding in config['auxiliary_units'].items():
         files['units/' + name] = pinned(binding)
     timer = read(ASSETS / 'coordinator.timer.in').decode()
@@ -397,11 +475,11 @@ def artifacts(plan_path, pin, plan, config, mapping):
             text = read(ASSETS / 'publisher.service.in').decode()
             extra = ''
             if role == 'chat':
-                extra = ('BindPaths=' + replacements['ACCESS'] + ':' + LEGACY_CHAT_ROOT + '\n' +
-                         'BindReadOnlyPaths=' + str(root / 'chat-imports') + ':' + LEGACY_CHAT_ROOT + '/app\n')
+                extra = 'BindReadOnlyPaths=' + str(root / 'chat-imports') + ':' + LEGACY_CHAT_ROOT + '/app\n'
                 for name in sorted(config['publishers']['chat']['bindings']):
-                    extra += 'BindReadOnlyPaths=' + str(root / 'config/chat' / name) + ':' + LEGACY_CHAT_ROOT + '/' + name + '\n'
-            fields = dict(replacements, ROLE=role, NAMESPACE=extra, SERVICE_UNIT=unit_name(role, config))
+                    extra += 'BindReadOnlyPaths=' + str(root / 'config/chat' / name) + ':' + replacements['ACCESS'] + '/' + name + '\n'
+            fields = dict(replacements, ROLE=role, NAMESPACE=extra, SERVICE_UNIT=unit_name(role, config),
+                          TIMER_DEPENDENCIES=('Wants=' + config['unit_prefix'] + '-chat.timer' if role == 'directory' else ''))
             for name, value in fields.items():
                 text = text.replace('@' + name + '@', value)
             require('@' not in text, 'TARGET_TEMPLATE_PLACEHOLDER')
@@ -409,10 +487,7 @@ def artifacts(plan_path, pin, plan, config, mapping):
             if role == 'chat':
                 api_name = 'units/' + unit_name('api', config)
                 namespace = extra
-                for name in sorted(config['publishers']['chat']['bindings']):
-                    namespace += 'BindReadOnlyPaths=' + str(root / 'config/chat' / name) + ':' + replacements['ACCESS'] + '/' + name + '\n'
-                for destination in (replacements['ACCESS'], LEGACY_CHAT_ROOT):
-                    namespace += 'BindReadOnlyPaths=' + str(root / 'config/paid-commands.json') + ':' + destination + '/transport-commands.json\n'
+                namespace += 'BindReadOnlyPaths=' + str(root / 'config/paid-commands.json') + ':' + replacements['ACCESS'] + '/transport-commands.json\n'
                 legacy_registration = '/opt/apps/family_connect/friends-awg/'
                 for source, destination in (('api-register.py', 'awg-gateway.py'),
                     ('config/api/registration_key', 'registration-key'), ('config/api/registration_hosts', 'known_hosts')):
@@ -573,6 +648,7 @@ def units(config, budget, *, inactive):
     entries = {role: unit_name(role, config) for role in ROLES}
     entries.update({name: name for name in config['auxiliary_units']})
     entries['schedule'] = config['unit_prefix'] + '-coordinator.timer'
+    entries['namespace-probe'] = unit_name('namespace-probe', config)
     if config.get('publishers') is not None:
         entries.update({name: config['unit_prefix'] + '-' + name for name in
                         ('chat.service', 'chat.timer', 'directory.service', 'directory.timer',
@@ -585,6 +661,14 @@ def units(config, budget, *, inactive):
         properties = dict(line.split('=', 1) for line in output.splitlines())
         require(properties['LoadState'] == 'loaded' and properties['DropInPaths'] == '' and
                 properties['NeedDaemonReload'] == 'no', 'TARGET_UNIT_BINDING')
+        service = name.endswith('.service')
+        if service:
+            require('MainPID' in properties and properties['MainPID'].isdigit() and
+                    'Restart' in properties, 'TARGET_SERVICE_PROPERTIES')
+        else:
+            require(name.endswith(('.timer', '.path')) and
+                    ('MainPID' not in properties or properties['MainPID'] in ('', '0')),
+                    'TARGET_NONPROCESS_UNIT_PROPERTIES')
         if role in ROLES:
             require(properties['Restart'] == ('on-failure' if role in ('api', 'signer') else 'no'), 'TARGET_RESTART_POLICY')
         elif name.endswith('.service'):
@@ -592,7 +676,8 @@ def units(config, budget, *, inactive):
         fragment = Path(properties['FragmentPath']).resolve(strict=True)
         require(digest(read(fragment)) == digest(read(Path(config['root']) / 'units' / name)), 'TARGET_UNIT_BYTES')
         if inactive:
-            require(properties['ActiveState'] == 'inactive' and properties['MainPID'] in ('', '0'), 'TARGET_NOT_INACTIVE')
+            require(properties['ActiveState'] == 'inactive' and
+                    (not service or properties['MainPID'] == '0'), 'TARGET_NOT_INACTIVE')
         observed[role] = properties
     return observed
 
@@ -603,6 +688,7 @@ def readiness(plan_path, pin):
     receipt = staged_receipt(plan, pin, config, budget)
     require(config.get('publishers') is not None, 'TARGET_CONTINUITY_RUNTIME_REQUIRED')
     require(not (root / 'activation-intent.json').exists() and not (root / 'gate').exists(), 'TARGET_ALREADY_ATTEMPTED')
+    require(not (root / 'initial-publications.json').exists(), 'TARGET_INITIAL_PUBLICATIONS_ORPHAN')
     receivers = receiver_command(config, budget)
     require(receivers['result'] == 'INACTIVE', 'TARGET_RECEIVERS_NOT_INACTIVE')
     tls_context(config)
@@ -767,6 +853,14 @@ def activate(plan_path, pin, admission_path, admission_pin):
         require(latest is not None and latest['value']['result'] == role.upper() + '_PUBLISHED' and
                 latest['created_at'] >= admitted_at, 'TARGET_INITIAL_PUBLICATION_UNCONFIRMED')
         publications[role] = observed
+    budget.remaining()
+    save(root / 'initial-publications.json', dict(schema='fc-mesh-initial-publications-v1',
+         operation=plan['operation'], plan_sha256=pin, effect_id=ready['effect_id'],
+         admission_sha256=admission_pin, publications={role: observed['latest']
+         for role, observed in publications.items()}))
+    budget.remaining()
+    initial_publications(config, ready)
+    for role in ('paid', 'chat', 'directory'):
         command(['/usr/bin/systemctl', 'start', config['unit_prefix'] + '-' + role + '.timer'], budget)
     for suffix in ('path', 'timer'):
         command(['/usr/bin/systemctl', 'start', config['unit_prefix'] + '-tls-reload.' + suffix], budget)
@@ -810,6 +904,7 @@ def status(plan_path, pin):
     response['observation_mode'] = 'READ_ONLY_NO_REPLAY'
     response['first_effect'] = first_effect_status(root, receipt['effect_id'])
     response['load_observation'] = load_observation(config)
+    response['initial_publications'] = initial_publications(config, response)
     if config.get('successor_receiver') is not None:
         response['receivers'] = receiver_command(config, budget)
     if config.get('publishers') is not None:
@@ -817,6 +912,36 @@ def status(plan_path, pin):
                                     for role in ('chat', 'directory', 'paid')}
     budget.remaining()
     return response
+
+
+def initial_publications(config, receipt):
+    root = Path(config['root'])
+    marker = root / 'initial-publications.json'
+    if not marker.exists():
+        require(not (root / 'activated.json').exists(), 'TARGET_INITIAL_PUBLICATIONS_MISSING')
+        return dict(result='NOT_CONFIRMED')
+    raw = read(marker)
+    value = json.loads(raw)
+    active = json.loads(read(root / 'activation.json'))
+    require(value['schema'] == 'fc-mesh-initial-publications-v1' and
+            all(value[name] == receipt[name] for name in ('operation', 'plan_sha256', 'effect_id')) and
+            value['admission_sha256'] == active['admission_sha256'] and
+            active['effect_id'] == receipt['effect_id'] and
+            set(value['publications']) == {'paid', 'chat', 'directory'}, 'TARGET_INITIAL_PUBLICATIONS_BINDING')
+    for role, selected in value['publications'].items():
+        cycle = within(selected['path'], root / 'records/publications' / role)
+        for filename, field in (('intent.json', 'intent_sha256'), ('result.json', 'receipt_sha256'),
+                                ('native-result.json', 'native_result_sha256')):
+            require(digest(read(cycle / filename)) == selected[field], 'TARGET_INITIAL_PUBLICATIONS_RECEIPT')
+        intent = json.loads(read(cycle / 'intent.json'))
+        terminal = json.loads(read(cycle / 'result.json'))
+        require(intent['transfer_operation'] == receipt['operation'] and
+                intent['admission_sha256'] == active['admission_sha256'] and
+                intent['effect_id'] == receipt['effect_id'] and intent['role'] == role and
+                terminal['value']['result'] == role.upper() + '_PUBLISHED' and
+                terminal['value'] == selected['value'] and selected['created_at'] >= active['admitted_at'],
+                'TARGET_INITIAL_PUBLICATIONS_RECEIPT')
+    return dict(result='CONFIRMED', sha256=digest(raw), **value)
 
 
 def publication_history(root, role, effect_id, *, allow_unknown=False):

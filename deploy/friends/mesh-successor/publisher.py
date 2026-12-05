@@ -2,6 +2,7 @@
 import argparse
 from contextlib import redirect_stdout
 import io
+import importlib
 import json
 import os
 from pathlib import Path
@@ -61,18 +62,30 @@ def command_recorder(cycle, budget):
     return original, invoke, receipts
 
 
-def chat(settings, root):
+def chat_namespace(settings, root):
     legacy, access = Path(settings['legacy_chat_root']), Path(settings['access'])
-    target.require(os.path.samestat((legacy / 'access.db').stat(), (access / 'access.db').stat()) and
-                   os.path.samestat((legacy / 'app').stat(), (root / 'chat-imports').stat()),
+    target.require(os.path.samestat((legacy / 'app').stat(), (root / 'chat-imports').stat()),
                    'TARGET_CHAT_NAMESPACE_NOT_MAPPED')
+    sys.path.insert(0, str(root / 'chat-imports'))
+    module = importlib.import_module('control.friends.chat_sync')
+    target.require(Path(module.__file__).resolve() == root / 'chat-imports/control/friends/chat_sync.py' and
+                   target.digest(target.read(module.__file__)) == settings['chat_sync_sha256'] and
+                   settings['chat_root_adapter'] == 'PINNED_CHAT_SYNC_ROOT_BEFORE_ORIGINAL_74234',
+                   'TARGET_CHAT_ADAPTER_PROVENANCE')
+    module.ROOT = access
+    return dict(module=module.__file__, sha256=settings['chat_sync_sha256'], root=str(module.ROOT),
+                adapter=settings['chat_root_adapter'])
+
+
+def chat(settings, root):
+    plumbing = chat_namespace(settings, root)
+    access = Path(settings['access'])
     for name in settings['chat_bindings']:
-        target.require(os.path.samestat((legacy / name).stat(), (root / 'config/chat' / name).stat()),
+        target.require(os.path.samestat((access / name).stat(), (root / 'config/chat' / name).stat()),
                        'TARGET_CHAT_PRIVATE_BINDING')
-    target.require(not (legacy / 'chat-support.json').exists() or
+    target.require(not (access / 'chat-support.json').exists() or
                    {'chat-support.json', 'support-inventory-hmac.key'} <= set(settings['chat_bindings']),
                    'TARGET_CHAT_SUPPORT_MAPPING_REQUIRED')
-    sys.path.insert(0, str(root / 'chat-imports'))
     namespace = runpy.run_path(str(root / 'application/chat-sync.py'), run_name='__main__')
     snapshot, acknowledgement = namespace['snapshot'], namespace['node']
     target.require(isinstance(snapshot, dict) and isinstance(acknowledgement, dict) and
@@ -80,7 +93,7 @@ def chat(settings, root):
                    acknowledgement['expires_at'] == snapshot['expires_at'] > time.time(),
                    'TARGET_CHAT_ACKNOWLEDGEMENT')
     return dict(result='CHAT_PUBLISHED', snapshot_sha256=target.digest(target.canonical(snapshot)),
-                acknowledgement=acknowledgement)
+                acknowledgement=acknowledgement, namespace=plumbing)
 
 
 def paid(settings, root):
@@ -150,11 +163,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, required=True)
     parser.add_argument('--cycle', type=Path)
-    parser.add_argument('role', choices=('chat', 'paid', 'directory', 'check'))
+    parser.add_argument('role', choices=('chat', 'paid', 'directory', 'check', 'namespace-check'))
     args = parser.parse_args()
     os.umask(0o077)
     root = target.absolute(args.root)
     settings = json.loads(target.read(root / 'config/publishers.json'))
+    if args.role == 'namespace-check':
+        binding = json.loads(target.read(root / 'config/binding.json'))
+        plan, config, mapping, budget = target.load(binding['plan_path'], binding['plan_sha256'],
+                                                   history=True, stage_only=True)
+        print(json.dumps(dict(identity=target.runtime_identity(config), chat=chat_namespace(settings, root))))
+        return
     if args.role == 'check':
         print(json.dumps(check(settings, root), sort_keys=True))
         return

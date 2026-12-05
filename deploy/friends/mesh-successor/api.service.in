@@ -1,5 +1,4 @@
 [Unit]
-@PUBLISHER_DEPENDENCIES@
 Description=Mapped Family Connect successor API with reloadable TLS
 ConditionPathExists=@ROOT@/activation.json
 After=network-online.target

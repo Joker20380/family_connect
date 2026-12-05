@@ -1,5 +1,41 @@
 # MESH RU → NL1: executable composition checkpoint, 5 December 2026
 
+## 16:02 integration checkpoint — not full acceptance
+
+The pre-admission runtime audit found that a whole-access-directory bind hid the canonical venv.
+The corrected target keeps runtime separate from mapped state: exact operational file pins,
+original8dc root arguments and an explicit pinned74234 chat ROOT adapter preserve the mapped
+SQLite/WAL directory without installing runtime into captured state. A real, read-only
+`namespace-probe.service` is staged for PID1 qualification before CLOSE. Timer startup follows
+all three confirmed initial publications; the actual native barrier's directory-timer resume also
+restores chat. A durable, same-admission publication marker is validated, not trusted by existence.
+Timer/path readbacks explicitly handle their absent MainPID property without relaxing service guards.
+
+59 focused root tests PASS in8.40s on exact target source
+`7002f2e3438dc7bb7198bd7137e24888a18ef7d7a81ce8de7bb2d1206c4b63f5` and runner
+`60cd077d3aa1a8f79e8f0260ed9317d711c63188e53e23b92e0d1b7e8c40bd09`.
+Retain `C-namespace-59-attempt1.log/xml`: the test archive preserved UID1000, so root-owned source
+guards correctly refused (19 PASS/40 FAIL). Attempt2 uses root-owned extraction and reports54 PASS/
+5 FAIL: one unmapped-host exception contract and four fixed-port test-isolation failures. The
+unmapped-host guard is explicit; isolated component probes use a separate loopback address while
+the actual TLS test retains8443. Attempt3 records child exit0, seven TCP TIME_WAIT records and no
+LISTEN socket, then59 PASS. Production socket/ownership guards were not weakened. The JUnit
+record-property warning is retained. These are component checks, not the native chain result.
+
+The stopped1500 fixture, synthetic credentials and all earlier refusals remain retained. Fresh1539
+passes first-attempt substrate, actual PAM/engine registration, installed runtime,27-table business
+preparation, native read-only/crypto checks and inactive successor-input staging. Its first common
+build fails before creating a build/operation intent: the pin-audit helper passed an empty plan to
+`step()`. No full closure or admission is inferred; the exact refusal is `chain-1539-build.log`.
+
+Fresh production evidence under `readback-1534/` observes15:31:57–58UTC:
+`scheduled-1796481743-8d184ef3eda3def7`, COMMITTED/verified CLEANED/unowned, floor27514,
+leaf/CRL18:44:22UTC. Both NL directories match their RU exports. Public load contains current
+samples for both NL; this does not prove a full client path. OWNER has a new bounded-reconnect
+invocation349b87bc/PID828460/NRestarts12. RU paid-watch NRestarts5995 remains UNKNOWN despite
+running.15:40 NL1 preflight confirms TLS maintenance, actual fc-load993:980 and no8443 listener
+or normal API unit. No production mutation, capture, admission or rollout is performed.
+
 ## Scope and baseline
 
 Selected branch: `feature/device-technical-metadata-20261115`. Starting checkpoint

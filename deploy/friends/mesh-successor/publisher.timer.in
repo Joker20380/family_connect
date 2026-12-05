@@ -1,6 +1,8 @@
 [Unit]
+@TIMER_DEPENDENCIES@
 Description=Bounded successor @ROLE@ publication cadence
 ConditionPathExists=@ROOT@/activation.json
+ConditionPathExists=@ROOT@/initial-publications.json
 
 [Timer]
 OnActiveSec=20
