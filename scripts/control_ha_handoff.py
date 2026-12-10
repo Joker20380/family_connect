@@ -118,8 +118,12 @@ class Handoff:
             return proof
         return self.replacement.recover_reclosed(fresh)
 
-    def candidate_failure(self):
-        self.record('handoff-recovery-intent', reason='CANDIDATE_NOT_LIVE', data_restore_allowed=False)
+    def candidate_failure(self, error, phase):
+        reason = str(error)
+        if not re.fullmatch('[A-Z][A-Z0-9_]{1,80}', reason):
+            reason = type(error).__name__
+        self.record('handoff-recovery-intent', reason='CANDIDATE_NOT_LIVE', phase=phase,
+                    refusal=reason, data_restore_allowed=False)
         self.reclosure()
         return 'MANUAL_RECONCILIATION_REQUIRED'
 
@@ -162,16 +166,16 @@ class Handoff:
                 return self.recover()
             try:
                 result = self.replacement.run()
-            except (ValueError, OSError):
-                return self.candidate_failure()
+            except (ValueError, OSError) as error:
+                return self.candidate_failure(error, 'replacement')
             if result not in ('ACCEPTED', 'ALREADY_ACCEPTED'):
                 if result in ('ROLLED_BACK', 'ABORTED'):
                     self.reclosure()
                 return result
             try:
                 sampled = witness.sample(self.root, ticket)
-            except (ValueError, OSError):
-                return self.candidate_failure()
+            except (ValueError, OSError) as error:
+                return self.candidate_failure(error, 'witness')
             reservation = self.read('handoff-reserved')
             reservation.pop('at', None)
             if not self.replacement.has('handoff-witness'):
@@ -191,8 +195,8 @@ class Handoff:
                               opened['consumed']['request_sha256'] == witness.sha(request), 'HANDOFF_OPEN_UNCONFIRMED')
             try:
                 current = witness.sample(self.root, ticket)
-            except (ValueError, OSError):
-                return self.candidate_failure()
+            except (ValueError, OSError) as error:
+                return self.candidate_failure(error, 'opened-witness')
             admission.require(current['candidate_binding'] == sampled['candidate_binding'], 'HANDOFF_CANDIDATE_CHANGED')
             self.record('handoff-open', readback_sha256=witness.sha(response), candidate_binding=current['candidate_binding'],
                         capture_permitted=False, legacy_uncertainty_preserved=True)

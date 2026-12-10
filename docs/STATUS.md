@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+10December16:44UTC — journal checkpoint724fc0c9720b0793287e274767686c350b1b1110 is
+pushed and remote-verified; candidate CI is pending. Native handoff now retains the exact
+sanitized refusal/phase before reclosure instead of losing it behind CANDIDATE_NOT_LIVE.
+Two diagnostic regressions and the real data-preserving handoff/reclosure check pass locally
+on Python3.14.4 (3 tests/8.42s); this does not clear the Python3.14.10 CI failure or establish
+its cause. An initial local fixture failed because its UNIX socket path was too long; the
+private LinuxData basetemp is shortened, assertions unchanged. One new read-only observer is
+armed for17:15–18:15UTC, baseline15:00 renewal, with a single-instance lock and120s polling.
+It has not observed the future renewal. Production/OWNER remain unchanged. NEXT remains
+independent-kernel/domain qualification and actual changed-candidate CI, not production CLOSE.
+
 10December16:37UTC — host RPC journal now bounds active completions to32, atomically
 archives batches of16 with signed durable sequence/pending floors, and scrubs archived
 receipts incrementally.36 root tests PASS, including real SIGKILL before/after commit,

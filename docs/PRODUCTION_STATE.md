@@ -6,6 +6,13 @@ last strict three-node readback15:01:51UTC). This supersedes the
 
 ## Active incident override
 
+Development observation16:44UTC: remote724fc0c9720b0793287e274767686c350b1b1110
+contains receiver history/floors and the CI ownership-fixture correction. New CI is pending.
+Native handoff cause is still unresolved; additional sanitized refusal evidence preserves
+the fail-closed result. Local Python3.14.4 real handoff/reclosure plus two regressions pass,
+not acceptance of the failed Python3.14.10 CI run. One bounded read-only credential observer
+is armed for17:15–18:15UTC, sleeping until its window; no renewal PASS is inferred.
+
 Development observation16:37UTC: automatic receiver RPC archival/floors pass36 root checks
 and100,801 signed synthetic journal requests (622.336s,239,591,424 bytes,44,196KiB peak RSS).
 100,784 records are archived,17 remain active; all receipts verify. This is a7-day arrival-count
@@ -72,8 +79,8 @@ See the [incident report](releases/2026-12-10-mesh-migration.md#production-incid
 
 - Working branch: `feature/device-technical-metadata-20261115` in the retained
   LinuxData `dad9` worktree, not main. Last verified remote code candidate
-  `a9e8000d5d0a6e8c13c0f9b5abf848111df14a77` (isolated RPC foundation), pushed and
-  remote-verified at16:25UTC. Pending RPC history changes remain isolated and undeployed.
+  `724fc0c9720b0793287e274767686c350b1b1110` (receiver history/floors), pushed and
+  remote-verified at16:38UTC. All receiver changes remain isolated and undeployed.
   Neither watcher recovery nor prior history changes are deployed.082cbbd0 remains the fully accepted isolated1259
   candidate, not acceptance of these changed sources.
   accepted client/runtime candidate `b6e63b2c21d8a95beb16ddba4d1e5aa2d5f4b936`;

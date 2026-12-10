@@ -75,7 +75,7 @@ def service(tmp_path, installed, request):
         yield manager, plan, root, data
     finally:
         if 'root' in locals():
-            for name in ('candidate-wait-observed', 'rollback-intent', 'terminal-failure'):
+            for name in ('candidate-wait-observed', 'rollback-intent', 'terminal-failure', 'handoff-recovery-intent'):
                 if (root / (name + '.json')).exists():
                     print('BOUNDED_REPLACEMENT_DIAGNOSTIC ' + json.dumps(read(root / (name + '.json'))), flush=True)
         (data / 'release').touch()

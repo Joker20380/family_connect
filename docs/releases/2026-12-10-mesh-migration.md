@@ -1,5 +1,27 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Native handoff refusal evidence and bounded observation (16:44UTC)
+
+The failed a9e8000d native handoff CI result is not reproduced by the targeted local
+Python3.14.4 run: real data-preserving handoff/reclosure and two new diagnostic checks pass
+(3/8.42s). CI used Python3.14.10; this difference is recorded, not claimed as the cause.
+The first local setup failed with AF_UNIX path too long; a fresh short LinuxData basetemp
+fixes the fixture path only. No timing/assertion/security gate is relaxed.
+
+`control_ha_handoff` now retains phase and a bounded uppercase refusal code (otherwise
+exception class only) before its unchanged reclosure/MANUAL_RECONCILIATION_REQUIRED path.
+This covers replacement, first witness and post-open witness. The fixture retains that
+synthetic diagnostic on failure. It does not retry, settle UNKNOWN or open old ownership.
+The CI failure remains unresolved pending evidence from the changed-source run.
+Private local logs are in `host-rpc-history-20261210`; synthetic fixture units are torn down.
+
+Receiver history commit724fc0c9720b0793287e274767686c350b1b1110 is non-force pushed and
+remote-verified. A new locked, read-only observer sleeps until17:15UTC, polls the exact
+credential unit/transaction every120s and ends by18:15UTC. Only a new scheduled COMMITTED,
+unowned operation triggers strict three-node verification; a timer exit0/NOOP is insufficient.
+It neither renews manually nor extends the OWNER route. No production modification/version
+change or rollback occurs. Kernel fixture/domain/normal API/final CI gates remain unfinished.
+
 ## Receiver history, sequence floors and CI ownership (16:37UTC)
 
 New receiver journal layout2 retains32 active completions and archives16 at a time in a

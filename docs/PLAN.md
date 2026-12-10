@@ -21,6 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December16:44UTC —724fc0c9 source is pushed/verified; wait for its actual CI, not earlier
+PASS. The native support refusal remains unresolved despite a local real handoff PASS;
+retain sanitized phase/cause for diagnosis on the next changed-code CI run. A single bounded
+credential observer is armed17:15–18:15UTC; no manual renewal or duplicate observer. Continue
+independent-kernel/domain qualification. Do not recover RU client transports or CLOSE production.
+
 10December16:37UTC — RPC receiver archival/floor implementation passes36 root fault tests
 and100,801-request journal-only soak. Keep UNKNOWN and old layouts closed; no migration/reset
 of existing history is authorized. Physical-kernel fixture is still in progress. ONE NEXT:

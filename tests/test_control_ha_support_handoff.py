@@ -89,6 +89,18 @@ def test_joint_supervisor_retains_unit_accounting_and_terminal_stop():
         handoff.supervisor_unit(plan, '/opt/support/bin/python', '/root/channel\nInjected=true')
 
 
+@pytest.mark.parametrize('error,expected', [(ValueError('CANDIDATE_BINDING_CHANGED'), 'CANDIDATE_BINDING_CHANGED'),
+                                          (OSError('private fixture path must not enter receipt'), 'OSError')])
+def test_candidate_failure_retains_sanitized_cause_before_reclosure(error, expected):
+    controller = object.__new__(handoff.Handoff)
+    events = []
+    controller.record = lambda name, **values: events.append((name, values))
+    controller.reclosure = lambda: events.append(('reclosure', {}))
+    assert controller.candidate_failure(error, 'witness') == 'MANUAL_RECONCILIATION_REQUIRED'
+    assert events == [('handoff-recovery-intent', dict(reason='CANDIDATE_NOT_LIVE', phase='witness',
+                       refusal=expected, data_restore_allowed=False)), ('reclosure', {})]
+
+
 def test_root_controller_uses_existing_owner_ssh_custody_without_copying_keys(monkeypatch):
     account = handoff.pwd.getpwuid(os.getuid())
     value = dict(host='root@185.10.158.212', local_uid=account.pw_uid,
