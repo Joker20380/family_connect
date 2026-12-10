@@ -21,6 +21,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December15:55UTC — physical receiver work has a qualified transport foundation, not a
+production permit:25 root tests and actual SSH/native receiver closure across disjoint
+filesystems, with loss/replay/network/container-restart checks. No production modification.
+ONE NEXT: bound the RPC active journal without discarding UNKNOWN/replay evidence, then bind
+actual local domain admission/activation and publisher handlers to the distributed proof set.
+Independent-kernel requalification and full native business composition remain mandatory;
+existing same-host v1 admission/receiver gates are not weakened or replaced implicitly.
+
 10December15:34UTC — owner resumes isolated development, not disruptive production tests.
 Watch startup/recovery fix passes45 target tests and actual PID1/native engine recovery,
 including bounded automatic restart, terminal deny, invalid state and masked-engine refusal.

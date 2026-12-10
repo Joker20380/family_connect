@@ -1,5 +1,46 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Isolated host-local RPC foundation (15:55UTC)
+
+Production stays unchanged after the owner's instruction to resume development. New root-owned
+local configuration separates controller signing from host receipt signing and from MESH signer
+custody. Canonical signed requests bind machine/generation/configuration/boot and a short deadline.
+Fixed pinned handlers execute only after local qualification and exact admission authorization.
+The durable journal records intent before dispatch; unresolved and zero-exit UNKNOWN effects
+cannot be replayed or silently settled. Cached responses and independent readback are verified,
+including after a boot change. The new journal is not yet an indefinite-production history store.
+
+-25 root-owned tests pass, with no skipped ownership cases, in the prepared locked-dependency
+  container. They cover actual child SIGKILL, stale/changed binding, corrupted result and missing
+  journal/replay row, expired authorization, disk-reserve refusal, result size, forged signature,
+  same-ID payload substitution and old-boot result readback. The latter models a boot identity
+  change; it is not a real reboot. The file is added to phase0's mandatory root fixture partition.
+- Real restricted SSH run `fc-host-rpc-8779aca963` passes in18.004s. Both containers have different
+  machine identities, independent writable filesystems and private PID namespaces. No host binds,
+  ports, Docker socket or production network/keys/state; each has0.5CPU/256MiB/64PIDs.
+- The business-control effect is the existing native `capture_receiver.close_admission`, not a
+  nonce or manufactured CLOSED receipt. SIGKILL of the controller after the actual durable effect
+  loses the response; a fresh query confirms completion. Duplicate delivery returns the identical
+  signed response without running the native operation again. A new native entry is refused.
+- Host-key substitution and non-RPC SSH commands are refused. Network disconnect fails boundedly;
+  reconnect restores readback. Container restart retains the exact fence and rejects old native
+  entry. Cleanup PASS, production_writes0. The image has its retained native Python/cryptography
+  environment; this interoperability fixture is separate from the locked-dependency unit run.
+- Original fixture failures are retained: mount-root pytest basetemp, missing container machine ID,
+  source ownership during Docker copy, and noncanonical fixture input. Source ownership and canonical
+  requirements remain enforced; none was bypassed to obtain PASS.
+
+Private evidence: LinuxData `host-rpc-20261210-1601` (label, not observation timestamp), earlier
+failed runs and `watch-recovery-20261210/host-rpc-root-tests.log`. No private receipts/keys are in Git.
+The historical isolated1832 UNKNOWN and all production fences remain untouched.
+
+Remaining gates: bounded RPC active history and archival, real distributed domain admission/activation,
+paid/chat/directory handlers, PID1 containment, independent-kernel boot qualification, full composition,
+normal NL1 API/client handoff, final executable CI and production authority/OWNER-independent renewal.
+Do not treat this fixture's local closure grant as a production grant or its root probes as full
+runtime qualification. Prior46b watcher candidate Android wire48582350635 is successful; Linux48582350971
+and phase048582350628 were still running at the last query. Its status cannot accept this new source.
+
 ## Isolated watch recovery candidate (15:34UTC)
 
 Owner resumed development after the incident, with production kept unchanged. The watcher

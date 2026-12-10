@@ -21,6 +21,41 @@ stops development/qualification until recovery is verified; read-only does not m
 
 See the [10 December incident](../releases/2026-12-10-mesh-migration.md#production-incident-and-diagnostic-load-1457utc).
 
+## Host-local RPC foundation — not yet a production receiver
+
+`control/mesh_host_rpc.py` and `scripts/mesh_host_rpc.py` provide a separately pinned,
+host-local protocol (`family-connect/physical-host-rpc/v2`). They do not activate the
+successor, replace v1 admission, install keys or extend production grants.
+
+- Each host owns its private configuration, journal and distinct receipt-signing key.
+  Requests bind controller machine identity, target identity/role configuration, generation,
+  local boot, exact action/payload, random request ID and a maximum90s validity. The controller
+  key is not the MESH signer key; never distribute signer-private material to receivers.
+- Strict forced-command SSH pins the host key and disables agents, forwards, proxy and
+  multiplex reuse. The endpoint source and every configured local handler are root-owned
+  and hash-pinned. The SSH command must be exactly `mesh-host-v2`; stdin is bounded canonical
+  signed JSON, not shell arguments. Configuration supplies fixed argv, not client-selected paths.
+- Qualification executes a pinned local environment probe. A new boot requires a fresh
+  qualified local identity. Every new mutating request also requires its exact local admission
+  proof; unresolved execution blocks both new business work and requalification.
+- Intent is durably committed before the handler runs. A zero exit is insufficient: only
+  declared terminal results settle it. Duplicate delivery returns the identical signed result;
+  a different payload under the same ID is refused. Lost responses use a fresh signed result
+  query. UNKNOWN, an expired request or a missing journal never authorizes reexecution/reset.
+- Wrapper deadline110s, handler deadline at most60s, bounded outputs and64MiB disk reserve
+  are transport limits, not complete PID1/cgroup descendant containment. Qualification must
+  still bind actual local units and domain effects. The initial journal has no archival yet;
+  do not install this foundation as an indefinite production scheduler/receiver.
+
+The opt-in `scripts/test_mesh_host_rpc.py` harness requires an existing isolated image with
+Python/cryptography/OpenSSH and a new private LinuxData evidence directory. It creates two
+limited disposable containers on an internal-only network, with no host volumes or ports.
+It performs actual native `capture_receiver.close_admission`, controller loss/readback,
+duplicate delivery, network partition and container restart, and retains private evidence.
+It explicitly reports `legacy_writer_retirement=NOT_ATTESTED`, `shared_kernel=true` and
+`authority_transfer_permitted=false`. A native receiver fence is only one part of whole-writer
+closure; no full CLOSED proof, actual publication, reboot acceptance or migration permit follows.
+
 ## Historical procedure — 5 December, full composition not yet admitted
 
 Current readback18:43:46–47UTC: actual operation `scheduled-1796491640-0833ea8d6ac2848d` is

@@ -1,0 +1,316 @@
+import hashlib
+import json
+import os
+from pathlib import Path
+import signal
+import sqlite3
+import subprocess
+import sys
+import time
+from types import SimpleNamespace
+
+import pytest
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+from control import mesh_host_rpc as rpc
+
+pytestmark = pytest.mark.skipif(os.geteuid() != 0, reason='physical receiver root-owned local qualification')
+
+
+@pytest.fixture
+def host(tmp_path):
+    root = tmp_path/'journal'
+    root.mkdir(mode=0o700)
+    key = Ed25519PrivateKey.generate()
+    controller = Ed25519PrivateKey.generate()
+    key_path = tmp_path/'receipt.key'
+    key_path.write_bytes(key.private_bytes_raw())
+    key_path.chmod(0o600)
+    script = tmp_path/'handler.py'
+    script.write_text('''import json,sys,hashlib,os,time
+from pathlib import Path
+value=json.load(sys.stdin)
+def encoded(value):return json.dumps(value,sort_keys=True,separators=(',',':'))
+if sys.argv[1]=='qualify':
+    result=dict(identity=value,result='LOCAL_RUNTIME_QUALIFIED',bindings_sha256='a'*64,unresolved=[])
+elif sys.argv[1]=='authorize':
+    result=dict(result='AUTHORIZED',identity=value['identity'],admission_sha256='b'*64,
+        request_sha256=hashlib.sha256(encoded(value['request']).encode()).hexdigest())
+else:
+    path=Path(sys.argv[2])/'effects'
+    with path.open('a') as stream:stream.write(value['operation']+'\\n');stream.flush();os.fsync(stream.fileno())
+    if value.get('crash'):os.kill(os.getppid(),9);time.sleep(.5)
+    if value.get('fail'):raise SystemExit(75)
+    result=dict(result=value.get('result','UNIT_EFFECT_APPLIED'),operation=value['operation'])
+sys.stdout.write(encoded(result))
+''')
+    script.chmod(0o600)
+    interpreter = str(Path(sys.executable).resolve())
+    pins = [dict(path=str(path), sha256=hashlib.sha256(Path(path).read_bytes()).hexdigest())
+            for path in (interpreter, script)]
+    command = dict(argv=[interpreter, '-I', '-B', str(script), 'qualify', str(tmp_path)],
+                   pins=pins, timeout=5, mutating=False, terminal_results=[])
+    config = dict(schema=rpc.PURPOSE, root=str(root), machine_id=rpc.MACHINE.read_text().strip(), role='NL2',
+                  generation=3, controller=dict(machine_id='c'*32, public=controller.public_key().public_bytes_raw().hex()),
+                  receipt_key=str(key_path), receipt_public=key.public_key().public_bytes_raw().hex(),
+                  qualification=command, authorization=dict(command,
+                      argv=[interpreter, '-I', '-B', str(script), 'authorize', str(tmp_path)]), actions={'register': dict(command,
+                      argv=[interpreter, '-I', '-B', str(script), 'write', str(tmp_path)], mutating=True,
+                      terminal_results=['UNIT_EFFECT_APPLIED'])})
+    value = rpc.Host(config, rpc.digest(rpc.canonical(config)))
+    value.prepare()
+    return value, controller, tmp_path
+
+
+def request(host, action, payload=None, **changes):
+    node, key, root = host
+    body = dict(purpose=rpc.PURPOSE, id=os.urandom(32).hex(), controller=node.config['controller']['machine_id'],
+                target=node.config['machine_id'], generation=node.config['generation'], config_sha256=node.pin,
+                boot_id=node.identity()['boot_id'], issued_at=int(time.time()), deadline=int(time.time())+30,
+                action=action, payload=payload)
+    body.update(changes)
+    return rpc.signed(body, key)
+
+
+def test_real_child_effect_and_response_loss_do_not_reexecute(host):
+    node, key, root = host
+    node.dispatch(request(host, 'qualify', boot_id=None))
+    envelope = request(host, 'register', dict(operation='unit-write-one'))
+    answer = node.dispatch(envelope)
+    assert node.dispatch(envelope) == answer
+    result = node.dispatch(request(host, 'result', envelope['body']['id']))
+    assert rpc.verified(result, node.config['receipt_public'])['result']['response'] == answer
+    assert (root/'effects').read_text() == 'unit-write-one\n'
+
+
+@pytest.mark.parametrize('change', [dict(generation=2), dict(target='d'*32), dict(config_sha256='e'*64),
+    dict(controller='e'*32), dict(boot_id='00000000-0000-0000-0000-000000000000'),
+    dict(issued_at=1, deadline=2), dict(action='shell')])
+def test_reject_stale_or_rebound_request_before_effect(host, change):
+    node, key, root = host
+    with pytest.raises(ValueError):
+        node.dispatch(request(host, **dict(dict(action='register', payload=dict(operation='forbidden')), **change)))
+    assert not (root/'effects').exists()
+
+
+def test_distinct_key_and_actual_local_machine_are_mandatory(host):
+    node, key, root = host
+    for changed in (dict(node.config, machine_id='e'*32), dict(node.config,
+                    receipt_public=node.config['controller']['public'])):
+        with pytest.raises(ValueError):
+            rpc.Host(changed, rpc.digest(rpc.canonical(changed)))
+
+
+def test_unknown_effect_blocks_new_business_and_qualification(host):
+    node, key, root = host
+    node.dispatch(request(host, 'qualify'))
+    envelope = request(host, 'register', dict(operation='unit-uncertain', fail=True))
+    with pytest.raises(subprocess.CalledProcessError) as failure:
+        node.dispatch(envelope)
+    assert failure.value.returncode == 75
+    assert node.dispatch(envelope)['body']['result']['state'] == 'UNKNOWN'
+    for action, payload in [('register', dict(operation='forbidden')), ('qualify', None)]:
+        with pytest.raises(ValueError, match='UNRESOLVED'):
+            node.dispatch(request(host, action, payload))
+    assert (root/'effects').read_text() == 'unit-uncertain\n'
+
+
+def test_actual_sigkill_after_effect_preserves_unknown(host):
+    node, key, root = host
+    node.dispatch(request(host, 'qualify'))
+    envelope = request(host, 'register', dict(operation='unit-kill', crash=True))
+    script = ('import sys,json;from control.mesh_host_rpc import Host;'
+              'config=json.loads(sys.argv[1]);Host(config,sys.argv[2]).dispatch(json.loads(sys.argv[3]))')
+    child = subprocess.run([sys.executable, '-c', script, json.dumps(node.config), node.pin,
+                            json.dumps(envelope)], timeout=10)
+    assert child.returncode == -signal.SIGKILL
+    assert node.dispatch(envelope)['body']['result']['state'] == 'UNKNOWN'
+    assert (root/'effects').read_text() == 'unit-kill\n'
+
+
+def test_changed_boot_requires_actual_qualification(host, monkeypatch):
+    node, key, root = host
+    node.dispatch(request(host, 'qualify'))
+    next_boot = root/'next-boot'
+    next_boot.write_text('11223344-1122-3344-5566-778899aabbcc')
+    monkeypatch.setattr(rpc, 'BOOT', next_boot)
+    with pytest.raises(ValueError, match='REQUALIFICATION'):
+        node.dispatch(request(host, 'register', dict(operation='forbidden')))
+    node.dispatch(request(host, 'qualify', boot_id=None))
+    node.dispatch(request(host, 'register', dict(operation='unit-new-boot')))
+    assert (root/'effects').read_text() == 'unit-new-boot\n'
+
+
+def test_changed_handler_or_corrupt_saved_response_is_rejected(host):
+    node, key, root = host
+    node.dispatch(request(host, 'qualify'))
+    envelope = request(host, 'register', dict(operation='unit-original'))
+    node.dispatch(envelope)
+    with node.connection() as connection:
+        connection.execute('UPDATE requests SET response=?', (rpc.canonical(dict(body={}, signature='0'*128)),))
+    with pytest.raises(Exception):
+        node.dispatch(envelope)
+    with pytest.raises(Exception):
+        node.dispatch(request(host, 'result', envelope['body']['id']))
+    (root/'handler.py').write_text('raise SystemExit(0)\n')
+    with pytest.raises(ValueError, match='SOURCE_CHANGED'):
+        node.dispatch(request(host, 'qualify'))
+    assert (root/'effects').read_text() == 'unit-original\n'
+
+
+def test_missing_established_journal_never_reinitializes(host):
+    node, key, root = host
+    (node.root/'requests.sqlite3').unlink()
+    with pytest.raises(OSError):
+        node.dispatch(request(host, 'status', boot_id=None))
+    with pytest.raises(ValueError, match='FRESH_STATE'):
+        node.prepare()
+
+
+def test_missing_replay_record_is_not_silently_accepted(host):
+    node, key, root = host
+    node.dispatch(request(host, 'qualify'))
+    envelope = request(host, 'register', dict(operation='unit-once'))
+    node.dispatch(envelope)
+    with node.connection() as connection:
+        connection.execute('DELETE FROM requests')
+    with pytest.raises(ValueError, match='JOURNAL_COUNT'):
+        node.dispatch(envelope)
+    assert (root/'effects').read_text() == 'unit-once\n'
+
+
+def test_unadmitted_authority_cannot_create_business_intent(host, monkeypatch):
+    node, key, root = host
+    node.dispatch(request(host, 'qualify'))
+    invoke = node.invoke
+    def deny(action, payload):
+        return dict(result='INACTIVE') if action == node.config['authorization'] else invoke(action, payload)
+    monkeypatch.setattr(node, 'invoke', deny)
+    with pytest.raises(ValueError, match='AUTHORITY_NOT_ADMITTED'):
+        node.dispatch(request(host, 'register', dict(operation='forbidden')))
+    with node.connection() as connection:
+        assert connection.execute('SELECT count(*) FROM requests').fetchone() == (0,)
+    assert not (root/'effects').exists()
+
+
+def test_successful_process_exit_is_not_a_settled_business_result(host):
+    node, key, root = host
+    node.dispatch(request(host, 'qualify'))
+    envelope = request(host, 'register', dict(operation='uncertain-business', result='UNKNOWN'))
+    with pytest.raises(ValueError, match='UNSETTLED_RESULT'):
+        node.dispatch(envelope)
+    assert node.dispatch(envelope)['body']['result']['state'] == 'UNKNOWN'
+    with pytest.raises(ValueError, match='UNRESOLVED'):
+        node.dispatch(request(host, 'register', dict(operation='forbidden')))
+    assert (root/'effects').read_text() == 'uncertain-business\n'
+
+
+def test_oversized_pin_is_refused_before_read(host, monkeypatch):
+    node, key, root = host
+    path = root/'oversized'
+    with path.open('wb') as stream:
+        stream.truncate(64 * rpc.LIMIT + 1)
+    original = Path.read_bytes
+
+    def bounded_read(candidate):
+        assert candidate != path, 'OVERSIZED_SOURCE_MUST_NOT_BE_READ'
+        return original(candidate)
+
+    monkeypatch.setattr(Path, 'read_bytes', bounded_read)
+    with pytest.raises(ValueError, match='PIN_FILE'):
+        rpc.pinned(dict(path=str(path), sha256='0'*64))
+
+
+def test_authorization_cannot_start_an_expired_request(host, monkeypatch):
+    node, key, root = host
+    node.dispatch(request(host, 'qualify'))
+    envelope = request(host, 'register', dict(operation='expired-during-authorization'))
+    invoke = node.invoke
+
+    def delayed(action, payload):
+        result = invoke(action, payload)
+        if action == node.config['authorization']:
+            monkeypatch.setattr(rpc.time, 'time', lambda: envelope['body']['deadline']+1)
+        return result
+
+    monkeypatch.setattr(node, 'invoke', delayed)
+    with pytest.raises(ValueError, match='EXPIRED'):
+        node.dispatch(envelope)
+    assert not (root/'effects').exists()
+    with node.connection() as connection:
+        assert connection.execute('SELECT count(*) FROM requests').fetchone() == (0,)
+
+
+def test_old_boot_completion_is_readable_without_replay(host, monkeypatch):
+    node, key, root = host
+    node.dispatch(request(host, 'qualify'))
+    envelope = request(host, 'register', dict(operation='previous-boot'))
+    response = node.dispatch(envelope)
+    changed = root/'changed-boot'
+    changed.write_text('11223344-1122-3344-5566-778899aabbcc')
+    monkeypatch.setattr(rpc, 'BOOT', changed)
+    result = node.dispatch(request(host, 'result', envelope['body']['id'], boot_id=None))
+    assert result['body']['result']['response'] == response
+    with pytest.raises(ValueError, match='STALE_BOOT'):
+        node.dispatch(envelope)
+    assert (root/'effects').read_text() == 'previous-boot\n'
+
+
+def test_disk_reserve_refuses_before_intent_or_effect(host, monkeypatch):
+    node, key, root = host
+    node.dispatch(request(host, 'qualify'))
+    monkeypatch.setattr(rpc.shutil, 'disk_usage', lambda path: SimpleNamespace(free=0))
+    with pytest.raises(ValueError, match='DISK_RESERVE'):
+        node.dispatch(request(host, 'register', dict(operation='no-space')))
+    with node.connection() as connection:
+        assert connection.execute('SELECT count(*) FROM requests').fetchone() == (0,)
+    assert not (root/'effects').exists()
+
+
+def test_result_too_large_for_readback_remains_unknown(host, monkeypatch):
+    node, key, root = host
+    node.dispatch(request(host, 'qualify'))
+    invoke = node.invoke
+
+    def oversized(action, payload):
+        value = invoke(action, payload)
+        if action['mutating']:
+            value['large'] = 'x' * (rpc.LIMIT // 4)
+        return value
+
+    monkeypatch.setattr(node, 'invoke', oversized)
+    envelope = request(host, 'register', dict(operation='large-result'))
+    with pytest.raises(ValueError, match='UNSETTLED_RESULT'):
+        node.dispatch(envelope)
+    assert node.dispatch(envelope)['body']['result']['state'] == 'UNKNOWN'
+    assert (root/'effects').read_text() == 'large-result\n'
+
+
+def test_empty_boot_identity_is_never_qualified(host, monkeypatch):
+    node, key, root = host
+    empty = root/'empty-boot'
+    empty.write_bytes(b'')
+    monkeypatch.setattr(rpc, 'BOOT', empty)
+    with pytest.raises(ValueError, match='LOCAL_BOOT'):
+        node.identity()
+
+
+def test_forged_signature_never_reaches_a_handler(host):
+    node, key, root = host
+    forged = request(host, 'register', dict(operation='forged'))
+    forged['signature'] = '0'*128
+    from cryptography.exceptions import InvalidSignature
+    with pytest.raises(InvalidSignature):
+        node.dispatch(forged)
+    assert not (root/'effects').exists()
+
+
+def test_authenticated_id_reuse_cannot_change_payload(host):
+    node, key, root = host
+    node.dispatch(request(host, 'qualify'))
+    original = request(host, 'register', dict(operation='original'))
+    node.dispatch(original)
+    changed = rpc.signed(dict(original['body'], payload=dict(operation='substitution')), key)
+    with pytest.raises(ValueError, match='ID_REUSE'):
+        node.dispatch(changed)
+    assert (root/'effects').read_text() == 'original\n'

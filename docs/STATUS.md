@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+10December15:55UTC — isolated host-local RPC foundation passes25 root-owned checks and
+real forced-command SSH between two disjoint container filesystems/machine identities.
+The actual native receiver closure survives controller SIGKILL after its effect, independent
+readback, duplicate delivery, network loss and container restart; old native entry remains
+refused. Host-key substitution and non-RPC commands fail closed. No synthetic CLOSED receipt
+is used. This is not full writer retirement, business publication or physical-kernel reboot
+acceptance. Production_writes0; all disposable resources cleaned. Production readback remains
+15:19, credentials19:00:06UTC, RU/OWNER authority unchanged. The new RPC journal still needs
+bounded archival and concrete distributed admission/activation/domain adapters before use.
+Next: bounded RPC history, then those adapters; no production CLOSE or deployment.
+
 10December15:34UTC — owner resumes development, restricted to isolated qualification;
 no production changes. Watch recovery now submits one bounded nonblocking engine start
 after validated startup preflight/READY, retaining engine preflight, BindsTo and fail-closed

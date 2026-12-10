@@ -6,6 +6,12 @@ last strict three-node readback15:01:51UTC). This supersedes the
 
 ## Active incident override
 
+Development observation15:55UTC is separate from the production observation above:
+host-local signed RPC passes25 root checks and a restricted SSH/native-closure fixture.
+All fixture containers/networks are removed. No deployment, production mutation, new traffic
+acceptance or renewal observation follows from it. Its remaining gates include RPC archival,
+real distributed admission/business adapters and independent-kernel reboot qualification.
+
 Owner has resumed **isolated development**. No production deployment or restart accompanies
 the watch recovery fix. At15:19UTC RU API/AWG/TCP/watch are active, watch count17701,
 load0.96, latest renewal COMMITTED/unowned and directory sync successful; both NL bootstrap
@@ -46,9 +52,10 @@ See the [incident report](releases/2026-12-10-mesh-migration.md#production-incid
 ## Source and versions
 
 - Working branch: `feature/device-technical-metadata-20261115` in the retained
-  LinuxData `dad9` worktree, not main. Current code candidate
-  `4a1f071d6cfc23433c4b44c30b5c999b943a72e4` (runtime/native archival), pushed and
-  remote-verified. Neither history change is deployed.082cbbd0 remains the fully accepted isolated1259
+  LinuxData `dad9` worktree, not main. Last verified remote code candidate
+  `46b173988f7f8e55c8af8f3ee61e412a3a265054` (watcher recovery), pushed and
+  remote-verified; this source checkpoint additionally introduces the isolated RPC foundation.
+  Neither watcher recovery nor prior history changes are deployed.082cbbd0 remains the fully accepted isolated1259
   candidate, not acceptance of these changed sources.
   accepted client/runtime candidate `b6e63b2c21d8a95beb16ddba4d1e5aa2d5f4b936`;
   recovered HEAD was `da386d32369b003bafc5dbcd4f7662eb110ffa4c`;
