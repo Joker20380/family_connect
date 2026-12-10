@@ -5,6 +5,9 @@ Historical checkpoints remain in the dated reports; they are not current product
 
 ## Source and installed state
 
+- Source-only18:48 update: explicit partial-admission forward recovery preserves attempts,
+  original grants and UNKNOWN.147 regressions/18 final targeted checks pass; no production
+  installation, physical-host acceptance or change to the actual roles below.
 - Source-only18:39 update: distributed canonical issuer/RPC orchestration passes142 root
   checks and6 routing checks. Native route key identity, local RPC authorization and hardened
   boot-unit generation are implemented. They are NOT installed or physical-host accepted.

@@ -204,3 +204,61 @@ def test_stale_independent_observation_is_not_admission(contract, monkeypatch):
     monkeypatch.setattr(distributed.Peer, 'call', stale)
     with pytest.raises(ValueError, match='FRESH_LOCAL_OBSERVATION'): activate(contract)
     assert not (Path(contract['plan']['root'])/'activation-intent.json').exists()
+
+
+def test_forward_recovery_executes_only_proven_unattempted_hosts(contract):
+    prepare(contract)
+    contract['options']['lose_after'] = 'RU'
+    with pytest.raises(ConnectionError): activate(contract)
+    original = (Path(contract['plan']['root'])/'activation-intent.json').read_bytes()
+    contract['options']['lose_after'] = None
+    assert distributed.recover(contract['path'], contract['pin'])['result'] == 'ACTIVE'
+    assert distributed.recover(contract['path'], contract['pin'])['result'] == 'ACTIVE'
+    assert (Path(contract['plan']['root'])/'activation-intent.json').read_bytes() == original
+    assert [role for role, action, payload in contract['calls'] if action == 'successor-activate'] == ['RU', 'NL1', 'NL2']
+
+
+def test_forward_recovery_cannot_retry_attempted_but_unconfirmed_host(contract):
+    prepare(contract)
+    contract['options']['lose_after'] = 'RU'
+    with pytest.raises(ConnectionError): activate(contract)
+    contract['nodes']['RU'].update(result='INACTIVE', certificate=None)
+    before = snapshot(Path(contract['plan']['root']))
+    with pytest.raises(ValueError, match='ATTEMPTED_UNKNOWN_NO_REPLAY'):
+        distributed.recover(contract['path'], contract['pin'])
+    assert snapshot(Path(contract['plan']['root'])) == before
+    assert sum(action == 'successor-activate' for role, action, payload in contract['calls']) == 1
+
+
+def test_expired_grant_never_extends_or_mutates_unattempted_participant(contract, monkeypatch):
+    prepare(contract)
+    contract['options']['lose_after'] = 'RU'
+    with pytest.raises(ConnectionError): activate(contract)
+    expires = contract['nodes']['RU']['certificate']['body']['expires_at']
+    monkeypatch.setattr(distributed.time, 'time', lambda: expires+1)
+    before = snapshot(Path(contract['plan']['root']))
+    with pytest.raises(ValueError, match='EXACT_SEPARATE_ADMISSION|GRANT_EXPIRED'):
+        distributed.recover(contract['path'], contract['pin'])
+    assert snapshot(Path(contract['plan']['root'])) == before
+    assert sum(action == 'successor-activate' for role, action, payload in contract['calls']) == 1
+
+
+def test_fully_accepted_lost_response_recovers_after_grant_expiry_without_reexecution(contract, monkeypatch):
+    prepare(contract)
+    contract['options']['lose_after'] = 'NL2'
+    with pytest.raises(ConnectionError): activate(contract)
+    expires = contract['nodes']['NL2']['certificate']['body']['expires_at']
+    monkeypatch.setattr(distributed.time, 'time', lambda: expires+1000)
+    assert distributed.recover(contract['path'], contract['pin'])['result'] == 'ACTIVE'
+    assert sum(action == 'successor-activate' for role, action, payload in contract['calls']) == 3
+
+
+def test_unresolved_remote_record_prevents_forward_recovery(contract):
+    prepare(contract)
+    contract['options']['lose_after'] = 'RU'
+    with pytest.raises(ConnectionError): activate(contract)
+    contract['options']['unresolved'] = 'RU'
+    before = snapshot(Path(contract['plan']['root']))
+    with pytest.raises(ValueError, match='RPC_UNRESOLVED'):
+        distributed.recover(contract['path'], contract['pin'])
+    assert snapshot(Path(contract['plan']['root'])) == before

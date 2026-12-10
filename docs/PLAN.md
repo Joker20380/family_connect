@@ -21,6 +21,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December18:48UTC — bounded forward recovery is implemented for independently confirmed
+ACTIVE hosts and proven never-attempted recipients only. It never retries attempted UNKNOWN
+or extends permits.147 regressions/18 final targeted checks pass. NEXT: actual host receiver,
+PID1 boot unit and distributed execution on separate kernels. Do not CLOSE production.
+
 10December18:39UTC — canonical distributed admission/RPC orchestration and local boot-unit
 generation pass142 root/6 routing checks. The unchanged normal-target receiver interface
 accepts the new contract, but real deployment/composition is NOT_RUN. NEXT: qualify actual

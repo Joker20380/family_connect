@@ -1,5 +1,12 @@
 # Текущее состояние / Current state
 
+10December18:48UTC — explicit distributed forward recovery now distinguishes signed ACTIVE
+readback from never-attempted hosts. It can complete only the latter under the original still
+valid permit/certificate; attempted UNKNOWN, pending RPC or expired grants refuse replay.
+147 root regressions pass; final stricter prepared-input checks pass18 targeted tests. This is
+source/fixture evidence, not physical transfer acceptance. Continue real PID1/separate-kernel
+qualification; production remains untouched and the20:00 observer remains single-instance.
+
 10December18:39UTC — canonical NL1 permit/claim now issues distinct signed host admissions
 through restricted RPC; the normal target's receiver interface is preserved. Native route
 keys must match actual receiver fingerprints.142 root checks/6 CI-routing checks pass.

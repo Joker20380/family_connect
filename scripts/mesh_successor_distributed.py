@@ -158,7 +158,7 @@ def state(plan, expected, values):
                 'DISTRIBUTED_UNEXPECTED_ACTIVE')
         return dict(result, result='INACTIVE')
     saved = receiver.parsed(intent)
-    require(set(saved) == {'plan_sha256', 'endpoints_sha256', 'certificates'} and
+    require(set(saved) == {'plan_sha256', 'endpoints_sha256', 'certificates', 'runtime', 'admission'} and
             saved['plan_sha256'] == expected and saved['endpoints_sha256'] == endpoints and
             set(saved['certificates']) == set(ROLES), 'DISTRIBUTED_INTENT_CHANGED')
     certificates = []
@@ -226,7 +226,9 @@ def activate(path, expected, runtime_path, runtime_pin, admission_path, admissio
             effect_id=permit['effect_id'], admission_sha256=admission_pin, runtime_plan_sha256=runtime_pin,
             snapshot=permit['snapshot'], issued_at=issued, expires_at=expires,
             boot_fences_sha256=current[role]['fences_sha256']), key) for role in ROLES}
-        intent = dict(plan_sha256=expected, endpoints_sha256=ready['endpoints_sha256'], certificates=certificates)
+        intent = dict(plan_sha256=expected, endpoints_sha256=ready['endpoints_sha256'], certificates=certificates,
+                      runtime=dict(path=str(runtime_path), sha256=runtime_pin),
+                      admission=dict(path=str(admission_path), sha256=admission_pin))
         save(root/'activation-intent.json', intent)
         for role in ROLES:
             save(root/('attempt-'+role+'.json'), dict(certificate_sha256=rpc.digest(rpc.canonical(certificates[role]))))
@@ -236,11 +238,62 @@ def activate(path, expected, runtime_path, runtime_pin, admission_path, admissio
         return value
 
 
+def recover(path, expected):
+    plan, hosts, peers = load(path, expected)
+    root = Path(plan['root'])
+    with receiver.controller(root, expected, exclusive=True):
+        intent = receiver.parsed(root/'activation-intent.json')
+        require(set(intent) == {'plan_sha256', 'endpoints_sha256', 'certificates', 'runtime', 'admission'} and
+                intent['plan_sha256'] == expected and set(intent['certificates']) == set(ROLES),
+                'DISTRIBUTED_INTENT_CHANGED')
+        values = observations(plan, peers, closed=True)
+        endpoints = rpc.digest(rpc.canonical({role: value['endpoints_sha256'] for role, value in values.items()}))
+        require(endpoints == intent['endpoints_sha256'] and receiver.parsed(root/'prepared.json') == dict(
+            source_sha256=plan['source_sha256'], plan_sha256=expected, endpoints_sha256=endpoints, result='INACTIVE'),
+                'DISTRIBUTED_PREPARED_CHANGED')
+        pending = []
+        for role, value in values.items():
+            if value['result'] == 'ACTIVE':
+                require(value['certificate'] == intent['certificates'][role], 'DISTRIBUTED_RECOVERY_ACTIVE_CHANGED')
+            else:
+                require(value['certificate'] is None and not (root/('attempt-'+role+'.json')).exists(),
+                        'DISTRIBUTED_RECOVERY_ATTEMPTED_UNKNOWN_NO_REPLAY')
+                pending.append(role)
+        if pending:
+            runtime, admission = intent['runtime'], intent['admission']
+            require(set(runtime) == set(admission) == {'path', 'sha256'}, 'DISTRIBUTED_RECOVERY_INPUT_BINDING')
+            permit, config = receiver.authority_read(Path(runtime['path']), runtime['sha256'],
+                Path(admission['path']), admission['sha256'], admitted_at=time.time())
+            require(config['successor_receiver'] == dict(script=receiver.pin(__file__), plan=dict(path=str(path), sha256=expected)),
+                    'DISTRIBUTED_RUNTIME_CONTRACT')
+            receiver.runtime_routes(plan, config)
+            for role in ROLES:
+                certificate = rpc.verified(intent['certificates'][role], plan['authority_public'])
+                require(certificate == dict(purpose=host.ADMISSION, issuer=plan['machine_id'], generation=plan['generation'],
+                    target=hosts[role]['machine_id'], role=role, host_plan_sha256=plan['hosts'][role]['configuration']['sha256'],
+                    contract_sha256=expected, operation=plan['operation'], manifest_sha256=plan['manifest_sha256'],
+                    effect_id=permit['effect_id'], admission_sha256=admission['sha256'], runtime_plan_sha256=runtime['sha256'],
+                    snapshot=permit['snapshot'], issued_at=certificate['issued_at'], expires_at=certificate['expires_at'],
+                    boot_fences_sha256=values[role]['fences_sha256']), 'DISTRIBUTED_RECOVERY_CERTIFICATE_CHANGED')
+                if role in pending:
+                    require(certificate['issued_at'] <= time.time() < certificate['expires_at'] and
+                            0 < certificate['expires_at']-certificate['issued_at'] <= 600,
+                            'DISTRIBUTED_RECOVERY_GRANT_EXPIRED')
+            for role in pending:
+                certificate = intent['certificates'][role]
+                save(root/('attempt-'+role+'.json'), dict(certificate_sha256=rpc.digest(rpc.canonical(certificate))))
+                peers[role].call(plan['hosts'][role]['activate'], certificate, values[role]['boot_id'])
+        value = state(plan, expected, observations(plan, peers, closed=True))
+        if not (root/'active.json').exists():
+            save(root/'active.json', intent)
+        return value
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--plan', type=Path, required=True)
     parser.add_argument('--plan-sha256', required=True)
-    parser.add_argument('action', choices=('prepare', 'observe', 'activate'))
+    parser.add_argument('action', choices=('prepare', 'observe', 'activate', 'recover'))
     parser.add_argument('--runtime-plan', type=Path)
     parser.add_argument('--runtime-plan-sha256')
     parser.add_argument('--admission', type=Path)

@@ -1,5 +1,22 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Explicit non-replaying forward recovery (18:48UTC)
+
+Distributed `recover` independently reads every participant. Exact signed ACTIVE certificates
+are kept; only an INACTIVE host with no attempt marker may receive its first request, after
+revalidating the original canonical permit, pinned runtime/routes, prepared endpoints and
+unexpired certificate. All recipients are checked before any continuation. An attempted but
+unconfirmed host, remote unresolved journal, changed inputs or expired grant stops recovery.
+No expiry rewrite, new admission, old-writer reopening or implicit retry is added.
+
+If all hosts already accepted and only the final response was lost, recovery may record the
+local completed receipt after grant expiry without another remote activation. A pending remote
+journal still requires a separate proven-resolution contract; this implementation does not
+erase or settle it.147 root regressions pass15.02s; the final prepared-input/schema tightening
+passes18 focused tests1.16s. These are mocked-peer/synthetic-state tests, not physical acceptance.
+Final capsule SHA256 `354a136ceb5e9397ab355c6b4a0f4f40c6bc55d88e8d81b78f91513db76bfc69`;
+private `physical-successor-20261210/recovery-{a,b}` retained. Production writes remain zero.
+
 ## Canonical distributed issuer and local boot integration (18:39UTC)
 
 `mesh_successor_distributed.py` keeps the normal-target prepare/observe/activate contract,
