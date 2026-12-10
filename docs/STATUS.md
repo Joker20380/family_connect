@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+10December12:31UTC — current capture preflight includes the real6–8December recovery
+directories as opaque retained history, preserving original UNKNOWN and later forward results.
+Explicit SQLite closure fixes deterministic descriptor leakage;130 root checks pass at the
+default1024 descriptor limit, including30,000-record capture/verify/apply and four regressions
+that fail against the previous source. No production capture/CLOSE occurs.
+Actual NL1 PID1 checks pass for zero-capability root runtime and UID993/GID980 load after
+complete capability drop. Fresh isolated1225 refuses BEFORE CLOSE because PID1 adds a valid
+resource-accounting journal record; retain it unchanged. The strict five-record observer now
+validates that extra PID1 record without dropping any original gate;181 tests pass.
+Next: fresh complete isolated operation and inactive production runtime/cohort preparation.
+
 10December12:21UTC — fresh strict production verification remains COMMITTED/CLEANED/unowned,
 floor27547, credentials through15:44:44UTC. RU remains authority and OWNER remains mandatory.
 The actual RU adapter verifies NL1's public IP-SAN certificate over three independent TLS

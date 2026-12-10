@@ -1,5 +1,6 @@
 """Private whole-state capture after exact retirement proofs; never activates a writer."""
 import argparse
+from contextlib import closing
 import hashlib
 import json
 import os
@@ -219,7 +220,7 @@ def inventory(roots, budget, databases=()):
 
 
 def database_readback(path, tables, budget):
-    with sqlite3.connect(path.as_uri() + '?mode=ro', uri=True, timeout=min(5, budget.remaining())) as database:
+    with closing(sqlite3.connect(path.as_uri() + '?mode=ro', uri=True, timeout=min(5, budget.remaining()))) as database:
         database.set_progress_handler(lambda: int(time.time() >= budget.expires_at), 1000)
         require(database.execute('PRAGMA integrity_check').fetchall() == [('ok',)], 'SQLITE_INTEGRITY')
         schema = database.execute("SELECT name,sql FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").fetchall()
@@ -352,10 +353,10 @@ def capture(plan_path, pin, output):
             continue
         if name in plan['databases']:
             original = databases[name]
-            with sqlite3.connect(source.as_uri() + '?mode=ro', uri=True, timeout=min(5, budget.remaining())) as database:
-                with sqlite3.connect(target) as copy:
+            with closing(sqlite3.connect(source.as_uri() + '?mode=ro', uri=True, timeout=min(5, budget.remaining()))) as database:
+                with closing(sqlite3.connect(target)) as copy, copy:
                     database.backup(copy, pages=64, progress=lambda status, remaining, total: budget.remaining(), sleep=.01)
-            with sqlite3.connect(target) as copy:
+            with closing(sqlite3.connect(target)) as copy, copy:
                 require(copy.execute('PRAGMA journal_mode=DELETE').fetchone() == ('delete',),
                         'CAPTURE_DATABASE_STANDALONE')
             require(database_readback(target, plan['databases'][name], budget) == original, 'DATABASE_COPY_MISMATCH')

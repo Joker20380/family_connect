@@ -1,13 +1,13 @@
 # Production state — observed, not inferred from source
 
-Last actual observation: **10 December 2026, 12:21 UTC**. This supersedes the
+Last actual observation: **10 December 2026, 12:31 UTC**. This supersedes the
 5 December continuity deadlines in historical reports, not their failure evidence.
 
 ## Source and versions
 
 - Working branch: `feature/device-technical-metadata-20261115` in the retained
   LinuxData `dad9` worktree, not main. Current pushed source HEAD
-  `63919cd2c56096ecd9be50fd8148adecff1c0958` before this documentation checkpoint;
+  `a3797a72d9c4fee24609fb3b990ee55db7bfcb23` before this source checkpoint;
   accepted client/runtime candidate `b6e63b2c21d8a95beb16ddba4d1e5aa2d5f4b936`;
   recovered HEAD was `da386d32369b003bafc5dbcd4f7662eb110ffa4c`;
   remote at session entry `c30a6e1416ef9099154b2ca4f2345a1d7162eb1a`.
@@ -61,6 +61,12 @@ Last actual observation: **10 December 2026, 12:21 UTC**. This supersedes the
   timer invocation is not by itself proof of a real renewal.
 - Fresh12:20UTC strict readback still verifies the same COMMITTED/CLEANED operation and
   valid trust/materials, with no operation owners. It is not a second renewal.
+- Actual NL1 PID1 probes now verify the dedicated Python/RNS/cryptography namespace with
+  no capabilities, and the narrowly bounded load supervisor dropping to UID993/GID980,
+  empty groups and zero effective/permitted/bounding/inheritable/ambient capabilities.
+  Both are read-only; full configured receiver/load routes and normal API remain separate gates.
+- NL1 reaches both RU/NL2 SSH banners twice directly. This proves TCP reconnection only,
+  not authenticated restricted RPC or successor grants. No historical SSH permission is reused.
 - At12:00–12:04UTC a finite isolated NL1 TLS listener proves actual RU-to-NL1 reachability,
   certificate IP-SAN verification and three new TLS connections using the candidate adapter.
   PID1 automatically stops it and removes only its operation-owned RU-only firewall rule;

@@ -255,6 +255,46 @@ application/package versions are recorded rather than relabeling these immutable
 No candidate is installed, signed or published and public catalogs remain unchanged.
 No phone is attached; actual-device upgrade acceptance remains NOT_RUN.
 
+## Current-state history, capture descriptors and PID1 accounting
+
+12:09UTC read-only production preflight correctly refuses three unclassified recovery
+directories added after the Git checkpoints:6December recovery,7December recovery and
+8December incident. Fresh inventory verifies root-owned0700 directories/0600 files,
+without symlinks. Each contains both original RECOVERY_REQUIRED/commit-decided evidence
+and later forward COMMITTED results. The explicit247-entry projection now retains all
+three recursively as opaque history, never active state or rewritten acceptance. Fresh
+12:17UTC preflight passes with activation forbidden; it does not close writers or capture.
+
+The root test run exposes real SQLite descriptor lifetime leakage: a Connection context
+manager ends a transaction but does not close the handle. Capture/readback now explicitly
+close handles on success and exception while retaining transaction boundaries. Four
+deterministic regressions retain Python references (no reliance on GC); all four fail
+against the old source and pass with the correction. Synthetic fixture writes also close
+their connections explicitly. The initial corrected root run uses an invalid world-writable
+`/tmp` ancestor and correctly fails13 target-ancestry checks; no guard is weakened. With
+the required root-owned test path, all130 tests pass in457.80s at the default1024 soft
+descriptor limit, including30,000 historical records through capture/verify/inactive apply.
+The earlier descriptor exhaustion and invalid test-path outputs remain private evidence.
+
+Actual NL1 PID1 runs two bounded transient, read-only probes using its existing dedicated
+Python runtime and the current source. Namespace execution has no capabilities; the load
+probe uses exactly the existing SETUID/SETGID/SETPCAP bounding set and SETUID ambient bit,
+then drops to UID993/GID980, empty groups and zero capabilities. No database or business
+state opens. Original intents, sources, unit invocation/cgroup evidence and results stay
+root-private. These probes are not configured receiver/load-route or normal API admission.
+Direct NL1→RU/NL2 SSH banner connections also succeed twice; authentication is not claimed.
+
+Fresh isolated `isolated-native-transfer-20261210-1225` completes substrate/configuration
+and inactive runtime staging, then refuses before CLOSE. Its successful namespace oneshot
+uses2.980 CPU seconds; PID1 adds the documented resource-accounting MESSAGE_ID
+`ae8f7b866b0347b9af31fe1c80b127c0` after the four mandatory start/output/deactivate/finish
+records. The checker wrongly assumes exactly four. The corrected observer accepts only
+that optional fifth record, verifies its exact PID1/UID/GID/executable/transport/unit/boot/
+invocation provenance, preserves its cursor and hash, and still requires all four original
+records in order. Unknown, duplicated, reordered, spoofed or replacement records refuse.
+181 focused checks pass. The original1225 refusal/intent/journal remain unchanged; no
+activation/admission is retried and a new full composition is required.
+
 ## Operational boundary
 
 No operational rollback is necessary for the source/test changes. The separately described RU

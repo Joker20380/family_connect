@@ -72,7 +72,7 @@ synthetic proofs separate from actual cohort/engine acceptance. The production c
 
 02:03 update: the old recursive inventory refusal now has an executable
 [state projection/inactive apply component](../releases/2026-12-05-mesh-state-projection.md).
-Use the244-entry template `deploy/friends/restricted/ru-state-projection-v1.json`, bind fresh
+Use the247-entry template `deploy/friends/restricted/ru-state-projection-v1.json`, bind fresh
 namespace/target identity inputs, and pin it in `fc-mesh-whole-state-plan-v2`. Never run the public
 template as an operation: it deliberately lacks live machine/process bindings and closure proofs.
 Preflight: `python3 -m scripts.mesh_whole_state preflight --plan "$PLAN" --plan-sha256 "$PIN"`.

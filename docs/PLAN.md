@@ -21,6 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December12:31UTC — actual NL1 PID1 namespace/UID/capability probes pass. The capture
+resource/history correction passes130 root checks; the namespace observer correction passes181.
+Preserve1225's pre-CLOSE refusal: a genuine PID1 resource-accounting record is not a second
+business effect. Complete a NEW full composition with exact accounting provenance, then
+continue inactive NL1 runtime/cohort and normal API readiness. No production CLOSE yet.
+
 10December12:21UTC — actual server-to-server strict IP-SAN TLS/reconnect qualification passes;
 its isolated listener and narrow firewall rule are retired, not a normal API deployment.
 b6e63b2c mandatory CI/native platform builds pass and candidate artifacts are retained privately.

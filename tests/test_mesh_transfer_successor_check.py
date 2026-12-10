@@ -271,7 +271,7 @@ class SyntheticEvidence:
         self.probe_observation['terminal_provenance'] = dict(schema='fc-mesh-namespace-terminal-v1',
             provenance='TRUSTED_PID1_JOURNAL_AND_RUNNER_STDOUT', invocation_id='4' * 32, pid=234,
             boot_id='8' * 32, job_id='17', journal_sha256=check.digest(journal),
-            manager_sha256=check.digest(b'systemd'), cursors=['cursor-' + str(index) for index in range(4)],
+            manager_sha256=check.digest(b'systemd'), cursors=[row['__CURSOR'] for row in rows],
             raw_properties_preserved=True)
         self.put(self.evidence / 'namespace-probe-observation.json', self.probe_observation)
 
@@ -296,6 +296,54 @@ def test_namespace_success(evidence):
     assert result['result'] == 'VERIFIED'
     assert result['plan_sha256'] == 'b' * 64
     assert result['runtime_sha256'] == 'f' * 64
+
+
+def resource_accounting_rows(evidence):
+    rows = [json.loads(line) for line in evidence.files[
+        evidence.evidence / 'namespace-probe-journal.private.log'].splitlines()]
+    accounting = dict(rows[-1], MESSAGE_ID='ae8f7b866b0347b9af31fe1c80b127c0',
+                      __CURSOR='cursor-4', __REALTIME_TIMESTAMP='100500000',
+                      __MONOTONIC_TIMESTAMP='5400000', CPU_USAGE_NSEC='2980000000')
+    rows.append(accounting)
+    return rows
+
+
+def test_namespace_accepts_bound_pid1_resource_accounting_without_discarding_it(evidence):
+    evidence.sync_journal(resource_accounting_rows(evidence))
+    before = copy.deepcopy(evidence.files)
+    result = check.namespace_probe(evidence.context)
+    assert result['result'] == 'VERIFIED'
+    assert result['terminal_provenance']['cursors'] == ['cursor-' + str(index) for index in range(5)]
+    assert evidence.files == before
+
+
+@pytest.mark.parametrize('field,replacement', [
+    ('_PID', '234'), ('_UID', '993'), ('_GID', '980'), ('_EXE', '/untrusted/systemd'),
+    ('_TRANSPORT', 'stdout'), ('_SYSTEMD_UNIT', 'other.service'), ('UNIT', 'other.service'),
+    ('INVOCATION_ID', '0' * 32), ('_BOOT_ID', '0' * 32), ('MESSAGE_ID', '0' * 32),
+    ('__CURSOR', 'cursor-3'), ('__MONOTONIC_TIMESTAMP', '5000000'),
+    ('__REALTIME_TIMESTAMP', '102000000'),
+])
+def test_namespace_resource_accounting_cannot_spoof_terminal_provenance(evidence, field, replacement):
+    rows = resource_accounting_rows(evidence)
+    rows[-1][field] = replacement
+    evidence.sync_journal(rows)
+    with pytest.raises(ValueError, match='CHECK_PROBE_'):
+        check.namespace_probe(evidence.context)
+
+
+@pytest.mark.parametrize('change', ['duplicate', 'before-finish', 'replace-finish'])
+def test_namespace_resource_accounting_cannot_replace_required_records(evidence, change):
+    rows = resource_accounting_rows(evidence)
+    if change == 'duplicate':
+        rows.append(dict(rows[-1], __CURSOR='cursor-5'))
+    elif change == 'before-finish':
+        rows[-1], rows[-2] = rows[-2], rows[-1]
+    else:
+        rows.pop(-2)
+    evidence.sync_journal(rows)
+    with pytest.raises(ValueError, match='CHECK_PROBE_'):
+        check.namespace_probe(evidence.context)
 
 
 def test_load_sandbox_proof_is_readonly_and_exact(evidence):

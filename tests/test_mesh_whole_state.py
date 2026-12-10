@@ -1,3 +1,4 @@
+from contextlib import closing
 import json
 import os
 from pathlib import Path
@@ -9,6 +10,65 @@ import pytest
 from scripts import mesh_whole_state as transfer
 from scripts import mesh_state_projection as projection
 from scripts import mesh_target_apply as target_apply
+
+
+@pytest.mark.parametrize('invalid_schema', [False, True])
+def test_database_readback_closes_connection_without_garbage_collection(tmp_path, monkeypatch, invalid_schema):
+    path = tmp_path / 'readback.db'
+    with closing(sqlite3.connect(path)) as database, database:
+        database.execute('CREATE TABLE retained(value TEXT)')
+    original_connect = sqlite3.connect
+    connections = []
+
+    def connect(*arguments, **keywords):
+        database = original_connect(*arguments, **keywords)
+        connections.append(database)
+        return database
+
+    monkeypatch.setattr(transfer.sqlite3, 'connect', connect)
+    budget = transfer.Budget(time.time() + 30)
+    if invalid_schema:
+        with pytest.raises(ValueError, match='SQLITE_COMPLETE_SCHEMA'):
+            transfer.database_readback(path, ['missing'], budget)
+    else:
+        for iteration in range(150):
+            assert transfer.database_readback(path, ['retained'], budget)['logical_sha256']
+    assert connections
+    for database in connections:
+        with pytest.raises(sqlite3.ProgrammingError, match='closed database'):
+            database.execute('SELECT 1')
+
+
+@pytest.mark.parametrize('backup_failure', [False, True])
+def test_capture_closes_all_database_connections_on_success_or_failure(prepared, monkeypatch, backup_failure):
+    plan, path, output = prepared
+    pin = seal(plan, path)
+    original_connect = sqlite3.connect
+    connections = []
+
+    class ObservedConnection(sqlite3.Connection):
+        def backup(self, *arguments, **keywords):
+            if backup_failure:
+                raise RuntimeError('bounded backup failure')
+            return super().backup(*arguments, **keywords)
+
+    def connect(*arguments, **keywords):
+        database = original_connect(*arguments, factory=ObservedConnection, **keywords)
+        connections.append(database)
+        return database
+
+    monkeypatch.setattr(transfer.sqlite3, 'connect', connect)
+    if backup_failure:
+        with pytest.raises(RuntimeError, match='bounded backup failure'):
+            transfer.capture(path, pin, output)
+        assert (output / 'intent.json').exists()
+        assert not (output / 'capture.json').exists()
+    else:
+        assert transfer.capture(path, pin, output)
+    assert connections
+    for database in connections:
+        with pytest.raises(sqlite3.ProgrammingError, match='closed database'):
+            database.execute('SELECT 1')
 
 
 def test_same_size_payload_corruption_before_terminal_refuses(prepared, monkeypatch):
@@ -91,7 +151,7 @@ def prepared(tmp_path):
     for name, members in databases.items():
         label, relative = name.split('/', 1)
         path = Path(roots[label]) / relative
-        with sqlite3.connect(path) as database:
+        with closing(sqlite3.connect(path)) as database, database:
             for table in members:
                 database.execute('CREATE TABLE "' + table + '" (identity TEXT, floor INTEGER, revoked INTEGER, payload BLOB)')
                 database.execute('INSERT INTO "' + table + '" VALUES (?,?,?,?)', ('synthetic-preserved', 27501, 1, b'\x00unchanged\xff'))
@@ -309,7 +369,7 @@ def test_independent_verification_refuses_changed_delivery(prepared, change):
     capture = transfer.capture(path, pin, output)
     if change == 'payload': (output / 'payload/restricted/issuer.key').write_bytes(b'changed')
     elif change == 'database':
-        with sqlite3.connect(output / 'payload/access/access.db') as database:
+        with closing(sqlite3.connect(output / 'payload/access/access.db')) as database, database:
             database.execute('UPDATE devices SET floor=1')
     elif change == 'mode': (output / 'payload/restricted/issuer.key').chmod(0o644)
     elif change == 'unknown': (output / 'payload/journals/http/pending/historical-0').unlink()
@@ -363,7 +423,7 @@ def test_registry_projection_is_not_complete_state(prepared):
 def test_committed_wal_rows_are_included_in_complete_database(prepared):
     plan, path, output = prepared
     database_path = Path(plan['roots']['access']) / 'access.db'
-    with sqlite3.connect(database_path) as database:
+    with closing(sqlite3.connect(database_path)) as database, database:
         assert database.execute('PRAGMA journal_mode=WAL').fetchone() == ('wal',)
         database.execute('INSERT INTO devices VALUES (?,?,?,?)', ('synthetic-wal-row', 27502, 0, b'preserved expiry'))
         database.commit()
@@ -372,13 +432,13 @@ def test_committed_wal_rows_are_included_in_complete_database(prepared):
         pin = seal(plan, path)
         capture = transfer.capture(path, pin, output)
         assert transfer.verify(path, pin, output, capture)['activation_permitted'] is False
-        with sqlite3.connect(output / 'payload/access/access.db') as copied:
+        with closing(sqlite3.connect(output / 'payload/access/access.db')) as copied:
             assert copied.execute('SELECT floor,payload FROM devices WHERE identity=?', ('synthetic-wal-row',)).fetchone() == (27502, b'preserved expiry')
 
 
 def test_unclassified_sqlite_store_cannot_be_silently_copied(prepared):
     plan, path, output = prepared
-    with sqlite3.connect(Path(plan['roots']['access']) / 'unclassified.db') as database:
+    with closing(sqlite3.connect(Path(plan['roots']['access']) / 'unclassified.db')) as database, database:
         database.execute('CREATE TABLE extra(value TEXT)')
     pin = seal(plan, path)
     with pytest.raises(ValueError, match='DATABASE_MAPPING'):
@@ -388,7 +448,7 @@ def test_unclassified_sqlite_store_cannot_be_silently_copied(prepared):
 
 def test_changed_schema_with_same_table_names_refuses(prepared):
     plan, path, output = prepared
-    with sqlite3.connect(Path(plan['roots']['access']) / 'access.db') as database:
+    with closing(sqlite3.connect(Path(plan['roots']['access']) / 'access.db')) as database, database:
         database.execute('ALTER TABLE devices ADD COLUMN changed TEXT')
     pin = seal(plan, path)
     with pytest.raises(ValueError, match='SOURCE_DATABASE_SCHEMA_CHANGED'):
@@ -506,7 +566,7 @@ def test_projected_committed_wal_and_partial_preservation(prepared, monkeypatch)
         pin = seal_projected(plan, path)
         capture_pin = transfer.capture(path, pin, output)
         assert transfer.verify(path, pin, output, capture_pin)['activation_permitted'] is False
-        with sqlite3.connect(output / 'payload/access/access.db') as copied:
+        with closing(sqlite3.connect(output / 'payload/access/access.db')) as copied:
             assert copied.execute("SELECT floor FROM chat_sequence WHERE identity='wal-only'").fetchone() == (27509,)
         assert not (output / 'payload/access/access.db-wal').exists()
     finally:
@@ -863,7 +923,7 @@ def test_sigkill_replacement_preserves_partial_or_reconciles_terminal(prepared, 
 def test_observed_production_template_requires_live_bindings_and_separates_runtime():
     path = Path(transfer.__file__).resolve().parents[1] / 'deploy/friends/restricted/ru-state-projection-v1.json'
     mapping = json.loads(path.read_bytes())
-    assert len(mapping['entries']) == 244
+    assert len(mapping['entries']) == 247
     assert mapping['entries']['load/snapshot.json']['source_identity']['uid'] == 994
     assert mapping['entries']['load/snapshot.json']['target_identity']['uid'] == 993
     assert mapping['entries']['access/venv']['class'] == 'runtime'
@@ -875,3 +935,38 @@ def test_observed_production_template_requires_live_bindings_and_separates_runti
         projection.validate(mapping, roots, databases)
     mapping['target']['machine_id'] = 'a' * 32
     projection.validate(mapping, roots, databases)
+
+
+@pytest.mark.parametrize('name', [
+    'fc-renewal-incident-20261208-101953-f2a9e381',
+    'fc-renewal-recovery-20261206-092340-dd53405c',
+    'fc-renewal-recovery-20261207-103908-5d661859',
+])
+def test_december_recovery_history_preserves_original_unknown_and_forward_result(prepared, name):
+    plan, path, output = projected(prepared)
+    template = Path(transfer.__file__).resolve().parents[1] / 'deploy/friends/restricted/ru-state-projection-v1.json'
+    entry = json.loads(template.read_bytes())['entries']['restricted/' + name]
+    assert entry['class'] == 'history' and entry['required'] is True
+    assert entry['completeness'] == 'recursive-final-inventory'
+    assert entry['descendant_modes'] == dict(directory=[0o700], file=[0o600])
+    assert entry['destination'] == 'history/restricted/december-recovery/' + name
+    journal = Path(plan['roots']['restricted']) / name
+    journal.mkdir(mode=0o700)
+    original = {
+        'operator-result.json': b'{"state":"RECOVERY_REQUIRED","commit_decided":true}',
+        'forward-result.json': b'{"result":"COMMITTED"}',
+    }
+    for filename, raw in original.items():
+        target = journal / filename
+        target.write_bytes(raw)
+        target.chmod(0o600)
+    entry['source'] = str(journal)
+    plan['projection']['entries']['restricted/' + name] = entry
+    pin = seal_projected(plan, path)
+    capture_pin = transfer.capture(path, pin, output)
+    assert transfer.verify(path, pin, output, capture_pin)['activation_permitted'] is False
+    assert target_apply.apply(path, pin, output, capture_pin)['activation_permitted'] is False
+    for filename, raw in original.items():
+        assert (journal / filename).read_bytes() == raw
+        assert (output / 'payload/restricted' / name / filename).read_bytes() == raw
+        assert (Path(plan['projection']['target']['root']) / entry['destination'] / filename).read_bytes() == raw

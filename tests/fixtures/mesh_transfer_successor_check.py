@@ -216,13 +216,15 @@ def identity_binding(context, identity, unit):
 def namespace_terminal(journal, intent, observation, executable):
     require(len(journal) <= 2 * 1024 * 1024, 'CHECK_PROBE_JOURNAL_BOUND')
     records = [json.loads(line) for line in journal.splitlines()]
-    require(len(records) == 4, 'CHECK_PROBE_TERMINAL_RECORD_COUNT')
-    require(len({record['__CURSOR'] for record in records}) == 4, 'CHECK_PROBE_DUPLICATE_CURSOR')
+    accounting_id = 'ae8f7b866b0347b9af31fe1c80b127c0'
+    require(len(records) == 4 or (len(records) == 5 and records[-1].get('MESSAGE_ID') == accounting_id),
+            'CHECK_PROBE_TERMINAL_RECORD_COUNT')
+    require(len({record['__CURSOR'] for record in records}) == len(records), 'CHECK_PROBE_DUPLICATE_CURSOR')
     times = [int(record['__REALTIME_TIMESTAMP']) / 1000000 for record in records]
     monotonic = [int(record['__MONOTONIC_TIMESTAMP']) for record in records]
     require(all(intent['at'] <= value <= observation['at'] for value in times) and
             all(left < right for left, right in zip(monotonic, monotonic[1:])), 'CHECK_PROBE_JOURNAL_ORDER')
-    start, output, deactivated, finished = records
+    start, output, deactivated, finished = records[:4]
     response = json.loads(output['MESSAGE'])
     process = response['process']
     invocation = process['invocation_id']
@@ -237,7 +239,11 @@ def namespace_terminal(journal, intent, observation, executable):
             re.fullmatch('[a-f0-9]{64}', manager['sha256']), 'CHECK_PROBE_MANAGER_BINDING')
     identifiers = ('7d4958e842da4a758f6c1cdc7b36dcc5', '7ad2d189f7e94e70a38c781354912448',
                    '39f53479d3a045ac8e11786248231fbf')
-    for record, identifier in zip((start, deactivated, finished), identifiers):
+    manager_records = [start, deactivated, finished]
+    if len(records) == 5:
+        manager_records.append(records[-1])
+        identifiers += (accounting_id,)
+    for record, identifier in zip(manager_records, identifiers):
         require(record.get('MESSAGE_ID') == identifier and record.get('UNIT') == intent['unit'] and
                 record.get('INVOCATION_ID') == invocation and record.get('_PID') == '1' and
                 record.get('_UID') == '0' and record.get('_GID') == '0' and
