@@ -1,5 +1,13 @@
 # Текущее состояние / Current state
 
+10December21:47UTC — host RPC now exposes a read-only closure-proof endpoint only for
+locally pinned roles with an explicit attestation step. It requires the exact durable intent,
+completed result and unchanged sealed proof, then performs the existing fresh domain checks;
+no alternate caller-selected path or second execution is accepted.222 regressions pass45.32s.
+Physical domain-proof delivery/full canonical transfer still require qualification. d91bae89
+is pushed/remote-verified. NEXT: join the actual local proofs to separate-kernel capture/
+admission and normal API/scheduler; keep production and OWNER unchanged.
+
 10December21:42UTC — actual physical closure steps PASS on three independent KVM kernels
 (100.106s):15 preflights, real accepted PID1/PAM native registrations, permanent fences,
 15 executed typed closure steps, signed response-loss readback without another business

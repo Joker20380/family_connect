@@ -60,6 +60,7 @@ from control import mesh_host_rpc as rpc
 from scripts import mesh_closure_proof as closure
 from scripts.mesh_closure_step_rpc import SCHEMA as STEP_SCHEMA, validate as validate_result
 from scripts.mesh_closure_rpc import ROLES
+from scripts import mesh_closure_rpc as domain
 from scripts.mesh_http_retirement import require, save, read
 
 
@@ -135,6 +136,47 @@ def check(path, expected, checksum):
     return result(plan, item, role, checksum, 'CLOSURE_STEP_PREFLIGHT')
 
 
+def proof_context(config, plan, context, role):
+    require(role in closure.REQUIRED and ROLES[role] == config['participant'] and
+            role in context['live'], 'CLOSURE_HOST_PROOF_ROLE')
+    producer = context['live'][role]
+    require(set(producer) == {'root', 'plan_sha256'}, 'CLOSURE_HOST_PROOF_LOCAL_BINDING')
+    root = Path(producer['root'])
+    child, selected_config, unused_budget = closure.config_read(root, producer['plan_sha256'])
+    closure.shared(plan, child)
+    require(selected_config['role'] == role and child['participants'][config['participant']] ==
+            plan['participants'][config['participant']], 'CLOSURE_HOST_PROOF_PARTICIPANT')
+    require(any(item['kind'] == 'proof' and item['action'] == 'attest' and
+                item['root'] == str(root) and item['plan_sha256'] == producer['plan_sha256']
+                for item in context['sequence']), 'CLOSURE_HOST_PROOF_ATTESTATION_REQUIRED')
+    binding = dict(path=str(root/'proof.json'), sha256=None, schema='fc-mesh-retirement-closure-v1',
+        source_sha256=selected_config['source_sha256'], fence_id=selected_config['fence_id'],
+        effective_bindings_sha256=selected_config['effective_bindings_sha256'])
+    return dict(schema=domain.SCHEMA, role=role, plan=plan, producer=producer, proof=binding)
+
+
+def proof(path, expected, role, payload):
+    require(payload is None, 'CLOSURE_HOST_PROOF_PAYLOAD')
+    config, plan, context, budget = load(path, expected)
+    observation = proof_context(config, plan, context, role)
+    attestation = next(item for item in context['sequence'] if item['kind'] == 'proof' and
+        item['action'] == 'attest' and item['root'] == observation['producer']['root'] and
+        item['plan_sha256'] == observation['producer']['plan_sha256'])
+    checksum = rpc.digest(rpc.canonical(attestation))
+    saved = closure.cohort.parsed(Path(config['root'])/(checksum+'-result.json'))
+    intent = dict(config_sha256=expected, step_sha256=checksum, step=attestation)
+    require(saved['intent'] == intent and
+            closure.cohort.parsed(Path(config['root'])/(checksum+'-intent.json')) == intent,
+            'CLOSURE_HOST_PROOF_OWNER')
+    validate_result(plan, dict(attestation, role=role, step_sha256=checksum), saved['result'], 'CLOSURE_STEP_EXECUTED')
+    raw = read(observation['proof']['path'])
+    require(saved['result']['value'] == domain.sealed_proof(raw), 'CLOSURE_HOST_PROOF_RESULT_CHANGED')
+    observation['proof']['sha256'] = rpc.digest(raw)
+    value = domain.observe(observation, payload)
+    budget.remaining()
+    return value
+
+
 def execute(path, expected, checksum):
     config, plan, context, budget = load(path, expected)
     item, role = selected(config, plan, context, budget, checksum)
@@ -192,24 +234,40 @@ def authorize(path, expected, payload):
     require(request['purpose'] == rpc.PURPOSE and request['controller'] == config['controller'] and request['target'] == value['machine_id'] and
             request['boot_id'] == value['boot_id'] and request['generation'] == value['generation'] and
             request['config_sha256'] == value['config_sha256'], 'CLOSURE_HOST_RPC_REQUEST_BINDING')
+    readback = False
     if request['action'] == 'closure-step':
         checksum = request['payload']
     else:
-        require(request['action'] == 'observe' and set(request['payload']) == {'name', 'value'} and
-                request['payload']['name'] == 'closure-step-check', 'CLOSURE_HOST_RPC_ACTION')
-        checksum = request['payload']['value']
-    selected(config, plan, context, budget, checksum)
+        require(request['action'] == 'observe' and set(request['payload']) == {'name', 'value'},
+                'CLOSURE_HOST_RPC_ACTION')
+        if request['payload']['name'] == 'closure-step-check':
+            checksum = request['payload']['value']
+        else:
+            names = {'closure-proof-'+role.lower(): role for role in closure.REQUIRED
+                     if ROLES[role] == config['participant'] and role in context['live']}
+            require(request['payload']['name'] in names and request['payload']['value'] is None,
+                    'CLOSURE_HOST_RPC_PROOF_SCOPE')
+            proof_context(config, plan, context, names[request['payload']['name']])
+            readback = True
+    if not readback:
+        selected(config, plan, context, budget, checksum)
     return dict(result='AUTHORIZED', identity=value, request_sha256=rpc.digest(rpc.canonical(request)), admission_sha256=expected)
 
 
 def bindings(path, expected):
-    config, unused_plan, unused_context, unused_budget = load(path, expected)
+    config, plan, context, unused_budget = load(path, expected)
     base = [config['python']['path'], '-I', '-B', str(Path(__file__).resolve()), '--config', str(path), '--sha256', expected]
     pins = [config['python'], pin(__file__), dict(path=str(path), sha256=expected), *config['dependencies']]
-    def profile(action, mutating=False, results=()):
-        return dict(argv=[*base, action], pins=pins, timeout=60, mutating=mutating, terminal_results=list(results))
+    def profile(action, mutating=False, results=(), role=None):
+        return dict(argv=[*base, action, *([] if role is None else ['--role', role])],
+                    pins=pins, timeout=60, mutating=mutating, terminal_results=list(results))
+    observations = {'closure-step-check': profile('check', results=('CLOSURE_STEP_PREFLIGHT',))}
+    for role in closure.REQUIRED:
+        if role in context['live'] and ROLES[role] == config['participant']:
+            proof_context(config, plan, context, role)
+            observations['closure-proof-'+role.lower()] = profile('proof', results=('LIVE_CLOSURE_OBSERVED',), role=role)
     return dict(qualification=profile('qualify'), authorization=profile('authorize'),
-                observations={'closure-step-check': profile('check', results=('CLOSURE_STEP_PREFLIGHT',))},
+                observations=observations,
                 actions={'closure-step': profile('execute', True, ('CLOSURE_STEP_EXECUTED',))})
 
 
@@ -217,13 +275,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', type=Path, required=True)
     parser.add_argument('--sha256', required=True)
-    parser.add_argument('action', choices=('check', 'execute', 'qualify', 'authorize', 'bindings'))
+    parser.add_argument('action', choices=('check', 'execute', 'qualify', 'authorize', 'bindings', 'proof'))
+    parser.add_argument('--role', choices=tuple(closure.REQUIRED))
     args = parser.parse_args()
+    require((args.action == 'proof') == (args.role is not None), 'CLOSURE_HOST_CLI_PROOF_SCOPE')
     if args.action == 'bindings':
         value = bindings(args.config, args.sha256)
     else:
         payload = rpc.document(sys.stdin.buffer.read(rpc.LIMIT+1))
-        value = globals()[args.action](args.config, args.sha256, payload)
+        value = (proof(args.config, args.sha256, args.role, payload) if args.action == 'proof' else
+                 globals()[args.action](args.config, args.sha256, payload))
     sys.stdout.buffer.write(rpc.canonical(value))
 
 

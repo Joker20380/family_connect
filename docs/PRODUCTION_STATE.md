@@ -2,15 +2,15 @@
 
 Last strict production observation: **10 December 2026,20:32:25UTC**.
 Latest real traffic sample: **20:36:10UTC**. Bounded NL service readback: **21:38:37/39UTC**.
-Development observation: **21:42UTC**.
+Development observation: **21:47UTC**.
 Historical evidence below retains its own timestamp; source changes are not deployments.
 
 ## Source, installation and applications
 
 - LinuxData worktree `dad9`; branch `feature/device-technical-metadata-20261115`.
   Latest remote-verified executable before this checkpoint:
-  `50cf1c3aecedc555e54dd5c211775ffd88261621` (independent-host observation clocks).
-  This checkpoint adds the qualified three-kernel actual native closure fixture.
+  `d91bae896dbbf1e070d19b09a25d2672ec8ef060` (qualified native physical closure fixture).
+  This checkpoint adds read-only host-local completed-attestation proof RPC.
 - Source-only receiver gate: three independent kernels, actual native registration/paid
   enforcement/revocation, automatic clean-boot qualification, old-writer refusal and explicit
   SIGKILL/reboot recovery through restricted signed SSH pass. Kernel-n takes136.738s;
@@ -27,6 +27,9 @@ Historical evidence below retains its own timestamp; source changes are not depl
   response-loss readback with no repeat, and all three reboots with old writers fenced.
   Registry and receipts persist; old-boot paid leases remain denied until a qualified new
   owner publishes fresh decisions. Six-proof canonical transfer remains NOT_RUN.
+- Source-only host proof delivery: fixed local roles, exact durable intent/result and sealed
+  proof plus live domain readback;222 regressions pass45.32seconds. Its physical domain-
+  proof/full-composition qualification is pending, not covered by the native-step fixture.
 - Installed renewal source on all participants remains
   `e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc`.
   Full installed application-version inventory is still pending. No production changes here.
@@ -47,6 +50,8 @@ Historical evidence below retains its own timestamp; source changes are not depl
   Linux48650904768 and phase048650904904 in progress. This is not the final candidate gate.
 - 50cf1c3a CI observed21:40UTC: Android48651937178 SUCCESS; Linux48651937189 and
   phase048651937191 in progress. e7cca286 Linux was superseded/cancelled, not accepted.
+- At21:46UTC50cf Linux48651937189 is superseded/cancelled, not accepted; phase0 still runs.
+  Final-candidate required CI remains outstanding.
 
 ## Actual roles and continuity
 

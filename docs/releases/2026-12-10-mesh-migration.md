@@ -1,5 +1,25 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Completed local attestation proof RPC (21:47UTC)
+
+The host-local closure runner now creates fixed read-only proof observation profiles for
+its own explicitly configured roles. The remote peer cannot choose a path, namespace,
+foreign role or payload. An attestation must be part of the pinned local sequence; its
+original durable intent and successful exact result must exist, and its result must equal
+the retained sealed proof. That proof's exact bytes are pinned before the existing domain
+observer independently rechecks the live gate, producer, machine/boot and deadline state.
+Authorization retains controller/generation/configuration/boot checks. Missing or uncertain
+completion is not converted into CLOSED and never triggers another business action.
+
+`physical-successor-20261210/host-proof-b.log`:222 regressions pass45.32seconds, including
+foreign role, caller payload/path, old boot/generation, missing intent/result, changed effect,
+changed sealed bytes and unresolved gate effects. The first unit-fixture attempt omitted
+its required source field and is retained; the field was supplied, not bypassed. Native
+three-kernel step acceptance remains separately scoped; actual physical proof publication
+and the complete six-proof canonical transfer are the next gate, not declared PASS here.
+No production changes. Rollback is a source revert before installation. d91bae89 is pushed
+and remote-verified; final executable CI remains mandatory.
+
 ## Actual independent-kernel native closure steps (21:42UTC)
 
 `scripts/test_mesh_closure_kernel.py` uses three independent KVM kernels/disks, private

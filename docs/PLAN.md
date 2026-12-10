@@ -21,6 +21,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December21:47UTC — local-role closure-proof RPC is implemented with completed-attestation
+and exact sealed-byte checks (222 regressions). NEXT: execute real physical domain-proof
+delivery and complete the six-proof canonical transfer/API/scheduler composition. This
+source component is not production admission. Existing OWNER and bounded observer stay.
+
 10December21:42UTC — three-kernel native closure steps and reboot fences pass100.106s;
 do not repeat this unchanged component. NEXT joins actual host-local proof delivery to
 six-proof canonical capture/admission and normal API/scheduler composition. Full physical

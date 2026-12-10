@@ -14,6 +14,8 @@ from scripts import mesh_closure_host as host
 from scripts import mesh_closure_step_rpc as remote
 from scripts import mesh_closure_proof as closure
 from test_mesh_closure_proof import machine, operation, write
+from test_mesh_closure_proof import chat_producer, mailbox
+from test_mesh_closure_rpc import observer
 
 pytestmark = pytest.mark.skipif(os.geteuid() != 0, reason='physical closure host root-owned fixture')
 
@@ -135,13 +137,14 @@ def test_corrupt_completed_receipt_is_not_a_business_completion(local):
     assert local.effects == ['prepare']
 
 
-@pytest.mark.parametrize('bad', ['role', 'generation', 'controller', 'boot_id', 'action', 'payload'])
+@pytest.mark.parametrize('bad', ['role', 'generation', 'controller', 'boot_id', 'action', 'payload', 'null-payload'])
 def test_authorization_is_host_and_operation_scoped(local, bad):
     request = dict(purpose=rpc.PURPOSE, controller=local.config['controller'], target=local.identity['machine_id'],
         generation=4, config_sha256=local.identity['config_sha256'], boot_id=local.identity['boot_id'],
         action='closure-step', payload=local.checksums[0])
     identity = dict(local.identity)
     if bad == 'role': identity['role'] = 'RU'
+    elif bad == 'null-payload': request['payload'] = None
     else: request[bad] = 5 if bad == 'generation' else 'not-bound'
     with pytest.raises(ValueError):
         host.authorize(local.path, local.pin, dict(identity=identity, request=request))
@@ -156,6 +159,89 @@ def test_generated_rpc_has_no_unbounded_command_or_reconciliation(local):
                     *bindings['actions'].values()):
         assert profile['timeout'] == 60 and len(profile['pins']) <= 64
         assert profile['argv'][1:3] == ['-I', '-B']
+
+
+@pytest.fixture
+def proof_endpoint(observer, tmp_path):
+    observation, gate = observer
+    root = tmp_path/'proof-rpc'
+    root.mkdir(mode=0o700)
+    item = dict(kind='proof', action='attest', **observation['producer'])
+    context = dict(participant='NL1', sequence=[item], live=dict(chat=observation['producer']),
+                   source_sha256=observation['plan']['source_sha256'])
+    plan = dict(observation['plan'], steps=dict(finalize=context))
+    plan_path = tmp_path/'proof-host-plan.json'
+    plan_pin = write(plan_path, plan)
+    config = dict(schema=host.SCHEMA, root=str(root), participant='NL1', controller='c'*32, generation=4,
+        plan=dict(path=str(plan_path), sha256=plan_pin), python=host.pin(sys.executable),
+        source_sha256=host.pin(host.__file__)['sha256'], dependencies=host.dependencies())
+    path = tmp_path/'proof-host.json'
+    checksum = write(path, config)
+    step = rpc.digest(rpc.canonical(item))
+    intent = dict(config_sha256=checksum, step_sha256=step, step=item)
+    write(root/(step+'-intent.json'), intent)
+    value = closure.cohort.parsed(observation['proof']['path'])
+    write(root/(step+'-result.json'), dict(intent=intent,
+        result=host.result(plan, item, 'chat', step, 'CLOSURE_STEP_EXECUTED', value)))
+    identity = dict(plan['participants']['NL1'], role='NL1', generation=4, config_sha256='d'*64)
+    return SimpleNamespace(path=path, pin=checksum, root=root, plan=plan, config=config, identity=identity,
+        observation=observation, step=step, gate=gate)
+
+
+def test_host_serves_exact_completed_proof_with_actual_fresh_domain_checks(proof_endpoint):
+    node = proof_endpoint
+    before = {path.name: path.read_bytes() for path in node.root.iterdir()}
+    answer = host.proof(node.path, node.pin, 'chat', None)
+    assert answer['result'] == 'LIVE_CLOSURE_OBSERVED' and answer['current']['result'] == 'CLOSED'
+    assert answer['current']['observed_at'] >= closure.cohort.parsed(node.observation['proof']['path'])['observed_at']
+    assert {path.name: path.read_bytes() for path in node.root.iterdir()} == before
+    bindings = host.bindings(node.path, node.pin)
+    assert set(bindings['observations']) == {'closure-step-check', 'closure-proof-chat'}
+    profile = bindings['observations']['closure-proof-chat']
+    assert profile['argv'][-3:] == ['proof', '--role', 'chat'] and profile['mutating'] is False
+    request = dict(purpose=rpc.PURPOSE, controller=node.config['controller'], target=node.identity['machine_id'],
+        generation=4, config_sha256=node.identity['config_sha256'], boot_id=node.identity['boot_id'],
+        action='observe', payload=dict(name='closure-proof-chat', value=None))
+    assert host.authorize(node.path, node.pin, dict(identity=node.identity, request=request))['result'] == 'AUTHORIZED'
+
+
+@pytest.mark.parametrize('bad', ['role', 'payload', 'intent', 'result', 'effect', 'sealed', 'pending'])
+def test_host_proof_refuses_foreign_incomplete_or_changed_evidence(proof_endpoint, bad):
+    from control.capture_gate import GateError
+    node = proof_endpoint
+    role, payload = 'chat', None
+    if bad == 'role': role = 'RU'
+    elif bad == 'payload': payload = {'close': True}
+    elif bad in ('intent', 'result'): (node.root/(node.step+'-'+bad+'.json')).unlink()
+    elif bad == 'effect':
+        path = node.root/(node.step+'-result.json')
+        saved = closure.cohort.parsed(path)
+        saved['result']['value']['fence_id'] = 'changed'
+        write(path, saved)
+    elif bad == 'sealed':
+        path = Path(node.observation['proof']['path'])
+        saved = closure.cohort.parsed(path)
+        saved['observed_at'] -= 1
+        write(path, saved)
+    else: write(node.gate.directory/'pending'/('a'*32), b'uncertain-effect')
+    before = {path.name: path.read_bytes() for path in node.root.iterdir()}
+    with pytest.raises((ValueError, FileNotFoundError, GateError)):
+        host.proof(node.path, node.pin, role, payload)
+    assert {path.name: path.read_bytes() for path in node.root.iterdir()} == before
+
+
+@pytest.mark.parametrize('bad', ['name', 'value', 'boot', 'generation'])
+def test_host_proof_authorization_cannot_select_another_role_or_generation(proof_endpoint, bad):
+    node = proof_endpoint
+    request = dict(purpose=rpc.PURPOSE, controller=node.config['controller'], target=node.identity['machine_id'],
+        generation=4, config_sha256=node.identity['config_sha256'], boot_id=node.identity['boot_id'],
+        action='observe', payload=dict(name='closure-proof-chat', value=None))
+    if bad == 'name': request['payload']['name'] = 'closure-proof-ru'
+    elif bad == 'value': request['payload']['value'] = {'path': '/foreign/proof.json'}
+    elif bad == 'boot': request['boot_id'] = 'f'*36
+    else: request['generation'] += 1
+    with pytest.raises(ValueError):
+        host.authorize(node.path, node.pin, dict(identity=node.identity, request=request))
 
 
 @pytest.fixture
