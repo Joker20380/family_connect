@@ -1,5 +1,13 @@
 # Текущее состояние / Current state
 
+10December18:56UTC — actual e57d5318 phase0 fails only in failover at the live-marker fixture:
+an unsynchronized snapshot races the live worker and correctly returns INPUT_CHANGED. A
+deterministic real-gate creation/write interleaving reproduces that refusal. The witness test
+now waits for the admitted exchange barrier, then releases it after stop; no runtime reader
+or security assertion is weakened.16 lifecycle tests pass14.57s; the separate user-systemd
+drain case is explicitly skipped locally, not accepted. Changed-candidate CI is still required.
+Physical receiver qualification remains NEXT; no production writes/restarts or RU diagnosis.
+
 10December18:48UTC — explicit distributed forward recovery now distinguishes signed ACTIVE
 readback from never-attempted hosts. It can complete only the latter under the original still
 valid permit/certificate; attempted UNKNOWN, pending RPC or expired grants refuse replay.

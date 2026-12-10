@@ -15,10 +15,11 @@ Historical checkpoints remain in the dated reports; they are not current product
   not installed; distributed issuance/RPC and physical reboot acceptance remain incomplete.
   Strict production observation and current authority below are unchanged.
 - Worktree: LinuxData `dad9`; branch `feature/device-technical-metadata-20261115`.
-- Last remote-verified executable source: `e57d5318570ae55edac806ad9d4c5237195240b9`
-  (domain closure adapter); this document's later commit is documentation only.
+- Last remote-verified runtime source: `469ae9acd74709e261a20c30c4a2d00deba73623`
+  (host-local receiver, distributed canonical issuer and bounded forward recovery).
+  This document's later commit changes lifecycle tests/documentation, not runtime.
   Outbound history4af874f7 and native observation11e2b440 are also pushed and verified.
-  The domain-observation adapter is source-qualified, not deployed.
+  These adapters are source-qualified, not deployed or physically accepted as a composition.
   Source push is not a production deployment or release.
 - Installed renewal source verified on all participants:
   `e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc`.
@@ -98,6 +99,13 @@ this disk-certificate renewal does NOT prove its eventual served certificate or 
 The verified numeric-IP TLS adapter remains source-only; TLS verification is not disabled.
 
 ## Engineering gates and one next step
+
+Latest CI observation18:51UTC: e57d5318 native SUCCESS; phase0 FAILURE at the live-marker
+fixture; Linux cancelled after supersession.469ae9ac Android SUCCESS, phase048620706064 and
+Linux48620706020 running. No old-SHA PASS qualifies the new implementation. The actual
+phase0 failure is deterministically reproduced and the fixture synchronized18:56; its new CI
+is pending.16 lifecycle checks pass locally; user-systemd drain remains a separate unchecked
+case, not an accepted skip. Production facts below retain their original observation times.
 
 Accepted and preserved: isolated1259 on082cbbd0 including natural COMMITTED/CLEANED renewal,
 controller/response loss, unchanged identity and API/signer/scheduler restart. Isolated1832

@@ -21,6 +21,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December18:56UTC — e57d5318 phase0's live-marker race is reproduced and the fixture is
+synchronized without weakening INPUT_CHANGED.16 lifecycle cases pass; one user-systemd
+case is not run locally. Await new exact-candidate CI while proceeding to real physical
+receiver/PID1/separate-kernel qualification. Production CLOSE remains gated.
+
 10December18:48UTC — bounded forward recovery is implemented for independently confirmed
 ACTIVE hosts and proven never-attempted recipients only. It never retries attempted UNKNOWN
 or extends permits.147 regressions/18 final targeted checks pass. NEXT: actual host receiver,

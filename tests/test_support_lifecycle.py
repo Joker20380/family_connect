@@ -5,6 +5,7 @@ import signal
 import socket
 import subprocess
 import sys
+import threading
 import time
 from types import SimpleNamespace
 import uuid
@@ -127,16 +128,65 @@ def test_runtime_lifetime_prevents_capture_before_store_close(launch, tmp_path):
 def test_v1_live_marker_is_not_a_durable_retirement_witness(launch, tmp_path):
     from scripts.control_ha_owner_transition import markers
 
-    process = launch('idle')
+    process = launch('idle-pending')
+    wait_for(lambda: (tmp_path / 'idle-pending-entered').exists())
     plan = dict(gate=str(tmp_path/'gate'))
     before = markers(plan)
     assert before
     process.terminate()
+    (tmp_path / 'release').touch()
     assert_finished(process, tmp_path)
     after = markers(plan)
     assert not after
     assert any(after.get(name) != value for name, value in before.items())
     assert all((tmp_path/'gate'/name).exists() for name in ('admission.lock', 'operations.lock', 'pending'))
+
+
+def test_native_marker_creation_during_snapshot_must_still_fail_closed(tmp_path, monkeypatch):
+    from control import capture_gate
+    from scripts.control_ha_owner_transition import markers
+
+    gate = capture_gate.initialize(tmp_path/'gate')
+    created, permit_write, entered, release = (threading.Event() for unused in range(4))
+    original_write, original_stat = os.write, os.fstat
+    failures = []
+
+    def write(descriptor, data):
+        if data == capture_gate.MARKER:
+            created.set()
+            assert permit_write.wait(5)
+        return original_write(descriptor, data)
+
+    def operation():
+        try:
+            with gate.operation():
+                entered.set()
+                assert release.wait(5)
+        except BaseException as error:
+            failures.append(error)
+
+    def concurrent_write(descriptor):
+        before = original_stat(descriptor)
+        if os.readlink('/proc/self/fd/'+str(descriptor)).startswith(str(gate.directory/'pending')+'/'):
+            permit_write.set()
+            assert entered.wait(5)
+        return before
+
+    monkeypatch.setattr(os, 'write', write)
+    worker = threading.Thread(target=operation)
+    worker.start()
+    try:
+        assert created.wait(5)
+        monkeypatch.setattr(os, 'fstat', concurrent_write)
+        with pytest.raises(ValueError, match='INPUT_CHANGED'):
+            markers(dict(gate=str(gate.directory)))
+        assert len(list((gate.directory/'pending').iterdir())) == 1
+    finally:
+        permit_write.set()
+        release.set()
+        worker.join(5)
+    assert not worker.is_alive() and not failures
+    assert not markers(dict(gate=str(gate.directory)))
 
 
 def test_v1_process_death_cannot_settle_a_live_marker(launch, tmp_path):

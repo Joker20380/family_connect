@@ -1,5 +1,32 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Actual failover CI live-marker race (18:56UTC)
+
+e57d5318 phase048612945407 fails in failover job149389962207, while the ordinary job passes.
+The build log identifies `test_v1_live_marker_is_not_a_durable_retirement_witness`: its first
+`markers(plan)` snapshot fails `INPUT_CHANGED`. The idle worker's ongoing poll can create or
+remove a native marker during that unfenced read. The log does not reveal which exact stat
+field changed; it is not evidence to waive this check or call the test merely flaky.
+
+A deterministic regression holds the actual `Gate.operation` between marker creation and
+write, then permits the native write between the reader's before/after stat checks. The
+existing production reader MUST reject the changed input, and the admitted operation remains
+present until released. The original witness test now uses the existing real exchange barrier
+before snapshot and explicitly releases after stop. Its marker/exit/data assertions remain.
+No production reader, retirement rule or UNKNOWN settlement behavior is changed.
+
+16 lifecycle tests pass14.57s using the maintained LinuxData environment (rns1.5.1/lxmf1.1.1).
+One owned user-systemd drain test is explicitly NOT_RUN locally to avoid owner service changes;
+its required native CI gate is not waived. Retained initial validation failures are missing
+LXMF in the root receiver container and an overly long local AF_UNIX fixture path, corrected
+by reusing the dependency-equipped environment and a short LinuxData test directory.
+
+Private downloaded artifact SHA256
+`5b659f6378de2d346dbb05d917c5dcaf68c20bb988234afc50438feb2dce29c3` and complete log are under
+`physical-successor-20261210/ci-e57d`; local logs are `lifecycle-{a,b,c}.log`.
+469ae9ac Android CI passes; phase0/Linux run at18:51. A new exact-candidate CI result is
+required after this test correction. No unchanged workflow rerun or production mutation.
+
 ## Explicit non-replaying forward recovery (18:48UTC)
 
 Distributed `recover` independently reads every participant. Exact signed ACTIVE certificates
