@@ -45,8 +45,8 @@ def acquire(node, operation, payload):
     with node.operation.lock():
         token, expected, contract = payload['fence'], payload['expected'], payload['online']
         require(type(token) is int and token > 0 and contract['contract'] == CONTRACT, 'ONLINE_CONTRACT')
-        ledger = parse(read_private(node.state/'completed.json')) if (node.state/'completed.json').exists() else {}
-        require(operation not in ledger, 'OPERATION_REPLAY')
+        from completed_history import lookup
+        require(lookup(node.state, operation) is None, 'OPERATION_REPLAY')
         path = node.state/'owner.json'
         if path.exists():
             owner = node.owner(operation)
@@ -267,8 +267,8 @@ def dispatch(node, operation, payload):
                         require(actual == expected, 'ONLINE_ABORT_NOT_PROVEN')
                     node.operation.advance(owner, 'RESUMED' if command == 'complete' else 'ABORTED')
             elif command == 'abort':
-                ledger = parse(read_private(node.state/'completed.json')) if (node.state/'completed.json').exists() else {}
-                if operation not in ledger:
+                from completed_history import lookup
+                if lookup(node.state, operation) is None:
                     return dict(result='NOT_ACQUIRED', operation_id=operation)
         return node.cleanup(operation)
     with node.operation.lock():

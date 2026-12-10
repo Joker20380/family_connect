@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+10December14:09UTC — native completion metadata now compacts only verified CLEANED
+records into a durable indexed history; the hot ledger remains bounded and old operation
+IDs still refuse replay. Native archives, UNKNOWN, fenced rollback and active ownership
+are preserved. Tests cross the former4096 limit and four real three-node fixture renewals,
+including crash/corruption/disk-full and read-only capture verification.32 packaging/dispatch
+checks PASS;50 root checks plus3 non-root guardian checks PASS. The three guardian fixtures
+require non-root UID/GID; their root-environment refusals are retained, not weakened.
+Not deployed. Physical-host receiver/reboot remains the critical gate before CLOSE.
+The credential observer remains unique; a separate finite traffic window14:08–14:35UTC
+uses sequential fresh/persistent sessions per gateway to avoid one-identity setup contention.
+
 10December13:39UTC — the13:27UTC strict production readback verifies scheduled
 1796903055-53a80a8e248f9555 COMMITTED/CLEANED/unowned on all three nodes; validity remains
 15:44:44UTC. The existing bounded observer remains active, not duplicated. 082cbbd0

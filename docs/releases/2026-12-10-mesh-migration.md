@@ -1,5 +1,33 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Native completion-history candidate (14:09UTC)
+
+`completed_history.py` moves only independently hash-verified CLEANED completion
+metadata into a FULL-synchronous SQLite index before trimming the bounded128-entry hot
+ledger. Native archive directories remain unchanged. Archived IDs remain replay tombstones;
+recovery checkpoint lookup also reads that index. UNKNOWN, CLEANED_FENCED_ROLLBACK,
+current ownership and unresolved effects are never compacted. Atomic checkpoint-before-trim
+ordering tolerates process death; missing/truncated/corrupt established history fails closed.
+The capture settlement guard verifies the index read-only under the existing native lock.
+Packaging and node source allowlists bind the new module. No installed source changes.
+
+Qualification:4100 completed records, four actual three-node native fixture renewals
+across repeated hot-history boundaries, SIGKILL before/after durable checkpoint, actual
+SQLITE_FULL, corrupted archives and missing/truncated index.50 root tests PASS; three
+guardian tests PASS in their required non-root fixture environment (running them as root
+first correctly refused mixed root/unprivileged launch bindings).32 packaging/dispatch
+tests PASS. Earlier189 native/online regression tests PASS, one unavailable environment
+test SKIP. Raw evidence stays in LinuxData `mesh-migration-20261210`.
+
+Not a distributed-host, full native seven-day or production renewal acceptance. Existing
+native online-history and recovery-request caps remain separate from this normal offline
+scheduled completion path. Rollback is selection of the prior unadmitted source; after a
+future admission, forward recovery must preserve this index and all current authority state.
+8c892537 Android wire CI passes; phase0/Linux control remain in progress at14:08UTC.
+Production stays RU/OWNER. The14:08–14:35UTC finite traffic observer does not dispatch
+credential mutations; fresh authentication runs between persistent sessions for each NL,
+not concurrently with the same device identity. Gaps between sessions are not outage proof.
+
 ## Runtime active-history lifecycle candidate (13:39UTC)
 
 `mesh_runtime_history.py` replaces runner cycle/publication exhaustion with automatic

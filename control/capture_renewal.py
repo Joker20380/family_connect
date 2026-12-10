@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import sqlite3
 import stat
 
 from .capture_gate import Busy, identity, require, safe
@@ -56,6 +57,52 @@ def stamp(info):
     return info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid, info.st_nlink, info.st_size, info.st_mtime_ns, info.st_ctime_ns
 
 
+def completion_index(path):
+    def encoded(value):
+        return json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
+    with ExitStack() as stack:
+        directory = opened(stack, str(path), directory=True)
+        safe(os.fstat(directory), True)
+        require(set(os.listdir(directory)) == {'initialized.json', 'completed.sqlite3'},
+                'RENEWAL_COMPLETION_HISTORY_UNSETTLED')
+        observed = {}
+        descriptors = {}
+        for name in ('initialized.json', 'completed.sqlite3'):
+            descriptor = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
+            stack.callback(os.close, descriptor)
+            info = os.fstat(descriptor)
+            require(stat.S_ISREG(info.st_mode) and info.st_uid == os.geteuid() and
+                    info.st_nlink == 1 and info.st_size > 0 and stat.S_IMODE(info.st_mode) == 0o600,
+                    'RENEWAL_COMPLETION_HISTORY_PERMISSIONS')
+            descriptors[name] = descriptor
+            observed[name] = stamp(info)
+        marker = os.pread(descriptors['initialized.json'], 4097, 0)
+        require(json.loads(marker, object_pairs_hook=unique) ==
+                dict(schema=1, purpose='NATIVE_COMPLETED_OPERATION_INDEX'), 'RENEWAL_COMPLETION_HISTORY_BINDING')
+        descriptor = descriptors['completed.sqlite3']
+        connection = sqlite3.connect('file:/proc/self/fd/' + str(descriptor) + '?mode=ro&immutable=1', uri=True)
+        try:
+            require(connection.execute('PRAGMA integrity_check').fetchone() == ('ok',), 'RENEWAL_COMPLETION_HISTORY_INTEGRITY')
+            previous, count = '0' * 64, 0
+            for operation, raw, checksum, sequence, predecessor, chain in connection.execute(
+                    'SELECT * FROM operations ORDER BY sequence'):
+                count += 1
+                require(sequence == count and predecessor == previous and len(raw) <= 4096 and
+                        re.fullmatch('[a-z0-9-]{16,96}', operation) and
+                        hashlib.sha256(raw).hexdigest() == checksum and
+                        json.loads(raw, object_pairs_hook=unique)['result'] == 'CLEANED' and
+                        hashlib.sha256(encoded(dict(operation=operation, sha256=checksum, sequence=sequence,
+                            previous=previous))).hexdigest() == chain, 'RENEWAL_COMPLETION_HISTORY_INTEGRITY')
+                previous = chain
+            require(connection.execute('SELECT sequence,chain FROM checkpoint WHERE id=1').fetchone() ==
+                    (count, previous), 'RENEWAL_COMPLETION_HISTORY_CHECKPOINT')
+        finally:
+            connection.close()
+        require(all(stamp(os.fstat(descriptors[name])) == value for name, value in observed.items()),
+                'RENEWAL_COMPLETION_HISTORY_CHANGED')
+        return observed, count, previous
+
+
 class RenewalState:
     def __init__(self, binding):
         self.binding = json.loads(json.dumps(validate(binding)))
@@ -95,18 +142,21 @@ class RenewalState:
         with os.scandir(directory) as entries:
             names = []
             for entry in entries:
-                require(len(names) < 3 and entry.name in {'operation.lock', 'completed.json', 'archive'},
+                require(len(names) < 4 and entry.name in {'operation.lock', 'completed.json', 'archive', 'completion-history'},
                         'RENEWAL_TRANSACTION_UNSETTLED')
                 names.append(entry.name)
         require('operation.lock' in names, 'RENEWAL_LOCK_MISSING')
         observed = {}
         for name in sorted(names):
             info = os.stat(name, dir_fd=directory, follow_symlinks=False)
+            is_directory = name in ('archive', 'completion-history')
             require(info.st_uid == os.geteuid() and stat.S_IMODE(info.st_mode) ==
-                    (0o700 if name == 'archive' else 0o600), 'RENEWAL_STATE_PERMISSIONS')
-            require(stat.S_ISDIR(info.st_mode) if name == 'archive' else
+                    (0o700 if is_directory else 0o600), 'RENEWAL_STATE_PERMISSIONS')
+            require(stat.S_ISDIR(info.st_mode) if is_directory else
                     stat.S_ISREG(info.st_mode) and info.st_nlink == 1, 'RENEWAL_STATE_TYPE')
             observed[name] = stamp(info)
+            if name == 'completion-history':
+                observed[name] = observed[name], completion_index(Path(self.binding['state']) / name)
         require(before == stamp(os.fstat(directory)), 'RENEWAL_STATE_CHANGED')
         return before, observed
 

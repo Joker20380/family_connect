@@ -183,11 +183,12 @@ class ProductionNode:
         if (self.state/'owner.json').exists():
             require(owned_operation is not None and self.owner(owned_operation)['state'] == 'QUIESCED',
                     'OTHER_OPERATION_RECOVERY_REQUIRED')
-        ledger = parse(read_private(self.state/'completed.json'))
-        require(checkpoint['operation_id'] in ledger, 'RECOVERY_CHECKPOINT_UNCONFIRMED')
+        from completed_history import lookup
+        completed = lookup(self.state, checkpoint['operation_id'])
+        require(completed is not None, 'RECOVERY_CHECKPOINT_UNCONFIRMED')
         location = self.state/'archive'/checkpoint['operation_id']
         manifest = parse(read_private(location/'archive-manifest.json'))
-        require(digest(canonical(manifest)) == ledger[checkpoint['operation_id']]['manifest_sha256'],
+        require(digest(canonical(manifest)) == completed['manifest_sha256'],
                 'RECOVERY_CHECKPOINT_UNCONFIRMED')
         saved = {}
         for name in ('plan.json', 'files.json', 'reconciliation.json'):
@@ -269,8 +270,8 @@ class ProductionNode:
 
     def acquire(self, operation_id, expected):
         with self.operation.lock():
-            if (self.state/'completed.json').exists():
-                require(operation_id not in parse(read_private(self.state/'completed.json')), 'OPERATION_REPLAY')
+            from completed_history import lookup
+            require(lookup(self.state, operation_id) is None, 'OPERATION_REPLAY')
             if (self.state/'owner.json').exists():
                 return self.operation.acquire(operation_id,expected)
             require(self.inspect() == expected, 'STALE_NODE_STATE')
@@ -999,21 +1000,23 @@ class ProductionNode:
 
     def cleanup(self, operation_id):
         with self.operation.lock():
+            from completed_history import compact, lookup
             ledger_path = self.state/'completed.json'
-            ledger = parse(read_private(ledger_path)) if ledger_path.exists() else {}
+            ledger = compact(self.state)
             if not (self.state/'owner.json').exists():
-                require(operation_id in ledger, 'TRANSACTION_STATE')
-                if ledger[operation_id]['result'] == 'CLEANED_FENCED_ROLLBACK':
+                completed = lookup(self.state, operation_id)
+                require(completed is not None, 'TRANSACTION_STATE')
+                if completed['result'] == 'CLEANED_FENCED_ROLLBACK':
                     destination = self.state/'archive'/operation_id
                     metadata = parse(read_private(destination/'archive-manifest.json'))
-                    require(digest(canonical(metadata)) == ledger[operation_id]['manifest_sha256'], 'ARCHIVE_HASH_MISMATCH')
+                    require(digest(canonical(metadata)) == completed['manifest_sha256'], 'ARCHIVE_HASH_MISMATCH')
                     for name,expected in metadata.items():
                         require('/' not in name and name not in ('.','..'), 'ARCHIVE_PATH')
                         require(digest(read_private(destination/name)) == expected, 'ARCHIVE_HASH_MISMATCH')
                     owner = parse(read_private(destination/'owner-before-cleanup.json'))
                     require(owner['operation_id'] == operation_id and owner['state'] == 'ABORTED_FENCED', 'ARCHIVE_OWNER_MISMATCH')
                     self.fenced_rollback_readback(owner,destination)
-                return dict(result=ledger[operation_id]['result'],operation_id=operation_id)
+                return dict(result=completed['result'],operation_id=operation_id)
             owner = self.owner(operation_id)
             require(owner['state'] in ('RESUMED','ABORTED','ABORTED_FENCED','CLEANING'), 'TRANSACTION_STATE')
             archive = self.state/'archive'
@@ -1034,7 +1037,7 @@ class ProductionNode:
                 if owner['state'] == 'ABORTED_FENCED':
                     atomic(self.state/'owner-before-cleanup.json',canonical(owner))
                 names = [path.name for path in self.state.iterdir()
-                         if path.name not in ('operation.lock','owner.json','completed.json','archive')]
+                         if path.name not in ('operation.lock','owner.json','completed.json','archive','completion-history')]
                 metadata = {name:digest(read_private(self.state/name)) for name in names}
                 atomic(destination/'archive-manifest.json',canonical(metadata))
                 owner = self.operation.advance(owner,'CLEANING')
@@ -1074,4 +1077,4 @@ class ProductionNode:
                 os.fsync(descriptor)
             finally:
                 os.close(descriptor)
-            return dict(result=result,operation_id=operation_id,retention='BOUNDED_256_OPERATIONS_OPERATOR_ARCHIVE_REQUIRED')
+            return dict(result=result,operation_id=operation_id,retention='BOUNDED_ACTIVE_AUTOMATIC_VERIFIED_HISTORY')

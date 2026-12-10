@@ -1,6 +1,6 @@
 # Production state — observed, not inferred from source
 
-Last actual observation: **10 December 2026, 13:39 UTC** (bounded observer;
+Last actual observation: **10 December 2026, 14:06 UTC** (bounded observer;
 last strict three-node readback13:27UTC). This supersedes the
 5 December continuity deadlines in historical reports, not their failure evidence.
 
@@ -8,8 +8,10 @@ last strict three-node readback13:27UTC). This supersedes the
 
 - Working branch: `feature/device-technical-metadata-20261115` in the retained
   LinuxData `dad9` worktree, not main. Current code candidate
-  `082cbbd058c9ca0ff9c34cb497c753514f65ed16`, pushed and remote-verified;
-  subsequent documentation-only commits do not change that executable candidate.
+  `8c892537041da38f72c21b720d29eb19b21ccfba` (runtime archival), pushed and
+  remote-verified. This document's commit additionally implements native completed-history
+  archival; neither change is deployed.082cbbd0 remains the fully accepted isolated1259
+  candidate, not acceptance of these changed sources.
   accepted client/runtime candidate `b6e63b2c21d8a95beb16ddba4d1e5aa2d5f4b936`;
   recovered HEAD was `da386d32369b003bafc5dbcd4f7662eb110ffa4c`;
   remote at session entry `c30a6e1416ef9099154b2ca4f2345a1d7162eb1a`.

@@ -12,7 +12,7 @@ from production_node import ProductionNode, pinned
 from production_transport import ACTIONS
 from grant_cutover import GrantDatabase
 
-NODE_MODULES = frozenset(('node.py','credential_renewal.py','production_node.py','production_transport.py',
+NODE_MODULES = frozenset(('node.py','credential_renewal.py','production_node.py','production_transport.py','completed_history.py',
                          'grant_cutover.py','offline_handoff.py','expired_recovery.py','gateway_set.py',
                          'online_contract.py','online_controller.py','online_node.py','online_reader.py','online_emergency.py',
                          'online_history.py'))
@@ -149,8 +149,9 @@ def _dispatch(node, request):
         if (node.state/'owner.json').exists():
             require(node.owner(operation)['state'] in ('ROLLED_BACK','ABORTED_FENCED','CLEANING'), 'TRANSACTION_STATE')
         else:
-            ledger = parse(read_private(node.state/'completed.json'))
-            require(operation in ledger and ledger[operation]['result'] == 'CLEANED_FENCED_ROLLBACK', 'TRANSACTION_STATE')
+            from completed_history import lookup
+            completed = lookup(node.state, operation)
+            require(completed is not None and completed['result'] == 'CLEANED_FENCED_ROLLBACK', 'TRANSACTION_STATE')
     if action == 'inspect':
         require(payload is None, 'RPC_SCHEMA')
         return node.inspect()

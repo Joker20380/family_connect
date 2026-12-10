@@ -28,7 +28,7 @@ API_MEMBERS = {
 }
 API_ADDITIONS = ('control/capture_gate.py', 'control/friends/profile_store.py', 'control/requirements.lock', 'device_identity/requirements.lock',
                  'LICENSE', 'THIRD_PARTY_NOTICES.md')
-MODULES = ('capture_entry.py', 'credential_renewal.py', 'expired_recovery.py', 'grant_cutover.py', 'maintenance_policy.py',
+MODULES = ('capture_entry.py', 'completed_history.py', 'credential_renewal.py', 'expired_recovery.py', 'grant_cutover.py', 'maintenance_policy.py',
            'node.py', 'offline_handoff.py', 'production_controller.py', 'production_node.py',
            'production_transport.py', 'renewal_cli.py', 'renewal_health.py', 'runtime_controller.py',
            'scheduled_evaluate.py','gateway_set.py', 'online_contract.py', 'online_controller.py',

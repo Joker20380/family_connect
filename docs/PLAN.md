@@ -21,6 +21,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December14:09UTC — native CLEANED completion metadata now has automatic durable
+archival and replay lookup beyond4096 operations. Full native archives remain retained;
+UNKNOWN/fenced rollback/live owners are never compacted. Runtime and native archival
+remain undeployed candidates, not a seven-day production acceptance. ONE NEXT: implement
+the physical-host receiver/local boot requalification and authenticated business RPC,
+then qualify the integrated history/transfer on independent hosts. Do not CLOSE production.
+Observe the approaching natural renewal without manual replay or duplicate credential watchers.
+
 10December13:39UTC — implement physical-host receiver and remaining native history limits;
 runtime active-history archival is now implemented, with17 root fault/soak tests and62 target
 tests passing (3 unavailable installed-runtime tests skipped). Qualify the changed composition
