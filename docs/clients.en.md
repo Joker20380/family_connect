@@ -1,8 +1,9 @@
 # Client installation
 
 **10 December — NL1 migration candidates, NOT published or installed.** Linux0.2.12
-and Windows0.2.17 reserve new package versions; platform CI/artifact verification is
-pending. Android127 retains its existing signed APK. Public catalogs/download links
+and Windows0.2.17 reserve new versions; native platform CI and downloaded artifact checks pass.
+Linux packages are0.2.12~ci.preview.1 (application0.2.12); Windows0.2.17 is unsigned.
+The Linux six-file update format/public key are unchanged. Android127 retains its existing signed APK. Public catalogs/download links
 remain Android126/Linux0.2.11/Windows0.2.16. Do not install an NL1 candidate before the
 normal API and compatibility gate pass. Upgrade in place; never uninstall or erase
 identity, keys, activation, subscriptions, settings or chat history.

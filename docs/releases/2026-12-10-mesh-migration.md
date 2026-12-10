@@ -213,6 +213,48 @@ restart/TLS gate. No production service is restarted by this isolated check.
 
 No product or public application version changes. No signing, installer/catalog publication,
 production data/key copy, database overwrite or authority transfer has occurred.
+## Actual server-to-server TLS qualification and candidate CI
+
+12:00–12:04UTC: a new immutable eight-minute qualification creates a separate TLS-only
+NL1:8443 endpoint with a nonce/static response and no opened business state. Its PID1
+listener has an empty capability set; a separate narrow gate owns only one RU-source
+firewall rule. Actual RU invokes the pinned adapter's TLS/forwarding functions: system
+CA trust, CERT_REQUIRED, check_hostname, no CN fallback and strict IP-SAN verification.
+Three new TCP/TLS connections verify the current public certificate fingerprint
+`3389dc87d98801269e10698eab6640eeb189b81c87a90e187e4440b4bcec3dab` and response binding.
+No OWNER traffic forward, upstream verification bypass or business replay is used.
+
+PID1's180-second runtime bound stops the listener; the separate gate removes its own
+rule automatically. Independent readback finds closed listener, zero owned rules and
+unchanged foreign rules. Exact-hash guarded temporary-unit retirement preserves their
+original files, intent and readbacks privately. This is a real transport qualification,
+NOT normal Friends API/client continuity or production authority transfer. Existing
+RU ingress and business state are unchanged by this experiment.
+
+As of12:21UTC all nine applicable b6e63b2c push workflows finish SUCCESS, including
+[phase0](https://github.com/Joker20380/family_connect/actions/runs/48538489171),
+[Linux control](https://github.com/Joker20380/family_connect/actions/runs/48538489175),
+[native client builds](https://github.com/Joker20380/family_connect/actions/runs/48538489131)
+and Android wire, desktop visual, Windows ordinary-user, Linux internal/voice and TCP gates.
+Native Windows upgrade-preservation/ordinary-user/UI checks and Linux GTK/layout/install
+checks pass. Android APK/release jobs are skipped;127 is not rebuilt or signed.
+
+The downloaded CI archives match their GitHub SHA256; extracted files match their
+manifests. Linux's six-file legacy updater layout, NL1 origin and existing public key
+verify. The application reports0.2.12; CI package metadata reports0.2.12~ci.preview.1.
+An initial check incorrectly expected the CI suffix inside APP_VERSION; the separate
+application/package versions are recorded rather than relabeling these immutable bytes.
+
+| Private candidate | SHA256 |
+| --- | --- |
+| Linux0.2.12~ci.preview.1 tar.gz | `27355f3db1e07994a0fcb58b8e25b564a1c714c991e36a9a1680bdefec84a89b` |
+| Linux0.2.12~ci.preview.1 AppImage | `fcb76fca81ff2338756caaece6760104bebca57cf1694b1d32a81baf7f13c79e` |
+| Linux0.2.12~ci.preview.1 amd64 DEB | `7be64f23a2e8df5dda3fd94e013933d0e399ed7288d0cae1a4caed54390761b7` |
+| Windows0.2.17 unsigned installer | `446c51ed0a5bde0e26efa291e0ff9965158fedf0935ac96432121effb5f87151` |
+
+No candidate is installed, signed or published and public catalogs remain unchanged.
+No phone is attached; actual-device upgrade acceptance remains NOT_RUN.
+
 ## Operational boundary
 
 No operational rollback is necessary for the source/test changes. The separately described RU

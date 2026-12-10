@@ -1,13 +1,15 @@
 # Production state — observed, not inferred from source
 
-Last actual observation: **10 December 2026, 11:56 UTC**. This supersedes the
+Last actual observation: **10 December 2026, 12:21 UTC**. This supersedes the
 5 December continuity deadlines in historical reports, not their failure evidence.
 
 ## Source and versions
 
 - Working branch: `feature/device-technical-metadata-20261115` in the retained
   LinuxData `dad9` worktree, not main. Current pushed source HEAD
-  `b6e63b2c21d8a95beb16ddba4d1e5aa2d5f4b936`; recovered HEAD was `da386d32369b003bafc5dbcd4f7662eb110ffa4c`;
+  `63919cd2c56096ecd9be50fd8148adecff1c0958` before this documentation checkpoint;
+  accepted client/runtime candidate `b6e63b2c21d8a95beb16ddba4d1e5aa2d5f4b936`;
+  recovered HEAD was `da386d32369b003bafc5dbcd4f7662eb110ffa4c`;
   remote at session entry `c30a6e1416ef9099154b2ca4f2345a1d7162eb1a`.
 - Neither SHA proves a production deployment. Installed native renewal source
   `e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc`
@@ -18,8 +20,11 @@ Last actual observation: **10 December 2026, 11:56 UTC**. This supersedes the
   `9f4a17f3a27b23eb8e004ef651b3557dc0c8666e62dc7db61e7ded692e90fecc`.
   No phone is attached; no uninstall, data reset, rebuild or signing is performed.
   Desktop NL1 candidates remain distinct from immutable public versions.
-- New source candidate versions: Linux0.2.12 and Windows0.2.17. Native CI/build and
-  artifact checks are pending; no installation, signing or catalog change is implied.
+- All nine applicable b6e63b2c push workflows succeed, including phase0, Linux control
+  preview and native Windows/Linux build/UI/update checks. Downloaded artifacts and their
+  SHA256 manifests verify. Linux package version is0.2.12~ci.preview.1 (application0.2.12),
+  Windows unsigned installer0.2.17. Linux retains the six-file updater format/public key.
+  No installation, signing, public release or catalog change is implied.
 
 ## Roles and continuity
 
@@ -54,6 +59,13 @@ Last actual observation: **10 December 2026, 11:56 UTC**. This supersedes the
   with the existing15-minute timer cadence. Neither a NOOP nor autonomous acceptance is implied.
 - Renewal/directory timers remain enabled and use OWNER sockets. An exited successful
   timer invocation is not by itself proof of a real renewal.
+- Fresh12:20UTC strict readback still verifies the same COMMITTED/CLEANED operation and
+  valid trust/materials, with no operation owners. It is not a second renewal.
+- At12:00–12:04UTC a finite isolated NL1 TLS listener proves actual RU-to-NL1 reachability,
+  certificate IP-SAN verification and three new TLS connections using the candidate adapter.
+  PID1 automatically stops it and removes only its operation-owned RU-only firewall rule;
+  temporary units are retired after independent cleanup verification. No business state opens,
+  RU frontend changes or normal Friends API deployment occur. Normal8443 remains absent.
 - Existing probe identity completes fresh HTTPS readiness/native import, Family authentication,
  4HTTPS/3DNS and expected egress on both NLs, then fresh reconnects on both; keys stay unchanged.
  NL1 passes before and after the renewal, NL2 after it. An earlier NL2 challenge returns

@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+10December12:21UTC — fresh strict production verification remains COMMITTED/CLEANED/unowned,
+floor27547, credentials through15:44:44UTC. RU remains authority and OWNER remains mandatory.
+The actual RU adapter verifies NL1's public IP-SAN certificate over three independent TLS
+connections, without an OWNER traffic forward. Its eight-minute isolated8443 qualification
+listener/rule stop and clean automatically; normal Friends API is still NOT installed.
+All nine applicable b6e63b2c push workflows now succeed, including phase0/Linux control and
+native client builds. Downloaded Linux preview/Windows0.2.17 artifacts are verified, not released.
+Next: finish current-state capture resource checks and qualify inactive NL1 runtime/cohort.
+
 10December11:56UTC — next NATURAL scheduled renewal `scheduled-1796903055-53a80a8e248f9555`
 is independently COMMITTED/CLEANED/unowned all three, floor27547, credentials through15:44:44UTC.
 Both NLs pass existing-identity fresh bootstrap/Family auth/4HTTPS/3DNS/expected egress and

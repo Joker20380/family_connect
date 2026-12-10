@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December12:21UTC — actual server-to-server strict IP-SAN TLS/reconnect qualification passes;
+its isolated listener and narrow firewall rule are retired, not a normal API deployment.
+b6e63b2c mandatory CI/native platform builds pass and candidate artifacts are retained privately.
+Continue the SAME gate: current-state capture/resource validation, then inactive NL1 runtime,
+receiver/load routes and normal API/client continuity before any production CLOSE/admission.
+OWNER remains required; no production autonomy or new deadline is inferred from these checks.
+
 10December11:56UTC — recovery observation completed: a NEW automatic operation commits/cleans,
 credentials now15:44:44UTC, both NL traffic/reconnect matrices pass with existing identity.
 Resume the SAME migration gate: qualify actual NL1 HTTPS/server-only RU compatibility, prepare
