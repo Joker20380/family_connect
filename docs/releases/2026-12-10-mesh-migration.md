@@ -1,5 +1,58 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Production incident and diagnostic load (14:57UTC)
+
+Repeated owner connection failures supersede migration work. No production migration code
+was deployed during this incident, but diagnostic activity was not harmless: a remote
+`journalctl --since ... -n160 -u 'family-connect-mesh*'` continued after its caller timed out.
+Its verified process read5,592,383,488bytes. A line limit did not bound journal scanning.
+RU I/O pressure some/full reached99.55%/74.72%, load exceeded20; readiness challenges
+returned504 and429. Separately, laptop Wi-Fi disconnected at14:17:59UTC and OWNER
+reconnected14:18:13. Do not attribute every interruption to one cause without evidence.
+
+The exact reader was bound by PID start time, argv digest and SSH cgroup. The first
+termination attempt returned UNKNOWN; independent readback showed the same process with
+no pending signal before a guarded shell termination. The reader and its parent are now
+absent. No global process kill, log deletion, production reboot or permission relaxation
+was performed. The local isolated1349 container was stopped without deleting its state;
+the finite traffic observer ended14:35. Its code0 is not a continuity verdict. Samples
+include failed requests and dead persistent sessions; laptop connectivity also affects
+this vantage. The original credential observer remained unique, with a15:30 deadline;
+it completed early after the accepted natural renewal below.
+
+AWG/TCP stopped14:20:09/14:20:05UTC after paid-watch failed; the dependency configuration
+keeps them fail-closed but did not restore them automatically when watch restarted.
+Fresh recovery `fc-ru-transport-recovery-20261210-145605` verifies unchanged source/unit
+hashes, inactive engines and no native owner, saves current private configuration backups,
+and dispatches one start of only AWG/TCP. Paid preflight and enforcement stay enabled;
+the independent Docker TCP443 gateway and working NL gateways are untouched. Recovery
+does not restore historical databases or old policy over newer decisions. At14:56:45UTC
+API/AWG/TCP/watch are active, load1.45 and I/O pressure avg10 some9.08/full6.44.
+The14:57 single NL1 check passes actual HTTPS readiness/native import, Family authentication,
+4HTTPS/3DNS and expected egress. The native probe then uses the just-delivered bootstrap
+material; its cache-loaded event is not evidence of an independent direct control lookup.
+
+14:29 and14:44 scheduled launches failed without a new transaction or operation owner.
+The next normal timer starts14:59:21UTC and finishes15:00:51UTC. The existing unique
+observer independently verifies `scheduled-1796914762-40d65fcd76dde372` at15:01:51UTC:
+COMMITTED/all three archives CLEANED/unowned, equal CRL/floor27548, valid directories,
+leaf/CRL through19:00:06UTC. No manual renewal, replay or production CLOSE occurred.
+At15:03:07UTC normal API is active, directory sync completed15:02:49, AWG/TCP remain
+active and watch restart count remains17701; load1.21. This does not measure continuous
+availability during the offline renewal. The earlier finite traffic observer ended before
+this operation. Serialized post-renewal connections then pass for NL2 at15:04:11UTC and
+NL1 at15:05:12UTC: each uses HTTPS readiness with TLS verification/native import,
+Family authentication,4HTTPS/3DNS and the expected public egress. No SSH traffic forward,
+TUN or global route change is used. At15:05:30UTC API/AWG/TCP remain active, watch count
+still17701, directory sync succeeded15:05:11 and load1.48. The diagnostic reader/parent
+remain absent; all probes and the credential observer have exited. Only normal local
+control-panel containers remain active. AWG/TCP are verified at service level, not by a
+fresh client traffic test. No physical owner-device acceptance is claimed.
+ONE NEXT: qualify watch/engine recovery and renewal interruption remedies off production.
+Migration remains stopped. Private `incident-*` and `renewal-watch-1243*` evidence is
+retained on LinuxData, not in Git. Do not infer preserved product rows from this verifier:
+its scope explicitly reports `NOT_ASSESSED_NO_ISSUANCE_PERFORMED` for those rows.
+
 ## Native completion-history candidate (14:09UTC)
 
 `completed_history.py` moves only independently hash-verified CLEANED completion

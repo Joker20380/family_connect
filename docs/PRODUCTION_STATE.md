@@ -1,16 +1,43 @@
 # Production state — observed, not inferred from source
 
-Last actual observation: **10 December 2026, 14:06 UTC** (bounded observer;
-last strict three-node readback13:27UTC). This supersedes the
+Last actual observation: **10 December 2026, 15:05:30 UTC** (incident recovery readback;
+last strict three-node readback15:01:51UTC). This supersedes the
 5 December continuity deadlines in historical reports, not their failure evidence.
+
+## Active incident override
+
+Repeated connection failures take precedence over migration. Development and qualification
+are stopped. A diagnostic journal reader survived an SSH timeout and read5.59GB on RU;
+I/O pressure reached99%, load exceeded20, and readiness requests returned504/429.
+The exact diagnostic process was verified and terminated; independent readback confirms
+it and its parent are absent. Earlier14:17 laptop Wi-Fi loss and OWNER reconnect are
+separate observations; neither proves the sole cause of every reported interruption.
+
+RU AWG/TCP stopped at14:20 after paid-watch failed. Fresh guarded recovery
+`fc-ru-transport-recovery-20261210-145605` records current source/unit pins and private
+configuration backups, then starts only inactive unchanged engines. Paid preflight and
+enforcement remain enabled.15:05:30 readback: API/AWG/TCP/watch active, load1.48,
+watch restart count unchanged17701, directory sync successful at15:05:11UTC.
+After renewal, NL2 at15:04 and NL1 at15:05 each pass HTTPS readiness/native import,
+Family authentication,4HTTPS/3DNS and expected egress. These are serialized checks,
+not a continuous-availability measurement. No fresh AWG/TCP client traffic claim is made.
+
+The bounded traffic observer ended14:35; the isolated1349 container is stopped and retained.
+No additional credential observer or manual renewal was started. The existing observer
+completed at15:01:51UTC: natural scheduled-1796914762-40d65fcd76dde372 is COMMITTED,
+all three archives CLEANED and unowned, equal CRL/floor27548, current directories valid.
+Leaf/CRL now expire **10December19:00:06UTC**. The14:29/14:44 failed launches remain historical.
+The observer and client probes have exited; no development container remains running.
+Immediate next action: qualify watch/engine recovery and renewal interruption remedies
+off production, not resume migration. OWNER remains required and active, restart count5.
+See the [incident report](releases/2026-12-10-mesh-migration.md#production-incident-and-diagnostic-load-1457utc).
 
 ## Source and versions
 
 - Working branch: `feature/device-technical-metadata-20261115` in the retained
   LinuxData `dad9` worktree, not main. Current code candidate
-  `8c892537041da38f72c21b720d29eb19b21ccfba` (runtime archival), pushed and
-  remote-verified. This document's commit additionally implements native completed-history
-  archival; neither change is deployed.082cbbd0 remains the fully accepted isolated1259
+  `4a1f071d6cfc23433c4b44c30b5c999b943a72e4` (runtime/native archival), pushed and
+  remote-verified. Neither history change is deployed.082cbbd0 remains the fully accepted isolated1259
   candidate, not acceptance of these changed sources.
   accepted client/runtime candidate `b6e63b2c21d8a95beb16ddba4d1e5aa2d5f4b936`;
   recovered HEAD was `da386d32369b003bafc5dbcd4f7662eb110ffa4c`;
@@ -46,7 +73,7 @@ last strict three-node readback13:27UTC). This supersedes the
 
 | Participant | Actual role / observed state |
 | --- | --- |
-| OWNER | Required management forwarding; user unit active, restart count1, current invocation since11:00:19UTC. Login launcher matches the retained8 December source. Laptop/network/login/SSH-agent dependence remains. |
+| OWNER | Required management forwarding; user unit active, restart count5, current invocation since14:18:07UTC following a Wi-Fi interruption. Login launcher matches the retained8 December source. Laptop/network/login/SSH-agent dependence remains. |
 | RU | Canonical coordinator/signer and old-origin normal API. No production CLOSE or authority transfer has occurred. |
 | NL1 | MESH gateway/participant and prospective control target; no listener on normal API8443, no production authority admission. |
 | NL2 | MESH gateway/participant, not an authority writer. |
@@ -56,7 +83,7 @@ last strict three-node readback13:27UTC). This supersedes the
   and forwarding1s before expiry. No automatic route extension exists.
 - The8 December `VPN_SERVER_RECOVERY_AND_SCHEDULED_RUNS_ACCEPTED` is a historical
   server recovery, not client traffic or laptop-independent acceptance.
-- Last successful strict cross-node verification before the incident: operation
+- Historical morning strict cross-node verification: operation
   `scheduled-1796893155-640d3ea52046a52c`, COMMITTED, all three archives CLEANED,
   no operation owners, verified equal CRL/floor27546 and valid directories.
   Leaf/CRL expiry10December12:59:54UTC; authority expiry16January2027 22:36:48UTC.
@@ -67,12 +94,17 @@ last strict three-node readback13:27UTC). This supersedes the
   NL1 stops11:31:06/resumes11:32:39UTC; NL2 stops11:32:16/resumes11:32:44UTC.
   User reports interruption followed by recovery. No UNKNOWN replay or manual renewal is dispatched.
   The remote response-loss cause remains unproven; OWNER's current SSH diagnostic buffer is empty.
-- **New real scheduled renewal, not a manual retry:** `scheduled-1796903055-53a80a8e248f9555`,
+- **Historical11:44 scheduled renewal, not a manual retry:** `scheduled-1796903055-53a80a8e248f9555`,
   started by the normal timer at11:44UTC. Independent11:46:53UTC strict readback verifies
   COMMITTED, all archives CLEANED/no owners, floor27547 and leaf/CRL through
   **10December15:44:44UTC**. The previous ABORTED operation is preserved unchanged.
-  Renewal remains OWNER-assisted; next due window is approximately14:14:44UTC
-  with the existing15-minute timer cadence. Neither a NOOP nor autonomous acceptance is implied.
+  Its14:14:44UTC due window is historical, not a future deadline.
+- **Current real scheduled renewal:** `scheduled-1796914762-40d65fcd76dde372`, normal
+  timer14:59:21–15:00:51UTC. Independent15:01:51UTC verification confirms COMMITTED,
+  all three archives CLEANED, no owners, equal CRL/floor27548 and leaf/CRL through
+  **10December19:00:06UTC**. Both directories validate and bootstrap services are active.
+  Renewal remains OWNER-assisted; next due window is approximately17:30:06UTC with
+  the existing15-minute timer cadence. Neither a NOOP nor autonomous acceptance is implied.
 - Renewal/directory timers remain enabled and use OWNER sockets. An exited successful
   timer invocation is not by itself proof of a real renewal.
 - Fresh12:20UTC strict readback still verifies the same COMMITTED/CLEANED operation and
@@ -124,7 +156,9 @@ No current HTTPS8443 peer certificate can be claimed when no listener exists.
 
 ## Remaining gate and next action
 
-**One next action:** qualify the physical-host receiver/runtime contract before production CLOSE;
+**Immediate incident action:** qualify watch/engine recovery and renewal interruption
+remedies off production; keep migration stopped. **Deferred migration action:** qualify
+the physical-host receiver/runtime contract before production CLOSE;
 keep RU/OWNER serving while final changed-input CI finishes. The corrected full fixture is complete.
 NL1 has42 pinned source files in a separate inactive generation and421 selected package/import
 file hashes (28,921,614bytes), with locked RNS/cryptography/cffi/pycparser versions. This is not

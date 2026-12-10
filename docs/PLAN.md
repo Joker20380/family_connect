@@ -21,6 +21,18 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December15:05UTC — owner incident override: STOP migration development/qualification;
+stabilize existing production first. Retire only positively identified diagnostic work,
+retain evidence and all UNKNOWN state, and preserve the RU/OWNER route. The expensive
+orphaned journal reader is gone; fresh14:56 guarded recovery starts unchanged AWG/TCP
+with paid preflight, not an enforcement bypass. Natural14:59 renewal is now independently
+COMMITTED/all three CLEANED/unowned; credentials expire19:00:06UTC, floor27548.
+Watch restart count is stable after recovery; serialized post-renewal NL1/NL2 checks
+each pass Family authentication,4HTTPS/3DNS and expected egress. This is recovery, not
+continuous-availability acceptance. ONE NEXT: qualify watch/engine recovery and renewal
+interruption remedies off production. Do not resume the physical-receiver
+work or production CLOSE on active/running or HTTP200 alone.
+
 10December14:09UTC — native CLEANED completion metadata now has automatic durable
 archival and replay lookup beyond4096 operations. Full native archives remain retained;
 UNKNOWN/fenced rollback/live owners are never compacted. Runtime and native archival

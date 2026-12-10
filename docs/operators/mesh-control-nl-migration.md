@@ -1,6 +1,27 @@
 # MESH control relocation — NL1, not a second authority writer
 
-## Current procedure — 5 December, full composition not yet admitted
+## Production diagnostics safety — incident override, 10 December
+
+Read [PRODUCTION_STATE](../PRODUCTION_STATE.md), [STATUS](../STATUS.md) and the current
+PLAN priority before treating any dated procedure below as current. A production incident
+stops development/qualification until recovery is verified; read-only does not mean cheap.
+
+- Never use wildcard unit names in production `journalctl` queries. Enumerate exact unit
+  names from cheap systemd metadata first. `-n` limits returned lines, not journal I/O.
+- Under I/O pressure, use bounded `/proc`/cgroup samples and exact unit state, not journal
+  scans, recursive hashes, archive verification or repeated authentication matrices.
+- Bound diagnostic work on the remote host as well as at the SSH caller. A local timeout
+  alone may orphan the remote reader. Use an owned remote timeout/process group and verify
+  its termination; retain unknown outcomes instead of launching duplicate work.
+- Retire only processes bound to the diagnostic operation by start time, command and
+  cgroup. Never use global `pkill`, stop production consumers to silence errors, or weaken
+  paid-watch/revocation enforcement. Preserve original evidence and recovery records.
+- Keep one finite credential observer. Serialize any necessary post-recovery connection
+  verification; do not run same-identity setups concurrently or loop on failed admission.
+
+See the [10 December incident](../releases/2026-12-10-mesh-migration.md#production-incident-and-diagnostic-load-1457utc).
+
+## Historical procedure — 5 December, full composition not yet admitted
 
 Current readback18:43:46–47UTC: actual operation `scheduled-1796491640-0833ea8d6ac2848d` is
 COMMITTED with verified CLEANED archives and no owner on RU/NL1/NL2; floor27515 and leaf/CRL

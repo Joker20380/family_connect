@@ -1,5 +1,26 @@
 # Текущее состояние / Current state
 
+10December15:05UTC — INCIDENT OVERRIDE: migration development and qualification are
+stopped while production is stabilized, following repeated owner connection failures.
+A diagnostic `journalctl -u 'family-connect-mesh*'` survived its caller's SSH timeout
+and read5.59GB on RU. Its exact PID/start/cgroup/argv were independently identified;
+the reader and its parent are now absent. RU I/O pressure reached99%; load exceeded20.
+The first termination response was UNKNOWN and was reconciled before further action.
+AWG/TCP had stopped at14:20 after paid-watch failed; a fresh guarded recovery at14:56
+starts only those inactive unchanged units, retaining paid preflight and enforcement.
+At15:05:30UTC API/AWG/TCP/watch are active, watch restart count remains17701, load1.48;
+directory sync has completed successfully. These are service observations, not AWG/TCP traffic acceptance.
+The local isolated1349 container is stopped without deletion; the14:08–14:35 traffic
+observer has ended. The original credential observer completed without duplication:
+natural operation scheduled-1796914762-40d65fcd76dde372 is COMMITTED/all three CLEANED,
+unowned, with equal CRL/floor27548 and leaf/CRL through19:00:06UTC (strict15:01:51 readback).
+The failed14:29/14:44 launches are historical, not the current renewal result.
+Post-renewal NL2 at15:04 and NL1 at15:05 each pass normal HTTPS readiness/native import,
+Family authentication,4HTTPS/3DNS and expected egress, serialized without a load loop.
+Recovery is observed, not proof of uninterrupted renewal or permanent fault removal.
+ONE NEXT: qualify watch/engine recovery and renewal interruption remedies off production;
+keep migration stopped. No production authority transfer or autonomy is claimed.
+
 10December14:09UTC — native completion metadata now compacts only verified CLEANED
 records into a durable indexed history; the hot ledger remains bounded and old operation
 IDs still refuse replay. Native archives, UNKNOWN, fenced rollback and active ownership
