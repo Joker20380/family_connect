@@ -1,6 +1,6 @@
 # Текущее состояние / Current state
 
-10December12:43UTC — fresh1233 reaches real successor admission, native first ownership,
+10December12:41UTC — fresh1233 reaches real successor admission, native first ownership,
 scheduled renewal and complete runtime readiness, including identity/API/signer/TLS checks.
 Its separate lost-response fault probe encounters the native operation lock, before SIGKILL;
 retain that refusal rather than claim the fault was exercised. The fixture now waits only

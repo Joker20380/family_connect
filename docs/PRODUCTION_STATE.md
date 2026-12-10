@@ -1,6 +1,6 @@
 # Production state — observed, not inferred from source
 
-Last actual observation: **10 December 2026, 12:43 UTC**. This supersedes the
+Last actual observation: **10 December 2026, 12:41 UTC**. This supersedes the
 5 December continuity deadlines in historical reports, not their failure evidence.
 
 ## Source and versions

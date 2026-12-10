@@ -21,7 +21,7 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-10December12:43UTC —1233 runtime readiness is verified, but its lost-response observer
+10December12:41UTC —1233 runtime readiness is verified, but its lost-response observer
 stops on an actual native operation lock before fault injection. No business effect is replayed.
 Correct only bounded read-only observation (211 tests), retain1233 and finish a fresh chain.
 Before production CLOSE, resolve the physical receiver distribution/reboot contract and
