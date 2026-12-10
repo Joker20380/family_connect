@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+10December17:49UTC — outbound RPC history now archives only signature-verified completed
+exchanges, retaining UNKNOWN/partial responses and replay tombstones.76 root fault tests and
+the independent-kernel regression (42.052s) pass. An immutable-source100,801-request soak
+crosses6,299 archive batches in1,231.064s:100,784 archived/17 active,114,638,848 bytes,
+45,628KiB RSS; full archive integrity verifies. This is synthetic journal work, NOT seven
+production days or native business soak. The measured quadratic pending-batch scan is fixed
+with an indexed recovery query, without dropping evidence. Production0 writes. The natural
+17:44 renewal has reached COMMITTED; strict participant verification is still pending.
+Traffic observation includes failures on NL1 before renewal and both nodes during the offline
+barrier; do not claim continuous service. NEXT remains physical domain integration, not CLOSE.
+
 10December17:19UTC — CI08b71dc6 completes366 native support checks (866.95s),21 settlement,
 202 production-profile,1 root-stage and28 OWNER-transition cases, but the25-minute whole-job
 limit cancels the legacy SSH suite after58 progress markers without its XML. This is NOT a

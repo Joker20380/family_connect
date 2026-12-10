@@ -6,6 +6,7 @@ import signal
 import sqlite3
 import subprocess
 import sys
+import zlib
 
 import pytest
 
@@ -33,6 +34,26 @@ def record(root, number, result='NOOP'):
                  operation_id=cycle.name, cleaned={}, rpc_files={}))
     target.save(cycle / 'result.json', dict(intent_sha256=target.digest(target.read(cycle / 'intent.json')), value=value))
     return dict(path=cycle, files=list(cycle.iterdir()), settlement=value)
+
+
+def test_existing_history_gains_partial_recovery_index_without_reset(tmp_path):
+    ledger = history.History(tmp_path, 'coordinator', 'effect')
+    pending = record(tmp_path, 1)
+    with ledger.database() as connection:
+        ledger.archive(connection, [pending])
+        before = connection.execute('SELECT * FROM batches').fetchall()
+        checkpoint = connection.execute('SELECT * FROM checkpoint').fetchall()
+        retired = connection.execute('SELECT * FROM retired').fetchall()
+        connection.execute('DROP INDEX batches_pending')
+    with ledger.database() as connection:
+        plan = connection.execute('EXPLAIN QUERY PLAN SELECT * FROM batches INDEXED BY batches_pending '
+                                  'WHERE cleaned=0 ORDER BY generation').fetchall()
+        assert all('USING INDEX batches_pending' in row[3] for row in plan)
+        assert connection.execute('SELECT * FROM batches').fetchall() == before
+        assert connection.execute('SELECT * FROM checkpoint').fetchall() == checkpoint
+        assert connection.execute('SELECT * FROM retired').fetchall() == retired
+        with pytest.raises(ValueError, match='RETIRED_REPLAY'):
+            ledger.assert_active(connection, [pending['path']])
 
 
 def test_two_rollovers_keep_active_bounded_and_reject_retired_replay(tmp_path):
@@ -144,6 +165,45 @@ def test_disk_full_transaction_preserves_source_and_checkpoint(tmp_path):
         assert ledger.checkpoint(connection)[0] == 0
     assert all(path.exists() for path in pending['files'])
     assert ledger.verify()['generation'] == 0
+
+
+@pytest.mark.parametrize('bad_name', ('/absolute', '../escape', 'records/./bad',
+                                    'records//bad', 'records/cycles/../bad', 'records/history/rpc/other'))
+def test_archived_file_names_cannot_escape_their_record(tmp_path, monkeypatch, bad_name):
+    ledger = history.History(tmp_path, 'coordinator', 'effect')
+    pending = record(tmp_path, 1)
+    monkeypatch.setattr(ledger, 'cleanup', lambda *args: None)
+    with ledger.database() as connection:
+        ledger.archive(connection, [pending])
+        row = list(connection.execute('SELECT * FROM batches').fetchone())
+        value = json.loads(zlib.decompress(row[4]))
+        files = value['records'][0]['files']
+        files[bad_name] = files.pop(next(iter(files)))
+        row[4] = zlib.compress(history.canonical(value))
+        row[2] = history.digest(row[4])
+        row[3] = history.digest(history.canonical(dict(generation=row[0], previous=row[1],
+            checksum=row[2], effect_id='effect', stream='coordinator')))
+        with pytest.raises(ValueError, match='HISTORY_ARCHIVE_PATH'):
+            ledger.unpack(row)
+    assert all(path.exists() for path in pending['files'])
+
+
+def test_archive_recovery_never_follows_a_replaced_record_symlink(tmp_path, monkeypatch):
+    ledger = history.History(tmp_path, 'coordinator', 'effect')
+    pending = record(tmp_path, 1)
+    original = ledger.cleanup
+    monkeypatch.setattr(ledger, 'cleanup', lambda *args: None)
+    with ledger.database() as connection:
+        ledger.archive(connection, [pending])
+        destination = tmp_path/'preserved'
+        pending['path'].rename(destination)
+        before = {path.name: path.read_bytes() for path in destination.iterdir()}
+        pending['path'].symlink_to(destination, target_is_directory=True)
+        monkeypatch.setattr(ledger, 'cleanup', original)
+        with pytest.raises(ValueError, match='HISTORY_PATH'):
+            ledger.recover(connection)
+        assert connection.execute('SELECT cleaned FROM batches').fetchone() == (0,)
+    assert {path.name: path.read_bytes() for path in destination.iterdir()} == before
 
 
 def test_source_changed_after_checkpoint_never_deleted(tmp_path, monkeypatch):

@@ -6,6 +6,15 @@ last strict three-node readback15:01:51UTC). This supersedes the
 
 ## Active incident override
 
+Development observation17:49UTC: outbound journal qualification completes76 root fault tests,
+42.052s independent-kernel regression and100,801 signed exchanges across6,299 archive batches
+(1,231.064s). UNKNOWN and partial-response records remain live. This is accelerated synthetic
+history evidence, not native business or production autonomy. No production deployment.
+The scheduled17:44 operation has reached COMMITTED, pending strict three-participant readback.
+The bounded traffic observer records pre-renewal NL1 failures and failures on both gateways
+during the offline barrier. Fresh post-renewal verification is pending; old traffic PASS must
+not be substituted for these observations. Native CI06fb4cfc succeeds; remaining CI is pending.
+
 Development observation17:19UTC: CI08b's25-minute job limit cancels the final legacy SSH
 suite after five suites/618 cases complete without failures. The old support-only receipt
 is not whole-workflow acceptance. A stricter six-suite receipt gate and40-minute job budget

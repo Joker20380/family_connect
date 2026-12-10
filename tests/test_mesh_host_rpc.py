@@ -1,4 +1,5 @@
 import hashlib
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -479,3 +480,194 @@ def test_unresolved_validation_uses_only_the_partial_pending_index(host):
         plan = connection.execute("EXPLAIN QUERY PLAN SELECT id FROM requests INDEXED BY request_pending "
             "WHERE state NOT IN ('COMPLETED','ARCHIVED') LIMIT 2").fetchall()
     assert all('USING INDEX request_pending' in row[3] for row in plan)
+
+
+@pytest.fixture
+def outbound(host):
+    from scripts.mesh_rpc_outbound import Outbound
+    node, key, root = host
+    directory = root/'outgoing'
+    directory.mkdir(mode=0o700)
+    config = dict(target=node.config['machine_id'], role=node.config['role'],
+                  generation=node.config['generation'], config_sha256=node.pin,
+                  receipt_public=node.config['receipt_public'], controller=node.config['controller']['machine_id'])
+    peer = SimpleNamespace(root=directory, config=config, key=key)
+    return Outbound(peer), peer
+
+
+def outgoing_record(host, outbound, sequence, *, uncertain=False, unknown_result=False):
+    node, key, root = host
+    ledger, peer = outbound
+    envelope = request(host, 'register', dict(operation='outgoing-'+str(sequence)))
+    answer = node.response(envelope['body'], dict(state='UNKNOWN', replay_permitted=False) if unknown_result
+                           else dict(result='UNIT_EFFECT_APPLIED', operation='outgoing-'+str(sequence)))
+    with ledger.session(envelope['body']['id']) as directory:
+        directory.mkdir(mode=0o700)
+        rpc.sync(directory.parent)
+        rpc.atomic(directory/'request.json', rpc.canonical(envelope))
+        rpc.atomic(directory/('unknown.json' if uncertain else 'response.json'),
+                   rpc.canonical(dict(result='UNKNOWN_NO_REPLAY') if uncertain else answer))
+    return directory, envelope, answer
+
+
+def test_outbound_history_rolls_twice_and_retired_ids_cannot_be_sent_again(host, outbound):
+    ledger, peer = outbound
+    records = [outgoing_record(host, outbound, sequence) for sequence in range(66)]
+    assert ledger.verify()['generation'] == 3
+    assert len(list((peer.root/'records/publications/rpc').iterdir())) == 18
+    with pytest.raises(ValueError, match='RETIRED_REPLAY'):
+        with ledger.session(records[0][1]['body']['id']):
+            pytest.fail('retired request reached dispatch')
+
+
+@pytest.mark.parametrize('kind', ['missing-response', 'unknown-response'])
+def test_outbound_never_archives_unknown_or_ambiguous_evidence(host, outbound, kind):
+    ledger, peer = outbound
+    directory, envelope, answer = outgoing_record(host, outbound, 0,
+        uncertain=kind == 'missing-response', unknown_result=kind == 'unknown-response')
+    original = {path.name: path.read_bytes() for path in directory.iterdir()}
+    for sequence in range(1, 80):
+        outgoing_record(host, outbound, sequence)
+    assert {path.name: path.read_bytes() for path in directory.iterdir()} == original
+    assert ledger.verify()['generation'] >= 3
+
+
+def test_outbound_forged_receipt_cannot_authorize_archival(host, outbound):
+    ledger, peer = outbound
+    records = [outgoing_record(host, outbound, sequence) for sequence in range(32)]
+    first = min(records, key=lambda record: record[0].name)
+    forged = dict(first[2], signature='0'*128)
+    rpc.atomic(first[0]/'response.json', rpc.canonical(forged))
+    from cryptography.exceptions import InvalidSignature
+    with pytest.raises(InvalidSignature):
+        outgoing_record(host, outbound, 33)
+    assert all(record[0].exists() for record in records)
+
+
+def test_outbound_archive_corruption_fails_before_new_dispatch(host, outbound):
+    ledger, peer = outbound
+    for sequence in range(33):
+        outgoing_record(host, outbound, sequence)
+    with ledger.database() as connection:
+        connection.execute("UPDATE batches SET payload=x'00' WHERE generation=1")
+    before = set((peer.root/'records/publications/rpc').iterdir())
+    with pytest.raises(ValueError):
+        outgoing_record(host, outbound, 34)
+    assert set((peer.root/'records/publications/rpc').iterdir()) == before
+
+
+@pytest.mark.parametrize('boundary', ['committed', 'unlink'])
+def test_outbound_sigkill_replays_only_archive_cleanup(host, outbound, boundary):
+    ledger, peer = outbound
+    records = [outgoing_record(host, outbound, sequence) for sequence in range(32)]
+    fixture = host[2]/'outbound-fixture.json'
+    rpc.atomic(fixture, rpc.canonical(dict(root=str(peer.root), config=peer.config,
+                                        key=peer.key.private_bytes_raw().hex())))
+    program = '''import os,signal,sys,json
+from pathlib import Path
+from types import SimpleNamespace
+from control import mesh_host_rpc as rpc
+from scripts.mesh_rpc_outbound import Outbound
+value=json.loads(Path(sys.argv[1]).read_bytes())
+peer=SimpleNamespace(root=Path(value['root']),config=value['config'],key=rpc.Ed25519PrivateKey.from_private_bytes(bytes.fromhex(value['key'])))
+ledger=Outbound(peer)
+def cleanup(connection,row):
+    if sys.argv[2]=='unlink':
+        record=ledger.unpack(row)['records'][0]
+        path=peer.root/next(iter(record['files']))
+        path.unlink();rpc.sync(path.parent)
+    os.kill(os.getpid(),signal.SIGKILL)
+ledger.cleanup=cleanup
+with ledger.session('f'*64):raise RuntimeError('ARCHIVE_NOT_EXERCISED')
+'''
+    result = subprocess.run([sys.executable, '-c', program, str(fixture), boundary], timeout=15)
+    assert result.returncode == -signal.SIGKILL
+    with ledger.session('e'*64):
+        pass
+    assert ledger.verify()['generation'] == 1
+    assert len(list((peer.root/'records/publications/rpc').iterdir())) == 16
+    with pytest.raises(ValueError, match='RETIRED_REPLAY'):
+        with ledger.session(min(record[0].name for record in records)):
+            pytest.fail('archive recovery allowed request reexecution')
+
+
+def test_outbound_low_disk_retains_original_files(host, outbound, monkeypatch):
+    from scripts import mesh_runtime_history as history
+    ledger, peer = outbound
+    records = [outgoing_record(host, outbound, sequence) for sequence in range(32)]
+    monkeypatch.setattr(history.shutil, 'disk_usage', lambda path: SimpleNamespace(free=0))
+    with pytest.raises(ValueError, match='DISK_RESERVE'):
+        outgoing_record(host, outbound, 33)
+    assert all(record[0].exists() for record in records)
+
+
+def test_outbound_actual_sqlite_full_keeps_active_records_and_replay_checkpoint(host, outbound, monkeypatch):
+    ledger, peer = outbound
+    records = [outgoing_record(host, outbound, sequence) for sequence in range(32)]
+    original = ledger.database
+
+    @contextmanager
+    def full_database():
+        with original() as connection:
+            pages = connection.execute('PRAGMA page_count').fetchone()[0]
+            connection.execute('PRAGMA max_page_count='+str(pages))
+            yield connection
+
+    monkeypatch.setattr(ledger, 'database', full_database)
+    with pytest.raises(sqlite3.OperationalError, match='full'):
+        outgoing_record(host, outbound, 33)
+    assert all(record[0].exists() for record in records)
+    with original() as connection:
+        assert ledger.checkpoint(connection)[0] == 0
+        assert connection.execute('SELECT count(*) FROM retired').fetchone() == (0,)
+
+
+def test_outbound_partial_response_never_disappears_during_archival(host, outbound):
+    ledger, peer = outbound
+    records = [outgoing_record(host, outbound, sequence) for sequence in range(32)]
+    partial = min(record[0] for record in records)/'response.json'
+    partial.write_bytes(b'{"body":')
+    with pytest.raises(ValueError):
+        outgoing_record(host, outbound, 33)
+    assert partial.read_bytes() == b'{"body":'
+    assert all(record[0].exists() for record in records)
+
+
+def test_outbound_legacy_layout_and_missing_database_never_reset(host, outbound):
+    from scripts.mesh_rpc_outbound import Outbound
+    ledger, peer = outbound
+    legacy = peer.root/('b'*64)
+    legacy.mkdir()
+    with pytest.raises(ValueError, match='LEGACY_OR_UNKNOWN_LAYOUT'):
+        Outbound(peer)
+    legacy.rmdir()
+    outgoing_record(host, outbound, 1)
+    ledger.path.unlink()
+    with pytest.raises(ValueError, match='DATABASE_MISSING'):
+        outgoing_record(host, outbound, 2)
+
+
+def test_unqualified_generic_history_cannot_archive_rpc(outbound):
+    from scripts.mesh_runtime_history import History
+    ledger, peer = outbound
+    with pytest.raises(ValueError, match='RPC_HISTORY_VERIFIER_REQUIRED'):
+        History.settlement(ledger, dict(effect_id=ledger.effect_id, value=dict(result='RPC_PUBLISHED')))
+
+
+@pytest.mark.parametrize('replacement', ('symlink', 'file', 'public-directory'))
+def test_outbound_rejects_nonprivate_or_aliased_child_before_dispatch(host, outbound, replacement):
+    ledger, peer = outbound
+    directory, envelope, response = outgoing_record(host, outbound, 1)
+    saved = directory.with_name('b'*64)
+    directory.rename(saved)
+    if replacement == 'symlink':
+        directory.symlink_to(saved, target_is_directory=True)
+    elif replacement == 'file':
+        directory.write_bytes(b'not a directory')
+    else:
+        directory.mkdir(mode=0o755)
+        directory.chmod(0o755)
+    with pytest.raises(ValueError, match='RPC_OUTBOUND_PRIVATE_DIRECTORY'):
+        outgoing_record(host, outbound, 2)
+    assert rpc.document((saved/'request.json').read_bytes()) == envelope
+    assert rpc.document((saved/'response.json').read_bytes()) == response

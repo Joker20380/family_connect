@@ -470,6 +470,21 @@ no units installed. The drafts are not the complete writer-cohort activation man
 Public-TLS synthetic issuance qualification uses a separate root-private `/var/lib` fixture/runtime,
 not a production registry replica. Its transient TLS test wrapper is not a permanent public ingress.
 
+## Distributed RPC history — source-qualified, not production admission
+
+The outbound controller archives only exact signed completed request/response pairs. Active
+completed exchanges roll over at32 (batches16); partial/UNKNOWN exchanges remain live, with
+new work refused at256 unresolved records. Never remove these records to clear the limit.
+Retain the history database, archives, durable sequence and replay tombstones together.
+Crash recovery finishes only already-committed cleanup after verifying the original files;
+corruption or insufficient space refuses dispatch, not evidence retention. The indexed pending
+cleanup query and incremental integrity scrub must remain enabled.
+
+The100,801-exchange accelerated qualification and actual two-kernel reboot/SSH regression
+are transport/history evidence only. They neither settle historical isolated1832 UNKNOWN
+nor authorize production CLOSE, legacy writer retirement or a seven-day autonomy claim.
+Use the dated10December release report for source hashes, test counts and evidence routing.
+
 ## Placement and indivisible state
 
 | Logical component | Current physical owner | Intended owner/path | Constraint |

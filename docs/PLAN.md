@@ -21,6 +21,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December17:49UTC — outbound journal lifecycle passes76 root fault tests, actual two-kernel
+RPC/reboot regression and100,801 signed exchanges/6,299 archive boundaries. Preserve unresolved
+outcomes; automatic reconciliation of UNKNOWN is not claimed. Source-only, no production CLOSE.
+ONE NEXT: bind actual host-local domain closure/capture/admission and publications to the
+distributed receiver, then qualify the complete composition and actual changed-candidate CI.
+Native CI06fb4cfc now succeeds; other applicable workflows remain pending. Observe the new
+natural production renewal independently; pre-renewal NL1 traffic failures remain unresolved.
+
 10December17:19UTC — native CI08b has618 completed cases across five suites, but is cancelled
 at the25-minute job limit before legacy SSH completes. Require all six reports, never the
 support-only receipt; the corrected gate passes12 regressions and rejects the actual partial

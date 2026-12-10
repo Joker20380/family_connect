@@ -172,7 +172,7 @@ def client(action):
         original = read('closing-request.json')
         result = call('result', original['body']['id'])['body']['result']['response']
         original_id = original['body']['id']
-        previous = ROOT/'outbound'/original_id
+        previous = ROOT/'outbound/records/publications/rpc'/original_id
         previous.rename(ROOT/('retained-'+original_id))
         response = Peer(read('peer.json')).exchange(original)
         rpc.require(response == result, 'FIXTURE_DUPLICATE_RESPONSE')

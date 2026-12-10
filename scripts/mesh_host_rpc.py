@@ -99,8 +99,12 @@ class Peer:
             os.close(descriptor)
 
     def exchange(self, envelope):
+        from scripts.mesh_rpc_outbound import Outbound
+        with Outbound(self).session(envelope['body']['id']) as root:
+            return self._exchange(envelope, root)
+
+    def _exchange(self, envelope, root):
         request = envelope['body']
-        root = self.root/request['id']
         root.mkdir(mode=0o700)
         rpc.sync(root.parent)
         rpc.atomic(root/'request.json', rpc.canonical(envelope))

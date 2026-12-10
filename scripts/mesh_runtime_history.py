@@ -40,10 +40,16 @@ def relative(root, path):
     return name
 
 
+def archive_name(name):
+    require(type(name) is str and name and '\x00' not in name and
+            all(part not in ('', '.', '..') for part in name.split('/')), 'HISTORY_ARCHIVE_PATH')
+    return name
+
+
 class History:
     def __init__(self, root, stream, effect_id):
         self.root = Path(root)
-        require(stream in ('coordinator', 'paid', 'chat', 'directory'), 'HISTORY_STREAM')
+        require(stream in ('coordinator', 'paid', 'chat', 'directory', 'rpc'), 'HISTORY_STREAM')
         self.folder = self.root / 'records/history' / stream
         self.folder.mkdir(mode=0o700, parents=True, exist_ok=True)
         directory(self.folder)
@@ -77,6 +83,7 @@ class History:
             if established:
                 require(connection.execute('SELECT effect,stream FROM checkpoint WHERE id=1').fetchone() ==
                         (self.effect_id, self.stream), 'HISTORY_ADMISSION_CHANGED')
+                connection.execute('CREATE INDEX IF NOT EXISTS batches_pending ON batches(generation) WHERE cleaned=0')
                 yield connection
                 return
             connection.execute('BEGIN IMMEDIATE')
@@ -88,6 +95,7 @@ class History:
                                'chain TEXT NOT NULL, payload BLOB NOT NULL, cleaned INTEGER NOT NULL)')
             connection.execute('CREATE TABLE IF NOT EXISTS retired '
                                '(name TEXT PRIMARY KEY, generation INTEGER NOT NULL) WITHOUT ROWID')
+            connection.execute('CREATE INDEX IF NOT EXISTS batches_pending ON batches(generation) WHERE cleaned=0')
             connection.execute('INSERT OR IGNORE INTO checkpoint VALUES (1,?,?,0,?,0)',
                                (self.effect_id, self.stream, ZERO))
             current = connection.execute('SELECT effect,stream FROM checkpoint WHERE id=1').fetchone()
@@ -99,12 +107,16 @@ class History:
         finally:
             connection.close()
 
-    def unpack(self, row):
+    def archive_header(self, row):
         generation, previous, checksum, chain, payload, cleaned = row
         require(len(payload) <= MAX_BATCH_BYTES, 'HISTORY_ARCHIVE_SIZE')
         require(digest(payload) == checksum and chain == digest(canonical(
             dict(generation=generation, previous=previous, checksum=checksum,
                  effect_id=self.effect_id, stream=self.stream))), 'HISTORY_ARCHIVE_INTEGRITY')
+
+    def unpack(self, row):
+        self.archive_header(row)
+        payload = row[4]
         decompressor = zlib.decompressobj()
         raw = decompressor.decompress(payload, MAX_BATCH_BYTES + 1)
         require(len(raw) <= MAX_BATCH_BYTES and decompressor.eof and not decompressor.unused_data and
@@ -115,21 +127,19 @@ class History:
                 0 < len(value['records']) <= MAX_BATCH_RECORDS, 'HISTORY_ARCHIVE_BINDING')
         for record in value['records']:
             require(record['files'] and record['settlement'], 'HISTORY_SETTLEMENT_REQUIRED')
-            path = self.root / record['name']
+            name = archive_name(record['name'])
             prefix = 'records/cycles/' if self.stream == 'coordinator' else 'records/publications/' + self.stream + '/'
-            require(relative(self.root, path) == record['name'] and record['name'].startswith(prefix) and
-                    '/' not in record['name'][len(prefix):], 'HISTORY_ARCHIVE_PATH')
+            require(name.startswith(prefix) and '/' not in name[len(prefix):], 'HISTORY_ARCHIVE_PATH')
             self.settlement(record['settlement'])
-            for name, item in record['files'].items():
-                path = self.root / name
-                require(relative(self.root, path) == name and name.startswith('records/') and
-                        not name.startswith('records/history/'),
+            for filename, item in record['files'].items():
+                require(archive_name(filename).startswith(name + '/'),
                         'HISTORY_ARCHIVE_PATH')
                 content = base64.b64decode(item['data'], validate=True)
                 require(digest(content) == item['sha256'], 'HISTORY_ARCHIVE_FILE_INTEGRITY')
         return value
 
     def settlement(self, value):
+        require(self.stream != 'rpc', 'RPC_HISTORY_VERIFIER_REQUIRED')
         if self.stream == 'coordinator':
             require(value.get('result') in ('NOOP', 'COMMITTED'), 'HISTORY_UNSETTLED')
             proof = value.get('history_settlement', {})
@@ -150,7 +160,7 @@ class History:
         if generation:
             row = connection.execute('SELECT * FROM batches WHERE generation=?', (generation,)).fetchone()
             require(row is not None and row[3] == chain, 'HISTORY_CHECKPOINT_INTEGRITY')
-            self.unpack(row)
+            self.archive_header(row)
         else:
             require(chain == ZERO, 'HISTORY_CHECKPOINT_INTEGRITY')
         return generation, chain, scrub
@@ -160,11 +170,13 @@ class History:
         for record in value['records']:
             for name, item in record['files'].items():
                 path = self.root / name
+                require(relative(self.root, path) == name, 'HISTORY_ARCHIVE_PATH')
                 if path.exists() or path.is_symlink():
                     require(digest(read(path)) == item['sha256'], 'HISTORY_SOURCE_CHANGED')
                     path.unlink()
                     sync_directory(path.parent)
             path = self.root / record['name']
+            require(relative(self.root, path) == record['name'], 'HISTORY_ARCHIVE_PATH')
             if path.is_dir():
                 require(not list(path.iterdir()), 'HISTORY_UNACCOUNTED_FILE')
                 path.rmdir()
@@ -173,7 +185,7 @@ class History:
 
     def recover(self, connection):
         generation, chain, scrub = self.checkpoint(connection)
-        cursor = connection.execute('SELECT * FROM batches WHERE cleaned=0 ORDER BY generation')
+        cursor = connection.execute('SELECT * FROM batches INDEXED BY batches_pending WHERE cleaned=0 ORDER BY generation')
         for row in cursor:
             self.cleanup(connection, row)
         if generation:

@@ -1,5 +1,35 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Outbound RPC history lifecycle (17:49UTC)
+
+The controller now uses the durable history engine for completed signed request/response
+pairs. Target, controller key, role, generation, configuration and receipt identity are bound
+to the checkpoint. Active completions roll over at32 in batches of16; unresolved records
+are never collapsed and refuse new work at256. Partial responses, transport uncertainty and
+business UNKNOWN remain intact. Archive cleanup verifies exact original signed bytes; durable
+sequence and retired-request tombstones survive restart. This does not resolve UNKNOWN or
+replay any historical operation, including isolated1832.
+
+76 root tests pass (96.16s), covering real SIGKILL and SQLite-full boundaries, partial writes,
+corruption, unresolved retention, unsafe child paths and retired replay. Actual separate-kernel
+forced-SSH/native-fence/reboot regression passes42.052s. Immutable-source outbound soak processes
+100,801 signed exchanges in1,231.064s, with6,299 archive batches,100,784 archived/17 active,
+114,638,848 journal bytes and45,628KiB RSS. Full archive integrity verifies. At an assumed
+10 requests/minute this exceeds seven days of journal work, NOT native business soak or
+seven days of production. Source hashes are retained with the private receipt.
+
+Two earlier incomplete performance runs are preserved, not labelled PASS. Profiling found
+repeated path/signature work and a full historical scan for pending cleanup. Canonical archive
+names retain traversal/ownership guards; incremental scrub remains enabled. A partial SQLite
+index bounds the pending-batch query without deleting history or resetting generation/floors.
+Existing database index creation is idempotent and tested. Disk-full remains fail-closed.
+
+Private evidence: LinuxData `host-rpc-history-20261210/outbound-soak-c.log`, immutable capsule
+and hashes, `outbound-combined-tests-c.log`, retained incomplete a/b runs; kernel evidence
+`host-rpc-kernel-20261210/outbound-final-kernel`. No production rollout or operational rollback.
+Actual domain integration, complete physical transfer, lifetime handling of unresolved native
+effects, final candidate CI and OWNER-independent renewal remain open.
+
 ## Complete native CI evidence (17:19UTC)
 
 Run48596618181 at08b71dc650365bbb5171d72b149967110403996e is CANCELLED, not accepted.

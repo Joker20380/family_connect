@@ -11,7 +11,8 @@ import time
 
 SOURCE = Path(__file__).resolve().parents[1]
 FILES = ('control/mesh_host_rpc.py', 'scripts/mesh_host_rpc.py', 'control/capture_gate.py',
-         'control/capture_receiver.py', 'tests/fixtures/mesh_host_rpc/host.py')
+         'control/capture_receiver.py', 'tests/fixtures/mesh_host_rpc/host.py',
+         'scripts/mesh_rpc_outbound.py', 'scripts/mesh_runtime_history.py', 'scripts/mesh_http_retirement.py')
 HOST = '/opt/fc-rpc-source/tests/fixtures/mesh_host_rpc/host.py'
 STATE = '/var/lib/fc-rpc-fixture'
 
