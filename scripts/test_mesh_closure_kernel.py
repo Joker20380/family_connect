@@ -47,20 +47,22 @@ def inside(root):
             for role, value in initial.items()}
         common = dict(operation='isolated-physical-closure-'+os.urandom(8).hex(),
             manifest_sha256=hashlib.sha256(b'isolated-physical-native-closure-not-capture').hexdigest(),
-            expires_at=int(time.time())+550, participants=participants)
+            expires_at=int(time.time())+550, participants=participants,
+            retirement_sha256=hashlib.sha256((substrate.SOURCE/'scripts/mesh_http_retirement.py').read_bytes()).hexdigest())
         result['operation'] = common['operation']
         plans = {role: guest.request('plan', common=common) for role, guest in guests.items()}
         result['held_native_processes'] = {role: dict(local=value['held_local'], pam=value['held_pam']) for role, value in plans.items()}
-        assert controller.request('connect', hosts=plans, _timeout=120)['preflight'] == 21
+        http = int('http' in plans['RU']['proofs'])
+        assert controller.request('connect', hosts=plans, _timeout=120)['preflight'] == 21+2*http
         assert len(controller.request('execute', phase='witness', _timeout=90)['answers']) == 3
         assert len(controller.request('execute', phase='fence', _timeout=180)['answers']) == 9
         payload = controller.request('payload')
         for role in ('RU', 'NL2', 'NL1'):
             guests[role].request('release', payload=payload, _timeout=80)
         completed = controller.request('execute', phase='retire', _timeout=180)
-        assert len(completed['answers']) == 6
+        assert len(completed['answers']) == 6+http
         result['retirement'] = completed
-        assert len(controller.request('execute', phase='attest', _timeout=120)['answers']) == 3
+        assert len(controller.request('execute', phase='attest', _timeout=120)['answers']) == 3+http
         result['physical_domain_proofs'] = controller.request('deliver-proofs', _timeout=60)
         before = {role: guest.request('inspect') for role, guest in guests.items()}
         result['real_local_and_pam_retirement'] = 'PASS'

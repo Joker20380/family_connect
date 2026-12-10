@@ -1,5 +1,13 @@
 # Текущее состояние / Current state
 
+10December22:41UTC — corrected physical HTTP composition passes123.703s on three independent
+kernels:23 preflights, real HTTP/PAM/native retirement, four delivered proofs, retained UNKNOWN,
+response-loss readback and all three reboots. The HTTP unit remains condition-fenced after boot;
+this is still NOT the complete six-proof transfer or production admission. Exact tested source
+hashes match the working candidate. NEXT is actual cohort/chat/full capture/admission/API/scheduler.
+4a020ce2 is pushed/remote-verified. Existing renewal observation remains live; a separate bounded,
+serialized traffic window22:57–23:12 is armed, not a future PASS. Production remains unchanged.
+
 10December22:36UTC — physical HTTP retirement/attestation reaches real restricted proof
 delivery, which exposes a CLI allowlist defect: the handler supports HTTP but argparse omits
 it. The actual CLI regression fails before the fix and181 targeted checks pass5.59s after it.

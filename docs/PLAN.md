@@ -21,6 +21,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December22:41UTC — actual HTTP plus RU/NL1/NL2 proof delivery and reboot fences pass123.703s;
+do not repeat these unchanged four domains. NEXT joins actual cohort/chat, complete capture,
+independent delivered verification, exclusive admission and normal API/scheduler on separate
+kernels. Production CLOSE remains gated; preserve OWNER and existing bounded observations.
+
 10December22:36UTC — physical HTTP proof delivery exposed the CLI's missing HTTP role;
 the actual CLI regression is fixed without broadening authenticated permissions (181 checks).
 NEXT: qualify corrected physical HTTP delivery/reboot, then cohort/chat/full capture/admission

@@ -186,6 +186,8 @@ def main(*, inside_run=inside, entry_script=__file__):
     parser.add_argument('--evidence', required=True, type=Path)
     parser.add_argument('--nl-archive', type=Path)
     parser.add_argument('--ru-archive', type=Path)
+    parser.add_argument('--authority-sources', type=Path)
+    parser.add_argument('--authority-runtime', type=Path)
     parser.add_argument('--inside', action='store_true')
     arguments = parser.parse_args()
     os.umask(0o077)
@@ -196,6 +198,7 @@ def main(*, inside_run=inside, entry_script=__file__):
     assert Path('/dev/kvm').exists() and os.path.ismount('/mnt/data')
     assert root.is_relative_to(Path('/mnt/data/family-connect-work')) and shutil.disk_usage(root.parent).free > 12*1024**3
     assert arguments.nl_archive and arguments.ru_archive
+    assert (arguments.authority_sources is None) == (arguments.authority_runtime is None)
     root.mkdir(mode=0o700, exist_ok=False)
     for role, hashes in RECEIVERS.items():
         archive = arguments.ru_archive if role == 'RU' else arguments.nl_archive
@@ -207,6 +210,10 @@ def main(*, inside_run=inside, entry_script=__file__):
     for name, checksum in ENGINES.items():
         directory = 'friends-tcp' if name == 'xray' else 'friends-awg'
         extract(arguments.nl_archive, 'opt/apps/family_connect/'+directory+'/'+name, root/'native'/name, checksum)
+    if arguments.authority_sources is not None:
+        for name, path in [('authority-sources', arguments.authority_sources), ('authority-runtime', arguments.authority_runtime)]:
+            assert path.is_file() and 0 < path.stat().st_size < 64*1024**2
+            shutil.copyfile(path, root/'native'/(name+'.json'))
     name = 'fc-successor-kernel-'+os.urandom(5).hex()
     export = name+'-export'
     created = False

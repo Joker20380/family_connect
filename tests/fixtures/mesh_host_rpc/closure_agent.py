@@ -66,6 +66,8 @@ def setup(controller):
         'Restart=no\nMemoryMax=128M\nTasksMax=48\n[Install]\nWantedBy=multi-user.target\n').encode(), 0o644)
     native.command(['systemctl', 'daemon-reload'])
     native.command(['systemctl', 'enable', '--now', watch.name])
+    if ROLE == 'RU' and Path('/opt/fc-native-input/authority-sources.json').is_file():
+        stage_http()
     anchor = ssh.clock_sample(closure.http.Budget(time.time()+30))
     document(ROOT/'clock.json', anchor)
     Path('/var/log/journal').mkdir(exist_ok=True)
@@ -141,6 +143,33 @@ def sessions():
             return found
         assert time.monotonic() < deadline, 'ONE_HELD_AUTHENTICATED_NATIVE_SESSION_REQUIRED'
         time.sleep(.1)
+
+
+def stage_http():
+    from authority_inputs import install
+    interpreter = install(Path('/opt/fc-native-input'), native.store)
+    access = closure.static.BASE/'friends-access'
+    native.command([str(interpreter), '-I', '-B', '-c',
+        'import sys;sys.path.insert(0,sys.argv[1]);from control.friends.access import Access;'
+        'from control.friends.chat import ChatAccess;access=Access(sys.argv[2]);access.initialize();'
+        'ChatAccess(access).initialize()', str(access/'app'), str(access/'access.db')])
+    archive = closure.static.BASE/next(iter(closure.static.SOURCES))
+    assert host.pin(archive)['sha256'] == closure.http.ARCHIVE_SHA256
+    gate = ROOT/'http-gate'
+    native.command([str(interpreter), '-I', '-B', '-c',
+        'import sys;sys.path.insert(0,sys.argv[1]);from control.capture_gate import initialize,MARKER;'
+        'gate=initialize(sys.argv[2]);(gate.directory/"pending"/"historical-unknown").write_bytes(MARKER)',
+        str(archive), str(gate)])
+    unit = 'fc-mesh-http-retirement-physical.service'
+    native.store(Path('/etc/systemd/system')/unit, ('[Service]\nType=simple\nExecStart='+str(interpreter)+
+        ' -I '+str(archive)+' --root '+str(access)+' --port 18219 --capture-gate '+str(gate)+
+        '\nRestart=no\nKillMode=mixed\nKillSignal=SIGTERM\nSendSIGKILL=no\nTimeoutStopSec=infinity\n').encode(), 0o644)
+    native.command(['systemctl', 'daemon-reload'])
+    native.command(['systemctl', 'start', unit])
+    retirement.wait(lambda: native.command(['/usr/bin/ss', '-ltnH', 'sport = :18219']).stdout)
+    checksum = closure.http.prepare(ROOT/'http', unit, archive)
+    document(ROOT/'http-binding.json', dict(root=str(ROOT/'http'), plan_sha256=checksum,
+        retirement_sha256=host.pin(closure.http.__file__)['sha256']))
 
 
 def proof_plan(common, components, entry):
@@ -232,8 +261,18 @@ def plan(common):
     sequence += [dict(components[kind], action=action) for kind, action in
         [('receiver', 'fence'), ('receiver', 'prepare'), ('ssh', 'prepare'), ('receiver', 'retire'), ('ssh', 'retire')]]
     sequence.append(dict(kind='proof', action='attest', **producer))
+    live, proofs = {ROLE: producer}, {ROLE: proof_binding}
+    if (ROOT/'http-binding.json').exists():
+        http = read('http-binding.json')
+        live['http'] = http
+        sequence.insert(-1, dict(kind='http', action='retire', root=http['root'], plan_sha256=http['plan_sha256']))
+        sequence.append(dict(kind='http', action='attest', root=http['root'], plan_sha256=http['plan_sha256']))
+        child = read('http/plan.json')
+        proofs['http'] = dict(path=str(ROOT/'http/proof.json'), sha256=None,
+            source_sha256=host.pin(closure.http_proof.__file__)['sha256'], schema='fc-mesh-http-retirement-proof-v1',
+            retirement_plan_sha256=http['plan_sha256'], unit=child['unit'])
     context = dict(participant=ROLE, source_sha256=host.pin(closure.__file__)['sha256'],
-        live={ROLE: producer}, sequence=sequence)
+        live=live, sequence=sequence)
     local_plan = dict(common, schema=closure.cohort.SCHEMA, source_sha256=context['source_sha256'], steps=dict(finalize=context))
     plan_binding = document(ROOT/'plan.json', local_plan)
     state = ROOT/'steps'
@@ -256,7 +295,7 @@ def plan(common):
     native.store(ROOT/'rpc-entry.py', wrapper(Path(rpc_binding['path']), rpc_binding['sha256']))
     (ROOT/'rpc-keys').write_text('restrict,command="'+str(Path(sys.executable).resolve())+' -I -B '+str(ROOT/'rpc-entry.py')+'" '+controller['ssh']+'\n')
     return dict(identity=identity, config_sha256=rpc_binding['sha256'], sequence=sequence,
-        held_pam=held, held_local=group['processes'], plan=local_plan, proof=proof_binding)
+        held_pam=held, held_local=group['processes'], plan=local_plan, proofs=proofs)
 
 
 def connect(hosts):
@@ -273,10 +312,11 @@ def connect(hosts):
             ssh=dict(host=native.ADDRESSES[role], port=22, key=host.pin(native.ROOT/'ssh-key'),
                 known_hosts=host.pin(ROOT/('hosts-'+role)), executable=host.pin('/usr/bin/ssh')))
         binding = native.store(ROOT/('peer-'+role+'.json'), peer)
-        proofs[role] = dict(value['proof'], path=str(ROOT/'delivered-proofs'/(role+'.json')),
-            rpc=dict(peer=binding, observation=host.proof_name(role)))
+        for proof_role, proof_binding in value['proofs'].items():
+            proofs[proof_role] = dict(proof_binding, path=str(ROOT/'delivered-proofs'/(proof_role+'.json')),
+                rpc=dict(peer=binding, observation=host.proof_name(proof_role)))
         for item in value['sequence']:
-            selected.append(dict(kind=item['kind'], action=item['action'], role=role,
+            selected.append(dict(kind=item['kind'], action=item['action'], role='http' if item['kind'] == 'http' else role,
                 step_sha256=rpc.digest(rpc.canonical(item)), rpc=dict(peer=binding, preflight='closure-step-check', execute='closure-step')))
     common = hosts['RU']['plan']
     document(ROOT/'controller-plan.json', common)
@@ -293,6 +333,7 @@ def execute(phase):
     answers = []
     for index, item in enumerate(read('sequence.json')):
         stage = ('witness' if item['action'] == 'prepare' else 'attest') if item['kind'] == 'proof' else (
+            'attest' if item['kind'] == 'http' and item['action'] == 'attest' else
             'retire' if item['action'] == 'retire' else 'fence')
         if stage != phase:
             continue
@@ -307,8 +348,13 @@ def deliver_proofs():
     results = {}
     for role, binding in read('proof-bindings.json').items():
         checksum, current = domain.deliver(common, role, binding, closure.http.Budget(common['expires_at']))
-        assert current['result'] == 'CLOSED' and current['paid_watch_preserved'] is True
-        results[role] = dict(sha256=checksum, result=current['result'], witness_sha256=current['witness_sha256'])
+        if role == 'http':
+            assert current['result'] == 'LOCAL_RETIRED' and current['pending_count'] == 1
+            assert current['history'] == 'PRESERVED_NOT_SETTLED'
+            results[role] = dict(sha256=checksum, result=current['result'], pending_count=current['pending_count'])
+        else:
+            assert current['result'] == 'CLOSED' and current['paid_watch_preserved'] is True
+            results[role] = dict(sha256=checksum, result=current['result'], witness_sha256=current['witness_sha256'])
     return dict(result='ACTUAL_PHYSICAL_DOMAIN_PROOFS_DELIVERED', proofs=results)
 
 
@@ -359,8 +405,20 @@ def inspect():
     assert attempt.returncode != 0, 'OLD_PID1_WRITER_MUST_REMAIN_FENCED'
     attempt = native.command([PYTHON, str(native.CANONICAL/'awg-gateway.py'), 'register'], payload(), check=False)
     assert attempt.returncode == 75, 'OLD_ENTRYPOINT_MUST_REMAIN_CLOSED'
+    http_state = None
+    if (ROOT/'http-binding.json').exists():
+        binding = read('http-binding.json')
+        child = read('http/plan.json')
+        native.command(['systemctl', 'start', child['unit']])
+        current = closure.http.observed(child['unit'])
+        assert current['ActiveState'] == 'inactive' and current['MainPID'] == '0', 'OLD_HTTP_UNIT_REOPENED'
+        assert native.command(['systemctl', 'show', child['unit'], '-p', 'ConditionResult', '--value']).stdout.strip() == b'no'
+        terminal = closure.http.retire_bounded(Path(binding['root']), binding['plan_sha256'], child,
+            Path(binding['root'])/'local-retired.json', closure.http.Budget(time.time()+30), read_only=True)
+        assert terminal['pending_count'] == 1 and terminal['historical_pending'] == 'PRESERVED_NOT_SETTLED'
+        http_state = dict(unit_fenced=True, historical_pending='PRESERVED_NOT_SETTLED', pending_count=1)
     return dict(result='ACTUAL_NATIVE_CLOSED', native=state, old_unit_refused=True, old_entry_refused=True,
-        old_lease_boot_fenced=rebooted,
+        old_lease_boot_fenced=rebooted, http=http_state,
         terminal={name: read(name+'/'+filename)['result'] for name, filename in
             [('receiver', 'local-quiescent.json'), ('ssh', 'sessions-quiescent.json')]})
 

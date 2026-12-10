@@ -2,15 +2,20 @@
 
 Last strict production observation: **10 December 2026,20:32:25UTC**.
 Latest real traffic sample: **20:36:10UTC**. Bounded NL service readback: **22:16:10/11UTC**.
-Development observation: **22:36UTC**.
+Development observation: **22:41UTC**.
 Historical evidence below retains its own timestamp; source changes are not deployments.
 
 ## Source, installation and applications
 
 - LinuxData worktree `dad9`; branch `feature/device-technical-metadata-20261115`.
   Latest remote-verified executable before this checkpoint:
-  `8f99e9f62aa290fd4f4eeb9711856019a55c1186` (bounded independent-host admission clocks).
-  This checkpoint corrects the actual HTTP proof CLI role allowlist (181 regressions).
+  `4a020ce269bbedde7a47b2739d8d427d4762fdf8` (HTTP proof CLI allowlist,181 regressions).
+  This checkpoint qualifies four actual physical closure domains, not production admission.
+- `isolated-physical-closure-d6fc4bc7cf14be65` passes123.703s with actual HTTP retirement,
+  RU/NL1/NL2 closure,23 preflights and four original proofs over restricted RPC. The historical
+  UNKNOWN marker is preserved; response-loss readback executes no second business action.
+  Three real reboots preserve old-unit/entry fences, including HTTP's persistent condition.
+  Cohort/chat, full capture/admission and normal API/scheduler composition remain outstanding.
 - Source-only receiver gate: three independent kernels, actual native registration/paid
   enforcement/revocation, automatic clean-boot qualification, old-writer refusal and explicit
   SIGKILL/reboot recovery through restricted signed SSH pass. Kernel-n takes136.738s;
@@ -99,6 +104,9 @@ No broad journal scans, production experiments or working-consumer restarts duri
 - A single bounded read-only observer is armed22:50–23:50UTC,120-second cadence under the
   existing exclusive observer lock. `renewal-watch-2250.log` records its finite window;
   no future renewal result is claimed. It must not be duplicated.
+- A separate traffic-only window22:57–23:12UTC is armed under the existing traffic lock:
+  at most eight sequential samples using the existing identity, no route changes or renewal
+  dispatch. `traffic-watch-2257.log` records its finite bounds. It is not a continuity PASS.
 
 ## Actual traffic and downtime
 
@@ -145,7 +153,10 @@ write, RU must remain fenced and recovery must be forward from current NL1 state
 
 **Production autonomy is NOT achieved. Do not switch the laptop off for a week.**
 Nearest credential event: due23:00:14UTC10December, verified expiry00:30:14UTC11December.
-LinuxData free12GiB at20:32UTC; no further large qualification without capacity review.
+LinuxData free9.1GiB at22:40UTC after the new stopped test; no further large qualification
+without capacity review. Ten regenerable base OS exports (2,426,290,906 bytes) were retired
+only after checking retained per-host disks/templates and recording checksums. Original failed
+operations, private state and source evidence remain. Completed test work is verified/archived.
 Remote free-space observations (~5.2GiB RU/~34GiB NL1/~35GiB NL2) are historical.
 
 Details: [10December evidence](releases/2026-12-10-mesh-migration.md),

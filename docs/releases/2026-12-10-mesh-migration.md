@@ -1,5 +1,31 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Four actual physical closure domains (22:41UTC)
+
+Fresh `isolated-physical-closure-d6fc4bc7cf14be65` / `closure-kernel-m` passes123.703seconds.
+The source snapshot matches the tested files. Three independent KVM kernels/disks execute23
+restricted preflights, real PID1/PAM/native writer draining, actual old HTTP service retirement,
+and four authenticated proof deliveries (HTTP plus RU/NL1/NL2). HTTP retains one historical
+UNKNOWN marker; neither the proof endpoint nor replay/readback settles it. Response loss uses
+the retained signed result, not a second business request. All three guests reboot; old units
+and entrypoints remain fenced. An attempted HTTP unit start is rejected by its durable
+condition both before and after reboot, with the original pending inventory still intact.
+
+This remains a four-domain component, not complete six-proof capture/admission, normal API,
+signer/scheduler or production transfer. Cohort/chat and the complete composition are NEXT.
+Neither the earlier failed k/l operation nor isolated1832 is replayed or relabeled. The fixture
+installs only exact pinned retained code/runtime into guarded disposable kernels, initializes
+fresh data and preserves original metadata; no production DB, signer key or user identity is
+copied. The physical strict-store/runtime initialization check is retained separately.
+
+4a020ce2 is pushed/remote-verified. No production modification/restart occurs. The original
+22:50 renewal observer and separate22:57–23:12 traffic-only window are live, not future PASSes.
+Storage cleanup retains complete per-host disks, original failures, private state and source
+templates while removing ten regenerable base exports (2,426,290,906 bytes; private checksum
+receipt `retired-base-exports.json`). Closed k/l images are compressed with decompressed hash
+checks; l's template is independently metadata/content-verified after interrupted compression.
+Source-only rollback remains available before any installation; production CLOSE stays gated.
+
 ## Physical HTTP CLI boundary (22:36UTC)
 
 New separate-kernel operation `isolated-physical-closure-1a89612d5ee882b9` executes actual
