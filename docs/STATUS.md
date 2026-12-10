@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+10December23:10UTC — host-local closure configuration supports explicitly pinned proof-only
+observers from the operation's participant inventory. Their separate RPC endpoint exposes no
+business action or closure preflight; local role, boot, generation, expiry and signed transport
+checks remain mandatory.205 targeted checks pass5.48s; physical RU-owned proof reads are NEXT.
+The latest mailbox composition loses its isolated QEMU process at the container thread cap;
+its outcome is retained, not replayed. A bounded disk thread pool is under qualification.
+Production remains unchanged. Eight pre-renewal traffic samples include two failures after
+successful authentication; these are not continuity PASS. The22:59 timer completed before
+the due threshold, without a new transaction. A non-overlapping23:12–23:28 traffic window
+is armed for the next timer cycle; the existing credential observer remains live.
+
 10December23:00UTC — actual physical mailbox publication and retirement expose a missing
 closure-verifier import in the installed source graph. The host now pins both messenger
 package initialization and membership validation before any closure effect;185 targeted

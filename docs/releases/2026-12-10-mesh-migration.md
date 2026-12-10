@@ -1,5 +1,31 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Independent participant proof-only delegation (23:10UTC)
+
+The old-writer cohort on RU must read NL proofs without holding NL1's controller private
+key. A pinned host-local `proof_observers` mapping now grants an inventoried machine only
+explicit local proof roles. Separate generated RPC profiles have no business actions or
+closure-step preflight. Existing transport key authentication and exact target/boot/generation,
+operation expiry, source graph, fresh observation and sealed-proof checks remain enforced.
+The existing controller path is unchanged. Editing a grant after an effect invalidates the
+old intent binding rather than authorizing replay.205 targeted checks pass5.48seconds,
+including20 delegation checks. Physical cross-host composition remains to be demonstrated.
+
+No deployment or production CLOSE occurs. Source rollback is an ordinary revert; existing
+production is unaffected. `isolated-physical-closure-9926a263d6cd177e` is retained after QEMU
+reports `qemu_thread_create: Resource temporarily unavailable`; the disposable harness has
+a160-task limit, and its disk thread pools were unbounded by fixture configuration. The
+correction will bound those pools instead of removing the process limit. No old uncertain
+operation is repeated. The previous stopped disks remain checksum-verified compressed;
+nine regenerable base-OS exports only are removed (1,967,233,579bytes), preserving complete
+host disks, source templates and private operation evidence.
+
+The22:57 observer terminates with six full passes and two authenticated/no-data failures.
+Those precede any new renewal transaction and their cause is unverified. RU's22:59:40 timer
+finishes before the due threshold (NOOP). A later finite23:12–23:28 traffic observer is armed
+only after the previous observer terminates and the same exclusive lock becomes available.
+The credential observer remains the original22:50–23:50 process. No future PASS is claimed.
+
 ## Mailbox verifier preflight dependency correction (23:00UTC)
 
 Physical operation `isolated-physical-closure-8ab3289562bc843e` executes the real isolated

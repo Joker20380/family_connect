@@ -83,7 +83,7 @@ def load(path, expected):
     raw = rpc.pinned(dict(path=str(path), sha256=expected))
     require(raw.endswith(b'\n'), 'CLOSURE_HOST_CONFIG_DOCUMENT')
     config = rpc.document(raw[:-1])
-    require(os.geteuid() == 0 and set(config) == {'schema', 'root', 'participant', 'controller', 'generation',
+    require(os.geteuid() == 0 and set(config)-{'proof_observers'} == {'schema', 'root', 'participant', 'controller', 'generation',
             'plan', 'python', 'source_sha256', 'dependencies'} and config['schema'] == SCHEMA,
             'CLOSURE_HOST_CONFIG_FIELDS')
     require(config['participant'] in ('RU', 'NL1', 'NL2') and rpc.hex_value(config['controller'], 32) and
@@ -100,6 +100,15 @@ def load(path, expected):
     require(context['participant'] == config['participant'] and 0 < len(context['sequence']) <= 64 and
             plan['participants'][config['participant']] == dict(machine_id=rpc.MACHINE.read_text().strip(),
                 boot_id=rpc.BOOT.read_text().strip()), 'CLOSURE_HOST_LOCAL_IDENTITY')
+    observers = config.get('proof_observers', {})
+    require(type(observers) is dict and len(observers) <= 4, 'CLOSURE_HOST_PROOF_OBSERVERS')
+    machines = {value['machine_id'] for value in plan['participants'].values()}
+    for machine, roles in observers.items():
+        require(rpc.hex_value(machine, 32) and machine in machines and machine != config['controller'] and
+                type(roles) is list and 0 < len(roles) <= len(ROLES) and
+                all(type(role) is str and role in ROLES and ROLES[role] == config['participant'] and
+                    role in context['live'] for role in roles) and len(roles) == len(set(roles)),
+                'CLOSURE_HOST_PROOF_OBSERVER_SCOPE')
     checksums = set()
     for item in context['sequence']:
         require(set(item) <= {'kind', 'action', 'root', 'plan_sha256', 'plan_path', 'runtime_contract'} and
@@ -253,9 +262,15 @@ def authorize(path, expected, payload):
     require(set(payload) == {'identity', 'request'}, 'CLOSURE_HOST_RPC_AUTHORIZATION')
     value, request = payload['identity'], payload['request']
     identity(config, plan, value)
-    require(request['purpose'] == rpc.PURPOSE and request['controller'] == config['controller'] and request['target'] == value['machine_id'] and
+    require(request['purpose'] == rpc.PURPOSE and request['target'] == value['machine_id'] and
             request['boot_id'] == value['boot_id'] and request['generation'] == value['generation'] and
             request['config_sha256'] == value['config_sha256'], 'CLOSURE_HOST_RPC_REQUEST_BINDING')
+    if request['controller'] != config['controller']:
+        roles = config.get('proof_observers', {}).get(request['controller'], [])
+        require(roles and request['action'] == 'observe' and type(request['payload']) is dict and
+                set(request['payload']) == {'name', 'value'} and request['payload']['value'] is None and
+                request['payload']['name'] in {proof_name(role) for role in roles},
+                'CLOSURE_HOST_PROOF_OBSERVER_ONLY')
     readback = False
     if request['action'] == 'closure-step':
         checksum = request['payload']
@@ -276,21 +291,23 @@ def authorize(path, expected, payload):
     return dict(result='AUTHORIZED', identity=value, request_sha256=rpc.digest(rpc.canonical(request)), admission_sha256=expected)
 
 
-def bindings(path, expected):
+def bindings(path, expected, *, observer=None):
     config, plan, context, unused_budget = load(path, expected)
+    require(observer is None or observer in config.get('proof_observers', {}), 'CLOSURE_HOST_PROOF_OBSERVER_UNKNOWN')
     base = [config['python']['path'], '-I', '-B', str(Path(__file__).resolve()), '--config', str(path), '--sha256', expected]
     pins = [config['python'], pin(__file__), dict(path=str(path), sha256=expected), *config['dependencies']]
     def profile(action, mutating=False, results=(), role=None):
         return dict(argv=[*base, action, *([] if role is None else ['--role', role])],
                     pins=pins, timeout=60, mutating=mutating, terminal_results=list(results))
-    observations = {'closure-step-check': profile('check', results=('CLOSURE_STEP_PREFLIGHT',))}
+    observations = {} if observer is not None else {'closure-step-check': profile('check', results=('CLOSURE_STEP_PREFLIGHT',))}
     for role in ROLES:
-        if role in context['live'] and ROLES[role] == config['participant']:
+        if (role in context['live'] and ROLES[role] == config['participant'] and
+                (observer is None or role in config['proof_observers'][observer])):
             proof_context(config, plan, context, role)
             observations[proof_name(role)] = profile('proof', results=('LIVE_CLOSURE_OBSERVED',), role=role)
     return dict(qualification=profile('qualify'), authorization=profile('authorize'),
                 observations=observations,
-                actions={'closure-step': profile('execute', True, ('CLOSURE_STEP_EXECUTED',))})
+                actions={} if observer is not None else {'closure-step': profile('execute', True, ('CLOSURE_STEP_EXECUTED',))})
 
 
 def main():

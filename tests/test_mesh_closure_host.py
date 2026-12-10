@@ -368,6 +368,77 @@ def test_host_proof_authorization_cannot_select_another_role_or_generation(proof
 
 
 @pytest.fixture
+def proof_reader(proof_endpoint):
+    node = proof_endpoint
+    reader = node.plan['participants']['RU']['machine_id']
+    config = dict(node.config, proof_observers={reader: ['chat']})
+    checksum = write(node.path, config)
+    request = dict(purpose=rpc.PURPOSE, controller=reader, target=node.identity['machine_id'],
+        generation=4, config_sha256=node.identity['config_sha256'], boot_id=node.identity['boot_id'],
+        action='observe', payload=dict(name='closure-proof-chat', value=None))
+    before = {path.name: path.read_bytes() for path in node.root.iterdir()}
+    return node, config, checksum, request, before
+
+
+def test_pinned_participant_can_only_observe_selected_local_proof(proof_reader):
+    node, config, checksum, request, before = proof_reader
+    value = host.authorize(node.path, checksum, dict(identity=node.identity, request=request))
+    assert value['result'] == 'AUTHORIZED' and value['admission_sha256'] == checksum
+    profiles = host.bindings(node.path, checksum, observer=request['controller'])
+    assert profiles['actions'] == {} and set(profiles['observations']) == {'closure-proof-chat'}
+    assert all(not profile['mutating'] for profile in profiles['observations'].values())
+    assert {path.name: path.read_bytes() for path in node.root.iterdir()} == before
+    with pytest.raises(ValueError):
+        host.proof(node.path, checksum, 'chat', None)
+    assert {path.name: path.read_bytes() for path in node.root.iterdir()} == before
+
+
+@pytest.mark.parametrize('bad', ['execute', 'preflight', 'other-proof', 'payload', 'controller',
+    'boot', 'generation', 'target', 'config', 'purpose'])
+def test_proof_reader_cannot_gain_execution_or_cross_identity(proof_reader, bad):
+    node, config, checksum, request, before = proof_reader
+    if bad == 'execute': request.update(action='closure-step', payload=node.step)
+    elif bad == 'preflight': request['payload'] = dict(name='closure-step-check', value=node.step)
+    elif bad == 'other-proof': request['payload']['name'] = 'closure-proof-nl-one'
+    elif bad == 'payload': request['payload']['value'] = {'path': '/foreign/proof.json'}
+    elif bad == 'controller': request['controller'] = 'f'*32
+    elif bad == 'boot': request['boot_id'] = 'f'*36
+    elif bad == 'generation': request['generation'] += 1
+    elif bad == 'target': request['target'] = 'f'*32
+    elif bad == 'config': request['config_sha256'] = 'e'*64
+    else: request['purpose'] = 'other-operation'
+    with pytest.raises(ValueError):
+        host.authorize(node.path, checksum, dict(identity=node.identity, request=request))
+    assert {path.name: path.read_bytes() for path in node.root.iterdir()} == before
+
+
+@pytest.mark.parametrize('bad', ['unknown-machine', 'controller', 'empty', 'duplicate',
+    'foreign-role', 'missing-proof', 'malformed', 'too-many'])
+def test_proof_reader_configuration_is_explicit_local_and_bounded(proof_reader, bad):
+    node, config, unused_checksum, request, before = proof_reader
+    reader = request['controller']
+    if bad == 'unknown-machine': config['proof_observers'] = {'f'*32: ['chat']}
+    elif bad == 'controller': config['proof_observers'] = {config['controller']: ['chat']}
+    elif bad == 'empty': config['proof_observers'][reader] = []
+    elif bad == 'duplicate': config['proof_observers'][reader] = ['chat', 'chat']
+    elif bad == 'foreign-role': config['proof_observers'][reader] = ['RU']
+    elif bad == 'missing-proof': config['proof_observers'][reader] = ['NL1']
+    elif bad == 'malformed': config['proof_observers'] = []
+    else: config['proof_observers'] = {str(index)*32: ['chat'] for index in range(5)}
+    checksum = write(node.path, config)
+    with pytest.raises(ValueError):
+        host.load(node.path, checksum)
+    assert {path.name: path.read_bytes() for path in node.root.iterdir()} == before
+
+
+def test_unlisted_proof_reader_cannot_generate_an_endpoint(proof_reader):
+    node, unused_config, checksum, unused_request, before = proof_reader
+    with pytest.raises(ValueError, match='PROOF_OBSERVER_UNKNOWN'):
+        host.bindings(node.path, checksum, observer='f'*32)
+    assert {path.name: path.read_bytes() for path in node.root.iterdir()} == before
+
+
+@pytest.fixture
 def transport(local, monkeypatch):
     controller = rpc.Ed25519PrivateKey.generate()
     signer = rpc.Ed25519PrivateKey.generate()

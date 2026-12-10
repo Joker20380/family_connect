@@ -21,6 +21,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December23:10UTC — bounded proof-only participant delegation passes205 checks; next compose
+actual RU-key proof reads with physical mailbox closure using a bounded QEMU disk thread pool.
+Then finish cohort/full capture/admission/API/scheduler. Preserve both failed operations and
+the working production route. No production CLOSE or autonomy claim follows from these tests.
+
 10December23:00UTC — mailbox verifier dependencies are now pinned before closure effects
 (185 regressions). Preserve the failed physical chat attestation UNKNOWN without replay.
 NEXT: fresh actual five-domain composition, then cohort/full capture/admission/API/scheduler.

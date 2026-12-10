@@ -2,14 +2,16 @@
 
 Last strict production observation: **10 December 2026,20:32:25UTC**.
 Latest real traffic sample: **22:58:02UTC, NL1**; NL2's last accepted sample remains20:36:10UTC.
-Bounded NL service readback: **22:16:10/11UTC**. Development observation: **23:00UTC**.
+Bounded NL service readback: **22:16:10/11UTC**. Development observation: **23:10UTC**.
 Historical evidence below retains its own timestamp; source changes are not deployments.
 
 ## Source, installation and applications
 
 - LinuxData worktree `dad9`; branch `feature/device-technical-metadata-20261115`.
   Latest remote-verified executable before this checkpoint:
-  `0240d25fea84c8dc9fb947133da3480910781af6` (four physical closure domains).
+  `f4030adb46dd24e6967435adc0a78bb93481dafc` (mailbox verifier dependency preflight).
+  Explicit participant proof-only delegation passes205 checks; actual remote RU proof reads
+  are not accepted yet. A separate observer endpoint has no business actions or preflight.
   This checkpoint pins the mailbox verifier's import graph before closure,185 targeted checks.
   Actual mailbox publication/retirement succeeded, but its proof attestation encountered the
   missing import; that operation remains UNKNOWN and is never replayed. Fresh composition
@@ -110,11 +112,18 @@ No broad journal scans, production experiments or working-consumer restarts duri
 - A separate traffic-only window22:57–23:12UTC is armed under the existing traffic lock:
   at most eight sequential samples using the existing identity, no route changes or renewal
   dispatch. `traffic-watch-2257.log` records its finite bounds. It is not a continuity PASS.
+  This observer subsequently terminates after eight samples. The22:59:40 timer exit is a
+  NOOP, not a new renewal. A new non-overlapping23:12–23:28 window holds the same exclusive
+  traffic lock for the next natural cycle (`traffic-watch-2312.log`); no renewal is dispatched.
 
 ## Actual traffic and downtime
 
 - Fresh NL1 sample22:58:02UTC passes Family authentication,4HTTPS,3DNS, expected egress and
   multiplexing. This is a pre-renewal sample, not proof of continuity through the next renewal.
+- Eight22:57–23:06 serialized samples contain six complete passes and two failures after
+  successful Family authentication (NL1 sample2301, NL2 sample2304:0HTTPS/0DNS/no egress).
+  No new renewal transaction occurred during this window. Cause is not established, and
+  these failures must not be attributed to renewal or treated as continuity acceptance.
 - Earlier13:12/13:13 and15:05 native identity/auth/4HTTPS/3DNS/expected-egress passes are
   historical, not evidence against later failures.
 - Eight serialized17:38–17:45 samples: NL1 passes auth but2/4 HTTPS before renewal; NL2
