@@ -40,11 +40,18 @@ def test_v2_preserves_v1_baseline_and_changes_only_reviewed_runtime():
         (fixture.ROOT / 'provisioning/support_runtime.py').read_bytes()).hexdigest()
 
 
-def test_native_ci_keeps_gil_systemd_and_zero_skip_gate():
+def test_native_ci_keeps_gil_systemd_and_zero_skip_gate(tmp_path):
+    from scripts.ci_native_support_receipt import SUITES, receipt
     workflow = (fixture.ROOT / '.github/workflows/ha02-native.yml').read_text()
     assert 'ci_python314_context.sh' in workflow
     assert 'FC_TEST_SYSTEMD_SUPPORT_DRAIN: "1"' in workflow
     assert 'test_control_ha_support_terminal_native.py' in workflow
     assert 'test_control_ha_support_witness.py' in workflow
-    assert "case.find('skipped') is None" in workflow
+    assert 'python scripts/ci_native_support_receipt.py' in workflow
+    for name in SUITES:
+        (tmp_path/(name+'.xml')).write_text('<testsuite><testcase name="native"/></testsuite>')
+    assert receipt(tmp_path, 'tested-source')['result'] == 'PASS'
+    (tmp_path/'support-native.xml').write_text('<testsuite><testcase name="native"><skipped/></testcase></testsuite>')
+    assert receipt(tmp_path, 'tested-source')['result'] == 'FAIL'
+    assert receipt(tmp_path, 'tested-source')['suites']['support-native']['skipped'] == 1
     assert 'sysctl' not in workflow and 'ptrace_scope' not in workflow

@@ -1,5 +1,21 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Phase0 source-shape regression (18:03UTC)
+
+Actual06fb4cfc run48602585418 fails in standard context solely at
+`tests/test_ci_support_fixture.py::test_native_ci_keeps_gil_systemd_and_zero_skip_gate`.
+Both ordinary pytest and failover Docker-build artifacts show the same literal assertion:
+the workflow no longer contains the old inline `case.find('skipped') is None` loop because
+06fb extracted the stronger six-suite receipt validator. The actual native qualification
+48602585266 succeeds. The test now checks the workflow invokes that validator, then executes
+it on all six complete reports and on one skipped native case, which MUST return FAIL.
+No assertion about GIL, systemd, forbidden sysctl/ptrace changes or zero skips is removed.
+
+16 targeted tests pass0.23s with the host's available Git. The first container attempt retained
+15 passes/one missing-Git fixture failure; it is not acceptance. Downloaded CI artifact hashes
+verify, with private evidence under `domain-rpc-20261210/ci-06fb`. No unchanged CI rerun, runtime
+security relaxation or production mutation. The new source still requires applicable CI.
+
 ## Native gate readback and natural renewal (17:51UTC)
 
 An optional trusted host-local observation allowlist now supports an authenticated `observe`

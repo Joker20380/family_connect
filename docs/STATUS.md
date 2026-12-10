@@ -1,5 +1,12 @@
 # Текущее состояние / Current state
 
+10December18:03UTC —06fb4cfc phase0 failure is localized to one stale source-shape assertion:
+the test still searches the workflow for the removed inline skipped-case loop. Both ordinary
+and failover-build logs identify the same test. Replace that assumption with an actual call
+to the new six-suite validator: all reports pass, then one skipped native case MUST refuse
+PASS.16 targeted tests pass locally. Native workflow06fb succeeds, but phase0 is not accepted;
+changed-candidate CI is required. No runtime enforcement or production service is changed.
+
 10December17:51UTC — a pinned, authorized read-only RPC now verifies the actual native gate
 after response/controller loss or fresh boot without replaying or settling UNKNOWN.89 root
 tests,3 CI-context tests and the independent-kernel regression (48.496s) pass. Changed-core

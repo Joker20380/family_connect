@@ -93,9 +93,11 @@ soaks each process100,801 signed synthetic requests, not native business or seve
 days. Active history remains bounded; automatic unresolved-effect reconciliation and full
 physical authority reboot are NOT accepted.
 
-06fb4cfc native qualification48602585266 and Android wire succeed; phase0/Linux remained
-pending at17:47. The earlier handoff refusal cause remains unproven despite subsequent PASS.
-New code requires its own CI. Old-SHA PASS cannot accept the final candidate.
+06fb4cfc native qualification48602585266 and Android wire succeed; phase0 fails one stale
+inline-validator assertion and Linux is cancelled. Actual ordinary/failover logs confirm the
+same cause. The behavioral replacement passes16 targeted tests, retaining zero-skip refusal.
+The earlier native handoff cause remains unproven despite subsequent PASS.11e2b440 Android
+succeeds; its other workflows remain pending. New code requires its own complete CI.
 
 **One next step:** integrate actual host-local domain closure/capture/exclusive admission
 and activation over the qualified distributed RPC, then run complete physical-host composition.

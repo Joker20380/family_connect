@@ -21,6 +21,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December18:03UTC — phase0's actual06fb failure is the stale inline-receipt source assertion,
+not the earlier native handoff case. The regression now executes the six-suite validator and
+proves that any skipped native case fails;16 targeted checks pass. Await its changed-candidate
+CI. Continue actual domain closure/RPC integration independently; no production modification.
+
 10December17:51UTC — read-only native-gate RPC passes89 root/3 context tests, actual two-kernel
 reboot/response-loss qualification and a separate changed-core100,801-request history soak.
 It intentionally does not attest legacy workloads or settle UNKNOWN. ONE NEXT remains full
