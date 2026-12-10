@@ -21,6 +21,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December11:20UTC — the1112 real composition reaches scheduled renewal and same-identity API.
+Reconcile the signer restart observation without replay; fix the observer's socket identity
+test, then finish the full gate. The7-case RU-origin adapter transport passes in isolation;
+actual NL1 HTTPS/client continuity and production admission remain separate prerequisites.
+
 10December11:09UTC — continue the SAME full-operation gate on a clean source capsule after
 1110's pre-CLOSE metadata refusal. Verify all candidate ownership before staging finite late
 workloads; retain the original failed preparation. Actual PID1 load probes pass, but complete

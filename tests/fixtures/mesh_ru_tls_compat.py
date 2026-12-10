@@ -16,6 +16,9 @@ may bind an actual exchange; no incomplete intent is reused. The capsule
 inventory is produced by mesh_ru_tls_capsule.py; no guessed loader or image.
 Status never creates directories, certificates, processes or receipts. Repeating
 run after an intent only observes; an incomplete run remains UNKNOWN.
+Optional mode=python-ip and adapter={script:pin,python:pin} selects the separately
+pinned UNIX adapter. Omitted mode remains direct nginx, including its negative
+IP-SAN verdict. Each mode needs a NEW operation, never an old UNKNOWN intent.
 """
 
 import argparse
@@ -218,7 +221,8 @@ def capsule_contract(capsule):
     return inventory
 
 
-def make_plan(operation, copy_root, inventory_path, readback_path, api_archive, exchange=None, seconds=180):
+def make_plan(operation, copy_root, inventory_path, readback_path, api_archive, exchange=None, seconds=180,
+              mode='direct', adapter=None):
     """Return a pinned plan in Main's allocated container; never write or execute."""
     def reference(path):
         path = Path(path).resolve()
@@ -236,6 +240,8 @@ def make_plan(operation, copy_root, inventory_path, readback_path, api_archive, 
                  readback=reference(readback_path), api_archive=reference(api_archive), exchange=exchange,
                  capsule=dict(inventory=inventory, files={name: reference(Path(copy_root) / 'rootfs' / name.lstrip('/'))
                                                          for name in files}))
+    if mode != 'direct' or adapter is not None:
+        value.update(mode=mode, adapter=adapter)
     validate_plan(value, digest(canonical(value)))
     capsule_contract(value['capsule'])
     require(value['api_archive']['sha256'] == API_SHA256 and value['readback']['sha256'] == READBACK_SHA256,
@@ -295,7 +301,17 @@ def validate_plan(plan, checksum):
             0 < plan['expires_at'] - plan['created_at'] <= 600, 'PLAN_WINDOW')
     require(Path(plan['root']) == BASE / plan['operation'] and re.fullmatch('[a-f0-9]{64}', checksum), 'PLAN_ROOT')
     require(plan['source_sha256'] == digest(read(Path(__file__).resolve())), 'FIXTURE_SOURCE_PIN')
+    mode = plan.get('mode', 'direct')
+    require(mode in ('direct', 'python-ip'), 'PROXY_MODE')
+    if mode == 'python-ip':
+        require(set(plan['adapter']) == {'script', 'python'} and
+                len(os.fsencode(Path(plan['root']) / 's6.sock')) <= 100, 'ADAPTER_BINDING')
+        for item in plan['adapter'].values():
+            pinned(item)
+    else:
+        require(plan.get('adapter') is None, 'DIRECT_MODE_HAS_NO_ADAPTER')
     return dict(operation=plan['operation'], plan_sha256=checksum, source_sha256=plan['source_sha256'],
+                transport_mode=mode,
                 production_qualified=False, old_writer_reopen_permitted=False,
                 scope='EXACT_NGINX_SYNTHETIC_TLS_AND_RECORDED_SIGNED_BYTES_NOT_BUSINESS_ACCEPTANCE')
 
@@ -370,16 +386,20 @@ def certificates(root):
     return records
 
 
-def configuration(root, index):
+def configuration(root, index, mode='direct'):
     tls = root / 'tls'
     folder = root / CASES[index]
     front_port, back_port = 18443 + index * 2, 18444 + index * 2
-    common = f'''proxy_pass https://127.0.0.2:{back_port};
+    verify = f'''proxy_pass https://127.0.0.2:{back_port};
         proxy_ssl_verify on;
         proxy_ssl_verify_depth 2;
         proxy_ssl_trusted_certificate {tls}/ca.pem;
         proxy_ssl_name 127.0.0.2;
-        proxy_ssl_server_name on;
+        proxy_ssl_server_name on;'''
+    require(mode in ('direct', 'python-ip'), 'PROXY_MODE')
+    if mode == 'python-ip':
+        verify = 'proxy_pass http://bounded_ip_adapter;'
+    common = verify + '''
         proxy_next_upstream off;
         proxy_next_upstream_tries 1;
         proxy_http_version 1.1;
@@ -395,6 +415,8 @@ def configuration(root, index):
         proxy_buffering off;'''
     locations = '\n'.join('location ' + ' '.join(selector) + ' {\n' +
                           'if ($request_method != POST) { return 405; }\n' + common + '\n}' for selector in LOCATIONS)
+    upstream = ('upstream bounded_ip_adapter { server unix:' + str(root / ('s' + str(index) + '.sock')) + '; }'
+                if mode == 'python-ip' else '')
     return f'''user root root;
 daemon off;
 master_process off;
@@ -402,6 +424,7 @@ pid {folder}/nginx.pid;
 error_log {folder}/error.log warn;
 events {{ worker_connections 64; }}
 http {{
+    {upstream}
     access_log off;
     client_max_body_size 8k;
     client_body_buffer_size 8k;
@@ -557,12 +580,52 @@ def case_verdict(name, requests, records, body_sha256):
     return len(requests) == 1 and requests[0]['status'] == 502 and not records
 
 
-def run_case(root, index, executable, library, expected_maps, body, budget):
+def adapter_configuration(root, index, binding):
+    return dict(schema='fc-ru-tls-adapter-v1', source_sha256=binding['script']['sha256'], python=binding['python'],
+                ca=dict(path=str(root / 'tls/ca.pem'), sha256=digest(read(root / 'tls/ca.pem'))),
+                upstream=dict(ip='127.0.0.2', port=18444 + index * 2), socket=str(root / ('s' + str(index) + '.sock')),
+                identity=dict(uid=0, gid=0), peer=dict(uid=0, gid=0),
+                limits=dict(headers=16384, response=65536, seconds=2, workers=2))
+
+
+def adapter_process(root, index, binding, budget):
+    folder = root / CASES[index]
+    config = adapter_configuration(root, index, binding)
+    checksum = save(folder / 'adapter-config.json', config)
+    arguments = [binding['python']['path'], '-I', '-B', binding['script']['path'], '--config',
+                 str(folder / 'adapter-config.json'), '--config-sha256', checksum, 'serve']
+    save(folder / 'adapter-intent.json', dict(argv=arguments, config_sha256=checksum,
+         source_sha256=binding['script']['sha256'], created_at=time.time(), expires_at=budget.expiry,
+         business_dispatch=False, retry_permitted=False))
+    with open(folder / 'adapter.log', 'xb') as log:
+        os.chmod(folder / 'adapter.log', 0o600)
+        process = subprocess.Popen(arguments, stdin=subprocess.DEVNULL, stdout=log, stderr=log,
+                                   env={'LC_ALL': 'C'}, start_new_session=True, cwd=folder)
+    return process, config, checksum
+
+
+def adapter_observation(process, config, checksum, binding):
+    executable = Path('/proc/' + str(process.pid) + '/exe').resolve(strict=True)
+    require(str(executable) == binding['python']['path'] and digest(read(executable)) == binding['python']['sha256'],
+            'ADAPTER_EXECUTABLE_BINDING')
+    socket_path = Path(config['socket'])
+    rows = Path('/proc/' + str(process.pid) + '/net/unix').read_text().splitlines()[1:]
+    inodes = {row.split()[6] for row in rows if len(row.split()) == 8 and row.split()[7] == str(socket_path) and
+              row.split()[3] == '00010000' and row.split()[4] == '0001'}
+    descriptors = Path('/proc/' + str(process.pid) + '/fd')
+    require(any(os.readlink(path) in {'socket:[' + inode + ']' for inode in inodes} for path in descriptors.iterdir()),
+            'ADAPTER_SOCKET_PROCESS_BINDING')
+    return dict(pid=process.pid, start_ticks=Path('/proc/' + str(process.pid) + '/stat').read_text().rsplit(')', 1)[1].split()[19],
+                executable_sha256=binding['python']['sha256'], source_sha256=binding['script']['sha256'],
+                config_sha256=checksum, socket_inode=socket_path.stat().st_ino)
+
+
+def run_case(root, index, executable, library, expected_maps, body, budget, *, adapter=None):
     name = CASES[index]
     folder = directory(root / name)
     for subdirectory in ('body', 'proxy', 'fastcgi', 'uwsgi', 'scgi'):
         directory(folder / subdirectory)
-    config_sha = save(folder / 'nginx.conf', configuration(root, index))
+    config_sha = save(folder / 'nginx.conf', configuration(root, index, 'python-ip' if adapter else 'direct'))
     argv = [str(executable), '--library-path', str(library), str(library / 'nginx'), '-p', str(folder) + '/',
             '-c', str(folder / 'nginx.conf')]
     save(folder / 'intent.json', dict(case=name, argv=argv, config_sha256=config_sha, created_at=time.time(),
@@ -570,8 +633,18 @@ def run_case(root, index, executable, library, expected_maps, body, budget):
     budget.remaining()
     recorder = Recorder(root, index)
     process, requests, executed = None, [], None
+    proxy, proxy_observed = None, None
     recorder.thread.start()
     try:
+        if adapter is not None:
+            proxy, proxy_config, proxy_pin = adapter_process(root, index, adapter, budget)
+            start = time.monotonic()
+            while not Path(proxy_config['socket']).exists():
+                require(proxy.poll() is None, 'ADAPTER_START_FAILED')
+                require(time.monotonic() - start < 5, 'ADAPTER_LISTEN_DEADLINE')
+                budget.remaining()
+                time.sleep(0.02)
+            proxy_observed = adapter_observation(proxy, proxy_config, proxy_pin, adapter)
         with open(folder / 'process.log', 'xb') as log:
             os.chmod(folder / 'process.log', 0o600)
             process = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=log, stderr=log,
@@ -606,13 +679,23 @@ def run_case(root, index, executable, library, expected_maps, body, budget):
                     os.killpg(process.pid, signal.SIGKILL)
                     process.wait(timeout=3)
             save(folder / 'process-exit.json', dict(returncode=process.returncode, at=time.time()))
+        if proxy is not None:
+            if proxy.poll() is None:
+                os.killpg(proxy.pid, signal.SIGTERM)
+                try:
+                    proxy.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    os.killpg(proxy.pid, signal.SIGKILL)
+                    proxy.wait(timeout=3)
+            save(folder / 'adapter-exit.json', dict(returncode=proxy.returncode, at=time.time()))
         recorder.finish()
         save(folder / 'upstream.json', dict(records=recorder.records, tls_failures=recorder.failures,
                                           business_api=False, response_lost=recorder.lost))
     budget.remaining()
-    passed = process.returncode == 0 and case_verdict(name, requests, recorder.records, digest(body))
+    passed = process.returncode == 0 and (proxy is None or proxy.returncode == 0) and case_verdict(
+        name, requests, recorder.records, digest(body))
     value = dict(case=name, result='PASS' if passed else 'FAIL', requests=len(requests),
-                 consumed=len(recorder.records), executed=executed, body_sha256=digest(body),
+                 consumed=len(recorder.records), executed=executed, adapter_executed=proxy_observed, body_sha256=digest(body),
                  business_completion='UNKNOWN_CONSUMED_WITHOUT_RESPONSE' if recorder.lost and recorder.records else 'NOT_A_BUSINESS_ENDPOINT')
     save(folder / 'result.json', value)
     budget.remaining()
@@ -665,10 +748,13 @@ def run(plan, checksum):
     save(root / 'synthetic-certificates.json', certificates(tls))
     expected_maps = {str(library / Path(remote).name) for remote in inventory['files']}
     results = [run_case(root, index, library / Path(inventory['loader']).name, library, expected_maps, body, budget)
-               for index in range(len(CASES))]
+               for index in range(len(CASES))] if plan.get('mode', 'direct') == 'direct' else [
+                   run_case(root, index, library / Path(inventory['loader']).name, library, expected_maps, body, budget,
+                            adapter=plan['adapter']) for index in range(len(CASES))]
     budget.remaining()
     value = dict(binding, result='ISOLATED_MATRIX_PASS' if all(item['result'] == 'PASS' for item in results) else
-                 'DIRECT_NGINX_IP_TLS_NOT_QUALIFIED', cases=results, signature=signature,
+                 ('DIRECT_NGINX_IP_TLS_NOT_QUALIFIED' if plan.get('mode', 'direct') == 'direct' else
+                  'PYTHON_IP_ADAPTER_NOT_QUALIFIED'), cases=results, signature=signature,
                  intent_sha256=digest(read(root / 'intent.json')), at=time.time(),
                  business_api_tested=False, current_load_freshness_qualified=False,
                  signed_existing_identity_passthrough=signature['signature_verified'] and results[0]['result'] == 'PASS',
@@ -691,7 +777,8 @@ def main():
         plan = json.loads(raw)
         result = run(plan, arguments.plan_sha256) if arguments.action == 'run' else status(plan, arguments.plan_sha256)
         print(json.dumps(result, sort_keys=True))
-        return 0 if result['result'] in ('ISOLATED_MATRIX_PASS', 'DIRECT_NGINX_IP_TLS_NOT_QUALIFIED', 'NOT_ATTEMPTED') else 1
+        return 0 if result['result'] in ('ISOLATED_MATRIX_PASS', 'DIRECT_NGINX_IP_TLS_NOT_QUALIFIED',
+                                       'PYTHON_IP_ADAPTER_NOT_QUALIFIED', 'NOT_ATTEMPTED') else 1
     except Exception as error:
         reason = str(error) if isinstance(error, ValueError) and re.fullmatch('[A-Z_]{1,80}', str(error)) else 'BOUNDED_PRECONDITION_OR_OS_FAILURE'
         print(json.dumps(dict(result='UNKNOWN_OR_REFUSED', reason=reason, error_type=type(error).__name__,

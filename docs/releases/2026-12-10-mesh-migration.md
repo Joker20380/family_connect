@@ -39,7 +39,24 @@ The first local invocation fails because the chosen LinuxData test path exceeds 
 length limit; retained separately. The corrected short LinuxData base is `/mnt/data/fc-t10`.
 This local result does not replace the required GitHub Python3.13/full-suite/root gates.
 
-## Scope, rollback and remaining checks
+## RU-origin compatibility transport
+
+The retained numeric-IP Python TLS adapter and its native matrix are now qualified
+as a transport candidate, not installed on production. It uses CERT_REQUIRED,
+hostname checking with IP SAN and no common-name fallback, the pinned CA bundle,
+SO_PEERCRED on the nginx-only UNIX boundary, bounded framing and no upstream retry.
+The exact retained RU nginx1.30.4 ELF capsule is used with network isolation.
+
+Fresh `fc-ru-tls-adapter-20261210-exec` matrix: seven scenarios PASS. Correct IP SAN
+delivers25 byte-checked requests; wrong IP, deceptive common name, DNS-literal SAN,
+expired certificate and untrusted issuer consume zero upstream requests. A consumed
+request with a lost response consumes exactly one and returns UNKNOWN/no automatic
+retry. Plan SHA256 `80ac6facfbe7bbdcd3b3975cc785bde38f72c1fb477df0cab4abfa2972fc2027`.
+Adapter SHA256 `b4eb69478335aac6f96c5c2c4ce1cbb5736bb3f1112faada29dd5cb0e5cc514e`;
+nginx capsule SHA256 `90316b80debee7d659454edd01a426c3816cde13e609805f7554aaaca6253245`.
+The first noexec-tmpfs preparation refuses execution and is retained separately.
+No production TLS verification is disabled, origin changed or old API stopped.
+Actual server-to-server ingress and signed existing-client compatibility remain gates.
 
 ## Successor reader recovery and actual sandbox
 

@@ -1,5 +1,12 @@
 # Текущее состояние / Current state
 
+10December11:20UTC — retained RU-origin adapter passes the exact nginx native7-case
+IP-SAN/refusal/lost-response matrix, with no business replay or production deployment.
+Fresh1112 transfer passes real closure/capture/apply, controller-loss reconciliation,
+admission, scheduled COMMITTED/CLEANED renewal, existing-identity HTTPS and API restart.
+Signer restart changes PID/InvocationID but its checker rejects a reused filesystem inode;
+retain UNKNOWN and investigate independently, never repeat that restart for a green result.
+
 10December11:09UTC — successor reader corrections now use actual all_activated eligibility
 without inventing grants;319 local/405 isolated-root selected tests pass, with89/3 explicit skips.
 A fresh1110 stand passes real PID1 load/namespace probes, then composer refuses a user-owned
