@@ -322,6 +322,33 @@ distributed receiver/reboot contract and automatic bounded history management; s
 increasing a count or calling the isolated stand autonomous would not meet the task.
 Do not CLOSE production writers until these runtime dependencies are resolved.
 
+## Actual renewed TLS, inactive source staging and relay startup ordering
+
+12:52:58UTC readback discovers a genuine intervening TLS renewal: the scheduled maintenance
+invocation runs12:02:08–12:02:15UTC, changes the certificate PEM hash and closes the temporary
+ACME firewall rule. Current certificate validity is10December11:03:42–17December03:03:41UTC,
+fingerprint `2bf86f5b893afb5cd0a4f2a842b71f0bb898011780d449f99f79ef3db77a0836`.
+The earlier RU-to-NL1 qualification observed the previous valid certificate in its temporary
+listener; it does not prove that listener reloaded, or that a normal API exists. Next timer:
+11December00:02:40UTC. Fresh public RU HTTPS load readback has current RU/NL1/NL2 samples,
+without asserting that HTTP200 alone qualifies traffic or autonomy.
+
+At12:49:13UTC,42 public source files from29179813 are create-only staged under NL1's separate
+`nl-owner-20261210/source` generation. Original native input hashes remain unchanged;421
+selected package/import files (28,921,614bytes) and exact locked versions are inventoried,
+excluding the irrelevant pip census. This is explicitly not full configured app closure.
+No target state exists and no new service, receiver, writer or signer is activated.
+
+Isolated1243 refuses during configuration, before any CLOSE. PID1 starts its relay at
+12:42:51.365796, starts the gateway at.366778; the gateway reports seed_creation_failed
+at.387186, before the relay reports its listening socket at.387536. Requires/After with
+Type=simple is not socket readiness. The fresh fixture adds a source-pinned, ten-second
+ExecStartPre probe inside the same isolated namespace/UID. It connects without sending
+business bytes, waits only on refusal/timeout and never extends its deadline or retries
+gateway startup. All existing real-directory checks stay mandatory.91 root checks pass
+(local39 pass/52 root-bound skips);1243's partial state and failed invocation are retained.
+No production gateway startup policy is modified by this fixture correction.
+
 ## Operational boundary
 
 No operational rollback is necessary for the source/test changes. The separately described RU

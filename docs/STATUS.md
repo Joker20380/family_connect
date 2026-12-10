@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+10December12:53UTC — NL1 TLS maintenance really renewed the IP certificate at12:02UTC,
+now valid through17December03:03:41UTC; current fingerprint2bf86f5b…7a0836. This is new
+on-disk material, not proof that the still-absent normal API listener applied it.
+42 source files are staged separately/inactively on NL1;421 selected dependency/import
+files and locked versions are inventoried. No target state, authority or units are activated.
+Isolated1243 stops before CLOSE: its gateway starts before the relay socket listens.
+Add a bounded, non-business ExecStartPre readiness probe;91 root checks pass.
+Next: fresh complete composition, then physical receiver/runtime and history-management gates.
+
 10December12:41UTC — fresh1233 reaches real successor admission, native first ownership,
 scheduled renewal and complete runtime readiness, including identity/API/signer/TLS checks.
 Its separate lost-response fault probe encounters the native operation lock, before SIGKILL;

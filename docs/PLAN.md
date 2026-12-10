@@ -21,6 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December12:53UTC — retain1243's pre-CLOSE relay startup race; the new pinned readiness
+probe prevents gateway start until the actual isolated relay listens (91 root tests).
+Finish a fresh complete composition, then the physical receiver/runtime autonomy gates.
+NL1 source staging is inactive; its real12:02UTC TLS renewal extends the lineage to17December,
+not OWNER continuity. The finite OWNER deadline remains14December12:02:48UTC.
+
 10December12:41UTC —1233 runtime readiness is verified, but its lost-response observer
 stops on an actual native operation lock before fault injection. No business effect is replayed.
 Correct only bounded read-only observation (211 tests), retain1233 and finish a fresh chain.

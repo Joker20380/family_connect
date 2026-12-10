@@ -520,6 +520,8 @@ def stage_mesh_core(binary, expected):
     assert sha(binary) == expected and binary.stat().st_uid == 0
     installed = ROOT/'mesh-core-publisher'
     write(installed, binary.read_bytes(), 0o755)
+    readiness = ROOT/'mesh-relay-ready.py'
+    write(readiness, Path(__file__).with_name('mesh_transfer_relay_ready.py').read_bytes(), 0o644)
     consumers = {}
     for participant in ('NL1', 'NL2'):
         root = ROOT/participant
@@ -541,13 +543,14 @@ def stage_mesh_core(binary, expected):
              'Environment=FC_LOCAL_CORE=1\nNoNewPrivileges=yes\nUMask=0077\nRestart=no\n')
         unit(consumer, '[Unit]\nRequires='+relay+'\nAfter='+relay+'\n'+network_settings+
              '[Service]\nUser=fc-friends\nGroup=fc-friends\nPrivateNetwork=yes\n'+
+             'ExecStartPre=/usr/bin/python3.14 -I -B '+str(readiness)+'\n'+
              'ExecStart='+str(installed)+' -mode gateway -listen 127.0.0.1:18444'+
              ' -relay 127.0.0.1:19090 -family-config '+str(profile)+
              ' -directory-export '+str(directory)+' -duration 1h'+
              ' -echo 127.0.0.1:4242 -https 127.0.0.1:8443\nEnvironment=FC_LOCAL_CORE=1\n'+
              'NoNewPrivileges=yes\nUMask=0077\nRestart=no\n')
         contracts = []
-        for path in (installed, Path('/etc/systemd/system')/consumer, Path('/etc/systemd/system')/relay):
+        for path in (installed, readiness, Path('/etc/systemd/system')/consumer, Path('/etc/systemd/system')/relay):
             metadata = path.stat()
             contracts.append(dict(path=str(path), sha256=sha(path), uid=metadata.st_uid,
                                   gid=metadata.st_gid, mode=metadata.st_mode & 0o7777))

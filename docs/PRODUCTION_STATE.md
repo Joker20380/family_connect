@@ -1,13 +1,13 @@
 # Production state — observed, not inferred from source
 
-Last actual observation: **10 December 2026, 12:41 UTC**. This supersedes the
+Last actual observation: **10 December 2026, 12:53 UTC**. This supersedes the
 5 December continuity deadlines in historical reports, not their failure evidence.
 
 ## Source and versions
 
 - Working branch: `feature/device-technical-metadata-20261115` in the retained
   LinuxData `dad9` worktree, not main. Current pushed source HEAD
-  `fdaaf818442fd1225e31514f965d0657b8ba1836` before this fixture checkpoint;
+  `29179813af57fc210b58bb12f54d0464657ef4fa` before this fixture checkpoint;
   accepted client/runtime candidate `b6e63b2c21d8a95beb16ddba4d1e5aa2d5f4b936`;
   recovered HEAD was `da386d32369b003bafc5dbcd4f7662eb110ffa4c`;
   remote at session entry `c30a6e1416ef9099154b2ca4f2345a1d7162eb1a`.
@@ -88,17 +88,25 @@ Last actual observation: **10 December 2026, 12:41 UTC**. This supersedes the
 
 ## NL1 public TLS
 
-The production certificate was genuinely replaced: current IP-SAN185.10.158.212
-certificate begins6December23:02:06UTC and expires **13December15:02:05UTC**.
-SHA256 fingerprint `3389dc87d98801269e10698eab6640eeb189b81c87a90e187e4440b4bcec3dab`.
-The twice-daily certificate timer is enabled. Its standalone maintenance code writes
-certificate material; the normal API listener and its applied reload are not yet accepted.
+The production lineage was genuinely renewed again by the12:02:08–12:02:15UTC timer run,
+not a NOOP: before/after PEM hashes differ and the challenge firewall closes.
+Current IP-SAN185.10.158.212 certificate begins10December11:03:42UTC and expires
+**17December03:03:41UTC**. SHA256 fingerprint
+`2bf86f5b893afb5cd0a4f2a842b71f0bb898011780d449f99f79ef3db77a0836`.
+Next TLS timer window is11December00:02:40UTC. The prior3389dc87 certificate is historical.
+The normal API listener and its applied reload are not yet accepted.
 No current HTTPS8443 peer certificate can be claimed when no listener exists.
 
 ## Remaining gate and next action
 
-**One next action:** qualify the real server-only NL1 HTTPS/compatibility path and prepare its
-inactive runtime while final platform CI runs; keep RU/OWNER serving until all admission gates pass.
+**One next action:** qualify the physical-host receiver/runtime contract before production CLOSE;
+keep RU/OWNER serving while the corrected full fixture and final changed-input CI finish.
+NL1 has42 pinned source files in a separate inactive generation and421 selected package/import
+file hashes (28,921,614bytes), with locked RNS/cryptography/cffi/pycparser versions. This is not
+a complete configured app closure, new target state, service installation or admission.
+Receiver-v1 still assumes shared namespaces and an original boot binding; the default
+60s/1440-cycle and20s/10000-publication budgets need safe automatic history management.
+These are explicit autonomy blockers, not permissions to relax no-replay or discard history.
 Fresh isolated1130 reaches `RUNTIME_READINESS_VERIFIED` after actual scheduled cycles,
 existing-identity HTTPS, API/signer restart and certificate reload; it is not production acceptance.
 Its scheduler restart produces a new NOOP with unchanged prior business records; PID1 refuses
