@@ -1,0 +1,341 @@
+"""Private physical-host fixture for actual legacy PID1/PAM receiver closure."""
+import base64
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+SOURCE = Path(__file__).resolve().parents[3]
+sys.path[:0] = [str(SOURCE), str(SOURCE/'tests/fixtures'), str(Path(__file__).resolve().parent)]
+sys.dont_write_bytecode = True
+
+import successor_agent as native
+import mesh_transfer_retirement as retirement
+from control import mesh_host_rpc as rpc
+from scripts import mesh_closure_host as host
+from scripts import mesh_closure_proof as closure
+from scripts import mesh_closure_step_rpc as remote
+from scripts import mesh_receiver_retirement as receiver
+from scripts import mesh_ssh_retirement as ssh
+from scripts.mesh_host_rpc import Peer, wrapper
+
+ROOT = Path('/var/lib/fc-physical-closure')
+ROLE = native.ROLE
+PYTHON = '/usr/bin/python3.14'
+CLIENTS = {}
+DESCRIPTORS = {}
+
+
+def control_port():
+    ports = [entry for entry in Path('/sys/class/virtio-ports').glob('*')
+             if (entry/'name').read_text().strip() == 'fc.fixture']
+    assert len(ports) == 1, 'EXACT_PRIVATE_VIRTIO_CHANNEL_REQUIRED'
+    return Path('/dev')/ports[0].name
+
+
+def guard():
+    assert os.geteuid() == 0 and not Path('/.dockerenv').exists()
+    assert Path('/proc/1/comm').read_text().strip() == 'systemd'
+    assert control_port().exists()
+    assert native.command(['systemd-detect-virt', '--vm']).stdout.strip() == b'kvm'
+    routes = json.loads(native.command(['ip', '-j', 'route']).stdout)
+    assert not any(item.get('dst') == 'default' for item in routes)
+    assert all(item.get('dst') in ('10.87.0.0/30', '10.87.0.4/30', '10.254.90.0/24') for item in routes)
+    assert ROLE in ('RU', 'NL1', 'NL2')
+
+
+def document(path, value):
+    retirement.save(path, value)
+    return host.pin(path)
+
+
+def read(name):
+    return json.loads((ROOT/name).read_bytes())
+
+
+def setup(controller):
+    guard()
+    ROOT.mkdir(mode=0o700)
+    native.native_setup()
+    anchor = ssh.clock_sample(closure.http.Budget(time.time()+30))
+    document(ROOT/'clock.json', anchor)
+    Path('/var/log/journal').mkdir(exist_ok=True)
+    native.command(['journalctl', '--flush'])
+    native.command(['systemctl', 'start', 'systemd-logind.service'])
+    identity = native.load('identity.json')
+    command = PYTHON+' '+str(native.CANONICAL/'awg-gateway.py')+' register'
+    line = 'restrict,command="'+command+'" '+controller['business'][ROLE]
+    native.store(ROOT/'business-keys', (line+'\n').encode())
+    native.store(ROOT/'rpc-keys', b'')
+    native.store(native.ROOT/'sshd.conf', ('Port 22\nListenAddress 0.0.0.0\nHostKey '+str(native.ROOT/'ssh-key')+'\n'
+        'AuthorizedKeysFile '+str(ROOT/'business-keys')+' '+str(ROOT/'rpc-keys')+'\n'
+        'PidFile /run/physical-sshd.pid\nPermitRootLogin prohibit-password\nPasswordAuthentication no\n'
+        'KbdInteractiveAuthentication no\nUsePAM yes\nLogLevel VERBOSE\n'
+        'AllowTcpForwarding no\nAllowAgentForwarding no\nX11Forwarding no\nPermitTunnel no\nPermitTTY no\n'
+        'MaxSessions 2\nMaxStartups 4\nLoginGraceTime 15\n').encode())
+    Path('/run/sshd').mkdir(exist_ok=True)
+    native.command(['/usr/sbin/sshd', '-t', '-f', str(native.ROOT/'sshd.conf')])
+    native.command(['/usr/sbin/sshd', '-f', str(native.ROOT/'sshd.conf')])
+    fifo = ROOT/'legacy.fifo'
+    os.mkfifo(fifo, 0o600)
+    DESCRIPTORS['legacy'] = os.open(fifo, os.O_RDWR | os.O_CLOEXEC)
+    unit = 'fc-mesh-legacy-physical.service'
+    native.store(Path('/etc/systemd/system')/unit, ('[Service]\nType=exec\nExecStart='+command+'\n'
+        'StandardInput=file:'+str(fifo)+'\nRestart=no\nProtectControlGroups=yes\nNoNewPrivileges=yes\n'
+        'SendSIGKILL=no\nKillMode=control-group\nTimeoutStopSec=10\n').encode(), 0o644)
+    native.command(['systemctl', 'daemon-reload'])
+    native.command(['systemctl', 'start', unit])
+    document(ROOT/'setup.json', dict(controller=controller, unit=unit, identity=identity))
+    return dict(identity=identity, unit=receiver.unit_read(unit, closure.http.Budget(time.time()+20)))
+
+
+def hold(hosts):
+    assert ROLE == 'NL1' and not CLIENTS
+    for role, value in hosts.items():
+        known = ROOT/('hosts-'+role)
+        native.store(known, (native.ADDRESSES[role]+' '+value['identity']['ssh']+'\n').encode())
+        arguments = ['/usr/bin/ssh', '-F', '/dev/null', '-i', str(native.ROOT/('business-'+role)),
+            '-o', 'IdentitiesOnly=yes', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes',
+            '-o', 'ConnectTimeout=5', '-o', 'UserKnownHostsFile='+str(known),
+            'root@'+native.ADDRESSES[role], 'register']
+        CLIENTS[role] = subprocess.Popen(arguments, stdin=subprocess.PIPE, stdout=(ROOT/(role+'.out')).open('xb'),
+            stderr=(ROOT/(role+'.err')).open('xb'), close_fds=True)
+    return dict(held=list(CLIENTS))
+
+
+def sessions():
+    deadline = time.monotonic()+15
+    while True:
+        found = []
+        for value in json.loads(native.command(['loginctl', 'list-sessions', '--json=short']).stdout):
+            identifier = str(value['session'])
+            result = native.command(['loginctl', 'show-session', identifier, '--all'], check=False)
+            if result.returncode:
+                continue
+            properties = dict(line.split('=', 1) for line in result.stdout.decode().splitlines())
+            if properties.get('Service') != 'sshd' or properties.get('Remote') != 'yes':
+                continue
+            group = Path('/sys/fs/cgroup/user.slice/user-0.slice')/properties['Scope']
+            try:
+                numbers = (group/'cgroup.procs').read_text().split()
+            except FileNotFoundError:
+                continue
+            for number in numbers:
+                path = Path('/proc', number)
+                try:
+                    arguments = (path/'cmdline').read_bytes().split(b'\0')[:-1]
+                    if arguments == [PYTHON.encode(), str(native.CANONICAL/'awg-gateway.py').encode(), b'register']:
+                        found.append(dict(session=identifier, receiver=receiver.process_read(int(number))))
+                except FileNotFoundError:
+                    continue
+        if len(found) == 1:
+            return found
+        assert time.monotonic() < deadline, 'ONE_HELD_AUTHENTICATED_NATIVE_SESSION_REQUIRED'
+        time.sleep(.1)
+
+
+def plan(common):
+    guard()
+    held = sessions()
+    entry = retirement.stage_entry(ROOT, ROLE, None, common['operation'])
+    unit = read('setup.json')['unit']
+    props = receiver.unit_read(unit, closure.http.Budget(common['expires_at']))
+    group = receiver.group_read(props['ControlGroup'], closure.http.Budget(common['expires_at']))
+    local = dict(schema='fc-mesh-legacy-local-plan-v1', operation=common['operation'], participant=ROLE,
+        manifest_sha256=common['manifest_sha256'], source_sha256=host.pin(receiver.__file__)['sha256'],
+        entrypoint_plan=entry, unit=unit, processes=group['processes'], expires_at=common['expires_at'],
+        term_after=common['expires_at'], termination='wait-only')
+    key = host.pin(ROOT/'business-keys')
+    line = (ROOT/'business-keys').read_text().strip()
+    public = base64.b64decode(line.split(' ssh-ed25519 ', 1)[1].split()[0])
+    key.update(line_sha256=rpc.digest(line.encode()), fingerprint='SHA256:'+base64.b64encode(
+        bytes.fromhex(rpc.digest(public))).decode().rstrip('='))
+    authenticated = dict(schema='fc-mesh-ssh-retirement-plan-v1', operation=common['operation'], participant=ROLE,
+        manifest_sha256=common['manifest_sha256'], source_sha256=host.pin(ssh.__file__)['sha256'],
+        entrypoint_plan=entry, expires_at=common['expires_at'], principal='root', authorized_key=key,
+        clock_anchor=host.pin(ROOT/'clock.json'), journal='/var/log/journal/'+rpc.MACHINE.read_text().strip()+'/system.journal',
+        sshd=host.pin('/usr/lib/openssh/sshd-session'), sessions=held)
+    components = {}
+    for kind, value in [('receiver', local), ('ssh', authenticated)]:
+        binding = document(ROOT/(kind+'-plan.json'), value)
+        components[kind] = dict(kind=kind, root=str(ROOT/kind), plan_path=binding['path'], plan_sha256=binding['sha256'])
+    sequence = [dict(components[kind], action=action) for kind, action in
+        [('receiver', 'fence'), ('receiver', 'prepare'), ('ssh', 'prepare'), ('receiver', 'retire'), ('ssh', 'retire')]]
+    context = dict(participant=ROLE, source_sha256=host.pin(closure.__file__)['sha256'], live={}, sequence=sequence)
+    local_plan = dict(common, schema=closure.cohort.SCHEMA, source_sha256=context['source_sha256'], steps=dict(finalize=context))
+    plan_binding = document(ROOT/'plan.json', local_plan)
+    state = ROOT/'steps'
+    state.mkdir(mode=0o700)
+    controller = read('setup.json')['controller']
+    config = dict(schema=host.SCHEMA, root=str(state), participant=ROLE, controller=controller['machine_id'], generation=1,
+        plan=plan_binding, python=host.pin(sys.executable), source_sha256=host.pin(host.__file__)['sha256'], dependencies=host.dependencies())
+    binding = document(ROOT/'host.json', config)
+    journal = ROOT/'rpc'
+    journal.mkdir(mode=0o700)
+    identity = native.load('identity.json')
+    endpoint = dict(schema=rpc.PURPOSE, root=str(journal), machine_id=identity['machine_id'], role=ROLE, generation=1,
+        controller=dict(machine_id=controller['machine_id'], public=controller['authority_public']),
+        receipt_key=str(native.ROOT/'signing.key'), receipt_public=identity['public'],
+        **host.bindings(Path(binding['path']), binding['sha256']))
+    rpc_binding = native.store(ROOT/'rpc.json', endpoint)
+    endpoint_host = rpc.Host(endpoint, rpc_binding['sha256'])
+    endpoint_host.prepare()
+    endpoint_host.qualify_local()
+    native.store(ROOT/'rpc-entry.py', wrapper(Path(rpc_binding['path']), rpc_binding['sha256']))
+    (ROOT/'rpc-keys').write_text('restrict,command="'+str(Path(sys.executable).resolve())+' -I -B '+str(ROOT/'rpc-entry.py')+'" '+controller['ssh']+'\n')
+    return dict(identity=identity, config_sha256=rpc_binding['sha256'], sequence=sequence,
+        held_pam=held, held_local=group['processes'], plan=local_plan)
+
+
+def connect(hosts):
+    assert ROLE == 'NL1'
+    selected = []
+    for role, value in hosts.items():
+        journal = ROOT/('outbound-'+role)
+        journal.mkdir(mode=0o700)
+        peer = dict(target=value['identity']['machine_id'], role=role, generation=1,
+            config_sha256=value['config_sha256'], receipt_public=value['identity']['public'],
+            controller=native.load('identity.json')['machine_id'], controller_key=str(native.ROOT/'authority.key'), journal=str(journal),
+            ssh=dict(host=native.ADDRESSES[role], port=22, key=host.pin(native.ROOT/'ssh-key'),
+                known_hosts=host.pin(ROOT/('hosts-'+role)), executable=host.pin('/usr/bin/ssh')))
+        binding = native.store(ROOT/('peer-'+role+'.json'), peer)
+        for item in value['sequence']:
+            selected.append(dict(kind=item['kind'], action=item['action'], role=role,
+                step_sha256=rpc.digest(rpc.canonical(item)), rpc=dict(peer=binding, preflight='closure-step-check', execute='closure-step')))
+    common = hosts['RU']['plan']
+    document(ROOT/'controller-plan.json', common)
+    document(ROOT/'sequence.json', selected)
+    for item in selected:
+        remote.preflight(common, item, closure.http.Budget(common['expires_at']))
+    return dict(preflight=len(selected))
+
+
+def execute(phase):
+    assert ROLE == 'NL1' and phase in ('fence', 'retire')
+    common = read('controller-plan.json')
+    answers = []
+    for index, item in enumerate(read('sequence.json')):
+        if (item['action'] == 'retire') != (phase == 'retire'):
+            continue
+        prefix = ROOT/('remote-'+str(index))
+        answers.append(remote.execute(common, item, prefix, closure.http.Budget(common['expires_at'])))
+    return dict(result='ACTUAL_TYPED_CLOSURE_STEPS', answers=answers)
+
+
+def payload():
+    now = int(time.time())
+    public = base64.b64encode(bytes(range(1, 33))).decode()
+    decision = dict(device='1'*32, public_key=public, tcp_id='11111111-1111-4111-8111-111111111111', cohort=True,
+        revision=1, state='active', identity_allowed=True, allowed=True,
+        paid_until=read('plan.json')['expires_at']+3600, grace_until=None,
+        observed_at=now, valid_until=now+120)
+    return dict(public_key=public, tcp_id=decision['tcp_id'], device=decision['device'],
+        paid=dict(schema=1, profile='paid-transports-v2', node=native.NODES[ROLE], observed_at=now, decisions=[decision]))
+
+
+def release(value):
+    assert 'legacy' in DESCRIPTORS
+    value['paid']['node'] = native.NODES[ROLE]
+    document(ROOT/'released-payload.json', value)
+    os.write(DESCRIPTORS['legacy'], rpc.canonical(value)+b'\n')
+    os.close(DESCRIPTORS.pop('legacy'))
+    if ROLE == 'NL1':
+        for role, process in CLIENTS.items():
+            request = json.loads(rpc.canonical(value))
+            request['paid']['node'] = native.NODES[role]
+            process.stdin.write(rpc.canonical(request)+b'\n')
+            process.stdin.close()
+        for role, process in CLIENTS.items():
+            assert process.wait(timeout=30) == 0, 'HELD_NATIVE_BUSINESS_FAILED:'+role
+            answer = json.loads((ROOT/(role+'.out')).read_bytes())
+            assert answer['public_key'] == value['public_key'] and answer['address'] == '10.254.90.2/32'
+    return dict(released=True)
+
+
+def inspect():
+    state = native.native_state()
+    assert state['peer_count'] == state['paid_records'] == 1, 'RETAINED_NATIVE_REGISTRY'
+    original_boot = read('plan.json')['participants'][ROLE]['boot_id']
+    rebooted = original_boot != rpc.BOOT.read_text().strip()
+    records = json.loads((native.CANONICAL/'transport-state.json').read_bytes())['records']
+    assert {record['boot'] for record in records.values()} == {original_boot}, 'OLD_PAID_LEASE_CHANGED'
+    assert state['engine_peers'] == (0 if rebooted else 1), 'ACTUAL_NATIVE_LEASE_BOOT_ENFORCEMENT'
+    if rebooted:
+        tcp = json.loads(native.command([str(native.CANONICAL.parent/'friends-tcp/xray'), 'api', 'inbounduser',
+            '--server=127.0.0.1:18085', '-tag=friends']).stdout)
+        assert not tcp.get('users'), 'OLD_TCP_LEASE_MUST_NOT_SURVIVE_REBOOT'
+    unit = read('setup.json')['unit']
+    attempt = native.command(['systemctl', 'start', unit], check=False)
+    assert attempt.returncode != 0, 'OLD_PID1_WRITER_MUST_REMAIN_FENCED'
+    attempt = native.command([PYTHON, str(native.CANONICAL/'awg-gateway.py'), 'register'], payload(), check=False)
+    assert attempt.returncode == 75, 'OLD_ENTRYPOINT_MUST_REMAIN_CLOSED'
+    return dict(result='ACTUAL_NATIVE_CLOSED', native=state, old_unit_refused=True, old_entry_refused=True,
+        old_lease_boot_fenced=rebooted,
+        terminal={name: read(name+'/'+filename)['result'] for name, filename in
+            [('receiver', 'local-quiescent.json'), ('ssh', 'sessions-quiescent.json')]})
+
+
+def lose_response():
+    assert ROLE == 'NL1'
+    sequence = read('sequence.json')
+    index = next(index for index, item in enumerate(sequence) if item['action'] == 'retire')
+    path = ROOT/('remote-'+str(index)+'-rpc-response.json')
+    retained = path.with_suffix('.lost-response.json')
+    assert path.is_file() and not retained.exists()
+    checksum = host.pin(path)['sha256']
+    os.rename(path, retained)
+    closure.http.sync_directory(ROOT)
+    return dict(response_retained_sha256=checksum)
+
+
+def handle(request):
+    action = request['action']
+    if action in ('hello', 'flush', 'network'):
+        return native.handle(request)
+    if action == 'setup': return setup(request['controller'])
+    if action == 'hold': return hold(request['hosts'])
+    if action == 'plan': return plan(request['common'])
+    if action == 'connect': return connect(request['hosts'])
+    if action == 'execute': return execute(request['phase'])
+    if action == 'payload':
+        assert ROLE == 'NL1'
+        return payload()
+    if action == 'release': return release(request['payload'])
+    if action == 'inspect': return inspect()
+    if action == 'lose-response': return lose_response()
+    raise ValueError('PRIVATE_CLOSURE_FIXTURE_ACTION')
+
+
+def main():
+    os.umask(0o077)
+    native.configure()
+    native.command(['modprobe', 'virtio_console'])
+    deadline = time.monotonic()+15
+    while True:
+        try:
+            port = control_port()
+            if port.exists():
+                break
+        except AssertionError:
+            pass
+        assert time.monotonic() < deadline
+        time.sleep(.1)
+    with port.open('r+b', buffering=0) as channel:
+        while True:
+            raw = channel.readline(2*1024*1024)
+            if not raw:
+                time.sleep(.1)
+                continue
+            try:
+                answer = dict(ok=True, result=handle(json.loads(raw)))
+            except BaseException as error:
+                import traceback
+                traceback.print_exc()
+                answer = dict(ok=False, error=type(error).__name__+':'+str(error))
+            channel.write(rpc.canonical(answer)+b'\n')
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,93 @@
+"""Actual PID1 and authenticated PAM closure steps over three isolated host kernels."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import sys
+import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts import test_mesh_successor_kernel as substrate
+
+
+def sources():
+    roots = ('control', 'scripts', 'tests/fixtures')
+    names = {path.relative_to(substrate.SOURCE).as_posix() for root in roots
+             for path in (substrate.SOURCE/root).rglob('*.py') if not path.is_symlink()}
+    assert 20 < len(names) < 1500
+    assert not {'control/__init__.py', 'scripts/__init__.py'} & names
+    return tuple(sorted(names))
+
+
+def inside(root):
+    guests = {}
+    result = dict(result='FAIL', canonical_transfer='NOT_RUN', authority_transfer_permitted=False,
+        production_writes=0, shared_kernel=False, shared_filesystem=False)
+    started = time.monotonic()
+    files = sources()
+    result['sources'] = {name: hashlib.sha256((substrate.SOURCE/name).read_bytes()).hexdigest() for name in files}
+    try:
+        kernel, initrd = substrate.prepare(root, files=files, agent='closure_agent.py')
+        assert all(hashlib.sha256((root/'rootfs/opt/fc-rpc-source'/name).read_bytes()).hexdigest() == checksum
+                   for name, checksum in result['sources'].items()), 'INSTALLED_SOURCE_SNAPSHOT_CHANGED'
+        networks = dict(RU=[('ru', 'listen=:23456', '52:54:00:87:00:02')],
+            NL2=[('nl2', 'listen=:23457', '52:54:00:87:00:06')],
+            NL1=[('ru', 'connect=127.0.0.1:23456', '52:54:00:87:00:01'),
+                 ('nl2', 'connect=127.0.0.1:23457', '52:54:00:87:00:05')])
+        initial = {}
+        for role in substrate.ROLES:
+            guests[role] = substrate.Guest(root, role, kernel, initrd, networks=networks[role])
+            initial[role] = guests[role].ready()
+        assert len({value['identity']['machine_id'] for value in initial.values()}) == 3
+        assert len({value['boot_id'] for value in initial.values()}) == 3
+        controller = guests['NL1']
+        hosts = {role: guest.request('setup', controller=initial['NL1']['identity']) for role, guest in guests.items()}
+        controller.request('hold', hosts=hosts)
+        participants = {role: dict(machine_id=value['identity']['machine_id'], boot_id=value['boot_id'])
+            for role, value in initial.items()}
+        common = dict(operation='isolated-physical-closure-'+os.urandom(8).hex(),
+            manifest_sha256=hashlib.sha256(b'isolated-physical-native-closure-not-capture').hexdigest(),
+            expires_at=int(time.time())+550, participants=participants)
+        result['operation'] = common['operation']
+        plans = {role: guest.request('plan', common=common) for role, guest in guests.items()}
+        result['held_native_processes'] = {role: dict(local=value['held_local'], pam=value['held_pam']) for role, value in plans.items()}
+        assert controller.request('connect', hosts=plans, _timeout=120)['preflight'] == 15
+        assert len(controller.request('execute', phase='fence', _timeout=180)['answers']) == 9
+        payload = controller.request('payload')
+        for role in ('RU', 'NL2', 'NL1'):
+            guests[role].request('release', payload=payload, _timeout=80)
+        completed = controller.request('execute', phase='retire', _timeout=180)
+        assert len(completed['answers']) == 6
+        result['retirement'] = completed
+        before = {role: guest.request('inspect') for role, guest in guests.items()}
+        result['real_local_and_pam_retirement'] = 'PASS'
+        result['lost_response'] = controller.request('lose-response')
+        replay = controller.request('execute', phase='retire', _timeout=60)
+        assert replay == completed
+        result['response_loss_readback_no_reexecution'] = 'PASS'
+        for role in ('RU', 'NL2', 'NL1'):
+            after = guests[role].reset()
+            assert after['identity'] == initial[role]['identity'] and after['boot_id'] != initial[role]['boot_id']
+            readback = guests[role].request('inspect')
+            expected = dict(before[role], old_lease_boot_fenced=True,
+                native=dict(before[role]['native'], engine_peers=0))
+            assert readback == expected
+        result['permanent_old_writer_fences_after_reboot'] = 'PASS'
+        result['old_paid_leases_fail_closed_after_reboot'] = 'PASS'
+        result.update(result='PHYSICAL_NATIVE_CLOSURE_STEPS_PASS', elapsed_seconds=round(time.monotonic()-started, 3))
+    finally:
+        for guest in reversed(list(guests.values())):
+            try:
+                guest.request('flush', _timeout=3)
+            except (OSError, ValueError, AssertionError):
+                guest.disconnect()
+            guest.stop()
+        result['guests_stopped'] = True
+        report = root/'result.json'
+        report.write_text(json.dumps(result, sort_keys=True, indent=2)+'\n')
+        os.chown(report, root.stat().st_uid, root.stat().st_gid)
+        print(json.dumps({key: value for key, value in result.items() if key not in ('sources', 'retirement', 'held_native_processes')}, sort_keys=True), flush=True)
+
+
+if __name__ == '__main__':
+    substrate.main(inside_run=inside, entry_script=__file__)

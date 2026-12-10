@@ -41,14 +41,20 @@ def extract(archive, member, output, checksum):
     output.chmod(0o600)
 
 
-def prepare(root):
+def prepare(root, *, files=FILES, agent='successor_agent.py'):
+    assert agent in ('successor_agent.py', 'closure_agent.py')
+    assert len(files) == len(set(files)) and 0 < len(files) < 1500
+    assert all(not Path(name).is_absolute() and '..' not in Path(name).parts and
+        (SOURCE/name).resolve() == SOURCE/name and (SOURCE/name).is_file() and
+        (SOURCE/name).stat().st_size < 8*1024**2 for name in files)
+    assert sum((SOURCE/name).stat().st_size for name in files) < 64*1024**2
     tree = root/'rootfs'
     tree.mkdir()
     command(['tar', '-xf', str(root/'rootfs.tar'), '-C', str(tree)], timeout=120)
     (tree/'.dockerenv').unlink(missing_ok=True)
     (tree/'var/lib/dbus/machine-id').unlink(missing_ok=True)
     (tree/'etc/fstab').write_text('/dev/vda / ext4 defaults 0 1\n')
-    for name in FILES:
+    for name in files:
         target = tree/'opt/fc-rpc-source'/name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(SOURCE/name, target)
@@ -63,7 +69,7 @@ def prepare(root):
         shutil.copyfile(root/'native'/Path(name).name, destination)
     unit = tree/'etc/systemd/system/fc-kernel-fixture.service'
     unit.write_text('[Unit]\nAfter=local-fs.target fc-mesh-physical-qualify.service fc-mesh-physical-rpc-qualify.service\n[Service]\nType=simple\n'
-        'ExecStart=/usr/bin/python3 -I -B /opt/fc-rpc-source/tests/fixtures/mesh_host_rpc/successor_agent.py\n'
+        'ExecStart=/usr/bin/python3 -I -B /opt/fc-rpc-source/tests/fixtures/mesh_host_rpc/'+agent+'\n'
         'Restart=on-failure\nRestartSec=1\nUMask=0077\nStandardOutput=journal+console\n'
         'StandardError=journal+console\n[Install]\nWantedBy=multi-user.target\n')
     wants = tree/'etc/systemd/system/multi-user.target.wants'
@@ -175,7 +181,7 @@ def inside(root):
         print(json.dumps(result, sort_keys=True), flush=True)
 
 
-def main():
+def main(*, inside_run=inside, entry_script=__file__):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--evidence', required=True, type=Path)
     parser.add_argument('--nl-archive', type=Path)
@@ -185,7 +191,7 @@ def main():
     os.umask(0o077)
     root = arguments.evidence.resolve()
     if arguments.inside:
-        inside(root)
+        inside_run(root)
         return
     assert Path('/dev/kvm').exists() and os.path.ismount('/mnt/data')
     assert root.is_relative_to(Path('/mnt/data/family-connect-work')) and shutil.disk_usage(root.parent).free > 12*1024**3
@@ -214,7 +220,7 @@ def main():
             process = subprocess.run(['docker', 'run', '--name', name, '--rm', '--network', 'none',
                 '--device', '/dev/kvm', '--cpus=1.5', '--memory=2400m', '--pids-limit=160', '--user', '0:0',
                 '--entrypoint', 'python3', '-e', 'PYTHONDONTWRITEBYTECODE=1', '-v', str(SOURCE)+':/src:ro',
-                '-v', str(root)+':/work', 'family-connect-qemu-check:local', '/src/scripts/test_mesh_successor_kernel.py',
+                '-v', str(root)+':/work', 'family-connect-qemu-check:local', '/src/scripts/'+Path(entry_script).name,
                 '--inside', '--evidence', '/work'], stdout=output, stderr=subprocess.STDOUT, timeout=600)
         assert process.returncode == 0, 'PHYSICAL_RECEIVER_FAILED:inspect private run.log'
         print((root/'result.json').read_text())

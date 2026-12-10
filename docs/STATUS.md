@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+10December21:42UTC — actual physical closure steps PASS on three independent KVM kernels
+(100.106s):15 preflights, real accepted PID1/PAM native registrations, permanent fences,
+15 executed typed closure steps, signed response-loss readback without another business
+request, and all three reboots. Retained registry/receipts survive; old paid leases correctly
+fail closed after boot instead of being silently reopened. This is NOT six-proof canonical
+capture/admission or production autonomy. Five selected services on each NL are active at
+21:38:37/39UTC; no production writes/restarts. Local root checks finish923 pass/3 skip;
+the13 initially missing exact-artifact checks subsequently pass, plus both Git context checks.
+50cf1c3a is remote-verified; Android CI passes, phase0/Linux are pending. NEXT: actual host
+closure-proof delivery and complete canonical capture/admission/API/scheduler composition.
+
 10December21:29UTC — independent-kernel closure exposed a92ms signed-observation clock
 offset, not a bad participant. Remote readers now wait within the existing finite budget
 for a bounded future observation, retain exact signed bytes, and reject excessive skew,

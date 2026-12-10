@@ -1,16 +1,16 @@
 # Production state — current verified facts
 
 Last strict production observation: **10 December 2026,20:32:25UTC**.
-Latest real traffic sample: **20:36:10UTC**. Bounded NL service readback: **20:59:38/39UTC**.
-Development observation: **21:29UTC**.
+Latest real traffic sample: **20:36:10UTC**. Bounded NL service readback: **21:38:37/39UTC**.
+Development observation: **21:42UTC**.
 Historical evidence below retains its own timestamp; source changes are not deployments.
 
 ## Source, installation and applications
 
 - LinuxData worktree `dad9`; branch `feature/device-technical-metadata-20261115`.
   Latest remote-verified executable before this checkpoint:
-  `e7cca286c14ac33bf1c56e26f102e3f600eb734d` (CI temporary-directory lifetime).
-  This checkpoint corrects bounded independent-host observation-clock handling.
+  `50cf1c3aecedc555e54dd5c211775ffd88261621` (independent-host observation clocks).
+  This checkpoint adds the qualified three-kernel actual native closure fixture.
 - Source-only receiver gate: three independent kernels, actual native registration/paid
   enforcement/revocation, automatic clean-boot qualification, old-writer refusal and explicit
   SIGKILL/reboot recovery through restricted signed SSH pass. Kernel-n takes136.738s;
@@ -22,8 +22,11 @@ Historical evidence below retains its own timestamp; source changes are not depl
   Its full canonical execution on separate kernels remains NOT_RUN.
 - Actual three-kernel preflight/fence RPC exposed92ms of clock offset. Bounded waiting and
   nonce-bound freshness now preserve original signed receipts and original deadlines;
-  209 regression checks pass.15 preflights and9 real closure actions pass in a later isolated
-  attempt; native retirement/reboot and complete canonical transfer are not accepted yet.
+  209 regression checks pass. New operation `isolated-physical-closure-5bd7829bcdc28f2b`
+  passes100.106s:15 preflights/15 typed business steps, real local/PAM native completion,
+  response-loss readback with no repeat, and all three reboots with old writers fenced.
+  Registry and receipts persist; old-boot paid leases remain denied until a qualified new
+  owner publishes fresh decisions. Six-proof canonical transfer remains NOT_RUN.
 - Installed renewal source on all participants remains
   `e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc`.
   Full installed application-version inventory is still pending. No production changes here.
@@ -37,10 +40,13 @@ Historical evidence below retains its own timestamp; source changes are not depl
   phase048642803638/Linux48642803762 FAILURE. Root TMPDIR restoration and the installed-context
   unit fixture are corrected:60 targeted/34 context checks pass; full root/new-SHA CI pending.
 - Local root selection subsequently completes359.98seconds:923 pass,3 skip,13 fail solely
-  for missing required snapshot/renewal fixture environment. The two exact artifacts still
-  need provisioned checks; this run is not a full-suite PASS.
+  for missing required snapshot/renewal fixture environment. After exact pinned provision,
+  all13 pass7.97seconds; two Git-dependent checks pass0.31seconds in the real checkout.
+  This is split local evidence, not an exact-candidate CI PASS.
 - e7cca286 CI observed21:26UTC: Android48650904770 SUCCESS; native support48650904784,
   Linux48650904768 and phase048650904904 in progress. This is not the final candidate gate.
+- 50cf1c3a CI observed21:40UTC: Android48651937178 SUCCESS; Linux48651937189 and
+  phase048651937191 in progress. e7cca286 Linux was superseded/cancelled, not accepted.
 
 ## Actual roles and continuity
 
@@ -69,7 +75,7 @@ No broad journal scans, production experiments or working-consumer restarts duri
 - Leaf/CRL expiry **11December00:30:14UTC**; due approximately**10December23:00:14UTC**.
   Directories valid until00:30:47/50UTC; authority until16January2027 22:36:48UTC.
 - Bootstrap resumed20:30:47/49UTC. Actual AWG/TCP, paid-watch and server-load units active
-  together with bootstrap at bounded20:59:38/39 readback (five units per NL). This is service
+  together with bootstrap at bounded21:38:37/39 readback (five units per NL). This is service
   state, not fresh traffic. Renewal is real, not NOOP, but it still requires RU/OWNER.
 - The single20:00–21:00 bounded observer completed after strict verification at20:32:25.
   Private receipt `mesh-migration-20261210/renewal-watch-2000-verified.private.json`.

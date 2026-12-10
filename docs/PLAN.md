@@ -21,6 +21,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December21:42UTC — three-kernel native closure steps and reboot fences pass100.106s;
+do not repeat this unchanged component. NEXT joins actual host-local proof delivery to
+six-proof canonical capture/admission and normal API/scheduler composition. Full physical
+transfer and production autonomy remain gated. Keep OWNER and the single22:50 observer.
+
 10December21:29UTC — bounded independent-host observation clocks are corrected and209
 checks pass. Actual separate-kernel restricted closure RPC now passes preflight and fence/
 prepare; finish native retirement/reboot and then full canonical capture/admission/API/scheduler.

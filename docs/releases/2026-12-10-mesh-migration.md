@@ -1,5 +1,43 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Actual independent-kernel native closure steps (21:42UTC)
+
+`scripts/test_mesh_closure_kernel.py` uses three independent KVM kernels/disks, private
+point-to-point links without a public default route, actual machine/boot identities,
+strict SSH host/key pins and separate controller/participant signing identities. The
+fixture refuses execution outside the named private virtio channel and KVM/PID1 boundary.
+It copies a bounded source set, verifies every installed source hash, and checks disk
+headroom before creating guests. It does not access production data or network endpoints.
+
+New `isolated-physical-closure-5bd7829bcdc28f2b`, private
+`physical-successor-20261210/closure-kernel-g/result.json`: **PHYSICAL_NATIVE_CLOSURE_STEPS_PASS**,
+100.106seconds.15 actual typed preflights precede closure; held native local PID1 and
+authenticated PAM registrations finish through real AWG/Xray/paid components.15 typed
+RPC steps complete; loss of a returned retirement response is recovered by signed result
+readback, without executing the business action again. All three guests actually reboot;
+old systemd and native entrypoints refuse, registry and terminal receipts remain intact.
+Old-boot paid leases correctly fail closed in AWG and TCP. That is a required safety check,
+not resumed user service: new-owner admission/publication and canonical transfer are absent.
+
+Earlier failed attempts remain retained with original receipts and checksummed compressed
+disks. They exposed the private virtio-port enumeration, PAM-scope construction race,
+independent-clock handling, and inconsistent fixture-created paid decisions. Native paid
+conflict/boot checks remain unchanged. The controller now issues one identical fixture
+decision to both already accepted writers; receipts retain the exact delivered input.
+Historical UNKNOWN operations are neither replayed nor rewritten.
+
+This acceptance covers receiver/PAM closure steps only: HTTP/cohort/chat producers, all
+six closure proofs, independent complete capture, canonical admission and autonomous
+API/signer/scheduler composition remain mandatory. No production CLOSE, restart, deployment
+or OWNER removal occurred. Rollback is stopping disposable guests; all guests are stopped.
+Production five-unit readback per NL at21:38:37/39 is active/running, not fresh traffic.
+
+The CI-directory fix's local root run records923 passes/3 skips and13 missing-artifact
+failures; after provisioning the exact retained snapshot and current renewal package,
+those13 pass7.97seconds. Both Git-dependent context tests pass0.31seconds.50cf1c3a is
+remote-verified; Android48651937178 succeeds, Linux48651937189/phase048651937191 remain
+pending. Do not substitute these split checks for the final candidate's required CI.
+
 ## Independent host-clock observation correction (21:29UTC)
 
 The fresh three-KVM-kernel closure fixture reached real restricted RPC, then refused the
