@@ -470,6 +470,27 @@ no units installed. The drafts are not the complete writer-cohort activation man
 Public-TLS synthetic issuance qualification uses a separate root-private `/var/lib` fixture/runtime,
 not a production registry replica. Its transient TLS test wrapper is not a permanent public ingress.
 
+## Host-local domain closure observations — source qualification only
+
+Use a pinned `fc-mesh-domain-closure-observation-v1` handler configuration containing `role`,
+the common finite operation `plan`, a host-local `producer` root/plan pin and the exact local
+`proof` binding. The handler accepts only a null payload through an explicitly allowlisted
+non-mutating host-RPC observation. Local producer validators must attest real HTTP retirement
+or the complete native/legacy closure; a gate-only observation is insufficient.
+
+On the controller, each remote proof binding retains its ordinary proof predicates and a
+local delivered destination `path`, plus `rpc={peer:{path,sha256},observation}`. The peer file
+contains the existing strict SSH/identity/generation contract. Never include a remote PID,
+namespace or shared producer path. Preserve exact sealed bytes and compare a fresh signed
+observation with them. `finalize` may deliver absent proofs once; live readback may not create
+them. Partial/conflicting files remain evidence and refuse continuation.
+
+All six role proofs, existing expiry/source/effect predicates and five-second live freshness
+still apply. No old boot is accepted as current. This adapter does not authorize CLOSE or
+replace physical receiver/admission/reboot qualification. Its unit fixtures are not a full
+distributed acceptance; mutating successor integration and real separate-kernel composition
+remain required before any production change.
+
 ## Distributed RPC history — source-qualified, not production admission
 
 The outbound controller archives only exact signed completed request/response pairs. Active

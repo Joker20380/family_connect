@@ -471,12 +471,21 @@ def paid_watch(config, budget):
     return digest(cohort.canonical(dict(unit=actual, health=health)))
 
 
-def downstream(plan, config, budget):
+def downstream(plan, config, budget, *, read_only=False):
     bindings = config.get('downstream', {})
     require(set(bindings) == ({'RU', 'NL1', 'NL2', 'chat'} if config['role'] == 'cohort' else set()),
             'CLOSURE_DOWNSTREAM_REQUIRED')
     resolved = json.loads(json.dumps(bindings))
     for role, binding in resolved.items():
+        if 'rpc' in binding:
+            from scripts.mesh_closure_rpc import deliver, fetch
+            if read_only:
+                raw, unused = fetch(plan, role, binding, budget)
+                require(read(binding['path']) == raw, 'DOWNSTREAM_DELIVERED_PROOF_CHANGED')
+                binding['sha256'] = digest(raw)
+            else:
+                binding['sha256'], unused = deliver(plan, role, binding, budget)
+            continue
         if binding['sha256'] is None:
             producer = binding['producer']
             require(Path(binding['path']) == Path(producer['root'])/'proof.json', 'DOWNSTREAM_PRODUCER_PATH')
@@ -586,7 +595,12 @@ def finalize(root, plan_sha256, *, plan_path=None):
         for role, binding in candidate['proofs'].items():
             require(config['proofs'][role] == {'path': binding['path']} and binding['sha256'] is None,
                     'CAPTURE_ONLY_NULL_PROOF_HASH_SLOTS')
-            binding['sha256'] = digest(read(binding['path']))
+            if 'rpc' in binding:
+                from scripts.mesh_closure_rpc import deliver
+                binding['sha256'], unused = deliver(dict(candidate, participants=plan['participants']),
+                                                    role, binding, budget)
+            else:
+                binding['sha256'] = digest(read(binding['path']))
         actual = whole.proofs_read(candidate, budget)
         output = Path(config['output'])
         cohort.secure_directory(output.parent)
@@ -624,7 +638,7 @@ def observe(root, plan_sha256, *, plan_path=None, history=False):
         launch_census(plan, config, budget)
         effects = readbacks(config, budget)
         watch = paid_watch(config, budget)
-        peers = downstream(plan, config, budget)
+        peers = downstream(plan, config, budget, read_only=True)
         require(proof is not None and proof['result'] == 'CLOSED' and proof['activation_permitted'] is False and
                 proof['source_sha256'] == config['source_sha256'] and
                 proof['effective_bindings_sha256'] == config['effective_bindings_sha256'] and
@@ -791,9 +805,11 @@ def source_graph_preflight(plan, config, budget):
 def live_status(root, plan_sha256, *, plan_path=None):
     root = Path(root)
     plan, config, budget = config_read(root, plan_sha256, plan_path=plan_path, step='finalize')
-    require(set(config['live']) == {'http', 'cohort', 'RU', 'NL1', 'NL2', 'chat'} and
-            plan['participants']['OWNER']['machine_id'] == cohort.MACHINE.read_text().strip() and
-            plan['participants']['OWNER']['boot_id'] == cohort.BOOT.read_text().strip(),
+    controller = config.get('participant', 'OWNER')
+    require(controller in ('OWNER', 'RU', 'NL1') and
+            set(config['live']) == {'http', 'cohort', 'RU', 'NL1', 'NL2', 'chat'} and
+            plan['participants'][controller]['machine_id'] == cohort.MACHINE.read_text().strip() and
+            plan['participants'][controller]['boot_id'] == cohort.BOOT.read_text().strip(),
             'LIVE_PARTICIPANT_BINDINGS')
     template = config['template']
     candidate = whole.plan_read(Path(template['path']), template['sha256'])
@@ -807,6 +823,15 @@ def live_status(root, plan_sha256, *, plan_path=None):
     whole.proofs_read(candidate, budget)
     proofs = {}
     for role, binding in config['live'].items():
+        if 'rpc' in binding:
+            from scripts.mesh_closure_rpc import fetch
+            require(set(binding) == {'rpc'} and binding['rpc'] == candidate['proofs'][role].get('rpc'),
+                    'LIVE_RPC_CAPTURE_BINDING')
+            raw, current = fetch(dict(candidate, participants=plan['participants']),
+                                 role, candidate['proofs'][role], budget)
+            require(json.loads(raw) == originals[role], 'LIVE_FENCE_DIFFERS_FROM_CAPTURE_PROOF')
+            proofs[role] = current
+            continue
         with entered(binding.get('namespace'), budget):
             if role == 'http':
                 current = http_observe(plan, binding)

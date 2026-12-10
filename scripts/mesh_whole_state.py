@@ -116,11 +116,15 @@ def plan_read(path, pin, *, history=False):
     return plan
 
 
-def proofs_read(plan, budget, directory=None, *, history=False):
+def proofs_read(plan, budget, directory=None, *, history=False, delivered=None):
+    require(delivered is None or directory is None and type(delivered) is dict and
+            set(delivered) == set(plan['proofs']), 'DELIVERED_PROOF_SET')
     result = {}
     for role, binding in plan['proofs'].items():
         budget.remaining()
-        raw = read(Path(directory) / (role + '.json') if directory is not None else binding['path'])
+        raw = (read(Path(directory) / (role + '.json') if directory is not None else binding['path'])
+               if delivered is None else delivered[role])
+        require(type(raw) is bytes and len(raw) <= 2 * 1024 * 1024, 'DELIVERED_PROOF_BYTES')
         require(digest(raw) == binding['sha256'], 'PROOF_BYTES_CHANGED')
         proof = json.loads(raw)
         require(proof['operation'] == plan['operation'] and proof['manifest_sha256'] == plan['manifest_sha256']

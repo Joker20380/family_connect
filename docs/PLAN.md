@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December18:09UTC — host-local domain closure/readback is connected to RPC proof delivery,
+capture finalization and all six admission fences;29 domain/71 admission checks pass. The
+normal closure validators are reused, not replaced with synthetic CLOSED. Full domain RPC on
+independent kernels is still required. ONE NEXT: remove shared-host assumptions from mutating
+successor receiver/admission and reboot recovery, then qualify the complete distributed path.
+Do not CLOSE production. A single20:00–21:00 read-only observer is armed; no future PASS claimed.
+
 10December18:03UTC — phase0's actual06fb failure is the stale inline-receipt source assertion,
 not the earlier native handoff case. The regression now executes the six-suite validator and
 proves that any skipped native case fails;16 targeted checks pass. Await its changed-candidate

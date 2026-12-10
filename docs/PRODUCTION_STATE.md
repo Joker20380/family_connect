@@ -6,8 +6,9 @@ Historical checkpoints remain in the dated reports; they are not current product
 ## Source and installed state
 
 - Worktree: LinuxData `dad9`; branch `feature/device-technical-metadata-20261115`.
-- Last remote-verified source: `4af874f71c3be185bb63d6d1fb179a48465ce283` (outbound history).
-  The adjacent native-observation change is source-qualified, not deployed; consult Git HEAD
+- Last remote-verified source: `ba111c1b3f4dfa7fc9c9d1f65820e02c4337e89f` (CI regression).
+  Outbound history4af874f7 and native observation11e2b440 are also pushed and verified.
+  The adjacent domain-observation adapter is source-qualified, not deployed; consult Git HEAD
   for its containing commit. Source push is not a production deployment or release.
 - Installed renewal source verified on all participants:
   `e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc`.
@@ -51,7 +52,10 @@ Do not scan broad production journals or restart working consumers during develo
 - Both actual bootstrap gateways active after resume17:45:40/42UTC. Their AWG/TCP,
   paid-watch and server-load units are active; no development restart was performed.
 - This is genuine renewal, not NOOP, but still requires RU/OWNER. The finite17:15–18:15
-  observer completed after verification; do not duplicate it or replay this operation.
+  observer completed after verification. A NEW single-instance observer is armed20:00–21:00UTC,
+  with this operation as baseline and120s read-only polling; no future result is claimed.
+  Private script/result prefix `watch-renewal-2000.py` / `renewal-watch-2000`; do not duplicate
+  the observer or replay a renewal operation. It dispatches no production changes.
 - Protected product-row migration verification is not claimed by the credential verifier.
   Private evidence: LinuxData `mesh-migration-20261210/renewal-watch-1730-verified.private.json`.
 
@@ -93,14 +97,21 @@ soaks each process100,801 signed synthetic requests, not native business or seve
 days. Active history remains bounded; automatic unresolved-effect reconciliation and full
 physical authority reboot are NOT accepted.
 
+Host-local full closure observers now use existing HTTP/receiver/PAM/PID1/cohort validators
+and signed RPC delivery.29 adapter checks and71 admission regressions pass, including all-six
+proof retention and refusing missing/stale/substituted participants. These include synthetic
+unit contract fixtures: full actual domain composition on separate kernels is still NOT_RUN.
+The readback path no longer needs foreign namespaces/files; mutating successor receiver,
+exclusive admission, activation and post-boot requalification still require physical integration.
+
 06fb4cfc native qualification48602585266 and Android wire succeed; phase0 fails one stale
 inline-validator assertion and Linux is cancelled. Actual ordinary/failover logs confirm the
 same cause. The behavioral replacement passes16 targeted tests, retaining zero-skip refusal.
 The earlier native handoff cause remains unproven despite subsequent PASS.11e2b440 Android
 succeeds; its other workflows remain pending. New code requires its own complete CI.
 
-**One next step:** integrate actual host-local domain closure/capture/exclusive admission
-and activation over the qualified distributed RPC, then run complete physical-host composition.
+**One next step:** integrate mutating successor receiver/exclusive admission, activation and
+post-boot requalification over the distributed RPC, then run complete physical-host composition.
 Before production CLOSE: fresh inventory/backup/restore/capture, compatible normal NL1 API,
 client continuity, final CI and all existing admission gates. After first NL1 write, RU must
 remain fenced and recovery must be forward from current NL1 state.

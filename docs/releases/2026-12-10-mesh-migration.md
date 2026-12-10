@@ -1,5 +1,44 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Distributed closure proof delivery (18:09UTC)
+
+`mesh_closure_rpc.py` now invokes actual local `mesh_closure_proof.observe` or HTTP retirement
+readback under a pinned, non-mutating RPC observation profile. It validates local machine/boot,
+role, producer plan, operation/manifest/deadline and exact sealed proof bytes. The controller
+verifies authenticated peer identity/current boot, freshness within five seconds and unchanged
+sealed fields. Every existing whole-state HTTP/PAM/PID1/receiver/cohort proof assertion remains
+in use; the new delivered-bytes input does not replace these predicates.
+
+Downstream cohort joins, capture-plan finalization and all-six-role admission live readback
+can now use independently delivered RPC bytes, not foreign `/proc`, `setns` or shared paths.
+A pinned finalizer can run on NL1 with its actual local machine/boot rather than hardcoding
+OWNER. Original sealed observations and UNKNOWN inventories are retained. Conflict/partial
+delivery is never overwritten; a read-only observation never creates a missing delivered
+proof. A missing participant refuses capture completion. New-boot proofs must be qualified
+against a fresh valid plan; no boot check is skipped.
+
+29 domain tests pass1.61s, including local native gate drain, unchanged original files,
+stale observations, wrong role/machine/boot, pending native effects, expired plans,
+delivery conflict, all-six-role joining, remote unavailability and no read-side materialization.
+The root-owned immutable candidate capsule passes97 domain/admission checks22.40s (26 domain
+at that point plus71 admission); the final three new reader tests pass in the29-test run.
+Whole-state/closure tests also pass in the retained broader run. Test-context routing checks
+pass4/0.07s;31 context cases are verified across host30 and dependency-equipped container1,
+not represented as a single full-suite run.
+
+Retained harness failures: initial nonroot skip, unsafe default tmpfs permissions, missing
+canonical newline decoding (fixed in the adapter), a too-small256MiB test tmpfs, host-owned
+source mounts rejected by admission, missing container Git and missing host RNS. The actual
+root-owned source capsule removes neither runtime ownership checks nor security assertions.
+Synthetic unit contract fixtures are labelled as such; they are NOT accepted actual legacy
+closure or a full independent-kernel domain transfer. Existing transport/native-gate KVM
+evidence is not promoted to that stronger claim. Private evidence: LinuxData
+`domain-rpc-20261210`, `candidate.tar.sha256`, `root-g.log`, `unit-i.log` and prior failures.
+
+No production installation, CLOSE, restart or rollback. The previous credential observer
+has completed; one new bounded read-only observer is armed20:00–21:00UTC, baseline17:44
+operation,120s polling and a single-instance lock. Next actual renewal remains pending.
+
 ## Phase0 source-shape regression (18:03UTC)
 
 Actual06fb4cfc run48602585418 fails in standard context solely at

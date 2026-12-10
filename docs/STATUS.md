@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+10December18:09UTC — actual host-local closure observers now feed signed RPC proof delivery,
+whole-state finalization and six-role live-fence readback. The remote path never enters another
+host's namespace or reads its PID/files; local producer validators and every existing proof
+assertion remain mandatory.29 domain tests and71 admission regressions pass; the distinct
+two-kernel test of this complete domain composition is still NOT_RUN. These adapter tests
+include synthetic contract fixtures and do not manufacture production CLOSED evidence.
+No production changes. One NEW bounded read-only observer is armed20:00–21:00UTC for the
+next due window, after the previous observer exited. Latest real renewal remains17:44.
+NEXT: distributed mutating receiver/admission and boot recovery, then full physical composition.
+
 10December18:03UTC —06fb4cfc phase0 failure is localized to one stale source-shape assertion:
 the test still searches the workflow for the removed inline skipped-case loop. Both ordinary
 and failover-build logs identify the same test. Replace that assumption with an actual call

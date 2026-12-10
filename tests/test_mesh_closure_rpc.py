@@ -1,0 +1,255 @@
+import base64
+import copy
+import json
+import os
+from pathlib import Path
+import time
+
+import pytest
+
+from control import mesh_host_rpc as rpc
+from control.capture_gate import GateError
+from scripts import mesh_closure_rpc as domain
+from scripts import mesh_closure_proof as closure
+from scripts import mesh_cohort_retirement as cohort
+from scripts import mesh_whole_state as whole
+from test_mesh_closure_proof import chat_producer, machine, mailbox, operation, synthetic_finalizer, write
+from test_mesh_whole_state import prepared
+
+pytestmark = pytest.mark.skipif(os.geteuid() != 0, reason='host-local domain closure proof fixture')
+
+
+@pytest.fixture
+def observer(chat_producer, monkeypatch):
+    root, child, gate, config, plan, pin = chat_producer
+    closure.prepare(root, pin)
+    write(child/'sessions-quiescent.json', dict(result='SESSIONS_QUIESCENT'))
+    proof = closure.attest(root, pin)
+    binding = dict(path=str(root/'proof.json'), sha256=rpc.digest((root/'proof.json').read_bytes()),
+        source_sha256=config['source_sha256'], schema=proof['schema'], fence_id=config['fence_id'],
+        effective_bindings_sha256=config['effective_bindings_sha256'])
+    value = dict(schema=domain.SCHEMA, role='chat', plan=plan,
+                 producer=dict(root=str(root), plan_sha256=pin), proof=binding)
+    monkeypatch.setattr(rpc, 'MACHINE', cohort.MACHINE)
+    return value, gate
+
+
+def test_observer_uses_actual_domain_gate_and_preserves_every_original_file(observer):
+    config, gate = observer
+    root = Path(config['producer']['root'])
+    before = {path.name: path.read_bytes() for path in root.iterdir()}
+    answer = domain.observe(config, None)
+    assert answer['result'] == 'LIVE_CLOSURE_OBSERVED' and answer['role'] == 'chat'
+    assert base64.b64decode(answer['sealed']) == before['proof.json']
+    assert answer['current']['observed_at'] >= json.loads(before['proof.json'])['observed_at']
+    assert {path.name: path.read_bytes() for path in root.iterdir()} == before
+    assert (gate.directory/'receiver-closed.json').is_file()
+
+
+@pytest.mark.parametrize('bad', ['boot', 'machine', 'role', 'payload', 'pending', 'proof', 'expired', 'producer'])
+def test_local_domain_readback_refuses_incomplete_or_changed_fences(observer, bad):
+    original, gate = observer
+    config = copy.deepcopy(original)
+    payload = None
+    if bad == 'boot': config['plan']['participants']['NL1']['boot_id'] = 'f'*36
+    elif bad == 'machine': config['plan']['participants']['NL1']['machine_id'] = 'b'*32
+    elif bad == 'role': config['role'] = 'NL1'
+    elif bad == 'payload': payload = {'close': True}
+    elif bad == 'pending': write(gate.directory/'pending'/('a'*32), b'uncertain-effect')
+    elif bad == 'proof': config['proof']['sha256'] = 'a'*64
+    elif bad == 'expired': config['plan']['expires_at'] = 1
+    elif bad == 'producer': config['producer']['plan_sha256'] = 'a'*64
+    with pytest.raises((ValueError, GateError)):
+        domain.observe(config, payload)
+    if bad == 'pending': assert (gate.directory/'pending'/('a'*32)).read_bytes() == b'uncertain-effect'
+
+
+@pytest.fixture
+def route(observer, monkeypatch, tmp_path):
+    config, gate = observer
+    proof = dict(config['proof'], path=str(tmp_path/'delivered.json'), sha256=None,
+                 rpc=dict(peer=dict(path='/not-a-remote-filesystem', sha256='d'*64), observation='chat-closure'))
+    calls = []
+
+    class Peer:
+        def __init__(self, value):
+            self.config = value
+
+        def call(self, action, payload, boot):
+            calls.append((action, payload, boot))
+            answer = domain.observe(config, None)
+            return dict(body=dict(result=answer, identity=dict(machine_id=answer['machine_id'],
+                boot_id=answer['boot_id'], role='NL1')))
+
+    monkeypatch.setattr(domain, 'load', lambda *args: dict(target=config['plan']['participants']['NL1']['machine_id'], role='NL1'))
+    monkeypatch.setattr(domain, 'Peer', Peer)
+    return config, proof, calls
+
+
+def test_remote_delivery_uses_fresh_business_observation_not_remote_proc_or_shared_files(route):
+    config, binding, calls = route
+    checksum, current = domain.deliver(config['plan'], 'chat', binding, whole.Budget(config['plan']['expires_at']))
+    assert checksum == config['proof']['sha256']
+    assert Path(binding['path']).read_bytes() == Path(config['proof']['path']).read_bytes()
+    assert current['result'] == 'CLOSED'
+    assert calls == [('observe', {'name': 'chat-closure', 'value': None}, config['plan']['participants']['NL1']['boot_id'])]
+    domain.deliver(config['plan'], 'chat', binding, whole.Budget(config['plan']['expires_at']))
+    assert len(calls) == 2
+
+
+@pytest.mark.parametrize('bad', ['boot', 'machine', 'role', 'stale', 'effect', 'sealed', 'source', 'manifest', 'time_budget'])
+def test_remote_closure_refuses_stale_or_substituted_evidence(route, monkeypatch, bad):
+    config, binding, calls = route
+    original = domain.Peer.call
+
+    def altered(peer, action, payload, boot):
+        answer = original(peer, action, payload, boot)
+        result = answer['body']['result']
+        if bad == 'boot': result['boot_id'] = 'f'*36
+        elif bad == 'machine': result['machine_id'] = 'f'*32
+        elif bad == 'role': result['role'] = 'RU'
+        elif bad == 'stale': result['current']['observed_at'] -= 6
+        elif bad == 'effect': result['current']['fence_id'] = 'substituted-fence'
+        elif bad == 'sealed': result['sealed'] = base64.b64encode(b'{}\n').decode()
+        elif bad in ('source', 'manifest'):
+            field = 'source_sha256' if bad == 'source' else 'manifest_sha256'
+            result['current'][field] = 'f'*64
+            saved = dict(result['current'], observed_at=time.time()-1)
+            result['sealed'] = base64.b64encode(rpc.canonical(saved)+b'\n').decode()
+        elif bad == 'time_budget': time.sleep(.02)
+        return answer
+
+    monkeypatch.setattr(domain.Peer, 'call', altered)
+    budget = whole.Budget(time.time()+.01 if bad == 'time_budget' else config['plan']['expires_at'])
+    with pytest.raises((ValueError, KeyError)):
+        domain.deliver(config['plan'], 'chat', binding, budget)
+    assert not Path(binding['path']).exists()
+
+
+def test_lost_delivery_or_conflicting_existing_file_is_not_overwritten(route):
+    config, binding, calls = route
+    write(Path(binding['path']), b'partial-write-preserved')
+    with pytest.raises(ValueError, match='DELIVERY_CONFLICT'):
+        domain.deliver(config['plan'], 'chat', binding, whole.Budget(config['plan']['expires_at']))
+    assert Path(binding['path']).read_bytes() == b'partial-write-preserved'
+
+
+@pytest.mark.parametrize('foreign', ['producer', 'namespace'])
+def test_remote_binding_cannot_fall_back_to_foreign_process_or_namespace(route, foreign):
+    config, binding, calls = route
+    binding[foreign] = {'pid': 123}
+    with pytest.raises(ValueError, match='NO_FOREIGN_RUNTIME'):
+        domain.fetch(config['plan'], 'chat', binding, whole.Budget(config['plan']['expires_at']))
+    assert calls == []
+
+
+def test_whole_state_accepts_delivered_bytes_with_unchanged_full_validation(prepared):
+    plan, path, output = prepared
+    delivered = {role: Path(binding['path']).read_bytes() for role, binding in plan['proofs'].items()}
+    budget = whole.Budget(plan['expires_at'])
+    assert whole.proofs_read(plan, budget, delivered=delivered) == whole.proofs_read(plan, budget)
+    with pytest.raises(ValueError, match='DELIVERED_PROOF_SET'):
+        whole.proofs_read(plan, budget, delivered={})
+    delivered['chat'] += b' '
+    with pytest.raises(ValueError, match='PROOF_BYTES_CHANGED'):
+        whole.proofs_read(plan, budget, delivered=delivered)
+
+
+@pytest.fixture
+def distributed_finalizer(synthetic_finalizer, monkeypatch):
+    root, pin, config, plan, capture = synthetic_finalizer
+    original = {role: Path(binding['path']).read_bytes() for role, binding in capture['proofs'].items()}
+    calls = []
+    for role, binding in capture['proofs'].items():
+        binding['rpc'] = dict(peer=dict(path='/local/peer-'+role+'.json', sha256='d'*64),
+                              observation='closure-'+role.lower())
+        Path(binding['path']).unlink()
+    config['template']['sha256'] = write(Path(config['template']['path']), capture)
+    config['participant'] = 'NL1'
+    config['live'] = {role: dict(rpc=binding['rpc']) for role, binding in capture['proofs'].items()}
+    plan['participants']['OWNER']['machine_id'] = 'b'*32
+    pin = write(root/'plan.json', plan)
+
+    def fetch(plan, role, binding, budget):
+        assert plan['participants']['NL1']['machine_id'] == cohort.MACHINE.read_text().strip()
+        assert plan['retirement_sha256'] == capture['retirement_sha256']
+        assert binding['rpc'] == capture['proofs'][role]['rpc']
+        calls.append(role)
+        return original[role], dict(json.loads(original[role]), observed_at=time.time())
+
+    monkeypatch.setattr(domain, 'fetch', fetch)
+    monkeypatch.setattr(closure, 'entered', lambda *args: pytest.fail('foreign namespace access'))
+    return root, pin, config, plan, capture, original, calls
+
+
+def test_full_six_role_delivery_and_live_fences_run_on_nl1_without_owner_namespace(distributed_finalizer):
+    root, pin, config, plan, capture, original, calls = distributed_finalizer
+    result = closure.finalize(root, pin)
+    assert result['result'] == 'CAPTURE_PLAN_FINALIZED'
+    assert set(calls) == set(original) and len(calls) == 6
+    calls.clear()
+    current = closure.live_status(root, pin)
+    assert current['result'] == 'LIVE_FENCES_OBSERVED'
+    assert set(current['proofs']) == set(original) and len(calls) == 6
+    for role, binding in capture['proofs'].items():
+        assert Path(binding['path']).read_bytes() == original[role]
+
+
+def test_remote_live_fence_binding_cannot_change_after_capture(distributed_finalizer):
+    root, pin, config, plan, capture, original, calls = distributed_finalizer
+    closure.finalize(root, pin)
+    config['live']['NL2'] = dict(rpc=dict(peer=dict(path='/another-peer', sha256='e'*64), observation='closure-nl2'))
+    pin = write(root/'plan.json', plan)
+    with pytest.raises(ValueError, match='LIVE_RPC_CAPTURE_BINDING'):
+        closure.live_status(root, pin)
+
+
+def test_remote_closure_failure_never_finishes_capture(distributed_finalizer, monkeypatch):
+    root, pin, config, plan, capture, original, calls = distributed_finalizer
+    previous = domain.fetch
+
+    def refused(plan, role, binding, budget):
+        if role == 'NL2': raise ConnectionError('participant unavailable')
+        return previous(plan, role, binding, budget)
+
+    monkeypatch.setattr(domain, 'fetch', refused)
+    with pytest.raises(ConnectionError):
+        closure.finalize(root, pin)
+    assert not (root/'finalized.json').exists()
+
+
+@pytest.mark.parametrize('missing', [False, True])
+def test_read_only_downstream_never_creates_a_missing_delivered_proof(prepared, monkeypatch, missing):
+    plan, path, output = prepared
+    bindings = {role: dict(plan['proofs'][role], rpc=dict(peer={}, observation='closure'))
+                for role in ('RU', 'NL1', 'NL2', 'chat')}
+    original = {role: Path(binding['path']).read_bytes() for role, binding in bindings.items()}
+    monkeypatch.setattr(domain, 'fetch', lambda plan, role, binding, budget:
+                        (original[role], dict(json.loads(original[role]), observed_at=time.time())))
+    config = dict(role='cohort', downstream=bindings)
+    if missing:
+        Path(bindings['NL2']['path']).unlink()
+        with pytest.raises(FileNotFoundError):
+            closure.downstream(plan, config, whole.Budget(plan['expires_at']), read_only=True)
+        assert not Path(bindings['NL2']['path']).exists()
+    else:
+        observed = closure.downstream(plan, config, whole.Budget(plan['expires_at']), read_only=True)
+        assert observed == {role: rpc.digest(raw) for role, raw in original.items()}
+        assert all(Path(bindings[role]['path']).read_bytes() == raw for role, raw in original.items())
+
+
+def test_http_observation_delegates_to_actual_local_retirement_validator(prepared, monkeypatch):
+    plan, path, output = prepared
+    monkeypatch.setattr(rpc, 'MACHINE', cohort.MACHINE)
+    plan['participants'] = {'RU': dict(machine_id=rpc.MACHINE.read_text().strip(), boot_id=rpc.BOOT.read_text().strip())}
+    config = dict(schema=domain.SCHEMA, role='http', plan=plan, proof=plan['proofs']['http'],
+                  producer=dict(root='/pinned/local/http-retirement', plan_sha256='e'*64))
+    calls = []
+
+    def attest(intent, binding):
+        calls.append((intent, binding))
+        return dict(json.loads(Path(config['proof']['path']).read_bytes()), observed_at=time.time())
+
+    monkeypatch.setattr(closure, 'http_observe', attest)
+    assert domain.observe(config, None)['current']['result'] == 'LOCAL_RETIRED'
+    assert calls == [(plan, config['producer'])]
