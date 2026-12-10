@@ -50,7 +50,7 @@ RESULTS = {'cohort': 'COHORT_QUIESCENT', 'sender': 'SENDER_UNITS_QUIESCENT',
            'ssh': 'SESSIONS_QUIESCENT', 'mailbox': 'SESSIONS_QUIESCENT'}
 ALLOWED_STEPS = {'cohort': {'prepare', 'fence', 'settle'}, 'sender': {'fence', 'settle'},
                  'static': {'close'}, 'receiver': {'prepare', 'fence', 'retire'}, 'ssh': {'prepare', 'retire'},
-                 'mailbox': {'prepare', 'fence', 'retire'}, 'proof': {'prepare', 'attest'}, 'http': {'retire'}}
+                 'mailbox': {'prepare', 'fence', 'retire'}, 'proof': {'prepare', 'attest'}, 'http': {'retire', 'attest'}}
 
 
 def participant(role):
@@ -896,7 +896,18 @@ def execute_step(plan, config, item, budget):
         raw = read(child_path)
         require(digest(raw) == item['plan_sha256'], 'CLOSURE_SEQUENCE_PLAN_PIN')
         child = json.loads(raw)
-        if item['kind'] == 'http':
+        if item['kind'] == 'http' and item['action'] == 'attest':
+            result = http_observe(plan, config['live']['http'])
+            target = child_root/'proof.json'
+            if target.exists():
+                sealed = cohort.parsed(target)
+                require(dict(result, observed_at=sealed['observed_at']) == sealed,
+                        'HTTP_SEALED_PROOF_CHANGED')
+                result = sealed
+            else:
+                budget.remaining()
+                save(target, result)
+        elif item['kind'] == 'http':
             require(item['action'] == 'retire' and child['activation_permitted'] is False, 'HTTP_SEQUENCE_SCOPE')
             terminal = child_root/'local-retired.json'
             static_binding = config['live']['http'].get('static_close')

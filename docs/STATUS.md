@@ -1,5 +1,13 @@
 # Текущее состояние / Current state
 
+10December22:06UTC — actual three-host closure proof delivery PASS119.675s:21 preflights,
+PID1 job witnesses, accepted local/PAM native writes drained, paid-watch preserved, three
+sealed CLOSED proofs delivered through authenticated restricted RPC, response-loss readback
+without another business call, and three real reboots preserving old-writer fences. This
+is NOT the complete six-proof transfer. HTTP proof sealing/observation is now source-qualified
+with187 checks; its physical composition is next together with cohort/chat and capture/admission.
+23237694 is pushed/remote-verified. Production/OWNER remain unchanged;22:50 observer is armed.
+
 10December22:01UTC — two executable boundary defects are corrected: NL1/NL2 proof endpoint
 names now conform to the existing restricted RPC alphabet; root CI uses a verified executable,
 root-owned private base rather than assuming /run allows execution.177 targeted checks pass

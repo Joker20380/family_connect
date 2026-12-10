@@ -16,6 +16,7 @@ import mesh_transfer_retirement as retirement
 from control import mesh_host_rpc as rpc
 from scripts import mesh_closure_host as host
 from scripts import mesh_closure_proof as closure
+from scripts import mesh_closure_rpc as domain
 from scripts import mesh_closure_step_rpc as remote
 from scripts import mesh_receiver_retirement as receiver
 from scripts import mesh_ssh_retirement as ssh
@@ -59,6 +60,12 @@ def setup(controller):
     guard()
     ROOT.mkdir(mode=0o700)
     native.native_setup()
+    watch = Path('/etc/systemd/system/family-connect-paid-watch.service')
+    native.store(watch, ('[Unit]\nAfter=family-connect-friends-awg.service family-connect-friends-tcp.service\n'
+        '[Service]\nType=exec\nExecStart='+PYTHON+' '+str(native.CANONICAL/'awg-gateway.py')+' paid-watch\n'
+        'Restart=no\nMemoryMax=128M\nTasksMax=48\n[Install]\nWantedBy=multi-user.target\n').encode(), 0o644)
+    native.command(['systemctl', 'daemon-reload'])
+    native.command(['systemctl', 'enable', '--now', watch.name])
     anchor = ssh.clock_sample(closure.http.Budget(time.time()+30))
     document(ROOT/'clock.json', anchor)
     Path('/var/log/journal').mkdir(exist_ok=True)
@@ -136,6 +143,65 @@ def sessions():
         time.sleep(.1)
 
 
+def proof_plan(common, components, entry):
+    budget = closure.http.Budget(common['expires_at'])
+    units = ['family-connect-friends-'+name+'.service' for name in ('awg', 'tcp')]
+    directory = ROOT/'jobs'
+    service = Path('/etc/systemd/system/fc-closure-jobs.service')
+    arguments = [PYTHON, '-B', '-m', 'scripts.mesh_receiver_jobs', '--root', str(directory),
+        '--operation', common['operation'], '--manifest-sha256', common['manifest_sha256'],
+        '--expires-at', str(common['expires_at'])]
+    for unit in units:
+        arguments += ['--unit', unit]
+    native.store(service, ('[Service]\nType=exec\nExecStart='+' '.join(arguments)+'\nWorkingDirectory='+str(SOURCE)+
+        '\nRestart=no\nNoNewPrivileges=yes\nProtectControlGroups=yes\n').encode(), 0o644)
+    native.command(['systemctl', 'daemon-reload'])
+    native.command(['systemctl', 'start', service.name])
+    retirement.wait(lambda: (directory/'ready.json').is_file())
+    ready = json.loads((directory/'ready.json').read_bytes())
+    witness = dict(root=str(directory), units=units, process=receiver.process_read(ready['pid']),
+        runtime=[retirement.file_pin(Path(path)) for path in (PYTHON, closure.job_witness.__file__, service)],
+        required_successful_units=[units[1]])
+    retained = json.loads(Path(entry['path']).read_bytes())
+    runtime = [Path(PYTHON), native.CANONICAL/'awg-gateway.py', Path(retained['native']['path']),
+        native.CANONICAL/'paid-transport.pyz', native.CANONICAL/'transport-enforcement.json']
+    public = base64.b64encode(bytes(range(1, 33))).decode()
+    email = '1'*32+'@family.test'
+    expected = dict(awg={public: '10.254.90.2/32'}, xray={email: dict(email=email,
+        account=dict(id='11111111-1111-4111-8111-111111111111', flow='xtls-rprx-vision',
+                     _TypedMessage_='xray.proxy.vless.Account'))})
+    readbacks = {}
+    for name, unit in zip(('awg', 'xray'), units):
+        properties = receiver.unit_read(unit, budget)
+        executable = native.CANONICAL/'awg' if name == 'awg' else native.CANONICAL.parent/'friends-tcp/xray'
+        readbacks[name] = dict(unit=unit, properties=properties,
+            process=receiver.process_read(int(properties['MainPID'])), executable=retirement.file_pin(executable),
+            expected_sha256=rpc.digest(rpc.canonical(expected[name])), witnessed_restart=dict(
+                profile=closure.engine_profile(unit, budget),
+                files=[retirement.file_pin(path) for path in [*runtime, Path(properties['FragmentPath'])]]))
+        if name == 'awg': readbacks[name]['interface'] = 'fcopen31'
+    watch_unit = 'family-connect-paid-watch.service'
+    properties = receiver.unit_read(watch_unit, budget)
+    health = dict(line.split('=', 1) for line in closure.http.command('systemctl', 'show', watch_unit,
+        '-p', 'Result,ExecMainStatus,NRestarts', budget=budget).splitlines())
+    paid = dict(unit=watch_unit, properties=properties, process=receiver.process_read(int(properties['MainPID'])),
+        health=health, runtime=[retirement.file_pin(path) for path in [*runtime, Path(properties['FragmentPath'])]])
+    configuration = dict(role=ROLE, fence_id=common['operation']+':'+ROLE, components=list(components.values()),
+        gates=[retirement.gate_binding(entry, common['operation'], common['manifest_sha256'])],
+        witness=witness, readbacks=readbacks, paid_watch=paid, source_sha256=host.pin(closure.__file__)['sha256'])
+    configuration['effective_bindings_sha256'] = rpc.digest(rpc.canonical(configuration))
+    value = dict(common, schema=closure.cohort.SCHEMA, source_sha256=configuration['source_sha256'],
+        steps=dict(closure=configuration))
+    location = ROOT/'proof'
+    location.mkdir(mode=0o700)
+    binding = document(location/'plan.json', value)
+    producer = dict(root=str(location), plan_sha256=binding['sha256'])
+    sealed = dict(path=str(location/'proof.json'), sha256=None, source_sha256=configuration['source_sha256'],
+        schema='fc-mesh-retirement-closure-v1', fence_id=configuration['fence_id'],
+        effective_bindings_sha256=configuration['effective_bindings_sha256'])
+    return producer, sealed
+
+
 def plan(common):
     guard()
     held = sessions()
@@ -161,9 +227,13 @@ def plan(common):
     for kind, value in [('receiver', local), ('ssh', authenticated)]:
         binding = document(ROOT/(kind+'-plan.json'), value)
         components[kind] = dict(kind=kind, root=str(ROOT/kind), plan_path=binding['path'], plan_sha256=binding['sha256'])
-    sequence = [dict(components[kind], action=action) for kind, action in
+    producer, proof_binding = proof_plan(common, components, entry)
+    sequence = [dict(kind='proof', action='prepare', **producer)]
+    sequence += [dict(components[kind], action=action) for kind, action in
         [('receiver', 'fence'), ('receiver', 'prepare'), ('ssh', 'prepare'), ('receiver', 'retire'), ('ssh', 'retire')]]
-    context = dict(participant=ROLE, source_sha256=host.pin(closure.__file__)['sha256'], live={}, sequence=sequence)
+    sequence.append(dict(kind='proof', action='attest', **producer))
+    context = dict(participant=ROLE, source_sha256=host.pin(closure.__file__)['sha256'],
+        live={ROLE: producer}, sequence=sequence)
     local_plan = dict(common, schema=closure.cohort.SCHEMA, source_sha256=context['source_sha256'], steps=dict(finalize=context))
     plan_binding = document(ROOT/'plan.json', local_plan)
     state = ROOT/'steps'
@@ -186,12 +256,14 @@ def plan(common):
     native.store(ROOT/'rpc-entry.py', wrapper(Path(rpc_binding['path']), rpc_binding['sha256']))
     (ROOT/'rpc-keys').write_text('restrict,command="'+str(Path(sys.executable).resolve())+' -I -B '+str(ROOT/'rpc-entry.py')+'" '+controller['ssh']+'\n')
     return dict(identity=identity, config_sha256=rpc_binding['sha256'], sequence=sequence,
-        held_pam=held, held_local=group['processes'], plan=local_plan)
+        held_pam=held, held_local=group['processes'], plan=local_plan, proof=proof_binding)
 
 
 def connect(hosts):
     assert ROLE == 'NL1'
+    (ROOT/'delivered-proofs').mkdir(mode=0o700)
     selected = []
+    proofs = {}
     for role, value in hosts.items():
         journal = ROOT/('outbound-'+role)
         journal.mkdir(mode=0o700)
@@ -201,27 +273,43 @@ def connect(hosts):
             ssh=dict(host=native.ADDRESSES[role], port=22, key=host.pin(native.ROOT/'ssh-key'),
                 known_hosts=host.pin(ROOT/('hosts-'+role)), executable=host.pin('/usr/bin/ssh')))
         binding = native.store(ROOT/('peer-'+role+'.json'), peer)
+        proofs[role] = dict(value['proof'], path=str(ROOT/'delivered-proofs'/(role+'.json')),
+            rpc=dict(peer=binding, observation=host.proof_name(role)))
         for item in value['sequence']:
             selected.append(dict(kind=item['kind'], action=item['action'], role=role,
                 step_sha256=rpc.digest(rpc.canonical(item)), rpc=dict(peer=binding, preflight='closure-step-check', execute='closure-step')))
     common = hosts['RU']['plan']
     document(ROOT/'controller-plan.json', common)
     document(ROOT/'sequence.json', selected)
+    document(ROOT/'proof-bindings.json', proofs)
     for item in selected:
         remote.preflight(common, item, closure.http.Budget(common['expires_at']))
     return dict(preflight=len(selected))
 
 
 def execute(phase):
-    assert ROLE == 'NL1' and phase in ('fence', 'retire')
+    assert ROLE == 'NL1' and phase in ('witness', 'fence', 'retire', 'attest')
     common = read('controller-plan.json')
     answers = []
     for index, item in enumerate(read('sequence.json')):
-        if (item['action'] == 'retire') != (phase == 'retire'):
+        stage = ('witness' if item['action'] == 'prepare' else 'attest') if item['kind'] == 'proof' else (
+            'retire' if item['action'] == 'retire' else 'fence')
+        if stage != phase:
             continue
         prefix = ROOT/('remote-'+str(index))
         answers.append(remote.execute(common, item, prefix, closure.http.Budget(common['expires_at'])))
     return dict(result='ACTUAL_TYPED_CLOSURE_STEPS', answers=answers)
+
+
+def deliver_proofs():
+    assert ROLE == 'NL1'
+    common = read('controller-plan.json')
+    results = {}
+    for role, binding in read('proof-bindings.json').items():
+        checksum, current = domain.deliver(common, role, binding, closure.http.Budget(common['expires_at']))
+        assert current['result'] == 'CLOSED' and current['paid_watch_preserved'] is True
+        results[role] = dict(sha256=checksum, result=current['result'], witness_sha256=current['witness_sha256'])
+    return dict(result='ACTUAL_PHYSICAL_DOMAIN_PROOFS_DELIVERED', proofs=results)
 
 
 def payload():
@@ -305,6 +393,7 @@ def handle(request):
     if action == 'release': return release(request['payload'])
     if action == 'inspect': return inspect()
     if action == 'lose-response': return lose_response()
+    if action == 'deliver-proofs': return deliver_proofs()
     raise ValueError('PRIVATE_CLOSURE_FIXTURE_ACTION')
 
 

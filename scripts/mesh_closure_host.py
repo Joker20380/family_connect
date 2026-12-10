@@ -69,7 +69,7 @@ def pin(path):
 
 
 def proof_name(role):
-    require(role in closure.REQUIRED, 'CLOSURE_HOST_PROOF_ROLE')
+    require(role in ROLES, 'CLOSURE_HOST_PROOF_ROLE')
     return 'closure-proof-'+{'NL1': 'nl-one', 'NL2': 'nl-two'}.get(role, role.lower())
 
 
@@ -142,9 +142,24 @@ def check(path, expected, checksum):
 
 
 def proof_context(config, plan, context, role):
-    require(role in closure.REQUIRED and ROLES[role] == config['participant'] and
+    require(role in ROLES and ROLES[role] == config['participant'] and
             role in context['live'], 'CLOSURE_HOST_PROOF_ROLE')
     producer = context['live'][role]
+    if role == 'http':
+        require(set(producer) in ({'root', 'plan_sha256', 'retirement_sha256'},
+                {'root', 'plan_sha256', 'retirement_sha256', 'static_close'}) and
+                producer['retirement_sha256'] == plan.get('retirement_sha256'),
+                'CLOSURE_HOST_HTTP_LOCAL_BINDING')
+        root = Path(producer['root'])
+        items = [item for item in context['sequence'] if item['kind'] == 'http' and
+                 item['root'] == str(root) and item['plan_sha256'] == producer['plan_sha256']]
+        require({item['action'] for item in items} == {'retire', 'attest'},
+                'CLOSURE_HOST_HTTP_ATTESTATION_REQUIRED')
+        child = closure.sequence_child_preflight(plan, context, items[0], closure.http.Budget(plan['expires_at']))
+        binding = dict(path=str(root/'proof.json'), sha256=None, schema='fc-mesh-http-retirement-proof-v1',
+            source_sha256=pin(closure.http_proof.__file__)['sha256'],
+            retirement_plan_sha256=producer['plan_sha256'], unit=child['unit'])
+        return dict(schema=domain.SCHEMA, role=role, plan=plan, producer=producer, proof=binding)
     require(set(producer) == {'root', 'plan_sha256'}, 'CLOSURE_HOST_PROOF_LOCAL_BINDING')
     root = Path(producer['root'])
     child, selected_config, unused_budget = closure.config_read(root, producer['plan_sha256'])
@@ -164,7 +179,8 @@ def proof(path, expected, role, payload):
     require(payload is None, 'CLOSURE_HOST_PROOF_PAYLOAD')
     config, plan, context, budget = load(path, expected)
     observation = proof_context(config, plan, context, role)
-    attestation = next(item for item in context['sequence'] if item['kind'] == 'proof' and
+    kind = 'http' if role == 'http' else 'proof'
+    attestation = next(item for item in context['sequence'] if item['kind'] == kind and
         item['action'] == 'attest' and item['root'] == observation['producer']['root'] and
         item['plan_sha256'] == observation['producer']['plan_sha256'])
     checksum = rpc.digest(rpc.canonical(attestation))
@@ -248,7 +264,7 @@ def authorize(path, expected, payload):
         if request['payload']['name'] == 'closure-step-check':
             checksum = request['payload']['value']
         else:
-            names = {proof_name(role): role for role in closure.REQUIRED
+            names = {proof_name(role): role for role in ROLES
                      if ROLES[role] == config['participant'] and role in context['live']}
             require(request['payload']['name'] in names and request['payload']['value'] is None,
                     'CLOSURE_HOST_RPC_PROOF_SCOPE')
@@ -267,7 +283,7 @@ def bindings(path, expected):
         return dict(argv=[*base, action, *([] if role is None else ['--role', role])],
                     pins=pins, timeout=60, mutating=mutating, terminal_results=list(results))
     observations = {'closure-step-check': profile('check', results=('CLOSURE_STEP_PREFLIGHT',))}
-    for role in closure.REQUIRED:
+    for role in ROLES:
         if role in context['live'] and ROLES[role] == config['participant']:
             proof_context(config, plan, context, role)
             observations[proof_name(role)] = profile('proof', results=('LIVE_CLOSURE_OBSERVED',), role=role)

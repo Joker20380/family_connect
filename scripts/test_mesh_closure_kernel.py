@@ -51,7 +51,8 @@ def inside(root):
         result['operation'] = common['operation']
         plans = {role: guest.request('plan', common=common) for role, guest in guests.items()}
         result['held_native_processes'] = {role: dict(local=value['held_local'], pam=value['held_pam']) for role, value in plans.items()}
-        assert controller.request('connect', hosts=plans, _timeout=120)['preflight'] == 15
+        assert controller.request('connect', hosts=plans, _timeout=120)['preflight'] == 21
+        assert len(controller.request('execute', phase='witness', _timeout=90)['answers']) == 3
         assert len(controller.request('execute', phase='fence', _timeout=180)['answers']) == 9
         payload = controller.request('payload')
         for role in ('RU', 'NL2', 'NL1'):
@@ -59,6 +60,8 @@ def inside(root):
         completed = controller.request('execute', phase='retire', _timeout=180)
         assert len(completed['answers']) == 6
         result['retirement'] = completed
+        assert len(controller.request('execute', phase='attest', _timeout=120)['answers']) == 3
+        result['physical_domain_proofs'] = controller.request('deliver-proofs', _timeout=60)
         before = {role: guest.request('inspect') for role, guest in guests.items()}
         result['real_local_and_pam_retirement'] = 'PASS'
         result['lost_response'] = controller.request('lose-response')
@@ -74,7 +77,7 @@ def inside(root):
             assert readback == expected
         result['permanent_old_writer_fences_after_reboot'] = 'PASS'
         result['old_paid_leases_fail_closed_after_reboot'] = 'PASS'
-        result.update(result='PHYSICAL_NATIVE_CLOSURE_STEPS_PASS', elapsed_seconds=round(time.monotonic()-started, 3))
+        result.update(result='PHYSICAL_NATIVE_CLOSURE_PROOFS_PASS', elapsed_seconds=round(time.monotonic()-started, 3))
     finally:
         for guest in reversed(list(guests.values())):
             try:

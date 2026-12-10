@@ -21,6 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December22:06UTC — real RU/NL1/NL2 proof delivery over restricted RPC passes119.675s
+with preserved paid-watch, PID1 witnesses, response-loss recovery and reboot fences.
+Do not repeat this unchanged component. NEXT: join HTTP/cohort/chat physical proofs to
+canonical capture/admission and normal API/scheduler; HTTP proof endpoint187 unit checks
+are not physical acceptance. Production CLOSE stays gated and OWNER stays in service.
+
 10December22:01UTC — restricted proof names and executable root CI storage are corrected;
 177 checks pass under an actual noexec /run. Finish current independent-kernel proof delivery,
 then complete six-proof canonical capture/admission/API/scheduler. Previous CI root collection

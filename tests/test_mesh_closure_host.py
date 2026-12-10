@@ -13,9 +13,11 @@ from control import mesh_host_rpc as rpc
 from scripts import mesh_closure_host as host
 from scripts import mesh_closure_step_rpc as remote
 from scripts import mesh_closure_proof as closure
+from scripts import mesh_closure_rpc as domain
 from test_mesh_closure_proof import machine, operation, write
 from test_mesh_closure_proof import chat_producer, mailbox
 from test_mesh_closure_rpc import observer
+from test_mesh_http_retirement import completed as http_completed
 
 pytestmark = pytest.mark.skipif(os.geteuid() != 0, reason='physical closure host root-owned fixture')
 
@@ -203,6 +205,89 @@ def test_host_serves_exact_completed_proof_with_actual_fresh_domain_checks(proof
         generation=4, config_sha256=node.identity['config_sha256'], boot_id=node.identity['boot_id'],
         action='observe', payload=dict(name='closure-proof-chat', value=None))
     assert host.authorize(node.path, node.pin, dict(identity=node.identity, request=request))['result'] == 'AUTHORIZED'
+
+
+@pytest.fixture
+def http_endpoint(http_completed, tmp_path, monkeypatch):
+    retired, old_pin, child, current, commands, terminal = http_completed
+    child.update(schema=1, argv_sha256='f'*64, boot=rpc.BOOT.read_text().strip(), process_start='123')
+    child_pin = write(retired/'plan.json', child)
+    write(retired/'unit-fence.json', dict(plan=child_pin))
+    write(retired/'local-retired.json', dict(terminal, plan=child_pin))
+    monkeypatch.setattr(closure.http, 'ARCHIVE_SHA256', child['archive_sha256'])
+    monkeypatch.setattr(domain.whole, 'ARCHIVE_SHA256', child['archive_sha256'])
+    monkeypatch.setattr(rpc, 'MACHINE', closure.cohort.MACHINE)
+    producer = dict(root=str(retired), plan_sha256=child_pin,
+                    retirement_sha256=host.pin(closure.http.__file__)['sha256'])
+    sequence = [dict(kind='http', action=action, root=str(retired), plan_sha256=child_pin)
+                for action in ('retire', 'attest')]
+    context = dict(participant='RU', sequence=sequence, live=dict(http=producer))
+    parent = tmp_path/'http-parent'
+    parent.mkdir(mode=0o700)
+    plan, old_pin = operation(parent, context, step='finalize')
+    plan['retirement_sha256'] = producer['retirement_sha256']
+    plan_pin = write(parent/'plan.json', plan)
+    journal = tmp_path/'http-host-journal'
+    journal.mkdir(mode=0o700)
+    config = dict(schema=host.SCHEMA, root=str(journal), participant='RU', controller='c'*32, generation=4,
+        plan=dict(path=str(parent/'plan.json'), sha256=plan_pin), python=host.pin(sys.executable),
+        source_sha256=host.pin(host.__file__)['sha256'], dependencies=host.dependencies())
+    path = tmp_path/'http-host.json'
+    checksum = write(path, config)
+    return SimpleNamespace(path=path, pin=checksum, config=config, plan=plan, producer=producer,
+        sequence=sequence, root=journal, retired=retired, commands=commands,
+        pending=Path(child['gate'])/'pending'/'unknown-old-operation')
+
+
+def test_http_host_seals_then_serves_completed_retirement_without_settling_unknown(http_endpoint):
+    node = http_endpoint
+    pending = node.pending.read_bytes()
+    profiles = host.bindings(node.path, node.pin)
+    assert set(profiles['observations']) == {'closure-step-check', 'closure-proof-http'}
+    with pytest.raises(FileNotFoundError):
+        host.proof(node.path, node.pin, 'http', None)
+    for item in node.sequence:
+        host.execute(node.path, node.pin, rpc.digest(rpc.canonical(item)))
+    sealed = (node.retired/'proof.json').read_bytes()
+    before = {path.name: path.read_bytes() for path in node.root.iterdir()}
+    for repeat in range(2):
+        answer = host.proof(node.path, node.pin, 'http', None)
+        assert answer['current']['result'] == 'LOCAL_RETIRED' and answer['current']['pending_count'] == 1
+        assert answer['current']['history'] == 'PRESERVED_NOT_SETTLED'
+    assert (node.retired/'proof.json').read_bytes() == sealed and node.pending.read_bytes() == pending
+    assert not node.commands and before == {path.name: path.read_bytes() for path in node.root.iterdir()}
+
+
+@pytest.mark.parametrize('bad', ['sealed', 'terminal', 'pending', 'intent', 'result'])
+def test_http_host_refuses_changed_or_unfinished_retirement_proof(http_endpoint, bad):
+    node = http_endpoint
+    for item in node.sequence:
+        host.execute(node.path, node.pin, rpc.digest(rpc.canonical(item)))
+    if bad == 'sealed':
+        value = closure.cohort.parsed(node.retired/'proof.json')
+        write(node.retired/'proof.json', dict(value, pending_count=0))
+    elif bad == 'terminal': (node.retired/'local-retired.json').unlink()
+    elif bad == 'pending': node.pending.write_bytes(b'changed unknown effect')
+    else:
+        checksum = rpc.digest(rpc.canonical(node.sequence[-1]))
+        (node.root/(checksum+'-'+bad+'.json')).unlink()
+    with pytest.raises((ValueError, FileNotFoundError)):
+        host.proof(node.path, node.pin, 'http', None)
+    assert node.pending.exists() and not node.commands
+
+
+def test_http_attestation_never_overwrites_a_changed_sealed_proof(http_endpoint):
+    node = http_endpoint
+    for item in node.sequence:
+        host.execute(node.path, node.pin, rpc.digest(rpc.canonical(item)))
+    target = node.retired/'proof.json'
+    value = closure.cohort.parsed(target)
+    write(target, dict(value, pending_count=0))
+    raw = target.read_bytes()
+    with pytest.raises(ValueError, match='HTTP_SEALED_PROOF_CHANGED'):
+        closure.execute_step(node.plan, node.plan['steps']['finalize'], node.sequence[-1],
+                             closure.http.Budget(node.plan['expires_at']))
+    assert target.read_bytes() == raw and not node.commands
 
 
 @pytest.mark.parametrize('bad', ['role', 'payload', 'intent', 'result', 'effect', 'sealed', 'pending'])

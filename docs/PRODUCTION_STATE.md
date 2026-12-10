@@ -2,15 +2,15 @@
 
 Last strict production observation: **10 December 2026,20:32:25UTC**.
 Latest real traffic sample: **20:36:10UTC**. Bounded NL service readback: **21:38:37/39UTC**.
-Development observation: **22:01UTC**.
+Development observation: **22:06UTC**.
 Historical evidence below retains its own timestamp; source changes are not deployments.
 
 ## Source, installation and applications
 
 - LinuxData worktree `dad9`; branch `feature/device-technical-metadata-20261115`.
   Latest remote-verified executable before this checkpoint:
-  `b381398f92ceace2a8924b4b15a12efba159389c` (host-local completed-attestation proof RPC).
-  This checkpoint fixes restricted NL proof names and executable root CI storage.
+  `23237694` (restricted NL proof names and executable root CI storage; full SHA in Git).
+  This checkpoint qualifies three physical domain proofs and adds HTTP proof delivery.
 - Source-only receiver gate: three independent kernels, actual native registration/paid
   enforcement/revocation, automatic clean-boot qualification, old-writer refusal and explicit
   SIGKILL/reboot recovery through restricted signed SSH pass. Kernel-n takes136.738s;
@@ -29,7 +29,11 @@ Historical evidence below retains its own timestamp; source changes are not depl
   owner publishes fresh decisions. Six-proof canonical transfer remains NOT_RUN.
 - Source-only host proof delivery: fixed local roles, exact durable intent/result and sealed
   proof plus live domain readback;222 regressions pass45.32seconds. Its physical domain-
-  proof/full-composition qualification is pending, not covered by the native-step fixture.
+  proof qualification now passes119.675s on three independent kernels: operation
+  `isolated-physical-closure-485c2dd2d8785eaf`,21 preflights, actual PID1 witnesses/paid-watch,
+  native retirement, three fresh signed proof deliveries, lost-response readback and reboots.
+  Complete six-proof transfer remains NOT_RUN. New HTTP proof sealing/read-only RPC preserves
+  exact terminal/UNKNOWN history and passes187 regressions; physical HTTP composition is pending.
 - The first physical proof attempt refuses NL2's invalid digit-bearing observation name
   before closure. Fixed explicit nl-one/nl-two names preserve the RPC allowlist grammar.
   Root CI interpreter EACCES is reproduced with noexec /run; the new private /var/lib base

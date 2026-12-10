@@ -1,5 +1,34 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Actual three-host domain proof delivery (22:06UTC)
+
+`isolated-physical-closure-485c2dd2d8785eaf` / `closure-kernel-j` passes119.675seconds.
+Independent KVM kernels/disks for RU/NL1/NL2 execute21 real restricted preflights, prepare
+actual PID1 job witnesses before closure, drain accepted local and authenticated PAM native
+registrations, preserve paid-watch and produce three real sealed CLOSED proofs. NL1 obtains
+each original proof and fresh live verification through the authenticated restricted RPC,
+without a shared filesystem, foreign PID or /proc access. Retained response-loss evidence
+is recovered by signed readback, not another business request. All three guest reboots retain
+the permanent old-entry/unit fences and correctly deny stale boot-bound paid leases.
+
+This is not canonical six-proof capture/admission: HTTP/cohort/chat, full state, normal API,
+signer/scheduler and production gates remain. The native three-proof component need not be
+repeated unchanged. Earlier h refused invalid endpoint naming before closure; i completed
+real attestations but lacked its local delivery destination. Both operations are retained,
+not relabeled or replayed; j provisions the private destination before any remote mutation.
+
+HTTP now has an explicit local `attest` step after retirement in the pinned sequence. It
+rechecks the actual completed retirement, seals the exact proof once, refuses replacement
+of changed sealed bytes, and offers a read-only host observation only after the matching
+durable intent/result. Existing static-close, UNKNOWN inventory, source and fresh domain
+checks remain; a caller cannot select a path or settle historical pending work.187 regressions
+pass5.39s in `http-host-proof/result-b.log`; the first test-fixture import error is retained.
+These unit fixtures do not claim physical HTTP admission. Full executable CI remains required.
+
+No production writes/restarts/CLOSE or OWNER withdrawal. 23237694 is pushed and remote-verified;
+rollback is source-only before installation. The existing22:50–23:50 observer is not duplicated.
+NEXT: physical HTTP/cohort/chat plus complete canonical transfer/API/scheduler composition.
+
 ## Executable RPC names and CI mount boundary (22:01UTC)
 
 Actual physical proof preparation refuses `closure-proof-nl2` under the existing RPC name
