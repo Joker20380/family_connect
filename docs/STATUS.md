@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+10December15:34UTC — owner resumes development, restricted to isolated qualification;
+no production changes. Watch recovery now submits one bounded nonblocking engine start
+after validated startup preflight/READY, retaining engine preflight, BindsTo and fail-closed
+cleanup. The default Restart=no contract is unchanged.45 locked-environment tests PASS;
+real PID1/native AWG/TCP baseline reproduces missing engine recovery, candidate passes
+controlled recovery and separately opted-in bounded automatic restart (3.387/3.121s).
+Terminal deny, invalid state and persistent engine masks remain enforced. Disposable
+resources are cleaned. Production is unchanged:15:19 readback has healthy RU services,
+stable watch count17701 and the same COMMITTED renewal; last client checks remain15:05.
+Next: physical-host receiver/business-RPC qualification off production while candidate CI runs.
+
 10December15:05UTC — INCIDENT OVERRIDE: migration development and qualification are
 stopped while production is stabilized, following repeated owner connection failures.
 A diagnostic `journalctl -u 'family-connect-mesh*'` survived its caller's SSH timeout

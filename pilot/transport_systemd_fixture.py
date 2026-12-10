@@ -41,14 +41,23 @@ def run(arguments, **kwargs):
     return subprocess.run(arguments, capture_output=True, check=True, timeout=35, **kwargs)
 
 
-def restart_services():
+def restart_services(*, watch_only=False):
     run(['systemctl', 'stop', *SERVICES])
     for service in SERVICES:
         assert run(['systemctl', 'show', service, '-p', 'MainPID', '--value']).stdout.strip() == b'0'
     jobs = run(['systemctl', 'list-jobs', '--no-pager']).stdout.decode()
     assert not any(service in jobs for service in SERVICES)
-    for service in SERVICES:
+    for service in SERVICES[:1] if watch_only else SERVICES:
         run(['systemctl', 'start', service])
+    deadline = time.monotonic() + 35
+    while True:
+        active = all(subprocess.run(['systemctl', 'is-active', '--quiet', service],
+                                    capture_output=True, timeout=2).returncode == 0
+                     for service in SERVICES)
+        if active:
+            return
+        assert time.monotonic() < deadline, 'CONTROLLED_RECOVERY_DID_NOT_START_ENGINES'
+        time.sleep(.2)
 
 
 def material(document):
@@ -221,10 +230,10 @@ def lifecycle_fault(document):
             for field in ('decision','prepared','boot','deadline'):
                 assert after['records'][device][field]==record[field]
     finally:
-        restart_services()
+        restart_services(watch_only=not expected_loop)
     return dict(result='RESTART_LOOP_REPRODUCED' if expected_loop else 'RECOVERY_REQUIRED',
         samples=samples,engine_start_jobs='none during automatic watcher-only restart',
-        recovery_job_source='explicit operator-equivalent sequential systemctl start',
+        recovery_job_source='explicit sequential start' if expected_loop else 'watcher-only controlled start',
         manual_recovery=info(),durable_decisions_unchanged=True)
 
 
@@ -243,6 +252,80 @@ def invalid_start():
         path.write_bytes(original)
         restart_services()
     return dict(result='RECOVERY_REQUIRED',invalid_state_never_opened_access=True)
+
+
+def automatic_watch_recovery():
+    drop = Path('/etc/systemd/system')/(SERVICES[0]+'.d')/'99-fixture-bounded-restart.conf'
+    assert not drop.exists()
+    drop.parent.mkdir(exist_ok=True)
+    before = json.loads((ROOT/'transport-state.json').read_text())
+    initial = run(['systemctl', 'show', SERVICES[0], '-p', 'InvocationID', '--value']).stdout.strip()
+    drop.write_text('[Unit]\nStartLimitIntervalSec=30\nStartLimitBurst=3\n'
+                    '[Service]\nRestart=on-failure\nRestartSec=2\n')
+    stopped = False
+    samples = []
+    try:
+        run(['systemctl', 'daemon-reload'])
+        assert run(['systemctl', 'show', SERVICES[0], '-p', 'Restart', '--value']).stdout.strip() == b'on-failure'
+        run(['systemctl', 'kill', '--kill-who=main', '--signal=SIGKILL', SERVICES[0]])
+        started = time.monotonic()
+        while True:
+            states = {}
+            for service in SERVICES:
+                raw = run(['systemctl', 'show', service, '-p', 'ActiveState,MainPID,NRestarts,InvocationID']).stdout.decode()
+                states[service] = dict(line.split('=', 1) for line in raw.splitlines() if '=' in line)
+            samples.append(dict(elapsed=time.monotonic()-started, units=states))
+            stopped |= all(states[service]['MainPID'] == '0' for service in SERVICES[1:])
+            recovered = all(states[service]['ActiveState'] == 'active' and states[service]['MainPID'] != '0'
+                            for service in SERVICES)
+            if recovered and states[SERVICES[0]]['InvocationID'].encode() != initial:
+                assert stopped, 'DEPENDENT_STOP_NOT_OBSERVED'
+                assert int(states[SERVICES[0]]['NRestarts']) == 1, 'RESTART_LOOP_NOT_RECOVERY'
+                break
+            assert time.monotonic()-started < 25, 'AUTOMATIC_WATCH_RECOVERY_FAILED'
+            time.sleep(.2)
+        after = json.loads((ROOT/'transport-state.json').read_text())
+        for device, record in before['records'].items():
+            for field in ('decision', 'prepared', 'boot', 'deadline'):
+                assert after['records'][device][field] == record[field]
+        return dict(result='BOUNDED_AUTOMATIC_RECOVERY', samples=samples,
+                    dependent_stop_observed=True, durable_decisions_unchanged=True)
+    finally:
+        drop.unlink()
+        run(['systemctl', 'daemon-reload'])
+        assert run(['systemctl', 'show', SERVICES[0], '-p', 'Restart', '--value']).stdout.strip() == b'no'
+
+
+def fenced_start():
+    run(['systemctl', 'stop', *SERVICES])
+    units = Path('/etc/systemd/system')
+    original = {service: (units/service).read_bytes() for service in SERVICES[1:]}
+    before = json.loads((ROOT/'transport-state.json').read_text())
+    try:
+        for service in original:
+            (units/service).unlink()
+            (units/service).symlink_to('/dev/null')
+        run(['systemctl', 'daemon-reload'])
+        subprocess.run(['systemctl', 'start', SERVICES[0]], capture_output=True, timeout=15)
+        deadline = time.monotonic() + 12
+        while run(['systemctl', 'show', SERVICES[0], '-p', 'ActiveState', '--value']).stdout.strip() != b'failed':
+            assert time.monotonic() < deadline, 'FENCED_START_DID_NOT_FAIL_CLOSED'
+            time.sleep(.2)
+        assert all(run(['systemctl', 'show', service, '-p', 'MainPID', '--value']).stdout.strip() == b'0'
+                   for service in SERVICES)
+        assert all((units/service).is_symlink() and (units/service).readlink() == Path('/dev/null')
+                   for service in original)
+        after = json.loads((ROOT/'transport-state.json').read_text())
+        for device, record in before['records'].items():
+            for field in ('decision', 'prepared', 'boot', 'deadline'):
+                assert after['records'][device][field] == record[field]
+    finally:
+        for service, raw in original.items():
+            (units/service).unlink()
+            (units/service).write_bytes(raw)
+        run(['systemctl', 'daemon-reload'])
+        restart_services(watch_only=True)
+    return dict(result='FENCED', no_engine_main_process=True, masks_unchanged=True)
 
 
 def diagnostic_fault():
@@ -339,6 +422,10 @@ def main():
         result = lifecycle_fault(document)
     elif action == 'invalid-start':
         result = invalid_start()
+    elif action == 'fenced-start':
+        result = fenced_start()
+    elif action == 'automatic-watch-recovery':
+        result = automatic_watch_recovery()
     elif action == 'restart':
         restart_services()
         result = info()

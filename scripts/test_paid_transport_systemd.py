@@ -201,6 +201,8 @@ def execute(kit, report, *, recovery_diagnostics=False, lifecycle_diagnostics=Fa
                 inner('client','probe',dict(allowed=True))
                 if lifecycle_diagnostics:
                     receipt['checks']['active_lifecycle']=inner('gateway-ru','lifecycle-fault',dict(expect_restart_loop=expect_restart_loop))
+                    if not expect_restart_loop:
+                        receipt['checks']['active_automatic_watch_recovery']=inner('gateway-ru','automatic-watch-recovery')
                     assert transport_reconcile.cycle(access.path,commands)==dict.fromkeys(nodes,'applied')
                     inner('client','probe',dict(allowed=True))
                 operator('revoke','diagnostic-terminal')
@@ -208,7 +210,9 @@ def execute(kit, report, *, recovery_diagnostics=False, lifecycle_diagnostics=Fa
                 if lifecycle_diagnostics:
                     receipt['checks']['terminal_lifecycle']=inner('gateway-ru','lifecycle-fault',dict(expect_restart_loop=expect_restart_loop))
                     if not expect_restart_loop:
+                        receipt['checks']['terminal_automatic_watch_recovery']=inner('gateway-ru','automatic-watch-recovery')
                         receipt['checks']['corrupt_state_requires_recovery']=inner('gateway-ru','invalid-start')
+                        receipt['checks']['fenced_engines_refuse_recovery']=inner('gateway-ru','fenced-start')
                 else:
                     receipt['checks']['first_failure_and_controlled_recovery']=inner('gateway-ru','diagnostic-fault')
                 assert transport_reconcile.cycle(access.path,commands)==dict.fromkeys(nodes,'applied')

@@ -171,6 +171,60 @@ def test_watcher_requires_controlled_recovery_not_unbounded_restart():
     assert 'TimeoutStartSec=45\n' in unit
 
 
+@pytest.mark.parametrize('failure', ['none', 'preflight', 'dispatch', 'engines'])
+def test_watch_recovery_dispatches_once_after_validated_preflight(monkeypatch, failure):
+    events = []
+
+    class Finished(Exception):
+        pass
+
+    class RecoveryEngine:
+        def __init__(self, gateway, run):
+            self.run = run
+
+        @contextlib.contextmanager
+        def operation(self):
+            events.append('bounded-operation')
+            yield
+
+        def apply(self, starting=False):
+            events.append('preflight' if starting else 'apply')
+            if starting and failure == 'preflight':
+                raise ValueError('INVALID_GATEWAY_CACHE')
+            if not starting:
+                raise Finished()
+
+        def fail_closed(self, error, mode):
+            events.append(('fail-closed', type(error), mode))
+
+    def run(arguments):
+        events.append(arguments)
+        if failure == 'dispatch' and '--no-block' in arguments:
+            raise subprocess.CalledProcessError(1, arguments)
+        if failure == 'engines' and 'is-active' in arguments:
+            raise subprocess.CalledProcessError(3, arguments)
+        return b''
+
+    monkeypatch.setattr(module, 'Gateway', RecoveryEngine)
+    monkeypatch.setattr(module, 'notify', events.append)
+    monkeypatch.setattr(module.time, 'sleep', lambda seconds: None)
+    expected = {'none': Finished, 'preflight': ValueError,
+                'dispatch': subprocess.CalledProcessError, 'engines': ValueError}[failure]
+    with pytest.raises(expected):
+        module.watch(None, run=run)
+    dispatch = ['systemctl', '--no-block', 'start', *module.SERVICES]
+    assert events[0] == 'preflight'
+    assert events[-1] == ('fail-closed', expected, 'watch')
+    if failure == 'preflight':
+        assert events == ['preflight', ('fail-closed', expected, 'watch')]
+    else:
+        assert events[:4] == ['preflight', 'READY=1', 'bounded-operation', dispatch]
+        assert events.count(dispatch) == 1
+        assert ('apply' in events) == (failure == 'none')
+    if failure == 'engines':
+        assert events.count('WATCHDOG=1') == 15
+
+
 def test_watchdog_is_not_sent_for_an_uncompleted_apply(monkeypatch):
     notifications, failures = [], []
     class FailingEngine:

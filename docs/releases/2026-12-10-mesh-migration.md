@@ -1,5 +1,49 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Isolated watch recovery candidate (15:34UTC)
+
+Owner resumed development after the incident, with production kept unchanged. The watcher
+validated startup state and announced READY but previously only waited for engines; systemd
+BindsTo stopped those engines after watcher loss and restarting the watcher did not requeue
+them. The fix submits exactly one bounded `systemctl --no-block start` for the existing two
+engine units after preflight/READY. It never uses restart, unmasks units, bypasses paid preflight,
+extends a lease or changes default `Restart=no`. Failed/uncertain dispatch remains fail-closed.
+
+- Regression before the fix:3 failures/1 pass; missing dispatch and engine-start timeout.
+-45 target tests pass using exact control/identity lock versions. Initial system Python
+  lacked RNS; that collection failure is not counted as a test verdict.
+- Real PID1 baseline with native AWG/TCP reproduces `CONTROLLED_RECOVERY_DID_NOT_START_ENGINES`.
+  An earlier incomplete fixture archive lacked transport_reconcile and did not reach this gate;
+  its failure is retained, not relabeled. Current-source complete fixtures resolve that packaging gap.
+- Candidate controlled recovery passes for allowed and terminally denied subscriptions.
+  A separate fixture-only policy (`Restart=on-failure`,2s delay,3 starts/30s) proves automatic
+  recovery after actual SIGKILL:3.387s allowed/3.121s revoked to observed active units, one restart.
+  Subsequent real traffic still honors terminal deny and noncohort behavior. These durations
+  describe isolated service recovery, not production renewal downtime or client reconnect time.
+- Corrupt state does not start engines. Persistent masks remain intact with zero engine MainPID;
+  dispatch cannot reopen a fenced unit. Per-record decisions/preparation/boot/deadline are preserved.
+- Five disposable containers use internal networks, private PID/mount/cgroup namespaces,
+  no host binds/socket/ports,0.6CPU/448MiB each. Cleanup PASS, production_writes0.
+  This is shared-kernel lifecycle qualification, not physical-host/reboot acceptance.
+
+Private evidence: LinuxData `watch-recovery-20261210`, including original failures, complete
+source-only fixture kits and sanitized-observable receipts; no product state or production keys
+are used. Existing incomplete physical-RPC sources remain separate and are not deployed.
+
+Renewal continuity boundary: production_controller.run still requires every participant stopped
+before prepare/stage/promote/readback and COMMIT, then resumes NL/NL2 before RU publication/API.
+Simply resuming one gateway early would violate that transition contract. The existing separate
+`MESH_SAME_HOLDER_ONLINE_V1` path requires activated membership, same holder/authority/grants,
+no predecessor revocation,1395s plus schedule lateness, and authenticated live-reader receipts.
+Reuse and qualify that path after physical receiver integration; do not silently select it or
+weaken the offline checks. The11:31 incident's measured23s overlap remains historical; the14:59
+renewal has post-operation traffic proof only. No zero-downtime production claim is made.
+
+Previous candidate4a1f071d's phase0, Linux control preview, Android wire and native HA support
+workflows now all succeed. These results do not accept this changed watch candidate. Production
+installation remains gated on its CI and exact installed-source/package qualification; no live
+watcher restart or service-policy change was performed. Next: physical-host business RPC.
+
 ## Production incident and diagnostic load (14:57UTC)
 
 Repeated owner connection failures supersede migration work. No production migration code

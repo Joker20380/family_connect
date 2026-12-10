@@ -1,10 +1,21 @@
 # Production state — observed, not inferred from source
 
-Last actual observation: **10 December 2026, 15:05:30 UTC** (incident recovery readback;
+Last actual observation: **10 December 2026, 15:19:53 UTC** (bounded read-only service check;
 last strict three-node readback15:01:51UTC). This supersedes the
 5 December continuity deadlines in historical reports, not their failure evidence.
 
 ## Active incident override
+
+Owner has resumed **isolated development**. No production deployment or restart accompanies
+the watch recovery fix. At15:19UTC RU API/AWG/TCP/watch are active, watch count17701,
+load0.96, latest renewal COMMITTED/unowned and directory sync successful; both NL bootstrap
+services are active. An additional guessed unit name was not loaded and is not gateway proof.
+Last actual NL client traffic verification remains15:04/15:05UTC, not a new traffic test.
+The new source candidate passes45 target tests and real isolated PID1/AWG/TCP qualification;
+default Restart=no and production's installed bytes are unchanged. Physical-host receiver
+and candidate CI remain gates. See the [recovery candidate](releases/2026-12-10-mesh-migration.md#isolated-watch-recovery-candidate-1534utc).
+
+Historical incident/recovery,14:17–15:05UTC:
 
 Repeated connection failures take precedence over migration. Development and qualification
 are stopped. A diagnostic journal reader survived an SSH timeout and read5.59GB on RU;
@@ -28,8 +39,8 @@ completed at15:01:51UTC: natural scheduled-1796914762-40d65fcd76dde372 is COMMIT
 all three archives CLEANED and unowned, equal CRL/floor27548, current directories valid.
 Leaf/CRL now expire **10December19:00:06UTC**. The14:29/14:44 failed launches remain historical.
 The observer and client probes have exited; no development container remains running.
-Immediate next action: qualify watch/engine recovery and renewal interruption remedies
-off production, not resume migration. OWNER remains required and active, restart count5.
+OWNER remains required and active, restart count5. Development resumed only in isolation;
+the next action is physical-host receiver/business-RPC qualification, not production CLOSE.
 See the [incident report](releases/2026-12-10-mesh-migration.md#production-incident-and-diagnostic-load-1457utc).
 
 ## Source and versions
@@ -156,9 +167,9 @@ No current HTTPS8443 peer certificate can be claimed when no listener exists.
 
 ## Remaining gate and next action
 
-**Immediate incident action:** qualify watch/engine recovery and renewal interruption
-remedies off production; keep migration stopped. **Deferred migration action:** qualify
-the physical-host receiver/runtime contract before production CLOSE;
+**One next action:** finish physical-host receiver/business-RPC qualification off production,
+while changed-candidate CI runs. The watch recovery fix is qualified on the isolated native
+stand, not installed. Qualify the physical-host receiver/runtime contract before production CLOSE;
 keep RU/OWNER serving while final changed-input CI finishes. The corrected full fixture is complete.
 NL1 has42 pinned source files in a separate inactive generation and421 selected package/import
 file hashes (28,921,614bytes), with locked RNS/cryptography/cffi/pycparser versions. This is not

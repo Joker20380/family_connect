@@ -21,6 +21,15 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December15:34UTC — owner resumes isolated development, not disruptive production tests.
+Watch startup/recovery fix passes45 target tests and actual PID1/native engine recovery,
+including bounded automatic restart, terminal deny, invalid state and masked-engine refusal.
+Production/default restart policy is unchanged. Its candidate still requires changed-SHA CI
+and an exact installed-artifact deployment qualification. ONE NEXT: finish the physical-host
+receiver/business-RPC contract on isolated hosts; keep RU/OWNER serving. Offline renewal
+still quiesces all participants; its separate default-off online contract is not enabled by
+this fix, and no continuous-production-traffic acceptance is inferred.
+
 10December15:05UTC — owner incident override: STOP migration development/qualification;
 stabilize existing production first. Retire only positively identified diagnostic work,
 retain evidence and all UNKNOWN state, and preserve the RU/OWNER route. The expensive

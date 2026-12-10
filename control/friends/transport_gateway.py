@@ -623,6 +623,8 @@ def watch(gateway, *, run=execute):
     try:
         engine.apply(starting=True)
         notify('READY=1')
+        with engine.operation():
+            engine.run(['systemctl', '--no-block', 'start', *SERVICES])
         for attempt in range(15):
             try:
                 with engine.operation():
