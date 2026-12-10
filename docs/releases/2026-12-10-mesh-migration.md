@@ -1,5 +1,40 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Canonical distributed issuer and local boot integration (18:39UTC)
+
+`mesh_successor_distributed.py` keeps the normal-target prepare/observe/activate contract,
+but reads authenticated host-local state via restricted RPC rather than namespaces/PIDs.
+NL1's existing actual canonical claim, separate permit and mapped inactive snapshot validator
+must succeed before any certificate or mutating RPC. Each host has a distinct machine/role,
+copied public configuration, exact source/config/generation and current-boot response binding.
+Native paid/chat/API routes retain strict pinned SSH and must use the private key matching
+that receiver's forced-command public fingerprint. Private signer material is not copied.
+
+Activation first verifies every old local fence and prepared endpoint, then stores immutable
+intent/certificates and per-host attempts before sending each mutation exactly once. A lost
+last response can be independently observed as all three certificates accepted; observation
+does not rewrite receipts. Partial acceptance or unresolved RPC is not replayed, settled or
+called complete. Explicit partial forward-recovery integration remains a mandatory gate.
+
+The host engine now supplies pinned RPC qualification, authorization, read-only observation
+and activation actions. Authorization binds exact current host/boot/generation and admits only
+the signed activation or two named read-only observations. Boot-unit generation uses root with
+empty CapabilityBoundingSet, NoNewPrivileges, ProtectSystem=strict and only the local state
+directory writable. It requalifies actual local fences/gates and never invokes activation.
+The unit is generated only: actual PID1 sandbox/boot qualification remains NOT_RUN.
+
+142 root tests pass14.85s and6 CI-routing checks pass0.10s. The issuer tests invoke the actual
+canonical permit/claim validator but use synthetic state and mocked RPC peers; no physical
+authority-transfer PASS is inferred. The first run's13 failures are a fixture serialization
+mismatch (newline-bearing peer JSON versus the existing exact canonical RPC format); corrected
+fixtures keep the strict parser unchanged. Retain all logs/capsules locally under
+`physical-successor-20261210/distributed-{a,b,c}`. Changed source needs its own CI.
+
+e57d5318 native CI48612945380 succeeds; Linux48612945318 is cancelled after supersession,
+not PASS, and phase048612945407 still runs at18:37. Production remains unchanged, with the
+last verified17:44 scheduled operation and the single20:00–21:00 observer. No CLOSE, deployment,
+service restart, route removal or production rollback. Continue actual physical qualification.
+
 ## Host-local successor engine (18:27UTC)
 
 `mesh_successor_host.py` separates each machine's endpoint/gate/forced-key configuration

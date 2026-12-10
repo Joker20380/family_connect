@@ -21,6 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December18:39UTC — canonical distributed admission/RPC orchestration and local boot-unit
+generation pass142 root/6 routing checks. The unchanged normal-target receiver interface
+accepts the new contract, but real deployment/composition is NOT_RUN. NEXT: qualify actual
+physical-host execution and partial-admission forward recovery without replay or reopening;
+then all remaining production gates. The single20:00–21:00 observer remains armed.
+
 10December18:27UTC — physical host-local receiver engine passes120 root regressions plus5
 CI-routing checks. It independently enforces local endpoint/old-fence pins and signed NL1
 admission; changed boot requires genuine local requalification, never replay. NEXT: connect

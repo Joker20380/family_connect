@@ -5,6 +5,9 @@ Historical checkpoints remain in the dated reports; they are not current product
 
 ## Source and installed state
 
+- Source-only18:39 update: distributed canonical issuer/RPC orchestration passes142 root
+  checks and6 routing checks. Native route key identity, local RPC authorization and hardened
+  boot-unit generation are implemented. They are NOT installed or physical-host accepted.
 - Source-only18:27 update: per-host successor engine passes120 root/5 routing checks. It is
   not installed; distributed issuance/RPC and physical reboot acceptance remain incomplete.
   Strict production observation and current authority below are unchanged.

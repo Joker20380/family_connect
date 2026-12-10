@@ -1,5 +1,13 @@
 # Текущее состояние / Current state
 
+10December18:39UTC — canonical NL1 permit/claim now issues distinct signed host admissions
+through restricted RPC; the normal target's receiver interface is preserved. Native route
+keys must match actual receiver fingerprints.142 root checks/6 CI-routing checks pass.
+Host-local RPC authorization and a hardened PID1 boot-qualification unit are generated, not
+installed. No full separate-kernel acceptance is claimed. NEXT: physical composition and
+explicit forward recovery for partial admission; UNKNOWN remains fenced/non-replayable.
+e57d5318 native CI succeeds; Linux is superseded/cancelled, phase0 still pending. OWNER unchanged.
+
 10December18:27UTC — host-local successor receiver is implemented without foreign PID,
 namespace, route keys or state files. Signed admission binds the exact local plan, machine,
 role, generation, canonical snapshot and old fences; fresh local boot qualification checks

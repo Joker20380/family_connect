@@ -244,17 +244,20 @@ def qualify(path, expected):
     return observe(path, expected)
 
 
-def observe(path, expected):
+def observe(path, expected, *, closed=False):
     plan = load(path, expected)
     with receiver.controller(Path(plan['root']), expected, exclusive=False):
         values = endpoints(plan, path, expected)
         prepared(plan, expected, values)
         active = read_active(plan, expected)
+        if closed:
+            fences(plan, closed=True)
         qualified = Path(plan['root'])/'qualified.json'
         current = qualification(plan, expected, values, active)
         return dict(result='INACTIVE' if active is None else 'ACTIVE', plan_sha256=expected,
                     source_sha256=plan['source_sha256'], machine_id=plan['machine_id'], role=plan['role'],
                     boot_id=current['boot_id'], endpoints_sha256=current['endpoints_sha256'],
+                    fences_sha256=current['fences_sha256'], old_closed=closed or active is not None,
                     boot_qualified=qualified.exists() and receiver.parsed(qualified) == current,
                     certificate=None if active is None else active['certificate'])
 
@@ -301,19 +304,94 @@ def dispatch(path, expected, role, *, local=False):
         capture_receiver.run(gate, invocation, policy=Path(item['policy']['path']), policy_sha256=item['policy']['sha256'])
 
 
+def rpc_identity(plan, value):
+    require(set(value) == {'machine_id', 'role', 'generation', 'config_sha256', 'boot_id'} and
+            value['machine_id'] == plan['machine_id'] and value['role'] == plan['role'] and
+            value['generation'] == plan['authority']['generation'] and rpc.hex_value(value['config_sha256']) and
+            value['boot_id'] == receiver.BOOT.read_text().strip(), 'HOST_SUCCESSOR_RPC_IDENTITY')
+
+
+def rpc_qualify(path, expected, identity):
+    plan = load(path, expected)
+    rpc_identity(plan, identity)
+    value = observe(path, expected)
+    require(value['boot_qualified'], 'HOST_SUCCESSOR_BOOT_NOT_QUALIFIED')
+    with receiver.controller(Path(plan['root']), expected, exclusive=True):
+        qualification(plan, expected, endpoints(plan, path, expected), read_active(plan, expected), drain=True)
+    return dict(identity=identity, result='LOCAL_RUNTIME_QUALIFIED',
+                bindings_sha256=digest(receiver.canonical(value)), unresolved=[])
+
+
+def rpc_authorize(path, expected, payload):
+    plan = load(path, expected)
+    require(set(payload) == {'identity', 'request'}, 'HOST_SUCCESSOR_RPC_AUTHORIZATION')
+    identity, request = payload['identity'], payload['request']
+    rpc_identity(plan, identity)
+    require(request['purpose'] == rpc.PURPOSE and request['controller'] == plan['authority']['machine_id'] and
+            request['target'] == plan['machine_id'] and request['generation'] == plan['authority']['generation'] and
+            request['config_sha256'] == identity['config_sha256'] and request['boot_id'] == identity['boot_id'],
+            'HOST_SUCCESSOR_RPC_REQUEST_IDENTITY')
+    if request['action'] == 'successor-activate':
+        binding = certificate(plan, expected, request['payload'], time.time())['admission_sha256']
+    else:
+        require(request['action'] == 'observe' and request['payload'] in (
+            dict(name='successor-observe', value=None), dict(name='successor-closed', value=None)),
+            'HOST_SUCCESSOR_RPC_ALLOWLIST')
+        binding = expected
+    return dict(result='AUTHORIZED', identity=identity, request_sha256=digest(receiver.canonical(request)),
+                admission_sha256=binding)
+
+
+def boot_unit(path, expected):
+    plan = load(path, expected)
+    endpoints(plan, path, expected)
+    paths = (plan['python']['path'], str(Path(__file__).resolve()), str(path))
+    require(all(re.fullmatch('/[a-zA-Z0-9_./-]+', value) for value in paths), 'HOST_SUCCESSOR_UNIT_PATH')
+    before = 'ssh.service sshd.service'+(' '+plan['api_unit'] if plan['api_unit'] else '')
+    return ('[Unit]\nDescription=Requalify local Family Connect successor without reactivation\n'
+        'After=local-fs.target\nBefore='+before+'\nRequiresMountsFor='+plan['root']+'\n'
+        '[Service]\nType=oneshot\nUser=root\nGroup=root\nUMask=0077\nRemainAfterExit=yes\n'
+        'ExecStart='+paths[0]+' -I -B '+paths[1]+' --plan '+paths[2]+' --plan-sha256 '+expected+' qualify\n'
+        'TimeoutStartSec=30\nNoNewPrivileges=yes\nCapabilityBoundingSet=\nPrivateTmp=yes\n'
+        'PrivateDevices=yes\nProtectSystem=strict\nProtectHome=read-only\nReadWritePaths='+plan['root']+'\n'
+        'RestrictAddressFamilies=AF_UNIX\nRestrictSUIDSGID=yes\nLockPersonality=yes\n'
+        'LimitNOFILE=256\nTasksMax=32\nMemoryMax=128M\n[Install]\nWantedBy=multi-user.target\n')
+
+
+def rpc_bindings(path, expected):
+    plan = load(path, expected)
+    base = [plan['python']['path'], '-I', '-B', str(Path(__file__).resolve()), '--plan', str(path),
+            '--plan-sha256', expected]
+    pins = [plan['python'], receiver.pin(__file__), dict(path=str(path), sha256=expected), *plan['dependencies']]
+
+    def action(name, mutating=False, results=()):
+        return dict(argv=[*base, name], pins=pins, timeout=30, mutating=mutating, terminal_results=list(results))
+
+    return dict(qualification=action('rpc-qualify'), authorization=action('rpc-authorize'),
+        actions={'successor-activate': action('activate', True, ('ACTIVE',))},
+        observations={'successor-observe': action('observe', results=('INACTIVE', 'ACTIVE')),
+                      'successor-closed': action('observe-closed', results=('INACTIVE', 'ACTIVE'))})
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--plan', type=Path, required=True)
     parser.add_argument('--plan-sha256', required=True)
-    parser.add_argument('action', choices=('prepare', 'qualify', 'observe', 'activate', 'dispatch'))
+    parser.add_argument('action', choices=('prepare', 'qualify', 'observe', 'observe-closed', 'activate', 'dispatch',
+                                          'rpc-qualify', 'rpc-authorize', 'boot-unit', 'rpc-bindings'))
     parser.add_argument('--endpoint', choices=('RU', 'NL1', 'NL2', 'chat'))
     parser.add_argument('--local', action='store_true')
     arguments = parser.parse_args()
+    if arguments.action == 'boot-unit':
+        print(boot_unit(arguments.plan, arguments.plan_sha256), end='')
+        return
     if arguments.action == 'dispatch':
         dispatch(arguments.plan, arguments.plan_sha256, arguments.endpoint, local=arguments.local)
         return
-    options = (rpc.document(sys.stdin.buffer.read(rpc.LIMIT+1)),) if arguments.action == 'activate' else ()
-    value = globals()[arguments.action](arguments.plan, arguments.plan_sha256, *options)
+    options = (rpc.document(sys.stdin.buffer.read(rpc.LIMIT+1)),) if arguments.action in (
+        'activate', 'rpc-qualify', 'rpc-authorize') else ()
+    value = observe(arguments.plan, arguments.plan_sha256, closed=True) if arguments.action == 'observe-closed' else \
+        globals()[arguments.action.replace('-', '_')](arguments.plan, arguments.plan_sha256, *options)
     sys.stdout.buffer.write(rpc.canonical(value))
 
 

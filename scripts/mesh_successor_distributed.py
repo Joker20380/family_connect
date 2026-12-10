@@ -1,0 +1,256 @@
+"""NL1-only issuer and non-retrying orchestration of physical successor receivers."""
+import argparse
+import base64
+import hashlib
+import ipaddress
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import sys
+import time
+
+SOURCES = ('control/capture_gate.py', 'control/capture_receiver.py', 'control/capture_mailbox.py',
+           'scripts/mesh_http_retirement.py', 'scripts/mesh_whole_state.py', 'scripts/mesh_state_projection.py',
+           'scripts/mesh_successor_receiver.py', 'scripts/mesh_successor_host.py',
+           'control/mesh_host_rpc.py', 'scripts/mesh_host_rpc.py', 'scripts/mesh_rpc_outbound.py',
+           'scripts/mesh_runtime_history.py')
+
+
+def bootstrap():
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument('--plan', type=Path, required=True)
+    parser.add_argument('--plan-sha256', required=True)
+    arguments, unused = parser.parse_known_args()
+    raw = arguments.plan.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != arguments.plan_sha256:
+        raise ValueError('DISTRIBUTED_BOOTSTRAP_PLAN')
+    plan = json.loads(raw)
+    root = Path(__file__).resolve().parents[1]
+    if {item['path'] for item in plan['dependencies']} != {str(root/name) for name in SOURCES}:
+        raise ValueError('DISTRIBUTED_BOOTSTRAP_DEPENDENCIES')
+    pins = [dict(path=str(arguments.plan), sha256=arguments.plan_sha256), plan['python'],
+            dict(path=str(Path(__file__).resolve()), sha256=plan['source_sha256']), *plan['dependencies']]
+    for binding in pins:
+        path = Path(binding['path'])
+        if not path.is_absolute() or path != path.resolve():
+            raise ValueError('DISTRIBUTED_BOOTSTRAP_PATH')
+        for parent in path.parents:
+            info = parent.lstat()
+            if not stat.S_ISDIR(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022:
+                raise ValueError('DISTRIBUTED_BOOTSTRAP_PARENT')
+        info = path.lstat()
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022 or info.st_nlink != 1:
+            raise ValueError('DISTRIBUTED_BOOTSTRAP_OWNER')
+        if info.st_size > 64*1024*1024 or hashlib.sha256(path.read_bytes()).hexdigest() != binding['sha256']:
+            raise ValueError('DISTRIBUTED_BOOTSTRAP_PIN')
+    if any((root/name/'__init__.py').exists() or (root/name/'__init__.py').is_symlink() for name in ('control', 'scripts')):
+        raise ValueError('DISTRIBUTED_BOOTSTRAP_INITIALIZER')
+
+
+if __package__ in (None, ''):
+    sys.dont_write_bytecode = True
+    if '--help' not in sys.argv:
+        bootstrap()
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from cryptography.hazmat.primitives import serialization
+from control import mesh_host_rpc as rpc
+from scripts import mesh_successor_receiver as receiver
+from scripts import mesh_successor_host as host
+from scripts.mesh_host_rpc import Peer, load as peer_load
+from scripts.mesh_http_retirement import read, require, save
+
+SCHEMA = 'fc-mesh-successor-distributed-v2'
+ROLES = ('RU', 'NL1', 'NL2')
+
+
+def dependencies():
+    root = Path(__file__).resolve().parents[1]
+    return [receiver.pin(root/name) for name in SOURCES]
+
+
+def route_read(route, endpoint):
+    require(set(route) == {'host', 'port', 'user', 'identity', 'known_hosts', 'command'} and
+            str(ipaddress.IPv4Address(route['host'])) == route['host'] and route['port'] == 22 and
+            route['user'] == 'root' and route['command'] == endpoint['kind'].replace('awg-register', 'register'),
+            'DISTRIBUTED_NATIVE_ROUTE')
+    receiver.pinned(route['known_hosts'])
+    private = serialization.load_ssh_private_key(receiver.pinned(route['identity']), password=None)
+    public = private.public_key().public_bytes(serialization.Encoding.OpenSSH, serialization.PublicFormat.OpenSSH)
+    fingerprint = 'SHA256:'+base64.b64encode(hashlib.sha256(base64.b64decode(public.split()[1])).digest()).decode().rstrip('=')
+    require(fingerprint == endpoint['key']['fingerprint'], 'DISTRIBUTED_NATIVE_KEY_IDENTITY')
+
+
+def load(path, expected):
+    require(os.geteuid() == 0 and rpc.digest(read(path)) == expected, 'DISTRIBUTED_PLAN_PIN')
+    plan = receiver.parsed(path)
+    require(set(plan) == {'schema', 'root', 'source_sha256', 'dependencies', 'python', 'machine_id',
+                         'generation', 'operation', 'manifest_sha256', 'authority_key', 'authority_public',
+                         'hosts', 'endpoints'}, 'DISTRIBUTED_PLAN_FIELDS')
+    require(plan['schema'] == SCHEMA and plan['source_sha256'] == receiver.pin(__file__)['sha256'] and
+            plan['dependencies'] == dependencies() and plan['machine_id'] == receiver.MACHINE.read_text().strip() and
+            type(plan['generation']) is int and plan['generation'] > 0 and
+            re.fullmatch('[a-z0-9-]{8,100}', plan['operation']) and rpc.hex_value(plan['manifest_sha256']),
+            'DISTRIBUTED_LOCAL_AUTHORITY')
+    receiver.directory(plan['root'])
+    receiver.pinned(plan['python'])
+    require(plan['python']['path'] == str(Path(sys.executable).resolve()) and
+            set(plan['hosts']) == set(ROLES) and set(plan['endpoints']) == {'RU', 'NL1', 'NL2', 'chat'},
+            'DISTRIBUTED_PARTICIPANTS')
+    require(rpc.hex_value(plan['authority_public']), 'DISTRIBUTED_RECEIPT_IDENTITY')
+    identities, hosts, peers = set(), {}, {}
+    for role, binding in plan['hosts'].items():
+        require(set(binding) == {'configuration', 'peer', 'observe', 'closed', 'activate'}, 'DISTRIBUTED_HOST_BINDING')
+        require(all(re.fullmatch('[a-z][a-z-]{1,39}', binding[name]) for name in ('observe', 'closed', 'activate')),
+                'DISTRIBUTED_ACTION_BINDING')
+        local = json.loads(receiver.pinned(binding['configuration']))
+        require(local['schema'] == host.SCHEMA and local['role'] == role and
+                local['source_sha256'] == receiver.pin(host.__file__)['sha256'] and
+                local['operation'] == plan['operation'] and local['manifest_sha256'] == plan['manifest_sha256'] and
+                local['authority'] == dict(machine_id=plan['machine_id'], generation=plan['generation'],
+                                           public=plan['authority_public']) and
+                set(local['endpoints']) == host.ROLES[role], 'DISTRIBUTED_HOST_CONTRACT')
+        peer = Peer(peer_load(binding['peer']['path'], binding['peer']['sha256']))
+        require(peer.config['target'] == local['machine_id'] and peer.config['role'] == role and
+                peer.config['controller'] == plan['machine_id'] and peer.config['generation'] == plan['generation'],
+                'DISTRIBUTED_PEER_BINDING')
+        identities.add(local['machine_id'])
+        for name, endpoint in local['endpoints'].items():
+            route = plan['endpoints'][name]
+            require(set(route) == {'entrypoint', 'route'} and route['entrypoint'] == endpoint['entrypoint'],
+                    'DISTRIBUTED_ENDPOINT_BINDING')
+            route_read(route['route'], endpoint)
+        hosts[role], peers[role] = local, peer
+    require(len(identities) == 3 and hosts['NL1']['machine_id'] == plan['machine_id'], 'DISTRIBUTED_INDEPENDENT_HOSTS')
+    return plan, hosts, peers
+
+
+def observations(plan, peers, *, closed=False):
+    results = {}
+    for role in ROLES:
+        peer, binding = peers[role], plan['hosts'][role]
+        status = peer.call('status', None, None)['body']
+        require(status['result']['unresolved'] == 0, 'DISTRIBUTED_RPC_UNRESOLVED')
+        boot = status['identity']['boot_id']
+        started = time.monotonic()
+        body = peer.call('observe', dict(name=binding['closed' if closed else 'observe'], value=None), boot)['body']
+        value = body['result']
+        require(time.monotonic()-started <= 10 and value['machine_id'] == peer.config['target'] and
+                value['role'] == role and value['boot_id'] == body['identity']['boot_id'] == boot and
+                value['source_sha256'] == receiver.pin(host.__file__)['sha256'] and
+                value['plan_sha256'] == binding['configuration']['sha256'] and value['boot_qualified'] is True and
+                type(value['old_closed']) is bool and (not closed or value['old_closed']) and
+                all(rpc.hex_value(value[name]) for name in ('endpoints_sha256', 'fences_sha256')) and
+                value['result'] in ('INACTIVE', 'ACTIVE'), 'DISTRIBUTED_FRESH_LOCAL_OBSERVATION')
+        results[role] = value
+    return results
+
+
+def state(plan, expected, values):
+    root = Path(plan['root'])
+    endpoints = rpc.digest(rpc.canonical({role: value['endpoints_sha256'] for role, value in values.items()}))
+    result = dict(source_sha256=plan['source_sha256'], plan_sha256=expected, endpoints_sha256=endpoints)
+    intent = root/'activation-intent.json'
+    if not intent.exists():
+        require(all(value['result'] == 'INACTIVE' and value['certificate'] is None for value in values.values()),
+                'DISTRIBUTED_UNEXPECTED_ACTIVE')
+        return dict(result, result='INACTIVE')
+    saved = receiver.parsed(intent)
+    require(set(saved) == {'plan_sha256', 'endpoints_sha256', 'certificates'} and
+            saved['plan_sha256'] == expected and saved['endpoints_sha256'] == endpoints and
+            set(saved['certificates']) == set(ROLES), 'DISTRIBUTED_INTENT_CHANGED')
+    certificates = []
+    for role, value in values.items():
+        require(value['result'] == 'ACTIVE' and value['old_closed'] and
+                value['certificate'] == saved['certificates'][role], 'DISTRIBUTED_ACTIVATION_UNKNOWN_NO_REPLAY')
+        certificate = rpc.verified(value['certificate'], plan['authority_public'])
+        require(certificate['contract_sha256'] == expected and certificate['operation'] == plan['operation'] and
+                certificate['manifest_sha256'] == plan['manifest_sha256'] and certificate['target'] == value['machine_id'] and
+                certificate['role'] == role and certificate['host_plan_sha256'] == value['plan_sha256'] and
+                certificate['generation'] == plan['generation'] and certificate['issuer'] == plan['machine_id'] and
+                certificate['boot_fences_sha256'] == value['fences_sha256'], 'DISTRIBUTED_ACTIVE_BINDING')
+        certificates.append(certificate)
+    common = {name: certificates[0][name] for name in ('effect_id', 'admission_sha256', 'runtime_plan_sha256', 'snapshot')}
+    require(all(all(value[name] == binding for name, binding in common.items()) for value in certificates),
+            'DISTRIBUTED_ACTIVE_GENERATIONS_DISAGREE')
+    if (root/'active.json').exists():
+        require(receiver.parsed(root/'active.json') == saved, 'DISTRIBUTED_ACTIVE_CHANGED')
+    return dict(result, result='ACTIVE', **common)
+
+
+def prepare(path, expected):
+    plan, hosts, peers = load(path, expected)
+    root = Path(plan['root'])
+    require(not (root/'controller.lock').exists(), 'DISTRIBUTED_PREPARE_NO_REPLAY')
+    value = state(plan, expected, observations(plan, peers))
+    require(value['result'] == 'INACTIVE', 'DISTRIBUTED_PREPARE_INACTIVE_ONLY')
+    save(root/'controller.lock', dict(plan_sha256=expected))
+    save(root/'prepared.json', value)
+    return value
+
+
+def observe(path, expected):
+    plan, hosts, peers = load(path, expected)
+    with receiver.controller(Path(plan['root']), expected, exclusive=False):
+        value = state(plan, expected, observations(plan, peers))
+        saved = receiver.parsed(Path(plan['root'])/'prepared.json')
+        require(all(saved[name] == value[name] for name in ('source_sha256', 'plan_sha256', 'endpoints_sha256')),
+                'DISTRIBUTED_PREPARED_CHANGED')
+        return value
+
+
+def activate(path, expected, runtime_path, runtime_pin, admission_path, admission_pin):
+    plan, hosts, peers = load(path, expected)
+    root = Path(plan['root'])
+    with receiver.controller(root, expected, exclusive=True):
+        require(not (root/'activation-intent.json').exists(), 'DISTRIBUTED_ACTIVATION_UNKNOWN_NO_REPLAY')
+        permit, config = receiver.authority_read(runtime_path, runtime_pin, admission_path, admission_pin, admitted_at=time.time())
+        require(config['successor_receiver'] == dict(script=receiver.pin(__file__), plan=dict(path=str(path), sha256=expected)) and
+                permit['operation'] == plan['operation'] and permit['manifest_sha256'] == plan['manifest_sha256'],
+                'DISTRIBUTED_RUNTIME_CONTRACT')
+        receiver.runtime_routes(plan, config)
+        current = observations(plan, peers, closed=True)
+        ready = state(plan, expected, current)
+        require(ready == receiver.parsed(root/'prepared.json') and ready['result'] == 'INACTIVE',
+                'DISTRIBUTED_PREPARED_CHANGED')
+        key = rpc.Ed25519PrivateKey.from_private_bytes(rpc.private(plan['authority_key']).read_bytes())
+        require(key.public_key().public_bytes_raw().hex() == plan['authority_public'], 'DISTRIBUTED_ISSUER_KEY')
+        issued = int(time.time())
+        expires = min(issued+300, permit['expires_at'])
+        require(expires-issued >= 30, 'DISTRIBUTED_ADMISSION_WINDOW')
+        certificates = {role: rpc.signed(dict(purpose=host.ADMISSION, issuer=plan['machine_id'], generation=plan['generation'],
+            target=hosts[role]['machine_id'], role=role, host_plan_sha256=plan['hosts'][role]['configuration']['sha256'],
+            contract_sha256=expected, operation=plan['operation'], manifest_sha256=plan['manifest_sha256'],
+            effect_id=permit['effect_id'], admission_sha256=admission_pin, runtime_plan_sha256=runtime_pin,
+            snapshot=permit['snapshot'], issued_at=issued, expires_at=expires,
+            boot_fences_sha256=current[role]['fences_sha256']), key) for role in ROLES}
+        intent = dict(plan_sha256=expected, endpoints_sha256=ready['endpoints_sha256'], certificates=certificates)
+        save(root/'activation-intent.json', intent)
+        for role in ROLES:
+            save(root/('attempt-'+role+'.json'), dict(certificate_sha256=rpc.digest(rpc.canonical(certificates[role]))))
+            peers[role].call(plan['hosts'][role]['activate'], certificates[role], current[role]['boot_id'])
+        value = state(plan, expected, observations(plan, peers, closed=True))
+        save(root/'active.json', intent)
+        return value
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--plan', type=Path, required=True)
+    parser.add_argument('--plan-sha256', required=True)
+    parser.add_argument('action', choices=('prepare', 'observe', 'activate'))
+    parser.add_argument('--runtime-plan', type=Path)
+    parser.add_argument('--runtime-plan-sha256')
+    parser.add_argument('--admission', type=Path)
+    parser.add_argument('--admission-sha256')
+    arguments = parser.parse_args()
+    extra = (arguments.runtime_plan, arguments.runtime_plan_sha256, arguments.admission, arguments.admission_sha256) \
+        if arguments.action == 'activate' else ()
+    result = globals()[arguments.action](arguments.plan, arguments.plan_sha256, *extra)
+    sys.stdout.buffer.write(rpc.canonical(result))
+
+
+if __name__ == '__main__':
+    main()

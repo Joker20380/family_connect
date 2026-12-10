@@ -241,3 +241,77 @@ def test_foreign_machine_cannot_prepare_local_role(local, monkeypatch, tmp_path)
     with pytest.raises(ValueError, match='LOCAL_ROLES'):
         host.prepare(path, pin)
     assert not (Path(plan['root'])/'prepare-intent.json').exists()
+
+
+def identity(local):
+    plan, path, pin, key = local
+    return dict(machine_id=plan['machine_id'], role=plan['role'], generation=plan['authority']['generation'],
+                config_sha256='a'*64, boot_id=receiver.BOOT.read_text().strip())
+
+
+def test_rpc_qualifier_requires_existing_actual_local_boot_check(local):
+    plan, path, pin, key = local
+    host.prepare(path, pin)
+    with pytest.raises(ValueError, match='BOOT_NOT_QUALIFIED'): host.rpc_qualify(path, pin, identity(local))
+    host.qualify(path, pin)
+    before = snapshot(Path(plan['root']))
+    assert host.rpc_qualify(path, pin, identity(local))['result'] == 'LOCAL_RUNTIME_QUALIFIED'
+    assert snapshot(Path(plan['root'])) == before
+
+
+def test_rpc_authorizer_binds_business_admission_or_read_only_allowlist(local):
+    plan, path, pin, key = ready(local)
+    current = identity(local)
+    request = dict(purpose=rpc.PURPOSE, controller=plan['authority']['machine_id'], target=plan['machine_id'],
+        generation=7, config_sha256=current['config_sha256'], boot_id=current['boot_id'],
+        action='successor-activate', payload=grant(local))
+    payload = dict(identity=current, request=request)
+    assert host.rpc_authorize(path, pin, payload)['admission_sha256'] == 'c'*64
+    request.update(action='observe', payload=dict(name='successor-observe', value=None))
+    assert host.rpc_authorize(path, pin, payload)['admission_sha256'] == pin
+    request['action'] = 'arbitrary-command'
+    with pytest.raises(ValueError, match='ALLOWLIST'): host.rpc_authorize(path, pin, payload)
+    assert not (Path(plan['root'])/'active.json').exists()
+
+
+@pytest.mark.parametrize('bad', ['machine_id', 'role', 'generation', 'boot_id'])
+def test_rpc_local_identity_cannot_be_substituted(local, bad):
+    plan, path, pin, key = ready(local)
+    value = identity(local)
+    value[bad] = 8 if bad == 'generation' else 'foreign'
+    with pytest.raises(ValueError, match='RPC_IDENTITY'): host.rpc_qualify(path, pin, value)
+
+
+def test_boot_unit_requalifies_without_activation_or_broad_capabilities(local):
+    plan, path, pin, key = ready(local)
+    unit = host.boot_unit(path, pin)
+    assert '--plan-sha256 '+pin+' qualify\n' in unit
+    assert ' activate' not in unit
+    assert 'CapabilityBoundingSet=\n' in unit
+    assert 'ProtectSystem=strict\n' in unit and 'NoNewPrivileges=yes\n' in unit
+    assert 'WantedBy=multi-user.target\n' in unit
+
+
+def test_closed_preflight_reads_actual_local_fence(local):
+    plan, path, pin, key = local
+    host.prepare(path, pin)
+    host.qualify(path, pin)
+    assert host.observe(path, pin)['old_closed'] is False
+    with pytest.raises(FileNotFoundError): host.observe(path, pin, closed=True)
+    close_old(local)
+    before = snapshot(Path(plan['root']))
+    assert host.observe(path, pin, closed=True)['old_closed'] is True
+    assert snapshot(Path(plan['root'])) == before
+
+
+def test_generated_rpc_actions_are_pinned_allowlisted_and_read_only_when_required(local):
+    plan, path, pin, key = ready(local)
+    bindings = host.rpc_bindings(path, pin)
+    assert set(bindings['actions']) == {'successor-activate'}
+    assert bindings['actions']['successor-activate']['mutating'] is True
+    assert bindings['actions']['successor-activate']['terminal_results'] == ['ACTIVE']
+    for action in [bindings['qualification'], bindings['authorization'], *bindings['observations'].values()]:
+        assert action['mutating'] is False
+        assert '--plan-sha256' in action['argv'] and pin in action['argv']
+        assert dict(path=str(path), sha256=pin) in action['pins']
+        assert host.dependencies() == action['pins'][3:]
