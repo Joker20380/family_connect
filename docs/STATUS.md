@@ -1,5 +1,13 @@
 # Текущее состояние / Current state
 
+10December23:00UTC — actual physical mailbox publication and retirement expose a missing
+closure-verifier import in the installed source graph. The host now pins both messenger
+package initialization and membership validation before any closure effect;185 targeted
+checks pass4.94s, including missing/tampered dependency regressions. The failed physical
+operation remains UNKNOWN and is not replayed. A fresh five-domain composition is next;
+the complete transfer is still unaccepted. Production is unchanged. NL1 traffic22:58 passes
+authentication,4HTTPS,3DNS and expected egress; the existing renewal/traffic observers continue.
+
 10December22:41UTC — corrected physical HTTP composition passes123.703s on three independent
 kernels:23 preflights, real HTTP/PAM/native retirement, four delivered proofs, retained UNKNOWN,
 response-loss readback and all three reboots. The HTTP unit remains condition-fenced after boot;

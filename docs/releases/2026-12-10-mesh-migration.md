@@ -1,5 +1,28 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Mailbox verifier preflight dependency correction (23:00UTC)
+
+Physical operation `isolated-physical-closure-8ab3289562bc843e` executes the real isolated
+mailbox service on persistent storage, accepts its PAM membership publication, and retires
+the old publication entrypoint. Chat proof attestation then becomes UNKNOWN because the
+host-installed closure source graph omitted `messenger.membership`. Offline read-only disk
+inspection confirms the expected published bytes and lock binding, but the verifier import
+is missing. No result is rewritten and this operation is not replayed.
+
+`mesh_closure_host.SOURCES` now pins `messenger/__init__.py` and `messenger/membership.py`.
+Bootstrap rejects either missing or tampered dependency before any closure effect. The
+185 host/RPC/proof/HTTP regressions pass4.94seconds in a root-owned private fixture. A fresh
+physical composition must still prove the correction; the isolated mailbox fixture remains
+in progress and production receives no deployment, restart or CLOSE.
+
+Source rollback is an ordinary revert only; no production rollback is needed. Retained
+private evidence lives under `physical-successor-20261210/closure-kernel-n` and
+`physical-successor-20261210/http-cli/import-fix.log`. The stopped kernel disks are being
+compressed with decompressed checksums and metadata verification, not discarded. No private
+state or captured runtime archive is committed. NL1's22:58 traffic sample passes the full
+authentication/4HTTPS/3DNS/expected-egress matrix; bounded observers remain live for the
+next natural renewal. That pending cycle is not a PASS.
+
 ## Four actual physical closure domains (22:41UTC)
 
 Fresh `isolated-physical-closure-d6fc4bc7cf14be65` / `closure-kernel-m` passes123.703seconds.

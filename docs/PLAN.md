@@ -21,6 +21,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December23:00UTC — mailbox verifier dependencies are now pinned before closure effects
+(185 regressions). Preserve the failed physical chat attestation UNKNOWN without replay.
+NEXT: fresh actual five-domain composition, then cohort/full capture/admission/API/scheduler.
+No production CLOSE; retain the working OWNER route and existing bounded renewal observation.
+
 10December22:41UTC — actual HTTP plus RU/NL1/NL2 proof delivery and reboot fences pass123.703s;
 do not repeat these unchanged four domains. NEXT joins actual cohort/chat, complete capture,
 independent delivered verification, exclusive admission and normal API/scheduler on separate

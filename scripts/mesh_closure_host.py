@@ -17,7 +17,8 @@ SOURCES = ('control/capture_gate.py', 'control/capture_receiver.py', 'control/ca
            'scripts/mesh_mailbox_entrypoint.py', 'scripts/mesh_sender_retirement.py',
            'scripts/mesh_ssh_retirement.py', 'scripts/mesh_static_close.py', 'scripts/mesh_whole_state.py',
            'scripts/mesh_state_projection.py', 'scripts/mesh_http_proof.py', 'scripts/mesh_http_retirement.py',
-           'scripts/mesh_runtime_history.py', 'scripts/mesh_rpc_outbound.py')
+           'scripts/mesh_runtime_history.py', 'scripts/mesh_rpc_outbound.py',
+           'messenger/__init__.py', 'messenger/membership.py')
 SCHEMA = 'fc-mesh-closure-host-v1'
 
 

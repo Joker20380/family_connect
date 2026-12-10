@@ -1,16 +1,19 @@
 # Production state — current verified facts
 
 Last strict production observation: **10 December 2026,20:32:25UTC**.
-Latest real traffic sample: **20:36:10UTC**. Bounded NL service readback: **22:16:10/11UTC**.
-Development observation: **22:41UTC**.
+Latest real traffic sample: **22:58:02UTC, NL1**; NL2's last accepted sample remains20:36:10UTC.
+Bounded NL service readback: **22:16:10/11UTC**. Development observation: **23:00UTC**.
 Historical evidence below retains its own timestamp; source changes are not deployments.
 
 ## Source, installation and applications
 
 - LinuxData worktree `dad9`; branch `feature/device-technical-metadata-20261115`.
   Latest remote-verified executable before this checkpoint:
-  `4a020ce269bbedde7a47b2739d8d427d4762fdf8` (HTTP proof CLI allowlist,181 regressions).
-  This checkpoint qualifies four actual physical closure domains, not production admission.
+  `0240d25fea84c8dc9fb947133da3480910781af6` (four physical closure domains).
+  This checkpoint pins the mailbox verifier's import graph before closure,185 targeted checks.
+  Actual mailbox publication/retirement succeeded, but its proof attestation encountered the
+  missing import; that operation remains UNKNOWN and is never replayed. Fresh composition
+  is required, not acceptance from the dependency tests. Production installation is unchanged.
 - `isolated-physical-closure-d6fc4bc7cf14be65` passes123.703s with actual HTTP retirement,
   RU/NL1/NL2 closure,23 preflights and four original proofs over restricted RPC. The historical
   UNKNOWN marker is preserved; response-loss readback executes no second business action.
@@ -110,6 +113,8 @@ No broad journal scans, production experiments or working-consumer restarts duri
 
 ## Actual traffic and downtime
 
+- Fresh NL1 sample22:58:02UTC passes Family authentication,4HTTPS,3DNS, expected egress and
+  multiplexing. This is a pre-renewal sample, not proof of continuity through the next renewal.
 - Earlier13:12/13:13 and15:05 native identity/auth/4HTTPS/3DNS/expected-egress passes are
   historical, not evidence against later failures.
 - Eight serialized17:38–17:45 samples: NL1 passes auth but2/4 HTTPS before renewal; NL2

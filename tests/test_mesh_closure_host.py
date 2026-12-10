@@ -65,6 +65,32 @@ def test_qualification_checks_actual_local_source_graph_before_any_effect(local)
     assert not list(local.root.iterdir())
 
 
+@pytest.mark.parametrize('name', ['messenger/__init__.py', 'messenger/membership.py'])
+@pytest.mark.parametrize('bad', ['missing', 'changed'])
+def test_mailbox_imports_are_bootstrap_pinned_before_closure(local, tmp_path, monkeypatch, name, bad):
+    assert name in host.SOURCES
+    original = Path(host.__file__).resolve().parents[1]
+    bundle = tmp_path/'source'
+    for selected in (*host.SOURCES, 'scripts/mesh_closure_host.py'):
+        path = bundle/selected
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes((original/selected).read_bytes())
+        path.chmod(0o600)
+    monkeypatch.setattr(host, '__file__', str(bundle/'scripts/mesh_closure_host.py'))
+    config = dict(local.config, dependencies=host.dependencies(), source_sha256=host.pin(host.__file__)['sha256'])
+    checksum = write(local.path, config)
+    monkeypatch.setattr(sys, 'argv', [host.__file__, '--config', str(local.path), '--sha256', checksum])
+    host.bootstrap()
+    target = bundle/name
+    if bad == 'missing':
+        target.unlink()
+    else:
+        target.write_bytes(b'raise RuntimeError("unexpected import")\n')
+    with pytest.raises((ValueError, FileNotFoundError)):
+        host.bootstrap()
+    assert local.effects == [] and not list(local.root.iterdir())
+
+
 @pytest.mark.parametrize('bad', ['namespace', 'rpc', 'duplicate', 'boot', 'machine', 'source', 'generation', 'expiry'])
 def test_local_configuration_never_uses_foreign_namespace_or_stale_bindings(local, bad):
     config = copy.deepcopy(local.config)
