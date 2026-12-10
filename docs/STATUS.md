@@ -1,5 +1,11 @@
 # Текущее состояние / Current state
 
+10December11:09UTC — successor reader corrections now use actual all_activated eligibility
+without inventing grants;319 local/405 isolated-root selected tests pass, with89/3 explicit skips.
+A fresh1110 stand passes real PID1 load/namespace probes, then composer refuses a user-owned
+test-only adapter copy BEFORE closure intent. Preserve that attempt and expiry; prepare a clean
+source-bound stand rather than replay it. Production remains RU/OWNER-assisted and unchanged.
+
 10December11:00UTC — continuation restores the existing dad9 feature worktree, local da386d32
 and unfinished TLS/reader work. Fresh strict readback verifies RU authority, OWNER-assisted
 scheduled-1796893155-640d3ea52046a52c COMMITTED/CLEANED/unowned all three, floor27546.

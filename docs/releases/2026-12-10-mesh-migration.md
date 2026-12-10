@@ -41,6 +41,44 @@ This local result does not replace the required GitHub Python3.13/full-suite/roo
 
 ## Scope, rollback and remaining checks
 
+## Successor reader recovery and actual sandbox
+
+Retained post-checkpoint1852 evidence shows that the narrow load capability fix already
+allowed isolated successor activation and real native cycles. Its subsequent reader failed
+on timer vector parsing, the bounded procfs boot-id reader and an HTTP module/name collision;
+existing uncommitted corrections are preserved and tested, not overwritten with older source.
+
+The next existing-identity check incorrectly required a physical `restricted_grants` row.
+The real pinned application uses `all_activated`: an activated, unrevoked device/invitation
+is eligible without such a row. The reader now uses the **actual archived application's**
+`activated_grant` on a read-only connection and verifies the captured admission policy and
+delegation. It never inserts a grant or re-enrolls a user. Seven regressions cover missing
+identity, device/invite/grant revocation, wrong family, revision floor and the valid no-row case;
+database bytes stay unchanged. Original1852 failures remain untouched.
+
+Local selection:319 PASS/89 root-only skips; isolated root context:405 PASS/3 skips, including
+normal target, successor admission/reader and retained TLS adapter unit tests. Initial root
+test execution rejects copied user-owned/group-writable Python packages; corrected metadata
+applies only to the isolated test environment, without changing production or weakening guards.
+
+Fresh1110 operation executes the exact PID1 namespace and load probes successfully before
+CLOSE. The composer then rejects a user-owned unrelated adapter source copied for root tests,
+before creating closure intent (`CAPTURE_BINDING_REFUSED`). No old-writer closure or successor
+admission occurs. Preserve this failed preparation and its finite accepted-fixture workloads;
+do not extend their deadlines. The next fresh stand must audit every candidate file's ownership
+before staging late workloads and must not mix test-only copies with the source capsule.
+
+Direct `User=fc-load` for the whole current load service is not compatible with its root-private
+admission, pinned binding and append-only execution receipts. The narrow root supervisor drops
+to the configured sampler UID with all five capability sets empty and NoNewPrivileges; the
+actual pre-CLOSE PID1 probe verifies that boundary. No broad capability grant is introduced.
+Architecturally the coordinator unit requires signer, not load; the activation routine still
+orders initial load before coordinator dispatch. A separate failure-domain change should let
+already-admitted maintenance continue on load failure while keeping initial load qualification
+and fail-closed new-client placement mandatory. This report does not silently waive those gates.
+
+## Operational boundary
+
 No product or public application version changes. No signing, installer/catalog publication,
 production data/key copy, database overwrite or authority transfer has occurred.
 No operational rollback is necessary for these source/test changes. Production remains on

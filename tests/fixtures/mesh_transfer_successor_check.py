@@ -1,9 +1,10 @@
 """Main-operated isolated successor acceptance; never a production or rollback authority."""
 import argparse
 import base64
+import ctypes
 import fcntl
 import hashlib
-import http.client
+import http.client as http_client
 import importlib.util
 import json
 import math
@@ -97,7 +98,18 @@ def command(arguments, timeout=15):
     return completed.stdout
 
 
-def context(root):
+def probe_checker_binding(binding=None):
+    if binding is None:
+        path = Path(__file__).resolve()
+        return dict(path=str(path), sha256=digest(read(path)))
+    require(isinstance(binding, dict) and set(binding) == {'path', 'sha256'} and
+            isinstance(binding['path'], str) and isinstance(binding['sha256'], str) and
+            re.fullmatch(r'[a-f0-9]{64}', binding['sha256']), 'CHECK_PROBE_CHECKER_SCHEMA')
+    pinned(binding)
+    return dict(binding)
+
+
+def context(root, probe_checker=None):
     require(os.geteuid() == 0 and root == ROOT and Path('/.dockerenv').exists(), 'ISOLATED_CONTAINER_ONLY')
     substrate = load(NATIVE / 'substrate.json')
     require(substrate['closure'] == 'NOT_ATTESTED' and
@@ -126,7 +138,8 @@ def context(root):
                           receipt['effect_id'], budget, receipt, admitted_at=active['admitted_at'])
     require(active['effect_id'] == receipt['effect_id'], 'CHECK_ACTIVATION_BINDING')
     return dict(root=root, built=built, master=master, binding=binding, target=target, config=config,
-                mapping=mapping, runtime=runtime, active=active, receipt=receipt)
+                mapping=mapping, runtime=runtime, active=active, receipt=receipt,
+                probe_checker=probe_checker_binding(probe_checker))
 
 
 def unit_properties(name, fields):
@@ -134,9 +147,44 @@ def unit_properties(name, fields):
     require(len(raw) <= 16384, 'CHECK_UNIT_PROPERTIES_BOUND')
     rows = raw.decode().splitlines()
     require(all('=' in row for row in rows), 'CHECK_UNIT_PROPERTIES_FORMAT')
-    value = dict(row.split('=', 1) for row in rows)
-    require(len(value) == len(rows) and set(value) <= set(fields), 'CHECK_UNIT_PROPERTIES_SCHEMA')
+    value = {}
+    for row in rows:
+        field, item = row.split('=', 1)
+        require(field in fields, 'CHECK_UNIT_PROPERTIES_SCHEMA')
+        if field == 'TimersMonotonic':
+            entries = value.setdefault(field, [])
+            require(len(entries) < 8 and len(item) <= 1024 and re.fullmatch(
+                r'\{\s*(OnActiveUSec|OnBootUSec|OnStartupUSec|OnUnitActiveUSec|OnUnitInactiveUSec)='
+                r'[^;{}\r\n]{1,128};\s*next_elapse=[^{}\r\n]{1,128}\}', item), 'CHECK_TIMER_VECTOR_SCHEMA')
+            require(not any(previous.split('=', 1)[0].strip() == item.split('=', 1)[0].strip()
+                            for previous in entries), 'CHECK_TIMER_VECTOR_DUPLICATE')
+            entries.append(item)
+        else:
+            require(field not in value, 'CHECK_UNIT_PROPERTIES_SCHEMA')
+            value[field] = item
     return value
+
+
+def boot_id():
+    path = Path('/proc/sys/kernel/random/boot_id')
+    require(path == path.resolve(strict=True), 'CHECK_BOOT_ID_PATH')
+    descriptor = os.open(path, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW)
+    try:
+        info = os.fstat(descriptor)
+        require(stat.S_ISREG(info.st_mode) and info.st_uid == 0 and info.st_gid == 0 and
+                info.st_dev == Path('/proc').stat().st_dev and not info.st_mode & 0o222,
+                'CHECK_BOOT_ID_SOURCE')
+        filesystem = ctypes.create_string_buffer(256)
+        libc = ctypes.CDLL(None, use_errno=True)
+        libc.fstatfs.argtypes = [ctypes.c_int, ctypes.c_void_p]
+        libc.fstatfs.restype = ctypes.c_int
+        require(libc.fstatfs(descriptor, filesystem) == 0 and
+                ctypes.cast(filesystem, ctypes.POINTER(ctypes.c_long))[0] == 0x9FA0, 'CHECK_BOOT_ID_PROCFS')
+        raw = os.read(descriptor, 128)
+        require(re.fullmatch(rb'[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\n?', raw), 'CHECK_BOOT_ID_UUID')
+        return raw.decode('ascii').strip()
+    finally:
+        os.close(descriptor)
 
 
 def unit_cgroup(value, unit):
@@ -234,6 +282,7 @@ def load_probe_response(config, response, unit):
 
 def namespace_probe(context, role='namespace'):
     require(role in ('namespace', 'load'), 'CHECK_PROBE_ROLE')
+    checker = probe_checker_binding(context.get('probe_checker'))
     root, config = context['runtime'], context['config']
     evidence = context['root'] / 'evidence/fault-harness'
     prefix = role + '-probe'
@@ -262,7 +311,7 @@ def namespace_probe(context, role='namespace'):
             intent['plan_sha256'] == context['binding']['sha256'] and
             intent['effect_id'] == staged['effect_id'] and intent['source_sha256'] == staged['source_sha256'] and
             intent['runtime_sha256'] == staged['runtime_sha256'] and
-            intent['checker'] == dict(path=str(Path(__file__).resolve()), sha256=digest(read(Path(__file__).resolve()))) and
+            intent['checker'] == checker and
             installed['files']['/etc/systemd/system/' + unit] == expected_unit and
             digest(read(root / 'units' / unit)) == expected_unit, 'CHECK_PROBE_C_PINS')
     properties = observation['properties']
@@ -274,7 +323,7 @@ def namespace_probe(context, role='namespace'):
                 for value in (intent['at'], observation['at'])) and
             intent['at'] <= observation['at'] <= context['active']['admitted_at'] and
             observation['at'] <= context['receipt']['expires_at'], 'CHECK_PROBE_ORIGINAL_WINDOW')
-    require(intent['manager']['boot_id'] == read('/proc/sys/kernel/random/boot_id').decode().strip() and
+    require(intent['manager']['boot_id'] == boot_id() and
             digest(read(intent['manager']['executable'])) == intent['manager']['sha256'],
             'CHECK_PROBE_CURRENT_MANAGER')
     response, terminal = namespace_terminal(journal, intent, observation, config['runtime_namespace']['executable'])
@@ -301,6 +350,7 @@ def namespace_probe(context, role='namespace'):
                 source_sha256=staged['source_sha256'], runtime_sha256=staged['runtime_sha256'],
                 effect_id=response['effect_id'], invocation_id=terminal['invocation_id'],
                 terminal_provenance=terminal, raw_properties=properties,
+                checker=checker,
                 unit_sha256=expected_unit, intent_sha256=digest(intent_raw),
                 observation_sha256=digest(observation_raw), journal_sha256=digest(journal),
                 identity=response['identity'], **({'load': response['load']} if role == 'load' else
@@ -326,7 +376,8 @@ def active_timers(context, observed):
                 re.fullmatch('[a-f0-9]{32}', current['InvocationID']) and
                 current['Unit'] == name.removesuffix('.timer') + '.service' and
                 current['Result'] == 'success' and current['ConditionResult'] == 'yes' and
-                current['TimersMonotonic'], 'CHECK_TIMER_NOT_ACTIVE_READY')
+                isinstance(current['TimersMonotonic'], list) and current['TimersMonotonic'] and
+                all(isinstance(item, str) and item for item in current['TimersMonotonic']), 'CHECK_TIMER_NOT_ACTIVE_READY')
         next_events = [current.get(field, '') for field in ('NextElapseUSecMonotonic', 'NextElapseUSecRealtime')]
         if current['SubState'] == 'waiting':
             require(any(value not in ('', '0', '0us', 'n/a', 'infinity') for value in next_events),
@@ -347,7 +398,7 @@ def live_process(pid):
     require(int(raw.split('(', 1)[0].strip()) == pid and fields[0] not in ('Z', 'X'), 'CHECK_PROCESS_NOT_LIVE')
     status = dict(line.split(':', 1) for line in (root / 'status').read_text().splitlines() if ':' in line)
     return dict(pid=pid, start_ticks=fields[19],
-                boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+                boot_id=boot_id(),
                 uid=int(status['Uid'].split()[1]), gid=int(status['Gid'].split()[1]),
                 executable_realpath=os.readlink(root / 'exe'),
                 mount_namespace=os.readlink(root / 'ns/mnt'), cgroup=(root / 'cgroup').read_text())
@@ -417,7 +468,7 @@ def certificate(context):
 
 def http(context, method, route, payload=None):
     settings = context['config']['tls']
-    connection = http.client.HTTPSConnection('localhost', 8443, timeout=10,
+    connection = http_client.HTTPSConnection('localhost', 8443, timeout=10,
                   context=ssl.create_default_context(cafile=settings['certificate']))
     try:
         body = canonical(payload) if payload is not None else None
@@ -530,6 +581,8 @@ def observe(context):
     return dict(schema='fc-mesh-successor-check-v1', result='OBSERVED_NOT_PRODUCTION_ACCEPTANCE',
                 operation=context['master']['operation'], effect_id=context['receipt']['effect_id'],
                 admission_sha256=context['active']['admission_sha256'], source_sha256=digest(read(Path(__file__))),
+                observer=dict(path=str(Path(__file__).resolve()), sha256=digest(read(Path(__file__).resolve()))),
+                probe_checker=probe_checker_binding(context.get('probe_checker')),
                 first_effect_scope='NATIVE_OWNER_ONLY', authoritative_effect_absence_proven=False,
                 old_writer_reopen_permitted=False, target=current, composer=composer,
                 cycles=cycle_observation, actions=actions, runtime_readiness=readiness,
@@ -539,11 +592,15 @@ def observe(context):
                     if key in row})))
 
 
-def snapshot(context, device):
+def snapshot(context, device, eligibility):
     path = Path(context['config']['target_root']) / context['mapping']['root'] / 'access.db'
     with sqlite3.connect(path.as_uri() + '?mode=ro', uri=True) as database:
         database.execute('PRAGMA query_only=ON')
-        grant = database.execute('SELECT revision,revoked FROM restricted_grants WHERE device=?', (device,)).fetchone()
+        database.row_factory = sqlite3.Row
+        grant = eligibility(database)
+        require(grant['device'] == device and not grant['revoked'] and not grant['invite_revoked'] and
+                not grant['grant_revoked'], 'CHECK_ACTIVATED_IDENTITY_REQUIRED')
+        database.row_factory = None
         certificates = database.execute('SELECT revision,serial,expires,certificate FROM restricted_certificates '
                                        'WHERE device=? ORDER BY serial', (device,)).fetchall()
         tables = [row[0] for row in database.execute("SELECT name FROM sqlite_master WHERE type='table'")]
@@ -553,8 +610,7 @@ def snapshot(context, device):
                 rows = database.execute('SELECT * FROM "' + name + '" LIMIT 1001').fetchall()
                 require(len(rows) <= 1000, 'CHECK_COUNTER_SIZE')
                 counters[name] = sorted(rows, key=repr)
-    require(grant is not None and not grant[1], 'CHECK_ACTIVATED_IDENTITY_REQUIRED')
-    return dict(revision=grant[0], certificates=certificates, counters=counters)
+    return dict(revision=grant['revision'], certificates=certificates, counters=counters)
 
 
 def issue(context, folder, deadline):
@@ -568,7 +624,7 @@ def issue(context, folder, deadline):
     from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
     from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
     from cryptography.x509.oid import NameOID
-    from control.friends.restricted import delegation, directory as validate_directory
+    from control.friends.restricted import activated_grant, admission_policy, delegation, directory as validate_directory
     require(str(archive) in sys.modules['control.friends.restricted'].__file__ and
             str(archive) in sys.modules['device_identity.device'].__file__, 'CHECK_NO_REPO_IDENTITY_FALLBACK')
     business = load(context['root'] / 'business.json')
@@ -579,7 +635,12 @@ def issue(context, folder, deadline):
     node = load(context['runtime'] / 'config/node.json')
     anchor = base64.b64decode(read(Path(node['anchor'])).strip(), validate=True)
     require(digest(anchor) == business['anchor_sha256'], 'CHECK_ANCHOR_CHANGED')
-    baseline = snapshot(context, device.reference)
+    _, all_activated = admission_policy(read(Path(node['live']) / 'admission.json'))
+    require(all_activated, 'CHECK_ALL_ACTIVATED_POLICY_REQUIRED')
+    trust, _ = delegation(load(Path(node['live']) / 'issuer.json'), anchor, int(time.time()))
+    def eligibility(database):
+        return activated_grant(database, device.reference, trust['family'], trust['minimum_revision'])
+    baseline = snapshot(context, device.reference, eligibility)
     original_crl = x509.load_pem_x509_crl(read(Path(node['live']) / 'revocations.pem'))
     minimum_crl = original_crl.extensions.get_extension_for_class(x509.CRLNumber).value.crl_number
     save(folder / 'database-before.json', baseline)
@@ -614,7 +675,7 @@ def issue(context, folder, deadline):
                 int(leaf.not_valid_before_utc.timestamp()) <= int(time.time()) and
                 crl.last_update_utc.timestamp() <= time.time() < crl.next_update_utc.timestamp() and
                 int(time.time()) < value['expires_at'] <= int(leaf.not_valid_after_utc.timestamp()), 'CHECK_LEAF_FLOORS')
-        current = snapshot(context, device.reference)
+        current = snapshot(context, device.reference, eligibility)
         save(folder / (prefix + '-database.json'), current)
         observations.append(dict(serial=str(leaf.serial_number), device=device.reference, revision=value['revision'],
                                  minimum_crl=value['minimum_crl'], leaf_sha256=digest(leaf.public_bytes(Encoding.DER)),
@@ -765,12 +826,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=('observe', 'issue', 'restart-api', 'restart-signer', 'reload-tls'))
     parser.add_argument('--root', type=Path, default=ROOT)
+    parser.add_argument('--probe-checker', type=Path)
+    parser.add_argument('--probe-checker-sha256')
     parser.add_argument('--certificate', type=Path)
     parser.add_argument('--certificate-sha256')
     parser.add_argument('--private-key', type=Path)
     parser.add_argument('--private-key-sha256')
     arguments = parser.parse_args()
-    current = context(arguments.root)
+    require((arguments.probe_checker is None) == (arguments.probe_checker_sha256 is None),
+            'CHECK_PROBE_CHECKER_PAIR_REQUIRED')
+    checker = None if arguments.probe_checker is None else dict(
+        path=str(arguments.probe_checker), sha256=arguments.probe_checker_sha256)
+    current = context(arguments.root, checker)
     result = observe(current) if arguments.action == 'observe' else action(current, arguments)
     print(json.dumps(result, sort_keys=True))
 

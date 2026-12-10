@@ -6,6 +6,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import sqlite3
 import sys
 from types import SimpleNamespace
 
@@ -27,6 +28,40 @@ def replace_field(value, fields, replacement):
     for field in fields[:-1]:
         value = value[field]
     value[fields[-1]] = replacement
+
+
+@pytest.mark.parametrize('denial', [None, 'device', 'invite', 'grant', 'family', 'revision', 'missing'])
+def test_snapshot_uses_real_activated_eligibility_without_inventing_grants(tmp_path, denial):
+    from control.friends.restricted import activated_grant
+    from control.friends.access import Rejected
+
+    root = tmp_path / 'access'
+    root.mkdir()
+    path = root / 'access.db'
+    with sqlite3.connect(path) as database:
+        database.executescript('''
+            CREATE TABLE devices(device TEXT, revoked INTEGER);
+            CREATE TABLE invites(device TEXT, revoked INTEGER);
+            CREATE TABLE restricted_grants(device TEXT, family TEXT, revision INTEGER, revoked INTEGER);
+            CREATE TABLE restricted_certificates(device TEXT, revision INTEGER, serial TEXT, expires INTEGER, certificate TEXT);
+        ''')
+        if denial != 'missing':
+            database.execute('INSERT INTO devices VALUES (?,?)', ('existing', int(denial == 'device')))
+        database.execute('INSERT INTO invites VALUES (?,?)', ('existing', int(denial == 'invite')))
+        if denial in ('grant', 'family', 'revision'):
+            database.execute('INSERT INTO restricted_grants VALUES (?,?,?,?)',
+                ('existing', 'foreign' if denial == 'family' else 'family', 1 if denial == 'revision' else 2,
+                 int(denial == 'grant')))
+    before = path.read_bytes()
+    context = dict(config=dict(target_root=str(tmp_path)), mapping=dict(root='access'))
+    def eligibility(database):
+        return activated_grant(database, 'existing', 'family', 2)
+    if denial is None:
+        assert check.snapshot(context, 'existing', eligibility) == dict(revision=2, certificates=[], counters={})
+    else:
+        with pytest.raises(Rejected):
+            check.snapshot(context, 'existing', eligibility)
+    assert path.read_bytes() == before
 
 
 class SyntheticEvidence:
@@ -106,7 +141,7 @@ class SyntheticEvidence:
             self.properties[timer] = dict(
                 LoadState='loaded', ActiveState='active', SubState='waiting', InvocationID='7' * 32,
                 Unit='fc-synthetic-' + name + '.service', Result='success', ConditionResult='yes',
-                TimersMonotonic='{ OnUnitInactiveUSec=1min; next_elapse=3h }',
+                TimersMonotonic=['{ OnUnitInactiveUSec=1min; next_elapse=3h }'],
                 NextElapseUSecMonotonic='3h', NextElapseUSecRealtime='n/a')
             self.observed[key] = dict(ActiveState='active', InvocationID='7' * 32)
         self.current = dict(result='ACTIVATION_DISPATCHED', units=self.observed,
@@ -202,6 +237,7 @@ class SyntheticEvidence:
 @pytest.fixture
 def evidence(monkeypatch):
     value = SyntheticEvidence()
+    monkeypatch.setattr(check, 'boot_id', lambda: '8' * 32)
     monkeypatch.setattr(check, 'read', lambda name: value.files[Path(name)])
     monkeypatch.setattr(check, 'unit_properties', lambda name, fields: {
         key: item for key, item in value.properties[name].items() if key in fields})
@@ -554,3 +590,131 @@ def test_unit_property_parser_duplicate_rejected(monkeypatch):
     monkeypatch.setattr(check, 'command', lambda *args, **kwargs: b'ActiveState=active\nActiveState=inactive\n')
     with pytest.raises(ValueError, match='CHECK_UNIT_PROPERTIES_SCHEMA'):
         check.unit_properties('test.timer', ('ActiveState',))
+
+
+@pytest.mark.parametrize('role', ['namespace', 'load'])
+def test_original_probe_checker_is_explicit_and_never_relabelled(evidence, role):
+    original = dict(path='/synthetic-original-checker.py', sha256=check.digest(b'original checker'))
+    evidence.files[Path(original['path'])] = b'original checker'
+    evidence.context['probe_checker'] = original
+    intent_path = evidence.evidence / (role + '-probe-intent.json')
+    intent = json.loads(evidence.files[intent_path])
+    intent['checker'] = original
+    evidence.put(intent_path, intent)
+    result = check.namespace_probe(evidence.context, role)
+    assert result['result'] == 'VERIFIED' and result['checker'] == original
+    assert result['checker']['path'] != str(SIDECAR)
+
+
+@pytest.mark.parametrize('change', ['bytes', 'path', 'intent-sha256'])
+def test_original_probe_checker_must_match_bytes_and_historical_intent(evidence, change):
+    original = dict(path='/synthetic-original-checker.py', sha256=check.digest(b'original checker'))
+    evidence.files[Path(original['path'])] = b'original checker'
+    evidence.context['probe_checker'] = original
+    intent_path = evidence.evidence / 'namespace-probe-intent.json'
+    intent = json.loads(evidence.files[intent_path])
+    intent['checker'] = copy.deepcopy(original)
+    if change == 'bytes':
+        evidence.files[Path(original['path'])] = b'changed original checker'
+    elif change == 'path':
+        intent['checker']['path'] = '/different-checker.py'
+    else:
+        intent['checker']['sha256'] = '0' * 64
+    evidence.put(intent_path, intent)
+    with pytest.raises(ValueError, match='CHECK_PIN_CHANGED|CHECK_PROBE_C_PINS'):
+        check.namespace_probe(evidence.context)
+
+
+@pytest.mark.parametrize('binding', [dict(path='/public', sha256='wrong'), dict(path='/public'),
+    dict(path='/public', sha256='a' * 64, unbound=True), []])
+def test_probe_checker_schema_is_finite(binding):
+    with pytest.raises(ValueError, match='CHECK_PROBE_CHECKER_SCHEMA'):
+        check.probe_checker_binding(binding)
+
+
+@pytest.mark.parametrize('method,payload,status,raw', [
+    ('GET', None, 503, b'{"state":"unavailable"}'),
+    ('POST', {'signed': 'synthetic'}, 200, b'{"accepted":"unchanged"}'),
+])
+def test_actual_http_helper_not_shadowed_by_its_function_name(monkeypatch, method, payload, status, raw):
+    calls = []
+    tls = object()
+    class Connection:
+        def __init__(self, host, port, **kwargs):
+            calls.append(('connect', host, port, kwargs))
+        def request(self, *args, **kwargs):
+            calls.append(('request', args, kwargs))
+        def getresponse(self):
+            return SimpleNamespace(status=status, read=lambda maximum: raw)
+        def close(self):
+            calls.append(('close',))
+    monkeypatch.setattr(check.ssl, 'create_default_context', lambda *, cafile: tls if cafile == '/pinned-cert.pem' else None)
+    monkeypatch.setattr(check.http_client, 'HTTPSConnection', Connection)
+    context = dict(config=dict(tls=dict(certificate='/pinned-cert.pem')))
+    assert check.http(context, method, '/status/server-load.json', payload) == (status, raw)
+    assert calls[0] == ('connect', 'localhost', 8443, dict(timeout=10, context=tls))
+    assert calls[1][2]['body'] == (None if payload is None else check.canonical(payload))
+    assert calls[-1] == ('close',)
+
+
+def test_actual_http_helper_closes_on_response_bound_failure(monkeypatch):
+    closed = []
+    connection = SimpleNamespace(request=lambda *args, **kwargs: None,
+        getresponse=lambda: SimpleNamespace(status=200, read=lambda maximum: b'x' * maximum),
+        close=lambda: closed.append(True))
+    monkeypatch.setattr(check.ssl, 'create_default_context', lambda **kwargs: object())
+    monkeypatch.setattr(check.http_client, 'HTTPSConnection', lambda *args, **kwargs: connection)
+    with pytest.raises(ValueError, match='CHECK_HTTP_SIZE'):
+        check.http(dict(config=dict(tls=dict(certificate='/public.pem'))), 'GET', '/status/server-load.json')
+    assert closed == [True]
+
+
+def test_actual_shaped_systemd_timer_vector_keeps_both_deadlines(monkeypatch):
+    entries = ['{ OnUnitInactiveUSec=1min; next_elapse=3h }', '{ OnActiveUSec=1min; next_elapse=2h }']
+    raw = ('ActiveState=active\n' + ''.join('TimersMonotonic=' + item + '\n' for item in entries)).encode()
+    monkeypatch.setattr(check, 'command', lambda *args, **kwargs: raw)
+    value = check.unit_properties('synthetic.timer', ('ActiveState', 'TimersMonotonic'))
+    assert value == dict(ActiveState='active', TimersMonotonic=entries)
+
+
+@pytest.mark.parametrize('raw', [
+    b'ActiveState=active\nActiveState=active\n',
+    b'Unrequested=active\n', b'TimersMonotonic=not-a-typed-vector\n',
+    b'TimersMonotonic={ OnActiveUSec=1min; next_elapse=2h }\n' * 2,
+    b'TimersMonotonic={ OnUnknownUSec=1min; next_elapse=2h }\n',
+])
+def test_other_duplicates_and_malformed_timer_vectors_refuse(monkeypatch, raw):
+    monkeypatch.setattr(check, 'command', lambda *args, **kwargs: raw)
+    with pytest.raises(ValueError, match='CHECK_UNIT_PROPERTIES_SCHEMA|CHECK_TIMER_VECTOR_'):
+        check.unit_properties('synthetic.timer', ('ActiveState', 'TimersMonotonic'))
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='procfs-only fixed kernel source')
+def test_real_boot_id_read_is_bounded_at_128(monkeypatch):
+    original = os.read
+    sizes = []
+    def bounded(descriptor, size):
+        sizes.append(size)
+        return original(descriptor, size)
+    monkeypatch.setattr(check.os, 'read', bounded)
+    actual = check.boot_id()
+    assert actual == Path('/proc/sys/kernel/random/boot_id').read_text().strip()
+    assert sizes == [128]
+
+
+@pytest.mark.parametrize('raw', [b'', b'x' * 128, b'8' * 32, b'8' * 36 + b'\n',
+    b'88888888-8888-8888-8888-888888888888\nforeign'])
+def test_fixed_boot_id_rejects_non_uuid_data(monkeypatch, raw):
+    monkeypatch.setattr(check.os, 'read', lambda descriptor, size: raw)
+    with pytest.raises(ValueError, match='CHECK_BOOT_ID_UUID'):
+        check.boot_id()
+
+
+def test_boot_id_rejects_non_root_source(monkeypatch):
+    original = os.fstat
+    def foreign(descriptor):
+        info = original(descriptor)
+        return SimpleNamespace(st_mode=info.st_mode, st_uid=1000, st_gid=0, st_dev=info.st_dev)
+    monkeypatch.setattr(check.os, 'fstat', foreign)
+    with pytest.raises(ValueError, match='CHECK_BOOT_ID_SOURCE'):
+        check.boot_id()

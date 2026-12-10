@@ -21,6 +21,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December11:09UTC — continue the SAME full-operation gate on a clean source capsule after
+1110's pre-CLOSE metadata refusal. Verify all candidate ownership before staging finite late
+workloads; retain the original failed preparation. Actual PID1 load probes pass, but complete
+transfer/normal NL1 API/client continuity/OWNER-free renewal are still required.
+
 10December11:00UTC — SAME selected RU→NL1 migration. Recover the local load fix and unfinished
 reader/TLS adapter, repair the exact phase0 lifecycle readiness race, then finish a fresh complete
 isolated transfer with actual scheduled renewal, existing identity and restart/replacement proofs.
