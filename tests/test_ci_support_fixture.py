@@ -1,3 +1,5 @@
+import ast
+import fnmatch
 import hashlib
 import json
 from pathlib import Path
@@ -55,3 +57,15 @@ def test_native_ci_keeps_gil_systemd_and_zero_skip_gate(tmp_path):
     assert receipt(tmp_path, 'tested-source')['result'] == 'FAIL'
     assert receipt(tmp_path, 'tested-source')['suites']['support-native']['skipped'] == 1
     assert 'sysctl' not in workflow and 'ptrace_scope' not in workflow
+
+
+def test_native_ci_trigger_and_selection_cover_the_live_marker_regression():
+    import shlex
+    workflow = (fixture.ROOT / '.github/workflows/ha02-native.yml').read_text()
+    paths = [ast.literal_eval(line.strip().split(':', 1)[1].strip()) for line in workflow.splitlines()
+             if line.strip().startswith('paths:')]
+    assert len(paths) == 2
+    assert all(any(fnmatch.fnmatchcase('tests/test_support_lifecycle.py', pattern) for pattern in group)
+               for group in paths)
+    command = shlex.split(next(line for line in workflow.splitlines() if '-k ' in line and 'test_support_lifecycle.py' in line))
+    assert command[command.index('-k')+1] == 'settlement or v1_ or native_marker_creation'

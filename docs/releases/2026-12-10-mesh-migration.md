@@ -1,5 +1,16 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Native CI trigger coverage (19:00UTC)
+
+Inspection after the lifecycle correction finds that native support CI does not trigger on
+`tests/test_support_lifecycle.py` changes. Both push and PR filters now include that file.
+The settlement selection adds `native_marker_creation` while retaining `settlement or v1_`;
+all six required suite receipts and zero-skip checks remain intact.17 CI fixture/receipt
+checks pass0.26s, including actual path matching for both triggers. This sends a changed
+candidate through the mandatory native workflow, not an unchanged rerun or old-SHA waiver.
+No production changes. Finished source capsules are compressed only after verifying their
+decompressed SHA256; failures, private evidence and original operation history are retained.
+
 ## Actual failover CI live-marker race (18:56UTC)
 
 e57d5318 phase048612945407 fails in failover job149389962207, while the ordinary job passes.

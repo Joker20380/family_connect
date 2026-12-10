@@ -1,5 +1,10 @@
 # Текущее состояние / Current state
 
+10December19:00UTC — native workflow path filters omitted the changed lifecycle test.
+Both push/PR triggers now include it; the new deterministic marker-refusal regression joins
+the existing settlement/v1 selection without removing cases.17 CI-fixture/receipt checks
+pass. Await this exact candidate's native and phase0 results; source push is not acceptance.
+
 10December18:56UTC — actual e57d5318 phase0 fails only in failover at the live-marker fixture:
 an unsynchronized snapshot races the live worker and correctly returns INPUT_CHANGED. A
 deterministic real-gate creation/write interleaving reproduces that refusal. The witness test

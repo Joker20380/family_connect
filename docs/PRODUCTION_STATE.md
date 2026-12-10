@@ -100,6 +100,10 @@ The verified numeric-IP TLS adapter remains source-only; TLS verification is not
 
 ## Engineering gates and one next step
 
+19:00UTC source-only: native CI now triggers on lifecycle-test changes and selects the new
+deterministic refusal regression alongside settlement/v1 checks;17 fixture tests pass.
+Its actual native/phase0 outcomes remain pending, not inferred from earlier SHA results.
+
 Latest CI observation18:51UTC: e57d5318 native SUCCESS; phase0 FAILURE at the live-marker
 fixture; Linux cancelled after supersession.469ae9ac Android SUCCESS, phase048620706064 and
 Linux48620706020 running. No old-SHA PASS qualifies the new implementation. The actual

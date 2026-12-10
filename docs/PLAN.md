@@ -21,6 +21,10 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December19:00UTC — native lifecycle trigger/selection coverage is corrected and tested
+(17 checks). Existing mandatory suites remain intact. CI runs independently; the selected
+engineering NEXT remains actual physical successor receiver/PID1/separate-kernel composition.
+
 10December18:56UTC — e57d5318 phase0's live-marker race is reproduced and the fixture is
 synchronized without weakening INPUT_CHANGED.16 lifecycle cases pass; one user-systemd
 case is not run locally. Await new exact-candidate CI while proceeding to real physical
