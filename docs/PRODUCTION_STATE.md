@@ -1,6 +1,7 @@
 # Production state — observed, not inferred from source
 
-Last actual observation: **10 December 2026, 13:13 UTC**. This supersedes the
+Last actual observation: **10 December 2026, 13:39 UTC** (bounded observer;
+last strict three-node readback13:27UTC). This supersedes the
 5 December continuity deadlines in historical reports, not their failure evidence.
 
 ## Source and versions
@@ -28,8 +29,16 @@ Last actual observation: **10 December 2026, 13:13 UTC**. This supersedes the
   SHA256 manifests verify. Linux package version is0.2.12~ci.preview.1 (application0.2.12),
   Windows unsigned installer0.2.17. Linux retains the six-file updater format/public key.
   No installation, signing, public release or catalog change is implied.
-- Changed-input CI for082cbbd0: Android wire48550478193 SUCCESS; phase048550478253
-  and Linux control48550478212 remain IN_PROGRESS at13:10UTC, not accepted yet.
+- Changed-input CI for082cbbd0: Android wire48550478193, phase048550478253 and
+  Linux control48550478212 SUCCESS (checked13:27UTC). Documentation-head
+  phase048554026945 is still running. These results do not qualify subsequent code changes.
+- New runtime-history source is not deployed: bounded active records, durable lossless
+  archive/checkpoint and replay tombstones; UNKNOWN, initial publications and the original
+  first authoritative effect remain retained.17 root fault/ledger-soak checks and62 target
+  checks pass;3 installed-runtime checks are unavailable in this unit environment.
+  The accelerated10,081 records do not prove physical-host or production autonomy.
+  Native participant completed-ledger4096 and other native recovery-history limits still
+  require a separate compatible lifecycle; no claim that all lifetime limits are removed.
 
 ## Roles and continuity
 

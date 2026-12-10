@@ -1,5 +1,37 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Runtime active-history lifecycle candidate (13:39UTC)
+
+`mesh_runtime_history.py` replaces runner cycle/publication exhaustion with automatic
+lossless archival under the existing exclusive coordinator or publisher locks. A batch
+contains exact private file bytes, per-file SHA256, settlement evidence, admission/effect
+binding and a hash-chain link. The SQLite FULL-synchronous transaction atomically publishes
+the batch, anti-replay index and generation checkpoint before any original file is removed.
+Cleanup rechecks archived/source hashes and resumes after process death. It does not rerun
+a business operation. Active UNKNOWN or missing terminal results block new work; original
+initial-publication and first-authoritative-effect references are not moved.
+
+COMMITTED coordinator archival additionally requires actual CLEANED replies from all three
+native participants; NOOP is separately required to have no recorded mutating signer RPC.
+The checkpoint archives runtime evidence, not native live materials, floors, claims, signer
+keys or databases. No archived state is ever substituted for current authority state.
+Disk reserve,32-record/32MiB batches and2MiB SQLite cache bound per-pass resources. Full
+archive verification is available; each automatic pass also scrubs the next historical batch.
+Disk pressure/corruption refuses new work while retaining recovery evidence, not silent pruning.
+
+Root qualification:17 PASS including four actual SIGKILL boundaries, SQLITE_FULL during
+archive insertion, corruption before source cleanup, changed sources, wrong admission,
+UNKNOWN retention, replay refusal and10,081 accelerated coordinator ledger records with
+over600 rollovers.62 existing target tests PASS;3 installed native/system tests skipped in
+this unit environment. An initial run lacked the fixture's `fc-load` OS account; the corrected
+test environment supplies the documented UID/GID without changing assertions or production.
+This is not a full native seven-day soak, publication soak, independent-host or reboot gate.
+The separate installed native completed-ledger4096/recovery-request/online-history limits
+are explicitly still open; do not treat this candidate as unlimited production operation.
+No production deployment/CLOSE occurs. Rollback of this unadmitted source candidate is
+selection of the prior candidate; after admission only forward recovery from current state
+is permitted, never restoring an old database or replaying an uncertain operation.
+
 ## Restored context and production audit
 
 Work continues in the existing feature/dad9 worktree. Main is not used as the source

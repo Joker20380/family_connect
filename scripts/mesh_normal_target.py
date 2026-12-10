@@ -267,7 +267,8 @@ def result(plan, pin, config, outcome, pins, *, package=False):
                     publisher=config.get('load_publisher'), historical_state='NOT_EXPOSED_AS_CURRENT'),
                 retention_policy=dict(max_cycles=config.get('max_cycles', 1440),
                     max_publications=config.get('max_publications', 10000),
-                    exhaustion='STOP_NEW_WORK_RETAIN_HISTORY_REQUIRE_SEPARATE_CURATION'),
+                    settled='AUTOMATIC_LOSSLESS_ARCHIVE_DURABLE_CHECKPOINT',
+                    exhaustion='REFUSE_UNKNOWN_OR_DISK_PRESSURE_RETAIN_ALL_EVIDENCE'),
                 certificate_lifecycle=dict(mode='RETAINED_RENEWAL_NEW_LISTENER_OBSERVER',
                     renewal_source_sha256=config['tls'].get('lifecycle', {}).get('sha256'),
                     renewal_schedule_qualified=False))
@@ -409,6 +410,7 @@ def artifacts(plan_path, pin, plan, config, mapping):
     files = {'runner.py': runner, 'scripts/__init__.py': b'',
              'scripts/mesh_normal_target.py': read(Path(__file__).resolve()),
              'scripts/mesh_http_retirement.py': read(Path(__file__).resolve().with_name('mesh_http_retirement.py')),
+             'scripts/mesh_runtime_history.py': read(Path(__file__).resolve().with_name('mesh_runtime_history.py')),
              'application/friends-http.pyz': pinned(config['archive']),
              'application/native-api.pyz': pinned(config['runtime']['native_archive']),
              'config/node.json': canonical(node),

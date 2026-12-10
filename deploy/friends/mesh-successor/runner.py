@@ -23,6 +23,7 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from scripts import mesh_normal_target as target
+from scripts.mesh_runtime_history import History, MAX_BATCH_RECORDS
 
 MAX_RPC = 2 * 1024 * 1024
 CAPTURE_MODULE = None
@@ -322,17 +323,30 @@ def coordinate_cycle(config, receipt, operation):
     root = Path(config['root'])
     cycle_intent = json.loads(target.read(root / 'records/cycles' / operation / 'intent.json'))
     native_ssh = runtime_controller.SshNode
+    settings = json.loads(target.read(root / 'config/coordinator.json'))
+    cleaned = {}
+    rpc_files = {}
+
+    def completed(role, action, value):
+        if action == 'cleanup':
+            target.require(value['operation_id'] == operation and value['result'] == 'CLEANED',
+                           'TARGET_COORDINATOR_CLEANUP_READBACK')
+            cleaned[role] = value
+        return value
 
     class DeadlineSshNode:
         def __init__(self, *arguments, **keywords):
             self.node = native_ssh(*arguments, **keywords)
+            self.role = 'NL' if keywords.get('forced') == settings['ssh'] else 'NL2'
+            target.require(self.role == 'NL' or keywords.get('forced') == settings['secondary']['ssh'],
+                           'TARGET_COORDINATOR_ROUTE')
 
         def call(self, action, operation_id, payload=None):
             target.require(operation_id == operation, 'TARGET_COORDINATOR_OPERATION')
             budget = cycle_deadline(config, cycle_intent, action)
             value = self.node.call(action, operation_id, payload)
             budget.remaining()
-            return value
+            return completed(self.role, action, value)
 
     class SocketNode:
         def __init__(self, node, source):
@@ -344,12 +358,18 @@ def coordinate_cycle(config, receipt, operation):
             with socket.socket(socket.AF_UNIX) as connection:
                 connection.settimeout(min(120, budget.remaining()))
                 connection.connect(str(root / 'records/signer.sock'))
-                send(connection, dict(schema=1, role='RU', action=action, operation_id=operation_id,
-                                      expected_source_sha256=self.source, payload=payload))
+                request = dict(schema=1, role='RU', action=action, operation_id=operation_id,
+                               expected_source_sha256=self.source, payload=payload)
+                send(connection, request)
                 response = receive(connection)
                 target.require(response['ok'] is True, 'TARGET_SIGNER_RESULT_UNKNOWN')
                 budget.remaining()
-                return response['value']
+                if action not in READ_ACTIONS:
+                    request_pin = target.digest(target.canonical(request))
+                    for suffix in ('intent', 'result'):
+                        path = root / 'records' / ('rpc-' + request_pin + '-' + suffix + '.json')
+                        rpc_files[str(path)] = target.digest(target.read(path))
+                return completed('RU', action, response['value'])
 
     runtime_controller.LocalNode = SocketNode
     runtime_controller.SshNode = DeadlineSshNode
@@ -364,13 +384,73 @@ def coordinate_cycle(config, receipt, operation):
     target.require(value['result'] in ('NOOP', 'COMMITTED'), 'TARGET_COORDINATOR_UNSETTLED')
     if value['result'] == 'COMMITTED':
         target.require(value['operation_id'] == operation, 'TARGET_COORDINATOR_OPERATION')
-        settings = json.loads(target.read(root / 'config/coordinator.json'))
         transaction = target.read(Path(settings['coordinator_state']) / 'transaction.json')
         record = json.loads(transaction)
         target.require(record['operation_id'] == operation and record['state'] == 'COMMITTED' and
                        record['commit_decided'] is True, 'TARGET_COORDINATOR_COMMIT_READBACK')
         value['transaction_sha256'] = target.digest(transaction)
+        target.require(set(cleaned) == {'RU', 'NL', 'NL2'}, 'TARGET_COORDINATOR_CLEANUP_READBACK')
+    else:
+        target.require(not cleaned and not rpc_files, 'TARGET_NOOP_WITH_EFFECTS')
+    value['history_settlement'] = dict(schema='fc-mesh-cycle-settlement-v1', operation_id=operation,
+                                      cleaned=cleaned, rpc_files=rpc_files)
     return value
+
+
+def retained_cycles(root):
+    protected = set()
+    marker = root / 'initial-publications.json'
+    if marker.exists():
+        protected.update(Path(value['path']) for value in json.loads(target.read(marker))['publications'].values())
+    first = root / 'records/first-effect-result.json'
+    if first.exists():
+        observed = json.loads(target.read(first))['observed']
+        request = json.loads(target.read(observed['request_path']))['request']
+        protected.add(root / 'records/cycles' / request['operation_id'])
+    return protected
+
+
+def cycle_record(root, cycle, effect_id):
+    intent_raw = target.read(cycle / 'intent.json')
+    intent = json.loads(intent_raw)
+    target.require(intent['effect_id'] == effect_id and intent['operation_id'] == cycle.name,
+                   'TARGET_CYCLE_BINDING')
+    target.require((cycle / 'result.json').exists(), 'TARGET_CYCLE_UNKNOWN_NO_REPLAY')
+    terminal = json.loads(target.read(cycle / 'result.json'))
+    value = terminal['value']
+    target.require(terminal['intent_sha256'] == target.digest(intent_raw) and
+                   value['result'] in ('NOOP', 'COMMITTED'), 'TARGET_CYCLE_UNSETTLED')
+    proof = value.get('history_settlement')
+    if proof is None:
+        return None
+    target.require(proof['schema'] == 'fc-mesh-cycle-settlement-v1' and
+                   proof['operation_id'] == cycle.name, 'TARGET_CYCLE_SETTLEMENT')
+    files = list(cycle.iterdir())
+    if value['result'] == 'COMMITTED':
+        target.require(set(proof['cleaned']) == {'RU', 'NL', 'NL2'} and all(
+            item['result'] == 'CLEANED' and item['operation_id'] == cycle.name
+            for item in proof['cleaned'].values()), 'TARGET_CYCLE_SETTLEMENT')
+    else:
+        target.require(not proof['cleaned'] and not proof['rpc_files'], 'TARGET_NOOP_WITH_EFFECTS')
+    for spelling, checksum in proof['rpc_files'].items():
+        path = target.within(spelling, root / 'records')
+        target.require(path.parent == root / 'records' and re.fullmatch(r'rpc-[a-f0-9]{64}-(intent|result)\.json', path.name)
+                       and target.digest(target.read(path)) == checksum, 'TARGET_CYCLE_RPC_BINDING')
+        files.append(path)
+    return dict(path=cycle, files=files, settlement=value)
+
+
+def rotate_history(history, connection, folder, maximum, records):
+    entries = sorted(folder.iterdir())
+    history.assert_active(connection, entries)
+    if len(entries) < maximum:
+        return
+    protected = retained_cycles(history.root)
+    protected.add(entries[-1])
+    selected = [record for record in records if record is not None and record['path'] not in protected]
+    target.require(selected, 'TARGET_HISTORY_NO_SETTLED_RECORDS')
+    history.archive(connection, selected[:MAX_BATCH_RECORDS])
+    target.require(len(list(folder.iterdir())) < maximum, 'TARGET_HISTORY_ACTIVE_LIMIT')
 
 
 def maintenance_lock(root, *, exclusive):
@@ -397,10 +477,16 @@ def publish(config, receipt, role):
         folder = root / 'records/publications' / role
         folder.mkdir(mode=0o700, parents=True, exist_ok=True)
         target.sync_directory(folder.parent)
-        target.publication_history(root, role, receipt['effect_id'])
-        maximum = config.get('max_publications', 10000)
-        target.require(type(maximum) is int and 0 < maximum <= 100000 and len(list(folder.iterdir())) < maximum,
-                       'TARGET_PUBLICATION_HISTORY_LIMIT')
+        history = History(root, role, receipt['effect_id'])
+        with history.database() as connection:
+            history.recover(connection)
+            target.publication_history(root, role, receipt['effect_id'])
+            maximum = config.get('max_publications', 10000)
+            target.require(type(maximum) is int and 0 < maximum <= 100000, 'TARGET_PUBLICATION_HISTORY_LIMIT')
+            records = [dict(path=cycle, files=list(cycle.iterdir()),
+                            settlement=json.loads(target.read(cycle / 'result.json')))
+                       for cycle in sorted(folder.iterdir())]
+            rotate_history(history, connection, folder, maximum, records)
         cycle = folder / ('publication-' + str(time.time_ns()) + '-' + secrets.token_hex(4))
         cycle.mkdir(mode=0o700)
         target.sync_directory(folder)
@@ -443,21 +529,22 @@ def coordinate(config, receipt):
         fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if config.get('publishers') is not None:
             for role in ('chat', 'directory'):
+                history = History(root, role, receipt['effect_id'])
+                with history.database() as connection:
+                    history.recover(connection)
                 target.publication_history(root, role, receipt['effect_id'])
         cycles = root / 'records/cycles'
         if not cycles.exists():
             cycles.mkdir(mode=0o700)
             target.sync_directory(cycles.parent)
-        entries = list(cycles.iterdir())
         maximum = config.get('max_cycles', 1440)
-        target.require(type(maximum) is int and 0 < maximum <= 10000 and len(entries) < maximum,
+        target.require(type(maximum) is int and 0 < maximum <= 10000,
                        'TARGET_CYCLE_BUDGET_EXHAUSTED')
-        for previous in entries:
-            intent_raw = target.read(previous / 'intent.json')
-            target.require((previous / 'result.json').exists(), 'TARGET_CYCLE_UNKNOWN_NO_REPLAY')
-            terminal = json.loads(target.read(previous / 'result.json'))
-            target.require(terminal['intent_sha256'] == target.digest(intent_raw) and
-                           terminal['value']['result'] in ('NOOP', 'COMMITTED'), 'TARGET_CYCLE_UNSETTLED')
+        history = History(root, 'coordinator', receipt['effect_id'])
+        with history.database() as connection:
+            history.recover(connection)
+            records = [cycle_record(root, cycle, receipt['effect_id']) for cycle in sorted(cycles.iterdir())]
+            rotate_history(history, connection, cycles, maximum, records)
         operation = 'scheduled-' + str(int(time.time())) + '-' + secrets.token_hex(8)
         cycle = cycles / operation
         cycle.mkdir(mode=0o700)

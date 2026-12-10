@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December13:39UTC — implement physical-host receiver and remaining native history limits;
+runtime active-history archival is now implemented, with17 root fault/soak tests and62 target
+tests passing (3 unavailable installed-runtime tests skipped). Qualify the changed composition
+and actual business RPC across independent hosts before production CLOSE. The10,081-record
+test is accelerated ledger work only, not seven production days, publication soak or full
+native scheduled renewal. Keep the existing OWNER observer and15:44UTC credential deadline.
+
 10December13:12UTC — the corrected full isolated1259 composition is complete, including
 real scheduled COMMITTED/CLEANED renewal and controller/listener/scheduler recovery.
 Direct NL1→NL2 authenticated reconnects need no OWNER; the finite nonce-only probe grant

@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+10December13:39UTC — the13:27UTC strict production readback verifies scheduled
+1796903055-53a80a8e248f9555 COMMITTED/CLEANED/unowned on all three nodes; validity remains
+15:44:44UTC. The existing bounded observer remains active, not duplicated. 082cbbd0
+phase0 and Linux control CI now pass. Successor runtime history now archives explicitly
+settled cycles/publications with a FULL-synchronous SQLite checkpoint, immutable hashed
+compressed batches, replay index and restartable source cleanup. Root tests cover actual
+SIGKILL, SQLITE_FULL, corruption and10,081 accelerated coordinator records (not production
+days or native renewal acceptance). UNKNOWN and original first-effect/admission evidence stay
+active. Native participant completed-ledger4096 and physical receiver/reboot remain separate
+unresolved gates. No production CLOSE, deployment or autonomy claim.
+
 10December13:12UTC — fresh isolated1259 on082cbbd0 completes the real full composition:
 closure/capture/verify/apply, controller loss, exclusive admission/lost response, natural
 COMMITTED/CLEANED renewal, same identity, API/signer/TLS and scheduler restart, old-writer
