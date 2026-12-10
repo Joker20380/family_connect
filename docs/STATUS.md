@@ -1,5 +1,10 @@
 # Текущее состояние / Current state
 
+10December11:29UTC —1122 now passes API/signer restart and real TLS certificate reload.
+Final historical composer read exposes a fixture defect: renewable TLS bytes were pinned as
+immutable execution dependencies. Keep initial hashes in the manifest, classify only those
+two renewable paths, retain all other pins;187 tests PASS. Existing1122 remains unchanged.
+
 10December11:21UTC — independent kernel-peer/process/PID1 readback confirms1112's signer
 replacement without repeating its restart or rewriting UNKNOWN. Correct the observer to use
 SO_PEERCRED plus changed InvocationID instead of a recyclable socket inode;164 tests PASS.

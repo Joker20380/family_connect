@@ -21,6 +21,10 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December11:29UTC — finish the full operation with initial-vs-renewable TLS classification.
+1122's actual reload succeeds but its immutable old plan refuses history; preserve that result.
+Continue server qualification only after the new complete composition and required CI pass.
+
 10December11:21UTC — next: fresh complete composition with corrected signer peer observation.
 1112's actual replacement is independently confirmed; original UNKNOWN remains immutable.
 No production authority change or OWNER removal is authorized by this component observation.

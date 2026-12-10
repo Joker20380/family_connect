@@ -96,6 +96,23 @@ and fail-closed new-client placement mandatory. This report does not silently wa
 
 ## Operational boundary
 
+## TLS rotation in the full composition
+
+Fresh1122 passes the real transfer/fault boundaries, scheduled renewal, existing identity,
+API and signer replacement, and an actual TLS listener certificate replacement. The final
+composer history read then refuses `CAPTURE_BINDING_REFUSED`: the fixture incorrectly copies
+the initial renewable TLS certificate/key hashes into every immutable executable dependency
+set. This rejects legitimate post-admission renewal, although the listener applies the new
+certificate. Preserve1122 unchanged; no old certificate restoration or admission replay.
+
+The next builder retains those two initial hashes in the immutable preparation manifest,
+but excludes exactly `inputs/tls/fullchain.pem` and `inputs/tls/privkey.pem` from component
+executable pins. Runtime TLS lineage, ownership, key matching and actual TLS probes remain
+mandatory. All source, signing, chat/enrollment, lifecycle and other preparation pins remain.
+187 focused checks pass. An initial static-contract test still expected the old spelling;
+its replacement checks the classified call and explicitly tests retained chat/signing pins.
+This changes only creation of a fresh fixture plan, never the existing1122 operation.
+
 ## Fresh1112 composition and signer observation
 
 `isolated-native-transfer-20261210-1112` executes real writer drain/fences, full capture,

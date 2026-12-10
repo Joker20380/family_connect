@@ -722,6 +722,12 @@ def preparation_inputs(root):
     return {binding['path']: binding['sha256'] for binding in bindings}
 
 
+def component_input_pins(root, inputs):
+    renewable = {str(root / 'inputs/tls' / name) for name in ('fullchain.pem', 'privkey.pem')}
+    require(renewable <= inputs.keys(), 'FIXTURE_INITIAL_TLS_PINS_REQUIRED')
+    return {path: checksum for path, checksum in inputs.items() if path not in renewable}
+
+
 def chat_prepare(root):
     require(not (root / 'chat-prepare-intent.json').exists(), 'FIXTURE_CHAT_PREPARATION_UNKNOWN_NO_REPLAY')
     prepared = load(root / 'prepared.json')
@@ -1768,7 +1774,7 @@ def build(root, operation_id, engine_reference, *, resume=False, config_resume=N
     for component in [*plan['steps'].values(), plan['admission']['runtime'], plan['admission']['activate'],
                       plan['admission']['live_fences']]:
         component['files'].update(runtime_inputs)
-        component['files'].update(inputs)
+        component['files'].update(component_input_pins(root, inputs))
         component['files'].update(late_bindings)
         component['files'][str(root / 'manifest.json')] = manifest_sha256
         closure_pin_audit(component['files'], closure_paths)
@@ -1881,6 +1887,22 @@ def config_resume_test_state(tmp_path, monkeypatch):
         no_late_effects=dict.fromkeys(CONFIG_RESUME_ABSENT, True))
     binding = write(root / 'inventory.json', snapshot)
     return root, engine, authority, binding
+
+
+def test_renewable_tls_initial_pins_remain_manifest_only(tmp_path):
+    import pytest
+    original = {str(tmp_path / name): str(index) * 64 for index, name in enumerate((
+        'inputs/tls/fullchain.pem', 'inputs/tls/privkey.pem', 'inputs/target-node.json',
+        'inputs/runtime.py', 'inputs/tls/renew.py', 'inputs/signing-key.pem',
+        'inputs/chat/enrollment.json', 'inputs/chat/retirement.py'))}
+    before = dict(original)
+    retained = component_input_pins(tmp_path, original)
+    assert original == before
+    assert set(original) - set(retained) == {
+        str(tmp_path / 'inputs/tls/fullchain.pem'), str(tmp_path / 'inputs/tls/privkey.pem')}
+    assert all(original[path] == checksum for path, checksum in retained.items())
+    with pytest.raises(ValueError, match='FIXTURE_INITIAL_TLS_PINS_REQUIRED'):
+        component_input_pins(tmp_path, retained)
 
 
 def test_config_resume_exact_inventory_readonly(tmp_path, monkeypatch):
@@ -2406,7 +2428,7 @@ def test_chat_enrollment_inputs_precede_common_manifest_and_guard_every_componen
     manifest = next(index for index, text in enumerate(statements) if text.startswith('manifest ='))
     assert enrollment < projection < manifest
     assert 'prepared_inputs=dict(inputs)' in statements[manifest]
-    assert "component['files'].update(inputs)" in ast.unparse(function)
+    assert "component['files'].update(component_input_pins(root, inputs))" in ast.unparse(function)
 
 
 def test_preparation_quiet_waits_past_user_manager_teardown_readonly(monkeypatch):
