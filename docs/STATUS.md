@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+10December11:00UTC — continuation restores the existing dad9 feature worktree, local da386d32
+and unfinished TLS/reader work. Fresh strict readback verifies RU authority, OWNER-assisted
+scheduled-1796893155-640d3ea52046a52c COMMITTED/CLEANED/unowned all three, floor27546.
+The actual7December route ends14December12:02:48UTC, superseding historical5December windows.
+NL1's IP certificate really renewed through13December15:02:05UTC, but normal8443 is not listening.
+CI's support marker failure is a reproduced ordering defect in fixture readiness: preserve every
+safety assertion and wait inside the admitted exchange;15 local tests pass/1 archive-only skip.
+Production migration/autonomy remain OPEN. See [production state](PRODUCTION_STATE.md) and
+[current work/evidence](releases/2026-12-10-mesh-migration.md). No old UNKNOWN is replayed.
+
 5December18:52UTC — the isolated load failure is reproduced under identical PID1 hardening and
 corrected narrowly: retain only the already-bounded SETUID capability through systemd execution,
 then explicitly clear ambient/inheritable/effective/permitted/bounding capabilities before the

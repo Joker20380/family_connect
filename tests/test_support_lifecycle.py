@@ -142,7 +142,8 @@ def test_v1_live_marker_is_not_a_durable_retirement_witness(launch, tmp_path):
 def test_v1_process_death_cannot_settle_a_live_marker(launch, tmp_path):
     from scripts.control_ha_owner_transition import markers
 
-    process = launch('idle')
+    process = launch('idle-pending')
+    wait_for(lambda: (tmp_path / 'idle-pending-entered').exists())
     plan = dict(gate=str(tmp_path/'gate'))
     before = markers(plan)
     assert before
@@ -154,6 +155,28 @@ def test_v1_process_death_cannot_settle_a_live_marker(launch, tmp_path):
     with pytest.raises(GateError, match='UNSETTLED_OPERATION'):
         with Gate(tmp_path/'gate').drain(.2):
             pytest.fail('PID absence is not settlement')
+
+
+def test_v1_pending_delivery_markers_settle_only_after_delivery_returns(launch, tmp_path):
+    from scripts.control_ha_owner_transition import markers
+
+    process = launch('idle-pending')
+    wait_for(lambda: (tmp_path / 'idle-pending-entered').exists())
+    plan = dict(gate=str(tmp_path / 'gate'))
+    before = markers(plan)
+    assert len(before) >= 2
+    process.terminate()
+    wait_for(lambda: not (tmp_path / 'worker.sock').exists())
+    assert process.poll() is None
+    assert markers(plan) == before
+    with pytest.raises(Busy):
+        with Gate(tmp_path / 'gate').drain(.05):
+            pytest.fail('delivery still owns its pending marker')
+    (tmp_path / 'release').touch()
+    assert_finished(process, tmp_path)
+    assert not markers(plan)
+    with Gate(tmp_path / 'gate').drain(.2):
+        pass
 
 
 def test_support_store_stays_open_until_async_rns_write_finishes(launch, tmp_path):

@@ -99,6 +99,8 @@ class Transport:
         self.store = chat.store
 
     def exchange(self, **kwargs):
+        if mode == 'idle-pending':
+            pause('idle-pending-entered')
         if mode.startswith('exchange'):
             code = ('import os,sys,time;from pathlib import Path;root=Path(sys.argv[1]);'
                     '(root/"child-pid").write_text(str(os.getpid()));deadline=time.monotonic()+90\n'

@@ -21,6 +21,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December11:00UTC — SAME selected RU→NL1 migration. Recover the local load fix and unfinished
+reader/TLS adapter, repair the exact phase0 lifecycle readiness race, then finish a fresh complete
+isolated transfer with actual scheduled renewal, existing identity and restart/replacement proofs.
+Only then qualify production HTTPS/client continuity, fresh full-state capture/admission and
+OWNER-independent natural renewal. Current finite OWNER deadline is14December12:02:48UTC;
+5December deadlines below are historical. See [PRODUCTION_STATE](PRODUCTION_STATE.md).
+Do not replay1832 or alter its permit/claim/UNKNOWN; no HA-03..05 or main merge is selected.
+
 5December18:52UTC — the exact PID1 load capability boundary and a mandatory read-only pre-CLOSE
 load probe now have192/133 focused root checks. Complete the fresh1852 native operation with
 this17-unit finite contract, actual successor cycles, existing-identity issuance and replacement
