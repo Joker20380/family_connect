@@ -1,5 +1,10 @@
 # Текущее состояние / Current state
 
+10December11:21UTC — independent kernel-peer/process/PID1 readback confirms1112's signer
+replacement without repeating its restart or rewriting UNKNOWN. Correct the observer to use
+SO_PEERCRED plus changed InvocationID instead of a recyclable socket inode;164 tests PASS.
+Preserve the1112 capsule and finish a fresh full composition including both restart and TLS.
+
 10December11:20UTC — retained RU-origin adapter passes the exact nginx native7-case
 IP-SAN/refusal/lost-response matrix, with no business replay or production deployment.
 Fresh1112 transfer passes real closure/capture/apply, controller-loss reconciliation,

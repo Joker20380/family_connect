@@ -21,6 +21,10 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December11:21UTC — next: fresh complete composition with corrected signer peer observation.
+1112's actual replacement is independently confirmed; original UNKNOWN remains immutable.
+No production authority change or OWNER removal is authorized by this component observation.
+
 10December11:20UTC — the1112 real composition reaches scheduled renewal and same-identity API.
 Reconcile the signer restart observation without replay; fix the observer's socket identity
 test, then finish the full gate. The7-case RU-origin adapter transport passes in isolation;

@@ -15,6 +15,7 @@ import socket
 import sqlite3
 import ssl
 import stat
+import struct
 import subprocess
 import sys
 import time
@@ -697,6 +698,19 @@ def restart(context, action, folder, deadline):
         os.close(descriptor)
 
 
+def signer_listener(context, observed, timeout):
+    path = context['runtime'] / 'records/signer.sock'
+    require(stat.S_ISSOCK(path.lstat().st_mode), 'CHECK_SIGNER_SOCKET_TYPE')
+    identity = context['config']['runtime_namespace']
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
+        connection.settimeout(timeout)
+        connection.connect(str(path))
+        peer = struct.unpack('3i', connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+    require(peer == (int(observed['signer']['MainPID']), identity['uid'], identity['gid']),
+            'CHECK_SIGNER_LISTENER_PROCESS')
+    return dict(pid=peer[0], uid=peer[1], gid=peer[2], business_request_sent=False)
+
+
 def restart_locked(context, action, folder, deadline):
     role = action.removeprefix('restart-')
     target, config = context['target'], context['config']
@@ -708,9 +722,11 @@ def restart_locked(context, action, folder, deadline):
     permit = digest(read(context['active']['admission_path']))
     requests = {str(path): load(path)['request']['operation_id']
                 for path in (context['runtime'] / 'records').glob('rpc-*-intent.json')}
-    previous_socket = (context['runtime'] / 'records/signer.sock').stat().st_ino if role == 'signer' else None
+    previous_listener = signer_listener(context, before, min(5, deadline.remaining())) if role == 'signer' else None
     previous_certificate = certificate(context) if role == 'api' else None
     save(folder / 'units-before.json', before)
+    save(folder / 'restart-baseline.json', dict(admission_sha256=permit, records=evidence, requests=requests,
+                                              provenance=provenance_before, listener=previous_listener))
     command(['/usr/bin/systemctl', 'restart', target.unit_name(role, config)], timeout=min(20, deadline.remaining()))
     ready_until = time.monotonic() + min(12, deadline.remaining())
     while True:
@@ -718,9 +734,10 @@ def restart_locked(context, action, folder, deadline):
             if role == 'api':
                 require(certificate(context) == previous_certificate, 'CHECK_RESTART_TLS_CHANGED')
             else:
-                socket_info = (context['runtime'] / 'records/signer.sock').stat()
-                require(stat.S_ISSOCK(socket_info.st_mode) and socket_info.st_ino != previous_socket,
-                        'CHECK_SIGNER_SOCKET_NOT_REPLACED')
+                observed = target.units(config, deadline, inactive=False)
+                require(observed[role]['InvocationID'] != before[role]['InvocationID'],
+                        'CHECK_SIGNER_INVOCATION_NOT_REPLACED')
+                signer_listener(context, observed, min(5, deadline.remaining()))
             break
         except (OSError, ValueError):
             require(time.monotonic() < ready_until, 'CHECK_RESTART_LISTENER_NOT_READY')

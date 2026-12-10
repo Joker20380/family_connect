@@ -96,6 +96,31 @@ and fail-closed new-client placement mandatory. This report does not silently wa
 
 ## Operational boundary
 
+## Fresh1112 composition and signer observation
+
+`isolated-native-transfer-20261210-1112` executes real writer drain/fences, full capture,
+independent delivered verification, inactive apply, exclusive claim/admission and actual
+successor activation. Controller SIGKILL/lost-reply reconciliation passes without repeating
+the business operation. A genuine automatic operation
+`scheduled-1796901125-ba6b2d4491b32161` is COMMITTED/CLEANED/unowned; later timer cycles
+are explicitly distinguished from that renewal. Existing fixture identity uses two fresh
+signed challenges through normal HTTPS with the same retained certificate and counters.
+API restart retains admission and business records.
+
+The signer restart really changes PID5708→9243 and InvocationID, but the checker expects
+a different filesystem socket inode. Unlink/rebind can reuse that inode; it is not process
+identity. The original intent has no result and remains UNKNOWN, without another restart.
+An independent read-only observation binds SO_PEERCRED PID9243/UID0/GID0 to the fresh
+PID1 invocation, live process start/boot/cgroup and pinned startup receipt. It sends no
+business request and does not manufacture a terminal result for the earlier checker.
+
+The corrected checker requires the changed InvocationID and kernel peer credentials,
+then retains the existing admission, immutable-record and live-provenance checks. It also
+persists pre-restart hashes for later reconciliation.164 focused checks pass, including
+reused-inode acceptance only for the correct process and PID/UID/GID/non-socket refusals.
+The1112 capsule and original UNKNOWN are preserved; a fresh complete run must finish the
+restart/TLS gate. No production service is restarted by this isolated check.
+
 No product or public application version changes. No signing, installer/catalog publication,
 production data/key copy, database overwrite or authority transfer has occurred.
 No operational rollback is necessary for these source/test changes. Production remains on

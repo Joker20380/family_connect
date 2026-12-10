@@ -7,6 +7,9 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+import socket
+import stat
+import struct
 import sys
 from types import SimpleNamespace
 
@@ -22,6 +25,49 @@ try:
     specification.loader.exec_module(check)
 finally:
     sys.dont_write_bytecode = previous_bytecode_policy
+
+
+@pytest.mark.parametrize('peer,accepted', [
+    ((57, 0, 0), True), ((56, 0, 0), False), ((57, 993, 0), False), ((57, 0, 980), False),
+])
+def test_signer_listener_uses_kernel_peer_identity_not_recyclable_inode(monkeypatch, peer, accepted):
+    calls = []
+    context = dict(runtime=Path('/synthetic-runtime'), config=dict(runtime_namespace=dict(uid=0, gid=0)))
+    observed = dict(signer=dict(MainPID='57', InvocationID='b' * 32))
+
+    class Connection:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+        def settimeout(self, value):
+            assert value == 2
+
+        def connect(self, path):
+            calls.append(path)
+
+        def getsockopt(self, level, option, size):
+            assert (level, option, size) == (socket.SOL_SOCKET, socket.SO_PEERCRED, 12)
+            return struct.pack('3i', *peer)
+
+    monkeypatch.setattr(check.socket, 'socket', lambda family, kind: Connection())
+    monkeypatch.setattr(Path, 'lstat', lambda path: SimpleNamespace(st_mode=stat.S_IFSOCK | 0o600, st_ino=12))
+    if accepted:
+        assert check.signer_listener(context, observed, 2) == dict(pid=57, uid=0, gid=0, business_request_sent=False)
+    else:
+        with pytest.raises(ValueError, match='CHECK_SIGNER_LISTENER_PROCESS'):
+            check.signer_listener(context, observed, 2)
+    assert calls == ['/synthetic-runtime/records/signer.sock']
+
+
+def test_signer_listener_rejects_non_socket_without_connecting(monkeypatch):
+    context = dict(runtime=Path('/synthetic-runtime'))
+    monkeypatch.setattr(Path, 'lstat', lambda path: SimpleNamespace(st_mode=stat.S_IFREG | 0o600))
+    monkeypatch.setattr(check.socket, 'socket', lambda *args: pytest.fail('must not connect'))
+    with pytest.raises(ValueError, match='CHECK_SIGNER_SOCKET_TYPE'):
+        check.signer_listener(context, {}, 2)
 
 
 def replace_field(value, fields, replacement):
