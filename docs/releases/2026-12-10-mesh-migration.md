@@ -1,5 +1,44 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Independent-kernel receiver qualification (16:47UTC)
+
+New opt-in KVM qualification completes45.225s with independent Linux6.1.0-53 kernels,
+systemd PID1, generated machine identities, boot identities and separate writable disks.
+The networkless QEMU runner has1.5CPU/1800MiB/128PID limits; each guest512MiB/one vCPU.
+No host ports, production hosts, signer-private materials, host namespace traversal or
+shared guest filesystem are used. Private serial controls administer the fixture only;
+the actual native `capture_receiver.close_admission` travels via strict forced-command SSH.
+
+- Actual native fence plus controller SIGKILL after the effect, independent result readback,
+  duplicate delivery, wrong SSH host identity, forbidden shell command and network partition
+  are checked. Recovery reads state rather than re-running native closure.
+- Receiver hard reset changes its boot ID, preserves its machine ID, durable signed journal
+  and native fence. Old-boot requests refuse; current-boot requests refuse before fresh local
+  qualification. Independent result queries show no intent for either refused request and
+  read-only local probes verify their exact boot/qualification reason. Real local qualification
+  then succeeds; the old native entry remains denied.
+- Controller hard reset changes its own boot ID while retaining identity/key/counter; it reads
+  the receiver's prior completion without replay. Both guests stop before the report completes.
+- Final `run-g` preserves image IDs, kernel/initrd/source hashes and actual initial/rebooted
+  identities privately. Kernel hash d66b8bc4…c48e704, initrd7e76d326…cbcbe6. The real container
+  SSH regression also passes17.626s on the durable-key fixture source.
+
+Original fixture failures are retained: missing virtio device symlink without udev (use actual
+sysfs-discovered device), inherited D-Bus machine ID (generate genuine per-guest identity),
+EOF while the serial controller was disconnected, non-durable ssh-keygen output lost on hard
+reset (fsync files and directory), and missing positive RPC readiness before a negative host-key
+probe. None is solved by accepting an unverified result, disabling boot checks or masking a
+business failure. The endpoint intentionally emits a generic refusal; qualification proves
+the reason with separate read-only local state, not by weakening the assertion to any SSH error.
+
+Private evidence: LinuxData `host-rpc-kernel-20261210`, failed runs plus successful f/g and
+SSH regression. All guests/containers are stopped. Regenerable exported rootfs copies may be
+retired after this acceptance; raw private guest evidence is retained until compact extraction.
+Production_writes0; no rollout or rollback. The harness explicitly does NOT attest full legacy
+writer retirement, authority reboot, actual domain publications or a production transfer permit.
+Full distributed domain adapters, outbound journal lifecycle, native support CI root cause,
+normal API/client continuity and final composition remain the next mandatory gates.
+
 ## Native handoff refusal evidence and bounded observation (16:44UTC)
 
 The failed a9e8000d native handoff CI result is not reproduced by the targeted local

@@ -69,6 +69,21 @@ It explicitly reports `legacy_writer_retirement=NOT_ATTESTED`, `shared_kernel=tr
 `authority_transfer_permitted=false`. A native receiver fence is only one part of whole-writer
 closure; no full CLOSED proof, actual publication, reboot acceptance or migration permit follows.
 
+`scripts/test_mesh_host_rpc_kernel.py` is the separate opt-in independent-kernel qualification.
+It requires KVM (no software fallback), cached guest/runner images and a fresh private LinuxData
+directory. It exports independent disks, launches two actual systemd kernels under a networkless
+bounded QEMU runner and exposes no host TCP ports. Only a private guest-to-guest Ethernet link
+and owned serial test controls are present; guests have no shared filesystem. The serial agent
+is fixture administration, not the business transport. Actual native receiver closure is sent
+over the same strict signed SSH RPC. Hard receiver/controller resets must retain machine IDs,
+change boot IDs, retain the native fence and require fresh local qualification before new work.
+Old-boot and unqualified-new-boot refusals require independent NOT_FOUND readback (no intent)
+and read-only local verification; a generic SSH error alone is not proof of the refusal cause.
+Generated SSH keys and their directory must be fsynced before crash qualification. Keep failed
+reports/evidence; retire only stopped, owned, regenerable fixture material. This test still
+reports `legacy_writer_retirement=NOT_ATTESTED`, `physical_authority_reboot=false` and
+`authority_transfer_permitted=false`: no domain-admission gate is replaced by a transport PASS.
+
 ## Historical procedure — 5 December, full composition not yet admitted
 
 Current readback18:43:46–47UTC: actual operation `scheduled-1796491640-0833ea8d6ac2848d` is

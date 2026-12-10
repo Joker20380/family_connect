@@ -30,13 +30,21 @@ def pin(path):
     return dict(path=str(path), sha256=rpc.digest(path.read_bytes()))
 
 
+def durable_ssh_key():
+    subprocess.run(['/usr/bin/ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-f', str(ROOT/'ssh-key')],
+                   check=True, timeout=5, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    for name in ('ssh-key', 'ssh-key.pub'):
+        with (ROOT/name).open('rb') as stream:
+            os.fsync(stream.fileno())
+    rpc.sync(ROOT)
+
+
 def setup(role):
     ROOT.mkdir(mode=0o700)
     Path('/etc/machine-id').write_text(os.urandom(16).hex()+'\n')
     signing = rpc.Ed25519PrivateKey.generate()
     store('signing.key', signing.private_bytes_raw())
-    subprocess.run(['/usr/bin/ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-f', str(ROOT/'ssh-key')],
-                   check=True, timeout=5, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    durable_ssh_key()
     store('identity.json', dict(machine_id=rpc.MACHINE.read_text().strip(), role=role,
           public=signing.public_key().public_bytes_raw().hex(), ssh=(ROOT/'ssh-key.pub').read_text().strip()))
     return read('identity.json')
@@ -123,6 +131,7 @@ def client(action):
         try:
             client.exchange(client.request('status', None, None))
         except subprocess.CalledProcessError as error:
+            store('host-key-refusal.stderr', error.stderr[:4096])
             rpc.require(error.returncode == 255 and b'Host key verification failed' in error.stderr,
                         'FIXTURE_WRONG_HOST_KEY_FAILURE')
             return dict(result='SSH_HOST_SUBSTITUTION_REFUSED')

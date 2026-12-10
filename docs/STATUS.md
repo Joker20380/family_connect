@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+10December16:47UTC — independent-kernel RPC/fence qualification PASS45.225s: two KVM
+Linux6.1 guests, distinct systemd machine IDs/boot IDs and disks, actual forced-command SSH,
+native receiver closure, controller SIGKILL/lost response, readback and network partition.
+Hard reboot of receiver preserves the fence and rejects old-boot requests; new-boot mutation
+also refuses until real local requalification. Controller reboot preserves readback. The old
+native entry remains denied. No boot checks are bypassed. Fixture development found missing
+fsync on generated SSH keys; it is corrected, not hidden by weakening reboot tests. Existing
+container SSH regression also passes17.626s. All guests/test containers stopped; production0
+writes. This is native receiver closure, NOT full legacy retirement, authority reboot or
+full distributed transfer. NEXT: actual domain admission/activation/capture adapters and
+outbound history. Final CI remains pending; OWNER and RU control dependencies still remain.
+
 10December16:44UTC — journal checkpoint724fc0c9720b0793287e274767686c350b1b1110 is
 pushed and remote-verified; candidate CI is pending. Native handoff now retains the exact
 sanitized refusal/phase before reclosure instead of losing it behind CANDIDATE_NOT_LIVE.

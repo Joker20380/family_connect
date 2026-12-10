@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December16:47UTC — two independent KVM kernels now qualify real restricted RPC/native
+receiver closure, response loss/partition and reboot with durable fencing plus real boot
+requalification. This closes the shared-kernel transport-fixture gap, not full authority
+reboot/transfer. ONE NEXT: implement actual distributed domain adapters (capture/closure,
+exclusive admission, activation and publications) and outbound history, then integrated
+physical-host composition. No production CLOSE until all existing gates and final CI pass.
+
 10December16:44UTC —724fc0c9 source is pushed/verified; wait for its actual CI, not earlier
 PASS. The native support refusal remains unresolved despite a local real handoff PASS;
 retain sanitized phase/cause for diagnosis on the next changed-code CI run. A single bounded

@@ -6,6 +6,13 @@ last strict three-node readback15:01:51UTC). This supersedes the
 
 ## Active incident override
 
+Development observation16:47UTC: independent Linux6.1 KVM receiver/controller test passes
+45.225s, including actual separate boot identities, forced SSH/native receiver closure,
+response loss, partition, two real kernel reboots, stale-boot refusal and local requalification.
+Old receiver fence persists; no legacy full-retirement or authority-reboot claim follows.
+No production changes. Private evidence `host-rpc-kernel-20261210/run-g`; all guests stopped.
+Real domain adapters/outbound history/full physical transfer remain required.
+
 Development observation16:44UTC: remote724fc0c9720b0793287e274767686c350b1b1110
 contains receiver history/floors and the CI ownership-fixture correction. New CI is pending.
 Native handoff cause is still unresolved; additional sanitized refusal evidence preserves
