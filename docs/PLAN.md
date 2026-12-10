@@ -21,6 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December21:23UTC — correct reproduced CI temporary-directory leakage without relaxing
+ownership or native single-thread requirements (60 targeted/34 context checks pass).
+Full root selection/new-candidate CI remain gates. Continue canonical separate-kernel
+closure/capture/admission and normal API/scheduler integration; no production CLOSE.
+The single22:50–23:50 read-only renewal observer is armed, not an accepted future renewal.
+
 10December20:38UTC — remote mutating closure now uses fixed host-local steps, full typed
 preflight and signed readback-only response-loss recovery; source-qualified, not a physical
 composition PASS. Continue actual independent-host closure/capture/admission and normal

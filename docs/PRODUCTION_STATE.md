@@ -1,15 +1,16 @@
 # Production state — current verified facts
 
 Last strict production observation: **10 December 2026,20:32:25UTC**.
-Latest real traffic sample: **20:36:10UTC**. Development observation: **20:38UTC**.
+Latest real traffic sample: **20:36:10UTC**. Bounded NL service readback: **20:59:38/39UTC**.
+Development observation: **21:23UTC**.
 Historical evidence below retains its own timestamp; source changes are not deployments.
 
 ## Source, installation and applications
 
 - LinuxData worktree `dad9`; branch `feature/device-technical-metadata-20261115`.
   Latest remote-verified executable before this checkpoint:
-  `599a937214fe3f7d7a8642dc5daf3ae9c7e80673` (proof-based activation reconciliation).
-  This checkpoint adds distributed closure steps and corrects demonstrated CI fixture contracts.
+  `62ef3826c5a42751539e20379f3e102ef2ba739f` (distributed closure steps).
+  This checkpoint corrects reproduced CI temporary-directory lifetime and context selection.
 - Source-only receiver gate: three independent kernels, actual native registration/paid
   enforcement/revocation, automatic clean-boot qualification, old-writer refusal and explicit
   SIGKILL/reboot recovery through restricted signed SSH pass. Kernel-n takes136.738s;
@@ -28,9 +29,9 @@ Historical evidence below retains its own timestamp; source changes are not depl
   `9f4a17f3a27b23eb8e004ef651b3557dc0c8666e62dc7db61e7ded692e90fecc`;
   Linux0.2.12/package0.2.12~ci.preview.1 (six files); Windows unsigned0.2.17.
   Saved artifacts/b6e63b2c platform CI are verified; no re-sign, catalog change or identity reset.
-- CI observed20:23UTC:0c591f18 phase048632090652 FAILURE;599a9372 Linux48634543404 FAILURE,
-  Android48634543241 SUCCESS; phase048634543213 still running. Root interpreter/source trust,
-  native single-thread context and an archive-order assertion are addressed; final-SHA CI pending.
+- CI observed21:08UTC for62ef: Android48642803754/native support48642803639 SUCCESS;
+  phase048642803638/Linux48642803762 FAILURE. Root TMPDIR restoration and the installed-context
+  unit fixture are corrected:60 targeted/34 context checks pass; full root/new-SHA CI pending.
 
 ## Actual roles and continuity
 
@@ -59,10 +60,14 @@ No broad journal scans, production experiments or working-consumer restarts duri
 - Leaf/CRL expiry **11December00:30:14UTC**; due approximately**10December23:00:14UTC**.
   Directories valid until00:30:47/50UTC; authority until16January2027 22:36:48UTC.
 - Bootstrap resumed20:30:47/49UTC. Actual AWG/TCP, paid-watch and server-load units active
-  at subsequent bounded readback. This is real renewal, not NOOP, but it still requires RU/OWNER.
+  together with bootstrap at bounded20:59:38/39 readback (five units per NL). This is service
+  state, not fresh traffic. Renewal is real, not NOOP, but it still requires RU/OWNER.
 - The single20:00–21:00 bounded observer completed after strict verification at20:32:25.
   Private receipt `mesh-migration-20261210/renewal-watch-2000-verified.private.json`.
   Do not repeat this completed operation. Historical17:47 receipt remains retained separately.
+- A single bounded read-only observer is armed22:50–23:50UTC,120-second cadence under the
+  existing exclusive observer lock. `renewal-watch-2250.log` records its finite window;
+  no future renewal result is claimed. It must not be duplicated.
 
 ## Actual traffic and downtime
 

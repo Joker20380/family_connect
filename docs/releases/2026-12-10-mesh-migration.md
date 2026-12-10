@@ -1,5 +1,25 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## CI temporary-directory lifetime correction (21:23UTC)
+
+Exact62ef Android48642803754/native support48642803639 pass; phase048642803638 and
+Linux48642803762 fail. Linux's standard fixture expected the installed-root branch but
+implicitly entered the runtime-staging branch; it now explicitly selects the intended unit
+context, with actual ownership tests unchanged. The nested root-runner test also exposed
+an actual leaked TMPDIR/cache pointing at its deleted temporary directory. The root-owned
+reproducer fails before restoration and passes afterward, including the exception path.
+The root runner restores both globals in finally. Its outer directory is0711 so exact
+service-UID DAC checks can traverse it without listing/writing; child permissions stay intact.
+
+Private `physical-successor-20261210/ci-temp-before-root.log` retains the reproduction;
+`ci-temp-verified.log` records60 targeted passes, and `ci-temp-root-complete.log` records
+34 context passes before the full root selection. The local minimal image needed its
+Python interpreter exposed at the required `/usr/bin/python3` path for real setpriv checks;
+five earlier local DAC failures were missing that test prerequisite, not waived assertions.
+Two Git-history-dependent context checks require a Git checkout and are not represented by
+the capsule run. Full root selection and new-SHA CI are still pending. No production source
+installation or service operation occurred. Rollback is a source revert, not a server restore.
+
 ## Distributed closure execution and actual renewal observation (20:38UTC)
 
 `mesh_closure_host.py` executes only a pinned local finite sequence through the existing

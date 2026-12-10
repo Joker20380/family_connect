@@ -106,14 +106,23 @@ def main():
         with tempfile.TemporaryDirectory(prefix='fc-root-runtime-', dir='/run') as temporary:
             Path(temporary).chmod(0o755)
             raise SystemExit(staged(args.collection, Path(temporary)))
+    previous_environment, previous_temporary = os.environ.get('TMPDIR'), tempfile.tempdir
     with tempfile.TemporaryDirectory(prefix='fc-root-fixtures-', dir='/run') as temporary:
-        os.environ['TMPDIR'] = temporary
-        tempfile.tempdir = temporary
-        import pytest
-        result = pytest.main(['-p', 'scripts.ci_pytest_context', '--fixture-context=root',
-            '--fixture-collection=' + str(args.collection), '--basetemp=' + temporary + '/pytest',
-            '-o', 'faulthandler_timeout=0', '-q', '--tb=short',
-            *sorted(ROOT_FILES), ROOT_CLASS.removesuffix('::')])
+        Path(temporary).chmod(0o711)
+        try:
+            os.environ['TMPDIR'] = temporary
+            tempfile.tempdir = temporary
+            import pytest
+            result = pytest.main(['-p', 'scripts.ci_pytest_context', '--fixture-context=root',
+                '--fixture-collection=' + str(args.collection), '--basetemp=' + temporary + '/pytest',
+                '-o', 'faulthandler_timeout=0', '-q', '--tb=short',
+                *sorted(ROOT_FILES), ROOT_CLASS.removesuffix('::')])
+        finally:
+            tempfile.tempdir = previous_temporary
+            if previous_environment is None:
+                os.environ.pop('TMPDIR', None)
+            else:
+                os.environ['TMPDIR'] = previous_environment
     raise SystemExit(result)
 
 

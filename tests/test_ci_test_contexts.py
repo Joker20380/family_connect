@@ -195,6 +195,7 @@ def test_root_entrypoint_is_scoped_and_does_not_use_shared_tmp(monkeypatch, tmp_
         assert options == dict(prefix='fc-root-fixtures-', dir='/run')
         yield str(tmp_path)
     monkeypatch.setattr(root.os, 'geteuid', lambda: 0)
+    monkeypatch.setattr(root, 'trusted_file', lambda path: True)
     monkeypatch.setattr(root.tempfile, 'TemporaryDirectory', temporary)
     monkeypatch.setattr(root.tempfile, 'tempdir', None)
     monkeypatch.setenv('TMPDIR', '/synthetic/previous')
@@ -208,7 +209,8 @@ def test_root_entrypoint_is_scoped_and_does_not_use_shared_tmp(monkeypatch, tmp_
         expected = [*sorted(contexts.ROOT_FILES), contexts.ROOT_CLASS.removesuffix('::')]
         assert calls[0][-len(expected):] == expected
         assert '--basetemp=' + str(tmp_path) + '/pytest' in calls[0]
-        assert os.environ['TMPDIR'] == str(tmp_path)
+        assert os.environ['TMPDIR'] == '/synthetic/previous'
+        assert root.tempfile.tempdir is None
     finally:
         os.umask(previous)
 

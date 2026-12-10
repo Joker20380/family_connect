@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+10December21:23UTC — CI root runner now restores TMPDIR and tempfile's cached directory
+on both success and failure; isolated tests reproduce the deleted-directory leak before
+the fix. The private root is traversable, not listable/writable, by the tested service UID;
+individual fixture directories retain their own DAC policy.60 targeted checks and34 context
+checks pass; full root selection is running, not accepted yet. Exact62ef CI: Android/native
+support SUCCESS, phase0/Linux FAILURE. New-candidate CI is required. Fresh20:59 bounded
+readback finds the five selected services active on each NL (not a fresh traffic proof).
+One read-only observer is armed for22:50–23:50; last real renewal remains20:29/floor27550.
+NEXT: continue actual physical closure composition; no production writes/restarts/CLOSE.
+
 10December20:38UTC — physical closure steps now have a pinned host-local RPC adapter;
 the composer preflights every remote source graph before the five witness preparations,
 and lost replies use signed result readback, never another business request. Local partial

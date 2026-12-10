@@ -4,6 +4,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 
 import pytest
 
@@ -58,12 +59,25 @@ def test_installed_interpreter_is_same_actual_binary_not_a_mock_or_changed_origi
     assert result.stdout.splitlines() == [str(target), sys.version.split()[0]]
 
 
-def test_native_root_runner_keeps_complete_selection_without_a_timeout_thread(tmp_path, monkeypatch):
+@pytest.mark.parametrize('failure', [False, True])
+def test_native_root_runner_keeps_complete_selection_without_a_timeout_thread(tmp_path, monkeypatch, failure):
     commands = []
+    environment = os.environ.get('TMPDIR')
+    temporary = tempfile.tempdir
     monkeypatch.setattr(sys, 'argv', ['ci_root_pytest.py', '--collection', str(tmp_path/'collection.json')])
-    monkeypatch.setattr(pytest, 'main', lambda arguments: commands.append(arguments) or 0)
-    with pytest.raises(SystemExit) as stopped:
+    def run(arguments):
+        commands.append(arguments)
+        assert Path(os.environ['TMPDIR']).stat().st_mode & 0o777 == 0o711
+        if failure:
+            raise RuntimeError('fixture-runner-failure')
+        return 0
+    monkeypatch.setattr(pytest, 'main', run)
+    with pytest.raises(RuntimeError if failure else SystemExit) as stopped:
         root.main()
-    assert stopped.value.code == 0 and len(commands) == 1
+    assert str(stopped.value) == ('fixture-runner-failure' if failure else '0') and len(commands) == 1
     assert 'faulthandler_timeout=0' in commands[0]
     assert set(root.ROOT_FILES) <= set(commands[0])
+    assert os.environ.get('TMPDIR') == environment
+    assert tempfile.tempdir == temporary
+    with tempfile.TemporaryDirectory() as restored:
+        assert Path(restored).is_dir()
