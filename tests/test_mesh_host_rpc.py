@@ -129,13 +129,52 @@ def test_handler_can_output_before_reading_large_input_without_pipe_deadlock(hos
 
 
 def test_handler_deadline_remains_bounded_when_child_holds_output(host):
+    from control import capture_receiver
     node, key, root = host
     action = invocation_profile(node, root, 'import os,time\n'
         'if os.fork()==0: time.sleep(20)\n')
     started = time.monotonic()
-    with pytest.raises(subprocess.TimeoutExpired):
-        node.invoke(action, None)
+    with capture_receiver.descendant_wait():
+        try:
+            with pytest.raises(subprocess.TimeoutExpired):
+                node.invoke(action, None)
+        finally:
+            assert capture_receiver.wait_descendants()
     assert time.monotonic()-started < 4
+
+
+def test_local_boot_qualification_checks_actual_new_boot(host, monkeypatch):
+    node, key, root = host
+    original = node.qualify_local()
+    boot = root/'reboot-id'
+    boot.write_text('12345678-1234-1234-1234-123456789abc\n')
+    monkeypatch.setattr(rpc, 'BOOT', boot)
+    current = node.qualify_local()
+    assert current['identity']['boot_id'] != original['identity']['boot_id']
+    assert current['identity'] == node.identity()
+
+
+def test_local_boot_qualification_never_clears_an_uncertain_effect(host):
+    node, key, root = host
+    node.dispatch(request(host, 'qualify'))
+    with pytest.raises(subprocess.CalledProcessError):
+        node.dispatch(request(host, 'register', dict(operation='uncertain-local-boot', fail=True)))
+    qualified = (node.root/'qualified.json').read_bytes()
+    with pytest.raises(ValueError, match='HOST_RPC_UNRESOLVED_OPERATION'):
+        node.qualify_local()
+    assert (node.root/'qualified.json').read_bytes() == qualified
+    assert (root/'effects').read_text() == 'uncertain-local-boot\n'
+    with node.connection() as connection:
+        assert connection.execute('SELECT pending FROM checkpoint').fetchone()[0] is not None
+
+
+def test_local_boot_qualification_excludes_live_rpc_execution(host):
+    node, key, root = host
+    with (node.root/'execution.lock').open('rb') as current:
+        rpc.fcntl.flock(current.fileno(), rpc.fcntl.LOCK_EX | rpc.fcntl.LOCK_NB)
+        with pytest.raises(BlockingIOError):
+            node.qualify_local()
+    assert not (node.root/'qualified.json').exists()
 
 
 def request(host, action, payload=None, **changes):

@@ -62,7 +62,7 @@ def prepare(root):
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(root/'native'/Path(name).name, destination)
     unit = tree/'etc/systemd/system/fc-kernel-fixture.service'
-    unit.write_text('[Unit]\nAfter=local-fs.target fc-mesh-physical-qualify.service\n[Service]\nType=simple\n'
+    unit.write_text('[Unit]\nAfter=local-fs.target fc-mesh-physical-qualify.service fc-mesh-physical-rpc-qualify.service\n[Service]\nType=simple\n'
         'ExecStart=/usr/bin/python3 -I -B /opt/fc-rpc-source/tests/fixtures/mesh_host_rpc/successor_agent.py\n'
         'Restart=on-failure\nRestartSec=1\nUMask=0077\nStandardOutput=journal+console\n'
         'StandardError=journal+console\n[Install]\nWantedBy=multi-user.target\n')
@@ -131,8 +131,8 @@ def inside(root):
             readback = guest.request('inspect')
             assert readback['observation']['boot_qualified'] and readback['observation']['result'] == 'ACTIVE'
             assert readback['observation']['certificate'] == original[role]['certificate']
-            assert 'Result=success' in readback['unit'] and readback['old_writer_refused']
-            controller.request('rpc-qualify', _timeout=120)
+            assert 'Result=success' in readback['unit'] and 'Result=success' in readback['rpc_unit']
+            assert readback['old_writer_refused']
             current = controller.request('readback')
             assert all(current[name]['certificate'] == original[name]['certificate'] for name in ROLES)
             controller.request('business', _timeout=120)
@@ -144,6 +144,7 @@ def inside(root):
             assert native['engine_peers'] == 0 and native['peer_count'] == 1
             assert native['transport_states'] == {'1'*32: 'revoked'}
         result['native_revocation'] = 'PASS'
+        result['automatic_local_rpc_requalification'] = 'PASS'
         result.update(result='PHYSICAL_RECEIVER_BOUNDARY_PASS', elapsed_seconds=round(time.monotonic()-started, 3))
     finally:
         for guest in reversed(list(guests.values())):

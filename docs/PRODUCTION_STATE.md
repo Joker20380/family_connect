@@ -5,6 +5,11 @@ Historical checkpoints remain in the dated reports; they are not current product
 
 ## Source and installed state
 
+- Source-only19:45: kernel-l passes automatic local RPC journal requalification after all
+  three kernel reboots, without controller qualification calls (103.335s).141 root checks
+  pass; unresolved effects remain blocked. No production deployment or role changes.
+  fdd26baf phase0 fails at the interpreter pin-builder2MiB bound; its native CI succeeds.
+  Next: correct this concrete CI defect, then canonical distributed composition/recovery.
 - Source-only19:30 qualification: three independent KVM guests pass restricted signed
   receiver admission, actual pinned AWG/TCP business registration/paid enforcement, duplicate
   registration without duplicate rows, terminal revocation, and RU/NL1/NL2 kernel reboots.

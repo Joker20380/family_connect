@@ -168,6 +168,74 @@ def test_partial_activation_is_retained_and_never_replayed(local, monkeypatch):
     assert snapshot(Path(plan['root'])) == before
 
 
+def boot_binding_fixture(local, monkeypatch):
+    plan, path, expected, key = ready(local)
+    root = Path(plan['root'])
+    journal = root/'rpc'
+    journal.mkdir(mode=0o700)
+    receipt = rpc.Ed25519PrivateKey.generate()
+    receipt_path = root/'receipt.key'
+    write(receipt_path, receipt.private_bytes_raw())
+    config = dict(schema=rpc.PURPOSE, root=str(journal), machine_id=plan['machine_id'], role=plan['role'],
+        generation=plan['authority']['generation'], controller={name: plan['authority'][name] for name in ('machine_id', 'public')},
+        receipt_key=str(receipt_path), receipt_public=receipt.public_key().public_bytes_raw().hex(),
+        **host.rpc_bindings(path, expected))
+    config_path = root/'rpc.json'
+    config_pin = write(config_path, rpc.canonical(config))
+    unit_raw = host.boot_unit(path, expected).encode()
+    unit_pin = dict(path='/etc/systemd/system/fc-mesh-test-local.service', sha256=rpc.digest(unit_raw))
+    original = receiver.pinned
+
+    def pinned(binding, *args, **kwargs):
+        return unit_raw if binding == unit_pin else original(binding, *args, **kwargs)
+
+    monkeypatch.setattr(receiver, 'pinned', pinned)
+    monkeypatch.setattr(rpc, 'MACHINE', receiver.MACHINE)
+    binding = dict(rpc=config_pin, local_unit=dict(name='fc-mesh-test-local.service', fragment=unit_pin))
+    binding_path = root/'boot-binding.json'
+    pin = write(binding_path, binding)['sha256']
+    return path, expected, binding_path, pin, config, binding
+
+
+def test_rpc_boot_unit_binds_exact_local_predecessor_and_keeps_hardening(local, monkeypatch):
+    path, expected, binding_path, pin, config, binding = boot_binding_fixture(local, monkeypatch)
+    unit = host.rpc_boot_unit(path, expected, binding_path, pin)
+    assert 'Requires=fc-mesh-test-local.service\nAfter=fc-mesh-test-local.service\n' in unit
+    assert 'CapabilityBoundingSet=\n' in unit and 'ProtectSystem=strict\n' in unit
+    assert ' rpc-boot --boot-binding '+str(binding_path)+' --boot-binding-sha256 '+pin in unit
+    assert 'activate' not in unit and 'Restart=' not in unit
+
+
+@pytest.mark.parametrize('bad', ['generation', 'controller', 'handlers', 'root'])
+def test_rpc_boot_rejects_foreign_or_rebound_configuration(local, monkeypatch, bad):
+    path, expected, binding_path, pin, config, binding = boot_binding_fixture(local, monkeypatch)
+    if bad == 'generation':
+        config['generation'] += 1
+    elif bad == 'controller':
+        config['controller']['machine_id'] = 'c'*32
+    elif bad == 'handlers':
+        config['qualification']['argv'][-1] = 'prepare'
+    else:
+        external = Path(config['root']).parents[1]/'external-rpc'
+        external.mkdir(mode=0o700)
+        config['root'] = str(external)
+    binding['rpc'] = write(Path(binding['rpc']['path']), rpc.canonical(config))
+    pin = write(binding_path, binding)['sha256']
+    with pytest.raises(ValueError, match='HOST_SUCCESSOR_RPC_BOOT'):
+        host.rpc_boot_unit(path, expected, binding_path, pin)
+
+
+def test_rpc_boot_refuses_failed_predecessor_without_running_qualifier(local, monkeypatch):
+    path, expected, binding_path, pin, config, binding = boot_binding_fixture(local, monkeypatch)
+    monkeypatch.delenv('SSH_CONNECTION')
+    monkeypatch.delenv('SSH_ORIGINAL_COMMAND')
+    monkeypatch.setattr(host, 'command', lambda *args, **kwargs: 'LoadState=loaded\nActiveState=failed\n')
+    before = snapshot(Path(local[0]['root']))
+    with pytest.raises(ValueError, match='BOOT_PREDECESSOR_UNIT'):
+        host.rpc_boot(path, expected, binding_path, pin)
+    assert snapshot(Path(local[0]['root'])) == before
+
+
 def test_removed_old_fence_blocks_new_dispatch(local):
     plan, path, pin, key = ready(local)
     host.activate(path, pin, grant(local))

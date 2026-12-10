@@ -24,6 +24,7 @@ NODES = dict(RU='gateway-ru', NL1='nl-amsterdam-1', NL2='nl-amsterdam-2')
 PYTHON = str(Path(sys.executable).resolve())
 PLAN = ROOT/'plan.json'
 UNIT = 'fc-mesh-physical-qualify.service'
+RPC_UNIT = 'fc-mesh-physical-rpc-qualify.service'
 
 
 def command(arguments, payload=None, *, check=True):
@@ -155,12 +156,13 @@ def setup(controller):
         controller=dict(machine_id=controller['machine_id'], public=controller['public']),
         receipt_key=str(ROOT/'signing.key'), receipt_public=identity['public'], **successor.rpc_bindings(PLAN, plan_pin))
     binding = store(ROOT/'rpc-config.json', config)
-    endpoint = rpc.Host(config, binding['sha256'])
-    endpoint.prepare()
-    try:
-        endpoint.qualify()
-    except subprocess.CalledProcessError as error:
-        raise RuntimeError(error.stderr.decode(errors='replace')[-4096:]) from error
+    rpc.Host(config, binding['sha256']).prepare()
+    boot_binding = store(ROOT/'rpc-boot.json', dict(rpc=binding,
+        local_unit=dict(name=UNIT, fragment=pin(Path('/etc/systemd/system')/UNIT))))
+    store(Path('/etc/systemd/system')/RPC_UNIT, successor.rpc_boot_unit(PLAN, plan_pin,
+        Path(boot_binding['path']), boot_binding['sha256']).encode(), 0o644)
+    command(['systemctl', 'daemon-reload'])
+    command(['systemctl', 'enable', '--now', RPC_UNIT])
     store(ROOT/'rpc-entry.py', wrapper(Path(binding['path']), binding['sha256']))
     lines = [f'restrict,command="{PYTHON} -I -B {ROOT}/rpc-entry.py" '+controller['ssh']]
     lines.extend(Path(item['key']['path']).read_text().strip() for item in endpoints.values())
@@ -206,7 +208,6 @@ def activate():
     assert ROLE == 'NL1'
     result = {}
     for role, observed in load('observed.json').items():
-        assert invoke(role, 'qualify')['result'] == 'LOCAL_RUNTIME_QUALIFIED'
         current = invoke(role, 'observe', dict(name='successor-closed', value=None))
         assert current['result'] == 'INACTIVE' and current['boot_qualified']
         plan = observed['plan']
@@ -229,11 +230,14 @@ def inspect():
     expected = successor.receiver.pin(PLAN)['sha256']
     value = successor.observe(PLAN, expected, closed=True)
     props = command(['systemctl', 'show', UNIT, '-p', 'ActiveState,Result,ExecMainStatus']).stdout.decode()
+    rpc_props = command(['systemctl', 'show', RPC_UNIT, '-p', 'ActiveState,Result,ExecMainStatus']).stdout.decode()
+    qualified = json.loads((ROOT/'rpc/qualified.json').read_bytes())
+    assert qualified['identity']['boot_id'] == rpc.BOOT.read_text().strip()
     old = command(['systemctl', 'start', 'fc-mesh-physical-old.service'], check=False)
     assert old.returncode != 0
     status = command(['systemctl', 'show', 'fc-mesh-physical-old.service', '-p', 'ExecMainStatus']).stdout.decode()
     assert status.strip() == 'ExecMainStatus=75'
-    return dict(observation=value, unit=props, old_writer_refused=True)
+    return dict(observation=value, unit=props, rpc_unit=rpc_props, old_writer_refused=True)
 
 
 def native_setup():
@@ -338,8 +342,6 @@ def handle(request):
         return business(request.get('revoke', False))
     if action == 'readback':
         return {role: invoke(role, 'observe', dict(name='successor-closed', value=None)) for role in ('RU', 'NL1', 'NL2')}
-    if action == 'rpc-qualify':
-        return {role: invoke(role, 'qualify') for role in ('RU', 'NL1', 'NL2')}
     if action == 'flush':
         os.sync()
         return dict(flushed=True)

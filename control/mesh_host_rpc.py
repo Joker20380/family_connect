@@ -428,6 +428,17 @@ class Host:
         atomic(self.root/'qualified.json', canonical(value))
         return value
 
+    def qualify_local(self):
+        descriptor = os.open(private(self.root/'execution.lock'), os.O_RDONLY | os.O_NOFOLLOW)
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            with self.connection() as connection:
+                require(connection.execute('SELECT pending FROM checkpoint').fetchone()[0]
+                        is None, 'HOST_RPC_UNRESOLVED_OPERATION')
+                return self.qualify()
+        finally:
+            os.close(descriptor)
+
     def authorize(self, request):
         authorization = self.invoke(self.config['authorization'], dict(identity=self.identity(), request=request))
         require(set(authorization) == {'result', 'identity', 'request_sha256', 'admission_sha256'} and

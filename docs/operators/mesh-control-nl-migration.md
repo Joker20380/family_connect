@@ -648,6 +648,14 @@ The accepted kernel-k receipt and driver hashes are under private
 This boundary proves native receiver business registration/paid enforcement/revocation,
 per-host boot qualification and old native refusal. It uses a bounded fixture admission
 issuer and cannot authorize production CLOSE. Canonical full-state capture/permit,
-automatic RPC/scheduler reboot, controller/response loss, normal API, mailbox and real
+automatic scheduler reboot, controller/response loss, normal API, mailbox and real
 OWNER-independent scheduled renewal remain mandatory. Never promote its receipt to a
 synthetic canonical CLOSED/admission proof. See the19:30 dated migration report for scope.
+
+The19:45 kernel-l successor evidence additionally qualifies automatic local RPC recovery
+after a clean journal reboot. Generate `rpc-boot-unit` with an immutable `--boot-binding`
+and its SHA256: it binds the RPC configuration and exact local qualification unit fragment.
+Install the local qualifier first; the RPC unit requires its successful current PID1 state.
+Pending effects, changed sources/configuration, missing fences or a failed predecessor cause
+refusal, never automatic activation, replay or journal reset. Keep such failures for explicit
+proof-based recovery. This is not yet a production scheduler startup contract.

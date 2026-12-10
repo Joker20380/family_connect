@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+10December19:45UTC — automatic local RPC boot qualification now passes on all three
+independent kernels (kernel-l,103.335s), without a controller requalification call. Exact
+PID1 predecessor/configuration bindings and empty capabilities remain enforced; unresolved
+RPC effects block qualification and are never cleared.141 root regressions pass. The root
+runner must provide an init reaper: retained tests prove a PID1 pytest adopts killed fixture
+children, correctly causing native admission refusal. Production remains unchanged.
+fdd26baf phase0 fails at a separate2MiB interpreter-pin construction bound; native CI passes.
+NEXT: fix that concrete pin-builder incompatibility, then canonical distributed composition.
+
 10December19:30UTC — PHYSICAL_RECEIVER_BOUNDARY_PASS on three KVM guests with distinct
 machines/kernels/disks (102.818s): real restricted signed admission RPC, exact native
 AWG/TCP registration/paid enforcement, duplicate registration without extra records, terminal

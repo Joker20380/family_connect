@@ -21,6 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December19:45UTC — automatic local RPC qualification passes actual RU/NL1/NL2 kernel
+reboots without controller assistance;141 root regressions pass. Pending effects remain
+blocked, not auto-replayed or erased. NEXT: correct the demonstrated CI interpreter-pin
+builder bound, then canonical physical capture/admission and proof-based recovery composition.
+No production CLOSE/OWNER removal; kernel-l is a receiver boundary, not the full transfer.
+
 10December19:30UTC — the physical receiver boundary passes real native business RPC,
 idempotent registration, paid revocation and three separate-kernel reboots in102.818s.
 Do not repeat unchanged boundary evidence. NEXT: compose canonical distributed closure,

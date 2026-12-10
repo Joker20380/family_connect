@@ -1,5 +1,34 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Automatic local RPC boot qualification (19:45UTC)
+
+`mesh_successor_host.py` now generates a separate hardened PID1 RPC qualification unit.
+It requires the exact successful local successor qualification unit and pinned fragment,
+local machine/role/generation/controller, local journal/key custody and exact handler set.
+The unit has no capabilities, no network families beyond AF_UNIX and only its local state
+root writable. It never activates a successor. `Host.qualify_local()` takes the execution
+lock, validates durable journal integrity and refuses any unresolved operation.
+
+Private `physical-successor-20261210/kernel-l/result.json` passes103.335s on three independent
+KVM kernels/disks. Initial and reboot qualification runs under the actual generated PID1
+profiles, with **no explicit controller RPC qualification**. Real native registration,
+paid enforcement, duplicate registration, terminal revocation and old writer refusal still
+pass. All guests stop; production writes remain zero. Canonical capture/admission, scheduler,
+uncertain-effect settlement and normal API composition are not accepted by this fixture.
+
+141 root regressions pass72.02s (`auto-boot-c.log`). Earlier PID1 pytest runs retain four
+native precondition failures: a two-test reproduction records a killed adopted child in
+`/proc/.../children`. The descendant-timeout test now reaps its child under a bounded
+subreaper; the whole crash suite runs with Docker `--init`, like a normal non-PID1 test
+process. No native admission assertion is weakened; original logs remain private.
+
+CI fdd26baf phase048623038208 fails both tests/failover at a separate interpreter pin-builder
+2MiB limit. Artifacts16446488288/16444659723 are retained with SHA256
+`d24bbdcab8f6345938ae54e003345482543d7e7bd96672f6415f32ca35188c1d` /
+`a9efd06b76bc23a42e04fefbe68f7b63bc31bc3b04ec0c8f17de3a68c4d0a26d`.
+Its native48623038161 passes. This defect is the immediate next correction, not a reason
+to rerun unchanged CI. Source rollback only; no installed runtime or public app version changes.
+
 ## Independent-kernel receiver boundary (19:30UTC)
 
 `scripts/test_mesh_successor_kernel.py` executes the actual host-local receiver and forced

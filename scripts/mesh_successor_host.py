@@ -373,15 +373,77 @@ def rpc_bindings(path, expected):
                       'successor-closed': action('observe-closed', results=('INACTIVE', 'ACTIVE'))})
 
 
+def rpc_boot_binding(path, expected, binding_path, binding_sha256):
+    plan = load(path, expected)
+    require(digest(read(binding_path)) == binding_sha256, 'HOST_SUCCESSOR_RPC_BOOT_BINDING')
+    binding = receiver.parsed(binding_path)
+    require(set(binding) == {'rpc', 'local_unit'} and set(binding['local_unit']) == {'name', 'fragment'},
+            'HOST_SUCCESSOR_RPC_BOOT_FIELDS')
+    unit = binding['local_unit']
+    require(re.fullmatch(r'fc-mesh-[a-z0-9-]+\.service', unit['name']) and
+            unit['fragment']['path'] == '/etc/systemd/system/'+unit['name'] and
+            receiver.pinned(unit['fragment']) == boot_unit(path, expected).encode(), 'HOST_SUCCESSOR_RPC_BOOT_UNIT')
+    config = rpc.document(receiver.pinned(binding['rpc']))
+    node = rpc.Host(config, binding['rpc']['sha256'])
+    require(config['machine_id'] == plan['machine_id'] and config['role'] == plan['role'] and
+            config['generation'] == plan['authority']['generation'] and
+            config['controller'] == {key: plan['authority'][key] for key in ('machine_id', 'public')} and
+            Path(plan['root']) in node.root.parents and Path(plan['root']) in Path(config['receipt_key']).parents,
+            'HOST_SUCCESSOR_RPC_BOOT_LOCAL_IDENTITY')
+    profiles = rpc_bindings(path, expected)
+    require({name: config[name] for name in profiles} == profiles, 'HOST_SUCCESSOR_RPC_BOOT_HANDLERS')
+    return plan, binding, node
+
+
+def rpc_boot(path, expected, binding_path, binding_sha256):
+    require(not os.environ.get('SSH_CONNECTION') and not os.environ.get('SSH_ORIGINAL_COMMAND'),
+            'HOST_SUCCESSOR_RPC_BOOT_LOCAL_ONLY')
+    plan, binding, node = rpc_boot_binding(path, expected, binding_path, binding_sha256)
+    unit = binding['local_unit']
+    raw = command('/usr/bin/systemctl', 'show', unit['name'], '-p',
+        'LoadState,ActiveState,SubState,Result,NeedDaemonReload,FragmentPath,DropInPaths', budget=Budget(time.time()+10))
+    actual = dict(line.split('=', 1) for line in raw.splitlines() if '=' in line)
+    require(actual == dict(LoadState='loaded', ActiveState='active', SubState='exited', Result='success',
+            NeedDaemonReload='no', FragmentPath=unit['fragment']['path'], DropInPaths=''),
+            'HOST_SUCCESSOR_RPC_BOOT_PREDECESSOR_UNIT')
+    return node.qualify_local()
+
+
+def rpc_boot_unit(path, expected, binding_path, binding_sha256):
+    plan, binding, node = rpc_boot_binding(path, expected, binding_path, binding_sha256)
+    paths = (plan['python']['path'], str(Path(__file__).resolve()), str(path), str(binding_path))
+    require(all(re.fullmatch('/[a-zA-Z0-9_./-]+', value) for value in paths), 'HOST_SUCCESSOR_RPC_UNIT_PATH')
+    local = binding['local_unit']['name']
+    before = 'ssh.service sshd.service'+(' '+plan['api_unit'] if plan['api_unit'] else '')
+    return ('[Unit]\nDescription=Requalify local Family Connect RPC without replay\nRequires='+local+'\nAfter='+local+
+        '\nBefore='+before+'\nRequiresMountsFor='+plan['root']+'\n'
+        '[Service]\nType=oneshot\nUser=root\nGroup=root\nUMask=0077\nRemainAfterExit=yes\n'
+        'ExecStart='+paths[0]+' -I -B '+paths[1]+' --plan '+paths[2]+' --plan-sha256 '+expected+
+        ' rpc-boot --boot-binding '+paths[3]+' --boot-binding-sha256 '+binding_sha256+'\n'
+        'TimeoutStartSec=45\nNoNewPrivileges=yes\nCapabilityBoundingSet=\nPrivateTmp=yes\n'
+        'PrivateDevices=yes\nProtectSystem=strict\nProtectHome=read-only\nReadWritePaths='+plan['root']+'\n'
+        'RestrictAddressFamilies=AF_UNIX\nRestrictSUIDSGID=yes\nLockPersonality=yes\n'
+        'LimitNOFILE=256\nTasksMax=32\nMemoryMax=128M\n[Install]\nWantedBy=multi-user.target\n')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--plan', type=Path, required=True)
     parser.add_argument('--plan-sha256', required=True)
     parser.add_argument('action', choices=('prepare', 'qualify', 'observe', 'observe-closed', 'activate', 'dispatch',
-                                          'rpc-qualify', 'rpc-authorize', 'boot-unit', 'rpc-bindings'))
+                                          'rpc-qualify', 'rpc-authorize', 'boot-unit', 'rpc-bindings', 'rpc-boot', 'rpc-boot-unit'))
     parser.add_argument('--endpoint', choices=('RU', 'NL1', 'NL2', 'chat'))
     parser.add_argument('--local', action='store_true')
+    parser.add_argument('--boot-binding', type=Path)
+    parser.add_argument('--boot-binding-sha256')
     arguments = parser.parse_args()
+    if arguments.action in ('rpc-boot', 'rpc-boot-unit'):
+        require(arguments.boot_binding is not None and rpc.hex_value(arguments.boot_binding_sha256),
+                'HOST_SUCCESSOR_RPC_BOOT_ARGUMENTS')
+        value = globals()[arguments.action.replace('-', '_')](arguments.plan, arguments.plan_sha256,
+            arguments.boot_binding, arguments.boot_binding_sha256)
+        sys.stdout.buffer.write(value.encode() if type(value) is str else rpc.canonical(value))
+        return
     if arguments.action == 'boot-unit':
         print(boot_unit(arguments.plan, arguments.plan_sha256), end='')
         return
