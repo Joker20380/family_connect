@@ -5,6 +5,11 @@ Historical checkpoints remain in the dated reports; they are not current product
 
 ## Source and installed state
 
+- Source-only19:21 update: physical testing exposes RPC RLIMIT_FSIZE blocking the sealed
+  system-Python snapshot. This source checkpoint fixes that incompatibility while preserving
+  bounded outputs, deadlines and no replay.57 RPC/76 successor checks pass; the actual generated
+  hardening profile executes under PID1 on three separate kernels. This is not full physical
+  transfer/business acceptance, installation or any change to production roles/observations.
 - Source-only18:48 update: explicit partial-admission forward recovery preserves attempts,
   original grants and UNKNOWN.147 regressions/18 final targeted checks pass; no production
   installation, physical-host acceptance or change to the actual roles below.
@@ -17,7 +22,8 @@ Historical checkpoints remain in the dated reports; they are not current product
 - Worktree: LinuxData `dad9`; branch `feature/device-technical-metadata-20261115`.
 - Last remote-verified runtime source: `469ae9acd74709e261a20c30c4a2d00deba73623`
   (host-local receiver, distributed canonical issuer and bounded forward recovery).
-  This document's later commit changes lifecycle tests/documentation, not runtime.
+  The19:21 checkpoint also changes RPC execution limits and bounded output handling; it is
+  not installed. Its exact source/CI receipt is recorded in Git, not inferred from469ae9ac.
   Outbound history4af874f7 and native observation11e2b440 are also pushed and verified.
   These adapters are source-qualified, not deployed or physically accepted as a composition.
   Source push is not a production deployment or release.

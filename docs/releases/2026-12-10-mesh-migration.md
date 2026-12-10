@@ -1,5 +1,28 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Actual physical RPC file-limit incompatibility (19:21UTC)
+
+Private three-kernel `physical-successor-20261210/kernel-d` reproduces EFBIG in
+`capture_receiver.pinned`: Host.invoke's2MiB RLIMIT_FSIZE also applies to sealed memfd copies
+of the installed system Python executable. Removing pinning or hardening is not the fix.
+The child file ceiling is now the larger of2MiB and the largest verified action pin (existing
+64MiB maximum). Input and each output stream still have an independent1MiB bound. Nonblocking
+pipes avoid input/output deadlock and output-file growth; the finite deadline and whole-child
+process-group cleanup remain mandatory, including inherited pipes held by a descendant.
+
+57 RPC tests pass, including actual large memfd, independent stdout/stderr exhaustion,
+write-before-read and descendant deadline regressions;76 successor/issuer/receiver tests pass.
+Initial runner errors (nonroot image default, missing machine ID, group-writable source
+capsule) are retained and corrected in the isolated fixture, not hidden by security waivers.
+Actual generated PID1 units qualify RU/NL1/NL2 local receivers with empty capabilities. The
+three-kernel experiment still fails at isolated network reachability before full business
+qualification; no canonical full-transfer or production admission PASS is claimed.
+
+No production changes/restarts, deployment or RU-client diagnosis. Rollback is source-only;
+existing RU/OWNER remains the operating control path. New exact-candidate CI is required.
+Private raw logs, failed operation disks and keys stay on LinuxData; completed disks are
+compressed only after verifying the decompressed checksum. Existing UNKNOWN history is untouched.
+
 ## Native CI trigger coverage (19:00UTC)
 
 Inspection after the lifecycle correction finds that native support CI does not trigger on

@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import resource
+import selectors
 import shutil
 import signal
 import sqlite3
@@ -360,30 +361,64 @@ class Host:
         return request
 
     def invoke(self, action, payload):
-        def limits():
-            resource.setrlimit(resource.RLIMIT_FSIZE, (2 * LIMIT, 2 * LIMIT))
-            resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+        file_limit = 2 * LIMIT
         for binding in action['pins']:
-            pinned(binding)
-        with tempfile.TemporaryFile(dir=self.root) as output, tempfile.TemporaryFile(dir=self.root) as errors:
-            child = subprocess.Popen(action['argv'], stdin=subprocess.PIPE, stdout=output, stderr=errors,
-                                     env={'PATH': '/usr/sbin:/usr/bin:/sbin:/bin', 'LANG': 'C.UTF-8'},
-                                     start_new_session=True, preexec_fn=limits)
+            file_limit = max(file_limit, len(pinned(binding)))
+        request = canonical(payload)
+        require(len(request) <= LIMIT, 'HOST_RPC_HANDLER_INPUT')
+
+        def limits():
+            resource.setrlimit(resource.RLIMIT_FSIZE, (file_limit, file_limit))
+            resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+
+        child = subprocess.Popen(action['argv'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                 env={'PATH': '/usr/sbin:/usr/bin:/sbin:/bin', 'LANG': 'C.UTF-8'},
+                                 start_new_session=True, preexec_fn=limits)
+        deadline = time.monotonic() + action['timeout']
+        output, errors = bytearray(), bytearray()
+        offset = 0
+        try:
+            with selectors.DefaultSelector() as selector:
+                for stream, event, buffer in ((child.stdin, selectors.EVENT_WRITE, None),
+                        (child.stdout, selectors.EVENT_READ, output), (child.stderr, selectors.EVENT_READ, errors)):
+                    os.set_blocking(stream.fileno(), False)
+                    selector.register(stream, event, buffer)
+                while selector.get_map():
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise subprocess.TimeoutExpired(action['argv'], action['timeout'])
+                    for selected, event in selector.select(remaining):
+                        stream = selected.fileobj
+                        if event & selectors.EVENT_WRITE:
+                            try:
+                                offset += os.write(stream.fileno(), request[offset:offset+65536])
+                            except BrokenPipeError:
+                                offset = len(request)
+                            if offset == len(request):
+                                selector.unregister(stream)
+                                stream.close()
+                        else:
+                            chunk = os.read(stream.fileno(), 65536)
+                            if not chunk:
+                                selector.unregister(stream)
+                                stream.close()
+                            else:
+                                require(len(selected.data)+len(chunk) <= LIMIT, 'HOST_RPC_HANDLER_OUTPUT')
+                                selected.data.extend(chunk)
+                child.wait(timeout=max(.001, deadline-time.monotonic()))
+        except BaseException:
             try:
-                child.communicate(canonical(payload), timeout=action['timeout'])
-            except BaseException:
-                try:
-                    os.killpg(child.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
-                child.wait()
-                raise
-            if child.returncode != 0:
-                errors.seek(0)
-                raise subprocess.CalledProcessError(child.returncode, action['argv'],
-                                                     stderr=errors.read(LIMIT))
-            output.seek(0)
-            return document(output.read(LIMIT + 1))
+                os.killpg(child.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            child.wait()
+            raise
+        finally:
+            for stream in (child.stdin, child.stdout, child.stderr):
+                stream.close()
+        if child.returncode != 0:
+            raise subprocess.CalledProcessError(child.returncode, action['argv'], stderr=bytes(errors))
+        return document(bytes(output))
 
     def qualify(self):
         value = self.invoke(self.config['qualification'], self.identity())

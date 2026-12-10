@@ -1,5 +1,13 @@
 # Текущее состояние / Current state
 
+10December19:21UTC — actual three-kernel qualification exposes EFBIG in the RPC child:
+the2MiB file ceiling prevents sealed snapshots of the system Python executable. The ceiling
+now derives only from verified bounded pins; stdin/stdout/stderr remain independently bounded
+with nonblocking pipes, a deadline and process-group cleanup.57 RPC checks and76 successor
+regressions pass. Actual hardened PID1 qualification passes on all three guests; full physical
+composition is NOT accepted (fixture network reachability is being diagnosed). No production
+changes or RU-client diagnosis. The single20:00 observer remains armed; OWNER is still needed.
+
 10December19:00UTC — native workflow path filters omitted the changed lifecycle test.
 Both push/PR triggers now include it; the new deterministic marker-refusal regression joins
 the existing settlement/v1 selection without removing cases.17 CI-fixture/receipt checks

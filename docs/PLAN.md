@@ -21,6 +21,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December19:21UTC — fix the actual RPC/native snapshot limit incompatibility, without
+increasing response budgets or weakening pins (57 RPC/76 successor checks pass). Continue
+three independent-kernel qualification: resolve isolated network reachability, exercise native
+business commands/reboots, then connect canonical capture/admission. No production CLOSE.
+
 10December19:00UTC — native lifecycle trigger/selection coverage is corrected and tested
 (17 checks). Existing mandatory suites remain intact. CI runs independently; the selected
 engineering NEXT remains actual physical successor receiver/PID1/separate-kernel composition.

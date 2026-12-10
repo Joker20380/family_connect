@@ -85,6 +85,59 @@ def test_fixture_refuses_runner_owned_interpreter(tmp_path):
         handler_interpreter((candidate,))
 
 
+def invocation_profile(node, root, source, *, large=False):
+    script = root/'bounded-handler.py'
+    script.write_text(source)
+    script.chmod(0o600)
+    original = node.config['qualification']
+    pins = [original['pins'][0], dict(path=str(script), sha256=rpc.digest(script.read_bytes()))]
+    if large:
+        material = root/'large-pinned-input'
+        material.write_bytes(b'a' * (3 * rpc.LIMIT))
+        material.chmod(0o600)
+        pins.append(dict(path=str(material), sha256=rpc.digest(material.read_bytes())))
+    return dict(original, argv=[original['argv'][0], '-I', '-B', str(script)], pins=pins, timeout=2)
+
+
+def test_native_pinned_snapshot_above_rpc_output_limit_is_executable(host):
+    node, key, root = host
+    action = invocation_profile(node, root, 'import os,json\n'
+        'descriptor=os.memfd_create("native-source")\n'
+        f'raw=b"a"*{3*rpc.LIMIT}\n'
+        'assert os.write(descriptor,raw)==len(raw)\n'
+        'print(json.dumps({"result":"SNAPSHOT_SEALED_INPUT"},separators=(",",":")),end="")\n', large=True)
+    assert node.invoke(action, None) == dict(result='SNAPSHOT_SEALED_INPUT')
+
+
+@pytest.mark.parametrize('descriptor', [1, 2])
+def test_large_pinned_snapshot_does_not_expand_handler_output_budget(host, descriptor):
+    node, key, root = host
+    action = invocation_profile(node, root, 'import os,time\n'
+        f'while True: os.write({descriptor},b"x"*65536)\n', large=True)
+    started = time.monotonic()
+    with pytest.raises(ValueError, match='HOST_RPC_HANDLER_OUTPUT'):
+        node.invoke(action, None)
+    assert time.monotonic()-started < action['timeout']
+
+
+def test_handler_can_output_before_reading_large_input_without_pipe_deadlock(host):
+    node, key, root = host
+    action = invocation_profile(node, root, 'import os,sys,json\n'
+        'os.write(2,b"x"*131072)\nvalue=json.load(sys.stdin)\n'
+        'sys.stdout.write(json.dumps({"bytes":len(value)},separators=(",",":")))\n')
+    assert node.invoke(action, 'x'*(rpc.LIMIT//2)) == dict(bytes=rpc.LIMIT//2)
+
+
+def test_handler_deadline_remains_bounded_when_child_holds_output(host):
+    node, key, root = host
+    action = invocation_profile(node, root, 'import os,time\n'
+        'if os.fork()==0: time.sleep(20)\n')
+    started = time.monotonic()
+    with pytest.raises(subprocess.TimeoutExpired):
+        node.invoke(action, None)
+    assert time.monotonic()-started < 4
+
+
 def request(host, action, payload=None, **changes):
     node, key, root = host
     sequence = 0
