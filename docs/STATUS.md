@@ -1,5 +1,13 @@
 # Текущее состояние / Current state
 
+10December11:56UTC — next NATURAL scheduled renewal `scheduled-1796903055-53a80a8e248f9555`
+is independently COMMITTED/CLEANED/unowned all three, floor27547, credentials through15:44:44UTC.
+Both NLs pass existing-identity fresh bootstrap/Family auth/4HTTPS/3DNS/expected egress and
+fresh reconnects; keys unchanged. This supersedes the incident deadline, not its retained ABORTED.
+The1130 isolated operation also proves scheduler restart/new cycle/no old-record replay and actual
+PID1 old-writer refusal; stand retained/stopped. RU remains authority and OWNER remains mandatory.
+Next: real NL1 server-only HTTPS/client compatibility and inactive runtime; final platform CI pending.
+
 10December11:41UTC — user reports VPN interruption then recovery. Actual scheduled
 `scheduled-1796902179-06cb70f22c0cea4b` aborts before preparation after an unknown NL2
 RPC outcome. Both gateways resume; independent readback verifies all abort archives CLEANED,

@@ -21,6 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December11:56UTC — recovery observation completed: a NEW automatic operation commits/cleans,
+credentials now15:44:44UTC, both NL traffic/reconnect matrices pass with existing identity.
+Resume the SAME migration gate: qualify actual NL1 HTTPS/server-only RU compatibility, prepare
+inactive target and wait for mandatory final CI before production closure/admission. OWNER stays on.
+1130's full isolated runtime/restart/old-writer checks are retained, not production autonomy.
+
 10December11:41UTC — incident recovery takes precedence within the SAME selected migration:
 reconcile the ABORTED natural renewal, preserve unchanged valid materials and observe the next
 scheduled cycle. User traffic recovered, but expiry remains12:59:54UTC until a true commit.

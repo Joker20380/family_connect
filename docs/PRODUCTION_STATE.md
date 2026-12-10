@@ -1,13 +1,13 @@
 # Production state — observed, not inferred from source
 
-Last actual observation: **10 December 2026, 11:41 UTC**. This supersedes the
+Last actual observation: **10 December 2026, 11:56 UTC**. This supersedes the
 5 December continuity deadlines in historical reports, not their failure evidence.
 
 ## Source and versions
 
 - Working branch: `feature/device-technical-metadata-20261115` in the retained
   LinuxData `dad9` worktree, not main. Current pushed source HEAD
-  `545983d74618777658652613c44ceb3cebcb7dcc`; recovered HEAD was `da386d32369b003bafc5dbcd4f7662eb110ffa4c`;
+  `b6e63b2c21d8a95beb16ddba4d1e5aa2d5f4b936`; recovered HEAD was `da386d32369b003bafc5dbcd4f7662eb110ffa4c`;
   remote at session entry `c30a6e1416ef9099154b2ca4f2345a1d7162eb1a`.
 - Neither SHA proves a production deployment. Installed native renewal source
   `e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc`
@@ -45,11 +45,21 @@ Last actual observation: **10 December 2026, 11:41 UTC**. This supersedes the
   unchanged previous credentials against the pinned authority and both current directories.
   NL1 stops11:31:06/resumes11:32:39UTC; NL2 stops11:32:16/resumes11:32:44UTC.
   User reports interruption followed by recovery. No UNKNOWN replay or manual renewal is dispatched.
-  The remote response-loss cause and next natural renewal remain under investigation.
+  The remote response-loss cause remains unproven; OWNER's current SSH diagnostic buffer is empty.
+- **New real scheduled renewal, not a manual retry:** `scheduled-1796903055-53a80a8e248f9555`,
+  started by the normal timer at11:44UTC. Independent11:46:53UTC strict readback verifies
+  COMMITTED, all archives CLEANED/no owners, floor27547 and leaf/CRL through
+  **10December15:44:44UTC**. The previous ABORTED operation is preserved unchanged.
+  Renewal remains OWNER-assisted; next due window is approximately14:14:44UTC
+  with the existing15-minute timer cadence. Neither a NOOP nor autonomous acceptance is implied.
 - Renewal/directory timers remain enabled and use OWNER sockets. An exited successful
   timer invocation is not by itself proof of a real renewal.
-- RU API public server-load HTTPS returns advancing NL data. Panel and authenticated
-  native client traffic are not yet requalified in this session.
+- Existing probe identity completes fresh HTTPS readiness/native import, Family authentication,
+ 4HTTPS/3DNS and expected egress on both NLs, then fresh reconnects on both; keys stay unchanged.
+ NL1 passes before and after the renewal, NL2 after it. An earlier NL2 challenge returns
+ HTTP502 while the offline renewal holds the old API stopped; that failed sample is retained.
+ No traffic SSH forward is used, but the control plane still depends on OWNER and RU.
+ RU public server-load was observed advancing; the interactive panel is not yet requalified.
 - RU paid-watch startup could not complete its native TCP query while its Friends engines
   were stopped/failed. A single scoped start at11:27UTC restores Friends AWG and TCP8446
   through unchanged paid preflight. At11:32UTC all three are active, native TCP query succeeds,
@@ -69,12 +79,14 @@ No current HTTPS8443 peer certificate can be claimed when no listener exists.
 
 ## Remaining gate and next action
 
-**One next action:** reconcile the failed real scheduled renewal and observe the next natural
-cycle without replaying UNKNOWN; preserve current service before continuing production migration.
+**One next action:** qualify the real server-only NL1 HTTPS/compatibility path and prepare its
+inactive runtime while final platform CI runs; keep RU/OWNER serving until all admission gates pass.
 Fresh isolated1130 reaches `RUNTIME_READINESS_VERIFIED` after actual scheduled cycles,
 existing-identity HTTPS, API/signer restart and certificate reload; it is not production acceptance.
+Its scheduler restart produces a new NOOP with unchanged prior business records; PID1 refuses
+the old HTTP writer start with unchanged database/fence. The isolated stand is stopped and retained.
 Preserve1832's claim/permit/publications and UNKNOWN; never replay it or reopen its old writer.
-Production transfer remains blocked on that composition, client compatibility, actual
+Production transfer remains blocked on final CI, client compatibility, actual
 NL1 HTTPS/reload, fresh production capture/admission and OWNER-free natural renewal.
 Until those gates pass, **do not turn the laptop off for a week**.
 

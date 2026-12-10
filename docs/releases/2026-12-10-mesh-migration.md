@@ -94,8 +94,6 @@ orders initial load before coordinator dispatch. A separate failure-domain chang
 already-admitted maintenance continue on load failure while keeping initial load qualification
 and fail-closed new-client placement mandatory. This report does not silently waive those gates.
 
-## Operational boundary
-
 ## Versioned desktop preparation
 
 Reserve Linux0.2.12 and Windows0.2.17 for the existing NL1-origin sources, without changing
@@ -141,6 +139,36 @@ Fresh isolated1130 on545983d7 reaches `RUNTIME_READINESS_VERIFIED`, including tw
 cycles, existing-identity HTTPS, API/signer restart and actual certificate reload. This proves
 the isolated runtime gate, not production network, physical client preservation or OWNER autonomy.
 
+## Natural recovery, traffic and final isolated checks, 11:44–11:56 UTC
+
+The next normal timer creates `scheduled-1796903055-53a80a8e248f9555`; no manual renewal or old
+RPC retry is sent. Strict cross-node verification at11:46:53UTC confirms COMMITTED, three CLEANED
+archives/no owners, floor27547 and leaf/CRL validity through15:44:44UTC. The prior ABORTED record
+remains historical evidence. OWNER remains required. Its current SSH stderr buffer contains no
+connection error; this does not establish a cause for the earlier unknown response.
+
+Production native traffic uses the existing retained probe identity and authenticated public RU
+HTTPS readiness, then the real public MESH carrier without an SSH traffic forward. NL1 passes
+at11:43 and11:50UTC; NL2 passes at11:47 and11:54UTC. Each sample has Family authentication,
+4HTTPS,3DNS and the expected NL egress; reconnects and identity/key preservation are checked.
+The first NL2 challenge during the offline renewal returns HTTP502 and is retained, not overwritten.
+Later checks use fresh challenges after the operation is reconciled. This is native probe evidence,
+not physical Android/Windows device acceptance or a laptop-off test.
+
+Isolated1130 scheduler restart records a changed timer invocation, then a distinct naturally
+scheduled NOOP; prior cycle records/admission are unchanged. Its earlier scheduled COMMITTED
+operation is `scheduled-1796902290-4cae151287132286`; the separate NOOP is not renewal acceptance.
+A real PID1 start attempt against the old HTTP writer is refused by the persistent fence:
+inactive/PID0/ConditionResult=no, unchanged invocation, database and fence hashes. Neither proof
+reopens the old writer or alters previous UNKNOWN attempts. After acceptance the coordinator timer
+is deliberately stopped for teardown; the final teardown observation correctly reports timers
+not qualified, with20 completed cycles/no unknown cycles. The complete container is stopped and
+exported privately on LinuxData; original readiness and all later checks remain separate evidence.
+
+Current source candidate b6e63b2c is pushed and remote-SHA verified. Its Android wire contract
+and desktop visual checks finish SUCCESS; remaining platform/build/phase0 gates are pending.
+No public installer, signed catalog, production authority, data or certificate lineage is replaced.
+
 ## TLS rotation in the full composition
 
 Fresh1122 passes the real transfer/fault boundaries, scheduled renewal, existing identity,
@@ -185,7 +213,10 @@ restart/TLS gate. No production service is restarted by this isolated check.
 
 No product or public application version changes. No signing, installer/catalog publication,
 production data/key copy, database overwrite or authority transfer has occurred.
-No operational rollback is necessary for these source/test changes. Production remains on
+## Operational boundary
+
+No operational rollback is necessary for the source/test changes. The separately described RU
+transport recovery retains its guarded prestate and recovery intent. Production remains on
 its current RU authority and finite OWNER route; subsequent transfer must use fresh backups,
 fences and forward recovery after any successor write. Final CI/full isolated operation,
 normal NL1 API/client compatibility and natural OWNER-independent renewal remain open.
