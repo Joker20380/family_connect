@@ -42,7 +42,7 @@ jobs:
       - name: Full pytest with required release fixtures
         env:
           FC_TEST_SNAPSHOT_ROOT: /usr/local/lib/fc-ci-snapshot-fixtures
-        timeout-minutes: 25
+        timeout-minutes: 35
         id: full_pytest
         shell: bash
         run: |

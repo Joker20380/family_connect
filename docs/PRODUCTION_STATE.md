@@ -2,20 +2,24 @@
 
 Last strict production observation: **10 December 2026,23:16:21UTC**.
 Latest accepted real traffic: **23:17:59UTC NL1 /23:19:10UTC NL2**.
-Bounded NL service readback: **23:17:28/29UTC**. Development observation: **23:19UTC**.
+Bounded NL service readback: **23:49:15/18UTC**. Development observation: **23:52UTC**.
 Historical evidence below retains its own timestamp; source changes are not deployments.
 
 ## Source, installation and applications
 
 - LinuxData worktree `dad9`; branch `feature/device-technical-metadata-20261115`.
   Latest remote-verified executable before this checkpoint:
-  `b5c83b7eb6e5d76886b1cff7df8ebc4f51e4548d` (proof-only participant delegation).
+  `e73163af103af2336f8e6f0e2178d1ab72928656` (five-domain physical closure qualification).
   Fresh physical operation `isolated-physical-closure-424f07d4ff8dfb46` passes137.097s with
   five actual proof domains, independent RU-owned proof reads, business denial, loss recovery
   and three reboots. The mailbox volume/member bytes and old entry fences survive unchanged.
   205 closure checks plus81 RPC/resource checks pass. The previous missing-import and QEMU
   failures remain retained, never replayed. Full cohort/capture/admission/API/scheduler is
   still unaccepted; production installation is unchanged.
+- e731 phase048671536609 SUCCESS. Linux48671536503 failed the25-minute workflow-step
+  deadline, despite four successful contexts, complete coverage and zero pipeline statuses.
+  The35-minute bounded step correction does not change assertions or runtime limits;
+  exact-candidate CI is pending. Actual physical cohort closure is still under qualification.
 - `isolated-physical-closure-d6fc4bc7cf14be65` passes123.703s with actual HTTP retirement,
   RU/NL1/NL2 closure,23 preflights and four original proofs over restricted RPC. The historical
   UNKNOWN marker is preserved; response-loss readback executes no second business action.

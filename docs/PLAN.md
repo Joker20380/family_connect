@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December23:52UTC — preserve the active physical cohort/capture/admission critical path.
+Fix the verified Linux CI deadline failure in parallel: e731's four test contexts/pipeline all
+exit0, but GitHub enforces25minutes. The bounded full-suite allowance becomes35minutes in both
+workflows, with no tests or exit checks removed; obtain new-SHA CI. Isolated cohort integration
+is not accepted yet, and neither its failed operations nor production CLOSE may be replayed.
+Production/OWNER remain unchanged;23:49 bounded NL service checks pass, not fresh user traffic.
+
 10December23:19UTC — five real physical closure domains and independent RU proof reads
 pass137.097s, with mailbox persistence, loss recovery and three reboots. Do not repeat this
 unchanged component. NEXT: actual cohort closure, complete capture/independent delivery,

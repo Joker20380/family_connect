@@ -1,5 +1,30 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Verified Linux CI deadline failure (23:52UTC)
+
+For `e73163af103af2336f8e6f0e2178d1ab72928656`, phase048671536609 passes; Linux run
+48671536503/job149598765759 fails with GitHub's explicit annotation:
+`The action 'Protocol, crash recovery, arbiter and packaging regression' has timed out after 25 minutes.`
+The step spans23:24:52–23:50:00UTC. Artifact16467664990, SHA256
+`1db1b10ca66e3437c955109ac0bbd7a7d7ab1bc332d2764587ec9f6339a3fd80`, binds the same SHA:
+standard12612/root1009/snapshot31498/native314370 contexts all return0, complete context
+coverage passes, and command/tee/console pipeline statuses are all0. Failure/error ID lists
+are empty. This does not turn the failed workflow into PASS or qualify its skipped later
+rendering/packaging stages.
+
+Both identical full-context workflow steps receive a bounded35-minute allowance, leaving
+roughly ten minutes beyond the measured runtime. The Linux job remains bounded60minutes.
+No assertion, context, required fixture, exit-code propagation or release gate is removed.
+This changes CI scheduling only, not production credential TTLs, RPC deadlines or history
+limits. New-SHA workflows must still pass; no unchanged-run retries substitute for acceptance.
+Focused workflow/source regressions pass:3 tests,8 deselected,0.57seconds in the offline
+read-only checkout container. Index source-policy verification reports4857 entries,0 blocked.
+
+Physical cohort integration is separately in progress; the failed isolated operations are
+retained and not replayed. Production receives no writes/restarts. Exact five-service readbacks
+at23:49:15UTC NL1/23:49:18UTC NL2 are active/running/result-success; NL2 load retains its11
+historical restarts, all other selected counters0. This is not fresh traffic or renewal proof.
+
 ## Five physical closure domains and independent RU reader (23:19UTC)
 
 Fresh `isolated-physical-closure-424f07d4ff8dfb46` / `closure-kernel-p` passes137.097seconds

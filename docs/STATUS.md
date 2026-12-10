@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+10December23:52UTC — e731 phase048671536609 SUCCESS; Linux48671536503 is NOT accepted:
+GitHub records the full-context step timeout after25minutes (actual23:24:52–23:50:00).
+Its pinned artifact proves all four contexts and all pipeline statuses exited0, coverage PASS,
+with no failed/error test IDs. This is a deadline failure, not a flaky-test claim. Both full-suite
+steps now allow35minutes; assertions, contexts, exit checks and release gates are unchanged.
+The new source still needs exact-SHA CI. Physical cohort integration is under qualification;
+its failed isolated operations stay retained, never replayed. Bounded23:49:15/18 readback finds
+all five selected services running on each NL. This is not a new traffic/renewal PASS.
+
 10December23:19UTC — fresh physical composition424f07d4ff8dfb46 passes137.097s: HTTP,
 RU/NL1/NL2 and chat proofs, real accepted PAM/native writes, independent RU-key restricted
 proof reads, business-action refusal, response-loss readback and three actual reboots.

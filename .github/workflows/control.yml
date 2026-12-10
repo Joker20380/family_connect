@@ -54,7 +54,7 @@ jobs:
       - name: Protocol, crash recovery, arbiter and packaging regression
         env:
           FC_TEST_SNAPSHOT_ROOT: /usr/local/lib/fc-ci-snapshot-fixtures
-        timeout-minutes: 25
+        timeout-minutes: 35
         id: full_pytest
         shell: bash
         run: |

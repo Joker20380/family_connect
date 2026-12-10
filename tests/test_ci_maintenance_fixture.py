@@ -51,6 +51,18 @@ def test_privileged_runtime_probes_use_the_root_owned_gil_interpreter():
         assert context(name + '::test_native') == 'native314'
 
 
+@pytest.mark.parametrize('workflow', ['test.yml', 'control.yml'])
+def test_full_context_gate_has_bounded_headroom_for_the_measured_suite(workflow):
+    root = Path(__file__).resolve().parents[1]
+    text = (root / '.github/workflows' / workflow).read_text()
+    step = next(item for item in text.split('      - ') if 'id: full_pytest' in item)
+    assert 'timeout-minutes: 35' in step
+    assert 'continue-on-error' not in step
+    assert 'set -o pipefail' in step
+    assert 'scripts/ci_release_fixtures.py run --fixtures' in step
+    assert 'scripts/ci_full_pytest.py --python314' in step
+
+
 def test_native_profile_parent_mode_is_independent_of_restrictive_caller_umask(tmp_path, monkeypatch):
     from scripts.control_ha_receiver_fixture import artifacts_for_receivers
     from scripts.control_ha_sqlite_fixture import joint_fixture
