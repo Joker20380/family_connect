@@ -21,6 +21,22 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December16:37UTC — RPC receiver archival/floor implementation passes36 root fault tests
+and100,801-request journal-only soak. Keep UNKNOWN and old layouts closed; no migration/reset
+of existing history is authorized. Physical-kernel fixture is still in progress. ONE NEXT:
+qualify independent-kernel boot/requalification and integrate actual distributed domain
+admission/activation/capture; finish outbound journal lifecycle. Fix native support CI before
+the final executable candidate. No production modification or CLOSE follows from journal PASS.
+
+10December16:20UTC — owner excludes RU client AWG/TCP recovery/investigation; do not spend
+the migration effort there or assert a cause. Keep cheap bounded RU authority/renewal and
+OWNER continuity checks because NL still depends on them. NL services remain active; no
+new traffic PASS is inferred. Continue isolated physical receiver and durable RPC history,
+then full domain admission/activation integration. No production CLOSE until required gates.
+a9e8000d CI is not accepted: root RPC tests selected a runner-owned interpreter; native
+support handoff separately returns MANUAL_RECONCILIATION_REQUIRED. Preserve both failures,
+fix the actual causes, and obtain CI for the changed candidate, not an unchanged rerun.
+
 10December15:55UTC — physical receiver work has a qualified transport foundation, not a
 production permit:25 root tests and actual SSH/native receiver closure across disjoint
 filesystems, with loss/replay/network/container-restart checks. No production modification.

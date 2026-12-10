@@ -14,11 +14,15 @@ import stat
 import subprocess
 import tempfile
 import time
+import zlib
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 
 PURPOSE = 'family-connect/physical-host-rpc/v2'
 LIMIT = 1024 * 1024
+JOURNAL_LAYOUT = 2
+ACTIVE_LIMIT = 32
+ARCHIVE_BATCH = 16
 BOOT = Path('/proc/sys/kernel/random/boot_id')
 MACHINE = Path('/etc/machine-id')
 
@@ -154,6 +158,7 @@ class Host:
                     bool(action['terminal_results']) == action['mutating'], 'HOST_RPC_TERMINAL_CONTRACT')
         require(config['qualification']['mutating'] is False and config['authorization']['mutating'] is False,
                 'HOST_RPC_READ_ONLY_QUALIFIER')
+        require(all(action['mutating'] for action in config['actions'].values()), 'HOST_RPC_BUSINESS_ACTIONS_ONLY')
 
     def identity(self):
         boot = BOOT.read_text().strip()
@@ -166,7 +171,8 @@ class Host:
     @contextmanager
     def connection(self):
         marker = document(private(self.root/'initialized.json').read_bytes())
-        require(marker == dict(config_sha256=self.pin, schema=PURPOSE), 'HOST_RPC_JOURNAL_BINDING')
+        require(marker == dict(config_sha256=self.pin, schema=PURPOSE, journal_layout=JOURNAL_LAYOUT),
+                'HOST_RPC_JOURNAL_BINDING')
         path = private(self.root/'requests.sqlite3')
         require(path.stat().st_size >= 4096, 'HOST_RPC_JOURNAL_MISSING')
         journal = self.root/'requests.sqlite3-journal'
@@ -177,11 +183,22 @@ class Host:
             connection.execute('PRAGMA synchronous=FULL')
             connection.execute('PRAGMA journal_mode=DELETE')
             connection.execute('PRAGMA cache_size=-2048')
+            connection.execute('BEGIN')
             require(connection.execute('SELECT value FROM binding').fetchone() == (self.pin,),
                     'HOST_RPC_JOURNAL_BINDING')
-            count, expected = connection.execute('SELECT (SELECT count(*) FROM requests),'
+            count, expected = connection.execute('SELECT (SELECT coalesce(max(rowid),0) FROM requests),'
                                                 '(SELECT requests FROM checkpoint)').fetchone()
             require(count == expected, 'HOST_RPC_JOURNAL_COUNT')
+            count, floor, pending, archived, proof = connection.execute(
+                'SELECT requests,high_water,pending,archived,floor_proof FROM checkpoint').fetchone()
+            require(verified(document(proof), self.config['receipt_public']) == self.floor(count, floor, pending, archived),
+                    'HOST_RPC_FLOOR_INTEGRITY')
+            unresolved = connection.execute("SELECT id FROM requests INDEXED BY request_pending "
+                "WHERE state NOT IN ('COMPLETED','ARCHIVED') LIMIT 2").fetchall()
+            require(unresolved == ([] if pending is None else [(pending,)]), 'HOST_RPC_UNRESOLVED_INTEGRITY')
+            latest = connection.execute('SELECT coalesce(max(position),0) FROM archives').fetchone()[0]
+            require(latest == archived, 'HOST_RPC_ARCHIVE_CHECKPOINT')
+            connection.execute('COMMIT')
             yield connection
         finally:
             connection.close()
@@ -197,15 +214,22 @@ class Host:
             connection.execute('BEGIN IMMEDIATE')
             connection.execute('CREATE TABLE binding(value TEXT NOT NULL)')
             connection.execute('INSERT INTO binding VALUES (?)', (self.pin,))
-            connection.execute('CREATE TABLE checkpoint(requests INTEGER NOT NULL)')
-            connection.execute('INSERT INTO checkpoint VALUES (0)')
+            connection.execute('CREATE TABLE checkpoint(requests INTEGER NOT NULL, archived INTEGER NOT NULL, '
+                               'scrub INTEGER NOT NULL, high_water INTEGER NOT NULL, pending TEXT, floor_proof BLOB NOT NULL)')
+            connection.execute('INSERT INTO checkpoint VALUES (0,0,0,0,NULL,?)',
+                               (canonical(signed(self.floor(0, 0, None, 0), self.key)),))
             connection.execute('CREATE TABLE requests(id TEXT PRIMARY KEY, sha256 TEXT NOT NULL, '
-                               'request BLOB NOT NULL, state TEXT NOT NULL, response BLOB)')
+                               'request BLOB, state TEXT NOT NULL, response BLOB, archive_position INTEGER)')
+            connection.execute('CREATE INDEX request_state ON requests(state)')
+            connection.execute("CREATE INDEX request_pending ON requests(id) WHERE state NOT IN ('COMPLETED','ARCHIVED')")
+            connection.execute('CREATE TABLE archives(position INTEGER PRIMARY KEY, id TEXT UNIQUE NOT NULL, '
+                               'sha256 TEXT NOT NULL, payload BLOB NOT NULL)')
             connection.commit()
         finally:
             connection.close()
         sync(self.root)
-        atomic(self.root/'initialized.json', canonical(dict(config_sha256=self.pin, schema=PURPOSE)))
+        atomic(self.root/'initialized.json', canonical(dict(config_sha256=self.pin, schema=PURPOSE,
+                                                          journal_layout=JOURNAL_LAYOUT)))
         return dict(result='INACTIVE_HOST_PREPARED', **self.identity())
 
     def response(self, request, result):
@@ -213,12 +237,27 @@ class Host:
         return signed(dict(purpose=PURPOSE, request_sha256=digest(canonical(request)),
                            request_id=request['id'], identity=self.identity(), result=result), self.key)
 
+    def floor(self, count, sequence, pending, archived):
+        require(type(count) is int and count >= 0 and type(sequence) is int and 0 <= sequence < 2**63,
+                'HOST_RPC_FLOOR_SHAPE')
+        require(type(archived) is int and 0 <= archived <= count and
+                (pending is None or hex_value(pending)), 'HOST_RPC_FLOOR_SHAPE')
+        return dict(purpose=PURPOSE+'/floor', config_sha256=self.pin, requests=count, high_water=sequence,
+                    pending=pending, archived=archived)
+
     def recorded(self, connection, request_id):
-        row = connection.execute('SELECT state,response,sha256,request FROM requests WHERE id=?',
+        row = connection.execute('SELECT state,response,sha256,request,archive_position FROM requests WHERE id=?',
                                  (request_id,)).fetchone()
         if row is None:
             return None
-        state, response, checksum, raw = row
+        state, response, checksum, raw, position = row
+        if state == 'ARCHIVED':
+            require(raw is None and response is None and type(position) is int,
+                    'HOST_RPC_ARCHIVE_BINDING')
+            archived = self.unarchive(connection, position, request_id)
+            raw, response, state = canonical(archived['request']), canonical(archived['response']), 'COMPLETED'
+        else:
+            require(position is None, 'HOST_RPC_ACTIVE_ARCHIVE_CONFLICT')
         request = document(raw)
         require(request['id'] == request_id and digest(raw) == checksum and
                 request['config_sha256'] == self.pin and state in ('EXECUTING', 'COMPLETED'),
@@ -233,11 +272,69 @@ class Host:
                         boot_id=request['boot_id']), 'HOST_RPC_RESPONSE_BINDING')
         return state, response, checksum
 
+    def unarchive(self, connection, position, request_id):
+        row = connection.execute('SELECT id,sha256,payload FROM archives WHERE position=?',
+                                 (position,)).fetchone()
+        require(row is not None and row[0] == request_id and len(row[2]) <= 2 * LIMIT and
+                digest(row[2]) == row[1], 'HOST_RPC_ARCHIVE_INTEGRITY')
+        decompressor = zlib.decompressobj()
+        raw = decompressor.decompress(row[2], 2 * LIMIT + 1)
+        require(len(raw) <= 2 * LIMIT and decompressor.eof and not decompressor.unused_data and
+                not decompressor.unconsumed_tail, 'HOST_RPC_ARCHIVE_BOUNDS')
+        value = json.loads(raw, object_pairs_hook=unique)
+        require(canonical(value) == raw and set(value) == {'request', 'response', 'config_sha256'} and
+                value['config_sha256'] == self.pin and value['request']['id'] == request_id,
+                'HOST_RPC_ARCHIVE_BINDING')
+        return value
+
+    def history(self, connection):
+        archived, scrub = connection.execute('SELECT archived,scrub FROM checkpoint').fetchone()
+        if archived:
+            position = scrub % archived + 1
+            row = connection.execute('SELECT id FROM archives WHERE position=?', (position,)).fetchone()
+            require(row is not None, 'HOST_RPC_ARCHIVE_INTEGRITY')
+            request_id = row[0]
+            require(connection.execute('SELECT state,archive_position FROM requests WHERE id=?',
+                    (request_id,)).fetchone() == ('ARCHIVED', position), 'HOST_RPC_ARCHIVE_REPLAY_INDEX')
+            self.recorded(connection, request_id)
+            connection.execute('UPDATE checkpoint SET scrub=?', (position,))
+        active = connection.execute("SELECT id FROM requests WHERE state='COMPLETED' ORDER BY rowid LIMIT ?",
+                                    (ACTIVE_LIMIT,)).fetchall()
+        if len(active) < ACTIVE_LIMIT:
+            return
+        require(shutil.disk_usage(self.root).free >= 64 * LIMIT, 'HOST_RPC_DISK_RESERVE')
+        records = []
+        for (request_id,) in active[:ARCHIVE_BATCH]:
+            state, response, checksum = self.recorded(connection, request_id)
+            raw = connection.execute('SELECT request FROM requests WHERE id=?', (request_id,)).fetchone()[0]
+            value = canonical(dict(request=document(raw), response=response, config_sha256=self.pin))
+            require(state == 'COMPLETED' and len(value) <= 2 * LIMIT, 'HOST_RPC_UNSETTLED_ARCHIVE')
+            payload = zlib.compress(value)
+            require(len(payload) <= 2 * LIMIT, 'HOST_RPC_ARCHIVE_BOUNDS')
+            records.append((request_id, digest(payload), payload))
+        connection.execute('BEGIN IMMEDIATE')
+        try:
+            for offset, (request_id, checksum, payload) in enumerate(records, 1):
+                position = archived + offset
+                connection.execute('INSERT INTO archives VALUES (?,?,?,?)',
+                                   (position, request_id, checksum, payload))
+                self.unarchive(connection, position, request_id)
+                changed = connection.execute("UPDATE requests SET request=NULL,response=NULL,state='ARCHIVED',"
+                    "archive_position=? WHERE id=? AND state='COMPLETED'", (position, request_id))
+                require(changed.rowcount == 1, 'HOST_RPC_ARCHIVE_CONCURRENT_CHANGE')
+            count, floor, pending = connection.execute('SELECT requests,high_water,pending FROM checkpoint').fetchone()
+            connection.execute('UPDATE checkpoint SET archived=?,floor_proof=?',
+                (archived+len(records), canonical(signed(self.floor(count, floor, pending, archived+len(records)), self.key))))
+            connection.commit()
+        except BaseException:
+            connection.rollback()
+            raise
+
     def authenticate(self, envelope):
         require(len(canonical(envelope)) <= LIMIT, 'HOST_RPC_DOCUMENT_BOUNDS')
         request = verified(envelope, self.config['controller']['public'])
         require(set(request) == {'purpose', 'id', 'controller', 'target', 'generation', 'config_sha256',
-                                'boot_id', 'issued_at', 'deadline', 'action', 'payload'}, 'HOST_RPC_REQUEST')
+                                'boot_id', 'issued_at', 'deadline', 'action', 'payload', 'sequence'}, 'HOST_RPC_REQUEST')
         require(request['purpose'] == PURPOSE and hex_value(request['id']) and
                 request['controller'] == self.config['controller']['machine_id'] and
                 request['target'] == self.config['machine_id'] and request['generation'] == self.config['generation']
@@ -246,6 +343,9 @@ class Host:
                 0 < request['deadline'] - request['issued_at'] <= 90 and
                 request['issued_at'] - 5 <= time.time() <= request['deadline'], 'HOST_RPC_REQUEST_EXPIRED')
         require(request['action'] in {'status', 'qualify', 'result', *self.config['actions']}, 'HOST_RPC_ACTION')
+        mutating = request['action'] in self.config['actions'] and self.config['actions'][request['action']]['mutating']
+        require(type(request['sequence']) is int and 0 <= request['sequence'] < 2**63 and
+                (request['sequence'] > 0 if mutating else request['sequence'] == 0), 'HOST_RPC_SEQUENCE')
         require(request['boot_id'] == self.identity()['boot_id'] or
                 request['boot_id'] is None and request['action'] in ('status', 'qualify', 'result'),
                 'HOST_RPC_STALE_BOOT')
@@ -297,18 +397,17 @@ class Host:
                     original_sha256=None if row is None else row[2], replay_permitted=False))
             if action == 'status':
                 require(payload is None, 'HOST_RPC_STATUS_PAYLOAD')
-                count = connection.execute("SELECT count(*) FROM requests WHERE state != 'COMPLETED'").fetchone()[0]
-                return self.response(request, dict(unresolved=count, replay_permitted=False))
+                count = int(connection.execute('SELECT pending FROM checkpoint').fetchone()[0] is not None)
+                floor = connection.execute('SELECT high_water FROM checkpoint').fetchone()[0]
+                return self.response(request, dict(unresolved=count, high_water=floor, replay_permitted=False))
             descriptor = os.open(private(self.root/'execution.lock'), os.O_RDONLY | os.O_NOFOLLOW)
             try:
                 fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 if action == 'qualify':
                     require(payload is None, 'HOST_RPC_QUALIFICATION_PAYLOAD')
-                    require(connection.execute("SELECT count(*) FROM requests WHERE state != 'COMPLETED'").fetchone()[0]
-                            == 0, 'HOST_RPC_UNRESOLVED_OPERATION')
+                    require(connection.execute('SELECT pending FROM checkpoint').fetchone()[0]
+                            is None, 'HOST_RPC_UNRESOLVED_OPERATION')
                     return self.response(request, self.qualify())
-                if not self.config['actions'][action]['mutating']:
-                    return self.response(request, self.invoke(self.config['actions'][action], payload))
                 raw = canonical(request)
                 existing = self.recorded(connection, request['id'])
                 if existing is not None:
@@ -316,8 +415,10 @@ class Host:
                     if existing[0] == 'COMPLETED':
                         return existing[1]
                     return self.response(request, dict(state='UNKNOWN', replay_permitted=False))
-                require(connection.execute("SELECT count(*) FROM requests WHERE state != 'COMPLETED'").fetchone()[0]
-                        == 0, 'HOST_RPC_UNRESOLVED_OPERATION')
+                count, floor = connection.execute('SELECT requests,high_water FROM checkpoint').fetchone()
+                require(request['sequence'] > floor, 'HOST_RPC_SEQUENCE_RETIRED_NO_REPLAY')
+                require(connection.execute('SELECT pending FROM checkpoint').fetchone()[0]
+                        is None, 'HOST_RPC_UNRESOLVED_OPERATION')
                 qualified = document(private(self.root/'qualified.json').read_bytes())
                 require(qualified['identity'] == self.identity(), 'HOST_RPC_REQUALIFICATION_REQUIRED')
                 authorization = self.invoke(self.config['authorization'],
@@ -327,12 +428,16 @@ class Host:
                         authorization['request_sha256'] == digest(raw) and hex_value(authorization['admission_sha256']),
                         'HOST_RPC_AUTHORITY_NOT_ADMITTED')
                 require(shutil.disk_usage(self.root).free >= 64 * LIMIT, 'HOST_RPC_DISK_RESERVE')
+                self.history(connection)
                 self.authenticate(envelope)
                 connection.execute('BEGIN IMMEDIATE')
                 try:
-                    connection.execute('INSERT INTO requests VALUES (?,?,?,?,NULL)',
+                    connection.execute('INSERT INTO requests VALUES (?,?,?,?,NULL,NULL)',
                                        (request['id'], digest(raw), raw, 'EXECUTING'))
-                    connection.execute('UPDATE checkpoint SET requests=requests+1')
+                    archived = connection.execute('SELECT archived FROM checkpoint').fetchone()[0]
+                    connection.execute('UPDATE checkpoint SET requests=?,high_water=?,pending=?,floor_proof=?',
+                        (count+1, request['sequence'], request['id'], canonical(signed(
+                            self.floor(count+1, request['sequence'], request['id'], archived), self.key))))
                     connection.commit()
                 except BaseException:
                     connection.rollback()
@@ -343,8 +448,16 @@ class Host:
                         result.get('result') in self.config['actions'][action]['terminal_results'],
                         'HOST_RPC_UNSETTLED_RESULT')
                 answer = self.response(request, result)
-                connection.execute('UPDATE requests SET state=?,response=? WHERE id=?',
-                                   ('COMPLETED', canonical(answer), request['id']))
+                connection.execute('BEGIN IMMEDIATE')
+                try:
+                    connection.execute('UPDATE requests SET state=?,response=? WHERE id=?',
+                                       ('COMPLETED', canonical(answer), request['id']))
+                    connection.execute('UPDATE checkpoint SET pending=NULL,floor_proof=?',
+                        (canonical(signed(self.floor(count+1, request['sequence'], None, archived), self.key)),))
+                    connection.commit()
+                except BaseException:
+                    connection.rollback()
+                    raise
                 return answer
             finally:
                 os.close(descriptor)

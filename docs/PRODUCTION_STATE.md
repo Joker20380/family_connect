@@ -1,10 +1,29 @@
 # Production state — observed, not inferred from source
 
-Last actual observation: **10 December 2026, 15:19:53 UTC** (bounded read-only service check;
+Last actual observation: **10 December 2026, 16:20:29 UTC** (bounded read-only service check;
 last strict three-node readback15:01:51UTC). This supersedes the
 5 December continuity deadlines in historical reports, not their failure evidence.
 
 ## Active incident override
+
+Development observation16:37UTC: automatic receiver RPC archival/floors pass36 root checks
+and100,801 signed synthetic journal requests (622.336s,239,591,424 bytes,44,196KiB peak RSS).
+100,784 records are archived,17 remain active; all receipts verify. This is a7-day arrival-count
+equivalent at10 requests/minute, NOT seven production days or native scheduled/business soak.
+Private evidence: LinuxData `host-rpc-history-20261210`; no test has production access.
+Root CI's runner-owned interpreter selection is corrected in the fixture, not bypassed in
+the runtime. The separate native support handoff CI failure remains a gate. Source changes
+are undeployed. Independent-kernel reboot qualification is in progress, not PASS.
+
+Latest owner boundary: **do not investigate or recover RU client AWG/TCP**; the owner is
+their only user. The suspected external cause is not established. At16:20 RU API is active,
+AWG failed/timeout since16:08:56, TCP inactive since16:08:53, paid-watch restart count17720.
+Both NL `family-connect-restricted-bootstrap.service` gateways, their AWG/TCP and paid-watch
+are active. No production mutation followed this observation. Do not equate service state
+with fresh client traffic, or treat the older15:19 healthy RU observation below as current.
+RU remains authority, so its credential/directory control and OWNER continuity remain in scope
+for bounded read-only supervision. The16:14 successful timer exit does not prove a new renewal.
+The last strict COMMITTED/CLEANED/unowned observation and19:00:06 validity remain unchanged.
 
 Development observation15:55UTC is separate from the production observation above:
 host-local signed RPC passes25 root checks and a restricted SSH/native-closure fixture.
@@ -53,8 +72,8 @@ See the [incident report](releases/2026-12-10-mesh-migration.md#production-incid
 
 - Working branch: `feature/device-technical-metadata-20261115` in the retained
   LinuxData `dad9` worktree, not main. Last verified remote code candidate
-  `46b173988f7f8e55c8af8f3ee61e412a3a265054` (watcher recovery), pushed and
-  remote-verified; this source checkpoint additionally introduces the isolated RPC foundation.
+  `a9e8000d5d0a6e8c13c0f9b5abf848111df14a77` (isolated RPC foundation), pushed and
+  remote-verified at16:25UTC. Pending RPC history changes remain isolated and undeployed.
   Neither watcher recovery nor prior history changes are deployed.082cbbd0 remains the fully accepted isolated1259
   candidate, not acceptance of these changed sources.
   accepted client/runtime candidate `b6e63b2c21d8a95beb16ddba4d1e5aa2d5f4b936`;
@@ -63,6 +82,9 @@ See the [incident report](releases/2026-12-10-mesh-migration.md#production-incid
 - Neither SHA proves a production deployment. Installed native renewal source
   `e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc`
   is verified through the retained recovery verifier. Full installed-version inventory is pending.
+-46b17398 phase0/Linux/Android CI succeeds. a9e8000d Android succeeds, but phase0/Linux
+  root RPC ownership fixtures and native support handoff fail. Root fixture correction is
+  under test; native handoff cause remains unresolved. No final executable CI acceptance.
 - At13:09UTC the actual public signed catalogs and downloaded artifact bytes verify:
   Android126/sequence9, Linux0.2.11/sequence9, Windows0.2.16/sequence12.
   Catalog expiry: Android14February2027, Linux25December2026, Windows31January2027.

@@ -5,6 +5,10 @@
 Read [PRODUCTION_STATE](../PRODUCTION_STATE.md), [STATUS](../STATUS.md) and the current
 PLAN priority before treating any dated procedure below as current. A production incident
 stops development/qualification until recovery is verified; read-only does not mean cheap.
+Latest owner exception,10December16:20UTC: RU client AWG/TCP serves only the owner;
+do not investigate or recover those transports. Continue isolated migration development.
+This does not waive NL continuity, RU authority/renewal checks or production admission gates,
+and does not establish the proposed external cause of RU stops.
 
 - Never use wildcard unit names in production `journalctl` queries. Enumerate exact unit
   names from cheap systemd metadata first. `-n` limits returned lines, not journal I/O.
@@ -44,7 +48,16 @@ successor, replace v1 admission, install keys or extend production grants.
   query. UNKNOWN, an expired request or a missing journal never authorizes reexecution/reset.
 - Wrapper deadline110s, handler deadline at most60s, bounded outputs and64MiB disk reserve
   are transport limits, not complete PID1/cgroup descendant containment. Qualification must
-  still bind actual local units and domain effects. The initial journal has no archival yet;
+  still bind actual local units and domain effects. Receiver journal layout2 bounds active
+  completions to32; it archives16 original requests/signed results atomically in FULL-sync
+  SQLite. A signed checkpoint preserves generation/configuration, monotonic sequence floor,
+  count and pending owner. Incremental receipt scrubbing is bounded to one archive per write.
+  Only verified COMPLETED records are archived; UNKNOWN and unresolved evidence stay active.
+  The compact replay index and archived originals are retained, not age-deleted.64MiB free
+  reserve fails closed. Total durable storage grows: it is not bounded total disk usage.
+  Existing layout1 journals refuse without reset; no in-place production migration is supplied.
+  The controller serializes sequence allocation/dispatch and retains its durable counter.
+  Outbound request-directory lifecycle and concrete domain adapters remain unfinished;
   do not install this foundation as an indefinite production scheduler/receiver.
 
 The opt-in `scripts/test_mesh_host_rpc.py` harness requires an existing isolated image with

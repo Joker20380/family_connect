@@ -1,5 +1,31 @@
 # Текущее состояние / Current state
 
+10December16:37UTC — host RPC journal now bounds active completions to32, atomically
+archives batches of16 with signed durable sequence/pending floors, and scrubs archived
+receipts incrementally.36 root tests PASS, including real SIGKILL before/after commit,
+actual SQLite-full refusal, archive corruption and retained UNKNOWN.100,801 signed requests
+cross6,299 archive batches in622.336s:100,784 archived/17 active,239,591,424 bytes,44,196KiB RSS;
+all archived receipts and SQLite integrity verify. This is a synthetic journal workload at
+an assumed10 requests/minute, not native business soak or seven production days. Real SSH
+native closure/loss/readback still passes16.645s. Root CI fixture now chooses a genuinely
+root-owned stdlib handler interpreter, without relaxing runtime ownership. Native support CI
+failure remains unresolved. Source-only; no production changes. Independent-kernel fixture
+is in progress. NEXT: that qualification plus real distributed domain adapters and outbound
+journal lifecycle; do not CLOSE production or declare indefinite-runtime acceptance yet.
+
+10December16:20UTC — bounded service-only readback: RU API remains active; RU AWG failed
+at16:08:56 and TCP became inactive at16:08:53; paid-watch is again restarting (count17720).
+Both actual NL bootstrap gateways, their AWG/TCP and paid-watch remain active. This is not
+fresh traffic acceptance. The owner explicitly excludes investigation/recovery of RU client
+transports: RU is only used by the owner. The suggested external cause is unverified.
+Continue isolated migration development; do not restart RU transports or touch NL consumers.
+RU authority/renewal and OWNER continuity still require bounded read-only supervision.
+Last strict renewal remains15:01:51, floor27548, validity19:00:06UTC;16:14 timer exit0 is
+not a new renewal proof. Source-only46b17398 CI now passes phase0/Linux/Android; a9e8000d
+fails root RPC ownership fixtures and one native support handoff test. Those failures are
+retained and investigated, not waived or re-run unchanged. ONE NEXT: finish RPC history
+qualification and independent-kernel receiver work, without production CLOSE/deployment.
+
 10December15:55UTC — isolated host-local RPC foundation passes25 root-owned checks and
 real forced-command SSH between two disjoint container filesystems/machine identities.
 The actual native receiver closure survives controller SIGKILL after its effect, independent

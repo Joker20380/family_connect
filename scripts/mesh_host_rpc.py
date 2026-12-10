@@ -1,5 +1,6 @@
 """Pinned forced-command host endpoint and non-retrying strict SSH client."""
 import argparse
+import fcntl
 import os
 from pathlib import Path
 import signal
@@ -64,10 +65,38 @@ class Peer:
 
     def request(self, action, payload, boot_id):
         now = int(time.time())
+        sequence = 0
+        if action not in ('status', 'qualify', 'result'):
+            descriptor = os.open(self.root/'counter.lock', os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+            try:
+                rpc.private(self.root/'counter.lock')
+                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                path = self.root/'counter.json'
+                if path.exists() or path.is_symlink():
+                    value = rpc.document(rpc.private(path).read_bytes())
+                    rpc.require(set(value) == {'config_sha256', 'sequence'} and
+                                value['config_sha256'] == self.config['config_sha256'] and
+                                type(value['sequence']) is int and 0 < value['sequence'] < 2**63-1,
+                                'HOST_RPC_CONTROLLER_COUNTER')
+                    sequence = value['sequence']+1
+                else:
+                    sequence = 1
+                rpc.atomic(path, rpc.canonical(dict(config_sha256=self.config['config_sha256'], sequence=sequence)))
+            finally:
+                os.close(descriptor)
         return rpc.signed(dict(purpose=rpc.PURPOSE, id=os.urandom(32).hex(),
             controller=self.config['controller'], target=self.config['target'],
             generation=self.config['generation'], config_sha256=self.config['config_sha256'],
-            boot_id=boot_id, issued_at=now, deadline=now+90, action=action, payload=payload), self.key)
+            boot_id=boot_id, issued_at=now, deadline=now+90, action=action, payload=payload, sequence=sequence), self.key)
+
+    def call(self, action, payload, boot_id):
+        descriptor = os.open(self.root/'dispatch.lock', os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+        try:
+            rpc.private(self.root/'dispatch.lock')
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return self.exchange(self.request(action, payload, boot_id))
+        finally:
+            os.close(descriptor)
 
     def exchange(self, envelope):
         request = envelope['body']
@@ -136,11 +165,10 @@ def main():
         peer = Peer(config)
         if arguments.action == 'readback':
             rpc.require(rpc.hex_value(arguments.request_id), 'HOST_RPC_RESULT_ID')
-            envelope = peer.request('result', arguments.request_id, None)
+            result = peer.call('result', arguments.request_id, None)
         else:
             payload = rpc.document(sys.stdin.buffer.read(rpc.LIMIT+1))
-            envelope = peer.request(arguments.rpc_action, payload, arguments.boot_id)
-        result = peer.exchange(envelope)
+            result = peer.call(arguments.rpc_action, payload, arguments.boot_id)
     else:
         host = rpc.Host(config, arguments.sha256)
         if arguments.action == 'prepare':

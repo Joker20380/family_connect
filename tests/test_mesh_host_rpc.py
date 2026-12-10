@@ -17,6 +17,19 @@ from control import mesh_host_rpc as rpc
 pytestmark = pytest.mark.skipif(os.geteuid() != 0, reason='physical receiver root-owned local qualification')
 
 
+def handler_interpreter(candidates):
+    for candidate in candidates:
+        path = Path(candidate).resolve()
+        if not path.is_file():
+            continue
+        try:
+            rpc.pinned(dict(path=str(path), sha256=rpc.digest(path.read_bytes())))
+        except ValueError:
+            continue
+        return str(path)
+    pytest.fail('root-owned Python required for isolated stdlib handler')
+
+
 @pytest.fixture
 def host(tmp_path):
     root = tmp_path/'journal'
@@ -45,7 +58,7 @@ else:
 sys.stdout.write(encoded(result))
 ''')
     script.chmod(0o600)
-    interpreter = str(Path(sys.executable).resolve())
+    interpreter = handler_interpreter(('/usr/bin/python3', sys.executable))
     pins = [dict(path=str(path), sha256=hashlib.sha256(Path(path).read_bytes()).hexdigest())
             for path in (interpreter, script)]
     command = dict(argv=[interpreter, '-I', '-B', str(script), 'qualify', str(tmp_path)],
@@ -62,12 +75,25 @@ sys.stdout.write(encoded(result))
     return value, controller, tmp_path
 
 
+def test_fixture_refuses_runner_owned_interpreter(tmp_path):
+    candidate = tmp_path/'untrusted-python'
+    candidate.write_bytes(b'not a trusted interpreter')
+    candidate.chmod(0o755)
+    os.chown(candidate, 65534, 65534)
+    with pytest.raises(pytest.fail.Exception, match='root-owned Python required'):
+        handler_interpreter((candidate,))
+
+
 def request(host, action, payload=None, **changes):
     node, key, root = host
+    sequence = 0
+    if action not in ('status', 'qualify', 'result'):
+        sequence = getattr(node, 'test_sequence', 0)+1
+        node.test_sequence = sequence
     body = dict(purpose=rpc.PURPOSE, id=os.urandom(32).hex(), controller=node.config['controller']['machine_id'],
                 target=node.config['machine_id'], generation=node.config['generation'], config_sha256=node.pin,
                 boot_id=node.identity()['boot_id'], issued_at=int(time.time()), deadline=int(time.time())+30,
-                action=action, payload=payload)
+                action=action, payload=payload, sequence=sequence)
     body.update(changes)
     return rpc.signed(body, key)
 
@@ -314,3 +340,142 @@ def test_authenticated_id_reuse_cannot_change_payload(host):
     with pytest.raises(ValueError, match='ID_REUSE'):
         node.dispatch(changed)
     assert (root/'effects').read_text() == 'original\n'
+
+
+def filled_history(host, count, padding=0):
+    node, key, root = host
+    node.dispatch(request(host, 'qualify'))
+    requests = []
+    for sequence in range(count):
+        envelope = request(host, 'register', dict(operation='history-'+str(sequence), padding=os.urandom(padding).hex()))
+        requests.append((envelope, node.dispatch(envelope)))
+    return requests
+
+
+def test_history_rolls_twice_and_retains_all_replay_results(host):
+    node, key, root = host
+    requests = filled_history(host, 2 * rpc.ACTIVE_LIMIT + 1)
+    with node.connection() as connection:
+        assert connection.execute("SELECT count(*) FROM requests WHERE state='COMPLETED'").fetchone()[0] <= rpc.ACTIVE_LIMIT
+        assert connection.execute('SELECT archived FROM checkpoint').fetchone()[0] >= 2 * rpc.ARCHIVE_BATCH
+    for envelope, response in requests:
+        assert node.dispatch(envelope) == response
+        assert node.dispatch(request(host, 'result', envelope['body']['id']))['body']['result']['response'] == response
+    assert len((root/'effects').read_text().splitlines()) == len(requests)
+
+
+def test_archive_corruption_blocks_readback_and_scrub_before_new_effect(host):
+    node, key, root = host
+    requests = filled_history(host, rpc.ACTIVE_LIMIT + 1)
+    with node.connection() as connection:
+        connection.execute("UPDATE archives SET payload=x'00' WHERE position=1")
+    with pytest.raises(ValueError, match='ARCHIVE_INTEGRITY'):
+        node.dispatch(request(host, 'result', requests[0][0]['body']['id']))
+    with pytest.raises(ValueError, match='ARCHIVE_INTEGRITY'):
+        node.dispatch(request(host, 'register', dict(operation='after-corruption')))
+    assert 'after-corruption' not in (root/'effects').read_text()
+
+
+@pytest.mark.parametrize('boundary', ['before', 'after'])
+def test_sigkill_archive_transaction_recovers_without_reexecution(host, boundary):
+    node, key, root = host
+    requests = filled_history(host, rpc.ACTIVE_LIMIT)
+    program = '''import os,signal,sys,json,sqlite3
+from control.mesh_host_rpc import Host
+original=sqlite3.connect
+class Connection:
+    def __init__(self,*args,**kwargs):self.value=original(*args,**kwargs)
+    def __getattr__(self,name):return getattr(self.value,name)
+    def commit(self):
+        if sys.argv[3]=='before':os.kill(os.getpid(),signal.SIGKILL)
+        self.value.commit()
+        os.kill(os.getpid(),signal.SIGKILL)
+sqlite3.connect=Connection
+host=Host(json.loads(sys.argv[1]),sys.argv[2])
+with host.connection() as connection:host.history(connection)
+'''
+    result = subprocess.run([sys.executable, '-c', program, json.dumps(node.config), node.pin, boundary], timeout=10)
+    assert result.returncode == -signal.SIGKILL
+    with node.connection() as connection:
+        archived = connection.execute('SELECT archived FROM checkpoint').fetchone()[0]
+        assert archived == (0 if boundary == 'before' else rpc.ARCHIVE_BATCH)
+    for envelope, response in requests:
+        assert node.dispatch(envelope) == response
+    node.dispatch(request(host, 'register', dict(operation='after-archive-crash')))
+    assert len((root/'effects').read_text().splitlines()) == rpc.ACTIVE_LIMIT+1
+
+
+def test_actual_sqlite_full_leaves_original_completed_records(host):
+    node, key, root = host
+    requests = filled_history(host, rpc.ACTIVE_LIMIT, padding=8192)
+    with node.connection() as connection:
+        connection.execute('CREATE TABLE ballast(data BLOB)')
+        free_pages = connection.execute('PRAGMA freelist_count').fetchone()[0]
+        page_size = connection.execute('PRAGMA page_size').fetchone()[0]
+        connection.execute('INSERT INTO ballast VALUES (zeroblob(?))', ((free_pages+4)*page_size,))
+        assert connection.execute('PRAGMA freelist_count').fetchone() == (0,)
+        page_count = connection.execute('PRAGMA page_count').fetchone()[0]
+        connection.execute('PRAGMA max_page_count='+str(page_count))
+        with pytest.raises(sqlite3.OperationalError, match='full'):
+            node.history(connection)
+        assert connection.execute('SELECT archived FROM checkpoint').fetchone() == (0,)
+        assert connection.execute("SELECT count(*) FROM requests WHERE state='COMPLETED'").fetchone() == (rpc.ACTIVE_LIMIT,)
+    for envelope, response in requests:
+        assert node.dispatch(envelope) == response
+    assert len((root/'effects').read_text().splitlines()) == rpc.ACTIVE_LIMIT
+
+
+def test_history_never_archives_unknown_or_discards_its_evidence(host):
+    node, key, root = host
+    filled_history(host, rpc.ACTIVE_LIMIT)
+    unknown = request(host, 'register', dict(operation='unresolved-history', fail=True))
+    with pytest.raises(subprocess.CalledProcessError):
+        node.dispatch(unknown)
+    with node.connection() as connection:
+        before = connection.execute('SELECT * FROM requests WHERE id=?', (unknown['body']['id'],)).fetchone()
+        node.history(connection)
+        assert connection.execute('SELECT * FROM requests WHERE id=?', (unknown['body']['id'],)).fetchone() == before
+    assert node.dispatch(unknown)['body']['result']['state'] == 'UNKNOWN'
+    with pytest.raises(ValueError, match='UNRESOLVED'):
+        node.dispatch(request(host, 'register', dict(operation='forbidden-after-history')))
+
+
+def test_durable_sequence_floor_survives_replay_index_key_corruption(host):
+    node, key, root = host
+    node.dispatch(request(host, 'qualify'))
+    original = request(host, 'register', dict(operation='before-index-corruption'))
+    node.dispatch(original)
+    with node.connection() as connection:
+        connection.execute('UPDATE requests SET id=?', ('9'*64,))
+    with pytest.raises(ValueError, match='SEQUENCE_RETIRED_NO_REPLAY'):
+        node.dispatch(original)
+    assert (root/'effects').read_text() == 'before-index-corruption\n'
+
+
+def test_counter_floor_corruption_is_detected_before_new_effect(host):
+    node, key, root = host
+    node.dispatch(request(host, 'qualify'))
+    node.dispatch(request(host, 'register', dict(operation='before-floor-corruption')))
+    with node.connection() as connection:
+        connection.execute('UPDATE checkpoint SET high_water=0')
+    with pytest.raises(ValueError, match='FLOOR_INTEGRITY'):
+        node.dispatch(request(host, 'register', dict(operation='after-floor-corruption')))
+    assert (root/'effects').read_text() == 'before-floor-corruption\n'
+
+
+def test_old_journal_layout_is_not_reset_or_silently_migrated(host):
+    node, key, root = host
+    marker = node.root/'initialized.json'
+    rpc.atomic(marker, rpc.canonical(dict(config_sha256=node.pin, schema=rpc.PURPOSE)))
+    before = (node.root/'requests.sqlite3').read_bytes()
+    with pytest.raises(ValueError, match='JOURNAL_BINDING'):
+        node.dispatch(request(host, 'status', boot_id=None))
+    assert (node.root/'requests.sqlite3').read_bytes() == before
+
+
+def test_unresolved_validation_uses_only_the_partial_pending_index(host):
+    node, key, root = host
+    with node.connection() as connection:
+        plan = connection.execute("EXPLAIN QUERY PLAN SELECT id FROM requests INDEXED BY request_pending "
+            "WHERE state NOT IN ('COMPLETED','ARCHIVED') LIMIT 2").fetchall()
+    assert all('USING INDEX request_pending' in row[3] for row in plan)

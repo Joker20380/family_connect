@@ -1,5 +1,57 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Receiver history, sequence floors and CI ownership (16:37UTC)
+
+New receiver journal layout2 retains32 active completions and archives16 at a time in a
+single FULL-synchronous SQLite transaction. Compressed original requests and signed receipts
+are hash-checked and signature-checked before active blobs are retired. A signed durable
+checkpoint binds count, generation/configuration, monotonic controller sequence, archive count
+and pending request. Corrupt/missing replay evidence cannot lower that floor or unblock UNKNOWN.
+Restart either observes the whole archive commit or its rollback; unresolved work is never
+archived or discarded. One prior receipt is scrubbed per new operation. Old layouts fail closed,
+without automatic conversion/reset. The existing isolated1832 UNKNOWN is untouched.
+
+-36 root tests PASS in the locked-dependency fixture,89.43s. Includes two real SIGKILL archive
+  boundaries, actual SQLITE_FULL after consuming the freelist, archive corruption, signed-floor
+  corruption, replay-index corruption, old-layout refusal and UNKNOWN retention.
+-100,801 actual signed requests with synthetic handlers finish in622.336s;100,784 archived,
+  17 active,239,591,424 journal bytes,44,196KiB peak RSS. All archived receipts and SQLite
+  integrity verify; sequence100,801 remains retired.6,299 batches exceed both former lifetime
+  limits. This is a7.000069-day request-count equivalent at an assumed10 requests/minute,
+  NOT native business/renewal soak or seven actual production days.
+- The first long run exposed a linear full-index unresolved count. EXPLAIN evidence is retained;
+  the corrected signed-pending/partial-index lookup is constant-sized. Another corrected run
+  was deliberately stopped during the16:20 service observation, not counted as PASS. The final
+  completed run is `soak-d.log`, core SHA256
+  `a700dfffeae90aceadb9ddde1450bf72694232f66ad315e50a93cd642abbe13e`.
+- Real forced-command SSH/native closure still passes16.645s on the same core source, including
+  response loss, independent readback, duplicate refusal and network/container restart. It still
+  reports shared kernel and no authority-transfer permission. KVM qualification is in progress.
+-46b17398 phase0/Linux/Android CI succeeds. a9e8000d Android succeeds; phase0/Linux ownership
+  fixtures fail because the Actions toolcache interpreter is runner-owned. The fixture now
+  selects a truly root-owned stdlib handler interpreter and has a regression for runner-owned
+  executable refusal. Production ownership checks are unchanged. The separate HA native run
+  48586587985 fails `test_joint_handoff_reclosure_code_recovery_preserves_current_data[True]`
+  with MANUAL_RECONCILIATION_REQUIRED, not expected HANDOFF_OPEN_CAPTURE_DENIED. Its cause is
+  unresolved; it is not declared flaky, waived or accepted from a prior SHA.
+
+Private reports stay in LinuxData `host-rpc-history-20261210`; CI artifacts are retained there.
+No keys, raw receipts, databases or archives are committed. No production deployment/version
+change or rollback occurs. Total retained archive storage grows; controller outbound archival,
+full domain adapters, physical reboot/full composition, normal API/client continuity and final
+CI remain gates. No production CLOSE follows from this component acceptance.
+
+## Owner scope correction and production readback (16:20UTC)
+
+The owner excludes investigation/recovery of RU client AWG/TCP, stating only they use them.
+The suspected external cause is unverified. Read-only16:20 observation finds RU API active,
+AWG failed/timeout since16:08:56, TCP inactive since16:08:53, paid-watch restart count17720.
+Both actual NL bootstrap gateways, their AWG/TCP and paid-watch remain active. No production
+mutation is performed. RU authority/credential/directory continuity stays in scope until
+the safe transfer. Last strict renewal is still15:01:51 COMMITTED/all3 CLEANED/unowned,
+floor27548, validity19:00:06UTC;16:14 timer exit0 is not a new renewal. Last real NL traffic
+remains15:04/15:05. Continue isolated migration; do not spend this task recovering RU transports.
+
 ## Isolated host-local RPC foundation (15:55UTC)
 
 Production stays unchanged after the owner's instruction to resume development. New root-owned

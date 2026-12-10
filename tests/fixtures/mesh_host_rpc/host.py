@@ -111,7 +111,7 @@ def peer(receiver, address):
 
 def call(action, payload, boot=None):
     client = Peer(read('peer.json'))
-    return client.exchange(client.request(action, payload, boot))
+    return client.call(action, payload, boot)
 
 
 def client(action):
