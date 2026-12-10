@@ -60,7 +60,8 @@ def receiver(controller):
           expires_at=int(time.time())+600))
     command = dict(argv=[str(Path(sys.executable).resolve()), '-I', '-B', __file__, 'qualify'],
           pins=[pin(sys.executable), pin(__file__), pin('/opt/fc-rpc-source/control/capture_gate.py'),
-                pin('/opt/fc-rpc-source/control/capture_receiver.py'), policy, grant],
+                pin('/opt/fc-rpc-source/control/capture_receiver.py'),
+                pin('/opt/fc-rpc-source/scripts/mesh_receiver_observation.py'), policy, grant],
           timeout=20, mutating=False, terminal_results=[])
     state = ROOT/'rpc'
     state.mkdir(mode=0o700)
@@ -69,7 +70,9 @@ def receiver(controller):
           receipt_key=str(ROOT/'signing.key'), receipt_public=identity['public'], qualification=command,
           authorization=dict(command, argv=[*command['argv'][:-1], 'authorize']),
           actions={'close-receiver': dict(command, argv=[*command['argv'][:-1], 'close'],
-                   mutating=True, terminal_results=['ADMISSION_CLOSED'])})
+                   mutating=True, terminal_results=['ADMISSION_CLOSED'])},
+          observations={'receiver-fence': dict(command, argv=[*command['argv'][:-1], 'observe'],
+                       terminal_results=['RECEIVER_CLOSED_QUIESCENT'])})
     binding = store('config.json', config)
     rpc.Host(config, binding['sha256']).prepare()
     store('endpoint.py', wrapper(Path(binding['path']), binding['sha256']))
@@ -93,11 +96,18 @@ def handler(action):
     grant = read('grant.json')
     if action == 'authorize':
         request = value['request']
-        rpc.require(request['controller'] == grant['controller'] and request['action'] == grant['action'] and
-                    request['payload'] == dict(operation=grant['operation'], manifest_sha256=grant['manifest_sha256'])
-                    and time.time() < grant['expires_at'], 'FIXTURE_LOCAL_GRANT')
+        closing = request['action'] == grant['action'] and request['payload'] == dict(
+            operation=grant['operation'], manifest_sha256=grant['manifest_sha256'])
+        observing = request['action'] == 'observe' and request['payload'] == dict(name='receiver-fence', value=None)
+        rpc.require(request['controller'] == grant['controller'] and (closing or observing) and
+                    time.time() < grant['expires_at'], 'FIXTURE_LOCAL_GRANT')
         return dict(result='AUTHORIZED', identity=value['identity'],
                     request_sha256=rpc.digest(rpc.canonical(request)), admission_sha256=rpc.digest(rpc.canonical(grant)))
+    if action == 'observe':
+        from scripts.mesh_receiver_observation import observe
+        return observe(dict(schema='fc-mesh-native-receiver-observation-v1',
+            machine_id=rpc.MACHINE.read_text().strip(), policy=policy,
+            operation=grant['operation'], manifest_sha256=grant['manifest_sha256']), value)
     result = capture_receiver.close_admission(gate, Path(policy['path']), policy['sha256'],
                                               value['operation'], value['manifest_sha256'])
     time.sleep(3)
@@ -123,6 +133,17 @@ def call(action, payload, boot=None):
 
 
 def client(action):
+    if action == 'observe-peer':
+        status = call('status', None)
+        answer = call('observe', dict(name='receiver-fence', value=None), status['body']['identity']['boot_id'])
+        result = answer['body']['result']
+        rpc.require(result['result'] == 'RECEIVER_CLOSED_QUIESCENT' and
+                    result['machine_id'] == answer['body']['identity']['machine_id'] and
+                    result['boot_id'] == answer['body']['identity']['boot_id'] and
+                    result['outstanding_native_operations'] == [] and
+                    result['legacy_workloads'] == 'NOT_ATTESTED' and result['activation_permitted'] is False,
+                    'FIXTURE_NATIVE_OBSERVATION')
+        return dict(result='LIVE_NATIVE_FENCE_OBSERVED', fence_sha256=result['fence_sha256'])
     if action == 'wrong-host-key':
         config = read('peer.json')
         route = config['ssh']
@@ -188,7 +209,7 @@ def main():
         result = receiver(rpc.document(sys.stdin.buffer.read(rpc.LIMIT+1)))
     elif action == 'peer':
         result = peer(rpc.document(sys.stdin.buffer.read(rpc.LIMIT+1)), sys.argv[2])
-    elif action in ('qualify', 'authorize', 'close'):
+    elif action in ('qualify', 'authorize', 'close', 'observe'):
         result = handler(action)
     elif action == 'interrupt-client':
         os.kill(int((ROOT/'client.pid').read_text()), signal.SIGKILL)

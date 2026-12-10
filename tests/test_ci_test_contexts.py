@@ -25,6 +25,12 @@ def test_whole_state_capture_is_an_explicit_root_fixture():
     assert contexts.context('tests/test_mesh_whole_state.py::test_complete_registry_related_stores_unknown_and_modes_preserved') == 'root'
 
 
+@pytest.mark.parametrize('path', ('tests/test_mesh_host_rpc.py', 'tests/test_mesh_host_observation.py',
+                                 'tests/test_mesh_runtime_history.py'))
+def test_physical_rpc_and_history_checks_are_not_skipped_in_standard_context(path):
+    assert contexts.context(path+'::test_required_native_boundary') == 'root'
+
+
 def test_ssh_retirement_runs_in_root_context_not_a_skipped_standard_suite():
     assert contexts.context('tests/test_mesh_ssh_retirement.py::test_wait_keeps_late_effect_and_readonly_repeat') == 'root'
 

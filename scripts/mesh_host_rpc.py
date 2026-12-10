@@ -66,7 +66,7 @@ class Peer:
     def request(self, action, payload, boot_id):
         now = int(time.time())
         sequence = 0
-        if action not in ('status', 'qualify', 'result'):
+        if action not in ('status', 'qualify', 'result', 'observe'):
             descriptor = os.open(self.root/'counter.lock', os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
             try:
                 rpc.private(self.root/'counter.lock')

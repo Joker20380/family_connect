@@ -105,7 +105,7 @@ def handle(request):
             assert str(error) == request['expected']
             return dict(refused=request['expected'], read_only=True)
         raise AssertionError('KERNEL_LOCAL_BOOT_PROOF_MISSING')
-    allowed = {'receiver', 'peer', 'qualify-peer', 'readback-peer', 'duplicate-peer',
+    allowed = {'receiver', 'peer', 'qualify-peer', 'readback-peer', 'duplicate-peer', 'observe-peer',
                'late-native', 'interrupt-client', 'wrong-host-key', 'forbidden-command'}
     assert action in allowed
     arguments = [sys.executable, '-I', '-B', host.__file__, action]

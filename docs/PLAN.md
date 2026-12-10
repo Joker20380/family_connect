@@ -21,6 +21,15 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December17:51UTC — read-only native-gate RPC passes89 root/3 context tests, actual two-kernel
+reboot/response-loss qualification and a separate changed-core100,801-request history soak.
+It intentionally does not attest legacy workloads or settle UNKNOWN. ONE NEXT remains full
+host-local domain closure/capture/admission integration, not production CLOSE. New natural
+renewal is strictly COMMITTED/all CLEANED/no owners at17:47:25, validity21:45:09UTC and next
+due approximately20:15:09UTC. Keep bounded continuity observation; do not duplicate observers.
+Traffic is PARTIAL: retained failures before/during renewal, NL1 post-renewal PASS but NL2
+fresh bootstrap-protocol refusal. No production service changes or RU client investigation.
+
 10December17:49UTC — outbound journal lifecycle passes76 root fault tests, actual two-kernel
 RPC/reboot regression and100,801 signed exchanges/6,299 archive boundaries. Preserve unresolved
 outcomes; automatic reconciliation of UNKNOWN is not claimed. Source-only, no production CLOSE.

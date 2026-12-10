@@ -1,5 +1,48 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Native gate readback and natural renewal (17:51UTC)
+
+An optional trusted host-local observation allowlist now supports an authenticated `observe`
+RPC with current machine/role/generation/configuration/boot, signed request/response bindings
+and bounded freshness. No arbitrary commands or foreign PID/filesystem are accepted. Readers
+must be pinned, declared non-mutating and have an exact terminal-result contract. A shared
+execution lock refuses concurrent mutation. Observing an actual effect after UNKNOWN does not
+settle the journal, reset its pending marker or replay the business action.
+
+The native adapter drains the actual local gate and verifies the exact policy/operation/fence
+bytes. It reports `RECEIVER_CLOSED_QUIESCENT`, explicitly `legacy_workloads=NOT_ATTESTED` and
+`activation_permitted=false`. A real fresh-boot read remains possible before mutation boot
+requalification; old-boot requests remain refused. Full legacy closure is a separate gate.
+
+89 combined root tests pass108.96s and3 test-context checks pass. Both observation/history
+modules are explicitly routed to root CI rather than silently skipped. Real independent KVM
+kernel/forced-SSH/native-gate regression passes48.496s, including response loss, partition,
+fresh-boot readback and durable old-writer fencing. Both guests stop afterward. A distinct
+immutable changed-core receiver soak runs100,801 signed synthetic requests in584.595s:
+100,784 archived/17 active,239,665,152 bytes,44,412KiB RSS, replay floor100801 and verified
+archives. This is accelerated journal work, not native business or actual production days.
+Private evidence: `host-rpc-history-20261210/native-observation-*` and
+`host-rpc-kernel-20261210/native-observation-kernel`; production writes0.
+
+The existing finite credential observer sees a NEW natural timer operation
+`scheduled-1796924668-a9c72abedcb9b182`, not a NOOP/manual replay. Strict readback17:47:25UTC
+verifies COMMITTED, three CLEANED archives, no operation owners, CRL27549 and matching SHA256
+`a5e7d93b1f5b8dc9cae5de6a98c4b9e8eb6347d7ed3c506fb6192ee08a3216cd`.
+Actual leaf/CRL expiry is21:45:09UTC; directories validate until21:45:40/42UTC. Both bootstrap
+units resumed17:45:40/42UTC; AWG/TCP/paid-watch/load are active with unchanged starts. This
+renewal still depends on RU/OWNER and does not satisfy autonomous acceptance.
+
+Eight serialized bounded traffic samples17:38–17:45 retain failures: NL1 passes Family auth
+but only2/4 HTTPS before renewal; NL2 passes the full matrix before renewal. Both fresh samples
+fail during the offline barrier. The observer imposes0.3 CPU on the local probe, a changed
+input, so causality is not inferred. A single serialized post-renewal matrix without that CPU
+quota passes on NL1 (17:48:29); NL2 (17:48:52) reaches bootstrap Family authentication but
+refuses the subsequent protocol before dedicated traffic. Preserve every failed sample.
+No gateway restart, clock change, manual renewal or enforcement relaxation is performed.
+This establishes neither continuous availability nor the maximum simultaneous downtime.
+Private evidence: `mesh-migration-20261210/renewal-watch-1730-verified.private.json`,
+`traffic-watch-1738`, `traffic-1749`, `traffic-1750`, and bounded unit observations.
+
 ## Outbound RPC history lifecycle (17:49UTC)
 
 The controller now uses the durable history engine for completed signed request/response

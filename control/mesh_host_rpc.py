@@ -124,7 +124,7 @@ def atomic(path, raw):
 class Host:
     def __init__(self, config, config_sha256):
         require(digest(canonical(config)) == config_sha256, 'HOST_RPC_CONFIG_PIN')
-        require(set(config) == {'schema', 'root', 'machine_id', 'role', 'generation', 'controller',
+        require(set(config) - {'observations'} == {'schema', 'root', 'machine_id', 'role', 'generation', 'controller',
                                'receipt_key', 'receipt_public', 'qualification', 'authorization', 'actions'}, 'HOST_RPC_CONFIG')
         require(config['schema'] == PURPOSE and config['role'] in ('RU', 'NL1', 'NL2') and
                 hex_value(config['machine_id'], 32) and
@@ -139,9 +139,15 @@ class Host:
         self.key = Ed25519PrivateKey.from_private_bytes(private(config['receipt_key']).read_bytes())
         require(self.key.public_key().public_bytes_raw().hex() == config['receipt_public'], 'HOST_RPC_RECEIPT_KEY')
         require(type(config['actions']) is dict and 0 < len(config['actions']) <= 16 and
-                all(re.fullmatch('[a-z][a-z-]{1,39}', name) and name not in ('status', 'qualify', 'result')
+                all(re.fullmatch('[a-z][a-z-]{1,39}', name) and name not in ('status', 'qualify', 'result', 'observe')
                     for name in config['actions']), 'HOST_RPC_ACTIONS')
-        for action in (config['qualification'], config['authorization'], *config['actions'].values()):
+        self.observations = config.get('observations', {})
+        require(type(self.observations) is dict and len(self.observations) <= 16 and
+                all(re.fullmatch('[a-z][a-z-]{1,39}', name) and name not in config['actions']
+                    for name in self.observations), 'HOST_RPC_OBSERVATIONS')
+        profiles = [(config['qualification'], False), (config['authorization'], False)]
+        profiles.extend((action, True) for action in (*config['actions'].values(), *self.observations.values()))
+        for action, terminal_required in profiles:
             require(set(action) == {'argv', 'pins', 'timeout', 'mutating', 'terminal_results'} and
                     type(action['mutating']) is bool and type(action['timeout']) is int and
                     1 <= action['timeout'] <= 60 and type(action['argv']) is list and
@@ -155,10 +161,11 @@ class Host:
                     all(type(value) is str and re.fullmatch('[A-Z][A-Z0-9_]{1,63}', value)
                         and value not in ('UNKNOWN', 'PENDING', 'EXECUTING', 'RECOVERY_REQUIRED')
                         for value in action['terminal_results']) and
-                    bool(action['terminal_results']) == action['mutating'], 'HOST_RPC_TERMINAL_CONTRACT')
+                    bool(action['terminal_results']) == terminal_required, 'HOST_RPC_TERMINAL_CONTRACT')
         require(config['qualification']['mutating'] is False and config['authorization']['mutating'] is False,
                 'HOST_RPC_READ_ONLY_QUALIFIER')
         require(all(action['mutating'] for action in config['actions'].values()), 'HOST_RPC_BUSINESS_ACTIONS_ONLY')
+        require(all(not action['mutating'] for action in self.observations.values()), 'HOST_RPC_OBSERVATION_READ_ONLY')
 
     def identity(self):
         boot = BOOT.read_text().strip()
@@ -342,7 +349,8 @@ class Host:
         require(type(request['issued_at']) is int and type(request['deadline']) is int and
                 0 < request['deadline'] - request['issued_at'] <= 90 and
                 request['issued_at'] - 5 <= time.time() <= request['deadline'], 'HOST_RPC_REQUEST_EXPIRED')
-        require(request['action'] in {'status', 'qualify', 'result', *self.config['actions']}, 'HOST_RPC_ACTION')
+        require(request['action'] in {'status', 'qualify', 'result', *self.config['actions']} or
+                request['action'] == 'observe' and self.observations, 'HOST_RPC_ACTION')
         mutating = request['action'] in self.config['actions'] and self.config['actions'][request['action']]['mutating']
         require(type(request['sequence']) is int and 0 <= request['sequence'] < 2**63 and
                 (request['sequence'] > 0 if mutating else request['sequence'] == 0), 'HOST_RPC_SEQUENCE')
@@ -385,10 +393,36 @@ class Host:
         atomic(self.root/'qualified.json', canonical(value))
         return value
 
+    def authorize(self, request):
+        authorization = self.invoke(self.config['authorization'], dict(identity=self.identity(), request=request))
+        require(set(authorization) == {'result', 'identity', 'request_sha256', 'admission_sha256'} and
+                authorization['result'] == 'AUTHORIZED' and authorization['identity'] == self.identity() and
+                authorization['request_sha256'] == digest(canonical(request)) and
+                hex_value(authorization['admission_sha256']), 'HOST_RPC_AUTHORITY_NOT_ADMITTED')
+
+    def observe(self, envelope, request):
+        payload = request['payload']
+        require(type(payload) is dict and set(payload) == {'name', 'value'} and
+                payload['name'] in self.observations, 'HOST_RPC_OBSERVATION_BINDING')
+        descriptor = os.open(private(self.root/'execution.lock'), os.O_RDONLY | os.O_NOFOLLOW)
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            self.authorize(request)
+            action = self.observations[payload['name']]
+            result = self.invoke(action, payload['value'])
+            require(type(result) is dict and len(canonical(result)) <= LIMIT // 4 and
+                    result.get('result') in action['terminal_results'], 'HOST_RPC_OBSERVATION_RESULT')
+            self.authenticate(envelope)
+            return self.response(request, result)
+        finally:
+            os.close(descriptor)
+
     def dispatch(self, envelope):
         request = self.authenticate(envelope)
         action, payload = request['action'], request['payload']
         with self.connection() as connection:
+            if action == 'observe':
+                return self.observe(envelope, request)
             if action == 'result':
                 require(hex_value(payload), 'HOST_RPC_RESULT_ID')
                 row = self.recorded(connection, payload)
@@ -421,12 +455,7 @@ class Host:
                         is None, 'HOST_RPC_UNRESOLVED_OPERATION')
                 qualified = document(private(self.root/'qualified.json').read_bytes())
                 require(qualified['identity'] == self.identity(), 'HOST_RPC_REQUALIFICATION_REQUIRED')
-                authorization = self.invoke(self.config['authorization'],
-                                            dict(identity=self.identity(), request=request))
-                require(set(authorization) == {'result', 'identity', 'request_sha256', 'admission_sha256'} and
-                        authorization['result'] == 'AUTHORIZED' and authorization['identity'] == self.identity() and
-                        authorization['request_sha256'] == digest(raw) and hex_value(authorization['admission_sha256']),
-                        'HOST_RPC_AUTHORITY_NOT_ADMITTED')
+                self.authorize(request)
                 require(shutil.disk_usage(self.root).free >= 64 * LIMIT, 'HOST_RPC_DISK_RESERVE')
                 self.history(connection)
                 self.authenticate(envelope)

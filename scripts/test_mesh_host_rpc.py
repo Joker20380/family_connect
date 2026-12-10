@@ -12,7 +12,8 @@ import time
 SOURCE = Path(__file__).resolve().parents[1]
 FILES = ('control/mesh_host_rpc.py', 'scripts/mesh_host_rpc.py', 'control/capture_gate.py',
          'control/capture_receiver.py', 'tests/fixtures/mesh_host_rpc/host.py',
-         'scripts/mesh_rpc_outbound.py', 'scripts/mesh_runtime_history.py', 'scripts/mesh_http_retirement.py')
+         'scripts/mesh_rpc_outbound.py', 'scripts/mesh_runtime_history.py', 'scripts/mesh_http_retirement.py',
+         'scripts/mesh_receiver_observation.py')
 HOST = '/opt/fc-rpc-source/tests/fixtures/mesh_host_rpc/host.py'
 STATE = '/var/lib/fc-rpc-fixture'
 
@@ -133,6 +134,9 @@ def main():
         assert process.returncode != 0
         time.sleep(3.2)
         fence = execute(receiver, ['/bin/cat', STATE+'/old-receiver/receiver-closed.json']).stdout
+        assert invoke(controller, 'observe-peer') == dict(result='LIVE_NATIVE_FENCE_OBSERVED',
+                                                          fence_sha256=hashlib.sha256(fence).hexdigest())
+        result['authenticated_native_observation'] = 'PASS'
         assert invoke(controller, 'readback-peer')['result'] == 'NATIVE_CLOSURE_READBACK'
         assert invoke(controller, 'duplicate-peer')['result'] == 'CACHED_WITHOUT_NATIVE_REEXECUTION'
         assert execute(receiver, ['/bin/cat', STATE+'/old-receiver/receiver-closed.json']).stdout == fence
@@ -144,6 +148,7 @@ def main():
         assert disconnected.returncode != 0
         command(['docker', 'network', 'connect', '--ip', address, network, receiver])
         assert invoke(controller, 'readback-peer')['result'] == 'NATIVE_CLOSURE_READBACK'
+        assert invoke(controller, 'observe-peer')['result'] == 'LIVE_NATIVE_FENCE_OBSERVED'
         result['network_partition_readback'] = 'PASS'
         command(['docker', 'restart', '--time', '1', receiver])
         sshd(receiver)

@@ -14,7 +14,7 @@ SOURCE = Path(__file__).resolve().parents[1]
 FILES = ('control/mesh_host_rpc.py', 'scripts/mesh_host_rpc.py', 'control/capture_gate.py',
          'control/capture_receiver.py', 'tests/fixtures/mesh_host_rpc/host.py',
          'tests/fixtures/mesh_host_rpc/kernel_agent.py', 'scripts/mesh_rpc_outbound.py',
-         'scripts/mesh_runtime_history.py', 'scripts/mesh_http_retirement.py')
+         'scripts/mesh_runtime_history.py', 'scripts/mesh_http_retirement.py', 'scripts/mesh_receiver_observation.py')
 
 
 def command(arguments, timeout=60):
@@ -186,6 +186,7 @@ def inside(root):
         controller.request('interrupt-client')
         time.sleep(3.2)
         controller.request('readback-peer')
+        controller.request('observe-peer')
         controller.request('duplicate-peer')
         receiver.request('late-native')
         result['native_closure_response_loss'] = 'PASS'
@@ -207,6 +208,8 @@ def inside(root):
         refusal = controller.request('boot-refusal')
         receiver.request('verify-boot-refusal', envelope=refusal['envelope'], expected='HOST_RPC_REQUALIFICATION_REQUIRED')
         controller.request('readback-peer')
+        controller.request('observe-peer')
+        result['native_read_only_boot_observation'] = 'PASS'
         controller.request('qualify-peer')
         receiver.request('late-native')
         assert receiver.request('fence')['sha256'] == fence
@@ -219,6 +222,7 @@ def inside(root):
             for guest, observed in ((receiver, new_receiver), (controller, new_controller))}
         controller.request('readback-peer')
         assert receiver.request('fence')['sha256'] == fence
+        controller.request('observe-peer')
         result['controller_kernel_reboot_readback'] = 'PASS'
         result.update(result='KERNEL_RPC_FENCE_PASS', elapsed_seconds=round(time.monotonic()-started, 3),
                       real_restricted_ssh=True, physical_authority_reboot=False,

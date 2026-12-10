@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+10December17:51UTC — a pinned, authorized read-only RPC now verifies the actual native gate
+after response/controller loss or fresh boot without replaying or settling UNKNOWN.89 root
+tests,3 CI-context tests and the independent-kernel regression (48.496s) pass. Changed-core
+receiver soak completes100,801 signed requests in584.595s,100,784 archived/17 active,
+44,412KiB RSS; full archive integrity verifies. This is native gate/transport evidence, NOT
+full legacy writer closure or physical authority transfer. Source only; production0 writes.
+Natural production renewal `scheduled-1796924668-a9c72abedcb9b182` is strictly verified at
+17:47:25UTC: COMMITTED, all3 CLEANED, no owners, matching CRL27549, validity21:45:09UTC.
+Post-renewal NL1 passes auth/4HTTPS/3DNS/egress; NL2's fresh sample fails bootstrap protocol
+after bootstrap authentication. Failed pre/during-renewal samples remain retained, not PASS.
+ONE NEXT: full host-local closure/capture/admission integration; OWNER remains required.
+
 10December17:49UTC — outbound RPC history now archives only signature-verified completed
 exchanges, retaining UNKNOWN/partial responses and replay tombstones.76 root fault tests and
 the independent-kernel regression (42.052s) pass. An immutable-source100,801-request soak
