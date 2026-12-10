@@ -7,13 +7,16 @@ import sys
 import pytest
 
 ROOT_FILES = frozenset(('tests/test_profile_store.py', 'tests/test_profile_snapshot.py',
+                        'tests/test_ci_root_pytest.py',
                         'tests/test_restricted_maintenance.py', 'tests/test_mesh_whole_state.py',
                         'tests/test_mesh_receiver_entrypoint.py', 'tests/test_mesh_receiver_retirement.py',
                         'tests/test_mesh_ssh_retirement.py', 'tests/test_mesh_mailbox.py',
                         'tests/test_mesh_static_close.py', 'tests/test_mesh_sender_retirement.py',
                         'tests/test_mesh_host_rpc.py', 'tests/test_mesh_host_observation.py',
                         'tests/test_mesh_runtime_history.py', 'tests/test_mesh_closure_rpc.py',
-                        'tests/test_mesh_successor_host.py', 'tests/test_mesh_successor_distributed.py'))
+                        'tests/test_mesh_closure_proof.py', 'tests/test_mesh_closure_host.py',
+                        'tests/test_mesh_successor_receiver.py', 'tests/test_mesh_successor_host.py',
+                        'tests/test_mesh_successor_distributed.py'))
 ROOT_CLASS = 'tests/test_gateway_credential_publication.py::IsolatedRootTests::'
 SNAPSHOT_FILE = 'tests/test_profile_snapshot_launcher.py'
 NATIVE314_FILES = frozenset((

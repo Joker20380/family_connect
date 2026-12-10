@@ -48,6 +48,9 @@ REQUIRED = {'cohort': {'static', 'sender', 'cohort'}, 'chat': {'mailbox'},
 RESULTS = {'cohort': 'COHORT_QUIESCENT', 'sender': 'SENDER_UNITS_QUIESCENT',
            'static': 'STATIC_ADMISSION_CLOSED', 'receiver': 'RETIRING',
            'ssh': 'SESSIONS_QUIESCENT', 'mailbox': 'SESSIONS_QUIESCENT'}
+ALLOWED_STEPS = {'cohort': {'prepare', 'fence', 'settle'}, 'sender': {'fence', 'settle'},
+                 'static': {'close'}, 'receiver': {'prepare', 'fence', 'retire'}, 'ssh': {'prepare', 'retire'},
+                 'mailbox': {'prepare', 'fence', 'retire'}, 'proof': {'prepare', 'attest'}, 'http': {'retire'}}
 
 
 def participant(role):
@@ -796,6 +799,11 @@ def source_graph_preflight(plan, config, budget):
         identity = digest(cohort.canonical({key: value for key, value in item.items() if key != 'action'}))
         if identity in checked:
             continue
+        if 'rpc' in item:
+            from scripts.mesh_closure_step_rpc import preflight as remote_preflight
+            remote_preflight(plan, item, budget)
+            checked.add(identity)
+            continue
         with entered(item.get('namespace'), budget), component_runtime(item):
             sequence_child_preflight(plan, config, item, budget)
         checked.add(identity)
@@ -852,19 +860,21 @@ def live_status(root, plan_sha256, *, plan_path=None):
 def sequence_preflight(plan, config, budget):
     sequence = config['sequence']
     require(0 < len(sequence) <= 64, 'CLOSURE_SEQUENCE_LIMIT')
-    allowed = {'cohort': {'prepare', 'fence', 'settle'}, 'sender': {'fence', 'settle'},
-               'static': {'close'}, 'receiver': {'prepare', 'fence', 'retire'}, 'ssh': {'prepare', 'retire'},
-               'mailbox': {'prepare', 'fence', 'retire'}, 'proof': {'prepare', 'attest'}, 'http': {'retire'}}
     prepared_roles = set()
     mutation_started = False
     for item in sequence:
-        require(item['kind'] in allowed and item['action'] in allowed[item['kind']], 'CLOSURE_SEQUENCE_ACTION')
+        require(item['kind'] in ALLOWED_STEPS and item['action'] in ALLOWED_STEPS[item['kind']], 'CLOSURE_SEQUENCE_ACTION')
         if item['kind'] == 'proof' and item['action'] == 'prepare':
             require(not mutation_started, 'ALL_WITNESSES_BEFORE_PRODUCERS')
-            with entered(item.get('namespace'), budget):
-                child, child_config, unused = config_read(Path(item['root']), item['plan_sha256'])
-                shared(plan, child)
-                prepared_roles.add(child_config['role'])
+            if 'rpc' in item:
+                from scripts.mesh_closure_step_rpc import route
+                route(plan, item)
+                prepared_roles.add(item['role'])
+            else:
+                with entered(item.get('namespace'), budget):
+                    child, child_config, unused = config_read(Path(item['root']), item['plan_sha256'])
+                    shared(plan, child)
+                    prepared_roles.add(child_config['role'])
         elif item['action'] not in ('prepare',):
             require(prepared_roles == set(REQUIRED), 'ALL_FIVE_WITNESS_PREPARATIONS_REQUIRED')
             mutation_started = True
@@ -876,6 +886,40 @@ def preflight(root, plan_sha256, *, plan_path=None):
     sequence_preflight(plan, config, budget)
     budget.remaining()
     return cohort.binding(plan, plan_sha256, 'CLOSURE_SOURCE_GRAPH_VERIFIED_NOT_CLOSED')
+
+
+def execute_step(plan, config, item, budget):
+    with entered(item.get('namespace'), budget), component_runtime(item):
+        child_root = Path(item['root'])
+        cohort.secure_directory(child_root if child_root.exists() else child_root.parent)
+        child_path = Path(item.get('plan_path', child_root/'plan.json'))
+        raw = read(child_path)
+        require(digest(raw) == item['plan_sha256'], 'CLOSURE_SEQUENCE_PLAN_PIN')
+        child = json.loads(raw)
+        if item['kind'] == 'http':
+            require(item['action'] == 'retire' and child['activation_permitted'] is False, 'HTTP_SEQUENCE_SCOPE')
+            terminal = child_root/'local-retired.json'
+            static_binding = config['live']['http'].get('static_close')
+            static_close = None
+            if terminal.exists() and static_binding is not None and (Path(static_binding['root'])/'closed.json').exists():
+                static_close = (Path(static_binding['root']), static_binding['plan_sha256'])
+            result = http.retire_bounded(child_root, item['plan_sha256'], child, terminal, budget,
+                                         read_only=terminal.exists(), static_close=static_close)
+        else:
+            shared(plan, child.get('intent', child))
+            if item['action'] == 'fence' and item['kind'] in ('receiver', 'mailbox'):
+                action = lambda *unused: admission_fence(plan, item)
+            elif item['kind'] == 'proof':
+                action = prepare if item['action'] == 'prepare' else attest
+            else:
+                action = getattr(MODULES[item['kind']], item['action'])
+            if item['action'] == 'prepare' and item['kind'] in ('receiver', 'ssh', 'mailbox'):
+                result = action(child_root, child_path, item['plan_sha256'])
+            else:
+                result = action(child_root, item['plan_sha256'])
+        require(isinstance(result, dict), 'CLOSURE_SEQUENCE_RESULT')
+        budget.remaining()
+        return result
 
 
 def run(root, plan_sha256, *, plan_path=None):
@@ -893,39 +937,12 @@ def run(root, plan_sha256, *, plan_path=None):
                 budget.remaining()
                 save(intent_path, intent)
             require(cohort.parsed(intent_path) == intent, 'CLOSURE_SEQUENCE_INTENT_CHANGED')
-            with entered(item.get('namespace'), budget), component_runtime(item):
-                child_root = Path(item['root'])
-                cohort.secure_directory(child_root if child_root.exists() else child_root.parent)
-                require(child_root != root, 'SEPARATE_COMPONENT_OPERATION_ROOT')
-                child_path = Path(item.get('plan_path', child_root/'plan.json'))
-                raw = read(child_path)
-                require(digest(raw) == item['plan_sha256'], 'CLOSURE_SEQUENCE_PLAN_PIN')
-                child = json.loads(raw)
-                if item['kind'] == 'http':
-                    require(item['action'] == 'retire' and child['activation_permitted'] is False,
-                            'HTTP_SEQUENCE_SCOPE')
-                    terminal = child_root/'local-retired.json'
-                    static_binding = config['live']['http'].get('static_close')
-                    static_close = None
-                    if terminal.exists() and static_binding is not None and (
-                            Path(static_binding['root'])/'closed.json').exists():
-                        static_close = (Path(static_binding['root']), static_binding['plan_sha256'])
-                    result = http.retire_bounded(child_root, item['plan_sha256'], child, terminal, budget,
-                                                 read_only=terminal.exists(), static_close=static_close)
-                else:
-                    shared(plan, child.get('intent', child))
-                    if item['action'] == 'fence' and item['kind'] in ('receiver', 'mailbox'):
-                        action = lambda *unused: admission_fence(plan, item)
-                    elif item['kind'] == 'proof':
-                        action = prepare if item['action'] == 'prepare' else attest
-                    else:
-                        action = getattr(MODULES[item['kind']], item['action'])
-                    if item['action'] == 'prepare' and item['kind'] in ('receiver', 'ssh', 'mailbox'):
-                        result = action(child_root, child_path, item['plan_sha256'])
-                    else:
-                        result = action(child_root, item['plan_sha256'])
-                require(isinstance(result, dict), 'CLOSURE_SEQUENCE_RESULT')
-                budget.remaining()
+            if 'rpc' in item:
+                from scripts.mesh_closure_step_rpc import execute as remote_execute
+                result = remote_execute(plan, item, prefix, budget)
+            else:
+                require(Path(item['root']) != root, 'SEPARATE_COMPONENT_OPERATION_ROOT')
+                result = execute_step(plan, config, item, budget)
             if not result_path.exists():
                 save(result_path, dict(operation=plan['operation'], plan_sha256=plan_sha256,
                                        step=item, result=result))
@@ -934,8 +951,15 @@ def run(root, plan_sha256, *, plan_path=None):
                     'CLOSURE_SEQUENCE_RESULT_OWNER')
             budget.remaining()
         binding = config['live']['http']
-        with entered(binding.get('namespace'), budget):
-            proof = http_observe(plan, binding)
+        if 'rpc' in binding:
+            from scripts.mesh_closure_rpc import deliver
+            template = whole.plan_read(Path(config['template']['path']), config['template']['sha256'])
+            require(binding['rpc'] == template['proofs']['http'].get('rpc'), 'RPC_HTTP_PROOF_BINDING')
+            shared(plan, template)
+            unused, proof = deliver(dict(template, participants=plan['participants']), 'http', template['proofs']['http'], budget)
+        else:
+            with entered(binding.get('namespace'), budget):
+                proof = http_observe(plan, binding)
         output = Path(config['proofs']['http']['path'])
         cohort.secure_directory(output.parent)
         if not output.exists():

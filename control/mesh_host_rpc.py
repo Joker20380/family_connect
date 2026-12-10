@@ -139,7 +139,8 @@ class Host:
         self.root = private(config['root'], directory=True)
         self.key = Ed25519PrivateKey.from_private_bytes(private(config['receipt_key']).read_bytes())
         require(self.key.public_key().public_bytes_raw().hex() == config['receipt_public'], 'HOST_RPC_RECEIPT_KEY')
-        require(type(config['actions']) is dict and 0 < len(config['actions']) <= 16 and
+        require(type(config['actions']) is dict and len(config['actions']) <= 16 and
+                (config['actions'] or config.get('observations')) and
                 all(re.fullmatch('[a-z][a-z-]{1,39}', name) and name not in ('status', 'qualify', 'result', 'observe', 'reconcile')
                     for name in config['actions']), 'HOST_RPC_ACTIONS')
         self.observations = config.get('observations', {})

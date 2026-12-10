@@ -491,6 +491,30 @@ replace physical receiver/admission/reboot qualification. Its unit fixtures are 
 distributed acceptance; mutating successor integration and real separate-kernel composition
 remain required before any production change.
 
+## Host-local distributed closure execution — source-qualified
+
+Configure `mesh_closure_host.py` separately on each physical host with its local finite
+finalizer context, source/interpreter/dependency pins, controller identity and generation.
+Its local sequence contains only local roots/plans; no `namespace` or `rpc` child is allowed.
+Use the generated pinned `closure-step-check` observation and `closure-step` action profiles.
+The immutable step digest selects an existing local action, never an incoming path or argv.
+
+In the normal finalizer, a remote sequence item is exactly
+`{kind,action,role,step_sha256,rpc:{peer:{path,sha256},preflight,execute}}`, with fixed action
+names `closure-step-check` and `closure-step`. Source-graph preflight, five witness roles,
+per-host step order, all six final proof validators and finite deadlines remain mandatory.
+The controller retains original signed requests beside step intents. Recovery uses signed
+result readback only: a missing/UNKNOWN request is not resent, even when it may never have
+reached the participant. A local intent without a result requires independent domain recovery;
+this closure adapter does not provide generic reconciliation or erase uncertain effects.
+
+RU's downstream proof observations may use separate observation-only RPC configurations
+(`actions={}` with nonempty pinned observations), dedicated controller/receipt identities and
+strict SSH pins. Such a peer must have no business capability. Do not copy NL1's controller
+or MESH issuer key to make cross-role reads work. The original host identity, boot and
+generation requirements apply equally to these readers. Endpoint installation and full
+canonical execution on independent kernels remain gates; unit PASS is not production CLOSE.
+
 ## Distributed RPC history — source-qualified, not production admission
 
 The outbound controller archives only exact signed completed request/response pairs. Active

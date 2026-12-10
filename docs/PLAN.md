@@ -21,6 +21,15 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December20:38UTC — remote mutating closure now uses fixed host-local steps, full typed
+preflight and signed readback-only response-loss recovery; source-qualified, not a physical
+composition PASS. Continue actual independent-host closure/capture/admission and normal
+API/scheduler integration. Obtain exact-candidate CI after correcting ownership/native-thread
+fixture context and archive selection. Production CLOSE remains forbidden before all gates.
+Current true renewal20:29:35 is verifiedCOMMITTED/CLEANED at20:32:25, expiry00:30:14UTC11December,
+due~23:00:14UTC. Both gateways' PID1 stopped intervals overlap34.253s; post-renewal traffic
+passes do not eraseHTTP502/mid-session failures or qualify uninterrupted renewal.
+
 10December19:58UTC — physical receiver recovery now proves actual completion after SIGKILL
 and reboot without repeating activation; real SSH reconciliation and four outbound history
 boundaries pass.192 regressions plus19 final outbound checks pass. NEXT is full canonical

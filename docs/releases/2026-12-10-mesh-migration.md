@@ -1,5 +1,64 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Distributed closure execution and actual renewal observation (20:38UTC)
+
+`mesh_closure_host.py` executes only a pinned local finite sequence through the existing
+typed HTTP/cohort/receiver/PAM/mailbox/proof implementations. No namespace, foreign PID,
+shared producer path, arbitrary command or signer material is accepted. Machine/boot,
+generation, operation, manifest, expiry, interpreter and source/dependency pins remain
+mandatory. Each step retains an immutable intent before execution and a durable result
+afterward; partial execution is UNKNOWN/no replay. Local predecessor completion is required.
+
+The normal composer accepts remote step bindings without reading their filesystem. Every
+remote source graph is checked before any preparation/mutation; all five witness roles still
+precede closure. Controller intents retain the original signed request; after response loss,
+only an independently signed COMPLETED result for that exact request permits continuation.
+NOT_FOUND, changed boot/generation, partial receipt and controller death before send never
+authorize another dispatch. Finalization still requires all six actual fresh closure proofs.
+Dedicated observation-only RPC configurations allow RU downstream verification with its own
+read-only controller identity, not a copied NL1 signing key or a fictitious mutating action.
+
+Private `physical-successor-20261210/closure-host-h.log`:122 checks pass3.77s; eight initial
+context-routing checks pass. The broader prior run records361 passes and one fixture mode
+refusal under077umask; the exact affected capture test passes under the CI022 contract, with
+metadata assertions unchanged. Earlier setup/refusal logs and source capsules are retained.
+`ci-root-fix-b.log`:150 RPC/receiver/issuer/runtime-installation checks pass49.06s. These are
+source/component tests, not canonical separate-kernel transfer or production acceptance.
+Final combined RPC/observation/closure/CI-installation selection passes214 checks100.52s;
+nine routing checks pass. Seven direct root-installation checks, ten context/inventory checks
+and the isolated CLI help invocation also pass. Evidence: `closure-final-a.log`, `ci-root-fix-c.log`.
+
+Actual CI evidence:0c591f18 phase048632090652 fails;599a9372 Linux48634543404 fails and
+Android48634543241 succeeds. Archived logs show interpreterINPUT_BINDING after the size fix,
+the native subreaper refusing pytest's timeout thread, and a test assuming random request-ID
+sort order equals submission order. Root CI now installs a byte-verified copy of the actual
+interpreter and tracked source privately when their original metadata is unsuitable, preserving
+the runner checkout/runtime. Native root execution has no in-process timeout thread; external
+CI lifecycle supervision remains. The deadline regression uses a dedicated real subprocess;
+archive assertions select an actually retired record and still require48 archived/18 active
+records and replay refusal. All original trust/fence/anti-replay assertions remain enabled.
+Root routing explicitly includes closure proofs and successor receiver tests. Await final-SHA CI.
+
+Natural production timer operation `scheduled-1796934575-241a09434b5bbc41` starts20:29:35UTC.
+Strict20:32:25 readback confirmsCOMMITTED, allRU/NL1/NL2CLEANED, no owners, matchingCRL/floor27550
+and SHA256`32bb8c9ca000ea2e0fe5b3f0a8fa8c09a8706b7512b911922240018990405c25`.
+New leaf/CRL expiry11December00:30:14UTC, due~10December23:00:14UTC; directories00:30:47/50.
+This remains RU/OWNER-driven, not independent renewal. Private strict receipt:
+`mesh-migration-20261210/renewal-watch-2000-verified.private.json`.
+
+The serialized, bounded20:27 traffic observer uses the accepted binaries/identity without
+the earlier probe CPU quota. Before renewal each NL passesFamily auth/4HTTPS/3DNS/egress.
+During renewal NL1 authenticates then loses HTTPS/DNS; the next NL2 fresh bootstrap receives
+HTTP502 before a traffic receipt exists. Afterward repeated full matrices pass on both NL.
+Bounded PID1-only journal observations confirm NL1 stopped20:30:09.554792–20:30:47.363101
+(37.808s), NL2 stopped20:30:13.109884–20:30:49.922550(36.813s), overlap**34.253s**.
+These are unit downtime intervals, not a measured upper bound for complete user/API recovery.
+All five checked NL services (bootstrap/AWG/TCP/paid-watch/load) are active at subsequent
+readback. No development deployment, server restart, CLOSE or OWNER withdrawal occurred.
+Evidence: `traffic-watch-2027`, `traffic-2027`…`traffic-2034`,
+`renewal-2032-NL1-services.private.json`, `renewal-2032-NL2-services.private.json`.
+The offline renewal barrier and HTTP outage remain open; do not claim continuity or autonomy.
+
 ## Explicit proven-effect recovery on separate kernels (19:58UTC)
 
 The host RPC contract accepts a fresh signed `reconcile` request only for a configured,

@@ -43,6 +43,27 @@ def observe(observer, **changes):
     return request(observer, 'observe', dict(name='effects', value=None), sequence=0, **changes)
 
 
+def test_dedicated_observation_peer_has_no_business_authority(observer):
+    original, key, root = observer
+    config = copy.deepcopy(original.config)
+    journal = root/'read-only-journal'
+    journal.mkdir(mode=0o700)
+    config.update(root=str(journal), actions={})
+    node = rpc.Host(config, rpc.digest(rpc.canonical(config)))
+    node.prepare()
+    peer = node, key, root
+    assert node.dispatch(observe(peer))['body']['result']['effects'] == []
+    with pytest.raises(ValueError, match='HOST_RPC_ACTION'):
+        node.dispatch(request(peer, 'register', dict(operation='forbidden-cross-role-write')))
+    with node.connection() as connection:
+        assert connection.execute('SELECT high_water,pending FROM checkpoint').fetchone() == (0, None)
+        assert connection.execute('SELECT count(*) FROM requests').fetchone()[0] == 0
+    assert not (root/'effects').exists()
+    config['observations'] = {}
+    with pytest.raises(ValueError, match='HOST_RPC_ACTIONS'):
+        rpc.Host(config, rpc.digest(rpc.canonical(config)))
+
+
 def test_observation_reads_real_unknown_effect_without_reexecution_or_settlement(observer):
     node, key, root = observer
     node.dispatch(request(observer, 'qualify'))

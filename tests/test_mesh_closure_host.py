@@ -1,0 +1,261 @@
+import copy
+import os
+from pathlib import Path
+import signal
+import sys
+import time
+from types import SimpleNamespace
+
+import pytest
+from cryptography.exceptions import InvalidSignature
+
+from control import mesh_host_rpc as rpc
+from scripts import mesh_closure_host as host
+from scripts import mesh_closure_step_rpc as remote
+from scripts import mesh_closure_proof as closure
+from test_mesh_closure_proof import machine, operation, write
+
+pytestmark = pytest.mark.skipif(os.geteuid() != 0, reason='physical closure host root-owned fixture')
+
+
+@pytest.fixture
+def local(tmp_path, monkeypatch):
+    root = tmp_path/'host'
+    root.mkdir(mode=0o700)
+    context_root = tmp_path/'context'
+    context_root.mkdir(mode=0o700)
+    child_root = tmp_path/'child'
+    child_root.mkdir(mode=0o700)
+    items = [dict(kind='receiver', action=action, root=str(child_root), plan_sha256='a'*64)
+             for action in ('prepare', 'fence', 'retire')]
+    context = dict(participant='NL2', sequence=items, live={})
+    plan, checksum = operation(context_root, context, step='finalize')
+    monkeypatch.setattr(rpc, 'MACHINE', closure.cohort.MACHINE)
+    config = dict(schema=host.SCHEMA, root=str(root), participant='NL2', controller='c'*32, generation=4,
+        plan=dict(path=str(context_root/'plan.json'), sha256=checksum), python=host.pin(sys.executable),
+        source_sha256=host.pin(host.__file__)['sha256'], dependencies=host.dependencies())
+    path = tmp_path/'config.json'
+    checksum = write(path, config)
+    checked, effects = [], []
+    def typed(parent, current, item, budget):
+        assert parent == plan and current == context and item in items
+        checked.append(item['action'])
+        budget.remaining()
+        return dict(plan, participant='NL2')
+    def effect(parent, current, item, budget):
+        effects.append(item['action'])
+        return dict(result='ACTUAL_TYPED_ACTION_TEST', action=item['action'])
+    monkeypatch.setattr(closure, 'sequence_child_preflight', typed)
+    monkeypatch.setattr(closure, 'execute_step', effect)
+    identity = dict(plan['participants']['NL2'], role='NL2', generation=4, config_sha256='d'*64)
+    return SimpleNamespace(root=root, path=path, pin=checksum, config=config, plan=plan, context=context,
+        items=items, checksums=[rpc.digest(rpc.canonical(item)) for item in items], checked=checked,
+        effects=effects, identity=identity)
+
+
+def test_qualification_checks_actual_local_source_graph_before_any_effect(local):
+    result = host.qualify(local.path, local.pin, local.identity)
+    assert result['result'] == 'LOCAL_RUNTIME_QUALIFIED'
+    assert local.checked == ['prepare', 'fence', 'retire'] and local.effects == []
+    assert not list(local.root.iterdir())
+
+
+@pytest.mark.parametrize('bad', ['namespace', 'rpc', 'duplicate', 'boot', 'machine', 'source', 'generation', 'expiry'])
+def test_local_configuration_never_uses_foreign_namespace_or_stale_bindings(local, bad):
+    config = copy.deepcopy(local.config)
+    plan = copy.deepcopy(local.plan)
+    if bad in ('namespace', 'rpc'):
+        plan['steps']['finalize']['sequence'][0][bad] = {'pid': 12}
+    elif bad == 'duplicate':
+        plan['steps']['finalize']['sequence'].append(plan['steps']['finalize']['sequence'][0])
+    elif bad in ('boot', 'machine'):
+        plan['participants']['NL2'][bad+'_id'] = 'f'*32
+    elif bad == 'source': config['dependencies'][0]['sha256'] = 'f'*64
+    elif bad == 'generation': config['generation'] = 0
+    else: plan['expires_at'] = 1
+    config['plan']['sha256'] = write(Path(config['plan']['path']), plan)
+    checksum = write(local.path, config)
+    with pytest.raises(ValueError):
+        host.qualify(local.path, checksum, local.identity)
+    assert not local.effects and not list(local.root.iterdir())
+
+
+def test_only_configured_step_is_executed_and_completed_delivery_never_reexecutes(local):
+    with pytest.raises(ValueError, match='ALLOWLIST'):
+        host.execute(local.path, local.pin, 'f'*64)
+    with pytest.raises(FileNotFoundError):
+        host.execute(local.path, local.pin, local.checksums[1])
+    for checksum, action in zip(local.checksums, ('prepare', 'fence', 'retire')):
+        answer = host.execute(local.path, local.pin, checksum)
+        assert answer['result'] == 'CLOSURE_STEP_EXECUTED' and answer['value']['action'] == action
+        assert host.execute(local.path, local.pin, checksum) == answer
+    assert local.effects == ['prepare', 'fence', 'retire']
+
+
+def test_local_sigkill_after_effect_preserves_intent_and_refuses_reexecution(local, monkeypatch):
+    marker = local.root/'effect-count'
+    def die(*args):
+        write(marker, b'one-effect')
+        os.kill(os.getpid(), signal.SIGKILL)
+    monkeypatch.setattr(closure, 'execute_step', die)
+    process = os.fork()
+    if process == 0:
+        try:
+            host.execute(local.path, local.pin, local.checksums[0])
+        finally:
+            os._exit(99)
+    unused, status = os.waitpid(process, 0)
+    assert os.WIFSIGNALED(status) and os.WTERMSIG(status) == signal.SIGKILL
+    monkeypatch.setattr(closure, 'execute_step', lambda *args: pytest.fail('uncertain effect replayed'))
+    with pytest.raises(ValueError, match='UNKNOWN_NO_REPLAY'):
+        host.execute(local.path, local.pin, local.checksums[0])
+    with pytest.raises(ValueError, match='UNRESOLVED_STEP'):
+        host.qualify(local.path, local.pin, local.identity)
+    assert marker.read_bytes() == b'one-effect'
+    assert (local.root/(local.checksums[0]+'-intent.json')).exists()
+    assert not (local.root/(local.checksums[0]+'-result.json')).exists()
+
+
+def test_disk_full_refuses_before_mutating_intent(local, monkeypatch):
+    monkeypatch.setattr(host.shutil, 'disk_usage', lambda path: SimpleNamespace(free=0))
+    with pytest.raises(ValueError, match='DISK_RESERVE'):
+        host.execute(local.path, local.pin, local.checksums[0])
+    assert not local.effects and not list(local.root.glob('*-intent.json'))
+
+
+def test_corrupt_completed_receipt_is_not_a_business_completion(local):
+    checksum = local.checksums[0]
+    host.execute(local.path, local.pin, checksum)
+    path = local.root/(checksum+'-result.json')
+    value = closure.cohort.parsed(path)
+    value['result']['operation'] = 'other-operation'
+    write(path, value)
+    with pytest.raises(ValueError, match='RESULT_BINDING'):
+        host.execute(local.path, local.pin, checksum)
+    assert local.effects == ['prepare']
+
+
+@pytest.mark.parametrize('bad', ['role', 'generation', 'controller', 'boot_id', 'action', 'payload'])
+def test_authorization_is_host_and_operation_scoped(local, bad):
+    request = dict(purpose=rpc.PURPOSE, controller=local.config['controller'], target=local.identity['machine_id'],
+        generation=4, config_sha256=local.identity['config_sha256'], boot_id=local.identity['boot_id'],
+        action='closure-step', payload=local.checksums[0])
+    identity = dict(local.identity)
+    if bad == 'role': identity['role'] = 'RU'
+    else: request[bad] = 5 if bad == 'generation' else 'not-bound'
+    with pytest.raises(ValueError):
+        host.authorize(local.path, local.pin, dict(identity=identity, request=request))
+    assert not local.effects
+
+
+def test_generated_rpc_has_no_unbounded_command_or_reconciliation(local):
+    bindings = host.bindings(local.path, local.pin)
+    assert set(bindings['actions']) == {'closure-step'} and 'reconciliations' not in bindings
+    assert set(bindings['observations']) == {'closure-step-check'}
+    for profile in (bindings['qualification'], bindings['authorization'], *bindings['observations'].values(),
+                    *bindings['actions'].values()):
+        assert profile['timeout'] == 60 and len(profile['pins']) <= 64
+        assert profile['argv'][1:3] == ['-I', '-B']
+
+
+@pytest.fixture
+def transport(local, monkeypatch):
+    controller = rpc.Ed25519PrivateKey.generate()
+    signer = rpc.Ed25519PrivateKey.generate()
+    delivered, results, calls = [], {}, []
+    item = dict(kind='receiver', action='prepare', role='NL2', step_sha256=local.checksums[0],
+        rpc=dict(peer=dict(path='/controller/peer.json', sha256='e'*64),
+                 preflight='closure-step-check', execute='closure-step'))
+    class Peer:
+        key = controller
+        config = dict(target=local.identity['machine_id'], role='NL2', generation=4,
+            controller=local.config['controller'], config_sha256=local.identity['config_sha256'],
+            receipt_public=signer.public_key().public_bytes_raw().hex())
+        fail_response = False
+        def __init__(self, value): pass
+        def request(self, action, payload, boot):
+            return rpc.signed(dict(purpose=rpc.PURPOSE, id=os.urandom(32).hex(), controller=self.config['controller'],
+                target=self.config['target'], generation=4, config_sha256=self.config['config_sha256'], boot_id=boot,
+                action=action, payload=payload, issued_at=int(time.time()), deadline=int(time.time())+90,
+                sequence=1), self.key)
+        def exchange(self, envelope):
+            delivered.append(envelope)
+            request = envelope['body']
+            value = host.execute(local.path, local.pin, request['payload'])
+            answer = rpc.signed(dict(purpose=rpc.PURPOSE, identity=dict(local.identity), result=value,
+                request_id=request['id'], request_sha256=rpc.digest(rpc.canonical(request))), signer)
+            results[request['id']] = answer
+            if self.fail_response: raise ConnectionError('lost after execution')
+            return answer
+        def call(self, action, payload, boot):
+            calls.append((action, payload, boot))
+            assert boot == local.identity['boot_id']
+            if action == 'observe':
+                value = host.check(local.path, local.pin, payload['value'])
+            else:
+                assert action == 'result'
+                value = dict(state='NOT_FOUND' if payload not in results else 'COMPLETED',
+                    response=results.get(payload), replay_permitted=False,
+                    original_sha256=None if payload not in results else results[payload]['body']['request_sha256'])
+            return dict(body=dict(result=value))
+    monkeypatch.setattr(remote, 'Peer', Peer)
+    monkeypatch.setattr(remote, 'load', lambda *args: {})
+    return SimpleNamespace(item=item, peer=Peer, signer=signer, delivered=delivered, results=results, calls=calls)
+
+
+def test_remote_preflight_executes_typed_local_reader_without_foreign_fs(local, transport):
+    answer = remote.preflight(local.plan, transport.item, closure.Budget(local.plan['expires_at']))
+    assert answer['result'] == 'CLOSURE_STEP_PREFLIGHT' and local.checked == ['prepare']
+    assert not local.effects and not transport.delivered
+
+
+def test_lost_response_recovery_reads_signed_original_never_sends_business_again(local, transport):
+    prefix = local.root/'controller-step'
+    budget = closure.Budget(local.plan['expires_at'])
+    transport.peer.fail_response = True
+    with pytest.raises(ConnectionError): remote.execute(local.plan, transport.item, prefix, budget)
+    transport.peer.fail_response = False
+    answer = remote.execute(local.plan, transport.item, prefix, budget)
+    assert answer['action'] == 'prepare' and local.effects == ['prepare']
+    assert len(transport.delivered) == 1 and transport.calls[0][0] == 'result'
+    assert remote.execute(local.plan, transport.item, prefix, budget) == answer
+    assert len(transport.delivered) == len(transport.calls) == 1
+
+
+def test_unsent_or_unresolved_request_is_never_reissued(local, transport):
+    prefix = local.root/'controller-step'
+    envelope = transport.peer({}).request('closure-step', local.checksums[0], local.identity['boot_id'])
+    write(Path(str(prefix)+'-rpc-request.json'), envelope)
+    with pytest.raises(ValueError, match='UNKNOWN_NO_REPLAY'):
+        remote.execute(local.plan, transport.item, prefix, closure.Budget(local.plan['expires_at']))
+    assert not transport.delivered and not local.effects
+
+
+@pytest.mark.parametrize('bad', ['role', 'generation', 'boot_id', 'request_sha256', 'operation', 'signature'])
+def test_signed_recovery_rejects_foreign_or_changed_evidence(local, transport, bad):
+    prefix = local.root/'controller-step'
+    budget = closure.Budget(local.plan['expires_at'])
+    transport.peer.fail_response = True
+    with pytest.raises(ConnectionError): remote.execute(local.plan, transport.item, prefix, budget)
+    answer = next(iter(transport.results.values()))
+    if bad in ('role', 'generation', 'boot_id'): answer['body']['identity'][bad] = 'foreign'
+    elif bad == 'request_sha256': answer['body'][bad] = 'f'*64
+    elif bad == 'operation': answer['body']['result'][bad] = 'other-operation'
+    else: answer['signature'] = '00'*64
+    if bad != 'signature': answer['signature'] = rpc.signed(answer['body'], transport.signer)['signature']
+    with pytest.raises((ValueError, InvalidSignature)):
+        remote.execute(local.plan, transport.item, prefix, budget)
+    assert len(transport.delivered) == 1 and local.effects == ['prepare']
+
+
+def test_all_remote_witness_roles_are_preflighted_before_any_closure(local, transport, monkeypatch):
+    checked = []
+    sequence = [dict(transport.item, kind='proof', action='prepare', role=role) for role in closure.REQUIRED]
+    sequence.append(dict(transport.item, action='fence'))
+    monkeypatch.setattr(remote, 'route', lambda plan, item: None)
+    monkeypatch.setattr(remote, 'preflight', lambda plan, item, budget: checked.append(item))
+    closure.sequence_preflight(local.plan, dict(sequence=sequence), closure.Budget(local.plan['expires_at']))
+    assert checked == sequence and not local.effects
+    with pytest.raises(ValueError, match='ALL_FIVE'):
+        closure.sequence_preflight(local.plan, dict(sequence=sequence[1:]), closure.Budget(local.plan['expires_at']))
+    assert checked == sequence

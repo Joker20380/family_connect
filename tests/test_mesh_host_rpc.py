@@ -129,17 +129,27 @@ def test_handler_can_output_before_reading_large_input_without_pipe_deadlock(hos
 
 
 def test_handler_deadline_remains_bounded_when_child_holds_output(host):
-    from control import capture_receiver
     node, key, root = host
     action = invocation_profile(node, root, 'import os,time\n'
         'if os.fork()==0: time.sleep(20)\n')
     started = time.monotonic()
-    with capture_receiver.descendant_wait():
-        try:
-            with pytest.raises(subprocess.TimeoutExpired):
-                node.invoke(action, None)
-        finally:
-            assert capture_receiver.wait_descendants()
+    source = '''import json,subprocess,sys
+from pathlib import Path
+sys.path.insert(0,sys.argv[1])
+from control import capture_receiver,mesh_host_rpc as rpc
+node=object.__new__(rpc.Host)
+node.root=Path(sys.argv[2])
+with capture_receiver.descendant_wait():
+    try:
+        try: node.invoke(json.loads(sys.argv[3]),None)
+        except subprocess.TimeoutExpired: pass
+        else: raise AssertionError('handler deadline not enforced')
+    finally: assert capture_receiver.wait_descendants()
+'''
+    observed = subprocess.run([sys.executable, '-I', '-B', '-c', source,
+        str(Path(rpc.__file__).resolve().parents[1]), str(node.root), json.dumps(action)],
+        capture_output=True, timeout=5)
+    assert observed.returncode == 0, observed.stderr
     assert time.monotonic()-started < 4
 
 
@@ -737,8 +747,10 @@ def test_outbound_history_rolls_twice_and_retired_ids_cannot_be_sent_again(host,
     records = [outgoing_record(host, outbound, sequence) for sequence in range(66)]
     assert ledger.verify()['generation'] == 3
     assert len(list((peer.root/'records/publications/rpc').iterdir())) == 18
+    retired = [record for record in records if not record[0].exists()]
+    assert len(retired) == 48
     with pytest.raises(ValueError, match='RETIRED_REPLAY'):
-        with ledger.session(records[0][1]['body']['id']):
+        with ledger.session(retired[0][1]['body']['id']):
             pytest.fail('retired request reached dispatch')
 
 

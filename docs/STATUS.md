@@ -1,5 +1,19 @@
 # Текущее состояние / Current state
 
+10December20:38UTC — physical closure steps now have a pinned host-local RPC adapter;
+the composer preflights every remote source graph before the five witness preparations,
+and lost replies use signed result readback, never another business request. Local partial
+effects retain their intent and refuse replay.122 closure/domain/capture checks pass;
+150 RPC/successor/CI checks pass; final combined214 checks pass100.52s plus9 routing checks.
+Full separate-kernel canonical transfer is
+still NOT_RUN. CI failures in interpreter trust, subreaper/thread context and random archive
+selection are addressed without relaxing runtime guards; new exact-candidate CI is required.
+Natural production renewal20:29:35 is COMMITTED/CLEANED/no owners at20:32:25, floor27550,
+leaf/CRL until11December00:30:14UTC. PID1 shows both NL bootstrap units stopped together
+for34.253s; traffic fails during renewal (includingHTTP502), then both complete matrices pass.
+No deployment/restart/CLOSE/OWNER removal by development. NEXT: complete canonical physical
+closure/capture/admission and normal API/scheduler composition; preserve actual outage evidence.
+
 10December19:58UTC — proof-based RPC reconciliation is implemented and independently
 qualified on three kernels (kernel-n,136.738s). SIGKILL after actual local activation leaves
 EXECUTING; reboot blocks automatic RPC qualification; a fresh signed SSH reconciliation
