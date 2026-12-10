@@ -1,21 +1,24 @@
 # Production state — observed, not inferred from source
 
-Last actual observation: **10 December 2026, 12:53 UTC**. This supersedes the
+Last actual observation: **10 December 2026, 13:13 UTC**. This supersedes the
 5 December continuity deadlines in historical reports, not their failure evidence.
 
 ## Source and versions
 
 - Working branch: `feature/device-technical-metadata-20261115` in the retained
-  LinuxData `dad9` worktree, not main. Current pushed source HEAD
-  `29179813af57fc210b58bb12f54d0464657ef4fa` before this fixture checkpoint;
+  LinuxData `dad9` worktree, not main. Current code candidate
+  `082cbbd058c9ca0ff9c34cb497c753514f65ed16`, pushed and remote-verified;
+  subsequent documentation-only commits do not change that executable candidate.
   accepted client/runtime candidate `b6e63b2c21d8a95beb16ddba4d1e5aa2d5f4b936`;
   recovered HEAD was `da386d32369b003bafc5dbcd4f7662eb110ffa4c`;
   remote at session entry `c30a6e1416ef9099154b2ca4f2345a1d7162eb1a`.
 - Neither SHA proves a production deployment. Installed native renewal source
   `e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc`
   is verified through the retained recovery verifier. Full installed-version inventory is pending.
-- Last documented public clients: Android126, Linux0.2.11, Windows0.2.16;
-  fresh public distribution/catalog verification remains open.
+- At13:09UTC the actual public signed catalogs and downloaded artifact bytes verify:
+  Android126/sequence9, Linux0.2.11/sequence9, Windows0.2.16/sequence12.
+  Catalog expiry: Android14February2027, Linux25December2026, Windows31January2027.
+  This verifies distribution, not installed-device versions or the invitation-page UI.
 - Android127 remains prepared, not installed/published. Existing signed APK rehash matches
   `9f4a17f3a27b23eb8e004ef651b3557dc0c8666e62dc7db61e7ded692e90fecc`.
   No phone is attached; no uninstall, data reset, rebuild or signing is performed.
@@ -25,6 +28,8 @@ Last actual observation: **10 December 2026, 12:53 UTC**. This supersedes the
   SHA256 manifests verify. Linux package version is0.2.12~ci.preview.1 (application0.2.12),
   Windows unsigned installer0.2.17. Linux retains the six-file updater format/public key.
   No installation, signing, public release or catalog change is implied.
+- Changed-input CI for082cbbd0: Android wire48550478193 SUCCESS; phase048550478253
+  and Linux control48550478212 remain IN_PROGRESS at13:10UTC, not accepted yet.
 
 ## Roles and continuity
 
@@ -72,19 +77,28 @@ Last actual observation: **10 December 2026, 12:53 UTC**. This supersedes the
   PID1 automatically stops it and removes only its operation-owned RU-only firewall rule;
   temporary units are retired after independent cleanup verification. No business state opens,
   RU frontend changes or normal Friends API deployment occur. Normal8443 remains absent.
+- At13:06UTC NL1 makes three fresh authenticated SSH connections directly to NL2,
+  using a new server-local diagnostic key, existing strict host pins, no SSH-agent,
+  proxy, multiplexing or OWNER forward. The ten-minute, NL1-source-only forced command
+  can print one fixed nonce only; it cannot execute a business RPC. At13:07UTC independent
+  readback verifies exact authorization prestate restoration and rejection of the retired key.
+  The retained3December controller key is absent; no old grant is reused or extended.
 - Existing probe identity completes fresh HTTPS readiness/native import, Family authentication,
  4HTTPS/3DNS and expected egress on both NLs, then fresh reconnects on both; keys stay unchanged.
  NL1 passes before and after the renewal, NL2 after it. An earlier NL2 challenge returns
  HTTP502 while the offline renewal holds the old API stopped; that failed sample is retained.
  No traffic SSH forward is used, but the control plane still depends on OWNER and RU.
  RU public server-load was observed advancing; the interactive panel is not yet requalified.
+- Fresh13:12UTC NL1 and13:13UTC NL2 checks each pass Family authentication,4HTTPS/3DNS,
+  expected egress and the native mux. No traffic SSH forward is used; probe processes exit
+  and existing identity bytes remain unchanged. This is native probe traffic, not phone acceptance.
 - RU paid-watch startup could not complete its native TCP query while its Friends engines
   were stopped/failed. A single scoped start at11:27UTC restores Friends AWG and TCP8446
   through unchanged paid preflight. At11:32UTC all three are active, native TCP query succeeds,
   transport-attempt is fresh/applied and restart count17656 is stable. Deny enforcement stays on.
   Canonical TCP443 is a separate Docker gateway and was not restarted. This is not traffic acceptance.
-- Available space: OWNER LinuxData64GiB/system35GiB, RU5.2GiB, NL1≈34GiB,
-  NL2≈35GiB; inodes are not exhausted.
+- Available space at13:12UTC: OWNER LinuxData62GiB/system31GiB. Last remote resource
+  observation: RU5.2GiB, NL1≈34GiB, NL2≈35GiB; inodes are not exhausted.
 
 ## NL1 public TLS
 
@@ -100,17 +114,21 @@ No current HTTPS8443 peer certificate can be claimed when no listener exists.
 ## Remaining gate and next action
 
 **One next action:** qualify the physical-host receiver/runtime contract before production CLOSE;
-keep RU/OWNER serving while the corrected full fixture and final changed-input CI finish.
+keep RU/OWNER serving while final changed-input CI finishes. The corrected full fixture is complete.
 NL1 has42 pinned source files in a separate inactive generation and421 selected package/import
 file hashes (28,921,614bytes), with locked RNS/cryptography/cffi/pycparser versions. This is not
 a complete configured app closure, new target state, service installation or admission.
 Receiver-v1 still assumes shared namespaces and an original boot binding; the default
 60s/1440-cycle and20s/10000-publication budgets need safe automatic history management.
 These are explicit autonomy blockers, not permissions to relax no-replay or discard history.
-Fresh isolated1130 reaches `RUNTIME_READINESS_VERIFIED` after actual scheduled cycles,
-existing-identity HTTPS, API/signer restart and certificate reload; it is not production acceptance.
-Its scheduler restart produces a new NOOP with unchanged prior business records; PID1 refuses
-the old HTTP writer start with unchanged database/fence. The isolated stand is stopped and retained.
+Fresh isolated1259 on082cbbd0 completes actual closure/capture/delivered verification/apply,
+controller-death/exclusive-admission/lost-response boundaries and natural scheduled renewal
+`scheduled-1796907599-413c8e6db249f873` COMMITTED/all archives CLEANED/no owners.
+Same-identity HTTPS, API/signer restart, changed TLS certificate, scheduler restart/new cycle
+and actual old-writer PID1 start refusal pass; final readiness is verified. The first read-only
+HTTP observation sees ConnectionRefused during the real offline renewal and is retained;
+later independent readback succeeds without repeating admission or a business action.
+This is complete isolated composition, not physical-host/reboot or production autonomy.
 Preserve1832's claim/permit/publications and UNKNOWN; never replay it or reopen its old writer.
 Production transfer remains blocked on final CI, client compatibility, actual
 NL1 HTTPS/reload, fresh production capture/admission and OWNER-free natural renewal.

@@ -349,10 +349,53 @@ gateway startup. All existing real-directory checks stay mandatory.91 root check
 (local39 pass/52 root-bound skips);1243's partial state and failed invocation are retained.
 No production gateway startup policy is modified by this fixture correction.
 
+## Complete fresh isolated composition and direct server transport
+
+Operation `isolated-native-transfer-20261210-1259` uses pushed candidate082cbbd0.
+Actual old-writer closure, receiver/PAM/PID1/cohort evidence, capture, independent delivered
+verification, inactive apply, controller death, exclusive successor claim/admission and
+the first-effect lost-response boundary complete without synthetic CLOSED receipts.
+Its normal scheduler performs `scheduled-1796907599-413c8e6db249f873`: COMMITTED,
+all three archives CLEANED, no remaining owners. Later NOOPs are separate observations.
+
+The first read-only HTTP observation meets the genuine offline renewal barrier and gets
+ConnectionRefused; preserve `observe-0-1259.stderr`. Independent subsequent observation
+verifies settled runtime. No activation/admission/issuance is repeated because of that error.
+Existing-identity normal HTTPS, API and signer restart, real changed TLS certificate and
+listener reload pass. Scheduler restart creates a new invocation/natural cycle with unchanged
+prior records; an actual PID1 start of the permanently fenced old writer is refused with
+unchanged database/fence. Final post-restart readiness is verified with no blockers.
+Private evidence and the full stopped-stand archive remain under the dated LinuxData root.
+This closes the fresh isolated gate, not physical-host reboot or production autonomy.
+
+The retained3December inactive controller references an absent NL1 private key. No historical
+grant or deadline is reused. A NEW ten-minute diagnostic operation at13:06UTC generates its
+key on NL1 without exporting it. NL2 grants only a fixed nonce command, restricted to NL1's
+source address, with SSH expiry and a pre-installed exact-prestate cleanup timer. Three
+fresh NL1→NL2 connections pass using existing strict host pins and explicit no-agent,
+no-proxy/no-multiplexing options. Arbitrary requested commands still return only that nonce.
+No native/business request or authority action is allowed. At13:07UTC authorization is restored,
+independent hash readback matches the original, the cleanup timer is inactive and a fresh
+connection with the retired key is denied. Original production grants remain unchanged.
+
+At13:09UTC actual public main catalogs verify against the existing Ed25519 update anchor;
+the advertised bytes are downloaded and checked against signed sizes/SHA256: Android126,
+Linux0.2.11 and Windows0.2.16. Sequences remain9/9/12. Public Linux catalog expires
+25December14:33:17UTC; Windows31January2027 12:17:17UTC; Android14February2027 15:30:30UTC.
+This does not publish candidates, modify catalogs or establish physical-device acceptance.
+Candidate082cbbd0 Android wire48550478193 passes; phase048550478253/Linux48550478212
+are still running at13:10UTC. b6e63b2c native desktop artifacts retain their separate accepted CI.
+
+Fresh production traffic at13:12:24UTC on NL1 and13:13:13UTC on NL2 independently passes
+Family authentication,4HTTPS,3DNS, expected egress and native mux. Both probe processes
+are reaped, use no traffic SSH forwarding and preserve existing identity bytes. This confirms
+current recovered service, not laptop-independent maintenance or physical Android acceptance.
+
 ## Operational boundary
 
 No operational rollback is necessary for the source/test changes. The separately described RU
 transport recovery retains its guarded prestate and recovery intent. Production remains on
 its current RU authority and finite OWNER route; subsequent transfer must use fresh backups,
-fences and forward recovery after any successor write. Final CI/full isolated operation,
-normal NL1 API/client compatibility and natural OWNER-independent renewal remain open.
+fences and forward recovery after any successor write. The new full isolated operation passes;
+final CI, the physical receiver/reboot/history contract, normal NL1 API/client compatibility
+and natural OWNER-independent renewal remain open. No laptop-off acceptance is claimed.

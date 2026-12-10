@@ -21,6 +21,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December13:12UTC — the corrected full isolated1259 composition is complete, including
+real scheduled COMMITTED/CLEANED renewal and controller/listener/scheduler recovery.
+Direct NL1→NL2 authenticated reconnects need no OWNER; the finite nonce-only probe grant
+is retired and cannot serve business RPCs. Existing public client artifacts verify unchanged.
+ONE NEXT: implement and qualify the physical-host receiver/reboot contract and bounded
+history lifecycle, then normal NL1 API/client continuity before production CLOSE/admission.
+082cbbd0 phase0/Linux CI are still pending; production authority remains RU, OWNER stays required.
+
 10December12:53UTC — retain1243's pre-CLOSE relay startup race; the new pinned readiness
 probe prevents gateway start until the actual isolated relay listens (91 root tests).
 Finish a fresh complete composition, then the physical receiver/runtime autonomy gates.

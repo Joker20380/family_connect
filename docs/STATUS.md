@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+10December13:12UTC — fresh isolated1259 on082cbbd0 completes the real full composition:
+closure/capture/verify/apply, controller loss, exclusive admission/lost response, natural
+COMMITTED/CLEANED renewal, same identity, API/signer/TLS and scheduler restart, old-writer
+PID1 refusal. An HTTP observation during offline renewal is retained, not replayed as an action.
+Direct NL1→NL2 SSH authentication passes without OWNER/agent through a nonce-only finite
+diagnostic grant; exact authorization prestate is independently restored and the key refused.
+Public Android126/Linux0.2.11/Windows0.2.16 catalogs/signatures/artifact hashes are freshly verified.
+Production remains RU/OWNER. NEXT: physical receiver/reboot contract and safe runtime history;
+do not confuse complete isolated composition with a deployable physical-host contract.
+
 10December12:53UTC — NL1 TLS maintenance really renewed the IP certificate at12:02UTC,
 now valid through17December03:03:41UTC; current fingerprint2bf86f5b…7a0836. This is new
 on-disk material, not proof that the still-absent normal API listener applied it.
