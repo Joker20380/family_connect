@@ -1,5 +1,22 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## CI interpreter pin construction correction (19:46UTC)
+
+Actual fdd26baf phase0 tests/failover root contexts fail in `receiver.pin(sys.executable)`:
+the helper incorrectly uses the2MiB JSON document reader for a native executable. A bounded
+3MiB fixture reproduces INPUT_BINDING before the fix (1 failed/3 passed). Pin construction
+now explicitly uses32MiB, matching the existing executable pin consumer. Ordinary document
+reads retain2MiB. Root ownership, nonwritable mode, one link, safe path and bounded reads
+remain mandatory; regressions reject oversize, writable and hardlinked runtime inputs.
+
+221 receiver/host/distributed/retirement/transfer/admission tests pass31.76s. Evidence remains
+private under `physical-successor-20261210/pin-bound-{before,after}.log`. The prior automatic
+RPC boot change7d2b92a450e16be8e60eac9d736ea67affa27c0d is pushed/remote-verified. New exact-SHA
+CI must qualify this fix; old CI failures are preserved, not reclassified or rerun unchanged.
+No installed runtime/app versions, credentials, production units or OWNER paths change.
+Rollback remains source-only. Next: canonical independent-host composition and uncertain
+effect recovery; production admission is still blocked on those mandatory gates.
+
 ## Automatic local RPC boot qualification (19:45UTC)
 
 `mesh_successor_host.py` now generates a separate hardened PID1 RPC qualification unit.

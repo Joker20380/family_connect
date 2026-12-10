@@ -1,5 +1,13 @@
 # Текущее состояние / Current state
 
+10December19:46UTC — phase0's interpreter-pin failure is reproduced with a3MiB runtime
+input (before:1 failed/3 passed). Pin construction now uses the existing32MiB executable
+consumer bound; ordinary JSON reads stay2MiB, trusted ownership/mode/link checks remain.
+221 receiver/host/distributed/retirement/transfer/admission tests pass31.76s. Automatic RPC
+boot candidate7d2b92a4 is pushed/remote-verified. New exact-candidate CI is still required.
+NEXT: compose physical canonical capture/admission and proof-based uncertain-effect recovery;
+no production CLOSE, restart or OWNER removal. The20:00 bounded observer remains armed.
+
 10December19:45UTC — automatic local RPC boot qualification now passes on all three
 independent kernels (kernel-l,103.335s), without a controller requalification call. Exact
 PID1 predecessor/configuration bindings and empty capabilities remain enforced; unresolved

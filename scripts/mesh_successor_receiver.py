@@ -69,7 +69,7 @@ def parsed(path):
 
 
 def pin(path):
-    return dict(path=str(Path(path).resolve()), sha256=digest(read(Path(path).resolve())))
+    return dict(path=str(Path(path).resolve()), sha256=digest(read(Path(path).resolve(), limit=32*1024*1024)))
 
 
 def directory(path):

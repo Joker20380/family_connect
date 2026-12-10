@@ -29,15 +29,18 @@ def digest(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def read(path):
+def read(path, *, limit=2*1024*1024):
+    require(type(limit) is int and 0 < limit <= 32*1024*1024, 'INPUT_READ_BOUND')
     path = Path(path)
     require(path.is_absolute() and not any(item.is_symlink() for item in (path, *path.parents)), 'UNSAFE_PATH')
     descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
     with os.fdopen(descriptor, 'rb') as stream:
         info = os.fstat(stream.fileno())
         require(stat.S_ISREG(info.st_mode) and info.st_uid == 0 and not info.st_mode & 0o022 and
-                info.st_nlink == 1 and info.st_size <= 2 * 1024 * 1024, 'INPUT_BINDING')
-        return stream.read()
+                info.st_nlink == 1 and info.st_size <= limit, 'INPUT_BINDING')
+        raw = stream.read(limit+1)
+        require(len(raw) <= limit, 'INPUT_BINDING')
+        return raw
 
 
 def save(path, value):

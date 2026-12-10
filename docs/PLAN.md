@@ -21,6 +21,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December19:46UTC — demonstrated CI pin-builder2MiB defect is corrected with a separate
+bounded executable read;221 relevant tests pass. NEXT resumes canonical physical capture/
+admission and explicit proof-based uncertain-effect recovery. Await new exact-candidate CI;
+existing boundary/PID1 checks are not complete production-transfer acceptance.
+
 10December19:45UTC — automatic local RPC qualification passes actual RU/NL1/NL2 kernel
 reboots without controller assistance;141 root regressions pass. Pending effects remain
 blocked, not auto-replayed or erased. NEXT: correct the demonstrated CI interpreter-pin

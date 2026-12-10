@@ -23,6 +23,34 @@ def write(path, value):
     return receiver.pin(path)
 
 
+def test_executable_pin_is_not_limited_to_json_document_size(tmp_path):
+    executable = tmp_path/'native-runtime'
+    raw = b'x'*(3*1024*1024)
+    executable.write_bytes(raw)
+    executable.chmod(0o700)
+    binding = receiver.pin(executable)
+    assert binding == dict(path=str(executable), sha256=hashlib.sha256(raw).hexdigest())
+    assert receiver.pinned(binding) == raw
+    with pytest.raises(ValueError, match='INPUT_BINDING'):
+        receiver.read(executable)
+
+
+@pytest.mark.parametrize('defect', ['oversize', 'writable', 'hardlink'])
+def test_executable_pin_preserves_bounded_trusted_file_requirements(tmp_path, defect):
+    executable = tmp_path/'native-runtime'
+    executable.write_bytes(b'isolated runtime input')
+    executable.chmod(0o700)
+    if defect == 'oversize':
+        with executable.open('r+b') as stream:
+            stream.truncate(32*1024*1024+1)
+    elif defect == 'writable':
+        executable.chmod(0o720)
+    else:
+        os.link(executable, tmp_path/'second-link')
+    with pytest.raises(ValueError, match='INPUT_BINDING'):
+        receiver.pin(executable)
+
+
 @pytest.fixture
 def prepared(tmp_path, monkeypatch):
     machine = tmp_path/'machine-id'

@@ -5,6 +5,10 @@ Historical checkpoints remain in the dated reports; they are not current product
 
 ## Source and installed state
 
+- Source-only19:46: CI interpreter-pin defect is reproduced and fixed; executable pin
+  construction matches the32MiB consumer while JSON remains2MiB.221 relevant tests pass.
+  Prior7d2b92a4 boot-qualification candidate is pushed/remote-verified; no deployment.
+  Next: canonical physical composition and explicit uncertain-effect recovery, with new CI.
 - Source-only19:45: kernel-l passes automatic local RPC journal requalification after all
   three kernel reboots, without controller qualification calls (103.335s).141 root checks
   pass; unresolved effects remain blocked. No production deployment or role changes.
