@@ -1,5 +1,33 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Independent host-clock observation correction (21:29UTC)
+
+The fresh three-KVM-kernel closure fixture reached real restricted RPC, then refused the
+first preflight: RU's signed observation was ahead of NL1's response-file timestamp by
+0.09177seconds. All operation/role/manifest/step/participant bindings matched. The failed
+operation and disks remain retained; it is not replayed. A new operation after the fix
+passes all15 actual preflights and9 fence/prepare business RPCs. That attempt later refuses
+inconsistent paid-until values at the same revision in the isolated native test input;
+the native paid conflict check is not weakened. Complete physical closure remains pending.
+
+The reader waits for a future signed observation only within a5-second monotonic window
+and the unchanged operation budget. A new nonce-bound read permits at most the existing
+5-second skew/freshness bound; future observations are not accepted before local time
+reaches them. Sealed bytes, signatures, boot/generation and replay checks remain exact.
+Clock rollback, nonfinite values, excessive skew, expired budgets, stale observations and
+slow readback fail closed. No clock, TTL, certificate or operation expiry is changed.
+Executed results retain their original signed receipt, including after response loss.
+
+Private `physical-successor-20261210/clock-bound-b.log`:209 checks pass48.57seconds,
+including both skew directions, immutable execution receipts, stale/rollback/frozen clock,
+budget/roundtrip exhaustion, lost response and host replay/archive cases. This is a source
+correction, not a deployment or canonical transfer PASS. Rollback is a source revert before
+installation; no uncertain historical operation is reopened. Exact e7cca286 source push is
+remote-verified; its Android CI passes while other applicable runs are still in progress.
+The independent local root selection completes359.98seconds:923 pass,3 skip,13 fail for
+missing required retained snapshot/renewal fixture variables. These checks are not waived;
+the actual CI fixture-provisioning contract remains mandatory, not a full-suite PASS here.
+
 ## CI temporary-directory lifetime correction (21:23UTC)
 
 Exact62ef Android48642803754/native support48642803639 pass; phase048642803638 and

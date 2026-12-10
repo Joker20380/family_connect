@@ -4,7 +4,7 @@ import time
 
 from control import mesh_host_rpc as rpc
 from scripts.mesh_host_rpc import Peer, load
-from scripts.mesh_closure_rpc import ROLES
+from scripts.mesh_closure_rpc import MAX_CLOCK_SKEW, ROLES, await_observation
 from scripts.mesh_http_retirement import read, require, save
 
 SCHEMA = 'fc-mesh-closure-step-v1'
@@ -51,11 +51,14 @@ def validate(plan, item, value, result):
 def preflight(plan, item, budget):
     peer, participant = route(plan, item)
     budget.remaining()
-    started = time.time()
+    started, monotonic_end = time.time(), time.monotonic()+MAX_CLOCK_SKEW
     answer = peer.call('observe', dict(name=item['rpc']['preflight'], value=item['step_sha256']),
                        participant['boot_id'])['body']['result']
+    await_observation(answer['observed_at'], budget, monotonic_end)
     validate(plan, item, answer, 'CLOSURE_STEP_PREFLIGHT')
-    require(started <= answer['observed_at'] <= time.time(), 'REMOTE_CLOSURE_PREFLIGHT_STALE')
+    require(started-MAX_CLOCK_SKEW <= answer['observed_at'] <= time.time() and
+            time.time() >= started and time.monotonic() <= monotonic_end,
+            'REMOTE_CLOSURE_PREFLIGHT_STALE')
     budget.remaining()
     return answer
 
@@ -98,7 +101,9 @@ def execute(plan, item, prefix, budget):
         save(request_path, envelope)
         budget.remaining()
         answer = peer.exchange(envelope)
-    result = validate(plan, item, response(peer, participant, envelope, answer), 'CLOSURE_STEP_EXECUTED')
+    value = response(peer, participant, envelope, answer)
+    await_observation(value['observed_at'], budget)
+    result = validate(plan, item, value, 'CLOSURE_STEP_EXECUTED')
     if not response_path.exists():
         save(response_path, answer)
     budget.remaining()

@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+10December21:29UTC — independent-kernel closure exposed a92ms signed-observation clock
+offset, not a bad participant. Remote readers now wait within the existing finite budget
+for a bounded future observation, retain exact signed bytes, and reject excessive skew,
+stale data, clock rollback and monotonic deadline exhaustion.209 regressions pass48.57s.
+The next actual three-kernel attempt passes all15 preflights and9 fence/prepare business RPCs;
+its later native-input conflict is isolated test data, not a production action. Complete native
+retirement/reboot and canonical transfer remain unaccepted. e7cca286 is pushed/verified;
+its Android CI passes, other applicable CI runs. No production writes or route changes.
+
 10December21:23UTC — CI root runner now restores TMPDIR and tempfile's cached directory
 on both success and failure; isolated tests reproduce the deleted-directory leak before
 the fix. The private root is traversable, not listable/writable, by the tested service UID;

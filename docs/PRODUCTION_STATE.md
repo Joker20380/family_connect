@@ -2,15 +2,15 @@
 
 Last strict production observation: **10 December 2026,20:32:25UTC**.
 Latest real traffic sample: **20:36:10UTC**. Bounded NL service readback: **20:59:38/39UTC**.
-Development observation: **21:23UTC**.
+Development observation: **21:29UTC**.
 Historical evidence below retains its own timestamp; source changes are not deployments.
 
 ## Source, installation and applications
 
 - LinuxData worktree `dad9`; branch `feature/device-technical-metadata-20261115`.
   Latest remote-verified executable before this checkpoint:
-  `62ef3826c5a42751539e20379f3e102ef2ba739f` (distributed closure steps).
-  This checkpoint corrects reproduced CI temporary-directory lifetime and context selection.
+  `e7cca286c14ac33bf1c56e26f102e3f600eb734d` (CI temporary-directory lifetime).
+  This checkpoint corrects bounded independent-host observation-clock handling.
 - Source-only receiver gate: three independent kernels, actual native registration/paid
   enforcement/revocation, automatic clean-boot qualification, old-writer refusal and explicit
   SIGKILL/reboot recovery through restricted signed SSH pass. Kernel-n takes136.738s;
@@ -20,6 +20,10 @@ Historical evidence below retains its own timestamp; source changes are not depl
   proofs; unknown steps never replay.122 targeted and150 RPC/successor/CI checks pass;
   final combined214 checks and9 routing checks pass.
   Its full canonical execution on separate kernels remains NOT_RUN.
+- Actual three-kernel preflight/fence RPC exposed92ms of clock offset. Bounded waiting and
+  nonce-bound freshness now preserve original signed receipts and original deadlines;
+  209 regression checks pass.15 preflights and9 real closure actions pass in a later isolated
+  attempt; native retirement/reboot and complete canonical transfer are not accepted yet.
 - Installed renewal source on all participants remains
   `e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc`.
   Full installed application-version inventory is still pending. No production changes here.
@@ -32,6 +36,11 @@ Historical evidence below retains its own timestamp; source changes are not depl
 - CI observed21:08UTC for62ef: Android48642803754/native support48642803639 SUCCESS;
   phase048642803638/Linux48642803762 FAILURE. Root TMPDIR restoration and the installed-context
   unit fixture are corrected:60 targeted/34 context checks pass; full root/new-SHA CI pending.
+- Local root selection subsequently completes359.98seconds:923 pass,3 skip,13 fail solely
+  for missing required snapshot/renewal fixture environment. The two exact artifacts still
+  need provisioned checks; this run is not a full-suite PASS.
+- e7cca286 CI observed21:26UTC: Android48650904770 SUCCESS; native support48650904784,
+  Linux48650904768 and phase048650904904 in progress. This is not the final candidate gate.
 
 ## Actual roles and continuity
 

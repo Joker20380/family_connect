@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import time
+from types import SimpleNamespace
 
 import pytest
 
@@ -95,6 +96,53 @@ def test_remote_delivery_uses_fresh_business_observation_not_remote_proc_or_shar
     assert calls == [('observe', {'name': 'chat-closure', 'value': None}, config['plan']['participants']['NL1']['boot_id'])]
     domain.deliver(config['plan'], 'chat', binding, whole.Budget(config['plan']['expires_at']))
     assert len(calls) == 2
+
+
+@pytest.mark.parametrize('offset', [-.05, .05])
+def test_remote_delivery_accepts_bounded_independent_clock_without_rewriting_proof(route, monkeypatch, offset):
+    config, binding, calls = route
+    original = domain.Peer.call
+    sealed = []
+    def shifted(peer, *arguments):
+        answer = original(peer, *arguments)
+        value = answer['body']['result']
+        saved = domain.sealed_proof(base64.b64decode(value['sealed']))
+        saved['observed_at'] = time.time()+offset
+        value['current']['observed_at'] = saved['observed_at']
+        sealed.append(rpc.canonical(saved)+b'\n')
+        value['sealed'] = base64.b64encode(sealed[-1]).decode()
+        return answer
+    monkeypatch.setattr(domain.Peer, 'call', shifted)
+    checksum, current = domain.deliver(config['plan'], 'chat', binding, whole.Budget(config['plan']['expires_at']))
+    assert current['observed_at'] <= time.time()
+    assert Path(binding['path']).read_bytes() == sealed[0]
+    assert checksum == rpc.digest(sealed[0]) and len(calls) == 1
+
+
+@pytest.mark.parametrize('observed', [float('nan'), float('inf'), True, '100', 106])
+def test_clock_wait_rejects_invalid_or_unbounded_time(monkeypatch, observed):
+    monkeypatch.setattr(domain, 'time', SimpleNamespace(time=lambda: 100, monotonic=lambda: 50))
+    with pytest.raises(ValueError, match='CLOCK'):
+        domain.await_observation(observed, SimpleNamespace(remaining=lambda: 100))
+
+
+@pytest.mark.parametrize('failure', ['rollback', 'frozen', 'budget', 'roundtrip'])
+def test_clock_wait_is_bounded_by_monotonic_window_and_original_budget(monkeypatch, failure):
+    state = dict(wall=100, mono=50)
+    def sleep(seconds):
+        state['mono'] += seconds
+        state['wall'] += -1 if failure == 'rollback' else 0
+    def remaining():
+        available = (50.01 if failure == 'budget' else 200)-state['mono']
+        if available <= 0:
+            raise ValueError('RETIREMENT_DEADLINE_EXCEEDED')
+        return available
+    monkeypatch.setattr(domain, 'time', SimpleNamespace(time=lambda: state['wall'],
+        monotonic=lambda: state['mono'], sleep=sleep))
+    with pytest.raises(ValueError, match='CLOCK_WINDOW|DEADLINE_EXCEEDED'):
+        domain.await_observation(100.1, SimpleNamespace(remaining=remaining),
+                                 49 if failure == 'roundtrip' else None)
+    assert state['mono'] <= 55
 
 
 @pytest.mark.parametrize('bad', ['boot', 'machine', 'role', 'stale', 'effect', 'sealed', 'source', 'manifest', 'time_budget'])

@@ -1,6 +1,7 @@
 """Read and deliver actual host-local closure proofs; never close, settle or activate."""
 import argparse
 import base64
+import math
 import os
 from pathlib import Path
 import sys
@@ -18,6 +19,24 @@ from scripts.mesh_http_retirement import Budget, read, require, save
 
 ROLES = {'http': 'RU', 'cohort': 'RU', 'RU': 'RU', 'NL1': 'NL1', 'NL2': 'NL2', 'chat': 'NL1'}
 SCHEMA = 'fc-mesh-domain-closure-observation-v1'
+MAX_CLOCK_SKEW = 5
+
+
+def await_observation(observed_at, budget, monotonic_end=None):
+    require(type(observed_at) in (int, float) and math.isfinite(observed_at),
+            'RPC_CLOSURE_OBSERVATION_CLOCK')
+    previous = time.time()
+    require(observed_at-previous <= MAX_CLOCK_SKEW, 'RPC_CLOSURE_CLOCK_SKEW')
+    deadline = min(time.monotonic()+MAX_CLOCK_SKEW,
+                   math.inf if monotonic_end is None else monotonic_end)
+    while True:
+        remaining = min(budget.remaining(), deadline-time.monotonic())
+        current = time.time()
+        require(current >= previous and remaining > 0, 'RPC_CLOSURE_CLOCK_WINDOW')
+        if observed_at <= current:
+            return
+        time.sleep(min(observed_at-current, remaining, .05))
+        previous = current
 
 
 def sealed_proof(raw):
@@ -77,7 +96,7 @@ def fetch(plan, role, binding, budget):
     require(peer.config['target'] == participant['machine_id'] and peer.config['role'] == ROLES[role],
             'RPC_CLOSURE_PEER_ROLE')
     budget.remaining()
-    started = time.time()
+    started, monotonic_end = time.time(), time.monotonic()+MAX_CLOCK_SKEW
     answer = peer.call('observe', dict(name=route['observation'], value=None), participant['boot_id'])['body']
     value, identity = answer['result'], answer['identity']
     require(set(value) == {'schema', 'result', 'role', 'machine_id', 'boot_id', 'sealed', 'current'} and
@@ -86,8 +105,11 @@ def fetch(plan, role, binding, budget):
             value['boot_id'] == identity['boot_id'] == participant['boot_id'] and
             identity['role'] == ROLES[role], 'RPC_CLOSURE_RESPONSE_IDENTITY')
     raw = base64.b64decode(value['sealed'], validate=True)
+    await_observation(sealed_proof(raw)['observed_at'], budget, monotonic_end)
+    await_observation(value['current']['observed_at'], budget, monotonic_end)
     validate(plan, role, binding, raw, value['current'], budget)
-    require(started <= value['current']['observed_at'] <= time.time() and time.time()-started <= 5,
+    require(started-MAX_CLOCK_SKEW <= value['current']['observed_at'] <= time.time() and
+            time.time() >= started and time.monotonic() <= monotonic_end,
             'RPC_CLOSURE_FRESH_READBACK')
     return raw, value['current']
 

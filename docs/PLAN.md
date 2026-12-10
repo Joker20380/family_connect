@@ -21,6 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December21:29UTC — bounded independent-host observation clocks are corrected and209
+checks pass. Actual separate-kernel restricted closure RPC now passes preflight and fence/
+prepare; finish native retirement/reboot and then full canonical capture/admission/API/scheduler.
+No synthetic CLOSED proof, historic UNKNOWN replay or production CLOSE is authorized by this
+component result. Preserve22:50 bounded renewal observation and the existing OWNER route.
+
 10December21:23UTC — correct reproduced CI temporary-directory leakage without relaxing
 ownership or native single-thread requirements (60 targeted/34 context checks pass).
 Full root selection/new-candidate CI remain gates. Continue canonical separate-kernel

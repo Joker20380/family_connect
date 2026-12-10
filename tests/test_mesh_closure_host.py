@@ -209,6 +209,32 @@ def test_remote_preflight_executes_typed_local_reader_without_foreign_fs(local, 
     assert not local.effects and not transport.delivered
 
 
+@pytest.mark.parametrize('offset', [-.05, .05])
+def test_remote_preflight_accepts_bounded_independent_clock_offset(local, transport, monkeypatch, offset):
+    original = transport.peer.call
+    def shifted(peer, *arguments):
+        answer = original(peer, *arguments)
+        answer['body']['result']['observed_at'] += offset
+        return answer
+    monkeypatch.setattr(transport.peer, 'call', shifted)
+    answer = remote.preflight(local.plan, transport.item, closure.Budget(local.plan['expires_at']))
+    assert answer['observed_at'] <= time.time()
+    assert not local.effects and not transport.delivered
+
+
+@pytest.mark.parametrize('offset', [-6, 6])
+def test_remote_preflight_rejects_stale_or_excessive_clock_offset(local, transport, monkeypatch, offset):
+    original = transport.peer.call
+    def shifted(peer, *arguments):
+        answer = original(peer, *arguments)
+        answer['body']['result']['observed_at'] += offset
+        return answer
+    monkeypatch.setattr(transport.peer, 'call', shifted)
+    with pytest.raises(ValueError, match='STALE|CLOCK_SKEW'):
+        remote.preflight(local.plan, transport.item, closure.Budget(local.plan['expires_at']))
+    assert not local.effects and not transport.delivered
+
+
 def test_lost_response_recovery_reads_signed_original_never_sends_business_again(local, transport):
     prefix = local.root/'controller-step'
     budget = closure.Budget(local.plan['expires_at'])
@@ -220,6 +246,23 @@ def test_lost_response_recovery_reads_signed_original_never_sends_business_again
     assert len(transport.delivered) == 1 and transport.calls[0][0] == 'result'
     assert remote.execute(local.plan, transport.item, prefix, budget) == answer
     assert len(transport.delivered) == len(transport.calls) == 1
+
+
+def test_executed_signed_result_with_small_future_clock_keeps_exact_receipt(local, transport, monkeypatch):
+    original = host.execute
+    def shifted(*arguments):
+        value = original(*arguments)
+        value['observed_at'] += .05
+        return value
+    monkeypatch.setattr(host, 'execute', shifted)
+    prefix = local.root/'controller-step'
+    budget = closure.Budget(local.plan['expires_at'])
+    result = remote.execute(local.plan, transport.item, prefix, budget)
+    saved = remote.journal_document(Path(str(prefix)+'-rpc-response.json'))
+    assert saved == next(iter(transport.results.values()))
+    assert saved['body']['result']['observed_at'] <= time.time()
+    assert remote.execute(local.plan, transport.item, prefix, budget) == result
+    assert len(transport.delivered) == 1 and local.effects == ['prepare']
 
 
 def test_unsent_or_unresolved_request_is_never_reissued(local, transport):
