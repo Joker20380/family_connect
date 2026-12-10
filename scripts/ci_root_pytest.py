@@ -15,8 +15,19 @@ import tempfile
 import venv
 
 ROOT = Path(__file__).resolve().parents[1]
+TEMPORARY_BASE = Path('/var/lib')
 sys.path.insert(0, str(ROOT))
 from scripts.ci_pytest_context import ROOT_CLASS, ROOT_FILES
+
+
+def temporary_base():
+    path = TEMPORARY_BASE
+    if path != path.resolve() or any(not parent.is_dir() or parent.stat().st_uid != 0 or
+            parent.stat().st_mode & 0o022 for parent in (path, *path.parents)):
+        raise ValueError('ROOT_FIXTURE_TEMPORARY_BASE_NOT_TRUSTED')
+    if os.statvfs(path).f_flag & os.ST_NOEXEC:
+        raise ValueError('ROOT_FIXTURE_TEMPORARY_BASE_NOEXEC')
+    return str(path)
 
 
 def trusted_file(path):
@@ -103,11 +114,11 @@ def main():
     if not trusted_file(sys.executable) or not trusted_file(__file__):
         if args.staged:
             raise ValueError('ROOT_FIXTURE_INSTALLATION_NOT_TRUSTED')
-        with tempfile.TemporaryDirectory(prefix='fc-root-runtime-', dir='/run') as temporary:
+        with tempfile.TemporaryDirectory(prefix='fc-root-runtime-', dir=temporary_base()) as temporary:
             Path(temporary).chmod(0o755)
             raise SystemExit(staged(args.collection, Path(temporary)))
     previous_environment, previous_temporary = os.environ.get('TMPDIR'), tempfile.tempdir
-    with tempfile.TemporaryDirectory(prefix='fc-root-fixtures-', dir='/run') as temporary:
+    with tempfile.TemporaryDirectory(prefix='fc-root-fixtures-', dir=temporary_base()) as temporary:
         Path(temporary).chmod(0o711)
         try:
             os.environ['TMPDIR'] = temporary

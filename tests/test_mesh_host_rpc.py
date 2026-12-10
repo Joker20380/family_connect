@@ -18,6 +18,18 @@ from control import mesh_host_rpc as rpc
 pytestmark = pytest.mark.skipif(os.geteuid() != 0, reason='physical receiver root-owned local qualification')
 
 
+@pytest.mark.parametrize('role', ['RU', 'NL1', 'NL2', 'chat', 'cohort'])
+def test_closure_proof_names_are_valid_restricted_observations(host, role):
+    from scripts import mesh_closure_host as closure_host
+    current, controller, root = host
+    config = dict(current.config)
+    profile = dict(config['authorization'], terminal_results=['LIVE_CLOSURE_OBSERVED'])
+    config['observations'] = {closure_host.proof_name(role): profile}
+    accepted = rpc.Host(config, rpc.digest(rpc.canonical(config)))
+    assert set(accepted.observations) == {closure_host.proof_name(role)}
+    assert len({closure_host.proof_name(item) for item in closure_host.closure.REQUIRED}) == 5
+
+
 def handler_interpreter(candidates):
     for candidate in candidates:
         path = Path(candidate).resolve()

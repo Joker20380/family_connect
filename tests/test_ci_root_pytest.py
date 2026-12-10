@@ -5,12 +5,34 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 
 import pytest
 
 from scripts import ci_root_pytest as root
 
 pytestmark = pytest.mark.skipif(os.geteuid() != 0, reason='actual isolated root fixture installation')
+
+
+def test_root_temporary_base_requires_executable_mount(monkeypatch):
+    assert root.temporary_base() == '/var/lib'
+    monkeypatch.setattr(root.os, 'statvfs', lambda path: SimpleNamespace(f_flag=os.ST_NOEXEC))
+    with pytest.raises(ValueError, match='TEMPORARY_BASE_NOEXEC'):
+        root.temporary_base()
+
+
+@pytest.mark.parametrize('bad', ['symlink', 'writable', 'foreign'])
+def test_root_temporary_base_rejects_untrusted_paths(tmp_path, monkeypatch, bad):
+    path = tmp_path/'base'
+    if bad == 'symlink':
+        path.symlink_to('/var/lib', target_is_directory=True)
+    else:
+        path.mkdir(mode=0o755)
+        if bad == 'writable': path.chmod(0o777)
+        else: os.chown(path, 65534, 65534)
+    monkeypatch.setattr(root, 'TEMPORARY_BASE', path)
+    with pytest.raises(ValueError, match='TEMPORARY_BASE_NOT_TRUSTED'):
+        root.temporary_base()
 
 
 def test_source_installation_preserves_bits_and_does_not_change_runner_checkout(tmp_path):

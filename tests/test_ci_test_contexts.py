@@ -192,7 +192,7 @@ def test_root_entrypoint_is_scoped_and_does_not_use_shared_tmp(monkeypatch, tmp_
     calls = []
     @contextmanager
     def temporary(**options):
-        assert options == dict(prefix='fc-root-fixtures-', dir='/run')
+        assert options == dict(prefix='fc-root-fixtures-', dir='/var/lib')
         yield str(tmp_path)
     monkeypatch.setattr(root.os, 'geteuid', lambda: 0)
     monkeypatch.setattr(root, 'trusted_file', lambda path: True)

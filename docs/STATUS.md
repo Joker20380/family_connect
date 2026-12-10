@@ -1,5 +1,13 @@
 # Текущее состояние / Current state
 
+10December22:01UTC — two executable boundary defects are corrected: NL1/NL2 proof endpoint
+names now conform to the existing restricted RPC alphabet; root CI uses a verified executable,
+root-owned private base rather than assuming /run allows execution.177 targeted checks pass
+with an actual noexec /run. The previous CI50cf tests job failed before root collection with
+interpreter EACCES; it is not green. New physical proof composition is running, not accepted.
+No production changes; keep OWNER and the single22:50 bounded observer. NEXT stays complete
+physical closure/capture/admission and normal API/scheduler composition.
+
 10December21:47UTC — host RPC now exposes a read-only closure-proof endpoint only for
 locally pinned roles with an explicit attestation step. It requires the exact durable intent,
 completed result and unchanged sealed proof, then performs the existing fresh domain checks;

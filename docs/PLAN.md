@@ -21,6 +21,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December22:01UTC — restricted proof names and executable root CI storage are corrected;
+177 checks pass under an actual noexec /run. Finish current independent-kernel proof delivery,
+then complete six-proof canonical capture/admission/API/scheduler. Previous CI root collection
+failed with EACCES; final executable CI remains mandatory. No production CLOSE or OWNER removal.
+
 10December21:47UTC — local-role closure-proof RPC is implemented with completed-attestation
 and exact sealed-byte checks (222 regressions). NEXT: execute real physical domain-proof
 delivery and complete the six-proof canonical transfer/API/scheduler composition. This

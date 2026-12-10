@@ -1,5 +1,27 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Executable RPC names and CI mount boundary (22:01UTC)
+
+Actual physical proof preparation refuses `closure-proof-nl2` under the existing RPC name
+grammar. Fixed role mapping uses nl-one/nl-two; the grammar is not widened. A regression
+constructs the real Host for every ordinary proof role. The failed operation remains retained
+as `closure-kernel-h`; the next operation uses fresh state, not a replay.
+
+CI50cf phase0 run48651937191 tests job fails before root collection: its copied interpreter
+cannot execute beneath /run (EACCES). An isolated noexec /run reproduces that exact error
+despite root ownership and0755 mode. CI staging and native test directories now use private
+temporary directories in /var/lib, checking root-only ownership/write policy and ST_NOEXEC
+before use; no remount, chmod of shared paths or relaxation of runtime pins is performed.
+Actual interpreter copying/execution and RPC/domain checks pass177 tests100.91seconds with
+/run still mounted noexec. Local context tests pass35; the remaining dependency-specific
+context check passes separately in the prepared control/identity environment. The bare host
+Python lacks RNS, which is not a product failure. No unchanged workflow reruns are used.
+
+Evidence: `physical-successor-20261210/proof-names-noexec/{result-b,context}.log`,
+`ci-noexec-before.log`, private downloaded CI50cf full log. Full new-candidate CI is still
+required. b381398f is pushed and remote-verified. Production is unchanged; rollback is a
+source revert before deployment. NEXT remains physical canonical composition, not admission.
+
 ## Completed local attestation proof RPC (21:47UTC)
 
 The host-local closure runner now creates fixed read-only proof observation profiles for

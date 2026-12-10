@@ -2,15 +2,15 @@
 
 Last strict production observation: **10 December 2026,20:32:25UTC**.
 Latest real traffic sample: **20:36:10UTC**. Bounded NL service readback: **21:38:37/39UTC**.
-Development observation: **21:47UTC**.
+Development observation: **22:01UTC**.
 Historical evidence below retains its own timestamp; source changes are not deployments.
 
 ## Source, installation and applications
 
 - LinuxData worktree `dad9`; branch `feature/device-technical-metadata-20261115`.
   Latest remote-verified executable before this checkpoint:
-  `d91bae896dbbf1e070d19b09a25d2672ec8ef060` (qualified native physical closure fixture).
-  This checkpoint adds read-only host-local completed-attestation proof RPC.
+  `b381398f92ceace2a8924b4b15a12efba159389c` (host-local completed-attestation proof RPC).
+  This checkpoint fixes restricted NL proof names and executable root CI storage.
 - Source-only receiver gate: three independent kernels, actual native registration/paid
   enforcement/revocation, automatic clean-boot qualification, old-writer refusal and explicit
   SIGKILL/reboot recovery through restricted signed SSH pass. Kernel-n takes136.738s;
@@ -30,6 +30,11 @@ Historical evidence below retains its own timestamp; source changes are not depl
 - Source-only host proof delivery: fixed local roles, exact durable intent/result and sealed
   proof plus live domain readback;222 regressions pass45.32seconds. Its physical domain-
   proof/full-composition qualification is pending, not covered by the native-step fixture.
+- The first physical proof attempt refuses NL2's invalid digit-bearing observation name
+  before closure. Fixed explicit nl-one/nl-two names preserve the RPC allowlist grammar.
+  Root CI interpreter EACCES is reproduced with noexec /run; the new private /var/lib base
+  checks ownership and mount execution policy.177 regressions pass with /run still noexec.
+  Full exact-candidate CI and physical proof delivery remain pending, not deployment claims.
 - Installed renewal source on all participants remains
   `e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc`.
   Full installed application-version inventory is still pending. No production changes here.

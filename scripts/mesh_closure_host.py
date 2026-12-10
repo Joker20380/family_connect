@@ -68,6 +68,11 @@ def pin(path):
     return dict(path=str(Path(path).resolve()), sha256=rpc.digest(Path(path).read_bytes()))
 
 
+def proof_name(role):
+    require(role in closure.REQUIRED, 'CLOSURE_HOST_PROOF_ROLE')
+    return 'closure-proof-'+{'NL1': 'nl-one', 'NL2': 'nl-two'}.get(role, role.lower())
+
+
 def dependencies():
     root = Path(__file__).resolve().parents[1]
     return [pin(root/name) for name in SOURCES]
@@ -243,7 +248,7 @@ def authorize(path, expected, payload):
         if request['payload']['name'] == 'closure-step-check':
             checksum = request['payload']['value']
         else:
-            names = {'closure-proof-'+role.lower(): role for role in closure.REQUIRED
+            names = {proof_name(role): role for role in closure.REQUIRED
                      if ROLES[role] == config['participant'] and role in context['live']}
             require(request['payload']['name'] in names and request['payload']['value'] is None,
                     'CLOSURE_HOST_RPC_PROOF_SCOPE')
@@ -265,7 +270,7 @@ def bindings(path, expected):
     for role in closure.REQUIRED:
         if role in context['live'] and ROLES[role] == config['participant']:
             proof_context(config, plan, context, role)
-            observations['closure-proof-'+role.lower()] = profile('proof', results=('LIVE_CLOSURE_OBSERVED',), role=role)
+            observations[proof_name(role)] = profile('proof', results=('LIVE_CLOSURE_OBSERVED',), role=role)
     return dict(qualification=profile('qualify'), authorization=profile('authorize'),
                 observations=observations,
                 actions={'closure-step': profile('execute', True, ('CLOSURE_STEP_EXECUTED',))})
