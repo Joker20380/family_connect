@@ -1,5 +1,13 @@
 # Client installation
 
+**10 December — NL1 migration candidates, NOT published or installed.** Linux0.2.12
+and Windows0.2.17 reserve new package versions; platform CI/artifact verification is
+pending. Android127 retains its existing signed APK. Public catalogs/download links
+remain Android126/Linux0.2.11/Windows0.2.16. Do not install an NL1 candidate before the
+normal API and compatibility gate pass. Upgrade in place; never uninstall or erase
+identity, keys, activation, subscriptions, settings or chat history.
+[Current migration and artifact status](releases/2026-12-10-mesh-migration.md).
+
 **16 November — beta126 technical information is PUBLIC / optional catalog9.**
 The same accepted signed APK4f288cbb is available through invitations and Check for
 updates; full HTTPS/signature/Range and discovery checks pass. Compatible server,

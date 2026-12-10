@@ -30,7 +30,7 @@ def test_new_chat_runtime_closure_and_legacy_shape(tmp_path):
     assert (bundle / 'provisioning/support.py').is_file()
     assert (bundle / 'provisioning/support_client.py').is_file()
     assert (bundle / 'clients/desktop/support_daemon.py').is_file()
-    assert (bundle / 'VERSION').read_text().strip() == '0.2.11'
+    assert (bundle / 'VERSION').read_text().strip() == '0.2.12'
     assert 'LGPL-2.1' in (bundle / 'licenses/audio-runtime-notices.txt').read_text()
     assert (bundle / 'licenses/LXMF.txt').read_text().startswith('Reticulum License')
     for path in bundle.rglob('*.py'):
@@ -52,7 +52,7 @@ def test_new_chat_runtime_closure_and_legacy_shape(tmp_path):
               'assert ExistingExitMailbox.ROUTES==("SYSTEM","EXISTING_EXIT");'
               'assert DirectBridge.ROUTE=="DIRECT";'
               'assert Path(sys.modules[DirectBridge.__module__].__file__).is_relative_to(sys.argv[1]);'
-              'assert support_daemon.version_info(sys.argv[1])==("0.2.11",2011);'
+              'assert support_daemon.version_info(sys.argv[1])==("0.2.12",2012);'
               'assert Path(support_daemon.__file__).is_relative_to(sys.argv[1]);'
               'assert Path(sys.modules[SupportClient.__module__].__file__).is_relative_to(sys.argv[1]);'
               'assert Path(sys.modules[ChatService.__module__].__file__).is_relative_to(sys.argv[1]);'

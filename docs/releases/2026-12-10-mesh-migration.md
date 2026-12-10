@@ -96,6 +96,51 @@ and fail-closed new-client placement mandatory. This report does not silently wa
 
 ## Operational boundary
 
+## Versioned desktop preparation
+
+Reserve Linux0.2.12 and Windows0.2.17 for the existing NL1-origin sources, without changing
+package identity or storage locations. Linux support metadata advances to2012; the legacy
+archive still contains exactly six files. Public0.2.11/0.2.16 bytes and signed catalogs remain
+unchanged. Native Windows/Linux CI must supply accepted artifacts before any distribution.
+No new download/hash is advertised before the artifact exists and is checked. RU/EN guides
+explicitly distinguish this source preparation from an installed or public release.
+
+The desktop VERSION file does not configure Android. CI scope now selects both desktop
+jobs, not Android, for a desktop-only version change; shared carrier changes still select
+all three. This avoids rebuilding the preserved signed127 without technical need.
+In-place upgrades must preserve identity, keys, activation, settings, subscriptions and
+history. No phone is attached; no physical preservation acceptance is claimed.
+
+Selected version/package/scope checks:28 PASS using locked test dependencies plus system GI.
+The initial test-venv run lacked GI; no application renderer or installed environment was changed.
+
+## Production interruption and readback, 11:29–11:41 UTC
+
+The automatic operation `scheduled-1796902179-06cb70f22c0cea4b` acquires all participants,
+quiesces RU/NL1, then loses the NL2 quiesce response. The transaction records
+`REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED`, `commit_decided=false`, ABORTED.
+Systemd proves NL2 actually stopped at11:32:16UTC, but this does not authorize replaying its RPC.
+The existing controller independently recovers and resumes NL1 at11:32:39 and NL2 at11:32:44.
+The user reports VPN failure and then restoration. Underlying transport failure remains unproven.
+
+Read-only verification at11:41UTC checks all three terminal ledgers/manifests: CLEANED, no
+remaining owners. Current material still matches the previous committed archive and pinned
+trust anchor; CRL/floor27546, leaf/CRL expiry12:59:54UTC, both signed directories PASS.
+Strict COMMITTED-current acceptance correctly refuses the ABORTED latest operation. No manual
+renewal, replay, altered old receipt, forced gateway restart or OWNER shutdown follows this incident.
+Private evidence: `mesh-migration-20261210/incident-*` on LinuxData, never committed.
+
+Separately, RU Friends engines were started once at11:27UTC after a guarded prestate/backup:
+AWG had been failed and TCP8446 stopped, causing paid-watch startup's TCP query to fail.
+The unchanged paid preflight succeeds; engines/watch remain active through11:32, restart count
+17656 stable and transport-attempt applied. TCP443's separate canonical Docker gateway is untouched.
+Recovery intent/prestate are retained at `/var/lib/fc-ru-transport-recovery-20261210-1127` on RU;
+never restore old policy/database over later accepted changes. No enforcement bypass was introduced.
+
+Fresh isolated1130 on545983d7 reaches `RUNTIME_READINESS_VERIFIED`, including two real scheduled
+cycles, existing-identity HTTPS, API/signer restart and actual certificate reload. This proves
+the isolated runtime gate, not production network, physical client preservation or OWNER autonomy.
+
 ## TLS rotation in the full composition
 
 Fresh1122 passes the real transfer/fault boundaries, scheduled renewal, existing identity,

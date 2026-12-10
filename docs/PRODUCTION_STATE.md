@@ -1,12 +1,13 @@
 # Production state — observed, not inferred from source
 
-Last actual observation: **10 December 2026, 11:00 UTC**. This supersedes the
+Last actual observation: **10 December 2026, 11:41 UTC**. This supersedes the
 5 December continuity deadlines in historical reports, not their failure evidence.
 
 ## Source and versions
 
 - Working branch: `feature/device-technical-metadata-20261115` in the retained
-  LinuxData `dad9` worktree, not main. Recovered HEAD `da386d32369b003bafc5dbcd4f7662eb110ffa4c`;
+  LinuxData `dad9` worktree, not main. Current pushed source HEAD
+  `545983d74618777658652613c44ceb3cebcb7dcc`; recovered HEAD was `da386d32369b003bafc5dbcd4f7662eb110ffa4c`;
   remote at session entry `c30a6e1416ef9099154b2ca4f2345a1d7162eb1a`.
 - Neither SHA proves a production deployment. Installed native renewal source
   `e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc`
@@ -17,12 +18,14 @@ Last actual observation: **10 December 2026, 11:00 UTC**. This supersedes the
   `9f4a17f3a27b23eb8e004ef651b3557dc0c8666e62dc7db61e7ded692e90fecc`.
   No phone is attached; no uninstall, data reset, rebuild or signing is performed.
   Desktop NL1 candidates remain distinct from immutable public versions.
+- New source candidate versions: Linux0.2.12 and Windows0.2.17. Native CI/build and
+  artifact checks are pending; no installation, signing or catalog change is implied.
 
 ## Roles and continuity
 
 | Participant | Actual role / observed state |
 | --- | --- |
-| OWNER | Required management forwarding; user unit active, zero restarts in current invocation. Login launcher matches the retained 8 December source. Laptop/network/login/SSH-agent dependence remains. |
+| OWNER | Required management forwarding; user unit active, restart count1, current invocation since11:00:19UTC. Login launcher matches the retained8 December source. Laptop/network/login/SSH-agent dependence remains. |
 | RU | Canonical coordinator/signer and old-origin normal API. No production CLOSE or authority transfer has occurred. |
 | NL1 | MESH gateway/participant and prospective control target; no listener on normal API8443, no production authority admission. |
 | NL2 | MESH gateway/participant, not an authority writer. |
@@ -32,20 +35,26 @@ Last actual observation: **10 December 2026, 11:00 UTC**. This supersedes the
   and forwarding1s before expiry. No automatic route extension exists.
 - The8 December `VPN_SERVER_RECOVERY_AND_SCHEDULED_RUNS_ACCEPTED` is a historical
   server recovery, not client traffic or laptop-independent acceptance.
-- Fresh strict cross-node verification at10:53UTC: operation
+- Last successful strict cross-node verification before the incident: operation
   `scheduled-1796893155-640d3ea52046a52c`, COMMITTED, all three archives CLEANED,
   no operation owners, verified equal CRL/floor27546 and valid directories.
   Leaf/CRL expiry10December12:59:54UTC; authority expiry16January2027 22:36:48UTC.
-  Subsequent strict sampling during a writer invocation correctly refuses; no renewal is replayed.
+  At11:29UTC the next real scheduled operation `scheduled-1796902179-06cb70f22c0cea4b`
+  aborts before preparation with `REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED`, not COMMITTED.
+  Independent11:41UTC readback verifies all three abort archives CLEANED/no owners,
+  unchanged previous credentials against the pinned authority and both current directories.
+  NL1 stops11:31:06/resumes11:32:39UTC; NL2 stops11:32:16/resumes11:32:44UTC.
+  User reports interruption followed by recovery. No UNKNOWN replay or manual renewal is dispatched.
+  The remote response-loss cause and next natural renewal remain under investigation.
 - Renewal/directory timers remain enabled and use OWNER sockets. An exited successful
   timer invocation is not by itself proof of a real renewal.
 - RU API public server-load HTTPS returns advancing NL data. Panel and authenticated
   native client traffic are not yet requalified in this session.
-- RU paid-watch repeatedly restarts (fresh count17602); stderr is configured null.
-  Root cause remains under investigation; deny enforcement has not been disabled.
-  Both NL paid-watch units are active without restarts. RU's named old AWG unit is failed
-  since22November and old TCP unit inactive since5December; actual transport-role mapping
-  and client traffic must be checked before interpreting these historical units.
+- RU paid-watch startup could not complete its native TCP query while its Friends engines
+  were stopped/failed. A single scoped start at11:27UTC restores Friends AWG and TCP8446
+  through unchanged paid preflight. At11:32UTC all three are active, native TCP query succeeds,
+  transport-attempt is fresh/applied and restart count17656 is stable. Deny enforcement stays on.
+  Canonical TCP443 is a separate Docker gateway and was not restarted. This is not traffic acceptance.
 - Available space: OWNER LinuxData64GiB/system35GiB, RU5.2GiB, NL1≈34GiB,
   NL2≈35GiB; inodes are not exhausted.
 
@@ -60,8 +69,10 @@ No current HTTPS8443 peer certificate can be claimed when no listener exists.
 
 ## Remaining gate and next action
 
-**One next action:** finish the fresh complete isolated transfer on corrected source,
-including actual due renewal, existing-identity API use and restart/replacement checks.
+**One next action:** reconcile the failed real scheduled renewal and observe the next natural
+cycle without replaying UNKNOWN; preserve current service before continuing production migration.
+Fresh isolated1130 reaches `RUNTIME_READINESS_VERIFIED` after actual scheduled cycles,
+existing-identity HTTPS, API/signer restart and certificate reload; it is not production acceptance.
 Preserve1832's claim/permit/publications and UNKNOWN; never replay it or reopen its old writer.
 Production transfer remains blocked on that composition, client compatibility, actual
 NL1 HTTPS/reload, fresh production capture/admission and OWNER-free natural renewal.

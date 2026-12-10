@@ -21,6 +21,15 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December11:41UTC — incident recovery takes precedence within the SAME selected migration:
+reconcile the ABORTED natural renewal, preserve unchanged valid materials and observe the next
+scheduled cycle. User traffic recovered, but expiry remains12:59:54UTC until a true commit.
+Do not replay UNKNOWN, remove OWNER or cut over authority on isolated1130 readiness alone.
+
+10December11:31UTC — while the corrected full composition runs, qualify new desktop versions
+Linux0.2.12/Windows0.2.17 on native CI and retain Android127 unchanged. Do not publish or install
+before NL1 API/client compatibility. Observe the bounded RU transport recovery independently.
+
 10December11:29UTC — finish the full operation with initial-vs-renewable TLS classification.
 1122's actual reload succeeds but its immutable old plan refuses history; preserve that result.
 Continue server qualification only after the new complete composition and required CI pass.

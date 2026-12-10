@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+10December11:41UTC — user reports VPN interruption then recovery. Actual scheduled
+`scheduled-1796902179-06cb70f22c0cea4b` aborts before preparation after an unknown NL2
+RPC outcome. Both gateways resume; independent readback verifies all abort archives CLEANED,
+no owners and previous valid credentials/floor27546 through12:59:54UTC. No replay/manual renewal.
+Current priority is stable production renewal, not cutover. Fresh isolated1130 completes
+runtime readiness including scheduled cycles/identity/restarts/TLS; production autonomy is NOT accepted.
+
+10December11:31UTC — source candidates reserve Linux0.2.12/Windows0.2.17 for NL1 origin;
+native CI/build/artifact gates remain pending. Public catalogs and Android127 signed bytes
+are unchanged. RU Friends AWG/TCP start once through their unchanged paid preflight and
+paid-watch; both active, native TCP query succeeds and transport-attempt is fresh applied.
+Observe stability before acceptance; no canonical policy/authority or user data is replaced.
+
 10December11:29UTC —1122 now passes API/signer restart and real TLS certificate reload.
 Final historical composer read exposes a fixture defect: renewable TLS bytes were pinned as
 immutable execution dependencies. Keep initial hashes in the manifest, classify only those

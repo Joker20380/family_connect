@@ -6,7 +6,7 @@ import subprocess
 
 
 COMMON = ('carrier/', 'clients/shared/', 'control/', 'device_identity/', 'provisioning/',
-          'messenger/', 'packaging/', 'scripts/ci_release_fixtures.py', 'VERSION')
+          'messenger/', 'packaging/', 'scripts/ci_release_fixtures.py')
 
 
 def platforms(paths):
@@ -14,9 +14,9 @@ def platforms(paths):
         'android': any(path.startswith(COMMON + ('clients/android/', 'pilot/android-', 'pilot/awg31/',
                                                 '.github/workflows/clients.yml', 'tests/test_android_public_release.py',
                                                 'tests/android-consolidated/', 'tests/fixtures/mobile_bootstrap/go_dispatch_test.c')) for path in paths),
-        'windows': any(path.startswith(COMMON + ('clients/windows/', 'clients/desktop/', 'pilot/windows-',
+        'windows': any(path.startswith(COMMON + ('VERSION', 'clients/windows/', 'clients/desktop/', 'pilot/windows-',
                                                 'scripts/package_desktop.py', 'scripts/ci_desktop_env.sh')) for path in paths),
-        'linux': any(path.startswith(COMMON + ('clients/linux/', 'clients/desktop/', 'scripts/package_linux.py',
+        'linux': any(path.startswith(COMMON + ('VERSION', 'clients/linux/', 'clients/desktop/', 'scripts/package_linux.py',
                                               'scripts/package_desktop.py', 'scripts/ci_desktop_env.sh')) for path in paths),
     }
 

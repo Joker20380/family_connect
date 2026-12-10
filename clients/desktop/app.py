@@ -1,5 +1,5 @@
 """Native Linux GTK 4 client. Keys and network operations stay in the backend."""
-APP_VERSION='0.2.11'
+APP_VERSION='0.2.12'
 TRANSPORTS=(('awg','AWG 3.1'),('tcp','TCP REALITY'))
 GATEWAY_TARGETS=('nl-amsterdam-1','ru','nl-amsterdam-2')
 EXPLICIT_GATEWAYS=('nl-amsterdam-1','nl-amsterdam-2')
@@ -1285,7 +1285,7 @@ class App:
     def refresh_support(self):
         if self.support_busy or self.friends_owner is None:return
         self.support_busy=True;self.paint()
-        future=self.load_pool.submit(self.friends_owner.refresh_support_id,'linux-'+APP_VERSION,2011)
+        future=self.load_pool.submit(self.friends_owner.refresh_support_id,'linux-'+APP_VERSION,2012)
         def complete():
             if self.closed:return GLib.SOURCE_REMOVE
             self.support_busy=False
