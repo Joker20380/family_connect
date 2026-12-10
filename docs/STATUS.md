@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+10December19:30UTC — PHYSICAL_RECEIVER_BOUNDARY_PASS on three KVM guests with distinct
+machines/kernels/disks (102.818s): real restricted signed admission RPC, exact native
+AWG/TCP registration/paid enforcement, duplicate registration without extra records, terminal
+revocation, all three host reboots and automatic hardened local boot qualification pass.
+Old native entrypoints still refuse with75 after reboot. This uses a bounded fixture issuer,
+NOT canonical full-state admission; chat delivery, full distributed capture/permit, controller
+loss and autonomous scheduler composition remain gates. No production writes/restarts.
+NEXT: compose canonical physical capture/admission and automatic RPC/scheduler recovery.
+58e3feb8 runtime is pushed/verified; its phase0/Linux run, Android passes. fdd26baf native CI passes.
+
 10December19:21UTC — actual three-kernel qualification exposes EFBIG in the RPC child:
 the2MiB file ceiling prevents sealed snapshots of the system Python executable. The ceiling
 now derives only from verified bounded pins; stdin/stdout/stderr remain independently bounded

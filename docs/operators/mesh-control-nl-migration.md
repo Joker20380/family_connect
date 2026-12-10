@@ -635,3 +635,19 @@ pre-activation prerequisite. No user interruption is being scheduled or imposed 
 
 This document does not supply an executable production cutover command before the fencing/client
 gates exist. The accepted renewal controller keeps its source, role, operation and state guards.
+## Physical receiver boundary qualification — 10December19:30UTC
+
+The bounded `scripts/test_mesh_successor_kernel.py` runner requires KVM and LinuxData,
+the existing private kernel/runner images, and exact-pinned RU/NL native source archives.
+Use a fresh private evidence directory and `--nl-archive` / `--ru-archive`; no production
+address, profile, grant or user database is an input. It creates three separate-kernel guests
+with private point-to-point links and stops them at the end. Failed directories are retained.
+The accepted kernel-k receipt and driver hashes are under private
+`physical-successor-20261210`; do not rerun it without changed inputs/regression need.
+
+This boundary proves native receiver business registration/paid enforcement/revocation,
+per-host boot qualification and old native refusal. It uses a bounded fixture admission
+issuer and cannot authorize production CLOSE. Canonical full-state capture/permit,
+automatic RPC/scheduler reboot, controller/response loss, normal API, mailbox and real
+OWNER-independent scheduled renewal remain mandatory. Never promote its receipt to a
+synthetic canonical CLOSED/admission proof. See the19:30 dated migration report for scope.

@@ -1,0 +1,214 @@
+"""Three private KVM kernels: host admission, real PID1 boot fences and restricted RPC.
+
+This boundary qualification does not replace canonical full-state transfer acceptance.
+"""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tarfile
+import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.test_mesh_host_rpc_kernel import Guest, command
+from scripts.mesh_whole_state import RECEIVERS
+from control.capture_mailbox import IMPORTS, NATIVE
+
+SOURCE = Path(__file__).resolve().parents[1]
+FILES = ('control/capture_gate.py', 'control/capture_receiver.py', 'control/capture_mailbox.py',
+    'control/mesh_host_rpc.py', 'scripts/mesh_http_retirement.py', 'scripts/mesh_whole_state.py',
+    'scripts/mesh_state_projection.py', 'scripts/mesh_successor_receiver.py', 'scripts/mesh_successor_host.py',
+    'scripts/mesh_host_rpc.py', 'scripts/mesh_rpc_outbound.py', 'scripts/mesh_runtime_history.py',
+    'tests/fixtures/mesh_host_rpc/successor_agent.py')
+ROLES = ('RU', 'NL2', 'NL1')
+ENGINES = dict(awg='906d6795af1dd4adee7b11bf1e7fa133d4795c8a8d6e2099b34a026f810a3278',
+    **{'amneziawg-go': 'e7f00e47d6df853ade5dcd2fe79240f01ff897d75088c768316a444c27c87e0f'},
+    xray='4f7a4436f86798bbb5c875014e352021a1673710a45e170ccc507c5f59341940')
+
+
+def extract(archive, member, output, checksum):
+    with tarfile.open(archive, 'r:*') as source:
+        entry = source.getmember(member)
+        assert entry.isfile() and entry.size < 64*1024**2
+        raw = source.extractfile(entry).read()
+    assert hashlib.sha256(raw).hexdigest() == checksum, 'NATIVE_INPUT_HASH'
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_bytes(raw)
+    output.chmod(0o600)
+
+
+def prepare(root):
+    tree = root/'rootfs'
+    tree.mkdir()
+    command(['tar', '-xf', str(root/'rootfs.tar'), '-C', str(tree)], timeout=120)
+    (tree/'.dockerenv').unlink(missing_ok=True)
+    (tree/'var/lib/dbus/machine-id').unlink(missing_ok=True)
+    (tree/'etc/fstab').write_text('/dev/vda / ext4 defaults 0 1\n')
+    for name in FILES:
+        target = tree/'opt/fc-rpc-source'/name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(SOURCE/name, target)
+        target.chmod(0o600)
+    shutil.copytree(root/'native', tree/'opt/fc-native-input')
+    for name in ENGINES:
+        (tree/'opt/fc-native-input'/name).chmod(0o700)
+    mailbox = tree/'opt/apps/family_connect/mailbox-pilot/app'
+    for name, checksum in IMPORTS:
+        destination = mailbox/name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(root/'native'/Path(name).name, destination)
+    unit = tree/'etc/systemd/system/fc-kernel-fixture.service'
+    unit.write_text('[Unit]\nAfter=local-fs.target fc-mesh-physical-qualify.service\n[Service]\nType=simple\n'
+        'ExecStart=/usr/bin/python3 -I -B /opt/fc-rpc-source/tests/fixtures/mesh_host_rpc/successor_agent.py\n'
+        'Restart=on-failure\nRestartSec=1\nUMask=0077\nStandardOutput=journal+console\n'
+        'StandardError=journal+console\n[Install]\nWantedBy=multi-user.target\n')
+    wants = tree/'etc/systemd/system/multi-user.target.wants'
+    wants.mkdir(exist_ok=True)
+    (wants/unit.name).symlink_to('../'+unit.name)
+    for role in ROLES:
+        (tree/'etc/fc-fixture-role').write_text(role+'\n')
+        (tree/'etc/hostname').write_text('fc-physical-'+role.lower()+'\n')
+        with (root/(role+'.img')).open('wb') as output:
+            output.truncate(2*1024**3)
+        command(['mkfs.ext4', '-q', '-F', '-d', str(tree), str(root/(role+'.img'))], timeout=120)
+    return next((tree/'boot').glob('vmlinuz-*')), next((tree/'boot').glob('initrd.img-*'))
+
+
+def inside(root):
+    guests = {}
+    result = dict(result='FAIL', production_writes=0, shared_kernel=False, shared_filesystem=False,
+        canonical_transfer='NOT_RUN', business_rpc='NOT_RUN', authority_transfer_permitted=False,
+        admission_scope='BOUNDED_FIXTURE_SIGNER_NOT_CANONICAL_ADMISSION')
+    started = time.monotonic()
+    result['sources'] = {name: hashlib.sha256((SOURCE/name).read_bytes()).hexdigest() for name in FILES}
+    try:
+        kernel, initrd = prepare(root)
+        result['kernel_sha256'] = hashlib.sha256(kernel.read_bytes()).hexdigest()
+        networks = dict(RU=[('ru', 'listen=:23456', '52:54:00:87:00:02')],
+            NL2=[('nl2', 'listen=:23457', '52:54:00:87:00:06')],
+            NL1=[('ru', 'connect=127.0.0.1:23456', '52:54:00:87:00:01'),
+                 ('nl2', 'connect=127.0.0.1:23457', '52:54:00:87:00:05')])
+        initial = {}
+        for role in ROLES:
+            guests[role] = Guest(root, role, kernel, initrd, networks=networks[role])
+            initial[role] = guests[role].ready()
+        (root/'initial-network.json').write_text(json.dumps({role: {name: value[name] for name in ('network', 'routes')}
+            for role, value in initial.items()}, sort_keys=True)+'\n')
+        assert len({value['identity']['machine_id'] for value in initial.values()}) == 3
+        assert len({value['boot_id'] for value in initial.values()}) == 3
+        assert all(value['pid1'] == 'systemd' for value in initial.values())
+        result['initial_hosts'] = {role: {name: value[name] for name in ('boot_id', 'kernel', 'pid1')}
+            | dict(machine_id=value['identity']['machine_id']) for role, value in initial.items()}
+        issuer = dict(initial['NL1']['identity'], public=initial['NL1']['identity']['authority_public'])
+        hosts = {role: guest.request('setup', _timeout=90, controller=issuer)
+                 for role, guest in guests.items()}
+        result['hardened_pid1_initial_qualification'] = 'PASS'
+        controller = guests['NL1']
+        controller.request('connect', hosts=hosts)
+        active = controller.request('activate', _timeout=120)
+        assert all(value['result'] == 'ACTIVE' for value in active.values())
+        result['signed_restricted_admission_rpc'] = 'PASS'
+        original = controller.request('readback')
+        for guest in guests.values():
+            guest.request('native-setup', _timeout=90)
+        controller.request('business', _timeout=120)
+        controller.request('business', _timeout=120)
+        for guest in guests.values():
+            native = guest.request('native-state')
+            assert native['peer_count'] == native['paid_records'] == native['engine_peers'] == 1
+        result['business_rpc'] = 'REAL_NATIVE_REGISTRATION_PAID_ENFORCEMENT_IDEMPOTENT'
+        for role in ROLES:
+            assert guests[role].request('inspect')['old_writer_refused']
+        for role in ('NL2', 'NL1', 'RU'):
+            guest = guests[role]
+            guest.request('flush')
+            after = guest.reset()
+            assert after['identity'] == initial[role]['identity'] and after['boot_id'] != initial[role]['boot_id']
+            readback = guest.request('inspect')
+            assert readback['observation']['boot_qualified'] and readback['observation']['result'] == 'ACTIVE'
+            assert readback['observation']['certificate'] == original[role]['certificate']
+            assert 'Result=success' in readback['unit'] and readback['old_writer_refused']
+            controller.request('rpc-qualify', _timeout=120)
+            current = controller.request('readback')
+            assert all(current[name]['certificate'] == original[name]['certificate'] for name in ROLES)
+            controller.request('business', _timeout=120)
+            assert guest.request('native-state')['peer_count'] == 1
+            result[role+'_kernel_reboot'] = 'PASS'
+        controller.request('business', _timeout=120, revoke=True)
+        for guest in guests.values():
+            native = guest.request('native-state')
+            assert native['engine_peers'] == 0 and native['peer_count'] == 1
+            assert native['transport_states'] == {'1'*32: 'revoked'}
+        result['native_revocation'] = 'PASS'
+        result.update(result='PHYSICAL_RECEIVER_BOUNDARY_PASS', elapsed_seconds=round(time.monotonic()-started, 3))
+    finally:
+        for guest in reversed(list(guests.values())):
+            try:
+                network = guest.request('network', _timeout=3)
+                (root/(guest.role+'-network.json')).write_text(json.dumps(network, sort_keys=True)+'\n')
+                guest.request('flush', _timeout=3)
+            except (OSError, ValueError, AssertionError):
+                guest.disconnect()
+            guest.stop()
+        result['guests_stopped'] = True
+        report = root/'result.json'
+        report.write_text(json.dumps(result, sort_keys=True, indent=2)+'\n')
+        os.chown(report, root.stat().st_uid, root.stat().st_gid)
+        print(json.dumps(result, sort_keys=True), flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--evidence', required=True, type=Path)
+    parser.add_argument('--nl-archive', type=Path)
+    parser.add_argument('--ru-archive', type=Path)
+    parser.add_argument('--inside', action='store_true')
+    arguments = parser.parse_args()
+    os.umask(0o077)
+    root = arguments.evidence.resolve()
+    if arguments.inside:
+        inside(root)
+        return
+    assert Path('/dev/kvm').exists() and os.path.ismount('/mnt/data')
+    assert root.is_relative_to(Path('/mnt/data/family-connect-work')) and shutil.disk_usage(root.parent).free > 12*1024**3
+    assert arguments.nl_archive and arguments.ru_archive
+    root.mkdir(mode=0o700, exist_ok=False)
+    for role, hashes in RECEIVERS.items():
+        archive = arguments.ru_archive if role == 'RU' else arguments.nl_archive
+        for filename, suffix, checksum in zip(('awg-gateway.py', 'paid-transport.pyz'), ('.py', '.pyz'), hashes):
+            extract(archive, 'opt/apps/family_connect/friends-awg/'+filename, root/'native'/(role+suffix), checksum)
+    extract(arguments.nl_archive, 'opt/apps/family_connect/mailbox-pilot/accept_membership.py', root/'native/chat.py', NATIVE)
+    for name, checksum in IMPORTS:
+        extract(arguments.nl_archive, 'opt/apps/family_connect/mailbox-pilot/app/'+name, root/'native'/Path(name).name, checksum)
+    for name, checksum in ENGINES.items():
+        directory = 'friends-tcp' if name == 'xray' else 'friends-awg'
+        extract(arguments.nl_archive, 'opt/apps/family_connect/'+directory+'/'+name, root/'native'/name, checksum)
+    name = 'fc-successor-kernel-'+os.urandom(5).hex()
+    export = name+'-export'
+    created = False
+    try:
+        command(['docker', 'create', '--name', export, 'fc-host-rpc-kernel-base:20261210'])
+        created = True
+        command(['docker', 'export', '-o', str(root/'rootfs.tar'), export], timeout=120)
+        command(['docker', 'rm', export])
+        created = False
+        with (root/'run.log').open('wb') as output:
+            process = subprocess.run(['docker', 'run', '--name', name, '--rm', '--network', 'none',
+                '--device', '/dev/kvm', '--cpus=1.5', '--memory=2400m', '--pids-limit=160', '--user', '0:0',
+                '--entrypoint', 'python3', '-e', 'PYTHONDONTWRITEBYTECODE=1', '-v', str(SOURCE)+':/src:ro',
+                '-v', str(root)+':/work', 'family-connect-qemu-check:local', '/src/scripts/test_mesh_successor_kernel.py',
+                '--inside', '--evidence', '/work'], stdout=output, stderr=subprocess.STDOUT, timeout=600)
+        assert process.returncode == 0, 'PHYSICAL_RECEIVER_FAILED:inspect private run.log'
+        print((root/'result.json').read_text())
+    finally:
+        if created:
+            command(['docker', 'rm', '-f', export])
+        subprocess.run(['docker', 'rm', '-f', name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20)
+
+
+if __name__ == '__main__':
+    main()

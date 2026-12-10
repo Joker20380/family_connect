@@ -21,6 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December19:30UTC — the physical receiver boundary passes real native business RPC,
+idempotent registration, paid revocation and three separate-kernel reboots in102.818s.
+Do not repeat unchanged boundary evidence. NEXT: compose canonical distributed closure,
+capture/permit and recovery with automatic RPC/scheduler boot handling. Fixture-signed
+admission is not a canonical transfer gate. Production CLOSE and OWNER removal remain gated.
+
 10December19:21UTC — fix the actual RPC/native snapshot limit incompatibility, without
 increasing response budgets or weakening pins (57 RPC/76 successor checks pass). Continue
 three independent-kernel qualification: resolve isolated network reachability, exercise native

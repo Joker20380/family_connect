@@ -25,7 +25,7 @@ def command(arguments, timeout=60):
 
 
 class Guest:
-    def __init__(self, root, role, kernel, initrd):
+    def __init__(self, root, role, kernel, initrd, *, networks=None):
         self.root, self.role = root, role
         self.channel = None
         self.stream = None
@@ -34,13 +34,18 @@ class Guest:
         self.log = (root/(role+'.boot.log')).open('wb')
         network = 'listen=:23456' if role == 'RU' else 'connect=127.0.0.1:23456'
         mac = '52:54:00:87:00:02' if role == 'RU' else '52:54:00:87:00:01'
+        links = networks or [('link', network, mac)]
+        network_arguments = [argument for name, connection, address in links for argument in
+            ('-netdev', 'socket,id='+name+','+connection, '-device', 'virtio-net-pci,netdev='+name+',mac='+address)]
+        captures = [] if networks is None else [argument for name, connection, address in links for argument in
+            ('-object', 'filter-dump,id=capture-'+name+',netdev='+name+',file='+str(root/(role+'-'+name+'.pcap')))]
         self.process = subprocess.Popen(['qemu-system-x86_64', '-accel', 'kvm', '-cpu', 'host',
             '-m', '512', '-smp', '1', '-display', 'none', '-serial', 'stdio', '-monitor', 'none',
             '-kernel', str(kernel), '-initrd', str(initrd), '-append',
             'root=/dev/vda rw console=ttyS0 net.ifnames=0 systemd.mask=systemd-resolved.service '
             'systemd.mask=serial-getty@ttyS0.service',
             '-drive', 'file='+str(root/(role+'.img'))+',format=raw,if=virtio,cache=none',
-            '-netdev', 'socket,id=link,'+network, '-device', 'virtio-net-pci,netdev=link,mac='+mac,
+            *network_arguments, *captures,
             '-device', 'virtio-serial', '-chardev', 'socket,id=admin,path='+str(self.socket)+',server=on,wait=off',
             '-device', 'virtserialport,chardev=admin,name=fc.fixture',
             '-qmp', 'unix:'+str(self.qmp)+',server=on,wait=off'], stdout=self.log, stderr=subprocess.STDOUT)

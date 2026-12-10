@@ -1,5 +1,42 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Independent-kernel receiver boundary (19:30UTC)
+
+`scripts/test_mesh_successor_kernel.py` executes the actual host-local receiver and forced
+SSH/RPC handlers on three KVM guests with distinct machine IDs, boot IDs and independent
+ext4 disks. No shared guest filesystem or production network exists; resource/deadline limits
+are enforced. Private `physical-successor-20261210/kernel-k/result.json` reports
+**PHYSICAL_RECEIVER_BOUNDARY_PASS**,102.818s, all guests stopped, zero production writes.
+
+- Actual generated PID1 units with empty capability sets qualify all local receiver inputs.
+- NL1's test issuer and every receipt signer use distinct keys; signer private material is
+  never distributed. Current-boot signed activation and independent observations use real SSH.
+- Exact pinned RU/NL AWG and paid archives execute actual registration against real AWG/Xray
+  processes. Repeated successful registration keeps one identity row/paid record/engine peer.
+- Independent NL2, NL1 and RU kernel resets preserve certificates, requalify local runtime
+  automatically and retain fences. Actual old native wrappers return75 after every reboot.
+  The fixture controller explicitly requalifies each RPC journal; automatic production RPC
+  and scheduler restart is still a separate gate.
+- Fresh paid decisions restore applicable access after each reboot. A terminal revocation
+  removes actual engine access while retaining the identity/registry record on all three hosts.
+
+Limits: the admission signer is a bounded **fixture issuer**, not the canonical full-state
+claim/permit issuer. The result explicitly says canonical_transfer=NOT_RUN and does not permit
+authority transfer. No full mailbox/business chat, normal API, controller-loss composition,
+scheduled renewal or seven-day production acceptance is inferred from this result.
+
+Retained failed attempts identify and correct the2MiB RPC snapshot defect (runtime58e3feb8),
+fixture key separation, virtual socket listener startup ordering (PCAP proves an undelivered
+ARP path), production120s paid-envelope validation and extra AWG interface enumeration after
+reboot. No historical UNKNOWN is erased or replayed. Failed disks and build templates are
+archived only after checksum/content comparison; raw private logs/keys never enter Git.
+
+The latest executable58e3feb8 is pushed and remote-verified. Android48627039345 succeeds;
+phase048627039226 and Linux48627039885 remain running. Native support48623038161 succeeds
+forfdd26baf. These results are SHA-specific, not automatic acceptance of a later runtime.
+NEXT: canonical distributed closure/capture/admission and autonomous RPC/scheduler recovery.
+No production changes, downtime tests, RU-client diagnosis, app release or OWNER removal.
+
 ## Actual physical RPC file-limit incompatibility (19:21UTC)
 
 Private three-kernel `physical-successor-20261210/kernel-d` reproduces EFBIG in

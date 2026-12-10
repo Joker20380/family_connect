@@ -5,6 +5,12 @@ Historical checkpoints remain in the dated reports; they are not current product
 
 ## Source and installed state
 
+- Source-only19:30 qualification: three independent KVM guests pass restricted signed
+  receiver admission, actual pinned AWG/TCP business registration/paid enforcement, duplicate
+  registration without duplicate rows, terminal revocation, and RU/NL1/NL2 kernel reboots.
+  The generated empty-capability PID1 units automatically requalify local successor state;
+  a fixture controller explicitly requalifies the RPC journal before further calls. This
+  is NOT automatic production scheduler/RPC recovery or canonical transfer acceptance.
 - Source-only19:21 update: physical testing exposes RPC RLIMIT_FSIZE blocking the sealed
   system-Python snapshot. This source checkpoint fixes that incompatibility while preserving
   bounded outputs, deadlines and no replay.57 RPC/76 successor checks pass; the actual generated
@@ -20,12 +26,13 @@ Historical checkpoints remain in the dated reports; they are not current product
   not installed; distributed issuance/RPC and physical reboot acceptance remain incomplete.
   Strict production observation and current authority below are unchanged.
 - Worktree: LinuxData `dad9`; branch `feature/device-technical-metadata-20261115`.
-- Last remote-verified runtime source: `469ae9acd74709e261a20c30c4a2d00deba73623`
-  (host-local receiver, distributed canonical issuer and bounded forward recovery).
-  The19:21 checkpoint also changes RPC execution limits and bounded output handling; it is
-  not installed. Its exact source/CI receipt is recorded in Git, not inferred from469ae9ac.
+- Last remote-verified runtime source: `58e3feb8881dd7304f591dbade99d45f7f487346`
+  (host-local receiver/issuer/forward recovery plus bounded native RPC execution fix).
+  This document's later commit adds the actual physical qualification fixture/evidence,
+  not a production installation. Runtime58e3feb8 phase0/Linux remain running; Android passes.
+  Native support CI48623038161 passes forfdd26baf, including the lifecycle race correction.
   Outbound history4af874f7 and native observation11e2b440 are also pushed and verified.
-  These adapters are source-qualified, not deployed or physically accepted as a composition.
+  The receiver boundary is physically qualified, not the complete authority composition.
   Source push is not a production deployment or release.
 - Installed renewal source verified on all participants:
   `e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc`.
@@ -105,6 +112,14 @@ this disk-certificate renewal does NOT prove its eventual served certificate or 
 The verified numeric-IP TLS adapter remains source-only; TLS verification is not disabled.
 
 ## Engineering gates and one next step
+
+19:30UTC: `physical-successor-20261210/kernel-k` passes in102.818s; source/driver hashes,
+raw receipts, images and logs stay private. Three independent kernels use no shared filesystem.
+Real native registration, engine readback, paid revocation and old native refusal survive
+reboot. The fixture uses a separate bounded receipt issuer, not a canonical capture/permit;
+full authority transfer, chat, controller-loss and autonomous scheduler remain unaccepted.
+The single next step is canonical physical capture/admission/recovery composition, including
+automatic RPC/scheduler requalification. Do not equate this boundary PASS with autonomy.
 
 19:00UTC source-only: native CI now triggers on lifecycle-test changes and selects the new
 deterministic refusal regression alongside settlement/v1 checks;17 fixture tests pass.
