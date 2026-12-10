@@ -1,5 +1,13 @@
 # Текущее состояние / Current state
 
+10December18:12UTC — executable e57d5318570ae55edac806ad9d4c5237195240b9 is pushed and
+remote-verified. Android wire passes; actual candidate phase0/Linux/native CI remain running.
+One bounded NL2 follow-up18:09:09UTC passes Family auth/4HTTPS/3DNS/expected egress after a
+pause, with unchanged accepted binary/identity and no gateway restart. The17:48 bootstrap
+failure and renewal interruption are retained; this does not prove continuous availability.
+OWNER remains required;20:00–21:00 observer is sleeping under its single-instance lock.
+Continue mutating physical receiver/admission/reboot integration, not production CLOSE.
+
 10December18:09UTC — actual host-local closure observers now feed signed RPC proof delivery,
 whole-state finalization and six-role live-fence readback. The remote path never enters another
 host's namespace or reads its PID/files; local producer validators and every existing proof

@@ -1,15 +1,16 @@
 # Production state — current verified facts
 
-Last strict observation: **10 December 2026, 17:47:25 UTC**; latest traffic sample17:48:52UTC.
+Last strict observation: **10 December 2026, 17:47:25 UTC**; latest traffic sample18:09:09UTC.
 Historical checkpoints remain in the dated reports; they are not current production acceptance.
 
 ## Source and installed state
 
 - Worktree: LinuxData `dad9`; branch `feature/device-technical-metadata-20261115`.
-- Last remote-verified source: `ba111c1b3f4dfa7fc9c9d1f65820e02c4337e89f` (CI regression).
+- Last remote-verified executable source: `e57d5318570ae55edac806ad9d4c5237195240b9`
+  (domain closure adapter); this document's later commit is documentation only.
   Outbound history4af874f7 and native observation11e2b440 are also pushed and verified.
-  The adjacent domain-observation adapter is source-qualified, not deployed; consult Git HEAD
-  for its containing commit. Source push is not a production deployment or release.
+  The domain-observation adapter is source-qualified, not deployed.
+  Source push is not a production deployment or release.
 - Installed renewal source verified on all participants:
   `e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc`.
   Full installed application-version inventory remains pending.
@@ -68,7 +69,10 @@ Do not scan broad production journals or restart working consumers during develo
   The local probe had0.3 CPU quota, unlike earlier accepted probes; root cause is not inferred.
 - Post-renewal original probe without CPU quota: NL1 full matrix PASS17:48:29UTC;
   NL2 reaches bootstrap Family authentication but rejects the protocol before dedicated
-  traffic17:48:52UTC. Current end-to-end status is **PARTIAL**, not both-NL PASS.
+  traffic17:48:52UTC. One bounded NL2 follow-up after a pause passes auth/4HTTPS/3DNS/expected
+  egress18:09:09UTC with the same accepted binary and identity. No gateway restart or
+  configuration change occurs. Both have a latest point-in-time PASS, but intermittent
+  failures remain unexplained and continuous availability remains **PARTIAL**.
 - Existing offline renewal quiesces consumers. Exact maximum simultaneous outage, persistent
   connections and uninterrupted API availability are not established. No continuous-traffic
   acceptance or zero-downtime claim is made. Failed samples are retained locally.
@@ -107,8 +111,9 @@ exclusive admission, activation and post-boot requalification still require phys
 06fb4cfc native qualification48602585266 and Android wire succeed; phase0 fails one stale
 inline-validator assertion and Linux is cancelled. Actual ordinary/failover logs confirm the
 same cause. The behavioral replacement passes16 targeted tests, retaining zero-skip refusal.
-The earlier native handoff cause remains unproven despite subsequent PASS.11e2b440 Android
-succeeds; its other workflows remain pending. New code requires its own complete CI.
+The earlier native handoff cause remains unproven despite subsequent PASS. At18:12UTC actual
+e57d5318 Android48612945319 succeeds; phase048612945407, Linux48612945318 and native
+48612945380 remain running. New code is not yet accepted by all mandatory CI.
 
 **One next step:** integrate mutating successor receiver/exclusive admission, activation and
 post-boot requalification over the distributed RPC, then run complete physical-host composition.

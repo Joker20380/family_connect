@@ -21,6 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December18:12UTC — e57d5318 source is pushed/verified; actual Android CI passes while
+phase0/Linux/native CI run. NL2's single18:09 follow-up passes without server changes;
+earlier intermittent failures and offline-renewal outage remain unresolved evidence.
+The selected NEXT is unchanged: mutating physical receiver/admission/reboot integration.
+The20:00–21:00 read-only observer is already armed; do not duplicate it or CLOSE production.
+
 10December18:09UTC — host-local domain closure/readback is connected to RPC proof delivery,
 capture finalization and all six admission fences;29 domain/71 admission checks pass. The
 normal closure validators are reused, not replaced with synthetic CLOSED. Full domain RPC on

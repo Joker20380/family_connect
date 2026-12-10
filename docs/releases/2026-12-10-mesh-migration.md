@@ -1,5 +1,23 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Point-in-time traffic and source handoff (18:12UTC)
+
+One finite serialized NL2 matrix, after a pause from the earlier failed setup, passes at
+18:09:09UTC: fresh authenticated HTTPS readiness/native import, bootstrap and dedicated Family
+authentication,4HTTPS,3DNS and expected egress. Accepted binary SHA256 remains
+`e113e7e9266419ab4a845a19a5538b4d59a6eed599ad68d071afe65f251afe05` and existing identity
+is unchanged. There is no CPU quota on this diagnostic, no production service/configuration
+change and no parallel same-identity probe. Private receipt `traffic-1809` and bounded wrapper
+`post-renewal-nl2-1809.json` remain alongside the17:48 failed sample. Do not infer the cause,
+continuous availability, physical-device acceptance or OWNER independence from this PASS.
+
+Executable e57d5318570ae55edac806ad9d4c5237195240b9 is pushed non-force and remote-verified.
+At18:12UTC Android48612945319 succeeds; phase048612945407, Linux48612945318 and native
+48612945380 run. Earlier ba111c1b Linux is cancelled after supersession, not PASS. The single
+20:00–21:00 credential observer is asleep; no future scheduled result is claimed. Test/probe
+containers are stopped; the existing unrelated control-plane containers are untouched.
+LinuxData has47GiB free. No production rollout or operational rollback is performed.
+
 ## Distributed closure proof delivery (18:09UTC)
 
 `mesh_closure_rpc.py` now invokes actual local `mesh_closure_proof.observe` or HTTP retirement
