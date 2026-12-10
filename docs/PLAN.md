@@ -21,6 +21,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December22:36UTC — physical HTTP proof delivery exposed the CLI's missing HTTP role;
+the actual CLI regression is fixed without broadening authenticated permissions (181 checks).
+NEXT: qualify corrected physical HTTP delivery/reboot, then cohort/chat/full capture/admission
+and normal API/scheduler. Preserve the failed operation and working production/OWNER route.
+
 10December22:12UTC — admission clock checks now match the authenticated remote proof
 contract without relaxing local ordering or the five-second total gate (156 checks pass).
 Continue physical HTTP/cohort/chat/capture/admission/API/scheduler; OWNER is unchanged.

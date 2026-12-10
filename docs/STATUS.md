@@ -1,5 +1,13 @@
 # Текущее состояние / Current state
 
+10December22:36UTC — physical HTTP retirement/attestation reaches real restricted proof
+delivery, which exposes a CLI allowlist defect: the handler supports HTTP but argparse omits
+it. The actual CLI regression fails before the fix and181 targeted checks pass5.59s after it.
+The role list now matches the existing authenticated domain contract; no validator is bypassed.
+The failed isolated operation stays retained, not replayed. Full physical composition remains
+open. Bounded22:16UTC readback finds five selected units active on each NL (not fresh traffic).
+No production changes; the existing22:50 renewal observer remains the only observer.
+
 10December22:12UTC — admission now retains the same bounded clock tolerance only for
 explicitly RPC-delivered proofs; local proofs remain strictly ordered. The overall five-second
 gate uses monotonic elapsed time.156 admission/transfer/domain checks pass39.16s. No gate

@@ -1,5 +1,27 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Physical HTTP CLI boundary (22:36UTC)
+
+New separate-kernel operation `isolated-physical-closure-1a89612d5ee882b9` executes actual
+HTTP retirement and attestation, but restricted proof delivery fails because the child CLI
+omits `http` from its role choices. A regression through `main()` reproduces argparse exit2;
+the fix takes choices from the existing authenticated six-role map, leaving ownership,
+source, boot, operation, sealed-result and UNKNOWN checks unchanged.181 targeted checks pass
+5.59seconds (`physical-successor-20261210/http-cli/after-complete.log`). Initial local test
+environment errors are retained separately; the actual before-fix receipt is `before-rooted.log`.
+The physical operation is retained, not rerun or relabeled PASS. A fresh operation must qualify
+the corrected boundary; physical cohort/chat/full capture/admission remain open.
+
+The fixture now uses pinned retained code/runtime only, fresh disposable databases and an
+UNKNOWN marker, not production user state. Its first setup failure was a fixture installer
+attempting to pin legacy group-writable metadata as already hardened; the strict-store check
+now verifies all captured code hashes and metadata without weakening runtime readers. Fixture
+integration remains uncommitted pending its new physical result. No production service was
+changed or restarted.22:16:10/11UTC bounded readback has the five selected units active on both
+NLs, not a new traffic PASS; NL2 load restart count11 is unchanged. The original22:50 observer
+is live, not duplicated.8f99e9f6 is pushed/remote-verified; its Android CI passes while other
+required jobs are pending. Rollback is source-only before deployment; no authority transfer.
+
 ## Admission clock consistency (22:12UTC)
 
 The authenticated remote proof reader already bounds independent clocks; admission no longer

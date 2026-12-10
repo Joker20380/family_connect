@@ -297,7 +297,7 @@ def main():
     parser.add_argument('--config', type=Path, required=True)
     parser.add_argument('--sha256', required=True)
     parser.add_argument('action', choices=('check', 'execute', 'qualify', 'authorize', 'bindings', 'proof'))
-    parser.add_argument('--role', choices=tuple(closure.REQUIRED))
+    parser.add_argument('--role', choices=tuple(ROLES))
     args = parser.parse_args()
     require((args.action == 'proof') == (args.role is not None), 'CLOSURE_HOST_CLI_PROOF_SCOPE')
     if args.action == 'bindings':

@@ -1,4 +1,5 @@
 import copy
+import io
 import os
 from pathlib import Path
 import signal
@@ -239,7 +240,7 @@ def http_endpoint(http_completed, tmp_path, monkeypatch):
         pending=Path(child['gate'])/'pending'/'unknown-old-operation')
 
 
-def test_http_host_seals_then_serves_completed_retirement_without_settling_unknown(http_endpoint):
+def test_http_host_seals_then_serves_completed_retirement_without_settling_unknown(http_endpoint, monkeypatch):
     node = http_endpoint
     pending = node.pending.read_bytes()
     profiles = host.bindings(node.path, node.pin)
@@ -254,6 +255,17 @@ def test_http_host_seals_then_serves_completed_retirement_without_settling_unkno
         answer = host.proof(node.path, node.pin, 'http', None)
         assert answer['current']['result'] == 'LOCAL_RETIRED' and answer['current']['pending_count'] == 1
         assert answer['current']['history'] == 'PRESERVED_NOT_SETTLED'
+    assert (node.retired/'proof.json').read_bytes() == sealed and node.pending.read_bytes() == pending
+    assert not node.commands and before == {path.name: path.read_bytes() for path in node.root.iterdir()}
+    output = io.BytesIO()
+    with monkeypatch.context() as context:
+        context.setattr(sys, 'argv', [host.__file__, '--config', str(node.path), '--sha256', node.pin,
+                                    'proof', '--role', 'http'])
+        context.setattr(sys, 'stdin', SimpleNamespace(buffer=io.BytesIO(b'null')))
+        context.setattr(sys, 'stdout', SimpleNamespace(buffer=output))
+        host.main()
+    answer = rpc.document(output.getvalue())
+    assert answer['role'] == 'http' and answer['current']['pending_count'] == 1
     assert (node.retired/'proof.json').read_bytes() == sealed and node.pending.read_bytes() == pending
     assert not node.commands and before == {path.name: path.read_bytes() for path in node.root.iterdir()}
 

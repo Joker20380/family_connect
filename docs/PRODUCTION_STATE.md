@@ -1,16 +1,16 @@
 # Production state — current verified facts
 
 Last strict production observation: **10 December 2026,20:32:25UTC**.
-Latest real traffic sample: **20:36:10UTC**. Bounded NL service readback: **21:38:37/39UTC**.
-Development observation: **22:12UTC**.
+Latest real traffic sample: **20:36:10UTC**. Bounded NL service readback: **22:16:10/11UTC**.
+Development observation: **22:36UTC**.
 Historical evidence below retains its own timestamp; source changes are not deployments.
 
 ## Source, installation and applications
 
 - LinuxData worktree `dad9`; branch `feature/device-technical-metadata-20261115`.
   Latest remote-verified executable before this checkpoint:
-  `cd7998c0b1b78b82ae64a7f0e18dc1348c73ed9d` (three physical domain proofs and HTTP proof RPC).
-  This checkpoint aligns admission with bounded independent-host clocks (156 regressions).
+  `8f99e9f62aa290fd4f4eeb9711856019a55c1186` (bounded independent-host admission clocks).
+  This checkpoint corrects the actual HTTP proof CLI role allowlist (181 regressions).
 - Source-only receiver gate: three independent kernels, actual native registration/paid
   enforcement/revocation, automatic clean-boot qualification, old-writer refusal and explicit
   SIGKILL/reboot recovery through restricted signed SSH pass. Kernel-n takes136.738s;
@@ -61,6 +61,8 @@ Historical evidence below retains its own timestamp; source changes are not depl
   phase048651937191 in progress. e7cca286 Linux was superseded/cancelled, not accepted.
 - At21:46UTC50cf Linux48651937189 is superseded/cancelled, not accepted; phase0 still runs.
   Final-candidate required CI remains outstanding.
+- At22:30UTC8f99: Android48659817024 SUCCESS; phase048659817017 and Linux48659816991
+  still in progress. This is not acceptance of subsequent source changes.
 
 ## Actual roles and continuity
 
@@ -89,7 +91,7 @@ No broad journal scans, production experiments or working-consumer restarts duri
 - Leaf/CRL expiry **11December00:30:14UTC**; due approximately**10December23:00:14UTC**.
   Directories valid until00:30:47/50UTC; authority until16January2027 22:36:48UTC.
 - Bootstrap resumed20:30:47/49UTC. Actual AWG/TCP, paid-watch and server-load units active
-  together with bootstrap at bounded21:38:37/39 readback (five units per NL). This is service
+  together with bootstrap at bounded22:16:10/11 readback (five units per NL). This is service
   state, not fresh traffic. Renewal is real, not NOOP, but it still requires RU/OWNER.
 - The single20:00–21:00 bounded observer completed after strict verification at20:32:25.
   Private receipt `mesh-migration-20261210/renewal-watch-2000-verified.private.json`.
