@@ -295,6 +295,33 @@ records in order. Unknown, duplicated, reordered, spoofed or replacement records
 181 focused checks pass. The original1225 refusal/intent/journal remain unchanged; no
 activation/admission is retried and a new full composition is required.
 
+## Read-only first-effect observation versus busy native transactions
+
+Fresh1233 performs actual closure/capture/independent verify/inactive apply, controller-loss
+reconciliation, exclusive admission and native first ownership. The first read observes
+that ownership correctly. The later lost-response fault child encounters
+`FIRST_EFFECT_NATIVE_OPERATION_BUSY` while the real scheduled transaction holds its lock;
+it exits before the planned SIGKILL. This is a legitimate concurrent read refusal, not
+permission to retry activation or the business transaction. Original evidence is retained.
+
+The fixture now uses one bounded observer for both first-read and first-response faults.
+It calls only the existing read-only `first-effect` action, waits on exactly that native
+lock-busy refusal or an unfinished observation, never extends the original deadline, and
+persists every observation separately. All unrelated refusals remain terminal. No
+admission/activation dispatch is retried and a late success does not pass.211 selected
+checks pass.1233 separately completes real cycles, same-identity HTTPS, API/signer restarts
+and actual TLS replacement with RUNTIME_READINESS_VERIFIED; this does not retroactively
+make its unexecuted response-loss fault a PASS. A new complete operation remains required.
+
+Production1234 read-only projection preflight also passes with the corrected capture
+source; activation remains forbidden. Source review identifies two further production
+qualification gaps, not accepted capabilities: receiver-v1 operates within shared host
+namespaces and binds its original boot ID, while coordinator defaults to a60s timer and
+1440 retained cycles (hard maximum10000). The physical deployment needs a qualified
+distributed receiver/reboot contract and automatic bounded history management; simply
+increasing a count or calling the isolated stand autonomous would not meet the task.
+Do not CLOSE production writers until these runtime dependencies are resolved.
+
 ## Operational boundary
 
 No operational rollback is necessary for the source/test changes. The separately described RU

@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+10December12:43UTC — fresh1233 reaches real successor admission, native first ownership,
+scheduled renewal and complete runtime readiness, including identity/API/signer/TLS checks.
+Its separate lost-response fault probe encounters the native operation lock, before SIGKILL;
+retain that refusal rather than claim the fault was exercised. The fixture now waits only
+on that exact read-only busy condition within its original deadline;211 checks pass.
+Production remains RU/OWNER; next: complete the fresh fault composition and qualify physical
+receiver/runtime contracts. The current receiver fixture assumes shared host namespaces,
+and the60s/1440-cycle runtime has a finite ledger cap; neither is week-long autonomy.
+
 10December12:31UTC — current capture preflight includes the real6–8December recovery
 directories as opaque retained history, preserving original UNKNOWN and later forward results.
 Explicit SQLite closure fixes deterministic descriptor leakage;130 root checks pass at the

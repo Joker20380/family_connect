@@ -1,13 +1,13 @@
 # Production state — observed, not inferred from source
 
-Last actual observation: **10 December 2026, 12:31 UTC**. This supersedes the
+Last actual observation: **10 December 2026, 12:43 UTC**. This supersedes the
 5 December continuity deadlines in historical reports, not their failure evidence.
 
 ## Source and versions
 
 - Working branch: `feature/device-technical-metadata-20261115` in the retained
   LinuxData `dad9` worktree, not main. Current pushed source HEAD
-  `a3797a72d9c4fee24609fb3b990ee55db7bfcb23` before this source checkpoint;
+  `fdaaf818442fd1225e31514f965d0657b8ba1836` before this fixture checkpoint;
   accepted client/runtime candidate `b6e63b2c21d8a95beb16ddba4d1e5aa2d5f4b936`;
   recovered HEAD was `da386d32369b003bafc5dbcd4f7662eb110ffa4c`;
   remote at session entry `c30a6e1416ef9099154b2ca4f2345a1d7162eb1a`.

@@ -39,6 +39,28 @@ def inputs():
     return built, binding, plan
 
 
+def observe_first_effect(binding, plan, fault):
+    observations = []
+    deadline = min(plan['expires_at'], time.time() + 90)
+    try:
+        while True:
+            require(time.time() < deadline, 'NATIVE_FIRST_WRITE_OBSERVATION_TIMEOUT')
+            try:
+                result = admission.run(Path(binding['path']), binding['sha256'], 'first-effect')
+            except ValueError as error:
+                if str(error) != 'FIRST_EFFECT_NATIVE_OPERATION_BUSY':
+                    raise
+                observations.append(dict(at=time.time(), refused=str(error), action='READ_ONLY'))
+            else:
+                observations.append(dict(at=time.time(), result=result, action='READ_ONLY'))
+                require(time.time() < deadline, 'NATIVE_FIRST_WRITE_OBSERVATION_TIMEOUT')
+                if result['result'] == 'FIRST_AUTHORITATIVE_WRITE':
+                    return result
+            time.sleep(min(.5, max(0, deadline - time.time())))
+    finally:
+        save(EVIDENCE / (fault + '-observations.json'), observations)
+
+
 def child(fault):
     built, binding, plan = inputs()
     if fault == 'capture':
@@ -62,19 +84,10 @@ def child(fault):
             if Path(path) == Path(plan['state_root']) / 'admission-terminal.json':
                 os.kill(os.getpid(), signal.SIGKILL)
         admission.save = admission_save
-    if fault in ('admission', 'first-response', 'first-read'):
-        result = admission.run(Path(binding['path']), binding['sha256'],
-                               'admit' if fault == 'admission' else 'first-effect')
-        if fault == 'first-read':
-            observations = []
-            observation_deadline = min(plan['expires_at'], time.time() + 90)
-            while result['result'] != 'FIRST_AUTHORITATIVE_WRITE':
-                observations.append(dict(at=time.time(), result=result))
-                require(time.time() < observation_deadline, 'NATIVE_FIRST_WRITE_OBSERVATION_TIMEOUT')
-                time.sleep(.5)
-                result = admission.run(Path(binding['path']), binding['sha256'], 'first-effect')
-            observations.append(dict(at=time.time(), result=result))
-            save(EVIDENCE / 'first-write-observations.json', observations)
+    if fault == 'admission':
+        result = admission.run(Path(binding['path']), binding['sha256'], 'admit')
+    elif fault in ('first-response', 'first-read'):
+        result = observe_first_effect(binding, plan, fault)
     else:
         result = composer.run(Path(binding['path']), binding['sha256'],
                               'capture' if fault == 'capture' else 'continue')
