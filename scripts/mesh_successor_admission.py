@@ -137,22 +137,24 @@ def retained_snapshot(plan, pin, root):
 
 
 def live_fences(plan, snapshot, budget):
+    from scripts.mesh_closure_rpc import MAX_CLOCK_SKEW
     step = plan['admission']['live_fences']
-    started = time.time()
+    started, monotonic_start = time.time(), time.monotonic()
     value = operation.component(step, 'status', plan, budget)
     require(value['result'] == step['success_result'] and value.get('participants') == plan['participants'] and
             type(value.get('observed_at')) in (int, float) and
             started <= value['observed_at'] <= time.time() and
-            time.time() - started <= plan['admission'].get('live_fence_max_age_seconds', 5),
+            time.monotonic() - monotonic_start <= plan['admission'].get('live_fence_max_age_seconds', 5),
             'ADMISSION_FRESH_OLD_LIVE_FENCES')
     require(set(value.get('proofs', {})) == PROOF_ROLES, 'ADMISSION_FULL_LIVE_FENCES')
     capture = operation.capture_plan(plan)
     for role, proof in value['proofs'].items():
         old = capture['proofs'][role]
+        earliest = started - MAX_CLOCK_SKEW if 'rpc' in old else started
         operation.shared_binding(proof, plan)
         require(proof.get('source_sha256') == old['source_sha256'] and
                 type(proof.get('observed_at')) in (int, float) and
-                started <= proof['observed_at'] <= value['observed_at'], 'ADMISSION_LIVE_PROOF_BINDING')
+                earliest <= proof['observed_at'] <= value['observed_at'], 'ADMISSION_LIVE_PROOF_BINDING')
         if role == 'http':
             require(proof.get('result') == 'LOCAL_RETIRED' and proof.get('unit') == old['unit'] and
                     proof.get('retirement_plan_sha256') == old['retirement_plan_sha256'],

@@ -344,6 +344,43 @@ def test_fresh_old_live_full_fences_required(admission_plan, monkeypatch, fault)
     assert admission.run(path, pin, 'status')['result'] == 'ADMISSION_UNKNOWN_NO_REPLAY'
 
 
+@pytest.mark.parametrize('remote,offset,accepted', [(True, -.1, True), (False, -.1, False),
+                                                  (True, -6, False), (True, .1, False)])
+def test_fresh_admission_respects_independent_rpc_clock_bounds(admission_plan, monkeypatch, remote, offset, accepted):
+    plan, path, pin, calls = admission_plan
+    plan = operation.load_plan(path, pin)
+    original_component, original_capture = operation.component, operation.capture_plan
+    def captured(loaded):
+        value = original_capture(loaded)
+        if remote:
+            value['proofs']['NL2']['rpc'] = dict(peer=dict(path='/pinned/peer', sha256='d'*64),
+                                              observation='closure-proof-nl-two')
+        return value
+    def observed(step, action, loaded, budget):
+        value = original_component(step, action, loaded, budget)
+        value['proofs']['NL2']['observed_at'] = time.time()+offset
+        return value
+    monkeypatch.setattr(operation, 'capture_plan', captured)
+    monkeypatch.setattr(operation, 'component', observed)
+    if accepted:
+        assert admission.live_fences(plan, {}, operation.Budget(plan['expires_at']))['result'] == 'LIVE_FENCES_OBSERVED'
+    else:
+        with pytest.raises(ValueError, match='ADMISSION_LIVE_PROOF_BINDING'):
+            admission.live_fences(plan, {}, operation.Budget(plan['expires_at']))
+    assert ('activate', 'run') not in calls
+
+
+def test_admission_fence_window_uses_monotonic_elapsed_time(admission_plan, monkeypatch):
+    from types import SimpleNamespace
+    plan, path, pin, calls = admission_plan
+    plan = operation.load_plan(path, pin)
+    ticks = iter((10, 16))
+    monkeypatch.setattr(admission, 'time', SimpleNamespace(time=time.time, monotonic=lambda: next(ticks)))
+    with pytest.raises(ValueError, match='ADMISSION_FRESH_OLD_LIVE_FENCES'):
+        admission.live_fences(plan, {}, operation.Budget(plan['expires_at']))
+    assert ('activate', 'run') not in calls
+
+
 def test_actual_machine_and_existing_successor_refuse(admission_plan, monkeypatch):
     plan, path, pin, calls = admission_plan
     machine = path.parent / 'wrong-machine'

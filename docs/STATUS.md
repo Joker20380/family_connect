@@ -1,5 +1,10 @@
 # Текущее состояние / Current state
 
+10December22:12UTC — admission now retains the same bounded clock tolerance only for
+explicitly RPC-delivered proofs; local proofs remain strictly ordered. The overall five-second
+gate uses monotonic elapsed time.156 admission/transfer/domain checks pass39.16s. No gate
+is skipped and no production admission occurs. NEXT remains complete physical composition.
+
 10December22:06UTC — actual three-host closure proof delivery PASS119.675s:21 preflights,
 PID1 job witnesses, accepted local/PAM native writes drained, paid-watch preserved, three
 sealed CLOSED proofs delivered through authenticated restricted RPC, response-loss readback

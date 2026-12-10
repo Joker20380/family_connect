@@ -2,15 +2,15 @@
 
 Last strict production observation: **10 December 2026,20:32:25UTC**.
 Latest real traffic sample: **20:36:10UTC**. Bounded NL service readback: **21:38:37/39UTC**.
-Development observation: **22:06UTC**.
+Development observation: **22:12UTC**.
 Historical evidence below retains its own timestamp; source changes are not deployments.
 
 ## Source, installation and applications
 
 - LinuxData worktree `dad9`; branch `feature/device-technical-metadata-20261115`.
   Latest remote-verified executable before this checkpoint:
-  `23237694` (restricted NL proof names and executable root CI storage; full SHA in Git).
-  This checkpoint qualifies three physical domain proofs and adds HTTP proof delivery.
+  `cd7998c0b1b78b82ae64a7f0e18dc1348c73ed9d` (three physical domain proofs and HTTP proof RPC).
+  This checkpoint aligns admission with bounded independent-host clocks (156 regressions).
 - Source-only receiver gate: three independent kernels, actual native registration/paid
   enforcement/revocation, automatic clean-boot qualification, old-writer refusal and explicit
   SIGKILL/reboot recovery through restricted signed SSH pass. Kernel-n takes136.738s;

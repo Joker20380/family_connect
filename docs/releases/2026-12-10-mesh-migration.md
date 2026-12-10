@@ -1,5 +1,17 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Admission clock consistency (22:12UTC)
+
+The authenticated remote proof reader already bounds independent clocks; admission no longer
+adds a contradictory same-clock lower bound for explicitly RPC-delivered proofs. Local proofs
+still require observation after the local request. Future, stale, wrong source/identity and
+incomplete closure remain refused; the total configured five-second gate now uses monotonic
+elapsed time.156 admission/transfer/domain checks pass39.16s (`admission-clock/result-c.log`).
+Initial test-fixture errors (unloaded plan and global clock replacement) are retained and fixed,
+not weakened assertions. cd7998c0 is pushed/remote-verified; its Android CI is SUCCESS,
+phase0/Linux pending. No production writes or admission; rollback is source-only before install.
+NEXT is complete physical composition, not another unchanged native three-proof run.
+
 ## Actual three-host domain proof delivery (22:06UTC)
 
 `isolated-physical-closure-485c2dd2d8785eaf` / `closure-kernel-j` passes119.675seconds.

@@ -21,6 +21,10 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December22:12UTC — admission clock checks now match the authenticated remote proof
+contract without relaxing local ordering or the five-second total gate (156 checks pass).
+Continue physical HTTP/cohort/chat/capture/admission/API/scheduler; OWNER is unchanged.
+
 10December22:06UTC — real RU/NL1/NL2 proof delivery over restricted RPC passes119.675s
 with preserved paid-watch, PID1 witnesses, response-loss recovery and reboot fences.
 Do not repeat this unchanged component. NEXT: join HTTP/cohort/chat physical proofs to
