@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+10December23:19UTC — fresh physical composition424f07d4ff8dfb46 passes137.097s: HTTP,
+RU/NL1/NL2 and chat proofs, real accepted PAM/native writes, independent RU-key restricted
+proof reads, business-action refusal, response-loss readback and three actual reboots.
+Mailbox state/identity and old entry fences survive; the historical UNKNOWN stays unchanged.
+QEMU disk pools are bounded at four threads; sampled task peak37/160, no limit event.
+205 closure checks plus81 RPC/resource checks pass. NEXT is actual cohort/full capture/
+admission/API/scheduler, not repeating these five unchanged domains. No production writes.
+Natural production renewal23:14:41 is COMMITTED/CLEANED/no owners at23:16:21, floor27551,
+leaf/CRL until11December03:15:13UTC. Both NL traffic matrices pass again after renewal,
+but PID1 stopped intervals overlap30.625s and both fresh attempts failed during that window.
+The next single bounded credential observer is armed11December01:35–02:35UTC; OWNER remains.
+
 10December23:10UTC — host-local closure configuration supports explicitly pinned proof-only
 observers from the operation's participant inventory. Their separate RPC endpoint exposes no
 business action or closure preflight; local role, boot, generation, expiry and signed transport

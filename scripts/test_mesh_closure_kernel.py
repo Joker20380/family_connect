@@ -11,7 +11,7 @@ from scripts import test_mesh_successor_kernel as substrate
 
 
 def sources():
-    roots = ('control', 'scripts', 'tests/fixtures')
+    roots = ('control', 'scripts', 'tests/fixtures', 'messenger')
     names = {path.relative_to(substrate.SOURCE).as_posix() for root in roots
              for path in (substrate.SOURCE/root).rglob('*.py') if not path.is_symlink()}
     assert 20 < len(names) < 1500
@@ -42,6 +42,7 @@ def inside(root):
         assert len({value['boot_id'] for value in initial.values()}) == 3
         controller = guests['NL1']
         hosts = {role: guest.request('setup', controller=initial['NL1']['identity']) for role, guest in guests.items()}
+        reader = guests['RU'].request('prepare-reader')
         controller.request('hold', hosts=hosts)
         participants = {role: dict(machine_id=value['identity']['machine_id'], boot_id=value['boot_id'])
             for role, value in initial.items()}
@@ -50,21 +51,27 @@ def inside(root):
             expires_at=int(time.time())+550, participants=participants,
             retirement_sha256=hashlib.sha256((substrate.SOURCE/'scripts/mesh_http_retirement.py').read_bytes()).hexdigest())
         result['operation'] = common['operation']
-        plans = {role: guest.request('plan', common=common) for role, guest in guests.items()}
+        plans = {role: guest.request('plan', common=common, reader=reader) for role, guest in guests.items()}
         result['held_native_processes'] = {role: dict(local=value['held_local'], pam=value['held_pam']) for role, value in plans.items()}
         http = int('http' in plans['RU']['proofs'])
-        assert controller.request('connect', hosts=plans, _timeout=120)['preflight'] == 21+2*http
-        assert len(controller.request('execute', phase='witness', _timeout=90)['answers']) == 3
-        assert len(controller.request('execute', phase='fence', _timeout=180)['answers']) == 9
+        chat = int('chat' in plans['NL1']['proofs'])
+        assert controller.request('connect', hosts=plans, _timeout=120)['preflight'] == 21+2*http+5*chat
+        assert len(controller.request('execute', phase='witness', _timeout=90)['answers']) == 3+chat
+        assert len(controller.request('execute', phase='fence', _timeout=180)['answers']) == 9+2*chat
         payload = controller.request('payload')
         for role in ('RU', 'NL2', 'NL1'):
             guests[role].request('release', payload=payload, _timeout=80)
         completed = controller.request('execute', phase='retire', _timeout=180)
-        assert len(completed['answers']) == 6+http
+        assert len(completed['answers']) == 6+http+chat
         result['retirement'] = completed
-        assert len(controller.request('execute', phase='attest', _timeout=120)['answers']) == 3+http
+        assert len(controller.request('execute', phase='attest', _timeout=120)['answers']) == 3+http+chat
         result['physical_domain_proofs'] = controller.request('deliver-proofs', _timeout=60)
+        result['independent_ru_proof_reads'] = guests['RU'].request('reader-proofs', hosts=plans, _timeout=90)
+        expected = {role: value['sha256'] for role, value in result['physical_domain_proofs']['proofs'].items() if role != 'http'}
+        assert result['independent_ru_proof_reads']['proofs'] == expected
         before = {role: guest.request('inspect') for role, guest in guests.items()}
+        result['before_reboot'] = before
+        result['after_reboot'] = {}
         result['real_local_and_pam_retirement'] = 'PASS'
         result['lost_response'] = controller.request('lose-response')
         replay = controller.request('execute', phase='retire', _timeout=60)
@@ -77,6 +84,7 @@ def inside(root):
             expected = dict(before[role], old_lease_boot_fenced=True,
                 native=dict(before[role]['native'], engine_peers=0))
             assert readback == expected
+            result['after_reboot'][role] = readback
         result['permanent_old_writer_fences_after_reboot'] = 'PASS'
         result['old_paid_leases_fail_closed_after_reboot'] = 'PASS'
         result.update(result='PHYSICAL_NATIVE_CLOSURE_PROOFS_PASS', elapsed_seconds=round(time.monotonic()-started, 3))

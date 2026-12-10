@@ -21,6 +21,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December23:19UTC — five real physical closure domains and independent RU proof reads
+pass137.097s, with mailbox persistence, loss recovery and three reboots. Do not repeat this
+unchanged component. NEXT: actual cohort closure, complete capture/independent delivery,
+exclusive admission and normal API/scheduler on separate hosts. Production CLOSE stays gated.
+Natural renewal23:14:41 is strictly COMMITTED/CLEANED; expiry11December03:15:13UTC,
+next due~01:45:13UTC under the new01:35–02:35 bounded observer. Offline overlap30.625s
+is measured, not fixed. Working production/OWNER remain unchanged by development.
+
 10December23:10UTC — bounded proof-only participant delegation passes205 checks; next compose
 actual RU-key proof reads with physical mailbox closure using a bounded QEMU disk thread pool.
 Then finish cohort/full capture/admission/API/scheduler. Preserve both failed operations and

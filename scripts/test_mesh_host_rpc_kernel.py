@@ -44,7 +44,9 @@ class Guest:
             '-kernel', str(kernel), '-initrd', str(initrd), '-append',
             'root=/dev/vda rw console=ttyS0 net.ifnames=0 systemd.mask=systemd-resolved.service '
             'systemd.mask=serial-getty@ttyS0.service',
-            '-drive', 'file='+str(root/(role+'.img'))+',format=raw,if=virtio,cache=none',
+            '-object', 'iothread,id=disk-io,thread-pool-min=1,thread-pool-max=4',
+            '-drive', 'file='+str(root/(role+'.img'))+',format=raw,if=none,id=root-disk,cache=none',
+            '-device', 'virtio-blk-pci,drive=root-disk,iothread=disk-io',
             *network_arguments, *captures,
             '-device', 'virtio-serial', '-chardev', 'socket,id=admin,path='+str(self.socket)+',server=on,wait=off',
             '-device', 'virtserialport,chardev=admin,name=fc.fixture',

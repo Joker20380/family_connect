@@ -1,26 +1,27 @@
 # Production state — current verified facts
 
-Last strict production observation: **10 December 2026,20:32:25UTC**.
-Latest real traffic sample: **22:58:02UTC, NL1**; NL2's last accepted sample remains20:36:10UTC.
-Bounded NL service readback: **22:16:10/11UTC**. Development observation: **23:10UTC**.
+Last strict production observation: **10 December 2026,23:16:21UTC**.
+Latest accepted real traffic: **23:17:59UTC NL1 /23:19:10UTC NL2**.
+Bounded NL service readback: **23:17:28/29UTC**. Development observation: **23:19UTC**.
 Historical evidence below retains its own timestamp; source changes are not deployments.
 
 ## Source, installation and applications
 
 - LinuxData worktree `dad9`; branch `feature/device-technical-metadata-20261115`.
   Latest remote-verified executable before this checkpoint:
-  `f4030adb46dd24e6967435adc0a78bb93481dafc` (mailbox verifier dependency preflight).
-  Explicit participant proof-only delegation passes205 checks; actual remote RU proof reads
-  are not accepted yet. A separate observer endpoint has no business actions or preflight.
-  This checkpoint pins the mailbox verifier's import graph before closure,185 targeted checks.
-  Actual mailbox publication/retirement succeeded, but its proof attestation encountered the
-  missing import; that operation remains UNKNOWN and is never replayed. Fresh composition
-  is required, not acceptance from the dependency tests. Production installation is unchanged.
+  `b5c83b7eb6e5d76886b1cff7df8ebc4f51e4548d` (proof-only participant delegation).
+  Fresh physical operation `isolated-physical-closure-424f07d4ff8dfb46` passes137.097s with
+  five actual proof domains, independent RU-owned proof reads, business denial, loss recovery
+  and three reboots. The mailbox volume/member bytes and old entry fences survive unchanged.
+  205 closure checks plus81 RPC/resource checks pass. The previous missing-import and QEMU
+  failures remain retained, never replayed. Full cohort/capture/admission/API/scheduler is
+  still unaccepted; production installation is unchanged.
 - `isolated-physical-closure-d6fc4bc7cf14be65` passes123.703s with actual HTTP retirement,
   RU/NL1/NL2 closure,23 preflights and four original proofs over restricted RPC. The historical
   UNKNOWN marker is preserved; response-loss readback executes no second business action.
   Three real reboots preserve old-unit/entry fences, including HTTP's persistent condition.
-  Cohort/chat, full capture/admission and normal API/scheduler composition remain outstanding.
+  This earlier four-domain result is superseded by the five-domain composition above;
+  cohort, full capture/admission and normal API/scheduler remain outstanding.
 - Source-only receiver gate: three independent kernels, actual native registration/paid
   enforcement/revocation, automatic clean-boot qualification, old-writer refusal and explicit
   SIGKILL/reboot recovery through restricted signed SSH pass. Kernel-n takes136.738s;
@@ -94,30 +95,34 @@ No broad journal scans, production experiments or working-consumer restarts duri
 
 ## Latest genuine scheduled renewal
 
-- Operation `scheduled-1796934575-241a09434b5bbc41`, natural timer20:29:35UTC.
-- Strict20:32:25 readback: **COMMITTED / CLEANED on RU, NL1, NL2 / no operation owners**.
-- CRL/floor **27550**, matching SHA256
-  `32bb8c9ca000ea2e0fe5b3f0a8fa8c09a8706b7512b911922240018990405c25`.
-- Leaf/CRL expiry **11December00:30:14UTC**; due approximately**10December23:00:14UTC**.
-  Directories valid until00:30:47/50UTC; authority until16January2027 22:36:48UTC.
-- Bootstrap resumed20:30:47/49UTC. Actual AWG/TCP, paid-watch and server-load units active
-  together with bootstrap at bounded22:16:10/11 readback (five units per NL). This is service
-  state, not fresh traffic. Renewal is real, not NOOP, but it still requires RU/OWNER.
-- The single20:00–21:00 bounded observer completed after strict verification at20:32:25.
-  Private receipt `mesh-migration-20261210/renewal-watch-2000-verified.private.json`.
-  Do not repeat this completed operation. Historical17:47 receipt remains retained separately.
-- A single bounded read-only observer is armed22:50–23:50UTC,120-second cadence under the
-  existing exclusive observer lock. `renewal-watch-2250.log` records its finite window;
-  no future renewal result is claimed. It must not be duplicated.
-- A separate traffic-only window22:57–23:12UTC is armed under the existing traffic lock:
-  at most eight sequential samples using the existing identity, no route changes or renewal
-  dispatch. `traffic-watch-2257.log` records its finite bounds. It is not a continuity PASS.
-  This observer subsequently terminates after eight samples. The22:59:40 timer exit is a
-  NOOP, not a new renewal. A new non-overlapping23:12–23:28 window holds the same exclusive
-  traffic lock for the next natural cycle (`traffic-watch-2312.log`); no renewal is dispatched.
+- Operation `scheduled-1796944481-225d5b4579332b8c`, natural timer23:14:41UTC.
+- Strict23:16:21 readback: **COMMITTED / CLEANED on RU, NL1, NL2 / no operation owners**.
+- CRL/floor **27551**, matching SHA256
+  `01630805b76f1af8ba1a3e2884220f4e3b2995c29d759c3878fabb30cd3db6e2`.
+- Leaf/CRL expiry **11December03:15:13UTC**; due approximately**11December01:45:13UTC**.
+  Directories valid until03:15:44/46UTC; authority until16January2027 22:36:48UTC.
+- Bootstrap resumed23:15:43/46UTC. All five selected services are active/running with successful
+  results at23:17:28/29UTC. NL2 load's11 historical restarts are unchanged; other selected units
+  report0. Real renewal still requires RU/OWNER; it is not autonomy acceptance.
+- The22:50–23:50 credential observer terminates after strict verification. Private receipt
+  `mesh-migration-20261210/renewal-watch-2250-verified.private.json`. Earlier20:29 renewal
+  and22:59 NOOP remain historical, not current deadlines. Never repeat the committed operation.
+- The next single read-only observer is armed **11December01:35–02:35UTC**,120-second cadence,
+  under the same exclusive lock (`renewal-watch-0135.log`). Its deadline leaves40minutes
+  before current expiry. Reconcile/recover if no renewal is proved; do not infer a future PASS.
+- The23:12–23:28 traffic-only observer terminates after eight sequential existing-identity
+  samples: six complete passes and two barrier failures, no route changes or renewal dispatch
+  (`traffic-watch-2312.log`). Both traffic observers are finished; do not duplicate them.
 
 ## Actual traffic and downtime
 
+- Latest natural cycle: pre-renewal matrices pass, then NL2 sample2315 and NL1 sample2316
+  fail during the offline barrier. Post-renewal NL2 passes23:16:52 and NL1 passes23:17:59UTC
+  (authentication,4HTTPS,3DNS,expected egress,multiplexing); NL2 repeats the full pass23:19:10.
+  This is recovery, not continuity.
+- Bounded PID1-only event readback: NL1 stopping23:15:10.997887 to started23:15:43.992795
+  (32.995s); NL2 stopping23:15:13.367989 to started23:15:46.651447 (33.283s).
+  Simultaneous unit-stop overlap is **30.624806s**, not a maximum user/API outage estimate.
 - Fresh NL1 sample22:58:02UTC passes Family authentication,4HTTPS,3DNS, expected egress and
   multiplexing. This is a pre-renewal sample, not proof of continuity through the next renewal.
 - Eight22:57–23:06 serialized samples contain six complete passes and two failures after
@@ -166,11 +171,12 @@ erase unproven effects or reinterpret the historical v1 operation. After a first
 write, RU must remain fenced and recovery must be forward from current NL1 state.
 
 **Production autonomy is NOT achieved. Do not switch the laptop off for a week.**
-Nearest credential event: due23:00:14UTC10December, verified expiry00:30:14UTC11December.
-LinuxData free9.1GiB at22:40UTC after the new stopped test; no further large qualification
-without capacity review. Ten regenerable base OS exports (2,426,290,906 bytes) were retired
-only after checking retained per-host disks/templates and recording checksums. Original failed
-operations, private state and source evidence remain. Completed test work is verified/archived.
+Nearest credential event: due01:45:13UTC11December, verified expiry03:15:13UTC11December.
+LinuxData qualified above12GiB before the latest kernel run; stopped test disks are being
+compressed and checksum/metadata verified. Recheck capacity before another large operation.
+Additional regenerable base OS exports are retired only after checking retained complete
+host disks/templates and recording checksums. Original failed operations, private state and
+source evidence remain. Completed test work is verified/archived.
 Remote free-space observations (~5.2GiB RU/~34GiB NL1/~35GiB NL2) are historical.
 
 Details: [10December evidence](releases/2026-12-10-mesh-migration.md),

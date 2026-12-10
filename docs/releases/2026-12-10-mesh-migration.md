@@ -1,5 +1,46 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Five physical closure domains and independent RU reader (23:19UTC)
+
+Fresh `isolated-physical-closure-424f07d4ff8dfb46` / `closure-kernel-p` passes137.097seconds
+on three independent KVM kernels/disks.28 preflights precede four witness preparations,
+11 fence/preparation steps, eight real retirements and five final attestations (HTTP,
+RU/NL1/NL2/chat). The mailbox runs as its own nonroot service on a persistent private ext4
+volume with freshly generated identity and real pinned RNS/LXMF runtime. Accepted PAM
+membership publication completes before retirement. Three reboots preserve mailbox volume,
+member bytes, identity-backed runtime and old publication entry fences. HTTP's historical
+UNKNOWN remains unchanged. Lost responses use signed result readback, not another action.
+
+RU independently reads the four downstream proofs using its own fresh observer signing
+and SSH keys. End-to-end pinned SSH reaches NL1 and NL2 through isolated routed links;
+no shared filesystem, foreign PID or NL1 private controller key is used. Delivered hashes
+match the NL1 controller's independent observations. Attempts to execute a business action
+through each observation endpoint are rejected. This is NOT cohort/full capture/admission,
+normal scheduler/API or production authority transfer; those remain the single NEXT.
+
+The QEMU disk backend now uses a dedicated thread pool bounded1–4 instead of an implicit
+large default. The outer160-task limit remains. A live retirement sample reports37 peak
+tasks and zero limit events. All guests finish, unlike retained operation9926a263d6cd177e.
+205 closure tests pass5.48s;81 generic RPC/resource tests pass94.93s. An initial extra-suite
+attempt lacks `/etc/machine-id` in the disposable test image (209 passes/77 setup errors);
+the corrected container supplies its own isolated machine identity, without changing tests.
+Tested source hashes match the working fixture/runtime. No private inputs or keys enter Git.
+
+Natural production operation `scheduled-1796944481-225d5b4579332b8c` is strictly
+COMMITTED/CLEANED/no owners on all three nodes at23:16:21UTC, floor27551. Leaf/CRL expiry
+is11December03:15:13UTC; next due~01:45:13. Directories extend to03:15:44/46. The five selected
+services on each NL are active at23:17:28/29; actual post-renewal matrices pass on both NL.
+Both gateways nevertheless stop during the offline barrier: PID1 intervals overlap30.624806s,
+and both fresh connection samples fail during it. No zero-downtime or autonomy claim follows.
+The completed credential observer is replaced by one finite01:35–02:35 observer under the
+same lock; the current traffic observer remains finite. No development production mutation
+occurs. Source-only rollback is an ordinary revert; production remains on RU/OWNER.
+
+Private evidence: `physical-successor-20261210/closure-kernel-p`, `http-cli/resources-identity.log`,
+`mesh-migration-20261210/renewal-watch-2250-verified.private.json`, `traffic-watch-2312`,
+`services-2317-*.private.json` and `pid1-renewal-2315-*.private.json`. Failed operations remain
+retained; stopped disks are compressed with decompressed checksums and metadata verification.
+
 ## Independent participant proof-only delegation (23:10UTC)
 
 The old-writer cohort on RU must read NL proofs without holding NL1's controller private

@@ -515,6 +515,16 @@ or MESH issuer key to make cross-role reads work. The original host identity, bo
 generation requirements apply equally to these readers. Endpoint installation and full
 canonical execution on independent kernels remain gates; unit PASS is not production CLOSE.
 
+For host closure adapters, declare `proof_observers` in the immutable local configuration
+before any effect: keys are inventoried participant machine IDs, values are nonempty unique
+lists of locally bound proof roles. The main controller must not appear in this mapping.
+Generate a separate endpoint with `bindings(..., observer=machine_id)` and its own pinned
+controller public key, journal and strict forced SSH key. This endpoint exposes only those
+proof observations, never a business action or closure-step preflight. It retains the original
+host plan/configuration binding; do not change the main controller or rebind old effect receipts.
+Independent RU-key reads of RU/NL1/NL2/chat are physically qualified by424f07d4ff8dfb46,
+without sharing NL1's controller key. Full canonical cohort/capture/admission remains a gate.
+
 ## Distributed RPC history — source-qualified, not production admission
 
 The outbound controller archives only exact signed completed request/response pairs. Active
