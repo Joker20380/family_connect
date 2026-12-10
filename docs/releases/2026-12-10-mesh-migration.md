@@ -1,5 +1,23 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Complete native CI evidence (17:19UTC)
+
+Run48596618181 at08b71dc650365bbb5171d72b149967110403996e is CANCELLED, not accepted.
+The25-minute job limit expires during legacy SSH qualification. Its retained log has58
+progress markers but no final XML. Earlier mandatory suites finish:366 native support cases
+in866.95s,21 settlement,202 production-profile,1 root-stage and28 OWNER-transition cases.
+The formerly failing handoff case passes here, but added diagnostics do not establish or
+fix the original cause. No unchanged workflow rerun is used as a remedy.
+
+The source change increases the bounded whole-job budget to40 minutes, adds legacy stack
+and slow-test diagnostics, and replaces the incomplete support-only receipt with an exact-SHA
+gate requiring every one of six mandatory XML reports. Missing, truncated, skipped, failed or
+empty suites cannot yield PASS.12 receipt regressions pass; the actual cancelled artifact
+is independently evaluated as FAIL with legacy NOT_RUN. Shell syntax passes. This is not
+acceptance of the new workflow, which must still execute fully. Private artifact checksum:
+4385ad9090edc73f5c91d57587b857d395748da4d20e0b1066aba77cde6951c2, under LinuxData
+`host-rpc-history-20261210/ci-08b`. No production changes or application versions change.
+
 ## Independent-kernel receiver qualification (16:47UTC)
 
 New opt-in KVM qualification completes45.225s with independent Linux6.1.0-53 kernels,

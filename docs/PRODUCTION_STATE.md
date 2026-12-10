@@ -6,6 +6,14 @@ last strict three-node readback15:01:51UTC). This supersedes the
 
 ## Active incident override
 
+Development observation17:19UTC: CI08b's25-minute job limit cancels the final legacy SSH
+suite after five suites/618 cases complete without failures. The old support-only receipt
+is not whole-workflow acceptance. A stricter six-suite receipt gate and40-minute job budget
+are source-only;12 regressions pass, and the actual partial artifact is correctly rejected.
+The earlier handoff refusal's root cause remains unproven. Outbound-history soak is running;
+no new production health/traffic/renewal PASS is inferred. The one observer sees the same
+15:00 COMMITTED operation at17:17;19:00:06 credential expiry remains the last verified value.
+
 Development observation16:47UTC: independent Linux6.1 KVM receiver/controller test passes
 45.225s, including actual separate boot identities, forced SSH/native receiver closure,
 response loss, partition, two real kernel reboots, stale-boot refusal and local requalification.

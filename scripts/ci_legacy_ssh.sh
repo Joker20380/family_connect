@@ -45,7 +45,7 @@ EOF
 /usr/sbin/sshd -D -e -f "$root/sshd_config" > "$root/server.log" 2>&1 &
 server=$!
 export FC_TEST_LEGACY_SSH="$root"
-"$FC_TEST_SUPPORT_PYTHON" -m pytest -q --tb=short tests/test_application_legacy.py tests/test_application_legacy_notifications.py tests/test_legacy_mailbox_endpoint.py tests/test_application_legacy_ssh.py --basetemp="$root/run" --junitxml="$RUNNER_TEMP/legacy-application.xml" 2>&1 | tee "$RUNNER_TEMP/legacy-application.log"
+"$FC_TEST_SUPPORT_PYTHON" -m pytest -q --tb=short --durations=20 -o faulthandler_timeout=90 tests/test_application_legacy.py tests/test_application_legacy_notifications.py tests/test_legacy_mailbox_endpoint.py tests/test_application_legacy_ssh.py --basetemp="$root/run" --junitxml="$RUNNER_TEMP/legacy-application.xml" 2>&1 | tee "$RUNNER_TEMP/legacy-application.log"
 "$FC_TEST_SUPPORT_PYTHON" - "$RUNNER_TEMP/legacy-application.xml" <<'PY'
 import sys,xml.etree.ElementTree as ET
 cases=list(ET.parse(sys.argv[1]).iter('testcase'))

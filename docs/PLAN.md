@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December17:19UTC — native CI08b has618 completed cases across five suites, but is cancelled
+at the25-minute job limit before legacy SSH completes. Require all six reports, never the
+support-only receipt; the corrected gate passes12 regressions and rejects the actual partial
+artifact. Await changed-candidate CI with40-minute bounded job budget and legacy stack/duration
+diagnostics. Continue outbound history and physical domain integration independently; no
+production CLOSE/restart or RU client investigation is authorized by these component results.
+
 10December16:47UTC — two independent KVM kernels now qualify real restricted RPC/native
 receiver closure, response loss/partition and reboot with durable fencing plus real boot
 requalification. This closes the shared-kernel transport-fixture gap, not full authority

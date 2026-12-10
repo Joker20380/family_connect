@@ -10,7 +10,7 @@ permissions:
 jobs:
   support314:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 40
     env:
       PYTHONDONTWRITEBYTECODE: "1"
       FC_TEST_SYSTEMD_SUPPORT_DRAIN: "1"
@@ -65,19 +65,7 @@ jobs:
           bash scripts/ci_legacy_ssh.sh
       - name: Require complete execution at this exact SHA
         if: always()
-        run: |
-          python - <<'PY'
-          import json, os, subprocess, xml.etree.ElementTree as ET
-          from pathlib import Path
-          root = Path(os.environ['RUNNER_TEMP'])
-          source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
-          assert source == os.environ['GITHUB_SHA']
-          executed = (root / 'support-native.xml').is_file()
-          cases = list(ET.parse(root / 'support-native.xml').iter('testcase')) if executed else []
-          passed = bool(cases) and all(case.find('skipped') is None and case.find('failure') is None and case.find('error') is None for case in cases)
-          (root / 'support-native-receipt.json').write_text(json.dumps(dict(source_commit=source, tests=len(cases), zero_skips=passed, result='PASS' if passed else 'FAIL' if executed else 'NOT_RUN')) + '\n')
-          assert passed, 'Native qualification incomplete or failed'
-          PY
+        run: python scripts/ci_native_support_receipt.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

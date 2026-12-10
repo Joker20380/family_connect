@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+10December17:19UTC — CI08b71dc6 completes366 native support checks (866.95s),21 settlement,
+202 production-profile,1 root-stage and28 OWNER-transition cases, but the25-minute whole-job
+limit cancels the legacy SSH suite after58 progress markers without its XML. This is NOT a
+complete CI PASS or proof that the earlier native handoff cause is fixed. The final receipt now
+requires all six mandatory suite reports;12 regressions pass and replaying the actual partial
+artifact correctly refuses PASS. The job budget is40 minutes; native assertions stay unchanged.
+Outbound history qualification remains in progress. Production0 writes; the single observer
+still sees the15:00 operation, not a new renewal. NEXT remains physical domain integration.
+
 10December16:47UTC — independent-kernel RPC/fence qualification PASS45.225s: two KVM
 Linux6.1 guests, distinct systemd machine IDs/boot IDs and disks, actual forced-command SSH,
 native receiver closure, controller SIGKILL/lost response, readback and network partition.
