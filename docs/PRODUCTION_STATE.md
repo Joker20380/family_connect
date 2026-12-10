@@ -5,6 +5,9 @@ Historical checkpoints remain in the dated reports; they are not current product
 
 ## Source and installed state
 
+- Source-only18:27 update: per-host successor engine passes120 root/5 routing checks. It is
+  not installed; distributed issuance/RPC and physical reboot acceptance remain incomplete.
+  Strict production observation and current authority below are unchanged.
 - Worktree: LinuxData `dad9`; branch `feature/device-technical-metadata-20261115`.
 - Last remote-verified executable source: `e57d5318570ae55edac806ad9d4c5237195240b9`
   (domain closure adapter); this document's later commit is documentation only.

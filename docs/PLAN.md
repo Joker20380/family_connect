@@ -21,6 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December18:27UTC — physical host-local receiver engine passes120 root regressions plus5
+CI-routing checks. It independently enforces local endpoint/old-fence pins and signed NL1
+admission; changed boot requires genuine local requalification, never replay. NEXT: connect
+the canonical NL1 admission issuer and restricted RPC orchestration, then qualify the complete
+changed composition on separate kernels. Production CLOSE stays prohibited until those gates.
+
 10December18:12UTC — e57d5318 source is pushed/verified; actual Android CI passes while
 phase0/Linux/native CI run. NL2's single18:09 follow-up passes without server changes;
 earlier intermittent failures and offline-renewal outage remain unresolved evidence.

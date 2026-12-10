@@ -1,0 +1,321 @@
+"""Host-local successor endpoints; admission is signed by the separately admitted NL1."""
+import argparse
+from contextlib import ExitStack
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import sys
+import time
+
+SOURCES = ('control/capture_gate.py', 'control/capture_receiver.py', 'control/capture_mailbox.py',
+           'scripts/mesh_http_retirement.py', 'scripts/mesh_whole_state.py', 'scripts/mesh_state_projection.py',
+           'scripts/mesh_successor_receiver.py', 'control/mesh_host_rpc.py')
+
+
+def bootstrap():
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument('--plan', type=Path, required=True)
+    parser.add_argument('--plan-sha256', required=True)
+    arguments, unused = parser.parse_known_args()
+    source = arguments.plan.read_bytes()
+    if hashlib.sha256(source).hexdigest() != arguments.plan_sha256:
+        raise ValueError('HOST_SUCCESSOR_BOOTSTRAP_PLAN')
+    plan = json.loads(source)
+    root = Path(__file__).resolve().parents[1]
+    if {item['path'] for item in plan['dependencies']} != {str(root/name) for name in SOURCES}:
+        raise ValueError('HOST_SUCCESSOR_BOOTSTRAP_DEPENDENCIES')
+    pins = [dict(path=str(arguments.plan), sha256=arguments.plan_sha256),
+            dict(path=str(Path(__file__).resolve()), sha256=plan['source_sha256']), plan['python'], *plan['dependencies']]
+    for item in pins:
+        path = Path(item['path'])
+        if not path.is_absolute() or path != path.resolve():
+            raise ValueError('HOST_SUCCESSOR_BOOTSTRAP_PATH')
+        for parent in path.parents:
+            info = parent.lstat()
+            if not stat.S_ISDIR(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022:
+                raise ValueError('HOST_SUCCESSOR_BOOTSTRAP_PARENT')
+        info = path.lstat()
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022 or info.st_nlink != 1:
+            raise ValueError('HOST_SUCCESSOR_BOOTSTRAP_OWNER')
+        if info.st_size > 64*1024*1024 or hashlib.sha256(path.read_bytes()).hexdigest() != item['sha256']:
+            raise ValueError('HOST_SUCCESSOR_BOOTSTRAP_PIN')
+    for name in ('control', 'scripts'):
+        path = root/name/'__init__.py'
+        if path.exists() or path.is_symlink():
+            raise ValueError('HOST_SUCCESSOR_BOOTSTRAP_INITIALIZER')
+
+
+if __package__ in (None, ''):
+    sys.dont_write_bytecode = True
+    if '--help' not in sys.argv:
+        bootstrap()
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from control import capture_mailbox, capture_receiver, mesh_host_rpc as rpc
+from control.capture_gate import Gate, initialize
+from scripts import mesh_successor_receiver as receiver
+from scripts.mesh_http_retirement import Budget, command, digest, read, require, save, sync_directory
+
+SCHEMA = 'fc-mesh-successor-host-v2'
+ADMISSION = 'fc-mesh-successor-host-admission-v2'
+ROLES = {'RU': {'RU'}, 'NL1': {'NL1', 'chat'}, 'NL2': {'NL2'}}
+
+
+def dependencies():
+    root = Path(__file__).resolve().parents[1]
+    return [receiver.pin(root/name) for name in SOURCES]
+
+
+def load(path, expected):
+    require(os.geteuid() == 0 and digest(read(path)) == expected, 'HOST_SUCCESSOR_PLAN_PIN')
+    plan = receiver.parsed(path)
+    require(set(plan) == {'schema', 'root', 'source_sha256', 'machine_id', 'role', 'python',
+                         'dependencies', 'endpoints', 'authority', 'operation', 'manifest_sha256',
+                         'old_policies', 'boot_fences', 'api_unit'}, 'HOST_SUCCESSOR_PLAN_FIELDS')
+    require(plan['schema'] == SCHEMA and plan['role'] in ROLES and
+            plan['source_sha256'] == digest(read(Path(__file__).resolve())) and
+            plan['dependencies'] == dependencies(), 'HOST_SUCCESSOR_SOURCE')
+    require(plan['machine_id'] == receiver.MACHINE.read_text().strip() and
+            set(plan['endpoints']) == set(plan['old_policies']) == ROLES[plan['role']], 'HOST_SUCCESSOR_LOCAL_ROLES')
+    require(re.fullmatch('[a-z0-9-]{8,100}', plan['operation']) and rpc.hex_value(plan['manifest_sha256']),
+            'HOST_SUCCESSOR_OPERATION')
+    authority = plan['authority']
+    require(set(authority) == {'machine_id', 'public', 'generation'} and
+            rpc.hex_value(authority['machine_id'], 32) and rpc.hex_value(authority['public']) and
+            type(authority['generation']) is int and authority['generation'] > 0, 'HOST_SUCCESSOR_AUTHORITY')
+    require(plan['api_unit'] is None if plan['role'] != 'NL1' else
+            type(plan['api_unit']) is str and re.fullmatch('fc-mesh-[a-z0-9-]+-api.service', plan['api_unit']),
+            'HOST_SUCCESSOR_LOCAL_API_UNIT')
+    receiver.directory(plan['root'])
+    require(plan['python']['path'] == str(Path(sys.executable).resolve()), 'HOST_SUCCESSOR_INTERPRETER')
+    receiver.pinned(plan['python'])
+    require(len({item['entrypoint'] for item in plan['endpoints'].values()}) == len(plan['endpoints']) and
+            len({item['gate'] for item in plan['endpoints'].values()}) == len(plan['endpoints']),
+            'HOST_SUCCESSOR_ENDPOINT_ALIAS')
+    return plan
+
+
+def wrapper(path, expected, role):
+    module = Path(__file__).resolve()
+    return ('import hashlib,runpy,sys\n'
+        'assert sys.argv[1:] in ([],["register"])\n'
+        'local=sys.argv[1:]==["register"]\n'
+        f'path={str(module)!r}\n'
+        f'assert hashlib.sha256(open(path,"rb").read()).hexdigest()=={digest(read(module))!r}\n'
+        f'sys.argv=[path,"--plan",{str(path)!r},"--plan-sha256",{expected!r},"dispatch","--endpoint",{role!r}]\n'
+        'if local:sys.argv.append("--local")\n'
+        'runpy.run_path(path,run_name="__main__")\n').encode()
+
+
+def endpoints(plan, path, expected, *, installed=True):
+    return {role: receiver.endpoint_read(plan, role, installed=installed, plan_path=path,
+            expected=expected, physical=True, render=wrapper) for role in plan['endpoints']}
+
+
+def fences(plan, *, closed):
+    checks = plan['boot_fences']
+    require(set(checks) == {'files', 'units'} and type(checks['files']) is list and
+            type(checks['units']) is dict and len(checks['files']) <= 128 and len(checks['units']) <= 32,
+            'HOST_SUCCESSOR_BOOT_FENCES')
+    files = {item['path']: item['sha256'] for item in checks['files']}
+    require(len(files) == len(checks['files']) and
+            {item['old_entrypoint'] for item in plan['endpoints'].values()} <= set(files) and
+            (plan['role'] != 'RU' or checks['units']), 'HOST_SUCCESSOR_OLD_ENTRYPOINT_FENCES')
+    for binding in checks['files']:
+        receiver.pinned(binding)
+    budget = Budget(time.time()+30)
+    for name, binding in checks['units'].items():
+        require(re.fullmatch(r'[a-zA-Z0-9_.@:-]+\.(service|timer|path)', name) and
+                set(binding) == {'fragment', 'dropins'}, 'HOST_SUCCESSOR_OLD_UNIT_BINDING')
+        receiver.pinned(binding['fragment'])
+        for item in binding['dropins']:
+            receiver.pinned(item)
+        raw = command('/usr/bin/systemctl', 'show', name, '-p',
+            'LoadState,ActiveState,MainPID,Job,NeedDaemonReload,FragmentPath,DropInPaths', budget=budget)
+        actual = dict(line.split('=', 1) for line in raw.splitlines() if '=' in line)
+        require(actual['LoadState'] == 'loaded' and actual['NeedDaemonReload'] == 'no' and
+                actual['FragmentPath'] == binding['fragment']['path'] and
+                actual['DropInPaths'].split() == [item['path'] for item in binding['dropins']],
+                'HOST_SUCCESSOR_OLD_UNIT_PROFILE')
+        if closed:
+            require(actual['ActiveState'] in ('inactive', 'failed') and actual.get('MainPID', '0') == '0' and
+                    actual['Job'] == '', 'HOST_SUCCESSOR_OLD_WRITER_RUNNING')
+    for role, binding in plan['old_policies'].items():
+        policy = json.loads(receiver.pinned(binding))
+        gate = Gate(plan['endpoints'][role]['old_gate'])
+        with ExitStack() as stack:
+            capture_receiver.admission_policy(stack, gate, Path(binding['path']), binding['sha256'])
+            if closed:
+                stack.enter_context(gate.drain(1))
+                value = dict(schema=1, generation=policy['generation'], operation=plan['operation'],
+                             manifest_sha256=plan['manifest_sha256'], policy_sha256=binding['sha256'])
+                require(read(gate.directory/'receiver-closed.json') == json.dumps(value, sort_keys=True).encode()+b'\n',
+                        'HOST_SUCCESSOR_OLD_GATE_CHANGED')
+    budget.remaining()
+    return digest(receiver.canonical(dict(checks=checks, policies=plan['old_policies'])))
+
+
+def certificate(plan, expected, envelope, admitted_at):
+    value = rpc.verified(envelope, plan['authority']['public'])
+    require(set(value) == {'purpose', 'issuer', 'generation', 'target', 'role', 'host_plan_sha256',
+        'contract_sha256', 'operation', 'manifest_sha256', 'effect_id', 'admission_sha256',
+        'runtime_plan_sha256', 'snapshot', 'issued_at', 'expires_at', 'boot_fences_sha256'},
+        'HOST_SUCCESSOR_CERTIFICATE_FIELDS')
+    require(value['purpose'] == ADMISSION and value['issuer'] == plan['authority']['machine_id'] and
+            value['generation'] == plan['authority']['generation'] and value['target'] == plan['machine_id'] and
+            value['role'] == plan['role'] and value['host_plan_sha256'] == expected and
+            value['operation'] == plan['operation'] and value['manifest_sha256'] == plan['manifest_sha256'],
+            'HOST_SUCCESSOR_CERTIFICATE_BINDING')
+    require(set(value['snapshot']) == set(receiver.SNAPSHOT) and
+            value['snapshot']['machine_id'] == value['issuer'] and
+            all(rpc.hex_value(value['snapshot'][key]) for key in receiver.SNAPSHOT if key != 'machine_id') and
+            all(rpc.hex_value(value[key]) for key in ('contract_sha256', 'effect_id', 'admission_sha256',
+                'runtime_plan_sha256', 'boot_fences_sha256')), 'HOST_SUCCESSOR_CERTIFICATE_SNAPSHOT')
+    require(type(value['issued_at']) is int and type(value['expires_at']) is int and
+            0 < value['expires_at']-value['issued_at'] <= 600 and
+            value['issued_at'] <= admitted_at < value['expires_at'] and admitted_at <= time.time(),
+            'HOST_SUCCESSOR_CERTIFICATE_LIFETIME')
+    require(value['boot_fences_sha256'] == fences(plan, closed=True), 'HOST_SUCCESSOR_CERTIFICATE_FENCES')
+    return value
+
+
+def prepared(plan, expected, values):
+    saved = receiver.parsed(Path(plan['root'])/'prepared.json')
+    require(saved == dict(plan_sha256=expected, endpoints=values), 'HOST_SUCCESSOR_PREPARED_CHANGED')
+
+
+def prepare(path, expected):
+    plan = load(path, expected)
+    root = Path(plan['root'])
+    require(not (root/'prepare-intent.json').exists(), 'HOST_SUCCESSOR_PREPARE_UNKNOWN_NO_REPLAY')
+    endpoints(plan, path, expected, installed=False)
+    fences(plan, closed=False)
+    save(root/'prepare-intent.json', dict(plan_sha256=expected))
+    save(root/'controller.lock', dict(plan_sha256=expected))
+    with receiver.controller(root, expected, exclusive=True):
+        for role, item in plan['endpoints'].items():
+            require(not Path(item['entrypoint']).exists() and not Path(item['gate']).exists(), 'HOST_SUCCESSOR_FRESH_PATHS')
+            initialize(item['gate'])
+            descriptor = os.open(item['entrypoint'], os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o700)
+            with os.fdopen(descriptor, 'wb') as stream:
+                stream.write(wrapper(path, expected, role))
+                stream.flush()
+                os.fsync(stream.fileno())
+            sync_directory(Path(item['entrypoint']).parent)
+        save(root/'prepared.json', dict(plan_sha256=expected, endpoints=endpoints(plan, path, expected)))
+    return observe(path, expected)
+
+
+def read_active(plan, expected):
+    path = Path(plan['root'])/'active.json'
+    if not path.exists():
+        require(not (path.parent/'activation-intent.json').exists(), 'HOST_SUCCESSOR_ACTIVATION_UNKNOWN_NO_REPLAY')
+        return None
+    active = receiver.parsed(path)
+    require(set(active) == {'certificate', 'admitted_at'}, 'HOST_SUCCESSOR_ACTIVE_RECORD')
+    require(receiver.parsed(path.parent/'activation-intent.json') == active, 'HOST_SUCCESSOR_ACTIVE_INTENT_CHANGED')
+    certificate(plan, expected, active['certificate'], active['admitted_at'])
+    return active
+
+
+def qualification(plan, expected, values, active, *, drain=False):
+    if drain:
+        for item in plan['endpoints'].values():
+            with Gate(item['gate']).drain(1):
+                pass
+    return dict(plan_sha256=expected, machine_id=plan['machine_id'], boot_id=receiver.BOOT.read_text().strip(),
+                endpoints_sha256=digest(receiver.canonical(values)), fences_sha256=fences(plan, closed=active is not None),
+                active_sha256=None if active is None else digest(receiver.canonical(active)))
+
+
+def qualify(path, expected):
+    plan = load(path, expected)
+    root = Path(plan['root'])
+    with receiver.controller(root, expected, exclusive=True):
+        values = endpoints(plan, path, expected)
+        prepared(plan, expected, values)
+        active = read_active(plan, expected)
+        value = qualification(plan, expected, values, active, drain=True)
+        require(value['boot_id'] == receiver.BOOT.read_text().strip(), 'HOST_SUCCESSOR_BOOT_CHANGED')
+        rpc.atomic(root/'qualified.json', receiver.canonical(value)+b'\n')
+    return observe(path, expected)
+
+
+def observe(path, expected):
+    plan = load(path, expected)
+    with receiver.controller(Path(plan['root']), expected, exclusive=False):
+        values = endpoints(plan, path, expected)
+        prepared(plan, expected, values)
+        active = read_active(plan, expected)
+        qualified = Path(plan['root'])/'qualified.json'
+        current = qualification(plan, expected, values, active)
+        return dict(result='INACTIVE' if active is None else 'ACTIVE', plan_sha256=expected,
+                    source_sha256=plan['source_sha256'], machine_id=plan['machine_id'], role=plan['role'],
+                    boot_id=current['boot_id'], endpoints_sha256=current['endpoints_sha256'],
+                    boot_qualified=qualified.exists() and receiver.parsed(qualified) == current,
+                    certificate=None if active is None else active['certificate'])
+
+
+def activate(path, expected, envelope):
+    plan = load(path, expected)
+    root = Path(plan['root'])
+    with receiver.controller(root, expected, exclusive=True):
+        require(not (root/'activation-intent.json').exists() and not (root/'active.json').exists(),
+                'HOST_SUCCESSOR_ACTIVATION_UNKNOWN_NO_REPLAY')
+        values = endpoints(plan, path, expected)
+        prepared(plan, expected, values)
+        require(receiver.parsed(root/'qualified.json') == qualification(plan, expected, values, None, drain=True),
+                'HOST_SUCCESSOR_FRESH_BOOT_QUALIFICATION')
+        admitted_at = time.time()
+        certificate(plan, expected, envelope, admitted_at)
+        active = dict(certificate=envelope, admitted_at=admitted_at)
+        save(root/'activation-intent.json', active)
+        save(root/'active.json', active)
+        rpc.atomic(root/'qualified.json', receiver.canonical(qualification(plan, expected, values, active))+b'\n')
+    return observe(path, expected)
+
+
+def dispatch(path, expected, role, *, local=False):
+    plan = load(path, expected)
+    require(role in plan['endpoints'], 'HOST_SUCCESSOR_ENDPOINT_ROLE')
+    if local:
+        require(role == 'NL1' and not os.environ.get('SSH_CONNECTION') and not os.environ.get('SSH_ORIGINAL_COMMAND') and
+                Path('/proc/self/cgroup').read_text().splitlines() == ['0::/system.slice/'+plan['api_unit']],
+                'HOST_SUCCESSOR_LOCAL_API_ONLY')
+    else:
+        require(os.environ.get('SSH_CONNECTION') and os.environ.get('SSH_ORIGINAL_COMMAND') ==
+                ('chat-sync' if role == 'chat' else 'register'), 'HOST_SUCCESSOR_FORCED_SSH_ONLY')
+    with receiver.controller(Path(plan['root']), expected, exclusive=False), ExitStack() as stack:
+        values = endpoints(plan, path, expected)
+        prepared(plan, expected, values)
+        active = read_active(plan, expected)
+        require(active is not None, 'HOST_SUCCESSOR_INACTIVE')
+        require(receiver.parsed(Path(plan['root'])/'qualified.json') == qualification(plan, expected, values, active),
+                'HOST_SUCCESSOR_BOOT_NOT_QUALIFIED')
+        item = plan['endpoints'][role]
+        module = capture_mailbox if role == 'chat' else capture_receiver
+        gate, invocation = module.load(stack, Path(item['binding']['path']), item['binding']['sha256'])
+        capture_receiver.run(gate, invocation, policy=Path(item['policy']['path']), policy_sha256=item['policy']['sha256'])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--plan', type=Path, required=True)
+    parser.add_argument('--plan-sha256', required=True)
+    parser.add_argument('action', choices=('prepare', 'qualify', 'observe', 'activate', 'dispatch'))
+    parser.add_argument('--endpoint', choices=('RU', 'NL1', 'NL2', 'chat'))
+    parser.add_argument('--local', action='store_true')
+    arguments = parser.parse_args()
+    if arguments.action == 'dispatch':
+        dispatch(arguments.plan, arguments.plan_sha256, arguments.endpoint, local=arguments.local)
+        return
+    options = (rpc.document(sys.stdin.buffer.read(rpc.LIMIT+1)),) if arguments.action == 'activate' else ()
+    value = globals()[arguments.action](arguments.plan, arguments.plan_sha256, *options)
+    sys.stdout.buffer.write(rpc.canonical(value))
+
+
+if __name__ == '__main__':
+    main()

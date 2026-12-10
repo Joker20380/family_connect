@@ -1,5 +1,13 @@
 # Текущее состояние / Current state
 
+10December18:27UTC — host-local successor receiver is implemented without foreign PID,
+namespace, route keys or state files. Signed admission binds the exact local plan, machine,
+role, generation, canonical snapshot and old fences; fresh local boot qualification checks
+actual inputs and preserves pending/UNKNOWN evidence.120 root receiver/admission tests and5
+CI-routing checks pass. These fixtures are NOT physical distributed admission acceptance;
+the actual NL1 issuer/RPC orchestration and independent-kernel composition are next.
+No production changes, RU client investigation or additional observer. OWNER remains required.
+
 10December18:12UTC — executable e57d5318570ae55edac806ad9d4c5237195240b9 is pushed and
 remote-verified. Android wire passes; actual candidate phase0/Linux/native CI remain running.
 One bounded NL2 follow-up18:09:09UTC passes Family auth/4HTTPS/3DNS/expected egress after a

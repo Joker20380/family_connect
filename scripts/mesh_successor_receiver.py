@@ -200,10 +200,11 @@ def runtime_routes(plan, config):
             'SUCCESSOR_PAID_ROUTE_BINDING')
 
 
-def endpoint_read(plan, role, *, installed=True, plan_path=None, expected=None):
+def endpoint_read(plan, role, *, installed=True, plan_path=None, expected=None, physical=False, render=None):
     item = plan['endpoints'][role]
-    require(set(item) == {'kind', 'entrypoint', 'native', 'paid', 'binding', 'policy', 'gate',
-                         'old_gate', 'old_entrypoint', 'key', 'view', 'route'}, 'SUCCESSOR_ENDPOINT_FIELDS')
+    fields = {'kind', 'entrypoint', 'native', 'paid', 'binding', 'policy', 'gate',
+              'old_gate', 'old_entrypoint', 'key'}
+    require(set(item) == fields | (set() if physical else {'view', 'route'}), 'SUCCESSOR_ENDPOINT_FIELDS')
     require(item['kind'] == ('chat-sync' if role == 'chat' else 'awg-register'), 'SUCCESSOR_ENDPOINT_KIND')
     root = directory(plan['root'])
     gate_path = Path(item['gate'])
@@ -232,19 +233,20 @@ def endpoint_read(plan, role, *, installed=True, plan_path=None, expected=None):
         require((item['native']['sha256'], item['paid']['sha256']) == RECEIVERS[role] and binding ==
                 dict(schema=1, kind='awg-register', capture_gate=item['gate'], entry_path=item['native']['path'],
                      entry_sha256=item['native']['sha256'], libraries=[item['paid']]), 'SUCCESSOR_NATIVE_BINDING')
-    require(set(item['route']) == {'host', 'port', 'user', 'identity', 'known_hosts', 'command'} and
-            item['route']['user'] == 'root' and type(item['route']['port']) is int and
-            1 <= item['route']['port'] <= 65535 and item['route']['command'] ==
-            ('chat-sync' if role == 'chat' else 'register'), 'SUCCESSOR_ROUTE_FIELDS')
-    require(str(ipaddress.IPv4Address(item['route']['host'])) == item['route']['host'] and
-            item['route']['port'] == 22, 'SUCCESSOR_EXPLICIT_IPV4_SSH_ROUTE')
-    pinned(item['route']['identity'])
-    pinned(item['route']['known_hosts'])
+    if not physical:
+        require(set(item['route']) == {'host', 'port', 'user', 'identity', 'known_hosts', 'command'} and
+                item['route']['user'] == 'root' and type(item['route']['port']) is int and
+                1 <= item['route']['port'] <= 65535 and item['route']['command'] ==
+                ('chat-sync' if role == 'chat' else 'register'), 'SUCCESSOR_ROUTE_FIELDS')
+        require(str(ipaddress.IPv4Address(item['route']['host'])) == item['route']['host'] and
+                item['route']['port'] == 22, 'SUCCESSOR_EXPLICIT_IPV4_SSH_ROUTE')
+        pinned(item['route']['identity'])
+        pinned(item['route']['known_hosts'])
     keys = key_read(plan, item)
     result = dict(key_sha256=keys, binding_sha256=item['binding']['sha256'],
                   policy_sha256=item['policy']['sha256'], native_sha256=item['native']['sha256'])
     if installed:
-        require(read(item['entrypoint']) == wrapper(plan_path, expected, role), 'SUCCESSOR_WRAPPER_CHANGED')
+        require(read(item['entrypoint']) == (render or wrapper)(plan_path, expected, role), 'SUCCESSOR_WRAPPER_CHANGED')
         gate = Gate(item['gate'])
         require(not (gate_path/'receiver-closed.json').exists(), 'SUCCESSOR_GENERATION_PERMANENTLY_CLOSED')
         result.update(gate_pins={name: list(value) for name, value in gate.pins.items()},
@@ -299,7 +301,7 @@ def prepare(path, expected):
         return result
 
 
-def permit_read(contract_path, contract_pin, runtime_path, runtime_pin, admission_path, admission_pin, *, admitted_at):
+def authority_read(runtime_path, runtime_pin, admission_path, admission_pin, *, admitted_at):
     runtime = json.loads(pinned(dict(path=str(runtime_path), sha256=runtime_pin)))
     require(runtime['schema'] == 'fc-mesh-transfer-operation-v1' and
             runtime['source_sha256'] == pin(Path(__file__).with_name('mesh_normal_target.py'))['sha256'],
@@ -309,11 +311,7 @@ def permit_read(contract_path, contract_pin, runtime_path, runtime_pin, admissio
             'SUCCESSOR_EXACT_SEPARATE_ADMISSION')
     config_binding = runtime['pinnedconfigs']['normal_target']
     config = json.loads(pinned(config_binding))
-    require(config['schema'] == 'fc-mesh-normal-target-v1' and config['successor_receiver'] ==
-            dict(script=pin(Path(__file__).resolve()), plan=dict(path=str(contract_path), sha256=contract_pin)),
-            'SUCCESSOR_RUNTIME_CONTRACT_BINDING')
-    contract = json.loads(pinned(dict(path=str(contract_path), sha256=contract_pin)))
-    runtime_routes(contract, config)
+    require(config['schema'] == 'fc-mesh-normal-target-v1', 'SUCCESSOR_RUNTIME_SCHEMA')
     mapping_raw = read(config['mapping']['path'])
     mapping = json.loads(mapping_raw)
     if config['mapping']['sha256'] is None:
@@ -348,6 +346,16 @@ def permit_read(contract_path, contract_pin, runtime_path, runtime_pin, admissio
     require(claim['schema'] == permit['schema'] and claim['successor'] == 'NL1' and
             all(claim[name] == permit[name] for name in ('operation', 'manifest_sha256', 'expires_at', 'snapshot')) and
             claim['plan_sha256'] == permit['operation_plan_sha256'], 'SUCCESSOR_CANONICAL_EXCLUSIVE_CLAIM')
+    return permit, config
+
+
+def permit_read(contract_path, contract_pin, runtime_path, runtime_pin, admission_path, admission_pin, *, admitted_at):
+    permit, config = authority_read(runtime_path, runtime_pin, admission_path, admission_pin, admitted_at=admitted_at)
+    require(config['successor_receiver'] ==
+            dict(script=pin(Path(__file__).resolve()), plan=dict(path=str(contract_path), sha256=contract_pin)),
+            'SUCCESSOR_RUNTIME_CONTRACT_BINDING')
+    contract = json.loads(pinned(dict(path=str(contract_path), sha256=contract_pin)))
+    runtime_routes(contract, config)
     for endpoint in contract['endpoints'].values():
         closed = parsed(Path(endpoint['old_gate'])/'receiver-closed.json')
         require(closed['operation'] == permit['operation'] and closed['manifest_sha256'] == permit['manifest_sha256'],

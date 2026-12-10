@@ -1,5 +1,36 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Host-local successor engine (18:27UTC)
+
+`mesh_successor_host.py` separates each machine's endpoint/gate/forced-key configuration
+from foreign namespaces, PIDs, shared files and outbound SSH private keys. Admission requires
+an Ed25519 certificate from the separately trusted NL1 receipt identity, bound to the exact
+host, role, generation, local configuration, effect, runtime/admission/snapshot and durable
+old-fence profiles. Initial acceptance has a bounded600s maximum lifetime. An already accepted
+immutable certificate is retained after that grant expires; it cannot be activated again.
+No MESH signer private key is delivered to another role.
+
+Every dispatch checks the durable local old gate and pinned entrypoints/PID1 profiles.
+Reboot makes the qualification stale; explicit local qualification checks current machine,
+boot, sources, endpoints, old stopped units and real native pending markers before replacing
+the boot checkpoint. It does not erase UNKNOWN or reissue admission. Status remains read-only;
+active native effects are not drained by normal observation. Partial prepare/activation is
+retained and refuses replay. Automatic PID1 boot integration is still pending.
+
+The legacy v1 authority validator is extracted without weakening its canonical exclusive
+claim, separate permit and applied-snapshot checks. Default v1 endpoint/route validation is
+unchanged.120 root tests pass13.95s;5 CI-routing checks pass0.10s. Tests use synthetic signed
+admission/native child fixtures, including mocked PID1 profiles: they are NOT genuine physical
+authority-transfer/reboot acceptance. Initial40 tests passed with one regex warning, corrected
+in the accepted candidate. Capsule SHA256
+`d787d147718955fe810a4ed566f0befe772c291f488ccce79619963981b2d10b` and logs are retained under
+LinuxData `physical-successor-20261210`; no private artifacts enter Git.
+
+NEXT is the canonical NL1 certificate issuer and restricted distributed RPC orchestration,
+then complete independent-kernel qualification. Current e57d5318 CI remains running for
+phase0/Linux/native at18:27; Android previously passes. No production installation/restart,
+CLOSE, operational rollback, extra observer or RU client investigation was performed.
+
 ## Point-in-time traffic and source handoff (18:12UTC)
 
 One finite serialized NL2 matrix, after a pause from the earlier failed setup, passes at
