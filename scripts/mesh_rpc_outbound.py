@@ -41,6 +41,16 @@ class Outbound(History):
                     (request['boot_id'] is None or request['boot_id'] == identity['boot_id']),
                     'RPC_OUTBOUND_RESPONSE_BINDING')
         result = response['result']
+        if request['action'] == 'reconcile':
+            rpc.require(type(result) is dict and set(result) == {'state', 'response', 'replay_permitted'} and
+                        result['state'] == 'COMPLETED' and result['replay_permitted'] is False,
+                        'RPC_OUTBOUND_RECONCILIATION_UNPROVEN')
+            original = rpc.verified(result['response'], self.binding['receipt_public'])
+            rpc.require(original['purpose'] == rpc.PURPOSE and original['request_id'] == request['payload'] and
+                        all(original['identity'][name] == identity[name] for name in
+                            ('machine_id', 'role', 'generation', 'config_sha256')),
+                        'RPC_OUTBOUND_RECONCILIATION_BINDING')
+            return
         rpc.require(isinstance(result, dict) and (request['action'] in ('status', 'qualify', 'result') or
                     isinstance(result.get('result'), str) and result['result'] and 'state' not in result),
                     'RPC_OUTBOUND_UNRESOLVED')
@@ -62,7 +72,7 @@ class Outbound(History):
             return None
         value = {name: rpc.document(rpc.private(directory/(name+'.json')).read_bytes())
                  for name in ('request', 'response')}
-        if value['request']['body']['action'] not in ('status', 'qualify', 'result') and 'state' in value['response']['body']['result']:
+        if value['request']['body']['action'] not in ('status', 'qualify', 'result', 'reconcile') and 'state' in value['response']['body']['result']:
             return None
         self.settlement(value)
         rpc.require(directory.name == value['request']['body']['id'], 'RPC_OUTBOUND_DIRECTORY_BINDING')

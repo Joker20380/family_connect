@@ -1,5 +1,45 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Explicit proven-effect recovery on separate kernels (19:58UTC)
+
+The host RPC contract accepts a fresh signed `reconcile` request only for a configured,
+read-only, pinned domain verifier. It first requalifies the actual local environment and
+authorizes the controller. The successor verifier requires the original immutable activation,
+exact certificate/request binding, actual admission time within the original request window,
+current boot qualification and all old fences. Missing/partial/mismatched effects refuse.
+An expired original grant can only prove an already accepted effect; it cannot activate anew.
+
+Settlement atomically records the original request with a new signed reconciliation request
+and domain proof, preserving the original sequence floor and recording the actual new boot.
+It does not fabricate an old response. Crashes before commit leave EXECUTING; crashes after
+commit use independent result readback. The explicit distributed recovery path requires an
+independent matching ACTIVE observation first. Ordinary observation and boot startup never
+settle UNKNOWN automatically. Historical isolated1832 is untouched and not eligible for this
+new host-v2 contract. Original uncertain outbound evidence is retained, not silently deleted.
+
+192 RPC/receiver/issuer/history regressions pass165.56s, including SIGKILL at both transaction
+boundaries, missing/forged/stale evidence, disk reserve, two history rollovers and the existing
+10,081-cycle synthetic seven-day-equivalent case.19 final outbound tests pass7.31s after
+adding archive validation for reconciliation receipts; the3MiB pin correction also remains
+in this candidate. This is not seven real production days or a full native coordinator soak.
+
+Private kernel-m first proves the recovery boundary111.669s. Final kernel-n repeats only
+after the outbound contract changes and adds actual RPC rollover:136.738s, four archive
+generations,24 active records. On three independent kernels/disks, RU/NL1 activation uses
+real restricted SSH; NL2 receives a signed request through the fixture fault injector, which
+SIGKILLs the real Host dispatcher after actual local activation but before journal commit.
+After kernel reboot, the generated RPC boot unit correctly refuses unresolved ownership.
+NL1 then reconciles through real restricted SSH and qualifies the journal, without executing
+activation again. Subsequent native registration/paid enforcement/idempotence/revocation and
+all three clean kernel reboots pass. All guests stop, zero production writes; source/driver
+hashes and raw private evidence are retained under `physical-successor-20261210/kernel-n`.
+
+Admission still uses a bounded fixture issuer. Canonical full closure/capture/permit,
+normal API/chat/scheduler composition and production OWNER-independent renewal remain gates.
+The latest earlier pushed/verified executable0c591f18 has Android48632090647 SUCCESS;
+phase048632090652 and Linux48632090622 were running19:55UTC. New code requires new exact-SHA CI.
+No installed runtime/app versions or production paths change; rollback is source-only.
+
 ## CI interpreter pin construction correction (19:46UTC)
 
 Actual fdd26baf phase0 tests/failover root contexts fail in `receiver.pin(sys.executable)`:

@@ -180,7 +180,7 @@ def test_local_boot_qualification_excludes_live_rpc_execution(host):
 def request(host, action, payload=None, **changes):
     node, key, root = host
     sequence = 0
-    if action not in ('status', 'qualify', 'result'):
+    if action not in ('status', 'qualify', 'result', 'observe', 'reconcile'):
         sequence = getattr(node, 'test_sequence', 0)+1
         node.test_sequence = sequence
     body = dict(purpose=rpc.PURPOSE, id=os.urandom(32).hex(), controller=node.config['controller']['machine_id'],
@@ -189,6 +189,136 @@ def request(host, action, payload=None, **changes):
                 action=action, payload=payload, sequence=sequence)
     body.update(changes)
     return rpc.signed(body, key)
+
+
+def reconcilable(host):
+    node, key, root = host
+    handler = root/'reconcile.py'
+    handler.write_text('''import json,sys,hashlib,time
+from pathlib import Path
+def encoded(value):return json.dumps(value,sort_keys=True,separators=(',',':')).encode()
+payload=json.load(sys.stdin)
+request=payload['request']
+effects=(Path(sys.argv[1])/'effects').read_bytes()
+assert effects==((request['payload']['operation']+'\\n').encode())
+print(encoded(dict(result='PROVEN_COMPLETED',identity=payload['identity'],
+request_sha256=hashlib.sha256(encoded(request)).hexdigest(),observed_at=time.time(),
+evidence_sha256=hashlib.sha256(effects).hexdigest(),
+value=dict(result='UNIT_EFFECT_APPLIED',operation=request['payload']['operation']))).decode(),end='')
+''')
+    handler.chmod(0o600)
+    profile = dict(node.config['qualification'], argv=[node.config['qualification']['argv'][0], '-I', '-B',
+        str(handler), str(root)], pins=[node.config['qualification']['pins'][0],
+        dict(path=str(handler), sha256=rpc.digest(handler.read_bytes()))], terminal_results=['PROVEN_COMPLETED'])
+    journal = root/'recoverable-journal'
+    journal.mkdir(mode=0o700)
+    config = dict(node.config, root=str(journal), reconciliations={'register': profile})
+    node = rpc.Host(config, rpc.digest(rpc.canonical(config)))
+    node.prepare()
+    return node, key, root
+
+
+def pending_effect(host):
+    node, key, root = host
+    node.dispatch(request(host, 'qualify'))
+    original = request(host, 'register', dict(operation='actual-uncertain-effect', fail=True))
+    with pytest.raises(subprocess.CalledProcessError):
+        node.dispatch(original)
+    return original
+
+
+def test_proof_based_reconciliation_preserves_original_and_never_reexecutes(host, monkeypatch):
+    current = reconcilable(host)
+    node, key, root = current
+    original = pending_effect(current)
+    original_boot = node.identity()['boot_id']
+    boot = root/'reboot-id'
+    boot.write_text('11111111-2222-3333-4444-555555555555\n')
+    monkeypatch.setattr(rpc, 'BOOT', boot)
+    with pytest.raises(ValueError, match='UNRESOLVED'): node.qualify_local()
+    settled = node.dispatch(request(current, 'reconcile', original['body']['id']))['body']['result']
+    assert settled['state'] == 'COMPLETED' and settled['replay_permitted'] is False
+    answer = settled['response']['body']
+    assert answer['identity']['boot_id'] != original_boot
+    assert answer['reconciliation']['proof']['request_sha256'] == rpc.digest(rpc.canonical(original['body']))
+    with node.connection() as connection:
+        assert connection.execute('SELECT request FROM requests').fetchone()[0] == rpc.canonical(original['body'])
+        assert connection.execute('SELECT requests,high_water,pending FROM checkpoint').fetchone() == (1, 1, None)
+    repeated = node.dispatch(request(current, 'reconcile', original['body']['id']))['body']['result']
+    assert repeated == settled
+    assert node.qualify_local()['identity'] == node.identity()
+    assert (root/'effects').read_text() == 'actual-uncertain-effect\n'
+
+
+@pytest.mark.parametrize('defect', ['missing-effect', 'wrong-identity', 'stale-proof', 'full-disk'])
+def test_reconciliation_failure_retains_pending_without_replay(host, monkeypatch, defect):
+    current = reconcilable(host)
+    node, key, root = current
+    original = pending_effect(current)
+    before = (node.root/'qualified.json').read_bytes()
+    invoke = node.invoke
+    def corrupted(action, payload):
+        value = invoke(action, payload)
+        if action is node.reconciliations['register']:
+            if defect == 'wrong-identity': value['identity'] = dict(value['identity'], generation=999)
+            if defect == 'stale-proof': value['observed_at'] = 1
+        return value
+    monkeypatch.setattr(node, 'invoke', corrupted)
+    if defect == 'missing-effect': (root/'effects').unlink()
+    if defect == 'full-disk': monkeypatch.setattr(rpc.shutil, 'disk_usage', lambda path: SimpleNamespace(free=0))
+    with pytest.raises((ValueError, subprocess.CalledProcessError)):
+        node.dispatch(request(current, 'reconcile', original['body']['id']))
+    with node.connection() as connection:
+        assert connection.execute('SELECT pending FROM checkpoint').fetchone()[0] == original['body']['id']
+        assert node.recorded(connection, original['body']['id'])[0] == 'EXECUTING'
+    assert (node.root/'qualified.json').read_bytes() == before
+
+
+@pytest.mark.parametrize('boundary', ['before-commit', 'after-commit'])
+def test_sigkill_reconciliation_has_atomic_durable_outcome(host, boundary):
+    current = reconcilable(host)
+    node, key, root = current
+    original = pending_effect(current)
+    envelope = request(current, 'reconcile', original['body']['id'])
+    program = '''import json,os,signal,sys
+from control.mesh_host_rpc import Host
+node=Host(json.loads(sys.argv[1]),sys.argv[2])
+if sys.argv[4]=='before-commit':
+    old=node.recorded
+    def recorded(connection,identifier):
+        value=old(connection,identifier)
+        if connection.in_transaction and value[0]=='COMPLETED':os.kill(os.getpid(),signal.SIGKILL)
+        return value
+    node.recorded=recorded
+else:
+    old=node.response
+    def response(request,result):
+        if request['action']=='reconcile':os.kill(os.getpid(),signal.SIGKILL)
+        return old(request,result)
+    node.response=response
+node.dispatch(json.loads(sys.argv[3]))
+'''
+    child = subprocess.run([sys.executable, '-c', program, json.dumps(node.config), node.pin,
+                            json.dumps(envelope), boundary], timeout=15)
+    assert child.returncode == -signal.SIGKILL
+    result = node.dispatch(request(current, 'result', original['body']['id']))['body']['result']
+    assert result['state'] == ('EXECUTING' if boundary == 'before-commit' else 'COMPLETED')
+    node.dispatch(request(current, 'reconcile', original['body']['id']))
+    assert (root/'effects').read_text() == 'actual-uncertain-effect\n'
+
+
+def test_reconciled_evidence_survives_two_history_rollovers(host):
+    current = reconcilable(host)
+    node, key, root = current
+    original = pending_effect(current)
+    settled = node.dispatch(request(current, 'reconcile', original['body']['id']))['body']['result']['response']
+    for index in range(70):
+        node.dispatch(request(current, 'register', dict(operation='later-'+str(index))))
+    with node.connection() as connection:
+        assert connection.execute('SELECT archived FROM checkpoint').fetchone()[0] >= 32
+        assert node.recorded(connection, original['body']['id'])[1] == settled
+        assert connection.execute('SELECT state FROM requests WHERE id=?', (original['body']['id'],)).fetchone()[0] == 'ARCHIVED'
+    assert (root/'effects').read_text().splitlines().count('actual-uncertain-effect') == 1
 
 
 def test_real_child_effect_and_response_loss_do_not_reexecute(host):
@@ -610,6 +740,44 @@ def test_outbound_history_rolls_twice_and_retired_ids_cannot_be_sent_again(host,
     with pytest.raises(ValueError, match='RETIRED_REPLAY'):
         with ledger.session(records[0][1]['body']['id']):
             pytest.fail('retired request reached dispatch')
+
+
+def test_outbound_reconciliation_keeps_signed_proof_across_rollovers(host, outbound):
+    node, key, root = host
+    ledger, peer = outbound
+    original = request(host, 'register', dict(operation='proved-original'))
+    proof = node.response(original['body'], dict(result='UNIT_EFFECT_APPLIED'))
+    envelope = request(host, 'reconcile', original['body']['id'], id='0'*64)
+    answer = node.response(envelope['body'], dict(state='COMPLETED', response=proof, replay_permitted=False))
+    with ledger.session(envelope['body']['id']) as directory:
+        directory.mkdir(mode=0o700)
+        rpc.atomic(directory/'request.json', rpc.canonical(envelope))
+        rpc.atomic(directory/'response.json', rpc.canonical(answer))
+    for sequence in range(80):
+        outgoing_record(host, outbound, sequence)
+    assert ledger.verify()['generation'] >= 2
+    assert not directory.exists()
+    ledger.settlement(dict(request=envelope, response=answer))
+
+
+@pytest.mark.parametrize('defect', ['unknown', 'replay', 'wrong-original', 'wrong-generation'])
+def test_outbound_reconciliation_refuses_unbound_or_uncertain_proof(host, outbound, defect):
+    node, key, root = host
+    ledger, peer = outbound
+    original = request(host, 'register', dict(operation='original'))
+    proof = node.response(original['body'], dict(result='UNIT_EFFECT_APPLIED'))
+    envelope = request(host, 'reconcile', original['body']['id'])
+    result = dict(state='COMPLETED', response=proof, replay_permitted=False)
+    if defect == 'unknown': result['state'] = 'UNKNOWN'
+    if defect == 'replay': result['replay_permitted'] = True
+    if defect in ('wrong-original', 'wrong-generation'):
+        body = proof['body']
+        if defect == 'wrong-original': body['request_id'] = 'f'*64
+        else: body['identity']['generation'] += 1
+        result['response'] = rpc.signed(body, node.key)
+    answer = node.response(envelope['body'], result)
+    with pytest.raises(ValueError, match='RECONCILIATION'):
+        ledger.settlement(dict(request=envelope, response=answer))
 
 
 @pytest.mark.parametrize('kind', ['missing-response', 'unknown-response'])

@@ -246,6 +246,19 @@ def recover(path, expected):
         require(set(intent) == {'plan_sha256', 'endpoints_sha256', 'certificates', 'runtime', 'admission'} and
                 intent['plan_sha256'] == expected and set(intent['certificates']) == set(ROLES),
                 'DISTRIBUTED_INTENT_CHANGED')
+        for role, peer in peers.items():
+            status = peer.call('status', None, None)['body']
+            if status['result']['unresolved']:
+                pending = status['result'].get('pending')
+                require(rpc.hex_value(pending), 'DISTRIBUTED_RPC_UNRESOLVED')
+                boot = status['identity']['boot_id']
+                current = peer.call('observe', dict(name=plan['hosts'][role]['closed'], value=None), boot)['body']['result']
+                require(current['result'] == 'ACTIVE' and current['boot_qualified'] and current['old_closed'] and
+                        current['certificate'] == intent['certificates'][role], 'DISTRIBUTED_RECONCILIATION_NOT_PROVEN')
+                settled = peer.call('reconcile', pending, boot)['body']['result']
+                require(settled['state'] == 'COMPLETED' and settled['replay_permitted'] is False,
+                        'DISTRIBUTED_RECONCILIATION_UNSETTLED')
+                peer.call('qualify', None, boot)
         values = observations(plan, peers, closed=True)
         endpoints = rpc.digest(rpc.canonical({role: value['endpoints_sha256'] for role, value in values.items()}))
         require(endpoints == intent['endpoints_sha256'] and receiver.parsed(root/'prepared.json') == dict(

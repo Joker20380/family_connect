@@ -74,7 +74,7 @@ def contract(prepared, monkeypatch):
     admission_pin = write(prepared['admission_path'], admission)['sha256']
     write(prepared['claim'], dict(admission, successor='NL1', plan_sha256=admission['operation_plan_sha256']))
     calls = []
-    options = dict(lose_after=None, unresolved=None)
+    options = dict(lose_after=None, unresolved=None, proven_pending=False)
 
     class Peer:
         def __init__(self, value): self.config = value
@@ -85,8 +85,16 @@ def contract(prepared, monkeypatch):
             calls.append((role, action, copy.deepcopy(payload)))
             identity = dict(machine_id=node['machine_id'], role=role, boot_id=node['boot_id'])
             if action == 'status':
-                return dict(body=dict(identity=identity, result=dict(unresolved=int(options['unresolved'] == role))))
+                return dict(body=dict(identity=identity, result=dict(unresolved=int(options['unresolved'] == role),
+                    pending='e'*64 if options['unresolved'] == role and options['proven_pending'] else None)))
             assert boot == node['boot_id']
+            if action == 'reconcile':
+                assert options['proven_pending'] and options['unresolved'] == role and node['result'] == 'ACTIVE'
+                options['unresolved'] = None
+                return dict(body=dict(identity=identity, result=dict(state='COMPLETED', replay_permitted=False)))
+            if action == 'qualify':
+                assert options['unresolved'] != role
+                return dict(body=dict(identity=identity, result=dict(result='LOCAL_RUNTIME_QUALIFIED')))
             if action == 'successor-activate':
                 assert node['result'] == 'INACTIVE'
                 node.update(result='ACTIVE', certificate=payload)
@@ -262,3 +270,24 @@ def test_unresolved_remote_record_prevents_forward_recovery(contract):
     with pytest.raises(ValueError, match='RPC_UNRESOLVED'):
         distributed.recover(contract['path'], contract['pin'])
     assert snapshot(Path(contract['plan']['root'])) == before
+
+
+def test_forward_recovery_reconciles_proven_effect_without_reactivation(contract):
+    prepare(contract)
+    contract['options']['lose_after'] = 'RU'
+    with pytest.raises(ConnectionError): activate(contract)
+    contract['options'].update(unresolved='RU', proven_pending=True, lose_after=None)
+    assert distributed.recover(contract['path'], contract['pin'])['result'] == 'ACTIVE'
+    assert sum(action == 'successor-activate' for role, action, payload in contract['calls']) == 3
+    assert sum(action == 'reconcile' for role, action, payload in contract['calls']) == 1
+
+
+def test_forward_recovery_never_reconciles_absent_business_effect(contract):
+    prepare(contract)
+    contract['options']['lose_after'] = 'RU'
+    with pytest.raises(ConnectionError): activate(contract)
+    contract['options'].update(unresolved='RU', proven_pending=True)
+    contract['nodes']['RU']['result'] = 'INACTIVE'
+    with pytest.raises(ValueError, match='RECONCILIATION_NOT_PROVEN'):
+        distributed.recover(contract['path'], contract['pin'])
+    assert not any(action == 'reconcile' for role, action, payload in contract['calls'])

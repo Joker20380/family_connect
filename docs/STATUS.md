@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+10December19:58UTC — proof-based RPC reconciliation is implemented and independently
+qualified on three kernels (kernel-n,136.738s). SIGKILL after actual local activation leaves
+EXECUTING; reboot blocks automatic RPC qualification; a fresh signed SSH reconciliation
+proves the exact immutable activation and clears only that pending owner without replay.
+Original request plus new signed proof remain archived; real RPC history crosses four
+boundaries (24 active records). Native business, paid revocation and all host reboots pass.
+192 regressions pass165.56s; final outbound subset19 pass7.31s. These are isolated receiver
+gates, NOT canonical transfer or production autonomy. No production writes/restarts.
+NEXT: full physical canonical closure/capture/admission composition and normal scheduler/API.
+
 10December19:46UTC — phase0's interpreter-pin failure is reproduced with a3MiB runtime
 input (before:1 failed/3 passed). Pin construction now uses the existing32MiB executable
 consumer bound; ordinary JSON reads stay2MiB, trusted ownership/mode/link checks remain.

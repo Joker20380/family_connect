@@ -221,9 +221,79 @@ def activate():
             expires_at=int(time.time())+300, boot_fences_sha256=current['fences_sha256'])
         certificate = rpc.signed(value, rpc.Ed25519PrivateKey.from_private_bytes((ROOT/'authority.key').read_bytes()))
         store(ROOT/('certificate-'+role+'.json'), certificate)
+        if role == 'NL2':
+            peer = Peer(load('peer-'+role+'.json'))
+            envelope = peer.request('successor-activate', certificate, current['boot_id'])
+            store(ROOT/'uncertain-request.json', envelope)
+            result[role] = dict(result='INJECT_AFTER_REAL_LOCAL_EFFECT', envelope=envelope)
+            continue
         result[role] = invoke(role, 'successor-activate', certificate)
         assert result[role]['result'] == 'ACTIVE'
     return result
+
+
+def crash_activation(envelope):
+    assert ROLE == 'NL2'
+    config = load('rpc-config.json')
+    program = '''import json,os,signal,sys
+sys.path.insert(0,'/opt/fc-rpc-source')
+from control.mesh_host_rpc import Host
+node=Host(json.loads(sys.argv[1]),sys.argv[2])
+original=node.invoke
+def invoke(action,payload):
+    result=original(action,payload)
+    if action is node.config['actions']['successor-activate']:
+        os.kill(os.getpid(),signal.SIGKILL)
+    return result
+node.invoke=invoke
+node.dispatch(json.loads(sys.argv[3]))
+'''
+    child = subprocess.run([PYTHON, '-I', '-B', '-c', program, json.dumps(config),
+        rpc.digest(rpc.canonical(config)), json.dumps(envelope)], timeout=45)
+    assert child.returncode == -9
+    store(ROOT/'uncertain-request.json', envelope)
+    return pending()
+
+
+def pending():
+    config = load('rpc-config.json')
+    node = rpc.Host(config, rpc.digest(rpc.canonical(config)))
+    with node.connection() as connection:
+        identifier = connection.execute('SELECT pending FROM checkpoint').fetchone()[0]
+        recorded = node.recorded(connection, load('uncertain-request.json')['body']['id'])
+    return dict(pending=identifier, state=recorded[0],
+        active=successor.observe(PLAN, successor.receiver.pin(PLAN)['sha256'], closed=True),
+        unit=command(['systemctl', 'show', RPC_UNIT, '-p', 'ActiveState,Result,ExecMainStatus']).stdout.decode())
+
+
+def reconcile_activation():
+    assert ROLE == 'NL1'
+    peer = Peer(load('peer-NL2.json'))
+    status = peer.call('status', None, None)['body']
+    original = load('uncertain-request.json')
+    assert status['result']['pending'] == original['body']['id'] and status['result']['unresolved'] == 1
+    boot = status['identity']['boot_id']
+    result = peer.call('reconcile', original['body']['id'], boot)['body']['result']
+    response = rpc.verified(result['response'], peer.config['receipt_public'])
+    assert result['state'] == 'COMPLETED' and response['identity']['boot_id'] == boot
+    assert response['reconciliation']['proof']['value']['certificate'] == original['body']['payload']
+    assert response['reconciliation']['proof']['request_sha256'] == rpc.digest(rpc.canonical(original['body']))
+    peer.call('qualify', None, boot)
+    assert peer.call('status', None, None)['body']['result']['unresolved'] == 0
+    return dict(result='PROVEN_COMPLETED_WITHOUT_REEXECUTION', original_boot=original['body']['boot_id'], boot_id=boot)
+
+
+def outbound_history():
+    from scripts.mesh_rpc_outbound import Outbound
+    assert ROLE == 'NL1'
+    peer = Peer(load('peer-NL2.json'))
+    for index in range(80):
+        assert peer.call('status', None, None)['body']['result']['unresolved'] == 0
+    value = Outbound(peer).verify()
+    assert value['generation'] >= 2
+    active = len(list((peer.root/'records/publications/rpc').iterdir()))
+    assert active <= 32
+    return dict(result='ACTUAL_RPC_OUTBOUND_ROLLOVER', generation=value['generation'], active=active)
 
 
 def inspect():
@@ -332,6 +402,14 @@ def handle(request):
         return connect(request['hosts'])
     if action == 'activate':
         return activate()
+    if action == 'crash-activation':
+        return crash_activation(request['envelope'])
+    if action == 'pending':
+        return pending()
+    if action == 'reconcile-activation':
+        return reconcile_activation()
+    if action == 'outbound-history':
+        return outbound_history()
     if action == 'inspect':
         return inspect()
     if action == 'native-setup':

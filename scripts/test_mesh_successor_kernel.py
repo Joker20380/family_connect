@@ -110,9 +110,22 @@ def inside(root):
         controller = guests['NL1']
         controller.request('connect', hosts=hosts)
         active = controller.request('activate', _timeout=120)
-        assert all(value['result'] == 'ACTIVE' for value in active.values())
-        result['signed_restricted_admission_rpc'] = 'PASS'
+        assert all(active[role]['result'] == 'ACTIVE' for role in ('RU', 'NL1'))
+        assert active['NL2']['result'] == 'INJECT_AFTER_REAL_LOCAL_EFFECT'
+        uncertain = guests['NL2'].request('crash-activation', envelope=active['NL2']['envelope'], _timeout=60)
+        assert uncertain['state'] == 'EXECUTING' and uncertain['active']['result'] == 'ACTIVE'
+        guests['NL2'].request('flush')
+        rebooted = guests['NL2'].reset()
+        blocked = guests['NL2'].request('pending')
+        assert rebooted['boot_id'] != initial['NL2']['boot_id'] and blocked['state'] == 'EXECUTING'
+        assert blocked['active']['boot_qualified'] and 'Result=exit-code' in blocked['unit']
+        reconciled = controller.request('reconcile-activation', _timeout=90)
+        assert reconciled['original_boot'] != reconciled['boot_id']
+        assert reconciled['result'] == 'PROVEN_COMPLETED_WITHOUT_REEXECUTION'
+        result['signed_restricted_admission_rpc'] = 'RU_NL1_PASS_NL2_SIGNED_LOCAL_CRASH_INJECTION'
+        result['real_effect_sigkill_reboot_reconciliation_rpc'] = 'PASS'
         original = controller.request('readback')
+        result['actual_rpc_history_rollover'] = controller.request('outbound-history', _timeout=120)
         for guest in guests.values():
             guest.request('native-setup', _timeout=90)
         controller.request('business', _timeout=120)

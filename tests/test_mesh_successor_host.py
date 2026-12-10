@@ -342,6 +342,43 @@ def test_rpc_authorizer_binds_business_admission_or_read_only_allowlist(local):
     assert not (Path(plan['root'])/'active.json').exists()
 
 
+def reconciliation_request(local, certificate):
+    plan, path, pin, key = local
+    current = identity(local)
+    return dict(identity=current, request=dict(purpose=rpc.PURPOSE, controller=plan['authority']['machine_id'],
+        target=plan['machine_id'], generation=plan['authority']['generation'], config_sha256=current['config_sha256'],
+        action='successor-activate', payload=certificate, issued_at=int(time.time())-1, deadline=int(time.time())+30))
+
+
+def test_reconciliation_reads_exact_durable_activation_without_replaying(local, monkeypatch):
+    plan, path, pin, key = ready(local)
+    certificate = grant(local)
+    payload = reconciliation_request(local, certificate)
+    host.activate(path, pin, certificate)
+    monkeypatch.setattr(host.time, 'time', lambda: certificate['body']['expires_at']+1000)
+    before = snapshot(Path(plan['root']))
+    result = host.rpc_reconcile(path, pin, payload)
+    assert result['result'] == 'PROVEN_COMPLETED' and result['value']['result'] == 'ACTIVE'
+    assert result['request_sha256'] == rpc.digest(rpc.canonical(payload['request']))
+    assert snapshot(Path(plan['root'])) == before
+
+
+@pytest.mark.parametrize('defect', ['inactive', 'partial', 'different-certificate', 'wrong-generation', 'wrong-window', 'missing-fence'])
+def test_reconciliation_never_settles_unproven_activation(local, defect):
+    plan, path, pin, key = ready(local)
+    certificate = grant(local)
+    payload = reconciliation_request(local, certificate)
+    if defect != 'inactive': host.activate(path, pin, certificate)
+    if defect == 'partial': (Path(plan['root'])/'active.json').unlink()
+    if defect == 'different-certificate': payload['request']['payload'] = grant(local, effect_id='e'*64)
+    if defect == 'wrong-generation': payload['request']['generation'] += 1
+    if defect == 'wrong-window': payload['request']['deadline'] = 1
+    if defect == 'missing-fence': (Path(plan['endpoints']['NL2']['old_gate'])/'receiver-closed.json').unlink()
+    before = snapshot(Path(plan['root']))
+    with pytest.raises((ValueError, FileNotFoundError)): host.rpc_reconcile(path, pin, payload)
+    assert snapshot(Path(plan['root'])) == before
+
+
 @pytest.mark.parametrize('bad', ['machine_id', 'role', 'generation', 'boot_id'])
 def test_rpc_local_identity_cannot_be_substituted(local, bad):
     plan, path, pin, key = ready(local)

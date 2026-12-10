@@ -333,6 +333,9 @@ def rpc_authorize(path, expected, payload):
             'HOST_SUCCESSOR_RPC_REQUEST_IDENTITY')
     if request['action'] == 'successor-activate':
         binding = certificate(plan, expected, request['payload'], time.time())['admission_sha256']
+    elif request['action'] == 'reconcile':
+        require(rpc.hex_value(request['payload']), 'HOST_SUCCESSOR_RPC_RECONCILIATION_ID')
+        binding = expected
     else:
         require(request['action'] == 'observe' and request['payload'] in (
             dict(name='successor-observe', value=None), dict(name='successor-closed', value=None)),
@@ -340,6 +343,30 @@ def rpc_authorize(path, expected, payload):
         binding = expected
     return dict(result='AUTHORIZED', identity=identity, request_sha256=digest(receiver.canonical(request)),
                 admission_sha256=binding)
+
+
+def rpc_reconcile(path, expected, payload):
+    plan = load(path, expected)
+    require(set(payload) == {'identity', 'request'}, 'HOST_SUCCESSOR_RECONCILIATION_FIELDS')
+    identity, request = payload['identity'], payload['request']
+    rpc_identity(plan, identity)
+    require(request['purpose'] == rpc.PURPOSE and request['controller'] == plan['authority']['machine_id'] and
+            request['target'] == plan['machine_id'] and request['generation'] == plan['authority']['generation'] and
+            request['config_sha256'] == identity['config_sha256'] and request['action'] == 'successor-activate',
+            'HOST_SUCCESSOR_RECONCILIATION_REQUEST')
+    with receiver.controller(Path(plan['root']), expected, exclusive=True):
+        active = read_active(plan, expected)
+        require(active is not None and active['certificate'] == request['payload'] and
+                request['issued_at']-5 <= active['admitted_at'] <= request['deadline'],
+                'HOST_SUCCESSOR_RECONCILIATION_NOT_PROVEN')
+        current = qualification(plan, expected, endpoints(plan, path, expected), active, drain=True)
+        require(receiver.parsed(Path(plan['root'])/'qualified.json') == current,
+                'HOST_SUCCESSOR_BOOT_NOT_QUALIFIED')
+    value = observe(path, expected, closed=True)
+    require(value['result'] == 'ACTIVE' and value['certificate'] == active['certificate'] and value['boot_qualified'],
+            'HOST_SUCCESSOR_RECONCILIATION_CHANGED')
+    return dict(result='PROVEN_COMPLETED', identity=identity, request_sha256=digest(receiver.canonical(request)),
+        observed_at=time.time(), evidence_sha256=digest(receiver.canonical(dict(active=active, qualification=current))), value=value)
 
 
 def boot_unit(path, expected):
@@ -369,6 +396,7 @@ def rpc_bindings(path, expected):
 
     return dict(qualification=action('rpc-qualify'), authorization=action('rpc-authorize'),
         actions={'successor-activate': action('activate', True, ('ACTIVE',))},
+        reconciliations={'successor-activate': action('rpc-reconcile', results=('PROVEN_COMPLETED',))},
         observations={'successor-observe': action('observe', results=('INACTIVE', 'ACTIVE')),
                       'successor-closed': action('observe-closed', results=('INACTIVE', 'ACTIVE'))})
 
@@ -431,7 +459,7 @@ def main():
     parser.add_argument('--plan', type=Path, required=True)
     parser.add_argument('--plan-sha256', required=True)
     parser.add_argument('action', choices=('prepare', 'qualify', 'observe', 'observe-closed', 'activate', 'dispatch',
-                                          'rpc-qualify', 'rpc-authorize', 'boot-unit', 'rpc-bindings', 'rpc-boot', 'rpc-boot-unit'))
+                                          'rpc-qualify', 'rpc-authorize', 'rpc-reconcile', 'boot-unit', 'rpc-bindings', 'rpc-boot', 'rpc-boot-unit'))
     parser.add_argument('--endpoint', choices=('RU', 'NL1', 'NL2', 'chat'))
     parser.add_argument('--local', action='store_true')
     parser.add_argument('--boot-binding', type=Path)
@@ -451,7 +479,7 @@ def main():
         dispatch(arguments.plan, arguments.plan_sha256, arguments.endpoint, local=arguments.local)
         return
     options = (rpc.document(sys.stdin.buffer.read(rpc.LIMIT+1)),) if arguments.action in (
-        'activate', 'rpc-qualify', 'rpc-authorize') else ()
+        'activate', 'rpc-qualify', 'rpc-authorize', 'rpc-reconcile') else ()
     value = observe(arguments.plan, arguments.plan_sha256, closed=True) if arguments.action == 'observe-closed' else \
         globals()[arguments.action.replace('-', '_')](arguments.plan, arguments.plan_sha256, *options)
     sys.stdout.buffer.write(rpc.canonical(value))

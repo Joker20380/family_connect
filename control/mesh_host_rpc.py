@@ -125,7 +125,7 @@ def atomic(path, raw):
 class Host:
     def __init__(self, config, config_sha256):
         require(digest(canonical(config)) == config_sha256, 'HOST_RPC_CONFIG_PIN')
-        require(set(config) - {'observations'} == {'schema', 'root', 'machine_id', 'role', 'generation', 'controller',
+        require(set(config) - {'observations', 'reconciliations'} == {'schema', 'root', 'machine_id', 'role', 'generation', 'controller',
                                'receipt_key', 'receipt_public', 'qualification', 'authorization', 'actions'}, 'HOST_RPC_CONFIG')
         require(config['schema'] == PURPOSE and config['role'] in ('RU', 'NL1', 'NL2') and
                 hex_value(config['machine_id'], 32) and
@@ -140,14 +140,18 @@ class Host:
         self.key = Ed25519PrivateKey.from_private_bytes(private(config['receipt_key']).read_bytes())
         require(self.key.public_key().public_bytes_raw().hex() == config['receipt_public'], 'HOST_RPC_RECEIPT_KEY')
         require(type(config['actions']) is dict and 0 < len(config['actions']) <= 16 and
-                all(re.fullmatch('[a-z][a-z-]{1,39}', name) and name not in ('status', 'qualify', 'result', 'observe')
+                all(re.fullmatch('[a-z][a-z-]{1,39}', name) and name not in ('status', 'qualify', 'result', 'observe', 'reconcile')
                     for name in config['actions']), 'HOST_RPC_ACTIONS')
         self.observations = config.get('observations', {})
+        self.reconciliations = config.get('reconciliations', {})
+        require(type(self.reconciliations) is dict and
+                set(self.reconciliations) <= set(config['actions']), 'HOST_RPC_RECONCILIATION_BINDING')
         require(type(self.observations) is dict and len(self.observations) <= 16 and
                 all(re.fullmatch('[a-z][a-z-]{1,39}', name) and name not in config['actions']
                     for name in self.observations), 'HOST_RPC_OBSERVATIONS')
         profiles = [(config['qualification'], False), (config['authorization'], False)]
         profiles.extend((action, True) for action in (*config['actions'].values(), *self.observations.values()))
+        profiles.extend((action, True) for action in self.reconciliations.values())
         for action, terminal_required in profiles:
             require(set(action) == {'argv', 'pins', 'timeout', 'mutating', 'terminal_results'} and
                     type(action['mutating']) is bool and type(action['timeout']) is int and
@@ -167,6 +171,8 @@ class Host:
                 'HOST_RPC_READ_ONLY_QUALIFIER')
         require(all(action['mutating'] for action in config['actions'].values()), 'HOST_RPC_BUSINESS_ACTIONS_ONLY')
         require(all(not action['mutating'] for action in self.observations.values()), 'HOST_RPC_OBSERVATION_READ_ONLY')
+        require(all(not action['mutating'] and action['terminal_results'] == ['PROVEN_COMPLETED']
+                    for action in self.reconciliations.values()), 'HOST_RPC_RECONCILIATION_READ_ONLY')
 
     def identity(self):
         boot = BOOT.read_text().strip()
@@ -275,9 +281,25 @@ class Host:
         else:
             response = document(response)
             body = verified(response, self.config['receipt_public'])
+            expected_identity = dict(self.identity(), boot_id=request['boot_id'])
+            if 'reconciliation' in body:
+                settlement = body['reconciliation']
+                require(set(settlement) == {'request', 'proof'}, 'HOST_RPC_RECONCILIATION_RECORD')
+                fresh = verified(settlement['request'], self.config['controller']['public'])
+                proof = settlement['proof']
+                require(set(fresh) == set(request) and fresh['purpose'] == PURPOSE and
+                        fresh['id'] != request_id and hex_value(fresh['id']) and fresh['action'] == 'reconcile' and
+                        fresh['payload'] == request_id and fresh['sequence'] == 0 and
+                        all(fresh[name] == request[name] for name in ('controller', 'target', 'generation', 'config_sha256')) and
+                        type(fresh['issued_at']) is int and type(fresh['deadline']) is int and
+                        0 < fresh['deadline']-fresh['issued_at'] <= 90 and
+                        fresh['issued_at']-5 <= proof['observed_at'] <= fresh['deadline'],
+                        'HOST_RPC_RECONCILIATION_REQUEST')
+                expected_identity = dict(expected_identity, boot_id=fresh['boot_id'])
+                self.reconciliation_proof(request, proof, expected_identity)
+                require(body['result'] == proof['value'], 'HOST_RPC_RECONCILIATION_VALUE')
             require(body['purpose'] == PURPOSE and body['request_sha256'] == checksum and
-                    body['request_id'] == request_id and body['identity'] == dict(self.identity(),
-                        boot_id=request['boot_id']), 'HOST_RPC_RESPONSE_BINDING')
+                    body['request_id'] == request_id and body['identity'] == expected_identity, 'HOST_RPC_RESPONSE_BINDING')
         return state, response, checksum
 
     def unarchive(self, connection, position, request_id):
@@ -351,7 +373,8 @@ class Host:
                 0 < request['deadline'] - request['issued_at'] <= 90 and
                 request['issued_at'] - 5 <= time.time() <= request['deadline'], 'HOST_RPC_REQUEST_EXPIRED')
         require(request['action'] in {'status', 'qualify', 'result', *self.config['actions']} or
-                request['action'] == 'observe' and self.observations, 'HOST_RPC_ACTION')
+                request['action'] == 'observe' and self.observations or
+                request['action'] == 'reconcile' and self.reconciliations, 'HOST_RPC_ACTION')
         mutating = request['action'] in self.config['actions'] and self.config['actions'][request['action']]['mutating']
         require(type(request['sequence']) is int and 0 <= request['sequence'] < 2**63 and
                 (request['sequence'] > 0 if mutating else request['sequence'] == 0), 'HOST_RPC_SEQUENCE')
@@ -420,13 +443,66 @@ class Host:
             raise subprocess.CalledProcessError(child.returncode, action['argv'], stderr=bytes(errors))
         return document(bytes(output))
 
-    def qualify(self):
+    def local_qualification(self):
         value = self.invoke(self.config['qualification'], self.identity())
         require(set(value) == {'identity', 'result', 'bindings_sha256', 'unresolved'} and
                 value['identity'] == self.identity() and value['result'] == 'LOCAL_RUNTIME_QUALIFIED' and
                 hex_value(value['bindings_sha256']) and value['unresolved'] == [], 'HOST_RPC_LOCAL_QUALIFICATION')
+        return value
+
+    def qualify(self):
+        value = self.local_qualification()
         atomic(self.root/'qualified.json', canonical(value))
         return value
+
+    def reconciliation_proof(self, request, proof, identity):
+        require(request['action'] in self.reconciliations and type(proof) is dict and set(proof) == {
+            'result', 'identity', 'request_sha256', 'observed_at', 'evidence_sha256', 'value'} and
+            len(canonical(proof)) <= LIMIT//4 and proof['result'] == 'PROVEN_COMPLETED' and
+            proof['identity'] == identity and proof['request_sha256'] == digest(canonical(request)) and
+            type(proof['observed_at']) in (int, float) and hex_value(proof['evidence_sha256']) and
+            type(proof['value']) is dict and
+            proof['value'].get('result') in self.config['actions'][request['action']]['terminal_results'],
+            'HOST_RPC_RECONCILIATION_PROOF')
+
+    def reconcile(self, connection, envelope, request):
+        require(hex_value(request['payload']), 'HOST_RPC_RECONCILIATION_ID')
+        original_id = request['payload']
+        existing = self.recorded(connection, original_id)
+        require(existing is not None, 'HOST_RPC_RECONCILIATION_MISSING')
+        if existing[0] == 'COMPLETED':
+            return self.response(request, dict(state='COMPLETED', response=existing[1], replay_permitted=False))
+        require(connection.execute('SELECT pending FROM checkpoint').fetchone()[0] == original_id,
+                'HOST_RPC_RECONCILIATION_NOT_PENDING')
+        original = document(connection.execute('SELECT request FROM requests WHERE id=?', (original_id,)).fetchone()[0])
+        require(original['action'] in self.reconciliations, 'HOST_RPC_RECONCILIATION_UNSUPPORTED')
+        self.local_qualification()
+        self.authorize(request)
+        require(shutil.disk_usage(self.root).free >= 64*LIMIT, 'HOST_RPC_DISK_RESERVE')
+        started = time.time()
+        proof = self.invoke(self.reconciliations[original['action']], dict(identity=self.identity(), request=original))
+        self.reconciliation_proof(original, proof, self.identity())
+        require(started <= proof['observed_at'] <= time.time(), 'HOST_RPC_RECONCILIATION_STALE')
+        self.authenticate(envelope)
+        answer = self.response(original, proof['value'])['body']
+        answer['reconciliation'] = dict(request=envelope, proof=proof)
+        answer = signed(answer, self.key)
+        connection.execute('BEGIN IMMEDIATE')
+        try:
+            count, floor, pending, archived = connection.execute(
+                'SELECT requests,high_water,pending,archived FROM checkpoint').fetchone()
+            require(pending == original_id, 'HOST_RPC_RECONCILIATION_OWNER_CHANGED')
+            changed = connection.execute("UPDATE requests SET state='COMPLETED',response=? WHERE id=? AND state='EXECUTING'",
+                                         (canonical(answer), original_id))
+            require(changed.rowcount == 1, 'HOST_RPC_RECONCILIATION_CONCURRENT_CHANGE')
+            connection.execute('UPDATE checkpoint SET pending=NULL,floor_proof=?',
+                (canonical(signed(self.floor(count, floor, None, archived), self.key)),))
+            self.recorded(connection, original_id)
+            connection.commit()
+        except BaseException:
+            connection.rollback()
+            raise
+        return self.response(request, dict(state='COMPLETED', response=answer, replay_permitted=False))
 
     def qualify_local(self):
         descriptor = os.open(private(self.root/'execution.lock'), os.O_RDONLY | os.O_NOFOLLOW)
@@ -479,10 +555,13 @@ class Host:
                 require(payload is None, 'HOST_RPC_STATUS_PAYLOAD')
                 count = int(connection.execute('SELECT pending FROM checkpoint').fetchone()[0] is not None)
                 floor = connection.execute('SELECT high_water FROM checkpoint').fetchone()[0]
-                return self.response(request, dict(unresolved=count, high_water=floor, replay_permitted=False))
+                pending = connection.execute('SELECT pending FROM checkpoint').fetchone()[0]
+                return self.response(request, dict(unresolved=count, pending=pending, high_water=floor, replay_permitted=False))
             descriptor = os.open(private(self.root/'execution.lock'), os.O_RDONLY | os.O_NOFOLLOW)
             try:
                 fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                if action == 'reconcile':
+                    return self.reconcile(connection, envelope, request)
                 if action == 'qualify':
                     require(payload is None, 'HOST_RPC_QUALIFICATION_PAYLOAD')
                     require(connection.execute('SELECT pending FROM checkpoint').fetchone()[0]

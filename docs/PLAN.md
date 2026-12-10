@@ -21,6 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+10December19:58UTC — physical receiver recovery now proves actual completion after SIGKILL
+and reboot without repeating activation; real SSH reconciliation and four outbound history
+boundaries pass.192 regressions plus19 final outbound checks pass. NEXT is full canonical
+closure/capture/admission composition on separate kernels and normal scheduler/API integration,
+not more repetition of unchanged receiver-boundary tests. Production CLOSE remains gated.
+
 10December19:46UTC — demonstrated CI pin-builder2MiB defect is corrected with a separate
 bounded executable read;221 relevant tests pass. NEXT resumes canonical physical capture/
 admission and explicit proof-based uncertain-effect recovery. Await new exact-candidate CI;

@@ -57,8 +57,8 @@ successor, replace v1 admission, install keys or extend production grants.
   reserve fails closed. Total durable storage grows: it is not bounded total disk usage.
   Existing layout1 journals refuse without reset; no in-place production migration is supplied.
   The controller serializes sequence allocation/dispatch and retains its durable counter.
-  Outbound request-directory lifecycle and concrete domain adapters remain unfinished;
-  do not install this foundation as an indefinite production scheduler/receiver.
+  Outbound request-directory lifecycle and the successor domain adapter are implemented;
+  full canonical physical composition and production scheduler acceptance remain gates.
 
 The opt-in `scripts/test_mesh_host_rpc.py` harness requires an existing isolated image with
 Python/cryptography/OpenSSH and a new private LinuxData evidence directory. It creates two
@@ -659,3 +659,13 @@ Install the local qualifier first; the RPC unit requires its successful current 
 Pending effects, changed sources/configuration, missing fences or a failed predecessor cause
 refusal, never automatic activation, replay or journal reset. Keep such failures for explicit
 proof-based recovery. This is not yet a production scheduler startup contract.
+
+The19:58 contract adds explicit signed `reconcile` for an exact pending request ID. Its
+locally pinned domain handler may only prove the already durable immutable activation;
+it must not execute it. Fresh controller/boot/environment checks and original admission
+time/certificate/fences are mandatory. Settlement keeps the original request and a separate
+signed reconciliation proof in the durable journal and archives. `recover` independently
+observes matching ACTIVE state before requesting settlement. Unproved/partial activation
+still blocks recovery; do not reset its journal, extend its grant or open the old writer.
+The kernel-n evidence includes actual SIGKILL/reboot/reconciliation SSH and history rollover,
+not a canonical full-state transfer or permission to operate production.
