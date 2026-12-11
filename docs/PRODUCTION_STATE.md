@@ -7,6 +7,11 @@ This is not a production authority-transfer acceptance.
 ## Source, installation and clients
 
 - Working branch: `feature/device-technical-metadata-20261115`.
+- Latest physical run: ap / `isolated-physical-closure-cdceea0bb9d7ee6c` at
+  `d2e94454c70996ce1989fb1f7c3f1ce2f2506b3f`, pushed and remote verified. Inactive readiness
+  passes; live engine/fence validation refuses near the unchanged120-second lease expiry.
+  No accepted production/isolated authority activation follows. A fresh resource-qualified
+  run is required; the earlier3-guest test used only1.5CPU collectively. No production change.
 - Latest completed physical candidate: `23e73db96c249b28ee00b95178ba5ad9ae13cd38`,
   remote verified. Source batching correction `b9d2abde203cd6603f1df0d9fc5ef03fe21d8fa9`
   is also pushed/remote verified, not deployed. ao passes inactive readiness, then refuses live fences before claim,

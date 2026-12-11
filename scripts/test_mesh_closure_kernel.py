@@ -32,6 +32,7 @@ def inside(root):
     result = dict(result='FAIL', canonical_transfer='NOT_RUN', authority_transfer_permitted=False,
         production_writes=0, shared_kernel=False, shared_filesystem=False)
     started = time.monotonic()
+    result['cpu_before'] = substrate.cpu_accounting()
     files = sources()
     result['sources'] = {name: hashlib.sha256((substrate.SOURCE/name).read_bytes()).hexdigest() for name in files}
     try:
@@ -176,6 +177,7 @@ def inside(root):
                 guest.disconnect()
             guest.stop()
         result['guests_stopped'] = True
+        result['cpu_after'] = substrate.cpu_accounting()
         report = root/'result.json'
         report.write_text(json.dumps(result, sort_keys=True, indent=2)+'\n')
         os.chown(report, root.stat().st_uid, root.stat().st_gid)

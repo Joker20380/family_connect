@@ -752,6 +752,10 @@ gates exist. The accepted renewal controller keeps its source, role, operation a
 
 The bounded `scripts/test_mesh_successor_kernel.py` runner requires KVM and LinuxData,
 the existing private kernel/runner images, and exact-pinned RU/NL native source archives.
+The three one-vCPU guests have a3CPU aggregate limit,2400MiB memory and160PIDs. Refuse
+creation unless the owner host exposes at least6affinity CPUs, <=50% load and6GiB available
+memory, in addition to the12GiB storage reserve. Retain cgroup CPU accounting; capacity is
+not a reason to extend grant/lease validity or skip any admission/readback gate.
 Use a fresh private evidence directory and `--nl-archive` / `--ru-archive`; no production
 address, profile, grant or user database is an input. It creates three separate-kernel guests
 with private point-to-point links and stops them at the end. Failed directories are retained.

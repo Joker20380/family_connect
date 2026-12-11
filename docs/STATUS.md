@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+11December06:57UTC — physical ap atd2e94454 again reaches inactive readiness, then fresh
+fences refuse ENGINE_LIVE_UNIT_CHANGED near the unchanged paid-lease expiry06:53:53UTC.
+No claim, permit or runtime activation is accepted. Proof batching reduces measured delivery
+15.79→13.87s, independent read13.70→11.45s and capture19.22→16.81s, but is not sufficient
+acceptance. The three1-vCPU guests shared a1.5CPU outer quota. A fresh qualification now
+allocates3CPU total only after >=6available CPUs, <=50% load and >=6GiB memory headroom;
+2400MiB/160PID limits remain.10resource checks pass; retain actual cgroup throttling counters.
+No production TTL/clock or service change. NEXT: fresh resource-qualified full composition;
+preserve ap UNKNOWN, then normal reboot and autonomous production gates remain mandatory.
+
 11December06:47UTC — all five exact services remain active/running on NL1/NL2 at06:45:26UTC,
 with unchanged restart counters. The existing renewal observer remains live; no new traffic
 acceptance or production change is implied. Read-only component failures now report only a

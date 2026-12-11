@@ -1,5 +1,24 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Independent-host CPU allocation and retained ap refusal (11December06:57UTC)
+
+ap / `isolated-physical-closure-cdceea0bb9d7ee6c` atd2e94454 completes real closure,
+capture/delivery/apply and inactive readiness. Admission's fresh fence read refuses
+ENGINE_LIVE_UNIT_CHANGED; no runtime activation or permit is accepted. The accepted paid
+decision is observed06:51:53UTC, expires06:53:53UTC; the last retained native application
+is lease-valid at06:53:52UTC and the refusal returns06:53:56UTC. This timing is not proof
+of a particular engine stop cause; do not rewrite it as a passed expired-lease transition.
+
+Compared with ao, actual proof delivery is13.87s vs15.79s, independent reads11.45s vs13.70s,
+and capture16.81s vs19.22s. Every readback remains required. The fixture still has three
+one-vCPU kernels sharing1.5CPU total. The next fresh run grants3CPU total, subject to at
+least6available affinity CPUs, load <=50% and6GiB available memory before creation. On this
+host, readback06:54UTC shows12CPUs, load1.67 and19,250MiB available. Keep the existing2400MiB,
+160PID and per-guest1CPU limits, deadlines, certificates and120-second leases. Capture
+actual cpu.max/cpu.stat before/after, including throttling, rather than assuming starvation.
+10resource checks pass0.14s; this is a fixture resource correction, not production admission.
+All ap disks/original UNKNOWN remain private. Production and the sole07:10 observer are unchanged.
+
 ## Read-only refusal propagation and production readback (11December06:47UTC)
 
 The component boundary now extracts only a final bounded uppercase refusal code from

@@ -21,6 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December06:57UTC — NEXT: fresh physical composition with one bounded CPU per independent
+guest and retained cgroup accounting, after verified storage retention. ap's fence refusal
+is retained unchanged; batching improves timings but does not qualify admission. Require
+owner CPU/memory headroom before starting; do not extend leases, weaken engine readbacks,
+stop enforcement or operate production to make the fixture pass.10resource regressions pass.
+
 11December06:47UTC — NEXT unchanged: fresh full physical composition after checked evidence
 retention, using bounded proof batching and safe read-only refusal propagation.45operation
 regressions pass; actual06:45:26 NL service/resource readback is unchanged. The sole07:10

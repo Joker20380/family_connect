@@ -5,6 +5,7 @@ This boundary qualification does not replace canonical full-state transfer accep
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import shutil
@@ -28,6 +29,27 @@ ROLES = ('RU', 'NL2', 'NL1')
 ENGINES = dict(awg='906d6795af1dd4adee7b11bf1e7fa133d4795c8a8d6e2099b34a026f810a3278',
     **{'amneziawg-go': 'e7f00e47d6df853ade5dcd2fe79240f01ff897d75088c768316a444c27c87e0f'},
     xray='4f7a4436f86798bbb5c875014e352021a1673710a45e170ccc507c5f59341940')
+
+
+def host_capacity():
+    available_cpus = len(os.sched_getaffinity(0))
+    load = os.getloadavg()[0]
+    memory = dict(line.split(':', 1) for line in Path('/proc/meminfo').read_text().splitlines())
+    available_memory = int(memory['MemAvailable'].split()[0]) * 1024
+    assert available_cpus >= 6 and math.isfinite(load) and 0 <= load <= available_cpus / 2, 'ISOLATED_CPU_HEADROOM'
+    assert available_memory >= 6 * 1024**3, 'ISOLATED_MEMORY_HEADROOM'
+    return dict(cpus=3, guest_cpus=1, guests=3, available_cpus=available_cpus,
+                load_average=load, available_memory=available_memory, memory_limit='2400m', pids_limit=160)
+
+
+def cpu_accounting():
+    try:
+        root = Path('/sys/fs/cgroup')
+        return dict(quota=(root/'cpu.max').read_text().strip(),
+                    statistics={name: int(value) for name, value in
+                                (line.split() for line in (root/'cpu.stat').read_text().splitlines())})
+    except (OSError, ValueError) as error:
+        return dict(result='ACCOUNTING_UNAVAILABLE', error_type=type(error).__name__)
 
 
 def extract(archive, member, output, checksum):
@@ -203,6 +225,7 @@ def main(*, inside_run=inside, entry_script=__file__):
         return
     assert Path('/dev/kvm').exists() and os.path.ismount('/mnt/data')
     assert root.is_relative_to(Path('/mnt/data/family-connect-work')) and shutil.disk_usage(root.parent).free > 12*1024**3
+    capacity = host_capacity()
     assert arguments.nl_archive and arguments.ru_archive
     assert (arguments.authority_sources is None) == (arguments.authority_runtime is None)
     assert (arguments.mailbox_code is None) == (arguments.mailbox_runtime is None)
@@ -216,6 +239,7 @@ def main(*, inside_run=inside, entry_script=__file__):
         '968216f5ddc5442229d667e07ce1a9bbd038a9574e0edd8709f396980d0c39ff'))
     assert all(path is None for name, path, checksum in normal_inputs) or all(path is not None for name, path, checksum in normal_inputs)
     root.mkdir(mode=0o700, exist_ok=False)
+    (root/'host-resource-preflight.json').write_text(json.dumps(capacity, sort_keys=True)+'\n')
     for role, hashes in RECEIVERS.items():
         archive = arguments.ru_archive if role == 'RU' else arguments.nl_archive
         for filename, suffix, checksum in zip(('awg-gateway.py', 'paid-transport.pyz'), ('.py', '.pyz'), hashes):
@@ -250,7 +274,7 @@ def main(*, inside_run=inside, entry_script=__file__):
         created = False
         with (root/'run.log').open('wb') as output:
             process = subprocess.run(['docker', 'run', '--name', name, '--rm', '--network', 'none',
-                '--device', '/dev/kvm', '--cpus=1.5', '--memory=2400m', '--pids-limit=160', '--user', '0:0',
+                '--device', '/dev/kvm', '--cpus='+str(capacity['cpus']), '--memory=2400m', '--pids-limit=160', '--user', '0:0',
                 '--entrypoint', 'python3', '-e', 'PYTHONDONTWRITEBYTECODE=1', '-v', str(SOURCE)+':/src:ro',
                 '-v', str(root)+':/work', 'family-connect-qemu-check:local', '/src/scripts/'+Path(entry_script).name,
                 '--inside', '--evidence', '/work'], stdout=output, stderr=subprocess.STDOUT, timeout=600)
