@@ -1,5 +1,58 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Publisher attempt diagnostics (11December)
+
+Bounded source-only iteration from2e2995897b6fe11acbb95126187bce790973ed67.
+Baseline recorder reproduced locally with synthetic requests/no network:
+TimeoutExpired followed by FileExistsError, only one mocked SSH dispatch and
+command0 request/intent. This is the established collision, not proof of the
+historical directory exception. The earlier guest-global OOM remains established
+separately; experimental fixture memory configuration is unchanged.
+
+Only publisher.py production-path source changes. An independent per-cycle
+attempt counter reserves indices before the first write or dispatch. A failed
+command0 does not collide with command1; there is no retry or extra SSH call.
+O_EXCL, request/intent-before-dispatch, original SHA256/operation bindings,
+PIPE/TemporaryFile handling,20s configured SSH cap and original60s publication
+Budget remain. The150s admission timeout is untouched. Completed receipts retain
+the exact existing format and original index; no synthetic receipts fill gaps.
+Before native-result persistence, attempts must equal completed receipts. A
+partial attempt therefore cannot become a successful cycle even after later
+success or SKIPPED_MAINTENANCE. A real no-command maintenance skip remains valid.
+publication_history(), runner and UNKNOWN/no-replay semantics are unchanged.
+
+Each failure gets a bounded non-authoritative diagnostic containing only schema,
+sequence, UTC, stage, allowlisted exception category, monotonic elapsed, effective
+timeout/remaining Budget when known, actual returncode when received and completion
+state. Stages distinguish persistence, invocation, timeout/nonzero failure, response
+read, result persistence and budget exhaustion. Diagnostic write failure cannot
+replace the original exception. No raw exception, traceback, argv, payload, stderr,
+SSH target or secret enters the new records; existing private command receipts
+remain intact. Diagnostics never prove absence of effects or authorize replay.
+
+Directory SystemExit75 still refuses TARGET_DIRECTORY_PUBLICATION_FAILED; available
+NL1/NL2 results/causes are separately filtered through fixed role/result/reason
+allowlists. Empty, malformed, unexpected or unrecognized output is UNKNOWN, never
+arbitrary JSON. Both success and maintenance-skip paths remain covered. Nothing is
+installed on servers, no pinned archive/evidence is changed, and no VM, historical
+operation, production access, build or manual CI is started. Version/catalog state
+is unchanged; source rollback is an ordinary revert. New physical qualification
+requires separate authorization; this session stops after the source checkpoint.
+Private baseline and test logs: `/mnt/data/family-connect-work/publisher-diagnostics-20261211-1406/`.
+Final root publisher/normal-target:116 PASS,0 FAIL,3 SKIP in14.39s; runtime-history:
+57 PASS in the preceding full-profile run, with its source/tests unchanged. The3
+integration skips require accepted API/archive/installed barrier inputs, not supplied
+for this source-only iteration. Standard selection:30 PASS/146 root/input skips.
+Root tests use the prepared image without network, read-only sources/lockfile packages,
+disposable root-owned interpreter configuration/scratch and synthetic fc-load identity.
+Earlier environment refusals and a new test's leaked process umask are retained in
+logs; fixture cleanup now restores umask, without weakening any production checks.
+Baseline recorder FAIL and fixed fault-injection PASS include both stdout forms,
+failure-before-dispatch, persistence/read errors, failed diagnostic writes, remaining
+Budget, no extra dispatch, incomplete-cycle refusal, maintenance skip, SHA256 tamper,
+two gateway causes, malformed output and synthetic-secret exclusion. diff-check PASS.
+
+
 ## Experimental fixture memory profile (11December)
 
 Source-only iteration from89be25265e43de1e5c68941355930a34586850c5;

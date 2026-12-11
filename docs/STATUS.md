@@ -1,5 +1,20 @@
 # Текущее состояние / Current state
 
+11December — **PUBLISHER ATTEMPT INDEX AND SAFE DIAGNOSTICS; SOURCE ONLY.**
+Confirmed recorder collision corrected: each attempt reserves its index before
+persistence/dispatch; timeout0 no longer prevents the native command1. Successful
+receipts keep their original hashes/format; any incomplete attempt blocks final
+native publication success, including maintenance skip after a failed attempt.
+Bounded allowlisted attempt diagnostics and separate NL1/NL2 directory failure
+results preserve UNKNOWN/no-replay without raw output or exception text. The
+historical directory exit75 cause remains unknown; guest-global OOM remains a
+separate confirmed finding. Resource profile2e299589, deadlines and security gates
+are unchanged. No deployment, VM, physical run, replay or manual CI; next action
+requires separate authorization. [Validation and boundaries](releases/2026-12-10-mesh-migration.md#publisher-attempt-diagnostics-11december).
+Final root publisher/normal-target116 PASS/3 missing-input skips; unchanged runtime
+history57 PASS in the preceding full profile. Test-fixture umask cleanup corrected;
+no unresolved failure remains in these selections. Standard30 PASS/146 root/input skips.
+
 11December13:58UTC — **EXPERIMENTAL PHYSICAL-FIXTURE MEMORY PROFILE; SOURCE ONLY.**
 Confirmed retained NL1 guest-global OOM killed fixture-agent PID230; publisher
 MemoryMax exceedance and the original directory exit75 cause remain unproven.

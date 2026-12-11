@@ -21,6 +21,18 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December — **SELECTED PUBLISHER-ONLY CORRECTION; NO PHYSICAL RUN.**
+Independent attempt numbering and safe failure diagnostics close the confirmed
+command-recorder collision without retrying commands or changing deadlines.
+Incomplete attempts cannot produce native-result success; unchanged publication
+history and runner still enforce UNKNOWN/no-replay. Directory exit75 keeps its
+original refusal and now retains fixed-allowlist NL1/NL2 findings. Root/standard
+focused qualification and source checkpoint only; no deployment or automatic
+next iteration. Historical first directory exception and experimental1024MiB
+sufficiency still need separately authorized physical evidence.
+Validation:116 publisher/normal-target +57 runtime-history PASS;3 root integration
+skips need retained native inputs. No physical acceptance is claimed.
+
 11December13:58UTC — **SELECTED RESOURCE-ONLY ITERATION COMPLETED; NO REHEARSAL.**
 Guest-global NL1 OOM is established by retained kernel/systemd evidence. Experimental
 normal-closure profile512/1024/512MiB, Docker2912MiB, preserves864MiB overhead
