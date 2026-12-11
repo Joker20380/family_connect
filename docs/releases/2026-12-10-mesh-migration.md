@@ -1,5 +1,99 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Storage recovery and one isolated run (11December0831UTC)
+
+One bounded30-minute iteration begins08:31:13UTC, including retention, a single fresh
+physical run and shutdown/save. Worktree/branch are unchanged and clean at
+`f38ebeed640c50eadf27e169164b88160ee2f086`; its only difference from executable candidate
+`7725e6acac22afa76c7958e09cb1d375dabaaf8a` is documentation. No source fix is authorized.
+
+LinuxData initially has8,247,726,080 free bytes (7.68GiB). Scoped allocated-block inspection
+finds only ar's unpacked rootfs and no adequate set of proven redundant exports to delete.
+Its unique images, template inputs/export and all aq/ar/UNKNOWN are preserved. ar's three
+raw images each have2GiB logical length, but actually allocate937,447,424 /978,259,968 /
+960,475,136 bytes (RU/NL1/NL2); capacity accounting does not use apparent sparse size.
+
+Under the owner's explicit other-volume exception, five inactive archived collections
+`kernel-d`, `kernel-e`, `kernel-f`, `kernel-k`, `kernel-l` move from the fixture directory
+to `/home/joker/.local/share/family-connect-retained/20261211-0831/` on `/dev/nvme0n1p6`,
+not LinuxData's `/dev/nvme0n1p7`. All146 regular files, compressed guest disks, templates,
+original results, logs, checksum files and native inputs are preserved. Destination parents
+are0700; full SHA256, ownership, permissions, mtime and xattrs match before original copies
+are removed. No unique content is deleted. This releases5,824,860,160 allocated bytes
+(5.42GiB); before launch LinuxData has14,072,471,552 free bytes (13.11GiB). No Docker prune,
+base-image deletion, cache rebuild or unrelated cleanup occurs. Pinned base image stays
+`7110fc4a8e406dc110113d8e51d3934a41908a8a51eade613ac778ad5305179b`.
+
+Each selected collection already records guests_stopped=true. No QEMU was present,
+active container mounts exclude these paths, and no matching open reference is found;
+lsof's unrelated overlay/nsfs visibility warnings are not presented as a complete audit.
+The helper rechecks visible host PID references before each switch. Original directory
+paths become verified compatibility symlinks. Container readers binding the whole parent
+must also bind the destination at its absolute path (or bind an individual old directory).
+Strict no-symlink tools require restoring the directory first; this is not waived. Exact
+member manifests, path mapping and verified-copy restoration procedure are retained in
+`physical-successor-20261210/storage-run-20261211-0831/{relocation.json,RESTORATION.md}`.
+No relocated collection is an input to the new launcher.
+
+Fresh08:36:47UTC preflight passes unchanged >12GiB gate, mounted LinuxData/KVM,12 available
+CPUs/load2.0459 and20,526,530,560 available memory bytes. Runtime limits remain3CPU,
+2400MiB/160PID and three1CPU/512MiB guests. All four normal API/maintenance/snapshot/core
+pins and every member pin in the retained NL/RU native archives match; authority/mailbox
+inputs are hashed and reused from ar. The accepted mesh-core binary is reused without a
+build; source-only bootstrap diagnostics are not newly installed into that pinned binary.
+
+Exactly one invocation starts08:36:47UTC using the complete command saved as
+`/mnt/data/family-connect-work/physical-successor-20261210/storage-run-20261211-0831/launch-once.sh`.
+It calls `scripts/test_mesh_closure_kernel.py --evidence .../closure-kernel-as` with all
+normal-runtime inputs, not capture-only. No old operation is resumed. New operation:
+`isolated-physical-closure-ef33beb62817cc5a`. The one invocation ends08:39:46UTC, exit1,
+after approximately179seconds; there is no second run or source correction.
+
+Passed: actual state layout, gateway staging, capture RPC and physical maintenance
+preflights; native chat input freshness; normal runtime staged INACTIVE; canonical
+composition preflight with36 steps. Witness/fence/retire/settle/attest complete, including
+8 retirement answers, and all six domain proofs (NL1/NL2/RU/chat/cohort/http) are delivered.
+The former ar interpreter boundary is passed. This is not full transfer acceptance.
+
+**First refusal:** `scripts/test_mesh_closure_kernel.py:128`, independent RU `reader-proofs`,
+before actual capture/delivery/admission. The failed observation is `closure-proof-cohort`
+with value=null, through the pinned reader SSH command to the isolated RU `10.87.0.2`.
+Expected: INDEPENDENT_RU_PROOF_READS_PASS and fresh CLOSED proofs matching delivered SHA256.
+Observed: CalledProcessError/exit75, stderr `HOST_RPC_REFUSED:HOST_RPC_COMPONENT_EXCEPTION`.
+The exact full SSH argv and outer launcher command are retained privately in
+`storage-run-20261211-0831/{first-failure.private.json,launch-once.sh}`; the endpoint command
+is `/usr/bin/ssh ... root@10.87.0.2 mesh-host-v2`, not a production address or command.
+The agent traceback locates `reader_proofs -> domain.batch -> fetch -> Peer.call(observe)`.
+The host-RPC failure mapper discards non-allowlisted underlying exception detail; the saved
+response does not establish whether authorization or the observation component failed.
+No assertion of CPU starvation, lease expiry or a specific internal cause is justified.
+Recorded cgroup throttling is1778us over the run, not evidence of such a cause.
+
+The original outbound read remains UNKNOWN_NO_REPLAY, request ID
+`74421d7009c1eb982ee967252f6bdc3858bec8e496b96af27e32b13d6eeb1c29`.
+Its request/transport stderr/UNKNOWN are extracted read-only from the stopped RU image to
+`storage-run-20261211-0831/reader-forensics/`; original images remain unchanged and all
+three full disk hashes are saved there. No RPC, renewal, old operation or test is replayed.
+Result is **FAIL**, canonical_transfer=**NOT_RUN**, guests_stopped=**true**. The intended
+normal-API admission and actual isolated scheduled-renewal path was selected but not
+reached; neither target PASS is claimed, and no capture-only substitute is used.
+
+All three flush requests receive responses before existing Guest.stop terminates the
+VMs. At08:43:33UTC no QEMU, fixture launcher/agent, retention/readback container or other
+test process remains. aq/ar result hashes match the previous checkpoint; all original
+UNKNOWN survives. Final LinuxData free space is9,624,842,240 bytes (8.96GiB), versus13.11GiB
+before the run; the new failure disks/template/inputs are deliberately retained. The other
+volume still has25,342,009,344 free bytes. This is retention, not silent evidence cleanup.
+
+**One next change only:** add bounded safe exception-class and truthful call-boundary
+diagnostics to the host-RPC failure mapping, without raw messages, weakening predicates,
+or replay. It is not implemented here. Existing source, production/OWNER forwarding,
+installed binaries, verifier and production timers remain unchanged; no production host
+access, renewal, migration or deployment occurs. There is no production rollback. No
+additional CI/build/full-suite run or CI wait is started. Documentation checks cover
+whitespace, links and saved JSON; ordinary documentation commit/push is the only checkpoint.
+Stop this iteration here; a future isolated PASS would not accept production/autonomy.
+
 ## Isolated run blocked by storage preflight (11December0825UTC)
 
 The requested single-run iteration starts08:20:42UTC with a30-minute inclusive budget.

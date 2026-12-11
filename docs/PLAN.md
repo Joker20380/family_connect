@@ -21,6 +21,19 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December08:43UTC — **AUTHORIZED STORAGE+ONE-RUN ITERATION FINISHED, NOT ACCEPTED.**
+Verified cross-volume archive retention clears the unchanged disk gate; one fresh
+normal-runtime operation `isolated-physical-closure-ef33beb62817cc5a` executes atf38ebeed
+(executable7725e6ac).36 closure steps/six proof deliveries pass, but independent RU cohort
+proof read returns exit75/HOST_RPC_COMPONENT_EXCEPTION before capture. Inner cause is
+not established from retained diagnostics; UNKNOWN_NO_REPLAY remains. All guests stopped,
+no fixture processes/containers, no retry/code change/production action. Final8.96GiB free
+includes new failure evidence; archived collections remain verified on the other volume.
+One next proposed change: safe exception-class/call-boundary diagnostics at the host-RPC
+failure mapper, without raw errors or weakened predicates. This is not permission to start
+it now. Admission/scheduled renewal/reboot/production autonomy gates remain incomplete.
+[Checkpoint and evidence](releases/2026-12-10-mesh-migration.md#storage-recovery-and-one-isolated-run-11december0831utc).
+
 11December08:25UTC — **SINGLE ISOLATED ITERATION STOPPED AT STORAGE PREFLIGHT.**
 Candidate7725e6ac is checked, but no new operation/VM run begins:8,248,532,992 free bytes
 does not satisfy the existing >12GiB launcher gate. CPU/RAM/KVM and the four normal API/

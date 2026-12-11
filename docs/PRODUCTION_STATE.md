@@ -1,5 +1,15 @@
 # Production state — current verified facts
 
+**11December08:43UTC isolated-only update:** verified archive relocation provides13.11GiB
+for one fresh normal-runtime run atf38ebeed/executable7725e6ac. Operation
+`isolated-physical-closure-ef33beb62817cc5a` fails before capture at independent RU cohort
+proof read (host-RPC exit75, underlying exception unavailable). All guests are stopped;
+no test processes remain. Canonical admission and isolated scheduled renewal are NOT_RUN,
+not accepted. New UNKNOWN, aq/ar and all historical evidence survive. No production host
+access, deployment, forwarding/service/timer/verifier change or renewal occurs; production
+facts below keep their previous observation times. Migration/autonomy remain PAUSED.
+[Storage, exact refusal and shutdown](releases/2026-12-10-mesh-migration.md#storage-recovery-and-one-isolated-run-11december0831utc).
+
 **11December08:25UTC isolated-iteration update:** the requested fresh three-kernel run
 is blocked before VM/operation creation by the unchanged >12GiB free-space gate; only
 7.68GiB is available. Source7725e6ac, CPU/RAM/KVM and four normal-runtime input pins were

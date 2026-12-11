@@ -1,5 +1,19 @@
 # Текущее состояние / Current state
 
+11December08:43UTC — **SPACE RECOVERED; ONE FRESH ISOLATED RUN FAILED; GUESTS STOPPED.**
+Five inactive archive collections are moved byte/metadata-verified to the authorized
+other local volume, releasing5.42GiB without losing evidence. LinuxData7.68→13.11GiB
+passes the unchanged >12GiB gate; final8.96GiB includes the retained new failure images.
+At sourcef38ebeed (executable7725e6ac), operation `isolated-physical-closure-ef33beb62817cc5a`
+passes normal-runtime preparation,36 closure steps and six delivered domain proofs, then
+RU's independent `closure-proof-cohort` read refuses with exit75/HOST_RPC_COMPONENT_EXCEPTION.
+Underlying exception is not retained in the response; no specific inner cause is established.
+FAIL/canonical_transfer=NOT_RUN/guests_stopped=true; no capture/admission/scheduled renewal,
+rerun or code fix. All three guests flush/stop; no fixture process/container remains.
+New and historical UNKNOWN are preserved; production untouched and migration PAUSED.
+One next source change only: bounded safe host-RPC error class/boundary diagnostics;
+do not start it automatically. [Full outcome](releases/2026-12-10-mesh-migration.md#storage-recovery-and-one-isolated-run-11december0831utc).
+
 11December08:25UTC — **ISOLATED RUN BLOCKED BEFORE START: DISK PREFLIGHT.** Candidate
 `7725e6acac22afa76c7958e09cb1d375dabaaf8a` and worktree are clean/expected. CPU/RAM/KVM
 and four existing normal-runtime input pins pass preparation checks, but LinuxData has
