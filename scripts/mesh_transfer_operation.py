@@ -287,7 +287,18 @@ def component(step, action, plan, budget, *, admission=None):
                     process.wait()
                     raise
                 budget.remaining()
-                require(process.returncode == 0, 'OPERATION_COMPONENT_REFUSED')
+                if process.returncode != 0:
+                    reason = ''
+                    if output.tell() <= 8192:
+                        output.seek(0)
+                        try:
+                            refused = json.load(output)
+                        except (ValueError, UnicodeError):
+                            refused = None
+                        if isinstance(refused, dict) and isinstance(refused.get('reason'), str) and re.fullmatch(
+                                '[A-Z][A-Z0-9_]{1,95}', refused['reason']):
+                            reason = ':' + refused['reason']
+                    raise ValueError('OPERATION_COMPONENT_REFUSED' + reason)
                 require(output.tell() <= COMPONENT_OUTPUT_LIMIT, 'OPERATION_COMPONENT_OUTPUT_LIMIT')
                 output.seek(0)
                 value = json.load(output)

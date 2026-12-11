@@ -21,6 +21,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December04:58UTC — NEXT: resolve inactive runtime readiness after actual physical aj
+capture/delivery/apply; activation has not run. Preserve its intent and never replay uncertain
+effects. Bounded safe refusal diagnostics pass116tests,2native checks remain. Real production
+renewal is COMMITTED/CLEANED, floor27553, expiry08:45:33UTC; next observer07:10–08:05 is
+armed.24 traffic samples contain8failures and a measured28.388962-second simultaneous
+MESH process outage. Neither post-renewal traffic PASS nor native CI72c6262d completes the
+migration gate. Keep OWNER and production unchanged.
+
 11December04:45UTC — NEXT remains fresh full physical composition. Read timer provenance
 as typed D-Bus uint64, not systemctl's formatted timespan;42 qualification checks pass.
 Keep production unchanged and allow the existing bounded observer to verify the natural

@@ -660,6 +660,20 @@ def test_load_probe_uses_exact_service_sandbox_before_capture(prepared):
     assert not (prepared.root / 'capture-binding.json').exists()
 
 
+@pytest.mark.parametrize('kind', ['direct', 'stdout', 'stderr'])
+@pytest.mark.parametrize('reason', ['TARGET_UNIT_BINDING', '/private/user/key', 'token=secret', 'X'*97])
+def test_failure_reason_exposes_only_bounded_codes(kind, reason):
+    if kind == 'direct':
+        error = ValueError(reason)
+    elif kind == 'stdout':
+        error = target.subprocess.CalledProcessError(1, ['private-command'],
+            output=json.dumps(dict(reason=reason)).encode(), stderr=b'private stderr')
+    else:
+        error = target.subprocess.CalledProcessError(1, ['private-command'],
+            output=b'', stderr=('Traceback with private input\nValueError: '+reason+'\n').encode())
+    assert target.failure_reason(error) == (reason if reason == 'TARGET_UNIT_BINDING' else 'PRECONDITION_OR_RUNTIME_EXCEPTION')
+
+
 def test_load_runner_uses_system_python_without_changing_normal_python(monkeypatch, tmp_path):
     module = runner_module()
     (tmp_path / 'records').mkdir()

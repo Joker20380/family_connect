@@ -1,5 +1,36 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Production renewal and inactive readiness refusal (11December04:58UTC)
+
+Actual scheduled operation `scheduled-1796964293-e9dc30252310e154` runs04:44:52–04:46:13UTC.
+Strict04:48:21 readback proves COMMITTED, CLEANED onRU/NL1/NL2, no owners, common CRL/floor
+27553 and new leaf/CRL validity until08:45:33UTC. Typed timer readback04:50:12 binds trigger
+8699485577171µs to service start8699485581186µs and successful exit8699567204406µs,
+invocationf02ccad086d14f60a691e5515a922cb6. This is natural issuance but still RU/OWNER-owned.
+The first strict read refuses RENEWAL_WRITER_ACTIVE; the same observer later verifies
+settled state without dispatching or repeating business work. Private0420 observer is
+finished; the single0710observer is armed07:10–08:05UTC, before current08:45:33expiry.
+
+24 bounded sequential traffic probes yield16PASS/8FAIL. Full post-renewal NL2/NL1 matrices
+pass04:47:31/04:48:40 and repeat04:49:45/04:50:51UTC. Earlier HTTPS/reset failures and one
+bootstrap descriptor rejection remain unexplained. NL1 challenge fails04:45:47 during the
+barrier. Exact PID1-only event reads prove stopped intervals NL1
+04:45:30.159459–04:46:01.809993, NL2 04:45:33.421031–04:46:04.022030UTC: simultaneous
+process absence28.388962seconds, NOT a maximum user/API outage. Existing-connection
+continuity is not measured. No manual service restart or production change is made.
+Private evidence: renewal-watch-0420-verified.private.json, renewal-0444-timer-provenance.private.json,
+renewal-0444-overlap.private.json and traffic-watch-0425 under mesh-migration-20261210.
+
+Physical `isolated-physical-closure-7e52143550543f41` / aj at6229fd54 passes closure,
+actual capture, independent delivery/verification and inactive apply. Runtime bind is
+recorded; readiness then refuses before activation. Its original runtime intent and state
+remain retained, not replayed. The old CLI hid all error detail and the read-only composer
+did not retain subprocess output, so the exact cause is not yet asserted. Propagate only
+bounded uppercase refusal codes, never arbitrary command/stderr/private input, and keep
+read-only calls write-free.116 target/operation checks pass16.87seconds;2 installed-native
+checks remain for full qualification. This diagnostic fix does not imply runtime acceptance.
+Native workflow48714245728 at72c6262d succeeds; latest candidate CI remains outstanding.
+
 ## Typed timer observation (11December04:45UTC)
 
 Bounded RU readback04:43:35UTC returns LastTriggerUSecMonotonic as a human-readable

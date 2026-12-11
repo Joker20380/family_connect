@@ -1101,6 +1101,30 @@ def first_effect_status(root, effect_id):
     return answer
 
 
+def failure_reason(error):
+    reason = str(error)
+    if isinstance(error, subprocess.CalledProcessError):
+        reason = ''
+        output = error.stdout or b''
+        if isinstance(output, bytes):
+            output = output.decode('utf-8', errors='replace')
+        if len(output) <= 8192:
+            try:
+                value = json.loads(output)
+                reason = value.get('reason', '') if isinstance(value, dict) else ''
+            except ValueError:
+                pass
+        if not reason:
+            errors = error.stderr or b''
+            if isinstance(errors, bytes):
+                errors = errors.decode('utf-8', errors='replace')
+            final = errors[-8192:].splitlines()
+            match = re.fullmatch(r'(?:ValueError|RuntimeError|AssertionError): ([A-Z][A-Z0-9_]{1,95})',
+                                 final[-1] if final else '')
+            reason = match.group(1) if match else ''
+    return reason if isinstance(reason, str) and re.fullmatch('[A-Z][A-Z0-9_]{1,95}', reason) else 'PRECONDITION_OR_RUNTIME_EXCEPTION'
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--plan', type=Path, required=True)
@@ -1117,8 +1141,8 @@ def main():
         else:
             response = globals()[args.action](args.plan, args.plan_sha256)
         print(json.dumps(response, sort_keys=True))
-    except Exception:
-        print(json.dumps(dict(result='REFUSED_OR_UNKNOWN', automatic_retry=False)))
+    except Exception as error:
+        print(json.dumps(dict(result='REFUSED_OR_UNKNOWN', automatic_retry=False, reason=failure_reason(error))))
         raise SystemExit(1) from None
 
 

@@ -444,6 +444,16 @@ def failure_actor(composed, **settings):
     return plan, path, write_json(path, plan)
 
 
+def test_readonly_component_refusal_reports_safe_code_without_writing_evidence(composed):
+    plan, path, checksum = failure_actor(composed, diagnostic_exit=23, fail_action='status',
+        diagnostic_stdout=b'{"reason":"TARGET_UNIT_BINDING"}'.hex(), diagnostic_stderr=b'private stderr'.hex())
+    loaded = operation.load_plan(path, checksum)
+    before = set(Path(loaded['state_root']).rglob('*'))
+    with pytest.raises(ValueError, match='OPERATION_COMPONENT_REFUSED:TARGET_UNIT_BINDING'):
+        operation.component(loaded['steps']['closure'], 'status', loaded, operation.Budget(loaded['expires_at']))
+    assert set(Path(loaded['state_root']).rglob('*')) == before
+
+
 def test_child_failure_preserves_raw_private_pinned_evidence_without_replay(composed):
     stdout, stderr = b'partial\x00\xffresult\n', b'Traceback\nMAILBOX_OPERATION_BINDING\n'
     plan, path, checksum = failure_actor(composed, diagnostic_exit=23,

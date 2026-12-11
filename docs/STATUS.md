@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+11December04:58UTC — real production scheduled renewal4293-e9dc30252310e154 is verified
+COMMITTED/CLEANED on all three hosts, no owners, floor27553, leaf/CRL expiry08:45:33UTC.
+Natural timer provenance is independently confirmed.24 bounded traffic samples finish:
+16PASS/8FAIL; post-renewal both NL pass full matrices, but both MESH processes are absent
+simultaneously28.388962seconds. No continuity/autonomy PASS. Next sole observer07:10–08:05.
+Physical aj reaches actual capture/delivery/inactive apply, then readiness refuses before
+activation. Preserve original runtime intent; no replay. Safe bounded refusal codes now
+survive the CLI/composer without private output or status writes:116PASS/2native skips.
+Native CI72c6262d succeeds; final candidate CI remains pending. NEXT: localize aj's readiness
+failure using the retained state and corrected diagnostic boundary, then complete composition.
+
 11December04:45UTC — production timer readback exposes formatted monotonic timespans,
 not numeric microseconds. Physical acceptance now reads the typed uint64 timer property
 over local system D-Bus, retaining invocation/freshness/clean-exit checks;42 root-owned
