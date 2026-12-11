@@ -21,6 +21,15 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December00:28UTC — six-domain physical closure2f4736c634c7e5e1 passes178.629seconds,
+including36 steps, independent signed proof reads, response-loss recovery and three reboots.
+Do not repeat unchanged closure qualification alone. NEXT: complete distributed capture,
+independent delivered verification/inactive apply, exclusive admission and normal API/scheduler
+composition using these real closures; no synthetic CLOSED receipts or shared-host shortcuts.
+259 regressions and4 explicit CI-routing checks pass; new candidate CI still required.
+Production CLOSE/OWNER removal remain forbidden before the full gates. Keep the sole bounded
+01:35–02:35 observer and current working route;00:27 service readback is not fresh traffic.
+
 11December00:07UTC — continue actual physical cohort/capture/admission composition. The new
 six-domain attempt reaches proof delivery after36 steps but rejects its recursive readback's
 processing duration. Separate the existing90-second RPC processing budget from unchanged

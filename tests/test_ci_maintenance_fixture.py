@@ -51,6 +51,11 @@ def test_privileged_runtime_probes_use_the_root_owned_gil_interpreter():
         assert context(name + '::test_native') == 'native314'
 
 
+def test_physical_cohort_probes_use_the_root_owned_fixture_context():
+    from scripts.ci_pytest_context import context
+    assert context('tests/test_mesh_physical_cohort_inputs.py::test_probe') == 'root'
+
+
 @pytest.mark.parametrize('workflow', ['test.yml', 'control.yml'])
 def test_full_context_gate_has_bounded_headroom_for_the_measured_suite(workflow):
     root = Path(__file__).resolve().parents[1]

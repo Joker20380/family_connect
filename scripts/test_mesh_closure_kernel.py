@@ -11,7 +11,7 @@ from scripts import test_mesh_successor_kernel as substrate
 
 
 def sources():
-    roots = ('control', 'scripts', 'tests/fixtures', 'messenger')
+    roots = ('control', 'scripts', 'tests/fixtures', 'messenger', 'deploy/friends/restricted/maintenance')
     names = {path.relative_to(substrate.SOURCE).as_posix() for root in roots
              for path in (substrate.SOURCE/root).rglob('*.py') if not path.is_symlink()}
     assert 20 < len(names) < 1500
@@ -51,20 +51,24 @@ def inside(root):
             expires_at=int(time.time())+550, participants=participants,
             retirement_sha256=hashlib.sha256((substrate.SOURCE/'scripts/mesh_http_retirement.py').read_bytes()).hexdigest())
         result['operation'] = common['operation']
-        plans = {role: guest.request('plan', common=common, reader=reader) for role, guest in guests.items()}
+        plans = {}
+        for role in ('NL1', 'NL2', 'RU'):
+            plans[role] = guests[role].request('plan', common=common, reader=reader, peers=plans, _timeout=90)
         result['held_native_processes'] = {role: dict(local=value['held_local'], pam=value['held_pam']) for role, value in plans.items()}
         http = int('http' in plans['RU']['proofs'])
         chat = int('chat' in plans['NL1']['proofs'])
-        assert controller.request('connect', hosts=plans, _timeout=120)['preflight'] == 21+2*http+5*chat
-        assert len(controller.request('execute', phase='witness', _timeout=90)['answers']) == 3+chat
-        assert len(controller.request('execute', phase='fence', _timeout=180)['answers']) == 9+2*chat
+        cohort = int('cohort' in plans['RU']['proofs'])
+        assert controller.request('connect', hosts=plans, _timeout=120)['preflight'] == 21+2*http+5*chat+8*cohort
+        assert len(controller.request('execute', phase='witness', _timeout=90)['answers']) == 3+chat+cohort
+        assert len(controller.request('execute', phase='fence', _timeout=180)['answers']) == 9+2*chat+3*cohort
         payload = controller.request('payload')
         for role in ('RU', 'NL2', 'NL1'):
             guests[role].request('release', payload=payload, _timeout=80)
         completed = controller.request('execute', phase='retire', _timeout=180)
         assert len(completed['answers']) == 6+http+chat
         result['retirement'] = completed
-        assert len(controller.request('execute', phase='attest', _timeout=120)['answers']) == 3+http+chat
+        assert len(controller.request('execute', phase='settle', _timeout=90)['answers']) == 3*cohort
+        assert len(controller.request('execute', phase='attest', _timeout=120)['answers']) == 3+http+chat+cohort
         result['physical_domain_proofs'] = controller.request('deliver-proofs', _timeout=60)
         result['independent_ru_proof_reads'] = guests['RU'].request('reader-proofs', hosts=plans, _timeout=90)
         expected = {role: value['sha256'] for role, value in result['physical_domain_proofs']['proofs'].items() if role != 'http'}

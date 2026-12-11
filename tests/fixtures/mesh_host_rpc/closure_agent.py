@@ -72,6 +72,8 @@ def setup(controller):
     native.command(['systemctl', 'enable', '--now', watch.name])
     if ROLE == 'RU' and Path('/opt/fc-native-input/authority-sources.json').is_file():
         stage_http()
+        from cohort_inputs import stage
+        stage(SOURCE, native.store, native.command)
     if ROLE == 'NL1' and Path('/opt/fc-native-input/mailbox-code.tar.gz').is_file():
         from mailbox_inputs import start
         document(ROOT/'mailbox-runtime.json', start(Path('/opt/fc-native-input'), ROOT, native.store, native.command))
@@ -301,7 +303,7 @@ def chat_plan(common):
     return producer, proof, item
 
 
-def plan(common, reader):
+def plan(common, reader, peers):
     guard()
     held = sessions()
     entry = retirement.stage_entry(ROOT, ROLE, None, common['operation'])
@@ -349,6 +351,38 @@ def plan(common, reader):
         proofs['http'] = dict(path=str(ROOT/'http/proof.json'), sha256=None,
             source_sha256=host.pin(closure.http_proof.__file__)['sha256'], schema='fc-mesh-http-retirement-proof-v1',
             retirement_plan_sha256=http['plan_sha256'], unit=child['unit'])
+    if (ROOT/'cohort-inputs.json').exists():
+        from cohort_inputs import prepare
+        components = prepare(common)
+        downstream = {'RU': dict(proofs['RU'], producer=live['RU'])}
+        for role, value in peers.items():
+            binding = reader_peer(role, value)
+            for name in ('NL1', 'NL2', 'chat'):
+                if name in value['proofs']:
+                    downstream[name] = dict(value['proofs'][name], path=str(ROOT/'cohort-delivered'/(name+'.json')),
+                        rpc=dict(peer=binding, observation=host.proof_name(name)))
+        (ROOT/'cohort-delivered').mkdir(mode=0o700)
+        assert set(downstream) == {'RU', 'NL1', 'NL2', 'chat'}
+        configuration = dict(role='cohort', fence_id=common['operation']+':cohort', components=components,
+            gates=[], witness=None, readbacks={}, paid_watch=None, downstream=downstream,
+            source_sha256=host.pin(closure.__file__)['sha256'])
+        configuration['effective_bindings_sha256'] = rpc.digest(rpc.canonical(configuration))
+        location = ROOT/'proof-cohort'
+        location.mkdir(mode=0o700)
+        value = dict(common, schema=closure.cohort.SCHEMA, source_sha256=configuration['source_sha256'],
+            steps=dict(closure=configuration))
+        binding = document(location/'plan.json', value)
+        live['cohort'] = dict(root=str(location), plan_sha256=binding['sha256'])
+        proofs['cohort'] = dict(path=str(location/'proof.json'), sha256=None, source_sha256=configuration['source_sha256'],
+            schema='fc-mesh-retirement-closure-v1', fence_id=configuration['fence_id'],
+            effective_bindings_sha256=configuration['effective_bindings_sha256'])
+        live['http']['static_close'] = {key: components[0][key] for key in ('root', 'plan_sha256')}
+        sequence.insert(0, dict(kind='proof', action='prepare', **live['cohort']))
+        sequence[1:1] = [dict(components[2], action='prepare'), dict(components[2], action='fence'),
+                         dict(components[1], action='fence')]
+        sequence += [dict(components[0], action='close'), dict(components[1], action='settle'),
+                     dict(components[2], action='settle'), dict(kind='proof', action='attest', **live['cohort'])]
+    sequence.sort(key=step_order)
     context = dict(participant=ROLE, source_sha256=host.pin(closure.__file__)['sha256'],
         live=live, sequence=sequence)
     local_plan = dict(common, schema=closure.cohort.SCHEMA, source_sha256=context['source_sha256'], steps=dict(finalize=context))
@@ -415,32 +449,47 @@ def connect(hosts):
             selected.append(dict(kind=item['kind'], action=item['action'], role=value['step_roles'][checksum],
                 step_sha256=checksum, rpc=dict(peer=binding, preflight='closure-step-check', execute='closure-step')))
     common = hosts['RU']['plan']
+    selected.sort(key=step_order)
     document(ROOT/'controller-plan.json', common)
     document(ROOT/'sequence.json', selected)
     document(ROOT/'proof-bindings.json', proofs)
-    for item in selected:
-        remote.preflight(common, item, closure.http.Budget(common['expires_at']))
+    if set(proofs) == {'http', 'cohort', 'RU', 'NL1', 'NL2', 'chat'}:
+        closure.sequence_preflight(common, dict(sequence=selected), closure.http.Budget(common['expires_at']))
+    else:
+        for item in selected:
+            remote.preflight(common, item, closure.http.Budget(common['expires_at']))
     return dict(preflight=len(selected))
+
+
+def reader_peer(role, value):
+    assert ROLE == 'RU' and not (native.ROOT/'authority.key').exists()
+    reader = read('proof-reader.json')
+    path = ROOT/('reader-peer-'+role+'.json')
+    if path.exists():
+        peer = json.loads(path.read_bytes())
+        assert peer['target'] == value['identity']['machine_id'] and peer['config_sha256'] == value['reader_config_sha256']
+        return host.pin(path)
+    journal = ROOT/('reader-outbound-'+role)
+    journal.mkdir(mode=0o700)
+    known = native.store(ROOT/('reader-hosts-'+role), (native.ADDRESSES[role]+' '+value['identity']['ssh']+'\n').encode())
+    peer = dict(target=value['identity']['machine_id'], role=role, generation=1,
+        config_sha256=value['reader_config_sha256'], receipt_public=value['identity']['public'],
+        controller=reader['machine_id'], controller_key=str(ROOT/'proof-reader.key'), journal=str(journal),
+        ssh=dict(host=native.ADDRESSES[role], port=22, key=host.pin(native.ROOT/'proof-reader-ssh'),
+            known_hosts=known, executable=host.pin('/usr/bin/ssh')))
+    return native.store(path, peer)
 
 
 def reader_proofs(hosts):
     guard()
     assert ROLE == 'RU'
-    reader = read('proof-reader.json')
     assert not (native.ROOT/'authority.key').exists(), 'READER_MUST_NOT_HAVE_NL1_CONTROLLER_KEY'
     delivered = ROOT/'reader-delivered'
     delivered.mkdir(mode=0o700)
     results = {}
     for role, value in hosts.items():
-        journal = ROOT/('reader-outbound-'+role)
-        journal.mkdir(mode=0o700)
-        known = native.store(ROOT/('reader-hosts-'+role), (native.ADDRESSES[role]+' '+value['identity']['ssh']+'\n').encode())
-        peer = dict(target=value['identity']['machine_id'], role=role, generation=1,
-            config_sha256=value['reader_config_sha256'], receipt_public=value['identity']['public'],
-            controller=reader['machine_id'], controller_key=str(ROOT/'proof-reader.key'), journal=str(journal),
-            ssh=dict(host=native.ADDRESSES[role], port=22, key=host.pin(native.ROOT/'proof-reader-ssh'),
-                known_hosts=known, executable=host.pin('/usr/bin/ssh')))
-        binding = native.store(ROOT/('reader-peer-'+role+'.json'), peer)
+        binding = reader_peer(role, value)
+        peer = json.loads(Path(binding['path']).read_bytes())
         common = value['plan']
         for selected, sealed in value['proofs'].items():
             if selected == 'http':
@@ -461,15 +510,28 @@ def reader_proofs(hosts):
     return dict(result='INDEPENDENT_RU_PROOF_READS_PASS', proofs=results, business_denied=True, controller_key_shared=False)
 
 
+def phase_for(item):
+    if item['kind'] == 'proof':
+        return 'witness' if item['action'] == 'prepare' else 'attest'
+    if item['kind'] == 'http' and item['action'] == 'attest':
+        return 'attest'
+    if item['action'] in ('close', 'settle'):
+        return 'settle'
+    return 'retire' if item['action'] == 'retire' else 'fence'
+
+
+def step_order(item):
+    phase = phase_for(item)
+    return (('witness', 'fence', 'retire', 'settle', 'attest').index(phase),
+        0 if item['kind'] in ('cohort', 'sender') and phase == 'fence' else 1)
+
+
 def execute(phase):
-    assert ROLE == 'NL1' and phase in ('witness', 'fence', 'retire', 'attest')
+    assert ROLE == 'NL1' and phase in ('witness', 'fence', 'retire', 'settle', 'attest')
     common = read('controller-plan.json')
     answers = []
     for index, item in enumerate(read('sequence.json')):
-        stage = ('witness' if item['action'] == 'prepare' else 'attest') if item['kind'] == 'proof' else (
-            'attest' if item['kind'] == 'http' and item['action'] == 'attest' else
-            'retire' if item['action'] == 'retire' else 'fence')
-        if stage != phase:
+        if phase_for(item) != phase:
             continue
         prefix = ROOT/('remote-'+str(index))
         answers.append(remote.execute(common, item, prefix, closure.http.Budget(common['expires_at'])))
@@ -488,7 +550,7 @@ def deliver_proofs():
             results[role] = dict(sha256=checksum, result=current['result'], pending_count=current['pending_count'])
         else:
             assert current['result'] == 'CLOSED'
-            if role != 'chat':
+            if role not in ('chat', 'cohort'):
                 assert current['paid_watch_preserved'] is True
             results[role] = dict(sha256=checksum, result=current['result'], witness_sha256=current['witness_sha256'])
     return dict(result='ACTUAL_PHYSICAL_DOMAIN_PROOFS_DELIVERED', proofs=results)
@@ -511,6 +573,9 @@ def release(value):
     document(ROOT/'released-payload.json', value)
     os.write(DESCRIPTORS['legacy'], rpc.canonical(value)+b'\n')
     os.close(DESCRIPTORS.pop('legacy'))
+    if (ROOT/'cohort-inputs.json').exists():
+        from cohort_inputs import release as release_cohort
+        release_cohort(read('plan.json'))
     if ROLE == 'NL1':
         for role, process in CLIENTS.items():
             request = read('chat-snapshot.json') if role == 'chat' else json.loads(rpc.canonical(value))
@@ -529,6 +594,15 @@ def release(value):
             else:
                 assert answer['public_key'] == value['public_key'] and answer['address'] == '10.254.90.2/32'
     return dict(released=True)
+
+
+def http_readback():
+    binding = read('plan.json')['steps']['finalize']['live']['http']
+    child = read('http/plan.json')
+    closed = binding.get('static_close')
+    return closure.http.retire_bounded(Path(binding['root']), binding['plan_sha256'], child,
+        Path(binding['root'])/'local-retired.json', closure.http.Budget(time.time()+30), read_only=True,
+        static_close=None if closed is None else (Path(closed['root']), closed['plan_sha256']))
 
 
 def inspect():
@@ -550,14 +624,12 @@ def inspect():
     assert attempt.returncode == 75, 'OLD_ENTRYPOINT_MUST_REMAIN_CLOSED'
     http_state = None
     if (ROOT/'http-binding.json').exists():
-        binding = read('http-binding.json')
         child = read('http/plan.json')
         native.command(['systemctl', 'start', child['unit']])
         current = closure.http.observed(child['unit'])
         assert current['ActiveState'] == 'inactive' and current['MainPID'] == '0', 'OLD_HTTP_UNIT_REOPENED'
         assert native.command(['systemctl', 'show', child['unit'], '-p', 'ConditionResult', '--value']).stdout.strip() == b'no'
-        terminal = closure.http.retire_bounded(Path(binding['root']), binding['plan_sha256'], child,
-            Path(binding['root'])/'local-retired.json', closure.http.Budget(time.time()+30), read_only=True)
+        terminal = http_readback()
         assert terminal['pending_count'] == 1 and terminal['historical_pending'] == 'PRESERVED_NOT_SETTLED'
         http_state = dict(unit_fenced=True, historical_pending='PRESERVED_NOT_SETTLED', pending_count=1)
     chat_state = None
@@ -573,8 +645,13 @@ def inspect():
         assert attempt.returncode == 75 and (capture_mailbox.ROOT/'members.json').read_bytes() == members
         chat_state = dict(entry_fenced=True, consumer_active=True, volume_id=mailbox['volume_id'],
             members_sha256=rpc.digest(members), closure_sha256=host.pin(ROOT/'proof-chat/proof.json')['sha256'])
+    cohort_state = None
+    if (ROOT/'cohort-inputs.json').exists():
+        from cohort_inputs import inspect as inspect_cohort
+        cohort_state = inspect_cohort(native.command)
     return dict(result='ACTUAL_NATIVE_CLOSED', native=state, old_unit_refused=True, old_entry_refused=True,
         old_lease_boot_fenced=rebooted, http=http_state, chat=chat_state,
+        cohort=cohort_state,
         terminal={name: read(name+'/'+filename)['result'] for name, filename in
             [('receiver', 'local-quiescent.json'), ('ssh', 'sessions-quiescent.json')]})
 
@@ -599,7 +676,7 @@ def handle(request):
     if action == 'setup': return setup(request['controller'])
     if action == 'prepare-reader': return prepare_reader()
     if action == 'hold': return hold(request['hosts'])
-    if action == 'plan': return plan(request['common'], request['reader'])
+    if action == 'plan': return plan(request['common'], request['reader'], request['peers'])
     if action == 'connect': return connect(request['hosts'])
     if action == 'execute': return execute(request['phase'])
     if action == 'payload':
@@ -638,6 +715,9 @@ def main():
             except BaseException as error:
                 import traceback
                 traceback.print_exc()
+                if isinstance(error, subprocess.CalledProcessError) and error.stderr:
+                    sys.stderr.write(error.stderr[-4096:].decode(errors='replace'))
+                    native.store(ROOT/('failure-'+os.urandom(8).hex()+'.stderr'), error.stderr[-4096:])
                 answer = dict(ok=False, error=type(error).__name__+':'+str(error))
             channel.write(rpc.canonical(answer)+b'\n')
 

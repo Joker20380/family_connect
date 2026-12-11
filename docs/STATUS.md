@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+11December00:28UTC — actual six-domain physical closure PASS:2f4736c634c7e5e1,
+178.629seconds, three independent kernels/disks,36 configured steps, independent RU-key
+proof reads, response-loss readback without repeated business actions, and all three reboots.
+Permanent HTTP/static/cohort/native/chat fences and original UNKNOWN history remain intact.
+259 focused checks plus4 CI-routing checks pass. Cohort exercises the real serializer's
+finally path, not credential issuance; senders had zero accepted operations. This is not
+full capture/admission/API/scheduler or production transfer acceptance. NEXT: compose those
+stages across physical hosts. Production unchanged;00:27:20/21 bounded checks find all five
+selected services running on each NL with unchanged restart counts. OWNER remains required.
+
 11December00:07UTC — fresh three-host operation12adc25d40568ef6 completes all36 closure
 steps, then refuses proof delivery because its recursive cohort readback exceeds the incorrectly
 shared five-second processing/clock window. Preserve that operation without replay. The reader

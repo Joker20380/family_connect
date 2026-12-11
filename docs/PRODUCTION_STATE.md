@@ -2,14 +2,24 @@
 
 Last strict production observation: **10 December 2026,23:16:21UTC**.
 Latest accepted real traffic: **23:17:59UTC NL1 /23:19:10UTC NL2**.
-Bounded NL service readback: **23:49:15/18UTC**. TLS readback: **11December00:03:09UTC**.
-Development observation: **11December00:07UTC**.
+Bounded NL service readback: **11December00:27:20/21UTC**. TLS readback: **11December00:03:09UTC**.
+Development observation: **11December00:28UTC**.
 Historical evidence below retains its own timestamp; source changes are not deployments.
 
 ## Source, installation and applications
 
+- Fresh `isolated-physical-closure-2f4736c634c7e5e1` / `closure-kernel-u` passes178.629seconds:
+  all six actual closure proofs,36 steps, independent RU proof reads, response-loss readback
+  and three real reboots. HTTP/static/cohort/native/chat old entry fences stay closed and
+  original UNKNOWN remains untouched.259 focused checks plus4 CI-routing checks pass.
+  The serializer finally path is real but issues no credentials; sender accepted count is0.
+  Full distributed capture/admission/normal API/scheduler remain NOT_RUN in this composition.
+  Failed q/r/s/t operations remain preserved without replay. No production changes.
+- At00:27:20/21UTC the exact five selected NL services are active/running/result-success.
+  NL2 load retains11 prior restarts; other selected counters0. This is not fresh traffic.
 - CI deadline fix `2286ddc64463d3c10a7d482779085ad4f4d7d9db` is pushed and remote-verified.
-  Android48677443975 succeeds; phase048677443973 and Linux48677444035 are pending.
+  Android48677443975 and phase048677443973 succeed; Linux48677444035 is cancelled, not accepted.
+  For52e56d9e, Android48678896358 succeeds; phase048678896374/Linux48678896312 are pending.
   Three-host12adc25d40568ef6 completes36 closure steps but fails recursive proof delivery;
   its result remains FAIL, no replay. The processing/freshness separation passes197 checks;
   the next physical composition and exact-source CI remain outstanding. No production deploy.
@@ -19,7 +29,7 @@ Historical evidence below retains its own timestamp; source changes are not depl
 
 - LinuxData worktree `dad9`; branch `feature/device-technical-metadata-20261115`.
   Latest remote-verified executable before this checkpoint:
-  `e73163af103af2336f8e6f0e2178d1ab72928656` (five-domain physical closure qualification).
+  `52e56d9e6ed1faf72eebd57665c43c913cbad7ec` (bounded recursive proof readback fix).
   Fresh physical operation `isolated-physical-closure-424f07d4ff8dfb46` passes137.097s with
   five actual proof domains, independent RU-owned proof reads, business denial, loss recovery
   and three reboots. The mailbox volume/member bytes and old entry fences survive unchanged.

@@ -1,5 +1,48 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Six physical closure domains, persistent cohort fences (11December00:28UTC)
+
+Fresh `isolated-physical-closure-2f4736c634c7e5e1` / `closure-kernel-u` passes178.629seconds
+on three independent KVM kernels/disks. All1002 snapshotted source files matched the checkout
+after execution. The only subsequent non-runtime change routes the new privileged regression
+file into explicit CI root context, rather than silently skipping it as an unprivileged test.
+
+The actual composition verifies36 configured steps:5 witness preparations,14 fence/preparation
+steps,8 retirements,3 settlements and6 attestations. Independent RU-owned proof-only RPC reads
+match five non-HTTP sealed proofs, deny business actions, and do not share the NL1 controller
+key. HTTP's real proof preserves its one historical UNKNOWN. Actual native/PAM/chat writes
+settle; paid-watch and persistent mailbox state survive. Lost response is reconciled without
+repeating retirement. All three guests actually reboot with permanent old-entry/unit fences;
+old-boot paid leases fail closed. No synthetic CLOSED receipt is used.
+
+The RU cohort uses actual serializer/runtime sources, PID1 units, process census, sender
+retirement, static source closure and coordinator fencing. A held serializer callback exits
+after closure and its real finally block cannot restart the directory timer. All eight old
+sender/coordinator service/timer entry points and static/launcher files remain closed after
+reboot. This callback issues no credentials; the sender accepted-operation count is0.
+Neither this test nor its ordinary unit checks replace full capture/admission/API/scheduler,
+natural scheduled renewal, canonical writer transfer or production traffic acceptance.
+
+Failed q(d7cba88635b1ee11),r(11f1f7efa88f3062),s(12adc25d40568ef6) and
+t(ffd355e63655104b) remain preserved without replay. Corrections establish the durable cohort
+plan before qualification, share exact witness-first local/global ordering, separate processing
+time from proof freshness, and pass the retained static-close binding to HTTP read-only
+inspection. Timer PID absence is distinguished from a missing service PID; active units,
+queued jobs and absent permanent fences still fail.259 focused regressions pass9.15seconds;
+4 CI-routing/workflow regressions pass0.40seconds. Physical evidence stays private under
+`physical-successor-20261210/closure-kernel-u`; test logs are in its sibling `cohort-checks`.
+
+Production receives no writes/restarts. Bounded NL1/NL2 checks00:27:20/21UTC find bootstrap,
+AWG,TCP,paid-watch and load active/running/result-success, with restart counts unchanged
+(NL2 load11, other selected units0). This is not fresh traffic. The single01:35–02:35 observer
+remains armed for the next genuine renewal; OWNER dependence and the14December deadline remain.
+
+Completed q/r/s/t private images and source templates are retained with decompressed content
+checks; only verified regenerable base OS exports were retired. Older run-b through run-g
+images were compressed with full original-image SHA verification, not deleted as evidence.
+New exact-candidate CI is still required. Next work is the complete distributed state capture,
+independent delivery/inactive apply and exclusive normal-runtime admission, not production CLOSE.
+
 ## Recursive physical proof processing bound (11December00:07UTC)
 
 New three-kernel `isolated-physical-closure-12adc25d40568ef6` / `closure-kernel-s` passes
