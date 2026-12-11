@@ -90,10 +90,12 @@ class Peer:
             boot_id=boot_id, issued_at=now, deadline=now+90, action=action, payload=payload, sequence=sequence), self.key)
 
     def call(self, action, payload, boot_id):
-        descriptor = os.open(self.root/'dispatch.lock', os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+        with rpc.failure_stage('lock_acquisition'):
+            descriptor = os.open(self.root/'dispatch.lock', os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
         try:
-            rpc.private(self.root/'dispatch.lock')
-            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            with rpc.failure_stage('lock_acquisition'):
+                rpc.private(self.root/'dispatch.lock')
+                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
             return self.exchange(self.request(action, payload, boot_id))
         finally:
             os.close(descriptor)
@@ -126,16 +128,18 @@ class Peer:
         host = object.__new__(rpc.Host)
         host.root = root
         try:
-            response = host.invoke(action, envelope)
-            body = rpc.verified(response, self.config['receipt_public'])
-            identity = body['identity']
-            rpc.require(body['purpose'] == rpc.PURPOSE and body['request_id'] == request['id'] and
-                        body['request_sha256'] == rpc.digest(rpc.canonical(request)) and
-                        identity['machine_id'] == self.config['target'] and identity['role'] == self.config['role'] and
-                        identity['generation'] == self.config['generation'] and
-                        identity['config_sha256'] == self.config['config_sha256'] and
-                        (request['boot_id'] is None or identity['boot_id'] == request['boot_id']),
-                        'HOST_RPC_PEER_RESPONSE_BINDING')
+            with rpc.failure_stage('transport'):
+                response = host.invoke(action, envelope)
+            with rpc.failure_stage('result_validation'):
+                body = rpc.verified(response, self.config['receipt_public'])
+                identity = body['identity']
+                rpc.require(body['purpose'] == rpc.PURPOSE and body['request_id'] == request['id'] and
+                            body['request_sha256'] == rpc.digest(rpc.canonical(request)) and
+                            identity['machine_id'] == self.config['target'] and identity['role'] == self.config['role'] and
+                            identity['generation'] == self.config['generation'] and
+                            identity['config_sha256'] == self.config['config_sha256'] and
+                            (request['boot_id'] is None or identity['boot_id'] == request['boot_id']),
+                            'HOST_RPC_PEER_RESPONSE_BINDING')
             rpc.atomic(root/'response.json', rpc.canonical(response))
             return response
         except BaseException as error:
@@ -186,9 +190,20 @@ def main():
     sys.stdout.buffer.write(rpc.canonical(result))
 
 
-if __name__ == '__main__':
+def entrypoint():
     try:
         main()
     except Exception as error:
-        print('HOST_RPC_REFUSED:' + rpc.refusal_reason(error), file=sys.stderr)
+        try:
+            print('HOST_RPC_DIAGNOSTIC:' + rpc.canonical(rpc.failure_diagnostic(error)).decode(), file=sys.stderr)
+        except Exception:
+            pass
+        try:
+            print('HOST_RPC_REFUSED:' + rpc.refusal_reason(error), file=sys.stderr)
+        except Exception:
+            pass
         raise SystemExit(75)
+
+
+if __name__ == '__main__':
+    entrypoint()

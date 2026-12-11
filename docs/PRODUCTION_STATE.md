@@ -1,5 +1,13 @@
 # Production state — current verified facts
 
+**11December09:04UTC source-only update:** RU independent closure-reader ordering and safe
+Host RPC diagnostics are patched/tested locally, **not installed in production**. The
+deterministic source-level lock conflict does not prove the cause of the last physical
+run. No production probe, service/timer/verifier/OWNER forwarding change, VM or renewal;
+prior observations keep their original timestamps. Historical UNKNOWN is untouched.
+Migration and autonomy remain PAUSED, and the known phase0 gates remain open.
+[Source-only scope and tests](releases/2026-12-10-mesh-migration.md#ru-reader-lock-ordering-and-safe-rpc-diagnostics-11december0904utc).
+
 **11December08:43UTC isolated-only update:** verified archive relocation provides13.11GiB
 for one fresh normal-runtime run atf38ebeed/executable7725e6ac. Operation
 `isolated-physical-closure-ef33beb62817cc5a` fails before capture at independent RU cohort

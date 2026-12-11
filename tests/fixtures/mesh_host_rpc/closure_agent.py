@@ -503,13 +503,22 @@ def reader_proofs(hosts):
         for selected, sealed in value['proofs'].items():
             if selected == 'http':
                 continue
+            assert selected not in bindings
             bindings[selected] = dict(sealed, path=str(delivered/(selected+'.json')),
                 rpc=dict(peer=binding, observation=host.proof_name(selected)))
         denials.append((role, Peer(peer), value['sequence'][0]))
-    for selected, (checksum, current) in domain.batch(common, bindings,
-            closure.http.Budget(common['expires_at']), delivery=True).items():
+    assert set(bindings) == {'RU', 'NL1', 'NL2', 'chat', 'cohort'}
+    budget = closure.http.Budget(common['expires_at'])
+    observed = domain.batch(common, {role: binding for role, binding in bindings.items() if role != 'cohort'},
+                            budget, delivery=True)
+    observed.update(domain.batch(common, {'cohort': bindings['cohort']}, budget, delivery=True))
+    assert set(observed) == set(bindings)
+    for selected in bindings:
+        checksum, current = observed[selected]
+        assert bindings[selected]['sha256'] in (None, checksum)
         assert current['result'] == 'CLOSED'
         results[selected] = checksum
+    budget.remaining()
     for role, endpoint, item in denials:
         try:
             endpoint.call('closure-step', rpc.digest(rpc.canonical(item)),

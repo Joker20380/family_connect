@@ -21,6 +21,17 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December09:04UTC — **BOUNDED SOURCE ITERATION: RU READ ORDER + SAFE RPC DIAGNOSTICS.**
+Real flock/Event/Barrier regression proves direct/nested journal competition on3514b2bb;
+two-phase reads pass without serializing independent hosts or changing security/deadlines.
+25new/216existing focused checks pass; witness preflight fails on baseline too and is
+not included in the green selected gate. No physical-run attribution or acceptance PASS.
+Keep phase0 `48743294135` HISTORY_DIRECTORY_OWNER, NL control candidate source closure
+mismatch and `test_all_remote_witness_roles_are_preflighted_before_any_closure` open.
+One next proposed source task: witness-role preflight ordering, only when authorized.
+Do not start a VM, production deployment/renewal, full transfer or migration automatically.
+[Bounded source checkpoint](releases/2026-12-10-mesh-migration.md#ru-reader-lock-ordering-and-safe-rpc-diagnostics-11december0904utc).
+
 11December08:43UTC — **AUTHORIZED STORAGE+ONE-RUN ITERATION FINISHED, NOT ACCEPTED.**
 Verified cross-volume archive retention clears the unchanged disk gate; one fresh
 normal-runtime operation `isolated-physical-closure-ef33beb62817cc5a` executes atf38ebeed

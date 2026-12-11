@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+11December09:04UTC — **SOURCE-ONLY RU READER LOCK FIX; NOT DEPLOYED.** A deterministic
+real-flock regression fails with errno11 on3514b2bb and passes after separating parallel
+direct proof reads from the nested cohort read, with one Budget and original SHA256/order.
+Safe Host RPC stage/category diagnostics preserve stdout, exit75 and UNKNOWN/no-replay.
+25new and216existing focused checks pass; one pre-existing witness-preflight failure is
+reproduced on unchanged HEAD and remains open. The old physical failure's underlying
+cause is still unproven. No VM, production action, renewal or migration resumption.
+Phase0 HISTORY_DIRECTORY_OWNER and NL candidate source-closure mismatch also remain open.
+Next proposed task only: witness-role preflight ordering; no automatic continuation.
+[Scope, evidence and checks](releases/2026-12-10-mesh-migration.md#ru-reader-lock-ordering-and-safe-rpc-diagnostics-11december0904utc).
+
 11December08:43UTC — **SPACE RECOVERED; ONE FRESH ISOLATED RUN FAILED; GUESTS STOPPED.**
 Five inactive archive collections are moved byte/metadata-verified to the authorized
 other local volume, releasing5.42GiB without losing evidence. LinuxData7.68→13.11GiB

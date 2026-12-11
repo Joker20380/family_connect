@@ -1,5 +1,70 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## RU reader lock ordering and safe RPC diagnostics (11December0904UTC)
+
+Source-only20-minute iteration starts08:53:38UTC from clean
+`3514b2bbde764cddce8cd8a6cba5c5adf52f1ad0`, on the agreed feature branch/worktree.
+No VM, physical transfer, production access, renewal, disk cleanup or manual CI is run.
+
+The extracted current `reader_proofs` function and actual `Peer.call` reproduce
+`BlockingIOError/errno11` at dispatch.lock: separate open file descriptions, a three-host
+Barrier and Events force a direct NL1 read to overlap the cohort's nested NL1 read.
+Transport/delivery are simulated; reader_proofs, batch and Peer.call/flock are real.
+No sleeps, retries or probabilistic scheduling are used.
+The regression fails before the fix (1failed/1passed), then the same regression passes.
+This establishes a source-level competition, **not the cause** of the retained physical
+operation `isolated-physical-closure-ef33beb62817cc5a`; that attribution remains unproven.
+
+`reader_proofs` now completes parallel independent RU/NL1/NL2/chat reads before cohort.
+Both batches share one original Budget; full five-role coverage, duplicate rejection,
+original SHA256 bindings and original result order are checked. Existing fetch/deliver
+freshness, validation and remaining-budget checks are unchanged. Genuine external lock
+contention still refuses; LOCK_NB, authorization, fencing, anti-replay, TTL/deadlines and
+leases are unchanged, with no automatic retry or global RPC serialization.
+Other batch callers were inspected: fixture `deliver_proofs` uses NL1's `outbound-*`,
+distinct from RU's nested `reader-outbound-*`; generic finalize/live_status routes do not
+establish that same journal alias from their call sites. No additional confirmed path
+is changed, and generic batch remains parallel per independent host.
+
+Host RPC adds a fixed-schema stderr diagnostic before the unchanged final
+`HOST_RPC_REFUSED:<reason>` line. Stages identify actual lock acquisition, authorization,
+observation-handler invocation, result validation, or transport/unknown. Categories
+distinguish lock contention, subprocess failure, timeout, validation/permission failure
+and unknown; child stderr is never interpreted as an internal diagnosis. UTC time is
+included. No exception text, traceback, argv, path, key, token or child stderr is added
+to the public event. stdout and exit75 are preserved, including failed diagnostic writes;
+original exception identity and UNKNOWN_NO_REPLAY evidence remain intact. Example:
+`HOST_RPC_DIAGNOSTIC:{"category":"lock_contention","event":"HOST_RPC_FAILURE","stage":"lock_acquisition","time_utc":"2026-12-11T09:04:00Z"}`.
+
+New focused checks:25passed. Existing focused checks:216passed across host RPC,
+closure RPC and closure host; the unrelated witness-preflight test still fails, also
+reproduced on unmodified3514b2bb. It is explicitly excluded from the final green selected
+gate, not silently counted as PASS. Initial disposable-container setup failures (missing
+machine ID/module copies, unsafe /tmp ancestry and insufficient tmpfs history reserve)
+are retained; correct root-owned inputs/temp paths and768MiB tmpfs resolve them without
+changing code or reserve predicates. The eight history/replay cases then pass unchanged.
+Checks cover parallel hosts, real lock refusal, all bindings/order, shared deadline,
+stale-data rejection, safe diagnostics and UNKNOWN/non-reexecution boundaries.
+Final selected root gate: **241passed, 1deselected in87.88s**, using
+`tests/test_mesh_host_rpc.py tests/test_mesh_closure_rpc.py tests/test_mesh_closure_host.py
+tests/test_mesh_reader_order.py tests/test_mesh_rpc_diagnostics.py` and
+`-k 'not test_all_remote_witness_roles_are_preflighted_before_any_closure'`.
+All disposable test containers have exited; no VM or persistent test process was started.
+
+Private bounded logs: `/mnt/data/family-connect-work/rpc-reader-20261211-0853/`
+(`before.log`, `after.log`, `focused-final.log`, `root-focused-final.log`,
+`root-history-reserve.log`, `baseline-witness.log`, `qualification.log`). Test containers
+use the existing prepared image, root-owned disposable tmpfs and `--network none --rm`;
+no build, broad suite or CI wait. Existing production binaries, OWNER forwarding,
+verifier/timers, all historical UNKNOWN and physical evidence are untouched. Patch is
+**not deployed**, migration/autonomy remain PAUSED; there is no production rollback.
+
+Remaining separately reported phase0 `48743294135` failures, not fixed here:
+`HISTORY_DIRECTORY_OWNER`, NL control candidate source closure mismatch, and
+`test_all_remote_witness_roles_are_preflighted_before_any_closure`.
+One next proposed iteration: fix the witness-role preflight ordering regression;
+do not start it, another physical run or migration automatically.
+
 ## Storage recovery and one isolated run (11December0831UTC)
 
 One bounded30-minute iteration begins08:31:13UTC, including retention, a single fresh

@@ -1,5 +1,6 @@
 """Host-local authenticated RPC journal; transport loss never authorizes reexecution."""
 from contextlib import contextmanager
+import errno
 import fcntl
 import hashlib
 import json
@@ -26,6 +27,41 @@ ACTIVE_LIMIT = 32
 ARCHIVE_BATCH = 16
 BOOT = Path('/proc/sys/kernel/random/boot_id')
 MACHINE = Path('/etc/machine-id')
+FAILURE_STAGES = frozenset({'lock_acquisition', 'authorization', 'observation_handler',
+                            'result_validation', 'transport', 'unknown'})
+
+
+@contextmanager
+def failure_stage(stage):
+    try:
+        yield
+    except Exception as error:
+        if not hasattr(error, '_host_rpc_stage'):
+            try:
+                error._host_rpc_stage = stage
+            except Exception:
+                pass
+        raise
+
+
+def failure_diagnostic(error):
+    stage = getattr(error, '_host_rpc_stage', 'unknown')
+    if type(stage) is not str or stage not in FAILURE_STAGES:
+        stage = 'unknown'
+    if isinstance(error, BlockingIOError) and error.errno in (errno.EAGAIN, errno.EACCES):
+        category = 'lock_contention' if stage == 'lock_acquisition' else 'would_block'
+    elif isinstance(error, (TimeoutError, subprocess.TimeoutExpired)):
+        category = 'timeout'
+    elif isinstance(error, subprocess.CalledProcessError):
+        category = 'subprocess_failure'
+    elif isinstance(error, PermissionError):
+        category = 'permission_denied'
+    elif isinstance(error, ValueError):
+        category = 'validation_failure'
+    else:
+        category = 'unknown'
+    return dict(event='HOST_RPC_FAILURE', time_utc=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+                stage=stage, category=category)
 
 
 def require(condition, reason):
@@ -530,31 +566,40 @@ class Host:
             os.close(descriptor)
 
     def authorize(self, request):
-        authorization = self.invoke(self.config['authorization'], dict(identity=self.identity(), request=request))
-        require(set(authorization) == {'result', 'identity', 'request_sha256', 'admission_sha256'} and
-                authorization['result'] == 'AUTHORIZED' and authorization['identity'] == self.identity() and
-                authorization['request_sha256'] == digest(canonical(request)) and
-                hex_value(authorization['admission_sha256']), 'HOST_RPC_AUTHORITY_NOT_ADMITTED')
+        with failure_stage('authorization'):
+            authorization = self.invoke(self.config['authorization'], dict(identity=self.identity(), request=request))
+            require(set(authorization) == {'result', 'identity', 'request_sha256', 'admission_sha256'} and
+                    authorization['result'] == 'AUTHORIZED' and authorization['identity'] == self.identity() and
+                    authorization['request_sha256'] == digest(canonical(request)) and
+                    hex_value(authorization['admission_sha256']), 'HOST_RPC_AUTHORITY_NOT_ADMITTED')
 
     def observe(self, envelope, request):
         payload = request['payload']
         require(type(payload) is dict and set(payload) == {'name', 'value'} and
                 payload['name'] in self.observations, 'HOST_RPC_OBSERVATION_BINDING')
-        descriptor = os.open(private(self.root/'execution.lock'), os.O_RDONLY | os.O_NOFOLLOW)
+        with failure_stage('lock_acquisition'):
+            descriptor = os.open(private(self.root/'execution.lock'), os.O_RDONLY | os.O_NOFOLLOW)
         try:
-            fcntl.flock(descriptor, fcntl.LOCK_SH | fcntl.LOCK_NB)
-            self.authorize(request)
+            with failure_stage('lock_acquisition'):
+                fcntl.flock(descriptor, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            with failure_stage('authorization'):
+                self.authorize(request)
             action = self.observations[payload['name']]
-            result = self.invoke(action, payload['value'])
-            require(type(result) is dict and len(canonical(result)) <= LIMIT // 4 and
-                    result.get('result') in action['terminal_results'], 'HOST_RPC_OBSERVATION_RESULT')
-            self.authenticate(envelope)
-            return self.response(request, result)
+            with failure_stage('observation_handler'):
+                result = self.invoke(action, payload['value'])
+            with failure_stage('result_validation'):
+                require(type(result) is dict and len(canonical(result)) <= LIMIT // 4 and
+                        result.get('result') in action['terminal_results'], 'HOST_RPC_OBSERVATION_RESULT')
+            with failure_stage('authorization'):
+                self.authenticate(envelope)
+            with failure_stage('result_validation'):
+                return self.response(request, result)
         finally:
             os.close(descriptor)
 
     def dispatch(self, envelope):
-        request = self.authenticate(envelope)
+        with failure_stage('authorization'):
+            request = self.authenticate(envelope)
         action, payload = request['action'], request['payload']
         with self.connection() as connection:
             if action == 'observe':
