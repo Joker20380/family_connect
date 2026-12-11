@@ -1,5 +1,96 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Physical attempt aw (11December)
+
+Exactly one ordinary full-scenario invocation,16:00:46.521547–16:01:47.719661UTC
+(61.198114s), clean VPN dad9 at4aa0526e1295906b504141445f26c9862f3008e1 matching
+remote. Independent Even/main4055470d is unchanged. The invocation exits1 during
+NL1 setup, before the runner allocates its operation ID. **Operation NOT_ALLOCATED;
+this is one consumed attempt, not a completed full physical rehearsal.** No relaunch.
+Private evidence: `/mnt/data/family-connect-work/physical-successor-20261210/closure-kernel-aw-20261211-1557/`;
+read-only forensics/metrics/restoration/technical report in sibling
+`storage-run-20261211-1557/`. Previous dcfc4841a95bcd41 and its UNKNOWN are untouched.
+
+| Stage | Result |
+| --- | --- |
+| All3 initial physical boots / RU and NL2 setup | PASS |
+| NL1 setup / native engine readiness | FAIL: NATIVE_ENGINES_NOT_READY |
+| Closure36 / six proofs / independent reads / capture / delivery | NOT_RUN |
+| Admission / live-fences / permit / successor activation | NOT_RUN |
+| First paid/chat/directory NL1/NL2 / scheduled renewal without OWNER | NOT_RUN |
+| COMMITTED/CLEANED / renewed CRL and both floors / existing-identity HTTPS | NOT_RUN |
+| Lost-response no-reexecution / all3 reboots / old-writer and live-lease fencing | NOT_RUN |
+| Flush ACK RU/NL1/NL2 / stopped guests / no test leftovers | PASS |
+
+canonical_transfer=NOT_RUN; result=FAIL; guests_stopped=true. Neither required full
+PASS string is achieved. No new FIRST_EFFECT_UNKNOWN_NO_REPLAY exists; prior evidence
+and interpretation remain unchanged. No identity-preservation or paid-continuity claim.
+
+**Proven failure.** Host RPC records RU setup response16:01:27.680444, NL2 response
+16:01:30.983998, then NL1 setup request16:01:30.984033 without a successful response.
+First NL1 flush16:01:47.320807 follows16.336774s later. Exact guest refusal:
+`{'error': 'AssertionError:NATIVE_ENGINES_NOT_READY', 'ok': False}`.
+Path: inside/setup comprehension → closure_agent.setup → native_setup → native_state.
+The unchanged15s readiness loop requires both AWG allowed-ips and Xray inbounduser
+probes to return0, but does not retain per-probe returncodes/stdout/stderr. Which
+engine/probe failed and its inner cause are UNKNOWN; memory/race/configuration/new
+runner causality is not established. Provisional NL2 attribution was corrected from
+authoritative RPC events: this is NL1 setup failure, not scheduled coordinator failure.
+
+**New runner / journal boundary.** All1040 result.sources match checkout bytes; ten
+inputs/two existing Docker image IDs and24 maintenance source hashes match prior
+pins. Read-only guest extraction verifies runner SHA256
+`d62cd1c458cd5aee82a3b7f8f6243873b08cf88efba864a05c2e955cd11edba2`
+and all24 maintenance files in all3guest snapshots. COORDINATOR_FAILURE is present
+in snapshot source, but coordinator action was NOT_EXECUTED; normal-runtime staging
+was not reached. Presence of new bytes is not execution proof. Debugfs extraction
+uses read-only image mounts/no journal replay, with all3image hashes unchanged.
+RU/NL2 persistent journals contain693/663 records; NL1 persistent journal has0,
+with714-line serial boot log retained. Failure precedes setup's journalctl --flush;
+final flush ACK is os.sync, not persistent journal export. Volatile NL1 journal is
+not recoverable through this stopped-image procedure. No coordinator-unit,
+COORDINATOR_FAILURE or UNKNOWN_OR_REFUSED event is found; absence is NOT PASS.
+
+Scheduled operation_id/transfer_operation/effect_id/cycle InvocationID and diagnostic
+timestamp/stage/role/action/reason/exception_type/exit_code/elapsed_ms are unavailable:
+no scheduled cycle was reached. Signer/cycle records, scheduled RPC ledger,
+first-effect, transaction.json and first_cause were not reached. The code/call order,
+not missing journal entries alone, establishes the pre-coordinator boundary. No
+signer rejection or NL→NL1/RU-local-signer inference is applicable to this failure.
+
+**Resources/storage.** Actual RU/NL1/NL2=512/1024/512MiB; Docker2912MiB/3CPUs/
+160PIDs/network none, guest1CPU. Host6.5GiB gate with19969409024B available,
+12CPUs/load2.2578125/KVM API12/mounted LinuxData PASS; visible finite ancestor
+cgroup headroom UNKNOWN, unchanged gate interpretation. LinuxData7.809→12.605GiB
+before launch (>12 strict),8.374GiB after evidence retention. Twenty old stopped
+template archives (5149993505B) relocated with verified SHA256/metadata/compatibility
+paths/restoration manifest; operation evidence, UNKNOWN, current inputs and
+ar/as/at/au/av untouched. No prune or unique-data loss. A supplementary receipt read
+initially refused the root-owned relocation manifest; its ownership was corrected.
+The single ordinary launcher independently enforced all unchanged gates.
+
+Minimum observed MemAvailable RU/NL1/NL2=266.453/698.406/336.379MiB (21/14/17
+bounded nominal2s samples), host17473.813MiB/32samples. Guest swap0; fixture-agent
+PIDs230/231/231, NRestarts0. No guest OOM marker observed; formal guest_global_oom
+UNKNOWN, not continuous absence proof. Container29samples: peak=max3053453312B,
+memory.events.max0→1966, oom/oom_kill/oom_group_kill0→0. Reclaim pressure is observed,
+not established as this failure's cause. This short run cannot qualify full-migration
+resource sufficiency. Intent/live-fences margin and first successor issuance gaps
+are N/A: prior11.655s and RU/NL1/NL2 gaps10/12/13s were not reproduced or improved.
+
+All three actual QEMU PIDs are gone; only the same three baseline containers remain,
+no test launcher/observer/forensic process remains. No source/pinned-binary/TTL120/
+Budget/timeout/security/verifier change, production access, OWNER/SSH-agent change,
+manual renewal/replay, second rehearsal or manual CI. No product/build/installed/
+public/invitation/catalog version change, rollout or operational rollback needed.
+Documentation rollback is an ordinary revert; archive restoration uses the retained
+manifest/instructions. Documentation-only validation: content/relative links and
+git diff --check; no unrelated suite or CI rerun.
+
+One proposed next step, separately selected: safe bounded per-probe native_state
+diagnostics with early persistent journal capture, retaining deadlines/no-replay.
+No implementation or further rehearsal starts automatically.
+
 ## Scheduled coordinator diagnostics (11December)
 
 Source-only correction selected after the completed av forensic investigation.

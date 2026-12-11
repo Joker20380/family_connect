@@ -1,5 +1,21 @@
 # Текущее состояние / Current state
 
+11December16:01UTC — **SINGLE PHYSICAL ATTEMPT: NL1 NATIVE STARTUP FAIL.**
+Clean VPN4aa0526e, one61.198s launch; all3boots and RU/NL2 setup PASS, NL1 setup
+refuses NATIVE_ENGINES_NOT_READY before operation-ID allocation/closure/coordinator.
+New aw evidence retained; no second run. All1040 source hashes and guest snapshots
+verify the new diagnostic runner and unchanged24 maintenance files, but coordinator
+execution is NOT_REACHED. No COORDINATOR_FAILURE acceptance or signer diagnosis.
+Read-only stopped-image hashes preserved; NL1 persistent journal empty, serial log
+retained. Per-probe returncodes/stderr unavailable: exact native-engine cause UNKNOWN.
+512/1024/512MiB and Docker2912MiB retained; no observed OOM marker/container event,
+not full-profile qualification. All3flush ACKs, guests stopped/no leftovers PASS.
+canonical_transfer=NOT_RUN; result=FAIL. Prior FIRST_EFFECT_UNKNOWN_NO_REPLAY,
+11.655s fence margin and10/12/13s issuance gaps unchanged; new timing metrics N/A.
+Next only by separate selection: safe native-readiness diagnostics/early journal
+capture, without deadline changes. No production, code fix, replay or manual CI.
+[Attempt, metrics and diagnostic limits](releases/2026-12-10-mesh-migration.md#physical-attempt-aw-11december).
+
 11December — **SCHEDULED COORDINATOR DIAGNOSTICS; SOURCE-ONLY CORRECTION.**
 Selected work uses the clean VPN worktree at ad706856, not the independent Even/main
 checkout. Real runner/runtime_controller regression reproduces lost SystemExit

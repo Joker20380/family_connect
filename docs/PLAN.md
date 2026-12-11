@@ -21,6 +21,21 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December16:01UTC — **SELECTED ONE-ATTEMPT QUALIFICATION STOPPED; NOT ACCEPTED.**
+Dependency4aa0526e diagnostic source gate verified with unchanged inputs/24 modules.
+Exactly one full-scenario invocation fails NL1 native setup before operation-ID
+allocation; RU/NL2 setup succeeds. COORDINATOR_FAILURE code is present in all3guest
+snapshots but not executed. Closure36, admission, natural OWNER-independent renewal,
+COMMITTED/CLEANED, API identity, CRL/floors, lost-response and reboot/fencing NOT_RUN.
+Three flush ACKs and cleanup PASS; original UNKNOWN is not replayed or reinterpreted.
+Retained read-only evidence cannot identify the failing readiness probe; NL1 persistent
+journal is empty because failure precedes its explicit flush. Full acceptance remains
+open, not superseded by startup evidence or the diagnostic source gate.
+One proposed next step requires separate selection: bounded native_state per-probe
+diagnostics with early persistent journal capture, preserving all deadlines/security.
+No fix, retry, production/HA-03/deployment or automatic next task in this iteration.
+[Exact result and gates](releases/2026-12-10-mesh-migration.md#physical-attempt-aw-11december).
+
 11December — **COMPLETE: SCHEDULED COORDINATOR DIAGNOSTICS SOURCE GATE.**
 Dependency: completed read-only av investigation; historical root cause INCONCLUSIVE.
 Gate: baseline lost-diagnostic FAIL, same regression PASS, safe stage/role/action and
