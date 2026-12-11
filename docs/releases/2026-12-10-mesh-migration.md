@@ -1,5 +1,33 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Step 4.3 NL candidate hash refresh (11December0932UTC)
+
+Bounded10-minute iteration starts09:30:26UTC on clean
+`86f7128d61d34e74d5041c451cc7de6b71c21405`, same worktree/feature branch.
+Original verify_control_candidate() reproduces `NL control candidate source closure mismatch`.
+The standard build.sources(build.ROOT / "clients/mesh") inventory and independent SHA256
+calculation confirm372sources:0added,0removed,370unchanged,2changed. Git blobs from the
+last manifest updatea56e7929 match the old pins; current bytes match7725e6ac exactly.
+Git path history shows no other intervening change to these two files.
+
+Only carrier/cmd/bootstrap-broker/main.go and diagnostic_test.go SHA256 entries change:
+`cfb7240ffda0b8a55167efc2262eb6df3ee2b14c4852fa291cfaaf8043332f83` and
+`72f9738a8e737ccc0abe2dbbc75bdda87c24286511f364188d49486bb894cf31`, respectively.
+Exact byte comparison proves that the JSON differs only by those two substitutions.
+All370other pins, schema/profile/origin/base_checkpoint, historical_references_modified=false
+and production_acceptance=NOT_CLAIMED remain unchanged. Android106 reference/chat JSON
+and build_desktop_mesh.py are byte-identical to entry HEAD; old binaries and build evidence
+are untouched. Neither verifier nor test logic changes.
+
+verify_control_candidate():PASS; entire tests/test_nl_control_native_closure.py:
+5PASS/0FAIL/0SKIP in0.22s, including strict modified/extra/missing/origin rejection.
+git diff --check:PASS. Local Python3.14.4/pytest9.0.2, UID1000; no build or full pytest.
+Compact private logs: `/mnt/data/family-connect-work/nl-closure-20261211-0930/`.
+No VM, publication, production deployment/renewal/migration or disk cleanup occurs.
+This closes the reported manifest mismatch locally, not whole-phase0 or physical transfer
+acceptance. Automatic CI is not awaited; historical physical refusal remains unqualified,
+and no next task is started. Production remains unchanged and migration PAUSED.
+
 ## Step 4.2 load test history context (11December0926UTC)
 
 Bounded15-minute iteration starts09:21:30UTC on clean

@@ -1,5 +1,12 @@
 # Production state — current verified facts
 
+**11December09:32UTC manifest-only update:** Step4.3 refreshes exactly2bootstrap source
+hashes in the NL native candidate manifest; no binary is rebuilt, installed or published.
+Historical Android106 references/build evidence and production_acceptance=NOT_CLAIMED
+are preserved. No production probe, service/timer/verifier/forwarding, VM, renewal or
+migration change; operational observations retain their original timestamps.
+[Manifest checkpoint](releases/2026-12-10-mesh-migration.md#step-43-nl-candidate-hash-refresh-11december0932utc).
+
 **11December09:26UTC test-only update:** Step4.2 separates the nonroot interpreter unit
 test from root-only runtime-history integration. HISTORY_DIRECTORY_OWNER and all production
 code remain unchanged. No production probe, installation, service/timer/verifier, forwarding,

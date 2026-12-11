@@ -21,6 +21,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December09:32UTC — **STEP4.3 COMPLETE LOCALLY: TWO STALE CANDIDATE HASHES.**
+372sources checked; only2pins from the bootstrap diagnostics commit7725e6ac change.
+Verifier and5tests PASS, with all4negative drift cases retained. Historical references,
+candidate metadata and production_acceptance=NOT_CLAIMED are unchanged. The reported
+NL source closure mismatch is resolved locally; overall phase0/physical acceptance is
+not rechecked or claimed. No automatic CI wait, next task, rebuild, VM or production work.
+[Step4.3 checkpoint](releases/2026-12-10-mesh-migration.md#step-43-nl-candidate-hash-refresh-11december0932utc).
+
 11December09:26UTC — **STEP4.2: LOAD TEST CONTEXT CORRECTION.** Nonroot interpreter
 coverage now calls sample_load_cycle; the secure wrapper remains covered with real History
 and SQLite in the existing root profile, including bad parent owner/mode refusal before

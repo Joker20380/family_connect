@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+11December09:32UTC — **STEP4.3: NL CANDIDATE SOURCE CLOSURE RESTORED.** The stale
+manifest reproduces the verifier refusal. Full372-entry inventory independently confirms
+only the2bootstrap diagnostic changes from7725e6ac;370entries and all metadata are unchanged.
+Only those2SHA256 values are refreshed. verify_control_candidate and all5closure tests
+PASS, including modified/extra/missing/origin rejection; no integrity check is weakened.
+The three reported phase0 source/test issues now have local fixes, not a new whole-CI PASS.
+No rebuild, publication, production change, VM or renewal; migration remains PAUSED.
+[Step4.3 evidence](releases/2026-12-10-mesh-migration.md#step-43-nl-candidate-hash-refresh-11december0932utc).
+
 11December09:26UTC — **STEP4.2: STANDARD LOAD TEST SEPARATED FROM ROOT HISTORY.**
 The original interpreter test reproduces HISTORY_DIRECTORY_OWNER at actual UID/EUID1000:
 it calls the secure-history wrapper with nonroot-owned temporary directories. It now
