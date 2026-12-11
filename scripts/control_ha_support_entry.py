@@ -12,6 +12,29 @@ import time
 
 REASONS = frozenset(('START_AUTHORITY_PARENT', 'START_AUTHORITY_FILE', 'START_AUTHORITY_CHANGED',
                      'START_AUTHORITY_MISSING'))
+CANDIDATE_FILES = frozenset(('provisioning/support_worker.py', 'provisioning/support_runtime.py',
+                            'provisioning/support_capture.py', 'provisioning/support_lifecycle.py',
+                            'control/capture_gate.py', 'messenger/routed.py'))
+
+
+def failure_location(context, error):
+    classes = (ValueError, TypeError, RuntimeError, OSError, SystemExit)
+    result = dict(exception_type=next((kind.__name__ for kind in classes if isinstance(error, kind)), 'Other'),
+                  source_frames=[])
+    if context.get('phase') != 'candidate' or 'archive' not in context:
+        return result
+    prefix = str(context['archive']) + '/'
+    frame = error.__traceback__
+    for _ in range(32):
+        if frame is None:
+            break
+        filename = frame.tb_frame.f_code.co_filename
+        relative = filename[len(prefix):] if filename.startswith(prefix) else None
+        if relative in CANDIDATE_FILES and 0 < frame.tb_lineno < 100000:
+            result['source_frames'].append(dict(source=relative, line=frame.tb_lineno))
+        frame = frame.tb_next
+    result['source_frames'] = result['source_frames'][-8:]
+    return result
 
 
 def refusal(context, error):
@@ -22,6 +45,7 @@ def refusal(context, error):
     result = dict(schema=1, result='START_AUTHORITY_REFUSED', reason=reason, phase=phase,
                   capture_permitted=False, admission_permitted=False)
     try:
+        result.update(failure_location(context, error))
         result['binding'] = binding()
         for name in ('archive', 'authority'):
             if name in context:

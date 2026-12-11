@@ -1,5 +1,28 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Native CI failure evidence and ar boundary (11December07:30UTC)
+
+ed6 native CI48732256173 fails on clean-stop status78. Its artifact is retained privately
+as `ci-ed6bd763-native.zip`, SHA256
+`6c988e2720495d7f1964320581c787aca8f07358e631b36399732183efa82ae5`.
+The recorded LIVE_COMMAND_MISMATCH is a candidate-wait observation, not established as
+the cause of that final process exit. One exact local native resume reproduction passes
+10.25s; this does not make the CI failure flaky or accepted. The missing failure evidence
+is addressed with bounded exception categories and up to8 allowlisted candidate source
+locations, never messages/locals/private paths, plus test readback of the exact failed
+systemd InvocationID.21 regressions pass0.19s. Existing strict clean-exit checks remain.
+
+ar / `isolated-physical-closure-60f292eb8ac82667` at2b9426fc stops before CLOSE on missing
+RNS in the supervisor, which directly imported the new canonical chat snapshot helper.
+The installed authority runtime has the needed pinned libraries; use that process boundary
+for the next operation, not a global supervisor dependency change. aq remains unchanged
+with its original activation UNKNOWN. Production is unchanged; current observers stay live.
+aq full disks/template and a's older compressed disks are losslessly retained with full
+reconstruction hashes. Duplicate native inputs, superseded aq base export and frozen
+dd8fe77a source directory are retired only after checked reconstruction;10 compressed
+source capsules now have exact base/delta reconstruction manifests. Private receipts/logs
+remain under `physical-successor-20261210`; no keys or user state enter Git.
+
 ## Real activation reached; canonical chat sequence correction (11December07:18UTC)
 
 aq / `isolated-physical-closure-23a820bd15e0a904` ated6bd763 reaches fresh live fences,

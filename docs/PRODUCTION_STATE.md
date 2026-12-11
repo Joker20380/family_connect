@@ -7,7 +7,13 @@ This is not a production authority-transfer acceptance.
 ## Source, installation and clients
 
 - Working branch: `feature/device-technical-metadata-20261115`.
-- Latest physical run: aq / `isolated-physical-closure-23a820bd15e0a904` at
+- Latest physical run: ar / `isolated-physical-closure-60f292eb8ac82667` at
+  `2b9426fc33feb7a0c91e7c54f682dfd026636114`, remote verified. Stops before CLOSE because
+  the fixture supervisor imports RNS outside the installed authority runtime. No production
+  changes; fix the execution boundary before a new operation. The native CI status78 cause
+  is not reproduced locally (one exact native test passes10.25s); bounded candidate source
+  locations and exact-invocation refusal readback are added,21 checks pass, not a bug fix claim.
+- Historical physical run: aq / `isolated-physical-closure-23a820bd15e0a904` at
   `ed6bd76300bfb805afd524406e993fea7a0fd6a5`, pushed/remote verified, stopped07:09UTC.
   Inactive apply, fresh live fences, admission permit, receivers, API/signer and paid publication
   pass; initial chat rejects sequence1 already applied by the old receiver. The fixture's
@@ -143,8 +149,8 @@ unaccepted; numeric-IP TLS verification is never disabled.
 
 ## Blockers and one next step
 
-**NEXT: fresh full physical composition with canonical source chat sequence/identity,
-including complete admission/API/natural renewal.** No production CLOSE yet.
+**NEXT: run canonical source chat publication through its installed authority interpreter,
+then fresh complete physical admission/API/natural renewal.** No production CLOSE yet.
 
 Preserve ai's captured UNKNOWN, al/aj's verified inactive target/runtime intents and the original
 isolated1832 UNKNOWN. Do not replay activation/admission or rewrite historical receipts.

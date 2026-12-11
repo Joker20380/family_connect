@@ -28,6 +28,30 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
+def unit_refusals(manager, state):
+    invocation = state.get('InvocationID', '')
+    if len(invocation) != 32 or any(character not in '0123456789abcdef' for character in invocation):
+        return ['INVOCATION_UNAVAILABLE']
+    try:
+        result = subprocess.run(['journalctl', '--user', '--no-pager', '-o', 'json', '-u', manager.unit,
+                                 '_SYSTEMD_INVOCATION_ID='+invocation, '-n', '20'],
+                                capture_output=True, timeout=5, check=True)
+        if len(result.stdout) > 65536:
+            return ['JOURNAL_BOUND_EXCEEDED']
+        records = []
+        for line in result.stdout.splitlines():
+            try:
+                value = json.loads(json.loads(line)['MESSAGE'])
+            except (ValueError, KeyError, TypeError):
+                continue
+            if isinstance(value, dict) and value.get('result') == 'START_AUTHORITY_REFUSED':
+                records.append({name: value[name] for name in ('reason', 'phase', 'exception_type', 'source_frames')
+                                if name in value})
+        return records[-2:]
+    except (OSError, subprocess.SubprocessError):
+        return ['JOURNAL_UNAVAILABLE']
+
+
 @pytest.fixture
 def installed(tmp_path):
     selected = os.environ.get('FC_TEST_SUPPORT_BASELINE')

@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+11December07:30UTC — ed6 native CI's clean-stop status78 is not reproduced by one exact
+local native resume test (PASS10.25s); its cause remains open, not flaky. Add only bounded
+exception class/allowlisted candidate-source line diagnostics and exact-invocation test
+journal readback;21 checks pass. No exception message, locals or private paths are exposed,
+and clean-exit requirements remain unchanged. Physical ar at2b9426fc stops before CLOSE:
+the fixture supervisor lacks RNS when it directly imports the canonical chat publisher.
+NEXT: invoke publication through the already installed authority interpreter, then a fresh
+complete composition. Retain ar/aq, no replay. Production observers remain unchanged.
+
 11December07:18UTC — physical aq ated6bd763 passes fresh live fences, exclusive admission
 permit, receiver activation, API/signer startup and native PAID_PUBLISHED, then initial chat
 refuses. Retained request sequence1 equals the mailbox's already-applied sequence1: the

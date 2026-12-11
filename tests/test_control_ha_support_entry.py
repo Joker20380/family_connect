@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+from types import SimpleNamespace
 
 import pytest
 
@@ -42,6 +43,42 @@ def test_arbitrary_exception_text_is_not_retained(tmp_path, phase, expected):
 def test_candidate_exit_is_not_reported_as_stale_authority(tmp_path):
     receipt = entry.refusal(dict(context(tmp_path), phase='candidate'), SystemExit(78))
     assert receipt['phase'] == 'candidate' and receipt['reason'] == 'CANDIDATE_EXIT'
+
+
+@pytest.mark.parametrize('relative,accepted', [('provisioning/support_runtime.py', True),
+    ('provisioning/support_worker.py', True), ('private-user-name.py', False),
+    ('../provisioning/support_runtime.py', False)])
+def test_candidate_failure_keeps_only_allowlisted_source_locations(tmp_path, relative, accepted):
+    values = dict(context(tmp_path), phase='candidate')
+    filename = str(values['archive']) + '/' + relative
+    try:
+        exec(compile('raise ValueError("PRIVATE_MESSAGE_OR_KEY")', filename, 'exec'), {})
+    except ValueError as error:
+        receipt = entry.refusal(values, error)
+    assert receipt['exception_type'] == 'ValueError'
+    assert receipt['source_frames'] == ([dict(source=relative, line=1)] if accepted else [])
+    raw = json.dumps(receipt)
+    assert 'PRIVATE_MESSAGE_OR_KEY' not in raw and str(tmp_path) not in raw and 'private-user-name' not in raw
+    assert receipt['capture_permitted'] is False and receipt['admission_permitted'] is False
+
+
+def test_native_failure_diagnostics_use_only_the_exact_invocation(monkeypatch):
+    import test_control_ha_legacy_support as helper
+    invocation = 'a' * 32
+    receipt = dict(result='START_AUTHORITY_REFUSED', phase='candidate', reason='CANDIDATE_EXCEPTION',
+                   exception_type='ValueError', source_frames=[dict(source='provisioning/support_runtime.py', line=301)],
+                   extra='PRIVATE_MESSAGE_OR_KEY')
+    def command(arguments, **options):
+        assert arguments == ['journalctl', '--user', '--no-pager', '-o', 'json', '-u', 'fixture.service',
+                             '_SYSTEMD_INVOCATION_ID='+invocation, '-n', '20']
+        assert options == dict(capture_output=True, timeout=5, check=True)
+        return SimpleNamespace(stdout=(json.dumps(dict(MESSAGE='unrelated private text'))+'\n'+
+                                       json.dumps(dict(MESSAGE=json.dumps(receipt)))+'\n').encode())
+    monkeypatch.setattr(helper.subprocess, 'run', command)
+    result = helper.unit_refusals(SimpleNamespace(unit='fixture.service'), dict(InvocationID=invocation))
+    assert result == [{name: receipt[name] for name in ('reason', 'phase', 'exception_type', 'source_frames')}]
+    assert 'PRIVATE_MESSAGE_OR_KEY' not in json.dumps(result)
+    assert helper.unit_refusals(SimpleNamespace(unit='fixture.service'), {}) == ['INVOCATION_UNAVAILABLE']
 
 
 @pytest.mark.parametrize('failure', ['full', 'symlink', 'permissions', 'fsync', 'binding', 'duplicate'])

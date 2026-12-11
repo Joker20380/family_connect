@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December07:30UTC — NEXT: correct ar's pre-CLOSE fixture interpreter boundary: run the
+canonical chat publication in the installed authority runtime, not the dependency-free
+supervisor. Complete a fresh full physical composition, then normal reboot/autonomy gates.
+Native CI clean-stop78 remains unresolved; one exact local test passes, not proof of CI
+acceptance.21 safe failure-location/entry checks pass; retain exact-invocation refusals on
+the next changed-candidate CI run without weakening exit assertions or unchanged reruns.
+
 11December07:18UTC — NEXT: full fresh physical composition using the actual RU registry's
 pending chat publication, then natural scheduled renewal and normal-runtime reboot recovery.
 aq reaches live-fence acceptance and real successor paid writes; preserve its activation

@@ -15,7 +15,7 @@ from scripts import control_ha_support_observe as observer
 from scripts import control_ha_support_stopped as stopped_support
 from test_control_ha_support_handoff import paired, run, notice_snapshot, chat_runtime
 from test_control_ha_support_replace import service
-from test_control_ha_legacy_support import installed, wait_for, read, install_collector_sources
+from test_control_ha_legacy_support import installed, wait_for, read, install_collector_sources, unit_refusals
 
 
 class Channel:
@@ -47,7 +47,8 @@ def prepared(paired, monkeypatch, installed_collectors=False):
     wait_for(lambda: manager.state()['MainPID'] == '0', seconds=15)
     stopped = manager.state()
     assert stopped['ExecMainCode'] == '1' and stopped['ExecMainStatus'] == '0', {
-        name: stopped[name] for name in ('ActiveState', 'SubState', 'MainPID', 'ExecMainCode', 'ExecMainStatus')}
+        'state': {name: stopped[name] for name in ('ActiveState', 'SubState', 'MainPID', 'ExecMainCode', 'ExecMainStatus')},
+        'refusals': unit_refusals(manager, stopped)}
     newer = root.with_name(root.name + '-resume')
     if installed_collectors:
         install_collector_sources(Path(plan['baseline']))
