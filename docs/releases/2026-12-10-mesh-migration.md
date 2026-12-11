@@ -1,5 +1,19 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Periodic startup provenance lifecycle (11December05:40UTC)
+
+Previously every20/30/60second task left an independent *-start receipt outside the history
+archive, including tasks that skipped dispatch for maintenance. Preserve runtime-identity
+verification before dispatch, but put periodic process/runtime identity and business_replay=false
+inside each durable operation intent. Coordinator/publication archival already retains these
+bytes. API/signer live-start proofs and all historical standalone records remain unchanged;
+no unresolved record is inferred settled or erased. Load intents carry the same provenance,
+but their complete bounded archival remains outstanding.118target/history checks pass13.67s
+(2native skips; the unchanged10081cycle test is not repeated);8focused checks pass2.07s,
+including two real local history rollovers, retained provenance and pre-dispatch verification.
+The independent physical am run uses its frozen55df1e60 inputs, not this subsequent change.
+No production deployment, CLOSE, OWNER removal or public client change is made.
+
 ## Actual distributed interpreter boundary (11December05:29UTC)
 
 Fresh al / `isolated-physical-closure-66d2695f0bb3f2d4`, source036fa244, completes the

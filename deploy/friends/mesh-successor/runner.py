@@ -519,7 +519,8 @@ def publish(config, receipt, role):
         now = time.time()
         target.save(cycle / 'intent.json', dict(role=role, created_at=now, expires_at=now + 60,
                     effect_id=receipt['effect_id'], transfer_operation=receipt['operation'],
-                    admission_sha256=active['admission_sha256'], process=process_identity()))
+                    admission_sha256=active['admission_sha256'], process=process_identity(),
+                    runtime_identity=target.runtime_identity(config), business_replay=False))
         def limits():
             resource.setrlimit(resource.RLIMIT_FSIZE, (2 * 1024 * 1024, 2 * 1024 * 1024))
 
@@ -581,7 +582,8 @@ def coordinate(config, receipt):
         target.save(cycle / 'intent.json', dict(effect_id=receipt['effect_id'], operation_id=operation,
                     transfer_operation=receipt['operation'], process=process_identity(), at=created_at,
                     created_at=created_at, expires_at=created_at + seconds,
-                    admission_sha256=active['admission_sha256']))
+                    admission_sha256=active['admission_sha256'], runtime_identity=target.runtime_identity(config),
+                    business_replay=False))
         budget = target.Budget(created_at + seconds)
         value = coordinate_cycle(config, receipt, operation)
         budget.remaining()
@@ -607,7 +609,8 @@ def sample_load(config, receipt):
 
     prefix = root / 'records' / ('load-sample-' + invocation())
     target.save(prefix.with_suffix('.intent.json'), dict(effect_id=receipt['effect_id'],
-                identity=identity, process=process_identity(), at=time.time()))
+                identity=identity, process=process_identity(), at=time.time(),
+                runtime_identity=target.runtime_identity(config), business_replay=False))
     with prefix.with_suffix('.stdout').open('xb') as output, prefix.with_suffix('.stderr').open('xb') as errors:
         subprocess.run([executable, '-I', '-B', settings['script']['path'], '--config', settings['config']['path'],
             '--config-sha256', settings['config']['sha256'], '--output', settings['output'], 'sample'],
@@ -688,9 +691,11 @@ def run(args):
                     dict(effect_id=receipt['effect_id'], certificate_sha256=certificate,
                          invocation=observed['api']['InvocationID'], result='ACTUAL_TLS_LISTENER_VERIFIED'))
         return
-    target.save(root / 'records' / (args.action + '-start-' + invocation() + '.json'),
-                dict(effect_id=receipt['effect_id'], process=process_identity(), business_replay=False,
-                     runtime_identity=target.runtime_identity(config)))
+    identity = target.runtime_identity(config)
+    if args.action in ('api', 'signer'):
+        target.save(root / 'records' / (args.action + '-start-' + invocation() + '.json'),
+                    dict(effect_id=receipt['effect_id'], process=process_identity(), business_replay=False,
+                         runtime_identity=identity))
     if args.action == 'api':
         serve_api(config, mapping, receipt)
     elif args.action == 'signer':

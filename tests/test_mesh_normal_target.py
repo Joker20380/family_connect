@@ -684,6 +684,7 @@ def test_load_runner_uses_system_python_without_changing_normal_python(monkeypat
     calls = []
     monkeypatch.setattr(module, 'invocation', lambda: 'load-identity-test')
     monkeypatch.setattr(module, 'process_identity', lambda: dict(pid=123))
+    monkeypatch.setattr(module.target, 'runtime_identity', lambda value: dict(kind='unit-test-parent-identity'))
     monkeypatch.setattr(module.target, 'pinned', lambda binding: b'public')
     monkeypatch.setattr(module.target, 'load_interpreter', lambda value: '/usr/bin/python3.14')
     monkeypatch.setattr(module.target.pwd, 'getpwnam', lambda name: SimpleNamespace(pw_uid=993, pw_gid=980))
@@ -695,6 +696,8 @@ def test_load_runner_uses_system_python_without_changing_normal_python(monkeypat
     assert calls[0][0][:4] == ['/usr/bin/python3.14', '-I', '-B', '/public/load.py']
     assert callable(calls[0][1]['preexec_fn'])
     assert config['python'] == '/private/venv/bin/python'
+    intent = json.loads((tmp_path / 'records/load-sample-load-identity-test.intent.json').read_bytes())
+    assert intent['runtime_identity'] == dict(kind='unit-test-parent-identity') and intent['business_replay'] is False
 
 
 def test_actual_load_exec_has_no_capabilities_and_private_venv_is_not_needed(prepared):
@@ -884,6 +887,23 @@ def test_rpc_framing_has_size_limit():
     with connection, peer:
         with pytest.raises(ValueError, match='RPC_SIZE'):
             module.send(connection, 'x' * module.MAX_RPC)
+
+
+@pytest.mark.parametrize('role', ['paid', 'chat', 'directory', 'coordinator', 'load'])
+def test_periodic_dispatch_does_not_accumulate_standalone_start_records(prepared, monkeypatch, role):
+    receipt = target.stage(prepared.path, prepared.pin)
+    approval = admission(prepared, receipt)
+    mock_publications(monkeypatch, prepared)
+    target.activate(prepared.path, prepared.pin, approval['path'], approval['sha256'])
+    module = runner_module()
+    seen = []
+    monkeypatch.setattr(target, 'runtime_identity', lambda config: seen.append('identity-verified'))
+    monkeypatch.setattr(module, 'publish', lambda config, receipt, selected: seen.append(selected))
+    monkeypatch.setattr(module, 'coordinate', lambda *args: seen.append('coordinator'))
+    monkeypatch.setattr(module, 'sample_load', lambda *args: seen.append('load'))
+    module.run(SimpleNamespace(action=role, plan=prepared.path, plan_sha256=prepared.pin))
+    assert seen == ['identity-verified', role]
+    assert not list((prepared.root / 'records').glob(role + '-start-*.json'))
 
 
 def test_admitted_listener_restarts_after_transfer_expiry_without_replay(prepared, monkeypatch):

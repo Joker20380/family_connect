@@ -21,6 +21,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December05:40UTC — NEXT: complete the running physical am composition at55df1e60, then
+integrate the tested periodic-provenance lifecycle. New periodic starts are part of durable
+cycle intents; no historical UNKNOWN or listener proof is erased. All recurring load history,
+normal-runtime boot recovery and native soak remain required before production CLOSE.
+
 11December05:29UTC — NEXT: fresh full physical composition after the actual interpreter
 pin fix; al proves29.50-second complete preflight and70.72-second headroom, then reaches
 verified inactive apply. Its readiness incorrectly uses a2MiB document reader on a7.48MB

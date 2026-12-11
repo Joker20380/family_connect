@@ -74,6 +74,35 @@ def test_two_rollovers_keep_active_bounded_and_reject_retired_replay(tmp_path):
     assert ledger.verify()['result'] == 'ARCHIVES_VERIFIED'
 
 
+def test_periodic_process_provenance_rolls_over_with_its_settled_cycle(tmp_path, monkeypatch):
+    module = runner()
+    config = dict(root=str(tmp_path), max_cycles=3)
+    receipt = dict(effect_id='effect', operation='transfer-test')
+    (tmp_path / 'records').mkdir(mode=0o700)
+    target.save(tmp_path / 'activation.json', dict(admission_sha256='a' * 64))
+    historical = tmp_path / 'records/coordinator-start-historical.json'
+    target.save(historical, dict(result='HISTORICAL_UNRESOLVED_NOT_ERASED'))
+    historical_raw = target.read(historical)
+    identity = dict(uid=0, gid=0, kind='unit-test-identity')
+    monkeypatch.setattr(target, 'runtime_identity', lambda config: identity)
+    monkeypatch.setattr(module, 'coordinate_cycle', lambda config, receipt, operation:
+        dict(result='NOOP', history_settlement=dict(schema='fc-mesh-cycle-settlement-v1',
+            operation_id=operation, cleaned={}, rpc_files={})))
+    for unused in range(8):
+        module.coordinate(config, receipt)
+    ledger = history.History(tmp_path, 'coordinator', 'effect')
+    with ledger.database() as connection:
+        assert ledger.checkpoint(connection)[0] >= 2
+        for row in connection.execute('SELECT * FROM batches ORDER BY generation'):
+            for record in ledger.unpack(row)['records']:
+                intent = json.loads(history.base64.b64decode(record['files'][record['name'] + '/intent.json']['data']))
+                assert intent['runtime_identity'] == identity and intent['business_replay'] is False
+                assert intent['process']['pid'] == os.getpid()
+    assert len(list((tmp_path / 'records/cycles').iterdir())) <= 3
+    assert target.read(historical) == historical_raw
+    assert list((tmp_path / 'records').glob('coordinator-start-*.json')) == [historical]
+
+
 def committed_record(root, number):
     pending = record(root, number, 'COMMITTED')
     cycle = pending['path']

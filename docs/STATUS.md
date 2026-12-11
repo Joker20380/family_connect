@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+11December05:40UTC — periodic startup provenance now lives in each operation's durable
+intent instead of an unbounded sibling *-start file. Runtime identity is still verified
+before dispatch, and listener start proofs stay unchanged. Settled coordinator/publication
+archives retain that provenance; historical unresolved standalone records are untouched.
+118target/history checks pass,2native skips;8focused dispatch/rollover checks pass after
+confirming the unchanged pre-dispatch identity boundary. Load-cycle archival and automatic
+boot recovery remain gates. Fresh physical am runs the frozen55df1e60 candidate; no production
+changes. NEXT remains complete physical admission/API/natural-renewal qualification.
+
 11December05:29UTC — physical al at036fa244 completes36-step preflight in29.50seconds
 with70.72seconds pending-input headroom, real closure/capture/delivery and inactive apply.
 Readiness then refuses INPUT_BINDING: the distributed interpreter is a correctly pinned

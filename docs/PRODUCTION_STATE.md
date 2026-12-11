@@ -7,12 +7,15 @@ This is not a production authority-transfer acceptance.
 ## Source, installation and clients
 
 - Working branch: `feature/device-technical-metadata-20261115`.
-- Last executed physical candidate: `036fa2442f9f2a41fabd5713afe3b41d93d46712`, pushed and
+- Last completed physical candidate: `036fa2442f9f2a41fabd5713afe3b41d93d46712`, pushed and
   remote-verified. Its al operation reaches verified inactive apply after29.50seconds
   complete preflight and70.72seconds pending-input headroom. Readiness refuses before
   activation because a7,477,160-byte interpreter is checked against the2MiB document limit.
   The reproduced executable-pin correction is source-only;119tests pass/2native skips.
   Earlier ak's pre-CLOSE refusal and aj's inactive intent remain retained, never replayed.
+  Fresh am at `55df1e60d3e501c7083dd7963b5e3a7c22804177` is running, not accepted.
+  A subsequent source-only change puts periodic startup provenance inside cycle intents,
+  retaining pre-dispatch identity verification and all historical/unknown evidence.
 - Installed renewal source on RU/NL1/NL2 remains
   `e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc`.
   Complete installed application-version inventory remains a production gate.
