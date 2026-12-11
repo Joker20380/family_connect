@@ -21,6 +21,17 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December08:25UTC — **SINGLE ISOLATED ITERATION STOPPED AT STORAGE PREFLIGHT.**
+Candidate7725e6ac is checked, but no new operation/VM run begins:8,248,532,992 free bytes
+does not satisfy the existing >12GiB launcher gate. CPU/RAM/KVM and the four normal API/
+maintenance/snapshot/core input hashes pass. Canonical transfer/scheduled renewal/reboot
+remain NOT_RUN; neither target PASS is claimed. Preserve aq/ar and all historical UNKNOWN.
+One bounded CI snapshot is unfinished, with no observed candidate failure; no polling.
+One next prerequisite only: recover at least4.32GiB additional safe capacity without
+discarding required evidence, then consider a separately authorized fresh normal-API run.
+Do not bypass the disk gate, change source or automatically start another task. Production
+migration remains PAUSED. [Saved preflight](releases/2026-12-10-mesh-migration.md#isolated-run-blocked-by-storage-preflight-11december0825utc).
+
 11December — **BOUNDED BOOTSTRAP DIAGNOSTIC IMPLEMENTATION COMPLETE, SOURCE ONLY.**
 Safe exit event and targeted package/dependency checks are complete; UTC, truthful
 call-boundary stages, wrapped allowlisted codes, privacy and exit semantics are covered.

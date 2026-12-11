@@ -1,5 +1,55 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Isolated run blocked by storage preflight (11December0825UTC)
+
+The requested single-run iteration starts08:20:42UTC with a30-minute inclusive budget.
+Actual worktree is `/mnt/data/family-connect-work/owner-home/.codex/worktrees/dad9/family_connect`,
+branch `feature/device-technical-metadata-20261115`, clean source
+`7725e6acac22afa76c7958e09cb1d375dabaaf8a`. No newer local changes need preservation.
+Read current instructions/state and relevant aq/ar evidence; no historical operation is
+resumed or replayed. This checkpoint is **BLOCKED BEFORE START**, not a failed transfer.
+
+First substantive refusal: disk preparation gate in
+`scripts/test_mesh_successor_kernel.py:227`, used by `test_mesh_closure_kernel.py`.
+The saved read-only predicate check exits1 at08:24:39UTC. Expected:
+`shutil.disk_usage(root.parent).free > 12*1024**3` (strictly >12,884,901,888 bytes).
+Observed:8,248,532,992 bytes (7.68GiB), short by at least4,636,368,897 bytes (4.32GiB).
+`BLOCKED_DISK_PREFLIGHT` is the diagnostic classification, not a new native refusal code.
+CPU/RAM gates pass:12 available CPUs, load1.1909,20,250,710,016 available memory bytes
+against minimum6CPUs/load<=50%/6GiB. LinuxData is mounted, KVM exists,18,561,573 inodes
+are free. Intended limits remain3CPU total, three1CPU/512MiB guests,2400MiB/160PID container.
+Do not bypass the disk gate with `--inside`, discard UNKNOWN, or reclaim unrelated data.
+
+Exact executed check (not the unstarted fixture invocation):
+`bash /mnt/data/family-connect-work/physical-successor-20261210/iteration-20261211-0820-preflight/preflight-command.sh`.
+Its complete command, source hash, resource receipt, normal-input hashes, one CI snapshot
+and stopped-state receipt are retained under that directory, outside Git. Existing ar
+normal API, maintenance API, snapshot API and mesh-core inputs match all four native pins.
+Source inspection confirms that this variant performs actual canonical admission and
+`normal-acceptance phase=scheduled`; no capture-only fallback is used. **Operation ID is
+unallocated; operation_started=false, canonical_transfer=NOT_RUN, guests_started=0.**
+Neither PHYSICAL_NATIVE_CLOSURE_PROOFS_PASS nor ACTUAL_ADMISSION_API_SCHEDULED_RENEWAL_PASS
+is obtained. No runtime tests, new build, rerun, source fix or additional broad CI occurs.
+
+CI is read once (workflow snapshot plus one jobs read per run), without polling/waiting:
+candidate Client builds48743294237 and phase0 48743294135 remain in progress. Linux,
+Windows and Windows compatibility jobs are successful; Android, tests and failover are
+unfinished. No candidate failure is observed in this snapshot; this is not final CI PASS.
+Historical ed6 clean-stop78 remains unresolved and its original artifact is untouched.
+
+At08:25:09UTC no QEMU/fixture Python processes or fixture containers remain. No new guest
+was started, so the existing flush/stop mechanism has nothing to stop; do not claim a new
+shutdown exercise. Retained aq/ar reports still record guests_stopped=true and unchanged
+FAIL outcomes; their operation IDs/report hashes are saved without modifying their files.
+No old image/template/CAS/UNKNOWN is removed or rewritten; only compact new receipts are
+created. No production host access or mutation, OWNER forwarding change, installation,
+service/timer/verifier action, renewal or migration occurs; no production rollback needed.
+
+**One next prerequisite:** provide strictly >12GiB available LinuxData capacity through
+verified, evidence-preserving retention (at least4.32GiB additional space at this reading).
+Only a separate authorized iteration may then attempt the fresh full normal-API scenario.
+No code correction is established by this resource refusal; migration/autonomy stay paused.
+
 ## Bootstrap exit diagnostic (11December, source only)
 
 Bounded20-minute iteration started08:07:28UTC from clean `56895b5835b420e9d46584e06ed12ccf65d33326`

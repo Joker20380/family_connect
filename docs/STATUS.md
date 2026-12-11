@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+11December08:25UTC — **ISOLATED RUN BLOCKED BEFORE START: DISK PREFLIGHT.** Candidate
+`7725e6acac22afa76c7958e09cb1d375dabaaf8a` and worktree are clean/expected. CPU/RAM/KVM
+and four existing normal-runtime input pins pass preparation checks, but LinuxData has
+8,248,532,992 free bytes; the unchanged launcher requires strictly more than12GiB.
+No operation ID allocated, no guests started, no capture-only fallback or runtime test.
+All guests remain stopped; no fixture process/container remains. Historical aq/ar/UNKNOWN
+evidence is untouched. One CI snapshot has no observed candidate failure but is unfinished.
+Only next prerequisite: safely provide >12GiB free space (at least4.32GiB more), preserving
+all required evidence, before separately authorizing a fresh run. No source/production
+change or migration resumption. Stop here; see [preflight checkpoint](releases/2026-12-10-mesh-migration.md#isolated-run-blocked-by-storage-preflight-11december0825utc).
+
 11December — **BOOTSTRAP EXIT DIAGNOSTIC SOURCE COMPLETE; NOT DEPLOYED.** One safe JSON
 failure event records UTC, observed options/provider/runtime boundary and allowlisted
 code via errors.As. Original exit1/flag exit2, signals and retries remain; logging errors

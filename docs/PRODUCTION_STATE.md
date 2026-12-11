@@ -1,5 +1,14 @@
 # Production state — current verified facts
 
+**11December08:25UTC isolated-iteration update:** the requested fresh three-kernel run
+is blocked before VM/operation creation by the unchanged >12GiB free-space gate; only
+7.68GiB is available. Source7725e6ac, CPU/RAM/KVM and four normal-runtime input pins were
+checked; no physical closure, transfer or scheduled renewal ran. All fixture guests remain
+stopped. No production host access, deployment, forwarding/service/timer/verifier change
+or renewal occurred. Prior production observations retain their original timestamps;
+this is not fresh production health evidence. Migration/autonomy are not accepted.
+[Isolated preflight and saved evidence](releases/2026-12-10-mesh-migration.md#isolated-run-blocked-by-storage-preflight-11december0825utc).
+
 **11December source-only update:** safe bootstrap exit diagnostics are implemented and
 targeted tests pass, **NOT installed in production**. No new live readback, runtime/client
 version change, service action or renewal accompanies this change. The07:58 observations
