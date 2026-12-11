@@ -28,6 +28,16 @@ def document(path):
     return json.loads(read(path))
 
 
+def pending_input(path, now):
+    from messenger.membership import validate
+    value = document(path)
+    validate(value, now)
+    remaining = value['expires_at']-now
+    assert remaining >= 45, 'PENDING_CHAT_INPUT_TOO_OLD_BEFORE_CLOSE'
+    return dict(result='PENDING_CHAT_INPUT_FRESH_BEFORE_CLOSE', sha256=delivery.pin(path)['sha256'],
+                remaining_seconds=remaining)
+
+
 def step(binding, source, interpreter, run, status, result):
     files = {str(path): delivery.pin(path)['sha256'] for path in (SOURCE/'scripts').glob('mesh_*.py')}
     files.update({value['path']: value['sha256'] for value in (delivery.pin(interpreter), delivery.pin(source), binding)})

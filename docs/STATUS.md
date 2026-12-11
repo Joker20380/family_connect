@@ -1,5 +1,12 @@
 # Текущее состояние / Current state
 
+11December04:10UTC — physical ag passes actual PID1 namespace/load probes and inactive
+runtime staging. It then stops during old-writer retirement: the held chat request expired
+04:02:31UTC but was released04:03:08. Original TTL120 and failure remain unchanged; no
+successor admission/activation, no production writes. Stage gateway runtime before creating
+short-lived closure inputs and require fresh pending input before any CLOSE.34 input and3
+resource checks pass; complete physical acceptance still pending. NEXT: fresh composition.
+
 11December03:59UTC — remove activation's direct coordinator start: only its normal timer
 may initiate the first cycle. Physical acceptance now checks actual monotonic timer trigger,
 matching invocation and completed exit, rejecting manual/stale/unsettled observations.

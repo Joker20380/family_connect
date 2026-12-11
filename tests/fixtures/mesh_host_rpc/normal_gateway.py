@@ -82,7 +82,6 @@ def executable_runtime():
 
 def stage(value):
     import closure_agent as agent
-    from successor_inputs import HOST_ROOT
     agent.guard()
     require(native.ROLE in ('NL1', 'NL2') and value['role'] == native.ROLE and not RUNTIME.exists(), 'GATEWAY_PREPARE_SCOPE')
     require(set(value) == {'role', 'profile', 'anchor', 'business'}, 'GATEWAY_EXPORT_SCOPE')
@@ -173,16 +172,31 @@ def stage(value):
         admission_mode='all_activated', gateway_ids=value['business']['gateway_ids'], gateway_slot='NL' if native.ROLE == 'NL1' else 'NL2',
         profile_locator=locator['path'], profile_locator_sha256=locator['sha256'])
     node_binding = native.store(control/'node.json', node)
+    native.store(RUNTIME/'staged.json', dict(node=node_binding, runtime=dict(files, **{'api.pyz': archive}),
+        snapshot_archive=snapshot, business=value['business'], python=maintenance.receiver.pin(interpreter.resolve()),
+        consumer=consumer, directory=str(directory_file)))
+    return dict(result='ACTUAL_PHYSICAL_GATEWAY_STAGED', consumer=consumer,
+                directory_sha256=publication_digest(directory_file))
+
+
+def bind():
+    import closure_agent as agent
+    from successor_inputs import HOST_ROOT
+    agent.guard()
+    require(native.ROLE in ('NL1', 'NL2') and not (RUNTIME/'prepared.json').exists(), 'GATEWAY_BIND_SCOPE')
+    staged = json.loads(maintenance.read(RUNTIME/'staged.json'))
+    node = json.loads(maintenance.receiver.pinned(staged['node']))
     policy = dict(schema=maintenance.SCHEMA, source_sha256=maintenance.receiver.pin(maintenance.__file__)['sha256'],
-        dependencies=maintenance.dependencies(), python=maintenance.receiver.pin(interpreter.resolve()),
-        host=maintenance.receiver.pin(HOST_ROOT/'plan.json'), node=node_binding, runtime=dict(files, **{'api.pyz': archive}),
-        snapshot_archive=snapshot, cycle_seconds=600)
-    binding = native.store(control/'maintenance.json', policy)
+        dependencies=maintenance.dependencies(), python=staged['python'],
+        host=maintenance.receiver.pin(HOST_ROOT/'plan.json'), node=staged['node'], runtime=staged['runtime'],
+        snapshot_archive=staged['snapshot_archive'], cycle_seconds=600)
+    binding = native.store(RUNTIME/'control/maintenance.json', policy)
     maintenance.load(Path(binding['path']), binding['sha256'])
-    native.store(RUNTIME/'prepared.json', dict(policy=binding, node=node_binding, business=value['business'],
-        python=str(interpreter), consumer=consumer))
+    native.store(RUNTIME/'prepared.json', dict(policy=binding, node=staged['node'], business=staged['business'],
+        python=staged['python']['path'], consumer=staged['consumer']))
     return dict(result='ACTUAL_PHYSICAL_GATEWAY_PREPARED', policy=binding, configuration=policy,
-        source_sha256=node['source_sha256'], consumer=consumer, directory_sha256=publication_digest(directory_file))
+        source_sha256=node['source_sha256'], consumer=staged['consumer'],
+        directory_sha256=publication_digest(Path(staged['directory'])))
 
 
 def authorize(public):

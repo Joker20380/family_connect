@@ -599,6 +599,16 @@ def release(value):
     return dict(released=True)
 
 
+def pending_input_preflight():
+    from normal_composition import pending_input
+    guard()
+    assert ROLE == 'NL1'
+    path = ROOT/'chat-snapshot.json'
+    if not path.exists():
+        return dict(result='NO_PENDING_CHAT_INPUT')
+    return pending_input(path, time.time())
+
+
 def http_readback():
     binding = read('plan.json')['steps']['finalize']['live']['http']
     child = read('http/plan.json')
@@ -708,6 +718,11 @@ def handle(request):
     if action == 'prepare-gateway':
         from normal_gateway import stage as stage_gateway
         return stage_gateway(request['material'])
+    if action == 'bind-gateway':
+        from normal_gateway import bind as bind_gateway
+        return bind_gateway()
+    if action == 'pending-input-preflight':
+        return pending_input_preflight()
     if action == 'gateway-maintenance-key':
         from normal_gateway import authorize as authorize_maintenance
         return authorize_maintenance(request['public'])

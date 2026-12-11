@@ -61,7 +61,7 @@ class Guest:
             self.channel = None
 
     def request(self, action, _timeout=45, **fields):
-        print(json.dumps(dict(guest=self.role, action=action, event='request')), flush=True)
+        print(json.dumps(dict(guest=self.role, action=action, event='request', at=time.time())), flush=True)
         if self.channel is None:
             self.channel = socket.socket(socket.AF_UNIX)
             self.channel.settimeout(_timeout)
@@ -72,7 +72,7 @@ class Guest:
         answer = json.loads(self.stream.readline(2*1024*1024))
         assert answer['ok'], answer
         result = answer['result']
-        print(json.dumps(dict(guest=self.role, action=action, event='response')), flush=True)
+        print(json.dumps(dict(guest=self.role, action=action, event='response', at=time.time())), flush=True)
         if 'code' in result:
             assert result['code'] == 0, result
             return json.loads(result['output'])

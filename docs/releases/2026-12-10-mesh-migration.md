@@ -1,5 +1,34 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Physical pending input freshness (11December04:10UTC)
+
+`isolated-physical-closure-964b0ecb2b7889d4` / ag proves actual PID1 namespace and load
+preflight and inactive normal-runtime staging on the independent NL1 kernel. It then
+fails while releasing old accepted sessions: native chat exits1. Read-only retained-disk
+inspection proves the original snapshot expires04:02:31UTC and release occurs04:03:08UTC.
+The immutable native command validates the unchanged120-second membership lifetime and
+deliberately emits no private error detail. This is a genuine stale test input, not a
+sandbox defect or flaky failure. Partial old fences/effects and the failed result remain
+retained; no admission/activation or production write occurred. Never replay this operation.
+
+Move heavy actual gateway/profile/runtime staging before creation of short-lived closure
+inputs. Bind its immutable maintenance inputs to the subsequently prepared host plan;
+keep all signature, pin, PID1 and pre-CLOSE gates. Plan NL2 before NL1's chat input, with RU
+still last because it binds all downstream proofs. A read-only pending-input gate requires
+the unchanged membership validator and45seconds of remaining headroom before any closure.
+It never changes expiry or accepts stale input. Private per-request observations now carry
+timestamps to localize any remaining timing risk rather than infer it from exit codes.
+
+34 focused input checks pass0.85s, including unchanged120-second TTL and stale/too-old
+rejection;3 resource-bound checks pass0.11s. Physical qualification of the new ordering is
+pending, not inferred from these tests. Production/OWNER and both bounded observers remain
+unchanged. No application version changes. Source66efbdb6 is pushed and remote-verified;
+the next candidate requires its own CI. Private evidence: `closure-kernel-ag/result.json`,
+`ag-chat-timing.private.log`, `ag-native-membership-source.py`, `closure-retention-ag.log`,
+`normal-input-checks/pending-input-0410.log` and `kernel-resources-0410.log`, under
+`physical-successor-20261210`. Recovery is a fresh isolated operation, never reopening
+the old partially fenced candidate or rewriting its history.
+
 ## Natural timer provenance (11December03:59UTC)
 
 Inspection before the next physical operation identifies a false-acceptance risk:

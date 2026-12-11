@@ -93,6 +93,27 @@ def test_normal_paid_publisher_stages_verified_root_owned_copy_without_changing_
         ('st_ino', 'st_uid', 'st_gid', 'st_mode', 'st_size', 'st_mtime_ns', 'st_ctime_ns'))
 
 
+@pytest.mark.parametrize('remaining,accepted', [(120, True), (45, True), (44, False), (0, False), (121, False)])
+def test_pending_chat_input_is_fresh_before_close_without_ttl_changes(tmp_path, remaining, accepted):
+    if os.geteuid() != 0:
+        pytest.skip('root-owned isolated preflight')
+    source = Path(__file__).parent/'fixtures/mesh_host_rpc/normal_composition.py'
+    spec = importlib.util.spec_from_file_location('physical_pending_input', source)
+    helper = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(helper)
+    path = tmp_path/'chat-snapshot.json'
+    raw = json.dumps(dict(sequence=1, expires_at=1000000+remaining, public_keys=['1'*128])).encode()
+    path.write_bytes(raw)
+    if accepted:
+        result = helper.pending_input(path, 1000000)
+        assert result['remaining_seconds'] == remaining
+        assert result['sha256'] == hashlib.sha256(raw).hexdigest()
+    else:
+        with pytest.raises((AssertionError, ValueError), match='TOO_OLD|Expired membership'):
+            helper.pending_input(path, 1000000)
+    assert path.read_bytes() == raw
+
+
 @pytest.mark.parametrize('fault', [None, 'manual', 'stale', 'future', 'invocation', 'unit', 'exit', 'failed', 'running'])
 def test_physical_renewal_requires_actual_completed_timer_invocation(monkeypatch, fault):
     source = Path(__file__).parent/'fixtures/mesh_host_rpc/normal_acceptance.py'

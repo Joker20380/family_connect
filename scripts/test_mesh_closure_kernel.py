@@ -61,8 +61,16 @@ def inside(root):
         result['operation'] = common['operation']
         result['state_preflight'] = guests['RU'].request('state-preflight', common=common,
             recipient=initial['NL1']['identity'], _timeout=60)
+        normal = (root/'native/normal-api.pyz').exists()
+        if normal:
+            result['gateway_staging'] = {}
+            for role in ('NL1', 'NL2'):
+                material = guests['RU'].request('gateway-material', role=role)
+                staged = guests[role].request('prepare-gateway', material=material, _timeout=90)
+                assert staged['result'] == 'ACTUAL_PHYSICAL_GATEWAY_STAGED'
+                result['gateway_staging'][role] = staged
         plans = {}
-        for role in ('NL1', 'NL2', 'RU'):
+        for role in ('NL2', 'NL1', 'RU'):
             plans[role] = guests[role].request('plan', common=common, reader=reader, peers=plans, _timeout=90)
         recipient = controller.request('prepare-capture')
         capture_policy = guests['RU'].request('prepare-source-capture', hosts=plans, recipient=recipient, _timeout=90)
@@ -74,14 +82,13 @@ def inside(root):
         assert controller.request('connect', hosts=plans, _timeout=120)['preflight'] == 21+2*http+5*chat+8*cohort
         result['capture_rpc_preflight'] = controller.request('prepare-capture-client', prepared=capture_policy, _timeout=90)
         assert result['capture_rpc_preflight']['result'] == 'PHYSICAL_CAPTURE_RPC_PREFLIGHT_PASS'
-        if (root/'native/normal-api.pyz').exists():
+        if normal:
             successor_identity = controller.request('successor-identity')
             successor_hosts = {role: guest.request('prepare-successor', controller=successor_identity, _timeout=60)
                 for role, guest in guests.items()}
             gateways = {}
             for role in ('NL1', 'NL2'):
-                material = guests['RU'].request('gateway-material', role=role)
-                gateways[role] = guests[role].request('prepare-gateway', material=material, _timeout=90)
+                gateways[role] = guests[role].request('bind-gateway', _timeout=90)
                 assert gateways[role]['result'] == 'ACTUAL_PHYSICAL_GATEWAY_PREPARED'
                 guests[role].request('gateway-maintenance-key', public=successor_identity['maintenance'][role])
             receivers = controller.request('connect-successor', hosts=successor_hosts, gateways=gateways, _timeout=90)
@@ -96,6 +103,7 @@ def inside(root):
             result['canonical_preflight'] = controller.request('prepare-composition', _timeout=90)
             assert result['canonical_preflight']['result'] == 'CANONICAL_PHYSICAL_COMPOSITION_READY_NOT_CLOSED'
             assert set(result['canonical_preflight']['pid1_preflight']) == {'namespace', 'load'}
+        result['pending_input_preflight'] = controller.request('pending-input-preflight')
         assert len(controller.request('execute', phase='witness', _timeout=90)['answers']) == 3+chat+cohort
         assert len(controller.request('execute', phase='fence', _timeout=180)['answers']) == 9+2*chat+3*cohort
         payload = controller.request('payload')

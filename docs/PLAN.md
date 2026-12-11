@@ -21,6 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December04:10UTC — NEXT: fresh physical composition with gateway staging before short-lived
+chat input creation, late bound maintenance policy, and a mandatory freshness gate before
+CLOSE. ag qualifies actual PID1 namespace/load but fails retirement on a37-second-expired
+pending chat input. Preserve its partial fences/effects and original result; never replay.
+34 input and3 resource checks pass, not full acceptance. Production and OWNER stay unchanged.
+
 11December03:59UTC — the next physical composition must observe an actual timer-triggered
 renewal, not activation's former manual first coordinator start. Activation now starts only
 the timer; acceptance binds its monotonic trigger to the completed service invocation.
