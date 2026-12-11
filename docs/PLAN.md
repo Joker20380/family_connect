@@ -21,6 +21,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December04:45UTC — NEXT remains fresh full physical composition. Read timer provenance
+as typed D-Bus uint64, not systemctl's formatted timespan;42 qualification checks pass.
+Keep production unchanged and allow the existing bounded observer to verify the natural
+renewal. Settled source tests do not authorize production CLOSE or replacement of OWNER.
+
 11December04:37UTC — NEXT: fresh complete physical composition with source-bound capture
 RPC receipts. ai actually captures after closure but canonical validation rejects missing
 source_sha256. Preserve that UNKNOWN without replay or receipt edits.67 targeted checks

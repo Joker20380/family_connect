@@ -1,5 +1,12 @@
 # Текущее состояние / Current state
 
+11December04:45UTC — production timer readback exposes formatted monotonic timespans,
+not numeric microseconds. Physical acceptance now reads the typed uint64 timer property
+over local system D-Bus, retaining invocation/freshness/clean-exit checks;42 root-owned
+input/resource tests pass0.90s. This is observation-only, not a production scheduler change.
+Exact NL readback04:37:22/23 shows unchanged running services; traffic remains mixed.
+NEXT: fresh complete physical composition after the current finite evidence retention.
+
 11December04:37UTC — fresh physical ai completes actual closure/retirement, independent
 proof reads and capture. Canonical verification then refuses the successful capture RPC
 response because its envelope omitted source_sha256. Preserve ai's captured state and

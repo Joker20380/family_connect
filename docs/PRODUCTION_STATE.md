@@ -5,12 +5,15 @@ Latest complete traffic samples: **04:32:49UTC NL1 /04:31:44UTC NL2**.
 The same bounded sequence also has HTTPS failures on both NL (04:25–04:30UTC), despite
 successful Family authentication. Later PASS does not erase those failures or establish
 continuous availability. No production service restart/change was performed.
-Bounded NL service readback: **11December04:11:24UTC**, both hosts. TLS readback: **11December00:03:09UTC**.
-Development observation: **11December04:37UTC**.
+Bounded NL service readback: **11December04:37:22/23UTC**, both hosts, unchanged starts/restarts. TLS readback: **11December00:03:09UTC**.
+Development observation: **11December04:45UTC**.
 Historical evidence below retains its own timestamp; source changes are not deployments.
 
 ## Source, installation and applications
 
+- Timer-provenance qualification now uses the typed local D-Bus clock instead of parsing
+  systemctl's human-readable duration as an integer.42 root-owned input/resource checks
+  pass; no production scheduler or timer is changed. Full physical acceptance is pending.
 - Fresh physical ai completes closure and actual capture, but missing source_sha256 in
   the RPC envelope is correctly rejected before admission. Its UNKNOWN/captured state is
   retained, not replayed. The corrected host/client envelope passes67 targeted checks;

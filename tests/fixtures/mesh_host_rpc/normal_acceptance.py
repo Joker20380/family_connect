@@ -57,7 +57,13 @@ def timer_invocation(intent):
     observed = subprocess.check_output(['/usr/bin/systemctl', 'show', timer,
         '--property=Triggers', '--property=LastTriggerUSecMonotonic'], timeout=5).decode()
     schedule = dict(line.split('=', 1) for line in observed.splitlines())
-    trigger = int(schedule['LastTriggerUSecMonotonic'])
+    escaped = ''.join(chr(value) if chr(value).isascii() and chr(value).isalnum() else '_'+format(value, '02x')
+                      for value in timer.encode())
+    clock = subprocess.check_output(['/usr/bin/busctl', '--system', 'get-property', 'org.freedesktop.systemd1',
+        '/org/freedesktop/systemd1/unit/'+escaped, 'org.freedesktop.systemd1.Timer',
+        'LastTriggerUSecMonotonic'], timeout=5).decode().split()
+    require(len(clock) == 2 and clock[0] == 't' and clock[1].isdigit(), 'CHECK_TIMER_CLOCK')
+    trigger = int(clock[1])
     started = int(properties['ExecMainStartTimestampMonotonic'])
     exited = int(properties['ExecMainExitTimestampMonotonic'])
     require(schedule['Triggers'] == unit and 0 < trigger <= started <= trigger+10_000_000 and

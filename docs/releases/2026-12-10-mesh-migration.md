@@ -1,5 +1,16 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Typed timer observation (11December04:45UTC)
+
+Bounded RU readback04:43:35UTC returns LastTriggerUSecMonotonic as a human-readable
+timespan. The new physical acceptance previously assumed a numeric string. Read the
+typed uint64 property using the same local system-D-Bus approach already used by the
+installed renewal health checker. Malformed types, stale/manual triggers, wrong units,
+changed invocations and failed/incomplete service exits still refuse acceptance.
+42 root-owned input/resource tests pass0.90seconds. This is not a production timer change.
+Private evidence: mesh-migration-20261210/scheduled-timer-0443.private.json and
+physical-successor-20261210/normal-input-checks/timer-clock-root-0445.log.
+
 ## Capture RPC receipt provenance (11December04:37UTC)
 
 Fresh `isolated-physical-closure-fc6f20f6935f5819` / ai on272d66c7 passes real PID1

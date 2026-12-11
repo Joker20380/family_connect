@@ -139,7 +139,7 @@ def test_deferred_route_configuration_does_not_authorize_closure(tmp_path, fault
             helper.require_closure_preflight(common)
 
 
-@pytest.mark.parametrize('fault', [None, 'manual', 'stale', 'future', 'invocation', 'unit', 'exit', 'failed', 'running'])
+@pytest.mark.parametrize('fault', [None, 'manual', 'stale', 'future', 'invocation', 'unit', 'exit', 'failed', 'running', 'clock-shape'])
 def test_physical_renewal_requires_actual_completed_timer_invocation(monkeypatch, fault):
     source = Path(__file__).parent/'fixtures/mesh_host_rpc/normal_acceptance.py'
     spec = importlib.util.spec_from_file_location('physical_timer_acceptance', source)
@@ -159,9 +159,15 @@ def test_physical_renewal_requires_actual_completed_timer_invocation(monkeypatch
     elif fault == 'failed': service['ActiveState'] = 'failed'
     elif fault == 'running': service['ActiveState'] = 'activating'
     def command(arguments, timeout):
-        assert arguments[:2] == ['/usr/bin/systemctl', 'show'] and timeout == 5
+        assert timeout == 5
+        if arguments[0] == '/usr/bin/busctl':
+            assert arguments == ['/usr/bin/busctl', '--system', 'get-property', 'org.freedesktop.systemd1',
+                '/org/freedesktop/systemd1/unit/fc_2dmesh_2dsuccessor_2dphysical_2dcoordinator_2etimer',
+                'org.freedesktop.systemd1.Timer', 'LastTriggerUSecMonotonic']
+            return b's 99999999\n' if fault == 'clock-shape' else ('t '+schedule['LastTriggerUSecMonotonic']+'\n').encode()
+        assert arguments[:2] == ['/usr/bin/systemctl', 'show']
         assert arguments[2] in (unit, timer)
-        value = service if arguments[2] == unit else schedule
+        value = service if arguments[2] == unit else dict(schedule, LastTriggerUSecMonotonic='1min 39.999999s')
         return ''.join(name+'='+value+'\n' for name, value in value.items()).encode()
     monkeypatch.setattr(helper.subprocess, 'check_output', command)
     intent = dict(process=dict(invocation_id='a'*32))
