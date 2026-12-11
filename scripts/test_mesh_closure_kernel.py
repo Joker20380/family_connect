@@ -8,6 +8,17 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts import test_mesh_successor_kernel as substrate
+from scripts import mesh_kernel_resources as resources
+
+
+def closure_profile(root):
+    present = [(root/'native'/name).is_file() for name in
+        ('normal-api.pyz', 'maintenance-api.pyz', 'snapshot-api.pyz', 'mesh-core')]
+    assert all(present) or not any(present), 'INCOMPLETE_NORMAL_RUNTIME'
+    profile = resources.resource_profile(closure=True, normal_runtime=all(present))
+    assert json.loads((root/'resource-profile.json').read_text()) == profile, 'RESOURCE_PROFILE_MISMATCH'
+    assert json.loads((root/'host-resource-preflight.json').read_text())['resource_profile'] == profile, 'PREFLIGHT_PROFILE_MISMATCH'
+    return profile
 
 
 def sources():
@@ -46,15 +57,23 @@ def timed_request(result, stage, guest, action, *, decision=None, **options):
 
 
 def inside(root):
+    profile = closure_profile(root)
+    normal = profile['experimental']
     guests = {}
     result = dict(result='FAIL', canonical_transfer='NOT_RUN', authority_transfer_permitted=False,
-        production_writes=0, shared_kernel=False, shared_filesystem=False)
+        production_writes=0, shared_kernel=False, shared_filesystem=False, resource_profile=profile)
+    observer = resources.MemoryObserver(root) if normal else None
+    def observe(stage):
+        if observer is not None:
+            result.setdefault('memory_observations', []).append(observer.observe(stage))
     started = time.monotonic()
     result['cpu_before'] = substrate.cpu_accounting()
     files = sources()
     result['sources'] = {name: hashlib.sha256((substrate.SOURCE/name).read_bytes()).hexdigest() for name in files}
     try:
-        kernel, initrd = substrate.prepare(root, files=files, agent='closure_agent.py')
+        if normal:
+            result['container_memory_limit'] = resources.container_limit_check(profile)
+        kernel, initrd = substrate.prepare(root, files=files, agent='closure_agent.py', memory_observation=normal)
         assert all(hashlib.sha256((root/'rootfs/opt/fc-rpc-source'/name).read_bytes()).hexdigest() == checksum
                    for name, checksum in result['sources'].items()), 'INSTALLED_SOURCE_SNAPSHOT_CHANGED'
         networks = dict(RU=[('ru', 'listen=:23456', '52:54:00:87:00:02')],
@@ -63,7 +82,9 @@ def inside(root):
                  ('nl2', 'connect=127.0.0.1:23457', '52:54:00:87:00:05')])
         initial = {}
         for role in substrate.ROLES:
-            guests[role] = substrate.Guest(root, role, kernel, initrd, networks=networks[role])
+            guests[role] = substrate.Guest(root, role, kernel, initrd, networks=networks[role],
+                memory_mib=profile['guest_memory_mib'][role])
+            assert guests[role].memory_mib == profile['guest_memory_mib'][role]
             initial[role] = guests[role].ready()
         assert len({value['identity']['machine_id'] for value in initial.values()}) == 3
         assert len({value['boot_id'] for value in initial.values()}) == 3
@@ -80,7 +101,6 @@ def inside(root):
         result['operation'] = common['operation']
         result['state_preflight'] = guests['RU'].request('state-preflight', common=common,
             recipient=initial['NL1']['identity'], _timeout=60)
-        normal = (root/'native/normal-api.pyz').exists()
         if normal:
             identity = guests['RU'].request('paid-fixture')
             for role in ('NL1', 'NL2'):
@@ -154,7 +174,7 @@ def inside(root):
         result['independent_ru_proof_reads'] = measured('reader-proofs', guests['RU'], 'reader-proofs', hosts=plans, _timeout=90)
         expected = {role: value['sha256'] for role, value in result['physical_domain_proofs']['proofs'].items() if role != 'http'}
         assert result['independent_ru_proof_reads']['proofs'] == expected
-        normal = 'normal_runtime_preflight' in result
+        assert normal == ('normal_runtime_preflight' in result)
         result['capture_rpc'] = (measured('capture', controller, 'canonical', phase='capture', _timeout=150) if normal else
             measured('capture', controller, 'execute-capture', proofs=result['physical_domain_proofs'], _timeout=120))
         exported = measured('export-captured', guests['RU'], 'export-captured', recipient=recipient, _timeout=90)
@@ -163,8 +183,10 @@ def inside(root):
             measured('prepare-delivery', controller, 'prepare-delivery', exported=exported)
             result['capture_delivery'] = measured('delivery', controller, 'canonical', phase='continue', _timeout=150)
             assert result['capture_delivery']['result'] == 'TARGET_VERIFIED_INACTIVE'
+            observe('before-admission-activation')
             result['admission'] = measured('admission', controller, 'canonical', phase='admit', _timeout=150)
             assert result['admission']['admission'] == 'SUCCESSOR_ACTIVATION_DISPATCHED'
+            observe('after-publications-before-scheduled-renewal')
             result['scheduled_renewal'] = measured('scheduled-renewal', controller, 'normal-acceptance', phase='scheduled', _timeout=135)
             renewal = result['scheduled_renewal']['operation_id']
             result['gateway_renewal'] = {role: guests[role].request('normal-acceptance', phase='gateway', operation=renewal)
@@ -186,6 +208,7 @@ def inside(root):
         replay = controller.request('execute', phase='retire', _timeout=60)
         assert replay == completed
         result['response_loss_readback_no_reexecution'] = 'PASS'
+        observe('before-reboot')
         for role in ('RU', 'NL2', 'NL1'):
             assert guests[role].request('reboot-preflight') == before[role]
             after = guests[role].reset()
@@ -199,13 +222,14 @@ def inside(root):
         result['old_paid_leases_fail_closed_after_reboot'] = 'PASS'
         result.update(result='PHYSICAL_NATIVE_CLOSURE_PROOFS_PASS', elapsed_seconds=round(time.monotonic()-started, 3))
     finally:
+        observe('completion-or-failure')
+        result['flush'] = {}
         for guest in reversed(list(guests.values())):
-            try:
-                guest.request('flush', _timeout=3)
-            except (OSError, ValueError, AssertionError):
-                guest.disconnect()
+            result['flush'][guest.role] = guest.flush_confirmed()
             guest.stop()
         result['guests_stopped'] = True
+        if observer is not None:
+            observer.stop()
         result['cpu_after'] = substrate.cpu_accounting()
         report = root/'result.json'
         report.write_text(json.dumps(result, sort_keys=True, indent=2)+'\n')

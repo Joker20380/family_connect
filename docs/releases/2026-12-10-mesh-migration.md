@@ -1,5 +1,52 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Experimental fixture memory profile (11December)
+
+Source-only iteration from89be25265e43de1e5c68941355930a34586850c5;
+previous executable def5bf854dd748b1c3daa5462a218d902808b4db. Retained diagnosis
+`/mnt/data/family-connect-work/directory-diagnosis-20261211-1336/REPORT.md`
+confirms NL1 global_oom and fixture-agent PID230 kill at13:23:15.680780UTC,
+then systemd oom-kill/restart. This explains the missing outer admission response;
+the first directory exit75 exception remains unknown. No publisher MemoryMax breach
+is established, and neither publisher nor recorder is changed here.
+
+Full normal-runtime closure selects a single validated profile before guest creation:
+RU512/NL1 1024/NL2 512MiB, Docker2912MiB (previous512/512/512,2400MiB).
+Container overhead remains864MiB. Preflight, persisted profile, Docker argv, QEMU -m,
+inside-container limit verification and final report agree. Guest default remains512.
+Ordinary successor, capture-only and standalone host RPC retain their resource values.
+1024MiB is experimental, not physically qualified. Host MemAvailable minimum increases
+6→6.5GiB; effective finite ancestor cgroup-v2 memory.max-current must cover the same
+headroom. Unavailable cgroup metrics are UNKNOWN. KVM, mounted LinuxData, >12GiB disk,
+>=6 affinity CPUs/load<=half,3 container CPUs/1 per VM,160 PIDs, swap and all existing
+timeouts remain unchanged; no production MemoryMax/OOMScoreAdjust/paid-watch changes.
+
+Normal closure only installs an independent guest sampler: nominal2s, maximum400
+samples per boot, MemTotal/MemAvailable/swap, boot ID and systemd fixture-agent
+MainPID/InvocationID/NRestarts/result. Existing serial boot logs retain kernel OOM
+even without a live fixture-agent. Host observations use no main RPC: cgroup current,
+peak,max,events with cumulative oom/oom_kill counters and nominal2s/400 sample bound.
+Stage snapshots precede admission/activation, scheduled renewal, reboot and final
+failure/completion. Admission/publication intervals have independently timestamped
+samples. Final structured guest samples read at most4MiB tail per boot log, retain
+up to800 samples/32 OOM lines and explicitly mark truncation, minimum *observed*
+available memory and coverage gaps. Guest global_oom and container counters are
+separate evidence, not interchangeable causes; absence never proves no OOM.
+Flush PASS requires the exact flushed=true response; timeout, poisoned stream, dead
+QEMU or mismatched response remains UNKNOWN independently of guests_stopped.
+
+Validation without VM: kernel_resources/closure_schedule67 PASS; prepared isolated
+network-disabled root container, existing control/identity venv, four-file profile
+115 PASS/2 skips (accepted maintenance/normal archives not supplied). Initial UID,
+noexec scratch and root-ancestry environment failures are preserved, not hidden;
+the final root-owned executable private scratch resolves them without source changes.
+Private logs: `/mnt/data/family-connect-work/kernel-memory-profile-20261211-1346/`.
+No builds, manual CI, cleanup, original evidence/image writes, production or physical
+replay. Installed/public versions are unchanged; rollout is source only, rollback an
+ordinary revert. Physical memory margin, admission/full publications, scheduled
+renewal and reboot acceptance remain unverified. A new physical run needs separate
+authorization; this iteration stops after ordinary checkpoint push.
+
 ## Isolated corrected candidate rehearsal (11December13:24UTC)
 
 Exactly one full normal-runtime physical run on clean

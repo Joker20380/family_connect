@@ -21,6 +21,17 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December13:58UTC — **SELECTED RESOURCE-ONLY ITERATION COMPLETED; NO REHEARSAL.**
+Guest-global NL1 OOM is established by retained kernel/systemd evidence. Experimental
+normal-closure profile512/1024/512MiB, Docker2912MiB, preserves864MiB overhead
+and raises host available-memory gate6→6.5GiB with ancestor cgroup-v2 headroom checks.
+Independent bounded memory samples and exact flush acknowledgements are covered by
+67 local tests and115 isolated root tests (2 missing pinned-archive integration skips).
+No production/pinned binary/security/timeout/publisher changes or VM start. Physical
+sufficiency, memory margin and end-to-end migration remain NOT_RUN; directory exit75
+is not explained by this resource change. Next requires separate selection: one full
+physical rehearsal, not automatic continuation. Source rollback is an ordinary revert.
+
 11December13:24UTC — **SELECTED ONE-RUN PHYSICAL REHEARSAL COMPLETED; NOT ACCEPTED.**
 Owner selects exactly one full isolated run of def5bf85; no production, fixes or retry.
 Required normal/native inputs and >12GiB gate unchanged. Closure36/proofs/reader/

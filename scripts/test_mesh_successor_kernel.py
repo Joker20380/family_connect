@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.test_mesh_host_rpc_kernel import Guest, command
 from scripts.mesh_whole_state import RECEIVERS
 from control.capture_mailbox import IMPORTS, NATIVE
+from scripts import mesh_kernel_resources as resources
 
 SOURCE = Path(__file__).resolve().parents[1]
 FILES = ('control/capture_gate.py', 'control/capture_receiver.py', 'control/capture_mailbox.py',
@@ -31,15 +32,21 @@ ENGINES = dict(awg='906d6795af1dd4adee7b11bf1e7fa133d4795c8a8d6e2099b34a026f810a
     xray='4f7a4436f86798bbb5c875014e352021a1673710a45e170ccc507c5f59341940')
 
 
-def host_capacity():
+def host_capacity(profile=None):
+    profile = resources.validate_profile(resources.resource_profile() if profile is None else profile)
     available_cpus = len(os.sched_getaffinity(0))
     load = os.getloadavg()[0]
     memory = dict(line.split(':', 1) for line in Path('/proc/meminfo').read_text().splitlines())
     available_memory = int(memory['MemAvailable'].split()[0]) * 1024
     assert available_cpus >= 6 and math.isfinite(load) and 0 <= load <= available_cpus / 2, 'ISOLATED_CPU_HEADROOM'
-    assert available_memory >= 6 * 1024**3, 'ISOLATED_MEMORY_HEADROOM'
+    required_memory = 6 * 1024**3 + (profile['container_memory_mib']-2400)*resources.MIB
+    cgroup_available = resources.parent_memory_headroom()
+    assert available_memory >= required_memory, 'ISOLATED_MEMORY_HEADROOM'
+    assert cgroup_available == resources.UNKNOWN or cgroup_available >= required_memory, 'ISOLATED_CGROUP_MEMORY_HEADROOM'
     return dict(cpus=3, guest_cpus=1, guests=3, available_cpus=available_cpus,
-                load_average=load, available_memory=available_memory, memory_limit='2400m', pids_limit=160)
+                load_average=load, available_memory=available_memory, required_memory=required_memory,
+                cgroup_available_memory=cgroup_available, resource_profile=profile,
+                memory_limit=str(profile['container_memory_mib'])+'m', pids_limit=160)
 
 
 def cpu_accounting():
@@ -63,7 +70,7 @@ def extract(archive, member, output, checksum):
     output.chmod(0o600)
 
 
-def prepare(root, *, files=FILES, agent='successor_agent.py'):
+def prepare(root, *, files=FILES, agent='successor_agent.py', memory_observation=False):
     assert agent in ('successor_agent.py', 'closure_agent.py')
     assert len(files) == len(set(files)) and 0 < len(files) < 1500
     assert all(not Path(name).is_absolute() and '..' not in Path(name).parts and
@@ -97,6 +104,14 @@ def prepare(root, *, files=FILES, agent='successor_agent.py'):
     wants = tree/'etc/systemd/system/multi-user.target.wants'
     wants.mkdir(exist_ok=True)
     (wants/unit.name).symlink_to('../'+unit.name)
+    if memory_observation:
+        assert agent == 'closure_agent.py' and 'scripts/mesh_kernel_resources.py' in files
+        sampler = tree/'etc/systemd/system/fc-kernel-memory.service'
+        sampler.write_text('[Unit]\nAfter=local-fs.target\n[Service]\nType=simple\n'
+            'ExecStart=/usr/bin/python3 -I -B /opt/fc-rpc-source/scripts/mesh_kernel_resources.py\n'
+            'UMask=0077\nStandardOutput=journal+console\nStandardError=journal+console\n'
+            '[Install]\nWantedBy=multi-user.target\n')
+        (wants/sampler.name).symlink_to('../'+sampler.name)
     for role in ROLES:
         (tree/'etc/fc-fixture-role').write_text(role+'\n')
         (tree/'etc/hostname').write_text('fc-physical-'+role.lower()+'\n')
@@ -203,6 +218,14 @@ def inside(root):
         print(json.dumps(result, sort_keys=True), flush=True)
 
 
+def run_container(root, name, profile, entry_script, output):
+    return subprocess.run(['docker', 'run', '--name', name, '--rm', '--network', 'none',
+        '--device', '/dev/kvm', *resources.docker_resources(profile), '--user', '0:0',
+        '--entrypoint', 'python3', '-e', 'PYTHONDONTWRITEBYTECODE=1', '-v', str(SOURCE)+':/src:ro',
+        '-v', str(root)+':/work', 'family-connect-qemu-check:local', '/src/scripts/'+Path(entry_script).name,
+        '--inside', '--evidence', '/work'], stdout=output, stderr=subprocess.STDOUT, timeout=600)
+
+
 def main(*, inside_run=inside, entry_script=__file__):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--evidence', required=True, type=Path)
@@ -225,7 +248,6 @@ def main(*, inside_run=inside, entry_script=__file__):
         return
     assert Path('/dev/kvm').exists() and os.path.ismount('/mnt/data')
     assert root.is_relative_to(Path('/mnt/data/family-connect-work')) and shutil.disk_usage(root.parent).free > 12*1024**3
-    capacity = host_capacity()
     assert arguments.nl_archive and arguments.ru_archive
     assert (arguments.authority_sources is None) == (arguments.authority_runtime is None)
     assert (arguments.mailbox_code is None) == (arguments.mailbox_runtime is None)
@@ -238,8 +260,12 @@ def main(*, inside_run=inside, entry_script=__file__):
         ('mesh-core', arguments.mesh_core,
         '968216f5ddc5442229d667e07ce1a9bbd038a9574e0edd8709f396980d0c39ff'))
     assert all(path is None for name, path, checksum in normal_inputs) or all(path is not None for name, path, checksum in normal_inputs)
+    profile = resources.resource_profile(closure=Path(entry_script).name == 'test_mesh_closure_kernel.py',
+        normal_runtime=all(path is not None for name, path, checksum in normal_inputs))
+    capacity = host_capacity(profile)
     root.mkdir(mode=0o700, exist_ok=False)
     (root/'host-resource-preflight.json').write_text(json.dumps(capacity, sort_keys=True)+'\n')
+    (root/'resource-profile.json').write_text(json.dumps(profile, sort_keys=True)+'\n')
     for role, hashes in RECEIVERS.items():
         archive = arguments.ru_archive if role == 'RU' else arguments.nl_archive
         for filename, suffix, checksum in zip(('awg-gateway.py', 'paid-transport.pyz'), ('.py', '.pyz'), hashes):
@@ -273,11 +299,7 @@ def main(*, inside_run=inside, entry_script=__file__):
         command(['docker', 'rm', export])
         created = False
         with (root/'run.log').open('wb') as output:
-            process = subprocess.run(['docker', 'run', '--name', name, '--rm', '--network', 'none',
-                '--device', '/dev/kvm', '--cpus='+str(capacity['cpus']), '--memory=2400m', '--pids-limit=160', '--user', '0:0',
-                '--entrypoint', 'python3', '-e', 'PYTHONDONTWRITEBYTECODE=1', '-v', str(SOURCE)+':/src:ro',
-                '-v', str(root)+':/work', 'family-connect-qemu-check:local', '/src/scripts/'+Path(entry_script).name,
-                '--inside', '--evidence', '/work'], stdout=output, stderr=subprocess.STDOUT, timeout=600)
+            process = run_container(root, name, profile, entry_script, output)
         assert process.returncode == 0, 'PHYSICAL_RECEIVER_FAILED:inspect private run.log'
         print((root/'result.json').read_text())
     finally:

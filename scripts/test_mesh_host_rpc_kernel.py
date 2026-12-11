@@ -25,7 +25,9 @@ def command(arguments, timeout=60):
 
 
 class Guest:
-    def __init__(self, root, role, kernel, initrd, *, networks=None):
+    def __init__(self, root, role, kernel, initrd, *, networks=None, memory_mib=512):
+        assert type(memory_mib) is int and 0 < memory_mib <= 4096, 'INVALID_GUEST_MEMORY'
+        self.memory_mib = memory_mib
         self.root, self.role = root, role
         self.channel = None
         self.stream = None
@@ -40,7 +42,7 @@ class Guest:
         captures = [] if networks is None else [argument for name, connection, address in links for argument in
             ('-object', 'filter-dump,id=capture-'+name+',netdev='+name+',file='+str(root/(role+'-'+name+'.pcap')))]
         self.process = subprocess.Popen(['qemu-system-x86_64', '-accel', 'kvm', '-cpu', 'host',
-            '-m', '512', '-smp', '1', '-display', 'none', '-serial', 'stdio', '-monitor', 'none',
+            '-m', str(memory_mib), '-smp', '1', '-display', 'none', '-serial', 'stdio', '-monitor', 'none',
             '-kernel', str(kernel), '-initrd', str(initrd), '-append',
             'root=/dev/vda rw console=ttyS0 net.ifnames=0 systemd.mask=systemd-resolved.service '
             'systemd.mask=serial-getty@ttyS0.service',
@@ -77,6 +79,18 @@ class Guest:
             assert result['code'] == 0, result
             return json.loads(result['output'])
         return result
+
+    def flush_confirmed(self):
+        try:
+            if self.process.poll() is not None:
+                return dict(result='UNKNOWN', reason='QEMU_EXITED')
+            response = self.request('flush', _timeout=3)
+            if not isinstance(response, dict) or set(response) != {'flushed'} or response['flushed'] is not True:
+                return dict(result='UNKNOWN', reason='FLUSH_ACK_MISMATCH')
+            return dict(result='PASS', acknowledged=True)
+        except (OSError, ValueError, AssertionError) as error:
+            self.disconnect()
+            return dict(result='UNKNOWN', error_type=type(error).__name__)
 
     def ready(self):
         deadline = time.monotonic()+120

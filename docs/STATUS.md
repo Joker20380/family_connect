@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+11December13:58UTC — **EXPERIMENTAL PHYSICAL-FIXTURE MEMORY PROFILE; SOURCE ONLY.**
+Confirmed retained NL1 guest-global OOM killed fixture-agent PID230; publisher
+MemoryMax exceedance and the original directory exit75 cause remain unproven.
+Full normal closure now selects RU512/NL1 1024/NL2 512MiB and Docker2912MiB
+from one checked profile; other modes remain unchanged. Host reserve and ancestor
+cgroup-v2 memory headroom are checked; bounded independent guest/container samples
+separate kernel OOM evidence from cgroup counters. Flush needs an exact ACK.
+Focused local67 PASS; isolated root115 PASS/2 archive-dependent skips. No VM,
+production, cleanup, binary/version change or CI.1024MiB sufficiency NOT PROVEN.
+Next only by separate authorization: one full physical run measuring memory and
+admission; directory/recorder fixes are not included. Session stops after checkpoint.
+[Resource profile and validation](releases/2026-12-10-mesh-migration.md#experimental-fixture-memory-profile-11december).
+
 11December13:24UTC — **ONE ISOLATED PHYSICAL RUN: LIVE-FENCES/ACTIVATION PASS; DIRECTORY FAIL.**
 Clean def5bf85 runs once with all pinned normal-runtime/native inputs. Closure36,
 six proofs, independent RU reads, capture and TARGET_VERIFIED_INACTIVE PASS.
