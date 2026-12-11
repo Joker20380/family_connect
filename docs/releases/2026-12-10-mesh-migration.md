@@ -1,5 +1,52 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Scheduled coordinator diagnostics (11December)
+
+Source-only correction selected after the completed av forensic investigation.
+VPN branch/worktree starts at ad7068563a153654f3a8b6ba7cdbbb9a85c11672,
+matching remote; independent Even/main4055470d is untouched. Historical executable
+00ee2ed5 and av evidence are not changed or re-analyzed; exit1 cause is INCONCLUSIVE.
+
+Only runner.py changes in the production path. A bounded StringIO captures at most
+MAX_RPC+1 characters, retaining the existing oversized-success refusal. Nonzero
+SystemExit emits one bounded JSON stderr event, then uses bare raise to preserve
+the original exception/code, including1/75. Diagnostic failures are swallowed only
+inside emission; no business call, receipt, retry or cycle file is added.
+The event fields are event/utc/operation_id/effect_id/stage/role/action/reason/
+exception_type/exit_code/elapsed_ms. Reasons, stages, roles/actions and exception
+classes are allowlisted; identifiers are validated; unknown values become UNKNOWN.
+No raw traceback, lines, locals, configuration, SQL, paths, payloads or exception text
+are emitted. Suppressed SystemExit context remains inspectable; known code objects
+can identify traceback stages without serializing frames. Scoped wrappers record
+the first actual failing config/construct/controller/read/admission/decision/save
+call; socket connect/send/receive/rejection and gateway calls retain role/action.
+Successful previous calls never label a later unknown failure. Read counters identify
+repeated-read failures when no more precise nested failure is available. Internal
+signer causes still unavailable over the existing generic refusal remain UNKNOWN;
+the client can identify signer-rejection, not invent the signer's root cause.
+
+The same real runner/runtime_controller regression fails at baseline with empty
+stderr and passes with the fix. Focused41 PASS covers safe Rejected/private errors,
+SystemExit context and exit codes, signer/gateway failures, malformed/empty/oversized
+output, stderr failure, no secret leakage, NOOP/COMMITTED and no repeated effects.
+Combined root diagnostics/normal-target/runtime-history:180 PASS,3 missing-input
+SKIP in83.75s; standard59 PASS,124 root/input SKIP. Both control and identity
+lockfiles match the reused test environment. Root tests use the prepared image,
+network none, root-owned non-writable source copies, private interpreter config
+and synthetic fc-load. Three skips require accepted archive/installed runtime/
+native barrier inputs; they do not represent physical acceptance. Earlier harness
+attempts refused unsafe source ownership/modes or exhausted the disposable tmpfs
+reserve; corrected test-only setup passes without changing a security gate.
+git diff --check and staged source/test/document privacy review PASS. Disposable
+test source/state is removed after qualification; compact baseline/final logs remain.
+Private logs: `/mnt/data/family-connect-work/coordinator-diagnostics-20261211-1514/`.
+All24 maintenance files/source hashes, timeouts/TTL/resource profiles, input pins,
+Budget/locks/admission/history/first-effect and no-replay semantics are unchanged.
+No product version, installation, public distribution/catalog or invitation version
+changes. No VM, production/OWNER access, actual renewal/replay, build or manual CI.
+Source rollback is an ordinary revert; nothing was deployed to roll back. New physical
+qualification and the independent first-effect/paid-continuity work remain unstarted.
+
 ## Physical rehearsal av (11December)
 
 Exactly one full isolated normal-runtime run of00ee2ed5c568e55c282a10c43c40249e34c1a083,

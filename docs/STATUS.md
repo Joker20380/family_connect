@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+11December — **SCHEDULED COORDINATOR DIAGNOSTICS; SOURCE-ONLY CORRECTION.**
+Selected work uses the clean VPN worktree at ad706856, not the independent Even/main
+checkout. Real runner/runtime_controller regression reproduces lost SystemExit
+diagnostics; runner-only instrumentation preserves the original exit and emits a
+bounded allowlisted stderr event with the first observed failure stage/context.
+All24 maintenance modules/source pins, deadlines, effects and no-replay remain unchanged.
+Focused regression41 PASS; combined root180 PASS/3 missing-input SKIP and
+standard59 PASS/124 root/input SKIP with both dependency lockfiles verified.
+Historical av exit1 remains INCONCLUSIVE. No deployment, VM, renewal, replay or manual CI;
+FIRST_EFFECT_UNKNOWN_NO_REPLAY and paid continuity are not corrected or accepted here.
+No next task starts automatically. [Scope and checks](releases/2026-12-10-mesh-migration.md#scheduled-coordinator-diagnostics-11december).
+
 11December14:44UTC — **ONE ISOLATED REHEARSAL; SCHEDULED RENEWAL FAIL.**
 Executable00ee2ed5, operation isolated-physical-closure-dcfc4841a95bcd41:
 closure36/proofs/independent reads/capture/delivery/live-fences/activation and

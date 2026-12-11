@@ -1,6 +1,6 @@
 """Pinned archive TLS listener and real renewal-node/ProductionController bindings."""
 import argparse
-from contextlib import redirect_stdout
+from contextlib import contextmanager, redirect_stdout
 import fcntl
 import inspect
 import importlib.util
@@ -323,6 +323,107 @@ def cycle_deadline(config, intent, action):
     return budget
 
 
+class CoordinatorOutput(io.StringIO):
+    def write(self, text):
+        super().write(text[:max(0, MAX_RPC + 1 - self.tell())])
+        return len(text)
+
+
+class CoordinatorDiagnostic:
+    REASONS = frozenset(('CONTROLLER_CONFIG', 'NODE_CONFIG_SCHEMA', 'SOURCE_IDENTITY_MISMATCH',
+        'API_IDENTITY_MISMATCH', 'TRUST_ROOT_CHANGED', 'ROOT_REQUIRED', 'NODE_ROLE', 'SSH_CONFIG',
+        'GATEWAY_SET_REQUIRED', 'GATEWAY_SET_BINDING', 'GATEWAY_BINDING', 'RU_NL_MISMATCH',
+        'ADMISSION_MODE_MISMATCH', 'STALE_NODE_STATE', 'STALE_OPERATION', 'SCHEDULED_SCOPE',
+        'SCHEDULED_SCOPE_CHANGED', 'MAINTENANCE_REQUIRED', 'MAINTENANCE_APPROVAL_REQUIRED',
+        'OFFLINE_AUTHORITY_RENEWAL_REQUIRED', 'TARGET_SIGNER_RESULT_UNKNOWN',
+        'TARGET_COORDINATOR_OPERATION', 'TARGET_COORDINATOR_ROUTE', 'TARGET_CYCLE_DEADLINE',
+        'TARGET_PHYSICAL_MAINTENANCE_REQUIRED', 'TARGET_PHYSICAL_MAINTENANCE_ROUTE',
+        'TARGET_PHYSICAL_MAINTENANCE_RESULT_SIZE', 'TARGET_PIN_CHANGED', 'UNKNOWN'))
+    ACTIONS = READ_ACTIONS | frozenset(('acquire', 'quiesce', 'prepare', 'stage', 'promote',
+        'commit-decision', 'resume', 'cleanup', 'fence', 'restore', 'rollback', 'publish-directory',
+        'authority-request', 'finalize-fenced-rollback', 'rollback-registry-overlay'))
+    STAGES = frozenset(('config', 'construct', 'controller-initialization', 'signer-connect',
+        'signer-send', 'signer-receive', 'signer-rejection', 'public-authority', 'public-gateway',
+        'inspect', 'admission-validation', 'decision', 'read', 'repeated-read', 'transaction-save',
+        'subsequent-mutations', 'UNKNOWN'))
+
+    def __init__(self):
+        self.started = time.monotonic()
+        self.first = None
+        self.reads = 0
+        self.codes = {}
+
+    @contextmanager
+    def step(self, stage, role='UNKNOWN', action='UNKNOWN'):
+        try:
+            yield
+        except BaseException as error:
+            if self.first is None:
+                self.first = (stage, role, action, error)
+            raise
+
+    def wrap(self, function, stage):
+        code = getattr(function, '__code__', None)
+        if code is not None:
+            self.codes[code] = stage
+        def observed(*arguments, **keywords):
+            current = stage
+            if stage == 'read':
+                self.reads += 1
+                current = 'repeated-read' if self.reads > 1 else 'read'
+            with self.step(current):
+                return function(*arguments, **keywords)
+        return observed
+
+    def emit(self, error, output, operation, receipt, rejected):
+        try:
+            cause = error.__context__ if error.__context__ is not None else error
+            stage, role, action = 'UNKNOWN', 'UNKNOWN', 'UNKNOWN'
+            if self.first is not None:
+                stage, role, action, cause = self.first
+            else:
+                trace = cause.__traceback__
+                while trace is not None:
+                    stage = self.codes.get(trace.tb_frame.f_code, stage)
+                    trace = trace.tb_next
+            if isinstance(cause, SystemExit) and cause.__context__ is not None:
+                cause = cause.__context__
+            reason = 'UNKNOWN'
+            output.seek(0)
+            raw = output.read(8193)
+            if len(raw.encode('utf-8')) <= 8192:
+                try:
+                    value = json.loads(raw)
+                except (ValueError, RecursionError):
+                    value = None
+                if type(value) is dict:
+                    candidate = value.get('cause') if value.get('result') == 'FAIL_CLOSED' else value.get('result')
+                    if type(candidate) is str and candidate in self.REASONS:
+                        reason = candidate
+            if cause.args and type(cause.args[0]) is str and cause.args[0] in self.REASONS:
+                reason = cause.args[0]
+            types = (rejected, SystemExit, ValueError, TypeError, RuntimeError, KeyError, OSError,
+                     FileNotFoundError, PermissionError, ConnectionRefusedError, BrokenPipeError,
+                     TimeoutError, json.JSONDecodeError, subprocess.CalledProcessError, subprocess.TimeoutExpired)
+            names = {kind: kind.__name__ for kind in types}
+            names[rejected] = 'Rejected'
+            event = dict(event='COORDINATOR_FAILURE', utc=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+                operation_id=operation if type(operation) is str and
+                    re.fullmatch(r'scheduled-[0-9]{1,12}-[a-f0-9]{16}', operation) else 'UNKNOWN',
+                effect_id=receipt.get('effect_id') if type(receipt.get('effect_id')) is str and
+                    re.fullmatch(r'[a-f0-9]{64}', receipt['effect_id']) else 'UNKNOWN',
+                stage=stage if stage in self.STAGES else 'UNKNOWN',
+                role=role if role in ('RU', 'NL', 'NL2') else 'UNKNOWN',
+                action=action if type(action) is str and action in self.ACTIONS else 'UNKNOWN',
+                reason=reason, exception_type=names.get(type(cause), 'UNKNOWN'),
+                exit_code=error.code if type(error.code) is int and 0 <= error.code <= 255 else 'UNKNOWN',
+                elapsed_ms=max(0, min(2147483647, int((time.monotonic() - self.started) * 1000))))
+            sys.stderr.write(json.dumps(event, sort_keys=True) + '\n')
+            sys.stderr.flush()
+        except BaseException:
+            pass
+
+
 def coordinate_cycle(config, receipt, operation):
     import runtime_controller
     root = Path(config['root'])
@@ -331,6 +432,7 @@ def coordinate_cycle(config, receipt, operation):
     settings = json.loads(target.read(root / 'config/coordinator.json'))
     cleaned = {}
     rpc_files = {}
+    diagnostic = CoordinatorDiagnostic()
 
     def completed(role, action, value):
         if action == 'cleanup':
@@ -347,6 +449,11 @@ def coordinate_cycle(config, receipt, operation):
                            'TARGET_COORDINATOR_ROUTE')
 
         def call(self, action, operation_id, payload=None):
+            with diagnostic.step(action if action in ('public-gateway', 'inspect') else
+                                 'subsequent-mutations' if action not in READ_ACTIONS else 'UNKNOWN', self.role, action):
+                return self.dispatch(action, operation_id, payload)
+
+        def dispatch(self, action, operation_id, payload=None):
             target.require(operation_id == operation, 'TARGET_COORDINATOR_OPERATION')
             budget = cycle_deadline(config, cycle_intent, action)
             binding = config.get('successor_receiver')
@@ -378,16 +485,25 @@ def coordinate_cycle(config, receipt, operation):
             self.source = source
 
         def call(self, action, operation_id, payload=None):
+            with diagnostic.step(action if action in ('public-authority', 'inspect') else
+                                 'subsequent-mutations' if action not in READ_ACTIONS else 'UNKNOWN', 'RU', action):
+                return self.dispatch(action, operation_id, payload)
+
+        def dispatch(self, action, operation_id, payload=None):
             target.require(operation_id == operation, 'TARGET_COORDINATOR_OPERATION')
             budget = cycle_deadline(config, cycle_intent, action)
             with socket.socket(socket.AF_UNIX) as connection:
                 connection.settimeout(min(120, budget.remaining()))
-                connection.connect(str(root / 'records/signer.sock'))
+                with diagnostic.step('signer-connect', 'RU', action):
+                    connection.connect(str(root / 'records/signer.sock'))
                 request = dict(schema=1, role='RU', action=action, operation_id=operation_id,
                                expected_source_sha256=self.source, payload=payload)
-                send(connection, request)
-                response = receive(connection)
-                target.require(response['ok'] is True, 'TARGET_SIGNER_RESULT_UNKNOWN')
+                with diagnostic.step('signer-send', 'RU', action):
+                    send(connection, request)
+                with diagnostic.step('signer-receive', 'RU', action):
+                    response = receive(connection)
+                with diagnostic.step('signer-rejection', 'RU', action):
+                    target.require(response['ok'] is True, 'TARGET_SIGNER_RESULT_UNKNOWN')
                 budget.remaining()
                 if action not in READ_ACTIONS:
                     request_pin = target.digest(target.canonical(request))
@@ -400,9 +516,32 @@ def coordinate_cycle(config, receipt, operation):
     runtime_controller.SshNode = DeadlineSshNode
     sys.argv = ['runtime_controller', '--config', str(root / 'config/coordinator.json'), '--mode', 'scheduled',
                 '--operation', operation]
-    output = io.StringIO()
-    with redirect_stdout(output):
-        runtime_controller.main()
+    output = CoordinatorOutput()
+    original = {name: getattr(runtime_controller, name) for name in
+                ('construct', 'ProductionController', 'parse', 'read_private', 'require')}
+    class ObservedController(original['ProductionController']):
+        pass
+    for name, stage in (('__init__', 'controller-initialization'), ('read', 'read'),
+                        ('check_admission', 'admission-validation'), ('decision', 'decision'),
+                        ('save', 'transaction-save')):
+        setattr(ObservedController, name, diagnostic.wrap(getattr(original['ProductionController'], name), stage))
+    runtime_controller.ProductionController = ObservedController
+    for name, stage in (('construct', 'construct'), ('parse', 'config'), ('read_private', 'config')):
+        setattr(runtime_controller, name, diagnostic.wrap(original[name], stage))
+    def controller_require(condition, reason):
+        with diagnostic.step('config' if reason == 'CONTROLLER_CONFIG' else 'UNKNOWN'):
+            return original['require'](condition, reason)
+    runtime_controller.require = controller_require
+    try:
+        with redirect_stdout(output):
+            runtime_controller.main()
+    except SystemExit as error:
+        if error.code not in (None, 0):
+            diagnostic.emit(error, output, operation, receipt, runtime_controller.Rejected)
+        raise
+    finally:
+        for name, value in original.items():
+            setattr(runtime_controller, name, value)
     raw = output.getvalue().encode()
     target.require(len(raw) <= MAX_RPC, 'TARGET_COORDINATOR_RESULT_SIZE')
     value = json.loads(raw)

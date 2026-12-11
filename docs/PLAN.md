@@ -21,6 +21,16 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December — **COMPLETE: SCHEDULED COORDINATOR DIAGNOSTICS SOURCE GATE.**
+Dependency: completed read-only av investigation; historical root cause INCONCLUSIVE.
+Gate: baseline lost-diagnostic FAIL, same regression PASS, safe stage/role/action and
+SystemExit preservation, normal-target/history root+standard profiles, diff/privacy
+review, ordinary VPN commit/push with remote SHA verification. Runner-only production
+change; no maintenance source-pin change, physical run, replay or acceptance claim.
+Focused41 PASS; combined root180 PASS/3 missing-input SKIP, standard59 PASS/124
+root/input SKIP; diff/privacy checks PASS. Stop after the ordinary VPN source
+checkpoint/push verification; any physical qualification needs separate authorization.
+
 11December14:44UTC — **SELECTED SINGLE PHYSICAL REHEARSAL FINISHED; FAIL.**
 00ee2ed5 / isolated-physical-closure-dcfc4841a95bcd41 reaches activation and all
 initial publishers; scheduled coordinator exits1 with intent/no result. The
