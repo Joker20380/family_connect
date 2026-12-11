@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+11December10:42UTC — **ONE ISOLATED PHYSICAL RUN: READER/CAPTURE PASS; ADMISSION REFUSED.**
+Clean db415cea (executable candidate6f91bdfb, reader fix f9a0ce0a) runs once with all four
+pinned normal-runtime inputs and verified native archives. Closure36 steps, six delivered
+proofs, independent RU reads and capture/delivery PASS. Admission live-fences refuses
+INDEPENDENT_EFFECT_READBACK_MISMATCH; safe RPC category=subprocess_failure,
+stage=observation_handler. Actual mismatching digest/component is not retained; cause remains
+unestablished. canonical_transfer=NOT_RUN, result=FAIL, guests_stopped=true; all three flush
+responses and absence of QEMU/test containers verified. No production access, code fix,
+second run, build, CI rerun or version change. Only next proposed step: separately authorized
+analysis of retained admission readback evidence, never replay the new UNKNOWN.
+[Physical result and retained evidence](releases/2026-12-10-mesh-migration.md#isolated-reader-fix-rehearsal-11december1042utc).
+
 11December09:56UTC — **NL2 SECOND EXIT DIAGNOSIS, READ-ONLY.** Live binary matches
 the retained November capsule, not current HEAD. Four-hour lifetime/three-hour rotation
 cannot explain the09:34 exit; old directory metadata was unexpired. First cause is lost:

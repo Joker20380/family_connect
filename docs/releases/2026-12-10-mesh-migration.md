@@ -210,6 +210,68 @@ Historical UNKNOWN/evidence remain intact; no deployment or migration acceptance
 Known phase0 `48743294135` `HISTORY_DIRECTORY_OWNER` and NL control candidate source
 closure mismatch remain for separate iterations; no automatic continuation.
 
+## Isolated reader-fix rehearsal (11December1042UTC)
+
+The selected20-minute iteration starts10:34:23UTC. The agreed feature worktree is clean at
+db415ceaacf7c0d80a2770c73dd881cd105b1a11; its executable source equals6f91bdfb, and the
+three reader/RPC files equal f9a0ce0a. The supplied three successful candidate workflows are
+not rerun. No code change, build, deployment, production connection or installed version change.
+
+LinuxData initially has9,544,024,064 free bytes (8.89GiB). The previously verified procedure
+relocates only inactive archived kernel-a/b/g/h to the distinct local retained volume,
+preserving all bytes, ownership, permissions, mtime and xattrs with full SHA256 comparisons.
+Stopped-guest status, process references and active-container mounts are checked; compatibility
+links and a restoration manifest remain. No current inputs, closure failures or known UNKNOWN
+collections are relocated. Four collections release4,210,065,408 allocated bytes. At launch,
+13,753,962,496 free bytes (12.81GiB) pass the unchanged >12GiB gate. KVM, CPU/RAM limits,
+all four normal-runtime pins and all8NL/2RU native archive member pins pass. No broad cleanup.
+
+Exactly one invocation of scripts/test_mesh_closure_kernel.py runs10:38:23–10:42:40UTC
+(approximately257seconds), using the verified prior command with only new evidence/log paths.
+Operation: isolated-physical-closure-5b3015dfa0125c35. No previous operation is continued.
+Captured source hashes confirm the corrected reader/RPC files actually enter the guests.
+
+| Acceptance stage | Result |
+| --- | --- |
+| Closure preflight and execution,36 steps | PASS |
+| Delivery of all six domain proofs | PASS |
+| Independent RU proof reads, original hashes and business denial | PASS |
+| Capture and delivery, TARGET_VERIFIED_INACTIVE | PASS |
+| Successor admission | FAIL |
+| Normal API | NOT_RUN |
+| Actual isolated scheduled renewal | NOT_RUN |
+| Both gateways' CRL/floors | NOT_RUN |
+| Existing test identity API | NOT_RUN |
+| Lost response without effect reexecution | NOT_RUN |
+| All three reboots and persistent fencing | NOT_RUN |
+| Standard fixture flush and guest stop | PASS |
+
+First failure is admission/live-fences at scripts/test_mesh_closure_kernel.py:140.
+Expected SUCCESSOR_ACTIVATION_DISPATCHED; actual
+OPERATION_COMPONENT_REFUSED:INDEPENDENT_EFFECT_READBACK_MISMATCH.
+The NL1→isolated-RU closure-proof-cohort observation preserves safe diagnostic
+category=subprocess_failure, stage=observation_handler, time10:42:39UTC and UNKNOWN_NO_REPLAY.
+Runtime preparation reached RUNTIME_READY and ADMISSION_INTENT; no live-fences receipt or
+activation permit is present. The comparison guard reports a canonical effect-readback digest
+mismatch, but the failed child, actual value/digest and underlying change are not established.
+Expected bindings and full private records are retained; no observation is replayed to fill
+that diagnostic gap. Earlier reader authorization refusals are expected negative checks,
+not the first failure. The historical ef33beb62817cc5a failure's cause remains unproven.
+
+Final canonical_transfer=NOT_RUN, result=FAIL, guests_stopped=true. All three guests return
+flush responses; standard harness stop completes. QEMU/driver and temporary test containers
+are absent; pre-existing container IDs are unchanged. Stopped images are retained and hashed;
+read-only debugfs extraction preserves private admission evidence without guest restart.
+LinuxData after extraction is about8.59GiB; exact terminal bytes are in final-state.json.
+
+Private evidence: /mnt/data/family-connect-work/physical-successor-20261210/
+closure-kernel-at-20261211-1034/ (original run/images) and storage-run-20261211-1034/
+(launch/preflights, relocation.json, RESTORATION.md, first-failure.private.json,
+admission-forensics/, final-state.json and compact technical report). Production versions,
+public artifacts and rollback paths are unchanged; there is no production rollback action.
+The only next proposed step is separately authorized analysis of the retained admission
+readback mismatch. Do not retry this operation, run a second rehearsal or change gates here.
+
 ## RU reader lock ordering and safe RPC diagnostics (11December0904UTC)
 
 Source-only20-minute iteration starts08:53:38UTC from clean

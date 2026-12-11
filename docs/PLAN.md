@@ -21,6 +21,17 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December10:42UTC — **SELECTED ONE-RUN REHEARSAL COMPLETED, NOT ACCEPTED.** The owner
+authorizes only this isolated physical repetition after f9a0ce0a, not production migration.
+Closure, all six proofs, independent RU reads and capture/delivery PASS on db415cea;
+successor admission refuses INDEPENDENT_EFFECT_READBACK_MISMATCH at live-fences.
+Normal API, scheduled renewal, gateway consistency, existing identity, lost-response and
+three-host reboot acceptance remain NOT_RUN. Guests are stopped; no code correction or
+second run. One next proposed task only: locate the mismatching independent readback from
+retained admission evidence, without replay or changing gates. Further work needs separate
+authorization. Historical NL2 operational entries below are not this task's scope.
+[One-run gate and evidence](releases/2026-12-10-mesh-migration.md#isolated-reader-fix-rehearsal-11december1042utc).
+
 11December09:56UTC — selected NL2 second-exit diagnosis completed without production
 changes. Exact installed source differs from HEAD; first underlying error is unavailable.
 One separately authorized next change: preserve bounded first-failure stage/category at
