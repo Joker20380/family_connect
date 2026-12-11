@@ -216,6 +216,11 @@ def execute_rpc(node, request, gate, root, receipt, *, budget=None):
         budget.remaining()
     if request['action'] in READ_ACTIONS:
         return gated_dispatch(node, request, gate)
+    history = History(root, 'coordinator', receipt['effect_id'])
+    with history.database() as connection:
+        history.checkpoint(connection)
+        history.assert_active(connection, [target.within(root / 'records/cycles' / request['operation_id'],
+                                                        root / 'records/cycles')])
     request_pin = target.digest(target.canonical(request))
     intent_path = root / 'records' / ('rpc-' + request_pin + '-intent.json')
     result_path = root / 'records' / ('rpc-' + request_pin + '-result.json')

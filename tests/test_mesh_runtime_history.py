@@ -74,6 +74,74 @@ def test_two_rollovers_keep_active_bounded_and_reject_retired_replay(tmp_path):
     assert ledger.verify()['result'] == 'ARCHIVES_VERIFIED'
 
 
+def committed_record(root, number):
+    pending = record(root, number, 'COMMITTED')
+    cycle = pending['path']
+    request = dict(action='acquire', operation_id=cycle.name)
+    request_pin = target.digest(target.canonical(request))
+    intent = root / 'records' / ('rpc-' + request_pin + '-intent.json')
+    terminal = root / 'records' / ('rpc-' + request_pin + '-result.json')
+    target.save(intent, dict(request=request, request_sha256=request_pin, effect_id='effect'))
+    target.save(terminal, dict(intent_sha256=target.digest(target.read(intent)), value=dict(result='ACQUIRED')))
+    proof = pending['settlement']['history_settlement']
+    proof['cleaned'] = {role: dict(result='CLEANED', operation_id=cycle.name) for role in ('RU', 'NL', 'NL2')}
+    proof['rpc_files'] = {str(path): target.digest(target.read(path)) for path in (intent, terminal)}
+    (cycle / 'result.json').write_bytes(target.canonical(dict(
+        intent_sha256=target.digest(target.read(cycle / 'intent.json')), value=pending['settlement'])))
+    return runner().cycle_record(root, cycle, 'effect')
+
+
+def test_committed_rollovers_preserve_bound_rpc_bytes_and_fence_replay(tmp_path, monkeypatch):
+    ledger = history.History(tmp_path, 'coordinator', 'effect')
+    module = runner()
+    calls = []
+    monkeypatch.setattr(module, 'gated_dispatch', lambda *args: calls.append(args))
+    with ledger.database() as connection:
+        for number in range(3):
+            pending = committed_record(tmp_path, number)
+            before = {str(path.relative_to(tmp_path)): target.read(path) for path in pending['files']}
+            ledger.archive(connection, [pending])
+            stored = ledger.unpack(connection.execute('SELECT * FROM batches WHERE generation=?', (number + 1,)).fetchone())
+            assert {name: history.base64.b64decode(item['data']) for name, item in stored['records'][0]['files'].items()} == before
+            assert all(not path.exists() for path in pending['files'])
+            with pytest.raises(ValueError, match='RETIRED_REPLAY'):
+                module.execute_rpc(None, dict(action='acquire', operation_id=pending['path'].name), None,
+                                   tmp_path, dict(effect_id='effect'))
+    assert calls == []
+    assert ledger.verify()['generation'] == 3
+
+
+@pytest.mark.parametrize('change', ['operation', 'effect', 'hash', 'missing', 'unrelated'])
+def test_rpc_archive_binding_refuses_without_removing_source(tmp_path, change):
+    ledger = history.History(tmp_path, 'coordinator', 'effect')
+    pending = committed_record(tmp_path, 1)
+    proof = pending['settlement']['history_settlement']
+    intent = next(path for path in pending['files'] if path.name.startswith('rpc-') and path.name.endswith('-intent.json'))
+    if change in ('operation', 'effect'):
+        value = json.loads(target.read(intent))
+        if change == 'operation':
+            value['request']['operation_id'] = 'another-operation'
+        else:
+            value['effect_id'] = 'another-effect'
+        intent.write_bytes(target.canonical(value))
+        proof['rpc_files'][str(intent)] = target.digest(target.read(intent))
+    elif change == 'hash':
+        proof['rpc_files'][str(intent)] = '0' * 64
+    elif change == 'missing':
+        pending['files'].remove(intent)
+    else:
+        unrelated = tmp_path / 'records/private-key'
+        target.save(unrelated, dict(private=True))
+        pending['files'].append(unrelated)
+        proof['rpc_files'][str(unrelated)] = target.digest(target.read(unrelated))
+    before = {path: target.read(path) for path in pending['files']}
+    with ledger.database() as connection:
+        with pytest.raises(ValueError, match='HISTORY_(RPC_BINDING|ARCHIVE_PATH)'):
+            ledger.archive(connection, [pending])
+        assert ledger.checkpoint(connection)[0] == 0
+    assert {path: target.read(path) for path in pending['files']} == before
+
+
 @pytest.mark.parametrize('result', ['UNKNOWN', 'ABORTED', 'CLEANUP_REQUIRED', 'COMMITTED'])
 def test_unsettled_or_unproven_commit_never_archived(tmp_path, result):
     ledger = history.History(tmp_path, 'coordinator', 'effect')
@@ -97,8 +165,9 @@ def test_unknown_cycle_blocks_rotation_and_is_unchanged(tmp_path):
 
 
 @pytest.mark.parametrize('boundary', ['transaction', 'committed', 'unlink', 'cleaned'])
-def test_sigkill_archive_restart_does_not_repeat_business(tmp_path, boundary):
-    pending = record(tmp_path, 1)
+@pytest.mark.parametrize('with_rpc', [False, True])
+def test_sigkill_archive_restart_does_not_repeat_business(tmp_path, boundary, with_rpc):
+    pending = committed_record(tmp_path, 1) if with_rpc else record(tmp_path, 1)
     script = r'''
 import os,signal,sys
 from pathlib import Path
@@ -106,8 +175,10 @@ from scripts import mesh_runtime_history as history
 root=Path(sys.argv[1]);boundary=sys.argv[2]
 ledger=history.History(root,'coordinator','effect')
 cycle=next((root/'records/cycles').iterdir())
-import json
-record=dict(path=cycle,files=list(cycle.iterdir()),settlement=json.loads((cycle/'result.json').read_bytes())['value'])
+import importlib.util
+spec=importlib.util.spec_from_file_location('history_runner','deploy/friends/mesh-successor/runner.py')
+runner=importlib.util.module_from_spec(spec);spec.loader.exec_module(runner)
+record=runner.cycle_record(root,cycle,'effect')
 def die(): os.kill(os.getpid(),signal.SIGKILL)
 original=ledger.cleanup
 def cleanup(connection,row):
@@ -134,6 +205,7 @@ with ledger.database() as connection:
         else:
             assert generation == 1
     assert not pending['path'].exists()
+    assert all(not path.exists() for path in pending['files'])
     assert ledger.verify()['generation'] == 1
 
 

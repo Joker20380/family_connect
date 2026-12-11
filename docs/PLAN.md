@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December05:16UTC — NEXT: remove avoidable serial latency from independent physical
+read-only preflights without skipping checks or extending chat TTL, then complete fresh
+readiness/admission qualification. ak refuses before CLOSE after63.17-second preflight;
+aj's inactive readiness remains unresolved. Committed RPC history now archives bound pairs
+and refuses retired signer replays; accelerated/component checks are not full autonomy.
+Keep production/OWNER unchanged and the single07:10–08:05 observer; no new traffic observer.
+
 11December04:58UTC — NEXT: resolve inactive runtime readiness after actual physical aj
 capture/delivery/apply; activation has not run. Preserve its intent and never replay uncertain
 effects. Bounded safe refusal diagnostics pass116tests,2native checks remain. Real production

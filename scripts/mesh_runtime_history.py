@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import sqlite3
 import stat
@@ -131,11 +132,38 @@ class History:
             prefix = 'records/cycles/' if self.stream == 'coordinator' else 'records/publications/' + self.stream + '/'
             require(name.startswith(prefix) and '/' not in name[len(prefix):], 'HISTORY_ARCHIVE_PATH')
             self.settlement(record['settlement'])
+            rpc_files = {}
+            if self.stream == 'coordinator':
+                proof = record['settlement']['history_settlement']
+                require(proof['operation_id'] == Path(name).name, 'HISTORY_OPERATION_BINDING')
+                for spelling, checksum in proof['rpc_files'].items():
+                    filename = relative(self.root, Path(spelling))
+                    require(re.fullmatch(r'records/rpc-[a-f0-9]{64}-(intent|result)\.json', filename) and
+                            re.fullmatch('[a-f0-9]{64}', checksum), 'HISTORY_ARCHIVE_PATH')
+                    rpc_files[filename] = checksum
+            captured_rpc = {}
             for filename, item in record['files'].items():
-                require(archive_name(filename).startswith(name + '/'),
+                require(archive_name(filename).startswith(name + '/') or filename in rpc_files,
                         'HISTORY_ARCHIVE_PATH')
                 content = base64.b64decode(item['data'], validate=True)
                 require(digest(content) == item['sha256'], 'HISTORY_ARCHIVE_FILE_INTEGRITY')
+                if filename in rpc_files:
+                    require(item['sha256'] == rpc_files[filename], 'HISTORY_RPC_BINDING')
+                    captured_rpc[filename] = content
+            require(set(captured_rpc) == set(rpc_files), 'HISTORY_RPC_BINDING')
+            for filename in captured_rpc:
+                stem = filename.rsplit('-', 1)[0]
+                require(stem + '-intent.json' in captured_rpc and stem + '-result.json' in captured_rpc,
+                        'HISTORY_RPC_PAIR_REQUIRED')
+                if not filename.endswith('-intent.json'):
+                    continue
+                intent = json.loads(captured_rpc[filename])
+                terminal = json.loads(captured_rpc[stem + '-result.json'])
+                request_pin = digest(canonical(intent['request']))
+                require(stem == 'records/rpc-' + request_pin and intent['request_sha256'] == request_pin and
+                        intent['effect_id'] == self.effect_id and
+                        intent['request']['operation_id'] == Path(name).name and
+                        terminal['intent_sha256'] == digest(captured_rpc[filename]), 'HISTORY_RPC_BINDING')
         return value
 
     def settlement(self, value):

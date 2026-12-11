@@ -1,5 +1,28 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Settled RPC archival and safe pre-CLOSE refusal (11December05:16UTC)
+
+Old History rejects a genuinely shaped COMMITTED cycle at HISTORY_ARCHIVE_PATH because
+its signer RPC pairs are stored alongside, not beneath, that cycle. A root-owned replay
+of the old implementation reproduces refusal without deleting sources. The archive now
+accepts only exact settlement-listed SHA256-bound pairs, with matching request hash,
+operation, effect and result/intent binding. Unrelated paths, missing pairs, mismatched
+operations/effects and bytes refuse before commit or cleanup. Signer dispatch checks the
+durable retired-cycle checkpoint before any business effect, including restored old files.
+31 history checks pass, including10081accelerated cycles;14 focused binding/SIGKILL cases
+pass1.56seconds and3dispatch/expired-history checks pass0.95seconds. The latter initially
+refuse group-writable test sources; correcting extraction permissions resolves that fixture
+error without changing runtime checks. Other recurring load/start streams remain a gate.
+
+Physical ak / `isolated-physical-closure-0db18aa9ec306f0a`, sourceada2a377, preserves a
+pre-CLOSE refusal PENDING_CHAT_INPUT_TOO_OLD_BEFORE_CLOSE. Actual complete preflight takes
+63.17seconds (ai33.80,aj47.21); all three runs are distinct, not retries of an uncertain
+operation. The unchanged120second validity and45second remaining-headroom gate stop this
+run safely. No production modification; original aj readiness cause is still not asserted.
+Private evidence: closure-kernel-ak and normal-input-checks/rpc-history-* under
+physical-successor-20261210. Continue by bounding independent read-only preflight latency,
+not by reducing checks or changing expiry.
+
 ## Production renewal and inactive readiness refusal (11December04:58UTC)
 
 Actual scheduled operation `scheduled-1796964293-e9dc30252310e154` runs04:44:52–04:46:13UTC.

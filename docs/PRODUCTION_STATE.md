@@ -9,6 +9,9 @@ Observed **11December2026 04:48:21UTC** (strict material verification), **04:50:
 - Last executed physical candidate: `6229fd54f7bbd208f6f04172593625f0849f8af6`, pushed and
   remote-verified. Its aj operation reaches verified inactive apply, then runtime readiness
   refuses before activation. Subsequent bounded refusal diagnostics are source-only.
+  Fresh physical ak at `ada2a377e773a6aad1d52c9e45945665ac781db1` refuses before CLOSE
+  when its pending chat input lacks45seconds headroom; original state is retained.
+  The committed-cycle/RPC archival fix is subsequently source-only, not deployed.
 - Installed renewal source on RU/NL1/NL2 remains
   `e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc`.
   Complete installed application-version inventory remains a production gate.
@@ -91,8 +94,8 @@ unaccepted; numeric-IP TLS verification is never disabled.
 
 ## Blockers and one next step
 
-**NEXT: diagnose and correct aj's inactive runtime readiness refusal, then complete a fresh
-independent-host admission/API/natural-renewal composition.** No production CLOSE yet.
+**NEXT: qualify bounded independent preflight latency, then diagnose inactive readiness
+and complete fresh admission/API/natural-renewal composition.** No production CLOSE yet.
 
 Preserve ai's captured UNKNOWN, aj's verified inactive target/runtime intent and the original
 isolated1832 UNKNOWN. Do not replay activation/admission or rewrite historical receipts.

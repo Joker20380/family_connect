@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+11December05:16UTC — committed-cycle archival refusal is reproduced: bound signer RPC
+receipts live outside the cycle directory. Archive only exact hash-bound request/result
+pairs for that same operation/admission; retained checkpoints now reject retired signer
+requests before dispatch.31 history checks include the10081-cycle accelerated test;
+14 focused checks cover committed/NOOP SIGKILL boundaries and hostile bindings, and3
+dispatch/expired-history checks pass after correcting test source permissions. Not native
+seven-day acceptance. Physical ak safely refuses before CLOSE: its120-second chat input
+loses the required45-second headroom during63.17-second preflight. No TTL/gate relaxation,
+production change or replay. NEXT: bound preflight latency, then diagnose inactive readiness
+in a fresh composition. Current production evidence remains04:48/04:50UTC below.
+
 11December04:58UTC — real production scheduled renewal4293-e9dc30252310e154 is verified
 COMMITTED/CLEANED on all three hosts, no owners, floor27553, leaf/CRL expiry08:45:33UTC.
 Natural timer provenance is independently confirmed.24 bounded traffic samples finish:
