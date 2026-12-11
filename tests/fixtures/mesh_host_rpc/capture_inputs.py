@@ -29,7 +29,8 @@ def seed():
         assert hashlib.sha256(normal.read_bytes()).hexdigest() == '8dc28681029ec74b574c91fbc5cec31b13d82aa9817391ded108cdf5844663fe'
         sys.path.insert(0, str(normal))
     from control.friends.access import Access
-    from control.friends.chat import ChatAccess
+    from control.friends.chat import ChatAccess, message
+    import RNS
     from control.friends.referrals import Referrals
     from control.friends.restricted import migrate
     from control.friends.gateway_routing import RoutingTransaction
@@ -72,6 +73,15 @@ def seed():
     code = access.invite()
     challenge = access.challenge(device.public_identity, device.wireguard_public_key, 'activate', code)
     access.complete(device.prove_transport_key(challenge['challenge']), 'activate')
+    chat_identity = RNS.Identity()
+    chat_public = chat_identity.get_public_key().hex()
+    chat = ChatAccess(access)
+    challenge = chat.challenge(device.public_identity, device.wireguard_public_key, chat_public)
+    chat.register(device.prove_transport_key(challenge['challenge']), chat_public,
+                  chat_identity.sign(message(chat_public, device.reference, challenge['challenge'])).hex())
+    chat_private = identity_root/'chat.identity'
+    chat_private.write_bytes(chat_identity.get_private_key())
+    chat_private.chmod(0o600)
     report = json.dumps(dict(schema=1, report_id='d'*32, platform='linux', version_code=1,
                             sampled_at_ms=int(time.time())*1000, consent=True, metrics={}))
     purpose = 'diagnostics:'+whole.digest(report.encode())
@@ -103,6 +113,20 @@ def seed():
     save(ROOT/'state-seeded.json', dict(result='ACTUAL_REGISTRY_ACTIVATION_SEEDED', tables=tables,
         device=device.reference, client_public=device.public_identity, client_wireguard=device.wireguard_public_key,
         issuer_key_sha256=whole.digest((RESTRICTED/'issuer.key').read_bytes()), issuance='NOT_RUN'))
+
+
+def chat_snapshot():
+    from control.friends.access import Access
+    from control.friends.chat import ChatAccess
+    from scripts.mesh_http_retirement import save
+    assert (ROOT/'state-seeded.json').is_file(), 'SOURCE_REGISTRY_NOT_SEEDED'
+    destination = ROOT/'source-chat-snapshot.json'
+    assert not destination.exists(), 'SOURCE_CHAT_PUBLICATION_ALREADY_PREPARED_NO_REPLAY'
+    registry = ChatAccess(Access(ACCESS/'access.db'))
+    snapshot = registry.snapshot()
+    assert len(snapshot['public_keys']) == 1, 'SOURCE_CHAT_EXISTING_IDENTITY_REQUIRED'
+    save(destination, snapshot)
+    return snapshot
 
 
 def metadata(path):

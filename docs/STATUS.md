@@ -1,5 +1,19 @@
 # Текущее состояние / Current state
 
+11December07:18UTC — physical aq ated6bd763 passes fresh live fences, exclusive admission
+permit, receiver activation, API/signer startup and native PAID_PUBLISHED, then initial chat
+refuses. Retained request sequence1 equals the mailbox's already-applied sequence1: the
+fixture had generated its original chat snapshot outside the canonical RU registry, whose
+captured counter remained0. Fix the fixture to register its existing identity normally and
+create the pending snapshot through the source ChatAccess before capture; retain native
+100-second expiry and strict anti-replay.6 focused checks pass, including the accepted API
+archive and copied-state successor sequence2/member preservation. aq activation remains
+UNKNOWN, never replayed. Three-CPU accounting shows only6153us throttling, not proof that
+all timing risk is solved. NEXT: a fresh complete physical operation with this correction.
+Production unchanged; bounded credential and sequential traffic observers run07:10 onward.
+ed6 native CI48732256173 fails on clean-stop status78/LIVE_COMMAND_MISMATCH; investigate,
+do not rerun unchanged or claim final CI. Full production/autonomy gates remain closed.
+
 11December06:57UTC — physical ap atd2e94454 again reaches inactive readiness, then fresh
 fences refuse ENGINE_LIVE_UNIT_CHANGED near the unchanged paid-lease expiry06:53:53UTC.
 No claim, permit or runtime activation is accepted. Proof batching reduces measured delivery

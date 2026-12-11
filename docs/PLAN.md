@@ -21,6 +21,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December07:18UTC — NEXT: full fresh physical composition using the actual RU registry's
+pending chat publication, then natural scheduled renewal and normal-runtime reboot recovery.
+aq reaches live-fence acceptance and real successor paid writes; preserve its activation
+UNKNOWN and all original evidence, never repeat admission. Its chat failure is a reproduced
+fixture sequence discontinuity, corrected without changing receiver replay protection or TTL.
+6 focused regressions pass. In parallel diagnose ed6 native CI clean-stop status78 and keep
+the existing bounded production credential/traffic observers; no production CLOSE yet.
+
 11December06:57UTC — NEXT: fresh physical composition with one bounded CPU per independent
 guest and retained cgroup accounting, after verified storage retention. ap's fence refusal
 is retained unchanged; batching improves timings but does not qualify admission. Require

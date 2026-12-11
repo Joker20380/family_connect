@@ -267,7 +267,7 @@ def proof_plan(common, components, entry):
     return producer, sealed
 
 
-def chat_plan(common):
+def chat_plan(common, snapshot):
     assert ROLE == 'NL1'
     held = sessions('chat')
     entry = retirement.stage_entry(ROOT, 'chat', None, common['operation'])
@@ -284,7 +284,8 @@ def chat_plan(common):
     binding = document(ROOT/'mailbox-plan.json', value)
     item = dict(kind='mailbox', root=str(ROOT/'mailbox'), plan_path=binding['path'], plan_sha256=binding['sha256'])
     settings = json.loads((capture_mailbox.ROOT/'settings.json').read_bytes())
-    snapshot = dict(sequence=1, expires_at=int(time.time())+120, public_keys=settings['allowed_public'])
+    from messenger.membership import validate
+    validate(snapshot)
     document(ROOT/'chat-snapshot.json', snapshot)
     expected = dict(zip(('members.json', 'settings.json', 'bootstrap.json'),
         (snapshot, settings, json.loads((capture_mailbox.ROOT/'bootstrap.json').read_bytes()))))
@@ -306,7 +307,7 @@ def chat_plan(common):
     return producer, proof, item
 
 
-def plan(common, reader, peers):
+def plan(common, reader, peers, chat_snapshot=None):
     guard()
     held = sessions()
     entry = retirement.stage_entry(ROOT, ROLE, None, common['operation'])
@@ -338,7 +339,7 @@ def plan(common, reader, peers):
     sequence.append(dict(kind='proof', action='attest', **producer))
     live, proofs = {ROLE: producer}, {ROLE: proof_binding}
     if (ROOT/'mailbox-runtime.json').exists():
-        chat, chat_proof, mailbox = chat_plan(common)
+        chat, chat_proof, mailbox = chat_plan(common, chat_snapshot)
         live['chat'], proofs['chat'] = chat, chat_proof
         sequence.insert(1, dict(kind='proof', action='prepare', **chat))
         index = next(index for index, item in enumerate(sequence) if item['action'] == 'retire')
@@ -699,7 +700,12 @@ def handle(request):
     if action == 'setup': return setup(request['controller'])
     if action == 'prepare-reader': return prepare_reader()
     if action == 'hold': return hold(request['hosts'])
-    if action == 'plan': return plan(request['common'], request['reader'], request['peers'])
+    if action == 'plan': return plan(request['common'], request['reader'], request['peers'], request.get('chat_snapshot'))
+    if action == 'chat-snapshot':
+        guard()
+        assert ROLE == 'RU'
+        from capture_inputs import chat_snapshot
+        return chat_snapshot()
     if action == 'connect': return connect(request['hosts'])
     if action == 'execute': return execute(request['phase'])
     if action == 'payload':

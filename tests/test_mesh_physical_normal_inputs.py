@@ -291,6 +291,7 @@ sys.path.insert(0,str(source));sys.path.insert(0,str(archive))
 sys.path.insert(0,str(source/'tests/fixtures/mesh_host_rpc'))
 import capture_inputs as helper
 from control.friends.access import Access
+from control.friends.chat import ChatAccess
 from cryptography import x509
 from cryptography.hazmat.primitives import serialization
 root.mkdir(mode=0o700)
@@ -324,7 +325,22 @@ for role in ('NL1','NL2'):
     assert key.public_key().public_bytes_raw()!=issuer.public_key().public_bytes_raw()
 with Access(access/'access.db').db() as database:
     assert database.execute('SELECT COUNT(*) FROM devices WHERE revoked=0').fetchone()[0]==1
+    assert database.execute('SELECT COUNT(*) FROM chat_bindings').fetchone()[0]==1
     assert database.execute("SELECT phase FROM restricted_owner_handoff_operations WHERE operation='fixture-retained-handoff'").fetchone()[0]=='CLEANED'
+snapshot=helper.chat_snapshot()
+assert snapshot['sequence']==1 and len(snapshot['public_keys'])==1
+with Access(access/'access.db').db() as database:
+    assert database.execute('SELECT value FROM chat_sequence WHERE id=1').fetchone()[0]==snapshot['sequence']
+import sqlite3
+copied=root/'captured-access.db'
+with sqlite3.connect('file:'+str(access/'access.db')+'?mode=ro',uri=True) as database,sqlite3.connect(copied) as destination:
+    database.backup(destination)
+successor=ChatAccess(Access(copied)).snapshot()
+assert successor['sequence']==snapshot['sequence']+1
+assert successor['public_keys']==snapshot['public_keys']
+try:helper.chat_snapshot()
+except AssertionError as error:assert str(error)=='SOURCE_CHAT_PUBLICATION_ALREADY_PREPARED_NO_REPLAY'
+else:raise AssertionError('source snapshot must not be replayed')
 print(json.dumps(dict(result='ACTUAL_NORMAL_CRYPTO_AND_RETAINED_IDENTITY_PASS',gateways=2,identity_count=1)))
 '''
     result = subprocess.run([sys.executable, '-I', '-B', '-c', code, str(source), str(archive), str(tmp_path/'seed')],

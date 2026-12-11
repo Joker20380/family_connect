@@ -7,7 +7,16 @@ This is not a production authority-transfer acceptance.
 ## Source, installation and clients
 
 - Working branch: `feature/device-technical-metadata-20261115`.
-- Latest physical run: ap / `isolated-physical-closure-cdceea0bb9d7ee6c` at
+- Latest physical run: aq / `isolated-physical-closure-23a820bd15e0a904` at
+  `ed6bd76300bfb805afd524406e993fea7a0fd6a5`, pushed/remote verified, stopped07:09UTC.
+  Inactive apply, fresh live fences, admission permit, receivers, API/signer and paid publication
+  pass; initial chat rejects sequence1 already applied by the old receiver. The fixture's
+  source DB had never advanced that fabricated snapshot's sequence. The accompanying fix
+  uses native source ChatAccess and an enrolled existing chat identity, not a rewritten
+  target counter.6 focused checks pass with the accepted API archive. Keep aq UNKNOWN;
+  no replay, final physical acceptance or production change. New executable CI is required;
+  ed6 native run48732256173 fails clean-stop status78/LIVE_COMMAND_MISMATCH (under diagnosis).
+- Historical physical run: ap / `isolated-physical-closure-cdceea0bb9d7ee6c` at
   `d2e94454c70996ce1989fb1f7c3f1ce2f2506b3f`, pushed and remote verified. Inactive readiness
   passes; live engine/fence validation refuses near the unchanged120-second lease expiry.
   No accepted production/isolated authority activation follows. A fresh resource-qualified
@@ -85,8 +94,8 @@ manual renewal, working-service restart or production CLOSE was performed in thi
   Directories expire08:46:01/04UTC; authority expires16January2027 22:36:48UTC.
 - The first readback refused RENEWAL_WRITER_ACTIVE; the same observer retried read-only
   and independently verified settled state. No business operation was repeated.
-- The04:20 observer is finished. One next exclusive read-only observer is armed
-  **07:10–08:05UTC**,120-second cadence, PID1059628 checked06:43UTC;
+- The04:20 observer is finished. One exclusive read-only observer is running
+  **07:10–08:05UTC**,120-second cadence, PID1059628 checked07:10UTC;
   `mesh-migration-20261210/renewal-watch-0710.log`. Its deadline leaves40minutes headroom.
   Stop/rebind it if authority changes before that window. This observer is not autonomy.
 
@@ -96,8 +105,14 @@ manual renewal, working-service restart or production CLOSE was performed in thi
   active/running/success on both NL. Restart counters unchanged (NL2load11 historical;
   all others0). Free space35,003,310,080 /37,364,490,240bytes, inodes3,038,020 /3,061,648.
   This is service-state evidence, not a new successful client connection.
-- The04:25 bounded observer terminates after24sequential samples:16PASS/8FAIL. No duplicate
-  traffic observer is running. All failed samples remain retained alongside subsequent PASS.
+- The04:25 bounded observer terminates after24sequential samples:16PASS/8FAIL.
+  One new bounded traffic observer PID1326795 is live from07:10 to07:50UTC, at most24
+  sequential alternating NL samples under the shared identity lock, unchanged probe hash
+  e6f1ec0daeadb07ac57e522baa53815d9035af8d55404d628d92bd6cd3c07653.
+  Evidence: `mesh-migration-20261210/traffic-watch-0710.log` and private per-attempt results.
+  This does not measure existing-connection continuity or bound simultaneous unavailability.
+  All failed samples remain retained alongside subsequent PASS; do not infer acceptance
+  merely from observer liveness or successful process exit.
 - Post-renewal complete matrices: NL2 **04:47:31UTC**, NL1 **04:48:40UTC**;
   repeat NL2 **04:49:45UTC**, NL1 **04:50:51UTC**. Family authentication,4HTTPS,3DNS,
   expected egress pass using unchanged binaries/identity. Normal control still falls back
@@ -128,8 +143,8 @@ unaccepted; numeric-IP TLS verification is never disabled.
 
 ## Blockers and one next step
 
-**NEXT: fresh full physical composition with the corrected executable-pin check, including
-admission/API/natural renewal.** No production CLOSE yet.
+**NEXT: fresh full physical composition with canonical source chat sequence/identity,
+including complete admission/API/natural renewal.** No production CLOSE yet.
 
 Preserve ai's captured UNKNOWN, al/aj's verified inactive target/runtime intents and the original
 isolated1832 UNKNOWN. Do not replay activation/admission or rewrite historical receipts.

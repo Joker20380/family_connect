@@ -1,5 +1,38 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Real activation reached; canonical chat sequence correction (11December07:18UTC)
+
+aq / `isolated-physical-closure-23a820bd15e0a904` ated6bd763 reaches fresh live fences,
+exclusive permit, receiver activation, API/signer and native initial PAID_PUBLISHED.
+It then fails chat publication: the retained native SSH request has sequence1 while
+the mailbox already stores sequence1 from the held legacy operation. The captured source
+chat counter was0 because the fixture fabricated that first snapshot independently of RU.
+This is not a reason to reset mailbox state or weaken its strict increasing sequence.
+
+The fixture now enrolls a chat key with the existing activated device using the native
+challenge/signature path and creates its pending publication through RU's ChatAccess.
+The resulting sequence is captured with the same registry. The original source snapshot
+cannot be prepared twice. Native100-second TTL, pending-input freshness checks and all
+receiver checks remain unchanged.6 focused checks pass0.68s, including accepted API archive
+seeding, source sequence1, copied-state successor sequence2 and unchanged membership.
+The first local test exposed an unnecessary import through the HTTP archive; the second
+exposed use of a write transaction for a test-only SQLite backup. Both corrected without
+increasing timeouts or weakening assertions. All three source capsules/logs remain private.
+
+Original aq activation/claim/permit and publications remain UNKNOWN; do not replay them.
+Full disk retention is in progress with SHA-verified content-addressed reconstruction.
+Private evidence: `physical-successor-20261210/aq-forensics-0715`, `closure-kernel-aq`,
+`normal-input-checks/chat-sequence-0719.log`. The3CPU cgroup shows6153us total throttling;
+this run passes the old lease boundary but does not establish all resource/timing gates.
+
+Production has no changes. Existing credential observer1059628 and new bounded sequential
+traffic observer1326795 are live at07:10UTC; the latter ends07:50, at most24samples, exact
+accepted probe hash and shared identity lock. Neither observer proves autonomous renewal
+or existing-connection continuity. ed6 native CI48732256173 fails377PASS/1FAIL on clean-stop
+status78 with LIVE_COMMAND_MISMATCH; investigate separately, no unchanged rerun.
+NEXT is a fresh complete physical operation, not aq replay; normal reboot, native soak,
+final CI, client compatibility and production/autonomy gates remain mandatory.
+
 ## Independent-host CPU allocation and retained ap refusal (11December06:57UTC)
 
 ap / `isolated-physical-closure-cdceea0bb9d7ee6c` atd2e94454 completes real closure,

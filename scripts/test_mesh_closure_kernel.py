@@ -72,7 +72,9 @@ def inside(root):
                 result['gateway_staging'][role] = staged
         plans = {}
         for role in ('NL2', 'NL1', 'RU'):
-            plans[role] = guests[role].request('plan', common=common, reader=reader, peers=plans, _timeout=90)
+            chat_snapshot = guests['RU'].request('chat-snapshot') if role == 'NL1' else None
+            plans[role] = guests[role].request('plan', common=common, reader=reader, peers=plans,
+                                               chat_snapshot=chat_snapshot, _timeout=90)
         recipient = controller.request('prepare-capture')
         capture_policy = guests['RU'].request('prepare-source-capture', hosts=plans, recipient=recipient, _timeout=90)
         assert capture_policy['result'] == 'PHYSICAL_CAPTURE_RPC_PREPARED'
