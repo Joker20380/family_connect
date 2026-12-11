@@ -13,8 +13,12 @@ This is not a production authority-transfer acceptance.
   activation because a7,477,160-byte interpreter is checked against the2MiB document limit.
   The reproduced executable-pin correction is source-only;119tests pass/2native skips.
   Earlier ak's pre-CLOSE refusal and aj's inactive intent remain retained, never replayed.
-  Fresh am at `55df1e60d3e501c7083dd7963b5e3a7c22804177` is running, not accepted.
-  A subsequent source-only change puts periodic startup provenance inside cycle intents,
+  Fresh am at `55df1e60d3e501c7083dd7963b5e3a7c22804177` stops before activation;
+  all guests are stopped. Retained outbound evidence identifies RU successor-observe
+  refusal after successful RPC status. Its UNKNOWN_NO_REPLAY remains unchanged.
+  Copied UID/load/runtime-input checks pass, not physical readiness or admission.
+  `77d4d4075fc907632b7365bcbe0abc250423c20c` is pushed and remote-verified.
+  That source-only change puts periodic startup provenance inside cycle intents,
   retaining pre-dispatch identity verification and all historical/unknown evidence.
 - Installed renewal source on RU/NL1/NL2 remains
   `e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc`.

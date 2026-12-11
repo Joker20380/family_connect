@@ -141,6 +141,7 @@ class Peer:
         except BaseException as error:
             if isinstance(error, subprocess.CalledProcessError) and error.stderr:
                 rpc.atomic(root/'transport.stderr', error.stderr[:rpc.LIMIT])
+                error.add_note('HOST_RPC_REFUSED:' + rpc.refusal_reason(error))
             rpc.atomic(root/'unknown.json', rpc.canonical(dict(result='UNKNOWN_NO_REPLAY',
                        error_type=type(error).__name__, request_id=request['id'])))
             raise
@@ -189,5 +190,5 @@ if __name__ == '__main__':
     try:
         main()
     except Exception as error:
-        print('HOST_RPC_REFUSED:' + type(error).__name__, file=sys.stderr)
+        print('HOST_RPC_REFUSED:' + rpc.refusal_reason(error), file=sys.stderr)
         raise SystemExit(75)

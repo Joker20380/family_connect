@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December05:58UTC — NEXT: fresh physical composition after the nested-refusal diagnostic
+change (107 RPC/distributed checks pass). am's retained RPC records isolate a failed RU successor-observe after closure;
+status succeeds, the observation has no signed response, and its original UNKNOWN remains.
+Copied UID/load/runtime checks pass but do not qualify physical admission. Preserve this
+operation unchanged. No production CLOSE until the receiver, normal runtime, scheduled
+renewal, reboot recovery and history lifecycle gates pass together.
+
 11December05:40UTC — NEXT: complete the running physical am composition at55df1e60, then
 integrate the tested periodic-provenance lifecycle. New periodic starts are part of durable
 cycle intents; no historical UNKNOWN or listener proof is erased. All recurring load history,

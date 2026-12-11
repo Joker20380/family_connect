@@ -1121,7 +1121,8 @@ def failure_reason(error):
             if isinstance(errors, bytes):
                 errors = errors.decode('utf-8', errors='replace')
             final = errors[-8192:].splitlines()
-            match = re.fullmatch(r'(?:ValueError|RuntimeError|AssertionError): ([A-Z][A-Z0-9_]{1,95})',
+            match = re.fullmatch(r'(?:(?:ValueError|RuntimeError|AssertionError): |HOST_RPC_REFUSED:)'
+                                 r'([A-Z][A-Z0-9_]{1,95})',
                                  final[-1] if final else '')
             reason = match.group(1) if match else ''
     return reason if isinstance(reason, str) and re.fullmatch('[A-Z][A-Z0-9_]{1,95}', reason) else 'PRECONDITION_OR_RUNTIME_EXCEPTION'

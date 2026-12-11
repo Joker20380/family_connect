@@ -33,6 +33,19 @@ def require(condition, reason):
         raise ValueError(reason)
 
 
+def refusal_reason(error):
+    reason = str(error)
+    if isinstance(error, subprocess.CalledProcessError):
+        raw = error.stderr or b''
+        if isinstance(raw, bytes):
+            raw = raw.decode('utf-8', errors='replace')
+        lines = raw[-8192:].splitlines()
+        match = re.fullmatch(r'(?:(?:ValueError|RuntimeError|AssertionError): |HOST_RPC_REFUSED:)'
+                             r'([A-Z][A-Z0-9_]{1,95})', lines[-1] if lines else '')
+        reason = match.group(1) if match else ''
+    return reason if re.fullmatch(r'[A-Z][A-Z0-9_]{1,95}', reason) else 'HOST_RPC_COMPONENT_EXCEPTION'
+
+
 def canonical(value):
     return json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
 

@@ -18,6 +18,55 @@ from control import mesh_host_rpc as rpc
 pytestmark = pytest.mark.skipif(os.geteuid() != 0, reason='physical receiver root-owned local qualification')
 
 
+@pytest.mark.parametrize('error,expected', [
+    (ValueError('HOST_SUCCESSOR_OLD_GATE_CHANGED'), 'HOST_SUCCESSOR_OLD_GATE_CHANGED'),
+    (ValueError('private user content'), 'HOST_RPC_COMPONENT_EXCEPTION'),
+    (subprocess.CalledProcessError(1, ['private-path'], stderr=b'Traceback\nValueError: HOST_SUCCESSOR_SOURCE\n'),
+     'HOST_SUCCESSOR_SOURCE'),
+    (subprocess.CalledProcessError(75, ['private-path'], stderr=b'HOST_RPC_REFUSED:HOST_SUCCESSOR_SOURCE\n'),
+     'HOST_SUCCESSOR_SOURCE'),
+    (subprocess.CalledProcessError(1, ['private-path'], stderr=b'ValueError: PRIVATE_TOKEN=secret\n'),
+     'HOST_RPC_COMPONENT_EXCEPTION'),
+    (subprocess.CalledProcessError(1, ['private-path'], stderr=b'ValueError: GOOD_CODE\nsecret'),
+     'HOST_RPC_COMPONENT_EXCEPTION'),
+    (subprocess.CalledProcessError(1, ['private-path'], stderr=b'ValueError: '+b'A'*97),
+     'HOST_RPC_COMPONENT_EXCEPTION'),
+])
+def test_nested_refusal_reason_is_bounded_and_never_returns_private_output(error, expected):
+    assert rpc.refusal_reason(error) == expected
+
+
+def test_nested_rpc_refusal_survives_target_boundary_without_acceptance():
+    from scripts import mesh_normal_target as target
+    error = subprocess.CalledProcessError(75, ['private-path'],
+        stderr=b'Traceback\nCalledProcessError: private-path\nHOST_RPC_REFUSED:HOST_SUCCESSOR_SOURCE\n')
+    assert target.failure_reason(error) == 'HOST_SUCCESSOR_SOURCE'
+    assert error.returncode == 75
+
+
+def test_peer_preserves_unknown_and_original_error_with_safe_refusal_note(tmp_path, monkeypatch):
+    from scripts.mesh_host_rpc import Peer
+    peer = object.__new__(Peer)
+    peer.config = dict(ssh=dict(executable=dict(path='/usr/bin/ssh'), key=dict(path='/private/key'),
+        known_hosts=dict(path='/private/hosts'), port=22, host='192.0.2.1'))
+    failure = subprocess.CalledProcessError(75, ['private-path'],
+        stderr=b'HOST_RPC_REFUSED:HOST_SUCCESSOR_SOURCE\n')
+
+    def refuse(*arguments):
+        raise failure
+
+    monkeypatch.setattr(rpc.Host, 'invoke', refuse)
+    directory = tmp_path/'refused'
+    with pytest.raises(subprocess.CalledProcessError) as observed:
+        peer._exchange(dict(body=dict(id='a'*64)), directory)
+    assert observed.value is failure
+    assert failure.__notes__ == ['HOST_RPC_REFUSED:HOST_SUCCESSOR_SOURCE']
+    assert (directory/'transport.stderr').read_bytes() == failure.stderr
+    assert json.loads((directory/'unknown.json').read_bytes()) == dict(result='UNKNOWN_NO_REPLAY',
+        error_type='CalledProcessError', request_id='a'*64)
+    assert not (directory/'response.json').exists()
+
+
 @pytest.mark.parametrize('role', ['RU', 'NL1', 'NL2', 'chat', 'cohort', 'http'])
 def test_closure_proof_names_are_valid_restricted_observations(host, role):
     from scripts import mesh_closure_host as closure_host

@@ -1,5 +1,29 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Nested physical refusal diagnosis (11December05:58UTC)
+
+am / `isolated-physical-closure-34fb11c43e5c402a`, source55df1e60, reaches actual closure,
+capture/delivery and inactive apply, then readiness refuses before activation. Its original
+records and stopped disks remain authoritative; no replay or retrospective acceptance.
+The NL1 outbound journal proves successful RU status at05:40:00UTC followed by a failed
+successor-observe request with retained transport.stderr and UNKNOWN_NO_REPLAY. The host
+reported only CalledProcessError, obscuring the inner check. No signed observation arrived.
+No NL2 RPC follows this refusal. On a network-disabled copy, actual UID readability,
+load input execution and normal runtime import/key checks pass; these are diagnostics, not
+physical-host admission. Initial diagnostic copy omissions are retained separately and
+not attributed to the original failure.
+
+Preserve bounded uppercase codes through the nested RPC and target failure boundaries.
+Never expose arbitrary stderr/user data, convert a refusal into success, infer effect
+absence, or change the original exception/journal UNKNOWN. This enables root-cause repair
+in a fresh composition; it is not itself a receiver acceptance or a production change.
+107 RPC/distributed regressions pass44.70seconds, including preservation of the original
+exception, unknown request and private stderr, and rejection of non-code diagnostic text.
+The first local invocation lacked the fixture machine-id and is retained as setup failure;
+the corrected isolated environment supplies its own synthetic identity, never production's.
+Private evidence: `physical-successor-20261210/closure-kernel-am`,
+`normal-input-checks/am-runtime-diagnostic-0555.private.log` and the bounded test logs.
+
 ## Periodic startup provenance lifecycle (11December05:40UTC)
 
 Previously every20/30/60second task left an independent *-start receipt outside the history

@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+11December05:58UTC — physical am at55df1e60 stops before activation after actual capture,
+delivery and inactive apply. Its retained outbound records locate the refusal in RU's
+successor-observe RPC after a successful status call; the failed read-only request stays
+UNKNOWN_NO_REPLAY. No activation/admission acceptance exists. Independent copied UID/load
+and runtime-input checks pass, not admission. Preserve only bounded uppercase refusal codes
+through nested RPC/CLI failures; keep the original exception, private transport evidence and
+UNKNOWN state.107 RPC/distributed regressions pass44.70s. NEXT: fresh physical composition with actionable refusal diagnostics, then
+repair the actual receiver failure; no production changes or repeated old operation.
+
 11December05:40UTC — periodic startup provenance now lives in each operation's durable
 intent instead of an unbounded sibling *-start file. Runtime identity is still verified
 before dispatch, and listener start proofs stay unchanged. Settled coordinator/publication
