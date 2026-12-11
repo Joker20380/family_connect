@@ -298,6 +298,14 @@ def component(step, action, plan, budget, *, admission=None):
                         if isinstance(refused, dict) and isinstance(refused.get('reason'), str) and re.fullmatch(
                                 '[A-Z][A-Z0-9_]{1,95}', refused['reason']):
                             reason = ':' + refused['reason']
+                    if not reason:
+                        size = os.fstat(errors.fileno()).st_size
+                        tail = os.pread(errors.fileno(), min(size, 8192), max(0, size - 8192))
+                        lines = tail.decode('utf-8', errors='replace').splitlines()
+                        match = re.fullmatch(r'(?:(?:ValueError|RuntimeError|AssertionError): |HOST_RPC_REFUSED:)'
+                                             r'([A-Z][A-Z0-9_]{1,95})', lines[-1] if lines else '')
+                        if match:
+                            reason = ':' + match.group(1)
                     raise ValueError('OPERATION_COMPONENT_REFUSED' + reason)
                 require(output.tell() <= COMPONENT_OUTPUT_LIMIT, 'OPERATION_COMPONENT_OUTPUT_LIMIT')
                 output.seek(0)

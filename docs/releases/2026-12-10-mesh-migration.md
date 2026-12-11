@@ -1,5 +1,20 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Read-only refusal propagation and production readback (11December06:47UTC)
+
+The component boundary now extracts only a final bounded uppercase refusal code from
+stderr when no valid JSON reason exists. This exposes nested live-fence refusals without
+printing paths/private payloads, converting UNKNOWN to failure, or writing status evidence.
+45transfer-operation tests pass8.53seconds, including a large stderr tail, nested RPC refusal,
+private/trailing text rejection and unchanged read-only filesystem state. The first new test
+had a malformed traceback prefix; corrected input uses Python's actual colon-space format.
+
+Exact06:45:26UTC production readback: MESH/AWG/TCP/paid-watch/server-load active/running/success
+on both NL, restart counters unchanged. Evidence `mesh-migration-20261210/status-0645-*.private.json`.
+No manual renewal, service restart or production deployment. Existing observer1059628 remains
+live for07:10–08:05UTC. Source proof batchingb9d2abde is pushed/remote verified; fresh complete
+physical composition remains the next acceptance gate. Service state is not new client traffic.
+
 ## Paid-lease headroom and physical proof RPC latency (11December06:43UTC)
 
 ao / `isolated-physical-closure-3ddcdd0e6393325d` at23e73db9 completes real old-writer

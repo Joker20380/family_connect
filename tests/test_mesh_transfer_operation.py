@@ -454,6 +454,25 @@ def test_readonly_component_refusal_reports_safe_code_without_writing_evidence(c
     assert set(Path(loaded['state_root']).rglob('*')) == before
 
 
+@pytest.mark.parametrize('stderr,code', [
+    (b'private traceback\nHOST_RPC_REFUSED:INDEPENDENT_EFFECT_READBACK_MISMATCH\n',
+     ':INDEPENDENT_EFFECT_READBACK_MISMATCH'),
+    (b'x' * 10000 + b'\nValueError: LIVE_FENCE_DIFFERS_FROM_CAPTURE_PROOF\n',
+     ':LIVE_FENCE_DIFFERS_FROM_CAPTURE_PROOF'),
+    (b'ValueError: private value /secret/path\n', ''),
+    (b'HOST_RPC_REFUSED:ALLOWED\nprivate trailing data', ''),
+], ids=('nested-rpc', 'bounded-traceback-tail', 'private-value', 'untrusted-trailer'))
+def test_readonly_component_stderr_code_is_bounded_and_never_mutates(composed, stderr, code):
+    plan, path, checksum = failure_actor(composed, diagnostic_exit=23, fail_action='status',
+        diagnostic_stdout=b'not JSON'.hex(), diagnostic_stderr=stderr.hex())
+    loaded = operation.load_plan(path, checksum)
+    before = set(Path(loaded['state_root']).rglob('*'))
+    with pytest.raises(ValueError) as error:
+        operation.component(loaded['steps']['closure'], 'status', loaded, operation.Budget(loaded['expires_at']))
+    assert str(error.value) == 'OPERATION_COMPONENT_REFUSED' + code
+    assert set(Path(loaded['state_root']).rglob('*')) == before
+
+
 def test_child_failure_preserves_raw_private_pinned_evidence_without_replay(composed):
     stdout, stderr = b'partial\x00\xffresult\n', b'Traceback\nMAILBOX_OPERATION_BINDING\n'
     plan, path, checksum = failure_actor(composed, diagnostic_exit=23,

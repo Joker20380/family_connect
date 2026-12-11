@@ -1,5 +1,12 @@
 # Текущее состояние / Current state
 
+11December06:47UTC — all five exact services remain active/running on NL1/NL2 at06:45:26UTC,
+with unchanged restart counters. The existing renewal observer remains live; no new traffic
+acceptance or production change is implied. Read-only component failures now report only a
+bounded safe final stderr code instead of losing nested live-fence refusals;45operation tests
+pass8.53s and verify no diagnostic/state write for status. NEXT remains fresh physical full
+composition with the host-batched proof reads atb9d2abde and this diagnostic correction.
+
 11December06:43UTC — physical ao at23e73db9 passes real capture/delivery/inactive apply
 and READY_INACTIVE, then correctly refuses fresh old fences before claim/permit/activation.
 Its120-second accepted paid lease expires06:33:06; retained native enforcement records

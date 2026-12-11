@@ -1,6 +1,6 @@
 # Production state — current verified facts
 
-Observed **11December2026 05:58:57UTC** (exact NL service/resource readback),
+Observed **11December2026 06:45:26UTC** (exact NL service/resource readback),
 **04:48:21UTC** (strict credentials), **04:50:12UTC** (typed timer provenance).
 This is not a production authority-transfer acceptance.
 
@@ -8,7 +8,8 @@ This is not a production authority-transfer acceptance.
 
 - Working branch: `feature/device-technical-metadata-20261115`.
 - Latest completed physical candidate: `23e73db96c249b28ee00b95178ba5ad9ae13cd38`,
-  remote verified. ao passes inactive readiness, then refuses live fences before claim,
+  remote verified. Source batching correction `b9d2abde203cd6603f1df0d9fc5ef03fe21d8fa9`
+  is also pushed/remote verified, not deployed. ao passes inactive readiness, then refuses live fences before claim,
   permit or activation: the original120-second paid lease expires and unchanged native
   enforcement records `lease-expired`, allowed=false. Preserve its admission UNKNOWN.
   Host-bounded parallel proof reads pass200regressions; full fresh qualification is pending.
@@ -80,15 +81,15 @@ manual renewal, working-service restart or production CLOSE was performed in thi
 - The first readback refused RENEWAL_WRITER_ACTIVE; the same observer retried read-only
   and independently verified settled state. No business operation was repeated.
 - The04:20 observer is finished. One next exclusive read-only observer is armed
-  **07:10–08:05UTC**,120-second cadence, PID1059628 checked04:55UTC;
+  **07:10–08:05UTC**,120-second cadence, PID1059628 checked06:43UTC;
   `mesh-migration-20261210/renewal-watch-0710.log`. Its deadline leaves40minutes headroom.
   Stop/rebind it if authority changes before that window. This observer is not autonomy.
 
 ## Traffic and renewal interruption
 
-- Exact05:58:57UTC service readback: MESH, AWG, TCP, paid-watch and server-load all
+- Exact06:45:26UTC service readback: MESH, AWG, TCP, paid-watch and server-load all
   active/running/success on both NL. Restart counters unchanged (NL2load11 historical;
-  all others0). Free space35,057,549,312 /37,375,410,176bytes, inodes3,038,020 /3,061,648.
+  all others0). Free space35,003,310,080 /37,364,490,240bytes, inodes3,038,020 /3,061,648.
   This is service-state evidence, not a new successful client connection.
 - The04:25 bounded observer terminates after24sequential samples:16PASS/8FAIL. No duplicate
   traffic observer is running. All failed samples remain retained alongside subsequent PASS.

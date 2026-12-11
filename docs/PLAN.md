@@ -21,6 +21,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December06:47UTC — NEXT unchanged: fresh full physical composition after checked evidence
+retention, using bounded proof batching and safe read-only refusal propagation.45operation
+regressions pass; actual06:45:26 NL service/resource readback is unchanged. The sole07:10
+observer stays armed. This is not a production transfer or autonomous-renewal acceptance.
+
 11December06:43UTC — NEXT: qualify host-bounded parallel proof reads in one fresh complete
 physical composition; preserve ao's original admission intent, with no replay. ao now passes
 readiness but native paid-watch expires the120-second lease before fresh-fence acceptance.
