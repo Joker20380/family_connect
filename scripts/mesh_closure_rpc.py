@@ -1,6 +1,7 @@
 """Read and deliver actual host-local closure proofs; never close, settle or activate."""
 import argparse
 import base64
+from concurrent.futures import ThreadPoolExecutor
 import math
 import os
 from pathlib import Path
@@ -128,6 +129,36 @@ def deliver(plan, role, binding, budget):
     require(read(destination) == raw, 'RPC_CLOSURE_DELIVERY_CONFLICT')
     budget.remaining()
     return rpc.digest(raw), current
+
+
+def batch(plan, bindings, budget, *, delivery=False):
+    require(type(bindings) is dict and bindings and set(bindings) <= set(ROLES), 'RPC_CLOSURE_BATCH_ROLES')
+    grouped = {}
+    destinations = set()
+    for role, binding in bindings.items():
+        require('rpc' in binding and 'producer' not in binding and 'namespace' not in binding,
+                'RPC_CLOSURE_NO_FOREIGN_RUNTIME')
+        if delivery:
+            destination = str(Path(binding['path']).resolve())
+            require(destination not in destinations, 'RPC_CLOSURE_BATCH_DESTINATION')
+            destinations.add(destination)
+        grouped.setdefault(ROLES[role], []).append((role, binding))
+    budget.remaining()
+
+    def observe_host(items):
+        values = {}
+        for role, binding in items:
+            budget.remaining()
+            values[role] = (deliver if delivery else fetch)(plan, role, binding, budget)
+        return values
+
+    result = {}
+    with ThreadPoolExecutor(max_workers=3) as executor:
+        futures = [executor.submit(observe_host, items) for items in grouped.values()]
+        for future in futures:
+            result.update(future.result())
+    budget.remaining()
+    return {role: result[role] for role in bindings}
 
 
 def main():

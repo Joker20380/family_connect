@@ -7,7 +7,13 @@ This is not a production authority-transfer acceptance.
 ## Source, installation and clients
 
 - Working branch: `feature/device-technical-metadata-20261115`.
-- Last completed physical candidate: `036fa2442f9f2a41fabd5713afe3b41d93d46712`, pushed and
+- Latest completed physical candidate: `23e73db96c249b28ee00b95178ba5ad9ae13cd38`,
+  remote verified. ao passes inactive readiness, then refuses live fences before claim,
+  permit or activation: the original120-second paid lease expires and unchanged native
+  enforcement records `lease-expired`, allowed=false. Preserve its admission UNKNOWN.
+  Host-bounded parallel proof reads pass200regressions; full fresh qualification is pending.
+  No production deployment or alteration of lease/deny semantics accompanies this fix.
+- Earlier physical candidate: `036fa2442f9f2a41fabd5713afe3b41d93d46712`, pushed and
   remote-verified. Its al operation reaches verified inactive apply after29.50seconds
   complete preflight and70.72seconds pending-input headroom. Readiness refuses before
   activation because a7,477,160-byte interpreter is checked against the2MiB document limit.

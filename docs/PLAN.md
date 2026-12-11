@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December06:43UTC — NEXT: qualify host-bounded parallel proof reads in one fresh complete
+physical composition; preserve ao's original admission intent, with no replay. ao now passes
+readiness but native paid-watch expires the120-second lease before fresh-fence acceptance.
+The new bounded batching retains every exact proof, clock, boot, revocation and host identity
+check;200closure/admission regressions pass. Measure actual cutover/lease headroom, do not
+extend old TTLs or convert component tests into admission. No production CLOSE yet.
+
 11December06:19UTC — NEXT: fresh complete physical composition with the predeclared exact
 retirement profile transition and load-history lifecycle.95 receiver/retirement/resource
 checks pass; an's earlier OLD_UNIT_PROFILE refusal remains unchanged. Missing/replaced

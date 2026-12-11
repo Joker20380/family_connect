@@ -611,16 +611,20 @@ def finalize(root, plan_sha256, *, plan_path=None):
         shared(plan, candidate)
         require(set(candidate['proofs']) == set(config['proofs']) == {'http', 'cohort', 'RU', 'NL1', 'NL2', 'chat'},
                 'FINAL_CAPTURE_PROOF_SET')
+        remote = {}
         for role, binding in candidate['proofs'].items():
             require(config['proofs'][role] == {'path': binding['path']} and binding['sha256'] is None,
                     'CAPTURE_ONLY_NULL_PROOF_HASH_SLOTS')
             reader = proof_reader(plan, config, role, binding)
             if 'rpc' in reader:
-                from scripts.mesh_closure_rpc import deliver
-                binding['sha256'], unused = deliver(dict(candidate, participants=plan['participants']),
-                                                    role, reader, budget)
+                remote[role] = reader
             else:
                 binding['sha256'] = digest(read(binding['path']))
+        if remote:
+            from scripts.mesh_closure_rpc import batch
+            delivered = batch(dict(candidate, participants=plan['participants']), remote, budget, delivery=True)
+            for role, (checksum, unused) in delivered.items():
+                candidate['proofs'][role]['sha256'] = checksum
         actual = whole.proofs_read(candidate, budget)
         output = Path(config['output'])
         cohort.secure_directory(output.parent)
@@ -860,16 +864,12 @@ def live_status(root, plan_sha256, *, plan_path=None):
         originals[role] = cohort.parsed(binding['path'])
         binding['sha256'] = digest(read(binding['path']))
     whole.proofs_read(candidate, budget)
-    proofs = {}
+    proofs, remote = {}, {}
     for role, binding in config['live'].items():
         if 'rpc' in binding:
-            from scripts.mesh_closure_rpc import fetch
             reader = proof_reader(plan, config, role, candidate['proofs'][role])
             require(reader.get('rpc') == binding['rpc'], 'LIVE_RPC_CAPTURE_BINDING')
-            raw, current = fetch(dict(candidate, participants=plan['participants']),
-                                 role, reader, budget)
-            require(json.loads(raw) == originals[role], 'LIVE_FENCE_DIFFERS_FROM_CAPTURE_PROOF')
-            proofs[role] = current
+            remote[role] = reader
             continue
         with entered(binding.get('namespace'), budget):
             if role == 'http':
@@ -884,6 +884,11 @@ def live_status(root, plan_sha256, *, plan_path=None):
                     'LIVE_FENCE_DIFFERS_FROM_CAPTURE_PROOF')
             proofs[role] = current
         budget.remaining()
+    if remote:
+        from scripts.mesh_closure_rpc import batch
+        for role, (raw, current) in batch(dict(candidate, participants=plan['participants']), remote, budget).items():
+            require(json.loads(raw) == originals[role], 'LIVE_FENCE_DIFFERS_FROM_CAPTURE_PROOF')
+            proofs[role] = current
     return cohort.binding(plan, plan_sha256, 'LIVE_FENCES_OBSERVED', proofs=proofs,
                           participants=plan['participants'], observed_at=time.time())
 

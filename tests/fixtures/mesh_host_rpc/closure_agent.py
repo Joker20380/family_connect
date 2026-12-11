@@ -492,22 +492,26 @@ def reader_proofs(hosts):
     assert not (native.ROOT/'authority.key').exists(), 'READER_MUST_NOT_HAVE_NL1_CONTROLLER_KEY'
     delivered = ROOT/'reader-delivered'
     delivered.mkdir(mode=0o700)
-    results = {}
+    results, bindings, denials = {}, {}, []
+    common = next(iter(hosts.values()))['plan']
     for role, value in hosts.items():
         binding = reader_peer(role, value)
         peer = json.loads(Path(binding['path']).read_bytes())
-        common = value['plan']
+        assert all(common[name] == value['plan'][name] for name in
+                   ('operation', 'manifest_sha256', 'expires_at', 'participants', 'retirement_sha256'))
         for selected, sealed in value['proofs'].items():
             if selected == 'http':
                 continue
-            remote_proof = dict(sealed, path=str(delivered/(selected+'.json')),
+            bindings[selected] = dict(sealed, path=str(delivered/(selected+'.json')),
                 rpc=dict(peer=binding, observation=host.proof_name(selected)))
-            checksum, current = domain.deliver(common, selected, remote_proof, closure.http.Budget(common['expires_at']))
-            assert current['result'] == 'CLOSED'
-            results[selected] = checksum
-        endpoint = Peer(peer)
+        denials.append((role, Peer(peer), value['sequence'][0]))
+    for selected, (checksum, current) in domain.batch(common, bindings,
+            closure.http.Budget(common['expires_at']), delivery=True).items():
+        assert current['result'] == 'CLOSED'
+        results[selected] = checksum
+    for role, endpoint, item in denials:
         try:
-            endpoint.call('closure-step', rpc.digest(rpc.canonical(value['sequence'][0])),
+            endpoint.call('closure-step', rpc.digest(rpc.canonical(item)),
                 common['participants'][role]['boot_id'])
         except subprocess.CalledProcessError:
             pass
@@ -551,8 +555,8 @@ def deliver_proofs():
     assert ROLE == 'NL1'
     common = read('controller-plan.json')
     results = {}
-    for role, binding in read('proof-bindings.json').items():
-        checksum, current = domain.deliver(common, role, binding, closure.http.Budget(common['expires_at']))
+    for role, (checksum, current) in domain.batch(common, read('proof-bindings.json'),
+            closure.http.Budget(common['expires_at']), delivery=True).items():
         if role == 'http':
             assert current['result'] == 'LOCAL_RETIRED' and current['pending_count'] == 1
             assert current['history'] == 'PRESERVED_NOT_SETTLED'

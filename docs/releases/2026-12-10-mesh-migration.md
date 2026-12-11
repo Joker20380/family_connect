@@ -1,5 +1,31 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Paid-lease headroom and physical proof RPC latency (11December06:43UTC)
+
+ao / `isolated-physical-closure-3ddcdd0e6393325d` at23e73db9 completes real old-writer
+closure, independent proof delivery, capture, target apply and READY_INACTIVE. The admission
+intent exists, but live fences refuse before a claim, permit or runtime activation exists.
+Read-only stopped-disk evidence locates the failed NL1 proof RPC and its unchanged
+`INDEPENDENT_EFFECT_READBACK_MISMATCH`. The accepted decision was observed06:31:06UTC,
+valid until06:33:06UTC; native transport state records revision1 `lease-expired`, allowed=false
+at06:33:11UTC. This is actual paid enforcement, not an unexplained flaky timeout.
+
+Keep the120-second lease and every engine-state comparison. Batch only independent
+physical-host proof reads with at most3workers and serial execution per host; finish local
+namespace work before workers start. Capture finalization, fresh admission fences, actual
+proof delivery and the independent RU observer use that contract. Aliased delivery paths,
+foreign namespaces, deadline expiry and any failed proof refuse the batch. All existing
+signature, machine/boot, freshness and exact capture bindings remain required.
+200closure/RPC/admission regressions pass20.84seconds, including a real threaded rendezvous
+and same-host serialization. Fresh full composition, cutover headroom, automatic normal
+runtime reboot and production autonomy are not accepted by these component results.
+
+Private evidence: `closure-kernel-ao`, `ao-forensics-0635`,
+`normal-input-checks/proof-batch-0643.log`. ao is stopped and never replayed. Full disks and
+UNKNOWN evidence are retained losslessly; only verified duplicate native inputs/base exports
+and checked original disk representations are retired. w/x full-byte CAS retention completes;
+ao retention is bounded and in progress. No working production service was changed.
+
 ## Exact old-unit profile transition (11December06:19UTC)
 
 an / `isolated-physical-closure-988a19dd4ab7bf8f`, frozen dd8fe77a, reaches actual closure,

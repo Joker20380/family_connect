@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+11December06:43UTC — physical ao at23e73db9 passes real capture/delivery/inactive apply
+and READY_INACTIVE, then correctly refuses fresh old fences before claim/permit/activation.
+Its120-second accepted paid lease expires06:33:06; retained native enforcement records
+lease-expired/allowed=false at06:33:11, followed by INDEPENDENT_EFFECT_READBACK_MISMATCH.
+No TTL, revocation or readback assertion is relaxed. Independent proof RPCs now run with
+at most3workers, serial per physical host, including finalizer/live fence reads and the
+separate observer.200closure/admission checks pass20.84s. Preserve ao UNKNOWN and its
+original lease/evidence. NEXT: fresh full physical composition and measured lease headroom;
+normal reboot/history/production gates remain mandatory. Production is unchanged.
+
 11December06:19UTC — fix the actual physical receiver profile transition exposed by an:
 predeclare the exact legacy-retirement drop-in and closed-marker binding before CLOSE.
 Only the unchanged base profile before closure, or that exact pinned installed drop-in,

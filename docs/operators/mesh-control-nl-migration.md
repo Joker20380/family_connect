@@ -598,6 +598,14 @@ without sharing NL1's controller key. Full canonical cohort/capture/admission re
 
 ## Distributed RPC history — source-qualified, not production admission
 
+Physical closure proof delivery/finalization and admission fence reads use a bounded
+three-host batch, serial per physical host. Local namespace-dependent checks finish before
+RPC workers start. This is latency reduction, not a freshness waiver: every proof and clock
+check remains required and one refusal aborts acceptance. Cutover must retain headroom for
+actual paid leases; if unchanged enforcement expires a lease during closure, preserve the
+refusal/UNKNOWN and use a separately qualified recovery path. Never extend the old lease,
+disable paid-watch, or reinterpret a changed engine readback as an unchanged fence.
+
 The outbound controller archives only exact signed completed request/response pairs. Active
 completed exchanges roll over at32 (batches16); partial/UNKNOWN exchanges remain live, with
 new work refused at256 unresolved records. Never remove these records to clear the limit.

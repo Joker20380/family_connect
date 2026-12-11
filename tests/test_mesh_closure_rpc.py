@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import time
+import threading
 from types import SimpleNamespace
 
 import pytest
@@ -18,6 +19,58 @@ from test_mesh_closure_proof import chat_producer, machine, mailbox, operation, 
 from test_mesh_whole_state import prepared
 
 pytestmark = pytest.mark.skipif(os.geteuid() != 0, reason='host-local domain closure proof fixture')
+
+
+def test_batch_reads_independent_hosts_concurrently_but_serializes_each_host(monkeypatch, tmp_path):
+    bindings = {role: dict(rpc={}, path=str(tmp_path / (role + '.json'))) for role in domain.ROLES}
+    rendezvous = threading.Barrier(3)
+    lock = threading.Lock()
+    active, calls = set(), []
+    first = set()
+
+    def fetch(plan, role, binding, budget):
+        participant = domain.ROLES[role]
+        with lock:
+            assert participant not in active
+            active.add(participant)
+            initial = participant not in first
+            first.add(participant)
+            calls.append(role)
+        if initial:
+            rendezvous.wait(timeout=5)
+        with lock:
+            active.remove(participant)
+        return role.encode(), dict(role=role)
+
+    monkeypatch.setattr(domain, 'fetch', fetch)
+    observed = domain.batch({}, bindings, domain.Budget(time.time() + 10))
+    assert list(observed) == list(bindings) and set(calls) == set(bindings)
+    assert first == {'RU', 'NL1', 'NL2'} and not active
+    for participant in first:
+        assert [role for role in calls if domain.ROLES[role] == participant] == [
+            role for role in bindings if domain.ROLES[role] == participant]
+    assert observed == {role: (role.encode(), dict(role=role)) for role in bindings}
+
+
+@pytest.mark.parametrize('bad', ['foreign', 'alias', 'expired', 'changed-proof'])
+def test_batch_preserves_scope_deadline_and_failure_refusals(monkeypatch, tmp_path, bad):
+    bindings = {role: dict(rpc={}, path=str(tmp_path / (role + '.json'))) for role in ('RU', 'NL1')}
+    if bad == 'foreign':
+        bindings['NL1']['namespace'] = '/proc/1/ns/mnt'
+    if bad == 'alias':
+        bindings['NL1']['path'] = bindings['RU']['path']
+    calls = []
+
+    def deliver(plan, role, binding, budget):
+        calls.append(role)
+        if role == 'NL1':
+            raise ValueError('INDEPENDENT_EFFECT_READBACK_MISMATCH')
+        return 'a' * 64, dict(result='CLOSED')
+
+    monkeypatch.setattr(domain, 'deliver', deliver)
+    with pytest.raises(ValueError):
+        domain.batch({}, bindings, domain.Budget(time.time() + (-1 if bad == 'expired' else 10)), delivery=True)
+    assert set(calls) == ({'RU', 'NL1'} if bad == 'changed-proof' else set())
 
 
 @pytest.fixture
