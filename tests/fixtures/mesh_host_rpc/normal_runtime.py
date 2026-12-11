@@ -1,4 +1,5 @@
 """Stage the accepted normal API and real publishers before physical closure."""
+import base64
 import json
 import os
 from pathlib import Path
@@ -12,12 +13,24 @@ ACCESS = Path('/opt/apps/family_connect/friends-access')
 sys.path.insert(0, str(SOURCE))
 from scripts import mesh_normal_target as target
 from scripts import mesh_successor_receiver as receiver
+from scripts import mesh_static_close as static
 from scripts.mesh_http_retirement import save
 
 
 def store(path, value):
     save(path, value)
     return receiver.pin(path)
+
+
+def paid_archive(root):
+    from authority_inputs import document
+    entry = document(INPUT, 'authority-sources')['files'][str(static.BASE/static.LEGACY_PAID)]
+    raw = base64.b64decode(entry['source'], validate=True)
+    assert 0 < len(raw) <= 32*1024*1024
+    assert target.digest(raw) == entry['sha256'] == static.SOURCES[static.LEGACY_PAID], 'NORMAL_PAID_ARCHIVE_PIN'
+    destination = root/'paid-reconcile.pyz'
+    target.write_bytes(destination, raw)
+    return receiver.pin(destination)
 
 
 def prepare():
@@ -64,7 +77,7 @@ def prepare():
         ssh=routes[role]) for name, role, slot in (('nl-amsterdam-1', 'NL1', 'NL'), ('nl-amsterdam-2', 'NL2', 'NL2'))}))
     publishers = dict(chat=dict(script=receiver.pin(ACCESS/'chat-sync.py'), imports=imports,
         bindings={'chat-node.json': chat_node, 'chat-sync-key': chat_route['identity'], 'chat-known-hosts': chat_route['known_hosts']}),
-        paid=dict(archive=receiver.pin(Path('/opt/apps/family_connect/private-paid-transport-v2/paid-reconcile.pyz')), commands=paid),
+        paid=dict(archive=paid_archive(root), commands=paid),
         directory=dict(routes=directory))
     registration = distributed['endpoints']['NL1']
     tls = root/'tls'

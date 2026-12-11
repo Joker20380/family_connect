@@ -95,6 +95,7 @@ def inside(root):
             assert result['normal_runtime_preflight']['result'] == 'ACTUAL_NORMAL_RUNTIME_STAGED_INACTIVE'
             result['canonical_preflight'] = controller.request('prepare-composition', _timeout=90)
             assert result['canonical_preflight']['result'] == 'CANONICAL_PHYSICAL_COMPOSITION_READY_NOT_CLOSED'
+            assert set(result['canonical_preflight']['pid1_preflight']) == {'namespace', 'load'}
         assert len(controller.request('execute', phase='witness', _timeout=90)['answers']) == 3+chat+cohort
         assert len(controller.request('execute', phase='fence', _timeout=180)['answers']) == 9+2*chat+3*cohort
         payload = controller.request('payload')

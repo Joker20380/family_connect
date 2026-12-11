@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+11December03:40UTC — fresh physical ae passes actual restricted maintenance RPC to both
+gateways and refuses unadmitted mutation. It stops before CLOSE on the legacy paid archive's
+expected user-writable metadata. Stage a verified root-owned copy from the pinned source
+capsule; never chmod or replace the old writer's artifact.19 input regressions pass0.68s.
+The physical composition now installs inactive units and reuses the actual PID1 namespace/
+load probe before CLOSE; stage-only process checks are insufficient. Full composition is
+still unaccepted. Production is unchanged. The separate sequential traffic observer is
+armed04:25–05:05UTC alongside the sole04:20 credential observer, not a future PASS.
+NEXT: run the corrected independent-host admission/API/scheduled-renewal composition.
+
 11December03:30UTC — physical composition source now joins canonical capture/delivery,
 exclusive admission, real normal runtime and bounded natural-renewal/cross-host HTTPS checks.
 It is a checkpoint, NOT full physical acceptance or a production installation. Fresh ad

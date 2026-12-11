@@ -52,6 +52,14 @@ admission, applied state, working API or autonomy. All remaining production gate
 
 ## Production diagnostics safety — incident override, 10 December
 
+Physical successor pre-CLOSE qualification must install its scoped inactive units and
+execute the actual PID1 namespace/load probes with their unchanged sandbox and provenance
+checks. A successful stage-only subprocess is insufficient. A legacy user-writable paid
+archive is not a trusted successor executable: stage a separate root-owned copy only from
+the pinned accepted code capsule and verify its hash. Do not chmod the old writer's artifact
+or replay the failed preflight operation. The independent-host integrated result is still
+required before any production CLOSE.
+
 Read [PRODUCTION_STATE](../PRODUCTION_STATE.md), [STATUS](../STATUS.md) and the current
 PLAN priority before treating any dated procedure below as current. A production incident
 stops development/qualification until recovery is verified; read-only does not mean cheap.

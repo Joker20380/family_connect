@@ -3,11 +3,22 @@
 Last strict production observation: **11 December 2026,02:03:21UTC**.
 Latest accepted real traffic: **02:11:38UTC NL1 /02:12:18UTC NL2**.
 Bounded NL service readback: **11December03:28:24UTC**, both hosts. TLS readback: **11December00:03:09UTC**.
-Development observation: **11December03:30UTC**.
+Development observation: **11December03:40UTC**.
 Historical evidence below retains its own timestamp; source changes are not deployments.
 
 ## Source, installation and applications
 
+- Remote-verified source `2d04b6018e3ef4adc6a09309b151f12c53c44f79`, not installed:
+  phase048706374775/Linux48706374751/Android48706374755/native48706374693 are running
+  at03:32UTC. Previous bc4 source Linux/native/Android pass; phase0 still runs at that read.
+  Fresh physical ae proves actual maintenance RPC and refusal of unadmitted mutations on
+  both NLs, then stops before CLOSE at the paid archive's legacy metadata. A verified separate
+  root-owned copy fixes staging without altering the old writer.19 checks pass; complete
+  physical admission/API/renewal remains unaccepted. Actual PID1 load/namespace qualification
+  is explicitly required before CLOSE, not inferred from staging. No production changes.
+  Existing credential observer04:20–05:20 remains; separate bounded sequential traffic
+  observer04:25–05:05 is armed, not acceptance. It cannot prove existing-connection continuity
+  or a simultaneous-unavailability upper bound. See the [preflight report](releases/2026-12-10-mesh-migration.md#physical-publisher-and-pid1-preflight-11december0340utc).
 - Latest verified remote `bc4f421e0b812d3bc8cc30f0c9f5f09f2e1fa6ea`; Android48703497816
   succeeds. At03:23UTC phase048703497778, Linux48703497748 and native48703497923 are
   still running. This physical-composition checkpoint requires its own CI and full runtime

@@ -1,4 +1,5 @@
 import json
+import base64
 import hashlib
 import importlib.util
 import os
@@ -8,6 +9,42 @@ import sys
 from types import SimpleNamespace
 
 import pytest
+
+
+@pytest.mark.parametrize('changed', [False, True])
+def test_normal_paid_publisher_stages_verified_root_owned_copy_without_changing_legacy(changed, tmp_path, monkeypatch):
+    if os.geteuid() != 0:
+        pytest.skip('root-owned isolated publisher inputs')
+    source = Path(__file__).parent/'fixtures/mesh_host_rpc/normal_runtime.py'
+    spec = importlib.util.spec_from_file_location('physical_normal_runtime', source)
+    helper = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(helper)
+    raw = b'isolated-accepted-paid-archive'
+    checksum = hashlib.sha256(raw).hexdigest()
+    legacy = tmp_path/'legacy.pyz'
+    legacy.write_bytes(raw)
+    legacy.chmod(0o664)
+    os.chown(legacy, 1000, 1000)
+    before = legacy.stat()
+    entry = dict(sha256=checksum, uid=1000, gid=1000, mode=0o664,
+        source=base64.b64encode(raw+b'changed' if changed else raw).decode())
+    monkeypatch.setitem(helper.static.SOURCES, helper.static.LEGACY_PAID, checksum)
+    monkeypatch.setitem(sys.modules, 'authority_inputs', SimpleNamespace(document=lambda path,name:
+        dict(files={str(helper.static.BASE/helper.static.LEGACY_PAID): entry})))
+    root = tmp_path/'target'
+    root.mkdir(mode=0o700)
+    if changed:
+        with pytest.raises(AssertionError, match='NORMAL_PAID_ARCHIVE_PIN'):
+            helper.paid_archive(root)
+        assert not list(root.iterdir())
+    else:
+        binding = helper.paid_archive(root)
+        copied = Path(binding['path'])
+        assert copied.read_bytes() == raw and binding['sha256'] == checksum
+        assert copied.stat().st_uid == 0 and copied.stat().st_mode & 0o777 == 0o600
+    after = legacy.stat()
+    assert all(getattr(before, field) == getattr(after, field) for field in
+        ('st_ino', 'st_uid', 'st_gid', 'st_mode', 'st_size', 'st_mtime_ns', 'st_ctime_ns'))
 
 
 @pytest.mark.parametrize('fault', [None, 'owner', 'result', 'manifest', 'member', 'traversal'])

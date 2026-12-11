@@ -35,6 +35,16 @@ def step(binding, source, interpreter, run, status, result):
                 run=run, status=status, success_result=result)
 
 
+def pid1_preflight(plan):
+    import mesh_transfer_faults as checks
+    checks.ROOT = ROOT
+    checks.EVIDENCE = ROOT/'normal-preflight'
+    checks.EVIDENCE.mkdir(mode=0o700)
+    store(ROOT/'runtime-staged.json', document(ROOT/'normal-runtime/staged.json'))
+    checks.install_units(plan)
+    return {role: delivery.pin(checks.EVIDENCE/(role+'-probe-observation.json')) for role in ('namespace', 'load')}
+
+
 def prepare():
     import closure_agent as agent
     agent.guard()
@@ -100,7 +110,7 @@ def prepare():
     operation.preflight_files(loaded, operation.Budget(common['expires_at']))
     admission.load_plan(Path(binding['path']), binding['sha256'])
     return dict(result='CANONICAL_PHYSICAL_COMPOSITION_READY_NOT_CLOSED', operation=binding,
-                activation='NOT_RUN', production_changes=False)
+                activation='NOT_RUN', production_changes=False, pid1_preflight=pid1_preflight(loaded))
 
 
 def delivered(path, checksum, readonly):

@@ -1,5 +1,36 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Physical publisher and PID1 preflight (11December03:40UTC)
+
+Fresh `isolated-physical-closure-8bd587700eae73fc` passes actual restricted maintenance
+RPC to both independent gateway hosts and rejects unadmitted mutation. No remote PID or
+shared filesystem is used. It stops before CLOSE at the legacy paid archive's uid1000,
+mode0664: those are its expected old-writer permissions, not suitable successor executable
+inputs. Stage the exact accepted archive bytes from the hash-pinned source capsule into a
+separate root-owned0600 file. Never change the legacy archive or relax input validation.
+19 input regressions pass0.68s, including unchanged predecessor metadata and tamper refusal.
+The intermediate bytes-to-JSON staging error is reproduced and corrected; its failed test
+log remains private. No business action is replayed.
+
+The physical composition also installs only its scoped new units, keeps them inactive,
+and reuses the existing native PID1 namespace/load probe and provenance checker before
+CLOSE. A successful stage-only subprocess is not proof of systemd sandbox executability.
+These integrated probes and complete admission/API/scheduled issuance are still pending
+on the corrected fresh operation, not declared PASS from component tests.
+
+Private evidence: `physical-successor-20261210/closure-kernel-ae/result.json`, `run.log`,
+`normal-input-checks/paid-staging-0336.log` (failed intermediate test) and
+`normal-input-checks/paid-staging-0340.log` (19passed). Previous bc4 Linux/native/Android CI
+succeeds at03:32; its phase0 is still running. All four 2d04 workflows are running at that
+observation. New source needs exact-candidate CI; no code is deployed to production.
+
+Keep the sole existing credential observer04:20–05:20UTC. A distinct traffic-only observer
+is live, bounded04:25–05:05UTC, at most24 alternating sequential probes with the existing
+test identity, per-container memory/task/time limits and no renewal dispatch, route edits
+or service restart. It serializes through the traffic lock and retains failures. Its
+observations cannot establish existing-connection continuity or a simultaneous-outage
+upper bound. No future traffic or renewal result is claimed.
+
 ## Physical composition checkpoint (11December03:30UTC)
 
 Source integration joins the existing six-domain closure, restricted source capture,

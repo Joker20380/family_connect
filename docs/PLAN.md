@@ -21,6 +21,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December03:40UTC — continue full physical composition, not production CLOSE. ae verifies
+real gateway maintenance RPC but rejects the user-writable legacy paid archive before CLOSE.
+The successor must stage its own hash-verified immutable copy; preserve the legacy artifact
+and failed operation.19 input checks pass. Install inactive target units and require actual
+PID1 namespace/load probes before closure, reusing the accepted native checker. Full
+admission/API/natural-renewal acceptance remains pending. Keep both bounded observers:
+one credential observer04:20–05:20 and one sequential traffic observer04:25–05:05UTC.
+
 11December03:30UTC — NEXT: qualify canonical admission, normal API and genuine scheduled
 renewal together on the independent-host fixture. The source now waits for a timer-bound
 COMMITTED transaction, verifies each host's CLEANED archive/no owner, and uses the existing
