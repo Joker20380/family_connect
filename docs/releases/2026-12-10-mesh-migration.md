@@ -1,5 +1,56 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Operational renewal check (11December0943UTC)
+
+Ten-minute operations-only check starts09:37:49UTC on clean6f91bdfb, same branch/worktree.
+**New NL2 failure confirmed:** PID1 records exit1 at09:34:13.258798UTC, then automatic
+start09:34:43.298885UTC (30.040087seconds). NRestarts1→2, PID2846617→2931092 and
+InvocationID0a8ccd45f0b64c7096d6d746fc045eba→9368f9fd01ee44b9b5af28f283ed71fc.
+No planned Stopping event precedes this failure; only "bootstrap broker stopped" is
+logged by the process. The underlying error is unknown; source diagnostics were not deployed.
+The new invocation remains active at09:41:14 and09:42:28. No later restart appears in the
+bounded PID1 journal. NL1 bootstrap PID/invocation/NRestarts0 remain unchanged.
+All five checked services on each NL are active/running/success; NL2 load's11 restarts
+are historical, not new. AWG/TCP/paid-watch do not restart in this observation.
+
+RU09:41:12/09:43:50 readbacks retain scheduled-1796974201-fcc97410d3f25e71 COMMITTED.
+RU/NL1/NL2 archive manifests/members independently verify CLEANED; owners absent before
+and after. Current materials pass real trust-anchor validation, matching CRL SHA/sequence
+27554 and NL floors27554. No new issuance occurred. Actual RU renewal service is timer-
+triggered;09:30:05–09:30:16UTC invocation6db5d710785f49c9b8940e9f2c1dfd8c explicitly
+returns NOOP/due=[]/files_changed0/remote_writes0/restarts0, not renewed certificates.
+Both credential-renewal and restricted-directory-sync timers are enabled/active/waiting;
+directory sync succeeds. Installed leaf/CRL threshold5400seconds and scheduled approval
+are freshly read. Leaf/CRL expiry11:30:44UTC implies due10:00:44UTC; timer period15min,
+accuracy10s, next observed poll09:45:05UTC. A due-eligible issuance is expected later
+(approximately10:15 on this cadence), not promised at the due threshold. Directory expiry:
+NL1 11:31:15.262757854UTC, NL2 13:34:43.381283635UTC; both validate currently.
+Strict unchanged verifier returns exact CURRENT_VERIFY_REFUSED:NL2:BOOTSTRAP_NOT_STABLY_ACTIVE.
+These independent archive/material/traffic properties do not override that refusal.
+
+One fresh existing-identity probe per NL, sequential under the existing identity-window
+lock, passes: NL1 09:39:39UTC / NL2 09:40:21UTC, Family authentication,4HTTPS,3DNS and
+expected egress. Existing pinned probes/importer are reused; cached-bootstrap fallback
+remains. Both disposable probe containers exit0 and are gone. No continuous-client or
+normal-NL-control-API acceptance is inferred from these point-in-time results.
+
+There is no new renewal interruption to measure. Fresh PID1 reads of the retained07:30
+renewal show NL1 Stopped07:30:42.073555→Started07:31:15.124517 (33.050962s), NL2
+Stopped07:30:44.603450→first Started07:31:17.234594 (32.631144s); process-stop overlap
+30.521067s. NL2 then exits07:31:23.529389 and restarts07:31:53.545314 (30.015925s).
+The separate09:34 failure has no observed overlap with NL1 stopping. None of these
+process intervals measures an outage of all clients or bounds established-session loss.
+
+Initial broad RU journal read times out; its failure/evidence is retained. A narrowed
+latest-invocation journal succeeds and supplies the NOOP. Private evidence:
+`/mnt/data/family-connect-work/renewal-check-20261211-0937/`; traffic output also remains
+in mesh-migration-20261210/traffic-0939 and traffic-0940. Raw logs/material are not in Git.
+No service, counter, verifier, credential, grant, OWNER forwarding or timer is changed;
+no manual renewal/replay, CI, VM, build, deployment or migration. Remote alert delivery
+is UNAVAILABLE, so owner supervision of the next due-eligible cycle before11:30:44UTC
+and separate recurring-exit diagnosis are required. No expiry emergency is established
+at this readback; approximately1h47min remains at09:43UTC. Do not wait for the next cycle.
+
 ## Step 4.3 NL candidate hash refresh (11December0932UTC)
 
 Bounded10-minute iteration starts09:30:26UTC on clean

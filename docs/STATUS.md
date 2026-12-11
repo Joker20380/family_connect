@@ -1,5 +1,13 @@
 # Текущее состояние / Current state
 
+11December09:43UTC — **READ-ONLY OPERATIONS: VPN PASSES; NEW NL2 BOOTSTRAP EXIT1.**
+NL2 exits09:34:13, automatically recovers09:34:43; NRestarts1→2 with new PID/invocation.
+Both NL traffic matrices pass and services run. Strict verifier refuses bootstrap stability.
+No new issuance: same COMMITTED/CLEANED27554 operation, owners absent;09:30 timer is NOOP.
+Leaf/CRL expire11:30:44UTC; fresh due10:00:44UTC, timers enabled. Owner supervision of the
+next due-eligible cycle and separate crash diagnosis remain needed; no production mutation,
+development, replay or migration resumption. [Current facts](PRODUCTION_STATE.md).
+
 11December09:32UTC — **STEP4.3: NL CANDIDATE SOURCE CLOSURE RESTORED.** The stale
 manifest reproduces the verifier refusal. Full372-entry inventory independently confirms
 only the2bootstrap diagnostic changes from7725e6ac;370entries and all metadata are unchanged.

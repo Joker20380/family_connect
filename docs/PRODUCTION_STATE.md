@@ -1,5 +1,34 @@
 # Production state — current verified facts
 
+## Operational readback — 11December2026 09:41–09:43UTC
+
+**New confirmed NL2 bootstrap failure, recovered:** exit1 at09:34:13.258798UTC,
+automatic start09:34:43.298885UTC (30.040087seconds). NRestarts1→2, PID2846617→2931092,
+InvocationID changed; this is not the old counter and not a planned renewal stop.
+Only "bootstrap broker stopped" precedes exit1; underlying error remains unknown.
+At09:41/09:42 the new invocation is unchanged and active; all five checked NL services
+(bootstrap/MESH, AWG, TCP, paid-watch, server-load) are active/running/success on both NL.
+Fresh traffic NL1 09:39:39 / NL2 09:40:21UTC passes Family auth,4HTTPS,3DNS and expected
+egress; cached-bootstrap fallback remains, not normal-NL-API or continuity acceptance.
+
+No new issuance: current operation remains scheduled-1796974201-fcc97410d3f25e71,
+COMMITTED, independently verified CLEANED archives on RU/NL1/NL2, no owners before/after.
+All three materials validate against trust anchors and share CRL27554; both NL floors27554.
+Strict verifier still REFUSES CURRENT_VERIFY_REFUSED:NL2:BOOTSTRAP_NOT_STABLY_ACTIVE,
+now with a confirmed new crash, not merely the historical NRestarts1.
+
+Leaf/CRL expiry remains11December11:30:44UTC; valid directories expire NL1 11:31:15UTC,
+NL2 13:34:43UTC. Fresh installed policy gives leaf/CRL threshold5400seconds and approved
+scheduled renewal=true, hence due10:00:44UTC. Both actual RU timers are enabled/active.
+09:30:05–09:30:16UTC timer invocation reports NOOP, due=[], writes/restarts0; directory
+sync succeeds, latest observed trigger09:42:07UTC. Renewal timer is every15min, accuracy10s,
+next observed scheduled poll09:45:05UTC; issuance is expected at a later due-eligible poll
+(approximately10:15 if this cadence persists), not guaranteed at10:00:44.
+Remote alert delivery is UNAVAILABLE. Owner should supervise the next due-eligible cycle
+well before11:30:44UTC and separately diagnose recurring NL2 exit1; no manual replay or
+restart/counter reset is warranted by this check. Migration remains PAUSED.
+[Read-only evidence and interruption limits](releases/2026-12-10-mesh-migration.md#operational-renewal-check-11december0943utc).
+
 **11December09:32UTC manifest-only update:** Step4.3 refreshes exactly2bootstrap source
 hashes in the NL native candidate manifest; no binary is rebuilt, installed or published.
 Historical Android106 references/build evidence and production_acceptance=NOT_CLAIMED

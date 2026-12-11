@@ -21,6 +21,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December09:43UTC — **OPERATIONS-ONLY CHECK COMPLETED; NO DEVELOPMENT CONTINUATION.**
+New NL2 bootstrap exit1 at09:34:13 is distinct from the07:31 failure; recovery and fresh
+traffic pass, but strict stability refuses. No new issuance yet; latest timer NOOP, all
+archives CLEANED/no owners/CRL27554. Owner should supervise a due-eligible renewal after
+10:00:44UTC and before11:30:44 expiry; recurring bootstrap error needs a separate diagnosis.
+No automatic next task, renewal/replay, deployment or migration is authorized here.
+[Operational evidence](releases/2026-12-10-mesh-migration.md#operational-renewal-check-11december0943utc).
+
 11December09:32UTC — **STEP4.3 COMPLETE LOCALLY: TWO STALE CANDIDATE HASHES.**
 372sources checked; only2pins from the bootstrap diagnostics commit7725e6ac change.
 Verifier and5tests PASS, with all4negative drift cases retained. Historical references,
