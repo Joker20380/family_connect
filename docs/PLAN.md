@@ -21,6 +21,16 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December03:30UTC — NEXT: qualify canonical admission, normal API and genuine scheduled
+renewal together on the independent-host fixture. The source now waits for a timer-bound
+COMMITTED transaction, verifies each host's CLEANED archive/no owner, and uses the existing
+RU-held identity against NL1 HTTPS with IP SAN verification. These new stages are NOT_RUN,
+not acceptance. ad failed before CLOSE because its gateway used the wrong accepted archive;
+the corrected maintenance input and bounded rejection diagnostics pass focused checks.
+Keep failed operations and UNKNOWN history; do not replay them. Production is unchanged,
+both NL service checks pass03:28:24UTC, credentials expire06:00:32UTC, due~04:30:32UTC.
+Retain OWNER and the single04:20–05:20 observer; no production CLOSE until full gates.
+
 11December03:07UTC — NEXT remains canonical exclusive admission and actual normal runtime
 on the three isolated hosts, then natural scheduled issuance/reboot recovery. The ac
 pre-CLOSE failure exposes a user-writable runtime ancestor; correct isolated installation

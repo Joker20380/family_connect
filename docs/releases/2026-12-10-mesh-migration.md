@@ -1,5 +1,36 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Physical composition checkpoint (11December03:30UTC)
+
+Source integration joins the existing six-domain closure, restricted source capture,
+independent delivery/inactive apply and separate successor admission on explicit physical
+RU/NL1/NL2 participants. The NL1 proof reader retains original sealed source proofs and
+the existing bounded clock-skew rules. It does not substitute synthetic CLOSED receipts.
+The fixture stages the real normal API, signer, restricted maintenance, publishers and load
+services before CLOSE. New acceptance waits for an actual coordinator timer invocation,
+COMMITTED transaction, independent per-host CLEANED archives/no owner, consistent CRL/floor
+and existing-identity HTTPS from RU to NL1 with certificate/IP SAN validation. Those complete
+stages remain **NOT_RUN** until the fresh independent-host execution proves them.
+
+Attempt `isolated-physical-closure-0a0f13f072d7a244` prepares both actual gateways, then stops
+before CLOSE at maintenance construction. A networkless read-only disk snapshot reproduces
+`ModuleNotFoundError: control.friends.profile_store`: the HTTP archive lacks this module.
+Use the already accepted separately pinned maintenance archive instead. Preserve the failed
+operation unchanged. Native construction refusals now expose only a bounded uppercase cause,
+never become successful RPC receipts, never trigger automatic replay and retain UNKNOWN.
+Four rejection regressions cover nonzero exit, UNKNOWN, inconsistent zero exit and private
+path rejection.283 focused checks pass40.91s;17 input/archive checks pass0.68s.
+
+Private evidence: `physical-successor-20261210/closure-kernel-ad`,
+`diagnostic-ad-node-0317.log`, `normal-input-checks/composition-0325.log`,
+`normal-input-checks/physical-acceptance-0327.log`. Full original ad disk bytes are retained
+in SHA-verified chunk manifests, including private state and UNKNOWN. The template is archived
+with owner/mode/xattrs comparison; an earlier full-disk restoration was independently hashed.
+No production writes, service restarts, app releases or identity resets occurred. Rollback is
+source-only; failed isolated operation evidence is retained, not replayed. At03:28:24UTC both
+NL hosts' five selected services run with unchanged restart counts. This is not fresh traffic.
+Keep RU/OWNER and the sole04:20–05:20 observer. No laptop-independent acceptance follows.
+
 ## CI context and clean-exit gates (11December03:07UTC)
 
 Source9301bb837b131f66a432eb8391fb952af1434260 remains unaccepted. Android48697250009

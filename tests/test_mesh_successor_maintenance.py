@@ -95,6 +95,22 @@ def execute(endpoint, authorization):
         dict(schema=1, operation='CREDENTIAL_RENEWAL_RPC', request=endpoint['request'], authorization=authorization))
 
 
+@pytest.mark.parametrize('code,cause,expected', [(1, 'INPUT_PERMISSIONS', 'CONSTRUCTION_REJECTED:INPUT_PERMISSIONS'),
+    (1, 'UNKNOWN', 'CONSTRUCTION_REJECTED:UNKNOWN'), (0, 'UNKNOWN', 'CONSTRUCTION_OUTCOME'),
+    (1, '/private/key', 'CONSTRUCTION_OUTCOME')])
+def test_native_construction_refusal_is_bounded_and_never_accepted(endpoint, monkeypatch, code, cause, expected):
+    authorization = accepted(endpoint)
+    before = snapshot(endpoint['root'])
+    calls = []
+    def reject(arguments, payload, budget):
+        calls.append(arguments)
+        return rpc.canonical(dict(result='REJECTED', cause=cause)), code
+    monkeypatch.setattr(maintenance, 'child', reject)
+    with pytest.raises(ValueError, match=expected):
+        execute(endpoint, authorization)
+    assert len(calls) == 1 and snapshot(endpoint['root']) == before
+
+
 def test_actual_local_admission_allows_a_bounded_child_without_foreign_pid_or_files(endpoint):
     authorization = accepted(endpoint)
     before = snapshot(Path(endpoint['local'][0]['root']))

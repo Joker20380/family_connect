@@ -2,12 +2,23 @@
 
 Last strict production observation: **11 December 2026,02:03:21UTC**.
 Latest accepted real traffic: **02:11:38UTC NL1 /02:12:18UTC NL2**.
-Bounded NL service readback: **11December02:51:20UTC**, both hosts. TLS readback: **11December00:03:09UTC**.
-Development observation: **11December03:07UTC**.
+Bounded NL service readback: **11December03:28:24UTC**, both hosts. TLS readback: **11December00:03:09UTC**.
+Development observation: **11December03:30UTC**.
 Historical evidence below retains its own timestamp; source changes are not deployments.
 
 ## Source, installation and applications
 
+- Latest verified remote `bc4f421e0b812d3bc8cc30f0c9f5f09f2e1fa6ea`; Android48703497816
+  succeeds. At03:23UTC phase048703497778, Linux48703497748 and native48703497923 are
+  still running. This physical-composition checkpoint requires its own CI and full runtime
+  qualification.283 focused checks and17 acceptance/input checks pass. The ad attempt
+  stops before CLOSE at missing profile_store; offline construction proves the wrong archive
+  selection, corrected without rebuilding accepted assets. It is not a production change.
+  Both NL MESH/AWG/TCP/paid-watch/load are running03:28:24, restart counts unchanged.
+  Writer/signer remain RU; OWNER, laptop/login/network/agent remain required.
+  NEXT: complete the corrected independent-host admission/API/scheduled-renewal composition.
+  See the [composition checkpoint](releases/2026-12-10-mesh-migration.md#physical-composition-checkpoint-11december0330utc).
+- The following source observations are historical, not newer production or acceptance claims.
 - Source9301bb837b131f66a432eb8391fb952af1434260 is remote-verified, NOT deployed or CI-accepted.
   Android48697250009 succeeds; Linux48697249857, phase048697249856 and native48697250003
   fail. Linux/phase0 identify the misrouted ownership test; native identifies an unproven

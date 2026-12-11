@@ -180,6 +180,11 @@ def execute(path, expected, value):
         raw, code = child([config['python']['path'], '-E', '-s', '-B', config['runtime']['node.py']['path'],
             '--config', config['node']['path']], rpc.canonical(request), budget)
         response = rpc.document(raw)
+        if set(response) == {'result', 'cause'} and response['result'] == 'REJECTED':
+            require(code != 0 and isinstance(response['cause'], str) and
+                    re.fullmatch('[A-Z][A-Z0-9_]{0,127}', response['cause']) is not None,
+                    'MAINTENANCE_NATIVE_CONSTRUCTION_OUTCOME')
+            raise ValueError('MAINTENANCE_NATIVE_CONSTRUCTION_REJECTED:'+response['cause'])
         require(set(response) == {'schema', 'role', 'operation_id', 'action', 'source_sha256', 'result', 'payload'} and
                 response['schema'] == 1 and response['role'] == 'NL' and
                 all(response[name] == request[name] for name in ('operation_id', 'action')) and

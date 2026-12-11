@@ -26,6 +26,8 @@ from scripts.mesh_http_retirement import Budget, digest, read, require, save, sy
 
 SCHEMA = 'fc-mesh-transfer-operation-v1'
 PARTICIPANTS = {'OWNER', 'RU', 'NL1', 'NL2'}
+PHYSICAL_PARTICIPANTS = {'RU', 'NL1', 'NL2'}
+MACHINE = Path('/etc/machine-id')
 STAGES = ('closure', 'capture', 'delivery', 'verify', 'apply')
 SOURCES = ('mesh_transfer_operation.py', 'mesh_successor_admission.py', 'mesh_whole_state.py',
            'mesh_state_projection.py', 'mesh_target_apply.py', 'mesh_http_retirement.py')
@@ -71,9 +73,14 @@ def load_plan(path, pin, *, history=False):
             sha256(plan['manifest_sha256']), 'OPERATION_SCOPE')
     require(type(plan['expires_at']) is int and plan['expires_at'] > 0 and
             (history or 0 < plan['expires_at'] - time.time() <= 600), 'OPERATION_ORIGINAL_DEADLINE')
-    require(set(plan['participants']) == PARTICIPANTS and all(
+    expected_participants = PHYSICAL_PARTICIPANTS if 'controller' in plan else PARTICIPANTS
+    require(set(plan['participants']) == expected_participants and all(
         re.fullmatch('[a-f0-9]{32}', value['machine_id']) for value in plan['participants'].values()),
         'OPERATION_EXACT_PARTICIPANTS')
+    if 'controller' in plan:
+        require(plan['controller'] == 'NL1' and len({value['machine_id'] for value in plan['participants'].values()}) == 3 and
+                MACHINE.read_text().strip() == plan['participants']['NL1']['machine_id'] and 'capture' in plan['steps'],
+                'OPERATION_PHYSICAL_CONTROLLER')
     require(plan['source_sha256'] == digest(read(Path(__file__))) and set(plan['sources']) == set(SOURCES),
             'OPERATION_SOURCE_SET')
     for name in SOURCES:

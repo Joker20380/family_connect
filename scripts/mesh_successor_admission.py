@@ -150,7 +150,7 @@ def live_fences(plan, snapshot, budget):
     capture = operation.capture_plan(plan)
     for role, proof in value['proofs'].items():
         old = capture['proofs'][role]
-        earliest = started - MAX_CLOCK_SKEW if 'rpc' in old else started
+        earliest = started - MAX_CLOCK_SKEW if 'rpc' in old or plan.get('controller') == 'NL1' else started
         operation.shared_binding(proof, plan)
         require(proof.get('source_sha256') == old['source_sha256'] and
                 type(proof.get('observed_at')) in (int, float) and

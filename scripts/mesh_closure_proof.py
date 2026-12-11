@@ -584,6 +584,21 @@ def attest(root, plan_sha256, *, plan_path=None):
         return proof
 
 
+def proof_reader(plan, config, role, binding):
+    route = config.get('live', {}).get(role, {})
+    if 'rpc' in route:
+        require(set(route) == {'rpc'}, 'LIVE_RPC_READER_SCHEMA')
+        if 'rpc' in binding:
+            require(route['rpc'] == binding['rpc'], 'LIVE_RPC_CAPTURE_BINDING')
+        else:
+            require(plan.get('controller') == config.get('participant') == 'NL1' and
+                    set(plan['participants']) == {'RU', 'NL1', 'NL2'} and
+                    len({value['machine_id'] for value in plan['participants'].values()}) == 3,
+                    'LIVE_RPC_INDEPENDENT_READER_SCOPE')
+            return dict(binding, rpc=route['rpc'])
+    return binding
+
+
 def finalize(root, plan_sha256, *, plan_path=None):
     root = Path(root)
     plan, config, budget = config_read(root, plan_sha256, plan_path=plan_path, step='finalize')
@@ -598,10 +613,11 @@ def finalize(root, plan_sha256, *, plan_path=None):
         for role, binding in candidate['proofs'].items():
             require(config['proofs'][role] == {'path': binding['path']} and binding['sha256'] is None,
                     'CAPTURE_ONLY_NULL_PROOF_HASH_SLOTS')
-            if 'rpc' in binding:
+            reader = proof_reader(plan, config, role, binding)
+            if 'rpc' in reader:
                 from scripts.mesh_closure_rpc import deliver
                 binding['sha256'], unused = deliver(dict(candidate, participants=plan['participants']),
-                                                    role, binding, budget)
+                                                    role, reader, budget)
             else:
                 binding['sha256'] = digest(read(binding['path']))
         actual = whole.proofs_read(candidate, budget)
@@ -833,10 +849,10 @@ def live_status(root, plan_sha256, *, plan_path=None):
     for role, binding in config['live'].items():
         if 'rpc' in binding:
             from scripts.mesh_closure_rpc import fetch
-            require(set(binding) == {'rpc'} and binding['rpc'] == candidate['proofs'][role].get('rpc'),
-                    'LIVE_RPC_CAPTURE_BINDING')
+            reader = proof_reader(plan, config, role, candidate['proofs'][role])
+            require(reader.get('rpc') == binding['rpc'], 'LIVE_RPC_CAPTURE_BINDING')
             raw, current = fetch(dict(candidate, participants=plan['participants']),
-                                 role, candidate['proofs'][role], budget)
+                                 role, reader, budget)
             require(json.loads(raw) == originals[role], 'LIVE_FENCE_DIFFERS_FROM_CAPTURE_PROOF')
             proofs[role] = current
             continue
@@ -965,9 +981,10 @@ def run(root, plan_sha256, *, plan_path=None):
         if 'rpc' in binding:
             from scripts.mesh_closure_rpc import deliver
             template = whole.plan_read(Path(config['template']['path']), config['template']['sha256'])
-            require(binding['rpc'] == template['proofs']['http'].get('rpc'), 'RPC_HTTP_PROOF_BINDING')
+            reader = proof_reader(plan, config, 'http', template['proofs']['http'])
+            require(binding['rpc'] == reader.get('rpc'), 'RPC_HTTP_PROOF_BINDING')
             shared(plan, template)
-            unused, proof = deliver(dict(template, participants=plan['participants']), 'http', template['proofs']['http'], budget)
+            unused, proof = deliver(dict(template, participants=plan['participants']), 'http', reader, budget)
         else:
             with entered(binding.get('namespace'), budget):
                 proof = http_observe(plan, binding)

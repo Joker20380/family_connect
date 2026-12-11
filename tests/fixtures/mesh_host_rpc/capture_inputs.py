@@ -13,6 +13,7 @@ SOURCE = Path(__file__).resolve().parents[3]
 ROOT = Path('/var/lib/fc-physical-closure')
 ACCESS = Path('/opt/apps/family_connect/friends-access')
 RESTRICTED = ROOT/'source-authority'
+NORMAL_API = Path('/opt/fc-native-input/normal-api.pyz')
 
 
 def seed():
@@ -22,6 +23,11 @@ def seed():
     routes = json.loads(subprocess.check_output(['ip', '-j', 'route'], timeout=5))
     assert not any(route.get('dst') == 'default' for route in routes)
     sys.path.insert(0, str(SOURCE))
+    normal = NORMAL_API
+    if normal.is_file():
+        import hashlib
+        assert hashlib.sha256(normal.read_bytes()).hexdigest() == '8dc28681029ec74b574c91fbc5cec31b13d82aa9817391ded108cdf5844663fe'
+        sys.path.insert(0, str(normal))
     from control.friends.access import Access
     from control.friends.chat import ChatAccess
     from control.friends.referrals import Referrals
@@ -34,7 +40,7 @@ def seed():
     from cryptography.hazmat.primitives.serialization import Encoding, PrivateFormat, NoEncryption
     from scripts import mesh_whole_state as whole
     from scripts.mesh_http_retirement import save
-    assert str(SOURCE) in sys.modules['control.friends.access'].__file__
+    assert str(normal if normal.is_file() else SOURCE) in sys.modules['control.friends.access'].__file__
     access = Access(ACCESS/'access.db')
     original_inode = (ACCESS/'access.db').stat().st_ino
     ChatAccess(access).initialize()
@@ -77,8 +83,13 @@ def seed():
     notices = Notices(ACCESS/'notices.sqlite')
     notices.db.close()
     RESTRICTED.mkdir(mode=0o700)
-    key = Ed25519PrivateKey.generate()
-    (RESTRICTED/'issuer.key').write_bytes(key.private_bytes(Encoding.PEM, PrivateFormat.PKCS8, NoEncryption()))
+    if normal.is_file():
+        sys.path.insert(0, str(Path(__file__).parent))
+        from normal_crypto import seed as seed_crypto
+        seed_crypto(ROOT, RESTRICTED, access, device, handoff)
+    else:
+        key = Ed25519PrivateKey.generate()
+        (RESTRICTED/'issuer.key').write_bytes(key.private_bytes(Encoding.PEM, PrivateFormat.PKCS8, NoEncryption()))
     save(RESTRICTED/'floors.json', dict(crl=1, generation=1))
     exports = ROOT/'source-exports'
     exports.mkdir(mode=0o700)
@@ -146,6 +157,8 @@ def project(common, recipient):
             else:
                 entry.update({'class': 'authoritative'}, destination='state/'+name, target_metadata=entry['metadata'],
                              content=dict(kind='sqlite' if name in tables else 'opaque'))
+                if child.is_dir():
+                    entry.update(completeness='recursive-final-inventory', descendant_modes=dict(directory=[0o700], file=[0o600]))
             mapping['entries'][name] = entry
     projection.validate(mapping, roots, tables)
     projection.inventory(mapping, {label: Path(root) for label, root in roots.items()},
@@ -291,10 +304,8 @@ def export(recipient):
                 inventory=snapshot.describe(), state=agent.read('state-seeded.json'))
 
 
-def receive(exported):
-    from control import mesh_host_rpc as rpc
+def prepare_delivery(exported):
     from scripts import mesh_capture_delivery as delivery
-    from scripts import mesh_target_apply as apply
     import closure_agent as agent
     import successor_agent as native
     agent.guard()
@@ -309,6 +320,15 @@ def receive(exported):
         dependencies=delivery.dependencies(), python=delivery.pin(sys.executable), identity=exported['identity'],
         source_boot=exported['source_boot'], peer=binding, destination=str(ROOT/'state-delivery'))
     binding = native.store(ROOT/'delivery-config.json', config)
+    native.store(ROOT/'exported-state.json', exported['state'])
+    return binding
+
+
+def receive(exported):
+    from control import mesh_host_rpc as rpc
+    from scripts import mesh_capture_delivery as delivery
+    from scripts import mesh_target_apply as apply
+    binding = prepare_delivery(exported)
     received = delivery.retrieve(Path(binding['path']), binding['sha256'])
     plan = ROOT/'state-delivery/plan.json'
     result = apply.apply(plan, exported['identity']['plan_sha256'], ROOT/'state-delivery/captured',

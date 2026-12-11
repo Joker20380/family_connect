@@ -17,7 +17,11 @@ def sources():
     names.update(json.loads((substrate.SOURCE/'deploy/friends/restricted/http-runtime-files.json').read_bytes()))
     names.update(('deploy/control-ha/sqlite-handoff-v2.json',
                   'deploy/friends/restricted/nl-control-state-contract.json',
-                  'deploy/friends/restricted/ru-state-projection-v1.json'))
+                  'deploy/friends/restricted/ru-state-projection-v1.json',
+                  'deploy/server-load/monitor.py'))
+    names.update(path.relative_to(substrate.SOURCE).as_posix() for path in
+                 (substrate.SOURCE/'deploy/friends/mesh-successor').iterdir() if path.is_file() and
+                 (path.suffix == '.py' or path.suffix == '.in'))
     assert 20 < len(names) < 1500
     assert not {'control/__init__.py', 'scripts/__init__.py'} & names
     return tuple(sorted(names))
@@ -70,6 +74,27 @@ def inside(root):
         assert controller.request('connect', hosts=plans, _timeout=120)['preflight'] == 21+2*http+5*chat+8*cohort
         result['capture_rpc_preflight'] = controller.request('prepare-capture-client', prepared=capture_policy, _timeout=90)
         assert result['capture_rpc_preflight']['result'] == 'PHYSICAL_CAPTURE_RPC_PREFLIGHT_PASS'
+        if (root/'native/normal-api.pyz').exists():
+            successor_identity = controller.request('successor-identity')
+            successor_hosts = {role: guest.request('prepare-successor', controller=successor_identity, _timeout=60)
+                for role, guest in guests.items()}
+            gateways = {}
+            for role in ('NL1', 'NL2'):
+                material = guests['RU'].request('gateway-material', role=role)
+                gateways[role] = guests[role].request('prepare-gateway', material=material, _timeout=90)
+                assert gateways[role]['result'] == 'ACTUAL_PHYSICAL_GATEWAY_PREPARED'
+                guests[role].request('gateway-maintenance-key', public=successor_identity['maintenance'][role])
+            receivers = controller.request('connect-successor', hosts=successor_hosts, gateways=gateways, _timeout=90)
+            assert receivers['result'] == 'PHYSICAL_DISTRIBUTED_RECEIVERS_PREPARED'
+            result['physical_maintenance_preflight'] = controller.request('maintenance-preflight', _timeout=90)
+            load = controller.request('prepare-load')
+            for guest in guests.values():
+                guest.request('install-load', public=load['public'])
+            controller.request('finish-load')
+            result['normal_runtime_preflight'] = controller.request('prepare-normal-runtime', _timeout=90)
+            assert result['normal_runtime_preflight']['result'] == 'ACTUAL_NORMAL_RUNTIME_STAGED_INACTIVE'
+            result['canonical_preflight'] = controller.request('prepare-composition', _timeout=90)
+            assert result['canonical_preflight']['result'] == 'CANONICAL_PHYSICAL_COMPOSITION_READY_NOT_CLOSED'
         assert len(controller.request('execute', phase='witness', _timeout=90)['answers']) == 3+chat+cohort
         assert len(controller.request('execute', phase='fence', _timeout=180)['answers']) == 9+2*chat+3*cohort
         payload = controller.request('payload')
@@ -84,12 +109,30 @@ def inside(root):
         result['independent_ru_proof_reads'] = guests['RU'].request('reader-proofs', hosts=plans, _timeout=90)
         expected = {role: value['sha256'] for role, value in result['physical_domain_proofs']['proofs'].items() if role != 'http'}
         assert result['independent_ru_proof_reads']['proofs'] == expected
-        result['capture_rpc'] = controller.request('execute-capture', proofs=result['physical_domain_proofs'], _timeout=120)
+        normal = 'normal_runtime_preflight' in result
+        result['capture_rpc'] = (controller.request('canonical', phase='capture', _timeout=150) if normal else
+            controller.request('execute-capture', proofs=result['physical_domain_proofs'], _timeout=120))
         exported = guests['RU'].request('export-captured', recipient=recipient, _timeout=90)
         assert result['capture_rpc']['capture_sha256'] == exported['identity']['capture_sha256']
-        result['capture_delivery'] = controller.request('receive-state', exported=exported, _timeout=150)
-        assert result['capture_delivery']['result'] == 'PHYSICAL_CAPTURE_DELIVERY_APPLY_PASS'
-        result['canonical_transfer'] = 'CAPTURE_DELIVERY_APPLY_PASS_ADMISSION_NOT_RUN'
+        if normal:
+            controller.request('prepare-delivery', exported=exported)
+            result['capture_delivery'] = controller.request('canonical', phase='continue', _timeout=150)
+            assert result['capture_delivery']['result'] == 'TARGET_VERIFIED_INACTIVE'
+            result['admission'] = controller.request('canonical', phase='admit', _timeout=150)
+            assert result['admission']['admission'] == 'SUCCESSOR_ACTIVATION_DISPATCHED'
+            result['scheduled_renewal'] = controller.request('normal-acceptance', phase='scheduled', _timeout=135)
+            renewal = result['scheduled_renewal']['operation_id']
+            result['gateway_renewal'] = {role: guests[role].request('normal-acceptance', phase='gateway', operation=renewal)
+                for role in ('NL1', 'NL2')}
+            assert len({value['crl_sha256'] for value in result['gateway_renewal'].values()}) == 1
+            assert len({value['floor'] for value in result['gateway_renewal'].values()}) == 1
+            material = controller.request('normal-acceptance', phase='api-material')
+            result['existing_identity_api'] = guests['RU'].request('normal-acceptance', phase='existing-identity', material=material)
+            result['canonical_transfer'] = 'ACTUAL_ADMISSION_API_SCHEDULED_RENEWAL_PASS'
+        else:
+            result['capture_delivery'] = controller.request('receive-state', exported=exported, _timeout=150)
+            assert result['capture_delivery']['result'] == 'PHYSICAL_CAPTURE_DELIVERY_APPLY_PASS'
+            result['canonical_transfer'] = 'CAPTURE_DELIVERY_APPLY_PASS_ADMISSION_NOT_RUN'
         before = {role: guest.request('inspect') for role, guest in guests.items()}
         result['before_reboot'] = before
         result['after_reboot'] = {}

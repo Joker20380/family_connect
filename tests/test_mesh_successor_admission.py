@@ -370,6 +370,25 @@ def test_fresh_admission_respects_independent_rpc_clock_bounds(admission_plan, m
     assert ('activate', 'run') not in calls
 
 
+@pytest.mark.parametrize('offset,accepted', [(-.1, True), (-6, False), (.1, False)])
+def test_physical_admission_independent_reader_uses_bounded_clock_skew(admission_plan, monkeypatch, offset, accepted):
+    plan, path, pin, calls = admission_plan
+    plan = operation.load_plan(path, pin)
+    plan['controller'] = 'NL1'
+    original = operation.component
+    def observed(step, action, loaded, budget):
+        value = original(step, action, loaded, budget)
+        value['proofs']['NL2']['observed_at'] = time.time()+offset
+        return value
+    monkeypatch.setattr(operation, 'component', observed)
+    if accepted:
+        assert admission.live_fences(plan, {}, operation.Budget(plan['expires_at']))['result'] == 'LIVE_FENCES_OBSERVED'
+    else:
+        with pytest.raises(ValueError, match='ADMISSION_LIVE_PROOF_BINDING'):
+            admission.live_fences(plan, {}, operation.Budget(plan['expires_at']))
+    assert ('activate', 'run') not in calls
+
+
 def test_admission_fence_window_uses_monotonic_elapsed_time(admission_plan, monkeypatch):
     from types import SimpleNamespace
     plan, path, pin, calls = admission_plan

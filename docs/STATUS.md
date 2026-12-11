@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+11December03:30UTC — physical composition source now joins canonical capture/delivery,
+exclusive admission, real normal runtime and bounded natural-renewal/cross-host HTTPS checks.
+It is a checkpoint, NOT full physical acceptance or a production installation. Fresh ad
+stopped before CLOSE: the gateway received the HTTP archive, which lacks profile_store.
+Read-only offline construction reproduces ModuleNotFoundError; use the separately pinned
+accepted maintenance archive, without rebuilding assets or weakening checks.283 focused
+checks pass40.91s;17 acceptance/input checks pass0.68s. Original ad state is retained with
+full-disk SHA-verified deduplication. No uncertain operation is replayed. At03:28:24UTC
+all five selected services run on both NL with unchanged restart counts; no fresh traffic
+or during-renewal continuity claim. The writer remains RU and OWNER remains mandatory.
+NEXT: execute the corrected full independent-host composition; keep the single04:20 observer.
+
 11December03:07UTC — candidate9301bb83 CI is NOT accepted: Linux/phase0 expose a root-owned
 physical interpreter test incorrectly placed in the unprivileged suite. The unchanged
 assertions now run in the explicit root maintenance file. Native support additionally

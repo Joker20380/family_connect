@@ -90,8 +90,9 @@ def setup(controller):
                  controller['business']['chat']+'\n') if (ROOT/'mailbox-runtime.json').exists() else ''
     native.store(ROOT/'chat-keys', chat_line.encode())
     native.store(ROOT/'rpc-keys', b'')
+    native.store(ROOT/'successor-keys', b'')
     native.store(native.ROOT/'sshd.conf', ('Port 22\nListenAddress 0.0.0.0\nHostKey '+str(native.ROOT/'ssh-key')+'\n'
-        'AuthorizedKeysFile '+str(ROOT/'business-keys')+' '+str(ROOT/'chat-keys')+' '+str(ROOT/'rpc-keys')+'\n'
+        'AuthorizedKeysFile '+str(ROOT/'business-keys')+' '+str(ROOT/'chat-keys')+' '+str(ROOT/'rpc-keys')+' '+str(ROOT/'successor-keys')+'\n'
         'PidFile /run/physical-sshd.pid\nPermitRootLogin prohibit-password\nPasswordAuthentication no\n'
         'KbdInteractiveAuthentication no\nUsePAM yes\nLogLevel VERBOSE\n'
         'AllowTcpForwarding no\nAllowAgentForwarding no\nX11Forwarding no\nPermitTunnel no\nPermitTTY no\n'
@@ -689,6 +690,62 @@ def handle(request):
     if action == 'lose-response': return lose_response()
     if action == 'deliver-proofs': return deliver_proofs()
     if action == 'reader-proofs': return reader_proofs(request['hosts'])
+    if action == 'successor-identity':
+        from successor_inputs import identity
+        return identity()
+    if action == 'prepare-successor':
+        from successor_inputs import prepare as prepare_successor
+        return prepare_successor(request['controller'])
+    if action == 'connect-successor':
+        from successor_inputs import connect as connect_successor
+        return connect_successor(request['hosts'], request.get('gateways'))
+    if action == 'maintenance-preflight':
+        from successor_inputs import maintenance_preflight
+        return maintenance_preflight()
+    if action == 'gateway-material':
+        from normal_crypto import export_gateway
+        return export_gateway(request['role'])
+    if action == 'prepare-gateway':
+        from normal_gateway import stage as stage_gateway
+        return stage_gateway(request['material'])
+    if action == 'gateway-maintenance-key':
+        from normal_gateway import authorize as authorize_maintenance
+        return authorize_maintenance(request['public'])
+    if action == 'prepare-load':
+        from normal_load import prepare as prepare_load
+        return prepare_load()
+    if action == 'install-load':
+        from normal_load import install as install_load
+        return install_load(request['public'])
+    if action == 'finish-load':
+        from normal_load import finish as finish_load
+        return finish_load()
+    if action == 'prepare-normal-runtime':
+        from normal_gateway import executable_runtime
+        interpreter = executable_runtime()
+        result = native.command([str(interpreter), '-I', '-B', str(Path(__file__).with_name('normal_runtime.py')), 'prepare'])
+        return json.loads(result.stdout)
+    if action == 'prepare-composition':
+        from normal_composition import prepare as prepare_composition
+        return prepare_composition()
+    if action == 'normal-acceptance':
+        interpreter = Path('/opt/apps/family_connect/friends-access/venv/bin')/('python' if ROLE == 'RU' else 'python-physical')
+        assert interpreter.is_file()
+        arguments = [str(interpreter), '-I', '-B', str(Path(__file__).with_name('normal_acceptance.py')), request['phase']]
+        assert request['phase'] in ('scheduled', 'gateway', 'api-material', 'existing-identity')
+        if request['phase'] == 'gateway':
+            arguments.append(request['operation'])
+        value = request.get('material')
+        result = subprocess.run(arguments, input=None if value is None else rpc.canonical(value),
+            capture_output=True, timeout=130)
+        assert result.returncode == 0, result.stderr.decode(errors='replace')[-2048:]
+        return json.loads(result.stdout)
+    if action == 'canonical':
+        from normal_composition import execute as execute_composition
+        return execute_composition(request['phase'])
+    if action == 'prepare-delivery':
+        from capture_inputs import prepare_delivery
+        return prepare_delivery(request['exported'])
     if action == 'prepare-capture':
         guard()
         assert ROLE == 'NL1'

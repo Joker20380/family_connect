@@ -29,7 +29,8 @@ def test_whole_state_capture_is_an_explicit_root_fixture():
                                  'tests/test_mesh_runtime_history.py', 'tests/test_mesh_closure_rpc.py',
                                  'tests/test_mesh_closure_proof.py', 'tests/test_mesh_closure_host.py',
                                  'tests/test_mesh_successor_receiver.py', 'tests/test_mesh_successor_host.py',
-                                 'tests/test_mesh_successor_distributed.py'))
+                                 'tests/test_mesh_successor_distributed.py', 'tests/test_mesh_successor_maintenance.py',
+                                 'tests/test_mesh_physical_normal_inputs.py'))
 def test_physical_rpc_and_history_checks_are_not_skipped_in_standard_context(path):
     assert contexts.context(path+'::test_required_native_boundary') == 'root'
 

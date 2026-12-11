@@ -1,0 +1,163 @@
+import json
+import hashlib
+import importlib.util
+import os
+from pathlib import Path
+import subprocess
+import sys
+from types import SimpleNamespace
+
+import pytest
+
+
+@pytest.mark.parametrize('fault', [None, 'owner', 'result', 'manifest', 'member', 'traversal'])
+def test_physical_renewal_requires_intact_cleaned_archive(tmp_path, fault):
+    if os.geteuid() != 0:
+        pytest.skip('root-owned isolated acceptance records')
+    source = Path(__file__).parent/'fixtures/mesh_host_rpc/normal_acceptance.py'
+    spec = importlib.util.spec_from_file_location('physical_renewal_acceptance', source)
+    helper = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(helper)
+    operation = 'scheduled-1796954388-1234567890abcdef'
+    archive = tmp_path/'archive'/operation
+    archive.mkdir(parents=True, mode=0o700)
+    member = archive/'receipt.json'
+    member.write_bytes(b'actual-retained-receipt')
+    manifest = {'receipt.json': hashlib.sha256(member.read_bytes()).hexdigest()}
+    if fault == 'traversal':
+        manifest['../other.json'] = '0'*64
+    canonical = json.dumps(manifest, sort_keys=True, separators=(',', ':')).encode()
+    (archive/'archive-manifest.json').write_bytes(canonical)
+    record = dict(result='CLEANED', manifest_sha256=hashlib.sha256(canonical).hexdigest())
+    if fault == 'owner':
+        (tmp_path/'owner.json').write_text('{}')
+    elif fault == 'result':
+        record['result'] = 'COMMITTED'
+    elif fault == 'manifest':
+        record['manifest_sha256'] = '0'*64
+    elif fault == 'member':
+        member.write_bytes(b'changed')
+    (tmp_path/'completed.json').write_text(json.dumps({operation: record}))
+    if fault is None:
+        assert helper.completed(tmp_path, operation)['owner_present'] is False
+    else:
+        with pytest.raises(ValueError, match='CHECK_'):
+            helper.completed(tmp_path, operation)
+
+
+def test_gateway_uses_the_accepted_maintenance_archive_not_the_http_archive(tmp_path, monkeypatch):
+    archive = Path(os.environ.get('FC_TEST_MAINTENANCE_ARCHIVE', '/nonexistent/accepted-maintenance-api.pyz'))
+    if not archive.is_file():
+        pytest.skip('accepted maintenance API archive not supplied')
+    monkeypatch.setitem(sys.modules, 'successor_agent', SimpleNamespace())
+    source = Path(__file__).parent/'fixtures/mesh_host_rpc/normal_gateway.py'
+    spec = importlib.util.spec_from_file_location('physical_maintenance_archive', source)
+    helper = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(helper)
+    helper.INPUT = tmp_path
+    target = tmp_path/'maintenance-api.pyz'
+    target.write_bytes(archive.read_bytes())
+    assert helper.maintenance_archive() == archive.read_bytes()
+    http_archive = Path(os.environ.get('FC_TEST_ARCHIVE', '/nonexistent/accepted-normal-api.pyz'))
+    if http_archive.is_file():
+        target.write_bytes(http_archive.read_bytes())
+        with pytest.raises(ValueError, match='GATEWAY_MAINTENANCE_ARCHIVE_PIN'):
+            helper.maintenance_archive()
+
+
+@pytest.mark.parametrize('mode,uid,gid', [(0o755,0,0), (0o750,0,981), (0o1770,0,981), (0o750,0,980), (0o755,993,980)])
+def test_shared_service_directories_survive_private_launcher_umask(tmp_path, monkeypatch, mode, uid, gid):
+    if os.geteuid() != 0:
+        pytest.skip('root-owned isolated service directories')
+    monkeypatch.setitem(sys.modules, 'successor_agent', SimpleNamespace())
+    source = Path(__file__).parent/'fixtures/mesh_host_rpc/normal_gateway.py'
+    spec = importlib.util.spec_from_file_location('physical_normal_gateway', source)
+    helper = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(helper)
+    original = os.umask(0o077)
+    try:
+        path = tmp_path/'shared'
+        helper.shared_directory(path, mode, uid=uid, gid=gid)
+    finally:
+        os.umask(original)
+    assert helper.metadata(path) == dict(uid=uid, gid=gid, mode=mode)
+
+
+@pytest.mark.parametrize('uid,mode,symlink,accepted', [(994, 0o600, False, True), (0, 0o600, False, False),
+    (994, 0o640, False, False), (994, 0o600, True, False)])
+def test_publisher_output_has_its_own_nonroot_integrity_boundary(tmp_path, monkeypatch, uid, mode, symlink, accepted):
+    monkeypatch.setitem(sys.modules, 'successor_agent', SimpleNamespace())
+    source = Path(__file__).parent/'fixtures/mesh_host_rpc/normal_gateway.py'
+    spec = importlib.util.spec_from_file_location('physical_publication', source)
+    helper = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(helper)
+    path = tmp_path/'directory.json'
+    path.write_bytes(b'{"version":1}\n')
+    os.chown(path, uid, 981)
+    path.chmod(mode)
+    if symlink:
+        link = tmp_path/'link.json'
+        link.symlink_to(path)
+        path = link
+    if accepted:
+        assert helper.publication_digest(path) == hashlib.sha256(path.read_bytes()).hexdigest()
+    else:
+        with pytest.raises((ValueError, OSError)):
+            helper.publication_digest(path)
+
+
+def test_actual_normal_archive_seeds_complete_physical_capture_state(tmp_path):
+    if os.geteuid() != 0:
+        pytest.skip('root-owned isolated physical input preparation')
+    archive = Path(os.environ.get('FC_TEST_ARCHIVE', '/nonexistent/accepted-normal-api.pyz'))
+    if not archive.is_file():
+        pytest.skip('accepted normal API archive not supplied')
+    source = Path(__file__).resolve().parents[1]
+    code = r'''
+import base64,hashlib,json,sys
+from pathlib import Path
+source,archive,root=map(Path,sys.argv[1:])
+sys.path.insert(0,str(source));sys.path.insert(0,str(archive))
+sys.path.insert(0,str(source/'tests/fixtures/mesh_host_rpc'))
+import capture_inputs as helper
+from control.friends.access import Access
+from cryptography import x509
+from cryptography.hazmat.primitives import serialization
+root.mkdir(mode=0o700)
+access=root/'access';access.mkdir(mode=0o700)
+Access(access/'access.db').initialize()
+helper.ROOT=root;helper.ACCESS=access;helper.RESTRICTED=root/'source-authority';helper.NORMAL_API=archive
+original_read=Path.read_text
+def read(path,*args,**kwargs):
+    if str(path)=='/etc/fc-fixture-role':return 'RU\n'
+    if str(path)=='/etc/hostname':return 'fc-physical-ru\n'
+    return original_read(path,*args,**kwargs)
+Path.read_text=read
+original_command=helper.subprocess.check_output
+helper.subprocess.check_output=lambda args,**kwargs: b'[]' if args==['ip','-j','route'] else original_command(args,**kwargs)
+helper.seed()
+restricted=helper.RESTRICTED
+issuer=serialization.load_pem_private_key((restricted/'issuer.key').read_bytes(),password=None)
+crl=x509.load_pem_x509_crl((restricted/'revocations.pem').read_bytes())
+issuer.public_key().verify(crl.signature,crl.tbs_certlist_bytes)
+business=json.loads((root/'normal-business.json').read_bytes())
+assert business['wall_clock_modified'] is False and business['production_materials'] is False
+for role in ('NL1','NL2'):
+    material=json.loads((root/'normal-crypto'/(role+'-gateway.json')).read_bytes())
+    assert set(material)=={'authority','certificate','private_key','revocations','family','gateway','minimum_revision','minimum_crl'}
+    leaf=x509.load_pem_x509_certificate(material['certificate'].encode())
+    issuer.public_key().verify(leaf.signature,leaf.tbs_certificate_bytes)
+    key=serialization.load_pem_private_key(material['private_key'].encode(),password=None)
+    assert key.public_key().public_bytes_raw()==leaf.public_key().public_bytes_raw()
+    assert (leaf.not_valid_after_utc-leaf.not_valid_before_utc).total_seconds()==14400
+    assert material['gateway']==business['gateway_ids']['NL' if role=='NL1' else 'NL2']
+    assert key.public_key().public_bytes_raw()!=issuer.public_key().public_bytes_raw()
+with Access(access/'access.db').db() as database:
+    assert database.execute('SELECT COUNT(*) FROM devices WHERE revoked=0').fetchone()[0]==1
+    assert database.execute("SELECT phase FROM restricted_owner_handoff_operations WHERE operation='fixture-retained-handoff'").fetchone()[0]=='CLEANED'
+print(json.dumps(dict(result='ACTUAL_NORMAL_CRYPTO_AND_RETAINED_IDENTITY_PASS',gateways=2,identity_count=1)))
+'''
+    result = subprocess.run([sys.executable, '-I', '-B', '-c', code, str(source), str(archive), str(tmp_path/'seed')],
+        capture_output=True, timeout=30)
+    assert result.returncode == 0, result.stderr.decode()[-2000:]
+    assert json.loads(result.stdout)['result'] == 'ACTUAL_NORMAL_CRYPTO_AND_RETAINED_IDENTITY_PASS'

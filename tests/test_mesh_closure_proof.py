@@ -58,6 +58,26 @@ def synthetic_finalizer(prepared, tmp_path):
     return root, pin, config, value, capture
 
 
+@pytest.mark.parametrize('defect', ['', 'controller', 'participant', 'machine-alias', 'extra-owner', 'changed-existing-reader'])
+def test_independent_proof_reader_is_bound_to_physical_nl1_without_rewriting_source_template(defect):
+    plan = dict(controller='NL1', participants={role: dict(machine_id=letter*32) for role, letter in
+        (('RU','a'), ('NL1','b'), ('NL2','c'))})
+    route = dict(peer=dict(path='/pinned/nl1-reader.json', sha256='d'*64), observation='closure-proof-ru')
+    config = dict(participant='NL1', live={'RU': dict(rpc=route)})
+    binding = dict(path='/source/proof.json', sha256=None, source_sha256='e'*64)
+    if defect == 'controller': plan['controller'] = 'RU'
+    if defect == 'participant': config['participant'] = 'RU'
+    if defect == 'machine-alias': plan['participants']['RU'] = plan['participants']['NL1']
+    if defect == 'extra-owner': plan['participants']['OWNER'] = dict(machine_id='f'*32)
+    if defect == 'changed-existing-reader': binding['rpc'] = dict(route, observation='closure-proof-nl-one')
+    before = json.loads(json.dumps(binding))
+    if defect:
+        with pytest.raises(ValueError, match='LIVE_RPC_'): closure.proof_reader(plan, config, 'RU', binding)
+    else:
+        assert closure.proof_reader(plan, config, 'RU', binding) == dict(binding, rpc=route)
+    assert binding == before
+
+
 def test_finalizer_changes_only_six_hash_slots_and_is_repeatable(synthetic_finalizer):
     root, pin, config, value, capture = synthetic_finalizer
     receipt = closure.finalize(root, pin)

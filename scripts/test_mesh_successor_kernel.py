@@ -190,6 +190,10 @@ def main(*, inside_run=inside, entry_script=__file__):
     parser.add_argument('--authority-runtime', type=Path)
     parser.add_argument('--mailbox-code', type=Path)
     parser.add_argument('--mailbox-runtime', type=Path)
+    parser.add_argument('--normal-api', type=Path)
+    parser.add_argument('--maintenance-api', type=Path)
+    parser.add_argument('--snapshot-api', type=Path)
+    parser.add_argument('--mesh-core', type=Path)
     parser.add_argument('--inside', action='store_true')
     arguments = parser.parse_args()
     os.umask(0o077)
@@ -202,6 +206,15 @@ def main(*, inside_run=inside, entry_script=__file__):
     assert arguments.nl_archive and arguments.ru_archive
     assert (arguments.authority_sources is None) == (arguments.authority_runtime is None)
     assert (arguments.mailbox_code is None) == (arguments.mailbox_runtime is None)
+    normal_inputs = (('normal-api.pyz', arguments.normal_api,
+        '8dc28681029ec74b574c91fbc5cec31b13d82aa9817391ded108cdf5844663fe'),
+        ('maintenance-api.pyz', arguments.maintenance_api,
+        '1f1d2c8e56119c58a44fd3edf7cedf167f6761b7c81a6023e8b600a6049720e4'),
+        ('snapshot-api.pyz', arguments.snapshot_api,
+        '6dd51ead36a977abd4e6afee978d81df229ac767a6315bc4b2347328bde60c84'),
+        ('mesh-core', arguments.mesh_core,
+        '968216f5ddc5442229d667e07ce1a9bbd038a9574e0edd8709f396980d0c39ff'))
+    assert all(path is None for name, path, checksum in normal_inputs) or all(path is not None for name, path, checksum in normal_inputs)
     root.mkdir(mode=0o700, exist_ok=False)
     for role, hashes in RECEIVERS.items():
         archive = arguments.ru_archive if role == 'RU' else arguments.nl_archive
@@ -221,6 +234,11 @@ def main(*, inside_run=inside, entry_script=__file__):
         for name, path in [('mailbox-code', arguments.mailbox_code), ('mailbox-runtime', arguments.mailbox_runtime)]:
             assert path.is_file() and 0 < path.stat().st_size < 32*1024**2
             shutil.copyfile(path, root/'native'/(name+'.tar.gz'))
+    for name, path, checksum in normal_inputs:
+        if path is not None:
+            assert path.is_file() and 0 < path.stat().st_size < 64*1024**2
+            assert hashlib.sha256(path.read_bytes()).hexdigest() == checksum, 'NORMAL_RUNTIME_INPUT_PIN'
+            shutil.copyfile(path, root/'native'/name)
     name = 'fc-successor-kernel-'+os.urandom(5).hex()
     export = name+'-export'
     created = False

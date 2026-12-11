@@ -190,7 +190,8 @@ def test_actual_capture_then_handler_death_is_reconciled_without_replaying_or_le
 
 
 @pytest.mark.parametrize('preflight_fail', [False, True])
-def test_canonical_composer_delegates_capture_and_keeps_independent_verification_apply(composed, monkeypatch, preflight_fail):
+@pytest.mark.parametrize('physical_controller', [False, True])
+def test_canonical_composer_delegates_capture_and_keeps_independent_verification_apply(composed, monkeypatch, preflight_fail, physical_controller):
     from scripts import mesh_transfer_operation as operation
     plan, path, pin = composed
     root = path.parent
@@ -221,6 +222,14 @@ def test_canonical_composer_delegates_capture_and_keeps_independent_verification
     plan['participants']['RU'] = {name: config['source'][name] for name in ('machine_id', 'boot_id')}
     plan['capture']['plan_path'] = client['capture']['plan_path']
     plan['steps']['capture'] = step
+    if physical_controller:
+        plan['controller'] = 'NL1'
+        del plan['participants']['OWNER']
+        plan['participants']['NL2']['machine_id'] = 'c'*32
+        machine = root/'controller-machine'
+        machine.write_text(plan['participants']['NL1']['machine_id']+'\n')
+        machine.chmod(0o600)
+        monkeypatch.setattr(operation, 'MACHINE', machine)
     plan['steps']['delivery'] = step_fixture(root, plan, 'delivery', root/'actor.py',
         output=config['capture']['output'], delivered=plan['capture']['delivered'])
     original = operation.component
