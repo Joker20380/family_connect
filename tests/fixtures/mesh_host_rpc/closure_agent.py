@@ -232,11 +232,7 @@ def proof_plan(common, components, entry):
     retained = json.loads(Path(entry['path']).read_bytes())
     runtime = [Path(PYTHON), native.CANONICAL/'awg-gateway.py', Path(retained['native']['path']),
         native.CANONICAL/'paid-transport.pyz', native.CANONICAL/'transport-enforcement.json']
-    public = base64.b64encode(bytes(range(1, 33))).decode()
-    email = '1'*32+'@family.test'
-    expected = dict(awg={public: '10.254.90.2/32'}, xray={email: dict(email=email,
-        account=dict(id='11111111-1111-4111-8111-111111111111', flow='xtls-rprx-vision',
-                     _TypedMessage_='xray.proxy.vless.Account'))})
+    expected = expected_transports(identity_bindings())
     readbacks = {}
     for name, unit in zip(('awg', 'xray'), units):
         properties = receiver.unit_read(unit, budget)
@@ -633,7 +629,40 @@ def deliver_proofs():
     return dict(result='ACTUAL_PHYSICAL_DOMAIN_PROOFS_DELIVERED', proofs=results)
 
 
+def expected_transports(identity):
+    email = identity['device']+'@family.test'
+    return dict(awg={identity['public_key']: '10.254.90.2/32'}, xray={email: dict(email=email,
+        account=dict(id=identity['tcp_id'], flow='xtls-rprx-vision',
+                     _TypedMessage_='xray.proxy.vless.Account'))})
+
+
+def identity_bindings():
+    if Path('/opt/fc-native-input/normal-api.pyz').is_file():
+        identity = read('paid-fixture.json')
+        assert set(identity) == {'device', 'public_key', 'tcp_id'}, 'PUBLIC_FIXTURE_BINDINGS_ONLY'
+        return identity
+    return dict(device='1'*32, public_key=base64.b64encode(bytes(range(1, 33))).decode(),
+                tcp_id='11111111-1111-4111-8111-111111111111')
+
+
 def payload():
+    identity = identity_bindings()
+    if Path('/opt/fc-native-input/normal-api.pyz').is_file():
+        assert ROLE == 'RU', 'CANONICAL_SOURCE_SNAPSHOT_REQUIRED'
+        archive = closure.static.BASE/closure.static.LEGACY_PAID
+        assert host.pin(archive)['sha256'] == closure.static.SOURCES[closure.static.LEGACY_PAID]
+        access = closure.static.BASE/'friends-access'
+        result = native.command([str(access/'venv/bin/python'), '-I', '-B', '-c',
+            'import sys,json;sys.path.insert(0,sys.argv[1]);'
+            'from control.friends.transport_policy import snapshot;'
+            'print(json.dumps(snapshot(sys.argv[2],sys.argv[3])))',
+            str(archive), str(access/'access.db'), native.NODES[ROLE]])
+        envelope = json.loads(result.stdout)
+        assert len(envelope['decisions']) == 1, 'ONE_CANONICAL_PAID_DEVICE_REQUIRED'
+        decision = envelope['decisions'][0]
+        assert all(decision[name] == value for name, value in identity.items()), 'IDENTITY_MISMATCH'
+        assert decision['cohort'] and decision['allowed'] and decision['state'] == 'active'
+        return dict(identity, paid=envelope)
     now = int(time.time())
     public = base64.b64encode(bytes(range(1, 33))).decode()
     decision = dict(device='1'*32, public_key=public, tcp_id='11111111-1111-4111-8111-111111111111', cohort=True,
@@ -699,15 +728,23 @@ def inspect():
     rebooted = original_boot != rpc.BOOT.read_text().strip()
     records = json.loads((native.CANONICAL/'transport-state.json').read_bytes())['records']
     assert {record['boot'] for record in records.values()} == {original_boot}, 'OLD_PAID_LEASE_CHANGED'
+    check_lease(records, identity_bindings(), original_boot, rebooted,
+        read('reboot-lease.json') if rebooted else None)
     assert state['engine_peers'] == (0 if rebooted else 1), 'ACTUAL_NATIVE_LEASE_BOOT_ENFORCEMENT'
+    tcp = json.loads(native.command([str(native.CANONICAL.parent/'friends-tcp/xray'), 'api', 'inbounduser',
+        '--server=127.0.0.1:18085', '-tag=friends']).stdout)
     if rebooted:
-        tcp = json.loads(native.command([str(native.CANONICAL.parent/'friends-tcp/xray'), 'api', 'inbounduser',
-            '--server=127.0.0.1:18085', '-tag=friends']).stdout)
         assert not tcp.get('users'), 'OLD_TCP_LEASE_MUST_NOT_SURVIVE_REBOOT'
+    else:
+        identity = identity_bindings()
+        assert [(user['email'], user['account']['id']) for user in tcp.get('users', [])] == [
+            (identity['device']+'@family.test', identity['tcp_id'])], 'LIVE_TCP_IDENTITY_REQUIRED'
+    check_lease(records, identity_bindings(), original_boot, rebooted,
+        read('reboot-lease.json') if rebooted else None)
     unit = read('setup.json')['unit']
     attempt = native.command(['systemctl', 'start', unit], check=False)
     assert attempt.returncode != 0, 'OLD_PID1_WRITER_MUST_REMAIN_FENCED'
-    attempt = native.command([PYTHON, str(native.CANONICAL/'awg-gateway.py'), 'register'], payload(), check=False)
+    attempt = native.command([PYTHON, str(native.CANONICAL/'awg-gateway.py'), 'register'], read('released-payload.json'), check=False)
     assert attempt.returncode == 75, 'OLD_ENTRYPOINT_MUST_REMAIN_CLOSED'
     http_state = None
     if (ROOT/'http-binding.json').exists():
@@ -756,6 +793,22 @@ def lose_response():
     return dict(response_retained_sha256=checksum)
 
 
+def check_lease(records, identity, original_boot, rebooted, preflight=None):
+    assert set(records) == {identity['device']}, 'IDENTITY_MISMATCH'
+    cached = records[identity['device']]
+    decision = cached['decision']
+    assert all(decision[name] == value for name, value in identity.items()), 'IDENTITY_MISMATCH'
+    assert decision['cohort'] and decision['allowed'] and decision['identity_allowed'], 'PAID_LEASE_REQUIRED'
+    assert cached['boot'] == original_boot, 'OLD_PAID_LEASE_CHANGED'
+    assert time.time() < decision['valid_until'], 'REBOOT_LEASE_EXPIRED_INCONCLUSIVE'
+    evidence = {name: cached[name] for name in ('decision', 'boot', 'deadline', 'prepared')}
+    if rebooted:
+        assert preflight == evidence, 'PREBOOT_LIVE_LEASE_EVIDENCE_REQUIRED'
+    else:
+        assert time.monotonic() < cached['deadline'], 'PREBOOT_LEASE_EXPIRED'
+    return evidence
+
+
 def source_chat_snapshot():
     guard()
     assert ROLE == 'RU'
@@ -777,10 +830,25 @@ def handle(request):
     if action == 'connect': return connect(request['hosts'])
     if action == 'execute': return execute(request['phase'])
     if action == 'payload':
-        assert ROLE == 'NL1'
+        assert ROLE == ('RU' if Path('/opt/fc-native-input/normal-api.pyz').is_file() else 'NL1')
         return payload()
+    if action == 'paid-fixture':
+        guard()
+        assert Path('/opt/fc-native-input/normal-api.pyz').is_file()
+        if ROLE != 'RU':
+            assert not (ROOT/'paid-fixture.json').exists(), 'FIXTURE_ALREADY_BOUND_NO_REPLAY'
+            assert set(request['identity']) == {'device', 'public_key', 'tcp_id'}
+            document(ROOT/'paid-fixture.json', request['identity'])
+        return identity_bindings()
     if action == 'release': return release(request['payload'])
     if action == 'inspect': return inspect()
+    if action == 'reboot-preflight':
+        result = inspect()
+        assert not result['old_lease_boot_fenced'], 'ORIGINAL_BOOT_REQUIRED'
+        records = json.loads((native.CANONICAL/'transport-state.json').read_bytes())['records']
+        cached = check_lease(records, identity_bindings(), read('plan.json')['participants'][ROLE]['boot_id'], False)
+        document(ROOT/'reboot-lease.json', cached)
+        return result
     if action == 'lose-response': return lose_response()
     if action == 'deliver-proofs': return deliver_proofs()
     if action == 'reader-proofs': return reader_proofs(request['hosts'])

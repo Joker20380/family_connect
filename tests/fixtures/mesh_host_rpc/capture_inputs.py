@@ -26,6 +26,25 @@ def source_imports():
     return normal
 
 
+def seed_paid(access, device, now):
+    from control.friends import paid_beta, support_ids
+    with access.db() as database:
+        support = support_ids.registered(database, device.reference)
+        assert support is not None, 'EXISTING_SUPPORT_IDENTITY_REQUIRED'
+        database.execute('UPDATE device_support SET platform=?,app_version=?,version_code=?,last_seen=? WHERE device=?',
+            ('android', paid_beta.PAID_ANDROID_VERSION, paid_beta.PAID_ANDROID_VERSION_CODE, now, device.reference))
+    with paid_beta.connection(access.path, write=True) as database:
+        paid_beta.migrate(database)
+        paid_beta.apply_event(database, support, 'payment', 'physical-fixture-payment',
+            'synthetic-isolated-fixture-not-a-real-payment', now=now, period_start=now,
+            paid_until=now+3600, apk_sha256=paid_beta.PAID_ANDROID_APK_SHA256)
+        status = paid_beta.status(database, support, now)
+        assert status['cohort'] and status['paid_allow'] and status['effective_state'] == 'active'
+        records = database.execute('SELECT device,wg,tcp FROM devices').fetchall()
+        assert len(records) == 1 and records[0]['device'] == device.reference
+        return dict(zip(('device', 'public_key', 'tcp_id'), records[0]))
+
+
 def seed():
     assert os.geteuid() == 0 and ROOT.is_dir() and SOURCE.stat().st_uid == 0
     assert Path('/etc/fc-fixture-role').read_text().strip() == 'RU'
@@ -87,12 +106,17 @@ def seed():
     chat_private = identity_root/'chat.identity'
     chat_private.write_bytes(chat_identity.get_private_key())
     chat_private.chmod(0o600)
-    report = json.dumps(dict(schema=1, report_id='d'*32, platform='linux', version_code=1,
+    from control.friends import paid_beta
+    report = json.dumps(dict(schema=1, report_id='d'*32,
+                            platform='android' if normal.is_file() else 'linux',
+                            version_code=paid_beta.PAID_ANDROID_VERSION_CODE if normal.is_file() else 1,
                             sampled_at_ms=int(time.time())*1000, consent=True, metrics={}))
     purpose = 'diagnostics:'+whole.digest(report.encode())
     challenge = access.challenge(device.public_identity, device.wireguard_public_key, purpose)
     diagnostics.request(access, ACCESS/'diagnostics.sqlite',
                         dict(proof=device.prove_transport_key(challenge['challenge']), report=report))
+    if normal.is_file():
+        save(ROOT/'paid-fixture.json', seed_paid(access, device, int(time.time())))
     with technical_metadata.store(ACCESS/'technical-metadata.sqlite'):
         pass
     notices = Notices(ACCESS/'notices.sqlite')

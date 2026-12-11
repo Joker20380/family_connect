@@ -21,6 +21,19 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December — **SELECTED IDENTITY_MISMATCH FIXTURE CORRECTION IMPLEMENTED.** Owner explicitly
+selects the previously separate paid-identity risk, superseding the no-start note below only
+for this source/test iteration. Dependencies: checkpoint c770ae8b, retained12:20 identity
+experiment, unchanged pinned normal API/reconcile/transport/native inputs. Gate: one real
+capture identity and paid-cohort enrollment; independent public proof bindings; read-only
+snapshot after fence with ordinary120s TTL; real pinned original FAIL/fixed PASS; identity,
+record counts, renewal, negative subscription/revocation/expiry and boot controls; scheduling
+regressions, diff check and ordinary verified push. Local gate:391 focused root checks
+and37 final identity/scheduling/reader checks PASS,0 FAIL/skip; diff check PASS.
+No production-code change is needed by these local checks. Physical timing/acceptance stays
+NOT_RUN; do not launch VM, CI, deployment or any queued task after the source report.
+[Selected gate and retained limits](releases/2026-12-10-mesh-migration.md#isolated-paid-identity-continuity-11december).
+
 11December — **SELECTED SOURCE-ONLY FIXTURE OPTIMIZATION IMPLEMENTED.** Supersedes the diagnostic
 NEXT below: retained analysis confirms lease expiry, not a paid-watch security defect.
 Parallelize only independently proven retire/local-attest host groups; preserve prerequisites,

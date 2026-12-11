@@ -243,5 +243,5 @@ def test_safe_timing_keeps_failed_stage_and_does_not_change_request(fails):
     assert calls == [('canonical', dict(phase='admit', _timeout=150))]
     assert result['stage_timings'] == [dict(stage='admission', host_started_at=105, host_finished_at=121,
         completed=not fails, duration_seconds=16, decision_observed_at=0, valid_until=120,
-        lease_clock='HOST_WALL_ESTIMATE_OF_NL1_DECISION', lease_remaining_start_seconds=15,
+        lease_clock='HOST_WALL_ESTIMATE_OF_SOURCE_DECISION', lease_remaining_start_seconds=15,
         lease_remaining_end_seconds=-1)]

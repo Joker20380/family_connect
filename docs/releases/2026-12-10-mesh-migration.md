@@ -1,5 +1,63 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Isolated paid identity continuity (11December)
+
+Bounded source/test correction from c770ae8b, using the existing read-only experiment
+`/mnt/data/family-connect-work/identity-continuity-20261211-1220/ANALYSIS.md`; no general
+rediagnosis or physical run. Normal-runtime seed retains its one genuine device and API
+identity. A coherent synthetic Android108 baseline/support identity/APK pin permits the
+ordinary pinned apply_event(payment) enrollment. No subscription SQL, second user, real
+payment, policy exception or production data is introduced. Older fixture modes retain
+their existing bindings and subscription setup.
+
+Only device/WG-public/TCP identifiers are sent from RU to NL1/NL2 before proof plans.
+Expected AWG/Xray maps are built from these independent canonical inputs, never readback.
+After witness/fence and immediately before release, RU uses the unchanged pinned
+paid-reconcile snapshot on the same access.db through its ordinary read-only connection.
+No fenced writer is reopened. Snapshot preserves cohort/revision/paid_until/grace_until
+and the ordinary120s lease. Existing scheduler/reader function ASTs match c770ae8b exactly;
+host-wall timing is now labelled SOURCE_DECISION rather than incorrectly naming NL1.
+
+The regression verifies all input pins, executes normal-api enrollment, paid-reconcile
+snapshot and each role's actual paid-transport/native register/reconcile in separate
+processes, with only clocks, engine IO and filesystem wiring isolated. Original FAIL:
+paid cache1→2, peer DB1→1, old permission unchanged and removed after its deadline;
+identity-only alignment still raises TERMINAL_DECISION. Fixed PASS on all three roles:
+one registry device, cache1→1 and peer DB1→1; first successor publication is applied,
+updates the original record, increases valid_until and retains AWG/TCP access at old
+deadline+1. Device rows/API identity and keys remain unchanged. Foreign binding,
+incompatible subscription and stale/revoked decisions are refused; absent renewal,
+ordinary expiry stays fail-closed. Actual payload wrapper also invokes the real pinned
+snapshot at current wall time and leaves the registry bytes unchanged.
+
+Independent deterministic boot control holds wall and monotonic clocks fixed while
+changing boot_id: the same unexpired lease permits on its original boot and denies on
+the new boot. Physical inspect retains all prior gates, adds exact identity/live TCP
+checks, and requires positive preboot lease evidence. It compares immutable lease fields,
+not the watch's mutable application observation. An expired postboot lease raises
+REBOOT_LEASE_EXPIRED_INCONCLUSIVE, never physical boot-fencing PASS.
+
+Focused validation: **391 PASS,0 FAIL/skip in53.64s**, covering paid identity, device identity,
+paid_beta, Android baseline, transport enforcement/lifecycle, closure scheduling/reader,
+closure host/RPC, RPC diagnostics and host RPC. After adding on-disk client-key preservation
+and the final post-query lease check: **37 PASS,0 FAIL/skip in1.67s**, identity/scheduling/
+reader profile. git diff --check PASS. Pinned checks require FC_PAID_CONTINUITY_INPUTS
+pointing to the retained experiment and FC_NORMAL_API_ARCHIVE to the checked normal API
+archive; without explicit local inputs that single integration test is skipped, never
+downloaded or replaced by current source. This run supplied both and had no skips.
+Logs, including initial test-environment setup refusals (permissions, scratch ancestry,
+missing provisioning/machine-id and temporary interpreter wiring), are retained under
+`/mnt/data/family-connect-work/paid-identity-fix-20261211-1344/`.
+Tests use the existing control/identity lockfile venv and prepared network-disabled
+container, root-owned private scratch and synthetic container machine-id; no image build.
+Original evidence and pinned archives/hashes are unchanged/read-only. Disposable test
+state is removed with containers; only bounded logs remain. No production service,
+OWNER forwarding, UNKNOWN/no-replay rule, installed/public/invitation version, installer
+or signed catalog changes. Rollout: source checkpoint only; rollback: revert this fixture
+commit, no operational rollback. Physical admission headroom, real capture/delivery,
+scheduled publication and reboot acceptance remain NOT_RUN; local engine IO is simulated.
+No production-code blocker is identified; stop after the requested source report.
+
 ## Isolated fixture host scheduling (11December)
 
 Source-only iteration from02f037c0, following the retained LEASE_EXPIRY:CONFIRMED analysis.

@@ -32,7 +32,7 @@ def timed_request(result, stage, guest, action, *, decision=None, **options):
     timing = dict(stage=stage, host_started_at=time.time(), completed=False)
     if decision is not None:
         timing.update(decision_observed_at=decision['observed_at'], valid_until=decision['valid_until'],
-            lease_clock='HOST_WALL_ESTIMATE_OF_NL1_DECISION',
+            lease_clock='HOST_WALL_ESTIMATE_OF_SOURCE_DECISION',
             lease_remaining_start_seconds=decision['valid_until']-timing['host_started_at'])
     result.setdefault('stage_timings', []).append(timing)
     try:
@@ -82,6 +82,9 @@ def inside(root):
             recipient=initial['NL1']['identity'], _timeout=60)
         normal = (root/'native/normal-api.pyz').exists()
         if normal:
+            identity = guests['RU'].request('paid-fixture')
+            for role in ('NL1', 'NL2'):
+                assert guests[role].request('paid-fixture', identity=identity) == identity
             result['gateway_staging'] = {}
             for role in ('NL1', 'NL2'):
                 material = guests['RU'].request('gateway-material', role=role)
@@ -134,7 +137,7 @@ def inside(root):
         result['pending_input_preflight'] = controller.request('pending-input-preflight')
         assert len(timed_request(result, 'witness', controller, 'execute', phase='witness', _timeout=90)['answers']) == 3+chat+cohort
         assert len(timed_request(result, 'fence', controller, 'execute', phase='fence', _timeout=180)['answers']) == 9+2*chat+3*cohort
-        payload = timed_request(result, 'payload', controller, 'payload')
+        payload = timed_request(result, 'payload', guests['RU'] if normal else controller, 'payload')
         decision = payload['paid']['decisions'][0]
 
         def measured(stage, guest, action, **options):
@@ -184,6 +187,7 @@ def inside(root):
         assert replay == completed
         result['response_loss_readback_no_reexecution'] = 'PASS'
         for role in ('RU', 'NL2', 'NL1'):
+            assert guests[role].request('reboot-preflight') == before[role]
             after = guests[role].reset()
             assert after['identity'] == initial[role]['identity'] and after['boot_id'] != initial[role]['boot_id']
             readback = guests[role].request('inspect')

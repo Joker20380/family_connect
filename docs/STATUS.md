@@ -1,5 +1,19 @@
 # Текущее состояние / Current state
 
+11December — **ISOLATED PAID IDENTITY CONTINUITY; SOURCE ONLY.** Selected correction from
+c770ae8b uses the existing capture-seeded device, synthetic Android paid enrollment through
+apply_event, public-only precomputed proof bindings and a fresh pinned read-only RU snapshot
+after witness/fence, before release. TTL120, paid-watch, subscription policy and all closure
+predicates are unchanged. Pinned RU/NL1/NL2 regression reproduces original1→2 paid records and
+verifies corrected1→1, peer DB1→1, same identity and renewal beyond the original deadline.
+Reboot now requires positive matching live-lease evidence and an unexpired post-boot lease;
+expiry cannot count as boot-fencing PASS. Focused root profile391 PASS; final identity/
+scheduling/reader profile37 PASS,0 FAIL/skip; git diff --check PASS.
+No production changes, VM, build, deployment, release/version/catalog change or manual CI.
+Physical capture/admission/scheduled-renewal/reboot timing remains unqualified, not a local
+test claim. No next task is authorized by this source checkpoint.
+[Tests, exact scope and rollback](releases/2026-12-10-mesh-migration.md#isolated-paid-identity-continuity-11december).
+
 11December — **ISOLATED FIXTURE HOST SCHEDULING; SOURCE ONLY.** The separately retained
 diagnosis confirms lease expiry in the10:42 rehearsal: paid-watch correctly denied access.
 Only fixture retire and host-local attest now overlap across at most three physical hosts;
