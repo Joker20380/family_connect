@@ -21,6 +21,16 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December09:26UTC — **STEP4.2: LOAD TEST CONTEXT CORRECTION.** Nonroot interpreter
+coverage now calls sample_load_cycle; the secure wrapper remains covered with real History
+and SQLite in the existing root profile, including bad parent owner/mode refusal before
+child execution. Baseline UID1000 FAIL; corrected standard profile3PASS; root profile57PASS,
+both with0FAIL/0SKIP. The reported HISTORY_DIRECTORY_OWNER test mismatch is resolved locally;
+this is not a full phase0 workflow result.
+No production/security/CI-routing change. NL control candidate source closure mismatch
+remains the next separately authorized task; no automatic continuation or migration.
+[Step4.2 checkpoint](releases/2026-12-10-mesh-migration.md#step-42-load-test-history-context-11december0926utc).
+
 11December09:12UTC — **STEP4.1: TEST-ONLY WITNESS PREFLIGHT CONTRACT.** Global completion
 order was an invalid test requirement; full per-host ordered coverage now uses actual ROLES
 and synchronized snapshots. Root reproduction FAIL→PASS;155closure checks pass, including

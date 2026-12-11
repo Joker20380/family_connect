@@ -676,13 +676,14 @@ def test_failure_reason_exposes_only_bounded_codes(kind, reason):
 
 def test_load_runner_uses_system_python_without_changing_normal_python(monkeypatch, tmp_path):
     module = runner_module()
-    (tmp_path / 'records').mkdir()
+    cycle = tmp_path / 'records/publications/load/load-sample-load-identity-test'
+    cycle.mkdir(mode=0o700, parents=True)
     settings = dict(script=dict(path='/public/load.py', sha256='a' * 64),
                     config=dict(path='/public/plan.json', sha256='b' * 64), output='/derived/load.json',
                     identity=dict(name='fc-load', uid=993, gid=980))
     config = dict(root=str(tmp_path), python='/private/venv/bin/python', load_publisher=settings)
+    receipt = dict(effect_id='c' * 64)
     calls = []
-    monkeypatch.setattr(module, 'invocation', lambda: 'load-identity-test')
     monkeypatch.setattr(module, 'process_identity', lambda: dict(pid=123))
     monkeypatch.setattr(module.target, 'runtime_identity', lambda value: dict(kind='unit-test-parent-identity'))
     monkeypatch.setattr(module.target, 'pinned', lambda binding: b'public')
@@ -695,11 +696,14 @@ def test_load_runner_uses_system_python_without_changing_normal_python(monkeypat
         calls.append((arguments, options))
         return subprocess.CompletedProcess(arguments, 0)
     monkeypatch.setattr(module.subprocess, 'run', completed)
-    module.sample_load(config, dict(effect_id='c' * 64))
+    module.sample_load_cycle(config, receipt, cycle)
+    assert len(calls) == 1
     assert calls[0][0][:4] == ['/usr/bin/python3.14', '-I', '-B', '/public/load.py']
     assert callable(calls[0][1]['preexec_fn'])
     assert config['python'] == '/private/venv/bin/python'
-    intent = json.loads((tmp_path / 'records/publications/load/load-sample-load-identity-test/intent.json').read_bytes())
+    intent = json.loads((cycle / 'intent.json').read_bytes())
+    assert intent['sample_id'] == cycle.name
+    assert intent['effect_id'] == receipt['effect_id']
     assert intent['runtime_identity'] == dict(kind='unit-test-parent-identity') and intent['business_replay'] is False
 
 

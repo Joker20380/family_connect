@@ -1,5 +1,11 @@
 # Production state — current verified facts
 
+**11December09:26UTC test-only update:** Step4.2 separates the nonroot interpreter unit
+test from root-only runtime-history integration. HISTORY_DIRECTORY_OWNER and all production
+code remain unchanged. No production probe, installation, service/timer/verifier, forwarding,
+VM, renewal or migration change; prior operational timestamps are not refreshed.
+[Test scope](releases/2026-12-10-mesh-migration.md#step-42-load-test-history-context-11december0926utc).
+
 **11December09:12UTC test-only update:** Step4.1 corrects the witness-preflight test's
 global-order assumption and verifies failure before closure execution/intents. No
 production algorithm, installed binary, deployment, service/timer/verifier, forwarding,

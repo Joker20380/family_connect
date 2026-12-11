@@ -25,6 +25,57 @@ def runner():
     return module
 
 
+def test_sample_load_initializes_secure_history_before_cycle(monkeypatch, tmp_path):
+    module = runner()
+    (tmp_path / 'records').mkdir(mode=0o700)
+    config = dict(root=str(tmp_path))
+    receipt = dict(effect_id='c' * 64)
+    cycle = tmp_path / 'records/publications/load/load-sample-history-integration'
+    calls = []
+    monkeypatch.setattr(module, 'invocation', lambda: 'history-integration')
+
+    def sample_cycle(actual_config, actual_receipt, actual_cycle):
+        calls.append((actual_config, actual_receipt, actual_cycle))
+        assert actual_config is config and actual_receipt is receipt
+        assert actual_cycle == cycle and actual_cycle.is_dir()
+        history.directory(actual_cycle)
+        assert actual_cycle.stat().st_mode & 0o777 == 0o700
+        folder = tmp_path / 'records/history/load'
+        assert folder.stat().st_mode & 0o777 == 0o700
+        assert json.loads((folder / 'identity.json').read_bytes()) == dict(
+            schema='fc-mesh-runtime-history-v1', effect_id=receipt['effect_id'], stream='load')
+        database = folder / 'archive.sqlite3'
+        assert database.stat().st_uid == 0 and database.stat().st_mode & 0o777 == 0o600
+        with sqlite3.connect(database) as connection:
+            assert connection.execute('SELECT effect,stream FROM checkpoint WHERE id=1').fetchone() == (
+                receipt['effect_id'], 'load')
+
+    monkeypatch.setattr(module, 'sample_load_cycle', sample_cycle)
+    module.sample_load(config, receipt)
+    assert calls == [(config, receipt, cycle)]
+
+
+@pytest.mark.parametrize('unsafe_parent', ['owner', 'mode'])
+def test_sample_load_rejects_unsafe_history_parent_before_cycle(monkeypatch, tmp_path, unsafe_parent):
+    module = runner()
+    parent = tmp_path / 'parent'
+    root = parent / 'runtime'
+    (root / 'records').mkdir(mode=0o700, parents=True)
+    history.directory(root)
+    if unsafe_parent == 'owner':
+        os.chown(parent, 1000, 1000)
+    else:
+        parent.chmod(0o777)
+    calls = []
+    monkeypatch.setattr(module, 'invocation', lambda: 'history-integration')
+    monkeypatch.setattr(module, 'sample_load_cycle', lambda *arguments: calls.append(arguments))
+    with pytest.raises(ValueError, match='^HISTORY_DIRECTORY_OWNER$'):
+        module.sample_load(dict(root=str(root)), dict(effect_id='c' * 64))
+    assert calls == []
+    assert not (root / 'records/publications/load/load-sample-history-integration').exists()
+    assert not (root / 'records/history/load/archive.sqlite3').exists()
+
+
 def record(root, number, result='NOOP'):
     cycle = root / 'records/cycles' / ('scheduled-0000000000-' + str(number).zfill(16))
     cycle.mkdir(parents=True, mode=0o700)

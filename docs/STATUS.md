@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+11December09:26UTC — **STEP4.2: STANDARD LOAD TEST SEPARATED FROM ROOT HISTORY.**
+The original interpreter test reproduces HISTORY_DIRECTORY_OWNER at actual UID/EUID1000:
+it calls the secure-history wrapper with nonroot-owned temporary directories. It now
+tests sample_load_cycle directly, retaining interpreter/identity/no-replay assertions and
+adding sample_id/effect_id checks. Standard context is unchanged;3focused checks PASS.
+Real root sample_load/History integration covers initialization and unsafe parent owner/mode
+rejection before any child operation; complete runtime-history profile:57PASS/0FAIL/0SKIP.
+Production code/security checks are unchanged; no deployment, VM, renewal or migration.
+Remaining separately selected task: NL control candidate source closure mismatch.
+[Step4.2 evidence](releases/2026-12-10-mesh-migration.md#step-42-load-test-history-context-11december0926utc).
+
 11December09:12UTC — **STEP4.1 TEST CONTRACT CORRECTED; PRODUCTION CODE UNCHANGED.**
 Witness preflight compares complete ordered lists per physical host, not global thread
 order; Lock/Event make collection safe and interleaving deterministic. All five missing-role

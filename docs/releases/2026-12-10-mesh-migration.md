@@ -1,5 +1,45 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Step 4.2 load test history context (11December0926UTC)
+
+Bounded15-minute iteration starts09:21:30UTC on clean
+`a803e865ab43de9f0583065c60e82d93a424ddd4`, same worktree/feature branch.
+The original `test_load_runner_uses_system_python_without_changing_normal_python`
+fails once under real UID/EUID1000, with the standard CI context plugin enabled.
+Its sample_load call reaches History.directory through runner.py:636 and
+mesh_runtime_history.py:56/34;
+nonroot-owned temporary ancestors violate the required root ownership. This is a test
+boundary/context mismatch, not a demonstrated production History defect.
+
+The standard test now creates its own mode0700 cycle and calls sample_load_cycle.
+It retains exact system Python, -I/-B/load script, preexec_fn, unchanged private venv,
+runtime_identity and business_replay=False checks; sample_id/effect_id and one child
+invocation are explicit. The unused invocation replacement is removed. CI routing stays
+standard/nonroot; no skip, xfail or selection exclusion is added.
+
+New root integration uses real sample_load, History, SQLite and root-owned tmpfs ancestors;
+only invocation and the child sample_load_cycle are replaced. At the single child call,
+it verifies receipt/cycle identity, the mode0700 cycle/history directories, mode0600 root
+database, admission marker and effect/stream checkpoint. Real parent chown to UID1000
+and chmod0777 each retain exact HISTORY_DIRECTORY_OWNER, with no cycle/SQLite initialization
+or child invocation. History.directory, History and geteuid are never replaced or weakened.
+
+Original standard test:1FAIL; corrected test plus interpreter-pin/service-capability
+checks:3PASS/0FAIL/0SKIP at UID/EUID1000. Complete `test_mesh_runtime_history.py`:
+57PASS/0FAIL/0SKIP at UID/EUID0 in101.70s, including the3new integration cases,
+UNKNOWN/no-replay, SIGKILL recovery, archive integrity and admission binding checks.
+Both profiles reuse `fc-ha-prepared-owner:hppl5ohr`
+(`sha256:4392d4b7ba7b73886e03b0449a6074aadd8c6638da029f0cda75a05586b82f3f`),
+network disabled,2CPU/1GiB memory/768MiB isolated tmpfs; no build or VM is used.
+Private before/after/root logs: `/mnt/data/family-connect-work/load-history-20261211-0921/`.
+Both disposable test containers exited normally; no matching test container remains.
+Only compact private logs are retained; existing images/evidence are not cleaned or moved.
+Production code, History security and CI context routing are unchanged. No production
+operation/deployment, renewal, disk cleanup, full pytest or manual workflow. Existing
+UNKNOWN/evidence are retained; no rollout or migration acceptance is implied.
+NL control candidate source closure mismatch from phase0 `48743294135` remains open for
+a separately selected iteration; automatic CI is not awaited and no next task is started.
+
 ## Step 4.1 witness preflight test contract (11December0912UTC)
 
 Bounded15-minute iteration starts09:12:19UTC on clean
