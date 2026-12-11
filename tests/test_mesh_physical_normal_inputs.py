@@ -114,6 +114,31 @@ def test_pending_chat_input_is_fresh_before_close_without_ttl_changes(tmp_path, 
     assert path.read_bytes() == raw
 
 
+@pytest.mark.parametrize('fault', [None, 'missing', 'plan', 'receipt'])
+def test_deferred_route_configuration_does_not_authorize_closure(tmp_path, fault):
+    if os.geteuid() != 0:
+        pytest.skip('root-owned isolated preflight')
+    source = Path(__file__).parent/'fixtures/mesh_host_rpc/normal_composition.py'
+    spec = importlib.util.spec_from_file_location('physical_closure_preflight_gate', source)
+    helper = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(helper)
+    helper.ROOT = tmp_path
+    path = tmp_path/'canonical/finalizer/plan.json'
+    path.parent.mkdir(parents=True, mode=0o700)
+    common = dict(operation='isolated-original-operation', manifest_sha256='1'*64, expires_at=1000000)
+    plan = dict(common, source_sha256='2'*64)
+    binding = helper.store(path, plan)
+    checked = helper.cohort.binding(plan, binding['sha256'], 'CLOSURE_SOURCE_GRAPH_VERIFIED_NOT_CLOSED')
+    if fault == 'receipt': checked['result'] = 'ROUTES_READY_PREFLIGHT_PENDING'
+    if fault != 'missing': helper.store(tmp_path/'closure-preflight.json', checked)
+    if fault == 'plan': path.write_text(json.dumps(dict(plan, source_sha256='3'*64)))
+    if fault is None:
+        helper.require_closure_preflight(common)
+    else:
+        with pytest.raises((AssertionError, FileNotFoundError)):
+            helper.require_closure_preflight(common)
+
+
 @pytest.mark.parametrize('fault', [None, 'manual', 'stale', 'future', 'invocation', 'unit', 'exit', 'failed', 'running'])
 def test_physical_renewal_requires_actual_completed_timer_invocation(monkeypatch, fault):
     source = Path(__file__).parent/'fixtures/mesh_host_rpc/normal_acceptance.py'

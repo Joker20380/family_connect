@@ -38,6 +38,14 @@ def pending_input(path, now):
                 remaining_seconds=remaining)
 
 
+def require_closure_preflight(common):
+    path = ROOT/'canonical/finalizer/plan.json'
+    plan = document(path)
+    assert all(plan[name] == common[name] for name in ('operation', 'manifest_sha256', 'expires_at'))
+    expected = cohort.binding(plan, delivery.pin(path)['sha256'], 'CLOSURE_SOURCE_GRAPH_VERIFIED_NOT_CLOSED')
+    assert document(ROOT/'closure-preflight.json') == expected, 'CLOSURE_PREFLIGHT_REQUIRED_BEFORE_EFFECTS'
+
+
 def step(binding, source, interpreter, run, status, result):
     files = {str(path): delivery.pin(path)['sha256'] for path in (SOURCE/'scripts').glob('mesh_*.py')}
     files.update({value['path']: value['sha256'] for value in (delivery.pin(interpreter), delivery.pin(source), binding)})
@@ -76,7 +84,8 @@ def prepare():
         live={role: dict(rpc=binding['rpc']) for role, binding in proofs.items()}, sequence=document(ROOT/'sequence.json'))
     finalizer = store(finalizer_root/'plan.json', dict(schema=cohort.SCHEMA, **common, controller='NL1',
         source_sha256=configuration['source_sha256'], steps=dict(finalize=configuration)))
-    closure.preflight(finalizer_root, finalizer['sha256'], plan_path=Path(finalizer['path']))
+    closure_checked = closure.preflight(finalizer_root, finalizer['sha256'], plan_path=Path(finalizer['path']))
+    assert closure_checked['result'] == 'CLOSURE_SOURCE_GRAPH_VERIFIED_NOT_CLOSED'
     python = str(Path(sys.executable).resolve())
     closure_args = [python, str(Path(closure.__file__).resolve())]
     closure_options = ['--root', str(finalizer_root), '--plan', finalizer['path'], '--plan-sha256', finalizer['sha256']]
@@ -119,8 +128,11 @@ def prepare():
     loaded = operation.load_plan(Path(binding['path']), binding['sha256'])
     operation.preflight_files(loaded, operation.Budget(common['expires_at']))
     admission.load_plan(Path(binding['path']), binding['sha256'])
+    pid1_checked = pid1_preflight(loaded)
+    store(ROOT/'closure-preflight.json', closure_checked)
     return dict(result='CANONICAL_PHYSICAL_COMPOSITION_READY_NOT_CLOSED', operation=binding,
-                activation='NOT_RUN', production_changes=False, pid1_preflight=pid1_preflight(loaded))
+                activation='NOT_RUN', production_changes=False, pid1_preflight=pid1_checked,
+                closure_preflight=closure_checked, closure_steps=len(configuration['sequence']))
 
 
 def delivered(path, checksum, readonly):

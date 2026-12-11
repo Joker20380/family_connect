@@ -21,11 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-11December04:10UTC — NEXT: fresh physical composition with gateway staging before short-lived
-chat input creation, late bound maintenance policy, and a mandatory freshness gate before
-CLOSE. ag qualifies actual PID1 namespace/load but fails retirement on a37-second-expired
-pending chat input. Preserve its partial fences/effects and original result; never replay.
-34 input and3 resource checks pass, not full acceptance. Production and OWNER stay unchanged.
+11December04:22UTC — NEXT: fresh composition after removing the duplicate full closure
+preflight, not a mandatory check. Route configuration explicitly remains unqualified until
+the unchanged complete canonical source-graph/PID1 checks finish. Every closure phase
+requires that exact plan-bound receipt. ah stops safely before CLOSE for input freshness;
+do not lower45-second headroom or change TTL120.41 checks pass; full acceptance remains
+pending. Preserve ag/ah and keep production, OWNER and both bounded observers unchanged.
 
 11December03:59UTC — the next physical composition must observe an actual timer-triggered
 renewal, not activation's former manual first coordinator start. Activation now starts only

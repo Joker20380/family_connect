@@ -1,11 +1,13 @@
 # Текущее состояние / Current state
 
-11December04:10UTC — physical ag passes actual PID1 namespace/load probes and inactive
-runtime staging. It then stops during old-writer retirement: the held chat request expired
-04:02:31UTC but was released04:03:08. Original TTL120 and failure remain unchanged; no
-successor admission/activation, no production writes. Stage gateway runtime before creating
-short-lived closure inputs and require fresh pending input before any CLOSE.34 input and3
-resource checks pass; complete physical acceptance still pending. NEXT: fresh composition.
+11December04:22UTC — physical ah passes actual PID1 namespace/load but correctly stops
+before CLOSE at the new pending-input freshness gate. Timed evidence identifies duplicate
+32.68-second full closure preflight. Keep one unchanged complete check at canonical
+composition, after route preparation, and require its exact receipt before effects; only
+store that receipt after actual PID1 probes succeed.41 input/resource checks pass1.74s.
+Previous ag partial retirement and ah's unclosed state remain retained, never replayed.
+At04:11:24UTC both NL service sets run with unchanged restart counts. At04:20 the observer
+still sees the previous genuine production renewal, not a new one. NEXT: fresh composition.
 
 11December03:59UTC — remove activation's direct coordinator start: only its normal timer
 may initiate the first cycle. Physical acceptance now checks actual monotonic timer trigger,

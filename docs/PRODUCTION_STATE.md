@@ -2,12 +2,20 @@
 
 Last strict production observation: **11 December 2026,02:03:21UTC**.
 Latest accepted real traffic: **02:11:38UTC NL1 /02:12:18UTC NL2**.
-Bounded NL service readback: **11December03:28:24UTC**, both hosts. TLS readback: **11December00:03:09UTC**.
-Development observation: **11December04:10UTC**.
+Bounded NL service readback: **11December04:11:24UTC**, both hosts. TLS readback: **11December00:03:09UTC**.
+Development observation: **11December04:22UTC**.
 Historical evidence below retains its own timestamp; source changes are not deployments.
 
 ## Source, installation and applications
 
+- Source `b0bcfc857b58ef454cf24de27fa4565c463f91b8` is remote-verified, not deployed.
+  Physical ah passes actual PID1 probes then stops safely before CLOSE on the pending-input
+  freshness gate. Its timed trace reveals duplicate full source-graph checks32.68seconds
+  apart from the canonical preparation. One unchanged complete check remains mandatory,
+  with exact receipt enforcement before effects.41 input/resource checks pass1.74s;
+  the new source still needs full physical acceptance and exact-source CI. Production remains
+  unchanged: all selected NL services run at04:11:24 with no new restarts; the04:20 observer
+  sees the previous genuine renewal, not new issuance. Private readback: status-0411-NL1/NL2.
 - Remote-verified source `66efbdb632159e99388d28181411ef00a08707f3`, not deployed.
   Physical ag actually passes PID1 namespace/load and inactive runtime preflight, then
   fails old-writer retirement because its pending chat input expired37seconds before

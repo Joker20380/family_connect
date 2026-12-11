@@ -2,6 +2,21 @@
 
 ## Physical pending input freshness (11December04:10UTC)
 
+Follow-up04:22UTC: `isolated-physical-closure-d71d72a8a881d240` / ah passes actual PID1
+namespace/load probes and stops BEFORE CLOSE on the unchanged45-second freshness gate.
+Timed requests prove initial route connection spends32.68seconds in a complete closure
+source-graph preflight, then canonical composition repeats that check (36.84seconds
+including other gates). Route preparation now explicitly returns PREFLIGHT_PENDING; the
+canonical composition retains the unchanged complete check for all36 steps and both actual
+PID1 probes. Its plan-bound receipt is written only after these gates, and every closure
+phase requires it. No freshness/TTL limit or security assertion is relaxed.41 focused
+checks pass1.74s, including absent/changed/wrong preflight receipt rejection. The corrected
+full composition is pending. Private logs: `closure-kernel-ah/run.log`, `result.json`,
+`normal-input-checks/single-preflight-final-0422.log`. The earlier operation is not replayed.
+At04:11:24 both NL production service sets are active with unchanged restart counts;
+the04:20 bounded observer still reports the earlier genuine renewal. This is not new
+traffic, a new scheduled renewal or autonomous control. No production changes.
+
 `isolated-physical-closure-964b0ecb2b7889d4` / ag proves actual PID1 namespace and load
 preflight and inactive normal-runtime staging on the independent NL1 kernel. It then
 fails while releasing old accepted sessions: native chat exits1. Read-only retained-disk

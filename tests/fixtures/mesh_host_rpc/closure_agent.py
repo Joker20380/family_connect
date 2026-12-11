@@ -456,6 +456,9 @@ def connect(hosts):
     document(ROOT/'controller-plan.json', common)
     document(ROOT/'sequence.json', selected)
     document(ROOT/'proof-bindings.json', proofs)
+    if (Path('/opt/fc-native-input')/'normal-api.pyz').exists():
+        assert set(proofs) == {'http', 'cohort', 'RU', 'NL1', 'NL2', 'chat'}
+        return dict(preflight=None, sequence_steps=len(selected), result='ROUTES_READY_PREFLIGHT_PENDING')
     if set(proofs) == {'http', 'cohort', 'RU', 'NL1', 'NL2', 'chat'}:
         closure.sequence_preflight(common, dict(sequence=selected), closure.http.Budget(common['expires_at']))
     else:
@@ -532,6 +535,9 @@ def step_order(item):
 def execute(phase):
     assert ROLE == 'NL1' and phase in ('witness', 'fence', 'retire', 'settle', 'attest')
     common = read('controller-plan.json')
+    if (Path('/opt/fc-native-input')/'normal-api.pyz').exists():
+        from normal_composition import require_closure_preflight
+        require_closure_preflight(common)
     answers = []
     for index, item in enumerate(read('sequence.json')):
         if phase_for(item) != phase:

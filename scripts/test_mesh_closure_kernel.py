@@ -79,7 +79,12 @@ def inside(root):
         http = int('http' in plans['RU']['proofs'])
         chat = int('chat' in plans['NL1']['proofs'])
         cohort = int('cohort' in plans['RU']['proofs'])
-        assert controller.request('connect', hosts=plans, _timeout=120)['preflight'] == 21+2*http+5*chat+8*cohort
+        connected = controller.request('connect', hosts=plans, _timeout=120)
+        expected_steps = 21+2*http+5*chat+8*cohort
+        if normal:
+            assert connected == dict(preflight=None, sequence_steps=expected_steps, result='ROUTES_READY_PREFLIGHT_PENDING')
+        else:
+            assert connected['preflight'] == expected_steps
         result['capture_rpc_preflight'] = controller.request('prepare-capture-client', prepared=capture_policy, _timeout=90)
         assert result['capture_rpc_preflight']['result'] == 'PHYSICAL_CAPTURE_RPC_PREFLIGHT_PASS'
         if normal:
@@ -103,6 +108,8 @@ def inside(root):
             result['canonical_preflight'] = controller.request('prepare-composition', _timeout=90)
             assert result['canonical_preflight']['result'] == 'CANONICAL_PHYSICAL_COMPOSITION_READY_NOT_CLOSED'
             assert set(result['canonical_preflight']['pid1_preflight']) == {'namespace', 'load'}
+            assert result['canonical_preflight']['closure_steps'] == expected_steps
+            assert result['canonical_preflight']['closure_preflight']['result'] == 'CLOSURE_SOURCE_GRAPH_VERIFIED_NOT_CLOSED'
         result['pending_input_preflight'] = controller.request('pending-input-preflight')
         assert len(controller.request('execute', phase='witness', _timeout=90)['answers']) == 3+chat+cohort
         assert len(controller.request('execute', phase='fence', _timeout=180)['answers']) == 9+2*chat+3*cohort
