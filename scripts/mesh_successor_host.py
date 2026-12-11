@@ -62,6 +62,7 @@ from scripts.mesh_http_retirement import Budget, command, digest, read, require,
 SCHEMA = 'fc-mesh-successor-host-v2'
 ADMISSION = 'fc-mesh-successor-host-admission-v2'
 ROLES = {'RU': {'RU'}, 'NL1': {'NL1', 'chat'}, 'NL2': {'NL2'}}
+SYSTEMD_ROOT = Path('/etc/systemd/system')
 
 
 def dependencies():
@@ -115,6 +116,15 @@ def endpoints(plan, path, expected, *, installed=True):
             expected=expected, physical=True, render=wrapper) for role in plan['endpoints']}
 
 
+def retirement_fence(unit, closed_path):
+    require(re.fullmatch(r'[a-zA-Z0-9_.@:-]+\.service', unit) and
+            re.fullmatch(r'/[a-zA-Z0-9_./-]+/receiver-closed\.json', closed_path),
+            'HOST_SUCCESSOR_RETIREMENT_BINDING')
+    raw = ('[Unit]\nRefuseManualStart=yes\nConditionPathExists=!' + closed_path + '\n').encode()
+    return dict(path=str(SYSTEMD_ROOT / (unit + '.d') / '90-legacy-retirement.conf'),
+                sha256=digest(raw), closed_path=closed_path)
+
+
 def fences(plan, *, closed):
     checks = plan['boot_fences']
     require(set(checks) == {'files', 'units'} and type(checks['files']) is list and
@@ -129,16 +139,33 @@ def fences(plan, *, closed):
     budget = Budget(time.time()+30)
     for name, binding in checks['units'].items():
         require(re.fullmatch(r'[a-zA-Z0-9_.@:-]+\.(service|timer|path)', name) and
-                set(binding) == {'fragment', 'dropins'}, 'HOST_SUCCESSOR_OLD_UNIT_BINDING')
+                set(binding) in ({'fragment', 'dropins'}, {'fragment', 'dropins', 'retirement'}),
+                'HOST_SUCCESSOR_OLD_UNIT_BINDING')
         receiver.pinned(binding['fragment'])
         for item in binding['dropins']:
             receiver.pinned(item)
+        expected_dropins = [item['path'] for item in binding['dropins']]
+        if 'retirement' in binding:
+            retirement = binding['retirement']
+            require(retirement.get('closed_path') in {
+                str(Path(item['old_gate']) / 'receiver-closed.json') for item in plan['endpoints'].values()} and
+                retirement == retirement_fence(name, retirement['closed_path']) and
+                retirement['path'] not in expected_dropins, 'HOST_SUCCESSOR_RETIREMENT_BINDING')
+            path = Path(retirement['path'])
+            marker = Path(retirement['closed_path'])
+            if path.exists() or path.is_symlink():
+                receiver.pinned({field: retirement[field] for field in ('path', 'sha256')})
+                expected_dropins.append(str(path))
+                expected_dropins.sort(key=lambda spelling: (Path(spelling).name, spelling))
+            else:
+                require(not closed and not marker.exists() and not marker.is_symlink(),
+                        'HOST_SUCCESSOR_RETIREMENT_FENCE_MISSING')
         raw = command('/usr/bin/systemctl', 'show', name, '-p',
             'LoadState,ActiveState,MainPID,Job,NeedDaemonReload,FragmentPath,DropInPaths', budget=budget)
         actual = dict(line.split('=', 1) for line in raw.splitlines() if '=' in line)
         require(actual['LoadState'] == 'loaded' and actual['NeedDaemonReload'] == 'no' and
                 actual['FragmentPath'] == binding['fragment']['path'] and
-                actual['DropInPaths'].split() == [item['path'] for item in binding['dropins']],
+                actual['DropInPaths'].split() == expected_dropins,
                 'HOST_SUCCESSOR_OLD_UNIT_PROFILE')
         if closed:
             require(actual['ActiveState'] in ('inactive', 'failed') and actual.get('MainPID', '0') == '0' and

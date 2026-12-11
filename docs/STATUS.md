@@ -1,5 +1,13 @@
 # Текущее состояние / Current state
 
+11December06:19UTC — fix the actual physical receiver profile transition exposed by an:
+predeclare the exact legacy-retirement drop-in and closed-marker binding before CLOSE.
+Only the unchanged base profile before closure, or that exact pinned installed drop-in,
+is accepted. Once closure exists, removal/downgrade refuses; activation still requires
+inactive old units, no jobs, exact gates and live fences.95 host/distributed/retirement/
+resource checks pass10.97s. No production deployment. NEXT: a fresh complete physical
+operation including this correction and the tested load-history lifecycle; preserve an/am.
+
 11December06:17UTC — derived load samples now use bounded active history with durable,
 hash-bound completed-child receipts, stream fsync and automatic archival. Unknown/partial
 and historical standalone records are retained; CURRENT and UNAVAILABLE stay distinct.

@@ -1,5 +1,18 @@
 # MESH control relocation — NL1, not a second authority writer
 
+## Planned old-unit retirement profile
+
+When closure uses `mesh_receiver_retirement`, each corresponding physical host unit
+binding must predeclare `retirement_fence(unit, closed_path)` before CLOSE. This pins the
+exact `90-legacy-retirement.conf` bytes/path and the local old receiver's closed marker.
+It does not install a fence or permit a write. Preparation can observe the original unit
+profile only while that marker and the future drop-in are absent. An installed drop-in
+must match the predeclared pin and the exact effective PID1 drop-in list, with no pending
+daemon reload. Once the marker exists, missing/removal of the drop-in is a refusal,
+including after reboot. Closed/activation checks additionally retain inactive PID0,
+empty-job, old-gate, plan and admission requirements. Never add an arbitrary observed
+drop-in to an old plan after CLOSE or rewrite a retained failed operation.
+
 ## Physical maintenance admission gate
 
 Separate-host coordinators must configure the distributed receiver's `maintenance` routes

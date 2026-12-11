@@ -1,5 +1,27 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Exact old-unit profile transition (11December06:19UTC)
+
+an / `isolated-physical-closure-988a19dd4ab7bf8f`, frozen dd8fe77a, reaches actual closure,
+capture/delivery and inactive apply. The corrected refusal path reports
+HOST_SUCCESSOR_OLD_UNIT_PROFILE before activation. Read-only stopped-disk inspection
+confirms the original successor plan pinned no drop-ins, while the actual retirement
+correctly installed `90-legacy-retirement.conf`. This is a contract mismatch, not a reason
+to ignore effective unit profiles. All guests are stopped; preserve the original outcome.
+
+Predeclare that exact future fence and its local old-gate marker in the host policy.
+Before closure only the original profile is accepted; after installation require the
+exact bytes and effective drop-in list. After the closed marker exists, missing fence
+refuses even a non-activating observation. Activation/reboot retain the closed gate,
+inactive old writer, empty PID1 job and full signed admission checks. No generic extra
+drop-ins, old-plan rewriting, stale boot waiver or broader capabilities are introduced.
+95 host/distributed/retirement/resource checks pass10.97seconds, including canonical
+renderer equivalence, changed gate/unit/hash, missing fence, unrefreshed effective profile,
+extra drop-in and live-writer refusal. An initial missing-directory fixture failure was
+corrected; no assertion was weakened. Full new physical composition remains required.
+Production remains RU/OWNER and unchanged. Private evidence: `closure-kernel-an` and
+`normal-input-checks/host-fence-0617.log` in the physical-successor workspace.
+
 ## Derived load history lifecycle (11December06:17UTC)
 
 Move new load attempts into their own active history stream, not unbounded root-level

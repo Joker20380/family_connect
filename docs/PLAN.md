@@ -21,6 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December06:19UTC — NEXT: fresh complete physical composition with the predeclared exact
+retirement profile transition and load-history lifecycle.95 receiver/retirement/resource
+checks pass; an's earlier OLD_UNIT_PROFILE refusal remains unchanged. Missing/replaced
+drop-ins, reload-pending profiles, unexpected units and live old writers still refuse.
+Normal runtime reboot, native scheduled renewal and production gates remain mandatory.
+
 11December06:17UTC — NEXT: qualify the exact planned retirement drop-in in physical host
 receiver policy, then a fresh complete composition. an atdd8fe77a identifies the post-CLOSE
 OLD_UNIT_PROFILE mismatch; retain its original UNKNOWN and do not replay admission.

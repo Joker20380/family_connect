@@ -69,7 +69,9 @@ def prepare(controller):
             key=key)
         files.append(successor.receiver.pin(old['entrypoint']))
     old_unit = agent.read('setup.json')['unit']
-    units = {old_unit: dict(fragment=successor.receiver.pin(Path('/etc/systemd/system')/old_unit), dropins=[])}
+    units = {old_unit: dict(fragment=successor.receiver.pin(Path('/etc/systemd/system')/old_unit), dropins=[],
+        retirement=successor.retirement_fence(old_unit,
+            str(Path(endpoints[native.ROLE]['old_gate'])/'receiver-closed.json')))}
     plan = dict(schema=successor.SCHEMA, root=str(HOST_ROOT), source_sha256=successor.receiver.pin(successor.__file__)['sha256'],
         machine_id=rpc.MACHINE.read_text().strip(), role=native.ROLE, python=successor.receiver.pin(native.PYTHON),
         dependencies=successor.dependencies(), endpoints=endpoints, old_policies=policies,

@@ -26,6 +26,9 @@ This is not a production authority-transfer acceptance.
   all guests stopped. A source-only load-history implementation separately passes54
   checks, including20161 derived load samples and10081 coordinator NOOP records.
   This is accelerated component coverage, not native or production seven-day acceptance.
+  The source receiver contract now binds that exact planned retirement drop-in before
+  closure and refuses its removal after closure.95 regressions pass; fresh physical
+  composition remains required. Nothing in this source change is installed in production.
 - Installed renewal source on RU/NL1/NL2 remains
   `e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc`.
   Complete installed application-version inventory remains a production gate.

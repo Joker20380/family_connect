@@ -301,6 +301,63 @@ def test_old_pid1_profile_must_be_exact_and_inactive(local, monkeypatch, bad):
         host.fences(plan, closed=True)
 
 
+def test_planned_retirement_profile_is_exact_and_cannot_reopen_after_close(local, monkeypatch):
+    from scripts import mesh_receiver_retirement as retirement
+    plan, path, pin, key = local
+    directory = Path(plan['root'])/'systemd'
+    directory.mkdir(mode=0o700)
+    monkeypatch.setattr(host, 'SYSTEMD_ROOT', directory)
+    unit = 'fc-mesh-old-writer.service'
+    fragment = write(directory/unit, b'[Service]\nExecStart=/bin/false\n')
+    marker = str(Path(plan['endpoints']['NL2']['old_gate'])/'receiver-closed.json')
+    future = host.retirement_fence(unit, marker)
+    plan['boot_fences']['units'] = {unit: dict(fragment=fragment, dropins=[], retirement=future)}
+    properties = dict(LoadState='loaded', NeedDaemonReload='no', ActiveState='active', MainPID='123', Job='',
+                      FragmentPath=fragment['path'], DropInPaths='')
+    monkeypatch.setattr(host, 'command', lambda *args, **kwargs:
+        '\n'.join(f'{name}={value}' for name, value in properties.items()))
+    before = host.fences(plan, closed=False)
+    close_old(local)
+    with pytest.raises(ValueError, match='RETIREMENT_FENCE_MISSING'):
+        host.fences(plan, closed=False)
+    Path(future['path']).parent.mkdir(mode=0o700)
+    assert write(Path(future['path']), retirement.fence_bytes(marker))['sha256'] == future['sha256']
+    with pytest.raises(ValueError, match='OLD_UNIT_PROFILE'):
+        host.fences(plan, closed=False)
+    properties['DropInPaths'] = future['path']
+    assert host.fences(plan, closed=False) == before
+    with pytest.raises(ValueError, match='OLD_WRITER_RUNNING'):
+        host.fences(plan, closed=True)
+    properties.update(ActiveState='inactive', MainPID='0')
+    assert host.fences(plan, closed=True) == before
+    properties['DropInPaths'] += ' /unexpected.conf'
+    with pytest.raises(ValueError, match='OLD_UNIT_PROFILE'):
+        host.fences(plan, closed=True)
+    properties['DropInPaths'] = future['path']
+    Path(future['path']).write_bytes(b'[Unit]\nRefuseManualStart=no\n')
+    with pytest.raises(ValueError):
+        host.fences(plan, closed=True)
+    Path(future['path']).unlink()
+    properties['DropInPaths'] = ''
+    with pytest.raises(ValueError, match='RETIREMENT_FENCE_MISSING'):
+        host.fences(plan, closed=True)
+
+
+@pytest.mark.parametrize('change', ['path', 'sha256', 'closed_path'])
+def test_retirement_future_binding_cannot_select_another_unit_or_gate(local, monkeypatch, change):
+    plan, path, pin, key = local
+    directory = Path(plan['root'])/'systemd'
+    directory.mkdir(mode=0o700)
+    monkeypatch.setattr(host, 'SYSTEMD_ROOT', directory)
+    unit = 'fc-mesh-old-writer.service'
+    fragment = write(directory/unit, b'[Service]\nExecStart=/bin/false\n')
+    future = host.retirement_fence(unit, str(Path(plan['endpoints']['NL2']['old_gate'])/'receiver-closed.json'))
+    future[change] = 'a' * 64 if change == 'sha256' else '/another/receiver-closed.json'
+    plan['boot_fences']['units'] = {unit: dict(fragment=fragment, dropins=[], retirement=future)}
+    with pytest.raises(ValueError, match='RETIREMENT_BINDING'):
+        host.fences(plan, closed=False)
+
+
 def test_foreign_machine_cannot_prepare_local_role(local, monkeypatch, tmp_path):
     plan, path, pin, key = local
     machine = tmp_path/'foreign-machine'
