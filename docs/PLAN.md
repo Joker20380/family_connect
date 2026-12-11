@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December04:34UTC — NEXT: finish the fresh physical composition and exact native CI.
+The support exit race is reproduced on a real process: empty cmdline precedes pidfd exit
+notification. Wait only for unchanged PID/start/boot/cgroup, then require the original
+clean-exit attestation; do not treat disappearance of cmdline as closure.12 regression
+checks pass. Production probes show mixed traffic results on both NL before renewal,
+not a continuous-availability PASS. Keep both bounded observers and OWNER unchanged.
+
 11December04:22UTC — NEXT: fresh composition after removing the duplicate full closure
 preflight, not a mandatory check. Route configuration explicitly remains unqualified until
 the unchanged complete canonical source-graph/PID1 checks finish. Every closure phase

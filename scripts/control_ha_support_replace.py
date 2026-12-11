@@ -394,6 +394,10 @@ class Replacement:
                     observed = admission.binding(int(state['MainPID']))
                     if select.select([descriptor], [], [], 0)[0]:
                         continue
+                    if observed['command'] == hashlib.sha256(b'').hexdigest():
+                        require(all(observed[key] == self.plan['old_binding'][key]
+                                    for key in ('pid', 'start', 'boot', 'cgroup')), 'OLD_RUNTIME_CHANGED')
+                        continue
                     require(observed == self.plan['old_binding'], 'OLD_RUNTIME_CHANGED')
                 finally:
                     os.close(descriptor)

@@ -1,5 +1,28 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Support exit observation race (11December04:34UTC)
+
+Native workflow48711282329 at b0bcfc85 fails four checks: witness/recovery, predecessor
+reclosure, stopped capture/resume and interrupted stop. The downloaded artifact digest is
+cd788e2f97d63914eba08acfbe23017ff3d68bd43b25113776b79a7c575a42da. The common refusal is
+OLD_RUNTIME_CHANGED during old-writer exit, not a reason to repeat unchanged CI.
+
+A local real-process reproduction observes empty /proc cmdline while pidfd is not yet
+readable, with unchanged PID/start/boot/cgroup (first attempt,0.015seconds). The receiver
+already handles this Linux exit window. Apply the same bounded wait to support: never
+accept an altered process identity and never infer clean exit from empty cmdline. The
+original PID1 status, restart counter, empty cgroup and exact durable exit receipt remain
+required.12 deterministic regression cases cover changed identity/command and nonzero exit.
+Broader local collection is unavailable in the system environment (missing RNS) and the
+renewal-only image (missing LXMF); neither attempt is reported as native acceptance.
+Exact-candidate native CI is still required; this is not production deployment or migration.
+
+Private evidence: physical-successor-20261210/native-ci-b0bcfc85. Production probes04:25–
+04:32 include both full traffic passes and HTTPS failures on both gateways. Authentication
+succeeds; DNS is not attempted on aborted HTTPS matrices. No outage duration or causal
+link to renewal is established: the credential observer still sees the previous operation.
+Preserve failed samples, bounded observation and the existing OWNER route unchanged.
+
 ## Physical pending input freshness (11December04:10UTC)
 
 Follow-up04:22UTC: `isolated-physical-closure-d71d72a8a881d240` / ah passes actual PID1

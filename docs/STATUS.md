@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+11December04:34UTC — native CI b0bcfc85 fails four support handoff checks with
+OLD_RUNTIME_CHANGED. A real local process reproduces empty /proc cmdline before pidfd
+readiness while PID/start/boot/cgroup remain unchanged. Support now waits through that
+exit window, as the receiver already does; full identity checks and clean PID1 exit receipt
+remain mandatory.12 deterministic rejection/exit checks pass; exact native CI is pending.
+Production remains unchanged. Sequential probes include both PASS and HTTPS failures on
+both NL before renewal; Family authentication succeeds, so uninterrupted traffic is NOT
+accepted. The sole credential observer still sees the previous genuine renewal. NEXT:
+finish the fresh independent-host composition and CI while retaining bounded monitoring.
+
 11December04:22UTC — physical ah passes actual PID1 namespace/load but correctly stops
 before CLOSE at the new pending-input freshness gate. Timed evidence identifies duplicate
 32.68-second full closure preflight. Keep one unchanged complete check at canonical

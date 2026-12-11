@@ -30,6 +30,43 @@ def eventually(root, recover=False, seconds=15):
         time.sleep(.1)
 
 
+@pytest.mark.parametrize('changed', [None, 'pid', 'start', 'boot', 'cgroup', 'command'])
+@pytest.mark.parametrize('clean_exit', [True, False])
+def test_exit_mm_before_pidfd_readiness_still_requires_exact_identity_and_clean_exit(tmp_path, monkeypatch,
+                                                                                 changed, clean_exit):
+    controller = object.__new__(replace.Replacement)
+    controller.root = tmp_path
+    controller.drain = tmp_path / 'drain'
+    controller.drain.mkdir()
+    binding = dict(pid=700, start='1234', boot='original-boot', cgroup='original-group', command='original-command')
+    controller.plan = dict(old_binding=binding, before=dict(ControlGroup='', NRestarts='0'))
+    (tmp_path / 'drain-intent.json').write_text(json.dumps(dict(pins={})))
+    (controller.drain / 'exited.json').write_text(json.dumps(dict(binding=binding, final_persistence=True,
+        stores_closed=True, workers=0, exit_code=0, capture_permitted=False)))
+    running = dict(MainPID='700')
+    exited = dict(MainPID='0', ControlPID='0', ActiveState='active', SubState='exited', ControlGroup='',
+        ExecMainCode='1', ExecMainStatus='0' if clean_exit else '1', NRestarts='0')
+    observations = iter((running, running, exited))
+    monkeypatch.setattr(controller, 'validate', lambda: next(observations))
+    monkeypatch.setattr(controller, 'terminal_failure', lambda: False)
+    observed = dict(binding, command=hashlib.sha256(b'').hexdigest())
+    if changed:
+        observed[changed] = 701 if changed == 'pid' else 'changed-value'
+    monkeypatch.setattr(replace.admission, 'binding', lambda pid: observed)
+    monkeypatch.setattr(replace.os, 'pidfd_open', lambda pid: os.open('/dev/null', os.O_RDONLY))
+    monkeypatch.setattr(replace.select, 'select', lambda *args: ([], [], []))
+    if changed:
+        with pytest.raises(ValueError, match='OLD_RUNTIME_CHANGED'):
+            controller.old_exit()
+    elif not clean_exit:
+        with pytest.raises(ValueError, match='OLD_EXIT_NOT_ATTESTED'):
+            controller.old_exit()
+    else:
+        assert controller.old_exit() is True
+        assert read(tmp_path / 'old-exited.json')['state'] == exited
+    assert (tmp_path / 'old-exited.json').exists() is (not changed and clean_exit)
+
+
 @pytest.fixture
 def service(tmp_path, installed, request):
     candidate = os.environ.get('FC_TEST_SUPPORT_ARCHIVE')
