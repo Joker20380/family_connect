@@ -2,10 +2,20 @@
 
 Last strict production observation: **10 December 2026,23:16:21UTC**.
 Latest accepted real traffic: **23:17:59UTC NL1 /23:19:10UTC NL2**.
-Bounded NL service readback: **23:49:15/18UTC**. Development observation: **23:52UTC**.
+Bounded NL service readback: **23:49:15/18UTC**. TLS readback: **11December00:03:09UTC**.
+Development observation: **11December00:07UTC**.
 Historical evidence below retains its own timestamp; source changes are not deployments.
 
 ## Source, installation and applications
+
+- CI deadline fix `2286ddc64463d3c10a7d482779085ad4f4d7d9db` is pushed and remote-verified.
+  Android48677443975 succeeds; phase048677443973 and Linux48677444035 are pending.
+  Three-host12adc25d40568ef6 completes36 closure steps but fails recursive proof delivery;
+  its result remains FAIL, no replay. The processing/freshness separation passes197 checks;
+  the next physical composition and exact-source CI remain outstanding. No production deploy.
+- TLS timer executes00:02:41–42UTC successfully without changing the Dec10 certificate or
+  its17December03:03:41UTC expiry/IP SAN. Next timer11December12:11:57UTC. This is not a new
+  renewal, served-certificate acceptance or API reload proof. Private readback:tls-0004.private.json.
 
 - LinuxData worktree `dad9`; branch `feature/device-technical-metadata-20261115`.
   Latest remote-verified executable before this checkpoint:

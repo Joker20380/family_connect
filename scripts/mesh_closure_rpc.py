@@ -20,6 +20,7 @@ from scripts.mesh_http_retirement import Budget, read, require, save
 ROLES = {'http': 'RU', 'cohort': 'RU', 'RU': 'RU', 'NL1': 'NL1', 'NL2': 'NL2', 'chat': 'NL1'}
 SCHEMA = 'fc-mesh-domain-closure-observation-v1'
 MAX_CLOCK_SKEW = 5
+MAX_READBACK_SECONDS = 90
 
 
 def await_observation(observed_at, budget, monotonic_end=None):
@@ -96,8 +97,11 @@ def fetch(plan, role, binding, budget):
     require(peer.config['target'] == participant['machine_id'] and peer.config['role'] == ROLES[role],
             'RPC_CLOSURE_PEER_ROLE')
     budget.remaining()
-    started, monotonic_end = time.time(), time.monotonic()+MAX_CLOCK_SKEW
+    started = time.time()
+    monotonic_end = time.monotonic()+min(MAX_READBACK_SECONDS, budget.remaining())
     answer = peer.call('observe', dict(name=route['observation'], value=None), participant['boot_id'])['body']
+    budget.remaining()
+    require(time.time() >= started and time.monotonic() <= monotonic_end, 'RPC_CLOSURE_CLOCK_WINDOW')
     value, identity = answer['result'], answer['identity']
     require(set(value) == {'schema', 'result', 'role', 'machine_id', 'boot_id', 'sealed', 'current'} and
             value['schema'] == SCHEMA and value['result'] == 'LIVE_CLOSURE_OBSERVED' and

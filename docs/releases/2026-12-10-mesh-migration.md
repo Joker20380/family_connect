@@ -1,5 +1,30 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Recursive physical proof processing bound (11December00:07UTC)
+
+New three-kernel `isolated-physical-closure-12adc25d40568ef6` / `closure-kernel-s` passes
+the36 configured steps:5 witness preparations,14 fence/preparation steps,8 retirements,
+3 settlements and6 attestations. It then fails delivery with `RPC_CLOSURE_CLOCK_WINDOW`.
+The cohort readback recursively checks four participant proofs through authenticated RPC;
+the reader incorrectly used its five-second clock-skew allowance for all processing too.
+This operation stays FAIL, with original proofs/receipts/fences and complete private disks;
+no admission, replay, production write or successful whole-transfer claim is implied.
+
+The fix uses at most the already-existing90-second signed request lifetime for readback,
+also bounded by the original operation budget. Five-second observation freshness and clock
+skew remain unchanged. The nonce-bound response, machine/boot/generation identity, immutable
+proof bytes and post-response wall-clock rollback checks remain mandatory. No TTL or grant
+is extended. Tests with6/20-second processing reproduce the exact old error;197 selected
+tests pass8.49seconds after the fix, including stale, excessive duration, rollback and skew
+refusals. Private checks:physical-successor-20261210/cohort-checks/rpc-clock-before-exact.log
+and rpc-clock-fixed.log. Full physical acceptance is pending a fresh operation.
+
+CI deadline correction2286ddc64463d3c10a7d482779085ad4f4d7d9db is pushed and remote-verified;
+Android48677443975 succeeds, phase048677443973/Linux48677444035 remain pending. Production
+receives no changes. Bounded NL1 TLS readback00:03:09UTC confirms the timer ran00:02:41–42
+with success and unchanged certificate fingerprint/expiry17December03:03:41UTC/IP SAN;
+next timer11December12:11:57UTC. This does not prove a new renewal or normal API reload.
+
 ## Verified Linux CI deadline failure (23:52UTC)
 
 For `e73163af103af2336f8e6f0e2178d1ab72928656`, phase048671536609 passes; Linux run

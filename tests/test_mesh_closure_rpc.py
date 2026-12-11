@@ -119,6 +119,46 @@ def test_remote_delivery_accepts_bounded_independent_clock_without_rewriting_pro
     assert checksum == rpc.digest(sealed[0]) and len(calls) == 1
 
 
+@pytest.mark.parametrize('processing_seconds', [6, 20])
+def test_slow_closure_validation_keeps_the_five_second_observation_freshness(route, monkeypatch, processing_seconds):
+    config, binding, calls = route
+    original = domain.Peer.call
+    clock = dict(wall=0, mono=0)
+    def completed(peer, *arguments):
+        answer = original(peer, *arguments)
+        clock['wall'] += processing_seconds
+        clock['mono'] += processing_seconds
+        answer['body']['result']['current']['observed_at'] = time.time()+clock['wall']
+        return answer
+    monkeypatch.setattr(domain, 'time', SimpleNamespace(time=lambda: time.time()+clock['wall'],
+        monotonic=lambda: time.monotonic()+clock['mono']))
+    monkeypatch.setattr(domain.Peer, 'call', completed)
+    checksum, current = domain.deliver(config['plan'], 'chat', binding, whole.Budget(config['plan']['expires_at']))
+    assert checksum == config['proof']['sha256'] and 0 <= domain.time.time()-current['observed_at'] < 1
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize('bad', ['roundtrip', 'stale', 'rollback', 'skew'])
+def test_processing_allowance_does_not_extend_freshness_or_clock_guards(route, monkeypatch, bad):
+    config, binding, calls = route
+    original = domain.Peer.call
+    clock = dict(wall=0, mono=0)
+    def completed(peer, *arguments):
+        answer = original(peer, *arguments)
+        seconds = 90.01 if bad == 'roundtrip' else 20
+        clock['wall'] += -1 if bad == 'rollback' else seconds
+        clock['mono'] += seconds
+        answer['body']['result']['current']['observed_at'] = time.time()+clock['wall'] + (
+            -6 if bad == 'stale' else 6 if bad == 'skew' else 0)
+        return answer
+    monkeypatch.setattr(domain, 'time', SimpleNamespace(time=lambda: time.time()+clock['wall'],
+        monotonic=lambda: time.monotonic()+clock['mono']))
+    monkeypatch.setattr(domain.Peer, 'call', completed)
+    with pytest.raises(ValueError, match='CLOCK|STALE|FRESH_READBACK'):
+        domain.deliver(config['plan'], 'chat', binding, whole.Budget(config['plan']['expires_at']))
+    assert len(calls) == 1 and not Path(binding['path']).exists()
+
+
 @pytest.mark.parametrize('observed', [float('nan'), float('inf'), True, '100', 106])
 def test_clock_wait_rejects_invalid_or_unbounded_time(monkeypatch, observed):
     monkeypatch.setattr(domain, 'time', SimpleNamespace(time=lambda: 100, monotonic=lambda: 50))

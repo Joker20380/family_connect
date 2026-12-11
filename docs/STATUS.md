@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+11December00:07UTC — fresh three-host operation12adc25d40568ef6 completes all36 closure
+steps, then refuses proof delivery because its recursive cohort readback exceeds the incorrectly
+shared five-second processing/clock window. Preserve that operation without replay. The reader
+now uses the existing90-second signed-RPC bound for processing, while retaining five-second
+freshness/skew, original operation deadline, nonce/boot/generation bindings and rollback refusal.
+Two counterfactual regressions reproduce the exact error;197 focused checks pass after the fix.
+Full physical composition remains unaccepted. CI deadline fix2286ddc6 is pushed/remote-verified;
+its Android workflow passes, phase0/Linux remain pending. Production is unchanged. NL1 TLS
+00:02:41–42 timer succeeds with unchanged certificate through17December03:03:41; not renewal.
+
 10December23:52UTC — e731 phase048671536609 SUCCESS; Linux48671536503 is NOT accepted:
 GitHub records the full-context step timeout after25minutes (actual23:24:52–23:50:00).
 Its pinned artifact proves all four contexts and all pipeline statuses exited0, coverage PASS,

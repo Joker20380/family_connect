@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December00:07UTC — continue actual physical cohort/capture/admission composition. The new
+six-domain attempt reaches proof delivery after36 steps but rejects its recursive readback's
+processing duration. Separate the existing90-second RPC processing budget from unchanged
+five-second proof freshness/skew;197 checks pass. Use a fresh operation, never replay the
+failed12adc25d40568ef6. Preserve production and the single01:35–02:35 credential observer.
+Exact-candidate CI and full physical composition are still required before production CLOSE.
+
 10December23:52UTC — preserve the active physical cohort/capture/admission critical path.
 Fix the verified Linux CI deadline failure in parallel: e731's four test contexts/pipeline all
 exit0, but GitHub enforces25minutes. The bounded full-suite allowance becomes35minutes in both
