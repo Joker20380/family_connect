@@ -509,7 +509,8 @@ def test_activation_dispatch_is_not_effect_acceptance(prepared, monkeypatch):
         assert not evidence['authoritative_effect_absence_proven']
         assert not evidence['old_writer_reopen_permitted']
     starts = [command for command in prepared.commands if 'start' in command]
-    assert len(starts) == 12 and '--no-block' in starts[-2]
+    assert len(starts) == 11 and starts[-1][-1].endswith('-coordinator.timer')
+    assert not any(command[-1].endswith('-coordinator.service') for command in starts)
     services = [next(index for index, command in enumerate(starts)
                 if command[-1].endswith('-' + role + '.service')) for role in ('paid', 'chat', 'directory')]
     timers = [next(index for index, command in enumerate(starts)

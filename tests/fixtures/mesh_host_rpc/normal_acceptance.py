@@ -40,6 +40,32 @@ def completed(state, operation):
     return dict(result='CLEANED', operation_id=operation, manifest_sha256=record['manifest_sha256'], owner_present=False)
 
 
+def timer_invocation(intent):
+    unit = 'fc-mesh-successor-physical-coordinator.service'
+    timer = 'fc-mesh-successor-physical-coordinator.timer'
+    fields = ('InvocationID', 'TriggeredBy', 'Result', 'ExecMainStatus', 'ActiveState',
+              'ExecMainStartTimestampMonotonic', 'ExecMainExitTimestampMonotonic')
+    observed = subprocess.check_output(['/usr/bin/systemctl', 'show', unit,
+        *['--property='+name for name in fields]], timeout=5).decode()
+    properties = dict(line.split('=', 1) for line in observed.splitlines())
+    require(properties['InvocationID'] == intent['process']['invocation_id'] and
+            properties['TriggeredBy'] == timer, 'CHECK_TIMER_INVOCATION')
+    if properties['ActiveState'] in ('active', 'activating', 'deactivating'):
+        return None
+    require(properties['ActiveState'] == 'inactive' and properties['Result'] == 'success' and
+            properties['ExecMainStatus'] == '0', 'CHECK_TIMER_COMPLETED')
+    observed = subprocess.check_output(['/usr/bin/systemctl', 'show', timer,
+        '--property=Triggers', '--property=LastTriggerUSecMonotonic'], timeout=5).decode()
+    schedule = dict(line.split('=', 1) for line in observed.splitlines())
+    trigger = int(schedule['LastTriggerUSecMonotonic'])
+    started = int(properties['ExecMainStartTimestampMonotonic'])
+    exited = int(properties['ExecMainExitTimestampMonotonic'])
+    require(schedule['Triggers'] == unit and 0 < trigger <= started <= trigger+10_000_000 and
+            exited >= started, 'CHECK_ACTUAL_TIMER_TRIGGER')
+    return dict(timer=timer, invocation_id=properties['InvocationID'], trigger_monotonic_us=trigger,
+                started_monotonic_us=started, exited_monotonic_us=exited)
+
+
 def scheduled():
     require(Path('/etc/fc-fixture-role').read_text().strip() == 'NL1', 'CHECK_AUTHORITY_HOST')
     active = document(RUNTIME/'activation.json')
@@ -75,17 +101,13 @@ def scheduled():
             require(digest(raw) == value['transaction_sha256'] and transaction['operation_id'] == entry.name and
                     transaction['state'] == 'COMMITTED' and transaction['commit_decided'] is True, 'CHECK_COMMIT_READBACK')
             node = document(RUNTIME/'config/node.json')
-            fields = ('InvocationID', 'TriggeredBy', 'Result', 'ExecMainStatus')
-            unit = 'fc-mesh-successor-physical-coordinator.service'
-            properties = subprocess.check_output(['/usr/bin/systemctl', 'show', unit,
-                *['--property='+name for name in fields]], timeout=5).decode()
-            properties = dict(line.split('=', 1) for line in properties.splitlines())
-            require(properties['InvocationID'] == intent['process']['invocation_id'] and
-                    properties['TriggeredBy'] == 'fc-mesh-successor-physical-coordinator.timer' and
-                    properties['Result'] == 'success' and properties['ExecMainStatus'] == '0', 'CHECK_TIMER_INVOCATION')
+            triggered = timer_invocation(intent)
+            if triggered is None:
+                continue
             outcome = dict(result='ACTUAL_PHYSICAL_SCHEDULED_COMMITTED', operation_id=entry.name,
                 invocation_id=intent['process']['invocation_id'], local=completed(Path(node['state']), entry.name),
-                transaction_sha256=digest(raw), timer=properties['TriggeredBy'], owner_used=False, manual_renewal=False)
+                transaction_sha256=digest(raw), timer=triggered['timer'], trigger_evidence=triggered,
+                owner_used=False, manual_renewal=False)
             save(ROOT/'natural-renewal-acceptance.json', outcome)
             return outcome
         time.sleep(2)

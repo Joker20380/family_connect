@@ -21,6 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December03:59UTC — the next physical composition must observe an actual timer-triggered
+renewal, not activation's former manual first coordinator start. Activation now starts only
+the timer; acceptance binds its monotonic trigger to the completed service invocation.
+92 checks pass,2 installed-native checks remain for physical qualification. No production
+CLOSE or OWNER removal is authorized by this component result.
+
 11December03:56UTC — NEXT: fresh full physical composition after the actual load-UID fix.
 af stops before CLOSE on interpreter-parent EACCES; preserve its original result, never replay.
 Allow only group traversal and fixed venv configuration read, not private-data access or

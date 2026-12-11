@@ -963,7 +963,6 @@ def activate(plan_path, pin, admission_path, admission_pin):
         command(['/usr/bin/systemctl', 'start', unit_name('load', config)], budget)
         require(load_observation(config)['current'], 'TARGET_INITIAL_LOAD_UNAVAILABLE')
         command(['/usr/bin/systemctl', 'start', config['unit_prefix'] + '-load.timer'], budget)
-    command(['/usr/bin/systemctl', 'start', '--no-block', unit_name('coordinator', config)], budget)
     command(['/usr/bin/systemctl', 'start', config['unit_prefix'] + '-coordinator.timer'], budget)
     response = dict(ready, result='ACTIVATION_DISPATCHED', activation_permitted=True,
                     receivers=receivers,

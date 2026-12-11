@@ -1,5 +1,27 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Natural timer provenance (11December03:59UTC)
+
+Inspection before the next physical operation identifies a false-acceptance risk:
+activation directly started the coordinator and then its timer. `TriggeredBy` alone
+describes the unit relationship and cannot prove that the first renewal was scheduled.
+Activation now starts only the normal timer after required initial publications. It does
+not alter credential validity, production clocks or timer cadence. Physical acceptance
+requires the matching invocation to finish successfully and binds its monotonic start/exit
+to the timer's actual nonzero, fresh LastTriggerUSecMonotonic and exact service target.
+Manual, stale, future, mismatched and failed observations are rejected; a running cycle
+remains pending. No existing UNKNOWN is replayed or relabeled.
+
+92 focused target/input tests pass10.42s;2 installed-native checks are explicitly skipped
+pending the actual physical run. An initial local test invocation omitted the required
+fc-load account and failed3 setup-dependent checks; the corrected isolated environment
+creates UID993/GID980 without changing those assertions. Both logs are retained under
+`physical-successor-20261210/normal-input-checks/timer-provenance[-account]-0400.log`.
+Previous `4c961fa511b76e915c6c2a12609f37d53365197f` is remote-verified; all four workflows
+triggered at03:55UTC. New source needs its own CI. No production installation or application
+version change. Rollback before admission is a fresh inactive candidate, never replay of
+an attempted activation. Next: complete the independent-kernel composition.
+
 ## Physical load UID traversal (11December03:56UTC)
 
 Fresh `isolated-physical-closure-8460e62aae4b2208` passes real restricted maintenance RPC,

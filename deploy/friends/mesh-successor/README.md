@@ -48,6 +48,11 @@ interpreter may be a final symlink to support an existing venv.
    validates original durable `admitted_at`; listener invocation records are
    distinct from immutable business request records.
 
+Activation starts the coordinator timer, not a manual coordinator invocation. Its first
+cycle follows the timer's normal60-second window after initial publications. Acceptance
+requires an actual completed service invocation bound to the timer's monotonic trigger,
+not merely `TriggeredBy`, an active timer, or a successful manual first cycle.
+
 ## Configuration producer
 
 `scripts.mesh_normal_target.prepare_configuration(destination, **inputs)` writes

@@ -3,11 +3,17 @@
 Last strict production observation: **11 December 2026,02:03:21UTC**.
 Latest accepted real traffic: **02:11:38UTC NL1 /02:12:18UTC NL2**.
 Bounded NL service readback: **11December03:28:24UTC**, both hosts. TLS readback: **11December00:03:09UTC**.
-Development observation: **11December03:56UTC**.
+Development observation: **11December03:59UTC**.
 Historical evidence below retains its own timestamp; source changes are not deployments.
 
 ## Source, installation and applications
 
+- Source `4c961fa511b76e915c6c2a12609f37d53365197f` is pushed/remote-verified, not deployed.
+  All four workflows are now triggered, still pending at03:55UTC. A subsequent correction
+  removes manual coordinator start during activation and requires actual completed timer
+  trigger provenance.92 checks pass10.42s,2 installed-native checks await the physical run.
+  Source-only; no new production renewal or autonomy acceptance. See the
+  [timer provenance report](releases/2026-12-10-mesh-migration.md#natural-timer-provenance-11december0359utc).
 - Latest remote-verified source is `fc79e9c6f068a28d7802cc71209fd630e09e8d10`, not deployed.
   Physical af stops before CLOSE on the actual load UID's interpreter-parent EACCES.
   Minimal group traversal/config-read correction passes20 input checks0.78s; private data

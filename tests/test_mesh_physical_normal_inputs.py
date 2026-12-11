@@ -93,6 +93,41 @@ def test_normal_paid_publisher_stages_verified_root_owned_copy_without_changing_
         ('st_ino', 'st_uid', 'st_gid', 'st_mode', 'st_size', 'st_mtime_ns', 'st_ctime_ns'))
 
 
+@pytest.mark.parametrize('fault', [None, 'manual', 'stale', 'future', 'invocation', 'unit', 'exit', 'failed', 'running'])
+def test_physical_renewal_requires_actual_completed_timer_invocation(monkeypatch, fault):
+    source = Path(__file__).parent/'fixtures/mesh_host_rpc/normal_acceptance.py'
+    spec = importlib.util.spec_from_file_location('physical_timer_acceptance', source)
+    helper = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(helper)
+    unit = 'fc-mesh-successor-physical-coordinator.service'
+    timer = 'fc-mesh-successor-physical-coordinator.timer'
+    service = dict(InvocationID='a'*32, TriggeredBy=timer, Result='success', ExecMainStatus='0',
+        ActiveState='inactive', ExecMainStartTimestampMonotonic='100000000', ExecMainExitTimestampMonotonic='150000000')
+    schedule = dict(Triggers=unit, LastTriggerUSecMonotonic='99999999')
+    if fault == 'manual': schedule['LastTriggerUSecMonotonic'] = '0'
+    elif fault == 'stale': schedule['LastTriggerUSecMonotonic'] = '89999999'
+    elif fault == 'future': schedule['LastTriggerUSecMonotonic'] = '100000001'
+    elif fault == 'invocation': service['InvocationID'] = 'b'*32
+    elif fault == 'unit': schedule['Triggers'] = 'unrelated.service'
+    elif fault == 'exit': service['ExecMainExitTimestampMonotonic'] = '99999998'
+    elif fault == 'failed': service['ActiveState'] = 'failed'
+    elif fault == 'running': service['ActiveState'] = 'activating'
+    def command(arguments, timeout):
+        assert arguments[:2] == ['/usr/bin/systemctl', 'show'] and timeout == 5
+        assert arguments[2] in (unit, timer)
+        value = service if arguments[2] == unit else schedule
+        return ''.join(name+'='+value+'\n' for name, value in value.items()).encode()
+    monkeypatch.setattr(helper.subprocess, 'check_output', command)
+    intent = dict(process=dict(invocation_id='a'*32))
+    if fault is None:
+        assert helper.timer_invocation(intent)['timer'] == timer
+    elif fault == 'running':
+        assert helper.timer_invocation(intent) is None
+    else:
+        with pytest.raises(ValueError, match='CHECK_'):
+            helper.timer_invocation(intent)
+
+
 @pytest.mark.parametrize('fault', [None, 'owner', 'result', 'manifest', 'member', 'traversal'])
 def test_physical_renewal_requires_intact_cleaned_archive(tmp_path, fault):
     if os.geteuid() != 0:

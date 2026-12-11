@@ -1,5 +1,11 @@
 # Текущее состояние / Current state
 
+11December03:59UTC — remove activation's direct coordinator start: only its normal timer
+may initiate the first cycle. Physical acceptance now checks actual monotonic timer trigger,
+matching invocation and completed exit, rejecting manual/stale/unsettled observations.
+92 checks pass10.42s;2 installed-native checks await the physical fixture. Source-only change,
+no production actions. NEXT remains the fresh complete physical composition before CLOSE.
+
 11December03:56UTC — fresh physical af again passes restricted maintenance RPC but stops
 before CLOSE: UID993 cannot traverse the private interpreter's root-owned0700 parents.
 Grant only fc-load group traversal0710 and read0640 of the fixed public venv configuration;
