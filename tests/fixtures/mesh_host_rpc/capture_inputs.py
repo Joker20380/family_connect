@@ -16,18 +16,23 @@ RESTRICTED = ROOT/'source-authority'
 NORMAL_API = Path('/opt/fc-native-input/normal-api.pyz')
 
 
-def seed():
-    assert os.geteuid() == 0 and ROOT.is_dir() and SOURCE.stat().st_uid == 0
-    assert Path('/etc/fc-fixture-role').read_text().strip() == 'RU'
-    assert Path('/etc/hostname').read_text().strip() == 'fc-physical-ru'
-    routes = json.loads(subprocess.check_output(['ip', '-j', 'route'], timeout=5))
-    assert not any(route.get('dst') == 'default' for route in routes)
+def source_imports():
     sys.path.insert(0, str(SOURCE))
     normal = NORMAL_API
     if normal.is_file():
         import hashlib
         assert hashlib.sha256(normal.read_bytes()).hexdigest() == '8dc28681029ec74b574c91fbc5cec31b13d82aa9817391ded108cdf5844663fe'
         sys.path.insert(0, str(normal))
+    return normal
+
+
+def seed():
+    assert os.geteuid() == 0 and ROOT.is_dir() and SOURCE.stat().st_uid == 0
+    assert Path('/etc/fc-fixture-role').read_text().strip() == 'RU'
+    assert Path('/etc/hostname').read_text().strip() == 'fc-physical-ru'
+    routes = json.loads(subprocess.check_output(['ip', '-j', 'route'], timeout=5))
+    assert not any(route.get('dst') == 'default' for route in routes)
+    normal = source_imports()
     from control.friends.access import Access
     from control.friends.chat import ChatAccess, message
     import RNS
@@ -116,6 +121,7 @@ def seed():
 
 
 def chat_snapshot():
+    source_imports()
     from control.friends.access import Access
     from control.friends.chat import ChatAccess
     from scripts.mesh_http_retirement import save
@@ -370,6 +376,9 @@ def receive(exported):
 
 
 if __name__ == '__main__':
-    assert sys.argv[1:] == ['seed']
+    assert sys.argv[1:] in (['seed'], ['chat-snapshot'])
     os.umask(0o077)
-    seed()
+    if sys.argv[1] == 'seed':
+        seed()
+    else:
+        print(json.dumps(chat_snapshot(), sort_keys=True))

@@ -1,5 +1,17 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Source publication process boundary (11December07:32UTC)
+
+Correct ar's pre-CLOSE failure by dispatching the native source chat snapshot through
+the already installed authority venv, just like original registry seeding. Python stays
+isolated, the accepted normal API archive hash remains checked, and only RU can dispatch
+this action. The supervisor gains no application dependencies and no state counter is
+edited directly.7 focused tests pass0.70s, covering the real accepted archive, existing
+chat identity and increasing sequence after database copy, plus the exact child argv and
+role boundary. `normal-input-checks/chat-process-0732.log` is retained privately.
+NEXT: a fresh complete physical operation after retained-state storage verification;
+ar is not replayed, aq's original UNKNOWN is preserved, and production is unchanged.
+
 ## Native CI failure evidence and ar boundary (11December07:30UTC)
 
 ed6 native CI48732256173 fails on clean-stop status78. Its artifact is retained privately

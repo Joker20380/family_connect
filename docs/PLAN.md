@@ -21,6 +21,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December07:32UTC — NEXT: fresh complete physical operation with canonical chat publication
+executed by the installed authority interpreter.7 focused regressions pass; ar is retained
+as pre-CLOSE failure, aq remains activation UNKNOWN. Do not equate these input fixes with
+full admission/renewal/reboot or production autonomy. Existing production observers continue.
+
 11December07:30UTC — NEXT: correct ar's pre-CLOSE fixture interpreter boundary: run the
 canonical chat publication in the installed authority runtime, not the dependency-free
 supervisor. Complete a fresh full physical composition, then normal reboot/autonomy gates.

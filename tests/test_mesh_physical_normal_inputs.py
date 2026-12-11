@@ -1,4 +1,5 @@
 import json
+import ast
 import base64
 import hashlib
 import importlib.util
@@ -10,6 +11,28 @@ import tempfile
 from types import SimpleNamespace
 
 import pytest
+
+
+def test_source_chat_publication_uses_installed_authority_process_not_supervisor(tmp_path):
+    source = Path(__file__).parent/'fixtures/mesh_host_rpc/closure_agent.py'
+    function = next(node for node in ast.parse(source.read_bytes()).body
+                    if isinstance(node, ast.FunctionDef) and node.name == 'source_chat_snapshot')
+    calls = []
+    snapshot = dict(sequence=7, expires_at=100, public_keys=['1'*128])
+    def command(arguments):
+        calls.append(arguments)
+        return SimpleNamespace(stdout=json.dumps(snapshot).encode())
+    scope = dict(__file__=str(source), Path=Path, json=json, guard=lambda: None, ROLE='RU',
+                 closure=SimpleNamespace(static=SimpleNamespace(BASE=tmp_path)),
+                 native=SimpleNamespace(command=command))
+    exec(compile(ast.Module(body=[function], type_ignores=[]), str(source), 'exec'), scope)
+    assert scope['source_chat_snapshot']() == snapshot
+    assert calls == [[str(tmp_path/'friends-access/venv/bin/python'), '-I', '-B',
+                      str(source.with_name('capture_inputs.py')), 'chat-snapshot']]
+    scope['ROLE'] = 'NL1'
+    with pytest.raises(AssertionError):
+        scope['source_chat_snapshot']()
+    assert len(calls) == 1
 
 
 def test_load_identity_can_execute_python_without_access_to_private_application_state(monkeypatch):

@@ -693,6 +693,14 @@ def lose_response():
     return dict(response_retained_sha256=checksum)
 
 
+def source_chat_snapshot():
+    guard()
+    assert ROLE == 'RU'
+    result = native.command([str(closure.static.BASE/'friends-access/venv/bin/python'), '-I', '-B',
+                             str(Path(__file__).with_name('capture_inputs.py')), 'chat-snapshot'])
+    return json.loads(result.stdout)
+
+
 def handle(request):
     action = request['action']
     if action in ('hello', 'flush', 'network'):
@@ -702,10 +710,7 @@ def handle(request):
     if action == 'hold': return hold(request['hosts'])
     if action == 'plan': return plan(request['common'], request['reader'], request['peers'], request.get('chat_snapshot'))
     if action == 'chat-snapshot':
-        guard()
-        assert ROLE == 'RU'
-        from capture_inputs import chat_snapshot
-        return chat_snapshot()
+        return source_chat_snapshot()
     if action == 'connect': return connect(request['hosts'])
     if action == 'execute': return execute(request['phase'])
     if action == 'payload':

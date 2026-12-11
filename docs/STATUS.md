@@ -1,5 +1,12 @@
 # Текущее состояние / Current state
 
+11December07:32UTC — ar's pre-CLOSE interpreter defect is corrected: the supervisor
+dispatches chat publication to the existing pinned authority venv, with isolated Python
+arguments and accepted API source imports.7 focused tests pass0.70s, including real
+registry/member/sequence continuity and the RU-only child-process dispatch. No supervisor
+library installation, production change or old-operation replay. NEXT: a fresh physical
+composition after verified retention; native CI and production autonomy remain unaccepted.
+
 11December07:30UTC — ed6 native CI's clean-stop status78 is not reproduced by one exact
 local native resume test (PASS10.25s); its cause remains open, not flaky. Add only bounded
 exception class/allowlisted candidate-source line diagnostics and exact-invocation test
