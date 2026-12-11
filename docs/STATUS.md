@@ -1,5 +1,13 @@
 # Текущее состояние / Current state
 
+11December09:56UTC — **NL2 SECOND EXIT DIAGNOSIS, READ-ONLY.** Live binary matches
+the retained November capsule, not current HEAD. Four-hour lifetime/three-hour rotation
+cannot explain the09:34 exit; old directory metadata was unexpired. First cause is lost:
+seed runtime versus HTTP serving remains unresolved. Current PID/invocation and NRestarts2
+are unchanged. Existing binary's optional fatal receipt is not enabled in the live process;
+7725e6ac alone cannot distinguish receive/send/transport loss. No deployment or migration.
+[Diagnostic limits](releases/2026-12-10-mesh-migration.md#nl2-second-exit-diagnosis-11december0956utc).
+
 11December09:43UTC — **READ-ONLY OPERATIONS: VPN PASSES; NEW NL2 BOOTSTRAP EXIT1.**
 NL2 exits09:34:13, automatically recovers09:34:43; NRestarts1→2 with new PID/invocation.
 Both NL traffic matrices pass and services run. Strict verifier refuses bootstrap stability.

@@ -1,5 +1,66 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## NL2 second-exit diagnosis (11December0956UTC)
+
+Read-only iteration from46e8f04c; no code, binary, unit, credentials, grant, timer,
+verifier, OWNER forwarding or production state is modified. No renewal/restart/build/CI/VM.
+Live /proc executable and installed gateway both hash to
+70e6c0fc1b920ad308e24667be94f674c34979dab6aa518e1a8194fff7c131b6.
+The retained mesh-unified-20261104/common-source manifest hashes to
+c0007c082072e2968598f62ff88f4b395d7c0a7ccc9fb1d5fdaed261255f8545;
+all297 entries and exact source membership verify. Both retained gateway-build1/2 match
+the live binary; the November4 release records their source/build provenance. No rebuild
+is performed. All four requested existing source files differ from HEAD; gatewayruntime/
+runtime.go does not exist in this capsule. Its runtime is inline in runObserved instead.
+
+Effective NL2 arguments: duration4h, seed-rotate-after3h. The installed source uses duration
+for both parent timeout and seed TTL, and a single generation1→2 rotation, not continuous
+rotation. RuntimeMaxSec=infinity, Restart=always, RestartSec=30s. For the failed invocation,
+parent lifetime ends approximately11:31:53UTC and first rotation approximately10:31:55UTC;
+neither explains09:34:13. The earlier pause-0737 snapshot records NL2 directory issued
+07:31:55.462604560, expires11:31:53.657567028UTC, SHA256
+8f8bdaa4d2458c9d33362a997aa0c66f61560813b4fd8ecc0fcbceae36e6af5c.
+Its recorded lifetime covers the crash; this is pre-crash metadata, not a byte read at
+crash time or a new signature verification. The post-restart directory is not substituted.
+
+Exact failed invocation09:33–09:35 journal has only09:34:13.251178 generic stop. Kernel
+journal in that window has no entries; exit1 is not a direct signal/OOM-kill termination.
+No network/seed first cause is recorded. Current memory.events counters are zero, but
+belong to the replacement cgroup and cannot exclude historical pressure. Dependency
+journal query hits its12s bound; current required targets/slice are active; optional
+tmp.mount is inactive with success. NL1 stays on its07:31 PID with NRestarts0; its capped
+300-entry window is not exhaustive negative evidence. At09:56:18 NL2 PID2931092 and
+InvocationID9368f9fd01ee44b9b5af28f283ed71fc remain active, NRestarts2, no further exit.
+
+Installed select returns errors from seedDone or httpDone; normal parent expiry returns
+nil. Initial listener/startup failure cannot explain two hours of established service.
+ServeCarrier merges Receive and admission Send failures as seed_closed; entropy failure
+and HTTP Serve errors also remain possible. Seed creation/connect errors are possible
+after the existing narrowly classified SIGNAL_READ/WS_CLOSE1011 recovery (at most3retries,
+30s delay), not proven here. No transport-specific causal diagnosis is established.
+The installed fatalObserver can retain first stage/close source in an optional local
+receipt, but the live process has no FC_FATAL_RECEIPT_DIR. This does not prove the dead
+process's environment; no receipt is available from the checked configuration. One initial
+receipt probe used a nonexistent unit name; its negative result is discarded and retained
+privately. The corrected probe uses the actual restricted-bootstrap unit.
+
+Patch7725e6ac is not installed. It would emit runtime/seed_creation_failed or
+runtime/seed_not_ready for creation/connect, runtime/seed_closed for Receive/admission
+Send/transport closure, runtime/unknown for generic HTTP Serve/entropy errors, and no
+error event for normal lifetime completion. Initial bind failure is runtime/listen_failed.
+It therefore cannot distinguish all requested paths. One minimal next source change:
+carry a bounded first-failure stage/category from seed Receive, admission Send and HTTP
+Serve into safe termination diagnostics, retaining fixed allowlists and current behavior.
+Do not infer a provider/network fault from the generic code or modify production here.
+
+Fresh RU read09:56:40 shows last timer poll09:45:05 and next10:00:05UTC. Credential due
+10:00:44 and expiry11:30:44 remain from the preceding verified material; approximately
+10:15 is the next due-eligible poll if cadence persists, not an issuance guarantee.
+Private evidence: /mnt/data/family-connect-work/nl2-exit2-20261211-0950/;
+source capsule remains under state-client-build/mesh-unified-20261104/. Raw journals,
+profiles and source capsule stay outside Git. No traffic/strict-verifier rerun or migration
+acceptance is claimed. Stop before the next timer; diagnosis is complete within its scope.
+
 ## Operational renewal check (11December0943UTC)
 
 Ten-minute operations-only check starts09:37:49UTC on clean6f91bdfb, same branch/worktree.

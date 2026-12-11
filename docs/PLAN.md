@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December09:56UTC — selected NL2 second-exit diagnosis completed without production
+changes. Exact installed source differs from HEAD; first underlying error is unavailable.
+One separately authorized next change: preserve bounded first-failure stage/category at
+seed receive/admission-send and HTTP-serving return boundaries, without changing retries.
+No implementation/deployment starts here. Observe the normal due-eligible renewal separately;
+fresh timer next10:00:05UTC, credential due10:00:44UTC. Migration remains PAUSED.
+
 11December09:43UTC — **OPERATIONS-ONLY CHECK COMPLETED; NO DEVELOPMENT CONTINUATION.**
 New NL2 bootstrap exit1 at09:34:13 is distinct from the07:31 failure; recovery and fresh
 traffic pass, but strict stability refuses. No new issuance yet; latest timer NOOP, all

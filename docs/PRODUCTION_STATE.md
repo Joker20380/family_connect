@@ -1,5 +1,22 @@
 # Production state — current verified facts
 
+## NL2 diagnostic readback — 11December2026 09:50–09:56UTC
+
+Live and installed gateway SHA256 both match70e6c0fc1b920ad308e24667be94f674c34979dab6aa518e1a8194fff7c131b6.
+The saved297-file source capsule and both retained identical builds are verified; current
+HEAD is not the installed implementation. Effective duration4h/seed TTL4h, one rotation
+after3h and Restart=always/30s exclude scheduled lifetime/rotation at the09:34 failure.
+The pre-failure directory snapshot expires11:31:53UTC, not the new13:34 directory.
+The narrow failed-invocation journal contains only the generic stop message. No recorded
+kernel OOM appears; current cgroup counters are not retrospective proof about the old process.
+At09:56:18UTC PID2931092/invocation remain active, NRestarts2: no additional restart observed.
+The live process lacks FC_FATAL_RECEIPT_DIR; the installed optional first-cause receipt
+cannot be assumed to have been saved. Root cause remains unresolved between seed/runtime
+and HTTP-serving error paths. No current source patch has been installed by this task.
+RU timer read09:56:40UTC: next normal renewal poll10:00:05UTC; credential due10:00:44UTC,
+expiry11:30:44UTC remain from the09:43 material verification. Do not equate poll with issuance.
+[Source/diagnostic distinctions](releases/2026-12-10-mesh-migration.md#nl2-second-exit-diagnosis-11december0956utc).
+
 ## Operational readback — 11December2026 09:41–09:43UTC
 
 **New confirmed NL2 bootstrap failure, recovered:** exit1 at09:34:13.258798UTC,
