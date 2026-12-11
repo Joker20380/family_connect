@@ -1,5 +1,22 @@
 # MESH control relocation — NL1, not a second authority writer
 
+## Physical maintenance admission gate
+
+Separate-host coordinators must configure the distributed receiver's `maintenance` routes
+for both NL participants. Each route uses a dedicated restricted SSH identity and root-pinned
+`mesh_successor_maintenance.py` policy, local native Node/locator, interpreter and archives.
+Only the bounded read-only inventory contract is available without signed cycle evidence.
+Mutation requires local boot qualification, durable successor admission and an exact NL1
+signed cycle binding. Never substitute access to NL1 files/PIDs, disable boot checks, copy
+the issuance key to gateways or fall back to the legacy unsigned receiver. Pin the receiver's
+own interpreter independently of the normal API interpreter.
+
+Preserve native operation journals/UNKNOWN receipts. A timeout or lost response requires
+independent native readback; signing the same request is not permission to repeat its effect.
+The existing120-second readback grace permits no new mutation. Full physical composition,
+restart and scheduled-renewal acceptance are required before production CLOSE; source-only
+regressions do not satisfy that gate.
+
 ## Physical capture execution — pre-CLOSE gate
 
 For separate hosts, pin `scripts/mesh_capture_rpc.py` with independent host/client policies,

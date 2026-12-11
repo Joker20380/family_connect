@@ -1,5 +1,39 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Signed physical maintenance (11December02:20UTC)
+
+`mesh_successor_maintenance.py` removes the gateway renewal receiver's dependence on
+another host's PID, cycle files or namespace. Each host pins its own policy/interpreter,
+native Node/archive/locator and durable host admission. Mutating requests require a signed
+cycle scoped to that role, machine, generation, transfer, admission, runtime, effect,
+snapshot and exact request hash. The existing native transaction journal still decides
+operation ownership/idempotency/recovery; the wrapper never automatically repeats a call.
+Local boot requalification and old-writer fences remain mandatory. No signer issuance key
+is sent to gateway roles. The existing bounded readback grace is not a new mutation grant.
+
+The NL1 distributed controller signs only its actual admitted cycle. The coordinator uses
+the physical route without unsigned/legacy fallback; normal-target invocation respects the
+receiver's independently pinned interpreter.268 root/runtime checks pass45.01seconds,
+covering actual subprocess boundaries, timeout cleanup, response loss without replay,
+source/policy tampering, stale boot/admission, request rebinding, expiry and runner routing.
+The first local run lacked fc-load and SSH fixtures; restoring those exact prerequisites
+produced182 passes, then the expanded268-pass selection. Assertions were not relaxed.
+
+This is source qualification, not full physical composition or deployment. Separate
+successor fixture preparation is unfinished. NEXT joins actual canonical exclusive admission,
+normal API/signer/scheduler and natural renewal on the independent hosts. Previous source
+2aa535e9 has phase048693477946/Linux48693477949/native48693477999/Android48693477956 SUCCESS;
+new executable source needs its own CI. Production remains unchanged; rollback is leaving
+the currently installed services untouched, not reinstalling a historical authority DB.
+
+Natural production renewal `scheduled-1796954388-3c144a30089ab66f` is strictly verified
+02:03:21UTC: COMMITTED, all three CLEANED, no owners, CRL/floor27552, leaf/CRL through06:00:32.
+Existing-identity NL1/NL2 post-renewal matrices pass02:11:38/02:12:18, with fallback bootstrap,
+not normal API acceptance. During-renewal continuity is unmeasured for this new cycle; the
+previous30.624806-second simultaneous unit-stop overlap remains an unresolved issue.
+The previous observer exits normally; one bounded observer (PID647061) waits04:20–05:20UTC.
+OWNER remains mandatory through its unchanged14December12:02:48 lease. No autonomy claim.
+
 ## Physical source capture RPC (11December01:50UTC)
 
 `scripts/mesh_capture_rpc.py` replaces administrative source capture with a root-pinned,

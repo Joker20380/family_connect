@@ -56,6 +56,7 @@ def test_physical_cohort_probes_use_the_root_owned_fixture_context():
     assert context('tests/test_mesh_physical_cohort_inputs.py::test_probe') == 'root'
     assert context('tests/test_mesh_capture_delivery.py::test_probe') == 'root'
     assert context('tests/test_mesh_capture_rpc.py::test_probe') == 'root'
+    assert context('tests/test_mesh_successor_maintenance.py::test_probe') == 'root'
 
 
 @pytest.mark.parametrize('workflow', ['test.yml', 'control.yml'])

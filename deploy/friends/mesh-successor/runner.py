@@ -344,7 +344,27 @@ def coordinate_cycle(config, receipt, operation):
         def call(self, action, operation_id, payload=None):
             target.require(operation_id == operation, 'TARGET_COORDINATOR_OPERATION')
             budget = cycle_deadline(config, cycle_intent, action)
-            value = self.node.call(action, operation_id, payload)
+            binding = config.get('successor_receiver')
+            physical = json.loads(target.pinned(binding['plan'])) if binding else {}
+            if physical.get('schema') == 'fc-mesh-successor-distributed-v2':
+                target.pinned(binding['script'])
+                target.pinned(physical['python'])
+                role = 'NL1' if self.role == 'NL' else 'NL2'
+                target.require(role in physical.get('maintenance', {}), 'TARGET_PHYSICAL_MAINTENANCE_REQUIRED')
+                route = physical['maintenance'][role]['route']
+                target.require(self.node.route == dict(key=route['key']['path'], known_hosts=route['known_hosts']['path'],
+                    target=route['target']), 'TARGET_PHYSICAL_MAINTENANCE_ROUTE')
+                request = dict(schema=1, role='NL', action=action, operation_id=operation_id,
+                    expected_source_sha256=self.node.expected_source_sha256, payload=payload)
+                completed_rpc = subprocess.run([physical['python']['path'], '-I', '-B', binding['script']['path'],
+                    '--plan', binding['plan']['path'], '--plan-sha256', binding['plan']['sha256'], 'renewal'],
+                    input=target.canonical(dict(role=role, request=request,
+                        cycle=str(root/'records/cycles'/operation/'intent.json'))), capture_output=True,
+                    timeout=min(120, budget.remaining()), check=True)
+                target.require(len(completed_rpc.stdout) <= MAX_RPC, 'TARGET_PHYSICAL_MAINTENANCE_RESULT_SIZE')
+                value = json.loads(completed_rpc.stdout)
+            else:
+                value = self.node.call(action, operation_id, payload)
             budget.remaining()
             return completed(self.role, action, value)
 

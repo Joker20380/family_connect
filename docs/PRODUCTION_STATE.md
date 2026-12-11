@@ -1,14 +1,21 @@
 # Production state — current verified facts
 
-Last strict production observation: **10 December 2026,23:16:21UTC**.
-Latest accepted real traffic: **23:17:59UTC NL1 /23:19:10UTC NL2**.
+Last strict production observation: **11 December 2026,02:03:21UTC**.
+Latest accepted real traffic: **02:11:38UTC NL1 /02:12:18UTC NL2**.
 Bounded NL service readback: **11December01:15:26UTC**, both hosts. TLS readback: **11December00:03:09UTC**.
-Development observation: **11December01:50UTC**.
+Development observation: **11December02:20UTC**.
 Historical evidence below retains its own timestamp; source changes are not deployments.
 
 ## Source, installation and applications
 
-- Latest committed source is `16a51bcee7a4a527041740cf1efd470c56147d22`, remote-verified;
+- Latest committed source before this maintenance change is
+  `2aa535e9613aecab3a84a5ce4dc694a149c446fd`, remote-verified. At02:20UTC phase048693477946,
+  Linux48693477949, native-support48693477999 and Android48693477956 all SUCCESS.
+  Signed physical maintenance and its runner integration pass268 focused checks45.01s;
+  actual full physical admission/API/scheduler/renewal remains unaccepted. No production
+  deployment or app-version change. Separate successor fixture integration is unfinished.
+  See the [maintenance report](releases/2026-12-10-mesh-migration.md#signed-physical-maintenance-11december0220utc).
+- Historical01:50 checkpoint: source `16a51bcee7a4a527041740cf1efd470c56147d22`, remote-verified;
   Linux48689083710 and Android48689083498 succeed, phase048689083645 remains pending
   at01:49UTC. Subsequent capture-RPC source is locally qualified, not deployed or CI-accepted.
   Fresh physical operationb2c2e93d24c31665 passes234.459seconds;1015 source hashes match.
@@ -144,20 +151,20 @@ No broad journal scans, production experiments or working-consumer restarts duri
 
 ## Latest genuine scheduled renewal
 
-- Operation `scheduled-1796944481-225d5b4579332b8c`, natural timer23:14:41UTC.
-- Strict23:16:21 readback: **COMMITTED / CLEANED on RU, NL1, NL2 / no operation owners**.
-- CRL/floor **27551**, matching SHA256
-  `01630805b76f1af8ba1a3e2884220f4e3b2995c29d759c3878fabb30cd3db6e2`.
-- Leaf/CRL expiry **11December03:15:13UTC**; due approximately**11December01:45:13UTC**.
-  Directories valid until03:15:44/46UTC; authority until16January2027 22:36:48UTC.
-- Bootstrap resumed23:15:43/46UTC. All five selected services are active/running with successful
-  results at23:17:28/29UTC. NL2 load's11 historical restarts are unchanged; other selected units
-  report0. Real renewal still requires RU/OWNER; it is not autonomy acceptance.
-- The22:50–23:50 credential observer terminates after strict verification. Private receipt
-  `mesh-migration-20261210/renewal-watch-2250-verified.private.json`. Earlier20:29 renewal
-  and22:59 NOOP remain historical, not current deadlines. Never repeat the committed operation.
-- The next single read-only observer is armed **11December01:35–02:35UTC**,120-second cadence,
-  under the same exclusive lock (`renewal-watch-0135.log`). Its deadline leaves40minutes
+- Operation `scheduled-1796954388-3c144a30089ab66f`, natural timer01:59:47–02:01:19UTC.
+- Strict02:03:21 readback: **COMMITTED / CLEANED on RU, NL1, NL2 / no operation owners**.
+- CRL/floor **27552**, matching SHA256
+  `6e722e2ede205cd9ec56fefc738a3c2051b49e8c68fd6240d982f55489251ea6`.
+- Leaf/CRL expiry **11December06:00:32UTC**; due approximately**11December04:30:32UTC**.
+  Directories valid until06:01:05/08UTC; authority until16January2027 22:36:48UTC.
+- Both bootstrap consumers are active/running at strict readback; renewal and directory-sync
+  complete successfully. Real renewal still requires RU/OWNER; it is not autonomy acceptance.
+- The01:35–02:35 observer terminates after strict verification. Private receipt
+  `mesh-migration-20261210/renewal-watch-0135-verified.private.json`. Earlier23:14 operation
+  and its03:15 expiry are historical. Never repeat the committed operation.
+- The next single read-only observer is live (PID647061 checked02:17UTC), armed
+  **11December04:20–05:20UTC**,120-second cadence, under the same exclusive lock
+  (`renewal-watch-0420.log`). Its deadline leaves40minutes
   before current expiry. Reconcile/recover if no renewal is proved; do not infer a future PASS.
 - The23:12–23:28 traffic-only observer terminates after eight sequential existing-identity
   samples: six complete passes and two barrier failures, no route changes or renewal dispatch
@@ -165,6 +172,11 @@ No broad journal scans, production experiments or working-consumer restarts duri
 
 ## Actual traffic and downtime
 
+- Fresh post-renewal NL1/NL2 samples02:11:38/02:12:18 pass Family authentication,4HTTPS,
+  3DNS and the existing full probe contract. Both use fallback cached bootstrap because
+  normal control is unavailable. This is not normal API or during-renewal continuity proof.
+  Private evidence: `post-renewal-0203-NL1.log`, `post-renewal-0203-NL2.log`; probes terminated.
+- The01:59 renewal has no accepted during-operation traffic/downtime measurement yet.
 - Latest natural cycle: pre-renewal matrices pass, then NL2 sample2315 and NL1 sample2316
   fail during the offline barrier. Post-renewal NL2 passes23:16:52 and NL1 passes23:17:59UTC
   (authentication,4HTTPS,3DNS,expected egress,multiplexing); NL2 repeats the full pass23:19:10.
@@ -220,7 +232,7 @@ erase unproven effects or reinterpret the historical v1 operation. After a first
 write, RU must remain fenced and recovery must be forward from current NL1 state.
 
 **Production autonomy is NOT achieved. Do not switch the laptop off for a week.**
-Nearest credential event: due01:45:13UTC11December, verified expiry03:15:13UTC11December.
+Nearest credential event: due04:30:32UTC11December, verified expiry06:00:32UTC11December.
 LinuxData qualified above12GiB before the latest kernel run; stopped test disks are being
 compressed and checksum/metadata verified. Recheck capacity before another large operation.
 Additional regenerable base OS exports are retired only after checking retained complete

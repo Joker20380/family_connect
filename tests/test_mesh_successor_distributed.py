@@ -52,6 +52,11 @@ def contract(prepared, monkeypatch):
         dependencies=distributed.dependencies(), python=original['python'], machine_id=original['machine_id'],
         generation=2, operation=prepared['runtime']['operation'], manifest_sha256=prepared['runtime']['manifest_sha256'],
         authority_key=str(key_path), authority_public=key.public_key().public_bytes_raw().hex(), hosts=hosts, endpoints=endpoints)
+    plan['maintenance'] = {role: dict(policy=write(root/(role+'-maintenance.json'),
+        dict(schema=distributed.maintenance.SCHEMA, source_sha256=receiver.pin(distributed.maintenance.__file__)['sha256'],
+             host=hosts[role]['configuration'], cycle_seconds=600)), source_sha256='e'*64,
+        route=dict(key=endpoints[role]['route']['identity'], known_hosts=endpoints[role]['route']['known_hosts'],
+                   target='root@'+endpoints[role]['route']['host'])) for role in ('NL1', 'NL2')}
     path = root/'plan.json'
     expected = write(path, plan)['sha256']
     config = prepared['config']

@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+11December02:20UTC — physical maintenance now binds each renewal request to signed cycle
+evidence and the participant's durable admission/boot qualification, rather than NL1 PID
+or remote filesystem access.268 focused root/runtime checks pass45.01seconds. No production
+installation or new physical full-composition acceptance follows. NEXT: integrate this
+transport with exclusive admission and actual normal runtime on the three isolated hosts.
+Previous executable2aa535e9 has all four required workflows successful; new code needs CI.
+Production renewal scheduled-1796954388-3c144a30089ab66f is strictly COMMITTED/CLEANED on all
+three participants at02:03:21UTC, no owners, floor27552, expiry06:00:32UTC. Both NL traffic
+matrices pass02:11:38/02:12:18 using the existing identity and fallback bootstrap. This does
+not prove normal API or during-renewal continuity. Keep OWNER and the single04:20–05:20
+read-only observer. Laptop-independent control and rolling renewal remain unaccepted.
+
 11December01:50UTC — actual source capture now runs through authenticated RU business RPC,
 controlled by NL1, with pre-CLOSE endpoint qualification. Fresh physical operation
 b2c2e93d24c31665 passes234.459seconds on three independent kernels;1015 source hashes match.

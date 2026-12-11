@@ -15,7 +15,7 @@ SOURCES = ('control/capture_gate.py', 'control/capture_receiver.py', 'control/ca
            'scripts/mesh_http_retirement.py', 'scripts/mesh_whole_state.py', 'scripts/mesh_state_projection.py',
            'scripts/mesh_successor_receiver.py', 'scripts/mesh_successor_host.py',
            'control/mesh_host_rpc.py', 'scripts/mesh_host_rpc.py', 'scripts/mesh_rpc_outbound.py',
-           'scripts/mesh_runtime_history.py')
+           'scripts/mesh_runtime_history.py', 'scripts/mesh_successor_maintenance.py')
 
 
 def bootstrap():
@@ -59,6 +59,7 @@ from cryptography.hazmat.primitives import serialization
 from control import mesh_host_rpc as rpc
 from scripts import mesh_successor_receiver as receiver
 from scripts import mesh_successor_host as host
+from scripts import mesh_successor_maintenance as maintenance
 from scripts.mesh_host_rpc import Peer, load as peer_load
 from scripts.mesh_http_retirement import read, require, save
 
@@ -86,9 +87,10 @@ def route_read(route, endpoint):
 def load(path, expected):
     require(os.geteuid() == 0 and rpc.digest(read(path)) == expected, 'DISTRIBUTED_PLAN_PIN')
     plan = receiver.parsed(path)
-    require(set(plan) == {'schema', 'root', 'source_sha256', 'dependencies', 'python', 'machine_id',
+    fields = {'schema', 'root', 'source_sha256', 'dependencies', 'python', 'machine_id',
                          'generation', 'operation', 'manifest_sha256', 'authority_key', 'authority_public',
-                         'hosts', 'endpoints'}, 'DISTRIBUTED_PLAN_FIELDS')
+                         'hosts', 'endpoints'}
+    require(set(plan) in (fields, fields | {'maintenance'}), 'DISTRIBUTED_PLAN_FIELDS')
     require(plan['schema'] == SCHEMA and plan['source_sha256'] == receiver.pin(__file__)['sha256'] and
             plan['dependencies'] == dependencies() and plan['machine_id'] == receiver.MACHINE.read_text().strip() and
             type(plan['generation']) is int and plan['generation'] > 0 and
@@ -124,7 +126,89 @@ def load(path, expected):
             route_read(route['route'], endpoint)
         hosts[role], peers[role] = local, peer
     require(len(identities) == 3 and hosts['NL1']['machine_id'] == plan['machine_id'], 'DISTRIBUTED_INDEPENDENT_HOSTS')
+    if 'maintenance' in plan:
+        require(set(plan['maintenance']) == {'NL1', 'NL2'}, 'DISTRIBUTED_MAINTENANCE_HOSTS')
+        for role, binding in plan['maintenance'].items():
+            require(set(binding) == {'policy', 'source_sha256', 'route'} and rpc.hex_value(binding['source_sha256']),
+                    'DISTRIBUTED_MAINTENANCE_BINDING')
+            policy = json.loads(receiver.pinned(binding['policy']))
+            require(policy['schema'] == maintenance.SCHEMA and
+                    policy['source_sha256'] == receiver.pin(maintenance.__file__)['sha256'] and
+                    policy['host']['sha256'] == plan['hosts'][role]['configuration']['sha256'],
+                    'DISTRIBUTED_MAINTENANCE_POLICY')
+            route = binding['route']
+            require(set(route) == {'key', 'known_hosts', 'target'} and
+                    route['target'] == 'root@'+plan['endpoints'][role]['route']['host'], 'DISTRIBUTED_MAINTENANCE_ROUTE')
+            receiver.pinned(route['key'])
+            receiver.pinned(route['known_hosts'])
     return plan, hosts, peers
+
+
+def maintenance_request(path, expected, role, request, cycle_path):
+    plan, hosts, peers = load(path, expected)
+    require(role in ('NL1', 'NL2') and role in plan.get('maintenance', {}), 'DISTRIBUTED_MAINTENANCE_REQUIRED')
+    binding = plan['maintenance'][role]
+    maintenance.request_read(request, dict(source_sha256=binding['source_sha256']))
+    root = Path(plan['root'])
+    active = receiver.parsed(root/'active.json')
+    require(active == receiver.parsed(root/'activation-intent.json'), 'DISTRIBUTED_MAINTENANCE_ACTIVE_CHANGED')
+    runtime, admission = active['runtime'], active['admission']
+    runtime_plan = json.loads(receiver.pinned(runtime))
+    config = json.loads(receiver.pinned(runtime_plan['pinnedconfigs']['normal_target']))
+    activation = receiver.parsed(Path(config['root'])/'activation.json')
+    permit, config = receiver.authority_read(Path(runtime['path']), runtime['sha256'],
+        Path(admission['path']), admission['sha256'], admitted_at=activation['admitted_at'])
+    require(config['successor_receiver'] == dict(script=receiver.pin(__file__), plan=dict(path=str(path), sha256=expected)) and
+            activation['admission_sha256'] == admission['sha256'] and activation['effect_id'] == permit['effect_id'] and
+            activation['plan_sha256'] == runtime['sha256'], 'DISTRIBUTED_MAINTENANCE_RUNTIME')
+    cycle_path = Path(cycle_path)
+    require(cycle_path == Path(config['root'])/'records/cycles'/request['operation_id']/'intent.json',
+            'DISTRIBUTED_MAINTENANCE_CYCLE_PATH')
+    raw = read(cycle_path)
+    cycle = json.loads(raw, object_pairs_hook=rpc.unique)
+    require(cycle['operation_id'] == request['operation_id'] and cycle['effect_id'] == permit['effect_id'] and
+            cycle['transfer_operation'] == plan['operation'] and cycle['admission_sha256'] == admission['sha256'] and
+            cycle['at'] == cycle['created_at'] <= time.time() and
+            cycle['expires_at'] == cycle['created_at']+config.get('cycle_seconds', 600), 'DISTRIBUTED_MAINTENANCE_CYCLE')
+    policy = json.loads(receiver.pinned(binding['policy']))
+    require(policy['cycle_seconds'] == config.get('cycle_seconds', 600), 'DISTRIBUTED_MAINTENANCE_DEADLINE')
+    budget = maintenance.Budget(cycle['expires_at']+(120 if request['action'] in maintenance.READ_ACTIONS else 0))
+    budget.remaining()
+    certificate = rpc.verified(active['certificates'][role], plan['authority_public'])
+    fields = ('target', 'role', 'host_plan_sha256', 'generation', 'operation', 'manifest_sha256', 'effect_id',
+              'admission_sha256', 'runtime_plan_sha256', 'snapshot')
+    require(certificate['target'] == hosts[role]['machine_id'] and certificate['role'] == role and
+            certificate['host_plan_sha256'] == plan['hosts'][role]['configuration']['sha256'] and
+            certificate['generation'] == plan['generation'] and certificate['operation'] == plan['operation'] and
+            certificate['manifest_sha256'] == plan['manifest_sha256'] and certificate['effect_id'] == permit['effect_id'] and
+            certificate['admission_sha256'] == admission['sha256'] and certificate['runtime_plan_sha256'] == runtime['sha256'] and
+            certificate['snapshot'] == permit['snapshot'], 'DISTRIBUTED_MAINTENANCE_CERTIFICATE')
+    key = rpc.Ed25519PrivateKey.from_private_bytes(rpc.private(plan['authority_key']).read_bytes())
+    require(key.public_key().public_bytes_raw().hex() == plan['authority_public'], 'DISTRIBUTED_MAINTENANCE_SIGNER')
+    value = dict(purpose=maintenance.PURPOSE, **{name: certificate[name] for name in fields},
+        request_sha256=rpc.digest(rpc.canonical(request)), cycle=dict(operation_id=request['operation_id'],
+            created_at=cycle['created_at'], expires_at=cycle['expires_at'], intent_sha256=rpc.digest(raw)))
+    envelope = dict(schema=1, operation='CREDENTIAL_RENEWAL_RPC', request=request, authorization=rpc.signed(value, key))
+    return binding, envelope, budget
+
+
+def renewal(path, expected, value):
+    require(set(value) == {'role', 'request', 'cycle'}, 'DISTRIBUTED_MAINTENANCE_ARGUMENTS')
+    binding, envelope, budget = maintenance_request(path, expected, value['role'], value['request'], value['cycle'])
+    route = binding['route']
+    arguments = ['/usr/bin/ssh', '-F', '/dev/null', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes',
+        '-o', 'ConnectTimeout=8', '-o', 'ServerAliveInterval=5', '-o', 'ServerAliveCountMax=2',
+        '-i', route['key']['path'], '-o', 'IdentitiesOnly=yes', '-o', 'UserKnownHostsFile='+route['known_hosts']['path'],
+        route['target'], 'restricted-sync']
+    raw, code = maintenance.child(arguments, rpc.canonical(envelope), budget)
+    response = rpc.document(raw)
+    request = value['request']
+    require(set(response) == {'schema', 'role', 'operation_id', 'action', 'source_sha256', 'result', 'payload'} and
+            response['schema'] == 1 and response['role'] == 'NL' and
+            all(response[name] == request[name] for name in ('operation_id', 'action')) and
+            response['source_sha256'] == binding['source_sha256'], 'DISTRIBUTED_MAINTENANCE_RESPONSE')
+    require(code == 0 and response['result'] == 'PASS', 'DISTRIBUTED_MAINTENANCE_UNKNOWN_READBACK_REQUIRED')
+    return response['payload']
 
 
 def observations(plan, peers, *, closed=False):
@@ -306,7 +390,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--plan', type=Path, required=True)
     parser.add_argument('--plan-sha256', required=True)
-    parser.add_argument('action', choices=('prepare', 'observe', 'activate', 'recover'))
+    parser.add_argument('action', choices=('prepare', 'observe', 'activate', 'recover', 'renewal'))
     parser.add_argument('--runtime-plan', type=Path)
     parser.add_argument('--runtime-plan-sha256')
     parser.add_argument('--admission', type=Path)
@@ -314,6 +398,8 @@ def main():
     arguments = parser.parse_args()
     extra = (arguments.runtime_plan, arguments.runtime_plan_sha256, arguments.admission, arguments.admission_sha256) \
         if arguments.action == 'activate' else ()
+    if arguments.action == 'renewal':
+        extra = (rpc.document(sys.stdin.buffer.read(rpc.LIMIT+1)),)
     result = globals()[arguments.action](arguments.plan, arguments.plan_sha256, *extra)
     sys.stdout.buffer.write(rpc.canonical(result))
 

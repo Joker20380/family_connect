@@ -813,7 +813,12 @@ def receiver_command(config, budget, *, activation=None):
     require(isinstance(binding, dict) and set(binding) == {'script', 'plan'}, 'TARGET_SUCCESSOR_RECEIVERS_REQUIRED')
     for value in binding.values():
         pinned(value)
-    arguments = [config['python'], '-B', binding['script']['path'], '--plan', binding['plan']['path'],
+    receiver = json.loads(pinned(binding['plan']))
+    python = config['python']
+    if receiver.get('schema') == 'fc-mesh-successor-distributed-v2':
+        pinned(receiver['python'])
+        python = receiver['python']['path']
+    arguments = [python, '-B', binding['script']['path'], '--plan', binding['plan']['path'],
                  '--plan-sha256', binding['plan']['sha256'], 'activate' if activation else 'observe']
     if activation:
         arguments.extend(['--runtime-plan', str(activation['plan_path']), '--runtime-plan-sha256', activation['pin'],

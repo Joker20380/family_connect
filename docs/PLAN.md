@@ -21,6 +21,16 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December02:20UTC — signed physical maintenance source is locally qualified:268 checks,
+including actual child boundaries, stale admission/boot rejection, timeout/response loss,
+cycle expiry and runner routing without legacy fallback. NEXT: complete canonical admission
+and actual API/signer/scheduler/renewal in the same independent-host composition. Separate
+fixture preparation is unfinished; component tests are not physical/production acceptance.
+2aa535e9 CI is successful on all four workflows; obtain CI for the new executable candidate.
+Production natural renewal is COMMITTED/CLEANED/no owners, expiry06:00:32UTC, next due~04:30:32.
+Both NL post-renewal traffic matrices pass; keep the sole04:20–05:20 observer and OWNER.
+Do not CLOSE production or remove the working route before the complete mandatory gates.
+
 11December01:50UTC — source capture through signed restricted business RPC is qualified:
 b2c2e93d24c31665,234.459seconds, three independent kernels, pre-CLOSE RPC readiness,
 independent delivery/inactive apply and persistent old-writer reboot fences.142 focused
