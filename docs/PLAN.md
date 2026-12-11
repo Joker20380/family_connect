@@ -21,6 +21,15 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December03:07UTC — NEXT remains canonical exclusive admission and actual normal runtime
+on the three isolated hosts, then natural scheduled issuance/reboot recovery. The ac
+pre-CLOSE failure exposes a user-writable runtime ancestor; correct isolated installation
+and requalify it, without relaxing pinned-path checks. Do not replay ac or historical
+UNKNOWNs.9301bb83 phase0/Linux fail a root test placed in the standard context; native
+support fails the predecessor clean-exit gate. Move that test without weaker assertions
+and strengthen the fixture's exit wait; obtain exact-new-SHA CI. Four exit-wait and38
+unprivileged CI checks pass. Production/OWNER remain untouched; retain sole04:20 observer.
+
 11December02:20UTC — signed physical maintenance source is locally qualified:268 checks,
 including actual child boundaries, stale admission/boot rejection, timeout/response loss,
 cycle expiry and runner routing without legacy fallback. NEXT: complete canonical admission

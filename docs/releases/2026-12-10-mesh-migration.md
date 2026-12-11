@@ -1,5 +1,42 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## CI context and clean-exit gates (11December03:07UTC)
+
+Source9301bb837b131f66a432eb8391fb952af1434260 remains unaccepted. Android48697250009
+succeeds. Linux48697249857 and phase048697249856 fail
+`test_physical_receiver_uses_its_own_pinned_interpreter`: its root-owned immutable input
+check correctly rejects unprivileged test files with INPUT_BINDING. Phase0 failover's
+Docker build hits the same assertion, not a registry outage. The exact test/assertions
+move to the explicit root-owned maintenance fixture; runtime validation is unchanged.
+
+Native48697250003 records62 passes and one setup error at
+`test_remote_restart_does_not_authorize_old_ticket_or_new_writer[True]`:
+CLEAN_EXIT_OR_NEW_BOOT_REQUIRED. The fixture waited for MainPID=0 alone. The replacement
+wait checks MainPID, exact accepted ExecMainPID, ExecMainCode=1 and ExecMainStatus=0 in
+one bounded read; timeout preserves observed fields and fails. It never signals again,
+changes the production absence gate, rewrites acceptance or authorizes a dirty exit.
+The original log lacks the conflicting fields, so its precise exit outcome is unknown;
+new native CI is required, not an unchanged retry or a claim that the test was flaky.
+
+Local checks:313 pass in the combined root/runtime selection; one CI inventory test was
+invoked in the wrong UID context. The complete CI helper selection then passes38/38 as
+an unprivileged user. Four new clean-exit wait regressions pass with the pinned messenger
+lockfile: premature PID disappearance, wrong PID, signal death and nonzero exit.
+Evidence stays private under physical-successor-20261210/ci-9301 and normal-input-checks.
+No installed version, public artifact, production service, policy or user state changes.
+Rollback is a normal source revert only; no production rollback is applicable.
+
+Concurrent integration is unfinished, not part of this CI correction's acceptance.
+Physical ac stops before CLOSE at HOST_RPC_PIN_OWNER: readonly image inspection finds
+`/opt/apps/family_connect` UID1000/mode0775. Runtime trust checks are not weakened;
+isolated packaging must provide a root-controlled ancestor. Its original operation and
+full private disk bytes remain preserved without replay. Production02:51 service reads
+are healthy, but real traffic remains the02:11/02:12 fallback-bootstrap checks and the
+latest real scheduled renewal remains scheduled-1796954388-3c144a30089ab66f.
+
+NEXT: full physical admission/API/scheduler/natural renewal, exact candidate CI and all
+production gates. Keep OWNER and the single04:20–05:20 observer; no production CLOSE.
+
 ## Signed physical maintenance (11December02:20UTC)
 
 `mesh_successor_maintenance.py` removes the gateway renewal receiver's dependence on

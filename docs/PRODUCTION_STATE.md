@@ -2,12 +2,20 @@
 
 Last strict production observation: **11 December 2026,02:03:21UTC**.
 Latest accepted real traffic: **02:11:38UTC NL1 /02:12:18UTC NL2**.
-Bounded NL service readback: **11December01:15:26UTC**, both hosts. TLS readback: **11December00:03:09UTC**.
-Development observation: **11December02:20UTC**.
+Bounded NL service readback: **11December02:51:20UTC**, both hosts. TLS readback: **11December00:03:09UTC**.
+Development observation: **11December03:07UTC**.
 Historical evidence below retains its own timestamp; source changes are not deployments.
 
 ## Source, installation and applications
 
+- Source9301bb837b131f66a432eb8391fb952af1434260 is remote-verified, NOT deployed or CI-accepted.
+  Android48697250009 succeeds; Linux48697249857, phase048697249856 and native48697250003
+  fail. Linux/phase0 identify the misrouted ownership test; native identifies an unproven
+  clean predecessor exit, not a flake. Corrections preserve assertions/admission checks;
+  new-SHA CI remains mandatory. Physical integration is uncommitted and unfinished.
+  At02:51UTC the exact MESH/AWG/TCP/paid-watch/load units are active/running on both NL;
+  NL2 load retains11 prior restarts. No new traffic/continuity or autonomous-control claim.
+  See [CI diagnosis](releases/2026-12-10-mesh-migration.md#ci-context-and-clean-exit-gates-11december0307utc).
 - Latest committed source before this maintenance change is
   `2aa535e9613aecab3a84a5ce4dc694a149c446fd`, remote-verified. At02:20UTC phase048693477946,
   Linux48693477949, native-support48693477999 and Android48693477956 all SUCCESS.

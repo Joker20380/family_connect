@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+11December03:07UTC — candidate9301bb83 CI is NOT accepted: Linux/phase0 expose a root-owned
+physical interpreter test incorrectly placed in the unprivileged suite. The unchanged
+assertions now run in the explicit root maintenance file. Native support additionally
+fails CLEAN_EXIT_OR_NEW_BOOT_REQUIRED after a fixture waited only for MainPID=0; the
+fixture now requires the accepted PID's actual clean exit, without changing production
+admission. Four deterministic exit-wait checks and38 unprivileged CI-routing checks pass.
+Exact-candidate native CI is still required; the earlier failure's missing state is not
+inferred. Independent physical composition remains unfinished: ac stopped before CLOSE
+at an unsafe runtime parent pin; original evidence is retained. Production is unchanged;
+at02:51UTC both NL MESH/AWG/TCP/paid-watch/load services are active. This is not new traffic.
+NEXT: finish actual three-host admission/API/scheduler/renewal, retaining OWNER and its
+single04:20–05:20 observer. No production CLOSE follows from these source fixes.
+
 11December02:20UTC — physical maintenance now binds each renewal request to signed cycle
 evidence and the participant's durable admission/boot qualification, rather than NL1 PID
 or remote filesystem access.268 focused root/runtime checks pass45.01seconds. No production

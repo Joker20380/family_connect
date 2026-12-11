@@ -37,25 +37,6 @@ def runner_module():
     return module
 
 
-def test_physical_receiver_uses_its_own_pinned_interpreter(tmp_path, monkeypatch):
-    script = tmp_path/'physical.py'
-    script.write_bytes(b'raise SystemExit(0)\n')
-    plan = tmp_path/'physical.json'
-    plan.write_bytes(target.canonical(dict(schema='fc-mesh-successor-distributed-v2',
-        python=dict(path=str(Path(sys.executable).resolve()), sha256=target.digest(Path(sys.executable).resolve().read_bytes())))))
-    binding = {name: dict(path=str(path), sha256=target.digest(path.read_bytes())) for name, path in
-               (('script', script), ('plan', plan))}
-    calls = []
-    def command(arguments, budget):
-        calls.append(arguments)
-        return json.dumps(dict(source_sha256=binding['script']['sha256'], plan_sha256=binding['plan']['sha256'],
-                               endpoints_sha256='e'*64))
-    monkeypatch.setattr(target, 'command', command)
-    target.receiver_command(dict(python='/wrong/application/interpreter', successor_receiver=binding), target.Budget(time.time()+10))
-    assert calls[0][0] == str(Path(sys.executable).resolve())
-    assert calls[0][-1] == 'observe'
-
-
 def store(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     target.save(path, value)

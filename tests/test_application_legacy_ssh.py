@@ -29,6 +29,42 @@ from test_control_ha_owner_transition import proposed_target
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def wait_clean_unit_exit(manager, accepted_pid, seconds=15):
+    deadline = time.monotonic()+seconds
+    while True:
+        raw = subprocess.check_output([*manager.command, 'show', manager.unit,
+            '--property=MainPID,ExecMainPID,ExecMainCode,ExecMainStatus'], text=True, timeout=10)
+        state = dict(line.split('=', 1) for line in raw.splitlines() if '=' in line)
+        if state == dict(MainPID='0', ExecMainPID=str(accepted_pid), ExecMainCode='1', ExecMainStatus='0'):
+            return state
+        assert time.monotonic() < deadline, dict(reason='CLEAN_PREDECESSOR_EXIT_NOT_OBSERVED', state=state)
+        time.sleep(.01)
+
+
+def test_clean_exit_wait_does_not_accept_pid_disappearance_alone(monkeypatch):
+    from types import SimpleNamespace
+    observations = iter(['MainPID=0\nExecMainPID=42\nExecMainCode=0\nExecMainStatus=0\n',
+                         'MainPID=0\nExecMainPID=42\nExecMainCode=1\nExecMainStatus=0\n'])
+    calls = []
+    def observe(arguments, **options):
+        calls.append(arguments)
+        return next(observations)
+    monkeypatch.setattr(subprocess, 'check_output', observe)
+    manager = SimpleNamespace(command=['systemctl', '--user'], unit='owned-fixture.service')
+    assert wait_clean_unit_exit(manager, 42)['ExecMainCode'] == '1'
+    assert len(calls) == 2
+
+
+@pytest.mark.parametrize('pid,code,status', [(41, 1, 0), (42, 2, 15), (42, 1, 1)])
+def test_clean_exit_wait_preserves_exact_pid_and_success_requirements(monkeypatch, pid, code, status):
+    from types import SimpleNamespace
+    monkeypatch.setattr(subprocess, 'check_output', lambda *args, **kwargs:
+        f'MainPID=0\nExecMainPID={pid}\nExecMainCode={code}\nExecMainStatus={status}\n')
+    manager = SimpleNamespace(command=['systemctl', '--user'], unit='owned-fixture.service')
+    with pytest.raises(AssertionError, match='CLEAN_PREDECESSOR_EXIT_NOT_OBSERVED'):
+        wait_clean_unit_exit(manager, 42, seconds=0)
+
+
 class Remote:
     lost = None
     crash = None
@@ -120,7 +156,7 @@ def native(service, tmp_path, monkeypatch, request):
                 devices=[], node=dict(host='127.0.0.1', port=9, public_key=public, expires_at=expires)))
         assert run(root, remote) == 'HANDOFF_OPEN_CAPTURE_DENIED'
         manager.call('kill', '--signal=SIGTERM', '--kill-whom=main', manager.unit)
-        wait_for(lambda: manager.state()['MainPID'] == '0', seconds=15)
+        wait_clean_unit_exit(manager, read(root/'accepted.json')['binding']['pid'])
         instrument_resume(monkeypatch)
         predecessor = directory/'predecessor'
         if variant is not None:
