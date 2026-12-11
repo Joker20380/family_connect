@@ -1,5 +1,44 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Physical source capture RPC (11December01:50UTC)
+
+`scripts/mesh_capture_rpc.py` replaces administrative source capture with a root-pinned,
+operation-bound RU handler and independent NL1 client. Separate machine/role identities,
+source boot, generation, expiry, interpreter/source/dependencies and the immutable capture
+template are checked. The endpoint exposes only capture, exact result reconciliation and
+read-only capture state; it cannot activate authority or accept caller-selected files.
+The canonical transfer executor accepts this component and probes its real restricted RPC
+before the first CLOSE. Existing local capture remains compatible.
+
+Capture intent is durable before state copying. A repeated request never captures again;
+an uncertain outcome is independently reconciled against the sealed original state. A
+complete capture after handler death can settle its original RPC owner through signed
+reconciliation, without repeating the business action. Partial or inconsistent evidence
+stays UNKNOWN.142 focused checks pass33.19seconds, including SIGKILL, disk exhaustion,
+corruption, stale bindings, response loss, pre-CLOSE refusal and canonical inactive apply.
+
+Fresh `isolated-physical-closure-b2c2e93d24c31665` passes234.459seconds on three independent
+KVM kernels/disks, with all1015 source hashes matching. NL1 qualifies the source endpoint
+before CLOSE, then invokes capture after the actual six-domain closures. RU's administrative
+step only configures the read-only export of that already sealed capture. NL1 independently
+receives/verifies/applies it inactive. Existing activated identity and original UNKNOWN
+remain intact; all three real reboots preserve old-writer fences. Production writes:0.
+
+The preceding z attempt failed before witness/CLOSE because a fixture-local import shadowed
+the existing executor. The alias is corrected and a symbol-binding regression added. The
+failed operation is retained, not replayed or relabelled. Private evidence is
+`physical-successor-20261210/closure-kernel-aa/result.json`; full images/template undergo
+content/metadata-verified compression before raw duplicates are retired. Completed old
+source-copy packs are also verified and compacted; no keys, databases or UNKNOWN evidence
+are discarded or published.
+
+This is not exclusive admission, normal API/signer/scheduler or natural credential issuance
+acceptance. Those are the next joined stages, not permission for production CLOSE. OWNER
+and production services remain unchanged. The sole01:35–02:35 observer remains active;
+the last verified genuine production renewal is still23:14 with expiry03:15:13UTC.
+16a51bce Linux/Android CI succeeds; its phase0 is pending. New executable source requires
+its own applicable CI. No public client versions or deployment versions change.
+
 ## Physical capture, delivery and inactive apply (11December01:19UTC)
 
 `isolated-physical-closure-02249f87913f36eb` passes268.971seconds on three independent

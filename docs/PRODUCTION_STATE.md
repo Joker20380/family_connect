@@ -3,11 +3,22 @@
 Last strict production observation: **10 December 2026,23:16:21UTC**.
 Latest accepted real traffic: **23:17:59UTC NL1 /23:19:10UTC NL2**.
 Bounded NL service readback: **11December01:15:26UTC**, both hosts. TLS readback: **11December00:03:09UTC**.
-Development observation: **11December01:19UTC**.
+Development observation: **11December01:50UTC**.
 Historical evidence below retains its own timestamp; source changes are not deployments.
 
 ## Source, installation and applications
 
+- Latest committed source is `16a51bcee7a4a527041740cf1efd470c56147d22`, remote-verified;
+  Linux48689083710 and Android48689083498 succeed, phase048689083645 remains pending
+  at01:49UTC. Subsequent capture-RPC source is locally qualified, not deployed or CI-accepted.
+  Fresh physical operationb2c2e93d24c31665 passes234.459seconds;1015 source hashes match.
+  Actual source capture is invoked by NL1 over authenticated restricted RU RPC, with
+  pre-CLOSE qualification, independent delivery/apply and old-writer fences after three
+  reboots.142 checks include process-death and lost-response reconciliation without replay.
+  Exclusive admission, normal API/scheduler and natural isolated issuance remain NOT_RUN
+  in this composition. The single01:35–02:35 observer still reports the genuine23:14
+  production operation; there is no newer verified renewal or fresh user-traffic result.
+  See the [capture-RPC report](releases/2026-12-10-mesh-migration.md#physical-source-capture-rpc-11december0150utc).
 - Source branch remains `feature/device-technical-metadata-20261115`; delivery implementation
   `3e1fd1995d8619ee3c6e902514ced3c74491505d` is pushed and remote-verified, not deployed.
   Its Android wire CI succeeds; phase0/Linux/native-support were still running at01:15UTC.

@@ -1,5 +1,21 @@
 # MESH control relocation — NL1, not a second authority writer
 
+## Physical capture execution — pre-CLOSE gate
+
+For separate hosts, pin `scripts/mesh_capture_rpc.py` with independent host/client policies,
+the same null-proof capture template, original operation/deadline and physical participant
+identities. Prepare and qualify the restricted source endpoint before CLOSE. The canonical
+executor's optional `steps.capture` runs `--plan POLICY --plan-sha256 HASH run` on NL1;
+its `status` is independent readback. The preflight requires no source RPC owner and
+`NOT_STARTED` capture state. It must not be bypassed after a preparation failure.
+
+Only the actual six closure-proof hashes may fill the template after closure. Keep capture
+intent, request, signed response, full sealed output and any uncertain partial output.
+When a response is lost, query the original result rather than resending capture. A proven
+complete sealed capture may reconcile its original RPC owner; partial or inconsistent state
+stays UNKNOWN and does not permit replay. This component grants no admission or activation.
+Follow capture with the independent delivery/verification/inactive-apply gates below.
+
 ## Restricted snapshot delivery — source contract, not production admission
 
 `scripts/mesh_capture_delivery.py` provides root-pinned RU export and NL1 recipient policies.

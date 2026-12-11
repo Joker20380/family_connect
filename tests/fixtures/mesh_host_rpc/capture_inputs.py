@@ -153,9 +153,10 @@ def project(common, recipient):
     return roots, tables, schemas, mapping
 
 
-def capture(hosts, recipient):
+def prepare(hosts, recipient):
     from control import mesh_host_rpc as rpc
     from scripts import mesh_capture_delivery as delivery
+    from scripts import mesh_capture_rpc as capture_rpc
     from scripts import mesh_whole_state as whole
     from scripts.mesh_host_rpc import wrapper
     import closure_agent as agent
@@ -168,21 +169,106 @@ def capture(hosts, recipient):
     for value in hosts.values():
         for role, sealed in value['proofs'].items():
             path = ROOT/'http/proof.json' if role == 'http' else ROOT/'reader-delivered'/(role+'.json')
-            proofs[role] = dict(sealed, path=str(path), sha256=delivery.pin(path)['sha256'])
+            proofs[role] = dict(sealed, path=str(path), sha256=None)
     plan = dict(schema='fc-mesh-whole-state-plan-v2', operation=common['operation'], old_owner='RU', new_owner='NL1',
         expires_at=common['expires_at'], manifest_sha256=common['manifest_sha256'], roots=roots, databases=tables,
         database_schemas=schemas, registry_tables=tables['access/access.db'], proofs=proofs,
         source_sha256=delivery.pin(whole.__file__)['sha256'], retirement_sha256=common['retirement_sha256'],
         contract_sha256=delivery.pin(whole.CONTRACT)['sha256'], http_pending_relative='journals/pending',
         projection=mapping, projection_sha256=rpc.digest(rpc.canonical(mapping)))
-    binding = agent.document(ROOT/'capture-plan.json', plan)
-    captured = ROOT/'captured'
-    checksum = whole.capture(Path(binding['path']), binding['sha256'], captured)
-    config = dict(schema=delivery.SCHEMA, operation=common['operation'], manifest_sha256=common['manifest_sha256'],
-        expires_at=common['expires_at'], source=dict(role='RU', machine_id=rpc.MACHINE.read_text().strip()),
+    binding = agent.document(ROOT/'capture-template.json', plan)
+    root = ROOT/'source-capture'
+    root.mkdir(mode=0o700)
+    config = dict(schema=capture_rpc.SCHEMA, mode='host', root=str(root),
+        operation=common['operation'], manifest_sha256=common['manifest_sha256'], expires_at=common['expires_at'],
+        source=dict(role='RU', machine_id=rpc.MACHINE.read_text().strip(), boot_id=rpc.BOOT.read_text().strip()),
         target=dict(role='NL1', machine_id=recipient['machine_id']), generation=1,
-        source_sha256=delivery.pin(delivery.__file__)['sha256'], dependencies=delivery.dependencies(),
-        python=delivery.pin(sys.executable), plan=binding, capture=dict(path=str(captured), sha256=checksum))
+        source_sha256=delivery.pin(capture_rpc.__file__)['sha256'], dependencies=capture_rpc.dependencies(),
+        python=delivery.pin(sys.executable), capture=dict(template=binding, plan_path=str(root/'plan.json'), output=str(root/'captured')))
+    config_binding = agent.document(ROOT/'capture-config.json', config)
+    journal = ROOT/'capture-journal'
+    journal.mkdir(mode=0o700)
+    local = native.load('identity.json')
+    endpoint = dict(schema=rpc.PURPOSE, root=str(journal), machine_id=local['machine_id'], role='RU', generation=1,
+        controller=dict(machine_id=recipient['machine_id'], public=recipient['authority_public']),
+        receipt_key=str(native.ROOT/'signing.key'), receipt_public=local['public'],
+        **capture_rpc.bindings(Path(config_binding['path']), config_binding['sha256']))
+    endpoint_binding = native.store(ROOT/'capture-endpoint.json', endpoint)
+    node = rpc.Host(endpoint, endpoint_binding['sha256'])
+    node.prepare()
+    node.qualify_local()
+    native.store(ROOT/'capture-entry.py', wrapper(Path(endpoint_binding['path']), endpoint_binding['sha256']))
+    with (ROOT/'rpc-keys').open('a') as keys:
+        keys.write('restrict,command="'+str(Path(sys.executable).resolve())+' -I -B '+str(ROOT/'capture-entry.py')+'" '+recipient['capture_ssh']+'\n')
+        keys.flush(); os.fsync(keys.fileno())
+    return dict(result='PHYSICAL_CAPTURE_RPC_PREPARED', template=plan, config=config,
+                config_sha256=endpoint_binding['sha256'], receipt_public=local['public'])
+
+
+def prepare_client(prepared):
+    from scripts import mesh_capture_delivery as delivery
+    from scripts import mesh_capture_rpc as capture_rpc
+    import closure_agent as agent
+    import successor_agent as native
+    agent.guard()
+    assert native.ROLE == 'NL1'
+    root = ROOT/'client-capture'
+    root.mkdir(mode=0o700)
+    template = prepared['template']
+    template_binding = agent.document(ROOT/'capture-template.json', template)
+    assert template_binding == prepared['config']['capture']['template']
+    peer = agent.read('peer-RU.json')
+    journal = ROOT/'capture-outbound'
+    journal.mkdir(mode=0o700)
+    peer.update(config_sha256=prepared['config_sha256'], receipt_public=prepared['receipt_public'], journal=str(journal),
+                ssh=dict(peer['ssh'], key=delivery.pin(ROOT/'capture-ssh')))
+    peer_binding = native.store(ROOT/'capture-peer.json', peer)
+    config = dict(prepared['config'], mode='client', root=str(root), peer=peer_binding,
+        capture=dict(template=template_binding, plan_path=str(root/'plan.json'), output=str(root/'captured')))
+    binding = agent.document(ROOT/'capture-client.json', config)
+    value = capture_rpc.preflight(Path(binding['path']), binding['sha256'])
+    assert value['result'] == 'NOT_STARTED'
+    return dict(result='PHYSICAL_CAPTURE_RPC_PREFLIGHT_PASS', config=binding, observed=value)
+
+
+def execute(proofs):
+    from scripts import mesh_capture_delivery as delivery
+    from scripts import mesh_capture_rpc as capture_rpc
+    import closure_agent as agent
+    import successor_agent as native
+    agent.guard()
+    assert native.ROLE == 'NL1'
+    template = agent.read('capture-template.json')
+    for role, proof in template['proofs'].items():
+        proof['sha256'] = proofs['proofs'][role]['sha256']
+    agent.document(ROOT/'client-capture/plan.json', template)
+    binding = delivery.pin(ROOT/'capture-client.json')
+    value = capture_rpc.remote(Path(binding['path']), binding['sha256'])
+    assert value['result'] == 'WHOLE_STATE_VERIFIED_INACTIVE'
+    assert capture_rpc.remote(Path(binding['path']), binding['sha256'], readonly=True) == value
+    return value
+
+
+def export(recipient):
+    from control import mesh_host_rpc as rpc
+    from scripts import mesh_capture_delivery as delivery
+    from scripts import mesh_capture_rpc as capture_rpc
+    from scripts.mesh_host_rpc import wrapper
+    import closure_agent as agent
+    import successor_agent as native
+    agent.guard()
+    assert native.ROLE == 'RU'
+    policy_path = ROOT/'capture-config.json'
+    policy, template, budget = capture_rpc.load(policy_path, delivery.pin(policy_path)['sha256'])
+    value = capture_rpc.observe(policy, template)
+    assert value['result'] == 'WHOLE_STATE_VERIFIED_INACTIVE'
+    binding = delivery.pin(policy['capture']['plan_path'])
+    assert binding['sha256'] == value['capture_plan_sha256']
+    config = dict(schema=delivery.SCHEMA, operation=policy['operation'], manifest_sha256=policy['manifest_sha256'],
+        expires_at=policy['expires_at'], source=dict(role='RU', machine_id=rpc.MACHINE.read_text().strip()),
+        target=policy['target'], generation=policy['generation'], source_sha256=delivery.pin(delivery.__file__)['sha256'],
+        dependencies=delivery.dependencies(), python=delivery.pin(sys.executable), plan=binding,
+        capture=dict(path=policy['capture']['output'], sha256=value['capture_sha256']))
     config_binding = agent.document(ROOT/'export-config.json', config)
     journal = ROOT/'export-journal'
     journal.mkdir(mode=0o700)

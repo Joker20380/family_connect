@@ -83,7 +83,7 @@ def load_plan(path, pin, *, history=False):
         private_directory(root)
     else:
         private_directory(root.parent)
-    require(set(plan['steps']) == {'closure', 'delivery'}, 'OPERATION_STEPS')
+    require(set(plan['steps']) in ({'closure', 'delivery'}, {'closure', 'capture', 'delivery'}), 'OPERATION_STEPS')
     for step in plan['steps'].values():
         validate_step(step, plan)
     capture = bound_json(plan['capture']['template'])
@@ -96,6 +96,25 @@ def load_plan(path, pin, *, history=False):
         absolute(plan['capture'][field])
     require(capture['projection']['target']['machine_id'] == plan['participants']['NL1']['machine_id'],
             'OPERATION_TARGET_IDENTITY')
+    if 'capture' in plan['steps']:
+        from scripts import mesh_capture_rpc
+        step = plan['steps']['capture']
+        remote = bound_json(step['plan'])
+        require(step['success_result'] == 'WHOLE_STATE_VERIFIED_INACTIVE' and
+                remote['schema'] == mesh_capture_rpc.SCHEMA and remote['mode'] == 'client' and
+                remote['source_sha256'] == digest(read(Path(mesh_capture_rpc.__file__))) and
+                remote['capture']['template'] == plan['capture']['template'] and
+                remote['capture']['plan_path'] == plan['capture']['plan_path'] and
+                remote['source'] == dict(role='RU', **plan['participants']['RU']) and
+                remote['target'] == dict(role='NL1', machine_id=plan['participants']['NL1']['machine_id']) and
+                plan['participants']['RU']['machine_id'] != plan['participants']['NL1']['machine_id'],
+                'OPERATION_PHYSICAL_CAPTURE_BINDING')
+        arguments = [remote['python']['path'], str(Path(mesh_capture_rpc.__file__).resolve()),
+                     '--plan', step['plan']['path'], '--plan-sha256', step['plan']['sha256']]
+        require(step['run'] == arguments + ['run'] and step['status'] == arguments + ['status'],
+                'OPERATION_PHYSICAL_CAPTURE_EXECUTABLE')
+        for binding in [remote['python'], *remote['dependencies']]:
+            require(step['files'].get(binding['path']) == binding['sha256'], 'OPERATION_PHYSICAL_CAPTURE_DEPENDENCY')
     plan['_plan_sha256'] = pin
     return plan
 
@@ -161,6 +180,11 @@ def preflight_files(plan, budget):
         budget.remaining()
         with ExitStack() as stack:
             operational_file(stack, path, checksum)
+        budget.remaining()
+    if 'capture' in plan['steps'] and not (Path(plan['state_root'])/'closure-intent.json').exists():
+        from scripts import mesh_capture_rpc
+        binding = plan['steps']['capture']['plan']
+        mesh_capture_rpc.preflight(Path(binding['path']), binding['sha256'])
         budget.remaining()
 
 

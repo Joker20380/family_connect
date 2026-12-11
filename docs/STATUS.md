@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+11December01:50UTC — actual source capture now runs through authenticated RU business RPC,
+controlled by NL1, with pre-CLOSE endpoint qualification. Fresh physical operation
+b2c2e93d24c31665 passes234.459seconds on three independent kernels;1015 source hashes match.
+Independent delivery/inactive apply, existing identity, original UNKNOWN and all three
+reboot fences remain verified.142 focused checks cover crash/response-loss reconciliation
+without recapture. This is NOT admission, normal API/scheduler or autonomous issuance.
+NEXT remains exclusive admission and normal runtime in the same distributed composition.
+Production/OWNER are unchanged; the single01:35–02:35 observer is live. Latest observed
+renewal remains the genuine23:14 operation, not a new renewal or fresh traffic claim.
+
 11December01:19UTC — physical closure→capture→restricted delivery→inactive apply passes
 on three independent kernels:02249f87913f36eb,268.971seconds,1014 source files matched.
 The actual isolated activated identity, four SQLite stores/27 registry tables, signer-key

@@ -693,10 +693,21 @@ def handle(request):
         guard()
         assert ROLE == 'NL1'
         native.command(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-f', str(ROOT/'export-ssh')])
-        return dict(native.load('identity.json'), export_ssh=(ROOT/'export-ssh.pub').read_text().strip())
-    if action == 'capture-state':
-        from capture_inputs import capture
-        return capture(request['hosts'], request['recipient'])
+        native.command(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-f', str(ROOT/'capture-ssh')])
+        return dict(native.load('identity.json'), export_ssh=(ROOT/'export-ssh.pub').read_text().strip(),
+                    capture_ssh=(ROOT/'capture-ssh.pub').read_text().strip())
+    if action == 'prepare-source-capture':
+        from capture_inputs import prepare
+        return prepare(request['hosts'], request['recipient'])
+    if action == 'execute-capture':
+        from capture_inputs import execute as execute_capture
+        return execute_capture(request['proofs'])
+    if action == 'prepare-capture-client':
+        from capture_inputs import prepare_client
+        return prepare_client(request['prepared'])
+    if action == 'export-captured':
+        from capture_inputs import export
+        return export(request['recipient'])
     if action == 'state-preflight':
         guard()
         assert ROLE == 'RU'

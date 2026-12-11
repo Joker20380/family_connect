@@ -60,11 +60,16 @@ def inside(root):
         plans = {}
         for role in ('NL1', 'NL2', 'RU'):
             plans[role] = guests[role].request('plan', common=common, reader=reader, peers=plans, _timeout=90)
+        recipient = controller.request('prepare-capture')
+        capture_policy = guests['RU'].request('prepare-source-capture', hosts=plans, recipient=recipient, _timeout=90)
+        assert capture_policy['result'] == 'PHYSICAL_CAPTURE_RPC_PREPARED'
         result['held_native_processes'] = {role: dict(local=value['held_local'], pam=value['held_pam']) for role, value in plans.items()}
         http = int('http' in plans['RU']['proofs'])
         chat = int('chat' in plans['NL1']['proofs'])
         cohort = int('cohort' in plans['RU']['proofs'])
         assert controller.request('connect', hosts=plans, _timeout=120)['preflight'] == 21+2*http+5*chat+8*cohort
+        result['capture_rpc_preflight'] = controller.request('prepare-capture-client', prepared=capture_policy, _timeout=90)
+        assert result['capture_rpc_preflight']['result'] == 'PHYSICAL_CAPTURE_RPC_PREFLIGHT_PASS'
         assert len(controller.request('execute', phase='witness', _timeout=90)['answers']) == 3+chat+cohort
         assert len(controller.request('execute', phase='fence', _timeout=180)['answers']) == 9+2*chat+3*cohort
         payload = controller.request('payload')
@@ -79,8 +84,9 @@ def inside(root):
         result['independent_ru_proof_reads'] = guests['RU'].request('reader-proofs', hosts=plans, _timeout=90)
         expected = {role: value['sha256'] for role, value in result['physical_domain_proofs']['proofs'].items() if role != 'http'}
         assert result['independent_ru_proof_reads']['proofs'] == expected
-        recipient = controller.request('prepare-capture')
-        exported = guests['RU'].request('capture-state', hosts=plans, recipient=recipient, _timeout=90)
+        result['capture_rpc'] = controller.request('execute-capture', proofs=result['physical_domain_proofs'], _timeout=120)
+        exported = guests['RU'].request('export-captured', recipient=recipient, _timeout=90)
+        assert result['capture_rpc']['capture_sha256'] == exported['identity']['capture_sha256']
         result['capture_delivery'] = controller.request('receive-state', exported=exported, _timeout=150)
         assert result['capture_delivery']['result'] == 'PHYSICAL_CAPTURE_DELIVERY_APPLY_PASS'
         result['canonical_transfer'] = 'CAPTURE_DELIVERY_APPLY_PASS_ADMISSION_NOT_RUN'

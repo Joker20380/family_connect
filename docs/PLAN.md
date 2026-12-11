@@ -21,6 +21,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December01:50UTC — source capture through signed restricted business RPC is qualified:
+b2c2e93d24c31665,234.459seconds, three independent kernels, pre-CLOSE RPC readiness,
+independent delivery/inactive apply and persistent old-writer reboot fences.142 focused
+checks pass; failed pre-CLOSE z stays retained without replay. Do not repeat this unchanged
+component alone. NEXT: join exclusive admission, normal API/signer/scheduler and natural
+scheduled issuance to this composition. Production CLOSE and OWNER removal remain gated.
+Keep the sole01:35–02:35 renewal observer; obtain exact-new-SHA CI after this source push.
+
 11December01:19UTC — physical capture/delivery/inactive apply02249f87913f36eb passes
 268.971seconds with actual six-domain closures, existing activated identity, independent
 verification, response-loss recovery and three reboot fences. Do not repeat this unchanged
