@@ -1,5 +1,27 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Derived load history lifecycle (11December06:17UTC)
+
+Move new load attempts into their own active history stream, not unbounded root-level
+files. Before dispatch, serialize samples, recover committed archives and enforce active
+capacity/replay fences. Only a completed child with exit0, matching intent/effect/sample,
+fsynced stdout/stderr and matching hashes can enter an archive. Preserve whether the
+derived observation was CURRENT or UNAVAILABLE; successful exit is not availability.
+Unknown, empty pre-intent, partial and legacy standalone records are not erased or
+inferred completed. Partial terminal data refuses verification rather than authorizing replay.
+Archive selection fits the encoded/raw byte bounds as well as the record-count bound;
+large valid output cannot make every count-based rollover fail.
+
+54 history checks pass306.21seconds, including20161 load records (the30-second seven-day
+count plus one),10081 coordinator NOOP records, two/many rollovers, all four archive
+SIGKILL boundaries, actual SQLite full, corrupted archive, partial terminal and altered
+bindings.132 normal/history checks passed before the additional byte-bound/soak cases,
+with2 installed-native skips. These are accelerated component checks, not whole-runtime
+or seven-day production acceptance. No production clock, certificate TTL or expiry changes.
+Evidence: `normal-input-checks/load-history-0608.log`, `load-history-0610.log` under the
+private physical-successor workspace. Fresh an uses frozen dd8fe77a, not these later edits.
+Its actual post-CLOSE receiver-profile refusal remains the next physical gate.
+
 ## Nested physical refusal diagnosis (11December05:58UTC)
 
 am / `isolated-physical-closure-34fb11c43e5c402a`, source55df1e60, reaches actual closure,

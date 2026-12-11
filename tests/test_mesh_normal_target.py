@@ -691,12 +691,15 @@ def test_load_runner_uses_system_python_without_changing_normal_python(monkeypat
     monkeypatch.setattr(module.target, 'load_observation', lambda value: dict(result='CURRENT', current=True))
     monkeypatch.setattr(module.target, 'save', lambda path, value: path.write_bytes(target.canonical(value)))
     monkeypatch.setattr(module.target, 'read', lambda path: Path(path).read_bytes())
-    monkeypatch.setattr(module.subprocess, 'run', lambda arguments, **options: calls.append((arguments, options)))
+    def completed(arguments, **options):
+        calls.append((arguments, options))
+        return subprocess.CompletedProcess(arguments, 0)
+    monkeypatch.setattr(module.subprocess, 'run', completed)
     module.sample_load(config, dict(effect_id='c' * 64))
     assert calls[0][0][:4] == ['/usr/bin/python3.14', '-I', '-B', '/public/load.py']
     assert callable(calls[0][1]['preexec_fn'])
     assert config['python'] == '/private/venv/bin/python'
-    intent = json.loads((tmp_path / 'records/load-sample-load-identity-test.intent.json').read_bytes())
+    intent = json.loads((tmp_path / 'records/publications/load/load-sample-load-identity-test/intent.json').read_bytes())
     assert intent['runtime_identity'] == dict(kind='unit-test-parent-identity') and intent['business_replay'] is False
 
 

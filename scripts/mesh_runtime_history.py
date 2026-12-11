@@ -50,7 +50,7 @@ def archive_name(name):
 class History:
     def __init__(self, root, stream, effect_id):
         self.root = Path(root)
-        require(stream in ('coordinator', 'paid', 'chat', 'directory', 'rpc'), 'HISTORY_STREAM')
+        require(stream in ('coordinator', 'paid', 'chat', 'directory', 'load', 'rpc'), 'HISTORY_STREAM')
         self.folder = self.root / 'records/history' / stream
         self.folder.mkdir(mode=0o700, parents=True, exist_ok=True)
         directory(self.folder)
@@ -142,6 +142,7 @@ class History:
                             re.fullmatch('[a-f0-9]{64}', checksum), 'HISTORY_ARCHIVE_PATH')
                     rpc_files[filename] = checksum
             captured_rpc = {}
+            captured_load = {}
             for filename, item in record['files'].items():
                 require(archive_name(filename).startswith(name + '/') or filename in rpc_files,
                         'HISTORY_ARCHIVE_PATH')
@@ -150,6 +151,10 @@ class History:
                 if filename in rpc_files:
                     require(item['sha256'] == rpc_files[filename], 'HISTORY_RPC_BINDING')
                     captured_rpc[filename] = content
+                if self.stream == 'load':
+                    captured_load[filename[len(name)+1:]] = content
+            if self.stream == 'load':
+                self.load_settlement(Path(name).name, record['settlement'], captured_load)
             require(set(captured_rpc) == set(rpc_files), 'HISTORY_RPC_BINDING')
             for filename in captured_rpc:
                 stem = filename.rsplit('-', 1)[0]
@@ -166,6 +171,17 @@ class History:
                         terminal['intent_sha256'] == digest(captured_rpc[filename]), 'HISTORY_RPC_BINDING')
         return value
 
+    def load_settlement(self, name, settlement, files):
+        self.settlement(settlement)
+        require(set(files) == {'intent.json', 'result.json', 'stdout', 'stderr'}, 'HISTORY_LOAD_FILES')
+        intent = json.loads(files['intent.json'])
+        require(intent['effect_id'] == self.effect_id and intent['sample_id'] == name and
+                intent['business_replay'] is False and
+                settlement['intent_sha256'] == digest(files['intent.json']) and
+                settlement == json.loads(files['result.json']) and
+                settlement['stdout_sha256'] == digest(files['stdout']) and
+                settlement['stderr_sha256'] == digest(files['stderr']), 'HISTORY_LOAD_BINDING')
+
     def settlement(self, value):
         require(self.stream != 'rpc', 'RPC_HISTORY_VERIFIER_REQUIRED')
         if self.stream == 'coordinator':
@@ -178,6 +194,13 @@ class History:
                     for item in proof['cleaned'].values()), 'HISTORY_UNSETTLED')
             else:
                 require(not proof['cleaned'] and not proof['rpc_files'], 'HISTORY_UNSETTLED')
+        elif self.stream == 'load':
+            observed = value.get('value', {})
+            require(value.get('effect_id') == self.effect_id and value.get('result') == 'LOAD_SAMPLE_COMPLETED' and
+                    type(value.get('exit_code')) is int and value['exit_code'] == 0 and
+                    type(observed.get('current')) is bool and
+                    observed.get('result') == ('CURRENT' if observed['current'] else 'UNAVAILABLE'),
+                    'HISTORY_LOAD_UNSETTLED')
         else:
             require(value.get('effect_id') == self.effect_id and value.get('value', {}).get('result') in
                     (self.stream.upper() + '_PUBLISHED', 'SKIPPED_MAINTENANCE'), 'HISTORY_UNSETTLED')

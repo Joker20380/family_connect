@@ -1,6 +1,6 @@
 # Production state — current verified facts
 
-Observed **11December2026 05:21:48/49UTC** (exact NL service/resource readback),
+Observed **11December2026 05:58:57UTC** (exact NL service/resource readback),
 **04:48:21UTC** (strict credentials), **04:50:12UTC** (typed timer provenance).
 This is not a production authority-transfer acceptance.
 
@@ -20,6 +20,12 @@ This is not a production authority-transfer acceptance.
   `77d4d4075fc907632b7365bcbe0abc250423c20c` is pushed and remote-verified.
   That source-only change puts periodic startup provenance inside cycle intents,
   retaining pre-dispatch identity verification and all historical/unknown evidence.
+  an at `dd8fe77af80f7beb33c32c10061cede149a20ca2` again reaches inactive apply, then
+  reports HOST_SUCCESSOR_OLD_UNIT_PROFILE: the retirement step has installed its required
+  pinned drop-in, absent from the pre-CLOSE successor profile. No activation accepted;
+  all guests stopped. A source-only load-history implementation separately passes54
+  checks, including20161 derived load samples and10081 coordinator NOOP records.
+  This is accelerated component coverage, not native or production seven-day acceptance.
 - Installed renewal source on RU/NL1/NL2 remains
   `e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc`.
   Complete installed application-version inventory remains a production gate.
@@ -71,9 +77,9 @@ manual renewal, working-service restart or production CLOSE was performed in thi
 
 ## Traffic and renewal interruption
 
-- Exact05:21:48/49UTC service readback: MESH, AWG, TCP, paid-watch and server-load all
+- Exact05:58:57UTC service readback: MESH, AWG, TCP, paid-watch and server-load all
   active/running/success on both NL. Restart counters unchanged (NL2load11 historical;
-  all others0). Free space35,062,919,168 /37,385,842,688bytes, inodes3,038,020 /3,061,648.
+  all others0). Free space35,057,549,312 /37,375,410,176bytes, inodes3,038,020 /3,061,648.
   This is service-state evidence, not a new successful client connection.
 - The04:25 bounded observer terminates after24sequential samples:16PASS/8FAIL. No duplicate
   traffic observer is running. All failed samples remain retained alongside subsequent PASS.

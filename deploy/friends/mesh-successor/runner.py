@@ -23,7 +23,7 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from scripts import mesh_normal_target as target
-from scripts.mesh_runtime_history import History, MAX_BATCH_RECORDS
+from scripts.mesh_runtime_history import History, MAX_BATCH_BYTES, MAX_BATCH_RECORDS, directory as history_directory
 
 MAX_RPC = 2 * 1024 * 1024
 CAPTURE_MODULE = None
@@ -474,7 +474,22 @@ def rotate_history(history, connection, folder, maximum, records):
     protected.add(entries[-1])
     selected = [record for record in records if record is not None and record['path'] not in protected]
     target.require(selected, 'TARGET_HISTORY_NO_SETTLED_RECORDS')
-    history.archive(connection, selected[:MAX_BATCH_RECORDS])
+    batch = []
+    raw_bytes = 0
+    encoded_bytes = 512
+    for record in selected[:MAX_BATCH_RECORDS]:
+        sizes = {str(path.relative_to(history.root)): path.stat().st_size for path in record['files']}
+        header = dict(name=str(record['path'].relative_to(history.root)), settlement=record['settlement'],
+                      files={name: dict(sha256='0' * 64, data='') for name in sizes})
+        overhead = len(target.canonical(header)) + 1
+        encoded = overhead + sum(4 * ((size + 2) // 3) for size in sizes.values())
+        if raw_bytes + sum(sizes.values()) > MAX_BATCH_BYTES // 2 or encoded_bytes + encoded > MAX_BATCH_BYTES:
+            break
+        batch.append(record)
+        raw_bytes += sum(sizes.values())
+        encoded_bytes += encoded
+    target.require(batch, 'TARGET_HISTORY_RECORD_TOO_LARGE')
+    history.archive(connection, batch)
     target.require(len(list(folder.iterdir())) < maximum, 'TARGET_HISTORY_ACTIVE_LIMIT')
 
 
@@ -593,8 +608,48 @@ def coordinate(config, receipt):
         os.close(maintenance)
 
 
+def load_record(history, cycle):
+    target.within(cycle, history.root / 'records/publications/load')
+    history_directory(cycle)
+    if not (cycle / 'intent.json').exists():
+        target.require(not (cycle / 'result.json').exists(), 'TARGET_LOAD_RESULT_WITHOUT_INTENT')
+        return None
+    intent = json.loads(target.read(cycle / 'intent.json'))
+    target.require(intent['effect_id'] == history.effect_id and intent['sample_id'] == cycle.name,
+                   'TARGET_LOAD_HISTORY_BINDING')
+    if not (cycle / 'result.json').exists():
+        return None
+    files = {path.name: target.read(path) for path in cycle.iterdir()}
+    settlement = json.loads(files['result.json'])
+    history.load_settlement(cycle.name, settlement, files)
+    return dict(path=cycle, files=list(cycle.iterdir()), settlement=settlement)
+
+
 def sample_load(config, receipt):
     root = Path(config['root'])
+    lock = os.open(root / 'records/load.lock', os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        folder = root / 'records/publications/load'
+        folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+        target.sync_directory(folder.parent)
+        history = History(root, 'load', receipt['effect_id'])
+        with history.database() as connection:
+            history.recover(connection)
+            maximum = config.get('max_publications', 10000)
+            target.require(type(maximum) is int and 0 < maximum <= 100000, 'TARGET_PUBLICATION_HISTORY_LIMIT')
+            records = [load_record(history, cycle) for cycle in sorted(folder.iterdir())]
+            rotate_history(history, connection, folder, maximum, records)
+            cycle = folder / ('load-sample-' + invocation())
+            history.assert_active(connection, [cycle])
+        cycle.mkdir(mode=0o700)
+        target.sync_directory(folder)
+        sample_load_cycle(config, receipt, cycle)
+    finally:
+        os.close(lock)
+
+
+def sample_load_cycle(config, receipt, cycle):
     settings = config['load_publisher']
     for name in ('script', 'config'):
         target.pinned(settings[name])
@@ -607,18 +662,20 @@ def sample_load(config, receipt):
         os.umask(0o022)
         resource.setrlimit(resource.RLIMIT_FSIZE, (2 * 1024 * 1024, 2 * 1024 * 1024))
 
-    prefix = root / 'records' / ('load-sample-' + invocation())
-    target.save(prefix.with_suffix('.intent.json'), dict(effect_id=receipt['effect_id'],
+    target.save(cycle / 'intent.json', dict(effect_id=receipt['effect_id'], sample_id=cycle.name,
                 identity=identity, process=process_identity(), at=time.time(),
                 runtime_identity=target.runtime_identity(config), business_replay=False))
-    with prefix.with_suffix('.stdout').open('xb') as output, prefix.with_suffix('.stderr').open('xb') as errors:
-        subprocess.run([executable, '-I', '-B', settings['script']['path'], '--config', settings['config']['path'],
+    with (cycle / 'stdout').open('xb') as output, (cycle / 'stderr').open('xb') as errors:
+        completed = subprocess.run([executable, '-I', '-B', settings['script']['path'], '--config', settings['config']['path'],
             '--config-sha256', settings['config']['sha256'], '--output', settings['output'], 'sample'],
             stdout=output, stderr=errors, timeout=40, check=True, preexec_fn=drop_identity)
+        os.fsync(output.fileno())
+        os.fsync(errors.fileno())
     observed = target.load_observation(config)
-    target.save(prefix.with_suffix('.result.json'), dict(effect_id=receipt['effect_id'],
-                intent_sha256=target.digest(target.read(prefix.with_suffix('.intent.json'))),
-                result=observed['result'], current=observed['current'], at=time.time()))
+    target.save(cycle / 'result.json', dict(effect_id=receipt['effect_id'], result='LOAD_SAMPLE_COMPLETED',
+                intent_sha256=target.digest(target.read(cycle / 'intent.json')), exit_code=completed.returncode,
+                stdout_sha256=target.digest(target.read(cycle / 'stdout')),
+                stderr_sha256=target.digest(target.read(cycle / 'stderr')), value=observed, at=time.time()))
 
 
 def run(args):

@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December06:17UTC — NEXT: qualify the exact planned retirement drop-in in physical host
+receiver policy, then a fresh complete composition. an atdd8fe77a identifies the post-CLOSE
+OLD_UNIT_PROFILE mismatch; retain its original UNKNOWN and do not replay admission.
+Load active history and byte-bounded archival now have54 passing history checks including
+20161 accelerated samples and10081 coordinator NOOPs. Full native/production soak, normal
+boot recovery, client compatibility and autonomous production renewal remain separate gates.
+
 11December05:58UTC — NEXT: fresh physical composition after the nested-refusal diagnostic
 change (107 RPC/distributed checks pass). am's retained RPC records isolate a failed RU successor-observe after closure;
 status succeeds, the observation has no signed response, and its original UNKNOWN remains.

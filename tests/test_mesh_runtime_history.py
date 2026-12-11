@@ -36,6 +36,150 @@ def record(root, number, result='NOOP'):
     return dict(path=cycle, files=list(cycle.iterdir()), settlement=value)
 
 
+def load_record(root, number, *, current=True, padding=0):
+    cycle = root / 'records/publications/load' / ('load-sample-' + str(number).zfill(16))
+    cycle.mkdir(parents=True, mode=0o700)
+    target.save(cycle / 'intent.json', dict(effect_id='effect', sample_id=cycle.name,
+                process=dict(pid=os.getpid()), runtime_identity=dict(uid=0), business_replay=False))
+    (cycle / 'stdout').write_bytes(os.urandom(padding))
+    (cycle / 'stderr').write_bytes(b'')
+    terminal = dict(result='LOAD_SAMPLE_COMPLETED', effect_id='effect', exit_code=0,
+        intent_sha256=target.digest(target.read(cycle / 'intent.json')),
+        stdout_sha256=target.digest(target.read(cycle / 'stdout')),
+        stderr_sha256=target.digest(target.read(cycle / 'stderr')),
+        value=dict(result='CURRENT' if current else 'UNAVAILABLE', current=current))
+    target.save(cycle / 'result.json', terminal)
+    return dict(path=cycle, files=list(cycle.iterdir()), settlement=terminal)
+
+
+def test_load_rollovers_preserve_unknown_legacy_and_availability(tmp_path):
+    ledger = history.History(tmp_path, 'load', 'effect')
+    module = runner()
+    folder = tmp_path / 'records/publications/load'
+    unknown = folder / 'load-sample-unknown'
+    unknown.mkdir(mode=0o700, parents=True)
+    orphan = folder / 'load-sample-empty'
+    orphan.mkdir(mode=0o700)
+    target.save(unknown / 'intent.json', dict(effect_id='effect', sample_id=unknown.name))
+    legacy = tmp_path / 'records/load-sample-historical.intent.json'
+    target.save(legacy, dict(result='HISTORICAL_UNKNOWN'))
+    protected = {path: path.read_bytes() for path in (unknown / 'intent.json', legacy)}
+    observed = set()
+    with ledger.database() as connection:
+        for number in range(12):
+            load_record(tmp_path, number, current=number % 2 == 0)
+            records = [module.load_record(ledger, cycle) for cycle in sorted(folder.iterdir())]
+            module.rotate_history(ledger, connection, folder, 5, records)
+            assert len(list(folder.iterdir())) < 5
+        assert ledger.checkpoint(connection)[0] >= 2
+        for row in connection.execute('SELECT * FROM batches ORDER BY generation'):
+            observed.update(record['settlement']['value']['result'] for record in ledger.unpack(row)['records'])
+    assert observed == {'CURRENT', 'UNAVAILABLE'}
+    assert all(path.read_bytes() == raw for path, raw in protected.items())
+    assert orphan.is_dir() and not list(orphan.iterdir())
+
+
+@pytest.mark.parametrize('change', ['effect', 'sample', 'intent_hash', 'stdout', 'stderr', 'exit', 'availability', 'extra'])
+def test_load_archive_requires_complete_bound_child_result(tmp_path, change):
+    ledger = history.History(tmp_path, 'load', 'effect')
+    pending = load_record(tmp_path, 1)
+    cycle = pending['path']
+    terminal = json.loads(target.read(cycle / 'result.json'))
+    if change == 'effect':
+        terminal['effect_id'] = 'another-effect'
+    elif change == 'intent_hash':
+        terminal['intent_sha256'] = 'a' * 64
+    elif change in ('stdout', 'stderr'):
+        (cycle / change).write_bytes(b'changed-output')
+    elif change == 'exit':
+        terminal['exit_code'] = 1
+    elif change == 'availability':
+        terminal['value']['current'] = False
+    elif change == 'extra':
+        target.save(cycle / 'unresolved.json', dict(result='UNKNOWN'))
+    else:
+        intent = json.loads(target.read(cycle / 'intent.json'))
+        intent['sample_id'] = 'another-sample'
+        (cycle / 'intent.json').write_bytes(target.canonical(intent))
+        terminal['intent_sha256'] = target.digest(target.read(cycle / 'intent.json'))
+    (cycle / 'result.json').write_bytes(target.canonical(terminal))
+    pending.update(files=list(cycle.iterdir()), settlement=terminal)
+    before = {path: path.read_bytes() for path in pending['files']}
+    with ledger.database() as connection:
+        with pytest.raises(ValueError, match='HISTORY_LOAD'):
+            ledger.archive(connection, [pending])
+        assert ledger.checkpoint(connection)[0] == 0
+    assert all(path.read_bytes() == raw for path, raw in before.items())
+
+
+def test_load_sqlite_full_preserves_all_source_evidence(tmp_path):
+    ledger = history.History(tmp_path, 'load', 'effect')
+    pending = load_record(tmp_path, 1, padding=1024 * 1024)
+    with ledger.database() as connection:
+        pages = connection.execute('PRAGMA page_count').fetchone()[0]
+        connection.execute('PRAGMA max_page_count=' + str(pages + 1))
+        with pytest.raises(sqlite3.OperationalError, match='full'):
+            ledger.archive(connection, [pending])
+        assert ledger.checkpoint(connection)[0] == 0
+    assert all(path.exists() for path in pending['files'])
+
+
+def test_history_rotation_respects_byte_budget_not_just_record_count(tmp_path):
+    ledger = history.History(tmp_path, 'load', 'effect')
+    module = runner()
+    records = [load_record(tmp_path, number, padding=1024 * 1024) for number in range(20)]
+    folder = tmp_path / 'records/publications/load'
+    with ledger.database() as connection:
+        module.rotate_history(ledger, connection, folder, 20, records)
+        assert ledger.checkpoint(connection)[0] == 1
+        archived = ledger.unpack(connection.execute('SELECT * FROM batches').fetchone())['records']
+        assert 1 < len(archived) < 19
+        assert len(list(folder.iterdir())) == 20 - len(archived)
+    assert ledger.verify()['result'] == 'ARCHIVES_VERIFIED'
+
+
+def test_load_corrupt_archive_never_removes_active_evidence(tmp_path, monkeypatch):
+    ledger = history.History(tmp_path, 'load', 'effect')
+    pending = load_record(tmp_path, 1)
+    with ledger.database() as connection:
+        original = ledger.cleanup
+        monkeypatch.setattr(ledger, 'cleanup', lambda *args: None)
+        ledger.archive(connection, [pending])
+        connection.execute("UPDATE batches SET payload=x'000102'")
+        monkeypatch.setattr(ledger, 'cleanup', original)
+        with pytest.raises(ValueError, match='ARCHIVE_INTEGRITY'):
+            ledger.recover(connection)
+    assert all(path.exists() for path in pending['files'])
+
+
+def test_load_partial_terminal_is_retained_and_never_archived(tmp_path):
+    ledger = history.History(tmp_path, 'load', 'effect')
+    pending = load_record(tmp_path, 1)
+    terminal = pending['path'] / 'result.json'
+    terminal.write_bytes(b'{"result":')
+    with pytest.raises(ValueError):
+        runner().load_record(ledger, pending['path'])
+    assert terminal.read_bytes() == b'{"result":'
+    assert all(path.exists() for path in pending['files'])
+    assert ledger.verify()['generation'] == 0
+
+
+def test_load_accelerated_seven_days_and_beyond_original_limit(tmp_path):
+    ledger = history.History(tmp_path, 'load', 'effect')
+    module = runner()
+    folder = tmp_path / 'records/publications/load'
+    with ledger.database() as connection:
+        for number in range(20161):
+            load_record(tmp_path, number, current=number % 2 == 0)
+            if number % 16 == 15:
+                ledger.recover(connection)
+                records = [module.load_record(ledger, cycle) for cycle in sorted(folder.iterdir())]
+                module.rotate_history(ledger, connection, folder, 16, records)
+                assert len(list(folder.iterdir())) < 16
+        assert ledger.checkpoint(connection)[0] > 1200
+    assert ledger.verify()['result'] == 'ARCHIVES_VERIFIED'
+
+
 def test_existing_history_gains_partial_recovery_index_without_reset(tmp_path):
     ledger = history.History(tmp_path, 'coordinator', 'effect')
     pending = record(tmp_path, 1)
@@ -194,20 +338,22 @@ def test_unknown_cycle_blocks_rotation_and_is_unchanged(tmp_path):
 
 
 @pytest.mark.parametrize('boundary', ['transaction', 'committed', 'unlink', 'cleaned'])
-@pytest.mark.parametrize('with_rpc', [False, True])
+@pytest.mark.parametrize('with_rpc', [False, True, 'load'])
 def test_sigkill_archive_restart_does_not_repeat_business(tmp_path, boundary, with_rpc):
-    pending = committed_record(tmp_path, 1) if with_rpc else record(tmp_path, 1)
+    stream = 'load' if with_rpc == 'load' else 'coordinator'
+    pending = load_record(tmp_path, 1) if stream == 'load' else committed_record(tmp_path, 1) if with_rpc else record(tmp_path, 1)
     script = r'''
 import os,signal,sys
 from pathlib import Path
 from scripts import mesh_runtime_history as history
-root=Path(sys.argv[1]);boundary=sys.argv[2]
-ledger=history.History(root,'coordinator','effect')
-cycle=next((root/'records/cycles').iterdir())
+root=Path(sys.argv[1]);boundary=sys.argv[2];stream=sys.argv[3]
+ledger=history.History(root,stream,'effect')
+folder='records/publications/load' if stream=='load' else 'records/cycles'
+cycle=next((root/folder).iterdir())
 import importlib.util
 spec=importlib.util.spec_from_file_location('history_runner','deploy/friends/mesh-successor/runner.py')
 runner=importlib.util.module_from_spec(spec);spec.loader.exec_module(runner)
-record=runner.cycle_record(root,cycle,'effect')
+record=runner.load_record(ledger,cycle) if stream=='load' else runner.cycle_record(root,cycle,'effect')
 def die(): os.kill(os.getpid(),signal.SIGKILL)
 original=ledger.cleanup
 def cleanup(connection,row):
@@ -222,9 +368,9 @@ with ledger.database() as connection:
         connection.set_trace_callback(lambda statement: die() if statement.startswith('UPDATE checkpoint SET generation') else None)
     ledger.archive(connection,[record])
 '''
-    process = subprocess.run([sys.executable, '-c', script, str(tmp_path), boundary], cwd=ROOT, timeout=30)
+    process = subprocess.run([sys.executable, '-c', script, str(tmp_path), boundary, stream], cwd=ROOT, timeout=30)
     assert process.returncode == -signal.SIGKILL
-    ledger = history.History(tmp_path, 'coordinator', 'effect')
+    ledger = history.History(tmp_path, stream, 'effect')
     with ledger.database() as connection:
         generation, unused = ledger.recover(connection)
         if boundary == 'transaction':

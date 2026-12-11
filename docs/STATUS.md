@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+11December06:17UTC — derived load samples now use bounded active history with durable,
+hash-bound completed-child receipts, stream fsync and automatic archival. Unknown/partial
+and historical standalone records are retained; CURRENT and UNAVAILABLE stay distinct.
+Rotation accounts for bytes as well as record count.54 history tests pass306.21s, including
+20161 load samples (seven days at30s) and10081 coordinator NOOP records, four SIGKILL
+archive boundaries, actual SQLite full and corrupt/partial records. These accelerated
+components are not seven days of native/production service.132 normal/history checks also
+pass,2native skips. Production stays unchanged. Fresh physical an now identifies the actual
+receiver blocker: HOST_SUCCESSOR_OLD_UNIT_PROFILE after the required retirement drop-in
+is installed. NEXT: qualify its exact planned pre/post-closure profile without weakening
+fencing, then complete fresh physical admission/API/scheduled renewal.
+
 11December05:58UTC — physical am at55df1e60 stops before activation after actual capture,
 delivery and inactive apply. Its retained outbound records locate the refusal in RU's
 successor-observe RPC after a successful status call; the failed read-only request stays
