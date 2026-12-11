@@ -1,5 +1,63 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Physical rehearsal av (11December)
+
+Exactly one full isolated normal-runtime run of00ee2ed5c568e55c282a10c43c40249e34c1a083,
+14:38:11.766–14:44:39.905UTC (388.140s), operation
+isolated-physical-closure-dcfc4841a95bcd41. Initial tree clean; ten input SHA256
+pins, source manifest (including publisher), actual QEMU512/1024/512MiB and Docker
+2912MiB agree. Host gate6.5GiB,12CPUs/load2.0083/KVM/mounted LinuxData PASS.
+Free space8.944→12.360GiB before launch after verified13archive relocation;
+7.815GiB after evidence retention. Compatibility links/metadata/SHA256 restoration
+receipts retained; UNKNOWN/current inputs/latest failures untouched. No prune.
+
+| Acceptance | Result |
+| --- | --- |
+| Closure36 / six proofs / independent RU reads | PASS |
+| Capture / TARGET_VERIFIED_INACTIVE / live-fences / permit | PASS |
+| Successor activation / first paid / chat sequence2 | PASS |
+| First directory NL1 / NL2 | PASS / PASS |
+| Admission terminal | UNKNOWN: FIRST_EFFECT_UNKNOWN_NO_REPLAY, activation dispatched |
+| Paid identity / one record per node | PASS; continuity not proven |
+| Actual scheduled renewal | FAIL: coordinator exit1, intent without terminal result |
+| API existing-identity acceptance / COMMITTED-CLEANED / renewed CRL-floors | NOT_RUN |
+| Lost-response / all3reboots / postboot old-writer and live-lease fencing | NOT_RUN |
+| Flush ACK RU/NL1/NL2 / guests stopped / no test leftovers | PASS |
+
+First failure: NL1 scheduled-1797000219-8ac82a6f40affa7f, coordinator systemd
+start14:43:39.165699→exit14:43:39.902955UTC, status1/FAILURE (0.737256s).
+Underlying exception UNKNOWN; cycle Budget600s, guest-time estimated599.823s
+remaining. Outer CHECK_NATURAL_SCHEDULED_RENEWAL_NOT_OBSERVED arrives after120.144s
+(120s observation,135s RPC cap); the additional59.53s is observation wait, not
+an admission timeout. Admission RPC completed51.207s. No publisher diagnostics
+were emitted because all publication commands completed; no synthetic diagnostic
+or settled receipt is invented for the uncertain coordinator cycle.
+
+Observed minimum MemAvailable RU/NL1/NL2=185.238/208.789/231.102MiB,183/174/180
+bounded nominal2s samples. Swap0; fixture-agent PIDs231/231/230, NRestarts0.
+No guest OOM marker observed (absence remains UNKNOWN, not continuous proof).
+Container192samples: peak3053457408B/max3053453312B, memory.events.max2299,
+oom=oom_kill=oom_group_kill=0. Container pressure is visible, distinct from guest
+OOM;1024MiB is still an experimental profile, not full-migration qualification.
+
+Host retire/settle/attest/proofs/reader=4.076/3.594/12.527/10.811/11.973s,
+4.453s total faster than1315run. Capture61.374s/delivery92.073s after RU decision.
+Lease left: admission RPC start27.923s (host estimate), intent23.144s and
+live-fences11.655s (NL1 timestamps compared with RU expiry; clock offset unbounded).
+Intent/fence margins improve7.648/8.623s. First successor paid issuance follows
+original expiry by RU10/NL112/NL213s, versus21/23/25s previously. These are not
+continuous service measurements: uninterrupted paid access is NOT_PROVEN despite
+preserved identity/record.30s is an engineering target, not an added gate.
+
+canonical_transfer=NOT_RUN; result=FAIL; guests_stopped=true. No second run,
+source fix, timeout/security change, production access, deployment or CI.
+Private report: /mnt/data/family-connect-work/physical-successor-20261210/
+storage-run-20261211-1432/technical-report.md; raw sibling closure-kernel-av-20261211-1432/.
+Read-only stopped-guest extraction preserves matching before/after image SHA256.
+Rollback: test infrastructure already stopped; archives restore via retained
+RESTORATION.md/manifests. No installed/public/version changes. Proposed next only:
+separately authorize read-only coordinator exit1 diagnosis; never replay this cycle.
+
 ## Publisher attempt diagnostics (11December)
 
 Bounded source-only iteration from2e2995897b6fe11acbb95126187bce790973ed67.

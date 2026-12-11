@@ -21,6 +21,15 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December14:44UTC — **SELECTED SINGLE PHYSICAL REHEARSAL FINISHED; FAIL.**
+00ee2ed5 / isolated-physical-closure-dcfc4841a95bcd41 reaches activation and all
+initial publishers; scheduled coordinator exits1 with intent/no result. The
+120s observation gate refuses renewal; no replay or second attempt. Three flush
+ACKs and infrastructure cleanup PASS. Full acceptance remains open: actual
+scheduled COMMITTED/CLEANED, API identity, CRL/floors, lost-response and reboot
+fencing NOT_RUN. Only proposed next: separately authorized read-only diagnosis
+of this coordinator refusal; do not launch or implement automatically.
+
 11December — **SELECTED PUBLISHER-ONLY CORRECTION; NO PHYSICAL RUN.**
 Independent attempt numbering and safe failure diagnostics close the confirmed
 command-recorder collision without retrying commands or changing deadlines.

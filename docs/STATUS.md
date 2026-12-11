@@ -1,5 +1,19 @@
 # Текущее состояние / Current state
 
+11December14:44UTC — **ONE ISOLATED REHEARSAL; SCHEDULED RENEWAL FAIL.**
+Executable00ee2ed5, operation isolated-physical-closure-dcfc4841a95bcd41:
+closure36/proofs/independent reads/capture/delivery/live-fences/activation and
+first paid/chat/directory (both NL gateways) PASS. Admission terminal retains
+FIRST_EFFECT_UNKNOWN_NO_REPLAY. Scheduled coordinator exits1; no terminal cycle
+result;120s observation ends CHECK_NATURAL_SCHEDULED_RENEWAL_NOT_OBSERVED.
+Underlying exception UNKNOWN. All3flush ACKs PASS, guests stopped, no remaining
+test processes/containers. Experimental512/1024/512MiB, Docker2912MiB verified;
+no observed guest OOM marker or container OOM event, not general sufficiency proof.
+canonical_transfer=NOT_RUN; result=FAIL. API identity acceptance, renewal settlement,
+lost-response and reboot/fencing checks NOT_RUN. No replay, fixes or second run.
+Next requires separate selection: retained-evidence coordinator exit1 diagnosis.
+[Evidence and limits](releases/2026-12-10-mesh-migration.md#physical-rehearsal-av-11december).
+
 11December — **PUBLISHER ATTEMPT INDEX AND SAFE DIAGNOSTICS; SOURCE ONLY.**
 Confirmed recorder collision corrected: each attempt reserves its index before
 persistence/dispatch; timeout0 no longer prevents the native command1. Successful
