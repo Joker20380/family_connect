@@ -6,9 +6,55 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 from types import SimpleNamespace
 
 import pytest
+
+
+def test_load_identity_can_execute_python_without_access_to_private_application_state(monkeypatch):
+    if os.geteuid() != 0:
+        pytest.skip('actual isolated UID boundary')
+    import shutil
+    monkeypatch.setitem(sys.modules, 'successor_agent', SimpleNamespace())
+    monkeypatch.setitem(sys.modules, 'normal_gateway', SimpleNamespace(shared_directory=None))
+    source = Path(__file__).parent/'fixtures/mesh_host_rpc/normal_load.py'
+    spec = importlib.util.spec_from_file_location('physical_load_walk', source)
+    helper = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(helper)
+    with tempfile.TemporaryDirectory(prefix='fc-load-walk-', dir='/var/tmp') as location:
+        parent = Path(location)
+        parent.chmod(0o711)
+        helper.ACCESS = parent/'private-access'
+        interpreter = helper.ACCESS/'venv/bin/python-physical'
+        interpreter.parent.mkdir(parents=True, mode=0o700)
+        for path in (helper.ACCESS, helper.ACCESS/'venv', interpreter.parent):
+            path.chmod(0o700)
+        shutil.copyfile(Path(sys.executable).resolve(), interpreter)
+        interpreter.chmod(0o755)
+        configuration = helper.ACCESS/'venv/pyvenv.cfg'
+        configuration.write_bytes(b'home = /usr/bin\ninclude-system-site-packages = false\nversion = 3.14.4\n')
+        configuration.chmod(0o600)
+        private = helper.ACCESS/'private-state'
+        private.write_bytes(b'private-data-not-readable-by-load')
+        private.chmod(0o600)
+        before = private.stat()
+        command = [str(interpreter), '-I', '-B', '-c',
+            'import os,sys;assert os.geteuid()==993 and os.getegid()==980 and os.getgroups()==[];'
+            'assert not os.access(sys.argv[1],os.R_OK);'
+            'assert not os.access(sys.argv[2],os.R_OK);print("EXECUTABLE_WITHOUT_PRIVATE_DATA_ACCESS")',
+            str(private), str(helper.ACCESS)]
+        def drop():
+            os.setgroups([])
+            os.setgid(980)
+            os.setuid(993)
+        with pytest.raises(PermissionError):
+            subprocess.run(command, preexec_fn=drop, capture_output=True, timeout=5)
+        helper.authorize_load_interpreter()
+        observed = subprocess.run(command, preexec_fn=drop, capture_output=True, timeout=5)
+        assert observed.returncode == 0, observed.stderr.decode()
+        assert observed.stdout == b'EXECUTABLE_WITHOUT_PRIVATE_DATA_ACCESS\n'
+        assert private.stat() == before
 
 
 @pytest.mark.parametrize('changed', [False, True])

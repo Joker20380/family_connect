@@ -10,12 +10,32 @@ from normal_gateway import shared_directory
 
 ROOT = Path('/var/lib/fc-physical-load')
 CLOSURE = Path('/var/lib/fc-physical-closure')
+ACCESS = Path('/opt/apps/family_connect/friends-access')
 
 
 def binding(path):
     info = path.stat()
     return dict(path=str(path), sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
         uid=info.st_uid, gid=info.st_gid, mode=info.st_mode & 0o7777)
+
+
+def authorize_load_interpreter():
+    directories = (ACCESS, ACCESS/'venv', ACCESS/'venv/bin')
+    configuration = ACCESS/'venv/pyvenv.cfg'
+    expected = b'home = /usr/bin\ninclude-system-site-packages = false\nversion = 3.14.4\n'
+    for path in directories:
+        value = path.stat()
+        assert path.resolve() == path and path.is_dir() and value.st_uid == 0
+        assert value.st_gid in (0, 980) and value.st_mode & 0o7777 in (0o700, 0o710)
+    assert configuration.resolve() == configuration and configuration.read_bytes() == expected
+    value = configuration.stat()
+    assert value.st_uid == 0 and value.st_gid in (0, 980) and value.st_mode & 0o7777 in (0o600, 0o640)
+    assert value.st_nlink == 1
+    for path in directories:
+        os.chown(path, 0, 980)
+        path.chmod(0o710)
+    os.chown(configuration, 0, 980)
+    configuration.chmod(0o640)
 
 
 def prepare():
@@ -29,6 +49,7 @@ def prepare():
         native.command(['groupadd', '-g', '980', 'fc-load'])
         native.command(['useradd', '--system', '-u', '993', '-g', '980', '--home-dir', '/nonexistent',
                         '--shell', '/usr/sbin/nologin', 'fc-load'])
+    authorize_load_interpreter()
     shared_directory(ROOT, 0o755)
     inputs, public = ROOT/'inputs', ROOT/'public'
     shared_directory(inputs, 0o750, gid=980)

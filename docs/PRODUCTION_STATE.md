@@ -3,11 +3,19 @@
 Last strict production observation: **11 December 2026,02:03:21UTC**.
 Latest accepted real traffic: **02:11:38UTC NL1 /02:12:18UTC NL2**.
 Bounded NL service readback: **11December03:28:24UTC**, both hosts. TLS readback: **11December00:03:09UTC**.
-Development observation: **11December03:40UTC**.
+Development observation: **11December03:56UTC**.
 Historical evidence below retains its own timestamp; source changes are not deployments.
 
 ## Source, installation and applications
 
+- Latest remote-verified source is `fc79e9c6f068a28d7802cc71209fd630e09e8d10`, not deployed.
+  Physical af stops before CLOSE on the actual load UID's interpreter-parent EACCES.
+  Minimal group traversal/config-read correction passes20 input checks0.78s; private data
+  remains inaccessible. Physical/PID1 acceptance and exact-new-candidate CI are pending.
+  Native CI path coverage is corrected and39 routing checks pass. At03:45UTC all four bc4
+  workflows succeed; fc79 Android succeeds, Linux/phase0 run, native was not triggered by
+  its old path filter. This does not accept a later executable. No production changes.
+  See the [load UID report](releases/2026-12-10-mesh-migration.md#physical-load-uid-traversal-11december0356utc).
 - Remote-verified source `2d04b6018e3ef4adc6a09309b151f12c53c44f79`, not installed:
   phase048706374775/Linux48706374751/Android48706374755/native48706374693 are running
   at03:32UTC. Previous bc4 source Linux/native/Android pass; phase0 still runs at that read.

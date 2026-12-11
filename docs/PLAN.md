@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December03:56UTC — NEXT: fresh full physical composition after the actual load-UID fix.
+af stops before CLOSE on interpreter-parent EACCES; preserve its original result, never replay.
+Allow only group traversal and fixed venv configuration read, not private-data access or
+extra capabilities.20 input checks pass; require actual PID1 probes and full admission/API/
+scheduled issuance next. Native CI filters now cover the changed physical inputs;39 checks
+pass, exact-candidate CI is required. Keep production and both bounded observers unchanged.
+
 11December03:40UTC — continue full physical composition, not production CLOSE. ae verifies
 real gateway maintenance RPC but rejects the user-writable legacy paid archive before CLOSE.
 The successor must stage its own hash-verified immutable copy; preserve the legacy artifact

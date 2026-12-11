@@ -1,3 +1,5 @@
+import ast
+import fnmatch
 import hashlib
 import os
 from pathlib import Path
@@ -10,6 +12,19 @@ import pytest
 
 from scripts import ci_android_fixture as android
 from scripts import ci_pytest_context as contexts
+
+
+def test_native_support_ci_tracks_physical_migration_sources_on_push_and_pull_request():
+    workflow = android.ROOT/'.github/workflows/ha02-native.yml'
+    paths = [ast.literal_eval(line.strip().removeprefix('paths: ')) for line in workflow.read_text().splitlines()
+             if line.strip().startswith('paths: ')]
+    assert len(paths) == 2
+    relevant = ('scripts/mesh_normal_target.py', 'scripts/test_mesh_closure_kernel.py',
+        'deploy/friends/mesh-successor/runner.py', 'tests/fixtures/mesh_host_rpc/normal_runtime.py',
+        'tests/fixtures/mesh_transfer_faults.py')
+    for patterns in paths:
+        assert all(any(fnmatch.fnmatchcase(path, pattern) for pattern in patterns) for path in relevant)
+        assert not any(fnmatch.fnmatchcase('docs/STATUS.md', pattern) for pattern in patterns)
 
 
 def test_full_inventory_covers_every_explicit_native_file():

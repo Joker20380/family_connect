@@ -1,5 +1,32 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Physical load UID traversal (11December03:56UTC)
+
+Fresh `isolated-physical-closure-8460e62aae4b2208` passes real restricted maintenance RPC,
+then stops before CLOSE during load preflight. Read-only disk inspection finds the actual
+Python3.14 executable root0755, but its three private parent directories root:root0700.
+UID993/GID980 receives EACCES before execution. Preserve that failed operation and all
+original disks with verified retention. No production write, admission or activation occurs.
+
+The isolated installation grants only root:fc-load0710 directory traversal and0640 read
+of the exact fixed venv configuration. It does not expose directory listings, databases,
+keys or application files, change capabilities, or weaken sandbox/input validation.
+20 input checks pass0.78s, including actual UID993/GID980/no-supplementary-groups execution
+and denied access to private data/listings. The full physical/PID1 composition still needs
+a fresh operation; a subprocess test is not its substitute. Rollback is confined to the
+disposable isolated installation; working production remains untouched.
+
+Native support CI omitted these fixture changes from its path filters. Both push and PR
+filters now cover physical runtime/kernel/fixture inputs;39 unprivileged routing checks
+pass0.90s. All four bc4 workflows succeed at03:45UTC. At that observation fc79 Android
+succeeds, phase0/Linux run, native was absent. Exact-new-candidate CI remains mandatory.
+
+Private evidence: `physical-successor-20261210/closure-kernel-af/result.json`, `run.log`,
+`normal-input-checks/load-uid-0350.log`, `full-inputs-0355.log`, `ci-context-0347.log`
+and `ci-state-0345.private.json`. No app version, published artifact or production policy
+changes. Next: fresh physical composition with actual PID1 pre-CLOSE probes, normal API,
+admission and natural issuance. Existing bounded production observers remain active.
+
 ## Physical publisher and PID1 preflight (11December03:40UTC)
 
 Fresh `isolated-physical-closure-8bd587700eae73fc` passes actual restricted maintenance

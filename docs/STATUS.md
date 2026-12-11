@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+11December03:56UTC — fresh physical af again passes restricted maintenance RPC but stops
+before CLOSE: UID993 cannot traverse the private interpreter's root-owned0700 parents.
+Grant only fc-load group traversal0710 and read0640 of the fixed public venv configuration;
+private application data remains unreadable.20 input checks pass0.78s, including actual
+UID993 execution and denied private-data access. Full physical/PID1 acceptance is pending.
+Native CI now tracks physical fixture/runtime changes;39 routing checks pass. Previous bc4
+has all four workflows successful, not acceptance of these changes. Production is unchanged.
+NEXT: execute a fresh full physical composition; retain the bounded renewal/traffic observers.
+
 11December03:40UTC — fresh physical ae passes actual restricted maintenance RPC to both
 gateways and refuses unadmitted mutation. It stops before CLOSE on the legacy paid archive's
 expected user-writable metadata. Stage a verified root-owned copy from the pinned source
