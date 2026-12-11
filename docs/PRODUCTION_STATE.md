@@ -2,12 +2,19 @@
 
 Last strict production observation: **10 December 2026,23:16:21UTC**.
 Latest accepted real traffic: **23:17:59UTC NL1 /23:19:10UTC NL2**.
-Bounded NL service readback: **11December00:55:25/26UTC**. TLS readback: **11December00:03:09UTC**.
-Development observation: **11December01:03UTC**.
+Bounded NL service readback: **11December01:15:26UTC**, both hosts. TLS readback: **11December00:03:09UTC**.
+Development observation: **11December01:19UTC**.
 Historical evidence below retains its own timestamp; source changes are not deployments.
 
 ## Source, installation and applications
 
+- Source branch remains `feature/device-technical-metadata-20261115`; delivery implementation
+  `3e1fd1995d8619ee3c6e902514ced3c74491505d` is pushed and remote-verified, not deployed.
+  Its Android wire CI succeeds; phase0/Linux/native-support were still running at01:15UTC.
+  Physical operation02249f87913f36eb now verifies closure/capture/RPC delivery/inactive apply
+  and three reboot fences in268.971seconds, preserving an actual isolated activated identity.
+  Admission, normal runtime and credential issuance remain NOT_RUN in that composition.
+  See the [physical capture report](releases/2026-12-10-mesh-migration.md#physical-capture-delivery-and-inactive-apply-11december0119utc).
 - Bounded capture delivery is implemented, not installed: authenticated RU-only export to
   pinned NL1, independent verification, resumable byte-copy and no admission/activation.
   39 delivery tests plus1 root-CI routing check pass. Physical full composition is in progress;

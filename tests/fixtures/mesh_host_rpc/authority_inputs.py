@@ -17,6 +17,34 @@ def document(source, name):
     return json.loads(raw)
 
 
+def complete_runtime(source, store):
+    from mailbox_inputs import archive
+    site = static.BASE/'friends-access/venv/lib/python3.14/site-packages'
+    with archive(source, 'mailbox-runtime') as retained:
+        members = retained.getmembers()
+        assert len(members) <= 512
+        total = 0
+        for member in members:
+            path = Path(member.name)
+            assert not path.is_absolute() and '..' not in path.parts
+            assert path.parts[0] in ('RNS', 'LXMF', 'cryptography', '_cffi_backend.cpython-314-x86_64-linux-gnu.so')
+            assert member.uid == member.gid == 0 and not member.mode & 0o022
+            destination = site/path
+            assert destination == destination.resolve()
+            if member.isdir():
+                continue
+            assert member.isfile() and member.size <= 32*1024**2
+            total += member.size
+            assert total <= 64*1024**2
+            raw = retained.extractfile(member).read()
+            assert len(raw) == member.size
+            if destination.exists():
+                assert destination.read_bytes() == raw, 'AUTHORITY_COMPLETE_RUNTIME_CONFLICT'
+                assert destination.stat().st_uid == 0 and not destination.stat().st_mode & 0o022
+            else:
+                store(destination, raw, member.mode)
+
+
 def install(source, store):
     sources = document(source, 'authority-sources')
     runtime = document(source, 'authority-runtime')

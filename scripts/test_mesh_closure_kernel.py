@@ -11,9 +11,13 @@ from scripts import test_mesh_successor_kernel as substrate
 
 
 def sources():
-    roots = ('control', 'scripts', 'tests/fixtures', 'messenger', 'deploy/friends/restricted/maintenance')
+    roots = ('control', 'scripts', 'tests/fixtures', 'messenger', 'device_identity', 'deploy/friends/restricted/maintenance')
     names = {path.relative_to(substrate.SOURCE).as_posix() for root in roots
              for path in (substrate.SOURCE/root).rglob('*.py') if not path.is_symlink()}
+    names.update(json.loads((substrate.SOURCE/'deploy/friends/restricted/http-runtime-files.json').read_bytes()))
+    names.update(('deploy/control-ha/sqlite-handoff-v2.json',
+                  'deploy/friends/restricted/nl-control-state-contract.json',
+                  'deploy/friends/restricted/ru-state-projection-v1.json'))
     assert 20 < len(names) < 1500
     assert not {'control/__init__.py', 'scripts/__init__.py'} & names
     return tuple(sorted(names))
@@ -47,10 +51,12 @@ def inside(root):
         participants = {role: dict(machine_id=value['identity']['machine_id'], boot_id=value['boot_id'])
             for role, value in initial.items()}
         common = dict(operation='isolated-physical-closure-'+os.urandom(8).hex(),
-            manifest_sha256=hashlib.sha256(b'isolated-physical-native-closure-not-capture').hexdigest(),
+            manifest_sha256=hashlib.sha256(b'isolated-physical-closure-capture-delivery-inactive-apply').hexdigest(),
             expires_at=int(time.time())+550, participants=participants,
             retirement_sha256=hashlib.sha256((substrate.SOURCE/'scripts/mesh_http_retirement.py').read_bytes()).hexdigest())
         result['operation'] = common['operation']
+        result['state_preflight'] = guests['RU'].request('state-preflight', common=common,
+            recipient=initial['NL1']['identity'], _timeout=60)
         plans = {}
         for role in ('NL1', 'NL2', 'RU'):
             plans[role] = guests[role].request('plan', common=common, reader=reader, peers=plans, _timeout=90)
@@ -73,6 +79,11 @@ def inside(root):
         result['independent_ru_proof_reads'] = guests['RU'].request('reader-proofs', hosts=plans, _timeout=90)
         expected = {role: value['sha256'] for role, value in result['physical_domain_proofs']['proofs'].items() if role != 'http'}
         assert result['independent_ru_proof_reads']['proofs'] == expected
+        recipient = controller.request('prepare-capture')
+        exported = guests['RU'].request('capture-state', hosts=plans, recipient=recipient, _timeout=90)
+        result['capture_delivery'] = controller.request('receive-state', exported=exported, _timeout=150)
+        assert result['capture_delivery']['result'] == 'PHYSICAL_CAPTURE_DELIVERY_APPLY_PASS'
+        result['canonical_transfer'] = 'CAPTURE_DELIVERY_APPLY_PASS_ADMISSION_NOT_RUN'
         before = {role: guest.request('inspect') for role, guest in guests.items()}
         result['before_reboot'] = before
         result['after_reboot'] = {}

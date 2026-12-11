@@ -21,6 +21,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December01:19UTC — physical capture/delivery/inactive apply02249f87913f36eb passes
+268.971seconds with actual six-domain closures, existing activated identity, independent
+verification, response-loss recovery and three reboot fences. Do not repeat this unchanged
+component alone. NEXT: canonical distributed orchestration, exclusive admission, normal
+API/signer/scheduler and real scheduled credentials on these independent hosts. Admission
+and issuance remain NOT_RUN; no production CLOSE or OWNER removal follows from this PASS.
+Preserve production and the single01:35–02:35 observer; exact-candidate CI is still required.
+
 11December01:03UTC — use the new bounded capture-delivery contract to join the actual
 six-domain physical closure to source capture, independent NL1 verification/inactive apply,
 then exclusive admission and normal runtime.39 delivery/1 root-routing checks pass; no

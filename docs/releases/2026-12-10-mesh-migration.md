@@ -1,5 +1,36 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Physical capture, delivery and inactive apply (11December01:19UTC)
+
+`isolated-physical-closure-02249f87913f36eb` passes268.971seconds on three independent
+KVM kernels/disks, without shared filesystem or production writes. All1014 installed source
+hashes match the working candidate. Before CLOSE, the actual installed isolated registry is
+migrated in place, preserving its inode; an actual device activation and diagnostic request
+populate it. Closed-world preflight checks four SQLite schemas and all27 registry tables.
+
+After the actual six-domain retirement proofs, RU performs the real whole-state capture.
+NL1 independently downloads its sealed inventory through the restricted signed SSH RPC,
+verifies it and applies it inactive. Existing device/public/WireGuard identity and unrevoked
+activation records match exactly. Generated isolated signer-key bytes arrive only at NL1;
+this key is not a complete issuer/CRL runtime or proof of credential issuance. The original
+HTTP UNKNOWN marker remains present. Response-loss readback does not repeat business work;
+all three actual reboots preserve old-writer fences and fail closed for stale paid leases.
+
+Private evidence: `physical-successor-20261210/closure-kernel-y/result.json` under LinuxData.
+Full images and template are being compressed with content/metadata verification before
+retiring raw duplicates; they are not published. Preparation failures v/w/x remain retained:
+truncated historical input tar, missing old application module, and a duplicate database
+initialization, respectively. All occurred before CLOSE. Input packages are reconstructed
+only from previously pinned retained bytes; candidate API migrations use the preserved DB.
+
+This composition still invokes source capture through the isolated administrative controller;
+it proves real restricted data RPC, not the complete canonical transfer/admission executor.
+Exclusive admission, normal API/signer/scheduler and natural scheduled issuance are NOT_RUN.
+NEXT joins these stages, not another unchanged closure-only run. Production remains unchanged;
+bounded01:15:26UTC checks find all five selected services running on each NL with unchanged
+restart counts. This is not a fresh traffic or renewal PASS. Keep the existing OWNER route
+and single01:35–02:35 credential observer. No production rollback/deployment is needed here.
+
 ## Bounded authenticated snapshot delivery (11December01:03UTC)
 
 `scripts/mesh_capture_delivery.py` exports only the sealed v2 capture inventory from RU

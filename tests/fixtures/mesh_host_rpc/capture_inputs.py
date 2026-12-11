@@ -1,0 +1,245 @@
+"""Actual isolated registry capture and restricted delivery between separate kernels."""
+from contextlib import closing
+import importlib.util
+import json
+import os
+from pathlib import Path
+import sqlite3
+import subprocess
+import sys
+import time
+
+SOURCE = Path(__file__).resolve().parents[3]
+ROOT = Path('/var/lib/fc-physical-closure')
+ACCESS = Path('/opt/apps/family_connect/friends-access')
+RESTRICTED = ROOT/'source-authority'
+
+
+def seed():
+    assert os.geteuid() == 0 and ROOT.is_dir() and SOURCE.stat().st_uid == 0
+    assert Path('/etc/fc-fixture-role').read_text().strip() == 'RU'
+    assert Path('/etc/hostname').read_text().strip() == 'fc-physical-ru'
+    routes = json.loads(subprocess.check_output(['ip', '-j', 'route'], timeout=5))
+    assert not any(route.get('dst') == 'default' for route in routes)
+    sys.path.insert(0, str(SOURCE))
+    from control.friends.access import Access
+    from control.friends.chat import ChatAccess
+    from control.friends.referrals import Referrals
+    from control.friends.restricted import migrate
+    from control.friends.gateway_routing import RoutingTransaction
+    from control.friends import diagnostics, technical_metadata, support_ids
+    from device_identity.device import load_or_create
+    from scripts.service_notices import Notices
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from cryptography.hazmat.primitives.serialization import Encoding, PrivateFormat, NoEncryption
+    from scripts import mesh_whole_state as whole
+    from scripts.mesh_http_retirement import save
+    assert str(SOURCE) in sys.modules['control.friends.access'].__file__
+    access = Access(ACCESS/'access.db')
+    original_inode = (ACCESS/'access.db').stat().st_ino
+    ChatAccess(access).initialize()
+    (ACCESS/'referral.key').write_bytes(os.urandom(32))
+    Referrals(access, (ACCESS/'referral.key').read_bytes()).initialize()
+    migrate(access)
+    contract = json.loads((SOURCE/'deploy/control-ha/sqlite-handoff-v2.json').read_bytes())
+    path = SOURCE/contract['source']
+    assert whole.digest(path.read_bytes()) == contract['source_sha256']
+    specification = importlib.util.spec_from_file_location('control.friends.physical_handoff', path)
+    handoff = importlib.util.module_from_spec(specification)
+    specification.loader.exec_module(handoff)
+    with access.enrollment() as enrollment:
+        routing = RoutingTransaction(enrollment)
+        database = enrollment.database
+        support_ids.create(database)
+        if not routing.exists('gateway_routing_state'):
+            routing.initialize_routing()
+            database.execute('INSERT INTO gateway_routing_state VALUES(1,?,1)', ('0'*64,))
+        if not routing.exists('gateway_selection_events'):
+            routing.initialize_selection()
+        handoff.migrate(database)
+        database.execute('CREATE TABLE IF NOT EXISTS restricted_crl_sequence '
+                         '(singleton INTEGER PRIMARY KEY CHECK(singleton=1), sequence INTEGER NOT NULL)')
+        database.execute('INSERT OR IGNORE INTO restricted_crl_sequence VALUES(1,1)')
+    identity_root = ROOT/'existing-client'
+    identity_root.mkdir(mode=0o700)
+    device = load_or_create(identity_root)
+    code = access.invite()
+    challenge = access.challenge(device.public_identity, device.wireguard_public_key, 'activate', code)
+    access.complete(device.prove_transport_key(challenge['challenge']), 'activate')
+    report = json.dumps(dict(schema=1, report_id='d'*32, platform='linux', version_code=1,
+                            sampled_at_ms=int(time.time())*1000, consent=True, metrics={}))
+    purpose = 'diagnostics:'+whole.digest(report.encode())
+    challenge = access.challenge(device.public_identity, device.wireguard_public_key, purpose)
+    diagnostics.request(access, ACCESS/'diagnostics.sqlite',
+                        dict(proof=device.prove_transport_key(challenge['challenge']), report=report))
+    with technical_metadata.store(ACCESS/'technical-metadata.sqlite'):
+        pass
+    notices = Notices(ACCESS/'notices.sqlite')
+    notices.db.close()
+    RESTRICTED.mkdir(mode=0o700)
+    key = Ed25519PrivateKey.generate()
+    (RESTRICTED/'issuer.key').write_bytes(key.private_bytes(Encoding.PEM, PrivateFormat.PKCS8, NoEncryption()))
+    save(RESTRICTED/'floors.json', dict(crl=1, generation=1))
+    exports = ROOT/'source-exports'
+    exports.mkdir(mode=0o700)
+    save(exports/'notices.json', dict(version=1, events=[]))
+    with access.db() as database:
+        assert support_ids.registered(database, device.reference) is not None
+        tables = sorted(row[0] for row in database.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"))
+    assert tables == sorted(json.loads(whole.CONTRACT.read_bytes())['observed_production_table_names'])
+    assert (ACCESS/'access.db').stat().st_ino == original_inode
+    save(ROOT/'state-seeded.json', dict(result='ACTUAL_REGISTRY_ACTIVATION_SEEDED', tables=tables,
+        device=device.reference, client_public=device.public_identity, client_wireguard=device.wireguard_public_key,
+        issuer_key_sha256=whole.digest((RESTRICTED/'issuer.key').read_bytes()), issuance='NOT_RUN'))
+
+
+def metadata(path):
+    info = path.lstat()
+    return dict(kind='directory' if path.is_dir() else 'file', uid=info.st_uid, gid=info.st_gid, mode=info.st_mode & 0o777)
+
+
+def project(common, recipient):
+    from control import mesh_host_rpc as rpc
+    from scripts import mesh_capture_delivery as delivery
+    from scripts import mesh_state_projection as projection
+    from scripts import mesh_whole_state as whole
+    from authority_inputs import INPUTS as authority_inputs
+    from mailbox_inputs import INPUTS as mailbox_inputs
+    runtime_input = rpc.digest(rpc.canonical(dict(authority=authority_inputs,
+        libraries=mailbox_inputs['mailbox-runtime'])))
+    roots = dict(access=str(ACCESS), restricted=str(RESTRICTED), journals=str(ROOT/'http-gate'),
+                 exports=str(ROOT/'source-exports'))
+    tables = {'access/access.db': json.loads(whole.CONTRACT.read_bytes())['observed_production_table_names'],
+        'access/notices.sqlite': ['admins', 'events', 'device_admins', 'revisions', 'edit_operations'],
+        'access/diagnostics.sqlite': ['snapshots'], 'access/technical-metadata.sqlite': ['device_metadata']}
+    schemas = {name: whole.database_readback(Path(roots[name.split('/')[0]])/name.split('/')[1], members,
+        whole.Budget(common['expires_at']))['schema_sha256'] for name, members in tables.items()}
+    mapping = dict(schema=projection.SCHEMA, source_sha256=delivery.pin(projection.__file__)['sha256'],
+        physical_target='NL1', logical_authority='RU', roots={}, entries={},
+        target=dict(root=str(ROOT/'successor-state'), machine_id=recipient['machine_id'],
+            api=dict(root='state/access', notices_export='state/exports/notices.json', physical_gateway='185.10.158.212')))
+    baseline = json.loads((SOURCE/'deploy/friends/restricted/ru-state-projection-v1.json').read_bytes())['entries']
+    identity = dict(name='root', uid=0, gid=0)
+    for label, root in roots.items():
+        root = Path(root)
+        mapping['roots'][label] = dict(source=str(root), metadata=metadata(root))
+        for child in sorted(root.iterdir()):
+            name = label+'/'+child.name
+            if name in {name+suffix for name in tables for suffix in ('-wal', '-shm')}:
+                continue
+            entry = dict(role='physical-state-transfer', source=str(child), producer='actual-isolated-runtime',
+                barrier='six-actual-physical-closure-proofs', source_identity=identity, target_identity=identity,
+                required=True, metadata=metadata(child))
+            if label == 'access' and name not in tables and child.name != 'referral.key':
+                assert name in baseline and baseline[name]['class'] not in projection.TRANSFERS, name
+                classification = baseline[name]['class']
+                assert classification in ('runtime', 'fence-evidence', 'retain-source')
+                entry.update({'class': classification}, destination=None, disposition='retain-source')
+                if classification == 'runtime':
+                    entry.update(runtime_input_sha256=runtime_input,
+                                 runtime_delivery='SEPARATE_VERIFIED_PACKAGE_REQUIRED')
+            elif label == 'journals':
+                entry.update({'class': 'history'}, destination='history/'+name, target_metadata=entry['metadata'],
+                    content=dict(kind='opaque'), completeness='recursive-final-inventory',
+                    descendant_modes=dict(directory=[0o700], file=[0o600]))
+            else:
+                entry.update({'class': 'authoritative'}, destination='state/'+name, target_metadata=entry['metadata'],
+                             content=dict(kind='sqlite' if name in tables else 'opaque'))
+            mapping['entries'][name] = entry
+    projection.validate(mapping, roots, tables)
+    projection.inventory(mapping, {label: Path(root) for label, root in roots.items()},
+                         whole.Budget(common['expires_at']), tables)
+    return roots, tables, schemas, mapping
+
+
+def capture(hosts, recipient):
+    from control import mesh_host_rpc as rpc
+    from scripts import mesh_capture_delivery as delivery
+    from scripts import mesh_whole_state as whole
+    from scripts.mesh_host_rpc import wrapper
+    import closure_agent as agent
+    import successor_agent as native
+    agent.guard()
+    assert native.ROLE == 'RU'
+    common = hosts['RU']['plan']
+    roots, tables, schemas, mapping = project(common, recipient)
+    proofs = {}
+    for value in hosts.values():
+        for role, sealed in value['proofs'].items():
+            path = ROOT/'http/proof.json' if role == 'http' else ROOT/'reader-delivered'/(role+'.json')
+            proofs[role] = dict(sealed, path=str(path), sha256=delivery.pin(path)['sha256'])
+    plan = dict(schema='fc-mesh-whole-state-plan-v2', operation=common['operation'], old_owner='RU', new_owner='NL1',
+        expires_at=common['expires_at'], manifest_sha256=common['manifest_sha256'], roots=roots, databases=tables,
+        database_schemas=schemas, registry_tables=tables['access/access.db'], proofs=proofs,
+        source_sha256=delivery.pin(whole.__file__)['sha256'], retirement_sha256=common['retirement_sha256'],
+        contract_sha256=delivery.pin(whole.CONTRACT)['sha256'], http_pending_relative='journals/pending',
+        projection=mapping, projection_sha256=rpc.digest(rpc.canonical(mapping)))
+    binding = agent.document(ROOT/'capture-plan.json', plan)
+    captured = ROOT/'captured'
+    checksum = whole.capture(Path(binding['path']), binding['sha256'], captured)
+    config = dict(schema=delivery.SCHEMA, operation=common['operation'], manifest_sha256=common['manifest_sha256'],
+        expires_at=common['expires_at'], source=dict(role='RU', machine_id=rpc.MACHINE.read_text().strip()),
+        target=dict(role='NL1', machine_id=recipient['machine_id']), generation=1,
+        source_sha256=delivery.pin(delivery.__file__)['sha256'], dependencies=delivery.dependencies(),
+        python=delivery.pin(sys.executable), plan=binding, capture=dict(path=str(captured), sha256=checksum))
+    config_binding = agent.document(ROOT/'export-config.json', config)
+    journal = ROOT/'export-journal'
+    journal.mkdir(mode=0o700)
+    local = native.load('identity.json')
+    endpoint = dict(schema=rpc.PURPOSE, root=str(journal), machine_id=local['machine_id'], role='RU', generation=1,
+        controller=dict(machine_id=recipient['machine_id'], public=recipient['authority_public']),
+        receipt_key=str(native.ROOT/'signing.key'), receipt_public=local['public'],
+        **delivery.bindings(Path(config_binding['path']), config_binding['sha256']))
+    endpoint_binding = native.store(ROOT/'export-endpoint.json', endpoint)
+    node = rpc.Host(endpoint, endpoint_binding['sha256'])
+    node.prepare()
+    node.qualify_local()
+    native.store(ROOT/'export-entry.py', wrapper(Path(endpoint_binding['path']), endpoint_binding['sha256']))
+    with (ROOT/'rpc-keys').open('a') as keys:
+        keys.write('restrict,command="'+str(Path(sys.executable).resolve())+' -I -B '+str(ROOT/'export-entry.py')+'" '+recipient['export_ssh']+'\n')
+        keys.flush(); os.fsync(keys.fileno())
+    snapshot = delivery.Snapshot(Path(config_binding['path']), config_binding['sha256'])
+    return dict(result='ACTUAL_CAPTURE_EXPORTED', identity=snapshot.identity, source_boot=rpc.BOOT.read_text().strip(),
+                config_sha256=endpoint_binding['sha256'], receipt_public=local['public'],
+                inventory=snapshot.describe(), state=agent.read('state-seeded.json'))
+
+
+def receive(exported):
+    from control import mesh_host_rpc as rpc
+    from scripts import mesh_capture_delivery as delivery
+    from scripts import mesh_target_apply as apply
+    import closure_agent as agent
+    import successor_agent as native
+    agent.guard()
+    assert native.ROLE == 'NL1'
+    peer = agent.read('peer-RU.json')
+    journal = ROOT/'export-outbound'
+    journal.mkdir(mode=0o700)
+    peer.update(config_sha256=exported['config_sha256'], receipt_public=exported['receipt_public'], journal=str(journal),
+                ssh=dict(peer['ssh'], key=delivery.pin(ROOT/'export-ssh')))
+    binding = native.store(ROOT/'export-peer.json', peer)
+    config = dict(schema=delivery.SCHEMA+'-target', source_sha256=delivery.pin(delivery.__file__)['sha256'],
+        dependencies=delivery.dependencies(), python=delivery.pin(sys.executable), identity=exported['identity'],
+        source_boot=exported['source_boot'], peer=binding, destination=str(ROOT/'state-delivery'))
+    binding = native.store(ROOT/'delivery-config.json', config)
+    received = delivery.retrieve(Path(binding['path']), binding['sha256'])
+    plan = ROOT/'state-delivery/plan.json'
+    result = apply.apply(plan, exported['identity']['plan_sha256'], ROOT/'state-delivery/captured',
+                         exported['identity']['capture_sha256'])
+    assert result['result'] == 'TARGET_APPLIED_INACTIVE'
+    assert rpc.digest((ROOT/'successor-state/state/restricted/issuer.key').read_bytes()) == exported['state']['issuer_key_sha256']
+    with closing(sqlite3.connect((ROOT/'successor-state/state/access/access.db').as_uri()+'?mode=ro', uri=True)) as database:
+        state = exported['state']
+        assert database.execute('SELECT device,public,wg,revoked FROM devices').fetchall() == [
+            (state['device'], state['client_public'], state['client_wireguard'], 0)]
+        assert database.execute('SELECT revoked FROM invites WHERE device=?', (state['device'],)).fetchall() == [(0,)]
+    return dict(result='PHYSICAL_CAPTURE_DELIVERY_APPLY_PASS', received=received, applied=result,
+                private_signer_material_delivered_only_to='NL1', existing_activated_identity_preserved=True,
+                authority_admission='NOT_RUN', issuance='NOT_RUN')
+
+
+if __name__ == '__main__':
+    assert sys.argv[1:] == ['seed']
+    os.umask(0o077)
+    seed()

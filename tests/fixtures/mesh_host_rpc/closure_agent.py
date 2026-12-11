@@ -179,13 +179,15 @@ def sessions(role='native'):
 
 
 def stage_http():
-    from authority_inputs import install
+    from authority_inputs import complete_runtime, install
     interpreter = install(Path('/opt/fc-native-input'), native.store)
+    complete_runtime(Path('/opt/fc-native-input'), native.store)
     access = closure.static.BASE/'friends-access'
     native.command([str(interpreter), '-I', '-B', '-c',
         'import sys;sys.path.insert(0,sys.argv[1]);from control.friends.access import Access;'
         'from control.friends.chat import ChatAccess;access=Access(sys.argv[2]);access.initialize();'
         'ChatAccess(access).initialize()', str(access/'app'), str(access/'access.db')])
+    native.command([str(interpreter), '-I', '-B', str(Path(__file__).with_name('capture_inputs.py')), 'seed'])
     archive = closure.static.BASE/next(iter(closure.static.SOURCES))
     assert host.pin(archive)['sha256'] == closure.http.ARCHIVE_SHA256
     gate = ROOT/'http-gate'
@@ -687,6 +689,24 @@ def handle(request):
     if action == 'lose-response': return lose_response()
     if action == 'deliver-proofs': return deliver_proofs()
     if action == 'reader-proofs': return reader_proofs(request['hosts'])
+    if action == 'prepare-capture':
+        guard()
+        assert ROLE == 'NL1'
+        native.command(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-f', str(ROOT/'export-ssh')])
+        return dict(native.load('identity.json'), export_ssh=(ROOT/'export-ssh.pub').read_text().strip())
+    if action == 'capture-state':
+        from capture_inputs import capture
+        return capture(request['hosts'], request['recipient'])
+    if action == 'state-preflight':
+        guard()
+        assert ROLE == 'RU'
+        from capture_inputs import project
+        roots, tables, schemas, mapping = project(request['common'], request['recipient'])
+        return dict(result='ACTUAL_STATE_LAYOUT_PREFLIGHT_PASS', databases=len(tables),
+                    registry_tables=len(tables['access/access.db']), activation_permitted=False)
+    if action == 'receive-state':
+        from capture_inputs import receive
+        return receive(request['exported'])
     raise ValueError('PRIVATE_CLOSURE_FIXTURE_ACTION')
 
 

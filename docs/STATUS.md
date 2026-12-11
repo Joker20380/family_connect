@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+11December01:19UTC — physical closure→capture→restricted delivery→inactive apply passes
+on three independent kernels:02249f87913f36eb,268.971seconds,1014 source files matched.
+The actual isolated activated identity, four SQLite stores/27 registry tables, signer-key
+bytes and retained UNKNOWN marker survive transfer; all three old-writer reboot fences pass.
+This is not admission, normal API/scheduler or credential issuance acceptance. NEXT joins
+these stages to canonical distributed orchestration and exclusive successor admission.
+Production unchanged;01:15:26UTC bounded NL service checks pass, not fresh traffic.
+Keep OWNER and the single01:35–02:35 credential observer. Latest source CI is still pending.
+
 11December01:03UTC — bounded RU→NL1 snapshot delivery is implemented, not deployed:
 signed read-only RPC, independent full-state verification, resumable byte-copy checkpoints,
 strict role/boot/generation/expiry pins and no activation/business action.39 delivery tests
