@@ -21,6 +21,19 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December13:24UTC — **SELECTED ONE-RUN PHYSICAL REHEARSAL COMPLETED; NOT ACCEPTED.**
+Owner selects exactly one full isolated run of def5bf85; no production, fixes or retry.
+Required normal/native inputs and >12GiB gate unchanged. Closure36/proofs/reader/
+capture/delivery and fresh admission live-fences PASS; activation and paid/chat effects
+are independently retained. Directory publication exits75, then final admission RPC
+times out; no admission-terminal or full acceptance. Scheduled renewal, COMMITTED/
+CLEANED, CRL/floors, existing-identity HTTP, lost response and three-host reboot gates
+remain NOT_RUN. All guests stopped; RU/NL2 flush confirmed, NL1 unconfirmed. Expected
+canonical_transfer/result PASS strings are not achieved. Stop this session; no queued
+implementation or second run is authorized. One proposed next task, only if selected:
+read-only diagnosis of retained NL1 directory failure, preserving uncertain operations.
+[Exact gates and separate successful boundaries](releases/2026-12-10-mesh-migration.md#isolated-corrected-candidate-rehearsal-11december1324utc).
+
 11December — **SELECTED IDENTITY_MISMATCH FIXTURE CORRECTION IMPLEMENTED.** Owner explicitly
 selects the previously separate paid-identity risk, superseding the no-start note below only
 for this source/test iteration. Dependencies: checkpoint c770ae8b, retained12:20 identity

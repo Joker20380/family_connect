@@ -1,5 +1,71 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Isolated corrected candidate rehearsal (11December13:24UTC)
+
+Exactly one full normal-runtime physical run on clean
+`def5bf854dd748b1c3daa5462a218d902808b4db`, agreed feature branch; operation
+`isolated-physical-closure-9e538f300c2ba347`. Launcher13:18:14.480–13:24:30.345UTC,
+375.865s. Session starts13:15:06UTC. KVM/CPU/RAM gates and all10 input SHA256/two
+existing image pins pass; native member hashes remain mandatory. Free LinuxData
+8.55→13.49GiB before launch,8.95GiB after evidence extraction. Only stopped historical
+kernel-c/i/j/m/n archives move to the authorized retained volume, with verified
+SHA256/uid/gid/mode/mtime/xattrs and compatibility paths; no unique data discarded.
+Original UNKNOWN, recent diagnostics, required inputs and pinned binaries untouched.
+
+| Gate | Result |
+| --- | --- |
+| Closure preflight/all36 steps; six proofs; independent RU reads | PASS (17RU/12NL1/7NL2 step receipts) |
+| Capture; delivery/TARGET_VERIFIED_INACTIVE | PASS |
+| Admission fresh live-fences/permit | PASS, all six proofs independently retained |
+| Successor activation; first paid/chat publications | PASS; chat sequence2 |
+| First directory publication | FAIL: child exits75, TARGET_DIRECTORY_PUBLICATION_FAILED |
+| Final admission response | FAIL:150.081s timeout; no admission-terminal.json |
+| Normal API acceptance | NOT_RUN; API_START_AND_TLS_LISTEN alone PASS |
+| Actual scheduled renewal without OWNER; COMMITTED/CLEANED | NOT_RUN |
+| Both gateways CRL/floors; existing API identity HTTP | NOT_RUN |
+| Paid identity/one record; captured/target device row preservation | PASS: cache1/peers1 per host, same bindings; device row unchanged |
+| Lost response/no repeated effects; RU/NL1/NL2 reboot | NOT_RUN |
+| Old writer after reboot; unexpired paid boot fencing | NOT_RUN |
+| VM termination/no residual test processes or containers | PASS; guests_stopped=true |
+| All guests' normal flush responses | FAIL: RU/NL2 confirmed, NL1 timed-out channel unconfirmed |
+
+First retained inner failure is NL1 directory publication: command0 to isolated
+NL1 `restricted-sync` has intent/request but no response/result receipt. Child stderr
+retains `scheduled_evaluate.py` SystemExit75 → TARGET_DIRECTORY_PUBLICATION_FAILED.
+NL1 journal13:23:15.844998UTC records UNKNOWN_OR_REFUSED /
+TARGET_PUBLICATION_UNKNOWN_NO_REPLAY, automatic_retry=false. Host admission timeout
+arrives13:24:29.964UTC. Root cause of exit75/missing response is not established.
+No replay/fix/second run; live-fences, permit, activation and paid/chat acceptance
+remain separately retained, not erased by the missing final admission response.
+An API BrokenPipeError is also retained; causal relevance is not proven.
+
+New stage_timings, host monotonic seconds versus previous: retire4.992/10.688;
+settle4.305/3.967; attest13.689/19.971; proofs11.653/10.779; reader12.795/11.707.
+Five-stage saving9.678s. Host-wall estimates since original RU decision: capture
+66.715s versus75.167 (8.452s faster); delivery98.884 versus106.978 (8.094s faster).
+Admission RPC begins98.884s with estimated21.116s left. NL1 guest admission-intent
+inode mtime1796995325.504 is104.504s after RU decision (historical113.184; indicative
+8.680s earlier), estimated15.496s lease left. NL1 live-fences observed_at
+1796995337.968165 gives estimated3.032s left. Guest evidence and host-wall estimates
+are distinct; no measured RU↔NL1 clock-offset bound is claimed.30s is an engineering
+target, not another gate. Original RU lease1796995221→1796995341; successor RU
+1796995362→1796995482, NL1 1796995364→1796995484, NL2 1796995366→1796995486.
+One identity/record survives; first new issuance follows original expiry21/23/25s,
+so this is not uninterrupted paid availability or reboot acceptance.
+
+`canonical_transfer=NOT_RUN`, `result=FAIL`, `guests_stopped=true`; expected complete
+acceptance strings are not achieved. Private evidence:
+`/mnt/data/family-connect-work/physical-successor-20261210/storage-run-20261211-1315/`
+(technical-report.md, relocation.json, RESTORATION.md, timeline, final-state and
+read-only guest-forensics) and sibling `closure-kernel-au-20261211-1315/`.
+Image SHA256 before/after extraction match; all copied source hashes match candidate;
+pre-existing container IDs unchanged. No production access, source/binary changes,
+build/unit/manual CI, OWNER forwarding/agent/timer changes, versions, deployment,
+public artifacts/catalogs or automatic next iteration. Rollback: archive restoration
+per retained manifest; test infrastructure already stopped. Documentation-only
+checkpoint, not release/acceptance. Next proposal only, requiring separate selection:
+diagnose retained directory exit75/missing response read-only, without replay.
+
 ## Isolated paid identity continuity (11December)
 
 Bounded source/test correction from c770ae8b, using the existing read-only experiment

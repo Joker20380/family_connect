@@ -1,5 +1,20 @@
 # Текущее состояние / Current state
 
+11December13:24UTC — **ONE ISOLATED PHYSICAL RUN: LIVE-FENCES/ACTIVATION PASS; DIRECTORY FAIL.**
+Clean def5bf85 runs once with all pinned normal-runtime/native inputs. Closure36,
+six proofs, independent RU reads, capture and TARGET_VERIFIED_INACTIVE PASS.
+Fresh live-fences/permit and activation survive separately; paid applies on all3hosts
+with one preserved record/identity, chat publishes sequence2. First directory child
+exits75 (TARGET_DIRECTORY_PUBLICATION_FAILED); final admission RPC times out150s.
+Underlying cause remains unproven; no final admission terminal, scheduled-renewal,
+full API, lost-response or reboot acceptance. canonical_transfer=NOT_RUN; result=FAIL.
+guests_stopped=true; no test processes/containers; RU/NL2 flush PASS, NL1 flush unconfirmed.
+Five measured closure stages save9.678s; estimated lease left15.496s at NL1 intent,
+3.032s at live-fences, with explicit guest/host clock limits. No production/source/
+binary/version changes or retries. Next only by separate authorization: read-only
+analysis of retained directory exit75/missing restricted-sync response; no replay.
+[One-run evidence, exact stage matrix and cleanup](releases/2026-12-10-mesh-migration.md#isolated-corrected-candidate-rehearsal-11december1324utc).
+
 11December — **ISOLATED PAID IDENTITY CONTINUITY; SOURCE ONLY.** Selected correction from
 c770ae8b uses the existing capture-seeded device, synthetic Android paid enrollment through
 apply_event, public-only precomputed proof bindings and a fresh pinned read-only RU snapshot
