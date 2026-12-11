@@ -6,11 +6,15 @@ The same bounded sequence also has HTTPS failures on both NL (04:25–04:30UTC),
 successful Family authentication. Later PASS does not erase those failures or establish
 continuous availability. No production service restart/change was performed.
 Bounded NL service readback: **11December04:11:24UTC**, both hosts. TLS readback: **11December00:03:09UTC**.
-Development observation: **11December04:34UTC**.
+Development observation: **11December04:37UTC**.
 Historical evidence below retains its own timestamp; source changes are not deployments.
 
 ## Source, installation and applications
 
+- Fresh physical ai completes closure and actual capture, but missing source_sha256 in
+  the RPC envelope is correctly rejected before admission. Its UNKNOWN/captured state is
+  retained, not replayed. The corrected host/client envelope passes67 targeted checks;
+  a new complete composition remains required. No production deployment is made.
 - Support CI at b0bcfc85 fails on a reproduced process-exit observation race. Source now
   waits through empty-cmdline/unchanged-identity exit state, retaining clean PID1 receipt
   and every fencing check.12 deterministic tests pass; final native CI remains pending.

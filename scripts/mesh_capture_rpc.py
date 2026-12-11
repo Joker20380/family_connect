@@ -134,6 +134,7 @@ def bound_plan(config, template):
 
 def result(config, state, **values):
     return dict(schema=SCHEMA, result=state, operation=config['operation'], manifest_sha256=config['manifest_sha256'],
+                source_sha256=config['source_sha256'],
                 expires_at=config['expires_at'], source=config['source'], target=config['target'],
                 generation=config['generation'], activation_permitted=False, **values)
 

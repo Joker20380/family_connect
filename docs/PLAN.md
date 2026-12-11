@@ -21,6 +21,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December04:37UTC — NEXT: fresh complete physical composition with source-bound capture
+RPC receipts. ai actually captures after closure but canonical validation rejects missing
+source_sha256. Preserve that UNKNOWN without replay or receipt edits.67 targeted checks
+pass; admission/API/scheduled-renewal remain unaccepted. Keep production and observers.
+
 11December04:34UTC — NEXT: finish the fresh physical composition and exact native CI.
 The support exit race is reproduced on a real process: empty cmdline precedes pidfd exit
 notification. Wait only for unchanged PID/start/boot/cgroup, then require the original

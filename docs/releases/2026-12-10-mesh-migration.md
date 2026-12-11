@@ -1,5 +1,21 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Capture RPC receipt provenance (11December04:37UTC)
+
+Fresh `isolated-physical-closure-fc6f20f6935f5819` / ai on272d66c7 passes real PID1
+namespace/load, unchanged input freshness, all closure phases, native retirement and
+independent RU proof reads. Actual capture finishes with exit0. Canonical operation then
+rejects OPERATION_COMPONENT_RECEIPT: the signed capture result omitted source_sha256.
+This is not a capture rollback or proof of absent effects. Admission was not attempted;
+all three guests stop and the original UNKNOWN/captured state remains retained.
+
+Add the already-verified source hash to all capture RPC result envelopes, including
+readback/recovery. The client now also requires that provenance in signed responses.
+Do not retrofit old operation receipts: use fresh isolated operations only.67 root-owned
+capture/operation checks pass12.68seconds; native full composition remains pending.
+Private failure receipt: physical-successor-20261210/ai-capture-failure.private.json.
+Source-only rollback is the preceding branch commit; production has not changed.
+
 ## Support exit observation race (11December04:34UTC)
 
 Native workflow48711282329 at b0bcfc85 fails four checks: witness/recovery, predecessor

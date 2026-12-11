@@ -1,5 +1,13 @@
 # Текущее состояние / Current state
 
+11December04:37UTC — fresh physical ai completes actual closure/retirement, independent
+proof reads and capture. Canonical verification then refuses the successful capture RPC
+response because its envelope omitted source_sha256. Preserve ai's captured state and
+UNKNOWN outcome without replay; admission never started. Include the already-pinned
+source hash in host/client signed result envelopes;67 capture/operation regressions pass
+12.68s. This fixes the contract, not the historical receipt. NEXT: a fresh full composition
+after verified evidence retention. Production and both bounded observers stay unchanged.
+
 11December04:34UTC — native CI b0bcfc85 fails four support handoff checks with
 OLD_RUNTIME_CHANGED. A real local process reproduces empty /proc cmdline before pidfd
 readiness while PID/start/boot/cgroup remain unchanged. Support now waits through that

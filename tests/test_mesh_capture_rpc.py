@@ -62,6 +62,7 @@ def test_actual_capture_and_readback_preserve_unknown_and_do_not_repeat(source, 
     assert capture.observe(source.config, source.template)['result'] == 'NOT_STARTED'
     first = capture.capture(source.path, source.pin, None)
     assert first['result'] == 'WHOLE_STATE_VERIFIED_INACTIVE' and first['activation_permitted'] is False
+    assert first['source_sha256'] == delivery.pin(capture.__file__)['sha256']
     assert capture.capture(source.path, source.pin, None) == first
     assert capture.observe(source.config, source.template) == first
     assert len(calls) == 1
@@ -300,6 +301,7 @@ def test_nl1_client_uses_signed_result_readback_after_response_loss_without_rese
         assert capture.remote(path, pin, readonly=True)['result'] == 'WHOLE_STATE_VERIFIED_INACTIVE'
     value = capture.remote(path, pin)
     assert value['result'] == 'WHOLE_STATE_VERIFIED_INACTIVE'
+    assert value['source_sha256'] == source.config['source_sha256']
     assert capture.remote(path, pin) == value
     assert calls.count('capture') == 1
     with pytest.raises(ValueError, match='CAPTURE_RPC_PREFLIGHT_NOT_FRESH'): capture.preflight(path, pin)
