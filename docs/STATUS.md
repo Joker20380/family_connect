@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+11December01:03UTC — bounded RU→NL1 snapshot delivery is implemented, not deployed:
+signed read-only RPC, independent full-state verification, resumable byte-copy checkpoints,
+strict role/boot/generation/expiry pins and no activation/business action.39 delivery tests
+plus1 root-CI routing check pass; prior capture/projection regressions pass after restoring
+the required template in the private test fixture. bb02 CI is now accepted on all four runs.
+NEXT remains the actual distributed capture/apply/admission/API/scheduler composition.
+Its new isolated fixture is being qualified; production is unchanged.00:55:25/26UTC bounded
+NL service checks pass, not fresh traffic. Keep OWNER and the single01:35–02:35 observer.
+
 11December00:28UTC — actual six-domain physical closure PASS:2f4736c634c7e5e1,
 178.629seconds, three independent kernels/disks,36 configured steps, independent RU-key
 proof reads, response-loss readback without repeated business actions, and all three reboots.

@@ -1,5 +1,22 @@
 # MESH control relocation — NL1, not a second authority writer
 
+## Restricted snapshot delivery — source contract, not production admission
+
+`scripts/mesh_capture_delivery.py` provides root-pinned RU export and NL1 recipient policies.
+Use a dedicated authenticated host-RPC endpoint whose only observations are `capture-info`
+and `capture-chunk`; its action set is empty. Bind the original operation, expiry, generation,
+physical machines, exact source boot and plan/capture hashes. The target policy pins its
+peer, interpreter, source/dependencies and a new private destination outside active/apply roots.
+The recipient command is `--config POLICY --sha256 HASH receive` with canonical `null` stdin.
+
+Only sealed inventory objects are exported; no arbitrary remote path is accepted. Each chunk
+is128KiB, with512MiB total/100016-object bounds and64MiB disk headroom. Keep the whole original
+deadline: do not extend it to finish a slow copy. A matching partial byte-copy may be resumed;
+changed prefixes/destination files are retained and refused. This permission never applies
+to capture, activation, admission or other business RPCs. Preserve UNKNOWN outcomes unchanged.
+`DELIVERED_VERIFIED` means independently verified inactive material, not current live fences,
+admission, applied state, working API or autonomy. All remaining production gates still apply.
+
 ## Production diagnostics safety — incident override, 10 December
 
 Read [PRODUCTION_STATE](../PRODUCTION_STATE.md), [STATUS](../STATUS.md) and the current

@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December01:03UTC — use the new bounded capture-delivery contract to join the actual
+six-domain physical closure to source capture, independent NL1 verification/inactive apply,
+then exclusive admission and normal runtime.39 delivery/1 root-routing checks pass; no
+production acceptance follows. Preserve the failed isolated preparation and original UNKNOWNs.
+bb02 phase0/Linux/Android/native-support CI now succeeds; new source needs its own CI.
+Keep production unchanged, current OWNER continuity and the single renewal observer.
+
 11December00:28UTC — six-domain physical closure2f4736c634c7e5e1 passes178.629seconds,
 including36 steps, independent signed proof reads, response-loss recovery and three reboots.
 Do not repeat unchanged closure qualification alone. NEXT: complete distributed capture,

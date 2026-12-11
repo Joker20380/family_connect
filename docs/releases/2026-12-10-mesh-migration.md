@@ -1,5 +1,40 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Bounded authenticated snapshot delivery (11December01:03UTC)
+
+`scripts/mesh_capture_delivery.py` exports only the sealed v2 capture inventory from RU
+to the configured physical NL1 identity. Dedicated pinned host RPC profiles expose only
+`capture-info` and `capture-chunk`, never generic file access or business mutations. Original
+operation expiry, generation, source boot, both machine/role identities, plan and capture
+hashes stay bound.128KiB chunks fit the existing signed-observation limit; the total is
+bounded512MiB/100016 objects with a64MiB free-space reserve. No private signer bytes go to NL2.
+
+The NL1 reader independently verifies complete hashes, metadata, all six proofs, SQLite
+logical state and original UNKNOWN inventory using the existing whole-state verifier.
+It refuses active/apply-root overlap and changed existing output. Durable prepared files
+resume only matching byte prefixes; response loss, partial writes, SIGKILL and injected
+fsync ENOSPC do not authorize any business replay. Corruption stays retained and refused.
+Atomic delivery checkpoints publish only after verification; apply/admission remain separate.
+
+39 focused delivery tests and1 explicit root-routing check pass13.54seconds. The broader
+selection initially passes171 and fails4 solely because its private source tar omitted
+`ru-state-projection-v1.json`; after restoring that required input, all4 pass alongside the
+then31 delivery tests (35 passed12.79seconds). This is split local evidence, not new-SHA CI.
+The source-host tests execute actual pinned callback subprocesses and authenticated RPC
+receipts; unit snapshot proofs remain synthetic and cannot prove physical full transfer.
+
+Physical capture integration is in progress. One historical NL source tar is truncated and
+refused before operation creation; a code-only replacement is assembled from the retained
+u inputs only after checking every canonical native hash. A later fresh kernel preparation
+refuses an incomplete seed import graph before CLOSE; its disks/results stay retained.
+The exact complete private runtime and candidate API seed then pass a bounded disconnected
+container preflight. This is not a full kernel transfer/admission result.
+
+bb02 CI now succeeds: phase048681964180, Linux48681964183, Android48681964102 and
+native-support48681964176. Production remains unchanged:00:55:25/26UTC bounded checks find
+the five selected NL services active/running, restart counters unchanged. OWNER and the
+single01:35–02:35 observer remain required. No new traffic, renewal or autonomy PASS is claimed.
+
 ## Six physical closure domains, persistent cohort fences (11December00:28UTC)
 
 Fresh `isolated-physical-closure-2f4736c634c7e5e1` / `closure-kernel-u` passes178.629seconds

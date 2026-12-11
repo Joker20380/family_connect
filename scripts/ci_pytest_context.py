@@ -16,6 +16,7 @@ ROOT_FILES = frozenset(('tests/test_profile_store.py', 'tests/test_profile_snaps
                         'tests/test_mesh_runtime_history.py', 'tests/test_mesh_closure_rpc.py',
                         'tests/test_mesh_closure_proof.py', 'tests/test_mesh_closure_host.py',
                         'tests/test_mesh_physical_cohort_inputs.py',
+                        'tests/test_mesh_capture_delivery.py',
                         'tests/test_mesh_successor_receiver.py', 'tests/test_mesh_successor_host.py',
                         'tests/test_mesh_successor_distributed.py'))
 ROOT_CLASS = 'tests/test_gateway_credential_publication.py::IsolatedRootTests::'
