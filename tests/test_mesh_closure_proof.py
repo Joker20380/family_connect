@@ -2,6 +2,7 @@ from contextlib import ExitStack
 import json
 import os
 from pathlib import Path
+import threading
 import time
 
 import pytest
@@ -529,6 +530,47 @@ def test_sequence_preflight_calls_each_typed_reader(tmp_path, monkeypatch, kind)
     monkeypatch.setattr(module, 'load' if kind in ('sender', 'cohort') else 'load_plan', typed)
     with pytest.raises(ValueError, match='TYPED_READER_REACHED'):
         closure.sequence_child_preflight(plan, {}, item, closure.Budget(plan['expires_at']))
+
+
+def test_remote_preflight_checks_every_item_with_one_worker_per_host(monkeypatch):
+    from scripts import mesh_closure_step_rpc as remote
+    from scripts.mesh_closure_rpc import ROLES
+    barrier = threading.Barrier(3, timeout=5)
+    lock = threading.Lock()
+    active = set()
+    checked = []
+    sequence = [dict(kind='proof', action='prepare', role=role, rpc={}, step_sha256=str(index))
+                for index, role in enumerate(('RU', 'NL1', 'NL2', 'http', 'chat', 'NL2'))]
+
+    def observe(plan, item, budget):
+        participant = ROLES[item['role']]
+        with lock:
+            assert participant not in active
+            active.add(participant)
+        barrier.wait()
+        with lock:
+            checked.append(item['step_sha256'])
+            active.remove(participant)
+        barrier.wait()
+
+    monkeypatch.setattr(remote, 'preflight', observe)
+    closure.source_graph_preflight({}, dict(sequence=sequence + [sequence[0]]), closure.Budget(time.time() + 10))
+    assert sorted(checked) == [str(index) for index in range(6)]
+    assert not active
+
+
+def test_remote_preflight_failure_is_not_replaced_by_other_host_success(monkeypatch):
+    from scripts import mesh_closure_step_rpc as remote
+    sequence = [dict(kind='proof', action='prepare', role=role, rpc={}, step_sha256=role)
+                for role in ('RU', 'NL1', 'NL2')]
+
+    def observe(plan, item, budget):
+        if item['role'] == 'NL1':
+            raise ValueError('EXACT_REMOTE_REFUSAL')
+
+    monkeypatch.setattr(remote, 'preflight', observe)
+    with pytest.raises(ValueError, match='EXACT_REMOTE_REFUSAL'):
+        closure.source_graph_preflight({}, dict(sequence=sequence), closure.Budget(time.time() + 10))
 
 
 def test_preflight_deadline_checked_after_last_read(tmp_path, monkeypatch):

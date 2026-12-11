@@ -1,5 +1,16 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Bounded independent preflight (11December05:19UTC)
+
+Keep the complete source graph, every role/action-specific RPC check, original plan budget,
+120second input TTL and45second pre-CLOSE headroom. Verify independent physical hosts with
+at most3workers, one serial queue per host, instead of36serial network round trips. Finish
+local namespace/import-context checks before creating workers. Exceptions are propagated;
+other hosts' success cannot replace one failed check.70closure tests pass1.60seconds,
+including an actual three-thread barrier proving cross-host overlap, same-host exclusion,
+all unique checks and failure propagation. Full physical latency/readiness acceptance is
+still pending; this is not a production deployment or permission to replay ak/aj.
+
 ## Settled RPC archival and safe pre-CLOSE refusal (11December05:16UTC)
 
 Old History rejects a genuinely shaped COMMITTED cycle at HISTORY_ARCHIVE_PATH because

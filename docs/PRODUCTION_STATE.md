@@ -94,8 +94,8 @@ unaccepted; numeric-IP TLS verification is never disabled.
 
 ## Blockers and one next step
 
-**NEXT: qualify bounded independent preflight latency, then diagnose inactive readiness
-and complete fresh admission/API/natural-renewal composition.** No production CLOSE yet.
+**NEXT: run a fresh composition with the tested host-bounded read-only preflight, then
+diagnose inactive readiness and complete admission/API/natural renewal.** No production CLOSE yet.
 
 Preserve ai's captured UNKNOWN, aj's verified inactive target/runtime intent and the original
 isolated1832 UNKNOWN. Do not replay activation/admission or rewrite historical receipts.

@@ -8,6 +8,7 @@ already-running mesh_receiver_jobs witness only after live producer quiescence.
 finalize changes only six proof hash slots in a pinned whole-state plan template.
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, contextmanager
 import fcntl
 import ipaddress
@@ -810,19 +811,33 @@ def sequence_child_preflight(plan, config, item, budget):
 
 def source_graph_preflight(plan, config, budget):
     checked = set()
+    remote = {}
     for item in config['sequence']:
         budget.remaining()
         identity = digest(cohort.canonical({key: value for key, value in item.items() if key != 'action'}))
         if identity in checked:
             continue
         if 'rpc' in item:
-            from scripts.mesh_closure_step_rpc import preflight as remote_preflight
-            remote_preflight(plan, item, budget)
+            from scripts.mesh_closure_rpc import ROLES
+            require(item.get('role') in ROLES, 'CLOSURE_REMOTE_PARTICIPANT')
+            remote.setdefault(ROLES[item['role']], []).append(item)
             checked.add(identity)
             continue
         with entered(item.get('namespace'), budget), component_runtime(item):
             sequence_child_preflight(plan, config, item, budget)
         checked.add(identity)
+    if remote:
+        from scripts.mesh_closure_step_rpc import preflight as remote_preflight
+
+        def verify_host(items):
+            for item in items:
+                budget.remaining()
+                remote_preflight(plan, item, budget)
+
+        with ThreadPoolExecutor(max_workers=3) as executor:
+            futures = [executor.submit(verify_host, items) for items in remote.values()]
+            for future in futures:
+                future.result()
     budget.remaining()
 
 

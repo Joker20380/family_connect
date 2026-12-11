@@ -1,5 +1,12 @@
 # Текущее состояние / Current state
 
+11December05:19UTC — physical source-graph preflight now checks independent hosts with
+at most3workers, serializing every check for a given physical host. Local namespace/import
+checks finish before workers start; every typed RPC/freshness/budget check remains required,
+and any worker failure refuses the whole preflight.70 closure tests pass1.60seconds.
+No expiry/headroom changes. NEXT: a fresh physical composition after checked evidence
+retention, then resolve inactive readiness and the remaining runtime/renewal gates.
+
 11December05:16UTC — committed-cycle archival refusal is reproduced: bound signer RPC
 receipts live outside the cycle directory. Archive only exact hash-bound request/result
 pairs for that same operation/admission; retained checkpoints now reject retired signer

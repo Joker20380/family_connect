@@ -21,6 +21,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December05:19UTC — NEXT: qualify the complete fresh composition with host-bounded
+parallel read-only preflight (70regressions pass), unchanged120second chat TTL and45second
+headroom. One worker per physical host, max3; no concurrent local namespace mutation.
+Do not treat this source fix, previous closure proofs or CI as production admission.
+
 11December05:16UTC — NEXT: remove avoidable serial latency from independent physical
 read-only preflights without skipping checks or extending chat TTL, then complete fresh
 readiness/admission qualification. ak refuses before CLOSE after63.17-second preflight;
