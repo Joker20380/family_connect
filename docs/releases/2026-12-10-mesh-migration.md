@@ -1,5 +1,104 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## NL2 bounded read-only diagnosis (11December07:58UTC)
+
+Scope: diagnose BOOTSTRAP_NOT_STABLY_ACTIVE only, within the owner's15-minute limit
+starting07:51:29UTC. Migration remains PAUSED. No renewal/replay, counter reset, service
+action, VM, build, CI or production/evidence modification is authorized or performed.
+Only new local diagnostic receipts and this documentation are saved.
+
+Context recovery: requested project root `/mnt/data/PycharmProjects/family_connect` is
+clean `main` at `4055470dfa07f3f0c951623c8aab55e28772d7bf`; leave it unchanged. The existing
+`/mnt/data/family-connect-work/owner-home/.codex/worktrees/dad9/family_connect` is clean on
+`feature/device-technical-metadata-20261115` at the exact saved checkpoint
+`6c49a1599fcd6c4266daeb4c39ca79f1d249be98`, matching its remote branch before this edit.
+There were no newer uncommitted changes to overwrite. Executable/client versions and
+installation/publication status remain unchanged; this is a documentation checkpoint.
+
+### Established failure and missing cause
+
+- NL2 PID1 records the scheduled stop at07:30:44.594559UTC, successful deactivation,
+  then startup at07:31:17.234594UTC. That new process exits at07:31:23.529389UTC:
+  **code=exited, status=1/FAILURE**, result `exit-code`; not a recorded signal termination.
+  A caught signal cannot be excluded without an application-level signal/cause receipt.
+- The failed invocation `893862737f364d7f85ebd7ad40f1c976`, PID2846286, emits only
+  `bootstrap broker stopped` at07:31:23.523925UTC. An exact-invocation journal read with
+  `--all` finds no underlying error, stage or traceback. The concrete missing fact is the
+  startup error returned before exit1. Provider/network/seed failure is a hypothesis,
+  not an established root cause; credential, bind and other startup errors are not ruled out.
+- `Restart=always`, `RestartUSec=30s` explain the automatic retry: PID1 schedules restart1
+  at07:31:53.533838UTC and starts the surviving invocation at07:31:53.545314UTC.
+  Current `ExecMainStatus=0` describes that survivor, not the failed predecessor.
+- At07:55:33UTC the required system/network targets, journal socket and tmpfiles service
+  are active/successful. Their07:30–07:32:10 journal window has no events; the bounded
+  kernel read from07:29 has no entries, hence no captured OOM evidence. Optional Wanted
+  `tmp.mount` is absent, but no dependency failure ties it to exit1. These observations
+  do not prove external provider/network readiness during the failed startup.
+- The installed gateway SHA256 remains
+  `70e6c0fc1b920ad308e24667be94f674c34979dab6aa518e1a8194fff7c131b6`, matching the accepted
+  November4 common binary. No runtime replacement or fatal-receipt unit is discovered.
+
+### Exact verifier predicate and observed stability
+
+The pinned local helper `fc-recovery-services-uidfix-20261206/fc_renewal_recovery.py`
+(SHA256 `523c835dbf9c241a9541f7f569f09aaaec66e13d72545db9c0f0ddd4c4c896ca`),
+VERIFY lines782–784, requires **ActiveState=active AND MainPID!=0 AND NRestarts="0"**.
+This is an absolute current systemd restart counter, not a delta over a stability interval.
+`fc_week_verify.strict_verify_current` preserves this predicate. Its accepted observer's
+suffix additionally compares ActiveState/MainPID/InvocationID/NRestarts before/after a
+read, but cannot override the earlier refusal. Therefore unchanged NRestarts=1 continues
+to refuse, without implying a new restart at every observer attempt. The gate is NOT
+changed or declared PASS; original failures and counters remain intact.
+
+At07:53:54 and07:56:45UTC NL2 remains active/running/success with PID2846617, invocation
+`0a8ccd45f0b64c7096d6d746fc045eba` and NRestarts=1, identical to the07:36 saved readback.
+No additional restart is observed over about24m52s since recovery. AWG/TCP/paid-watch
+remain running with unchanged PIDs/counters; load's11 restarts are historical, unchanged.
+The bootstrap listener127.0.0.1:18444 belongs to that surviving process.
+The existing traffic observer finished24 attempts:20PASS/4FAIL, with no new probe here.
+NL2 complete Family-auth/4HTTPS/3DNS/expected-egress passes are07:33:41,07:36:17 and
+**07:38:41UTC**; latest NL1 pass07:37:19UTC. Preserve the earlier failures and cached
+bootstrap fallback. These are point-in-time recovery proofs, not continuous-service or
+normal-API acceptance; no fresh client traffic after07:38 is claimed.
+
+### Next renewal and minimal correction
+
+The existing credential observer at07:57:10UTC still sees the same COMMITTED operation,
+no RU owner, and a successful actual timer invocation07:45:00–07:45:12UTC. That is a
+successful check/NOOP, not new issuance. Fresh NL2 readback07:56:45 verifies its CLEANED
+archive, no owner before/after and unchanged inputs. Leaf/CRL are time-valid, match the
+profile issuer's signatures, sequence/floor27554, and expire **11December11:30:44UTC**;
+directory expiry11:31:53.657567028UTC. This diagnostic does NOT replace strict
+trust-anchor/directory/consumer acceptance or reverify all three hosts' archives.
+
+All14 installed renewal source files match their pinned hashes. Their SystemdBarrier
+records NRestarts but does not require zero; resume checks ActiveState, while the actual
+scheduled controller checks material and the leaf/CRL due decision. The absolute-zero
+predicate belongs to the independent acceptance helper, not a demonstrated blocker of
+the installed timer. No confirmed imminent renewal blocker is established. However the
+unexplained startup exit can recur: unconditional next-renewal readiness is NOT proven.
+With the installed90-minute threshold, due begins **11December10:00:44UTC**, not a
+guaranteed timer execution time. Review before that due boundary; if normal renewal
+fails, intervention must precede the freshly verified11:30:44UTC expiry. No immediate
+restart, manual renewal or emergency migration is justified by the present evidence.
+
+**One minimal proposed correction, not implemented:** retain a bounded, sanitized
+startup error code/stage before the gateway's generic exit1. This closes the missing
+root-cause evidence; do not reset NRestarts or relax the strict predicate merely to PASS.
+Further engineering/deployment requires a separate authorized task. RU remains the
+writer/signer, OWNER forwarding remains necessary, and migration stays PAUSED.
+
+New private evidence, retained outside Git: `mesh-migration-20261210/diagnostic-nl2-20261211-0753/`
+(about1.7MiB, including pinned-SSH stdout/stderr and the four readback JSON files).
+Key readback SHA256: `nl2-readback.private.json`
+`4e980624e0507a90386c919dbc8f2173c99e7621df8e0ecad2f6036c7ec5b113`;
+`nl2-material-current.private.json`
+`bce063e75f8d4c97cfd4a4e170e24729ec0ff2910d8a398b7626d2522b984b23`.
+Existing pause/error/observer evidence is preserved, not rewritten or deleted. Validation
+is documentation/link/whitespace review only; no tests/builds/full CI or rollout. No
+production rollback is needed because nothing was deployed. All prior physical/native,
+normal-API and authority-transfer gates remain outstanding; no next stage is started.
+
 ## Owner-requested safe stop (11December07:39UTC)
 
 The owner revoked continuous execution for this session because of the usage budget.

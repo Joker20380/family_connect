@@ -1,5 +1,19 @@
 # Текущее состояние / Current state
 
+11December07:58UTC — **NL2 DIAGNOSIS SAVED; MIGRATION STILL PAUSED.** Read-only journal
+proves one startup exit1 at07:31:23, followed by the configured30-second automatic retry.
+The underlying error is missing: only `bootstrap broker stopped` was logged, not a safe
+cause/stage. No further restart through07:56:45; same PID/invocation, NRestarts=1.
+Strict verifier requires absolute NRestarts=0, not an interval delta; no gate is waived.
+Existing observer's latest complete NL2 traffic PASS07:38:41; RU07:57:10 observation
+retains COMMITTED/no owner and successful07:45 timer check, not another issuance.
+Installed controller does not reject the recorded restart count. No confirmed next-cycle
+blocker, but unexplained startup recurrence remains possible. Fresh NL2 leaf/CRL expiry
+11December11:30:44UTC; due begins10:00:44UTC, not a promised execution time.
+Only proposed correction: bounded sanitized startup error/stage logging, NOT implemented.
+No production/code/version change, renewal/replay, reset, VM, build or CI; OWNER remains
+required. See [bounded diagnosis](releases/2026-12-10-mesh-migration.md#nl2-bounded-read-only-diagnosis-11december0758utc).
+
 11December07:39UTC — **SESSION PAUSED at the owner's request.** This supersedes the
 historical NEXTs below: no new stages, full runs, builds, recovery attempts or CI waiting.
 Executable `cba045a72cb2ed3d38b2042641c5d2f1ddddc3a9` is committed/pushed/remote verified;

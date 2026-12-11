@@ -1,5 +1,22 @@
 # Production state — current verified facts
 
+**11December07:58UTC diagnostic update — migration remains PAUSED.** Fresh NL2 reads
+07:53:54–07:56:45 and existing RU observer07:57:10 supersede only the diagnostic facts
+below; other hosts' full state has not been re-audited. One NL2 startup exited1 at07:31:23;
+the actual error/stage was not logged. Configured automatic retry recovered07:31:53.
+Same PID/invocation and NRestarts=1 through07:56:45: no ongoing restart loop observed.
+Verifier requires absolute NRestarts=0, not no new restarts over an interval. Strict
+acceptance remains REFUSED; neither counter nor predicate is changed. Latest existing
+NL2 complete traffic PASS is07:38:41, not a fresh probe during this diagnosis.
+Installed controller records the count but does not reject it; successful07:45 timer
+check and current COMMITTED/no-owner state show no confirmed next-renewal blocker,
+not guaranteed readiness. Fresh NL2 leaf/CRL expiry11December11:30:44UTC;90-minute due
+boundary10:00:44UTC. No immediate production intervention is established as necessary.
+Minimal proposed correction is sanitized startup error/stage logging, not implemented.
+[Exact evidence and limits](releases/2026-12-10-mesh-migration.md#nl2-bounded-read-only-diagnosis-11december0758utc).
+
+### Retained full-state baseline
+
 Observed **11December2026 07:36:08UTC** (exact service/transaction readback),
 **07:36:40UTC** (coherent terminal archive/material observation).
 **Session paused at the owner's request; historical engineering NEXTs are not active.**
@@ -186,9 +203,10 @@ unaccepted; numeric-IP TLS verification is never disabled.
 
 ## Blockers and one next step
 
-**PAUSED. ONE NEXT on resumption: reconcile NL2 BOOTSTRAP_NOT_STABLY_ACTIVE against
-the retained current renewal; require independent strict material/consumer verification
-and real traffic without operation replay or clearing restart evidence.** No production CLOSE.
+**PAUSED. The bounded NL2 diagnosis is saved; strict material/consumer acceptance remains
+open.** Any follow-up implementation needs a separate task: first preserve the missing
+sanitized startup cause/stage. No replay, restart-counter reset, weakened verifier or
+automatic continuation to physical qualification/production CLOSE is authorized.
 
 Preserve ai's captured UNKNOWN, al/aj's verified inactive target/runtime intents and the original
 isolated1832 UNKNOWN. Do not replay activation/admission or rewrite historical receipts.

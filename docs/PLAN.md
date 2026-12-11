@@ -21,6 +21,17 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December07:58UTC — **BOUNDED NL2 DIAGNOSIS COMPLETE; IMPLEMENTATION/MIGRATION PAUSED.**
+Confirmed exit1 at07:31:23 and one automatic retry; underlying startup error/stage was
+not logged. No recurring restart through07:56:45. Absolute NRestarts=0 causes the strict
+refusal; installed renewal controller does not enforce that predicate. Existing traffic
+and timer receipts show recovery, not full strict acceptance or guaranteed next renewal.
+Proposed minimal follow-up only: preserve a sanitized startup error/stage, without
+counter reset or gate weakening. Do not start that change, physical composition or CI
+automatically. Fresh NL2 expiry11December11:30:44UTC; next due begins10:00:44UTC.
+Review before due; intervene before expiry only if the normal mechanism fails. RU/OWNER
+roles unchanged. [Evidence, limits and remaining gate](releases/2026-12-10-mesh-migration.md#nl2-bounded-read-only-diagnosis-11december0758utc).
+
 11December07:39UTC — **PAUSED by owner; do not execute the historical NEXTs below.**
 Stop at the completed ar pre-CLOSE failure; guests are stopped, no retry is authorized in
 this session. Correction `cba045a7` and earlier completed changes are pushed, not deployed.
