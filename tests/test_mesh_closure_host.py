@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import signal
 import sys
+import threading
 import time
 from types import SimpleNamespace
 
@@ -573,12 +574,40 @@ def test_signed_recovery_rejects_foreign_or_changed_evidence(local, transport, b
 
 def test_all_remote_witness_roles_are_preflighted_before_any_closure(local, transport, monkeypatch):
     checked = []
+    lock = threading.Lock()
+    nl2_started = threading.Event()
     sequence = [dict(transport.item, kind='proof', action='prepare', role=role) for role in closure.REQUIRED]
     sequence.append(dict(transport.item, action='fence'))
+
+    def observe(plan, item, budget):
+        participant = domain.ROLES[item['role']]
+        if participant != 'NL2':
+            assert nl2_started.wait(timeout=5)
+        with lock:
+            checked.append(copy.deepcopy(item))
+        if participant == 'NL2':
+            nl2_started.set()
+
+    def grouped(items):
+        groups = {}
+        for item in items:
+            groups.setdefault(domain.ROLES[item['role']], []).append(item)
+        return groups
+
     monkeypatch.setattr(remote, 'route', lambda plan, item: None)
-    monkeypatch.setattr(remote, 'preflight', lambda plan, item, budget: checked.append(item))
+    monkeypatch.setattr(remote, 'preflight', observe)
     closure.sequence_preflight(local.plan, dict(sequence=sequence), closure.Budget(local.plan['expires_at']))
-    assert checked == sequence and not local.effects
-    with pytest.raises(ValueError, match='ALL_FIVE'):
-        closure.sequence_preflight(local.plan, dict(sequence=sequence[1:]), closure.Budget(local.plan['expires_at']))
-    assert checked == sequence
+    with lock:
+        observed = copy.deepcopy(checked)
+    assert observed != sequence
+    assert grouped(observed) == grouped(sequence) and not local.effects
+    for missing_role in closure.REQUIRED:
+        incomplete = [item for item in sequence if not (item['kind'] == 'proof' and item['role'] == missing_role)]
+        with lock:
+            before = copy.deepcopy(checked)
+        effects_before = list(local.effects)
+        with pytest.raises(ValueError, match='^ALL_FIVE_WITNESS_PREPARATIONS_REQUIRED$'):
+            closure.sequence_preflight(local.plan, dict(sequence=incomplete), closure.Budget(local.plan['expires_at']))
+        with lock:
+            assert checked == before
+        assert local.effects == effects_before

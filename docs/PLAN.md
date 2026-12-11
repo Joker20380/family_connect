@@ -21,6 +21,16 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December09:12UTC — **STEP4.1: TEST-ONLY WITNESS PREFLIGHT CONTRACT.** Global completion
+order was an invalid test requirement; full per-host ordered coverage now uses actual ROLES
+and synchronized snapshots. Root reproduction FAIL→PASS;155closure checks pass, including
+parallelism, missing-role rejection and six `run()` preflight failures before any intent/effect.
+Previous five-file profile also passes242tests with no exclusions, failures or skips.
+Production algorithm unchanged. Remaining phase0 gates: HISTORY_DIRECTORY_OWNER and NL
+control candidate source closure mismatch, for separately selected iterations only.
+No automatic next task, VM run, deployment, renewal or migration acceptance.
+[Bounded test checkpoint](releases/2026-12-10-mesh-migration.md#step-41-witness-preflight-test-contract-11december0912utc).
+
 11December09:04UTC — **BOUNDED SOURCE ITERATION: RU READ ORDER + SAFE RPC DIAGNOSTICS.**
 Real flock/Event/Barrier regression proves direct/nested journal competition on3514b2bb;
 two-phase reads pass without serializing independent hosts or changing security/deadlines.

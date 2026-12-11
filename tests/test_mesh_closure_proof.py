@@ -573,6 +573,39 @@ def test_remote_preflight_failure_is_not_replaced_by_other_host_success(monkeypa
         closure.source_graph_preflight({}, dict(sequence=sequence), closure.Budget(time.time() + 10))
 
 
+@pytest.mark.parametrize('failed_index', range(6))
+def test_remote_preflight_failure_prevents_run_execution_and_step_intents(synthetic_finalizer, monkeypatch, failed_index):
+    from scripts import mesh_closure_step_rpc as remote
+    root, unused, config, plan, capture = synthetic_finalizer
+    sequence = [dict(kind='proof', action='prepare', role=role, rpc={}, step_sha256=role)
+                for role in closure.REQUIRED]
+    sequence.append(dict(kind='receiver', action='fence', role='NL2', rpc={}, step_sha256='receiver'))
+    config['sequence'] = sequence
+    checksum = write(root/'plan.json', plan)
+    checked, executed = [], []
+    lock = threading.Lock()
+    before_intents = {path.name: path.read_bytes() for path in root.glob('step-*-intent.json')}
+    before_entries = set(root.iterdir())
+
+    def observe(parent, item, budget):
+        with lock:
+            checked.append(item)
+        if item == sequence[failed_index]:
+            raise ValueError('EXACT_REMOTE_PREFLIGHT_REFUSAL')
+
+    monkeypatch.setattr(remote, 'route', lambda parent, item: None)
+    monkeypatch.setattr(remote, 'preflight', observe)
+    monkeypatch.setattr(remote, 'execute', lambda *args: executed.append(args))
+    monkeypatch.setattr(closure, 'execute_step', lambda *args: pytest.fail('closure started before preflight'))
+    with pytest.raises(ValueError, match='^EXACT_REMOTE_PREFLIGHT_REFUSAL$'):
+        closure.run(root, checksum)
+    with lock:
+        assert sequence[failed_index] in checked
+    assert not executed
+    assert {path.name: path.read_bytes() for path in root.glob('step-*-intent.json')} == before_intents
+    assert set(root.iterdir()) == before_entries
+
+
 def test_preflight_deadline_checked_after_last_read(tmp_path, monkeypatch):
     clock = [100.0]
     monkeypatch.setattr(closure.http.time, 'time', lambda: clock[0])

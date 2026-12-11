@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+11December09:12UTC — **STEP4.1 TEST CONTRACT CORRECTED; PRODUCTION CODE UNCHANGED.**
+Witness preflight compares complete ordered lists per physical host, not global thread
+order; Lock/Event make collection safe and interleaving deterministic. All five missing-role
+checks preserve calls/effects; six `run()` refusal cases prevent execution and new intents.
+Original root test FAIL becomes PASS; both closure packages:155PASS/0FAIL/0SKIP.
+Previous five-file profile, without exclusions:242PASS/0FAIL/0SKIP.
+HISTORY_DIRECTORY_OWNER and NL candidate source closure mismatch remain separate tasks.
+No VM/production operation, cleanup or migration resumption; do not continue automatically.
+[Step4.1 evidence](releases/2026-12-10-mesh-migration.md#step-41-witness-preflight-test-contract-11december0912utc).
+
 11December09:04UTC — **SOURCE-ONLY RU READER LOCK FIX; NOT DEPLOYED.** A deterministic
 real-flock regression fails with errno11 on3514b2bb and passes after separating parallel
 direct proof reads from the nested cohort read, with one Budget and original SHA256/order.

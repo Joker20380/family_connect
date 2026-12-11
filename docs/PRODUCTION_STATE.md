@@ -1,5 +1,11 @@
 # Production state — current verified facts
 
+**11December09:12UTC test-only update:** Step4.1 corrects the witness-preflight test's
+global-order assumption and verifies failure before closure execution/intents. No
+production algorithm, installed binary, deployment, service/timer/verifier, forwarding,
+VM or renewal is changed. Prior observations keep their original timestamps; migration
+remains PAUSED. [Test checkpoint](releases/2026-12-10-mesh-migration.md#step-41-witness-preflight-test-contract-11december0912utc).
+
 **11December09:04UTC source-only update:** RU independent closure-reader ordering and safe
 Host RPC diagnostics are patched/tested locally, **not installed in production**. The
 deterministic source-level lock conflict does not prove the cause of the last physical

@@ -1,5 +1,35 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Step 4.1 witness preflight test contract (11December0912UTC)
+
+Bounded15-minute iteration starts09:12:19UTC on clean
+`f9a0ce0a760a3535246a1e0c7e1735d4506973ed`, same worktree/feature branch.
+The original witness test fails once in the existing prepared root container:
+`checked == sequence` incorrectly demands global order across independent hosts.
+No production algorithm defect is established or changed.
+
+The test now groups full items by actual `mesh_closure_rpc.ROLES`, preserving contents,
+counts and order within RU(cohort/RU), NL1(chat/NL1), NL2(NL2/receiver-fence).
+A Lock protects collection/snapshots; an Event forces NL2 first, a valid inter-host
+schedule that would fail the former global comparison. Missing each of the five roles
+must produce exact `ALL_FIVE_WITNESS_PREPARATIONS_REQUIRED`, with no new remote checks
+or effects relative to the preceding snapshot. No set-only comparison is used.
+Existing host-parallelism/error-propagation tests pass. One small parameterized `run()`
+regression injects refusal at each of six preflights: original error propagates, no
+`remote.execute`, local closure effect, new step intent or controller entry appears.
+
+Original test:1FAIL; focused regression/parallelism checks:9PASS; complete
+`test_mesh_closure_host.py` + `test_mesh_closure_proof.py`:155PASS,0FAIL,0SKIP.
+Previous five-file profile (host_rpc, closure_rpc, closure_host, reader_order,
+rpc_diagnostics):242PASS,0FAIL,0SKIP in100.23s, with witness included and no `-k`,
+skip/xfail additions or probabilistic retries. Test containers exit normally (`--rm`).
+Private logs: `/mnt/data/family-connect-work/witness-preflight-20261211-0912/`.
+Only tests/docs change; production, VM, full-suite/manual CI, renewal and cleanup are
+out of scope. Existing prepared image/root-owned tmpfs are reused with network disabled.
+Historical UNKNOWN/evidence remain intact; no deployment or migration acceptance.
+Known phase0 `48743294135` `HISTORY_DIRECTORY_OWNER` and NL control candidate source
+closure mismatch remain for separate iterations; no automatic continuation.
+
 ## RU reader lock ordering and safe RPC diagnostics (11December0904UTC)
 
 Source-only20-minute iteration starts08:53:38UTC from clean
