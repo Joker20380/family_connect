@@ -1,10 +1,12 @@
 """Private physical-host fixture for actual legacy PID1/PAM receiver closure."""
 import base64
+from concurrent.futures import ThreadPoolExecutor, wait
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
+from threading import Event, Lock
 import time
 
 SOURCE = Path(__file__).resolve().parents[3]
@@ -546,19 +548,71 @@ def step_order(item):
         0 if item['kind'] in ('cohort', 'sender') and phase == 'fence' else 1)
 
 
+def execution_waves(phase, selected):
+    if phase not in ('retire', 'attest'):
+        return [[selected]]
+    for index, item in selected:
+        role, kind = item['role'], item['kind']
+        if role not in domain.ROLES:
+            return [[selected]]
+        allowed = (kind in ('receiver', 'ssh') and role in ('RU', 'NL1', 'NL2') or
+                   kind == 'mailbox' and role == 'chat' or kind == 'http' and role == 'http')
+        if phase == 'attest':
+            allowed = kind == 'proof' and role in closure.REQUIRED or kind == 'http' and role == 'http'
+        if not allowed:
+            return [[selected]]
+    cohort = [entry for entry in selected if entry[1]['role'] == 'cohort']
+    if cohort and (len(cohort) != 1 or cohort != selected[-1:] or
+                   not {'RU', 'NL1', 'NL2', 'chat'} <= {item['role'] for index, item in selected[:-1]}):
+        return [[selected]]
+    groups = {}
+    for entry in selected:
+        if entry not in cohort:
+            groups.setdefault(domain.ROLES[entry[1]['role']], []).append(entry)
+    return [list(groups.values())] + ([[cohort]] if cohort else [])
+
+
 def execute(phase):
     assert ROLE == 'NL1' and phase in ('witness', 'fence', 'retire', 'settle', 'attest')
     common = read('controller-plan.json')
     if (Path('/opt/fc-native-input')/'normal-api.pyz').exists():
         from normal_composition import require_closure_preflight
         require_closure_preflight(common)
-    answers = []
-    for index, item in enumerate(read('sequence.json')):
-        if phase_for(item) != phase:
-            continue
-        prefix = ROOT/('remote-'+str(index))
-        answers.append(remote.execute(common, item, prefix, closure.http.Budget(common['expires_at'])))
-    return dict(result='ACTUAL_TYPED_CLOSURE_STEPS', answers=answers)
+    selected = [(index, item) for index, item in enumerate(read('sequence.json')) if phase_for(item) == phase]
+    budget = closure.http.Budget(common['expires_at'])
+    stopped, dispatch = Event(), Lock()
+    answers, failures = {}, []
+
+    def run_host(entries):
+        try:
+            for index, item in entries:
+                with dispatch:
+                    if stopped.is_set():
+                        return
+                    budget.remaining()
+                answer = remote.execute(common, item, ROOT/('remote-'+str(index)), budget)
+                with dispatch:
+                    answers[index] = answer
+        except BaseException as error:
+            with dispatch:
+                if not stopped.is_set():
+                    failures.append(error)
+                stopped.set()
+            raise
+
+    for groups in execution_waves(phase, selected):
+        if len(groups) == 1:
+            run_host(groups[0])
+        else:
+            with ThreadPoolExecutor(max_workers=3) as executor:
+                futures = [executor.submit(run_host, entries) for entries in groups]
+                wait(futures)
+                if failures:
+                    raise failures[0]
+                for future in futures:
+                    future.result()
+        budget.remaining()
+    return dict(result='ACTUAL_TYPED_CLOSURE_STEPS', answers=[answers[index] for index, item in selected])
 
 
 def deliver_proofs():

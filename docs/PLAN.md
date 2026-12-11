@@ -21,6 +21,19 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December — **SELECTED SOURCE-ONLY FIXTURE OPTIMIZATION IMPLEMENTED.** Supersedes the diagnostic
+NEXT below: retained analysis confirms lease expiry, not a paid-watch security defect.
+Parallelize only independently proven retire/local-attest host groups; preserve prerequisites,
+physical-host journal serialization, cohort barrier, original indexes/hashes/answers,
+first failure and in-flight evidence/UNKNOWN, no replay, unchanged shared deadline.
+Source gate PASS:263 lockfile/root checks including deterministic Event/Barrier scheduling,
+signed recovery/reader-order regressions,0 FAIL/skip; diff check PASS. Ordinary feature-branch
+push is the source checkpoint only, not deployment or acceptance. Physical30-second admission
+headroom is a separate measurement gate, not a unit-test claim. Next only after separate
+authorization: one physical rehearsal. Do not start the distinct scheduled-wait/legacy-device
+versus seeded-identity correction or production migration from this task.
+[Technical scope and future risk](releases/2026-12-10-mesh-migration.md#isolated-fixture-host-scheduling-11december).
+
 11December10:42UTC — **SELECTED ONE-RUN REHEARSAL COMPLETED, NOT ACCEPTED.** The owner
 authorizes only this isolated physical repetition after f9a0ce0a, not production migration.
 Closure, all six proofs, independent RU reads and capture/delivery PASS on db415cea;

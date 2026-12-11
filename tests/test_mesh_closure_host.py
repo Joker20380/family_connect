@@ -555,6 +555,37 @@ def test_unsent_or_unresolved_request_is_never_reissued(local, transport):
     assert not transport.delivered and not local.effects
 
 
+@pytest.mark.parametrize('unresolved', [False, True])
+def test_fixture_scheduler_preserves_signed_recovery_and_unknown(local, transport, unresolved):
+    from test_mesh_closure_schedule import scheduler
+
+    item = dict(transport.item, action='retire', step_sha256=local.checksums[2])
+    fixture = scheduler(local.root, [item], remote.execute,
+        read=lambda name: local.plan if name == 'controller-plan.json' else [item])
+    prefix = local.root/'remote-0'
+    if unresolved:
+        envelope = transport.peer({}).request('closure-step', item['step_sha256'], local.identity['boot_id'])
+        write(Path(str(prefix)+'-rpc-request.json'), envelope)
+        before = Path(str(prefix)+'-rpc-request.json').read_bytes()
+        with pytest.raises(ValueError, match='UNKNOWN_NO_REPLAY'):
+            fixture.execute('retire')
+        assert Path(str(prefix)+'-rpc-request.json').read_bytes() == before
+        assert not transport.delivered and not local.effects
+    else:
+        for checksum in local.checksums[:2]:
+            host.execute(local.path, local.pin, checksum)
+        transport.peer.fail_response = True
+        with pytest.raises(ConnectionError):
+            fixture.execute('retire')
+        assert len(transport.delivered) == 1 and not transport.calls
+        transport.peer.fail_response = False
+        result = fixture.execute('retire')
+        assert fixture.execute('retire') == result
+        assert result['answers'] == [dict(result='ACTUAL_TYPED_ACTION_TEST', action='retire')]
+        assert len(transport.delivered) == 1 and local.effects == ['prepare', 'fence', 'retire']
+        assert [action for action, payload, boot in transport.calls] == ['result']
+
+
 @pytest.mark.parametrize('bad', ['role', 'generation', 'boot_id', 'request_sha256', 'operation', 'signature'])
 def test_signed_recovery_rejects_foreign_or_changed_evidence(local, transport, bad):
     prefix = local.root/'controller-step'

@@ -27,6 +27,24 @@ def sources():
     return tuple(sorted(names))
 
 
+def timed_request(result, stage, guest, action, *, decision=None, **options):
+    started = time.monotonic()
+    timing = dict(stage=stage, host_started_at=time.time(), completed=False)
+    if decision is not None:
+        timing.update(decision_observed_at=decision['observed_at'], valid_until=decision['valid_until'],
+            lease_clock='HOST_WALL_ESTIMATE_OF_NL1_DECISION',
+            lease_remaining_start_seconds=decision['valid_until']-timing['host_started_at'])
+    result.setdefault('stage_timings', []).append(timing)
+    try:
+        answer = guest.request(action, **options)
+        timing['completed'] = True
+        return answer
+    finally:
+        timing.update(duration_seconds=time.monotonic()-started, host_finished_at=time.time())
+        if decision is not None:
+            timing['lease_remaining_end_seconds'] = decision['valid_until']-timing['host_finished_at']
+
+
 def inside(root):
     guests = {}
     result = dict(result='FAIL', canonical_transfer='NOT_RUN', authority_transfer_permitted=False,
@@ -114,32 +132,37 @@ def inside(root):
             assert result['canonical_preflight']['closure_steps'] == expected_steps
             assert result['canonical_preflight']['closure_preflight']['result'] == 'CLOSURE_SOURCE_GRAPH_VERIFIED_NOT_CLOSED'
         result['pending_input_preflight'] = controller.request('pending-input-preflight')
-        assert len(controller.request('execute', phase='witness', _timeout=90)['answers']) == 3+chat+cohort
-        assert len(controller.request('execute', phase='fence', _timeout=180)['answers']) == 9+2*chat+3*cohort
-        payload = controller.request('payload')
+        assert len(timed_request(result, 'witness', controller, 'execute', phase='witness', _timeout=90)['answers']) == 3+chat+cohort
+        assert len(timed_request(result, 'fence', controller, 'execute', phase='fence', _timeout=180)['answers']) == 9+2*chat+3*cohort
+        payload = timed_request(result, 'payload', controller, 'payload')
+        decision = payload['paid']['decisions'][0]
+
+        def measured(stage, guest, action, **options):
+            return timed_request(result, stage, guest, action, decision=decision, **options)
+
         for role in ('RU', 'NL2', 'NL1'):
-            guests[role].request('release', payload=payload, _timeout=80)
-        completed = controller.request('execute', phase='retire', _timeout=180)
+            measured('release-'+role, guests[role], 'release', payload=payload, _timeout=80)
+        completed = measured('retire', controller, 'execute', phase='retire', _timeout=180)
         assert len(completed['answers']) == 6+http+chat
         result['retirement'] = completed
-        assert len(controller.request('execute', phase='settle', _timeout=90)['answers']) == 3*cohort
-        assert len(controller.request('execute', phase='attest', _timeout=120)['answers']) == 3+http+chat+cohort
-        result['physical_domain_proofs'] = controller.request('deliver-proofs', _timeout=60)
-        result['independent_ru_proof_reads'] = guests['RU'].request('reader-proofs', hosts=plans, _timeout=90)
+        assert len(measured('settle', controller, 'execute', phase='settle', _timeout=90)['answers']) == 3*cohort
+        assert len(measured('attest', controller, 'execute', phase='attest', _timeout=120)['answers']) == 3+http+chat+cohort
+        result['physical_domain_proofs'] = measured('deliver-proofs', controller, 'deliver-proofs', _timeout=60)
+        result['independent_ru_proof_reads'] = measured('reader-proofs', guests['RU'], 'reader-proofs', hosts=plans, _timeout=90)
         expected = {role: value['sha256'] for role, value in result['physical_domain_proofs']['proofs'].items() if role != 'http'}
         assert result['independent_ru_proof_reads']['proofs'] == expected
         normal = 'normal_runtime_preflight' in result
-        result['capture_rpc'] = (controller.request('canonical', phase='capture', _timeout=150) if normal else
-            controller.request('execute-capture', proofs=result['physical_domain_proofs'], _timeout=120))
-        exported = guests['RU'].request('export-captured', recipient=recipient, _timeout=90)
+        result['capture_rpc'] = (measured('capture', controller, 'canonical', phase='capture', _timeout=150) if normal else
+            measured('capture', controller, 'execute-capture', proofs=result['physical_domain_proofs'], _timeout=120))
+        exported = measured('export-captured', guests['RU'], 'export-captured', recipient=recipient, _timeout=90)
         assert result['capture_rpc']['capture_sha256'] == exported['identity']['capture_sha256']
         if normal:
-            controller.request('prepare-delivery', exported=exported)
-            result['capture_delivery'] = controller.request('canonical', phase='continue', _timeout=150)
+            measured('prepare-delivery', controller, 'prepare-delivery', exported=exported)
+            result['capture_delivery'] = measured('delivery', controller, 'canonical', phase='continue', _timeout=150)
             assert result['capture_delivery']['result'] == 'TARGET_VERIFIED_INACTIVE'
-            result['admission'] = controller.request('canonical', phase='admit', _timeout=150)
+            result['admission'] = measured('admission', controller, 'canonical', phase='admit', _timeout=150)
             assert result['admission']['admission'] == 'SUCCESSOR_ACTIVATION_DISPATCHED'
-            result['scheduled_renewal'] = controller.request('normal-acceptance', phase='scheduled', _timeout=135)
+            result['scheduled_renewal'] = measured('scheduled-renewal', controller, 'normal-acceptance', phase='scheduled', _timeout=135)
             renewal = result['scheduled_renewal']['operation_id']
             result['gateway_renewal'] = {role: guests[role].request('normal-acceptance', phase='gateway', operation=renewal)
                 for role in ('NL1', 'NL2')}

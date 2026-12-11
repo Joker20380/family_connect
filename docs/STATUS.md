@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+11December — **ISOLATED FIXTURE HOST SCHEDULING; SOURCE ONLY.** The separately retained
+diagnosis confirms lease expiry in the10:42 rehearsal: paid-watch correctly denied access.
+Only fixture retire and host-local attest now overlap across at most three physical hosts;
+RU/http/cohort and NL1/chat remain serialized, cohort attest follows all downstream proofs.
+Witness/fence/settle, HTTP/static-close and reader-order barriers remain unchanged. Safe
+stage durations and explicitly labelled host-wall lease estimates survive failed requests.
+Focused lockfile/root profile:263 PASS,0 FAIL/skip; reader fix unchanged; diff check PASS.
+No physical speedup or30-second admission margin is claimed; no VM/production/build/manual CI.
+Next: separately authorized physical measurement. Post-admission scheduled-wait/fixture
+identity mismatch remains a separate recorded risk, not fixed here.
+[Scope, dependencies and validation](releases/2026-12-10-mesh-migration.md#isolated-fixture-host-scheduling-11december).
+
 11December10:42UTC — **ONE ISOLATED PHYSICAL RUN: READER/CAPTURE PASS; ADMISSION REFUSED.**
 Clean db415cea (executable candidate6f91bdfb, reader fix f9a0ce0a) runs once with all four
 pinned normal-runtime inputs and verified native archives. Closure36 steps, six delivered

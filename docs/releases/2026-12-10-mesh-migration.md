@@ -1,5 +1,56 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Isolated fixture host scheduling (11December)
+
+Source-only iteration from02f037c0, following the retained LEASE_EXPIRY:CONFIRMED analysis.
+The previous run's host trace records retire10.688s, settle3.967s, attest19.971s,
+proof delivery10.779s and independent RU reads11.707s. Capture finished75.167s after
+decision issuance, delivery106.978s and admission intent113.184s; expiry at120s explains
+the later fail-closed readback. These are historical measurements, not new performance data.
+
+`closure_agent.execute` retains its mandatory closure preflight. Only retire(receiver/SSH,
+NL1 mailbox, RU HTTP) and ordinary attest are parallelized, grouped by the existing ROLES
+physical participant with at most three workers. Released held workloads complete before
+retire; those actions use only each host's local components. All retire actions complete
+before settle. Settle remains serial on RU: static close, sender settle, cohort settle.
+HTTP retire therefore precedes static close and HTTP attest follows it. Host-local proofs
+do not read downstream proofs; cohort attest does and runs alone after RU/NL1/NL2/chat
+and HTTP attest finish. Unknown group shapes or unproven cohort ordering remain serial.
+Witness, fence, release ordering, capture/delivery and all admission checks stay unchanged.
+
+Each host retains the original action order and its outbound journal/dispatch lock; logical
+RU/http/cohort and NL1/chat never create separate concurrent workers. Original remote-N
+prefixes, step objects/SHA256, signed request/result bindings and answers ordering are kept.
+One shared Budget uses the original expires_at. First observed failure stops further worker
+admissions; already admitted calls drain before propagation, preserving their journals and
+UNKNOWN. No retry or reexecution is added. reader_proofs' f9a0ce0a direct-then-cohort ordering
+is untouched. Timing is outside signed answers, so the exact lost-response result comparison
+is unchanged. Failed requests retain duration and completed=false in result.stage_timings;
+durations use host monotonic time and lease margins are explicitly HOST_WALL_ESTIMATE_OF_NL1_DECISION,
+not claims about another guest's monotonic clock or actual engine state at failure.
+
+Deterministic tests cover three-host overlap, physical serialization/local order, cohort and
+HTTP/static barriers, conservative fallback, first versus later failures, draining effects,
+UNKNOWN/no automatic replay, signed recovery, stable hashes/indexes/answers and one deadline.
+Final six-file focused profile: **263 PASS,0 FAIL/skip in51.79s** (closure_schedule,
+reader_order, closure_host, closure_rpc, rpc_diagnostics, host_rpc); includes all five mandatory
+preflight refusal cases. Existing prepared Docker image, network disabled, read-only inputs,
+root-owned disposable tmpfs and exact control/identity lockfile venv; no image build. Local
+schedule/reader profile:26 PASS. AST comparison confirms reader_proofs, phase_for, step_order
+and payload are unchanged from f9a0ce0a. git diff --check PASS. Private logs and initial test
+setup failures: `/mnt/data/family-connect-work/closure-schedule-20261211-1158/`.
+Installed/public versions remain unchanged; no deployment or production rollback is needed.
+Actual physical savings and the30-second admission-headroom target remain unmeasured; only
+RPC overlap is established by unit tests. No production source, TTL, expected hash, witness,
+verifier, fencing, authorization, paid-watch, resource gate or timeout changes; no VM,
+manual CI/build/deployment, forwarding changes or historical evidence cleanup.
+
+Separate next risk, NOT fixed: normal_acceptance.scheduled can wait another120s after
+admission, while closure_agent.inspect still expects an active peer before reboot. The
+legacy paid fixture's fixed device differs from capture_inputs.seed's identity. Faster
+admission alone does not establish that the remaining positive scenario can pass safely.
+Next step only when separately authorized: a new physical run measuring the actual margin.
+
 ## NL2 second-exit diagnosis (11December0956UTC)
 
 Read-only iteration from46e8f04c; no code, binary, unit, credentials, grant, timer,
