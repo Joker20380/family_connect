@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+11December — **BOOTSTRAP EXIT DIAGNOSTIC SOURCE COMPLETE; NOT DEPLOYED.** One safe JSON
+failure event records UTC, observed options/provider/runtime boundary and allowlisted
+code via errors.As. Original exit1/flag exit2, signals and retries remain; logging errors
+do not replace the result, and success is silent. Broker package8 top-level tests PASS;
+roombroker/bootstrap/sessiondiag/sessiontrace PASS, gatewayruntime compiles/no tests.
+No version change, production access, renewal, verifier change or migration resumption.
+The missing historical NL2 cause remains unknown; installation needs a separate task.
+See [source-only diagnostic checkpoint](releases/2026-12-10-mesh-migration.md#bootstrap-exit-diagnostic-11december-source-only).
+
 11December07:58UTC — **NL2 DIAGNOSIS SAVED; MIGRATION STILL PAUSED.** Read-only journal
 proves one startup exit1 at07:31:23, followed by the configured30-second automatic retry.
 The underlying error is missing: only `bootstrap broker stopped` was logged, not a safe

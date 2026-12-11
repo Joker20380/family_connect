@@ -21,6 +21,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December — **BOUNDED BOOTSTRAP DIAGNOSTIC IMPLEMENTATION COMPLETE, SOURCE ONLY.**
+Safe exit event and targeted package/dependency checks are complete; UTC, truthful
+call-boundary stages, wrapped allowlisted codes, privacy and exit semantics are covered.
+No production install/qualification, verifier change, restart or renewal. Migration
+remains PAUSED; do not begin the next task automatically. The source change cannot
+recover NL2's discarded historical error or close strict production acceptance.
+[Scope, test results and installation boundary](releases/2026-12-10-mesh-migration.md#bootstrap-exit-diagnostic-11december-source-only).
+
 11December07:58UTC — **BOUNDED NL2 DIAGNOSIS COMPLETE; IMPLEMENTATION/MIGRATION PAUSED.**
 Confirmed exit1 at07:31:23 and one automatic retry; underlying startup error/stage was
 not logged. No recurring restart through07:56:45. Absolute NRestarts=0 causes the strict

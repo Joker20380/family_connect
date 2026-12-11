@@ -3,8 +3,10 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"net"
 	"os"
 	"os/signal"
@@ -21,13 +23,37 @@ import (
 )
 
 func main() {
-	if run() != nil {
-		fmt.Fprintln(os.Stderr, "bootstrap broker stopped")
-		os.Exit(1)
+	stage, err := run()
+	if status := exitStatus(os.Stderr, stage, err); status != 0 {
+		os.Exit(status)
 	}
 }
 
-func run() error {
+func exitStatus(output io.Writer, stage string, err error) int {
+	if err == nil {
+		return 0
+	}
+	switch stage {
+	case "options", "provider", "runtime":
+	default:
+		stage = "unknown"
+	}
+	reason := "unknown"
+	var code roombroker.Code
+	if errors.As(err, &code) && code != "" {
+		reason = brokerReason(code)
+	}
+	_ = json.NewEncoder(output).Encode(struct {
+		Event string    `json:"event"`
+		UTC   time.Time `json:"utc"`
+		Stage string    `json:"stage"`
+		Code  string    `json:"code"`
+	}{"bootstrap_broker_stopped", time.Now().UTC(), stage, reason})
+	fmt.Fprintln(output, "bootstrap broker stopped")
+	return 1
+}
+
+func run() (string, error) {
 	path := flag.String("family-config", "", "private gateway profile")
 	address := flag.String("listen", "127.0.0.1:18444", "isolated mTLS cache preparation endpoint")
 	duration := flag.Duration("duration", 10*time.Minute, "isolated process/seed lifetime, at most four hours; long windows require compatible clients")
@@ -37,11 +63,11 @@ func run() error {
 	host, _, err := net.SplitHostPort(*address)
 	if err != nil || net.ParseIP(host) == nil || *duration <= 0 || *duration > bootstrap.MaxAge ||
 		*export != "" && !filepath.IsAbs(*export) {
-		return roombroker.Code("invalid_options")
+		return "options", roombroker.Code("invalid_options")
 	}
 	provider, err := roombroker.NewTelemostRoomProvider()
 	if err != nil {
-		return err
+		return "provider", err
 	}
 	var output sync.Mutex
 	traceSink, stopTrace := bufferedTrace(func(event sessiontrace.Event) {
@@ -77,7 +103,7 @@ func run() error {
 		defer output.Unlock()
 		_ = json.NewEncoder(os.Stdout).Encode(map[string]any{"event": "bootstrap_exchange_rejected", "utc": time.Now().UTC(), "stage": failure.Stage, "reason": failure.Reason})
 	}
-	return gatewayruntime.Run(ctx, gatewayruntime.Config{Profile: *path, Listen: *address, Duration: *duration,
+	return "runtime", gatewayruntime.Run(ctx, gatewayruntime.Config{Profile: *path, Listen: *address, Duration: *duration,
 		Directory: *export, Observer: *publication, Event: emit, State: state, Trace: traceSink,
 		AdmissionFailure: admissionFailure, ExchangeFailure: exchangeFailure}, provider, bootstrap.TelemostSeed,
 		roombroker.TelemostGateway{CredentialsPath: *path, Event: emit, Diagnostic: diagnostic})
@@ -85,6 +111,9 @@ func run() error {
 
 func brokerReason(code roombroker.Code) string {
 	switch code {
+	case "invalid_options", "provider_credentials_unavailable", "credentials_rejected", "invalid_limits", "listen_failed", "observer_path",
+		"seed_configuration", "seed_busy", "seed_creation_failed", "seed_not_ready", "seed_publication_failed", "seed_publication_rejected", "seed_closed":
+		return string(code)
 	case "", "cancelled", "lifetime_expired", "authorization_changed", "unused_expired", "gateway_session_failed", "gateway_failed", "gateway_ready_timeout",
 		"provider_failure", "provider_response", "provider_cancelled", "provider_timeout", "provider_transport", "provider_request", "provider_bad_request", "provider_unauthorized", "provider_forbidden", "provider_rate_limited", "provider_unavailable", "provider_status", "provider_body", "provider_json", "provider_id", "provider_join_url":
 		return string(code)

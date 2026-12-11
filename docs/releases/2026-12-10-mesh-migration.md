@@ -1,5 +1,42 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Bootstrap exit diagnostic (11December, source only)
+
+Bounded20-minute iteration started08:07:28UTC from clean `56895b5835b420e9d46584e06ed12ccf65d33326`
+on the existing feature branch/worktree. Add one best-effort JSON event to stderr before
+the retained generic stop message and exit1: `event=bootstrap_broker_stopped`, current
+UTC timestamp, stage and safe code. Stages identify only the observed call boundary:
+`options` validation, `provider` construction, or `runtime` invocation; no inferred
+internal runtime stage. `errors.As` unwraps existing `roombroker.Code` values, then the
+extended `brokerReason` allowlist accepts only existing codes from the affected paths.
+Unknown errors/codes/stages become `unknown`; no arbitrary Error text, URL, config or
+credential is serialized. A logging write error cannot replace exit1; successful
+completion emits nothing. Flag-parser exit2, signal handling, startup order, runtime
+cleanup and retry behavior remain unchanged. No dependency or client version changes.
+
+Example (illustrative, not a reconstruction of NL2's original cause):
+`{"event":"bootstrap_broker_stopped","utc":"2026-12-11T08:14:00Z","stage":"runtime","code":"seed_not_ready"}`.
+
+Validation uses the existing Go1.26.1 image and LinuxData caches with2CPU/3GiB bounds.
+`go test -count=1 -timeout=90s -v ./cmd/bootstrap-broker`: **PASS**,8 top-level tests,
+including wrapped known codes, unknown/unprintable errors, secret/stage redaction,
+current UTC, writer failure, silent success, actual run-stage attribution and real
+subprocess exit1/exit2. Direct dependencies `roombroker`, `bootstrap`, `sessiondiag`
+and `sessiontrace` pass their package tests; `gatewayruntime` compiles with no test files.
+The six-package attempts initially exposed two test-authoring defects (missing brace,
+then an overbroad secret substring matching the allowed `seed_configuration` code).
+Both are corrected; the final changed-package rerun passes, and unchanged dependency
+results remain valid. Original attempt logs and final package results are retained in
+`/mnt/data/family-connect-work/bootstrap-exit-diagnostic-20261211/`, outside Git.
+Gofmt, whitespace and new documentation links are checked; no extra broad tests or CI wait.
+
+**NOT INSTALLED IN PRODUCTION.** This source-only checkpoint does not identify the lost
+07:31:23 root cause, qualify a new binary or alter the strict verifier. No host access,
+service restart, renewal/replay, counter reset, migration or release/deployment occurs.
+There is no production rollback to perform. Deployment/qualification remains a separate
+task, not automatic NEXT. Reused caches remain; only compact logs are retained for this
+iteration, with no new VM, SDK clone or release artifact. Migration stays PAUSED.
+
 ## NL2 bounded read-only diagnosis (11December07:58UTC)
 
 Scope: diagnose BOOTSTRAP_NOT_STABLY_ACTIVE only, within the owner's15-minute limit

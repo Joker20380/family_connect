@@ -1,5 +1,12 @@
 # Production state — current verified facts
 
+**11December source-only update:** safe bootstrap exit diagnostics are implemented and
+targeted tests pass, **NOT installed in production**. No new live readback, runtime/client
+version change, service action or renewal accompanies this change. The07:58 observations
+below remain time-scoped evidence, not a fresh production health claim. Migration and
+verifier changes remain outside this iteration; the original NL2 cause stays unknown.
+[Implementation and checks](releases/2026-12-10-mesh-migration.md#bootstrap-exit-diagnostic-11december-source-only).
+
 **11December07:58UTC diagnostic update — migration remains PAUSED.** Fresh NL2 reads
 07:53:54–07:56:45 and existing RU observer07:57:10 supersede only the diagnostic facts
 below; other hosts' full state has not been re-audited. One NL2 startup exited1 at07:31:23;
@@ -12,7 +19,8 @@ Installed controller records the count but does not reject it; successful07:45 t
 check and current COMMITTED/no-owner state show no confirmed next-renewal blocker,
 not guaranteed readiness. Fresh NL2 leaf/CRL expiry11December11:30:44UTC;90-minute due
 boundary10:00:44UTC. No immediate production intervention is established as necessary.
-Minimal proposed correction is sanitized startup error/stage logging, not implemented.
+The proposed sanitized startup error/stage logging is now implemented in source only;
+production installation and qualification have not occurred.
 [Exact evidence and limits](releases/2026-12-10-mesh-migration.md#nl2-bounded-read-only-diagnosis-11december0758utc).
 
 ### Retained full-state baseline
@@ -204,8 +212,8 @@ unaccepted; numeric-IP TLS verification is never disabled.
 ## Blockers and one next step
 
 **PAUSED. The bounded NL2 diagnosis is saved; strict material/consumer acceptance remains
-open.** Any follow-up implementation needs a separate task: first preserve the missing
-sanitized startup cause/stage. No replay, restart-counter reset, weakened verifier or
+open.** Safe startup cause/stage logging is source-tested but not installed; any production
+qualification/deployment needs a separate task. No replay, restart-counter reset, weakened verifier or
 automatic continuation to physical qualification/production CLOSE is authorized.
 
 Preserve ai's captured UNKNOWN, al/aj's verified inactive target/runtime intents and the original
