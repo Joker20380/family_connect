@@ -1,5 +1,62 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Owner-requested safe stop (11December07:39UTC)
+
+The owner revoked continuous execution for this session because of the usage budget.
+Stop at the existing safe boundary: no new stage, test attempt, build, observer, deployment,
+CI wait or future renewal wait. No agent-initiated production mutation is in flight.
+The latest isolated ar operation `isolated-physical-closure-60f292eb8ac82667` is terminal
+FAIL before CLOSE with `guests_stopped=true`, production_writes=0. No QEMU remains.
+Its correction is committed and pushed as executable
+`cba045a72cb2ed3d38b2042641c5d2f1ddddc3a9`; remote SHA verified. Seven focused tests pass,
+but no new physical attempt follows the stop instruction. aq's activation UNKNOWN and
+isolated1832 UNKNOWN remain original and unreplayed.
+
+Completed source changes saved this run:
+- `2b9426fc33feb7a0c91e7c54f682dfd026636114`: native source chat registration/publication
+  preserves identity and increasing sequence across capture;6 focused checks pass.
+- `4b7fd91384a52fc56ec863d8d88b95b825ee7af3`: bounded candidate failure locations and exact
+  invocation diagnostic readback;21 checks pass. Native CI clean-stop status78 remains
+  unresolved; one local native test PASS10.25s is not evidence that CI is flaky or fixed.
+- `cba045a72cb2ed3d38b2042641c5d2f1ddddc3a9`: source publication uses the existing pinned
+  authority interpreter rather than the dependency-free supervisor;7 checks pass.
+All ordinary pushes were remote-verified. No public client release or production install.
+
+Bounded safe-stop readback07:36:08–07:36:40UTC finds RU still authoritative. Natural
+`scheduled-1796974201-fcc97410d3f25e71` ran under the actual RU timer07:30:00–07:32:01UTC,
+is COMMITTED, all three CLEANED archive manifests verify, and no owners remain before/after.
+Matching CRL/floor27554; NL leaf/CRL expiry11December11:30:44UTC. Diagnostic inspection
+does not replace strict acceptance: current verifier refuses NL2 BOOTSTRAP_NOT_STABLY_ACTIVE.
+NL2 bootstrap is running since07:31:53 with NRestarts=1; do not reset this evidence or
+replay renewal. Both NL MESH/AWG/TCP/paid-watch/load are running; RU API/load and the
+actual restricted-directory-sync/credential timers remain active. No service is restarted.
+The one extra local helper lookup used the wrong bundle directory after successfully
+saving the observation; that diagnostic lookup's FileNotFoundError caused no remote action.
+
+Existing observer receipts NL2 07:33:41 / NL1 07:34:59 pass Family authentication,
+4HTTPS,3DNS, expected egress and identity preservation. Keep07:30/07:31 challenge failures;
+post-renewal success is not continuous-traffic acceptance. Leave the existing OWNER
+forwarding/login launcher and production services/timers untouched. Existing bounded
+observer PID1326795 ends07:50UTC; PID1059628 ends08:05UTC. Do not wait for either here.
+No new observer is required. Review saved results before11:30:44UTC if strict acceptance
+remains unresolved. OWNER contingency remains13December12:00UTC; route expiry14December12:02:48UTC.
+
+ONE NEXT on resumption: reconcile the NL2 strict stability refusal against the same
+retained operation. Completion means independent strict current material/consumer proof
+plus real traffic, without replay, reset of evidence or weakened checks. Then the previously
+blocked fresh physical composition and final CI can be considered; they are not started now.
+
+Private saved state (not Git):
+- `/mnt/data/family-connect-work/mesh-migration-20261210/pause-0737-observation.private.json`
+  and `pause-073607-{RU,NL1,NL2}.private.json`; strict failure in
+  `renewal-0733-independent-error.private.json`; existing0710 observer logs/results.
+- `/mnt/data/family-connect-work/physical-successor-20261210/closure-kernel-ar/` retains
+  original disks/diagnostics; aq full-disk CAS and templates are SHA-verified, not discarded.
+  Native CI artifact and source capsules remain private. LinuxData has about7.9GiB free.
+
+No production authority transfer, OWNER-independent renewal or week-long autonomy is
+accepted. Laptop/OWNER remains required. This is a safe paused source checkpoint, not a release.
+
 ## Source publication process boundary (11December07:32UTC)
 
 Correct ar's pre-CLOSE failure by dispatching the native source chat snapshot through

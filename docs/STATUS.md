@@ -1,5 +1,23 @@
 # Текущее состояние / Current state
 
+11December07:39UTC — **SESSION PAUSED at the owner's request.** This supersedes the
+historical NEXTs below: no new stages, full runs, builds, recovery attempts or CI waiting.
+Executable `cba045a72cb2ed3d38b2042641c5d2f1ddddc3a9` is committed/pushed/remote verified;
+its7 focused checks pass, but the corrected physical composition is NOT_RUN. ar stopped
+before CLOSE, all guests are stopped; aq/isolated1832 UNKNOWN and private evidence remain.
+No production mutation is pending from this session. RU remains the writer/signer and
+OWNER remains required.07:36 readback finds both NL MESH/AWG/TCP/paid-watch/load running;
+post-renewal NL2 07:33:41 and NL1 07:34:59 pass Family auth/4HTTPS/3DNS/expected egress.
+Natural `scheduled-1796974201-fcc97410d3f25e71` is COMMITTED, all three CLEANED archives
+verify and no operation owners remain. New leaf/CRL expiry is11December11:30:44UTC,
+CRL/floor27554. Full strict acceptance remains refused on NL2 BOOTSTRAP_NOT_STABLY_ACTIVE
+(live bootstrap NRestarts=1); diagnostic observation is not a substitute for that gate.
+Existing bounded observers remain, with no duplicates: traffic ends07:50, credentials08:05UTC.
+On resumption, ONE NEXT: reconcile that NL2 refusal with the retained current operation;
+require strict current-material/consumer proof and traffic, without replay or counter reset.
+See [saved stop boundary](releases/2026-12-10-mesh-migration.md#owner-requested-safe-stop-11december0739utc)
+and [current production facts](PRODUCTION_STATE.md). Laptop shutdown is not accepted.
+
 11December07:32UTC — ar's pre-CLOSE interpreter defect is corrected: the supervisor
 dispatches chat publication to the existing pinned authority venv, with isolated Python
 arguments and accepted API source imports.7 focused tests pass0.70s, including real

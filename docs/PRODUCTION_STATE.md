@@ -1,12 +1,18 @@
 # Production state — current verified facts
 
-Observed **11December2026 06:45:26UTC** (exact NL service/resource readback),
-**04:48:21UTC** (strict credentials), **04:50:12UTC** (typed timer provenance).
+Observed **11December2026 07:36:08UTC** (exact service/transaction readback),
+**07:36:40UTC** (coherent terminal archive/material observation).
+**Session paused at the owner's request; historical engineering NEXTs are not active.**
+Last fully accepted strict credential proof remains04:48:21UTC; the new operation below
+has a consumer-stability refusal, despite terminal archives and passing traffic.
 This is not a production authority-transfer acceptance.
 
 ## Source, installation and clients
 
 - Working branch: `feature/device-technical-metadata-20261115`.
+- Saved executable: `cba045a72cb2ed3d38b2042641c5d2f1ddddc3a9`, ordinary push and remote
+  SHA verified. Source only, not a production deployment; fresh physical qualification
+  and final CI are outstanding. No production mutation or isolated guest remains running.
 - Latest physical run: ar / `isolated-physical-closure-60f292eb8ac82667` at
   `2b9426fc33feb7a0c91e7c54f682dfd026636114`, remote verified. Stops before CLOSE because
   the fixture supervisor imports RNS outside the installed authority runtime. No production
@@ -92,6 +98,29 @@ manual renewal, working-service restart or production CLOSE was performed in thi
 
 ## Latest genuine scheduled renewal
 
+- Operation **scheduled-1796974201-fcc97410d3f25e71**, actual RU timer service
+  **07:30:00–07:32:01UTC**, invocation `13764605303c47a78babe2e1660a9b5a`.
+ 07:36 readback: COMMITTED; all RU/NL1/NL2 CLEANED archive manifests independently verify,
+  coherent unchanged coordinator and no owners before/after. This is not a NOOP.
+- Matching CRL/floor **27554**, CRL SHA256
+  `b7b4c71fc071397fe6eeb4f66fb75e7d944a4f207b60ae969982a25608031ffb`.
+  Observed NL leaf/CRL expiry **11December11:30:44UTC**; directories11:31:15/53UTC.
+  Approximate next credential due10:00:44UTC is not a guaranteed timer execution time.
+- **Strict current verification is NOT accepted:** NL2 BOOTSTRAP_NOT_STABLY_ACTIVE;
+  its running bootstrap has NRestarts=1, start07:31:53UTC. Do not clear the counter or
+  restart/reissue merely to pass. Diagnostic material read verifies leaf/CRL signatures
+  against the profile issuer, not full trust-anchor/directory acceptance.
+- RU API/load remain running; actual `family-connect-restricted-directory-sync.timer`
+  and credential-renewal timer are enabled/active, last directory sync07:36:15 succeeds.
+  The similarly named `family-connect-directory-sync.timer` is not the installed timer.
+- Existing credential observer PID1059628 remains bounded to08:05UTC and traffic observer
+  PID1326795 to07:50UTC; both checked07:35:24. No duplicate or replacement is started.
+  Evidence: `mesh-migration-20261210/pause-0737-observation.private.json`,
+  `pause-073607-{RU,NL1,NL2}.private.json`, and existing observer logs. The pause does
+  not stop production timers, the login launcher or OWNER forwarding.
+
+### Previous fully accepted renewal (historical baseline)
+
 - Operation **scheduled-1796964293-e9dc30252310e154**, timer04:44:52–04:46:13UTC.
 - Strict04:48:21UTC: **COMMITTED / CLEANED on RU, NL1, NL2 / no operation owners**.
 - Typed D-Bus trigger matches completed service invocation
@@ -104,11 +133,17 @@ manual renewal, working-service restart or production CLOSE was performed in thi
   and independently verified settled state. No business operation was repeated.
 - The04:20 observer is finished. One exclusive read-only observer is running
   **07:10–08:05UTC**,120-second cadence, PID1059628 checked07:10UTC;
-  `mesh-migration-20261210/renewal-watch-0710.log`. Its deadline leaves40minutes headroom.
+  `mesh-migration-20261210/renewal-watch-0710.log`. That original headroom is historical.
   Stop/rebind it if authority changes before that window. This observer is not autonomy.
 
 ## Traffic and renewal interruption
 
+- Current exact07:36:07UTC readback: both NL MESH/AWG/TCP/paid-watch/load running/success.
+  NL2 bootstrap restarted once during the latest cycle; its cause/stability gate is open.
+  Existing observer receipts **NL2 07:33:41UTC / NL1 07:34:59UTC** confirm Family auth,
+ 4HTTPS,3DNS, expected egress and unchanged identity, using authenticated HTTPS readiness
+  native import. The07:30 NL2 and07:31 NL1 challenge_HTTP_FAILED samples remain retained.
+  This is post-renewal recovery, not proof of continuous service during renewal.
 - Exact06:45:26UTC service readback: MESH, AWG, TCP, paid-watch and server-load all
   active/running/success on both NL. Restart counters unchanged (NL2load11 historical;
   all others0). Free space35,003,310,080 /37,364,490,240bytes, inodes3,038,020 /3,061,648.
@@ -151,8 +186,9 @@ unaccepted; numeric-IP TLS verification is never disabled.
 
 ## Blockers and one next step
 
-**NEXT: fresh complete physical admission/API/natural renewal using the corrected installed
-authority interpreter for canonical source chat publication.** No production CLOSE yet.
+**PAUSED. ONE NEXT on resumption: reconcile NL2 BOOTSTRAP_NOT_STABLY_ACTIVE against
+the retained current renewal; require independent strict material/consumer verification
+and real traffic without operation replay or clearing restart evidence.** No production CLOSE.
 
 Preserve ai's captured UNKNOWN, al/aj's verified inactive target/runtime intents and the original
 isolated1832 UNKNOWN. Do not replay activation/admission or rewrite historical receipts.
@@ -163,8 +199,11 @@ renewal without OWNER. After the first successor write, RU remains permanently f
 recovery proceeds forward from NL1. Accelerated tests are **not seven production days**.
 
 **Autonomy is NOT achieved. The laptop cannot yet be switched off for a week.**
-Nearest credential event: due07:15:33UTC, expiry08:45:33UTC11December. LinuxData was above
-12GiB before aj; recheck before further large work. Stopped fixture disks are retained by
+Nearest observed credential expiry: **11December11:30:44UTC**; if the strict gate remains
+unresolved, review the existing observer result before this deadline, not at expiry.
+This is conditional operational attention, not a newly invented continuity grant.
+The confirmed OWNER contingency decision remains13December12:00UTC, route expiry14December12:02:48UTC.
+LinuxData has about7.9GiB free at pause; no further large work is started. Stopped fixture disks are retained by
 full-disk SHA-verified deduplication, not deletion of uncertain/private state. Seven scoped
 superseded pre-input Docker exports release1,402,142,390bytes; complete templates, all
 three full-disk CAS images, source hashes and the pinned base image remain. aj/ak duplicate

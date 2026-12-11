@@ -21,6 +21,19 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December07:39UTC — **PAUSED by owner; do not execute the historical NEXTs below.**
+Stop at the completed ar pre-CLOSE failure; guests are stopped, no retry is authorized in
+this session. Correction `cba045a7` and earlier completed changes are pushed, not deployed.
+No pending agent production mutation; preserve RU authority, OWNER, services and timers.
+Current natural renewal is COMMITTED/all3 CLEANED/no owners, but full strict verification
+refuses NL2 BOOTSTRAP_NOT_STABLY_ACTIVE; current traffic on both NL passes. Leave only
+the existing finite observers (traffic07:50, credentials08:05UTC); do not wait for them or CI.
+ONE NEXT after resumption: reconcile the NL2 strict refusal for the existing operation,
+accept only independent current-material/consumer verification plus traffic, no replay or
+reset of restart evidence. Fresh physical composition/native CI remain later blocked gates.
+Leaf/CRL expires11December11:30:44UTC; review the finite observer result before that expiry
+if the gate remains unresolved. OWNER contingency is13December12:00UTC, route expiry14December12:02:48UTC.
+
 11December07:32UTC — NEXT: fresh complete physical operation with canonical chat publication
 executed by the installed authority interpreter.7 focused regressions pass; ar is retained
 as pre-CLOSE failure, aq remains activation UNKNOWN. Do not equate these input fixes with
