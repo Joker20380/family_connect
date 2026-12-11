@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+11December05:29UTC — physical al at036fa244 completes36-step preflight in29.50seconds
+with70.72seconds pending-input headroom, real closure/capture/delivery and inactive apply.
+Readiness then refuses INPUT_BINDING: the distributed interpreter is a correctly pinned
+7,477,160-byte Python binary, incorrectly checked as a2MiB JSON/document input. An actual
+isolated copy of that interpreter reproduces the old refusal and passes the existing64MiB
+operational executable contract. Use that exact SHA/owner/mode/stability check; document
+limits are unchanged.119target/operation tests pass17.86seconds,2native checks remain.
+No replay of al/aj. Fresh05:21:48/49 NL readbacks show all five services active/running,
+unchanged restart counters and~35.1/~37.4GB available. No new traffic acceptance is implied.
+NEXT: fresh complete physical composition with this executable-pin correction. Production
+authority stays RU/OWNER; the existing07:10 observer stays armed.
+
 11December05:19UTC — physical source-graph preflight now checks independent hosts with
 at most3workers, serializing every check for a given physical host. Local namespace/import
 checks finish before workers start; every typed RPC/freshness/budget check remains required,

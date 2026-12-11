@@ -1,17 +1,18 @@
 # Production state — current verified facts
 
-Observed **11December2026 04:48:21UTC** (strict material verification), **04:50:12UTC**
-(typed timer provenance). This is not a production authority-transfer acceptance.
+Observed **11December2026 05:21:48/49UTC** (exact NL service/resource readback),
+**04:48:21UTC** (strict credentials), **04:50:12UTC** (typed timer provenance).
+This is not a production authority-transfer acceptance.
 
 ## Source, installation and clients
 
 - Working branch: `feature/device-technical-metadata-20261115`.
-- Last executed physical candidate: `6229fd54f7bbd208f6f04172593625f0849f8af6`, pushed and
-  remote-verified. Its aj operation reaches verified inactive apply, then runtime readiness
-  refuses before activation. Subsequent bounded refusal diagnostics are source-only.
-  Fresh physical ak at `ada2a377e773a6aad1d52c9e45945665ac781db1` refuses before CLOSE
-  when its pending chat input lacks45seconds headroom; original state is retained.
-  The committed-cycle/RPC archival fix is subsequently source-only, not deployed.
+- Last executed physical candidate: `036fa2442f9f2a41fabd5713afe3b41d93d46712`, pushed and
+  remote-verified. Its al operation reaches verified inactive apply after29.50seconds
+  complete preflight and70.72seconds pending-input headroom. Readiness refuses before
+  activation because a7,477,160-byte interpreter is checked against the2MiB document limit.
+  The reproduced executable-pin correction is source-only;119tests pass/2native skips.
+  Earlier ak's pre-CLOSE refusal and aj's inactive intent remain retained, never replayed.
 - Installed renewal source on RU/NL1/NL2 remains
   `e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc`.
   Complete installed application-version inventory remains a production gate.
@@ -24,8 +25,9 @@ Observed **11December2026 04:48:21UTC** (strict material verification), **04:50:
   No re-signing, public catalog update, application removal or identity reset.
 - Final executable CI is pending. b0bcfc85 native support fails on a reproduced Linux
   exit-observation race, fixed in72c6262d without weakening clean-exit attestation.
-  Its native workflow48714245728 now succeeds; that does not accept later executable code.
-  Latest local refusal-diagnostic selection:116PASS/2installed-native checks skipped.
+  Its native workflow48714245728 succeeds.6229fd54 native48715666893, phase048715666749
+  and Android48715666812 also succeed; Linux was cancelled, not passed. These older SHAs
+  do not accept the latest executable candidate.
 
 ## Actual roles and continuity
 
@@ -62,6 +64,10 @@ manual renewal, working-service restart or production CLOSE was performed in thi
 
 ## Traffic and renewal interruption
 
+- Exact05:21:48/49UTC service readback: MESH, AWG, TCP, paid-watch and server-load all
+  active/running/success on both NL. Restart counters unchanged (NL2load11 historical;
+  all others0). Free space35,062,919,168 /37,385,842,688bytes, inodes3,038,020 /3,061,648.
+  This is service-state evidence, not a new successful client connection.
 - The04:25 bounded observer terminates after24sequential samples:16PASS/8FAIL. No duplicate
   traffic observer is running. All failed samples remain retained alongside subsequent PASS.
 - Post-renewal complete matrices: NL2 **04:47:31UTC**, NL1 **04:48:40UTC**;
@@ -94,10 +100,10 @@ unaccepted; numeric-IP TLS verification is never disabled.
 
 ## Blockers and one next step
 
-**NEXT: run a fresh composition with the tested host-bounded read-only preflight, then
-diagnose inactive readiness and complete admission/API/natural renewal.** No production CLOSE yet.
+**NEXT: fresh full physical composition with the corrected executable-pin check, including
+admission/API/natural renewal.** No production CLOSE yet.
 
-Preserve ai's captured UNKNOWN, aj's verified inactive target/runtime intent and the original
+Preserve ai's captured UNKNOWN, al/aj's verified inactive target/runtime intents and the original
 isolated1832 UNKNOWN. Do not replay activation/admission or rewrite historical receipts.
 Still required: full physical composition, automatic normal-runtime reboot recovery, bounded
 history for every recurring record stream, native long-running soak, final CI, normal NL1
@@ -108,7 +114,10 @@ recovery proceeds forward from NL1. Accelerated tests are **not seven production
 **Autonomy is NOT achieved. The laptop cannot yet be switched off for a week.**
 Nearest credential event: due07:15:33UTC, expiry08:45:33UTC11December. LinuxData was above
 12GiB before aj; recheck before further large work. Stopped fixture disks are retained by
-full-disk SHA-verified deduplication, not deletion of uncertain/private state.
+full-disk SHA-verified deduplication, not deletion of uncertain/private state. Seven scoped
+superseded pre-input Docker exports release1,402,142,390bytes; complete templates, all
+three full-disk CAS images, source hashes and the pinned base image remain. aj/ak duplicate
+native inputs release205,422,748bytes only after template-content verification.
 
 Details: [migration evidence](releases/2026-12-10-mesh-migration.md),
 [operator procedure](operators/mesh-control-nl-migration.md),

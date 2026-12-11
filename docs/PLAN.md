@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+11December05:29UTC — NEXT: fresh full physical composition after the actual interpreter
+pin fix; al proves29.50-second complete preflight and70.72-second headroom, then reaches
+verified inactive apply. Its readiness incorrectly uses a2MiB document reader on a7.48MB
+executable. Exact operational-file verification resolves the reproduced input boundary;
+119tests pass,2native checks remain. Preserve al/aj and do not replay admission. Normal
+boot recovery, all recurring history streams and OWNER-independent production remain gates.
+
 11December05:19UTC — NEXT: qualify the complete fresh composition with host-bounded
 parallel read-only preflight (70regressions pass), unchanged120second chat TTL and45second
 headroom. One worker per physical host, max3; no concurrent local namespace mutation.

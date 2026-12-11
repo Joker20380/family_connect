@@ -816,8 +816,10 @@ def receiver_command(config, budget, *, activation=None):
     receiver = json.loads(pinned(binding['plan']))
     python = config['python']
     if receiver.get('schema') == 'fc-mesh-successor-distributed-v2':
-        pinned(receiver['python'])
-        python = receiver['python']['path']
+        executable = receiver['python']
+        require(set(executable) == {'path', 'sha256'}, 'TARGET_PIN_SCHEMA')
+        python = str(interpreter(executable['path']))
+        require(operational_digest(python) == executable['sha256'], 'TARGET_OPERATIONAL_PIN_CHANGED')
     arguments = [python, '-B', binding['script']['path'], '--plan', binding['plan']['path'],
                  '--plan-sha256', binding['plan']['sha256'], 'activate' if activation else 'observe']
     if activation:

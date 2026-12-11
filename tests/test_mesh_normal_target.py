@@ -1149,6 +1149,31 @@ def test_operational_digest_rejects_in_read_content_change(prepared, monkeypatch
         target.operational_digest(source)
 
 
+@pytest.mark.parametrize('change', [None, 'bytes', 'permissions'])
+def test_distributed_receiver_checks_large_executable_with_operational_contract(prepared, change):
+    executable = prepared.base / 'distributed-python'
+    executable.write_bytes(b'\x7fELF' + b'\x00' * (2 * 1024 * 1024))
+    executable.chmod(0o700)
+    binding = dict(path=str(executable), sha256=target.digest(executable.read_bytes()))
+    with pytest.raises(ValueError, match='INPUT_BINDING'):
+        target.pinned(binding)
+    prepared.config['successor_receiver']['plan'] = store(prepared.base / 'distributed-receiver.json',
+        dict(schema='fc-mesh-successor-distributed-v2', python=binding))
+    if change == 'bytes':
+        with executable.open('ab') as stream:
+            stream.write(b'changed')
+    elif change == 'permissions':
+        executable.chmod(0o777)
+    if change is not None:
+        with pytest.raises(ValueError, match='OPERATIONAL_PIN_CHANGED|INTERPRETER_OWNER'):
+            target.receiver_command(prepared.config, target.Budget(time.time() + 10))
+        assert not prepared.commands
+    else:
+        observed = target.receiver_command(prepared.config, target.Budget(time.time() + 10))
+        assert observed['result'] == 'INACTIVE'
+        assert prepared.commands[0][0] == str(executable)
+
+
 def test_operational_manifest_rejects_changed_or_unpinned_python(prepared):
     source = prepared.base / 'dependency.py'
     source.write_bytes(b'accepted')

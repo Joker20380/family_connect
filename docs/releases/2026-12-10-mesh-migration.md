@@ -1,5 +1,37 @@
 # RU → NL1 migration continuation — 10 December 2026
 
+## Actual distributed interpreter boundary (11December05:29UTC)
+
+Fresh al / `isolated-physical-closure-66d2695f0bb3f2d4`, source036fa244, completes the
+entire36-step preflight in29.50seconds with70.72seconds remaining pending-input validity.
+Actual closure, capture, independent delivery/verification and inactive apply complete.
+Readiness reports OPERATION_COMPONENT_REFUSED:INPUT_BINDING before activation. Retain its
+original intent and outcome; do not retry admission or reinterpret previous aj receipts.
+
+Read-only extraction from the stopped al disk proves that its pinned `/usr/bin/python3.14`
+is7,477,160bytes, SHA25652e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41.
+`receiver_command` wrongly calls the2MiB document reader for this distributed-v2 executable.
+The exact interpreter in an isolated pinned base image reproduces INPUT_BINDING and passes
+the existing operational-file reader. Use that streaming64MiB-bounded SHA256/stat-stability
+check plus executable ownership/mode checks. Do not widen document limits or skip hashes.
+119target/operation tests pass17.86seconds;2installed-native tests remain for qualification.
+Regression cases retain refusal for altered executable bytes and unsafe permissions.
+Evidence: normal-input-checks/actual-receiver-executable-0528.log,
+normal-input-checks/receiver-executable-0528.log and closure-kernel-al, all private/local.
+
+Fresh exact production readbacks05:21:48/49UTC show five running services on both NL;
+restart counts are unchanged, NL2load11historical. Free bytes35,062,919,168 /37,385,842,688;
+free inodes3,038,020 /3,061,648. This does not replace traffic measurement. Existing renewal
+and traffic findings remain unchanged; there was no production restart or deployment.
+The existing07:10–08:05 observer remains armed. Older6229fd54 native,phase0,Android CI pass;
+its Linux run is cancelled, not accepted. Latest candidate still needs applicable CI.
+
+Bounded storage retention verifies all original ak disk bytes and template metadata, then
+retires duplicate aj/ak native inputs205,422,748bytes. Seven exact superseded pre-input
+Docker exports release1,402,142,390bytes while preserving complete templates, three full
+disk CAS images per operation, checksums and the pinned base image. No uncertain state or
+private evidence is discarded. Local receipts:retire-native-0517.log,retire-base-0518.log.
+
 ## Bounded independent preflight (11December05:19UTC)
 
 Keep the complete source graph, every role/action-specific RPC check, original plan budget,
