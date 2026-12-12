@@ -37,6 +37,9 @@ qualify paths still target new.json and must not be used as a combined old/new e
 operation launched; no physical launcher exit exists. Offline command/audit exit0 is not overall acceptance.
 Matrix functional acceptance NOT_RUN; overall2B.1 NOT_ACCEPTED; timer/login qualification NOT_RUN.
 Evidence: `/mnt/data/family-connect-work/week-successor-2b1-switch-consumers-20261212/` (private, not Git).
+Source checkpoint bba776d3a2e6d74a0c75cce7675aeff86fb15b4f pushed normally; remote branch SHA verified.
+CI read once through GitHub (local gh unavailable before any CI request): phase0/run49032638977,
+Linux preview/run49032638924 and Android wire/run49032639088 all in_progress. No waiting/recheck.
 Rollback: ordinary source revert only, no deployed service to roll back. Stop after this checkpoint.
 
 ## OWNER-WEEK-SUCCESSOR-2B.1-HTTP-DRAIN-REBIND-R1

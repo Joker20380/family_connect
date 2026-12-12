@@ -28,6 +28,7 @@ subprocess readbacks for conflicting control.friends packages; scoped LOAD permi
 fix of masked LOAD failure; strict16-cell aggregation with per-position negative regressions.
 Real prepared guest tree/shared state, origins and clean initial pending/offline strict drain PASS.
 575 scoped regressions PASS; no physical result is inferred from those tests.
+Source bba776d3 pushed/remote verified; CI read once (three workflows in_progress), no CI PASS claimed.
 Remaining gate: one real unified admission barrier with no mixed-generation dispatch, generation-aware
 renewal inspect/directory/LOAD clients, causally joined receiver records, all8 OLD then graceful admitted
 HTTP drain and all8 NEW in one fresh three-KVM operation. No synthetic pending or mutating bad-binding.

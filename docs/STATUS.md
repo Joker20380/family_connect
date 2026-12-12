@@ -2,6 +2,8 @@
 
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS: PARTIAL source checkpoint; physical NOT_RUN.**
 Base eb9dc078, accepted HTTP implementation10526bbb preserved; production connections/mutations0/0.
+Source bba776d3a2e6d74a0c75cce7675aeff86fb15b4f pushed, remote SHA verified. One CI read:
+phase0/Linux preview/Android wire all in_progress; no waiting or second read, not CI acceptance.
 Combined sandbox-only **offline** preparation now uses independent ROOT/LOAD/HTTP metadata/dependencies,
 one shared fixture creation and distinct old/new carriers, wrappers and binding receipts without rekeying.
 Actual pinned guest Python3.14 reproduces both control.friends import-order conflicts; isolated subprocess
