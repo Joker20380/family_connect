@@ -1,5 +1,60 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-ROOT-R1 — identity gate failure
+
+Started12December15:28:16UTC, VPN dad9, agreed branch; executed HEAD/source
+`901e3d08b590f7169db7d56766b53c963c4d1fc2` matches every member of the saved corrected
+source capsule. No executable changes or fixture regeneration outside the ordinary launcher.
+Private evidence: `/mnt/data/family-connect-work/week-successor-2b1-native-root-r1-20261212/`;
+launcher reuses the saved ROOT dependencies, installed14-module runtime and real receiver.
+Resource admission13,198,180,352bytes (12.292GiB), strictly >12GiB; normal limits retained.
+New operation `preview-sandbox-f4979b5ad2524ccd`; exactly one physical run of three QEMU
+guests,151.898s. The umask correction passed PREPARE_IMAGES; no preparation retry and
+no second physical run. Prior operations, UNKNOWN/no-replay records and source capsules
+were not continued or rewritten.
+
+| Check | NL1 | NL2 | Evidence/verdict |
+| --- | --- | --- | --- |
+| renewal pinned SshNode.call(inspect) | NOT_RUN | NOT_RUN | qualification driver FAIL before call |
+| directory pinned read_gateway | NOT_RUN | NOT_RUN | independent qualification driver FAIL before call |
+| native namespace/wrapper/socket/route proof | NOT_RUN | NOT_RUN | no client report after identity guard |
+| native binding/source/destination negatives | NOT_RUN | NOT_RUN | positive driver failed first |
+| independent participant readback | PASS | PASS | before/after identical for both consumers |
+| accepted transport and predecessor routes | PASS | PASS | both generations and final old-generation check |
+
+First concrete failure is retained in `rehearsal/RU-diagnostics.json` journal:
+renewal unit PID617 at15:29:20UTC raised ROOT_CLIENT_IDENTITY; directory unit PID665
+at15:29:50UTC raised the same guard. The unchanged predicate requires uid=gid=0 and
+`os.getgroups()==[0]`, but it executes before identity/namespace reporting. The actual
+numeric mismatch is therefore **not captured**, not proven to be an empty group list
+or any other particular value. No guard, TTL, deadline, verifier or service setting was
+changed to obtain PASS. Both units were attempted; no pinned native request reached a
+receiver (independent gateway record counts0/0). Native client596120f5/directory53f5e256
+and compatible receiver0120dad0 remain prepared pins, not proof that their calls ran.
+Generic native evaluation FAIL and complete first driver tracebacks are both retained;
+`first-native-failure.private.json` identifies the earlier journal evidence without
+rewriting raw results. ROOT FAIL / not accepted, never native PASS.
+
+Transport positives, independent gateway records, packet evidence and standard negatives
+(old forwarding, swapped gateway, wrong port, missing listener, wrong key on both NL)
+PASS. Negative routes intentionally stop successor only after both native attempts.
+Original test bindings restored; participant readbacks exactly match prestate. Both
+predecessor routes remain available. RU/NL1/NL2 each returned flush ACK:3/3 PASS.
+Cleanup PASS: guests/container/sockets/test agent stopped, generated authority/disks
+removed; no active task-owned processes/sockets/containers found. ACPI fallback, where
+reported by the harness, is separate from acknowledged flush. No UNKNOWN was promoted.
+
+All42 pins and prepared source/helper bytes unchanged; saved prior ROOT/R4/native-load
+SHA256SUMS pass. Executed capsule and logs retained. No executable change means the
+previous306 OWNER tests remain the applicable result; no redundant full-suite rerun.
+Documentation diff/whitespace/privacy checks performed. Production connections/mutations
+**0/0**; OWNER, existing SSH-agent, Even-worktree and production untouched.
+First remaining blocker: obtain the actual qualification-service identity and reconcile
+it with the saved installed contract without weakening gates; a new physical run needs
+separate authorization. No HTTP, switch/login/apply/issuance/2B.2; scheduled renewal is
+not verified. HTTP NOT_RUN; overall2B.1 NOT_ACCEPTED. Documentation checkpoint only,
+ordinary source revert suffices for rollback; no production installation/rollback.
+
 ## OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-ROOT — pre-VM checkpoint
 
 Session started12December14:53UTC on VPN dad9, branch

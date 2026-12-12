@@ -1,5 +1,21 @@
 # Текущее состояние / Current state
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-ROOT-R1: ROOT FAIL; NOT_ACCEPTED.**
+VPN dad9, executed source901e3d08 unchanged; session15:28UTC. Exactly one physical
+three-VM run, operation `preview-sandbox-f4979b5ad2524ccd`,151.898s. Both qualification
+units started, but their driver rejected ROOT_CLIENT_IDENTITY before SshNode.call or
+read_gateway: renewal PID617 at15:29:20UTC, directory PID665 at15:29:50UTC. All four
+native consumer×NL requests NOT_RUN; no native namespace/route acceptance or receiver
+records. The actual rejected numeric identity was not captured; do not infer its values
+or loosen the guard. Both independent participant readbacks unchanged, bindings restored.
+R4 transport, transport negatives, both predecessor routes, flush3/3 and cleanup PASS.
+42 pins/prior ROOT/R4/load evidence unchanged; no active test VM/container/socket/agent.
+Source/verifier unchanged, so previous306 tests retained, not rerun. Production0/0.
+First blocker: resolve the qualification-process identity against saved service settings
+with evidence before a separately authorized fresh rehearsal. No second physical run.
+HTTP NOT_RUN; scheduled renewal unverified; overall2B.1 NOT_ACCEPTED. Stop.
+See [R1 verdict](releases/2026-12-12-owner-week-successor.md#owner-week-successor-2b1-native-root-r1--identity-gate-failure).
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-ROOT: pre-VM failure; NOT_ACCEPTED.**
 VPN dad9, start51f4d3ad, session14:53UTC. The sole admitted operation
 `preview-sandbox-2081070a05a843d1` failed in PREPARE_IMAGES after1.331s:

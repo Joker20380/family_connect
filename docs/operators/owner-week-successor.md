@@ -9,6 +9,17 @@ The legacy week and incident packages remain unchanged.
 
 ### Native root checkpoint (12December)
 
+R1 executed unchanged candidate901e3d08 in one physical three-guest run. Image preparation
+passed, but both qualification drivers rejected `ROOT_CLIENT_IDENTITY` before invoking
+their pinned clients. Actual UID/GID/supplementary groups were not saved before that
+guard; a mismatch cannot be attributed to a particular value from the journal alone.
+Preserve the complete RU journal: the consumer-level generic evaluation failure does
+not replace the earlier driver traceback. Do not equate transport/flush/predecessor PASS
+with native acceptance, or weaken the verifier to accept an assumed group set. Resolve
+the actual service identity using evidence before any separately authorized new run.
+R1 has no native namespace/request/receiver or native negative acceptance; HTTP remains
+NOT_RUN and scheduled renewal is not tested by this read-only qualification task.
+
 `owner_week_service_sandbox.py --consumer root --native-inputs "$PREPARED_PACKAGE"
 --load-identity "$ROOT_IDENTITY" --root-dependencies "$ROOT_DEPENDENCIES"` selects only
 renewal and directory; the identity argument is shared with the existing load launcher.

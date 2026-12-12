@@ -21,6 +21,18 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-ROOT-R1: one physical run exhausted; stop.**
+Prepared candidate901e3d08 passed image preparation and ran three guests once. Both root
+qualification drivers failed ROOT_CLIENT_IDENTITY before native requests; the second
+consumer was attempted independently in the same run. Actual numeric identity/namespace
+was not captured before rejection: do not infer a group value or relax security gates.
+Native renewal/directory on NL1/NL2 NOT_RUN; ROOT not accepted. Participant states and
+bindings unchanged; transport/negatives/predecessor/flush3/3/cleanup PASS;42 pins preserved.
+No executable changes; retained306 tests, no repeat. Production0/0.
+Remaining gate: evidence-backed service identity correction/diagnostics, then separately
+authorized new ROOT qualification; no replay of R1, no automatic next stage. HTTP NOT_RUN,
+scheduled renewal still unverified, overall2B.1 NOT_ACCEPTED; switch/login/apply/2B.2 excluded.
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-ROOT: checkpoint, stop.**
 One fresh operation reached PREPARE_IMAGES only: PROFILE_PARENT_METADATA under umask077;
 zero guests started. First failure and raw UNKNOWN flush retained; no second launch/replay.
