@@ -20,8 +20,30 @@ is only between its successful completion and receiver response. No forced HTTP 
 278 targeted regressions PASS. Pinned loopback confirms admission busy while listening, bounded
 DRAIN_TIMEOUT, external-failure UNKNOWN retention, subsequent200 and graceful exit without clearing
 historical markers. Original pending inventory remains immutable; strict drain refuses UNSETTLED_OPERATION.
-Physical result pending. Preserve all42 pins/prior stages; retained UNKNOWN disks/authority are not
-reported as removed. No production changes, login install, scheduled renewal or authority transfer.
+Selected actual-pinned lifecycle tests also5 PASS (7 deselected), no full historical suite.
+Physical result **PARTIAL / rebind FAIL**, executed70e44937fb7b010effcff55d1ff0e0db0b4de61e,
+operation preview-sandbox-45c5db36b4af4cb5;8/8 capsule files match committed tested source.
+Private evidence: `/mnt/data/family-connect-work/week-successor-2b1-http-drain-rebind-20261212/`.
+Launcher20:12:06–20:13:49UTC, physical98.256s. Strict >12GiB gate admitted13293412352 bytes;
+no archival/deletion needed. Old HTTP separately selects NL2 and NL1: each200, one real registerexit0,
+correct receiver reply, one peer/AWG/TCP/paid allowed record, one matching API identity, no duplicate effect.
+The NL1 post-register/pre-response barrier allows observed stop-sigterm, closed listener, live main617
+and admitted children663/664. Connection refused after close; bounded Gate.drain DRAIN_TIMEOUT.
+Barrier release yields one200, native state unchanged, normal service exit0 and empty cgroup.
+Capture-busy503 was checked while listener remained open. One synthetic historical UNKNOWN survives
+unchanged through successful requests and shutdown; strict Gate.drain remains UNSETTLED_OPERATION.
+First failure: REBIND / HTTP_STALE_PROCESS. Read-only retained-disk extraction shows new PID713,
+different wrapper hash, same mount namespace number4026532228. The inequality guard refuses this;
+the number alone cannot prove stale process/namespace lifetime. New InvocationID/full actual route proof
+is not retained before this guard. New HTTP and bad/spent-proof/bad-binding native negatives NOT_RUN.
+No repair/replay/second physical run. Post-failure test unit stops normally; no HTTP process force-kill.
+Both predecessor routes, transport negatives and42-pin preservation PASS. Flush3/3 ACK;
+VM processes subsequently stopped by normal launcher cleanup (forced_shutdown lists all3 guests),
+container/sockets absent, runtime cleanup PASS. RU/NL1/NL2 disks and test authority retained intentionally:
+authority_removed=false, disks_removed=false, unknown_images_retained=true; not full removal PASS.
+Launcher exit1 is retained with actual lifecycle refusal, not rewritten as acceptance.
+Production14 read-only connections/0 mutations; sandbox0/0. Existing R4/LOAD/ROOT R2/HTTP R2 and all
+historical UNKNOWN remain unchanged. Overall2B.1 NOT_ACCEPTED; no production readiness or next stage.
 
 ## OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP-R2 — paid bootstrap and causal observations
 

@@ -21,7 +21,7 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-12December — **OWNER-WEEK-SUCCESSOR-2B.1-HTTP-DRAIN-REBIND: selected; source checkpoint.**
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-HTTP-DRAIN-REBIND: PARTIAL; iteration complete, stop.**
 Dependencies: accepted R4/LOAD/ROOT R2/HTTP R2,42 unchanged pins. New strict production
 proof confirms actual CRL27567/leaf expiry23:16:49UTC; no mutation or manual issuance.
 Require old HTTP200 with admitted child completing across graceful systemd stop, empty
@@ -29,7 +29,16 @@ cgroup before rebind, new PID/InvocationID/namespace/socket/wrapper/chain and sa
 HTTP200 on both gateways in both generations, no duplicate peer/AWG/TCP/paid state.
 Gate.drain is separate: historical pending must retain UNSETTLED_OPERATION. Keep causal
 readbacks, original UNKNOWN and separate runtime cleanup versus retained evidence authority.
-One physical run only; no next task, production apply, login install or authority transfer.
+Executed70e44937 / preview-sandbox-45c5db36b4af4cb5: old NL1/NL2 HTTP200/registerexit0,
+independent native state and admitted in-flight completion PASS; capture/historical UNKNOWN gates PASS.
+REBIND refuses HTTP_STALE_PROCESS: new PID713/wrapper, same mount namespace number4026532228.
+Do not treat a namespace number reused across sequential stopped processes as independent stale-process
+proof. Full new InvocationID/route proof was not retained at rejection; new HTTP/negative cases NOT_RUN.
+Any later authorized correction must distinguish process lifetime from reusable namespace identifiers,
+preserve refusal evidence before guards, and keep actual namespace/mount/socket/route checks; no replay now.
+278+5 focused tests PASS,98.256s one physical run, flush3/3, runtime cleanup PASS;
+3 evidence disks/authority retained with one historical pending, authority_removed=false.
+One physical run exhausted; no next task, production apply, login install or authority transfer.
 
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP-R2: completed HTTP PASS; stop.**
 Dependencies: accepted R4/load/ROOT and R1 identity/namespace/TUN, original HTTP fixtures/pins/policy.

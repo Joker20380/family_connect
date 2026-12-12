@@ -1,6 +1,6 @@
 # Текущее состояние / Current state
 
-12December — **OWNER-WEEK-SUCCESSOR-2B.1-HTTP-DRAIN-REBIND: source checkpoint, physical acceptance pending.**
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-HTTP-DRAIN-REBIND: PARTIAL; rebind FAIL; stop.**
 Started19:58:45UTC,25-minute budget. Clean VPN dad9 fast-forwarded0c78cc13→ce684067;
 ANDROID-YOUTUBE-20261212 preserved, not executed; Even untouched.
 Read-only strict check first refused RENEWAL_WRITER_ACTIVE; one bounded retry confirms
@@ -11,8 +11,21 @@ Pinned HTTP archive remains58c5fde9: lifecycle/gate bytes equal Git, HTTP entry 
 (installed direct SSH dispatch, still timeout15); no HEAD substitution. Two independently
 rendered HTTP bindings share one unit/database/identity; barrier follows actual register,
 before ACK, bounded8s. Historical UNKNOWN and failed external pending remain unsettled.
-278 targeted tests PASS; selected pinned lifecycle checks recorded separately. One new3-VM
-run pending with unchanged gates; no production changes or complete2B.1 acceptance.
+278 targeted tests plus5 selected pinned lifecycle tests PASS. Executed70e44937fb7b010effcff55d1ff0e0db0b4de61e,
+operation preview-sandbox-45c5db36b4af4cb5, one3-VM run98.256s; capsule8/8 verified.
+Old HTTP NL1/NL2 each200/registerexit0, independent peers/AWG/TCP/paid allowed and one API identity PASS.
+Old in-flight NL1 survives listener close and deactivating/stop-sigterm; main617/children663,664 alive;
+bounded drain DRAIN_TIMEOUT, then response200, normal exit0/empty cgroup, no extra effects.
+Capture-busy503 with listener open; one synthetic historical UNKNOWN remains byte-identical;
+strict drain still UNSETTLED_OPERATION. First failure at REBIND: HTTP_STALE_PROCESS.
+New PID713 and changed wrapper observed, but mount namespace identifier equals old4026532228;
+namespace-number inequality rejected it. This alone does not establish a stale process; new
+InvocationID/full route proof not retained at rejection. New HTTP and native negatives NOT_RUN; no replay.
+Both predecessor routes and transport negatives PASS. Flush3/3 ACK, runtime cleanup PASS;
+all3 evidence disks/test authority retained, authority_removed=false, not full removal PASS.
+Evidence: `/mnt/data/family-connect-work/week-successor-2b1-http-drain-rebind-20261212/`.
+Production14 read-only connections/0 mutations; sandbox0/0. All42 pins/prior acceptance/UNKNOWN preserved.
+Overall2B.1 NOT_ACCEPTED; no production readiness or next-stage authorization inferred.
 
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP-R2: HTTP PASS; overall2B.1 NOT_ACCEPTED.**
 Started19:10:54UTC at18402adba32fb8130398aaf42710bfd1e9e3712b, VPN dad9;25 minutes with cleanup.

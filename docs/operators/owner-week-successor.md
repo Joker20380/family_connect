@@ -485,10 +485,22 @@ Verify actual mixed/SIGTERM/SendSIGKILL=no/infinite stop settings before running
 HTTP subprocess deadline is15s; receiver-only post-register/pre-response barrier is bounded8s.
 Observe admitted child and main process alive after listener close, then release before deadline.
 Only successful old response, clean unit exit and empty cgroup permit changing test mounts.
-Fresh PID/InvocationID/namespace and actual wrapper/socket/forwarding proofs are mandatory.
+Fresh process lifetime/InvocationID and actual namespace/wrapper/socket/forwarding proofs are mandatory.
+Mount namespace inode numbers can be reused after the previous namespace is destroyed: numeric
+inequality alone is not a valid cross-generation freshness contract. Preserve actual proofs before
+rejecting a generation, including effective unit properties/InvocationID and process start identity.
 Graceful HTTP stop is not Gate.drain acceptance. A historical UNKNOWN marker may coexist with
 successful HTTP; its exact inventory must survive, and strict Gate.drain must still refuse
 UNSETTLED_OPERATION. Capture-busy is tested with an open listener, connection refusal after close.
 Keep bad-binding negatives after positive switching. Never overwrite per-device attempt evidence,
 replay partial switching or retry uncertain register. Retain guest evidence disks/authority when
 unresolved markers remain; report runtime cleanup separately. This does not switch production.
+
+12December drain/rebind executed70e44937 / preview-sandbox-45c5db36b4af4cb5 is PARTIAL, not accepted:
+old NL1/NL2 actual HTTP200/registerexit0 and independent native/API state PASS; admitted NL1 request
+completes after listener close, normal unit exit and empty cgroup. Capture-busy while listening and
+bounded DRAIN_TIMEOUT are observed separately. One synthetic historical pending remains unchanged;
+strict drain UNSETTLED_OPERATION is expected, not a cleanup defect. New PID713 has a different wrapper
+but the same namespace number as old PID617; current harness refuses HTTP_STALE_PROCESS at REBIND.
+New-generation HTTP/native negatives were not run. Do not retry this operation or infer new-route PASS.
+Flush3/3 and runtime cleanup PASS; current three evidence disks and disposable authority retained.
