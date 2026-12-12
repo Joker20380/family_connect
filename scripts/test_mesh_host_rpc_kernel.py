@@ -118,6 +118,7 @@ class Guest:
                             continue
                         assert 'return' in response, response
                         break
+                return response['return']
 
     def reset(self):
         self.disconnect()

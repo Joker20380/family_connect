@@ -1,5 +1,34 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## OWNER-WEEK-SUCCESSOR-2B.1-R3 — source qualification checkpoint
+
+Selected VPN dad9 branch starts at f00ca221436aa7b8c72fb9ac069b7b2769131c29.
+No installed/public/invitation version changes, deployment or production connection.
+R2 executed capsule comparison confirms later sequential boot, reciprocal backend
+admission and complete control writes were absent from the actual failed run; this
+does not establish a startup race as its cause (INCONCLUSIVE). Earlier closure and
+successor fixtures already wait for each listener guest before starting its client.
+R3 adds nonce/MAC-bound four-direction Ethernet delivery and mandatory four-capture
+validation before any OWNER route effect; QEMU argv, TCP inode/PID pairs and passive
+QMP status/network/PCI snapshots bracket setup and the first failure. Sandbox-only
+request-ID/action correlation uses raw socket reads, preserves partial timeout data
+and discards only known expired responses. A real socketpair reproduces makefile
+poisoning and tests late diagnostics versus a single flush ACK. Flush precedes final
+heavy readback. Parallel old/new forwarding is now explicitly exercised on success.
+
+Capacity: four stopped historical test disks (closure-kernel-ar RU/NL1/NL2 and
+closure-kernel-as RU) compressed privately beside their original paths as `.img.r3.gz`.
+Each archive was fully restored to disk; exact SHA256, size, UID/GID/mode/mtime checked
+before replacing the raw representation. Private manifest retains hashes/metadata
+and restoration inputs. Restore with gzip decompression, then recorded chown/chmod
+and nanosecond timestamps; verify the recorded original SHA256 before use. No QEMU
+was active; historical stopped-state receipts checked. R2 UNKNOWN images and captures
+were untouched. Free space rose10,868,129,792→13,277,339,648bytes before test overhead;
+the strict >12GiB gate remains unchanged. Destination/restore headroom checked per disk.
+Evidence root: `week-successor-2b1-r3-20261212` (private0700). One new rehearsal only;
+this checkpoint does not claim VM qualification, acceptance, native consumers or2B.2.
+Rollback is source-only revert of this isolated harness; no service rollback required.
+
 Selected task: `OWNER-WEEK-SUCCESSOR-1`; VPN branch only, source/preparation scope.
 No application version or public artifact changes. No production deployment,
 renewal/replay, traffic probe, VM, Docker, CI wait or OWNER/timer change.

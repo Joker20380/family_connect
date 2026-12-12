@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-R3: isolated qualification checkpoint.**
+R3 adds a four-direction, nonce/MAC-bound Ethernet gate before STAGE_OLD, requires
+four valid captures, and records reciprocal QEMU sockets/PIDs/argv/QMP before/after
+setup and on first failure. Sandbox-only correlated raw-socket RPC avoids poisoned
+makefile timeout streams; mandatory one-dispatch flush precedes heavy diagnostics.
+R2 exact capsule differs in sequential boot, socket admission and partial writes;
+its precise failure cause remains INCONCLUSIVE. No production RPC or installed
+version changed. One fresh rehearsal is authorized, not yet accepted; no2B.2.
+Four stopped historical test disks were losslessly archived with full restoration,
+SHA256 and metadata verification; R2 images/captures untouched. >12GiB gate unchanged.
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-R2: boundary localized; TRANSPORT FAIL.**
 One fresh90.925s three-KVM run, systemd/agent/MAC/address/source/reverse-route checks PASS.
 First VERIFY_OLD NL1 failed at+25.541s, unchanged3s banner timeout. Proxy sent42bytes,

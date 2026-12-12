@@ -316,7 +316,7 @@ def test_initial_eof_then_hello(monkeypatch):
     monkeypatch.setattr(sandbox, 'control_device', lambda: Path('/dev/vport0p1'), raising=False)
     with pytest.raises(InterruptedError, match='TEST_COMPLETE'):
         sandbox.guest_agent()
-    assert channel.responses == [dict(ok=True, result=dict(role='RU'))]
+    assert channel.responses == [dict(ok=True, result=dict(role='RU'), request_id=None, action='hello')]
 
 
 def test_guest_rpc_short_write_does_not_discard_response(monkeypatch):
@@ -342,7 +342,7 @@ def test_guest_rpc_short_write_does_not_discard_response(monkeypatch):
     monkeypatch.setattr(sandbox, 'guest_boundary', lambda: 'RU')
     with pytest.raises(InterruptedError, match='TEST_COMPLETE'):
         sandbox.guest_agent()
-    assert json.loads(channel.output) == dict(ok=True, result=dict(role='RU'))
+    assert json.loads(channel.output) == dict(ok=True, result=dict(role='RU'), request_id=None, action='hello')
 
 
 @pytest.mark.parametrize('written', [0, None, -1, 9000])
@@ -447,6 +447,7 @@ def test_control_device_bounded_discovery(tmp_path, monkeypatch, scenario):
 def test_transport_success_requires_all_flush_acknowledgements(missing):
     result = dict(status='TRANSPORT_QUALIFIED_NATIVE_CONSUMERS_NOT_RUN', process_cleanup=True,
                   potential_guest_effects=True, diagnostic_errors={}, diagnostic_roles=list(sandbox.ROLES),
+                  packet_evidence=dict(status='PASS', captures=sorted(sandbox.CAPTURES), frames_per_capture=6),
                   flush={role: dict(result='PASS', acknowledged=True) for role in sandbox.ROLES})
     assert sandbox.acceptance(result)['transport_run_acceptance'] == 'PASS'
     assert sandbox.acceptance(result)['overall_2b1_acceptance'] == 'NOT_ACCEPTED'
@@ -470,6 +471,7 @@ def test_missing_acceptance_evidence_preserves_private_disks(missing):
 def test_host_exit_does_not_hide_unconfirmed_cleanup(bad):
     outcome = dict(status='TRANSPORT_QUALIFIED_NATIVE_CONSUMERS_NOT_RUN', process_cleanup=True,
                    diagnostic_roles=list(sandbox.ROLES),
+                   packet_evidence=dict(status='PASS', captures=sorted(sandbox.CAPTURES), frames_per_capture=6),
                    flush={role: dict(result='PASS', acknowledged=True) for role in sandbox.ROLES})
     cleanup = dict(container_absent=True, sockets_removed=True, authority_removed=True)
     assert sandbox.host_exit_code(0, outcome, cleanup) == 0
@@ -535,3 +537,131 @@ def test_permanent_initial_eof_has_deadline(monkeypatch):
     with pytest.raises(ValueError, match='CONTROL_INITIAL_EOF_TIMEOUT'):
         sandbox.guest_agent()
     assert 120 <= clock[0] < 120.2
+
+
+def test_real_makefile_timeout_poisoning_reproduced():
+    import socket
+    client, server = socket.socketpair()
+    try:
+        client.settimeout(.02)
+        with client.makefile('rwb', buffering=0) as stream:
+            with pytest.raises(TimeoutError):
+                stream.readline()
+            stream.write(b'flush\n')
+            assert server.recv(32) == b'flush\n'
+            server.sendall(b'{"flushed":true}\n')
+            with pytest.raises(OSError, match='timed out'):
+                stream.readline()
+    finally:
+        client.close()
+        server.close()
+
+
+@pytest.mark.parametrize('reply', ['valid', 'late-only', 'wrong-id', 'wrong-action'])
+def test_real_socketpair_late_diagnostics_cannot_ack_flush(reply):
+    import socket
+    import threading
+    client, server = socket.socketpair()
+    guest = sandbox.Guest.__new__(sandbox.Guest)
+    guest.channel, guest.stream, guest.role = client, None, 'RU'
+    guest.process = SimpleNamespace(poll=lambda: None)
+    errors, dispatched = [], []
+    def peer():
+        try:
+            with server.makefile('rb') as stream:
+                diagnostic = json.loads(stream.readline())
+                flush = json.loads(stream.readline())
+                dispatched.extend([diagnostic['action'], flush['action']])
+                server.sendall(json.dumps(dict(ok=True, result=dict(flushed=True),
+                    request_id=diagnostic['request_id'], action='diagnostics')).encode() + b'\n')
+                if reply != 'late-only':
+                    server.sendall(json.dumps(dict(ok=True, result=dict(flushed=True),
+                        request_id='unrecognized' if reply == 'wrong-id' else flush['request_id'],
+                        action='diagnostics' if reply == 'wrong-action' else 'flush')).encode() + b'\n')
+        except Exception as error:
+            errors.append(error)
+        finally:
+            server.close()
+    worker = threading.Thread(target=peer)
+    worker.start()
+    try:
+        with pytest.raises(TimeoutError):
+            guest.request('diagnostics', _timeout=.02)
+        assert guest.flush_confirmed()['result'] == ('PASS' if reply == 'valid' else 'UNKNOWN')
+    finally:
+        guest.disconnect()
+        worker.join(timeout=2)
+    assert not worker.is_alive() and not errors
+    assert dispatched == ['diagnostics', 'flush']
+
+
+@pytest.mark.parametrize('defect', [None, 'missing', 'empty', 'wrong-nonce', 'outside-interval', 'truncated'])
+def test_four_pcap_exact_ethernet_evidence(tmp_path, defect):
+    import struct
+    nonce = 'a' * 32
+    ethernet = dict(status='PASS', started=9, finished=11, sent={}, received={})
+    for role, links in sandbox.LINKS.items():
+        ethernet['sent'][role] = dict(records={})
+        ethernet['received'][role] = dict(records={})
+        for link, mac, unused_address, unused_peer, unused_transport in links:
+            peer = sandbox.ethernet_peers(role)[mac]
+            sent = [sandbox.ethernet_frame(mac, peer, nonce, sequence) for sequence in range(3)]
+            received = [sandbox.ethernet_frame(peer, mac, nonce, sequence) for sequence in range(3)]
+            ethernet['sent'][role]['records'][mac] = dict(hashes=[core.digest(frame) for frame in sent])
+            ethernet['received'][role]['records'][mac] = dict(hashes=[core.digest(frame) for frame in received])
+            raw = struct.pack('<IHHIIII', 0xa1b2c3d4, 2, 4, 0, 0, 65536, 1)
+            for frame in sent + received:
+                raw += struct.pack('<IIII', 10, 0, len(frame), len(frame)) + frame
+            (tmp_path / (role + '-' + link + '.pcap')).write_bytes(raw)
+    capture = tmp_path / 'RU-nl1.pcap'
+    if defect == 'missing':
+        capture.unlink()
+    elif defect == 'empty':
+        capture.write_bytes(capture.read_bytes()[:24])
+    elif defect == 'wrong-nonce':
+        capture.write_bytes(capture.read_bytes().replace(nonce.encode(), b'b' * 32))
+    elif defect == 'outside-interval':
+        ethernet['started'] = 10.1
+    elif defect == 'truncated':
+        capture.write_bytes(capture.read_bytes()[:-1])
+    if defect:
+        with pytest.raises(ValueError):
+            sandbox.capture_evidence(tmp_path, ethernet)
+    else:
+        assert sandbox.capture_evidence(tmp_path, ethernet)['status'] == 'PASS'
+
+
+def test_empty_capture_set_never_completes_evidence():
+    result = dict(status='TRANSPORT_QUALIFIED', process_cleanup=True, diagnostic_roles=list(sandbox.ROLES),
+                  flush={role: dict(result='PASS', acknowledged=True) for role in sandbox.ROLES})
+    assert sandbox.acceptance(result)['evidence_completeness'] == 'UNKNOWN'
+    assert sandbox.acceptance(result)['transport_run_acceptance'] == 'NOT_ACCEPTED'
+
+
+@pytest.mark.parametrize('lost', [None, 'RU-nl1', 'RU-nl2', 'NL1-ru', 'NL2-ru'])
+def test_ethernet_gate_requires_all_four_independent_receivers(tmp_path, lost):
+    actions = []
+    class Peer:
+        def __init__(self, role):
+            self.role = role
+        def request(self, action, nonce):
+            actions.append(action)
+            if action == 'ethernet-arm':
+                return dict(armed=True)
+            records = {}
+            for link, mac, unused_address, unused_peer, unused_transport in sandbox.LINKS[self.role]:
+                peer = sandbox.ethernet_peers(self.role)[mac]
+                source, destination = (mac, peer) if action == 'ethernet-send' else (peer, mac)
+                hashes = [core.digest(sandbox.ethernet_frame(source, destination, nonce, sequence)) for sequence in range(3)]
+                if action == 'ethernet-receive' and lost == self.role + '-' + link:
+                    hashes = []
+                records[mac] = dict(peer=peer, count=len(hashes), hashes=hashes)
+            return dict(records=records)
+    guests = {role: Peer(role) for role in sandbox.ROLES}
+    if lost:
+        with pytest.raises(ValueError, match='ETHERNET_DELIVERY'):
+            sandbox.qualify_ethernet(guests, tmp_path)
+        assert json.loads((tmp_path / 'ethernet.json').read_text())['status'] == 'UNKNOWN'
+    else:
+        assert sandbox.qualify_ethernet(guests, tmp_path)['status'] == 'PASS'
+    assert actions == ['ethernet-arm'] * 3 + ['ethernet-send'] * 3 + ['ethernet-receive'] * 3

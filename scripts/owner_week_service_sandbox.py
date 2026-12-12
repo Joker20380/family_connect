@@ -8,6 +8,7 @@ separate from transport qualification: a fixture response is not a service recei
 import argparse
 import base64
 import copy
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 import re
@@ -25,7 +26,7 @@ import uuid
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts import owner_week_successor as core
 from scripts import mesh_kernel_resources as resources
-from scripts.test_mesh_host_rpc_kernel import Guest, command
+from scripts.test_mesh_host_rpc_kernel import Guest as KernelGuest, command
 
 
 SOURCE = Path(__file__).resolve().parents[1]
@@ -43,6 +44,125 @@ LINKS = {
     'NL1': (('ru', '52:54:00:87:01:02', GATEWAYS['nl1'], '10.87.1.1', 'connect=127.0.0.1:23456'),),
     'NL2': (('ru', '52:54:00:87:02:02', GATEWAYS['nl2'], '10.87.2.1', 'connect=127.0.0.1:23457'),),
 }
+ETHERNET_TYPE = 0x88B5
+ETHERNET_SOCKETS = {}
+CAPTURES = {'RU-nl1.pcap', 'RU-nl2.pcap', 'NL1-ru.pcap', 'NL2-ru.pcap'}
+
+
+class Guest(KernelGuest):
+    def request(self, action, _timeout=45, **fields):
+        request_id = uuid.uuid4().hex
+        if self.channel is None:
+            self.channel = socket.socket(socket.AF_UNIX)
+            self.channel.settimeout(_timeout)
+            self.channel.connect(str(self.socket))
+        deadline = time.monotonic() + _timeout
+        self.channel.settimeout(_timeout)
+        self.channel.sendall(json.dumps(dict(action=action, request_id=request_id, **fields)).encode() + b'\n')
+        pending = getattr(self, '_pending', b'')
+        try:
+            while True:
+                while b'\n' not in pending:
+                    require(len(pending) < 2 * 1024**2, 'CONTROL_RESPONSE_LIMIT')
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise TimeoutError('CONTROL_RESPONSE_TIMEOUT')
+                    self.channel.settimeout(remaining)
+                    received = self.channel.recv(4096)
+                    require(bool(received), 'CONTROL_EOF')
+                    pending += received
+                raw, pending = pending.split(b'\n', 1)
+                answer = json.loads(raw)
+                if answer.get('request_id') != request_id:
+                    require(answer.get('request_id') in getattr(self, '_expired', set()), 'CONTROL_RESPONSE_ID')
+                    continue
+                require(answer.get('action') == action, 'CONTROL_RESPONSE_ACTION')
+                require(answer['ok'], str(answer))
+                return answer['result']
+        except TimeoutError:
+            self._expired = getattr(self, '_expired', set()) | {request_id}
+            raise
+        finally:
+            self._pending = pending
+
+    def disconnect(self):
+        super().disconnect()
+        self._pending = b''
+
+
+def ethernet_frame(source, destination, nonce, sequence):
+    require(re.fullmatch('[0-9a-f]{32}', nonce) is not None, 'ETHERNET_NONCE')
+    return (bytes.fromhex(destination.replace(':', '')) + bytes.fromhex(source.replace(':', '')) +
+            ETHERNET_TYPE.to_bytes(2, 'big') + ('FC-L2|' + nonce + '|' + str(sequence)).encode()).ljust(60, b'\0')
+
+
+def ethernet_peers(role):
+    return {entry[1]: LINKS[entry[0].upper()][0][1] if role == 'RU' else
+            LINKS['RU'][0 if role == 'NL1' else 1][1] for entry in LINKS[role]}
+
+
+def guest_ethernet(action, nonce):
+    role = guest_boundary()
+    readback = network_readback()
+    peers = ethernet_peers(role)
+    if action == 'ethernet-arm':
+        require(not ETHERNET_SOCKETS, 'ETHERNET_ALREADY_ARMED')
+        for selected in readback['selected'].values():
+            channel = socket.socket(socket.AF_PACKET, socket.SOCK_RAW, socket.htons(ETHERNET_TYPE))
+            channel.bind((selected['interface'], ETHERNET_TYPE))
+            channel.settimeout(.1)
+            ETHERNET_SOCKETS[selected['mac']] = (nonce, channel)
+        return dict(role=role, armed=True, network=readback)
+    records = {}
+    try:
+        require(set(ETHERNET_SOCKETS) == set(peers), 'ETHERNET_NOT_ARMED')
+        for mac, peer in peers.items():
+            active_nonce, channel = ETHERNET_SOCKETS[mac]
+            require(active_nonce == nonce, 'ETHERNET_NONCE_BINDING')
+            expected = [ethernet_frame(peer, mac, nonce, sequence) for sequence in range(3)]
+            if action == 'ethernet-send':
+                frames = [ethernet_frame(mac, peer, nonce, sequence) for sequence in range(3)]
+                lengths = [channel.send(frame) for frame in frames]
+                require(lengths == [len(frame) for frame in frames], 'ETHERNET_SHORT_SEND')
+            else:
+                frames = []
+                deadline = time.monotonic() + 2
+                while len(frames) < 3 and time.monotonic() < deadline:
+                    try:
+                        frame, address = channel.recvfrom(2048)
+                    except TimeoutError:
+                        continue
+                    if address[2] == socket.PACKET_OUTGOING:
+                        continue
+                    require(frame in expected and frame not in frames, 'ETHERNET_FRAME_BINDING')
+                    frames.append(frame)
+            records[mac] = dict(peer=peer, count=len(frames), hashes=[core.digest(frame) for frame in frames])
+        return dict(role=role, records=records, network=readback)
+    finally:
+        if action == 'ethernet-receive':
+            for unused_nonce, channel in ETHERNET_SOCKETS.values():
+                channel.close()
+            ETHERNET_SOCKETS.clear()
+
+
+def qualify_ethernet(guests, root):
+    nonce = uuid.uuid4().hex
+    result = dict(nonce=nonce, started=time.time(), status='UNKNOWN')
+    try:
+        result['armed'] = {role: guest.request('ethernet-arm', nonce=nonce) for role, guest in guests.items()}
+        result['sent'] = {role: guest.request('ethernet-send', nonce=nonce) for role, guest in guests.items()}
+        result['received'] = {role: guest.request('ethernet-receive', nonce=nonce) for role, guest in guests.items()}
+        for role, receipt in result['received'].items():
+            for mac, record in receipt['records'].items():
+                peer_role = next(other for other in ROLES if record['peer'] in ethernet_peers(other))
+                sent = result['sent'][peer_role]['records'][record['peer']]
+                require(record['count'] == sent['count'] == 3 and record['hashes'] == sent['hashes'],
+                        'ETHERNET_DELIVERY:' + peer_role + '->' + role)
+        result['status'] = 'PASS'
+        return result
+    finally:
+        result['finished'] = time.time()
+        save(root / 'ethernet.json', result)
 
 
 def require(value, reason):
@@ -605,6 +725,12 @@ def guest_agent():
                     result = guest_diagnostics()
                 elif action == 'network-readback':
                     result = network_readback()
+                elif action in ('ethernet-arm', 'ethernet-send', 'ethernet-receive'):
+                    result = guest_ethernet(action, request['nonce'])
+                elif action == 'parallel-verify':
+                    with ThreadPoolExecutor(max_workers=2) as workers:
+                        futures = {generation: workers.submit(guest_verify, generation) for generation in ('old', 'new')}
+                        result = {generation: future.result() for generation, future in futures.items()}
                 elif action == 'banner-diagnostics':
                     result = banner_diagnostics()
                 elif action == 'flush':
@@ -619,6 +745,7 @@ def guest_agent():
                 if not path.exists():
                     save(path, dict(response, at=time.time(), stage=request.get('action'),
                                     generation=request.get('generation')))
+            response.update(request_id=request.get('request_id'), action=request.get('action'))
             write_response(channel, json.dumps(response).encode() + b'\n', idle_deadline)
 
 
@@ -702,12 +829,14 @@ def packet_summary(path):
                 return dict(events=events, truncated=False)
             require(len(record) == 16, 'PCAP_RECORD')
             seconds, micros, length, original = struct.unpack(endian + 'IIII', record)
-            require(length <= 65536, 'PCAP_PACKET_LIMIT')
+            require(length <= 65536 and length == original and micros < 1000000, 'PCAP_PACKET_LIMIT')
             frame = capture.read(length)
             require(len(frame) == length and length >= 14, 'PCAP_TRUNCATED')
             event = dict(at=seconds + micros / 1e6, source_mac=frame[6:12].hex(':'),
                          destination_mac=frame[:6].hex(':'))
-            if frame[12:14] == b'\x08\x06' and length >= 42:
+            if frame[12:14] == ETHERNET_TYPE.to_bytes(2, 'big'):
+                event.update(protocol='FC-L2', sha256=core.digest(frame))
+            elif frame[12:14] == b'\x08\x06' and length >= 42:
                 event.update(protocol='ARP', opcode=int.from_bytes(frame[20:22], 'big'),
                              source=socket.inet_ntoa(frame[28:32]), destination=socket.inet_ntoa(frame[38:42]))
             elif frame[12:14] == b'\x08\x00' and length >= 54 and frame[23] == 6:
@@ -726,6 +855,25 @@ def packet_summary(path):
         return dict(events=events, truncated=True)
 
 
+def capture_evidence(root, ethernet, summary_name='packet-summary.json'):
+    paths = {path.name: path for path in root.glob('*.pcap')}
+    require(set(paths) == CAPTURES, 'FOUR_CAPTURES_REQUIRED')
+    summaries = {name: packet_summary(path) for name, path in paths.items()}
+    save(root / summary_name, summaries)
+    require(ethernet.get('status') == 'PASS', 'ETHERNET_NOT_QUALIFIED')
+    for role, links in LINKS.items():
+        for link, mac, unused_address, unused_peer, unused_transport in links:
+            capture = summaries[role + '-' + link + '.pcap']
+            require(not capture['truncated'], 'PCAP_SUMMARY_TRUNCATED')
+            events = [event for event in capture['events'] if event['protocol'] == 'FC-L2']
+            expected = ethernet['sent'][role]['records'][mac]['hashes'] + ethernet['received'][role]['records'][mac]['hashes']
+            require(len(events) == 6 and sorted(event['sha256'] for event in events) == sorted(expected),
+                    'PCAP_ETHERNET_EVIDENCE')
+            require(all(ethernet['started'] <= event['at'] <= ethernet['finished'] for event in events),
+                    'PCAP_QUALIFICATION_INTERVAL')
+    return dict(status='PASS', captures=sorted(summaries), frames_per_capture=6)
+
+
 def validate_qemu_links(sockets, ownership):
     result = {}
     for role, port in (('NL1', 23456), ('NL2', 23457)):
@@ -742,7 +890,7 @@ def validate_qemu_links(sockets, ownership):
     return result
 
 
-def qemu_link_readback(guests):
+def qemu_link_readback(guests, path=None):
     ownership = {}
     for role, guest in guests.items():
         for descriptor in process_fds(guest.process.pid):
@@ -754,8 +902,28 @@ def qemu_link_readback(guests):
     for line in Path('/proc/net/tcp').read_text().splitlines()[1:]:
         fields = line.split()
         sockets.append(dict(local=fields[1], remote=fields[2], state=fields[3], inode=fields[9]))
-    return dict(at=time.time(), pids={role: guest.process.pid for role, guest in guests.items()},
-                links=validate_qemu_links(sockets, ownership))
+    result = dict(at=time.time(), pids={role: guest.process.pid for role, guest in guests.items()},
+                  sockets=sockets, ownership=ownership, processes={})
+    for role, guest in guests.items():
+        state = dict(exit_code=guest.process.poll(), argv=guest.process.args)
+        try:
+            state['status'] = guest.monitor('query-status')
+            state['network'] = guest.monitor('human-monitor-command', {'command-line': 'info network'})
+            state['pci'] = guest.monitor('query-pci')
+        except Exception as error:
+            state['observation_error'] = type(error).__name__
+        result['processes'][role] = state
+    if path is not None:
+        save(path, result)
+    result['links'] = validate_qemu_links(sockets, ownership)
+    for role, state in result['processes'].items():
+        require(state['exit_code'] is None and state.get('status', {}).get('running') is True,
+                'QEMU_NOT_RUNNING:' + role)
+        for link, mac, unused_address, unused_peer, transport in LINKS[role]:
+            require(state['argv'].count('socket,id=' + link + ',' + transport) == 1 and
+                    state['argv'].count('virtio-net-pci,netdev=' + link + ',mac=' + mac) == 1 and
+                    mac in state.get('network', ''), 'QEMU_NETDEV_BINDING:' + role)
+    return result
 
 
 def boot_guests(root, kernel, initrd, guests):
@@ -772,6 +940,8 @@ def inside(root):
     require(not run(['ip', 'route', 'show', 'default']).stdout.strip(), 'RUNNER_NETWORK')
     for executable in ('qemu-system-x86_64', 'ssh-keygen', 'mkfs.ext4', 'tar', 'ip'):
         require(shutil.which(executable) is not None, 'RUNNER_EXECUTABLE_MISSING:' + executable)
+    require([entry['ifname'] for entry in json.loads(run(['ip', '-j', 'link', 'show']).stdout)] == ['lo'],
+            'RUNNER_NETWORKLESS_REQUIRED')
     save(root / 'run.intent.json', dict(at=time.time(), replay='FORBIDDEN', production_connections=0))
     started = time.monotonic()
     guests = {}
@@ -786,10 +956,14 @@ def inside(root):
         result['active_stage'] = 'BOOT_GUESTS'
         result['isolation'] = boot_guests(root, kernel, initrd, guests)
         result['qemu_links'] = LINKS
-        result['qemu_link_readback'] = qemu_link_readback(guests)
+        result['qemu_link_readback'] = qemu_link_readback(guests, root / 'backend-before-setup.json')
         result['potential_guest_effects'] = True
         result['active_stage'] = 'SETUP_GUESTS'
         result['setup'] = {role: guest.request('setup') for role, guest in guests.items()}
+        result['qemu_after_setup'] = qemu_link_readback(guests, root / 'backend-after-setup.json')
+        result['active_stage'] = 'ETHERNET_QUALIFICATION'
+        result['ethernet'] = qualify_ethernet(guests, root)
+        result['packet_qualification'] = capture_evidence(root, result['ethernet'], 'ethernet-packet-summary.json')
         controller = guests['RU']
         for generation in ('old', 'new'):
             result['active_stage'] = 'STAGE_' + generation.upper()
@@ -800,6 +974,8 @@ def inside(root):
                      dict(network=guest.request('network-readback'), state=guest.request('diagnostics')))
             result['active_stage'] = 'VERIFY_' + generation.upper()
             result['stages'][generation + '_verified'] = controller.request('verify', generation=generation)
+        result['active_stage'] = 'PARALLEL_FORWARDING'
+        result['parallel_forwarding'] = controller.request('parallel-verify')
         result['independent_gateway_records'] = {}
         for node in core.NODES:
             diagnostics = guests[node.upper()].request('diagnostics')
@@ -818,6 +994,10 @@ def inside(root):
         result['first_failure'] = dict(error_type=type(error).__name__, reason=str(error)[:4096],
                                        at=time.time(), elapsed=time.monotonic() - started, stage=result['active_stage'])
         save(root / 'first-failure.json', result['first_failure'])
+        try:
+            result['qemu_failure'] = qemu_link_readback(guests, root / 'backend-first-failure.json')
+        except Exception as backend_error:
+            result['backend_failure_error'] = str(backend_error)
         if result['active_stage'] == 'VERIFY_OLD':
             try:
                 result['failure_only_banner_diagnostics'] = guests['RU'].request('banner-diagnostics', _timeout=22)
@@ -825,12 +1005,13 @@ def inside(root):
                 result['banner_diagnostic_error'] = type(diagnostic_error).__name__
     finally:
         for role, guest in guests.items():
+            result.setdefault('flush', {})[role] = guest.flush_confirmed()
+        for role, guest in guests.items():
             try:
                 save(root / (role + '-diagnostics.json'), guest.request('diagnostics', _timeout=10))
                 result['diagnostic_roles'].append(role)
             except Exception as error:
                 result.setdefault('diagnostic_errors', {})[role] = type(error).__name__
-            result.setdefault('flush', {})[role] = guest.flush_confirmed()
             try:
                 guest.monitor('system_powerdown')
                 guest.process.wait(timeout=15)
@@ -840,7 +1021,7 @@ def inside(root):
                 guest.stop()
         result['process_cleanup'] = all(guest.process.poll() is not None for guest in guests.values())
         try:
-            save(root / 'packet-summary.json', {path.name: packet_summary(path) for path in root.glob('*.pcap')})
+            result['packet_evidence'] = capture_evidence(root, result.get('ethernet', {}))
         except Exception as packet_error:
             result['packet_diagnostic_error'] = type(packet_error).__name__
         result['duration_seconds'] = round(time.monotonic() - started, 3)
@@ -853,7 +1034,8 @@ def acceptance(result):
     transport = result.get('status', '').startswith('TRANSPORT_QUALIFIED')
     flush = all(result.get('flush', {}).get(role) == dict(result='PASS', acknowledged=True) for role in ROLES)
     evidence = (not result.get('diagnostic_errors') and not result.get('packet_diagnostic_error') and
-                set(result.get('diagnostic_roles', [])) == set(ROLES))
+                set(result.get('diagnostic_roles', [])) == set(ROLES) and
+                result.get('packet_evidence') == dict(status='PASS', captures=sorted(CAPTURES), frames_per_capture=6))
     cleanup = result.get('process_cleanup') is True
     return dict(transport_qualification='PASS' if transport else 'FAIL',
                 evidence_completeness='PASS' if evidence else 'UNKNOWN',

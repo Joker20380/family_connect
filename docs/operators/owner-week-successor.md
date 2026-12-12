@@ -265,6 +265,22 @@ R1's historical root cause and the precise QEMU disconnection mechanism remain u
 
 ### 2B.0 recovery boundaries
 
+R3 sandbox qualification additionally requires a loopback-only runner, reciprocal
+QEMU TCP inode/PID ownership, exact netdev/virtio MAC argv and passive QMP network/PCI
+observations before/after guest setup and at first failure. After SETUP_GUESTS and
+before STAGE_OLD, each link sends three experimental EtherType0x88b5 frames in each
+direction, bound to one random run nonce and exact endpoint MACs. Independent raw
+Ethernet receivers must confirm all frames; no SSH warmup, ARP or forwarding is used.
+All four pcap files must be valid, untruncated and contain exactly those six frames
+per link endpoint within the qualification interval. Empty/missing evidence is UNKNOWN.
+Successful L2 automatically continues both generations in the same one-shot run,
+including simultaneous old/new verification; L2 itself is not transport acceptance.
+Sandbox control uses request IDs/action binding and deadline-bounded raw socket reads.
+Late timed-out responses are discarded by ID, never treated as flush ACKs. No request
+is redispatched; every mandatory flush runs before heavy final diagnostics. Production
+RPC is unchanged. Raw captures, restored test images and all key-bearing evidence stay
+private; failed operations retain their stopped images. ACPI timeout is separate.
+
 The original inventory remains valid for at most120s: staging and switching after
 expiry still refuse. After a confirmed switch, each continuation independently
 rereads the isolated backend, verifies operation/candidate and route receipts,
