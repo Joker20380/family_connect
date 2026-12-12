@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP selected; preparation checkpoint.**
+Dependencies: accepted transport/R4/load/ROOT R2 and unchanged42 pins. Execute at most one
+three-VM HTTP run after exact pinned fixture preflight; independent native register/state,
+namespace/successor routing, bad/spent proof and damaged-binding negatives are mandatory.
+Flush/cleanup and UNKNOWN preservation precede completion; no production readiness or overall
+2B.1 acceptance follows from this selected gate. No queued task is authorized next.
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-ROOT-R2: selected ROOT gate PASS; stop.**
 Dependency: preserved R1 failure/installed contracts and accepted R4/load evidence/42 pins.
 Primary-inclusive `id` group0 is not `getgroups()==[0]`. Require UID/EUID/GID/EGID0 and no

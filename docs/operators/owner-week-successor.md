@@ -427,3 +427,16 @@ component shapes and explicitly isolated receipt models, never production proof.
 All144 OWNER checks pass without skips; the42 source bindings and604800s TTL are
 unchanged. Actual post-switch service readback/restoration still needs the separate
 service-effect sandbox gate; no production backend has been added.
+
+## HTTP native qualification (12 December)
+
+Use the installed HTTP58c5fde9 archive and retained NL receiver69f32dbf plus paidf7571bd4,
+not HEAD substitutes. `/friends/challenge` + `/friends/activate` enroll a disposable identity;
+fresh proofs for `/friends/gateway-configuration/nl-amsterdam-1` and `nl-amsterdam-2` select
+one gateway each. Validate receiver and external HTTP schemas separately and compare real
+peers/AWG/TCP/paid-state readbacks. Enabled-policy noncohort coverage is not paid issuance.
+Bad proof and spent proof must not dispatch; damaged binding uses a separate fresh proof and
+may consume it before remote refusal. Never retry UNKNOWN. Keep raw identity and failed-unit
+properties/journal even without client JSON. Restore bindings, verify predecessor, flush all
+started guests and clean up before any acceptance claim. This does not authorize switching,
+HTTP drain, login restart, production apply, scheduled renewal or scheduled issuance.

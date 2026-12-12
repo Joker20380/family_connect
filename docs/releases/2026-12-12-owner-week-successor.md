@@ -1,5 +1,23 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP — bounded preparation
+
+Started16:28:22UTC, VPN dad9 at318c48507dd5dc17c75892a87c0ad36a5b0e82e7;25 minutes including cleanup.
+HTTP archive58c5fde9b91a8997a2ebe2c881c43d8032eb82899d1d3c510390dd61efdab627;
+installed retained NL receiver69f32dbfdf0db5f57fb598d58935b5f2b098e53d0c0e2ac24517ad299ced26bf;
+paid archivef7571bd42bbd583017fc590b20c7c7097059d7f202fef8323558c4fa8f47885d.
+Native fixtures use original receiver bytes, enabled paid-transports-v2 and ordinary disposable
+noncohort devices (not paid cohort/issuance coverage). Both built-in gateway selectors exist.
+Fresh challenge/proof per configuration; consumed proof remains consumed after remote refusal.
+Receiver reply(public_key,address,transport) is distinct from HTTP reply(device,country,address,
+tcp_id,catalog,gateway_id). Independent peers/AWG/TCP/paid-state and API readbacks are required.
+One authorized metadata-only RU connection observed running unit four IDs0/groups[], matching
+saved Environment; EnvironmentFiles property absent, no secret environment files/keys/DB read.
+Local171 focused tests PASS; immutable dependencies and material/binding preflight PASS.
+Evidence `/mnt/data/family-connect-work/week-successor-2b1-native-http-20261212/` stays private.
+No installed/deployed version changes; rollback is isolated bindings restoration and VM cleanup.
+HTTP physical acceptance pending; overall2B.1 NOT_ACCEPTED. Existing42 pins/R4/load/ROOT evidence preserved.
+
 ## OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-ROOT-R2 — identity diagnostics
 
 Started12December15:43:27UTC in VPN dad9 at cba2d0e1fad2591825cadb791588b490fb400f8e;

@@ -37,6 +37,7 @@ ROLES = ('RU', 'NL1', 'NL2')
 FILES = ('scripts/owner_week_service_sandbox.py', 'scripts/owner_week_successor.py',
          'scripts/owner_week_load_sandbox.py',
          'scripts/owner_week_root_sandbox.py',
+         'scripts/owner_week_http_sandbox.py',
          'scripts/mesh_kernel_resources.py', 'scripts/test_mesh_host_rpc_kernel.py')
 GATEWAYS = {'nl1': '185.10.158.212', 'nl2': '185.10.158.196'}
 TRANSPORT_STAGES = ('STAGE_NEW_ROUTE', 'VERIFY_NEW_ROUTE')
@@ -750,6 +751,10 @@ def guest_agent():
                     else:
                         path = Path(native_root.RECEIVER + '/requests.jsonl')
                         result = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+                elif action in ('http-setup', 'http-readback', 'http-qualify'):
+                    from scripts import owner_week_http_sandbox as native_http
+                    result = {'http-setup': native_http.gateway_setup, 'http-readback': native_http.gateway_readback,
+                              'http-qualify': native_http.qualify}[action]()
                 elif action == 'diagnostics':
                     result = guest_diagnostics()
                 elif action == 'network-readback':
@@ -823,6 +828,10 @@ def prepare_images(root):
     if (root / 'root.json').exists():
         from scripts import owner_week_root_sandbox as native_root
         root_grant = native_root.prepare_tree(tree, root)
+    http_grant = None
+    if (root / 'http.json').exists():
+        from scripts import owner_week_http_sandbox as native_http
+        http_grant = native_http.prepare_tree(tree, root)
     unit = 'fc-kernel-fixture.service'
     put(tree / 'etc/systemd/system' / unit, '[Unit]\nAfter=local-fs.target\n[Service]\n'
         'ExecStart=/usr/bin/python3.14 /opt/fc-source/scripts/owner_week_service_sandbox.py --guest\n'
@@ -847,6 +856,8 @@ def prepare_images(root):
             grants.append(load_grant)
         if root_grant is not None and role in ('NL1', 'NL2'):
             grants.append(root_grant)
+        if http_grant is not None and role in ('NL1', 'NL2'):
+            grants.append(http_grant)
         put(test / 'authorized_keys', '\n'.join(grants) + '\n')
         put(tree / 'etc/fc-fixture-role', role)
         put(tree / 'etc/hostname', 'fc-owner-test-' + role.lower())
@@ -1053,6 +1064,8 @@ def inside(root):
         result['potential_guest_effects'] = True
         result['active_stage'] = 'SETUP_GUESTS'
         result['setup'] = {role: guest.request('setup') for role, guest in guests.items()}
+        if (root / 'http.json').exists():
+            result['http_prestate'] = {node: guests[node.upper()].request('http-setup') for node in core.NODES}
         if (root / 'root.json').exists():
             result['root_prestate'] = {node: guests[node.upper()].request('root-setup') for node in core.NODES}
         result['qemu_after_setup'] = qemu_link_readback(guests, root / 'backend-after-setup.json')
@@ -1113,6 +1126,19 @@ def inside(root):
                     result['native_consumers'][consumer] = 'FAIL'
                     result['root'][consumer]['first_failure'] = str(error)
                 save(root / ('native-' + consumer + '.json'), result['root'][consumer])
+        if (root / 'http.json').exists():
+            from scripts import owner_week_http_sandbox as native_http
+            result['selected_native_consumer'] = 'http'
+            result['active_stage'] = 'NATIVE_HTTP'
+            result['http'] = controller.request('http-qualify', _timeout=120)
+            readbacks = {node: guests[node.upper()].request('http-readback') for node in core.NODES}
+            result['http']['independent_readbacks'] = readbacks
+            try:
+                result['native_consumers']['http'] = native_http.evaluate(result['http'], readbacks)
+            except Exception as error:
+                result['native_consumers']['http'] = 'FAIL'
+                result['http']['first_failure'] = str(error)
+            save(root / 'native-http.json', result['http'])
         result['active_stage'] = 'NEGATIVE_ROUTES'
         result['negative_routes'] = controller.request('negative-routes')
         result['active_stage'] = 'PRESERVE_PREDECESSOR'
@@ -1120,6 +1146,8 @@ def inside(root):
         result['status'] = 'TRANSPORT_QUALIFIED_NATIVE_CONSUMERS_NOT_RUN'
         if result['native_consumers']['load'] == 'PASS':
             result['status'] = 'TRANSPORT_QUALIFIED_NATIVE_LOAD_PASS'
+        if result['native_consumers']['http'] == 'PASS':
+            result['status'] = 'TRANSPORT_QUALIFIED_NATIVE_HTTP_PASS'
         if all(result['native_consumers'][name] == 'PASS' for name in ('renewal', 'directory')):
             result['status'] = 'TRANSPORT_QUALIFIED_NATIVE_ROOT_PASS'
     except Exception as error:
@@ -1256,6 +1284,18 @@ def launch(root, trust_path, tools, inventory_path, consumer=None, native_inputs
             identity = json.loads(Path(identity_path).read_bytes())
             save(root / 'load.json', native_load.selected_inputs(native_inputs, value,
                 transition['units'][adapter.UNITS['load']], identity))
+        if consumer == 'http' and generation == 'new':
+            from scripts import owner_week_http_sandbox as native_http
+            require(native_inputs is not None and identity_path is not None and root_dependencies is not None, 'HTTP_INPUTS_REQUIRED')
+            metadata = json.loads(Path(identity_path).read_bytes())
+            save(root / 'http.json', native_http.selected_inputs(native_inputs, value,
+                transition['units'][adapter.UNITS['http']], metadata))
+            dependencies = json.loads((Path(root_dependencies).parent / 'dependencies.private.json').read_bytes())
+            for relative, expected in dependencies.items():
+                source = Path(root_dependencies) / relative
+                require(core.digest(source.read_bytes()) == expected, 'HTTP_DEPENDENCY_PIN')
+                put(root / 'http-dependencies' / relative, source.read_bytes())
+            save(root / 'http-dependencies.json', dependencies)
         if consumer == 'root' and generation == 'new':
             from scripts import owner_week_root_sandbox as native_root
             require(native_inputs is not None and identity_path is not None and root_dependencies is not None, 'ROOT_INPUTS_REQUIRED')
@@ -1334,7 +1374,7 @@ def main():
     parser.add_argument('--trust')
     parser.add_argument('--tools')
     parser.add_argument('--inventory')
-    parser.add_argument('--consumer', choices=('load', 'root'))
+    parser.add_argument('--consumer', choices=('load', 'root', 'http'))
     parser.add_argument('--native-inputs')
     parser.add_argument('--load-identity')
     parser.add_argument('--root-dependencies')

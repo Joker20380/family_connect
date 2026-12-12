@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP: preparation checkpoint, NOT_ACCEPTED.**
+Started16:28:22UTC at318c4850 in VPN dad9; bounded25-minute iteration, one physical run authorized.
+Pinned HTTP58c5fde9 / installed native receiver69f32dbf / paid archivef7571bd4;
+ordinary gateway-specific challenge/proof supports both NL. New disposable noncohort fixtures
+retain enabled installed paid policy, real AWG/Xray and original receiver dispatch.
+One RU metadata-only SSH connection: actual four IDs0, supplementary[], saved Environment matches;
+EnvironmentFiles was not returned (not inferred empty). Sandbox production0/0; total read-only1/0.
+Focused171 tests PASS; preboot bindings/material constructors PASS; no physical acceptance yet.
+R4/load/ROOT R2,42 pins, historical UNKNOWN and excluded production operations remain unchanged.
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-ROOT-R2: ROOT PASS; overall NOT_ACCEPTED.**
 VPN dad9, startcba2d0e1; executed7034f1f8. One physical three-VM operation
 `preview-sandbox-ec185f6ccc3a40e4`,101.417s; cleanup finished15:50:31UTC. Pinned renewal
