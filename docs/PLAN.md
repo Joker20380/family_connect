@@ -21,13 +21,21 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP-R1 selected; preparation checkpoint.**
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP-R1: iteration spent, stop; HTTP FAIL.**
 Reuse pinned HTTP fixtures/dependencies and unchanged setup order; explicit kernel TUN
 classification must preserve exact Ethernet/route/default/QEMU/frame/PCAP gates.
 217 focused regressions PASS. RU EnvironmentFiles explicitly empty by typed D-Bus readback;
 COMMITTED renewal and nonexpired installed CRL observed, current installed leaf expiry unobserved.
 One new operation/three-VM run only after >12GiB gate; verified reversible evidence archives
 do not rewrite historical UNKNOWN or authority_removed=false. No subsequent task authorized.
+Executed9795ed6f, operation`preview-sandbox-7edbb026657a4882`: network/real TUN/PCAP,
+HTTP identity/namespace/routes, negative refusal/no additional dispatch and predecessor PASS.
+HTTP NL1/NL2 both503; pinned register exit1 each, unchanged gateway state. First blocker is
+missing initial transport-state.json required by installed paid Gateway.load (not a policy rejection).
+No second physical run or after-start source repair. Next needs separate authorization for
+the smallest installed-format state fixture correction and a new qualification, not policy disabling.
+Flush3/3/runtime cleanup PASS; current disks removed, five archived historical UNKNOWN disks
+and their test authority remain. Overall2B.1 NOT_ACCEPTED; current production leaf expiry unchecked.
 
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP: iteration spent, stop; NOT_ACCEPTED.**
 Dependencies: accepted transport/R4/load/ROOT R2 and unchanged42 pins. Execute at most one

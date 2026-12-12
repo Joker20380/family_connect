@@ -456,3 +456,11 @@ Do not move setup after Ethernet qualification or relax source/default/route/PCA
 EnvironmentFiles must be observed via typed D-Bus a(sb); missing/null is UNKNOWN, not empty.
 Stopped UNKNOWN images may be reversibly archived with full restoration/hash/metadata checks;
 keep original outcomes and a restoration manifest, never advertise authority removal from compression.
+
+HTTP R1 executed9795ed6f confirms this TUN contract in three VMs, but both native registrations
+fail because the reused paid-state fixture omits transport-state.json required by pinned Gateway.load.
+This checkpoint is not a working HTTP acceptance fixture. Do not retry the spent operation;
+any state initialization correction/new run needs a separately authorized iteration. Do not disable
+paid policy. Preserve HTTP503/receiver exit1, unchanged independent gateway state and successful
+negative refusal evidence separately. A replay of proof consumed by failed503 is not a successful
+registration replay test. Current production leaf expiry was not established by the narrow RU read.

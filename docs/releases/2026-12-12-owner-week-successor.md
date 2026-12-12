@@ -23,7 +23,43 @@ Capacity preparation preserves stopped UNKNOWN images as compressed archives onl
 restoration SHA256/size/ownership/mode/mtime verification; restoration manifest records original paths.
 Historical outcomes and authority_removed=false are immutable. Resource >12GiB gate unchanged.
 Evidence `/mnt/data/family-connect-work/week-successor-2b1-native-http-r1-20261212/` is private.
-Physical result pending; overall2B.1 NOT_ACCEPTED. No release/version/deployment changes.
+Executed9795ed6f20239fa5ecb97c94c81b63ec629072ea; copied capsule hashes exactly match tested source.
+Operation`preview-sandbox-7edbb026657a4882`, one physical three-VM run100.662s;
+launcher17:02:39–17:04:25UTC. No code change after QEMU start, parameter override or replay.
+Capacity13,412,564,992 bytes >12,884,901,888 required. Five stopped UNKNOWN images archived:
+prior HTTP RU/NL1/NL2 and older2B.1-R2 NL1/NL2. Restored bytes match prior recorded SHA256;
+size, ownership, permissions and mtime verified before replacing raw storage. Archive hashes,
+original paths/metadata/restore commands are in restoration-manifest.private.json. Existing
+historical manifests/outcomes remain unchanged; compression never means authority_removed=true.
+Actual kernel NL TUN records: link_type none, info_kind tun, type tun, persist false/vnet_hdr true;
+retained in full links, excluded from selected Ethernet. Exact network/source/default/QEMU,
+nonce/frame and PCAP gates PASS (four captures, six qualification frames each).
+Actual HTTP PID618 UID/EUID/GID/EGID0, raw supplementary[]; effective unit props,
+interpreter/archive, isolated mount namespace, wrapper hash, socket device/inodes and successor
+chains PASS. HTTP configuration requests reached the intended actual pinned register on both NL.
+Both positive HTTP requests503; each independent receiver record exit1, no reply, stderr
+Open AWG service unavailable with transport_progress error after lock. Independent pre/post
+peers=[], AWG empty, TCP users empty and paid cache absent are unchanged. No gateway registration PASS.
+Pinned source investigation: Gateway.accept validates then Gateway.load reads transport-state.json
+without initialization; that file is absent in the reused fixture. Retained actual envelope,
+UUID/device/key and API identity bindings validate offline using pinned paid policy at captured time.
+No receiver effect was repeated and no postrun cache/policy patch was applied.
+Negatives: bad proof400, spent proof403, damaged binding503; one total native record per NL,
+no additional dispatch or fallback. Fresh binding-negative proof was consumed as permitted.
+Spent-proof coverage follows the failed503 registration attempt, not a successful registration.
+Cross-guest wall-clock completion order is not asserted; sequential requests and independent
+receiver cardinality/bindings are retained. API contains the two activated disposable identities.
+Bindings restored; predecessor both NL and existing transport negatives PASS. HTTP service had
+no unit-level failure (effective running state and stopped exit0 retained separately from HTTP503).
+Flush3/3 ACK, diagnostics3/3, runtime/container/socket cleanup PASS; bounded forced shutdown
+after ACK was used for all guests. Current disks removed, authority_removed=true for this operation.
+Historical UNKNOWN/authority_removed=false records and five archived test-authority disks remain.
+Source inventory42, retained executable/helper bytes, prior HTTP/R4/load/ROOT evidence verified unchanged.
+Production connections/mutations1/0 (single RU metadata read), sandbox0/0. Current installed leaf
+expiry remains NOT_OBSERVED; previous_secondary is not current-leaf evidence. No traffic/repair/renewal.
+Selected HTTP FAIL / NOT_ACCEPTED; first blocker is paid-state fixture initialization.
+Overall2B.1 NOT_ACCEPTED; no production readiness, release/version/deployment, drain, switch,
+login restart, production apply, scheduled renewal or scheduled issuance claim.
 
 ## OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP — physical failure before HTTP
 

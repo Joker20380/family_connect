@@ -1,6 +1,6 @@
 # Текущее состояние / Current state
 
-12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP-R1: preparation checkpoint, NOT_ACCEPTED.**
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP-R1: network PASS; HTTP FAIL / NOT_ACCEPTED.**
 Started16:55:15UTC atf834a48e in VPN dad9;20-minute budget including cleanup, one new physical run.
 Previous KeyError reproduced with a real kernel TUN record. Ethernet now requires explicit
 link_type/MAC and the exact expected MAC set; only HTTP NL fcopen31 with kernel tun/tun
@@ -12,7 +12,21 @@ latest unit result success. Installed CRL expires20:31:51UTC, not expired. Curre
 leaf expiry NOT_OBSERVED; previous_secondary17:46:49 is historical, not current-leaf proof.
 No confirmed production failure/expiry; this is not full health acceptance. Production1/0,
 sandbox0/0. Capacity preparation uses verified reversible archives, retaining historical UNKNOWN.
-HTTP native acceptance pending; pins/policies/R4/load/ROOT remain unchanged.
+Executed9795ed6f20239fa5ecb97c94c81b63ec629072ea; operation`preview-sandbox-7edbb026657a4882`.
+One physical three-VM run100.662s (launcher17:02:39–17:04:25UTC). Real AWG TUN remains in
+both NL diagnostics, excluded from Ethernet mapping/AF_PACKET; exact network/PCAP gates PASS.
+Actual HTTP PID618 IDs0/raw groups[]; namespace/interpreter/archive/wrapper/socket/new routes PASS.
+Both ordinary HTTP configuration requests returned503; one pinned register per gateway exited1,
+stderr Open AWG service unavailable. Peers/AWG/TCP/paid state unchanged and no registration PASS.
+Confirmed fixture omission: transport-state.json absent before/after; pinned Gateway.accept
+requires load of that cache, with no bootstrap. Retained request/policy inputs validate offline.
+Bad proof400/spent proof403/bad binding503 caused no additional native records; replay coverage
+is consumed proof after failed503, not after successful registration. Bindings/predecessor PASS.
+Flush3/3 ACK, diagnostics/transport/runtime cleanup PASS; current disks/test authority removed.
+Five historical UNKNOWN images retained as SHA-verified reversible archives (HTTP3 + older2B.1-R2
+NL1/NL2); historical authority_removed=false unchanged. No post-start patch/retry or policy change.
+First blocker is paid-state initialization; current production leaf expiry remains unobserved.
+Pins/policies/R4/load/ROOT remain unchanged; overall2B.1 NOT_ACCEPTED, no production readiness claim.
 
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP: physical gate FAIL / NOT_ACCEPTED.**
 Started16:28:22UTC at318c4850 in VPN dad9; bounded25-minute iteration, one physical run authorized.
