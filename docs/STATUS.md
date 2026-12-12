@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-ROOT-R2: diagnostic correction; run pending.**
+VPN dad9, startcba2d0e1. Saved metadata is `id` output (primary-inclusive group0), not
+an observation of the qualification process's supplementary groups. R1 cause remains
+INCONCLUSIVE. Root-only membership permits supplementary[] or[0] with all four real/effective
+IDs0; foreign groups and any nonzero UID/EUID/GID/EGID remain rejected. The sandbox emits
+flushed bounded numeric identity before its guard/imports; failed units retain effective
+properties and exit status even without client JSON. No unit/client/receiver identity changes.
+Focused local164 PASS/1 root-only skip; isolated root3 tests PASS, including7 real child
+credential cases. One authorized fresh ROOT R2 remains pending; production0/0, HTTP NOT_RUN,
+scheduled issuance excluded, overall2B.1 NOT_ACCEPTED. No production deployment/version change.
+See [R2 checkpoint](releases/2026-12-12-owner-week-successor.md#owner-week-successor-2b1-native-root-r2--identity-diagnostics).
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-ROOT-R1: ROOT FAIL; NOT_ACCEPTED.**
 VPN dad9, executed source901e3d08 unchanged; session15:28UTC. Exactly one physical
 three-VM run, operation `preview-sandbox-f4979b5ad2524ccd`,151.898s. Both qualification

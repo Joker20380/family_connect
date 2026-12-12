@@ -1,5 +1,33 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-ROOT-R2 — identity diagnostics
+
+Started12December15:43:27UTC in VPN dad9 at cba2d0e1fad2591825cadb791588b490fb400f8e;
+selected scope is diagnostic repair and exactly one new three-VM ROOT qualification,
+20minutes including cleanup. Evidence: `/mnt/data/family-connect-work/week-successor-2b1-native-root-r2-20261212/`.
+Saved `ru-metadata.private.txt` contains `uid=0(root) gid=0(root) groups=0(root)` from
+`id`, not a raw `getgroups()` observation or actual R1 service identity. Its group display
+includes primary membership. Effective installed units have User=root, empty Group and
+SupplementaryGroups, PrivateUsers=no. Nothing establishes R1's actual rejected values;
+historical cause remains INCONCLUSIVE, and the original evidence is retained unchanged.
+
+The sandbox guard now requires real/effective UID/GID all0 and supplementary groups
+contained in{0}; [] and[0] are equivalent for root-only membership, not identical raw lists.
+It prints one bounded structured stderr event with flush before checking/importing clients:
+consumer/PID/uid/euid/gid/egid/raw groups only. Success JSON retains the same raw observation.
+Failed starts/no-JSON paths retain effective properties, ExecMainCode/ExecMainStatus/Result,
+start return code and journal; neither refusal nor missing evidence is converted to PASS.
+No SupplementaryGroups override, installed client/receiver or production source changes.
+
+Focused local tests:164 PASS,1 root-only skip,4 subtests; networkless read-only root container:
+3 tests PASS including7 real child credential cases ([]/[0], foreign group and each wrong ID).
+Rejected identities cannot reach pinned imports/native dispatch; both start-error and
+post-start/no-client-JSON failure paths preserve unit properties, exit status and diagnostics.
+The prior306-test suite is not repeated. Resource/TTL/deadline/security gates are unchanged.
+Fresh physical ROOT run pending; production connections/mutations0/0. HTTP NOT_RUN,
+scheduled renewal unverified; overall2B.1 NOT_ACCEPTED. No deployment, version/catalog change;
+rollback is ordinary source revert, not a production action. Stop after this authorized run.
+
 ## OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-ROOT-R1 — identity gate failure
 
 Started12December15:28:16UTC, VPN dad9, agreed branch; executed HEAD/source

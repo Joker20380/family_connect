@@ -325,20 +325,36 @@ def receiver():
     raise SystemExit(answer.returncode)
 
 
+def client_identity(consumer):
+    identity = dict(event='ROOT_CLIENT_IDENTITY', consumer=consumer, pid=os.getpid(),
+                    uid=os.getuid(), euid=os.geteuid(), gid=os.getgid(), egid=os.getegid(),
+                    groups=os.getgroups())
+    print(json.dumps(identity, sort_keys=True), file=sys.stderr, flush=True)
+    core.require(all(identity[name] == 0 for name in ('uid', 'euid', 'gid', 'egid'))
+                 and set(identity['groups']) <= {0}, 'ROOT_CLIENT_IDENTITY')
+    return identity
+
+
+def qualification_unit_state(run, unit, properties):
+    names = sorted(set(properties) | {'User', 'Group', 'SupplementaryGroups', 'PrivateUsers',
+        'MainPID', 'InvocationID', 'BindPaths', 'BindReadOnlyPaths', 'Result', 'ExecMainCode',
+        'ExecMainStatus', 'ActiveState', 'SubState'})
+    return run(['systemctl', 'show', unit, '-p', ','.join(names)]).stdout.decode()
+
+
 def client(consumer, mode):
+    identity = client_identity(consumer)
     imports()
     from credential_renewal import Validator
     from production_transport import SshNode
     from scheduled_evaluate import read_gateway, inspect_gateway
     from control.friends.restricted import delegation
     from scripts.owner_week_service_sandbox import save
-    core.require(os.getuid() == os.getgid() == 0 and os.getgroups() == [0], 'ROOT_CLIENT_IDENTITY')
     spec = json.loads(Path('/opt/fc-test/root.json').read_bytes())
     fixtures = json.loads(Path(PRIVATE + '/fixtures.json').read_bytes())
     controller = json.loads(Path(BASE + '/controller-fleet.json').read_bytes())
     routes = dict(nl1=controller['ssh'], nl2=controller['secondary']['ssh'])
-    result = dict(consumer=consumer, mode=mode, operation=spec['operation'], pid=os.getpid(), uid=os.getuid(), gid=os.getgid(),
-                  groups=os.getgroups(), environment=dict(os.environ), started_at=time.time(),
+    result = dict(identity, mode=mode, operation=spec['operation'], environment=dict(os.environ), started_at=time.time(),
                   mount_namespace=os.readlink('/proc/self/ns/mnt'), mountinfo=Path('/proc/self/mountinfo').read_text(),
                   process_status=Path('/proc/self/status').read_text(), wrapper_sha256=core.digest(Path('/usr/bin/ssh').read_bytes()),
                   sockets={node: dict(inode=os.stat('/run/fc-mesh-owner-control-20261202/' + node + '.sock').st_ino,
@@ -390,21 +406,23 @@ def qualify(consumer):
             put('/run/systemd/system/' + unit, '\n'.join(lines) + '\nExecStart=/usr/bin/python3.14 '
                 '/opt/fc-source/scripts/owner_week_root_sandbox.py --client ' + consumer + ' ' + mode + '\n', 0o644)
             run(['systemctl', 'daemon-reload'])
-            run(['systemctl', 'start', unit])
+            started = run(['systemctl', 'start', unit], check=False)
             output = Path(PRIVATE + '/' + consumer + '-' + mode + '.json')
             deadline = time.monotonic() + 30
             while not output.exists() and time.monotonic() < deadline:
                 time.sleep(.1)
-            if not output.exists():
-                result['first_failure'] = run(['journalctl', '-u', unit, '--no-pager', '-n', '30']).stdout.decode()
+            unit_state = qualification_unit_state(run, unit, properties)
+            if not output.exists() or started.returncode != 0:
+                result['first_failure'] = dict(mode=mode, start_returncode=started.returncode, unit=unit_state,
+                    journal=run(['journalctl', '-u', unit, '--no-pager', '-n', '30']).stdout.decode())
                 break
             case = json.loads(output.read_bytes())
-            case['unit'] = run(['systemctl', 'show', unit, '-p', ','.join(properties) + ',MainPID,InvocationID,BindPaths,BindReadOnlyPaths']).stdout.decode()
+            case['unit'] = unit_state
             actual = dict(line.split('=', 1) for line in case['unit'].splitlines() if '=' in line)
             core.require(actual['MainPID'] == str(case['pid']) and case['mount_namespace'] != os.readlink('/proc/self/ns/mnt')
                          and 'SSH_AUTH_SOCK' not in case['environment'], 'ROOT_LIVE_NAMESPACE')
             core.require(case['wrapper_sha256'] == spec['wrapper_sha256'] and case['sockets'] == expected_sockets, 'ROOT_NAMESPACE_BINDING')
-            for name in ('User', 'Group', 'PrivateTmp', 'PrivateDevices', 'ProtectSystem', 'ProtectHome',
+            for name in ('User', 'Group', 'SupplementaryGroups', 'PrivateTmp', 'PrivateDevices', 'ProtectSystem', 'ProtectHome',
                          'PrivateNetwork', 'PrivateUsers', 'NoNewPrivileges', 'MemoryMax', 'TasksMax',
                          'UMask', 'RestrictAddressFamilies', 'CapabilityBoundingSet'):
                 core.require(actual[name] == properties[name], 'ROOT_EFFECTIVE_PROPERTY:' + name)

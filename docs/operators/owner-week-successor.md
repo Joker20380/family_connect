@@ -9,6 +9,15 @@ The legacy week and incident packages remain unchanged.
 
 ### Native root checkpoint (12December)
 
+R2 records numeric identity to flushed stderr before the guard, preserving the raw group
+list on success and the journal/effective unit properties/exit status on failure without
+client JSON. The saved input[0] came from primary-inclusive `id` output, not `getgroups()`.
+The root-only predicate requires UID/EUID/GID/EGID0 and supplementary groups contained in{0};
+empty and[0] are equivalent membership, but raw evidence must never be normalized away.
+Foreign groups/nonzero IDs still reject before native dispatch. Do not add a unit group
+override to make the check pass. R1's historical actual identity remains unknown. Only the
+explicitly authorized new R2 operation may execute; use unchanged launcher gates/cleanup.
+
 R1 executed unchanged candidate901e3d08 in one physical three-guest run. Image preparation
 passed, but both qualification drivers rejected `ROOT_CLIENT_IDENTITY` before invoking
 their pinned clients. Actual UID/GID/supplementary groups were not saved before that
