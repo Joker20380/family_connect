@@ -2,7 +2,7 @@
 
 ## OWNER-WEEK-SUCCESSOR-2B.1-HTTP-DRAIN-REBIND-R1
 
-Source checkpoint from8fdaee67, started20:53UTC,25-minute budget including cleanup.
+Source checkpoint from8fdaee67, first timed checkpoint20:54:28UTC,25-minute budget including cleanup.
 Four regression failures reproduced against original lifecycle implementation before editing.
 NS_GET_MNTNS_ID uses the kernel64-bit identifier with boot identity; unsupported ioctl falls back
 to simultaneously held namespace descriptors/fstat. Only the fallback holds old mounts until the new
@@ -21,7 +21,49 @@ Four stopped raw ext4 test images from closure-kernel-aw/av (transfer NOT_RUN, f
 archived after dependency checks; complete decompression, SHA256 and metadata restoration verified,
 private restoration manifest retained. Original HTTP UNKNOWN images/authority untouched.
 Evidence: `/mnt/data/family-connect-work/week-successor-2b1-http-drain-rebind-r1-20261212/`.
-One fresh operation pending, not a physical PASS. Production0/0; no deployment/version change.
+### R1 physical result and exact coverage
+
+Executed10526bbb89352c979c5653a05d3035d765f8d9cf; independently checked capsule8/8.
+Sole new operation `preview-sandbox-fe820460090e4750`; launcher21:07:39–21:09:39UTC,
+guest duration113.780s. Fresh authority, isolated3KVM guests; production connections/mutations0/0.
+Admission free12,950,040,576bytes (>12GiB); existing timeouts/TTL unchanged. Guest kernel6.1.0-53
+does not support NS_GET_MNTNS_ID; actual simultaneous held-fstat namespace comparison qualified.
+Old PID617/start3565/Invocation65c2630c→new PID742/start3987/Invocation0c79955a; same boot identity.
+Old dev4/ino4026532228 stayed referenced until new dev4/ino4026532229 was independently checked.
+Old service stopped normally/exit0, old MainPID and admitted RU children pidfd-exited, empty cgroup;
+NL1 receiver child exit independently observed. New active/running MainPID/cgroup, wrapper/interpreter/
+archive/socket/mount/route readbacks PASS. Own descriptors released; no old process/cgroup retained.
+NS_GET_MNTNS_ID path also passes the local host capability smoke; recycled inode regression PASS.
+
+| Physical scope | NL1 | NL2 |
+| --- | --- | --- |
+| Old HTTP / native register | 200 / exit0, admitted in-flight | 200 / exit0 |
+| New HTTP / native register | 200 / exit0, fresh proof | 200 / exit0, fresh proof |
+| Actual generation→OWNER TCP→receiver join | old + new PASS | old + new PASS |
+| Unique peers / AWG / TCP / paid records | 1 / 1 / 1 / 1 | 1 / 1 / 1 / 1 |
+| Bad proof / spent proof / bad binding | 400 / 403 / 503, no extra dispatch | NOT_RUN |
+| Predecessor route / wrong-key transport negative | PASS / PASS | PASS / PASS |
+
+One API identity across all four registrations. NL1 admitted register completes200 after listener
+close/deactivating stop-sigterm; new connection refused, bounded drain DRAIN_TIMEOUT. Capture-busy503
+checked with listener open. Bad-binding restoration and consumed proof PASS. Existing missing-listener,
+old-forwarding, swapped-gateway and wrong-port transport refusals preserved; no fallback dispatch.
+Four actual OWNER-owned socket tuples independently joined to exact receiver SSH_CONNECTION records;
+the common receiver operation label is not used as generation proof. Before/after chains retained.
+Both pre-guard UNKNOWN observations extracted read-only from stopped RU disk and compared with accepted
+observations; diagnostic records remain separate from proofs. No mutating result was UNKNOWN in this run;
+lost-ACK/no-replay behavior is regression-tested, not a physically injected lost-ACK claim.
+Original historical pending byte/inode/mode bindings unchanged; bad-binding creates a separate pending,
+count1→2. Strict drain remains UNSETTLED_OPERATION; no marker settled/erased. Prior historical operations
+and authority unchanged.42 pins preserved; previous R4/LOAD/ROOT R2/HTTP R2 acceptance unchanged.
+Transport, HTTP lifecycle functional acceptance, flush3/3 ACK, packet/diagnostic evidence and runtime
+cleanup PASS. HTTP stops normally without force-kill. All3 VM ACPI waits expire; existing bounded
+launcher process termination completes (forced_shutdown RU/NL1/NL2); container/socket/VM resources absent.
+All3 stopped0600 images and test authority intentionally retained, authority_removed=false. Full cleanup
+NOT_ACCEPTED, overall2B.1 NOT_ACCEPTED, launcher exit1 is expected and not a functional failure.
+First remaining blocker: retained UNKNOWN/test authority prevents strict full acceptance; no HTTP rebind
+blocker remains. No second rehearsal, production apply, login restart, scheduled renewal or next task.
+No deployment/version change; installed/public/invitation versions untouched. Android/YouTube unchanged.
 Rollback: source-only revert of this isolated harness change; no installed runtime changed.
 
 ## OWNER-WEEK-SUCCESSOR-2B.1-HTTP-DRAIN-REBIND

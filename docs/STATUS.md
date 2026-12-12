@@ -1,16 +1,26 @@
 # Текущее состояние / Current state
 
-12December — **OWNER-WEEK-SUCCESSOR-2B.1-HTTP-DRAIN-REBIND-R1: source checkpoint; physical gate pending.**
-Started20:53UTC in VPN dad9 at8fdaee67; production connections/mutations0/0, Android/Even untouched.
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-HTTP-DRAIN-REBIND-R1: functional PASS; overall NOT_ACCEPTED; stop.**
+First timed checkpoint20:54:28UTC in VPN dad9 at8fdaee67; production connections/mutations0/0, Android/Even untouched.
 Original70e44937 independently reproduces four failures: namespace-number reuse, inactive empty cgroup,
 lost release ACK replay and lost finish ACK replay. Kernel mount-namespace ID/boot binding (held-fstat
 fallback), pidfd/starttime/cgroup/InvocationID checks, pre-guard observations, immutable RPC intents,
 read-only UNKNOWN handling and per-generation stop reservation now fail closed. Receiver generation
 requires actual OWNER-owned TCP tuple correlation, not the shared receiver spec label.
 436 pinned-input targeted tests PASS; final43 lifecycle tests include the additional stop-reservation gate.
-One fresh three-VM operation remains permitted after that gate; no old authority/replay permitted.
-Historical UNKNOWN unchanged. Full2B.1 remains NOT_ACCEPTED; runtime cleanup and retained authority
-are explicitly separate from functional acceptance. No deployment/version change.
+Executed10526bbb89352c979c5653a05d3035d765f8d9cf, capsule8/8 verified; sole fresh operation
+preview-sandbox-fe820460090e4750,21:07:39–21:09:39UTC,113.780s guest run, no replay/unknown mutation.
+Guest6.1 lacks NS_GET_MNTNS_ID: simultaneous held-fstat old(4,4026532228)/new(4,4026532229) PASS;
+PID617→742, starttime3565→3987, distinct InvocationIDs/same boot, old/child exit and empty cgroup PASS.
+Old and new NL1/NL2 each HTTP200/registerexit0, four independently joined OWNER-flow/receiver proofs;
+one API identity and one peers/AWG/TCP/paid record per gateway, no duplicate effect. NL1 old admitted
+register completes across normal stop; native400/403/503 negatives on NL1 only, NL2 native negatives NOT_RUN.
+Capture-busy503, both predecessor routes and all existing transport negatives PASS; wrong-key on both NL.
+Original pending unchanged; failed bad-binding adds one distinct pending (1→2), strict drain UNSETTLED_OPERATION.
+Flush3/3 ACK, diagnostics/PCAP/runtime cleanup PASS; own namespace/pidfd descriptors closed.
+All3 private0600 images/test authority retained; authority_removed=false, launcher exit1 intentionally.
+First remaining strict acceptance blocker: retained UNKNOWN/test authority, not HTTP rebind. Full2B.1
+NOT_ACCEPTED; no production readiness/next task.42 pins preserved; production0/0. No deployment/version change.
 
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-HTTP-DRAIN-REBIND: PARTIAL; rebind FAIL; stop.**
 Started19:58:45UTC,25-minute budget. Clean VPN dad9 fast-forwarded0c78cc13→ce684067;

@@ -519,4 +519,9 @@ Receiver spec labels do not establish generation: match each receiver SSH_CONNEC
 OWNER-client-owned socket and the before/after forwarding chain. A missing match refuses acceptance.
 Read `acceptance.json` alongside `http-lifecycle.json` and `cleanup.json`: functional PASS with retained
 UNKNOWN disks/test authority still means overall NOT_ACCEPTED and launcher exit1. Keep the >12GiB gate.
-Only the selected R1 authorizes one new operation; never reuse historical operation authority.
+R1's sole operation preview-sandbox-fe820460090e4750 is now exhausted: functional old/new on both NL,
+actual flow correlation, graceful completion, negatives/predecessor/flush/runtime cleanup PASS.
+Guest6.1 qualified held-fstat fallback; no old process/cgroup retained and all owned descriptors closed.
+Native negative400/403/503 coverage is NL1 only; do not infer NL2 native negative coverage.
+Historical pending stays UNKNOWN, failed binding pending separate; images/test authority retained,
+launcher exit1 and overall NOT_ACCEPTED are deliberate. No replay or second run is authorized.

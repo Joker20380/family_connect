@@ -21,7 +21,7 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-12December — **OWNER-WEEK-SUCCESSOR-2B.1-HTTP-DRAIN-REBIND-R1: selected, bounded correction.**
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-HTTP-DRAIN-REBIND-R1: functional PASS; iteration complete, stop.**
 Dependencies: accepted R4/LOAD/ROOT R2/HTTP R2,42 unchanged pins and retained drain-rebind checkpoint8fdaee67.
 Gate: new mount namespace independently identified across process lifetimes, pidfd-confirmed old exit,
 active/running new MainPID/cgroup/starttime/boot/InvocationID, actual wrapper/socket/mount/archive/route;
@@ -29,7 +29,14 @@ pre-guard diagnostic persistence; no repeated dispatch after lost release/finish
 Require both generations HTTP200/registerexit0 on both NL and same identity, actual OWNER-flow/receiver
 correlation, unchanged historical pending, native negatives, predecessor and flush3/3. Preserve strict
 cleanup/authority gate even with functional PASS. Exactly one fresh isolated rehearsal authorized;
-production0/0, no next task, Android/YouTube and Even unchanged. Source gate PASS; physical pending.
+production0/0, no next task, Android/YouTube and Even unchanged. Source and functional physical gates PASS:
+10526bbb / preview-sandbox-fe820460090e4750,113.780s; old/new NL1/NL2 each200/registerexit0, four actual
+route-generation joins, same identity/no duplicates, graceful NL1 in-flight completion and new namespace.
+Guest6.1 uses held-fstat fallback; both generations' pre-guard observations retained, own descriptors closed.
+Native negatives400/403/503 physically NL1 only; both predecessor routes/transport gates PASS, flush3/3.
+Historical pending retained, bad-binding pending separate; strict drain UNSETTLED_OPERATION. Runtime cleanup
+PASS, test authority/images retained, launcher1; strict full cleanup/overall2B.1 NOT_ACCEPTED. The one run
+is exhausted. First remaining blocker is retained UNKNOWN/test authority, not functional HTTP. Stop here.
 
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-HTTP-DRAIN-REBIND: PARTIAL; iteration complete, stop.**
 Dependencies: accepted R4/LOAD/ROOT R2/HTTP R2,42 unchanged pins. New strict production
