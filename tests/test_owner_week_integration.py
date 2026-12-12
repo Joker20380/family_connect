@@ -45,7 +45,8 @@ def scenario(accepted, tmp_path, monkeypatch):
 
 def inject_scheduled(machine, now, old=False):
     receipt = copy.deepcopy(machine.inventory['health'])
-    receipt.update(binding_operation=machine.candidate['operation'], started_at=now + 1)
+    started = machine.backend.state['switch_at'] + 1
+    receipt.update(binding_operation=machine.candidate['operation'], started_at=started, observed_at=started + 1)
     if not old:
         receipt['operation_id'] = 'scheduled-isolated-successor-fixture'
         for node in receipt['nodes'].values():
@@ -59,7 +60,7 @@ def advance(machine, now, target):
         stage = adapter.STAGES[len(machine.state['steps'])]
         if stage == 'OBSERVE_SCHEDULED_SERVICES':
             inject_scheduled(machine, now)
-        machine.step(now)
+        machine.step(now + len(machine.state['steps']))
 
 
 @pytest.mark.parametrize('reverse', [False, True])
@@ -320,3 +321,13 @@ def test_late_inventory_cannot_be_used_for_effects(scenario):
     with pytest.raises(core.Rejected, match='STALE_INVENTORY'):
         machine.step(machine.inventory['expires_at'])
     assert set(machine.backend.state['bindings'].values()) == {machine.previous['operation']}
+
+
+def test_future_scheduled_receipt_is_not_success(scenario):
+    machine, now = scenario
+    advance(machine, now, 'OBSERVE_SCHEDULED_SERVICES')
+    inject_scheduled(machine, now)
+    machine.backend.state['scheduled']['observed_at'] = now + 100
+    machine.backend.save()
+    with pytest.raises(core.Rejected, match='FRESH_SCHEDULED'):
+        machine.step(now + len(machine.state['steps']))

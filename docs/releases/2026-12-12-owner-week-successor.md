@@ -90,10 +90,11 @@ switch, failed qualification, changed resources, foreign timer holds, missing or
 old scheduled receipts, preview flag flips and isolation path escapes refuse.
 Historical predecessor bytes and original source inputs remain unchanged.
 
-Combined suite: **103 PASS / 0 FAIL / 0 SKIP**, including original60 retained-input
+Combined suite: **104 PASS / 0 FAIL / 0 SKIP**, including original60 retained-input
 tests. Initial regression: **1 expected FAIL before correction**. Runtime effects
 are replaced only in the explicitly isolated backend, not reported as real services.
-Scheduled fixtures exercise receipt freshness/binding logic, not new issuance.
+Scheduled fixtures exercise receipt freshness/binding logic, not new issuance;
+future-dated as well as old scheduled receipts refuse.
 
 - IMPLEMENTATION: port correction, real read-only collector and isolated protocol complete.
 - LIVE PREFLIGHT: PASS for this observed predecessor/candidate; requires fresh recheck later.

@@ -242,7 +242,7 @@ class IsolatedBackend:
             raise TimeoutError('ISOLATED_ACK_LOSS')
         return receipt
 
-    def observe(self, stage, candidate, baseline_operation):
+    def observe(self, stage, candidate, baseline_operation, now):
         self.refresh()
         operation = candidate['operation']
         self.verify_files(candidate)
@@ -269,6 +269,7 @@ class IsolatedBackend:
             receipt = self.state['scheduled']
             core.require(isinstance(receipt, dict) and receipt['operation_id'].startswith('scheduled-') and
                          receipt['operation_id'] != baseline_operation and receipt['started_at'] > self.state['switch_at']
+                         and receipt['started_at'] <= receipt['observed_at'] <= now
                          and receipt['binding_operation'] == operation and
                          receipt['result'] == 'COMMITTED_CLEANED_CURRENT', 'FRESH_SCHEDULED_RECEIPT_REQUIRED')
             nodes = receipt['nodes']
@@ -325,7 +326,7 @@ class Adapter:
                 live.validate_inventory(self.inventory, self.previous, self.candidate, now)
                 result = dict(outcome='OBSERVED', inventory_sha256=self.state['inventory_sha256'])
             else:
-                result = self.backend.observe(stage, self.candidate, self.state['baseline_scheduled'])
+                result = self.backend.observe(stage, self.candidate, self.state['baseline_scheduled'], now)
             self.state['steps'][-1]['result'] = result
             self.state['steps'][-1]['outcome'] = result['outcome']
             self.state['status'] = ('PARTIAL' if result['outcome'] == 'PARTIAL' else
