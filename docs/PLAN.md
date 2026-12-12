@@ -21,6 +21,21 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS: PARTIAL checkpoint; stop this iteration.**
+Dependencies: eb9dc078, accepted HTTP lifecycle10526bbb, retained42 pins and prior native qualifications.
+Completed offline: independent metadata/packages; one common fixture and old/new bindings; checked-origin
+subprocess readbacks for conflicting control.friends packages; scoped LOAD permissions; reproduction and
+fix of masked LOAD failure; strict16-cell aggregation with per-position negative regressions.
+Real prepared guest tree/shared state, origins and clean initial pending/offline strict drain PASS.
+575 scoped regressions PASS; no physical result is inferred from those tests.
+Remaining gate: one real unified admission barrier with no mixed-generation dispatch, generation-aware
+renewal inspect/directory/LOAD clients, causally joined receiver records, all8 OLD then graceful admitted
+HTTP drain and all8 NEW in one fresh three-KVM operation. No synthetic pending or mutating bad-binding.
+Runtime combined path deliberately CLOSED; all16 physical cells/coherence/drain/timers/login/flush NOT_RUN.
+No physical run consumed; this checkpoint is not permission to bypass the gate or reuse offline authority.
+Own offline fixture authority cleaned; historical UNKNOWN/test authority untouched. Disk >12GiB still
+required and currently unmet. Full2B.1 NOT_ACCEPTED; no production action or next task authorized here.
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-HTTP-DRAIN-REBIND-R1: functional PASS; iteration complete, stop.**
 Dependencies: accepted R4/LOAD/ROOT R2/HTTP R2,42 unchanged pins and retained drain-rebind checkpoint8fdaee67.
 Gate: new mount namespace independently identified across process lifetimes, pidfd-confirmed old exit,

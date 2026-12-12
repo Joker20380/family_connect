@@ -39,6 +39,7 @@ FILES = ('scripts/owner_week_service_sandbox.py', 'scripts/owner_week_successor.
          'scripts/owner_week_root_sandbox.py',
          'scripts/owner_week_http_sandbox.py',
          'scripts/owner_week_http_lifecycle_sandbox.py',
+         'scripts/owner_week_combined_sandbox.py',
          'scripts/mesh_kernel_resources.py', 'scripts/test_mesh_host_rpc_kernel.py')
 GATEWAYS = {'nl1': '185.10.158.212', 'nl2': '185.10.158.196'}
 TRANSPORT_STAGES = ('STAGE_NEW_ROUTE', 'VERIFY_NEW_ROUTE')
@@ -822,7 +823,8 @@ def write_response(channel, raw, deadline):
         remaining = remaining[written:]
 
 
-def prepare_images(root):
+def prepare_images(root, *, build_disks=True):
+    require(not (root / 'combined.json').exists() or not build_disks, 'COMBINED_RUNTIME_NOT_QUALIFIED')
     tree = root / 'rootfs'
     tree.mkdir()
     command(['tar', '-xf', str(root / 'rootfs.tar'), '-C', str(tree)], timeout=120)
@@ -861,6 +863,9 @@ def prepare_images(root):
     if (root / 'http.json').exists():
         from scripts import owner_week_http_sandbox as native_http
         http_grant = native_http.prepare_tree(tree, root)
+    if (root / 'combined.json').exists():
+        from scripts import owner_week_combined_sandbox as combined
+        combined.finish_tree(tree, root)
     unit = 'fc-kernel-fixture.service'
     put(tree / 'etc/systemd/system' / unit, '[Unit]\nAfter=local-fs.target\n[Service]\n'
         'ExecStart=/usr/bin/python3.14 /opt/fc-source/scripts/owner_week_service_sandbox.py --guest\n'
@@ -890,6 +895,8 @@ def prepare_images(root):
         put(test / 'authorized_keys', '\n'.join(grants) + '\n')
         put(tree / 'etc/fc-fixture-role', role)
         put(tree / 'etc/hostname', 'fc-owner-test-' + role.lower())
+        if not build_disks:
+            continue
         with (root / (role + '.img')).open('wb') as output:
             output.truncate(2 * 1024**3)
         command(['mkfs.ext4', '-q', '-F', '-d', str(tree), str(root / (role + '.img'))], timeout=120)
@@ -1240,6 +1247,7 @@ def acceptance(result):
                 result.get('packet_evidence') == dict(status='PASS', captures=sorted(CAPTURES), frames_per_capture=6))
     cleanup = result.get('process_cleanup') is True
     return dict(transport_qualification='PASS' if transport else 'FAIL',
+                native_functional_acceptance=native_acceptance(result),
                 http_lifecycle_functional_acceptance=result.get('http_lifecycle', {}).get('status', 'NOT_RUN'),
                 evidence_completeness='PASS' if evidence else 'UNKNOWN',
                 flush_acknowledgement='PASS' if flush else 'UNKNOWN',
@@ -1248,17 +1256,36 @@ def acceptance(result):
                 overall_2b1_acceptance='NOT_ACCEPTED')
 
 
+def native_acceptance(result):
+    selected = set(result.get('selected_native_consumers', []))
+    single = result.get('selected_native_consumer')
+    if single == 'combined':
+        from scripts.owner_week_combined_sandbox import evaluate_matrix
+        return evaluate_matrix(result.get('matrix', []), result.get('operation'))['status']
+    if single:
+        selected.add(single)
+    if result.get('load') is not None:
+        selected.add('load')
+    if result.get('root') is not None:
+        selected.update(('renewal', 'directory'))
+    if not selected:
+        return 'NOT_RUN'
+    return 'PASS' if all(result.get('native_consumers', {}).get(name) == 'PASS' for name in selected) else 'NOT_ACCEPTED'
+
+
 def preserve_unknown_images(result):
+    if result and result.get('selected_native_consumer') == 'combined':
+        return True
     return bool(result and result.get('selected_native_consumer') == 'http-lifecycle') or result is None or bool(result.get('potential_guest_effects') and
         acceptance(result)['transport_run_acceptance'] != 'PASS')
 
 
 def host_exit_code(inside_code, outcome, cleanup):
     verified = outcome is not None and acceptance(outcome)['transport_run_acceptance'] == 'PASS'
-    if outcome is not None and outcome.get('selected_native_consumer'):
-        verified = verified and outcome['native_consumers'].get(outcome['selected_native_consumer']) == 'PASS'
-    if outcome is not None and outcome.get('selected_native_consumers'):
-        verified = verified and all(outcome['native_consumers'].get(name) == 'PASS' for name in outcome['selected_native_consumers'])
+    if outcome is not None:
+        verified = verified and native_acceptance(outcome) in ('PASS', 'NOT_RUN')
+        if outcome.get('selected_native_consumer') == 'combined':
+            verified = False
     removed = all(cleanup.get(key) is True for key in ('container_absent', 'sockets_removed', 'authority_removed'))
     return 0 if inside_code == 0 and verified and removed else 1
 

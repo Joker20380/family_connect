@@ -525,3 +525,25 @@ Guest6.1 qualified held-fstat fallback; no old process/cgroup retained and all o
 Native negative400/403/503 coverage is NL1 only; do not infer NL2 native negative coverage.
 Historical pending stays UNKNOWN, failed binding pending separate; images/test authority retained,
 launcher exit1 and overall NOT_ACCEPTED are deliberate. No replay or second run is authorized.
+
+### SWITCH-CONSUMERS offline checkpoint (12 December)
+
+`scripts/owner_week_combined_sandbox.py --prepare PRIVATE_ROOT` prepares only a new private input bundle.
+Supply separate `--load-identity`, `--root-identity`, `--http-metadata`, `--root-dependencies`,
+`--http-dependencies`, plus the existing `--trust`, `--tools`, `--inventory`, `--native-inputs`.
+Do not pass a previous operation's authority or reuse an existing output directory. In a networkless
+runner with the fresh exported guest rootfs and source capsule, `--tree /work` prepares the common
+fixture and both generations without creating/booting VM disks. Metadata/dependency paths stay private.
+`combined-tree.json` is offline preparation evidence, never 16 native executions or switch acceptance.
+The structural matrix validator requires16 unique consumer/generation/gateway receipts and refuses
+missing/UNKNOWN/foreign/duplicate cells. It does not replace actual native/process/receiver observations.
+
+Combined runtime entry currently refuses `COMBINED_RUNTIME_NOT_QUALIFIED`; do not remove this guard
+until a real unified admission barrier, generation-aware short-lived clients, reliable causal receiver
+joins and clean HTTP in-flight switching are implemented and tested. Standalone ROOT/LOAD qualify still
+target new.json. Do not execute those or the synthetic-pending HTTP scenario as a combined positive run.
+Keep the accepted R1 scenario intact. There was no physical combined run in this iteration; all16 cells,
+physical drain/coherence/timers/login/flush are NOT_RUN, overall2B.1 NOT_ACCEPTED.
+Never delete historical UNKNOWN or authority to make exit0. Only this iteration's never-booted fixture
+trees were removed after an empty actual pending inventory; all private observations/hashes retained.
+The strict >12GiB physical disk gate remains unchanged; no historical image was archived for this checkpoint.

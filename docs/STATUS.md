@@ -1,5 +1,25 @@
 # Текущее состояние / Current state
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS: PARTIAL source checkpoint; physical NOT_RUN.**
+Base eb9dc078, accepted HTTP implementation10526bbb preserved; production connections/mutations0/0.
+Combined sandbox-only **offline** preparation now uses independent ROOT/LOAD/HTTP metadata/dependencies,
+one shared fixture creation and distinct old/new carriers, wrappers and binding receipts without rekeying.
+Actual pinned guest Python3.14 reproduces both control.friends import-order conflicts; isolated subprocess
+readbacks check archive/module origins. LOAD traversal no longer broadens private ROOT/HTTP siblings.
+Original combined-selection logic reproduces LOAD FAIL hidden by HTTP/ROOT PASS (exit0); corrected
+native acceptance refuses it (exit1). All16 matrix positions reject incomplete/foreign/duplicate results.
+Prepared full tree and shared hashes/owners/modes PASS; empty actual capture-gate pending and offline
+strict drain PASS. This is not a native dispatch, HTTP lifecycle rerun or physical switch acceptance.
+575 scoped regressions PASS with actual pinned archives; no historical full-suite rerun.
+First blocker: real unified runtime barrier, generation-aware native dispatch/correlation and clean
+HTTP in-flight orchestration remain unimplemented; combined VM entry explicitly refuses before disks/boot.
+All16 physical cells, transition coherence, new HTTP drain, timers/login, PCAP and flush3/3 NOT_RUN.
+Own never-booted trees/test authority removed after empty pending verification; historical UNKNOWN untouched.
+No physical operation launched, no old images archived/deleted; >12GiB gate unchanged (host below gate).
+Evidence: `/mnt/data/family-connect-work/week-successor-2b1-switch-consumers-20261212/`.
+Full2B.1 NOT_ACCEPTED. Android/YouTube section and Even unchanged; no deployment/version change.
+Stop this iteration; do not treat the offline matrix validator as physical evidence or enable VM bypass.
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-HTTP-DRAIN-REBIND-R1: functional PASS; overall NOT_ACCEPTED; stop.**
 First timed checkpoint20:54:28UTC in VPN dad9 at8fdaee67; production connections/mutations0/0, Android/Even untouched.
 Original70e44937 independently reproduces four failures: namespace-number reuse, inactive empty cgroup,

@@ -63,6 +63,17 @@ def file_binding(path, actual):
                 gid=metadata.st_gid, mode=stat.S_IMODE(metadata.st_mode))
 
 
+def public_directories(tree, starts):
+    for start in starts:
+        core.require(start.is_relative_to(tree), 'LOAD_PUBLIC_SCOPE')
+        for directory, unused_directories, unused_files in os.walk(start):
+            Path(directory).chmod(0o755)
+        parent = start
+        while parent != tree:
+            parent.chmod(0o755)
+            parent = parent.parent
+
+
 def prepare_tree(tree, root):
     from scripts.owner_week_service_sandbox import put, run, save
     spec = json.loads((root / 'load.json').read_bytes())
@@ -109,13 +120,7 @@ def prepare_tree(tree, root):
     public = tree / 'opt/apps/family_connect/state-product-https/config/server-load'
     public.mkdir(parents=True, exist_ok=True)
     os.chown(public, 994, 982)
-    for start in (tree / 'opt/apps', tree / 'opt/fc-source', tree / 'var/lib/fc-profile-control'):
-        for directory, unused_directories, unused_files in os.walk(start):
-            Path(directory).chmod(0o755)
-        parent = start
-        while parent != tree:
-            parent.chmod(0o755)
-            parent = parent.parent
+    public_directories(tree, (tree / BASE.lstrip('/'), tree / 'opt/fc-source', carrier, view))
     spec['checked_bindings'] = checked
     spec['wrapper_sha256'] = core.digest((carrier / 'ssh').read_bytes())
     spec['route_sha256'] = core.digest(core.canonical(config))

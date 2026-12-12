@@ -284,10 +284,18 @@ def gateway_setup():
     return result
 
 
-def readback():
+def readback(*, isolated=False):
+    if not isolated and Path('/opt/fc-test/combined.json').exists():
+        from scripts.owner_week_service_sandbox import run
+        return json.loads(run(['/usr/bin/python3.14', '-I', str(Path(__file__).resolve()),
+            '--readback-isolated'], env=dict(PATH='/usr/bin:/bin', LANG='C')).stdout)
     from scripts.owner_week_service_sandbox import guest_boundary
     node = guest_boundary().lower()
     imports()
+    if isolated:
+        from control.friends import profile_store
+        core.require(core.digest(Path(PUBLIC + '/api.pyz').read_bytes()) == API_SHA and
+            profile_store.__file__ == PUBLIC + '/api.pyz/control/friends/profile_store.py', 'ROOT_PROFILE_MODULE_ORIGIN')
     from node import construct
     participant, expected = construct(Path(PRIVATE) / node / 'node.json')
     try:
@@ -471,7 +479,9 @@ def evaluate(consumer, result, readbacks, records):
 
 
 if __name__ == '__main__':
-    if sys.argv[1:] == ['--materials']:
+    if sys.argv[1:] == ['--readback-isolated']:
+        print(json.dumps(readback(isolated=True)))
+    elif sys.argv[1:] == ['--materials']:
         materials()
     elif sys.argv[1:] == ['--receiver']:
         receiver()

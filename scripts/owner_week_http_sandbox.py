@@ -208,7 +208,11 @@ def initialize_paid_state(root, node):
         os.close(directory)
 
 
-def paid_readback():
+def paid_readback(*, isolated=False):
+    if not isolated and Path('/opt/fc-test/combined.json').exists():
+        from scripts.owner_week_service_sandbox import run
+        return json.loads(run(['/usr/bin/python3.14', '-I', str(Path(__file__).resolve()),
+            '--paid-readback-isolated'], env=dict(PATH='/usr/bin:/bin', LANG='C')).stdout)
     archive = AWG / 'paid-transport.pyz'
     core.require(core.digest(archive.read_bytes()) == PAID_SHA, 'HTTP_PAID_ARCHIVE')
     sys.path.insert(0, str(archive))
@@ -572,4 +576,7 @@ def evaluate(result, readbacks):
 
 
 if __name__ == '__main__':
-    {'--materials': materials, '--receiver': receiver, '--client': client}[sys.argv[1]]()
+    if sys.argv[1:] == ['--paid-readback-isolated']:
+        print(json.dumps(paid_readback(isolated=True)))
+    else:
+        {'--materials': materials, '--receiver': receiver, '--client': client}[sys.argv[1]]()

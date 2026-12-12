@@ -1,5 +1,44 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS — PARTIAL checkpoint
+
+Started21:51:52UTC from eb9dc078 in VPN dad9; budget30 minutes including cleanup. No production
+connections/mutations, no Even/Android work, no deployment/version change. HTTP10526bbb lifecycle source,
+its negatives/no-replay proofs and all historical evidence remain accepted and unchanged.
+
+Implemented a sandbox-only offline combined preparation module, not a completed runtime orchestrator.
+ROOT/LOAD/HTTP receive separate identity and dependency inputs. Common fixture/key/material creation is
+once per prepared tree; old/new carrier definitions, wrapper hashes, overrides and observations differ.
+Old ROOT/LOAD binding generation checks shared file hashes/owners/modes instead of regenerating fixtures.
+Exclusive binding intents and generation/consumer/node/attempt receipt naming preserve no-replay scope.
+Pinned guest Python3.14 confirms both control.friends import orders fail in one interpreter; separate
+read-only subprocess imports resolve exact pinned archive origins. LOAD now traverses only its public
+subtrees/ancestors, not all /opt/apps or /var/lib/fc-profile-control; final private owners/modes unchanged.
+
+Original host_exit_code from eb9dc078 returns0 for LOAD FAIL plus HTTP/ROOT PASS; corrected logic returns1
+and reports native_functional_acceptance=NOT_ACCEPTED. Strict matrix aggregation rejects each of16 cells
+when missing, duplicate, foreign operation/generation, failed/unknown/not-run or incompletely proven.
+This structural aggregation is not a physical evidence producer. Runtime combined entry is explicitly
+closed before image creation/VM boot; existing single-mode rehearsal must not run this fixture.
+
+Full networkless prepared tree and actual pinned inputs: PASS. Separate final audit confirms unchanged
+shared fixtures, both guest import orders with isolated origins, exact capture-gate pending=[] and
+offline strict drain PASS. No registrations, native consumer execution or actual service/timer switch.
+575 focused tests PASS (combined/service/HTTP/lifecycle, real pinned input environment),3.67s;
+earlier278 combined and572 intermediate results are superseded, not added to the final count.
+All16 physical matrix cells NOT_RUN; coherent transition, admitted HTTP drain, PCAP and flush3/3 NOT_RUN.
+Own two never-booted preparation trees/test authority removed only after checking no pending/VM images.
+Historical UNKNOWN disks/authority untouched; no reversible archival attempted and >12GiB gate preserved.
+After cleanup free10,177,355,776 bytes, below required12,884,901,888; physical disk admission NOT_ACCEPTED.
+
+First blocker: implement/verify the actual unified barrier, generation-scoped native calls and receiver
+correlation plus clean HTTP in-flight orchestration before authorizing physical entry. ROOT/LOAD standalone
+qualify paths still target new.json and must not be used as a combined old/new executor. No physical
+operation launched; no physical launcher exit exists. Offline command/audit exit0 is not overall acceptance.
+Matrix functional acceptance NOT_RUN; overall2B.1 NOT_ACCEPTED; timer/login qualification NOT_RUN.
+Evidence: `/mnt/data/family-connect-work/week-successor-2b1-switch-consumers-20261212/` (private, not Git).
+Rollback: ordinary source revert only, no deployed service to roll back. Stop after this checkpoint.
+
 ## OWNER-WEEK-SUCCESSOR-2B.1-HTTP-DRAIN-REBIND-R1
 
 Source checkpoint from8fdaee67, first timed checkpoint20:54:28UTC,25-minute budget including cleanup.
