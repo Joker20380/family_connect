@@ -263,7 +263,7 @@ QEMU PID ownership before setup. RPC responses handle partial writes without ext
 the existing idle deadline. These changes have regression tests, not a second VM run.
 R1's historical root cause and the precise QEMU disconnection mechanism remain unproven.
 
-### 2B.0 recovery boundaries
+### R3 Ethernet and evidence gate
 
 R3 sandbox qualification additionally requires a loopback-only runner, reciprocal
 QEMU TCP inode/PID ownership, exact netdev/virtio MAC argv and passive QMP network/PCI
@@ -273,6 +273,10 @@ direction, bound to one random run nonce and exact endpoint MACs. Independent ra
 Ethernet receivers must confirm all frames; no SSH warmup, ARP or forwarding is used.
 All four pcap files must be valid, untruncated and contain exactly those six frames
 per link endpoint within the qualification interval. Empty/missing evidence is UNKNOWN.
+The interval is bracketed by same-inode capture byte offsets before arm and after
+independent receipt, not pcap wall-clock timestamps: QEMU filter-dump uses virtual
+time plus per-process start seconds. Missing windows, inode replacement and frames
+outside the captured byte interval fail closed. No retrospective window is invented.
 Successful L2 automatically continues both generations in the same one-shot run,
 including simultaneous old/new verification; L2 itself is not transport acceptance.
 Sandbox control uses request IDs/action binding and deadline-bounded raw socket reads.
@@ -280,6 +284,12 @@ Late timed-out responses are discarded by ID, never treated as flush ACKs. No re
 is redispatched; every mandatory flush runs before heavy final diagnostics. Production
 RPC is unchanged. Raw captures, restored test images and all key-bearing evidence stay
 private; failed operations retain their stopped images. ACPI timeout is separate.
+
+The sole R3 run proved Ethernet in all four directions but stopped before STAGE_OLD
+because its earlier clock comparison rejected valid QEMU timestamps. The byte-window
+correction has unit tests only; neither transport generation is accepted by R3.
+
+### 2B.0 recovery boundaries
 
 The original inventory remains valid for at most120s: staging and switching after
 expiry still refuse. After a confirmed switch, each continuation independently

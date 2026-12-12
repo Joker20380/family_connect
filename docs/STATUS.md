@@ -1,15 +1,20 @@
 # Текущее состояние / Current state
 
-12December — **OWNER-WEEK-SUCCESSOR-2B.1-R3: isolated qualification checkpoint.**
-R3 adds a four-direction, nonce/MAC-bound Ethernet gate before STAGE_OLD, requires
-four valid captures, and records reciprocal QEMU sockets/PIDs/argv/QMP before/after
-setup and on first failure. Sandbox-only correlated raw-socket RPC avoids poisoned
-makefile timeout streams; mandatory one-dispatch flush precedes heavy diagnostics.
-R2 exact capsule differs in sequential boot, socket admission and partial writes;
-its precise failure cause remains INCONCLUSIVE. No production RPC or installed
-version changed. One fresh rehearsal is authorized, not yet accepted; no2B.2.
-Four stopped historical test disks were losslessly archived with full restoration,
-SHA256 and metadata verification; R2 images/captures untouched. >12GiB gate unchanged.
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-R3: Ethernet PASS; transport NOT_ACCEPTED.**
+One77.254s rehearsal on exact9fcb4a48: reciprocal QEMU TCP/PID/netdev/virtio/QMP
+checks PASS before/after setup and at first failure. All four Ethernet directions
+independently confirm3/3 nonce/MAC-bound frames; all four pcaps contain six exact
+matching frames. First failure+31.452s: PCAP_QUALIFICATION_INTERVAL, before STAGE_OLD.
+QEMU dump timestamps use virtual time plus per-process start seconds, not host wall
+time; that comparison was invalid. Predecessor/successor/parallel/negative gates
+NOT_RUN. All3 flush ACKs and diagnostics PASS; QEMU/container/sockets stopped, ACPI
+timeouts separate. Images/pcaps retained privately; original result stays NOT_ACCEPTED.
+Post-run source replaces clock comparison with capture inode/byte-offset windows;
+this correction is unit-tested, NOT VM-qualified. No second rehearsal or2B.2.
+255 OWNER tests PASS/no skips (233 existing+22 new);42 pins unchanged. Four stopped
+historical disks losslessly archived/restored for capacity; R2 UNKNOWN untouched.
+Admission13,231,321,088bytes (>12GiB unchanged). R2 cause remains INCONCLUSIVE.
+Production connections/mutations=0; installed/public versions and production RPC unchanged.
 
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-R2: boundary localized; TRANSPORT FAIL.**
 One fresh90.925s three-KVM run, systemd/agent/MAC/address/source/reverse-route checks PASS.

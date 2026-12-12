@@ -21,13 +21,16 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-12December — **OWNER-WEEK-SUCCESSOR-2B.1-R3: selected bounded isolated task.**
-Dependency: unchanged42 retained inputs and original resource/identity/TTL gates.
-Before route effects require reciprocal QEMU ownership and four-direction Ethernet
-delivery with four matching pcaps. Only that same authorized run may continue through
-both generations, independent gateway evidence, parallel forwarding and negatives.
-Completion requires all three flush ACKs, complete evidence and stopped QEMU; UNKNOWN
-is retained without replay. Production connections/mutations=0; no2B.2/native consumers.
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-R3: single run exhausted; stop.**
+Four-direction Ethernet and reciprocal QEMU backend ownership PASS. Four pcaps match
+all24 endpoint frame records, but the executed wall-clock interval check incorrectly
+compared QEMU virtual timestamps; operation stopped before STAGE_OLD, NOT_ACCEPTED.
+No predecessor/successor/parallel/negative transport qualification occurred. All3
+flush ACKs, diagnostics and process cleanup confirmed; stopped images/pcaps retained.
+Capture inode/byte-offset interval correction is source-only with regression coverage.
+Next requires separate authorization/capacity for a fresh rehearsal of that gate and
+both transports, not replay of R3.255 retained-input tests PASS;42 pins unchanged.
+No2B.2/native consumers, switch, production connection/mutation or installed change.
 
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-R2: authorized run exhausted; stop.**
 Exact MAC mapping and passive address/source/reverse-route assertions passed on three

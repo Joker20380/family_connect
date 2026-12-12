@@ -29,6 +29,49 @@ Evidence root: `week-successor-2b1-r3-20261212` (private0700). One new rehearsal
 this checkpoint does not claim VM qualification, acceptance, native consumers or2B.2.
 Rollback is source-only revert of this isolated harness; no service rollback required.
 
+### R3 sole rehearsal result and post-run correction
+
+Executed immutable source9fcb4a48717f30505486cca9af8215913fb3f832, operation
+`preview-sandbox-d88736c37b544b52`, started13:22:39UTC. Resource admission free
+13,231,321,088bytes (12.32GiB), original >12GiB/3CPU/2400MiB limits unchanged.
+Guest7110fc4a… and runner eedc1779… immutable IDs/executable/KVM preflight PASS.
+Sequential boot, both reciprocal TCP connections/inodes/QEMU PIDs, exact argv/netdev
+and virtio MAC mappings, QMP running/network/PCI observations PASS before setup,
+after setup and on failure. No disconnected backend or conflicting endpoint observed.
+This does not retrospectively establish R2's cause: it remains INCONCLUSIVE.
+
+RU→NL1, NL1→RU, RU→NL2, NL2→RU each sent3 and independently received3 matching
+nonce/MAC-bound experimental Ethernet frames. Four valid untruncated pcaps each
+contain the exact six expected frames (24 endpoint observations,12 transmitted frames).
+At+31.452s, the additional pre-STAGE_OLD evidence gate rejected
+`PCAP_QUALIFICATION_INTERVAL`: NL1/NL2 pcap times preceded the wall-clock request
+interval despite proven receipt. Installed QEMU7.2.22 filter-dump uses
+`QEMU_CLOCK_VIRTUAL` plus per-process start seconds, confirmed in the
+[matching upstream source](https://github.com/qemu/qemu/blob/v7.2.22/net/dump.c).
+Thus the executed interval comparison was invalid, not evidence of failed Ethernet.
+The frozen result is not rewritten or promoted: evidence completeness UNKNOWN,
+transport NOT_ACCEPTED, predecessor NL1/NL2 NOT_RUN, successor NL1/NL2 NOT_RUN,
+independent gateway route readback/parallel forwarding/negative routes NOT_RUN.
+
+Total VM operation77.254s. All3 mandatory single-dispatch flush ACKs PASS, then all3
+diagnostic readbacks PASS. All3 ACPI waits expired; bounded termination stopped all
+QEMU, runner and own sockets. No active test process remains. Three0600 stopped
+images and four0600 pcaps retained under0700 private parent, containing test keys;
+rootfs/export intermediates removed. No production connections/mutations, OWNER or
+host agent changes.42 pinned inputs independently revalidated unchanged. Available
+capacity after retained failed operation approximately10.23GiB; no second run started.
+
+Post-run correction brackets each capture by device/inode/byte offsets before arm
+and after independent receipt, rejecting missing/replaced/short intervals, malformed
+headers, wrong frames/nonces and incomplete files without comparing clock domains.
+Added offset-clock and fragmented late-RPC-response regressions. Final retained-input
+suite255 PASS/0 FAIL/0 SKIP (original233+22); pre-run250 PASS. Post-run correction
+is **not VM-qualified** and cannot supply missing historical windows retroactively.
+Exact executed capsule, first failure, backend snapshots, frame counts, original
+result and private SHA256 manifest retained. Remaining blocker: a separately
+authorized, capacity-admitted fresh run of the corrected capture gate and both
+transports. No replay,2B.2, native consumer readiness, release or deployment.
+
 Selected task: `OWNER-WEEK-SUCCESSOR-1`; VPN branch only, source/preparation scope.
 No application version or public artifact changes. No production deployment,
 renewal/replay, traffic probe, VM, Docker, CI wait or OWNER/timer change.

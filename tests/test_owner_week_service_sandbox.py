@@ -557,7 +557,7 @@ def test_real_makefile_timeout_poisoning_reproduced():
         server.close()
 
 
-@pytest.mark.parametrize('reply', ['valid', 'late-only', 'wrong-id', 'wrong-action'])
+@pytest.mark.parametrize('reply', ['valid', 'valid-fragmented', 'late-only', 'wrong-id', 'wrong-action'])
 def test_real_socketpair_late_diagnostics_cannot_ack_flush(reply):
     import socket
     import threading
@@ -570,10 +570,13 @@ def test_real_socketpair_late_diagnostics_cannot_ack_flush(reply):
         try:
             with server.makefile('rb') as stream:
                 diagnostic = json.loads(stream.readline())
+                late = json.dumps(dict(ok=True, result=dict(flushed=True),
+                    request_id=diagnostic['request_id'], action='diagnostics')).encode() + b'\n'
+                if reply == 'valid-fragmented':
+                    server.sendall(late[:17])
                 flush = json.loads(stream.readline())
                 dispatched.extend([diagnostic['action'], flush['action']])
-                server.sendall(json.dumps(dict(ok=True, result=dict(flushed=True),
-                    request_id=diagnostic['request_id'], action='diagnostics')).encode() + b'\n')
+                server.sendall(late[17:] if reply == 'valid-fragmented' else late)
                 if reply != 'late-only':
                     server.sendall(json.dumps(dict(ok=True, result=dict(flushed=True),
                         request_id='unrecognized' if reply == 'wrong-id' else flush['request_id'],
@@ -587,7 +590,7 @@ def test_real_socketpair_late_diagnostics_cannot_ack_flush(reply):
     try:
         with pytest.raises(TimeoutError):
             guest.request('diagnostics', _timeout=.02)
-        assert guest.flush_confirmed()['result'] == ('PASS' if reply == 'valid' else 'UNKNOWN')
+        assert guest.flush_confirmed()['result'] == ('PASS' if reply.startswith('valid') else 'UNKNOWN')
     finally:
         guest.disconnect()
         worker.join(timeout=2)
@@ -595,7 +598,8 @@ def test_real_socketpair_late_diagnostics_cannot_ack_flush(reply):
     assert dispatched == ['diagnostics', 'flush']
 
 
-@pytest.mark.parametrize('defect', [None, 'missing', 'empty', 'wrong-nonce', 'outside-interval', 'truncated'])
+@pytest.mark.parametrize('defect', [None, 'missing', 'empty', 'wrong-nonce', 'outside-interval', 'truncated',
+                                  'qemu-clock-offset', 'missing-window', 'replaced-inode', 'bad-header'])
 def test_four_pcap_exact_ethernet_evidence(tmp_path, defect):
     import struct
     nonce = 'a' * 32
@@ -614,6 +618,8 @@ def test_four_pcap_exact_ethernet_evidence(tmp_path, defect):
                 raw += struct.pack('<IIII', 10, 0, len(frame), len(frame)) + frame
             (tmp_path / (role + '-' + link + '.pcap')).write_bytes(raw)
     capture = tmp_path / 'RU-nl1.pcap'
+    ethernet['capture_end'] = sandbox.capture_snapshot(tmp_path)
+    ethernet['capture_start'] = {name: dict(metadata, size=24) for name, metadata in ethernet['capture_end'].items()}
     if defect == 'missing':
         capture.unlink()
     elif defect == 'empty':
@@ -621,10 +627,20 @@ def test_four_pcap_exact_ethernet_evidence(tmp_path, defect):
     elif defect == 'wrong-nonce':
         capture.write_bytes(capture.read_bytes().replace(nonce.encode(), b'b' * 32))
     elif defect == 'outside-interval':
-        ethernet['started'] = 10.1
+        ethernet['capture_start']['RU-nl1.pcap']['size'] += 1
     elif defect == 'truncated':
         capture.write_bytes(capture.read_bytes()[:-1])
-    if defect:
+    elif defect == 'qemu-clock-offset':
+        ethernet['started'], ethernet['finished'] = 100.2, 100.8
+    elif defect == 'missing-window':
+        del ethernet['capture_start']
+    elif defect == 'replaced-inode':
+        ethernet['capture_start']['RU-nl1.pcap']['inode'] += 1
+    elif defect == 'bad-header':
+        raw = bytearray(capture.read_bytes())
+        raw[4:6] = b'\x03\x00'
+        capture.write_bytes(raw)
+    if defect and defect != 'qemu-clock-offset':
         with pytest.raises(ValueError):
             sandbox.capture_evidence(tmp_path, ethernet)
     else:
@@ -640,6 +656,9 @@ def test_empty_capture_set_never_completes_evidence():
 
 @pytest.mark.parametrize('lost', [None, 'RU-nl1', 'RU-nl2', 'NL1-ru', 'NL2-ru'])
 def test_ethernet_gate_requires_all_four_independent_receivers(tmp_path, lost):
+    import struct
+    for name in sandbox.CAPTURES:
+        (tmp_path / name).write_bytes(struct.pack('<IHHIIII', 0xa1b2c3d4, 2, 4, 0, 0, 65536, 1))
     actions = []
     class Peer:
         def __init__(self, role):
