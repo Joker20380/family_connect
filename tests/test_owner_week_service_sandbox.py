@@ -148,4 +148,184 @@ def test_unknown_evidence_is_not_deleted():
     assert sandbox.preserve_unknown_images(None)
     assert sandbox.preserve_unknown_images(dict(potential_guest_effects=True, diagnostic_errors=dict(RU='TimeoutError')))
     assert not sandbox.preserve_unknown_images(dict(potential_guest_effects=False))
-    assert not sandbox.preserve_unknown_images(dict(potential_guest_effects=True, diagnostic_errors={}))
+    assert sandbox.preserve_unknown_images(dict(potential_guest_effects=True, diagnostic_errors={}))
+
+
+def test_unknown_mandatory_flush_retains_images():
+    result = dict(status='TRANSPORT_QUALIFIED_NATIVE_CONSUMERS_NOT_RUN',
+                  potential_guest_effects=True, diagnostic_errors={}, process_cleanup=True,
+                  flush=dict(RU=dict(result='PASS', acknowledged=True),
+                             NL1=dict(result='UNKNOWN'), NL2=dict(result='PASS', acknowledged=True)))
+    assert sandbox.preserve_unknown_images(result)
+
+
+def test_initial_eof_then_hello(monkeypatch):
+    monkeypatch.setattr(sandbox.os, 'umask', lambda unused: 0o022)
+    class Channel:
+        reads = iter([b'', b'{"action":"hello"}\n'])
+        responses = []
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *unused):
+            return False
+
+        def readline(self, unused):
+            try:
+                return next(self.reads)
+            except StopIteration:
+                raise InterruptedError('TEST_COMPLETE')
+
+        def write(self, raw):
+            self.responses.append(json.loads(raw))
+
+    channel = Channel()
+    monkeypatch.setattr('builtins.open', lambda *args, **kwargs: channel)
+    monkeypatch.setattr(sandbox, 'guest_boundary', lambda: 'RU')
+    monkeypatch.setattr(sandbox, 'control_device', lambda: Path('/dev/vport0p1'), raising=False)
+    with pytest.raises(InterruptedError, match='TEST_COMPLETE'):
+        sandbox.guest_agent()
+    assert channel.responses == [dict(ok=True, result=dict(role='RU'))]
+
+
+def test_generation_echo_does_not_prove_new_forwarding(retained, monkeypatch):
+    unused_previous, unused_old, new, overrides = retained
+    spec = sandbox.fixture_spec(new, overrides)
+    monkeypatch.setattr(sandbox, 'guest_boundary', lambda: 'RU')
+    monkeypatch.setattr(Path, 'read_bytes', lambda path: core.canonical(spec))
+    monkeypatch.setattr(Path, 'stat', lambda path: SimpleNamespace(st_mode=0o140660, st_uid=0, st_gid=982))
+    def external(arguments, **kwargs):
+        if arguments[0] == 'ssh':
+            node = next(node for node in core.NODES if sandbox.GATEWAYS[node] in arguments[-2])
+            return SimpleNamespace(returncode=0, stdout=json.dumps(dict(node=node.upper(),
+                generation='new', action='fixture-read-only')).encode(), stderr=b'')
+        return SimpleNamespace(returncode=0, stdout=b'ExecStart=OLD_FORWARDING\n', stderr=b'')
+    monkeypatch.setattr(sandbox, 'run', external)
+    with pytest.raises(ValueError):
+        sandbox.guest_verify('new')
+
+
+@pytest.mark.parametrize('scenario', ['late', 'absent', 'ambiguous', 'not-ready'])
+def test_control_device_bounded_discovery(tmp_path, monkeypatch, scenario):
+    clock = [0.0]
+    monkeypatch.setattr(sandbox.time, 'monotonic', lambda: clock[0])
+    monkeypatch.setattr(sandbox, 'run', lambda *args, **kwargs: None)
+    original_exists = Path.exists
+    monkeypatch.setattr(Path, 'exists', lambda path: scenario != 'not-ready' if str(path).startswith('/dev/vport')
+                        else original_exists(path))
+    def create(name):
+        directory = tmp_path / name
+        directory.mkdir(exist_ok=True)
+        (directory / 'name').write_text('fc.fixture\n')
+    def advance(duration):
+        clock[0] += duration
+        if scenario == 'late' and clock[0] >= .2:
+            create('vport0p1')
+    monkeypatch.setattr(sandbox.time, 'sleep', advance)
+    if scenario == 'ambiguous':
+        create('vport0p1')
+        create('vport1p1')
+    if scenario == 'not-ready':
+        create('vport0p1')
+    if scenario == 'late':
+        assert sandbox.control_device(root=tmp_path, timeout=1) == Path('/dev/vport0p1')
+        assert clock[0] >= .2
+    else:
+        with pytest.raises(ValueError, match='CONTROL_DEVICE_' + ('AMBIGUOUS' if scenario == 'ambiguous' else 'TIMEOUT')):
+            sandbox.control_device(root=tmp_path, timeout=1)
+        assert clock[0] < 1.2
+
+
+@pytest.mark.parametrize('missing', ['RU', 'NL1', 'NL2'])
+def test_transport_success_requires_all_flush_acknowledgements(missing):
+    result = dict(status='TRANSPORT_QUALIFIED_NATIVE_CONSUMERS_NOT_RUN', process_cleanup=True,
+                  potential_guest_effects=True, diagnostic_errors={}, diagnostic_roles=list(sandbox.ROLES),
+                  flush={role: dict(result='PASS', acknowledged=True) for role in sandbox.ROLES})
+    assert sandbox.acceptance(result)['transport_run_acceptance'] == 'PASS'
+    assert sandbox.acceptance(result)['overall_2b1_acceptance'] == 'NOT_ACCEPTED'
+    result['flush'][missing] = dict(result='UNKNOWN')
+    assert sandbox.acceptance(result)['transport_qualification'] == 'PASS'
+    assert sandbox.acceptance(result)['transport_run_acceptance'] == 'NOT_ACCEPTED'
+    assert sandbox.preserve_unknown_images(result)
+
+
+@pytest.mark.parametrize('missing', ['diagnostic_roles', 'process_cleanup', 'status'])
+def test_missing_acceptance_evidence_preserves_private_disks(missing):
+    result = dict(status='TRANSPORT_QUALIFIED_NATIVE_CONSUMERS_NOT_RUN', process_cleanup=True,
+                  potential_guest_effects=True, diagnostic_errors={}, diagnostic_roles=list(sandbox.ROLES),
+                  flush={role: dict(result='PASS', acknowledged=True) for role in sandbox.ROLES})
+    del result[missing]
+    assert sandbox.preserve_unknown_images(result)
+    assert sandbox.acceptance(result)['transport_run_acceptance'] == 'NOT_ACCEPTED'
+
+
+@pytest.mark.parametrize('bad', ['container_absent', 'sockets_removed', 'authority_removed', 'flush', 'inside'])
+def test_host_exit_does_not_hide_unconfirmed_cleanup(bad):
+    outcome = dict(status='TRANSPORT_QUALIFIED_NATIVE_CONSUMERS_NOT_RUN', process_cleanup=True,
+                   diagnostic_roles=list(sandbox.ROLES),
+                   flush={role: dict(result='PASS', acknowledged=True) for role in sandbox.ROLES})
+    cleanup = dict(container_absent=True, sockets_removed=True, authority_removed=True)
+    assert sandbox.host_exit_code(0, outcome, cleanup) == 0
+    code = 0
+    if bad == 'flush':
+        outcome['flush']['NL1'] = dict(result='UNKNOWN')
+    elif bad == 'inside':
+        code = 1
+    else:
+        cleanup[bad] = False
+    assert sandbox.host_exit_code(code, outcome, cleanup) == 1
+
+
+def test_image_preflight_does_not_create_operation(tmp_path, monkeypatch):
+    calls = []
+    def command(arguments):
+        calls.append(arguments)
+        raise RuntimeError('MISSING_GUEST_DEPENDENCY')
+    monkeypatch.setattr(sandbox, 'command', command)
+    with pytest.raises(RuntimeError, match='MISSING_GUEST_DEPENDENCY'):
+        sandbox.image_preflight('sha256:guest', 'sha256:runner')
+    assert not list(tmp_path.iterdir())
+    assert '--network' in calls[0] and 'none' in calls[0]
+    assert all('/mnt/' not in argument and 'SSH_AUTH_SOCK' not in argument for argument in calls[0])
+
+
+@pytest.mark.parametrize('bad_route', ['old-forwarding', 'swapped-gateway', 'wrong-port', 'missing-listener'])
+def test_independent_chain_rejects_misrouting_before_ssh(retained, monkeypatch, bad_route):
+    unused_previous, old, new, overrides = retained
+    spec = sandbox.fixture_spec(new, overrides)
+    port = {'old-forwarding': old['ports']['nl1'], 'swapped-gateway': new['ports']['nl2'],
+            'wrong-port': 53999, 'missing-listener': new['ports']['nl1']}[bad_route]
+    socket_unit = spec['paths']['socket_units']['nl1']
+    proxy_unit = spec['paths']['proxy_units']['nl1']
+    def state(name):
+        return dict(ActiveState='active', Listen=spec['paths']['sockets']['nl1'] + ' (Stream)',
+                    Triggers=proxy_unit, ExecStart='127.0.0.1:' + str(port),
+                    FragmentPath='/run/systemd/system/' + name)
+    monkeypatch.setattr(sandbox, 'unit_state', state)
+    monkeypatch.setattr(sandbox, 'binding', lambda path: dict(next(entry for entry in spec['components'].values()
+                                                                if entry['path'] == path), uid=0, gid=0))
+    monkeypatch.setattr(Path, 'read_text', lambda path: 'header\n')
+    monkeypatch.setattr(sandbox, 'run', lambda *args, **kwargs: pytest.fail('Silent fallback/SSH'))
+    reason = 'LISTENER_MISSING_OR_AMBIGUOUS' if bad_route == 'missing-listener' else 'PROXY_DESTINATION_BINDING'
+    with pytest.raises(ValueError, match=reason):
+        sandbox.route_chain(spec, 'nl1', 'new')
+
+
+def test_permanent_initial_eof_has_deadline(monkeypatch):
+    monkeypatch.setattr(sandbox.os, 'umask', lambda unused: 0o022)
+    clock = [0.0]
+    monkeypatch.setattr(sandbox.time, 'monotonic', lambda: clock[0])
+    monkeypatch.setattr(sandbox.time, 'sleep', lambda delay: clock.__setitem__(0, clock[0] + delay))
+    monkeypatch.setattr(sandbox, 'control_device', lambda: Path('/dev/vport0p1'))
+    class ClosedChannel:
+        def __enter__(self):
+            return self
+        def __exit__(self, *unused):
+            return False
+        def readline(self, unused):
+            return b''
+    monkeypatch.setattr('builtins.open', lambda *args, **kwargs: ClosedChannel())
+    with pytest.raises(ValueError, match='CONTROL_INITIAL_EOF_TIMEOUT'):
+        sandbox.guest_agent()
+    assert 120 <= clock[0] < 120.2

@@ -10,6 +10,7 @@ import base64
 import copy
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import socket
@@ -27,7 +28,7 @@ from scripts.test_mesh_host_rpc_kernel import Guest, command
 
 SOURCE = Path(__file__).resolve().parents[1]
 BASE_IMAGE = 'fc-host-rpc-kernel-base:20261210'
-RUNNER_IMAGE = 'family-connect-qemu-check:local'
+RUNNER_IMAGE = 'fc-owner-week-qemu:2b1-r1'
 MIN_DISK_BYTES = 12 * 1024**3
 ROLES = ('RU', 'NL1', 'NL2')
 FILES = ('scripts/owner_week_service_sandbox.py', 'scripts/owner_week_successor.py',
@@ -115,7 +116,9 @@ def binding(path):
 
 def guest_boundary():
     require(os.geteuid() == 0 and Path('/proc/1/comm').read_text().strip() == 'systemd', 'SYSTEMD_PID1')
-    require(Path('/dev/virtio-ports/fc.fixture').exists() and
+    ports = [entry for entry in Path('/sys/class/virtio-ports').glob('*')
+             if (entry / 'name').is_file() and (entry / 'name').read_text().strip() == 'fc.fixture']
+    require(len(ports) == 1 and Path('/dev/' + ports[0].name).exists() and
             Path('/etc/fc-owner-kvm-test').read_text().strip() == 'NO_PRODUCTION_AUTHORITY', 'KVM_BOUNDARY')
     require(not run(['ip', 'route', 'show', 'default']).stdout.strip(), 'DEFAULT_ROUTE_FORBIDDEN')
     return Path('/etc/fc-fixture-role').read_text().strip()
@@ -136,6 +139,7 @@ def guest_setup():
         run(['ip', 'addr', 'add', GATEWAYS[role.lower()] + '/32', 'dev', 'eth0'])
         run(['ip', 'route', 'add', '10.87.' + str(index) + '.1/32', 'dev', 'eth0'])
     run(['groupadd', '-g', '982', 'fc-load'])
+    run(['usermod', '-p', '*', 'root'])
     Path('/run/sshd').mkdir(exist_ok=True)
     Path('/root/.ssh').mkdir(mode=0o700, exist_ok=True)
     put('/etc/ssh/sshd_config.fc-test', 'Port 22\nListenAddress 0.0.0.0\nHostKey /opt/fc-test/host\n'
@@ -185,6 +189,10 @@ def forced():
     require(arguments[:8] == expected and len(arguments) == 11 and arguments[9] == '--token', 'FORCED_COMMAND')
     watchdog = Path(expected[6])
     require(arguments[8] == core.digest(watchdog.read_bytes()), 'WATCHDOG_BINDING')
+    save('/opt/fc-test/' + generation + '.forward-session.json', dict(
+        generation=generation, operation=spec['operation'], pid=os.getpid(), parent=os.getppid(),
+        ancestors=ancestors(os.getppid()),
+        connection=os.environ['SSH_CONNECTION'], watchdog_sha256=arguments[8], at=time.time()))
     os.execv(arguments[1], arguments[1:])
 
 
@@ -233,15 +241,113 @@ def guest_stage(generation):
     return result
 
 
+def unit_state(name, *, allow_missing=False):
+    result = run(['systemctl', 'show', name, '-p',
+                  'Id,MainPID,InvocationID,ActiveState,SubState,Result,ExecMainStatus,ExecStart,Listen,Triggers,FragmentPath'],
+                 check=not allow_missing)
+    state = dict(line.split('=', 1) for line in result.stdout.decode().splitlines() if '=' in line)
+    if allow_missing:
+        state['read_returncode'] = result.returncode
+    return state
+
+
+def process_start(pid):
+    return Path('/proc/' + str(pid) + '/stat').read_text().rsplit(')', 1)[1].split()[19]
+
+
+def process_fds(pid):
+    result = set()
+    for path in Path('/proc/' + str(pid) + '/fd').iterdir():
+        try:
+            result.add(os.readlink(path))
+        except FileNotFoundError:
+            pass
+    return result
+
+
+def ancestors(pid):
+    result = []
+    for unused in range(4):
+        if pid <= 1:
+            break
+        result.append(pid)
+        status = Path('/proc/' + str(pid) + '/status').read_text()
+        pid = int(next(line.split()[1] for line in status.splitlines() if line.startswith('PPid:')))
+    return result
+
+
+def route_chain(spec, node, generation):
+    port = spec['ports'][node]
+    socket_unit = spec['paths']['socket_units'][node]
+    socket_state = unit_state(socket_unit)
+    require(socket_state.get('ActiveState') == 'active' and
+            spec['paths']['sockets'][node] + ' (Stream)' == socket_state.get('Listen'), 'SOCKET_EFFECTIVE_BINDING')
+    service = socket_state.get('Triggers', '').split()
+    require(service == [spec['paths']['proxy_units'][node]], 'SOCKET_SERVICE_BINDING')
+    proxy_state = unit_state(service[0])
+    expected = '127.0.0.1:' + str(port)
+    require(re.findall(r'127\.0\.0\.1:[0-9]+', proxy_state.get('ExecStart', '')) == [expected],
+            'PROXY_DESTINATION_BINDING')
+    for name in (socket_unit, service[0]):
+        entry = next((entry for entry in spec['components'].values()
+                      if entry['path'] == '/run/systemd/system/' + name), None)
+        require(entry is not None, 'EFFECTIVE_UNIT_BYTES')
+        actual = binding(entry['path'])
+        require(not Path(entry['path']).is_symlink() and actual['sha256'] == entry['sha256'] and
+                actual['uid'] == actual['gid'] == 0 and actual['mode'] == entry['mode'], 'EFFECTIVE_UNIT_BYTES')
+        require(unit_state(name)['FragmentPath'] == entry['path'], 'UNIT_FRAGMENT_BINDING')
+    sockets = [line.split() for line in Path('/proc/net/tcp').read_text().splitlines()[1:]]
+    listeners = [fields for fields in sockets if fields[1] == '0100007F:' + format(port, '04X')
+                 and fields[3] == '0A']
+    require(len(listeners) == 1, 'LISTENER_MISSING_OR_AMBIGUOUS')
+    inode = 'socket:[' + listeners[0][9] + ']'
+    sessions = list((Path(spec['paths']['audit']) / 'sessions').glob('*-attached.json'))
+    require(len(sessions) == 1, 'SESSION_AMBIGUOUS')
+    attached = json.loads(sessions[0].read_bytes())
+    require(attached['expires_at'] == spec['forward_expires_at'] and
+            attached['start'] == process_start(attached['pid']) and
+            inode in attached['descriptors'] and inode in process_fds(attached['pid']), 'LISTENER_SESSION_BINDING')
+    forward = json.loads(Path('/opt/fc-test/' + generation + '.forward-session.json').read_bytes())
+    require(forward['operation'] == spec['operation'] and forward['generation'] == generation and
+            attached['pid'] in forward['ancestors'], 'FORWARD_SESSION_GENERATION')
+    owner = unit_state(spec['paths']['owner_unit'])
+    staged = json.loads(Path('/opt/fc-test/' + generation + '.result.json').read_bytes())
+    original = dict(line.split('=', 1) for line in staged['owner'].splitlines() if '=' in line)
+    require(owner['ActiveState'] == 'active' and owner['MainPID'] == original['MainPID'] and
+            owner['InvocationID'] == original['InvocationID'], 'OWNER_REPLACED')
+    config = json.loads(Path('/opt/fc-test/' + generation + '-owner.json').read_bytes())
+    require(config['ports'] == [spec['ports'][entry] for entry in core.NODES] and
+            config['targets'] == [GATEWAYS[entry] + ':22' for entry in core.NODES], 'OWNER_DESTINATION_BINDING')
+    require(core.digest(core.canonical(config)) in owner['ExecStart'], 'OWNER_CONFIG_BINDING')
+    require(forward['watchdog_sha256'] == config['guard_sha256'], 'OWNER_WATCHDOG_BINDING')
+    connection = forward['connection'].split()
+    require(connection[0] == connection[2] == '127.0.0.1', 'FORWARD_CONNECTION_SCOPE')
+    established = [fields for fields in sockets if fields[1] == '0100007F:' + format(int(connection[1]), '04X')
+                   and fields[2] == '0100007F:0016' and fields[3] == '01']
+    require(len(established) == 1, 'OWNER_SSH_CONNECTION')
+    descendants = Path('/proc/' + owner['MainPID'] + '/task/' + owner['MainPID'] + '/children').read_text().split()
+    clients = [pid for pid in descendants if 'socket:[' + established[0][9] + ']' in process_fds(pid)]
+    require(len(clients) == 1, 'OWNER_SSH_PID_BINDING')
+    command_line = Path('/proc/' + clients[0] + '/cmdline').read_bytes().split(b'\0')
+    for selected in core.NODES:
+        require(('127.0.0.1:' + str(spec['ports'][selected]) + ':' + GATEWAYS[selected] + ':22').encode()
+                in command_line, 'LIVE_OWNER_DESTINATION_BINDING')
+    return dict(socket=socket_state, proxy=proxy_state, port=port, listener_inode=listeners[0][9],
+                session=attached, owner=owner, forward=forward, gateway=node)
+
+
 def guest_verify(generation, *, wrong_key=False):
     require(guest_boundary() == 'RU', 'RU_ONLY_WRITER')
     spec = json.loads(Path('/opt/fc-test/' + generation + '.json').read_bytes())
     result = {}
     for node in core.NODES:
+        chain = route_chain(spec, node, generation)
+        require(len(list(Path('/opt/fc-test').glob('route-check-*.json'))) < 32, 'ROUTE_EVIDENCE_LIMIT')
+        save('/opt/fc-test/route-check-' + generation + '-' + node + '-' + str(time.monotonic_ns()) + '.json', chain)
         path = spec['paths']['sockets'][node]
-        metadata = Path(path).stat()
+        metadata = Path(path).lstat()
         require(stat.S_ISSOCK(metadata.st_mode) and metadata.st_uid == 0 and metadata.st_gid == 982 and
-                stat.S_IMODE(metadata.st_mode) == 0o660, 'SOCKET_OWNERSHIP')
+                stat.S_IMODE(metadata.st_mode) == 0o660 and metadata.st_nlink == 1, 'SOCKET_OWNERSHIP')
         key = '/opt/fc-test/' + ('wrong' if wrong_key else generation)
         proxy = '/usr/bin/python3.14 /opt/fc-source/scripts/owner_week_service_sandbox.py --proxy ' + path
         response = run(['ssh', '-F', '/dev/null', '-i', key, '-o', 'IdentitiesOnly=yes', '-o', 'BatchMode=yes',
@@ -257,6 +363,11 @@ def guest_verify(generation, *, wrong_key=False):
             require(readback['node'] == node.upper() and readback['generation'] == generation and
                     readback['action'] == 'fixture-read-only', 'ROUTE_BINDING')
             result[node] = readback
+            activated = route_chain(spec, node, generation)
+            require(activated['proxy']['ActiveState'] == 'active' and
+                    int(activated['proxy']['MainPID']) > 1 and activated['proxy']['InvocationID'], 'PROXY_NOT_ACTIVATED')
+            require(chain['owner'] == activated['owner'] and chain['session'] == activated['session'], 'ROUTE_CHANGED')
+            result[node]['chain'] = activated
     return result
 
 
@@ -280,9 +391,92 @@ def proxy(path):
                     sys.stdout.buffer.flush()
 
 
+def negative_routes():
+    require(guest_boundary() == 'RU', 'RU_ONLY_WRITER')
+    spec = json.loads(Path('/opt/fc-test/new.json').read_bytes())
+    old = json.loads(Path('/opt/fc-test/old.json').read_bytes())
+    result = dict(wrong_key=guest_verify('new', wrong_key=True))
+    node = 'nl1'
+    service = unit_state(spec['paths']['socket_units'][node])['Triggers']
+    path = Path('/run/systemd/system/' + service)
+    original = path.read_bytes()
+    destination = b'127.0.0.1:' + str(spec['ports'][node]).encode()
+    require(destination in original, 'NEGATIVE_FIXTURE_DESTINATION')
+    for case, port in (('old_forwarding', old['ports'][node]), ('swapped_gateway', spec['ports']['nl2']),
+                       ('wrong_port', 53999)):
+        try:
+            put(path, original.replace(destination, b'127.0.0.1:' + str(port).encode()), 0o644)
+            run(['systemctl', 'daemon-reload'])
+            try:
+                guest_verify('new')
+            except ValueError as error:
+                require(str(error) == 'PROXY_DESTINATION_BINDING', 'UNEXPECTED_NEGATIVE_FAILURE')
+                result[case] = dict(rejected=True, reason=str(error), no_ssh_dispatched=True)
+            else:
+                raise ValueError('FALSE_POSITIVE_ROUTE')
+        finally:
+            put(path, original, 0o644)
+            run(['systemctl', 'daemon-reload'])
+    guest_verify('new')
+    run(['systemctl', 'stop', spec['paths']['owner_unit']])
+    deadline = time.monotonic() + 5
+    while any(('0100007F:' + format(port, '04X')) in Path('/proc/net/tcp').read_text()
+              for port in spec['ports'].values()) and time.monotonic() < deadline:
+        time.sleep(.1)
+    try:
+        guest_verify('new')
+    except ValueError as error:
+        require(str(error) == 'LISTENER_MISSING_OR_AMBIGUOUS', 'UNEXPECTED_NEGATIVE_FAILURE')
+        result['missing_listener'] = dict(rejected=True, reason=str(error), no_ssh_dispatched=True)
+    else:
+        raise ValueError('MISSING_LISTENER_ACCEPTED')
+    return result
+
+
+def control_device(*, root=Path('/sys/class/virtio-ports'), timeout=15):
+    run(['/usr/sbin/modprobe', 'virtio_console'], timeout=5)
+    deadline = time.monotonic() + timeout
+    while True:
+        ports = [entry for entry in root.glob('*')
+                 if (entry / 'name').is_file() and (entry / 'name').read_text().strip() == 'fc.fixture']
+        require(len(ports) <= 1, 'CONTROL_DEVICE_AMBIGUOUS')
+        if ports and Path('/dev/' + ports[0].name).exists():
+            return Path('/dev/' + ports[0].name)
+        require(time.monotonic() < deadline, 'CONTROL_DEVICE_TIMEOUT')
+        time.sleep(.1)
+
+
+def guest_diagnostics():
+    role = guest_boundary()
+    units = ['fc-test-sshd.service', 'fc-test-agent.service', 'fc-kernel-fixture.service']
+    for generation in ('old', 'new'):
+        spec = json.loads(Path('/opt/fc-test/' + generation + '.json').read_bytes())
+        units += [spec['paths']['owner_unit'], *spec['paths']['socket_units'].values(),
+                  *spec['paths']['proxy_units'].values()]
+    return dict(role=role, at=time.time(), units={name: unit_state(name, allow_missing=True) for name in units},
+        network={name: run(arguments, check=False).stdout.decode(errors='replace') for name, arguments in (
+            ('addresses', ['ip', '-brief', 'addr']), ('routes', ['ip', 'route']),
+            ('neighbors', ['ip', 'neigh']), ('unix', ['ss', '-lxnp']), ('tcp', ['ss', '-ntp']))},
+        journal=run(['journalctl', '--all', '-b', '-n', '160', '--no-pager'], check=False).stdout.decode(errors='replace'),
+        requests=Path('/opt/fc-test/requests.jsonl').read_text() if Path('/opt/fc-test/requests.jsonl').exists() else '',
+        sockets=run(['ss', '-lntp'], check=False).stdout.decode(errors='replace'),
+        intents={path.name: json.loads(path.read_bytes()) for path in Path('/opt/fc-test').glob('*.intent.json')},
+        results={path.name: json.loads(path.read_bytes()) for path in Path('/opt/fc-test').glob('*.result.json')},
+        route_checks={path.name: json.loads(path.read_bytes()) for path in Path('/opt/fc-test').glob('route-check-*.json')},
+        first_failures={path.name: json.loads(path.read_bytes()) for path in Path('/opt/fc-test').glob('first-failure-*.json')})
+
+
 def guest_agent():
-    with open('/dev/virtio-ports/fc.fixture', 'r+b', buffering=0) as channel:
-        while raw := channel.readline(2 * 1024**2):
+    os.umask(0o077)
+    with open(control_device(), 'r+b', buffering=0) as channel:
+        idle_deadline = time.monotonic() + 120
+        while True:
+            raw = channel.readline(2 * 1024**2)
+            if not raw:
+                require(time.monotonic() < idle_deadline, 'CONTROL_INITIAL_EOF_TIMEOUT')
+                time.sleep(.1)
+                continue
+            idle_deadline = time.monotonic() + 120
             try:
                 request = json.loads(raw)
                 action = request['action']
@@ -294,14 +488,10 @@ def guest_agent():
                     result = guest_stage(request['generation'])
                 elif action == 'verify':
                     result = guest_verify(request['generation'], wrong_key=request.get('wrong_key', False))
+                elif action == 'negative-routes':
+                    result = negative_routes()
                 elif action == 'diagnostics':
-                    result = dict(journal=run(['journalctl', '--all', '-b', '-n', '160', '--no-pager'], check=False).stdout.decode(errors='replace'),
-                        requests=Path('/opt/fc-test/requests.jsonl').read_text() if Path('/opt/fc-test/requests.jsonl').exists() else '',
-                        sockets=run(['ss', '-lntp'], check=False).stdout.decode(errors='replace'),
-                        intents={path.name: json.loads(path.read_bytes()) for path in
-                                 Path('/opt/fc-test').glob('*.intent.json')},
-                        results={path.name: json.loads(path.read_bytes()) for path in
-                                 Path('/opt/fc-test').glob('*.result.json')})
+                    result = guest_diagnostics()
                 elif action == 'flush':
                     os.sync()
                     result = dict(flushed=True)
@@ -310,6 +500,10 @@ def guest_agent():
                 response = dict(ok=True, result=result)
             except Exception as error:
                 response = dict(ok=False, error_type=type(error).__name__, reason=str(error)[:4096])
+                path = Path('/opt/fc-test/first-failure-' + Path('/etc/fc-fixture-role').read_text().strip() + '.json')
+                if not path.exists():
+                    save(path, dict(response, at=time.time(), stage=request.get('action'),
+                                    generation=request.get('generation')))
             channel.write(json.dumps(response).encode() + b'\n')
 
 
@@ -325,12 +519,12 @@ def prepare_images(root):
         put(tree / 'opt/fc-source' / name, (SOURCE / name).read_bytes(), 0o644)
     test = tree / 'opt/fc-test'
     test.mkdir(mode=0o700, parents=True)
-    for name in ('host', 'old', 'new', 'wrong'):
+    for name in ('host-RU', 'host-NL1', 'host-NL2', 'old', 'new', 'wrong'):
         run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-C', 'sandbox-only', '-f', str(test / name)])
         (test / (name + '.pub')).chmod(0o600)
-    public = (test / 'host.pub').read_text().split()
-    put(test / 'known_hosts', '\n'.join(host + ' ' + ' '.join(public[:2]) for host in
-        ('127.0.0.1', *GATEWAYS.values())) + '\n')
+    put(test / 'known_hosts', '\n'.join(address + ' ' + ' '.join(
+        (test / ('host-' + role + '.pub')).read_text().split()[:2]) for role, address in
+        (('RU', '127.0.0.1'), ('NL1', GATEWAYS['nl1']), ('NL2', GATEWAYS['nl2']))) + '\n')
     grant_lines = {}
     for generation in ('old', 'new'):
         spec = json.loads((root / (generation + '.json')).read_bytes())
@@ -349,6 +543,7 @@ def prepare_images(root):
     (wants / unit).unlink(missing_ok=True)
     (wants / unit).symlink_to('../' + unit)
     for role in ROLES:
+        put(test / 'host', (test / ('host-' + role)).read_bytes())
         grants = []
         for generation, line in grant_lines.items():
             spec = json.loads((root / (generation + '.json')).read_bytes())
@@ -369,6 +564,7 @@ def prepare_images(root):
 
 
 def inside(root):
+    os.umask(0o077)
     require(not run(['ip', 'route', 'show', 'default']).stdout.strip(), 'RUNNER_NETWORK')
     for executable in ('qemu-system-x86_64', 'ssh-keygen', 'mkfs.ext4', 'tar', 'ip'):
         require(shutil.which(executable) is not None, 'RUNNER_EXECUTABLE_MISSING:' + executable)
@@ -376,12 +572,14 @@ def inside(root):
     started = time.monotonic()
     guests = {}
     result = dict(status='FAIL', production_connections=0, production_mutations=0, stages={},
-                  potential_guest_effects=False,
+                  potential_guest_effects=False, diagnostic_roles=[], active_stage='PREPARE_IMAGES',
                   native_consumers={name: 'NOT_RUN' for name in ('renewal', 'directory', 'load', 'http')})
     try:
         result['resource_limit'] = resources.container_limit_check(resources.resource_profile())
         kernel, initrd = prepare_images(root)
         result['boot_hashes'] = {path.name: core.digest(path.read_bytes()) for path in (kernel, initrd)}
+        result['potential_guest_effects'] = True
+        result['active_stage'] = 'BOOT_GUESTS'
         guests['RU'] = Guest(root, 'RU', kernel, initrd, networks=[
             ('nl1', 'listen=:23456', '52:54:00:87:01:01'), ('nl2', 'listen=:23457', '52:54:00:87:02:01')])
         for index, role in enumerate(('NL1', 'NL2')):
@@ -389,20 +587,36 @@ def inside(root):
                 ('ru', 'connect=127.0.0.1:' + str(23456 + index), '52:54:00:87:0' + str(index + 1) + ':02')])
         result['isolation'] = {role: guest.ready() for role, guest in guests.items()}
         result['potential_guest_effects'] = True
+        result['active_stage'] = 'SETUP_GUESTS'
         result['setup'] = {role: guest.request('setup') for role, guest in guests.items()}
         controller = guests['RU']
         for generation in ('old', 'new'):
+            result['active_stage'] = 'STAGE_' + generation.upper()
             result['stages'][generation] = controller.request('stage', generation=generation)
+            result['active_stage'] = 'VERIFY_' + generation.upper()
             result['stages'][generation + '_verified'] = controller.request('verify', generation=generation)
-        result['negative_wrong_key'] = controller.request('verify', generation='new', wrong_key=True)
+        result['independent_gateway_records'] = {}
+        for node in core.NODES:
+            diagnostics = guests[node.upper()].request('diagnostics')
+            records = [json.loads(line) for line in diagnostics['requests'].splitlines()]
+            for generation in ('old', 'new'):
+                response = result['stages'][generation + '_verified'][node]
+                require(any(record == {key: value for key, value in response.items() if key != 'chain'}
+                            for record in records), 'INDEPENDENT_GATEWAY_RECORD_MISSING')
+            result['independent_gateway_records'][node] = records
+        result['active_stage'] = 'NEGATIVE_ROUTES'
+        result['negative_routes'] = controller.request('negative-routes')
+        result['active_stage'] = 'PRESERVE_PREDECESSOR'
         result['predecessor_after'] = controller.request('verify', generation='old')
         result['status'] = 'TRANSPORT_QUALIFIED_NATIVE_CONSUMERS_NOT_RUN'
     except Exception as error:
-        result['first_failure'] = dict(error_type=type(error).__name__, reason=str(error)[:4096])
+        result['first_failure'] = dict(error_type=type(error).__name__, reason=str(error)[:4096],
+                                       at=time.time(), elapsed=time.monotonic() - started, stage=result['active_stage'])
     finally:
         for role, guest in guests.items():
             try:
                 save(root / (role + '-diagnostics.json'), guest.request('diagnostics', _timeout=10))
+                result['diagnostic_roles'].append(role)
             except Exception as error:
                 result.setdefault('diagnostic_errors', {})[role] = type(error).__name__
             result.setdefault('flush', {})[role] = guest.flush_confirmed()
@@ -415,12 +629,33 @@ def inside(root):
                 guest.stop()
         result['process_cleanup'] = all(guest.process.poll() is not None for guest in guests.values())
         result['duration_seconds'] = round(time.monotonic() - started, 3)
+        result.update(acceptance(result))
         save(root / 'result.json', result)
-    return 0 if result['status'].startswith('TRANSPORT_QUALIFIED') else 1
+    return 0 if result['transport_run_acceptance'] == 'PASS' else 1
+
+
+def acceptance(result):
+    transport = result.get('status', '').startswith('TRANSPORT_QUALIFIED')
+    flush = all(result.get('flush', {}).get(role) == dict(result='PASS', acknowledged=True) for role in ROLES)
+    evidence = not result.get('diagnostic_errors') and set(result.get('diagnostic_roles', [])) == set(ROLES)
+    cleanup = result.get('process_cleanup') is True
+    return dict(transport_qualification='PASS' if transport else 'FAIL',
+                evidence_completeness='PASS' if evidence else 'UNKNOWN',
+                flush_acknowledgement='PASS' if flush else 'UNKNOWN',
+                process_cleanup_status='PASS' if cleanup else 'UNKNOWN',
+                transport_run_acceptance='PASS' if transport and flush and evidence and cleanup else 'NOT_ACCEPTED',
+                overall_2b1_acceptance='NOT_ACCEPTED')
 
 
 def preserve_unknown_images(result):
-    return result is None or bool(result.get('potential_guest_effects') and result.get('diagnostic_errors'))
+    return result is None or bool(result.get('potential_guest_effects') and
+        acceptance(result)['transport_run_acceptance'] != 'PASS')
+
+
+def host_exit_code(inside_code, outcome, cleanup):
+    verified = outcome is not None and acceptance(outcome)['transport_run_acceptance'] == 'PASS'
+    removed = all(cleanup.get(key) is True for key in ('container_absent', 'sockets_removed', 'authority_removed'))
+    return 0 if inside_code == 0 and verified and removed else 1
 
 
 def resource_admission(root):
@@ -434,23 +669,46 @@ def resource_admission(root):
     return dict(capacity, disk_available_bytes=available, disk_required_bytes=MIN_DISK_BYTES)
 
 
+def image_preflight(image, runner):
+    require(image.startswith('sha256:') and runner.startswith('sha256:') and image != runner, 'IMMUTABLE_IMAGE_IDS')
+    runner_check = command(['docker', 'run', '--rm', '--network', 'none', '--read-only', '--device', '/dev/kvm',
+        '--entrypoint', '/bin/sh', runner, '-ec',
+        'for tool in python3 qemu-system-x86_64 ssh-keygen mkfs.ext4 tar ip; do command -v "$tool"; done; '
+        'python3 -c "import fcntl,socket,stat,subprocess,hashlib,uuid,base64,argparse,shutil; '
+        'assert fcntl.ioctl(open(\'/dev/kvm\',\'rb\'),0xAE00,0)==12"'])
+    guest_check = command(['docker', 'run', '--rm', '--network', 'none', '--read-only',
+        '--entrypoint', '/bin/sh', image, '-ec',
+        'for tool in /usr/bin/python3.14 /sbin/init /usr/sbin/sshd /usr/bin/ssh /usr/bin/ssh-agent '
+        '/usr/bin/ssh-add /usr/lib/systemd/systemd-socket-proxyd /usr/sbin/ip /usr/sbin/groupadd '
+        '/usr/sbin/usermod /usr/sbin/modprobe /usr/bin/ss; do test -x "$tool"; echo "$tool"; done; '
+        '! getent group 982; getent passwd root; test -x /bin/bash; '
+        'test "$(ls /boot/vmlinuz-* | wc -l)" = 1; '
+        'kernel=$(basename /boot/vmlinuz-* | sed s/vmlinuz-//); test -s /boot/initrd.img-$kernel; '
+        'test -f /lib/modules/$kernel/kernel/drivers/char/virtio_console.ko; '
+        'sha256sum /boot/vmlinuz-$kernel /boot/initrd.img-$kernel; '
+        '/usr/bin/python3.14 -c "import socket,stat,subprocess,hashlib,uuid,base64,argparse,shutil; '
+        'assert hasattr(__import__(\'os\'),\'pidfd_open\')"'])
+    return dict(runner=runner, guest=image, runner_check=runner_check.decode(), guest_check=guest_check.decode())
+
+
 def launch(root, trust_path, tools, inventory_path):
     from scripts import owner_week_adapter as adapter
     require(not root.exists(), 'NEW_PRIVATE_ROOT_REQUIRED')
     capacity = resource_admission(root)
     image = command(['docker', 'image', 'inspect', BASE_IMAGE, '--format', '{{.Id}}']).decode().strip()
     runner = command(['docker', 'image', 'inspect', RUNNER_IMAGE, '--format', '{{.Id}}']).decode().strip()
-    command(['docker', 'run', '--rm', '--network', 'none', '--read-only', '--entrypoint', '/bin/sh', runner,
-        '-ec', 'for tool in python3 qemu-system-x86_64 ssh-keygen mkfs.ext4 tar ip; do command -v "$tool"; done'])
+    preflight = image_preflight(image, runner)
     root.mkdir(mode=0o700)
-    save(root / 'launch.intent.json', dict(at=time.time(), capacity=capacity, replay='FORBIDDEN'))
+    operation = 'preview-sandbox-' + uuid.uuid4().hex[:16]
+    save(root / 'launch.intent.json', dict(operation=operation, at=time.time(), capacity=capacity, replay='FORBIDDEN'))
+    save(root / 'preflight.json', preflight)
     trust = json.loads(Path(trust_path).read_bytes())
     now = int(time.time())
     previous = core.load_predecessor(trust['root'], tools, trust, now)
     before = core.digest(core.canonical(previous))
     inventory = json.loads(Path(inventory_path).read_bytes())
-    old = core.prepare_generation(previous, now, 'preview-sandbox-old', dict(nl1=51212, nl2=51196))
-    new = core.prepare_generation(old, now + 1, 'preview-sandbox-new', dict(nl1=52212, nl2=52196))
+    old = core.prepare_generation(previous, now, operation + '-old', dict(nl1=51212, nl2=51196))
+    new = core.prepare_generation(old, now + 1, operation + '-new', dict(nl1=52212, nl2=52196))
     for generation, value in (('old', old), ('new', new)):
         transition = adapter.prepare_consumer_transition(previous, value, inventory, tools, trust['root'])
         overrides = {name: {key: entry[key] for key in ('override_b64', 'sha256')}
@@ -462,6 +720,7 @@ def launch(root, trust_path, tools, inventory_path):
     save(root / 'sources.json', {name: core.digest((SOURCE / name).read_bytes()) for name in FILES})
     name = 'fc-owner-week-sandbox-' + uuid.uuid4().hex
     save(root / 'image.json', dict(image=image, tag=BASE_IMAGE, runner=runner, runner_tag=RUNNER_IMAGE))
+    inside_code = 1
     try:
         command(['docker', 'create', '--name', name + '-export', '--network', 'none', image])
         try:
@@ -474,7 +733,7 @@ def launch(root, trust_path, tools, inventory_path):
             '-v', str(capsule) + ':/src:ro', '-v', str(root) + ':/work', '--workdir', '/src',
             '--entrypoint', 'python3', runner,
             '/src/scripts/owner_week_service_sandbox.py', '--inside', '/work'], timeout=420)
-        return result.returncode
+        inside_code = result.returncode
     finally:
         run(['docker', 'rm', '-f', name], check=False)
         saved = core.load_predecessor(trust['root'], tools, trust, now)
@@ -483,25 +742,32 @@ def launch(root, trust_path, tools, inventory_path):
             production_connections=0, production_mutations=0))
         retained = run(['docker', 'run', '--rm', '--network', 'none', '--read-only',
             '-v', str(root) + ':/work:ro', '--entrypoint', '/bin/cat', image, '/work/result.json'], check=False)
-        outcome = json.loads(retained.stdout) if retained.returncode == 0 else None
+        try:
+            outcome = json.loads(retained.stdout) if retained.returncode == 0 else None
+        except ValueError:
+            outcome = None
         preserve_images = preserve_unknown_images(outcome)
         for path in (root / 'rootfs', root / 'rootfs.tar', *(root / (role + '.img') for role in ROLES)):
-            if preserve_images and path.suffix == '.img':
+            if preserve_images and path.suffix == '.img' and path.exists():
+                run(['docker', 'run', '--rm', '--network', 'none', '-v', str(root) + ':/work',
+                     '--entrypoint', '/bin/chmod', image, '600', '/work/' + path.name])
                 continue
             if path.is_dir():
                 run(['docker', 'run', '--rm', '--network', 'none', '-v', str(root) + ':/work', image,
                      '/bin/rm', '-rf', '/work/' + path.name], timeout=30)
             else:
                 path.unlink(missing_ok=True)
-        for suffix in ('*.sock', '*.pcap'):
+        for suffix in ('*.sock',) if preserve_images else ('*.sock', '*.pcap'):
             for path in root.glob(suffix):
                 path.unlink(missing_ok=True)
         command(['docker', 'run', '--rm', '--network', 'none', '-v', str(root) + ':/work',
                  '--entrypoint', '/bin/chown', image, '-R', str(os.getuid()) + ':' + str(os.getgid()), '/work'])
-        save(root / 'cleanup.json', dict(container_absent=not run(['docker', 'ps', '-aq', '--filter',
+        cleanup = dict(container_absent=not run(['docker', 'ps', '-aq', '--filter',
             'name=^/' + name + '$']).stdout.strip(), disks_removed=not any(root.glob('*.img')),
             authority_removed=not (root / 'rootfs').exists() and not any(root.glob('*.img')),
-            unknown_images_retained=preserve_images, sockets_removed=not any(root.glob('*.sock'))))
+            unknown_images_retained=preserve_images, sockets_removed=not any(root.glob('*.sock')))
+        save(root / 'cleanup.json', cleanup)
+    return host_exit_code(inside_code, outcome, cleanup)
 
 
 def main():

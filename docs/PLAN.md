@@ -21,6 +21,17 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-R1: one rehearsal exhausted; stop, no2B.2.**
+Boot/resource/agent gates now work. The single authorized three-VM run failed in
+VERIFY_OLD at NL1 SSH banner exchange, before successor effects. Preserve its exact
+capsule, journals and receipts; no replay. Next separately selected task must diagnose
+the isolated proxy/forwarding/network path with the enhanced per-guest observations
+before another authorized run. Three flush ACKs and process cleanup are confirmed;
+graceful guest shutdown and end-to-end predecessor/successor routes are not accepted.
+Native renewal/directory/load/HTTP fixtures and their genuine read-only qualifications
+remain gated on successful transport; no switch or production permission follows.
+Regression gate:191 PASS/no skips (167 existing +24 R1 cases); real transport gate FAIL.
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1: service sandbox gate NOT_ACCEPTED.**
 One preparation attempt failed before guest boot because the selected guest image
 lacked QEMU; no route/service effect was executed and no full retry was made.

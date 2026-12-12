@@ -215,11 +215,33 @@ UNKNOWN is never permission to replay. No login/switch execution entry point exi
 The transport forced command deliberately identifies a **fixture read-only response**,
 never a native credential/directory/load/HTTP receipt. The current harness does not
 install or qualify those native consumers; rendered overrides alone are not acceptance.
-Its first attempt failed before guest boot and was not repeated. The final runner
-correction has unit coverage, not another VM/service acceptance run. Resource cleanup
-removes only its own generated guest files/keys and containers, preserving diagnostics.
-If potentially applied guest effects cannot be diagnosed, private guest images are
-retained as UNKNOWN evidence rather than deleted; no replay is permitted.
+The original attempt failed before guest boot. The separately authorized R1 attempt
+booted three guests and staged only the predecessor; its first NL1 SSH banner timed
+out. No successor/native service acceptance follows; no full-operation retry occurred.
+Before another separately authorized run, build the local runner overlay with
+`DOCKER_BUILDKIT=0 docker build --network=none --pull=false -t fc-owner-week-qemu:2b1-r1 -f tests/fixtures/owner_week_sandbox/runner.Dockerfile tests/fixtures/owner_week_sandbox`.
+It combines the existing QEMU runner with guest-provided ssh-keygen/ip and their
+isolated dynamic loader/libraries; it does not install host packages or fetch updates.
+Record actual immutable image IDs. Admission executes dependency/KVM checks before
+creating any run intent and retains the original >12GiB gate.
+
+Virtio discovery is bounded15s, initial EOF120s, with duplicate-device refusal.
+Route acceptance checks effective socket/service units and bytes, destination port,
+listener inode, attached watchdog PID/start/descriptors, generation-bound forwarding
+session, OWNER PID/InvocationID/config and live SSH child connection/arguments.
+Distinct gateway host keys and independent guest-side request records complement
+these checks; a generation echo alone cannot prove the path. Negative fixtures
+reject old forwarding, crossed gateway ports, wrong key/port and missing listeners
+without silent fallback; R1 reached none of these real negative service checks.
+
+Transport, evidence, flush ACK and process cleanup are separate results; native
+consumers remain NOT_RUN and overall2B.1 cannot PASS. Every mandatory flush must ACK.
+Final source retains private0600 images and packet captures after any unsuccessful
+effect-bearing run, not only missing diagnostics; they may contain test private keys.
+R1 itself used the earlier all-flush-ACK cleanup policy: images/keys/captures removed,
+three boot logs/journals, staged result and flush/cleanup receipts retained. Enhanced
+unit/network/partial-chain diagnostics and broader retention are source-tested only.
+UNKNOWN never authorizes replay or deletion of unresolved effect evidence.
 
 ### 2B.0 recovery boundaries
 

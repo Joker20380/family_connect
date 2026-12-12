@@ -1,5 +1,23 @@
 # Текущее состояние / Current state
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-R1: harness corrected; TRANSPORT FAIL, NOT_ACCEPTED.**
+Three baseline regressions reproduced (initial EOF, generation echo false positive,
+UNKNOWN flush retention). Added bounded virtio discovery, independent effective-unit/
+listener/session/OWNER chain validation, separate flush/evidence/cleanup acceptance,
+and a networkless runner overlay for missing ssh-keygen/ip. One fresh68.036s rehearsal:
+three KVM guests/systemd PID1 and test-agent signature checks PASS; predecessor OWNER
+authenticated to RU, watchdog attached and both forwarding listeners/socket units started.
+First NL1 SSH through predecessor socket timed out during banner exchange; no automatic
+retry, successor staging, negative service acceptance or native consumer qualification.
+All three flush ACKs and process cleanup confirmed; ACPI shutdown timed out, followed
+by bounded QEMU termination. No production connection/mutation or switch/login effect.
+20 stopped historical compressed images relocated with byte/metadata verification and
+compatibility links; LinuxData admission increased8.30→12.38GiB without lowering >12GiB.
+Private evidence: `week-successor-2b1-r1-20261212` on LinuxData. Later diagnostic/failed-run
+retention hardening is unit-tested, not VM-rehearsed. Next requires separate authorization;
+native consumers, sandbox SWITCH_CONSUMERS and production readiness remain NOT_ACCEPTED.
+Final retained-input regression gate:191 PASS /0 FAIL /0 SKIP, including the original167.
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1: incomplete sandbox checkpoint, NOT_ACCEPTED.**
 Added a one-shot KVM transport harness deriving test-only specifications from the
 accepted predecessor and existing immutable runtime/socket/consumer-override renderers.

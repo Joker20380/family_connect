@@ -189,3 +189,55 @@ consumer qualification fixtures/units and their permitted read-only operations,
 then a separately authorized service rehearsal. Sandbox SWITCH_CONSUMERS and
 production readiness remain **NOT_ACCEPTED**. No automatic2B.2. Source rollback is
 reverting this source-only checkpoint; there is no channel operation to roll back.
+
+## OWNER-WEEK-SUCCESSOR-2B.1-R1 — harness correction, transport not accepted
+
+Final retained-input tests: **191 PASS /0 FAIL /0 SKIP** (original167 plus24 R1
+regressions). The three requested defect regressions first produced3 FAIL on the
+starting source; final tests reject misrouting and unconfirmed flush/cleanup.
+
+Startingdb21212c,12December12:13:01UTC. Initial-EOF, generation-echo/misrouting and
+UNKNOWN-flush deletion regressions each failed on baseline; all pass after fixes.
+Bounded virtio discovery rejects absent/ambiguous devices and tolerates early EOF.
+Independent checks bind effective unit bytes/destination, socket, listener inode,
+watchdog PID/start/descriptors, OWNER invocation and actual SSH child connection to
+the generation. Distinct test gateway host keys/remote records supplement the chain.
+No TTL, pinned source, production backend, grant policy or consumer-switch change.
+
+Scratch:20 compressed images from stopped historical kernel fixtures copied to
+`/home/joker/fc-test-archive-20261212`, all SHA256/UID/GID/mode/mtime verified before
+path replacement; original paths remain symlinks. No history/UNKNOWN content deleted.
+Manifest retains relative paths, sparse block counts and restoration instructions.
+LinuxData free capacity rose8,907,800,576→13,290,602,496bytes (8.30→12.38GiB).
+18GiB was not safely available on mounted physical filesystems; original >12GiB gate
+passed unchanged. Existing images/source capsules/production evidence not retired.
+
+Preflight found the Debian QEMU runner also lacked ssh-keygen/ip. A local networkless
+overlay uses the guest tools with their isolated loader/libraries; no apt/network
+fetch. Guest SHA2567110fc4a… and runner SHA256eedc1779…; full immutable IDs, kernel/
+initrd hashes and checks retained privately. KVM/resources/guest executable/GID gates PASS.
+
+One fresh68.036s run: all3 KVM guests booted systemd PID1 with no default route;
+test sshd and private agent started, both test-key signing checks passed. Predecessor
+OWNER authenticated to RU, watchdog attached, two listeners and socket units created;
+NL1 proxy service activated. First NL1 end-to-end predecessor SSH failed255 during
+banner exchange at+22.607s. No NL-side accepted request exists. Root cause below the
+proxy/forwarding/network boundary remains INCONCLUSIVE. No retry; successor route,
+live negative checks, independent dual-route acceptance and native consumers NOT_RUN.
+
+RU/NL1/NL2 flush ACK PASS; all QEMU processes stopped and own container/sockets/test
+authority removed. ACPI powerdown did not finish in15s per guest; bounded termination
+was used, not graceful guest-shutdown acceptance. Diagnostics are bounded boot logs,
+journals, stage/flush/cleanup receipts. The run's exact capsule is immutable. Subsequent
+source hardening retains unsuccessful-run disks/pcaps and captures per-unit Result,
+network observations and partial route proofs; not VM-rehearsed in this iteration.
+The recorded run has a fresh private directory/VMs/keys but retains the original
+fixed fixture generation labels. Final source adds per-run generation nonces and
+gates host exit on verified container/socket/authority cleanup as well as flush.
+Any retained disks contain test private keys:0700 parent/0600 files, never publish.
+
+Private package: `/mnt/data/family-connect-work/week-successor-2b1-r1-20261212/`.
+TRANSPORT FAIL; NATIVE CONSUMERS NOT_RUN; OVERALL2B.1 NOT_ACCEPTED. All42 original
+input bindings unchanged. Production connections=0; mutations=0; no switch/login,
+renewal, RU transport repair or automatic2B.2. Next is separately authorized isolated
+network/proxy diagnosis and another explicitly permitted run, not production apply.
