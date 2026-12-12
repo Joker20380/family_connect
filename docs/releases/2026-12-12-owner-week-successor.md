@@ -49,3 +49,63 @@ be separately authorized and preserve the original generation until live accepta
 No queued task starts automatically.
 
 See [operator contract and commands](../operators/owner-week-successor.md).
+
+## OWNER-WEEK-SUCCESSOR-2A
+
+Selected25-minute development continuation from90c9ed2f, same VPN branch.
+The initial insertion-order test really failed on that source: reversed port keys
+gave OWNER/watchdog different gateway mappings from proxy units. Explicit nl1/nl2
+ordering now gives identical canonical generation hashes. Destination checks cross
+the trusted OWNER targets with actual root/load/HTTP route socket aliases, including
+rejection when both the OWNER targets and a self-consistent destination map swap.
+Duplicate ports still refuse; no predecessor trust gate is relaxed.
+
+### Current production and live preflight
+
+Read-only RU observation12December08:32:52UTC; strict proof08:32:43UTC:
+scheduled-1797063358-ca8236834fab9ad2, CRL27563, all participants COMMITTED/CLEANED,
+no credential owners, both NL numeric floors CRL27563/revision1, directories PASS.
+Material expiry12:16:49UTC; due10:46:49UTC under the existing90-minute policy.
+Renewal/directory timers active; renewal last triggered08:30:58UTC. Directory
+oneshots may be activating during observation and are not classified as failures.
+OWNER remains the accepted predecessor, with forwarding expiry14December12:02:47UTC
+and continuity expiry14December12:02:48UTC. No emergency restoration is indicated.
+
+Final live preflight PASS: actual OWNER/launcher/source bindings and agent signing;
+RU active forwarding session/sockets/proxies; current carrier files and all four
+consumer bindings; actual load/HTTP wrapper/socket namespace readback; both NL
+accepted grants, cleanup timers and candidate resource absence; strict current
+material and directory proof. The final inventory retained104 seconds of its
+120-second window and is now historical evidence, not a reservation or apply permit.
+Private receipts, configs, inventory and SSH evidence stay outside Git on LinuxData.
+
+### Adapter and verification
+
+Separate `owner_week_preflight.py` preserves the old offline-only CLI.
+`owner_week_adapter.py` implements the14-state protocol using only a private
+filesystem backend:21 actual prepared components, four overrides from pinned
+existing pure renderers, fsync-backed intents/results and a single writer lock.
+All seven mutating stage classes have lost-ACK/restart/no-replay tests. Partial
+switch, failed qualification, changed resources, foreign timer holds, missing or
+old scheduled receipts, preview flag flips and isolation path escapes refuse.
+Historical predecessor bytes and original source inputs remain unchanged.
+
+Combined suite: **103 PASS / 0 FAIL / 0 SKIP**, including original60 retained-input
+tests. Initial regression: **1 expected FAIL before correction**. Runtime effects
+are replaced only in the explicitly isolated backend, not reported as real services.
+Scheduled fixtures exercise receipt freshness/binding logic, not new issuance.
+
+- IMPLEMENTATION: port correction, real read-only collector and isolated protocol complete.
+- LIVE PREFLIGHT: PASS for this observed predecessor/candidate; requires fresh recheck later.
+- ISOLATED INTEGRATION: PASS for filesystem/protocol scope; real service effects NOT_RUN.
+- PRODUCTION READINESS: NOT_ACCEPTED; no production plan issuer/modifying backend exposed.
+
+Next only by explicit selection: actual service-effect sandbox qualification,
+including root/load/HTTP execution, grants/sockets, partial HTTP switch, login
+restart, owned timer recovery and a genuinely new scheduled terminal receipt.
+Long-lived post-switch inventory refresh requires that backend's own reviewed
+contract; current short inventory is never silently extended. Then independently
+review fresh real-plan issuance/application. No release version, CI, deployment,
+OWNER/timer mutation, renewal/replay, traffic probe or migration occurred here.
+Rollback for this source-only task is removal of its new private artifacts; the
+active predecessor was never switched or retired. Do not start the next gate.

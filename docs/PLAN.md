@@ -21,6 +21,18 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+12December — **OWNER-WEEK-SUCCESSOR-2A: selected development gate complete.**
+Dependencies: accepted weekly predecessor, pinned tool/runtime/receipt contract,
+retained login launcher and trusted administrative connections. Port-order defect
+reproduced before correction;103 focused checks PASS including original60/no skips.
+Real bounded read-only preflight PASS; all14 adapter states and seven effect classes
+tested only in private filesystem isolation, including lost ACK/restart/no replay.
+No production plan, grant, service installation, timer mutation or consumer switch.
+Next is separately authorized service-effect sandbox qualification (actual grants,
+sockets/process namespaces, HTTP drain, login/session restart, naturally scheduled
+material after binding changes), then fresh preflight/independent real-plan review.
+This task does not authorize or start that next gate. Production readiness NOT_ACCEPTED.
+
 12December — **OWNER-WEEK-SUCCESSOR-1: offline construction/validation gate PASS.**
 Dependencies: accepted seven-day OWNER channel and retained8December login recovery.
 Completion gate: reproduce old weekly-predecessor refusals, validate real saved

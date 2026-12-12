@@ -1,0 +1,247 @@
+"""Read-only live inventory. Deliberately separate from the offline CLI."""
+
+import argparse
+import base64
+import importlib.util
+import json
+import os
+from pathlib import Path
+import shlex
+import stat
+import subprocess
+import time
+
+from scripts import owner_week_successor as core
+
+
+MAX_AGE = 120
+SCHEMA = 'fc-owner-week-live-inventory-v1'
+FIELDS = 'Id,LoadState,ActiveState,SubState,MainPID,InvocationID,ExecStart,FragmentPath,UnitFileState'
+REMOTE_INVENTORY = r'''
+occupied={category:[] for category in P['resources']}
+for path in P['resources']['sockets']+P['resources']['directories']:
+ if os.path.lexists(path):
+  occupied['sockets' if path in P['resources']['sockets'] else 'directories'].append(path)
+for name in P['resources']['units']:
+ state=unit_state(name,['LoadState'])
+ if state.get('LoadState')!='not-found':occupied['units'].append(name)
+for table in ('tcp','tcp6'):
+ for line in Path('/proc/net/'+table).read_text().splitlines()[1:]:
+  fields=line.split();port=int(fields[1].split(':')[1],16)
+  if port in P['resources']['ports']:occupied['ports'].append(port)
+files={path:binding(path) for path in P['files']}
+if P.get('grants_receipt'):
+ record=json.loads(secure_read(P['grants_receipt']))
+ require(hashlib.sha256(canonical(record)).hexdigest()==P['grants_sha256'],'ACCEPTED_GRANTS_CHANGED')
+units={name:unit_state(name,['Id','LoadState','ActiveState','SubState','MainPID','InvocationID',
+ 'BindPaths','BindReadOnlyPaths','EnvironmentFiles','ExecStart','NextElapseUSecRealtime',
+ 'NextElapseUSecMonotonic','LastTriggerUSec'])
+ for name in P['units']}
+live_consumers={}
+for name,role in P.get('consumer_roles',{}).items():
+ state=units[name]
+ require(state['ActiveState']=='active' and int(state['MainPID'])>0,'CONSUMER_NOT_ACTIVE')
+ process=Path('/proc')/state['MainPID']/'root'
+ wrapper=process/'usr/bin/ssh'
+ require(binding(wrapper)['sha256']==P['wrapper_hashes'][role],'LIVE_WRAPPER_CHANGED')
+ for node,path in P['old_sockets'].items():
+  actual=(process/'run/fc-mesh-owner-control-20261202'/(node+'.sock')).stat()
+  expected=Path(path).stat()
+  require((actual.st_dev,actual.st_ino,actual.st_uid,actual.st_gid)==
+          (expected.st_dev,expected.st_ino,expected.st_uid,expected.st_gid),'LIVE_SOCKET_CHANGED')
+ require(unit_state(name,['MainPID','InvocationID'])=={key:state[key] for key in ('MainPID','InvocationID')},
+         'CONSUMER_PROCESS_CHANGED')
+ live_consumers[name]=dict(pid=state['MainPID'],invocation=state['InvocationID'],wrapper_sha256=binding(wrapper)['sha256'])
+print(json.dumps(dict(observed_at=int(time.time()),occupied=occupied,files=files,units=units,
+ live_consumers=live_consumers)))
+'''
+
+
+def unit_state(name):
+    result = subprocess.run(['/usr/bin/systemctl', '--user', 'show', name, '--no-pager', '-p', FIELDS],
+                            capture_output=True, timeout=15, check=True)
+    return dict(line.split('=', 1) for line in result.stdout.decode().splitlines() if '=' in line)
+
+
+def owner_observation(previous, plan, login_source):
+    raw = core.read_bound(login_source, core.binding(login_source))
+    core.require(core.digest(raw) == core.LOGIN_SOURCE_SHA256, 'LOGIN_SOURCE_HASH')
+    specification = importlib.util.spec_from_file_location('_accepted_owner_login', login_source)
+    module = importlib.util.module_from_spec(specification)
+    exec(compile(raw, str(login_source), 'exec'), module.__dict__)
+    for name in ('ssh', 'key', 'pins'):
+        core.read_bound(previous['owner'][name]['path'], previous['owner'][name])
+    launcher = module.verify_installed()
+    owner = unit_state(previous['paths']['owner_unit'])
+    core.require(owner['ActiveState'] == 'active' and int(owner['MainPID']) > 0 and
+                 bool(owner['InvocationID']), 'OWNER_NOT_ACTIVE')
+    owner_path = Path(plan['local']['root']) / 'owner-package/owner.json'
+    config_hash = core.digest(owner_path.read_bytes())
+    core.require(config_hash in owner['ExecStart'], 'OWNER_RUNTIME_BINDING')
+    process = Path('/proc') / owner['MainPID']
+    command = (process / 'cmdline').read_bytes().decode().split('\0')
+    core.require(str(owner_path) in command and config_hash in command, 'OWNER_PROCESS_BINDING')
+    runtime = Path(plan['local']['root']) / 'owner-package/continuity_transport.py'
+    core.require(str(runtime) in command and core.digest(runtime.read_bytes()) == previous['runtime']['sha256'],
+                 'OWNER_RUNTIME_HASH')
+    agent_module = dict(__name__='_accepted_agent_check')
+    exec(compile(base64.b64decode(previous['agent_module_b64']), '<accepted-agent>', 'exec'), agent_module)
+    for candidate in module.agent_candidates(plan, {'agent_hint': plan['local']['agent_socket']}):
+        if agent_module['usable_agent'](candidate, previous['owner']):
+            metadata = Path(candidate).stat()
+            agent = dict(path=candidate, uid=metadata.st_uid, gid=metadata.st_gid,
+                         mode=stat.S_IMODE(metadata.st_mode), inode=metadata.st_ino, device=metadata.st_dev,
+                         public_key_sha256=previous['owner']['key']['sha256'])
+            break
+    else:
+        raise core.Rejected('ACCEPTED_AGENT_UNAVAILABLE')
+    core.require(unit_state(previous['paths']['owner_unit']) == owner, 'OWNER_CHANGED')
+    for name in ('ssh', 'key', 'pins'):
+        core.read_bound(previous['owner'][name]['path'], previous['owner'][name])
+    return dict(owner=owner, agent=agent, launcher=launcher, runtime_sha256=previous['runtime']['sha256'],
+                config_sha256=config_hash)
+
+
+class EvidenceRoute:
+    def __init__(self, route, evidence):
+        self.route, self.evidence = route, evidence
+
+    def __getattr__(self, name):
+        return getattr(self.route, name)
+
+    def remote_json(self, *arguments, **keywords):
+        keywords['evidence_dir'] = self.evidence
+        return self.route.remote_json(*arguments, **keywords)
+
+
+def validate_inventory(inventory, previous, generation, now):
+    core.require(inventory['schema'] == SCHEMA and inventory['read_only'] is True, 'INVENTORY_SCHEMA')
+    core.require(inventory['predecessor_sha256'] == core.digest(core.canonical(previous)) and
+                 inventory['candidate_sha256'] == core.digest(core.canonical(generation)), 'INVENTORY_SCOPE')
+    core.require(inventory['started_at'] <= now < inventory['expires_at'] and
+                 inventory['expires_at'] <= inventory['started_at'] + MAX_AGE, 'STALE_INVENTORY')
+    core.validate_window(previous['created_at'], previous['expires_at'], previous['forward_expires_at'], now)
+    core.require(not any(inventory['occupied'].values()), 'RESOURCE_CONFLICT')
+    core.require(inventory['health']['result'] == 'COMMITTED_CLEANED_CURRENT', 'CURRENT_MATERIAL_UNVERIFIED')
+    owner = inventory['owner']
+    core.require(owner['owner']['ActiveState'] == 'active' and int(owner['owner']['MainPID']) > 0 and
+                 owner['owner']['InvocationID'] and owner['runtime_sha256'] == previous['runtime']['sha256'] and
+                 owner['agent']['public_key_sha256'] == previous['owner']['key']['sha256'] and
+                 owner['agent']['uid'] == os.geteuid(), 'OWNER_OR_AGENT_MISMATCH')
+    core.require(set(inventory['grants']) == {'NL1', 'NL2'} and all(
+        value['verified'] and value['operation'] == previous['operation'] and
+        value['expires_at'] == previous['expires_at'] for value in inventory['grants'].values()), 'GRANT_MISSING')
+    core.require(set(inventory['health']['nodes']) == {'RU', 'NL1', 'NL2'} and
+                 all(value['owner'] is None and value['terminal']['verified'] and
+                     value['terminal']['result'] == 'CLEANED' and
+                     value['operation_id'] == inventory['health']['operation_id']
+                     for value in inventory['health']['nodes'].values()), 'CONCURRENT_CREDENTIAL_OPERATION')
+    return inventory
+
+
+def validate_bindings(previous, units):
+    roles = {'family-connect-credential-renewal.service': 'root',
+             'family-connect-restricted-directory-sync.service': 'root',
+             'family-connect-server-load.service': 'load',
+             'family-connect-friends-http-candidate.service': 'http'}
+    for name, role in roles.items():
+        actual = [token.split(':')[:2] for token in shlex.split(units[name]['BindReadOnlyPaths'])]
+        writable = [token.split(':')[:2] for token in shlex.split(units[name].get('BindPaths', ''))]
+        expected = [(previous['carriers']['roots'][role] + '/ssh', '/usr/bin/ssh')]
+        expected += [(previous['paths']['sockets'][node], '/run/fc-mesh-owner-control-20261202/' + node + '.sock')
+                     for node in core.NODES]
+        for source, target in expected:
+            core.require([entry for entry in actual if entry[-1] == target] == [[source, target]] and
+                         not any(entry[-1] == target for entry in writable), 'CONSUMER_BINDING_CHANGED')
+    for name, state in units.items():
+        if name.endswith('.timer') or name in previous['paths']['proxy_units'].values():
+            core.require(state['ActiveState'] == 'active', 'MAINTENANCE_OR_PROXY_NOT_ACTIVE')
+
+
+def collect(previous, generation, tools, root, login_source, evidence):
+    started = int(time.time())
+    route, services, verifier = core.legacy_components(tools)
+    plan = route.load_plan(root)
+    readonly = EvidenceRoute(route, evidence)
+    result = dict(schema=SCHEMA, read_only=True, reservation=False, started_at=started,
+                  expires_at=started + MAX_AGE, predecessor_sha256=core.digest(core.canonical(previous)),
+                  candidate_sha256=core.digest(core.canonical(generation)))
+    result['owner'] = owner_observation(previous, plan, login_source)
+    result['health'] = verifier.strict_verify_current(plan, route_module=readonly)
+    result['observation'] = verifier.observe(plan, route_module=readonly)
+    (Path(evidence) / 'health.private.json').write_bytes(core.canonical(result))
+    actual_route = route.get_route(plan)
+    result['route'] = readonly.remote_json(plan, 'RU', actual_route.VERIFY_RU, dict(plan=plan), timeout=30)
+    result['grants'] = {node: readonly.remote_json(plan, node, actual_route.VERIFY_GRANTS,
+                        dict(plan=plan), timeout=30) for node in ('NL1', 'NL2')}
+    result['scheduled'] = verifier.scheduled_status(plan, route_module=readonly)
+    resources = {name: sorted(values) for name, values in core.resources(generation).items()}
+    units = ['family-connect-' + name + suffix for name in ('credential-renewal', 'restricted-directory-sync')
+             for suffix in ('.timer', '.service')]
+    units += ['family-connect-server-load.service', 'family-connect-friends-http-candidate.service']
+    units += list(previous['paths']['proxy_units'].values())
+    result['RU'] = readonly.remote_json(plan, 'RU', REMOTE_INVENTORY,
+        dict(resources=resources, files=list(previous['carriers']['files']), units=units,
+             consumer_roles={'family-connect-server-load.service': 'load',
+                             'family-connect-friends-http-candidate.service': 'http'},
+             wrapper_hashes={role: previous['carriers']['files'][parent + '/ssh']['sha256']
+                            for role, parent in previous['carriers']['roots'].items()},
+             old_sockets=previous['paths']['sockets']), timeout=35)
+    for path, entry in previous['carriers']['files'].items():
+        actual = result['RU']['files'][path]
+        core.require(all(actual[key] == entry[key] for key in ('sha256', 'uid', 'gid', 'mode')), 'LIVE_CARRIER_CHANGED')
+    result['occupied'] = result['RU']['occupied']
+    validate_bindings(previous, result['RU']['units'])
+    result['NL_inventory'] = {}
+    for node in ('NL1', 'NL2'):
+        receipt = json.loads((Path(root) / 'receipts' / ('grants-' + node + '.json')).read_bytes())['result']
+        observed = readonly.remote_json(plan, node, REMOTE_INVENTORY,
+            dict(resources=resources, files=[], units=[previous['paths']['grant_expiry_base'] + '.timer'],
+                 grants_receipt=previous['paths']['grants_audit'] + '/grants-installed.json',
+                 grants_sha256=core.digest(core.canonical(receipt))), timeout=30)
+        result['NL_inventory'][node] = observed
+        for category, occupied in observed['occupied'].items():
+            if category != 'ports':
+                result['occupied'][category].extend(occupied)
+    for name in resources['units']:
+        if unit_state(name).get('LoadState') != 'not-found':
+            result['occupied']['units'].append(name)
+    core.require(owner_observation(previous, plan, login_source) == result['owner'], 'OWNER_CHANGED')
+    result['finished_at'] = int(time.time())
+    (Path(evidence) / 'readback.private.json').write_bytes(core.canonical(result))
+    validate_inventory(result, previous, generation, result['finished_at'])
+    result['result'] = 'READ_ONLY_PREFLIGHT_PASS'
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ('trust', 'trust-sha256', 'legacy-tools', 'login-source', 'output'):
+        parser.add_argument('--' + name, required=True)
+    parser.add_argument('--nl1-port', type=int, required=True)
+    parser.add_argument('--nl2-port', type=int, required=True)
+    args = parser.parse_args()
+    os.umask(0o077)
+    output = Path(args.output).absolute()
+    core.require(not output.exists(), 'OUTPUT_EXISTS')
+    output.mkdir(mode=0o700)
+    raw = core.read_bound(args.trust, core.binding(args.trust))
+    core.require(core.digest(raw) == args.trust_sha256, 'TRUST_HASH')
+    trust = json.loads(raw)
+    previous = core.load_predecessor(trust['root'], args.legacy_tools, trust, int(time.time()))
+    generation = core.prepare_generation(previous, int(time.time()), 'preview-owner-week-integration-' + os.urandom(8).hex(),
+                                         dict(nl1=args.nl1_port, nl2=args.nl2_port))
+    (output / 'candidate.private.json').write_bytes(core.canonical(generation))
+    try:
+        result = collect(previous, generation, args.legacy_tools, trust['root'], args.login_source, output)
+    except Exception as error:
+        (output / 'failure.private.json').write_bytes(core.canonical(dict(error_type=type(error).__name__,
+            reason=str(error) if isinstance(error, core.Rejected) else 'READ_ONLY_CHECK_REFUSED')))
+        raise
+    (output / 'inventory.private.json').write_bytes(core.canonical(result))
+    print(json.dumps(dict(result=result['result'], remote_mutations=False, reservation=False,
+                          expires_at=result['expires_at'], production_readiness=False)))
+
+
+if __name__ == '__main__':
+    main()

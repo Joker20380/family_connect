@@ -107,3 +107,92 @@ launcher. That adapter must consume the explicit predecessor contract, not reuse
 legacy date/port guards. Actual SSH-agent, grants, timers, terminal/no-owner state,
 material and directory proofs remain gates. No live checks, consumer switch,
 retirement or OWNER-off acceptance occurs in this source-only task.
+
+## OWNER-WEEK-SUCCESSOR-2A
+
+The original CLI remains strictly offline. A **separate** live read-only command
+uses the externally pinned trust contract, existing administrative SSH pins,
+accepted route/grant verifiers and existing strict credential verifier:
+
+```sh
+python3 -B -m scripts.owner_week_preflight \
+  --trust "$PRIVATE_TRUST" --trust-sha256 "$ACCEPTED_TRUST_SHA256" \
+  --legacy-tools "$PINNED_WEEK_TOOLS" --login-source "$PINNED_LOGIN_SOURCE" \
+  --nl1-port 50212 --nl2-port 50196 --output "$NEW_PRIVATE_OUTPUT"
+```
+
+Run from the agreed VPN checkout. Output must not exist; keep its private0700
+directory on LinuxData. Neither this command nor importing the adapter installs
+anything. Failed checks retain local private diagnostics, not operational permits.
+Existing inputs/receipts are never updated: SSH stdout/stderr evidence is redirected
+to the new output directory, including evidence from the legacy strict verifier.
+Do not invoke old `verify_route()`, which writes a receipt in the historical root;
+the new collector invokes only its pinned read-only remote proof programs.
+
+The observation includes OWNER PID/InvocationID/runtime/config, installed persistent
+launcher hashes, expected public identity exactly once and actual `ssh-add -T`
+through the accepted stable operator-owned agent socket. RU checks existing
+forward listeners/session descriptors, socket metadata, proxy/expiry units,
+carrier hashes, four consumer mount bindings and actual load/HTTP process namespaces.
+NL checks accepted grant receipt hashes, live authorized-key line hashes, expiry
+and cleanup timers; candidate paths/units are checked on all three hosts. Strict
+terminal proof checks all three credential participants and both directories.
+No traffic probe, credential issuance, timer hold or policy change is performed.
+
+Inventory expires120 seconds after collection starts, binds exact predecessor and
+candidate hashes, and is **not a reservation**. Inspecting occupied resources cannot
+prevent another actor taking them. Future apply needs fresh authoritative reads,
+quiet/fencing checks and an independently issued real plan; changing preview flags
+does not create such a plan. The v1 predecessor reader remains deliberately tied
+to the currently accepted source/receipt family; future accepted receipt schemas
+need their own reviewed trust adapter, not automatic adoption.
+
+### Isolated transition protocol
+
+`scripts/owner_week_adapter.py` supplies `prepare_consumer_transition`,
+`IsolatedBackend` and `Adapter`. The transition renderer extracts only the three
+pure mount/drop-in rendering functions from hash-pinned existing consumer code,
+including its approved dynamic load-view correction. It preserves writable data
+mounts, ExecStart/environment and original SSH binding while replacing only the
+generation's wrapper/socket/view sources. It never imports stale day predecessor
+guards into a new production plan.
+
+The fourteen ordered states are VALIDATE_PREDECESSOR, LIVE_PREFLIGHT,
+PREPARE_NEW_GENERATION, STAGE_NEW_ROUTE, VERIFY_NEW_ROUTE, STAGE_CONSUMERS,
+QUALIFY_CONSUMERS, PREPARE_LOGIN_LAUNCHER, SWITCH_CONSUMERS, VERIFY_BINDINGS,
+RESTORE_OWN_TIMERS, OBSERVE_SCHEDULED_SERVICES, VERIFY_CURRENT_MATERIAL,
+ACCEPT_NEW_GENERATION. Before effects, durable intents bind operation, candidate,
+inventory and pre-switch bindings; a local writer lock serializes the adapter.
+Lost ACK leaves UNKNOWN. `recover()` reads durable independent backend receipts
+and actual staged bytes, never executes an effect again. Missing receipt stays
+UNKNOWN; partial switch remains PARTIAL. Rollback contract distinguishes before
+switch, partial switch, switched/not accepted and confirmed isolated completion;
+there is no blind rollback or automatic replay. Only generation-owned holds return.
+
+The backend writes21 real component payloads and four actual rendered drop-ins
+under a new private root, validates their hashes and simulates consumer/timer state.
+It does **not** create Linux sockets, grants, namespaces, running services or a new
+login launcher. `ISOLATED_ACCEPTED` means protocol/filesystem acceptance only.
+Scheduled-success test fixtures derive from real retained strict proof structure
+with explicit isolated operation/time/binding changes; they are not genuine new
+scheduled renewals or cryptographic acceptance of new material. Old scheduled
+receipts refuse. Tests never turn these fixtures into production evidence.
+
+Reproduce the combined retained-input suite (no skips when all inputs exist):
+
+```sh
+FC_WEEK_SUCCESSOR_TRUST="$PRIVATE_TRUST" \
+FC_WEEK_SUCCESSOR_TOOLS="$PINNED_WEEK_TOOLS" \
+FC_WEEK_SUCCESSOR_INVENTORY="$SAVED_LIVE_OUTPUT/inventory.private.json" \
+  "$LOCKED_TEST_PYTHON" -B -m pytest -q -p no:cacheprovider \
+  tests/test_owner_week_successor.py tests/test_owner_week_integration.py
+```
+
+Tests intentionally use the recorded scenario clock; this does not refresh the
+real inventory. Long-running real service observation and fresh post-switch
+inventory adoption need a separately qualified backend; they are not implemented
+by stretching the120-second proof window. Before real installation: isolated
+actual service/socket/grant staging and readback, HTTP drain/partial restart,
+namespace binding checks, session/login restart without competing autostart,
+timer ownership and natural scheduled renewal under new bindings remain NOT_RUN.
+No production modifying backend or production plan issuer is exposed.

@@ -36,6 +36,13 @@ def generation(retained, **changes):
     return successor.prepare_generation(**arguments)
 
 
+def test_port_insertion_order_is_not_gateway_order(retained):
+    normal = generation(retained, ports=dict(nl1=50212, nl2=50196))
+    reversed_keys = generation(retained, ports=dict(nl2=50196, nl1=50212))
+    assert successor.canonical(normal) == successor.canonical(reversed_keys)
+    assert reversed_keys['owner']['ports'] == reversed_keys['watchdog']['ports'] == [50212, 50196]
+
+
 def test_real_legacy_incompatibility_and_two_successors_have_no_effects(retained, monkeypatch):
     original = successor.canonical(retained['previous'])
     before = {name: successor.binding(retained['root'] / name) for name in retained['trust']['files']}

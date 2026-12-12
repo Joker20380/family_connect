@@ -1,7 +1,7 @@
 # Documentation
 
-[12 December: OWNER week-to-week offline preparation, real retained weekly inputs,
-negative security gates; no production apply](releases/2026-12-12-owner-week-successor.md).
+[12 December: OWNER week-to-week preparation, port-order correction, live read-only
+preflight and isolated integration adapter; no production apply](releases/2026-12-12-owner-week-successor.md).
 [Operator trust contract and reproducible commands](operators/owner-week-successor.md).
 
 [5 December: single-operation MESH composition, permanent admissions, separate successor receivers and mapped runtime integration; full native rehearsal still in progress](releases/2026-12-05-mesh-full-composition.md).

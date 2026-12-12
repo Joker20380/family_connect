@@ -19,6 +19,7 @@ import zipfile
 
 
 WEEK = 604800
+NODES = ('nl1', 'nl2')
 MIN_HEADROOM = 1800
 SCHEMA = 'fc-owner-week-preparation-v1'
 TRUST_SCHEMA = 'fc-owner-week-trust-v1'
@@ -216,9 +217,12 @@ def load_predecessor(root, tools, trust, now):
     require(runtime.count(b'<= 604800') == 1, 'RUNTIME_WEEK_FORM')
     require(plan['paths'] == paths_for(plan['operation'], digest(runtime)), 'RESOURCE_OWNERSHIP')
     owner = json.loads(saved['owner-package/owner.json'])
+    require(len(owner['targets']) == 2 and len(set(owner['targets'])) == 2 and
+            set(plan['week']['ports']) == set(NODES) and len(set(plan['week']['ports'].values())) == 2,
+            'GATEWAY_PORT_BINDING')
     require(owner['role'] == 'owner' and owner['issued_at'] == plan['created_at'] and
             owner['expires_at'] == plan['forward_expires_at'] and
-            owner['ports'] == list(plan['week']['ports'].values()), 'OWNER_SCOPE')
+            owner['ports'] == [plan['week']['ports'][node] for node in NODES], 'OWNER_SCOPE')
     receipts = {name: json.loads(raw) for name, raw in saved.items() if name.startswith('receipts/')}
     for name, receipt in receipts.items():
         require(receipt['operation'] == plan['operation'] and receipt['plan_sha256'] == trust['plan_sha256'],
@@ -279,13 +283,17 @@ def load_predecessor(root, tools, trust, now):
             receipts['receipts/consumers-rebound.json']['manifest_sha256'], 'ACCEPTED_CARRIER_MANIFEST')
     require(receipts['receipts/consumers-staged.json']['roots'] == manifest['roots'], 'STAGED_RESOURCE_OWNERSHIP')
     validate_carriers(manifest)
-    return dict(operation=plan['operation'], plan_sha256=trust['plan_sha256'], created_at=plan['created_at'],
+    result = dict(operation=plan['operation'], plan_sha256=trust['plan_sha256'], created_at=plan['created_at'],
                 expires_at=plan['expires_at'], forward_expires_at=plan['forward_expires_at'],
-                ports=plan['week']['ports'], paths=plan['paths'], owner=owner, runtime=plan['runtime'],
+                ports={node: plan['week']['ports'][node] for node in NODES},
+                destinations=dict(zip(NODES, owner['targets'])),
+                paths=plan['paths'], owner=owner, runtime=plan['runtime'],
                 carriers=manifest, approved_helpers=helper_hashes(manifest),
                 agent_module_b64=base64.b64encode(agent_module).decode(), agent_module_sha256=digest(agent_module),
                 grant_specs=plan['grant_specs'], simulation_only=False,
                 accepted_evidence_sha256=digest(canonical(trust)))
+    validate_destinations(result)
+    return result
 
 
 def rebind_carriers(previous, operation, created, expiry):
@@ -357,6 +365,19 @@ def rebind_carriers(previous, operation, created, expiry):
         load_view='/opt/apps/family_connect/server-load/owner-control-view-' + operation))
 
 
+def validate_destinations(previous):
+    require(previous['owner']['targets'] == [previous['destinations'][node] for node in NODES],
+            'GATEWAY_DESTINATION_BINDING')
+    for config in previous['carriers']['configs'].values():
+        covered = set()
+        for route in config['routes']:
+            node = Path(route['socket']['path']).stem
+            require(node in NODES and previous['destinations'][node] ==
+                    route['argv'][-2].rsplit('@', 1)[-1] + ':22', 'GATEWAY_DESTINATION_BINDING')
+            covered.add(node)
+        require(covered == set(NODES), 'GATEWAY_DESTINATION_BINDING')
+
+
 def prepare_generation(previous, created, operation, ports, occupied=None, lifetime=WEEK):
     require(type(lifetime) is int and lifetime == WEEK, 'EXACT_WEEK_WINDOW')
     require(operation != previous['operation'], 'RESOURCE_CONFLICT_OPERATION')
@@ -366,12 +387,15 @@ def prepare_generation(previous, created, operation, ports, occupied=None, lifet
             previous['runtime']['sha256'], 'RUNTIME_HASH')
     require(set(ports) == {'nl1', 'nl2'} and len(set(ports.values())) == 2 and
             all(type(port) is int and 1024 < port < 65536 for port in ports.values()), 'PORTS')
+    ports = {node: ports[node] for node in NODES}
+    validate_destinations(previous)
     expiry = created + WEEK
     generation = dict(schema=SCHEMA, simulation_only=True, production_apply_allowed=False,
         operation=operation, parent_operation=previous['operation'], parent_sha256=digest(canonical(previous)),
         created_at=created, expires_at=expiry, forward_expires_at=expiry - 1, ports=copy.deepcopy(ports),
         runtime=copy.deepcopy(previous['runtime']), paths=paths_for(operation, previous['runtime']['sha256']),
         approved_helpers=copy.deepcopy(previous['approved_helpers']),
+        destinations=copy.deepcopy(previous['destinations']),
         agent_module_b64=previous['agent_module_b64'], agent_module_sha256=previous['agent_module_sha256'],
         grant_specs=copy.deepcopy(previous['grant_specs']),
         carriers=rebind_carriers(previous['carriers'], operation, created, expiry))
@@ -384,8 +408,8 @@ def prepare_generation(previous, created, operation, ports, occupied=None, lifet
     generation['retained_resources'] = {category: sorted(values) for category, values in retained.items()}
     owner = copy.deepcopy(previous['owner'])
     watchdog = dict(schema=1, role='watchdog', issued_at=created, expires_at=expiry - 1,
-                    ports=list(ports.values()), audit=generation['paths']['audit'] + '/sessions')
-    owner.update(issued_at=created, expires_at=expiry - 1, ports=list(ports.values()),
+                    ports=[ports[node] for node in NODES], audit=generation['paths']['audit'] + '/sessions')
+    owner.update(issued_at=created, expires_at=expiry - 1, ports=[ports[node] for node in NODES],
                  guard=generation['paths']['guard_package'] + '/continuity_transport.py',
                  guard_config=generation['paths']['guard_package'] + '/watchdog.json',
                  guard_sha256=digest(canonical(watchdog)))
@@ -423,7 +447,8 @@ def render_components(generation):
             sha256=digest(raw), bytes_b64=base64.b64encode(raw).decode(), installation_allowed=False)
 
     paths = generation['paths']
-    for node, port in generation['ports'].items():
+    for node in NODES:
+        port = generation['ports'][node]
         socket = paths['sockets'][node]
         socket_unit = ('[Unit]\nDescription=Bounded Family Connect recovery ' + node + '\n[Socket]\n' +
                        'ListenStream=' + socket + '\nSocketMode=0660\nSocketUser=root\n' +

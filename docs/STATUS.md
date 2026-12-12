@@ -1,5 +1,20 @@
 # Текущее состояние / Current state
 
+12December — **OWNER-WEEK-SUCCESSOR-2A: read-only preflight and isolated adapter.**
+Port insertion-order regression reproduced on90c9ed2f and corrected with explicit
+nl1/nl2 gateway/carrier bindings; canonical generations now match both key orders.
+103 focused tests PASS, zero failures/skips, including all60 original tests.
+12December08:32:52UTC production readback: scheduled-1797063358-ca8236834fab9ad2,
+CRL27563, all participants CLEANED/no owner, strict verifier/directory PASS;
+material expiry12:16:49UTC, existing90-minute policy due10:46:49UTC. OWNER/grants,
+persistent launcher/agent signature, RU sockets/proxies and live load/HTTP namespaces
+verified. Inventory is a120-second observation, not a reservation or apply permit.
+Fourteen-stage adapter exercises real prepared bytes and pinned mount renderer in
+a private filesystem backend; no real service effects, production plan or apply.
+Production readiness remains NOT_ACCEPTED. Next requires separately selected
+sandbox service-effect/installation qualification; no automatic continuation.
+[Evidence boundaries](releases/2026-12-12-owner-week-successor.md#owner-week-successor-2a).
+
 12December — **OWNER-WEEK-SUCCESSOR-1: OFFLINE PREPARATION IMPLEMENTED.**
 Explicitly selected source-only task adds a versioned week-to-week preparer.
 Real accepted weekly inputs reconstruct the pinned carrier manifest; old route
