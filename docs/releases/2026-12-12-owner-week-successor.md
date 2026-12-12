@@ -38,6 +38,11 @@ Private evidence: `/mnt/data/family-connect-work/week-successor-2b1-switch-consu
 Future invocation is in the operator guide; it creates fresh authority, never executes an offline bundle.
 Strict >12GiB admission is unchanged and currently blocked by free space. No archival attempted.
 Rollback: ordinary source revert only; no installed/deployed service changed.
+Source commits ddfbee84b879b8973d64d0ebd39bd5790cb2fee6 and final executable
+668fd05f672f97b170caf9301ca69cef27d79c44 pushed normally; remote branch SHA confirmed.
+CI read exactly once for668fd05f: phase0/run49041819222, Linux preview/run49041819236 and
+Android wire/run49041819196 all in_progress. No waiting, second read or CI acceptance claim.
+Iteration stops after the documentation checkpoint; no next-stage execution.
 
 ## OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS — PARTIAL checkpoint
 

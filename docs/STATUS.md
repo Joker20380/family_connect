@@ -22,6 +22,8 @@ Evidence: `/mnt/data/family-connect-work/week-successor-2b1-switch-consumers-r1-
 Own never-booted tree/test authority and fresh export cleaned after empty pending/shared-state checks;
 no owned offline containers/sockets remain. Free10,112,131,072 bytes remains below12,884,901,888.
 Overall2B.1 NOT_ACCEPTED; scheduled issuance/login/timer qualification NOT_RUN. Stop after source checkpoint.
+Executable source668fd05f672f97b170caf9301ca69cef27d79c44 pushed normally, remote SHA confirmed.
+CI read once: phase0/Linux preview/Android wire in_progress; no waiting/recheck or CI PASS claim.
 
 Previous preparation checkpoint (superseded runtime blocker; retained evidence):
 
