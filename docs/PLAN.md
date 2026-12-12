@@ -33,6 +33,30 @@ Strict >12GiB gate unchanged; no replay, no additional physical run, no followin
 No remaining in-scope HTTP blocker. Overall2B.1 NOT_ACCEPTED: separately authorized lifecycle/transfer
 gates remain; drain/switch/login/apply/authority transfer and scheduled renewal excluded. Stop.
 
+<a id="android-youtube-20261212"></a>
+**ANDROID-YOUTUBE-20261212 · приоритетная задача в очереди · PARTIAL.** Вести отдельно от OWNER-WEEK-SUCCESSOR и миграции.
+На Android beta126 в сеансе TCP по Wi-Fi зафиксированы CONNECTED и 24/24 успешных DNS-проверки.
+Фактический шлюз, путь приложения, стадия сбоя YouTube и первопричина остаются UNKNOWN.
+На изолированном стенде Auto сохранял CONNECTED при успешном DNS и обрыве TLS или неполном теле HTTPS.
+Закреплённый Xray для обычного профиля Vision отклоняет UDP/443. Связь с отказом видео не доказана.
+
+1. Проверить доступные по согласию снимки панели и журналы RU/NL1/NL2 только для чтения.
+   Привязать сессию к шлюзу по независимым данным. Ночной BOOTSTRAP_UNAVAILABLE разобрать отдельно.
+2. На тестовых устройствах сравнить опубликованную beta126 и текущий код, TCP REALITY, AWG 3.1 и MESH
+   на NL1/NL2. Проверить маршрутизацию приложений, IPv4/IPv6, MTU, DNS, QUIC и переход на TCP,
+   начало и устойчивость воспроизведения. Фиксировать ограничения каждого транспорта и первую точку отказа.
+3. Разделить готовность туннеля и проверенную передачу данных на Android и в панели. Проверять ограниченный
+   HTTPS-ответ через VPN, учитывать пассивные сигналы, давность и смену сети. Сначала включить наблюдение.
+   В Auto проверить восстановление с независимым подтверждением, задержками и лимитом попыток.
+4. Приёмка требует воспроизводимых проверок DNS OK при TLS EOF и неполном теле, обнаружения деградации
+   и восстановления без циклов, без автоматического переключения из-за одного сайта или в ручном режиме.
+   Измерить расход батареи, CPU, трафик и пиковую нагрузку при 100 000 одновременных подключений.
+   Для каждого сценария фиксировать PASS, FAIL, PARTIAL, UNKNOWN или NOT_RUN. Отдельно подтвердить видео.
+
+Сохранить правила согласия. Исключить историю посещений и содержимое трафика. Приватные материалы
+инцидента хранить вне Git. В рамках диагностики исключены изменения production и клиентов, рестарты,
+выпуск APK, изменения сертификатов и авторизации, сообщения пользователям.
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP-R1: iteration spent, stop; HTTP FAIL.**
 Reuse pinned HTTP fixtures/dependencies and unchanged setup order; explicit kernel TUN
 classification must preserve exact Ethernet/route/default/QEMU/frame/PCAP gates.
