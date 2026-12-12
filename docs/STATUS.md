@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+12December — **OWNER-WEEK-SUCCESSOR-1: OFFLINE PREPARATION IMPLEMENTED.**
+Explicitly selected source-only task adds a versioned week-to-week preparer.
+Real accepted weekly inputs reconstruct the pinned carrier manifest; old route
+and repeated day-to-week patch refusals reproduced. New independent generation
+previews preserve604800s, HTTP30s dispatch boundary, SSH restrictions, source bytes,
+ancestor cleanup isolation and UNKNOWN/no-replay. Persistent-login integration
+contract prepared, not installed.60 focused tests PASS without skips; both dependency
+lockfiles match the qualification environment. No production plan/apply, renewal, OWNER/timer
+change or client release. Integration and production acceptance remain NOT_RUN;
+no automatic continuation. [Scope and gates](releases/2026-12-12-owner-week-successor.md).
+
 11December16:01UTC — **SINGLE PHYSICAL ATTEMPT: NL1 NATIVE STARTUP FAIL.**
 Clean VPN4aa0526e, one61.198s launch; all3boots and RU/NL2 setup PASS, NL1 setup
 refuses NATIVE_ENGINES_NOT_READY before operation-ID allocation/closure/coordinator.

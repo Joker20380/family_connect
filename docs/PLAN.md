@@ -21,6 +21,17 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+12December — **OWNER-WEEK-SUCCESSOR-1: offline construction/validation gate PASS.**
+Dependencies: accepted seven-day OWNER channel and retained8December login recovery.
+Completion gate: reproduce old weekly-predecessor refusals, validate real saved
+inputs, prepare week→week→week previews, negative security/effect-isolation tests,
+private reproducible package, reviewed safe source/test/docs commit and ordinary VPN push.
+Real retained-input gate and60 tests PASS, no skips; control/identity lockfiles match.
+No production apply/plan, grants, systemd installation, renewal/replay or migration.
+Prepared interfaces do not grant production readiness: separate live integration
+acceptance and apply/rollback review remain required. Do not start that next task
+automatically. [Implementation and boundaries](releases/2026-12-12-owner-week-successor.md).
+
 11December16:01UTC — **SELECTED ONE-ATTEMPT QUALIFICATION STOPPED; NOT ACCEPTED.**
 Dependency4aa0526e diagnostic source gate verified with unchanged inputs/24 modules.
 Exactly one full-scenario invocation fails NL1 native setup before operation-ID
