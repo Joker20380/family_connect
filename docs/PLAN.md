@@ -28,7 +28,7 @@ are implemented. Required ordering is six native OLD calls, OLD HTTP NL2, admitt
 strict OLD8/8 drain, all-consumer rebind/verification, then NEW8/8; never a ninth OLD registration.
 Five malformed-receipt regressions reproduce the original defects and now refuse safely. Matrix
 completeness does not imply causal transition, physical acceptance or cleanup. Real pinned offline
-tree/module/permission checks and706 scoped tests PASS; physical16/16, flush, timers/login remain NOT_RUN.
+tree/module/permission checks and707 scoped tests PASS; physical16/16, flush, timers/login remain NOT_RUN.
 Next requires separate authorization for one fresh operation and >12GiB available disk; current disk
 gate remains unmet. Do not reuse offline authority, move historical disks, start production work or2B.2.
 Overall2B.1 NOT_ACCEPTED. Android/YouTube remains unchanged.

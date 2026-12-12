@@ -25,7 +25,9 @@ LOAD uid994/gid982, exact origins, real rendered overrides, unchanged private sh
 empty pending and strict drain PASS. This is NOT a native call or physical acceptance.
 Focused tests include per-cell malformed/OLD failures, every admission/partial-binding position,
 ACK loss after dispatch with read-only reconciliation, no retry, and exact host orchestration order.
-Final focused run:706 PASS with actual pinned archives; Python compile and whitespace checks PASS.
+Final focused run:707 PASS with actual pinned archives; Python compile and whitespace checks PASS.
+Source review tightens exact HTTP body/catalog and LOAD executable evidence; final admission closes
+before stop, and VERIFIED is journalled only after independent identity/gateway/predecessor validation.
 Own never-booted tree/test authority and fresh rootfs export removed after checking empty pending,
 unchanged shared state and no images/mounts. Own containers/sockets absent; physical cleanup NOT_RUN.
 Free space10,112,131,072 bytes (<12,884,901,888 required); historical images and archives untouched.

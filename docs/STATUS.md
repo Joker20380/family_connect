@@ -8,7 +8,9 @@ admitted OLD NL1 call must finish and pass strict8/8 before rebind. All four eff
 checked before NEW admission; final16/16 also requires causal stages, identity, independent receivers,
 empty pending and predecessor. Clean path does not create synthetic UNKNOWN or mutating bad-binding.
 Five original malformed-matrix cases reproduced; controlled refusal and strict OLD subset fixed.
-706 focused regressions and full prepared-tree pinned Python3.14/unit/origin/permission checks PASS.
+707 focused regressions and full prepared-tree pinned Python3.14/unit/origin/permission checks PASS.
+Review additionally binds exact HTTP response bodies and LOAD executable records; VERIFIED follows
+independent identity/gateway/predecessor checks, with final native admission already closed.
 No VM, native physical dispatch, traffic probe, production connection/mutation (0/0), timer/login change,
 image archival/movement, Android/YouTube or Even work. All16 physical cells, flush and physical cleanup
 remain NOT_RUN. Historical UNKNOWN and accepted standalone HTTP negatives are preserved.

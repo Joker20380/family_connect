@@ -40,7 +40,7 @@ def event(stage):
 def admission(generation, consumer, node):
     core.require(generation in combined.GENERATIONS and consumer in combined.CONSUMERS and node in combined.NODES,
                  'COMBINED_DISPATCH_SCOPE')
-    core.require(STATE['stage'] == generation.upper() + '_ACTIVE', 'COMBINED_ADMISSION_CLOSED')
+    core.require(STATE['stage'] == generation.upper() + '_ACTIVE' and not STATE.get('closed'), 'COMBINED_ADMISSION_CLOSED')
 
 
 def output_dir(consumer):
@@ -371,11 +371,16 @@ def guest_action(action, request):
         result = dict(stage=STATE['stage'])
     elif action == 'combined-finish':
         core.require(STATE['stage'] == 'NEW_ACTIVE', 'COMBINED_FINISH_STAGE')
+        STATE['closed'] = True
         result = life.guest_action('life-finish', {})
         stop_clients()
         core.require(not result['pending_final'] and result['strict_drain_final'] == 'PASS', 'COMBINED_FINAL_PENDING')
         core.require(combined.evaluate_matrix(request['matrix'], read(TEST / 'combined.json')['operation'])['status'] == 'PASS', 'COMBINED_FINAL_MATRIX')
+        STATE['finished'] = True
+    elif action == 'combined-verify':
+        core.require(STATE.get('closed') is True and STATE.get('finished') is True, 'COMBINED_FINISH_REQUIRED')
         event('VERIFIED')
+        result = dict(stage=STATE['stage'])
     else:
         raise ValueError('COMBINED_ACTION')
     sandbox.save(TEST / ('combined-rpc-' + key + '.result.json'), result)
@@ -497,6 +502,10 @@ def rehearse(controller, guests, directory, result):
             state = controller.request('combined-readback')['http']['state']
             dispatch = state['dispatches'][generation + '-' + node]
             core.require(answer['status'] == 200 and receiver['returncode'] == 0, 'COMBINED_HTTP_RESPONSE')
+            expected = dict(device=state['identity']['device'], country='nl', address='10.91.' + node[-1] + '.2/32',
+                tcp_id=receiver['request']['tcp_id'], gateway_id='nl-amsterdam-' + node[-1],
+                catalog=read(directory / ('http-' + generation + '-bindings.json'))['catalog'])
+            core.require(answer == dict(status=200, body=expected), 'COMBINED_HTTP_RESPONSE_BINDING')
         else:
             dispatch = answer['dispatch']
             core.require(answer['result']['status'] == 'PASS' and answer['result']['generation'] == generation
@@ -507,6 +516,9 @@ def rehearse(controller, guests, directory, result):
             if consumer == 'load':
                 core.require(answer['result']['value'] == observations[generation][node] and
                     receiver['snapshot_sha256'] == core.digest(core.canonical(observations[generation][node])), 'COMBINED_FRESH_LOAD')
+                core.require(receiver['command'] == 'load' and receiver['executable'] == '/usr/bin/cat'
+                    and receiver['argv'] == ['/usr/bin/cat', load.BASE + '/snapshot/snapshot.json']
+                    and len(receiver['executable_sha256']) == 64, 'COMBINED_LOAD_RECEIVER')
             else:
                 expected = guests[node.upper()].request('root-readback')
                 core.require(receiver['returncode'] == 0 and receiver['receiver_sha256'] == root_native.RECEIVER_SHA and
@@ -561,6 +573,7 @@ def rehearse(controller, guests, directory, result):
         for node in combined.NODES:
             life.verify_gateway(readbacks[node], identity, node, 2)
         report['predecessor_readback'] = controller.request('verify', generation='old')
+        rpc.call(controller, 'combined-verify')
         report.update(status='PASS', http_drain='PASS', identity='PASS', independent_readbacks='PASS',
             predecessor='PASS', pending_final=final['pending_final'], final=final,
             events=controller.request('combined-readback')['state']['events'])

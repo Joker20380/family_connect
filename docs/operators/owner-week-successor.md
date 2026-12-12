@@ -583,10 +583,9 @@ fixture and both generations without creating/booting VM disks. Metadata/depende
 The structural matrix validator requires16 unique consumer/generation/gateway receipts and refuses
 missing/UNKNOWN/foreign/duplicate cells. It does not replace actual native/process/receiver observations.
 
-Combined runtime entry currently refuses `COMBINED_RUNTIME_NOT_QUALIFIED`; do not remove this guard
-until a real unified admission barrier, generation-aware short-lived clients, reliable causal receiver
-joins and clean HTTP in-flight switching are implemented and tested. Standalone ROOT/LOAD qualify still
-target new.json. Do not execute those or the synthetic-pending HTTP scenario as a combined positive run.
+Offline bundles still refuse `COMBINED_RUNTIME_NOT_QUALIFIED`; the fresh R1 `--run` entry described above
+is separate and cannot reuse their authority. Standalone ROOT/LOAD qualify still target new.json.
+Do not execute those or the synthetic-pending HTTP scenario as a combined positive run.
 Keep the accepted R1 scenario intact. There was no physical combined run in this iteration; all16 cells,
 physical drain/coherence/timers/login/flush are NOT_RUN, overall2B.1 NOT_ACCEPTED.
 Never delete historical UNKNOWN or authority to make exit0. Only this iteration's never-booted fixture

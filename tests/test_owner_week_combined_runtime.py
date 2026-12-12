@@ -178,6 +178,15 @@ def test_event_journal_is_exclusive_before_transition(guest):
     assert runtime.STATE['stage'] == 'OLD_ACTIVE'
 
 
+def test_finish_closure_blocks_all_additional_calls(guest):
+    runtime.STATE.update(stage='NEW_ACTIVE', closed=True)
+    for consumer in combined.CONSUMERS:
+        with pytest.raises(ValueError, match='ADMISSION_CLOSED'):
+            runtime.admission('new', consumer, 'nl1')
+    with pytest.raises(ValueError, match='FINISH_REQUIRED'):
+        runtime.guest_action('combined-verify', {})
+
+
 def test_recovery_refuses_after_ambiguous_binding(guest, monkeypatch):
     calls = []
     def bind(generation):
@@ -196,6 +205,7 @@ def rehearsal_fixture(tmp_path, monkeypatch, failure=None):
     operation = 'fresh'
     for generation in combined.GENERATIONS:
         sandbox.save(tmp_path / (generation + '.json'), dict(operation=operation + '-' + generation))
+        sandbox.save(tmp_path / ('http-' + generation + '-bindings.json'), dict(catalog='catalog'))
     sandbox.save(tmp_path / 'combined.json', dict(operation=operation))
     gateway = {consumer: {node: [] for node in combined.NODES} for consumer in ('root', 'load', 'http')}
     bindings = {consumer: dict(chains={}) for consumer in combined.CONSUMERS}
@@ -205,13 +215,20 @@ def rehearsal_fixture(tmp_path, monkeypatch, failure=None):
         family = consumer if consumer in ('load', 'http') else 'root'
         record = dict(node=node, returncode=0, connection='connection')
         if consumer == 'load':
-            record.update(role=node.upper(), snapshot_sha256=runtime.core.digest(runtime.core.canonical({'sample': node})))
+            record.update(role=node.upper(), snapshot_sha256=runtime.core.digest(runtime.core.canonical({'sample': node})),
+                command='load', executable='/usr/bin/cat', executable_sha256='a' * 64,
+                argv=['/usr/bin/cat', runtime.load.BASE + '/snapshot/snapshot.json'])
+        elif consumer == 'http':
+            record['request'] = dict(tcp_id='tcp')
         elif consumer in ('renewal', 'directory'):
             record.update(receiver_sha256=runtime.root_native.RECEIVER_SHA,
                 request=dict(operation='CREDENTIAL_RENEWAL_RPC' if consumer == 'renewal' else 'READ_ONLY_SECURITY_SNAPSHOT'),
                 response=dict(schema=1, role='NL', operation_id=operation + '-' + generation, action='inspect',
                     source_sha256=runtime.root_native.SOURCE_SHA, result='PASS', payload={'sample': node}))
         gateway[family][node].append(record)
+    def http_response(node):
+        return dict(status=200, body=dict(device='device', country='nl', address='10.91.' + node[-1] + '.2/32',
+            tcp_id='tcp', gateway_id='nl-amsterdam-' + node[-1], catalog='catalog'))
     class Endpoint:
         def __init__(self, node=None):
             self.node = node
@@ -234,7 +251,7 @@ def rehearsal_fixture(tmp_path, monkeypatch, failure=None):
                 if failure == (generation, consumer, node):
                     raise ValueError('native refused')
                 dispatched(consumer, generation, node)
-                return dict(status=200) if consumer == 'http' else dict(result=dict(status='PASS', value={'sample': node},
+                return http_response(node) if consumer == 'http' else dict(result=dict(status='PASS', value={'sample': node},
                     generation=generation, node=node, operation=operation, client=combined.CLIENTS[consumer],
                     client_sha256=runtime.load.MONITOR_SHA if consumer == 'load' else runtime.root_native.CLIENTS[consumer][1]),
                     dispatch={}, binding=bindings[consumer])
@@ -245,7 +262,7 @@ def rehearsal_fixture(tmp_path, monkeypatch, failure=None):
             if action == 'life-child-exit':
                 return dict(exited=True)
             if action == 'combined-drained':
-                return dict(response=dict(status=200))
+                return dict(response=http_response('nl1'))
             if action == 'combined-finish':
                 return final
             return {}
