@@ -76,6 +76,10 @@ class RootIdentityTests(unittest.TestCase):
                 self.assertEqual(result['cases'], {})
                 self.assertEqual(result['first_failure'], dict(mode='positive', start_returncode=start_code,
                                                               unit=state, journal=journal))
+                result['first_failure'] = 'ROOT_NATIVE_CLIENT_FAILED:renewal:nl1'
+                persisted = json.loads(json.dumps(result))
+                self.assertEqual(persisted['unit_failure'], dict(mode='positive', start_returncode=start_code,
+                                                               unit=state, journal=journal))
                 self.assertTrue(result['binding_restored'])
                 self.assertEqual(sum(arguments[1] == 'start' for arguments in calls), 1)
                 self.assertIn(['systemctl', 'stop', 'fc-native-renewal-qualification.service'], calls)

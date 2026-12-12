@@ -21,15 +21,18 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-ROOT-R2: authorized diagnostic fix and one fresh run.**
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-ROOT-R2: selected ROOT gate PASS; stop.**
 Dependency: preserved R1 failure/installed contracts and accepted R4/load evidence/42 pins.
 Primary-inclusive `id` group0 is not `getgroups()==[0]`. Require UID/EUID/GID/EGID0 and no
 foreign supplementary group; preserve raw IDs/groups before rejection and failed unit status.
-Focused tests pass; the single new three-VM gate is pending: real pinned renewal inspect and
-directory read_gateway on both NL, namespace/routes/records/negatives, unchanged participant
-state, predecessor, all-guest flush and cleanup. No replay or weakened gates;20minute budget.
-R1 historical cause INCONCLUSIVE. HTTP/switch/login/apply/scheduled issuance/2B.2 excluded;
-overall2B.1 NOT_ACCEPTED. No queued task is automatically authorized after R2.
+The single new three-VM run on7034f1f8 passes real pinned renewal inspect and directory
+read_gateway on both NL, namespace/routes/independent records/native negatives, unchanged
+participant state, predecessor, flush3/3 and cleanup. All five clients actually have raw
+supplementary[] and all four IDs0. One postrun diagnostic-only alias retains failure details
+despite generic evaluator overwrite; regression passes, no native replay or changed guard.
+R1 historical cause INCONCLUSIVE. Remaining2B.1 gate: native HTTP, NOT_RUN; scheduled renewal
+unverified. HTTP/switch/login/apply/scheduled issuance/2B.2 are not authorized by this result.
+Overall2B.1 NOT_ACCEPTED. No queued task is automatically authorized after R2.
 
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-ROOT-R1: one physical run exhausted; stop.**
 Prepared candidate901e3d08 passed image preparation and ran three guests once. Both root

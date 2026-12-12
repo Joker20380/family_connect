@@ -415,6 +415,7 @@ def qualify(consumer):
             if not output.exists() or started.returncode != 0:
                 result['first_failure'] = dict(mode=mode, start_returncode=started.returncode, unit=unit_state,
                     journal=run(['journalctl', '-u', unit, '--no-pager', '-n', '30']).stdout.decode())
+                result['unit_failure'] = result['first_failure']
                 break
             case = json.loads(output.read_bytes())
             case['unit'] = unit_state

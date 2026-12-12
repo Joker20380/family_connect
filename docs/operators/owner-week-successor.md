@@ -15,8 +15,15 @@ client JSON. The saved input[0] came from primary-inclusive `id` output, not `ge
 The root-only predicate requires UID/EUID/GID/EGID0 and supplementary groups contained in{0};
 empty and[0] are equivalent membership, but raw evidence must never be normalized away.
 Foreign groups/nonzero IDs still reject before native dispatch. Do not add a unit group
-override to make the check pass. R1's historical actual identity remains unknown. Only the
-explicitly authorized new R2 operation may execute; use unchanged launcher gates/cleanup.
+override to make the check pass. R1's historical actual identity remains unknown. No future
+run is authorized by this diagnostic change; preserve unchanged launcher gates/cleanup.
+
+R2 is now exhausted and accepted for the selected root-native scope:7034f1f8 ran both
+consumers on both NL with actual IDs0/raw groups[], independent proofs/negatives,
+unchanged participant state and predecessor, flush3/3 and cleanup. Do not replay it.
+Keep `unit_failure` separately from the generic evaluator `first_failure` summary so
+refusal diagnostics survive final JSON persistence. That archival alias was added/tested
+after R2, not VM-executed; the guard is unchanged. HTTP remains NOT_RUN and2B.1 NOT_ACCEPTED.
 
 R1 executed unchanged candidate901e3d08 in one physical three-guest run. Image preparation
 passed, but both qualification drivers rejected `ROOT_CLIENT_IDENTITY` before invoking

@@ -24,9 +24,52 @@ Focused local tests:164 PASS,1 root-only skip,4 subtests; networkless read-only 
 Rejected identities cannot reach pinned imports/native dispatch; both start-error and
 post-start/no-client-JSON failure paths preserve unit properties, exit status and diagnostics.
 The prior306-test suite is not repeated. Resource/TTL/deadline/security gates are unchanged.
-Fresh physical ROOT run pending; production connections/mutations0/0. HTTP NOT_RUN,
-scheduled renewal unverified; overall2B.1 NOT_ACCEPTED. No deployment, version/catalog change;
-rollback is ordinary source revert, not a production action. Stop after this authorized run.
+### R2 physical result and retention
+
+**ROOT PASS.** Executed source `7034f1f88bbf76215018dad96f196d8c3723c868` was tested,
+committed/pushed before launch; every executed capsule file matches its preflight hash.
+Exactly one fresh operation `preview-sandbox-ec185f6ccc3a40e4`; no preparation retry/replay.
+Launcher15:48:45–15:50:31UTC (106s), inside-run101.417s; first QEMU observed15:48:59.716UTC.
+All five actual qualification processes have uid/euid/gid/egid=0 and raw groups=[]:
+renewal positive PID617/bad-source660; directory positive715/bad-binding758/wrong-destination797.
+Effective User=root, Group/SupplementaryGroups empty, PrivateUsers=no remain unchanged.
+The flushed pre-guard events and raw JSON observations are retained. R2's[] is measured;
+it does not retroactively prove R1's actual identity or historical cause.
+
+| Check | NL1 | NL2 | Independent evidence |
+| --- | --- | --- | --- |
+| pinned renewal `SshNode.call("inspect")` | PASS | PASS | actual payload/envelope matches participant inspect |
+| pinned directory `scheduled_evaluate.read_gateway` | PASS | PASS | actual security snapshot matches independent readback |
+| namespace / wrapper / socket / successor route | PASS | PASS | live PID namespace, parent wrapper hash, socket inode/device, route chain |
+| renewal bad-source | PASS | PASS | RPC_RESPONSE_BINDING; receiver SOURCE_IDENTITY_MISMATCH |
+| directory bad-binding | PASS | PASS | GATEWAY_READ_UNAVAILABLE; no receiver record/fallback in case window |
+| directory swapped destination | PASS | PASS control | NL1 SNAPSHOT_VALIDATION_FAILED; NL2 expected response |
+| participant state / predecessor availability | PASS | PASS | unchanged readbacks and real old-generation routes |
+
+Receiver records after renewal2/2; cumulative after directory3/5 (NL1/NL2), including
+the independently rejected source requests and expected wrong-destination routing.
+Transport positives and all five ordinary transport negatives PASS; bindings restored.
+Flush RU/NL1/NL2 all ACK; cleanup PASS, generated authority/disks/container/sockets removed.
+ACPI shutdown timed out for all three and bounded forced termination followed flush ACKs;
+this is not a flush failure. Audit finds no active test QEMU/container/socket/agent.
+42 trust pins, prepared sources/carriers and prior ROOT/R1/R4/native-load checksum manifests
+are unchanged. Existing host SSH-agent PIDs and clean Even checkout4055470d are preserved;
+no OWNER or production action. Historical UNKNOWN evidence is not rewritten or settled.
+
+Postrun source review found that the parent evaluator replaces `first_failure` with its
+generic summary. A one-line diagnostic-only alias `unit_failure` now retains the original
+unit properties/status/journal across that overwrite. Its focused regression:2 PASS,
+1 root-only skip,4 subtests, including JSON persistence after the evaluator-style overwrite.
+This archival alias was added **after** the physical run; it is locally tested, not claimed
+as VM-executed. The executed7034f1f8 capsule is immutable; predicate/dispatch/security
+conditions are unchanged and there is no second physical run. Failed-unit persistence
+is covered by local simulation, not by an invented R2 native identity rejection.
+
+Production connections/mutations **0/0**. First remaining2B.1 gate is native HTTP, NOT_RUN;
+scheduled renewal still unverified. Overall2B.1 NOT_ACCEPTED. No deployment/version/catalog
+change, switch/login/apply/issuance/2B.2. Rollback is ordinary source revert; no production
+rollback is needed. Retain compact reports/source hashes/original failures; disposable test
+fixtures are removed. Stop: this authorized physical iteration is exhausted.
 
 ## OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-ROOT-R1 — identity gate failure
 

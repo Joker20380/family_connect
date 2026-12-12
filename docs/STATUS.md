@@ -1,16 +1,21 @@
 # Текущее состояние / Current state
 
-12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-ROOT-R2: diagnostic correction; run pending.**
-VPN dad9, startcba2d0e1. Saved metadata is `id` output (primary-inclusive group0), not
-an observation of the qualification process's supplementary groups. R1 cause remains
-INCONCLUSIVE. Root-only membership permits supplementary[] or[0] with all four real/effective
-IDs0; foreign groups and any nonzero UID/EUID/GID/EGID remain rejected. The sandbox emits
-flushed bounded numeric identity before its guard/imports; failed units retain effective
-properties and exit status even without client JSON. No unit/client/receiver identity changes.
-Focused local164 PASS/1 root-only skip; isolated root3 tests PASS, including7 real child
-credential cases. One authorized fresh ROOT R2 remains pending; production0/0, HTTP NOT_RUN,
-scheduled issuance excluded, overall2B.1 NOT_ACCEPTED. No production deployment/version change.
-See [R2 checkpoint](releases/2026-12-12-owner-week-successor.md#owner-week-successor-2b1-native-root-r2--identity-diagnostics).
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-ROOT-R2: ROOT PASS; overall NOT_ACCEPTED.**
+VPN dad9, startcba2d0e1; executed7034f1f8. One physical three-VM operation
+`preview-sandbox-ec185f6ccc3a40e4`,101.417s; cleanup finished15:50:31UTC. Pinned renewal
+inspect and directory read_gateway PASS on both NL, with independent receiver/readback,
+namespace/wrapper/socket/route proofs and native negatives. Actual five qualification
+processes: UID/EUID/GID/EGID0, raw supplementary[]. Saved input[0] is primary-inclusive
+`id` metadata, not getgroups; R1 actual identity/cause remain INCONCLUSIVE. []/[0] equivalent
+only for root-only membership; foreign groups/nonzero IDs still reject before dispatch.
+Focused local164 PASS/1 root-only skip; root3 tests/7 real child cases PASS. After the run,
+one diagnostic-only field preserves failed-unit details across the evaluator's summary
+overwrite (2 tests/4 subtests PASS,1 root-only skip); no guard change or second physical run.
+Participant states,42 pins/prior ROOT/R4/load evidence and OWNER/agent/Even preserved.
+Transport/predecessor/negatives/flush3/3/cleanup PASS; no active test VM/container/socket/agent.
+Production0/0; first remaining2B.1 gate is native HTTP (NOT_RUN), not root identity.
+Scheduled renewal unverified; switch/login/apply/issuance excluded. No deployment/version change.
+See [R2 result](releases/2026-12-12-owner-week-successor.md#owner-week-successor-2b1-native-root-r2--identity-diagnostics).
 
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-ROOT-R1: ROOT FAIL; NOT_ACCEPTED.**
 VPN dad9, executed source901e3d08 unchanged; session15:28UTC. Exactly one physical
