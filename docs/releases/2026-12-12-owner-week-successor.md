@@ -64,6 +64,8 @@ NOT_ACCEPTED, overall2B.1 NOT_ACCEPTED, launcher exit1 is expected and not a fun
 First remaining blocker: retained UNKNOWN/test authority prevents strict full acceptance; no HTTP rebind
 blocker remains. No second rehearsal, production apply, login restart, scheduled renewal or next task.
 No deployment/version change; installed/public/invitation versions untouched. Android/YouTube unchanged.
+Executed-source CI one-shot read: Android wire49026387207 SUCCESS; phase049026387208 and Linux preview
+49026387214 IN_PROGRESS. No waiting/recheck and no full CI PASS claim.
 Rollback: source-only revert of this isolated harness change; no installed runtime changed.
 
 ## OWNER-WEEK-SUCCESSOR-2B.1-HTTP-DRAIN-REBIND

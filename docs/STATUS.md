@@ -21,6 +21,7 @@ Flush3/3 ACK, diagnostics/PCAP/runtime cleanup PASS; own namespace/pidfd descrip
 All3 private0600 images/test authority retained; authority_removed=false, launcher exit1 intentionally.
 First remaining strict acceptance blocker: retained UNKNOWN/test authority, not HTTP rebind. Full2B.1
 NOT_ACCEPTED; no production readiness/next task.42 pins preserved; production0/0. No deployment/version change.
+Executed-source CI read once: Android wire contract SUCCESS; phase0/Linux preview IN_PROGRESS, no wait.
 
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-HTTP-DRAIN-REBIND: PARTIAL; rebind FAIL; stop.**
 Started19:58:45UTC,25-minute budget. Clean VPN dad9 fast-forwarded0c78cc13→ce684067;
