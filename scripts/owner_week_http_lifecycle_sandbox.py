@@ -1,11 +1,15 @@
 """One-shot pinned HTTP drain/rebind rehearsal; isolated guest boundary only."""
 
 import base64
+import errno
+import fcntl
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
 import socket
+import select
+import struct
 import sqlite3
 import sys
 import time
@@ -20,6 +24,98 @@ STATE = dict(proofs={}, requests={}, stage='INITIAL')
 IDENTITY = None
 FLIGHT = None
 POOL = None
+HANDLES = {}
+
+
+def exited(descriptor):
+    poller = select.poll()
+    poller.register(descriptor, select.POLLIN)
+    return bool(poller.poll(0))
+
+
+def namespace_identity(descriptor):
+    metadata = os.fstat(descriptor)
+    value = dict(device=metadata.st_dev, inode=metadata.st_ino,
+                 boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip())
+    try:
+        value.update(method='NS_GET_MNTNS_ID', identifier=struct.unpack('=Q', fcntl.ioctl(descriptor, 0x8008b705, bytes(8)))[0])
+    except OSError as error:
+        if error.errno not in (errno.ENOTTY, errno.EINVAL, errno.ENOSYS):
+            raise
+        value.update(method='held-fstat', identifier=[metadata.st_dev, metadata.st_ino])
+    return value
+
+
+def close_handles():
+    for handles in HANDLES.values():
+        for descriptor in handles.values():
+            os.close(descriptor)
+    HANDLES.clear()
+
+
+def observe_process(generation, spec, transport):
+    from scripts.owner_week_service_sandbox import process_start, route_chain, save
+    observation = dict(status='UNKNOWN', identity={name: 'UNKNOWN' for name in
+        ('pid', 'starttime', 'boot_id', 'invocation_id', 'namespace', 'cgroup', 'parent_wrapper_sha256', 'effective_sockets')},
+        unit='UNKNOWN', sockets='UNKNOWN', chains='UNKNOWN')
+    target = TEST / ('life-' + generation + '-observation.json')
+    save(target.with_suffix('.initial.json'), observation)
+    try:
+        actual = observation['identity']
+        actual.update(json.loads((native.ROOT / ('actual-identity-' + generation + '.json')).read_bytes()))
+        properties = unit()
+        observation['unit'] = {name: value for name, value in properties.items() if name != 'Environment'}
+        pid = actual['pid']
+        beginning = process_start(pid)
+        handles = HANDLES.setdefault(generation, {})
+        handles['pidfd'] = os.pidfd_open(pid)
+        handles['namespace'] = os.open('/proc/' + str(pid) + '/ns/mnt', os.O_RDONLY | os.O_CLOEXEC)
+        actual['namespace'] = namespace_identity(handles['namespace'])
+        with open('/proc/self/ns/mnt', 'rb') as controller_namespace:
+            actual['controller_namespace'] = namespace_identity(controller_namespace.fileno())
+        prefix = Path('/proc/' + str(pid))
+        actual['parent_wrapper_sha256'] = core.digest((prefix / 'root/usr/bin/ssh').read_bytes())
+        actual['effective_interpreter_sha256'] = core.digest((prefix / 'exe').read_bytes())
+        actual['effective_archive_sha256'] = core.digest((prefix / 'root' / str(native.ARCHIVE).lstrip('/')).read_bytes())
+        actual['archive_executed'] = str(native.ARCHIVE).encode() in (prefix / 'cmdline').read_bytes().split(b'\0')
+        environment = (prefix / 'environ').read_bytes().split(b'\0')
+        actual['effective_invocation'] = next((entry.split(b'=', 1)[1].decode() for entry in environment if entry.startswith(b'INVOCATION_ID=')), 'UNKNOWN')
+        actual['cgroup'] = (prefix / 'cgroup').read_text().splitlines()
+        actual['mounts'] = [line.split()[4] for line in (prefix / 'mountinfo').read_text().splitlines()]
+        actual['effective_sockets'] = {node: dict(inode=path.stat().st_ino, device=path.stat().st_dev)
+            for node in native.NODES for path in [prefix / 'root/run/fc-mesh-owner-control-20261202' / (node + '.sock')]}
+        sockets = {node: dict(inode=Path(path).stat().st_ino, device=Path(path).stat().st_dev)
+                   for node, path in transport['paths']['sockets'].items()}
+        observation['sockets'] = sockets
+        save(target.with_suffix('.bindings.json'), observation)
+        observation['chains'] = {node: route_chain(transport, node, generation) for node in native.NODES}
+        ending = process_start(pid)
+        core.require(actual['parent_wrapper_sha256'] == core.digest((prefix / 'root/usr/bin/ssh').read_bytes())
+            and actual['effective_sockets'] == {node: dict(inode=path.stat().st_ino, device=path.stat().st_dev)
+                for node in native.NODES for path in [prefix / 'root/run/fc-mesh-owner-control-20261202' / (node + '.sock')]}, 'HTTP_BINDING_READBACK_RACE')
+        with open(prefix / 'ns/mnt', 'rb') as current_namespace:
+            core.require(namespace_identity(current_namespace.fileno()) == actual['namespace'], 'HTTP_NAMESPACE_READBACK_RACE')
+        final_unit = unit()
+        actual.update(read_starttime=beginning, final_starttime=ending, alive=not exited(handles['pidfd']),
+            stable_unit=all(properties.get(name) == final_unit.get(name) for name in ('MainPID', 'InvocationID', 'ControlGroup', 'ActiveState', 'SubState', 'members')))
+        save(target.with_suffix('.pre-guard.json'), observation)
+        verify_process(actual, spec, transport, properties, sockets, STATE['proofs'].get('old') if generation == 'new' else None)
+        observation['status'] = 'OBSERVED_VALID'
+        return dict(identity=actual, unit=observation['unit'], chains=observation['chains'])
+    except Exception as error:
+        observation['first_failure'] = str(error)
+        raise
+    finally:
+        save(target, observation)
+        namespace = observation['identity'].get('namespace')
+        if (isinstance(namespace, dict) and namespace.get('method') == 'NS_GET_MNTNS_ID') or generation == 'new':
+            descriptor = HANDLES.get(generation, {}).pop('namespace', None)
+            if descriptor is not None:
+                os.close(descriptor)
+        if generation == 'new':
+            descriptor = HANDLES.get('old', {}).pop('namespace', None)
+            if descriptor is not None:
+                os.close(descriptor)
 
 
 def prepare_old(tree, root, new):
@@ -128,25 +224,46 @@ def verify_rebind(stopped, inventory, original):
 
 
 def verify_process(actual, spec, generation, properties, sockets, previous=None):
+    core.require(properties.get('ActiveState') == 'active' and properties.get('SubState') == 'running', 'HTTP_UNIT_NOT_RUNNING')
+    core.require(properties.get('ControlGroup') and actual['pid'] in properties.get('members', [])
+                 and '0::' + properties['ControlGroup'] in actual.get('cgroup', []), 'HTTP_CGROUP_MEMBERSHIP')
     core.require(properties['MainPID'] == str(actual['pid']) and properties['InvocationID'], 'HTTP_PROCESS_IDENTITY')
+    core.require(actual.get('alive') is True and actual.get('stable_unit') is True, 'HTTP_PROCESS_READBACK_RACE')
+    core.require(actual.get('starttime') == actual.get('read_starttime') == actual.get('final_starttime')
+                 and actual.get('starttime') not in (None, 'UNKNOWN') and actual.get('boot_id') == actual['namespace']['boot_id']
+                 and actual.get('invocation_id') == actual.get('effective_invocation') == properties['InvocationID'], 'HTTP_PROCESS_LIFETIME')
     core.require(all(properties.get(name) == value for name, value in STOP.items()), 'HTTP_STOP_PROPERTIES')
     core.require(actual['wrapper_sha256'] == actual['parent_wrapper_sha256'] == spec['wrapper_sha256']
                  and actual['interpreter_sha256'] == spec['interpreter_sha256']
-                 and actual['archive_sha256'] == native.HTTP_SHA, 'HTTP_PROCESS_BINDINGS')
-    core.require(actual['sockets'] == sockets and actual['mount_namespace'] != os.readlink('/proc/self/ns/mnt'), 'HTTP_SOCKET_NAMESPACE')
+                 and actual['effective_interpreter_sha256'] == spec['interpreter_sha256']
+                 and actual['archive_sha256'] == actual['effective_archive_sha256'] == native.HTTP_SHA
+                 and actual['archive_executed'], 'HTTP_PROCESS_BINDINGS')
+    core.require(actual['sockets'] == actual['effective_sockets'] == sockets, 'HTTP_SOCKET_NAMESPACE')
+    namespace = actual['namespace']
+    core.require(namespace['method'] == actual['controller_namespace']['method']
+                 and namespace['boot_id'] == actual['controller_namespace']['boot_id']
+                 and namespace['identifier'] != actual['controller_namespace']['identifier'], 'HTTP_CONTROLLER_NAMESPACE')
+    core.require(all(path in actual['mounts'] for path in ('/usr/bin/ssh', '/run/family-connect-http-ssh-original',
+        '/run/fc-mesh-owner-control-20261202/nl1.sock', '/run/fc-mesh-owner-control-20261202/nl2.sock')), 'HTTP_MOUNT_BINDINGS')
     for name in ('User', 'Group', 'SupplementaryGroups', 'PrivateUsers', 'Environment', 'WorkingDirectory',
                  'ProtectSystem', 'ProtectHome', 'PrivateTmp', 'NoNewPrivileges', 'MemoryMax', 'TasksMax'):
         core.require(properties[name] == spec['properties'][name], 'HTTP_EFFECTIVE_PROPERTY:' + name)
     if previous is not None:
-        core.require(actual['pid'] != previous['identity']['pid']
-                     and actual['mount_namespace'] != previous['identity']['mount_namespace']
+        core.require((actual['pid'], actual['starttime']) != (previous['identity']['pid'], previous['identity']['starttime'])
                      and properties['InvocationID'] != previous['unit']['InvocationID'], 'HTTP_STALE_PROCESS')
+        old_namespace = previous['identity']['namespace']
+        core.require(namespace['boot_id'] == old_namespace['boot_id'] and namespace['method'] == old_namespace['method']
+                     and namespace['identifier'] != old_namespace['identifier'], 'HTTP_SAME_NAMESPACE')
+        core.require(STATE.get('old_completed', {}).get('processes_exited') is True, 'HTTP_OLD_PROCESS_ALIVE')
+        if namespace['method'] == 'held-fstat':
+            core.require(namespace_identity(HANDLES['old']['namespace']) == old_namespace, 'HTTP_OLD_NAMESPACE_NOT_HELD')
     core.require(spec['operation'] == generation['operation'], 'HTTP_GENERATION_SCOPE')
 
 
 def start(generation):
     from scripts.owner_week_service_sandbox import put, run, save, route_chain
-    core.require(generation in ('old', 'new') and generation not in STATE['proofs'], 'HTTP_START_REPLAY_FORBIDDEN')
+    core.require(generation in ('old', 'new') and generation not in STATE['proofs']
+                 and generation not in STATE.get('start_attempts', []), 'HTTP_START_REPLAY_FORBIDDEN')
     if generation == 'new':
         core.require(STATE['stage'] == 'OLD_COMPLETED', 'HTTP_SWITCH_NOT_READY')
         verify_rebind(unit(), pending(), STATE['historical_pending'])
@@ -155,6 +272,8 @@ def start(generation):
     core.require(spec['installed_metadata']['http_graceful_stop'] == STOP, 'HTTP_STOP_CONTRACT_UNKNOWN')
     native.environment_files(spec['installed_metadata'])
     save(TEST / ('life-' + generation + '-start.intent.json'), dict(outcome='UNKNOWN', replay='FORBIDDEN'))
+    STATE.setdefault('start_attempts', []).append(generation)
+    STATE['current_generation'] = generation
     STATE['stage'] = 'STARTING_' + generation
     lines = ['[Service]', 'Restart=no']
     for name, value in spec['properties'].items():
@@ -169,13 +288,7 @@ def start(generation):
     run(['systemctl', 'daemon-reload'])
     run(['systemctl', 'start', native.UNIT])
     wait_for(listening, 8, 'HTTP_LISTENER_START')
-    actual = json.loads((native.ROOT / ('actual-identity-' + generation + '.json')).read_bytes())
-    actual['parent_wrapper_sha256'] = core.digest(Path('/proc/' + str(actual['pid']) + '/root/usr/bin/ssh').read_bytes())
-    properties = unit()
-    sockets = {node: dict(inode=Path(path).stat().st_ino, device=Path(path).stat().st_dev)
-               for node, path in transport['paths']['sockets'].items()}
-    verify_process(actual, spec, transport, properties, sockets, STATE['proofs'].get('old') if generation == 'new' else None)
-    proof = dict(identity=actual, unit=properties, chains={node: route_chain(transport, node, generation) for node in native.NODES})
+    proof = observe_process(generation, spec, transport)
     STATE['proofs'][generation] = proof
     STATE['stage'] = 'RUNNING_' + generation
     save(TEST / ('life-' + generation + '-proof.json'), proof)
@@ -191,28 +304,75 @@ def proof(node, purpose=None, invitation=''):
 
 
 def register(generation, node, payload=None):
-    from scripts.owner_week_service_sandbox import save
+    from scripts.owner_week_service_sandbox import save, route_chain, process_start, process_fds, GATEWAYS
     core.require(STATE['stage'] == 'RUNNING_' + generation, 'HTTP_REGISTER_STAGE')
     key = generation + '-' + node
     core.require(key not in STATE['requests'], 'HTTP_REQUEST_REPLAY_FORBIDDEN')
     value = payload or proof(node)
     STATE.setdefault('spent', {})[node] = value
     save(TEST / ('life-' + key + '.intent.json'), dict(outcome='UNKNOWN', replay='FORBIDDEN'))
-    response = native.post('/friends/gateway-configuration/nl-amsterdam-' + node[-1], value)
+    STATE['requests'][key] = dict(status='UNKNOWN', dispatched=True, acknowledged=False)
+    transport = json.loads((TEST / (generation + '.json')).read_bytes())
+    before = route_chain(transport, node, generation)
+    client = before['owner_client']
+    dispatch = dict(before=before, flows=[], status='UNKNOWN')
+    STATE.setdefault('dispatches', {})[key] = dispatch
+    save(TEST / ('life-' + key + '-dispatch.intent.json'), dispatch)
+    try:
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            future = executor.submit(native.post, '/friends/gateway-configuration/nl-amsterdam-' + node[-1], value)
+            while not future.done():
+                core.require(process_start(client['pid']) == client['starttime'], 'HTTP_OWNER_PID_REUSED')
+                descriptors = process_fds(client['pid'])
+                for fields in (line.split() for line in Path('/proc/net/tcp').read_text().splitlines()[1:]):
+                    remote_address, remote_port = fields[2].split(':')
+                    remote_address = socket.inet_ntoa(struct.pack('<I', int(remote_address, 16)))
+                    if fields[3] != '01' or remote_address != GATEWAYS[node] or int(remote_port, 16) != 22:
+                        continue
+                    if 'socket:[' + fields[9] + ']' not in descriptors:
+                        continue
+                    local_address, local_port = fields[1].split(':')
+                    connection = ' '.join((socket.inet_ntoa(struct.pack('<I', int(local_address, 16))), str(int(local_port, 16)), remote_address, '22'))
+                    flow = dict(connection=connection, inode=fields[9], owner_client=client)
+                    if flow not in dispatch['flows']:
+                        dispatch['flows'].append(flow)
+                time.sleep(.005)
+            response = future.result()
+        dispatch['after'] = route_chain(transport, node, generation)
+        core.require(all(dispatch['before'][name] == dispatch['after'][name] for name in
+            ('port', 'listener_inode', 'session', 'owner', 'forward', 'gateway', 'owner_client')) and dispatch['flows'], 'HTTP_DISPATCH_CHAIN_UNKNOWN')
+        dispatch['status'] = 'PASS'
+    finally:
+        save(TEST / ('life-' + key + '-dispatch.json'), dispatch)
     STATE['requests'][key] = response
     save(TEST / ('life-' + key + '.result.json'), response)
     return response
 
 
-def stop_active():
-    from scripts.owner_week_service_sandbox import run
+def stop_once():
+    from scripts.owner_week_service_sandbox import run, save
+    generation = STATE.get('current_generation', 'UNKNOWN')
+    attempts = STATE.setdefault('stop_attempts', {})
+    if generation in attempts:
+        return
+    attempts[generation] = dict(dispatched=False, acknowledged=False, outcome='UNKNOWN')
+    save(TEST / ('life-' + generation + '-stop.intent.json'), attempts[generation])
+    attempts[generation]['dispatched'] = True
     run(['systemctl', 'stop', '--no-block', native.UNIT])
+    attempts[generation].update(acknowledged=True, outcome='ACKNOWLEDGED')
+    save(TEST / ('life-' + generation + '-stop.result.json'), attempts[generation])
+
+
+def stop_active():
+    stop_once()
     wait_for(lambda: not listening(), 2, 'HTTP_LISTENER_NOT_CLOSED')
     observed = unit()
     core.require(observed['ActiveState'] == 'deactivating' and observed['SubState'] == 'stop-sigterm'
                  and observed['MainPID'] == STATE['proofs']['old']['unit']['MainPID']
                  and len(observed['members']) >= 2, 'HTTP_ADMITTED_CHILD_NOT_RETAINED')
     observed['processes'] = {str(pid): os.readlink('/proc/' + str(pid) + '/exe') for pid in observed['members']}
+    for pid in observed['members']:
+        HANDLES['old']['child-' + str(pid)] = os.pidfd_open(pid)
     try:
         with socket.create_connection(('127.0.0.1', 18086), timeout=.2):
             raise ValueError('HTTP_LISTENER_STILL_ACCEPTING')
@@ -221,6 +381,7 @@ def stop_active():
     observed['gate_drain'] = drain_reason(.05)
     core.require(observed['gate_drain'] == 'DRAIN_TIMEOUT', 'HTTP_OPERATION_NOT_ADMITTED')
     STATE['stopping'] = observed
+    observed.pop('Environment', None)
     return observed
 
 
@@ -229,6 +390,7 @@ def stopped():
     value = unit()
     core.require(value['MainPID'] == '0' and not value['members'] and value['Result'] == 'success'
                  and value['ExecMainStatus'] == '0', 'HTTP_STOP_NOT_CLEAN')
+    value.pop('Environment', None)
     return value
 
 
@@ -236,20 +398,39 @@ def guest_action(action, request):
     global IDENTITY, FLIGHT, POOL
     from scripts.owner_week_service_sandbox import guest_boundary, save, run
     role = guest_boundary()
+    if action == 'life-readback':
+        observed_unit = unit() if role == 'RU' else {}
+        observed_unit.pop('Environment', None)
+        return dict(unit=observed_unit, state=STATE if role == 'RU' else 'UNKNOWN',
+            receipts={path.name: json.loads(path.read_bytes()) for path in TEST.glob('life-rpc-*.json')},
+            released=json.loads((TEST / 'http-barrier-release.json').read_bytes()) if (TEST / 'http-barrier-release.json').exists() else 'UNKNOWN')
     if action == 'life-barrier':
         core.require(role == 'NL1', 'HTTP_BARRIER_HOST')
         wait_for(lambda: (TEST / 'http-barrier-ready.json').exists(), 4, 'HTTP_BARRIER_NOT_REACHED')
         value = json.loads((TEST / 'http-barrier-ready.json').read_bytes())
         core.require(Path('/proc/' + str(value['pid'])).exists(), 'HTTP_BARRIER_CHILD_GONE')
+        core.require('barrier' not in HANDLES, 'HTTP_BARRIER_ALREADY_OBSERVED')
+        HANDLES['barrier'] = dict(pidfd=os.pidfd_open(value['pid']))
         return value
+    if action == 'life-child-exit':
+        core.require(role == 'NL1' and 'barrier' in HANDLES, 'HTTP_BARRIER_NOT_OBSERVED')
+        wait_for(lambda: exited(HANDLES['barrier']['pidfd']), 2, 'HTTP_ADMITTED_RECEIVER_STILL_ALIVE')
+        close_handles()
+        return dict(exited=True, descriptor_closed=True)
     if action == 'life-release':
         core.require(role == 'NL1', 'HTTP_BARRIER_HOST')
+        core.require(not (TEST / 'life-rpc-release.json').exists(), 'HTTP_RELEASE_REPLAY_FORBIDDEN')
+        save(TEST / 'life-rpc-release.json', dict(outcome='UNKNOWN', dispatched=True, acknowledged=False))
         value = json.loads((TEST / 'http-barrier-ready.json').read_bytes())
         core.require(request['token'] == value['token'], 'HTTP_BARRIER_TOKEN')
         save(TEST / 'http-barrier-release.json', dict(token=request['token']))
         return dict(released=True)
     core.require(role == 'RU', 'HTTP_LIFECYCLE_HOST')
     native.imports()
+    key = action + '-' + request.get('generation', '') + '-' + request.get('node', '') + '-' + request.get('mode', '')
+    core.require(key not in STATE.setdefault('rpc_attempts', []), 'HTTP_RPC_REPLAY_FORBIDDEN')
+    STATE['rpc_attempts'].append(key)
+    save(TEST / ('life-rpc-' + key + '.json'), dict(outcome='UNKNOWN', dispatched=True, acknowledged=False))
     if action == 'life-start':
         return start(request['generation'])
     if action == 'life-admission':
@@ -286,9 +467,10 @@ def guest_action(action, request):
         POOL.shutdown(wait=True)
         core.require(response['status'] == 200, 'HTTP_INFLIGHT_ACK_UNKNOWN_NO_REPLAY')
         value = stopped()
+        core.require(all(exited(descriptor) for name, descriptor in HANDLES['old'].items() if name != 'namespace'), 'HTTP_OLD_PROCESS_ALIVE')
         verify_rebind(value, pending(), STATE['historical_pending'])
         STATE['stage'] = 'OLD_COMPLETED'
-        STATE['old_completed'] = dict(response=response, unit=value, pending=pending(), strict_drain=drain_reason())
+        STATE['old_completed'] = dict(response=response, unit=value, pending=pending(), strict_drain=drain_reason(), processes_exited=True)
         return STATE['old_completed']
     if action == 'life-negative':
         node, mode = request['node'], request['mode']
@@ -306,8 +488,12 @@ def guest_action(action, request):
             consumed = database.execute('SELECT used FROM challenges WHERE nonce=?', (core.digest(value['challenge'].encode()),)).fetchone()[0]
         return dict(response=response, proof_consumed=consumed, binding_restored=native.KEY.read_bytes() == key)
     if action == 'life-finish':
-        run(['systemctl', 'stop', '--no-block', native.UNIT])
-        STATE['final_unit'] = stopped()
+        try:
+            stop_once()
+            STATE['final_unit'] = stopped()
+        finally:
+            close_handles()
+            STATE['descriptors_closed'] = True
         STATE['pending_final'] = pending()
         core.require(all(STATE['pending_final'].get(name) == value for name, value in STATE.get('historical_pending', {}).items()), 'HTTP_UNKNOWN_LOST')
         with sqlite3.connect(native.ROOT / 'access.db') as database:
@@ -331,41 +517,81 @@ def verify_gateway(value, identity, node, count):
     core.require(set(value['state']['records']) == {identity['device']} and value['state']['records'][identity['device']]['applied']['allowed'] is True, 'HTTP_LIFECYCLE_PAID')
 
 
+def verify_dispatch(record, dispatch, proof, operation, node, generation):
+    core.require(dispatch.get('status') == 'PASS', 'HTTP_ROUTE_OBSERVATION_UNKNOWN')
+    chain = dispatch['before']
+    expected = proof['chains'][node]
+    for name in ('port', 'listener_inode', 'session', 'owner', 'forward', 'gateway', 'owner_client'):
+        core.require(chain[name] == expected[name] == dispatch['after'][name], 'HTTP_ROUTE_CHAIN_CHANGED:' + name)
+    core.require(chain['forward']['operation'] == operation and chain['forward']['generation'] == generation
+                 and chain['gateway'] == record['node'] == node, 'HTTP_DISPATCH_GENERATION')
+    core.require(any(flow['connection'] == record['connection'] and flow['owner_client'] == chain['owner_client']
+                     for flow in dispatch['flows']), 'HTTP_RECEIVER_CONNECTION_UNBOUND')
+
+
 def rehearse(controller, guests, root):
-    from scripts.owner_week_service_sandbox import save
+    from scripts.owner_week_service_sandbox import save, GuestRefusal
     report = dict(status='UNKNOWN', stage='START', observations=[], negatives={})
     barrier = None
     released = False
+    attempts = report.setdefault('rpc_attempts', {})
+    def mutate(endpoint, action, **arguments):
+        key = action + '-' + arguments.get('generation', '') + '-' + arguments.get('node', '') + '-' + arguments.get('mode', '')
+        core.require(key not in attempts, 'HTTP_HOST_REPLAY_FORBIDDEN')
+        receipt = dict(outcome='UNKNOWN', dispatched=False, acknowledged=False)
+        attempts[key] = receipt
+        save(root / ('rpc-' + key + '.intent.json'), receipt)
+        receipt['dispatched'] = True
+        save(root / ('rpc-' + key + '.dispatched.json'), receipt)
+        try:
+            result = endpoint.request(action, **arguments)
+        except GuestRefusal as error:
+            receipt.update(outcome='REFUSED', acknowledged=True, first_failure=str(error))
+            save(root / ('rpc-' + key + '.json'), receipt)
+            raise
+        except Exception as error:
+            try:
+                receipt['readback'] = endpoint.request('life-readback')
+            except Exception as read_error:
+                receipt['readback'] = 'UNKNOWN:' + type(read_error).__name__
+            receipt['first_failure'] = str(error)
+            save(root / ('rpc-' + key + '.json'), receipt)
+            raise RuntimeError('HTTP_RPC_ACK_UNKNOWN_NO_REPLAY:' + key + ':' + str(error)) from error
+        receipt.update(outcome='ACKNOWLEDGED', acknowledged=True)
+        save(root / ('rpc-' + key + '.json'), receipt)
+        return result
     def observe(label):
         value = {node: guests[node.upper()].request('http-readback') for node in native.NODES}
         save(root / ('life-' + label + '-readback.json'), value)
         report['observations'].append(dict(label=label, readbacks=value))
         return value
     try:
-        report['old'] = controller.request('life-start', generation='old')
-        report['admission'] = controller.request('life-admission')
+        report['old'] = mutate(controller, 'life-start', generation='old')
+        report['admission'] = mutate(controller, 'life-admission')
         before = observe('old-nl2-before')
-        report['old_nl2'] = controller.request('life-register', generation='old', node='nl2')
+        report['old_nl2'] = mutate(controller, 'life-register', generation='old', node='nl2')
         after = observe('old-nl2-after')
         core.require(not before['nl2']['records'] and len(after['nl2']['records']) == 1 and after['nl1']['records'] == before['nl1']['records'], 'HTTP_OLD_NL2_DISPATCH')
         core.require(report['old_nl2']['status'] == 200 and after['nl2']['records'][0]['returncode'] == 0, 'HTTP_OLD_ACK_UNKNOWN_NO_REPLAY')
         report['stage'] = 'OLD_INFLIGHT'
         observe('old-flight-before')
-        controller.request('life-flight')
+        mutate(controller, 'life-flight')
         barrier = guests['NL1'].request('life-barrier', _timeout=5)
         report['barrier'] = barrier
-        report['stopping'] = controller.request('life-stop', _timeout=3)
+        report['stopping'] = mutate(controller, 'life-stop', _timeout=3)
         report['during_stop'] = observe('stopping')
-        guests['NL1'].request('life-release', token=barrier['token'], _timeout=2)
+        mutate(guests['NL1'], 'life-release', token=barrier['token'], _timeout=2)
         released = True
-        report['old_completed'] = controller.request('life-complete', _timeout=8)
+        report['old_completed'] = mutate(controller, 'life-complete', _timeout=8)
+        report['admitted_receiver_exit'] = guests['NL1'].request('life-child-exit', _timeout=3)
+        core.require(report['admitted_receiver_exit'].get('exited') is True, 'HTTP_RECEIVER_EXIT_UNKNOWN')
         report['old_readbacks'] = observe('old-completed')
         core.require(report['during_stop'] == report['old_readbacks'], 'HTTP_DRAIN_EXTRA_EFFECT')
         report['stage'] = 'REBIND'
-        report['new'] = controller.request('life-start', generation='new')
+        report['new'] = mutate(controller, 'life-start', generation='new')
         for node in native.NODES:
             before = observe('new-' + node + '-before')
-            report['new_' + node] = controller.request('life-register', generation='new', node=node)
+            report['new_' + node] = mutate(controller, 'life-register', generation='new', node=node)
             after = observe('new-' + node + '-after')
             core.require(report['new_' + node]['status'] == 200 and after[node]['records'][-1]['returncode'] == 0, 'HTTP_NEW_ACK_UNKNOWN_NO_REPLAY')
             core.require(len(after[node]['records']) == len(before[node]['records']) + 1 and after[node]['records'][:-1] == before[node]['records'], 'HTTP_NEW_DISPATCH')
@@ -373,10 +599,10 @@ def rehearse(controller, guests, root):
         report['stage'] = 'NEGATIVES'
         for mode in ('bad-proof', 'spent-proof', 'bad-binding'):
             before = observe(mode + '-before')
-            report['negatives'][mode] = controller.request('life-negative', mode=mode, node='nl1')
+            report['negatives'][mode] = mutate(controller, 'life-negative', mode=mode, node='nl1')
             after = observe(mode + '-after')
             core.require(before == after, 'HTTP_NEGATIVE_DISPATCH')
-        final = controller.request('life-finish')
+        final = mutate(controller, 'life-finish')
         report['final'] = final
         report['readbacks'] = observe('final')
         core.require(len(final['api_devices']) == 1, 'HTTP_API_IDENTITY_DUPLICATE')
@@ -387,9 +613,10 @@ def rehearse(controller, guests, root):
         for node in native.NODES:
             verify_gateway(report['old_readbacks'][node], identity, node, 1)
             verify_gateway(report['readbacks'][node], identity, node, 2)
-            for record in report['readbacks'][node]['records']:
-                core.require(record['operation'] == spec['operation'], 'HTTP_FOREIGN_OPERATION')
             for generation in ('old', 'new'):
+                generation_spec = json.loads((root / ('http-' + generation + '-bindings.json')).read_bytes())
+                record = report['readbacks'][node]['records'][0 if generation == 'old' else 1]
+                verify_dispatch(record, final['dispatches'][generation + '-' + node], report[generation], generation_spec['operation'], node, generation)
                 response = final['requests'][generation + '-' + node]
                 expected = dict(device=identity['device'], country='nl', address='10.91.' + node[-1] + '.2/32',
                     tcp_id=identity['tcp_id'], gateway_id='nl-amsterdam-' + node[-1], catalog=spec['catalog'])
@@ -399,16 +626,16 @@ def rehearse(controller, guests, root):
         core.require(len(final['pending_final']) == len(final['historical_pending']) + 1 and final['strict_drain_final'] == 'UNSETTLED_OPERATION', 'HTTP_UNKNOWN_PRESERVATION')
         report['status'] = 'PASS'
     except Exception as error:
-        report.update(status='FAIL', first_failure=str(error))
+        report.update(status='UNKNOWN' if 'ACK_UNKNOWN' in str(error) else 'FAIL', first_failure=str(error))
     finally:
-        if barrier is not None and not released:
+        if barrier is not None and not released and 'life-release---' not in attempts:
             try:
-                guests['NL1'].request('life-release', token=barrier['token'], _timeout=2)
+                mutate(guests['NL1'], 'life-release', token=barrier['token'], _timeout=2)
             except Exception as error:
                 report['release_unknown'] = str(error)
-        if 'final' not in report:
+        if 'final' not in report and 'life-finish---' not in attempts:
             try:
-                report['failure_final'] = controller.request('life-finish', _timeout=8)
+                report['failure_final'] = mutate(controller, 'life-finish', _timeout=8)
             except Exception as error:
                 report['cleanup_unknown'] = str(error)
         save(root / 'http-lifecycle.json', report)

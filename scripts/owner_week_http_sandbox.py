@@ -301,6 +301,9 @@ def receiver():
                   request=request, returncode=answer.returncode, receiver_sha256=RECEIVER_SHA, paid_sha256=PAID_SHA,
                   response=json.loads(answer.stdout) if answer.stdout.strip().startswith(b'{') else None,
                   stderr=answer.stderr.decode(errors='replace'), connection=os.environ['SSH_CONNECTION'])
+    if lifecycle:
+        record['operation_label_source'] = 'shared-spec-not-generation-proof'
+        record['route_generation'] = 'UNKNOWN_UNTIL_OWNER_FLOW_CORRELATION'
     with open('/opt/fc-test/http-requests.jsonl', 'a') as output:
         output.write(json.dumps(record) + '\n'); output.flush()
     if lifecycle:
@@ -312,11 +315,13 @@ def receiver():
 
 
 def client(spec_path='/opt/fc-test/http.json', identity_name='actual-identity.json'):
-    from scripts.owner_week_service_sandbox import save
+    from scripts.owner_week_service_sandbox import save, process_start
     identity = client_identity('http')
     spec = json.loads(Path(spec_path).read_bytes())
     core.require(core.digest(ARCHIVE.read_bytes()) == HTTP_SHA, 'HTTP_EXECUTED_ARCHIVE')
     identity.update(mount_namespace=os.readlink('/proc/self/ns/mnt'), wrapper_sha256=core.digest(Path('/usr/bin/ssh').read_bytes()),
+        starttime=process_start(os.getpid()), boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+        invocation_id=os.environ.get('INVOCATION_ID', 'UNKNOWN'),
         interpreter_sha256=core.digest(Path('/proc/self/exe').read_bytes()), archive_sha256=HTTP_SHA,
         sockets={node: dict(inode=Path('/run/fc-mesh-owner-control-20261202/' + node + '.sock').stat().st_ino,
                            device=Path('/run/fc-mesh-owner-control-20261202/' + node + '.sock').stat().st_dev) for node in NODES})

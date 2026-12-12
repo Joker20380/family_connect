@@ -1,5 +1,29 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## OWNER-WEEK-SUCCESSOR-2B.1-HTTP-DRAIN-REBIND-R1
+
+Source checkpoint from8fdaee67, started20:53UTC,25-minute budget including cleanup.
+Four regression failures reproduced against original lifecycle implementation before editing.
+NS_GET_MNTNS_ID uses the kernel64-bit identifier with boot identity; unsupported ioctl falls back
+to simultaneously held namespace descriptors/fstat. Only the fallback holds old mounts until the new
+comparison; it holds no old process/cgroup. Own descriptors close after comparison/final cleanup.
+pidfd, existing process_start, boot_id, effective InvocationID/MainPID/cgroup and bracketing readbacks
+guard PID reuse/process loss. Actual executable/archive/wrapper/socket/mount/route checks remain mandatory.
+Structured private observations precede proof acceptance and retain the first refusal; missing data UNKNOWN.
+Host and guest reserve attempts before mutation; lost ACK triggers read-only readback, never redispatch.
+Per-generation stop reservation also prevents life-stop→life-finish from repeating systemctl stop.
+Gateway generation is joined from real OWNER-client-owned TCP flows to SSH_CONNECTION receiver records,
+with before/after route chains; shared http.json operation labels are explicitly non-proofs.
+Functional HTTP status, transport, runtime cleanup, retained UNKNOWN, authority removal and launcher exit
+are separate. Retained authority still requires exit1 and overall NOT_ACCEPTED, never deletion for PASS.
+436 targeted pinned-input tests PASS plus final43 lifecycle tests including stop-reservation regression.
+Four stopped raw ext4 test images from closure-kernel-aw/av (transfer NOT_RUN, flush3/3) reversibly
+archived after dependency checks; complete decompression, SHA256 and metadata restoration verified,
+private restoration manifest retained. Original HTTP UNKNOWN images/authority untouched.
+Evidence: `/mnt/data/family-connect-work/week-successor-2b1-http-drain-rebind-r1-20261212/`.
+One fresh operation pending, not a physical PASS. Production0/0; no deployment/version change.
+Rollback: source-only revert of this isolated harness change; no installed runtime changed.
+
 ## OWNER-WEEK-SUCCESSOR-2B.1-HTTP-DRAIN-REBIND
 
 Started19:58:45UTC,25-minute budget including cleanup. Clean dad9 fast-forward0c78cc13→ce684067;

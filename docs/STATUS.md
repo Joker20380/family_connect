@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-HTTP-DRAIN-REBIND-R1: source checkpoint; physical gate pending.**
+Started20:53UTC in VPN dad9 at8fdaee67; production connections/mutations0/0, Android/Even untouched.
+Original70e44937 independently reproduces four failures: namespace-number reuse, inactive empty cgroup,
+lost release ACK replay and lost finish ACK replay. Kernel mount-namespace ID/boot binding (held-fstat
+fallback), pidfd/starttime/cgroup/InvocationID checks, pre-guard observations, immutable RPC intents,
+read-only UNKNOWN handling and per-generation stop reservation now fail closed. Receiver generation
+requires actual OWNER-owned TCP tuple correlation, not the shared receiver spec label.
+436 pinned-input targeted tests PASS; final43 lifecycle tests include the additional stop-reservation gate.
+One fresh three-VM operation remains permitted after that gate; no old authority/replay permitted.
+Historical UNKNOWN unchanged. Full2B.1 remains NOT_ACCEPTED; runtime cleanup and retained authority
+are explicitly separate from functional acceptance. No deployment/version change.
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-HTTP-DRAIN-REBIND: PARTIAL; rebind FAIL; stop.**
 Started19:58:45UTC,25-minute budget. Clean VPN dad9 fast-forwarded0c78cc13→ce684067;
 ANDROID-YOUTUBE-20261212 preserved, not executed; Even untouched.

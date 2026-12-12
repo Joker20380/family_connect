@@ -504,3 +504,19 @@ strict drain UNSETTLED_OPERATION is expected, not a cleanup defect. New PID713 h
 but the same namespace number as old PID617; current harness refuses HTTP_STALE_PROCESS at REBIND.
 New-generation HTTP/native negatives were not run. Do not retry this operation or infer new-route PASS.
 Flush3/3 and runtime cleanup PASS; current three evidence disks and disposable authority retained.
+### HTTP drain/rebind R1 — lifetime and no-replay contract
+
+Never compare sequential `mnt:[NUMBER]` strings as unique namespace lifetimes. Prefer the actual
+NS_GET_MNTNS_ID64-bit value plus boot_id. Unsupported kernels use held namespace descriptors and
+fstat(dev,ino) while both objects exist; this temporarily retains old mounts, not the old process
+or cgroup. Release owned descriptors after comparison or bounded final cleanup.
+Require pidfd exit for old MainPID/admitted children, empty cgroup, normal stop; then active/running
+new MainPID, starttime/boot/InvocationID, real cgroup membership and independently checked bindings.
+Private `life-*-observation.json` is diagnostic, not accepted proof. UNKNOWN fields cannot imply PASS.
+RPC intent/dispatched/result receipts are immutable. After lost ACK use `life-readback`; never resend
+release/finish/start/register. The per-generation stop reservation also spans stop and final cleanup.
+Receiver spec labels do not establish generation: match each receiver SSH_CONNECTION to a sampled
+OWNER-client-owned socket and the before/after forwarding chain. A missing match refuses acceptance.
+Read `acceptance.json` alongside `http-lifecycle.json` and `cleanup.json`: functional PASS with retained
+UNKNOWN disks/test authority still means overall NOT_ACCEPTED and launcher exit1. Keep the >12GiB gate.
+Only the selected R1 authorizes one new operation; never reuse historical operation authority.

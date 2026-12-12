@@ -57,6 +57,10 @@ INCOMPLETE_CAPTURE = frozenset(('FOUR_CAPTURES_REQUIRED', 'PCAP_FILE', 'PCAP_FOR
     'PCAP_SUMMARY_TRUNCATED', 'PCAP_ETHERNET_INCOMPLETE', 'PCAP_QUALIFICATION_INTERVAL'))
 
 
+class GuestRefusal(ValueError):
+    pass
+
+
 class Guest(KernelGuest):
     def request(self, action, _timeout=45, **fields):
         request_id = uuid.uuid4().hex
@@ -85,7 +89,8 @@ class Guest(KernelGuest):
                     require(answer.get('request_id') in getattr(self, '_expired', set()), 'CONTROL_RESPONSE_ID')
                     continue
                 require(answer.get('action') == action, 'CONTROL_RESPONSE_ACTION')
-                require(answer['ok'], str(answer))
+                if not answer['ok']:
+                    raise GuestRefusal(str(answer))
                 return answer['result']
         except TimeoutError:
             self._expired = getattr(self, '_expired', set()) | {request_id}
@@ -189,6 +194,11 @@ def save(path, value):
         output.write(raw)
         output.flush()
         os.fsync(output.fileno())
+    directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
 
 
 def fixture_spec(generation, overrides):
@@ -514,7 +524,8 @@ def route_chain(spec, node, generation):
         require(('127.0.0.1:' + str(spec['ports'][selected]) + ':' + GATEWAYS[selected] + ':22').encode()
                 in command_line, 'LIVE_OWNER_DESTINATION_BINDING')
     return dict(socket=socket_state, proxy=proxy_state, port=port, listener_inode=listeners[0][9],
-                session=attached, owner=owner, forward=forward, gateway=node)
+                session=attached, owner=owner, forward=forward, gateway=node,
+                owner_client=dict(pid=int(clients[0]), starttime=process_start(clients[0])))
 
 
 def guest_verify(generation, *, wrong_key=False):
@@ -1175,6 +1186,8 @@ def inside(root):
             result['status'] = 'TRANSPORT_QUALIFIED_NATIVE_LOAD_PASS'
         if result['native_consumers']['http'] == 'PASS':
             result['status'] = 'TRANSPORT_QUALIFIED_NATIVE_HTTP_PASS'
+        if result['native_consumers'].get('http-lifecycle') == 'PASS':
+            result['status'] = 'TRANSPORT_QUALIFIED_NATIVE_HTTP_LIFECYCLE_PASS'
         if all(result['native_consumers'][name] == 'PASS' for name in ('renewal', 'directory')):
             result['status'] = 'TRANSPORT_QUALIFIED_NATIVE_ROOT_PASS'
     except Exception as error:
@@ -1227,6 +1240,7 @@ def acceptance(result):
                 result.get('packet_evidence') == dict(status='PASS', captures=sorted(CAPTURES), frames_per_capture=6))
     cleanup = result.get('process_cleanup') is True
     return dict(transport_qualification='PASS' if transport else 'FAIL',
+                http_lifecycle_functional_acceptance=result.get('http_lifecycle', {}).get('status', 'NOT_RUN'),
                 evidence_completeness='PASS' if evidence else 'UNKNOWN',
                 flush_acknowledgement='PASS' if flush else 'UNKNOWN',
                 process_cleanup_status='PASS' if cleanup else 'UNKNOWN',
@@ -1247,6 +1261,15 @@ def host_exit_code(inside_code, outcome, cleanup):
         verified = verified and all(outcome['native_consumers'].get(name) == 'PASS' for name in outcome['selected_native_consumers'])
     removed = all(cleanup.get(key) is True for key in ('container_absent', 'sockets_removed', 'authority_removed'))
     return 0 if inside_code == 0 and verified and removed else 1
+
+
+def final_classification(inside_code, outcome, cleanup):
+    return dict(**acceptance(outcome or {}),
+        runtime_cleanup='PASS' if outcome and outcome.get('process_cleanup') is True and
+            all(cleanup.get(key) is True for key in ('container_absent', 'sockets_removed')) else 'UNKNOWN',
+        retained_unknown_evidence='RETAINED' if cleanup.get('unknown_images_retained') else 'NONE',
+        test_authority_removal='PASS' if cleanup.get('authority_removed') is True else 'NOT_ACCEPTED',
+        overall_acceptance='NOT_ACCEPTED', launcher_exit_code=host_exit_code(inside_code, outcome, cleanup))
 
 
 def resource_admission(root):
@@ -1389,6 +1412,7 @@ def launch(root, trust_path, tools, inventory_path, consumer=None, native_inputs
             authority_removed=not (root / 'rootfs').exists() and not any(root.glob('*.img')),
             unknown_images_retained=preserve_images, sockets_removed=not any(root.glob('*.sock')))
         save(root / 'cleanup.json', cleanup)
+        save(root / 'acceptance.json', final_classification(inside_code, outcome, cleanup))
     return host_exit_code(inside_code, outcome, cleanup)
 
 

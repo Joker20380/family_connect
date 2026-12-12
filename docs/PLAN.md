@@ -21,6 +21,16 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-HTTP-DRAIN-REBIND-R1: selected, bounded correction.**
+Dependencies: accepted R4/LOAD/ROOT R2/HTTP R2,42 unchanged pins and retained drain-rebind checkpoint8fdaee67.
+Gate: new mount namespace independently identified across process lifetimes, pidfd-confirmed old exit,
+active/running new MainPID/cgroup/starttime/boot/InvocationID, actual wrapper/socket/mount/archive/route;
+pre-guard diagnostic persistence; no repeated dispatch after lost release/finish/stop ACK.
+Require both generations HTTP200/registerexit0 on both NL and same identity, actual OWNER-flow/receiver
+correlation, unchanged historical pending, native negatives, predecessor and flush3/3. Preserve strict
+cleanup/authority gate even with functional PASS. Exactly one fresh isolated rehearsal authorized;
+production0/0, no next task, Android/YouTube and Even unchanged. Source gate PASS; physical pending.
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-HTTP-DRAIN-REBIND: PARTIAL; iteration complete, stop.**
 Dependencies: accepted R4/LOAD/ROOT R2/HTTP R2,42 unchanged pins. New strict production
 proof confirms actual CRL27567/leaf expiry23:16:49UTC; no mutation or manual issuance.
