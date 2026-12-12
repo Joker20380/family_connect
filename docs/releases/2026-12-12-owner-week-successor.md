@@ -17,10 +17,33 @@ Old accepted fixture reproduces HTTP_NEGATIVE_DISPATCH for record clock±1s, but
 New host-driven generator barriers pause before and after each request; independent NL readbacks
 must match exact ordered operation/node records. No shared wall clock is assumed; lost observations
 are UNKNOWN. Extra dispatch, wrong node/operation and observation gaps still fail.
-250 focused tests PASS. One new physical run pending; original42 pins/helper bytes and existing
+250 focused tests PASS before the physical run; original42 pins/helper bytes and existing
 HTTP fixture, policy, TTL/deadlines, Ethernet/TUN/QEMU/PCAP/resource gates unchanged.
 Private evidence: `/mnt/data/family-connect-work/week-successor-2b1-native-http-r2-20261212/`.
-HTTP acceptance pending, overall2B.1 NOT_ACCEPTED; no subsequent implementation authorized.
+Executed source5dbd524ab11af57bc0da98814b8d84c844e02b79; all7 executed capsule files match tested Git bytes.
+One physical three-VM operation`preview-sandbox-0dc761a0fb384a14`, HTTP generation
+`preview-sandbox-0dc761a0fb384a14-new`;105.034s driver, launcher19:19:31–19:21:21UTC.
+No source/fixture/policy change after QEMU start and no replay. Capacity13,353,299,968 bytes
+strictly exceeded12,884,901,888; no new evidence archive/removal was needed for admission.
+Both guests independently loaded actual paid module from pinned archive and proved schema1 empty
+records plus empty peers/AWG/TCP before the first registration. Each then returned HTTP200 with
+exact external schema, actual pinned registerexit0 and exact receiver reply; one matching peer,
+AWG allowed-ip and TCP user, paid decision bound to API identity/key/TCP with applied.allowed=true.
+Raw HTTP PID619 UID/EUID/GID/EGID0/groups[]; distinct process mount namespace, actual interpreter,
+archive and wrapper hashes, socket device/inodes and successor chains PASS. No direct/predecessor fallback.
+Bad proof400, spent proof403 after successful registration, damaged binding503 with fresh proof:
+16 host-controlled before/after observations prove no additional receiver record on either gateway.
+Independent negative snapshots also prove unchanged full gateway state; consumed API challenge is
+separate from gateway effects. Offline replay of saved evidence with clock offsets±1/±3600s PASS.
+Bindings restored, both predecessor routes and transport negatives PASS. Flush3/3 ACK, diagnostics3/3,
+four PCAP captures/six frames each and runtime cleanup PASS. Normal bounded forced shutdown followed
+flush ACK; current disks/rootfs/test authority removed. No task-owned QEMU/container/socket/agent.
+Historical UNKNOWN, five archived older disks and their retained test authority/authority_removed=false
+remain untouched. OWNER PID/InvocationID verified unchanged after sandbox cleanup; Even not modified.
+No first_failure/unit_failure or remaining in-scope blocker. HTTP PASS covers the two explicit ordinary
+gateway selections with enabled-policy noncohort test devices, not paid issuance or production readiness.
+Overall2B.1 NOT_ACCEPTED; drain/switch/login/apply/authority transfer and scheduled renewal NOT_RUN.
+Production read-only connections/mutations10/0; isolated sandbox production0/0. Stop after this task.
 
 ## OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP-R1 — TUN compatibility
 

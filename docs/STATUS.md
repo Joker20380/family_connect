@@ -1,6 +1,6 @@
 # Текущее состояние / Current state
 
-12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP-R2: source checkpoint; physical acceptance pending.**
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP-R2: HTTP PASS; overall2B.1 NOT_ACCEPTED.**
 Started19:10:54UTC at18402adba32fb8130398aaf42710bfd1e9e3712b, VPN dad9;25 minutes with cleanup.
 Pinned strict verifier19:14:18–19:14:28UTC: actual current scheduled-1797093074-1b9a2321fd9b396d,
 COMMITTED/CLEANED all three/no owners; installed NL leaf+CRL expire20:31:51UTC, directories PASS.
@@ -12,9 +12,19 @@ Pinned module-origin and invalid node/schema/permissions/future/symlink tests PA
 Cross-guest timestamp false negatives reproduced at±1s; host barriers now collect both independent
 receiver readbacks before/after each request, preserving timestamps only diagnostically.
 250 focused tests PASS, including lost observer refusal without dispatch and wrong node/operation.
-One fresh HTTP rehearsal authorized; unchanged42 pins, policies, resource gates and historical UNKNOWN.
+Executed5dbd524ab11af57bc0da98814b8d84c844e02b79; all7 capsule files match tested commit.
+One physical three-VM operation`preview-sandbox-0dc761a0fb384a14` (consumer generation-new),105.034s;
+launcher19:19:31–19:21:21UTC. NL1/NL2 each HTTP200, native registerexit0 and exact receiver reply;
+independent empty-to-one peers/AWG/TCP/paid records, applied.allowed=true and API identity PASS.
+Actual HTTP PID619, UID/EUID/GID/EGID0/groups[], namespace/interpreter/archive/wrapper/socket/routes PASS.
+Bad proof400/spent successful proof403/bad binding503: no additional register or gateway-state change;
+fresh binding proof consumed separately, bindings restored.16 causal readbacks and both predecessor PASS.
+Flush3/3 ACK, diagnostics/PCAP/runtime cleanup PASS; current disks and authority removed, no active
+test resources. Historical UNKNOWN archives/authority remain unchanged;42 pins and prior stages preserved.
+No HTTP blocker remains within this scope; drain/switch/login/apply/authority transfer and scheduled
+renewal were not run. Stop; HTTP enabled-policy noncohort coverage is not production readiness.
 Evidence `/mnt/data/family-connect-work/week-successor-2b1-native-http-r2-20261212/` remains private.
-No deployment/version change; HTTP and overall2B.1 not accepted at this checkpoint.
+No deployment/version change; sandbox production connections/mutations0/0.
 
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP-R1: network PASS; HTTP FAIL / NOT_ACCEPTED.**
 Started16:55:15UTC atf834a48e in VPN dad9;20-minute budget including cleanup, one new physical run.

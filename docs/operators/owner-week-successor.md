@@ -464,3 +464,16 @@ any state initialization correction/new run needs a separately authorized iterat
 paid policy. Preserve HTTP503/receiver exit1, unchanged independent gateway state and successful
 negative refusal evidence separately. A replay of proof consumed by failed503 is not a successful
 registration replay test. Current production leaf expiry was not established by the narrow RU read.
+
+HTTP R2 initializes the installed paid cache format before starting gateway services: exclusive
+no-follow0600 file creation, guest integer observed_at, correct node, records={}, file and directory
+fsync. Never overwrite an existing cache or pregrant a device. Independent prestate must load through
+the hash-pinned paid module with verified origin and show empty peers/AWG/TCP/cache; missing is UNKNOWN.
+Do not compare RU request intervals with NL wall clocks. Host-controlled before/after barriers collect
+both gateways' independent records around every request; exact content/count/node/operation and
+cross-barrier continuity are mandatory. Lost observation cannot authorize a request/replay or PASS.
+R2 executed5dbd524a achieves actual HTTP200/registerexit0 on both ordinary gateway selections,
+matching API/peers/AWG/TCP/paid applied state, negatives, predecessor and flush/cleanup. Its accepted
+scope is enabled-policy noncohort registration only; no drain/switch/login/production/issuance acceptance.
+The strict production read on12December19:14UTC separately establishes current installed NL leaf/CRL
+expiry20:31:51UTC, not a transaction's historical previous leaf. It is an observation, not future renewal proof.

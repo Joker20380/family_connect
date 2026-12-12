@@ -21,15 +21,17 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP-R2: selected, source verified; one physical run pending.**
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP-R2: completed HTTP PASS; stop.**
 Dependencies: accepted R4/load/ROOT and R1 identity/namespace/TUN, original HTTP fixtures/pins/policy.
 Strict production read-only verifier PASS: current NL leaf/CRL20:31:51UTC;10 connections/0 mutations.
 250 focused regressions PASS. Initialize exclusive durable empty paid-state; require independent
 valid empty peers/AWG/TCP/cache before register. Causal host barriers replace cross-VM wall-clock
-dispatch inference; missing readback stays UNKNOWN and cannot pass. Gate: real HTTP200/registerexit0,
-API/device/peers/AWG/TCP/paid allowed bindings on both NL, negatives, predecessor and flush/cleanup.
-One fresh operation only after >12GiB gate; no replay after first QEMU, no following task authorized.
-Stop after result/documentation/push; drain/switch/login/apply/authority transfer remain excluded.
+dispatch inference; missing readback stays UNKNOWN and cannot pass. Executed5dbd524a, operation
+`preview-sandbox-0dc761a0fb384a14`,105.034s: real HTTP200/registerexit0 and independent API/device/
+peers/AWG/TCP/paid allowed bindings on both NL PASS; negatives, predecessor, flush3/3 and cleanup PASS.
+Strict >12GiB gate unchanged; no replay, no additional physical run, no following task authorized.
+No remaining in-scope HTTP blocker. Overall2B.1 NOT_ACCEPTED: separately authorized lifecycle/transfer
+gates remain; drain/switch/login/apply/authority transfer and scheduled renewal excluded. Stop.
 
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP-R1: iteration spent, stop; HTTP FAIL.**
 Reuse pinned HTTP fixtures/dependencies and unchanged setup order; explicit kernel TUN
