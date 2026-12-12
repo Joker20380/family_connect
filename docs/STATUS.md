@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.0: recovery hardening, isolated acceptance.**
+CI fixture regression reproduced for both bridge parameters; real controller fixture
+passes99 root checks in each module order and41 standard diagnostics. Production
+runner unchanged. OWNER suite144 PASS/0 FAIL/0 SKIP, including the104 retained-input
+checks and40 new recovery cases; all42 accepted source bindings unchanged.
+Post-switch recovery uses fresh filesystem-backend state, not an extended120s
+inventory. Delayed scheduled evidence is durable WAITING; all adapter transitions
+share flock. Contradictions require explicit reconciliation; UNKNOWN effects never
+replay. No production connection, mutation, plan or real service effect occurred.
+Production readiness NOT_ACCEPTED; next only separately selected service-effect
+sandbox qualification. [Evidence](releases/2026-12-12-owner-week-successor.md#owner-week-successor-2b0--recovery-hardening).
+
 12December — **OWNER-WEEK-SUCCESSOR-2A: read-only preflight and isolated adapter.**
 Port insertion-order regression reproduced on90c9ed2f and corrected with explicit
 nl1/nl2 gateway/carrier bindings; canonical generations now match both key orders.

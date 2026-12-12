@@ -121,3 +121,30 @@ with exactly one bridge dispatch for an admitted route and zero for a missing ro
 Production runner and diagnostics are unchanged. Network-disabled root-owned source
 copies: maintenance + coordinator **99 PASS / 0 FAIL / 0 SKIP in each order**;
 standard coordinator **41 PASS / 0 FAIL / 0 SKIP**. CI itself was not rerun/waited for.
+
+## OWNER-WEEK-SUCCESSOR-2B.0 — recovery hardening
+
+Baseline0a752fe7: five expected failing recovery cases reproduced three independent
+defects (post-switch expired inventory, delayed receipt at120s/900s/3h, unlocked
+recover). Final retained-input suite **144 PASS / 0 FAIL / 0 SKIP**: original104
+plus40 new regressions. All42 pinned input bindings still match. Model clocks replace
+waiting; no SSH/systemctl/network calls are permitted by the OWNER test fixture.
+
+Fresh independent post-switch backend observations validate candidate/operation,
+route, bytes/ownership, exact bindings, launcher and own holds before continuation.
+The original120s preflight is neither extended nor reused for staging/switching.
+Contradictions persist explicit reconciliation; confirmed own holds alone restore.
+Durable WAITING separates read-only scheduled observation from effect UNKNOWN;
+restart polling never reexecutes effects. New transaction/material/terminal checks
+reject stale, future, foreign, malformed and incomplete evidence. Acceptance checks
+again after earlier verification. Constructor/step/recover/poll share real flock.
+
+Private reproducibility package and before/after logs:
+`/mnt/data/family-connect-work/week-successor-2b0-20261212/`.
+No product/release version changed; no production connection, production plan,
+deployment, OWNER/agent/timer change, renewal or real service effect occurred.
+Source rollback is reverting these source-only commits, not replaying/rolling back
+any channel. Existing2A private inputs and historical predecessor remain untouched.
+Production readiness **NOT_ACCEPTED**: actual service/socket/grant effects, login
+restart, genuine scheduled proof and owned timer restoration require the separately
+selected sandbox gate before any independent production review. No automatic next step.

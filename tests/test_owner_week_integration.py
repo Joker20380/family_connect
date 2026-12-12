@@ -51,6 +51,15 @@ def inject_scheduled(machine, now, old=False):
         receipt['operation_id'] = 'scheduled-isolated-successor-fixture'
         for node in receipt['nodes'].values():
             node['operation_id'] = receipt['operation_id']
+            node['observed_at'] = started + 1
+            node['material']['crl_sequence'] += 1
+            node['material']['crl_sha256'] = core.digest(b'isolated-successor-crl-model')
+        receipt['nodes']['RU']['transaction']['operation_id'] = receipt['operation_id']
+        transaction = receipt['nodes']['RU']['transaction']
+        checksum = core.digest(core.canonical({key: value for key, value in transaction.items() if key != 'sha256'}))
+        transaction['sha256'] = checksum
+        receipt['transaction_sha256'] = checksum
+        receipt['nodes']['RU']['transaction_binding']['sha256'] = checksum
     machine.backend.state['scheduled'] = receipt
     machine.backend.save()
 
@@ -61,6 +70,197 @@ def advance(machine, now, target):
         if stage == 'OBSERVE_SCHEDULED_SERVICES':
             inject_scheduled(machine, now)
         machine.step(now + len(machine.state['steps']))
+
+
+def test_expired_inventory_after_switch_ack_loss_restores_own_holds(scenario):
+    machine, now = scenario
+    advance(machine, now, 'SWITCH_CONSUMERS')
+    switched = machine.inventory['started_at'] + 119
+    with pytest.raises(TimeoutError):
+        machine.step(switched, lose_ack=True)
+    restarted = adapter.Adapter(adapter.IsolatedBackend(machine.backend.root), machine.previous,
+                                machine.candidate, machine.inventory, switched + 2)
+    assert restarted.recover(switched + 1)['outcome'] == 'APPLIED'
+    restarted.step(switched + 2)
+    restarted.step(switched + 3)
+    assert restarted.backend.state['holds'] == {}
+    assert restarted.backend.state['timers'] == restarted.backend.state['initial_timers']
+    assert restarted.state['readback']['observed_at'] == switched + 3
+    assert restarted.inventory['expires_at'] == machine.inventory['started_at'] + 120
+
+
+@pytest.mark.parametrize('delay', [120, 900, 10800])
+def test_delayed_scheduled_receipt_survives_restart_without_effect_replay(scenario, delay):
+    machine, now = scenario
+    advance(machine, now, 'OBSERVE_SCHEDULED_SERVICES')
+    effects = copy.deepcopy(machine.backend.state['effects'])
+    assert machine.step(now + 20)['outcome'] == 'WAITING'
+    restarted = adapter.Adapter(adapter.IsolatedBackend(machine.backend.root), machine.previous,
+                                machine.candidate, machine.inventory, now + delay)
+    assert restarted.step(now + delay)['outcome'] == 'WAITING'
+    inject_scheduled(restarted, now)
+    assert restarted.step(now + delay)['outcome'] == 'OBSERVED'
+    restarted.step(now + delay)
+    restarted.step(now + delay)
+    assert restarted.state['status'] == 'ISOLATED_ACCEPTED'
+    assert {key: value for key, value in restarted.backend.state['effects'].items()
+            if key != 'ACCEPT_NEW_GENERATION'} == effects
+
+
+def test_recover_obeys_independent_writer_flock(scenario):
+    machine, now = scenario
+    advance(machine, now, 'PREPARE_NEW_GENERATION')
+    with pytest.raises(TimeoutError):
+        machine.step(now, lose_ack=True)
+    before = machine.path.read_bytes()
+    with (machine.backend.root / 'writer.lock').open('a') as other_descriptor:
+        fcntl.flock(other_descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        with pytest.raises(BlockingIOError):
+            machine.recover(now + 30)
+        assert machine.path.read_bytes() == before
+    assert machine.recover(now + 30)['outcome'] == 'APPLIED'
+
+
+@pytest.mark.parametrize('defect', ['noop', 'old', 'future', 'foreign', 'incomplete', 'crl', 'sequence',
+    'uncommitted', 'owner', 'unclean', 'expired', 'untrusted', 'missing', 'reused_transaction',
+    'transaction_operation', 'transaction_mode', 'malformed', 'corrupt_hash', 'stale_material', 'old_node'])
+def test_waiting_rejects_invalid_scheduled_evidence(scenario, defect):
+    machine, now = scenario
+    advance(machine, now, 'OBSERVE_SCHEDULED_SERVICES')
+    assert machine.step(now + 30)['outcome'] == 'WAITING'
+    inject_scheduled(machine, now)
+    receipt = machine.backend.state['scheduled']
+    if defect == 'noop':
+        receipt['result'] = 'NOOP'
+    elif defect == 'old':
+        receipt['operation_id'] = machine.inventory['health']['operation_id']
+    elif defect == 'future':
+        receipt['observed_at'] = now + 1000
+    elif defect == 'foreign':
+        receipt['binding_operation'] = machine.previous['operation']
+    elif defect == 'incomplete':
+        del receipt['nodes']['NL2']
+    elif defect in ('crl', 'sequence', 'expired', 'untrusted'):
+        material = receipt['nodes']['NL1']['material']
+        key, value = {'crl': ('crl_sha256', 'f'*64), 'sequence': ('crl_sequence', 1),
+                      'expired': ('leaf_expires_at', now), 'untrusted': ('trust_anchor_verified', False)}[defect]
+        material[key] = value
+    elif defect == 'uncommitted':
+        receipt['nodes']['RU']['transaction']['state'] = 'PREPARED'
+    elif defect == 'owner':
+        receipt['nodes']['NL1']['owner'] = 'foreign-operation'
+    elif defect == 'unclean':
+        receipt['nodes']['NL2']['terminal']['result'] = 'COMMITTED'
+    elif defect == 'missing':
+        del receipt['nodes']['RU']['transaction']
+    elif defect == 'reused_transaction':
+        checksum = machine.inventory['health']['transaction_sha256']
+        receipt['transaction_sha256'] = checksum
+        receipt['nodes']['RU']['transaction']['sha256'] = checksum
+        receipt['nodes']['RU']['transaction_binding']['sha256'] = checksum
+    elif defect == 'transaction_operation':
+        receipt['nodes']['RU']['transaction']['operation_id'] = machine.previous['operation']
+    elif defect == 'transaction_mode':
+        receipt['nodes']['RU']['transaction_binding']['mode'] = 0o666
+    elif defect == 'corrupt_hash':
+        for node in receipt['nodes'].values():
+            node['material']['crl_sha256'] = 'corrupt'
+    elif defect == 'stale_material':
+        for node in receipt['nodes'].values():
+            node['material']['crl_sequence'] -= 1
+    elif defect == 'old_node':
+        receipt['nodes']['NL1']['observed_at'] = machine.backend.state['switch_at'] - 1
+    elif defect == 'malformed':
+        machine.backend.state['scheduled'] = 'corrupt'
+    machine.backend.save()
+    effects = copy.deepcopy(machine.backend.state['effects'])
+    with pytest.raises(core.Rejected):
+        machine.recover(now + 900)
+    assert machine.state['status'] == 'WAITING'
+    assert not machine.backend.state['accepted']
+    assert machine.backend.state['effects'] == effects
+
+
+@pytest.mark.parametrize('defect', ['bindings', 'foreign_hold', 'active_hold', 'missing_hold',
+    'component', 'mode', 'route', 'launcher', 'operation', 'writer', 'owner', 'mounts'])
+def test_post_switch_contradictions_require_explicit_reconciliation(scenario, defect):
+    machine, now = scenario
+    advance(machine, now, 'SWITCH_CONSUMERS')
+    switched = machine.inventory['started_at'] + 119
+    with pytest.raises(TimeoutError):
+        machine.step(switched, lose_ack=True)
+    state = machine.backend.state
+    if defect == 'bindings':
+        state['bindings']['http'] = machine.previous['operation']
+    elif defect == 'foreign_hold':
+        state['holds'][next(iter(state['holds']))] = 'foreign-operation'
+    elif defect == 'active_hold':
+        state['timers'][next(iter(state['holds']))] = 'active'
+    elif defect == 'missing_hold':
+        state['holds'].pop(next(iter(state['holds'])))
+    elif defect == 'component':
+        next((machine.backend.root/'components').iterdir()).write_bytes(b'changed')
+    elif defect == 'mode':
+        next((machine.backend.root/'components').iterdir()).chmod(0o644)
+    elif defect == 'route':
+        state['route']['operation'] = machine.previous['operation']
+    elif defect == 'launcher':
+        state['launcher']['enabled'] = True
+    elif defect == 'operation':
+        state['effects']['SWITCH_CONSUMERS']['operation'] = machine.previous['operation']
+    elif defect == 'writer':
+        state['writer'] = 'NL1'
+    elif defect == 'owner':
+        state['inventory']['owner']['owner']['MainPID'] = '99999'
+    elif defect == 'mounts':
+        state['consumer_units'][adapter.UNITS['http']]['BindPaths'] += ' /foreign:/foreign'
+    machine.backend.save()
+    timers = copy.deepcopy(state['timers'])
+    with pytest.raises(core.Rejected):
+        machine.recover(switched + 2)
+    assert machine.state['status'] == 'RECONCILIATION_REQUIRED'
+    assert machine.backend.state['timers'] == timers
+    assert not machine.rollback_contract()['automatic_rollback']
+    with pytest.raises(core.Rejected, match='NO_REPLAY'):
+        machine.step(switched + 3)
+
+
+def test_legacy_readonly_unknown_becomes_pollable_waiting(scenario):
+    machine, now = scenario
+    advance(machine, now, 'OBSERVE_SCHEDULED_SERVICES')
+    machine.state['steps'].append(dict(stage='OBSERVE_SCHEDULED_SERVICES', outcome='INTENT'))
+    machine.state['status'] = 'UNKNOWN'
+    adapter.atomic(machine.path, machine.state)
+    assert machine.recover(now + 900)['outcome'] == 'WAITING'
+    inject_scheduled(machine, now)
+    assert machine.recover(now + 901)['outcome'] == 'OBSERVED'
+
+
+def test_waiting_and_constructor_share_writer_lock(scenario):
+    machine, now = scenario
+    advance(machine, now, 'OBSERVE_SCHEDULED_SERVICES')
+    machine.step(now + 30)
+    before = machine.path.read_bytes()
+    with (machine.backend.root/'writer.lock').open('a') as other_descriptor:
+        fcntl.flock(other_descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        for action in (lambda: machine.step(now + 900), lambda: machine.recover(now + 900),
+                       lambda: adapter.Adapter(machine.backend, machine.previous, machine.candidate,
+                                               machine.inventory, now + 900)):
+            with pytest.raises(BlockingIOError):
+                action()
+            assert machine.path.read_bytes() == before
+
+
+def test_missing_receipt_after_verification_cannot_accept(scenario):
+    machine, now = scenario
+    advance(machine, now, 'ACCEPT_NEW_GENERATION')
+    machine.backend.state['scheduled'] = None
+    machine.backend.save()
+    with pytest.raises(core.Rejected, match='FRESH_SCHEDULED'):
+        machine.step(now + 30)
+    assert not machine.backend.state['accepted']
+    assert machine.state['status'] == 'UNKNOWN'
+    assert machine.recover(now + 31)['outcome'] == 'UNKNOWN'
 
 
 @pytest.mark.parametrize('reverse', [False, True])
@@ -134,7 +334,7 @@ def test_full_isolated_sequence_real_component_bytes_and_preservation(scenario):
     machine, now = scenario
     original = core.canonical(machine.previous)
     advance(machine, now, 'ACCEPT_NEW_GENERATION')
-    machine.step(now)
+    machine.step(now + 30)
     assert machine.state['status'] == 'ISOLATED_ACCEPTED'
     assert len(machine.state['steps']) == len(adapter.STAGES)
     assert len(list((machine.backend.root / 'components').iterdir())) == 21
@@ -152,16 +352,16 @@ def test_lost_ack_restart_inspect_never_replay(scenario, stage):
     machine, now = scenario
     advance(machine, now, stage)
     with pytest.raises(TimeoutError):
-        machine.step(now, lose_ack=True)
+        machine.step(now + 30, lose_ack=True)
     assert machine.state['status'] == 'UNKNOWN'
     restarted = adapter.Adapter(machine.backend, machine.previous, machine.candidate, machine.inventory, now)
     with pytest.raises(core.Rejected, match='NO_REPLAY'):
         restarted.step(now)
     before = len(machine.backend.state['effects'])
-    assert restarted.recover()['outcome'] == 'APPLIED'
+    assert restarted.recover(now + 31)['outcome'] == 'APPLIED'
     assert len(machine.backend.state['effects']) == before
     with pytest.raises(core.Rejected, match='REPLAY'):
-        machine.backend.execute(stage, machine.previous, machine.candidate, now)
+        machine.backend.execute(stage, machine.previous, machine.candidate, now + 30)
 
 
 def test_partial_switch_requires_manual_reconciliation(scenario):
@@ -183,7 +383,7 @@ def test_qualification_failure_preserves_original_route(scenario):
     with pytest.raises(core.Rejected, match='COMPONENT_CHANGED'):
         machine.step(now)
     assert set(machine.backend.state['bindings'].values()) == {machine.previous['operation']}
-    assert machine.recover()['outcome'] == 'UNKNOWN'
+    assert machine.recover(now + 30)['outcome'] == 'UNKNOWN'
     assert not machine.rollback_contract()['cleanup_allowed']
 
 
@@ -192,7 +392,7 @@ def test_old_scheduled_receipt_is_not_success(scenario):
     advance(machine, now, 'OBSERVE_SCHEDULED_SERVICES')
     inject_scheduled(machine, now, old=True)
     with pytest.raises(core.Rejected, match='FRESH_SCHEDULED'):
-        machine.step(now)
+        machine.step(now + 30)
     assert not machine.backend.state['accepted']
 
 
@@ -202,7 +402,8 @@ def test_foreign_timer_hold_is_not_restored(scenario):
     machine.backend.state['holds']['foreign.timer'] = 'other-operation'
     machine.backend.state['timers']['foreign.timer'] = 'inactive'
     machine.backend.save()
-    machine.step(now)
+    with pytest.raises(core.Rejected, match='TIMER_RECONCILIATION_REQUIRED'):
+        machine.step(now + 30)
     assert machine.backend.state['timers']['foreign.timer'] == 'inactive'
     assert machine.backend.state['holds']['foreign.timer'] == 'other-operation'
 
@@ -256,7 +457,7 @@ def test_retained_mount_renderer_preserves_writable_data_and_exec(scenario):
         assert raw.startswith(b'[Service]\nBindPaths=\nBindReadOnlyPaths=\n')
         assert b'ExecStart' not in raw and b'Environment' not in raw
     advance(machine, now, 'VERIFY_BINDINGS')
-    machine.step(now)
+    machine.step(now + 30)
 
 
 def test_unknown_before_effect_has_no_automatic_replay(scenario):
@@ -266,7 +467,7 @@ def test_unknown_before_effect_has_no_automatic_replay(scenario):
     machine.state['status'] = 'UNKNOWN'
     adapter.atomic(machine.path, machine.state)
     restarted = adapter.Adapter(machine.backend, machine.previous, machine.candidate, machine.inventory, now)
-    assert restarted.recover()['outcome'] == 'UNKNOWN'
+    assert restarted.recover(now + 30)['outcome'] == 'UNKNOWN'
     with pytest.raises(core.Rejected, match='NO_REPLAY'):
         restarted.step(now)
 
@@ -276,7 +477,7 @@ def test_partial_switch_lost_ack_remains_partial(scenario):
     advance(machine, now, 'SWITCH_CONSUMERS')
     with pytest.raises(TimeoutError):
         machine.step(now, partial_switch=True, lose_ack=True)
-    assert machine.recover()['outcome'] == 'PARTIAL'
+    assert machine.recover(now + 30)['outcome'] == 'PARTIAL'
     assert machine.state['status'] == 'PARTIAL'
     assert not machine.rollback_contract()['cleanup_allowed']
 

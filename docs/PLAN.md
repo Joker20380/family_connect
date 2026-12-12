@@ -21,6 +21,17 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.0: recovery development gate complete.**
+Dependencies:2A retained accepted predecessor/components/inventory and pinned42 files.
+Both CI bridge failures plus inventory-expiry, delayed-receipt and recovery-lock
+defects reproduced before fixes.144 OWNER PASS/no skips; root maintenance/coordinator
+99 PASS in each order; standard diagnostics41 PASS. Fresh post-switch readback,
+durable WAITING and shared writer lock qualify only the isolated filesystem backend.
+No production connection/effect, renewed inventory or production plan was created.
+Next remains separately authorized actual service-effect sandbox qualification,
+including live timer-hold ownership, login/session recovery and genuine scheduled
+material under new bindings. Production readiness NOT_ACCEPTED; do not auto-start.
+
 12December — **OWNER-WEEK-SUCCESSOR-2A: selected development gate complete.**
 Dependencies: accepted weekly predecessor, pinned tool/runtime/receipt contract,
 retained login launcher and trusted administrative connections. Port-order defect

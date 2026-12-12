@@ -196,3 +196,40 @@ actual service/socket/grant staging and readback, HTTP drain/partial restart,
 namespace binding checks, session/login restart without competing autostart,
 timer ownership and natural scheduled renewal under new bindings remain NOT_RUN.
 No production modifying backend or production plan issuer is exposed.
+
+### 2B.0 recovery boundaries
+
+The original inventory remains valid for at most120s: staging and switching after
+expiry still refuse. After a confirmed switch, each continuation independently
+rereads the isolated backend, verifies operation/candidate and route receipts,
+all21 staged components and four overrides (bytes, UID/GID/mode), exact consumer
+mounts/ExecStart/environment, launcher scope, unchanged predecessor, sole RU writer
+and the complete timer-hold set against the original inventory. This is a new
+state observation, not extension or reissuance of the old preflight. It permits
+only remaining verification, restoration of confirmed own holds and isolated
+acceptance; it cannot authorize new staging or another switch.
+
+Partial switching remains PARTIAL. Foreign/missing/changed holds, drift or
+contradictory readback persist RECONCILIATION_REQUIRED and a bounded diagnostic.
+There is no automatic rollback, replay, or API to override that refusal. Journals
+without the new transition hash anchor require explicit reconciliation, not silent
+migration. Existing completed2A evidence remains immutable historical evidence.
+
+OBSERVE_SCHEDULED_SERVICES and VERIFY_CURRENT_MATERIAL use durable WAITING for
+read-only evidence. `step(now)` or `recover(now)` can poll after restart without
+executing effects. A legacy read-only UNKNOWN intent can become WAITING only with
+the required journal anchors. UNKNOWN for a potentially applied effect still
+requires independent receipt/readback; absent evidence never authorizes replay.
+New scheduled proof must follow switching, bind this generation, carry a distinct
+COMMITTED transaction with root-owned0600 binding, CLEANED/no-owner participants,
+matching newer CRL sequences, valid materials and bounded observations. NOOP,
+old/future/foreign/incomplete/corrupt proof cannot accept. Acceptance rechecks the
+receipt even after a successful earlier observation.
+
+Constructor, step, WAITING polling and recovery share a nonblocking, ownership-
+checked flock. Regressions use independent real file descriptors, modeled delays
+120s/900s/3h and a switch at preflight+119s with ACK loss. Tests use retained real
+component shapes and explicitly isolated receipt models, never production proof.
+All144 OWNER checks pass without skips; the42 source bindings and604800s TTL are
+unchanged. Actual post-switch service readback/restoration still needs the separate
+service-effect sandbox gate; no production backend has been added.
