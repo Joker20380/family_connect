@@ -3,6 +3,21 @@ import pytest
 from scripts import owner_week_http_sandbox as native
 
 
+@pytest.mark.parametrize('metadata', [{}, {'environment_files_dbus': None},
+    {'environment_files_dbus': {'type': 'a(sb)'}},
+    {'environment_files_dbus': {'type': 's', 'data': []}},
+    {'environment_files_dbus': {'type': 'a(sb)', 'data': None}}])
+def test_unobserved_environment_files_never_becomes_empty(metadata):
+    with pytest.raises(ValueError, match='HTTP_ENVIRONMENT_FILES_UNKNOWN'):
+        native.environment_files(metadata)
+
+
+def test_observed_empty_environment_files_and_unbound_files():
+    assert native.environment_files({'environment_files_dbus': {'type': 'a(sb)', 'data': []}}) == []
+    with pytest.raises(ValueError, match='HTTP_ENVIRONMENT_FILES_BINDINGS_REQUIRED'):
+        native.environment_files({'environment_files_dbus': {'type': 'a(sb)', 'data': [['/etc/private-env', False]]}})
+
+
 def accepted():
     result = dict(binding_restored=True, operation='test', cases={})
     readbacks = {}

@@ -21,6 +21,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP-R1 selected; preparation checkpoint.**
+Reuse pinned HTTP fixtures/dependencies and unchanged setup order; explicit kernel TUN
+classification must preserve exact Ethernet/route/default/QEMU/frame/PCAP gates.
+217 focused regressions PASS. RU EnvironmentFiles explicitly empty by typed D-Bus readback;
+COMMITTED renewal and nonexpired installed CRL observed, current installed leaf expiry unobserved.
+One new operation/three-VM run only after >12GiB gate; verified reversible evidence archives
+do not rewrite historical UNKNOWN or authority_removed=false. No subsequent task authorized.
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP: iteration spent, stop; NOT_ACCEPTED.**
 Dependencies: accepted transport/R4/load/ROOT R2 and unchanged42 pins. Execute at most one
 three-VM HTTP run after exact pinned fixture preflight; independent native register/state,

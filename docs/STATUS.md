@@ -1,5 +1,19 @@
 # Текущее состояние / Current state
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP-R1: preparation checkpoint, NOT_ACCEPTED.**
+Started16:55:15UTC atf834a48e in VPN dad9;20-minute budget including cleanup, one new physical run.
+Previous KeyError reproduced with a real kernel TUN record. Ethernet now requires explicit
+link_type/MAC and the exact expected MAC set; only HTTP NL fcopen31 with kernel tun/tun
+metadata is auxiliary. Names stay unique across all non-lo links; no gate/order weakening.
+217 focused tests PASS, including malformed NIC/TUN/TAP, route/default/source and EnvironmentFiles.
+One RU read-only connection at16:57:06UTC: D-Bus EnvironmentFiles type a(sb), data[];
+four numeric IDs0/groups[], renewal scheduled-1797093074-1b9a2321fd9b396d COMMITTED,
+latest unit result success. Installed CRL expires20:31:51UTC, not expired. Current installed
+leaf expiry NOT_OBSERVED; previous_secondary17:46:49 is historical, not current-leaf proof.
+No confirmed production failure/expiry; this is not full health acceptance. Production1/0,
+sandbox0/0. Capacity preparation uses verified reversible archives, retaining historical UNKNOWN.
+HTTP native acceptance pending; pins/policies/R4/load/ROOT remain unchanged.
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP: physical gate FAIL / NOT_ACCEPTED.**
 Started16:28:22UTC at318c4850 in VPN dad9; bounded25-minute iteration, one physical run authorized.
 Pinned HTTP58c5fde9 / installed native receiver69f32dbf / paid archivef7571bd4;

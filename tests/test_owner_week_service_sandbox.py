@@ -287,8 +287,8 @@ def test_native_supplemental_contract_cannot_replace_accepted_source(retained, c
 def test_network_setup_uses_mac_not_interface_enumeration(monkeypatch, missing):
     commands = []
     links = [dict(ifname='lo', address='00:00:00:00:00:00'),
-             dict(ifname='eth1', address='52:54:00:87:01:01'),
-             dict(ifname='eth0', address='52:54:00:87:02:01')]
+             dict(ifname='eth1', link_type='ether', address='52:54:00:87:01:01'),
+             dict(ifname='eth0', link_type='ether', address='52:54:00:87:02:01')]
     if missing:
         links.pop()
 
@@ -317,21 +317,73 @@ def test_network_setup_uses_mac_not_interface_enumeration(monkeypatch, missing):
 @pytest.mark.parametrize('role', ['RU', 'NL1', 'NL2'])
 def test_exact_mac_contract_all_roles(role):
     links = [dict(ifname='lo', address='00:00:00:00:00:00')]
-    links += [dict(ifname='eth' + str(5 - index), address=entry[1])
+    links += [dict(ifname='eth' + str(5 - index), link_type='ether', address=entry[1])
               for index, entry in enumerate(sandbox.LINKS[role])]
     assert sandbox.network_interfaces(role, links) == {entry['address']: entry['ifname'] for entry in links[1:]}
 
 
+def tun_record():
+    return dict(ifindex=2, ifname='fcopen31', flags=['POINTOPOINT', 'MULTICAST', 'NOARP'],
+                mtu=1500, qdisc='noop', operstate='DOWN', group='default', txqlen=500, link_type='none',
+                linkinfo=dict(info_kind='tun', info_data=dict(type='tun', pi=False, vnet_hdr=False,
+                                                            multi_queue=False, persist=True)), addr_info=[])
+
+
+@pytest.mark.parametrize('role', ['RU', 'NL1', 'NL2'])
+@pytest.mark.parametrize('http_consumer', [False, True])
+def test_real_tun_requires_http_nl_contract(role, http_consumer):
+    links = [dict(ifname='eth' + str(index), link_type='ether', address=entry[1])
+             for index, entry in enumerate(sandbox.LINKS[role])]
+    expected = sandbox.network_interfaces(role, links)
+    links.insert(0, tun_record())
+    if http_consumer and role != 'RU':
+        assert sandbox.network_interfaces(role, links, http_consumer=True) == expected
+        assert sandbox.network_interfaces(role, list(reversed(links)), http_consumer=True) == expected
+    else:
+        with pytest.raises(ValueError, match='NETWORK_HTTP_TUN_CONTRACT'):
+            sandbox.network_interfaces(role, links, http_consumer=http_consumer)
+
+
+@pytest.mark.parametrize('defect', ['unknown_tun', 'tap', 'ethernet', 'unconfirmed_kind', 'unconfirmed_type',
+                                  'duplicate_name', 'missing_mac', 'bad_mac', 'missing_type', 'extra_ethernet'])
+def test_http_auxiliary_interface_cannot_hide_network_defects(defect):
+    ethernet = dict(ifname='eth0', link_type='ether', address=sandbox.LINKS['NL1'][0][1])
+    auxiliary = tun_record()
+    links = [ethernet, auxiliary]
+    if defect == 'unknown_tun':
+        auxiliary['ifname'] = 'another-tun'
+    elif defect == 'tap':
+        auxiliary['linkinfo']['info_data']['type'] = 'tap'
+    elif defect == 'ethernet':
+        auxiliary.update(link_type='ether', address='52:54:00:ff:ff:ff')
+    elif defect == 'unconfirmed_kind':
+        auxiliary.pop('linkinfo')
+    elif defect == 'unconfirmed_type':
+        auxiliary['linkinfo']['info_data'].pop('type')
+    elif defect == 'duplicate_name':
+        links.append(dict(auxiliary))
+    elif defect == 'missing_mac':
+        ethernet.pop('address')
+    elif defect == 'bad_mac':
+        ethernet['address'] = 'invalid'
+    elif defect == 'missing_type':
+        ethernet.pop('link_type')
+    else:
+        links.append(dict(ifname='eth1', link_type='ether', address='52:54:00:ff:ff:ff'))
+    with pytest.raises(ValueError, match='NETWORK_'):
+        sandbox.network_interfaces('NL1', links, http_consumer=True)
+
+
 @pytest.mark.parametrize('defect', ['duplicate_mac', 'duplicate_name', 'unexpected', 'missing'])
 def test_network_interface_contract_rejects_ambiguity(defect):
-    links = [dict(ifname='eth0', address=sandbox.LINKS['RU'][0][1]),
-             dict(ifname='eth1', address=sandbox.LINKS['RU'][1][1])]
+    links = [dict(ifname='eth0', link_type='ether', address=sandbox.LINKS['RU'][0][1]),
+             dict(ifname='eth1', link_type='ether', address=sandbox.LINKS['RU'][1][1])]
     if defect == 'duplicate_mac':
         links[1]['address'] = links[0]['address']
     elif defect == 'duplicate_name':
         links[1]['ifname'] = links[0]['ifname']
     elif defect == 'unexpected':
-        links.append(dict(ifname='eth2', address='52:54:00:ff:ff:ff'))
+        links.append(dict(ifname='eth2', link_type='ether', address='52:54:00:ff:ff:ff'))
     else:
         links.pop()
     with pytest.raises(ValueError, match='NETWORK_'):
@@ -339,24 +391,27 @@ def test_network_interface_contract_rejects_ambiguity(defect):
 
 
 @pytest.mark.parametrize('role', ['RU', 'NL1', 'NL2'])
-@pytest.mark.parametrize('defect', [None, 'source', 'route', 'address', 'down', 'default'])
-def test_passive_forward_and_reverse_routes(monkeypatch, role, defect):
-    links = [dict(ifname='eth' + str(7 - index), address=entry[1], flags=['UP', 'LOWER_UP'],
+@pytest.mark.parametrize('defect', [None, 'source', 'route', 'address', 'down', 'default', 'ipv6-default'])
+@pytest.mark.parametrize('with_tun', [False, True])
+def test_passive_forward_and_reverse_routes(monkeypatch, role, defect, with_tun):
+    links = [dict(ifname='eth' + str(7 - index), link_type='ether', address=entry[1], flags=['UP', 'LOWER_UP'],
                   addr_info=[dict(family='inet', local=entry[2], prefixlen=32)])
              for index, entry in enumerate(sandbox.LINKS[role])]
     if defect == 'address':
         links[0]['addr_info'][0]['prefixlen'] = 24
     if defect == 'down':
         links[0]['flags'] = ['UP']
+    if with_tun and role != 'RU':
+        links.append(tun_record())
     def command(arguments, **kwargs):
-        if arguments == ['ip', '-j', 'address', 'show']:
+        if arguments == ['ip', '-details', '-j', 'address', 'show']:
             value = links
         elif arguments == ['ip', '-j', 'route', 'show']:
             value = [dict(dst=entry[3]) for entry in sandbox.LINKS[role]]
             if defect == 'default':
                 value.append(dict(dst='default'))
         elif arguments == ['ip', '-6', 'route', 'show', 'default']:
-            return SimpleNamespace(stdout=b'')
+            return SimpleNamespace(stdout=b'default via ::1' if defect == 'ipv6-default' else b'')
         else:
             index = next(index for index, entry in enumerate(sandbox.LINKS[role]) if entry[3] == arguments[-1])
             value = [dict(dev='wrong' if defect == 'route' else links[index]['ifname'],
@@ -364,11 +419,15 @@ def test_passive_forward_and_reverse_routes(monkeypatch, role, defect):
         return SimpleNamespace(stdout=json.dumps(value).encode())
     monkeypatch.setattr(sandbox, 'guest_boundary', lambda: role)
     monkeypatch.setattr(sandbox, 'run', command)
+    monkeypatch.setattr(sandbox.Path, 'is_file', lambda path: with_tun)
     if defect:
         with pytest.raises(ValueError):
             sandbox.network_readback()
     else:
-        assert sandbox.network_readback()['default_route'] is False
+        readback = sandbox.network_readback()
+        assert readback['default_route'] is False
+        assert readback['links'] == links
+        assert all(value['interface'] != 'fcopen31' for value in readback['selected'].values())
 
 
 def test_packet_summary_never_exposes_identification_or_payload(tmp_path):

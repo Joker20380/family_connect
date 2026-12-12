@@ -1,5 +1,30 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP-R1 — TUN compatibility
+
+Started16:55:15UTC atf834a48e8f7e6b22ecc2b216f8499347635137a0 in VPN dad9;20 minutes including cleanup.
+Reuses prior HTTP dependencies and consumer58c5fde9 / receiver69f32dbf / paidf7571bd4 pins,
+installed enabled policies, approved renderer and launcher; no fixture redesign or production deployment.
+Previous KeyError reproduced against iproute2's actual kernel TUN JSON. network_interfaces
+retains all-name uniqueness, validates Ethernet link_type/MAC and exact expected MAC set;
+only fcopen31 on HTTP NL1/NL2 with link_type=none, info_kind=tun, info_data.type=tun is allowed.
+TUN remains in complete diagnostic links but never Ethernet mapping/selected/AF_PACKET.
+217 focused tests PASS: NIC permutations/loss/duplicate/missing MAC, TUN/TAP/type/name
+substitution, unknown TUN/RU rejection, route source/dev/default and unknown EnvironmentFiles.
+Single metadata-only RU SSH at16:57:06.750UTC: EnvironmentFiles D-Bus a(sb) data[]; raw IDs0/groups[].
+Renewal operation scheduled-1797093074-1b9a2321fd9b396d COMMITTED, commit_decided=true,
+first_cause=null; latest unit terminal success/exit0 at16:46:27UTC, not a new manually started renewal.
+Installed CRL da0a8c9d498702c4246aa0a71d7345af91acc6468f6730d950c3cb52c2426319
+valid16:31:51–20:31:51UTC. Current installed leaf expiry was not retrieved; transaction's
+previous_secondary17:46:49UTC is historical and cannot substitute for current installed leaf.
+No confirmed production expiry/failure was observed; not full production-health acceptance.
+Unknown EnvironmentFiles now refuses, nonempty files require bindings rather than silent omission.
+Capacity preparation preserves stopped UNKNOWN images as compressed archives only after full
+restoration SHA256/size/ownership/mode/mtime verification; restoration manifest records original paths.
+Historical outcomes and authority_removed=false are immutable. Resource >12GiB gate unchanged.
+Evidence `/mnt/data/family-connect-work/week-successor-2b1-native-http-r1-20261212/` is private.
+Physical result pending; overall2B.1 NOT_ACCEPTED. No release/version/deployment changes.
+
 ## OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP — physical failure before HTTP
 
 Started16:28:22UTC, VPN dad9 at318c48507dd5dc17c75892a87c0ad36a5b0e82e7;25 minutes including cleanup.

@@ -32,6 +32,14 @@ UNIT = 'fc-native-http-qualification.service'
 NODES = {'nl1': '185.10.158.212', 'nl2': '185.10.158.196'}
 
 
+def environment_files(metadata):
+    observed = metadata.get('environment_files_dbus')
+    core.require(isinstance(observed, dict) and observed.get('type') == 'a(sb)'
+                 and isinstance(observed.get('data'), list), 'HTTP_ENVIRONMENT_FILES_UNKNOWN')
+    core.require(observed['data'] == [], 'HTTP_ENVIRONMENT_FILES_BINDINGS_REQUIRED')
+    return []
+
+
 def selected_inputs(package, generation, transition, metadata):
     report = json.loads((Path(package) / 'inventory.private.json').read_bytes())
     consumer = report['consumers']['http']
@@ -40,6 +48,7 @@ def selected_inputs(package, generation, transition, metadata):
     core.require(metadata['identity']['Uid'] == metadata['identity']['Gid'] == [0, 0, 0, 0]
                  and set(metadata['identity']['Groups']) <= {0}, 'HTTP_INSTALLED_IDENTITY')
     core.require(metadata['properties']['Environment_matches_saved'] is True, 'HTTP_ENVIRONMENT_CONTRACT')
+    environment_files(metadata)
     properties = consumer['installed_properties']
     for name in ('User', 'Group', 'SupplementaryGroups', 'PrivateUsers', 'WorkingDirectory'):
         core.require(properties[name] == metadata['properties'][name], 'HTTP_INSTALLED_PROPERTY:' + name)
@@ -285,6 +294,7 @@ def qualify():
     spec = json.loads(Path('/opt/fc-test/http.json').read_bytes())
     generation = json.loads(Path('/opt/fc-test/new.json').read_bytes())
     properties = spec['properties']
+    environment_files(spec['installed_metadata'])
     lines = ['[Service]', 'Restart=no']
     for name, value in properties.items():
         if name in ('EnvironmentFiles', 'SystemCallFilter'):

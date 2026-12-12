@@ -261,10 +261,23 @@ def guest_boundary():
     return Path('/etc/fc-fixture-role').read_text().strip()
 
 
-def network_interfaces(role, links):
+def network_interfaces(role, links, *, http_consumer=False):
     require(role in LINKS, 'NETWORK_ROLE')
-    physical = [entry for entry in links if entry['ifname'] != 'lo']
-    require(len({entry['ifname'] for entry in physical}) == len(physical), 'NETWORK_INTERFACE_DUPLICATE')
+    interfaces = [entry for entry in links if entry.get('ifname') != 'lo']
+    require(all(isinstance(entry.get('ifname'), str) and entry['ifname'] for entry in interfaces), 'NETWORK_INTERFACE_NAME')
+    require(len({entry['ifname'] for entry in interfaces}) == len(interfaces), 'NETWORK_INTERFACE_DUPLICATE')
+    physical = []
+    for entry in interfaces:
+        if entry['ifname'] == 'fcopen31':
+            info = entry.get('linkinfo', {})
+            require(http_consumer and role in ('NL1', 'NL2') and entry.get('link_type') == 'none'
+                    and info.get('info_kind') == 'tun' and info.get('info_data', {}).get('type') == 'tun',
+                    'NETWORK_HTTP_TUN_CONTRACT')
+        else:
+            require(entry.get('link_type') == 'ether', 'NETWORK_ETHERNET_TYPE')
+            require(isinstance(entry.get('address'), str) and re.fullmatch(
+                r'[0-9a-fA-F]{2}(?::[0-9a-fA-F]{2}){5}', entry['address']) is not None, 'NETWORK_ETHERNET_MAC')
+            physical.append(entry)
     addresses = [entry['address'].lower() for entry in physical]
     require(len(set(addresses)) == len(addresses), 'NETWORK_MAC_DUPLICATE')
     require(set(addresses) == {entry[1] for entry in LINKS[role]}, 'NETWORK_MAC_SET')
@@ -273,8 +286,8 @@ def network_interfaces(role, links):
 
 def network_readback():
     role = guest_boundary()
-    links = json.loads(run(['ip', '-j', 'address', 'show']).stdout)
-    mapping = network_interfaces(role, links)
+    links = json.loads(run(['ip', '-details', '-j', 'address', 'show']).stdout)
+    mapping = network_interfaces(role, links, http_consumer=Path('/opt/fc-test/http.json').is_file())
     routes = json.loads(run(['ip', '-j', 'route', 'show']).stdout)
     require(not run(['ip', '-6', 'route', 'show', 'default']).stdout.strip(), 'IPV6_DEFAULT_ROUTE')
     require({entry['dst'].removesuffix('/32') for entry in routes} ==
@@ -298,7 +311,7 @@ def network_readback():
 
 def guest_setup():
     role = guest_boundary()
-    mapping = network_interfaces(role, json.loads(run(['ip', '-j', 'link', 'show']).stdout))
+    mapping = network_interfaces(role, json.loads(run(['ip', '-details', '-j', 'link', 'show']).stdout))
     run(['ip', 'link', 'set', 'lo', 'up'])
     for link, mac, address, peer, transport in LINKS[role]:
         interface = mapping[mac]

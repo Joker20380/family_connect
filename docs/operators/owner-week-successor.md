@@ -447,3 +447,12 @@ this failure and resolve integration ordering/explicit interface ownership in a 
 authorized iteration; never drop the network isolation gate or replay the spent operation.
 Runtime cleanup and flush can pass while UNKNOWN disk/authority retention remains incomplete;
 report those outcomes separately. EnvironmentFiles absence in output is not proof of no files.
+
+HTTP R1 network contract: collect `ip -details -j address show`; require Ethernet type and
+valid MAC before exact LINKS comparison. Only selected HTTP NL1/NL2 may expose fcopen31,
+and only when kernel link_type=none/info_kind=tun/info_data.type=tun agrees. Retain all-link
+name uniqueness and full TUN diagnostics; exclude it only from Ethernet mapping/AF_PACKET.
+Do not move setup after Ethernet qualification or relax source/default/route/PCAP checks.
+EnvironmentFiles must be observed via typed D-Bus a(sb); missing/null is UNKNOWN, not empty.
+Stopped UNKNOWN images may be reversibly archived with full restoration/hash/metadata checks;
+keep original outcomes and a restoration manifest, never advertise authority removal from compression.
