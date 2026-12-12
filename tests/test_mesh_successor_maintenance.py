@@ -1,11 +1,13 @@
 import copy
+import importlib
 import json
 import os
+import shlex
 from pathlib import Path
 import sys
 import time
 import subprocess
-from types import ModuleType, SimpleNamespace
+from types import SimpleNamespace
 
 import pytest
 from cryptography.exceptions import InvalidSignature
@@ -315,24 +317,41 @@ def test_real_runner_routes_physical_cycles_through_signed_bridge_never_unsigned
     write(cycle/'intent.json', dict(created_at=now, expires_at=now+600))
     key, known = write(tmp_path/'key', b'public test'), write(tmp_path/'hosts', b'public test')
     route = dict(key=key['path'], known_hosts=known['path'], target='root@192.0.2.2')
-    settings = dict(ssh=route, secondary=dict(ssh=dict(route, target='root@192.0.2.3')))
+    settings = dict(schema=1, node_config='unused', coordinator_state=str(tmp_path),
+                    nl_source_sha256='e'*64, ssh=route, approved_leaf_crl_schedule=True)
     write(tmp_path/'config/coordinator.json', settings)
-    physical = dict(schema=distributed.SCHEMA, python=receiver.pin(sys.executable), maintenance={} if missing else
+    interpreter = tmp_path/'python'
+    write(interpreter, ('#!/bin/sh\nexec ' + shlex.quote(sys.executable) + ' "$@"\n').encode())
+    interpreter.chmod(0o700)
+    physical = dict(schema=distributed.SCHEMA, python=receiver.pin(interpreter), maintenance={} if missing else
         dict(NL1=dict(route=dict(key=key, known_hosts=known, target=route['target']))))
     binding = dict(script=write(tmp_path/'bridge.py', b'root-pinned bridge bytes'), plan=write(tmp_path/'physical.json', physical))
-    runtime = ModuleType('runtime_controller')
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'deploy/friends/restricted/maintenance'))
+    prior_runtime = sys.modules.get('runtime_controller')
+    runtime = importlib.import_module('runtime_controller')
+    if prior_runtime is None:
+        del sys.modules['runtime_controller']
+    monkeypatch.setitem(sys.modules, 'runtime_controller', runtime)
+    (tmp_path/'config/coordinator.json').write_bytes(runtime.canonical(settings))
     class Native:
         def __init__(self, role, source, forced):
             self.route, self.expected_source_sha256 = forced, source
         def call(self, *args):
             pytest.fail('physical maintenance must never fall back to unsigned legacy RPC')
-    runtime.SshNode = Native
-    def main():
-        value = runtime.SshNode('NL', 'e'*64, forced=route).call('inspect', operation)
+    monkeypatch.setattr(runtime, 'SshNode', Native)
+    monkeypatch.setattr(runtime, 'LocalNode', runtime.LocalNode)
+    monkeypatch.setattr(runtime, 'construct', lambda path: (SimpleNamespace(
+        role='RU', gateway_ids=None, validator=None), 'a'*64))
+    monkeypatch.setattr(runtime.resource, 'setrlimit', lambda *args: None)
+    monkeypatch.setattr(sys, 'argv', sys.argv[:])
+    def initialize(self, root, nodes, validator):
+        self.nodes = nodes
+    def run_controller(self, *args, **kwargs):
+        value = self.nodes['NL'].call('inspect', operation)
         assert value == dict(observed=True)
-        print(json.dumps(dict(result='NOOP')))
-    runtime.main = main
-    monkeypatch.setitem(sys.modules, 'runtime_controller', runtime)
+        return dict(result='NOOP')
+    monkeypatch.setattr(runtime.ProductionController, '__init__', initialize)
+    monkeypatch.setattr(runtime.ProductionController, 'run', run_controller)
     calls = []
     def run(arguments, **options):
         calls.append(arguments)
@@ -344,10 +363,16 @@ def test_real_runner_routes_physical_cycles_through_signed_bridge_never_unsigned
         return subprocess.CompletedProcess(arguments, 0, stdout=b'{"observed":true}', stderr=b'')
     monkeypatch.setattr(runner.subprocess, 'run', run)
     config = dict(root=str(tmp_path), successor_receiver=binding, cycle_seconds=600)
-    if missing:
-        with pytest.raises(ValueError, match='PHYSICAL_MAINTENANCE_REQUIRED'):
-            runner.coordinate_cycle(config, {}, operation)
-        assert calls == []
-    else:
-        result = runner.coordinate_cycle(config, {}, operation)
-        assert result['result'] == 'NOOP' and len(calls) == 1
+    previous_umask = os.umask(0o077)
+    try:
+        if missing:
+            with pytest.raises(SystemExit) as caught:
+                runner.coordinate_cycle(config, {}, operation)
+            assert caught.value.code == 1
+            assert 'PHYSICAL_MAINTENANCE_REQUIRED' in str(caught.value.__context__)
+            assert calls == []
+        else:
+            result = runner.coordinate_cycle(config, {}, operation)
+            assert result['result'] == 'NOOP' and len(calls) == 1
+    finally:
+        os.umask(previous_umask)

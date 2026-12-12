@@ -110,3 +110,14 @@ review fresh real-plan issuance/application. No release version, CI, deployment,
 OWNER/timer mutation, renewal/replay, traffic probe or migration occurred here.
 Rollback for this source-only task is removal of its new private artifacts; the
 active predecessor was never switched or retired. Do not start the next gate.
+
+## OWNER-WEEK-SUCCESSOR-2B.0 — CI fixture correction
+
+Both physical signed-bridge parameters reproduced AttributeError on the checkpoint.
+The fixture now uses the real runtime controller with narrowly replaced node/controller
+effects, canonical configuration and a bounded executable interpreter wrapper. It
+restores module registration, argv, classes and umask; unsigned fallback still fails,
+with exactly one bridge dispatch for an admitted route and zero for a missing route.
+Production runner and diagnostics are unchanged. Network-disabled root-owned source
+copies: maintenance + coordinator **99 PASS / 0 FAIL / 0 SKIP in each order**;
+standard coordinator **41 PASS / 0 FAIL / 0 SKIP**. CI itself was not rerun/waited for.
