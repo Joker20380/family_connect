@@ -1,5 +1,28 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## OWNER-WEEK-SUCCESSOR-2B.1-HTTP-DRAIN-REBIND
+
+Started19:58:45UTC,25-minute budget including cleanup. Clean dad9 fast-forward0c78cc13→ce684067;
+preserve the separate ANDROID-YOUTUBE-20261212 plan verbatim, no Android/Even work.
+Read-only current health: initial strict writer refusal retained, one quiet retry PASS;
+scheduled-1797102979-1751d9c79d4faeff COMMITTED/CLEANED RU/NL1/NL2, owners absent,
+installed leaf/CRL23:16:49UTC, CRL/floor27567/revision1, both directory proofs PASS.
+OWNER forwarding active until14December12:02:47UTC. Observed renewal next timer due
+20:01:18UTC at20:01:08UTC; directory next monotonic value UINT64_MAX is UNKNOWN, not a date.
+No successful timer/NOOP is treated as issuance.14 read-only connections,0 mutations;
+one timer-property parsing failure is retained, corrected with a metadata-only read.
+Actual HTTP mixed/SIGTERM/no SIGKILL/infinite stop contract matches checked-in graceful drop-in.
+Pinned lifecycle and capture_gate bytes equal Git; friends_http.py differs from deploy entry:
+installed direct SSH dispatch and fixed paths are preserved, external subprocess timeout15s.
+Separate old/new approved-renderer HTTP bindings use one access.db/unit/identity, explicit fresh
+proofs and exclusive per-attempt receiver intents. Real register is untouched; bounded8s barrier
+is only between its successful completion and receiver response. No forced HTTP kill acceptance.
+278 targeted regressions PASS. Pinned loopback confirms admission busy while listening, bounded
+DRAIN_TIMEOUT, external-failure UNKNOWN retention, subsequent200 and graceful exit without clearing
+historical markers. Original pending inventory remains immutable; strict drain refuses UNSETTLED_OPERATION.
+Physical result pending. Preserve all42 pins/prior stages; retained UNKNOWN disks/authority are not
+reported as removed. No production changes, login install, scheduled renewal or authority transfer.
+
 ## OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP-R2 — paid bootstrap and causal observations
 
 Source checkpoint from18402adba32fb8130398aaf42710bfd1e9e3712b, started19:10:54UTC;

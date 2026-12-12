@@ -1,5 +1,19 @@
 # Текущее состояние / Current state
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-HTTP-DRAIN-REBIND: source checkpoint, physical acceptance pending.**
+Started19:58:45UTC,25-minute budget. Clean VPN dad9 fast-forwarded0c78cc13→ce684067;
+ANDROID-YOUTUBE-20261212 preserved, not executed; Even untouched.
+Read-only strict check first refused RENEWAL_WRITER_ACTIVE; one bounded retry confirms
+scheduled-1797102979-1751d9c79d4faeff COMMITTED/CLEANED all3/no owners, CRL/floor27567,
+installed NL leaf/CRL expiry23:16:49UTC and directory PASS. OWNER forwarding remains active.
+Actual HTTP stop contract mixed/SIGTERM/SendSIGKILL=no/infinity confirmed read-only.
+Pinned HTTP archive remains58c5fde9: lifecycle/gate bytes equal Git, HTTP entry differs
+(installed direct SSH dispatch, still timeout15); no HEAD substitution. Two independently
+rendered HTTP bindings share one unit/database/identity; barrier follows actual register,
+before ACK, bounded8s. Historical UNKNOWN and failed external pending remain unsettled.
+278 targeted tests PASS; selected pinned lifecycle checks recorded separately. One new3-VM
+run pending with unchanged gates; no production changes or complete2B.1 acceptance.
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP-R2: HTTP PASS; overall2B.1 NOT_ACCEPTED.**
 Started19:10:54UTC at18402adba32fb8130398aaf42710bfd1e9e3712b, VPN dad9;25 minutes with cleanup.
 Pinned strict verifier19:14:18–19:14:28UTC: actual current scheduled-1797093074-1b9a2321fd9b396d,

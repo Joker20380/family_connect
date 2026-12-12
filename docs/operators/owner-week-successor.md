@@ -477,3 +477,18 @@ matching API/peers/AWG/TCP/paid applied state, negatives, predecessor and flush/
 scope is enabled-policy noncohort registration only; no drain/switch/login/production/issuance acceptance.
 The strict production read on12December19:14UTC separately establishes current installed NL leaf/CRL
 expiry20:31:51UTC, not a transaction's historical previous leaf. It is an observation, not future renewal proof.
+
+### HTTP drain/rebind sandbox
+
+`--consumer http-lifecycle` uses two approved-renderer generations with one database and unit.
+Verify actual mixed/SIGTERM/SendSIGKILL=no/infinite stop settings before running. The installed
+HTTP subprocess deadline is15s; receiver-only post-register/pre-response barrier is bounded8s.
+Observe admitted child and main process alive after listener close, then release before deadline.
+Only successful old response, clean unit exit and empty cgroup permit changing test mounts.
+Fresh PID/InvocationID/namespace and actual wrapper/socket/forwarding proofs are mandatory.
+Graceful HTTP stop is not Gate.drain acceptance. A historical UNKNOWN marker may coexist with
+successful HTTP; its exact inventory must survive, and strict Gate.drain must still refuse
+UNSETTLED_OPERATION. Capture-busy is tested with an open listener, connection refusal after close.
+Keep bad-binding negatives after positive switching. Never overwrite per-device attempt evidence,
+replay partial switching or retry uncertain register. Retain guest evidence disks/authority when
+unresolved markers remain; report runtime cleanup separately. This does not switch production.

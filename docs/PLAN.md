@@ -21,6 +21,16 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-HTTP-DRAIN-REBIND: selected; source checkpoint.**
+Dependencies: accepted R4/LOAD/ROOT R2/HTTP R2,42 unchanged pins. New strict production
+proof confirms actual CRL27567/leaf expiry23:16:49UTC; no mutation or manual issuance.
+Require old HTTP200 with admitted child completing across graceful systemd stop, empty
+cgroup before rebind, new PID/InvocationID/namespace/socket/wrapper/chain and same-identity
+HTTP200 on both gateways in both generations, no duplicate peer/AWG/TCP/paid state.
+Gate.drain is separate: historical pending must retain UNSETTLED_OPERATION. Keep causal
+readbacks, original UNKNOWN and separate runtime cleanup versus retained evidence authority.
+One physical run only; no next task, production apply, login install or authority transfer.
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP-R2: completed HTTP PASS; stop.**
 Dependencies: accepted R4/load/ROOT and R1 identity/namespace/TUN, original HTTP fixtures/pins/policy.
 Strict production read-only verifier PASS: current NL leaf/CRL20:31:51UTC;10 connections/0 mutations.

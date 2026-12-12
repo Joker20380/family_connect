@@ -38,6 +38,7 @@ FILES = ('scripts/owner_week_service_sandbox.py', 'scripts/owner_week_successor.
          'scripts/owner_week_load_sandbox.py',
          'scripts/owner_week_root_sandbox.py',
          'scripts/owner_week_http_sandbox.py',
+         'scripts/owner_week_http_lifecycle_sandbox.py',
          'scripts/mesh_kernel_resources.py', 'scripts/test_mesh_host_rpc_kernel.py')
 GATEWAYS = {'nl1': '185.10.158.212', 'nl2': '185.10.158.196'}
 TRANSPORT_STAGES = ('STAGE_NEW_ROUTE', 'VERIFY_NEW_ROUTE')
@@ -764,6 +765,9 @@ def guest_agent():
                     else:
                         path = Path(native_root.RECEIVER + '/requests.jsonl')
                         result = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+                elif action.startswith('life-'):
+                    from scripts import owner_week_http_lifecycle_sandbox as lifecycle
+                    result = lifecycle.guest_action(action, request)
                 elif action in ('http-setup', 'http-readback', 'http-qualify', 'http-next', 'http-close'):
                     from scripts import owner_week_http_sandbox as native_http
                     result = {'http-setup': native_http.gateway_setup, 'http-readback': native_http.gateway_readback,
@@ -1143,7 +1147,13 @@ def inside(root):
                     result['native_consumers'][consumer] = 'FAIL'
                     result['root'][consumer]['first_failure'] = str(error)
                 save(root / ('native-' + consumer + '.json'), result['root'][consumer])
-        if (root / 'http.json').exists():
+        if (root / 'http-old.json').exists():
+            from scripts import owner_week_http_lifecycle_sandbox as lifecycle
+            result['selected_native_consumer'] = 'http-lifecycle'
+            result['active_stage'] = 'HTTP_LIFECYCLE'
+            result['http_lifecycle'] = lifecycle.rehearse(controller, guests, root)
+            result['native_consumers']['http-lifecycle'] = result['http_lifecycle']['status']
+        elif (root / 'http.json').exists():
             from scripts import owner_week_http_sandbox as native_http
             result['selected_native_consumer'] = 'http'
             result['active_stage'] = 'NATIVE_HTTP'
@@ -1225,7 +1235,7 @@ def acceptance(result):
 
 
 def preserve_unknown_images(result):
-    return result is None or bool(result.get('potential_guest_effects') and
+    return bool(result and result.get('selected_native_consumer') == 'http-lifecycle') or result is None or bool(result.get('potential_guest_effects') and
         acceptance(result)['transport_run_acceptance'] != 'PASS')
 
 
@@ -1301,12 +1311,14 @@ def launch(root, trust_path, tools, inventory_path, consumer=None, native_inputs
             identity = json.loads(Path(identity_path).read_bytes())
             save(root / 'load.json', native_load.selected_inputs(native_inputs, value,
                 transition['units'][adapter.UNITS['load']], identity))
-        if consumer == 'http' and generation == 'new':
+        if consumer in ('http', 'http-lifecycle') and (generation == 'new' or consumer == 'http-lifecycle'):
             from scripts import owner_week_http_sandbox as native_http
             require(native_inputs is not None and identity_path is not None and root_dependencies is not None, 'HTTP_INPUTS_REQUIRED')
             metadata = json.loads(Path(identity_path).read_bytes())
-            save(root / 'http.json', native_http.selected_inputs(native_inputs, value,
+            save(root / ('http-old.json' if generation == 'old' else 'http.json'), native_http.selected_inputs(native_inputs, value,
                 transition['units'][adapter.UNITS['http']], metadata))
+            if generation == 'old':
+                continue
             dependencies = json.loads((Path(root_dependencies).parent / 'dependencies.private.json').read_bytes())
             for relative, expected in dependencies.items():
                 source = Path(root_dependencies) / relative
@@ -1391,7 +1403,7 @@ def main():
     parser.add_argument('--trust')
     parser.add_argument('--tools')
     parser.add_argument('--inventory')
-    parser.add_argument('--consumer', choices=('load', 'root', 'http'))
+    parser.add_argument('--consumer', choices=('load', 'root', 'http', 'http-lifecycle'))
     parser.add_argument('--native-inputs')
     parser.add_argument('--load-identity')
     parser.add_argument('--root-dependencies')

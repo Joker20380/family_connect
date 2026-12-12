@@ -185,6 +185,9 @@ def prepare_tree(tree, root):
                 catalog=json.loads(next((tree / str(ROOT / 'gateway-routing').lstrip('/')).glob('*.selection.json')).read_bytes()))
     put(test / 'http.json', core.canonical(spec))
     save(root / 'http-fixture-bindings.json', spec)
+    if (root / 'http-old.json').exists():
+        from scripts import owner_week_http_lifecycle_sandbox as lifecycle
+        lifecycle.prepare_old(tree, root, spec)
     return ('restrict,command="/usr/bin/python3.14 /opt/fc-source/scripts/owner_week_http_sandbox.py --receiver",'
             'expiry-time="' + time.strftime('%Y%m%d%H%M%SZ', time.gmtime(spec['expires_at'])) + '" ' +
             (test / 'http-client.pub').read_text().strip())
@@ -286,7 +289,11 @@ def receiver():
     core.require(set(request) == {'device', 'public_key', 'tcp_id', 'paid'}, 'HTTP_PAID_REQUIRED')
     started = time.time()
     from scripts.owner_week_service_sandbox import save
-    save('/opt/fc-test/http-register-' + request['device'] + '.intent.json',
+    lifecycle = Path('/opt/fc-test/http-lifecycle.json').exists()
+    attempt = len(list(Path('/opt/fc-test').glob('http-register-' + request['device'] + '*.intent.json'))) + 1
+    core.require(not lifecycle or attempt <= 2, 'HTTP_REGISTER_REPLAY_FORBIDDEN')
+    suffix = '-' + str(attempt) if lifecycle else ''
+    save('/opt/fc-test/http-register-' + request['device'] + suffix + '.intent.json',
          dict(operation=spec['operation'], at=started, outcome='UNKNOWN', replay='FORBIDDEN', request=request))
     answer = subprocess.run(['/usr/bin/python3.14', str(AWG / 'awg-gateway.py'), 'register'], input=raw,
                             capture_output=True, timeout=30)
@@ -296,22 +303,25 @@ def receiver():
                   stderr=answer.stderr.decode(errors='replace'), connection=os.environ['SSH_CONNECTION'])
     with open('/opt/fc-test/http-requests.jsonl', 'a') as output:
         output.write(json.dumps(record) + '\n'); output.flush()
+    if lifecycle:
+        from scripts import owner_week_http_lifecycle_sandbox as lifecycle_driver
+        lifecycle_driver.receiver_barrier(node, attempt, record)
     sys.stdout.buffer.write(answer.stdout)
     sys.stderr.buffer.write(answer.stderr)
     raise SystemExit(answer.returncode)
 
 
-def client():
+def client(spec_path='/opt/fc-test/http.json', identity_name='actual-identity.json'):
     from scripts.owner_week_service_sandbox import save
     identity = client_identity('http')
-    spec = json.loads(Path('/opt/fc-test/http.json').read_bytes())
+    spec = json.loads(Path(spec_path).read_bytes())
     core.require(core.digest(ARCHIVE.read_bytes()) == HTTP_SHA, 'HTTP_EXECUTED_ARCHIVE')
     identity.update(mount_namespace=os.readlink('/proc/self/ns/mnt'), wrapper_sha256=core.digest(Path('/usr/bin/ssh').read_bytes()),
         interpreter_sha256=core.digest(Path('/proc/self/exe').read_bytes()), archive_sha256=HTTP_SHA,
         sockets={node: dict(inode=Path('/run/fc-mesh-owner-control-20261202/' + node + '.sock').stat().st_ino,
                            device=Path('/run/fc-mesh-owner-control-20261202/' + node + '.sock').stat().st_dev) for node in NODES})
     core.require(identity['wrapper_sha256'] == spec['wrapper_sha256'], 'HTTP_WRAPPER')
-    save(ROOT / 'actual-identity.json', identity)
+    save(ROOT / identity_name, identity)
     python = str(ROOT / 'venv/bin/python')
     os.execv(python, [python, '-I', str(ARCHIVE), '--port', '18086', '--capture-gate', str(ARCHIVE.parent / 'gate')])
 
