@@ -1,6 +1,6 @@
 # OWNER week-to-week successor — 12 December 2026
 
-## OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP — bounded preparation
+## OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP — physical failure before HTTP
 
 Started16:28:22UTC, VPN dad9 at318c48507dd5dc17c75892a87c0ad36a5b0e82e7;25 minutes including cleanup.
 HTTP archive58c5fde9b91a8997a2ebe2c881c43d8032eb82899d1d3c510390dd61efdab627;
@@ -16,7 +16,30 @@ saved Environment; EnvironmentFiles property absent, no secret environment files
 Local171 focused tests PASS; immutable dependencies and material/binding preflight PASS.
 Evidence `/mnt/data/family-connect-work/week-successor-2b1-native-http-20261212/` stays private.
 No installed/deployed version changes; rollback is isolated bindings restoration and VM cleanup.
-HTTP physical acceptance pending; overall2B.1 NOT_ACCEPTED. Existing42 pins/R4/load/ROOT evidence preserved.
+Executed551810f113372384eddb1bcd3da5f09653e38791, verified against executed capsule.
+Exactly one physical three-VM operation`preview-sandbox-9f3f46fe60ea4f90`; driver86.251s,
+launcher16:44:51–16:46:24UTC. No post-start source edits, parameter changes or replay.
+Real AWG and Xray started on both NL; independent prestate has empty peers, users and records.
+First failure16:45:36.632UTC: ETHERNET_QUALIFICATION / ethernet-arm / KeyError`address`.
+network_interfaces indexes address for every non-lo link; HTTP setup creates real fcopen31 TUN
+before that existing gate. This new integration ordering is not covered by the earlier
+accepted no-TUN transport evidence. The gate was not relaxed. HTTP unit was NOT_STARTED;
+its unit_failure artifact records that fact rather than fabricating a client refusal.
+NL1/NL2 HTTP, native register, post-registration state, namespace and negatives all NOT_RUN;
+native records0/0. This-run predecessor NOT_RUN (no old/new stages started); accepted prior
+predecessor/R4/load/ROOT evidence and historical UNKNOWN remain unchanged by checksum audit.
+Flush3/3 ACK, diagnostics3/3, process/container/socket cleanup PASS. All guests needed normal
+bounded forced shutdown after ACK; no active test VM/agent/container/socket remains.
+Existing UNKNOWN policy retained three private0600 images; disks_removed=false and
+authority_removed=false. Full cleanup is not PASS; images/evidence must not be discarded.
+Read-only production connections/mutations1/0 (RU metadata); isolated sandbox0/0.
+Pinned source inventory42 unchanged; retained17 executable sources and helper bytes verified.
+Focused171 tests PASS; offline pinned HTTP activation (no native dispatch) and real Xray
+configuration passed, but are not registration acceptance. Historical full306 suite not rerun.
+Remaining blocker: qualify native-interface integration without weakening resource/network
+contracts in a separately authorized iteration. EnvironmentFiles was not observed.
+HTTP NOT_RUN; selected task FAIL / NOT_ACCEPTED; overall2B.1 NOT_ACCEPTED. No deployment,
+version, switching, HTTP drain, login restart, production apply or scheduled work occurred.
 
 ## OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-ROOT-R2 — identity diagnostics
 

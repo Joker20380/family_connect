@@ -1,13 +1,24 @@
 # Текущее состояние / Current state
 
-12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP: preparation checkpoint, NOT_ACCEPTED.**
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP: physical gate FAIL / NOT_ACCEPTED.**
 Started16:28:22UTC at318c4850 in VPN dad9; bounded25-minute iteration, one physical run authorized.
 Pinned HTTP58c5fde9 / installed native receiver69f32dbf / paid archivef7571bd4;
 ordinary gateway-specific challenge/proof supports both NL. New disposable noncohort fixtures
 retain enabled installed paid policy, real AWG/Xray and original receiver dispatch.
 One RU metadata-only SSH connection: actual four IDs0, supplementary[], saved Environment matches;
 EnvironmentFiles was not returned (not inferred empty). Sandbox production0/0; total read-only1/0.
-Focused171 tests PASS; preboot bindings/material constructors PASS; no physical acceptance yet.
+Executed551810f113372384eddb1bcd3da5f09653e38791, operation`preview-sandbox-9f3f46fe60ea4f90`.
+One three-VM run, driver86.251s; launcher16:44:51–16:46:24UTC. Both real AWG/Xray fixtures
+started with empty peers/users/native records. ETHERNET_QUALIFICATION failed on
+ethernet-arm KeyError`address`: network_interfaces treats every non-lo link as Ethernet,
+but HTTP setup already created fcopen31 TUN. HTTP unit never started; both NL HTTP/receiver/
+post-registration state/namespace/negatives and this-run predecessor NOT_RUN. No replay.
+Focused171 tests, pinned preboot bindings, real HTTP activation without native dispatch and
+native Xray configuration PASS are preparation evidence only, not HTTP acceptance.
+Flush3/3 ACK; active VMs/container/sockets removed. Normal UNKNOWN preservation keeps three
+private0600 disks: runtime cleanup PASS, authority_removed=false; do not call full cleanup PASS.
+First blocker is native-interface integration ordering/contract, not an HTTP rejection.
+EnvironmentFiles metadata remains unobserved. No source changes after physical start.
 R4/load/ROOT R2,42 pins, historical UNKNOWN and excluded production operations remain unchanged.
 
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-ROOT-R2: ROOT PASS; overall NOT_ACCEPTED.**

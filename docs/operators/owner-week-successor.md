@@ -440,3 +440,10 @@ may consume it before remote refusal. Never retry UNKNOWN. Keep raw identity and
 properties/journal even without client JSON. Restore bindings, verify predecessor, flush all
 started guests and clean up before any acceptance claim. This does not authorize switching,
 HTTP drain, login restart, production apply, scheduled renewal or scheduled issuance.
+
+Current qualification checkpoint551810f1 did not reach HTTP: real AWG creates fcopen31
+before the existing Ethernet interface gate, which fails with KeyError`address`. Preserve
+this failure and resolve integration ordering/explicit interface ownership in a separately
+authorized iteration; never drop the network isolation gate or replay the spent operation.
+Runtime cleanup and flush can pass while UNKNOWN disk/authority retention remains incomplete;
+report those outcomes separately. EnvironmentFiles absence in output is not proof of no files.
