@@ -1,5 +1,78 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## OWNER-WEEK-SUCCESSOR-2B.1-NATIVE — input preparation checkpoint
+
+Started12December14:00UTC on VPN dad9, branch
+`feature/device-technical-metadata-20261115`, exact073dceced3f92fca1802f012750411c5e637b2ba.
+Budget25minutes; no production connections/mutations, service deployment, version/catalog
+change, OWNER/agent or neighbouring worktree modification. This is an incomplete source
+checkpoint, not native acceptance. No new rehearsal: the all-four fixture completeness
+gate was not satisfied. The authorized single-run allowance was not consumed, and this
+checkpoint does not automatically authorize a later run.
+
+### Pre-VM consumer matrix
+
+All destinations below are intended isolated NL1/NL2 addresses only; none was contacted.
+Hashes are exact installed client bytes, not substitutes built from current HEAD.
+Full argv, Environment, original/rendered wrappers, route configurations, dependencies,
+mount overrides and complete retained unit settings are in the private preparation.
+
+| Consumer / client | Source SHA256 | Saved identity / namespace | Read-only request and intended receiver | Expected result / execution |
+| --- | --- | --- | --- | --- |
+| renewal: serialized launcher + `production_transport.SshNode.call` | serializer `9a0df90fbfe461f3e826d31bb9124b4c3dc50d2ecac273c927ff14c9bc238353`; transport `596120f562ea50ea13a29f143393db3688eeab845bf2fa19f47499fc0012c7ef` | UID0, User=root, default Group, supplementary empty; root carrier; ProtectSystem=strict/PrivateTmp/NoNewPrivileges | `CREDENTIAL_RENEWAL_RPC` / `inspect`, `restricted-sync-command` on both NL; exact receiver fixture binding pending | bound RPC schema/role/operation/source/result/payload; NOT_RUN |
+| directory: `scheduled_evaluate.read_gateway` | `53f5e256667b8724d344b216b4e51e1986c7ce8eadb875ab77f06d55fd866c0e` | UID0, User=root, default Group, supplementary empty; root carrier; same restrictions | `READ_ONLY_SECURITY_SNAPSHOT`, `restricted-sync-command` on both NL; fixture binding pending | schema1/profile/directory, no private_key, meaningful test authority/data; NOT_RUN |
+| load: `monitor.remote` | `f9ec91fbcc680faf3b3b0e176b4cae38b6c6b09cbd3707dc5155ae4257253299` | UID994, User/Group=fc-load, supplementary empty; numeric GID unobserved; load carrier + load-view/public mounts; strict/PrivateTmp/NoNewPrivileges | `load`, retained forced `/usr/bin/cat /opt/apps/family_connect/server-load/snapshot/snapshot.json` on both NL | fresh country=nl/gateway_id sample, structure and remote source must be verified; NOT_RUN |
+| HTTP: exact `friends-http.pyz` | `58c5fde9b91a8997a2ebe2c881c43d8032eb82899d1d3c510390dd61efdab627` | UID0, default User/Group, supplementary empty; HTTP carrier; ProtectSystem=full/PrivateTmp/NoNewPrivileges | pinned remote path invokes `awg-gateway.py register`; both NL routes accepted by carrier, complete receiver bindings pending | successful registration returns public_key/address/transport but is state-changing; genuine native read-only path unresolved; NOT_RUN |
+
+Renewal/directory/load saved Environment is empty; HTTP retains
+`FC_FRIENDS_RESTRICTED_DIR`, `PYTHONDONTWRITEBYTECODE=1`, and delivery lifetime14400.
+EnvironmentFiles and numeric process GIDs were not established by the retained unit
+snapshot; do not silently infer them from UID or the sandbox's transport socket group982.
+All mount transitions reuse `prepare_consumer_transition` and its approved renderer.
+The saved HTTP qualification uses EOF and expects remote failure/exit1: useful negative
+evidence, not a successful native application request. Its actual pinned HTTP registration
+handler sends a device record; the retained gateway registration implementation accepts
+paid state and enters a database write transaction. No invented read-only flag, monkeypatch,
+local health response or arbitrary SSH probe is substituted for native qualification.
+
+### Sources, fixture gaps and result
+
+Recovered14 installed renewal modules from Git object history, independently matching all
+accepted route pins and aggregatee9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc.
+Current HEAD and inspected historical physical-retirement runtime contain24 modules with
+aggregate2ac4d636…, so were not accepted as installed replacements. Recovered exact load
+monitor from64182449 and HTTP archive from the saved installed-source package. The saved
+`RU-finite-runtime.private.json` additionally binds the actual serialized launcher; its
+raw file SHA256 iscb6d6e99dcdd817a1f10ddcab5a66328d03197962c97a269abd878a6523bb2ff.
+17 executable/source files,11 original carriers and11 separately rendered successor
+carriers are retained; all helper bytes are unchanged. No production key or database was
+copied.13 external bindings remain explicit unfilled replacements: test keys, trust files,
+controller/node/load configurations, original SSH aliases and interpreter dependencies.
+Receiver executable/dependency fixtures, test authority/data, numeric identity/environment
+verification, qualification units and genuine native request drivers are still unfinished.
+
+`scripts/owner_week_native_inputs.py` is an offline preparation tool only, with an effect
+audit hook, externally checked trust/installed-contract digests, exact source checks,
+ExecStart drift rejection and conflicting supplemental-pin refusal. Its output explicitly
+sets native_ready=false and vm_launch_allowed=false; source completeness never grants
+service acceptance. Original source carriers remain separate from fixture obligations.
+Private package on LinuxData: `week-successor-2b1-native-20261212`; reproducible `reproduce.sh`
+supports preparation/tests and refuses rehearsal. No source capsule or private evidence
+is added to Git. Initial available space13,351,030,784bytes (12.43GiB), mounted ext4;
+the existing >12GiB gate is unchanged and no disk archive/retention operation was performed.
+
+Original268 OWNER tests PASS/no skips; final280 including12 input-preparation regressions
+PASS/no skips. Control/identity lockfiles match.42 original pins and R4 executed source
+capsule/results independently rechecked; no R2/R3 UNKNOWN replay or evidence modification.
+Native positives, native negative acceptance, new predecessor availability and guest flush
+are NOT_RUN, not PASS. No guests/containers/test agents were launched; cleanup checks only
+confirm no task-owned process/socket remainder. R4 transport PASS remains unchanged, not
+a new native acceptance. Overall2B.1 NOT_ACCEPTED; production readiness not asserted.
+Rollback: ordinary source revert of the input preparer/tests/docs only; no installed-service
+rollback needed. Remaining gate is complete test-only four-consumer/receiver fixtures and
+genuine native requests, then separately selected fresh one-shot qualification with native
+checks before negative_routes. No SWITCH_CONSUMERS/login/issuance/production apply/2B.2.
+
 ## OWNER-WEEK-SUCCESSOR-2B.1-R4 — bounded transport qualification
 
 Starting36bba7262204960919f325c9d567d73ae8c43b80 at13:35:30UTC, VPN dad9 only.

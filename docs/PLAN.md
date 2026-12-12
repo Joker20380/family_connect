@@ -21,6 +21,19 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE: preparation only; gate remains open.**
+Dependency: accepted R4 dual-generation transport, retained42 inputs and installed
+runtime contracts.17 exact client sources recovered, original/rendered carriers and
+approved consumer transitions retained privately. Missing service/receiver test fixture
+bindings prevented VM admission; no authorized rehearsal was consumed. Four native
+checks, binding negatives and new predecessor/flush checks NOT_RUN.2B.1 NOT_ACCEPTED.
+Remaining selected scope: complete test-only authority/data/config/dependency bindings,
+resolve exact identities/environment/receiver contracts and genuine HTTP read-only path;
+only then one separately authorized fresh rehearsal with native checks before negative_routes,
+independent gateway evidence, predecessor preservation and complete flush/cleanup.
+This checkpoint does not automatically authorize another session/run or2B.2, consumer
+switching, login installation, scheduled issuance or production apply. Stop after push.
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-R4: transport completion gate PASS; stop.**
 The sole fresh operation passed both generations on NL1/NL2, parallel forwarding,
 independent records, negative routes and predecessor preservation. Early pcap prefix

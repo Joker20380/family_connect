@@ -7,6 +7,26 @@ The legacy week and incident packages remain unchanged.
 
 ## Trust and inputs
 
+Native preparation has a separate offline-only entry point:
+`scripts/owner_week_native_inputs.py --trust "$PRIVATE_TRUST" --trust-sha256 "$TRUST_SHA256"
+--tools "$PINNED_WEEK_TOOLS" --inventory "$RETAINED_INVENTORY" --sources "$SOURCE_MAP"
+--installed-contract "$SAVED_INSTALLED_CONTRACT" --installed-contract-sha256 "$CONTRACT_SHA256"
+--output "$NEW_PRIVATE_OUTPUT"` (one shell command).
+The source map maps installed `.py`/`.pyz` paths to recovered local files; bytes must
+match accepted carrier dependency hashes. The separately hash-bound installed contract
+may supply only actual ExecStart entrypoints, never replace a conflicting accepted pin.
+Recover installed sources from saved packages/history, not merely current HEAD.
+The output preserves original and rendered carrier bytes,17 client source files for
+the retained12December inputs, exact mount transitions and full saved service settings.
+Non-code bindings are explicit unfilled test-fixture obligations; production keys/data
+are neither read nor copied. An audit hook prohibits subprocess/socket effects.
+Exit0 means input preparation only: `native_ready=false`, `vm_launch_allowed=false`.
+Four override files, source completeness or the legacy HTTP EOF rejection do not grant
+VM admission/native qualification. Numeric identities, environment files, actual receiver
+bindings, test authority/data and genuine consumer requests still need completion.
+Do not install these original route configurations, which still name production bindings.
+See the [native checkpoint](../releases/2026-12-12-owner-week-successor.md#owner-week-successor-2b1-native--input-preparation-checkpoint).
+
 The caller supplies a separately approved `fc-owner-week-trust-v1` contract and
 its SHA256. A self-consistent plan is not a trust anchor. The contract binds:
 

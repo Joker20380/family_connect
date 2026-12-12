@@ -1,5 +1,19 @@
 # Текущее состояние / Current state
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE: input checkpoint; NOT_ACCEPTED.**
+Started073dcece in VPN dad9. Offline preparation retains all11 original and11 rendered
+carrier files, four approved mount overrides/full saved service contracts, and17 exact
+client source files:14 installed renewal modules (e9fd3175, not current HEAD), serializer,
+load monitor and HTTP archive.42 predecessor pins and accepted R4 capsule/results preserved.
+Completeness NOT_PASS:13 explicit dependency/test-binding replacements remain unfilled;
+numeric GID/environment-file observations, receiver fixture bindings and native HTTP
+read-only semantics remain unqualified. Legacy HTTP EOF refusal is not native success.
+No new VM/container/agent/rehearsal or production connection/mutation (0/0). All four
+native consumers NOT_RUN; no new flush or live predecessor availability claim. R4
+transport acceptance remains historical PASS. No switch/login/apply/2B.2; stop.
+280 retained-input OWNER tests PASS/no skips (268 original+12 new); lockfiles match.
+See [native input checkpoint and remaining gates](releases/2026-12-12-owner-week-successor.md#owner-week-successor-2b1-native--input-preparation-checkpoint).
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-R4: dual-generation TRANSPORT PASS.**
 One93.345s isolated run on6d609bc6: both QEMU links, all four Ethernet directions,
 four pcap windows and strict stopped-file evidence PASS. Predecessor and successor

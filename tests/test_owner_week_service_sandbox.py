@@ -9,8 +9,116 @@ from types import SimpleNamespace
 import pytest
 
 from scripts import owner_week_adapter as adapter
+from scripts import owner_week_native_inputs as native_inputs
 from scripts import owner_week_service_sandbox as sandbox
 from scripts import owner_week_successor as core
+
+
+def test_native_dependency_conflict_fails_closed():
+    entry = dict(path='/test/runtime.py', sha256='a' * 64, uid=0, gid=0, mode=0o600)
+    assert native_inputs.dependencies([entry, entry]) == {entry['path']: entry}
+    with pytest.raises(core.Rejected, match='NATIVE_DEPENDENCY_CONFLICT'):
+        native_inputs.dependencies([entry, dict(entry, sha256='b' * 64)])
+
+
+@pytest.mark.parametrize('path', ['relative.py', '/test/../runtime.py'])
+def test_native_dependency_paths_fail_closed(path):
+    with pytest.raises(core.Rejected, match='NATIVE_DEPENDENCY_PATH'):
+        native_inputs.dependencies(dict(path=path, sha256='a' * 64, uid=0, gid=0, mode=0o600))
+
+
+@pytest.mark.parametrize('defect', ['hash', 'symlink'])
+def test_native_sources_require_exact_original_bytes(tmp_path, defect):
+    source = tmp_path / 'runtime.py'
+    source.write_bytes(b'original pinned helper\n')
+    source.chmod(0o600)
+    expected = core.digest(source.read_bytes())
+    assert native_inputs.source_bytes(source, expected) == source.read_bytes()
+    if defect == 'hash':
+        source.write_bytes(b'replacement runtime\n')
+    else:
+        link = tmp_path / 'link.py'
+        link.symlink_to(source)
+        source = link
+    with pytest.raises(core.Rejected, match='NATIVE_SOURCE_'):
+        native_inputs.source_bytes(source, expected)
+
+
+@pytest.mark.parametrize('raw', ['', '/usr/bin/python3 -I client.py',
+    '{ path=/usr/bin/python3 ; argv[]=/usr/bin/python3 ; argv[]=extra ; ignore_errors=no }'])
+def test_native_execstart_never_invents_argv(raw):
+    with pytest.raises(core.Rejected, match='NATIVE_EXECSTART_FORM'):
+        native_inputs.executable_argv(dict(ExecStart=raw))
+
+
+def test_four_overrides_do_not_mean_native_readiness(retained, tmp_path):
+    previous, old, candidate, overrides = retained
+    trust = json.loads(Path(os.environ['FC_WEEK_SUCCESSOR_TRUST']).read_bytes())
+    plan = json.loads(core.read_bound(Path(trust['root']) / 'plan.json', trust['files']['plan.json']))
+    inventory = json.loads(Path(os.environ['FC_WEEK_SUCCESSOR_INVENTORY']).read_bytes())
+    before = core.canonical(dict(previous=previous, candidate=candidate, plan=plan, inventory=inventory))
+    report = native_inputs.prepare(previous, candidate, inventory, plan,
+        os.environ['FC_WEEK_SUCCESSOR_TOOLS'], trust['root'], {})
+    assert before == core.canonical(dict(previous=previous, candidate=candidate, plan=plan, inventory=inventory))
+    assert set(report['consumers']) == set(adapter.CONSUMERS)
+    assert report['native_ready'] is report['vm_launch_allowed'] is False
+    assert report['consumers']['http']['readonly_contract']['qualification'] == 'NATIVE_READ_ONLY_CONTRACT_UNRESOLVED'
+    assert len(report['carriers']) == 11
+    assert report['consumers']['renewal']['unbound_entrypoints'] == [
+        '/var/lib/fc-profile-control/mesh-serialization-ea1bfc9/run_serialized_renewal.py']
+    assert all(not report['consumers'][name]['unbound_entrypoints'] for name in ('directory', 'load', 'http'))
+    assert report['original_carriers'] == previous['carriers']['files']
+    assert all(entry['replacement'] is None for entry in report['fixture_bindings'].values())
+    for name, consumer in report['consumers'].items():
+        assert consumer['result'] == 'NOT_RUN' and consumer['native_ready'] is False
+        assert consumer['missing_sources']
+        assert consumer['transition']['override_b64'] == overrides[adapter.UNITS[name]]['override_b64']
+    tmp_path.chmod(0o700)
+    summary = native_inputs.write_package(tmp_path / 'private', report)
+    assert not any('bytes_b64' in entry for entry in summary['original_carriers'].values())
+    for name, entry in report['original_carriers'].items():
+        path = tmp_path / 'private' / 'original_carriers' / name.lstrip('/')
+        assert core.digest(path.read_bytes()) == entry['sha256']
+        assert path.stat().st_mode & 0o777 == 0o600
+    with pytest.raises(core.Rejected, match='NATIVE_PRIVATE_OUTPUT'):
+        native_inputs.write_package(tmp_path / 'private', report)
+
+
+def test_native_preparation_rejects_unpinned_extra_source(retained):
+    previous, old, candidate, overrides = retained
+    trust = json.loads(Path(os.environ['FC_WEEK_SUCCESSOR_TRUST']).read_bytes())
+    plan = json.loads(core.read_bound(Path(trust['root']) / 'plan.json', trust['files']['plan.json']))
+    inventory = json.loads(Path(os.environ['FC_WEEK_SUCCESSOR_INVENTORY']).read_bytes())
+    with pytest.raises(core.Rejected, match='NATIVE_SOURCE_SCOPE'):
+        native_inputs.prepare(previous, candidate, inventory, plan,
+            os.environ['FC_WEEK_SUCCESSOR_TOOLS'], trust['root'], {'/production/private.key': '/any'})
+
+
+@pytest.mark.parametrize('conflict', [False, True])
+def test_native_supplemental_contract_cannot_replace_accepted_source(retained, conflict):
+    previous, old, candidate, overrides = retained
+    trust = json.loads(Path(os.environ['FC_WEEK_SUCCESSOR_TRUST']).read_bytes())
+    plan = json.loads(core.read_bound(Path(trust['root']) / 'plan.json', trust['files']['plan.json']))
+    inventory = json.loads(Path(os.environ['FC_WEEK_SUCCESSOR_INVENTORY']).read_bytes())
+    required = native_inputs.dependencies(previous['carriers']['configs'])
+    entry = copy.deepcopy(next(item for name, item in required.items() if name.endswith('/monitor.py')))
+    if conflict:
+        entry['sha256'] = '0' * 64
+    installed = dict(files={entry['path']: entry})
+    if conflict:
+        with pytest.raises(core.Rejected, match='NATIVE_INSTALLED_CONTRACT_CONFLICT'):
+            native_inputs.prepare(previous, candidate, inventory, plan,
+                os.environ['FC_WEEK_SUCCESSOR_TOOLS'], trust['root'], {}, installed)
+    else:
+        report = native_inputs.prepare(previous, candidate, inventory, plan,
+            os.environ['FC_WEEK_SUCCESSOR_TOOLS'], trust['root'], {}, installed)
+        assert report['installed_contract_sha256'] == core.digest(core.canonical(installed))
+        assert report['vm_launch_allowed'] is False
+        serializer = report['consumers']['renewal']['unbound_entrypoints'][0]
+        installed['files'][serializer] = dict(path=serializer, sha256='1' * 64, uid=0, gid=0, mode=0o600)
+        report = native_inputs.prepare(previous, candidate, inventory, plan,
+            os.environ['FC_WEEK_SUCCESSOR_TOOLS'], trust['root'], {}, installed)
+        assert serializer in report['consumers']['renewal']['missing_sources']
 
 
 @pytest.mark.parametrize('missing', [False, True])
