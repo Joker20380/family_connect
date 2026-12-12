@@ -25,6 +25,18 @@ Four override files, source completeness or the legacy HTTP EOF rejection do not
 VM admission/native qualification. Numeric identities, environment files, actual receiver
 bindings, test authority/data and genuine consumer requests still need completion.
 Do not install these original route configurations, which still name production bindings.
+Load can be selected independently with the service sandbox's `--consumer load`,
+`--native-inputs` (the retained prepared package), and `--load-identity` (separately
+observed numeric UID/GID/groups and environment-file metadata). Selection does not
+change the offline preparer's readiness flags. Admission verifies the pinned monitor,
+unchanged load helpers, approved transition, service contract and every nested fixture
+binding against the actual image files before boot. Test keys are generated only inside
+the networkless runner. Native load runs before transport negatives stop the successor.
+Its separate unit calls the real pinned `monitor.remote`, not the monitor daemon's main
+loop; the forced receiver audits and execs the installed-contract `cat snapshot.json`.
+HTTP needs no invented read-only registration command: its future positive scenario is
+ordinary registration of one disposable test identity in isolation, using the real HTTP
+handler and gateway receiver. HTTP implementation/execution is not part of load selection.
 See the [native checkpoint](../releases/2026-12-12-owner-week-successor.md#owner-week-successor-2b1-native--input-preparation-checkpoint).
 
 The caller supplies a separately approved `fc-owner-week-trust-v1` contract and

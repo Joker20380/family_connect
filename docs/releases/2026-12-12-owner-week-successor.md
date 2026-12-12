@@ -1,5 +1,65 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-LOAD — native load PASS
+
+Started12December14:30UTC in VPN dad9 on
+`eb2e7d2040f43f2ccfe0fccb887cacad565b7bc5`, same agreed branch; budget25minutes.
+Exactly one fresh isolated run, operation `preview-sandbox-07805d9ab33a4ceb`,
+finished14:40UTC,92.489s inside-run duration. Private evidence and one-shot launcher:
+`/mnt/data/family-connect-work/week-successor-2b1-native-load-20261212/`.
+The saved17-source package was reused, not rediscovered/rebuilt. R4 source capsule,
+results and runner/guest images preserved; no Ethernet/QEMU/pcap changes.
+Preflight available13,321,531,392bytes (~12.407GiB); existing >12GiB gate unchanged.
+
+Selected-consumer admission validates only load's complete source/carrier/service set.
+The offline preparer still emits native_ready=false/vm_launch_allowed=false. Actual
+fixture creation checks all nested file hashes/UID/GID/modes before boot: immutable
+monitor/helpers/SSH/python3.14, new test key/trust/config, approved renderer override,
+load-view and public mounts. No production key, authority or snapshot is copied.
+Three narrow read-only RU metadata connections establish UID994/GID982/groups[982],
+empty Environment and D-Bus EnvironmentFiles `a(sb) 0`; stable PID/InvocationID observed.
+Production connections/mutations **3 read-only /0**, distinct from sandbox's0/0.
+
+| Consumer | Actually executed client / receiver | Isolated destination | Result |
+| --- | --- | --- | --- |
+| load NL1 | pinned `monitor.remote` → original `owner_control_ssh.py`/`owner_control_stream.py` → forced `/usr/bin/cat /opt/apps/family_connect/server-load/snapshot/snapshot.json` |185.10.158.212, nl-amsterdam-1 | PASS |
+| load NL2 | same real client/carrier and forced snapshot receiver |185.10.158.196, nl-amsterdam-2 | PASS |
+| renewal/directory/HTTP | not executed | none | NOT_RUN |
+
+Monitor SHA256 `f9ec91fbcc680faf3b3b0e176b4cae38b6c6b09cbd3707dc5155ae4257253299`.
+A separate qualification driver invokes this monitor's `remote`, not a substitute or
+the daemon main loop. Real receiver audit precedes exec of the actual hash-recorded cat.
+NL1/NL2 JSON equals independently created/read snapshots, country=nl, distinct gateway_id,
+CPU/load11 versus22, bounded freshness and complete sample structure. Gateway records
+bind operation, destination, connection, actual cat argv/hash and snapshot hash.
+
+Actual UID994/GID982/groups[982], empty configured environment/no SSH_AUTH_SOCK,
+strict ProtectSystem, PrivateTmp/Devices, NoNewPrivileges, address families, memory/task
+limits and approved mounts are read back from the running unit/process. Self and parent
+namespace agree (`mnt:[4026532229]`); real alias socket inodes464/465 (device23) match
+successor sources. Wrapper SHA256
+`afca6d418e7a835d6d6fe34e9c4be42d83c597b20888bae45c70ad8092b61701` matches both views.
+Accepted transport proofs independently bind sockets→proxy ports→forwarding session→NL.
+
+Negative acceptance PASS: altered test-key bytes cause carrier255/OWNER_CONTROL_ROUTE_REFUSED
+on both NL with no receiver call or fallback; NL2 destination with NL1 expectation causes
+the real monitor's `Wrong gateway sample`. Original test binding restored in finally.
+Gateway totals1/3 match positives and swapped-destination checks. Native checks precede
+negative_routes; wrong key/forwarding/gateway/port/missing listener transport negatives PASS.
+Predecessor remains available with its original unit/session/route bindings after successor
+stop. Three guest flush ACKs, complete diagnostics/packet evidence, process/container/socket
+and test-agent cleanup PASS; test keys/disks removed. ACPI shutdown timeouts remain separate
+from successful flush and confirmed process cleanup. No first failure or UNKNOWN replay.
+
+Original280 OWNER tests PASS/no skips; focused15 and final293 (13 new regressions) PASS/no skips.
+All42 pins and both retained package checksum manifests verified; R2/R3 UNKNOWN untouched.
+Overall2B.1 stays NOT_ACCEPTED; first remaining barrier is genuine renewal/directory and
+HTTP consumer/receiver fixtures. HTTP next positive uses ordinary disposable-test-identity
+registration only in isolation with real handler/receiver; absence of read-only registration
+is not a blocker. No HTTP implementation/run, production readiness, switch, login, scheduled
+issuance, deployment or apply. Rollback is ordinary source revert; nothing installed in
+production and all task-owned test authority removed. Stop after source checkpoint/push.
+
 ## OWNER-WEEK-SUCCESSOR-2B.1-NATIVE — input preparation checkpoint
 
 Started12December14:00UTC on VPN dad9, branch
@@ -22,7 +82,7 @@ mount overrides and complete retained unit settings are in the private preparati
 | renewal: serialized launcher + `production_transport.SshNode.call` | serializer `9a0df90fbfe461f3e826d31bb9124b4c3dc50d2ecac273c927ff14c9bc238353`; transport `596120f562ea50ea13a29f143393db3688eeab845bf2fa19f47499fc0012c7ef` | UID0, User=root, default Group, supplementary empty; root carrier; ProtectSystem=strict/PrivateTmp/NoNewPrivileges | `CREDENTIAL_RENEWAL_RPC` / `inspect`, `restricted-sync-command` on both NL; exact receiver fixture binding pending | bound RPC schema/role/operation/source/result/payload; NOT_RUN |
 | directory: `scheduled_evaluate.read_gateway` | `53f5e256667b8724d344b216b4e51e1986c7ce8eadb875ab77f06d55fd866c0e` | UID0, User=root, default Group, supplementary empty; root carrier; same restrictions | `READ_ONLY_SECURITY_SNAPSHOT`, `restricted-sync-command` on both NL; fixture binding pending | schema1/profile/directory, no private_key, meaningful test authority/data; NOT_RUN |
 | load: `monitor.remote` | `f9ec91fbcc680faf3b3b0e176b4cae38b6c6b09cbd3707dc5155ae4257253299` | UID994, User/Group=fc-load, supplementary empty; numeric GID unobserved; load carrier + load-view/public mounts; strict/PrivateTmp/NoNewPrivileges | `load`, retained forced `/usr/bin/cat /opt/apps/family_connect/server-load/snapshot/snapshot.json` on both NL | fresh country=nl/gateway_id sample, structure and remote source must be verified; NOT_RUN |
-| HTTP: exact `friends-http.pyz` | `58c5fde9b91a8997a2ebe2c881c43d8032eb82899d1d3c510390dd61efdab627` | UID0, default User/Group, supplementary empty; HTTP carrier; ProtectSystem=full/PrivateTmp/NoNewPrivileges | pinned remote path invokes `awg-gateway.py register`; both NL routes accepted by carrier, complete receiver bindings pending | successful registration returns public_key/address/transport but is state-changing; genuine native read-only path unresolved; NOT_RUN |
+| HTTP: exact `friends-http.pyz` | `58c5fde9b91a8997a2ebe2c881c43d8032eb82899d1d3c510390dd61efdab627` | UID0, default User/Group, supplementary empty; HTTP carrier; ProtectSystem=full/PrivateTmp/NoNewPrivileges | pinned remote path invokes `awg-gateway.py register`; both NL routes accepted by carrier, complete receiver bindings pending | future positive: ordinary isolated disposable-test-identity registration via real HTTP handler/receiver, public_key/address/transport; no read-only registration prerequisite; NOT_RUN |
 
 Renewal/directory/load saved Environment is empty; HTTP retains
 `FC_FRIENDS_RESTRICTED_DIR`, `PYTHONDONTWRITEBYTECODE=1`, and delivery lifetime14400.

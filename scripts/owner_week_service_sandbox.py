@@ -35,6 +35,7 @@ RUNNER_IMAGE = 'fc-owner-week-qemu:2b1-r1'
 MIN_DISK_BYTES = 12 * 1024**3
 ROLES = ('RU', 'NL1', 'NL2')
 FILES = ('scripts/owner_week_service_sandbox.py', 'scripts/owner_week_successor.py',
+         'scripts/owner_week_load_sandbox.py',
          'scripts/mesh_kernel_resources.py', 'scripts/test_mesh_host_rpc_kernel.py')
 GATEWAYS = {'nl1': '185.10.158.212', 'nl2': '185.10.158.196'}
 TRANSPORT_STAGES = ('STAGE_NEW_ROUTE', 'VERIFY_NEW_ROUTE')
@@ -728,6 +729,15 @@ def guest_agent():
                     result = guest_verify(request['generation'], wrong_key=request.get('wrong_key', False))
                 elif action == 'negative-routes':
                     result = negative_routes()
+                elif action in ('load-snapshot', 'load-qualify', 'load-records'):
+                    from scripts import owner_week_load_sandbox as native_load
+                    if action == 'load-snapshot':
+                        result = native_load.snapshot()
+                    elif action == 'load-qualify':
+                        result = native_load.qualify()
+                    else:
+                        path = Path('/opt/fc-test/load-requests.jsonl')
+                        result = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
                 elif action == 'diagnostics':
                     result = guest_diagnostics()
                 elif action == 'network-readback':
@@ -793,6 +803,10 @@ def prepare_images(root):
             'owner_week_service_sandbox.py --forced ' + generation + '",expiry-time="' +
             time.strftime('%Y%m%d%H%M%SZ', time.gmtime(spec['expires_at'])) + '" ' +
             (test / (generation + '.pub')).read_text().strip())
+    load_grant = None
+    if (root / 'load.json').exists():
+        from scripts import owner_week_load_sandbox as native_load
+        load_grant = native_load.prepare_tree(tree, root)
     unit = 'fc-kernel-fixture.service'
     put(tree / 'etc/systemd/system' / unit, '[Unit]\nAfter=local-fs.target\n[Service]\n'
         'ExecStart=/usr/bin/python3.14 /opt/fc-source/scripts/owner_week_service_sandbox.py --guest\n'
@@ -813,6 +827,8 @@ def prepare_images(root):
                 line = line.replace(time.strftime('%Y%m%d%H%M%SZ', time.gmtime(spec['expires_at'])),
                                     time.strftime('%Y%m%d%H%M%SZ', time.gmtime(spec['forward_expires_at'])))
             grants.append(line)
+        if load_grant is not None and role in ('NL1', 'NL2'):
+            grants.append(load_grant)
         put(test / 'authorized_keys', '\n'.join(grants) + '\n')
         put(tree / 'etc/fc-fixture-role', role)
         put(tree / 'etc/hostname', 'fc-owner-test-' + role.lower())
@@ -1045,11 +1061,28 @@ def inside(root):
                 require(any(record == {key: value for key, value in response.items() if key != 'chain'}
                             for record in records), 'INDEPENDENT_GATEWAY_RECORD_MISSING')
             result['independent_gateway_records'][node] = records
+        if (root / 'load.json').exists():
+            from scripts import owner_week_load_sandbox as native_load
+            result['selected_native_consumer'] = 'load'
+            result['active_stage'] = 'NATIVE_LOAD'
+            snapshots = {node: guests[node.upper()].request('load-snapshot') for node in core.NODES}
+            result['load'] = controller.request('load-qualify', _timeout=70)
+            result['load']['snapshots'] = snapshots
+            records = {node: guests[node.upper()].request('load-records') for node in core.NODES}
+            result['load']['independent_records'] = records
+            try:
+                result['native_consumers']['load'] = native_load.evaluate(result['load'], snapshots, records)
+            except Exception as error:
+                result['native_consumers']['load'] = 'FAIL'
+                result['load']['first_failure'] = str(error)
+            save(root / 'native-load.json', result['load'])
         result['active_stage'] = 'NEGATIVE_ROUTES'
         result['negative_routes'] = controller.request('negative-routes')
         result['active_stage'] = 'PRESERVE_PREDECESSOR'
         result['predecessor_after'] = controller.request('verify', generation='old')
         result['status'] = 'TRANSPORT_QUALIFIED_NATIVE_CONSUMERS_NOT_RUN'
+        if result['native_consumers']['load'] == 'PASS':
+            result['status'] = 'TRANSPORT_QUALIFIED_NATIVE_LOAD_PASS'
     except Exception as error:
         result['first_failure'] = dict(error_type=type(error).__name__, reason=str(error)[:4096],
                                        at=time.time(), elapsed=time.monotonic() - started, stage=result['active_stage'])
@@ -1114,6 +1147,8 @@ def preserve_unknown_images(result):
 
 def host_exit_code(inside_code, outcome, cleanup):
     verified = outcome is not None and acceptance(outcome)['transport_run_acceptance'] == 'PASS'
+    if outcome is not None and outcome.get('selected_native_consumer'):
+        verified = verified and outcome['native_consumers'].get(outcome['selected_native_consumer']) == 'PASS'
     removed = all(cleanup.get(key) is True for key in ('container_absent', 'sockets_removed', 'authority_removed'))
     return 0 if inside_code == 0 and verified and removed else 1
 
@@ -1151,7 +1186,7 @@ def image_preflight(image, runner):
     return dict(runner=runner, guest=image, runner_check=runner_check.decode(), guest_check=guest_check.decode())
 
 
-def launch(root, trust_path, tools, inventory_path):
+def launch(root, trust_path, tools, inventory_path, consumer=None, native_inputs=None, identity_path=None):
     from scripts import owner_week_adapter as adapter
     require(not root.exists(), 'NEW_PRIVATE_ROOT_REQUIRED')
     capacity = resource_admission(root)
@@ -1174,6 +1209,12 @@ def launch(root, trust_path, tools, inventory_path):
         overrides = {name: {key: entry[key] for key in ('override_b64', 'sha256')}
                      for name, entry in transition['units'].items()}
         save(root / (generation + '.json'), fixture_spec(value, overrides))
+        if consumer == 'load' and generation == 'new':
+            from scripts import owner_week_load_sandbox as native_load
+            require(native_inputs is not None and identity_path is not None, 'LOAD_INPUTS_REQUIRED')
+            identity = json.loads(Path(identity_path).read_bytes())
+            save(root / 'load.json', native_load.selected_inputs(native_inputs, value,
+                transition['units'][adapter.UNITS['load']], identity))
     capsule = root / 'source'
     for name in FILES:
         put(capsule / name, (SOURCE / name).read_bytes(), 0o644)
@@ -1241,6 +1282,9 @@ def main():
     parser.add_argument('--trust')
     parser.add_argument('--tools')
     parser.add_argument('--inventory')
+    parser.add_argument('--consumer', choices=('load',))
+    parser.add_argument('--native-inputs')
+    parser.add_argument('--load-identity')
     arguments = parser.parse_args()
     if arguments.guest:
         guest_agent()
@@ -1252,7 +1296,8 @@ def main():
         return inside(arguments.inside)
     else:
         require(all((arguments.trust, arguments.tools, arguments.inventory)), 'RETAINED_INPUTS_REQUIRED')
-        return launch(arguments.run.absolute(), arguments.trust, arguments.tools, arguments.inventory)
+        return launch(arguments.run.absolute(), arguments.trust, arguments.tools, arguments.inventory,
+                      arguments.consumer, arguments.native_inputs, arguments.load_identity)
     return 0
 
 

@@ -1,13 +1,30 @@
 # Текущее состояние / Current state
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-LOAD: NATIVE LOAD PASS.**
+VPN dad9, starteb2e7d20; one92.489s networkless rehearsal, operation
+`preview-sandbox-07805d9ab33a4ceb`. Pinned monitorf9ec91fb `monitor.remote` in a separate
+UID994/GID982 qualification unit reaches both NL through real unchanged load helpers,
+successor sockets/forwarding and forced `cat snapshot.json`. Exact fresh distinct
+gateway samples, independent gateway records, process namespace/wrapper/socket readbacks
+PASS. Bad binding refuses255 with no receiver/fallback; swapped gateway rejects its ID.
+Accepted R4 transport checks/negatives and predecessor preservation PASS. Three flush
+ACKs; guests/container/sockets/test agent/authority removed; ACPI timeout separate.
+293 OWNER tests PASS/no skips (280 baseline+13 new);42 pins and prior capsules unchanged.
+Production read-only metadata connections/mutations **3/0**; sandbox production0/0.
+Renewal/directory/HTTP NOT_RUN; overall2B.1 NOT_ACCEPTED. Next barrier: remaining native
+consumer/receiver fixtures. Future HTTP uses isolated disposable-identity registration,
+not an invented read-only request. No HTTP implementation, switch/login/apply/2B.2; stop.
+See [load qualification](releases/2026-12-12-owner-week-successor.md#owner-week-successor-2b1-native-load--native-load-pass).
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE: input checkpoint; NOT_ACCEPTED.**
 Started073dcece in VPN dad9. Offline preparation retains all11 original and11 rendered
 carrier files, four approved mount overrides/full saved service contracts, and17 exact
 client source files:14 installed renewal modules (e9fd3175, not current HEAD), serializer,
 load monitor and HTTP archive.42 predecessor pins and accepted R4 capsule/results preserved.
 Completeness NOT_PASS:13 explicit dependency/test-binding replacements remain unfilled;
-numeric GID/environment-file observations, receiver fixture bindings and native HTTP
-read-only semantics remain unqualified. Legacy HTTP EOF refusal is not native success.
+numeric GID/environment-file observations and receiver fixture bindings remained
+unqualified at that checkpoint. HTTP's future positive uses isolated disposable-identity
+registration, not a read-only registration command. Legacy EOF refusal is not success.
 No new VM/container/agent/rehearsal or production connection/mutation (0/0). All four
 native consumers NOT_RUN; no new flush or live predecessor availability claim. R4
 transport acceptance remains historical PASS. No switch/login/apply/2B.2; stop.

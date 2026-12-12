@@ -29,7 +29,7 @@ REQUESTS = {
         qualification='NATIVE_SAMPLE_AND_SOURCE_REQUIRED'),
     'http': dict(client='friends_http.Handler.admitted_post', action='register',
         response='public_key/address/transport on registration; EOF rejection is negative only',
-        qualification='NATIVE_READ_ONLY_CONTRACT_UNRESOLVED'),
+        qualification='ISOLATED_DISPOSABLE_IDENTITY_REGISTRATION_REQUIRED'),
 }
 PROPERTIES = ('User', 'Group', 'SupplementaryGroups', 'Environment', 'EnvironmentFiles',
     'ProtectSystem', 'ProtectHome', 'PrivateTmp', 'PrivateDevices', 'PrivateNetwork',
@@ -158,7 +158,7 @@ def prepare(previous, candidate, inventory, plan, tools, root, sources, installe
         remaining=['TEST_ONLY_AUTHORITY_KEYS_TRUST_CONFIG_AND_DATA',
             'INSTALLED_ENTRYPOINT_AND_INTERPRETER_BINDINGS',
             'EXACT_RECEIVER_RUNTIME_AND_DESTINATION_BINDINGS', 'NUMERIC_GID_AND_ENVIRONMENT_FILES',
-            'NATIVE_HTTP_READ_ONLY_PATH', 'LIVE_UNIT_PROCESS_NAMESPACE_READBACK',
+            'ISOLATED_HTTP_DISPOSABLE_IDENTITY_REGISTRATION', 'LIVE_UNIT_PROCESS_NAMESPACE_READBACK',
             'FOUR_NATIVE_RESULTS_AND_INDEPENDENT_GATEWAY_RECORDS'])
 
 

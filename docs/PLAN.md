@@ -21,6 +21,19 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-LOAD: selected load gate PASS; stop.**
+One92.489s isolated operation qualifies pinned `monitor.remote` through actual load
+carrier/successor/forced snapshot receiver on NL1/NL2. Independent semantic readback,
+namespace/socket/wrapper bindings, binding and swapped-gateway negatives, predecessor
+preservation, transport negatives, three flush ACKs and cleanup PASS.293 retained-input
+tests PASS/no skips;42 pins and R4 preserved. Production read-only metadata3/mutations0.
+Load selection checks its complete dependencies without requiring other consumers to
+be ready; the offline preparer remains non-executable. Overall2B.1 remains NOT_ACCEPTED:
+renewal/directory/HTTP NOT_RUN. Next separately selected scope is their real test-only
+receiver/consumer fixtures; HTTP positive is ordinary disposable-identity registration
+in isolation, not a read-only registration command. No automatic new run, HTTP work,
+SWITCH_CONSUMERS, login installation, scheduled issuance, production apply or2B.2.
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE: preparation only; gate remains open.**
 Dependency: accepted R4 dual-generation transport, retained42 inputs and installed
 runtime contracts.17 exact client sources recovered, original/rendered carriers and
@@ -28,7 +41,8 @@ approved consumer transitions retained privately. Missing service/receiver test 
 bindings prevented VM admission; no authorized rehearsal was consumed. Four native
 checks, binding negatives and new predecessor/flush checks NOT_RUN.2B.1 NOT_ACCEPTED.
 Remaining selected scope: complete test-only authority/data/config/dependency bindings,
-resolve exact identities/environment/receiver contracts and genuine HTTP read-only path;
+resolve exact identities/environment/receiver contracts; future HTTP positive uses ordinary
+registration of a disposable test identity only in isolation with real handler/receiver;
 only then one separately authorized fresh rehearsal with native checks before negative_routes,
 independent gateway evidence, predecessor preservation and complete flush/cleanup.
 This checkpoint does not automatically authorize another session/run or2B.2, consumer
@@ -73,7 +87,7 @@ capsule, journals and receipts; no replay. Next separately selected task must di
 the isolated proxy/forwarding/network path with the enhanced per-guest observations
 before another authorized run. Three flush ACKs and process cleanup are confirmed;
 graceful guest shutdown and end-to-end predecessor/successor routes are not accepted.
-Native renewal/directory/load/HTTP fixtures and their genuine read-only qualifications
+Native renewal/directory/load read-only fixtures and isolated HTTP registration qualification
 remain gated on successful transport; no switch or production permission follows.
 Regression gate:191 PASS/no skips (167 existing +24 R1 cases); real transport gate FAIL.
 

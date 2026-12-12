@@ -10,6 +10,7 @@ import pytest
 
 from scripts import owner_week_adapter as adapter
 from scripts import owner_week_native_inputs as native_inputs
+from scripts import owner_week_load_sandbox as native_load
 from scripts import owner_week_service_sandbox as sandbox
 from scripts import owner_week_successor as core
 
@@ -19,6 +20,81 @@ def test_native_dependency_conflict_fails_closed():
     assert native_inputs.dependencies([entry, entry]) == {entry['path']: entry}
     with pytest.raises(core.Rejected, match='NATIVE_DEPENDENCY_CONFLICT'):
         native_inputs.dependencies([entry, dict(entry, sha256='b' * 64)])
+
+
+@pytest.mark.parametrize('defect', [None, 'source', 'identity', 'helper', 'override'])
+def test_load_selection_checks_only_selected_complete_inputs(retained, tmp_path, monkeypatch, defect):
+    previous, old, candidate, overrides = retained
+    raw = b'isolated unit-test monitor bytes'
+    monkeypatch.setattr(native_load, 'MONITOR_SHA', core.digest(raw))
+    source = tmp_path / 'executable_sources' / native_load.MONITOR.lstrip('/')
+    source.parent.mkdir(parents=True)
+    source.write_bytes(raw if defect != 'source' else b'changed')
+    report = dict(consumers=dict(load=dict(missing_sources=[], unbound_entrypoints=[],
+        installed_properties=dict(Environment='', SupplementaryGroups='', User='fc-load', Group='fc-load')),
+        renewal=dict(missing_sources=['missing']), http=dict(native_ready=False)),
+        executable_sources={native_load.MONITOR: dict(sha256=core.digest(raw))},
+        original_carriers=copy.deepcopy(previous['carriers']['files']), native_ready=False, vm_launch_allowed=False)
+    if defect == 'helper':
+        target = next(value for path, value in report['original_carriers'].items() if path.endswith('-load/owner_control_ssh.py'))
+        target['sha256'] = '0' * 64
+    (tmp_path / 'inventory.private.json').write_text(json.dumps(report))
+    identity = dict(uid=994, gid=982, groups=[982], environment_files=[])
+    override = copy.deepcopy(overrides[adapter.UNITS['load']])
+    if defect == 'identity':
+        identity['gid'] = 994
+    if defect == 'override':
+        override['sha256'] = '0' * 64
+    if defect:
+        with pytest.raises(core.Rejected, match='LOAD_'):
+            native_load.selected_inputs(tmp_path, candidate, override, identity)
+    else:
+        result = native_load.selected_inputs(tmp_path, candidate, override, identity)
+        assert result['identity'] == identity
+        assert len(result['files']) == 4
+        assert result['operation'] == candidate['operation']
+        assert json.loads((tmp_path / 'inventory.private.json').read_bytes())['vm_launch_allowed'] is False
+
+
+@pytest.mark.parametrize('defect', [None, 'sample', 'gateway-record', 'binding-pass', 'fallback', 'swapped-pass', 'stale'])
+def test_load_acceptance_requires_native_semantics_and_independent_records(defect):
+    snapshots = {node: dict(country='nl', gateway_id='nl-amsterdam-' + node[-1], observed_at=100)
+                 for node in native_load.GATEWAYS}
+    positive = dict(operation='preview-sandbox-test-new', finished_at=105,
+                    results={node: dict(status='PASS', value=value) for node, value in snapshots.items()})
+    negative = dict(started_at=110, finished_at=115, results={node: dict(status='FAIL',
+        stderr='OWNER_CONTROL_ROUTE_REFUSED') for node in native_load.GATEWAYS})
+    result = dict(cases=dict(positive=positive, **{'bad-binding': negative},
+        swapped=dict(results=dict(nl1=dict(status='FAIL', reason='Wrong gateway sample')))))
+    records = {node: [dict(operation=positive['operation'], role=node.upper(), at=102 if index == 0 else 120,
+                          snapshot_sha256=core.digest(core.canonical(snapshots[node])))
+                     for index in range(1 if node == 'nl1' else 3)] for node in native_load.GATEWAYS}
+    if defect == 'sample':
+        positive['results']['nl1']['value'] = dict(country='nl', observed_at=100)
+    elif defect == 'gateway-record':
+        records['nl1'][0]['operation'] = 'wrong'
+    elif defect == 'binding-pass':
+        negative['results']['nl1']['status'] = 'PASS'
+    elif defect == 'fallback':
+        records['nl1'][0]['at'] = 112
+    elif defect == 'swapped-pass':
+        result['cases']['swapped']['results']['nl1']['status'] = 'PASS'
+    elif defect == 'stale':
+        positive['finished_at'] = 146
+    if defect:
+        with pytest.raises(core.Rejected, match='LOAD_'):
+            native_load.evaluate(result, snapshots, records)
+    else:
+        assert native_load.evaluate(result, snapshots, records) == 'PASS'
+
+
+def test_load_selected_failure_never_returns_success(monkeypatch):
+    monkeypatch.setattr(sandbox, 'acceptance', lambda result: dict(transport_run_acceptance='PASS'))
+    outcome = dict(selected_native_consumer='load', native_consumers=dict(load='FAIL'))
+    cleanup = dict(container_absent=True, sockets_removed=True, authority_removed=True)
+    assert sandbox.host_exit_code(0, outcome, cleanup) == 1
+    outcome['native_consumers']['load'] = 'PASS'
+    assert sandbox.host_exit_code(0, outcome, cleanup) == 0
 
 
 @pytest.mark.parametrize('path', ['relative.py', '/test/../runtime.py'])
@@ -62,7 +138,7 @@ def test_four_overrides_do_not_mean_native_readiness(retained, tmp_path):
     assert before == core.canonical(dict(previous=previous, candidate=candidate, plan=plan, inventory=inventory))
     assert set(report['consumers']) == set(adapter.CONSUMERS)
     assert report['native_ready'] is report['vm_launch_allowed'] is False
-    assert report['consumers']['http']['readonly_contract']['qualification'] == 'NATIVE_READ_ONLY_CONTRACT_UNRESOLVED'
+    assert report['consumers']['http']['readonly_contract']['qualification'] == 'ISOLATED_DISPOSABLE_IDENTITY_REGISTRATION_REQUIRED'
     assert len(report['carriers']) == 11
     assert report['consumers']['renewal']['unbound_entrypoints'] == [
         '/var/lib/fc-profile-control/mesh-serialization-ea1bfc9/run_serialized_renewal.py']
