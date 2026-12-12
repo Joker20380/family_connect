@@ -1,5 +1,20 @@
 # Текущее состояние / Current state
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1: incomplete sandbox checkpoint, NOT_ACCEPTED.**
+Added a one-shot KVM transport harness deriving test-only specifications from the
+accepted predecessor and existing immutable runtime/socket/consumer-override renderers.
+The single attempted rehearsal stopped before any guest boot: the guest base image
+was incorrectly selected as runner and lacked `qemu-system-x86_64`. No SSH, systemd
+service, grant activation, consumer qualification or switch occurred. Failure evidence
+and exact attempted sources retained; no full-operation retry. Final source separates
+the existing QEMU runner and checks binaries before image preparation; its original
+three-kernel disk gate requires >12GiB, versus approximately8.3GiB currently free.
+Real parallel-channel/native-consumer acceptance remains NOT_RUN; this is not a
+completed service backend. All42 pinned inputs preserved, temporary authority/images
+and containers removed. Production connections/mutations=0; do not auto-start2B.2.
+Retained-input OWNER regression suite:167 PASS /0 FAIL /0 SKIP (144 existing +23 new).
+[Checkpoint and limits](releases/2026-12-12-owner-week-successor.md#owner-week-successor-2b1--blocked-service-sandbox-checkpoint).
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.0: recovery hardening, isolated acceptance.**
 CI fixture regression reproduced for both bridge parameters; real controller fixture
 passes99 root checks in each module order and41 standard diagnostics. Production

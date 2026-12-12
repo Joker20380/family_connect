@@ -148,3 +148,44 @@ any channel. Existing2A private inputs and historical predecessor remain untouch
 Production readiness **NOT_ACCEPTED**: actual service/socket/grant effects, login
 restart, genuine scheduled proof and owned timer restoration require the separately
 selected sandbox gate before any independent production review. No automatic next step.
+
+## OWNER-WEEK-SUCCESSOR-2B.1 — blocked service sandbox checkpoint
+
+Starting source1b736dd7; task started12December11:32:16UTC. This is an incomplete
+source checkpoint, **not** service qualification or production readiness.
+Added `scripts/owner_week_service_sandbox.py` and retained-input regressions. The
+harness reuses the accepted continuity runtime, generation/resource contracts,
+socket/proxy renderer, four approved mount overrides, existing KVM guest driver and
+CPU/memory profile. Preview remains simulation_only; independently derived test
+specifications contain no production authority or production plan. Native consumer
+qualification is explicitly NOT_RUN, not replaced by a fixture receipt.
+Final OWNER tests: **167 PASS /0 FAIL /0 SKIP** (all144 existing retained-input tests
+plus23 sandbox contract/admission/no-replay/isolation regressions). Test-only port,
+window, component, resource and authority failures are not negative service acceptance.
+
+One attempted sandbox preparation exported the existing guest image, generated test
+keys/grant files and three sparse guest images inside a networkless container. It
+failed at the first QEMU spawn: `FileNotFoundError: qemu-system-x86_64` (guest base
+mistaken for runner). Duration10.298s; **zero guests booted, zero service effects**.
+The bounded result, image/kernel hashes and exact attempted source capsule remain
+under `/mnt/data/family-connect-work/week-successor-2b1-20261212/rehearsal/`.
+No full-operation retry occurred. Final source now selects the existing separate
+`family-connect-qemu-check:local` runner and checks executables before preparation;
+this correction was not service-rehearsed. Disk admission is restored to the existing
+three-kernel >12GiB gate (the initial draft checked4GiB); approximately8.3GiB available
+does not pass. No existing evidence or historical UNKNOWN was deleted to make room.
+
+Final acceptance: container isolation/resource limits verified; PID1/mount namespace,
+working predecessor, grants/authentication, parallel forwarding and sockets/proxies,
+all four native consumers and negative service acceptance **NOT_RUN**. Test fixture
+transport verification code is not evidence that these ran. All42 original bindings
+still validate. Original OWNER/agent/timers and production were never contacted.
+Temporary container, sparse images, test private keys/rootfs and sockets removed;
+failure diagnostics preserved and readable by the operator. Existing containers left
+untouched. Production connections=0; production mutations=0; no switch/login action.
+
+Next requires adequate scratch space without weakening gates, complete native
+consumer qualification fixtures/units and their permitted read-only operations,
+then a separately authorized service rehearsal. Sandbox SWITCH_CONSUMERS and
+production readiness remain **NOT_ACCEPTED**. No automatic2B.2. Source rollback is
+reverting this source-only checkpoint; there is no channel operation to roll back.

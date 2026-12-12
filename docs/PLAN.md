@@ -21,6 +21,21 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1: service sandbox gate NOT_ACCEPTED.**
+One preparation attempt failed before guest boot because the selected guest image
+lacked QEMU; no route/service effect was executed and no full retry was made.
+Checkpoint adds a separate networkless QEMU runner, unchanged CPU/memory limits,
+the existing >12GiB disk admission requirement, no-replay intents and test-only
+generation specifications. Available disk is approximately8.3GiB: do not lower the
+gate or delete unique evidence/UNKNOWN. Next, only when separately selected: provide
+adequate scratch capacity/reusable approved fixtures, finish native consumer units
+and operations under their original restrictions, then perform one authorized real
+service rehearsal through QUALIFY_CONSUMERS. Renderer overrides exist, but installing
+them and native consumer/negative acceptance are still NOT_RUN. No switch readiness,
+production readiness or permission to start2B.2 follows from the source checkpoint.
+Regression gate:167 OWNER PASS/no skips with actual retained inputs; service gate
+remains failed-before-boot, not satisfied by these unit tests.
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.0: recovery development gate complete.**
 Dependencies:2A retained accepted predecessor/components/inventory and pinned42 files.
 Both CI bridge failures plus inventory-expiry, delayed-receipt and recovery-lock

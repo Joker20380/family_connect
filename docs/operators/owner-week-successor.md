@@ -197,6 +197,30 @@ namespace binding checks, session/login restart without competing autostart,
 timer ownership and natural scheduled renewal under new bindings remain NOT_RUN.
 No production modifying backend or production plan issuer is exposed.
 
+### 2B.1 incomplete service sandbox
+
+For the later **2B.1 incomplete service-sandbox checkpoint**, see the release report.
+`scripts/owner_week_service_sandbox.py --run NEW_PRIVATE_DIRECTORY --trust TRUST
+--tools PINNED_TOOLS --inventory RETAINED_INVENTORY` is a sandbox-only transport
+harness, not an integration/apply backend. It verifies retained inputs, renders two
+preview-derived test specifications and four consumer overrides, exports a test guest
+image, and uses the existing separate QEMU runner with Docker networking disabled.
+Only test keys are generated inside that runner; no host SSH-agent, Docker socket,
+production credentials or whole private-input directory is mounted. Test guests use
+the accepted numeric gateway identities only on private QEMU socket links: no NAT,
+default route or external NIC. This does not constitute a production connection.
+The original >12GiB disk and existing three-guest CPU/memory gates apply. Missing
+runner executables fail before disk preparation. A directory/intention is one-shot;
+UNKNOWN is never permission to replay. No login/switch execution entry point exists.
+The transport forced command deliberately identifies a **fixture read-only response**,
+never a native credential/directory/load/HTTP receipt. The current harness does not
+install or qualify those native consumers; rendered overrides alone are not acceptance.
+Its first attempt failed before guest boot and was not repeated. The final runner
+correction has unit coverage, not another VM/service acceptance run. Resource cleanup
+removes only its own generated guest files/keys and containers, preserving diagnostics.
+If potentially applied guest effects cannot be diagnosed, private guest images are
+retained as UNKNOWN evidence rather than deleted; no replay is permitted.
+
 ### 2B.0 recovery boundaries
 
 The original inventory remains valid for at most120s: staging and switching after
