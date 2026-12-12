@@ -21,6 +21,16 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP-R2: selected, source verified; one physical run pending.**
+Dependencies: accepted R4/load/ROOT and R1 identity/namespace/TUN, original HTTP fixtures/pins/policy.
+Strict production read-only verifier PASS: current NL leaf/CRL20:31:51UTC;10 connections/0 mutations.
+250 focused regressions PASS. Initialize exclusive durable empty paid-state; require independent
+valid empty peers/AWG/TCP/cache before register. Causal host barriers replace cross-VM wall-clock
+dispatch inference; missing readback stays UNKNOWN and cannot pass. Gate: real HTTP200/registerexit0,
+API/device/peers/AWG/TCP/paid allowed bindings on both NL, negatives, predecessor and flush/cleanup.
+One fresh operation only after >12GiB gate; no replay after first QEMU, no following task authorized.
+Stop after result/documentation/push; drain/switch/login/apply/authority transfer remain excluded.
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP-R1: iteration spent, stop; HTTP FAIL.**
 Reuse pinned HTTP fixtures/dependencies and unchanged setup order; explicit kernel TUN
 classification must preserve exact Ethernet/route/default/QEMU/frame/PCAP gates.

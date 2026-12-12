@@ -1,5 +1,21 @@
 # Текущее состояние / Current state
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP-R2: source checkpoint; physical acceptance pending.**
+Started19:10:54UTC at18402adba32fb8130398aaf42710bfd1e9e3712b, VPN dad9;25 minutes with cleanup.
+Pinned strict verifier19:14:18–19:14:28UTC: actual current scheduled-1797093074-1b9a2321fd9b396d,
+COMMITTED/CLEANED all three/no owners; installed NL leaf+CRL expire20:31:51UTC, directories PASS.
+Renewal/directory timers active; latest successful timer invocation is not new issuance.
+OWNER/forwarding active, expiry14December12:02:47UTC;10 read-only connections,0 mutations.
+Missing paid cache reproduced with actual archivef7571bd4; exclusive0600 creation and file+directory
+fsync initialize only schema1/correct node/empty records/guest observed_at, before services.
+Pinned module-origin and invalid node/schema/permissions/future/symlink tests PASS; no pregrants.
+Cross-guest timestamp false negatives reproduced at±1s; host barriers now collect both independent
+receiver readbacks before/after each request, preserving timestamps only diagnostically.
+250 focused tests PASS, including lost observer refusal without dispatch and wrong node/operation.
+One fresh HTTP rehearsal authorized; unchanged42 pins, policies, resource gates and historical UNKNOWN.
+Evidence `/mnt/data/family-connect-work/week-successor-2b1-native-http-r2-20261212/` remains private.
+No deployment/version change; HTTP and overall2B.1 not accepted at this checkpoint.
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP-R1: network PASS; HTTP FAIL / NOT_ACCEPTED.**
 Started16:55:15UTC atf834a48e in VPN dad9;20-minute budget including cleanup, one new physical run.
 Previous KeyError reproduced with a real kernel TUN record. Ethernet now requires explicit

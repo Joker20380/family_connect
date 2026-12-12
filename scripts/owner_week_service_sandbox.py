@@ -764,10 +764,11 @@ def guest_agent():
                     else:
                         path = Path(native_root.RECEIVER + '/requests.jsonl')
                         result = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
-                elif action in ('http-setup', 'http-readback', 'http-qualify'):
+                elif action in ('http-setup', 'http-readback', 'http-qualify', 'http-next', 'http-close'):
                     from scripts import owner_week_http_sandbox as native_http
                     result = {'http-setup': native_http.gateway_setup, 'http-readback': native_http.gateway_readback,
-                              'http-qualify': native_http.qualify}[action]()
+                              'http-qualify': native_http.qualify, 'http-next': native_http.qualification_next,
+                              'http-close': native_http.qualification_close}[action]()
                 elif action == 'diagnostics':
                     result = guest_diagnostics()
                 elif action == 'network-readback':
@@ -1078,7 +1079,10 @@ def inside(root):
         result['active_stage'] = 'SETUP_GUESTS'
         result['setup'] = {role: guest.request('setup') for role, guest in guests.items()}
         if (root / 'http.json').exists():
+            from scripts import owner_week_http_sandbox as native_http
             result['http_prestate'] = {node: guests[node.upper()].request('http-setup') for node in core.NODES}
+            for node, readback in result['http_prestate'].items():
+                native_http.validate_empty_gateway(readback, node)
         if (root / 'root.json').exists():
             result['root_prestate'] = {node: guests[node.upper()].request('root-setup') for node in core.NODES}
         result['qemu_after_setup'] = qemu_link_readback(guests, root / 'backend-after-setup.json')
@@ -1143,7 +1147,7 @@ def inside(root):
             from scripts import owner_week_http_sandbox as native_http
             result['selected_native_consumer'] = 'http'
             result['active_stage'] = 'NATIVE_HTTP'
-            result['http'] = controller.request('http-qualify', _timeout=120)
+            result['http'] = native_http.run_qualification(controller, guests, root)
             readbacks = {node: guests[node.upper()].request('http-readback') for node in core.NODES}
             result['http']['independent_readbacks'] = readbacks
             try:

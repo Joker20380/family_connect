@@ -1,5 +1,27 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP-R2 — paid bootstrap and causal observations
+
+Source checkpoint from18402adba32fb8130398aaf42710bfd1e9e3712b, started19:10:54UTC;
+25-minute budget including cleanup, VPN dad9, no deployment/version change.
+Pinned strict current verifier19:14:18–19:14:28UTC confirms actual installed NL leaf/CRL
+expire20:31:51UTC, CRL sequence27566, directories PASS; current issuance remains
+scheduled-1797093074-1b9a2321fd9b396d, COMMITTED/CLEANED all participants, no owners.
+Renewal/directory timers active, successful19:01 renewal invocation not treated as new issuance.
+OWNER+forwarding verified, expiry14December12:02:47UTC;10 read-only connections/0 mutations.
+Paid archivef7571bd4 origin verified: absent cache fails; schema1 correct-node empty records
+load through the actual installed module; foreign node/schema/unsafe permissions/future/symlink fail.
+Initializer uses exclusive no-follow0600 creation and fsync of file and parent directory, without
+overwriting existing state or adding authorizations. Guests must independently prove empty native state.
+Old accepted fixture reproduces HTTP_NEGATIVE_DISPATCH for record clock±1s, but0/+3/+4 PASS.
+New host-driven generator barriers pause before and after each request; independent NL readbacks
+must match exact ordered operation/node records. No shared wall clock is assumed; lost observations
+are UNKNOWN. Extra dispatch, wrong node/operation and observation gaps still fail.
+250 focused tests PASS. One new physical run pending; original42 pins/helper bytes and existing
+HTTP fixture, policy, TTL/deadlines, Ethernet/TUN/QEMU/PCAP/resource gates unchanged.
+Private evidence: `/mnt/data/family-connect-work/week-successor-2b1-native-http-r2-20261212/`.
+HTTP acceptance pending, overall2B.1 NOT_ACCEPTED; no subsequent implementation authorized.
+
 ## OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-HTTP-R1 — TUN compatibility
 
 Started16:55:15UTC atf834a48e8f7e6b22ecc2b216f8499347635137a0 in VPN dad9;20 minutes including cleanup.

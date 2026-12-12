@@ -12,6 +12,7 @@ import sqlite3
 import subprocess
 import sys
 import time
+from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts import owner_week_successor as core
@@ -189,13 +190,52 @@ def prepare_tree(tree, root):
             (test / 'http-client.pub').read_text().strip())
 
 
+def initialize_paid_state(root, node):
+    core.require(node in ('nl-amsterdam-1', 'nl-amsterdam-2'), 'HTTP_PAID_NODE')
+    descriptor = os.open(root / 'transport-state.json', os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(descriptor, 'wb') as stream:
+        os.fchmod(stream.fileno(), 0o600)
+        stream.write(core.canonical(dict(schema=1, node=node, records={}, observed_at=int(time.time()))))
+        stream.flush()
+        os.fsync(stream.fileno())
+    directory = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+
+
+def paid_readback():
+    archive = AWG / 'paid-transport.pyz'
+    core.require(core.digest(archive.read_bytes()) == PAID_SHA, 'HTTP_PAID_ARCHIVE')
+    sys.path.insert(0, str(archive))
+    from control.friends import transport_gateway
+    core.require(transport_gateway.__file__ == str(archive) + '/control/friends/transport_gateway.py', 'HTTP_PAID_MODULE_ORIGIN')
+    gateway = transport_gateway.Gateway(SimpleNamespace(ROOT=AWG))
+    state = gateway.load()
+    return state, dict(archive_sha256=PAID_SHA, module=transport_gateway.__file__, validated=True)
+
+
+def validate_empty_gateway(readback, node):
+    state = readback.get('state')
+    core.require(readback.get('node') == node and isinstance(state, dict)
+                 and state == dict(schema=1, node='nl-amsterdam-' + node[-1], records={}, observed_at=state.get('observed_at'))
+                 and type(state.get('observed_at')) is int and state['observed_at'] > 0
+                 and readback.get('paid_validation', {}).get('validated') is True
+                 and readback['paid_validation']['archive_sha256'] == PAID_SHA, 'HTTP_PAID_PRESTATE_UNKNOWN')
+    core.require(readback['peers'] == [] and not readback['awg'].strip()
+                 and readback['tcp'].get('users', []) == [] and readback['records'] == [], 'HTTP_GATEWAY_NOT_EMPTY')
+
+
 def gateway_setup():
     from scripts.owner_week_service_sandbox import guest_boundary, put, run
     node = guest_boundary().lower()
     core.require(node in NODES, 'HTTP_GATEWAY_SCOPE')
+    core.require(os.geteuid() == 0, 'HTTP_PAID_OWNER')
     put(AWG / 'settings.json', core.canonical(dict(network='10.91.' + node[-1] + '.0/24')))
     put(AWG / 'transport-enforcement.json', core.canonical(dict(schema=1, profile='paid-transports-v2',
                                                             node='nl-amsterdam-' + node[-1], enabled=True)))
+    initialize_paid_state(AWG, 'nl-amsterdam-' + node[-1])
     with sqlite3.connect(AWG / 'peers.db') as database:
         database.execute('CREATE TABLE peers (id INTEGER PRIMARY KEY AUTOINCREMENT, public TEXT UNIQUE NOT NULL)')
     (AWG / 'peers.db').chmod(0o600)
@@ -223,12 +263,12 @@ def gateway_readback():
     from scripts.owner_week_service_sandbox import guest_boundary, run
     with sqlite3.connect(AWG / 'peers.db') as database:
         peers = list(database.execute('SELECT id,public FROM peers ORDER BY id'))
-    state = AWG / 'transport-state.json'
+    state, validation = paid_readback()
     records = Path('/opt/fc-test/http-requests.jsonl')
     return dict(node=guest_boundary().lower(), peers=peers,
         awg=run([str(AWG / 'awg'), 'show', 'fcopen31', 'allowed-ips']).stdout.decode(),
         tcp=json.loads(run([str(TCP / 'xray'), 'api', 'inbounduser', '--server=127.0.0.1:18085', '-tag=friends']).stdout),
-        state=json.loads(state.read_bytes()) if state.exists() else None,
+        state=state, paid_validation=validation,
         records=[json.loads(line) for line in records.read_text().splitlines()] if records.exists() else [])
 
 
@@ -286,7 +326,7 @@ def post(path, value):
         connection.close()
 
 
-def qualify():
+def qualification_steps():
     from scripts.owner_week_service_sandbox import guest_boundary, run, put, save, route_chain
     core.require(guest_boundary() == 'RU', 'HTTP_CLIENT_SCOPE')
     imports()
@@ -347,16 +387,21 @@ def qualify():
             wrong = dict(valid, signature=base64.b64encode(bytes(64)).decode())
             cases = {}
             for mode, payload in [('bad-proof', wrong), ('positive', valid), ('spent-proof', valid)]:
+                yield dict(phase='before', node=node, case=mode, operation=spec['operation'])
                 save('/opt/fc-test/http-' + node + '-' + mode + '.intent.json', dict(operation=spec['operation'], outcome='UNKNOWN', replay='FORBIDDEN'))
                 before = time.time()
                 cases[mode] = dict(started_at=before, response=post(path, payload), finished_at=time.time())
+                yield dict(phase='after', node=node, case=mode, operation=spec['operation'])
             fresh = proof('gateway:' + target)
+            yield dict(phase='before', node=node, case='bad-binding', operation=spec['operation'])
+            save('/opt/fc-test/http-' + node + '-bad-binding.intent.json', dict(operation=spec['operation'], outcome='UNKNOWN', replay='FORBIDDEN'))
             KEY.write_bytes(key + b'\n')
             try:
                 before = time.time()
                 cases['bad-binding'] = dict(started_at=before, response=post(path, fresh), finished_at=time.time())
             finally:
                 KEY.write_bytes(key)
+            yield dict(phase='after', node=node, case='bad-binding', operation=spec['operation'])
             with sqlite3.connect(ROOT / 'access.db') as database:
                 device = database.execute('SELECT device,public,wg,tcp,revoked FROM devices WHERE device=?', (identity.reference,)).fetchone()
                 import hashlib
@@ -380,6 +425,101 @@ def qualify():
     return result
 
 
+_qualification = None
+
+
+def qualify():
+    global _qualification
+    core.require(_qualification is None, 'HTTP_REPLAY_FORBIDDEN')
+    _qualification = qualification_steps()
+    return qualification_next()
+
+
+def qualification_next():
+    core.require(_qualification is not None, 'HTTP_NOT_STARTED')
+    try:
+        return dict(done=False, barrier=next(_qualification))
+    except StopIteration as finished:
+        return dict(done=True, result=finished.value)
+
+
+def qualification_close():
+    if _qualification is not None:
+        _qualification.close()
+    path = Path('/opt/fc-test/http.result.json')
+    return json.loads(path.read_bytes()) if path.exists() else dict(observation_error='HTTP_RESULT_UNKNOWN')
+
+
+def run_qualification(controller, guests, evidence):
+    from scripts.owner_week_service_sandbox import save
+    deadline = time.monotonic() + 120
+    observations = []
+    first_native_failure = None
+    def request(guest, action):
+        remaining = deadline - time.monotonic()
+        core.require(remaining > 0, 'HTTP_QUALIFICATION_DEADLINE')
+        return guest.request(action, _timeout=remaining)
+    try:
+        step = request(controller, 'http-qualify')
+        while not step['done']:
+            observed = dict(barrier=step['barrier'], readbacks={
+                node: request(guests[node.upper()], 'http-readback') for node in NODES})
+            save(evidence / ('http-observation-' + str(len(observations)) + '.json'), observed)
+            observations.append(observed)
+            if first_native_failure is None:
+                for node, value in observed['readbacks'].items():
+                    failed = next((record for record in value['records'] if record['returncode'] != 0), None)
+                    if failed is not None:
+                        first_native_failure = dict(stage='PINNED_REGISTER', node=node,
+                            returncode=failed['returncode'], stderr=failed['stderr'], barrier=step['barrier'])
+                        break
+            step = request(controller, 'http-next')
+        result = step['result']
+    except Exception as error:
+        result = controller.request('http-close', _timeout=15)
+        result['observation_error'] = str(error)
+    result['causal_readbacks'] = observations
+    if first_native_failure is not None:
+        result['first_native_failure'] = first_native_failure
+    return result
+
+
+def evaluate_causality(result, readbacks):
+    observations = result.get('causal_readbacks')
+    core.require(not result.get('observation_error') and isinstance(observations, list)
+                 and len(observations) == 16, 'HTTP_RECEIVER_OBSERVATION_UNKNOWN')
+    previous = {node: [] for node in NODES}
+    offset = 0
+    for selected in NODES:
+        for mode in ('bad-proof', 'positive', 'spent-proof', 'bad-binding'):
+            pair = observations[offset:offset + 2]
+            offset += 2
+            snapshots = []
+            for phase, observed in zip(('before', 'after'), pair):
+                core.require(observed.get('barrier') == dict(phase=phase, node=selected, case=mode,
+                    operation=result['operation']), 'HTTP_OBSERVATION_SCOPE')
+                values = observed.get('readbacks')
+                core.require(isinstance(values, dict) and set(values) == set(NODES), 'HTTP_RECEIVER_OBSERVATION_UNKNOWN')
+                snapshot = {}
+                for node in NODES:
+                    value = values[node]
+                    core.require(isinstance(value, dict) and value.get('node') == node
+                                 and isinstance(value.get('records'), list), 'HTTP_RECEIVER_OBSERVATION_UNKNOWN')
+                    core.require(all(record.get('node') == node and record.get('operation') == result['operation']
+                                     for record in value['records']), 'HTTP_RECEIVER_SCOPE')
+                    snapshot[node] = value['records']
+                snapshots.append(snapshot)
+            before, after = snapshots
+            core.require(before == previous, 'HTTP_UNCORRELATED_DISPATCH')
+            expected = copy.deepcopy(before)
+            if mode == 'positive':
+                expected[selected] = readbacks[selected]['records']
+                core.require(len(expected[selected]) == 1 and not before[selected], 'HTTP_POSITIVE_DISPATCH')
+            core.require(after == expected, 'HTTP_NEGATIVE_DISPATCH' if mode != 'positive' else 'HTTP_POSITIVE_DISPATCH')
+            previous = after
+    core.require(previous == {node: readbacks[node]['records'] for node in NODES}, 'HTTP_UNCORRELATED_DISPATCH')
+
+
 def evaluate(result, readbacks):
     core.require(result.get('binding_restored') is True and set(result.get('cases', {})) == set(NODES), 'HTTP_CASES_INCOMPLETE')
     for node in NODES:
@@ -390,7 +530,9 @@ def evaluate(result, readbacks):
         core.require(all(positive['body'][name] == expected[name] for name in ('device', 'address', 'tcp_id', 'gateway_id'))
                      and positive['body']['country'] == 'nl' and positive['body']['catalog'] == expected['catalog'], 'HTTP_RESPONSE_BINDING')
         records = readback['records']
-        core.require(len(records) == 1 and records[0]['returncode'] == 0 and records[0]['operation'] == result['operation'], 'HTTP_NATIVE_RECORD_COUNT')
+        core.require(readback['node'] == node and len(records) == 1 and records[0]['returncode'] == 0
+                     and records[0]['operation'] == result['operation'] and records[0]['node'] == node, 'HTTP_NATIVE_RECORD_COUNT')
+        core.require(records[0]['receiver_sha256'] == RECEIVER_SHA and records[0]['paid_sha256'] == PAID_SHA, 'HTTP_NATIVE_PINS')
         request = records[0]['request']
         core.require(all(request[name] == expected[name] for name in ('device', 'public_key', 'tcp_id')), 'HTTP_RECEIVER_REQUEST_BINDING')
         core.require(records[0]['response'] == dict(public_key=expected['public_key'], address=expected['address'], transport='amneziawg-3.1'), 'HTTP_RECEIVER_REPLY')
@@ -400,13 +542,17 @@ def evaluate(result, readbacks):
                      and users[0]['account']['id'] == expected['tcp_id'], 'HTTP_NATIVE_TCP_STATE')
         core.require(set(readback['state']['records']) == {expected['device']}
                      and readback['state']['records'][expected['device']]['applied']['allowed'] is True, 'HTTP_PAID_APPLIED')
+        core.require(readback['state']['schema'] == 1 and readback['state']['node'] == expected['gateway_id']
+                     and readback['paid_validation']['validated'] is True
+                     and all(readback['state']['records'][expected['device']]['decision'][name] == expected[name]
+                             for name in ('device', 'public_key', 'tcp_id')), 'HTTP_PAID_BINDING')
+        core.require(entry['api_device'] == [expected['device'], expected['public_identity'],
+                     expected['public_key'], expected['tcp_id'], 0], 'HTTP_API_IDENTITY')
         core.require(cases['bad-proof']['response']['status'] in (400, 403)
                      and cases['spent-proof']['response']['status'] == 403
                      and cases['bad-binding']['response']['status'] == 503
                      and entry['binding_negative_proof_consumed'] == 1, 'HTTP_NEGATIVE_REFUSAL')
-        for mode in ('bad-proof', 'spent-proof', 'bad-binding'):
-            core.require(not any(cases[mode]['started_at'] <= record['at'] <= cases[mode]['finished_at']
-                for other in readbacks.values() for record in other['records']), 'HTTP_NEGATIVE_DISPATCH')
+    evaluate_causality(result, readbacks)
     return 'PASS'
 
 
