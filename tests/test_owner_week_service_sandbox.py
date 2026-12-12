@@ -11,8 +11,94 @@ import pytest
 from scripts import owner_week_adapter as adapter
 from scripts import owner_week_native_inputs as native_inputs
 from scripts import owner_week_load_sandbox as native_load
+from scripts import owner_week_root_sandbox as native_root
 from scripts import owner_week_service_sandbox as sandbox
 from scripts import owner_week_successor as core
+
+
+@pytest.mark.parametrize('defect', [None, 'source', 'identity', 'helper', 'override', 'modules', 'carrier'])
+def test_root_selection_preserves_installed_set_without_http(retained, tmp_path, monkeypatch, defect):
+    previous, old, candidate, overrides = retained
+    names = ['production_transport.py', 'scheduled_evaluate.py'] + ['module' + str(index) + '.py' for index in range(12)]
+    modules, sources = {}, {}
+    for name in names:
+        raw = name.encode()
+        path = native_root.RUNTIME + '/' + name
+        target = tmp_path / 'executable_sources' / path.lstrip('/')
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(raw + b'broken' if defect == 'source' and name == names[0] else raw)
+        sources[path] = dict(sha256=core.digest(raw), mode=0o600, uid=0, gid=0)
+        modules[name] = core.digest(raw)
+    monkeypatch.setattr(native_root, 'SOURCE_SHA', core.digest(core.canonical(modules)))
+    monkeypatch.setattr(native_root, 'CLIENTS', {name: (filename, modules[filename])
+        for name, filename in [('renewal', names[0]), ('directory', names[1])]})
+    properties = dict(User='root', Group='', Environment='', SupplementaryGroups='')
+    report = dict(consumers={name: dict(unit=adapter.UNITS[name], installed_properties=properties,
+        source_paths=list(sources)[:-1] if defect == 'modules' else list(sources)) for name in native_root.CLIENTS},
+        executable_sources=sources, original_carriers=copy.deepcopy(previous['carriers']['files']),
+        native_ready=False, vm_launch_allowed=False)
+    report['consumers']['http'] = dict(native_ready=False, missing_sources=['not-selected'])
+    if defect == 'helper':
+        next(value for path, value in report['original_carriers'].items()
+             if path.endswith('-root/owner_control_ssh.py'))['sha256'] = '0' * 64
+    transitions = copy.deepcopy(overrides)
+    if defect == 'override':
+        transitions[adapter.UNITS['renewal']]['sha256'] = '0' * 64
+    generation = copy.deepcopy(candidate)
+    if defect == 'carrier':
+        next(value for path, value in generation['carriers']['files'].items()
+             if path.endswith('-root/owner_control_ssh.py'))['sha256'] = '0' * 64
+    identity = dict(uid=0, gid=1 if defect == 'identity' else 0, groups=[0], environment_files=[])
+    (tmp_path / 'inventory.private.json').write_text(json.dumps(report))
+    if defect:
+        with pytest.raises(core.Rejected, match='ROOT_'):
+            native_root.selected_inputs(tmp_path, generation, transitions, identity)
+    else:
+        selected = native_root.selected_inputs(tmp_path, generation, transitions, identity)
+        assert set(selected['consumers']) == {'renewal', 'directory'}
+        assert selected['source_files'] == modules and len(modules) == 14
+        assert report['native_ready'] is report['vm_launch_allowed'] is False
+
+
+@pytest.mark.parametrize('mask', [0o022, 0o077])
+def test_canonical_profile_parent_is_explicit_under_private_umask(tmp_path, monkeypatch, mask):
+    import stat
+    import sys
+    folder = tmp_path / 'node'
+    (folder / 'live').mkdir(parents=True)
+    for name in ('gateway.json', 'directory.json'):
+        (folder / 'live' / name).write_bytes(b'{}')
+        (folder / 'live' / name).chmod(0o600)
+    def metadata(info):
+        return dict(uid=info.st_uid, gid=info.st_gid, mode=stat.S_IMODE(info.st_mode))
+    class Locator:
+        @classmethod
+        def load(cls, path):
+            value = json.loads(path.read_bytes())
+            assert Path(value['profile']).parent.stat().st_mode & 0o777 == 0o750
+            assert Path(value['profile']).stat().st_mode & 0o777 == 0o640
+            assert Path(value['operations']).stat().st_mode & 0o777 == 0o700
+            return cls()
+        def validate(self):
+            pass
+    monkeypatch.setitem(sys.modules, 'control.friends.profile_store', SimpleNamespace(Locator=Locator, metadata=metadata))
+    ownership = []
+    monkeypatch.setattr(os, 'chown', lambda path, uid, gid: ownership.append((path, uid, gid)))
+    old_mask = os.umask(mask)
+    try:
+        binding = native_root.canonical_locator(folder)
+    finally:
+        os.umask(old_mask)
+    assert binding['profile_locator_sha256'] == core.digest(Path(binding['profile_locator']).read_bytes())
+    assert ownership == [(folder / 'canonical', 0, 991), (folder / 'canonical/profile.json', 0, 991)]
+    assert (folder / 'control').stat().st_mode & 0o777 == 0o700
+
+
+@pytest.mark.parametrize('consumer', ['renewal', 'directory'])
+@pytest.mark.parametrize('restored', [False, True])
+def test_root_acceptance_never_promotes_missing_native_evidence(consumer, restored):
+    with pytest.raises(core.Rejected, match='ROOT_BINDING_NOT_RESTORED|ROOT_NATIVE_CLIENT_FAILED'):
+        native_root.evaluate(consumer, dict(cases={}, binding_restored=restored), {}, {})
 
 
 def test_native_dependency_conflict_fails_closed():

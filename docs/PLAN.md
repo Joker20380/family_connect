@@ -21,6 +21,19 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-ROOT: checkpoint, stop.**
+One fresh operation reached PREPARE_IMAGES only: PROFILE_PARENT_METADATA under umask077;
+zero guests started. First failure and raw UNKNOWN flush retained; no second launch/replay.
+Root selection, exact14-module source/receiver fixture bindings and two qualification-unit
+execution paths are implemented, not natively accepted. Explicit0750 canonical-parent fix
+passes offline construction under077; private authority/state/history retain0700/0600.
+306 OWNER tests PASS;42 pins and prior R4/load evidence preserved; cleanup PASS; production1/0.
+Completion gate still requires actual renewal inspect and directory READ_ONLY_SECURITY_SNAPSHOT
+on both NL, process namespace and independent route/readback evidence, refusal tests,
+predecessor availability and flush3/3 in a separately authorized fresh rehearsal.
+HTTP readiness does not block root selection. No automatic next run, HTTP, switch/login,
+scheduled issuance, production apply or2B.2; overall2B.1 remains NOT_ACCEPTED.
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-LOAD: selected load gate PASS; stop.**
 One92.489s isolated operation qualifies pinned `monitor.remote` through actual load
 carrier/successor/forced snapshot receiver on NL1/NL2. Independent semantic readback,

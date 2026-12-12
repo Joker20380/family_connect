@@ -1,5 +1,20 @@
 # Текущее состояние / Current state
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-ROOT: pre-VM failure; NOT_ACCEPTED.**
+VPN dad9, start51f4d3ad, session14:53UTC. The sole admitted operation
+`preview-sandbox-2081070a05a843d1` failed in PREPARE_IMAGES after1.331s:
+private umask077 reduced the canonical profile parent to0700; pinned Locator required0750.
+No guest boot/effects; renewal/directory NL1/NL2, namespace/routes, native negatives and
+new predecessor availability checks NOT_RUN. Raw flush UNKNOWN retained, not3/3 ACKs;
+cleanup PASS: no task-owned VM/container/socket/agent, generated authority/disks removed.
+Source correction sets only the canonical parent0750, preserving private root/state/history0700;
+offline networkless fixture construction under077 passes, but does not qualify consumers.
+306 OWNER tests PASS (293 baseline+13);42 pins and accepted R4/native-load capsules unchanged.
+Production read-only metadata connections/mutations **1/0**; sandbox production0/0.
+Next barrier: separately authorized fresh root rehearsal of corrected source; no replay here.
+HTTP NOT_RUN; accepted load remains accepted; overall2B.1 NOT_ACCEPTED, no production readiness.
+See [root checkpoint](releases/2026-12-12-owner-week-successor.md#owner-week-successor-2b1-native-root--pre-vm-checkpoint).
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-LOAD: NATIVE LOAD PASS.**
 VPN dad9, starteb2e7d20; one92.489s networkless rehearsal, operation
 `preview-sandbox-07805d9ab33a4ceb`. Pinned monitorf9ec91fb `monitor.remote` in a separate

@@ -7,6 +7,35 @@ The legacy week and incident packages remain unchanged.
 
 ## Trust and inputs
 
+### Native root checkpoint (12December)
+
+`owner_week_service_sandbox.py --consumer root --native-inputs "$PREPARED_PACKAGE"
+--load-identity "$ROOT_IDENTITY" --root-dependencies "$ROOT_DEPENDENCIES"` selects only
+renewal and directory; the identity argument is shared with the existing load launcher.
+Use the retained reproducible launcher and all ordinary trust/tools/inventory/new-root
+arguments. This is not permission to rerun an exhausted operation. Offline preparation
+still returns `native_ready=false`, `vm_launch_allowed=false`; flags cannot authorize execution.
+
+The root implementation pins installed14-module maintenance aggregate e9fd3175, transport
+596120f5 and scheduled evaluator53f5e256. The saved restricted receiver0120dad0 and saved
+API archive24713376 are distinct: only the API archive is reused from the later package,
+not its different maintenance source set. Test keys, anchors, certificates, CRLs, profile
+locators, participant state and directories are generated independently; original helper
+bytes are unchanged. Only two restricted-sync routes are enabled in the root fixture.
+Every nested carrier file hash/owner/mode is checked. The locator publisher inode/device
+is explicitly rebound to the actual guest filesystem before constructing the node.
+
+Do not recursively chmod root fixtures. Canonical profile parent must be explicitly0750
+root:reader and profile0640; authority/state/history/control remain private0700/0600.
+Both preflight and image preparation must use umask077. The first root attempt missed
+that equivalence and failed before guest boot. Its failure/UNKNOWN record is immutable;
+the corrected offline construction is not native acceptance. Units must verify actual
+identity/environment/sandbox/wrapper/socket namespace, real receiver records, participant
+readback and refusal/no-fallback before transport negatives stop successor. Start intents
+remain UNKNOWN/no-replay until confirmed; unconfirmed stop aborts the whole operation.
+The sole root attempt has no live namespace/route/negative/predecessor/flush acceptance.
+HTTP remains NOT_RUN and its isolated ordinary-registration scenario is unchanged.
+
 Native preparation has a separate offline-only entry point:
 `scripts/owner_week_native_inputs.py --trust "$PRIVATE_TRUST" --trust-sha256 "$TRUST_SHA256"
 --tools "$PINNED_WEEK_TOOLS" --inventory "$RETAINED_INVENTORY" --sources "$SOURCE_MAP"

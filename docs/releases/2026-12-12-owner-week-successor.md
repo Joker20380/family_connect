@@ -1,5 +1,57 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-ROOT — pre-VM checkpoint
+
+Session started12December14:53UTC on VPN dad9, branch
+`feature/device-technical-metadata-20261115`, expected/start51f4d3ad18713633b2d7b769373fae627506d418.
+Private evidence/launcher: `/mnt/data/family-connect-work/week-successor-2b1-native-root-20261212/`.
+One admitted operation `preview-sandbox-2081070a05a843d1`; actual capacity12.347GiB >12GiB,
+normal3x512MiB guests/2400MiB runner gate unchanged. Attempt stopped after1.331s in
+PREPARE_IMAGES, before any QEMU guest or transport stage. No second launch occurred.
+
+First failure: pinned canonical-profile Locator rejected PROFILE_PARENT_METADATA because
+umask077 reduced requested0750 parent to0700. Earlier offline container validation used
+022 and missed this difference. Failed source capsule, first failure and raw UNKNOWN
+evidence/flush fields are preserved. Source fix explicitly chmods only the canonical
+profile parent0750, never recursively opens root authority/state/history. A subsequent
+offline, networkless container check under077 constructs both real pinned nodes successfully;
+this is fixture validation only, not client/native/VM acceptance.
+
+| Check | NL1 | NL2 | Executed native evidence |
+| --- | --- | --- | --- |
+| renewal `SshNode.call(inspect)` | NOT_RUN | NOT_RUN | no service/client/receiver invocation |
+| directory `scheduled_evaluate.read_gateway` | NOT_RUN | NOT_RUN | no service/client/receiver invocation |
+| namespace / successor route proofs | NOT_RUN | NOT_RUN | guest boot never reached |
+| native / transport negatives | NOT_RUN | NOT_RUN | no route mutation |
+| predecessor availability | NOT_RUN | NOT_RUN | original42 pinned files unchanged |
+
+The prepared root module preserves exact installed14-module aggregate
+`e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc`, transport596120f5,
+directory53f5e256 and unchanged carrier helpers. Saved compatible receiver0120dad0
+and API archive24713376 are separately pinned; no replacement maintenance modules/source
+expectation are used. Test-only keys, known_hosts, anchors, signed delegation/CA/leaf/CRL,
+canonical profiles/directories and participant configurations use actual project constructors.
+Root carrier routes are narrowed to the two selected restricted-sync destinations, with
+explicit test bindings and full nested hashes/ownership. Separate unit code uses saved
+installed settings and approved renderer, writes no-replay intents, records live process
+namespace/wrapper/socket bindings and actual receiver results, and restores negative bindings.
+This execution code remains unqualified by a live rehearsal.
+
+One narrow production read-only RU connection fetched only both EnvironmentFiles properties
+(empty) and root UID/GID/groups0/0/[0]. Production connections/mutations1/0;
+sandbox production0/0. No production service/OWNER/agent/even-worktree changes.
+Cleanup PASS: generated authority, rootfs/disks, container and sockets removed; independent
+audit found no active test QEMU/container/socket/agent. Flush3/3 **not obtained**: zero
+guests existed, raw harness UNKNOWN retained rather than rewritten to PASS.
+
+Baseline293 and final306 OWNER tests PASS/no skips (13 new selection/permission/fail-closed
+tests), installed control/identity lockfile versions matched. All42 pins, prepared17
+sources/carriers, accepted R4 and native-load SHA256SUMS pass unchanged. R2/R3 UNKNOWN untouched.
+First remaining gate: separately authorized fresh root rehearsal of corrected source.
+HTTP NOT_RUN; overall2B.1 NOT_ACCEPTED; prior native load acceptance preserved.
+No production readiness, HTTP implementation, switch/login/apply/issuance/2B.2.
+Source checkpoint only; rollback is ordinary source revert, no production rollback needed.
+
 ## OWNER-WEEK-SUCCESSOR-2B.1-NATIVE-LOAD — native load PASS
 
 Started12December14:30UTC in VPN dad9 on

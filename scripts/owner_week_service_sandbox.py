@@ -36,6 +36,7 @@ MIN_DISK_BYTES = 12 * 1024**3
 ROLES = ('RU', 'NL1', 'NL2')
 FILES = ('scripts/owner_week_service_sandbox.py', 'scripts/owner_week_successor.py',
          'scripts/owner_week_load_sandbox.py',
+         'scripts/owner_week_root_sandbox.py',
          'scripts/mesh_kernel_resources.py', 'scripts/test_mesh_host_rpc_kernel.py')
 GATEWAYS = {'nl1': '185.10.158.212', 'nl2': '185.10.158.196'}
 TRANSPORT_STAGES = ('STAGE_NEW_ROUTE', 'VERIFY_NEW_ROUTE')
@@ -738,6 +739,17 @@ def guest_agent():
                     else:
                         path = Path('/opt/fc-test/load-requests.jsonl')
                         result = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+                elif action in ('root-setup', 'root-readback', 'root-qualify', 'root-records'):
+                    from scripts import owner_week_root_sandbox as native_root
+                    if action == 'root-setup':
+                        result = native_root.gateway_setup()
+                    elif action == 'root-readback':
+                        result = native_root.readback()
+                    elif action == 'root-qualify':
+                        result = native_root.qualify(request['consumer'])
+                    else:
+                        path = Path(native_root.RECEIVER + '/requests.jsonl')
+                        result = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
                 elif action == 'diagnostics':
                     result = guest_diagnostics()
                 elif action == 'network-readback':
@@ -807,6 +819,10 @@ def prepare_images(root):
     if (root / 'load.json').exists():
         from scripts import owner_week_load_sandbox as native_load
         load_grant = native_load.prepare_tree(tree, root)
+    root_grant = None
+    if (root / 'root.json').exists():
+        from scripts import owner_week_root_sandbox as native_root
+        root_grant = native_root.prepare_tree(tree, root)
     unit = 'fc-kernel-fixture.service'
     put(tree / 'etc/systemd/system' / unit, '[Unit]\nAfter=local-fs.target\n[Service]\n'
         'ExecStart=/usr/bin/python3.14 /opt/fc-source/scripts/owner_week_service_sandbox.py --guest\n'
@@ -829,6 +845,8 @@ def prepare_images(root):
             grants.append(line)
         if load_grant is not None and role in ('NL1', 'NL2'):
             grants.append(load_grant)
+        if root_grant is not None and role in ('NL1', 'NL2'):
+            grants.append(root_grant)
         put(test / 'authorized_keys', '\n'.join(grants) + '\n')
         put(tree / 'etc/fc-fixture-role', role)
         put(tree / 'etc/hostname', 'fc-owner-test-' + role.lower())
@@ -1035,6 +1053,8 @@ def inside(root):
         result['potential_guest_effects'] = True
         result['active_stage'] = 'SETUP_GUESTS'
         result['setup'] = {role: guest.request('setup') for role, guest in guests.items()}
+        if (root / 'root.json').exists():
+            result['root_prestate'] = {node: guests[node.upper()].request('root-setup') for node in core.NODES}
         result['qemu_after_setup'] = qemu_link_readback(guests, root / 'backend-after-setup.json')
         result['active_stage'] = 'ETHERNET_QUALIFICATION'
         result['ethernet'] = qualify_ethernet(guests, root)
@@ -1076,6 +1096,23 @@ def inside(root):
                 result['native_consumers']['load'] = 'FAIL'
                 result['load']['first_failure'] = str(error)
             save(root / 'native-load.json', result['load'])
+        if (root / 'root.json').exists():
+            from scripts import owner_week_root_sandbox as native_root
+            result['selected_native_consumers'] = ['renewal', 'directory']
+            result['root'] = {}
+            for consumer in ('renewal', 'directory'):
+                result['active_stage'] = 'NATIVE_' + consumer.upper()
+                result['root'][consumer] = controller.request('root-qualify', consumer=consumer, _timeout=100)
+                records = {node: guests[node.upper()].request('root-records') for node in core.NODES}
+                readbacks = {node: guests[node.upper()].request('root-readback') for node in core.NODES}
+                require(readbacks == result['root_prestate'], 'ROOT_PARTICIPANT_STATE_CHANGED')
+                result['root'][consumer].update(independent_records=records, independent_readbacks=readbacks)
+                try:
+                    result['native_consumers'][consumer] = native_root.evaluate(consumer, result['root'][consumer], readbacks, records)
+                except Exception as error:
+                    result['native_consumers'][consumer] = 'FAIL'
+                    result['root'][consumer]['first_failure'] = str(error)
+                save(root / ('native-' + consumer + '.json'), result['root'][consumer])
         result['active_stage'] = 'NEGATIVE_ROUTES'
         result['negative_routes'] = controller.request('negative-routes')
         result['active_stage'] = 'PRESERVE_PREDECESSOR'
@@ -1083,6 +1120,8 @@ def inside(root):
         result['status'] = 'TRANSPORT_QUALIFIED_NATIVE_CONSUMERS_NOT_RUN'
         if result['native_consumers']['load'] == 'PASS':
             result['status'] = 'TRANSPORT_QUALIFIED_NATIVE_LOAD_PASS'
+        if all(result['native_consumers'][name] == 'PASS' for name in ('renewal', 'directory')):
+            result['status'] = 'TRANSPORT_QUALIFIED_NATIVE_ROOT_PASS'
     except Exception as error:
         result['first_failure'] = dict(error_type=type(error).__name__, reason=str(error)[:4096],
                                        at=time.time(), elapsed=time.monotonic() - started, stage=result['active_stage'])
@@ -1149,6 +1188,8 @@ def host_exit_code(inside_code, outcome, cleanup):
     verified = outcome is not None and acceptance(outcome)['transport_run_acceptance'] == 'PASS'
     if outcome is not None and outcome.get('selected_native_consumer'):
         verified = verified and outcome['native_consumers'].get(outcome['selected_native_consumer']) == 'PASS'
+    if outcome is not None and outcome.get('selected_native_consumers'):
+        verified = verified and all(outcome['native_consumers'].get(name) == 'PASS' for name in outcome['selected_native_consumers'])
     removed = all(cleanup.get(key) is True for key in ('container_absent', 'sockets_removed', 'authority_removed'))
     return 0 if inside_code == 0 and verified and removed else 1
 
@@ -1186,7 +1227,7 @@ def image_preflight(image, runner):
     return dict(runner=runner, guest=image, runner_check=runner_check.decode(), guest_check=guest_check.decode())
 
 
-def launch(root, trust_path, tools, inventory_path, consumer=None, native_inputs=None, identity_path=None):
+def launch(root, trust_path, tools, inventory_path, consumer=None, native_inputs=None, identity_path=None, root_dependencies=None):
     from scripts import owner_week_adapter as adapter
     require(not root.exists(), 'NEW_PRIVATE_ROOT_REQUIRED')
     capacity = resource_admission(root)
@@ -1215,6 +1256,17 @@ def launch(root, trust_path, tools, inventory_path, consumer=None, native_inputs
             identity = json.loads(Path(identity_path).read_bytes())
             save(root / 'load.json', native_load.selected_inputs(native_inputs, value,
                 transition['units'][adapter.UNITS['load']], identity))
+        if consumer == 'root' and generation == 'new':
+            from scripts import owner_week_root_sandbox as native_root
+            require(native_inputs is not None and identity_path is not None and root_dependencies is not None, 'ROOT_INPUTS_REQUIRED')
+            identity = json.loads(Path(identity_path).read_bytes())
+            save(root / 'root.json', native_root.selected_inputs(native_inputs, value, transition['units'], identity))
+            dependencies = json.loads((Path(root_dependencies).parent / 'dependencies.private.json').read_bytes())
+            for relative, expected in dependencies.items():
+                source = Path(root_dependencies) / relative
+                require(core.digest(source.read_bytes()) == expected, 'ROOT_DEPENDENCY_PIN')
+                put(root / 'root-dependencies' / relative, source.read_bytes())
+            save(root / 'root-dependencies.json', dependencies)
     capsule = root / 'source'
     for name in FILES:
         put(capsule / name, (SOURCE / name).read_bytes(), 0o644)
@@ -1282,9 +1334,10 @@ def main():
     parser.add_argument('--trust')
     parser.add_argument('--tools')
     parser.add_argument('--inventory')
-    parser.add_argument('--consumer', choices=('load',))
+    parser.add_argument('--consumer', choices=('load', 'root'))
     parser.add_argument('--native-inputs')
     parser.add_argument('--load-identity')
+    parser.add_argument('--root-dependencies')
     arguments = parser.parse_args()
     if arguments.guest:
         guest_agent()
@@ -1297,7 +1350,7 @@ def main():
     else:
         require(all((arguments.trust, arguments.tools, arguments.inventory)), 'RETAINED_INPUTS_REQUIRED')
         return launch(arguments.run.absolute(), arguments.trust, arguments.tools, arguments.inventory,
-                      arguments.consumer, arguments.native_inputs, arguments.load_identity)
+                      arguments.consumer, arguments.native_inputs, arguments.load_identity, arguments.root_dependencies)
     return 0
 
 
