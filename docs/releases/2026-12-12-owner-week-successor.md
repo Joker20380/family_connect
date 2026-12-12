@@ -14,6 +14,37 @@ OWNER tests PASS/no skips before the sole new rehearsal. No installed/public ver
 change, deployment or production connection. R2/R3 UNKNOWN remain untouched.
 Rollback: source-only revert of the isolated harness; no service rollback required.
 
+### R4 result — transport PASS, native consumers not accepted
+
+Exactly one fresh operation `preview-sandbox-d63fb719ec9243ea`, executed source
+6d609bc6c7be7af82c2083891c01b013c7d66834, duration93.345s, no first failure. Immutable
+guest7110fc4a…/runner eedc1779… preflight, sequential boot, reciprocal backend ownership,
+MAC/address/source/reverse routes and four-direction Ethernet (3/3 each) PASS.
+Four capture windows and strict stopped full-file parsing PASS, six exact nonce-bound
+frames per endpoint. Existing successful cleanup removed raw pcaps; private summaries,
+real capture windows, frame hashes and full-file validation receipt remain retained.
+Predecessor NL1/NL2 PASS; successor NL1/NL2 PASS; PARALLEL_FORWARDING PASS. Independent
+gateway logs contain4 exact normal/parallel records each. Wrong key on both gateways,
+old forwarding, swapped gateway, wrong port and missing listener correctly rejected;
+predecessor verification after successor shutdown PASS. No fallback or timeout extension.
+All3 flush ACKs, diagnostics and process cleanup PASS; all3 ACPI waits timed out separately.
+Own QEMU/runner/sockets, rootfs/export, guest disks and test signing/agent keys removed;
+no active test remainder. Host OWNER/agent and production unchanged (connections/mutations0/0).
+
+Capacity10,933,489,664→13,376,077,824bytes before admission (10.18→12.46GiB); strict
+>12GiB gate unchanged. Archived stopped closure-kernel-as NL1/NL2 and
+closure-kernel-at-20261211-1034 RU/NL1 as private `.img.r4.gz`, each fully restored and
+checked for original SHA256, size, UID/GID/mode/mtime before raw-copy removal. Manifest
+retains restoration metadata; decompress, restore ownership/mode/nanosecond timestamps
+and verify original SHA256 before use. No R2/R3 UNKNOWN image or capture modified;
+read-only R3 parser/hash check reconfirmed six frames per capture without creating windows.
+Post-cleanup capacity13,374,640,128bytes. Private package: `week-successor-2b1-r4-20261212`.
+Final retained-input tests268 PASS/0 FAIL/0 SKIP (original255+13 regressions);42 pins
+independently unchanged, exact executed capsule verified. TRANSPORT ACCEPTANCE PASS;
+native renewal/directory/load/HTTP NOT_RUN and overall2B.1 NOT_ACCEPTED. No remaining
+transport blocker; actual native service qualification remains separately unselected.
+No second run, SWITCH_CONSUMERS, login installation, production apply or2B.2.
+
 ## OWNER-WEEK-SUCCESSOR-2B.1-R3 — source qualification checkpoint
 
 Selected VPN dad9 branch starts at f00ca221436aa7b8c72fb9ac069b7b2769131c29.

@@ -21,13 +21,15 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-12December — **OWNER-WEEK-SUCCESSOR-2B.1-R4: selected one-run transport task.**
-Preserve42 pins, existing QEMU architecture and >12GiB gate. Bound early pcap reads
-to confirmed record-complete prefixes; incomplete additional evidence does not stop
-safe transport checks after mandatory Ethernet/identity/backend/route gates. Final
-acceptance still requires full stopped-file evidence, both generations, parallel
-forwarding, independent records, negatives, preservation and3 flush ACKs. No native
-consumer acceptance, switch, production apply or2B.2 follows from transport alone.
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-R4: transport completion gate PASS; stop.**
+The sole fresh operation passed both generations on NL1/NL2, parallel forwarding,
+independent records, negative routes and predecessor preservation. Early pcap prefix
+and stopped full-file evidence PASS; all3 flush ACKs and cleanup confirmed.268 OWNER
+tests PASS/no skips;42 pins unchanged. QEMU architecture, SSH timeouts, TTL, grants
+and >12GiB gate unchanged; no production connection/mutation or installed change.
+Native consumer services remain NOT_RUN, overall2B.1 NOT_ACCEPTED. Their qualification
+is a separate unselected task; do not start native consumers, SWITCH_CONSUMERS,
+login installation, production apply or2B.2 automatically. No second rehearsal.
 
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-R3: single run exhausted; stop.**
 Four-direction Ethernet and reciprocal QEMU backend ownership PASS. Four pcaps match

@@ -298,6 +298,11 @@ contradictions, replaced identity, wrong routes, isolation failures and unknown
 mutations never use that path. Final PASS still requires complete capture evidence.
 R3 remains NOT_ACCEPTED; never invent its missing historical capture windows.
 
+The single R4 rehearsal on6d609bc6 passed both real transport generations on both
+gateways, parallel forwarding, independent gateway records, negatives and predecessor
+preservation, with early-window/full-file capture evidence and all3 flush ACKs. Native
+renewal/directory/load/HTTP services were not qualified; overall2B.1 remains NOT_ACCEPTED.
+
 ### 2B.0 recovery boundaries
 
 The original inventory remains valid for at most120s: staging and switching after

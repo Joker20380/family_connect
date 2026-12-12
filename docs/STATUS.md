@@ -1,11 +1,16 @@
 # Текущее состояние / Current state
 
-12December — **OWNER-WEEK-SUCCESSOR-2B.1-R4: isolated transport qualification selected.**
-Growing-pcap tail regression reproduced (PCAP_RECORD) and fixed with fd-identity-bound
-prefix parsing; shutdown readback remains strict full-file. Only enumerated incomplete
-capture observations defer as UNKNOWN after independent Ethernet PASS; identity/nonce,
-route/isolation contradictions and unknown mutations still stop.268 retained-input
-OWNER tests PASS/no skips. One fresh rehearsal authorized; no production or2B.2.
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-R4: dual-generation TRANSPORT PASS.**
+One93.345s isolated run on6d609bc6: both QEMU links, all four Ethernet directions,
+four pcap windows and strict stopped-file evidence PASS. Predecessor and successor
+each verify NL1/NL2; parallel forwarding and independent normal/parallel records
+(4 per gateway) PASS. Wrong key/forwarding/gateway/port and missing-listener negatives
+reject correctly; predecessor remains usable after successor stop. All3 flush ACKs,
+diagnostics and cleanup PASS; ACPI timeouts separate. Own VMs/runner/sockets/test keys
+removed; R2/R3 UNKNOWN preserved.268 retained-input OWNER tests PASS/no skips;42 pins
+unchanged. Four more stopped historical images losslessly archived with full restore,
+SHA256/metadata checks; >12GiB gate passed at12.46GiB, unchanged. Production0/0.
+Native consumers NOT_RUN; overall2B.1 NOT_ACCEPTED. No switch/apply/2B.2; stop.
 
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-R3: Ethernet PASS; transport NOT_ACCEPTED.**
 One77.254s rehearsal on exact9fcb4a48: reciprocal QEMU TCP/PID/netdev/virtio/QMP
