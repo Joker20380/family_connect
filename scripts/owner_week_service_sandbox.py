@@ -47,6 +47,10 @@ LINKS = {
 ETHERNET_TYPE = 0x88B5
 ETHERNET_SOCKETS = {}
 CAPTURES = {'RU-nl1.pcap', 'RU-nl2.pcap', 'NL1-ru.pcap', 'NL2-ru.pcap'}
+INCOMPLETE_CAPTURE = frozenset(('FOUR_CAPTURES_REQUIRED', 'PCAP_FILE', 'PCAP_FORMAT', 'PCAP_HEADER',
+    'PCAP_ETHERNET_REQUIRED', 'PCAP_RECORD', 'PCAP_PACKET_LIMIT', 'PCAP_TRUNCATED', 'PCAP_TCP_HEADER',
+    'PCAP_WINDOW_BOUNDARY', 'PCAP_CAPTURE_LENGTH', 'PCAP_CAPTURE_WINDOW_REQUIRED',
+    'PCAP_SUMMARY_TRUNCATED', 'PCAP_ETHERNET_INCOMPLETE', 'PCAP_QUALIFICATION_INTERVAL'))
 
 
 class Guest(KernelGuest):
@@ -149,11 +153,11 @@ def qualify_ethernet(guests, root):
     nonce = uuid.uuid4().hex
     result = dict(nonce=nonce, started=time.time(), status='UNKNOWN')
     try:
-        result['capture_start'] = capture_snapshot(root)
+        result['capture_start'] = capture_observation(capture_snapshot, root)
         result['armed'] = {role: guest.request('ethernet-arm', nonce=nonce) for role, guest in guests.items()}
         result['sent'] = {role: guest.request('ethernet-send', nonce=nonce) for role, guest in guests.items()}
         result['received'] = {role: guest.request('ethernet-receive', nonce=nonce) for role, guest in guests.items()}
-        result['capture_end'] = capture_snapshot(root)
+        result['capture_end'] = capture_observation(capture_snapshot, root)
         for role, receipt in result['received'].items():
             for mac, record in receipt['records'].items():
                 peer_role = next(other for other in ROLES if record['peer'] in ethernet_peers(other))
@@ -593,11 +597,12 @@ def proxy(path):
             observe('end', dropped_events=max(0, events - 64))
 
 
-def banner_diagnostics():
+def banner_diagnostics(generation='old'):
     require(guest_boundary() == 'RU', 'RU_ONLY_DIAGNOSTICS')
     require(Path('/opt/fc-test/first-failure-RU.json').exists(), 'FIRST_FAILURE_REQUIRED')
     save('/opt/fc-test/banner-diagnostics.intent.json', dict(at=time.time(), replay='FORBIDDEN'))
-    spec = json.loads(Path('/opt/fc-test/old.json').read_bytes())
+    require(generation in ('old', 'new'), 'GENERATION_BINDING')
+    spec = json.loads(Path('/opt/fc-test/' + generation + '.json').read_bytes())
     results = {}
     for node in core.NODES:
         results[node] = {}
@@ -734,7 +739,7 @@ def guest_agent():
                         futures = {generation: workers.submit(guest_verify, generation) for generation in ('old', 'new')}
                         result = {generation: future.result() for generation, future in futures.items()}
                 elif action == 'banner-diagnostics':
-                    result = banner_diagnostics()
+                    result = banner_diagnostics(request.get('generation', 'old'))
                 elif action == 'flush':
                     os.sync()
                     result = dict(flushed=True)
@@ -817,10 +822,17 @@ def prepare_images(root):
     return next((tree / 'boot').glob('vmlinuz-*')), next((tree / 'boot').glob('initrd.img-*'))
 
 
-def packet_summary(path):
+def packet_summary(path, *, end_offset=None, identity=None):
     events = []
     limit = 20000
-    with Path(path).open('rb') as capture:
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW), 'rb') as capture:
+        metadata = os.fstat(capture.fileno())
+        require(stat.S_ISREG(metadata.st_mode), 'PCAP_CAPTURE_IDENTITY')
+        if identity is not None:
+            require((metadata.st_dev, metadata.st_ino) == (identity['device'], identity['inode']),
+                    'PCAP_CAPTURE_IDENTITY')
+        if end_offset is not None:
+            require(type(end_offset) is int and 24 <= end_offset <= metadata.st_size, 'PCAP_CAPTURE_LENGTH')
         header = capture.read(24)
         require(len(header) == 24 and header[:4] in (b'\xd4\xc3\xb2\xa1', b'\xa1\xb2\xc3\xd4'), 'PCAP_FORMAT')
         endian = '<' if header[:4] == b'\xd4\xc3\xb2\xa1' else '>'
@@ -829,12 +841,18 @@ def packet_summary(path):
         require(struct.unpack(endian + 'I', header[20:24])[0] == 1, 'PCAP_ETHERNET_REQUIRED')
         for index in range(limit):
             record_offset = capture.tell()
+            if end_offset is not None:
+                if record_offset == end_offset:
+                    return dict(events=events, truncated=False)
+                require(record_offset + 16 <= end_offset, 'PCAP_WINDOW_BOUNDARY')
             record = capture.read(16)
             if not record:
                 return dict(events=events, truncated=False)
             require(len(record) == 16, 'PCAP_RECORD')
             seconds, micros, length, original = struct.unpack(endian + 'IIII', record)
             require(length <= snaplen and length == original and micros < 1000000, 'PCAP_PACKET_LIMIT')
+            if end_offset is not None:
+                require(capture.tell() + length <= end_offset, 'PCAP_WINDOW_BOUNDARY')
             frame = capture.read(length)
             require(len(frame) == length and length >= 14, 'PCAP_TRUNCATED')
             event = dict(at=seconds + micros / 1e6, source_mac=frame[6:12].hex(':'),
@@ -866,32 +884,50 @@ def capture_snapshot(root):
     result = {}
     for name, path in paths.items():
         metadata = path.lstat()
-        require(stat.S_ISREG(metadata.st_mode) and metadata.st_size >= 24, 'PCAP_FILE')
+        require(stat.S_ISREG(metadata.st_mode), 'PCAP_CAPTURE_IDENTITY')
+        require(metadata.st_size >= 24, 'PCAP_FILE')
         result[name] = dict(device=metadata.st_dev, inode=metadata.st_ino, size=metadata.st_size)
     return result
 
 
-def capture_evidence(root, ethernet, summary_name='packet-summary.json'):
+def capture_observation(observe, *arguments):
+    try:
+        return observe(*arguments)
+    except (FileNotFoundError, PermissionError) as error:
+        return dict(status='UNKNOWN', reason=type(error).__name__)
+    except ValueError as error:
+        if str(error) not in INCOMPLETE_CAPTURE:
+            raise
+        return dict(status='UNKNOWN', reason=str(error))
+
+
+def capture_evidence(root, ethernet, summary_name='packet-summary.json', *, full_file=False):
     paths = {path.name: path for path in root.glob('*.pcap')}
     require(set(paths) == CAPTURES, 'FOUR_CAPTURES_REQUIRED')
-    summaries = {name: packet_summary(path) for name, path in paths.items()}
-    save(root / summary_name, summaries)
     require(ethernet.get('status') == 'PASS', 'ETHERNET_NOT_QUALIFIED')
     current = capture_snapshot(root)
     require(set(ethernet.get('capture_start', {})) == set(ethernet.get('capture_end', {})) == CAPTURES,
             'PCAP_CAPTURE_WINDOW_REQUIRED')
+    for name in paths:
+        start, end = ethernet['capture_start'][name], ethernet['capture_end'][name]
+        require(all(start[key] == end[key] == current[name][key] for key in ('device', 'inode')),
+                'PCAP_CAPTURE_IDENTITY')
+        require(24 <= start['size'] < end['size'] <= current[name]['size'], 'PCAP_CAPTURE_LENGTH')
+    summaries = {name: packet_summary(path, identity=ethernet['capture_end'][name],
+        end_offset=None if full_file else ethernet['capture_end'][name]['size']) for name, path in paths.items()}
+    save(root / summary_name, summaries)
     for role, links in LINKS.items():
         for link, mac, unused_address, unused_peer, unused_transport in links:
             name = role + '-' + link + '.pcap'
             capture = summaries[name]
             start, end = ethernet['capture_start'][name], ethernet['capture_end'][name]
-            require(all(start[key] == end[key] == current[name][key] for key in ('device', 'inode')) and
-                    24 <= start['size'] < end['size'] <= current[name]['size'], 'PCAP_CAPTURE_IDENTITY')
             require(not capture['truncated'], 'PCAP_SUMMARY_TRUNCATED')
             events = [event for event in capture['events'] if event['protocol'] == 'FC-L2']
             expected = ethernet['sent'][role]['records'][mac]['hashes'] + ethernet['received'][role]['records'][mac]['hashes']
-            require(len(events) == 6 and sorted(event['sha256'] for event in events) == sorted(expected),
+            hashes = [event['sha256'] for event in events]
+            require(all(digest in expected for digest in hashes) and len(hashes) == len(set(hashes)),
                     'PCAP_ETHERNET_EVIDENCE')
+            require(len(events) == 6 and sorted(hashes) == sorted(expected), 'PCAP_ETHERNET_INCOMPLETE')
             require(all(start['size'] <= event['offset'] < event['end'] <= end['size'] for event in events),
                     'PCAP_QUALIFICATION_INTERVAL')
     return dict(status='PASS', captures=sorted(summaries), frames_per_capture=6)
@@ -986,7 +1022,8 @@ def inside(root):
         result['qemu_after_setup'] = qemu_link_readback(guests, root / 'backend-after-setup.json')
         result['active_stage'] = 'ETHERNET_QUALIFICATION'
         result['ethernet'] = qualify_ethernet(guests, root)
-        result['packet_qualification'] = capture_evidence(root, result['ethernet'], 'ethernet-packet-summary.json')
+        result['packet_qualification'] = capture_observation(
+            capture_evidence, root, result['ethernet'], 'ethernet-packet-summary.json')
         controller = guests['RU']
         for generation in ('old', 'new'):
             result['active_stage'] = 'STAGE_' + generation.upper()
@@ -1021,9 +1058,10 @@ def inside(root):
             result['qemu_failure'] = qemu_link_readback(guests, root / 'backend-first-failure.json')
         except Exception as backend_error:
             result['backend_failure_error'] = str(backend_error)
-        if result['active_stage'] == 'VERIFY_OLD':
+        if result['active_stage'] in ('VERIFY_OLD', 'VERIFY_NEW', 'PARALLEL_FORWARDING', 'PRESERVE_PREDECESSOR'):
             try:
-                result['failure_only_banner_diagnostics'] = guests['RU'].request('banner-diagnostics', _timeout=22)
+                result['failure_only_banner_diagnostics'] = guests['RU'].request('banner-diagnostics', _timeout=22,
+                    generation='new' if result['active_stage'] in ('VERIFY_NEW', 'PARALLEL_FORWARDING') else 'old')
             except Exception as diagnostic_error:
                 result['banner_diagnostic_error'] = type(diagnostic_error).__name__
     finally:
@@ -1044,7 +1082,7 @@ def inside(root):
                 guest.stop()
         result['process_cleanup'] = all(guest.process.poll() is not None for guest in guests.values())
         try:
-            result['packet_evidence'] = capture_evidence(root, result.get('ethernet', {}))
+            result['packet_evidence'] = capture_evidence(root, result.get('ethernet', {}), full_file=True)
         except Exception as packet_error:
             result['packet_diagnostic_error'] = type(packet_error).__name__
             result['packet_diagnostic_reason'] = str(packet_error)

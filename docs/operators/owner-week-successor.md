@@ -289,6 +289,15 @@ The sole R3 run proved Ethernet in all four directions but stopped before STAGE_
 because its earlier clock comparison rejected valid QEMU timestamps. The byte-window
 correction has unit tests only; neither transport generation is accepted by R3.
 
+R4 reads only the confirmed capture_end prefix during early qualification, validating
+the opened descriptor's device/inode and whole-record boundaries. A growing tail
+outside that prefix is not evidence failure. After QEMU stops, parse the full file
+strictly. Only explicitly enumerated missing/incomplete capture observations may be
+recorded UNKNOWN while transport proceeds after all mandatory gates; nonce/MAC/frame
+contradictions, replaced identity, wrong routes, isolation failures and unknown
+mutations never use that path. Final PASS still requires complete capture evidence.
+R3 remains NOT_ACCEPTED; never invent its missing historical capture windows.
+
 ### 2B.0 recovery boundaries
 
 The original inventory remains valid for at most120s: staging and switching after

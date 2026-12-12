@@ -1,5 +1,19 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## OWNER-WEEK-SUCCESSOR-2B.1-R4 — bounded transport qualification
+
+Starting36bba7262204960919f325c9d567d73ae8c43b80 at13:35:30UTC, VPN dad9 only.
+Reproduced valid four-capture PASS followed by PCAP_RECORD on a seven-byte partial
+tail outside capture_end. Early parsing now binds the opened file's device/inode and
+reads only its confirmed record-complete prefix; final stopped-file parsing remains
+strict. Missing/incomplete optional capture observations are separately UNKNOWN;
+identity/nonce/MAC contradictions and all mandatory security/effect gates still stop.
+Existing bounded banner diagnostics select the failed transport generation. No network
+architecture, SSH timeout, TTL, grant, trust or production RPC changes.268 retained-input
+OWNER tests PASS/no skips before the sole new rehearsal. No installed/public version
+change, deployment or production connection. R2/R3 UNKNOWN remain untouched.
+Rollback: source-only revert of the isolated harness; no service rollback required.
+
 ## OWNER-WEEK-SUCCESSOR-2B.1-R3 — source qualification checkpoint
 
 Selected VPN dad9 branch starts at f00ca221436aa7b8c72fb9ac069b7b2769131c29.

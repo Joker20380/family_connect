@@ -1,5 +1,12 @@
 # Текущее состояние / Current state
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-R4: isolated transport qualification selected.**
+Growing-pcap tail regression reproduced (PCAP_RECORD) and fixed with fd-identity-bound
+prefix parsing; shutdown readback remains strict full-file. Only enumerated incomplete
+capture observations defer as UNKNOWN after independent Ethernet PASS; identity/nonce,
+route/isolation contradictions and unknown mutations still stop.268 retained-input
+OWNER tests PASS/no skips. One fresh rehearsal authorized; no production or2B.2.
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-R3: Ethernet PASS; transport NOT_ACCEPTED.**
 One77.254s rehearsal on exact9fcb4a48: reciprocal QEMU TCP/PID/netdev/virtio/QMP
 checks PASS before/after setup and at first failure. All four Ethernet directions

@@ -599,7 +599,8 @@ def test_real_socketpair_late_diagnostics_cannot_ack_flush(reply):
 
 
 @pytest.mark.parametrize('defect', [None, 'missing', 'empty', 'wrong-nonce', 'outside-interval', 'truncated',
-                                  'qemu-clock-offset', 'missing-window', 'replaced-inode', 'bad-header'])
+                                  'qemu-clock-offset', 'missing-window', 'replaced-inode', 'bad-header',
+                                  'unfinished-tail', 'split-record-boundary', 'replaced-file'])
 def test_four_pcap_exact_ethernet_evidence(tmp_path, defect):
     import struct
     nonce = 'a' * 32
@@ -640,11 +641,24 @@ def test_four_pcap_exact_ethernet_evidence(tmp_path, defect):
         raw = bytearray(capture.read_bytes())
         raw[4:6] = b'\x03\x00'
         capture.write_bytes(raw)
-    if defect and defect != 'qemu-clock-offset':
+    elif defect == 'unfinished-tail':
+        assert sandbox.capture_evidence(tmp_path, ethernet, 'before-tail.json')['status'] == 'PASS'
+        with capture.open('ab') as stream:
+            stream.write(b'\x00' * 7)
+    elif defect == 'split-record-boundary':
+        ethernet['capture_end']['RU-nl1.pcap']['size'] -= 1
+    elif defect == 'replaced-file':
+        replacement = tmp_path / 'replacement'
+        replacement.write_bytes(capture.read_bytes())
+        replacement.replace(capture)
+    if defect and defect not in ('qemu-clock-offset', 'unfinished-tail'):
         with pytest.raises(ValueError):
             sandbox.capture_evidence(tmp_path, ethernet)
     else:
         assert sandbox.capture_evidence(tmp_path, ethernet)['status'] == 'PASS'
+    if defect == 'unfinished-tail':
+        with pytest.raises(ValueError, match='PCAP_RECORD'):
+            sandbox.capture_evidence(tmp_path, ethernet, 'full-file.json', full_file=True)
 
 
 def test_empty_capture_set_never_completes_evidence():
@@ -652,6 +666,27 @@ def test_empty_capture_set_never_completes_evidence():
                   flush={role: dict(result='PASS', acknowledged=True) for role in sandbox.ROLES})
     assert sandbox.acceptance(result)['evidence_completeness'] == 'UNKNOWN'
     assert sandbox.acceptance(result)['transport_run_acceptance'] == 'NOT_ACCEPTED'
+
+
+@pytest.mark.parametrize('reason,deferred', [('PCAP_RECORD', True), ('PCAP_CAPTURE_LENGTH', True),
+    ('PCAP_ETHERNET_INCOMPLETE', True), ('FOUR_CAPTURES_REQUIRED', True),
+    ('PCAP_CAPTURE_IDENTITY', False), ('PCAP_ETHERNET_EVIDENCE', False),
+    ('NETWORK_SOURCE_ROUTE_BINDING', False), ('ETHERNET_NOT_QUALIFIED', False), ('UNEXPECTED', False)])
+def test_optional_capture_observation_has_no_general_exception_bypass(reason, deferred):
+    def observe():
+        raise ValueError(reason)
+    if deferred:
+        assert sandbox.capture_observation(observe) == dict(status='UNKNOWN', reason=reason)
+    else:
+        with pytest.raises(ValueError, match=reason):
+            sandbox.capture_observation(observe)
+
+
+def test_capture_observation_does_not_hide_unexpected_io():
+    def observe():
+        raise OSError('unexpected I/O failure')
+    with pytest.raises(OSError, match='unexpected'):
+        sandbox.capture_observation(observe)
 
 
 @pytest.mark.parametrize('lost', [None, 'RU-nl1', 'RU-nl2', 'NL1-ru', 'NL2-ru'])
