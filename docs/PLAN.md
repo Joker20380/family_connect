@@ -21,6 +21,17 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-R2: authorized run exhausted; stop.**
+Exact MAC mapping and passive address/source/reverse-route assertions passed on three
+real guests. Existing OWNER/listener/proxy stages ran, but NL1 VERIFY_OLD banner failed.
+Both QEMU links show RU ARP transmit without peer receipt; no end-to-end predecessor,
+successor, parallel or native acceptance. Preserve RU UNKNOWN flush, all stopped disks,
+pcaps and exact executed capsule. No replay. Final source adds sequential guest readiness,
+independent established QEMU socket/peer ownership admission and short-write-safe replies;
+these post-run changes require a separately authorized rehearsal, not another automatic run.
+Next selected task must verify QEMU backend connectivity before route effects, then
+complete transport before native consumers. No SWITCH_CONSUMERS/production readiness.
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-R1: one rehearsal exhausted; stop, no2B.2.**
 Boot/resource/agent gates now work. The single authorized three-VM run failed in
 VERIFY_OLD at NL1 SSH banner exchange, before successor effects. Preserve its exact

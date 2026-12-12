@@ -13,6 +13,135 @@ from scripts import owner_week_service_sandbox as sandbox
 from scripts import owner_week_successor as core
 
 
+@pytest.mark.parametrize('missing', [False, True])
+def test_network_setup_uses_mac_not_interface_enumeration(monkeypatch, missing):
+    commands = []
+    links = [dict(ifname='lo', address='00:00:00:00:00:00'),
+             dict(ifname='eth1', address='52:54:00:87:01:01'),
+             dict(ifname='eth0', address='52:54:00:87:02:01')]
+    if missing:
+        links.pop()
+
+    class SetupComplete(Exception):
+        pass
+
+    def command(arguments, **kwargs):
+        commands.append(arguments)
+        if arguments[0] == 'groupadd':
+            raise SetupComplete()
+        return SimpleNamespace(stdout=json.dumps(links).encode(), returncode=0)
+
+    monkeypatch.setattr(sandbox, 'guest_boundary', lambda: 'RU')
+    monkeypatch.setattr(sandbox, 'run', command)
+    if missing:
+        with pytest.raises(ValueError, match='NETWORK_MAC_SET'):
+            sandbox.guest_setup()
+    else:
+        with pytest.raises(SetupComplete):
+            sandbox.guest_setup()
+        addresses = [entry for entry in commands if entry[:3] == ['ip', 'addr', 'add']]
+        assert ['ip', 'addr', 'add', '10.87.1.1/32', 'dev', 'eth1'] in addresses
+        assert ['ip', 'addr', 'add', '10.87.2.1/32', 'dev', 'eth0'] in addresses
+
+
+@pytest.mark.parametrize('role', ['RU', 'NL1', 'NL2'])
+def test_exact_mac_contract_all_roles(role):
+    links = [dict(ifname='lo', address='00:00:00:00:00:00')]
+    links += [dict(ifname='eth' + str(5 - index), address=entry[1])
+              for index, entry in enumerate(sandbox.LINKS[role])]
+    assert sandbox.network_interfaces(role, links) == {entry['address']: entry['ifname'] for entry in links[1:]}
+
+
+@pytest.mark.parametrize('defect', ['duplicate_mac', 'duplicate_name', 'unexpected', 'missing'])
+def test_network_interface_contract_rejects_ambiguity(defect):
+    links = [dict(ifname='eth0', address=sandbox.LINKS['RU'][0][1]),
+             dict(ifname='eth1', address=sandbox.LINKS['RU'][1][1])]
+    if defect == 'duplicate_mac':
+        links[1]['address'] = links[0]['address']
+    elif defect == 'duplicate_name':
+        links[1]['ifname'] = links[0]['ifname']
+    elif defect == 'unexpected':
+        links.append(dict(ifname='eth2', address='52:54:00:ff:ff:ff'))
+    else:
+        links.pop()
+    with pytest.raises(ValueError, match='NETWORK_'):
+        sandbox.network_interfaces('RU', links)
+
+
+@pytest.mark.parametrize('role', ['RU', 'NL1', 'NL2'])
+@pytest.mark.parametrize('defect', [None, 'source', 'route', 'address', 'down', 'default'])
+def test_passive_forward_and_reverse_routes(monkeypatch, role, defect):
+    links = [dict(ifname='eth' + str(7 - index), address=entry[1], flags=['UP', 'LOWER_UP'],
+                  addr_info=[dict(family='inet', local=entry[2], prefixlen=32)])
+             for index, entry in enumerate(sandbox.LINKS[role])]
+    if defect == 'address':
+        links[0]['addr_info'][0]['prefixlen'] = 24
+    if defect == 'down':
+        links[0]['flags'] = ['UP']
+    def command(arguments, **kwargs):
+        if arguments == ['ip', '-j', 'address', 'show']:
+            value = links
+        elif arguments == ['ip', '-j', 'route', 'show']:
+            value = [dict(dst=entry[3]) for entry in sandbox.LINKS[role]]
+            if defect == 'default':
+                value.append(dict(dst='default'))
+        elif arguments == ['ip', '-6', 'route', 'show', 'default']:
+            return SimpleNamespace(stdout=b'')
+        else:
+            index = next(index for index, entry in enumerate(sandbox.LINKS[role]) if entry[3] == arguments[-1])
+            value = [dict(dev='wrong' if defect == 'route' else links[index]['ifname'],
+                          prefsrc='wrong' if defect == 'source' else sandbox.LINKS[role][index][2])]
+        return SimpleNamespace(stdout=json.dumps(value).encode())
+    monkeypatch.setattr(sandbox, 'guest_boundary', lambda: role)
+    monkeypatch.setattr(sandbox, 'run', command)
+    if defect:
+        with pytest.raises(ValueError):
+            sandbox.network_readback()
+    else:
+        assert sandbox.network_readback()['default_route'] is False
+
+
+def test_packet_summary_never_exposes_identification_or_payload(tmp_path):
+    import struct
+    packet = bytearray(54)
+    packet[12:14] = b'\x08\x00'
+    packet[14] = 0x45
+    packet[23] = 6
+    packet[46] = 0x50
+    packet[47] = 0x18
+    secret = b'SSH-2.0-private-fixture-banner\r\n'
+    packet.extend(secret)
+    path = tmp_path / 'fixture.pcap'
+    path.write_bytes(struct.pack('<IHHIIII', 0xa1b2c3d4, 2, 4, 0, 0, 65536, 1) +
+                     struct.pack('<IIII', 1, 200, len(packet), len(packet)) + packet)
+    result = sandbox.packet_summary(path)
+    assert result['events'][0]['ssh_identification'] is True
+    assert result['events'][0]['payload_bytes'] == len(secret)
+    assert b'private-fixture' not in json.dumps(result).encode()
+
+
+def test_banner_diagnostics_requires_prior_failure_and_durable_no_replay(monkeypatch):
+    monkeypatch.setattr(sandbox, 'guest_boundary', lambda: 'RU')
+    monkeypatch.setattr(Path, 'exists', lambda path: False)
+    with pytest.raises(ValueError, match='FIRST_FAILURE_REQUIRED'):
+        sandbox.banner_diagnostics()
+    monkeypatch.setattr(Path, 'exists', lambda path: True)
+    monkeypatch.setattr(sandbox, 'save', lambda *args: (_ for _ in ()).throw(FileExistsError()))
+    with pytest.raises(FileExistsError):
+        sandbox.banner_diagnostics()
+
+
+def test_diagnostic_events_are_private_bounded_metadata(monkeypatch, tmp_path):
+    monkeypatch.setattr(sandbox, 'Path', lambda value: tmp_path / Path(value).name)
+    for index in range(500):
+        sandbox.diagnostic_event('proxy', 'write', count=64, direction='client_to_socket')
+    paths = list(tmp_path.iterdir())
+    assert len(paths) == 1 and paths[0].stat().st_mode & 0o777 == 0o600
+    assert paths[0].stat().st_size < 33792
+    records = [json.loads(line) for line in paths[0].read_text().splitlines()]
+    assert len(records) < 500
+    assert all(set(record) == {'component', 'stage', 'at', 'monotonic', 'count', 'direction'} for record in records)
+
 @pytest.fixture(scope='module')
 def retained():
     names = ('FC_WEEK_SUCCESSOR_TRUST', 'FC_WEEK_SUCCESSOR_TOOLS', 'FC_WEEK_SUCCESSOR_INVENTORY')
@@ -178,7 +307,8 @@ def test_initial_eof_then_hello(monkeypatch):
                 raise InterruptedError('TEST_COMPLETE')
 
         def write(self, raw):
-            self.responses.append(json.loads(raw))
+            self.responses.append(json.loads(bytes(raw)))
+            return len(raw)
 
     channel = Channel()
     monkeypatch.setattr('builtins.open', lambda *args, **kwargs: channel)
@@ -187,6 +317,82 @@ def test_initial_eof_then_hello(monkeypatch):
     with pytest.raises(InterruptedError, match='TEST_COMPLETE'):
         sandbox.guest_agent()
     assert channel.responses == [dict(ok=True, result=dict(role='RU'))]
+
+
+def test_guest_rpc_short_write_does_not_discard_response(monkeypatch):
+    monkeypatch.setattr(sandbox.os, 'umask', lambda unused: 0o022)
+    class Channel:
+        reads = iter([b'{"action":"hello"}\n'])
+        output = bytearray()
+        def __enter__(self):
+            return self
+        def __exit__(self, *unused):
+            return False
+        def readline(self, unused):
+            try:
+                return next(self.reads)
+            except StopIteration:
+                raise InterruptedError('TEST_COMPLETE')
+        def write(self, raw):
+            self.output.extend(raw[:3])
+            return min(3, len(raw))
+    channel = Channel()
+    monkeypatch.setattr('builtins.open', lambda *args, **kwargs: channel)
+    monkeypatch.setattr(sandbox, 'control_device', lambda: Path('/dev/vport0p1'))
+    monkeypatch.setattr(sandbox, 'guest_boundary', lambda: 'RU')
+    with pytest.raises(InterruptedError, match='TEST_COMPLETE'):
+        sandbox.guest_agent()
+    assert json.loads(channel.output) == dict(ok=True, result=dict(role='RU'))
+
+
+@pytest.mark.parametrize('written', [0, None, -1, 9000])
+def test_guest_rpc_rejects_closed_writer(written):
+    with pytest.raises(ValueError, match='CONTROL_SHORT_WRITE_CLOSED'):
+        sandbox.write_response(SimpleNamespace(write=lambda raw: written), b'{}\n', float('inf'))
+
+
+def test_guest_rpc_does_not_extend_deadline():
+    with pytest.raises(ValueError, match='CONTROL_RESPONSE_DEADLINE'):
+        sandbox.write_response(SimpleNamespace(write=lambda raw: pytest.fail('Expired write')), b'{}', 0)
+
+
+def test_qemu_listener_guest_ready_before_dependent_start(monkeypatch, tmp_path):
+    events = []
+    class Guest:
+        def __init__(self, root, role, kernel, initrd, networks):
+            self.role = role
+            events.append(('start', role))
+        def ready(self):
+            events.append(('ready', self.role))
+            return dict(role=self.role)
+    monkeypatch.setattr(sandbox, 'Guest', Guest)
+    result = sandbox.boot_guests(tmp_path, None, None, {})
+    assert set(result) == set(sandbox.ROLES)
+    assert events == [(event, role) for role in sandbox.ROLES for event in ('start', 'ready')]
+
+
+@pytest.mark.parametrize('defect', [None, 'disconnected', 'wrong_peer', 'duplicate', 'crossed'])
+def test_qemu_link_requires_both_owned_established_sockets(defect):
+    entries, owners = [], {}
+    for index, role in enumerate(('NL1', 'NL2')):
+        server = '0100007F:' + format(23456 + index, '04X')
+        client = '0100007F:' + format(40000 + index, '04X')
+        entries += [dict(local=server, remote=client, state='01', inode='server' + role),
+                    dict(local=client, remote=server, state='01', inode='client' + role)]
+        owners.update({'server' + role: 'RU', 'client' + role: role})
+    if defect == 'disconnected':
+        entries[0]['state'] = '0A'
+    elif defect == 'wrong_peer':
+        entries[1]['remote'] = entries[3]['remote']
+    elif defect == 'duplicate':
+        entries.append(dict(entries[0]))
+    elif defect == 'crossed':
+        owners['clientNL1'] = 'NL2'
+    if defect:
+        with pytest.raises(ValueError, match='QEMU_LINK_'):
+            sandbox.validate_qemu_links(entries, owners)
+    else:
+        assert set(sandbox.validate_qemu_links(entries, owners)) == {'NL1', 'NL2'}
 
 
 def test_generation_echo_does_not_prove_new_forwarding(retained, monkeypatch):

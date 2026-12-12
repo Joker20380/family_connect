@@ -241,3 +241,59 @@ TRANSPORT FAIL; NATIVE CONSUMERS NOT_RUN; OVERALL2B.1 NOT_ACCEPTED. All42 origin
 input bindings unchanged. Production connections=0; mutations=0; no switch/login,
 renewal, RU transport repair or automatic2B.2. Next is separately authorized isolated
 network/proxy diagnosis and another explicitly permitted run, not production apply.
+
+## OWNER-WEEK-SUCCESSOR-2B.1-R2 — isolated link boundary localized, not accepted
+
+Started12December12:45:59UTC fromf0c0a70fa2a4b524a41b59739413161f80f8808b.
+No production connection/mutation; no OWNER, agent, timers, switch, login or native
+consumer effect. Exactly one new full three-VM operation, no replay of R1 or R2.
+The two MAC regressions (reversed names/missing MAC) FAIL before and PASS after.
+Final retained-input suite:233 PASS /0 FAIL /0 SKIP, including all191 previous tests.
+All42 immutable input bindings preserved; TTL604800, forwarding deadline-1s and
+ConnectTimeout3s unchanged. No source/history/private-material relocation was needed.
+LinuxData free13,199,392,768bytes initially,13,176,922,112 at admission (>12GiB gate),
+about10.92GB after retained stopped disks. Existing immutable runner/guest IDs unchanged
+(eedc1779…/7110fc4a…); executable/KVM/resource checks passed before run intent.
+
+The90.925s run booted3 KVM guests, systemd PID1, dedicated test agent/signing and sshd.
+Exact MAC/address/source/reverse-route/no-default checks passed. Passive snapshots of
+all guests preceded the first SSH verification; no warmup. Predecessor OWNER→RU auth,
+watchdog/session ownership, both listeners and socket units were staged. First NL1
+VERIFY_OLD failed255 at+25.541s, banner timeout. The proxy connected its Unix socket,
+wrote42bytes and received0, then SIGHUP. No plaintext payload is in the event stream.
+
+**First failed boundary: isolated Ethernet delivery across the QEMU link.** Both RU
+pcaps contain9 correctly addressed ARP requests, while neither NL pcap contains ARP
+or TCP. Each NL capture contains only its own IPv6 control traffic. No TCP handshake,
+SSH identification, FIN or RST occurred on either inter-guest link. The recovered RU
+journal independently records forwarding `connect failed: No route to host`.
+Correct interface assignment is established for R2; it is not R1's proven cause.
+R1 root cause and exact QEMU backend disconnection mechanism remain INCONCLUSIVE.
+
+After preserving the first failure, exactly one unauthenticated receive-only diagnostic
+per boundary/node ran. NL1 direct returned errno113, listener timed out, Unix proxy EOF;
+NL2 direct timed out, listener EOF, Unix proxy timed out. Zero application bytes sent;
+no diagnostic is counted as a normal verification PASS. Successor staging, both
+successor routes, parallel operation, live negatives and native consumers NOT_RUN.
+
+NL1/NL2 flush ACK PASS; final RU diagnostic timed out and RU flush UNKNOWN. All QEMU
+processes and the private runner stopped; own sockets removed. All3 ACPI waits expired,
+then bounded process termination completed. Evidence completeness UNKNOWN, transport
+FAIL, transport-run/overall2B.1 NOT_ACCEPTED. Three stopped0600 images retain test keys
+under0700 parent, with pcaps and exact source capsule; do not delete/replay UNKNOWN.
+Selected metadata and RU journal were extracted read-only via debugfs, without mounting
+or booting images. This recovers observations, **not** a missing flush acknowledgement.
+
+After that sole run, source-only safeguards were added: listener-guest readiness before
+dependent QEMU startup (existing kernel-fixture pattern), passive reciprocal established
+socket/PID ownership checks before setup, and complete handling of partial control-channel
+writes. A deterministic short-write test first FAILed and now PASSes. These changes have
+not had a VM rehearsal; do not present them as a proven transport fix or the explanation
+of RU's timeout. Unknowns stay unknown; no extra rehearsal was launched.
+
+Private package: `/mnt/data/family-connect-work/week-successor-2b1-r2-20261212/`,
+including launcher, before/after tests, SHA256 manifest, source patch/final capsule,
+run capsule, pcaps, passive snapshots, recovered metadata, boot/flush/cleanup receipts.
+Next requires separate authorization: inspect/qualify actual QEMU backend links with
+fresh resources, then prove two transport generations before native consumer work.
+No sandbox SWITCH_CONSUMERS readiness and no production readiness; do not start2B.2.

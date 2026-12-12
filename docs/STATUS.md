@@ -1,5 +1,21 @@
 # Текущее состояние / Current state
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-R2: boundary localized; TRANSPORT FAIL.**
+One fresh90.925s three-KVM run, systemd/agent/MAC/address/source/reverse-route checks PASS.
+First VERIFY_OLD NL1 failed at+25.541s, unchanged3s banner timeout. Proxy sent42bytes,
+received0; RU emitted9 ARP requests on each intended link, neither NL capture received
+ARP/TCP. Diagnostic-only direct/listener/Unix reads also failed; no authentication/replay.
+First failing boundary is isolated QEMU Ethernet delivery, not proven NIC-name reversal.
+R1 root cause remains INCONCLUSIVE. Successor/parallel/negative/native gates NOT_RUN.
+NL1/NL2 flush PASS; RU diagnostic timed out and flush UNKNOWN. All QEMU/container/socket
+process resources stopped; ACPI timed out. Three0600 disks and pcaps retained privately
+because evidence/flush are incomplete; test keys remain sealed in stopped images.
+MAC regressions and short RPC writes reproduced/fixed. Sequential listener readiness,
+passive QEMU socket ownership gate and complete RPC writes are later source-only changes,
+not VM-qualified.42 pinned inputs unchanged; production connections/mutations=0.
+Next requires separate authorization for link-backend verification; no switch or2B.2.
+Private package: `week-successor-2b1-r2-20261212`;233 PASS /0 FAIL /0 SKIP with retained inputs.
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-R1: harness corrected; TRANSPORT FAIL, NOT_ACCEPTED.**
 Three baseline regressions reproduced (initial EOF, generation echo false positive,
 UNKNOWN flush retention). Added bounded virtio discovery, independent effective-unit/

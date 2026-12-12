@@ -243,6 +243,26 @@ three boot logs/journals, staged result and flush/cleanup receipts retained. Enh
 unit/network/partial-chain diagnostics and broader retention are source-tested only.
 UNKNOWN never authorizes replay or deletion of unresolved effect evidence.
 
+R2 replaces eth0/eth1 assumptions with exact per-role MAC contracts shared with QEMU
+link definitions. Missing/duplicate/unexpected interfaces, wrong addresses/source routes,
+reverse routes or default routes fail closed. Before any normal SSH verification all
+three guests produce passive network/unit/session snapshots; no warmup connection runs.
+Bounded proxy metadata records counts, first read/write timing, EOF/errno and termination,
+never payload. Isolated pcap summaries distinguish ARP/TCP/SSH-identification/FIN/RST
+without publishing identification strings or packet content. After VERIFY_OLD failure
+only, a durable one-shot diagnostic receives banners directly, through the listener and
+Unix proxy (3s each, no authentication, zero sent bytes); these cannot satisfy acceptance.
+
+The R2 run localized missing Ethernet delivery between QEMU link endpoints despite
+correct guest routes: RU ARP requests absent from both NL captures. It did not qualify
+either end-to-end generation. RU final diagnostics/flush were unconfirmed; stopped
+images/captures remain0600 under0700 private directories, including test private keys.
+Do not delete or replay them. Subsequent source-only hardening starts dependent guests
+after listener-guest readiness and verifies both established backend socket tuples and
+QEMU PID ownership before setup. RPC responses handle partial writes without extending
+the existing idle deadline. These changes have regression tests, not a second VM run.
+R1's historical root cause and the precise QEMU disconnection mechanism remain unproven.
+
 ### 2B.0 recovery boundaries
 
 The original inventory remains valid for at most120s: staging and switching after

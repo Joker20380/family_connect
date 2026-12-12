@@ -13,8 +13,10 @@ import os
 import re
 from pathlib import Path
 import shutil
+import signal
 import socket
 import stat
+import struct
 import subprocess
 import sys
 import time
@@ -35,6 +37,12 @@ FILES = ('scripts/owner_week_service_sandbox.py', 'scripts/owner_week_successor.
          'scripts/mesh_kernel_resources.py', 'scripts/test_mesh_host_rpc_kernel.py')
 GATEWAYS = {'nl1': '185.10.158.212', 'nl2': '185.10.158.196'}
 TRANSPORT_STAGES = ('STAGE_NEW_ROUTE', 'VERIFY_NEW_ROUTE')
+LINKS = {
+    'RU': (('nl1', '52:54:00:87:01:01', '10.87.1.1', GATEWAYS['nl1'], 'listen=:23456'),
+           ('nl2', '52:54:00:87:02:01', '10.87.2.1', GATEWAYS['nl2'], 'listen=:23457')),
+    'NL1': (('ru', '52:54:00:87:01:02', GATEWAYS['nl1'], '10.87.1.1', 'connect=127.0.0.1:23456'),),
+    'NL2': (('ru', '52:54:00:87:02:02', GATEWAYS['nl2'], '10.87.2.1', 'connect=127.0.0.1:23457'),),
+}
 
 
 def require(value, reason):
@@ -124,20 +132,50 @@ def guest_boundary():
     return Path('/etc/fc-fixture-role').read_text().strip()
 
 
+def network_interfaces(role, links):
+    require(role in LINKS, 'NETWORK_ROLE')
+    physical = [entry for entry in links if entry['ifname'] != 'lo']
+    require(len({entry['ifname'] for entry in physical}) == len(physical), 'NETWORK_INTERFACE_DUPLICATE')
+    addresses = [entry['address'].lower() for entry in physical]
+    require(len(set(addresses)) == len(addresses), 'NETWORK_MAC_DUPLICATE')
+    require(set(addresses) == {entry[1] for entry in LINKS[role]}, 'NETWORK_MAC_SET')
+    return {entry['address'].lower(): entry['ifname'] for entry in physical}
+
+
+def network_readback():
+    role = guest_boundary()
+    links = json.loads(run(['ip', '-j', 'address', 'show']).stdout)
+    mapping = network_interfaces(role, links)
+    routes = json.loads(run(['ip', '-j', 'route', 'show']).stdout)
+    require(not run(['ip', '-6', 'route', 'show', 'default']).stdout.strip(), 'IPV6_DEFAULT_ROUTE')
+    require({entry['dst'].removesuffix('/32') for entry in routes} ==
+            {entry[3] for entry in LINKS[role]}, 'UNEXPECTED_ROUTE')
+    selected = {}
+    for link, mac, address, peer, transport in LINKS[role]:
+        interface = mapping[mac]
+        actual = next(entry for entry in links if entry['ifname'] == interface)
+        require('UP' in actual['flags'] and 'LOWER_UP' in actual['flags'], 'NETWORK_LINK_DOWN')
+        require([(entry['local'], entry['prefixlen']) for entry in actual['addr_info']
+                 if entry['family'] == 'inet'] == [(address, 32)], 'NETWORK_ADDRESS_BINDING')
+        route = json.loads(run(['ip', '-j', 'route', 'get', peer]).stdout)
+        require(len(route) == 1 and route[0]['dev'] == interface and
+                route[0].get('prefsrc', route[0].get('src')) == address and
+                not route[0].get('gateway'), 'NETWORK_SOURCE_ROUTE_BINDING')
+        selected[link] = dict(mac=mac, interface=interface, address=address, peer=peer,
+                              qemu_link=transport, route=route)
+    return dict(role=role, at=time.time(), monotonic=time.monotonic(), links=links,
+                routes=routes, selected=selected, default_route=False)
+
+
 def guest_setup():
     role = guest_boundary()
+    mapping = network_interfaces(role, json.loads(run(['ip', '-j', 'link', 'show']).stdout))
     run(['ip', 'link', 'set', 'lo', 'up'])
-    if role == 'RU':
-        for index, node in enumerate(GATEWAYS):
-            interface = 'eth' + str(index)
-            run(['ip', 'link', 'set', interface, 'up'])
-            run(['ip', 'addr', 'add', '10.87.' + str(index + 1) + '.1/32', 'dev', interface])
-            run(['ip', 'route', 'add', GATEWAYS[node] + '/32', 'dev', interface])
-    else:
-        index = 1 if role == 'NL1' else 2
-        run(['ip', 'link', 'set', 'eth0', 'up'])
-        run(['ip', 'addr', 'add', GATEWAYS[role.lower()] + '/32', 'dev', 'eth0'])
-        run(['ip', 'route', 'add', '10.87.' + str(index) + '.1/32', 'dev', 'eth0'])
+    for link, mac, address, peer, transport in LINKS[role]:
+        interface = mapping[mac]
+        run(['ip', 'link', 'set', interface, 'up'])
+        run(['ip', 'addr', 'add', address + '/32', 'dev', interface])
+        run(['ip', 'route', 'add', peer + '/32', 'dev', interface, 'src', address])
     run(['groupadd', '-g', '982', 'fc-load'])
     run(['usermod', '-p', '*', 'root'])
     Path('/run/sshd').mkdir(exist_ok=True)
@@ -350,15 +388,23 @@ def guest_verify(generation, *, wrong_key=False):
                 stat.S_IMODE(metadata.st_mode) == 0o660 and metadata.st_nlink == 1, 'SOCKET_OWNERSHIP')
         key = '/opt/fc-test/' + ('wrong' if wrong_key else generation)
         proxy = '/usr/bin/python3.14 /opt/fc-source/scripts/owner_week_service_sandbox.py --proxy ' + path
+        started = time.monotonic()
+        diagnostic_event('ssh', 'start', generation=generation, node=node, wrong_key=wrong_key)
         response = run(['ssh', '-F', '/dev/null', '-i', key, '-o', 'IdentitiesOnly=yes', '-o', 'BatchMode=yes',
             '-o', 'StrictHostKeyChecking=yes', '-o', 'UserKnownHostsFile=/opt/fc-test/known_hosts',
             '-o', 'ConnectTimeout=3', '-o', 'ConnectionAttempts=1', '-o', 'ProxyCommand=' + proxy,
-            'root@' + GATEWAYS[node], 'fixture-read-only'], check=not wrong_key,
+            'root@' + GATEWAYS[node], 'fixture-read-only'], check=False,
             env=dict(os.environ, SSH_AUTH_SOCK='/run/fc-test-agent.sock'))
+        category = ('banner_timeout' if b'banner exchange' in response.stderr else
+                    'authentication_denied' if b'Permission denied' in response.stderr else
+                    'ok' if response.returncode == 0 else 'ssh_failure')
+        diagnostic_event('ssh', 'end', generation=generation, node=node, exit_code=response.returncode,
+                         duration=time.monotonic() - started, category=category)
         if wrong_key:
             require(response.returncode == 255 and b'Permission denied' in response.stderr, 'WRONG_KEY_ACCEPTED')
             result[node] = dict(rejected=True)
         else:
+            require(response.returncode == 0, 'SSH_FAILED:' + node + ':' + category)
             readback = json.loads(response.stdout)
             require(readback['node'] == node.upper() and readback['generation'] == generation and
                     readback['action'] == 'fixture-read-only', 'ROUTE_BINDING')
@@ -371,24 +417,88 @@ def guest_verify(generation, *, wrong_key=False):
     return result
 
 
+def diagnostic_event(component, stage, **fields):
+    path = Path('/opt/fc-test/trace-' + component + '-' + str(os.getpid()) + '.jsonl')
+    if path.exists() and path.stat().st_size >= 32768:
+        return
+    record = dict(component=component, stage=stage, at=time.time(), monotonic=time.monotonic(), **fields)
+    descriptor = os.open(path, os.O_CREAT | os.O_APPEND | os.O_WRONLY, 0o600)
+    with os.fdopen(descriptor, 'ab') as output:
+        output.write(core.canonical(record) + b'\n')
+
+
 def proxy(path):
     import select
     require(path.startswith('/run/fc-mesh-owner-control-20261202/') and 'preview-sandbox-' in path, 'PROXY_SCOPE')
     guest_boundary()
+    totals = dict(client_to_socket=0, socket_to_client=0)
+    events = 0
+    def observe(stage, **fields):
+        nonlocal events
+        if events < 64 or stage in ('end', 'signal', 'error'):
+            diagnostic_event('proxy', stage, socket=path, totals=dict(totals), **fields)
+        events += 1
+    def interrupted(number, frame):
+        observe('signal', number=number)
+        raise SystemExit(128 + number)
+    for number in (signal.SIGHUP, signal.SIGTERM):
+        signal.signal(number, interrupted)
     with socket.socket(socket.AF_UNIX) as channel:
-        channel.connect(path)
-        while True:
-            ready, unused_write, unused_error = select.select([0, channel], [], [], 10)
-            require(ready, 'PROXY_TIMEOUT')
-            for source in ready:
-                chunk = os.read(0, 65536) if source == 0 else channel.recv(65536)
-                if not chunk:
-                    return
-                if source == 0:
-                    channel.sendall(chunk)
-                else:
-                    sys.stdout.buffer.write(chunk)
-                    sys.stdout.buffer.flush()
+        try:
+            observe('connect_start')
+            channel.connect(path)
+            observe('connect_complete')
+            while True:
+                ready, unused_write, unused_error = select.select([0, channel], [], [], 10)
+                require(ready, 'PROXY_TIMEOUT')
+                for source in ready:
+                    direction = 'client_to_socket' if source == 0 else 'socket_to_client'
+                    chunk = os.read(0, 65536) if source == 0 else channel.recv(65536)
+                    observe('read', direction=direction, count=len(chunk), eof=not chunk)
+                    if not chunk:
+                        return
+                    if source == 0:
+                        channel.sendall(chunk)
+                    else:
+                        sys.stdout.buffer.write(chunk)
+                        sys.stdout.buffer.flush()
+                    totals[direction] += len(chunk)
+                    observe('write', direction=direction, count=len(chunk))
+        except OSError as error:
+            observe('error', errno=error.errno)
+            raise
+        finally:
+            observe('end', dropped_events=max(0, events - 64))
+
+
+def banner_diagnostics():
+    require(guest_boundary() == 'RU', 'RU_ONLY_DIAGNOSTICS')
+    require(Path('/opt/fc-test/first-failure-RU.json').exists(), 'FIRST_FAILURE_REQUIRED')
+    save('/opt/fc-test/banner-diagnostics.intent.json', dict(at=time.time(), replay='FORBIDDEN'))
+    spec = json.loads(Path('/opt/fc-test/old.json').read_bytes())
+    results = {}
+    for node in core.NODES:
+        results[node] = {}
+        for boundary, family, destination in (
+            ('direct_nl', socket.AF_INET, (GATEWAYS[node], 22)),
+            ('forward_listener', socket.AF_INET, ('127.0.0.1', spec['ports'][node])),
+            ('unix_proxy', socket.AF_UNIX, spec['paths']['sockets'][node])):
+            started = time.monotonic()
+            record = dict(at=time.time(), diagnostic_only=True, authenticated=False, sent_bytes=0)
+            with socket.socket(family) as channel:
+                channel.settimeout(3)
+                try:
+                    channel.connect(destination)
+                    record['connected_at'] = time.monotonic() - started
+                    received = channel.recv(255)
+                    record.update(received_bytes=len(received), ssh_identification=received.startswith(b'SSH-'),
+                                  eof=not received)
+                except OSError as error:
+                    record.update(category=type(error).__name__, errno=error.errno)
+            record['duration'] = time.monotonic() - started
+            results[node][boundary] = record
+    save('/opt/fc-test/banner-diagnostics.result.json', results)
+    return results
 
 
 def negative_routes():
@@ -463,6 +573,7 @@ def guest_diagnostics():
         intents={path.name: json.loads(path.read_bytes()) for path in Path('/opt/fc-test').glob('*.intent.json')},
         results={path.name: json.loads(path.read_bytes()) for path in Path('/opt/fc-test').glob('*.result.json')},
         route_checks={path.name: json.loads(path.read_bytes()) for path in Path('/opt/fc-test').glob('route-check-*.json')},
+        traces={path.name: path.read_text()[:33792] for path in Path('/opt/fc-test').glob('trace-*.jsonl')},
         first_failures={path.name: json.loads(path.read_bytes()) for path in Path('/opt/fc-test').glob('first-failure-*.json')})
 
 
@@ -492,6 +603,10 @@ def guest_agent():
                     result = negative_routes()
                 elif action == 'diagnostics':
                     result = guest_diagnostics()
+                elif action == 'network-readback':
+                    result = network_readback()
+                elif action == 'banner-diagnostics':
+                    result = banner_diagnostics()
                 elif action == 'flush':
                     os.sync()
                     result = dict(flushed=True)
@@ -504,7 +619,17 @@ def guest_agent():
                 if not path.exists():
                     save(path, dict(response, at=time.time(), stage=request.get('action'),
                                     generation=request.get('generation')))
-            channel.write(json.dumps(response).encode() + b'\n')
+            write_response(channel, json.dumps(response).encode() + b'\n', idle_deadline)
+
+
+def write_response(channel, raw, deadline):
+    require(len(raw) <= 2 * 1024**2, 'CONTROL_RESPONSE_LIMIT')
+    remaining = memoryview(raw)
+    while remaining:
+        require(time.monotonic() < deadline, 'CONTROL_RESPONSE_DEADLINE')
+        written = channel.write(remaining[:4096])
+        require(type(written) is int and 0 < written <= min(4096, len(remaining)), 'CONTROL_SHORT_WRITE_CLOSED')
+        remaining = remaining[written:]
 
 
 def prepare_images(root):
@@ -563,6 +688,85 @@ def prepare_images(root):
     return next((tree / 'boot').glob('vmlinuz-*')), next((tree / 'boot').glob('initrd.img-*'))
 
 
+def packet_summary(path):
+    events = []
+    limit = 20000
+    with Path(path).open('rb') as capture:
+        header = capture.read(24)
+        require(len(header) == 24 and header[:4] in (b'\xd4\xc3\xb2\xa1', b'\xa1\xb2\xc3\xd4'), 'PCAP_FORMAT')
+        endian = '<' if header[:4] == b'\xd4\xc3\xb2\xa1' else '>'
+        require(struct.unpack(endian + 'I', header[20:24])[0] == 1, 'PCAP_ETHERNET_REQUIRED')
+        for index in range(limit):
+            record = capture.read(16)
+            if not record:
+                return dict(events=events, truncated=False)
+            require(len(record) == 16, 'PCAP_RECORD')
+            seconds, micros, length, original = struct.unpack(endian + 'IIII', record)
+            require(length <= 65536, 'PCAP_PACKET_LIMIT')
+            frame = capture.read(length)
+            require(len(frame) == length and length >= 14, 'PCAP_TRUNCATED')
+            event = dict(at=seconds + micros / 1e6, source_mac=frame[6:12].hex(':'),
+                         destination_mac=frame[:6].hex(':'))
+            if frame[12:14] == b'\x08\x06' and length >= 42:
+                event.update(protocol='ARP', opcode=int.from_bytes(frame[20:22], 'big'),
+                             source=socket.inet_ntoa(frame[28:32]), destination=socket.inet_ntoa(frame[38:42]))
+            elif frame[12:14] == b'\x08\x00' and length >= 54 and frame[23] == 6:
+                offset = 14 + (frame[14] & 15) * 4
+                require(length >= offset + 20, 'PCAP_TCP_HEADER')
+                payload = frame[offset + (frame[offset + 12] >> 4) * 4:]
+                event.update(protocol='TCP', source=socket.inet_ntoa(frame[26:30]),
+                    destination=socket.inet_ntoa(frame[30:34]),
+                    source_port=int.from_bytes(frame[offset:offset + 2], 'big'),
+                    destination_port=int.from_bytes(frame[offset + 2:offset + 4], 'big'),
+                    flags=frame[offset + 13], sequence=int.from_bytes(frame[offset + 4:offset + 8], 'big'),
+                    payload_bytes=len(payload), ssh_identification=payload.startswith(b'SSH-'))
+            else:
+                event.update(protocol='OTHER', ether_type=frame[12:14].hex(), frame_bytes=length)
+            events.append(event)
+        return dict(events=events, truncated=True)
+
+
+def validate_qemu_links(sockets, ownership):
+    result = {}
+    for role, port in (('NL1', 23456), ('NL2', 23457)):
+        listener = '0100007F:' + format(port, '04X')
+        servers = [entry for entry in sockets if entry['local'] == listener and entry['state'] == '01'
+                   and ownership.get(entry['inode']) == 'RU']
+        require(len(servers) == 1, 'QEMU_LINK_NOT_ESTABLISHED:' + role)
+        server = servers[0]
+        clients = [entry for entry in sockets if entry['local'] == server['remote'] and
+                   entry['remote'] == server['local'] and entry['state'] == '01' and
+                   ownership.get(entry['inode']) == role]
+        require(len(clients) == 1, 'QEMU_LINK_PEER_OWNERSHIP:' + role)
+        result[role] = dict(server=server, client=clients[0])
+    return result
+
+
+def qemu_link_readback(guests):
+    ownership = {}
+    for role, guest in guests.items():
+        for descriptor in process_fds(guest.process.pid):
+            if descriptor.startswith('socket:['):
+                inode = descriptor[8:-1]
+                require(inode not in ownership, 'QEMU_SHARED_SOCKET')
+                ownership[inode] = role
+    sockets = []
+    for line in Path('/proc/net/tcp').read_text().splitlines()[1:]:
+        fields = line.split()
+        sockets.append(dict(local=fields[1], remote=fields[2], state=fields[3], inode=fields[9]))
+    return dict(at=time.time(), pids={role: guest.process.pid for role, guest in guests.items()},
+                links=validate_qemu_links(sockets, ownership))
+
+
+def boot_guests(root, kernel, initrd, guests):
+    isolation = {}
+    for role in ROLES:
+        guests[role] = Guest(root, role, kernel, initrd, networks=[
+            (link, transport, mac) for link, mac, address, peer, transport in LINKS[role]])
+        isolation[role] = guests[role].ready()
+    return isolation
+
+
 def inside(root):
     os.umask(0o077)
     require(not run(['ip', 'route', 'show', 'default']).stdout.strip(), 'RUNNER_NETWORK')
@@ -580,12 +784,9 @@ def inside(root):
         result['boot_hashes'] = {path.name: core.digest(path.read_bytes()) for path in (kernel, initrd)}
         result['potential_guest_effects'] = True
         result['active_stage'] = 'BOOT_GUESTS'
-        guests['RU'] = Guest(root, 'RU', kernel, initrd, networks=[
-            ('nl1', 'listen=:23456', '52:54:00:87:01:01'), ('nl2', 'listen=:23457', '52:54:00:87:02:01')])
-        for index, role in enumerate(('NL1', 'NL2')):
-            guests[role] = Guest(root, role, kernel, initrd, networks=[
-                ('ru', 'connect=127.0.0.1:' + str(23456 + index), '52:54:00:87:0' + str(index + 1) + ':02')])
-        result['isolation'] = {role: guest.ready() for role, guest in guests.items()}
+        result['isolation'] = boot_guests(root, kernel, initrd, guests)
+        result['qemu_links'] = LINKS
+        result['qemu_link_readback'] = qemu_link_readback(guests)
         result['potential_guest_effects'] = True
         result['active_stage'] = 'SETUP_GUESTS'
         result['setup'] = {role: guest.request('setup') for role, guest in guests.items()}
@@ -593,6 +794,10 @@ def inside(root):
         for generation in ('old', 'new'):
             result['active_stage'] = 'STAGE_' + generation.upper()
             result['stages'][generation] = controller.request('stage', generation=generation)
+            result['active_stage'] = 'PASSIVE_' + generation.upper()
+            for role, guest in guests.items():
+                save(root / (generation + '-' + role + '-passive.json'),
+                     dict(network=guest.request('network-readback'), state=guest.request('diagnostics')))
             result['active_stage'] = 'VERIFY_' + generation.upper()
             result['stages'][generation + '_verified'] = controller.request('verify', generation=generation)
         result['independent_gateway_records'] = {}
@@ -612,6 +817,12 @@ def inside(root):
     except Exception as error:
         result['first_failure'] = dict(error_type=type(error).__name__, reason=str(error)[:4096],
                                        at=time.time(), elapsed=time.monotonic() - started, stage=result['active_stage'])
+        save(root / 'first-failure.json', result['first_failure'])
+        if result['active_stage'] == 'VERIFY_OLD':
+            try:
+                result['failure_only_banner_diagnostics'] = guests['RU'].request('banner-diagnostics', _timeout=22)
+            except Exception as diagnostic_error:
+                result['banner_diagnostic_error'] = type(diagnostic_error).__name__
     finally:
         for role, guest in guests.items():
             try:
@@ -628,6 +839,10 @@ def inside(root):
             finally:
                 guest.stop()
         result['process_cleanup'] = all(guest.process.poll() is not None for guest in guests.values())
+        try:
+            save(root / 'packet-summary.json', {path.name: packet_summary(path) for path in root.glob('*.pcap')})
+        except Exception as packet_error:
+            result['packet_diagnostic_error'] = type(packet_error).__name__
         result['duration_seconds'] = round(time.monotonic() - started, 3)
         result.update(acceptance(result))
         save(root / 'result.json', result)
@@ -637,7 +852,8 @@ def inside(root):
 def acceptance(result):
     transport = result.get('status', '').startswith('TRANSPORT_QUALIFIED')
     flush = all(result.get('flush', {}).get(role) == dict(result='PASS', acknowledged=True) for role in ROLES)
-    evidence = not result.get('diagnostic_errors') and set(result.get('diagnostic_roles', [])) == set(ROLES)
+    evidence = (not result.get('diagnostic_errors') and not result.get('packet_diagnostic_error') and
+                set(result.get('diagnostic_roles', [])) == set(ROLES))
     cleanup = result.get('process_cleanup') is True
     return dict(transport_qualification='PASS' if transport else 'FAIL',
                 evidence_completeness='PASS' if evidence else 'UNKNOWN',
