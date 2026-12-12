@@ -40,6 +40,7 @@ FILES = ('scripts/owner_week_service_sandbox.py', 'scripts/owner_week_successor.
          'scripts/owner_week_http_sandbox.py',
          'scripts/owner_week_http_lifecycle_sandbox.py',
          'scripts/owner_week_combined_sandbox.py',
+         'scripts/owner_week_combined_runtime.py',
          'scripts/mesh_kernel_resources.py', 'scripts/test_mesh_host_rpc_kernel.py')
 GATEWAYS = {'nl1': '185.10.158.212', 'nl2': '185.10.158.196'}
 TRANSPORT_STAGES = ('STAGE_NEW_ROUTE', 'VERIFY_NEW_ROUTE')
@@ -435,7 +436,7 @@ def guest_stage(generation):
 
 def unit_state(name, *, allow_missing=False):
     result = run(['systemctl', 'show', name, '-p',
-                  'Id,MainPID,InvocationID,ActiveState,SubState,Result,ExecMainStatus,ExecStart,Listen,Triggers,FragmentPath'],
+                  'Id,MainPID,InvocationID,ControlGroup,ActiveState,SubState,Result,ExecMainStatus,ExecStart,Listen,Triggers,FragmentPath'],
                  check=not allow_missing)
     state = dict(line.split('=', 1) for line in result.stdout.decode().splitlines() if '=' in line)
     if allow_missing:
@@ -747,6 +748,9 @@ def guest_agent():
             try:
                 request = json.loads(raw)
                 action = request['action']
+                if Path('/opt/fc-test/combined.json').exists() and guest_boundary() == 'RU':
+                    require(action not in ('root-qualify', 'load-qualify', 'http-qualify', 'http-next', 'http-close')
+                        and (not action.startswith('life-') or action == 'life-readback'), 'COMBINED_USE_ADMISSION_GATE')
                 if action == 'hello':
                     result = dict(role=guest_boundary())
                 elif action == 'setup':
@@ -757,6 +761,9 @@ def guest_agent():
                     result = guest_verify(request['generation'], wrong_key=request.get('wrong_key', False))
                 elif action == 'negative-routes':
                     result = negative_routes()
+                elif action.startswith('combined-'):
+                    from scripts import owner_week_combined_runtime as combined_runtime
+                    result = combined_runtime.guest_action(action, request)
                 elif action in ('load-snapshot', 'load-qualify', 'load-records'):
                     from scripts import owner_week_load_sandbox as native_load
                     if action == 'load-snapshot':
@@ -824,7 +831,12 @@ def write_response(channel, raw, deadline):
 
 
 def prepare_images(root, *, build_disks=True):
-    require(not (root / 'combined.json').exists() or not build_disks, 'COMBINED_RUNTIME_NOT_QUALIFIED')
+    if (root / 'combined.json').exists() and build_disks:
+        marker = json.loads((root / 'combined.json').read_bytes())
+        require(marker.get('mode') == 'combined-runtime' and marker.get('physical_dispatch_allowed') is True
+            and (root / 'launch.intent.json').exists()
+            and json.loads((root / 'launch.intent.json').read_bytes()).get('operation') == marker['operation'],
+            'COMBINED_RUNTIME_NOT_QUALIFIED')
     tree = root / 'rootfs'
     tree.mkdir()
     command(['tar', '-xf', str(root / 'rootfs.tar'), '-C', str(tree)], timeout=120)
@@ -1133,7 +1145,13 @@ def inside(root):
                 require(any(record == {key: value for key, value in response.items() if key != 'chain'}
                             for record in records), 'INDEPENDENT_GATEWAY_RECORD_MISSING')
             result['independent_gateway_records'][node] = records
-        if (root / 'load.json').exists():
+        if (root / 'combined.json').exists():
+            from scripts import owner_week_combined_runtime as combined_runtime
+            result['active_stage'] = 'COMBINED_RUNTIME'
+            result['status'] = 'TRANSPORT_QUALIFIED_COMBINED_PENDING'
+            combined_runtime.rehearse(controller, guests, root, result)
+            require(native_acceptance(result) == 'PASS', 'COMBINED_FUNCTIONAL_NOT_ACCEPTED_NO_FURTHER_DISPATCH')
+        if (root / 'load.json').exists() and not (root / 'combined.json').exists():
             from scripts import owner_week_load_sandbox as native_load
             result['selected_native_consumer'] = 'load'
             result['active_stage'] = 'NATIVE_LOAD'
@@ -1148,7 +1166,7 @@ def inside(root):
                 result['native_consumers']['load'] = 'FAIL'
                 result['load']['first_failure'] = str(error)
             save(root / 'native-load.json', result['load'])
-        if (root / 'root.json').exists():
+        if (root / 'root.json').exists() and not (root / 'combined.json').exists():
             from scripts import owner_week_root_sandbox as native_root
             result['selected_native_consumers'] = ['renewal', 'directory']
             result['root'] = {}
@@ -1165,13 +1183,13 @@ def inside(root):
                     result['native_consumers'][consumer] = 'FAIL'
                     result['root'][consumer]['first_failure'] = str(error)
                 save(root / ('native-' + consumer + '.json'), result['root'][consumer])
-        if (root / 'http-old.json').exists():
+        if (root / 'http-old.json').exists() and not (root / 'combined.json').exists():
             from scripts import owner_week_http_lifecycle_sandbox as lifecycle
             result['selected_native_consumer'] = 'http-lifecycle'
             result['active_stage'] = 'HTTP_LIFECYCLE'
             result['http_lifecycle'] = lifecycle.rehearse(controller, guests, root)
             result['native_consumers']['http-lifecycle'] = result['http_lifecycle']['status']
-        elif (root / 'http.json').exists():
+        elif (root / 'http.json').exists() and not (root / 'combined.json').exists():
             from scripts import owner_week_http_sandbox as native_http
             result['selected_native_consumer'] = 'http'
             result['active_stage'] = 'NATIVE_HTTP'
@@ -1197,6 +1215,8 @@ def inside(root):
             result['status'] = 'TRANSPORT_QUALIFIED_NATIVE_HTTP_LIFECYCLE_PASS'
         if all(result['native_consumers'][name] == 'PASS' for name in ('renewal', 'directory')):
             result['status'] = 'TRANSPORT_QUALIFIED_NATIVE_ROOT_PASS'
+        if result.get('selected_native_consumer') == 'combined':
+            result['status'] = 'TRANSPORT_QUALIFIED_COMBINED_' + native_acceptance(result)
     except Exception as error:
         result['first_failure'] = dict(error_type=type(error).__name__, reason=str(error)[:4096],
                                        at=time.time(), elapsed=time.monotonic() - started, stage=result['active_stage'])
@@ -1246,7 +1266,7 @@ def acceptance(result):
                 set(result.get('diagnostic_roles', [])) == set(ROLES) and
                 result.get('packet_evidence') == dict(status='PASS', captures=sorted(CAPTURES), frames_per_capture=6))
     cleanup = result.get('process_cleanup') is True
-    return dict(transport_qualification='PASS' if transport else 'FAIL',
+    value = dict(transport_qualification='PASS' if transport else 'FAIL',
                 native_functional_acceptance=native_acceptance(result),
                 http_lifecycle_functional_acceptance=result.get('http_lifecycle', {}).get('status', 'NOT_RUN'),
                 evidence_completeness='PASS' if evidence else 'UNKNOWN',
@@ -1254,14 +1274,23 @@ def acceptance(result):
                 process_cleanup_status='PASS' if cleanup else 'UNKNOWN',
                 transport_run_acceptance='PASS' if transport and flush and evidence and cleanup else 'NOT_ACCEPTED',
                 overall_2b1_acceptance='NOT_ACCEPTED')
+    if result.get('selected_native_consumer') == 'combined':
+        from scripts import owner_week_combined_runtime as runtime
+        from scripts.owner_week_combined_sandbox import evaluate_matrix
+        report = result.get('combined') or {}
+        value.update(matrix_functional_acceptance=evaluate_matrix(result.get('matrix', []), result.get('operation'))['status'],
+            switch_coherence=runtime.causal_acceptance(report.get('events')),
+            http_drain=report.get('http_drain', 'NOT_RUN'), timer_qualification='NOT_RUN',
+            unknown_inventory='EMPTY' if report.get('pending_final') == {} and report.get('unknown_attempts') == [] else 'UNKNOWN')
+    return value
 
 
 def native_acceptance(result):
     selected = set(result.get('selected_native_consumers', []))
     single = result.get('selected_native_consumer')
     if single == 'combined':
-        from scripts.owner_week_combined_sandbox import evaluate_matrix
-        return evaluate_matrix(result.get('matrix', []), result.get('operation'))['status']
+        from scripts.owner_week_combined_runtime import functional_acceptance
+        return functional_acceptance(result)
     if single:
         selected.add(single)
     if result.get('load') is not None:
@@ -1275,7 +1304,7 @@ def native_acceptance(result):
 
 def preserve_unknown_images(result):
     if result and result.get('selected_native_consumer') == 'combined':
-        return True
+        return native_acceptance(result) != 'PASS' or acceptance(result)['transport_run_acceptance'] != 'PASS'
     return bool(result and result.get('selected_native_consumer') == 'http-lifecycle') or result is None or bool(result.get('potential_guest_effects') and
         acceptance(result)['transport_run_acceptance'] != 'PASS')
 
@@ -1284,8 +1313,6 @@ def host_exit_code(inside_code, outcome, cleanup):
     verified = outcome is not None and acceptance(outcome)['transport_run_acceptance'] == 'PASS'
     if outcome is not None:
         verified = verified and native_acceptance(outcome) in ('PASS', 'NOT_RUN')
-        if outcome.get('selected_native_consumer') == 'combined':
-            verified = False
     removed = all(cleanup.get(key) is True for key in ('container_absent', 'sockets_removed', 'authority_removed'))
     return 0 if inside_code == 0 and verified and removed else 1
 
@@ -1390,6 +1417,11 @@ def launch(root, trust_path, tools, inventory_path, consumer=None, native_inputs
     for name in FILES:
         put(capsule / name, (SOURCE / name).read_bytes(), 0o644)
     save(root / 'sources.json', {name: core.digest((SOURCE / name).read_bytes()) for name in FILES})
+    return execute_launch(root, trust, tools, now, before, image, runner)
+
+
+def execute_launch(root, trust, tools, now, before, image, runner):
+    capsule = root / 'source'
     name = 'fc-owner-week-sandbox-' + uuid.uuid4().hex
     save(root / 'image.json', dict(image=image, tag=BASE_IMAGE, runner=runner, runner_tag=RUNNER_IMAGE))
     inside_code = 1
@@ -1429,7 +1461,7 @@ def launch(root, trust_path, tools, inventory_path, consumer=None, native_inputs
                      '/bin/rm', '-rf', '/work/' + path.name], timeout=30)
             else:
                 path.unlink(missing_ok=True)
-        for suffix in ('*.sock',) if preserve_images else ('*.sock', '*.pcap'):
+        for suffix in ('*.sock',) if preserve_images or (root / 'combined.json').exists() else ('*.sock', '*.pcap'):
             for path in root.glob(suffix):
                 path.unlink(missing_ok=True)
         command(['docker', 'run', '--rm', '--network', 'none', '-v', str(root) + ':/work',

@@ -345,7 +345,7 @@ def client_identity(consumer):
 
 def qualification_unit_state(run, unit, properties):
     names = sorted(set(properties) | {'User', 'Group', 'SupplementaryGroups', 'PrivateUsers',
-        'MainPID', 'InvocationID', 'BindPaths', 'BindReadOnlyPaths', 'Result', 'ExecMainCode',
+        'MainPID', 'InvocationID', 'ControlGroup', 'BindPaths', 'BindReadOnlyPaths', 'Result', 'ExecMainCode',
         'ExecMainStatus', 'ActiveState', 'SubState'})
     return run(['systemctl', 'show', unit, '-p', ','.join(names)]).stdout.decode()
 

@@ -1,4 +1,4 @@
-"""Sandbox-only combined fixture preflight; not a production switch controller."""
+"""Sandbox-only combined preparation and fresh KVM launcher; never production apply."""
 
 import argparse
 import base64
@@ -23,17 +23,21 @@ CLIENTS = dict(renewal='SshNode.call:inspect', directory='scheduled_evaluate.rea
                load='monitor.remote', http='pinned-http:register')
 
 
-def evaluate_matrix(records, operation):
-    grouped = {cell: [] for cell in CELLS}
+def evaluate_matrix(records, operation, *, generations=GENERATIONS):
+    core.require(generations in (GENERATIONS, ('old',)), 'COMBINED_MATRIX_SCOPE')
+    grouped = {cell: [] for cell in CELLS if cell[1] in generations}
     failures = []
     if not isinstance(operation, str) or not operation:
         failures.append('OPERATION_UNKNOWN')
+    if not isinstance(records, list):
+        failures.append('INVALID_RECORDS')
+        records = []
     for record in records:
         if not isinstance(record, dict):
             failures.append('INVALID_RECORD')
             continue
         cell = tuple(record.get(name) for name in ('consumer', 'generation', 'node'))
-        if cell not in grouped:
+        if not all(isinstance(value, str) for value in cell) or cell not in grouped:
             failures.append('FOREIGN_CELL')
             continue
         grouped[cell].append(record)
@@ -51,12 +55,14 @@ def evaluate_matrix(records, operation):
                 reason, status = 'FOREIGN_OPERATION', 'FAIL'
             elif status == 'PASS':
                 proof = record.get('proof', {})
-                if proof.get('client') != CLIENTS[consumer] or proof.get('node') != node or proof.get('generation') != generation:
+                if not isinstance(proof, dict):
+                    reason, status = 'INVALID_PROOF', 'UNKNOWN'
+                elif proof.get('client') != CLIENTS[consumer] or proof.get('node') != node or proof.get('generation') != generation:
                     reason, status = 'NATIVE_BINDING', 'FAIL'
                 elif not all(proof.get(name) == 'PASS' for name in
                     ('wrapper', 'socket', 'route_chain', 'receiver', 'response', 'causal_readback')):
                     reason, status = 'INCOMPLETE_PROOF', 'UNKNOWN'
-                elif proof.get('operation') != operation or not proof.get('attempt'):
+                elif proof.get('operation') != operation or type(proof.get('attempt')) is not int or proof['attempt'] <= 0:
                     reason, status = 'ATTEMPT_BINDING', 'FAIL'
             elif status not in ('FAIL', 'UNKNOWN', 'NOT_RUN', 'PARTIAL'):
                 status = 'UNKNOWN'
@@ -190,7 +196,7 @@ def finish_tree(tree, root):
         shared_fingerprint=before, transition_barrier='NOT_RUN', timers='NOT_RUN', login_launcher='NOT_RUN'))
 
 
-def prepare_bundle(root, arguments):
+def prepare_bundle(root, arguments, *, runtime=False):
     from scripts import owner_week_adapter as adapter
     from scripts import owner_week_service_sandbox as sandbox
     from scripts import owner_week_load_sandbox as native_load
@@ -200,8 +206,8 @@ def prepare_bundle(root, arguments):
                  root.is_relative_to(Path('/mnt/data/family-connect-work')), 'COMBINED_NEW_PRIVATE_ROOT')
     root.mkdir(mode=0o700)
     operation = 'preview-sandbox-' + uuid.uuid4().hex[:16]
-    sandbox.save(root / 'combined.json', dict(operation=operation, mode='combined-offline',
-        physical_dispatch_allowed=False, synthetic_pending=False, production_connections=0, production_mutations=0))
+    sandbox.save(root / 'combined.json', dict(operation=operation, mode='combined-runtime' if runtime else 'combined-offline',
+        physical_dispatch_allowed=runtime, synthetic_pending=False, production_connections=0, production_mutations=0))
     trust = json.loads(Path(arguments.trust).read_bytes())
     now = int(time.time())
     previous = core.load_predecessor(trust['root'], arguments.tools, trust, now)
@@ -234,10 +240,26 @@ def prepare_bundle(root, arguments):
     for name in sandbox.FILES:
         sandbox.put(root / 'source' / name, (sandbox.SOURCE / name).read_bytes(), 0o644)
     sandbox.save(root / 'sources.json', {name: core.digest((sandbox.SOURCE / name).read_bytes()) for name in sandbox.FILES})
-    sandbox.save(root / 'preservation.json', dict(pinned_inputs_unchanged=before == core.digest(core.canonical(
+    sandbox.save(root / ('preservation-before.json' if runtime else 'preservation.json'), dict(pinned_inputs_unchanged=before == core.digest(core.canonical(
         core.load_predecessor(trust['root'], arguments.tools, trust, now))), pinned_count=len(trust['files']),
         production_connections=0, production_mutations=0))
     return operation
+
+
+def launch(root, arguments):
+    from scripts import owner_week_service_sandbox as sandbox
+    core.require(not root.exists(), 'COMBINED_NEW_PRIVATE_ROOT')
+    capacity = sandbox.resource_admission(root)
+    image = sandbox.command(['docker', 'image', 'inspect', sandbox.BASE_IMAGE, '--format', '{{.Id}}']).decode().strip()
+    runner = sandbox.command(['docker', 'image', 'inspect', sandbox.RUNNER_IMAGE, '--format', '{{.Id}}']).decode().strip()
+    preflight = sandbox.image_preflight(image, runner)
+    operation = prepare_bundle(root, arguments, runtime=True)
+    sandbox.save(root / 'launch.intent.json', dict(operation=operation, capacity=capacity, replay='FORBIDDEN'))
+    sandbox.save(root / 'preflight.json', preflight)
+    trust = json.loads(Path(arguments.trust).read_bytes())
+    now = int(time.time())
+    before = core.digest(core.canonical(core.load_predecessor(trust['root'], arguments.tools, trust, now)))
+    return sandbox.execute_launch(root, trust, arguments.tools, now, before, image, runner)
 
 
 def main():
@@ -245,6 +267,7 @@ def main():
     modes = parser.add_mutually_exclusive_group(required=True)
     modes.add_argument('--prepare', type=Path)
     modes.add_argument('--tree', type=Path)
+    modes.add_argument('--run', type=Path)
     for name in ('trust', 'tools', 'inventory', 'native-inputs', 'load-identity', 'root-identity',
                  'http-metadata', 'root-dependencies', 'http-dependencies'):
         parser.add_argument('--' + name)
@@ -256,6 +279,8 @@ def main():
         core.require(all(getattr(arguments, name.replace('-', '_')) for name in
             ('trust', 'tools', 'inventory', 'native-inputs', 'load-identity', 'root-identity',
              'http-metadata', 'root-dependencies', 'http-dependencies')), 'COMBINED_INDEPENDENT_INPUTS_REQUIRED')
+        if arguments.run:
+            raise SystemExit(launch(arguments.run, arguments))
         print(prepare_bundle(arguments.prepare, arguments))
 
 

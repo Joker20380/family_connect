@@ -21,6 +21,20 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS-R1: implementation complete; STOP, no VM.**
+Dedicated executable combined launcher, generation-scoped native clients, durable no-replay RPCs and
+guest-enforced OLD_ACTIVE → OLD_QUIESCING → OLD_DRAINED → SWITCHING → NEW_BOUND → NEW_ACTIVE → VERIFIED
+are implemented. Required ordering is six native OLD calls, OLD HTTP NL2, admitted OLD HTTP NL1,
+strict OLD8/8 drain, all-consumer rebind/verification, then NEW8/8; never a ninth OLD registration.
+Five malformed-receipt regressions reproduce the original defects and now refuse safely. Matrix
+completeness does not imply causal transition, physical acceptance or cleanup. Real pinned offline
+tree/module/permission checks and706 scoped tests PASS; physical16/16, flush, timers/login remain NOT_RUN.
+Next requires separate authorization for one fresh operation and >12GiB available disk; current disk
+gate remains unmet. Do not reuse offline authority, move historical disks, start production work or2B.2.
+Overall2B.1 NOT_ACCEPTED. Android/YouTube remains unchanged.
+
+Previous preparation-only checkpoint (its runtime blocker is superseded by R1):
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS: PARTIAL checkpoint; stop this iteration.**
 Dependencies: eb9dc078, accepted HTTP lifecycle10526bbb, retained42 pins and prior native qualifications.
 Completed offline: independent metadata/packages; one common fixture and old/new bindings; checked-origin

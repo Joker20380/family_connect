@@ -1,5 +1,42 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS-R1 — executable runtime, physical NOT_RUN
+
+Started23:24:02UTC, budget25 minutes, dad9 only. Base7656218d, prior executable bba776d3;
+production connections/mutations0/0; no VM/boot, production changes, disk/archive movement or extra agents.
+New dedicated runtime reuses approved renderer, actual systemd qualification units and pinned clients.
+One common authority/state is preserved; old/new ROOT/LOAD specs and HTTP bindings are independently
+selected. Real clients wait for exclusive permits; guest admission gates every dispatch. Native process
+readbacks check pidfd/starttime/boot/InvocationID/cgroup, namespace, wrapper, mounts and actual sockets.
+OWNER-owned TCP connection tuples join each receiver to before/after route chains without cross-VM clocks.
+Six OLD native calls and OLD HTTP NL2 precede the admitted OLD HTTP NL1 flight; quiesce closes admission,
+graceful stop retains the admitted child, one release/HTTP200 completes OLD8/8 and clean strict drain.
+Only then are all bindings changed and verified before NEW dispatch. No extra OLD HTTP request.
+Accepted negative HTTP lifecycle remains separate; positive combined creates no synthetic pending and
+does not execute mutating bad-binding. Real pending/unknown outcomes retain evidence, with no RPC replay.
+
+Original validator independently reproduced: attempt=True/-1/string incorrectly PASS; proof=None and
+generation=[] raised uncontrolled exceptions. All five now return NOT_ACCEPTED with retained diagnosis.
+OLD8/8 shares strict matrix rules; causal event order, identity, receiver evidence and runtime cleanup are
+separate gates. Complete functional PASS can coexist with retained authority/exit1; overall2B.1 stays
+NOT_ACCEPTED. Missing/partial/mixed bindings or lost ACK cannot reopen admission or authorize cleanup.
+Offline full prepared tree: actual pinned Python3.14 imports all three native clients for both generations,
+LOAD uid994/gid982, exact origins, real rendered overrides, unchanged private shared hashes/modes,
+empty pending and strict drain PASS. This is NOT a native call or physical acceptance.
+Focused tests include per-cell malformed/OLD failures, every admission/partial-binding position,
+ACK loss after dispatch with read-only reconciliation, no retry, and exact host orchestration order.
+Final focused run:706 PASS with actual pinned archives; Python compile and whitespace checks PASS.
+Own never-booted tree/test authority and fresh rootfs export removed after checking empty pending,
+unchanged shared state and no images/mounts. Own containers/sockets absent; physical cleanup NOT_RUN.
+Free space10,112,131,072 bytes (<12,884,901,888 required); historical images and archives untouched.
+All16 physical cells, physical HTTP drain/coherence, timers/login/issuance and flush3/3 remain NOT_RUN.
+Existing native negatives and historical UNKNOWN are unchanged. No production acceptance or next-stage work.
+
+Private evidence: `/mnt/data/family-connect-work/week-successor-2b1-switch-consumers-r1-20261212/`.
+Future invocation is in the operator guide; it creates fresh authority, never executes an offline bundle.
+Strict >12GiB admission is unchanged and currently blocked by free space. No archival attempted.
+Rollback: ordinary source revert only; no installed/deployed service changed.
+
 ## OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS — PARTIAL checkpoint
 
 Started21:51:52UTC from eb9dc078 in VPN dad9; budget30 minutes including cleanup. No production

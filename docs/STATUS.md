@@ -1,5 +1,28 @@
 # Текущее состояние / Current state
 
+12December — **OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS-R1: runtime implemented; physical NOT_RUN.**
+Base7656218d / prior executable bba776d3. Dedicated fresh-operation `combined --run` now executes
+generation-aware pinned renewal inspect, directory read_gateway, monitor.remote and HTTP register.
+Guest-enforced admission closes before graceful HTTP stop; seven completed OLD calls plus the sole
+admitted OLD NL1 call must finish and pass strict8/8 before rebind. All four effective bindings are
+checked before NEW admission; final16/16 also requires causal stages, identity, independent receivers,
+empty pending and predecessor. Clean path does not create synthetic UNKNOWN or mutating bad-binding.
+Five original malformed-matrix cases reproduced; controlled refusal and strict OLD subset fixed.
+706 focused regressions and full prepared-tree pinned Python3.14/unit/origin/permission checks PASS.
+No VM, native physical dispatch, traffic probe, production connection/mutation (0/0), timer/login change,
+image archival/movement, Android/YouTube or Even work. All16 physical cells, flush and physical cleanup
+remain NOT_RUN. Historical UNKNOWN and accepted standalone HTTP negatives are preserved.
+Conditional cleanup requires complete functional/transport/flush/evidence acceptance; UNKNOWN retains
+authority/images and launcher exit1. Functional acceptance is distinct from authority removal and2B.1.
+Future command and exact inputs: operator guide “Combined runtime R1”. First concrete resource blocker:
+free space remains below strict >12GiB; no bypass or physical run authorized in this iteration.
+Evidence: `/mnt/data/family-connect-work/week-successor-2b1-switch-consumers-r1-20261212/`.
+Own never-booted tree/test authority and fresh export cleaned after empty pending/shared-state checks;
+no owned offline containers/sockets remain. Free10,112,131,072 bytes remains below12,884,901,888.
+Overall2B.1 NOT_ACCEPTED; scheduled issuance/login/timer qualification NOT_RUN. Stop after source checkpoint.
+
+Previous preparation checkpoint (superseded runtime blocker; retained evidence):
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS: PARTIAL source checkpoint; physical NOT_RUN.**
 Base eb9dc078, accepted HTTP implementation10526bbb preserved; production connections/mutations0/0.
 Source bba776d3a2e6d74a0c75cce7675aeff86fb15b4f pushed, remote SHA verified. One CI read:

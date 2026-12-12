@@ -21,6 +21,17 @@ def receipts():
         for consumer, generation, node in combined.CELLS]
 
 
+@pytest.mark.parametrize('field,value', [('attempt', True), ('attempt', -1),
+    ('attempt', 'not-an-attempt'), ('proof', None), ('generation', [])])
+def test_malformed_receipt_controlled_refusal(field, value):
+    records = receipts()
+    if field == 'attempt':
+        records[0]['proof'][field] = value
+    else:
+        records[0][field] = value
+    assert combined.evaluate_matrix(records, 'fresh')['status'] == 'NOT_ACCEPTED'
+
+
 @pytest.mark.parametrize('index', range(16))
 @pytest.mark.parametrize('defect', ['FAIL', 'UNKNOWN', 'NOT_RUN', 'PARTIAL', 'missing', 'duplicate',
     'foreign-operation', 'generation', 'client', 'proof-operation', 'attempt',
@@ -152,9 +163,9 @@ def test_http_and_root_success_never_mask_load_failure():
     assert sandbox.host_exit_code(0, outcome, cleanup) == 1
 
 
-def test_combined_matrix_does_not_authorize_unimplemented_switch_or_cleanup():
+def test_combined_matrix_alone_does_not_authorize_switch_or_cleanup():
     outcome = dict(selected_native_consumer='combined', operation='fresh', matrix=receipts())
-    assert sandbox.acceptance(outcome)['native_functional_acceptance'] == 'PASS'
+    assert sandbox.acceptance(outcome)['native_functional_acceptance'] == 'NOT_ACCEPTED'
     assert sandbox.preserve_unknown_images(outcome)
     result = sandbox.final_classification(0, outcome,
         dict(unknown_images_retained=True, container_absent=True, sockets_removed=True, authority_removed=False))

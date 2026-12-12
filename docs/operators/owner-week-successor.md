@@ -1,5 +1,50 @@
 # OWNER week-to-week preparation v1
 
+## Combined runtime R1 (sandbox only)
+
+`OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS-R1` adds an executable qualification path, not production
+installation or acceptance. It is not authorized to run physically in the implementation iteration.
+The older “combined offline” guard below still applies to offline bundles; only fresh `--run` builds
+new authority and a matching durable launch intent. Never relabel/reuse a previous bundle/operation.
+
+From dad9, after separate physical authorization and resource admission, the reproducible command is:
+
+```sh
+python3 scripts/owner_week_combined_sandbox.py \
+  --run /mnt/data/family-connect-work/week-successor-2b1-switch-consumers-physical-next \
+  --trust /mnt/data/family-connect-work/week-successor-dev-20261212/trust.private.json \
+  --tools /mnt/data/family-connect-work/fc-week-tools-20261207 \
+  --inventory /mnt/data/family-connect-work/week-successor-2a-20261212/final-live/inventory.private.json \
+  --native-inputs /mnt/data/family-connect-work/week-successor-2b1-native-20261212/prepared-final \
+  --load-identity /mnt/data/family-connect-work/week-successor-2b1-native-load-20261212/identity.private.json \
+  --root-identity /mnt/data/family-connect-work/week-successor-2b1-native-root-20261212/identity.private.json \
+  --http-metadata /mnt/data/family-connect-work/week-successor-2b1-http-drain-rebind-20261212/http-metadata.private.json \
+  --root-dependencies /mnt/data/family-connect-work/week-successor-2b1-native-root-20261212/dependencies \
+  --http-dependencies /mnt/data/family-connect-work/week-successor-2b1-native-http-20261212/dependencies
+```
+
+Root must not exist; both dependency directories require their checked adjacent `dependencies.private.json`.
+All listed inputs were locally readable/verified; no production refresh. Required images:
+`fc-host-rpc-kernel-base:20261210` (`7110fc4a8e40…`) and `fc-owner-week-qemu:2b1-r1` (`eedc17796547…`).
+Existing preflight enforces exact runtime tools, accessible KVM, networkless Docker, resource limits,
+42 predecessor pins, TTL604800, unchanged deadlines, and **strict free disk >12GiB** before preparation.
+Current free space is below this gate. This command was NOT run; no second/recovery replay is permitted.
+
+Runtime stages: OLD_ACTIVE, OLD_QUIESCING, OLD_DRAINED, SWITCHING, NEW_BOUND, NEW_ACTIVE, VERIFIED.
+Native clients execute under qualification units with approved properties; these are not actual timers
+or a login launcher. No real timer is held/restored/installed; timer/login/scheduled issuance NOT_RUN.
+Six OLD ROOT/LOAD results, OLD HTTP NL2 and admitted OLD HTTP NL1 produce exactly8 OLD results.
+The admission barrier closes before graceful stop; OLD8/8 plus empty strict drain precedes any rebind.
+All four effective new bindings must agree before new permits; all8 NEW results, identity/no duplicates,
+independent receivers and predecessor are required. Receiver labels alone never prove generation.
+Intents/results/observations are private and exclusive. Lost ACK permits only read-only reconciliation;
+never repeat release/finish/dispatch or erase pending. On failure preserve actual bindings and evidence;
+bounded own-VM/container cleanup remains available independently of native functional acceptance.
+Only complete functional+transport+flush+evidence acceptance permits deleting that operation's own
+disposable images/authority. PCAP and structured evidence remain. Any doubt retains images and exit1.
+Matrix acceptance, coherent transition, HTTP drain, pending inventory, runtime cleanup, authority removal,
+launcher exit and overall2B.1 are separate; an offline test or exit0 is not overall2B.1 acceptance.
+
 Task `OWNER-WEEK-SUCCESSOR-1` is an offline source/preparation gate, not permission
 to switch production. Use `scripts/owner_week_successor.py`. It has **no apply,
 renewal, systemd installation, grant installation or cleanup execution command**.

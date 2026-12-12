@@ -438,14 +438,19 @@ def guest_action(action, request):
         with gate().drain(.2):
             response = native.post('/friends/challenge', {})
         core.require(response == dict(status=503, body=dict(error='capture-busy')), 'HTTP_CAPTURE_ADMISSION')
-        from control.capture_gate import external_operation
-        try:
-            with gate().operation(), external_operation():
-                raise OSError('SYNTHETIC_HISTORICAL_UNKNOWN')
-        except OSError:
-            pass
+        clean = request.get('combined_positive') is True
+        if clean:
+            core.require(json.loads((TEST / 'combined.json').read_bytes())['mode'] == 'combined-runtime', 'HTTP_COMBINED_SCOPE')
+        else:
+            from control.capture_gate import external_operation
+            try:
+                with gate().operation(), external_operation():
+                    raise OSError('SYNTHETIC_HISTORICAL_UNKNOWN')
+            except OSError:
+                pass
         STATE['historical_pending'] = pending()
-        core.require(len(STATE['historical_pending']) == 1 and drain_reason() == 'UNSETTLED_OPERATION', 'HTTP_HISTORICAL_UNKNOWN')
+        core.require(not STATE['historical_pending'] if clean else
+            len(STATE['historical_pending']) == 1 and drain_reason() == 'UNSETTLED_OPERATION', 'HTTP_HISTORICAL_UNKNOWN')
         from device_identity.device import DeviceIdentity
         IDENTITY = DeviceIdentity.generate()
         invites = json.loads((native.ROOT / 'invites.json').read_bytes())
