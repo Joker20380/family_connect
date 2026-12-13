@@ -1,5 +1,23 @@
 # OWNER week-to-week preparation v1
 
+## HOST-PRESERVATION physical result — STOP (13 December)
+
+Consumed operation `preview-sandbox-250b2f8b0a224159`, executed4c7ee765: one KVM3 attempt,
+not an issuance success. Bounded pre/post42/19/3 preservation and boot bindings PASS. The initial
+automatic directory service rejected PRIMARY_ROUTE_CHANGED before renewal.timer. Final RU image
+has no node-fleet.json snapshot_target; pinned node.construct returns None, inconsistent with
+gateway-routes primary target. Do not bypass equality, broaden grants, edit these images or retry.
+Next separately authorized source task must qualify materials() RU snapshot_target against the
+actual rendered directory command/config (same pinned argv/runtime14/serializer/security policy),
+then create a new fresh operation. This is not permission to start that task automatically.
+Original producer and first failure remain immutable. Full validator rejects and both actual and
+independent launcher classifications are1/NOT_ACCEPTED. Flush3/3 followed by bounded forced-stop3/3,
+not graceful poweroff; containers/processes/sockets removed. Retain the3new failure disks/authority
+with retention.json hashes until explicit resolution, alongside prior19historical and3R3 disks.
+Renewal/NEW scheduled RPC/COMMITTED/CLEANED/leaf-CRL-floor advancement NOT_RUN; receiver journals
+match OLD baselines. Do not treat static generation=new, publisher readiness or boot PASS as renewal.
+Overall2B.1 NOT_ACCEPTED, production NOT_READY/0/0; no further rehearsal, apply,2B.2 or authority transfer.
+
 ## HOST-PRESERVATION bounded admission (13 December)
 
 Use only a fresh output root/operation after host-only qualification; R3/R4 roots remain consumed.

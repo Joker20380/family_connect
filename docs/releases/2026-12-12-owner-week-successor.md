@@ -1,5 +1,73 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## HOST-PRESERVATION final — 13 December: audit PASS, physical FAIL before renewal, STOP
+
+Basef679f8ba; qualified source92473987 followed by truncated-progress correction4c7ee765,
+both ordinarily pushed and remote-verified before the final fresh build. Executed SHA
+4c7ee76538821b007eb7d366642eaea60b9bd346; capsule25 SHA256
+3871d299a0445e70d49e6f1bccb1f746fc47719b14cb18bcd686032954987a67.
+New operation preview-sandbox-250b2f8b0a224159: host invocation1, physical attempt1;
+scheduled operation absent. R3/R4 roots never retried. Initial unexecuted build was retired
+after sealed/no-intent checks; final fixture was generated after development completed.
+
+**Host gate.** Original generic20s preservation refusal is replaced by180s bounded scan,
+190s external deadline and15s owned-helper cleanup, without changing global/RPC deadlines.
+42pins + metadata19 + full retained R3 hashes3, matching saved retention receipts. Each full
+audit read6,442,777,565bytes, including6GiB logical R3 /2,314,051,584allocated bytes. Qualification
+17.05s; actual before19.349s (startup0.161/read3.859/hash15.026/metadata0.116/cleanup0.030),
+after19.558s (0.183/3.921/15.165/0.118/0.033). Four full audit passes total25,771,110,260bytes;
+no full hashing of19historical disks. Normal/uncontrolled cache, explicitly not cold-read PASS.
+Real slowed Docker timeout confirms own helper absence, preserves progress without partial SHA.
+182profile tests and38final affected tests PASS: real sparse/regular reads, same-descriptor guards,
+deadlines mid/between files, mutation/disappearance, malformed/truncated output, collisions,
+durable admission/no-replay, stale-after-audit refusal, post-audit retention, missing/wrong retained count.
+These are offline/integration results, not physical issuance acceptance.
+
+**Physical outcome.** Host admission and sealed role images PASS; independent public crypto
+and natural due leaf+CRL PASS, final prelaunch remaining2242.974s (>900). Three KVM guests with
+systemd PID1 complete role finalization once, canonical root:991/0640 and helper bindings verified.
+OLD canonical predecessor readback, NEW structural session/listener/OWNER bindings, both actual
+publishers and per-NL observation windows ready; four units initially inactive. Only directory.timer
+was started. Its automatic service failed at35.794s: PRIMARY_ROUTE_CHANGED. Read-only debugfs
+inspection confirms RU node-fleet.json lacks snapshot_target; node.construct supplies None, whereas
+gateway-routes has the actual forced-command target. Key/known_hosts argv match. The existing
+scheduled_evaluate.gateway_routes equality guard correctly fails closed before gateway RPC.
+No renewal timer, serialized launcher/child, scheduled operation, COMMITTED/CLEANED or leaf/CRL/
+floor advancement acceptance. Pre-renewal guest admission and automatic post-renewal directory
+restore NOT_RUN. NL final receiver records equal each immutable OLD baseline3/3; static generation
+labels are not counted as NEW route proof. No replay or additional effects to fill evidence.
+
+**Closure.** Original producer/first failure retained byte-for-byte; validation-input and host-report
+digest agree. Full independent validator rejects; actual inside1/launcher1 and separate independent
+classifier1/NOT_ACCEPTED agree. Host duration158.942s, guest harness81.613s. Flush3/3 PASS;
+bounded forced-stop3/3, not graceful poweroff. Own processes/containers/sockets absent. New3failure
+images and authority retained privately with hashes (2,313,035,776allocated bytes;6GiB logical),
+only retire after separately authorized resolution of this exact outcome. Prior42pins/19historical/
+3R3 failure disks and19accepted evidence files unchanged. New evidence about2.365GB allocated;
+LinuxData growth about2.367GB is attributable to retained failure chain, not extra historical copies.
+Private source/receipts: week-successor-host-preservation-20261213/REPORT.md and completion evidence.
+
+| Acceptance row | Result |
+| --- | --- |
+| Prior R4 transport/Ethernet/PCAP | PASS preserved |
+| Native ROOT/LOAD, HTTP/drain-rebind | PASS preserved |
+| SWITCH/combined16/16, LOGIN-R2, TIMER-R2 | PASS preserved |
+| HOST-PRESERVATION / FINAL_ROLE_IMAGES / BOOT_BINDINGS | PASS |
+| Actual pinned SERIALIZED_RUNTIME | NOT_RUN |
+| NEW route structure NL1/NL2 | PASS; scheduled receiver correlation NOT_RUN |
+| Automatic initial directory sync | FAIL: PRIMARY_ROUTE_CHANGED |
+| ACTUAL_SCHEDULED_ISSUANCE | NOT_RUN |
+| Distributed full validator | FAIL / NOT_ACCEPTED |
+| FLUSH3/3 / process-container-socket cleanup | PASS |
+| Runtime/authority/disk cleanup | PARTIAL: retained failure images, no false cleanup PASS |
+| OVERALL_2B.1 | NOT_ACCEPTED |
+| Production readiness | NOT_READY; connections/mutations0/0 |
+
+One remaining source gate: fixture RU snapshot_target must match canonical primary route;
+add real rendered directory-entrypoint/config regression without changing pinned runtime/security.
+No correction within this consumed operation. Stop after this one rehearsal; any future attempt
+requires separate authorization/new fresh operation. No production apply,2B.2 or authority transfer.
+
 ## HOST-PRESERVATION source gate — 13 December: host-only PASS, physical pending
 
 After92473987, preserve valid JSONL prefix on a malformed/truncated tail and retain the original

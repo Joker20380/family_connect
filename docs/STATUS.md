@@ -1,5 +1,24 @@
 # Текущее состояние / Current state
 
+13December — **HOST-PRESERVATION PASS; one physical attempt completed, issuance NOT_RUN; STOP.**
+Executed4c7ee76538821b007eb7d366642eaea60b9bd346, capsule25/
+3871d299a0445e70d49e6f1bccb1f746fc47719b14cb18bcd686032954987a67,
+operation preview-sandbox-250b2f8b0a224159. Host1/physical1; no scheduled operation or retry.
+Pre/post bounded audit42/19/3 PASS,19.35/19.56s; preservation digest unchanged. Fresh public
+crypto/natural due PASS; final host headroom2242.97s (>900). KVM3/PID1, role boot bindings,
+OLD canonical readback, NEW structural routes, publisher readiness and observers/windows PASS.
+First failure: automatic initial directory.service at35.79s, PRIMARY_ROUTE_CHANGED. Read-only
+ext4 diagnosis: fixture RU node-fleet.json omits snapshot_target (node.construct returns None),
+but gateway-routes primary SSH target is set; pinned scheduled_evaluate correctly rejects equality.
+Renewal.timer/serializer/child/issuance NOT_RUN. NL journals equal their OLD baselines, no NEW RPC.
+Flush3/3 PASS, bounded forced-stop3/3 (not graceful); containers/processes/sockets removed.
+Three new failure disks/authority retained privately,2,313,035,776allocated bytes; retirement only
+after explicit resolution of this operation. Historical42/19/3 and19accepted evidence files unchanged.
+Actual inside/launcher exit1; independent classification1/NOT_ACCEPTED, complete validator rejects.
+Overall2B.1 NOT_ACCEPTED; production NOT_READY,0/0. Next separately authorized source gate:
+align fixture RU snapshot_target with canonical primary route and test actual rendered directory
+entrypoint/config equality. No fix/relaunch in this operation, no production/2B.2/authority transfer.
+
 13December — **HOST-PRESERVATION host-only gate PASS; one fresh physical attempt pending.**
 Final parser check preserves completed progress before a truncated JSONL tail and the helper's
 specific first failure;38 filesystem tests PASS. Initial unexecuted build is replaced before launch

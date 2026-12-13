@@ -21,6 +21,19 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+13December — **Selected HOST-PRESERVATION complete; physical qualification failed before renewal; STOP.**
+4c7ee765 / preview-sandbox-250b2f8b0a224159: host1,physical1,actual scheduled issuance NOT_RUN.
+Bounded audit gate and real pre/post42/19/3 PASS; 182profile +38final focused checks, not604.
+KVM3/PID1/final boot bindings and observation readiness passed. Initial automatic directory
+service rejected PRIMARY_ROUTE_CHANGED: fixture RU node config lacks snapshot_target, while
+gateway-routes contains the forced receiver target. No manual service/controller or repeat.
+Next technical gate, only after separate authorization: owner_week_issuance_sandbox.materials
+RU snapshot_target/config contract plus actual rendered scheduled_evaluate directory startup test;
+retain pinned runtime14/serializer/argv/security equality, then require a new fresh operation.
+Flush3/3 and forced-stop3/3 confirmed; retain new failure images/authority and prior42/19/3.
+Independent exit1/NOT_ACCEPTED; overall2B.1 remains NOT_ACCEPTED despite earlier accepted rows.
+No more physical attempts in this task, production apply,2B.2 or authority transfer.
+
 13December — **Selected HOST-PRESERVATION: host-only gate PASS; fresh one-shot qualification next.**
 Final truncated-progress correction passed38 affected checks; replace the unexecuted initial build
 with a new fresh operation/capsule before the one physical attempt, retaining its compact receipts.
