@@ -87,6 +87,38 @@ def test_completed_or_refused_ack_cannot_authorize_reexecution(tmp_path, dispatc
     assert len(list(tmp_path.glob('*.json'))) == 2
 
 
+def test_unknown_blocks_a_different_mutating_action(tmp_path, dispatch):
+    journal = issuance.DispatchJournal(tmp_path)
+    journal.intent(**dispatch)
+    with pytest.raises(Exception, match='ISSUANCE_UNRESOLVED_INTENT'):
+        journal.intent(**dict(dispatch, action='promote'))
+
+
+def test_unknown_blocks_a_fresh_operation(tmp_path, dispatch):
+    journal = issuance.DispatchJournal(tmp_path)
+    journal.intent(**dispatch)
+    with pytest.raises(Exception, match='ISSUANCE_UNRESOLVED_INTENT'):
+        journal.intent(**dict(dispatch, operation='scheduled-1797169999-' + '9' * 16))
+    assert len(list(tmp_path.glob('*.json'))) == 1
+
+
+@pytest.mark.parametrize('outcome,returncode', [('REFUSED', 0), ('UNKNOWN', 0), ('PASS', 1)])
+def test_unconfirmed_ack_blocks_next_action(tmp_path, dispatch, outcome, returncode):
+    journal = issuance.DispatchJournal(tmp_path)
+    token = journal.intent(**dispatch)
+    journal.acknowledge(token, response_sha256='b' * 64, returncode=returncode, outcome=outcome)
+    with pytest.raises(Exception, match='ISSUANCE_UNRESOLVED_INTENT'):
+        journal.intent(**dict(dispatch, action='promote'))
+
+
+def test_real_write_sequence_requires_every_prior_ack(tmp_path, dispatch):
+    journal = issuance.DispatchJournal(tmp_path)
+    for action in ('acquire', 'quiesce', 'stage', 'promote', 'commit-decision', 'resume', 'cleanup'):
+        token = journal.intent(**dict(dispatch, action=action))
+        journal.acknowledge(token, response_sha256='b' * 64, returncode=0, outcome='PASS')
+    assert len(list(tmp_path.glob('*.ack.json'))) == 7
+
+
 def test_unknown_request_payload_change_does_not_create_new_dispatch(tmp_path, dispatch):
     journal = issuance.DispatchJournal(tmp_path)
     journal.intent(**dispatch)

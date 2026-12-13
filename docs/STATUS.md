@@ -1,5 +1,23 @@
 # Текущее состояние / Current state
 
+13December — **ACTUAL-SCHEDULED-ISSUANCE-R1: PARTIAL integration; physical NOT_RUN, zero VM attempts.**
+Basebda9e61e, production connections/mutations0/0. New canonical receiver uses unchanged profile_snapshot
+cd1ca4b1 main/Configuration/dispatch with ProfileStoredfb353ee/API24713376, UID/GID991, restricted-sync
+and one narrow sudo helper. Actual pinned SshNode over loopback SSH passes snapshot/inspect/acquire on
+both sequential test roles; duplicate acquire refused. This is NOT NEW OWNER or distributed KVM proof.
+Pinned mesh-core968216f5 genuinely publishes directory from canonical profiles; publisher contract now
+pins actual binary/units rather than receiver.pyz. Directory has no separate signature field: strict
+current validation checks profile/trust, family/gateway/freshness and matching hashes, not document signatures.
+Exact serialized/directory argv and config paths/imports pass preboot; unit definitions verify. Role-only
+payloads include pinned runtime/dependencies/source capsule, but final bootable images are NOT qualified.
+76 focused tests PASS,21 offline compatibility negatives and10 real-SSH metadata/command negatives PASS.
+Two newly reproduced UNKNOWN counterexamples fixed: pending/REFUSED intents block subsequent writes,
+including a different action/new operation; no replay or reconstructed ACK. Existing offline crypto PASS retained.
+Remaining: final image/boot custody+locator rebind, real PID1 barriers/observer, NEW route correlation,
+automatic full renewal/directory restore and independent physical A–T validator/flush. Launcher NOT_READY;
+ACTUAL_SCHEDULED_ISSUANCE NOT_RUN; overall2B.1 NOT_ACCEPTED. Accepted earlier gates unchanged.
+Production directory timeout/RU I/O remain separate unresolved work. No2B.2/authority transfer/apply.
+
 13December — **OWNER-WEEK-SUCCESSOR-2B.1-ACTUAL-SCHEDULED-ISSUANCE: PARTIAL preparation; physical NOT_RUN.**
 Base335a3193; production connections/mutations0/0. Exact serialized launcher9a0df90f, accepted17-file
 package/installed14-module aggregatee9fd3175 and finite-runtimecb6d6e99 verified. Fresh common anchor,

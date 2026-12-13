@@ -1,5 +1,48 @@
 # OWNER week-to-week preparation v1
 
+## Actual issuance R1 integration (13 December)
+
+**PARTIAL; no physical launcher admission.** `owner_week_issuance_runtime.py` adds the canonical
+forced-command adapter. It validates UID/GID991, SSH_ORIGINAL_COMMAND, fixed configuration hash,
+expiry and pinned snapshot/API/ProfileStore origins; the unchanged snapshot `main()` validates
+Configuration/locator/helper and dispatches through the existing narrow sudo command. The wrapper
+calls that main once per admitted RPC; it does not call the helper again. Durable intents precede
+mutating RPC, and missing/non-success/mismatched ACK prevents any subsequent write, including a new
+operation. The original accepted inspect receiver and all14 installed renewal modules remain unchanged.
+Only allowlisted hashes/context and PID/starttime/UID/GID/boot/cgroup/namespace identities enter evidence;
+raw request/response/payload/stderr/private key data do not enter the journal.
+
+`tests/fixtures/owner_week_issuance_runtime_preboot.py` uses a disposable networkless base container,
+real sshd/SSH forced command, actual sudo/installed node subprocess and real pinned mesh-core publisher.
+Both roles are exercised sequentially on loopback, not in separate VMs or through OWNER. Snapshot,
+inspect, acquire and replay refusal pass; changed helper/locator/publisher contract/profile mode and
+wrong original command refuse without changing owner state. Test-only metadata changes are restored
+within negative tests; this is not recovery of a physical UNKNOWN operation. Retained receiver records
+are sanitized. Process evidence must still be correlated with the future NEW OWNER chain.
+
+`install_config_paths()` creates the exact controller-fleet/node-fleet/gateway-routes paths used by
+installed ExecStart; RU node-fleet refers to RU, not NL1. The test interpreter uses the pinned base
+image's system cryptography plus pinned dependencies. Both exact argv imports/--help and generated
+units pass preboot; controller is not manually launched as a substitute for the physical timer.
+The test renewal timer is one-shot OnActiveSec3s; directory uses1s/OnUnitInactiveSec30s, Accuracy100ms,
+zero random delay and Persistent=false. These schedules are isolated fixtures, not production schedule
+proof. TTL14400 and installed120s serializer/RPC waits are unchanged. API/chat units are test idle
+process barriers; their actual PID1 lifecycle remains unqualified. The RU barrier sees directory timer
+inactive after the serializer stop, so it must not own restoration; serializer finally owns that restart.
+
+`bind_publisher()` binds binary968216f5 and the actual relay/gateway unit bytes. It removes the stale
+receiver.pyz publisher contract without changing canonical0640/root:991 or private0700/0600 guards.
+Directory schema is version/family/issued_at/expires_at/seeds: no standalone signature exists. The
+accepted strict verifier checks current validity and RU/NL hash equality alongside verified certificate
+trust/signatures. SSH/source/publisher binding supplies provenance; do not claim a directory signature.
+
+`stage_guest_payload()` includes only one role, pinned runtime/dependencies and an exact source capsule
+including both issuance modules/profile_snapshot. It is an image payload, NOT a qualified guest image.
+Compose it with a clean existing base, segregate transport/host keys, then rebind locator inode/device
+and helper/config hashes on the actual fresh guest before final bindings. Final image assembly, boot
+setup, continuous observer, NEW dispatch collector, automatic renewal/directory sync and independent
+physical validator are unfinished. Zero VM attempts; no automatic continuation to2B.2 or production.
+
 ## Actual issuance preparation (13 December)
 
 **PARTIAL; no physical issuance launch is implemented/enabled in this checkpoint.**

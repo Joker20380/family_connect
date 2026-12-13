@@ -384,6 +384,14 @@ class DispatchJournal:
         token = core.digest(core.canonical(dict(operation=operation, action=action, role=role)))
         path = self.directory / (token + '.intent.json')
         core.require(not path.exists(), 'ISSUANCE_UNKNOWN_NO_REPLAY')
+        for previous in self.directory.glob('*.intent.json'):
+            acknowledgement = previous.with_name(previous.name.replace('.intent.json', '.ack.json'))
+            core.require(not previous.is_symlink() and acknowledgement.is_file() and
+                         not acknowledgement.is_symlink(), 'ISSUANCE_UNRESOLVED_INTENT')
+            prior, ack = read(previous), read(acknowledgement)
+            core.require(ack.get('stage') == 'ACK' and ack.get('returncode') == 0 and ack.get('outcome') == 'PASS' and
+                         all(ack.get(key) == value for key, value in prior.items() if key not in ('stage', 'at')),
+                         'ISSUANCE_UNRESOLVED_INTENT')
         save(path, record)
         return token
 

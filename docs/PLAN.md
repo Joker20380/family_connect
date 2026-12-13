@@ -21,6 +21,18 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+13December — **ACTUAL-SCHEDULED-ISSUANCE-R1 bounded integration PARTIAL; physical NOT_RUN; STOP.**
+Canonical dual-dispatch main and narrow root helper now pass real loopback SSH as UID991; actual pinned
+mesh-core publication, exact ExecStart config paths and role payload/source capsule staging pass preboot.
+76 focused checks,21 compatibility negatives,10 real-SSH negative checks; no duplicate helper effect.
+UNKNOWN now also blocks another action/new operation, not merely replay of the same dispatch token.
+Next separately authorized scope: compose role payloads into final guest images without foreign keys,
+perform fresh boot locator/helper binding, wire real PID1 serialized/barrier/observer lifecycle and NEW
+OWNER per-RPC process/socket evidence, implement independent distributed A–T acceptance, then one KVM
+operation only after complete admission. There is no physical launcher permit in this checkpoint.
+Do not treat sequential loopback receivers, analyzed units or offline COMMITTED as physical PASS.
+No production apply/2B.2/authority transfer; production directory timeout/RU I/O stay separate.
+
 13December — **ACTUAL-SCHEDULED-ISSUANCE: bounded preparation PARTIAL; physical NOT_RUN; STOP.**
 Accepted transport R4/native ROOT/LOAD/HTTP, HTTP drain, SWITCH16/16, LOGIN-R2 and TIMER-R2 remain accepted.
 The RU serialized installed14-module path is compatible with real fresh crypto/registry renewal offline;

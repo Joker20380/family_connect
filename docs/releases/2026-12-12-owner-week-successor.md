@@ -1,5 +1,74 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## ACTUAL-SCHEDULED-ISSUANCE-R1 — 13 December
+
+**PARTIAL integration checkpoint; physical NOT_RUN; zero KVM attempts.** Basebda9e61e remote/clean tree
+verified. Production connections/mutations0/0; no competing sandbox process at entry. Earlier accepted
+transport/ROOT/LOAD/HTTP/SWITCH16/16/LOGIN-R2/TIMER-R2 implementation/evidence unchanged.
+
+Added separate canonical receiver/runtime module and reproducible networkless preboot fixture. Pinned
+snapshotcd1ca4b1 main→Configuration→dispatch runs under UID/GID991; unchanged ProfileStoredfb353ee /
+API24713376, root:9910640 canonical profile,0700/0600 private config/state and restricted-sync guard.
+Actual SSH forced command reaches the narrow sudo helper and installed14-module node. Snapshot,
+inspect/acquire and duplicate refusal pass on each sequential loopback role; no in-process RPC used
+for this receiver qualification. These are NOT NEW OWNER routes or three independent VM readbacks.
+
+Actual mesh-core publisher968216f5, previously used by isolated-native-transfer1259, is reused as code
+only with fresh keys. Both roles publish valid fresh directory from the actual canonical profile.
+Publisher contract binds its binary and relay/gateway unit bytes, not old receiver.pyz. Fixed directory
+schema has no signature field. Pinned strict verifier9d8498f3/observe1225924e were inspected locally:
+current validation and hash equality do not attest an independent document signature. No production
+strict execution occurred. Local relay/publisher processes are real; systemd activation is NOT_RUN.
+
+Exact installed serialized/directory argv and config locations now pass interpreter imports and --help;
+systemd-analyze verifies generated units. Test interval is renewal3s once, directory1s/30s, accuracy100ms,
+no random delay/Persistent=false. Installed launcher/source/policy/TTL14400 and120s waits unchanged.
+API/chat definitions are test idle process barriers, not production application qualification.
+Role-specific payloads contain one authority/key scope, pinned runtime/dependencies and exact capsule
+hashes. They are NOT final bootable images; final copy/boot locator rebind and transport-key custody
+remain mandatory. No stale locator is promoted to final consumer bindings.
+
+76 focused pytest PASS. Two new baseline-failing regressions showed that an unresolved intent allowed
+a different action/new operation; now all pending/non-success/mismatched ACKs block subsequent writes.
+Same-token no-replay remains; no UNKNOWN or refused ACK is reconstructed into success. Real SSH
+negatives10/10: helper hash, locator hash, publisher contract, profile mode and SSH_ORIGINAL_COMMAND
+for both roles, with unchanged owner readback; duplicate acquire also refuses on both roles.
+Receiver evidence retains only safe metadata/hashes and process identities, not raw RPC/secrets.
+
+Offline compatibility rerun retains real crypto/transaction/archive acceptance and21 negative checks:
+scheduled-1797163540-7e01b561e33b8ab1, transactionf2017816f327bd07fcea788b80d8fc7eb7f884859912eb9fdb7a039d8fdaa3e1,
+COMMITTED/CLEANED3/3/no owners, CRL/minimum_crl1→2, both leaves renewed,
+expiry12:45:35→16:05:35UTC, revision1 unchanged. This compatibility test STILL uses in-process RPC and
+offline barriers/manual directory timestamps; it is separate from the real-SSH receiver/publisher test
+and does not prove complete real issuance.28 modeled remote calls, not8.
+
+| Gate | Current evidence |
+| --- | --- |
+| Canonical receiver/helper/wire | PASS preboot, real loopback SSH |
+| Actual publisher/current canonical directory | PASS preboot, real binary; no standalone signature |
+| Exact ExecStart paths/imports | PASS preboot; unit definitions verified |
+| Role-specific images | PARTIAL: payload custody/capsule checked, final images not built |
+| UNKNOWN/no-replay | PASS targeted regression and actual duplicate refusal |
+| Real PID1 barrier/timer/directory restore | NOT_RUN |
+| NEW OWNER route-chain/full fresh scheduled renewal | NOT_RUN |
+| Independent physical A–T / flush3 / runtime cleanup | NOT_RUN; preboot containers cleaned |
+| ACTUAL_SCHEDULED_ISSUANCE / OVERALL2B.1 | NOT_RUN / NOT_ACCEPTED |
+
+Physical admission remains NOT_READY: final image/boot integration and locator/helper bindings,
+continuous observer, complete per-RPC NEW OWNER correlation and independent distributed physical
+validator are not finished in this bounded iteration. No physical failure occurred because no VM ran.
+Do not consume the one attempt on that incomplete chain. No production readiness/apply,2B.2 or authority
+transfer. Production directory timeout/RU I/O pressure remain separately unresolved.
+Private evidence: `/mnt/data/family-connect-work/week-successor-2b1-actual-issuance-r1-20261213/`;
+runtime-qualified contains real SSH records, offline-compat the distinct cryptographic regression.
+42 pins independently verified unchanged;19 historical images/old UNKNOWN authorities not opened or
+modified. Fresh preboot authority, test sshd/keys/publisher processes disappear with their disposable
+containers. No VM disks created. Final storage/commit/CI receipt is private completion.json.
+12:13UTC storage readback: LinuxData37,729,263,616B free (entry37,730,586,624B),
+root9,083,035,648B free (entry9,099,132,928B); free inodes18,482,306/8,548,343.
+LinuxData gate>12GiB holds; safe evidence127,047B before final report/receipt. This is
+an integration checkpoint, not a release or physical acceptance; no deployment/rollback executed.
+
 ## OWNER-WEEK-SUCCESSOR-2B.1-ACTUAL-SCHEDULED-ISSUANCE — 13 December
 
 **PARTIAL source/crypto preparation; ACTUAL_SCHEDULED_ISSUANCE NOT_RUN; zero physical attempts.**
