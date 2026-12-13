@@ -1,0 +1,219 @@
+"""Offline filesystem integration; synthetic VM boundaries, never physical acceptance."""
+
+import copy
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+import threading
+import time
+from types import SimpleNamespace
+
+import pytest
+
+from scripts import owner_week_issuance_execution as execution
+from scripts import owner_week_issuance_launch as launch
+from test_owner_week_issuance_launch import composition
+
+
+def monitor_boundaries(tmp_path, monkeypatch):
+    monkeypatch.setattr(execution, 'TEST', tmp_path)
+    monkeypatch.setattr(execution.runtime, 'ROOT', tmp_path)
+    monkeypatch.setattr(execution.sandbox, 'guest_boundary', lambda: 'RU')
+    monkeypatch.setattr(execution, 'marker', lambda: dict(operation='preview-sandbox-test'))
+    monkeypatch.setattr(execution.references, 'request', lambda: {})
+    monkeypatch.setattr(execution, 'process_sample', lambda: [])
+    samples = []
+    def snapshot():
+        samples.append(time.monotonic_ns())
+        return dict(monotonic_ns=samples[-1], units={'test': dict(ActiveState='inactive', sequence=len(samples))})
+    monkeypatch.setattr(execution, 'unit_snapshot', snapshot)
+    return samples
+
+
+def test_real_monitor_worker_three_iterations(tmp_path, monkeypatch):
+    samples = monitor_boundaries(tmp_path, monkeypatch)
+    failures = []
+    def run():
+        try:
+            execution.monitor('preview-sandbox-test')
+        except BaseException as error:
+            failures.append(error)
+    worker = threading.Thread(target=run)
+    worker.start()
+    deadline = time.monotonic() + 3
+    while len(samples) < 4 and worker.is_alive() and time.monotonic() < deadline:
+        time.sleep(.025)
+    ready = launch.issuance.read(tmp_path / 'issuance-monitor.ready.json')
+    launch.sandbox.save(tmp_path / 'issuance-monitor.stop.json', ready['identity'])
+    worker.join(3)
+    assert not worker.is_alive() and not failures
+    result = launch.issuance.read(tmp_path / 'issuance-monitor.result.json')
+    assert result['status'] == 'PASS' and result['sample_count'] >= 4
+    assert len(result['samples']) >= 4
+
+
+def test_ready_collision_stops_real_worker(tmp_path, monkeypatch):
+    monitor_boundaries(tmp_path, monkeypatch)
+    path = tmp_path / 'issuance-monitor.ready.json'
+    launch.sandbox.save(path, {'original': True})
+    original = path.read_bytes()
+    before = set(threading.enumerate())
+    with pytest.raises(FileExistsError):
+        execution.monitor('preview-sandbox-test')
+    deadline = time.monotonic() + 2
+    while set(threading.enumerate()) - before and time.monotonic() < deadline:
+        time.sleep(.025)
+    assert not set(threading.enumerate()) - before
+    assert path.read_bytes() == original
+    assert launch.issuance.read(tmp_path / 'issuance-monitor.result.json')['status'] == 'UNKNOWN'
+
+
+def completion_fixture(tmp_path, monkeypatch, failed=False):
+    report = composition(monkeypatch)
+    report.pop('validator', None)
+    report['status'] = 'SUBSTANTIVE_PASS'
+    if failed:
+        report['status'] = 'FAIL'
+        report['first_failure'] = {'stage': 'SETUP_GUESTS', 'outcome': 'UNKNOWN', 'replay': 'FORBIDDEN'}
+    launch.sandbox.save(tmp_path / 'result.json', report)
+    original = (tmp_path / 'result.json').read_bytes()
+    cleanup = report['cleanup']
+    preserved = report['preservation']
+    def external(command, **kwargs):
+        assert command[-1] == '/work/validation-input.json'
+        verdict = launch.validate_file(tmp_path / 'validation-input.json')
+        return subprocess.CompletedProcess(command, 0, json.dumps(verdict).encode(), b'')
+    monkeypatch.setattr(launch.sandbox, 'run', external)
+    return report, original, cleanup, preserved
+
+
+@pytest.mark.parametrize('failed,inside_code', [(False, 0), (True, 1), (False, 7)])
+def test_producer_to_final_report_real_files(tmp_path, monkeypatch, failed, inside_code):
+    report, original, cleanup, preserved = completion_fixture(tmp_path, monkeypatch, failed)
+    code = launch.complete_host(tmp_path, inside_code, report['sandbox_operation'], preserved, cleanup,
+                                ['validator', '/work/validation-input.json'])
+    assert code == (1 if failed or inside_code else 0)
+    assert (tmp_path / 'result.json').read_bytes() == original
+    final = launch.issuance.read(tmp_path / 'host-report.json')
+    checked = launch.issuance.read(tmp_path / 'validation-input.json')
+    assert {name: value for name, value in final.items() if name != 'validator'} == checked
+    assert launch.issuance.read(tmp_path / 'acceptance.json')['launcher_exit_code'] == code
+    if failed:
+        assert final['first_failure'] == report['first_failure']
+
+
+@pytest.mark.parametrize('failure', ['missing', 'timeout', 'nonzero', 'malformed', 'digest', 'collision', 'mutated', 'status-mutated'])
+def test_finalization_fail_closed_real_receipts(tmp_path, monkeypatch, failure):
+    report, original, cleanup, preserved = completion_fixture(tmp_path, monkeypatch)
+    if failure == 'missing':
+        (tmp_path / 'result.json').unlink()
+    if failure == 'collision':
+        launch.sandbox.save(tmp_path / 'host-report.json', {'previous': 'UNKNOWN'})
+        final_original = (tmp_path / 'host-report.json').read_bytes()
+    def external(command, **kwargs):
+        if failure == 'timeout':
+            raise subprocess.TimeoutExpired(command, 20)
+        if failure == 'nonzero':
+            return subprocess.CompletedProcess(command, 5, b'', b'failure')
+        if failure == 'malformed':
+            return subprocess.CompletedProcess(command, 0, b'not-json', b'')
+        value = launch.issuance.read(tmp_path / 'validation-input.json')
+        verdict = dict(status='PASS', scope='COMPLETE_THREE_VM', gates={name: 'PASS' for name in launch.acceptance.GATES},
+                       report_sha256=launch.acceptance.report_digest(value))
+        if failure == 'digest':
+            verdict['report_sha256'] = '0' * 64
+        if failure == 'mutated':
+            value['cleanup']['authority_removed'] = False
+            (tmp_path / 'validation-input.json').write_text(json.dumps(value))
+        if failure == 'status-mutated':
+            value['status'] = 'UNKNOWN'
+            (tmp_path / 'validation-input.json').write_text(json.dumps(value))
+        return subprocess.CompletedProcess(command, 0, json.dumps(verdict).encode(), b'')
+    monkeypatch.setattr(launch.sandbox, 'run', external)
+    assert launch.complete_host(tmp_path, 0, report['sandbox_operation'], preserved, cleanup,
+                                ['validator', '/work/validation-input.json']) == 1
+    if failure != 'missing':
+        assert (tmp_path / 'result.json').read_bytes() == original
+    if failure == 'collision':
+        assert (tmp_path / 'host-report.json').read_bytes() == final_original
+    else:
+        final = launch.issuance.read(tmp_path / 'host-report.json')
+        if failure == 'missing':
+            assert final['first_failure']['outcome'] == 'UNKNOWN'
+    assert launch.issuance.read(tmp_path / 'acceptance.json')['launcher_exit_code'] == 1
+
+
+@pytest.mark.parametrize('state', ['success', 'failure', 'missing', 'inside-nonzero'])
+def test_actual_host_filesystem_completion(tmp_path, monkeypatch, state):
+    implementation = launch
+    revision = os.environ.get('FC_ISSUANCE_REGRESSION_REVISION')
+    if revision:
+        source = tmp_path / 'original-launch.py'
+        source.write_bytes(subprocess.check_output(['git', 'show', revision + ':scripts/owner_week_issuance_launch.py']))
+        spec = importlib.util.spec_from_file_location('original_launch', source)
+        implementation = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(implementation)
+    root = tmp_path / 'run'
+    root.mkdir()
+    report = composition(monkeypatch)
+    report['status'] = 'SUBSTANTIVE_PASS' if state != 'failure' else 'FAIL'
+    if state == 'failure':
+        report['first_failure'] = dict(stage='SETUP', outcome='UNKNOWN', replay='FORBIDDEN')
+    launch.runtime.stage_capsule(root / 'source')
+    def save(name, value):
+        launch.sandbox.save(root / name, value)
+    save('final-images.json', dict(final_role_images='PASS', physical_attempts=0))
+    save('fresh-initial.json', dict(nodes={'test': dict(leaf_expires_at=time.time() + 2500, crl_expires_at=time.time() + 2500)}))
+    save('issuance-mode.json', dict(operation=report['sandbox_operation']))
+    for role in launch.issuance.ROLES:
+        (root / (role + '.img')).write_bytes(b'offline-not-an-image')
+    save('image-seals.json', {role: launch.sha(root / (role + '.img')) for role in launch.issuance.ROLES})
+    (root / 'boot').mkdir()
+    for filename in ('vmlinuz-test', 'initrd-test'):
+        (root / 'boot' / filename).write_bytes(b'offline-not-a-kernel')
+    save('boot-assets.json', {path.name: launch.sha(path) for path in (root / 'boot').iterdir()})
+    monkeypatch.setattr(implementation, 'preservation', lambda *args: dict(digest='b' * 64))
+    monkeypatch.setattr(launch.sandbox, 'resource_admission', lambda *args: {})
+    monkeypatch.setattr(launch.sandbox, 'image_preflight', lambda *args: {})
+    captured = []
+    producer = []
+    class Process:
+        def __init__(self, command, **kwargs):
+            captured.append(command)
+            save('boot.intent.json', dict(operation=report['sandbox_operation'], replay='FORBIDDEN'))
+            if state != 'missing':
+                save('result.json', report)
+                producer.append((root / 'result.json').read_bytes())
+            self.returncode = 0 if state in ('success', 'missing') else 7
+        def poll(self):
+            return self.returncode
+    def external(command, **kwargs):
+        if '--validate' in command:
+            assert command[-1] == '/work/validation-input.json'
+            try:
+                verdict = launch.validate_file(root / 'validation-input.json')
+                return subprocess.CompletedProcess(command, 0, json.dumps(verdict).encode(), b'')
+            except Exception as error:
+                return subprocess.CompletedProcess(command, 1, b'', str(error).encode())
+        raw = b'image' if command[:3] == ['docker', 'image', 'inspect'] else b''
+        if command[:2] == ['git', 'rev-parse']:
+            raw = b'75a744ee57401b1e8112231a6b6dabfa001e0e38'
+        return subprocess.CompletedProcess(command, 0, raw, b'')
+    monkeypatch.setattr(implementation.subprocess, 'Popen', Process)
+    monkeypatch.setattr(launch.sandbox, 'run', external)
+    args = SimpleNamespace(host=str(root), package=str(tmp_path), dependencies=str(tmp_path),
+                           trust='not-read', tools='not-read', historical_list=[])
+    try:
+        assert implementation.host(args) == (0 if state == 'success' else 1)
+        final = launch.issuance.read(root / 'host-report.json')
+        assert final['inside_exit_code'] == (0 if state in ('success', 'missing') else 7)
+        if state == 'failure':
+            assert final['first_failure'] == report['first_failure']
+        with pytest.raises(Exception, match='ISSUANCE_NEW_LAUNCH_ONLY'):
+            implementation.host(args)
+        assert len(captured) == 1
+    finally:
+        if producer:
+            assert (root / 'result.json').read_bytes() == producer[0]

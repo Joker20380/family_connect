@@ -21,6 +21,16 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+13December — **Selected ACTUAL-ISSUANCE-R4: integration gates passed, one new attempt authorized.**
+Repair only confirmed R3 entrypoint/publication defects;191 focused checks PASS, including original
+FAIL→corrected PASS, real create-only filesystem/host completion and actual writable capsule imports.
+Immutable producer/validation-input/host-report paths; independent digest check; actual inside exit;
+bounded monitor teardown and no unused current-snapshot overwrite. Preserve42pins,19historical
+images and all3R3 failure disks/authority. Fresh builder follows development completion; admit
+current validity/due/capacity, run exactly once and stop at first refusal, no repair/replay inside
+the operation. Complete factual flush/shutdown/retention/final classification and documentation.
+Earlier accepted transport/native/combined16/16/LOGIN-R2/TIMER-R2 are not rerun. No production/2B.2.
+
 13December — **Selected ACTUAL-ISSUANCE-R3 completed one attempt: FAIL; STOP.**
 Executed c1ea54e9 / preview-sandbox-d4820f8125c34a74. KVM3/PID1 boot succeeded; RU setup rejected
 ISSUANCE_CAPSULE_UNMANIFESTED because actual guest Python boot entry writes unmanifested bytecode.

@@ -208,10 +208,62 @@ def validate_file(path, substantive=False):
     gates = validator.validate_substantive(report) if substantive else validator.validate_physical(report)
     verdict = dict(status='PASS', report_sha256=acceptance.report_digest(report), gates=gates,
                    scope='SUBSTANTIVE_ONLY' if substantive else 'COMPLETE_THREE_VM')
-    if not substantive:
-        report['validator'] = dict(kind='independent-three-vm', complete=True, report_sha256=verdict['report_sha256'], gates=gates)
-        verdict['classification'] = acceptance.classify(0, report, report['cleanup'])
     return verdict
+
+
+def complete_host(root, inside_code, operation, preserved, cleanup, command):
+    classification = dict(launcher_exit_code=1, overall_acceptance='NOT_ACCEPTED', reason='FINALIZATION_INCOMPLETE')
+    errors = []
+    producer = root / 'result.json'
+    original = producer.read_bytes() if producer.exists() else None
+    outcome = base_report(operation)
+    try:
+        if original is None:
+            outcome['first_failure'] = dict(stage='PRODUCER_RECEIPT_MISSING', outcome='UNKNOWN', replay='FORBIDDEN')
+        else:
+            outcome = json.loads(original)
+        outcome.pop('validator', None)
+        outcome.update(preservation=preserved, cleanup=cleanup, inside_exit_code=inside_code)
+        if (inside_code == 0 and outcome['status'] == 'SUBSTANTIVE_PASS' and preserved['unchanged'] and
+            all(cleanup.get(name) is True for name in ('container_absent', 'sockets_removed', 'disks_removed',
+                                                     'authority_removed', 'runtime_removed')) and
+            cleanup.get('unknown_images_retained') is False):
+            outcome['status'] = 'PASS'
+        path = root / 'validation-input.json'
+        sandbox.save(path, outcome)
+        payload = path.read_bytes()
+        digest = acceptance.report_digest(outcome)
+        checked = sandbox.run(command, timeout=20, check=False)
+        sandbox.save(root / 'validation-execution.json', dict(returncode=checked.returncode,
+            stdout=checked.stdout.decode(errors='replace')[-16384:], stderr=checked.stderr.decode(errors='replace')[-16384:]))
+        sandbox.require(checked.returncode == 0, 'ISSUANCE_VALIDATOR_NONZERO:' + str(checked.returncode))
+        verdict = json.loads(checked.stdout)
+        sandbox.require(path.read_bytes() == payload and acceptance.report_digest(issuance.read(path)) == digest,
+                        'ISSUANCE_VALIDATION_INPUT_CHANGED')
+        sandbox.require(verdict['status'] == 'PASS' and verdict['scope'] == 'COMPLETE_THREE_VM' and
+                        verdict['report_sha256'] == digest, 'ISSUANCE_VALIDATOR_DIGEST_OR_SCOPE')
+        sandbox.save(root / 'independent-validation.json', verdict)
+        outcome['validator'] = dict(kind='independent-three-vm', complete=True, report_sha256=digest, gates=verdict['gates'])
+        sandbox.require(producer.read_bytes() == original, 'ISSUANCE_PRODUCER_CHANGED')
+        classification = acceptance.classify(inside_code, outcome, cleanup)
+    except Exception as error:
+        errors.append(dict(type=type(error).__name__, reason=str(error)[:4096], replay='FORBIDDEN'))
+    for filename, value in (('host-report.json', outcome), ('cleanup.json', cleanup)):
+        try:
+            sandbox.save(root / filename, value)
+        except Exception as error:
+            errors.append(dict(type=type(error).__name__, reason=str(error)[:4096], replay='FORBIDDEN'))
+    if errors:
+        classification = dict(launcher_exit_code=1, overall_acceptance='NOT_ACCEPTED', reason='FINALIZATION_FAILED')
+        try:
+            sandbox.save(root / 'finalization-failure.json', dict(errors=errors, inside_exit_code=inside_code))
+        except Exception:
+            pass
+    try:
+        sandbox.save(root / 'acceptance.json', classification)
+    except Exception:
+        return 1
+    return classification['launcher_exit_code']
 
 
 def preservation(arguments, image):
@@ -223,11 +275,22 @@ def preservation(arguments, image):
             name = line.split()[0]
             sandbox.require(name.startswith('/e/') and '..' not in Path(name).parts and name.endswith('.img'), 'ISSUANCE_HISTORICAL_PATH')
             paths.append(name)
-    sandbox.require(len(set(paths)) == 19 and len(trust['files']) == 42, 'ISSUANCE_PRESERVATION_COUNTS')
-    program = 'import os,json,sys; print(json.dumps({p:{k:getattr(os.stat(p),k) for k in ("st_dev","st_ino","st_size","st_mtime_ns")} for p in sys.argv[1:]}))'
+    sandbox.require(len(paths) == len(set(paths)) == 19 and len(trust['files']) == 42, 'ISSUANCE_PRESERVATION_COUNTS')
+    retained = []
+    for listing in arguments.retained_list:
+        for line in Path(listing).read_text().splitlines():
+            name = line.split()[0]
+            sandbox.require(name.startswith('/e/') and '..' not in Path(name).parts and name.endswith('.img'),
+                            'ISSUANCE_RETAINED_PATH')
+            retained.append(name)
+    sandbox.require(len(retained) == len(set(retained)) == 3 and not set(retained).intersection(paths), 'ISSUANCE_R3_RETENTION_COUNTS')
+    program = ('import os,json,sys,hashlib; '
+        'result={p:{k:getattr(os.stat(p),k) for k in ("st_dev","st_ino","st_size","st_mtime_ns")} for p in sys.argv[1:]}; '
+        '[(result[p].update(sha256=hashlib.file_digest(open(p,"rb"),"sha256").hexdigest())) for p in sys.argv[20:]]; '
+        'print(json.dumps(result))')
     raw = sandbox.run(['docker', 'run', '--rm', '--network', 'none', '--read-only',
-        '-v', '/mnt/data/family-connect-work:/e:ro', '--entrypoint', '/usr/bin/python3.14', image, '-c', program, *paths]).stdout
-    return dict(pins=42, historical_images=19, digest=issuance.core.digest(issuance.core.canonical(
+        '-v', '/mnt/data/family-connect-work:/e:ro', '--entrypoint', '/usr/bin/python3.14', image, '-B', '-c', program, *paths, *retained]).stdout
+    return dict(pins=42, historical_images=19, retained_failure_images=3, digest=issuance.core.digest(issuance.core.canonical(
         dict(pins=pinned, historical=json.loads(raw)))))
 
 
@@ -251,7 +314,8 @@ def host(arguments):
     package, dependencies = Path(arguments.package).absolute(), Path(arguments.dependencies).absolute()
     before = preservation(arguments, image)
     sandbox.save(root / 'preservation-physical.json', dict(before_sha256=before['digest'], after_sha256=before['digest'],
-        pins=42, historical_images=19, unchanged=True, stage='PRELAUNCH_BASELINE'))
+        pins=42, historical_images=19, retained_failure_images=before.get('retained_failure_images', 0),
+        unchanged=True, stage='PRELAUNCH_BASELINE'))
     disks = {role: sha(root / (role + '.img')) for role in issuance.ROLES}
     sandbox.require(disks == issuance.read(root / 'image-seals.json'), 'ISSUANCE_OFFLINE_IMAGE_SEAL_CHANGED')
     boot_assets = issuance.read(root / 'boot-assets.json')
@@ -263,14 +327,14 @@ def host(arguments):
         source_capsule=manifest, images=disks, boot_assets=boot_assets, capacity=capacity, runner=runner, image=image,
         at=time.time(), replay='FORBIDDEN')
     durable_intent(root / 'launch.intent.json', intent)
-    name = 'fc-issuance-r3-' + uuid.uuid4().hex[:12]
+    name = 'fc-issuance-r4-' + uuid.uuid4().hex[:12]
     sandbox.save(root / 'container.json', dict(name=name))
     inside_code, outcome = 1, None
     command = ['docker', 'run', '--rm', '--name', name, '--network', 'none', '--device', '/dev/kvm',
         *sandbox.resources.docker_resources(sandbox.resources.resource_profile()), '--read-only',
         '--tmpfs', '/tmp:exec,mode=1777', '--tmpfs', '/run:mode=755', '-v', str(root) + ':/work',
         '-v', str(root / 'source') + ':/src:ro', '--workdir', '/src', '--entrypoint', 'python3', runner,
-        '/src/scripts/owner_week_issuance_launch.py', '--inside', '/work']
+        '-B', '/src/scripts/owner_week_issuance_launch.py', '--inside', '/work']
     try:
         with (root / 'runner.log').open('xb') as output:
             process = subprocess.Popen(command, stdout=output, stderr=subprocess.STDOUT)
@@ -292,6 +356,7 @@ def host(arguments):
             '--entrypoint', 'chown', image, '-R', str(os.getuid()) + ':' + str(os.getgid()), '/work'])
         after = preservation(arguments, image)
         preserved = dict(pins=42, historical_images=19, before_sha256=before['digest'], after_sha256=after['digest'],
+                         retained_failure_images=after.get('retained_failure_images', 0),
                          unchanged=before == after, stage='POST_SHUTDOWN')
         sandbox.save(root / 'preservation-final.json', preserved)
         outcome = issuance.read(root / 'result.json') if (root / 'result.json').exists() else base_report(intent['operation'])
@@ -313,22 +378,9 @@ def host(arguments):
         cleanup = dict(container_absent=container_absent, sockets_removed=not any(root.glob('*.sock')),
             disks_removed=not any(root.glob('*.img')), authority_removed=not any(root.glob('*.img')),
             runtime_removed=container_absent and not any(root.glob('*.img')), unknown_images_retained=any(root.glob('*.img')))
-        outcome['cleanup'] = cleanup
-        if safe and all(cleanup[name] for name in ('container_absent', 'sockets_removed', 'disks_removed', 'authority_removed', 'runtime_removed')):
-            outcome['status'] = 'PASS'
-        sandbox.save(root / 'result.json', outcome)
-        checked = sandbox.run(validation_command(image, root, package, dependencies, 'result.json'), timeout=20, check=False)
-        if checked.returncode == 0:
-            verdict = json.loads(checked.stdout)
-            outcome['validator'] = dict(kind='independent-three-vm', complete=True, report_sha256=verdict['report_sha256'], gates=verdict['gates'])
-            classification = verdict['classification']
-        else:
-            classification = dict(launcher_exit_code=1, overall_acceptance='NOT_ACCEPTED',
-                reason=checked.stderr.decode()[-4096:])
-        sandbox.save(root / 'result.json', outcome)
-        sandbox.save(root / 'acceptance.json', classification)
-        sandbox.save(root / 'cleanup.json', cleanup)
-    return classification['launcher_exit_code']
+        exit_code = complete_host(root, inside_code, intent['operation'], preserved, cleanup,
+            validation_command(image, root, package, dependencies, 'validation-input.json'))
+    return exit_code
 
 
 if __name__ == '__main__':
@@ -342,6 +394,7 @@ if __name__ == '__main__':
     for name in ('package', 'dependencies', 'trust', 'tools'):
         parser.add_argument('--' + name)
     parser.add_argument('--historical-list', action='append', default=[])
+    parser.add_argument('--retained-list', action='append', default=[])
     arguments = parser.parse_args()
     if arguments.validate:
         print(json.dumps(validate_file(arguments.validate, arguments.substantive)))

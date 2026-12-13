@@ -127,16 +127,15 @@ def monitor(operation):
                 result['sample_count'] += 1
                 if current['units'] != result['samples'][-1]['units']:
                     result['samples'].append(current)
-                sandbox.save(TEST / 'issuance-monitor.current.json', current)
         except BaseException as error:
             failures.append(str(error))
             stop.set()
     worker = threading.Thread(target=timer_worker)
-    worker.start()
-    sandbox.save(TEST / 'issuance-monitor.ready.json', dict(identity=identity, initial=initial))
     deadline = time.monotonic() + LIMIT
     processes = {}
     try:
+        worker.start()
+        sandbox.save(TEST / 'issuance-monitor.ready.json', dict(identity=identity, initial=initial))
         while not (TEST / 'issuance-monitor.stop.json').exists():
             sandbox.require(not failures and time.monotonic() < deadline, 'ISSUANCE_MONITOR_GAP_OR_TIMEOUT:' + str(failures))
             for entry in process_sample():
@@ -152,7 +151,10 @@ def monitor(operation):
         expected = issuance.read(TEST / 'issuance-monitor.stop.json')
         sandbox.require(expected == identity, 'ISSUANCE_MONITOR_STOP_IDENTITY')
         stop.set()
-        worker.join(timeout=25)
+        if worker.ident is not None:
+            worker.join(timeout=25)
+        if worker.is_alive():
+            result.update(status='UNKNOWN', failure='ISSUANCE_MONITOR_WORKER_NOT_EXITED')
         sandbox.require(not worker.is_alive() and not failures, 'ISSUANCE_MONITOR_INCOMPLETE')
         result['samples'].append(unit_snapshot())
         result['status'] = 'PASS'
@@ -161,7 +163,10 @@ def monitor(operation):
         raise
     finally:
         stop.set()
-        worker.join(timeout=25)
+        if worker.ident is not None:
+            worker.join(timeout=25)
+        if worker.is_alive():
+            result.update(status='UNKNOWN', failure='ISSUANCE_MONITOR_WORKER_NOT_EXITED')
         result['runtime_processes'] = list(processes.values())
         sandbox.save(TEST / 'issuance-monitor.result.json', result)
 
@@ -179,7 +184,7 @@ def start_observation():
     once('observation', dict(operation=spec['operation']))
     reference = references.start(spec['operation'], timeout=LIMIT)
     for module in ('owner_week_issuance_observer', 'owner_week_issuance_execution'):
-        arguments = ['/usr/bin/python3.14', '/opt/fc-source/scripts/' + module + '.py', spec['operation']]
+        arguments = ['/usr/bin/python3.14', '-B', '/opt/fc-source/scripts/' + module + '.py', spec['operation']]
         with (TEST / (module + '.log')).open('xb') as output:
             subprocess.Popen(arguments, stdin=subprocess.DEVNULL, stdout=output, stderr=output, start_new_session=True)
     route = wait_file(TEST / 'issuance-observer.ready.json')
@@ -274,7 +279,7 @@ def predecessor():
         route = dict(key=runtime.native.KEY, known_hosts=runtime.native.HOSTS,
                      target='family-restricted@' + sandbox.GATEWAYS[node])
         argv = snapshot_command(route)
-        proxy = '/usr/bin/python3.14 /opt/fc-source/scripts/owner_week_service_sandbox.py --proxy ' + spec['paths']['sockets'][node]
+        proxy = '/usr/bin/python3.14 -B /opt/fc-source/scripts/owner_week_service_sandbox.py --proxy ' + spec['paths']['sockets'][node]
         argv[1:1] = ['-o', 'ProxyCommand=' + proxy]
         traced = trace_dispatch('old', node, lambda: sandbox.run(argv,
             data=issuance.core.canonical(dict(schema=1, operation='READ_ONLY_SECURITY_SNAPSHOT'))))

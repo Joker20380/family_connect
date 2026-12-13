@@ -1,5 +1,25 @@
 # OWNER week-to-week preparation v1
 
+## Selected R4 one-shot procedure (13 December)
+
+R3 remains consumed and must not be resumed, edited or replayed. R4 corrects its bytecode and
+publication defects after191 offline integration checks; this does not qualify physical issuance.
+Use a new fixture/output/operation only after source gates and commit. Run the existing fresh-image
+builder, verify final role images/capsule/seals and remove only its reproducible build scratch.
+Run the dedicated host command with explicit `python -B`, existing arguments below, plus
+`--retained-list R3_FAILURE_IMAGE_LIST` (three `/e/.../ROLE.img` paths). This additionally verifies
+R3 failure disk contents before/after, alongside42pins and19historical image metadata. Never use
+those R3 images as input. Preserve current security/deadline/TTL/pinned renewal argv contracts.
+
+Read `result.json` as the immutable inside producer, `validation-input.json` as the exact full
+post-cleanup independent validation payload, and `host-report.json` as the final report with only
+the validator attached. `acceptance.json` uses the real inside exit, not a validator's hypothetical
+exit0. `finalization-failure.json` is separate and never replaces first_failure or the producer.
+All these are create-only; existing output or intent forbids replay. Monitor samples/final result
+are authoritative; no `issuance-monitor.current.json` consumer or recurring write is required.
+One new physical attempt maximum; stop effects on first failure, flush/bounded shutdown/retention
+and factual final classification. No production apply,2B.2, authority transfer or second launch.
+
 ## R3 physical attempt consumed — STOP (13 December)
 
 The launcher below is **not qualified**: executed c1ea54e9 once as

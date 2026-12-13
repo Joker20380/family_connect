@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+13December — **ACTUAL-ISSUANCE-R4 source gate PASS; one fresh physical attempt pending.**
+Base75a744ee, dad9 clean on entry. Exact generated startup/import commands reproduce R3 bytecode
+failure7/8 (already-isolated canonical receiver1/8 passed); all8 now pass writable capsule/source
+hash checks under actual guest3.14/runner3.11. Strict extra-file/.pyc rejection remains. Original
+host completion4/4 and monitor2/2 regressions fail as recorded; corrected profile191 PASS.
+Producer result.json stays immutable; validation-input.json is checked independently, digest-bound,
+then host-report.json is published once and classified with actual inside exit. Validator failures,
+file collisions and post-digest mutation fail closed. No recurring monitor.current consumer exists;
+removed that optional write, retained samples/final result and protected worker READY teardown.
+Pinned runtime14/serializer/renewal argv/TTL unchanged. R3 disks/authority are an additional3-image
+read-only preservation gate, not rebuild inputs. Next: fresh fixture/images then the one authorized
+R4 attempt, no replay. No production0/0,2B.2 or authority transfer. Offline tests are not acceptance.
+
 13December — **ACTUAL-ISSUANCE-R3: one physical attempt FAIL; STOP, no replay.**
 Executed c1ea54e90ac62495d5974ef0979b7cb2dfb07fb2,24-file capsule0518ade8865d4af8431c5044ad95ce3fbb57f3b45585ac15ace5f7d9e8e636f5,
 sandbox preview-sandbox-d4820f8125c34a74. Three real KVM/PID1 guests booted; first RU setup failed

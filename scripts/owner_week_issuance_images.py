@@ -23,6 +23,10 @@ INTERPRETER = '/opt/apps/family_connect/friends-access/venv/bin/python'
 UNIT = 'fc-kernel-fixture.service'
 
 
+def boot_unit():
+    return '[Unit]\nAfter=local-fs.target\n[Service]\nExecStart=/usr/bin/python3.14 -B /opt/fc-source/scripts/owner_week_service_sandbox.py --guest\nRestart=no\nUMask=0077\n[Install]\nWantedBy=multi-user.target\n'
+
+
 def checked(arguments, **kwargs):
     return subprocess.run(arguments, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                           timeout=180, **kwargs)
@@ -124,7 +128,7 @@ def role_keys(tree, keys, role, specs):
             issuance.write(target / (generation + '.json'), spec)
             restrictions = ','.join('permitlisten="127.0.0.1:' + str(spec['ports'][node]) + '"'
                                     for node in issuance.core.NODES)
-            forced = '/usr/bin/python3.14 /opt/fc-source/scripts/owner_week_service_sandbox.py --forced ' + generation
+            forced = '/usr/bin/python3.14 -B /opt/fc-source/scripts/owner_week_service_sandbox.py --forced ' + generation
             grants.append('restrict,port-forwarding,' + restrictions + ',command="' + forced + '",' +
                 'expiry-time="' + time.strftime('%Y%m%d%H%M%SZ', time.gmtime(spec['forward_expires_at'])) + '" ' +
                 (keys / (generation + '.pub')).read_text().strip())
@@ -267,7 +271,7 @@ def prepare_images(root, *, build_disks=True):
             issuance.write(tree / 'etc/pam.d/sudo', Path(runtime.native.PUBLIC + '/sudo.pam').read_bytes(), 0o644)
             (tree / 'etc/sudoers.d').mkdir(mode=0o755, exist_ok=True)
             issuance.write(tree / 'etc/sudoers', 'Defaults !requiretty\nroot ALL=(ALL) ALL\n@includedir /etc/sudoers.d\n', 0o440)
-        definition = '[Unit]\nAfter=local-fs.target\n[Service]\nExecStart=/usr/bin/python3.14 /opt/fc-source/scripts/owner_week_service_sandbox.py --guest\nRestart=no\nUMask=0077\n[Install]\nWantedBy=multi-user.target\n'
+        definition = boot_unit()
         issuance.write(tree / 'etc/systemd/system' / UNIT, definition, 0o644)
         wants = tree / 'etc/systemd/system/multi-user.target.wants'
         wants.mkdir(parents=True, exist_ok=True)

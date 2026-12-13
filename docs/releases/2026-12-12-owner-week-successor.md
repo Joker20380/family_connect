@@ -1,5 +1,30 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## ACTUAL-ISSUANCE-R4 source checkpoint — 13 December
+
+Base75a744ee, agreed dad9 branch. No physical attempt yet in this checkpoint. R3 operation and its
+three failure disks/authority are immutable. Explicit -B added to boot/RU forced/proxy, both child
+collectors, persistent RefUnit observer and inside runner; pinned renewal argv/runtime14/serializer
+unchanged. Regression runs real interpreter flags with actual generator expressions/rendered grants,
+startup paths and capsule lazy imports in disposable writable trees, isolating external effects.
+Original7 bytecode failures/1 already-safe receiver; corrected8/8 plus deliberate extra-file/.pyc
+rejection. Real original host publication4 failures and monitor2 failures reproduced. Corrected
+191 focused checks PASS, not physical acceptance; an earlier long pytest socket path caused2 test
+environment failures, resolved using the established short LinuxData basetemp, not source changes.
+
+Producer result.json is never rewritten. Full validation-input.json is saved once after factual
+cleanup; independent verdict must match its digest/bytes. Only validator is added before immutable
+host-report.json, with actual inside exit used for classification. Timeout/nonzero/malformed/digest
+failure, missing producer, collision and post-digest cleanup/status mutation reject. General save()
+remains create-only. Unused monitor.current write removed; worker startup/READY are protected by
+teardown, samples and immutable final result remain. R4 adds3R3 content-hashed retained images to
+the existing42pins/19historical preservation gate. No production connections/mutations0/0.
+
+Next within the selected authorization: build fresh material after this commit, one new operation,
+preboot/current timer admission, one KVM3 attempt then substantive validation/flush/cleanup/final
+classification. No source fixes or repeated physical launch after that attempt. Rollback is stop
+own sandbox only; no installed/runtime/production rollback applies to this source checkpoint.
+
 ## ACTUAL-ISSUANCE-R3 physical result — 13 December: FAIL / STOP
 
 Base d259e87ab9b5208bdf5ab57fe270823db0ccb815; actual executed source

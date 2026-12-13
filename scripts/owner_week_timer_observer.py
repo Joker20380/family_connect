@@ -81,7 +81,7 @@ def start(operation, *, timeout=120):
     core.require(type(timeout) is int and 30 <= timeout <= 300, 'TIMER_OBSERVER_BOUNDED_TIMEOUT')
     core.require(not (TEST / 'timer-observer.intent.json').exists(), 'TIMER_OBSERVER_NO_REPLAY')
     sandbox.save(TEST / 'timer-observer.intent.json', dict(operation=operation, outcome='UNKNOWN', replay=False))
-    subprocess.Popen(['/usr/bin/python3.14', '/opt/fc-source/scripts/owner_week_timer_observer.py', operation, str(timeout)],
+    subprocess.Popen(['/usr/bin/python3.14', '-B', '/opt/fc-source/scripts/owner_week_timer_observer.py', operation, str(timeout)],
                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     deadline = time.monotonic() + 3
     while not (TEST / 'timer-observer.ready.json').exists() and time.monotonic() < deadline:
