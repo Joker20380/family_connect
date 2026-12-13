@@ -22,6 +22,7 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 13December — **OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY-R1 completed offline checkpoint; STOP.**
+Prepared source5ff057f5 pushed/remote-verified; no VM operation created and no physical authorization carried forward.
 All five requested sandbox corrections implemented;131 focused +12 retained-contract regressions PASS.
 Pinned loginctl259.9 property parser verified directly; prepared-tree/UID993 signature PASS, not login
 acceptance. Root passive logout does not call runuser or consume pidfd before completion. Independent

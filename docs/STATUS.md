@@ -1,6 +1,7 @@
 # Текущее состояние / Current state
 
 13December — **OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY-R1: fixes/offline PASS; physical NOT_RUN, STOP.**
+Prepared executable5ff057f587ca29e0e2a6e91c720b560c33ecad38 pushed and remote-verified; no physical operation.
 The five scoped defects are corrected: repeated loginctl properties, class-aware PAM/manager validation,
 read-only forwarding readiness before the sole dispatch, passive root logout observation retaining pidfd,
 and independent two-session/process/authority/receiver/lifetime acceptance. Original comma-selection,

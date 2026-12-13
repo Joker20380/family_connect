@@ -2,6 +2,9 @@
 
 ## OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY-R1 — offline PASS, physical NOT_RUN, 13 December
 
+Prepared executable5ff057f587ca29e0e2a6e91c720b560c33ecad38 was pushed and matched the agreed remote
+branch at08:06:18UTC. It was not executed in VM; no new physical operation ID or authority exists.
+
 Base c4cfb9b6; only the sandbox login implementation and focused regressions changed. No production
 connections/mutations, host user-manager/agent changes, VM launch, archival or authority reuse.
 The accepted R2 physical16/16 and prior LOGIN operation preview-sandbox-46270a51675e4af6 are untouched.
