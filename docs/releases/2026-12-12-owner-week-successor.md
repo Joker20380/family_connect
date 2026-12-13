@@ -1,5 +1,22 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS-R2 — pre-rehearsal source checkpoint, 13 December
+
+Base7fc56760, executable668fd05f. Controlled tests reproduce premature ready/permit/result visibility,
+write-failure debris and distinct GuestRefusal classes under the actual runpy __main__ entrypoint.
+Atomic no-replace publication now sets final modes before visibility, fsyncs file/parent, cleans own
+temporaries and preserves immutable receipts. Shared refusal identity is included in source capsules.
+673 scoped tests PASS, including real pinned networkless root publication and UID994 permission checks.
+Production readonly: first strict final RU response encountered RENEWAL_WRITER_ACTIVE and transport
+timeout; a supplemental timer decoder failed before strict retry (scalar D-Bus data), then was corrected.
+The sole actual strict retry PASS06:45:33UTC after both writers inactive; scheduled issuance
+scheduled-1797142610-d1b1a8e65a7d3882, transactiona31b6adebd1cb7b43fcee6825568bf302331b02182837b7e812aac68e4c668b0,
+CRL/floors27571, leaf/CRL expiry13December10:17:34UTC, remaining12721s, CLEANED3/3 and no owners.
+Both directories and NL bootstrap/AWG/TCP/paid-watch valid/active. OWNER forwarding verified, expiry
+14December12:02:47UTC; renewal last06:31:46–58UTC exit0, next poll06:46:46.981UTC (not issuance).
+No production mutation. Physical matrix still NOT_RUN at this source checkpoint; capacity/run follows
+only under the R2 gates. Evidence: `/mnt/data/family-connect-work/week-successor-2b1-switch-consumers-r2-20261213/`.
+
 ## OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS-R1 — executable runtime, physical NOT_RUN
 
 Started23:24:02UTC, budget25 minutes, dad9 only. Base7656218d, prior executable bba776d3;

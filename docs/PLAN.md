@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+13December — **Selected: OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS-R2.**
+Two execution-path defects fixed and673 scoped tests PASS: atomic no-replace publications/final LOAD
+permissions and shared GuestRefusal identity. Current production strict retry PASS after writer exit.
+Next within this authorized iteration only: verified capacity admission, at most one fresh physical
+combined operation, bounded cleanup and exact matrix report. No second rehearsal or replay; no2B.2,
+production mutation, timer/login installation, Even or Android work. Overall2B.1 remains NOT_ACCEPTED.
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS-R1: implementation complete; STOP, no VM.**
 Dedicated executable combined launcher, generation-scoped native clients, durable no-replay RPCs and
 guest-enforced OLD_ACTIVE → OLD_QUIESCING → OLD_DRAINED → SWITCHING → NEW_BOUND → NEW_ACTIVE → VERIFIED

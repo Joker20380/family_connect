@@ -2,6 +2,14 @@
 
 ## Combined runtime R1 (sandbox only)
 
+R2 publication correction: ready/permit/result files become visible only after complete JSON, final
+permissions and file fsync, using a same-directory exclusive temporary and no-replace hard link, then
+temporary removal and parent fsync. Never retry a publication/dispatch after an uncertain result.
+LOAD public permits are0644 at publication; private observations remain0600. File entrypoints and
+imported runtimes share GuestRefusal, so a received guest refusal is REFUSED/acknowledged, not lost ACK.
+R2 authorizes at most one fresh physical operation only after current production strict PASS and the
+unchanged >12GiB gate. A writer race allows one bounded read-only strict retry, not a rule relaxation.
+
 `OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS-R1` adds an executable qualification path, not production
 installation or acceptance. It is not authorized to run physically in the implementation iteration.
 The older “combined offline” guard below still applies to offline bundles; only fresh `--run` builds

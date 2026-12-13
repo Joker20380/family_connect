@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+13December — **OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS-R2: pre-rehearsal source checkpoint.**
+Atomic immutable JSON publication now prepares a same-directory exclusive temporary, sets final mode,
+fsyncs, links without replacement, removes its temporary and fsyncs the parent. LOAD permits publish0644
+without an unreadable0600 window; private receipts remain0600. A shared GuestRefusal preserves actual
+guest refusal as acknowledged REFUSED across the file launcher/import boundary; lost ACK stays UNKNOWN.
+Original controlled publication/entrypoint failures reproduced;673 scoped tests PASS, including actual
+pinned networkless Python with root-owned permits read by UID994. No VM has started at this checkpoint.
+Production read-only gate: first strict read raced an active directory writer; one strict retry PASS at
+06:45:33UTC. Current scheduled-1797142610-d1b1a8e65a7d3882, CRL/floors27571, leaf/CRL expiry
+13December10:17:34UTC, COMMITTED/CLEANED3/3, owners absent; production mutations0. OWNER verified.
+Physical result and capacity/cleanup remain pending below; no historical PASS is counted into16/16.
+
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS-R1: runtime implemented; physical NOT_RUN.**
 Base7656218d / prior executable bba776d3. Dedicated fresh-operation `combined --run` now executes
 generation-aware pinned renewal inspect, directory read_gateway, monitor.remote and HTTP register.

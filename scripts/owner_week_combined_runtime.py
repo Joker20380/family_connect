@@ -332,9 +332,7 @@ def guest_action(action, request):
                 permit = dict(generation=generation, consumer=consumer, node=node, operation=read(TEST / 'combined.json')['operation'],
                     transport_operation=read(TEST / (generation + '.json'))['operation'])
                 path = output(consumer, generation, node + '-permit')
-                sandbox.save(path, permit)
-                if consumer == 'load':
-                    os.chmod(path, 0o644)
+                sandbox.save(path, permit, mode=0o644 if consumer == 'load' else 0o600)
                 return wait_file(output(consumer, generation, node + '-result'))
             sandbox.save(TEST / ('combined-' + generation + '-' + consumer + '-' + node + '-dispatch.intent.json'),
                 dict(binding=binding, outcome='UNKNOWN'))

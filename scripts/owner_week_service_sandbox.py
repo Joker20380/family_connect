@@ -26,6 +26,7 @@ import uuid
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts import owner_week_successor as core
 from scripts import mesh_kernel_resources as resources
+from scripts.owner_week_sandbox_errors import GuestRefusal
 from scripts.test_mesh_host_rpc_kernel import Guest as KernelGuest, command
 
 
@@ -35,6 +36,7 @@ RUNNER_IMAGE = 'fc-owner-week-qemu:2b1-r1'
 MIN_DISK_BYTES = 12 * 1024**3
 ROLES = ('RU', 'NL1', 'NL2')
 FILES = ('scripts/owner_week_service_sandbox.py', 'scripts/owner_week_successor.py',
+         'scripts/owner_week_sandbox_errors.py',
          'scripts/owner_week_load_sandbox.py',
          'scripts/owner_week_root_sandbox.py',
          'scripts/owner_week_http_sandbox.py',
@@ -57,10 +59,6 @@ INCOMPLETE_CAPTURE = frozenset(('FOUR_CAPTURES_REQUIRED', 'PCAP_FILE', 'PCAP_FOR
     'PCAP_ETHERNET_REQUIRED', 'PCAP_RECORD', 'PCAP_PACKET_LIMIT', 'PCAP_TRUNCATED', 'PCAP_TCP_HEADER',
     'PCAP_WINDOW_BOUNDARY', 'PCAP_CAPTURE_LENGTH', 'PCAP_CAPTURE_WINDOW_REQUIRED',
     'PCAP_SUMMARY_TRUNCATED', 'PCAP_ETHERNET_INCOMPLETE', 'PCAP_QUALIFICATION_INTERVAL'))
-
-
-class GuestRefusal(ValueError):
-    pass
 
 
 class Guest(KernelGuest):
@@ -187,15 +185,22 @@ def require(value, reason):
         raise ValueError(reason)
 
 
-def save(path, value):
+def save(path, value, mode=0o600):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
+    require(mode in (0o600, 0o644), 'RECEIPT_MODE')
     raw = core.canonical(value)
-    descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-    with os.fdopen(descriptor, 'wb') as output:
-        output.write(raw)
-        output.flush()
-        os.fsync(output.fileno())
+    temporary = path.with_name('.' + path.name + '.' + uuid.uuid4().hex + '.tmp')
+    descriptor = os.open(temporary, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
+    try:
+        with os.fdopen(descriptor, 'wb') as output:
+            output.write(raw)
+            output.flush()
+            os.fchmod(output.fileno(), mode)
+            os.fsync(output.fileno())
+        os.link(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
     directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
     try:
         os.fsync(directory)
