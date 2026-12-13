@@ -1,6 +1,9 @@
 # Текущее состояние / Current state
 
 13December — **FIXTURE-ROUTE-CONTRACT source/offline PASS; one fresh physical attempt pending.**
+Fresh operation preview-sandbox-b50d3fb40d78435e, final3images built; extracted pinned readers PASS3/3,
+canonical UID991 snapshots feed actual RU directory main, OLD/NEW bindings PASS and stale copies
+rejected FILE_CHANGED2/2. Extraction-only inode rebinding, image seals remain unchanged.
 Baseba5405c; materials() now creates one routes map before writing role configs and assigns only
 RU snapshot_target from its NL1 target. Controller/routes reuse that map; no NL null/target field,
 runtime14/serializer/constructor/PRIMARY_ROUTE_CHANGED/TTL/security changes. Accepted17 audit and

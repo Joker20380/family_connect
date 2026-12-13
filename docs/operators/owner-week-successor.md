@@ -24,6 +24,8 @@ with fresh output at `/work`, current source at `/source`, OUTPUT_UID/GID set: i
 read-only, uses pinned construct/readers and directory main, checks both carrier bindings/stale copies,
 then removes disposable extractions. NL inode/device rebind applies only to extractions, never sealed
 images; real boot retains its standard binding gate. No --help/hash-only semantic substitute.
+Use the canonical snapshot reader under UID/GID991 for extracted NL transport responses; the
+RPC public_gateway envelope includes profile_sha256 and is not the directory snapshot wire format.
 Retain normal42/19/3 admission; separately hash the last3failure disks against their retention.json
 and inventory authority/receipts before and after. The old counter alone does not cover these3.
 Use the already qualified bounded host audit, resource/seal/freshness gates, then exactly one launcher

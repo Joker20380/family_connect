@@ -22,6 +22,7 @@ from scripts import owner_week_issuance_images as images
 
 def inner(role):
     runtime.native.imports()
+    import control.friends.profile_store
     from node import construct
     base = Path(runtime.native.BASE)
     if role != 'RU':
@@ -30,10 +31,14 @@ def inner(role):
         assert 'snapshot_target' not in issuance.read(config_path)
         participant, source = construct(config_path)
         try:
-            raw, unused = participant.read_directory()
-            snapshot = dict(schema=1, profile=participant.public_gateway(), directory=base64.b64encode(raw).decode())
+            participant.public_gateway()
         finally:
             os.close(participant.pinned_archive_descriptor)
+        os.setgroups([])
+        os.setgid(991)
+        os.setuid(991)
+        snapshot = json.loads(issuance.canonical_snapshot(runtime.ROOT, role,
+            issuance.core.canonical(dict(schema=1, operation='READ_ONLY_SECURITY_SNAPSHOT'))))
         return dict(role=role, source=source, rebound_on_disposable_extraction_only=rebound, snapshot=snapshot)
     import scheduled_evaluate
     from production_transport import snapshot_command
@@ -75,6 +80,9 @@ def inner(role):
     try:
         with contextlib.redirect_stdout(output):
             scheduled_evaluate.main()
+    except BaseException:
+        sys.stderr.write(output.getvalue())
+        raise
     finally:
         subprocess.run = original
     result = json.loads(output.getvalue())
@@ -124,6 +132,9 @@ def outer():
             answer = images.checked(['chroot', str(tree), images.INTERPRETER if role == 'RU' else '/usr/bin/python3.14',
                                      '-I', '-B', '/route-semantic.py', role])
             result[role] = json.loads(answer.stdout)
+        except subprocess.CalledProcessError as error:
+            sys.stderr.buffer.write(error.stderr)
+            raise
         finally:
             images.checked(['umount', str(tree / 'proc')])
             shutil.rmtree(tree)

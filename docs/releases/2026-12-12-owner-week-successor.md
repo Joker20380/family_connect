@@ -2,6 +2,18 @@
 
 ## FIXTURE-ROUTE-CONTRACT — 13 December: source/offline acceptance
 
+Sourcefd8eca7aa734de8d666bf4dda6c40ec3957447d9 pushed/remote-verified. Fresh operation
+preview-sandbox-b50d3fb40d78435e built3/3, capsule25
+f66e13caa3f3e4b85625ae830d15ea7debc5c92e41108636cddd1c97d26f5d71.
+Read-only ext4 extraction semantic gate PASS3/3: unchanged pinned construct on each role;
+actual canonical UID991 snapshot from both NL; actual directory main/route guards/crypto/publication
+on extracted final RU configs. Both OLD/NEW config bindings PASS, stale generated-config copies
+rejected FILE_CHANGED2/2 at accepted carrier command. Temporary extractions removed; only copied
+NL device/inode bindings were refreshed, not sealed images. The first extraction helper incorrectly
+used the richer RPC profile envelope; real directory rejected GATEWAY_PROFILE_SCHEMA75. Replacing
+that test boundary with the existing canonical snapshot reader gives PASS, without touching runtime,
+validation or images. Physical attempts remain0; normal admission and one physical attempt follow.
+
 Baseba5405c1ffa53ee6406dc16bdedc35ecf671e184. Only fixture behavior changes: construct existing
 routes before role configs; RU gets `config['snapshot_target'] = routes['nl1']['target']`.
 Controller and gateway-routes use that same map; NL configs have no snapshot_target, including null.

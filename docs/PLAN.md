@@ -22,6 +22,8 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 13December — **Selected FIXTURE-ROUTE-CONTRACT: source/offline PASS; one physical attempt pending.**
+Fresh b50d3fb40d78435e images and extracted semantic readers PASS3/3; both refreshed carrier
+bindings pass, stale copies rejected2/2. Only ordinary admission and the one physical attempt remain.
 Owner explicitly authorizes this successor to ba5405c, not retrying consumed250b2f8b0a224159.
 Minimal materials RU target fix; actual accepted17 rendered directory/serializer/child/post-directory
 contract passes on disposable fixtures, source regression reproduced,17 negatives/73 adjacent tests.
