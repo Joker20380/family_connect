@@ -30,6 +30,8 @@ images and all3R3 failure disks/authority. Fresh builder follows development com
 current validity/due/capacity, run exactly once and stop at first refusal, no repair/replay inside
 the operation. Complete factual flush/shutdown/retention/final classification and documentation.
 Earlier accepted transport/native/combined16/16/LOGIN-R2/TIMER-R2 are not rerun. No production/2B.2.
+Before launch, rebuild the unexecuted67323a31 images with independent pinned-environment classification
+bound to the actual inside exit. Host must reject a hypothetical exit0 even with a matching digest.
 
 13December — **Selected ACTUAL-ISSUANCE-R3 completed one attempt: FAIL; STOP.**
 Executed c1ea54e9 / preview-sandbox-d4820f8125c34a74. KVM3/PID1 boot succeeded; RU setup rejected

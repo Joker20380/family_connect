@@ -2,6 +2,12 @@
 
 ## ACTUAL-ISSUANCE-R4 source checkpoint — 13 December
 
+Prelaunch follow-up: host lacks the pinned public validation imports, so complete classification
+must run in the independent mounted pinned environment. The input contains actual inside_exit_code;
+the host verifies its echo and rejects nonzero actual exit regardless of an exit0 verdict. Additional
+forged-exit regression covers that seam. The first67323a31 images were never booted and are replaced
+with freshly built final-source material before the single physical attempt.
+
 Base75a744ee, agreed dad9 branch. No physical attempt yet in this checkpoint. R3 operation and its
 three failure disks/authority are immutable. Explicit -B added to boot/RU forced/proxy, both child
 collectors, persistent RefUnit observer and inside runner; pinned renewal argv/runtime14/serializer

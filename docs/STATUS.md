@@ -12,6 +12,10 @@ removed that optional write, retained samples/final result and protected worker 
 Pinned runtime14/serializer/renewal argv/TTL unchanged. R3 disks/authority are an additional3-image
 read-only preservation gate, not rebuild inputs. Next: fresh fixture/images then the one authorized
 R4 attempt, no replay. No production0/0,2B.2 or authority transfer. Offline tests are not acceptance.
+Prelaunch correction: complete classification runs beside the independent validator's pinned
+dependencies, using the immutable payload's actual inside exit, not an assumed0; host additionally
+checks that exit/binding. A forged hypothetical exit0 is rejected. Rebuild still-unexecuted images
+with this final source; no physical attempt has occurred.
 
 13December — **ACTUAL-ISSUANCE-R3: one physical attempt FAIL; STOP, no replay.**
 Executed c1ea54e90ac62495d5974ef0979b7cb2dfb07fb2,24-file capsule0518ade8865d4af8431c5044ad95ce3fbb57f3b45585ac15ace5f7d9e8e636f5,

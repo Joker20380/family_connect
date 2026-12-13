@@ -104,6 +104,20 @@ def test_producer_to_final_report_real_files(tmp_path, monkeypatch, failed, insi
         assert final['first_failure'] == report['first_failure']
 
 
+def test_hypothetical_exit_zero_verdict_cannot_hide_actual_exit(tmp_path, monkeypatch):
+    report, original, cleanup, preserved = completion_fixture(tmp_path, monkeypatch)
+    def external(command, **kwargs):
+        value = launch.issuance.read(tmp_path / 'validation-input.json')
+        verdict = dict(status='PASS', scope='COMPLETE_THREE_VM', inside_exit_code=0,
+            classification=dict(launcher_exit_code=0, overall_acceptance='PASS', reason='PASS'),
+            report_sha256=launch.acceptance.report_digest(value), gates=dict.fromkeys(launch.acceptance.GATES, 'PASS'))
+        return subprocess.CompletedProcess(command, 0, json.dumps(verdict).encode(), b'')
+    monkeypatch.setattr(launch.sandbox, 'run', external)
+    assert launch.complete_host(tmp_path, 9, report['sandbox_operation'], preserved, cleanup,
+                                ['validator', '/work/validation-input.json']) == 1
+    assert (tmp_path / 'result.json').read_bytes() == original
+
+
 @pytest.mark.parametrize('failure', ['missing', 'timeout', 'nonzero', 'malformed', 'digest', 'collision', 'mutated', 'status-mutated'])
 def test_finalization_fail_closed_real_receipts(tmp_path, monkeypatch, failure):
     report, original, cleanup, preserved = completion_fixture(tmp_path, monkeypatch)

@@ -15,6 +15,9 @@ Read `result.json` as the immutable inside producer, `validation-input.json` as 
 post-cleanup independent validation payload, and `host-report.json` as the final report with only
 the validator attached. `acceptance.json` uses the real inside exit, not a validator's hypothetical
 exit0. `finalization-failure.json` is separate and never replaces first_failure or the producer.
+The independent validator also executes the strict classifier in its pinned dependency environment
+with the actual input inside_exit_code. Host verifies that echo/digest and refuses any nonzero actual
+exit even if a malformed verifier claims PASS. No host dependency/path fallback is permitted.
 All these are create-only; existing output or intent forbids replay. Monitor samples/final result
 are authoritative; no `issuance-monitor.current.json` consumer or recurring write is required.
 One new physical attempt maximum; stop effects on first failure, flush/bounded shutdown/retention

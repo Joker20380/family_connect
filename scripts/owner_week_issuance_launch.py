@@ -208,6 +208,10 @@ def validate_file(path, substantive=False):
     gates = validator.validate_substantive(report) if substantive else validator.validate_physical(report)
     verdict = dict(status='PASS', report_sha256=acceptance.report_digest(report), gates=gates,
                    scope='SUBSTANTIVE_ONLY' if substantive else 'COMPLETE_THREE_VM')
+    if not substantive:
+        report['validator'] = dict(kind='independent-three-vm', complete=True, report_sha256=verdict['report_sha256'], gates=gates)
+        verdict['inside_exit_code'] = report['inside_exit_code']
+        verdict['classification'] = acceptance.classify(report['inside_exit_code'], report, report['cleanup'])
     return verdict
 
 
@@ -245,7 +249,10 @@ def complete_host(root, inside_code, operation, preserved, cleanup, command):
         sandbox.save(root / 'independent-validation.json', verdict)
         outcome['validator'] = dict(kind='independent-three-vm', complete=True, report_sha256=digest, gates=verdict['gates'])
         sandbox.require(producer.read_bytes() == original, 'ISSUANCE_PRODUCER_CHANGED')
-        classification = acceptance.classify(inside_code, outcome, cleanup)
+        sandbox.require(type(inside_code) is int and inside_code == 0 and verdict['inside_exit_code'] == inside_code and
+            verdict['classification'] == dict(launcher_exit_code=0, overall_acceptance='PASS', reason='PASS'),
+            'ISSUANCE_ACTUAL_EXIT_CLASSIFICATION')
+        classification = verdict['classification']
     except Exception as error:
         errors.append(dict(type=type(error).__name__, reason=str(error)[:4096], replay='FORBIDDEN'))
     for filename, value in (('host-report.json', outcome), ('cleanup.json', cleanup)):
