@@ -2,11 +2,19 @@
 
 ## Login recovery sandbox (13 December)
 
-**This authorization is consumed.** Source91b23316 ran once as preview-sandbox-46270a51675e4af6.
+**R1 is an offline checkpoint, not physical acceptance; STOP.** Repeated loginctl `-p` properties,
+class-aware user/manager validation, bounded read-only forwarding readiness, root-only passive logout
+and independent final evidence validation are implemented. The pinned259.9 parser and prepared tree
+are checked. Existing20s readiness/8s logout deadlines remain unchanged; no gateway readiness retries.
+The strict >12GiB gate refuses11,023,814,656bytes. All located candidates are protected prior LOGIN or
+historical UNKNOWN, so no images are moved. A new physical run requires sufficient safe capacity and
+fresh authorization; the command below is prepared but NOT executed by R1.
+
+**The previous physical authorization is consumed.** Source91b23316 ran once as preview-sandbox-46270a51675e4af6.
 Real PAM/user-manager/agent/initial OWNER start PASS; LOGIN_PAM_SESSION_COUNT refused before route
 verification/relogin. Both user and manager-early sessions are logged; total-session-count==1 is not
-a valid login-session uniqueness rule. The raw property response was lost at this guard. Before any
-new authorization, implement class-aware independent login/manager validation and pre-guard readback.
+a valid login-session uniqueness rule. The raw property response was lost at this guard. R1 now
+implements independent login/manager validation and pre-guard readback; actual relogin remains untested.
 Do not weaken R2 route proofs or treat the first start as recovery acceptance. No fix/retry occurred in
 this operation. Flush3/3/runtime cleanup PASS; three0600 images and authority retained, exit1.
 Free11,024,834,560bytes is below the next-run gate. Do not reuse the output path or move UNKNOWN.
@@ -24,7 +32,7 @@ Only under a fresh explicit authorization, with an absent output directory and >
 
 ```sh
 python3 -B scripts/owner_week_service_sandbox.py \
-  --run /mnt/data/family-connect-work/week-successor-2b1-login-recovery-20261213/rehearsal \
+  --run /mnt/data/family-connect-work/week-successor-2b1-login-recovery-r1-20261213/rehearsal \
   --consumer login-recovery \
   --trust /mnt/data/family-connect-work/week-successor-dev-20261212/trust.private.json \
   --tools /mnt/data/family-connect-work/fc-week-tools-20261207 \

@@ -6,6 +6,7 @@ import base64
 import fcntl
 import importlib.util
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -32,6 +33,9 @@ FIELDS = ('Id,LoadState,ActiveState,SubState,MainPID,InvocationID,ControlGroup,'
           'ExecStart,FragmentPath,UnitFileState')
 SESSIONS = {}
 OWNER_PIDFDS = {}
+CLOSED_SESSIONS = {}
+USER_PROPERTIES = ('Sessions', 'Linger', 'State')
+SESSION_PROPERTIES = ('Class', 'Id', 'User', 'Name', 'Service', 'Remote', 'Leader', 'State')
 
 
 def require(value, reason):
@@ -134,7 +138,7 @@ def process_observation(settings, state_reader=user_state):
         return dict(pid=pid, starttime=start, boot_id=boot, invocation=before['InvocationID'],
                     cgroup=cgroup, namespace=namespace_value, unit=before, uid=UID,
                     operation=settings['operation'], config_sha256=settings['config_sha256'],
-                    runtime_sha256=settings['runtime_sha256'], expires_at=settings['expires_at'],
+                    runtime_sha256=settings['runtime_sha256'], issued_at=settings['issued_at'], expires_at=settings['expires_at'],
                     forward_expires_at=settings['forward_expires_at'])
     finally:
         os.close(descriptor)
@@ -336,16 +340,127 @@ def session_close(attempt):
     require(attempt in SESSIONS, 'LOGIN_SESSION_NOT_OWNED')
     sandbox.save('/opt/fc-test/login-logout-' + str(attempt) + '.intent.json', dict(attempt=attempt, status='UNKNOWN', replay='FORBIDDEN'))
     process = SESSIONS[attempt]
+    identity = dict(pid=process.pid, starttime=sandbox.process_start(process.pid))
     process.stdin.close()
     process.wait(timeout=20)
     require(process.returncode == 0, 'LOGIN_SESSION_EXIT')
     del SESSIONS[attempt]
+    CLOSED_SESSIONS[attempt] = dict(identity, returncode=process.returncode, acknowledged=True)
     return dict(status='SSH_SESSION_CLOSED_USER_MANAGER_VERIFICATION_REQUIRED', returncode=process.returncode)
 
 
 def as_user(arguments, *, check=True):
     return sandbox.run(['runuser', '-u', USER, '--', 'env', 'XDG_RUNTIME_DIR=/run/user/993',
         'DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/993/bus', *arguments], check=check)
+
+
+def login_properties(kind, identity, names, observations):
+    argv = ['loginctl', 'show-' + kind, str(identity)]
+    for name in names:
+        argv.extend(['-p', name])
+    observed = dict(argv=argv, returncode='UNKNOWN', properties={}, parse='UNKNOWN')
+    observations.append(observed)
+    result = sandbox.run(argv, check=False)
+    observed['returncode'] = result.returncode
+    observed['parse'] = 'COMMAND_ERROR'
+    require(result.returncode == 0, 'LOGINCTL_COMMAND_ERROR')
+    observed['parse'] = 'EMPTY_RESPONSE'
+    require(bool(result.stdout.strip()), 'LOGINCTL_EMPTY_RESPONSE')
+    observed['parse'] = 'MALFORMED_RESPONSE'
+    for line in result.stdout.decode('utf-8', errors='strict').splitlines():
+        name, separator, value = line.partition('=')
+        require(separator and name in names and name not in observed['properties'] and len(value) < 1024,
+                'LOGINCTL_MALFORMED_RESPONSE')
+        observed['properties'][name] = value
+    observed['parse'] = 'MISSING_PROPERTY'
+    require(set(observed['properties']) == set(names), 'LOGINCTL_MISSING_PROPERTY')
+    observed['parse'] = 'COMPLETE'
+    return observed['properties']
+
+
+def session_process(session, manager, sshd):
+    pid = int(session['Leader'])
+    start = sandbox.process_start(pid)
+    cgroup = Path('/proc/' + str(pid) + '/cgroup').read_text()
+    argv = Path('/proc/' + str(pid) + '/cmdline').read_bytes().split(b'\0')
+    parents = sandbox.ancestors(pid)
+    status = Path('/proc/' + str(pid) + '/status').read_text().splitlines()
+    uids = [int(value) for value in next(line for line in status if line.startswith('Uid:')).split()[1:]]
+    require(len(uids) == 4 and len(set(uids)) == 1 and uids[0] in (0, UID), 'LOGIN_SESSION_PROCESS_UID')
+    if session['Class'] == 'user':
+        require(int(sshd['MainPID']) in parents and any(b'sshd' in part for part in argv),
+                'LOGIN_PAM_PROCESS_BINDING')
+        require('/session-' + session['Id'] + '.scope' in cgroup, 'LOGIN_PAM_CGROUP')
+    else:
+        require('/user@993.service/' in cgroup or cgroup.rstrip().endswith('/user@993.service'),
+                'LOGIN_MANAGER_CGROUP')
+        require(pid == int(manager['MainPID']) or int(manager['MainPID']) in parents, 'LOGIN_MANAGER_LEADER')
+    require(sandbox.process_start(pid) == start, 'LOGIN_SESSION_PROCESS_CHANGED')
+    return dict(pid=pid, starttime=start, cgroup=cgroup, ancestors=parents, uids=uids)
+
+
+def validate_sessions(user, sessions, manager, sshd, bind=session_process):
+    require(user['Linger'] == 'no' and user['State'] == 'active', 'LOGIN_USER_STATE')
+    identifiers = user['Sessions'].split()
+    require(bool(identifiers), 'LOGIN_NO_USER_SESSION')
+    require(len(identifiers) == len(set(identifiers)) and set(identifiers) == set(sessions), 'LOGIN_SESSION_INVENTORY')
+    require(manager.get('read_returncode') == 0 and manager.get('ActiveState') == 'active'
+            and manager.get('SubState') == 'running' and int(manager['MainPID']) > 0
+            and re.fullmatch('[a-f0-9]{32}', manager['InvocationID']), 'LOGIN_MANAGER_STATE')
+    users, managers, bindings = [], [], {}
+    for identifier in sorted(sessions):
+        session = sessions[identifier]
+        require(all(name in session for name in SESSION_PROPERTIES), 'LOGIN_SESSION_MISSING_PROPERTY')
+        require(session['Id'] == identifier and session['User'] == str(UID) and session['Name'] == USER,
+                'LOGIN_SESSION_IDENTITY')
+        require(session['Leader'].isdigit() and int(session['Leader']) > 0
+                and session['State'] in ('active', 'online'), 'LOGIN_SESSION_VALUE')
+        if session['Class'] == 'user':
+            require(session['Service'] == 'sshd' and session['Remote'] == 'yes' and session['State'] == 'active',
+                    'LOGIN_PAM_SESSION_BINDING')
+            users.append(session)
+        elif session['Class'] in ('manager', 'manager-early'):
+            require(session['Service'] == 'systemd-user' and session['Remote'] == 'no', 'LOGIN_MANAGER_SESSION_BINDING')
+            managers.append(session)
+        else:
+            raise core.Rejected('LOGIN_UNKNOWN_SESSION_CLASS')
+        bindings[identifier] = bind(session, manager, sshd)
+    require(len(users) == 1 and len(managers) <= 1, 'LOGIN_PAM_SESSION_COUNT')
+    return dict(session=users[0], manager_sessions=managers, process_bindings=bindings)
+
+
+def pam_observation(manager):
+    observed = dict(status='UNKNOWN', commands=[], classes={}, result='UNKNOWN')
+    try:
+        user = login_properties('user', UID, USER_PROPERTIES, observed['commands'])
+        sessions = {}
+        for identifier in user['Sessions'].split():
+            require(re.fullmatch('[a-zA-Z0-9]+', identifier), 'LOGIN_SESSION_ID_FORMAT')
+            sessions[identifier] = login_properties('session', identifier, SESSION_PROPERTIES, observed['commands'])
+            observed['classes'][identifier] = sessions[identifier]['Class']
+        sshd = sandbox.unit_state('fc-login-sshd.service')
+        observed['sshd'] = sshd
+        require(sshd.get('ActiveState') == 'active' and sshd.get('SubState') == 'running'
+                and int(sshd['MainPID']) > 1, 'LOGIN_SSHD_STATE')
+        manager_start = sandbox.process_start(int(manager['MainPID']))
+        parsed = validate_sessions(user, sessions, manager, sshd)
+        require(login_properties('user', UID, USER_PROPERTIES, observed['commands']) == user, 'LOGIN_USER_CHANGED')
+        for identifier, session in sessions.items():
+            require(login_properties('session', identifier, SESSION_PROPERTIES, observed['commands']) == session,
+                    'LOGIN_SESSION_CHANGED')
+            require(sandbox.process_start(int(session['Leader'])) == parsed['process_bindings'][identifier]['starttime'],
+                    'LOGIN_SESSION_PROCESS_CHANGED')
+        require(sandbox.unit_state('user@993.service', allow_missing=True) == manager, 'LOGIN_MANAGER_CHANGED')
+        require(sandbox.process_start(int(manager['MainPID'])) == manager_start
+                and sandbox.unit_state('fc-login-sshd.service') == sshd, 'LOGIN_PAM_MANAGER_PROCESS_CHANGED')
+        observed.update(status='PASS', result=parsed, user=user,
+                        manager_process=dict(pid=int(manager['MainPID']), starttime=manager_start))
+        return observed
+    except Exception as error:
+        observed['first_refusal'] = str(error)[:160] if isinstance(error, core.Rejected) else type(error).__name__
+        raise
+    finally:
+        sandbox.save('/opt/fc-test/login-observation-' + str(time.monotonic_ns()) + '.result.json', observed)
 
 
 def readback():
@@ -356,15 +471,8 @@ def readback():
         journal=journal, acknowledged=result.returncode == 0)
     if result.returncode == 0:
         value.update(status='PASS', observation=json.loads(result.stdout))
-        user = sandbox.run(['loginctl', 'show-user', str(UID), '-p', 'Sessions,Linger,State']).stdout.decode()
-        properties = dict(line.split('=', 1) for line in user.splitlines() if '=' in line)
-        sessions = properties.get('Sessions', '').split()
-        require(properties.get('Linger') == 'no' and len(sessions) == 1, 'LOGIN_PAM_SESSION_COUNT')
-        session = sandbox.run(['loginctl', 'show-session', sessions[0], '-p', 'Id,User,Name,Service,Remote,Leader,State']).stdout.decode()
-        session = dict(line.split('=', 1) for line in session.splitlines() if '=' in line)
-        require(session.get('User') == str(UID) and session.get('Name') == USER
-                and session.get('Service') == 'sshd' and session.get('Remote') == 'yes', 'LOGIN_PAM_SESSION_BINDING')
-        value['session'] = session
+        value['pam'] = pam_observation(value['user_manager'])
+        value['session'] = value['pam']['result']['session']
     else:
         value.update(error_sha256=core.digest(result.stderr), error_type='USER_OBSERVATION_REFUSED')
     return value
@@ -427,6 +535,9 @@ def route_chain(spec, node, observed):
 
 
 def verify_routes(attempt):
+    require(type(attempt) is int and attempt in (1, 2), 'LOGIN_ROUTE_ATTEMPT')
+    sandbox.save('/opt/fc-test/login-route-' + str(attempt) + '.intent.json',
+                 dict(attempt=attempt, status='UNKNOWN', replay='FORBIDDEN'))
     before = readback()
     require(before['status'] == 'PASS', 'LOGIN_OWNER_UNVERIFIED')
     require(attempt not in OWNER_PIDFDS, 'LOGIN_PIDFD_ALREADY_RESERVED')
@@ -441,14 +552,93 @@ def verify_routes(attempt):
             '-o', 'ConnectTimeout=3', '-o', 'ConnectionAttempts=1', '-o', 'ProxyCommand=' + proxy,
             'root@' + sandbox.GATEWAYS[node], 'fixture-read-only'])
         record = json.loads(response.stdout)
-        require(record['node'] == node.upper() and record['generation'] == 'new' and record['action'] == 'fixture-read-only',
-                'LOGIN_RECEIVER_RESPONSE')
+        validate_receiver(record, node, 'new')
         results[node] = dict(chain=chain, record=record)
+        after_chain = route_chain(spec, node, before['observation']['process'])
+        require(all(after_chain[name] == chain[name] for name in
+            ('socket', 'listener_inode', 'session', 'forward', 'owner', 'owner_client')), 'LOGIN_ROUTE_CHANGED')
     after = readback()
     require(after['status'] == 'PASS' and after['observation']['process'] == before['observation']['process'],
             'LOGIN_OWNER_CHANGED_DURING_ROUTES')
     sandbox.save('/opt/fc-test/login-route-' + str(attempt) + '.result.json', results)
-    return dict(status='PASS', routes=results, before=before, after=after)
+    return dict(status='PASS', attempt=attempt, routes=results, before=before, after=after)
+
+
+def validate_receiver(record, node, generation):
+    require(isinstance(record, dict) and record['node'] == node.upper() and record['generation'] == generation
+            and record['action'] == 'fixture-read-only', 'LOGIN_RECEIVER_RESPONSE')
+    require(type(record['at']) in (int, float) and math.isfinite(record['at']) and record['at'] > 0,
+            'LOGIN_RECEIVER_OBSERVATION_TIME')
+    connection = record['connection'].split()
+    source = next(link[2] for link in sandbox.LINKS['RU'] if link[0] == node)
+    require(len(connection) == 4 and connection[0] == source and connection[2] == sandbox.GATEWAYS[node]
+            and connection[3] == '22' and connection[1].isdigit() and 0 < int(connection[1]) < 65536,
+            'LOGIN_RECEIVER_CONNECTION')
+
+
+def forwarding_ready():
+    observed = readback()
+    if observed['status'] != 'PASS':
+        return observed
+    spec = json.loads(Path('/opt/fc-test/new.json').read_bytes())
+    chains = {}
+    try:
+        for node in core.NODES:
+            chains[node] = route_chain(spec, node, observed['observation']['process'])
+    except core.Rejected as error:
+        if str(error) not in ('LOGIN_LISTENER', 'LOGIN_ATTACHED_SESSION', 'LOGIN_FORWARD_SESSION',
+                              'LOGIN_OWNER_CONNECTION', 'LOGIN_OWNER_CLIENT'):
+            raise
+        return dict(status='WAITING', first_condition=str(error), routes=chains, observation=observed)
+    after = readback()
+    require(after == observed, 'LOGIN_READY_PROCESS_CHANGED')
+    return dict(status='PASS', routes=chains, observation=observed)
+
+
+def logout_observation(attempt, previous, session):
+    observed = dict(status='UNKNOWN', attempt=attempt, process=previous, session=session)
+    try:
+        require(attempt in CLOSED_SESSIONS, 'LOGIN_SSH_CLOSE_UNACKNOWLEDGED')
+        observed['ssh_close'] = CLOSED_SESSIONS[attempt]
+        result = sandbox.run(['loginctl', 'list-sessions', '--no-legend', '--no-pager'], check=False)
+        observed['list_returncode'] = result.returncode
+        require(result.returncode == 0, 'LOGIN_LOGOUT_LIST_ERROR')
+        rows = [line.split() for line in result.stdout.decode().splitlines() if line.strip()]
+        require(all(len(row) >= 3 and row[1].isdigit() for row in rows), 'LOGIN_LOGOUT_LIST_MALFORMED')
+        observed['remaining_sessions'] = [row[0] for row in rows if row[1] == str(UID)]
+        observed['session_absent'] = not observed['remaining_sessions'] and all(row[0] != session['Id'] for row in rows)
+        require(attempt in OWNER_PIDFDS, 'LOGIN_PIDFD_NOT_RESERVED')
+        poller = select.poll()
+        poller.register(OWNER_PIDFDS[attempt], select.POLLIN)
+        observed['pidfd_exited'] = bool(poller.poll(0))
+        observed['old_process_gone'] = previous_process_gone(previous)
+        cgroup = Path('/sys/fs/cgroup') / previous['cgroup'].lstrip('/') / 'cgroup.procs'
+        try:
+            observed['cgroup_empty'] = not cgroup.read_text().strip()
+        except FileNotFoundError:
+            observed['cgroup_empty'] = True
+        manager = sandbox.unit_state('user@993.service', allow_missing=True)
+        observed['manager'] = manager
+        require(manager.get('read_returncode') == 0 and all(name in manager for name in ('MainPID', 'ActiveState', 'SubState')),
+                'LOGIN_LOGOUT_MANAGER_READ_ERROR')
+        observed['manager_stopped'] = (manager['MainPID'], manager['ActiveState'], manager['SubState']) == ('0', 'inactive', 'dead')
+        try:
+            Path(AGENT).lstat()
+            observed['agent_socket_absent'] = False
+        except FileNotFoundError:
+            observed['agent_socket_absent'] = True
+        spec = json.loads(Path('/opt/fc-test/new.json').read_bytes())
+        listeners = [line.split()[1] for line in Path('/proc/net/tcp').read_text().splitlines()[1:] if line.split()[3] == '0A']
+        observed['listeners_absent'] = all('0100007F:' + format(port, '04X') not in listeners for port in spec['ports'].values())
+        observed['status'] = 'PASS' if all(observed[name] is True for name in
+            ('session_absent', 'pidfd_exited', 'old_process_gone', 'cgroup_empty', 'manager_stopped',
+             'agent_socket_absent', 'listeners_absent')) else 'WAITING'
+        return observed
+    except Exception as error:
+        observed['first_refusal'] = str(error)[:160] if isinstance(error, core.Rejected) else type(error).__name__
+        raise
+    finally:
+        sandbox.save('/opt/fc-test/login-logout-observation-' + str(time.monotonic_ns()) + '.result.json', observed)
 
 
 def guest_action(action, request):
@@ -460,6 +650,10 @@ def guest_action(action, request):
         return session_close(request['attempt'])
     if action == 'login-readback':
         return readback()
+    if action == 'login-ready':
+        return forwarding_ready()
+    if action == 'login-logout-observe':
+        return logout_observation(request['attempt'], request['process'], request['session'])
     if action == 'login-verify':
         return verify_routes(request['attempt'])
     if action == 'login-repeat':
@@ -474,27 +668,12 @@ def guest_action(action, request):
                 'LOGIN_REPEAT_DISPATCHED')
         after = readback()
         require(before == after, 'LOGIN_REPEAT_CHANGED_OWNER')
-        return dict(status='PASS', replies=parsed, observation=after)
+        return dict(status='PASS', attempt=request['attempt'], replies=parsed, observation=after)
     if action == 'login-ended':
-        previous = request['process']
-        require(request['attempt'] in OWNER_PIDFDS, 'LOGIN_PIDFD_NOT_RESERVED')
-        descriptor = OWNER_PIDFDS.pop(request['attempt'])
-        try:
-            poller = select.poll()
-            poller.register(descriptor, select.POLLIN)
-            require(poller.poll(0), 'LOGIN_PIDFD_PROCESS_NOT_EXITED')
-        finally:
-            os.close(descriptor)
-        require(previous_process_gone(previous), 'LOGIN_OLD_PROCESS_ALIVE')
-        cgroup = Path('/sys/fs/cgroup') / previous['cgroup'].lstrip('/') / 'cgroup.procs'
-        require(not cgroup.exists() or not cgroup.read_text().strip(), 'LOGIN_OLD_CGROUP_BUSY')
-        manager = sandbox.unit_state('user@993.service', allow_missing=True)
-        require(manager.get('MainPID', '0') == '0' and not Path(AGENT).exists(), 'LOGIN_USER_MANAGER_NOT_STOPPED')
-        spec = json.loads(Path('/opt/fc-test/new.json').read_bytes())
-        listeners = [line.split()[1] for line in Path('/proc/net/tcp').read_text().splitlines()[1:] if line.split()[3] == '0A']
-        require(all('0100007F:' + format(port, '04X') not in listeners for port in spec['ports'].values()),
-                'LOGIN_OLD_FORWARD_LISTENER_REMAINS')
-        return dict(status='PASS', manager=manager, old_process_gone=True, cgroup_empty=True, agent_socket_absent=True)
+        observed = logout_observation(request['attempt'], request['process'], request['session'])
+        require(observed['status'] == 'PASS', 'LOGIN_LOGOUT_NOT_COMPLETE')
+        os.close(OWNER_PIDFDS.pop(request['attempt']))
+        return observed
     raise core.Rejected('LOGIN_ACTION')
 
 
@@ -511,9 +690,15 @@ def rehearse(controller, guests, root, outcome):
         except GuestRefusal:
             sandbox.save(str(path) + '.result.json', dict(status='REFUSED', acknowledged=True))
             raise
-        except Exception:
+        except Exception as error:
+            sandbox.save(str(path) + '.result.json', dict(status='UNKNOWN', acknowledged=False,
+                dispatched=True, error_type=type(error).__name__, replay='FORBIDDEN'))
             try:
-                sandbox.save(str(path) + '.readback.json', controller.request('login-readback'))
+                if action in ('login-close', 'login-ended'):
+                    readback = controller.request('login-logout-observe', **fields)
+                else:
+                    readback = controller.request('login-readback')
+                sandbox.save(str(path) + '.readback.json', readback)
             finally:
                 raise
         sandbox.save(str(path) + '.result.json', dict(status='ACKNOWLEDGED', value=value))
@@ -521,12 +706,16 @@ def rehearse(controller, guests, root, outcome):
     request('stage', generation='old')
     outcome['predecessor_before'] = controller.request('verify', generation='old')
     request('stage', generation='new', attempt=1)
+    spec = json.loads((root / 'new.json').read_bytes())
+    outcome['login']['binding'] = {name: spec[name] for name in
+        ('operation', 'issued_at', 'expires_at', 'forward_expires_at', 'runtime_sha256', 'ports', 'paths')}
     original = None
     for attempt in (1, 2):
-        request('login-open', attempt=attempt)
+        opened = request('login-open', attempt=attempt)
         deadline = time.monotonic() + 20
         while True:
-            observed = controller.request('login-readback')
+            require(time.monotonic() < deadline, 'LOGIN_AUTOSTART_DEADLINE')
+            observed = controller.request('login-ready', _timeout=deadline - time.monotonic())
             sandbox.save(root / ('login-observation-' + str(time.monotonic_ns()) + '.json'), observed)
             if observed['status'] == 'PASS':
                 break
@@ -534,16 +723,18 @@ def rehearse(controller, guests, root, outcome):
             time.sleep(.2)
         before = {node: guests[node.upper()].request('diagnostics')['requests'].splitlines() for node in core.NODES}
         verified = request('login-verify', attempt=attempt)
+        verified['ssh_open'] = opened
         for node in core.NODES:
             after = guests[node.upper()].request('diagnostics')['requests'].splitlines()
             require(after[:len(before[node])] == before[node] and len(after) == len(before[node]) + 1
                     and json.loads(after[-1]) == verified['routes'][node]['record'], 'LOGIN_INDEPENDENT_RECEIVER')
             verified['routes'][node]['independent_receiver'] = json.loads(after[-1])
+            verified['routes'][node]['receiver_delta'] = dict(before=before[node], after=after)
         process = verified['before']['observation']['process']
         if original is not None:
             require(process['invocation'] != original['invocation'] and
                     (process['pid'], process['starttime']) != (original['pid'], original['starttime']), 'LOGIN_SESSION_IDENTITY_REUSED')
-            for name in ('operation', 'config_sha256', 'runtime_sha256', 'expires_at', 'forward_expires_at'):
+            for name in ('operation', 'config_sha256', 'runtime_sha256', 'issued_at', 'expires_at', 'forward_expires_at'):
                 require(process[name] == original[name], 'LOGIN_AUTHORITY_CHANGED')
             require(verified['before']['observation']['authority'] == outcome['login']['attempts'][0]['before']['observation']['authority'],
                     'LOGIN_AUTHORITY_BYTES_CHANGED')
@@ -554,13 +745,26 @@ def rehearse(controller, guests, root, outcome):
         else:
             original = process
         outcome['login']['repeated'].append(request('login-repeat', attempt=attempt))
+        for node in core.NODES:
+            records = guests[node.upper()].request('diagnostics')['requests'].splitlines()
+            require(records == verified['routes'][node]['receiver_delta']['after'], 'LOGIN_REPEAT_RECEIVER_DISPATCH')
         outcome['login']['attempts'].append(verified)
-        request('login-close', attempt=attempt)
+        request('login-close', attempt=attempt, process=process, session=verified['before']['session'])
         deadline = time.monotonic() + 8
-        while sandbox_only_manager_pending(controller) and time.monotonic() < deadline:
+        while True:
+            require(time.monotonic() < deadline, 'LOGIN_LOGOUT_DEADLINE')
+            observed = controller.request('login-logout-observe', attempt=attempt, process=process,
+                                          session=verified['before']['session'], _timeout=deadline - time.monotonic())
+            sandbox.save(root / ('logout-observation-' + str(time.monotonic_ns()) + '.json'), observed)
+            if observed['status'] == 'PASS':
+                break
+            require(time.monotonic() < deadline, 'LOGIN_LOGOUT_DEADLINE')
             time.sleep(.1)
-        outcome['login']['ended'].append(request('login-ended', attempt=attempt, process=process))
+        outcome['login']['ended'].append(request('login-ended', attempt=attempt, process=process,
+                                                session=verified['before']['session']))
     outcome['predecessor_after'] = controller.request('verify', generation='old')
+    outcome['login']['final_receivers'] = {node: [json.loads(line) for line in
+        guests[node.upper()].request('diagnostics')['requests'].splitlines()] for node in core.NODES}
     outcome['login'].update(status='PASS', timer_qualification='NOT_RUN', scheduled_issuance='NOT_RUN')
     outcome['native_consumers']['login-recovery'] = 'PASS'
     outcome['status'] = 'TRANSPORT_QUALIFIED_LOGIN_RECOVERY_PASS'
@@ -571,28 +775,160 @@ def rehearse(controller, guests, root, outcome):
 def functional_acceptance(outcome):
     try:
         report = outcome['login']
-        if report['status'] != 'PASS' or any(len(report[name]) != 2 for name in ('attempts', 'ended', 'repeated')):
-            return 'NOT_ACCEPTED'
-        if any(value['status'] != 'PASS' for name in ('ended', 'repeated') for value in report[name]):
-            return 'NOT_ACCEPTED'
-        if any(set(outcome[name]) != set(core.NODES) for name in ('predecessor_before', 'predecessor_after')):
-            return 'NOT_ACCEPTED'
-        for attempt in report['attempts']:
-            if attempt['status'] != 'PASS' or set(attempt['routes']) != set(core.NODES):
-                return 'NOT_ACCEPTED'
-            if attempt['before']['status'] != 'PASS' or attempt['after']['status'] != 'PASS':
-                return 'NOT_ACCEPTED'
+        require(report['status'] == 'PASS' and all(type(report[name]) is list and len(report[name]) == 2
+                for name in ('attempts', 'ended', 'repeated')), 'LOGIN_REPORT_SHAPE')
+        expected = report['binding']
+        require(expected['operation'].startswith('preview-sandbox-') and expected['operation'].endswith('-new'), 'LOGIN_REPORT_SCOPE')
+        require(all(type(expected[name]) is int for name in ('issued_at', 'expires_at', 'forward_expires_at'))
+                and expected['expires_at'] - expected['issued_at'] == 604800
+                and expected['forward_expires_at'] == expected['expires_at'] - 1, 'LOGIN_REPORT_EXPIRY')
+        for name in ('predecessor_before', 'predecessor_after'):
+            require(set(outcome[name]) == set(core.NODES), 'LOGIN_PREDECESSOR_MISSING')
+            for node, record in outcome[name].items():
+                validate_receiver(record, node, 'old')
+        identities, sessions, managers, authorities, agents = [], [], [], [], []
+        manager_processes = []
+        prior_journal = {}
+        seen_records = set()
+        for number, attempt in enumerate(report['attempts'], 1):
+            require(type(attempt['attempt']) is int and attempt['attempt'] == number and attempt['status'] == 'PASS'
+                    and set(attempt['routes']) == set(core.NODES), 'LOGIN_ATTEMPT_SHAPE')
+            before, after = attempt['before'], attempt['after']
+            require(before['status'] == after['status'] == 'PASS' and before['acknowledged'] is True
+                    and after['acknowledged'] is True and before == after, 'LOGIN_OBSERVATION_CHANGED')
+            observed = before['observation']
+            require(observed['status'] == 'PASS', 'LOGIN_PROCESS_OBSERVATION')
+            process = observed['process']
+            require(type(process['pid']) is int and process['pid'] > 1 and process['uid'] == UID
+                    and str(process['starttime']).isdigit() and int(process['starttime']) > 0
+                    and re.fullmatch('[a-f0-9-]{36}', process['boot_id'])
+                    and re.fullmatch('[a-f0-9]{32}', process['invocation']), 'LOGIN_PROCESS_IDENTITY')
+            for name in ('operation', 'issued_at', 'expires_at', 'forward_expires_at', 'runtime_sha256'):
+                require(process[name] == expected[name], 'LOGIN_REPORT_BINDING')
+            unit = process['unit']
+            require(unit['MainPID'] == str(process['pid']) and unit['InvocationID'] == process['invocation']
+                    and unit['ActiveState'] == 'active' and unit['SubState'] == 'running'
+                    and unit['ControlGroup'] == process['cgroup'] and unit['Id'] == expected['paths']['owner_unit']
+                    and process['cgroup'].startswith('/user.slice/user-993.slice/user@993.service/'), 'LOGIN_UNIT_REPORT')
+            require(all(value in unit['ExecStart'] for value in (str(PACKAGE / 'owner-package/continuity_transport.py'),
+                    str(PACKAGE / 'owner-package/owner.json'), process['config_sha256'])), 'LOGIN_RUNTIME_REPORT')
+            require(process['namespace']['inode'] > 0 and process['namespace']['device'] >= 0, 'LOGIN_NAMESPACE_REPORT')
+            require(observed['agent']['uid'] == UID and observed['agent']['signature_valid'] is True
+                    and observed['agent']['inode'] > 0, 'LOGIN_AGENT_REPORT')
+            authority = observed['authority']
+            require(set(authority) == {'private', 'public', 'plan', 'config'}, 'LOGIN_AUTHORITY_REPORT')
+            authority_paths = dict(private=str(HOME / 'authority'), public=str(HOME / 'identity.pub'),
+                plan=str(PACKAGE / 'plan.json'), config=str(PACKAGE / 'owner-package/owner.json'))
+            for name, value in authority.items():
+                require(value['uid'] == UID and value['gid'] == UID and value['mode'] == 0o400
+                        and value['path'] == authority_paths[name]
+                        and re.fullmatch('[a-f0-9]{64}', value['sha256']), 'LOGIN_AUTHORITY_METADATA')
+            require(authority['config']['sha256'] == process['config_sha256'], 'LOGIN_CONFIG_REPORT')
+            require(observed['launcher']['ActiveState'] == 'active' and observed['launcher']['UnitFileState'] == 'enabled',
+                    'LOGIN_LAUNCHER_REPORT')
+            journal = before['journal']
+            intent_names = [name for name in journal if name.endswith('.intent.json')]
+            require(len(intent_names) == number and len(journal) == 3 * number
+                    and all(journal.get(name) == value for name, value in prior_journal.items()), 'LOGIN_JOURNAL_INVENTORY')
+            for name in intent_names:
+                intent = journal[name]
+                dispatch = journal[name.replace('.intent.json', '.dispatch.json')]
+                terminal = journal[name.replace('.intent.json', '.result.json')]
+                require(intent['operation'] == expected['operation'] and intent['replay'] == 'FORBIDDEN'
+                        and intent['dispatched'] is False and dispatch == dict(intent, dispatched=True)
+                        and terminal['status'] == 'PASS' and terminal['acknowledged'] is True and terminal['returncode'] == 0
+                        and terminal['operation'] == expected['operation'] and terminal['invocation'] == intent['invocation'],
+                        'LOGIN_JOURNAL_UNKNOWN_OR_REPLAY')
+                require(all(intent[field] == expected[field] for field in ('issued_at', 'expires_at', 'forward_expires_at')),
+                        'LOGIN_JOURNAL_EXPIRY')
+            current_launch = 'launch-' + observed['launcher']['InvocationID'] + '.result.json'
+            require(current_launch not in prior_journal and all(journal[current_launch]['process'][name] == process[name]
+                for name in ('pid', 'starttime', 'boot_id', 'invocation', 'operation', 'config_sha256', 'runtime_sha256')),
+                'LOGIN_JOURNAL_PROCESS')
+            prior_journal = journal
+            pam = before['pam']
+            require(pam['status'] == 'PASS' and pam['result']['session'] == before['session'], 'LOGIN_PAM_REPORT')
+            require(pam['manager_process']['pid'] == int(before['user_manager']['MainPID'])
+                    and int(pam['manager_process']['starttime']) > 0
+                    and pam['sshd']['ActiveState'] == 'active' and int(pam['sshd']['MainPID']) > 1, 'LOGIN_PAM_MANAGER_REPORT')
+            all_sessions = [before['session'], *pam['result']['manager_sessions']]
+            parsed = validate_sessions(pam['user'], {session['Id']: session for session in all_sessions},
+                before['user_manager'], {}, bind=lambda session, manager, sshd: pam['result']['process_bindings'][session['Id']])
+            for session in all_sessions:
+                binding = parsed['process_bindings'][session['Id']]
+                require(binding['pid'] == int(session['Leader']) and int(binding['starttime']) > 0
+                        and bool(binding['cgroup']) and bool(binding['ancestors']), 'LOGIN_PAM_PROCESS_REPORT')
+                require(len(binding['uids']) == 4 and len(set(binding['uids'])) == 1
+                        and binding['uids'][0] in (0, UID), 'LOGIN_PAM_UID_REPORT')
+                if session['Class'] == 'user':
+                    require('/session-' + session['Id'] + '.scope' in binding['cgroup']
+                            and int(pam['sshd']['MainPID']) in binding['ancestors'], 'LOGIN_PAM_SSH_REPORT')
+                else:
+                    require('/user@993.service' in binding['cgroup']
+                            and pam['manager_process']['pid'] in binding['ancestors'], 'LOGIN_PAM_MANAGER_BINDING_REPORT')
+            ended, repeated = report['ended'][number - 1], report['repeated'][number - 1]
+            require(attempt['ssh_open']['status'] == 'DISPATCHED_NOT_YET_VERIFIED'
+                    and type(attempt['ssh_open']['pid']) is int and attempt['ssh_open']['pid'] > 1
+                    and int(attempt['ssh_open']['starttime']) > 0
+                    and all(attempt['ssh_open'][name] == ended['ssh_close'][name] for name in ('pid', 'starttime')),
+                    'LOGIN_SSH_LIFETIME_REPORT')
+            require(type(ended['attempt']) is int and ended['attempt'] == number and ended['status'] == 'PASS'
+                    and ended['process'] == process and ended['session'] == before['session']
+                    and ended['ssh_close']['acknowledged'] is True and ended['ssh_close']['returncode'] == 0
+                    and ended['list_returncode'] == 0 and ended['remaining_sessions'] == []
+                    and all(ended[name] is True for name in ('session_absent', 'pidfd_exited', 'old_process_gone',
+                        'cgroup_empty', 'manager_stopped', 'agent_socket_absent', 'listeners_absent')), 'LOGIN_ENDED_REPORT')
+            require(ended['manager']['read_returncode'] == 0 and ended['manager']['MainPID'] == '0'
+                    and ended['manager']['ActiveState'] == 'inactive', 'LOGIN_ENDED_MANAGER_REPORT')
+            require(type(repeated['attempt']) is int and repeated['attempt'] == number and repeated['status'] == 'PASS'
+                    and repeated['observation'] == before and len(repeated['replies']) == 2
+                    and all(reply['status'] in ('PRESERVED', 'REFUSED') and reply['dispatched'] is False
+                            for reply in repeated['replies']), 'LOGIN_REPLAY_REPORT')
             for node, route in attempt['routes'].items():
-                if route['independent_receiver'] != route['record'] or route['chain']['gateway'] != node:
-                    return 'NOT_ACCEPTED'
+                record, chain, delta = route['record'], route['chain'], route['receiver_delta']
+                validate_receiver(record, node, 'new')
+                require(record == route['independent_receiver'], 'LOGIN_ROUTE_RECORD')
+                require(delta['after'][:-1] == delta['before'] and len(delta['after']) == len(delta['before']) + 1
+                        and json.loads(delta['after'][-1]) == record, 'LOGIN_CAUSAL_RECORD')
+                fingerprint = core.digest(core.canonical(record))
+                require(fingerprint not in seen_records, 'LOGIN_DUPLICATE_RECORD')
+                seen_records.add(fingerprint)
+                require(chain['gateway'] == node and chain['owner'] == process
+                        and chain['socket']['inode'] > 0 and chain['socket']['device'] >= 0
+                        and int(chain['listener_inode']) > 0 and chain['session']['expires_at'] == expected['forward_expires_at']
+                        and int(chain['session']['start']) > 0
+                        and 'socket:[' + chain['listener_inode'] + ']' in chain['session']['descriptors']
+                        and int(chain['session']['pid']) in chain['forward']['ancestors']
+                        and chain['forward']['operation'] == expected['operation'] and chain['forward']['generation'] == 'new'
+                        and chain['forward']['watchdog_sha256'] == observed['watchdog_sha256']
+                        and re.fullmatch('[a-f0-9]{64}', observed['watchdog_sha256'])
+                        and chain['owner_client']['pid'] > 1 and int(chain['owner_client']['starttime']) > 0,
+                        'LOGIN_ROUTE_CHAIN_REPORT')
+                require(chain['socket_unit']['Id'] == expected['paths']['socket_units'][node]
+                        and chain['socket_unit']['Listen'] == expected['paths']['sockets'][node] + ' (Stream)'
+                        and chain['socket_unit']['ActiveState'] == 'active'
+                        and re.findall(r'127\.0\.0\.1:[0-9]+', chain['proxy_unit']['ExecStart']) ==
+                            ['127.0.0.1:' + str(expected['ports'][node])], 'LOGIN_ROUTE_UNITS_REPORT')
+            identities.append((process['boot_id'], process['pid'], process['starttime'], process['invocation']))
+            sessions.append(before['session']['Id'])
+            managers.append(before['user_manager']['InvocationID'])
+            manager_processes.append(pam['manager_process'])
+            authorities.append(authority)
+            agents.append(observed['agent']['uid'])
+        require(identities[0][0] == identities[1][0] and identities[0][1:3] != identities[1][1:3]
+                and identities[0][3] != identities[1][3] and sessions[0] != sessions[1] and managers[0] != managers[1]
+                and manager_processes[0] != manager_processes[1] and authorities[0] == authorities[1]
+                and agents == [UID, UID], 'LOGIN_RECOVERY_IDENTITY_REPORT')
+        require(set(report['final_receivers']) == set(core.NODES), 'LOGIN_FINAL_RECEIVER_INVENTORY')
+        for node in core.NODES:
+            predecessor_before = {key: value for key, value in outcome['predecessor_before'][node].items() if key != 'chain'}
+            predecessor_after = {key: value for key, value in outcome['predecessor_after'][node].items() if key != 'chain'}
+            expected_records = [predecessor_before, report['attempts'][0]['routes'][node]['record'],
+                                report['attempts'][1]['routes'][node]['record'], predecessor_after]
+            require(report['final_receivers'][node] == expected_records, 'LOGIN_UNEXPLAINED_DISPATCH')
         return 'PASS'
-    except (KeyError, TypeError, AttributeError):
+    except (core.Rejected, KeyError, TypeError, AttributeError, ValueError, IndexError):
         return 'NOT_ACCEPTED'
-
-
-def sandbox_only_manager_pending(controller):
-    observed = controller.request('login-readback')
-    return observed['user_manager'].get('MainPID', '0') != '0'
 
 
 def main():
@@ -623,7 +959,7 @@ def main():
             require((units / name).read_bytes() == source.encode(), 'LOGIN_INSTALLED_UNIT_CHANGED')
         agent = Path(AGENT).stat()
         result = dict(status='PASS', process=process_observation(settings),
-            launcher=launcher,
+            launcher=launcher, watchdog_sha256=config['guard_sha256'],
             agent=dict(uid=agent.st_uid, inode=agent.st_ino, device=agent.st_dev, signature_valid=True),
             authority={name: sandbox.binding(path) for name, path in [('private', HOME / 'authority'),
                 ('public', HOME / 'identity.pub'), ('plan', PACKAGE / 'plan.json'), ('config', PACKAGE / 'owner-package/owner.json')]})

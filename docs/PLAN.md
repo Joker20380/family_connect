@@ -21,6 +21,17 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+13December — **OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY-R1 completed offline checkpoint; STOP.**
+All five requested sandbox corrections implemented;131 focused +12 retained-contract regressions PASS.
+Pinned loginctl259.9 property parser verified directly; prepared-tree/UID993 signature PASS, not login
+acceptance. Root passive logout does not call runuser or consume pidfd before completion. Independent
+acceptance rejects duplicate/missing/foreign/session/process/receiver evidence and unaccounted dispatch.
+Physical operation NOT_RUN: strict >12GiB gate refuses11,023,814,656bytes (short1,861,087,233bytes).
+13 located raw images are protected prior LOGIN/historical UNKNOWN; none moved or archived.
+Remaining gate: separately authorized capacity remediation and one fresh real PAM logout/relogin run.
+Prior LOGIN PARTIAL and SWITCH-CONSUMERS-R2 physical16/16 preserved;2B.1 NOT_ACCEPTED.
+No automatic next task, production, timers/issuance,2B.2, Android/YouTube or Even work.
+
 13December — **OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY completed bounded iteration; PARTIAL, STOP.**
 Sandbox persistent launcher implemented;254 scoped regressions +12 retained contract tests and real
 networkless UID993 agent/tree checks PASS. One physical operation preview-sandbox-46270a51675e4af6

@@ -1,5 +1,22 @@
 # Текущее состояние / Current state
 
+13December — **OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY-R1: fixes/offline PASS; physical NOT_RUN, STOP.**
+The five scoped defects are corrected: repeated loginctl properties, class-aware PAM/manager validation,
+read-only forwarding readiness before the sole dispatch, passive root logout observation retaining pidfd,
+and independent two-session/process/authority/receiver/lifetime acceptance. Original comma-selection,
+total-session-count and duplicated-empty-receipt false PASS reproduced; pinned systemd259.9 argument
+tracing confirms one literal comma property versus three separate properties. User+manager/manager-early
+are checked independently; incomplete/error/foreign observations fail closed with pre-guard diagnostics.
+131 focused regressions +12 retained login/agent tests PASS. Fresh networkless pinned prepared-tree and
+real UID993 agent signature PASS; its substituted systemctl is NOT physical PAM/relogin acceptance.
+Image/KVM/resource checks PASS except strict disk admission:11,023,814,656bytes available versus >12GiB,
+deficit1,861,087,233bytes. All13 located images are protected LOGIN or historical UNKNOWN; no eligible
+archival candidate, no archives/disks moved, no new VM operation/authority. Prior LOGIN images unchanged.
+New sessions/routes, flush3/3 and VM authority cleanup NOT_RUN. R2 physical16/16 remains accepted;
+LOGIN RECOVERY remains PARTIAL overall,2B.1 NOT_ACCEPTED.42 pins/deadlines/TTL and production0/0 preserved.
+First blocker: safe scratch capacity; subsequent physical relogin qualification requires fresh authorization.
+Evidence: `/mnt/data/family-connect-work/week-successor-2b1-login-recovery-r1-20261213/`.
+
 13December — **OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY: PARTIAL; one physical refusal, STOP.**
 Executable91b23316bffeafe97c1b8ea3c0eaa5163175d1e5 ran once07:21:41–07:23:08UTC,
 operation preview-sandbox-46270a51675e4af6. Real PAM SSH login, user manager UID993, owned ssh-agent

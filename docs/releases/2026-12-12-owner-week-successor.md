@@ -1,5 +1,43 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY-R1 — offline PASS, physical NOT_RUN, 13 December
+
+Base c4cfb9b6; only the sandbox login implementation and focused regressions changed. No production
+connections/mutations, host user-manager/agent changes, VM launch, archival or authority reuse.
+The accepted R2 physical16/16 and prior LOGIN operation preview-sandbox-46270a51675e4af6 are untouched.
+
+1. Reproduced the original comma property request and empty-exit0/count refusal. The actual immutable
+   base image contains systemd259.9; a disposable networkless interposer traces strv_extend_with_size:
+   `Sessions,Linger,State` is one literal; repeated `-p` supplies three properties. Corrected show-user
+   and show-session record argv/returncode/allowlisted values/classes/parse outcome before any guard.
+2. Reproduced rejection of user+manager by the old total-count rule. One operation's SSH/PAM user is
+   required; manager/manager-early is separately bound to user@993.service. UID/name/service/remote,
+   leader/starttime/cgroup/ancestry, manager identity and stable repeated reads are checked. Arbitrary
+   extra sessions, missing/empty/error/disappearing properties and unknown classes fail closed.
+3. Before the sole route verification, existing20s admission now waits read-only on both actual
+   listener/watchdog/SSH/OWNER chains; no readiness gateway dispatch. Actual bindings are rechecked
+   after each dispatch. Wrong generation/bytes remain immediate refusals, not retry candidates.
+4. Existing8s logout uses root loginctl/proc/cgroup/socket observations only. It never uses runuser,
+   starts an agent or activates a user manager. Read errors stay UNKNOWN. Both session exits require
+   SSH-close acknowledgement, user-manager/OWNER exit, empty cgroup and absent agent/listeners; pidfd
+   is retained until final acceptance. Lost logout ACK reconciles passively without redispatch.
+5. Reproduced original false PASS for duplicate attempts, no process/session evidence and null receiver
+   records. The reducer now checks two distinct PAM/manager/OWNER lifetimes, unchanged authority and
+   issued/expiry bindings, socket/unit/watchdog chains, causal independent receiver deltas, no replay
+   and the exact final receiver inventory. Structural test PASS is never physical acceptance.
+
+131 scoped tests and12 retained login/agent-contract tests PASS. Pinned KVM ioctl/image/tools checks,
+fresh offline generation/prepared tree and real UID993 agent signature PASS. The offline tree check
+explicitly substitutes systemctl and reports physical_login=NOT_RUN; no simulated logout is promoted.
+Source-independent admission refuses11,023,814,656bytes free against strict >12,884,901,888bytes:
+minimum deficit1,861,087,233bytes. All13 located images are either three explicitly protected prior
+LOGIN images or ten historical UNKNOWN images. No authorized independent candidate was identified;
+no archival, restoration or deletion was attempted. Evidence remains private;42 pins unchanged.
+New physical operation/session1/session2/NL1/NL2/flush/VM authority cleanup: NOT_RUN. Disposable offline
+containers exit/remove normally. LOGIN RECOVERY overall PARTIAL; overall2B.1 NOT_ACCEPTED. First blocker
+is safe scratch capacity, followed by actual relogin qualification under separate authorization.
+Evidence: `/mnt/data/family-connect-work/week-successor-2b1-login-recovery-r1-20261213/`.
+
 ## OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY — PARTIAL, one physical refusal, 13 December
 
 Base ded97ec7; new sandbox-only `--consumer login-recovery` reuses the accepted three-guest transport,
