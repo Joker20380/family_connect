@@ -1,13 +1,21 @@
 # Текущее состояние / Current state
 
-13December — **OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY: implementation checkpoint; physical pending.**
-Sandbox-only user993, PAM SSH session entry, persistent systemd user default.target launcher and an
-owned test agent are implemented. The accepted launcher/agent contract is pinned; no real user service
-or agent is touched. New-session intents refuse unresolved prior attempts, including lost ACK; original
-launcher cross-invocation replay reproduced offline. Separate fresh-session route proofs retain historical
-receipts without weakening R2. Scoped tests and pinned networkless prepared-tree/signature checks pass.
-Production0/0;42 pins/TTL/gates and historical UNKNOWN unchanged. Overall2B.1 NOT_ACCEPTED.
-At most one physical rehearsal remains authorized in this task, contingent on final preflight; no next stage.
+13December — **OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY: PARTIAL; one physical refusal, STOP.**
+Executable91b23316bffeafe97c1b8ea3c0eaa5163175d1e5 ran once07:21:41–07:23:08UTC,
+operation preview-sandbox-46270a51675e4af6. Real PAM SSH login, user manager UID993, owned ssh-agent
+signature and automatic initial OWNER start PASS (PID524, fresh InvocationID/cgroup/starttime).
+Predecessor NL1/NL2 and Ethernet/PCAP PASS. First refusal LOGIN_PAM_SESSION_COUNT at LOGIN-OPEN:
+journal confirms login class user plus separate manager-early session; guard requires one total session.
+Raw loginctl properties were not retained, so exact parsed values remain UNKNOWN. No code change/retry
+during/after the operation; logout/relogin, new NL1/NL2 and duplicate-launch acceptance NOT_RUN.
+254 component/publication/login regressions +12 retained login/agent contract tests PASS; pinned
+networkless prepared-tree and real UID993 agent signature PASS (not physical login acceptance).
+Flush3/3 and runtime cleanup PASS, bounded forced shutdown of all3 guests; launcher exit1.
+Three0600 images/test authority retained; authority removal NOT_ACCEPTED. Free13,279,264,768 before
+→11,024,834,560 after retention; no archival.42 pins/executable capsule verified, production0/0.
+Historical UNKNOWN, R2 acceptance and Android/YouTube unchanged. Overall2B.1 NOT_ACCEPTED.
+First blocker: class-aware PAM session readback with pre-guard evidence; no next stage authorized.
+Evidence: `/mnt/data/family-connect-work/week-successor-2b1-login-recovery-20261213/`.
 
 13December — **OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS-R2: physical combined16/16 PASS; STOP.**
 Atomic immutable JSON publication now prepares a same-directory exclusive temporary, sets final mode,

@@ -21,12 +21,16 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-13December — **OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY selected, bounded25-minute iteration.**
-Persistent user launcher, owned agent and actual PAM SSH session driver implemented in a sandbox-only
-path. Unfinished/UNKNOWN intents block subsequent invocation dispatch; loaded/inactive/failed OWNER
-is preserved, never restarted. Prepared-tree/signature checks use real pinned inputs in networkless Docker.
-One3KVM rehearsal only after scoped gates; preserve diagnostics/authority on ambiguity, then STOP.
-Login physical acceptance pending; overall2B.1 NOT_ACCEPTED. No real timer/issuance/2B.2/Android/Even work.
+13December — **OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY completed bounded iteration; PARTIAL, STOP.**
+Sandbox persistent launcher implemented;254 scoped regressions +12 retained contract tests and real
+networkless UID993 agent/tree checks PASS. One physical operation preview-sandbox-46270a51675e4af6
+with source91b23316: real PAM login/user manager/agent and initial OWNER start PASS. First refusal
+LOGIN_PAM_SESSION_COUNT: user and manager-early coexist; exact property response not retained.
+Future separately authorized work must distinguish login and manager sessions and preserve raw typed
+readback before refusal. Relogin/new routes/concurrent launcher physical acceptance NOT_RUN.
+Flush3/3/runtime cleanup PASS; images/authority retained0600, exit1. No replay or second rehearsal.
+Free space now11,024,834,560bytes, below future >12GiB admission; no historical evidence changed.
+Overall2B.1 NOT_ACCEPTED. No real timer/issuance/2B.2/Android/Even work; do not start next steps.
 
 13December — **OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS-R2 completed; STOP.**
 Two execution-path defects fixed and673 scoped tests PASS: atomic no-replace publications/final LOAD

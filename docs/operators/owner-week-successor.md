@@ -2,6 +2,15 @@
 
 ## Login recovery sandbox (13 December)
 
+**This authorization is consumed.** Source91b23316 ran once as preview-sandbox-46270a51675e4af6.
+Real PAM/user-manager/agent/initial OWNER start PASS; LOGIN_PAM_SESSION_COUNT refused before route
+verification/relogin. Both user and manager-early sessions are logged; total-session-count==1 is not
+a valid login-session uniqueness rule. The raw property response was lost at this guard. Before any
+new authorization, implement class-aware independent login/manager validation and pre-guard readback.
+Do not weaken R2 route proofs or treat the first start as recovery acceptance. No fix/retry occurred in
+this operation. Flush3/3/runtime cleanup PASS; three0600 images and authority retained, exit1.
+Free11,024,834,560bytes is below the next-run gate. Do not reuse the output path or move UNKNOWN.
+
 `owner_week_service_sandbox.py --consumer login-recovery` is a separate sandbox-only path, not a
 production installer. It uses a dedicated UID993 user, an owned agent, real PAM SSH login on guest
 loopback2222 and persistent `systemd --user` default.target autostart. No manual OWNER start or restart

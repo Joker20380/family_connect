@@ -1,6 +1,6 @@
 # OWNER week-to-week successor — 12 December 2026
 
-## OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY — implementation checkpoint, 13 December
+## OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY — PARTIAL, one physical refusal, 13 December
 
 Base ded97ec7; new sandbox-only `--consumer login-recovery` reuses the accepted three-guest transport,
 image/resource gates, renderer, grants and flush/cleanup. It installs a dedicated UID993 user launcher
@@ -11,8 +11,34 @@ first attempt; the regression reproduces this without external effects. The sand
 reserves intent/dispatch before systemd-run and refuses prior UNKNOWN across sessions. Loaded/inactive/
 failed OWNER is never restarted. Session proofs preserve old receipts and independently bind live
 listener/watchdog/SSH child/user OWNER; original R2 route_chain remains unchanged.
+254 component/publication/login regressions and12 retained login/agent contract tests PASS.
 Offline prepared tree and real UID993 ssh-add signature PASS; systemctl deliberately NOT_RUN in that
-container check, never counted as login acceptance. Physical result pending; overall2B.1 NOT_ACCEPTED.
+container check, never counted as login acceptance. Executable91b23316bffeafe97c1b8ea3c0eaa5163175d1e5
+was committed/pushed and remote-verified before the sole physical operation preview-sandbox-46270a51675e4af6,
+07:21:41–07:23:08UTC. No executable changed after source freeze. Predecessor NL1/NL2 and Ethernet/PCAP PASS.
+Actual PAM SSH entry started user@993.service (PID491, InvocationID47e633f1eb2c462babb0a3b5c3016ce7),
+the owned agent/signature and persistent default.target launcher. Initial user OWNER launch acknowledged,
+PID524/starttime2097, InvocationID0921430a9e4a4092917add4b03d37f0b, correct user cgroup/config/runtime.
+Initial issued_at/expires_at/forward_expires_at match the original fresh specification; no renewal occurs.
+
+First guard refusal at LOGIN-OPEN: LOGIN_PAM_SESSION_COUNT,35.187s into the guest run. The journal
+records session1 class user/type tty and session2 class manager-early/type unspecified for the same UID.
+The checker incorrectly requires one total session rather than separating these classes. The exact
+loginctl property response was not saved before refusal: its parsed Sessions/Linger values are UNKNOWN,
+not reconstructed from the log. This is the first blocker; no in-operation fix/replay was attempted.
+Explicit logout/relogin, new-generation NL1/NL2 route verification, repeated/concurrent launcher and
+cross-session authority/expiry acceptance NOT_RUN. Initial OWNER PASS is not login recovery PASS.
+The host mutating calls (old stage, new preparation, first login) all have acknowledgements; the first
+launcher intent/dispatch/result is complete. Native functional acceptance remains NOT_ACCEPTED.
+After the refusal: flush ACK3/3, four PCAPs/six Ethernet frames each, owned process/container/socket
+cleanup PASS. All3 guests required the existing bounded forced shutdown; this is not graceful logout.
+Three0600 images retained conservatively with test authority; no UNKNOWN or pending deleted.
+Launcher exit1; authority removal NOT_ACCEPTED; overall2B.1 NOT_ACCEPTED. Free13,279,264,768 before
+and11,024,834,560bytes after retention. No archival or historical image modification.42 pins and exact
+12-file executable capsule rechecked unchanged. Production connections/mutations0/0 throughout.
+Read-only debugfs extraction after VM cleanup preserves initial process receipts/settings, not keys.
+CI sampled once for91b23316: phase0/Linux/Android wire in_progress, no waiting/recheck.
+No second rehearsal, actual timer lifecycle, scheduled issuance,2B.2, Android/YouTube or Even work.
 Evidence: `/mnt/data/family-connect-work/week-successor-2b1-login-recovery-20261213/`.
 
 ## OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS-R2 — physical16/16 PASS, 13 December
