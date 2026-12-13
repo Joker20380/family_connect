@@ -57,6 +57,15 @@ The13December cleanup recovered verified caches and unused reservations without 
 the13 protected LOGIN/UNKNOWN disks. See
 [`2026-12-13-storage-cleanup-r1.md`](releases/2026-12-13-storage-cleanup-r1.md).
 
+13December R2 checkpoint: a fresh allocated-block census and narrowly scoped deletions recovered
+574754816 net filesystem bytes.75 javac/test-extraction temporary trees were removed only after checking
+their content types, packaged-library equality, retained APK hashes and live process/file/mapping references.
+One completed compile container, two PASS fixture images and three exclusive COPY intermediates were removed
+through Docker; no shared toolchain/base, volume or global cache prune.106 APKs and all current protected
+chains remain. Root8.360GiB/LinuxData28.867GiB free at21:54UTC; development stays paused.
+The R2 addendum in the same report records remaining consumers and exact retirement blockers. Deleting a
+Snap download hardlink would not release its installed payload; Docker logical sizes are not filesystem gains.
+
 1. Retain source changes in the correct Git branch and verify push; Git is not a backup of ignored files.
 2. Record the current accepted artifact, source/hash, required inputs and compact test/failure receipts.
 3. Remove superseded regenerable compilation caches/intermediates and checked duplicate downloads.

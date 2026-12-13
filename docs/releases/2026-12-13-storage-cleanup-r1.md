@@ -153,3 +153,99 @@ retirement conditions, shared dependencies and reporting significant growth. No 
 LOGIN RECOVERY remains PARTIAL overall; R1 physical execution NOT_RUN;2B.1 NOT_ACCEPTED.
 The previous capacity-only blocker is cleared, but no VPN task resumes automatically.
 This is useful audit/policy source maintenance, not another physical acceptance checkpoint.
+
+## R2 addendum — actual targeted cleanup,13December21:54UTC
+
+Baseline source653873f7, existing dad9 only. The R1 record above is historical and unchanged.
+PROCESS-OBSERVER is paused; production connections/mutations0/0. No VM/emulator/build/renewal,
+service stop, new worktree, backend work, integration or manual CI. R1.1/c18bf7c9 remains untouched.
+
+### Measured result
+
+| Actual filesystem | Available before bytes | Available after bytes | Net gain bytes |
+| --- | ---: | ---: | ---: |
+| root, ext4 p6 |8917168128|8976867328|59699200|
+| LinuxData, ext4 p7 |30480449536|30995505152|515055616|
+
+Total net gain**574754816bytes /548.129MiB /0.535GiB**. Root8.305→8.360GiB;
+LinuxData28.387→28.867GiB. These are independent filesystem observations, including concurrent writes,
+not a sum of Docker logical layer sizes. Free inodes: root8544526→8548110;
+LinuxData18475618→18476901. No relocation or historical-image compression is counted as deletion.
+Root remains95% used; this does not establish a new capacity or physical-qualification PASS.
+
+### Removed, with bounded proof
+
+-75 generated Android `app/tmp` trees:517922816 allocated bytes. Only javac class/incremental records,
+  test extraction intermediates and expanded native libraries matching retained APK entries qualified.
+  Fresh inode/metadata recheck preceded removal; no symlinks, active process/fd/mapping/mount references,
+  selected pin, unique authority/database or backing image.106 APK SHA256 checks remain PASS.
+  Telemost/YouTube/Even paths, APKs, source and corresponding-source bundles were excluded.
+- One completed compile-only container: immutable committed input, successful `set -e` build and exact
+  retained output package hash; writable changes were frozen source/Go telemetry, not unique recovery data.
+  Its61800448 writable bytes are a Docker observation, not an additional filesystem delta.
+- Two isolated enforcement fixture images with independent PASS and cleanup PASS receipts. All12 kit
+  hashes still match retained inputs. No container or descendant uses them. Three exclusive COPY-only
+  intermediate images were separately removed; the shared tagged base and current guest images remain.
+  No direct Docker/containerd file deletion, force removal, volume deletion or global prune.
+
+### What grew and what remains
+
+Since R1's final measurement, pre-R2 availability fell by about0.960GiB on root and11.048GiB on LinuxData.
+The fresh census places11.025GiB of allocated growth under FC work storage, which now includes the later
+retained failure chains. Root home growth is0.911GiB, including0.514GiB in Codex state; no exclusive
+attribution of every concurrent write is claimed. No new files exist beneath the unmounted LinuxData
+mountpoint on root, verified through a read-only nonrecursive root view without altering host mounts.
+
+Fresh remaining TOP below uses disjoint roots; nested breakdowns are not added again:
+
+| Consumer | Allocated GiB | Disposition |
+| --- | ---: | --- |
+| LinuxData FC work storage |109.273|Current worktrees, inputs, failures, chunks and old VM backing chains retained|
+| Main FC build/artifact tree |87.892|Release/APK/source bundles, SDKs and unique retained test state retained|
+| Legacy mixed user tree on LinuxData |32.013|Mixed FC/personal/other-project data; not blanket-cleaned|
+| Older FC lab storage |24.552|Indexed failed overlays, recovery results and dependent backing retained|
+| Older cold VM/AVD set outside FC work |7.817|Original failed/accepted states and Android reference dependencies retained|
+| Root containerd |39.303|Shared layers and unresolved containers retained; managed API only|
+| Root FC retained store |22.506|Referenced original failure archives/templates, not disposable by name|
+| Root Docker |5.434|Includes active databases/volumes; no service or volume pruning|
+| Root FC test archive |4.082|Original host-RPC failure/retention chains remain|
+
+Specific large-set decisions:
+
+- `field65-export16`: shared multi-API SDK/tool variants and qualified packages remain. No exact duplicate
+  temporary download was established; retirement needs a replacement/consumer map, not filename or age.
+- `mesh-core-runtime-20261105`: removed only proven generated intermediates and the completed external
+  compile container; APKs, corresponding sources, AVDs and failure records remain. Other containers can
+  contain the only synthetic journal/database evidence; absent a retention decision they are not discarded.
+- `fc-only-package-vm-20261128`: real QCOW header read confirms that the retained publisher overlay still
+  directly depends on this17.129GiB backing. `fc-cold-vm-20261128` retains its base-backed guest and original
+  failed/qualified AVD chain. No boot, repair, full-image rehash or reservation change was performed.
+- `fc-lab-storage-20261129`: current PLAN explicitly preserves the unresolved publisher-resume overlay;
+  individual outcome resolution and retirement of dependents are prerequisites to deleting its backing.
+- `physical-successor-20261210`:126 current restoration manifests reference all19064 chunks
+  (17788121088 allocated bytes); missing/unreferenced counts0/0. No chunk or manifest changed.
+  Six expanded rootfs/export sets remain: injected state and recovery bindings prevent treating the whole
+  trees as regenerable. Removing runtime-only subtrees needs exact manifest/authority separation first.
+- `family-connect-retained` and `fc-test-archive-20261212`: live compatibility references and original
+  UNKNOWN/failure chains remain. A name containing “retained” alone was not used as the retention reason.
+
+### Preservation and limits
+
+42 pinned input hashes/owner/mode,17 accepted executable-source hashes and current kernel/initrd hashes PASS.
+The19 historical and3R3 image metadata match their retained audit. Additional3 host-preservation images
+and latest3 fixture-route images/authority remain separately accounted; all91 additional compact files
+match hashes. Huge image contents were not redundantly rehashed; deletion scope is disjoint from these chains.
+126 restoration-manifest hashes and chunk existence were recorded. Historical UNKNOWN and verdicts stay intact.
+Worktree registrations/HEADs and R1.1 status were unchanged before this documentation-only checkpoint.
+All three initially running containers retain IDs/PIDs/start times/restart counts and healthy status.
+
+Initial unprivileged discovery and restricted procfs scans were PARTIAL, explicitly recorded rather than
+interpreted as empty. Privileged read-only full filesystem census and final selected-file reference checks
+report zero errors. Old test-report discovery remains PARTIAL; unidentified images were not deleted.
+Open deleted files total32423936 allocated bytes; their owners were not stopped. Snap cache entries are
+hardlinked to installed payloads, so unlinking their cache names would not release those bytes.
+
+Private owner-only receipt includes selection reasons, pre/post observations, immutable removal journals,
+APK/pin checks and deferred-object blockers. About2.8MiB before final narrative; verbose new metadata was
+losslessly compacted, not archived as a large new backup. No project test suite was needed or run.
+Documentation-only diff/privacy checks apply; commit uses `[skip ci]`. **STOP: no development resumes.**

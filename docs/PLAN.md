@@ -21,6 +21,15 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+13December — **Selected STORAGE-CLEANUP-R2 complete; STOP, no automatic development continuation.**
+Actual removal, not relocation:75 verified reproducible build/tmp trees, one completed compile container,
+two disposable PASS images and their three exclusive COPY intermediates. Net filesystem gain574754816bytes;
+root8.360GiB/LinuxData28.867GiB free at21:54UTC.106 APKs,42 pins,17 accepted sources and all current failure
+chains/authority preserved;126 restoration manifests reference every one of19064 existing chunks.
+Large remaining VM chains need exact outcome/retirement decisions; shared SDKs and active bases are not cache garbage.
+No production connection/mutation, new VM, CI, backend or integration. PROCESS-OBSERVER is explicitly paused;
+its unresolved lifecycle-source blocker below remains unchanged. R1.1 worktree/branch are untouched.
+
 13December — **Selected PROCESS-OBSERVER-R2 delivered as PARTIAL; STOP after source/offline checkpoint.**
 Closed: first-batch loss/monitor abort on local read races, silent global state deduplication,
 and the D-Bus unref-before-final-readback window.589 profile tests PASS, including original FINAL-R1 gates.

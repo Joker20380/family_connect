@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+13December — **STORAGE-CLEANUP-R2 complete; development remains PAUSED.**
+Fresh root/LinuxData census, targeted removals and preservation readback completed; no production/VM activity.
+Removed75 reproducible build/tmp trees (517922816 allocated bytes;106 APK hashes unchanged), one completed
+compile container and two PASS test images with three exclusive COPY intermediates; shared bases retained.
+Measured net free-space gain574754816bytes: root8.305→8.360GiB, LinuxData28.387→28.867GiB.
+42 pins/17 accepted sources,19 historical+3R3+3host-preservation+3fixture-route images,91 additional files,
+126 restoration manifests/19064 referenced chunks, worktrees/R1.1 and three running healthy containers preserved.
+Root remains95% used. No ambiguous failure/authority/backing state retired. See storage R1 report's R2 addendum.
+PROCESS-OBSERVER remains PARTIAL/NOT_READY; storage completion does not authorize resuming development.
+
 13December — **PROCESS-OBSERVER-R2: implemented subset SOURCE/OFFLINE PASS; task PARTIAL; STOP.**
 dad9/028476b2 baseline A–E reproduced, including the real original monitor losing a successfully
 read parent on its first fork→exec/exit race. Structured sampling now retains stable rows before/after
