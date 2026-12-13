@@ -2,6 +2,15 @@
 
 ## Timer lifecycle sandbox (13 December)
 
+**Physical authorization consumed; FAIL/STOP.** f5a1f1a3 ran exactly once as
+preview-sandbox-7dc3a320128a46c8. Real timers started callbacks, but `trace_dispatch` called from
+inside ProtectHome=yes consumers cannot use the controller's `/root` audit view: SESSION_AMBIGUOUS
+precedes native RPC; host later reports TIMER_AUTOMATIC_START_TIMEOUT. One canonical old session
+exists in the retained disk; exact in-unit count was not captured. Do not retry this operation or
+weaken the hardening/route guard. Next correction requires separately authorized fresh qualification
+and controller-namespace observation, not an in-consumer observer. The mode below is an incomplete
+qualification implementation, not a passed runbook. No implementation fix followed this failure.
+
 `owner_week_service_sandbox.py --consumer timer-lifecycle` is sandbox-only, never a production
 installer. Use the existing trust/tools/inventory/native-inputs and ROOT identity/dependency paths
 listed below; pass ROOT identity as `--load-identity`, as with `--consumer root`. Use a fresh absent

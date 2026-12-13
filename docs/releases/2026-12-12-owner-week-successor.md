@@ -2,7 +2,8 @@
 
 ## OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE — 13 December
 
-Source/offline checkpoint, physical NOT_RUN at this checkpoint. Selected task only; production
+**Final: TIMER_LIFECYCLE FAIL; NATIVE_TIMER_CONSUMER_BINDING NOT_ACCEPTED;
+ACTUAL_SCHEDULED_ISSUANCE NOT_RUN. STOP after one physical attempt.** Selected task only; production
 connections/mutations0/0. Accepted transport, SWITCH-CONSUMERS-R2 and LOGIN-RECOVERY-R2 preserved.
 77 focused tests PASS,158 unrelated cases deselected; no skips with42 retained inputs supplied.
 Negative coverage: initial inactive/disabled/manually-active, running/completed/failed/queued oneshot,
@@ -21,9 +22,100 @@ not a generation label. Fresh authority is generated only inside the networkless
 Initial storage08:54UTC: LinuxData42,339,016,704bytes/18,483,363 free inodes;
 root9,739,333,632bytes/8,550,751 free inodes. Strict >12GiB gate retained; shared images reused.
 Private evidence root: `/mnt/data/family-connect-work/week-successor-2b1-timer-lifecycle-20261213/`.
-One fresh physical operation remains conditional on preboot gates. No deployment, version, tag,
-installer or catalog change. Rollback: stop/dispose only this isolated operation through the existing
-harness; no production rollback. Overall2B.1 NOT_ACCEPTED; scheduled issuance and2B.2 not started.
+No deployment, version, tag, installer or catalog change. Overall2B.1 NOT_ACCEPTED; issuance and2B.2
+not started. Accepted prior qualifications remain accepted; no separate repeat of LOGIN or SWITCH.
+
+### Single physical attempt and read-only diagnosis
+
+Executable/source checkpoint `f5a1f1a3d3b7545400a519ade244d3c8c9cda25e` pushed and remote-verified before
+launch09:09:38UTC. Fresh operation **preview-sandbox-7dc3a320128a46c8**; guest orchestration97.074s,
+launcher exit1. Pinned base/runner, KVM, networkless runner,42inputs and >12GiB gate unchanged.
+Preboot prepared both ROOT generations and `systemd-analyze verify` accepted the actual oneshot
+definitions. Initial preboot helper's read-only source symlink caused chmod refusal; it was corrected
+to copy only the small executable capsule inside the disposable container, before any VM attempt.
+Both preboot logs are retained. The77 tests also passed in the existing Python3.14 test venv.
+
+| Check | Physical result |
+| --- | --- |
+| OLD and NEW generic transport to NL1/NL2 before timers | PASS; accepted route guards reused |
+| Real timer activation and automatic matching oneshot start | PASS at09:10:20/21UTC |
+| Fresh initial state/enablement readback and owned holds | NOT_RUN; configured enabled-runtime/disabled is not independent state acceptance |
+| First callback executions | FAIL at09:10:22: SESSION_AMBIGUOUS, before native request |
+| HOLD/drain/quiet interval/switch/restore/post-restore automatic run | NOT_RUN |
+| Native NEW bindings/routes and physical controller recovery | NOT_ACCEPTED / NOT_RUN |
+| Predecessor |42pins unchanged; initial OLD routes PASS; final route verification NOT_RUN |
+| Independent overall acceptance | NOT_ACCEPTED, never promoted from timer start or setup ACK |
+| Ethernet/PCAP, flush RU/NL1/NL2, VM/container/socket cleanup | PASS /3 of3 ACK /PASS |
+| Test authority removal | NOT_ACCEPTED: preserved inside the three private failure disks |
+
+The host's first failure at09:10:32UTC is TIMER_AUTOMATIC_START_TIMEOUT,51.150s into orchestration.
+RU journal preserves the earlier callback stacks: `client → trace_dispatch → route_chain` refuses
+`len(sessions)==1`. The observer was moved into the consumer's ProtectHome=yes namespace, whereas
+`paths.audit` is `/root/fc-mesh-route-…-old`. Read-only debugfs after stopped VM confirms exactly one
+canonical `*-attached.json` on the disk. Namespace invisibility is the localized explanation, not
+evidence of a second OWNER; the exact count inside the failed namespace was not captured.
+No runtime patch, guard relaxation or second physical invocation followed. A future correction must
+observe routes from the controller namespace and report terminal service failure before the generic
+12s result timeout; it must retain real effective consumer mount/socket proofs.
+
+The2s test schedule caused further service invocations after the first callback failure. These were
+refused by the existing immutable callback intent before any native effect; **this is not a PASS for
+no scheduled reentry**. Both retained NL images lack `/opt/fc-root-receiver/requests.jsonl`. Original
+callback intents have no success receipt and remain unresolved; no HOLD ownership was inferred from
+inactive state. Read-only diagnosis and hashes are in `readonly-localization.json`/`retained-images.json`.
+
+### Storage, cleanup and retention
+
+Before physical run: LinuxData42,335,748,096bytes/18,483,327 free inodes;
+root9,129,508,864bytes/8,550,299 free inodes. After cleanup09:13:28UTC:
+LinuxData40,044,486,656bytes/18,483,113 free inodes; root9,127,616,512bytes/8,550,285 free inodes.
+Whole-task LinuxData free-space delta from08:54 is−2,294,530,048bytes (~2.14GiB); root delta is
+−611,717,120bytes, not attributed solely to this task. Evidence allocation2,293,202,944bytes.
+Growth >1GiB is the three required stopped failure disks (2GiB logical each, allocated total
+2,284,802,048bytes/~2.13GiB), containing unique callback UNKNOWN/session/receiver/test-authority evidence. They are0600,
+hashed locally and must never be booted/replayed. Retire only after explicit evidence approval and
+accounting for the unresolved callbacks, not merely by age or a future unrelated PASS.
+The harness removed its rootfs/export, own container/processes/sockets. Small reproducible preboot
+scratch was removed after hash capture; source capsule, diagnostics, PCAP and receipts retained.
+Existing13 protected historical images and42pins untouched; no SDK/base-image copy or host service
+change. VM forced-stop fallback followed acknowledged flush; no claim of graceful VM poweroff.
+Rollback is disposal of this isolated run only; no production rollback exists or is needed.
+
+### Static handoff for actual scheduled issuance — not implementation
+
+Read-only source/evidence lookup confirms candidate082cbbd0's
+`isolated-native-transfer-20261210-1259` completed scheduled-1796907599-413c8e6db249f873 as COMMITTED,
+with RU/NL1/NL2 CLEANED; later natural NOOPs are separate. Historical operation/authority were NOT run
+or reused. Current ROOT fixture is inspect-only: separate NL anchors/signers/CRLs, NL1 node-fleet.json
+instead of a real RU issuer, and approved_leaf_crl_schedule=False. Flipping that flag is insufficient.
+
+Minimal reusable components for a future fresh isolated issuance operation:
+
+- `tests/fixtures/mesh_transfer_chain.py:business`: generate a NEW shared family anchor/delegated issuer,
+  coherent common CRL, per-node gateway keys/certificates and disposable access database/registries;
+  build a genuine RU node config, not the current NL1 stand-in. Never copy historical private authority.
+- Pinned native14-module renewal runtime (`runtime_controller`, `production_transport`, `node`,
+  `credential_renewal`, `scheduled_evaluate` and their checked dependencies), real RU coordinator state,
+  both NL source-bound RPC participants, fresh keys/grants/host pins and normal serialized admission.
+  Preserve every UNKNOWN/no-replay guard; route both participants through verified NEW OWNER mounts.
+- Reuse reviewed online signer/coordinator mechanics from `deploy/friends/mesh-successor/runner.py`
+  (`serve_signer_locked`, `coordinate_cycle`) and `scripts/mesh_normal_target.py` configuration binding.
+  The normal runner requires real activation/admission/history; do not fabricate these or import old
+  transfer receipts to bypass them. Adapting their composition without authority transfer remains a
+  future design/qualification task, not authorized work performed here.
+- Reviewed `signer.service.in`, `coordinator.service.in`, `coordinator.timer.in` supply actual signer
+  socket and scheduled runtime_controller entrypoint. The latter uses OnActiveSec/OnUnitInactiveSec60,
+  AccuracySec5, Persistent=false; these are the prior isolated composition's values, NOT discovered
+  production RU timer parameters. Include real due material and approved_leaf_crl_schedule=True only
+  under the future fresh test contract; use real issuer/serialized ExecStart, no inspect substitution.
+- Acceptance must bind a new automatic scheduled operation to actual NEW NL1/NL2 flows, changed
+  certificate/CRL material, COMMITTED and all three CLEANED archives, no remaining owners, predecessor
+  and cleanup. Timer start, successful inspect or NOOP never proves issuance. No issuance code/run here.
+
+CI read exactly once for executed f5a1f1a3, without waiting: phase0 run49091000187 IN_PROGRESS,
+Linux control preview49091000223 IN_PROGRESS, Android wire49091000174 SUCCESS. No manual CI run,
+deployment or Android change. Final documentation publication is separate from the executed source;
+its workflow result is not claimed. Source/physical work stopped at the first refusal.
 
 ## OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY-R2 — physical PASS, 13 December
 

@@ -21,15 +21,18 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-13December — **Selected: OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE, bounded25min.**
+13December — **OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE completed bounded attempt: physical FAIL; STOP.**
 Dependencies: accepted dual-generation transport, SWITCH-CONSUMERS-R2 and LOGIN-RECOVERY-R2;
 42 pinned inputs, exact native ROOT source/archives, networkless KVM and unchanged >12GiB gate.
-Source/offline checkpoint:77 scoped checks PASS; physical pending, at most ONE fresh operation.
-Completion requires real automatic dispatch/owned HOLD/drain/quiet interval, effective NEW bindings,
-RESTORE_OWN_TIMERS with unchanged enablement, automatic native read-only clients, independent route/
-receiver proof, predecessor, flush3/3 and cleanup. Test schedule/inspect are not scheduled issuance.
-Stop on first physical failure; UNKNOWN forbids replay. Overall2B.1 NOT_ACCEPTED; next issuance task
-is static inventory only in this iteration. No production,2B.2, authority transfer or automatic NEXT.
+77 scoped checks/preboot PASS; f5a1f1a3 executed once as preview-sandbox-7dc3a320128a46c8.
+Actual timer starts PASS, then SESSION_AMBIGUOUS inside ProtectHome=yes callback; controller timeout.
+HOLD/drain/switch/restore/native NEW proof remain physical NOT_RUN. No native RPC reached either NL.
+One canonical old audit session is present outside the consumer namespace; do not weaken ProtectHome
+or the route guard. Future separately authorized correction must keep route observation in the
+controller namespace and detect first callback failure promptly, then requalify from fresh authority.
+No correction/retry here. Flush3/3/runtime cleanup PASS; three failure images/authority retained.
+Static issuance inventory is in the dated report; it does not authorize implementation or execution.
+Overall2B.1 NOT_ACCEPTED. No production,2B.2, authority transfer or automatic NEXT.
 
 13December — **OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY-R2 completed: physical PASS; STOP.**
 Explicit owner authorization resumed only this task after storage cleanup. One operation

@@ -1,12 +1,18 @@
 # Текущее состояние / Current state
 
-13December — **OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE: source/offline checkpoint; physical pending.**
-Sandbox-only PID1 backend, immutable intent/ACK journal, owned holds, successful oneshot drain,
-two timed-consumer binding barrier and no-replay recovery implemented.77 scoped checks PASS.
-Only renewal/directory timers; LOAD/HTTP remain services, NL expiry/host timers untouched.
-Explicit TEST_ONLY1s/2s schedule and pinned inspect/read_gateway substitute are NOT issuance.
-Production0/0; unchanged120s inventory contract. One physical operation is authorized only after
-preboot gates; no second attempt. Overall2B.1 NOT_ACCEPTED; no2B.2/authority transfer or next task.
+13December — **OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE: physical FAIL; STOP.**
+Executed f5a1f1a3 once: preview-sandbox-7dc3a320128a46c8.77 scoped checks and pinned preboot PASS;
+real PID1 timers automatically start both oneshots, but callbacks fail SESSION_AMBIGUOUS before RPC.
+Controller reports TIMER_AUTOMATIC_START_TIMEOUT; HOLD/switch/restore/recovery NOT_RUN physically.
+Read-only localization: observer runs inside ProtectHome=yes services, while OWNER audit is under
+/root; one canonical old session exists in retained disk. Exact in-unit count was not captured.
+Automatic reentries refuse existing callback intents; neither NL has a native receiver request log.
+Initial OLD/NEW transport on both NL PASS,42pins unchanged; final predecessor route NOT_RUN.
+Flush3/3, Ethernet/PCAP and runtime cleanup PASS; exit1. Three0600 failure disks/test authority retained
+(~2.13GiB allocated); reproducible offline scratch/rootfs/export removed. LinuxData37.29GiB remains >12.
+TIMER_LIFECYCLE FAIL; NATIVE_TIMER_CONSUMER_BINDING NOT_ACCEPTED; ACTUAL_SCHEDULED_ISSUANCE NOT_RUN.
+Production0/0; original120s contract and13 protected historical images preserved. No second VM run,
+post-failure implementation fix, issuance,2B.2 or authority transfer. Overall2B.1 NOT_ACCEPTED.
 Details: [timer checkpoint](releases/2026-12-12-owner-week-successor.md#owner-week-successor-2b1-timer-lifecycle--13-december).
 
 13December — **OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY-R2: physical PASS; STOP.**
