@@ -32,6 +32,8 @@ actual final guest bindings and public crypto, automatic timers, NEW flow correl
 directory restoration, flush and result-specific cleanup. No production/2B.2/authority transfer.
 Fresh-image packaging additionally exports/verifies the external kernel/initrd pair before base cleanup;
 this closes a known preboot omission without changing final guest filesystems or spending a VM attempt.
+The final capsule also requires actual publisher directory change before window/timer activation and
+compares complete disk/boot seals at host admission; rebuild fresh before executing these additions.
 
 13December — **Selected ACTUAL-SCHEDULED-ISSUANCE-R2 bounded iteration complete: PARTIAL; STOP.**
 Final role ext4 images3/3 and independent offline audits PASS; final-tree real SSH/helper and actual

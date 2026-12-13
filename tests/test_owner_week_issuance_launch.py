@@ -175,3 +175,17 @@ def test_final_image_builder_exports_verified_boot_pair(tmp_path):
     assert set(result) == {'vmlinuz-fixture', 'initrd.img-fixture'}
     with pytest.raises(FileExistsError):
         builder.stage_boot(tmp_path)
+
+
+def test_publisher_readiness_requires_changed_actual_directory(monkeypatch):
+    snapshots = iter([dict(directory='original', publisher=dict(ActiveState='active')),
+                      dict(directory='published', publisher=dict(ActiveState='active'))])
+    monkeypatch.setattr(validator, 'snapshot_role', lambda role: next(snapshots))
+    monkeypatch.setattr(execution.time, 'sleep', lambda delay: None)
+    assert execution.publisher_ready('NL1', 'original')['snapshot']['directory'] == 'published'
+
+
+def test_failed_publisher_cannot_start_timer_sequence(monkeypatch):
+    monkeypatch.setattr(validator, 'snapshot_role', lambda role: dict(directory='original', publisher=dict(ActiveState='failed')))
+    with pytest.raises(Exception, match='ISSUANCE_PUBLISHER_FAILED'):
+        execution.publisher_ready('NL2', 'original')

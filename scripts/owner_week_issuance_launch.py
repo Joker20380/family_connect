@@ -253,10 +253,15 @@ def host(arguments):
     sandbox.save(root / 'preservation-physical.json', dict(before_sha256=before['digest'], after_sha256=before['digest'],
         pins=42, historical_images=19, unchanged=True, stage='PRELAUNCH_BASELINE'))
     disks = {role: sha(root / (role + '.img')) for role in issuance.ROLES}
+    sandbox.require(disks == issuance.read(root / 'image-seals.json'), 'ISSUANCE_OFFLINE_IMAGE_SEAL_CHANGED')
+    boot_assets = issuance.read(root / 'boot-assets.json')
+    sandbox.require(len(boot_assets) == 2 and all(sha(root / 'boot' / name) == digest for name, digest in boot_assets.items()),
+                    'ISSUANCE_BOOT_ASSET_CHANGED')
     for name in ('clean-base', 'overlays', 'fresh-ssh', 'rootfs.tar'):
         sandbox.require(not (root / name).exists(), 'ISSUANCE_BUILD_SCRATCH_NOT_RETIRED:' + name)
     intent = dict(operation=issuance.read(root / 'issuance-mode.json')['operation'], source_sha=source_sha,
-        source_capsule=manifest, images=disks, capacity=capacity, runner=runner, image=image, at=time.time(), replay='FORBIDDEN')
+        source_capsule=manifest, images=disks, boot_assets=boot_assets, capacity=capacity, runner=runner, image=image,
+        at=time.time(), replay='FORBIDDEN')
     durable_intent(root / 'launch.intent.json', intent)
     name = 'fc-issuance-r3-' + uuid.uuid4().hex[:12]
     sandbox.save(root / 'container.json', dict(name=name))

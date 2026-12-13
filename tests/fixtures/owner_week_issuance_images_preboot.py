@@ -2,6 +2,7 @@
 
 import argparse
 import copy
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -84,6 +85,11 @@ def inside():
         initial=observed, rejected=negatives, private_keys_transferred=False))
     images.prepare_images(root)
     stage_boot(root)
+    seals = {}
+    for role in issuance.ROLES:
+        with (root / (role + '.img')).open('rb') as stream:
+            seals[role] = hashlib.file_digest(stream, 'sha256').hexdigest()
+    issuance.write(root / 'image-seals.json', seals)
     print(json.dumps(dict(final_role_images='PASS', boot_bindings='PENDING_REAL_BOOT', physical_attempts=0)))
 
 

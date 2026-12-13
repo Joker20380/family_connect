@@ -29,6 +29,10 @@ Rollback before execution is source revert only; after launch failure no replay 
 Prelaunch packaging review also closes the builder's missing external kernel/initrd export: copy the
 unique boot pair from the same immutable clean base, verify hashes and retain `boot-assets.json` before
 retiring that base. This does not rebuild or alter the already audited final role filesystems.
+Final prelaunch review adds a separate current-publication ACK for each NL before opening windows:
+service active alone is insufficient; canonical native snapshot directory must change after publisher
+start. Host admission compares complete sealed disk and external boot hashes. The never-executed
+first R3 image set is replaced by a fresh exact-capsule build, still no physical attempt consumed.
 
 ## ACTUAL-SCHEDULED-ISSUANCE-R2 final checkpoint — 13 December
 

@@ -231,6 +231,18 @@ def journal_records():
     return {path.name: issuance.read(path) for path in runtime.JOURNAL.glob('*.json')}
 
 
+def publisher_ready(role, initial, *, timeout=10):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        snapshot = validator.snapshot_role(role)
+        state = snapshot['publisher']
+        sandbox.require(state['ActiveState'] != 'failed', 'ISSUANCE_PUBLISHER_FAILED')
+        if state['ActiveState'] == 'active' and snapshot['directory'] != initial:
+            return dict(snapshot=snapshot, confirmed_at=time.monotonic_ns())
+        time.sleep(.1)
+    raise TimeoutError('ISSUANCE_PUBLISHER_NOT_CURRENT')
+
+
 def window(action, role):
     sandbox.require(role in ('NL1', 'NL2'), 'ISSUANCE_NL_WINDOW')
     records = journal_records()
@@ -282,9 +294,13 @@ def guest_action(action, request):
                     bindings=issuance.read(TEST / 'boot-bindings.json'))
     if action == 'issuance-start-components':
         once('components', dict(role=role))
+        initial = validator.snapshot_role(role)['directory'] if role != 'RU' else None
         names = ['fc-test-api.service', 'fc-test-chat.service', 'fc-test-chat.timer'] if role == 'RU' else ['fc-test-gateway.service']
         sandbox.run(['systemctl', 'start', *names])
-        return {name: sandbox.unit_state(name) for name in names}
+        result = dict(units={name: sandbox.unit_state(name) for name in names})
+        if role != 'RU':
+            result['publication_ready'] = publisher_ready(role, initial)
+        return result
     if action == 'issuance-snapshot':
         return validator.snapshot_role(role, operation=request.get('operation'))
     if action == 'issuance-window-open':
