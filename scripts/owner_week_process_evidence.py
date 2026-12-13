@@ -1,6 +1,7 @@
 """Passive Linux execution observations; never dispatches or replays work."""
 
 import hashlib
+import json
 import os
 import re
 import time
@@ -45,24 +46,43 @@ def executable(path):
     return dict(device=before.st_dev, inode=before.st_ino, size=before.st_size, sha256=digest)
 
 
-def read_process(directory, allowed, boot_id, *, clock=time.monotonic_ns):
+def read_process(directory, allowed, boot_id, *, clock=time.monotonic_ns, on_state=None):
     started = clock()
     first = stat_identity((directory / 'stat').read_text())
+    state = dict(pid=int(directory.name), ppid=first['ppid'], starttime=first['starttime'],
+                 fork_no_exec=first['fork_no_exec'], boot_id=boot_id, cgroup=None,
+                 argv_kind='UNOBSERVED', observation_start_ns=started, observed_monotonic_ns=clock())
+    if on_state is not None:
+        on_state(state)
+    group = (directory / 'cgroup').read_text().strip()
+    state['cgroup'] = group
     argv = (directory / 'cmdline').read_bytes()
     decoded = [part.decode() for part in argv.split(b'\0') if part]
-    if decoded not in allowed:
+    relevant = decoded in allowed or group == '0::/system.slice/family-connect-credential-renewal.service' or any(
+        part.endswith('.py') and part in decoded for command in allowed for part in command)
+    if not relevant:
         return None
+    state['argv_kind'] = allowed.index(decoded) if decoded in allowed else 'UNAPPROVED'
     image = executable(directory / 'exe')
-    group = (directory / 'cgroup').read_text().strip()
     invocation = invocation_id(directory)
+    state.update(executable=image, invocation_id=invocation)
     second_image = executable(directory / 'exe')
     second_group = (directory / 'cgroup').read_text().strip()
     second_argv = (directory / 'cmdline').read_bytes()
     second_invocation = invocation_id(directory)
     second = stat_identity((directory / 'stat').read_text())
+    if on_state is not None and (first != second or argv != second_argv or image != second_image or
+                                group != second_group or invocation != second_invocation):
+        after_argv = [part.decode() for part in second_argv.split(b'\0') if part]
+        on_state(dict(pid=int(directory.name), ppid=second['ppid'], starttime=second['starttime'],
+            fork_no_exec=second['fork_no_exec'], boot_id=boot_id, cgroup=second_group,
+            invocation_id=second_invocation, executable=second_image,
+            argv_kind=allowed.index(after_argv) if after_argv in allowed else 'UNAPPROVED',
+            observation_start_ns=started, observed_monotonic_ns=clock()))
     require(first == second and argv == second_argv and image == second_image and group == second_group and
             invocation == second_invocation,
             'PROCESS_UNSTABLE_SNAPSHOT')
+    require(decoded in allowed, 'PROCESS_UNAPPROVED_EXECUTION')
     finished = clock()
     return dict(pid=int(directory.name), ppid=first['ppid'], starttime=first['starttime'], argv=decoded,
                 boot_id=boot_id, invocation_id=invocation, cgroup=group,
@@ -70,6 +90,97 @@ def read_process(directory, allowed, boot_id, *, clock=time.monotonic_ns):
                 observation_start_ns=started, executable=image, fork_no_exec=first['fork_no_exec'],
                 exec_evidence='LINUX_PROC_STABLE_V1', memory_sha256=hashlib.sha256(
                     repr(first['memory']).encode()).hexdigest())
+
+
+def digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+def sample(directories, allowed, boot_id, *, clock=time.monotonic_ns):
+    batch = dict(schema='process-batch-v2', observations=[], events=[], fatal=False)
+    iterator = iter(directories)
+    while True:
+        try:
+            directory = next(iterator)
+        except StopIteration:
+            break
+        except Exception as error:
+            batch['fatal'] = True
+            batch['events'].append(dict(kind='SCAN_FAILED', outcome='UNKNOWN', reason=type(error).__name__,
+                boot_id=boot_id, observed_monotonic_ns=clock()))
+            break
+        if not directory.name.isdigit():
+            continue
+        states = []
+        try:
+            row = read_process(directory, allowed, boot_id, clock=clock, on_state=states.append)
+            if row is not None:
+                batch['observations'].append(row)
+        except Exception as error:
+            batch['events'].append(dict(kind='UNRESOLVED_READ' if states else 'DISCOVERY_GAP', outcome='UNKNOWN',
+                reason=str(error) if type(error) is ValueError and str(error).startswith('PROCESS_') else type(error).__name__,
+                states=states, pid=int(directory.name), boot_id=boot_id, observed_monotonic_ns=clock()))
+            if not isinstance(error, (FileNotFoundError, ProcessLookupError, ValueError, PermissionError)):
+                batch['fatal'] = True
+                break
+        if len(batch['events']) + len(batch['observations']) >= 4096:
+            batch['events'].append(dict(kind='OVERFLOW', outcome='UNKNOWN', boot_id=boot_id,
+                                       observed_monotonic_ns=clock()))
+            batch['fatal'] = True
+            break
+    return batch
+
+
+def append_event(journal, event):
+    require(len(journal) < 4096, 'PROCESS_EVENT_OVERFLOW')
+    journal.append(dict(event, sequence=len(journal) + 1,
+                        previous_sha256=digest(journal[-1]) if journal else '0' * 64))
+
+
+def retain_batch(processes, journal, batch):
+    require(batch.get('schema') == 'process-batch-v2', 'PROCESS_BATCH_SCHEMA')
+    for entry in batch['observations']:
+        key = transition_key(entry)
+        previous = [row for row in processes.values() if row['pid'] == entry['pid']]
+        if previous and transition_key(previous[-1]) == key:
+            continue
+        processes[(len(processes), key)] = entry
+        if previous:
+            append_event(journal, dict(kind='OBSERVED_STATE_CHANGE', before_sha256=digest(previous[-1]),
+                after_sha256=digest(entry), boot_id=entry['boot_id'], pid=entry['pid'],
+                observed_monotonic_ns=entry['observed_monotonic_ns']))
+        require(len(processes) <= 4096, 'ISSUANCE_PROCESS_OBSERVATION_BOUND')
+    for event in batch['events']:
+        append_event(journal, event)
+
+
+def validate_journal(report):
+    observation = report['timer_observation']
+    journal = observation['process_journal']
+    require(journal == report['process_journal'], 'PROCESS_JOURNAL_DIVERGENCE')
+    require(journal.get('schema') == 'process-journal-v2' and journal.get('complete') is True and
+            type(journal.get('sample_count')) is int and journal['sample_count'] > 0, 'PROCESS_JOURNAL_INCOMPLETE')
+    events = journal['events']
+    require(type(events) is list and len(events) <= 4096 and journal['sha256'] == digest(events), 'PROCESS_JOURNAL_DIGEST')
+    previous = None
+    expected = []
+    by_pid = {}
+    for row in report['runtime_processes']:
+        key = transition_key(row)
+        prior = by_pid.get(row['pid'])
+        if prior is not None and transition_key(prior) == key:
+            continue
+        if prior is not None:
+            expected.append((digest(prior), digest(row), row['pid'], row['boot_id'], row['observed_monotonic_ns']))
+        by_pid[row['pid']] = row
+    actual = []
+    for index, event in enumerate(events, 1):
+        require(type(event.get('sequence')) is int and event['sequence'] == index and
+                event['previous_sha256'] == (digest(previous) if previous else '0' * 64), 'PROCESS_EVENT_CHAIN')
+        require(event['kind'] == 'OBSERVED_STATE_CHANGE', 'PROCESS_TRANSITION_UNRESOLVED')
+        actual.append(tuple(event[name] for name in ('before_sha256', 'after_sha256', 'pid', 'boot_id', 'observed_monotonic_ns')))
+        previous = event
+    require(actual == expected, 'PROCESS_TRANSITION_MISSING_OR_FOREIGN')
 
 
 def transition_key(entry):
@@ -83,6 +194,7 @@ def validate(report, launcher_argv, controller_argv, service):
     rows = report['runtime_processes']
     require(rows == observation['runtime_processes'], 'PROCESS_OBSERVATION_DIVERGENCE')
     require(rows and len(rows) <= 4096, 'PROCESS_OBSERVATION_BOUND')
+    validate_journal(report)
     require(type(observation.get('expected_executable')) is dict, 'PROCESS_EXECUTABLE_REFERENCE_UNKNOWN')
     expected = observation['expected_executable']
     require(set(expected) == {'device', 'inode', 'size', 'sha256'} and
@@ -130,6 +242,7 @@ def validate(report, launcher_argv, controller_argv, service):
             if not row['fork_no_exec']:
                 post.setdefault(transition_key(row), row)
         require(len(post) <= 1 and not (post and history[-1]['fork_no_exec']), 'PROCESS_MULTIPLE_EXECUTIONS')
+        require(post, 'PROCESS_PREEXEC_FUTURE_UNKNOWN')
         executed.extend(post.values())
     parents = [row for row in executed if row['argv'] == launcher_argv]
     children = [row for row in executed if row['argv'] == controller_argv]

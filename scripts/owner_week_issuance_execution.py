@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -91,30 +92,17 @@ def unit_snapshot(attempt=0):
 
 
 def process_sample():
-    result = []
     interpreter = '/opt/apps/family_connect/friends-access/venv/bin/python'
     allowed = [[interpreter, '-I', issuance.LAUNCHER, '--runtime', runtime.native.RUNTIME,
                 '--config', runtime.native.BASE + '/controller-fleet.json'],
                [interpreter, '-E', '-s', '-B', runtime.native.RUNTIME + '/runtime_controller.py',
                 '--config', runtime.native.BASE + '/controller-fleet.json', '--mode', 'scheduled']]
     boot_id = boot()
-    for directory in Path('/proc').iterdir():
-        if not directory.name.isdigit():
-            continue
-        try:
-            argv = [part.decode() for part in (directory / 'cmdline').read_bytes().split(b'\0') if part]
-            if issuance.LAUNCHER not in argv and runtime.native.RUNTIME + '/runtime_controller.py' not in argv:
-                continue
-        except (FileNotFoundError, ProcessLookupError):
-            continue
-        sandbox.require(argv in allowed, 'ISSUANCE_UNEXPECTED_PROCESS_COMMAND')
-        try:
-            entry = process_evidence.read_process(directory, allowed, boot_id)
-            sandbox.require(entry is not None, 'ISSUANCE_PROCESS_CHANGED_DURING_READ')
-            result.append(entry)
-        except (FileNotFoundError, ProcessLookupError) as error:
-            raise RuntimeError('ISSUANCE_MATCHED_PROCESS_DISAPPEARED') from error
-    sandbox.require(boot() == boot_id, 'ISSUANCE_PROCESS_BOOT_CHANGED')
+    result = process_evidence.sample(Path('/proc').iterdir(), allowed, boot_id)
+    if boot() != boot_id:
+        result['events'].append(dict(kind='BOOT_CHANGED', outcome='UNKNOWN', boot_id=boot_id,
+                                    observed_monotonic_ns=time.monotonic_ns()))
+        result['fatal'] = True
     return result
 
 
@@ -142,15 +130,17 @@ def monitor(operation):
     worker = threading.Thread(target=timer_worker)
     deadline = time.monotonic() + LIMIT
     processes = {}
+    events = []
+    process_samples = 0
     try:
         worker.start()
         sandbox.save(TEST / 'issuance-monitor.ready.json', dict(identity=identity, initial=initial))
         while not (TEST / 'issuance-monitor.stop.json').exists():
             sandbox.require(not failures and time.monotonic() < deadline, 'ISSUANCE_MONITOR_GAP_OR_TIMEOUT:' + str(failures))
-            for entry in process_sample():
-                key = process_evidence.transition_key(entry)
-                processes.setdefault(key, entry)
-                sandbox.require(len(processes) <= 4096, 'ISSUANCE_PROCESS_OBSERVATION_BOUND')
+            batch = process_sample()
+            process_evidence.retain_batch(processes, events, batch)
+            process_samples += 1
+            sandbox.require(not batch.get('fatal', False), 'ISSUANCE_PROCESS_FATAL_OBSERVER_FAILURE')
             transaction = runtime.ROOT / 'coordinator/transaction.json'
             if transaction.exists():
                 value = issuance.read(transaction)
@@ -178,6 +168,8 @@ def monitor(operation):
         if worker.is_alive():
             result.update(status='UNKNOWN', failure='ISSUANCE_MONITOR_WORKER_NOT_EXITED')
         result['runtime_processes'] = list(processes.values())
+        result['process_journal'] = dict(schema='process-journal-v2', events=events,
+            sha256=process_evidence.digest(events), sample_count=process_samples, complete=result['status'] == 'PASS')
         sandbox.save(TEST / 'issuance-monitor.result.json', result)
 
 
@@ -237,9 +229,9 @@ def finish_observation():
             time.sleep(.025)
         else:
             raise ValueError('ISSUANCE_OBSERVER_NOT_EXITED')
-    released = references.release()
-    return dict(route=route, timer=dict(timer, references=ready['references'], release=released,
-                observer_exited=released['exited']), ready=ready)
+    held = references.request()
+    return dict(route=route, timer=dict(timer, references=ready['references'], held=held,
+                held_monotonic_ns=time.monotonic_ns(), monitors_exited=True), ready=ready)
 
 
 def journal_records():
@@ -335,6 +327,7 @@ def guest_action(action, request):
             TEST.glob('issuance-*.json') if path.stat().st_size < 200000})
     sandbox.require(role == 'RU', 'ISSUANCE_RU_ONLY')
     if action == 'issuance-cleanup-stop':
+        references.request()
         once('cleanup-stop', dict(operation=spec['operation']))
         before = time.monotonic_ns()
         command = ['systemctl', 'stop', RENEWAL.replace('.service', '.timer'), DIRECTORY.replace('.service', '.timer')]
@@ -352,6 +345,21 @@ def guest_action(action, request):
         return start_observation()
     if action == 'issuance-observe-stop':
         return finish_observation()
+    if action == 'issuance-references-release':
+        sandbox.require(type(request.get('journal_sha256')) is str and re.fullmatch('[a-f0-9]{64}',
+            request['journal_sha256']), 'ISSUANCE_RELEASE_JOURNAL_BINDING')
+        once('references-release', dict(operation=spec['operation']))
+        sandbox.require((TEST / 'issuance-cleanup-stop.intent.json').exists(), 'ISSUANCE_RELEASE_BEFORE_STOP')
+        before = time.monotonic_ns()
+        held = references.request()
+        states = unit_snapshot()
+        sandbox.require(set(states['units']) == set(UNITS) and all(value['ActiveState'] == 'inactive' and
+            (name.endswith('.timer') or value['MainPID'] == '0') for name, value in states['units'].items()),
+            'ISSUANCE_RELEASE_WITH_ACTIVE_UNITS')
+        released = references.release()
+        return dict(operation=spec['operation'], boot_id=boot(), before_monotonic_ns=before,
+                    monotonic_ns=time.monotonic_ns(), states=states, held=held, release=released,
+                    journal_sha256=request['journal_sha256'])
     if action == 'issuance-status':
         observation_health()
         return unit_snapshot()

@@ -1,5 +1,22 @@
 # Текущее состояние / Current state
 
+13December — **PROCESS-OBSERVER-R2: implemented subset SOURCE/OFFLINE PASS; task PARTIAL; STOP.**
+dad9/028476b2 baseline A–E reproduced, including the real original monitor losing a successfully
+read parent on its first fork→exec/exit race. Structured sampling now retains stable rows before/after
+a race, records bounded UNKNOWN transitions and continues timer/transaction collection. PRE→POST→PRE
+is retained rather than globally deduplicated. Independent validation checks both journal copies,
+event chain/digest and derived state changes; inherited PF_FORKNOEXEC alone never proves future no-exec.
+References remain held through substantive validation, timer stop, final four-unit/journal readback;
+separate bound release/exit evidence is required before flush/final acceptance. No historical verdict changed.
+589 profile tests PASS/0 FAIL/0 SKIP. Real stress:24 processes,12 ambiguous transitions,6 observed helper
+post-exec states,24 retained batch rows;0 lost rows/false accepts/premature monitor exits/FD or child leaks.
+**First blocker:** no qualified loss-detecting guest fork/exec/exit lifecycle source and approved helper
+execution binding. Procfs/pidfd cannot resolve exec+exit between samples; these cases stay UNKNOWN.
+Pinned6.1.0-53 config supports PROC_EVENTS/CONNECTOR/tracepoints/BPF, but runtime access, loss detection
+and exact exec attribution are NOT_RUN. No speculative privilege or dependency was introduced.
+PHYSICAL_READINESS NOT_READY; no fresh physical operation consumed. Production connections/mutations0/0.
+R1.1/c18bf7c9, runtime14/accepted17, serializer, retained authority/images and other products untouched.
+
 13December — **PRODUCTION-RENEWAL-CHECK + FINAL-ACCEPTANCE-R1: source/offline; no physical attempt.**
 Read-only production20:24–20:25UTC confirms new scheduled-1797192138-f531558fa8430d60,
 COMMITTED/CLEANED3/3, no owners/first_cause, unchanged pinned strict verifier PASS in its natural

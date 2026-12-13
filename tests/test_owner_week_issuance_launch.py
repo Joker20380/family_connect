@@ -84,8 +84,11 @@ def composition(monkeypatch):
     for process in (parent, child):
         process.update(observation_start_ns=process['observed_monotonic_ns'] - 1000, executable=image,
             fork_no_exec=False, exec_evidence='LINUX_PROC_STABLE_V1', memory_sha256='a' * 64)
-    identity = dict(boot=boots['RU'], operation=sandbox_operation, pid=99, starttime='100')
+    identity = dict(boot=boots['RU'], operation=sandbox_operation, pid=99, starttime='100',
+                    units=list(execution.UNITS), connection=':1.55')
     timer = dict(status='PASS', identity=identity, samples=samples, runtime_processes=[parent, child], expected_executable=image,
+        process_journal=dict(schema='process-journal-v2', events=[], complete=True, sample_count=2,
+            sha256=execution.process_evidence.digest([])),
         transactions=[dict(operation_id=operation, state='COMMITTED', commit_decided=True,
                            monotonic_ns=10500000000, boot_id=boots['RU'])],
         references=dict(identity=identity, referenced=list(execution.UNITS)),

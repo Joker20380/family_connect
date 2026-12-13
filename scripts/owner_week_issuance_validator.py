@@ -213,10 +213,15 @@ def validate_substantive(report):
         sample['units'][directory_timer]['ActiveState'] == 'inactive' and
         sample['units'][directory]['MainPID'] == '0' for sample in samples), 'ISSUANCE_SERIALIZER_DRAIN_NOT_OBSERVED')
     observation = report['timer_observation']
-    require(observation['references']['identity'] == observation['release']['identity'] and
-        set(observation['references']['referenced']) == units and set(observation['release']['released']) == units and
-        observation['release']['referenced'] == [] and observation['observer_exited'] is True,
-        'ISSUANCE_OBSERVER_NOT_CONTINUOUS_OR_RELEASED')
+    reference_identity = observation['references']['identity']
+    require(reference_identity['operation'] == report['sandbox_operation'] and reference_identity['boot'] == ru_boot and
+        sorted(reference_identity['units']) == sorted(units) and type(reference_identity['connection']) is str and
+        re.fullmatch(r':[0-9]+\.[0-9]+', reference_identity['connection']), 'ISSUANCE_REFERENCE_IDENTITY')
+    require(observation['references']['identity'] == observation['held']['identity'] and
+        sorted(observation['references']['referenced']) == sorted(units) and
+        sorted(observation['held']['referenced']) == sorted(units) and observation['held']['status'] == 'PASS' and
+        observation['monitors_exited'] is True and type(observation['held_monotonic_ns']) is int and
+        observation['held_monotonic_ns'] >= samples[-1]['monotonic_ns'], 'ISSUANCE_OBSERVER_NOT_CONTINUOUS_OR_HELD')
     require(report['activation_commands'] == [['systemctl', 'start', directory_timer], ['systemctl', 'start', renewal_timer]],
         'ISSUANCE_MANUAL_SERVICE_OR_TIMER_INTERVENTION')
     require([value['command'] for value in activations] == report['activation_commands'], 'ISSUANCE_ACTIVATION_RECEIPTS')
@@ -273,6 +278,22 @@ def validate_final_window(report):
             value['observed_monotonic_ns'] >= window['stopped_monotonic_ns'] > 0, 'ISSUANCE_FINAL_JOURNAL_ORDER')
     require(flush_confirmed(report), 'ISSUANCE_FLUSH_UNCONFIRMED')
     require(report['process_cleanup'] is True, 'ISSUANCE_PROCESSES_NOT_STOPPED')
+    final = report['reference_release']
+    observation = report['timer_observation']
+    identity = observation['references']['identity']
+    require(final['operation'] == report['sandbox_operation'] and final['boot_id'] == stopped['boot_id'] and
+        final['held']['identity'] == final['release']['identity'] == identity and
+        final['held']['status'] == final['release']['status'] == 'PASS' and
+        sorted(final['held']['referenced']) == sorted(execution.UNITS) and
+        sorted(final['release']['released']) == sorted(execution.UNITS) and
+        final['release']['referenced'] == [] and final['release']['exited'] is True,
+        'ISSUANCE_FINAL_REFERENCE_RELEASE')
+    require(all(type(final[name]) is int for name in ('before_monotonic_ns', 'monotonic_ns')) and
+        observation['held_monotonic_ns'] <= stopped['before_monotonic_ns'] <= stopped['monotonic_ns'] <=
+        final['before_monotonic_ns'] <= final['states']['monotonic_ns'] <= final['monotonic_ns'] and
+        final['states']['boot_id'] == stopped['boot_id'] and final['states']['units'] == stopped['states'] and
+        final['journal_sha256'] == issuance.core.digest(issuance.core.canonical(confirmations)),
+        'ISSUANCE_FINAL_REFERENCE_ORDER_OR_BINDING')
 
 
 def validate_physical(report):

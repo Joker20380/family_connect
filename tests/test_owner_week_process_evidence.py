@@ -49,13 +49,14 @@ def enriched(monkeypatch):
     return report
 
 
-def test_three_inherited_children_are_not_launcher_executions(monkeypatch):
+def test_three_inherited_children_have_unknown_future(monkeypatch):
     report = enriched(monkeypatch)
     parent = report['runtime_processes'][0]
     for pid in (102, 103, 104):
         report['runtime_processes'].append(dict(parent, pid=pid, ppid=100, starttime='930', fork_no_exec=True,
             observation_start_ns=9400000000, observed_monotonic_ns=9400001000))
-    assert validator.validate_substantive(report)
+    with pytest.raises(ValueError, match='PROCESS_PREEXEC_FUTURE_UNKNOWN'):
+        validator.validate_substantive(report)
 
 
 def test_missing_exec_evidence_is_not_acceptance(monkeypatch):
@@ -102,6 +103,10 @@ def test_preexec_then_controller_exec_is_one_execution(monkeypatch):
     before = dict(child, argv=parent['argv'], fork_no_exec=True,
                   observation_start_ns=9200000000, observed_monotonic_ns=9200001000)
     report['runtime_processes'].insert(1, before)
+    events = []
+    execution.process_evidence.retain_batch({}, events, dict(schema='process-batch-v2',
+        observations=report['runtime_processes'], events=[]))
+    report['process_journal'].update(events=events, sha256=execution.process_evidence.digest(events))
     assert validator.validate_substantive(report)
 
 
@@ -118,7 +123,7 @@ def test_actual_monitor_keeps_exec_state_transition(tmp_path, monkeypatch):
     after = report['runtime_processes'][0]
     before = dict(after, fork_no_exec=True)
     samples = iter([[before], [after]])
-    monkeypatch.setattr(execution, 'process_sample', lambda: next(samples, []))
+    monkeypatch.setattr(execution, 'process_sample', lambda: dict(schema='process-batch-v2', observations=next(samples, []), events=[]))
     failures = []
     def run():
         try:

@@ -1,5 +1,61 @@
 # OWNER week-to-week preparation v1
 
+## PROCESS-OBSERVER-R2 — continuity without inventing exec history
+
+`process_sample()` now returns `process-batch-v2`: stable observations, bounded events and fatal flag.
+`read_process()` captures identity/PF before cmdline and repeats identity/exec-state/executable/cgroup/
+invocation/argv checks. Only approved argv is retained; partial state stores an allowlist index or
+UNAPPROVED/UNOBSERVED, never arbitrary arguments or environment. Local races produce UNKNOWN events,
+not a discarded batch. Disappearance before first identity produces DISCOVERY_GAP, not a silent skip;
+its relevance cannot be established from the vanished process. Collection PASS means the collector
+completed, **not process acceptance**.
+`retain_batch()` preserves non-consecutive state returns; `validate_journal()` independently derives
+state-change records and verifies both copies, chain, count/digest and completeness.4096 caps and300s
+monitor/reference deadlines are unchanged. No timestamp extension, replay or retry-until-convenient.
+
+For accepted stable rows boot/PID/PPID/starttime, PF, invocation, cgroup, executable identity, exact
+allowlisted argv, memory-state digest and same-boot observation interval are required, not optional.
+Partial events may lack executable/invocation/cgroup if the process disappeared before those reads;
+they remain UNKNOWN. Safe reason categories and allowlist indices are diagnostic only. Hash chaining
+detects inconsistent retained documents; it is not an independent kernel execution authority.
+
+An inherited PF_FORKNOEXEC observation proves only that instant. A later vanished process, pidfd exit,
+successful transaction or PPID does not prove what it subsequently executed. Pre-exec-only history,
+unclassified helper execution, inconsistent read, overflow or lost observation remains NOT_ACCEPTED.
+Stable pre/post helper observations are useful diagnostics, not a complete fork/exec/exit history.
+Sampling cannot exclude exec+exit or repeated identical exec between samples. First unresolved gate:
+qualify a loss-detecting passive guest lifecycle source and exact approved helper execution binding.
+Guest6.1.0-53 config supports connector/tracepoints, but permissions, loss handling and attribution
+are NOT_RUN; do not add privileged instrumentation or assume proc connector proves argv identity.
+**PHYSICAL_READINESS NOT_READY.** No new physical attempt is authorized by source tests.
+
+Reference sequence is now RefUnit→observation→route/process monitor stop→held check→substantive
+validation→stop two timers→four-unit readback→both NL journal confirmations→RU final four-unit
+readback→UnrefUnit→reference observer exit→flush. `issuance-references-release` is create-only,
+requires prior stop intent, a journal digest and inactive four units. Final validator binds the
+exact same connection/operation/boot, four released references, exited=true and journal digest.
+Failure retains evidence/authority; runtime safety shutdown remains independent. D-Bus simulation
+is not physical qualification and historical GC is not asserted.
+
+Future qualification command shape, **not executed / not runnable until the blocker is closed and
+fresh images, seals, preservation/freshness admission and separate authorization exist**:
+
+```sh
+/mnt/data/family-connect-work/mesh-migration-20261210/test-venv/bin/python -B \
+  scripts/owner_week_issuance_launch.py \
+  --host "${FRESH_FINAL_IMAGES:?fresh unused operation required}" \
+  --package /mnt/data/family-connect-work/week-successor-2b1-native-20261212/prepared-reviewed \
+  --dependencies /mnt/data/family-connect-work/week-successor-2b1-native-root-20261212/dependencies \
+  --trust /mnt/data/family-connect-work/week-successor-dev-20261212/trust.private.json \
+  --tools /mnt/data/family-connect-work/fc-week-tools-20261207 \
+  --historical-list "${R2_WEEK_IMAGE_LIST:?verified preservation list required}" \
+  --historical-list "${R2_PHYSICAL_IMAGE_LIST:?verified preservation list required}" \
+  --retained-list "${R3_FAILURE_IMAGE_LIST:?verified preservation list required}"
+```
+
+Do not substitute any consumed operation. Additional retained generations/91 files/test authority
+still require their separate existing preservation receipts;19/3 counts alone do not prove them.
+
 ## FINAL-ACCEPTANCE-R1 — destructive cleanup boundary
 
 `validate_final_window()` requires a one-shot cleanup-stop receipt for exactly renewal/directory

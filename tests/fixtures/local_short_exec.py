@@ -12,5 +12,6 @@ if child == 0:
     while not (root / 'go').exists() and time.monotonic() < deadline:
         time.sleep(.002)
     os.execv('/bin/sleep', ['/bin/sleep', '0.2'])
-(root / 'child').write_text(str(child))
+(root / 'child.tmp').write_text(str(child))
+os.replace(root / 'child.tmp', root / 'child')
 os.waitpid(child, 0)

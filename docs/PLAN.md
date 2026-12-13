@@ -21,6 +21,16 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+13December — **Selected PROCESS-OBSERVER-R2 delivered as PARTIAL; STOP after source/offline checkpoint.**
+Closed: first-batch loss/monitor abort on local read races, silent global state deduplication,
+and the D-Bus unref-before-final-readback window.589 profile tests PASS, including original FINAL-R1 gates.
+Unresolved: qualify a passive, bounded, loss-detecting guest lifecycle source with exact helper exec
+attribution; procfs snapshots and pidfd alone cannot prove absence of intervening executions.
+Pinned guest config support is not runtime qualification. No privilege/guest-security change is authorized
+by this checkpoint. Until that separate source/offline gate is resolved, do NOT recommend a fresh VM.
+Keep UNKNOWN/no-replay and evidence/authority retention. No automatic next task, R1.1 integration,
+production backend, production readback, deployment or2B.2. R1.1 ledger backlog below remains unchanged.
+
 13December — **Selected PRODUCTION-RENEWAL-CHECK + FINAL-ACCEPTANCE-R1; STOP after source/offline delivery.**
 Production gate passed with real new scheduled operation/CRL27576, strict current materials and
 independent CLEANED3/3; read-only only, no further production access during source work.

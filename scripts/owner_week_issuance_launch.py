@@ -79,6 +79,7 @@ def assemble_observations(report, observed, closed):
     report['route_observation'] = observed['route']
     report['timer_observation'] = observed['timer']
     report['runtime_processes'] = observed['timer']['runtime_processes']
+    report['process_journal'] = observed['timer']['process_journal']
     report['route_observation']['receiver_windows'] = {role: value['window'] for role, value in closed.items()}
     report['receiver_records'] = {role: value['records'] for role, value in closed.items()}
     return report
@@ -169,6 +170,8 @@ def inside(root):
         report['process_evidence'] = 'PASS'
         report['cleanup_stop'] = controller.request('issuance-cleanup-stop')
         report['journal_final_confirmation'] = {role: guests[role].request('issuance-window-confirm', operation=report['operation']) for role in ('NL1', 'NL2')}
+        report['reference_release'] = controller.request('issuance-references-release',
+            journal_sha256=issuance.core.digest(issuance.core.canonical(report['journal_final_confirmation'])))
         report.update(status='SUBSTANTIVE_PASS', actual_scheduled_issuance='PASS', native_consumers=dict(renewal='PASS', directory='PASS'))
     except Exception as error:
         report['first_failure'] = dict(stage=stage, type=type(error).__name__, reason=str(error)[:4096],

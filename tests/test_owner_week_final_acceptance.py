@@ -40,6 +40,10 @@ def final_receipts(report):
         before_monotonic_ns=16000000000, monotonic_ns=17000000000,
         boot_id=report['initial_snapshots']['RU']['boot_id'], states=units)
     report['journal_final_confirmation'] = {}
+    observation = report['timer_observation']
+    identity = observation['references']['identity']
+    observation.update(held=dict(status='PASS', identity=identity, referenced=list(execution.UNITS)),
+                       held_monotonic_ns=15700000000, monitors_exited=True)
     for role in ('NL1', 'NL2'):
         window = report['route_observation']['receiver_windows'][role]
         window.update(operation=report['sandbox_operation'], stopped_monotonic_ns=16000000000,
@@ -50,6 +54,12 @@ def final_receipts(report):
             closed_window_sha256=launch.issuance.core.digest(launch.issuance.core.canonical(window)),
             records_sha256=launch.issuance.core.digest(launch.issuance.core.canonical(window['final_records'])),
             observed_monotonic_ns=18000000000)
+    report['reference_release'] = dict(operation=report['sandbox_operation'], boot_id=report['initial_snapshots']['RU']['boot_id'],
+        before_monotonic_ns=19000000000, monotonic_ns=20000000000,
+        states=dict(monotonic_ns=19500000000, boot_id=report['initial_snapshots']['RU']['boot_id'], units=copy.deepcopy(units)),
+        held=copy.deepcopy(observation['held']), release=dict(status='PASS', identity=identity,
+            released=list(execution.UNITS), referenced=[], exited=True),
+        journal_sha256=launch.issuance.core.digest(launch.issuance.core.canonical(report['journal_final_confirmation'])))
     return report
 
 
@@ -211,15 +221,16 @@ def test_real_short_helper_race_is_fail_closed(tmp_path, monkeypatch, phase):
     command = [interpreter, '-I', fixture, '--runtime', launch.runtime.native.RUNTIME,
                '--config', str(tmp_path / 'controller-fleet.json')]
     process = subprocess.Popen(command, executable=sys.executable, env={'PATH': '/usr/bin:/bin'})
-    original = execution.process_evidence.read_process
+    original = execution.process_evidence.executable
     try:
         deadline = time.monotonic() + 4
         while not (tmp_path / 'child').exists():
             assert time.monotonic() < deadline
             time.sleep(.005)
         child = int((tmp_path / 'child').read_text())
-        def transition(directory, *args, **kwargs):
-            if int(directory.name) == child:
+        def transition(path, *args, **kwargs):
+            directory = Path(path).parent
+            if directory.name == str(child) and not (tmp_path / 'go').exists():
                 assert execution.process_evidence.stat_identity((directory / 'stat').read_text())['fork_no_exec'] is True
                 (tmp_path / 'go').touch()
                 if phase == 'exit': process.wait(timeout=4)
@@ -227,10 +238,11 @@ def test_real_short_helper_race_is_fail_closed(tmp_path, monkeypatch, phase):
                     while (directory / 'cmdline').read_bytes().split(b'\0')[0] != b'/bin/sleep':
                         assert time.monotonic() < deadline
                         time.sleep(.001)
-            return original(directory, *args, **kwargs)
-        monkeypatch.setattr(execution.process_evidence, 'read_process', transition)
-        with pytest.raises((ValueError, RuntimeError), match='ISSUANCE_PROCESS_CHANGED_DURING_READ|ISSUANCE_MATCHED_PROCESS_DISAPPEARED|PROCESS_UNSTABLE_SNAPSHOT'):
-            execution.process_sample()
+            return original(path, *args, **kwargs)
+        monkeypatch.setattr(execution.process_evidence, 'executable', transition)
+        batch = execution.process_sample()
+        assert any(row['pid'] == process.pid for row in batch['observations'])
+        assert any(event['pid'] == child and event['outcome'] == 'UNKNOWN' for event in batch['events'])
     finally:
         (tmp_path / 'go').touch()
         process.wait(timeout=4)

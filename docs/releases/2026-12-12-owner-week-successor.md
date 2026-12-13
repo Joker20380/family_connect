@@ -1,5 +1,49 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## PROCESS-OBSERVER-R2 — 13 December, source/offline partial checkpoint
+
+Started21:09UTC at clean028476b2, same dad9 branch; no production connections/mutations, VM or renewal.
+Private evidence: `/mnt/data/family-connect-work/process-observer-r2-20261213T210906Z/`.
+Original real exec/exit counterexamples reproduce CHANGED_DURING_READ / MATCHED_PROCESS_DISAPPEARED;
+running the immutable original monitor with those real processes proves parent_read=true but rows=[]
+and UNKNOWN on its first batch. Retained pidfd/dirfd cannot recover either exited process's exec history.
+
+One identity-first reader replaces preliminary cmdline discovery. Structured batches retain coherent
+rows even when another read races or scan fails; safe partial before/after metadata is retained without
+foreign argv/environment. The bounded4096-event journal links sequence/digest and observed state changes.
+It is a collection-order journal, not a kernel event stream. No blind retry or positive resolution of
+ambiguous disappearance. Fatal/overflow remains fail-closed. Consecutive identical states deduplicate;
+return to a previously seen state is retained and independently rejected, not hidden by setdefault.
+
+The independent reader requires both journal copies, derives expected state changes from observations,
+rejects missing/duplicate/foreign/UNKNOWN events and pre-exec-only histories, and still requires exactly
+one observed launcher/controller with existing invocation/boot/parent/time/operation guards.
+COMMITTED transaction classification survives refusal. This does NOT prove absence of all unsampled exec.
+
+References now span monitor termination, independent substantive validation, timer stop and final
+four-unit/journal readback. Explicit release binds operation/boot/connection, exact four references,
+stopped-state equality, same-RU time, journal digest and exited=true. No cross-guest monotonic comparison.
+Substantive validation requires held references; final validation requires release, avoiding a cycle.
+Lost ACK, missing release, active writers or bad final evidence still retain images/authority.
+
+589 relevant tests PASS,0 FAIL,0 SKIP; original553 coverage plus36 R2 tests. Control24/identity3 lock pins
+match the existing environment. Real stress:12 parents+12 children;12 ambiguous transitions all UNKNOWN,
+6 coherent later /bin/sleep observations (not proof of complete history),24 retained batch observations,
+0 lost rows/false accepts/premature monitor exits/FD delta/child leaks. Actual monitor continues timer
+samples and synthetic COMMITTED observation; no real scheduled operation is dispatched. Previous
+real same-PID/starttime/argv exec tests and FINAL-R1 filesystem authority retention/deletion gates pass.
+
+Pinned guest image7110fc4a and retained kernel d66b8bc4 correspond to6.1.0-53. Its config2ba6db6c has
+CONNECTOR/PROC_EVENTS/TRACEPOINTS/FTRACE/BPF/PERF/AUDIT enabled. Inspected only as immutable files in a
+network-none read-only capability-free container, not a guest boot. Availability/permissions/event loss
+and exact helper attribution inside the guest remain NOT_RUN. A proc connector alone reports exec,
+not an approved argv/executable binding; do not treat it as a ready replacement.
+
+**Result: SOURCE/OFFLINE PASS for this subset; PROCESS_OBSERVER/AMBIGUITY_RESOLUTION/PHYSICAL_READINESS
+PARTIAL/UNKNOWN/NOT_READY.** First remaining blocker is qualified loss-detecting lifecycle evidence
+and helper attribution. No READY_FOR_ONE_FRESH_PHYSICAL_ATTEMPT claim; historical b50d3fb4 stays consumed
+and NOT_ACCEPTED. No changes to preserved images/authority, R1.1, runtime14/accepted17 or serializer.
+
 ## FINAL-ACCEPTANCE-R1 + production read-only — 13 December
 
 Started dad9/c077b1f1 clean; separate production contract c18bf7c9 unchanged/unmerged.

@@ -23,7 +23,7 @@ def monitor_boundaries(tmp_path, monkeypatch):
     monkeypatch.setattr(execution.sandbox, 'guest_boundary', lambda: 'RU')
     monkeypatch.setattr(execution, 'marker', lambda: dict(operation='preview-sandbox-test'))
     monkeypatch.setattr(execution.references, 'request', lambda: {})
-    monkeypatch.setattr(execution, 'process_sample', lambda: [])
+    monkeypatch.setattr(execution, 'process_sample', lambda: dict(schema='process-batch-v2', observations=[], events=[]))
     monkeypatch.setattr(execution.process_evidence, 'executable',
                         lambda path: dict(device=1, inode=2, size=3, sha256='e' * 64))
     samples = []
