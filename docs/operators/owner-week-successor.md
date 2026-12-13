@@ -1,5 +1,32 @@
 # OWNER week-to-week preparation v1
 
+## Login recovery sandbox (13 December)
+
+`owner_week_service_sandbox.py --consumer login-recovery` is a separate sandbox-only path, not a
+production installer. It uses a dedicated UID993 user, an owned agent, real PAM SSH login on guest
+loopback2222 and persistent `systemd --user` default.target autostart. No manual OWNER start or restart
+is used. Existing loaded/inactive/failed units are preserved. An unresolved intent from ANY launcher
+invocation blocks a later start; read-only reconciliation cannot promote UNKNOWN into PASS.
+Logind UserStopDelaySec=0 is configured in the disposable guest image, not on the host. No linger or
+real timer changes. Original expiry/authority are immutable. R2's single-session route_chain is unchanged;
+this path separately retains/rechecks fresh session records and correlates causal receiver readbacks.
+
+Only under a fresh explicit authorization, with an absent output directory and >12GiB free:
+
+```sh
+python3 -B scripts/owner_week_service_sandbox.py \
+  --run /mnt/data/family-connect-work/week-successor-2b1-login-recovery-20261213/rehearsal \
+  --consumer login-recovery \
+  --trust /mnt/data/family-connect-work/week-successor-dev-20261212/trust.private.json \
+  --tools /mnt/data/family-connect-work/fc-week-tools-20261207 \
+  --inventory /mnt/data/family-connect-work/week-successor-2a-20261212/final-live/inventory.private.json
+```
+
+Pinned base/runner remain `7110fc4a…` / `eedc1779…`; no new packages or timeout/resource relaxation.
+The networkless `tests/fixtures/owner_week_sandbox/login_offline.py` verifies prepared files and a real
+agent signature but explicitly substitutes systemctl and is NOT physical login acceptance. A failed
+physical run consumes its authorization; preserve images/UNKNOWN and never repeat its mutations.
+
 ## Combined runtime R1 (sandbox only)
 
 R2 publication correction: ready/permit/result files become visible only after complete JSON, final

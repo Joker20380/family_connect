@@ -1,5 +1,20 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY — implementation checkpoint, 13 December
+
+Base ded97ec7; new sandbox-only `--consumer login-recovery` reuses the accepted three-guest transport,
+image/resource gates, renderer, grants and flush/cleanup. It installs a dedicated UID993 user launcher
+wanted by default.target. Localhost-only port2222 SSH with real PAM creates/ends user sessions; a test
+user agent owns its socket and key. No host user manager/agent or production connection is used.
+The original pinned launcher permits a second dispatch under a new InvocationID after an unresolved
+first attempt; the regression reproduces this without external effects. The sandbox implementation
+reserves intent/dispatch before systemd-run and refuses prior UNKNOWN across sessions. Loaded/inactive/
+failed OWNER is never restarted. Session proofs preserve old receipts and independently bind live
+listener/watchdog/SSH child/user OWNER; original R2 route_chain remains unchanged.
+Offline prepared tree and real UID993 ssh-add signature PASS; systemctl deliberately NOT_RUN in that
+container check, never counted as login acceptance. Physical result pending; overall2B.1 NOT_ACCEPTED.
+Evidence: `/mnt/data/family-connect-work/week-successor-2b1-login-recovery-20261213/`.
+
 ## OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS-R2 — physical16/16 PASS, 13 December
 
 Base7fc56760, executable668fd05f. Controlled tests reproduce premature ready/permit/result visibility,

@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+13December — **OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY: implementation checkpoint; physical pending.**
+Sandbox-only user993, PAM SSH session entry, persistent systemd user default.target launcher and an
+owned test agent are implemented. The accepted launcher/agent contract is pinned; no real user service
+or agent is touched. New-session intents refuse unresolved prior attempts, including lost ACK; original
+launcher cross-invocation replay reproduced offline. Separate fresh-session route proofs retain historical
+receipts without weakening R2. Scoped tests and pinned networkless prepared-tree/signature checks pass.
+Production0/0;42 pins/TTL/gates and historical UNKNOWN unchanged. Overall2B.1 NOT_ACCEPTED.
+At most one physical rehearsal remains authorized in this task, contingent on final preflight; no next stage.
+
 13December — **OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS-R2: physical combined16/16 PASS; STOP.**
 Atomic immutable JSON publication now prepares a same-directory exclusive temporary, sets final mode,
 fsyncs, links without replacement, removes its temporary and fsyncs the parent. LOAD permits publish0644

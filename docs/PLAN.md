@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+13December — **OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY selected, bounded25-minute iteration.**
+Persistent user launcher, owned agent and actual PAM SSH session driver implemented in a sandbox-only
+path. Unfinished/UNKNOWN intents block subsequent invocation dispatch; loaded/inactive/failed OWNER
+is preserved, never restarted. Prepared-tree/signature checks use real pinned inputs in networkless Docker.
+One3KVM rehearsal only after scoped gates; preserve diagnostics/authority on ambiguity, then STOP.
+Login physical acceptance pending; overall2B.1 NOT_ACCEPTED. No real timer/issuance/2B.2/Android/Even work.
+
 13December — **OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS-R2 completed; STOP.**
 Two execution-path defects fixed and673 scoped tests PASS: atomic no-replace publications/final LOAD
 permissions and shared GuestRefusal identity. Current production strict retry PASS after writer exit.

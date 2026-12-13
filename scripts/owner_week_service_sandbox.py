@@ -37,6 +37,7 @@ MIN_DISK_BYTES = 12 * 1024**3
 ROLES = ('RU', 'NL1', 'NL2')
 FILES = ('scripts/owner_week_service_sandbox.py', 'scripts/owner_week_successor.py',
          'scripts/owner_week_sandbox_errors.py',
+         'scripts/owner_week_login_sandbox.py',
          'scripts/owner_week_load_sandbox.py',
          'scripts/owner_week_root_sandbox.py',
          'scripts/owner_week_http_sandbox.py',
@@ -387,7 +388,10 @@ def forced():
     require(arguments[:8] == expected and len(arguments) == 11 and arguments[9] == '--token', 'FORCED_COMMAND')
     watchdog = Path(expected[6])
     require(arguments[8] == core.digest(watchdog.read_bytes()), 'WATCHDOG_BINDING')
-    save('/opt/fc-test/' + generation + '.forward-session.json', dict(
+    session_path = '/opt/fc-test/' + generation + '.forward-session.json'
+    if generation == 'new' and Path('/opt/fc-test/login-recovery.json').exists():
+        session_path = '/opt/fc-test/login-forward-' + str(os.getpid()) + '-' + str(process_start(os.getpid())) + '.json'
+    save(session_path, dict(
         generation=generation, operation=spec['operation'], pid=os.getpid(), parent=os.getppid(),
         ancestors=ancestors(os.getppid()),
         connection=os.environ['SSH_CONNECTION'], watchdog_sha256=arguments[8], at=time.time()))
@@ -423,6 +427,11 @@ def guest_stage(generation):
         interpreter='/usr/bin/python3.14')
     config_path = '/opt/fc-test/' + generation + '-owner.json'
     put(config_path, core.canonical(config))
+    if generation == 'new' and Path('/opt/fc-test/login-source.py').exists():
+        from scripts import owner_week_login_sandbox as login
+        run(['systemctl', 'daemon-reload'])
+        run(['systemctl', 'start', *spec['paths']['socket_units'].values()])
+        return login.install(spec, config, Path('/opt/fc-test/login-source.py').read_bytes())
     put('/run/systemd/system/' + spec['paths']['owner_unit'], '[Service]\nEnvironment=SSH_AUTH_SOCK=/run/fc-test-agent.sock\n'
         'ExecStart=/usr/bin/python3.14 -I -S ' + config['guard'] + ' --config ' + config_path +
         ' --sha256 ' + core.digest(core.canonical(config)) + '\nRestart=no\n', 0o644)
@@ -766,6 +775,9 @@ def guest_agent():
                     result = guest_verify(request['generation'], wrong_key=request.get('wrong_key', False))
                 elif action == 'negative-routes':
                     result = negative_routes()
+                elif action.startswith('login-'):
+                    from scripts import owner_week_login_sandbox as login
+                    result = login.guest_action(action, request)
                 elif action.startswith('combined-'):
                     from scripts import owner_week_combined_runtime as combined_runtime
                     result = combined_runtime.guest_action(action, request)
@@ -856,6 +868,11 @@ def prepare_images(root, *, build_disks=True):
     for name in ('host-RU', 'host-NL1', 'host-NL2', 'old', 'new', 'wrong'):
         run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-C', 'sandbox-only', '-f', str(test / name)])
         (test / (name + '.pub')).chmod(0o600)
+    if (root / 'login-source.py').exists():
+        put(test / 'login-source.py', (root / 'login-source.py').read_bytes())
+        put(tree / 'etc/systemd/logind.conf.d/fc-login-test.conf', '[Login]\nUserStopDelaySec=0\n', 0o644)
+        for directory in (tree / 'opt', tree / 'opt/fc-source', tree / 'opt/fc-source/scripts'):
+            directory.chmod(0o755)
     put(test / 'known_hosts', '\n'.join(address + ' ' + ' '.join(
         (test / ('host-' + role + '.pub')).read_text().split()[:2]) for role, address in
         (('RU', '127.0.0.1'), ('NL1', GATEWAYS['nl1']), ('NL2', GATEWAYS['nl2']))) + '\n')
@@ -1130,6 +1147,10 @@ def inside(root):
         result['packet_qualification'] = capture_observation(
             capture_evidence, root, result['ethernet'], 'ethernet-packet-summary.json')
         controller = guests['RU']
+        if (root / 'login-source.py').exists():
+            from scripts import owner_week_login_sandbox as login
+            login.rehearse(controller, guests, root, result)
+            return 0
         for generation in ('old', 'new'):
             result['active_stage'] = 'STAGE_' + generation.upper()
             result['stages'][generation] = controller.request('stage', generation=generation)
@@ -1293,6 +1314,9 @@ def acceptance(result):
 def native_acceptance(result):
     selected = set(result.get('selected_native_consumers', []))
     single = result.get('selected_native_consumer')
+    if single == 'login-recovery':
+        from scripts.owner_week_login_sandbox import functional_acceptance
+        return functional_acceptance(result)
     if single == 'combined':
         from scripts.owner_week_combined_runtime import functional_acceptance
         return functional_acceptance(result)
@@ -1308,6 +1332,8 @@ def native_acceptance(result):
 
 
 def preserve_unknown_images(result):
+    if result and result.get('selected_native_consumer') == 'login-recovery':
+        return native_acceptance(result) != 'PASS' or acceptance(result)['transport_run_acceptance'] != 'PASS'
     if result and result.get('selected_native_consumer') == 'combined':
         return native_acceptance(result) != 'PASS' or acceptance(result)['transport_run_acceptance'] != 'PASS'
     return bool(result and result.get('selected_native_consumer') == 'http-lifecycle') or result is None or bool(result.get('potential_guest_effects') and
@@ -1378,6 +1404,10 @@ def launch(root, trust_path, tools, inventory_path, consumer=None, native_inputs
     trust = json.loads(Path(trust_path).read_bytes())
     now = int(time.time())
     previous = core.load_predecessor(trust['root'], tools, trust, now)
+    if consumer == 'login-recovery':
+        raw = core.read_bound(trust['login_source']['path'], trust['login_source']['binding'])
+        require(core.digest(raw) == core.LOGIN_SOURCE_SHA256, 'ACCEPTED_LOGIN_SOURCE')
+        put(root / 'login-source.py', raw)
     before = core.digest(core.canonical(previous))
     inventory = json.loads(Path(inventory_path).read_bytes())
     old = core.prepare_generation(previous, now, operation + '-old', dict(nl1=51212, nl2=51196))
@@ -1466,7 +1496,7 @@ def execute_launch(root, trust, tools, now, before, image, runner):
                      '/bin/rm', '-rf', '/work/' + path.name], timeout=30)
             else:
                 path.unlink(missing_ok=True)
-        for suffix in ('*.sock',) if preserve_images or (root / 'combined.json').exists() else ('*.sock', '*.pcap'):
+        for suffix in ('*.sock',) if preserve_images or (root / 'combined.json').exists() or (root / 'login-source.py').exists() else ('*.sock', '*.pcap'):
             for path in root.glob(suffix):
                 path.unlink(missing_ok=True)
         command(['docker', 'run', '--rm', '--network', 'none', '-v', str(root) + ':/work',
@@ -1491,7 +1521,7 @@ def main():
     parser.add_argument('--trust')
     parser.add_argument('--tools')
     parser.add_argument('--inventory')
-    parser.add_argument('--consumer', choices=('load', 'root', 'http', 'http-lifecycle'))
+    parser.add_argument('--consumer', choices=('load', 'root', 'http', 'http-lifecycle', 'login-recovery'))
     parser.add_argument('--native-inputs')
     parser.add_argument('--load-identity')
     parser.add_argument('--root-dependencies')
