@@ -1,5 +1,58 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## SERIALIZED-PROCESS-EVIDENCE-R1 — 13 December, source/offline only
+
+Continued clean dad9 from2f68f85c; R1.1/c18bf7c9 remains untouched/unmerged. No installed version,
+production OWNER, runtime14/accepted17, serializer9a0df90f, authority or security/deadline change.
+Historical sourceee452afd/capsule25/f66e13ca, substantive seal and original verdict are unchanged.
+
+**Forensics:** original matching launcher rows were1434/PPID1/start3887/observed38929036200ns,
+1458/1434/3909/39098157396ns,1462/1434/3911/39117121978ns and6264/1434/9161/91614625964ns.
+All share the recorded RU boot, systemd invocation and renewal cgroup; full identifiers are in the
+private report. PID1434 matches MainPID/ExecMainPID; controller1467/1434/start3915 is present.
+None carries PF_FORKNOEXEC, executable identity, an exec event or a stable read interval. Therefore
+pre-exec is a reproduced possible mechanism, not a proven historical cause.57 total process rows
+include53 controller-argv rows; their inherited/actual-exec state cannot be recovered retrospectively.
+
+Recorded monotonic sequence: initial directory30.055864→34.822896s; renewal service38.877002s;
+launcher observation38.929036200s; controller39.162506776s; transaction ACQUIRING53.614023115s,
+COMMITTED91.503507177s; service exit91.696402s; final automatic directory126.058256→130.390114s.
+The first restored directory began91.671391s before serializer exit; a later natural timer cycle
+provides the final post-exit directory evidence. No wall-clock/monotonic domains were mixed.
+Diagnostic-only execution of the original substantive function evaluated39 predicates: cardinality
+false and the other38 true, including later predicates. Helpers retained real pinned material/crypto
+and route validation. This is not a replacement verdict. Physical final cleanup would also refuse:
+runtime/authority/disks intentionally retained, although flush3/3 and process/socket cleanup passed.
+
+**Original FAIL → fixed PASS:** confirmed pre-exec children falsely counted as launcher executions;
+missing exec proof incorrectly accepted; COMMITTED hidden by later failure. Three regression assertions
+failed on original source. Real local parent+three fork-child observations have four identical argv;
+one child then execs the same argv with identical PID/PPID/starttime, but PF_FORKNOEXEC clears.
+Old setdefault key retains only pre-exec; the new transition key and actual monitor retain both.
+New reader rejects additional execs/controllers, foreign identities, PID reuse, unstable snapshots,
+missing proof, transaction/time substitutions, divergent copies, unknown/repeated effects and missing
+cleanup. The expanded result classification remains exact and fail-closed in the host consumer.
+
+Locked environment24 control pins +3 identity pins match. Final selected profile:506 PASS/0 FAIL/0 SKIP,
+including the real monitor transition and missing-producer UNKNOWN regression; physical NOT_RUN.
+An intermediate run exposed test-fixture executable references, the exact expanded classification
+consumer, and AF_UNIX temporary-path length; these were corrected without weakening production gates.
+No dependency install, large image copy, live SSH/agent/systemctl effect, production connection or
+mutation. Existing network-none entrypoint import tests are not VM/renewal rehearsals.
+
+Private evidence: `/mnt/data/family-connect-work/serialized-process-evidence-20261213T193340Z/`.
+Source capsule26 manifest digest:200754726c81b3165106d6c35182231f2526cc0c2c112781a553b1e1faaa7804.
+Storage cleanup checkpoint19:50:15UTC (start19:33:40): LinuxData free30,484,250,624→30,483,161,088B,
+inodes18,475,778→18,475,744; root8,949,043,200→8,935,976,960B, inodes8,545,227→8,545,156.
+Filesystem-wide growth1,089,536B/13,066,240B respectively is not all attributable to this task.
+Own reproducible test scratch removed; compact private evidence109,382B at this checkpoint, no images
+created/copied/deleted. Final publication/storage/time receipts stay private; no historical cleanup.
+Preservation is non-modification, not a repeated full image audit:42pins/19historical/3R3, separate
+prior3+91files and latest3/test authority stay retained; their accepted audits remain authoritative.
+SOURCE/OFFLINE PASS; new PHYSICAL NOT_RUN; historical OVERALL_2B.1 NOT_ACCEPTED. First remaining
+blocker is a separately authorized fresh physical qualification with new execution evidence and full
+cleanup. No physical attempt is consumed here; none is started automatically. STOP after publication.
+
 ## FIXTURE-ROUTE-CONTRACT final — 13 December: offline PASS, physical NOT_ACCEPTED, STOP
 
 Executed source **ee452afd22e446cad417468b9e8fc076243ec9b5**, ordinary push and remote SHA verified.

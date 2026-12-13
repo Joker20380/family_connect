@@ -21,6 +21,21 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+13December — **Selected SERIALIZED-PROCESS-EVIDENCE-R1 source/offline completed; STOP.**
+Keep historical b50d3fb40d78435e consumed/NOT_ACCEPTED; no reinterpretation or replay. The real local
+fork/exec reproduction proves the old observation/dedup defect, not the historical cause. New reader
+requires coherent exec-state/executable evidence absent from historical receipts. All subsequent
+historical substantive predicates were diagnosed without modifying their authoritative verdict.
+Future gate, only after separate authorization: a fresh physical operation with new source capsule,
+normal resource/preservation/seal/freshness admission and complete process/transaction/cleanup acceptance.
+No automatic transition to that task,2B.2 or production. OWNER deadlines/security/TTL unchanged.
+
+**Later R1.1 integration review backlog (not implemented in this task):** preserve c18bf7c9 and
+the separate production-contract branch/worktree. Require canonical exact ledger filename/index;
+forbid duplicate reservation; match requested operation to reservation operation; require strict
+integer sequence and causal ordering at write time; test recovery when the final fsync crashes.
+Integration/ledger/backend/physical qualification/production transition each retain their own gates.
+
 13December — **Selected FIXTURE-ROUTE-CONTRACT completed with physical NOT_ACCEPTED; STOP.**
 One fresh b50d3fb40d78435e, actual scheduled-1797181235-bda094406b182fda COMMITTED/CLEANED3/3.
 Both automatic directory cycles0 and renewed materials/NEW NL routes pass, but independent complete

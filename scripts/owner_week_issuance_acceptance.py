@@ -16,7 +16,25 @@ def report_digest(report):
                                                         if name != 'validator'}))
 
 
+def execution_outcome(report):
+    """Observed facts, not an independent acceptance verdict or replay permission."""
+    snapshots = report.get('final_snapshots', {})
+    transaction = snapshots.get('RU', {}).get('transaction', report.get('observed_transaction', {}))
+    operation = report.get('operation')
+    committed = bool(operation and transaction.get('operation_id') == operation and
+                     transaction.get('state') == 'COMMITTED' and transaction.get('commit_decided') is True)
+    dispatched = (report.get('renewal_dispatch_attempted') is True or report.get('renewal_dispatch_unknown') is True or
+                  len(report.get('activations', [])) >= 2)
+    cleaned = committed and set(snapshots) == set(issuance.ROLES) and all(
+        snapshots[role].get('terminal', {}).get('operation_id') == operation and
+        snapshots[role].get('terminal', {}).get('result') == 'CLEANED' for role in issuance.ROLES)
+    return dict(transaction_observation='COMMITTED' if committed else 'UNKNOWN' if dispatched else 'NOT_RUN',
+                transaction_cleanup='CLEANED3/3' if cleaned else 'UNCONFIRMED',
+                process_evidence=report.get('process_evidence', 'UNKNOWN'), replay='FORBIDDEN')
+
+
 def classify(inside_code, report, cleanup):
+    outcome = execution_outcome(report) if type(report) is dict else dict(transaction_observation='UNKNOWN')
     try:
         require = issuance.core.require
         require(type(inside_code) is int and inside_code == 0 and type(report) is dict and type(cleanup) is dict,
@@ -50,6 +68,8 @@ def classify(inside_code, report, cleanup):
         from scripts import owner_week_issuance_validator as physical
         require(physical.validate_physical(report) == validator['gates'] and report['cleanup'] == cleanup,
                 'ISSUANCE_INDEPENDENT_VALIDATION_FAILED')
-        return dict(launcher_exit_code=0, overall_acceptance='PASS', reason='PASS')
+        return dict(outcome, launcher_exit_code=0, overall_acceptance='PASS', reason='PASS', process_evidence='PASS')
     except Exception as error:
-        return dict(launcher_exit_code=1, overall_acceptance='NOT_ACCEPTED', reason=type(error).__name__)
+        code = str(error)
+        return dict(outcome, launcher_exit_code=1, overall_acceptance='NOT_ACCEPTED', reason=type(error).__name__,
+                    failure_code=code if re.fullmatch('[A-Z0-9_]{1,160}', code) else type(error).__name__)

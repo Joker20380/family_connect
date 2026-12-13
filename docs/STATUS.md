@@ -1,5 +1,22 @@
 # Текущее состояние / Current state
 
+13December — **SERIALIZED-PROCESS-EVIDENCE-R1: SOURCE/OFFLINE PASS; PHYSICAL NOT_RUN; STOP.**
+dad9 only; production contract R1.1/c18bf7c9 and its worktree remain separate and unchanged.
+Original sealed25-file capsule/substantive digest match. Historical four launcher-argv rows do not
+prove four executions: PF_FORKNOEXEC, executable identity and stable intervals were not captured.
+Historical cause remains UNKNOWN; original launcher/independent exit1 and overall2B.1 NOT_ACCEPTED
+are unchanged. Diagnostic-only evaluation reaches39 existing predicates:38 true, original cardinality
+false; retained authority/runtime cleanup is independently incomplete by design, not an accepted PASS.
+New coherent bounded /proc observer retains fork→exec state changes; strict reader binds exactly one
+executed launcher/controller to systemd invocation, executable, boot, cgroup and scheduled transaction.
+Observed COMMITTED/CLEANED3/3 now survives later validation failure; UNKNOWN never permits replay.
+Three original regression failures reproduced;506 profile tests PASS/0 FAIL/0 SKIP, including real
+local fork/exec, actual monitor state retention and targeted negative gates.
+No new VM/physical operation, renewal dispatch, production connection/mutation or preservation rewrite.
+First remaining gate: separately authorized fresh one-shot physical process-evidence qualification;
+no such attempt is authorized or started here. No production apply,2B.2, merge or authority transfer.
+See the release report and operator runbook for evidence limits, test counts and next-task backlog.
+
 13December17:05UTC — **FIXTURE-ROUTE-CONTRACT source/offline PASS; physical NOT_ACCEPTED; STOP.**
 Executedee452afd22e446cad417468b9e8fc076243ec9b5, capsule25/f66e13ca, one fresh
 preview-sandbox-b50d3fb40d78435e, scheduled-1797181235-bda094406b182fda. No second invocation.

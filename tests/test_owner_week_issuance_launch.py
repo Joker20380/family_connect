@@ -64,7 +64,7 @@ def composition(monkeypatch):
     units[directory.replace('.service', '.timer')]['ActiveState'] = 'active'
     samples.append(dict(monotonic_ns=5000000000, boot_id=boots['RU'], units=copy.deepcopy(units)))
     units[renewal].update(MainPID='100', InvocationID='a' * 32, ControlGroup='/system.slice/' + renewal,
-                         ExecMainStartTimestampMonotonic='9100000')
+                         ExecMainStartTimestampMonotonic='9100000', ExecMainPID='100')
     units[renewal.replace('.service', '.timer')]['LastTriggerUSecMonotonic'] = '9000000'
     units[directory.replace('.service', '.timer')]['ActiveState'] = 'inactive'
     samples.append(dict(monotonic_ns=10000000000, boot_id=boots['RU'], units=copy.deepcopy(units)))
@@ -80,9 +80,14 @@ def composition(monkeypatch):
     child = dict(parent, pid=101, ppid=100, starttime='920', observed_monotonic_ns=9210000000,
         argv=[interpreter, '-E', '-s', '-B', launch.runtime.native.RUNTIME + '/runtime_controller.py',
               '--config', launch.runtime.native.BASE + '/controller-fleet.json', '--mode', 'scheduled'])
+    image = dict(device=1, inode=2, size=3, sha256='e' * 64)
+    for process in (parent, child):
+        process.update(observation_start_ns=process['observed_monotonic_ns'] - 1000, executable=image,
+            fork_no_exec=False, exec_evidence='LINUX_PROC_STABLE_V1', memory_sha256='a' * 64)
     identity = dict(boot=boots['RU'], operation=sandbox_operation, pid=99, starttime='100')
-    timer = dict(status='PASS', identity=identity, samples=samples, runtime_processes=[parent, child],
-        transactions=[dict(operation_id=operation, state='COMMITTED', monotonic_ns=10500000000, boot_id=boots['RU'])],
+    timer = dict(status='PASS', identity=identity, samples=samples, runtime_processes=[parent, child], expected_executable=image,
+        transactions=[dict(operation_id=operation, state='COMMITTED', commit_decided=True,
+                           monotonic_ns=10500000000, boot_id=boots['RU'])],
         references=dict(identity=identity, referenced=list(execution.UNITS)),
         release=dict(identity=identity, released=list(execution.UNITS), referenced=[]), observer_exited=True)
     closed = {role: dict(window=route['receiver_windows'][role], records=records[role]) for role in records}

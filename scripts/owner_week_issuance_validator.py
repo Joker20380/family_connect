@@ -9,6 +9,7 @@ import time
 from scripts import owner_week_issuance_runtime as runtime
 from scripts import owner_week_issuance_sandbox as issuance
 from scripts import owner_week_service_sandbox as sandbox
+from scripts import owner_week_process_evidence as processes
 
 
 def snapshot_role(role, *, operation=None, physical=True):
@@ -194,36 +195,14 @@ def validate_substantive(report):
         'ISSUANCE_DIRECTORY_NOT_AUTOMATICALLY_RESTORED')
     require(int(final[renewal]['ExecMainExitTimestampMonotonic']) < int(final[directory_timer]['LastTriggerUSecMonotonic']) <=
         int(final[directory]['ExecMainStartTimestampMonotonic']), 'ISSUANCE_DIRECTORY_TRIGGER_OUTSIDE_RESTORE')
-    launches = report['runtime_processes']
-    launcher = [entry for entry in launches if entry['argv'] == [
+    launcher_argv = [
         '/opt/apps/family_connect/friends-access/venv/bin/python', '-I', issuance.LAUNCHER,
-        '--runtime', runtime.native.RUNTIME, '--config', runtime.native.BASE + '/controller-fleet.json']]
-    require(len(launcher) == 1, 'ISSUANCE_SERIALIZED_LAUNCHER_NOT_OBSERVED')
-    parent = launcher[0]
-    active = [sample['units'][renewal] for sample in samples if sample['units'][renewal]['MainPID'] == str(parent['pid'])]
-    require(active and parent['invocation_id'] == final[renewal]['InvocationID'] and parent['invocation_id'] and
-        parent['boot_id'] == ru_boot and all(value['InvocationID'] == parent['invocation_id'] and
-        value['ControlGroup'].endswith('/' + renewal) and parent['cgroup'].endswith(value['ControlGroup'])
-        for value in active), 'ISSUANCE_FOREIGN_INVOCATION')
-    controllers = [entry for entry in launches if entry['ppid'] == parent['pid'] and
-        entry['cgroup'] == parent['cgroup'] and entry['argv'] == [
+        '--runtime', runtime.native.RUNTIME, '--config', runtime.native.BASE + '/controller-fleet.json']
+    controller_argv = [
         '/opt/apps/family_connect/friends-access/venv/bin/python', '-E', '-s', '-B',
         runtime.native.RUNTIME + '/runtime_controller.py', '--config',
-        runtime.native.BASE + '/controller-fleet.json', '--mode', 'scheduled']]
-    require(len(controllers) == 1 and parent['starttime'] and controllers[0]['starttime'], 'ISSUANCE_SCHEDULED_CONTROLLER_NOT_OBSERVED')
-    child = controllers[0]
-    require(child['invocation_id'] == parent['invocation_id'] and child['boot_id'] == ru_boot and
-        int(final[renewal]['ExecMainStartTimestampMonotonic']) * 1000 <= parent['observed_monotonic_ns'] <=
-        child['observed_monotonic_ns'] <= int(final[renewal]['ExecMainExitTimestampMonotonic']) * 1000,
-        'ISSUANCE_PROCESS_OUTSIDE_INVOCATION')
-    for process in (parent, child):
-        born = int(process['starttime']) * 1000000000 // process['clock_ticks_per_second']
-        require(int(final[renewal]['ExecMainStartTimestampMonotonic']) * 1000 - 20000000 <= born <=
-            process['observed_monotonic_ns'], 'ISSUANCE_PROCESS_STARTTIME_MISMATCH')
-    transactions = observation['transactions']
-    require(transactions and all(value['operation_id'] == report['operation'] and value['boot_id'] == ru_boot
-        and child['observed_monotonic_ns'] <= value['monotonic_ns'] <= report['final_snapshots']['RU']['observed_monotonic_ns']
-        for value in transactions) and transactions[-1]['state'] == 'COMMITTED', 'ISSUANCE_OPERATION_CAUSAL_BINDING')
+        runtime.native.BASE + '/controller-fleet.json', '--mode', 'scheduled']
+    parent, child = processes.validate(report, launcher_argv, controller_argv, renewal)
     require(report['sandbox_operation'] == route['identity']['operation'] == observation['identity']['operation'],
         'ISSUANCE_SANDBOX_OPERATION_BINDING')
     admission = activations[1]['freshness']

@@ -15,6 +15,7 @@ from scripts import owner_week_issuance_observer as routes
 from scripts import owner_week_issuance_validator as validator
 from scripts import owner_week_timer_observer as references
 from scripts import owner_week_service_sandbox as sandbox
+from scripts import owner_week_process_evidence as process_evidence
 
 TEST = Path('/opt/fc-test')
 RENEWAL = 'family-connect-credential-renewal.service'
@@ -91,6 +92,12 @@ def unit_snapshot(attempt=0):
 
 def process_sample():
     result = []
+    interpreter = '/opt/apps/family_connect/friends-access/venv/bin/python'
+    allowed = [[interpreter, '-I', issuance.LAUNCHER, '--runtime', runtime.native.RUNTIME,
+                '--config', runtime.native.BASE + '/controller-fleet.json'],
+               [interpreter, '-E', '-s', '-B', runtime.native.RUNTIME + '/runtime_controller.py',
+                '--config', runtime.native.BASE + '/controller-fleet.json', '--mode', 'scheduled']]
+    boot_id = boot()
     for directory in Path('/proc').iterdir():
         if not directory.name.isdigit():
             continue
@@ -98,15 +105,16 @@ def process_sample():
             argv = [part.decode() for part in (directory / 'cmdline').read_bytes().split(b'\0') if part]
             if issuance.LAUNCHER not in argv and runtime.native.RUNTIME + '/runtime_controller.py' not in argv:
                 continue
-            fields = (directory / 'stat').read_text().rsplit(')', 1)[1].split()
-            environment = dict(part.split(b'=', 1) for part in (directory / 'environ').read_bytes().split(b'\0') if b'=' in part)
-            result.append(dict(pid=int(directory.name), ppid=int(fields[1]), starttime=fields[19],
-                cgroup=(directory / 'cgroup').read_text().strip(), argv=argv, boot_id=boot(),
-                clock_ticks_per_second=os.sysconf('SC_CLK_TCK'),
-                invocation_id=environment.get(b'INVOCATION_ID', b'').decode(),
-                observed_monotonic_ns=time.monotonic_ns()))
         except (FileNotFoundError, ProcessLookupError):
             continue
+        sandbox.require(argv in allowed, 'ISSUANCE_UNEXPECTED_PROCESS_COMMAND')
+        try:
+            entry = process_evidence.read_process(directory, allowed, boot_id)
+            sandbox.require(entry is not None, 'ISSUANCE_PROCESS_CHANGED_DURING_READ')
+            result.append(entry)
+        except (FileNotFoundError, ProcessLookupError) as error:
+            raise RuntimeError('ISSUANCE_MATCHED_PROCESS_DISAPPEARED') from error
+    sandbox.require(boot() == boot_id, 'ISSUANCE_PROCESS_BOOT_CHANGED')
     return result
 
 
@@ -117,6 +125,7 @@ def monitor(operation):
     sandbox.require(all(value['ActiveState'] == 'inactive' for value in initial['units'].values()),
                     'ISSUANCE_TIMERS_ALREADY_RUNNING')
     result = dict(identity=identity, samples=[initial], runtime_processes=[], transactions=[], status='UNKNOWN', sample_count=1)
+    result['expected_executable'] = process_evidence.executable('/opt/apps/family_connect/friends-access/venv/bin/python')
     stop = threading.Event()
     failures = []
     def timer_worker():
@@ -139,8 +148,9 @@ def monitor(operation):
         while not (TEST / 'issuance-monitor.stop.json').exists():
             sandbox.require(not failures and time.monotonic() < deadline, 'ISSUANCE_MONITOR_GAP_OR_TIMEOUT:' + str(failures))
             for entry in process_sample():
-                key = (entry['pid'], entry['starttime'], tuple(entry['argv']))
+                key = process_evidence.transition_key(entry)
                 processes.setdefault(key, entry)
+                sandbox.require(len(processes) <= 4096, 'ISSUANCE_PROCESS_OBSERVATION_BOUND')
             transaction = runtime.ROOT / 'coordinator/transaction.json'
             if transaction.exists():
                 value = issuance.read(transaction)

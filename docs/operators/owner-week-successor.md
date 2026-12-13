@@ -1,5 +1,49 @@
 # OWNER week-to-week preparation v1
 
+## SERIALIZED-PROCESS-EVIDENCE-R1 — offline contract, not physical acceptance
+
+Use `owner_week_process_evidence.read_process` only as a passive Linux observer. It brackets reads
+of stat identity/exec state, exact allowlisted argv, executable device/inode/size/SHA256, cgroup and
+the sole extracted environment field INVOCATION_ID. No environment or unrelated argv is persisted.
+The monitor binds the executable reference to the actual service interpreter path, limits retained
+states to4096 and retains its existing300s bound. Missing matched processes, PID reuse or changing
+snapshots fail closed; an unreadable required field is not an empty/accepted observation.
+
+Linux stat field9 contains PF_FORKNOEXEC=0x40; field22 is starttime. Parse after the final comm `)`.
+The flag proves **no successful exec since fork at that observation**, not the intended later command,
+not script authenticity alone, and not a complete kernel exec-event audit. Repeated coherent
+observations of one execution collapse; pre→post exec changes remain even with identical PID,
+PPID/starttime/argv. Memory-layout digest helps reject mixed same-executable snapshots, not a
+cryptographic execution attestation. Sampling cannot exclude unobserved between-sample re-execs;
+it must never retrospectively supply missing evidence. A traced kernel event recorder is not claimed.
+
+Required acceptance fields: boot/PID/PPID/starttime/tick rate, stable interval, explicit exec evidence,
+executable identity, exact argv, invocation and cgroup; systemd MainPID and retained ExecMainPID,
+unit activation/exit/trigger times; current operation transaction observations and both matching
+runtime_processes copies. The existing pinned sources, source capsule, receivers and no-replay
+transaction checks remain independent requirements. Memory digest distinguishes states; raw memory,
+full environment and arbitrary command arguments are intentionally absent. Old receipts missing the
+new fields fail `PROCESS_EXECUTABLE_REFERENCE_UNKNOWN` or `PROCESS_EXEC_EVIDENCE_UNKNOWN`.
+
+Only one actual launcher and one scheduled controller are accepted. Additional inherited-argv
+rows require coherent PF_FORKNOEXEC plus exact parent/invocation/cgroup/time binding. Additional real
+execs, contradictory snapshots or ambiguous histories refuse acceptance, never choose the first PID.
+The entire observer is evidence, not authorization; no missing data may be filled from expectations.
+
+Result consumers: `actual_scheduled_issuance` is NOT_RUN before dispatch, UNKNOWN after an uncertain
+dispatch, COMMITTED after observed commitment, and PASS only after substantive validation. Independent
+classification adds `transaction_observation`, `transaction_cleanup`, `process_evidence`, `replay`;
+the host verifies the exact expanded success record. Missing producer receipt means UNKNOWN, not
+NOT_RUN. COMMITTED/CLEANED3/3 does not imply process or full cleanup acceptance. Exit0 still requires
+the unchanged complete gate set and independent final validation; all ambiguous outcomes forbid replay.
+
+Tests are offline/synthetic except disposable local fork/exec, filesystem and socketpair checks.
+Existing eight generated-entrypoint checks use network-none import-only containers with effect
+boundaries intercepted; no VM, service activation, renewal or real SSH/agent is used. Do not equate
+these checks with real PID1/timer qualification. Historical sealed receipts/images stay untouched.
+The next physical run requires a fresh operation and explicit authorization; do not retry consumed
+b50d3fb40d78435e. Preserve42/19/3, prior additional3/91files and latest3/authority as separate scopes.
+
 ## FIXTURE-ROUTE-CONTRACT final — STOP (13 December)
 
 The one authorized attempt is consumed: `preview-sandbox-b50d3fb40d78435e`, executedee452afd,

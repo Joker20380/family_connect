@@ -67,6 +67,7 @@ def wait_cycle(controller, consumer, activation, *, after_exit=0, timeout=100):
 
 def base_report(operation):
     return dict(status='FAIL', selected_native_consumer='actual-issuance', actual_scheduled_issuance='NOT_RUN',
+        process_evidence='UNKNOWN', renewal_dispatch_attempted=False,
         sandbox_operation=operation, production_connections=0, production_mutations=0, physical_attempts=1,
         native_consumers=dict(renewal='NOT_RUN', directory='NOT_RUN'), activation_commands=[], activations=[],
         runtime=dict(modules=14, source_sha256=runtime.native.SOURCE_SHA, launcher_sha256=issuance.LAUNCHER_SHA, ttl=14400),
@@ -133,6 +134,8 @@ def inside(root):
         report['directory_initial_cycle'] = wait_cycle(controller, 'directory', directory)
         report['initial_snapshots'] = snapshots(guests)
         stage = 'FRESHNESS_AND_RENEWAL_TIMER'
+        report['renewal_dispatch_attempted'] = True
+        report['actual_scheduled_issuance'] = 'UNKNOWN'
         renewal = controller.request('issuance-activate', consumer='renewal', snapshots=report['initial_snapshots'])
         report['activations'].append(renewal)
         report['activation_commands'].append(renewal['command'])
@@ -141,6 +144,8 @@ def inside(root):
         report['renewal_cycle'] = renewed
         current = controller.request('issuance-snapshot')
         report['operation'] = current['transaction']['operation_id']
+        report['observed_transaction'] = current['transaction']
+        report['actual_scheduled_issuance'] = acceptance.execution_outcome(report)['transaction_observation']
         stage = 'AUTOMATIC_DIRECTORY_RESTORED'
         report['directory_final_cycle'] = wait_cycle(controller, 'directory', directory,
             after_exit=int(renewed['units'][execution.RENEWAL]['ExecMainExitTimestampMonotonic']))
@@ -158,8 +163,9 @@ def inside(root):
         while not (root / 'substantive-validation.json').exists() and time.monotonic() < deadline:
             time.sleep(.05)
         verdict = issuance.read(root / 'substantive-validation.json')
-        sandbox.require(verdict['status'] == 'PASS' and verdict['report_sha256'] == expected, 'ISSUANCE_SUBSTANTIVE_REJECTED')
         report['substantive_validation'] = verdict
+        sandbox.require(verdict['status'] == 'PASS' and verdict['report_sha256'] == expected, 'ISSUANCE_SUBSTANTIVE_REJECTED')
+        report['process_evidence'] = 'PASS'
         report['cleanup_stop'] = controller.request('issuance-cleanup-stop')
         report['journal_final_confirmation'] = {role: guests[role].request('issuance-window-confirm') for role in ('NL1', 'NL2')}
         report.update(status='SUBSTANTIVE_PASS', actual_scheduled_issuance='PASS', native_consumers=dict(renewal='PASS', directory='PASS'))
@@ -191,6 +197,7 @@ def inside(root):
         except Exception as error:
             report['packet_failure'] = str(error)
         report['duration_seconds'] = time.monotonic() - started
+        report['execution_outcome'] = acceptance.execution_outcome(report)
         sandbox.save(root / 'result.json', report)
     return 0 if report['status'] == 'SUBSTANTIVE_PASS' and all(value.get('acknowledged') for value in report['flush'].values()) else 1
 
@@ -222,6 +229,7 @@ def complete_host(root, inside_code, operation, preserved, cleanup, command):
     producer = root / 'result.json'
     original = producer.read_bytes() if producer.exists() else None
     outcome = base_report(operation)
+    outcome['renewal_dispatch_unknown'] = True
     try:
         if original is None:
             outcome['first_failure'] = dict(stage='PRODUCER_RECEIPT_MISSING', outcome='UNKNOWN', replay='FORBIDDEN')
@@ -251,7 +259,8 @@ def complete_host(root, inside_code, operation, preserved, cleanup, command):
         outcome['validator'] = dict(kind='independent-three-vm', complete=True, report_sha256=digest, gates=verdict['gates'])
         sandbox.require(producer.read_bytes() == original, 'ISSUANCE_PRODUCER_CHANGED')
         sandbox.require(type(inside_code) is int and inside_code == 0 and verdict['inside_exit_code'] == inside_code and
-            verdict['classification'] == dict(launcher_exit_code=0, overall_acceptance='PASS', reason='PASS'),
+            verdict['classification'] == dict(acceptance.execution_outcome(outcome), launcher_exit_code=0,
+                overall_acceptance='PASS', reason='PASS', process_evidence='PASS'),
             'ISSUANCE_ACTUAL_EXIT_CLASSIFICATION')
         classification = verdict['classification']
     except Exception as error:
@@ -262,7 +271,8 @@ def complete_host(root, inside_code, operation, preserved, cleanup, command):
         except Exception as error:
             errors.append(dict(type=type(error).__name__, reason=str(error)[:4096], replay='FORBIDDEN'))
     if errors:
-        classification = dict(launcher_exit_code=1, overall_acceptance='NOT_ACCEPTED', reason='FINALIZATION_FAILED')
+        classification = dict(acceptance.execution_outcome(outcome), launcher_exit_code=1,
+                              overall_acceptance='NOT_ACCEPTED', reason='FINALIZATION_FAILED')
         try:
             sandbox.save(root / 'finalization-failure.json', dict(errors=errors, inside_exit_code=inside_code))
         except Exception:
