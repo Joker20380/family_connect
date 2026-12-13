@@ -1,5 +1,76 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## FIXTURE-ROUTE-CONTRACT final — 13 December: offline PASS, physical NOT_ACCEPTED, STOP
+
+Executed source **ee452afd22e446cad417468b9e8fc076243ec9b5**, ordinary push and remote SHA verified.
+Capsule25 SHA256 **f66e13caa3f3e4b85625ae830d15ea7debc5c92e41108636cddd1c97d26f5d71**;
+runtime remains accepted17/runtime14 aggregatee9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc.
+Host invocation1, physical attempt1, fresh sandbox **preview-sandbox-b50d3fb40d78435e**;
+scheduled operation **scheduled-1797181235-bda094406b182fda**. No consumed operation was repaired/retried.
+16:59:18.954–17:03:28.073UTC: host249.118s, guest179.072s. Prelaunch headroom2072.522s (>900).
+
+Fixture fix remains exactly the shared routes-before-role-writes/RU-only snapshot_target change.
+Original real directory entrypoint: exit1/FAIL_CLOSED/PRIMARY_ROUTE_CHANGED before reads; fixed
+offline initial0 → actual serializer main/real child0 → post-directory0, COMMITTED/CLEANED3/3.
+The installed base `/var/lib/fc-profile-control/mesh2-fcb3116414571654` holds the same final
+`node-fleet.json`, `controller-fleet.json`, `gateway-routes.json`; argv come from rendered units.
+Test-only startup hook installs exact two-route SSH and systemd boundaries, not result/validation
+substitutions. Real canonical UID991 receivers, pinned readers/crypto and publisher run.73 adjacent
+tests +1 common integration test,17 targeted negatives, final extracted3role semantics and both
+OLD/NEW binding/stale-copy command guards pass. Offline fixture is never reused as a VM.
+
+| Physical observation | Result |
+| --- | --- |
+| Initial automatic directory | PASS; service exit0, both expected NL, matching RU directories |
+| Renewal timer / actual transaction | Service exit0; COMMITTED, CLEANED3/3, owners absent |
+| NEW OWNER route correlation | PASS NL1/NL2;17 RPC and7 effects each, current scheduled operation |
+| Leaves / CRL / floors / trust | Both leaves renewed; common CRL1→2, both floors1→2; identities/anchors preserved |
+| Automatic post-renewal directory | PASS; restored timer, service exit0, updated materials and matching RU directories |
+| Serialized process-evidence acceptance | FAIL: ISSUANCE_SERIALIZED_LAUNCHER_NOT_OBSERVED |
+| Full substantive validator / inside / launcher | exit1 / exit1 / exit1 |
+| Independent final classification | exit1, NOT_ACCEPTED; complete validator also rejects |
+| FLUSH / shutdown | PASS3/3 / BOUNDED_FORCED_STOP3/3, not graceful poweroff |
+| Process / container / sockets | Removed, confirmed absent |
+| New disks / authority | Retained3, not a cleanup PASS for authority/runtime |
+| ACTUAL_SCHEDULED_ISSUANCE raw producer marker | NOT_RUN; remains default because substantive validation failed |
+| OVERALL_2B.1 / production readiness | NOT_ACCEPTED / NOT_READY |
+
+Host acceptance reason is FINALIZATION_FAILED (complete validator nonzero1); the separate read-only
+classifier returns1/NOT_ACCEPTED/Rejected. Neither replaces the original first-failure receipt.
+
+**First refusal:** INDEPENDENT_SUBSTANTIVE_VALIDATION at133.391s, wrapper
+ISSUANCE_SUBSTANTIVE_REJECTED; independent reader's exact cause is
+ISSUANCE_SERIALIZED_LAUNCHER_NOT_OBSERVED. Its predicate requires exactly1 matching argv row;
+evidence contains4: service PID1434/PPID1 plus1458/1462/6264 withPPID1434. The actual controller
+PID1467/PPID1434 is also present. Thus the label does not mean the launcher was absent or that four
+scheduled renewals ran. No process-observer/validator/receipt change or reinterpretation as PASS is
+made. Read-only post-stop material/route checks preserve the original refusal and have deliberately
+limited scope; they cannot replace full acceptance. The raw NOT_RUN marker must not erase the real
+COMMITTED transaction. Resolving process-execution evidence/cardinality requires a separate task.
+
+**Preservation and retention.** Normal42pins/19historical images/3R3 failures pass before18.589s
+and after17.636s; digest equals the previous accepted baseline and remains unchanged. Separately,
+the last250b2f8b0a224159 operation's3failure disks match their retention hashes and91authority,
+receipt and source files remain identical before/after. Old42/19/3 alone does not establish that fact.
+This attempt's3new failure disks/authority are sealed in retention.json with
+**2,314,633,216allocated bytes** (6GiB logical); retire only after explicit resolution of this exact
+failed acceptance. Neither old failure chain was patched. No uncertain effect is erased or replayed.
+
+**Storage/time.** At cleanup17:05:44UTC, LinuxData32,940,236,800→30,568,378,368free bytes,
+18,481,517→18,481,169free inodes; net growth2,371,858,432bytes (>1GiB), explained by new failure
+disks plus required boot/source/evidence chain. Root9,038,561,280→9,032,069,120free bytes,
+8,546,561→8,546,503free inodes.1295.209s from recorded storage baseline to cleanup; initial navigation
+precedes that baseline. Shared base/dependencies reused; own exported rootfs, build trees, fresh-key
+duplicates, disposable extractions and reproducible pytest copies removed after reference checks.
+Private evidence: week-successor-fixture-route-contract-20261213/completion-evidence.json.
+
+CI read exactly once for executedee452afd: Linux control preview (49137414947) and phase0 (49137414959)
+in_progress; Android wire49137414920 success. No waiting or later status claim. Product versions,
+installed/public/invitation assets/catalogs and deployment remain unchanged; production connections/
+mutations0/0, active OWNER/agent/Android/YouTube/Even untouched. No production rollback is needed.
+Sandbox shutdown is complete; retained images are recovery evidence, not permission to rerun or
+transfer authority. STOP: no additional physical attempt, production apply,2B.2 or authority transfer.
+
 ## FIXTURE-ROUTE-CONTRACT — 13 December: source/offline acceptance
 
 Sourcefd8eca7aa734de8d666bf4dda6c40ec3957447d9 pushed/remote-verified. Fresh operation

@@ -1,6 +1,27 @@
 # Текущее состояние / Current state
 
-13December — **FIXTURE-ROUTE-CONTRACT source/offline PASS; one fresh physical attempt pending.**
+13December17:05UTC — **FIXTURE-ROUTE-CONTRACT source/offline PASS; physical NOT_ACCEPTED; STOP.**
+Executedee452afd22e446cad417468b9e8fc076243ec9b5, capsule25/f66e13ca, one fresh
+preview-sandbox-b50d3fb40d78435e, scheduled-1797181235-bda094406b182fda. No second invocation.
+Automatic initial directory0, renewal0/COMMITTED/CLEANED3/3, automatic post-renewal directory0;
+NEW NL1/NL2 correlation17RPC/7effects each, both leaves/CRL/floors1→2, identity/trust and RU
+directories PASS. Full acceptance stops at independent validator1:
+ISSUANCE_SERIALIZED_LAUNCHER_NOT_OBSERVED. Four matching argv process rows (1434,1458,1462,6264),
+not the required one; actual service PID1434/child1467 are present. No monitor/validator/receipt repair.
+Raw producer ACTUAL_SCHEDULED_ISSUANCE stays NOT_RUN because validation did not pass; this is NOT
+evidence that renewal never ran. Overall2B.1 NOT_ACCEPTED; actual inside/launcher1, independent1.
+Flush3/3, bounded forced-stop3/3, process/container/socket cleanup PASS. New3failure images/authority
+retained,2,314,633,216allocated bytes; retirement only after explicit resolution of this exact outcome.
+Prior42/19/3 unchanged (18.59/17.64s audits); separately last operation's3images and91authority/receipt
+files unchanged before/after. Host249.118s, guest179.072s; first refusal133.391s. Cleanup snapshot:
+LinuxData free30,568,378,368bytes/18,481,169inodes, net+2,371,858,432bytes attributable to retained chain;
+root free9,032,069,120bytes/8,546,503inodes. Reproducible build/extraction/test scratch removed.
+CI read once: source Linux/phase0 in_progress, Android wire success; no wait. No versions, public
+artifacts, deployment, active OWNER/agent or production changes (0/0). No2B.2/authority transfer/apply.
+Any process-evidence/cardinality follow-up needs a separately selected source gate, not another run.
+[Exact result and limits](releases/2026-12-12-owner-week-successor.md).
+
+13December — **Historical FIXTURE-ROUTE-CONTRACT preparation: source/offline PASS.**
 Fresh operation preview-sandbox-b50d3fb40d78435e, final3images built; extracted pinned readers PASS3/3,
 canonical UID991 snapshots feed actual RU directory main, OLD/NEW bindings PASS and stale copies
 rejected FILE_CHANGED2/2. Extraction-only inode rebinding, image seals remain unchanged.
@@ -15,8 +36,8 @@ post-directory passes offline, both NL, COMMITTED/CLEANED3/3, real crypto/materi
 transport to canonical UID991 snapshot/real node dispatch, offline systemd lifecycle/serializer
 systemctl and sequential role unit namespaces; real publisher binary retained. This is not PID1/NEW OWNER.
 Additional prior failure disks3 and91 authority/receipt files separately verified (18.09s), not covered
-by old42/19/3 alone. Next within this selected task: fresh fixture, extracted pinned-reader semantics,
-normal admission, exactly one physical attempt; stop at first refusal, no retry of250b2f8b0a224159.
+by old42/19/3 alone. The planned fresh fixture/readers/admission/single physical attempt are completed
+above; do not retry either consumed operation, including250b2f8b0a224159.
 Versions/deployments unchanged, production0/0; overall2B.1 NOT_ACCEPTED until physical full acceptance.
 No production apply,2B.2 or authority transfer. [Details](releases/2026-12-12-owner-week-successor.md).
 

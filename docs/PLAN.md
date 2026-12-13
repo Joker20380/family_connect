@@ -21,14 +21,26 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-13December — **Selected FIXTURE-ROUTE-CONTRACT: source/offline PASS; one physical attempt pending.**
+13December — **Selected FIXTURE-ROUTE-CONTRACT completed with physical NOT_ACCEPTED; STOP.**
+One fresh b50d3fb40d78435e, actual scheduled-1797181235-bda094406b182fda COMMITTED/CLEANED3/3.
+Both automatic directory cycles0 and renewed materials/NEW NL routes pass, but independent complete
+acceptance refuses ISSUANCE_SERIALIZED_LAUNCHER_NOT_OBSERVED:4matching argv rows, required1.
+Actual inside/launcher1, independent1; raw ACTUAL_SCHEDULED_ISSUANCE marker remains NOT_RUN, not
+an assertion of no transaction. Overall2B.1 NOT_ACCEPTED. No fixes/relaunch/monitor or receipt changes.
+Flush/forced-stop3/3 and own process/container/socket cleanup done; retain new3failure images/authority
+until explicitly resolved. Prior42/19/3 plus separate last3/91authority-receipt preservation PASS.
+Source/offline17negatives+74tests and final extracted3role/2carrier semantics PASS; versions/deployment
+unchanged, production0/0. Remaining unaccepted boundary is process-evidence cardinality/full validator;
+do not start that follow-up, another physical attempt, production apply,2B.2 or authority transfer.
+
+13December — **Historical FIXTURE-ROUTE-CONTRACT source/offline preparation.**
 Fresh b50d3fb40d78435e images and extracted semantic readers PASS3/3; both refreshed carrier
-bindings pass, stale copies rejected2/2. Only ordinary admission and the one physical attempt remain.
+bindings pass, stale copies rejected2/2. The ordinary admission/single attempt are now completed above.
 Owner explicitly authorizes this successor to ba5405c, not retrying consumed250b2f8b0a224159.
 Minimal materials RU target fix; actual accepted17 rendered directory/serializer/child/post-directory
 contract passes on disposable fixtures, source regression reproduced,17 negatives/73 adjacent tests.
 Do not substitute HEAD for pinned runtime14 or weaken route/constructor/security guards.
-Remaining selected gates: fresh unconsumed fixture/carrier bindings, extracted final config semantic
+Original selected gates: fresh unconsumed fixture/carrier bindings, extracted final config semantic
 readers, ordinary resource/seal/preservation/freshness admission, one full physical attempt, first-failure
 stop/evidence/flush/cleanup and separate additional3 failure-image/authority preservation readback.
 Previously qualified host audit/bytecode/receipts/monitor are unchanged, no repeat benchmarking.

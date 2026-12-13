@@ -1,8 +1,28 @@
 # OWNER week-to-week preparation v1
 
+## FIXTURE-ROUTE-CONTRACT final — STOP (13 December)
+
+The one authorized attempt is consumed: `preview-sandbox-b50d3fb40d78435e`, executedee452afd,
+scheduled-1797181235-bda094406b182fda. Initial directory0, renewal0/COMMITTED/CLEANED3/3 and
+post-directory0 are real observations, with both NEW routes/material advancement verified. Full
+acceptance nevertheless fails at ISSUANCE_SERIALIZED_LAUNCHER_NOT_OBSERVED:4exact argv rows
+instead of1. Main PID1434 and actual controller1467 are present; do not infer no issuance from the
+error label or raw producer NOT_RUN marker (set to PASS only after substantive acceptance).
+Inside/launcher/independent classifier all1; overall2B.1 NOT_ACCEPTED. Do not weaken the predicate,
+edit the monitor/receipts, retry this operation or invoke a second attempt to obtain a better result.
+
+Flush3/3 and bounded forced-stop3/3 complete; own process/container/socket absence confirmed.
+Retain this attempt's3failure disks/authority/retention receipts until explicitly resolved. Separately
+preserve the previous250b2f8b0a224159 failure3/authority91files, in addition to original42/19/3.
+Both preservation scopes passed pre/post; do not merge counters or patch sealed images. Reproducible
+scratch is retired; source/boot/evidence recovery chain remains. No production version/deployment
+or policy change and no production rollback;0connections/0mutations. Any process-evidence follow-up
+requires a separately selected source gate. No production apply,2B.2 or authority transfer.
+
 ## FIXTURE-ROUTE-CONTRACT — selected successor (13 December)
 
-The owner authorizes one new attempt after source/offline acceptance; this supersedes only the
+Historical authorization, now consumed: the owner authorized one attempt after source/offline
+acceptance; this superseded only the
 previous STOP for a new operation, never permits replay of `preview-sandbox-250b2f8b0a224159`.
 Keep one routes map before materials role writes. Only RU receives its primary target; never put
 snapshot_target (even null) in NL configs. Do not edit pinned runtime14/serializer/constructor/guards.
@@ -11,7 +31,7 @@ Audit accepted17 with audit_sources(); fcb311641457165405dc85fa070aaa4b1464e185 
 Run `python3 -m pytest -q tests/test_owner_week_route_contract.py` with accepted package/finite,
 shared dependencies and publisher paths in `FC_WEEK_ISSUANCE_PACKAGE`, `FC_WEEK_ISSUANCE_FINITE`,
 `FC_WEEK_ISSUANCE_DEPENDENCIES`, `FC_WEEK_ISSUANCE_PUBLISHER`; use a LinuxData basetemp.
-This compares original generated configs with the fixed materials→install_config_paths→stage_payload
+This compares original generated configs with the fixed materials→install_config_paths→stage_guest_payload
 contract and uses exact rendered argv, real directory main/construct/gateway_routes and serializer
 main/real subprocess child on final controller-fleet/node-fleet paths. Boundary injection is limited
 to exact two-route SSH transport, systemd lifecycle/control and sequential role unit namespace;
