@@ -79,3 +79,45 @@ def test_process_exit_lost_ack_and_confirmed_ack_continuation(tmp_path, ack):
             journal.intent(**fields('quiesce'))
     with pytest.raises(Exception, match='ISSUANCE_UNKNOWN_NO_REPLAY'):
         journal.intent(**fields())
+
+
+def hold_after_intent(directory, entered):
+    import time
+    original = sandbox.save
+    def save(path, record, *arguments, **keywords):
+        original(path, record, *arguments, **keywords)
+        entered.set()
+        time.sleep(20)
+    sandbox.save = save
+    issuance.DispatchJournal(directory).intent(**fields())
+
+
+def test_sigkill_releases_flock_but_does_not_erase_unknown_intent(tmp_path):
+    context = multiprocessing.get_context('fork')
+    entered = context.Event()
+    process = context.Process(target=hold_after_intent, args=(tmp_path, entered))
+    process.start()
+    try:
+        assert entered.wait(5)
+        process.kill()
+        process.join(5)
+        assert process.exitcode == -9
+        with pytest.raises(Exception, match='ISSUANCE_UNRESOLVED_INTENT'):
+            issuance.DispatchJournal(tmp_path).intent(**fields('quiesce'))
+    finally:
+        if process.is_alive():
+            process.kill()
+        process.join(5)
+
+
+def test_failure_after_durable_intent_keeps_unknown(tmp_path, monkeypatch):
+    original = sandbox.save
+    def failed(path, record, *arguments, **keywords):
+        original(path, record, *arguments, **keywords)
+        raise OSError('injected-after-durable-intent')
+    monkeypatch.setattr(sandbox, 'save', failed)
+    with pytest.raises(OSError):
+        issuance.DispatchJournal(tmp_path).intent(**fields())
+    monkeypatch.setattr(sandbox, 'save', original)
+    with pytest.raises(Exception, match='ISSUANCE_UNRESOLVED_INTENT'):
+        issuance.DispatchJournal(tmp_path).intent(**fields('quiesce'))

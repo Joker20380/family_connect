@@ -1,5 +1,83 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## ACTUAL-SCHEDULED-ISSUANCE-R2 final checkpoint — 13 December
+
+**PARTIAL; no physical attempt; overall2B.1 NOT_ACCEPTED.** Started12:30UTC at7f8bf2df on agreed dad9;
+production connections/mutations0/0. Journal logical change03abfcde was committed/pushed immediately.
+No deployment, version/catalog/invitation/public-installer change or production rollout. No2B.2.
+
+| Requested result | Evidence/status |
+| --- | --- |
+| FINAL_ROLE_IMAGES | PASS: RU/NL1/NL2 independent ext4; keyless common base and hardlinked role trees |
+| BOOT_BINDINGS | PREBOOT PASS; actual boot/inode finalization NOT_RUN |
+| SERIALIZED_RUNTIME | Exact14-module/9a0df90f argv/imports/venv/carriers PASS; PID1 execution NOT_RUN |
+| NEW_ROUTE_OBSERVATION | Passive collector/correlation implemented and mutation-tested; physical NOT_RUN |
+| REAL_SCHEDULED_ISSUANCE | NOT_RUN; physical attempts remain0 |
+| DISTRIBUTED_VALIDATOR | Public-material preboot PASS; complete physical evidence integration NOT_RUN |
+| FLUSH_AND_CLEANUP | Physical flush NOT_RUN; own reproducible build scratch/containers/loose keys removed |
+| OVERALL_2B.1 | NOT_ACCEPTED; bounded iteration stops |
+
+`owner_week_issuance_images.prepare_images` is separate from legacy root material creation. Both source
+crossings use stage_capsule/verify_capsule and22-file complete manifests (unexpected files/symlinks
+refused). Fresh authority is generated inside the networkless builder; RU alone contains signer and
+OWNER credentials, each NL only its own host/profile keys. No production materials are copied.
+Read-only debugfs extraction/stat independently checks all role images, runtime14 hashes, API/launcher/
+publisher/source hashes, metadata, configured paths, venv files and carrier overrides. PEM-key census
+rejects foreign keys. Final root/source/public ancestors remain traversable without opening0700 private
+directories. Actual final-tree SSH forced-command snapshot and pinned SshNode inspect pass as991 for
+both NLs. Actual mesh-core publication also passes on independently extracted images using the existing
+R1 publisher fixture; it is NOT a systemd/PID1 test. debugfs omits special nodes when extracting: the
+chroot audit materializes /dev/null only after checking the original ext4 character-device1:3/mode0666.
+
+Preboot found and corrected missing /dev/null, overlay-root/standard-directory traversal and umask
+device permissions before any VM. Sequential public-validation fixture binding also corrected: NL1/NL2
+publisher unit contracts cannot occupy the same offline unit path simultaneously. Raw failures retained.
+Independent public-only validation checks genuine fresh trust/signatures, family/gateway/canonical
+binding, due/TTL14400, remaining lifetime and directory equality without a nonexistent standalone
+directory signature. Ten altered public reports refused. No private authority crosses roles.
+
+Journal regression uses independent forked descriptors: baseline accepts two different actions or
+operations before ACK. Shared flock covers pending scan plus durable create-only intent and ACK;
+same-action, lost ACK, refused ACK, failure after intent, process exit/SIGKILL and confirmed continuation
+are checked. No UNKNOWN is erased/replayed. Passive route correlation does not trust receiver generation:
+it binds unique NEW session/listener/OWNER process/socket inode to SSH_CONNECTION, receiver PID/starttime/
+boot/source/request/response and scheduled effects; directory snapshots/repeated reads remain distinct.
+Guest-local observation windows avoid assuming synchronized wall clocks. These windows still need their
+physical producer. No fixed28-RPC acceptance threshold is imposed.
+
+604 focused plus adjacent service/timer/combined tests PASS, zero skips with retained inputs. Initial
+broad run had two AF_UNIX fixture failures caused by overlong --basetemp paths; unchanged tests pass with
+the short LinuxData test root. This did not rerun physical SWITCH/LOGIN/TIMER acceptance. Strict issuance
+classification rejects NOT_RUN/UNKNOWN/missing consumers/incomplete validators, requires bound raw
+independent verification, and does not inherit the transport-only NOT_RUN exception.
+
+**Exact remaining functions/integration, not a launch authorization:**
+- `owner_week_service_sandbox.inside` deliberately rejects issuance-mode. A dedicated host/runner path
+  must consume final images, create one physical intent, perform freshness/source/capacity admission,
+  boot three KVM guests and reuse Ethernet/PCAP/OLD+NEW route setup without legacy root-setup.
+- `owner_week_issuance_images.finalize(boot=True)` is wired into guest setup but has not run on PID1;
+  boot-only locator device/inode hashes and receiver/helper binding must be captured before timers.
+- `owner_week_issuance_observer.collect/correlate` need lifecycle orchestration plus actual per-NL empty
+  journal/window arm/close receipts; start before timers, finish after automatic directory synchronization.
+- `owner_week_issuance_validator.validate_physical` requires real timer snapshots, persistent observer
+  ref/release evidence, launcher→scheduled-child process records and per-VM initial/final snapshots.
+  Those producer/control actions and the complete positive distributed validation remain unfinished.
+- The orchestration must start only timers, observe serializer-owned directory drain/restore, assemble
+  raw evidence for independent validation, and integrate flush3/3 and verified runtime/authority cleanup.
+
+Private evidence: `/mnt/data/family-connect-work/week-successor-2b1-actual-issuance-r2-20261213/`:
+`REPORT.md`, `final-images.json`, `independent-delivery-images.json`, `progress-images.json`,
+`public-validator-preboot.json`, `tests-accepted.log`, journal baseline and preboot failure logs.
+Storage at13:03UTC: LinuxData37,729,103,872→35,373,871,104 bytes free; root9,079,128,064→9,079,709,696.
+Free inodes18,482,295→18,482,193 /8,548,210→8,548,048. LinuxData gate strictly>12GiB throughout.
+Growth>1GiB is disclosed: three own sparse2GiB logical images allocate2,307,956,736 bytes plus boot files
+and compact evidence. They retain test authority locally for the named unfinished boot integration;
+retire after the next selected accepted run or fresh-image replacement, never reuse stale due material.
+Own exported tar/common base/role overlays/loose SSH keys/pytest roots/containers removed.42pins verified
+against their trusted bindings;19 historical disks (15 week-successor+4 physical-successor) untouched.
+Rollback is source revert only, not a service change. Do not boot this partial checkpoint via generic
+transport mode; do not promote preboot PASS into scheduled issuance, production readiness or release.
+
 ## ACTUAL-SCHEDULED-ISSUANCE-R2 journal checkpoint — 13 December
 
 Base7f8bf2df, selected dad9, production0/0 and physical attempts0. Independent forked processes with

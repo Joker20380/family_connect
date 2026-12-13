@@ -21,6 +21,10 @@ PUBLISHER = Path('/opt/fc-issuance-public/mesh-core-publisher')
 PUBLISHER_SHA = '968216f5ddc5442229d667e07ce1a9bbd038a9574e0edd8709f396980d0c39ff'
 SNAPSHOT = Path('/etc/fc-profile-snapshot.json')
 SOURCE_FILES = ('scripts/owner_week_issuance_runtime.py', 'scripts/owner_week_issuance_sandbox.py',
+                'scripts/owner_week_issuance_images.py',
+                'scripts/owner_week_issuance_observer.py',
+                'scripts/owner_week_issuance_acceptance.py',
+                'scripts/owner_week_issuance_validator.py',
                 'control/friends/profile_snapshot.py')
 
 
@@ -72,7 +76,7 @@ def dispatch(raw, context, *, run=subprocess.run):
     context = issuance.safe_record(**context)
     trace = str(time.time_ns())
     save(JOURNAL / ('process-' + trace + '.before.json'), dict(process=process, context=context,
-         request_sha256=issuance.core.digest(raw)))
+         request_sha256=issuance.core.digest(raw), at=time.time()))
     if value == module.SNAPSHOT_REQUEST:
         answer = invoke(raw)
         receipt = issuance.safe_record(**context, action='READ_ONLY_SECURITY_SNAPSHOT', at=time.time(),
@@ -82,14 +86,14 @@ def dispatch(raw, context, *, run=subprocess.run):
         save(JOURNAL / ('snapshot-' + str(time.time_ns()) + '.json'), receipt)
         issuance.core.require(process_binding() == process, 'ISSUANCE_RECEIVER_PROCESS_CHANGED')
         save(JOURNAL / ('process-' + trace + '.after.json'), dict(process=process, context=context,
-             response_sha256=issuance.core.digest(answer.stdout)))
+             response_sha256=issuance.core.digest(answer.stdout), at=time.time()))
         return answer.returncode, answer.stdout
     journal = issuance.DispatchJournal(JOURNAL)
     response, receipt = issuance.receive_rpc(raw, invoke, context, journal)
     save(JOURNAL / ('readback-' + str(time.time_ns()) + '.json'), receipt)
     issuance.core.require(process_binding() == process, 'ISSUANCE_RECEIVER_PROCESS_CHANGED')
     save(JOURNAL / ('process-' + trace + '.after.json'), dict(process=process, context=context,
-         response_sha256=issuance.core.digest(response)))
+             response_sha256=issuance.core.digest(response), at=time.time()))
     return 0, response
 
 
@@ -225,7 +229,25 @@ def stage_capsule(destination, source=None):
     destination.chmod(0o755)
     issuance.core.require(result['control/friends/profile_snapshot.py'] == issuance.SNAPSHOT_SOURCE_SHA,
                           'ISSUANCE_CAPSULE_SNAPSHOT')
+    issuance.write(destination / 'issuance-sources.json', result, 0o644)
     return result
+
+
+def verify_capsule(destination, expected):
+    from scripts import owner_week_service_sandbox as sandbox
+    destination = Path(destination)
+    issuance.core.require(issuance.read(destination / 'issuance-sources.json') == expected,
+                          'ISSUANCE_CAPSULE_MANIFEST')
+    issuance.core.require(set(expected) == set((*sandbox.FILES, *SOURCE_FILES)), 'ISSUANCE_CAPSULE_COMPLETE')
+    entries = list(destination.rglob('*'))
+    issuance.core.require(not any(path.is_symlink() for path in entries) and
+        {str(path.relative_to(destination)) for path in entries if path.is_file()} ==
+        set(expected) | {'issuance-sources.json'}, 'ISSUANCE_CAPSULE_UNMANIFESTED')
+    for name, digest in expected.items():
+        path = destination / name
+        issuance.core.require(not path.is_symlink() and issuance.core.digest(path.read_bytes()) == digest,
+                              'ISSUANCE_CAPSULE_HASH')
+    return expected
 
 
 def stage_guest_payload(root, destination, role, *, audit=None, properties=None):

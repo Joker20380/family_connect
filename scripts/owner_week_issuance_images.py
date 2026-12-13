@@ -1,0 +1,367 @@
+"""Separate fresh-test image construction; no implicit physical launch permission."""
+
+import argparse
+import base64
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts import owner_week_issuance_runtime as runtime
+from scripts import owner_week_issuance_sandbox as issuance
+from scripts import owner_week_service_sandbox as sandbox
+
+TEST = Path('/opt/fc-test')
+PUBLIC = Path('/etc/fc-issuance-ssh')
+INTERPRETER = '/opt/apps/family_connect/friends-access/venv/bin/python'
+UNIT = 'fc-kernel-fixture.service'
+
+
+def checked(arguments, **kwargs):
+    return subprocess.run(arguments, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                          timeout=180, **kwargs)
+
+
+def copy_tree(source, destination):
+    checked(['cp', '-a', str(source) + '/.', str(destination)])
+
+
+def private_key_locations(tree):
+    result = set()
+    pattern = re.compile(rb'-----BEGIN (?:OPENSSH |RSA |EC |ENCRYPTED )?PRIVATE KEY-----(?:\n|\\n)[A-Za-z0-9+/=]{32}')
+    for path in Path(tree).rglob('*'):
+        if path.is_symlink() or not path.is_file():
+            continue
+        with path.open('rb') as stream:
+            previous = b''
+            while chunk := stream.read(1024 * 1024):
+                if pattern.search(previous + chunk):
+                    result.add(str(path.relative_to(tree)))
+                    break
+                previous = chunk[-512:]
+    return result
+
+
+def custody(tree, role):
+    tree = Path(tree)
+    sandbox.require(tree.stat().st_mode & 0o7777 == 0o755, 'ISSUANCE_ROOT_TRAVERSAL')
+    scoped = tree / str(runtime.ROOT).lstrip('/')
+    sandbox.require({path.name for path in scoped.iterdir() if path.name in issuance.ROLES} == {role},
+                    'ISSUANCE_FOREIGN_ROLE')
+    private = {path.name for path in (tree / 'opt/fc-test').iterdir()
+               if path.is_file() and b'PRIVATE KEY' in path.read_bytes()}
+    sandbox.require(private == ({'host', 'old', 'new'} if role == 'RU' else {'host'}),
+                    'ISSUANCE_SSH_KEY_CUSTODY')
+    sandbox.require(len(list(scoped.rglob('issuer.key'))) == (1 if role == 'RU' else 0),
+                    'ISSUANCE_AUTHORITY_CUSTODY')
+    sandbox.require(not (tree / 'opt/fc-test/root.json').exists(), 'ISSUANCE_LEGACY_ROOT_SETUP')
+    sandbox.require((tree / 'opt/fc-test').stat().st_mode & 0o7777 == 0o700, 'ISSUANCE_TEST_PRIVATE')
+    expected = {'opt/fc-test/host'}
+    expected |= {'opt/fc-test/old', 'opt/fc-test/new', runtime.native.KEY.lstrip('/'),
+                 'opt/fc-issuance/RU/live/issuer.key'} if role == 'RU' else {
+                 'opt/fc-issuance/' + role + '/canonical/profile.json'}
+    sandbox.require(private_key_locations(tree) == expected, 'ISSUANCE_IMAGE_PRIVATE_KEY_SET')
+    if role != 'RU':
+        for relative, mode, owner in (('canonical/profile.json', 0o640, (0, 991)),
+                                      ('private', 0o700, (0, 0)), ('state', 0o700, (0, 0))):
+            info = (scoped / role / relative).stat()
+            sandbox.require((info.st_mode & 0o7777, info.st_uid, info.st_gid) == (mode, *owner),
+                            'ISSUANCE_ROLE_METADATA')
+    return dict(role=role, foreign_private_keys=False, signer=role == 'RU', test_directory='0700')
+
+
+def finalize(role, *, boot=False):
+    issuance.fixture_boundary()
+    runtime.verify_capsule('/opt/fc-source', issuance.read(TEST / 'source-manifest.json'))
+    sandbox.require(Path('/etc/fc-fixture-role').read_text() == role, 'ISSUANCE_FINAL_ROLE')
+    runtime.runtime_state().mkdir(mode=0o700, parents=True, exist_ok=True)
+    if role == 'RU':
+        configurations = runtime.install_config_paths()
+        answer = checked([INTERPRETER, '-I', '-B', '-c',
+            'import cryptography,control.friends.profile_store; import sys; assert sys.prefix != sys.base_prefix'])
+        audit = issuance.read(TEST / 'source-audit.json')
+        for argv in audit['exec_argv'].values():
+            checked([*argv, '--help'])
+        return dict(role=role, configurations=configurations, interpreter_imports=answer.returncode == 0,
+                    boot_bindings='PENDING' if not boot else 'VERIFIED')
+    rebound = issuance.rebind_profile_after_copy(runtime.ROOT, role)
+    spec = issuance.read(TEST / 'issuance-mode.json')
+    receiver = runtime.install_receiver(role, spec['operation'], spec['expires_at'])
+    runtime.snapshot_module().Configuration.load().validate_helper()
+    checked(['/usr/bin/sudo', '-V'])
+    checked(['/usr/sbin/sshd', '-t', '-f', '/etc/ssh/sshd_config.fc-test'])
+    return dict(role=role, rebound=rebound, receiver=receiver,
+                boot_bindings='PENDING_DEVICE_INODE_REBIND' if not boot else 'VERIFIED')
+
+
+def ssh_config(role):
+    return ('Port 22\nListenAddress 0.0.0.0\nHostKey /opt/fc-test/host\n'
+        'PidFile /run/fc-test-sshd.pid\nAuthorizedKeysFile ' + str(PUBLIC / 'authorized_keys') + '\n'
+        'PasswordAuthentication no\nKbdInteractiveAuthentication no\n'
+        'PermitRootLogin ' + ('prohibit-password' if role == 'RU' else 'no') + '\n'
+        'UsePAM no\nStrictModes yes\nAllowTcpForwarding ' + ('remote' if role == 'RU' else 'no') + '\n'
+        'GatewayPorts no\nLogLevel VERBOSE\nAllowUsers ' + ('root' if role == 'RU' else 'family-restricted') + '\n')
+
+
+def role_keys(tree, keys, role, specs):
+    target = tree / 'opt/fc-test'
+    issuance.write(target / 'host', (keys / ('host-' + role)).read_bytes())
+    public = tree / str(PUBLIC).lstrip('/')
+    public.mkdir(mode=0o755, parents=True, exist_ok=True)
+    public.chmod(0o755)
+    grants = []
+    for generation in ('old', 'new'):
+        spec = specs[generation]
+        if role == 'RU':
+            issuance.write(target / generation, (keys / generation).read_bytes())
+            issuance.write(target / (generation + '.pub'), (keys / (generation + '.pub')).read_bytes())
+            issuance.write(target / (generation + '.json'), spec)
+            restrictions = ','.join('permitlisten="127.0.0.1:' + str(spec['ports'][node]) + '"'
+                                    for node in issuance.core.NODES)
+            forced = '/usr/bin/python3.14 /opt/fc-source/scripts/owner_week_service_sandbox.py --forced ' + generation
+            grants.append('restrict,port-forwarding,' + restrictions + ',command="' + forced + '",' +
+                'expiry-time="' + time.strftime('%Y%m%d%H%M%SZ', time.gmtime(spec['forward_expires_at'])) + '" ' +
+                (keys / (generation + '.pub')).read_text().strip())
+    if role != 'RU':
+        grants.append('restrict,command="/usr/bin/python3.14 -I -B '
+            '/opt/fc-source/scripts/owner_week_issuance_runtime.py" ' + (keys / 'sync.pub').read_text().strip())
+    issuance.write(public / 'authorized_keys', '\n'.join(grants) + '\n', 0o644)
+    pins = '\n'.join(address + ' ' + ' '.join((keys / ('host-' + name + '.pub')).read_text().split()[:2])
+        for name, address in (('RU', '127.0.0.1'), ('NL1', sandbox.GATEWAYS['nl1']), ('NL2', sandbox.GATEWAYS['nl2']))) + '\n'
+    if role == 'RU':
+        issuance.write(target / 'known_hosts', pins)
+        for path in (runtime.native.HOSTS, runtime.native.HOSTS_SECONDARY):
+            issuance.write(tree / path.lstrip('/'), pins)
+        issuance.write(tree / runtime.native.KEY.lstrip('/'), (keys / 'sync').read_bytes())
+    issuance.write(tree / 'etc/ssh/sshd_config.fc-test', ssh_config(role))
+
+
+def prepare_carriers(tree, root):
+    from scripts.owner_week_load_sandbox import file_binding
+    replacements = {runtime.native.KEY, runtime.native.HOSTS, runtime.native.HOSTS_SECONDARY,
+        runtime.native.BASE + '/controller-fleet.json', runtime.native.BASE + '/node-fleet.json'}
+    issuance.write(tree / 'run/family-connect-ssh-original', (tree / 'usr/bin/ssh').read_bytes(), 0o755)
+    result = {}
+    for generation in ('old', 'new'):
+        spec = issuance.read(root / ('issuance-carrier-' + generation + '.json'))
+        for path, entry in spec['files'].items():
+            raw = base64.b64decode(entry['bytes_b64'], validate=True)
+            sandbox.require(issuance.core.digest(raw) == entry['sha256'], 'ISSUANCE_CARRIER_SOURCE')
+            issuance.write(tree / path.lstrip('/'), raw, entry['mode'])
+        spec['config']['routes'] = [route for route in spec['config']['routes'] if route['argv'][-1] == 'restricted-sync']
+        sandbox.require(len(spec['config']['routes']) == 2, 'ISSUANCE_CARRIER_ROUTES')
+        def rebind(value):
+            if isinstance(value, dict):
+                if set(value) == {'path', 'sha256', 'uid', 'gid', 'mode'}:
+                    actual = file_binding(value['path'], tree / value['path'].lstrip('/'))
+                    sandbox.require(value['path'] in replacements or actual == value, 'ISSUANCE_CARRIER_BINDING')
+                    return actual
+                return {name: rebind(entry) for name, entry in value.items()}
+            return [rebind(entry) for entry in value] if isinstance(value, list) else value
+        config = rebind(spec['config'])
+        carrier = tree / spec['carrier_root'].lstrip('/')
+        previous = issuance.core.digest((carrier / 'route.json').read_bytes())
+        wrapper = (carrier / 'ssh').read_text()
+        sandbox.require(wrapper.count(previous) == 1, 'ISSUANCE_CARRIER_WRAPPER')
+        issuance.write(carrier / 'route.json', config, 0o644)
+        issuance.write(carrier / 'ssh', wrapper.replace(previous, issuance.core.digest(issuance.core.canonical(config))), 0o755)
+        result[generation] = {str(path.relative_to(tree)): issuance.core.digest(path.read_bytes())
+                              for path in carrier.iterdir()}
+        if generation == 'new':
+            for consumer, entry in spec['consumers'].items():
+                name = 'family-connect-' + ('credential-renewal' if consumer == 'renewal' else 'restricted-directory-sync')
+                override = base64.b64decode(entry['transition']['override_b64'], validate=True)
+                sandbox.require(issuance.core.digest(override) == entry['transition']['sha256'], 'ISSUANCE_OVERRIDE_HASH')
+                issuance.write(tree / ('etc/systemd/system/' + name + '.service.d/route.conf'), override, 0o644)
+    return result
+
+
+def receiver_preboot(tree, keys, role):
+    runtime.native.imports()
+    from production_transport import SshNode, snapshot_command
+    pins = keys / ('loopback-' + role)
+    issuance.write(pins, '127.0.0.1 ' + ' '.join((keys / ('host-' + role + '.pub')).read_text().split()[:2]) + '\n')
+    route = dict(key=str(keys / 'sync'), known_hosts=str(pins), target='family-restricted@127.0.0.1')
+    process = subprocess.Popen(['chroot', str(tree), '/usr/sbin/sshd', '-D', '-e', '-f', '/etc/ssh/sshd_config.fc-test'],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        time.sleep(.2)
+        sandbox.require(process.poll() is None, 'ISSUANCE_PREBOOT_SSHD')
+        raw = issuance.core.canonical(dict(schema=1, operation='READ_ONLY_SECURITY_SNAPSHOT'))
+        snapshot = checked(snapshot_command(route), input=raw)
+        inspected = SshNode('NL', runtime.native.SOURCE_SHA, forced=route).call('inspect', 'preboot-readonly-' + role.lower())
+        journal = tree / str(runtime.JOURNAL).lstrip('/')
+        sandbox.require(not list(journal.glob('*.intent.json')), 'ISSUANCE_PREBOOT_EFFECT_FORBIDDEN')
+        records = {path.name: issuance.read(path) for path in journal.glob('*.json')}
+        for path in journal.iterdir():
+            path.unlink()
+        return dict(scope='REAL_SSH_FINAL_TREE_READ_ONLY_NOT_PID1', snapshot_sha256=issuance.core.digest(snapshot.stdout),
+            inspected_sha256=issuance.core.digest(issuance.core.canonical(inspected)), receiver_records=records)
+    finally:
+        process.terminate()
+        process.wait(timeout=5)
+
+
+def prepare_images(root, *, build_disks=True):
+    root = Path(root)
+    issuance.fixture_boundary()
+    sandbox.require(not (root / 'root.json').exists(), 'ISSUANCE_LEGACY_ROOT_SETUP')
+    marker = issuance.read(root / 'issuance-mode.json')
+    sandbox.require(marker['scope'] == 'FRESH_TEST_ONLY', 'ISSUANCE_IMAGE_SCOPE')
+    manifest = issuance.read(root / 'source/issuance-sources.json')
+    runtime.verify_capsule(root / 'source', manifest)
+    base = root / 'clean-base'
+    base.mkdir(mode=0o700)
+    checked(['tar', '-xf', str(root / 'rootfs.tar'), '-C', str(base)])
+    (base / '.dockerenv').unlink(missing_ok=True)
+    (base / 'var/lib/dbus/machine-id').unlink(missing_ok=True)
+    sandbox.require(not any((base / 'etc/ssh').glob('ssh_host_*_key')), 'ISSUANCE_BASE_PRIVATE_KEY')
+    sandbox.require(not (base / 'opt/fc-test').exists(), 'ISSUANCE_BASE_TEST_KEYS')
+    sandbox.require(not private_key_locations(base), 'ISSUANCE_BASE_PRIVATE_KEYS')
+    sources = runtime.stage_capsule(base / 'opt/fc-source', root / 'source')
+    runtime.verify_capsule(base / 'opt/fc-source', sources)
+    for path in (base / 'opt', base / 'opt/fc-source'):
+        path.chmod(0o755)
+    keys = root / 'fresh-ssh'
+    keys.mkdir(mode=0o700)
+    for name in ('host-RU', 'host-NL1', 'host-NL2', 'old', 'new', 'sync'):
+        checked(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-C', 'fresh-test-only', '-f', str(keys / name)])
+    specs = {name: issuance.read(root / (name + '.json')) for name in ('old', 'new')}
+    audit = issuance.read(root / 'source-audit.json')
+    properties = issuance.read(root / 'properties.json')
+    results = {}
+    for role in issuance.ROLES:
+        overlay = root / 'overlays' / role
+        runtime.stage_guest_payload(runtime.ROOT, overlay, role, audit=audit, properties=properties)
+        tree = root / ('tree-' + role)
+        tree.mkdir(mode=0o700)
+        checked(['cp', '-al', str(base) + '/.', str(tree)])
+        for name in ('etc', 'var'):
+            shutil.rmtree(tree / name)
+            shutil.copytree(base / name, tree / name, symlinks=True)
+        copy_tree(overlay, tree)
+        tree.chmod(0o755)
+        for name in ('opt', 'opt/fc-source', 'opt/fc-source/scripts', 'etc', 'etc/systemd', 'etc/systemd/system', 'var', 'var/lib'):
+            (tree / name).chmod(0o755)
+        issuance.write(tree / 'etc/fstab', '/dev/vda / ext4 defaults 0 1\n', 0o644)
+        issuance.write(tree / 'etc/fc-owner-kvm-test', 'NO_PRODUCTION_AUTHORITY\n')
+        issuance.write(tree / 'etc/fc-fixture-role', role)
+        issuance.write(tree / 'etc/hostname', 'fc-owner-test-' + role.lower())
+        issuance.write(tree / 'opt/fc-test/issuance-mode.json', marker)
+        (tree / 'opt/fc-test').chmod(0o700)
+        issuance.write(tree / 'opt/fc-test/source-manifest.json', manifest)
+        issuance.write(tree / 'opt/fc-test/source-audit.json', audit)
+        role_keys(tree, keys, role, specs)
+        checked(['chroot', str(tree), 'groupadd', '-g', '991', 'family-restricted'])
+        checked(['chroot', str(tree), 'useradd', '-u', '991', '-g', '991', '-M', '-d', '/nonexistent', '-s', '/bin/sh', 'family-restricted'])
+        checked(['chroot', str(tree), 'usermod', '-p', '*', 'family-restricted'])
+        if role != 'RU':
+            (tree / 'usr/bin/sudo').unlink(missing_ok=True)
+            issuance.write(tree / 'usr/bin/sudo', Path(runtime.native.PUBLIC + '/sudo').read_bytes(), 0o4755)
+            issuance.write(tree / 'etc/pam.d/sudo', Path(runtime.native.PUBLIC + '/sudo.pam').read_bytes(), 0o644)
+            (tree / 'etc/sudoers.d').mkdir(mode=0o755, exist_ok=True)
+            issuance.write(tree / 'etc/sudoers', 'Defaults !requiretty\nroot ALL=(ALL) ALL\n@includedir /etc/sudoers.d\n', 0o440)
+        definition = '[Unit]\nAfter=local-fs.target\n[Service]\nExecStart=/usr/bin/python3.14 /opt/fc-source/scripts/owner_week_service_sandbox.py --guest\nRestart=no\nUMask=0077\n[Install]\nWantedBy=multi-user.target\n'
+        issuance.write(tree / 'etc/systemd/system' / UNIT, definition, 0o644)
+        wants = tree / 'etc/systemd/system/multi-user.target.wants'
+        wants.mkdir(parents=True, exist_ok=True)
+        (wants / UNIT).symlink_to('../' + UNIT)
+        (tree / 'run/sshd').mkdir(parents=True, exist_ok=True)
+        os.mknod(tree / 'dev/null', stat.S_IFCHR | 0o666, os.makedev(1, 3))
+        (tree / 'dev/null').chmod(0o666)
+        checked(['mount', '-t', 'proc', 'proc', str(tree / 'proc')])
+        try:
+            preboot = checked(['chroot', str(tree), '/usr/bin/python3.14', '-B',
+                '/opt/fc-source/scripts/owner_week_issuance_images.py', '--finalize', role])
+            receiver = receiver_preboot(tree, keys, role) if role != 'RU' else None
+        finally:
+            checked(['umount', str(tree / 'proc')])
+        results[role] = dict(custody=custody(tree, role), preboot=json.loads(preboot.stdout),
+                            source_capsule=runtime.verify_capsule(tree / 'opt/fc-source', manifest), receiver=receiver)
+        if role == 'RU':
+            results[role]['carriers'] = prepare_carriers(tree, root)
+        if build_disks:
+            image = root / (role + '.img')
+            with image.open('xb') as output:
+                output.truncate(2 * 1024**3)
+            checked(['mkfs.ext4', '-q', '-F', '-d', str(tree), str(image)])
+            results[role]['offline'] = offline_image(root, image, role, manifest)
+        issuance.write(root / ('image-' + role + '.json'), results[role])
+        shutil.rmtree(tree)
+        shutil.rmtree(overlay)
+    issuance.write(root / 'final-images.json', dict(roles=results, final_role_images='PASS' if build_disks else 'NOT_BUILT',
+        boot_bindings='PENDING_REAL_BOOT', physical_attempts=0, physical_launch_allowed=False))
+    return results
+
+
+def offline_image(root, image, role, manifest):
+    extracted = root / ('offline-' + role)
+    extracted.mkdir(mode=0o700)
+    checked(['debugfs', '-R', 'rdump / ' + str(extracted), str(image)])
+    try:
+        runtime.verify_capsule(extracted / 'opt/fc-source', manifest)
+        result = custody(extracted, role)
+        audit = issuance.read(root / 'source-audit.json')
+        for name, expected in audit['source_files'].items():
+            path = extracted / runtime.native.RUNTIME.lstrip('/') / name
+            sandbox.require(issuance.core.digest(path.read_bytes()) == expected, 'ISSUANCE_IMAGE_RUNTIME_HASH')
+        sandbox.require(issuance.core.digest((extracted / runtime.native.PUBLIC.lstrip('/') / 'api.pyz').read_bytes()) ==
+                        runtime.native.API_SHA, 'ISSUANCE_IMAGE_API_HASH')
+        for entry in ('passwd', 'group'):
+            sandbox.require(any(line.startswith('family-restricted:') and ':991:' in line
+                for line in (extracted / 'etc' / entry).read_text().splitlines()), 'ISSUANCE_IMAGE_IDENTITY')
+        paths = ['etc/fc-fixture-role', 'etc/systemd/system/' + UNIT, 'opt/fc-test/host',
+                 'etc/ssh/sshd_config.fc-test', 'etc/fc-issuance-ssh/authorized_keys']
+        if role == 'RU':
+            paths += [str(Path(INTERPRETER).parents[1] / 'pyvenv.cfg').lstrip('/'),
+                str(Path(INTERPRETER).parents[1] / 'lib/python3.14/site-packages/fc-pinned.pth').lstrip('/'),
+                *(runtime.native.BASE.lstrip('/') + '/' + name for name in
+                  ('controller-fleet.json', 'node-fleet.json', 'gateway-routes.json'))]
+            sandbox.require((extracted / 'var/lib/fc-issuance-runtime').is_dir(), 'ISSUANCE_RUNTIME_STATE')
+            sandbox.require(issuance.core.digest((extracted / issuance.LAUNCHER.lstrip('/')).read_bytes()) ==
+                            issuance.LAUNCHER_SHA, 'ISSUANCE_IMAGE_LAUNCHER_HASH')
+            for consumer in ('credential-renewal', 'restricted-directory-sync'):
+                unit = 'etc/systemd/system/family-connect-' + consumer + '.service'
+                paths += [unit, unit + '.d/route.conf']
+                raw = (extracted / unit).read_text()
+                sandbox.require('ExecStart=' + INTERPRETER in raw and 'ReadWritePaths=/opt/fc-issuance ' in raw,
+                                'ISSUANCE_IMAGE_EXECSTART')
+        else:
+            paths += [str(runtime.HELPER).lstrip('/'), str(runtime.SNAPSHOT).lstrip('/'),
+                      str(runtime.CONTEXT).lstrip('/'), 'etc/sudoers.d/fc-issuance']
+            sandbox.require(issuance.core.digest((extracted / str(runtime.PUBLISHER).lstrip('/')).read_bytes()) ==
+                            runtime.PUBLISHER_SHA, 'ISSUANCE_IMAGE_PUBLISHER_HASH')
+            snapshot = issuance.read(extracted / str(runtime.SNAPSHOT).lstrip('/'))
+            sandbox.require(snapshot['renewal_helper_sha256'] == issuance.core.digest(
+                (extracted / str(runtime.HELPER).lstrip('/')).read_bytes()) and
+                snapshot['profile_locator_sha256'] == issuance.core.digest(
+                (extracted / str(runtime.ROOT).lstrip('/') / role / 'locator.json').read_bytes()),
+                'ISSUANCE_IMAGE_HELPER_BINDINGS')
+        hashes = {name: issuance.core.digest((extracted / name).read_bytes()) for name in paths}
+        metadata = {name: checked(['debugfs', '-R', 'stat /' + name, str(image)]).stdout.decode()
+                    for name in paths}
+        sandbox.require(all('Inode:' in value for value in metadata.values()), 'ISSUANCE_IMAGE_BINDING_ABSENT')
+        result.update(method='read-only debugfs rdump/stat; no mount', hashes=hashes, metadata=metadata,
+                      source_count=len(manifest), runtime_inode_binding='DEFERRED_UNTIL_BOOT')
+        return result
+    finally:
+        shutil.rmtree(extracted)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--finalize', choices=issuance.ROLES)
+    parser.add_argument('--prepare')
+    arguments = parser.parse_args()
+    if arguments.finalize:
+        print(json.dumps(finalize(arguments.finalize), sort_keys=True))
+    elif arguments.prepare:
+        prepare_images(arguments.prepare)
+    else:
+        parser.error('explicit preparation mode required; physical execution is not implicit')

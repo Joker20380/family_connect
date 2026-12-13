@@ -1,11 +1,22 @@
 # Текущее состояние / Current state
 
-13December — **ACTUAL-SCHEDULED-ISSUANCE-R2 in progress: journal race corrected; physical attempts0.**
-Independent-process/descriptors regression on7f8bf2df reproduced two concurrent unacknowledged intents
-for different actions and operations. Per-journal flock now serializes pending scan/durable publication
-and acknowledgement; process exit/lost ACK remain fail-closed.67 focused checks PASS,3 retained-input
-tests skipped without their environment. Final-image/preboot integration is still in progress; this
-source checkpoint is NOT issuance acceptance. Production connections/mutations0/0; versions unchanged.
+13December — **ACTUAL-SCHEDULED-ISSUANCE-R2: final role images/preboot PASS; overall PARTIAL, STOP.**
+Base7f8bf2df; journal fix03abfcde pushed. Three independent ext4 images built from one keyless base with
+hardlinked common files/role overlays,22-file manifests on both crossings, role-only private-key custody.
+Independent read-only debugfs audit3/3 PASS; actual final-tree SSH UID/GID991 snapshot/helper-inspect2/2
+and actual publisher on independently extracted images2/2 PASS. RU venv/imports/configurations, NEW
+carrier overrides, canonical0640 root:991 and private0700/0600 checked. Final device/inode bindings remain
+explicitly pending real boot. No physical VM attempt was consumed. Per-journal flock closes reproduced
+cross-action/new-operation race; lost ACK, post-intent failure and SIGKILL remain UNKNOWN/no replay.
+604 targeted/adjacent tests PASS (no skips),10 public-only cryptographic/preboot mutations rejected.
+Passive NEW collector/correlation and strict independent validation contracts added, NOT physically
+qualified. Missing: dedicated issuance orchestrator, guest receiver observation windows, timer/process
+sample producers, full evidence assembly and flush/cleanup integration. Generic transport launcher
+explicitly refuses issuance images; NOT_RUN/self-declared PASS cannot return successful issuance exit.
+Three own final disks retained for that named integration gate (2,307,956,736 allocated bytes), fresh
+validity must be rechecked/rebuilt before use; other own build copies/keys/containers/test scratch removed.
+LinuxData free35,373,871,104 (>12GiB); root9,079,709,696 at13:03UTC.42pins verified,19 historical images
+untouched. Production0/0; versions/public/invitation/catalog unchanged; no2B.2/authority transfer/apply.
 
 13December — **ACTUAL-SCHEDULED-ISSUANCE-R1: PARTIAL integration; physical NOT_RUN, zero VM attempts.**
 Basebda9e61e, production connections/mutations0/0. New canonical receiver uses unchanged profile_snapshot

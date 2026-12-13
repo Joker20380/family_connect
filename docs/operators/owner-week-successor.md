@@ -1,5 +1,29 @@
 # OWNER week-to-week preparation v1
 
+## Actual issuance R2 image checkpoint (13 December)
+
+**Final ext4/preboot PASS; physical launcher still inadmissible.** Build a fresh private output using
+`tests/fixtures/owner_week_issuance_images_preboot.py --output NEW_DIRECTORY --package ACCEPTED_PACKAGE
+--finite FINITE_RUNTIME --dependencies PINNED_DEPENDENCIES --publisher PINNED_MESH_CORE --trust TRUST
+--tools TOOLS --inventory INVENTORY` with the existing qualified Python environment. The fixture checks
+capacity/pins, exports the maintained base once, stages full source manifests on both boundaries and
+generates fresh test-only authority inside a networkless builder. It does not expose /dev/kvm or boot.
+Final disks are independent ext4; temporary common files are hardlinked, not three full tree copies.
+
+Inspect `final-images.json` and independent debugfs readback, not merely stage_guest_payload output.
+Actual role SSH snapshot/helper preboot and current venv/ExecStart/source/metadata checks are required.
+Boot must call `owner_week_issuance_images.finalize(boot=True)` after final filesystem installation:
+NL locator inode/device rebind precedes receiver/helper binding. Never open private directories to991.
+Runtime-generated /run sockets/process/session/namespace identities cannot be accepted offline.
+
+`owner_week_service_sandbox.inside` rejects issuance markers until a dedicated physical orchestrator is
+implemented. Missing producers: per-NL empty-journal observation windows, continuous timer/runtime
+process samples and full distributed report/flush/cleanup assembly. The passive observer and independent
+validator are implementation contracts, not recorded physical PASS. Actual issuance classification
+requires complete raw independent validation; transport NOT_RUN is never successful here.
+Recheck natural due, validity margin and source/image manifests immediately before a future authorized
+single run; recreate authority if stale. Preserve all earlier19 disks/42pins. No production/2B.2.
+
 ## Actual issuance R1 integration (13 December)
 
 **PARTIAL; no physical launcher admission.** `owner_week_issuance_runtime.py` adds the canonical

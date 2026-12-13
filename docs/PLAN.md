@@ -21,11 +21,17 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-13December — **Selected ACTUAL-SCHEDULED-ISSUANCE-R2: authorized bounded integration in progress.**
-Continue final role images/offline verification first, then physical admission only with complete
-boot/runtime/route/distributed validation. Journal concurrent pending-scan race reproduced and fixed;
-67 targeted tests PASS,3 environment-dependent skips. Physical attempts0; no UNKNOWN replay, no
-production/2B.2/authority transfer. This checkpoint does not accept or launch incomplete images.
+13December — **Selected ACTUAL-SCHEDULED-ISSUANCE-R2 bounded iteration complete: PARTIAL; STOP.**
+Final role ext4 images3/3 and independent offline audits PASS; final-tree real SSH/helper and actual
+publisher preboot2/2 PASS.22-file capsules/NEW carriers/venv/role custody complete.604 tests PASS,
+10 public-material mutations rejected; concurrent journal and process-death no-replay gates corrected.
+Physical attempts0; runtime inode finalization remains a boot-only gate. Exact remaining integration:
+dedicated issuance host/runner orchestration (generic inside() deliberately refuses this mode), per-NL
+observation-window arming/closing, continuous timer-state/runtime-process producers, report assembly
+for validate_physical(), and physical flush/cleanup orchestration. Collector and validators are source
+contracts with offline tests, not evidence of scheduled issuance. Keep final images locally only until
+the next selected admission/rebuild; regenerate fresh authority if validity margin is insufficient.
+No production/2B.2/authority transfer; no automatic continuation after this checkpoint.
 
 13December — **ACTUAL-SCHEDULED-ISSUANCE-R1 bounded integration PARTIAL; physical NOT_RUN; STOP.**
 Canonical dual-dispatch main and narrow root helper now pass real loopback SSH as UID991; actual pinned

@@ -1,0 +1,73 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from scripts import owner_week_issuance_images as images
+from scripts import owner_week_issuance_runtime as runtime
+from scripts import owner_week_issuance_sandbox as issuance
+from scripts import owner_week_service_sandbox as sandbox
+
+
+def test_capsule_covers_both_crossings_and_verifies_content(tmp_path):
+    first = runtime.stage_capsule(tmp_path / 'runner')
+    assert set(runtime.SOURCE_FILES) <= set(first)
+    assert set(sandbox.FILES) <= set(first)
+    assert runtime.verify_capsule(tmp_path / 'runner', first) == first
+    second = runtime.stage_capsule(tmp_path / 'guest', tmp_path / 'runner')
+    assert runtime.verify_capsule(tmp_path / 'guest', first) == second == first
+    (tmp_path / 'guest/scripts/owner_week_issuance_sandbox.py').write_text('corrupted')
+    with pytest.raises(Exception, match='ISSUANCE_CAPSULE_HASH'):
+        runtime.verify_capsule(tmp_path / 'guest', first)
+
+
+def test_missing_capsule_member_rejected_even_with_matching_manifest(tmp_path):
+    manifest = runtime.stage_capsule(tmp_path)
+    manifest.pop('scripts/owner_week_issuance_runtime.py')
+    (tmp_path / 'issuance-sources.json').write_text(json.dumps(manifest))
+    with pytest.raises(Exception, match='ISSUANCE_CAPSULE_COMPLETE'):
+        runtime.verify_capsule(tmp_path, manifest)
+
+
+def test_unmanifested_executable_cannot_shadow_dependencies(tmp_path):
+    manifest = runtime.stage_capsule(tmp_path)
+    (tmp_path / 'json.py').write_text('shadow module')
+    with pytest.raises(Exception, match='ISSUANCE_CAPSULE_UNMANIFESTED'):
+        runtime.verify_capsule(tmp_path, manifest)
+
+
+def test_private_key_census_recognizes_json_encoded_keys(tmp_path):
+    key = '-----BEGIN PRIVATE KEY-----\n' + 'A' * 64 + '\n-----END PRIVATE KEY-----'
+    (tmp_path / 'profile.json').write_text(json.dumps(dict(private_key=key)))
+    (tmp_path / 'source.py').write_text("kind = 'PRIVATE KEY'")
+    assert images.private_key_locations(tmp_path) == {'profile.json'}
+
+
+@pytest.mark.parametrize('role', issuance.ROLES)
+def test_guest_sshd_uses_only_public_grants_without_opening_test_directory(role):
+    raw = images.ssh_config(role)
+    assert 'AuthorizedKeysFile /etc/fc-issuance-ssh/authorized_keys' in raw
+    assert '/source/' not in raw and 'HostKey /opt/fc-test/host' in raw
+    assert 'AllowTcpForwarding remote' in raw if role == 'RU' else 'AllowTcpForwarding no' in raw
+    assert 'AllowUsers root' in raw if role == 'RU' else 'AllowUsers family-restricted' in raw
+
+
+def test_issuance_builder_does_not_fall_through_legacy_root_setup(tmp_path, monkeypatch):
+    (tmp_path / 'issuance-mode.json').write_text('{}')
+    boot = tmp_path / 'clean-base/boot'
+    boot.mkdir(parents=True)
+    (boot / 'vmlinuz-test').touch()
+    (boot / 'initrd.img-test').touch()
+    calls = []
+    monkeypatch.setattr(images, 'prepare_images', lambda root, **kwargs: calls.append((root, kwargs)))
+    assert sandbox.prepare_images(tmp_path, build_disks=False) == (boot / 'vmlinuz-test', boot / 'initrd.img-test')
+    assert calls == [(tmp_path, dict(build_disks=False))]
+
+
+def test_role_custody_rejects_foreign_role_before_image_admission(tmp_path):
+    tmp_path.chmod(0o755)
+    root = tmp_path / 'opt/fc-issuance'
+    (root / 'RU').mkdir(parents=True)
+    (root / 'NL1').mkdir()
+    with pytest.raises(Exception, match='ISSUANCE_FOREIGN_ROLE'):
+        images.custody(tmp_path, 'RU')

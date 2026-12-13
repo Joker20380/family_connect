@@ -347,6 +347,10 @@ def guest_setup():
         'PidFile /run/fc-test-sshd.pid\nAuthorizedKeysFile /opt/fc-test/authorized_keys\n'
         'PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin prohibit-password\n'
         'UsePAM no\nStrictModes yes\nAllowTcpForwarding remote\nGatewayPorts no\nLogLevel VERBOSE\n')
+    if Path('/opt/fc-test/issuance-mode.json').exists():
+        from scripts import owner_week_issuance_images as issuance_images
+        put('/etc/ssh/sshd_config.fc-test', issuance_images.ssh_config(role))
+        save('/opt/fc-test/boot-bindings.json', issuance_images.finalize(role, boot=True))
     put('/run/systemd/system/fc-test-sshd.service', '[Service]\nExecStart=/usr/sbin/sshd -D -e -f '
         '/etc/ssh/sshd_config.fc-test\nRestart=no\n', 0o644)
     run(['systemctl', 'daemon-reload'])
@@ -764,6 +768,9 @@ def guest_agent():
             try:
                 request = json.loads(raw)
                 action = request['action']
+                if Path('/opt/fc-test/issuance-mode.json').exists():
+                    require(not action.startswith(('root-', 'timer-', 'combined-', 'load-', 'http-', 'life-')),
+                            'ISSUANCE_LEGACY_CONSUMER_FORBIDDEN')
                 if Path('/opt/fc-test/combined.json').exists() and guest_boundary() == 'RU':
                     require(action not in ('root-qualify', 'load-qualify', 'http-qualify', 'http-next', 'http-close')
                         and (not action.startswith('life-') or action == 'life-readback'), 'COMBINED_USE_ADMISSION_GATE')
@@ -853,6 +860,10 @@ def write_response(channel, raw, deadline):
 
 
 def prepare_images(root, *, build_disks=True):
+    if (root / 'issuance-mode.json').exists():
+        from scripts import owner_week_issuance_images as issuance_images
+        issuance_images.prepare_images(root, build_disks=build_disks)
+        return next((root / 'clean-base/boot').glob('vmlinuz-*')), next((root / 'clean-base/boot').glob('initrd.img-*'))
     if (root / 'combined.json').exists() and build_disks:
         marker = json.loads((root / 'combined.json').read_bytes())
         require(marker.get('mode') == 'combined-runtime' and marker.get('physical_dispatch_allowed') is True
@@ -1120,6 +1131,7 @@ def boot_guests(root, kernel, initrd, guests):
 
 def inside(root):
     os.umask(0o077)
+    require(not (root / 'issuance-mode.json').exists(), 'ISSUANCE_DEDICATED_ORCHESTRATOR_REQUIRED')
     require(not run(['ip', 'route', 'show', 'default']).stdout.strip(), 'RUNNER_NETWORK')
     for executable in ('qemu-system-x86_64', 'ssh-keygen', 'mkfs.ext4', 'tar', 'ip'):
         require(shutil.which(executable) is not None, 'RUNNER_EXECUTABLE_MISSING:' + executable)
@@ -1363,7 +1375,10 @@ def preserve_unknown_images(result):
         acceptance(result)['transport_run_acceptance'] != 'PASS')
 
 
-def host_exit_code(inside_code, outcome, cleanup):
+def host_exit_code(inside_code, outcome, cleanup, *, actual_issuance=False):
+    if actual_issuance or (outcome or {}).get('selected_native_consumer') == 'actual-issuance':
+        from scripts import owner_week_issuance_acceptance as issuance_acceptance
+        return issuance_acceptance.classify(inside_code, outcome, cleanup)['launcher_exit_code']
     verified = outcome is not None and acceptance(outcome)['transport_run_acceptance'] == 'PASS'
     if outcome is not None:
         verified = verified and native_acceptance(outcome) in ('PASS', 'NOT_RUN')
@@ -1371,7 +1386,10 @@ def host_exit_code(inside_code, outcome, cleanup):
     return 0 if inside_code == 0 and verified and removed else 1
 
 
-def final_classification(inside_code, outcome, cleanup):
+def final_classification(inside_code, outcome, cleanup, *, actual_issuance=False):
+    if actual_issuance or (outcome or {}).get('selected_native_consumer') == 'actual-issuance':
+        from scripts import owner_week_issuance_acceptance as issuance_acceptance
+        return issuance_acceptance.classify(inside_code, outcome, cleanup)
     return dict(**acceptance(outcome or {}),
         runtime_cleanup='PASS' if outcome and outcome.get('process_cleanup') is True and
             all(cleanup.get(key) is True for key in ('container_absent', 'sockets_removed')) else 'UNKNOWN',
