@@ -2,12 +2,15 @@
 
 import argparse
 import base64
+from contextlib import contextmanager
+import fcntl
 import json
 import math
 import os
 from pathlib import Path
 import re
 import sys
+import stat
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -376,7 +379,24 @@ class DispatchJournal:
         self.directory = Path(directory)
         self.directory.mkdir(mode=0o700, parents=True, exist_ok=True)
 
-    def intent(self, *, operation, action, role, request_sha256, sandbox_operation, generation, connection):
+    @contextmanager
+    def locked(self):
+        descriptor = os.open(self.directory / '.journal.lock', os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+        try:
+            metadata = os.fstat(descriptor)
+            core.require(stat.S_ISREG(metadata.st_mode) and metadata.st_nlink == 1 and
+                         metadata.st_uid == os.geteuid() and stat.S_IMODE(metadata.st_mode) == 0o600,
+                         'ISSUANCE_JOURNAL_LOCK_METADATA')
+            fcntl.flock(descriptor, fcntl.LOCK_EX)
+            yield
+        finally:
+            os.close(descriptor)
+
+    def intent(self, **fields):
+        with self.locked():
+            return self._intent(**fields)
+
+    def _intent(self, *, operation, action, role, request_sha256, sandbox_operation, generation, connection):
         from scripts.owner_week_service_sandbox import save
         record = safe_record(stage='INTENT', at=time.time(), operation=operation, action=action, role=role,
             request_sha256=request_sha256, sandbox_operation=sandbox_operation, generation=generation, connection=connection)
@@ -396,6 +416,10 @@ class DispatchJournal:
         return token
 
     def acknowledge(self, token, *, response_sha256, returncode, outcome):
+        with self.locked():
+            return self._acknowledge(token, response_sha256=response_sha256, returncode=returncode, outcome=outcome)
+
+    def _acknowledge(self, token, *, response_sha256, returncode, outcome):
         from scripts.owner_week_service_sandbox import save
         core.require(re.fullmatch('[a-f0-9]{64}', token), 'ISSUANCE_INTENT_ID')
         intent = read(self.directory / (token + '.intent.json'))

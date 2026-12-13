@@ -21,6 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+13December — **Selected ACTUAL-SCHEDULED-ISSUANCE-R2: authorized bounded integration in progress.**
+Continue final role images/offline verification first, then physical admission only with complete
+boot/runtime/route/distributed validation. Journal concurrent pending-scan race reproduced and fixed;
+67 targeted tests PASS,3 environment-dependent skips. Physical attempts0; no UNKNOWN replay, no
+production/2B.2/authority transfer. This checkpoint does not accept or launch incomplete images.
+
 13December — **ACTUAL-SCHEDULED-ISSUANCE-R1 bounded integration PARTIAL; physical NOT_RUN; STOP.**
 Canonical dual-dispatch main and narrow root helper now pass real loopback SSH as UID991; actual pinned
 mesh-core publication, exact ExecStart config paths and role payload/source capsule staging pass preboot.

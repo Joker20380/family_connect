@@ -1,5 +1,17 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## ACTUAL-SCHEDULED-ISSUANCE-R2 journal checkpoint — 13 December
+
+Base7f8bf2df, selected dad9, production0/0 and physical attempts0. Independent forked processes with
+independent journal descriptors reproduce acquire/quiesce and concurrent-new-operation admission
+before either ACK (two baseline failures). A shared persistent per-journal flock now covers the entire
+pending scan and durable create-only intent publication, and ACK publication. Same-action refusal,
+lost ACK, refusal, process exit and continuation after confirmed ACK remain covered.67 focused tests
+PASS,3 retained-environment skips. Images/boot/runtime integration remains in progress; NOT acceptance.
+No installed/public/invitation/catalog version changes or rollout. Rollback is ordinary source revert,
+not deployment; existing immutable inputs and historical UNKNOWN evidence remain untouched.
+Private evidence: `week-successor-2b1-actual-issuance-r2-20261213/journal-before.log`, `tests-journal.log`.
+
 ## ACTUAL-SCHEDULED-ISSUANCE-R1 — 13 December
 
 **PARTIAL integration checkpoint; physical NOT_RUN; zero KVM attempts.** Basebda9e61e remote/clean tree

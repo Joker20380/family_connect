@@ -1,5 +1,12 @@
 # Текущее состояние / Current state
 
+13December — **ACTUAL-SCHEDULED-ISSUANCE-R2 in progress: journal race corrected; physical attempts0.**
+Independent-process/descriptors regression on7f8bf2df reproduced two concurrent unacknowledged intents
+for different actions and operations. Per-journal flock now serializes pending scan/durable publication
+and acknowledgement; process exit/lost ACK remain fail-closed.67 focused checks PASS,3 retained-input
+tests skipped without their environment. Final-image/preboot integration is still in progress; this
+source checkpoint is NOT issuance acceptance. Production connections/mutations0/0; versions unchanged.
+
 13December — **ACTUAL-SCHEDULED-ISSUANCE-R1: PARTIAL integration; physical NOT_RUN, zero VM attempts.**
 Basebda9e61e, production connections/mutations0/0. New canonical receiver uses unchanged profile_snapshot
 cd1ca4b1 main/Configuration/dispatch with ProfileStoredfb353ee/API24713376, UID/GID991, restricted-sync
