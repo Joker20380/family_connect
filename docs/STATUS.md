@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+13December — **OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE-R2: source checkpoint; physical PENDING.**
+Base91424a3f remote verified; no competing sandbox operation. Five new validator counterexamples
+reproduced before repair.78 scoped tests PASS; pinned259.9 introspection confirms RefUnit/UnrefUnit,
+private D-Bus ABI and networkless ROOT/unit preboot PASS. A finite sandbox observer retains all four
+units on one live connection, checked across controller instances; each ref/unref has durable receipts.
+Independent per-unit diagnostics survive observer failure. Terminal PID/start/exit evidence binds the
+same OLD/NEW invocation without inventing cleared properties; held timers/jobs/timestamps are checked.
+Exactly one fresh KVM qualification remains; production0/0, issuance NOT_RUN, overall2B.1 NOT_ACCEPTED.
+
 13December — **OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE-R1: physical FAIL; STOP.**
 Executed361eb115 once: preview-sandbox-039fae9822794d28;59 scoped tests and networkless preboot PASS.
 Seven supplied counterexamples plus foreign restored invocation reproduced before repair. Protected

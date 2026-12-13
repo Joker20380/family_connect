@@ -2,6 +2,18 @@
 
 ## Timer lifecycle sandbox (13 December)
 
+**R2 source checkpoint, physical PENDING.** `owner_week_timer_observer.py` runs only behind the KVM
+boundary. Its single live sd-bus connection acquires all four RefUnit references after fixture setup,
+before HOLD, and remains until final post-drain receiver readback. Separate busctl processes do not
+own those references. PID/starttime/boot/operation/peer credentials/connection identity are checked
+on every observation; GetUnit confirms continued availability through daemon-reload. Lost observer
+refuses further effects; no LoadUnit, enablement/dependency/GC changes or observer restart fallback.
+Explicit UnrefUnit receipts and pidfd-confirmed exit close successful observer lifecycle. Failed/unknown
+unref is never retried; disconnect releases that connection's references. Independent diagnostics read
+each unit/controller journal/client records without the primary observer. Positive typed timer times
+and terminal ExecMainPID/start/exit/status bind OLD/NEW even if systemd clears InvocationID; actual
+empty fields stay empty. Offline/preboot proof does not establish physical acceptance.
+
 **Latest R1 authorization consumed; FAIL/STOP.** Source361eb115, operation
 preview-sandbox-039fae9822794d28: protected automatic OLD native4/4 PASS after moving route observation
 to the RU controller and serializing scoped native permits. Both oneshots remain concurrent. Seven

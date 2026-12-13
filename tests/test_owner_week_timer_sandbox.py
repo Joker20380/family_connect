@@ -255,6 +255,8 @@ def test_real_backend_refuses_host_before_any_systemctl(monkeypatch):
 
 def test_real_backend_queries_independent_units_with_repeated_properties(monkeypatch):
     backend = object.__new__(timers.SystemdBackend)
+    backend.manifest = dict(operation='operation')
+    monkeypatch.setattr(timers.observer, 'request', lambda: dict(identity=dict(operation='operation'), referenced=list(timers.observer.UNITS)))
     calls = []
     def run(arguments):
         from types import SimpleNamespace
@@ -336,9 +338,12 @@ def physical_report(monkeypatch):
         held_quiet=True, recovery_no_effect=True, switch={node: {} for node in timers.core.NODES},
         old_readbacks={node: dict(inspect={}, snapshot={}) for node in timers.core.NODES})
     report['readbacks'] = copy.deepcopy(report['old_readbacks'])
+    reference = dict(status='PASS', identity=dict(operation=operation, boot='boot', connection=':1.9'), referenced=list(timers.observer.UNITS))
+    report['setup'] = dict(observer=reference)
+    report['observer_release'] = dict(status='PASS', identity=reference['identity'], referenced=[], released=list(timers.observer.UNITS), exited=True)
     report['switch'] = {node: {field: field for field in
         ('port', 'listener_inode', 'session', 'owner', 'forward', 'gateway', 'owner_client')} for node in timers.core.NODES}
-    actions = ['timer-setup', 'timer-capture', 'timer-hold', 'timer-release', 'timer-switch', 'timer-restore', 'timer-cleanup']
+    actions = ['timer-setup', 'timer-capture', 'timer-hold', 'timer-release', 'timer-switch', 'timer-restore', 'timer-cleanup', 'timer-observer-release']
     report['rpc_attempts'] = {action+'---': dict(dispatched=True, acknowledged=True, outcome='ACKNOWLEDGED') for action in actions}
     for generation, pid in [('old', 7), ('new', 8)]:
         observed = report['generations'][generation] = dict(states=copy.deepcopy(backend.states), results={},
@@ -346,8 +351,10 @@ def physical_report(monkeypatch):
             parent_mount_namespace='controller', monotonic_usec=500)
         for name in timers.TIMERS:
             state = observed['states'][name]
+            state['observer'] = copy.deepcopy(reference)
             state['service'].update(MainPID=str(pid), InvocationID=generation+'-'+name, ActiveState='activating',
-                                    SubState='start', ControlGroup='/unit/'+name, start_monotonic_usec=200 if generation=='old' else 400)
+                                    SubState='start', ControlGroup='/unit/'+name, start_monotonic_usec=200 if generation=='old' else 400,
+                                    ExecMainPID=str(pid), ExecMainCode='1', exit_monotonic_usec=450)
             state['timer'].update(InvocationID=generation+'-timer-'+name, trigger_monotonic_usec=190 if generation=='old' else 390,
                                   active_monotonic_usec=100 if generation=='old' else 300)
             expected = observed['bindings'][name] = dict(wrapper_sha256='wrapper', sockets={}, operation=generation,
@@ -376,7 +383,9 @@ def physical_report(monkeypatch):
         old['service'].update(MainPID='0', ActiveState='inactive', SubState='dead')
         report['drained'][name] = copy.deepcopy(old)
         report['restore'][name] = dict(restored=True, observed=copy.deepcopy(report['generations']['new']['states'][name]))
+        report['final']['states'][name] = copy.deepcopy(report['generations']['new']['states'][name])
         report['final']['states'][name]['timer']['ActiveState'] = 'inactive'
+        report['final']['states'][name]['service'].update(MainPID='0', ActiveState='inactive', SubState='dead')
     report['restored_again'] = copy.deepcopy(report['restore'])
     report['cleanup'] = dict(before=copy.deepcopy(report['generations']['new']['states']))
     report['records'] = {node: report['generations']['old']['records'][node]+report['generations']['new']['records'][node] for node in timers.core.NODES}
@@ -454,3 +463,70 @@ def test_extended_timer_proof_refuses_incomplete_evidence(physical_report, defec
     else:
         physical_report['dispatch_readbacks']['old-renewal-nl1']['after'] = []
     assert timers.acceptance(physical_report) == 'NOT_ACCEPTED'
+
+
+@pytest.mark.parametrize('defect', ['held-active', 'drained-active', 'cleanup-invocation', 'final-invocation', 'zero-old-trigger'])
+def test_r2_counterexamples(physical_report, defect):
+    if defect == 'held-active':
+        physical_report['held_active']['states']['directory']['timer']['ActiveState'] = 'active'
+    elif defect == 'drained-active':
+        physical_report['drained']['directory']['timer']['ActiveState'] = 'active'
+    elif defect == 'cleanup-invocation':
+        physical_report['cleanup']['before']['directory']['service']['InvocationID'] = 'foreign'
+    elif defect == 'final-invocation':
+        physical_report['final']['states']['directory']['service']['InvocationID'] = 'foreign'
+    else:
+        physical_report['generations']['old']['states']['directory']['timer']['trigger_monotonic_usec'] = 0
+    assert timers.acceptance(physical_report) == 'NOT_ACCEPTED'
+
+
+@pytest.mark.parametrize('defect', ['lost-reference', 'not-exited', 'boot', 'old-start', 'exit-time', 'exit-pid', 'held-job', 'final-job'])
+def test_r2_observer_and_terminal_counterexamples(physical_report, defect):
+    if defect == 'lost-reference':
+        physical_report['drained']['renewal']['observer']['identity']['connection'] = ':1.10'
+    elif defect == 'not-exited':
+        physical_report['observer_release']['exited'] = False
+    elif defect == 'boot':
+        physical_report['setup']['observer']['identity']['boot'] = 'foreign'
+    elif defect == 'old-start':
+        physical_report['generations']['old']['states']['renewal']['service']['start_monotonic_usec'] = 1
+    elif defect == 'exit-time':
+        physical_report['final']['states']['renewal']['service']['exit_monotonic_usec'] = 0
+    elif defect == 'exit-pid':
+        physical_report['final']['states']['renewal']['service']['ExecMainPID'] = '999'
+    elif defect == 'held-job':
+        physical_report['held_active']['states']['renewal']['timer']['Job'] = 'pending'
+    else:
+        physical_report['final']['states']['renewal']['timer']['Job'] = 'pending'
+    assert timers.acceptance(physical_report) == 'NOT_ACCEPTED'
+
+
+def test_cleared_invocation_requires_exact_terminal_process_and_times(physical_report):
+    for state in (physical_report['drained']['renewal'], physical_report['final']['states']['renewal']):
+        state['service']['InvocationID'] = ''
+    assert timers.acceptance(physical_report) == 'PASS'
+
+
+def test_failure_diagnostics_survives_missing_unit_and_observer(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    monkeypatch.setattr(timers, 'TEST', tmp_path)
+    monkeypatch.setattr(timers.native, 'PRIVATE', str(tmp_path))
+    monkeypatch.setattr(timers.observer, 'request', lambda: pytest.fail('must not use observer'))
+    def run(arguments, **kwargs):
+        if arguments[2] == timers.TIMERS['directory']:
+            raise TimeoutError()
+        return SimpleNamespace(returncode=0, stdout=b'MainPID=0\nActiveState=inactive\n')
+    monkeypatch.setattr(timers.sandbox, 'run', run)
+    result = timers.failure_diagnostics()
+    assert len(result['units']) == 4
+    assert result['units'][timers.TIMERS['directory']]['outcome'] == 'UNKNOWN'
+    assert result['units'][timers.SERVICES['directory']]['properties']['MainPID'] == '0'
+
+
+def test_observer_loss_blocks_hold_without_effect(context, monkeypatch):
+    controller, backend = context
+    controller.capture()
+    monkeypatch.setattr(backend, 'observe', lambda name: (_ for _ in ()).throw(ValueError('TIMER_OBSERVER_LOST')))
+    with pytest.raises(ValueError, match='OBSERVER_LOST'):
+        controller.hold()
+    assert backend.effects == []

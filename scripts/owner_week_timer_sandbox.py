@@ -16,13 +16,14 @@ from scripts import owner_week_service_sandbox as sandbox
 from scripts import owner_week_root_sandbox as native
 from scripts import owner_week_preflight as preflight
 from scripts import owner_week_successor as core
+from scripts import owner_week_timer_observer as observer
 
 TIMERS = {'renewal': 'family-connect-credential-renewal.timer',
           'directory': 'family-connect-restricted-directory-sync.timer'}
 SERVICES = {name: timer[:-6] + '.service' for name, timer in TIMERS.items()}
 TEST = Path('/opt/fc-test')
 FIELDS = ('Id', 'LoadState', 'ActiveState', 'SubState', 'UnitFileState', 'InvocationID', 'ControlGroup',
-          'MainPID', 'ControlPID', 'Result', 'ExecMainStatus', 'Job', 'Type', 'Unit', 'Triggers',
+          'MainPID', 'ControlPID', 'ExecMainPID', 'ExecMainCode', 'Result', 'ExecMainStatus', 'Job', 'Type', 'Unit', 'Triggers',
           'TimersMonotonic', 'TimersCalendar', 'Persistent', 'AccuracyUSec',
           'RandomizedDelayUSec', 'LastTriggerUSecMonotonic', 'FragmentPath', 'DropInPaths',
           'NeedDaemonReload', 'BindPaths', 'BindReadOnlyPaths', 'ExecStart')
@@ -43,6 +44,12 @@ def idle(state):
             state['MainPID'] == '0' and state['Job'] in ('', '0') and
             state['Result'] == 'success' and state['ExecMainStatus'] == '0' and
             state.get('ControlPID', '0') == '0' and not state.get('cgroup_members', []))
+
+
+def terminal_identity(state, original):
+    return (idle(state) and state['InvocationID'] in ('', original['InvocationID']) and
+            state['ExecMainPID'] == original['MainPID'] and state['ExecMainCode'] == '1' and
+            0 < state['start_monotonic_usec'] == original['start_monotonic_usec'] <= state['exit_monotonic_usec'])
 
 
 class Controller:
@@ -172,8 +179,9 @@ class Controller:
             states = {name: self.held(name, initial) for name in TIMERS}
             for name, state in states.items():
                 self.backend.verify_binding(name, 'old', state)
-                core.require(idle(state['service']) and state['service']['InvocationID'] ==
-                             initial['states'][name]['service']['InvocationID'], 'TIMER_WRITER_UNSETTLED')
+                original = initial['states'][name]['service']
+                core.require(idle(state['service']) and (state['service']['InvocationID'] == original['InvocationID'] or
+                             terminal_identity(state['service'], original)), 'TIMER_WRITER_UNSETTLED')
             if (self.directory / 'drained.json').exists():
                 core.require(read(self.directory / 'drained.json') == states, 'TIMER_DRAIN_CHANGED')
             else:
@@ -274,13 +282,17 @@ class SystemdBackend:
 
     def observe(self, name):
         core.require(name in TIMERS, 'TIMER_ALLOWLIST')
+        reference = observer.request()
+        core.require(reference['identity']['operation'] == self.manifest['operation'] and
+                     reference['referenced'] == list(observer.UNITS), 'TIMER_OBSERVER_BINDING')
         timer, service = self.unit(TIMERS[name]), self.unit(SERVICES[name])
         def dbus(*arguments):
             value = json.loads(sandbox.run(['busctl', '--json=short', *arguments]).stdout)['data']
             return value[0] if isinstance(value, list) and len(value) == 1 else value
         for unit, state, interface, properties in (
                 (TIMERS[name], timer, 'Timer', {'trigger_monotonic_usec': 'LastTriggerUSecMonotonic'}),
-                (SERVICES[name], service, 'Service', {'start_monotonic_usec': 'ExecMainStartTimestampMonotonic'})):
+                (SERVICES[name], service, 'Service', {'start_monotonic_usec': 'ExecMainStartTimestampMonotonic',
+                                                    'exit_monotonic_usec': 'ExecMainExitTimestampMonotonic'})):
             path = dbus('call', 'org.freedesktop.systemd1', '/org/freedesktop/systemd1',
                         'org.freedesktop.systemd1.Manager', 'GetUnit', 's', unit)
             for output, prop in properties.items():
@@ -294,7 +306,8 @@ class SystemdBackend:
             core.require(group.startswith('/') and '..' not in Path(group).parts, 'TIMER_CGROUP_PATH')
             for path in (Path('/sys/fs/cgroup') / group.lstrip('/')).rglob('cgroup.procs'):
                 service['cgroup_members'].extend(path.read_text().split())
-        return dict(timer=timer, service=service)
+        core.require(observer.request() == reference, 'TIMER_OBSERVER_CHANGED')
+        return dict(timer=timer, service=service, observer=reference)
 
     def hold_owner(self, name):
         path = TEST / ('timer-hold-' + name + '.json')
@@ -384,7 +397,8 @@ def fixture_setup():
         if name == 'renewal':
             sandbox.run(['systemctl', 'enable', '--runtime', TIMERS[name]])
         sandbox.run(['systemctl', 'start', TIMERS[name]])
-    result = dict(operation=operation, test_schedule='OnActiveSec=1s; OnUnitInactiveSec=2s', issuance='NOT_RUN')
+    references = observer.start(operation)
+    result = dict(operation=operation, test_schedule='OnActiveSec=1s; OnUnitInactiveSec=2s', issuance='NOT_RUN', observer=references)
     sandbox.save(TEST / 'timer-setup.ack.json', result)
     return result
 
@@ -393,6 +407,10 @@ def guest_action(action, request):
     core.require(sandbox.guest_boundary() == 'RU', 'TIMER_RU_SANDBOX_ONLY')
     if action == 'timer-setup':
         return fixture_setup()
+    if action == 'timer-diagnostics':
+        return failure_diagnostics()
+    if action == 'timer-observer-release':
+        return observer.release()
     backend = SystemdBackend()
     operation = backend.manifest['operation']
     controller = Controller(TEST / 'timer-journal', backend, operation, read(TEST / 'new.json')['operation'])
@@ -445,6 +463,32 @@ def guest_action(action, request):
                'timer-restore': controller.restore, 'timer-reconcile': controller.reconcile}
     core.require(action in methods, 'TIMER_ACTION')
     return methods[action]()
+
+
+def failure_diagnostics():
+    result = dict(boot=Path('/proc/sys/kernel/random/boot_id').read_text().strip(), units={}, controller={}, clients={}, observer={})
+    failure = TEST / 'first-failure-RU.json'
+    if failure.exists():
+        first = read(failure)
+        result['first_failure'] = {key: first.get(key) for key in ('at', 'stage', 'error_type')}
+        reason = first.get('reason', '')
+        result['first_failure']['category'] = reason if re.fullmatch('[A-Z_]{1,96}', reason) else (
+            'DBUS_UNIT_NOT_LOADED' if 'not loaded' in reason and 'busctl' in reason else 'SEE_OBSERVER_OR_UNIT_DIAGNOSTICS')
+    for unit in observer.UNITS:
+        try:
+            value = sandbox.run(['systemctl', 'show', unit, '-p', ','.join(FIELDS)], timeout=3, check=False)
+            result['units'][unit] = dict(returncode=value.returncode,
+                properties=dict(line.split('=', 1) for line in value.stdout.decode().splitlines() if '=' in line))
+        except Exception as error:
+            result['units'][unit] = dict(category=type(error).__name__, outcome='UNKNOWN')
+    for label, paths in (('controller', list((TEST / 'timer-journal').glob('*.json')) + list(TEST.glob('timer-hold-*.json'))),
+                         ('observer', TEST.glob('timer-observer*.json')), ('clients', Path(native.PRIVATE).glob('timer-*.json'))):
+        for path in paths:
+            try:
+                result[label][path.name] = read(path)
+            except Exception as error:
+                result[label][path.name] = dict(category=type(error).__name__, outcome='UNKNOWN')
+    return result
 
 
 def release_writers(generation):
@@ -514,7 +558,7 @@ def acceptance(report):
     try:
         from scripts.owner_week_http_lifecycle_sandbox import verify_dispatch
         core.require(report['status'] == 'PASS' and not report['final']['unknown'], 'TIMER_FINAL')
-        actions = {'timer-' + action + '---' for action in ('setup', 'capture', 'hold', 'release', 'switch', 'restore', 'cleanup')}
+        actions = {'timer-' + action + '---' for action in ('setup', 'capture', 'hold', 'release', 'switch', 'restore', 'cleanup', 'observer-release')}
         actions.update('timer-dispatch-' + generation + '-' + name + '-' + node
                        for generation in ('old', 'new') for name in TIMERS for node in core.NODES)
         core.require(set(report['rpc_attempts']) == actions and all(entry['acknowledged'] is True and
@@ -523,11 +567,30 @@ def acceptance(report):
                      'TIMER_RPC_UNKNOWN')
         core.require(set(report['generations']) == {'old', 'new'} and report['held_quiet'] is True and
                      report['recovery_no_effect'] is True, 'TIMER_EVIDENCE')
+        reference = report['setup']['observer']
+        released = report['observer_release']
+        core.require(reference['status'] == released['status'] == 'PASS' and
+                     reference['referenced'] == released['released'] == list(observer.UNITS) and
+                     released['referenced'] == [] and released['exited'] is True and
+                     reference['identity'] == released['identity'] and
+                     reference['identity']['operation'] == report['initial']['operation'] and
+                     reference['identity']['boot'] == report['initial']['boot'], 'TIMER_OBSERVER_CONTINUITY')
         for name in TIMERS:
             held = report['holds'][name]
             old = report['generations']['old']['states'][name]
             new = report['generations']['new']['states'][name]
             restored = report['restore'][name]['observed']['timer']
+            for state in (report['initial']['states'][name], report['held_active']['states'][name],
+                          report['drained'][name], report['cleanup']['before'][name], report['final']['states'][name], old, new):
+                core.require(state['observer'] == reference, 'TIMER_OBSERVER_CONTINUITY')
+            for state in (held['observed'], report['held_active']['states'][name], report['drained'][name]):
+                core.require(state['timer']['ActiveState'] == 'inactive' and state['timer']['Job'] in ('', '0') and
+                             state['timer']['InvocationID'] == old['timer']['InvocationID'] and
+                             state['timer']['trigger_monotonic_usec'] == old['timer']['trigger_monotonic_usec'],
+                             'TIMER_HOLD_STATE_CHANGED')
+            core.require(report['cleanup']['before'][name]['service']['InvocationID'] == new['service']['InvocationID'] and
+                         report['cleanup']['before'][name]['service']['MainPID'] == new['service']['MainPID'] and
+                         terminal_identity(report['final']['states'][name]['service'], new['service']), 'TIMER_NEW_TERMINAL_IDENTITY')
             chain_fields = ('port', 'listener_inode', 'session', 'owner', 'forward', 'gateway', 'owner_client')
             core.require(all(all(report['switch'][node][field] ==
                          report['generations']['new']['bindings'][name]['chains'][node][field]
@@ -542,7 +605,7 @@ def acceptance(report):
             for entry in (report['initial']['states'][name], held['observed'], report['held_active']['states'][name]):
                 core.require(entry['service']['MainPID'] == old['service']['MainPID'] and
                              entry['service']['InvocationID'] == old['service']['InvocationID'], 'TIMER_OLD_WRITER_IDENTITY')
-            core.require(report['drained'][name]['service']['InvocationID'] == old['service']['InvocationID'],
+            core.require(terminal_identity(report['drained'][name]['service'], old['service']),
                          'TIMER_DRAIN_INVOCATION')
             core.require(held['held'] is True and held['observed']['timer']['ActiveState'] == 'inactive' and
                          report['held_active']['owners'][name] == report['initial']['operation'] and
@@ -556,6 +619,8 @@ def acceptance(report):
             core.require(observed['boot'] == report['initial']['boot'] == report['final']['boot'], 'TIMER_BOOT_PROOF')
             for name in TIMERS:
                 state = observed['states'][name]
+                core.require(0 < state['timer']['active_monotonic_usec'] <= state['timer']['trigger_monotonic_usec'] <=
+                             state['service']['start_monotonic_usec'] <= observed['monotonic_usec'], 'TIMER_TRIGGER_TIME')
                 result = observed['results']['timer-' + generation + '-' + name + '-result.json']
                 expected = observed['bindings'][name]
                 process = observed['processes'][name]
@@ -607,7 +672,7 @@ def acceptance(report):
             core.require(report['generations']['old']['states'][name]['service']['InvocationID'] !=
                          report['generations']['new']['states'][name]['service']['InvocationID'], 'TIMER_INVOCATION_REUSED')
         core.require(report['old_readbacks'] == report['readbacks'] and
-                     all(idle(state['service']) and state['timer']['ActiveState'] == 'inactive'
+                     all(idle(state['service']) and state['timer']['ActiveState'] == 'inactive' and state['timer']['Job'] in ('', '0')
                          for state in report['final']['states'].values()), 'TIMER_FINAL_STATE')
         return 'PASS'
     except (ValueError, KeyError, TypeError):
@@ -733,6 +798,7 @@ def rehearse(controller, guests, directory):
         report['cleanup'] = rpc.call(controller, 'timer-cleanup')
         report['final'] = wait_idle()
         report['records_after_drain'] = {node: guests[node.upper()].request('root-records') for node in core.NODES}
+        report['observer_release'] = rpc.call(controller, 'timer-observer-release')
         report['status'] = 'PASS'
         core.require(acceptance(report) == 'PASS', 'TIMER_INDEPENDENT_ACCEPTANCE')
         return report
@@ -740,9 +806,7 @@ def rehearse(controller, guests, directory):
         report['status'] = 'FAIL'
         report.setdefault('first_failure', dict(category=str(error) if re.fullmatch('[A-Z_]{1,96}', str(error)) else 'TIMER_STAGE_FAILED'))
         try:
-            progress = controller.request('timer-progress')
-            report['failure_readback'] = dict(states=progress['states'], failures={name: value for name, value in
-                progress['results'].items() if name.endswith(('-failure.json', '-intent.json'))})
+            report['failure_readback'] = controller.request('timer-diagnostics')
         except Exception:
             report['failure_readback'] = 'UNKNOWN'
         raise

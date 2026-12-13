@@ -1,5 +1,25 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE-R2 — 13 December
+
+Source checkpoint from91424a3f, physical PENDING. Five supplied validator counterexamples reproduced
+on the original code (5FAIL), then repaired.78 scoped tests PASS/191 deselected/no skips. Additional
+coverage: persistent observer across requests, all four refs/unrefs, observer loss, failed unref ACK
+without retry, isolated per-unit failure diagnostics, pending jobs, timestamp/PID/boot/connection
+substitution and reliable terminal identity when InvocationID is actually cleared. R1 regressions kept.
+Pinned systemd259.9 Manager XML exposes RefUnit/UnrefUnit(s); private bus checks the ctypes sd-bus ABI
+and safe named errors without claiming PID1 lifecycle proof. Both ROOT generations and protected
+oneshot definitions pass networkless preboot. A finite KVM-only observer holds one live connection;
+durable intent/ACK per reference, socket peer/PID/starttime/boot/operation continuity and explicit
+unref/exit are required. Separate controller instances do not create or replace references.
+Production0/0, existing deadlines/inventory120s/TTL604800 and disabled manual-active directory fixture
+unchanged. No global GC/dependency/enablement change; no LoadUnit substitution. All19 prior protected
+images and42pins preserved. Fresh three-KVM run only after this checkpoint; no actual issuance or2B.2.
+Initial10:43:29UTC free: LinuxData37,744,775,168bytes/18,482,736inodes;
+root9,108,189,184bytes/8,549,070inodes. Existing >12GiB gate applies to LinuxData.
+Private evidence: `/mnt/data/family-connect-work/week-successor-2b1-timer-lifecycle-r2-20261213/`.
+Production directory-sync timeout/RU I/O pressure remain separate unresolved operational work.
+
 ## OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE-R1 — 13 December
 
 **Final: TIMER_LIFECYCLE FAIL; one physical attempt consumed; STOP.** Source from ffccf978.

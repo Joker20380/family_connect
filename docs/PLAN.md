@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+13December — **Selected TIMER-LIFECYCLE-R2: source ready; single physical operation pending.**
+Dependencies: retained R1 OLD4/4/ProtectHome/controller-route proofs, accepted SWITCH16/16 and LOGIN-R2.
+Five new counterexamples reproduced;78 focused checks and networkless259.9/preboot PASS. Gate remains
+continuous four-unit references through HOLD/drain/reload/restore/final drain, all eight native dispatch,
+observer release, independent acceptance and flush/cleanup. No production contact or separate reruns.
+One fresh authority/operation only; stop at first physical refusal. Issuance/2B.2 remain excluded.
+
 13December — **Selected TIMER-LIFECYCLE-R1 completed bounded attempt: physical FAIL; STOP.**
 Dependencies remain accepted transport/SWITCH-CONSUMERS-R2/LOGIN-RECOVERY-R2, without separate reruns.
 Source361eb115,59 scoped tests/preboot PASS; preview-sandbox-039fae9822794d28 OLD native4/4 PASS.

@@ -39,6 +39,7 @@ FILES = ('scripts/owner_week_service_sandbox.py', 'scripts/owner_week_successor.
          'scripts/owner_week_sandbox_errors.py',
          'scripts/owner_week_login_sandbox.py',
          'scripts/owner_week_timer_sandbox.py', 'scripts/owner_week_preflight.py',
+         'scripts/owner_week_timer_observer.py',
          'scripts/owner_week_load_sandbox.py',
          'scripts/owner_week_root_sandbox.py',
          'scripts/owner_week_http_sandbox.py',
