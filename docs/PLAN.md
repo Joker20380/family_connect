@@ -21,6 +21,16 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+13December — **Selected: OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE, bounded25min.**
+Dependencies: accepted dual-generation transport, SWITCH-CONSUMERS-R2 and LOGIN-RECOVERY-R2;
+42 pinned inputs, exact native ROOT source/archives, networkless KVM and unchanged >12GiB gate.
+Source/offline checkpoint:77 scoped checks PASS; physical pending, at most ONE fresh operation.
+Completion requires real automatic dispatch/owned HOLD/drain/quiet interval, effective NEW bindings,
+RESTORE_OWN_TIMERS with unchanged enablement, automatic native read-only clients, independent route/
+receiver proof, predecessor, flush3/3 and cleanup. Test schedule/inspect are not scheduled issuance.
+Stop on first physical failure; UNKNOWN forbids replay. Overall2B.1 NOT_ACCEPTED; next issuance task
+is static inventory only in this iteration. No production,2B.2, authority transfer or automatic NEXT.
+
 13December — **OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY-R2 completed: physical PASS; STOP.**
 Explicit owner authorization resumed only this task after storage cleanup. One operation
 preview-sandbox-d2fab5c3e46241dc: two real PAM sessions, automatic user OWNER recovery, NL1/NL2,

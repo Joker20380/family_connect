@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+13December — **OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE: source/offline checkpoint; physical pending.**
+Sandbox-only PID1 backend, immutable intent/ACK journal, owned holds, successful oneshot drain,
+two timed-consumer binding barrier and no-replay recovery implemented.77 scoped checks PASS.
+Only renewal/directory timers; LOAD/HTTP remain services, NL expiry/host timers untouched.
+Explicit TEST_ONLY1s/2s schedule and pinned inspect/read_gateway substitute are NOT issuance.
+Production0/0; unchanged120s inventory contract. One physical operation is authorized only after
+preboot gates; no second attempt. Overall2B.1 NOT_ACCEPTED; no2B.2/authority transfer or next task.
+Details: [timer checkpoint](releases/2026-12-12-owner-week-successor.md#owner-week-successor-2b1-timer-lifecycle--13-december).
+
 13December — **OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY-R2: physical PASS; STOP.**
 One fresh operation preview-sandbox-d2fab5c3e46241dc executed HEAD b4a5611f; all executable capsule
 components are byte-identical to accepted5ff057f5. Real PAM SSH sessions1/3, UID993 user managers,

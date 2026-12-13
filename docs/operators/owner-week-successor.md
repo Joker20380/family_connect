@@ -1,5 +1,49 @@
 # OWNER week-to-week preparation v1
 
+## Timer lifecycle sandbox (13 December)
+
+`owner_week_service_sandbox.py --consumer timer-lifecycle` is sandbox-only, never a production
+installer. Use the existing trust/tools/inventory/native-inputs and ROOT identity/dependency paths
+listed below; pass ROOT identity as `--load-identity`, as with `--consumer root`. Use a fresh absent
+LinuxData output directory. Original120s inventory validity is unchanged: historical inventory is
+used only to render accepted bindings; the timer controller independently captures fresh guest
+PID1 state with its own120s admission bound. No production refresh is needed or authorized.
+
+Only these pairs are allowed:
+
+| Timer | Service | Bound historical observation |
+| --- | --- | --- |
+| family-connect-credential-renewal.timer | family-connect-credential-renewal.service | enabled; active/waiting; OnBootUSec=2min |
+| family-connect-restricted-directory-sync.timer | family-connect-restricted-directory-sync.service | enabled; active/waiting; OnBootUSec=30s |
+
+The42-pin predecessor plan and timer hold/restore receipts do NOT contain complete timer definitions,
+recurrence, explicit Unit, Persistent, AccuracySec or RandomizedDelaySec. Do not infer those production
+values from defaults or old successful triggers. The later12December inventory confirms active/waiting,
+not fresh production enablement. Both native service entrypoints and their14-module ROOT source set
+are pinned; their full original ExecStart is replaced explicitly in this fixture.
+
+Disposable units use **OnActiveSec=1s, OnUnitInactiveSec=2s, Persistent=false, AccuracySec=100ms,
+RandomizedDelaySec=0**, explicit matching Unit, Type=oneshot, Restart=no. Renewal is enabled-runtime;
+directory is deliberately disabled but manually active. These are TEST_ONLY intervals/states, not
+production configuration. Callback executes pinned SshNode.inspect/read_gateway on both NL and waits
+on a bounded test completion barrier. It is not the serialized issuer or real certificate issuance.
+LOAD/HTTP gain no timers; neither their accepted qualification nor login is rerun separately.
+
+The controller journals intent before effects, claims each active timer explicitly, confirms stop,
+and never stops the service. Busy/failed/queued oneshots block drain; their natural successful exit
+and stable invocation are required. Quiet hold spans a full test recurrence interval. Only the two
+timed consumers are switched here using the accepted override renderer and route-chain verifier;
+the accepted four-consumer SWITCH gate is not redefined. All required timed bindings are checked
+before any timer start, including possible immediate Persistent catch-up. Only acknowledged own
+holds restore; enable/disable is never used by the lifecycle controller. Immutable ownership records
+remain evidence, while restore ACKs distinguish completed holds. UNKNOWN is read-only reconciliation,
+never permission to repeat stop/start/switch. A reconstructed controller returns confirmed restore
+receipts without repeating effects. Original production/full scheduler acceptance remains separate.
+
+On physical failure retain the original first failure/UNKNOWN images and stop; no fix/retry in that
+operation. Normal harness flush/cleanup is unchanged. Offline checks and unit parsing do not prove
+PID1 execution. See the [dated timer result](../releases/2026-12-12-owner-week-successor.md#owner-week-successor-2b1-timer-lifecycle--13-december).
+
 ## Login recovery sandbox (13 December)
 
 **R1 is an offline checkpoint, not physical acceptance; STOP.** Repeated loginctl `-p` properties,

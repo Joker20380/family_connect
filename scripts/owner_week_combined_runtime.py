@@ -460,7 +460,9 @@ class Rpc:
             raise
         except Exception as error:
             try:
-                receipt['readback'] = endpoint.request('combined-readback' if action.startswith('combined-') else 'life-readback')
+                readback = 'timer-reconcile' if action.startswith('timer-') else (
+                    'combined-readback' if action.startswith('combined-') else 'life-readback')
+                receipt['readback'] = endpoint.request(readback)
             except Exception as read_error:
                 receipt['readback'] = 'UNKNOWN:' + type(read_error).__name__
             receipt['first_failure'] = str(error)

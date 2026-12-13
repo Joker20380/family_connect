@@ -1,5 +1,30 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE — 13 December
+
+Source/offline checkpoint, physical NOT_RUN at this checkpoint. Selected task only; production
+connections/mutations0/0. Accepted transport, SWITCH-CONSUMERS-R2 and LOGIN-RECOVERY-R2 preserved.
+77 focused tests PASS,158 unrelated cases deselected; no skips with42 retained inputs supplied.
+Negative coverage: initial inactive/disabled/manually-active, running/completed/failed/queued oneshot,
+second hold failure, stop/restore ACK loss, real controller process exit and reconstruction, foreign
+hold/unit/binding/generation, incomplete switch, expired120s inventory, Persistent/immediate start
+model, repeated completed restore. No effect replay at UNKNOWN. Persistent catch-up is offline only.
+
+Exact real unit names and unknown production schedule fields are in the operator timer section.
+The fixture explicitly substitutes1s activation/2s recurrence,100ms accuracy,zero random delay,
+Persistent=false and pinned read-only inspect/read_gateway ExecStart, not the original issuer.
+Renewal enabled-runtime and directory disabled/manual-active are deliberate sandbox initial states.
+Each timer controls its matching actual oneshot service. LOAD/HTTP/NL expiry/host timers unchanged.
+Runtime proofs use actual mount/socket/wrapper/process identities and the accepted OWNER TCP chain,
+not a generation label. Fresh authority is generated only inside the networkless isolated fixture.
+
+Initial storage08:54UTC: LinuxData42,339,016,704bytes/18,483,363 free inodes;
+root9,739,333,632bytes/8,550,751 free inodes. Strict >12GiB gate retained; shared images reused.
+Private evidence root: `/mnt/data/family-connect-work/week-successor-2b1-timer-lifecycle-20261213/`.
+One fresh physical operation remains conditional on preboot gates. No deployment, version, tag,
+installer or catalog change. Rollback: stop/dispose only this isolated operation through the existing
+harness; no production rollback. Overall2B.1 NOT_ACCEPTED; scheduled issuance and2B.2 not started.
+
 ## OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY-R2 — physical PASS, 13 December
 
 Exactly one authorized operation: `preview-sandbox-d2fab5c3e46241dc`, launched08:46:10UTC,

@@ -38,6 +38,7 @@ ROLES = ('RU', 'NL1', 'NL2')
 FILES = ('scripts/owner_week_service_sandbox.py', 'scripts/owner_week_successor.py',
          'scripts/owner_week_sandbox_errors.py',
          'scripts/owner_week_login_sandbox.py',
+         'scripts/owner_week_timer_sandbox.py', 'scripts/owner_week_preflight.py',
          'scripts/owner_week_load_sandbox.py',
          'scripts/owner_week_root_sandbox.py',
          'scripts/owner_week_http_sandbox.py',
@@ -804,6 +805,9 @@ def guest_agent():
                 elif action.startswith('life-'):
                     from scripts import owner_week_http_lifecycle_sandbox as lifecycle
                     result = lifecycle.guest_action(action, request)
+                elif action.startswith('timer-'):
+                    from scripts import owner_week_timer_sandbox as timers
+                    result = timers.guest_action(action, request)
                 elif action in ('http-setup', 'http-readback', 'http-qualify', 'http-next', 'http-close'):
                     from scripts import owner_week_http_sandbox as native_http
                     result = {'http-setup': native_http.gateway_setup, 'http-readback': native_http.gateway_readback,
@@ -893,6 +897,10 @@ def prepare_images(root, *, build_disks=True):
     if (root / 'root.json').exists():
         from scripts import owner_week_root_sandbox as native_root
         root_grant = native_root.prepare_tree(tree, root)
+        if (root / 'timer-mode.json').exists():
+            from scripts import owner_week_combined_sandbox as combined
+            combined.prepare_bindings(tree, root, 'root')
+            put(test / 'timer-mode.json', (root / 'timer-mode.json').read_bytes())
     http_grant = None
     if (root / 'http.json').exists():
         from scripts import owner_week_http_sandbox as native_http
@@ -1192,7 +1200,13 @@ def inside(root):
                 result['native_consumers']['load'] = 'FAIL'
                 result['load']['first_failure'] = str(error)
             save(root / 'native-load.json', result['load'])
-        if (root / 'root.json').exists() and not (root / 'combined.json').exists():
+        if (root / 'timer-mode.json').exists():
+            from scripts import owner_week_timer_sandbox as timers
+            result['selected_native_consumer'] = 'timer-lifecycle'
+            result['active_stage'] = 'TIMER_LIFECYCLE'
+            result['timer_lifecycle'] = timers.rehearse(controller, guests, root)
+            require(timers.acceptance(result['timer_lifecycle']) == 'PASS', 'TIMER_LIFECYCLE_NOT_ACCEPTED')
+        if (root / 'root.json').exists() and not (root / 'combined.json').exists() and not (root / 'timer-mode.json').exists():
             from scripts import owner_week_root_sandbox as native_root
             result['selected_native_consumers'] = ['renewal', 'directory']
             result['root'] = {}
@@ -1243,6 +1257,8 @@ def inside(root):
             result['status'] = 'TRANSPORT_QUALIFIED_NATIVE_ROOT_PASS'
         if result.get('selected_native_consumer') == 'combined':
             result['status'] = 'TRANSPORT_QUALIFIED_COMBINED_' + native_acceptance(result)
+        if result.get('selected_native_consumer') == 'timer-lifecycle':
+            result['status'] = 'TRANSPORT_QUALIFIED_TIMER_LIFECYCLE_' + native_acceptance(result)
     except Exception as error:
         result['first_failure'] = dict(error_type=type(error).__name__, reason=str(error)[:4096],
                                        at=time.time(), elapsed=time.monotonic() - started, stage=result['active_stage'])
@@ -1294,6 +1310,7 @@ def acceptance(result):
     cleanup = result.get('process_cleanup') is True
     value = dict(transport_qualification='PASS' if transport else 'FAIL',
                 native_functional_acceptance=native_acceptance(result),
+                timer_lifecycle_functional_acceptance=native_acceptance(result) if result.get('selected_native_consumer') == 'timer-lifecycle' else 'NOT_RUN',
                 http_lifecycle_functional_acceptance=result.get('http_lifecycle', {}).get('status', 'NOT_RUN'),
                 evidence_completeness='PASS' if evidence else 'UNKNOWN',
                 flush_acknowledgement='PASS' if flush else 'UNKNOWN',
@@ -1314,6 +1331,9 @@ def acceptance(result):
 def native_acceptance(result):
     selected = set(result.get('selected_native_consumers', []))
     single = result.get('selected_native_consumer')
+    if single == 'timer-lifecycle':
+        from scripts.owner_week_timer_sandbox import acceptance as timer_acceptance
+        return timer_acceptance(result.get('timer_lifecycle', {}))
     if single == 'login-recovery':
         from scripts.owner_week_login_sandbox import functional_acceptance
         return functional_acceptance(result)
@@ -1332,6 +1352,8 @@ def native_acceptance(result):
 
 
 def preserve_unknown_images(result):
+    if result and result.get('selected_native_consumer') == 'timer-lifecycle':
+        return native_acceptance(result) != 'PASS' or acceptance(result)['transport_run_acceptance'] != 'PASS'
     if result and result.get('selected_native_consumer') == 'login-recovery':
         return native_acceptance(result) != 'PASS' or acceptance(result)['transport_run_acceptance'] != 'PASS'
     if result and result.get('selected_native_consumer') == 'combined':
@@ -1401,6 +1423,9 @@ def launch(root, trust_path, tools, inventory_path, consumer=None, native_inputs
     operation = 'preview-sandbox-' + uuid.uuid4().hex[:16]
     save(root / 'launch.intent.json', dict(operation=operation, at=time.time(), capacity=capacity, replay='FORBIDDEN'))
     save(root / 'preflight.json', preflight)
+    if consumer == 'timer-lifecycle':
+        save(root / 'timer-mode.json', dict(operation=operation, schedule_scope='TEST_ONLY',
+             issuer='PINNED_READ_ONLY_INSPECT', production_connections=0, production_mutations=0))
     trust = json.loads(Path(trust_path).read_bytes())
     now = int(time.time())
     previous = core.load_predecessor(trust['root'], tools, trust, now)
@@ -1437,11 +1462,14 @@ def launch(root, trust_path, tools, inventory_path, consumer=None, native_inputs
                 require(core.digest(source.read_bytes()) == expected, 'HTTP_DEPENDENCY_PIN')
                 put(root / 'http-dependencies' / relative, source.read_bytes())
             save(root / 'http-dependencies.json', dependencies)
-        if consumer == 'root' and generation == 'new':
+        if consumer in ('root', 'timer-lifecycle') and (generation == 'new' or consumer == 'timer-lifecycle'):
             from scripts import owner_week_root_sandbox as native_root
             require(native_inputs is not None and identity_path is not None and root_dependencies is not None, 'ROOT_INPUTS_REQUIRED')
             identity = json.loads(Path(identity_path).read_bytes())
-            save(root / 'root.json', native_root.selected_inputs(native_inputs, value, transition['units'], identity))
+            save(root / ('root-old.json' if generation == 'old' else 'root.json'),
+                 native_root.selected_inputs(native_inputs, value, transition['units'], identity))
+            if generation == 'old':
+                continue
             dependencies = json.loads((Path(root_dependencies).parent / 'dependencies.private.json').read_bytes())
             for relative, expected in dependencies.items():
                 source = Path(root_dependencies) / relative
@@ -1496,7 +1524,7 @@ def execute_launch(root, trust, tools, now, before, image, runner):
                      '/bin/rm', '-rf', '/work/' + path.name], timeout=30)
             else:
                 path.unlink(missing_ok=True)
-        for suffix in ('*.sock',) if preserve_images or (root / 'combined.json').exists() or (root / 'login-source.py').exists() else ('*.sock', '*.pcap'):
+        for suffix in ('*.sock',) if preserve_images or (root / 'combined.json').exists() or (root / 'login-source.py').exists() or (root / 'timer-mode.json').exists() else ('*.sock', '*.pcap'):
             for path in root.glob(suffix):
                 path.unlink(missing_ok=True)
         command(['docker', 'run', '--rm', '--network', 'none', '-v', str(root) + ':/work',
@@ -1521,7 +1549,7 @@ def main():
     parser.add_argument('--trust')
     parser.add_argument('--tools')
     parser.add_argument('--inventory')
-    parser.add_argument('--consumer', choices=('load', 'root', 'http', 'http-lifecycle', 'login-recovery'))
+    parser.add_argument('--consumer', choices=('load', 'root', 'http', 'http-lifecycle', 'login-recovery', 'timer-lifecycle'))
     parser.add_argument('--native-inputs')
     parser.add_argument('--load-identity')
     parser.add_argument('--root-dependencies')
