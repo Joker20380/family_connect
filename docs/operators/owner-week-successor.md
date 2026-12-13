@@ -1,5 +1,23 @@
 # OWNER week-to-week preparation v1
 
+## R3 physical attempt consumed — STOP (13 December)
+
+The launcher below is **not qualified**: executed c1ea54e9 once as
+`preview-sandbox-d4820f8125c34a74`, failed at RU setup before OWNER/timers/RPC. Actual guest boot lacks
+`-B`, creates unmanifested bytecode and correctly trips `ISSUANCE_CAPSULE_UNMANIFESTED`. Do not weaken
+the source guard, repair these running/stopped images, replay, or launch another root under this permit.
+Flush3/3 was acknowledged before bounded forced-stop3/3; no graceful-poweroff claim. Own processes,
+container and sockets are gone; three failure images/authority remain private with post-stop hashes.
+Host finalization also collided with immutable `result.json` through create-only `sandbox.save`.
+Original receipts remain untouched; separate post-stop full failure validation/classification is exit1.
+
+Before a future separately authorized attempt, test exact actual entrypoints with bytecode disabled,
+give immutable producer/final receipts distinct names and correct current-sample publication: the
+monitor currently also uses create-only save for its recurring `.current.json` (static finding, not
+executed here). No source fix was made after the consumed attempt. Retire this failure authority only
+after explicit disposition; never use its ageing materials as a fresh retry. Cumulative2B.1 remains
+NOT_ACCEPTED despite retained earlier R4/native/combined/login/timer PASS. Production and2B.2 forbidden.
+
 ## Actual issuance R3 dedicated launcher (13 December)
 
 Use the fresh-image builder below only after integration checks, then retire its own `rootfs.tar`,

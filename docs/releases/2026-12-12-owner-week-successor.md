@@ -1,5 +1,87 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## ACTUAL-ISSUANCE-R3 physical result — 13 December: FAIL / STOP
+
+Base d259e87ab9b5208bdf5ab57fe270823db0ccb815; actual executed source
+`c1ea54e90ac62495d5974ef0979b7cb2dfb07fb2`. Full24-file capsule digest
+`0518ade8865d4af8431c5044ad95ce3fbb57f3b45585ac15ace5f7d9e8e636f5`.
+One durable launch/boot intent, sandbox `preview-sandbox-d4820f8125c34a74`; three KVM guests reached
+their real systemd PID1 control agents. No second launch, replay or in-operation correction.
+Production connections/mutations0/0; no deployment, client version/catalog or authority-location change.
+
+| Requested result | Evidence/status |
+| --- | --- |
+| FINAL_ROLE_IMAGES | Fresh independent ext43/3, sealed disks/boot, complete capsules and real SSH preboot PASS |
+| BOOT_BINDINGS | FAIL at first RU setup; finalizer enters strict capsule validation and refuses extra bytecode |
+| SERIALIZED_RUNTIME | Pinned14 modules/launcher9a0df90f installed; actual timer→launcher→child NOT_RUN |
+| NEW_ROUTE_OBSERVATION | NOT_RUN for NL1 and NL2; OWNER staging/windows/timers were not reached |
+| REAL_SCHEDULED_ISSUANCE | NOT_RUN; no scheduled operation ID, COMMITTED or CLEANED transaction |
+| DISTRIBUTED_VALIDATOR | Complete physical PASS refused; post-stop full failure report/digest independently classified exit1 |
+| FLUSH_AND_CLEANUP | Flush3/3 PASS; bounded forced-stop3/3, process/container/socket cleanup PASS; disks/authority retained |
+| OVERALL_2B.1 | NOT_ACCEPTED; earlier accepted rows preserved, actual issuance remains blocked |
+
+Fresh materials were generated only after integration checks; R2 ext4 leaf expiry13:38:02UTC was read
+directly and expired materials were never booted. Independent current public crypto/natural-due check
+passed with2232.6s remaining; durable launch admission still had2151.0s. TTL14400 and production/RPC
+deadlines are unchanged. Immediate admission before renewal.timer is NOT_RUN, not inferred from preboot.
+166 focused seam tests PASS (not the604 historical suite), including positive synthetic producer→report→
+validator structure/logic and stale/foreign/early/missing/lost-ACK/replay/cleanup negatives. Public crypto
+is substituted only in that structural unit test; fresh builder and separate readonly validator check
+real crypto and reject10 material corruptions. None of these substitutes for physical acceptance.
+
+First failure at23.045965s: `GuestRefusal`, action `setup`, `ISSUANCE_CAPSULE_UNMANIFESTED`.
+Read-only debugfs confirms `fc-kernel-fixture.service` executes Python without `-B`; importing the
+capsule creates `scripts/__pycache__/*.cpython-314.pyc`. `verify_capsule()` correctly refuses files
+outside its closed manifest. Preboot used `-B` and therefore missed this actual-entrypoint difference.
+Do not loosen the manifest or silently ignore generated files. No NL setup rebind, service timer or
+receiver dispatch followed; saved receiver records are0 for both NL. Read-only final image checks show
+CRL unchanged/sequence1, both minimum_crl floors1→1, minimum_revision1→1 and unchanged canonical profile
+and leaf hashes/gateway identities. No owner/transaction files were created. These are failure forensics,
+not COMMITTED/CLEANED or live directory synchronization evidence. Initial fixture directories remained.
+
+The runner records68.893604s including shutdown. All three guests acknowledged flush; each then required
+the existing bounded forced-stop after its15s graceful-poweroff wait. No graceful shutdown is claimed.
+Host container `fc-issuance-r3-5e3d12b5a2e4` is absent, QEMU processes stopped and sockets removed.
+Three new private failure disks retain role-scoped test authority (2,314,051,584 allocated bytes) and
+post-stop hashes in `rehearsal/retention.json`; only a separately authorized disposition may retire them.
+No key/authority is copied to another guest or Git. Own builder bases/tars/overlays/loose keys, test
+scratch and unused R3 boot copy were removed. The three expired never-executed R2 disks and three
+superseded never-executed R3 disks were deleted only after verified fresh replacement; no historical
+UNKNOWN or archive was removed.42pins and19historical dev/inode/size/mtime records match before/after.
+
+Secondary confirmed failure: host finalization calls create-only `sandbox.save(result.json)` over the
+already persisted immutable inside result, raising FileExistsError. Actual launcher exit is1. The
+original result remains unchanged. Separate `poststop-full-report.json`, its canonical digest,
+`poststop-independent-validation.json` and `poststop-classification.json` record actual cleanup and
+independent refusal, also exit1; complete validator rejects missing initial/final physical snapshots.
+No future cleanup PASS or successful launcher receipt is inserted. Static localization additionally
+finds the same create-only API misuse at `issuance-monitor.current.json`; this path was NOT executed.
+Minimal next source task: prevent bytecode across actual capsule entrypoints, test those exact commands,
+use distinct immutable producer/final receipts, and define safe replaceable current-sample publication.
+No such fix was applied after this physical attempt and no retry is authorized by this report.
+
+| Cumulative isolated2B.1 row | Retained result |
+| --- | --- |
+| R4 dual-generation transport/Ethernet/PCAP | PASS, retained; not rerun |
+| Native ROOT-R2 and LOAD | PASS, retained; not rerun |
+| Native HTTP-R2 and HTTP drain/rebind-R1 | PASS, retained; not rerun |
+| SWITCH/combined consumers-R2 | PASS16/16, retained; not rerun |
+| LOGIN-RECOVERY-R2 | PASS, retained; not rerun |
+| TIMER-LIFECYCLE-R2 | PASS, retained; not rerun |
+| Actual scheduled issuance through NEW | NOT_RUN after R3 boot/setup FAIL |
+| Overall2B.1 | NOT_ACCEPTED; not production acceptance |
+
+Private evidence root: `/mnt/data/family-connect-work/week-successor-2b1-actual-issuance-r3-20261213/`.
+Key files: `REPORT.md`, `tests-prelaunch-final.log`, `r2-material-expiry.json`, replacement receipts,
+`rehearsal/launch.intent.json`, `boot.intent.json`, original `result.json`, first-failure/diagnostics,
+post-stop forensic/classification reports and storage receipts. Source/remote SHA and single CI read
+are recorded at completion; CI is not waited on. Task start13:38:32UTC; total duration in completion.json.
+Storage at14:09UTC: LinuxData35,372,859,392→35,315,261,440 free bytes (delta−57,597,952), inodes
+18,482,162→18,481,950; root9,068,781,568→9,064,460,288, inodes8,547,638→8,547,526.
+New evidence allocates2,362,294,272 bytes, of which48,242,688 are non-image files. Retention>1GiB is
+explicitly failure-specific; net storage growth is about55MiB after verified replacement retirement.
+LinuxData remained strictly>12GiB; observed build low29,574,856,704 bytes. No production apply/2B.2.
+
 ## ACTUAL-ISSUANCE-R3 integration checkpoint — 13 December
 
 Selected dad9 atd259e87a, clean agreed branch; production0/0, physical attempts0. Dedicated

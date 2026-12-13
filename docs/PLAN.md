@@ -21,6 +21,21 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+13December — **Selected ACTUAL-ISSUANCE-R3 completed one attempt: FAIL; STOP.**
+Executed c1ea54e9 / preview-sandbox-d4820f8125c34a74. KVM3/PID1 boot succeeded; RU setup rejected
+ISSUANCE_CAPSULE_UNMANIFESTED because actual guest Python boot entry writes unmanifested bytecode.
+No timer/OWNER/native dispatch; actual scheduled issuance NOT_RUN, overall2B.1 NOT_ACCEPTED.
+Flush3/3 then bounded forced-stop3/3; process/container/socket cleanup PASS, failure disks/authority
+retained privately with hashes.42pins/19historical images unchanged. Source/test gate166 PASS is not
+physical acceptance. Entry exit1 also includes host create-only result.json finalization collision;
+independent post-stop failure classification confirms1 without inventing missing distributed evidence.
+Future separately authorized seam correction: add no-bytecode behavior to every actual capsule
+entrypoint, test real boot-command imports against strict manifests, preserve immutable producer and
+final report names, and use an explicit safe publication contract for monitor.current snapshots.
+Do not correct/relaunch this operation. Retire failure authority/disks only by explicit disposition.
+Earlier accepted R4/native ROOT/LOAD/HTTP/drain, combined16/16, LOGIN-R2 and TIMER-R2 remain accepted;
+actual issuance is still the blocking row. No production apply,2B.2 or authority transfer.
+
 13December — **Selected ACTUAL-ISSUANCE-R3 in progress: close integration then one physical attempt.**
 Source checkpoint implements dedicated issuance host/inside, immutable receiver windows, automatic
 directory→renewal→directory ordering and independent substantive/final validators.163 focused tests

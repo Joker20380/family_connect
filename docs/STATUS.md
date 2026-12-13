@@ -1,5 +1,27 @@
 # Текущее состояние / Current state
 
+13December — **ACTUAL-ISSUANCE-R3: one physical attempt FAIL; STOP, no replay.**
+Executed c1ea54e90ac62495d5974ef0979b7cb2dfb07fb2,24-file capsule0518ade8865d4af8431c5044ad95ce3fbb57f3b45585ac15ace5f7d9e8e636f5,
+sandbox preview-sandbox-d4820f8125c34a74. Three real KVM/PID1 guests booted; first RU setup failed
+at23.046s with ISSUANCE_CAPSULE_UNMANIFESTED. Read-only ext4 inspection confirms boot's Python command
+omits -B and imports create scripts/__pycache__/*.pyc, violating the intentionally strict manifest.
+No timers, OWNER staging or issuance RPC ran; scheduled operation absent. ACTUAL_SCHEDULED_ISSUANCE
+NOT_RUN; OVERALL_2B.1 NOT_ACCEPTED.166 focused tests/fresh image audits passed, not physical acceptance.
+Initial crypto/natural due PASS,2232.6s at independent prelaunch check/2151.0s at launch; immediate
+pre-renewal admission NOT_RUN. Post-stop image readback: CRL/floors1→1, both profiles/leaves unchanged,
+receiver records0/0. Flush3/3 PASS, followed by bounded forced-stop3/3 (not graceful); runner68.894s.
+Own processes/container/sockets removed. Three private failure disks/test authority retained with hashes
+(2,314,051,584 allocated bytes); do not reuse/replay or remove without outcome-specific authorization.
+Host finalization also failed on create-only save(result.json): original inside receipt was preserved,
+not overwritten. Actual exit1; separate post-stop full failure report/digest and independent classifier
+also exit1; full physical validator rejects absent snapshots/operation. No cleanup PASS is fabricated.
+42pins verified and19historical image metadata unchanged; R2's three expired never-executed disks and
+the superseded unexecuted R3 set retired only after verified replacement. LinuxData35,372,859,392→
+35,315,261,440 bytes free (>12GiB); root9,068,781,568→9,064,460,288;166 tests, no production0/0 changes.
+Exact next separately selected work: no-bytecode actual entrypoints without weakening manifests;
+distinct immutable final receipts and safe current-sample publication (same create-only misuse found
+statically in monitor.current). No source fix after this attempt, no second VM run,2B.2 or authority transfer.
+
 13December — **ACTUAL-ISSUANCE-R3 source integration checkpoint; physical attempt still0.**
 Selected dad9 starts atd259e87a, clean agreed branch. Dedicated host/inside launcher consumes final
 role images; generic inside guard remains. Real guest setup is called once, no legacy root verifier.
