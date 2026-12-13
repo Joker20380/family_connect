@@ -1,5 +1,26 @@
 # Текущее состояние / Current state
 
+13December — **ACTUAL-ISSUANCE-R4: host admission FAIL, physical attempts0; STOP.**
+Executed host11b94e96c1e0814b64d3df0c89e9486af102539c; final24-file capsule
+6a6abe2569fcbcc4f9d8007d688f7415bbd9ba5944db6edf5f18e1c3b0939ed1; prepared operation
+preview-sandbox-50fb9952612749d0. One host invocation14:39:07–14:39:28UTC ended exit1: read-only
+preservation() content-hashed3retained R3 disks under sandbox.run's default20s and timed out before
+launch/run/boot intents or VM creation. No second invocation, source correction or new effect followed.
+Independent post-stop classifier also exit1/NOT_ACCEPTED; full physical validator/timers/owners/routes,
+scheduled operation, settlement, flush and shutdown NOT_RUN. ACTUAL_SCHEDULED_ISSUANCE NOT_RUN;
+OVERALL_2B.1 NOT_ACCEPTED; production readiness NOT_READY, connections/mutations0/0.
+Confirmed R3 defects fixed: original entrypoints7FAIL/receiver1PASS→8PASS; host filesystem4FAIL and
+monitor2FAIL→PASS.191 focused checks plus140 targeted after final classifier correction passed;
+all offline integration, not physical acceptance. Final role images3/3/public crypto/natural due PASS,
+2278.3s minimum remaining at independent prelaunch check; no immediate pre-renewal admission occurred.
+42pins/19historical image metadata, all3R3 disk hashes and19accepted evidence-file hashes unchanged.
+R4 image seals remained exact; no UNKNOWN/effect exists for these never-booted fixtures. Retired both
+unexecuted R4 image sets/authority, build/test scratch and boot copies; all R3 failure authority retained.
+Own resources/sockets absent. At14:43UTC new evidence3,477,504bytes; LinuxData net+5,345,280bytes,
+free35,309,039,616 (>12GiB throughout; observed build low25,773,203,456). Next separately selected gate:
+bounded cold-content audit with its own measured host-only budget and admission-failure receipt,
+without changing production/RPC deadlines, then fresh material/new operation. Do not retry this root.
+
 13December — **ACTUAL-ISSUANCE-R4 source gate PASS; one fresh physical attempt pending.**
 Base75a744ee, dad9 clean on entry. Exact generated startup/import commands reproduce R3 bytecode
 failure7/8 (already-isolated canonical receiver1/8 passed); all8 now pass writable capsule/source

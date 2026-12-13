@@ -1,5 +1,23 @@
 # OWNER week-to-week preparation v1
 
+## R4 host admission refused — STOP (13 December)
+
+Host11b94e96 was invoked once with prepared operation `preview-sandbox-50fb9952612749d0`; it timed
+out in read-only preservation hashing before launch/boot intent. **Physical attempts0**, not a failed
+guest boot. Do not invoke this root again or infer that any timer/service/native path ran. Actual exit1
+and independent post-stop classifier1 agree. R3 entrypoint/publication/monitor regressions are fixed
+offline, but this launcher still has an unresolved admission gate and is not qualified for issuance.
+
+The new3R3 full-disk hashes share generic `sandbox.run`20s. A future selected source task must provide
+a separately bounded, measured cold-read audit and a durable pre-admission refusal receipt; do not
+change global/production/RPC deadlines or hide missing preservation evidence. There was no second
+invocation or source fix after this refusal. No guest flush or poweroff occurred because no VM started.
+Unused R4 images/authority were removed only after unchanged-seal/no-intent/no-effect verification;
+their audit receipts/source capsules remain. All3R3 failure disks/authority,19historical images and
+42pins remain untouched. Local `poststop-admission-report.json` and independent classification are
+explicitly host-admission-only, not a replacement physical producer. Overall2B.1 remains NOT_ACCEPTED;
+production is NOT_READY. Stop; no production apply,2B.2, authority transfer or retry.
+
 ## Selected R4 one-shot procedure (13 December)
 
 R3 remains consumed and must not be resumed, edited or replayed. R4 corrects its bytecode and

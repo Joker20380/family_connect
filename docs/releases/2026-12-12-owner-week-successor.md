@@ -1,5 +1,60 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## ACTUAL-ISSUANCE-R4 final refusal — 13 December: FAIL before VM / STOP
+
+Base75a744ee; source commits67323a31 and11b94e96 were ordinarily pushed/remote-verified before
+admission. Actual host SHA11b94e96c1e0814b64d3df0c89e9486af102539c; prepared24-file capsule
+6a6abe2569fcbcc4f9d8007d688f7415bbd9ba5944db6edf5f18e1c3b0939ed1. Prepared sandbox operation
+preview-sandbox-50fb9952612749d0; scheduled operation absent. One host invocation, **zero physical
+attempts**. At14:39:07–14:39:28UTC, preservation() exceeded sandbox.run's default20s while hashing
+the three retained R3 disks. It failed before launch.intent/run.intent/boot.intent, container receipt,
+VM, PCAP or socket creation. This is a new host admission blocker, not repeated R3 guest failure.
+No second launch, deadline bypass, source repair or new effect followed. Actual launcher1 and separate
+read-only post-stop classifier1/NOT_ACCEPTED agree; full physical validator was not reached.
+
+R3 defect checks: original writable capsule7FAIL/1already-safe receiver PASS, corrected8/8 with
+extra-file/.pyc rejection; original real host completion4FAIL and monitor2FAIL, corrected PASS.
+191 scoped tests plus140 targeted after the final actual-exit classifier correction PASS. These
+are explicitly offline/integration checks, not physical issuance acceptance. Final images3/3 passed
+independent ext4/custody/source/boot audits; fresh public crypto/natural due passed with2278.3s
+minimum remaining. Immediate pre-renewal admission NOT_RUN. Pinned14/serializer/renewal argv/TTL
+and all production/RPC deadlines unchanged. A superseded first R4 build was replaced before admission.
+
+| Acceptance row | R4 result |
+| --- | --- |
+| FINAL_ROLE_IMAGES | offline PASS3/3; unchanged seals, then unused images retired |
+| BOOT_BINDINGS / SERIALIZED_RUNTIME | NOT_RUN under guest PID1; pinned installed composition checked offline |
+| NEW_ROUTE_OBSERVATION NL1 / NL2 | NOT_RUN / NOT_RUN |
+| Timer → launcher → child → scheduled operation | NOT_RUN |
+| COMMITTED / CLEANED3/3 / owners | NOT_RUN; no scheduled transaction |
+| CRL / floors / leaves | initial CRL1/floors1; exact sealed images unchanged, no physical final readback |
+| Directory automatic restoration/current | NOT_RUN; only offline canonical contract checked |
+| Predecessor/evidence preservation; no replay | PASS:42pins,19historical image metadata,3R3 disk contents,19evidence files; one host call |
+| FLUSH3/3 / guest shutdown | NOT_RUN / NOT_RUN; neither graceful nor forced-stop claimed |
+| New R4 cleanup | PASS after no-intent/no-effect/seal proof; R3 authority remains retained |
+| ACTUAL_SCHEDULED_ISSUANCE | NOT_RUN |
+| OVERALL_2B.1 / production readiness | NOT_ACCEPTED / NOT_READY |
+
+Cumulative matrix is unchanged: transport R4 PASS; native ROOT-R2/LOAD PASS; HTTP-R2/drain-rebind-R1
+PASS; SWITCH/combined16/16 PASS; LOGIN-R2 PASS; TIMER-R2 PASS; actual issuance NOT_RUN. Those prior
+physical rows were not rerun and never imply production acceptance. Production connections/mutations0/0.
+
+Post-stop read-only comparison digestd8e32ac7eb62befcb8434fe96e9e6b99def227cbb0547b00d40e89118864a84b
+matches baseline. New R4 disks/authority and verified reproducible build/test/boot copies removed:
+no launch/boot intent, no VM/PCAP/socket, image hashes unchanged, therefore no uncertain physical
+operation needs these unused disks. All19historical disks and3R3 failure disks/authority remain.
+At14:43UTC: LinuxData35,314,384,896→35,309,039,616 free bytes, inodes18,481,935→18,481,774;
+root9,058,103,296→9,056,079,872, inodes8,547,390→8,547,314. New evidence3,477,504 allocated bytes;
+net LinuxData growth5,345,280bytes; observed build low25,773,203,456 remains strictly>12GiB.
+Host invocation21.373s; final total duration/commit/remote and the single CI read are in local
+week-successor-2b1-actual-issuance-r4-20261213/completion.json. Evidence report digest
+23cb30f5094a103c745597fd73a7206edb360fdbf3ad11352280ac12d11498a3.
+
+Exact next separately selected work: isolate content audit budgeting from the generic20s command
+timeout and record pre-admission failure immutably, qualify cold-read behavior, then prepare a new
+fixture/operation. Do not enlarge production/RPC deadlines or replay this root. No rollback of an
+installed/production service is applicable; none was touched. No production apply,2B.2 or authority transfer.
+
 ## ACTUAL-ISSUANCE-R4 source checkpoint — 13 December
 
 Prelaunch follow-up: host lacks the pinned public validation imports, so complete classification

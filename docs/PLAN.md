@@ -21,6 +21,20 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+13December — **Selected ACTUAL-ISSUANCE-R4 stopped after first host-admission refusal.**
+One launcher invocation of11b94e96 / prepared preview-sandbox-50fb9952612749d0, physical attempts0.
+Read-only R3-preservation hashing exceeded the generic20s command timeout before launch/boot intent.
+No timers, NEW routes, scheduled operation, flush or guest shutdown; actual issuance NOT_RUN and
+cumulative2B.1 NOT_ACCEPTED. No retry/source repair after refusal. R3 seam regressions are corrected
+and qualified offline (191 profile/140 final targeted); this is not physical issuance acceptance.
+Independent post-stop exit1/digest agrees with actual launcher1. Sealed unused R4 fixtures/authority
+were retired after proving no launch intent/effects;42pins,19historical images, all3R3 failure disks
+and accepted evidence remain unchanged. Exact remaining source gate: preservation() full-content
+hashing requires a separately bounded cold-read budget, not the generic20s RPC-sized timeout; host()
+also needs an immutable pre-admission refusal receipt. Neither is changed after this refusal.
+Any continuation is a new selected task with fresh fixture/operation; no retry of this prepared root,
+production apply,2B.2 or authority transfer. Earlier accepted rows remain accepted, not rerun.
+
 13December — **Selected ACTUAL-ISSUANCE-R4: integration gates passed, one new attempt authorized.**
 Repair only confirmed R3 entrypoint/publication defects;191 focused checks PASS, including original
 FAIL→corrected PASS, real create-only filesystem/host completion and actual writable capsule imports.
