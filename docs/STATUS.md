@@ -1,5 +1,21 @@
 # Текущее состояние / Current state
 
+13December — **OWNER-WEEK-SUCCESSOR-2B.1-ACTUAL-SCHEDULED-ISSUANCE: PARTIAL preparation; physical NOT_RUN.**
+Base335a3193; production connections/mutations0/0. Exact serialized launcher9a0df90f, accepted17-file
+package/installed14-module aggregatee9fd3175 and finite-runtimecb6d6e99 verified. Fresh common anchor,
+RU-only signer, real registries/access.db, due valid14400s materials, canonical profiles and per-role
+staging implemented separately; existing accepted ROOT/TIMER/SWITCH/LOGIN paths unchanged.
+65 focused tests PASS; networkless crypto preboot executes unchanged installed controller/signer:
+offline scheduled-1797161714-61af57eb19098c16 COMMITTED/CLEANED3/3, CRL/floors1→2, both leaves renewed,
+21 negative checks rejected. This uses in-process RPC/test barriers, NOT automatic NEW-OWNER issuance.
+Concrete compatibility blocker: legacy pinned receiver requires0600 while canonical ProfileStore
+requires0640 root:991. Existing canonical snapshot sourcecd1ca4b1 with identical pinned ProfileStore
+dfb353ee passes UID/GID991 readback without copies/chmod bypass. Fresh-copy locator rebind also tested.
+KVM runner/receiver-source packaging, real PID1 serialized timers and per-dispatch NEW route-chain
+integration remain unfinished; physical admission NOT_READY, zero VM attempts.42pins verified unchanged;
+19 historical images/authorities untouched. ACTUAL_SCHEDULED_ISSUANCE NOT_RUN; overall2B.1 NOT_ACCEPTED.
+No production readiness,2B.2 or authority transfer. Production directory timeout/RU I/O remain separate.
+
 13December — **OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE-R2: physical PASS; STOP.**
 Executed b24d4be3 once: preview-sandbox-7f11ef70210d41ad.78 scoped tests/preboot PASS; five new
 counterexamples reproduced before repair,14 mutations of actual successful evidence independently rejected.

@@ -1,5 +1,73 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## OWNER-WEEK-SUCCESSOR-2B.1-ACTUAL-SCHEDULED-ISSUANCE — 13 December
+
+**PARTIAL source/crypto preparation; ACTUAL_SCHEDULED_ISSUANCE NOT_RUN; zero physical attempts.**
+Base335a3193 remote verified, clean entry/no competing sandbox operation. Production connections/mutations0/0.
+No changes to accepted transport R4/ROOT/LOAD/HTTP/SWITCH16/16/LOGIN-R2/TIMER-R2 implementation or evidence.
+
+Verified launcher9a0df90fbfe461f3e826d31bb9124b4c3dc50d2ecac273c927ff14c9bc238353,
+finite-runtimecb6d6e99 and accepted17 source files, including installed14-module aggregate
+e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc. Exact renewal/directory ExecStart
+origins cross-checked against the saved finite unit observations. No24-module substitution or transfer receipts.
+
+New separate fixture creates common fresh family anchor/delegated issuer, RU signing key, distinct NL
+keys/identities, common CRL, real Access/migrations/registry, RU coordinator and genuine source-bound
+node configs. Initial leaf now−12005→now+2395 and CRL now−12001→now+2399 have TTL14400 and natural
+leaf/CRL due; authority remains long-lived. Clock and policy unchanged. Canonical profile is the actual
+writer/readback source; obsolete live copy removed. Role-only staging excludes signer from NL, and
+fresh-copy locator inode/device rebinding preserves profile0640/private-config0700 constraints.
+
+65 focused tests PASS/no skips. Disposable networkless preboot uses unchanged installed
+run_serialized_renewal→runtime_controller scheduled→ProductionController→RU/NL participants. Only
+RPC transport and systemd barriers are test substitutes; there is NO timer-triggered or OWNER execution.
+The test barrier refreshes directory timestamps; local canonical readback is not a real directory-sync
+or directory-signature qualification. Neither the production strict verifier nor physical A–T acceptance ran.
+The final offline operation scheduled-1797161714-61af57eb19098c16 genuinely COMMITTED, commit_decided=true,
+first_cause=null, CLEANED3/3 with checked archive members7/6/6, no owners. Transaction SHA
+18094c106b1bde4d52bfd762a7c9f6e41df08937292d0a42828ed41e03e68b9a. Both leaf hashes changed;
+expiry12:15:09→15:35:10UTC, common CRL/each minimum_crl1→2; minimum_revision stays1 as required by the
+unchanged authority. Real signatures/identities/anchor pins verified. These are disposed TEST materials,
+not production certificates or a physical qualification.28 in-process remote calls,14 per NL, not8.
+21 negative cases reject wrong role/anchor/signer/expiry/due, stale operation/commit/material/floors,
+incomplete/corrupt archives, owner/directory defects, secret-bearing evidence and lost/completed ACK replay.
+
+First substantive compatibility blocker: receiver0120dad0's bounded_file(private=True) demands0600,
+whereas installed canonical ProfileStore demands0640 root:991. Actual UID991 readback reproduced refusal.
+No metadata weakening or profile copy used. Existing canonical snapshot sourcecd1ca4b118b56051ddd61717c908f2f16c2eb5bc14b070fcfa6046d0dbec9492
+works with identical pinned ProfileStoredfb353ee/API24713376 and reads actual renewed materials as UID/GID991.
+This minimal reader adaptation is tested but not wired into the three-KVM/NEW forwarding runner.
+New redacted RPC adapter has durable intents, response/source binding and no replay after UNKNOWN;
+raw requests/responses/stderr never enter its journal. The old inspect runner remains unchanged and
+MUST NOT be used as an issuance launcher: shared images and its raw receiver log are unsuitable.
+
+| Acceptance | Result in this task |
+| --- | --- |
+| A INITIAL_MATERIAL_VALID; B NATURAL_DUE_CONFIRMED | PASS offline only |
+| C/D NEW_OWNER_ROUTE_NL1/NL2; E REAL_TIMER_TRIGGER | NOT_RUN |
+| F SERIALIZED_RENEWAL; G FRESH_SCHEDULED_OPERATION | PARTIAL: exact code, substituted timer/transport |
+| H RU_COMMITTED; I CLEANED_RU_NL1_NL2; J NO_REMAINING_OWNERS | PASS offline only |
+| K CRL_ADVANCED; L BOTH_FLOORS_ADVANCED; M BOTH_NEW_LEAF_CERTIFICATES | PASS offline only |
+| N TRUST_AND_SIGNATURES | PASS for offline trust/leaf/CRL, not full physical acceptance |
+| O DIRECTORY_TIMER_RESTORED; P DIRECTORY_CURRENT | PARTIAL: simulated timer, real local current readback |
+| Q PREDECESSOR_PRESERVED | Baseline/pins preserved; fresh physical check NOT_RUN |
+| R UNKNOWN_NO_REPLAY | PASS offline negative checks |
+| S INDEPENDENT_ACCEPTANCE; T FLUSH_AND_CLEANUP | Physical NOT_RUN; disposable preboot cleanup PASS |
+
+Remaining admission blockers: source-packaged canonical/redacted receiver, role-specific image builder,
+actual protected serialized ExecStart/timers, controller-namespace per-RPC NEW flow correlation, real
+directory restore/update and independent complete A–T evidence. No physical launch entrypoint enabled;
+no need to consume the single VM attempt on known incomplete preboot. Overall2B.1 NOT_ACCEPTED;
+no production readiness, authority transfer,2B.2 or production apply. Production directory timeout/RU
+I/O pressure remain separately unresolved. Private evidence:
+`/mnt/data/family-connect-work/week-successor-2b1-actual-issuance-20261213/` (source-audit, tests,
+preboot logs, offline-cycle, role-staging and42-pin preservation). No new VM images or retained authority;
+all19 historical images and old UNKNOWN chains untouched. No version/artifact/deployment change.
+Storage11:09 entry→11:35 post-cleanup: LinuxData37,731,737,600→37,731,553,280free bytes,
+inodes18,482,406→18,482,384; root9,101,189,120→9,098,584,064bytes, inodes8,548,949→8,548,727.
+LinuxData stays strictly >12GiB. Evidence94,208 allocated bytes before final receipts; own pytest/source
+copies removed. Containers and all their fresh test authority removed automatically; no VM disks created.
+
 ## OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE-R2 — 13 December
 
 **Final: TIMER_LIFECYCLE PASS; one physical attempt consumed; STOP.** Source from91424a3f.

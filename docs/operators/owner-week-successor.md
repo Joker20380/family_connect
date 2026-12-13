@@ -1,5 +1,42 @@
 # OWNER week-to-week preparation v1
 
+## Actual issuance preparation (13 December)
+
+**PARTIAL; no physical issuance launch is implemented/enabled in this checkpoint.**
+`scripts/owner_week_issuance_sandbox.py` audits the saved finite runtime and17-source package against
+the installed14-module aggregate and exact serialized entrypoint. Its fresh-material builder requires
+a root test namespace marker and no default route; never run it on the host. Normal leaf/CRL TTL14400
+and natural due policy are unchanged. Signer stays in the RU role; NL canonical profiles are the sole
+profile source, not a copied `live/gateway.json`. Config/anchor files remain in private0700 parents;
+canonical profiles retain root:991/0640 and their required parent metadata.
+
+`tests/fixtures/owner_week_issuance_preboot.py` runs in a disposable networkless base-image container.
+It uses the exact installed controller/signer with explicitly substituted in-process RPC and offline
+service barriers. Its scheduled-* ID and real COMMITTED/CLEANED archives do NOT prove timer activation,
+NEW OWNER routes or physical issuance.65 focused tests/21 negative preboot checks pass. Never use
+`verify_local_completion()` as physical acceptance; its result explicitly marks issuance NOT_RUN.
+
+Pinned receiver0120dad0 calls `bounded_file(profile, ..., private=True)` and requires0600. The installed
+canonical ProfileStore requires0640 root:991: reusing that legacy receiver directly is incompatible.
+Do not chmod the profile, duplicate it or weaken either verifier. Existing `control/friends/profile_snapshot.py`
+cd1ca4b1 is verified with the byte-identical pinned ProfileStoredfb353ee/API24713376; UID/GID991 snapshots
+read the actual updated canonical profile/directory. This is a separate explicit reader adaptation,
+not a claim that the old receiver already supports canonical material. Its packaging and live route
+integration are still required. Directory signature acceptance is not established by this preparation.
+
+`stage_role()` exports only one fresh role and excludes the RU issuer key from NL outputs. After a
+fresh filesystem copy, `rebind_profile_after_copy()` rebinds publisher inode/device under unchanged
+metadata before any owner/completed operation exists; it must run before final consumer binding pins.
+`receive_rpc()` is a tested envelope/redaction adapter, not an installed receiver or route authority.
+It keeps only allowlisted metadata/hashes, persists intent before writes and refuses replay after
+lost/malformed/foreign/refused responses, including REFUSED with exit0. It does not independently prove
+NEW forwarding: use the accepted controller-namespace route observations and correlate real connections.
+
+Next integration must preserve real serialized directory stop/drain/restore ownership, prove automatic
+renewal and subsequent directory starts, all terminal/material checks and flush/cleanup. Do not reuse
+the TIMER-R2 eight-dispatch count: the installed positive offline sequence observed14 RPC per NL.
+No VM was booted, no historical authority used, no production contacted; do not start2B.2 automatically.
+
 ## Timer lifecycle sandbox (13 December)
 
 **R2 physical PASS; authorization consumed; STOP.** Source b24d4be3 ran once as

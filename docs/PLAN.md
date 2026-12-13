@@ -21,6 +21,18 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+13December — **ACTUAL-SCHEDULED-ISSUANCE: bounded preparation PARTIAL; physical NOT_RUN; STOP.**
+Accepted transport R4/native ROOT/LOAD/HTTP, HTTP drain, SWITCH16/16, LOGIN-R2 and TIMER-R2 remain accepted.
+The RU serialized installed14-module path is compatible with real fresh crypto/registry renewal offline;
+65 focused tests and21 preboot negative cases pass. Do not substitute current24-module authority-transfer
+runtime. The legacy receiver0600/canonical0640 mismatch requires the existing canonical snapshot reader,
+not relaxed metadata or a second profile copy; that minimal path is verified offline with UID991.
+Remaining before a fresh single KVM attempt: wire per-role image staging/fresh locator rebind, package
+the pinned canonical reader and redacted RPC adapter, retain source-bound NEW carrier/process/flow
+observations for the full renewal sequence, run real serialized service/timer/directory restore and
+independent A–T acceptance. Local COMMITTED/CLEANED is not timer/OWNER proof. No physical launch entrypoint
+is enabled by this checkpoint. Overall2B.1 NOT_ACCEPTED; no automatic continuation or production apply.
+
 13December — **Selected TIMER-LIFECYCLE-R2 completed: physical PASS; STOP.**
 Dependencies: retained R1 OLD4/4/ProtectHome/controller-route proofs, accepted SWITCH16/16 and LOGIN-R2.
 Source b24d4be3 ran once as preview-sandbox-7f11ef70210d41ad: continuous four-unit references through
