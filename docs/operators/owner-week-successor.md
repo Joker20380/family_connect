@@ -2,7 +2,18 @@
 
 ## Timer lifecycle sandbox (13 December)
 
-**Physical authorization consumed; FAIL/STOP.** f5a1f1a3 ran exactly once as
+**Latest R1 authorization consumed; FAIL/STOP.** Source361eb115, operation
+preview-sandbox-039fae9822794d28: protected automatic OLD native4/4 PASS after moving route observation
+to the RU controller and serializing scoped native permits. Both oneshots remain concurrent. Seven
+validator counterexamples now reject; complete RPC/receiver/timer-invocation/boot/trigger evidence is required.
+Both timers stop, but disabled/manual-active directory timer unloads before subsequent D-Bus GetUnit:
+renewal hold ACK, directory intent UNKNOWN. No switch/restore/NEW/drain; no second operation or repair here.
+Future separately authorized work must handle coherent observation across unit unloading and independent
+failure readback without converting UNKNOWN to ACK.59 scoped tests/preboot PASS do not close this gate.
+Flush3/3/runtime cleanup PASS; three own failure images/authority retained. See the
+[R1 result](../releases/2026-12-12-owner-week-successor.md#owner-week-successor-2b1-timer-lifecycle-r1--13-december).
+
+**Previous physical authorization consumed; FAIL/STOP.** f5a1f1a3 ran exactly once as
 preview-sandbox-7dc3a320128a46c8. Real timers started callbacks, but `trace_dispatch` called from
 inside ProtectHome=yes consumers cannot use the controller's `/root` audit view: SESSION_AMBIGUOUS
 precedes native RPC; host later reports TIMER_AUTOMATIC_START_TIMEOUT. One canonical old session

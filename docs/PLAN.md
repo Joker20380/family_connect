@@ -21,10 +21,15 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-13December — **Selected TIMER-LIFECYCLE-R1: checkpoint, single physical qualification pending.**
+13December — **Selected TIMER-LIFECYCLE-R1 completed bounded attempt: physical FAIL; STOP.**
 Dependencies remain accepted transport/SWITCH-CONSUMERS-R2/LOGIN-RECOVERY-R2, without separate reruns.
-Gate: scoped tests + networkless preboot, then exactly one fresh timer lifecycle operation, independent
-eight-dispatch validation and flush/cleanup. Production0/0; issuance and2B.2 explicitly excluded.
+Source361eb115,59 scoped tests/preboot PASS; preview-sandbox-039fae9822794d28 OLD native4/4 PASS.
+Renewal hold ACK, directory stopped but GetUnit returns not-loaded before hold ACK. UNKNOWN/no replay;
+switch/restore/NEW/drain not accepted. One operation consumed; no second run authorized here.
+Next separately authorized correction: coherent typed timer observation across disabled-unit unloading,
+regression for GetUnit disappearance after stop, and failure readback not dependent on the failed observer.
+Do not promote inactive/REFUSED into owned ACK. Require fresh full eight-dispatch qualification afterward.
+Production0/0; actual issuance and2B.2 remain excluded; overall2B.1 NOT_ACCEPTED.
 Separate unresolved operational task: production directory-sync timeout / RU I/O pressure; not this run.
 
 13December — **OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE completed bounded attempt: physical FAIL; STOP.**

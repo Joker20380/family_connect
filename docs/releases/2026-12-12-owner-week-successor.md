@@ -2,7 +2,8 @@
 
 ## OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE-R1 — 13 December
 
-Source checkpoint from ffccf978; physical PENDING. All seven supplied acceptance counterexamples and
+**Final: TIMER_LIFECYCLE FAIL; one physical attempt consumed; STOP.** Source from ffccf978.
+All seven supplied acceptance counterexamples and
 foreign restored timer invocation reproduced on original implementation (8 failing regressions).
 Protected oneshots remain real timer consumers; route observation moves to RU controller, without
 audit/authority copies. Native diagnostic RPCs are serialized with operation/generation/consumer/node/
@@ -16,6 +17,73 @@ Networkless preboot prepares both ROOT generations and verifies ProtectHome=yes 
 Private evidence: `/mnt/data/family-connect-work/week-successor-2b1-timer-lifecycle-r1-20261213/`.
 Separate unresolved production directory-sync timeout / RU I/O pressure is not repaired by this task.
 ACTUAL_SCHEDULED_ISSUANCE NOT_RUN; OVERALL_2B.1 NOT_ACCEPTED until its remaining gates close.
+
+### R1 physical result and read-only localization
+
+Executed/pushed/remote-verified `361eb115a4732b5619d0896162fa673225962d7d`, fresh operation
+**preview-sandbox-039fae9822794d28**. Launcher10:30:46–10:32:27UTC, guest orchestration95.351s,
+exit1.59 selected tests PASS/191 deselected/no skips; original counterexample log8fail/1pass.
+No CI wait, production contact, old qualification rerun or second VM operation.
+
+| Classification | Result |
+| --- | --- |
+| TIMER_LIFECYCLE | FAIL |
+| NATIVE_TIMER_CONSUMER_BINDING | PARTIAL: actual OLD4/4 PASS; NEW NOT_RUN |
+| HOLD_AND_DRAIN | PARTIAL: both stop events; renewal owned ACK, directory UNKNOWN; drain NOT_RUN |
+| NEW_BINDINGS | NOT_RUN for timer consumers; generic NEW transport initially PASS |
+| AUTOMATIC_REACTIVATION | NOT_RUN; initial automatic OLD activation PASS |
+| RECOVERY_NO_REPLAY | PARTIAL: focused negative tests PASS; physical UNKNOWN not replayed; restore recovery NOT_RUN |
+| PREDECESSOR_PRESERVATION | PARTIAL:42pins unchanged, OLD native routes PASS; final explicit verification NOT_RUN |
+| INDEPENDENT_VALIDATOR | PARTIAL: regressions PASS and physical report correctly NOT_ACCEPTED; full NEW proof unexercised |
+| FLUSH_AND_CLEANUP | PARTIAL: flush3/3 and runtime cleanup PASS; UNKNOWN disks/authority retained by contract |
+| ACTUAL_SCHEDULED_ISSUANCE | NOT_RUN |
+| OVERALL_2B.1 | NOT_ACCEPTED |
+
+| Generation | Consumer | NL1 | NL2 |
+| --- | --- | --- | --- |
+| OLD | renewal | PASS | PASS |
+| OLD | directory | PASS | PASS |
+| NEW | renewal | NOT_RUN | NOT_RUN |
+| NEW | directory | NOT_RUN | NOT_RUN |
+
+Actual pairs remain `family-connect-credential-renewal.timer/.service` and
+`family-connect-restricted-directory-sync.timer/.service`. PID1 starts both services10:31:27UTC;
+PIDs758/760, distinct service invocations and namespaces. Renewal is enabled-runtime/active;
+directory disabled/manual-active. Native inspect/read_gateway run through independently bound OLD
+OWNER and receiver connections, one per consumer/node. Post-stop disk readback confirms exactly two
+native receiver records per NL, matching the independent before/after observations; no late native
+dispatch. Real service ExecStart is explicitly substituted by pinned read-only callbacks, not issuance.
+Schedule remains TEST_ONLY OnActiveSec1s/OnUnitInactiveSec2s,100ms accuracy,zero random delay,
+Persistent=false; this proves neither production intervals nor Persistent catch-up.
+
+**First guest failure10:31:38.957169UTC**: `timer-hold`, D-Bus `GetUnit` reports
+`family-connect-restricted-directory-sync.timer not loaded`. PID1 journal confirms both timer stops
+at10:31:38. Renewal hold ACK retains inactive timer invocation and live writer758. Directory has own
+hold marker and durable stop intent but **no ACK**; it remains UNKNOWN, not accepted from inactive alone.
+`SystemdBackend.observe()` reads unit/service with systemctl, then performs separate GetUnit/property
+calls; a stopped disabled unit is no longer loaded at the latter read. Unit GC/observation TOCTOU is
+consistent with this evidence, but an explicit GC event was not retained. No service failure preceded
+the observer error. Writers were not released/drained, switch never began. Exact failure survives in
+first-failure/guest diagnostics; timer report falls back to TIMER_STAGE_FAILED and failed readback
+UNKNOWN because it uses the same observer. Future repair must address both, without relaxing hold
+ownership, freshness, route guards or UNKNOWN/no-replay. No code change followed the physical failure.
+
+ProtectHome hypothesis is now directly supported: each sandboxed consumer observes audit count0,
+while successful controller traces validate the single attached OWNER session and actual TCP flow.
+No audit/authority was copied into either consumer. Receiver correlation was independently rechecked
+read-only using the accepted verify_dispatch function and original stopped disks, not a second run.
+
+Flush ACK3/3, process/container/socket cleanup and Ethernet/PCAP PASS. All guests needed the existing
+bounded forced-stop fallback after flush; this is not successful writer drain. Three own0600 disks
+retain fresh test authority/UNKNOWN evidence (2,285,125,632 allocated bytes;6GiB apparent total).
+Reproducible preboot/rootfs/export removed; shared base images,16 protected prior images and42pins kept.
+Task evidence files occupy2,293,792,768 allocated bytes at10:34:47UTC (small final reports additional).
+Storage before→after: LinuxData40,040,816,640→37,746,028,544bytes free (delta−2,294,788,096),
+inodes18,483,008→18,482,750; root9,119,600,640→9,109,372,928bytes, inodes8,549,608→8,549,139.
+Existing strict >12GiB admission is on LinuxData; root was measured, not used for VM disks.
+No version/deployment/public artifact changes. Remaining scheduled issuance needs a fresh common
+authority/CRL topology and the real coordinator/signer/scheduler; this inspect fixture does not supply
+that acceptance. Production directory-sync timeout and RU I/O pressure remain separate unresolved work.
 
 ## OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE — 13 December
 

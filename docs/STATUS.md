@@ -1,13 +1,19 @@
 # Текущее состояние / Current state
 
-13December — **OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE-R1: source checkpoint; physical PENDING.**
-Base ffccf978 verified against remote; no competing TIMER-R1. Seven original validator counterexamples
-and foreign restore invocation reproduced before repair. Controller-namespace route observation now
-keeps ProtectHome=yes; scoped native permits serialize RPCs, not the concurrent oneshot lifetimes.
-Exact RPC/receiver/restore/boot/trigger proofs and first-failure evidence strengthened; UNKNOWN has no replay.
-Pinned offline tests and networkless preboot precede one fresh three-KVM run. No production contact.
+13December — **OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE-R1: physical FAIL; STOP.**
+Executed361eb115 once: preview-sandbox-039fae9822794d28;59 scoped tests and networkless preboot PASS.
+Seven supplied counterexamples plus foreign restored invocation reproduced before repair. Protected
+timer-triggered OLD consumers now pass native4/4: controller route observation fixes SESSION_AMBIGUOUS;
+audit count0 inside both consumers, independently unique OWNER outside. Both real timers stop while
+writers758/760 remain alive. Renewal HOLD ACK; directory HOLD intent UNKNOWN: subsequent D-Bus GetUnit
+finds its disabled/manual-active timer unloaded. No switch/restore/NEW, drain or recovery acceptance.
+Read-only localization only; no second run or post-failure code repair. Full validator NOT_ACCEPTED.
+Flush3/3, Ethernet/PCAP and runtime cleanup PASS; three0600 UNKNOWN disks/test authority retained
+(2,285,125,632 allocated bytes); reproducible preboot/rootfs/export removed.42pins and16 prior images
+preserved. LinuxData37,746,028,544bytes free >12GiB; production connections/mutations0/0.
 Separate unresolved production task: directory-sync timeout and RU I/O pressure; no remediation here.
-Actual issuance and overall2B.1 remain NOT_ACCEPTED; no automatic continuation to2B.2.
+ACTUAL_SCHEDULED_ISSUANCE NOT_RUN; overall2B.1 NOT_ACCEPTED; no automatic continuation to2B.2.
+Details: [R1 result](releases/2026-12-12-owner-week-successor.md#owner-week-successor-2b1-timer-lifecycle-r1--13-december).
 
 13December — **OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE: physical FAIL; STOP.**
 Executed f5a1f1a3 once: preview-sandbox-7dc3a320128a46c8.77 scoped checks and pinned preboot PASS;
