@@ -28,6 +28,35 @@ Shared Docker, OS/tool configuration and other projects were not moved or restar
 
 ## End-of-task cleanup
 
+The13December cleanup strengthens this contract for **every** subsequent FC task:
+
+- Record before/after `df -B1`, `df -i` and the mounted filesystem, including root even
+  when the nominal output directory is on LinuxData. Resolve compatibility symlinks.
+- Report net growth above1GiB, or a loss of more than10% of available headroom. Explain
+  each retained object above1GiB, its operation, required consumers and retirement gate.
+- Reuse shared SDKs and immutable base images. Do not copy the full repository, dependency
+  environment or Docker export unless the execution contract requires that exact copy.
+- Preserve minimal sufficient original evidence, manifests, hashes and unavailable inputs.
+  A Git commit alone does not reconstruct untracked/ignored files or external dependencies.
+- Clean up the task's own verified reproducible scratch after preserving its results.
+  For a retained VM, name the unresolved effect and the evidence/authorization required
+  before retirement. UNKNOWN is never removed to improve an exit code or free-space gate.
+- Record physical allocation, not apparent size. Symlinks, hardlinks, shared layers and
+  nested directory totals must not be added repeatedly. Sparse disk images still require
+  the launcher's existing worst-case resource admission; sparse storage is not a new gate.
+
+Read-only census: `python3 scripts/development_storage_audit.py /mnt/data --limit 30`.
+Use a sufficiently privileged **read-only** observer for otherwise inaccessible directories;
+`complete=false` and reported errors mean a partial inventory, not zero usage. The tool never
+deletes or classifies a candidate as disposable. Directory rankings are nested/non-additive;
+filesystem totals deduplicate hardlinks and do not traverse symlinks or different devices.
+Keep raw inventories private because their filenames can disclose personal or test data.
+No daemon, cron, automatic prune, image retirement or filesystem change is installed.
+
+The13December cleanup recovered verified caches and unused reservations without deleting
+the13 protected LOGIN/UNKNOWN disks. See
+[`2026-12-13-storage-cleanup-r1.md`](releases/2026-12-13-storage-cleanup-r1.md).
+
 1. Retain source changes in the correct Git branch and verify push; Git is not a backup of ignored files.
 2. Record the current accepted artifact, source/hash, required inputs and compact test/failure receipts.
 3. Remove superseded regenerable compilation caches/intermediates and checked duplicate downloads.

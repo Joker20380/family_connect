@@ -1,5 +1,8 @@
 # Checked disk cleanup — 4 December 2026
 
+Follow-up: [13December bounded general cleanup](2026-12-13-storage-cleanup-r1.md).
+The measurements below remain the original4December baseline, not current free space.
+
 User requests: identify growth, remove unnecessary old allocation, and make the later Linux
 data partition visible in the file manager. Work started on feature
 `7f2e733d2a1c516d7c6d43e91ad8af2e322eb5d8`, clean worktree; main remains

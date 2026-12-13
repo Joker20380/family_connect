@@ -35,6 +35,14 @@ because a runbook describes a deployment step. Respect actual sandbox permission
 
 ## Development storage and cleanup
 
+Owner instruction,2026-12-13: every Family Connect task must record free bytes/inodes
+before and after work on the actual root/LinuxData filesystems, remove its own verified
+reproducible temporary files, and reuse shared SDK/base images instead of full per-task
+copies. Report storage growth exceeding1GiB, with retained-object reasons and explicit
+retirement conditions. Preserve UNKNOWN, pins and required recovery chains; never delete
+them just to pass capacity admission. `scripts/development_storage_audit.py` is read-only
+inventory, not cleanup authorization. No automatic cleanup daemon or age-only deletion.
+
 Owner instruction,2026-12-04: minimize local storage and keep large Family Connect
 development data on LinuxData, not the system filesystem. Use
 `/mnt/data/family-connect-work` for new scratch/build/test storage and the existing

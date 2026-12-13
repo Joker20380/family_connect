@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+13December — **FAMILY-CONNECT-STORAGE-GENERAL-CLEANUP-R1: storage maintenance; VPN paused.**
+Verified regeneration caches, completed isolated test containers and obsolete tool/download
+copies removed; eight beyond-EOF reservations released with unchanged SHA256/QCOW checks.
+Two older standalone/backed QCOW files retain exact bytes with verified sparse zero ranges.
+The13 protected LOGIN/historical UNKNOWN disks and42 pinned inputs remain intact.
+LinuxData now passes the existing >12GiB capacity threshold; this is NOT LOGIN acceptance
+or authorization to resume development.100GiB LinuxData /30GiB root targets remain unmet.
+Current root/LinuxData figures, retained boundaries and receipts are in the
+[storage report](releases/2026-12-13-storage-cleanup-r1.md). Read-only audit:7 scoped tests PASS.
+Production0/0; no VM, emulator, build, renewal, timer, CI run or infrastructure change.
+LOGIN RECOVERY-R1 remains offline PASS/physical NOT_RUN;2B.1 NOT_ACCEPTED. STOP after cleanup.
+
 13December — **OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY-R1: fixes/offline PASS; physical NOT_RUN, STOP.**
 Prepared executable5ff057f587ca29e0e2a6e91c720b560c33ecad38 pushed and remote-verified; no physical operation.
 The five scoped defects are corrected: repeated loginctl properties, class-aware PAM/manager validation,

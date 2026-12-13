@@ -21,6 +21,15 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+13December — **FAMILY-CONNECT-STORAGE-GENERAL-CLEANUP-R1: priority maintenance; STOP after cleanup.**
+VPN development is paused. Verified expendable data and unused reservations were reclaimed;
+13 protected disks,42pins, current dependencies, worktrees, UNKNOWN and recovery evidence remain.
+The >12GiB LinuxData admission shortage is resolved, not the physical LOGIN qualification.
+100GiB LinuxData /30GiB root objectives remain unmet; do not erase protected/personal material
+to reach them. See the [storage report](releases/2026-12-13-storage-cleanup-r1.md) for measurements,
+retained objects and owner decisions. Future tasks must report before/after storage and retire
+their verified reproducible scratch. No automatic LOGIN run, VPN work, Android/YouTube or2B.2.
+
 13December — **OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY-R1 completed offline checkpoint; STOP.**
 Prepared source5ff057f5 pushed/remote-verified; no VM operation created and no physical authorization carried forward.
 All five requested sandbox corrections implemented;131 focused +12 retained-contract regressions PASS.
