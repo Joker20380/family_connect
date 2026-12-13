@@ -1,5 +1,32 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## ACTUAL-ISSUANCE-R3 integration checkpoint — 13 December
+
+Selected dad9 atd259e87a, clean agreed branch; production0/0, physical attempts0. Dedicated
+`owner_week_issuance_launch.py --host FINAL_IMAGES ...` / `--inside` consumes verified role disks;
+it never invokes legacy inside/prepare_images or generic root@NL verification. Durable create-only
+launch/boot intents precede VM startup. Setup executes the existing boot finalizer once per role.
+Guest actions in `owner_week_issuance_execution.py` collect immutable predecessor baselines, real
+four-unit references, typed coherent systemd samples, invocation-bound launcher/child and transaction
+events. Route READY requires the first successful passive sample, no application dispatch for NEW.
+Only directory.timer and renewal.timer are activated. After initial automatic directory sync,
+distributed snapshots undergo fresh crypto/due/margin admission on RU immediately before renewal.
+Final automatic directory sync must start after renewal exit. Per-NL windows retain all baseline and
+new records; no journal clearing. Explicit OLD readback uses canonical receiver outside the window.
+
+Substantive evidence is independently checked in a separate networkless, read-only validator
+container with public-only reports/pinned runtime, before flush/shutdown. No future cleanup PASS is
+inserted. Actual flush and graceful/bounded shutdown receipts precede result-specific deletion or
+private UNKNOWN retention, then complete validator/digest/classification. No new effects on failure.
+163 focused tests PASS, including a positive synthetic structure/logic composition through the real
+report assembler and validators; only public crypto is substituted in that unit test. It is not a
+physical or cryptographic test. Real public crypto retains its separate fresh-builder gate.
+R2 ext4 leaf expiry independently read as13:38:02UTC; both expired and will not be executed. Fresh
+replacement must pass before retiring only those three own never-executed images.42pins/19historical
+images and previous UNKNOWN remain protected. No runtime14/serializer/TTL/deadline/version changes.
+Physical result, storage/retention and final acceptance will be appended after the one authorized run.
+Rollback before execution is source revert only; after launch failure no replay or in-operation fix.
+
 ## ACTUAL-SCHEDULED-ISSUANCE-R2 final checkpoint — 13 December
 
 **PARTIAL; no physical attempt; overall2B.1 NOT_ACCEPTED.** Started12:30UTC at7f8bf2df on agreed dad9;

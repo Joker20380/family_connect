@@ -38,7 +38,7 @@ def sample_flows(chains):
     return flows
 
 
-def collect(operation, *, timeout=105):
+def collect(operation, *, timeout=300):
     sandbox.require(sandbox.guest_boundary() == 'RU', 'ISSUANCE_OBSERVER_RU')
     spec = issuance.read(TEST / 'new.json')
     sandbox.require(spec['operation'] == operation + '-new', 'ISSUANCE_OBSERVER_OPERATION')
@@ -49,6 +49,10 @@ def collect(operation, *, timeout=105):
         boot=Path('/proc/sys/kernel/random/boot_id').read_text().strip(), operation=operation,
         network_namespace=os.stat('/proc/self/ns/net').st_ino)
     report = dict(identity=identity, before=before, predecessor=predecessor, flows=[], status='UNKNOWN', started_at=time.time())
+    first = sample_flows(before)
+    sandbox.require(not first, 'ISSUANCE_DISPATCH_BEFORE_OBSERVER_READY')
+    report['ready_monotonic_ns'] = time.monotonic_ns()
+    report['first_sample'] = dict(monotonic_ns=report['ready_monotonic_ns'], flows=first)
     sandbox.save(TEST / 'issuance-observer.ready.json', report)
     deadline = time.monotonic() + timeout
     observed = {}
@@ -69,9 +73,9 @@ def collect(operation, *, timeout=105):
         for node in before:
             sandbox.require(all(before[node][name] == report['after'][node][name] for name in CHAIN_FIELDS),
                             'ISSUANCE_ROUTE_CHANGED')
-        report.update(status='PASS', stopped_at=time.time())
+        report.update(status='PASS', stopped_at=time.time(), stopped_monotonic_ns=time.monotonic_ns())
     except Exception as error:
-        report.update(status='UNKNOWN', failure=type(error).__name__, stopped_at=time.time())
+        report.update(status='UNKNOWN', failure=str(error), stopped_at=time.time())
         raise
     finally:
         report['flows'] = list(observed.values())
@@ -97,8 +101,17 @@ def correlate(report, receiver_records, operation):
     for role, records in receiver_records.items():
         node = role.lower()
         window = report['receiver_windows'][role]
-        sandbox.require(window['role'] == role and window['initial_record_count'] == 0 and
+        baseline = window.get('initial_records', {})
+        sandbox.require(window['role'] == role and window['initial_record_count'] == len(baseline) and
             window['started_at'] < window['stopped_at'], 'ISSUANCE_RECEIVER_WINDOW')
+        sandbox.require(all(name in records and issuance.core.digest(issuance.core.canonical(records[name])) == digest
+            for name, digest in baseline.items()), 'ISSUANCE_BASELINE_CHANGED')
+        records = {name: value for name, value in records.items() if name not in baseline}
+        for name, intent in records.items():
+            if name.endswith('.intent.json'):
+                acknowledged = records.get(name.replace('.intent.json', '.ack.json'), {})
+                sandbox.require(acknowledged.get('outcome') == 'PASS' and acknowledged.get('stage') == 'ACK',
+                                'ISSUANCE_UNKNOWN_NO_REPLAY')
         receipts = {name: value for name, value in records.items() if name.startswith(('readback-', 'snapshot-'))}
         processes = {name: value for name, value in records.items() if name.startswith('process-') and name.endswith('.before.json')}
         sandbox.require(receipts and len(receipts) == len(processes), 'ISSUANCE_RECEIVER_RECORD_COUNT')
@@ -124,6 +137,9 @@ def correlate(report, receiver_records, operation):
             sandbox.require(before['at'] <= receipt['at'] <= after['at'], 'ISSUANCE_RECEIVER_TIME_ORDER')
             sandbox.require(window['started_at'] <= before['at'] <= after['at'] <= window['stopped_at'] and
                 window['boot_id'] == process['boot_id'], 'ISSUANCE_RECEIVER_OUTSIDE_WINDOW')
+            if 'started_monotonic_ns' in window:
+                sandbox.require(window['started_monotonic_ns'] <= before['monotonic_ns'] <=
+                    after['monotonic_ns'] <= window['stopped_monotonic_ns'], 'ISSUANCE_RECEIVER_MONOTONIC_WINDOW')
             boots.add((role, process['boot_id']))
             flows = [flow for flow in report['flows'] if flow['node'] == node and flow['connection'] == receipt['connection']]
             sandbox.require(len(flows) == 1 and flows[0]['owner_client'] == report['before'][node]['owner_client'] and

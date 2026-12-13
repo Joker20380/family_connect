@@ -77,10 +77,11 @@ def request(action='check'):
     return result
 
 
-def start(operation):
+def start(operation, *, timeout=120):
+    core.require(type(timeout) is int and 30 <= timeout <= 300, 'TIMER_OBSERVER_BOUNDED_TIMEOUT')
     core.require(not (TEST / 'timer-observer.intent.json').exists(), 'TIMER_OBSERVER_NO_REPLAY')
     sandbox.save(TEST / 'timer-observer.intent.json', dict(operation=operation, outcome='UNKNOWN', replay=False))
-    subprocess.Popen(['/usr/bin/python3.14', '/opt/fc-source/scripts/owner_week_timer_observer.py', operation],
+    subprocess.Popen(['/usr/bin/python3.14', '/opt/fc-source/scripts/owner_week_timer_observer.py', operation, str(timeout)],
                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     deadline = time.monotonic() + 3
     while not (TEST / 'timer-observer.ready.json').exists() and time.monotonic() < deadline:
@@ -113,7 +114,8 @@ def release():
         os.close(descriptor)
 
 
-def serve(operation):
+def serve(operation, timeout=120):
+    core.require(type(timeout) is int and 30 <= timeout <= 300, 'TIMER_OBSERVER_BOUNDED_TIMEOUT')
     core.require(sandbox.guest_boundary() == 'RU' and operation.startswith('preview-sandbox-'), 'TIMER_OBSERVER_SCOPE')
     identity = dict(operation=operation, boot=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
                     pid=os.getpid(), starttime=sandbox.process_start(os.getpid()), units=list(UNITS))
@@ -132,7 +134,7 @@ def serve(operation):
             server.listen(1)
             server.settimeout(.2)
             sandbox.save(TEST / 'timer-observer.ready.json', identity)
-            deadline = time.monotonic() + 120
+            deadline = time.monotonic() + timeout
             while time.monotonic() < deadline:
                 try:
                     connection, unused = server.accept()
@@ -169,4 +171,4 @@ def serve(operation):
 
 if __name__ == '__main__':
     os.umask(0o077)
-    serve(sys.argv[1])
+    serve(sys.argv[1], int(sys.argv[2]) if len(sys.argv) == 3 else 120)

@@ -25,6 +25,8 @@ SOURCE_FILES = ('scripts/owner_week_issuance_runtime.py', 'scripts/owner_week_is
                 'scripts/owner_week_issuance_observer.py',
                 'scripts/owner_week_issuance_acceptance.py',
                 'scripts/owner_week_issuance_validator.py',
+                'scripts/owner_week_issuance_execution.py',
+                'scripts/owner_week_issuance_launch.py',
                 'control/friends/profile_snapshot.py')
 
 
@@ -76,7 +78,7 @@ def dispatch(raw, context, *, run=subprocess.run):
     context = issuance.safe_record(**context)
     trace = str(time.time_ns())
     save(JOURNAL / ('process-' + trace + '.before.json'), dict(process=process, context=context,
-         request_sha256=issuance.core.digest(raw), at=time.time()))
+         request_sha256=issuance.core.digest(raw), at=time.time(), monotonic_ns=time.monotonic_ns()))
     if value == module.SNAPSHOT_REQUEST:
         answer = invoke(raw)
         receipt = issuance.safe_record(**context, action='READ_ONLY_SECURITY_SNAPSHOT', at=time.time(),
@@ -86,14 +88,14 @@ def dispatch(raw, context, *, run=subprocess.run):
         save(JOURNAL / ('snapshot-' + str(time.time_ns()) + '.json'), receipt)
         issuance.core.require(process_binding() == process, 'ISSUANCE_RECEIVER_PROCESS_CHANGED')
         save(JOURNAL / ('process-' + trace + '.after.json'), dict(process=process, context=context,
-             response_sha256=issuance.core.digest(answer.stdout), at=time.time()))
+             response_sha256=issuance.core.digest(answer.stdout), at=time.time(), monotonic_ns=time.monotonic_ns()))
         return answer.returncode, answer.stdout
     journal = issuance.DispatchJournal(JOURNAL)
     response, receipt = issuance.receive_rpc(raw, invoke, context, journal)
     save(JOURNAL / ('readback-' + str(time.time_ns()) + '.json'), receipt)
     issuance.core.require(process_binding() == process, 'ISSUANCE_RECEIVER_PROCESS_CHANGED')
     save(JOURNAL / ('process-' + trace + '.after.json'), dict(process=process, context=context,
-             response_sha256=issuance.core.digest(response), at=time.time()))
+             response_sha256=issuance.core.digest(response), at=time.time(), monotonic_ns=time.monotonic_ns()))
     return 0, response
 
 

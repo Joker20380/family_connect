@@ -737,7 +737,10 @@ def guest_diagnostics():
     role = guest_boundary()
     units = ['fc-test-sshd.service', 'fc-test-agent.service', 'fc-kernel-fixture.service']
     for generation in ('old', 'new'):
-        spec = json.loads(Path('/opt/fc-test/' + generation + '.json').read_bytes())
+        path = Path('/opt/fc-test/' + generation + '.json')
+        if not path.exists() and Path('/opt/fc-test/issuance-mode.json').exists() and role != 'RU':
+            continue
+        spec = json.loads(path.read_bytes())
         units += [spec['paths']['owner_unit'], *spec['paths']['socket_units'].values(),
                   *spec['paths']['proxy_units'].values()]
     return dict(role=role, at=time.time(), units={name: unit_state(name, allow_missing=True) for name in units},
@@ -778,6 +781,9 @@ def guest_agent():
                     result = dict(role=guest_boundary())
                 elif action == 'setup':
                     result = guest_setup()
+                elif action.startswith('issuance-'):
+                    from scripts import owner_week_issuance_execution as issuance_execution
+                    result = issuance_execution.guest_action(action, request)
                 elif action == 'stage':
                     result = guest_stage(request['generation'])
                 elif action == 'verify':

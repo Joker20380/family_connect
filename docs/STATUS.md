@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+13December — **ACTUAL-ISSUANCE-R3 source integration checkpoint; physical attempt still0.**
+Selected dad9 starts atd259e87a, clean agreed branch. Dedicated host/inside launcher consumes final
+role images; generic inside guard remains. Real guest setup is called once, no legacy root verifier.
+Immutable predecessor journal baseline, per-NL windows, passive route READY after first sample,
+persistent four-unit references, typed coherent timer samples and launcher/child/transaction evidence
+are connected. Independent substantive validation precedes flush/shutdown; final validation/classification
+follows actual cleanup.163 focused seam tests PASS; synthetic positive producer/report/validator test
+is structure/logic only (public crypto is substituted there), never physical acceptance. Real public
+crypto is separately checked by the fresh builder/physical validator. R2 image leaf expiry13:38:02UTC
+confirmed directly from both ext4: expired, not eligible. Next within this authorized task: fresh build,
+replacement/retention gate, one KVM3 attempt, no replay. Production0/0; pinned14/serializer/TTL unchanged.
+
 13December — **ACTUAL-SCHEDULED-ISSUANCE-R2: final role images/preboot PASS; overall PARTIAL, STOP.**
 Base7f8bf2df; journal fix03abfcde pushed. Three independent ext4 images built from one keyless base with
 hardlinked common files/role overlays,22-file manifests on both crossings, role-only private-key custody.

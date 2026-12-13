@@ -21,6 +21,16 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+13December — **Selected ACTUAL-ISSUANCE-R3 in progress: close integration then one physical attempt.**
+Source checkpoint implements dedicated issuance host/inside, immutable receiver windows, automatic
+directory→renewal→directory ordering and independent substantive/final validators.163 focused tests
+PASS, including positive synthetic producer→report→validator and stale-trigger/foreign-invocation,
+early-dispatch, missing receiver/flow, lost ACK, replay and cleanup rejection. Not physical acceptance.
+R2 disks are expired; create fresh role images immediately before admission, verify replacement before
+retiring only those three never-executed disks. Remaining gate is one durable launch intent/KVM3 run,
+actual final guest bindings and public crypto, automatic timers, NEW flow correlation, settlement,
+directory restoration, flush and result-specific cleanup. No production/2B.2/authority transfer.
+
 13December — **Selected ACTUAL-SCHEDULED-ISSUANCE-R2 bounded iteration complete: PARTIAL; STOP.**
 Final role ext4 images3/3 and independent offline audits PASS; final-tree real SSH/helper and actual
 publisher preboot2/2 PASS.22-file capsules/NEW carriers/venv/role custody complete.604 tests PASS,

@@ -1,0 +1,349 @@
+"""Bounded guest evidence producers for actual issuance, never a controller substitute."""
+
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import threading
+import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts import owner_week_issuance_runtime as runtime
+from scripts import owner_week_issuance_sandbox as issuance
+from scripts import owner_week_issuance_observer as routes
+from scripts import owner_week_issuance_validator as validator
+from scripts import owner_week_timer_observer as references
+from scripts import owner_week_service_sandbox as sandbox
+
+TEST = Path('/opt/fc-test')
+RENEWAL = 'family-connect-credential-renewal.service'
+DIRECTORY = 'family-connect-restricted-directory-sync.service'
+UNITS = references.UNITS
+FIELDS = ('Id', 'LoadState', 'ActiveState', 'SubState', 'MainPID', 'InvocationID', 'ControlGroup',
+          'Result', 'ExecMainStatus', 'TriggeredBy', 'ExecMainPID')
+LIMIT = 300
+
+
+def boot():
+    return Path('/proc/sys/kernel/random/boot_id').read_text().strip()
+
+
+def marker():
+    value = issuance.read(TEST / 'issuance-mode.json')
+    sandbox.require(value['scope'] == 'FRESH_TEST_ONLY' and time.time() < value['expires_at'], 'ISSUANCE_GUEST_SCOPE')
+    return value
+
+
+def once(name, value):
+    path = TEST / ('issuance-' + name + '.intent.json')
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    try:
+        raw = issuance.core.canonical(dict(value, replay='FORBIDDEN', outcome='UNKNOWN'))
+        with os.fdopen(descriptor, 'wb', closefd=False) as stream:
+            stream.write(raw)
+            stream.flush()
+            os.fsync(stream.fileno())
+    finally:
+        os.close(descriptor)
+    directory = os.open(TEST, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+
+
+def dbus(*arguments):
+    value = json.loads(sandbox.run(['busctl', '--json=short', *arguments]).stdout)['data']
+    return value[0] if isinstance(value, list) and len(value) == 1 else value
+
+
+def unit_snapshot(attempt=0):
+    arguments = ['systemctl', 'show', *UNITS, '--no-pager', '-p', ','.join(FIELDS)]
+    values = {}
+    for paragraph in sandbox.run(arguments).stdout.decode().strip().split('\n\n'):
+        entry = dict(line.split('=', 1) for line in paragraph.splitlines() if '=' in line)
+        if entry:
+            values[entry['Id']] = entry
+    sandbox.require(set(values) == set(UNITS), 'ISSUANCE_FOUR_UNITS_REQUIRED')
+    for name, state in values.items():
+        sandbox.require(state['LoadState'] == 'loaded', 'ISSUANCE_UNIT_REFERENCE_GAP')
+        path = dbus('call', 'org.freedesktop.systemd1', '/org/freedesktop/systemd1',
+                    'org.freedesktop.systemd1.Manager', 'GetUnit', 's', name)
+        interface = 'Timer' if name.endswith('.timer') else 'Service'
+        properties = ('LastTriggerUSecMonotonic',) if interface == 'Timer' else (
+            'ExecMainStartTimestampMonotonic', 'ExecMainExitTimestampMonotonic')
+        for field in properties:
+            state[field] = str(dbus('get-property', 'org.freedesktop.systemd1', path,
+                                   'org.freedesktop.systemd1.' + interface, field))
+    confirmation = {}
+    for paragraph in sandbox.run(arguments).stdout.decode().strip().split('\n\n'):
+        entry = dict(line.split('=', 1) for line in paragraph.splitlines() if '=' in line)
+        if entry:
+            confirmation[entry['Id']] = entry
+    original = {name: {field: value for field, value in entry.items() if field in FIELDS}
+                for name, entry in values.items()}
+    if confirmation != original:
+        sandbox.require(attempt < 3, 'ISSUANCE_UNSTABLE_TIMER_READBACK')
+        return unit_snapshot(attempt + 1)
+    return dict(monotonic_ns=time.monotonic_ns(), boot_id=boot(), units=values)
+
+
+def process_sample():
+    result = []
+    for directory in Path('/proc').iterdir():
+        if not directory.name.isdigit():
+            continue
+        try:
+            argv = [part.decode() for part in (directory / 'cmdline').read_bytes().split(b'\0') if part]
+            if issuance.LAUNCHER not in argv and runtime.native.RUNTIME + '/runtime_controller.py' not in argv:
+                continue
+            fields = (directory / 'stat').read_text().rsplit(')', 1)[1].split()
+            environment = dict(part.split(b'=', 1) for part in (directory / 'environ').read_bytes().split(b'\0') if b'=' in part)
+            result.append(dict(pid=int(directory.name), ppid=int(fields[1]), starttime=fields[19],
+                cgroup=(directory / 'cgroup').read_text().strip(), argv=argv, boot_id=boot(),
+                clock_ticks_per_second=os.sysconf('SC_CLK_TCK'),
+                invocation_id=environment.get(b'INVOCATION_ID', b'').decode(),
+                observed_monotonic_ns=time.monotonic_ns()))
+        except (FileNotFoundError, ProcessLookupError):
+            continue
+    return result
+
+
+def monitor(operation):
+    sandbox.require(sandbox.guest_boundary() == 'RU' and marker()['operation'] == operation, 'ISSUANCE_MONITOR_SCOPE')
+    identity = dict(pid=os.getpid(), starttime=sandbox.process_start(os.getpid()), boot=boot(), operation=operation)
+    initial = unit_snapshot()
+    sandbox.require(all(value['ActiveState'] == 'inactive' for value in initial['units'].values()),
+                    'ISSUANCE_TIMERS_ALREADY_RUNNING')
+    result = dict(identity=identity, samples=[initial], runtime_processes=[], transactions=[], status='UNKNOWN', sample_count=1)
+    stop = threading.Event()
+    failures = []
+    def timer_worker():
+        try:
+            while not stop.wait(.1):
+                references.request()
+                current = unit_snapshot()
+                result['sample_count'] += 1
+                if current['units'] != result['samples'][-1]['units']:
+                    result['samples'].append(current)
+                sandbox.save(TEST / 'issuance-monitor.current.json', current)
+        except BaseException as error:
+            failures.append(str(error))
+            stop.set()
+    worker = threading.Thread(target=timer_worker)
+    worker.start()
+    sandbox.save(TEST / 'issuance-monitor.ready.json', dict(identity=identity, initial=initial))
+    deadline = time.monotonic() + LIMIT
+    processes = {}
+    try:
+        while not (TEST / 'issuance-monitor.stop.json').exists():
+            sandbox.require(not failures and time.monotonic() < deadline, 'ISSUANCE_MONITOR_GAP_OR_TIMEOUT:' + str(failures))
+            for entry in process_sample():
+                key = (entry['pid'], entry['starttime'], tuple(entry['argv']))
+                processes.setdefault(key, entry)
+            transaction = runtime.ROOT / 'coordinator/transaction.json'
+            if transaction.exists():
+                value = issuance.read(transaction)
+                entry = {name: value[name] for name in ('operation_id', 'state', 'commit_decided')}
+                if not result['transactions'] or any(result['transactions'][-1][name] != value for name, value in entry.items()):
+                    result['transactions'].append(dict(entry, monotonic_ns=time.monotonic_ns(), boot_id=boot()))
+            time.sleep(.005)
+        expected = issuance.read(TEST / 'issuance-monitor.stop.json')
+        sandbox.require(expected == identity, 'ISSUANCE_MONITOR_STOP_IDENTITY')
+        stop.set()
+        worker.join(timeout=25)
+        sandbox.require(not worker.is_alive() and not failures, 'ISSUANCE_MONITOR_INCOMPLETE')
+        result['samples'].append(unit_snapshot())
+        result['status'] = 'PASS'
+    except BaseException as error:
+        result['failure'] = str(error)
+        raise
+    finally:
+        stop.set()
+        worker.join(timeout=25)
+        result['runtime_processes'] = list(processes.values())
+        sandbox.save(TEST / 'issuance-monitor.result.json', result)
+
+
+def wait_file(path, timeout=5):
+    deadline = time.monotonic() + timeout
+    while not path.exists():
+        sandbox.require(time.monotonic() < deadline, 'ISSUANCE_EVIDENCE_TIMEOUT:' + path.name)
+        time.sleep(.05)
+    return issuance.read(path)
+
+
+def start_observation():
+    spec = marker()
+    once('observation', dict(operation=spec['operation']))
+    reference = references.start(spec['operation'], timeout=LIMIT)
+    for module in ('owner_week_issuance_observer', 'owner_week_issuance_execution'):
+        arguments = ['/usr/bin/python3.14', '/opt/fc-source/scripts/' + module + '.py', spec['operation']]
+        with (TEST / (module + '.log')).open('xb') as output:
+            subprocess.Popen(arguments, stdin=subprocess.DEVNULL, stdout=output, stderr=output, start_new_session=True)
+    route = wait_file(TEST / 'issuance-observer.ready.json')
+    observed = wait_file(TEST / 'issuance-monitor.ready.json', timeout=15)
+    sandbox.require(route['first_sample']['flows'] == [] and route['identity']['boot'] == observed['identity']['boot'],
+                    'ISSUANCE_OBSERVATION_READINESS')
+    result = dict(references=reference, route=route, monitor=observed, ready_monotonic_ns=time.monotonic_ns())
+    sandbox.save(TEST / 'issuance-observation.ack.json', result)
+    return result
+
+
+def observation_health():
+    ready = issuance.read(TEST / 'issuance-observation.ack.json')
+    for identity in (ready['route']['identity'], ready['monitor']['identity']):
+        sandbox.require(sandbox.process_start(identity['pid']) == identity['starttime'] and identity['boot'] == boot(),
+                        'ISSUANCE_OBSERVER_LOST')
+    for name in ('observer', 'monitor'):
+        sandbox.require(not (TEST / ('issuance-' + name + '.result.json')).exists(), 'ISSUANCE_OBSERVER_EARLY_EXIT')
+    references.request()
+    return ready
+
+
+def finish_observation():
+    ready = observation_health()
+    sandbox.save(TEST / 'issuance-observer.stop.json', dict(identity=ready['route']['identity']))
+    sandbox.save(TEST / 'issuance-monitor.stop.json', ready['monitor']['identity'])
+    route = wait_file(TEST / 'issuance-observer.result.json', timeout=15)
+    timer = wait_file(TEST / 'issuance-monitor.result.json', timeout=30)
+    sandbox.require(route['status'] == timer['status'] == 'PASS', 'ISSUANCE_OBSERVATION_FAILED')
+    for identity in (route['identity'], timer['identity']):
+        deadline = time.monotonic() + 3
+        while time.monotonic() < deadline:
+            try:
+                waited, unused = os.waitpid(identity['pid'], os.WNOHANG)
+                if waited == identity['pid']:
+                    break
+            except ChildProcessError:
+                sandbox.require(not Path('/proc/' + str(identity['pid'])).exists(), 'ISSUANCE_OBSERVER_NOT_REAPED')
+                break
+            time.sleep(.025)
+        else:
+            raise ValueError('ISSUANCE_OBSERVER_NOT_EXITED')
+    released = references.release()
+    return dict(route=route, timer=dict(timer, references=ready['references'], release=released,
+                observer_exited=released['exited']), ready=ready)
+
+
+def journal_records():
+    return {path.name: issuance.read(path) for path in runtime.JOURNAL.glob('*.json')}
+
+
+def window(action, role):
+    sandbox.require(role in ('NL1', 'NL2'), 'ISSUANCE_NL_WINDOW')
+    records = journal_records()
+    hashes = {name: issuance.core.digest(issuance.core.canonical(value)) for name, value in records.items()}
+    if action == 'open':
+        once('receiver-window', dict(operation=marker()['operation']))
+        sandbox.require(not any(name.endswith('.intent.json') for name in records), 'ISSUANCE_PREWINDOW_EFFECT')
+        result = dict(role=role, boot_id=boot(), started_at=time.time(), started_monotonic_ns=time.monotonic_ns(),
+                      initial_record_count=len(records), initial_records=hashes)
+        sandbox.save(TEST / 'issuance-window.json', result)
+        return result
+    result = issuance.read(TEST / 'issuance-window.json')
+    sandbox.require(all(hashes.get(name) == digest for name, digest in result['initial_records'].items()),
+                    'ISSUANCE_BASELINE_CHANGED')
+    result.update(stopped_at=time.time(), stopped_monotonic_ns=time.monotonic_ns(), final_records=hashes)
+    sandbox.save(TEST / 'issuance-window-closed.json', result)
+    return dict(window=result, records=records)
+
+
+def predecessor():
+    sandbox.require(not (TEST / 'issuance-observation.intent.json').exists(), 'ISSUANCE_PREDECESSOR_INSIDE_WINDOW')
+    spec = issuance.read(TEST / 'old.json')
+    runtime.native.imports()
+    from production_transport import snapshot_command
+    from scripts.owner_week_combined_runtime import trace_dispatch
+    result = {}
+    for node in sandbox.GATEWAYS:
+        chain = sandbox.route_chain(spec, node, 'old')
+        route = dict(key=runtime.native.KEY, known_hosts=runtime.native.HOSTS,
+                     target='family-restricted@' + sandbox.GATEWAYS[node])
+        argv = snapshot_command(route)
+        proxy = '/usr/bin/python3.14 /opt/fc-source/scripts/owner_week_service_sandbox.py --proxy ' + spec['paths']['sockets'][node]
+        argv[1:1] = ['-o', 'ProxyCommand=' + proxy]
+        traced = trace_dispatch('old', node, lambda: sandbox.run(argv,
+            data=issuance.core.canonical(dict(schema=1, operation='READ_ONLY_SECURITY_SNAPSHOT'))))
+        answer = traced['result']
+        sandbox.require(bool(json.loads(answer.stdout)), 'ISSUANCE_PREDECESSOR_EMPTY')
+        result[node] = dict(chain=chain, dispatch=traced['dispatch'], response_sha256=issuance.core.digest(answer.stdout),
+                            returncode=answer.returncode)
+    sandbox.save(TEST / 'issuance-predecessor.json', result)
+    return result
+
+
+def guest_action(action, request):
+    role = sandbox.guest_boundary()
+    spec = marker()
+    if action == 'issuance-bindings':
+        return dict(role=role, boot_id=boot(), pid1='systemd', acceleration='kvm',
+                    bindings=issuance.read(TEST / 'boot-bindings.json'))
+    if action == 'issuance-start-components':
+        once('components', dict(role=role))
+        names = ['fc-test-api.service', 'fc-test-chat.service', 'fc-test-chat.timer'] if role == 'RU' else ['fc-test-gateway.service']
+        sandbox.run(['systemctl', 'start', *names])
+        return {name: sandbox.unit_state(name) for name in names}
+    if action == 'issuance-snapshot':
+        return validator.snapshot_role(role, operation=request.get('operation'))
+    if action == 'issuance-window-open':
+        return window('open', role)
+    if action == 'issuance-window-close':
+        return window('close', role)
+    if action == 'issuance-window-confirm':
+        closed = issuance.read(TEST / 'issuance-window-closed.json')
+        sandbox.require(closed['final_records'] == {name: issuance.core.digest(issuance.core.canonical(value))
+            for name, value in journal_records().items()}, 'ISSUANCE_REQUEST_AFTER_WINDOW')
+        return dict(unchanged=True)
+    if action == 'issuance-evidence':
+        return dict(records=journal_records(), files={path.name: issuance.read(path) for path in
+            TEST.glob('issuance-*.json') if path.stat().st_size < 200000})
+    sandbox.require(role == 'RU', 'ISSUANCE_RU_ONLY')
+    if action == 'issuance-cleanup-stop':
+        command = ['systemctl', 'stop', RENEWAL.replace('.service', '.timer'), DIRECTORY.replace('.service', '.timer')]
+        sandbox.run(command)
+        states = {name: sandbox.unit_state(name) for name in (RENEWAL, DIRECTORY)}
+        sandbox.require(all(value['MainPID'] == '0' for value in states.values()), 'ISSUANCE_CLEANUP_WRITER_ACTIVE')
+        return dict(command=command, states=states, monotonic_ns=time.monotonic_ns())
+    if action == 'issuance-predecessor':
+        return predecessor()
+    if action == 'issuance-routes':
+        return {generation: {node: sandbox.route_chain(issuance.read(TEST / (generation + '.json')), node, generation)
+            for node in sandbox.GATEWAYS} for generation in ('old', 'new')}
+    if action == 'issuance-observe-start':
+        return start_observation()
+    if action == 'issuance-observe-stop':
+        return finish_observation()
+    if action == 'issuance-status':
+        observation_health()
+        return unit_snapshot()
+    if action == 'issuance-activate':
+        ready = observation_health()
+        consumer = request['consumer']
+        sandbox.require(consumer in ('directory', 'renewal'), 'ISSUANCE_TIMER_ALLOWLIST')
+        unit = (DIRECTORY if consumer == 'directory' else RENEWAL).replace('.service', '.timer')
+        if consumer == 'renewal':
+            reports = request['snapshots']
+            current_ru = validator.snapshot_role('RU')
+            sandbox.require(current_ru['authority'] == reports['RU']['authority'] and current_ru['directories'] == reports['RU']['directories'],
+                            'ISSUANCE_ADMISSION_RU_CHANGED')
+            admission = validator.public_materials(reports, require_due=True, minimum_remaining=LIMIT + 60)
+            sandbox.require(all(time.time() - entry['observed_at'] < 15 for entry in reports.values()), 'ISSUANCE_STALE_ADMISSION')
+            sandbox.save(TEST / 'issuance-freshness.json', dict(admission, monotonic_ns=time.monotonic_ns(), boot_id=boot()))
+        once('activate-' + consumer, dict(operation=spec['operation'], monotonic_ns=time.monotonic_ns()))
+        command = ['systemctl', 'start', unit]
+        result = dict(command=command, boot_id=boot(), before_monotonic_ns=time.monotonic_ns(),
+                      ready_monotonic_ns=ready['ready_monotonic_ns'])
+        sandbox.run(command)
+        result['after_monotonic_ns'] = time.monotonic_ns()
+        if consumer == 'renewal':
+            result['freshness'] = issuance.read(TEST / 'issuance-freshness.json')
+        sandbox.save(TEST / ('issuance-activate-' + consumer + '.ack.json'), result)
+        return result
+    raise ValueError('ISSUANCE_ACTION_NOT_ALLOWED')
+
+
+if __name__ == '__main__':
+    os.umask(0o077)
+    monitor(sys.argv[1])

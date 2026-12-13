@@ -1,5 +1,26 @@
 # OWNER week-to-week preparation v1
 
+## Actual issuance R3 dedicated launcher (13 December)
+
+Use the fresh-image builder below only after integration checks, then retire its own `rootfs.tar`,
+`clean-base`, empty `overlays` and `fresh-ssh` copies after all image audits pass. Never use expired R2
+material. Launch exactly once with the qualified Python:
+`scripts/owner_week_issuance_launch.py --host FINAL_IMAGES --package ACCEPTED_PACKAGE
+--dependencies PINNED_DEPENDENCIES --trust TRUST --tools TOOLS --historical-list R2_WEEK_IMAGE_LIST
+--historical-list R2_PHYSICAL_IMAGE_LIST`. The selected worktree must be clean/committed. The launcher
+verifies its complete source capsule, immutable container inputs, fresh material margin, resource
+headroom and42pins/19historical images, then persists a create-only launch intent before KVM.
+It consumes existing final images, never routes through generic `--inside`, root-setup or guest_verify.
+
+Only automatic timers dispatch NEW requests. The explicit OLD canonical readback occurs before
+immutable receiver windows; baseline records remain in final evidence. Typed samples, persistent
+RefUnit and passive route collector must all be ready before directory.timer. Renewal admission is
+repeated using current distributed snapshots, then renewal.timer alone triggers the pinned serializer.
+Independent substantive validation precedes flush; complete validation/classification follows real
+shutdown/cleanup. Every wait is bounded. On failure retain images/authority and original receipts;
+no retry, replay or repair inside the operation. Exit0 requires full actual issuance, not NOT_RUN.
+Synthetic contract tests are structure/logic tests, not permission to label a physical run PASS.
+
 ## Actual issuance R2 image checkpoint (13 December)
 
 **Final ext4/preboot PASS; physical launcher still inadmissible.** Build a fresh private output using

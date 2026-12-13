@@ -1,0 +1,159 @@
+"""Synthetic structure/logic contracts, explicitly NOT physical or cryptographic acceptance."""
+
+import copy
+import uuid
+
+import pytest
+
+from scripts import owner_week_issuance_launch as launch
+from scripts import owner_week_issuance_validator as validator
+from scripts import owner_week_issuance_acceptance as acceptance
+from scripts import owner_week_issuance_execution as execution
+from test_owner_week_issuance_observer import evidence as route_evidence
+
+
+def composition(monkeypatch):
+    route, records, operation = route_evidence()
+    sandbox_operation = 'preview-sandbox-' + '3' * 16
+    report = launch.base_report(sandbox_operation)
+    boots = {role: str(uuid.uuid4()) for role in launch.issuance.ROLES}
+    route['identity'].update(boot=boots['RU'], operation=sandbox_operation)
+    route.update(ready_monotonic_ns=2000000000, first_sample=dict(monotonic_ns=2000000000, flows=[]))
+    for role in ('NL1', 'NL2'):
+        route['receiver_windows'][role]['boot_id'] = boots[role]
+        for name, value in records[role].items():
+            if name.startswith('process-'):
+                value['process']['boot_id'] = boots[role]
+    report['predecessor_readback'] = {}
+    for role in ('NL1', 'NL2'):
+        node = role.lower()
+        baseline = dict(records[role]['readback-9'], connection='old-' + role, at=99)
+        records[role]['snapshot-baseline.json'] = baseline
+        route['receiver_windows'][role].update(initial_record_count=1, initial_records={
+            'snapshot-baseline.json': launch.issuance.core.digest(launch.issuance.core.canonical(baseline))})
+        old = route['predecessor'][node]
+        report['predecessor_readback'][node] = dict(returncode=0, response_sha256=baseline['response_sha256'],
+            dispatch=dict(status='PASS', before=old, after=copy.deepcopy(old), flows=[dict(connection=baseline['connection'])]))
+    initial, final = {}, {}
+    materials = {}
+    for phase in ('before', 'after'):
+        changed = phase == 'after'
+        materials[phase] = dict(nodes={role: dict(gateway=role, anchor_sha256='a' * 64, normal_ttl=14400,
+            crl_sequence=2 if changed else 1, minimum_crl=2 if changed else 1, minimum_revision=1,
+            crl_sha256=('c' if changed else 'd') * 64, leaf_sha256=('e' if changed else 'f') * 64,
+            leaf_expires_at=18000 if changed else 4000, crl_expires_at=18000 if changed else 4000,
+            directory_sha256=('a' if changed else 'b') * 64) for role in ('NL1', 'NL2')})
+        snapshots = final if changed else initial
+        for role in launch.issuance.ROLES:
+            snapshots[role] = dict(scope='PHYSICAL', role=role, pid1='systemd', owner_present=False,
+                boot_id=boots[role], observed_at=1005 if changed else 1000, observed_monotonic_ns=15500000000,
+                phase=phase, publisher=dict(ActiveState='active', InvocationID=phase))
+            if changed:
+                snapshots[role]['terminal'] = dict(result='CLEANED', operation_id=operation, member_count=4,
+                                                   manifest_sha256='a' * 64)
+    final['RU']['transaction'] = dict(operation_id=operation, state='COMMITTED', commit_decided=True, first_cause=None)
+    monkeypatch.setattr(validator, 'public_materials', lambda reports, **kwargs: materials[reports['RU']['phase']])
+    renewal, directory = execution.RENEWAL, execution.DIRECTORY
+    units = {name: dict(Id=name, LoadState='loaded', ActiveState='inactive', MainPID='0', Result='success',
+        ExecMainStatus='0', InvocationID='', ControlGroup='', LastTriggerUSecMonotonic='0',
+        ExecMainStartTimestampMonotonic='0', ExecMainExitTimestampMonotonic='0',
+        TriggeredBy=name.replace('.service', '.timer')) for name in execution.UNITS}
+    samples = [dict(monotonic_ns=1000000000, boot_id=boots['RU'], units=copy.deepcopy(units))]
+    units[directory.replace('.service', '.timer')]['ActiveState'] = 'active'
+    samples.append(dict(monotonic_ns=5000000000, boot_id=boots['RU'], units=copy.deepcopy(units)))
+    units[renewal].update(MainPID='100', InvocationID='a' * 32, ControlGroup='/system.slice/' + renewal,
+                         ExecMainStartTimestampMonotonic='9100000')
+    units[renewal.replace('.service', '.timer')]['LastTriggerUSecMonotonic'] = '9000000'
+    units[directory.replace('.service', '.timer')]['ActiveState'] = 'inactive'
+    samples.append(dict(monotonic_ns=10000000000, boot_id=boots['RU'], units=copy.deepcopy(units)))
+    units[renewal].update(MainPID='0', ExecMainExitTimestampMonotonic='11000000')
+    units[directory].update(ExecMainStartTimestampMonotonic='13100000', ExecMainExitTimestampMonotonic='14000000')
+    units[directory.replace('.service', '.timer')].update(ActiveState='active', LastTriggerUSecMonotonic='13000000')
+    samples.append(dict(monotonic_ns=15000000000, boot_id=boots['RU'], units=copy.deepcopy(units)))
+    interpreter = '/opt/apps/family_connect/friends-access/venv/bin/python'
+    parent = dict(pid=100, ppid=1, starttime='910', cgroup='0::/system.slice/' + renewal,
+        boot_id=boots['RU'], invocation_id='a' * 32, clock_ticks_per_second=100, observed_monotonic_ns=9110000000,
+        argv=[interpreter, '-I', launch.issuance.LAUNCHER, '--runtime', launch.runtime.native.RUNTIME,
+              '--config', launch.runtime.native.BASE + '/controller-fleet.json'])
+    child = dict(parent, pid=101, ppid=100, starttime='920', observed_monotonic_ns=9210000000,
+        argv=[interpreter, '-E', '-s', '-B', launch.runtime.native.RUNTIME + '/runtime_controller.py',
+              '--config', launch.runtime.native.BASE + '/controller-fleet.json', '--mode', 'scheduled'])
+    identity = dict(boot=boots['RU'], operation=sandbox_operation, pid=99, starttime='100')
+    timer = dict(status='PASS', identity=identity, samples=samples, runtime_processes=[parent, child],
+        transactions=[dict(operation_id=operation, state='COMMITTED', monotonic_ns=10500000000, boot_id=boots['RU'])],
+        references=dict(identity=identity, referenced=list(execution.UNITS)),
+        release=dict(identity=identity, released=list(execution.UNITS), referenced=[]), observer_exited=True)
+    closed = {role: dict(window=route['receiver_windows'][role], records=records[role]) for role in records}
+    launch.assemble_observations(report, dict(route=route, timer=timer), closed)
+    commands = [['systemctl', 'start', directory.replace('.service', '.timer')],
+                ['systemctl', 'start', renewal.replace('.service', '.timer')]]
+    activations = [dict(command=command, boot_id=boots['RU'], ready_monotonic_ns=2100000000,
+        before_monotonic_ns=timestamp, after_monotonic_ns=timestamp + 10000000)
+        for command, timestamp in zip(commands, (3000000000, 6000000000))]
+    activations[1]['freshness'] = dict(boot_id=boots['RU'], monotonic_ns=5900000000, observed_at=1000)
+    report.update(operation=operation, initial_snapshots=initial, final_snapshots=final, activation_commands=commands,
+        activations=activations, preservation=dict(pins=42, historical_images=19, unchanged=True,
+            before_sha256='b' * 64, after_sha256='b' * 64), unconfirmed_effects=[], unknown_dispatches=[],
+        process_cleanup=True, flush={role: dict(result='PASS', acknowledged=True) for role in boots},
+        cleanup=dict(runtime_removed=True, authority_removed=True, container_absent=True, sockets_removed=True,
+                     disks_removed=True, unknown_images_retained=False), status='PASS', actual_scheduled_issuance='PASS',
+        native_consumers=dict(renewal='PASS', directory='PASS'),
+        guests={role: dict(role=role, boot_id=identity, pid1='systemd', acceleration='kvm') for role, identity in boots.items()})
+    return report
+
+
+def test_positive_producer_report_validator_contract_not_physical(monkeypatch):
+    report = composition(monkeypatch)
+    gates = validator.validate_physical(report)
+    report['validator'] = dict(kind='independent-three-vm', complete=True,
+        report_sha256=acceptance.report_digest(report), gates=gates)
+    assert acceptance.classify(0, report, report['cleanup'])['launcher_exit_code'] == 0
+
+
+@pytest.mark.parametrize('defect', ['stale-trigger', 'foreign-invocation', 'early-dispatch', 'missing-receiver',
+    'unmatched-flow', 'lost-ack', 'repeat-effect', 'cleanup', 'old-starttime', 'foreign-transaction', 'changed-baseline'])
+def test_actual_issuance_integration_seam_corruption(monkeypatch, defect):
+    report = composition(monkeypatch)
+    final = report['timer_observation']['samples'][-1]['units']
+    if defect == 'stale-trigger':
+        final[execution.RENEWAL.replace('.service', '.timer')]['LastTriggerUSecMonotonic'] = '100'
+    elif defect == 'foreign-invocation':
+        final[execution.RENEWAL]['InvocationID'] = 'f' * 32
+    elif defect == 'early-dispatch':
+        report['route_observation']['ready_monotonic_ns'] = 99999999999
+    elif defect == 'missing-receiver':
+        del report['receiver_records']['NL1']['readback-0']
+    elif defect == 'unmatched-flow':
+        report['route_observation']['flows'].pop()
+    elif defect == 'lost-ack':
+        report['receiver_records']['NL1']['dangling.intent.json'] = dict(action='acquire')
+    elif defect == 'repeat-effect':
+        report['receiver_records']['NL1']['readback-7']['action'] = 'acquire'
+    elif defect == 'cleanup':
+        report['cleanup']['authority_removed'] = False
+    elif defect == 'old-starttime':
+        report['runtime_processes'][0]['starttime'] = '1'
+    elif defect == 'foreign-transaction':
+        report['timer_observation']['transactions'][0]['operation_id'] = 'other'
+    elif defect == 'changed-baseline':
+        window = report['route_observation']['receiver_windows']['NL1']
+        window.update(initial_record_count=1, initial_records={'missing.json': 'd' * 64})
+    with pytest.raises(Exception):
+        validator.validate_physical(report)
+
+
+def test_launch_intent_is_create_only(tmp_path):
+    path = tmp_path / 'intent.json'
+    launch.durable_intent(path, dict(operation='one'))
+    with pytest.raises(FileExistsError):
+        launch.durable_intent(path, dict(operation='two'))
+
+
+def test_substantive_validation_does_not_forge_future_cleanup(monkeypatch):
+    report = composition(monkeypatch)
+    del report['cleanup']
+    del report['flush']
+    del report['process_cleanup']
+    assert 'RUNTIME_AND_AUTHORITY_CLEANUP' not in validator.validate_substantive(report)
+    with pytest.raises(Exception):
+        validator.validate_physical(report)
