@@ -21,6 +21,17 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+13December — **OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY-R2 completed: physical PASS; STOP.**
+Explicit owner authorization resumed only this task after storage cleanup. One operation
+preview-sandbox-d2fab5c3e46241dc: two real PAM sessions, automatic user OWNER recovery, NL1/NL2,
+both clean logouts, unchanged authority/expiry, no duplicate dispatch and predecessor PASS.
+Independent reducer, Ethernet/PCAP, flush3/3, runtime/authority cleanup PASS; exit0. Executed b4a5611f
+has identical runtime bytes to5ff057f5; no implementation patch or second physical run was needed.
+Capacity blocker is closed; ~1.94MiB evidence retained, no new disks/authority retained.
+First unqualified2B.1 gate is real timer lifecycle; successor scheduled issuance remains NOT_RUN.
+Overall2B.1 NOT_ACCEPTED. This checkpoint does not authorize either gate, production installation,
+2B.2 or any next task. Accepted SWITCH-CONSUMERS-R2,13 historical images and Android/YouTube preserved.
+
 13December — **FAMILY-CONNECT-STORAGE-GENERAL-CLEANUP-R1: priority maintenance; STOP after cleanup.**
 VPN development is paused. Verified expendable data and unused reservations were reclaimed;
 13 protected disks,42pins, current dependencies, worktrees, UNKNOWN and recovery evidence remain.

@@ -1,5 +1,49 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY-R2 — physical PASS, 13 December
+
+Exactly one authorized operation: `preview-sandbox-d2fab5c3e46241dc`, launched08:46:10UTC,
+host exit0 at08:47:42UTC; guest orchestration87.273s. Executed checkpoint
+`b4a5611fd0b36c52b854584755d4b8f7da4f6bf9`; every capsule component is byte-identical to accepted
+`5ff057f587ca29e0e2a6e91c720b560c33ecad38`.42 bound inputs and immutable images matched R1 receipts:
+guest `7110fc4a8e406dc110113d8e51d3934a41908a8a51eade613ac778ad5305179b`,
+runner `eedc17796547a7d07f011d55d05d78d9dcae41bafaae0aae758734053437717d`.
+Unchanged KVM/networkless/deadline/TTL/resource contracts; actual container limit2,516,582,400bytes.
+No source patch, repeated physical run, production connection/mutation or host user-session change.
+
+| Physical check | Result |
+| --- | --- |
+| Initial predecessor and prepared launcher without early OWNER | PASS |
+| First PAM SSH session1; user manager; UID993 agent/signature; automatic OWNER525/start2182 | PASS |
+| First independent NL1/NL2 receiver records and current forwarding chains | PASS / PASS |
+| First logout: SSH, OWNER pidfd, manager, cgroup, agent socket, both listeners | PASS |
+| Second PAM SSH session3; new manager/OWNER InvocationIDs; automatic OWNER769/start2665 | PASS |
+| Second independent NL1/NL2 receiver records and current forwarding chains | PASS / PASS |
+| Concurrent launcher preserves OWNER without restart or receiver dispatch; second logout | PASS |
+| Same authority/config/runtime/operation/issued_at/expiry; predecessor after relogin | PASS |
+| Independent strict reducer, Ethernet/PCAP,12/12 acknowledged actions; no UNKNOWN | PASS |
+| Flush RU/NL1/NL2; runtime cleanup; test authority removal; launcher exit0 | PASS |
+
+Repeated loginctl properties returned COMPLETE/exit0: user sessions1/3 plus manager-early2/4,
+Linger=no. Original issued_at remains2026-12-13T08:46:11Z; expiry2026-12-20T08:46:11Z,
+forward expiry08:46:10Z that day. Four receiver records per gateway exactly: predecessor before,
+session1,session2,predecessor after. Both logout observations prove all owned resources absent.
+VM ACPI powerdown did not complete within existing bounds: all three were stopped by the harness's
+bounded fallback after acknowledged flush. This is not a claim of graceful VM poweroff; runtime
+cleanup is complete. No own processes, containers or sockets remain; the three existing host
+containers remain healthy. Generated images, rootfs and test authority were removed normally.
+
+Private evidence: `/mnt/data/family-connect-work/week-successor-2b1-login-recovery-r2-20261213/`.
+Retained receipts/PCAP/diagnostics and minimal exact source capsule total about1.94MiB; no individual
+file exceeds1MiB and no large object requires retention. Preserve these acceptance records until
+explicit evidence-retirement approval; no new retained VM or authority.13 historical images untouched.
+Before/after free bytes: LinuxData42,341,859,328 →42,339,815,424; root9,826,590,720 →9,805,918,208.
+Free inodes: LinuxData18,483,466 →18,483,373; root8,550,969 →8,550,931.
+Prior131 focused+12 contract tests remain applicable unchanged; no full/offline suite rerun.
+Final evidence was independently reduced on the host. LOGIN RECOVERY PASS; overall2B.1 NOT_ACCEPTED.
+First remaining gate: real timer lifecycle, followed by successor scheduled issuance; neither run
+nor authorized here. Production0/0; SWITCH-CONSUMERS-R2, Android/YouTube and Even unchanged. STOP.
+
 ## OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY-R1 — offline PASS, physical NOT_RUN, 13 December
 
 Prepared executable5ff057f587ca29e0e2a6e91c720b560c33ecad38 was pushed and matched the agreed remote

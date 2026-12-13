@@ -1,5 +1,19 @@
 # Текущее состояние / Current state
 
+13December — **OWNER-WEEK-SUCCESSOR-2B.1-LOGIN-RECOVERY-R2: physical PASS; STOP.**
+One fresh operation preview-sandbox-d2fab5c3e46241dc executed HEAD b4a5611f; all executable capsule
+components are byte-identical to accepted5ff057f5. Real PAM SSH sessions1/3, UID993 user managers,
+agent signatures and persistent automatic OWNER starts525/769 PASS; user+manager-early observations
+are complete. NL1/NL2 before/after relogin, both passive logout/resource proofs, concurrent no-restart,
+unchanged authority/expiry, predecessor and independent final acceptance PASS.12/12 actions acknowledged.
+Ethernet/PCAP, flush3/3, runtime cleanup, test authority removal and launcher exit0 PASS; no UNKNOWN.
+VM processes required the existing bounded forced-stop fallback after flush; user-session logout was clean.
+Only ~1.94MiB private evidence retained, no images/rootfs. LinuxData39.43GiB/root9.13GiB free after run.
+42pins and13 protected historical images untouched; production0/0. Existing131+12 offline tests reused,
+not rerun. First remaining2B.1 gate: real timer lifecycle; successor scheduled issuance also NOT_RUN.
+Overall2B.1 NOT_ACCEPTED. No further task authorized; Android/YouTube and Even unchanged.
+See the [R2 checkpoint](releases/2026-12-12-owner-week-successor.md#owner-week-successor-2b1-login-recovery-r2--physical-pass-13-december).
+
 13December — **FAMILY-CONNECT-STORAGE-GENERAL-CLEANUP-R1: storage maintenance; VPN paused.**
 Verified regeneration caches, completed isolated test containers and obsolete tool/download
 copies removed; eight beyond-EOF reservations released with unchanged SHA256/QCOW checks.
