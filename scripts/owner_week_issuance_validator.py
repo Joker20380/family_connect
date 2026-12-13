@@ -228,13 +228,61 @@ def validate_substantive(report):
     return dict.fromkeys(acceptance.GATES[:-2], 'PASS')
 
 
+def flush_confirmed(report):
+    values = report.get('flush')
+    return (type(values) is dict and set(values) == set(issuance.ROLES) and
+        all(type(value) is dict and set(value) == {'result', 'acknowledged'} and
+            value['result'] == 'PASS' and value['acknowledged'] is True for value in values.values()))
+
+
+def validate_final_window(report):
+    from scripts import owner_week_issuance_execution as execution
+    require = issuance.core.require
+    stopped = report['cleanup_stop']
+    previous = report['timer_observation']['samples'][-1]
+    require(stopped['command'] == ['systemctl', 'stop', execution.RENEWAL.replace('.service', '.timer'),
+        execution.DIRECTORY.replace('.service', '.timer')], 'ISSUANCE_STOP_COMMAND')
+    require(stopped['operation'] == report['sandbox_operation'] and
+        stopped['boot_id'] == previous['boot_id'] == report['initial_snapshots']['RU']['boot_id'], 'ISSUANCE_STOP_SCOPE')
+    require(all(type(stopped[key]) is int for key in ('before_monotonic_ns', 'monotonic_ns')) and
+        previous['monotonic_ns'] <= stopped['before_monotonic_ns'] <= stopped['monotonic_ns'], 'ISSUANCE_STOP_ORDER')
+    require(set(stopped['states']) == set(execution.UNITS), 'ISSUANCE_STOP_UNITS')
+    for name, state in stopped['states'].items():
+        require(state['Id'] == name and state['LoadState'] == 'loaded' and state['ActiveState'] == 'inactive' and
+            state['Result'] == 'success', 'ISSUANCE_STOP_WRITER_OR_TIMER_ACTIVE')
+        fields = ('LastTriggerUSecMonotonic',) if name.endswith('.timer') else (
+            'InvocationID', 'ExecMainStartTimestampMonotonic', 'ExecMainExitTimestampMonotonic', 'ExecMainStatus')
+        require(all(state[field] == previous['units'][name][field] for field in fields), 'ISSUANCE_LATE_NATIVE_DISPATCH')
+        if name.endswith('.service'):
+            require(state['MainPID'] == '0' and state['ControlGroup'] == '' and state['ExecMainStatus'] == '0' and 0 < int(state['ExecMainStartTimestampMonotonic']) <=
+                int(state['ExecMainExitTimestampMonotonic']) <= stopped['before_monotonic_ns'] // 1000,
+                'ISSUANCE_STOP_SERVICE_NOT_TERMINAL')
+    confirmations = report['journal_final_confirmation']
+    require(set(confirmations) == {'NL1', 'NL2'}, 'ISSUANCE_FINAL_JOURNAL_ROLES')
+    for role, value in confirmations.items():
+        window = report['route_observation']['receiver_windows'][role]
+        records = {name: issuance.core.digest(issuance.core.canonical(record))
+                   for name, record in report['receiver_records'][role].items()}
+        require(value['unchanged'] is True and value['role'] == role and value['operation'] ==
+            window['operation'] == report['sandbox_operation'] and value['scheduled_operation'] == report['operation'] and
+            value['boot_id'] == window['boot_id'] == report['final_snapshots'][role]['boot_id'], 'ISSUANCE_FINAL_JOURNAL_SCOPE')
+        require(window['final_records'] == records and value['closed_window_sha256'] ==
+            issuance.core.digest(issuance.core.canonical(window)) and value['records_sha256'] ==
+            issuance.core.digest(issuance.core.canonical(records)), 'ISSUANCE_FINAL_JOURNAL_CHANGED')
+        require(type(value['observed_monotonic_ns']) is int and type(window['stopped_monotonic_ns']) is int and
+            value['observed_monotonic_ns'] >= window['stopped_monotonic_ns'] > 0, 'ISSUANCE_FINAL_JOURNAL_ORDER')
+    require(flush_confirmed(report), 'ISSUANCE_FLUSH_UNCONFIRMED')
+    require(report['process_cleanup'] is True, 'ISSUANCE_PROCESSES_NOT_STOPPED')
+
+
 def validate_physical(report):
     from scripts import owner_week_issuance_acceptance as acceptance
     require = issuance.core.require
     validate_substantive(report)
-    require(set(report['flush']) == set(issuance.ROLES) and all(value == dict(result='PASS', acknowledged=True)
-        for value in report['flush'].values()), 'ISSUANCE_FLUSH_UNCONFIRMED')
-    require(report['process_cleanup'] is True and report['cleanup'] == dict(runtime_removed=True, authority_removed=True,
-        container_absent=True, sockets_removed=True, disks_removed=True, unknown_images_retained=False),
+    validate_final_window(report)
+    require(set(report['cleanup']) == {'runtime_removed', 'authority_removed', 'container_absent', 'sockets_removed',
+        'disks_removed', 'unknown_images_retained'} and all(report['cleanup'][name] is True for name in
+        ('runtime_removed', 'authority_removed', 'container_absent', 'sockets_removed', 'disks_removed')) and
+        report['cleanup']['unknown_images_retained'] is False,
         'ISSUANCE_RUNTIME_AUTHORITY_CLEANUP')
     return dict.fromkeys(acceptance.GATES, 'PASS')

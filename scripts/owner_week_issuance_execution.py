@@ -265,7 +265,7 @@ def window(action, role):
     if action == 'open':
         once('receiver-window', dict(operation=marker()['operation']))
         sandbox.require(not any(name.endswith('.intent.json') for name in records), 'ISSUANCE_PREWINDOW_EFFECT')
-        result = dict(role=role, boot_id=boot(), started_at=time.time(), started_monotonic_ns=time.monotonic_ns(),
+        result = dict(role=role, operation=marker()['operation'], boot_id=boot(), started_at=time.time(), started_monotonic_ns=time.monotonic_ns(),
                       initial_record_count=len(records), initial_records=hashes)
         sandbox.save(TEST / 'issuance-window.json', result)
         return result
@@ -326,17 +326,23 @@ def guest_action(action, request):
         closed = issuance.read(TEST / 'issuance-window-closed.json')
         sandbox.require(closed['final_records'] == {name: issuance.core.digest(issuance.core.canonical(value))
             for name, value in journal_records().items()}, 'ISSUANCE_REQUEST_AFTER_WINDOW')
-        return dict(unchanged=True)
+        return dict(unchanged=True, role=role, operation=spec['operation'], scheduled_operation=request['operation'],
+            boot_id=boot(), observed_monotonic_ns=time.monotonic_ns(),
+            closed_window_sha256=issuance.core.digest(issuance.core.canonical(closed)),
+            records_sha256=issuance.core.digest(issuance.core.canonical(closed['final_records'])))
     if action == 'issuance-evidence':
         return dict(records=journal_records(), files={path.name: issuance.read(path) for path in
             TEST.glob('issuance-*.json') if path.stat().st_size < 200000})
     sandbox.require(role == 'RU', 'ISSUANCE_RU_ONLY')
     if action == 'issuance-cleanup-stop':
+        once('cleanup-stop', dict(operation=spec['operation']))
+        before = time.monotonic_ns()
         command = ['systemctl', 'stop', RENEWAL.replace('.service', '.timer'), DIRECTORY.replace('.service', '.timer')]
         sandbox.run(command)
-        states = {name: sandbox.unit_state(name) for name in (RENEWAL, DIRECTORY)}
-        sandbox.require(all(value['MainPID'] == '0' for value in states.values()), 'ISSUANCE_CLEANUP_WRITER_ACTIVE')
-        return dict(command=command, states=states, monotonic_ns=time.monotonic_ns())
+        snapshot = unit_snapshot()
+        sandbox.require(all(snapshot['units'][name]['MainPID'] == '0' for name in (RENEWAL, DIRECTORY)), 'ISSUANCE_CLEANUP_WRITER_ACTIVE')
+        return dict(command=command, states=snapshot['units'], operation=spec['operation'], boot_id=snapshot['boot_id'],
+                    before_monotonic_ns=before, monotonic_ns=snapshot['monotonic_ns'])
     if action == 'issuance-predecessor':
         return predecessor()
     if action == 'issuance-routes':

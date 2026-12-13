@@ -101,12 +101,13 @@ def composition(monkeypatch):
     report.update(operation=operation, initial_snapshots=initial, final_snapshots=final, activation_commands=commands,
         activations=activations, preservation=dict(pins=42, historical_images=19, retained_failure_images=3, unchanged=True,
             before_sha256='b' * 64, after_sha256='b' * 64), unconfirmed_effects=[], unknown_dispatches=[],
-        process_cleanup=True, flush={role: dict(result='PASS', acknowledged=True) for role in boots},
+        process_cleanup=True, process_evidence='PASS', flush={role: dict(result='PASS', acknowledged=True) for role in boots},
         cleanup=dict(runtime_removed=True, authority_removed=True, container_absent=True, sockets_removed=True,
                      disks_removed=True, unknown_images_retained=False), status='PASS', actual_scheduled_issuance='PASS',
         native_consumers=dict(renewal='PASS', directory='PASS'),
         guests={role: dict(role=role, boot_id=identity, pid1='systemd', acceleration='kvm') for role, identity in boots.items()})
-    return report
+    from test_owner_week_final_acceptance import final_receipts
+    return final_receipts(report)
 
 
 def test_positive_producer_report_validator_contract_not_physical(monkeypatch):

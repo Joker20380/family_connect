@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import stat
 import subprocess
 import sys
 import time
@@ -167,7 +168,7 @@ def inside(root):
         sandbox.require(verdict['status'] == 'PASS' and verdict['report_sha256'] == expected, 'ISSUANCE_SUBSTANTIVE_REJECTED')
         report['process_evidence'] = 'PASS'
         report['cleanup_stop'] = controller.request('issuance-cleanup-stop')
-        report['journal_final_confirmation'] = {role: guests[role].request('issuance-window-confirm') for role in ('NL1', 'NL2')}
+        report['journal_final_confirmation'] = {role: guests[role].request('issuance-window-confirm', operation=report['operation']) for role in ('NL1', 'NL2')}
         report.update(status='SUBSTANTIVE_PASS', actual_scheduled_issuance='PASS', native_consumers=dict(renewal='PASS', directory='PASS'))
     except Exception as error:
         report['first_failure'] = dict(stage=stage, type=type(error).__name__, reason=str(error)[:4096],
@@ -199,24 +200,131 @@ def inside(root):
         report['duration_seconds'] = time.monotonic() - started
         report['execution_outcome'] = acceptance.execution_outcome(report)
         sandbox.save(root / 'result.json', report)
-    return 0 if report['status'] == 'SUBSTANTIVE_PASS' and all(value.get('acknowledged') for value in report['flush'].values()) else 1
+    return 0 if report['status'] == 'SUBSTANTIVE_PASS' and validator.flush_confirmed(report) else 1
 
 
-def validation_command(image, root, package, dependencies, filename, *, substantive=False):
+def validation_command(image, root, package, dependencies, filename, *, substantive=False, pre_cleanup=False):
     return ['docker', 'run', '--rm', '--network', 'none', '--read-only', '--tmpfs', '/tmp',
         '-v', str(root) + ':/work:ro', '-v', str(root / 'source') + ':/opt/fc-source:ro',
         '-v', str(package / 'executable_sources' / runtime.native.RUNTIME.lstrip('/')) + ':' + runtime.native.RUNTIME + ':ro',
         '-v', str(dependencies) + ':' + runtime.native.PUBLIC + ':ro', '--entrypoint', '/usr/bin/python3.14', image,
         '-B', '/opt/fc-source/scripts/owner_week_issuance_launch.py', '--validate', '/work/' + filename,
-        *(['--substantive'] if substantive else [])]
+        *(['--substantive'] if substantive else []), *(['--pre-cleanup'] if pre_cleanup else [])]
 
 
-def validate_file(path, substantive=False):
+def validate_pre_cleanup(path):
+    value = issuance.read(path)
+    root = path.parent
+    original = (root / 'result.json').read_bytes()
+    report = value['report']
+    sandbox.require(value['producer_sha256'] == issuance.core.digest(original) and json.loads(original) == report,
+                    'ISSUANCE_PRE_CLEANUP_PRODUCER_CHANGED')
+    sandbox.require(type(value['inside_exit_code']) is int and value['inside_exit_code'] == 0 and
+        report['status'] == 'SUBSTANTIVE_PASS' and value['shutdown'] == dict(container_absent=True, runner_exited=True,
+        errors=[]) and all(value['shutdown'][key] is True for key in ('container_absent', 'runner_exited')),
+        'ISSUANCE_PRE_CLEANUP_SHUTDOWN')
+    substantive = issuance.read(root / 'substantive.json')
+    expected = acceptance.report_digest(substantive)
+    verdict = issuance.read(root / 'substantive-validation.json')
+    sandbox.require(issuance.read(root / 'substantive-ready.json') == dict(report_sha256=expected) and
+        verdict == report['substantive_validation'] and verdict['status'] == 'PASS' and
+        verdict['scope'] == 'SUBSTANTIVE_ONLY' and verdict['report_sha256'] == expected and
+        verdict['gates'] == validator.validate_substantive(substantive), 'ISSUANCE_SUBSTANTIVE_UNBOUND')
+    mutable = {'status', 'actual_scheduled_issuance', 'native_consumers', 'process_evidence'}
+    sandbox.require(all(report.get(key) == item for key, item in substantive.items() if key not in mutable),
+                    'ISSUANCE_POST_SUBSTANTIVE_DRIFT')
+    checked = dict(report, preservation=value['preservation'])
+    acceptance.validate_pre_cleanup_scope(checked)
+    validator.validate_substantive(checked)
+    validator.validate_final_window(checked)
+    sandbox.require(value['operation'] == report['sandbox_operation'], 'ISSUANCE_PRE_CLEANUP_OPERATION')
+    return dict(status='PASS', scope='PRE_CLEANUP_ONLY', operation=value['operation'],
+        report_sha256=acceptance.report_digest(value), producer_sha256=value['producer_sha256'], replay='FORBIDDEN')
+
+
+def verify_pre_cleanup_receipt(root, original):
+    value = issuance.read(root / 'pre-cleanup-input.json')
+    receipt = issuance.read(root / 'pre-cleanup-validation.json')
+    sandbox.require(receipt == dict(status='PASS', scope='PRE_CLEANUP_ONLY', operation=value['operation'],
+        report_sha256=acceptance.report_digest(value), producer_sha256=issuance.core.digest(original), replay='FORBIDDEN') and
+        value['producer_sha256'] == issuance.core.digest(original) and value['report'] == json.loads(original),
+        'ISSUANCE_PRE_CLEANUP_RECEIPT_UNBOUND')
+    return value
+
+
+def image_bindings(root):
+    result = {}
+    sandbox.require(root.resolve() == root and root.stat().st_uid == os.getuid(), 'ISSUANCE_CLEANUP_ROOT')
+    sandbox.require({path.name for path in root.glob('*.img')} == {role + '.img' for role in issuance.ROLES},
+                    'ISSUANCE_CLEANUP_UNKNOWN_IMAGE')
+    for role in issuance.ROLES:
+        path = root / (role + '.img')
+        info = path.lstat()
+        sandbox.require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_uid == os.getuid() and
+            not info.st_mode & 0o022, 'ISSUANCE_CLEANUP_FOREIGN_IMAGE')
+        result[role] = dict(device=info.st_dev, inode=info.st_ino, size=info.st_size, uid=info.st_uid,
+                            mode=info.st_mode, mtime_ns=info.st_mtime_ns, ctime_ns=info.st_ctime_ns)
+    return result
+
+
+def pre_cleanup_gate(root, inside_code, operation, preserved, shutdown, command):
+    try:
+        original = (root / 'result.json').read_bytes()
+        report = json.loads(original)
+        sandbox.require(issuance.read(root / 'issuance-mode.json')['operation'] == operation ==
+            issuance.read(root / 'launch.intent.json')['operation'] == report['sandbox_operation'], 'ISSUANCE_CLEANUP_OWNERSHIP')
+        value = dict(report=report, producer_sha256=issuance.core.digest(original), inside_exit_code=inside_code,
+            preservation=preserved, operation=operation, shutdown=shutdown, images=image_bindings(root))
+        initial = issuance.read(root / 'launch.intent.json')['image_identity']
+        sandbox.require(set(initial) == set(issuance.ROLES) and all(all(value['images'][role][field] == initial[role][field]
+            for field in ('device', 'inode', 'size', 'uid', 'mode')) for role in issuance.ROLES), 'ISSUANCE_CLEANUP_FOREIGN_IMAGE')
+        sandbox.save(root / 'pre-cleanup-input.json', value)
+        checked = sandbox.run(command, timeout=20, check=False)
+        sandbox.save(root / 'pre-cleanup-execution.json', dict(returncode=checked.returncode,
+            stdout=checked.stdout.decode(errors='replace')[-16384:], stderr=checked.stderr.decode(errors='replace')[-16384:]))
+        sandbox.require(checked.returncode == 0, 'ISSUANCE_PRE_CLEANUP_VALIDATOR_FAILED')
+        sandbox.save(root / 'pre-cleanup-validation.json', json.loads(checked.stdout))
+        sandbox.require((root / 'result.json').read_bytes() == original and issuance.read(root / 'pre-cleanup-input.json') == value,
+                        'ISSUANCE_PRE_CLEANUP_INPUT_CHANGED')
+        verify_pre_cleanup_receipt(root, original)
+        return True
+    except Exception as error:
+        sandbox.save(root / 'pre-cleanup-failure.json', dict(reason=str(error), replay='FORBIDDEN', authority_retirement='FORBIDDEN'))
+        return False
+
+
+def remove_authorized_images(root, operation):
+    value = verify_pre_cleanup_receipt(root, (root / 'result.json').read_bytes())
+    sandbox.require(value['operation'] == operation == issuance.read(root / 'issuance-mode.json')['operation'] ==
+        issuance.read(root / 'launch.intent.json')['operation'] and value['images'] == image_bindings(root),
+        'ISSUANCE_CLEANUP_RESOURCE_CHANGED')
+    durable_intent(root / 'image-removal.intent.json', dict(operation=operation, images=value['images'], replay='FORBIDDEN'))
+    for role in issuance.ROLES:
+        (root / (role + '.img')).unlink()
+
+
+def remove_own_sockets(root, operation):
+    sandbox.require(issuance.read(root / 'launch.intent.json')['operation'] == operation ==
+        issuance.read(root / 'issuance-mode.json')['operation'], 'ISSUANCE_SOCKET_SCOPE')
+    for role in issuance.ROLES:
+        for suffix in ('.serial.sock', '.qmp.sock'):
+            path = root / (role + suffix)
+            if not path.exists() and not path.is_symlink():
+                continue
+            info = path.lstat()
+            sandbox.require(stat.S_ISSOCK(info.st_mode) and info.st_uid == os.getuid(), 'ISSUANCE_FOREIGN_SOCKET')
+            path.unlink()
+
+
+def validate_file(path, substantive=False, pre_cleanup=False):
+    if pre_cleanup:
+        return validate_pre_cleanup(path)
     report = issuance.read(path)
     gates = validator.validate_substantive(report) if substantive else validator.validate_physical(report)
     verdict = dict(status='PASS', report_sha256=acceptance.report_digest(report), gates=gates,
                    scope='SUBSTANTIVE_ONLY' if substantive else 'COMPLETE_THREE_VM')
     if not substantive:
+        verify_pre_cleanup_receipt(path.parent, (path.parent / 'result.json').read_bytes())
         report['validator'] = dict(kind='independent-three-vm', complete=True, report_sha256=verdict['report_sha256'], gates=gates)
         verdict['inside_exit_code'] = report['inside_exit_code']
         verdict['classification'] = acceptance.classify(report['inside_exit_code'], report, report['cleanup'])
@@ -398,6 +506,7 @@ def admitted_host(arguments, admission, started):
         unchanged=True, stage='PRELAUNCH_BASELINE'))
     admission['stage'] = 'FINAL_IMAGE_SEALS'
     disks = {role: sha(root / (role + '.img')) for role in issuance.ROLES}
+    sandbox.require(not any(root.glob('*.sock')), 'ISSUANCE_PREEXISTING_SOCKET')
     sandbox.require(disks == issuance.read(root / 'image-seals.json'), 'ISSUANCE_OFFLINE_IMAGE_SEAL_CHANGED')
     boot_assets = issuance.read(root / 'boot-assets.json')
     sandbox.require(len(boot_assets) == 2 and all(sha(root / 'boot' / name) == digest for name, digest in boot_assets.items()),
@@ -405,7 +514,7 @@ def admitted_host(arguments, admission, started):
     for name in ('clean-base', 'overlays', 'fresh-ssh', 'rootfs.tar'):
         sandbox.require(not (root / name).exists(), 'ISSUANCE_BUILD_SCRATCH_NOT_RETIRED:' + name)
     intent = dict(operation=issuance.read(root / 'issuance-mode.json')['operation'], source_sha=source_sha,
-        source_capsule=manifest, images=disks, boot_assets=boot_assets, capacity=capacity, runner=runner, image=image,
+        source_capsule=manifest, images=disks, image_identity=image_bindings(root), boot_assets=boot_assets, capacity=capacity, runner=runner, image=image,
         at=time.time(), replay='FORBIDDEN')
     admission['stage'] = 'FINAL_FRESHNESS'
     intent['freshness'] = freshness(root)
@@ -456,20 +565,25 @@ def admitted_host(arguments, admission, started):
         if not (root / 'boot.intent.json').exists():
             outcome['physical_attempts'] = 0
         outcome['preservation'] = preserved
-        safe = (not teardown_errors and inside_code == 0 and outcome['status'] == 'SUBSTANTIVE_PASS' and outcome['process_cleanup'] and preserved['unchanged'] and
-            set(outcome['flush']) == set(issuance.ROLES) and all(value.get('acknowledged') for value in outcome['flush'].values()))
-        for path in root.glob('*.sock'):
-            path.unlink()
         try:
             container_absent = not sandbox.run(['docker', 'ps', '-aq', '--filter', 'name=^/' + name + '$']).stdout.strip()
         except Exception as error:
             container_absent = False
             teardown_errors.append(str(error))
+        if container_absent:
+            try:
+                remove_own_sockets(root, intent['operation'])
+                sandbox.require(not any(root.glob('*.sock')), 'ISSUANCE_UNKNOWN_SOCKET_RETAINED')
+            except Exception as error:
+                teardown_errors.append(str(error))
         if teardown_errors:
             sandbox.save(root / 'teardown-errors.json', dict(errors=teardown_errors, replay='FORBIDDEN'))
-        if safe and container_absent:
-            for role in issuance.ROLES:
-                (root / (role + '.img')).unlink()
+        safe = pre_cleanup_gate(root, inside_code, intent['operation'], preserved,
+            dict(container_absent=container_absent, runner_exited=process is not None and process.poll() is not None,
+                 errors=teardown_errors), validation_command(image, root, package, dependencies,
+                    'pre-cleanup-input.json', pre_cleanup=True))
+        if safe:
+            remove_authorized_images(root, intent['operation'])
         else:
             sandbox.save(root / 'retention.json', dict(reason='UNKNOWN_OR_FAILED_PHYSICAL_ATTEMPT_NO_REPLAY',
                 retirement='Only after separately authorized resolution of this exact outcome',
@@ -490,12 +604,13 @@ if __name__ == '__main__':
     selection.add_argument('--inside', type=Path)
     selection.add_argument('--validate', type=Path)
     parser.add_argument('--substantive', action='store_true')
+    parser.add_argument('--pre-cleanup', action='store_true')
     for name in ('package', 'dependencies', 'trust', 'tools'):
         parser.add_argument('--' + name)
     parser.add_argument('--historical-list', action='append', default=[])
     parser.add_argument('--retained-list', action='append', default=[])
     arguments = parser.parse_args()
     if arguments.validate:
-        print(json.dumps(validate_file(arguments.validate, arguments.substantive)))
+        print(json.dumps(validate_file(arguments.validate, arguments.substantive, arguments.pre_cleanup)))
     else:
         raise SystemExit(inside(arguments.inside) if arguments.inside else host(arguments))

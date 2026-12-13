@@ -33,6 +33,26 @@ def execution_outcome(report):
                 process_evidence=report.get('process_evidence', 'UNKNOWN'), replay='FORBIDDEN')
 
 
+def validate_pre_cleanup_scope(report):
+    require = issuance.core.require
+    require(report['selected_native_consumer'] == 'actual-issuance' and report['status'] == 'SUBSTANTIVE_PASS' and
+        report['actual_scheduled_issuance'] == 'PASS' and report['process_evidence'] == 'PASS' and
+        report['native_consumers'] == dict(renewal='PASS', directory='PASS'), 'ISSUANCE_PRE_CLEANUP_EXECUTION_SCOPE')
+    require(all(type(report[name]) is int and report[name] == 0 for name in ('production_connections', 'production_mutations')) and
+        type(report['physical_attempts']) is int and report['physical_attempts'] == 1, 'ISSUANCE_PRE_CLEANUP_SCOPE')
+    require(re.fullmatch(r'scheduled-[0-9]+-[a-f0-9]{16}', report['operation']), 'ISSUANCE_SCHEDULED_OPERATION')
+    require(report['runtime'] == dict(modules=14, source_sha256=issuance.native.SOURCE_SHA,
+        launcher_sha256=issuance.LAUNCHER_SHA, ttl=14400), 'ISSUANCE_RUNTIME_DRIFT')
+    require(set(report['guests']) == set(issuance.ROLES), 'ISSUANCE_PHYSICAL_ROLES')
+    boots = []
+    for role, guest in report['guests'].items():
+        require(guest['role'] == role and guest['pid1'] == 'systemd' and guest['acceleration'] == 'kvm' and
+            guest['boot_id'] == report['initial_snapshots'][role]['boot_id'] == report['final_snapshots'][role]['boot_id'] and
+            re.fullmatch(r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', guest['boot_id']), 'ISSUANCE_PHYSICAL_GUEST')
+        boots.append(guest['boot_id'])
+    require(len(set(boots)) == 3, 'ISSUANCE_DISTINCT_GUESTS')
+
+
 def classify(inside_code, report, cleanup):
     outcome = execution_outcome(report) if type(report) is dict else dict(transaction_observation='UNKNOWN')
     try:
@@ -55,7 +75,8 @@ def classify(inside_code, report, cleanup):
             require(re.fullmatch(r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', guest['boot_id']), 'ISSUANCE_BOOT_ID')
             boots.append(guest['boot_id'])
         require(len(set(boots)) == 3, 'ISSUANCE_DISTINCT_GUESTS')
-        require(set(report['flush']) == set(issuance.ROLES) and all(value == dict(result='PASS', acknowledged=True)
+        require(set(report['flush']) == set(issuance.ROLES) and all(type(value) is dict and
+            set(value) == {'result', 'acknowledged'} and value['result'] == 'PASS' and value['acknowledged'] is True
             for value in report['flush'].values()), 'ISSUANCE_FLUSH_UNCONFIRMED')
         validator = report['validator']
         require(validator['kind'] == 'independent-three-vm' and validator['complete'] is True and

@@ -81,6 +81,11 @@ def completion_fixture(tmp_path, monkeypatch, failed=False):
         report['first_failure'] = {'stage': 'SETUP_GUESTS', 'outcome': 'UNKNOWN', 'replay': 'FORBIDDEN'}
     launch.sandbox.save(tmp_path / 'result.json', report)
     original = (tmp_path / 'result.json').read_bytes()
+    value = dict(report=report, producer_sha256=launch.issuance.core.digest(original), operation=report['sandbox_operation'])
+    launch.sandbox.save(tmp_path / 'pre-cleanup-input.json', value)
+    launch.sandbox.save(tmp_path / 'pre-cleanup-validation.json', dict(status='PASS', scope='PRE_CLEANUP_ONLY',
+        operation=report['sandbox_operation'], report_sha256=launch.acceptance.report_digest(value),
+        producer_sha256=value['producer_sha256'], replay='FORBIDDEN'))
     cleanup = report['cleanup']
     preserved = report['preservation']
     def external(command, **kwargs):
@@ -175,16 +180,26 @@ def test_actual_host_filesystem_completion(tmp_path, monkeypatch, state):
     root.mkdir()
     report = composition(monkeypatch)
     report['status'] = 'SUBSTANTIVE_PASS' if state != 'failure' else 'FAIL'
+    substantive = copy.deepcopy(report)
+    for key in ('cleanup_stop', 'journal_final_confirmation', 'flush', 'cleanup', 'process_cleanup'):
+        substantive.pop(key, None)
+    expected = launch.acceptance.report_digest(substantive)
+    report['substantive_validation'] = dict(status='PASS', scope='SUBSTANTIVE_ONLY', report_sha256=expected,
+        gates=launch.validator.validate_substantive(substantive))
     if state == 'failure':
         report['first_failure'] = dict(stage='SETUP', outcome='UNKNOWN', replay='FORBIDDEN')
     launch.runtime.stage_capsule(root / 'source')
     def save(name, value):
         launch.sandbox.save(root / name, value)
+    save('substantive.json', substantive)
+    save('substantive-ready.json', dict(report_sha256=expected))
+    save('substantive-validation.json', report['substantive_validation'])
     save('final-images.json', dict(final_role_images='PASS', physical_attempts=0))
     save('fresh-initial.json', dict(nodes={'test': dict(leaf_expires_at=time.time() + 2500, crl_expires_at=time.time() + 2500)}))
     save('issuance-mode.json', dict(operation=report['sandbox_operation']))
     for role in launch.issuance.ROLES:
         (root / (role + '.img')).write_bytes(b'offline-not-an-image')
+        (root / (role + '.img')).chmod(0o600)
     save('image-seals.json', {role: launch.sha(root / (role + '.img')) for role in launch.issuance.ROLES})
     (root / 'boot').mkdir()
     for filename in ('vmlinuz-test', 'initrd-test'):
@@ -211,9 +226,9 @@ def test_actual_host_filesystem_completion(tmp_path, monkeypatch, state):
             return self.returncode
     def external(command, **kwargs):
         if '--validate' in command:
-            assert command[-1] == '/work/validation-input.json'
+            path = root / Path(command[command.index('--validate') + 1]).name
             try:
-                verdict = launch.validate_file(root / 'validation-input.json')
+                verdict = launch.validate_file(path, pre_cleanup='--pre-cleanup' in command)
                 return subprocess.CompletedProcess(command, 0, json.dumps(verdict).encode(), b'')
             except Exception as error:
                 return subprocess.CompletedProcess(command, 1, b'', str(error).encode())
@@ -227,6 +242,7 @@ def test_actual_host_filesystem_completion(tmp_path, monkeypatch, state):
                            trust='not-read', tools='not-read', historical_list=[])
     try:
         assert implementation.host(args) == (0 if state == 'success' else 1)
+        assert all((root / (role + '.img')).exists() is (state != 'success') for role in launch.issuance.ROLES)
         final = launch.issuance.read(root / 'host-report.json')
         assert final['inside_exit_code'] == (0 if state in ('success', 'missing', 'post-audit') else 7)
         if state == 'post-audit':

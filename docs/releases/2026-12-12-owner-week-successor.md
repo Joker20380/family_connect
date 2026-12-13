@@ -1,5 +1,69 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## FINAL-ACCEPTANCE-R1 + production read-only — 13 December
+
+Started dad9/c077b1f1 clean; separate production contract c18bf7c9 unchanged/unmerged.
+Production receipt is separate/private: `production-renewal-final-acceptance-20261213T202126Z`
+under `/mnt/data/family-connect-work/`. RU20:24:17UTC; new operation
+scheduled-1797192138-f531558fa8430d60 ran naturally20:02:17→20:03:37UTC, COMMITTED;
+independent archive receipts CLEANED3/3, no owners/first_cause.20:17:18→20:17:27 was a later
+NOOP, not the proof. One unchanged9d8498f3 wait_strict_current(timeout=90) passed20:24:25UTC;
+CRL/floors27575→27576, minimum_revision1 bothNL, identical signed CRL3nodes, pinned anchors,
+both current directories equal RU. Leaf/CRL expires14December00:02:55UTC, due22:32:55UTC,
+strict headroom13110s. Renewal/directory timers active; writers naturally inactive at strict/final readback.
+OWNER346814/invocation4e23f90019d84d34954d65ea014c9337/NRestarts38 (start09:55:04UTC),
+both forwarding listeners/proxies/sockets healthy; forwarding expires14December12:02:47UTC.
+BothNL bootstrap/AWG/TCP/paid-watch/server-load active/success. No timeout/critical error in the
+available180-row RU journal window20:02:10–20:24:15UTC; this is bounded, not an all-history claim.
+remote_alert_delivery=UNAVAILABLE remains reported.11 read-only remote calls,0 mutations;
+source/offline phase production0/0. No traffic probe, repair, manual renewal or service effect.
+
+**Original independent counterexamples:**15 assertions fail because old validate_physical accepts
+missing stop/final-journal, false/string/integer unchanged, missing NL, live writer, wrong stop command/
+binding/boot, integer flush ACK, contradictory journal digest/operation and late invocation. Five
+other negatives (string ACKs, FAIL result, missing/extra flush role) already refused there; the positive
+control passes. Evaluation of the exact old host safe AST separately admits ACK1, "False", "0"
+and resultFAIL+ACKtrue: final refusal could occur only after destructive cleanup. Historical verdicts
+and consumed operations remain unchanged.
+
+**Implementation:** guest stop is one-shot and records operation/boot/command/bracket plus stable
+four-unit readback. The independent reader requires exactly both timers stopped, both writers
+inactive/MainPID0/empty cgroup/success, unchanged invocation/start/exit/trigger evidence, and no late
+native activation. Both final NL confirmations bind operation, role, boot, closed-window digest,
+complete journal-record digest and same-guest time. No cross-guest monotonic comparison.
+Exact RU/NL1/NL2 flush PASS/acknowledged-is-True replaces equality/truthiness checks.
+
+Before image deletion, a network-none independent reader checks immutable original producer,
+actual inside exit, substantive input/ready/verdict/digest plus real substantive revalidation, all
+available execution/scope/material/route/stop/window/flush gates, own process shutdown and final
+preservation. Immutable pre-cleanup input/execution/verdict are separate from post-cleanup input,
+host report and original producer. Scope does not require future image absence. Deletion is one-shot,
+limited to exact current-operation images, bound to pre-launch inode/device/size/owner/mode and
+post-run metadata; foreign/symlink/hardlink/extra images refuse. Only exact owned QMP/serial socket
+names are removed after container absence. Any ambiguity retains authority; safety shutdown is not
+conditional on validation success. Full independent absence/cleanup validation and classifier follow.
+COMMITTED/CLEANED observations survive later refusal; no EXIT0 before full final acceptance.
+
+**Local race finding:** two real disposable fork-child tests deterministically exec /bin/sleep or
+exit between initial allowlisted argv and coherent /proc read. Existing process_sample refuses
+ISSUANCE_PROCESS_CHANGED_DURING_READ / ISSUANCE_MATCHED_PROCESS_DISAPPEARED. This is a confirmed
+monitor availability gap, not proof of the historical four-row cause, and no probability estimate
+is inferred from forced interleavings. Minimum follow-up is bounded ambiguous-event retention and
+strict independent lineage reconciliation (otherwise UNKNOWN), not dropping rows or blind retry.
+Observer code is deliberately unchanged. **Future physical readiness BLOCKED by this gap.**
+
+Private source/test evidence: `final-acceptance-r1-20261213T202126Z` under the same work directory.
+Lockfiles24+3 pins match; no dependency install, VM, large image copy, new authority, actual issuance
+or change to preservation inputs. Old42/19/3 plus separate retained images/91files/authority,
+accepted17/runtime14/serializer9a0df90f, UNKNOWN and unrelated projects are untouched.
+Final profile:553 PASS/0 FAIL/0 SKIP (14.50s), prior506 plus47 new regression cases; scope-only rerun83 PASS.
+Source capsule26-file manifest SHA256:57060fea2a4827ad81f43ef3a9c357476ab98d9cacb2dd42daad2d3e683b0c74.
+Storage20:37:51UTC after removing only disposable `fa-r1`: LinuxData30,482,960,384→30,482,632,704B
+free (−327,680B), root8,942,325,760→8,926,568,448B (−15,757,312B); free inodes
+18,475,731→18,475,685 and8,544,983→8,544,917. These are whole-filesystem deltas, not an attribution
+of all concurrent/root writes to this task. No historical image or authority was deleted/copied.
+Source/offline PASS; physical NOT_RUN/overall2B.1 NOT_ACCEPTED. Commit/remote/CI are in delivery receipt.
+
 ## SERIALIZED-PROCESS-EVIDENCE-R1 — 13 December, source/offline only
 
 Continued clean dad9 from2f68f85c; R1.1/c18bf7c9 remains untouched/unmerged. No installed version,

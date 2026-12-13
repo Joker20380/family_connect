@@ -1,5 +1,36 @@
 # OWNER week-to-week preparation v1
 
+## FINAL-ACCEPTANCE-R1 — destructive cleanup boundary
+
+`validate_final_window()` requires a one-shot cleanup-stop receipt for exactly renewal/directory
+timers and stable four-unit readback. Both service MainPID must be0, inactive/success with empty
+cgroup, unchanged invocation/start/exit and no later timer trigger. Stop operation/boot/time must
+match the RU observation. Each NL final journal confirmation must be boolean unchanged=true and
+bind its own boot/role, sandbox and scheduled operation, full closed-window digest and records digest.
+Only same-guest monotonic timestamps are comparable. Old incomplete receipts cannot be upgraded.
+`flush_confirmed()` requires exactly RU/NL1/NL2, resultPASS and acknowledged **is True**, never1/strings.
+
+`pre_cleanup_gate()` publishes immutable `pre-cleanup-input.json` and invokes the isolated pinned-source
+reader using `--pre-cleanup`. It rechecks original producer, actual inside exit, substantive input/
+ready/verdict/digest and actual validators, scope, current final receipts, shutdown and preservation.
+No future cleanup fact is assumed. Failure, lost ACK, write failure, missing producer or UNKNOWN:
+retain images/test authority, record failure/retention, prohibit replay. Runtime safety shutdown
+remains independent. No manual evidence correction or forced acceptance.
+
+`remove_authorized_images()` requires that independent receipt and exact current operation,
+pre-launch image identities plus unchanged post-run bindings, then durable exclusive removal intent.
+Only the three known images are eligible; unknown/foreign/replaced/symlink/hardlink resources refuse.
+Only current-operation QMP/serial socket names are eligible after container termination. Extra sockets
+are retained and block destructive acceptance. `complete_host()` then publishes separate final input;
+the full reader verifies absent disks/authority/runtime/container/sockets and final classification.
+EXIT0 is impossible on missing cleanup. Do not equate transaction COMMITTED with overall acceptance.
+
+**Readiness warning:** real local short-lived helper fork→exec/exit can currently make process_sample
+terminate monitoring with UNKNOWN. Do not suppress the exception or discard the observation.
+Before a future physical attempt, separately qualify bounded transition retention and independent
+resolution of ambiguous identities/execs. Unresolved data must remain UNKNOWN/no-replay.
+This task authorizes no new VM/physical operation, backend, production transition or R1.1 integration.
+
 ## SERIALIZED-PROCESS-EVIDENCE-R1 — offline contract, not physical acceptance
 
 Use `owner_week_process_evidence.read_process` only as a passive Linux observer. It brackets reads

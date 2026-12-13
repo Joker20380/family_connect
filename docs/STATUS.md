@@ -1,5 +1,23 @@
 # Текущее состояние / Current state
 
+13December — **PRODUCTION-RENEWAL-CHECK + FINAL-ACCEPTANCE-R1: source/offline; no physical attempt.**
+Read-only production20:24–20:25UTC confirms new scheduled-1797192138-f531558fa8430d60,
+COMMITTED/CLEANED3/3, no owners/first_cause, unchanged pinned strict verifier PASS in its natural
+writer-free window. CRL/floors27576, revision1, common CRL/signatures/trust and both RU directories PASS.
+Leaf/CRL expiry14December00:02:55UTC; next policy due13December22:32:55UTC. The later20:17 NOOP
+is not the issuance proof. OWNER forwarding remains14December12:02:47UTC; no production mutation.
+Final acceptance now independently checks exact stopped timers/writers and bound final NL journal
+confirmations; flush requires exact three roles, PASS and boolean true. A separate immutable
+pre-cleanup validation precedes image/authority deletion; full post-cleanup validation alone permits EXIT0.
+Failed/unknown pre-cleanup retains images/authority, while runtime safety shutdown remains available.
+Original15 false accepts and four host truthiness admits reproduced;553 profile tests PASS/0 FAIL/0 SKIP,
+including real filesystem retention/deletion, fork→exec/exit races and the prior506-test coverage.
+**First remaining blocker:** real short-lived fork→exec/exit between /proc reads makes the existing
+process_sample fail closed and terminates monitor with UNKNOWN. Not suppressed or silently retried.
+Bounded race/transition evidence qualification is required before recommending another physical attempt;
+PHYSICAL NOT_RUN / OVERALL_2B.1 NOT_ACCEPTED. R1.1/c18bf7c9 untouched; no merge/backend/2B.2.
+See release report/runbook FINAL-ACCEPTANCE-R1 for evidence, final test totals and recovery boundaries.
+
 13December — **SERIALIZED-PROCESS-EVIDENCE-R1: SOURCE/OFFLINE PASS; PHYSICAL NOT_RUN; STOP.**
 dad9 only; production contract R1.1/c18bf7c9 and its worktree remain separate and unchanged.
 Original sealed25-file capsule/substantive digest match. Historical four launcher-argv rows do not

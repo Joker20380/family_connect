@@ -21,6 +21,19 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+13December — **Selected PRODUCTION-RENEWAL-CHECK + FINAL-ACCEPTANCE-R1; STOP after source/offline delivery.**
+Production gate passed with real new scheduled operation/CRL27576, strict current materials and
+independent CLEANED3/3; read-only only, no further production access during source work.
+Final stop/window/flush readers and independent pre-deletion/post-deletion phases replace the
+truthiness-based destructive gate. Missing/contradictory evidence retains authority and images.
+New local fork→exec/exit tests confirm an availability gap in process_sample: a legitimately changing
+matched helper aborts monitor. Existing fail-closed behavior stays; ambiguity cannot become PASS.
+Next separately selected source gate: retain a bounded, identity-bound ambiguous transition record,
+continue passive observation without discarding it, and independently resolve its pre-exec/exec/exit
+lineage or remain UNKNOWN. Any exec-event fallback requires its own qualification, not weaker guards.
+Only after that gate may a separately authorized fresh one-shot physical acceptance be considered.
+No new VM, replay, production backend, R1.1 integration or2B.2 is started by this task.
+
 13December — **Selected SERIALIZED-PROCESS-EVIDENCE-R1 source/offline completed; STOP.**
 Keep historical b50d3fb40d78435e consumed/NOT_ACCEPTED; no reinterpretation or replay. The real local
 fork/exec reproduction proves the old observation/dedup defect, not the historical cause. New reader
