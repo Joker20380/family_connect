@@ -21,6 +21,24 @@ from scripts import owner_week_issuance_sandbox as issuance
 from scripts import owner_week_service_sandbox as sandbox
 
 
+def stage_boot(root):
+    root = Path(root)
+    base = root / 'clean-base/boot'
+    kernels, initrds = list(base.glob('vmlinuz-*')), list(base.glob('initrd.img-*'))
+    sandbox.require(len(kernels) == len(initrds) == 1, 'ISSUANCE_UNIQUE_BOOT_ASSETS')
+    destination = root / 'boot'
+    destination.mkdir(mode=0o700)
+    hashes = {}
+    for source in (*kernels, *initrds):
+        target = destination / source.name
+        shutil.copyfile(source, target)
+        target.chmod(0o600)
+        hashes[source.name] = issuance.core.digest(target.read_bytes())
+        sandbox.require(hashes[source.name] == issuance.core.digest(source.read_bytes()), 'ISSUANCE_BOOT_ASSET_COPY')
+    issuance.write(root / 'boot-assets.json', hashes)
+    return hashes
+
+
 def inside():
     root = Path('/work')
     issuance.write('/opt/fc-test/issuance-mode.json', issuance.read(root / 'issuance-mode.json'))
@@ -65,6 +83,7 @@ def inside():
     issuance.write(root / 'public-validator-preboot.json', dict(scope='OFFLINE_PUBLIC_ONLY_NOT_PHYSICAL',
         initial=observed, rejected=negatives, private_keys_transferred=False))
     images.prepare_images(root)
+    stage_boot(root)
     print(json.dumps(dict(final_role_images='PASS', boot_bindings='PENDING_REAL_BOOT', physical_attempts=0)))
 
 

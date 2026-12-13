@@ -1,6 +1,8 @@
 """Synthetic structure/logic contracts, explicitly NOT physical or cryptographic acceptance."""
 
 import copy
+import importlib.util
+from pathlib import Path
 import uuid
 
 import pytest
@@ -157,3 +159,19 @@ def test_substantive_validation_does_not_forge_future_cleanup(monkeypatch):
     assert 'RUNTIME_AND_AUTHORITY_CLEANUP' not in validator.validate_substantive(report)
     with pytest.raises(Exception):
         validator.validate_physical(report)
+
+
+def test_final_image_builder_exports_verified_boot_pair(tmp_path):
+    specification = importlib.util.spec_from_file_location('issuance_image_builder',
+        Path(__file__).parent / 'fixtures/owner_week_issuance_images_preboot.py')
+    builder = importlib.util.module_from_spec(specification)
+    specification.loader.exec_module(builder)
+    source = tmp_path / 'clean-base/boot'
+    source.mkdir(parents=True)
+    for name in ('vmlinuz-fixture', 'initrd.img-fixture'):
+        (source / name).write_bytes(name.encode())
+    result = builder.stage_boot(tmp_path)
+    assert result == {name: launch.sha(tmp_path / 'boot' / name) for name in result}
+    assert set(result) == {'vmlinuz-fixture', 'initrd.img-fixture'}
+    with pytest.raises(FileExistsError):
+        builder.stage_boot(tmp_path)

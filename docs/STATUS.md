@@ -11,6 +11,8 @@ is structure/logic only (public crypto is substituted there), never physical acc
 crypto is separately checked by the fresh builder/physical validator. R2 image leaf expiry13:38:02UTC
 confirmed directly from both ext4: expired, not eligible. Next within this authorized task: fresh build,
 replacement/retention gate, one KVM3 attempt, no replay. Production0/0; pinned14/serializer/TTL unchanged.
+Fresh role images now pass3/3; an additional packaging test verifies the unique external kernel/initrd
+export from the same immutable clean base (15 launcher tests PASS). Still zero physical attempts.
 
 13December — **ACTUAL-SCHEDULED-ISSUANCE-R2: final role images/preboot PASS; overall PARTIAL, STOP.**
 Base7f8bf2df; journal fix03abfcde pushed. Three independent ext4 images built from one keyless base with

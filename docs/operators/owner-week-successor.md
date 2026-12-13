@@ -11,6 +11,8 @@ material. Launch exactly once with the qualified Python:
 verifies its complete source capsule, immutable container inputs, fresh material margin, resource
 headroom and42pins/19historical images, then persists a create-only launch intent before KVM.
 It consumes existing final images, never routes through generic `--inside`, root-setup or guest_verify.
+Require `boot-assets.json` and one matching kernel/initrd in `boot/`; the builder copies/verifies these
+from its immutable clean base before that base is retired. Role ext4 files alone are not boot admission.
 
 Only automatic timers dispatch NEW requests. The explicit OLD canonical readback occurs before
 immutable receiver windows; baseline records remain in final evidence. Typed samples, persistent

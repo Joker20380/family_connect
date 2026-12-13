@@ -30,6 +30,8 @@ R2 disks are expired; create fresh role images immediately before admission, ver
 retiring only those three never-executed disks. Remaining gate is one durable launch intent/KVM3 run,
 actual final guest bindings and public crypto, automatic timers, NEW flow correlation, settlement,
 directory restoration, flush and result-specific cleanup. No production/2B.2/authority transfer.
+Fresh-image packaging additionally exports/verifies the external kernel/initrd pair before base cleanup;
+this closes a known preboot omission without changing final guest filesystems or spending a VM attempt.
 
 13December — **Selected ACTUAL-SCHEDULED-ISSUANCE-R2 bounded iteration complete: PARTIAL; STOP.**
 Final role ext4 images3/3 and independent offline audits PASS; final-tree real SSH/helper and actual

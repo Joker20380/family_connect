@@ -26,6 +26,9 @@ replacement must pass before retiring only those three own never-executed images
 images and previous UNKNOWN remain protected. No runtime14/serializer/TTL/deadline/version changes.
 Physical result, storage/retention and final acceptance will be appended after the one authorized run.
 Rollback before execution is source revert only; after launch failure no replay or in-operation fix.
+Prelaunch packaging review also closes the builder's missing external kernel/initrd export: copy the
+unique boot pair from the same immutable clean base, verify hashes and retain `boot-assets.json` before
+retiring that base. This does not rebuild or alter the already audited final role filesystems.
 
 ## ACTUAL-SCHEDULED-ISSUANCE-R2 final checkpoint — 13 December
 
