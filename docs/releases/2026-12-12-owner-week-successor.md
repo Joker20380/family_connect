@@ -1,5 +1,39 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## FIXTURE-ROUTE-CONTRACT — 13 December: source/offline acceptance
+
+Baseba5405c1ffa53ee6406dc16bdedc35ecf671e184. Only fixture behavior changes: construct existing
+routes before role configs; RU gets `config['snapshot_target'] = routes['nl1']['target']`.
+Controller and gateway-routes use that same map; NL configs have no snapshot_target, including null.
+No pinned14, serializer, constructor, route/security guards, TTL/deadlines, active OWNER/agent,
+Android/YouTube/Even or production changes. Accepted17 passes unchanged audit_sources(); runtime14
+also matches Gitfcb311641457165405dc85fa070aaa4b1464e185 byte-for-byte, aggregate
+e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc. This is provenance, not a rebuilt package.
+
+One common disposable integration contract executes actual rendered unit argv, final
+`node-fleet.json`, `controller-fleet.json`, `gateway-routes.json` under the installed base path.
+Original materials source generates exit1/FAIL_CLOSED/PRIMARY_ROUTE_CHANGED before gateway reads.
+Fixed initial directory main/construct/gateway_routes reads both expected NL, checks actual crypto,
+publishes each matching RU directory. Actual pinned serializer main invokes its real subprocess child
+on that same final controller/node: COMMITTED/CLEANED3/3. Subsequent directory reads renewed profiles,
+CRL/floors/leaves and matching directories. No sync result, construct, validation or route guard is mocked.
+Only exact two-route SSH delivery to existing canonical UID991 snapshot/real dispatch, systemd lifecycle,
+serializer systemctl, and sequential per-role unit namespace are substituted; actual mesh publisher runs.
+Fixture-development failures at shared unit namespace/import provenance were corrected in test-only
+boundaries; no physical operation or production effect was involved. Offline acceptance is not PID1,
+automatic timers or NEW OWNER qualification.73 adjacent tests plus the integration test pass;17
+targeted negatives include missing/null/other RU target, key/hosts/target mismatch, swap, gateway/host
+duplicates, wrong identities, unknown secondary route, forbidden NL fields and stale accepted-carrier
+binding. Secondary failures permit the preceding legitimate read; no false zero-read assertion.
+
+Prior42/19/3 remain the normal host admission scope. Separately, last operation250b2f8b0a224159's
+3failure disks match retention hashes;91 retained authority/receipt/source files inventoried unchanged,
+18.09s bounded read-only check, no new host benchmarking. Initial free bytes/inodes: root
+9,038,561,280/8,546,561; LinuxData32,940,236,800/18,481,517. Shared base/dependencies reused.
+One new fresh physical fixture/operation and extracted-config semantic readback are pending; no
+reuse of the consumed offline fixture or old sealed failures. Existing versions/public artifacts,
+installed OWNER and deployments are unchanged; production0/0. No2B.2/apply/authority transfer.
+
 ## HOST-PRESERVATION final — 13 December: audit PASS, physical FAIL before renewal, STOP
 
 Basef679f8ba; qualified source92473987 followed by truncated-progress correction4c7ee765,

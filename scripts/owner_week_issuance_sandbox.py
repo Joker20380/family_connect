@@ -142,6 +142,8 @@ def materials(root, source_files, *, now=None):
         directories[role] = dict(version=1, family=family, issued_at=iso(now - 1), expires_at=iso(now + 3599),
             seeds=[dict(transport='telemost-webrtc', join_url='https://telemost.yandex.ru/j/issuance-' + role.lower(),
                         gateway=identity.reference)])
+    routes = {node: dict(key=native.KEY, known_hosts=native.HOSTS if node == 'nl1' else native.HOSTS_SECONDARY,
+                        target='family-restricted@' + address) for node, address in native.GATEWAYS.items()}
     configs = {}
     for role in ROLES:
         folder = root / role
@@ -181,7 +183,9 @@ def materials(root, source_files, *, now=None):
             service_units=services, source_files=source_files, source_sha256=native.SOURCE_SHA,
             admission_mode='all_activated', gateway_ids=identities, gateway_slot='RU' if role == 'RU' else
             'NL' if role == 'NL1' else 'NL2')
-        if role != 'RU':
+        if role == 'RU':
+            config['snapshot_target'] = routes['nl1']['target']
+        else:
             folder.chmod(0o750)
             os.chown(folder, 0, 991)
             (folder / 'private').mkdir(mode=0o700)
@@ -197,8 +201,6 @@ def materials(root, source_files, *, now=None):
         config_path = folder / ('node.json' if role == 'RU' else 'private/node.json')
         write(config_path, config)
         configs[role] = str(config_path)
-    routes = {node: dict(key=native.KEY, known_hosts=native.HOSTS if node == 'nl1' else native.HOSTS_SECONDARY,
-                        target='family-restricted@' + address) for node, address in native.GATEWAYS.items()}
     controller = dict(schema=2, node_config=configs['RU'], coordinator_state=str(root / 'coordinator'),
         nl_source_sha256=native.SOURCE_SHA, ssh=routes['nl1'], approved_leaf_crl_schedule=True,
         secondary=dict(source_sha256=native.SOURCE_SHA, ssh=routes['nl2']))

@@ -21,6 +21,17 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+13December — **Selected FIXTURE-ROUTE-CONTRACT: source/offline PASS; one physical attempt pending.**
+Owner explicitly authorizes this successor to ba5405c, not retrying consumed250b2f8b0a224159.
+Minimal materials RU target fix; actual accepted17 rendered directory/serializer/child/post-directory
+contract passes on disposable fixtures, source regression reproduced,17 negatives/73 adjacent tests.
+Do not substitute HEAD for pinned runtime14 or weaken route/constructor/security guards.
+Remaining selected gates: fresh unconsumed fixture/carrier bindings, extracted final config semantic
+readers, ordinary resource/seal/preservation/freshness admission, one full physical attempt, first-failure
+stop/evidence/flush/cleanup and separate additional3 failure-image/authority preservation readback.
+Previously qualified host audit/bytecode/receipts/monitor are unchanged, no repeat benchmarking.
+Physical issuance/overall2B.1 remain NOT_ACCEPTED; production0/0, no apply/2B.2/authority transfer.
+
 13December — **Selected HOST-PRESERVATION complete; physical qualification failed before renewal; STOP.**
 4c7ee765 / preview-sandbox-250b2f8b0a224159: host1,physical1,actual scheduled issuance NOT_RUN.
 Bounded audit gate and real pre/post42/19/3 PASS; 182profile +38final focused checks, not604.

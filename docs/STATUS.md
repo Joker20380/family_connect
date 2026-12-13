@@ -1,5 +1,22 @@
 # Текущее состояние / Current state
 
+13December — **FIXTURE-ROUTE-CONTRACT source/offline PASS; one fresh physical attempt pending.**
+Baseba5405c; materials() now creates one routes map before writing role configs and assigns only
+RU snapshot_target from its NL1 target. Controller/routes reuse that map; no NL null/target field,
+runtime14/serializer/constructor/PRIMARY_ROUTE_CHANGED/TTL/security changes. Accepted17 audit and
+exact runtime14 Git provenance fcb311641457165405dc85fa070aaa4b1464e185 verified, aggregatee9fd3175.
+Original generated final config reproduces exit1/FAIL_CLOSED/PRIMARY_ROUTE_CHANGED before reads.
+Fixed actual rendered directory main → serializer main/real child with controller-fleet/node-fleet →
+post-directory passes offline, both NL, COMMITTED/CLEANED3/3, real crypto/material changes/publication.
+17 focused config/binding negatives and73 adjacent tests pass. Boundaries: exact two-route SSH
+transport to canonical UID991 snapshot/real node dispatch, offline systemd lifecycle/serializer
+systemctl and sequential role unit namespaces; real publisher binary retained. This is not PID1/NEW OWNER.
+Additional prior failure disks3 and91 authority/receipt files separately verified (18.09s), not covered
+by old42/19/3 alone. Next within this selected task: fresh fixture, extracted pinned-reader semantics,
+normal admission, exactly one physical attempt; stop at first refusal, no retry of250b2f8b0a224159.
+Versions/deployments unchanged, production0/0; overall2B.1 NOT_ACCEPTED until physical full acceptance.
+No production apply,2B.2 or authority transfer. [Details](releases/2026-12-12-owner-week-successor.md).
+
 13December — **HOST-PRESERVATION PASS; one physical attempt completed, issuance NOT_RUN; STOP.**
 Executed4c7ee76538821b007eb7d366642eaea60b9bd346, capsule25/
 3871d299a0445e70d49e6f1bccb1f746fc47719b14cb18bcd686032954987a67,

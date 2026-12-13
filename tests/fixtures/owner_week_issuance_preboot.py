@@ -79,7 +79,10 @@ def offline_cycle(before):
         class Rpc:
             def __init__(self, role, expected, *, forced):
                 assert role == 'NL' and expected == native.SOURCE_SHA
-                self.node_role = 'NL1' if forced['target'].endswith(native.GATEWAYS['nl1']) else 'NL2'
+                routes = issuance.read('/opt/fc-issuance/private/gateway-routes.json')['gateways']
+                matches = [role for role, entry in zip(('NL1', 'NL2'), routes.values()) if forced == entry['ssh']]
+                assert len(matches) == 1, 'OFFLINE_ROUTE_NOT_ALLOWED'
+                self.node_role = matches[0]
                 self.participant = nodes[self.node_role]
 
             def call(self, action, operation_id, payload=None):

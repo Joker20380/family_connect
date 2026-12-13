@@ -1,5 +1,35 @@
 # OWNER week-to-week preparation v1
 
+## FIXTURE-ROUTE-CONTRACT — selected successor (13 December)
+
+The owner authorizes one new attempt after source/offline acceptance; this supersedes only the
+previous STOP for a new operation, never permits replay of `preview-sandbox-250b2f8b0a224159`.
+Keep one routes map before materials role writes. Only RU receives its primary target; never put
+snapshot_target (even null) in NL configs. Do not edit pinned runtime14/serializer/constructor/guards.
+Audit accepted17 with audit_sources(); fcb311641457165405dc85fa070aaa4b1464e185 is provenance only.
+
+Run `python3 -m pytest -q tests/test_owner_week_route_contract.py` with accepted package/finite,
+shared dependencies and publisher paths in `FC_WEEK_ISSUANCE_PACKAGE`, `FC_WEEK_ISSUANCE_FINITE`,
+`FC_WEEK_ISSUANCE_DEPENDENCIES`, `FC_WEEK_ISSUANCE_PUBLISHER`; use a LinuxData basetemp.
+This compares original generated configs with the fixed materials→install_config_paths→stage_payload
+contract and uses exact rendered argv, real directory main/construct/gateway_routes and serializer
+main/real subprocess child on final controller-fleet/node-fleet paths. Boundary injection is limited
+to exact two-route SSH transport, systemd lifecycle/control and sequential role unit namespace;
+crypto, route guards, readers, sync outcome and real publisher stay intact.17 negatives fail at their
+actual boundaries. Label this offline acceptance, not automatic physical timer/NEW OWNER acceptance.
+
+Then generate a different fresh fixture/operation with normal OLD/NEW carrier rebinding. Run
+`tests/fixtures/owner_week_route_images.py` in the same networkless privileged image-build container
+with fresh output at `/work`, current source at `/source`, OUTPUT_UID/GID set: it extracts each image
+read-only, uses pinned construct/readers and directory main, checks both carrier bindings/stale copies,
+then removes disposable extractions. NL inode/device rebind applies only to extractions, never sealed
+images; real boot retains its standard binding gate. No --help/hash-only semantic substitute.
+Retain normal42/19/3 admission; separately hash the last3failure disks against their retention.json
+and inventory authority/receipts before and after. The old counter alone does not cover these3.
+Use the already qualified bounded host audit, resource/seal/freshness gates, then exactly one launcher
+invocation. At first refusal stop effects, retain evidence/authority, flush/stop own resources, classify
+the actual exit independently and STOP. No in-operation fixes, second launch, production apply or2B.2.
+
 ## HOST-PRESERVATION physical result — STOP (13 December)
 
 Consumed operation `preview-sandbox-250b2f8b0a224159`, executed4c7ee765: one KVM3 attempt,
