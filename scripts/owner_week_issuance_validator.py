@@ -242,7 +242,8 @@ def validate_substantive(report):
         'ISSUANCE_MANUAL_SERVICE_OR_TIMER_INTERVENTION')
     require([value['command'] for value in activations] == report['activation_commands'], 'ISSUANCE_ACTIVATION_RECEIPTS')
     preservation = report['preservation']
-    require(preservation['pins'] == 42 and preservation['historical_images'] == 19 and preservation['unchanged'] is True and
+    require(preservation['pins'] == 42 and preservation['historical_images'] == 19 and
+        preservation.get('retained_failure_images') == 3 and preservation['unchanged'] is True and
         preservation['before_sha256'] == preservation['after_sha256'], 'ISSUANCE_PREDECESSOR_NOT_PRESERVED')
     require(report['unconfirmed_effects'] == [] and report['unknown_dispatches'] == [], 'ISSUANCE_UNCONFIRMED_EFFECTS')
     return dict.fromkeys(acceptance.GATES[:-2], 'PASS')

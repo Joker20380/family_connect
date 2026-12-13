@@ -57,7 +57,8 @@ def generated(capsule, name):
     if name == 'references':
         return expression(capsule, references, 'start', 'Popen', dict(operation=spec['operation'], timeout=300))
     if name == 'inside':
-        command = expression(capsule, launch, 'host', 'command', dict(root=capsule.parent, name='unused', runner='runner'))
+        function = 'admitted_host' if 'def admitted_host(' in (capsule / 'scripts/owner_week_issuance_launch.py').read_text() else 'host'
+        command = expression(capsule, launch, function, 'command', dict(root=capsule.parent, name='unused', runner='runner'))
         index = command.index('--entrypoint')
         return [command[index + 1], *command[index + 3:]]
     raise AssertionError(name)

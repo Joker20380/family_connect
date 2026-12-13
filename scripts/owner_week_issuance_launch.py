@@ -18,6 +18,7 @@ from scripts import owner_week_issuance_acceptance as acceptance
 from scripts import owner_week_issuance_execution as execution
 from scripts import owner_week_issuance_validator as validator
 from scripts import owner_week_service_sandbox as sandbox
+from scripts import owner_week_preservation_audit as audit
 
 
 def sha(path):
@@ -273,7 +274,8 @@ def complete_host(root, inside_code, operation, preserved, cleanup, command):
     return classification['launcher_exit_code']
 
 
-def preservation(arguments, image):
+def preservation(arguments, image, phase='before'):
+    started = time.monotonic()
     trust = issuance.read(arguments.trust)
     pinned = issuance.core.load_predecessor(trust['root'], arguments.tools, trust, int(time.time()))
     paths = []
@@ -291,19 +293,81 @@ def preservation(arguments, image):
                             'ISSUANCE_RETAINED_PATH')
             retained.append(name)
     sandbox.require(len(retained) == len(set(retained)) == 3 and not set(retained).intersection(paths), 'ISSUANCE_R3_RETENTION_COUNTS')
-    program = ('import os,json,sys,hashlib; '
-        'result={p:{k:getattr(os.stat(p),k) for k in ("st_dev","st_ino","st_size","st_mtime_ns")} for p in sys.argv[1:]}; '
-        '[(result[p].update(sha256=hashlib.file_digest(open(p,"rb"),"sha256").hexdigest())) for p in sys.argv[20:]]; '
-        'print(json.dumps(result))')
-    raw = sandbox.run(['docker', 'run', '--rm', '--network', 'none', '--read-only',
-        '-v', '/mnt/data/family-connect-work:/e:ro', '--entrypoint', '/usr/bin/python3.14', image, '-B', '-c', program, *paths, *retained]).stdout
-    return dict(pins=42, historical_images=19, retained_failure_images=3, digest=issuance.core.digest(issuance.core.canonical(
-        dict(pins=pinned, historical=json.loads(raw)))))
+    entries = [dict(path='/e/' + str((Path(trust['root']) / name).relative_to(audit.BASE)),
+                    category='pin', expected=expected) for name, expected in trust['files'].items()]
+    entries.extend(dict(path=name, category='historical') for name in paths)
+    for name in retained:
+        original = audit.BASE / Path(name).relative_to('/e')
+        retention = issuance.read(original.parent / 'retention.json')
+        sandbox.require(retention['authority_retained'] is True and len(retention['images']) == 3, 'ISSUANCE_RETENTION_CONTRACT')
+        entries.append(dict(path=name, category='retained', expected=dict(sha256=retention['images'][original.stem])))
+    result = audit.execute(Path(arguments.host), phase, image, entries,
+                           budget=max(.01, audit.BUDGET_SECONDS - (time.monotonic() - started)))
+    stable = {entry['path']: dict(identity=entry['after'], sha256=entry.get('sha256')) for entry in result['completed']}
+    return dict(pins=42, historical_images=19, retained_failure_images=3,
+                digest=issuance.core.digest(issuance.core.canonical(dict(pins=pinned, files=stable))))
+
+
+def freshness(root):
+    fresh = issuance.read(root / 'fresh-initial.json')
+    remaining = min(min(value['leaf_expires_at'], value['crl_expires_at']) for value in fresh['nodes'].values()) - time.time()
+    sandbox.require(remaining > 900, 'ISSUANCE_BUILD_MATERIAL_STALE')
+    return dict(remaining_seconds=remaining, observed_at=time.time(), minimum_exclusive=900)
+
+
+def post_preservation(arguments, image, before):
+    root = Path(arguments.host)
+    preserved = dict(pins=42, historical_images=19, retained_failure_images=3, before_sha256=before['digest'],
+                     after_sha256=None, unchanged=False, stage='POST_SHUTDOWN', status='UNKNOWN')
+    try:
+        after = preservation(arguments, image, 'after')
+        preserved.update(after_sha256=after['digest'], unchanged=before == after,
+                         status='PASS' if before == after else 'FAIL')
+    except Exception as error:
+        preserved['failure'] = dict(reason=type(error).__name__ + ':' + str(error),
+                                   replay='FORBIDDEN', preservation='UNKNOWN', authority_retirement='FORBIDDEN')
+        try:
+            sandbox.save(root / 'post-audit-failure.json', preserved['failure'])
+        except Exception as publication_error:
+            preserved['publication_failure'] = str(publication_error)
+    return preserved
 
 
 def host(arguments):
     root = Path(arguments.host).absolute()
-    sandbox.require(root.is_dir() and root.resolve() == root and not (root / 'launch.intent.json').exists(), 'ISSUANCE_NEW_LAUNCH_ONLY')
+    sandbox.require(root.is_dir() and root.resolve() == root and not any((root / name).exists() for name in
+        ('admission.intent.json', 'host-admission.json', 'host-report.json', 'acceptance.json',
+         'launch.intent.json', 'run.intent.json', 'boot.intent.json')),
+        'ISSUANCE_NEW_LAUNCH_ONLY')
+    started = time.monotonic()
+    admission = dict(host_invocations=1, physical_attempts=0, operation=None, source_sha=None, source_capsule=None,
+                     replay='FORBIDDEN', started_at=time.time(), audit_budget=audit.BUDGET_SECONDS)
+    durable_intent(root / 'admission.intent.json', admission)
+    admission['stage'] = 'SOURCE_IDENTITY'
+    try:
+        admission.update(operation=issuance.read(root / 'issuance-mode.json')['operation'],
+                         source_capsule=issuance.read(root / 'source/issuance-sources.json'),
+                         source_sha=sandbox.run(['git', 'rev-parse', 'HEAD']).stdout.decode().strip())
+        return admitted_host(arguments, admission, started)
+    except Exception as error:
+        if (root / 'launch.intent.json').exists():
+            sandbox.save(root / 'host-finalization-error.json', dict(reason=str(error), replay='FORBIDDEN'))
+            return 1
+        details = issuance.read(root / 'audit-before.receipt.json') if (root / 'audit-before.receipt.json').exists() else {}
+        cleanup_file = root / 'audit-before.cleanup.json'
+        stopped = issuance.read(cleanup_file) if cleanup_file.exists() else dict(status='UNKNOWN' if
+            (root / 'audit-before.intent.json').exists() else 'PASS', reason='HELPER_COMPLETION_OR_NOT_STARTED')
+        sandbox.save(root / 'host-admission.json', dict(**admission, status='FAIL',
+            reason=type(error).__name__ + ':' + str(error), elapsed=time.monotonic() - started,
+            completed=details.get('completed', []), progress=details.get('progress'),
+            cleanup=stopped,
+            actual_scheduled_issuance='NOT_RUN', overall_acceptance='NOT_ACCEPTED', exit=1))
+        return 1
+
+
+def admitted_host(arguments, admission, started):
+    root = Path(arguments.host).absolute()
+    admission['stage'] = 'RESOURCE_SOURCE_IMAGE_ADMISSION'
     capacity = sandbox.resource_admission(root)
     image = sandbox.run(['docker', 'image', 'inspect', sandbox.BASE_IMAGE, '--format', '{{.Id}}']).stdout.decode().strip()
     runner = sandbox.run(['docker', 'image', 'inspect', sandbox.RUNNER_IMAGE, '--format', '{{.Id}}']).stdout.decode().strip()
@@ -315,14 +379,14 @@ def host(arguments):
     sandbox.require(not sandbox.run(['git', 'status', '--porcelain']).stdout.strip(), 'ISSUANCE_UNCOMMITTED_SOURCE')
     prepared = issuance.read(root / 'final-images.json')
     sandbox.require(prepared['final_role_images'] == 'PASS' and prepared['physical_attempts'] == 0, 'ISSUANCE_IMAGES_NOT_READY')
-    fresh = issuance.read(root / 'fresh-initial.json')
-    sandbox.require(min(min(value['leaf_expires_at'], value['crl_expires_at']) for value in fresh['nodes'].values()) -
-        time.time() > 900, 'ISSUANCE_BUILD_MATERIAL_STALE')
+    freshness(root)
     package, dependencies = Path(arguments.package).absolute(), Path(arguments.dependencies).absolute()
+    admission['stage'] = 'PRESERVATION'
     before = preservation(arguments, image)
     sandbox.save(root / 'preservation-physical.json', dict(before_sha256=before['digest'], after_sha256=before['digest'],
         pins=42, historical_images=19, retained_failure_images=before.get('retained_failure_images', 0),
         unchanged=True, stage='PRELAUNCH_BASELINE'))
+    admission['stage'] = 'FINAL_IMAGE_SEALS'
     disks = {role: sha(root / (role + '.img')) for role in issuance.ROLES}
     sandbox.require(disks == issuance.read(root / 'image-seals.json'), 'ISSUANCE_OFFLINE_IMAGE_SEAL_CHANGED')
     boot_assets = issuance.read(root / 'boot-assets.json')
@@ -333,10 +397,14 @@ def host(arguments):
     intent = dict(operation=issuance.read(root / 'issuance-mode.json')['operation'], source_sha=source_sha,
         source_capsule=manifest, images=disks, boot_assets=boot_assets, capacity=capacity, runner=runner, image=image,
         at=time.time(), replay='FORBIDDEN')
+    admission['stage'] = 'FINAL_FRESHNESS'
+    intent['freshness'] = freshness(root)
+    sandbox.save(root / 'admission-pass.json', dict(**admission, status='PASS', elapsed=time.monotonic() - started,
+                 freshness=intent['freshness']))
     durable_intent(root / 'launch.intent.json', intent)
-    name = 'fc-issuance-r4-' + uuid.uuid4().hex[:12]
+    name = 'fc-issuance-host-' + uuid.uuid4().hex[:12]
     sandbox.save(root / 'container.json', dict(name=name))
-    inside_code, outcome = 1, None
+    inside_code, outcome, process = 1, None, None
     command = ['docker', 'run', '--rm', '--name', name, '--network', 'none', '--device', '/dev/kvm',
         *sandbox.resources.docker_resources(sandbox.resources.resource_profile()), '--read-only',
         '--tmpfs', '/tmp:exec,mode=1777', '--tmpfs', '/run:mode=755', '-v', str(root) + ':/work',
@@ -358,23 +426,37 @@ def host(arguments):
     except Exception as error:
         sandbox.save(root / 'host-failure.json', dict(type=type(error).__name__, reason=str(error)[:4096], replay='FORBIDDEN'))
     finally:
-        sandbox.run(['docker', 'rm', '-f', name], check=False)
-        sandbox.run(['docker', 'run', '--rm', '--network', 'none', '-v', str(root) + ':/work',
-            '--entrypoint', 'chown', image, '-R', str(os.getuid()) + ':' + str(os.getgid()), '/work'])
-        after = preservation(arguments, image)
-        preserved = dict(pins=42, historical_images=19, before_sha256=before['digest'], after_sha256=after['digest'],
-                         retained_failure_images=after.get('retained_failure_images', 0),
-                         unchanged=before == after, stage='POST_SHUTDOWN')
+        teardown_errors = []
+        for cleanup_command in (['docker', 'rm', '-f', name],
+            ['docker', 'run', '--rm', '--network', 'none', '-v', str(root) + ':/work',
+             '--entrypoint', 'chown', image, '-R', str(os.getuid()) + ':' + str(os.getgid()), '/work']):
+            try:
+                sandbox.run(cleanup_command, check=cleanup_command[1] != 'rm')
+            except Exception as error:
+                teardown_errors.append(str(error))
+        if process is not None and process.poll() is None:
+            process.kill()
+            try:
+                process.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                teardown_errors.append('RUNNER_CLIENT_NOT_STOPPED')
+        preserved = post_preservation(arguments, image, before)
         sandbox.save(root / 'preservation-final.json', preserved)
         outcome = issuance.read(root / 'result.json') if (root / 'result.json').exists() else base_report(intent['operation'])
         if not (root / 'boot.intent.json').exists():
             outcome['physical_attempts'] = 0
         outcome['preservation'] = preserved
-        safe = (inside_code == 0 and outcome['status'] == 'SUBSTANTIVE_PASS' and outcome['process_cleanup'] and preserved['unchanged'] and
+        safe = (not teardown_errors and inside_code == 0 and outcome['status'] == 'SUBSTANTIVE_PASS' and outcome['process_cleanup'] and preserved['unchanged'] and
             set(outcome['flush']) == set(issuance.ROLES) and all(value.get('acknowledged') for value in outcome['flush'].values()))
         for path in root.glob('*.sock'):
             path.unlink()
-        container_absent = not sandbox.run(['docker', 'ps', '-aq', '--filter', 'name=^/' + name + '$']).stdout.strip()
+        try:
+            container_absent = not sandbox.run(['docker', 'ps', '-aq', '--filter', 'name=^/' + name + '$']).stdout.strip()
+        except Exception as error:
+            container_absent = False
+            teardown_errors.append(str(error))
+        if teardown_errors:
+            sandbox.save(root / 'teardown-errors.json', dict(errors=teardown_errors, replay='FORBIDDEN'))
         if safe and container_absent:
             for role in issuance.ROLES:
                 (root / (role + '.img')).unlink()

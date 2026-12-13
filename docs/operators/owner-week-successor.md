@@ -1,5 +1,24 @@
 # OWNER week-to-week preparation v1
 
+## HOST-PRESERVATION bounded admission (13 December)
+
+Use only a fresh output root/operation after host-only qualification; R3/R4 roots remain consumed.
+`owner_week_preservation_audit.py` uses180s scan,190s external hard deadline and15s cleanup.
+Rationale:6GiB logical at40MiB/s153.6s plus26.4s margin; normal-cache measured17.05s, not cold PASS.
+Do not increase global `sandbox.run`20s or production/RPC deadlines. A dedicated unique helper
+intent precedes Docker startup; readonly/networknone/no-KVM, immutable image/Python3.14 -B.
+Metadata19 only; hash42pins and all3retained R3 disks against saved retention hashes, never expand
+to all historical disks. Record logical and allocated bytes separately,4MiB reads and stable fstat;
+partial digest is never published. JSONL progress is diagnostic, not per-block fsync receipts.
+Owned helper removal and confirmed absence are mandatory; UNKNOWN cleanup denies admission.
+`admission.intent.json` is durable/create-only before fallible gates. `host-admission.json` on
+refusal says host1/physical0/NOT_RUN/exit1; no fabricated `result.json`. Never retry that root.
+Repeat freshness >900s after all long audits/seals, immediately before launch intent. Guest
+admission before renewal.timer remains mandatory. Post-audit uses the same bounded helper;
+failure is separate from original producer failure and retains disks/authority, never unchanged=True.
+Only substantive evidence + real flush + preservation + confirmed cleanup may authorize retirement.
+Host-only qualification is not physical issuance acceptance or production authorization.
+
 ## R4 host admission refused — STOP (13 December)
 
 Host11b94e96 was invoked once with prepared operation `preview-sandbox-50fb9952612749d0`; it timed

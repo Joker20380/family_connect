@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+13December — **HOST-PRESERVATION host-only gate PASS; one fresh physical attempt pending.**
+Basef679f8ba. Dedicated read-only networkless/no-KVM pinned helper:180s scan,190s external
+deadline,15s owned-container cleanup; global20s/RPC/production deadlines unchanged.42pins,
+metadata19 and retained R3 full hashes3 verified against retention receipts.6,442,777,565bytes
+read in17.05s (startup0.189/read2.035/hash14.557/metadata0.103/cleanup0.029s). Cache uncontrolled,
+no cold-read claim. Real Docker slowed timeout rejects partial digest and confirms helper absent.
+182 focused offline/integration checks PASS; durable admission intent/refusal/no-replay,
+post-audit UNKNOWN retaining disks/authority, final >900s freshness and strict42/19/3 validator.
+Fresh fixture/images not yet created at this source checkpoint. Actual issuance NOT_RUN,
+overall2B.1 NOT_ACCEPTED; one new root/operation may now qualify. Production0/0, no2B.2.
+
 13December — **ACTUAL-ISSUANCE-R4: host admission FAIL, physical attempts0; STOP.**
 Executed host11b94e96c1e0814b64d3df0c89e9486af102539c; final24-file capsule
 6a6abe2569fcbcc4f9d8007d688f7415bbd9ba5944db6edf5f18e1c3b0939ed1; prepared operation

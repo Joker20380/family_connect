@@ -94,7 +94,7 @@ def composition(monkeypatch):
         for command, timestamp in zip(commands, (3000000000, 6000000000))]
     activations[1]['freshness'] = dict(boot_id=boots['RU'], monotonic_ns=5900000000, observed_at=1000)
     report.update(operation=operation, initial_snapshots=initial, final_snapshots=final, activation_commands=commands,
-        activations=activations, preservation=dict(pins=42, historical_images=19, unchanged=True,
+        activations=activations, preservation=dict(pins=42, historical_images=19, retained_failure_images=3, unchanged=True,
             before_sha256='b' * 64, after_sha256='b' * 64), unconfirmed_effects=[], unknown_dispatches=[],
         process_cleanup=True, flush={role: dict(result='PASS', acknowledged=True) for role in boots},
         cleanup=dict(runtime_removed=True, authority_removed=True, container_absent=True, sockets_removed=True,

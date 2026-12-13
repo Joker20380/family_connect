@@ -1,5 +1,24 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## HOST-PRESERVATION source gate — 13 December: host-only PASS, physical pending
+
+Basef679f8ba; new bounded helper scans42pins, metadata19 and full retained R3 images3,
+with4MiB blocks, monotonic deadline, same-descriptor pre/post fstat and EOF-only SHA256.
+Per-file logical/allocated/read/timing evidence remains private. Retention hashes are checked.
+180s scan +10s external grace +15s cleanup budget; immutable unique helper identity precedes
+startup; networknone/read-only/no-KVM/pinned image and Python3.14 -B. Global20s unchanged.
+Measured final host qualification:6,442,777,565bytes,17.053s; startup0.189,read2.035,hash14.557,
+metadata0.103,cleanup0.029s. Earlier full pass17.549s. Cache uncontrolled; no cold PASS claimed.
+Real slowed Docker subprocess timeout preserves partial progress without digest and confirms
+only its named helper removed. Initial helper stdin integration failed before any reads; explicit
+docker -i correction qualified before any fixture.182 targeted offline/integration tests PASS.
+Durable create-only admission/refusal: host1/physical0/NOT_RUN/NOT_ACCEPTED/exit1, no fake producer;
+same-root retry refuses before audit. Post-audit failure cannot authorize authority/disk deletion,
+first producer bytes remain immutable. Validator requires42/19/3; freshness repeats after seals.
+Private evidence: week-successor-host-preservation-20261213. One fresh physical attempt remains
+authorized after this completed source gate; no new images or physical effects at this checkpoint.
+Overall2B.1 NOT_ACCEPTED; production0/0, not ready. Preserve historical/R3 authority and UNKNOWN.
+
 ## ACTUAL-ISSUANCE-R4 final refusal — 13 December: FAIL before VM / STOP
 
 Base75a744ee; source commits67323a31 and11b94e96 were ordinarily pushed/remote-verified before

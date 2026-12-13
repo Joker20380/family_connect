@@ -21,6 +21,17 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+13December — **Selected HOST-PRESERVATION: host-only gate PASS; fresh one-shot qualification next.**
+Dedicated bounded helper, immutable pre-run refusal, real read/EOF/fstat progress, confirmed
+owned-helper teardown and post-audit fail-closed retention implemented.182 relevant checks PASS;
+actual42pins/metadata19/full R3 hashes3 read-only audit PASS (6.0003GiB logical,17.05s normal cache).
+180s budget is6GiB/40MiB/s153.6s plus26.4s margin, not a cold-cache performance guarantee.
+Freshness is repeated after long audits/seals immediately before launch intent (>900s unchanged).
+Next in this selected task only: fresh fixture/new operation, exactly one physical attempt;
+stop effects on first failure, preserve UNKNOWN and finish independent classification/cleanup.
+Do not replay R3 or R4 roots; previous accepted transport/native/combined/login/timer remain intact.
+No production apply,2B.2 or authority transfer. A host PASS alone is not issuance acceptance.
+
 13December — **Selected ACTUAL-ISSUANCE-R4 stopped after first host-admission refusal.**
 One launcher invocation of11b94e96 / prepared preview-sandbox-50fb9952612749d0, physical attempts0.
 Read-only R3-preservation hashing exceeded the generic20s command timeout before launch/boot intent.

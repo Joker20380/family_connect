@@ -27,6 +27,7 @@ SOURCE_FILES = ('scripts/owner_week_issuance_runtime.py', 'scripts/owner_week_is
                 'scripts/owner_week_issuance_validator.py',
                 'scripts/owner_week_issuance_execution.py',
                 'scripts/owner_week_issuance_launch.py',
+                'scripts/owner_week_preservation_audit.py',
                 'control/friends/profile_snapshot.py')
 
 

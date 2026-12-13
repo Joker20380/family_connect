@@ -159,7 +159,7 @@ def test_finalization_fail_closed_real_receipts(tmp_path, monkeypatch, failure):
     assert launch.issuance.read(tmp_path / 'acceptance.json')['launcher_exit_code'] == 1
 
 
-@pytest.mark.parametrize('state', ['success', 'failure', 'missing', 'inside-nonzero'])
+@pytest.mark.parametrize('state', ['success', 'failure', 'missing', 'inside-nonzero', 'post-audit'])
 def test_actual_host_filesystem_completion(tmp_path, monkeypatch, state):
     implementation = launch
     revision = os.environ.get('FC_ISSUANCE_REGRESSION_REVISION')
@@ -188,7 +188,11 @@ def test_actual_host_filesystem_completion(tmp_path, monkeypatch, state):
     for filename in ('vmlinuz-test', 'initrd-test'):
         (root / 'boot' / filename).write_bytes(b'offline-not-a-kernel')
     save('boot-assets.json', {path.name: launch.sha(path) for path in (root / 'boot').iterdir()})
-    monkeypatch.setattr(implementation, 'preservation', lambda *args: dict(digest='b' * 64))
+    def preserve(*args):
+        if state == 'post-audit' and len(args) == 3:
+            raise TimeoutError('TEST_POST_AUDIT')
+        return dict(digest='b' * 64, retained_failure_images=3)
+    monkeypatch.setattr(implementation, 'preservation', preserve)
     monkeypatch.setattr(launch.sandbox, 'resource_admission', lambda *args: {})
     monkeypatch.setattr(launch.sandbox, 'image_preflight', lambda *args: {})
     captured = []
@@ -200,7 +204,7 @@ def test_actual_host_filesystem_completion(tmp_path, monkeypatch, state):
             if state != 'missing':
                 save('result.json', report)
                 producer.append((root / 'result.json').read_bytes())
-            self.returncode = 0 if state in ('success', 'missing') else 7
+            self.returncode = 0 if state in ('success', 'missing', 'post-audit') else 7
         def poll(self):
             return self.returncode
     def external(command, **kwargs):
@@ -222,7 +226,11 @@ def test_actual_host_filesystem_completion(tmp_path, monkeypatch, state):
     try:
         assert implementation.host(args) == (0 if state == 'success' else 1)
         final = launch.issuance.read(root / 'host-report.json')
-        assert final['inside_exit_code'] == (0 if state in ('success', 'missing') else 7)
+        assert final['inside_exit_code'] == (0 if state in ('success', 'missing', 'post-audit') else 7)
+        if state == 'post-audit':
+            assert final['preservation']['unchanged'] is False
+            assert final['cleanup']['unknown_images_retained'] is True
+            assert (root / 'post-audit-failure.json').exists()
         if state == 'failure':
             assert final['first_failure'] == report['first_failure']
         with pytest.raises(Exception, match='ISSUANCE_NEW_LAUNCH_ONLY'):
