@@ -83,7 +83,8 @@ def local_helper(monkeypatch, mode='normal', cleanup_unknown=False):
         if mode == 'timeout':
             actual = [sys.executable, '-B', '-c', program]
         if mode == 'malformed':
-            actual = [sys.executable, '-B', '-c', 'import sys; sys.stdin.read(); print("not-json")']
+            actual = [sys.executable, '-B', '-c',
+                'import sys,json; sys.stdin.read(); print(json.dumps(dict(event="progress",file=dict(bytes_read=5,started=0)))); print("not-json")']
         child = real_popen(actual, **kwargs)
         processes.append(child)
         return child
@@ -128,6 +129,8 @@ def test_actual_subprocess_and_receipts(tmp_path, monkeypatch, mode):
     else:
         result = launch.issuance.read(tmp_path / 'audit-test.receipt.json')
         assert result['status'] == ('PASS' if mode == 'normal' else 'FAIL')
+        if mode == 'malformed':
+            assert result['progress']['bytes_read'] == 5
         if mode == 'timeout':
             assert 'TimeoutExpired' in result['reason'] and result['progress']['bytes_read'] > 0
             assert 'sha256' not in result['progress']

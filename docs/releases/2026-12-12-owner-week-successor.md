@@ -2,6 +2,10 @@
 
 ## HOST-PRESERVATION source gate — 13 December: host-only PASS, physical pending
 
+After92473987, preserve valid JSONL prefix on a malformed/truncated tail and retain the original
+helper failure rather than replacing it with generic nonzero exit;38 affected tests PASS. This
+prelaunch correction requires replacing the still-unexecuted build, not modifying a running VM.
+
 Basef679f8ba; new bounded helper scans42pins, metadata19 and full retained R3 images3,
 with4MiB blocks, monotonic deadline, same-descriptor pre/post fstat and EOF-only SHA256.
 Per-file logical/allocated/read/timing evidence remains private. Retention hashes are checked.

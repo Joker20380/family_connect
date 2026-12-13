@@ -1,6 +1,9 @@
 # Текущее состояние / Current state
 
 13December — **HOST-PRESERVATION host-only gate PASS; one fresh physical attempt pending.**
+Final parser check preserves completed progress before a truncated JSONL tail and the helper's
+specific first failure;38 filesystem tests PASS. Initial unexecuted build is replaced before launch
+with fresh materials/new operation after this small source correction; no physical attempt consumed.
 Basef679f8ba. Dedicated read-only networkless/no-KVM pinned helper:180s scan,190s external
 deadline,15s owned-container cleanup; global20s/RPC/production deadlines unchanged.42pins,
 metadata19 and retained R3 full hashes3 verified against retention receipts.6,442,777,565bytes

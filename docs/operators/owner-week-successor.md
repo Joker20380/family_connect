@@ -10,6 +10,8 @@ intent precedes Docker startup; readonly/networknone/no-KVM, immutable image/Pyt
 Metadata19 only; hash42pins and all3retained R3 disks against saved retention hashes, never expand
 to all historical disks. Record logical and allocated bytes separately,4MiB reads and stable fstat;
 partial digest is never published. JSONL progress is diagnostic, not per-block fsync receipts.
+If the last JSONL line is truncated, preserve its preceding complete records and fail closed;
+keep the specific helper refusal separately from its nonzero process-exit diagnostic.
 Owned helper removal and confirmed absence are mandatory; UNKNOWN cleanup denies admission.
 `admission.intent.json` is durable/create-only before fallible gates. `host-admission.json` on
 refusal says host1/physical0/NOT_RUN/exit1; no fabricated `result.json`. Never retry that root.

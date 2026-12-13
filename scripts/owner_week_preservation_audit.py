@@ -148,7 +148,8 @@ def execute(root, phase, image, entries, *, budget=BUDGET_SECONDS):
         sandbox.save(root / ('audit-' + phase + '.cleanup.json'), stopped)
     events = []
     try:
-        events = [json.loads(line) for line in output.read_text().splitlines()]
+        for line in output.read_text().splitlines():
+            events.append(json.loads(line))
         result = events[-1]['result']
         if sum(event.get('event') == 'result' for event in events) != 1 or events[-1]['event'] != 'result':
             raise ValueError('HOST_AUDIT_RESULT_ORDER')
@@ -166,7 +167,8 @@ def execute(root, phase, image, entries, *, budget=BUDGET_SECONDS):
     result.update(helper=record, cleanup=stopped, total_elapsed=time.monotonic() - started,
                   startup_seconds=(events[0]['file']['started'] - started) if events and 'file' in events[0] else None)
     if failure or stopped['status'] != 'PASS':
-        result.update(status='FAIL', reason=failure or 'HOST_AUDIT_CLEANUP_UNKNOWN')
+        result.update(status='FAIL', reason=result.get('reason') or failure or 'HOST_AUDIT_CLEANUP_UNKNOWN',
+                      helper_failure=failure)
     sandbox.save(root / ('audit-' + phase + '.receipt.json'), result)
     if result['status'] != 'PASS':
         raise ValueError(result.get('reason', 'HOST_AUDIT_FAILED'))

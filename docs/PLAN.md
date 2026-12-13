@@ -22,6 +22,8 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 13December — **Selected HOST-PRESERVATION: host-only gate PASS; fresh one-shot qualification next.**
+Final truncated-progress correction passed38 affected checks; replace the unexecuted initial build
+with a new fresh operation/capsule before the one physical attempt, retaining its compact receipts.
 Dedicated bounded helper, immutable pre-run refusal, real read/EOF/fstat progress, confirmed
 owned-helper teardown and post-audit fail-closed retention implemented.182 relevant checks PASS;
 actual42pins/metadata19/full R3 hashes3 read-only audit PASS (6.0003GiB logical,17.05s normal cache).
