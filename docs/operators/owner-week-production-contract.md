@@ -1,4 +1,4 @@
-# OWNER-CONTINUITY-PRODUCTION-CONTRACT-R1
+# OWNER-CONTINUITY-PRODUCTION-CONTRACT-R1.1
 
 Source/offline contract, based on `2f68f85c3f45266c50901f2d1e4b73ef8ca9320d`.
 This document is not a production runbook or permission to operate.
@@ -12,7 +12,7 @@ No SSH/systemd backend, grants installer, renewal invocation or execution CLI is
 - OFFLINE: exercised against retained accepted inputs and deliberately synthetic successors.
 - PHYSICAL: NOT_RUN. Production collect-to-switch timing and actual stage effects are not qualified here.
 - PRODUCTION: NOT_ACCEPTED. This task does not complete 2B.1 or start 2B.2.
-- Parallel SERIALIZED-PROCESS-EVIDENCE-R1, shared STATUS/PLAN/release report, existing execution,
+- Separate SERIALIZED-PROCESS-EVIDENCE-R1 work, shared STATUS/PLAN/release report, existing execution,
   issuance, launch, sandbox, runtime14 and serializer implementations are unchanged.
 
 `OfflineEvidence` is an explicitly constructible **test double**, not an attestation from a
@@ -37,7 +37,7 @@ Tests: `tests/test_owner_week_production_contract.py`.
 1. `load_legacy_predecessor()` delegates to the unchanged accepted legacy reader with an externally
    selected trust digest. It rejects a simulation descriptor. The resulting `Predecessor` is a
    source-analysis handle, not a bearer capability. Directly constructing the dataclass gives no authority.
-2. `issue_candidate()` creates `fc-owner-production-candidate-v1` before inventory collection.
+2. `issue_candidate()` creates `fc-owner-production-candidate-v2` before inventory collection.
    It invokes unchanged `prepare_generation()` and `prepare_consumer_transition()` / approved
    AST renderer. The inner preparation retains all original simulation/install-disabled flags.
    The independent outer candidate binds the accepted operation, original plan/evidence hashes,
@@ -54,7 +54,7 @@ Tests: `tests/test_owner_week_production_contract.py`.
    predecessor, plus the complete original collector digest. No timestamp is rewritten.
 5. `validate_final_inventory()` checks this wrapper and every required native observation.
    `issue_offline_admission()` binds plan → final inventory → predecessor; the plan never embeds
-   inventory or admission. `fc-owner-offline-admission-v1` has no execution authorization.
+   inventory or admission. `fc-owner-offline-admission-v2` has no execution authorization.
 
 The candidate's consumer template is captured before final inventory. Its mounts, ExecStart and
 EnvironmentFiles must match the later real observations. Templates are not reservations.
@@ -105,8 +105,11 @@ Inventory age119 passes when other evidence remains current; age120 refuses. A16
 leaves104 seconds; collection taking121 seconds refuses. No test refreshes old evidence timestamps
 to obtain a new admission. Synthetic future scheduled materials are explicitly separate receipts.
 
-`check_stage_boundary()` checks admission and the captured resource/OWNER/carrier/route fingerprint
-before every stage through SWITCH_CONSUMERS. The future backend MUST read this state independently,
+`check_stage_boundary()` checks admission and stable predecessor OWNER/carrier/route bindings
+before every stage through SWITCH_CONSUMERS. Occupied resources are checked separately against the
+host-scoped candidate catalog and the ordered journal, rather than compared to an empty fingerprint.
+Every stage, including post-switch stages, requires a complete independent resource readback.
+The future backend MUST read this state independently,
 compare immediately before effects and check a fresh clock at the actual switch linearization point.
 A successful entry check is not proof that a long-running effect completed before expiry.
 
@@ -119,8 +122,9 @@ not acceptance. NEW expiry, missing evidence or ambiguous bindings means STOP/re
 
 ### If staging does not fit120 seconds
 
-STOP before another modifying action. The existing final-inventory path intentionally rejects even
-own staged occupied resources. A compatible future **separate recheck epoch** must:
+STOP before another modifying action. The initial final-inventory path rejects occupied candidate
+resources; stage boundaries allow only proven own staged resources inside the original window.
+No recheck epoch or timestamp extension is enabled. A future **separate recheck epoch** must:
 
 1. Preserve original candidate, inventory, admission, intents and the fact of already-created effects.
 2. Collect new independent observations with a new collection start/finish and its own <=120s window.
@@ -129,7 +133,7 @@ own staged occupied resources. A compatible future **separate recheck epoch** mu
    intent, exact bytes/metadata and readback, retaining all predecessor resources.
 4. Bind the new epoch to old admission/intent receipts and exact candidate, forbid repetition of applied
    stages, reject unresolved/UNKNOWN, re-evaluate headroom and obtain separate owner authorization.
-5. Qualify this protocol physically before production. It is **not implemented or permitted by R1**;
+5. Qualify this protocol physically before production. It is **not implemented or permitted by R1.1**;
    merely making the old inventory's timestamp newer is not an implementation.
 
 Total historical VM orchestration100–250s is not evidence that collect-to-switch exceeds120s.
@@ -146,6 +150,50 @@ COMMITTED/CLEANED3/3/no owners, increased common CRL, valid current materials an
 NOOP, an old-channel scheduled receipt, or missing evidence never establishes acceptance.
 The accepted descriptor remains `OFFLINE_ACCEPTED_GENERATION`; OLD → NEW → NEXT WEEK tests do not
 mint production authority or flip the inner preparation flags.
+
+R1.1 uses `fc-owner-accepted-generation-v2`; unknown versions and old v1 receipts are not upgraded.
+The reader takes the original completed inventory, its independent evidence and exact admission.
+There is **no caller-supplied baseline argument**: baseline is extracted from that inventory at its
+original admission time. Final CRL equal to the true baseline is NOOP even if a caller knows an older CRL.
+Receipt → admission → inventory → candidate → predecessor, every intent/terminal and confirmed switch
+are checked end-to-end. Switch must be at/after admission, strictly before its expiry, with1800s headroom
+at the effect itself. Later observation does not revoke a timely switch or permit another switch.
+
+`owner_week_transition_evidence.py` classifies ABSENT / VERIFIED_OWN_STAGED / FOREIGN / UNKNOWN.
+An ownership label or matching port never suffices: the complete catalog, creating stage, operation,
+plan/admission, intent scope, terminal digest and independent facts must agree. Facts bind metadata,
+inode, component manifest, process PID/start ticks/boot/invocation or unit readback. Socket group identity
+is retained from the admitted predecessor. A vanished confirmed resource, foreign owner, changed
+metadata, missing readback, altered predecessor bindings or repeated completed stage refuses.
+These are offline materialization constraints, not evidence that these paths/units are installed.
+
+ACK requires `acknowledged is True`, exact operation/admission and durable switch intent/terminal,
+with an agreeing independent four-consumer readback. Wrong types, missing/foreign receipts, identical
+OLD/NEW, contradictory ACK/readback or lost ACK return RECONCILIATION_REQUIRED. No replay is offered.
+
+Timer receipts require exactly two unique timer pairs: original state → own hold → restore → final
+independent readback. Original states are in the switch intent; holds and restorations are in their
+durable terminals. Enabled-runtime and disabled-but-manually-active remain distinct, and actual active
+state must be restored. The retained collector does **not** collect UnitFileState: the future backend
+must collect the additional original timer-state evidence independently, not default it from a label.
+
+Journal sequence is a single local durable-ledger causal domain, not cross-machine monotonic time.
+Intent precedes effect, terminal follows effect, and prerequisites precede the next intent; equal UTC
+seconds are permitted only with ordered sequence values. No effect precedes admission. `effect_at`,
+`terminal_at`, immutable `observed_at` and later `read_at` are distinct. Original receipts are not rewritten.
+
+Pinned `fc_week_verify.strict_verify_current()` sets `started_at` immediately before its reads and
+`observed_at` after them. Neither field is the scheduled-operation start. Its retained receipt does not
+prove serializer/child execution or natural timer dispatch. R1.1 therefore requires separate correlated
+launcher/child execution observations, operation start/finish and strict-verifier invocation/result
+observations. `ExecutionObservation` is explicitly an **offline test double**, not production attestation.
+Omitting it while supplying only a strict-result SHA refuses. Production provenance collection remains
+unimplemented; no tests here execute a renewal or claim a real verifier invocation.
+
+NEXT WEEK models49 intervening ordinary renewals, then a newly completed inventory with current
+materials, a new OWNER invocation, generation-specific login/route bindings and a new admission.
+Four-hour materials from the prior week, old admissions and old scheduled receipts cannot authorize
+the second transition. Ancestor resources and RU-only authority are retained throughout.
 
 `classify_switch()`, `waiting_state()`, `recovery_policy()` expose:
 PRE_SWITCH, PARTIAL_SWITCH, SWITCHED_NOT_ACCEPTED, WAITING_FOR_SCHEDULED_RECEIPT,
@@ -183,23 +231,23 @@ requires durable intent, explicit scope, UNKNOWN handling and no automatic repla
 ## Remaining production functions / next task
 
 First blocker: a separately reviewed trusted authorization/provenance adapter and a concrete narrow
-backend; R1 cannot authorize or perform the transition. Parallel 2B.1 acceptance remains an independent
+backend; R1.1 cannot authorize or perform the transition. 2B.1 acceptance remains an independent
 deployment prerequisite. Proposed next task: **OWNER-CONTINUITY-PRODUCTION-BACKEND-R1**, separately authorized.
 
 Still missing (interface names, not claims of existing code):
 
-- `load_owner_authorization`, `verify_live_collector_provenance`, `reserve_operation_id` (durable
-  consumed-operation ledger, not a network port reservation), `collect_stage_readback`.
+- `load_owner_authorization`, `verify_live_collector_provenance`, production ledger integration
+  (the offline local ledger is not a network port reservation), `collect_stage_readback`.
 - `install_successor_grants`, `start_parallel_owner`, `install_ru_route`, `verify_actual_agent`.
 - `stage_consumers`, `qualify_consumers`, `install_login_launcher`, `restore_login_launcher`.
 - `hold_owned_timers`, `drain_http`, `switch_consumers_once`, `verify_live_bindings`, `restore_owned_timers`.
 - `observe_natural_scheduled_receipt`, `verify_current_material_independently`, `persist_accepted_generation`.
 - `abort_before_switch`, `reconcile_partial_switch`, `reconcile_lost_ack`, `inspect_expiry_cleanup`,
   `retire_predecessor` with exact ancestor/successor ownership preservation. No eager retirement required.
-- Real filesystem-durable intent/terminal implementation behind the Protocol; live recheck epochs only
+- Binding the offline ledger to trusted production provenance and its deployment custody; live recheck epochs only
   if measured bounded collect-to-switch cannot satisfy the original120s contract.
 
-Estimate, not a guarantee: narrow backend source/offline4–8h; recovery/expiry work3–5h can overlap
+Estimate, not a guarantee: narrow backend source/offline4–8h; recovery/expiry work3–5h sequentially
 after agreeing this interface; integrated physical qualification2–4h, then natural scheduled evidence
 may require3–3.5h. Repeating unrelated accepted suites is not part of this estimate.
 
@@ -214,13 +262,16 @@ never simulated PASS. No live collector is invoked.
 PYTHONDONTWRITEBYTECODE=1 "$LOCKED_PYTHON" -m pytest -q -p no:cacheprovider \
   --basetemp="$OWN_PRIVATE_SCRATCH" \
   tests/test_owner_week_production_contract.py \
+  tests/test_owner_week_durable_ledger.py \
   tests/test_owner_week_successor.py tests/test_owner_week_integration.py
 git diff --check
 ```
 
 The new test module forbids subprocess creation, sockets, os.system, spawn/exec/fork for every
 positive and negative test. Reused fixtures are read-only; synthetic successor materials stay in memory.
-Only private reader tests write their own small disposable files. No images, authority, grants,
+Private reader and ledger tests write their own small disposable files. The ledger process-death test
+starts two bounded local Python writers, denies network/system effects in each and exits one with37
+after durable intent; this is not a development session, VM or renewal. No images, authority, grants,
 accepted receipts or pins are patched. Results and storage accounting are retained privately outside
 the worktree; integration into shared status documents is a later task.
 
@@ -229,3 +280,28 @@ and144 targeted successor/integration regressions (34.44s). Both control and ide
 match the reused interpreter environment. The four legacy omission reproductions are expected
 synthetic accepts followed by strict-boundary refusals, not production findings. Production
 connections/mutations: **0/0**. Physical qualification: **NOT_RUN**. This result is not production acceptance.
+
+## Local durable ledger (R1.1)
+
+`scripts/owner_week_durable_ledger.py` implements `reserve_operation_id`, `persist_intent`,
+`persist_terminal`, `inspect_operation`, `load_pending`, `classify_recovery` on real private files.
+Reservation and stage files use exclusive creation, O_NOFOLLOW directory traversal, UID/GID/mode and
+hardlink checks. An advisory flock serializes independent cooperating writers. Files and directories
+are fsynced; pending/uncertain markers survive interrupted writes. Original receipts are immutable:
+no overwrite, automatic retry, destructive cleanup or automatic rollback. Truncated records and
+unresolved intents classify RECONCILIATION_REQUIRED; unreadable pending state is not an empty list.
+Even complete APPLIED records yield READBACK_ONLY, not permission to replay. APPLIED requires an
+independent readback. UNKNOWN, PARTIAL and NOT_APPLIED prohibit the next modifying stage.
+
+Scope remains OFFLINE_CONTRACT_ONLY. This ledger does not defend against the authorized filesystem
+owner deliberately replacing all evidence, does not create owner authorization, and has no production
+backend connection. Process termination, competing writers, fsync failure, symlinks, hardlinks,
+permissions, foreign bindings and immutable-receipt preservation are tested on disposable directories.
+
+R1.1 final source/offline gate, 2026-12-13: **341 PASS / 0 FAIL / 0 SKIP**, 119.21s;
+the original259 cases remain covered, with82 additional cases (including19 real filesystem ledger cases).
+The strengthened evidence-free PASS refusal was also checked separately:1 PASS (not an additional unique case).
+All six retained R1 counterexamples now refuse or accept the corrected honest transition as intended.
+Control24 and identity3 dependency pins match the reused interpreter. Diff/privacy checks PASS.
+SOURCE PASS / OFFLINE PASS; PHYSICAL NOT_RUN / PRODUCTION NOT_ACCEPTED; connections/mutations0/0.
+Single-session work only; no merge or automatic continuation is authorized by this result.

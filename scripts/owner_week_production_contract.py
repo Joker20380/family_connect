@@ -12,12 +12,13 @@ from typing import Protocol
 from scripts import owner_week_adapter as adapter
 from scripts import owner_week_preflight as preflight
 from scripts import owner_week_successor as core
+from scripts import owner_week_transition_evidence as transition
 
 
-PLAN_SCHEMA = 'fc-owner-production-candidate-v1'
+PLAN_SCHEMA = 'fc-owner-production-candidate-v2'
 INVENTORY_SCHEMA = 'fc-owner-final-inventory-v1'
-ADMISSION_SCHEMA = 'fc-owner-offline-admission-v1'
-RECEIPT_SCHEMA = 'fc-owner-accepted-generation-v1'
+ADMISSION_SCHEMA = 'fc-owner-offline-admission-v2'
+RECEIPT_SCHEMA = 'fc-owner-accepted-generation-v2'
 SCOPE = 'OFFLINE_CONTRACT_ONLY'
 CATEGORIES = frozenset(('ports', 'units', 'sockets', 'directories'))
 RUNTIME14 = 'e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc'
@@ -89,6 +90,7 @@ class OfflineEvidence:
     document_sha256: str
     source_sha256: str
     scope: str = SCOPE
+    executions: tuple[transition.ExecutionObservation, ...] = ()
 
     def verify(self, document, source):
         require(self.scope == SCOPE and self.document_sha256 == sha(document) and
@@ -146,7 +148,7 @@ def issue_candidate(previous, created_at, operation, ports, consumer_template, t
     checksum(previous.plan_sha256)
     checksum(previous.evidence_sha256)
     generation = core.prepare_generation(descriptor, timestamp(created_at), operation, ports)
-    transition = adapter.prepare_consumer_transition(descriptor, generation,
+    consumer_transition = adapter.prepare_consumer_transition(descriptor, generation,
         {'RU': {'units': consumer_template}}, tools, legacy_root)
     document = dict(schema=PLAN_SCHEMA, scope=SCOPE, execution_authorization='NONE',
         operation=operation, predecessor=dict(operation=descriptor['operation'],
@@ -155,11 +157,13 @@ def issue_candidate(previous, created_at, operation, ports, consumer_template, t
         created_at=created_at, expires_at=generation['expires_at'],
         forward_expires_at=generation['forward_expires_at'],
         stop_dispatch_at=generation['expires_at'] - 30, generation=generation,
-        consumer_transition=transition, consumer_bindings=consumer_bindings(generation),
+        consumer_transition=consumer_transition, consumer_bindings=consumer_bindings(generation),
         writer='RU', signer='RU', authority_policy='UNCHANGED_RU_ONLY',
         runtime14_sha256=RUNTIME14, dependency_hashes={**SOURCE_HASHES, **core.TOOL_HASHES,
             'login_source': core.LOGIN_SOURCE_SHA256,
+            'transition_evidence': core.digest(Path(transition.__file__).read_bytes()),
             'production_contract': core.digest(Path(__file__).read_bytes())},
+        resource_catalog=transition.resource_catalog(generation),
         access_constraints=dict(ssh='EXACT_PINNED_ROUTES_ONLY', grants='EXACT_ACCEPTED_RESTRICTIONS',
                                 agent='REAL_SIGNATURE_AND_STABLE_OWNED_SOCKET_REQUIRED'),
         cleanup=dict(executable=False, own=generation['cleanup']['resources'],
@@ -459,16 +463,22 @@ class ProductionBackend(Protocol):
 
 
 @guarded
-def classify_switch(bindings, old_operation, new_operation, acknowledged):
-    require(set(bindings) == set(adapter.CONSUMERS), 'CONSUMER_SET')
-    if not acknowledged:
+def classify_switch(bindings, old_operation, new_operation, acknowledged, receipt=None, plan=None,
+                    admission=None, independent=None):
+    if acknowledged is not True:
+        return Phase.RECONCILIATION_REQUIRED
+    try:
+        require(plan is not None and admission is not None and plan.value['operation'] == new_operation,
+                'SWITCH_CONTEXT_REQUIRED')
+        outcome = transition.verify_switch(acknowledged, receipt, plan, admission, bindings, independent, old_operation)
+    except (Rejected, KeyError, TypeError, ValueError, AttributeError):
         return Phase.RECONCILIATION_REQUIRED
     values = set(bindings.values())
-    if values == {old_operation}:
+    if values == {old_operation} and outcome == 'NOT_APPLIED':
         return Phase.PRE_SWITCH
-    if values == {new_operation}:
+    if values == {new_operation} and outcome == 'APPLIED':
         return Phase.SWITCHED_NOT_ACCEPTED
-    if values == {old_operation, new_operation}:
+    if values == {old_operation, new_operation} and outcome == 'PARTIAL':
         return Phase.PARTIAL_SWITCH
     return Phase.RECONCILIATION_REQUIRED
 
@@ -491,25 +501,41 @@ def check_stage_boundary(stage, admission, plan, inventory, previous, now, curre
     collector = inventory['collector']
     if adapter.STAGES.index(stage) <= adapter.STAGES.index('SWITCH_CONSUMERS'):
         validate_admission(admission, plan, inventory, previous, now)
-        require(current == dict(fingerprint=adapter.fingerprint(collector),
-                                predecessor_sha256=previous.descriptor.sha256),
+        require(current['predecessor'] == transition.stable_predecessor(collector) and
+                current['predecessor_sha256'] == previous.descriptor.sha256,
                 'STATE_DRIFT_REQUIRES_NEW_INDEPENDENT_INVENTORY')
+        transition.verify_resources(plan, admission, stage, current, current['journal'], now)
     else:
         validate_admission(admission, plan, inventory, previous, admission.value['admitted_at'])
-        require(switch_receipt is not None and switch_receipt['operation'] == plan.value['operation'] and
-                switch_receipt['plan_sha256'] == plan.sha256 and switch_receipt['outcome'] == 'APPLIED' and
-                switch_receipt['bindings'] == plan.value['consumer_bindings'] and
-                admission.value['admitted_at'] <= timestamp(switch_receipt['switched_at']) < admission.value['expires_at'] and
-                switch_receipt['switched_at'] <= now, 'CONFIRMED_SWITCH_REQUIRED')
+        validate_confirmed_switch(switch_receipt, plan, admission, previous, now)
         require(timestamp(now) < plan.value['forward_expires_at'], 'SUCCESSOR_EXPIRED')
         require(current['operation'] == plan.value['operation'] and current['plan_sha256'] == plan.sha256 and
                 current['bindings'] == plan.value['consumer_bindings'] and
                 current['authority'] == 'UNCHANGED_RU_ONLY' and current['unresolved_intents'] == [] and
                 current['owner_invocation'] and timestamp(current['observed_at']) == now,
                 'FRESH_SWITCHED_READBACK_REQUIRED')
+        transition.verify_resources(plan, admission, stage, current, current['journal'], now)
         if stage == 'RESTORE_OWN_TIMERS':
-            verify_own_timer_holds(plan, current['own_holds'])
+            require(current['own_holds'] == switch_receipt['terminal']['timer_holds'] and
+                    len(current['own_holds']) == 2 and
+                    all(hold['operation'] == plan.value['operation'] and hold['admission_sha256'] == admission.sha256 and
+                        hold['independent_readback'] is True for hold in current['own_holds'].values()),
+                    'FOREIGN_OR_UNPROVEN_HOLD')
     return SCOPE
+
+
+@guarded
+def validate_confirmed_switch(receipt, plan, admission, previous, now):
+    require(receipt is not None and classify_switch(receipt['bindings'], previous.descriptor.value['operation'],
+        plan.value['operation'], receipt['acknowledged'], receipt, plan, admission,
+        receipt['independent']) == Phase.SWITCHED_NOT_ACCEPTED, 'CONFIRMED_SWITCH_REQUIRED')
+    switched = timestamp(receipt['terminal']['effect_at'])
+    require(admission.value['admitted_at'] <= switched < admission.value['expires_at'] and
+            switched <= timestamp(receipt['terminal']['read_at']) <= now,
+            'SWITCH_OUTSIDE_ADMISSION')
+    core.validate_window(previous.descriptor.value['created_at'], previous.descriptor.value['expires_at'],
+                         previous.descriptor.value['forward_expires_at'], switched)
+    return switched
 
 
 def waiting_state(plan, previous, now):
@@ -520,8 +546,14 @@ def waiting_state(plan, previous, now):
 
 
 @guarded
-def load_accepted_generation(receipt, plan, previous, baseline, evidence, now, tools, legacy_root):
+def load_accepted_generation(receipt, plan, previous, inventory, admission, collector_evidence,
+                             evidence, now, tools, legacy_root):
     validate_candidate(plan, previous, tools, legacy_root)
+    validate_final_inventory(inventory, plan, previous, collector_evidence, admission.value['admitted_at'])
+    validate_admission(admission, plan, inventory, previous, admission.value['admitted_at'])
+    require(receipt['admission_sha256'] == admission.sha256 and receipt['inventory_sha256'] == sha(inventory),
+            'ACCEPTANCE_ADMISSION_CHAIN')
+    baseline = inventory['collector']['health']
     evidence.verify(receipt, sha(SOURCE_HASHES))
     require(receipt['schema'] == RECEIPT_SCHEMA and receipt['scope'] == SCOPE and
             receipt['execution_authorization'] == 'NONE', 'GENERATION_SCHEMA')
@@ -530,19 +562,16 @@ def load_accepted_generation(receipt, plan, previous, baseline, evidence, now, t
             receipt['lineage'] == list(previous.lineage) + [plan.value['operation']], 'GENERATION_LINEAGE')
     require(receipt['unresolved_intents'] == [] and receipt['unknown'] == [] and
             set(receipt['stages']) == set(adapter.STAGES), 'INCOMPLETE_STAGES')
-    for name, terminal in receipt['stages'].items():
-        require(terminal['stage'] == name and terminal['outcome'] == 'APPLIED' and
-                terminal['operation'] == plan.value['operation'] and terminal['plan_sha256'] == plan.sha256 and
-                terminal['independent_readback'] is True, 'STAGE_UNVERIFIED')
-        checksum(terminal['evidence_sha256'])
-        require(plan.value['created_at'] <= timestamp(terminal['observed_at']) <= now, 'STAGE_RECEIPT_TIME')
-        if name in adapter.EFFECTS:
-            intent = build_intent(plan, name, timestamp(terminal['intent_recorded_at']))
-            require(plan.value['created_at'] <= intent.recorded_at <= terminal['observed_at'] and
-                    terminal['intent_sha256'] == sha(asdict(intent)), 'DURABLE_INTENT_REQUIRED')
-    times = [receipt['stages'][name]['observed_at'] for name in adapter.STAGES]
-    require(times == sorted(times) and receipt['stages']['SWITCH_CONSUMERS']['observed_at'] == receipt['switched_at'],
-            'STAGE_ORDER_OR_SWITCH_TIME')
+    journal = transition.verify_journal(receipt['journal'], plan, admission, now, complete=True)
+    required = adapter.STAGES
+    require(set(receipt['stage_readbacks']) == set(required), 'STAGE_READBACKS_REQUIRED')
+    for stage in required:
+        check_stage_boundary(stage, admission, plan, inventory, previous, journal[stage]['effect_at'],
+                             receipt['stage_readbacks'][stage], receipt['switch'])
+    require(journal == receipt['stages'] and receipt['switch']['terminal'] == journal['SWITCH_CONSUMERS'],
+            'ACCEPTANCE_JOURNAL_CHAIN')
+    switched = validate_confirmed_switch(receipt['switch'], plan, admission, previous, now)
+    require(receipt['switched_at'] == switched, 'STAGE_ORDER_OR_SWITCH_TIME')
     require(receipt['bindings'] == plan.value['consumer_bindings'], 'BINDINGS_UNVERIFIED')
     for name in ('owner', 'launcher'):
         proof = receipt[name]
@@ -566,6 +595,7 @@ def load_accepted_generation(receipt, plan, previous, baseline, evidence, now, t
                 'ROUTE_PROOF_MISMATCH')
         checksum(proof['evidence_sha256'])
     timers = receipt['timers']
+    transition.verify_timers(timers, plan, admission, journal)
     require(timers['operation'] == plan.value['operation'] and timers['restored'] is True and
             set(timers['own_holds']) == {adapter.UNITS['renewal'].replace('.service', '.timer'),
                                        adapter.UNITS['directory'].replace('.service', '.timer')} and
@@ -580,10 +610,32 @@ def load_accepted_generation(receipt, plan, previous, baseline, evidence, now, t
             receipt['preservation']['authority_unchanged'] is True, 'PRESERVATION_READBACK_REQUIRED')
     checksum(receipt['preservation']['evidence_sha256'])
     scheduled = receipt['scheduled']
+    execution = receipt['scheduled_execution']
+    require(execution['trigger'] == 'NATURAL_TIMER' and execution['manual'] is False and
+            execution['operation'] == scheduled['operation_id'] and execution['binding_operation'] == plan.value['operation'] and
+            execution['bindings'] == receipt['bindings'] and execution['admission_sha256'] == admission.sha256 and
+            journal['RESTORE_OWN_TIMERS']['terminal_sequence'] < execution['dispatch_sequence'] <
+            journal['OBSERVE_SCHEDULED_SERVICES']['intent']['sequence'] and
+            journal['RESTORE_OWN_TIMERS']['effect_at'] <= execution['operation_started_at'] <= execution['operation_finished_at'],
+            'NATURAL_SCHEDULED_EXECUTION_REQUIRED')
+    for role, entrypoint in (('launcher', 'run_serialized_renewal.main'), ('child', 'credential_controller.main')):
+        record = execution[role]
+        require(record['operation'] == scheduled['operation_id'] and record['entrypoint'] == entrypoint and
+                record['started_at'] >= execution['operation_started_at'] and record['finished_at'] <= execution['operation_finished_at'],
+                'SCHEDULED_PROCESS_CORRELATION')
+        transition.verify_execution(evidence.executions, role, record, admission, scheduled['transaction_sha256'], RUNTIME14)
+    require(execution['child']['parent_pid'] == execution['launcher']['pid'] and
+            execution['child']['boot_id'] == execution['launcher']['boot_id'] and
+            execution['child']['invocation_id'] == execution['launcher']['invocation_id'], 'SERIALIZER_CHILD_BINDING')
+    strict = receipt['strict_execution']
+    require(strict['operation'] == scheduled['operation_id'] and strict['entrypoint'] == 'fc_week_verify.strict_verify_current' and
+            strict['started_at'] == scheduled['started_at'] and strict['finished_at'] == scheduled['observed_at'] and
+            strict['started_at'] >= execution['operation_finished_at'], 'STRICT_VERIFIER_TIME_SEMANTICS')
+    transition.verify_execution(evidence.executions, 'strict', strict, admission, sha(scheduled), core.TOOL_HASHES['fc_week_verify.py'])
     require(scheduled['operation_id'].startswith('scheduled-') and
             scheduled['operation_id'] != baseline['operation_id'] and
             scheduled['binding_operation'] == plan.value['operation'] and
-            timestamp(receipt['switched_at']) < timestamp(scheduled['started_at']) <=
+            timestamp(receipt['switched_at']) <= timestamp(execution['operation_started_at']) <= timestamp(scheduled['started_at']) <=
             timestamp(scheduled['observed_at']) <= timestamp(now), 'NEW_SCHEDULED_RECEIPT_REQUIRED')
     require(verify_material(scheduled, now) > baseline['nodes']['RU']['material']['crl_sequence'] and
             scheduled['transaction_sha256'] != baseline['transaction_sha256'], 'NOOP_RENEWAL')
