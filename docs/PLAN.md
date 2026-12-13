@@ -21,12 +21,18 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-13December — **Selected: OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS-R2.**
+13December — **OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS-R2 completed; STOP.**
 Two execution-path defects fixed and673 scoped tests PASS: atomic no-replace publications/final LOAD
 permissions and shared GuestRefusal identity. Current production strict retry PASS after writer exit.
-Next within this authorized iteration only: verified capacity admission, at most one fresh physical
-combined operation, bounded cleanup and exact matrix report. No second rehearsal or replay; no2B.2,
-production mutation, timer/login installation, Even or Android work. Overall2B.1 remains NOT_ACCEPTED.
+Source5a1346d3 ran once: preview-sandbox-89655289abf14f0f, four native consumers × OLD/NEW × NL1/NL2
+physical16/16 PASS. VERIFIED causal transition, admitted HTTP drain, identity/no duplicates, empty pending,
+predecessor, Ethernet/PCAP and flush3/3 PASS. Own runtime and test authority removed; launcher exit0.
+Strict >12GiB gate met by verified reversible archival of six stopped images, not deletion of UNKNOWN.
+Remaining qualification boundary: real timer lifecycle, successor scheduled issuance and login launcher
+NOT_RUN; overall2B.1 stays NOT_ACCEPTED. No further work authorized by this completed task: no second
+rehearsal/replay,2B.2, production mutation, timer/login installation, Even or Android work.
+
+Previous R1 source checkpoint (superseded physical/resource blocker):
 
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS-R1: implementation complete; STOP, no VM.**
 Dedicated executable combined launcher, generation-scoped native clients, durable no-replay RPCs and

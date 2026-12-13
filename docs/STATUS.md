@@ -1,16 +1,31 @@
 # Текущее состояние / Current state
 
-13December — **OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS-R2: pre-rehearsal source checkpoint.**
+13December — **OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS-R2: physical combined16/16 PASS; STOP.**
 Atomic immutable JSON publication now prepares a same-directory exclusive temporary, sets final mode,
 fsyncs, links without replacement, removes its temporary and fsyncs the parent. LOAD permits publish0644
 without an unreadable0600 window; private receipts remain0600. A shared GuestRefusal preserves actual
 guest refusal as acknowledged REFUSED across the file launcher/import boundary; lost ACK stays UNKNOWN.
 Original controlled publication/entrypoint failures reproduced;673 scoped tests PASS, including actual
-pinned networkless Python with root-owned permits read by UID994. No VM has started at this checkpoint.
+pinned networkless Python with root-owned permits read by UID994. Executed source5a1346d33bd6ddc562919c584976c15bbd302102.
 Production read-only gate: first strict read raced an active directory writer; one strict retry PASS at
 06:45:33UTC. Current scheduled-1797142610-d1b1a8e65a7d3882, CRL/floors27571, leaf/CRL expiry
 13December10:17:34UTC, COMMITTED/CLEANED3/3, owners absent; production mutations0. OWNER verified.
-Physical result and capacity/cleanup remain pending below; no historical PASS is counted into16/16.
+Exactly one fresh three-KVM operation preview-sandbox-89655289abf14f0f,06:52:22–06:54:27UTC:
+renewal inspect, directory read_gateway, monitor.remote and HTTP register all PASS on OLD/NEW × NL1/NL2.
+OLD8/8 (seven complete plus one admitted HTTP NL1), graceful drain, all-consumer rebind and NEW8/8
+reach VERIFIED in order. Independent retained-evidence audit rechecks16 causal receiver/OWNER chains.
+HTTP200/register exit0 four times total, one identity/access.db row, no duplicate peer/AWG/TCP/paid effects,
+initial/final pending empty; predecessor, Ethernet/PCAP, flush ACK3/3, runtime cleanup and authority removal PASS.
+Launcher exit0; no owned active VM/container/socket, disk, exported rootfs or namespace descriptor remains.
+Free10,109,325,312 initially →13,347,909,632 before run →13,280,174,080 after cleanup (>12GiB gate unchanged).
+Six stopped historical raw images reversibly archived with full restoration/SHA256/metadata manifests;
+historical UNKNOWN contents/authority preserved, not resolved/deleted.42 pins unchanged. Sandbox production0/0.
+CI sampled once: Android wire success, phase0/Linux preview in_progress; no wait/recheck.
+Overall2B.1 NOT_ACCEPTED: actual timer lifecycle, successor scheduled issuance and login launcher NOT_RUN;
+inspect is not issuance. No2B.2, production apply, Android/YouTube or Even work. Stop; no second rehearsal.
+Evidence: `/mnt/data/family-connect-work/week-successor-2b1-switch-consumers-r2-20261213/`.
+
+Previous R1 source checkpoint (its physical/capacity blockers are superseded by R2):
 
 12December — **OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS-R1: runtime implemented; physical NOT_RUN.**
 Base7656218d / prior executable bba776d3. Dedicated fresh-operation `combined --run` now executes

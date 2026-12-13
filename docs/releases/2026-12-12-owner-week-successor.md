@@ -1,6 +1,6 @@
 # OWNER week-to-week successor — 12 December 2026
 
-## OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS-R2 — pre-rehearsal source checkpoint, 13 December
+## OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS-R2 — physical16/16 PASS, 13 December
 
 Base7fc56760, executable668fd05f. Controlled tests reproduce premature ready/permit/result visibility,
 write-failure debris and distinct GuestRefusal classes under the actual runpy __main__ entrypoint.
@@ -14,8 +14,39 @@ scheduled-1797142610-d1b1a8e65a7d3882, transactiona31b6adebd1cb7b43fcee6825568bf
 CRL/floors27571, leaf/CRL expiry13December10:17:34UTC, remaining12721s, CLEANED3/3 and no owners.
 Both directories and NL bootstrap/AWG/TCP/paid-watch valid/active. OWNER forwarding verified, expiry
 14December12:02:47UTC; renewal last06:31:46–58UTC exit0, next poll06:46:46.981UTC (not issuance).
-No production mutation. Physical matrix still NOT_RUN at this source checkpoint; capacity/run follows
-only under the R2 gates. Evidence: `/mnt/data/family-connect-work/week-successor-2b1-switch-consumers-r2-20261213/`.
+No production mutation. Executed source5a1346d33bd6ddc562919c584976c15bbd302102 committed/pushed and
+remote SHA verified before boot. Fresh operation preview-sandbox-89655289abf14f0f ran exactly once,
+06:52:22.615–06:54:27.240UTC, one shared authority/state/identity across the same three KVM guests.
+
+| Native consumer | OLD NL1 | OLD NL2 | NEW NL1 | NEW NL2 |
+|---|---|---|---|---|
+| renewal — SshNode.call inspect | PASS | PASS | PASS | PASS |
+| directory — scheduled_evaluate.read_gateway | PASS | PASS | PASS | PASS |
+| load — pinned monitor.remote | PASS | PASS | PASS | PASS |
+| HTTP — pinned register | PASS | PASS | PASS | PASS |
+
+Full causal sequence OLD_ACTIVE → OLD_QUIESCING → OLD_DRAINED → SWITCHING → NEW_BOUND → NEW_ACTIVE
+→ VERIFIED; exactly seven completed OLD calls before the sole admitted OLD NL1 registration completes.
+Old process/child exit, empty cgroup, listener drain, strict OLD8/8, all four effective NEW bindings,
+fresh LOAD snapshots and full16/16 PASS. Retained per-call before/after receiver records and observed
+OWNER TCP tuples independently revalidated offline for all16 cells, not inferred from receiver labels.
+HTTP200/register exit0 four times total; one access.db identity row, unchanged WG/TCP identity, two
+receiver registrations per gateway across generations, no duplicate peers/AWG/TCP/paid entries.
+Paid enforcement remains enabled. Initial/final pending empty;26 distinct host actions acknowledged,
+release/finish once each, no UNKNOWN/replay, descriptors closed and predecessor still available.
+Ethernet/PCAP, flush ACK RU/NL1/NL2, bounded runtime cleanup and test authority removal PASS; exit0.
+Own VM/container/socket/image/rootfs/export absent. Source capsule matches the committed tested source.
+
+Initial free10,109,325,312 bytes; six stopped raw images archived reversibly after process/mount/backing
+checks, full restore, byte SHA256 and owner/mode/timestamp verification. Archive bytes1,699,229,758;
+restoration manifest retained privately. Historical UNKNOWN/authority preserved, never settled or erased.
+Before run13,347,909,632 bytes (>12,884,901,888 strict threshold), after cleanup13,280,174,080.
+42 pins unchanged; TTL604800, deadlines, security/resource limits and networkless isolation unchanged.
+Sandbox production connections/mutations0/0. CI sampled once: Android wire success; phase0/Linux preview
+in_progress. No waiting/recheck. Android/YouTube and Even unchanged; no second physical run.
+Functional matrix/switch/drain/cleanup accepted, but overall2B.1 NOT_ACCEPTED: actual timer lifecycle,
+successor scheduled issuance and login launcher NOT_RUN. Inspect is not issuance. No2B.2 or production apply.
+Evidence: `/mnt/data/family-connect-work/week-successor-2b1-switch-consumers-r2-20261213/`.
 
 ## OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS-R1 — executable runtime, physical NOT_RUN
 

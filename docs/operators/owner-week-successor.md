@@ -10,8 +10,21 @@ imported runtimes share GuestRefusal, so a received guest refusal is REFUSED/ack
 R2 authorizes at most one fresh physical operation only after current production strict PASS and the
 unchanged >12GiB gate. A writer race allows one bounded read-only strict retry, not a rule relaxation.
 
-`OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS-R1` adds an executable qualification path, not production
-installation or acceptance. It is not authorized to run physically in the implementation iteration.
+**R2 completed13December:** source5a1346d33bd6ddc562919c584976c15bbd302102, operation
+preview-sandbox-89655289abf14f0f under `week-successor-2b1-switch-consumers-r2-20261213/rehearsal`.
+All16 physical cells, coherent VERIFIED transition, clean admitted HTTP drain, identity/no duplicates,
+predecessor, Ethernet/PCAP and flush3/3 PASS; runtime/test authority removed and launcher exit0.
+Initial/final pending empty,26/26 unique host action acknowledgements; release/finish each dispatched once.
+Six stopped raw images retain their exact historical contents in private verified archives; restoration
+paths, SHA256, uid/gid/mode/timestamps and full-restore verification are in that evidence root's
+`capacity/restoration-manifest.json`. Restore exclusively to original paths and verify hashes/metadata
+before use; never run from compressed evidence or reinterpret historical UNKNOWN as settled.
+Strict disk gate passed with13,347,909,632 bytes; after cleanup13,280,174,080. No gate/timeout/TTL change.
+The authorization is consumed. A new run requires a new task/authority/root; do not replay this operation.
+Actual timer lifecycle/login/successor scheduled issuance remain NOT_RUN; overall2B.1 NOT_ACCEPTED.
+
+`OWNER-WEEK-SUCCESSOR-2B.1-SWITCH-CONSUMERS-R1` introduced an executable qualification path, not production
+installation or acceptance. The R1 implementation iteration itself did not run it physically.
 The older “combined offline” guard below still applies to offline bundles; only fresh `--run` builds
 new authority and a matching durable launch intent. Never relabel/reuse a previous bundle/operation.
 
@@ -36,7 +49,8 @@ All listed inputs were locally readable/verified; no production refresh. Require
 `fc-host-rpc-kernel-base:20261210` (`7110fc4a8e40…`) and `fc-owner-week-qemu:2b1-r1` (`eedc17796547…`).
 Existing preflight enforces exact runtime tools, accessible KVM, networkless Docker, resource limits,
 42 predecessor pins, TTL604800, unchanged deadlines, and **strict free disk >12GiB** before preparation.
-Current free space is below this gate. This command was NOT run; no second/recovery replay is permitted.
+R1 free space was below this gate. R2 ran this command once with the fresh root recorded above;
+the illustrative unused path is not authority for another run. No second/recovery replay is permitted.
 
 Runtime stages: OLD_ACTIVE, OLD_QUIESCING, OLD_DRAINED, SWITCHING, NEW_BOUND, NEW_ACTIVE, VERIFIED.
 Native clients execute under qualification units with approved properties; these are not actual timers
