@@ -154,7 +154,7 @@ def retain_batch(processes, journal, batch):
         append_event(journal, event)
 
 
-def validate_journal(report):
+def validate_journal(report, resolve=None):
     observation = report['timer_observation']
     journal = observation['process_journal']
     require(journal == report['process_journal'], 'PROCESS_JOURNAL_DIVERGENCE')
@@ -177,8 +177,10 @@ def validate_journal(report):
     for index, event in enumerate(events, 1):
         require(type(event.get('sequence')) is int and event['sequence'] == index and
                 event['previous_sha256'] == (digest(previous) if previous else '0' * 64), 'PROCESS_EVENT_CHAIN')
-        require(event['kind'] == 'OBSERVED_STATE_CHANGE', 'PROCESS_TRANSITION_UNRESOLVED')
-        actual.append(tuple(event[name] for name in ('before_sha256', 'after_sha256', 'pid', 'boot_id', 'observed_monotonic_ns')))
+        if event['kind'] == 'OBSERVED_STATE_CHANGE':
+            actual.append(tuple(event[name] for name in ('before_sha256', 'after_sha256', 'pid', 'boot_id', 'observed_monotonic_ns')))
+        else:
+            require(resolve is not None and resolve(event), 'PROCESS_TRANSITION_UNRESOLVED')
         previous = event
     require(actual == expected, 'PROCESS_TRANSITION_MISSING_OR_FOREIGN')
 
@@ -189,7 +191,7 @@ def transition_key(entry):
             tuple(sorted(entry['executable'].items())))
 
 
-def validate(report, launcher_argv, controller_argv, service):
+def validate_snapshots(report, launcher_argv, controller_argv, service):
     observation = report['timer_observation']
     rows = report['runtime_processes']
     require(rows == observation['runtime_processes'], 'PROCESS_OBSERVATION_DIVERGENCE')
@@ -270,3 +272,93 @@ def validate(report, launcher_argv, controller_argv, service):
             transactions[-1]['state'] == 'COMMITTED' and transactions[-1]['commit_decided'] is True,
             'ISSUANCE_OPERATION_CAUSAL_BINDING')
     return parent, child
+
+
+def resolve_lifecycle_event(event, value, nodes, kinds, parents, prefix):
+    if event.get('kind') not in ('DISCOVERY_GAP', 'UNRESOLVED_READ') or event.get('boot_id') != value['boot']:
+        return False
+    matches = [node for node in nodes if node['pid'] == event.get('pid')]
+    if len(matches) != 1:
+        return False
+    node = matches[0]
+    states = event.get('states', [])
+    if any(state.get('pid') != node['pid'] or state.get('boot_id') != value['boot'] for state in states):
+        return False
+    ticks = value.get('clock_ticks_per_second')
+    if states and (type(ticks) is not int or ticks <= 0):
+        return False
+    if node['born'] is not None and any(not isinstance(state.get('starttime'), str) or
+            not state['starttime'].isdigit() or abs(int(state['starttime']) * 1000000000 // ticks - node['born']) > 20000000
+            for state in states):
+        return False
+    lower = min([state['observation_start_ns'] for state in states] or [event['observed_monotonic_ns']])
+    upper = event['observed_monotonic_ns']
+    if not value['ready_ns'] <= lower <= upper <= value['close_before_ns']:
+        return False
+    if node['pid'] not in kinds:
+        return node['seed'] is not None or node['parent'] is not None
+    if event.get('reason') == 'PROCESS_UNAPPROVED_EXECUTION':
+        inherited = states and all(state.get('fork_no_exec') is True for state in states)
+        executor = node['pid'] in parents and len(node['execs']) == 2 and states and all(
+            state.get('executable') == prefix['executable'] for state in states) and (
+            node['execs'][0]['ns'] + 1000 <= lower <= upper <= node['execs'][1]['ns'] - 1000)
+        return kinds[node['pid']] == 'HELPER_FD_BOUND' or bool(executor or inherited and
+            all(entry['ns'] >= upper + 1000 for entry in node['execs']))
+    if not states:
+        return node['exit'] is not None and node['exit'] <= upper + 1000
+    if event.get('reason') in ('FileNotFoundError', 'ProcessLookupError') and node['exit'] is not None:
+        return node['exit'] <= upper + 1000
+    transitions = [entry['ns'] for entry in node['execs']] + [node['exit']]
+    return any(stamp is not None and lower - 1000 <= stamp <= upper + 1000 for stamp in transitions)
+
+
+def validate(report, launcher_argv, controller_argv, service):
+    from scripts import owner_week_lifecycle_reader as lifecycle
+    observation = report['timer_observation']
+    value = report['process_lifecycle']
+    require(value == observation['process_lifecycle'], 'LIFECYCLE_REPORT_DIVERGENCE')
+    value = lifecycle.unpack(value)
+    require(value['operation'] == report['sandbox_operation'] and
+            value['boot'] == report['initial_snapshots']['RU']['boot_id'], 'LIFECYCLE_OPERATION_BOOT')
+    require(value['ready_ns'] <= report['activations'][0]['ready_monotonic_ns'] and
+            value['close_before_ns'] >= observation['samples'][-1]['monotonic_ns'], 'LIFECYCLE_INVOCATION_COVERAGE')
+    rows = report['runtime_processes']
+    require(rows == observation['runtime_processes'], 'PROCESS_OBSERVATION_DIVERGENCE')
+    post = [row for row in rows if row['fork_no_exec'] is False]
+    parents = {row['pid'] for row in post if row['argv'] == launcher_argv}
+    children = {row['pid'] for row in post if row['argv'] == controller_argv}
+    require(len(parents) == len(children) == 1 and not parents & children, 'LIFECYCLE_EXPECTED_EXECUTIONS')
+    expected = observation['expected_executable']
+    catalog = observation['executable_catalog']
+    paths = [launcher_argv[0], '/usr/bin/systemctl', '/usr/bin/ssh', '/usr/lib/systemd/systemd-executor']
+    require([entry['path'] for entry in catalog] == paths and catalog[0]['executable'] == expected,
+            'LIFECYCLE_EXECUTABLE_CATALOG')
+    reconciled = lifecycle.reconcile(value, list(parents), [entry['executable'] for entry in catalog[:3]],
+        python_pids=list(parents | children), python_identity=expected,
+        interpreter_map={entry['executable']['sha256']: entry['interpreter'] for entry in catalog}, launcher_prefix=catalog[3])
+    kinds = {row['pid']: row['kind'] for row in reconciled['relevant']}
+    nodes = lifecycle.graph(value)
+    invocation = observation['samples'][-1]['units'][service]['InvocationID']
+    for row in rows:
+        require(type(row['fork_no_exec']) is bool and row['exec_evidence'] == 'LINUX_PROC_STABLE_V1',
+                'PROCESS_EXEC_EVIDENCE_UNKNOWN')
+        require(row['boot_id'] == value['boot'] and row['invocation_id'] == invocation and
+                row['cgroup'] == '0::/system.slice/' + service and row['executable'] == expected and
+                row['argv'] in (launcher_argv, controller_argv), 'PROCESS_FOREIGN_INVOCATION')
+        matching = [node for node in nodes if node['pid'] == row['pid']]
+        require(len(matching) == 1 and row['pid'] in kinds, 'LIFECYCLE_PROC_IDENTITY_UNKNOWN')
+        node = matching[0]
+        require(node['born'] - 1000 <= row['observation_start_ns'] <= row['observed_monotonic_ns'] <= node['exit'] + 1000,
+                'LIFECYCLE_PROC_OUTSIDE_LIFETIME')
+        preceding = [event for event in node['execs'] if event['ns'] <= row['observation_start_ns'] - 1000]
+        following = [event for event in node['execs'] if event['ns'] >= row['observed_monotonic_ns'] + 1000]
+        require((row['fork_no_exec'] and (not node['execs'] or following)) or
+                (row['fork_no_exec'] is False and len(preceding) == (2 if node['pid'] in parents and len(node['execs']) == 2 else 1)),
+                'LIFECYCLE_PROC_EXEC_CONTRADICTION')
+    validate_journal(report, lambda event: resolve_lifecycle_event(event, value, nodes, kinds, parents, catalog[3]))
+    filtered = dict(report, runtime_processes=post)
+    journal = []
+    retain_batch({}, journal, dict(schema='process-batch-v2', observations=post, events=[]))
+    filtered['process_journal'] = dict(report['process_journal'], events=journal, sha256=digest(journal))
+    filtered['timer_observation'] = dict(observation, runtime_processes=post, process_journal=filtered['process_journal'])
+    return validate_snapshots(filtered, launcher_argv, controller_argv, service)

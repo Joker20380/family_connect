@@ -55,7 +55,7 @@ def test_three_inherited_children_have_unknown_future(monkeypatch):
     for pid in (102, 103, 104):
         report['runtime_processes'].append(dict(parent, pid=pid, ppid=100, starttime='930', fork_no_exec=True,
             observation_start_ns=9400000000, observed_monotonic_ns=9400001000))
-    with pytest.raises(ValueError, match='PROCESS_PREEXEC_FUTURE_UNKNOWN'):
+    with pytest.raises(ValueError, match='LIFECYCLE_PROC_IDENTITY_UNKNOWN'):
         validator.validate_substantive(report)
 
 

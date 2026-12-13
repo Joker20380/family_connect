@@ -119,7 +119,7 @@ def test_pre_post_pre_not_lost_by_deduplication(monkeypatch):
     assert len(rows) == 4 and len(events) == 2
     report['runtime_processes'][:] = list(rows.values())
     report['process_journal'].update(events=events, sha256=evidence.digest(events))
-    with pytest.raises(ValueError, match='PROCESS_MULTIPLE_EXECUTIONS'):
+    with pytest.raises(ValueError, match='LIFECYCLE_PROC_EXEC_CONTRADICTION'):
         validator.validate_substantive(report)
 
 

@@ -31,6 +31,7 @@ else:
             await_stop()
             os._exit(0)
         children.append(pid)
-    (root / 'ready').write_text(' '.join(map(str, [os.getpid(), *children])))
+    (root / 'ready.tmp').write_text(' '.join(map(str, [os.getpid(), *children])))
+    (root / 'ready.tmp').replace(root / 'ready')
     for pid in children:
         os.waitpid(pid, 0)

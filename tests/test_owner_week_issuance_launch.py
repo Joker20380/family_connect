@@ -93,6 +93,12 @@ def composition(monkeypatch):
                            monotonic_ns=10500000000, boot_id=boots['RU'])],
         references=dict(identity=identity, referenced=list(execution.UNITS)),
         release=dict(identity=identity, released=list(execution.UNITS), referenced=[]), observer_exited=True)
+    from test_owner_week_lifecycle import issuance_document
+    timer['process_lifecycle'] = issuance_document(parent, child, boots['RU'], sandbox_operation)
+    timer['executable_catalog'] = [dict(path=interpreter, executable=image, interpreter=None),
+        dict(path='/usr/bin/systemctl', executable=dict(image, inode=3, sha256='c' * 64), interpreter=None),
+        dict(path='/usr/bin/ssh', executable=dict(image, inode=4, sha256='d' * 64), interpreter=None),
+        dict(path='/usr/lib/systemd/systemd-executor', executable=dict(image, inode=5, sha256='f' * 64), interpreter=None)]
     closed = {role: dict(window=route['receiver_windows'][role], records=records[role]) for role in records}
     launch.assemble_observations(report, dict(route=route, timer=timer), closed)
     commands = [['systemctl', 'start', directory.replace('.service', '.timer')],

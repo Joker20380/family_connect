@@ -80,6 +80,7 @@ def assemble_observations(report, observed, closed):
     report['timer_observation'] = observed['timer']
     report['runtime_processes'] = observed['timer']['runtime_processes']
     report['process_journal'] = observed['timer']['process_journal']
+    report['process_lifecycle'] = observed['timer']['process_lifecycle']
     report['route_observation']['receiver_windows'] = {role: value['window'] for role, value in closed.items()}
     report['receiver_records'] = {role: value['records'] for role, value in closed.items()}
     return report

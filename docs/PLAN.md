@@ -21,6 +21,20 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+13December — **Selected PROCESS-LIFECYCLE-QUALIFICATION-R1 closed at conditional STOP.**
+Dependencies: fefa07e5 storage checkpoint,653873f7 observer baseline; c18bf7c9/R1.1 stays separate.
+Completed: bounded guest lifecycle collector, executable-FD/helper binding, independent reader,
+one technical VM A–N/systemd qualification, relevant regressions, technical flush/cleanup and preservation.
+Gate: technical PASS is not scheduled issuance. Production22:54 readback found no post-due operation
+and a22:47:28 FAIL_CLOSED/REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED. Hence fresh three-VM operation,
+actual timer/COMMITTED/CLEANED3/3, flush3/3 and full independent pre/final acceptance are NOT_RUN.
+Technical VMs1; full attempts0; overall2B.1 NOT_ACCEPTED. No consumed operation reused.
+Remaining work requires a separately selected task after production health is independently re-established;
+this is not permission to repair production or resume sandbox execution now. No R1.1 merge/backend/2B.2.
+See [qualification report](releases/2026-12-13-process-lifecycle-qualification.md) and runbook contract.
+
+### Prior selected-task checkpoints — history, not simultaneous NEXTs
+
 13December — **Selected STORAGE-CLEANUP-R2 complete; STOP, no automatic development continuation.**
 Actual removal, not relocation:75 verified reproducible build/tmp trees, one completed compile container,
 two disposable PASS images and their three exclusive COPY intermediates. Net filesystem gain574754816bytes;

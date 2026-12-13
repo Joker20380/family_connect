@@ -1,5 +1,25 @@
 # Текущее состояние / Current state
 
+13December — **PROCESS-LIFECYCLE-QUALIFICATION-R1: technical qualification PASS;
+full issuance BLOCKED/NOT_RUN; STOP.** Same dad9, base fefa07e5; no extra session/worktree/agent.
+One NIC-free KVM VM, pinned6.1.0-53/systemd PID1: actual ftrace fork/exec/exit, passive executable-FD
+binding and independent host readback qualified A–N. Real4KiB overflow828 and reader loss reject;
+same-PID/starttime/argv re-exec and an extra launcher omitted from procfs roots reject. Exact serializer
+9a0df90f ran under systemd with a disposable controller, NOT runtime14 or renewal. Full source capsule28
+files retained;675 profile tests PASS/0 SKIP, then109 focused tests PASS after finalization-retention guard.
+Technical VM1 removed after inactive-unit/empty-trace-instance proof, strict flush=true and poweroff0.
+Three-VM attempts0; no new full operation/images/authority. Overall2B.1 remains NOT_ACCEPTED.
+**Production22:54–22:55 read-only blocker:** no new operation after22:32:55 due. Renewal failed22:47:28
+with `REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED` / `FAIL_CLOSED`, alert delivery UNAVAILABLE.
+Unchanged strict helper confirms only prior scheduled-1797192138-f531558fa8430d60 COMMITTED/CLEANED3/3,
+owners absent, valid signatures/directories, CRL/floors27576. Expiry14December00:02:55UTC unchanged.
+OWNER active/running, NRestarts58; no automatic repair/restart/renewal, production mutations0.
+The requested production gate forbids starting a new full sandbox issuance; it was not bypassed.
+42pins/17sources/runtime14/serializer and all retained chains/authority/91files unchanged; R1.1 unchanged.
+No release/version/installed/public-artifact change. See [R1 result and limits](releases/2026-12-13-process-lifecycle-qualification.md).
+
+### Earlier checkpoints — superseded current-task instructions, retained evidence
+
 13December — **STORAGE-CLEANUP-R2 complete; development remains PAUSED.**
 Fresh root/LinuxData census, targeted removals and preservation readback completed; no production/VM activity.
 Removed75 reproducible build/tmp trees (517922816 allocated bytes;106 APK hashes unchanged), one completed

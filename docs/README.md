@@ -1,5 +1,8 @@
 # Documentation
 
+[13 December: PROCESS-LIFECYCLE-QUALIFICATION-R1; one technical VM qualified and removed,
+full sandbox issuance blocked by production post-due failure](releases/2026-12-13-process-lifecycle-qualification.md).
+
 [12 December: OWNER week-to-week preparation, port-order correction, live read-only
 preflight and isolated integration adapter; no production apply](releases/2026-12-12-owner-week-successor.md).
 [Operator trust contract and reproducible commands](operators/owner-week-successor.md).

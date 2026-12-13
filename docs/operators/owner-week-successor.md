@@ -1,5 +1,56 @@
 # OWNER week-to-week preparation v1
 
+## PROCESS-LIFECYCLE-QUALIFICATION-R1 — bounded guest execution contract
+
+This is sandbox-only, not production tracing or renewal permission. The selected13December task ended
+at the production-health gate: technical qualification PASS, full three-VM attempts0/NOT_RUN.
+See [result, evidence and limits](../releases/2026-12-13-process-lifecycle-qualification.md).
+
+`owner_week_lifecycle.Collector` runs only behind the disposable guest marker, pinned6.1.0-53 kernel
+and systemd PID1. It uses its own tracefs instance, `mono`, CPU0/one-vCPU mask, unfiltered
+`sched_process_fork`, `sched_process_exec`, `sched_process_exit`; never enable host/global tracing.
+Seed TIDs/generations, begin/readiness marker and enabled/configuration checks precede READY/activation.
+Close only after the observed launcher/controller descendants exit; record end marker, enabled prestate,
+disable this instance, drain both readers, join and capture per-CPU before/after counters, formats,
+buffers, boot and receipt digests. Zero loss counters alone do not prove the observation window.
+The bounded reader checks continuity at100ms (reject >1s gap); this is a controlled sandbox observer,
+not an adversarial kernel/root attestation or an audit of every host process.
+
+Exec filename/comm is not executable or Python-source proof. Passive `FAN_OPEN_EXEC` supplies actual
+kernel-held file descriptors: device/inode/size/SHA256, with bounded stable-file hashing. ELF64 PT_INTERP
+pins the exact loader; the extra loader notification is not a second application execution. Helpers
+in the target lineage are limited to pinned `/usr/bin/systemctl` and `/usr/bin/ssh`; Python must be the
+observed expected image. The exact systemd-executor prefix is allowed only for a PID1-parented target
+launcher followed by that Python image, never an arbitrary repeated exec. Source capsule/approved argv,
+stable procfs rows, systemd InvocationID/MainPID/ExecMainPID/cgroup, boot and transaction remain separate
+required bindings. A short-lived helper can be resolved only by complete birth/exec/exit and FD evidence.
+No full environment, packet contents or arbitrary argv are collected by this mechanism.
+
+Independent `owner_week_lifecycle_reader` reconstructs generations/lineage, rejects unmatched events,
+unknown FD opens, loss, truncated readers/windows, inconsistent copies and extra executions. Unrelated
+execs need a disjoint lineage plus non-target executable binding; an unobserved sibling Python execution
+is UNKNOWN even if it might be legitimate. Never exclude an event merely because `/proc` disappeared.
+No-exec forks and ordinary threads are supported. PID reuse and nonleader-thread exec (`old_pid != pid`)
+are deliberately UNKNOWN/rejected, not silently mapped to a PASS. Do not compare guest monotonic clocks.
+
+Stable process batches/journal survive lifecycle-finalization errors. The monitor stores the private raw
+receipt before bounded gzip transport; failure to close/pack produces UNKNOWN without losing prior rows.
+Capsule completeness now includes both lifecycle modules. Existing service references stay held through
+substantive validation, timer stop and final journal/unit readbacks; final release/observer exit, strict
+boolean flush, pre-cleanup/final independent readers and no-replay/UNKNOWN retention are unchanged.
+Successful transaction COMMITTED is still distinct from overall acceptance.
+
+The reproducible technical driver is `scripts/owner_week_lifecycle_qualification.py`; its prepare/start
+uses the recorded verified base/runner, reused kernel/initrd,512MiB/one vCPU, KVM and `-nic none`.
+Guest fixtures are `tests/fixtures/owner_week_lifecycle_{guest,cases,systemd}.py`; sources are delivered
+as a private SHA-bound capsule. The systemd fixture runs the current serialized launcher with a
+disposable controller, explicitly NOT renewal. Independent host replay of saved JSON uses `reconcile`,
+not producer verdict booleans. Keep separate technical and full-operation IDs/evidence.
+Do not rerun this consumed technical directory or begin a full attempt from this documentation.
+Future separately authorized full execution still needs fresh images/operation, unchanged deadlines,
+admission/preservation/initial-validity/natural-due/PCAP/routes/materials/directory gates and independent
+pre/final cleanup acceptance. The technical PASS cannot substitute for those missing physical proofs.
+
 ## PROCESS-OBSERVER-R2 — continuity without inventing exec history
 
 `process_sample()` now returns `process-batch-v2`: stable observations, bounded events and fatal flag.

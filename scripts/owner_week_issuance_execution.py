@@ -17,6 +17,7 @@ from scripts import owner_week_issuance_validator as validator
 from scripts import owner_week_timer_observer as references
 from scripts import owner_week_service_sandbox as sandbox
 from scripts import owner_week_process_evidence as process_evidence
+from scripts import owner_week_lifecycle as lifecycle_source
 
 TEST = Path('/opt/fc-test')
 RENEWAL = 'family-connect-credential-renewal.service'
@@ -113,6 +114,7 @@ def monitor(operation):
     sandbox.require(all(value['ActiveState'] == 'inactive' for value in initial['units'].values()),
                     'ISSUANCE_TIMERS_ALREADY_RUNNING')
     result = dict(identity=identity, samples=[initial], runtime_processes=[], transactions=[], status='UNKNOWN', sample_count=1)
+    result['process_lifecycle'] = dict(schema='guest-lifecycle-error-v1', failure='NOT_STARTED')
     result['expected_executable'] = process_evidence.executable('/opt/apps/family_connect/friends-access/venv/bin/python')
     stop = threading.Event()
     failures = []
@@ -132,9 +134,15 @@ def monitor(operation):
     processes = {}
     events = []
     process_samples = 0
+    lifecycle = None
     try:
+        result['executable_catalog'] = lifecycle_source.executable_catalog([
+            '/opt/apps/family_connect/friends-access/venv/bin/python', '/usr/bin/systemctl', '/usr/bin/ssh',
+            '/usr/lib/systemd/systemd-executor'])
+        lifecycle = lifecycle_source.Collector(operation)
         worker.start()
-        sandbox.save(TEST / 'issuance-monitor.ready.json', dict(identity=identity, initial=initial))
+        sandbox.save(TEST / 'issuance-monitor.ready.json', dict(identity=identity, initial=initial,
+            lifecycle_ready_ns=lifecycle.ready, lifecycle_config_sha256=process_evidence.digest(lifecycle.config)))
         while not (TEST / 'issuance-monitor.stop.json').exists():
             sandbox.require(not failures and time.monotonic() < deadline, 'ISSUANCE_MONITOR_GAP_OR_TIMEOUT:' + str(failures))
             batch = process_sample()
@@ -168,6 +176,15 @@ def monitor(operation):
         if worker.is_alive():
             result.update(status='UNKNOWN', failure='ISSUANCE_MONITOR_WORKER_NOT_EXITED')
         result['runtime_processes'] = list(processes.values())
+        if lifecycle is not None:
+            try:
+                lifecycle_receipt = lifecycle.close()
+                sandbox.save(TEST / 'issuance-lifecycle.raw.json', lifecycle_receipt)
+                result['process_lifecycle'] = lifecycle_source.pack(lifecycle_receipt)
+            except Exception as error:
+                result['status'] = 'UNKNOWN'
+                result.setdefault('failure', 'ISSUANCE_LIFECYCLE_FINALIZATION:' + str(error))
+                result['process_lifecycle'] = dict(schema='guest-lifecycle-error-v1', failure=str(error))
         result['process_journal'] = dict(schema='process-journal-v2', events=events,
             sha256=process_evidence.digest(events), sample_count=process_samples, complete=result['status'] == 'PASS')
         sandbox.save(TEST / 'issuance-monitor.result.json', result)

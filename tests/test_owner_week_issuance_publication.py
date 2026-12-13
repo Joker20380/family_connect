@@ -26,6 +26,15 @@ def monitor_boundaries(tmp_path, monkeypatch):
     monkeypatch.setattr(execution, 'process_sample', lambda: dict(schema='process-batch-v2', observations=[], events=[]))
     monkeypatch.setattr(execution.process_evidence, 'executable',
                         lambda path: dict(device=1, inode=2, size=3, sha256='e' * 64))
+    class LocalCollector:
+        def __init__(self, operation):
+            self.ready = time.monotonic_ns()
+            self.config = dict(scope='TEST_DOUBLE_NOT_KERNEL_EVIDENCE')
+
+        def close(self):
+            return dict(scope='TEST_DOUBLE_NOT_KERNEL_EVIDENCE')
+    monkeypatch.setattr(execution.lifecycle_source, 'Collector', LocalCollector)
+    monkeypatch.setattr(execution.lifecycle_source, 'executable_catalog', lambda paths: [])
     samples = []
     def snapshot():
         samples.append(time.monotonic_ns())
@@ -70,6 +79,32 @@ def test_ready_collision_stops_real_worker(tmp_path, monkeypatch):
     assert not set(threading.enumerate()) - before
     assert path.read_bytes() == original
     assert launch.issuance.read(tmp_path / 'issuance-monitor.result.json')['status'] == 'UNKNOWN'
+
+
+@pytest.mark.parametrize('stage', ['close', 'pack'])
+def test_lifecycle_failure_preserves_monitor_batches(tmp_path, monkeypatch, stage):
+    monitor_boundaries(tmp_path, monkeypatch)
+    retained = dict(pid=77, argv=['fixture'], starttime='12')
+    monkeypatch.setattr(execution.process_evidence, 'retain_batch',
+                        lambda processes, events, batch: processes.update({77: retained}))
+    def failed(*arguments):
+        raise ValueError('CONTROLLED_LIFECYCLE_FAILURE')
+    if stage == 'close':
+        monkeypatch.setattr(execution.lifecycle_source.Collector, 'close', failed)
+    else:
+        monkeypatch.setattr(execution.lifecycle_source, 'pack', failed)
+    def sampled():
+        ready = launch.issuance.read(tmp_path / 'issuance-monitor.ready.json')
+        launch.sandbox.save(tmp_path / 'issuance-monitor.stop.json', ready['identity'])
+        return dict(schema='process-batch-v2', observations=[], events=[])
+    monkeypatch.setattr(execution, 'process_sample', sampled)
+    execution.monitor('preview-sandbox-test')
+    result = launch.issuance.read(tmp_path / 'issuance-monitor.result.json')
+    assert result['status'] == 'UNKNOWN' and result['runtime_processes'] == [retained]
+    assert result['process_journal']['sample_count'] == 1 and result['process_journal']['complete'] is False
+    assert result['process_lifecycle']['schema'] == 'guest-lifecycle-error-v1'
+    if stage == 'pack':
+        assert launch.issuance.read(tmp_path / 'issuance-lifecycle.raw.json')['scope'] == 'TEST_DOUBLE_NOT_KERNEL_EVIDENCE'
 
 
 def completion_fixture(tmp_path, monkeypatch, failed=False):
