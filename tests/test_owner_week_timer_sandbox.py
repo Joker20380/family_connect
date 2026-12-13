@@ -259,7 +259,9 @@ def test_real_backend_queries_independent_units_with_repeated_properties(monkeyp
     def run(arguments):
         from types import SimpleNamespace
         calls.append(arguments)
-        return SimpleNamespace(stdout=b'Id=unit\n' if 'show' in arguments else b'[Unit]\n')
+        if arguments[0] == 'busctl':
+            return SimpleNamespace(stdout=b'{"data":["/unit"]}' if 'call' in arguments else b'{"data":[0]}')
+        return SimpleNamespace(stdout=b'Id=unit\nControlGroup=\n' if 'show' in arguments else b'[Unit]\n')
     monkeypatch.setattr(timers.sandbox, 'run', run)
     backend.observe('renewal')
     assert [call[2] for call in calls if 'show' in call] == [timers.TIMERS['renewal'], timers.SERVICES['renewal']]
@@ -319,3 +321,136 @@ def test_timer_failed_acceptance_preserves_images_and_reports_not_accepted():
                   timer_lifecycle=dict(status='PASS'))
     assert timers.sandbox.native_acceptance(result) == 'NOT_ACCEPTED'
     assert timers.sandbox.preserve_unknown_images(result)
+
+
+@pytest.fixture
+def physical_report(monkeypatch):
+    from scripts import owner_week_http_lifecycle_sandbox as lifecycle
+    monkeypatch.setattr(lifecycle, 'verify_dispatch', lambda *arguments: None)
+    backend = Backend()
+    operation = 'preview-sandbox-test'
+    report = dict(status='PASS', initial=dict(operation=operation, generation='new', boot='boot',
+        states=copy.deepcopy(backend.states)), final=dict(unknown=[], boot='boot', states=copy.deepcopy(backend.states),
+        owners={name: operation for name in timers.TIMERS}), generations={}, holds={}, drained={}, restore={},
+        held_active=dict(states={}, owners={name: operation for name in timers.TIMERS}),
+        held_quiet=True, recovery_no_effect=True, switch={node: {} for node in timers.core.NODES},
+        old_readbacks={node: dict(inspect={}, snapshot={}) for node in timers.core.NODES})
+    report['readbacks'] = copy.deepcopy(report['old_readbacks'])
+    report['switch'] = {node: {field: field for field in
+        ('port', 'listener_inode', 'session', 'owner', 'forward', 'gateway', 'owner_client')} for node in timers.core.NODES}
+    actions = ['timer-setup', 'timer-capture', 'timer-hold', 'timer-release', 'timer-switch', 'timer-restore', 'timer-cleanup']
+    report['rpc_attempts'] = {action+'---': dict(dispatched=True, acknowledged=True, outcome='ACKNOWLEDGED') for action in actions}
+    for generation, pid in [('old', 7), ('new', 8)]:
+        observed = report['generations'][generation] = dict(states=copy.deepcopy(backend.states), results={},
+            bindings={}, processes={}, records={node: [] for node in timers.core.NODES}, boot='boot',
+            parent_mount_namespace='controller', monotonic_usec=500)
+        for name in timers.TIMERS:
+            state = observed['states'][name]
+            state['service'].update(MainPID=str(pid), InvocationID=generation+'-'+name, ActiveState='activating',
+                                    SubState='start', ControlGroup='/unit/'+name, start_monotonic_usec=200 if generation=='old' else 400)
+            state['timer'].update(InvocationID=generation+'-timer-'+name, trigger_monotonic_usec=190 if generation=='old' else 390,
+                                  active_monotonic_usec=100 if generation=='old' else 300)
+            expected = observed['bindings'][name] = dict(wrapper_sha256='wrapper', sockets={}, operation=generation,
+                                                        chains=copy.deepcopy(report['switch']))
+            process = observed['processes'][name] = dict(pid=pid, starttime=str(pid), wrapper_sha256='wrapper',
+                sockets={}, mount_namespace='consumer', uid=0, gid=0, groups=[0], cgroup='/unit/'+name,
+                invocation=state['service']['InvocationID'])
+            result = dict(invocation=state['service']['InvocationID'], pid=pid, operation=generation,
+                wrapper_sha256='wrapper', sockets={}, mount_namespace='consumer', results={node: {} for node in timers.core.NODES},
+                dispatches={node: dict(status='PASS', scope=dict(operation=operation, generation=generation, consumer=name,
+                    node=node, invocation=state['service']['InvocationID'])) for node in timers.core.NODES},
+                starttime=process['starttime'], uid=0, gid=0, groups=[0])
+            observed['results']['timer-'+generation+'-'+name+'-result.json'] = result
+            for node in timers.core.NODES:
+                action = 'CREDENTIAL_RENEWAL_RPC' if name=='renewal' else 'READ_ONLY_SECURITY_SNAPSHOT'
+                observed['records'][node].append(dict(request=dict(operation=action), returncode=0,
+                    receiver_sha256=timers.native.RECEIVER_SHA, response=dict(schema=1, role='NL', operation_id=generation,
+                    action='inspect', source_sha256=timers.native.SOURCE_SHA, result='PASS', payload={})))
+                report['rpc_attempts']['timer-dispatch-'+generation+'-'+name+'-'+node] = dict(dispatched=True, acknowledged=True, outcome='ACKNOWLEDGED')
+    for name in timers.TIMERS:
+        old = copy.deepcopy(report['generations']['old']['states'][name])
+        report['initial']['states'][name] = copy.deepcopy(old)
+        old['timer']['ActiveState'] = 'inactive'
+        report['holds'][name] = dict(held=True, observed=copy.deepcopy(old))
+        report['held_active']['states'][name] = copy.deepcopy(old)
+        old['service'].update(MainPID='0', ActiveState='inactive', SubState='dead')
+        report['drained'][name] = copy.deepcopy(old)
+        report['restore'][name] = dict(restored=True, observed=copy.deepcopy(report['generations']['new']['states'][name]))
+        report['final']['states'][name]['timer']['ActiveState'] = 'inactive'
+    report['restored_again'] = copy.deepcopy(report['restore'])
+    report['cleanup'] = dict(before=copy.deepcopy(report['generations']['new']['states']))
+    report['records'] = {node: report['generations']['old']['records'][node]+report['generations']['new']['records'][node] for node in timers.core.NODES}
+    report['records_after_drain'] = copy.deepcopy(report['records'])
+    report['records_after_hold'] = copy.deepcopy(report['generations']['old']['records'])
+    report['dispatch_readbacks'] = {}
+    for generation in ('old', 'new'):
+        for index, name in enumerate(timers.TIMERS):
+            for node in timers.core.NODES:
+                offset = index + (2 if generation == 'new' else 0)
+                report['dispatch_readbacks'][generation+'-'+name+'-'+node] = dict(
+                    before=copy.deepcopy(report['records'][node][:offset]), after=copy.deepcopy(report['records'][node][:offset+1]),
+                    before_material=report['readbacks'][node], after_material=report['readbacks'][node])
+    return report
+
+
+def test_complete_timer_report_fixture(physical_report):
+    assert timers.acceptance(physical_report) == 'PASS'
+
+
+@pytest.mark.parametrize('defect', ['receiver-record', 'missing-switch', 'restore-invocation', 'old-trigger',
+                                  'old-hold-pid', 'refused-ack', 'missing-rpc'])
+def test_independent_timer_validator_counterexamples(physical_report, defect):
+    report = physical_report
+    if defect == 'receiver-record':
+        report['records'] = copy.deepcopy(report['records'])
+        report['records']['nl1'][0]['returncode'] = 1
+    elif defect == 'missing-switch':
+        del report['switch']
+    elif defect == 'restore-invocation':
+        report['restore']['renewal']['observed']['timer']['InvocationID'] = 'foreign'
+    elif defect == 'old-trigger':
+        report['generations']['new']['states']['renewal']['timer']['LastTriggerUSecMonotonic'] = report['generations']['old']['states']['renewal']['timer']['LastTriggerUSecMonotonic']
+        report['generations']['new']['states']['renewal']['timer']['trigger_monotonic_usec'] = 190
+    elif defect == 'old-hold-pid':
+        report['held_active']['states']['renewal']['service']['MainPID'] = '999'
+    elif defect == 'refused-ack':
+        report['rpc_attempts']['timer-switch---']['outcome'] = 'REFUSED'
+    else:
+        del report['rpc_attempts']['timer-hold---']
+    assert timers.acceptance(report) == 'NOT_ACCEPTED'
+
+
+def test_restore_receipt_rejects_replaced_active_timer(context):
+    controller, backend = context
+    advance(controller)
+    controller.restore()
+    backend.states['renewal']['timer']['InvocationID'] = 'foreign'
+    with pytest.raises(ValueError, match='RESTORE_CHANGED'):
+        controller.restore()
+
+
+def test_cleanup_rejects_foreign_timer_without_effect(context, monkeypatch):
+    controller, backend = context
+    advance(controller)
+    controller.restore()
+    before = copy.deepcopy(backend.effects)
+    backend.states['directory']['timer']['InvocationID'] = 'foreign'
+    monkeypatch.setattr(timers, 'release_writers', lambda generation: pytest.fail('must not release'))
+    with pytest.raises(ValueError, match='RESTORE_CHANGED'):
+        controller.cleanup()
+    assert before == backend.effects
+
+
+@pytest.mark.parametrize('defect', ['late-record', 'boot', 'dispatch-scope', 'not-dispatched', 'receiver-delta'])
+def test_extended_timer_proof_refuses_incomplete_evidence(physical_report, defect):
+    if defect == 'late-record':
+        physical_report['records_after_drain']['nl1'].append({})
+    elif defect == 'boot':
+        physical_report['generations']['new']['boot'] = 'foreign'
+    elif defect == 'dispatch-scope':
+        physical_report['generations']['new']['results']['timer-new-renewal-result.json']['dispatches']['nl1']['scope']['consumer'] = 'directory'
+    elif defect == 'not-dispatched':
+        physical_report['rpc_attempts']['timer-hold---']['dispatched'] = False
+    else:
+        physical_report['dispatch_readbacks']['old-renewal-nl1']['after'] = []
+    assert timers.acceptance(physical_report) == 'NOT_ACCEPTED'

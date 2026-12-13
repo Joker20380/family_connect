@@ -21,6 +21,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+13December — **Selected TIMER-LIFECYCLE-R1: checkpoint, single physical qualification pending.**
+Dependencies remain accepted transport/SWITCH-CONSUMERS-R2/LOGIN-RECOVERY-R2, without separate reruns.
+Gate: scoped tests + networkless preboot, then exactly one fresh timer lifecycle operation, independent
+eight-dispatch validation and flush/cleanup. Production0/0; issuance and2B.2 explicitly excluded.
+Separate unresolved operational task: production directory-sync timeout / RU I/O pressure; not this run.
+
 13December — **OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE completed bounded attempt: physical FAIL; STOP.**
 Dependencies: accepted dual-generation transport, SWITCH-CONSUMERS-R2 and LOGIN-RECOVERY-R2;
 42 pinned inputs, exact native ROOT source/archives, networkless KVM and unchanged >12GiB gate.

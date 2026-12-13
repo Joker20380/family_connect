@@ -1,5 +1,22 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE-R1 — 13 December
+
+Source checkpoint from ffccf978; physical PENDING. All seven supplied acceptance counterexamples and
+foreign restored timer invocation reproduced on original implementation (8 failing regressions).
+Protected oneshots remain real timer consumers; route observation moves to RU controller, without
+audit/authority copies. Native diagnostic RPCs are serialized with operation/generation/consumer/node/
+service InvocationID permits; both writers remain concurrently alive. Controller durable intents,
+strict UNKNOWN/no-replay,120s inventory,604800 TTL and42pins remain unchanged. Validator requires
+every action ACK/dispatched/outcome, stable owned timer invocation, actual trigger/boot/service timing,
+causal receiver deltas and exact final records after NEW writer completion. Failures retain safe category
+and unit/intent state instead of hiding failed oneshots under an automatic-start timeout.
+Shared base images reused; no production connections/mutations.16 protected historical images untouched.
+Networkless preboot prepares both ROOT generations and verifies ProtectHome=yes units without VM boot.
+Private evidence: `/mnt/data/family-connect-work/week-successor-2b1-timer-lifecycle-r1-20261213/`.
+Separate unresolved production directory-sync timeout / RU I/O pressure is not repaired by this task.
+ACTUAL_SCHEDULED_ISSUANCE NOT_RUN; OVERALL_2B.1 NOT_ACCEPTED until its remaining gates close.
+
 ## OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE — 13 December
 
 **Final: TIMER_LIFECYCLE FAIL; NATIVE_TIMER_CONSUMER_BINDING NOT_ACCEPTED;

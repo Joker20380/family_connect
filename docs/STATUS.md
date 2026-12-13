@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+13December — **OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE-R1: source checkpoint; physical PENDING.**
+Base ffccf978 verified against remote; no competing TIMER-R1. Seven original validator counterexamples
+and foreign restore invocation reproduced before repair. Controller-namespace route observation now
+keeps ProtectHome=yes; scoped native permits serialize RPCs, not the concurrent oneshot lifetimes.
+Exact RPC/receiver/restore/boot/trigger proofs and first-failure evidence strengthened; UNKNOWN has no replay.
+Pinned offline tests and networkless preboot precede one fresh three-KVM run. No production contact.
+Separate unresolved production task: directory-sync timeout and RU I/O pressure; no remediation here.
+Actual issuance and overall2B.1 remain NOT_ACCEPTED; no automatic continuation to2B.2.
+
 13December — **OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE: physical FAIL; STOP.**
 Executed f5a1f1a3 once: preview-sandbox-7dc3a320128a46c8.77 scoped checks and pinned preboot PASS;
 real PID1 timers automatically start both oneshots, but callbacks fail SESSION_AMBIGUOUS before RPC.
