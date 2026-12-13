@@ -2,7 +2,12 @@
 
 ## Timer lifecycle sandbox (13 December)
 
-**R2 source checkpoint, physical PENDING.** `owner_week_timer_observer.py` runs only behind the KVM
+**R2 physical PASS; authorization consumed; STOP.** Source b24d4be3 ran once as
+preview-sandbox-7f11ef70210d41ad: native OLD/NEW8/8, owned holds/drain/quiet/switch/restore/automatic
+reactivation, no replay, final predecessor and independent validator PASS. All four refs survived
+disabled timer stop and daemon-reload; Unref4/4/observer exit, flush3/3 and authority cleanup PASS.
+78 offline tests/preboot and14 corruptions of actual evidence checked; no production contact.
+`owner_week_timer_observer.py` runs only behind the KVM
 boundary. Its single live sd-bus connection acquires all four RefUnit references after fixture setup,
 before HOLD, and remains until final post-drain receiver readback. Separate busctl processes do not
 own those references. PID/starttime/boot/operation/peer credentials/connection identity are checked
@@ -12,7 +17,8 @@ Explicit UnrefUnit receipts and pidfd-confirmed exit close successful observer l
 unref is never retried; disconnect releases that connection's references. Independent diagnostics read
 each unit/controller journal/client records without the primary observer. Positive typed timer times
 and terminal ExecMainPID/start/exit/status bind OLD/NEW even if systemd clears InvocationID; actual
-empty fields stay empty. Offline/preboot proof does not establish physical acceptance.
+empty fields stay empty. This operation retained InvocationIDs after drain; the cleared-ID fallback
+has offline evidence only. No additional operation is authorized; real scheduled issuance remains NOT_RUN.
 
 **Latest R1 authorization consumed; FAIL/STOP.** Source361eb115, operation
 preview-sandbox-039fae9822794d28: protected automatic OLD native4/4 PASS after moving route observation

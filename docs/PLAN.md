@@ -21,12 +21,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-13December — **Selected TIMER-LIFECYCLE-R2: source ready; single physical operation pending.**
+13December — **Selected TIMER-LIFECYCLE-R2 completed: physical PASS; STOP.**
 Dependencies: retained R1 OLD4/4/ProtectHome/controller-route proofs, accepted SWITCH16/16 and LOGIN-R2.
-Five new counterexamples reproduced;78 focused checks and networkless259.9/preboot PASS. Gate remains
-continuous four-unit references through HOLD/drain/reload/restore/final drain, all eight native dispatch,
-observer release, independent acceptance and flush/cleanup. No production contact or separate reruns.
-One fresh authority/operation only; stop at first physical refusal. Issuance/2B.2 remain excluded.
+Source b24d4be3 ran once as preview-sandbox-7f11ef70210d41ad: continuous four-unit references through
+HOLD/drain/reload/restore/final drain, native8/8, observer release, predecessor, independent acceptance
+and flush/cleanup PASS.78 focused checks/preboot PASS;14 real-report corruptions NOT_ACCEPTED.
+No production contact or separate historical reruns. This closes the isolated timer lifecycle gate,
+not scheduled issuance: pinned inspect/read_gateway is not an issuer. Overall2B.1 remains NOT_ACCEPTED;
+real scheduled issuance requires a separately authorized task/fresh authority. Do not start it or2B.2.
 
 13December — **Selected TIMER-LIFECYCLE-R1 completed bounded attempt: physical FAIL; STOP.**
 Dependencies remain accepted transport/SWITCH-CONSUMERS-R2/LOGIN-RECOVERY-R2, without separate reruns.

@@ -2,7 +2,8 @@
 
 ## OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE-R2 — 13 December
 
-Source checkpoint from91424a3f, physical PENDING. Five supplied validator counterexamples reproduced
+**Final: TIMER_LIFECYCLE PASS; one physical attempt consumed; STOP.** Source from91424a3f.
+Five supplied validator counterexamples reproduced
 on the original code (5FAIL), then repaired.78 scoped tests PASS/191 deselected/no skips. Additional
 coverage: persistent observer across requests, all four refs/unrefs, observer loss, failed unref ACK
 without retry, isolated per-unit failure diagnostics, pending jobs, timestamp/PID/boot/connection
@@ -14,11 +15,76 @@ durable intent/ACK per reference, socket peer/PID/starttime/boot/operation conti
 unref/exit are required. Separate controller instances do not create or replace references.
 Production0/0, existing deadlines/inventory120s/TTL604800 and disabled manual-active directory fixture
 unchanged. No global GC/dependency/enablement change; no LoadUnit substitution. All19 prior protected
-images and42pins preserved. Fresh three-KVM run only after this checkpoint; no actual issuance or2B.2.
+images and42pins preserved. Fresh three-KVM run executed after this checkpoint; no actual issuance or2B.2.
 Initial10:43:29UTC free: LinuxData37,744,775,168bytes/18,482,736inodes;
 root9,108,189,184bytes/8,549,070inodes. Existing >12GiB gate applies to LinuxData.
 Private evidence: `/mnt/data/family-connect-work/week-successor-2b1-timer-lifecycle-r2-20261213/`.
 Production directory-sync timeout/RU I/O pressure remain separate unresolved operational work.
+
+### R2 physical qualification
+
+Executed/pushed/remote-verified `b24d4be3e85288e2f452cbc17d08148e26297c92` once as
+**preview-sandbox-7f11ef70210d41ad**,10:53:17–10:55:28UTC; guest orchestration125.776s, launcher exit0.
+Real systemd PID1 on three KVM guests, networkless runner, existing base images and fresh authority.
+All16 controller RPCs dispatched/acknowledged with ACKNOWLEDGED outcome; no UNKNOWN or first failure.
+Independent post-run acceptance using the exact executed source returns PASS.14 corruptions of the
+actual report (including all five supplied R2 counterexamples) each return NOT_ACCEPTED.
+
+| Classification | Result |
+| --- | --- |
+| TIMER_LIFECYCLE | PASS |
+| DBUS_OBSERVATION | PASS: four references on one persistent connection through final drain |
+| NATIVE_TIMER_CONSUMER_BINDING | PASS: OLD4/4 + NEW4/4 |
+| HOLD_AND_DRAIN | PASS: own holds2/2, live writers, no dispatch while held, successful terminal proofs |
+| SWITCH | PASS: checked NEW effective bindings before restoration |
+| AUTOMATIC_REACTIVATION | PASS: fresh timer/service invocations and positive causal monotonic times |
+| RECOVERY_NO_REPLAY | PASS: repeated restore returns same ACK without effects; exact final records |
+| PREDECESSOR_PRESERVATION | PASS: final OLD NL1/NL2 routes and42pin hashes unchanged |
+| INDEPENDENT_VALIDATOR | PASS: real complete report plus14 negative mutations |
+| FLUSH_AND_CLEANUP | PASS: flush3/3, observer exit, runtime/disks/authority removed |
+| ACTUAL_SCHEDULED_ISSUANCE | NOT_RUN |
+| OVERALL_2B.1 | NOT_ACCEPTED: real scheduled issuance still excluded |
+
+| Generation | Consumer | NL1 | NL2 |
+| --- | --- | --- | --- |
+| OLD | renewal | PASS | PASS |
+| OLD | directory | PASS | PASS |
+| NEW | renewal | PASS | PASS |
+| NEW | directory | PASS | PASS |
+
+Observer PID650/starttime2873, bus unique name:1.2 and boot
+b22d5bb3-ff50-4f74-8ec7-09d2788d3dd5 remain identical across initial/live OLD/HOLD/drain/NEW/cleanup/final
+snapshots. RefUnit4/4 ACK precedes HOLD; separate new backend/controller instances use that observer.
+Both timer and service objects remain observable after stop and daemon-reload. Unref4/4, no remaining
+references, socket removal and pidfd-confirmed observer exit are acknowledged after post-drain records.
+Reference methods never start units or change enablement/dependencies; real triggers remain causal.
+
+Renewal remains enabled-runtime; directory remains disabled/manual-active after restore. Matching
+services are the actual `family-connect-credential-renewal.service` and
+`family-connect-restricted-directory-sync.service`. OLD PIDs747/751 are alive at HOLD and subsequently
+finish with ExecMainPID747/751, ExecMainCode1, status0, empty cgroups/jobs and matching invocations.
+NEW PIDs1964/2000 finish similarly after cleanup. InvocationIDs actually remain present in this run;
+the fallback for cleared IDs is tested offline, not claimed physically exercised. Both stages preserve
+ProtectHome=yes and independent wrapper/socket/namespace/UID/GID/process/OWNER route proofs.
+
+Monotonic microseconds (timer active → trigger → service start): OLD renewal28710441→29711346→29713047;
+OLD directory28719365→29722800→29726333; NEW renewal48628022→48629058→48631015;
+NEW directory49127912→49129009→49130677. NEW auto starts almost immediately after restore because
+the test OnUnitInactiveSec interval is already due; no manual service start. After both NEW writers
+finish, receiver records exactly equal OLD+NEW, four per NL, with no extra/late dispatch.
+This remains a TEST_ONLY1s/2s/Persistent=false schedule and pinned inspect/read_gateway ExecStart,
+not real issuance, production interval proof or Persistent catch-up qualification.
+
+Final predecessor on NL1/NL2, Ethernet/PCAP, flush ACK3/3 and runtime cleanup PASS. Existing bounded
+forced-stop fallback was used for all three VMs after flush; OLD/NEW writer completion was separately
+proven before it. Own temporary disks/rootfs/export/authority/containers/sockets and reproducible
+preboot files removed;19 historical protected images, previous UNKNOWN authorities and42pins retained.
+At10:55UTC evidence directory10,137,600 allocated bytes (~9.67MiB); no large retained new image.
+LinuxData free37,744,775,168→37,732,716,544bytes (delta−12,058,624), inodes18,482,736→18,482,430;
+root9,108,189,184→9,103,646,720bytes, inodes8,549,070→8,549,015. LinuxData remains strictly >12GiB.
+Private `independent-validation.json` records actual negative checks; no full archive/new SDK copy.
+No version/deployment/public artifact changes. Production0/0; remaining scheduled issuance and2B.2
+require a separate task, not automatic continuation.
 
 ## OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE-R1 — 13 December
 

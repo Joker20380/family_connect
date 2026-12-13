@@ -1,13 +1,16 @@
 # Текущее состояние / Current state
 
-13December — **OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE-R2: source checkpoint; physical PENDING.**
-Base91424a3f remote verified; no competing sandbox operation. Five new validator counterexamples
-reproduced before repair.78 scoped tests PASS; pinned259.9 introspection confirms RefUnit/UnrefUnit,
-private D-Bus ABI and networkless ROOT/unit preboot PASS. A finite sandbox observer retains all four
-units on one live connection, checked across controller instances; each ref/unref has durable receipts.
-Independent per-unit diagnostics survive observer failure. Terminal PID/start/exit evidence binds the
-same OLD/NEW invocation without inventing cleared properties; held timers/jobs/timestamps are checked.
-Exactly one fresh KVM qualification remains; production0/0, issuance NOT_RUN, overall2B.1 NOT_ACCEPTED.
+13December — **OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE-R2: physical PASS; STOP.**
+Executed b24d4be3 once: preview-sandbox-7f11ef70210d41ad.78 scoped tests/preboot PASS; five new
+counterexamples reproduced before repair,14 mutations of actual successful evidence independently rejected.
+Real PID1 OLD/NEW native8/8, owned HOLD2/2 with live writers, successful drain/quiet interval, checked
+switch, original enabled-runtime/disabled restore and automatic NEW starts PASS. Same observer PID650 /
+D-Bus connection:1.2 keeps four references across stop/daemon-reload through final drain; explicit
+Unref4/4 and observer exit PASS. No replay,16/16 RPC ACK, exact final native records4/NL, predecessor
+NL1/NL2 and strict independent validator PASS. Flush3/3, Ethernet/PCAP, runtime cleanup and fresh test
+authority removal PASS; exit0.19 prior images/42pins unchanged. Production connections/mutations0/0.
+ACTUAL_SCHEDULED_ISSUANCE NOT_RUN; overall2B.1 NOT_ACCEPTED; no automatic continuation to2B.2.
+Production directory-sync timeout/RU I/O pressure remain separate unresolved operational work.
 
 13December — **OWNER-WEEK-SUCCESSOR-2B.1-TIMER-LIFECYCLE-R1: physical FAIL; STOP.**
 Executed361eb115 once: preview-sandbox-039fae9822794d28;59 scoped tests and networkless preboot PASS.
