@@ -1,5 +1,23 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## OPERATOR-RENEWAL-CONTINUITY-PACKAGE — NO_GO decision, 14 December
+
+Base6c79b7da; same dad9, no delegation/worktree/VM. Independent direct admin reads at10:41:39–41UTC
+confirm root access and the exact installed runtime14 aggregatee9fd3175 / serializer9a0df90f on the
+applicable nodes. RU transaction remains scheduled1797242576 COMMITTED; owners absent3/3.
+Separate prior10:22:07 material checkpoint: CLEANED3/3, CRL/floors27581, expiry14:03:26/due12:33:26UTC.
+No full strict rerun and no new issuance claim; OWNER deadlines and historical failures are unchanged.
+
+Existing RU operator launch still uses OWNER transport; direct-host CLI loses the RU agent environment
+and would use a separate coordinator ledger. Renewal RPC and directory snapshot require distinct
+admin-transport integration. Accepted operator start has a2400s route-headroom guard; neither changing
+the SSH username nor maintenance approval makes the old route usable for the post-expiry due operation.
+32 scoped retained-runtime contract checks PASS, with synthetic transport boundaries explicitly marked;
+no new executor or complete SOURCE PASS. Physical qualification NOT_RUN; production mutations0.
+Application is NO_GO pending a narrow bridge/admission/directory implementation and native qualification,
+not an authorization to extend the weekly backend. Exact limits, proposed scope and private evidence:
+[operator continuity decision](../operators/operator-renewal-continuity.md).
+
 ## OWNER-CONTINUITY-PRODUCTION-BACKEND-R1 — partial source checkpoint, 14 December
 
 **NOT_READY. No overall SOURCE PASS, service-effect acceptance or production plan is claimed.**

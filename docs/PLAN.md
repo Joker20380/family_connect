@@ -21,6 +21,18 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+14December — **OPERATOR-RENEWAL-CONTINUITY-PACKAGE completed as NO_GO applicability decision; STOP.**
+Current independent admin access and exact runtime14/serializer verified;32 private contract checks PASS.
+No ready post-OWNER operator path, physical qualification NOT_RUN, production mutations0.
+Remaining narrow scope, only if separately selected: operation-bound admin RPC/snapshot bridge retaining
+RU coordinator/authority; serialized one-shot admission with own holds and UNKNOWN/no-replay inhibition;
+standalone directory publication, independent acceptance and one separately reviewed native qualification.
+No replacement of runtime14 by maintenance24, old OWNER admission extension, generic backend work or automatic apply.
+See [operator decision](operators/operator-renewal-continuity.md). Feasibility before due12:33:26UTC is unconfirmed;
+material expiry14:03:26UTC is not a preparation deadline. Historical NOT_ACCEPTED/UNKNOWN remains unchanged.
+
+### Prior backend selection — not an automatic next task
+
 14December — **OWNER-CONTINUITY-PRODUCTION-BACKEND-R1 saved as partial SOURCE/OFFLINE checkpoint; NOT_READY.**
 Dependencies integrated: dad9/0a89bcd6 + R1.1/c18bf7c9, mergeb43824eb; contract/ledger197 PASS.
 Backend/recovery116 targeted checks PASS, no skipped retained-input checks; no overall SOURCE PASS.

@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+14December — **OPERATOR-RENEWAL-CONTINUITY-PACKAGE: applicability NO_GO; STOP.**
+Direct admin readbacks10:41:39–41UTC PASS on RU/NL1/NL2; installed runtime14 and serializer unchanged.
+RU current transaction remains scheduled1797242576 COMMITTED, owners absent3/3; no new issuance claimed.
+Earlier10:22 material acceptance: CLEANED3/3, CRL27581, expiry14:03:26/due12:33:26UTC.
+No ready OWNER-independent renewal/directory composition: missing operation-bound admin transport for
+both RPC/snapshot contracts, RU-resident admission/UNKNOWN latch and own-hold/independent-readback integration.
+32 private retained-runtime contract checks PASS, not service-effect acceptance; physical NOT_RUN.
+Production mutations0; no new VM/renewal, key/agent/grant/expiry/consumer or authority changes.
+Safe execution before due remains unconfirmed. See [decision and exact missing scope](operators/operator-renewal-continuity.md).
+
+### Prior backend checkpoint — partial source, unchanged
+
 14December — **OWNER-CONTINUITY-PRODUCTION-BACKEND-R1: partial SOURCE/OFFLINE checkpoint; NOT_READY.**
 Accepted R1.1/c18bf7c9 integrated by ordinary mergeb43824eb; its separate worktree remains unchanged.
 Implemented private component packaging, concrete pinned-helper dispatch/readbacks, R1.1 ledger adapter,

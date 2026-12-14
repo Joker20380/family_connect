@@ -11,6 +11,8 @@ preflight and isolated integration adapter; no production apply](releases/2026-1
 [Operator trust contract and reproducible commands](operators/owner-week-successor.md).
 [14 December: integrated R1.1 and partial production-backend source checkpoint; NOT_READY,
 no production authorization or apply](operators/owner-week-production-contract.md#backend-checkpoint--14-december-2026).
+[14 December: independent admin readbacks and retained-runtime operator applicability; NO_GO,
+no executable production procedure or physical qualification](operators/operator-renewal-continuity.md).
 
 [5 December: single-operation MESH composition, permanent admissions, separate successor receivers and mapped runtime integration; full native rehearsal still in progress](releases/2026-12-05-mesh-full-composition.md).
 
