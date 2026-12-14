@@ -26,9 +26,14 @@ guard are still mandatory; an earlier inventory must not be relabelled fresh.
 
 ## Evidence and current gates
 
-R2 continuation14December supersedes the R1 implementation-gap descriptions below for the grant stage.
+R2 continuation14December supersedes the R1 implementation-gap descriptions below for grants and route staging.
 `DurableDispatch` has immutable semantic resolutions and no-replay continuation; exact NL1/NL2 grants
 can close a stage only after fresh independent checks and exact command/resource/ledger linkage.
+RU preparation checks files/units/sockets/timer independently of the final receipt. Forward acceptance
+binds the exact OWNER process/SSH child token to the live RU guard, session ancestry, actual dynamic
+scope and listener descriptors. New route intents identify the OWNER controller, not a guessed future
+session unit; old immutable intents retain their original semantics. The two-command route bridge
+is covered by offline schemas/recovery tests, not full physical qualification.
 Lost stage terminals can be reconstructed, primary UNKNOWN/PARTIAL retained with a linked resolution,
 and accepted stages read without reauthorization or replay. New effects still require fresh authorization
 and the original boundary; this is not permission to extend120seconds. Other native semantic stages,

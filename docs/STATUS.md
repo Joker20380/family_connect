@@ -14,8 +14,10 @@ all-command acceptance alone is not a stage terminal. The login command now inde
 its catalog/prestate, actual files/enablement, exact rendered unit, live launcher and OWNER process.
 RU route preparation now has an independent ten-resource readback: exact files and durable intents,
 socket ownership/listeners, loaded unit definitions and cleanup timer/program. A transport ACK or
-route-prepared.json is not required for this command's acceptance. Forward/session, consumers,
-switch/bindings and timer command acceptance still fail closed; this is not complete route acceptance.
+route-prepared.json is not required for this command's acceptance. Forward readback now links the
+exact OWNER/SSH child to the same guard token, actual dynamic RU session scope, live guard ancestry
+and loopback-listener descriptors. Both subcommands can close a route stage only through the ledger.
+Consumers, switch/bindings, timer and read-only route-verification stage acceptance still fail closed.
 Legacy immutable dispatch records can be resolved without rewriting their original context.
 Compound boundaries compare verified first-subcommand resources instead of requiring them absent.
 Missing legacy grant receipts are exposed only through a fully verified command/stage chain;
@@ -33,18 +35,21 @@ effect authorization. Every modifying entry point retains its production guards.
 Login rendering adds immutable original-state/file/unit/enablement ownership records and rejects
 foreign/unknown runtime entries. Cleanup/restore remain unauthorized, not inferred from that catalog.
 Checkpoints624b227c and16c1b859 were pushed and remote-verified; both are source-only checkpoints.
-Prior source:511 locked tests PASS/0skips (132.03s). Route-preparation extension:134 focused locked
-checks PASS/0skips (17.80s); final whole selection and new sealed capsule still required.
+Prior source:511 locked tests PASS/0skips (132.03s). Route preparation:134 focused locked checks PASS;
+forward/controller-chain and complete route-stage schemas:172PASS/0skips (30.21s), all offline.
+Updated source selection:582PASS/0skips in164.84s; a new sealed diagnostic capsule is still required.
 Stage-ledger alias/renamed reservation/intent/terminal files now stay UNKNOWN;96 focused checks PASS.
 Prior diagnostic capsule23d5497a/13 sources passes sealed-runner import/API/SSH signature checks;
 disposable key rejected by production key pin. This is PREBOOT only, not strict isolated admission.
 Physical complete executor, native accepted-generation and collect→switch remain NOT_RUN/NOT_MEASURED.
 This is an intermediate source checkpoint, **PARTIAL / NO_GO**, not completion of the selected block.
-Emergency OWNER and42pins retained. Latest production observation remains16:31:05UTC/CRL27583;
-natural post18:18:42UTC due observation pending. No new signature/admission or public release.
+Emergency OWNER and42pins retained. Natural post-due issuance18:33:17UTC observed strictly18:38:15UTC:
+scheduled1797273197, COMMITTED/CLEANED3/3/no owners, CRL27584, expiry22:33:47UTC/due21:03:47UTC.
+OWNER remained active with unchanged PID/invocation and NRestarts0 across18:23→18:38 observations.
+No manual renewal, new signature/admission or public release.
 Read-only18:15:58UTC shows both production timers active/waiting; no renewal was triggered manually.
 The18:22 read-only attempt hit a journal timeout, not a renewal failure. Separate18:23:37 transaction
-readback still showed scheduled1797263292/COMMITTED; the next bounded observation is18:38UTC.
+readback still showed scheduled1797263292/COMMITTED. The separate18:38 observation succeeded.
 Own pytest scratch cleanup removed100640115logical bytes/21trees, preserved offline UNKNOWN evidence,
 all42pins and historical authority/images. LinuxData had21130227712free bytes at18:20UTC.
 [R2 evidence and remaining gates](releases/2026-12-14-owner-native-terminal-r2.md).

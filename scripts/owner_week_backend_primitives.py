@@ -92,42 +92,79 @@ class PinnedPrimitives:
         def receipt(plan, phase):
             path = self.successor_root / 'receipts' / (phase + '.json')
             if os.path.lexists(path):
-                return original(plan, phase)
+                original_result = original(plan, phase)
+                if self.execution_context is None:
+                    return original_result
+                resolved = self.resolved_native_receipt(plan, phase)
+                stable = lambda value: {key: item for key, item in value.items() if key not in ('expiry_timer', 'plan_sha256')}
+                core.require(stable(original_result) == stable(resolved), 'NATIVE_RECEIPT_CONTRADICTS_READBACK')
+                if phase == 'prepare':
+                    core.require(all(original_result['expiry_timer'][key] == resolved['expiry_timer'][key]
+                        for key in ('Id', 'LoadState', 'ActiveState', 'SubState')), 'NATIVE_RECEIPT_TIMER_CONTRADICTION')
+                return resolved
             return self.resolved_native_receipt(plan, phase)
         composition['route']._receipt = receipt
+        original_grants = composition['route']._verify_grants
+        def verify_grants(plan):
+            if self.execution_context is None:
+                return original_grants(plan)
+            result = {}
+            for node in ('NL1', 'NL2'):
+                receipt(plan, 'grants-' + node)
+                result[node] = self.resolved_native_receipt(plan, 'grants-' + node, fresh=True)
+            return result
+        composition['route']._verify_grants = verify_grants
+        original_remote = composition['route'].remote_json
+        def remote_json(plan, node, source, parameters, **kwargs):
+            if source == composition['route'].VERIFY_RU:
+                parameters = dict(parameters, verified_stage=self.resolved_native_receipt(plan, 'prepare', fresh=True))
+            return original_remote(plan, node, source, parameters, **kwargs)
+        composition['route'].remote_json = remote_json
         return composition
 
-    def resolved_native_receipt(self, plan, phase):
+    def resolved_native_receipt(self, plan, phase, *, fresh=False):
         from scripts import owner_week_production_backend as backend
         from scripts import owner_week_durable_ledger as ledger
-        core.require(self.execution_context is not None and phase in ('grants-NL1', 'grants-NL2'),
+        core.require(self.execution_context is not None and phase in ('grants-NL1', 'grants-NL2', 'prepare', 'forward'),
                      'NATIVE_RECEIPT_UNRESOLVED')
         root, candidate, admission = self.execution_context
         core.require(candidate.raw == self.scoped['candidate'].raw and
                      plan['r1']['candidate_sha256'] == candidate.sha256, 'NATIVE_RECEIPT_EXECUTION_SCOPE')
-        stage = 'PREPARE_NEW_GENERATION'
+        stage = 'PREPARE_NEW_GENERATION' if phase.startswith('grants-') else 'STAGE_NEW_ROUTE'
         index = adapter.STAGES.index(stage)
         state = ledger.DurableLedger(root).inspect_operation(candidate.value['operation'])
-        core.require(not state['unknown'] and len(state['intents']) > index and
-                     len(state['effective_terminals']) > index and
-                     state['effective_terminals'][index]['outcome'] == 'APPLIED', 'NATIVE_RECEIPT_STAGE_UNRESOLVED')
-        transition.verify_journal(state['effective_terminals'][:index + 1], candidate, admission, int(time.time()))
+        core.require(not state['unknown'] and len(state['intents']) > index, 'NATIVE_RECEIPT_STAGE_UNRESOLVED')
+        completed = len(state['effective_terminals']) > index and state['effective_terminals'][index]['outcome'] == 'APPLIED'
+        core.require(completed or (phase == 'prepare' and len(state['intents']) == index + 1),
+                     'NATIVE_RECEIPT_STAGE_UNRESOLVED')
+        transition.verify_journal(state['effective_terminals'][:index + int(completed)], candidate, admission, int(time.time()))
         stage_intent = state['intents'][index]
         dispatch = backend.DurableDispatch(root / (str(index).zfill(2) + '-dispatch'), candidate, admission,
             self.commands(candidate)[stage], acceptance=self.command_acceptance(stage_intent), stage_intent=stage_intent)
-        with dispatch.executing():
-            proof = dispatch.recovery()
+        proof = dispatch.recovery()
+        selected = next(index for index, command in enumerate(dispatch.commands) if command.name == phase)
+        core.require(not proof['dispatch']['unknown'] and len(proof['dispatch']['effective']) > selected and
+            all(value == 'APPLIED' for value in proof['dispatch']['effective'][:selected + 1]),
+            'NATIVE_RECEIPT_COMMAND_UNRESOLVED')
+        if completed:
             core.require(proof['substantive_acceptance'] is True, 'NATIVE_RECEIPT_COMMAND_UNRESOLVED')
             terminal = state['effective_terminals'][index]
             core.require(terminal.get('command_context') == dispatch.context() and
                          terminal.get('command_chain_sha256') == contract.sha(proof['dispatch']) and
                          terminal['resources'] == dispatch.accepted_resources(), 'NATIVE_RECEIPT_STAGE_PROOF_CHANGED')
-            selected = next(index for index, command in enumerate(dispatch.commands) if command.name == phase)
-            records = [record for record in proof['dispatch']['resolutions'] if record['index'] == selected]
-            result = records[-1]['evaluation']['facts']['native_receipt']
-            core.require(result['operation'] == plan['operation'] and result['plan_sha256'] == plan['_sha256'],
-                         'NATIVE_RECEIPT_PLAN_CHANGED')
-            return result
+        records = [record for record in proof['dispatch']['resolutions'] if record['index'] == selected]
+        result = records[-1]['evaluation']['facts']['native_receipt']
+        core.require(result['operation'] == plan['operation'] and result['plan_sha256'] == plan['_sha256'],
+                     'NATIVE_RECEIPT_PLAN_CHANGED')
+        core.require(state == ledger.DurableLedger(root).inspect_operation(candidate.value['operation']) and
+                     proof == dispatch.recovery(), 'NATIVE_RECEIPT_CHANGED_DURING_READBACK')
+        if fresh:
+            command = dispatch.commands[selected]
+            command_intent = proof['dispatch']['intents'][selected]
+            evidence = self.read_command(command, command_intent, stage_intent=stage_intent)
+            result = self.command_acceptance(stage_intent).verify(command, command_intent, evidence,
+                int(time.time()))['native_receipt']
+        return result
 
     def verify_sources(self):
         contract.verify_sources()
@@ -307,6 +344,25 @@ class PinnedPrimitives:
             observed = composition['route'].remote_json(plan, 'RU', command_acceptance.ROUTE_PREPARE_READBACK,
                 dict(plan=plan, files=command_acceptance.route_prepare_files(self.scoped['candidate'], plan)),
                 timeout=30, evidence_dir=self.successor_root / 'evidence')
+            return self.command_acceptance(stage_intent).envelope(command, intent, observed)
+        if command.stage == 'STAGE_NEW_ROUTE' and command.name == 'forward':
+            request = dict(plan=plan, config_sha256=contract.sha(self.scoped['candidate'].value['generation']['owner']))
+            def owner_readback():
+                result = subprocess.run(['/usr/bin/python3', '-I', '-c', command_acceptance.OWNER_FORWARD_READBACK],
+                    input=core.canonical(request), capture_output=True, timeout=30)
+                core.require(result.returncode == 0, 'OWNER_FORWARD_READBACK_UNKNOWN')
+                return json.loads(result.stdout)
+            first = owner_readback()
+            remote = composition['route'].remote_json(plan, 'RU', command_acceptance.ROUTE_FORWARD_READBACK,
+                dict(plan=plan, session_token=first['session_token'], ports=list(plan['r1']['ports'].values()),
+                    guard_sha256=self.scoped['candidate'].value['generation']['owner']['guard_sha256']),
+                timeout=30, evidence_dir=self.successor_root / 'evidence')
+            second = owner_readback()
+            stable = lambda value: {key: item for key, item in value.items() if key not in ('observed_at', 'monotonic_ns')}
+            core.require(stable(first) == stable(second), 'OWNER_FORWARD_CHANGED_DURING_RU_READBACK')
+            observed = dict(operation=plan['operation'], plan_sha256=plan['_sha256'], read_only=True,
+                observed_at=second['observed_at'], monotonic_ns=second['monotonic_ns'], boot_id=second['boot_id'],
+                OWNER=second, RU=remote)
             return self.command_acceptance(stage_intent).envelope(command, intent, observed)
         raise core.Rejected('NATIVE_SEMANTIC_STAGE_NOT_IMPLEMENTED')
 

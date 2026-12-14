@@ -6,6 +6,18 @@ No product/client version, installed service, public artifact, catalog or policy
 
 ## Intermediate source checkpoint
 
+Latest source extension adds native route prepare/forward command semantics and the compound-stage
+bridge.172 focused locked checks PASS/0skips in30.21s; positive route observations and prior-stage
+terminals are explicitly offline fixtures, not a physical service run. The complete updated selected
+suite is582PASS/0skips in164.84s (`targeted-08.log`), with unchanged source throughout that run.
+The new diagnostic capsule remains pending. No completed physical report or native generation exists.
+
+Production observation is now fresh: natural scheduled1797273197-e3f4211289e05f07 began18:33:17UTC,
+strict observation18:38:15UTC is COMMITTED/CLEANED3/3, owners absent, CRL27584, leaf/CRL expiry
+22:33:47UTC, next due21:03:47UTC. Trust anchors verified on RU/NL1/NL2. OWNER PID/invocation unchanged
+between18:23 and18:38, active/running, NRestarts0. No manual renewal or production mutation.
+This verifies the existing emergency, not issuance through the uninstalled new successor.
+
 - `DurableDispatch` keeps the initial result immutable. Independent resolution records bind
   candidate, command/native-plan/source, admission, stage intent, command intent and original result;
   subsequent resolutions chain to their predecessor. The reader reevaluates semantic evidence.
@@ -18,11 +30,12 @@ No product/client version, installed service, public artifact, catalog or policy
 - Stage ledger resolutions retain primary UNKNOWN/PARTIAL terminals and link original/evidence hashes.
   The native grant-stage bridge now refreshes both independent command proofs, validates exact resources
   and the causal journal, then persists a terminal. Effect time is explicitly an observation upper bound,
-  not an invented actual switch timestamp. The other native semantic adapters remain missing.
+  not an invented actual switch timestamp. Route staging now has a matching bridge; other native
+  semantic adapters remain missing.
 - The NL-grant collector checks actual authorized-key content against exact scoped additions and
   preserved preimage, duplicate lines, file ownership, durable intent/backups, cleanup source,
   systemd unit ownership, executable and timer calendar. ACK/exit0/JSON verdicts are insufficient.
-  Login also has a native command adapter; remaining native command stages explicitly reject
+  Login and route staging also have native command adapters; remaining native command stages reject
   `NATIVE_SEMANTIC_STAGE_NOT_IMPLEMENTED`.
 - The grant-stage continuation also handles a lost terminal and a primary UNKNOWN/PARTIAL terminal.
   An already accepted stage returns its verified original terminal without dispatch or requiring a new
@@ -90,7 +103,8 @@ it is not the missing strict isolated effect admission, full physical run or acc
 Earlier diagnostic capsules4215c123, c4a84ad4 and e1f54e84 predate the final changes and remain historical.
 Read-only18:15:58UTC RU inspection shows renewal and directory timers active/waiting; the renewal
 timer's last trigger was18:03:17UTC. This is not a post-due issuance receipt. The bounded18:22:02UTC
-observation remains pending; no timer was started or renewal requested manually.
+observation later timed out reading the journal. Separate18:23 and18:38 transaction/strict checks
+are recorded below; no timer was started or renewal requested manually.
 
 436 targeted tests PASS,0 skips, with existing control+identity lockfile environment
 `mesh-migration-20261210/test-venv`; both lockfiles independently match installed versions.
@@ -118,7 +132,8 @@ Source now implements the first STAGE_NEW_ROUTE subcommand's semantic readback. 
 ten resources from exact approved files, operation/install intents, directories, socket inodes/modes,
 loaded unit definitions, proxy destinations and cleanup timer/source. Neither the local command ACK
 nor the final route-prepared.json is needed by this independent reader. Missing/conflicting evidence
-still yields UNKNOWN. The forward subcommand is explicitly unsupported; this cannot close the stage.
+still yields UNKNOWN. At that checkpoint the forward subcommand was unsupported; see its subsequent
+extension below. RU preparation alone cannot close the stage.
 Scoped readback does not request effect authorization; mutating entry points retain their guards.
 
 Locked tests: initial30 route checks PASS; expanded route/native-plan/command/continuation selection
@@ -132,15 +147,42 @@ Capsule23d5497a predates this extension and is not final-source physical evidenc
 The18:22:02UTC natural-observation attempt failed while reading journalctl after10s; no effect was
 requested. Its UNKNOWN record is retained. A separate bounded transaction-only read at18:23:37UTC
 observed the previous scheduled1797263292 transaction still COMMITTED. No post-due issuance claimed.
-The next separately recorded read-only observation is scheduled for18:38UTC; no renewal is triggered.
+The separately recorded18:38UTC read-only observation succeeded as described above; no renewal was triggered.
 At18:20UTC own pytest scratch cleanup deleted21trees/100640115logical bytes while retaining selected
 real-process offline UNKNOWN fixtures and their explicit nonphysical scope.42pins and historical
 authority/images remain unchanged. After cleanup: LinuxData21130227712free bytes/18481168inodes,
 root8844931072free bytes/8541039inodes; mount/dev/nvme0n1p7 ext4. No VM was launched.
 
+### Native forward/controller-chain extension
+
+The source-bound OWNER reader validates actual package files, exact unit/argv and live pidfd-bound
+OWNER and SSH child. The child's exact restricted SSH command supplies the session token. RU readback
+checks that token's attached record against the actual SSH lifetime, cgroup/unit invocation, unique
+loopback descriptors, live watchdog argv, source/config and complete process ancestry. OWNER is read
+again after RU; a changed process/token cannot combine two unrelated observations into acceptance.
+No static ssh.service is substituted for the actual dynamic session scope.
+
+New scoped route intents use OWNER_SESSION_CHAIN_V1 and bind the known OWNER controller before
+effects; terminal facts retain the actual RU unit/PID/starttime/boot/fd ownership. Historical intents
+without that marker keep their original direct-unit semantics. Unknown markers are rejected.
+The command→stage bridge requires all13 resources from both subcommands, refreshes both readbacks,
+retains primary UNKNOWN/PARTIAL and never replays their effects. Missing prepare ACK has a read-only
+view from the verified first-command chain even before the whole compound stage closes. This reader
+does not reacquire its own execution lock; it detects changing ledger snapshots instead. Forward and
+grant receipt views still require a completed stage. Existing contradictory/malformed receipts fail.
+Bound route verification and grant checks use fresh semantic readbacks instead of requiring a missing
+producer final JSON. No fabricated receipt is written to disk.
+
+The172-test focused run covers both-command completion, primary UNKNOWN/PARTIAL, missing terminal,
+no duplicate effects and negative session/controller/descriptor/ancestry schemas. These route-stage
+positive fixtures include synthetic earlier-stage terminals and must not be treated as native physical
+recovery. An earlier broad exploratory run had373PASS/77setup errors after a source changed during
+execution; all77 were SOURCE_CHANGED. It is not a gate result; its log is retained. The stable full
+selection subsequently passed582/582 in164.84s against unchanged pinned source.
+
 ### Open completion gates
 
-1. Per-command native semantic adapters for route, consumers, switch/bindings and timers;
+1. Per-command native semantic adapters for VERIFY_NEW_ROUTE, consumers, switch/bindings and timers;
    stage-terminal creation must consume their verified chain, never just command transport results.
 2. Extend the implemented compound-stage checks/grant receipt view to remaining native stages;
    qualify stage-terminal recovery and all requested crash windows on actual native resources.
@@ -159,3 +201,5 @@ forward expiry15December12:29:59UTC. Its last strict observation is16:31:05UTC, 
 expiry19:48:42UTC, due18:18:42UTC; the first subsequent natural issuance is not yet observed here.
 Rollback is source-only to the recorded parent if separately selected; no production rollback is needed
 or authorized. UNKNOWN/disposable failures must retain their exact state, not be retried under the same ID.
+The older16:31 production baseline above is superseded by18:38:15UTC/CRL27584; it is retained only as
+the input baseline for this read-only natural-renewal observation.

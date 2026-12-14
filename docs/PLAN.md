@@ -36,15 +36,20 @@ Exact ledger filenames/stage indices are checked; foreign aliases cannot substit
 Late readback cannot erase UNKNOWN or renew a deadline. Sealed13-source preboot passes, while
 strict isolated StageExecutor admission and the full physical/native-generation gates remain open.
 Scoped reconciliation no longer requires effect authorization; mutating entry points still do.
-Prior511 locked checks PASS. RU prepare readback now verifies ten actual-resource schemas independently
-of its ACK/final JSON;134 focused locked checks PASS on the extension. The first unsupported command
-is STAGE_NEW_ROUTE/forward, not prepare. Actual RU SSH lifetime uses a dynamic session scope;
-its controller-to-session ownership must be proved, not replaced with a guessed static ssh.service.
+Prior511 locked checks PASS. RU prepare readback verifies ten actual-resource schemas independently
+of its ACK/final JSON. Forward readback binds actual OWNER/SSH/guard/session/listener ownership;
+172 focused locked checks PASS/0skips, including offline compound-route lost-terminal recovery;
+updated complete selected suite582PASS/0skips in164.84s.
+Its new intent binds the OWNER controller, not an unknowable future RU session scope; native facts
+retain the actual dynamic scope and process lifetime. Legacy intents are not rewritten.
+The first unsupported stage terminal is VERIFY_NEW_ROUTE; consumers/switch/timers, native generation,
+strict isolated admission and full physical qualification remain open.
 One NEXT: finish native continuation across every stage, then qualify the complete exact capsule,
 including actual scheduled issuance through NEW and worker TTL/collect→switch measurement.
 Do not promote offline/process-death file fixtures, the earlier16/16 matrix or source push to PASS.
-Preserve emergency OWNER, old authority/images/UNKNOWN and42pins. Observe the first natural
-post18:18:42UTC production issuance read-only; no manual renewal. Current applicability NO_GO.
+Preserve emergency OWNER, old authority/images/UNKNOWN and42pins. Natural18:33:17UTC post-due
+production issuance was observed read-only at18:38:15UTC: COMMITTED/CLEANED3/3/no owners, CRL27584,
+expiry22:33:47UTC/due21:03:47UTC. No manual renewal. Current successor applicability NO_GO.
 [Exact intermediate results and gates](releases/2026-12-14-owner-native-terminal-r2.md).
 
 ### Earlier R1 checkpoint for the same selected work

@@ -90,6 +90,8 @@ def programs(previous, candidate, tools, frozen):
         for node, before in (('nl1', '48212'), ('nl2', '48196')):
             core.require(before in constants[name], 'NATIVE_PORT_PREIMAGE')
             constants[name] = re.sub(r'\b' + before + r'\b', str(ports[node]), constants[name])
+    constants['VERIFY_RU'] = replace_once(constants['VERIFY_RU'],
+        "stage=json.loads(secure_read(audit/'route-prepared.json'))", "stage=P['verified_stage']")
     constants['REMOTE_COMMON'] = native.REMOTE_COMMON[:native.REMOTE_COMMON.index('def week_transport_guard')]
     quiet = route.WEEK_GUARDS[route.WEEK_GUARDS.index('def quiet_guard'):]
     guard = "\ndef week_transport_guard(plan,node):\n require(os.geteuid()==0,'ROOT_REQUIRED')\n"
@@ -162,6 +164,9 @@ def composition(directory, previous, candidate, tools, sources):
     route_source = replace_once(route_raw.decode(),
         "config=dict(old,issued_at=stage['config']['issued_at'],expires_at=stage['config']['expires_at'],",
         "config=dict(old,ports=stage['config']['ports'],issued_at=stage['config']['issued_at'],expires_at=stage['config']['expires_at'],")
+    route_source = replace_once(route_source,
+        "stage=json.loads(secure_read(Path(plan['paths']['audit'])/'route-prepared.json'))\nrequire(stage==P['stage'],'PREPARED_RECEIPT_CHANGED')",
+        "stage=P['stage']\nrequire(stage['operation']==plan['operation'] and stage['plan_sha256']==plan['_sha256'],'PREPARED_READBACK_SCOPE')")
     imports = {}
     route = accepted_route._isolated_module('_r1_scoped_native_route', frozen / 'fc_route_recovery.py',
                                             route_source.encode(), imports)

@@ -4,6 +4,7 @@ import ast
 import base64
 import datetime
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -96,6 +97,122 @@ print(json.dumps(dict(operation=plan['operation'],plan_sha256=plan['_sha256'],re
 '''
 
 
+OWNER_FORWARD_READBACK = r'''
+import hashlib,json,os,re,select,shlex,stat,subprocess,sys,time
+from pathlib import Path
+request=json.load(sys.stdin);plan=request['plan'];package=Path(plan['local']['root'])/'owner-package'
+def require(value,reason):
+ if not value:raise RuntimeError(reason)
+def owner_file(path):
+ descriptor=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+ try:
+  metadata=os.fstat(descriptor)
+  require(stat.S_ISREG(metadata.st_mode) and metadata.st_nlink==1 and metadata.st_uid==os.geteuid(),'OWNER_FILE_METADATA')
+  with os.fdopen(os.dup(descriptor),'rb') as stream:raw=stream.read(1<<20)
+  require(metadata.st_size==len(raw),'OWNER_FILE_SIZE')
+  return raw,dict(path=str(path),uid=metadata.st_uid,gid=metadata.st_gid,mode=stat.S_IMODE(metadata.st_mode),sha256=hashlib.sha256(raw).hexdigest(),inode=metadata.st_ino)
+ finally:os.close(descriptor)
+def owner_state():
+ result=subprocess.run(['/usr/bin/systemctl','--user','show',plan['paths']['owner_unit'],'--no-pager','-p',
+  'Id,LoadState,ActiveState,SubState,MainPID,InvocationID,FragmentPath,ExecStart,ControlGroup,NeedDaemonReload'],capture_output=True,timeout=10,check=True)
+ return dict(line.split('=',1) for line in result.stdout.decode().splitlines() if '=' in line)
+def owner_process(pid):
+ process=Path('/proc')/str(pid)
+ require(process.stat().st_uid==os.geteuid(),'OWNER_PROCESS_UID')
+ fields=(process/'stat').read_text().rsplit(')',1)[1].split()
+ return dict(pid=pid,start_ticks=int(fields[19]),parent_pid=int(fields[1]),
+  argv=[value.decode() for value in (process/'cmdline').read_bytes().split(b'\0') if value],
+  cgroup=(process/'cgroup').read_text().strip())
+runtime,runtime_binding=owner_file(package/'continuity_transport.py')
+config_raw,config_binding=owner_file(package/'owner.json')
+package_meta=package.lstat()
+require(stat.S_ISDIR(package_meta.st_mode) and package_meta.st_uid==os.geteuid() and
+ package_meta.st_gid==os.getegid() and stat.S_IMODE(package_meta.st_mode)==0o700,'OWNER_PACKAGE_METADATA')
+require(runtime_binding['sha256']==plan['runtime']['sha256'] and config_binding['sha256']==request['config_sha256'],'OWNER_SOURCE_CHANGED')
+namespace=dict(__name__='_independent_owner_runtime',__file__=str(package/'continuity_transport.py'))
+exec(compile(runtime,str(package/'continuity_transport.py'),'exec'),namespace)
+config=json.loads(config_raw);state=owner_state();pid=int(state['MainPID']);handle=os.pidfd_open(pid)
+try:
+ process=owner_process(pid)
+ children=(Path('/proc')/str(pid)/'task'/str(pid)/'children').read_text().split()
+ require(len(children)==1,'OWNER_SSH_CHILD_NOT_UNIQUE')
+ child_pid=int(children[0]);child_handle=os.pidfd_open(child_pid)
+ try:
+  child=owner_process(child_pid);remote=shlex.split(child['argv'][-1])
+  require(remote[-2]=='--token' and re.fullmatch(r'[a-f0-9]{32}',remote[-1]),'OWNER_TOKEN_SCOPE')
+  token=remote[-1]
+  require(child['argv']==namespace['owner_command'](config,token),'OWNER_SSH_ARGUMENTS_CHANGED')
+  fragment_raw,fragment=owner_file(Path(state['FragmentPath']))
+  require(owner_state()==state and owner_process(pid)==process and owner_process(child_pid)==child,'OWNER_PROCESS_CHANGED')
+  poller=select.poll();poller.register(handle,select.POLLIN);poller.register(child_handle,select.POLLIN)
+  require(not poller.poll(0),'OWNER_PROCESS_EXITED')
+  print(json.dumps(dict(observed_at=int(time.time()),monotonic_ns=time.monotonic_ns(),
+   boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),state=state,process=process,
+   child=child,session_token=token,runtime=runtime_binding,config=config_binding,unit_file=fragment,read_only=True)))
+ finally:os.close(child_handle)
+finally:os.close(handle)
+'''
+
+
+ROUTE_FORWARD_READBACK = r'''
+import select
+plan=P['plan'];token=P['session_token'];audit=Path(plan['paths']['audit'])/'sessions'
+require(re.fullmatch(r'[a-f0-9]{32}',token),'FORWARD_TOKEN_SCOPE')
+record=json.loads(secure_read(audit/(token+'-attached.json')))
+pid=record['pid'];require(type(pid) is int and pid>0,'FORWARD_SESSION_PID')
+process=Path('/proc')/str(pid);handle=os.pidfd_open(pid)
+def forward_process(number):
+ path=Path('/proc')/str(number);fields=(path/'stat').read_text().rsplit(')',1)[1].split()
+ return dict(pid=number,start_ticks=int(fields[19]),parent_pid=int(fields[1]),uid=path.stat().st_uid,
+  argv=[value.decode() for value in (path/'cmdline').read_bytes().split(b'\0') if value],cgroup=(path/'cgroup').read_text().strip())
+try:
+ session=forward_process(pid)
+ require(session['start_ticks']==int(record['start']) and session['uid']==0 and
+  session['argv'][0].startswith(('sshd: ','sshd-session: ')),'FORWARD_SESSION_CHANGED')
+ require(session['cgroup'].startswith('0::/'),'FORWARD_CGROUP_FORMAT')
+ unit=session['cgroup'].rsplit('/',1)[1]
+ require(re.fullmatch(r'session-[0-9]+\.scope',unit),'FORWARD_SESSION_UNIT')
+ state=unit_state(unit,['Id','LoadState','ActiveState','SubState','ControlGroup','InvocationID'])
+ listeners=[]
+ for table in ('tcp','tcp6'):
+  for line in Path('/proc/net/'+table).read_text().splitlines()[1:]:
+   fields=line.split();address,port=fields[1].split(':');port=int(port,16)
+   if fields[3]=='0A' and port in P['ports']:
+    descriptors=[]
+    for descriptor in (process/'fd').iterdir():
+     try:
+      if os.readlink(descriptor)=='socket:['+fields[9]+']':descriptors.append(str(descriptor))
+     except FileNotFoundError:pass
+    listeners.append(dict(port=port,address=address,table=table,inode=int(fields[9]),descriptors=descriptors))
+ expected=[plan['runtime']['interpreter'],'-I','-S',plan['paths']['guard_package']+'/continuity_transport.py',
+  '--config',plan['paths']['guard_package']+'/watchdog.json','--sha256',P['guard_sha256'],'--token',token]
+ frontier=[(pid,[session])];guards=[]
+ for depth in range(3):
+  children=[]
+  for parent,ancestors in frontier:
+   for child in (Path('/proc')/str(parent)/'task'/str(parent)/'children').read_text().split():
+    number=int(child);value=forward_process(number)
+    lineage=ancestors+[value]
+    if value['argv']==expected:guards.append((value,lineage))
+    children.append((number,lineage))
+  frontier=children
+ require(len(guards)==1,'FORWARD_GUARD_NOT_UNIQUE')
+ guard,lineage=guards[0];guard_handle=os.pidfd_open(guard['pid'])
+ try:
+  require(all(forward_process(value['pid'])==value for value in lineage),'FORWARD_PROCESS_CHANGED')
+  require(unit_state(unit,list(state))==state,'FORWARD_UNIT_CHANGED')
+  poller=select.poll();poller.register(handle,select.POLLIN);poller.register(guard_handle,select.POLLIN)
+  require(not poller.poll(0),'FORWARD_PROCESS_EXITED')
+  print(json.dumps(dict(observed_at=int(time.time()),monotonic_ns=time.monotonic_ns(),read_only=True,
+   boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),session_token=token,record=record,
+   record_binding=binding(audit/(token+'-attached.json')),session=session,unit=state,listeners=listeners,guard=guard,lineage=lineage,
+   runtime=binding(plan['paths']['guard_package']+'/continuity_transport.py'),
+   config=binding(plan['paths']['guard_package']+'/watchdog.json'))))
+ finally:os.close(guard_handle)
+finally:os.close(handle)
+'''
+
+
 def route_prepare_files(candidate, plan):
     catalog = transition.resource_catalog(candidate.value['generation'])
     files = {path for spec in catalog.values() if spec['stage'] == 'STAGE_NEW_ROUTE' and spec['host'] == 'RU'
@@ -142,6 +259,7 @@ class NativeCommandAcceptance:
         self.cleanup_sha256 = core.digest(cleanup_source.encode())
         self.source_sha256 = core.digest(Path(__file__).read_bytes())
         self.stage_intent_sha256 = contract.sha(stage_intent) if stage_intent is not None else None
+        self.stage_intent = stage_intent
         self.login_source = login_source
         self.route_cleanup_sha256 = core.digest(route_cleanup_source.encode()) if route_cleanup_source is not None else None
         core.require(plan['operation'] == candidate.value['operation'] and
@@ -176,7 +294,125 @@ class NativeCommandAcceptance:
             return self.login(command, observed)
         if command.stage == 'STAGE_NEW_ROUTE' and command.name == 'prepare':
             return self.route_prepare(command, observed)
+        if command.stage == 'STAGE_NEW_ROUTE' and command.name == 'forward':
+            return self.forward(command, observed, now, intent['recorded_at'])
         raise core.Rejected('NATIVE_SEMANTIC_STAGE_NOT_IMPLEMENTED')
+
+    def forward(self, command, observed, now, intent_at):
+        core.require(command.target == 'OWNER+RU' and self.stage_intent is not None and
+            self.stage_intent.get('runtime_unit_binding') == 'OWNER_SESSION_CHAIN_V1', 'FORWARD_CONTROLLER_INTENT_REQUIRED')
+        generation = self.candidate.value['generation']
+        transition.verify_runtime_intent(self.stage_intent, generation)
+        core.require(observed['observed_at'] < self.plan['forward_expires_at'], 'FORWARD_READBACK_EXPIRED')
+        local, remote = observed['OWNER'], observed['RU']
+        for value in (local, remote):
+            core.require(value['read_only'] is True and type(value['observed_at']) is int and
+                intent_at <= value['observed_at'] <= now and now - value['observed_at'] < 120 and
+                re.fullmatch(r'[a-f0-9-]{36}', value['boot_id']) and type(value['monotonic_ns']) is int and
+                value['monotonic_ns'] > 0, 'FORWARD_HOST_TIME_OR_SCOPE')
+        token = local['session_token']
+        core.require(re.fullmatch(r'[a-f0-9]{32}', token) and remote['session_token'] == token, 'FORWARD_TOKEN_CHANGED')
+        paths = self.plan['paths']
+        package = self.plan['local']['root'] + '/owner-package'
+        config_sha256 = contract.sha(generation['owner'])
+        for name, path, digest in (('runtime', package + '/continuity_transport.py', self.plan['runtime']['sha256']),
+                                   ('config', package + '/owner.json', config_sha256)):
+            value = local[name]
+            core.require({key: value[key] for key in ('path', 'sha256', 'uid', 'gid', 'mode')} ==
+                dict(path=path, sha256=digest, uid=os.geteuid(), gid=os.getegid(), mode=0o400) and
+                type(value['inode']) is int and value['inode'] > 0, 'FORWARD_OWNER_FILE_CHANGED')
+        state, owner, child = local['state'], local['process'], local['child']
+        owner_argv = ['/usr/bin/python3', '-I', package + '/continuity_transport.py', '--config',
+                      package + '/owner.json', '--sha256', config_sha256]
+        core.require(state['Id'] == paths['owner_unit'] and state['LoadState'] == 'loaded' and
+            state['ActiveState'] == 'active' and state['SubState'] == 'running' and state['NeedDaemonReload'] == 'no' and
+            state['InvocationID'] and state['ControlGroup'] and type(owner['pid']) is int and owner['pid'] > 0 and
+            state['MainPID'] == str(owner['pid']) and owner['argv'] == owner_argv and
+            owner['cgroup'] == '0::' + state['ControlGroup'] and child['cgroup'] == owner['cgroup'] and
+            type(child['parent_pid']) is int and child['parent_pid'] == owner['pid'] and
+            type(child['pid']) is int and child['pid'] > 0 and
+            all(type(value['start_ticks']) is int and value['start_ticks'] > 0 for value in (owner, child)),
+            'FORWARD_OWNER_PROCESS_BINDING')
+        core.require(preflight.executable_binding(state['ExecStart']) ==
+            'path=/usr/bin/python3 ; argv[]=' + ' '.join(owner_argv) + ' ; ignore_errors=no', 'FORWARD_OWNER_UNIT_EXECUTABLE')
+        source = base64.b64decode(generation['runtime']['source_b64'], validate=True)
+        core.require(core.digest(source) == self.plan['runtime']['sha256'], 'FORWARD_RUNTIME_SOURCE_CHANGED')
+        functions = [node for node in ast.parse(source).body if isinstance(node, ast.FunctionDef) and node.name == 'owner_command']
+        core.require(len(functions) == 1, 'FORWARD_OWNER_COMMAND_RENDERER')
+        import shlex
+        scope = dict(re=re, shlex=shlex, require=core.require, checked=lambda binding: binding['path'])
+        exec(compile(ast.Module(body=functions, type_ignores=[]), '<bound-owner-command-renderer>', 'exec'), scope)
+        core.require(child['argv'] == scope['owner_command'](generation['owner'], token), 'FORWARD_SSH_CHILD_ARGUMENTS')
+        record, session, unit, guard = remote['record'], remote['session'], remote['unit'], remote['guard']
+        core.require(type(session['pid']) is int and session['pid'] > 0 and type(record['pid']) is int and
+            record['pid'] == session['pid'] and type(record['at']) in (int, float) and
+            self.plan['created_at'] <= record['at'] <= now and
+            type(session['start_ticks']) is int and session['start_ticks'] > 0 and record['start'] == str(session['start_ticks']) and
+            record['expires_at'] == self.plan['forward_expires_at'] and type(session['uid']) is int and session['uid'] == 0 and
+            session['argv'][0].startswith(('sshd: ', 'sshd-session: ')), 'FORWARD_RU_SESSION_IDENTITY')
+        core.require(remote['record_binding'] == dict(path=paths['audit'] + '/sessions/' + token + '-attached.json',
+            sha256=core.digest(json.dumps(record, sort_keys=True).encode()), uid=0, gid=0, mode=0o600),
+            'FORWARD_SESSION_RECORD_CHANGED')
+        core.require(re.fullmatch(r'session-[0-9]+\.scope', unit['Id']) and
+            session['cgroup'] == '0::' + unit['ControlGroup'] and unit['ControlGroup'].endswith('/' + unit['Id']) and
+            unit['LoadState'] == 'loaded' and unit['ActiveState'] == 'active' and unit['InvocationID'] and
+            guard['cgroup'] == session['cgroup'] and type(guard['uid']) is int and guard['uid'] == 0 and
+            type(guard['pid']) is int and guard['pid'] > 0 and type(guard['start_ticks']) is int and guard['start_ticks'] > 0,
+            'FORWARD_RU_UNIT_BINDING')
+        lineage = remote['lineage']
+        core.require(2 <= len(lineage) <= 4 and lineage[0] == session and lineage[-1] == guard and
+            len({value['pid'] for value in lineage}) == len(lineage) and
+            all(type(value['pid']) is int and value['pid'] > 0 and type(value['start_ticks']) is int and
+                value['start_ticks'] > 0 and type(value['uid']) is int and value['uid'] == 0 and
+                value['cgroup'] == session['cgroup'] for value in lineage) and
+            all(type(child_process['parent_pid']) is int and child_process['parent_pid'] == parent['pid']
+                for parent, child_process in zip(lineage, lineage[1:])), 'FORWARD_GUARD_ANCESTRY')
+        expected_guard = [self.plan['runtime']['interpreter'], '-I', '-S', paths['guard_package'] + '/continuity_transport.py',
+            '--config', paths['guard_package'] + '/watchdog.json', '--sha256', contract.sha(generation['watchdog']), '--token', token]
+        core.require(guard['argv'] == expected_guard, 'FORWARD_RU_GUARD_ARGUMENTS')
+        for name, path, digest, mode in (('runtime', expected_guard[3], self.plan['runtime']['sha256'], 0o644),
+                                       ('config', expected_guard[5], expected_guard[7], 0o600)):
+            core.require(remote[name] == dict(path=path, sha256=digest, uid=0, gid=0, mode=mode), 'FORWARD_RU_FILES_CHANGED')
+        listeners = remote['listeners']
+        core.require(len(listeners) == 2 and {value['port'] for value in listeners} == set(generation['ports'].values()) and
+            all(type(value['port']) is int and type(value['inode']) is int and value['inode'] > 0 and
+                value['address'] == '0100007F' and value['table'] == 'tcp' and len(value['descriptors']) == 1 and
+                re.fullmatch('/proc/' + str(session['pid']) + r'/fd/[0-9]+', value['descriptors'][0]) for value in listeners) and
+            len({value['inode'] for value in listeners}) == 2 and
+            record['descriptors'] == sorted('socket:[' + str(value['inode']) + ']' for value in listeners),
+            'FORWARD_LISTENER_OWNERSHIP')
+        catalog = transition.resource_catalog(generation)
+        resources = {}
+        controller = dict(host='OWNER', unit=state['Id'], operation=self.plan['operation'], pid=owner['pid'],
+            start_ticks=owner['start_ticks'], boot_id=local['boot_id'], invocation_id=state['InvocationID'],
+            config_sha256=config_sha256, ssh_pid=child['pid'], ssh_start_ticks=child['start_ticks'], session_token=token)
+        for identity, spec in catalog.items():
+            if spec['stage'] != command.stage or (spec['host'] != 'OWNER' and spec['category'] != 'ports'):
+                continue
+            facts = {key: spec[key] for key in ('host', 'category', 'name', 'component_manifest_sha256')}
+            if spec['category'] == 'ports':
+                listener = next(value for value in listeners if value['port'] == spec['name'])
+                facts.update(address='127.0.0.1', bound_unit=unit['Id'], controller=controller,
+                    runtime=dict(pid=session['pid'], start_ticks=session['start_ticks'], boot_id=remote['boot_id'],
+                        invocation_id=unit['InvocationID'], operation=self.plan['operation'], unit=unit['Id'],
+                        socket_inode=listener['inode'], fd_inode=listener['inode'], fd_path=listener['descriptors'][0],
+                        session_token=token, guard_pid=guard['pid'], guard_start_ticks=guard['start_ticks']))
+            else:
+                binding = local['unit_file']
+                core.require(binding['path'] == state['FragmentPath'] == spec['path'], 'FORWARD_OWNER_FRAGMENT')
+                facts.update({key: binding[key] for key in ('path', 'uid', 'gid', 'mode', 'inode')})
+                facts.update(content_sha256=contract.checksum(binding['sha256']), approved_files=spec['approved_files'],
+                    unit_readback=dict(id=state['Id'], operation=self.plan['operation'], fragment_path=state['FragmentPath'],
+                        boot_id=local['boot_id'], invocation_id=state['InvocationID'], main_pid=owner['pid'],
+                        load_state=state['LoadState'], active_state=state['ActiveState']))
+            transition.validate_resource_facts(spec, facts, self.plan['operation'])
+            resources[identity] = facts
+        core.require(len(resources) == 3, 'FORWARD_RESOURCE_SET')
+        transition.verify_runtime_intent(self.stage_intent, generation, resources)
+        return dict(target=command.target, observed_at=observed['observed_at'], resources=resources,
+            native_receipt=dict(operation=self.plan['operation'], plan_sha256=self.plan['_sha256'],
+                owner_unit=state['Id'], config_sha256=config_sha256,
+                source_sha256=self.plan['runtime']['sha256'], expires_at=self.plan['forward_expires_at']))
 
     def route_prepare(self, command, observed):
         core.require(command.target == 'RU' and self.route_cleanup_sha256 is not None and

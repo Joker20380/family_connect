@@ -102,6 +102,32 @@ def stable_predecessor(inventory):
                 for name, unit in inventory['RU']['units'].items() if name.endswith('.service')})
 
 
+def verify_runtime_intent(intent, generation, resources=None):
+    ports = {identity for identity, spec in intent['resource_expectations'].items() if spec['category'] == 'ports'}
+    units = intent['runtime_units']
+    core.require(set(units) == ports and all(type(unit) is str and unit for unit in units.values()),
+                 'RUNTIME_UNIT_INTENT')
+    kind = intent.get('runtime_unit_binding')
+    core.require(kind in (None, 'OWNER_SESSION_CHAIN_V1'), 'RUNTIME_UNIT_BINDING_UNKNOWN')
+    if kind == 'OWNER_SESSION_CHAIN_V1':
+        core.require(bool(ports) and units == {identity: generation['paths']['owner_unit'] for identity in ports},
+                     'RUNTIME_CONTROLLER_INTENT')
+    if resources is not None:
+        for identity in ports & resources.keys():
+            facts = resources[identity]
+            if kind == 'OWNER_SESSION_CHAIN_V1':
+                controller = facts['controller']
+                core.require(controller['host'] == 'OWNER' and controller['unit'] == units[identity] and
+                    controller['config_sha256'] == sha(generation['owner']) and
+                    controller['operation'] == generation['operation'] and controller['invocation_id'] and
+                    controller['boot_id'] and integer(controller['pid']) > 0 and
+                    integer(controller['start_ticks']) > 0 and integer(controller['ssh_pid']) > 0 and
+                    integer(controller['ssh_start_ticks']) > 0 and controller['session_token'] ==
+                    facts['runtime']['session_token'], 'PORT_CONTROLLER_CHAIN_CHANGED')
+            else:
+                core.require(facts['runtime']['unit'] == units[identity], 'PORT_UNIT_CHANGED')
+
+
 def verify_journal(journal, plan, admission, now, complete=False):
     value = plan.value
     catalog = resource_catalog(value['generation'])
@@ -128,9 +154,7 @@ def verify_journal(journal, plan, admission, now, complete=False):
                     if spec['stage'] == entry['stage']}
         core.require(intent['resource_expectations'] == expected and set(entry['resources']) == set(expected) and
                      intent['preserve_sha256'] == preserve_sha256, 'EXACT_STAGE_SCOPE')
-        runtime_ports = {identity for identity, spec in expected.items() if spec['category'] == 'ports'}
-        core.require(set(intent['runtime_units']) == runtime_ports and
-                     all(type(unit) is str and unit for unit in intent['runtime_units'].values()), 'RUNTIME_UNIT_INTENT')
+        verify_runtime_intent(intent, value['generation'], entry['resources'])
         core.require(entry['terminal_at'] <= integer(entry['observed_at']) <= entry['read_at'], 'OBSERVATION_TIME_CONFLICT')
         core.require(entry['terminal_sha256'] == sha({key: value for key, value in entry.items()
                      if key not in ('terminal_sha256', 'read_at')}), 'DURABLE_TERMINAL_HASH')

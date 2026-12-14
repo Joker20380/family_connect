@@ -451,10 +451,7 @@ class DurableDispatch:
             core.require(type(facts.get('resources')) is dict and
                          not resources.keys() & facts['resources'].keys(), 'STAGE_RESOURCE_PROOF_INCOMPLETE')
             resources.update(facts['resources'])
-        for identity, spec in self.stage_intent['resource_expectations'].items():
-            if identity in resources and spec['category'] == 'ports':
-                core.require(resources[identity]['runtime']['unit'] == self.stage_intent['runtime_units'][identity],
-                             'PORT_UNIT_CHANGED')
+        transition.verify_runtime_intent(self.stage_intent, self.candidate.value['generation'], resources)
         return resources
 
     def effect_upper_bounds(self):
@@ -528,6 +525,9 @@ class StageExecutor:
         selected = {name: spec for name, spec in catalog.items() if spec['stage'] == stage}
         ports = {name for name, spec in selected.items() if spec['category'] == 'ports'}
         runtime_units = current.get('runtime_units', {}) if ports else {}
+        controller_chain = bool(ports) and type(self.native) is primitives.PinnedPrimitives and self.native.scoped is not None
+        if controller_chain:
+            runtime_units = {identity: self.candidate.value['generation']['paths']['owner_unit'] for identity in ports}
         core.require(type(runtime_units) is dict and set(runtime_units) == ports and
                      all(type(unit) is str and unit for unit in runtime_units.values()), 'RUNTIME_UNITS_READBACK_REQUIRED')
         intent = dict(operation=self.candidate.value['operation'], plan_sha256=self.candidate.sha256,
@@ -535,6 +535,8 @@ class StageExecutor:
             sequence=adapter.STAGES.index(stage) * 10 + 1, recorded_at=now,
             preserve_sha256=contract.sha(self.candidate.value['cleanup']['preserve']),
             resource_expectations=selected, runtime_units=runtime_units)
+        if controller_chain:
+            intent['runtime_unit_binding'] = 'OWNER_SESSION_CHAIN_V1'
         self.store.persist_intent(intent)
         return intent
 
