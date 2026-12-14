@@ -29,6 +29,29 @@ def test_offline_native_acceptance_cannot_be_a_json_producer_verdict(initial):
         reader.verify(command, intent, reader.envelope(command, intent, observed), observed['observed_at'])
 
 
+def test_offline_standalone_reader_reconstructs_context_but_not_effect_permission(live, native_package, emergency, tmp_path):
+    reader, _, intent, _ = live
+    previous = reader.initial_context['previous']
+    native = primitives.PinnedPrimitives(emergency['tools'], emergency['root'], native_package['directory'],
+        emergency['manifest']['login_source']['path'],
+        scoped=dict(candidate=reader.candidate, previous=previous, sources=native_package['sources']),
+        live_inventory=reader.initial_context['live_inventory'])
+    request = backend.operator_approval.ProductionApprovalRequest(tmp_path / 'not-signed', tmp_path / 'no-signature',
+        reader.candidate, previous, {stage: [asdict(command) for command in commands]
+            for stage, commands in native.commands(reader.candidate).items()}, tmp_path)
+    native.authorization = request
+    root = tmp_path / 'standalone-reader-ledger'
+    root.mkdir(mode=0o700)
+    executor = backend.StageExecutor(native, reader.candidate, previous, reader.inventory,
+        reader.initial_context['admission'], root, authorization=request)
+    executor.reserve(intent['recorded_at'])
+    restarted = backend.StageExecutor.from_native_context(root, reader.candidate.value['operation'])
+    assert restarted.native_context() == executor.native_context()
+    assert restarted.native.live_inventory._started_monotonic_ns == native.live_inventory._started_monotonic_ns
+    with pytest.raises((core.Rejected, FileNotFoundError)):
+        restarted.authorize()
+
+
 @pytest.fixture
 def initial(native_package, emergency):
     composition = native.composition(**native_package)

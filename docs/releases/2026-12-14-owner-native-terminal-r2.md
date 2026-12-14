@@ -6,6 +6,23 @@ No product/client version, installed service, public artifact, catalog or policy
 
 ## Continuing execution: independent route observation
 
+23:02UTC continuation (15December local, still14DecemberUTC): separate disposable admission is
+wired to the existing StageExecutor/PinnedPrimitives, not a second dispatcher. Exact typed test
+authorization requires complete commands, source capsule, signature/window, actual network and
+key readbacks, plus the bound runner file and entrypoint. Capability, physical qualification and
+production permission remain distinct; production remains NOT_READY/NOT_APPLIED. A source-bound
+standalone reader reconstructs the existing private context and original inventory clock; reading
+it cannot authorize an effect. Native accepted generations now have a predecessor route through
+the same historical chain and fresh login/grant/current-material collectors. This does not yet
+prove a physical week→week transition. Continuation begins at the ledger frontier and stops on
+unresolved effects instead of replaying command0. Context-admission-01:395PASS/2failures from a
+wrong argument count in the new offline traversal test; context-admission-02:181PASS/52.01s after
+that test-only fix. Both gates had unchanged executable source. Actual disposable image custody,
+genuine OLD baseline, complete runner/observer integration, positive generation-chain coverage,
+login/logout and final VM qualification are still required. No VM was launched, no native physical
+receipt was produced, and no production services/timers/keys changed. Source rollback, if requested,
+is to5108631e; no production rollback applies. Continue rather than treating this checkpoint as done.
+
 22:48UTC native process/generation source checkpoint (not physical acceptance): all14command
 catalog entries now exist. ACCEPT_NEW_GENERATION writes an immutable receipt only after complete
 prior native command/stage chains and independently proven scheduled issuance. Its reader checks

@@ -56,6 +56,29 @@ def test_native_generation_writer_never_bypasses_effect_authorization(controller
     assert not (controller.native.successor_root / 'accepted-native.json').exists()
 
 
+@pytest.mark.parametrize('pending', [False, True])
+def test_offline_native_traversal_starts_at_ledger_frontier_not_command_zero(controller, scenario, monkeypatch, pending):
+    journal = journal_for(scenario, scenario['now'] + 10)
+    controller.store.reserve_operation_id(controller.candidate.value['operation'], controller.candidate.sha256,
+                                         controller.admission.sha256)
+    for terminal in journal[:2]:
+        controller.store.persist_intent(terminal['intent'])
+        controller.store.persist_terminal(terminal)
+    if pending:
+        controller.store.persist_intent(journal[2]['intent'])
+    controller.native.scoped = dict(scope='OFFLINE_TRAVERSAL_TEST')
+    calls = []
+    def observe_only(stage, now):
+        calls.append(stage)
+        return dict(outcome='UNKNOWN', replay='FORBIDDEN')
+    monkeypatch.setattr(controller, 'execute_native_stage', observe_only)
+    result = controller.continue_native_execution()
+    assert calls == ['PREPARE_NEW_GENERATION']
+    assert result['continuation'] == 'INDEPENDENT_RESOLUTION_REQUIRED'
+    assert result['replay'] == 'FORBIDDEN'
+    assert result['state']['effective_terminals'] == journal[:2]
+
+
 def test_native_generation_production_reader_cannot_accept_disposable_scope(controller, monkeypatch):
     controller.authorization = object.__new__(backend.operator_approval.DisposableApprovalRequest)
     def forbidden():

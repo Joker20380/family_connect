@@ -1,5 +1,20 @@
 # Текущее состояние / Current state
 
+R2 continuation23:02UTC: StageExecutor now has a separate typed disposable authorization path.
+It requires the signed complete commands/capsule/configuration, actual isolated guest/network/key
+readbacks and exact runner file/entrypoint. ISOLATED_EXECUTION_CAPABLE is not qualification or
+production permission; production authorization/readiness remain unchanged and closed. The native
+reader can reconstruct its existing ledger context and authorization bindings without replay or a
+new deadline. Accepted native predecessor routing and its own login/grant readers are connected;
+the next transition collects current health instead of using the creation CRL. Whole-path physical
+verification of this connection remains open. Native traversal starts at the ledger frontier and
+returns unresolved state without replay. Context-admission-01:395PASS/2test-call-signature failures;
+context-admission-02:181PASS after the test-only correction, frozen executable source in both gates.
+No VM or native accepted-generation physical receipt exists yet. Continue preboot/full-run assembly;
+the disposable baseline must be genuinely installed with its own authority, not copied production
+credentials or synthetic accepted predecessor terminals. This is unfinished integration, not an
+external access blocker and not task completion.
+
 R2 continuation22:48UTC: the existing process collector can capture actual consumer mount
 namespace, wrapper inode/hash and both NEW socket inodes during scheduled execution. Native
 acceptance correlates the raw kernel/process chain, timer restoration/trigger, completed invocation,

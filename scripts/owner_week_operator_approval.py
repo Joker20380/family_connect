@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 import time
 
@@ -227,6 +228,11 @@ def verify_disposable_environment(request, native, now):
     core.require(result.returncode == 0 and len(result.stdout) < 131072, 'DISPOSABLE_LOCAL_VM_BOUNDARY')
     local = json.loads(result.stdout)
     local_proof = verify_disposable_network(local, config['targets']['RU'], config['authority_sha256'], int(time.time()))
+    runner = config['runner']
+    core.require(runner['sha256'] == request.runner_sha256 and Path(runner['path']).is_relative_to('/opt/fc-source') and
+                 core.digest(core.read_bound(runner['path'], runner)) == request.runner_sha256,
+                 'DISPOSABLE_RUNNER_FILE_CHANGED')
+    core.require(Path(sys.argv[0]).resolve() == Path(runner['path']).resolve(), 'DISPOSABLE_RUNNER_ENTRYPOINT')
     composition = native.scoped_composition()
     plan = composition['plan']
     allowed = set()

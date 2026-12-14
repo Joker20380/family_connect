@@ -90,7 +90,7 @@ def observe_boundary(previous, generation, tools, root, login_source, evidence, 
     if verify_parent:
         result.update(owner=owner,
             route=readonly.remote_json(plan, 'RU', actual_route.VERIFY_RU, dict(plan=plan), timeout=30),
-            grants={node: readonly.remote_json(plan, node, actual_route.VERIFY_GRANTS, dict(plan=plan), timeout=30)
+            grants={node: observe_parent_grant(previous, route, readonly, plan, node)
                     for node in ('NL1', 'NL2')})
     result['RU'] = readonly.remote_json(plan, 'RU', REMOTE_INVENTORY,
         dict(resources=resources, files=list(previous['carriers']['files']) if verify_parent else [],
@@ -102,10 +102,7 @@ def observe_boundary(previous, generation, tools, root, login_source, evidence, 
     for node in ('NL1', 'NL2'):
         arguments = dict(resources=resources, files=[], units=[])
         if verify_parent:
-            receipt = json.loads((Path(root) / 'receipts' / ('grants-' + node + '.json')).read_bytes())['result']
-            arguments.update(units=[previous['paths']['grant_expiry_base'] + '.timer'],
-                 grants_receipt=previous['paths']['grants_audit'] + '/grants-installed.json',
-                 grants_sha256=core.digest(core.canonical(receipt)))
+            arguments.update(parent_grant_inventory(previous, root, node))
         result['NL_inventory'][node] = readonly.remote_json(plan, node, REMOTE_INVENTORY, arguments, timeout=30)
     if verify_parent:
         core.require(owner_observation(previous, plan, login_source) == owner, 'BOUNDARY_PREDECESSOR_OWNER_CHANGED')
@@ -187,6 +184,17 @@ def owner_observation(previous, plan, login_source):
         core.read_bound(previous['owner'][name]['path'], previous['owner'][name])
     if previous.get('acceptance_scope') == 'FINITE_EMERGENCY_CHANNEL':
         launcher = dict(acceptance='NOT_CLAIMED_BY_FINITE_PREDECESSOR', installed=False)
+    elif previous.get('acceptance_scope') == 'NATIVE_ACCEPTED_GENERATION':
+        from scripts import owner_week_production_backend as backend
+        reference = previous['native_acceptance']
+        parent = backend.StageExecutor.from_native_context(reference['ledger_root'], reference['operation'])
+        observed = parent.native.read_login_observation()
+        stage = 'PREPARE_LOGIN_LAUNCHER'
+        state = parent.store.inspect_operation(reference['operation'])
+        intent = state['intents'][backend.adapter.STAGES.index(stage)]
+        command = parent.native.commands(parent.candidate)[stage][0]
+        parent.native.command_acceptance(intent).login(command, observed)
+        launcher = observed['status']
     else:
         launcher = module.verify_installed()
     owner = unit_state(previous['paths']['owner_unit'])
@@ -229,6 +237,24 @@ class EvidenceRoute:
     def remote_json(self, *arguments, **keywords):
         keywords['evidence_dir'] = self.evidence
         return self.route.remote_json(*arguments, **keywords)
+
+
+def observe_parent_grant(previous, route, readonly, plan, node):
+    if previous.get('acceptance_scope') == 'NATIVE_ACCEPTED_GENERATION':
+        parent = route.native_predecessor_executor
+        receipt = parent.native.resolved_native_receipt(plan, 'grants-' + node, fresh=True)
+        return dict(operation=receipt['operation'], expires_at=plan['expires_at'], verified=True,
+            native_receipt_sha256=core.digest(core.canonical(receipt)), source='INDEPENDENT_NATIVE_GRANT_VALIDATOR')
+    return readonly.remote_json(plan, node, route.get_route(plan).VERIFY_GRANTS, dict(plan=plan), timeout=30)
+
+
+def parent_grant_inventory(previous, root, node):
+    result = dict(units=[previous['paths']['grant_expiry_base'] + '.timer'])
+    if previous.get('acceptance_scope') != 'NATIVE_ACCEPTED_GENERATION':
+        receipt = json.loads((Path(root) / 'receipts' / ('grants-' + node + '.json')).read_bytes())['result']
+        result.update(grants_receipt=previous['paths']['grants_audit'] + '/grants-installed.json',
+                      grants_sha256=core.digest(core.canonical(receipt)))
+    return result
 
 
 def validate_inventory(inventory, previous, generation, now):
@@ -297,8 +323,7 @@ def collect(previous, generation, tools, root, login_source, evidence, *, _start
     (Path(evidence) / 'health.private.json').write_bytes(core.canonical(result))
     actual_route = route.get_route(plan)
     result['route'] = readonly.remote_json(plan, 'RU', actual_route.VERIFY_RU, dict(plan=plan), timeout=30)
-    result['grants'] = {node: readonly.remote_json(plan, node, actual_route.VERIFY_GRANTS,
-                        dict(plan=plan), timeout=30) for node in ('NL1', 'NL2')}
+    result['grants'] = {node: observe_parent_grant(previous, route, readonly, plan, node) for node in ('NL1', 'NL2')}
     result['scheduled'] = verifier.scheduled_status(plan, route_module=readonly)
     resources = {name: sorted(values) for name, values in core.resources(generation).items()}
     units = ['family-connect-' + name + suffix for name in ('credential-renewal', 'restricted-directory-sync')
@@ -319,11 +344,8 @@ def collect(previous, generation, tools, root, login_source, evidence, *, _start
     validate_bindings(previous, result['RU']['units'])
     result['NL_inventory'] = {}
     for node in ('NL1', 'NL2'):
-        receipt = json.loads((Path(root) / 'receipts' / ('grants-' + node + '.json')).read_bytes())['result']
         observed = readonly.remote_json(plan, node, REMOTE_INVENTORY,
-            dict(resources=resources, files=[], units=[previous['paths']['grant_expiry_base'] + '.timer'],
-                 grants_receipt=previous['paths']['grants_audit'] + '/grants-installed.json',
-                 grants_sha256=core.digest(core.canonical(receipt))), timeout=30)
+            dict(resources=resources, files=[], **parent_grant_inventory(previous, root, node)), timeout=30)
         result['NL_inventory'][node] = observed
         for category, occupied in observed['occupied'].items():
             if category != 'ports':

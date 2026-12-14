@@ -147,6 +147,17 @@ def load_emergency(root, manifest, tools, services_source, now):
 
 
 def predecessor_modules(previous, tools, root):
+    if previous.get('acceptance_scope') == 'NATIVE_ACCEPTED_GENERATION':
+        from scripts import owner_week_production_backend as backend
+        reference = previous['native_acceptance']
+        parent = backend.StageExecutor.from_native_context(reference['ledger_root'], reference['operation'])
+        core.require(parent.native.successor_root == Path(root).absolute() and parent.native.tools == Path(tools).absolute(),
+                     'NATIVE_PREDECESSOR_SOURCE_LOCATION')
+        composition = parent.native.scoped_composition()
+        bridge = composition['bridge']
+        bridge.remote_json = composition['route'].remote_json
+        bridge.native_predecessor_executor = parent
+        return bridge, composition['services'], composition['verifier']
     route, services, verifier = core.legacy_components(tools)
     if previous.get('acceptance_scope') != 'FINITE_EMERGENCY_CHANNEL':
         return route, services, verifier

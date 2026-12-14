@@ -103,6 +103,29 @@ def test_existing_primitives_use_scoped_plan_but_readiness_stays_closed(native_p
         native_primitives.install_successor_grant('NL1')
 
 
+def test_offline_isolated_capability_never_substitutes_for_signature_or_production_readiness(native_package, emergency, tmp_path):
+    from dataclasses import asdict
+    from scripts import owner_week_operator_approval as approval
+    from scripts import owner_week_production_backend as backend
+    value = native_package
+    native_primitives = primitives.PinnedPrimitives(value['tools'], emergency['root'], value['directory'],
+        emergency['manifest']['login_source']['path'], scoped={name: value[name] for name in ('candidate', 'previous', 'sources')})
+    commands = {stage: [asdict(command) for command in values]
+                for stage, values in native_primitives.commands(value['candidate']).items()}
+    request = approval.DisposableApprovalRequest(tmp_path / 'unsigned', tmp_path / 'no-signature', {},
+        value['candidate'], value['previous'], commands, backend.source_manifest(), '1' * 64,
+        contract.FrozenDocument.freeze({}), tmp_path)
+    native_primitives.authorization = request
+    capability = native_primitives.isolated_readiness()
+    assert capability['status'] == 'ISOLATED_EXECUTION_CAPABLE'
+    assert capability['physical_qualification'] == 'NOT_YET_PROVEN'
+    assert native_primitives.compatibility(value['previous'], value['candidate'])['status'] == 'NOT_READY'
+    with pytest.raises(FileNotFoundError):
+        native_primitives.native_plan()
+    with pytest.raises(core.Rejected, match='PRODUCTION_AUTHORIZATION_NOT_IMPLEMENTED'):
+        contract.authorize_production(request)
+
+
 def test_missing_native_receipt_needs_verified_dispatch_not_file_presence(native_package, emergency):
     value = native_package
     native_primitives = primitives.PinnedPrimitives(value['tools'], emergency['root'], value['directory'],

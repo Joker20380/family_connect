@@ -578,6 +578,48 @@ class StageExecutor:
     def readiness(self):
         return self.native.compatibility(self.previous, self.candidate)
 
+    @classmethod
+    def from_native_context(cls, root, operation):
+        core.require(re.fullmatch(r'recovery-\d{8}-\d{6}-[a-f0-9]{8}', operation), 'NATIVE_CONTEXT_OPERATION')
+        context = json.loads(private_read(Path(root), 'native-context--' + operation + '.json'))
+        core.require(context['schema'] == 'fc-owner-native-execution-context-v1' and context['operation'] == operation and
+                     context['sources'] == source_manifest(), 'NATIVE_CONTEXT_READER_SOURCE')
+        candidate = contract.FrozenDocument.freeze(context['candidate'])
+        parent = context['previous']
+        previous = contract.Predecessor(contract.FrozenDocument.freeze(parent['descriptor']), parent['plan_sha256'],
+            parent['evidence_sha256'], tuple(parent['lineage']), parent['origin'])
+        native = primitives.PinnedPrimitives(**context['native_parameters'],
+            scoped=dict(candidate=candidate, previous=previous, sources=context['native_sources']))
+        saved = context['authorization']
+        core.require(type(saved) is dict, 'NATIVE_CONTEXT_AUTHORIZATION_MISSING')
+        values = dict(statement_path=Path(saved['statement_path']), signature_path=Path(saved['signature_path']),
+            candidate=candidate, previous=previous, scratch=Path(saved['scratch']),
+            commands={stage: [asdict(command) for command in commands]
+                      for stage, commands in native.commands(candidate).items()})
+        if saved['kind'] == 'DISPOSABLE':
+            values.update(test_public_key=saved['test_public_key'], capsule=saved['capsule'],
+                runner_sha256=saved['runner_sha256'], configuration=contract.FrozenDocument.freeze(saved['configuration']))
+            authorization = operator_approval.DisposableApprovalRequest(**values)
+        else:
+            core.require(saved['kind'] == 'PRODUCTION', 'NATIVE_CONTEXT_AUTHORIZATION_KIND')
+            authorization = operator_approval.ProductionApprovalRequest(**values)
+        native.authorization = authorization
+        return cls(native, candidate, previous, context['inventory'], contract.FrozenDocument.freeze(context['admission']),
+                   root, authorization=authorization)
+
+    def authorization_context(self):
+        request = self.authorization
+        if request is None:
+            return None
+        core.require(type(request) in (operator_approval.DisposableApprovalRequest, operator_approval.ProductionApprovalRequest),
+                     'NATIVE_CONTEXT_AUTHORIZATION_TYPE')
+        result = dict(kind='PRODUCTION', statement_path=str(request.statement_path), signature_path=str(request.signature_path),
+            scratch=str(request.scratch), commands_sha256=contract.sha(request.commands))
+        if type(request) is operator_approval.DisposableApprovalRequest:
+            result.update(kind='DISPOSABLE', test_public_key=request.test_public_key, capsule=request.capsule,
+                runner_sha256=request.runner_sha256, configuration=request.configuration.value)
+        return result
+
     def generation_prefix(self):
         core.require(private_read(self.root, 'native-context--' + self.candidate.value['operation'] + '.json') ==
                      core.canonical(self.native_context()), 'NATIVE_GENERATION_CONTEXT_CHANGED')
@@ -772,7 +814,35 @@ class StageExecutor:
         observed = self.read_native_generation_observation()
         return self.verify_native_generation_observation(observed, int(time.time()), complete=True)
 
+    def native_predecessor(self, *, expected_scope):
+        core.require(expected_scope == self.generation_scope(), 'NATIVE_GENERATION_READER_SCOPE')
+        return self.native_predecessor_from_observation(self.read_native_generation_observation(),
+                                                       expected_scope=expected_scope)
+
+    def native_predecessor_from_observation(self, observation, *, expected_scope, verified_at=None):
+        core.require(expected_scope == self.generation_scope(), 'NATIVE_GENERATION_READER_SCOPE')
+        proof = self.verify_native_generation_observation(observation,
+            int(time.time()) if verified_at is None else verified_at, complete=True)
+        descriptor = self.candidate.value['generation']
+        plan = self.native.scoped_composition()['plan']
+        descriptor.update(plan_sha256=plan['_sha256'], accepted_evidence_sha256=proof['receipt_sha256'],
+            acceptance_scope='NATIVE_ACCEPTED_GENERATION', simulation_only=expected_scope == operator_approval.DISPOSABLE_SCOPE,
+            native_acceptance=dict(scope=expected_scope, ledger_root=str(self.root), operation=descriptor['operation'],
+                receipt_sha256=proof['receipt_sha256'], sources_sha256=contract.sha(source_manifest())))
+        origin = 'DISPOSABLE_ACCEPTED_GENERATION' if expected_scope == operator_approval.DISPOSABLE_SCOPE else 'NATIVE_ACCEPTED_GENERATION'
+        return contract.Predecessor(contract.FrozenDocument.freeze(descriptor), plan['_sha256'], proof['receipt_sha256'],
+                                    tuple(proof['lineage']), origin), proof
+
     def authorize(self):
+        if type(self.authorization) is operator_approval.DisposableApprovalRequest:
+            core.require(type(self.native) is primitives.PinnedPrimitives and self.native.scoped is not None and
+                         self.native.authorization == self.authorization and
+                         self.authorization.candidate.raw == self.candidate.raw and self.authorization.previous == self.previous,
+                         'DISPOSABLE_EXECUTOR_SCOPE')
+            core.require(type(self.native.live_inventory) is primitives.preflight.LiveInventory,
+                         'DIRECT_LIVE_COLLECTION_REQUIRED')
+            self.native.live_inventory.verify(self.inventory['collector'], contract.SOURCE_HASHES['owner_week_preflight.py'])
+            return self.native.authorize_disposable()
         if self.authorization is not None:
             core.require(type(self.authorization) is operator_approval.ProductionApprovalRequest and
                          self.authorization.candidate.raw == self.candidate.raw and
@@ -947,6 +1017,7 @@ class StageExecutor:
                 origin=self.previous.origin, lineage=list(self.previous.lineage),
                 plan_sha256=self.previous.plan_sha256, evidence_sha256=self.previous.evidence_sha256),
             inventory=self.inventory, admission=self.admission.value, sources=source_manifest(),
+            native_sources=self.native.scoped['sources'], authorization=self.authorization_context(),
             native_parameters=dict(tools=str(self.native.tools), predecessor_root=str(self.native.predecessor_root),
                 successor_root=str(self.native.successor_root), login_source=str(self.native.login_source)),
             native_plan_sha256=self.native.scoped_composition()['plan']['_sha256'])
@@ -1050,6 +1121,25 @@ class StageExecutor:
         checked_at, snapshot, confirmed = self.fresh_boundary(stage, now, current, switch_receipt)
         self.persist_intent(stage, checked_at, snapshot, confirmed)
         return self.dispatch_reserved_native_stage(stage, now, current, switch_receipt)
+
+    def continue_native_execution(self):
+        core.require(type(self.native) is primitives.PinnedPrimitives and self.native.scoped is not None,
+                     'NATIVE_CONTINUATION_EXECUTOR_REQUIRED')
+        while True:
+            state = self.store.inspect_operation(self.candidate.value['operation'])
+            core.require(not state['unknown'] and state['reservation'] is not None, 'NATIVE_CONTINUATION_LEDGER_UNKNOWN')
+            terminals = state['effective_terminals']
+            confirmed = terminals[:-1] if terminals and terminals[-1]['outcome'] != 'APPLIED' else terminals
+            transition.verify_journal(confirmed, self.candidate, self.admission, int(time.time()))
+            pending = len(state['intents']) > len(terminals) or (terminals and terminals[-1]['outcome'] != 'APPLIED')
+            index = len(state['intents']) - 1 if pending else len(state['intents'])
+            if index == len(adapter.STAGES):
+                return state
+            core.require(0 <= index < len(adapter.STAGES), 'NATIVE_CONTINUATION_STAGE_POSITION')
+            result = self.execute_native_stage(adapter.STAGES[index], int(time.time()))
+            after = self.store.inspect_operation(self.candidate.value['operation'])
+            if len(after['effective_terminals']) <= index or after['effective_terminals'][index]['outcome'] != 'APPLIED':
+                return dict(state=after, recovery=result, continuation='INDEPENDENT_RESOLUTION_REQUIRED', replay='FORBIDDEN')
 
     def dispatch_reserved_native_stage(self, stage, now, current, switch_receipt=None):
         state = self.store.inspect_operation(self.candidate.value['operation'])

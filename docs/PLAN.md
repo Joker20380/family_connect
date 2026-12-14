@@ -25,6 +25,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 **Selected: OWNER-NATIVE-TERMINAL-CONTINUATION-R2 (14December).** Continue the existing
 OWNER-SUCCESSOR-FROM-EMERGENCY in dad9/base00bbbf5c, no delegation or production apply.
+23:02UTC: separate disposable executor admission and standalone context reader are connected;
+native accepted predecessor collection and ledger-frontier traversal are implemented.395 checks
+passed in the broader gate; two new test-call mistakes were corrected, then181 affected checks
+passed with frozen source. Next integrate the genuine disposable OLD baseline and complete native
+observer/full-stage runner, exercise positive accepted-generation/preboot, then freeze and qualify
+the exact VM set. No source-only or test-count checkpoint closes this selected task.
 22:48UTC continuation: native scheduled process/resource correlation and guarded generation
 writer/reader source are connected (276 focused offline checks). The existing process observer has
 native disposable capture/export functions; integrate their actual start/stop with the held timer

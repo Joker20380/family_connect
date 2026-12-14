@@ -5,7 +5,7 @@ Command descriptions are private review material, not executable authorization.
 """
 
 import base64
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 import re
 import shlex
@@ -330,6 +330,11 @@ class PinnedPrimitives:
 
     def native_plan(self):
         self.verify_sources()
+        from scripts import owner_week_operator_approval as approval
+        if type(self.authorization) is approval.DisposableApprovalRequest:
+            self.authorize_disposable()
+            self.check_effect_window()
+            return self.scoped_composition()['plan']
         contract.authorize_production(self.authorization)
         if self.scoped is not None:
             core.require(self.compatibility(self.scoped['previous'], self.scoped['candidate'])['status'] == 'READY',
@@ -337,6 +342,31 @@ class PinnedPrimitives:
             self.check_effect_window()
             return self.scoped_composition()['plan']
         return self.route.load_plan(self.successor_root)
+
+    def isolated_readiness(self):
+        from scripts import owner_week_operator_approval as approval
+        from scripts import owner_week_production_backend as backend
+        self.verify_sources()
+        request = self.authorization
+        core.require(type(request) is approval.DisposableApprovalRequest and self.scoped is not None and
+                     self.scoped['candidate'].raw == request.candidate.raw and self.scoped['previous'] == request.previous,
+                     'DISPOSABLE_NATIVE_EXECUTOR_REQUIRED')
+        commands = {stage: [asdict(command) for command in values]
+                    for stage, values in self.commands(request.candidate).items()}
+        core.require(core.canonical(commands) == core.canonical(request.commands) and set(commands) == set(adapter.STAGES) and
+                     all(commands.values()) and request.capsule == backend.source_manifest(),
+                     'DISPOSABLE_COMPLETE_NATIVE_BINDINGS_REQUIRED')
+        return dict(status='ISOLATED_EXECUTION_CAPABLE', scope=approval.DISPOSABLE_SCOPE,
+            capsule_sha256=contract.sha(request.capsule), commands_sha256=contract.sha(commands),
+            physical_qualification='NOT_YET_PROVEN', production_effects_authorized=False)
+
+    def authorize_disposable(self):
+        from scripts import owner_week_operator_approval as approval
+        readiness = self.isolated_readiness()
+        proof = approval.verify_disposable_environment(self.authorization, self, int(time.time()))
+        core.require(proof['environment_verified'] is True and proof['execution_scope'] == approval.DISPOSABLE_SCOPE and
+                     proof['production_effects_authorized'] is False, 'DISPOSABLE_ENVIRONMENT_NOT_VERIFIED')
+        return dict(readiness=readiness, authorization=proof)
 
     def check_effect_window(self):
         from scripts import owner_week_durable_ledger as ledger
@@ -538,6 +568,15 @@ class PinnedPrimitives:
         from scripts import owner_week_generation
         self.verify_sources()
         previous = self.scoped['previous']
+        if previous.origin in ('NATIVE_ACCEPTED_GENERATION', 'DISPOSABLE_ACCEPTED_GENERATION'):
+            from scripts import owner_week_production_backend as backend
+            reference = previous.descriptor.value['native_acceptance']
+            parent = backend.StageExecutor.from_native_context(reference['ledger_root'], reference['operation'])
+            observed = parent.read_native_generation_observation()
+            actual, proof = parent.native_predecessor_from_observation(observed, expected_scope=reference['scope'])
+            core.require(actual == previous and proof['receipt_sha256'] == previous.evidence_sha256 and
+                         parent.native.successor_root == self.predecessor_root, 'NATIVE_PREDECESSOR_CHANGED')
+            return actual, observed
         core.require(previous.origin == 'SCOPED_FINITE_EMERGENCY', 'NATIVE_PREDECESSOR_READER_REQUIRED')
         manifest = owner_week_generation.scoped_manifest(self.predecessor_root, [], plan_sha256=previous.plan_sha256,
             login_source=self.login_source)

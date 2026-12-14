@@ -25,15 +25,15 @@ RUNTIME14 = 'e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc'
 SOURCE_HASHES = {
     'owner_week_process_evidence.py': 'd42404a110b334d5987cdf48e0576a8b9f44519a6787d632476cb82812611f99',
     'owner_week_lifecycle_reader.py': 'a476fe92781fea0794a5ceb0ad23088df4ff8d9b55c031290640c22184aed2db',
-    'owner_week_command_acceptance.py': '57ade7f87253d77dc2e06f1391ccda9fcffad9d11c555074443062fe6b81b499',
+    'owner_week_command_acceptance.py': '3d6122d36d696fbf2671a792e54dc3e020c53d3cc2c25b3f028d78512eadc997',
     'owner_week_successor.py': 'd931d1db055f6af85cef49f22edb4a8e8e4cc6e5a839a6e41ccb9d6668e13ae0',
-    'owner_week_preflight.py': '4ad1f5ca45ea9563336dc601058690b58e3aaac1a1dadb4803c0515a9460caf1',
+    'owner_week_preflight.py': '11bd2c0da8e0e16a4efb55591e28804d0ddcbfe294479139b00862c3e0787438',
     'owner_week_adapter.py': '8f0138e9b26abfb660a340eff2d1c9df72bf870eb61963709d83c5724f9cb087',
-    'owner_week_generation.py': '999241f277247aaf6a78676d2891906758338d55eb8c584757c489418697a431',
+    'owner_week_generation.py': 'c6a927cf41798e5d548743b7acc35423d2764ea4e5db81faacd5836d304bbf74',
     'owner_week_native_plan.py': '1b6b3d14631fb1ff6a87f8483a35256906a4132a076f99fc36e202cc82f824b9',
-    'owner_week_operator_approval.py': 'c301f111b2c34c727509f1ecf21235332f0fcf0ea427d81c6f35d5a35286b625',
+    'owner_week_operator_approval.py': '102d76218af2d05f9d3d321a74e4f75e9143237d660b78e3ac7a9a9d35939617',
     'owner_week_login_adapter.py': '28e9c2e5a589fc424add4e63a4fa264613352f89a9d8d76e6ffa3ede05ff396d',
-    'owner_week_backend_primitives.py': '8c08aa276085858358ddd203dd94153c2b240e95226e10e7521b55f57fcd3828',
+    'owner_week_backend_primitives.py': '968c209114c0d9bcb424a316174948c392f38a156e74d06736bbf0844f30aa9a',
 }
 Rejected = core.Rejected
 require = core.require
@@ -156,7 +156,8 @@ def consumer_bindings(generation):
 def issue_candidate(previous, created_at, operation, ports, consumer_template, tools, legacy_root):
     verify_sources()
     descriptor = previous.descriptor.value
-    require(previous.origin in ('LEGACY_ACCEPTED', 'OFFLINE_ACCEPTED_GENERATION', 'SCOPED_FINITE_EMERGENCY'),
+    require(previous.origin in ('LEGACY_ACCEPTED', 'OFFLINE_ACCEPTED_GENERATION', 'SCOPED_FINITE_EMERGENCY',
+                                'NATIVE_ACCEPTED_GENERATION', 'DISPOSABLE_ACCEPTED_GENERATION'),
             'PREDECESSOR_ORIGIN')
     require(previous.lineage[-1] == descriptor['operation'] and operation not in previous.lineage,
             'OPERATION_REUSE')

@@ -418,9 +418,18 @@ class NativeCommandAcceptance:
         core.require(not command.modifying and self.initial_context is not None, 'INITIAL_NATIVE_CONTEXT_REQUIRED')
         context = self.initial_context
         previous = context['previous']
-        core.require(previous.origin == 'SCOPED_FINITE_EMERGENCY', 'INITIAL_NATIVE_PREDECESSOR_READER_REQUIRED')
-        actual = contract.load_scoped_predecessor(context['root'], context['tools'], observed['predecessor_manifest'],
-            previous.evidence_sha256, previous.descriptor.value['predecessor_renderer']['path'], observed['observed_at'])
+        if previous.origin in ('NATIVE_ACCEPTED_GENERATION', 'DISPOSABLE_ACCEPTED_GENERATION'):
+            from scripts import owner_week_production_backend as backend
+            reference = previous.descriptor.value['native_acceptance']
+            parent = backend.StageExecutor.from_native_context(reference['ledger_root'], reference['operation'])
+            actual, proof = parent.native_predecessor_from_observation(observed['predecessor_manifest'],
+                expected_scope=reference['scope'], verified_at=now)
+            core.require(parent.native.successor_root == Path(context['root']) and
+                         proof['receipt_sha256'] == previous.evidence_sha256, 'INITIAL_NATIVE_PARENT_BINDING')
+        else:
+            core.require(previous.origin == 'SCOPED_FINITE_EMERGENCY', 'INITIAL_NATIVE_PREDECESSOR_READER_REQUIRED')
+            actual = contract.load_scoped_predecessor(context['root'], context['tools'], observed['predecessor_manifest'],
+                previous.evidence_sha256, previous.descriptor.value['predecessor_renderer']['path'], observed['observed_at'])
         core.require(actual == previous and observed['predecessor'] == actual.descriptor.value,
                      'INITIAL_PREDECESSOR_CHANGED')
         facts = dict(resources={}, observed_at=observed['observed_at'], predecessor_sha256=actual.descriptor.sha256,
