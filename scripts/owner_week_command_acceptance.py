@@ -521,7 +521,35 @@ class NativeCommandAcceptance:
                          material['remote_mutations'] is False and contract.timestamp(material['started_at']) >= intent_at,
                          'NO_NEW_SCHEDULED_MATERIAL')
             facts.update(material=material, crl_sequence=sequence)
+            facts['material_advancement'] = self.material_advancement(material, prior)
         return facts
+
+    def material_advancement(self, material, prior):
+        nodes = ('NL1', 'NL2')
+        fields = ('leaf_sha256', 'minimum_crl', 'minimum_revision')
+        if 'directories' not in prior or any(any(field not in value for field in fields)
+                for node in nodes for value in (material['nodes'][node]['material'], prior['nodes'][node])):
+            return None
+        result = {}
+        for node in nodes:
+            current, baseline = material['nodes'][node]['material'], prior['nodes'][node]
+            for value in (current, baseline):
+                for field in ('leaf_sha256', 'crl_sha256'):
+                    contract.checksum(value[field])
+                core.require(type(value['minimum_crl']) is int and type(value['minimum_revision']) is int and
+                             value['minimum_crl'] >= 0 and value['minimum_revision'] >= 0,
+                             'MATERIAL_ACTUAL_FLOORS_REQUIRED')
+            core.require(current['leaf_sha256'] != baseline['leaf_sha256'] and
+                         current['crl_sha256'] != baseline['crl_sha256'] and
+                         current['leaf_expires_at'] > baseline['leaf_expires_at'] and
+                         current['crl_expires_at'] > baseline['crl_expires_at'] and
+                         current['minimum_crl'] == current['crl_sequence'] > baseline['minimum_crl'] and
+                         current['minimum_revision'] >= baseline['minimum_revision'],
+                         'MATERIAL_LEAVES_OR_FLOORS_NOT_ADVANCED')
+            directory = contract.checksum(material['nodes'][node]['directory']['sha256'])
+            core.require(directory != contract.checksum(prior['directories'][node]), 'MATERIAL_DIRECTORY_NOT_ADVANCED')
+            result[node] = dict(material=current, directory_sha256=directory)
+        return result
 
     def switch(self, command, observed, intent_at):
         core.require(self.stage_intent is not None and self.worker_parts is not None and self.inventory is not None,

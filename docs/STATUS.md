@@ -80,6 +80,11 @@ Another offline regression reproduced deadline crossing during native boundary p
 The boundary now checks wall-clock completion and each native modifying entry independently
 rechecks the original local/remote admission window; post-switch effects require the confirmed
 stage chain.135 affected checks pass with frozen source. No deadline is renewed.
+Native strict readback now also returns actual certificate hashes and profile CRL/revision floors.
+The pre-release baseline retains directory hashes; material acceptance rejects unchanged leaves,
+CRLs, expiry/floors or directories. Historical receipts without these fields remain observations,
+not evidence of this advancement.79 focused offline checks pass with frozen source. Scheduled
+launcher/controller correlation and native accepted-generation remain unimplemented; no physical PASS.
 Read-only21:20UTC observed natural scheduled1797283101: COMMITTED/CLEANED3/3/no owners,
 CRL27585, expiry15December01:19:02UTC, due14December23:49:02UTC. The21:19 initial transaction
 was NL_QUIESCED, not a failure; the bounded strict observer reached COMMITTED_CLEANED_CURRENT.

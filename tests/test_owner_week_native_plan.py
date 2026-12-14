@@ -52,6 +52,19 @@ def test_native_plan_initializes_real_pinned_services_without_external_effects(n
     assert all(callable(getattr(recovery, phase)) for phase in ('stage', 'qualify', 'rebind', 'status', 'finish_current'))
 
 
+def test_native_strict_material_reads_actual_leaf_and_floor_without_mutating_legacy_verifier(native_package):
+    result = native.composition(**native_package)
+    verifier, plan = result['verifier'], result['plan']
+    reference = verifier._reference(plan)
+    renewal = result['bridge'].load_components(plan['successor']['bundle'])[2]
+    source = reference.strict_program(renewal)
+    assert "leaf_sha256=rr_digest(material['certificate'].encode())" in source
+    assert "minimum_crl=public.get('minimum_crl')" in source
+    assert "minimum_revision=public.get('minimum_revision')" in source
+    assert source.count("leaf_sha256=rr_digest(material['certificate'].encode())") == 1
+    compile(source, '<native-strict-material>', 'exec')
+
+
 def test_scoped_strict_and_scheduled_verifier_never_select_legacy_route(native_package):
     result = native.composition(**native_package)
     verifier = result['verifier']

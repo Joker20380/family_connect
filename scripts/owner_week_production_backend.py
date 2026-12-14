@@ -816,6 +816,7 @@ class StageExecutor:
             intent.update(recorded_at=observed_at, scheduled_baseline=baseline,
                 material_baseline=dict(operation_id=material['operation_id'], crl_sequence=sequence,
                     material_sha256=contract.sha(material),
+                    directories={node: material['nodes'][node]['directory']['sha256'] for node in ('NL1', 'NL2')},
                     nodes={node: value['material'] for node, value in material['nodes'].items()}))
         self.store.persist_intent(intent)
         return intent

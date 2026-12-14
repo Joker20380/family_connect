@@ -6,6 +6,15 @@ No product/client version, installed service, public artifact, catalog or policy
 
 ## Continuing execution: independent route observation
 
+Native material-advancement checkpoint: the existing strict verifier is composed with exact
+additional reads of current certificate hashes and profile CRL/revision floors. It keeps all
+existing signature/current-archive checks; the accepted helper sources are not modified on disk.
+The native RESTORE intent retains fresh directory hashes alongside its material baseline.
+Final material checks require changed certificates/CRLs, increased expiry/CRL floor, nonregressing
+revision floor and changed directories. Missing historical fields are explicitly unproven,
+not backfilled into old receipts. Material-native-01:79PASS/23.97s with frozen source.
+No issuance process evidence, accepted-generation receipt or physical qualification is claimed.
+
 Deadline regression: native-clock-01 reproduced acceptance of a boundary stamped just before
 expiry even though postprocessing completed at the deadline. The completion check now uses the
 actual clock without retimestamping evidence; stale composed evidence refuses. Native modifying

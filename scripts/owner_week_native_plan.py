@@ -231,6 +231,17 @@ def composition(directory, previous, candidate, tools, sources):
         dict(core.binding(verifier_path), sha256=core.TOOL_HASHES['fc_week_verify.py']))
     verifier = accepted_route._isolated_module('_r1_scoped_native_verifier', verifier_path,
         verifier_source, {'fc_week_route': bridge})
+    original_reference = verifier._reference
+    def material_reference(value):
+        reference = original_reference(value)
+        def strict_program(accepted_renewal):
+            return replace_once(reference.strict_program(accepted_renewal),
+                "crl_sha256=rr_digest(material['crl'].encode()))",
+                "crl_sha256=rr_digest(material['crl'].encode()), "
+                "leaf_sha256=rr_digest(material['certificate'].encode()), "
+                "minimum_crl=public.get('minimum_crl'), minimum_revision=public.get('minimum_revision'))")
+        return types.SimpleNamespace(**(vars(reference) | {'strict_program': strict_program}))
+    verifier._reference = material_reference
     services_source = core.read_bound(Path(tools) / 'fc_week_services.py',
         dict(core.binding(Path(tools) / 'fc_week_services.py'), sha256=core.TOOL_HASHES['fc_week_services.py']))
     services = accepted_route._isolated_module('_r1_scoped_native_services', Path(tools) / 'fc_week_services.py',

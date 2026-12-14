@@ -66,6 +66,32 @@ def test_offline_restoration_checks_own_definition_and_original_state(restored):
     compile(primitives.TIMER_READBACK, '<timer-readback>', 'exec')
 
 
+@pytest.mark.parametrize('change', [None, 'leaf_sha256', 'crl_sha256', 'leaf_expires_at', 'crl_expires_at',
+    'minimum_crl', 'minimum_revision', 'directory', 'missing_floor'])
+def test_offline_material_advancement_needs_actual_leaf_floor_and_directory_fields(restored, change):
+    reader = restored[0]
+    old = dict(leaf_sha256='1' * 64, crl_sha256='2' * 64, leaf_expires_at=100,
+        crl_expires_at=100, crl_sequence=10, minimum_crl=10, minimum_revision=4)
+    new = dict(leaf_sha256='3' * 64, crl_sha256='4' * 64, leaf_expires_at=200,
+        crl_expires_at=200, crl_sequence=11, minimum_crl=11, minimum_revision=4)
+    prior = dict(nodes={node: copy.deepcopy(old) for node in ('NL1', 'NL2')},
+                 directories={node: '5' * 64 for node in ('NL1', 'NL2')})
+    current = dict(nodes={node: dict(material=copy.deepcopy(new), directory=dict(sha256='6' * 64))
+                          for node in ('NL1', 'NL2')})
+    if change == 'missing_floor':
+        current['nodes']['NL2']['material'].pop('minimum_crl')
+        assert reader.material_advancement(current, prior) is None
+    elif change is not None:
+        if change == 'directory':
+            current['nodes']['NL2']['directory']['sha256'] = '5' * 64
+        else:
+            current['nodes']['NL2']['material'][change] = old[change] - 1 if change == 'minimum_revision' else old[change]
+        with pytest.raises(core.Rejected, match='MATERIAL_'):
+            reader.material_advancement(current, prior)
+    else:
+        assert set(reader.material_advancement(current, prior)) == {'NL1', 'NL2'}
+
+
 @pytest.mark.parametrize('changed', [False, True])
 def test_offline_bounded_record_projection_requires_unchanged_actual_file_read(restored, changed):
     reader, command, intent, evidence = restored
