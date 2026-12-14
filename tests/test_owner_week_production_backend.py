@@ -63,6 +63,28 @@ def test_offline_callable_boundary_uses_completion_clock_without_extending_admis
     assert controller.store.inspect_operation(controller.candidate.value['operation'])['intents'] == []
 
 
+def test_offline_native_boundary_postprocessing_cannot_cross_admission(controller, scenario, monkeypatch):
+    deadline = controller.admission.value['expires_at']
+    snapshot = dict(current_for(scenario, [], deadline - 1), observed_at=deadline - 1)
+    monkeypatch.setattr(controller, 'collect_boundary', lambda *args, **kwargs: snapshot)
+    monkeypatch.setattr(backend.time, 'time', lambda: deadline)
+    with pytest.raises(core.Rejected, match='STALE_ADMISSION'):
+        controller.fresh_boundary(adapter.STAGES[0], scenario['now'], None, None)
+
+
+def test_offline_effect_entry_rechecks_original_clock_after_boundary(controller, scenario, monkeypatch):
+    controller.reserve(scenario['now'])
+    intent = journal_for(scenario, scenario['now'] + 1)[0]['intent']
+    controller.store.persist_intent(intent)
+    controller.native.scoped = dict(previous=controller.previous)
+    controller.native.execution_context = (controller.root, controller.candidate, controller.admission)
+    controller.native.execution_inventory = controller.inventory
+    monkeypatch.setattr(backend.time, 'time', lambda: controller.admission.value['expires_at'])
+    with pytest.raises(core.Rejected, match='STALE_ADMISSION'):
+        controller.native.check_effect_window()
+    assert controller.store.inspect_operation(controller.candidate.value['operation'])['effective_terminals'] == []
+
+
 @pytest.mark.parametrize('foreign', [False, True])
 def test_offline_boundary_composition_observes_absence_without_fabricating_command_outcomes(
         controller, scenario, monkeypatch, foreign):

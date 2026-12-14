@@ -76,6 +76,10 @@ reservation; restart can restore that exact inventory, not mint a fresh deadline
 Changed context/source/reservation and missing custody refuse restoration; the old120s clock
 still rejects switch after restart.99 focused plus13 final offline checks pass with stable source.
 This verifies restart custody, not the still-required physical process-death scenarios.
+Another offline regression reproduced deadline crossing during native boundary postprocessing.
+The boundary now checks wall-clock completion and each native modifying entry independently
+rechecks the original local/remote admission window; post-switch effects require the confirmed
+stage chain.135 affected checks pass with frozen source. No deadline is renewed.
 Read-only21:20UTC observed natural scheduled1797283101: COMMITTED/CLEANED3/3/no owners,
 CRL27585, expiry15December01:19:02UTC, due14December23:49:02UTC. The21:19 initial transaction
 was NL_QUIESCED, not a failure; the bounded strict observer reached COMMITTED_CLEANED_CURRENT.

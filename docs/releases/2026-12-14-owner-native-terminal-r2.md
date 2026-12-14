@@ -6,6 +6,13 @@ No product/client version, installed service, public artifact, catalog or policy
 
 ## Continuing execution: independent route observation
 
+Deadline regression: native-clock-01 reproduced acceptance of a boundary stamped just before
+expiry even though postprocessing completed at the deadline. The completion check now uses the
+actual clock without retimestamping evidence; stale composed evidence refuses. Native modifying
+entry also checks the unchanged original admission and monotonic collector clock, or the verified
+post-switch journal. Native-clock-02 passed135 checks/37.27s with frozen source. No physical timing
+measurement is claimed. This is a safety correction, not completion of the full qualification.
+
 Native restart custody checkpoint: authenticated collection binds its original local boot and
 monotonic start into the inventory. Before reservation, the existing ledger stores an immutable
 context linking inventory/admission, candidate/predecessor, native plan, exact source and paths.

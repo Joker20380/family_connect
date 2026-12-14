@@ -329,8 +329,29 @@ class PinnedPrimitives:
         if self.scoped is not None:
             core.require(self.compatibility(self.scoped['previous'], self.scoped['candidate'])['status'] == 'READY',
                          'PRODUCTION_PLAN_NOT_READY')
+            self.check_effect_window()
             return self.scoped_composition()['plan']
         return self.route.load_plan(self.successor_root)
+
+    def check_effect_window(self):
+        from scripts import owner_week_durable_ledger as ledger
+        core.require(self.execution_context is not None and self.execution_inventory is not None,
+                     'NATIVE_EFFECT_WITHOUT_EXECUTION_CONTEXT')
+        root, candidate, admission = self.execution_context
+        state = ledger.DurableLedger(root).inspect_operation(candidate.value['operation'])
+        core.require(not state['unknown'] and state['intents'], 'NATIVE_EFFECT_WITHOUT_STAGE_INTENT')
+        stage = state['intents'][-1]['stage']
+        if adapter.STAGES.index(stage) <= adapter.STAGES.index('SWITCH_CONSUMERS'):
+            contract.validate_admission(admission, candidate, self.execution_inventory, self.scoped['previous'],
+                                        int(time.time()))
+            core.require(type(self.live_inventory) is preflight.LiveInventory, 'DIRECT_LIVE_COLLECTION_REQUIRED')
+            self.live_inventory.switch_admission(candidate, self.scoped['previous'], self.scoped_composition()['plan'])
+        else:
+            switched = adapter.STAGES.index('SWITCH_CONSUMERS')
+            transition.verify_journal(state['effective_terminals'], candidate, admission, int(time.time()))
+            core.require(len(state['effective_terminals']) > switched and
+                         state['effective_terminals'][switched]['effect_at'] < admission.value['expires_at'],
+                         'NATIVE_EFFECT_WITHOUT_CONFIRMED_SWITCH')
 
     def read_only_plan(self):
         if self.scoped is None:

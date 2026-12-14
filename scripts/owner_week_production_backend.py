@@ -709,6 +709,7 @@ class StageExecutor:
         return result
 
     def fresh_boundary(self, stage, now, current, switch_receipt, *, pending_dispatch=None):
+        collected = current is None or callable(current)
         if current is None:
             current = self.collect_boundary(stage, pending_dispatch=pending_dispatch)
             now = current['observed_at']
@@ -717,7 +718,10 @@ class StageExecutor:
             current = current()
             now = int(time.time())
         if adapter.STAGES.index(stage) <= adapter.STAGES.index('SWITCH_CONSUMERS'):
-            contract.validate_admission(self.admission, self.candidate, self.inventory, self.previous, now)
+            contract.validate_admission(self.admission, self.candidate, self.inventory, self.previous,
+                                        int(time.time()) if collected else now)
+        if collected:
+            core.require(0 <= int(time.time()) - now < 2, 'NATIVE_BOUNDARY_COMPLETION_STALE')
         return now, current, switch_receipt
 
     def reserve(self, now):
