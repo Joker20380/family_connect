@@ -21,6 +21,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+14December12:48UTC — **Selected: autonomous emergency restoration, later explicit owner authorization.**
+Restore HTTP/profile/bootstrap and automatic renewal/directory using a new finite channel, not the NO_GO
+operator-admin package. Isolated four-consumer/both-NL channel qualification PASS; production apply next
+only under fresh checked admission. Keep CA/enforcement/identities/UNKNOWN and previous generation intact.
+Completion requires real existing-test-identity connection plus DNS/HTTPS, current signed materials/directory,
+own timer restoration and natural due issuance. Weekly2B.1 and automatic backend remain separate/unaccepted.
+
 14December — **IMPLEMENT-OPERATOR-ADMIN-RENEWAL-R1 completed as candidate/NO_GO; STOP.**
 RU state/authority retained; narrow admin RPC/snapshot transport, no-replay guards, own holds,
 standalone directory publication and independent reader implemented.40 targeted checks PASS (39 runtime/path +1 package).

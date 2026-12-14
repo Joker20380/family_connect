@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+14December12:48UTC — **Autonomous emergency OWNER recovery in progress, explicitly authorized.**
+Finite new channel planned through15December12:30UTC; historical expired generation unchanged.
+Emergency adapter reuses pinned runtime/carrier helpers;12 targeted checks PASS. Separate networkless
+KVM3 channel/consumer qualification PASS on third fresh disposable attempt; first two fixture failures
+retained, no production effects yet. Not an issuance or2B.1 acceptance. Fresh direct admission12:47:45–48
+confirms current COMMITTED/CLEANED3/3, owners absent,42pins preserved; historical completed recovery
+requests remain intact. Next: apply reviewed bounded channel, verify real consumers/client and natural renewal.
+Private plan/evidence: `/mnt/data/family-connect-work/emergency-owner-20261214T1230Z/`.
+
 14December — **IMPLEMENT-OPERATOR-ADMIN-RENEWAL-R1: implemented candidate; physical FAIL/UNKNOWN; NO_GO.**
 Concrete RU-resident wrapper, operation-bound admin stdio broker, independent material/archive reader and
 immutable review-package builder implemented; runtime14/serializer remain unchanged.40 targeted checks PASS
