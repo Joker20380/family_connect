@@ -16,16 +16,31 @@ No product/client version, installed service, public artifact, catalog or policy
   lock excludes competing execution/resolution and is released on process death. The next unissued
   command requires a fresh boundary callback; independent late resolution does not renew120seconds.
 - Stage ledger resolutions retain primary UNKNOWN/PARTIAL terminals and link original/evidence hashes.
-  These are **storage primitives**, not a substitute for the still-missing native semantic terminal bridge.
+  The native grant-stage bridge now refreshes both independent command proofs, validates exact resources
+  and the causal journal, then persists a terminal. Effect time is explicitly an observation upper bound,
+  not an invented actual switch timestamp. The other native semantic adapters remain missing.
 - The NL-grant collector checks actual authorized-key content against exact scoped additions and
   preserved preimage, duplicate lines, file ownership, durable intent/backups, cleanup source,
   systemd unit ownership, executable and timer calendar. ACK/exit0/JSON verdicts are insufficient.
   Other native command stages explicitly reject `NATIVE_SEMANTIC_STAGE_NOT_IMPLEMENTED`.
+- Original legacy command records without the new context fields remain immutable/readable; appended
+  resolutions bind them to the exact current stage and verifier source. The next subcommand checks
+  actual owned first-subcommand resources and refuses missing/foreign/changed facts.
+- A missing legacy grant ACK file has a read-only view from fully accepted command and stage chains.
+  Existing malformed/foreign receipts never fall back to that view; no receipt is fabricated on disk.
+- A bounded read-only NL1 observation of the existing emergency cleanup units confirmed actual systemd
+  shapes: `/run/systemd/transient`, inactive service/PID0/empty InvocationID, timer without MainPID.
+  Catalog/semantic validation now match those facts; login units use the actual user config path/mode.
 - Login installation records original absence, parents, file identities/hashes/modes, unit,
   enablement symlink, original OWNER identity and linger. Runtime entries require scoped paired
   records. Foreign/partial/unknown resources cannot authorize cleanup or restore.
 
 ## Checks and boundaries
+
+First logical checkpoint `624b227c404f6ea9e2e6c3747d26a8a262a62327` was committed, ordinarily pushed
+to the existing upstream and verified by remote SHA. Development continued afterward.
+The next targeted locked run passed453 tests/0skips (124.70s), before the final metadata-type hardening.
+Final bridge/catalog hardening run:457PASS/0skips,125.58s; `targeted-03.log` retained privately.
 
 436 targeted tests PASS,0 skips, with existing control+identity lockfile environment
 `mesh-migration-20261210/test-venv`; both lockfiles independently match installed versions.
@@ -49,7 +64,8 @@ LinuxData ext4 mount confirmed,42 retained pins reverified. No new VM, authority
 
 1. Per-command native semantic adapters for route, consumers, login, switch/bindings and timers;
    stage-terminal creation must consume their verified chain, never just command transport results.
-2. Compound-stage fresh resource checks and downstream legacy-receipt views after a lost ACK.
+2. Extend the implemented compound-stage checks/grant receipt view to remaining native stages;
+   qualify stage-terminal recovery and all requested crash windows on actual native resources.
 3. Strict disposable admission with its own authority, target/runner/source bindings and network isolation;
    production signature/scope guards remain unchanged and readiness remains NOT_READY.
 4. Native accepted-generation producer **and independent reader**, final live bindings/login/timers,

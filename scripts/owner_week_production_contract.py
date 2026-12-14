@@ -23,7 +23,7 @@ SCOPE = 'OFFLINE_CONTRACT_ONLY'
 CATEGORIES = frozenset(('ports', 'units', 'sockets', 'directories'))
 RUNTIME14 = 'e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc'
 SOURCE_HASHES = {
-    'owner_week_command_acceptance.py': 'cbd05c98ec8f0e9dbdb150e89d9b42ef0d266f49e02d825257eab117071706f6',
+    'owner_week_command_acceptance.py': 'a50c03edf0e52804d5af050bce61c8e5fd5587ded6fcfddf5618888b444e9c2e',
     'owner_week_successor.py': 'd931d1db055f6af85cef49f22edb4a8e8e4cc6e5a839a6e41ccb9d6668e13ae0',
     'owner_week_preflight.py': 'a15b01b35df8ded693bf2f196b13220fefe32613d0573e8cd3b6cc6e51af5406',
     'owner_week_adapter.py': '8f0138e9b26abfb660a340eff2d1c9df72bf870eb61963709d83c5724f9cb087',
@@ -31,7 +31,7 @@ SOURCE_HASHES = {
     'owner_week_native_plan.py': 'd4de50a7c7ca2f244382287ad729251faff90af81f635d2628dfd98c7f9d5c37',
     'owner_week_operator_approval.py': '2af20953b4b3f36a25453c0b92c5def9cb9ed89b31e1f25473866dd5a7f5beea',
     'owner_week_login_adapter.py': '28e9c2e5a589fc424add4e63a4fa264613352f89a9d8d76e6ffa3ede05ff396d',
-    'owner_week_backend_primitives.py': '828826aa6490cc73888dddef7687f105d83848848c8fc2df236281c5ee81f0c2',
+    'owner_week_backend_primitives.py': '680af38a293579598343becaf0874d589ee14ef6cf211f619013d7b6b2fe19e6',
 }
 Rejected = core.Rejected
 require = core.require
@@ -522,7 +522,8 @@ def recovery_policy(phase, previous, now, rollback_readback=None):
 
 
 @guarded
-def check_stage_boundary(stage, admission, plan, inventory, previous, now, current, switch_receipt=None):
+def check_stage_boundary(stage, admission, plan, inventory, previous, now, current, switch_receipt=None,
+                         *, command_resources=None):
     require(stage in adapter.STAGES, 'UNKNOWN_STAGE')
     collector = inventory['collector']
     if adapter.STAGES.index(stage) <= adapter.STAGES.index('SWITCH_CONSUMERS'):
@@ -530,7 +531,7 @@ def check_stage_boundary(stage, admission, plan, inventory, previous, now, curre
         require(current['predecessor'] == transition.stable_predecessor(collector) and
                 current['predecessor_sha256'] == previous.descriptor.sha256,
                 'STATE_DRIFT_REQUIRES_NEW_INDEPENDENT_INVENTORY')
-        transition.verify_resources(plan, admission, stage, current, current['journal'], now)
+        transition.verify_resources(plan, admission, stage, current, current['journal'], now, command_resources)
     else:
         validate_admission(admission, plan, inventory, previous, admission.value['admitted_at'])
         validate_confirmed_switch(switch_receipt, plan, admission, previous, now)

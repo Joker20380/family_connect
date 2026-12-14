@@ -9,10 +9,17 @@ effective acceptance is revalidated. Continuation skips accepted commands, seria
 executors, never replays UNKNOWN and checks the original boundary before the next effect.
 The stage ledger also retains primary terminals and separate linked resolutions; storage validation
 is not semantic service acceptance. NL grants have an exact-content/ownership/timer readback adapter.
-Other native stages still fail closed; all-command acceptance is explicitly not a stage terminal.
+The grant stage bridge independently refreshes both command proofs before terminal creation;
+all-command acceptance alone is not a stage terminal. Other native stages still fail closed.
+Legacy immutable dispatch records can be resolved without rewriting their original context.
+Compound boundaries compare verified first-subcommand resources instead of requiring them absent.
+Missing legacy grant receipts are exposed only through a fully verified command/stage chain;
+existing malformed/foreign files are never replaced. Read-only NL1 unit inspection confirms transient
+fragment paths, an inactive service with PID0/empty InvocationID and no MainPID on the timer.
 Login rendering adds immutable original-state/file/unit/enablement ownership records and rejects
 foreign/unknown runtime entries. Cleanup/restore remain unauthorized, not inferred from that catalog.
-436 targeted locked-environment checks PASS before final login-reader hardening; final focused99PASS.
+First checkpoint624b227c was pushed and remote-verified; this remains a source-only checkpoint.
+Locked checks:457PASS/0skips on the final grant-stage bridge/catalog code (125.58s).
 Physical complete executor, native accepted-generation and collect→switch remain NOT_RUN/NOT_MEASURED.
 This is an intermediate source checkpoint, **PARTIAL / NO_GO**, not completion of the selected block.
 Emergency OWNER and42pins retained. Latest production observation remains16:31:05UTC/CRL27583;

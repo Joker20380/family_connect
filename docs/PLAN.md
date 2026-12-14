@@ -26,10 +26,10 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 **Selected: OWNER-NATIVE-TERMINAL-CONTINUATION-R2 (14December).** Continue the existing
 OWNER-SUCCESSOR-FROM-EMERGENCY in dad9/base00bbbf5c, no delegation or production apply.
 Command-resolution/no-replay source and exact NL-grant evidence adapter are implemented;
-native stage-terminal translation, remaining per-command semantic collectors, strict isolated
+grant command→stage translation and compound resource checks now exist; remaining semantic collectors, strict isolated
 admission, accepted-generation reader/writer and final sealed-runner physical chain remain open.
 The login installer now records ownership/prestate; real logout/login qualification is not implied.
-One NEXT: finish the native semantic stage bridge, then qualify the complete exact capsule,
+One NEXT: finish native continuation across every stage, then qualify the complete exact capsule,
 including actual scheduled issuance through NEW and worker TTL/collect→switch measurement.
 Do not promote offline/process-death file fixtures, the earlier16/16 matrix or source push to PASS.
 Preserve emergency OWNER, old authority/images/UNKNOWN and42pins. Observe the first natural

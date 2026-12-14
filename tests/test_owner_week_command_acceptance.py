@@ -16,13 +16,22 @@ from scripts import owner_week_successor as core
 @pytest.fixture
 def grant():
     operation = 'recovery-20261214-170000-01234567'
-    candidate = contract.FrozenDocument.freeze(dict(operation=operation))
+    paths = dict(owner_unit='fc-owner-' + operation + '.service', expiry_base='fc-route-' + operation,
+        grant_expiry_base='fc-test-' + operation, grants_audit='/offline/grants-' + operation,
+        audit='/offline/route-' + operation, guard_package='/offline/guard-' + operation,
+        sockets={node: '/offline/' + node + '.sock' for node in ('nl1', 'nl2')},
+        socket_units={node: 'fc-test-' + node + '.socket' for node in ('nl1', 'nl2')},
+        proxy_units={node: 'fc-test-' + node + '.service' for node in ('nl1', 'nl2')})
+    generation = dict(operation=operation, paths=paths, components={}, components_sha256='5' * 64,
+        ports=dict(nl1=53212, nl2=53196), carriers=dict(load_view='/offline/view',
+            roots={role: '/offline/' + role for role in ('root', 'load', 'http')}))
+    candidate = contract.FrozenDocument.freeze(dict(operation=operation, generation=generation))
     key = b'offline-non-key-fixture'
     before = b'from="185.251.89.19",restrict,command="test-command" ssh-ed25519 ' + base64.b64encode(key) + b' offline\n'
     path = '/offline/nl/authorized_keys'
     bound = dict(path=path, sha256=core.digest(before), uid=0, gid=0, mode=0o600)
     plan = dict(operation=operation, _sha256='1' * 64, r1=dict(candidate_sha256=candidate.sha256), expires_at=1000,
-        paths=dict(grants_audit='/offline/grants-' + operation, grant_expiry_base='fc-test-' + operation),
+        paths=paths,
         prestate={node: dict(authorized_keys={path: dict(bound, bytes_b64=base64.b64encode(before).decode())})
                   for node in ('NL1', 'NL2')},
         grant_specs={node: [dict(path=path, fingerprint=core.digest(key), command='test-command')]
@@ -38,17 +47,21 @@ def grant():
         entries=[dict(bound, index=0, added_sha256=spec['added_sha256'], after_sha256=spec['after_sha256'])])
     base = plan['paths']['grant_expiry_base']
     units = {suffix: dict(Id=base + suffix, LoadState='loaded',
-                         FragmentPath='/run/systemd/transient/' + base + suffix) for suffix in ('.timer', '.service')}
+        InvocationID='a' * 32 if suffix == '.timer' else '',
+        FragmentPath='/run/systemd/transient/' + base + suffix) for suffix in ('.timer', '.service')}
     units['.timer'].update(ActiveState='active', SubState='waiting', Triggers=base + '.service',
                           TimersCalendar='{ OnCalendar=1970-01-01 00:16:40 UTC ; next_elapse=0 }')
-    units['.service'].update(ActiveState='inactive', ExecStart='path=/usr/bin/python3 ; argv[]=/usr/bin/python3 -I ' +
+    units['.service'].update(ActiveState='inactive', MainPID='0', ExecStart='path=/usr/bin/python3 ; argv[]=/usr/bin/python3 -I ' +
         audit + '/grant_cleanup.py ' + audit + ' ; ignore_errors=no')
     observed = dict(operation=operation, plan_sha256=plan['_sha256'], node='NL1', observed_at=101,
         boot_id='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', monotonic_ns=1000000000, read_only=True,
         audit=dict(directory=True, uid=0, gid=0, mode=0o700, inode=1), intent=grant_intent,
         intent_binding=dict(path=audit + '/grant-intent.json', sha256=contract.sha(grant_intent), uid=0, gid=0, mode=0o600),
         cleanup=dict(path=audit + '/grant_cleanup.py', sha256=verifier.cleanup_sha256, uid=0, gid=0, mode=0o600),
-        units=units, files={path: dict(current=dict(bound, sha256=spec['after_sha256']),
+        units=units, unit_files={suffix: dict(
+            binding=dict(path=units[suffix]['FragmentPath'], uid=0, gid=0, mode=0o644, sha256='6' * 64),
+            metadata=dict(regular=True, nlink=1, inode=4, uid=0, gid=0, mode=0o644))
+            for suffix in ('.timer', '.service')}, files={path: dict(current=dict(bound, sha256=spec['after_sha256']),
             metadata=dict(regular=True, nlink=1, inode=3, uid=0, gid=0, mode=0o600), line_hashes=spec['line_hashes'],
             before=dict(path=audit + '/0-before', sha256=bound['sha256'], uid=0, gid=0, mode=0o600),
             after=dict(path=audit + '/0-after', sha256=spec['after_sha256'], uid=0, gid=0, mode=0o600))})
@@ -61,12 +74,14 @@ def test_complete_readback_requires_actual_grants_and_cleanup_not_ack(grant):
     assert result['target'] == 'NL1'
     assert 'ack' not in evidence and 'result' not in evidence['observation']
     assert result['grants']
+    assert len(result['resources']) == 3
+    assert 'MainPID' not in evidence['observation']['units']['.timer']
 
 
 @pytest.mark.parametrize('change', ['operation', 'candidate', 'plan', 'admission', 'stage', 'command',
     'target', 'source', 'intent', 'clock', 'future', 'boot', 'node', 'grant', 'duplicate', 'old',
     'metadata', 'saved-before', 'intent-file', 'cleanup-source', 'timer', 'calendar', 'trigger',
-    'unit-owner', 'exec', 'partial', 'verdict-only'])
+    'unit-owner', 'exec', 'partial', 'verdict-only', 'bool-uid', 'bool-index', 'unit-file', 'unit-process'])
 def test_incomplete_foreign_or_conflicting_readback_is_not_applied(grant, change):
     verifier, command, intent, evidence = grant
     evidence = copy.deepcopy(evidence)
@@ -94,6 +109,10 @@ def test_incomplete_foreign_or_conflicting_readback_is_not_applied(grant, change
     elif change == 'exec': observed['units']['.service']['ExecStart'] += ' foreign'
     elif change == 'partial': observed['files'] = {}
     elif change == 'verdict-only': evidence = {'ack': True, 'exit': 0, 'result': 'APPLIED'}
+    elif change == 'bool-uid': observed['audit']['uid'] = False
+    elif change == 'bool-index': observed['intent']['entries'][0]['index'] = False
+    elif change == 'unit-file': observed['unit_files']['.timer']['binding']['path'] += '.foreign'
+    elif change == 'unit-process': observed['units']['.service']['MainPID'] = '12'
     with pytest.raises((core.Rejected, KeyError, TypeError)):
         verifier.verify(command, intent, evidence, 101)
 

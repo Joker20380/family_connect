@@ -9,6 +9,7 @@ import re
 from scripts import owner_week_preflight as preflight
 from scripts import owner_week_production_contract as contract
 from scripts import owner_week_successor as core
+from scripts import owner_week_transition_evidence as transition
 
 
 SCHEMA = 'fc-owner-native-command-readback-v1'
@@ -26,12 +27,14 @@ for entry in intent['entries']:
  files[path]=dict(current=binding(path),metadata=command_stat(path),
   before=binding(before),after=binding(after),
   line_hashes=[hashlib.sha256(line).hexdigest() for line in secure_read(path).splitlines()])
-properties=['Id','LoadState','ActiveState','SubState','UnitFileState','FragmentPath','ExecStart','TimersCalendar','Triggers']
+properties=['Id','LoadState','ActiveState','SubState','UnitFileState','FragmentPath','ExecStart','TimersCalendar','Triggers','MainPID','InvocationID']
 units={suffix:unit_state(plan['paths']['grant_expiry_base']+suffix,properties) for suffix in ('.service','.timer')}
+unit_files={suffix:dict(binding=binding(value['FragmentPath']),metadata=command_stat(value['FragmentPath']))
+ for suffix,value in units.items()}
 print(json.dumps(dict(operation=plan['operation'],plan_sha256=plan['_sha256'],node=node,
  observed_at=int(time.time()),boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
  monotonic_ns=time.monotonic_ns(),audit=command_stat(audit),intent=intent,
- intent_binding=binding(audit/'grant-intent.json'),files=files,units=units,
+ intent_binding=binding(audit/'grant-intent.json'),files=files,units=units,unit_files=unit_files,
  cleanup=binding(audit/'grant_cleanup.py'),read_only=True)))
 '''
 
@@ -67,18 +70,19 @@ def expected_grants(plan, node):
 
 
 class NativeCommandAcceptance:
-    def __init__(self, candidate, plan, cleanup_source):
+    def __init__(self, candidate, plan, cleanup_source, stage_intent=None):
         self.candidate = candidate
         self.plan = plan
         self.cleanup_sha256 = core.digest(cleanup_source.encode())
         self.source_sha256 = core.digest(Path(__file__).read_bytes())
+        self.stage_intent_sha256 = contract.sha(stage_intent) if stage_intent is not None else None
         core.require(plan['operation'] == candidate.value['operation'] and
                      plan['r1']['candidate_sha256'] == candidate.sha256, 'COMMAND_NATIVE_PLAN_SCOPE')
 
     def envelope(self, command, intent, observation):
         return dict(schema=SCHEMA, operation=self.plan['operation'], candidate_sha256=self.candidate.sha256,
             native_plan_sha256=self.plan['_sha256'], admission_sha256=intent['admission_sha256'],
-            stage_intent_sha256=intent['stage_intent_sha256'], intent_sha256=contract.sha(intent),
+            stage_intent_sha256=self.stage_intent_sha256 or intent['stage_intent_sha256'], intent_sha256=contract.sha(intent),
             command_sha256=contract.sha(intent['command']), source_sha256=command.source_sha256,
             target=command.target, stage=command.stage, observation=observation)
 
@@ -95,7 +99,11 @@ class NativeCommandAcceptance:
                      type(observed['monotonic_ns']) is int and observed['monotonic_ns'] > 0 and
                      re.fullmatch(r'[a-f0-9-]{36}', observed['boot_id']), 'COMMAND_READBACK_TIME_OR_SCOPE')
         if command.stage == 'PREPARE_NEW_GENERATION':
-            return self.grants(command, observed)
+            core.require(observed['observed_at'] < self.plan['expires_at'], 'GRANT_READBACK_EXPIRED')
+            facts = self.grants(command, observed)
+            if 'generation' in self.candidate.value:
+                facts['resources'] = self.grant_resources(command, observed)
+            return facts
         raise core.Rejected('NATIVE_SEMANTIC_STAGE_NOT_IMPLEMENTED')
 
     def grants(self, command, observed):
@@ -112,19 +120,22 @@ class NativeCommandAcceptance:
                      set(observed['files']) == set(expected), 'GRANT_EXACT_FILE_SET')
         audit = self.plan['paths']['grants_audit']
         metadata = observed['audit']
-        core.require(metadata['directory'] is True and metadata['uid'] == metadata['gid'] == 0 and
+        core.require(all(type(metadata[key]) is int for key in ('uid', 'gid', 'mode', 'inode')) and
+                     metadata['directory'] is True and metadata['uid'] == metadata['gid'] == 0 and
                      metadata['mode'] == 0o700 and metadata['inode'] > 0, 'GRANT_AUDIT_OWNERSHIP')
         for index, entry in enumerate(entries):
             path = entry['path']
             spec = expected[path]
             before = {key: spec['before'][key] for key in ('path', 'sha256', 'uid', 'gid', 'mode')}
-            core.require(entry == dict(before, index=index, added_sha256=spec['added_sha256'],
+            core.require(all(type(entry[key]) is int for key in ('index', 'uid', 'gid', 'mode')) and
+                         entry == dict(before, index=index, added_sha256=spec['added_sha256'],
                                        after_sha256=spec['after_sha256']), 'GRANT_INTENT_PRESTATE_CHANGED')
             actual = observed['files'][path]
             core.require(actual['current'] == dict(before, sha256=spec['after_sha256']) and
                          actual['line_hashes'] == spec['line_hashes'], 'GRANT_ACTUAL_CONTENT_CHANGED')
             metadata = actual['metadata']
-            core.require(metadata['regular'] is True and metadata['nlink'] == 1 and metadata['inode'] > 0 and
+            core.require(all(type(metadata[key]) is int for key in ('uid', 'gid', 'mode', 'inode', 'nlink')) and
+                         metadata['regular'] is True and metadata['nlink'] == 1 and metadata['inode'] > 0 and
                          all(metadata[key] == before[key] for key in ('uid', 'gid', 'mode')), 'GRANT_FILE_OWNERSHIP')
             for suffix, digest in (('before', before['sha256']), ('after', spec['after_sha256'])):
                 core.require(actual[suffix] == dict(path=audit + '/' + str(index) + '-' + suffix,
@@ -151,4 +162,39 @@ class NativeCommandAcceptance:
             audit + '/grant_cleanup.py ' + audit + ' ; ignore_errors=no' and
             service['ActiveState'] == 'inactive', 'GRANT_CLEANUP_EXECUTABLE')
         return dict(target=node, grants={path: observed['files'][path]['current'] for path in expected},
-                    audit=observed['audit'], units=units, observed_at=observed['observed_at'])
+                    audit=observed['audit'], units=units, observed_at=observed['observed_at'],
+                    native_receipt=observed['intent'])
+
+    def grant_resources(self, command, observed):
+        catalog = transition.resource_catalog(self.candidate.value['generation'])
+        resources = {}
+        for identity, spec in catalog.items():
+            if spec['host'] != command.target or spec['stage'] != command.stage:
+                continue
+            facts = {key: spec[key] for key in ('host', 'category', 'name', 'component_manifest_sha256', 'path')}
+            if spec['category'] == 'directories':
+                metadata = observed['audit']
+                content_sha256 = contract.sha(dict(intent=observed['intent_binding'], cleanup=observed['cleanup'],
+                                                   files=observed['files']))
+            else:
+                core.require(spec['category'] == 'units', 'GRANT_RESOURCE_CATEGORY')
+                suffix = '.timer' if spec['name'].endswith('.timer') else '.service'
+                state = observed['units'][suffix]
+                entry = observed['unit_files'][suffix]
+                metadata = entry['metadata']
+                core.require(metadata['regular'] is True and metadata['nlink'] == 1 and
+                             entry['binding']['path'] == spec['path'] and
+                             all(entry['binding'][key] == metadata[key] for key in ('uid', 'gid', 'mode')),
+                             'GRANT_UNIT_FILE_METADATA')
+                content_sha256 = contract.checksum(entry['binding']['sha256'])
+                facts['unit_readback'] = dict(id=state['Id'], operation=self.plan['operation'],
+                    fragment_path=state['FragmentPath'], boot_id=observed['boot_id'],
+                    invocation_id=state['InvocationID'],
+                    main_pid=int(state['MainPID']) if suffix == '.service' else 0,
+                    load_state=state['LoadState'], active_state=state['ActiveState'])
+            facts.update({key: metadata[key] for key in ('uid', 'gid', 'mode', 'inode')})
+            facts.update(content_sha256=content_sha256, approved_files=spec['approved_files'])
+            transition.validate_resource_facts(spec, facts, self.plan['operation'])
+            resources[identity] = facts
+        core.require(len(resources) == 3, 'GRANT_RESOURCE_CATALOG')
+        return resources

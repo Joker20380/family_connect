@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import shlex
 import json
+import os
 import subprocess
 
 from scripts import owner_week_adapter as adapter
@@ -77,13 +78,53 @@ class PinnedPrimitives:
         self.scoped = scoped
         self.authorization = authorization
         self.live_inventory = live_inventory
+        self.execution_context = None
 
     def scoped_composition(self):
         from scripts import owner_week_native_plan
         core.require(type(self.scoped) is dict and set(self.scoped) == {'candidate', 'previous', 'sources'},
                      'NATIVE_SCOPE_REQUIRED')
-        return owner_week_native_plan.composition(self.successor_root, self.scoped['previous'],
+        composition = owner_week_native_plan.composition(self.successor_root, self.scoped['previous'],
             self.scoped['candidate'], self.tools, self.scoped['sources'])
+        original = composition['route']._receipt
+        def receipt(plan, phase):
+            path = self.successor_root / 'receipts' / (phase + '.json')
+            if os.path.lexists(path):
+                return original(plan, phase)
+            return self.resolved_native_receipt(plan, phase)
+        composition['route']._receipt = receipt
+        return composition
+
+    def resolved_native_receipt(self, plan, phase):
+        from scripts import owner_week_production_backend as backend
+        from scripts import owner_week_durable_ledger as ledger
+        core.require(self.execution_context is not None and phase in ('grants-NL1', 'grants-NL2'),
+                     'NATIVE_RECEIPT_UNRESOLVED')
+        root, candidate, admission = self.execution_context
+        core.require(candidate.raw == self.scoped['candidate'].raw and
+                     plan['r1']['candidate_sha256'] == candidate.sha256, 'NATIVE_RECEIPT_EXECUTION_SCOPE')
+        stage = 'PREPARE_NEW_GENERATION'
+        index = adapter.STAGES.index(stage)
+        state = ledger.DurableLedger(root).inspect_operation(candidate.value['operation'])
+        core.require(not state['unknown'] and len(state['intents']) > index and
+                     len(state['effective_terminals']) > index and
+                     state['effective_terminals'][index]['outcome'] == 'APPLIED', 'NATIVE_RECEIPT_STAGE_UNRESOLVED')
+        stage_intent = state['intents'][index]
+        dispatch = backend.DurableDispatch(root / (str(index).zfill(2) + '-dispatch'), candidate, admission,
+            self.commands(candidate)[stage], acceptance=self.command_acceptance(stage_intent), stage_intent=stage_intent)
+        with dispatch.executing():
+            proof = dispatch.recovery()
+            core.require(proof['substantive_acceptance'] is True, 'NATIVE_RECEIPT_COMMAND_UNRESOLVED')
+            terminal = state['effective_terminals'][index]
+            core.require(terminal.get('command_context') == dispatch.context() and
+                         terminal.get('command_chain_sha256') == contract.sha(proof['dispatch']) and
+                         terminal['resources'] == dispatch.accepted_resources(), 'NATIVE_RECEIPT_STAGE_PROOF_CHANGED')
+            selected = next(index for index, command in enumerate(dispatch.commands) if command.name == phase)
+            records = [record for record in proof['dispatch']['resolutions'] if record['index'] == selected]
+            result = records[-1]['evaluation']['facts']['native_receipt']
+            core.require(result['operation'] == plan['operation'] and result['plan_sha256'] == plan['_sha256'],
+                         'NATIVE_RECEIPT_PLAN_CHANGED')
+            return result
 
     def verify_sources(self):
         contract.verify_sources()
@@ -223,14 +264,14 @@ class PinnedPrimitives:
             return self.scoped_composition()['plan']
         return self.route.load_plan(self.successor_root)
 
-    def command_acceptance(self):
+    def command_acceptance(self, stage_intent=None):
         self.verify_sources()
         core.require(self.scoped is not None, 'SCOPED_COMMAND_ACCEPTANCE_REQUIRED')
         composition = self.scoped_composition()
         return command_acceptance.NativeCommandAcceptance(self.scoped['candidate'], composition['plan'],
-                                                          composition['route'].GRANT_CLEANUP)
+                                                          composition['route'].GRANT_CLEANUP, stage_intent)
 
-    def read_command(self, command, intent):
+    def read_command(self, command, intent, *, stage_intent=None):
         self.verify_sources()
         composition = self.scoped_composition()
         plan = composition['plan']
@@ -240,7 +281,7 @@ class PinnedPrimitives:
             observed = composition['route'].remote_json(plan, command.target,
                 command_acceptance.GRANTS_READBACK, dict(plan=plan, node=command.target),
                 timeout=30, evidence_dir=self.successor_root / 'evidence')
-            return self.command_acceptance().envelope(command, intent, observed)
+            return self.command_acceptance(stage_intent).envelope(command, intent, observed)
         raise core.Rejected('NATIVE_SEMANTIC_STAGE_NOT_IMPLEMENTED')
 
     def validate_predecessor(self, trust, trusted_sha256, now):

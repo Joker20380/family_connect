@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from enum import Enum
 import os
+from pathlib import Path
 
 from scripts import owner_week_adapter as adapter
 from scripts import owner_week_successor as core
@@ -68,6 +69,16 @@ def resource_catalog(generation):
                         mode=0o644 if category == 'units' else 0o660 if category == 'sockets' else 0o700)
                     if category == 'units' and scope == 'OWNER':
                         result[identity]['path'] = '/run/user/' + str(os.geteuid()) + '/systemd/transient/' + str(resource)
+                    if category == 'units' and str(resource) in {
+                            base + suffix for base in (paths['expiry_base'], paths['grant_expiry_base'])
+                            for suffix in ('.service', '.timer')}:
+                        result[identity]['path'] = '/run/systemd/transient/' + str(resource)
+                    if stage == 'PREPARE_LOGIN_LAUNCHER':
+                        config = Path(os.environ.get('XDG_CONFIG_HOME', str(Path.home() / '.config')))
+                        core.require(config.is_absolute() and config.resolve() == config, 'LOGIN_CONFIG_PATH')
+                        result[identity].update(path=str(config / 'systemd/user' / str(resource)), mode=0o600)
+                    if category == 'directories' and resource == paths['guard_package']:
+                        result[identity]['mode'] = 0o755
                 if category == 'sockets':
                     node = next(node for node, path in paths['sockets'].items() if path == resource)
                     result[identity]['bound_unit'] = paths['socket_units'][node]
@@ -152,7 +163,9 @@ def validate_resource_facts(spec, facts, operation):
         expected_unit = spec['name'] if spec['category'] == 'units' else spec['bound_unit']
         expected_path = spec['path'] if spec['category'] == 'units' else '/run/systemd/system/' + expected_unit
         core.require(unit['id'] == expected_unit and unit['operation'] == operation and
-                     unit['fragment_path'] == expected_path and unit['invocation_id'] and unit['boot_id'] and
+                     unit['fragment_path'] == expected_path and unit['boot_id'] and
+                     (unit['invocation_id'] or (unit['active_state'] == 'inactive' and
+                         type(unit.get('main_pid')) is int and unit['main_pid'] == 0)) and
                      unit['load_state'] == 'loaded' and unit['active_state'] in ('active', 'inactive'), 'UNIT_OWNERSHIP')
         if spec['category'] == 'sockets':
             core.require(unit['listen_stream'] == spec['path'] and unit['active_state'] == 'active', 'SOCKET_UNIT_BINDING')
@@ -169,13 +182,16 @@ def validate_resource_facts(spec, facts, operation):
                          process['fd_path'].startswith('/proc/' + str(process['pid']) + '/fd/'), 'PORT_PROCESS_FD_BINDING')
 
 
-def verify_resources(plan, admission, stage, current, journal, now):
+def verify_resources(plan, admission, stage, current, journal, now, command_resources=None):
     value = plan.value
     catalog = resource_catalog(value['generation'])
     core.require(set(current['resources']) == set(catalog), 'RESOURCE_OBSERVATIONS_INCOMPLETE')
     completed = verify_journal(journal, plan, admission, now)
     core.require(stage not in completed, 'COMPLETED_EFFECT_NO_REPLAY')
     core.require(len(journal) == adapter.STAGES.index(stage), 'STAGE_PREREQUISITES')
+    command_resources = {} if command_resources is None else command_resources
+    core.require(type(command_resources) is dict and command_resources.keys() <= {
+        identity for identity, spec in catalog.items() if spec['stage'] == stage}, 'COMMAND_RESOURCE_STAGE_SCOPE')
     occupied = {category: set() for category in ('ports', 'units', 'sockets', 'directories')}
     classifications = {}
     for identity, spec in catalog.items():
@@ -183,12 +199,21 @@ def verify_resources(plan, admission, stage, current, journal, now):
         core.require(observed['observed_at'] == now and type(observed['present']) is bool, 'RESOURCE_READBACK_TIME')
         terminal = completed.get(spec['stage'])
         if not observed['present']:
-            core.require(terminal is None, 'CONFIRMED_RESOURCE_DISAPPEARED')
+            core.require(terminal is None and identity not in command_resources, 'CONFIRMED_RESOURCE_DISAPPEARED')
             classifications[identity] = ResourceState.ABSENT.value
             continue
         occupied[spec['category']].add(spec['name'])
         if observed['operation'] != value['operation']:
             classifications[identity] = ResourceState.FOREIGN.value
+            continue
+        if terminal is None and identity in command_resources and observed['plan_sha256'] == plan.sha256:
+            facts = observed['facts']
+            validate_resource_facts(spec, facts, value['operation'])
+            core.require(facts == command_resources[identity], 'COMMAND_RESOURCE_CHANGED')
+            if spec['category'] == 'sockets':
+                core.require(facts['gid'] == current['predecessor']['route']['sockets'][spec['gid_source']]['gid'],
+                             'SOCKET_GROUP_CHANGED')
+            classifications[identity] = ResourceState.VERIFIED_OWN_STAGED.value
             continue
         if terminal is None or observed['plan_sha256'] != plan.sha256:
             classifications[identity] = ResourceState.UNKNOWN.value

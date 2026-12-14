@@ -86,6 +86,33 @@ def test_existing_primitives_use_scoped_plan_but_readiness_stays_closed(native_p
         native_primitives.install_successor_grant('NL1')
 
 
+def test_missing_native_receipt_needs_verified_dispatch_not_file_presence(native_package, emergency):
+    value = native_package
+    native_primitives = primitives.PinnedPrimitives(value['tools'], emergency['root'], value['directory'],
+        Path.home() / '.local/lib/family-connect/owner-autostart-20261208/fc_owner_autostart.py',
+        scoped={name: value[name] for name in ('candidate', 'previous', 'sources')})
+    composition = native_primitives.scoped_composition()
+    for phase in ('grants-NL1', 'grants-NL2', 'prepare', 'forward'):
+        with pytest.raises(core.Rejected, match='NATIVE_RECEIPT_UNRESOLVED'):
+            composition['route']._receipt(composition['plan'], phase)
+    assert not list((value['directory'] / 'receipts').iterdir())
+
+
+def test_existing_foreign_receipt_is_not_replaced_by_resolution(native_package, emergency):
+    value = native_package
+    native_primitives = primitives.PinnedPrimitives(value['tools'], emergency['root'], value['directory'],
+        Path.home() / '.local/lib/family-connect/owner-autostart-20261208/fc_owner_autostart.py',
+        scoped={name: value[name] for name in ('candidate', 'previous', 'sources')})
+    composition = native_primitives.scoped_composition()
+    path = value['directory'] / 'receipts/grants-NL1.json'
+    raw = core.canonical(dict(operation='foreign', plan_sha256='0' * 64, result={}))
+    path.write_bytes(raw)
+    path.chmod(0o600)
+    with pytest.raises(RuntimeError, match='PHASE_RECEIPT_MISMATCH'):
+        composition['route']._receipt(composition['plan'], 'grants-NL1')
+    assert path.read_bytes() == raw
+
+
 @pytest.mark.parametrize('change', ['operation', 'ports', 'runtime', 'sources', 'parent', 'carrier'])
 def test_modified_native_plan_refused_even_with_new_local_digest(native_package, change):
     root = native_package['directory']

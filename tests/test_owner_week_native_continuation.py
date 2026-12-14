@@ -232,3 +232,27 @@ def test_changed_validator_source_requires_new_qualification(dispatch):
     other.acceptance.source_sha256 = 'f' * 64
     assert other.inspect()['unknown']
     assert not other.recovery()['substantive_acceptance']
+
+
+@pytest.mark.parametrize('with_result', [False, True])
+def test_original_dispatch_format_can_be_resolved_without_rewriting_history(dispatch, with_result):
+    original = backend.DurableDispatch(dispatch.store.root, dispatch.candidate, dispatch.admission, dispatch.commands)
+    intent = original.begin(0, 100)
+    effect(original, 0)
+    if with_result:
+        original.finish(intent, None, None, dict(reason='LOST_ACK'))
+    retained = {path.name: path.read_bytes() for path in dispatch.store.root.glob('*.json')}
+    result = resume(dispatch)
+    assert result['substantive_acceptance'] is True
+    assert all((dispatch.store.root / name).read_bytes() == raw for name, raw in retained.items())
+    assert result['dispatch']['resolutions'][0]['intent_sha256'] == contract.sha(intent)
+    assert result['dispatch']['resolutions'][0]['stage_intent_sha256'] == contract.sha(dispatch.stage_intent)
+
+
+def test_original_command_before_current_stage_intent_cannot_be_adopted(dispatch):
+    original = backend.DurableDispatch(dispatch.store.root, dispatch.candidate, dispatch.admission, dispatch.commands)
+    original.begin(0, 99)
+    effect(original, 0)
+    assert dispatch.inspect()['unknown']
+    with pytest.raises(core.Rejected, match='COMMAND_CHAIN_UNKNOWN_NO_REPLAY'):
+        resume(dispatch)

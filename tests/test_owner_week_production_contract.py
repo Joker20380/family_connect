@@ -712,6 +712,69 @@ def test_honest_staged_resources_through_switch_and_original_expiry(scenario):
     assert accept(scenario, receipt).origin == 'OFFLINE_ACCEPTED_GENERATION'
 
 
+@pytest.mark.parametrize('change', [None, 'unproved', 'foreign', 'missing', 'changed', 'expired', 'other-stage'])
+def test_compound_stage_requires_matching_accepted_command_resources(scenario, change):
+    stage = 'PREPARE_NEW_GENERATION'
+    index = adapter.STAGES.index(stage)
+    now = scenario['now'] + 1
+    journal = journal_for(scenario, now)[:index]
+    current = current_for(scenario, journal, now)
+    catalog = transition.resource_catalog(scenario['plan'].value['generation'])
+    command_resources = {}
+    for identity, spec in catalog.items():
+        if spec['host'] == 'NL1' and spec['stage'] == stage:
+            facts = resource_facts(spec, scenario['plan'].value['operation'], scenario)
+            command_resources[identity] = facts
+            current['resources'][identity] = dict(present=True, observed_at=now,
+                operation=scenario['plan'].value['operation'], plan_sha256=scenario['plan'].sha256,
+                facts=copy.deepcopy(facts))
+            current['occupied'][spec['category']].append(spec['name'])
+    identity = next(iter(command_resources))
+    if change == 'unproved': command_resources = {}
+    elif change == 'foreign': current['resources'][identity]['operation'] = 'foreign'
+    elif change == 'missing': current['resources'][identity]['present'] = False
+    elif change == 'changed': current['resources'][identity]['facts']['inode'] += 1
+    elif change == 'expired': now = scenario['raw']['expires_at']
+    elif change == 'other-stage': command_resources['OWNER:foreign-resource'] = command_resources[identity]
+    if change is not None:
+        with pytest.raises(contract.Rejected):
+            contract.check_stage_boundary(stage, admission(scenario), scenario['plan'], scenario['final'],
+                scenario['previous'], now, current, command_resources=command_resources)
+    else:
+        assert contract.check_stage_boundary(stage, admission(scenario), scenario['plan'], scenario['final'],
+            scenario['previous'], now, current, command_resources=command_resources) == contract.SCOPE
+        assert len(current['journal']) == index
+
+
+def test_native_catalog_uses_real_transient_and_login_paths(scenario):
+    generation = scenario['plan'].value['generation']
+    catalog = transition.resource_catalog(generation)
+    for spec in catalog.values():
+        if spec['category'] == 'units' and spec['name'].startswith(generation['paths']['grant_expiry_base']):
+            assert spec['path'] == '/run/systemd/transient/' + spec['name']
+        if spec['stage'] == 'PREPARE_LOGIN_LAUNCHER':
+            config = Path(os.environ.get('XDG_CONFIG_HOME', str(Path.home() / '.config')))
+            assert spec['path'] == str(config / 'systemd/user' / spec['name'])
+            assert spec['mode'] == 0o600
+        if spec['category'] == 'directories' and spec['name'] == generation['paths']['guard_package']:
+            assert spec['mode'] == 0o755
+
+
+@pytest.mark.parametrize('pid,active,valid', [(0, 'inactive', True), (1, 'inactive', False),
+    (0, 'active', False), (False, 'inactive', False)])
+def test_never_started_owned_unit_needs_zero_pid_not_invented_invocation(scenario, pid, active, valid):
+    generation = scenario['plan'].value['generation']
+    spec = next(spec for spec in transition.resource_catalog(generation).values()
+                if spec['category'] == 'units' and spec['stage'] == 'PREPARE_NEW_GENERATION')
+    facts = resource_facts(spec, generation['operation'], scenario)
+    facts['unit_readback'].update(invocation_id='', main_pid=pid, active_state=active)
+    if valid:
+        transition.validate_resource_facts(spec, facts, generation['operation'])
+    else:
+        with pytest.raises(contract.Rejected, match='UNIT_OWNERSHIP'):
+            transition.validate_resource_facts(spec, facts, generation['operation'])
+
+
 @pytest.mark.parametrize('kind', ['foreign', 'unknown', 'disappeared', 'uid', 'gid', 'mode', 'hash', 'path',
     'pid', 'unit', 'intent', 'terminal', 'occupied_cleared', 'missing', 'replay', 'predecessor'])
 def test_staged_resource_negatives(scenario, kind):
