@@ -28,10 +28,13 @@ OWNER-SUCCESSOR-FROM-EMERGENCY in dad9/base00bbbf5c, no delegation or production
 Command-resolution/no-replay source and exact NL-grant evidence adapter are implemented;
 grant command→stage translation and compound resource checks now exist; remaining semantic collectors, strict isolated
 admission, accepted-generation reader/writer and final sealed-runner physical chain remain open.
-The login installer now records ownership/prestate; real logout/login qualification is not implied.
+The login installer records ownership/prestate and has an independent native command readback;
+cleanup/restore and real logout/login qualification are not implied.
 Grant-stage lost-terminal/UNKNOWN recovery now appends evidence without replay; its positive stage tests
 remain explicitly offline schema fixtures, not the requested full native physical recovery qualification.
 Exact ledger filenames/stage indices are checked; foreign aliases cannot substitute for chain entries.
+Late readback cannot erase UNKNOWN or renew a deadline. Sealed13-source preboot passes, while
+strict isolated StageExecutor admission and the full physical/native-generation gates remain open.
 One NEXT: finish native continuation across every stage, then qualify the complete exact capsule,
 including actual scheduled issuance through NEW and worker TTL/collect→switch measurement.
 Do not promote offline/process-death file fixtures, the earlier16/16 matrix or source push to PASS.

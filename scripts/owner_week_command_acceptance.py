@@ -1,8 +1,10 @@
 """Semantic command evidence. Transport acknowledgements are never authority."""
 
+import ast
 import base64
 import datetime
 import hashlib
+import os
 from pathlib import Path
 import re
 
@@ -38,6 +40,35 @@ print(json.dumps(dict(operation=plan['operation'],plan_sha256=plan['_sha256'],no
  cleanup=binding(audit/'grant_cleanup.py'),read_only=True)))
 '''
 
+LOGIN_READBACK = r'''
+import hashlib,json,os,stat,sys,time
+from pathlib import Path
+request=json.load(sys.stdin)
+path=Path(request['script'])
+descriptor=os.open(path,os.O_RDONLY|os.O_NOFOLLOW)
+try:
+ metadata=os.fstat(descriptor)
+ if not (stat.S_ISREG(metadata.st_mode) and metadata.st_nlink==1 and metadata.st_uid==os.geteuid()
+  and stat.S_IMODE(metadata.st_mode)==0o400):raise RuntimeError('LOGIN_READER_SOURCE_METADATA')
+ with os.fdopen(descriptor,'rb',closefd=False) as stream:source=stream.read(1<<20)
+ if hashlib.sha256(source).hexdigest()!=request['source_sha256']:raise RuntimeError('LOGIN_READER_SOURCE_CHANGED')
+finally:os.close(descriptor)
+namespace=dict(__name__='_independent_owner_login_readback',__file__=str(path))
+exec(compile(source,str(path),'exec'),namespace)
+status=namespace['installed_status']()
+process=namespace['r1_owner_process']()
+paths=namespace['r2_paths']()
+intent=json.loads(namespace['read_file'](namespace['r2_catalog_intent_path']())[0])
+settings=json.loads(namespace['read_file'](paths['settings'])[0])
+actual={name:namespace['r2_resource'](target) for name,target in paths.items()}
+config=namespace['PLAN_DIR']/'owner-package/owner.json'
+print(json.dumps(dict(operation=namespace['OPERATION'],plan_sha256=namespace['PLAN_SHA'],read_only=True,
+ observed_at=int(time.time()),monotonic_ns=time.monotonic_ns(),
+ boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),status=status,
+ process=process,intent=intent,settings=settings,actual_resources=actual,
+ script_binding=namespace['binding'](path),config_binding=namespace['binding'](config))))
+'''
+
 
 def expected_grants(plan, node):
     expiry = datetime.datetime.fromtimestamp(plan['expires_at'], datetime.timezone.utc).strftime('%Y%m%d%H%M%SZ')
@@ -70,12 +101,13 @@ def expected_grants(plan, node):
 
 
 class NativeCommandAcceptance:
-    def __init__(self, candidate, plan, cleanup_source, stage_intent=None):
+    def __init__(self, candidate, plan, cleanup_source, stage_intent=None, login_source=None):
         self.candidate = candidate
         self.plan = plan
         self.cleanup_sha256 = core.digest(cleanup_source.encode())
         self.source_sha256 = core.digest(Path(__file__).read_bytes())
         self.stage_intent_sha256 = contract.sha(stage_intent) if stage_intent is not None else None
+        self.login_source = login_source
         core.require(plan['operation'] == candidate.value['operation'] and
                      plan['r1']['candidate_sha256'] == candidate.sha256, 'COMMAND_NATIVE_PLAN_SCOPE')
 
@@ -104,7 +136,95 @@ class NativeCommandAcceptance:
             if 'generation' in self.candidate.value:
                 facts['resources'] = self.grant_resources(command, observed)
             return facts
+        if command.stage == 'PREPARE_LOGIN_LAUNCHER':
+            return self.login(command, observed)
         raise core.Rejected('NATIVE_SEMANTIC_STAGE_NOT_IMPLEMENTED')
+
+    def login(self, command, observed):
+        core.require(command.target == 'OWNER' and command.name == 'login-install' and
+                     self.login_source is not None and core.digest(self.login_source) == command.source_sha256,
+                     'LOGIN_COMMAND_SOURCE_REQUIRED')
+        core.require(observed['observed_at'] < self.plan['forward_expires_at'], 'LOGIN_READBACK_EXPIRED')
+        root = Path(command.paths[1])
+        catalog = transition.resource_catalog(self.candidate.value['generation'])
+        selected = {identity: spec for identity, spec in catalog.items() if spec['stage'] == command.stage}
+        core.require(len(selected) == 1, 'LOGIN_UNIT_CATALOG')
+        identity, spec = next(iter(selected.items()))
+        unit = Path(spec['path'])
+        paths = dict(root=root, script=root / 'fc_owner_autostart.py', settings=root / 'settings.json',
+            intent=root / 'install-intent.json', receipt=root / 'installed.json', unit=unit,
+            enablement=unit.parent / 'default.target.wants' / unit.name)
+        status = observed['status']
+        record, original, actual = status['resource_catalog'], observed['intent'], observed['actual_resources']
+        configuration = contract.sha(self.candidate.value['generation']['owner'])
+        for value in (record, original):
+            core.require(value['operation'] == self.plan['operation'] and value['plan_sha256'] == self.plan['_sha256']
+                and value['config_sha256'] == configuration and value['expires_at'] == self.plan['expires_at'],
+                'LOGIN_CATALOG_CONTEXT')
+        core.require(record['intent_sha256'] == contract.sha(original) and record['resources'] == actual and
+                     set(actual) == set(paths) and set(original['resources']) == set(paths), 'LOGIN_CATALOG_CHAIN')
+        for name, path in paths.items():
+            core.require(original['resources'][name] == dict(path=str(path), present=False), 'LOGIN_FOREIGN_PRESTATE')
+            item = actual[name]
+            core.require(item['path'] == str(path) and item['present'] is True and
+                all(type(item[key]) is int for key in ('uid', 'gid', 'inode', 'device', 'mode')) and
+                item['uid'] == os.geteuid() and item['gid'] == os.getegid() and item['inode'] > 0,
+                'LOGIN_RESOURCE_OWNERSHIP')
+            if name == 'enablement':
+                core.require(item['kind'] == 'symlink' and
+                    os.path.normpath(os.path.join(path.parent, item['target'])) == str(unit), 'LOGIN_ENABLEMENT_TARGET')
+            else:
+                mode = 0o700 if name == 'root' else 0o400 if name in ('script', 'settings') else 0o600
+                core.require(item['kind'] == ('directory' if name == 'root' else 'file') and item['mode'] == mode,
+                             'LOGIN_RESOURCE_MODE')
+        core.require(actual['script']['sha256'] == command.source_sha256 and
+            observed['script_binding'] == dict(path=command.paths[0], sha256=command.source_sha256,
+                uid=os.geteuid(), gid=os.getegid(), mode=0o400) and
+            observed['config_binding'] == dict(path=self.plan['local']['root'] + '/owner-package/owner.json',
+                sha256=configuration, uid=os.geteuid(), gid=os.getegid(), mode=0o400), 'LOGIN_INPUT_FILES_CHANGED')
+        settings = observed['settings']
+        core.require(set(settings) == {'schema', 'uid', 'operation', 'expiry', 'agent_hint'} and
+            settings['schema'] == 1 and type(settings['uid']) is int and settings['uid'] == os.geteuid() and
+            settings['operation'] == self.plan['operation'] and settings['expiry'] == self.plan['expires_at'] and
+            settings['agent_hint'] == self.plan['local']['agent_socket'] and
+            actual['settings']['sha256'] == contract.sha(settings), 'LOGIN_SETTINGS_CHANGED')
+        functions = [node for node in ast.parse(self.login_source).body
+                     if isinstance(node, ast.FunctionDef) and node.name == 'render_unit']
+        core.require(len(functions) == 1, 'LOGIN_UNIT_RENDERER')
+        scope = dict(re=re, require=core.require, EXPIRY=self.plan['expires_at'])
+        exec(compile(ast.Module(body=functions, type_ignores=[]), '<bound-login-unit-renderer>', 'exec'), scope)
+        expected = scope['render_unit'](paths['script'], paths['settings'], command.source_sha256,
+                                        actual['settings']['sha256'])
+        core.require(actual['unit']['sha256'] == core.digest(expected), 'LOGIN_UNIT_CONTENT_CHANGED')
+        core.require(status['resource_catalog_binding'] == dict(path=str(root / 'resources.json'),
+            sha256=contract.sha(record), uid=os.geteuid(), gid=os.getegid(), mode=0o600) and
+            record['linger'] == original['linger'] and record['preserved_parents'] == original['parents'],
+            'LOGIN_CATALOG_BINDING_CHANGED')
+        launcher, owner, process = status['launcher'], status['owner'], observed['process']
+        core.require(launcher['Id'] == unit.name and launcher['LoadState'] == 'loaded' and
+            launcher['ActiveState'] == 'active' and launcher['FragmentPath'] == str(unit) and
+            launcher['UnitFileState'] == 'enabled' and launcher['InvocationID'], 'LOGIN_LAUNCHER_BINDING')
+        expected_exec = 'path=/usr/bin/python3 ; argv[]=/usr/bin/python3 -I ' + str(paths['script']) + \
+            ' --run --settings ' + str(paths['settings']) + ' --settings-sha ' + actual['settings']['sha256'] + \
+            ' --self-sha ' + command.source_sha256 + ' ; ignore_errors=no'
+        core.require(preflight.executable_binding(launcher['ExecStart']) == expected_exec, 'LOGIN_LAUNCHER_EXECUTABLE')
+        core.require(owner['Id'] == self.plan['paths']['owner_unit'] and owner['LoadState'] == 'loaded' and
+            owner['ActiveState'] == 'active' and type(process['pid']) is int and process['pid'] > 0 and
+            owner['MainPID'] == str(process['pid']) and owner['InvocationID'] == process['invocation'] and
+            all(owner[key] == original['owner'][key] for key in ('MainPID', 'InvocationID', 'ExecStart')) and
+            process['operation'] == self.plan['operation'] and process['plan_sha256'] == self.plan['_sha256'] and
+            process['config_sha256'] == configuration and process['expires_at'] == self.plan['forward_expires_at'] and
+            process['boot_id'] == observed['boot_id'] and type(process['starttime']) is str and
+            process['starttime'].isdecimal() and int(process['starttime']) > 0, 'LOGIN_OWNER_PROCESS_CHANGED')
+        resource = {key: spec[key] for key in ('host', 'category', 'name', 'component_manifest_sha256', 'path')}
+        resource.update({key: actual['unit'][key] for key in ('uid', 'gid', 'mode', 'inode')})
+        resource.update(content_sha256=actual['unit']['sha256'], approved_files=spec['approved_files'],
+            unit_readback=dict(id=unit.name, operation=self.plan['operation'], fragment_path=str(unit),
+                boot_id=observed['boot_id'], invocation_id=launcher['InvocationID'],
+                load_state=launcher['LoadState'], active_state=launcher['ActiveState']))
+        transition.validate_resource_facts(spec, resource, self.plan['operation'])
+        return dict(target='OWNER', observed_at=observed['observed_at'], resources={identity: resource},
+                    catalog=record, runtime_resources=status['runtime_resources'], process=process)
 
     def grants(self, command, observed):
         node = command.target

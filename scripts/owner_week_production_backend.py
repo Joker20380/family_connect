@@ -401,9 +401,10 @@ class DurableDispatch:
             failure = dict(primary=failure, secondary=secondary) if failure else secondary
         return self.finish(intent, response, observation, failure)
 
-    def continue_commands(self, actions, observe, boundary, clock=time.time):
+    def continue_commands(self, actions, observe, boundary, clock=None):
         core.require(self.acceptance is not None and len(actions) == len(self.commands),
                      'CONTINUATION_COMMAND_SET')
+        clock = time.time if clock is None else clock
         with self.executing():
             for index, action in enumerate(actions):
                 state = self.inspect()
@@ -455,6 +456,28 @@ class DurableDispatch:
                 core.require(resources[identity]['runtime']['unit'] == self.stage_intent['runtime_units'][identity],
                              'PORT_UNIT_CHANGED')
         return resources
+
+    def effect_upper_bounds(self):
+        state = self.inspect()
+        core.require(not state['unknown'] and len(state['effective']) == len(self.commands) and
+                     all(value == 'APPLIED' for value in state['effective']), 'COMMAND_EFFECT_TIME_UNRESOLVED')
+        bounds, fingerprints = {}, {}
+        for record in state['resolutions']:
+            index = record['index']
+            if record['evaluation']['outcome'] != 'APPLIED':
+                bounds.pop(index, None)
+                fingerprints.pop(index, None)
+                continue
+            facts = record['evaluation']['facts']
+            observed_at = contract.timestamp(facts['observed_at'])
+            fingerprint = contract.sha({key: value for key, value in facts.items() if key != 'observed_at'})
+            if index not in bounds or fingerprints[index] != fingerprint:
+                bounds[index] = observed_at
+                fingerprints[index] = fingerprint
+            else:
+                core.require(observed_at >= bounds[index], 'COMMAND_OBSERVATION_CLOCK_REVERSED')
+        core.require(set(bounds) == set(range(len(self.commands))), 'COMMAND_EFFECT_TIME_UNRESOLVED')
+        return bounds
 
 
 class StageExecutor:
@@ -648,9 +671,8 @@ class StageExecutor:
             core.require(set(resources) == set(intent['resource_expectations']), 'STAGE_RESOURCE_PROOF_INCOMPLETE')
             for identity, spec in intent['resource_expectations'].items():
                 transition.validate_resource_facts(spec, resources[identity], operation)
-            latest = {record['index']: record for record in proof['dispatch']['resolutions']}
             now = int(time.time())
-            effect_bound = max(record['evaluation']['facts']['observed_at'] for record in latest.values())
+            effect_bound = max(dispatch.effect_upper_bounds().values())
             terminal = dict(operation=operation, plan_sha256=self.candidate.sha256,
                 admission_sha256=self.admission.sha256, stage=stage, ledger_id=self.admission.sha256,
                 intent=intent, intent_sha256=contract.sha(intent), outcome='APPLIED', independent_readback=True,
@@ -687,35 +709,13 @@ class StageExecutor:
         state = self.store.inspect_operation(operation)
         core.require(not state['unknown'] and state['terminals'] and
                      len(state['intents']) == len(state['terminals']) and
-                     terminal['intent'] == state['intents'][-1] and
-                     terminal['intent_sha256'] == contract.sha(state['intents'][-1]), 'STAGE_RESOLUTION_INTENT')
-        core.require(type(self.native) is primitives.PinnedPrimitives and type(dispatch) is DurableDispatch and
-                     dispatch.stage_intent == state['intents'][-1] and
-                     dispatch.candidate.raw == self.candidate.raw and dispatch.admission.raw == self.admission.raw,
+                     terminal == state['effective_terminals'][-1] and journal == state['effective_terminals'] and
+                     terminal['outcome'] in ('UNKNOWN', 'PARTIAL', 'NOT_APPLIED') and
+                     type(now) is int and state['intents'][-1]['recorded_at'] <= now <= int(time.time()),
+                     'STAGE_RESOLUTION_SNAPSHOT_REQUIRED')
+        core.require(type(dispatch) is DurableDispatch and dispatch.stage_intent == state['intents'][-1],
                      'STAGE_RESOLUTION_COMMAND_SCOPE')
-        stage = terminal['stage']
-        core.require(type(dispatch.acceptance) is command_acceptance.NativeCommandAcceptance and
-                     dispatch.commands == tuple(self.native.commands(self.candidate)[stage]) and
-                     dispatch.store.root == self.root / (str(adapter.STAGES.index(stage)).zfill(2) + '-dispatch'),
-                     'STAGE_RESOLUTION_NATIVE_PROOF_REQUIRED')
-        with dispatch.executing():
-            proof = dispatch.recovery()
-            core.require(proof['substantive_acceptance'] is True, 'STAGE_COMMANDS_NOT_ACCEPTED')
-            latest = {record['index']: record for record in proof['dispatch']['resolutions']}
-            effect_bound = max(record['evaluation']['facts']['observed_at'] for record in latest.values())
-            core.require(terminal.get('effect_time_kind') == 'INDEPENDENT_OBSERVATION_UPPER_BOUND' and
-                         terminal['effect_at'] == effect_bound and
-                         terminal.get('command_context') == dispatch.context() and
-                         terminal.get('command_chain_sha256') == contract.sha(proof['dispatch']),
-                         'STAGE_RESOLUTION_TIME_OR_PROOF_CHANGED')
-            core.require(journal == state['effective_terminals'][:-1] + [terminal], 'STAGE_JOURNAL_CHANGED')
-            transition.verify_journal(journal, self.candidate, self.admission, now)
-            resources = dispatch.accepted_resources()
-            core.require(resources == terminal['resources'], 'STAGE_COMMAND_RESOURCE_FACTS_CHANGED')
-            for identity, spec in terminal['intent']['resource_expectations'].items():
-                transition.validate_resource_facts(spec, resources[identity], operation)
-            self.store.persist_resolution(terminal, dict(command_context=dispatch.context(),
-                command_chain=proof['dispatch'], semantic_source_sha256=dispatch.acceptance.source_sha256))
+        self.accept_command_stage(dispatch)
         return self.store.inspect_operation(operation)
 
     def recovery(self):

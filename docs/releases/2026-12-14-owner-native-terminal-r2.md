@@ -22,7 +22,8 @@ No product/client version, installed service, public artifact, catalog or policy
 - The NL-grant collector checks actual authorized-key content against exact scoped additions and
   preserved preimage, duplicate lines, file ownership, durable intent/backups, cleanup source,
   systemd unit ownership, executable and timer calendar. ACK/exit0/JSON verdicts are insufficient.
-  Other native command stages explicitly reject `NATIVE_SEMANTIC_STAGE_NOT_IMPLEMENTED`.
+  Login also has a native command adapter; remaining native command stages explicitly reject
+  `NATIVE_SEMANTIC_STAGE_NOT_IMPLEMENTED`.
 - The grant-stage continuation also handles a lost terminal and a primary UNKNOWN/PARTIAL terminal.
   An already accepted stage returns its verified original terminal without dispatch or requiring a new
   authorization merely to read it. Primary UNKNOWN remains immutable; resolution uses fresh command
@@ -38,6 +39,15 @@ No product/client version, installed service, public artifact, catalog or policy
 - Login installation records original absence, parents, file identities/hashes/modes, unit,
   enablement symlink, original OWNER identity and linger. Runtime entries require scoped paired
   records. Foreign/partial/unknown resources cannot authorize cleanup or restore.
+- Login's independent source-bound reader checks actual files and catalog/prestate, exact settings/unit
+  bytes, enablement, current launcher and OWNER PID/invocation/boot/starttime. Readback does not require
+  effect authorization. Coherently rehashed false catalogs still fail semantic expectations. This does
+  not prove actual logout/login survival; cleanup/restore stay unauthorized.
+- Late stage-terminal reconstruction retains the first verified observation upper bound only while
+  the entire subsequent semantic chain stays APPLIED with identical facts. UNKNOWN or changed facts
+  resets that bound; an effect bound at/after the original deadline cannot close the stage. This is
+  not a switch timestamp or a renewed admission. Resolution takes the original unresolved snapshot,
+  not a caller-proposed APPLIED; the implementation itself refreshes and constructs the result.
 
 ## Checks and boundaries
 
@@ -54,6 +64,22 @@ Exact ledger filename/index hardening:96 focused checks PASS/0skips (`stage-04.l
 aliased reservations/intents/terminals remain UNKNOWN. The first run had95PASS/1FAIL because a
 negative assertion expected UNKNOWN_NO_REPLAY rather than the earlier LEDGER_SCOPE refusal;
 the corrected assertion still requires rejection and reconciliation, not any accepted result.
+Login/late-continuation locked selection:500PASS/0skips,125.30s (`targeted-05.log`). A preceding
+focused run had148PASS/1FAIL because a default clock reference bypassed the injected test clock;
+clock selection now occurs at call time. Final proposed-terminal API tightening:151 focused PASS/0skips
+(`native-06.log`). Login catalog/schema fixtures are offline, not physical login acceptance.
+
+## Exact source preboot, not physical acceptance
+
+Immutable diagnostic capsule `preboot-capsule-02`,13 sources, digest
+`c4a84ad47e590c974d0da3f82c9b67b126f329e79759efd1ef3273b439b8dec8`, passed import origins,
+source hashes, CLI help, bytecode-disabled Python, exact SSH paths and real disposable SSH
+signature verification in runner `sha256:f7c0678adf03a5c6c84146ced8f8aff31b855ce9593c2b03504340ab3aeb7e32`.
+Altered signed bytes fail verification; the disposable public key is rejected by the production
+`OPERATOR_KEY_NOT_PINNED` guard. Container network was none; no agent, production credentials or
+KVM device was mounted. The container was removed. This is **PREBOOT_IMPORT_DEPENDENCY_PASS_ONLY**;
+it is not the missing strict isolated effect admission, full physical run or accepted generation.
+Earlier diagnostic capsule4215c123 predates the final API tightening and is retained as historical.
 
 436 targeted tests PASS,0 skips, with existing control+identity lockfile environment
 `mesh-migration-20261210/test-venv`; both lockfiles independently match installed versions.
@@ -75,7 +101,7 @@ LinuxData ext4 mount confirmed,42 retained pins reverified. No new VM, authority
 
 ## Remaining mandatory gates
 
-1. Per-command native semantic adapters for route, consumers, login, switch/bindings and timers;
+1. Per-command native semantic adapters for route, consumers, switch/bindings and timers;
    stage-terminal creation must consume their verified chain, never just command transport results.
 2. Extend the implemented compound-stage checks/grant receipt view to remaining native stages;
    qualify stage-terminal recovery and all requested crash windows on actual native resources.

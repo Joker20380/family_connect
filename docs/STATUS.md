@@ -10,7 +10,9 @@ executors, never replays UNKNOWN and checks the original boundary before the nex
 The stage ledger also retains primary terminals and separate linked resolutions; storage validation
 is not semantic service acceptance. NL grants have an exact-content/ownership/timer readback adapter.
 The grant stage bridge independently refreshes both command proofs before terminal creation;
-all-command acceptance alone is not a stage terminal. Other native stages still fail closed.
+all-command acceptance alone is not a stage terminal. The login command now independently reads
+its catalog/prestate, actual files/enablement, exact rendered unit, live launcher and OWNER process.
+Route, consumers, switch/bindings and timer command acceptance still fail closed.
 Legacy immutable dispatch records can be resolved without rewriting their original context.
 Compound boundaries compare verified first-subcommand resources instead of requiring them absent.
 Missing legacy grant receipts are exposed only through a fully verified command/stage chain;
@@ -19,11 +21,16 @@ fragment paths, an inactive service with PID0/empty InvocationID and no MainPID 
 Grant-stage restart can now reconstruct a missing terminal or append a resolution to UNKNOWN/PARTIAL;
 an already accepted stage returns its verified original terminal, without rewriting/reexecuting commands.
 Offline grant-stage fixtures include fresh contradictions, missing resources and the unchanged120s cutoff.
+Late stage completion can retain an earlier observation upper bound only across unchanged, continuously
+accepted semantic facts; an intervening UNKNOWN or changed resources invalidates that bound.
+The resolution API takes the existing UNKNOWN/PARTIAL snapshot, not a caller-proposed APPLIED terminal.
 Login rendering adds immutable original-state/file/unit/enablement ownership records and rejects
 foreign/unknown runtime entries. Cleanup/restore remain unauthorized, not inferred from that catalog.
 Checkpoints624b227c and16c1b859 were pushed and remote-verified; both are source-only checkpoints.
-Locked checks:464PASS/0skips including grant-stage restart/UNKNOWN resolution (125.96s).
+Locked checks:500PASS/0skips (125.30s); final resolution-API tightening151 focused PASS/0skips.
 Stage-ledger alias/renamed reservation/intent/terminal files now stay UNKNOWN;96 focused checks PASS.
+Final diagnostic capsule c4a84ad4/13 sources passes sealed-runner import/API/SSH signature checks;
+disposable key rejected by production key pin. This is PREBOOT only, not strict isolated admission.
 Physical complete executor, native accepted-generation and collect→switch remain NOT_RUN/NOT_MEASURED.
 This is an intermediate source checkpoint, **PARTIAL / NO_GO**, not completion of the selected block.
 Emergency OWNER and42pins retained. Latest production observation remains16:31:05UTC/CRL27583;

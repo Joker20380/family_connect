@@ -33,7 +33,10 @@ Lost stage terminals can be reconstructed, primary UNKNOWN/PARTIAL retained with
 and accepted stages read without reauthorization or replay. New effects still require fresh authorization
 and the original boundary; this is not permission to extend120seconds. Other native semantic stages,
 strict isolated admission, native generation acceptance and complete physical qualification remain open.
-Login ownership/prestate records exist; cleanup/restore and real login persistence are not qualified.
+Login ownership/prestate and independent command readback exist; cleanup/restore and real login
+persistence are not qualified. The native resolution API only takes the current unresolved snapshot
+and constructs acceptance from fresh native readbacks; caller-proposed APPLIED is not accepted.
+An earlier effect upper bound survives only identical continuously accepted facts, not an UNKNOWN gap.
 See [R2 current report](../releases/2026-12-14-owner-native-terminal-r2.md).
 
 Current result: **SOURCE PARTIAL; OFFLINE checks PASS; complete PHYSICAL NOT_RUN;

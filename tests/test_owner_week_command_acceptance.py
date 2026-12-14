@@ -165,6 +165,7 @@ def test_offline_stage_cannot_promote_old_acceptance_without_exact_fresh_proof(o
         observation['units']['.timer']['ActiveState'] = 'inactive'
     elif changed == 'late-terminal':
         clock[0] = 220
+        observation['unit_files']['.service']['metadata']['inode'] += 1
     elif changed == 'missing-resource':
         del observation['unit_files']['.service']
     else:
@@ -175,6 +176,44 @@ def test_offline_stage_cannot_promote_old_acceptance_without_exact_fresh_proof(o
     assert state['terminals'] == state['effective_terminals']
     assert state['terminals'][-1] == original
     assert state['resolutions'] == []
+
+
+def test_late_missing_stage_terminal_uses_prior_unchanged_acceptance_not_new_deadline(offline_stage):
+    controller, dispatch, intent, clock, _ = offline_stage
+    clock[0] = 400
+    result = controller.execute_native_stage(intent['stage'], clock[0], None)
+    assert result['phase'] == 'STAGE_APPLIED'
+    assert result['terminal']['effect_at'] == 102
+    assert result['terminal']['terminal_at'] == 400
+    assert controller.admission.value['expires_at'] == 220
+    assert dispatch.effect_upper_bounds() == {0: 102, 1: 102}
+
+
+def test_unknown_between_readbacks_cannot_reuse_old_effect_time(offline_stage):
+    controller, dispatch, intent, clock, _ = offline_stage
+    dispatch.resolve(0, dict(readback_error='OFFLINE_TEMPORARY_UNKNOWN'), 103)
+    clock[0] = 400
+    with pytest.raises(core.Rejected, match='EFFECT_AFTER_ADMISSION'):
+        controller.execute_native_stage(intent['stage'], clock[0], None)
+    assert dispatch.effect_upper_bounds() == {0: 400, 1: 102}
+    assert len(controller.store.inspect_operation(intent['operation'])['terminals']) == 2
+
+
+@pytest.mark.parametrize('forged', [False, True])
+def test_stage_resolution_api_uses_observed_snapshot_not_proposed_acceptance(offline_stage, forged):
+    controller, dispatch, intent, clock, _ = offline_stage
+    original = dict(intent, intent_sha256=contract.sha(intent), outcome='UNKNOWN')
+    controller.store.persist_terminal(original)
+    journal = controller.store.inspect_operation(intent['operation'])['effective_terminals']
+    if forged:
+        with pytest.raises(core.Rejected, match='STAGE_RESOLUTION_SNAPSHOT_REQUIRED'):
+            controller.resolve_stage_terminal(dict(original, outcome='APPLIED'), journal, clock[0], dispatch)
+        assert controller.store.inspect_operation(intent['operation'])['effective_terminals'][-1] == original
+    else:
+        state = controller.resolve_stage_terminal(original, journal, clock[0], dispatch)
+        assert state['terminals'][-1] == original
+        assert state['effective_terminals'][-1]['outcome'] == 'APPLIED'
+        assert len(state['resolutions']) == 1
 
 
 def test_complete_readback_requires_actual_grants_and_cleanup_not_ack(grant):

@@ -268,11 +268,14 @@ class PinnedPrimitives:
         return self.route.load_plan(self.successor_root)
 
     def command_acceptance(self, stage_intent=None):
+        from scripts import owner_week_login_adapter
         self.verify_sources()
         core.require(self.scoped is not None, 'SCOPED_COMMAND_ACCEPTANCE_REQUIRED')
         composition = self.scoped_composition()
+        login = owner_week_login_adapter.render(core.read_bound(self.login_source, core.binding(self.login_source)),
+            composition['plan'], contract.sha(self.scoped['candidate'].value['generation']['owner']))
         return command_acceptance.NativeCommandAcceptance(self.scoped['candidate'], composition['plan'],
-                                                          composition['route'].GRANT_CLEANUP, stage_intent)
+            composition['route'].GRANT_CLEANUP, stage_intent, login_source=login)
 
     def read_command(self, command, intent, *, stage_intent=None):
         self.verify_sources()
@@ -285,6 +288,8 @@ class PinnedPrimitives:
                 command_acceptance.GRANTS_READBACK, dict(plan=plan, node=command.target),
                 timeout=30, evidence_dir=self.successor_root / 'evidence')
             return self.command_acceptance(stage_intent).envelope(command, intent, observed)
+        if command.stage == 'PREPARE_LOGIN_LAUNCHER':
+            return self.command_acceptance(stage_intent).envelope(command, intent, self.read_login_observation())
         raise core.Rejected('NATIVE_SEMANTIC_STAGE_NOT_IMPLEMENTED')
 
     def validate_predecessor(self, trust, trusted_sha256, now):
@@ -382,19 +387,29 @@ class PinnedPrimitives:
                     result='SCOPED_LOGIN_INSTALL_OBSERVED', source_sha256=core.digest(raw), readback=observed)
 
     def read_login_launcher(self):
+        return self.read_login_observation()['status']
+
+    def read_login_observation(self):
         from scripts import owner_week_login_adapter
-        plan = self.native_plan()
+        self.verify_sources()
+        core.require(self.scoped is not None, 'SCOPED_LOGIN_READBACK_REQUIRED')
+        plan = self.scoped_composition()['plan']
         config = self.successor_root / 'owner-package/owner.json'
         script = self.successor_root / 'owner-package/scoped-login.py'
         expected = owner_week_login_adapter.render(core.read_bound(self.login_source, core.binding(self.login_source)),
-                                                  plan, core.binding(config)['sha256'])
+            plan, contract.sha(self.scoped['candidate'].value['generation']['owner']))
         core.require(core.read_bound(script, core.binding(script)) == expected, 'LOGIN_SOURCE_CHANGED')
-        result = subprocess.run(['/usr/bin/python3', '-I', str(script), '--verify'],
-            stdin=subprocess.DEVNULL, capture_output=True, timeout=30)
+        metadata = core.binding(config)
+        core.require(metadata['mode'] == 0o400 and metadata['sha256'] ==
+                     contract.sha(self.scoped['candidate'].value['generation']['owner']), 'LOGIN_CONFIG_METADATA')
+        core.read_bound(config, metadata)
+        result = subprocess.run(['/usr/bin/python3', '-I', '-c', command_acceptance.LOGIN_READBACK],
+            input=core.canonical(dict(script=str(script), source_sha256=core.digest(expected))),
+            capture_output=True, timeout=45)
         core.require(result.returncode == 0, 'LOGIN_VERIFY_FAILED')
         observed = json.loads(result.stdout)
-        core.require(observed['operation'] == plan['operation'] and observed['expires_at'] == plan['expires_at'] and
-                     observed['result'] == 'OWNER_LOGIN_AUTOSTART_INSTALLED', 'LOGIN_READBACK_SCOPE')
+        core.require(observed['operation'] == plan['operation'] and observed['plan_sha256'] == plan['_sha256'] and
+                     observed['status']['expires_at'] == plan['expires_at'], 'LOGIN_READBACK_SCOPE')
         return observed
 
     def verify_live_bindings(self):
