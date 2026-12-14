@@ -21,6 +21,18 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+14December — **Selected ISSUANCE-MONITOR-FAILURE-RESOLUTION completed as diagnostic checkpoint; STOP.**
+Dependencies: executed4ef62465, documentationd6ab4e20, retained6140e78afb0449fc evidence/disks.
+Addressed only reproducible monitor publication/health/export/exit-status defects;56 scoped tests PASS.
+Primary PID495 exit remains INCONCLUSIVE: no persisted final receipt, incomplete RU journal and no
+actual process-journal overflow counter. Kernel/FD counts are not that counter; no load cause inferred.
+Read-only stopped ext4 only;0new VM/issuance/production connections/mutations. Original3disk hashes match.
+Completion gate for this diagnostic task is source/tests/private receipts, not physical acceptance.
+Remaining full physical gate and historical NOT_ACCEPTED/UNKNOWN are unchanged. A new task and fresh
+operation would be required for physical qualification; do not start it automatically or replay consumed work.
+
+### Prior physical selection — historical, not an active instruction
+
 14December — **Selected ACTUAL-SCHEDULED-ISSUANCE-FINAL-PHYSICAL-R1 finished at first refusal; STOP.**
 Dependencies verified:4ef62465, accepted675/109 receipts/source hashes, capsule28 including both lifecycle
 modules, preservation and fresh production strict04:46:47UTC. No repeated suites or technical VM.

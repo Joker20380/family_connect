@@ -1,5 +1,21 @@
 # Текущее состояние / Current state
 
+14December05:30UTC — **ISSUANCE-MONITOR-FAILURE-RESOLUTION: diagnostic fix; ROOT_CAUSE INCONCLUSIVE; STOP.**
+Read-only debugfs, no journal replay/VM/renewal/production connection. PID495's persisted result/stop
+and publication temporaries are absent; execution log is empty. Raw lifecycle2752445bytes was omitted
+by the200000-byte JSON exporter. RU journal ends04:52:42.289404UTC, before lifecycle close;
+no retained primary exception, worker exit, signal or actual process-journal overflow count is available.
+Do not infer OOM, observer overload or a shutdown cause. Retained3image hashes match their receipts.
+Minimal monitor/diagnostic changes preserve primary failure before finalization, report secondary errors,
+keep missing-monitor refusal, export explicit size/hash/omission manifests and bounded read-only state.
+Published PASS cannot override an observed nonzero/signal wait status.56 targeted tests PASS;
+9 diagnostic scenarios and2 exit-status scenarios reproduced FAIL before their fixes, not historical causes.
+Consumed6140e78afb0449fc / scheduled1797223944-aed57d88167d31f0 stays NOT_ACCEPTED/UNKNOWN.
+Physical gate remains open; no replay, next physical attempt, R1.1/backend/2B.2 or production acceptance.
+See [dated resolution and evidence limits](releases/2026-12-13-process-lifecycle-qualification.md).
+
+### Prior physical checkpoint — historical, unchanged verdict
+
 14December — **ACTUAL-SCHEDULED-ISSUANCE-FINAL-PHYSICAL-R1: one attempt consumed; NOT_ACCEPTED; STOP.**
 Executed4ef62465, unchanged qualified capsule28/3c34dcb1; sandbox6140e78afb0449fc,
 scheduled-1797223944-aed57d88167d31f0. Real KVM3/PID1, initial directory, READY and renewal timer ran.

@@ -1,5 +1,84 @@
 # PROCESS-LIFECYCLE-QUALIFICATION-R1 — 13 December 2026 UTC
 
+## 14 December05:30UTC — ISSUANCE-MONITOR-FAILURE-RESOLUTION
+
+**ROOT_CAUSE: INCONCLUSIVE. Diagnostic source fix only; historical NOT_ACCEPTED/UNKNOWN unchanged.**
+Same dad9, documentation baselined6ab4e20; executed source remains4ef62465. No VM, renewal, production
+connection/mutation, recovery, authority modification, R1.1/backend/2B.2 or consumed-operation replay.
+Localization completed within the first10minutes using read-only debugfs, never mounting/replaying ext4.
+
+### Physical evidence, not export assumptions
+
+RU boot `ecef0919-8f53-4d8a-b791-9067c3ffde5d`, monitor PID495/starttime2672.
+Existing sandbox `preview-sandbox-6140e78afb0449fc`, scheduled `scheduled-1797223944-aed57d88167d31f0`.
+
+| Target in `/opt/fc-test` | Stopped-disk finding | Export finding |
+| --- | --- | --- |
+| `owner_week_issuance_execution.log` | PRESENT,0bytes, empty-file SHA256 | Not a JSON export candidate |
+| `issuance-monitor.ready.json` | PRESENT,1671bytes | PRESENT in saved export |
+| `issuance-monitor.result.json` | ABSENT_ON_DISK; size/hash unavailable, not zero/empty-file hash | Absent, not merely oversized |
+| `issuance-monitor.stop.json` | ABSENT_ON_DISK | Absent |
+| `issuance-lifecycle.raw.json` | PRESENT,2752445bytes | OMITTED_FROM_EXPORT by200000-byte limit |
+| `.issuance-monitor.result.json.*.tmp` | No matching persisted directory entry | Not eligible for JSON glob |
+
+Raw SHA256 remains `b600b1a2b4067587cef5e8e9b1737626a120887e8ed8d17b7a4347c5a5278687`.
+RU flush was UNKNOWN; persisted absence does not prove that no unflushed/deleted live file ever existed.
+The bounded8MiB persistent journal yields643 records for this boot, ending04:52:42.289404UTC /
+monotonic56.856865s. It contains no PID495 exception/exit or relevant OOM record; its missing tail
+prevents using that absence to rule out OOM, signal, write failure or timer-worker failure.
+Saved serial/runner records provide no attributable PID495 traceback/signal/OOM evidence.
+
+### Failure order and limits
+
+The initial monitor exception and timer-worker outcome are UNKNOWN. The raw receipt proves lifecycle
+close/final drain/reader exit within its own bounded window: ready27.358940368s, close-before71.579282854s,
+closed71.580375027s, loss/overrun0. Publication/packing of the final monitor receipt has no saved outcome.
+The secondary health failure is exactly `FileNotFoundError: /proc/495/stat` during `issuance-status`,
+reported by the harness at elapsed73.401137s. Host elapsed and guest monotonic values are not compared
+as synchronized clocks. The driver invokes failure diagnostics/flush/shutdown after catching that refusal;
+the later forced shutdown is not evidence of the original monitor failure's cause.
+10874 kernel lifecycle events,6941 FD notifications and419 continuity checks are different evidence
+streams. The actual process-journal event count, process-observation count and overflow state are UNKNOWN.
+The4096 journal bound is tested offline, not asserted as the historical cause. No CPU/RAM shortage or
+observer-overload diagnosis is made, and no stress/VM attempt was used to speculate about it.
+
+### Minimal fix and checks
+
+- Persist safe primary reason/stage/identity and process-journal counters before fallible finalization;
+  retain timer-worker cause rather than replacing it with the outer monitor wrapper.
+- Preserve primary failure when lifecycle close/pack/result publication fails; save secondary errors
+  separately, with sanitized log fallback. Failure still produces UNKNOWN/incomplete evidence.
+- Convert missing/reused process observations to explicit observer refusal, exposing a saved primary
+  reason. Status, activation and finish remain fail-closed; no new native effect/replay is permitted.
+- Export explicit per-file size/hash/state/omission metadata, with unchanged200000-byte per-file limit,
+ 512000-byte content aggregate and32MiB streaming hash bound. No general RPC-limit increase.
+- Add one bounded read-only four-unit snapshot and selected transaction fields to the existing failure
+  export. Failed readback remains UNKNOWN without hiding available receipts; no D-Bus release is added.
+- Reproduce and reject nonzero/signalled observer wait status even when a PASS receipt exists.
+
+Pre-fix regression receipts:9 failing diagnostic scenarios; separately2 failures proving ignored exit/signal
+status. These are local reproductions of diagnostic defects, not proof of PID495's historical cause.
+After fix: **56 focused tests PASS**, in the existing lockfile environment with bytecode disabled.
+Coverage includes missing/present/oversized receipt, early monitor exit, primary plus finalization failure,
+worker cause, failed diagnostic readback, export limits, nonzero/signal exit, no native dispatch, immutable
+publication, independent UNKNOWN/missing/tampered evidence refusal and retained D-Bus reference lifetime.
+The unchanged675/109 suites were not rerun. No installed/published production runtime changed.
+
+### Retention and remaining gate
+
+All three retained image SHA256 values match the original retention receipt; original raw evidence and
+authority are not modified. New private diagnostic evidence is under
+`/mnt/data/family-connect-work/issuance-monitor-resolution-20261214T052033Z/`, directories0700/files0600.
+It retains only targeted stopped-file reads, the bounded journal, localization/hash receipts and test logs;
+no new image/archive/authority is created. At05:33:19UTC, free root bytes/inodes changed from
+8943460352/8545919 to8938369024/8547228; LinuxData from28998115328/18484466 to28986327040/18484440
+(05:20:33 baseline). LinuxData usage increase11788288bytes is chiefly the8MiB journal and2.75MB raw
+receipt copy, not a new disk; root usage increase5091328bytes includes local test/transient filesystem use.
+All154 original evidence files retain size/mtime; all28 executed Python sources match4ef62465.
+Final storage/source/remote/CI receipts are recorded privately. The physical verdict, COMMITTED/CLEANED uncertainty, full-window/lineage/cardinality acceptance
+and overall2B.1 remain unchanged. Production readiness is not established by these tests.
+STOP after this source checkpoint; no subsequent implementation or physical attempt is authorized here.
+
 ## 14 December — ACTUAL-SCHEDULED-ISSUANCE-FINAL-PHYSICAL-R1
 
 **One physical attempt consumed; actual renewal PARTIAL; overall2B.1 NOT_ACCEPTED; STOP.**

@@ -1,5 +1,6 @@
 """Bounded guest evidence producers for actual issuance, never a controller substitute."""
 
+import hashlib
 import json
 import os
 import re
@@ -26,6 +27,9 @@ UNITS = references.UNITS
 FIELDS = ('Id', 'LoadState', 'ActiveState', 'SubState', 'MainPID', 'InvocationID', 'ControlGroup',
           'Result', 'ExecMainStatus', 'TriggeredBy', 'ExecMainPID')
 LIMIT = 300
+EXPORT_FILE_LIMIT = 200000
+EXPORT_TOTAL_LIMIT = 512000
+EVIDENCE_HASH_LIMIT = 32 * 1024 * 1024
 
 
 def boot():
@@ -107,6 +111,21 @@ def process_sample():
     return result
 
 
+def failure_detail(error, stage):
+    reason = str(error).split(':', 1)[0]
+    if not re.fullmatch('[A-Z][A-Z0-9_]{0,127}', reason):
+        reason = 'UNCLASSIFIED_ERROR'
+    return dict(stage=stage, error_type=type(error).__name__, reason=reason,
+                monotonic_ns=time.monotonic_ns())
+
+
+def failure_log(detail):
+    try:
+        print(json.dumps(detail, sort_keys=True), flush=True)
+    except (OSError, ValueError):
+        pass
+
+
 def monitor(operation):
     sandbox.require(sandbox.guest_boundary() == 'RU' and marker()['operation'] == operation, 'ISSUANCE_MONITOR_SCOPE')
     identity = dict(pid=os.getpid(), starttime=sandbox.process_start(os.getpid()), boot=boot(), operation=operation)
@@ -118,6 +137,37 @@ def monitor(operation):
     result['expected_executable'] = process_evidence.executable('/opt/apps/family_connect/friends-access/venv/bin/python')
     stop = threading.Event()
     failures = []
+    failure_lock = threading.Lock()
+    def primary_failure(error, stage):
+        with failure_lock:
+            if 'primary_failure' in result:
+                return
+            detail = dict(failure_detail(error, stage), identity=identity, status='UNKNOWN', replay='FORBIDDEN',
+                          process_journal_events=len(events), process_observations=len(processes),
+                          process_samples=process_samples)
+            result.update(status='UNKNOWN', failure=detail['reason'], primary_failure=detail)
+            try:
+                sandbox.save(TEST / 'issuance-monitor.failure.json', detail)
+            except Exception as publication_error:
+                result.setdefault('finalization_errors', []).append(failure_detail(publication_error, 'primary_publication'))
+            failure_log(detail)
+
+    def finalization_failure(error, stage):
+        result['status'] = 'UNKNOWN'
+        detail = failure_detail(error, stage)
+        result.setdefault('failure', detail['reason'])
+        result.setdefault('finalization_errors', []).append(detail)
+        receipt = dict(identity=identity, status='UNKNOWN', replay='FORBIDDEN',
+                       primary_failure=result.get('primary_failure'), errors=list(result['finalization_errors']))
+        failure_log(receipt)
+        try:
+            filename = TEST / 'issuance-monitor.finalization-failure.json'
+            if filename.exists():
+                filename = TEST / ('issuance-monitor.finalization-' + stage + '.json')
+            sandbox.save(filename, receipt)
+        except Exception as publication_error:
+            failure_log(failure_detail(publication_error, 'finalization_failure_publication'))
+
     def timer_worker():
         try:
             while not stop.wait(.1):
@@ -127,7 +177,8 @@ def monitor(operation):
                 if current['units'] != result['samples'][-1]['units']:
                     result['samples'].append(current)
         except BaseException as error:
-            failures.append(str(error))
+            failures.append(failure_detail(error, 'timer_worker'))
+            primary_failure(error, 'timer_worker')
             stop.set()
     worker = threading.Thread(target=timer_worker)
     deadline = time.monotonic() + LIMIT
@@ -162,32 +213,38 @@ def monitor(operation):
         if worker.ident is not None:
             worker.join(timeout=25)
         if worker.is_alive():
-            result.update(status='UNKNOWN', failure='ISSUANCE_MONITOR_WORKER_NOT_EXITED')
+            result['status'] = 'UNKNOWN'
+            result.setdefault('failure', 'ISSUANCE_MONITOR_WORKER_NOT_EXITED')
         sandbox.require(not worker.is_alive() and not failures, 'ISSUANCE_MONITOR_INCOMPLETE')
         result['samples'].append(unit_snapshot())
         result['status'] = 'PASS'
     except BaseException as error:
-        result['failure'] = str(error)
+        primary_failure(error, 'monitor')
         raise
     finally:
         stop.set()
         if worker.ident is not None:
             worker.join(timeout=25)
         if worker.is_alive():
-            result.update(status='UNKNOWN', failure='ISSUANCE_MONITOR_WORKER_NOT_EXITED')
+            finalization_failure(ValueError('ISSUANCE_MONITOR_WORKER_NOT_EXITED'), 'worker_join')
         result['runtime_processes'] = list(processes.values())
         if lifecycle is not None:
             try:
                 lifecycle_receipt = lifecycle.close()
                 sandbox.save(TEST / 'issuance-lifecycle.raw.json', lifecycle_receipt)
                 result['process_lifecycle'] = lifecycle_source.pack(lifecycle_receipt)
-            except Exception as error:
-                result['status'] = 'UNKNOWN'
-                result.setdefault('failure', 'ISSUANCE_LIFECYCLE_FINALIZATION:' + str(error))
-                result['process_lifecycle'] = dict(schema='guest-lifecycle-error-v1', failure=str(error))
-        result['process_journal'] = dict(schema='process-journal-v2', events=events,
-            sha256=process_evidence.digest(events), sample_count=process_samples, complete=result['status'] == 'PASS')
-        sandbox.save(TEST / 'issuance-monitor.result.json', result)
+            except BaseException as error:
+                finalization_failure(error, 'lifecycle_finalization')
+                result['process_lifecycle'] = dict(schema='guest-lifecycle-error-v1',
+                    failure=failure_detail(error, 'lifecycle_finalization')['reason'])
+        try:
+            result['process_journal'] = dict(schema='process-journal-v2', events=events,
+                sha256=process_evidence.digest(events), sample_count=process_samples, complete=result['status'] == 'PASS')
+            sandbox.save(TEST / 'issuance-monitor.result.json', result)
+        except BaseException as error:
+            finalization_failure(error, 'result_publication')
+            if 'primary_failure' not in result:
+                raise
 
 
 def wait_file(path, timeout=5):
@@ -215,15 +272,101 @@ def start_observation():
     return result
 
 
+def observation_refusal(reason, name):
+    primary = 'UNAVAILABLE'
+    try:
+        filename = TEST / 'issuance-monitor.failure.json'
+        if filename.stat().st_size < 8192:
+            candidate = issuance.read(filename)['reason']
+            if type(candidate) is str and re.fullmatch('[A-Z][A-Z0-9_]{0,127}', candidate):
+                primary = candidate
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    raise ValueError(reason + ':' + name + ':primary=' + primary + ':issuance-evidence')
+
+
 def observation_health():
     ready = issuance.read(TEST / 'issuance-observation.ack.json')
-    for identity in (ready['route']['identity'], ready['monitor']['identity']):
-        sandbox.require(sandbox.process_start(identity['pid']) == identity['starttime'] and identity['boot'] == boot(),
-                        'ISSUANCE_OBSERVER_LOST')
     for name in ('observer', 'monitor'):
-        sandbox.require(not (TEST / ('issuance-' + name + '.result.json')).exists(), 'ISSUANCE_OBSERVER_EARLY_EXIT')
+        if (TEST / ('issuance-' + name + '.result.json')).exists():
+            observation_refusal('ISSUANCE_OBSERVER_EARLY_EXIT', name)
+    for name in ('route', 'monitor'):
+        identity = ready[name]['identity']
+        try:
+            alive = sandbox.process_start(identity['pid']) == identity['starttime'] and identity['boot'] == boot()
+        except (OSError, ValueError, IndexError):
+            alive = False
+        if not alive:
+            observation_refusal('ISSUANCE_OBSERVER_LOST', name)
     references.request()
     return ready
+
+
+def diagnostic_snapshot():
+    before = time.monotonic_ns()
+    answer = sandbox.run(['systemctl', 'show', *UNITS, '--no-pager', '-p', ','.join(FIELDS)], timeout=3)
+    values = {}
+    for paragraph in answer.stdout.decode().strip().split('\n\n'):
+        entry = dict(line.split('=', 1) for line in paragraph.splitlines() if '=' in line)
+        if entry.get('Id') in UNITS:
+            values[entry['Id']] = {name: entry[name] for name in FIELDS if name in entry}
+    return dict(scope='UNCONFIRMED_DIAGNOSTIC_ONLY', before_monotonic_ns=before,
+                monotonic_ns=time.monotonic_ns(), boot_id=boot(), units=values)
+
+
+def evidence_export(role):
+    result = dict(records=journal_records(), files={}, file_manifest={})
+    filenames = set(TEST.glob('issuance-*.json')) | {TEST / ('issuance-monitor.' + suffix + '.json')
+        for suffix in ('ready', 'result', 'stop', 'failure', 'finalization-failure')} | {TEST / 'issuance-lifecycle.raw.json'}
+    remaining = EXPORT_TOTAL_LIMIT
+    for filename in sorted(filenames):
+        entry = dict(state='READ_UNKNOWN')
+        result['file_manifest'][filename.name] = entry
+        try:
+            with filename.open('rb') as source:
+                before = os.fstat(source.fileno())
+                entry['bytes'] = before.st_size
+                if before.st_size > EVIDENCE_HASH_LIMIT:
+                    entry.update(reason='HASH_READ_BOUND', sha256=None)
+                    continue
+                digest = hashlib.sha256()
+                raw = bytearray()
+                include = before.st_size < EXPORT_FILE_LIMIT and before.st_size <= remaining
+                for block in iter(lambda: source.read(65536), b''):
+                    digest.update(block)
+                    if include:
+                        raw.extend(block)
+                    sandbox.require(source.tell() <= EVIDENCE_HASH_LIMIT, 'EVIDENCE_READ_BOUND')
+                after = os.fstat(source.fileno())
+                sandbox.require((before.st_size, before.st_mtime_ns) == (after.st_size, after.st_mtime_ns),
+                                'EVIDENCE_CHANGED_DURING_READ')
+            entry['sha256'] = digest.hexdigest()
+            if include:
+                result['files'][filename.name] = json.loads(raw)
+                remaining -= len(raw)
+                entry['state'] = 'PRESENT'
+            else:
+                entry.update(state='OMITTED_FROM_EXPORT', reason='FILE_SIZE_LIMIT' if before.st_size >= EXPORT_FILE_LIMIT
+                             else 'EXPORT_TOTAL_LIMIT')
+        except FileNotFoundError:
+            entry['state'] = 'ABSENT_ON_DISK'
+        except Exception as error:
+            entry['error'] = failure_detail(error, 'evidence_read')
+    if role == 'RU':
+        diagnostic = dict(outcome='UNKNOWN', acceptance=False, replay='FORBIDDEN')
+        result['observation_diagnostics'] = diagnostic
+        try:
+            diagnostic['snapshot'] = diagnostic_snapshot()
+        except Exception as error:
+            diagnostic['snapshot_error'] = failure_detail(error, 'diagnostic_snapshot')
+        try:
+            filename = runtime.ROOT / 'coordinator/transaction.json'
+            sandbox.require(filename.stat().st_size < EXPORT_FILE_LIMIT, 'DIAGNOSTIC_TRANSACTION_BOUND')
+            transaction = issuance.read(filename)
+            diagnostic['transaction'] = {name: transaction[name] for name in ('operation_id', 'state', 'commit_decided')}
+        except Exception as error:
+            diagnostic['transaction_error'] = failure_detail(error, 'diagnostic_transaction')
+    return result
 
 
 def finish_observation():
@@ -237,8 +380,9 @@ def finish_observation():
         deadline = time.monotonic() + 3
         while time.monotonic() < deadline:
             try:
-                waited, unused = os.waitpid(identity['pid'], os.WNOHANG)
+                waited, wait_status = os.waitpid(identity['pid'], os.WNOHANG)
                 if waited == identity['pid']:
+                    sandbox.require(wait_status == 0, 'ISSUANCE_OBSERVER_EXIT_STATUS')
                     break
             except ChildProcessError:
                 sandbox.require(not Path('/proc/' + str(identity['pid'])).exists(), 'ISSUANCE_OBSERVER_NOT_REAPED')
@@ -340,8 +484,7 @@ def guest_action(action, request):
             closed_window_sha256=issuance.core.digest(issuance.core.canonical(closed)),
             records_sha256=issuance.core.digest(issuance.core.canonical(closed['final_records'])))
     if action == 'issuance-evidence':
-        return dict(records=journal_records(), files={path.name: issuance.read(path) for path in
-            TEST.glob('issuance-*.json') if path.stat().st_size < 200000})
+        return evidence_export(role)
     sandbox.require(role == 'RU', 'ISSUANCE_RU_ONLY')
     if action == 'issuance-cleanup-stop':
         references.request()

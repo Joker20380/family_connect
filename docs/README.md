@@ -1,5 +1,8 @@
 # Documentation
 
+[14 December: monitor-failure diagnostics fixed; primary cause INCONCLUSIVE,
+consumed physical result remains NOT_ACCEPTED/UNKNOWN](releases/2026-12-13-process-lifecycle-qualification.md).
+
 [14 December: one actual scheduled three-VM attempt; lost process monitor, partial renewal,
 UNKNOWN retained, overall2B.1 NOT_ACCEPTED; separate production strict PASS](releases/2026-12-13-process-lifecycle-qualification.md).
 

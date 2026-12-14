@@ -1,5 +1,24 @@
 # OWNER week-to-week preparation v1
 
+## Monitor-failure diagnostics — 14 December source checkpoint
+
+The PID495 cause remains INCONCLUSIVE; the consumed physical operation below stays NOT_ACCEPTED.
+Read stopped ext4 only through read-only debugfs, without journal replay. Missing exported JSON is not
+proof of disk absence: the ordinary per-file threshold remains strictly less than200000bytes.
+`issuance-evidence` now includes file size/SHA256/state and an explicit omission reason. File content
+has a512000-byte aggregate budget; streaming hashes are bounded at32MiB, above which READ_UNKNOWN
+and HASH_READ_BOUND are explicit. The general RPC bound and operation deadlines are unchanged.
+Primary safe failure metadata is saved in `issuance-monitor.failure.json` before worker/lifecycle/result
+finalization; separate finalization failure receipts and sanitized log records never replace it.
+Metadata includes the actual retained process-journal count, not lifecycle or FD notification counts.
+Loss of the monitor still refuses status/activation/finish. Existing failure export can read four-unit
+state with one3-second `systemctl show` and selected transaction fields without starting/stopping units,
+changing references or dispatching native operations. This is diagnostic UNKNOWN, never acceptance.
+An available nonzero/signal wait status refuses final observation even if a PASS file was published.
+Failed diagnostic readback cannot erase other exported receipts/manifests. Retain raw evidence and
+authority for UNKNOWN; do not use these fixes to replay, repair or upgrade an old physical result.
+See [localization, tests and remaining gate](../releases/2026-12-13-process-lifecycle-qualification.md).
+
 ## ACTUAL-SCHEDULED-ISSUANCE-FINAL-PHYSICAL-R1 — consumed, 14 December
 
 The separately authorized one-shot run6140e78afb0449fc executed4ef62465/capsule28 unchanged.
