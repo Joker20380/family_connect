@@ -2498,3 +2498,15 @@ are implemented in `scripts/operator_admin_*.py`; runtime14, API and serializer 
 34 targeted retained-runtime checks PASS; real SSH final-tree preboot PASS. Physical qualification is
 pending, not inferred from these checks. Production connections/mutations0/0; historical6140e78afb0449fc
 remains NOT_ACCEPTED/UNKNOWN. See the [operator runbook](../operators/operator-renewal-continuity.md#implemented-operator-path-r1).
+
+## Operator admin renewal R1 — physical result, 14 December11:43UTC
+
+Exactly one KVM3 attempt, executed87062776, sandboxa13f558e749d40a6. First failure ADMIN_BINDINGS:
+FileNotFoundError for runner `/usr/bin/ssh`, before operator plan/install/renewal. New issuance and
+standalone directory NOT_RUN; producer/launcher exit1/1, independent acceptance NOT_RUN. Offline
+predecessor COMMITTED is not a new physical result. Flush3/3 PASS; graceful shutdown unconfirmed3/3,
+bounded forced termination completed and own container/processes exited. Retain3 stopped images and
+disposable authority; overall physical UNKNOWN/NOT_ACCEPTED, production applicability NO_GO.
+39 targeted checks PASS after source-only dependency preflight and API selection/scope fixes; no rerun.
+Earlier final-tree SSH receipt used an earlier wrapper, not the final launch source; no equivalence claim.
+No production connection/mutation, automatic authorization, weekly acceptance or historical verdict change.

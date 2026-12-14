@@ -327,3 +327,50 @@ def test_real_cli_help_never_contacts_nodes():
     for path in ('scripts/operator_admin_renewal.py', 'scripts/operator_admin_broker.py', 'scripts/operator_admin_package.py'):
         result = subprocess.run([sys.executable, '-B', path, '--help'], capture_output=True, timeout=10)
         assert result.returncode == 0
+
+
+@pytest.mark.parametrize('code,version,cause', [(127, b'', 'UNAVAILABLE_BEFORE_VM'),
+                                               (0, b'not-ssh', 'IDENTITY_UNKNOWN')])
+def test_runner_dependency_refused_before_vm(monkeypatch, code, version, cause):
+    from tests.fixtures import operator_admin_physical as physical
+    calls = []
+    def run(argv, **kwargs):
+        calls.append(argv)
+        return SimpleNamespace(returncode=code, stdout=b'', stderr=version)
+    monkeypatch.setattr(physical.subprocess, 'run', run)
+    with pytest.raises(RuntimeError, match=cause):
+        physical.runner_transport_preflight('sha256:sealed-runner')
+    assert calls == [['docker', 'run', '--rm', '--network', 'none', '--read-only',
+                      '--entrypoint', '/usr/bin/ssh', 'sha256:sealed-runner', '-V']]
+
+
+def test_runner_dependency_records_actual_binary(monkeypatch):
+    from tests.fixtures import operator_admin_physical as physical
+    monkeypatch.setattr(physical.subprocess, 'run', lambda *args, **kwargs:
+                        SimpleNamespace(returncode=0, stdout=b'', stderr=b'OpenSSH_9.2p1 test'))
+    assert physical.runner_transport_preflight('sha256:sealed-runner') == dict(
+        runner='sha256:sealed-runner', executable='/usr/bin/ssh', version='OpenSSH_9.2p1 test')
+
+
+@pytest.mark.parametrize('scope,expected', [('PRODUCTION_REVIEW', core.API), ('FRESH_TEST_ONLY', core.FIXTURE_API)])
+def test_api_scope_never_substitutes_test_archive_for_production(scope, expected):
+    root = '/var/lib/fc-operator-admin/' + OPERATION
+    value = dict(scope=scope, api_sha256=expected, operation=OPERATION,
+                 remote_wrapper=root + '/operator_admin_renewal.py', remote_plan=root + '/plan.json', nodes={},
+                 controller_config='/var/lib/fc-profile-control/mesh2-fcb3116414571654/controller-fleet.json',
+                 serializer='/var/lib/fc-profile-control/mesh-serialization-ea1bfc9/run_serialized_renewal.py')
+    for slot in core.SLOTS:
+        package = '/var/lib/fc-profile-control/' + ('mesh2-eb0b5e68e49d' if slot == 'NL2' else 'mesh2-fcb3116414571654')
+        interpreter = 'friends-restricted-runtime' if slot == 'NL2' and scope == 'PRODUCTION_REVIEW' else 'friends-access'
+        value['nodes'][slot] = dict(python='/opt/apps/family_connect/' + interpreter + '/venv/bin/python',
+                                   runtime=package + '/renewal', config=package + '/node-fleet.json', journal=root + '/' + slot)
+    core.verify_api_binding(value, expected)
+    core.validate_layout(value)
+    other = core.FIXTURE_API if expected == core.API else core.API
+    with pytest.raises(core.Refused, match='API_SOURCE_CHANGED'):
+        core.verify_api_binding(value, other)
+    value['api_sha256'] = other
+    with pytest.raises(core.Refused, match='API_SOURCE_CHANGED'):
+        core.verify_api_binding(value, other)
+    with pytest.raises(core.Refused, match='API_SOURCE_CHANGED'):
+        core.validate_layout(value)

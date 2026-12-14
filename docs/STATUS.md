@@ -1,13 +1,18 @@
 # Текущее состояние / Current state
 
-14December — **IMPLEMENT-OPERATOR-ADMIN-RENEWAL-R1: SOURCE/OFFLINE checkpoint; physical gate pending.**
+14December — **IMPLEMENT-OPERATOR-ADMIN-RENEWAL-R1: implemented candidate; physical FAIL/UNKNOWN; NO_GO.**
 Concrete RU-resident wrapper, operation-bound admin stdio broker, independent material/archive reader and
-immutable review-package builder implemented; runtime14/serializer remain unchanged.34 targeted checks PASS
-against retained runtime14. Final-tree preboot exercises real root SSH, snapshot and state readbacks;
-this is not KVM/service-effect acceptance. One separately sealed KVM3 attempt is authorized in this task.
+immutable review-package builder implemented; runtime14/serializer remain unchanged.39 targeted checks PASS
+against retained runtime14; service/SSH doubles remain OFFLINE. One KVM3 attempt consumed at11:41–11:43UTC,
+source87062776, sandboxa13f558e749d40a6. First failure: ADMIN_BINDINGS, missing runner `/usr/bin/ssh`.
+New operator renewal/directory NOT_RUN; only the disposable offline predecessor remains COMMITTED.
+Flush3/3 PASS, own processes/container stopped; all3 graceful waits expired, bounded forced shutdown.
+Three stopped images/test authority retained; no rerun. Added preboot SSH guard and corrected isolated/API
+archive bindings after this attempt; these changes have no physical acceptance.
 Own holds, RU LocalNode and NL dispatch have durable intent/UNKNOWN/no-replay guards; no automatic recovery.
 Production connections/mutations0/0. R1.1 authorization, historical NOT_ACCEPTED/UNKNOWN and 2B.1 unchanged.
-Production applicability remains NOT_READY until physical result and explicit review of concrete effects.
+Production applicability NO_GO; separate authorization and fresh qualification are required, not automatic.
+Safe execution before due12:33:26UTC is not established; no expiry extension or production health claim.
 See [implementation and gates](operators/operator-renewal-continuity.md#implemented-operator-path-r1).
 
 ### Prior continuity decision — historical

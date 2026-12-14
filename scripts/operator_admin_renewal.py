@@ -20,6 +20,7 @@ LIMIT = 1048576
 SOURCE = 'e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc'
 SERIALIZER = '9a0df90fbfe461f3e826d31bb9124b4c3dc50d2ecac273c927ff14c9bc238353'
 API = '1f1d2c8e56119c58a44fd3edf7cedf167f6761b7c81a6023e8b600a6049720e4'
+FIXTURE_API = '24713376b3e91a39041f651cc99f849497c1a9d373464ace8828cf5e60b5fbe9'
 SLOTS = ('RU', 'NL', 'NL2')
 READS = {'inspect', 'public-authority', 'public-gateway', 'stopped', 'readback', 'public-directory'}
 WRITES = {'acquire', 'quiesce', 'prepare', 'stage', 'promote', 'commit-decision',
@@ -169,7 +170,7 @@ def load_plan(path, expected, *, now=None, read_only=False):
 
 
 def validate_layout(plan):
-    require(plan['scope'] in ('PRODUCTION_REVIEW', 'FRESH_TEST_ONLY') and plan['api_sha256'] == API, 'PLAN_SCOPE')
+    verify_api_binding(plan, plan['api_sha256'])
     root = '/var/lib/fc-operator-admin/' + plan['operation']
     require(plan['remote_wrapper'] == root + '/operator_admin_renewal.py'
             and plan['remote_plan'] == root + '/plan.json', 'COMPONENT_PATH')
@@ -195,6 +196,12 @@ def check_time(plan):
     require(plan['not_before'] <= int(time.time()) < plan['expires'], 'STALE_OPERATION')
 
 
+def verify_api_binding(plan, actual):
+    require(plan['scope'] in ('PRODUCTION_REVIEW', 'FRESH_TEST_ONLY'), 'API_SCOPE')
+    expected = FIXTURE_API if plan['scope'] == 'FRESH_TEST_ONLY' else API
+    require(actual == plan['api_sha256'] == expected, 'API_SOURCE_CHANGED')
+
+
 def bind_runtime(plan, slot):
     sys.dont_write_bytecode = True
     spec = plan['nodes'][slot]
@@ -215,7 +222,7 @@ def bind_runtime(plan, slot):
             require(Path(loaded.__file__).resolve() == (root / name).resolve(), 'IMPORT_ORIGIN')
     node, source = module.construct(Path(spec['config']))
     configuration = read_json(spec['config'])
-    require(configuration['api_sha256'] == API, 'API_SOURCE_CHANGED')
+    verify_api_binding(plan, configuration['api_sha256'])
     import control.friends.restricted as restricted
     origins = {configuration['api_archive'] + '/control/friends/restricted.py',
                '/proc/self/fd/' + str(node.pinned_archive_descriptor) + '/control/friends/restricted.py'}

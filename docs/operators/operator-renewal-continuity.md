@@ -21,26 +21,48 @@ this implementation deliberately does not infer that a request is resolved from 
 Maintenance approval remains operation/current-state-bound,900s; leaf/CRL due and native RPC deadlines
 are unchanged. The old OWNER admission and its expired/headroom route are never reused.
 
-34 targeted checks against retained runtime14 PASS: real disposable files, actual native cryptographic
+39 targeted checks against retained runtime14 PASS: real disposable files, actual native cryptographic
 renewal and standalone directory logic, process death after intent/effect, lost ACK, wrong/foreign/stale
 bindings, forbidden actions, missing independent boolean ACK, pending recovery and foreign holds.
-Service/transport doubles in these tests are explicitly OFFLINE. Final-tree preboot separately uses
-real root SSH and actual wrapper entrypoints. Its NL test interpreter now uses the same pinned dependency
-layout as the RU fixture; no production interpreter/environment was changed.
+Service/transport doubles in these tests are explicitly OFFLINE. Final-tree preboot separately used
+real root SSH and an earlier wrapper (hash4845872b…47532), not the final physical-launch wrapper
+(5edc5663…196f). Its receipt cannot establish equivalence after later import/API guards were added.
+No production interpreter/environment was changed.
 
 The new fixture contains an actual completed **offline** predecessor generated with disposable authority
 at its fixture clock. Archive hashes and profile bytes survive isolated image/boot metadata rebinding.
 This is not a second physical issuance or a production predecessor. The physical operator transaction,
 if admitted, uses current guest UTC and unchanged due logic, with OLD forwarding never started.
 
-Physical result, cleanup and production applicability remain pending at this source checkpoint.
-The physical runner retains the accepted resource/image preflight, uses loopback-only restricted
-management forwarding with IPv6 disabled, and records the exact source/image/kernel seals before boot.
+### Sole physical attempt — failed before dispatch
+
+Executed source87062776df43c8a8b9b5cf00144db27658c828a0; sandbox `preview-sandbox-a13f558e749d40a6`.
+Launch capsule SHA256 `81b7e5f28612a8281d400c6a2fb0b7182c352c941a8a6e3ef94570f5aac3c129`.
+Three fresh KVM guests booted; stopped-image readiness records bind distinct boots and systemd PID1.
+At ADMIN_BINDINGS the host runner could not execute `/usr/bin/ssh` (FileNotFoundError).
+No operator plan was installed, no operator operation was allocated, and native renewal/directory were
+NOT_RUN. The stopped ledger's COMMITTED operation is the **offline fixture predecessor**, not success.
+Inside/launcher exits1/1; independent new-material acceptance NOT_RUN. Flush ACK3/3 PASS; all3 ACPI waits
+timed out, followed by bounded termination. Own VM/container processes are absent; retain3 stopped images
+and disposable authority under the UNKNOWN retention rule. No second physical attempt was made.
+
+After the attempt, the same runner fails the new read-only dependency preflight before any VM starts.
+Package assembly also detected that the test dependency archive24713376 is not production API1f1d2c8e.
+The host verifier now selects an existing retained1f1d2c8e archive; production pins are unchanged.
+The isolated path explicitly pins24713376, while the production path refuses it. This is a separate
+fixture binding, not permission to substitute test code in production. These source fixes and the
+earlier final-tree receipt have **not** qualified the new sealed composition physically.
+
+Production applicability remains **NO_GO**. Before a separately authorized fresh qualification, supply
+and seal a runner with its actual SSH binary/dependencies, rerun final-tree entrypoints with the exact
+new source, then prove real RU renewal plus both standalone directories with OLD unavailable.
+No safe execution before12:33:26UTC is established. The review package is not permission to install or run.
+The implementation retains resource/security/deadline guards and never reuses the expired OLD admission.
 No registration/load/login persistence, weekly transition, overall2B.1 or production acceptance follows.
 R1.1 `authorize_production()` is unchanged and remains denying; explicit human review of this separate
 one-shot root-admin procedure is mandatory before any installation, hold or renewal effect.
 
-## Decision: NO_GO for application
+## Prior decision: NO_GO for application
 
 `OPERATOR-RENEWAL-CONTINUITY-PACKAGE`, source baseline `6c79b7da`.
 No ready production command or qualified OWNER-independent operator composition was produced.

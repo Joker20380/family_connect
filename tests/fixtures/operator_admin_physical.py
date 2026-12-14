@@ -16,6 +16,18 @@ def sha(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
+def runner_transport_preflight(runner):
+    result = subprocess.run(['docker', 'run', '--rm', '--network', 'none', '--read-only',
+                             '--entrypoint', '/usr/bin/ssh', runner, '-V'],
+                            capture_output=True, timeout=15, check=False)
+    if result.returncode != 0:
+        raise RuntimeError('RUNNER_ADMIN_SSH_UNAVAILABLE_BEFORE_VM')
+    version = (result.stdout + result.stderr).decode(errors='replace').strip()
+    if not version.startswith('OpenSSH_') or len(version) > 1024:
+        raise RuntimeError('RUNNER_ADMIN_SSH_IDENTITY_UNKNOWN')
+    return dict(runner=runner, executable='/usr/bin/ssh', version=version)
+
+
 def ssh(root, role, code, *, raw=b'', timeout=120):
     import shlex
     port = {'RU': 23001, 'NL1': 23002, 'NL2': 23003}[role]
@@ -205,6 +217,8 @@ def host(root):
     import operator_admin_renewal as core
     assert not (root / 'operator-launch.intent.json').exists() and not (root / 'boot.intent.json').exists()
     assert not subprocess.check_output(['git', 'status', '--porcelain'], cwd=source).strip(), 'SOURCE_CHECKPOINT_REQUIRED'
+    runner = subprocess.check_output(['docker', 'image', 'inspect', sandbox.RUNNER_IMAGE, '--format', '{{.Id}}'], text=True).strip()
+    transport_preflight = runner_transport_preflight(runner)
     capacity = sandbox.resource_admission(root)
     images = core.read_json(root / 'image-seals.json')
     assert set(images) == set(sandbox.ROLES) and all(sha(root / (role + '.img')) == digest for role, digest in images.items())
@@ -224,12 +238,12 @@ def host(root):
             shutil.rmtree(path)
         elif path.exists():
             path.unlink()
-    runner = subprocess.check_output(['docker', 'image', 'inspect', sandbox.RUNNER_IMAGE, '--format', '{{.Id}}'], text=True).strip()
     image = subprocess.check_output(['docker', 'image', 'inspect', sandbox.BASE_IMAGE, '--format', '{{.Id}}'], text=True).strip()
     preflight = sandbox.image_preflight(image, runner)
     source_files = {str(path.relative_to(root)): sha(path) for directory in (code, fixtures) for path in directory.iterdir()}
     core.durable(root / 'operator-launch.intent.json', dict(images=images, boot=core.read_json(root / 'boot-assets.json'),
-        source_files=source_files, capacity=capacity, runner=runner, preflight=preflight, source_sha=subprocess.check_output(
+        source_files=source_files, capacity=capacity, runner=runner, transport_preflight=transport_preflight,
+        preflight=preflight, source_sha=subprocess.check_output(
             ['git', 'rev-parse', 'HEAD'], cwd=source, text=True).strip(), replay=False, production_connections=0))
     dependencies = '/mnt/data/family-connect-work/week-successor-2b1-native-root-20261212/dependencies'
     name = 'fc-operator-admin-' + core.read_json(root / 'issuance-mode.json')['operation'].split('-')[-1]

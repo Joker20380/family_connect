@@ -35,7 +35,7 @@ def build(output, baseline, start, *, predecessor, before_crl):
                  and observations['RU']['transaction']['state'] == 'COMMITTED', 'PREDECESSOR_BASELINE')
     for name, digest in manifest['files'].items():
         core.require(core.sha((Path(manifest['path']) / name).read_bytes()) == digest, 'RETAINED_RUNTIME_PIN')
-    api = BASE / 'week-successor-2b1-native-root-20261212/dependencies/api.pyz'
+    api = BASE / 'owner-home/.local/share/family-connect/control-ha/20261124-external-01/offline-RU/runtime/api.pyz'
     core.require(core.sha(api.read_bytes()) == core.API, 'API_PIN')
     operation = 'operator-admin-' + uuid.uuid4().hex
     remote = '/var/lib/fc-operator-admin/' + operation
@@ -50,7 +50,7 @@ def build(output, baseline, start, *, predecessor, before_crl):
         controller_config=observations['RU']['package'] + '/controller-fleet.json',
         controller_sha256=observations['RU']['controller_sha256'], verification_runtime=manifest['path'],
         verification_api=str(api), nodes={}, authorization='SEPARATE_EXPLICIT_OPERATOR_REVIEW_REQUIRED')
-    dependencies = api.parent
+    dependencies = BASE / 'week-successor-2b1-native-root-20261212/dependencies'
     dependency_manifest = dependencies.parent / 'dependencies.private.json'
     plan.update(verification_dependencies=str(dependencies), verification_dependency_manifest=str(dependency_manifest),
                 verification_dependency_manifest_sha256=core.sha(dependency_manifest.read_bytes()))
@@ -94,7 +94,7 @@ for name,data in raw.items():
 descriptor=os.open(root,os.O_DIRECTORY|os.O_RDONLY);os.fsync(descriptor);os.close(descriptor)
 print(json.dumps({'installed':sys.argv[1],'plan_sha256':sys.argv[2]}))
 """
-    lines = ['#!/bin/sh', 'set -eu']
+    lines = ['#!/bin/sh', 'set -eu', 'export SSH_AUTH_SOCK=/run/user/1000/gcr/ssh']
     for slot in core.SLOTS:
         argv = broker.command(plan, slot, plan_hash, 'readback')[:-1]
         command = shlex.join(['/usr/bin/python3', '-I', '-B', '-c', installer, operation, plan_hash])
@@ -104,7 +104,7 @@ print(json.dumps({'installed':sys.argv[1],'plan_sha256':sys.argv[2]}))
     common = [sys.executable, '-B', str(output / 'operator_admin_broker.py'), '--plan', str(output / 'plan.json'),
               '--plan-sha256', plan_hash, '--evidence', str(evidence)]
     (output / 'RUN.review.sh').write_text('#!/bin/sh\nset -eu\nSSH_AUTH_SOCK=/run/user/1000/gcr/ssh ' + shlex.join([*common, '--mode', 'execute-reviewed']) + '\n')
-    (output / 'READBACK.review.sh').write_text('#!/bin/sh\nset -eu\n' + shlex.join([*common[:-1], str(evidence) + '-readback', '--mode', 'readback']) + '\n')
+    (output / 'READBACK.review.sh').write_text('#!/bin/sh\nset -eu\nexport SSH_AUTH_SOCK=/run/user/1000/gcr/ssh\n' + shlex.join([*common[:-1], str(evidence) + '-readback', '--mode', 'readback']) + '\n')
     cleanup = ['#!/bin/sh', 'set -eu', 'export SSH_AUTH_SOCK=/run/user/1000/gcr/ssh']
     for slot in core.SLOTS:
         cleanup.append(shlex.join(broker.command(plan, slot, plan_hash, 'cleanup-check')))

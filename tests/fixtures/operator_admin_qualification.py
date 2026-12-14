@@ -161,7 +161,7 @@ def test_plan(bindings, root, *, operation=None):
     value = dict(schema=1, purpose='OPERATOR_ADMIN_RENEWAL', scope='FRESH_TEST_ONLY', operation=operation,
         not_before=int(time.time()) - 1, expires=int(time.time()) + 899, predecessor=predecessor, before_crl=2,
         source_sha256=core.SOURCE, runtime_files=files, serializer_sha256=core.SERIALIZER,
-        serializer=runtime.issuance.LAUNCHER, api_sha256=core.API,
+        serializer=runtime.issuance.LAUNCHER, api_sha256=core.FIXTURE_API,
         wrapper_sha256=core.sha((code / 'operator_admin_renewal.py').read_bytes()),
         broker_sha256=core.sha((code / 'operator_admin_broker.py').read_bytes()),
         remote_wrapper=remote + '/operator_admin_renewal.py', remote_plan=remote + '/plan.json',
