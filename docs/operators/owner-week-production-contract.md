@@ -5,6 +5,56 @@ This document is not a production runbook or permission to operate.
 No SSH/systemd backend, grants installer, renewal invocation or execution CLI is provided.
 `authorize_production()` always refuses with `PRODUCTION_AUTHORIZATION_NOT_IMPLEMENTED`.
 
+## Backend checkpoint — 14 December 2026
+
+The paragraph above describes R1.1 itself. Its unchanged contract/ledger are now integrated into dad9.
+Companion `scripts/owner_week_backend_primitives.py` and `scripts/owner_week_production_backend.py`
+provide concrete pinned helper calls, private byte-for-byte component preparation and the durable adapter,
+but **not a complete applicable production backend**. See the [dated14-stage matrix](../releases/2026-12-12-owner-week-successor.md#owner-continuity-production-backend-r1--partial-source-checkpoint-14-december).
+
+The only new CLI is a source/offline review. It installs an audit hook rejecting subprocess/network/exec
+effects, writes a new private0700 directory's0600 files, and returns `status=NOT_READY` even on exit0.
+`--apply` is not accepted. Inputs are retained source evidence, not fresh inventory or operator authorization.
+The trust digest is the canonical JSON digest of the selected predecessor trust document; it grants no right
+to execute a plan. The historical inventory timestamp is explicitly recorded, not silently refreshed.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 "$LOCKED_PYTHON" -B -m scripts.owner_week_production_backend \
+  --trust "$RETAINED_TRUST" --trust-sha256 "$CANONICAL_TRUST_SHA256" \
+  --inventory "$RETAINED_INVENTORY" --tools "$PINNED_WEEK_TOOLS" \
+  --login-source "$PINNED_LOGIN_SOURCE" --output "$NEW_PRIVATE_REVIEW_DIRECTORY" \
+  --operation "$UNUSED_SOURCE_REVIEW_ID" --nl1-port 50212 --nl2-port 50196
+```
+
+The review is **DIAGNOSTIC_RECIPES_NOT_AN_APPLICABLE_PLAN**. In particular:
+
+- Unchanged `WEEK_GUARDS` requires the7December predecessor/SHA and ports49212/49196.
+- Legacy `apply_phase(grants)` requires an earlier prepare receipt; the R1.1 resource/stage order cannot
+  be implemented by blindly invoking these high-level phases in the new order.
+- Legacy `build_carriers` requires a day-ceiling preimage. Existing weekly sources reject with
+  `DAY_SOURCE_PREIMAGE`; use the accepted week-to-week renderer, not a second duration substitution.
+- The accepted installed login source has fixed generation bindings; the qualified generalized installer
+  is guest-only. Neither is silently repurposed as a production installer.
+- Existing helper deadlines are unchanged. A120s check before dispatch is not a guard at the worker's
+  actual switch; no inventory renewal/extension scheme is introduced.
+
+`Backend` implements the five R1.1 protocol methods, preserving `OFFLINE_CONTRACT_ONLY` and authorization
+`NONE`. `inspect` reads its local ledger; it does not pretend to have read production. `execute_once` and
+all native primitive entry points keep the rejecting authorization boundary. A JSON boolean, CLI flag,
+SHA, `OfflineEvidence`, source snapshot or fixture receipt cannot unlock them.
+
+Each dispatch has an exclusive fsynced intent before an action and separate independent readback data.
+Missing ACK, process death, incomplete terminal, changed source/target/argv or contradictory evidence
+blocks replay. An observed native response is not `CONFIRMED_APPLIED`: its effect remains UNKNOWN until
+the missing native semantic/provenance bridge exists. It cannot authorize the next modifying command.
+R1.1-validated APPLIED terminal receipts also prohibit repeating that stage. No automatic rollback or retirement.
+
+Timer readbacks preserve actual `UnitFileState`, own hold/prestate bindings and exact two-timer scope;
+foreign, missing, already-restored or changed holds reject. Binding readbacks call the accepted verifier
+for all four units and both live consumers, compare PID/InvocationID, and omit environment/raw argv.
+WAITING requires the admitted timely switch and current stage/resource proof; NOOP is not issuance.
+The final saved generation receipt is explicitly **offline**, not a production accepted-generation receipt.
+
 ## Status and trust boundary
 
 - SOURCE: candidate issuer, strict completed inventory, isolated admission, generation reader,

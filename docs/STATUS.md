@@ -1,12 +1,17 @@
 # Текущее состояние / Current state
 
-14December06:20UTC — **OWNER-CONTINUITY-PRODUCTION-BACKEND-R1: SOURCE/OFFLINE work in progress.**
-R1.1/c18bf7c9 integrated into dad9/0a89bcd6 without changing its separate worktree;
-three pinned successor/preflight/adapter hashes match.197 contract/ledger regressions PASS.
-Production remains blocked: offline evidence is not authorization; unchanged legacy route guards bind
-the7December predecessor/ports, and the qualified login installer is guest-only. No guard bypass.
-Backend implementation continues only under the newly selected source task. No production/VM effects.
-Historical6140e78afb0449fc remains NOT_ACCEPTED/UNKNOWN; OWNER forwarding expiry12:02:47UTC is unchanged.
+14December — **OWNER-CONTINUITY-PRODUCTION-BACKEND-R1: partial SOURCE/OFFLINE checkpoint; NOT_READY.**
+Accepted R1.1/c18bf7c9 integrated by ordinary mergeb43824eb; its separate worktree remains unchanged.
+Implemented private component packaging, concrete pinned-helper dispatch/readbacks, R1.1 ledger adapter,
+crash/ACK-loss/no-replay handling, confirmed-switch WAITING and strict-material verification. No service-effect PASS.
+Locked checks:197 integration and116 new backend/recovery tests PASS, no SKIP; offline review exit0/NOT_READY.
+Still missing: trusted operator/collector provenance, applicable week-to-week native plan and stage-readback bridge,
+production login installer and inventory120s guard at the actual switch. Legacy route ordering/static guards and
+day-to-week carrier preimages demonstrably do not accept this successor; no flag/source/guard bypass was made.
+See the [14-stage matrix and checks](releases/2026-12-12-owner-week-successor.md#owner-continuity-production-backend-r1--partial-source-checkpoint-14-december).
+Production connections/mutations0/0; new VM/issuance0/0. Historical6140e78afb0449fc stays NOT_ACCEPTED/UNKNOWN.
+Last production readback remains04:46:47UTC, not refreshed here; OWNER forwarding expiry12:02:47UTC unchanged.
+No production apply, new physical qualification or automatic next implementation task.
 
 ### Prior monitor checkpoint — historical, unchanged verdict
 

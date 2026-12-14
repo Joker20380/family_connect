@@ -1,5 +1,118 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## OWNER-CONTINUITY-PRODUCTION-BACKEND-R1 — partial source checkpoint, 14 December
+
+**NOT_READY. No overall SOURCE PASS, service-effect acceptance or production plan is claimed.**
+Base dad9 `0a89bcd65d98e18d0a11aef0af7de9b945cc0387`; accepted R1.1
+`c18bf7c9aa161233da4425425df3108d09563eb9` integrated by ordinary merge
+`b43824eb984a21ee0364facdd53f13e9725aebb4`. The separate R1.1 worktree/branch is unchanged.
+One session; no delegation/worktrees/VM/production connections, renewal, authority transfer or client changes.
+
+New source: `owner_week_backend_primitives.py` calls the actual pinned legacy functions rather than
+imitating their remote effects. `owner_week_production_backend.py` implements private immutable component
+files, an offline review CLI, durable dispatch, the R1.1 backend protocol adapter, admission/recovery,
+bounded WAITING and generation-receipt persistence. No `Protocol`/TODO/echo-PASS replacement backend.
+However its native recipes are **not applicable to the required week-to-week plan**; their presence is
+not counted as completed native stages. No simulation/install flag or frozen helper was changed to conceal this.
+
+### Fourteen-stage implementation matrix
+
+IMPLEMENTED below means the stated source function is executable and tested, **not** physical acceptance.
+PARTIAL explicitly includes missing native applicability/provenance, even when the pinned call exists.
+
+| Stage | Status | Concrete function / reused primitive | Verification / remaining physical or source gate |
+| --- | --- | --- | --- |
+| VALIDATE_PREDECESSOR | PARTIAL | `PinnedPrimitives.validate_predecessor` / `load_legacy_predecessor` |42 pinned files and accepted format read; trusted live provenance still missing |
+| LIVE_PREFLIGHT | PARTIAL | `PinnedPrimitives.live_preflight` / unchanged `preflight.collect` | Exact source hashes, authorization refusal; authenticated live collector bridge absent |
+| PREPARE_NEW_GENERATION | PARTIAL | `prepare_package`, `install_successor_grants` / `render_components`, legacy grants | Real0600 files/independent re-read/no overwrite; grants require native plan and earlier legacy prepare |
+| STAGE_NEW_ROUTE | PARTIAL | `install_ru_route`, `start_parallel_owner` / legacy prepare/forward | Exact targets/argv; static predecessor/ports and stage-order mismatch block application |
+| VERIFY_NEW_ROUTE | PARTIAL | `verify_new_route` / unchanged route verifier | Concrete OWNER/RU/NL1/NL2 call; both real successor routes still unexecuted |
+| STAGE_CONSUMERS | PARTIAL | `stage_consumers` / `Recovery.stage`, accepted renderer | Week-to-week bytes prepared; high-level carrier builder rejects weekly preimage |
+| QUALIFY_CONSUMERS | PARTIAL | `qualify_consumers` / `Recovery.qualify` | Exact invocation, unchanged probes/deadlines; no native four-consumer qualification |
+| PREPARE_LOGIN_LAUNCHER | NOT_IMPLEMENTED | `login_preimage` only | Source/preimage preserved; generation-bound production installer absent; guest installer not reused |
+| SWITCH_CONSUMERS | PARTIAL | `switch_consumers_once` / `Recovery.rebind` | Durable intent/no replay, partial/late-switch rejection; actual linearization120s guard and native bridge missing |
+| VERIFY_BINDINGS | PARTIAL | `verify_live_bindings` / `cr_validate_unit`, `cr_live` | Four units/two live consumers, PID/invocation race rejection; real systemd/namespace proof not run |
+| RESTORE_OWN_TIMERS | PARTIAL | `restore_owned_timers` / `Recovery.finish_current` | Exact own holds, file custody, original enablement, independent before/after; real effects/provenance not qualified |
+| OBSERVE_SCHEDULED_SERVICES | IMPLEMENTED | `observe_natural_receipt` / `evaluate_scheduled` | Bounded WAITING, timely switch required, NOOP not issuance, old-expiry continuation; actual timer/child evidence still required |
+| VERIFY_CURRENT_MATERIAL | IMPLEMENTED | `verify_current_material` / unchanged strict verifier + R1.1 `verify_material` | Exact call, source/trust/strict boolean/new-operation/CRL-growth rejection; native read not run |
+| ACCEPT_NEW_GENERATION | PARTIAL | `write_accepted_generation` / R1.1 independent reader + durable ledger | Full offline chain, intent/fsync/re-read/terminal; production accepted-generation receipt/provenance absent |
+
+### Proven incompatibilities and trust boundary
+
+The frozen route guard actually rejects the candidate with `WEEK_PORT_SCOPE`; isolating that difference
+then rejects `PREDECESSOR_SCOPE`. No guard was edited. The high-level carrier builder actually rejects
+already-weekly inputs with `DAY_SOURCE_PREIMAGE`; the accepted `core.rebind_carriers`/renderer still
+prepares the new bytes correctly. Legacy grants demand a prepare receipt before the R1.1 stage that
+owns the RU route. These need a reviewed native plan/primitive bridge, not different flags or a fake old predecessor.
+
+Accepted R1.1 has **no trusted operator authorization provider**: `authorize_production()` still always
+raises `PRODUCTION_AUTHORIZATION_NOT_IMPLEMENTED`. The old operator helper invocation and pinned hashes
+do not establish authorization for this new plan. No substitute JSON/CLI flag/key/PKI was invented.
+Also missing: authenticated collector/native stage-readback provenance and the production login installer.
+The backend's native effect cannot advance just because a response was observed; durable metadata remains
+UNKNOWN, while independently validated offline APPLIED stages remain immutable/no-replay.
+This checkpoint does not implement a production mechanism for clearing UNKNOWN or continuing a compound
+native stage. No automatic replay, rollback, predecessor retirement or inventory extension was added.
+
+Collect-to-switch120s is **UNMEASURED**. TTL120, predecessor headroom1800, WEEK604800, HTTP
+stop-dispatch and existing native deadlines/resource settings are unchanged. No source-test duration is
+substituted for live timing, and no shorter window is described as complete.
+
+### Checks and evidence
+
+Integration:197 locked contract/ledger checks PASS in102.61s; final backend/recovery116 PASS in22.95s.
+Retained inputs are present, no SKIP; unchanged675/109 suites were not repeated. New backend checks
+cover actual disposable files, six bounded child-process runs (death after intent/effect/during terminal and
+two competing writers), ACK loss, partial/foreign/missing resources, foreign timer holds, admission expiry,
+timely-switch continuation, NOOP/WAITING, strict material and exact helper/readback invocation contracts.
+All network/system/native calls are forbidden or isolated as call-contract doubles; subprocess fixtures
+install the no-external-effects audit hook. Native systemd/SSH/VM effects remain NOT_RUN.
+
+Two new dispatch regressions first failed: an observed metadata ACK allowed the next modifying command,
+and the effect had no explicit UNKNOWN classification. Both now reject/retain UNKNOWN; no producer result
+can authorize that continuation. Eight intermediate package tests exposed a separate source-snapshot mistake:
+group-writable development files had been treated as trusted executables. Offline snapshots now have an
+explicit non-authorizing custody label; the original strict executable-metadata guard is unchanged and tested.
+One public-directory test initially failed because umask077 made its fixture private; the fixture now sets0755 explicitly.
+
+Private evidence: `/mnt/data/family-connect-work/owner-production-backend-r1-20261214T061424Z/`,0700/0600.
+Only one final source-review package is retained; no private input, raw receipt, command payload or authority is committed.
+The review's exit0 means a **NOT_READY diagnostic artifact**, not an executable production plan.
+Final review ID `source-review-owner-backend-checked-20261214`, review SHA256
+`671593cc938d3fe5c563cd111a70cb0164a35863a02a8d9b012a890e7c01d6e0`.
+Integration log SHA256 `2b8d838f1f70333107a9583ca0b39bbe2b537733552f4abb349b24beeb66e6ed`;
+Final backend log (`whitespace-final.log`) SHA256
+`e82febca84f727c92f3a3f71f3f9d614d295ac3237c8edc32ea5532a1d5cb38c`.
+
+Storage admission06:14:24UTC → post-scratch-cleanup06:56:46UTC:
+
+| Filesystem | Free bytes before → after | Free inodes before → after |
+| --- | --- | --- |
+| root |8,948,928,512 →8,928,722,944|8,546,730 →8,546,412|
+| LinuxData |28,985,184,256 →28,982,378,496|18,484,399 →18,484,298|
+
+LinuxData remains `/dev/nvme0n1p7`, ext4, mounted rw. Removed38,203,392 allocated bytes of this task's
+disposable test scratch and superseded offline reviews only; retained evidence565,248 allocated bytes at
+that snapshot. There is no new large retained object or authority. Later compact report/Git metadata are
+not included in this timestamped snapshot; filesystem deltas also include unrelated concurrent host activity.
+Private files/directories were checked0600/0700. No broad cleanup or protected-file removal occurred.
+
+### Preservation and next gate
+
+42 pins,17 accepted source hashes and126 restoration manifests rechecked successfully. All91 additional
+receipt sizes and28 protected image metadata checked; large images were **not** rehashed in this source task.
+The consumed operation's three failure images/authority remain retained; their retention receipt is unchanged.
+Installed runtime14, serializer9a0df90f, existing authority and protected historical chains were not written.
+Historical `preview-sandbox-6140e78afb0449fc` remains NOT_ACCEPTED/UNKNOWN, not upgraded by these tests.
+
+Production was not contacted. Last confirmed baseline remains04:46:47UTC strict PASS,
+`scheduled-1797222762-03b90e0475842c26`, COMMITTED/CLEANED3/3, CRL27579,
+leaf/CRL expiry08:33:13UTC, due07:03:13UTC. OWNER forwarding expiry is separately12:02:47UTC;
+a credential renewal does not extend it. Completion before that deadline is **not established**:
+the applicable plan, trust boundary, source gaps, physical acceptance and live120s measurement are still missing.
+No emergency/reserve command is proposed. Next is explicitly selected source work resolving those gaps;
+only then consider a new physical qualification and concrete production plan separately. No rollout/rollback performed.
+
 ## OWNER-CONTINUITY-PRODUCTION-BACKEND-R1 — integration checkpoint, 14 December
 
 Ordinary merge of accepted R1.1/c18bf7c9 into dad9/0a89bcd6; separate contract branch/worktree unchanged.

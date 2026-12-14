@@ -1,0 +1,518 @@
+"""Concrete pinned dispatch and durable recovery; production remains NOT_READY.
+
+The R1.1 ledger is deliberately still OFFLINE_CONTRACT_ONLY. Native dispatch has
+the unchanged rejecting authorization boundary. Local preparation never installs
+components, starts services or makes a candidate into a production plan.
+"""
+
+import argparse
+from dataclasses import asdict
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import sys
+import time
+
+from scripts import owner_week_adapter as adapter
+from scripts import owner_week_backend_primitives as primitives
+from scripts import owner_week_durable_ledger as ledger
+from scripts import owner_week_production_contract as contract
+from scripts import owner_week_successor as core
+from scripts import owner_week_transition_evidence as transition
+
+
+SCHEMA = 'fc-owner-backend-source-checkpoint-v1'
+
+
+def snapshot_source(location):
+    """Read a worktree snapshot, not a trusted executable or authorization."""
+    descriptor = os.open(location, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    try:
+        before = os.fstat(descriptor)
+        core.require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1 and
+                     before.st_uid == os.geteuid() and before.st_size <= 2 << 20, 'SOURCE_SNAPSHOT_FILE')
+        with os.fdopen(descriptor, 'rb', closefd=False) as stream:
+            raw = stream.read((2 << 20) + 1)
+        after = os.fstat(descriptor)
+        fields = ('st_dev', 'st_ino', 'st_size', 'st_mtime_ns', 'st_ctime_ns', 'st_mode', 'st_uid', 'st_gid')
+        core.require(all(getattr(before, field) == getattr(after, field) for field in fields) and
+                     location.lstat().st_ino == before.st_ino and len(raw) == before.st_size,
+                     'SOURCE_SNAPSHOT_CHANGED')
+        return raw
+    finally:
+        os.close(descriptor)
+
+
+def source_manifest():
+    root = Path(__file__).resolve().parent
+    modules = (adapter, primitives, primitives.preflight, ledger, contract, core, transition)
+    result = {}
+    for module in modules:
+        location = Path(module.__file__).absolute()
+        core.require(location.parent == root and location.resolve() == location and
+                     Path(module.__spec__.origin).absolute() == location, 'BACKEND_IMPORT_ORIGIN')
+        result[location.name] = core.digest(snapshot_source(location))
+    for name in ('owner_week_production_backend.py',):
+        result[name] = core.digest(snapshot_source(root / name))
+    contract.verify_sources()
+    return result
+
+
+def safe_reason(error):
+    value = str(error)
+    return value if re.fullmatch(r'[A-Z][A-Z0-9_:.-]{0,180}', value) else type(error).__name__
+
+
+def write_file(directory, name, raw):
+    core.require(type(raw) is bytes and '/' not in name and name not in ('.', '..'), 'PACKAGE_FILE_NAME')
+    descriptor = os.open(name, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600, dir_fd=directory)
+    try:
+        with os.fdopen(descriptor, 'wb', closefd=False) as stream:
+            stream.write(raw)
+            stream.flush()
+            os.fsync(descriptor)
+        os.fsync(directory)
+    finally:
+        os.close(descriptor)
+
+
+def private_read(root, name, limit=8 << 20):
+    core.require('/' not in name and name not in ('.', '..'), 'PACKAGE_FILE_NAME')
+    store = ledger.DurableLedger(root)
+    with store.locked() as directory:
+        descriptor = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+        try:
+            before = os.fstat(descriptor)
+            ledger.private(before, 0o600)
+            core.require(before.st_size <= limit, 'PACKAGE_SIZE')
+            with os.fdopen(descriptor, 'rb', closefd=False) as stream:
+                raw = stream.read(limit + 1)
+            after = os.fstat(descriptor)
+            fields = ('st_dev', 'st_ino', 'st_size', 'st_mtime_ns', 'st_ctime_ns', 'st_mode', 'st_uid', 'st_gid')
+            core.require(all(getattr(before, field) == getattr(after, field) for field in fields) and len(raw) == before.st_size and
+                         os.stat(name, dir_fd=directory, follow_symlinks=False).st_ino == before.st_ino,
+                         'PACKAGE_READ_CHANGED')
+            return raw
+        finally:
+            os.close(descriptor)
+
+
+def prepare_package(root, candidate, previous, tools, legacy_root):
+    contract.validate_candidate(candidate, previous, tools, legacy_root)
+    files = primitives.component_bytes(candidate)
+    store = ledger.DurableLedger(root)
+    with store.locked() as directory:
+        core.require(set(os.listdir(directory)) == {'.writer-lock'}, 'PACKAGE_ALREADY_ATTEMPTED_NO_REPLAY')
+        intent = dict(schema=SCHEMA, scope=contract.SCOPE, operation=candidate.value['operation'],
+                      plan_sha256=candidate.sha256, installation_allowed=False,
+                      component_manifest_sha256=candidate.value['generation']['components_sha256'],
+                      source_manifest=source_manifest())
+        store.write(directory, 'package.intent.json', intent)
+        manifest = {}
+        for index, (identity, raw) in enumerate(files.items()):
+            name = 'component-' + str(index).zfill(3) + '.bin'
+            write_file(directory, name, raw)
+            manifest[identity] = dict(file=name, size=len(raw), sha256=core.digest(raw))
+        write_file(directory, 'candidate.json', candidate.raw)
+        store.write(directory, 'package.manifest.json', dict(intent, components=manifest))
+    result = verify_package(root, candidate)
+    with store.locked() as directory:
+        store.write(directory, 'package.terminal.json', dict(intent, outcome='PREPARED_OFFLINE',
+                    independent_file_readback=result, production_authorization='NONE'))
+    return result
+
+
+def verify_package(root, candidate):
+    raw = private_read(root, 'package.manifest.json')
+    manifest = json.loads(raw)
+    core.require(raw == core.canonical(manifest) and manifest['schema'] == SCHEMA and
+                 manifest['scope'] == contract.SCOPE and manifest['installation_allowed'] is False and
+                 manifest['operation'] == candidate.value['operation'] and manifest['plan_sha256'] == candidate.sha256,
+                 'PACKAGE_SCOPE')
+    core.require(manifest['source_manifest'] == source_manifest(), 'PACKAGE_SOURCE_CHANGED')
+    core.require(private_read(root, 'candidate.json') == candidate.raw, 'PACKAGE_CANDIDATE_CHANGED')
+    expected = primitives.component_bytes(candidate)
+    core.require(set(manifest['components']) == set(expected), 'PACKAGE_COMPONENT_SET')
+    names = set()
+    for identity, approved in expected.items():
+        entry = manifest['components'][identity]
+        core.require(entry['file'] not in names, 'PACKAGE_COMPONENT_ALIAS')
+        names.add(entry['file'])
+        actual = private_read(root, entry['file'])
+        core.require(actual == approved and len(actual) == entry['size'] and
+                     core.digest(actual) == entry['sha256'], 'PACKAGE_COMPONENT_CHANGED')
+    with ledger.DurableLedger(root).locked() as directory:
+        core.require(set(os.listdir(directory)) <= names | {'.writer-lock', 'candidate.json',
+                     'package.intent.json', 'package.manifest.json', 'package.terminal.json'}, 'PACKAGE_UNKNOWN_FILE')
+    return dict(plan_sha256=candidate.sha256, manifest_sha256=core.digest(raw),
+                files=len(expected), bytes=sum(map(len, expected.values())), installation_allowed=False)
+
+
+def write_accepted_generation(root, receipt, candidate, previous, inventory, admission,
+                              collector_evidence, evidence, now, tools, legacy_root):
+    accepted = contract.load_accepted_generation(receipt, candidate, previous, inventory, admission,
+        collector_evidence, evidence, now, tools, legacy_root)
+    core.require(receipt['scope'] == contract.SCOPE and receipt['execution_authorization'] == 'NONE',
+                 'OFFLINE_ACCEPTANCE_ONLY')
+    name = candidate.value['operation'] + '.accepted-offline.json'
+    store = ledger.DurableLedger(root)
+    intent_name = candidate.value['operation'] + '.accept.intent.json'
+    intent = dict(scope=contract.SCOPE, execution_authorization='NONE', operation=candidate.value['operation'],
+                  plan_sha256=candidate.sha256, admission_sha256=admission.sha256, receipt_sha256=contract.sha(receipt))
+    with store.locked() as directory:
+        store.write(directory, intent_name, intent)
+        store.write(directory, name, receipt)
+    core.require(private_read(root, name) == core.canonical(receipt), 'ACCEPTED_READBACK_CHANGED')
+    with store.locked() as directory:
+        store.write(directory, candidate.value['operation'] + '.accept.terminal.json',
+                    dict(intent, outcome='OFFLINE_RECEIPT_SAVED', file_sha256=contract.sha(receipt)))
+    return accepted
+
+
+class DurableDispatch:
+    def __init__(self, root, candidate, admission, commands):
+        self.store = ledger.DurableLedger(root)
+        self.candidate = candidate
+        self.admission = admission
+        self.commands = tuple(commands)
+        core.require(all(isinstance(command, primitives.Command) and type(command.modifying) is bool
+                         for command in self.commands), 'COMMAND_BOOLEAN')
+        self.operation = self.store.name(candidate.value['operation'])
+        self.command_sha256 = contract.sha([asdict(command) for command in self.commands])
+
+    def context(self):
+        return dict(schema=SCHEMA, scope=contract.SCOPE, operation=self.operation,
+                    plan_sha256=self.candidate.sha256, admission_sha256=self.admission.sha256,
+                    command_sha256=self.command_sha256)
+
+    def record_name(self, index, kind):
+        core.require(type(index) is int and 0 <= index < len(self.commands), 'COMMAND_INDEX')
+        return self.operation + '.' + str(index).zfill(2) + '.' + kind + '.json'
+
+    def begin(self, index, now):
+        core.require(type(now) is int, 'DISPATCH_TIME')
+        command = self.commands[index]
+        record = dict(self.context(), index=index, command=asdict(command), recorded_at=now,
+                      automatic_replay=False)
+        with self.store.locked() as directory:
+            state = self.inspect_locked(directory)
+            core.require(not state['unknown'] and len(state['intents']) == len(state['results']) == index,
+                         'COMMAND_PENDING_OR_REPLAY')
+            core.require(all(item['outcome'] == 'OBSERVED' for item in state['results']), 'COMMAND_PRIOR_UNKNOWN')
+            core.require(not any(self.commands[item['index']].modifying for item in state['results']),
+                         'PRIOR_EFFECT_NOT_INDEPENDENTLY_ACCEPTED')
+            self.store.write(directory, self.record_name(index, 'intent'), record)
+        return record
+
+    def inspect_locked(self, directory):
+        result = dict(intents=[], results=[], unknown=[])
+        prefix = self.operation + '.'
+        for name in sorted(name for name in os.listdir(directory) if name.startswith(prefix)):
+            try:
+                record = self.store.read(directory, name)
+                core.require(all(record[key] == value for key, value in self.context().items()), 'COMMAND_SCOPE')
+                index = record['index']
+                core.require(record['command'] == json.loads(core.canonical(asdict(self.commands[index]))),
+                             'COMMAND_CHANGED')
+                if name == self.record_name(index, 'intent'):
+                    result['intents'].append(record)
+                elif name == self.record_name(index, 'result'):
+                    result['results'].append(record)
+                else:
+                    result['unknown'].append(name)
+            except (OSError, ValueError, KeyError, TypeError, IndexError):
+                result['unknown'].append(name)
+        for index, record in enumerate(result['intents']):
+            if record['index'] != index:
+                result['unknown'].append('INTENT_ORDER')
+        for index, record in enumerate(result['results']):
+            if (record['index'] != index or index >= len(result['intents']) or
+                    record.get('intent_sha256') != contract.sha(result['intents'][index]) or
+                    record.get('outcome') not in ('OBSERVED', 'UNKNOWN') or
+                    record.get('effect_outcome') != ('UNKNOWN' if self.commands[index].modifying else 'NOT_APPLICABLE') or
+                    record.get('substantive_acceptance') is not False or
+                    record.get('response_sha256') != (contract.sha(record['response'])
+                        if record.get('response') is not None else None) or
+                    record.get('readback_sha256') != (contract.sha(record['readback'])
+                        if record.get('readback') is not None else None) or
+                    (record.get('outcome') == 'OBSERVED' and (record.get('failure') is not None or
+                        type(record.get('response')) is not dict or type(record.get('readback')) is not dict))):
+                result['unknown'].append('RESULT_CHAIN')
+        return result
+
+    def inspect(self):
+        with self.store.locked() as directory:
+            return self.inspect_locked(directory)
+
+    def finish(self, intent, response, readback, failure=None):
+        record = dict(intent, intent_sha256=contract.sha(intent),
+            outcome='UNKNOWN' if failure is not None else 'OBSERVED',
+            effect_outcome='UNKNOWN' if self.commands[intent['index']].modifying else 'NOT_APPLICABLE',
+            response_sha256=contract.sha(response) if response is not None else None,
+            readback_sha256=contract.sha(readback) if readback is not None else None,
+            response=response, readback=readback, failure=failure, substantive_acceptance=False)
+        with self.store.locked() as directory:
+            state = self.inspect_locked(directory)
+            index = intent['index']
+            core.require(not state['unknown'] and len(state['intents']) == index + 1 and
+                         len(state['results']) == index and state['intents'][index] ==
+                         json.loads(core.canonical(intent)), 'DISPATCH_RESULT_SCOPE')
+            self.store.write(directory, self.record_name(index, 'result'), record)
+        return record
+
+    def invoke(self, index, action, readback, now):
+        intent = self.begin(index, now)
+        response = observation = None
+        failure = None
+        try:
+            response = action()
+            core.require(type(response) is dict, 'DISPATCH_ACK_SCHEMA')
+        except Exception as error:
+            failure = dict(phase='DISPATCH', reason=safe_reason(error), outcome='UNKNOWN')
+        try:
+            observation = readback()
+            core.require(type(observation) is dict, 'INDEPENDENT_READBACK_SCHEMA')
+        except Exception as error:
+            secondary = dict(phase='READBACK', reason=safe_reason(error), outcome='UNKNOWN')
+            failure = dict(primary=failure, secondary=secondary) if failure else secondary
+        return self.finish(intent, response, observation, failure)
+
+    def recovery(self):
+        state = self.inspect()
+        unknown = bool(state['unknown'] or len(state['intents']) != len(state['results']) or
+                       any(entry['outcome'] != 'OBSERVED' or entry['effect_outcome'] == 'UNKNOWN'
+                           for entry in state['results']))
+        return dict(state='RECONCILIATION_REQUIRED' if unknown else 'INDEPENDENT_STAGE_READBACK_REQUIRED',
+                    automatic_replay=False, rollback=False, retirement=False,
+                    substantive_acceptance=False, dispatch=state)
+
+
+class StageExecutor:
+    def __init__(self, native, candidate, previous, inventory, admission, root):
+        self.native = native
+        self.candidate = candidate
+        self.previous = previous
+        self.inventory = inventory
+        self.admission = admission
+        self.root = Path(root).absolute()
+        self.store = ledger.DurableLedger(self.root)
+
+    def readiness(self):
+        return self.native.compatibility(self.previous, self.candidate)
+
+    def authorize(self):
+        contract.authorize_production()
+        core.require(self.readiness()['status'] == 'READY', 'PRODUCTION_PLAN_NOT_READY')
+
+    def check_boundary(self, stage, now, current, switch_receipt=None):
+        return contract.check_stage_boundary(stage, self.admission, self.candidate, self.inventory,
+                                             self.previous, now, current, switch_receipt)
+
+    def reserve(self, now):
+        contract.validate_admission(self.admission, self.candidate, self.inventory, self.previous, now)
+        return self.store.reserve_operation_id(self.candidate.value['operation'], self.candidate.sha256,
+                                              self.admission.sha256)
+
+    def persist_intent(self, stage, now, current, switch_receipt=None):
+        self.check_boundary(stage, now, current, switch_receipt)
+        catalog = transition.resource_catalog(self.candidate.value['generation'])
+        selected = {name: spec for name, spec in catalog.items() if spec['stage'] == stage}
+        ports = {name for name, spec in selected.items() if spec['category'] == 'ports'}
+        runtime_units = current.get('runtime_units', {}) if ports else {}
+        core.require(type(runtime_units) is dict and set(runtime_units) == ports and
+                     all(type(unit) is str and unit for unit in runtime_units.values()), 'RUNTIME_UNITS_READBACK_REQUIRED')
+        intent = dict(operation=self.candidate.value['operation'], plan_sha256=self.candidate.sha256,
+            admission_sha256=self.admission.sha256, stage=stage, ledger_id=self.admission.sha256,
+            sequence=adapter.STAGES.index(stage) * 10 + 1, recorded_at=now,
+            preserve_sha256=contract.sha(self.candidate.value['cleanup']['preserve']),
+            resource_expectations=selected, runtime_units=runtime_units)
+        self.store.persist_intent(intent)
+        return intent
+
+    def observe_natural_receipt(self, baseline, current, material, now, *, stage_readback, switch_receipt):
+        self.check_boundary('OBSERVE_SCHEDULED_SERVICES', now, stage_readback, switch_receipt)
+        plan = dict(operation=self.candidate.value['operation'], _sha256=self.candidate.sha256)
+        evaluation = self.native.verifier.evaluate_scheduled(baseline, current, plan)
+        if evaluation['pending']:
+            return dict(contract.waiting_state(self.candidate, self.previous, now), scheduled=evaluation,
+                        issuance_proven=False)
+        if material is None or material.get('operation_id') == self.inventory['collector']['health']['operation_id']:
+            return dict(contract.waiting_state(self.candidate, self.previous, now), scheduled=evaluation,
+                        issuance_proven=False, reason='NO_NEW_SCHEDULED_ISSUANCE')
+        sequence = contract.verify_material(material, now)
+        baseline_sequence = contract.verify_material(self.inventory['collector']['health'],
+                                                     self.inventory['collector']['health']['observed_at'])
+        core.require(material['operation_id'].startswith('scheduled-') and sequence > baseline_sequence,
+                     'SCHEDULED_MATERIAL_DID_NOT_ADVANCE')
+        return dict(phase='SCHEDULED_MATERIAL_OBSERVED', scheduled=evaluation, material=material,
+                    issuance_proven=False, required='INDEPENDENT_LAUNCHER_CHILD_AND_STAGE_ACCEPTANCE')
+
+    def execute_native_stage(self, stage, now, current, switch_receipt=None):
+        core.require(stage in adapter.STAGES, 'UNKNOWN_STAGE')
+        self.authorize()
+        self.persist_intent(stage, now, current, switch_receipt)
+        return self.dispatch_reserved_native_stage(stage, now, current, switch_receipt)
+
+    def dispatch_reserved_native_stage(self, stage, now, current, switch_receipt=None):
+        self.authorize()
+        state = self.store.inspect_operation(self.candidate.value['operation'])
+        core.require(not state['unknown'] and len(state['intents']) == len(state['terminals']) + 1 and
+                     state['intents'][-1]['stage'] == stage, 'NATIVE_DISPATCH_WITHOUT_EXACT_INTENT')
+        actions = {
+            'PREPARE_NEW_GENERATION': (self.native.install_successor_grants,),
+            'STAGE_NEW_ROUTE': (self.native.install_ru_route, self.native.start_parallel_owner),
+            'VERIFY_NEW_ROUTE': (self.native.verify_new_route,),
+            'STAGE_CONSUMERS': (self.native.stage_consumers,),
+            'QUALIFY_CONSUMERS': (self.native.qualify_consumers,),
+            'SWITCH_CONSUMERS': (self.native.switch_consumers_once,),
+            'VERIFY_BINDINGS': (self.native.verify_live_bindings,),
+            'RESTORE_OWN_TIMERS': (self.native.restore_owned_timers,),
+        }
+        core.require(stage in actions, 'STAGE_REQUIRES_SPECIALIZED_INPUTS')
+        commands = self.native.commands(self.candidate)[stage]
+        directory = self.root / (str(adapter.STAGES.index(stage)).zfill(2) + '-dispatch')
+        directory.mkdir(mode=0o700)
+        dispatch = DurableDispatch(directory, self.candidate, self.admission, commands)
+        results = []
+        for index, action in enumerate(actions[stage]):
+            self.check_boundary(stage, int(time.time()), current, switch_receipt)
+            result = dispatch.invoke(index, action, lambda: self.native.readback(stage), int(time.time()))
+            results.append(result)
+            if result['outcome'] != 'OBSERVED' or result['effect_outcome'] == 'UNKNOWN':
+                break
+        return dict(stage=stage, commands=results, substantive_acceptance=False,
+                    phase=dispatch.recovery()['state'], automatic_replay=False)
+
+    def persist_terminal(self, terminal, journal, now):
+        operation = self.candidate.value['operation']
+        state = self.store.inspect_operation(operation)
+        core.require(not state['unknown'] and len(state['intents']) == len(state['terminals']) + 1,
+                     'STAGE_TERMINAL_WITHOUT_INTENT')
+        core.require(terminal['intent'] == state['intents'][-1] and
+                     terminal['intent_sha256'] == contract.sha(state['intents'][-1]), 'STAGE_INTENT_CHANGED')
+        core.require(journal == state['terminals'] + [terminal], 'STAGE_JOURNAL_CHANGED')
+        transition.verify_journal(journal, self.candidate, self.admission, now)
+        self.store.persist_terminal(terminal)
+        return self.store.inspect_operation(operation)
+
+    def recovery(self):
+        return self.store.classify_recovery(self.candidate.value['operation'])
+
+
+class Backend:
+    def __init__(self, executor, observations):
+        self.executor = executor
+        core.require(isinstance(observations, contract.FrozenDocument) and
+                     observations.value.get('scope') == contract.SCOPE and
+                     observations.value.get('execution_authorization') == 'NONE', 'OFFLINE_OBSERVATION_SCOPE')
+        self.observations = observations
+
+    def validate_intent(self, intent):
+        core.require(isinstance(intent, contract.Intent) and intent == contract.build_intent(
+            self.executor.candidate, intent.stage, intent.recorded_at), 'BACKEND_INTENT_SCOPE')
+
+    def inspect(self, intent):
+        self.validate_intent(intent)
+        return contract.FrozenDocument.freeze(dict(scope=contract.SCOPE, execution_authorization='NONE',
+            ledger=self.executor.store.inspect_operation(intent.operation),
+            recovery=self.executor.recovery(), native_state='NOT_READ_NO_PRODUCTION_AUTHORIZATION'))
+
+    def persist_intent(self, intent):
+        self.validate_intent(intent)
+        observed = self.observations.value
+        core.require(observed['now'] == intent.recorded_at, 'INTENT_OBSERVATION_TIME')
+        self.executor.persist_intent(intent.stage, intent.recorded_at, observed['current'],
+                                     observed.get('switch_receipt'))
+
+    def execute_once(self, intent, owner_authorization):
+        self.validate_intent(intent)
+        contract.authorize_production(owner_authorization, self.executor.candidate)
+        observed = self.observations.value
+        self.executor.dispatch_reserved_native_stage(intent.stage, int(time.time()), observed['current'],
+                                                     observed.get('switch_receipt'))
+
+    def verify_readback(self, intent, observations):
+        self.validate_intent(intent)
+        core.require(isinstance(observations, contract.FrozenDocument), 'READBACK_DOCUMENT_REQUIRED')
+        receipt = observations.value
+        core.require(receipt['scope'] == contract.SCOPE and receipt['execution_authorization'] == 'NONE',
+                     'OFFLINE_READBACK_SCOPE')
+        terminal, journal, now = receipt['terminal'], receipt['journal'], receipt['now']
+        state = self.executor.store.inspect_operation(intent.operation)
+        core.require(not state['unknown'] and len(state['intents']) == len(state['terminals']) + 1 and
+                     terminal['stage'] == intent.stage and terminal['intent'] == state['intents'][-1] and
+                     terminal['intent']['recorded_at'] == intent.recorded_at and
+                     journal == state['terminals'] + [terminal], 'READBACK_LEDGER_BINDING')
+        transition.verify_journal(journal, self.executor.candidate, self.executor.admission, now)
+        return observations
+
+    def persist_terminal(self, intent, receipt):
+        value = self.verify_readback(intent, receipt).value
+        self.executor.persist_terminal(value['terminal'], value['journal'], value['now'])
+
+
+def prepare_review(trust_path, trust_sha256, inventory_path, tools, login_source, root, operation, ports):
+    trust = contract.read_private_document(trust_path, core.binding(trust_path)['sha256'])
+    core.require(contract.sha(trust) == trust_sha256, 'TRUST_HASH')
+    raw_inventory = core.read_bound(inventory_path, core.binding(inventory_path))
+    inventory = json.loads(raw_inventory)
+    historical_time = contract.timestamp(inventory['finished_at'])
+    previous = contract.load_legacy_predecessor(trust['root'], tools, trust, trust_sha256, historical_time)
+    candidate = contract.issue_candidate(previous, inventory['started_at'] - 1, operation, ports,
+                                         inventory['RU']['units'], tools, trust['root'])
+    root = adapter.private_root(root)
+    store = ledger.DurableLedger(root)
+    with store.locked() as directory:
+        core.require(set(os.listdir(directory)) == {'.writer-lock'}, 'REVIEW_ALREADY_ATTEMPTED')
+        store.write(directory, 'review.intent.json', dict(operation=operation, scope=contract.SCOPE,
+            inventory_sha256=core.digest(raw_inventory), source_manifest=source_manifest(),
+            production_authorization='NONE'))
+        os.mkdir('package', mode=0o700, dir_fd=directory)
+    package = prepare_package(root / 'package', candidate, previous, tools, trust['root'])
+    native = primitives.PinnedPrimitives(tools, trust['root'], root / 'not-an-issued-production-plan', login_source)
+    review = dict(schema=SCHEMA, scope=contract.SCOPE, execution_authorization='NONE',
+        readiness=native.compatibility(previous, candidate), package=package,
+        historical_inventory_observed_at=historical_time, fresh_live_inventory=False,
+        sources=source_manifest(), pinned_helpers=core.TOOL_HASHES,
+        source_custody='WORKTREE_SNAPSHOT_NOT_EXECUTION_AUTHORIZATION',
+        commands={stage: [asdict(command) for command in commands]
+                  for stage, commands in native.commands(candidate).items()},
+        login_preimage=primitives.login_preimage(login_source),
+        command_status='DIAGNOSTIC_RECIPES_NOT_AN_APPLICABLE_PLAN',
+        command_authorization='NONE', production_connections=0, production_mutations=0)
+    with store.locked() as directory:
+        store.write(directory, 'review.json', review)
+    core.require(private_read(root, 'review.json') == core.canonical(review), 'REVIEW_READBACK_CHANGED')
+    return review
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description='SOURCE/OFFLINE review only; never authorize or dispatch native effects.')
+    parser.add_argument('--trust', required=True, type=Path)
+    parser.add_argument('--trust-sha256', required=True)
+    parser.add_argument('--inventory', required=True, type=Path)
+    parser.add_argument('--tools', required=True, type=Path)
+    parser.add_argument('--login-source', required=True, type=Path)
+    parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--operation', required=True)
+    parser.add_argument('--nl1-port', required=True, type=int)
+    parser.add_argument('--nl2-port', required=True, type=int)
+    args = parser.parse_args(argv)
+    os.umask(0o077)
+    sys.addaudithook(core.no_external_effects)
+    try:
+        result = prepare_review(args.trust, args.trust_sha256, args.inventory, args.tools,
+            args.login_source, args.output, args.operation, dict(nl1=args.nl1_port, nl2=args.nl2_port))
+        print(json.dumps(dict(status='NOT_READY', scope=contract.SCOPE,
+            review_sha256=contract.sha(result), blockers=result['readiness']['blockers'],
+            production_connections=0, production_mutations=0), sort_keys=True))
+        return 0
+    except Exception as error:
+        print(json.dumps(dict(status='REJECTED', reason=safe_reason(error), production_authorization='NONE')))
+        return 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

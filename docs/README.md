@@ -9,6 +9,8 @@ UNKNOWN retained, overall2B.1 NOT_ACCEPTED; separate production strict PASS](rel
 [12 December: OWNER week-to-week preparation, port-order correction, live read-only
 preflight and isolated integration adapter; no production apply](releases/2026-12-12-owner-week-successor.md).
 [Operator trust contract and reproducible commands](operators/owner-week-successor.md).
+[14 December: integrated R1.1 and partial production-backend source checkpoint; NOT_READY,
+no production authorization or apply](operators/owner-week-production-contract.md#backend-checkpoint--14-december-2026).
 
 [5 December: single-operation MESH composition, permanent admissions, separate successor receivers and mapped runtime integration; full native rehearsal still in progress](releases/2026-12-05-mesh-full-composition.md).
 

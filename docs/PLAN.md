@@ -21,13 +21,17 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-14December — **Selected OWNER-CONTINUITY-PRODUCTION-BACKEND-R1; SOURCE/OFFLINE only.**
-Dependencies: dad9/0a89bcd6 and accepted R1.1/c18bf7c9; ordinary integration completed,
-197 scoped contract/ledger checks PASS. Implement concrete reusable stage operations and durable recovery;
-identify incompatible legacy primitives rather than changing preview/install flags or frozen guards.
-Completion requires an honest14-stage implementation matrix, trust/provenance and plan applicability,
-targeted isolated tests, and source checkpoint. Incomplete backend is NOT_READY, not SOURCE PASS.
-No production apply, new VM, replay, physical attempt or automatic next task is authorized.
+14December — **OWNER-CONTINUITY-PRODUCTION-BACKEND-R1 saved as partial SOURCE/OFFLINE checkpoint; NOT_READY.**
+Dependencies integrated: dad9/0a89bcd6 + R1.1/c18bf7c9, mergeb43824eb; contract/ledger197 PASS.
+Backend/recovery116 targeted checks PASS, no skipped retained-input checks; no overall SOURCE PASS.
+Concrete helper calls, bounded independent readbacks, private files and durable no-replay recovery exist;
+this is not completion of the production executor or its14-stage service-effect gate.
+Next source work, only when selected: a reviewed week-to-week native plan/primitive bridge resolving static
+predecessor/ports, day-to-week carrier preimage and prepare-before-grants ordering; native causal readback adapter,
+production login installer, actual-switch120s guard, trusted operator/collector provenance and safe compound-stage continuation.
+Then a separately considered fresh physical qualification and concrete production plan; no automatic continuation.
+Collect-to-switch120s and feasibility before OWNER12:02:47UTC remain unmeasured/unconfirmed.
+Historical physical NOT_ACCEPTED/UNKNOWN and retained authority stay unchanged; no replay or production apply.
 
 ### Prior monitor selection — historical, not an active instruction
 
