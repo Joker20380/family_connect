@@ -57,6 +57,10 @@ An offline regression reproduced closed-stage failure after appending a later in
 readback. Terminals now bind their original immutable command-resolution prefix, not the forever-
 growing chain; legacy hashes resolve through bounded prefix matching. Later UNKNOWN still blocks
 effective continuation.51 focused checks and125 other route/continuation/recovery checks pass.
+A fresh resource observation can now be linked to that immutable historical terminal through a
+verified native command chain. Changed resource lifetimes require the typed, source-bound independent
+readback; a JSON assertion or stale/UNKNOWN chain cannot substitute.242 focused contract/command
+checks pass. This is a boundary evidence primitive, not the still-missing full live boundary collector.
 Read-only21:20UTC observed natural scheduled1797283101: COMMITTED/CLEANED3/3/no owners,
 CRL27585, expiry15December01:19:02UTC, due14December23:49:02UTC. The21:19 initial transaction
 was NL_QUIESCED, not a failure; the bounded strict observer reached COMMITTED_CLEANED_CURRENT.

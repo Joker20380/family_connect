@@ -4,6 +4,7 @@ import base64
 import copy
 from dataclasses import asdict, replace
 import datetime
+import json
 
 import pytest
 
@@ -214,6 +215,44 @@ def test_offline_prefix_cannot_substitute_a_different_terminal_proof(offline_sta
         terminal['resources'] = {}
     with pytest.raises(core.Rejected):
         dispatch.bound_stage_proof(terminal)
+
+
+def test_offline_fresh_resource_lifetime_requires_verified_command_readback(offline_stage):
+    controller, dispatch, intent, clock, observation = offline_stage
+    accepted = controller.execute_native_stage(intent['stage'], clock[0], None)
+    terminal = accepted['terminal']
+    observation['audit']['inode'] = 999
+    clock[0] += 1
+    for index, command in enumerate(dispatch.commands):
+        evidence = controller.native.read_command(command, dispatch.inspect()['intents'][index], stage_intent=intent)
+        dispatch.resolve(index, evidence, clock[0])
+    proof = dispatch.resource_readback(terminal, clock[0])
+    resources = dispatch.accepted_resources()
+    catalog = transition.resource_catalog(controller.candidate.value['generation'])
+    current = dict(resources={}, occupied={category: [] for category in ('ports', 'units', 'sockets', 'directories')},
+        journal=controller.store.inspect_operation(intent['operation'])['effective_terminals'])
+    for identity, spec in catalog.items():
+        current['resources'][identity] = dict(present=identity in resources, observed_at=clock[0])
+        if identity in resources:
+            current['resources'][identity].update(facts=resources[identity], operation=intent['operation'],
+                plan_sha256=controller.candidate.sha256, terminal_sha256=terminal['terminal_sha256'],
+                intent_sha256=terminal['intent_sha256'])
+            current['occupied'][spec['category']].append(spec['name'])
+    current['occupied'] = {key: sorted(set(value)) for key, value in current['occupied'].items()}
+    with pytest.raises(core.Rejected, match='OWN_RESOURCE_PROOF_MISMATCH'):
+        transition.verify_resources(controller.candidate, controller.admission, 'STAGE_NEW_ROUTE', current,
+                                    current['journal'], clock[0])
+    current['native_resource_readbacks'] = {intent['stage']: proof}
+    result = transition.verify_resources(controller.candidate, controller.admission, 'STAGE_NEW_ROUTE', current,
+                                         current['journal'], clock[0])
+    assert set(result.values()) == {'ABSENT', 'VERIFIED_OWN_STAGED'}
+    assert controller.execute_native_stage(intent['stage'], clock[0], None)['terminal'] == terminal
+    current['native_resource_readbacks'][intent['stage']] = json.loads(proof.raw)
+    with pytest.raises(core.Rejected, match='OWN_RESOURCE_PROOF_MISMATCH'):
+        transition.verify_resources(controller.candidate, controller.admission, 'STAGE_NEW_ROUTE', current,
+                                    current['journal'], clock[0])
+    with pytest.raises(core.Rejected, match='NATIVE_RESOURCE_READBACK_STALE'):
+        dispatch.resource_readback(terminal, clock[0] + 2)
 
 
 @pytest.mark.parametrize('changed', ['fresh-conflict', 'late-terminal', 'missing-resource', 'wrong-command-proof'])

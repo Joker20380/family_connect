@@ -7,7 +7,7 @@ components, starts services or makes a candidate into a production plan.
 
 import argparse
 from contextlib import contextmanager
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 import fcntl
 import itertools
 import json
@@ -33,6 +33,24 @@ from scripts import owner_week_transition_evidence as transition
 
 
 SCHEMA = 'fc-owner-backend-source-checkpoint-v1'
+_RESOURCE_READBACK_TOKEN = object()
+
+
+@dataclass(frozen=True, init=False)
+class NativeResourceReadback:
+    raw: bytes
+
+    def __init__(self, value, token):
+        core.require(token is _RESOURCE_READBACK_TOKEN, 'DIRECT_NATIVE_RESOURCE_READBACK_REQUIRED')
+        object.__setattr__(self, 'raw', core.canonical(value))
+
+    def verify(self, candidate, admission, terminal, identity, facts, now):
+        value = json.loads(self.raw)
+        core.require(value['operation'] == candidate.value['operation'] and value['candidate_sha256'] == candidate.sha256 and
+                     value['admission_sha256'] == admission.sha256 and value['terminal_sha256'] == terminal['terminal_sha256'] and
+                     value['intent_sha256'] == terminal['intent_sha256'] and value['observed_at'] == now and
+                     value['source_sha256'] == core.digest(Path(command_acceptance.__file__).read_bytes()) and
+                     value['resources'][identity] == facts, 'NATIVE_RESOURCE_READBACK_CHANGED')
 
 
 def snapshot_source(location):
@@ -490,6 +508,24 @@ class DurableDispatch:
                          self.resources_from_state(prefix) == terminal['resources'], 'STAGE_ACCEPTED_PREFIX_UNVERIFIED')
             return prefix
         raise core.Rejected('STAGE_ACCEPTED_PROOF_CHANGED')
+
+    def resource_readback(self, terminal, now):
+        core.require(type(self.acceptance) is command_acceptance.NativeCommandAcceptance,
+                     'NATIVE_RESOURCE_SEMANTICS_REQUIRED')
+        state = self.inspect()
+        core.require(not state['unknown'] and len(state['effective']) == len(self.commands) and
+                     all(value == 'APPLIED' for value in state['effective']), 'NATIVE_RESOURCE_CHAIN_UNKNOWN')
+        self.bound_stage_proof(terminal)
+        latest = {record['index']: record for record in state['resolutions']}
+        core.require(set(latest) == set(range(len(self.commands))) and
+                     all(0 <= now - record['recorded_at'] < 2 for record in latest.values()),
+                     'NATIVE_RESOURCE_READBACK_STALE')
+        resources = self.resources_from_state(state)
+        core.require(state == self.inspect(), 'NATIVE_RESOURCE_CHAIN_CHANGED')
+        return NativeResourceReadback(dict(operation=self.operation, candidate_sha256=self.candidate.sha256,
+            admission_sha256=self.admission.sha256, terminal_sha256=terminal['terminal_sha256'],
+            intent_sha256=terminal['intent_sha256'], observed_at=now, resources=resources,
+            command_chain_sha256=contract.sha(state), source_sha256=self.acceptance.source_sha256), _RESOURCE_READBACK_TOKEN)
 
     def effect_upper_bounds(self):
         state = self.inspect()

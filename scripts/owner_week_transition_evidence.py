@@ -263,8 +263,13 @@ def verify_resources(plan, admission, stage, current, journal, now, command_reso
         if spec['category'] == 'sockets':
             core.require(facts['gid'] == current['predecessor']['route']['sockets'][spec['gid_source']]['gid'],
                          'SOCKET_GROUP_CHANGED')
+        if terminal['resources'][identity] != facts:
+            from scripts import owner_week_production_backend as backend
+            proof = current.get('native_resource_readbacks', {}).get(spec['stage'])
+            core.require(type(proof) is backend.NativeResourceReadback, 'OWN_RESOURCE_PROOF_MISMATCH')
+            proof.verify(plan, admission, terminal, identity, facts, now)
         core.require(terminal['intent']['resource_expectations'][identity] == spec and
-                     terminal['resources'][identity] == facts and observed['terminal_sha256'] == terminal['terminal_sha256'] and
+                     observed['terminal_sha256'] == terminal['terminal_sha256'] and
                      observed['intent_sha256'] == terminal['intent_sha256'], 'OWN_RESOURCE_PROOF_MISMATCH')
         classifications[identity] = ResourceState.VERIFIED_OWN_STAGED.value
     core.require(set(current['occupied']) == set(occupied) and all(type(current['occupied'][category]) is list and

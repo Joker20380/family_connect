@@ -6,6 +6,15 @@ No product/client version, installed service, public artifact, catalog or policy
 
 ## Continuing execution: independent route observation
 
+Fresh resource-lifetime bridge: the existing dispatch can mint source-bound readback evidence only
+from an independently verified APPLIED command chain whose historical prefix still matches the
+immutable stage terminal. Boundary checks retain exact operation/catalog ownership and reject a
+plain JSON assertion, stale proof or UNKNOWN chain. A new inode/lifetime therefore need not rewrite
+the original terminal or replay the effect.242 offline command/contract checks PASS in102.57s with
+fixed executable hashes. A missing dataclass import was fixed before that gate, not during it.
+This is not yet a complete live boundary collector. Prefix checkpointc96c3fce pushed/remote-verified;
+native generation, execution observation, connected strict admission and full physical work continue.
+
 Recovery regression reproduced STAGE_ACCEPTED_PROOF_CHANGED after a legitimate later independent
 command readback was appended to a closed stage. The terminal now binds the exact accepted prefix
 through per-command resolution counts; old terminals use bounded hash-based prefix selection.

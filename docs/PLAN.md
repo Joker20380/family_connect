@@ -62,6 +62,9 @@ Separate disposable signature/network verification primitives pass54 focused che
 enable the executor. Complete image custody, native final-stage support and admission wiring next.
 Reproduced/fixed accepted-terminal versus growing-command-chain mismatch: historical prefixes
 remain immutable, new contradictions block continuation (51 focused+125 related offline checks).
+Verified fresh command-chain resource evidence now bridges changed lifetimes without rewriting
+historical terminals; JSON/stale/UNKNOWN substitutions reject (242 offline checks). Wire the complete
+live boundary collector before claiming full-path execution.
 Sourcec329c044 is pushed/remote-verified; diagnostic sealed capsule04bcf776 passes preboot only.
 Immutable reviewc4e08faa records NO_GO and the missing gates; it is not an executable admission.
 One NEXT: finish native continuation across every stage, then qualify the complete exact capsule,
