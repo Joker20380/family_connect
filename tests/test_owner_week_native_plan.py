@@ -126,6 +126,21 @@ def test_offline_isolated_capability_never_substitutes_for_signature_or_producti
         contract.authorize_production(request)
 
 
+def test_offline_preboot_compiles_same_all_stage_actions_without_claiming_execution(native_package, emergency, tmp_path):
+    from scripts import owner_week_production_backend as backend
+    value = native_package
+    native_primitives = primitives.PinnedPrimitives(value['tools'], emergency['root'], value['directory'],
+        emergency['manifest']['login_source']['path'], scoped={name: value[name] for name in ('candidate', 'previous', 'sources')})
+    executor = backend.StageExecutor(native_primitives, value['candidate'], value['previous'], {},
+        contract.FrozenDocument.freeze({}), tmp_path / 'preboot-ledger')
+    proof = executor.native_preboot()
+    assert set(proof['stages']) == set(contract.adapter.STAGES)
+    assert proof['stages']['PREPARE_NEW_GENERATION']['commands'] == 2
+    assert proof['stages']['STAGE_NEW_ROUTE']['commands'] == 2
+    assert proof['effects_executed'] is proof['physical_acceptance'] is proof['production_authorization'] is False
+    assert proof['scope'] == 'SOURCE_COMPLETENESS_ONLY'
+
+
 def test_missing_native_receipt_needs_verified_dispatch_not_file_presence(native_package, emergency):
     value = native_package
     native_primitives = primitives.PinnedPrimitives(value['tools'], emergency['root'], value['directory'],

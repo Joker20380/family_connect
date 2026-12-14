@@ -6,6 +6,14 @@ No product/client version, installed service, public artifact, catalog or policy
 
 ## Continuing execution: independent route observation
 
+Native-action-preboot-01:157PASS/47.86s, unchanged executable source. The existing executor's
+preboot and dispatch share the same action table for all14stages, including compound grants/route.
+Actual composed programs compile and commands bind exact candidate/native plan/source. The report
+explicitly says SOURCE_COMPLETENESS_ONLY, effects_executed=false and physical_acceptance=false.
+This is not yet a full-path integration run. No VM, production mutation or native physical receipt;
+continue the disposable OLD baseline and observer/full-run integration. Source-only rollback parent
+d02223bf; no production rollback. Product/public/installed versions remain unchanged.
+
 23:02UTC continuation (15December local, still14DecemberUTC): separate disposable admission is
 wired to the existing StageExecutor/PinnedPrimitives, not a second dispatcher. Exact typed test
 authorization requires complete commands, source capsule, signature/window, actual network and

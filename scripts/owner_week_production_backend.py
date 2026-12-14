@@ -578,6 +578,33 @@ class StageExecutor:
     def readiness(self):
         return self.native.compatibility(self.previous, self.candidate)
 
+    def native_preboot(self):
+        core.require(type(self.native) is primitives.PinnedPrimitives and self.native.scoped is not None,
+                     'NATIVE_PREBOOT_SCOPE')
+        self.native.verify_sources()
+        composition = self.native.scoped_composition()
+        commands, actions = self.native.commands(self.candidate), self.native_actions()
+        core.require(set(commands) == set(actions) == set(adapter.STAGES), 'NATIVE_PREBOOT_STAGE_SET')
+        programs = native_plan.programs(self.previous, self.candidate, self.native.tools,
+                                       Path(composition['plan']['successor']['bundle']))
+        for name, source in programs.items():
+            compile(source, '<native-preboot-' + name + '>', 'exec')
+        for name in ('stage_source', 'qualify_source', 'rebind_worker_source', 'finish_source'):
+            compile(getattr(composition['recovery'], name), '<native-preboot-' + name + '>', 'exec')
+        stages = {}
+        for stage in adapter.STAGES:
+            core.require(commands[stage] and len(commands[stage]) == len(actions[stage]) and
+                         all(callable(action) for action in actions[stage]), 'NATIVE_PREBOOT_ACTION_MISSING')
+            core.require(all(command.stage == stage and command.native_plan_sha256 == composition['plan']['_sha256']
+                             for command in commands[stage]), 'NATIVE_PREBOOT_COMMAND_BINDING')
+            for command in commands[stage]:
+                contract.checksum(command.source_sha256)
+            stages[stage] = dict(commands=len(commands[stage]), commands_sha256=contract.sha(
+                [asdict(command) for command in commands[stage]]), actions_bound=True)
+        return dict(scope='SOURCE_COMPLETENESS_ONLY', source_manifest=source_manifest(), stages=stages,
+            candidate_sha256=self.candidate.sha256, native_plan_sha256=composition['plan']['_sha256'],
+            effects_executed=False, physical_acceptance=False, production_authorization=False)
+
     @classmethod
     def from_native_context(cls, root, operation):
         core.require(re.fullmatch(r'recovery-\d{8}-\d{6}-[a-f0-9]{8}', operation), 'NATIVE_CONTEXT_OPERATION')
@@ -1141,15 +1168,7 @@ class StageExecutor:
             if len(after['effective_terminals']) <= index or after['effective_terminals'][index]['outcome'] != 'APPLIED':
                 return dict(state=after, recovery=result, continuation='INDEPENDENT_RESOLUTION_REQUIRED', replay='FORBIDDEN')
 
-    def dispatch_reserved_native_stage(self, stage, now, current, switch_receipt=None):
-        state = self.store.inspect_operation(self.candidate.value['operation'])
-        stage_index = adapter.STAGES.index(stage)
-        core.require(not state['unknown'] and len(state['intents']) > stage_index and
-                     state['intents'][stage_index]['stage'] == stage, 'NATIVE_DISPATCH_WITHOUT_EXACT_INTENT')
-        already_applied = (len(state['effective_terminals']) > stage_index and
-                           state['effective_terminals'][stage_index]['outcome'] == 'APPLIED')
-        core.require(already_applied or stage_index == len(state['intents']) - 1,
-                     'NATIVE_PENDING_STAGE_ORDER')
+    def native_actions(self):
         actions = {
             'PREPARE_NEW_GENERATION': (self.native.install_successor_grants,),
             'STAGE_NEW_ROUTE': (self.native.install_ru_route, self.native.start_parallel_owner),
@@ -1169,6 +1188,18 @@ class StageExecutor:
             actions['OBSERVE_SCHEDULED_SERVICES'] = (partial(self.native.readback, 'OBSERVE_SCHEDULED_SERVICES'),)
             actions['VERIFY_CURRENT_MATERIAL'] = (partial(self.native.readback, 'VERIFY_CURRENT_MATERIAL'),)
             actions['ACCEPT_NEW_GENERATION'] = (self.write_native_generation,)
+        return actions
+
+    def dispatch_reserved_native_stage(self, stage, now, current, switch_receipt=None):
+        state = self.store.inspect_operation(self.candidate.value['operation'])
+        stage_index = adapter.STAGES.index(stage)
+        core.require(not state['unknown'] and len(state['intents']) > stage_index and
+                     state['intents'][stage_index]['stage'] == stage, 'NATIVE_DISPATCH_WITHOUT_EXACT_INTENT')
+        already_applied = (len(state['effective_terminals']) > stage_index and
+                           state['effective_terminals'][stage_index]['outcome'] == 'APPLIED')
+        core.require(already_applied or stage_index == len(state['intents']) - 1,
+                     'NATIVE_PENDING_STAGE_ORDER')
+        actions = self.native_actions()
         core.require(stage in actions, 'STAGE_REQUIRES_SPECIALIZED_INPUTS')
         commands = self.native.commands(self.candidate)[stage]
         directory = self.root / (str(adapter.STAGES.index(stage)).zfill(2) + '-dispatch')

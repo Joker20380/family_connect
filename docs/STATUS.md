@@ -1,5 +1,10 @@
 # Текущее состояние / Current state
 
+R2 source-catalog preboot: the existing executor now shares one action table between dispatch and
+the source-completeness check. All14stages bind nonempty commands/actions and compile the actual
+native programs;157 affected checks pass with frozen source. This does not execute effects or
+constitute full-path integration/physical acceptance. Complete runner/observer/OLD preparation next.
+
 R2 continuation23:02UTC: StageExecutor now has a separate typed disposable authorization path.
 It requires the signed complete commands/capsule/configuration, actual isolated guest/network/key
 readbacks and exact runner file/entrypoint. ISOLATED_EXECUTION_CAPABLE is not qualification or
