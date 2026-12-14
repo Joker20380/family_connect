@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 
 from scripts import owner_week_preflight as preflight
 from scripts import owner_week_adapter as adapter
@@ -384,7 +385,111 @@ class NativeCommandAcceptance:
             return self.qualify(command, observed, intent['recorded_at'])
         if command.stage == 'SWITCH_CONSUMERS':
             return self.switch(command, observed, intent['recorded_at'])
+        if command.stage == 'RESTORE_OWN_TIMERS':
+            return self.restore_timers(command, observed, intent['recorded_at'])
+        if command.stage in ('OBSERVE_SCHEDULED_SERVICES', 'VERIFY_CURRENT_MATERIAL'):
+            return self.scheduled(command, observed, intent['recorded_at'], now)
         raise core.Rejected('NATIVE_SEMANTIC_STAGE_NOT_IMPLEMENTED')
+
+    def restore_timers(self, command, observed, intent_at):
+        from scripts import owner_week_backend_primitives as primitives
+        core.require(self.dependencies is not None and 'SWITCH_CONSUMERS' in self.dependencies,
+                     'RESTORE_SWITCH_CHAIN_REQUIRED')
+        switch = self.dependencies['SWITCH_CONSUMERS']
+        result = primitives.verify_native_timer_holds(observed, self.plan['operation'], self.plan['_sha256'], restored=True)
+        originals = {unit: dict(active_state=value['ActiveState'], unit_file_state=value['UnitFileState'])
+                     for unit, value in result['originals'].items()}
+        core.require(originals == switch['stage_intent']['timer_originals'] and
+                     observed['definitions'] == switch['stage_intent']['timer_definitions'], 'RESTORE_ORIGINAL_DEFINITIONS_CHANGED')
+        contents = observed['record_contents']
+        core.require(set(contents) == set(observed['records']) == set(observed['record_bindings']), 'RESTORE_CONTENTS_REQUIRED')
+        audit = self.plan['paths']['audit'] + '/consumers'
+        fields = ('Id', 'LoadState', 'ActiveState', 'SubState', 'MainPID', 'InvocationID', 'UnitFileState')
+        for name, value in contents.items():
+            bound = dict(path=audit + '/' + name + '.json', sha256=contract.sha(value), uid=0, gid=0, mode=0o600)
+            core.require(observed['record_bindings'][name] == bound and value['operation'] == self.plan['operation'] and
+                         value['plan_sha256'] == self.plan['_sha256'], 'RESTORE_RECORD_CUSTODY')
+            public = {key: value[key] for key in ('operation', 'plan_sha256', 'at', 'result', 'manifest_sha256', 'restored') if key in value}
+            if 'timers' in value:
+                public['timers'] = ({unit: {key: state[key] for key in fields if key in state}
+                                    for unit, state in value['timers'].items()} if isinstance(value['timers'], dict) else value['timers'])
+            core.require(public == observed['records'][name], 'RESTORE_RECORD_PROJECTION')
+        core.require(intent_at <= contents['timers-restore-intent']['at'] <= contents['timers-restored']['at'] <=
+                     observed['observed_at'] and contents['timers-held']['at'] <= contents['consumers-rebound']['at'] <=
+                     contents['timers-restore-intent']['at'], 'RESTORE_CAUSAL_RECORDS')
+        core.require(set(observed['timer_states']) == set(originals) == set(observed['definitions']), 'RESTORE_TIMER_SET')
+        for unit, definition in observed['definitions'].items():
+            state = observed['timer_states'][unit]
+            core.require(state['LoadState'] == 'loaded' and state['NeedDaemonReload'] == 'no' and
+                         re.fullmatch(r'[a-f0-9]{32}', state['InvocationID']) and
+                         {key: state[key] for key in fields if key in state} == observed['timers'][unit] and
+                         definition['fragment'] == state['FragmentPath'] and
+                         definition['dropins'] == shlex.split(state['DropInPaths']), 'RESTORE_LOADED_TIMER')
+            paths = [definition['fragment'], *definition['dropins']]
+            core.require(len(paths) == len(set(paths)) and set(paths) == set(definition['files']), 'RESTORE_TIMER_FILES')
+            for path, entry in definition['files'].items():
+                raw = base64.b64decode(entry['bytes_b64'], validate=True)
+                binding = entry['binding']
+                core.require(binding['path'] == path and binding['sha256'] == core.digest(raw) and
+                             binding['uid'] == binding['gid'] == 0 and binding['mode'] & 0o022 == 0,
+                             'RESTORE_TIMER_FILE_CUSTODY')
+        return dict(resources={}, observed_at=observed['observed_at'], boot_id=observed['boot_id'],
+            originals=originals, timers=observed['timers'], definitions=observed['definitions'],
+            records=contents, switch_terminal_sha256=switch['terminal_sha256'])
+
+    def scheduled(self, command, observed, intent_at, now):
+        core.require(not command.modifying and self.dependencies is not None and
+                     'RESTORE_OWN_TIMERS' in self.dependencies, 'SCHEDULED_RESTORE_CHAIN_REQUIRED')
+        restore = self.dependencies['RESTORE_OWN_TIMERS']
+        core.require(observed['timers']['read_only'] is True and
+                     observed['timers']['observed_at'] <= observed['observed_at'] and
+                     0 <= now - observed['timers']['observed_at'] < 60, 'SCHEDULED_TIMER_READBACK_STALE')
+        restore_reader = NativeCommandAcceptance(self.candidate, self.plan, '', stage_intent=restore['stage_intent'],
+            dependencies={'SWITCH_CONSUMERS': self.dependencies['SWITCH_CONSUMERS']})
+        timers = restore_reader.restore_timers(command, observed['timers'], restore['stage_intent']['recorded_at'])
+        baseline = restore['stage_intent']['scheduled_baseline']
+        current = observed['scheduled']
+        for value in (baseline, current):
+            core.require(value['operation'] == self.plan['operation'] and value['plan_sha256'] == self.plan['_sha256'] and
+                         value['remote_mutations'] is False and value['boot_id'] == timers['boot_id'], 'SCHEDULED_SCOPE_OR_BOOT')
+        core.require(baseline['observed_at'] <= restore['stage_intent']['recorded_at'] and
+                     intent_at <= current['observed_at'] <= observed['observed_at'] <= now and
+                     now - current['observed_at'] < 60, 'SCHEDULED_OBSERVATION_TIME')
+        expected_units = {adapter.UNITS[role] for role in ('renewal', 'directory')}
+        timer_names = {unit.replace('.service', '.timer') for unit in expected_units}
+        core.require(set(current['units']) == set(baseline['units']) == expected_units | timer_names,
+                     'SCHEDULED_UNIT_SET')
+        for unit in expected_units:
+            state, before = current['units'][unit], baseline['units'][unit]
+            timer_name = unit.replace('.service', '.timer')
+            timer, before_timer = current['units'][timer_name], baseline['units'][timer_name]
+            core.require(before['MainPID'] == '0' and before['ActiveState'] in ('inactive', 'failed') and
+                         before_timer['ActiveState'] == 'inactive', 'SCHEDULED_BASELINE_NOT_HELD')
+            for value in (state, timer):
+                core.require(value['LoadState'] == 'loaded' and value['NeedDaemonReload'] == 'no', 'SCHEDULED_LOADED_STATE')
+            mounts = self.candidate.value['consumer_transition']['units'][unit]['mounts']
+            core.require(all(state[key] == mounts[key] for key in ('BindPaths', 'BindReadOnlyPaths')),
+                         'SCHEDULED_ACTUAL_BINDINGS')
+            core.require(re.fullmatch(r'[a-f0-9]{32}', state['InvocationID']) and
+                         state['InvocationID'] != before['InvocationID'] and state['ActiveState'] == 'inactive' and
+                         state['MainPID'] == '0' and state['Result'] == 'success' and state['ExecMainStatus'] == '0',
+                         'SCHEDULED_NEW_INVOCATION_NOT_COMPLETE')
+            core.require(timer['ActiveState'] == 'active' and timer['Result'] == 'success' and
+                         timer['UnitFileState'] == before_timer['UnitFileState'] == timers['originals'][timer_name]['unit_file_state'] and
+                         timer['LastTriggerUSec'] and timer['LastTriggerUSec'] != before_timer['LastTriggerUSec'],
+                         'SCHEDULED_TRIGGER_OR_ENABLEMENT')
+        facts = dict(resources={}, observed_at=observed['observed_at'], scheduled=current, timers=timers,
+            restore_terminal_sha256=restore['terminal_sha256'], issuance_proven=False)
+        if command.stage == 'VERIFY_CURRENT_MATERIAL':
+            material = observed['material']
+            sequence = contract.verify_material(material, now)
+            prior = restore['stage_intent']['material_baseline']
+            core.require(material['operation_id'].startswith('scheduled-') and material['operation_id'] != prior['operation_id'] and
+                         sequence > prior['crl_sequence'] and material['retained_plan_sha256'] == self.plan['_sha256'] and
+                         material['remote_mutations'] is False and contract.timestamp(material['started_at']) >= intent_at,
+                         'NO_NEW_SCHEDULED_MATERIAL')
+            facts.update(material=material, crl_sequence=sequence)
+        return facts
 
     def switch(self, command, observed, intent_at):
         core.require(self.stage_intent is not None and self.worker_parts is not None and self.inventory is not None,

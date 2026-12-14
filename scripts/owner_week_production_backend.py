@@ -547,6 +547,18 @@ class StageExecutor:
                          for role in ('renewal', 'directory')} and all(value['active_state'] == 'active'
                          for value in originals.values()), 'SWITCH_ORIGINAL_TIMERS')
             intent['timer_originals'] = originals
+            intent['timer_definitions'] = timers['definitions']
+        if stage == 'RESTORE_OWN_TIMERS' and type(self.native) is primitives.PinnedPrimitives and self.native.scoped is not None:
+            composition = self.native.scoped_composition()
+            material = composition['verifier'].strict_verify_current(composition['plan'])
+            baseline = composition['verifier'].scheduled_status(composition['plan'])
+            composition['verifier'].check_scheduled_baseline(baseline, composition['plan'])
+            observed_at = int(time.time())
+            sequence = contract.verify_material(material, observed_at)
+            intent.update(recorded_at=observed_at, scheduled_baseline=baseline,
+                material_baseline=dict(operation_id=material['operation_id'], crl_sequence=sequence,
+                    material_sha256=contract.sha(material),
+                    nodes={node: value['material'] for node, value in material['nodes'].items()}))
         self.store.persist_intent(intent)
         return intent
 
@@ -602,6 +614,8 @@ class StageExecutor:
         if getattr(self.native, 'scoped', None) is not None:
             actions['PREPARE_NEW_GENERATION'] = tuple(partial(self.native.install_successor_grant, node)
                                                     for node in ('NL1', 'NL2'))
+            actions['OBSERVE_SCHEDULED_SERVICES'] = (partial(self.native.readback, 'OBSERVE_SCHEDULED_SERVICES'),)
+            actions['VERIFY_CURRENT_MATERIAL'] = (partial(self.native.readback, 'VERIFY_CURRENT_MATERIAL'),)
         core.require(stage in actions, 'STAGE_REQUIRES_SPECIALIZED_INPUTS')
         commands = self.native.commands(self.candidate)[stage]
         directory = self.root / (str(adapter.STAGES.index(stage)).zfill(2) + '-dispatch')
@@ -706,6 +720,14 @@ class StageExecutor:
                 terminal.update(effect_at=facts['completed_at'], effect_sequence=intent['sequence'] + 5,
                     terminal_sequence=intent['sequence'] + 9, effect_time_kind='NATIVE_OVERRIDE_COMPLETION',
                     timer_holds=holds, native_switch=facts)
+            if stage == 'RESTORE_OWN_TIMERS':
+                facts = proof['dispatch']['resolutions'][-1]['evaluation']['facts']
+                final = {unit: dict(original, independent_readback=True,
+                    sequence=intent['sequence'] + index + 2, observed_at=now,
+                    invocation_id=facts['timers'][unit]['InvocationID']) for index, (unit, original) in
+                    enumerate(sorted(facts['originals'].items()))}
+                terminal.update(terminal_sequence=intent['sequence'] + 4, timer_restorations=final,
+                    switch_terminal_sha256=facts['switch_terminal_sha256'])
             terminal['terminal_sha256'] = contract.sha(terminal)
             terminal['read_at'] = now
             if previous_terminal is None:

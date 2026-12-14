@@ -36,8 +36,14 @@ admission, all four actual override completion records, timer holds and successf
 Its stage terminal records the measured native completion event, not ACK arrival.164 focused
 offline checks pass;342 broader checks pass after reproducing and correcting the resource-boundary
 comparison of the OWNER controller versus the actual remote session scope. Source hashes remained
-unchanged during both gates. RESTORE_OWN_TIMERS and final composition remain unfinished;
-implementation continues, no full-path preboot or physical PASS.
+unchanged during both gates. RESTORE_OWN_TIMERS now binds its original switch intent, full native
+record contents/custody, loaded timer definitions and exact original enablement. Scheduled observation
+validates fresh actual mounts, completed new invocations and changed timer triggers; strict material
+rejects old operations, unchanged CRL, nonterminal transactions and owners. Process-to-transaction
+issuance correlation is still unproven, explicitly false; none of these checks promote NOOP to issuance.
+110 focused checks and77 continuation/material checks pass with stable source, including historical
+real strict-receipt format regression marked offline. ACCEPT_NEW_GENERATION, initial composition,
+strict isolated admission and full-path/physical gates remain unfinished; work continues.
 Read-only21:20UTC observed natural scheduled1797283101: COMMITTED/CLEANED3/3/no owners,
 CRL27585, expiry15December01:19:02UTC, due14December23:49:02UTC. The21:19 initial transaction
 was NL_QUIESCED, not a failure; the bounded strict observer reached COMMITTED_CLEANED_CURRENT.

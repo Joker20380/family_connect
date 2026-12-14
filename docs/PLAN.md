@@ -52,8 +52,10 @@ QUALIFY_CONSUMERS validates raw probe evidence, source bindings and probe cleanu
 offline consumer/native-plan checks). EOF/inspect do not become registration/issuance evidence.
 SWITCH_CONSUMERS now validates actual worker/override/TTL/hold/drain evidence (164 focused checks).
 A reproduced controller/session boundary mismatch is corrected;342 broader offline checks pass.
-The first unsupported stage terminal is RESTORE_OWN_TIMERS; timers, native generation,
-strict isolated admission and full physical qualification remain open.
+RESTORE_OWN_TIMERS and scheduled/current-material readbacks now validate actual definitions,
+record custody, invocations and material (110 focused plus77 continuation/material offline checks).
+Process-to-transaction issuance correlation remains explicitly unproven. Native accepted generation,
+initial composition, strict isolated admission and full physical qualification remain open.
 Sourcec329c044 is pushed/remote-verified; diagnostic sealed capsule04bcf776 passes preboot only.
 Immutable reviewc4e08faa records NO_GO and the missing gates; it is not an executable admission.
 One NEXT: finish native continuation across every stage, then qualify the complete exact capsule,

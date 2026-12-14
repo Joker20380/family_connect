@@ -6,6 +6,20 @@ No product/client version, installed service, public artifact, catalog or policy
 
 ## Continuing execution: independent route observation
 
+Timer/final observation composition: RESTORE_OWN_TIMERS independently verifies full native record
+contents, original switch intent, unchanged exact loaded fragment/dropin files and enablement, own
+hold/restore ordering and actual timer invocations. Its terminal includes causal restoration pairs.
+The immutable pre-release intent captures the held scheduled baseline and current strict material.
+OBSERVE_SCHEDULED_SERVICES checks actual mounts, new completed invocations and changed timer
+triggers; VERIFY_CURRENT_MATERIAL uses the independent strict collector and rejects old/NOOP
+operations, unchanged CRL, owners, expiry and incomplete commits. Issuance process-to-transaction
+correlation is not yet supplied and remains explicitly false, not inferred from exit0/producer verdict.
+110 focused locked checks PASS in28.36s;77 continuation/material checks PASS in14.80s. The latter
+reuse the retained real21:20 strict receipt for offline format regression only, not current acceptance.
+Source hashes remained fixed during each gate. Switch checkpoint767df278 pushed/remote-verified.
+The task continues through initial composition, native generation, strict disposable admission and
+the exact full-path/physical gates. No VM, production successor apply or new accepted generation.
+
 Switch composition now binds the actual worker program and payload, original RU boot/120s
 monotonic admission and all four immutable override completion records. Independent readback
 checks live bindings, exact timer holds, exited old processes and successful non-forced HTTP drain.

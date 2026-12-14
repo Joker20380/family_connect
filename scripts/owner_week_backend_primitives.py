@@ -27,17 +27,26 @@ audit=cr_audit()
 names=('timers-hold-intent','timers-held','rebind-prestate.private','consumers-rebound','timers-restore-intent','timers-restored')
 def backend_timer_public(state):
  return {key:state[key] for key in ('Id','LoadState','ActiveState','SubState','MainPID','InvocationID','UnitFileState') if key in state}
-records={};bindings={}
+records={};bindings={};contents={}
 for name in names:
  record_path=audit/(name+'.json')
  if not os.path.lexists(record_path):continue
- record=cr_json(record_path);bindings[name]=binding(record_path)
+ record=cr_json(record_path);bindings[name]=binding(record_path);contents[name]=record
  records[name]={key:record[key] for key in ('operation','plan_sha256','at','result','manifest_sha256','restored') if key in record}
  if 'timers' in record:
   records[name]['timers']=({unit:backend_timer_public(state) for unit,state in record['timers'].items()}
    if isinstance(record['timers'],dict) else record['timers'])
-print(json.dumps(cr_stamp(records=records,record_bindings=bindings,
- timers={unit:backend_timer_public(cr_state(unit)) for unit in CR_TIMERS},remote_mutations=False)))
+timer_states={unit:cr_state(unit) for unit in CR_TIMERS}
+definitions={}
+for unit,state in timer_states.items():
+ paths=[state['FragmentPath'],*shlex.split(state['DropInPaths'])]
+ require(all(paths) and len(paths)==len(set(paths)),'TIMER_DEFINITION_PATHS')
+ definitions[unit]=dict(fragment=state['FragmentPath'],dropins=shlex.split(state['DropInPaths']),
+  files={path:dict(binding=binding(path),bytes_b64=base64.b64encode(secure_read(path)).decode()) for path in paths})
+print(json.dumps(cr_stamp(records=records,record_bindings=bindings,record_contents=contents,
+ timers={unit:backend_timer_public(state) for unit,state in timer_states.items()},timer_states=timer_states,
+ definitions=definitions,read_only=True,observed_at=int(time.time()),monotonic_ns=time.monotonic_ns(),
+ boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),remote_mutations=False)))
 '''
 
 BINDING_READBACK = r'''
@@ -263,7 +272,8 @@ class PinnedPrimitives:
             def remote_command(stage, name, node, source, paths):
                 argv = tuple(native._ssh_argv(plan, node) + [shlex.join(['/usr/bin/python3', '-E', '-s', '-B', '-'])])
                 return Command(stage, name, node, 'PINNED_SCOPED_STDIN_PROGRAM', argv,
-                    tuple(paths), stage not in ('VERIFY_NEW_ROUTE', 'VERIFY_BINDINGS'),
+                    tuple(paths), stage not in ('VERIFY_NEW_ROUTE', 'VERIFY_BINDINGS',
+                        'OBSERVE_SCHEDULED_SERVICES', 'VERIFY_CURRENT_MATERIAL'),
                     core.digest((native.REMOTE_COMMON + source).encode()), plan['_sha256'])
             result['PREPARE_NEW_GENERATION'] = [remote_command('PREPARE_NEW_GENERATION', 'grants-' + node,
                 node, native.APPLY_GRANTS, [plan['paths']['grants_audit'],
@@ -294,9 +304,14 @@ class PinnedPrimitives:
             for stage, source in (('STAGE_CONSUMERS', recovery.stage_source),
                                   ('QUALIFY_CONSUMERS', recovery.qualify_source),
                                   ('SWITCH_CONSUMERS', recovery.rebind_worker_source),
+                                  ('RESTORE_OWN_TIMERS', composition['services'].NO_ISSUANCE_FINISH + recovery.finish_source),
                                   ('VERIFY_BINDINGS', BINDING_READBACK)):
                 result[stage] = [remote_command(stage, stage.lower(), 'RU', recovery.remote_source + source,
                     [plan['paths']['audit'] + '/consumers', *recovery.manifest['roots'].values()])]
+            for stage in ('OBSERVE_SCHEDULED_SERVICES', 'VERIFY_CURRENT_MATERIAL'):
+                result[stage] = [Command(stage, stage.lower(), 'RU+NL1+NL2', 'INDEPENDENT_NATIVE_CURRENT_OBSERVATIONS',
+                    (), (plan['paths']['audit'] + '/consumers',), False,
+                    core.digest(Path(command_acceptance.__file__).read_bytes()), plan['_sha256'])]
         return result
 
     def native_plan(self):
@@ -336,7 +351,11 @@ class PinnedPrimitives:
                           composition['recovery'].rebind_worker_source), inventory=self.execution_inventory)
 
     def command_dependencies(self, stage_intent):
-        if stage_intent is None or stage_intent['stage'] != 'VERIFY_NEW_ROUTE':
+        prerequisites = {'VERIFY_NEW_ROUTE': ('PREPARE_NEW_GENERATION', 'STAGE_NEW_ROUTE'),
+            'RESTORE_OWN_TIMERS': ('SWITCH_CONSUMERS',),
+            'OBSERVE_SCHEDULED_SERVICES': ('SWITCH_CONSUMERS', 'RESTORE_OWN_TIMERS'),
+            'VERIFY_CURRENT_MATERIAL': ('SWITCH_CONSUMERS', 'RESTORE_OWN_TIMERS', 'OBSERVE_SCHEDULED_SERVICES')}
+        if stage_intent is None or stage_intent['stage'] not in prerequisites:
             return None
         from scripts import owner_week_production_backend as backend
         from scripts import owner_week_durable_ledger as ledger
@@ -348,7 +367,7 @@ class PinnedPrimitives:
                      'ROUTE_DEPENDENCY_STAGE_UNKNOWN')
         transition.verify_journal(state['effective_terminals'][:index], candidate, admission, int(time.time()))
         dependencies = {}
-        for stage in ('PREPARE_NEW_GENERATION', 'STAGE_NEW_ROUTE'):
+        for stage in prerequisites[stage_intent['stage']]:
             position = adapter.STAGES.index(stage)
             intent = state['intents'][position]
             commands = self.commands(candidate)[stage]
@@ -363,6 +382,8 @@ class PinnedPrimitives:
             dependencies[stage] = dict(stage_intent=intent, terminal_sha256=terminal['terminal_sha256'],
                 commands=[dict(command=command, intent=proof['dispatch']['intents'][offset])
                           for offset, command in enumerate(commands)])
+            if stage_intent['stage'] != 'VERIFY_NEW_ROUTE':
+                dependencies[stage]['terminal'] = terminal
         core.require(state == ledger.DurableLedger(root).inspect_operation(candidate.value['operation']),
                      'ROUTE_DEPENDENCY_CHAIN_CHANGED')
         return dependencies
@@ -372,6 +393,21 @@ class PinnedPrimitives:
         composition = self.scoped_composition()
         plan = composition['plan']
         core.require(command in self.commands(self.scoped['candidate'])[command.stage], 'READBACK_COMMAND_CHANGED')
+        if command.stage == 'RESTORE_OWN_TIMERS':
+            observed = self.read_timer_holds()
+            return self.command_acceptance(stage_intent).envelope(command, intent, observed)
+        if command.stage in ('OBSERVE_SCHEDULED_SERVICES', 'VERIFY_CURRENT_MATERIAL'):
+            material = (composition['verifier'].strict_verify_current(plan)
+                        if command.stage == 'VERIFY_CURRENT_MATERIAL' else None)
+            scheduled = composition['verifier'].scheduled_status(plan)
+            timers = self.read_timer_holds()
+            observed = dict(operation=plan['operation'], plan_sha256=plan['_sha256'], read_only=True,
+                observed_at=int(time.time()), monotonic_ns=time.monotonic_ns(),
+                boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+                scheduled=scheduled, timers=timers)
+            if material is not None:
+                observed['material'] = material
+            return self.command_acceptance(stage_intent).envelope(command, intent, observed)
         if command.stage in ('STAGE_CONSUMERS', 'QUALIFY_CONSUMERS', 'SWITCH_CONSUMERS', 'VERIFY_BINDINGS'):
             program = command_acceptance.CONSUMERS_READBACK
             gateway_sources = None
@@ -597,7 +633,7 @@ class PinnedPrimitives:
         return dict(result=result, before=before, after=after)
 
     def observe_scheduled_services(self, baseline):
-        plan = self.native_plan()
+        plan = self.read_only_plan()
         verifier = self.scoped_composition()['verifier'] if self.scoped is not None else self.verifier
         current = verifier.scheduled_status(plan)
         result = verifier.evaluate_scheduled(baseline, current, plan)
