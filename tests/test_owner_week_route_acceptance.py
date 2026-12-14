@@ -3,7 +3,7 @@
 import ast
 import base64
 import copy
-from dataclasses import asdict
+from dataclasses import asdict, replace
 import datetime
 import json
 import os
@@ -22,6 +22,126 @@ from scripts import owner_week_successor as core
 from scripts import owner_week_transition_evidence as transition
 from test_owner_week_generation import emergency
 from test_owner_week_native_plan import native_package
+
+
+@pytest.fixture
+def route_observation(prepared_route, forwarded_route):
+    original, _, _, _ = prepared_route
+    verifier = copy.copy(original)
+    plan = verifier.plan
+    started = plan['created_at']
+    dependencies = {}
+    snapshots = {}
+    route_intent = dict(forwarded_route[0].stage_intent, stage='STAGE_NEW_ROUTE')
+    for stage, fixtures in (('PREPARE_NEW_GENERATION', []),
+                            ('STAGE_NEW_ROUTE', [prepared_route, forwarded_route])):
+        dependencies[stage] = dict(stage_intent=route_intent, terminal_sha256='5' * 64, commands=[])
+        snapshots[stage] = dict(terminal_sha256='5' * 64, commands=[])
+        for reader, command, intent, envelope in fixtures:
+            intent = dict(intent, stage_intent_sha256=contract.sha(route_intent))
+            reader = copy.copy(reader)
+            reader.stage_intent = route_intent
+            reader.stage_intent_sha256 = contract.sha(route_intent)
+            envelope = reader.envelope(command, intent, envelope['observation'])
+            dependencies[stage]['commands'].append(dict(command=command, intent=intent))
+            snapshots[stage]['commands'].append(dict(intent=intent, evidence=envelope))
+    stage = 'PREPARE_NEW_GENERATION'
+    grant_intent = dict(route_intent, stage=stage, runtime_units={}, resource_expectations={})
+    dependencies[stage]['stage_intent'] = grant_intent
+    grant_reader = copy.copy(verifier)
+    grant_reader.stage_intent = grant_intent
+    grant_reader.stage_intent_sha256 = contract.sha(grant_intent)
+    audit = plan['paths']['grants_audit']
+    base = plan['paths']['grant_expiry_base']
+    for node in ('NL1', 'NL2'):
+        command = primitives.Command(stage, 'grants-' + node, node, 'PINNED_SCOPED_STDIN_PROGRAM', (), (),
+                                     True, '2' * 64, plan['_sha256'])
+        intent = dict(operation=plan['operation'], recorded_at=started, admission_sha256='3' * 64,
+            stage_intent_sha256=grant_reader.stage_intent_sha256, command=asdict(command))
+        files, entries = {}, []
+        for index, (path, spec) in enumerate(acceptance.expected_grants(plan, node).items()):
+            before = {key: spec['before'][key] for key in ('path', 'sha256', 'uid', 'gid', 'mode')}
+            entries.append(dict(before, index=index, after_sha256=spec['after_sha256'], added_sha256=spec['added_sha256']))
+            files[path] = dict(current=dict(before, sha256=spec['after_sha256']), line_hashes=spec['line_hashes'],
+                metadata=dict(uid=before['uid'], gid=before['gid'], mode=before['mode'], inode=index + 10,
+                              regular=True, nlink=1),
+                before=dict(path=audit + '/' + str(index) + '-before', sha256=before['sha256'], uid=0, gid=0, mode=0o600),
+                after=dict(path=audit + '/' + str(index) + '-after', sha256=spec['after_sha256'], uid=0, gid=0, mode=0o600))
+        record = dict(operation=plan['operation'], plan_sha256=plan['_sha256'], expires_at=plan['expires_at'], entries=entries)
+        units = {suffix: dict(Id=base + suffix, LoadState='loaded',
+            FragmentPath='/run/systemd/transient/' + base + suffix, MainPID='0',
+            InvocationID='a' * 32 if suffix == '.timer' else '') for suffix in ('.timer', '.service')}
+        calendar = datetime.datetime.fromtimestamp(plan['expires_at'], datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')
+        units['.timer'].update(ActiveState='active', SubState='waiting', Triggers=base + '.service',
+                              TimersCalendar='{ OnCalendar=' + calendar + ' ; next_elapse=0 }')
+        units['.service'].update(ActiveState='inactive', ExecStart='path=/usr/bin/python3 ; argv[]=/usr/bin/python3 -I ' +
+                                audit + '/grant_cleanup.py ' + audit + ' ; ignore_errors=no')
+        observed = dict(operation=plan['operation'], plan_sha256=plan['_sha256'], node=node, read_only=True,
+            observed_at=started + 1, monotonic_ns=1000000000, boot_id='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+            audit=dict(directory=True, uid=0, gid=0, mode=0o700, inode=1), intent=record, files=files, units=units,
+            intent_binding=dict(path=audit + '/grant-intent.json', sha256=contract.sha(record), uid=0, gid=0, mode=0o600),
+            cleanup=dict(path=audit + '/grant_cleanup.py', sha256=verifier.cleanup_sha256, uid=0, gid=0, mode=0o600),
+            unit_files={suffix: dict(binding=dict(path=unit['FragmentPath'], uid=0, gid=0, mode=0o644, sha256='6' * 64),
+                metadata=dict(regular=True, nlink=1, inode=4, uid=0, gid=0, mode=0o644)) for suffix, unit in units.items()})
+        dependencies[stage]['commands'].append(dict(command=command, intent=intent))
+        snapshots[stage]['commands'].append(dict(intent=intent, evidence=grant_reader.envelope(command, intent, observed)))
+    verifier.dependencies = dependencies
+    verifier.stage_intent = dict(stage='VERIFY_NEW_ROUTE')
+    verifier.stage_intent_sha256 = contract.sha(verifier.stage_intent)
+    command = primitives.Command('VERIFY_NEW_ROUTE', 'route-readback', 'OWNER+RU+NL1+NL2',
+        'INDEPENDENT_NATIVE_ROUTE_OBSERVATIONS', (), (), False, verifier.source_sha256, plan['_sha256'])
+    intent = dict(operation=plan['operation'], recorded_at=started, admission_sha256='3' * 64,
+        stage_intent_sha256=verifier.stage_intent_sha256, command=asdict(command))
+    observed = dict(operation=plan['operation'], plan_sha256=plan['_sha256'], read_only=True,
+        observed_at=started + 2, observations_started_at=started, monotonic_ns=1000000000,
+        boot_id='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', dependencies=snapshots)
+    return verifier, command, intent, verifier.envelope(command, intent, observed)
+
+
+def test_offline_route_observation_revalidates_route_facts_not_producer_result(route_observation):
+    verifier, command, intent, evidence = route_observation
+    result = verifier.verify(command, intent, evidence, evidence['observation']['observed_at'])
+    assert result['resources'] == {}
+    assert result['observation_kind'] == 'READ_ONLY_ROUTE_RESOURCES'
+    assert len(result['dependencies']['STAGE_NEW_ROUTE']['commands']) == 2
+
+
+@pytest.mark.parametrize('changed', ['missing_stage', 'missing_command', 'terminal', 'intent',
+                                  'stale', 'foreign_listener', 'producer_only', 'effect'])
+def test_offline_route_observation_rejects_partial_or_stale_dependency(route_observation, changed):
+    verifier, command, intent, evidence = route_observation
+    evidence = copy.deepcopy(evidence)
+    observed = evidence['observation']
+    route = observed['dependencies']['STAGE_NEW_ROUTE']
+    if changed == 'missing_stage':
+        observed['dependencies'].pop('PREPARE_NEW_GENERATION')
+    elif changed == 'missing_command':
+        route['commands'].pop()
+    elif changed == 'terminal':
+        route['terminal_sha256'] = '9' * 64
+    elif changed == 'intent':
+        route['commands'][0]['intent']['recorded_at'] -= 1
+    elif changed == 'stale':
+        observed['observations_started_at'] = observed['observed_at']
+    elif changed == 'foreign_listener':
+        route['commands'][1]['evidence']['observation']['RU']['listeners'][0]['port'] += 1
+    elif changed == 'producer_only':
+        route['commands'][1]['evidence']['observation'] = dict(result='PASS')
+    else:
+        command = replace(command, modifying=True)
+        intent = dict(intent, command=asdict(command))
+        evidence = verifier.envelope(command, intent, observed)
+    with pytest.raises((core.Rejected, KeyError)):
+        verifier.verify(command, intent, evidence, observed['observed_at'])
+
+
+def test_read_only_terminal_has_observation_not_invented_effect():
+    terminal = dict(stage='VERIFY_NEW_ROUTE', event_kind='READ_ONLY_OBSERVATION',
+                    observation_sequence=42, observation_at=101)
+    assert transition.terminal_event(terminal) == (42, 101)
+    for change in (dict(effect_at=101), dict(effect_sequence=42), dict(stage='SWITCH_CONSUMERS')):
+        with pytest.raises(core.Rejected):
+            transition.terminal_event(dict(terminal, **change))
 
 
 @pytest.fixture

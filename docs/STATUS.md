@@ -17,7 +17,12 @@ socket ownership/listeners, loaded unit definitions and cleanup timer/program. A
 route-prepared.json is not required for this command's acceptance. Forward readback now links the
 exact OWNER/SSH child to the same guard token, actual dynamic RU session scope, live guard ancestry
 and loopback-listener descriptors. Both subcommands can close a route stage only through the ledger.
-Consumers, switch/bindings, timer and read-only route-verification stage acceptance still fail closed.
+Read-only VERIFY_NEW_ROUTE now revalidates the accepted grant and route command dependencies
+against fresh independent resource observations; it cannot substitute a producer verdict or an ACK.
+Read-only terminals carry observation events, not invented modifying effects. Historical terminal
+formats remain readable. Eighty focused route checks pass;306 contract/backend/recovery checks
+also pass. These are offline regression gates, not physical acceptance.
+Consumers, switch/bindings and timer stage acceptance still fail closed; implementation continues.
 Legacy immutable dispatch records can be resolved without rewriting their original context.
 Compound boundaries compare verified first-subcommand resources instead of requiring them absent.
 Missing legacy grant receipts are exposed only through a fully verified command/stage chain;

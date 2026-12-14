@@ -253,13 +253,14 @@ def expected_grants(plan, node):
 
 class NativeCommandAcceptance:
     def __init__(self, candidate, plan, cleanup_source, stage_intent=None, login_source=None,
-                 route_cleanup_source=None):
+                 route_cleanup_source=None, dependencies=None):
         self.candidate = candidate
         self.plan = plan
         self.cleanup_sha256 = core.digest(cleanup_source.encode())
         self.source_sha256 = core.digest(Path(__file__).read_bytes())
         self.stage_intent_sha256 = contract.sha(stage_intent) if stage_intent is not None else None
         self.stage_intent = stage_intent
+        self.dependencies = dependencies
         self.login_source = login_source
         self.route_cleanup_sha256 = core.digest(route_cleanup_source.encode()) if route_cleanup_source is not None else None
         core.require(plan['operation'] == candidate.value['operation'] and
@@ -296,7 +297,39 @@ class NativeCommandAcceptance:
             return self.route_prepare(command, observed)
         if command.stage == 'STAGE_NEW_ROUTE' and command.name == 'forward':
             return self.forward(command, observed, now, intent['recorded_at'])
+        if command.stage == 'VERIFY_NEW_ROUTE':
+            return self.route_observation(command, observed, now, intent['recorded_at'])
         raise core.Rejected('NATIVE_SEMANTIC_STAGE_NOT_IMPLEMENTED')
+
+    def route_observation(self, command, observed, now, intent_at):
+        core.require(command.modifying is False and self.dependencies is not None and
+                     observed['observations_started_at'] >= intent_at and
+                     observed['observations_started_at'] <= observed['observed_at'],
+                     'ROUTE_OBSERVATION_SCOPE')
+        core.require(set(observed['dependencies']) == set(self.dependencies) ==
+                     {'PREPARE_NEW_GENERATION', 'STAGE_NEW_ROUTE'}, 'ROUTE_DEPENDENCIES_INCOMPLETE')
+        verified = {}
+        for stage, dependency in self.dependencies.items():
+            expected_commands = (('grants-NL1', 'NL1'), ('grants-NL2', 'NL2')) if stage == \
+                'PREPARE_NEW_GENERATION' else (('prepare', 'RU'), ('forward', 'OWNER+RU'))
+            core.require(tuple((entry['command'].name, entry['command'].target) for entry in dependency['commands']) ==
+                         expected_commands and dependency['stage_intent']['stage'] == stage,
+                         'ROUTE_DEPENDENCY_CATALOG')
+            snapshot = observed['dependencies'][stage]
+            core.require(snapshot['terminal_sha256'] == dependency['terminal_sha256'] and
+                         len(snapshot['commands']) == len(dependency['commands']), 'ROUTE_DEPENDENCY_CHANGED')
+            reader = NativeCommandAcceptance(self.candidate, self.plan, '', dependency['stage_intent'])
+            reader.cleanup_sha256 = self.cleanup_sha256
+            reader.route_cleanup_sha256 = self.route_cleanup_sha256
+            proofs = []
+            for expected, actual in zip(dependency['commands'], snapshot['commands']):
+                core.require(actual['intent'] == expected['intent'] and
+                             actual['evidence']['observation']['observed_at'] >=
+                             observed['observations_started_at'], 'ROUTE_DEPENDENCY_NOT_FRESH')
+                proofs.append(reader.verify(expected['command'], actual['intent'], actual['evidence'], now))
+            verified[stage] = dict(terminal_sha256=dependency['terminal_sha256'], commands=proofs)
+        return dict(resources={}, observation_kind='READ_ONLY_ROUTE_RESOURCES', dependencies=verified,
+                    observed_at=observed['observed_at'])
 
     def forward(self, command, observed, now, intent_at):
         core.require(command.target == 'OWNER+RU' and self.stage_intent is not None and

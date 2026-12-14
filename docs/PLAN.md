@@ -42,7 +42,10 @@ of its ACK/final JSON. Forward readback binds actual OWNER/SSH/guard/session/lis
 updated complete selected suite582PASS/0skips in164.84s.
 Its new intent binds the OWNER controller, not an unknowable future RU session scope; native facts
 retain the actual dynamic scope and process lifetime. Legacy intents are not rewritten.
-The first unsupported stage terminal is VERIFY_NEW_ROUTE; consumers/switch/timers, native generation,
+VERIFY_NEW_ROUTE now revalidates exact prior command/stage proofs with fresh readbacks and records
+an observation terminal without a modifying effect.80 focused offline route checks pass;306
+contract/backend/recovery regression checks also pass. This does not satisfy full-path preboot.
+The first unsupported stage terminal is STAGE_CONSUMERS; consumers/switch/timers, native generation,
 strict isolated admission and full physical qualification remain open.
 Sourcec329c044 is pushed/remote-verified; diagnostic sealed capsule04bcf776 passes preboot only.
 Immutable reviewc4e08faa records NO_GO and the missing gates; it is not an executable admission.

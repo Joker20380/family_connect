@@ -280,6 +280,9 @@ class PinnedPrimitives:
             result['STAGE_NEW_ROUTE'][1] = Command('STAGE_NEW_ROUTE', 'forward', 'OWNER+RU',
                 'fc_route_recovery.start_owner', owner_argv, (str(package),), True,
                 core.TOOL_HASHES['fc_week_route.py'], plan['_sha256'])
+            result['VERIFY_NEW_ROUTE'] = [Command('VERIFY_NEW_ROUTE', 'route-readback', 'OWNER+RU+NL1+NL2',
+                'INDEPENDENT_NATIVE_ROUTE_OBSERVATIONS', (), (root + '/plan.json',), False,
+                core.digest(Path(command_acceptance.__file__).read_bytes()), plan['_sha256'])]
             from scripts import owner_week_login_adapter
             login_raw = owner_week_login_adapter.render(core.read_bound(self.login_source, core.binding(self.login_source)),
                                                        plan, contract.sha(owner))
@@ -325,13 +328,59 @@ class PinnedPrimitives:
             composition['plan'], contract.sha(self.scoped['candidate'].value['generation']['owner']))
         return command_acceptance.NativeCommandAcceptance(self.scoped['candidate'], composition['plan'],
             composition['route'].GRANT_CLEANUP, stage_intent, login_source=login,
-            route_cleanup_source=composition['route'].ROUTE_CLEANUP)
+            route_cleanup_source=composition['route'].ROUTE_CLEANUP,
+            dependencies=self.command_dependencies(stage_intent))
+
+    def command_dependencies(self, stage_intent):
+        if stage_intent is None or stage_intent['stage'] != 'VERIFY_NEW_ROUTE':
+            return None
+        from scripts import owner_week_production_backend as backend
+        from scripts import owner_week_durable_ledger as ledger
+        core.require(self.execution_context is not None, 'ROUTE_DEPENDENCY_EXECUTION_CONTEXT')
+        root, candidate, admission = self.execution_context
+        state = ledger.DurableLedger(root).inspect_operation(candidate.value['operation'])
+        index = adapter.STAGES.index(stage_intent['stage'])
+        core.require(not state['unknown'] and len(state['effective_terminals']) >= index,
+                     'ROUTE_DEPENDENCY_STAGE_UNKNOWN')
+        transition.verify_journal(state['effective_terminals'][:index], candidate, admission, int(time.time()))
+        dependencies = {}
+        for stage in ('PREPARE_NEW_GENERATION', 'STAGE_NEW_ROUTE'):
+            position = adapter.STAGES.index(stage)
+            intent = state['intents'][position]
+            commands = self.commands(candidate)[stage]
+            dispatch = backend.DurableDispatch(root / (str(position).zfill(2) + '-dispatch'), candidate,
+                admission, commands, acceptance=self.command_acceptance(intent), stage_intent=intent)
+            proof = dispatch.recovery()
+            terminal = state['effective_terminals'][position]
+            core.require(proof['substantive_acceptance'] is True and
+                         terminal.get('command_context') == dispatch.context() and
+                         terminal.get('command_chain_sha256') == contract.sha(proof['dispatch']) and
+                         terminal['resources'] == dispatch.accepted_resources(), 'ROUTE_DEPENDENCY_PROOF_CHANGED')
+            dependencies[stage] = dict(stage_intent=intent, terminal_sha256=terminal['terminal_sha256'],
+                commands=[dict(command=command, intent=proof['dispatch']['intents'][offset])
+                          for offset, command in enumerate(commands)])
+        core.require(state == ledger.DurableLedger(root).inspect_operation(candidate.value['operation']),
+                     'ROUTE_DEPENDENCY_CHAIN_CHANGED')
+        return dependencies
 
     def read_command(self, command, intent, *, stage_intent=None):
         self.verify_sources()
         composition = self.scoped_composition()
         plan = composition['plan']
         core.require(command in self.commands(self.scoped['candidate'])[command.stage], 'READBACK_COMMAND_CHANGED')
+        if command.stage == 'VERIFY_NEW_ROUTE':
+            reader = self.command_acceptance(stage_intent)
+            started = int(time.time())
+            snapshots = {}
+            for stage, dependency in reader.dependencies.items():
+                snapshots[stage] = dict(terminal_sha256=dependency['terminal_sha256'], commands=[
+                    dict(intent=entry['intent'], evidence=self.read_command(entry['command'], entry['intent'],
+                         stage_intent=dependency['stage_intent'])) for entry in dependency['commands']])
+            observed = dict(operation=plan['operation'], plan_sha256=plan['_sha256'], read_only=True,
+                observed_at=int(time.time()), monotonic_ns=time.monotonic_ns(),
+                boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+                observations_started_at=started, dependencies=snapshots)
+            return reader.envelope(command, intent, observed)
         if command.stage == 'PREPARE_NEW_GENERATION':
             core.require(command.target in ('NL1', 'NL2'), 'GRANT_READBACK_TARGET')
             observed = composition['route'].remote_json(plan, command.target,

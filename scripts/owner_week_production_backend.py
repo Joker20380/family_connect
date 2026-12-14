@@ -682,6 +682,10 @@ class StageExecutor:
                 effect_at=effect_bound, terminal_at=now, observed_at=now, resources=resources,
                 command_context=dispatch.context(), command_chain_sha256=contract.sha(proof['dispatch']),
                 effect_time_kind='INDEPENDENT_OBSERVATION_UPPER_BOUND')
+            if all(not command.modifying for command in dispatch.commands):
+                terminal.update(event_kind='READ_ONLY_OBSERVATION',
+                    observation_at=terminal.pop('effect_at'), observation_sequence=terminal.pop('effect_sequence'))
+                terminal.pop('effect_time_kind')
             terminal['terminal_sha256'] = contract.sha(terminal)
             terminal['read_at'] = now
             if previous_terminal is None:

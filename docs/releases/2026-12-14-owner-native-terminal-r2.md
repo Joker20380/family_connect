@@ -4,6 +4,25 @@ Base `00bbbf5c26e3b4f0669dbc2b6f9dd8c096602727`, existing dad9 worktree and upst
 Development and isolated checks only. Emergency production OWNER is not replaced.
 No product/client version, installed service, public artifact, catalog or policy changes.
 
+## Continuing execution: independent route observation
+
+The existing dispatcher now supports VERIFY_NEW_ROUTE through the exact accepted NL1/NL2 grant
+and compound route command/stage chains. Fresh independent resource readbacks are revalidated
+against the original intents and terminal hashes. Missing commands, foreign listeners, stale
+observations and producer-only PASS are rejected. No prior result is rewritten.
+Read-only terminals now use observation_sequence/observation_at, with no fabricated modifying
+effect. The historical effect-bearing format remains readable; switch/timer semantics are unchanged.
+
+Locked offline regression:80 route tests pass in22.24s;306 contract/backend/recovery tests passed
+in the preceding selection. One new offline fixture initially omitted its stage name and failed;
+the corrected fixture and entire80-test route selection pass. Logs route-observe-01/02 are retained
+privately. No tests edited executable sources while running. This is not a full preboot or a physical
+report. STAGE_CONSUMERS onward, real first-stage evidence, strict isolated admission and native
+accepted-generation remain unfinished and are the continuing work, not a new task.
+The previous capsule04bcf776 is historical after these source changes. No admission or production
+apply was issued. An isolated read-only observer is scheduled for21:19UTC to check the first natural
+renewal after21:03:47UTC; no manual renewal is requested. Full execution remains NOT_QUALIFIED.
+
 ## Intermediate source checkpoint
 
 Latest source extension adds native route prepare/forward command semantics and the compound-stage

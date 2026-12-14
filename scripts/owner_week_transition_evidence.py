@@ -128,6 +128,17 @@ def verify_runtime_intent(intent, generation, resources=None):
                 core.require(facts['runtime']['unit'] == units[identity], 'PORT_UNIT_CHANGED')
 
 
+def terminal_event(entry):
+    if entry.get('event_kind') == 'READ_ONLY_OBSERVATION':
+        core.require(entry['stage'] in ('VALIDATE_PREDECESSOR', 'LIVE_PREFLIGHT', 'VERIFY_NEW_ROUTE',
+                     'VERIFY_BINDINGS', 'OBSERVE_SCHEDULED_SERVICES', 'VERIFY_CURRENT_MATERIAL') and
+                     not {'effect_at', 'effect_sequence', 'effect_time_kind'}.intersection(entry),
+                     'READ_ONLY_TERMINAL_HAS_EFFECT')
+        return integer(entry['observation_sequence']), integer(entry['observation_at'])
+    core.require('event_kind' not in entry, 'UNKNOWN_TERMINAL_EVENT')
+    return integer(entry['effect_sequence']), integer(entry['effect_at'])
+
+
 def verify_journal(journal, plan, admission, now, complete=False):
     value = plan.value
     catalog = resource_catalog(value['generation'])
@@ -144,9 +155,10 @@ def verify_journal(journal, plan, admission, now, complete=False):
         core.require(intent['operation'] == entry['operation'] and intent['plan_sha256'] == plan.sha256 and
                      intent['admission_sha256'] == admission.sha256 and intent['stage'] == entry['stage'] and
                      entry['intent_sha256'] == sha(intent), 'JOURNAL_INTENT_BINDING')
-        core.require(previous_seq < integer(intent['sequence']) < integer(entry['effect_sequence']) <
+        event_sequence, event_at = terminal_event(entry)
+        core.require(previous_seq < integer(intent['sequence']) < event_sequence <
                      integer(entry['terminal_sequence']), 'CAUSAL_SEQUENCE')
-        core.require(previous_effect <= integer(intent['recorded_at']) <= integer(entry['effect_at']) <=
+        core.require(previous_effect <= integer(intent['recorded_at']) <= event_at <=
                      integer(entry['terminal_at']) <= integer(entry['read_at']) <= now, 'CAUSAL_TIME')
         core.require(intent['ledger_id'] == admission.sha256 and entry['ledger_id'] == admission.sha256,
                      'LEDGER_CLOCK_DOMAIN')
@@ -159,7 +171,7 @@ def verify_journal(journal, plan, admission, now, complete=False):
         core.require(entry['terminal_sha256'] == sha({key: value for key, value in entry.items()
                      if key not in ('terminal_sha256', 'read_at')}), 'DURABLE_TERMINAL_HASH')
         if adapter.STAGES.index(entry['stage']) <= adapter.STAGES.index('SWITCH_CONSUMERS'):
-            core.require(entry['effect_at'] < admission.value['expires_at'], 'EFFECT_AFTER_ADMISSION')
+            core.require(event_at < admission.value['expires_at'], 'EFFECT_AFTER_ADMISSION')
         previous_seq, previous_effect = entry['terminal_sequence'], entry['terminal_at']
     return {entry['stage']: entry for entry in journal}
 
