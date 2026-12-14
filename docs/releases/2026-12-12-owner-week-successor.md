@@ -2510,3 +2510,7 @@ disposable authority; overall physical UNKNOWN/NOT_ACCEPTED, production applicab
 39 targeted checks PASS after source-only dependency preflight and API selection/scope fixes; no rerun.
 Earlier final-tree SSH receipt used an earlier wrapper, not the final launch source; no equivalence claim.
 No production connection/mutation, automatic authorization, weekly acceptance or historical verdict change.
+
+Package follow-up: missing `sys` import reproduced during actual offline construction and fixed;
+one additional construction/immutability/no-network/dirty-source regression PASS (40 total targeted).
+Builder records its own hash and requires a clean source checkpoint. This does not change physical NO_GO.

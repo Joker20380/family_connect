@@ -374,3 +374,64 @@ def test_api_scope_never_substitutes_test_archive_for_production(scope, expected
         core.verify_api_binding(value, other)
     with pytest.raises(core.Refused, match='API_SOURCE_CHANGED'):
         core.validate_layout(value)
+
+
+def test_create_only_review_package_has_bound_commands(tmp_path, monkeypatch):
+    from scripts import operator_admin_package as package
+    base = tmp_path / 'base'
+    baseline = tmp_path / 'baseline'
+    baseline.mkdir(mode=0o700)
+    runtime = tmp_path / 'runtime'
+    runtime.mkdir()
+    runtime_files = {}
+    for index in range(14):
+        candidate = runtime / ('module' + str(index) + '.py')
+        candidate.write_text('value = 1\n')
+        runtime_files[candidate.name] = core.sha(candidate.read_bytes())
+    core.durable(baseline / 'runtime14-manifest.private.json', dict(path=str(runtime), files=runtime_files))
+    for slot in core.SLOTS:
+        installed = '/var/lib/fc-profile-control/' + ('mesh2-eb0b5e68e49d' if slot == 'NL2' else 'mesh2-fcb3116414571654')
+        core.durable(baseline / (('NL1' if slot == 'NL' else slot) + '-runtime.private.json'), dict(
+            source_sha256=core.SOURCE, runtime=runtime_files, transaction=dict(operation_id='predecessor', state='COMMITTED'),
+            package=installed, controller_sha256='a'*64, node_config_sha256='b'*64, utc=1,
+            serializer={'/var/lib/fc-profile-control/mesh-serialization-ea1bfc9/run_serialized_renewal.py': core.SERIALIZER}))
+    archive = base / 'owner-home/.local/share/family-connect/control-ha/20261124-external-01/offline-RU/runtime/api.pyz'
+    archive.parent.mkdir(parents=True)
+    archive.write_bytes(b'package-only-api-not-executed')
+    monkeypatch.setattr(core, 'API', core.sha(archive.read_bytes()))
+    dependencies = base / 'week-successor-2b1-native-root-20261212'
+    dependencies.mkdir()
+    (dependencies / 'dependencies.private.json').write_text('{}')
+    pins = tmp_path / 'known_hosts'
+    pins.write_text('test-only-pin')
+    ru_identity = tmp_path / 'administrative-public-key'
+    ru_identity.write_text('test-only-public')
+    nl_identity = tmp_path / 'id_ed25519'
+    Path(str(nl_identity) + '.pub').write_text('test-only-public')
+    monkeypatch.setattr(package, 'BASE', base)
+    monkeypatch.setattr(package, 'PIN_FILE', str(pins))
+    monkeypatch.setattr(package, 'RU_IDENTITY', str(ru_identity))
+    monkeypatch.setattr(package, 'NL_IDENTITY', str(nl_identity))
+    monkeypatch.setattr(package.broker, 'command', lambda plan, slot, digest, mode: ['/usr/bin/ssh', slot, mode])
+    def git_only(argv, **kwargs):
+        if argv == ['git', 'status', '--porcelain']:
+            return b''
+        assert argv == ['git', 'rev-parse', 'HEAD']
+        return 'c'*40 + '\n'
+    monkeypatch.setattr(package.subprocess, 'check_output', git_only)
+    output = tmp_path / 'review'
+    result = package.build(output, baseline, 1800000000, predecessor='predecessor', before_crl=27581)
+    assert result['production_effects_executed'] == 0
+    manifest = json.loads((output / 'MANIFEST.json').read_bytes())
+    assert all(core.sha((output / name).read_bytes()) == digest for name, digest in manifest.items())
+    assert all(path.stat().st_mode & 0o777 == 0o400 for path in output.iterdir())
+    assert (output / 'RUN.review.sh').read_text().count('--mode execute-reviewed') == 1
+    assert 'SSH_AUTH_SOCK=/run/user/1000/gcr/ssh' in (output / 'INSTALL.review.sh').read_text()
+    assert json.loads((output / 'REVIEW.private.json').read_bytes())['authorization'] == 'NOT_GRANTED_BY_THIS_PACKAGE'
+    with pytest.raises(core.Refused, match='PACKAGE_CREATE_ONLY'):
+        package.build(output, baseline, 1800000000, predecessor='predecessor', before_crl=27581)
+    output.chmod(0o700)
+    monkeypatch.setattr(package.subprocess, 'check_output', lambda *args, **kwargs: b' M source.py\n')
+    with pytest.raises(core.Refused, match='SOURCE_CHECKPOINT_REQUIRED'):
+        package.build(tmp_path / 'dirty', baseline, 1800000000, predecessor='predecessor', before_crl=27581)
+    assert not (tmp_path / 'dirty').exists()

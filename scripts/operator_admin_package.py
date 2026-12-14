@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import shlex
 import subprocess
+import sys
 import uuid
 
 if __package__:
@@ -24,6 +25,9 @@ NL_IDENTITY = '/home/joker/.ssh/id_ed25519'
 
 
 def build(output, baseline, start, *, predecessor, before_crl):
+    source_root = Path(__file__).resolve().parents[1]
+    core.require(not subprocess.check_output(['git', 'status', '--porcelain'], cwd=source_root).strip(),
+                 'SOURCE_CHECKPOINT_REQUIRED')
     core.require(not output.exists(), 'PACKAGE_CREATE_ONLY')
     output.mkdir(mode=0o700)
     observations = {slot: core.read_json(baseline / (('NL1' if slot == 'NL' else slot) + '-runtime.private.json'))
@@ -112,7 +116,8 @@ print(json.dumps({'installed':sys.argv[1],'plan_sha256':sys.argv[2]}))
         cleanup.append(shlex.join(broker.command(plan, slot, plan_hash, 'cleanup')))
     (output / 'CLEANUP.review.sh').write_text('\n'.join(cleanup) + '\n')
     review = dict(operation=operation, plan_sha256=plan_hash, source_sha=subprocess.check_output(
-        ['git', 'rev-parse', 'HEAD'], cwd=Path(__file__).resolve().parents[1], text=True).strip(),
+        ['git', 'rev-parse', 'HEAD'], cwd=source_root, text=True).strip(),
+        builder_sha256=core.sha(Path(__file__).read_bytes()),
         baseline_utc={slot: value['utc'] for slot, value in observations.items()},
         source_hashes={name: core.sha(raw) for name, raw in sources.items()}, production_mutations=0,
         authorization='NOT_GRANTED_BY_THIS_PACKAGE', physical_qualification='MUST_BE_ATTACHED_AND_REVIEWED',

@@ -23,7 +23,7 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 14December — **IMPLEMENT-OPERATOR-ADMIN-RENEWAL-R1: sole attempt consumed; finish review/retention, then STOP.**
 RU state/authority retained; narrow admin RPC/snapshot transport, no-replay guards, own holds,
-standalone directory publication and independent reader implemented.39 targeted runtime14 tests PASS.
+standalone directory publication and independent reader implemented.40 targeted checks PASS (39 runtime/path +1 package).
 Physical first failure ADMIN_BINDINGS: runner lacks `/usr/bin/ssh`; operator issuance/directory NOT_RUN.
 Runtime stopped, flush3/3 PASS, graceful poweroff unconfirmed3/3; images/test authority retained.
 Post-attempt preboot dependency/API-source fixes are SOURCE/OFFLINE only. Physical qualification remains

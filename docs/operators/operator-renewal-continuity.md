@@ -21,7 +21,7 @@ this implementation deliberately does not infer that a request is resolved from 
 Maintenance approval remains operation/current-state-bound,900s; leaf/CRL due and native RPC deadlines
 are unchanged. The old OWNER admission and its expired/headroom route are never reused.
 
-39 targeted checks against retained runtime14 PASS: real disposable files, actual native cryptographic
+40 targeted checks PASS (39 runtime/path checks and1 package construction): real disposable files, actual native cryptographic
 renewal and standalone directory logic, process death after intent/effect, lost ACK, wrong/foreign/stale
 bindings, forbidden actions, missing independent boolean ACK, pending recovery and foreign holds.
 Service/transport doubles in these tests are explicitly OFFLINE. Final-tree preboot separately used
@@ -58,6 +58,9 @@ and seal a runner with its actual SSH binary/dependencies, rerun final-tree entr
 new source, then prove real RU renewal plus both standalone directories with OLD unavailable.
 No safe execution before12:33:26UTC is established. The review package is not permission to install or run.
 The implementation retains resource/security/deadline guards and never reuses the expired OLD admission.
+Offline package construction additionally reproduced and fixed a missing `sys` import. The builder now
+requires a clean source checkpoint, records its own hash, seals all generated files and includes the
+existing host-agent environment in installation/readback commands without forwarding the agent.
 No registration/load/login persistence, weekly transition, overall2B.1 or production acceptance follows.
 R1.1 `authorize_production()` is unchanged and remains denying; explicit human review of this separate
 one-shot root-admin procedure is mandatory before any installation, hold or renewal effect.
