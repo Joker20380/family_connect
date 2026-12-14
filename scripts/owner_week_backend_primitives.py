@@ -12,12 +12,14 @@ import shlex
 import json
 import os
 import subprocess
+import time
 
 from scripts import owner_week_adapter as adapter
 from scripts import owner_week_preflight as preflight
 from scripts import owner_week_production_contract as contract
 from scripts import owner_week_successor as core
 from scripts import owner_week_command_acceptance as command_acceptance
+from scripts import owner_week_transition_evidence as transition
 
 
 TIMER_READBACK = r'''
@@ -109,6 +111,7 @@ class PinnedPrimitives:
         core.require(not state['unknown'] and len(state['intents']) > index and
                      len(state['effective_terminals']) > index and
                      state['effective_terminals'][index]['outcome'] == 'APPLIED', 'NATIVE_RECEIPT_STAGE_UNRESOLVED')
+        transition.verify_journal(state['effective_terminals'][:index + 1], candidate, admission, int(time.time()))
         stage_intent = state['intents'][index]
         dispatch = backend.DurableDispatch(root / (str(index).zfill(2) + '-dispatch'), candidate, admission,
             self.commands(candidate)[stage], acceptance=self.command_acceptance(stage_intent), stage_intent=stage_intent)

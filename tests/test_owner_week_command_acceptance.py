@@ -8,9 +8,12 @@ import datetime
 import pytest
 
 from scripts import owner_week_backend_primitives as primitives
+from scripts import owner_week_adapter as adapter
 from scripts import owner_week_command_acceptance as acceptance
+from scripts import owner_week_production_backend as backend
 from scripts import owner_week_production_contract as contract
 from scripts import owner_week_successor as core
+from scripts import owner_week_transition_evidence as transition
 
 
 @pytest.fixture
@@ -66,6 +69,112 @@ def grant():
             before=dict(path=audit + '/0-before', sha256=bound['sha256'], uid=0, gid=0, mode=0o600),
             after=dict(path=audit + '/0-after', sha256=spec['after_sha256'], uid=0, gid=0, mode=0o600))})
     return verifier, command, intent, verifier.envelope(command, intent, observed)
+
+
+@pytest.fixture
+def offline_stage(grant, tmp_path, monkeypatch):
+    original, first_command, _, envelope = grant
+    candidate = contract.FrozenDocument.freeze(dict(original.candidate.value, cleanup=dict(preserve={})))
+    plan = copy.deepcopy(original.plan)
+    plan['r1']['candidate_sha256'] = candidate.sha256
+    admission = contract.FrozenDocument.freeze(dict(admitted_at=99, expires_at=220))
+    commands = tuple(replace(first_command, target=node, name='grants-' + node) for node in ('NL1', 'NL2'))
+    stage = first_command.stage
+    root = tmp_path / 'ledger'
+    root.mkdir(mode=0o700)
+    native = object.__new__(primitives.PinnedPrimitives)
+    native.scoped = dict(candidate=candidate)
+    monkeypatch.setattr(native, 'commands', lambda selected: {stage: list(commands)})
+    controller = backend.StageExecutor(native, candidate, None, {}, admission, root)
+    controller.store.reserve_operation_id(plan['operation'], candidate.sha256, admission.sha256)
+    catalog = transition.resource_catalog(candidate.value['generation'])
+    intent = dict(operation=plan['operation'], plan_sha256=candidate.sha256,
+        admission_sha256=admission.sha256, stage=stage, ledger_id=admission.sha256, sequence=21,
+        recorded_at=100, preserve_sha256=contract.sha({}), runtime_units={},
+        resource_expectations={identity: spec for identity, spec in catalog.items() if spec['stage'] == stage})
+    for index, preceding in enumerate(adapter.STAGES[:2]):
+        earlier = dict(intent, stage=preceding, sequence=index * 10 + 1, recorded_at=99, resource_expectations={})
+        controller.store.persist_intent(earlier)
+        terminal = dict(operation=plan['operation'], plan_sha256=candidate.sha256,
+            admission_sha256=admission.sha256, stage=preceding, ledger_id=admission.sha256,
+            intent=earlier, intent_sha256=contract.sha(earlier), outcome='APPLIED', independent_readback=True,
+            effect_sequence=earlier['sequence'] + 1, terminal_sequence=earlier['sequence'] + 2,
+            effect_at=99, terminal_at=99, observed_at=99, resources={})
+        terminal['terminal_sha256'] = contract.sha(terminal)
+        terminal['read_at'] = 99
+        controller.store.persist_terminal(terminal)
+    controller.store.persist_intent(intent)
+    verifier = acceptance.NativeCommandAcceptance(candidate, plan, 'cleanup-fixture', intent)
+    monkeypatch.setattr(native, 'command_acceptance', lambda selected: verifier)
+    directory = root / '02-dispatch'
+    directory.mkdir(mode=0o700)
+    dispatch = backend.DurableDispatch(directory, candidate, admission, commands,
+        acceptance=verifier, stage_intent=intent)
+    clock = [102]
+    observation = copy.deepcopy(envelope['observation'])
+    def read_command(command, command_intent, *, stage_intent):
+        assert stage_intent == intent
+        current = copy.deepcopy(observation)
+        current.update(node=command.target, observed_at=clock[0])
+        return verifier.envelope(command, command_intent, current)
+    monkeypatch.setattr(native, 'read_command', read_command)
+    monkeypatch.setattr(backend.time, 'time', lambda: clock[0])
+    for index, command in enumerate(commands):
+        command_intent = dispatch.begin(index, 100)
+        dispatch.finish(command_intent, None, None, dict(reason='OFFLINE_LOST_ACK_FIXTURE'))
+        dispatch.resolve(index, read_command(command, command_intent, stage_intent=intent), clock[0])
+    def forbidden(*args, **kwargs):
+        pytest.fail('OFFLINE_NATIVE_EFFECT_OR_AUTHORIZATION_FORBIDDEN')
+    monkeypatch.setattr(controller, 'authorize', forbidden)
+    monkeypatch.setattr(native, 'install_successor_grant', forbidden)
+    return controller, dispatch, intent, clock, observation
+
+
+@pytest.mark.parametrize('original_outcome', [None, 'UNKNOWN', 'PARTIAL'])
+def test_offline_native_stage_closes_from_both_command_chains_without_replay(offline_stage, original_outcome):
+    controller, dispatch, intent, clock, _ = offline_stage
+    original = dict(intent, intent_sha256=contract.sha(intent), outcome=original_outcome)
+    if original_outcome:
+        controller.store.persist_terminal(original)
+    command_files = {path: path.read_bytes() for path in dispatch.store.root.glob('*.result.json')}
+    result = controller.execute_native_stage(intent['stage'], clock[0], None)
+    assert result['phase'] == 'STAGE_APPLIED'
+    assert result['terminal']['effect_time_kind'] == 'INDEPENDENT_OBSERVATION_UPPER_BOUND'
+    state = controller.store.inspect_operation(intent['operation'])
+    assert state['effective_terminals'][-1] == result['terminal']
+    assert len(result['terminal']['resources']) == 6
+    assert not state['unknown']
+    if original_outcome:
+        assert state['terminals'][-1] == original
+        assert len(state['resolutions']) == 1
+    assert all(path.read_bytes() == raw for path, raw in command_files.items())
+    before = {path: path.read_bytes() for path in dispatch.store.root.glob('*.json')}
+    clock[0] = 400
+    repeated = controller.execute_native_stage(intent['stage'], clock[0], None)
+    assert repeated['phase'] == 'STAGE_ALREADY_APPLIED'
+    assert repeated['terminal'] == result['terminal']
+    assert before == {path: path.read_bytes() for path in dispatch.store.root.glob('*.json')}
+
+
+@pytest.mark.parametrize('changed', ['fresh-conflict', 'late-terminal', 'missing-resource', 'wrong-command-proof'])
+def test_offline_stage_cannot_promote_old_acceptance_without_exact_fresh_proof(offline_stage, changed):
+    controller, dispatch, intent, clock, observation = offline_stage
+    original = dict(intent, intent_sha256=contract.sha(intent), outcome='UNKNOWN')
+    controller.store.persist_terminal(original)
+    if changed == 'fresh-conflict':
+        observation['units']['.timer']['ActiveState'] = 'inactive'
+    elif changed == 'late-terminal':
+        clock[0] = 220
+    elif changed == 'missing-resource':
+        del observation['unit_files']['.service']
+    else:
+        dispatch.commands = tuple(replace(command, source_sha256='0' * 64) for command in dispatch.commands)
+    with pytest.raises(core.Rejected):
+        controller.accept_command_stage(dispatch)
+    state = controller.store.inspect_operation(intent['operation'])
+    assert state['terminals'] == state['effective_terminals']
+    assert state['terminals'][-1] == original
+    assert state['resolutions'] == []
 
 
 def test_complete_readback_requires_actual_grants_and_cleanup_not_ack(grant):

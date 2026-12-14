@@ -16,10 +16,13 @@ Compound boundaries compare verified first-subcommand resources instead of requi
 Missing legacy grant receipts are exposed only through a fully verified command/stage chain;
 existing malformed/foreign files are never replaced. Read-only NL1 unit inspection confirms transient
 fragment paths, an inactive service with PID0/empty InvocationID and no MainPID on the timer.
+Grant-stage restart can now reconstruct a missing terminal or append a resolution to UNKNOWN/PARTIAL;
+an already accepted stage returns its verified original terminal, without rewriting/reexecuting commands.
+Offline grant-stage fixtures include fresh contradictions, missing resources and the unchanged120s cutoff.
 Login rendering adds immutable original-state/file/unit/enablement ownership records and rejects
 foreign/unknown runtime entries. Cleanup/restore remain unauthorized, not inferred from that catalog.
-First checkpoint624b227c was pushed and remote-verified; this remains a source-only checkpoint.
-Locked checks:457PASS/0skips on the final grant-stage bridge/catalog code (125.58s).
+Checkpoints624b227c and16c1b859 were pushed and remote-verified; both are source-only checkpoints.
+Locked checks:464PASS/0skips including grant-stage restart/UNKNOWN resolution (125.96s).
 Physical complete executor, native accepted-generation and collect→switch remain NOT_RUN/NOT_MEASURED.
 This is an intermediate source checkpoint, **PARTIAL / NO_GO**, not completion of the selected block.
 Emergency OWNER and42pins retained. Latest production observation remains16:31:05UTC/CRL27583;

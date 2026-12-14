@@ -26,6 +26,16 @@ guard are still mandatory; an earlier inventory must not be relabelled fresh.
 
 ## Evidence and current gates
 
+R2 continuation14December supersedes the R1 implementation-gap descriptions below for the grant stage.
+`DurableDispatch` has immutable semantic resolutions and no-replay continuation; exact NL1/NL2 grants
+can close a stage only after fresh independent checks and exact command/resource/ledger linkage.
+Lost stage terminals can be reconstructed, primary UNKNOWN/PARTIAL retained with a linked resolution,
+and accepted stages read without reauthorization or replay. New effects still require fresh authorization
+and the original boundary; this is not permission to extend120seconds. Other native semantic stages,
+strict isolated admission, native generation acceptance and complete physical qualification remain open.
+Login ownership/prestate records exist; cleanup/restore and real login persistence are not qualified.
+See [R2 current report](../releases/2026-12-14-owner-native-terminal-r2.md).
+
 Current result: **SOURCE PARTIAL; OFFLINE checks PASS; complete PHYSICAL NOT_RUN;
 PRODUCTION_APPLICABILITY NO_GO**. This is a working checkpoint, not a completed successor backend.
 
@@ -72,7 +82,7 @@ confirmed termination. Real user-systemd installation/logout/relogin for this so
 | VERIFY_CURRENT_MATERIAL | PARTIAL | Strict crypto/material validator retained; complete scoped execution readback missing |
 | ACCEPT_NEW_GENERATION | NOT_IMPLEMENTED for native effects | Existing final receipt is OFFLINE_CONTRACT_ONLY, not a production accepted-generation receipt |
 
-The first unclosed execution boundary is native stage acceptance: `DurableDispatch` deliberately
+At the historical R1 checkpoint, the first unclosed execution boundary was native stage acceptance: `DurableDispatch` deliberately
 retains `effect_outcome=UNKNOWN` without an independent semantic terminal. It cannot safely proceed
 past the first modifying command (`PRIOR_EFFECT_NOT_INDEPENDENTLY_ACCEPTED`). Tests preserve this
 refusal; neither an ACK nor matching JSON has been promoted to APPLIED. No full successor VM attempt

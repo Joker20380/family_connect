@@ -535,14 +535,24 @@ class StageExecutor:
 
     def execute_native_stage(self, stage, now, current, switch_receipt=None):
         core.require(stage in adapter.STAGES, 'UNKNOWN_STAGE')
+        if getattr(self.native, 'scoped', None) is not None:
+            state = self.store.inspect_operation(self.candidate.value['operation'])
+            core.require(not state['unknown'], 'NATIVE_STAGE_CHAIN_UNKNOWN')
+            if len(state['intents']) > adapter.STAGES.index(stage):
+                return self.dispatch_reserved_native_stage(stage, now, current, switch_receipt)
         self.authorize()
         self.persist_intent(stage, now, current() if callable(current) else current, switch_receipt)
         return self.dispatch_reserved_native_stage(stage, now, current, switch_receipt)
 
     def dispatch_reserved_native_stage(self, stage, now, current, switch_receipt=None):
         state = self.store.inspect_operation(self.candidate.value['operation'])
-        core.require(not state['unknown'] and len(state['intents']) == len(state['terminals']) + 1 and
-                     state['intents'][-1]['stage'] == stage, 'NATIVE_DISPATCH_WITHOUT_EXACT_INTENT')
+        stage_index = adapter.STAGES.index(stage)
+        core.require(not state['unknown'] and len(state['intents']) > stage_index and
+                     state['intents'][stage_index]['stage'] == stage, 'NATIVE_DISPATCH_WITHOUT_EXACT_INTENT')
+        already_applied = (len(state['effective_terminals']) > stage_index and
+                           state['effective_terminals'][stage_index]['outcome'] == 'APPLIED')
+        core.require(already_applied or stage_index == len(state['intents']) - 1,
+                     'NATIVE_PENDING_STAGE_ORDER')
         actions = {
             'PREPARE_NEW_GENERATION': (self.native.install_successor_grants,),
             'STAGE_NEW_ROUTE': (self.native.install_ru_route, self.native.start_parallel_owner),
@@ -563,11 +573,14 @@ class StageExecutor:
         if not directory.exists():
             directory.mkdir(mode=0o700)
         if getattr(self.native, 'scoped', None) is not None:
+            stage_intent = state['intents'][stage_index]
             dispatch = DurableDispatch(directory, self.candidate, self.admission, commands,
-                acceptance=self.native.command_acceptance(state['intents'][-1]), stage_intent=state['intents'][-1])
+                acceptance=self.native.command_acceptance(stage_intent), stage_intent=stage_intent)
+            if already_applied:
+                return self.accept_command_stage(dispatch)
             def observe(index):
                 intent = dispatch.inspect()['intents'][index]
-                return self.native.read_command(commands[index], intent, stage_intent=state['intents'][-1])
+                return self.native.read_command(commands[index], intent, stage_intent=stage_intent)
             def boundary(index, checked_at):
                 self.authorize()
                 core.require(callable(current), 'CONTINUATION_FRESH_BOUNDARY_PROVIDER_REQUIRED')
@@ -581,6 +594,8 @@ class StageExecutor:
                 command_acceptance_complete=result['substantive_acceptance'], phase=result['state'],
                 automatic_replay=False, stage_terminal_required=True)
         self.authorize()
+        core.require(not already_applied and len(state['intents']) == len(state['terminals']) + 1,
+                     'LEGACY_STAGE_UNKNOWN_NO_REPLAY')
         dispatch = DurableDispatch(directory, self.candidate, self.admission, commands)
         results = []
         for index, action in enumerate(actions[stage]):
@@ -597,17 +612,32 @@ class StageExecutor:
                      type(dispatch.acceptance) is command_acceptance.NativeCommandAcceptance,
                      'STAGE_NATIVE_PROOF_REQUIRED')
         operation = self.candidate.value['operation']
-        state = self.store.inspect_operation(operation)
-        core.require(not state['unknown'] and len(state['intents']) == len(state['terminals']) + 1 and
-                     dispatch.stage_intent == state['intents'][-1] and dispatch.candidate.raw == self.candidate.raw and
-                     dispatch.admission.raw == self.admission.raw, 'STAGE_COMMAND_INTENT_CHANGED')
-        intent = state['intents'][-1]
+        intent = dispatch.stage_intent
         stage = intent['stage']
+        stage_index = adapter.STAGES.index(stage)
+        core.require(dispatch.candidate.raw == self.candidate.raw and dispatch.admission.raw == self.admission.raw,
+                     'STAGE_COMMAND_INTENT_CHANGED')
         core.require(dispatch.commands == tuple(self.native.commands(self.candidate)[stage]) and
                      dispatch.store.root == self.root / (str(adapter.STAGES.index(stage)).zfill(2) + '-dispatch'),
                      'STAGE_COMMAND_CATALOG_CHANGED')
         with dispatch.executing():
-            core.require(dispatch.recovery()['substantive_acceptance'] is True, 'STAGE_COMMANDS_NOT_ACCEPTED')
+            state = self.store.inspect_operation(operation)
+            core.require(not state['unknown'] and len(state['intents']) > stage_index and
+                         intent == state['intents'][stage_index], 'STAGE_COMMAND_INTENT_CHANGED')
+            proof = dispatch.recovery()
+            core.require(proof['substantive_acceptance'] is True, 'STAGE_COMMANDS_NOT_ACCEPTED')
+            previous_terminal = (state['effective_terminals'][stage_index]
+                if len(state['effective_terminals']) > stage_index else None)
+            if previous_terminal is not None and previous_terminal['outcome'] == 'APPLIED':
+                core.require(previous_terminal.get('command_context') == dispatch.context() and
+                             previous_terminal.get('command_chain_sha256') == contract.sha(proof['dispatch']) and
+                             previous_terminal['resources'] == dispatch.accepted_resources(),
+                             'STAGE_ACCEPTED_PROOF_CHANGED')
+                transition.verify_journal(state['effective_terminals'][:stage_index + 1],
+                                          self.candidate, self.admission, int(time.time()))
+                return dict(stage=stage, commands=proof['dispatch'], substantive_acceptance=True,
+                    terminal=previous_terminal, phase='STAGE_ALREADY_APPLIED', automatic_replay=False)
+            core.require(stage_index == len(state['intents']) - 1, 'STAGE_RESOLUTION_ORDER')
             for index, command in enumerate(dispatch.commands):
                 command_intent = dispatch.inspect()['intents'][index]
                 evidence = self.native.read_command(command, command_intent, stage_intent=intent)
@@ -630,7 +660,13 @@ class StageExecutor:
                 effect_time_kind='INDEPENDENT_OBSERVATION_UPPER_BOUND')
             terminal['terminal_sha256'] = contract.sha(terminal)
             terminal['read_at'] = now
-            self.persist_terminal(terminal, state['effective_terminals'] + [terminal], now)
+            if previous_terminal is None:
+                self.persist_terminal(terminal, state['effective_terminals'] + [terminal], now)
+            else:
+                transition.verify_journal(state['effective_terminals'][:-1] + [terminal],
+                                          self.candidate, self.admission, now)
+                self.store.persist_resolution(terminal, dict(command_context=dispatch.context(),
+                    command_chain=proof['dispatch'], semantic_source_sha256=dispatch.acceptance.source_sha256))
         return dict(stage=stage, commands=proof['dispatch'], substantive_acceptance=True,
                     terminal=terminal, phase='STAGE_APPLIED', automatic_replay=False)
 

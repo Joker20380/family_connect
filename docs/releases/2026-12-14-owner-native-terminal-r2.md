@@ -23,6 +23,10 @@ No product/client version, installed service, public artifact, catalog or policy
   preserved preimage, duplicate lines, file ownership, durable intent/backups, cleanup source,
   systemd unit ownership, executable and timer calendar. ACK/exit0/JSON verdicts are insufficient.
   Other native command stages explicitly reject `NATIVE_SEMANTIC_STAGE_NOT_IMPLEMENTED`.
+- The grant-stage continuation also handles a lost terminal and a primary UNKNOWN/PARTIAL terminal.
+  An already accepted stage returns its verified original terminal without dispatch or requiring a new
+  authorization merely to read it. Primary UNKNOWN remains immutable; resolution uses fresh command
+  observations. An expired window, conflict or incomplete final readback cannot produce APPLIED.
 - Original legacy command records without the new context fields remain immutable/readable; appended
   resolutions bind them to the exact current stage and verifier source. The next subcommand checks
   actual owned first-subcommand resources and refuses missing/foreign/changed facts.
@@ -39,8 +43,13 @@ No product/client version, installed service, public artifact, catalog or policy
 
 First logical checkpoint `624b227c404f6ea9e2e6c3747d26a8a262a62327` was committed, ordinarily pushed
 to the existing upstream and verified by remote SHA. Development continued afterward.
+Second checkpoint `16c1b859a818c013ca22e2b0b89d935b16e075d9` was likewise pushed and remote-verified.
 The next targeted locked run passed453 tests/0skips (124.70s), before the final metadata-type hardening.
 Final bridge/catalog hardening run:457PASS/0skips,125.58s; `targeted-03.log` retained privately.
+Stage-restart focused checks:90PASS/0skips. Seven initial fixture setup errors omitted the first two
+required ledger stages; the corrected fixtures preserve the real stage ordering and all logs.
+These seven stage tests use explicitly offline grant observations, not live systemd effects.
+Final stage-continuation locked selection:464PASS/0skips,125.96s (`targeted-04.log`).
 
 436 targeted tests PASS,0 skips, with existing control+identity lockfile environment
 `mesh-migration-20261210/test-venv`; both lockfiles independently match installed versions.

@@ -29,6 +29,8 @@ Command-resolution/no-replay source and exact NL-grant evidence adapter are impl
 grant command→stage translation and compound resource checks now exist; remaining semantic collectors, strict isolated
 admission, accepted-generation reader/writer and final sealed-runner physical chain remain open.
 The login installer now records ownership/prestate; real logout/login qualification is not implied.
+Grant-stage lost-terminal/UNKNOWN recovery now appends evidence without replay; its positive stage tests
+remain explicitly offline schema fixtures, not the requested full native physical recovery qualification.
 One NEXT: finish native continuation across every stage, then qualify the complete exact capsule,
 including actual scheduled issuance through NEW and worker TTL/collect→switch measurement.
 Do not promote offline/process-death file fixtures, the earlier16/16 matrix or source push to PASS.
