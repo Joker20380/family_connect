@@ -1,7 +1,9 @@
 """Disposable admission primitives: offline network fixtures and real test signatures."""
 
 import copy
+import json
 from dataclasses import replace
+from pathlib import Path
 import subprocess
 
 import pytest
@@ -10,7 +12,47 @@ from scripts import owner_week_operator_approval as approval
 from scripts import owner_week_production_backend as backend
 from scripts import owner_week_production_contract as contract
 from scripts import owner_week_successor as core
+from scripts import owner_week_generation as generation
 from test_owner_week_operator_approval import signed
+
+
+@pytest.mark.parametrize('origin', ['DISPOSABLE_BASELINE', 'DISPOSABLE_ACCEPTED_GENERATION', 'OFFLINE_ACCEPTED_GENERATION'])
+def test_production_entrypoint_refuses_disposable_or_offline_predecessor_before_signature(origin, monkeypatch):
+    monkeypatch.setattr(approval, 'verify_existing_operator', lambda *args: pytest.fail('must not inspect a production key'))
+    candidate = contract.FrozenDocument.freeze(dict(predecessor=dict(origin=origin)))
+    with pytest.raises(core.Rejected, match='PRODUCTION_REQUIRES_PRODUCTION_PREDECESSOR'):
+        contract.authorize_production(None, candidate)
+
+
+@pytest.mark.parametrize('scope,production', [('FINITE_EMERGENCY_CHANNEL', False), (generation.DISPOSABLE_BASELINE, True)])
+def test_disposable_baseline_is_not_selected_by_a_production_manifest(scope, production, tmp_path):
+    with pytest.raises(core.Rejected, match='DISPOSABLE_BASELINE_SCOPE'):
+        generation.disposable_composition(tmp_path, dict(acceptance_scope=scope, production_authorization=production), tmp_path)
+
+
+def test_disposable_baseline_requires_its_bound_rendering_context_not_a_flag(tmp_path):
+    with pytest.raises(core.Rejected, match='PREDECESSOR_FILE_SCOPE'):
+        generation.disposable_composition(tmp_path,
+            dict(acceptance_scope=generation.DISPOSABLE_BASELINE, production_authorization=False, files={}), tmp_path)
+
+
+def test_native_runner_rejects_production_input_before_network_or_signing(tmp_path, monkeypatch):
+    from scripts import owner_week_issuance_execution as execution
+    filename = tmp_path / 'request.json'
+    filename.write_text(json.dumps(dict(scope='PRODUCTION', production_effects=True)))
+    filename.chmod(0o600)
+    monkeypatch.setattr(Path, 'home', classmethod(lambda cls: tmp_path))
+    monkeypatch.setattr(execution.subprocess, 'run', lambda *args, **kwargs: pytest.fail('must not inspect or dispatch'))
+    with pytest.raises(core.Rejected, match='NATIVE_RUNNER_DISPOSABLE_ONLY'):
+        execution.native_executor_request(filename)
+
+
+def test_final_issuance_capsule_contains_the_same_native_executor_sources(tmp_path):
+    from scripts import owner_week_issuance_runtime as runtime
+    manifest = runtime.stage_capsule(tmp_path / 'capsule')
+    native = backend.source_manifest()
+    assert {name: manifest['scripts/' + name] for name in native} == native
+    assert runtime.verify_capsule(tmp_path / 'capsule', manifest) == manifest
 
 
 @pytest.fixture

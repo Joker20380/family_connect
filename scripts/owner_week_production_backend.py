@@ -1185,7 +1185,7 @@ class StageExecutor:
                                                     for node in ('NL1', 'NL2'))
             actions['VALIDATE_PREDECESSOR'] = (lambda: self.native.read_predecessor()[0].descriptor.value,)
             actions['LIVE_PREFLIGHT'] = (lambda: self.native.live_inventory.value,)
-            actions['OBSERVE_SCHEDULED_SERVICES'] = (partial(self.native.readback, 'OBSERVE_SCHEDULED_SERVICES'),)
+            actions['OBSERVE_SCHEDULED_SERVICES'] = (self.native.observe_native_scheduled,)
             actions['VERIFY_CURRENT_MATERIAL'] = (self.native.observe_native_current_material,)
             actions['ACCEPT_NEW_GENERATION'] = (self.write_native_generation,)
         return actions

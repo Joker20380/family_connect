@@ -273,6 +273,8 @@ def verify_existing_operator(request, now):
     core.require(type(request) is ProductionApprovalRequest, 'PRODUCTION_AUTHORIZATION_NOT_IMPLEMENTED')
     core.require(request.previous.descriptor.value['owner']['key']['sha256'] == OPERATOR_PUBLIC_KEY_SHA256,
                  'OPERATOR_KEY_NOT_PINNED')
+    core.require(request.previous.origin not in ('DISPOSABLE_BASELINE', 'DISPOSABLE_ACCEPTED_GENERATION',
+                 'OFFLINE_ACCEPTED_GENERATION'), 'PRODUCTION_REQUIRES_PRODUCTION_PREDECESSOR')
     contract.verify_sources()
     dependencies = request.candidate.value['dependency_hashes']
     core.require(all(dependencies.get(name) == digest for name, digest in contract.SOURCE_HASHES.items()),

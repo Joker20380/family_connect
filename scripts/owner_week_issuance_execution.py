@@ -1,6 +1,7 @@
 """Bounded guest evidence producers for actual issuance, never a controller substitute."""
 
 import hashlib
+from dataclasses import asdict
 import json
 import os
 import re
@@ -295,6 +296,107 @@ def native_observation_root(operation):
     sandbox.require(type(operation) is str and re.fullmatch(r'recovery-\d{8}-\d{6}-[a-f0-9]{8}', operation),
                     'ISSUANCE_NATIVE_OPERATION')
     return TEST / 'native-issuance' / operation
+
+
+def native_executor_request(filename):
+    from scripts import owner_week_production_backend as backend
+    from scripts import owner_week_production_contract as contract
+    from scripts import owner_week_backend_primitives as primitives
+    from scripts import owner_week_native_plan as native
+    from scripts import owner_week_operator_approval as approval
+    from scripts import owner_week_preflight as preflight
+    core = issuance.core
+    filename = Path(filename).absolute()
+    binding = core.binding(filename)
+    core.require(os.geteuid() != 0 and binding['uid'] == os.geteuid() and binding['mode'] == 0o600 and
+                 filename.is_relative_to(Path.home()), 'NATIVE_RUNNER_PRIVATE_INPUT')
+    value = json.loads(core.read_bound(filename, binding))
+    core.require(value['scope'] == approval.DISPOSABLE_SCOPE and value['production_effects'] is False,
+                 'NATIVE_RUNNER_DISPOSABLE_ONLY')
+    config = value['configuration']
+    runtime.verify_capsule('/opt/fc-source', config['source_capsule'])
+    core.require(config['source_capsule']['scripts/owner_week_issuance_execution.py'] ==
+                 core.digest(Path(__file__).read_bytes()), 'NATIVE_RUNNER_SEALED_ENTRYPOINT')
+    local = subprocess.run(['/usr/bin/python3', '-I', '-c', approval.DISPOSABLE_READBACK],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True, timeout=15,
+        env={'PATH': '/usr/bin:/bin', 'LANG': 'C'})
+    approval.verify_disposable_network(json.loads(local.stdout), config['targets']['RU'],
+                                      config['authority_sha256'], int(time.time()))
+    root = Path(value['ledger_root']).absolute()
+    core.require(root.is_relative_to(Path.home()) and root.parent.resolve() == root.parent, 'NATIVE_RUNNER_LEDGER_ROOT')
+    context = root / ('native-context--' + config['operation'] + '.json')
+    if context.exists():
+        executor = backend.StageExecutor.from_native_context(root, config['operation'])
+        core.require(type(executor.authorization) is approval.DisposableApprovalRequest and
+                     executor.authorization.configuration.value == config, 'NATIVE_RUNNER_CONTEXT_CHANGED')
+        return executor
+    core.require(not root.exists(), 'NATIVE_RUNNER_PARTIAL_PREPARATION_NO_REPLAY')
+    root.mkdir(mode=0o700)
+    sandbox.save(root / 'runner-preparation.intent.json', dict(scope=approval.DISPOSABLE_SCOPE,
+        input_sha256=core.digest(core.read_bound(filename, binding)), operation=config['operation'], replay=False))
+    previous_root = Path(value['predecessor_root']).absolute()
+    manifest = issuance.read(previous_root / 'bootstrap-manifest.json')
+    previous = contract.load_disposable_predecessor(previous_root, value['tools'], manifest,
+        value['predecessor_manifest_sha256'], int(time.time()))
+    created = int(time.time())
+    generation = core.prepare_generation(previous.descriptor.value, created, config['operation'], value['ports'])
+    evidence = root / 'preflight'
+    evidence.mkdir(mode=0o700)
+    live = preflight.collect_authenticated(previous.descriptor.value, generation, value['tools'], previous_root,
+                                          value['login_source'], evidence)
+    candidate = contract.issue_candidate(previous, created, config['operation'], value['ports'],
+        live.value['RU']['units'], value['tools'], previous_root)
+    observations = native.collect_inputs(previous, candidate, value['tools'], previous_root, evidence)
+    sources = backend.source_manifest()
+    successor_root = root / 'native-plan'
+    plan = native.issue(previous, candidate, issuance.read(previous_root / 'plan.json'), observations, successor_root, sources)
+    successor_root.mkdir(mode=0o700)
+    for name in ('journal', 'receipts', 'evidence'):
+        (successor_root / name).mkdir(mode=0o700)
+    sandbox.save(successor_root / 'plan.json', plan)
+    descriptor = os.open(successor_root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        backend.write_file(descriptor, 'plan.sha256', (core.digest(core.canonical(plan)) + '\n').encode())
+    finally:
+        os.close(descriptor)
+    inventory = contract.bind_collector_inventory(live.value, candidate, previous)
+    admission = contract.issue_offline_admission(candidate, inventory, previous, live, int(time.time()),
+                                                value['tools'], previous_root)
+    pinned = primitives.PinnedPrimitives(value['tools'], previous_root, successor_root, value['login_source'],
+        scoped=dict(previous=previous, candidate=candidate, sources=sources), live_inventory=live)
+    signing_key = Path(value['test_signing_key']).absolute()
+    core.require(signing_key.is_relative_to(Path.home()) and core.binding(signing_key)['mode'] == 0o600,
+                 'NATIVE_RUNNER_TEST_SIGNER_CUSTODY')
+    public = signing_key.with_suffix('.pub')
+    request = approval.DisposableApprovalRequest(root / 'disposable-approval.json', root / 'disposable-approval.json.sig',
+        dict(path=str(public), **core.binding(public)), candidate, previous,
+        {stage: [asdict(command) for command in commands] for stage, commands in pinned.commands(candidate).items()},
+        sources, core.digest(Path(__file__).read_bytes()), contract.FrozenDocument.freeze(config), root)
+    statement = approval.disposable_statement(request, created, min(created + 600,
+        previous.descriptor.value['forward_expires_at'] - core.MIN_HEADROOM))
+    sandbox.save(request.statement_path, statement)
+    subprocess.run(['/usr/bin/ssh-keygen', '-Y', 'sign', '-f', str(signing_key), '-n', approval.DISPOSABLE_NAMESPACE,
+                    str(request.statement_path)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True, timeout=10)
+    request.signature_path.chmod(0o600)
+    pinned.authorization = request
+    executor = backend.StageExecutor(pinned, candidate, previous, inventory, admission, root, authorization=request)
+    executor.authorize()
+    executor.reserve(int(time.time()))
+    return executor
+
+
+def run_native_executor(filename):
+    from scripts import owner_week_operator_approval as approval
+    executor = native_executor_request(filename)
+    preboot = executor.native_preboot()
+    result = executor.continue_native_execution()
+    if result.get('continuation') == 'INDEPENDENT_RESOLUTION_REQUIRED':
+        return dict(scope=approval.DISPOSABLE_SCOPE, status='UNKNOWN', replay='FORBIDDEN',
+                    operation=executor.candidate.value['operation'], production_effects=False)
+    proof = executor.read_native_generation(expected_scope=approval.DISPOSABLE_SCOPE)
+    return dict(scope=approval.DISPOSABLE_SCOPE, status='NATIVE_CHAIN_ACCEPTED',
+        operation=executor.candidate.value['operation'], generation_readback=proof,
+        preboot=preboot, physical_qualification='REQUIRES_EXTERNAL_REPORT_AND_RECOVERY_GATES', production_effects=False)
 
 
 def native_observation_binding(configuration):
@@ -669,7 +771,9 @@ def guest_action(action, request):
 
 if __name__ == '__main__':
     os.umask(0o077)
-    if len(sys.argv) == 3 and sys.argv[1] == '--native':
+    if len(sys.argv) == 3 and sys.argv[1] == '--native-executor':
+        print(json.dumps(run_native_executor(sys.argv[2]), sort_keys=True))
+    elif len(sys.argv) == 3 and sys.argv[1] == '--native':
         monitor(sys.argv[2], native_mode=True)
     else:
         sandbox.require(len(sys.argv) == 2, 'ISSUANCE_MONITOR_ARGUMENTS')

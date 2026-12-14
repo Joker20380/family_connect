@@ -1,5 +1,28 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Native runner and disposable baseline source checkpoint,23:32UTC
+
+The legacy finite emergency loader is anchored to its historical production predecessor. Fabricating
+that history for newly generated VM keys is not an acceptable bootstrap. The existing generation
+reader therefore has a separately scoped disposable native baseline form: its rendering seed is
+explicitly offline and excluded from accepted ancestry; it requires bound native plan/source and
+the existing helper installation records. Its manifest seal is exclusive/immutable. This does not
+claim an accepted generation, physical installation or production permission. Both production
+authorization entrypoints reject disposable/offline predecessors, in addition to the pinned key.
+The finite emergency reader/guards remain unchanged in behavior. Real baseline preparation remains
+to be assembled and verified; no synthetic APPLIED terminals have been substituted.
+
+The existing issuance module now drives the existing StageExecutor: private test input, sealed
+source/local network verification, genuine predecessor read, fresh collection, exact plan/commands,
+detached test authorization, original admission, ledger reservation and continuation. A prior context
+is reconstructed instead of starting again; partial preparation without a context is not replayed.
+After the switch, scheduled observation waits boundedly for real timer-triggered invocations without
+manual renewal. Native material validation still rejects NOOP. Independent generation readback is
+required after traversal; external physical/recovery/login gates remain separately required.
+Baseline-reader-01:287PASS; updated runner-scope-01:212PASS, source frozen during each gate.
+No full-path positive bootstrap, VM execution, native physical generation receipt or final review
+admission exists yet. Production remains NOT_APPLIED/NOT_READY; the selected task is not complete.
+
 ## Native observer held-timer composition
 
 The existing StageExecutor constructs observer configuration from its actual persisted restore

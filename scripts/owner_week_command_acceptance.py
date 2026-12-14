@@ -418,7 +418,15 @@ class NativeCommandAcceptance:
         core.require(not command.modifying and self.initial_context is not None, 'INITIAL_NATIVE_CONTEXT_REQUIRED')
         context = self.initial_context
         previous = context['previous']
-        if previous.origin in ('NATIVE_ACCEPTED_GENERATION', 'DISPOSABLE_ACCEPTED_GENERATION'):
+        if previous.origin == 'DISPOSABLE_BASELINE':
+            from scripts import owner_week_operator_approval as approval
+            executor = context['executor']
+            core.require(type(executor.authorization) is approval.DisposableApprovalRequest,
+                         'INITIAL_DISPOSABLE_AUTHORIZATION_REQUIRED')
+            approval.verify_disposable_signature(executor.authorization, now)
+            actual = contract.load_disposable_predecessor(context['root'], context['tools'],
+                observed['predecessor_manifest'], previous.evidence_sha256, observed['observed_at'])
+        elif previous.origin in ('NATIVE_ACCEPTED_GENERATION', 'DISPOSABLE_ACCEPTED_GENERATION'):
             from scripts import owner_week_production_backend as backend
             reference = previous.descriptor.value['native_acceptance']
             parent = backend.StageExecutor.from_native_context(reference['ledger_root'], reference['operation'])

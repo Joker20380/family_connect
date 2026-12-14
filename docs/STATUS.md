@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+R2 runner/baseline checkpoint23:32UTC: the existing issuance entrypoint can prepare an authenticated
+disposable native request or reconstruct the existing StageExecutor context, then traverse its ledger
+frontier and independently read its accepted generation. It does not create another executor/ledger.
+Natural scheduled observation is bounded after confirmed switch; it does not dispatch renewal or
+renew the original120s switch admission. A separate disposable baseline reader accepts only bound
+native-helper installation records, with an explicitly offline rendering seed that is not ancestry
+or an accepted generation. Production entrypoints reject disposable/offline predecessors. The prior
+finite emergency path is preserved.287 baseline-reader and212 updated runner/scope checks pass with
+frozen source. Actual baseline installation, its positive full-path test, VM source/credential custody,
+login/recovery qualification and final physical receipt are still absent. Continue fixture assembly;
+this source checkpoint is not QUALIFIED_CANDIDATE or completion.
+
 R2 observer boundary composition: disposable RESTORE_OWN_TIMERS starts the source-sealed process
 observer after its durable command/stage intent and before releasing timers. VERIFY_CURRENT_MATERIAL
 exports its immutable evidence and confirms reference release; native validators still independently

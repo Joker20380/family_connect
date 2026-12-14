@@ -25,6 +25,10 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 **Selected: OWNER-NATIVE-TERMINAL-CONTINUATION-R2 (14December).** Continue the existing
 OWNER-SUCCESSOR-FROM-EMERGENCY in dad9/base00bbbf5c, no delegation or production apply.
+Existing native runner and explicitly disposable baseline loader are connected at source level;
+212 updated checks pass. The rendering seed is marked offline, not accepted ancestry, and cannot
+authorize production. Next install the genuine isolated baseline with fresh authority and native
+helper receipts, finish image/runner admission inputs, run positive whole-path preboot, then VM.
 The disposable native observer is wired into the existing restore/material actions (203 affected
 checks). Next close genuine disposable predecessor bootstrap and the full-run entrypoint; the
 finite emergency helper's historical predecessor anchor cannot be replaced with invented receipts.

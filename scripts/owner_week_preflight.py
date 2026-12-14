@@ -182,7 +182,7 @@ def owner_observation(previous, plan, login_source):
     exec(compile(raw, str(login_source), 'exec'), module.__dict__)
     for name in ('ssh', 'key', 'pins'):
         core.read_bound(previous['owner'][name]['path'], previous['owner'][name])
-    if previous.get('acceptance_scope') == 'FINITE_EMERGENCY_CHANNEL':
+    if previous.get('acceptance_scope') in ('FINITE_EMERGENCY_CHANNEL', 'DISPOSABLE_NATIVE_BASELINE_NOT_ACCEPTED_GENERATION'):
         launcher = dict(acceptance='NOT_CLAIMED_BY_FINITE_PREDECESSOR', installed=False)
     elif previous.get('acceptance_scope') == 'NATIVE_ACCEPTED_GENERATION':
         from scripts import owner_week_production_backend as backend

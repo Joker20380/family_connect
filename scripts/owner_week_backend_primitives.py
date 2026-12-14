@@ -568,6 +568,13 @@ class PinnedPrimitives:
         from scripts import owner_week_generation
         self.verify_sources()
         previous = self.scoped['previous']
+        if previous.origin == 'DISPOSABLE_BASELINE':
+            reference = previous.descriptor.value['disposable_baseline']
+            manifest = json.loads(core.read_bound(self.predecessor_root / 'bootstrap-manifest.json', reference['manifest_binding']))
+            actual = contract.load_disposable_predecessor(self.predecessor_root, self.tools, manifest,
+                previous.evidence_sha256, int(time.time()))
+            core.require(actual == previous, 'DISPOSABLE_BASELINE_CHANGED')
+            return actual, manifest
         if previous.origin in ('NATIVE_ACCEPTED_GENERATION', 'DISPOSABLE_ACCEPTED_GENERATION'):
             from scripts import owner_week_production_backend as backend
             reference = previous.descriptor.value['native_acceptance']
@@ -776,6 +783,24 @@ print(json.dumps(result,sort_keys=True))
         if type(self.authorization) is approval.DisposableApprovalRequest:
             self.native_issuance_observer('finish')
         return self.readback('VERIFY_CURRENT_MATERIAL')
+
+    def observe_native_scheduled(self):
+        from scripts import owner_week_operator_approval as approval
+        if type(self.authorization) is not approval.DisposableApprovalRequest:
+            return self.readback('OBSERVE_SCHEDULED_SERVICES')
+        core.require(self.execution_executor is not None, 'NATIVE_OBSERVER_EXECUTOR_REQUIRED')
+        state = self.execution_executor.store.inspect_operation(self.scoped['candidate'].value['operation'])
+        intent = state['intents'][adapter.STAGES.index('RESTORE_OWN_TIMERS')]
+        baseline = intent['scheduled_baseline']
+        composition = self.scoped_composition()
+        deadline = time.monotonic() + 120
+        while time.monotonic() < deadline:
+            observed = self.readback('OBSERVE_SCHEDULED_SERVICES')
+            evaluated = composition['verifier'].evaluate_scheduled(baseline, observed, composition['plan'])
+            if evaluated['result'] == 'SCHEDULED_NEW_BINDINGS_ACCEPTED':
+                return observed
+            time.sleep(.2)
+        raise core.Rejected('DISPOSABLE_NATURAL_SCHEDULE_NOT_OBSERVED')
 
     def observe_scheduled_services(self, baseline):
         plan = self.read_only_plan()
