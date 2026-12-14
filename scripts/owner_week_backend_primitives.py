@@ -81,6 +81,7 @@ class PinnedPrimitives:
         self.authorization = authorization
         self.live_inventory = live_inventory
         self.execution_context = None
+        self.execution_inventory = None
 
     def scoped_composition(self):
         from scripts import owner_week_native_plan
@@ -330,7 +331,9 @@ class PinnedPrimitives:
             composition['route'].GRANT_CLEANUP, stage_intent, login_source=login,
             route_cleanup_source=composition['route'].ROUTE_CLEANUP,
             dependencies=self.command_dependencies(stage_intent), consumer_manifest=composition['recovery'].manifest,
-            consumer_provenance=composition['recovery'].provenance)
+            consumer_provenance=composition['recovery'].provenance,
+            worker_parts=(composition['route'].REMOTE_COMMON, composition['recovery'].remote_source,
+                          composition['recovery'].rebind_worker_source), inventory=self.execution_inventory)
 
     def command_dependencies(self, stage_intent):
         if stage_intent is None or stage_intent['stage'] != 'VERIFY_NEW_ROUTE':
@@ -369,14 +372,16 @@ class PinnedPrimitives:
         composition = self.scoped_composition()
         plan = composition['plan']
         core.require(command in self.commands(self.scoped['candidate'])[command.stage], 'READBACK_COMMAND_CHANGED')
-        if command.stage in ('STAGE_CONSUMERS', 'QUALIFY_CONSUMERS', 'VERIFY_BINDINGS'):
+        if command.stage in ('STAGE_CONSUMERS', 'QUALIFY_CONSUMERS', 'SWITCH_CONSUMERS', 'VERIFY_BINDINGS'):
             program = command_acceptance.CONSUMERS_READBACK
             gateway_sources = None
             if command.stage == 'QUALIFY_CONSUMERS':
                 program += command_acceptance.QUALIFICATION_READBACK
                 gateway_sources = composition['recovery']._source_proofs()
+            if command.stage == 'SWITCH_CONSUMERS':
+                program += command_acceptance.SWITCH_READBACK
             observed = composition['recovery'].remote(program + '\nprint(json.dumps(observation))',
-                composition['recovery'].payload(installed=command.stage == 'VERIFY_BINDINGS'), timeout=60)
+                composition['recovery'].payload(installed=command.stage in ('SWITCH_CONSUMERS', 'VERIFY_BINDINGS')), timeout=60)
             if command.stage == 'QUALIFY_CONSUMERS':
                 observed['gateway_sources'] = gateway_sources
             return self.command_acceptance(stage_intent).envelope(command, intent, observed)

@@ -24,7 +24,9 @@ def consumers(native_package):
     candidate, plan = native_package['candidate'], composition['plan']
     manifest = composition['recovery'].manifest
     reader = acceptance.NativeCommandAcceptance(candidate, plan, composition['route'].GRANT_CLEANUP,
-        consumer_manifest=manifest, consumer_provenance=composition['recovery'].provenance)
+        consumer_manifest=manifest, consumer_provenance=composition['recovery'].provenance,
+        worker_parts=(composition['route'].REMOTE_COMMON, composition['recovery'].remote_source,
+                      composition['recovery'].rebind_worker_source))
     paths = plan['paths']
     audit = paths['audit'] + '/consumers'
     def file_entry(path, entry):
@@ -111,6 +113,119 @@ def test_offline_bindings_observe_all_four_units_and_live_consumers(installed_co
     assert facts['resources'] == {}
     assert facts['installed']
     assert set(facts['live']) == {adapter.UNITS['load'], adapter.UNITS['http']}
+
+
+@pytest.fixture
+def switched_consumers(installed_consumers):
+    reader, command, intent, evidence = installed_consumers
+    observed = copy.deepcopy(evidence['observation'])
+    stage = observed['records']['staged']
+    plan = reader.plan
+    audit = plan['paths']['audit'] + '/consumers'
+    reader.inventory = dict(candidate_sha256=reader.candidate.sha256, collector=dict(RU_window=dict(
+        boot_id=observed['boot_id'], monotonic_ns=1_000_000_000, window_ns=120_000_000_000)))
+    admission = dict(operation=plan['operation'], plan_sha256=plan['_sha256'], boot_id=observed['boot_id'],
+        collected_monotonic_ns=1_000_000_000, expires_monotonic_ns=121_000_000_000,
+        inventory_sha256=contract.sha(reader.inventory['collector']),
+        collector_source_sha256=contract.SOURCE_HASHES['owner_week_preflight.py'])
+    observed['monotonic_ns'] = 120_000_000_000
+    payload = dict(plan=plan, switch_admission=admission, manifest_sha256=contract.sha(reader.consumer_manifest),
+                   provenance=reader.consumer_provenance)
+    common, helpers, worker = reader.worker_parts
+    raw = (common + '\nP=json.loads(' + repr(core.canonical(payload).decode()) + ')\n' + helpers + worker).encode()
+    bound = dict(path=audit + '/rebind-worker.py', sha256=core.digest(raw), uid=0, gid=0, mode=0o600)
+    originals = {unit: dict(active_state=value['ActiveState'], unit_file_state=value['UnitFileState'])
+                 for unit, value in stage['timers'].items()}
+    reader.stage_intent = dict(stage='SWITCH_CONSUMERS', timer_originals=originals)
+    reader.stage_intent_sha256 = contract.sha(reader.stage_intent)
+    def stamp(**fields):
+        return dict(operation=plan['operation'], plan_sha256=plan['_sha256'], at=observed['observed_at'], **fields)
+    def guard(tick):
+        return dict(boot_id=admission['boot_id'], collected_monotonic_ns=admission['collected_monotonic_ns'],
+            expires_monotonic_ns=admission['expires_monotonic_ns'], effect_monotonic_ns=tick,
+            admission_sha256=contract.sha(admission))
+    before = copy.deepcopy(stage['pre'])
+    old_http = before[adapter.UNITS['http']]['state']
+    old_http.update(KillMode='mixed', SendSIGKILL='no', TimeoutStopUSec='infinity')
+    records = {'rebind-launch-intent': stamp(unit='fc-consumers-' + plan['operation'] + '.service', worker=bound),
+        'rebind-worker-entered': stamp(), 'rebind-prestate.private': stamp(units=before, timers=stage['timers']),
+        'timers-hold-intent': stamp(timers=stage['timers']), 'timers-held': stamp(result='OWN_TIMERS_HELD'),
+        'actual-switch-intent': stamp(**guard(2_000_000_000)),
+        'actual-http-switch-intent': stamp(**guard(29_000_000_000)),
+        'overrides-intent': stamp(dropins=stage['dropin_bindings']), 'load-rebound': stamp(),
+        'http-stop-intent': stamp(before=old_http),
+        'http-old-stopped': stamp(cgroup_empty=True, state=dict(ActiveState='inactive', MainPID='0',
+                                                               Result='success', ExecMainStatus='0')),
+        'http-start-intent': stamp(), 'http-rebound': stamp(),
+        'consumers-rebound': stamp(result='CONSUMERS_REBOUND', manifest_sha256=contract.sha(reader.consumer_manifest))}
+    for index, unit in enumerate(adapter.UNITS.values()):
+        tick = (index + 1) * 10_000_000_000
+        records['override-applied-' + unit] = stamp(unit=unit, guard=guard(tick),
+            completed_monotonic_ns=tick + 1_000_000, dropin=stage['dropin_bindings'][unit],
+            pid=123, start_ticks=456, invocation_id='c' * 32)
+    records['actual-http-switch-intent'] = stamp(**guard(39_000_000_000))
+    for role in ('renewal', 'directory'):
+        observed['units'][adapter.UNITS[role]].update(ActiveState='inactive', MainPID='0')
+    observed['timers'] = {unit: dict(value, ActiveState='inactive') for unit, value in observed['timers'].items()}
+    observed['switch'] = dict(records=records, bindings={name: dict(path=audit + '/' + name + '.json',
+        sha256=contract.sha(value), uid=0, gid=0, mode=0o600) for name, value in records.items()},
+        worker_b64=base64.b64encode(raw).decode(), worker_binding=bound,
+        old_processes={adapter.UNITS[role]: False for role in ('load', 'http')}, contradictions=[])
+    command = replace(command, stage='SWITCH_CONSUMERS', name='switch_consumers', modifying=True)
+    intent = dict(intent, command=asdict(command), stage_intent_sha256=reader.stage_intent_sha256)
+    return reader, command, intent, reader.envelope(command, intent, observed)
+
+
+def test_offline_switch_validates_actual_deadline_bindings_and_http_drain(switched_consumers):
+    reader, command, intent, evidence = switched_consumers
+    facts = reader.verify(command, intent, evidence, evidence['observation']['observed_at'])
+    assert facts['switch']['collect_to_switch_ns'] == 39_001_000_000
+    assert facts['switch']['expires_monotonic_ns'] - facts['switch']['collected_monotonic_ns'] == 120_000_000_000
+    assert facts['resources'] == {}
+    compile(acceptance.CONSUMERS_READBACK + acceptance.SWITCH_READBACK + '\nprint(json.dumps(observation))',
+            '<switch-readback>', 'exec')
+
+
+@pytest.mark.parametrize('changed', ['deadline', 'boot', 'old_process', 'writer', 'drain', 'force_kill',
+                                    'foreign_hold', 'held_timer', 'worker_program', 'missing_override',
+                                    'different_worker', 'partial', 'hash'])
+def test_offline_switch_never_accepts_partial_or_extended_effect(switched_consumers, changed):
+    reader, command, intent, evidence = switched_consumers
+    evidence = copy.deepcopy(evidence)
+    observed = evidence['observation']
+    proof = observed['switch']
+    records = proof['records']
+    last = records['override-applied-' + adapter.UNITS['http']]
+    if changed == 'deadline':
+        last['completed_monotonic_ns'] = last['guard']['expires_monotonic_ns']
+    elif changed == 'boot':
+        last['guard']['boot_id'] = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'
+    elif changed == 'old_process':
+        proof['old_processes'][adapter.UNITS['http']] = True
+    elif changed == 'writer':
+        observed['units'][adapter.UNITS['renewal']]['MainPID'] = '123'
+    elif changed == 'drain':
+        records['http-old-stopped']['cgroup_empty'] = False
+    elif changed == 'force_kill':
+        records['rebind-prestate.private']['units'][adapter.UNITS['http']]['state']['SendSIGKILL'] = 'yes'
+    elif changed == 'foreign_hold':
+        records['timers-held']['operation'] = 'foreign'
+    elif changed == 'held_timer':
+        next(iter(observed['timers'].values()))['ActiveState'] = 'active'
+    elif changed == 'worker_program':
+        proof['worker_b64'] = base64.b64encode(base64.b64decode(proof['worker_b64']) + b'\nprint("PASS")').decode()
+    elif changed == 'missing_override':
+        records.pop('override-applied-' + adapter.UNITS['http'])
+    elif changed == 'different_worker':
+        last['invocation_id'] = 'd' * 32
+    elif changed == 'partial':
+        proof['contradictions'] = ['rebind-refused']
+    else:
+        proof['worker_binding']['sha256'] = '9' * 64
+    for name, value in records.items():
+        proof['bindings'][name]['sha256'] = contract.sha(value)
+    with pytest.raises((core.Rejected, KeyError)):
+        reader.verify(command, intent, evidence, intent['recorded_at'] + 2)
 
 
 @pytest.mark.parametrize('changed', ['foreign_dropin', 'dropin_hash', 'old_invocation', 'pid_zero',

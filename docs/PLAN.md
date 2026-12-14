@@ -50,7 +50,9 @@ A read-only actual directory observation confirmed0755 for the four carrier/view
 catalog corrects the former0700 assumption. No production files were changed.
 QUALIFY_CONSUMERS validates raw probe evidence, source bindings and probe cleanup (70 focused
 offline consumer/native-plan checks). EOF/inspect do not become registration/issuance evidence.
-The first unsupported stage terminal is SWITCH_CONSUMERS; switch/timers, native generation,
+SWITCH_CONSUMERS now validates actual worker/override/TTL/hold/drain evidence (164 focused checks).
+A reproduced controller/session boundary mismatch is corrected;342 broader offline checks pass.
+The first unsupported stage terminal is RESTORE_OWN_TIMERS; timers, native generation,
 strict isolated admission and full physical qualification remain open.
 Sourcec329c044 is pushed/remote-verified; diagnostic sealed capsule04bcf776 passes preboot only.
 Immutable reviewc4e08faa records NO_GO and the missing gates; it is not an executable admission.

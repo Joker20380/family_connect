@@ -75,6 +75,21 @@ for kind in ('root','root-directory','load','http','load-successor-loadretry'):
 observation['qualification']['units']=probe_units
 '''
 
+SWITCH_READBACK = r'''
+names=('rebind-launch-intent','rebind-worker-entered','rebind-prestate.private','timers-hold-intent','timers-held',
+ 'actual-switch-intent','actual-http-switch-intent','overrides-intent','load-rebound','http-stop-intent',
+ 'http-old-stopped','http-start-intent','http-rebound','consumers-rebound')
+names=(*names,*('override-applied-'+unit for unit in CR_UNITS))
+switch_records={name:cr_json(audit/(name+'.json')) for name in names}
+worker=audit/'rebind-worker.py'
+previous=switch_records['rebind-prestate.private']['units']
+observation['switch']=dict(records=switch_records,
+ bindings={name:binding(audit/(name+'.json')) for name in names},
+ worker_b64=base64.b64encode(secure_read(worker)).decode(),worker_binding=binding(worker),
+ old_processes={unit:os.path.exists('/proc/'+previous[unit]['state']['MainPID']) for unit in (CR_LOAD,CR_HTTP)},
+ contradictions=[name for name in ('rebind-refused','pre-cutover-timers-restored') if os.path.lexists(audit/(name+'.json'))])
+'''
+
 GRANTS_READBACK = r'''
 plan=P['plan'];node=P['node'];audit=Path(plan['paths']['grants_audit'])
 def command_stat(path):
@@ -312,7 +327,8 @@ def expected_grants(plan, node):
 
 class NativeCommandAcceptance:
     def __init__(self, candidate, plan, cleanup_source, stage_intent=None, login_source=None,
-                 route_cleanup_source=None, dependencies=None, consumer_manifest=None, consumer_provenance=None):
+                 route_cleanup_source=None, dependencies=None, consumer_manifest=None, consumer_provenance=None,
+                 worker_parts=None, inventory=None):
         self.candidate = candidate
         self.plan = plan
         self.cleanup_sha256 = core.digest(cleanup_source.encode())
@@ -322,6 +338,8 @@ class NativeCommandAcceptance:
         self.dependencies = dependencies
         self.consumer_manifest = consumer_manifest
         self.consumer_provenance = consumer_provenance
+        self.worker_parts = worker_parts
+        self.inventory = inventory
         self.login_source = login_source
         self.route_cleanup_sha256 = core.digest(route_cleanup_source.encode()) if route_cleanup_source is not None else None
         core.require(plan['operation'] == candidate.value['operation'] and
@@ -364,7 +382,114 @@ class NativeCommandAcceptance:
             return self.consumers(command, observed)
         if command.stage == 'QUALIFY_CONSUMERS':
             return self.qualify(command, observed, intent['recorded_at'])
+        if command.stage == 'SWITCH_CONSUMERS':
+            return self.switch(command, observed, intent['recorded_at'])
         raise core.Rejected('NATIVE_SEMANTIC_STAGE_NOT_IMPLEMENTED')
+
+    def switch(self, command, observed, intent_at):
+        core.require(self.stage_intent is not None and self.worker_parts is not None and self.inventory is not None,
+                     'SWITCH_EXECUTION_CONTEXT_REQUIRED')
+        facts = self.consumers(command, observed)
+        proof = observed['switch']
+        records = proof['records']
+        names = {'rebind-launch-intent', 'rebind-worker-entered', 'rebind-prestate.private', 'timers-hold-intent',
+            'timers-held', 'actual-switch-intent', 'actual-http-switch-intent', 'overrides-intent', 'load-rebound',
+            'http-stop-intent', 'http-old-stopped', 'http-start-intent', 'http-rebound', 'consumers-rebound',
+            *('override-applied-' + unit for unit in adapter.UNITS.values())}
+        core.require(set(records) == set(proof['bindings']) == names and proof['contradictions'] == [],
+                     'SWITCH_RECORDS_INCOMPLETE_OR_CONFLICT')
+        audit = self.plan['paths']['audit'] + '/consumers'
+        for name, value in records.items():
+            core.require(value['operation'] == self.plan['operation'] and value['plan_sha256'] == self.plan['_sha256'] and
+                         intent_at <= value['at'] <= observed['observed_at'] and proof['bindings'][name] ==
+                         dict(path=audit + '/' + name + '.json', sha256=contract.sha(value), uid=0, gid=0, mode=0o600),
+                         'SWITCH_RECORD_CUSTODY')
+        raw = base64.b64decode(proof['worker_b64'], validate=True)
+        core.require(len(raw) < 8 * 1024 * 1024 and proof['worker_binding'] ==
+                     records['rebind-launch-intent']['worker'] == dict(path=audit + '/rebind-worker.py',
+                     sha256=core.digest(raw), uid=0, gid=0, mode=0o600) and
+                     records['rebind-launch-intent']['unit'] == 'fc-consumers-' + self.plan['operation'] + '.service',
+                     'SWITCH_WORKER_CUSTODY')
+        assignments = [node for node in ast.parse(raw).body if isinstance(node, ast.Assign) and
+                       len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) and node.targets[0].id == 'P']
+        core.require(len(assignments) == 1 and isinstance(assignments[0].value, ast.Call) and
+                     len(assignments[0].value.args) == 1, 'SWITCH_WORKER_PAYLOAD')
+        payload = json.loads(ast.literal_eval(assignments[0].value.args[0]))
+        common, helpers, worker = self.worker_parts
+        expected = common + '\nP=json.loads(' + repr(core.canonical(payload).decode()) + ')\n' + helpers + worker
+        core.require(raw == expected.encode() and payload['plan'] == self.plan and
+                     payload['manifest_sha256'] == contract.sha(self.consumer_manifest) and
+                     payload['provenance'] == self.consumer_provenance, 'SWITCH_WORKER_PROGRAM_CHANGED')
+        collector = self.inventory['collector']
+        clock = collector['RU_window']
+        admission = dict(operation=self.plan['operation'], plan_sha256=self.plan['_sha256'],
+            boot_id=clock['boot_id'], collected_monotonic_ns=clock['monotonic_ns'],
+            expires_monotonic_ns=clock['monotonic_ns'] + clock['window_ns'],
+            inventory_sha256=contract.sha(collector), collector_source_sha256=contract.SOURCE_HASHES['owner_week_preflight.py'])
+        core.require(payload['switch_admission'] == admission and admission['boot_id'] == observed['boot_id'] and
+                     0 < clock['window_ns'] <= 120000000000 and
+                     self.inventory['candidate_sha256'] == self.candidate.sha256,
+                     'SWITCH_ORIGINAL_ADMISSION_CHANGED')
+        def verify_guard(guard):
+            core.require(guard['boot_id'] == admission['boot_id'] and
+                         guard['collected_monotonic_ns'] == admission['collected_monotonic_ns'] and
+                         guard['expires_monotonic_ns'] == admission['expires_monotonic_ns'] and
+                         guard['admission_sha256'] == contract.sha(admission) and
+                         type(guard['effect_monotonic_ns']) is int and
+                         admission['collected_monotonic_ns'] <= guard['effect_monotonic_ns'] < admission['expires_monotonic_ns'],
+                         'SWITCH_WORKER_TTL_PROOF')
+        for name in ('actual-switch-intent', 'actual-http-switch-intent'):
+            verify_guard(records[name])
+        applied = [records['override-applied-' + unit] for unit in adapter.UNITS.values()]
+        stage = observed['records']['staged']
+        for unit, record in zip(adapter.UNITS.values(), applied):
+            verify_guard(record['guard'])
+            core.require(record['unit'] == unit and record['dropin'] == stage['dropin_bindings'][unit] and
+                         type(record['completed_monotonic_ns']) is int and
+                         record['guard']['effect_monotonic_ns'] <= record['completed_monotonic_ns'] < admission['expires_monotonic_ns'] and
+                         record['completed_monotonic_ns'] <= observed['monotonic_ns'] and
+                         re.fullmatch(r'[a-f0-9]{32}', record['invocation_id']) and type(record['pid']) is int and
+                         record['pid'] > 0 and type(record['start_ticks']) is int and record['start_ticks'] > 0,
+                         'SWITCH_ACTUAL_OVERRIDE')
+        core.require(len({(record['pid'], record['start_ticks'], record['invocation_id']) for record in applied}) == 1 and
+                     [record['completed_monotonic_ns'] for record in applied] ==
+                     sorted(record['completed_monotonic_ns'] for record in applied) and
+                     records['actual-switch-intent']['effect_monotonic_ns'] <= applied[0]['guard']['effect_monotonic_ns'] and
+                     applied[-2]['completed_monotonic_ns'] <= records['actual-http-switch-intent']['effect_monotonic_ns'] <=
+                     applied[-1]['guard']['effect_monotonic_ns'], 'SWITCH_WORKER_CAUSAL_CHAIN')
+        previous = records['rebind-prestate.private']
+        originals = {unit: dict(active_state=value['ActiveState'], unit_file_state=value['UnitFileState'])
+                     for unit, value in records['timers-hold-intent']['timers'].items()}
+        core.require(originals == self.stage_intent['timer_originals'] and
+                     previous['timers'] == records['timers-hold-intent']['timers'] and
+                     records['timers-held']['result'] == 'OWN_TIMERS_HELD' and
+                     records['consumers-rebound']['manifest_sha256'] == facts['manifest_sha256'] and
+                     records['consumers-rebound']['result'] == 'CONSUMERS_REBOUND' and
+                     records['overrides-intent']['dropins'] == stage['dropin_bindings'], 'SWITCH_OWN_HOLD_CHAIN')
+        for unit, original in originals.items():
+            current = observed['timers'][unit]
+            core.require(current['ActiveState'] == 'inactive' and current['UnitFileState'] == original['unit_file_state'],
+                         'SWITCH_TIMER_HOLD_LOST')
+        stopped = records['http-old-stopped']
+        old_http = previous['units'][adapter.UNITS['http']]['state']
+        core.require(stopped['cgroup_empty'] is True and stopped['state']['ActiveState'] == 'inactive' and
+                     stopped['state']['MainPID'] == '0' and stopped['state']['Result'] == 'success' and
+                     stopped['state']['ExecMainStatus'] == '0' and records['http-stop-intent']['before']['InvocationID'] ==
+                     old_http['InvocationID'] and (old_http['KillMode'], old_http['SendSIGKILL'], old_http['TimeoutStopUSec']) ==
+                     ('mixed', 'no', 'infinity') and records['http-stop-intent']['at'] <= stopped['at'] <=
+                     records['actual-http-switch-intent']['at'] and proof['old_processes'] ==
+                     {adapter.UNITS[role]: False for role in ('load', 'http')}, 'SWITCH_HTTP_DRAIN_UNPROVEN')
+        for role in ('renewal', 'directory'):
+            current = observed['units'][adapter.UNITS[role]]
+            core.require(current['MainPID'] == '0' and current['ActiveState'] == 'inactive', 'SWITCH_WRITER_PRESENT')
+        completed = applied[-1]
+        facts['switch'] = dict(completed_at=completed['at'], completed_monotonic_ns=completed['completed_monotonic_ns'],
+            collected_monotonic_ns=admission['collected_monotonic_ns'], expires_monotonic_ns=admission['expires_monotonic_ns'],
+            collect_to_switch_ns=completed['completed_monotonic_ns'] - admission['collected_monotonic_ns'],
+            worker_invocation=completed['invocation_id'], worker_sha256=core.digest(raw),
+            native_admission_sha256=contract.sha(admission), originals=originals,
+            bindings=self.candidate.value['consumer_bindings'])
+        return facts
 
     def qualify(self, command, observed, intent_at):
         facts = self.consumers(command, observed)
@@ -524,7 +649,7 @@ class NativeCommandAcceptance:
         units = self.candidate.value['consumer_transition']['units']
         core.require(set(observed['units']) == set(stage['pre']) == set(stage['mounts']) == set(units) ==
                      set(adapter.UNITS.values()), 'CONSUMER_UNIT_SET')
-        installed = command.stage == 'VERIFY_BINDINGS'
+        installed = command.stage in ('SWITCH_CONSUMERS', 'VERIFY_BINDINGS')
         timers = {adapter.UNITS[role].replace('.service', '.timer') for role in ('renewal', 'directory')}
         core.require(set(observed['timers']) == set(stage['timers']) == timers, 'CONSUMER_TIMER_SET')
         for timer, before in stage['timers'].items():

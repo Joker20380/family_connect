@@ -30,8 +30,14 @@ defect: all four approved consumer directories are0755, not0700; the new catalog
 QUALIFY_CONSUMERS now checks retained raw probe responses, exact argv/UID/wrapper/cgroup,
 four-consumer coverage, both current gateway sources and absence of remaining probe processes.
 Its HTTP EOF check is explicitly negative-only; probes do not prove issuance or registration.
-70 focused offline consumer/native-plan checks pass with stable source hashes. Switch/timer and
-final stages remain unfinished; implementation continues, no full-path preboot or physical PASS.
+70 focused offline consumer/native-plan checks pass with stable source hashes.
+SWITCH_CONSUMERS now independently checks the exact worker program, original monotonic120s
+admission, all four actual override completion records, timer holds and successful HTTP drain.
+Its stage terminal records the measured native completion event, not ACK arrival.164 focused
+offline checks pass;342 broader checks pass after reproducing and correcting the resource-boundary
+comparison of the OWNER controller versus the actual remote session scope. Source hashes remained
+unchanged during both gates. RESTORE_OWN_TIMERS and final composition remain unfinished;
+implementation continues, no full-path preboot or physical PASS.
 Read-only21:20UTC observed natural scheduled1797283101: COMMITTED/CLEANED3/3/no owners,
 CRL27585, expiry15December01:19:02UTC, due14December23:49:02UTC. The21:19 initial transaction
 was NL_QUIESCED, not a failure; the bounded strict observer reached COMMITTED_CLEANED_CURRENT.

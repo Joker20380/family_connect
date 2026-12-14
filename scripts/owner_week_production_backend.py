@@ -490,6 +490,7 @@ class StageExecutor:
         if type(native) is primitives.PinnedPrimitives and native.scoped is not None:
             core.require(native.scoped['candidate'].raw == candidate.raw, 'NATIVE_EXECUTOR_CANDIDATE')
             native.execution_context = (self.root, candidate, admission)
+            native.execution_inventory = inventory
 
     def readiness(self):
         return self.native.compatibility(self.previous, self.candidate)
@@ -537,6 +538,15 @@ class StageExecutor:
             resource_expectations=selected, runtime_units=runtime_units)
         if controller_chain:
             intent['runtime_unit_binding'] = 'OWNER_SESSION_CHAIN_V1'
+        if stage == 'SWITCH_CONSUMERS' and type(self.native) is primitives.PinnedPrimitives and self.native.scoped is not None:
+            timers = self.native.read_timer_holds()
+            core.require(not timers['records'], 'SWITCH_ALREADY_HAS_NATIVE_INTENT')
+            originals = {unit: dict(active_state=value['ActiveState'], unit_file_state=value['UnitFileState'])
+                         for unit, value in timers['timers'].items()}
+            core.require(set(originals) == {adapter.UNITS[role].replace('.service', '.timer')
+                         for role in ('renewal', 'directory')} and all(value['active_state'] == 'active'
+                         for value in originals.values()), 'SWITCH_ORIGINAL_TIMERS')
+            intent['timer_originals'] = originals
         self.store.persist_intent(intent)
         return intent
 
@@ -686,6 +696,16 @@ class StageExecutor:
                 terminal.update(event_kind='READ_ONLY_OBSERVATION',
                     observation_at=terminal.pop('effect_at'), observation_sequence=terminal.pop('effect_sequence'))
                 terminal.pop('effect_time_kind')
+            if stage == 'SWITCH_CONSUMERS':
+                facts = proof['dispatch']['resolutions'][-1]['evaluation']['facts']['switch']
+                holds = {unit: dict(operation=operation, plan_sha256=self.candidate.sha256,
+                    admission_sha256=self.admission.sha256, intent_sha256=contract.sha(intent),
+                    original_sha256=contract.sha(original), independent_readback=True, state='held',
+                    sequence=intent['sequence'] + index + 1) for index, (unit, original) in
+                    enumerate(sorted(intent['timer_originals'].items()))}
+                terminal.update(effect_at=facts['completed_at'], effect_sequence=intent['sequence'] + 5,
+                    terminal_sequence=intent['sequence'] + 9, effect_time_kind='NATIVE_OVERRIDE_COMPLETION',
+                    timer_holds=holds, native_switch=facts)
             terminal['terminal_sha256'] = contract.sha(terminal)
             terminal['read_at'] = now
             if previous_terminal is None:

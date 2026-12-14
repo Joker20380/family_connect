@@ -6,6 +6,18 @@ No product/client version, installed service, public artifact, catalog or policy
 
 ## Continuing execution: independent route observation
 
+Switch composition now binds the actual worker program and payload, original RU boot/120s
+monotonic admission and all four immutable override completion records. Independent readback
+checks live bindings, exact timer holds, exited old processes and successful non-forced HTTP drain.
+Stage completion uses the actual final override event; an ACK does not prove a switch.
+164 focused offline checks PASS in44.38s. A separate regression reproduced PORT_UNIT_CHANGED
+at the subsequent resource boundary: the controller name was incorrectly compared with the dynamic
+remote session scope. The boundary now uses the existing runtime-intent validator, preserving
+legacy direct-unit checks and the verified controller/session chain.342 broader offline checks
+PASS in149.99s, executable source hashes stable. Neither gate is physical acceptance.
+Source7f997a38 was pushed and remote-verified. Timer/final adapters, strict isolated admission,
+initial-stage composition and full physical qualification remain active work, not an external blocker.
+
 Qualification composition now retains each native probe's exact argv/request/response bytes and
 process/namespace/wrapper identity in the existing private native receipts. Independent readback
 checks byte digests/custody, operation scope, all four probe streams, current NL source bindings,
@@ -13,7 +25,7 @@ UID, own cgroup and absence of remaining probe processes. HTTP EOF remains a neg
 inspect/NOOP do not prove issuance.70 focused locked consumer/native-plan checks PASS in14.00s,
 with unchanged executable-source hashes throughout. These are offline tests, not the physical gate.
 Consumer source checkpoint8954ebc8 was pushed and remote-verified. First unsupported terminal
-is now SWITCH_CONSUMERS; strict isolated admission and initial/final composition remain ongoing.
+was SWITCH_CONSUMERS at that historical checkpoint; current work continues at timer/final adapters.
 
 The requested first post21:03:47 due observation completed read-only: scheduled-1797283101-907342e1fa0293ba
 started21:18:21UTC. At21:19:01 it was NL_QUIESCED; strict observation21:20:00 confirmed

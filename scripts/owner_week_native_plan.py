@@ -66,8 +66,23 @@ def switch_worker(services, original):
         " durable_json(audit/'actual-switch-intent.json',cr_stamp(**r1_switch_guard()))\n"
         " durable_json(audit/'overrides-intent.json',cr_stamp(dropins=stage['dropin_bindings']))")
     source = replace_once(source, " cr_write_override(CR_HTTP,stage);run(['systemctl','daemon-reload'])",
-        " r1_switch_guard()\n cr_write_override(CR_HTTP,stage);run(['systemctl','daemon-reload'])")
-    result = SWITCH_GUARD + source
+        " durable_json(audit/'actual-http-switch-intent.json',cr_stamp(**r1_switch_guard()))\n"
+        " r2_write_override(CR_HTTP,stage);run(['systemctl','daemon-reload'])")
+    source = replace_once(source, ' for unit in list(CR_UNITS)[:3]:cr_write_override(unit,stage)',
+                          ' for unit in list(CR_UNITS)[:3]:r2_write_override(unit,stage)')
+    recorder = r'''
+def r2_write_override(unit,stage):
+ guarded=r1_switch_guard()
+ cr_write_override(unit,stage)
+ completed=time.monotonic_ns()
+ require(completed<guarded['expires_monotonic_ns'],'SWITCH_EFFECT_DEADLINE_UNCONFIRMED')
+ invocation=os.environ.get('INVOCATION_ID','')
+ require(re.fullmatch('[a-f0-9]{32}',invocation) is not None,'SWITCH_WORKER_INVOCATION')
+ durable_json(cr_audit()/('override-applied-'+unit+'.json'),cr_stamp(unit=unit,guard=guarded,
+  completed_monotonic_ns=completed,dropin=binding(stage['dropins'][unit]),invocation_id=invocation,
+  pid=os.getpid(),start_ticks=int(Path('/proc/self/stat').read_text().rsplit(')',1)[1].split()[19])))
+'''
+    result = SWITCH_GUARD + recorder + source
     compile(result, '<r1-actual-switch-worker>', 'exec')
     return result
 

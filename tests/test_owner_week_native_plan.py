@@ -251,7 +251,9 @@ def test_programs_bind_current_parent_and_selected_ports(emergency):
         assert '53212' in programs[name] and '53196' in programs[name]
     worker = programs['REBIND_WORKER']
     assert worker.index('actual-switch-intent.json') < worker.index("audit/'overrides-intent.json'")
-    assert 'r1_switch_guard()\n cr_write_override(CR_HTTP,stage)' in worker
+    assert "actual-http-switch-intent.json" in worker
+    assert 'r2_write_override(CR_HTTP,stage)' in worker
+    assert 'completed<guarded[\'expires_monotonic_ns\']' in worker
 
 
 def switch_context():

@@ -144,6 +144,25 @@ def test_read_only_terminal_has_observation_not_invented_effect():
             transition.terminal_event(dict(terminal, **change))
 
 
+def test_offline_boundary_keeps_controller_distinct_from_remote_session(forwarded_route, monkeypatch):
+    reader, command, intent, evidence = forwarded_route
+    resources = reader.verify(command, intent, evidence, evidence['observation']['observed_at'])['resources']
+    catalog = {identity: spec for identity, spec in transition.resource_catalog(reader.candidate.value['generation']).items()
+               if spec['category'] == 'ports'}
+    resources = {identity: resources[identity] for identity in catalog}
+    stage_intent = dict(reader.stage_intent, resource_expectations=catalog)
+    terminal = dict(intent=stage_intent, resources=resources, terminal_sha256='5' * 64, intent_sha256='6' * 64)
+    monkeypatch.setattr(transition, 'resource_catalog', lambda generation: catalog)
+    monkeypatch.setattr(transition, 'verify_journal', lambda *args: {'STAGE_NEW_ROUTE': terminal})
+    now = evidence['observation']['observed_at']
+    current = dict(resources={identity: dict(present=True, observed_at=now,
+        operation=reader.plan['operation'], plan_sha256=reader.candidate.sha256, facts=value,
+        terminal_sha256='5' * 64, intent_sha256='6' * 64) for identity, value in resources.items()},
+        occupied=dict(ports=sorted(spec['name'] for spec in catalog.values()), units=[], sockets=[], directories=[]))
+    result = transition.verify_resources(reader.candidate, None, 'VERIFY_NEW_ROUTE', current, [{}] * 4, now)
+    assert set(result.values()) == {'VERIFIED_OWN_STAGED'}
+
+
 @pytest.fixture
 def prepared_route(native_package):
     composition = native.composition(**native_package)

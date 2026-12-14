@@ -259,7 +259,7 @@ def verify_resources(plan, admission, stage, current, journal, now, command_reso
         facts = observed['facts']
         validate_resource_facts(spec, facts, value['operation'])
         if spec['category'] == 'ports':
-            core.require(facts['runtime']['unit'] == terminal['intent']['runtime_units'][identity], 'PORT_UNIT_CHANGED')
+            verify_runtime_intent(terminal['intent'], value['generation'], {identity: facts})
         if spec['category'] == 'sockets':
             core.require(facts['gid'] == current['predecessor']['route']['sockets'][spec['gid_source']]['gid'],
                          'SOCKET_GROUP_CHANGED')
