@@ -45,7 +45,8 @@ observer-overload diagnosis is made, and no stress/VM attempt was used to specul
 ### Minimal fix and checks
 
 - Persist safe primary reason/stage/identity and process-journal counters before fallible finalization;
-  retain timer-worker cause rather than replacing it with the outer monitor wrapper.
+  retain timer-worker cause before publishing its failure flag to the main loop, so the wrapper cannot
+  win that publication race and replace the worker reason.
 - Preserve primary failure when lifecycle close/pack/result publication fails; save secondary errors
   separately, with sanitized log fallback. Failure still produces UNKNOWN/incomplete evidence.
 - Convert missing/reused process observations to explicit observer refusal, exposing a saved primary

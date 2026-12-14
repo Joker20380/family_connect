@@ -177,8 +177,8 @@ def monitor(operation):
                 if current['units'] != result['samples'][-1]['units']:
                     result['samples'].append(current)
         except BaseException as error:
-            failures.append(failure_detail(error, 'timer_worker'))
             primary_failure(error, 'timer_worker')
+            failures.append(failure_detail(error, 'timer_worker'))
             stop.set()
     worker = threading.Thread(target=timer_worker)
     deadline = time.monotonic() + LIMIT
