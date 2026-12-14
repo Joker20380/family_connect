@@ -1,0 +1,212 @@
+import hashlib
+import json
+import os
+from pathlib import Path
+import time
+
+import pytest
+
+from scripts import owner_week_native_plan as native
+from scripts import owner_week_production_contract as contract
+from scripts import owner_week_successor as core
+from scripts import owner_week_preflight as preflight
+from scripts import owner_week_backend_primitives as primitives
+from test_owner_week_generation import emergency
+
+
+@pytest.fixture
+def native_package(emergency, tmp_path):
+    location = os.environ.get('FC_SCOPED_NATIVE_OBSERVATIONS')
+    if not location:
+        pytest.skip('Retained current-generation native readback required')
+    observations = json.loads(Path(location).read_bytes())
+    descriptor = emergency['previous']
+    previous = contract.Predecessor(contract.FrozenDocument.freeze(descriptor), descriptor['plan_sha256'],
+        descriptor['accepted_evidence_sha256'], (descriptor['operation'],), 'SCOPED_FINITE_EMERGENCY')
+    candidate = contract.issue_candidate(previous, descriptor['created_at'] + 100,
+        'recovery-20261214-160000-01234567', dict(nl1=53212, nl2=53196),
+        observations['RU']['prestate']['units'], emergency['tools'], emergency['root'])
+    parent = json.loads((emergency['root'] / 'plan.json').read_bytes())
+    directory = tmp_path / 'native'
+    sources = {'test-only': '1' * 64}
+    plan = native.issue(previous, candidate, parent, observations, directory, sources)
+    directory.mkdir(mode=0o700)
+    for name in ('journal', 'receipts', 'evidence'):
+        (directory / name).mkdir(mode=0o700)
+    raw = core.canonical(plan)
+    (directory / 'plan.json').write_bytes(raw)
+    (directory / 'plan.sha256').write_text(core.digest(raw) + '\n')
+    (directory / 'plan.json').chmod(0o600)
+    (directory / 'plan.sha256').chmod(0o600)
+    return dict(directory=directory, previous=previous, candidate=candidate, tools=emergency['tools'], sources=sources)
+
+
+def test_native_plan_initializes_real_pinned_services_without_external_effects(native_package):
+    result = native.composition(**native_package)
+    recovery = result['recovery']
+    assert recovery.manifest['files'] == native_package['candidate'].value['generation']['carriers']['files']
+    assert recovery.plan['_sha256'] == core.digest((native_package['directory'] / 'plan.json').read_bytes())
+    assert 'actual-switch-intent.json' in recovery.rebind_worker_source
+    assert 'def week_transport_guard' in recovery.route.REMOTE_COMMON
+    assert recovery.successor.get_route(recovery.plan) is recovery.route
+    assert all(callable(getattr(recovery, phase)) for phase in ('stage', 'qualify', 'rebind', 'status', 'finish_current'))
+
+
+def test_scoped_strict_and_scheduled_verifier_never_select_legacy_route(native_package):
+    result = native.composition(**native_package)
+    verifier = result['verifier']
+    selected, observed, bundle = verifier._context(native_package['directory'])
+    assert selected is result['bridge']
+    assert observed == result['plan']
+    assert bundle == Path(result['plan']['successor']['bundle'])
+    assert selected.load_components(bundle)[2].__file__ == str(bundle / 'fc_renewal_recovery.py')
+    imported = result['services'].import_file('_fc_services_week_verify',
+        Path(native_package['tools']) / 'fc_week_verify.py')
+    assert imported is verifier
+    assert verifier.__loaded_sha256__ == core.TOOL_HASHES['fc_week_verify.py']
+    assert contract.sha(result['plan']) == contract.sha(observed)
+    with pytest.raises(core.Rejected, match='NATIVE_VERIFIER_EXPECTED_SOURCE'):
+        result['services'].import_file('_fc_services_week_verify',
+            Path(native_package['tools']) / 'fc_week_verify.py', expected='0' * 64)
+
+
+def test_existing_primitives_use_scoped_plan_but_readiness_stays_closed(native_package, emergency):
+    value = native_package
+    native_primitives = primitives.PinnedPrimitives(value['tools'], emergency['root'], value['directory'],
+        Path.home() / '.local/lib/family-connect/owner-autostart-20261208/fc_owner_autostart.py',
+        scoped={name: value[name] for name in ('candidate', 'previous', 'sources')})
+    readiness = native_primitives.compatibility(value['previous'], value['candidate'])
+    assert readiness['production_plan_available'] is True and readiness['status'] == 'NOT_READY'
+    assert 'NATIVE_STAGE_TERMINAL_TRANSLATION' in readiness['blockers']
+    commands = native_primitives.commands(value['candidate'])
+    assert [entry.target for entry in commands['PREPARE_NEW_GENERATION']] == ['NL1', 'NL2']
+    assert all(entry.primitive == 'PINNED_SCOPED_STDIN_PROGRAM' for entry in commands['PREPARE_NEW_GENERATION'])
+    assert commands['STAGE_NEW_ROUTE'][0].name == 'prepare'
+    with pytest.raises(core.Rejected, match='PRODUCTION_AUTHORIZATION_NOT_IMPLEMENTED'):
+        native_primitives.install_successor_grant('NL1')
+
+
+@pytest.mark.parametrize('change', ['operation', 'ports', 'runtime', 'sources', 'parent', 'carrier'])
+def test_modified_native_plan_refused_even_with_new_local_digest(native_package, change):
+    root = native_package['directory']
+    plan = json.loads((root / 'plan.json').read_bytes())
+    if change == 'operation':
+        plan['operation'] = 'foreign'
+    elif change == 'ports':
+        plan['r1']['ports']['nl1'] += 2
+    elif change == 'runtime':
+        plan['runtime']['sha256'] = 'f' * 64
+    elif change == 'sources':
+        plan['r1']['sources'] = {}
+    elif change == 'parent':
+        plan['predecessor']['operation'] = 'foreign'
+    else:
+        plan['carriers']['roots']['root'] = '/foreign'
+    raw = core.canonical(plan)
+    (root / 'plan.json').write_bytes(raw)
+    (root / 'plan.sha256').write_text(core.digest(raw) + '\n')
+    with pytest.raises(core.Rejected):
+        native.composition(**native_package)
+
+
+def test_exec_definition_ignores_only_systemd_execution_result_fields():
+    before = '{ path=/usr/bin/python3 ; argv[]=/usr/bin/python3 -B /approved.py ; ignore_errors=no ; start_time=[Mon] ; stop_time=[Mon] ; pid=22 ; code=exited ; status=0 }'
+    after = before.replace('[Mon]', '[Tue]').replace('pid=22', 'pid=33').replace('status=0', 'status=1')
+    assert preflight.executable_binding(before) == preflight.executable_binding(after)
+    assert preflight.executable_binding(before) != preflight.executable_binding(after.replace('/approved.py', '/foreign.py'))
+    for malformed in (before + ' ' + before, before.replace('ignore_errors=no', 'ignore_errors=unknown'), before + '\nextra'):
+        with pytest.raises(core.Rejected):
+            preflight.executable_binding(malformed)
+
+
+def test_json_and_offline_evidence_cannot_construct_live_collection():
+    with pytest.raises(core.Rejected, match='DIRECT_LIVE_COLLECTION_REQUIRED'):
+        preflight.LiveInventory({'result': 'READ_ONLY_PREFLIGHT_PASS'}, '0' * 64, time.monotonic_ns(), object())
+
+
+def test_direct_collector_retains_immutable_source_and_window(native_package, monkeypatch):
+    value = native_package
+    native_plan = native.load_bound_plan(value['directory'], value['candidate'], value['previous'], value['sources'])
+    clock = time.monotonic_ns()
+    document = dict(candidate_sha256=contract.sha(value['candidate'].value['generation']),
+        predecessor_sha256=value['previous'].descriptor.sha256,
+        RU_window=dict(boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+                       monotonic_ns=clock, window_ns=119_000_000_000))
+    monkeypatch.setattr(preflight, 'collect', lambda *args, **kwargs: document)
+    result = preflight.collect_authenticated({}, {}, None, None, None, None)
+    admission = result.switch_admission(value['candidate'], value['previous'], native_plan)
+    assert admission['expires_monotonic_ns'] == clock + 119_000_000_000
+    assert admission['collected_monotonic_ns'] == clock
+    document['candidate_sha256'] = '0' * 64
+    with pytest.raises(core.Rejected, match='LIVE_COLLECTOR_SOURCE_OR_DATA_CHANGED'):
+        result.verify(document, contract.SOURCE_HASHES['owner_week_preflight.py'])
+    with pytest.raises(AttributeError):
+        result._raw = b'{}'
+    monkeypatch.setattr(preflight.time, 'monotonic_ns', lambda: clock + 121_000_000_000)
+    with pytest.raises(core.Rejected, match='LIVE_SWITCH_COLLECTION_EXPIRED'):
+        result.switch_admission(value['candidate'], value['previous'], native_plan)
+
+
+def test_programs_bind_current_parent_and_selected_ports(emergency):
+    descriptor = emergency['previous']
+    created = descriptor['created_at'] + 100
+    previous = contract.Predecessor(contract.FrozenDocument.freeze(descriptor), descriptor['plan_sha256'],
+        descriptor['accepted_evidence_sha256'], (descriptor['operation'],), 'SCOPED_FINITE_EMERGENCY')
+    successor = core.prepare_generation(descriptor, created, 'recovery-20261214-160000-01234567',
+                                        dict(nl1=53212, nl2=53196))
+    candidate = contract.FrozenDocument.freeze(dict(operation=successor['operation'], generation=successor))
+    plan = json.loads((emergency['root'] / 'plan.json').read_text())
+    programs = native.programs(previous, candidate, emergency['tools'], plan['successor']['bundle'])
+    assert descriptor['operation'] in programs['REMOTE_COMMON']
+    assert candidate.sha256 in programs['REMOTE_COMMON']
+    assert 'recovery-20261207-' not in programs['REMOTE_COMMON']
+    for name in ('PREPARE_ROUTE', 'VERIFY_RU', 'STATUS_REMOTE'):
+        assert '48212' not in programs[name] and '48196' not in programs[name]
+        assert '53212' in programs[name] and '53196' in programs[name]
+    worker = programs['REBIND_WORKER']
+    assert worker.index('actual-switch-intent.json') < worker.index("audit/'overrides-intent.json'")
+    assert 'r1_switch_guard()\n cr_write_override(CR_HTTP,stage)' in worker
+
+
+def switch_context():
+    now = time.monotonic_ns()
+    admission = dict(operation='operation-bound', plan_sha256='1' * 64,
+        boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+        collected_monotonic_ns=now, expires_monotonic_ns=now + 120_000_000_000)
+    context = dict(time=time, Path=Path, hashlib=hashlib, canonical=core.canonical, require=core.require,
+        P=dict(plan=dict(operation=admission['operation'], _sha256=admission['plan_sha256'],
+            predecessor=dict(forward_expires_at=int(time.time()) + 3600)), switch_admission=admission))
+    exec(compile(native.SWITCH_GUARD, '<exact-worker-switch-guard>', 'exec'), context)
+    return context
+
+
+def test_switch_guard_uses_same_boot_monotonic_clock_and_stamp_has_no_duplicate_keys():
+    context = switch_context()
+    result = context['r1_switch_guard']()
+    assert result['collected_monotonic_ns'] <= result['effect_monotonic_ns'] < result['expires_monotonic_ns']
+    assert 'operation' not in result and 'plan_sha256' not in result
+    assert result['admission_sha256'] == contract.sha(context['P']['switch_admission'])
+
+
+@pytest.mark.parametrize('kind', ['operation', 'plan', 'boot', 'expired', 'future', 'extend', 'boolean', 'headroom'])
+def test_actual_switch_guard_refuses_without_effect(kind):
+    context = switch_context()
+    admission = context['P']['switch_admission']
+    if kind == 'operation':
+        admission['operation'] = 'foreign'
+    elif kind == 'plan':
+        admission['plan_sha256'] = '2' * 64
+    elif kind == 'boot':
+        admission['boot_id'] = 'different-boot'
+    elif kind == 'expired':
+        admission['expires_monotonic_ns'] = time.monotonic_ns() - 1
+    elif kind == 'future':
+        admission['collected_monotonic_ns'] = time.monotonic_ns() + 1_000_000_000
+    elif kind == 'extend':
+        admission['expires_monotonic_ns'] += 1
+    elif kind == 'boolean':
+        admission['collected_monotonic_ns'] = True
+    else:
+        context['P']['plan']['predecessor']['forward_expires_at'] = int(time.time()) + 1799
+    with pytest.raises(core.Rejected):
+        context['r1_switch_guard']()

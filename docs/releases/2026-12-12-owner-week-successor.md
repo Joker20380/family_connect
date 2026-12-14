@@ -2,6 +2,39 @@
 
 ## 14December — OWNER-SUCCESSOR-FROM-EMERGENCY-R1 development checkpoint
 
+Current checkpoint: **PARTIAL / NOT_READY; production applicability NO_GO**.345 focused regressions
+PASS with retained inputs. Existing R1.1 ledger/executor retained; new native-plan issuer/private pinned
+composition and bounded operator signature verification are source/offline implementations, not rollout.
+Direct authenticated collection validates the real predecessor in16.746s; switch was not executed.
+Worker120s boot/monotonic checks and same-generation login UNKNOWN guards are implemented and tested;
+native stage acceptance/continuation, login resource ownership and final full execution
+still require completion before a full physical attempt. No production authorization signature created.
+Scoped strict/finish-current import selection is corrected after reproducing WEEK_PLAN_SCHEMA with the
+real pinned entrypoint;345 tests pass on final executable code, and corrected new native-plan fixture22/22.
+Final runnerf7c0678a adds only the missing absolute ssh-keygen wrapper path (16.4kB layer); real disposable
+signature verification and altered-message rejection PASS without network/agent/production credentials.
+This static dependency qualification does not replace physical acceptance of the final source.
+
+One component KVM3 attempt `emergency-qualification-abf9252912cb41b9`, checkpoint17534bfa:
+OLD/NEW × four consumers × both NL matrix16/16, HTTP drain, strict flush3/3 PASS. Total125.798s,
+not collect→switch. Bounded forced shutdown3/3, own container/disks/test authority removed. No actual
+scheduled issuance/login qualification in this fixture; final native-source composition physical NOT_RUN.
+This does not close general2B.1 or change historical NOT_ACCEPTED/UNKNOWN. No extra full issuance attempt.
+
+Production-only dated readback: unchanged strict16:31:05UTC confirms natural
+`scheduled-1797263292-8d66ece8423f9455` (timer15:48:11, service complete15:49:25),
+COMMITTED/CLEANED3/3, owners absent, CRL/floors27583, current signed materials/directories.
+Expiry19:48:42UTC; next policy due18:18:42UTC. Existing OWNER active with original PID/invocation,
+NRestarts0; forwarding expiry15December12:29:59UTC unchanged. Production mutations0.
+Rollback is not applicable: no successor was installed. Preserve the active emergency generation,
+historical authority/images/evidence and NL2 four-stream FAIL. One NEXT is the scoped terminal bridge
+and complete qualification, not production apply. The private review packet is explicitly NO_GO.
+Final review operation recovery20261214-164656-2eb2a2f9, plan2776b0d7, exact capsule6e1d78a3,
+package manifest09d0124f. Proposed ports48000/48001 and21December16:46:56UTC expiry are not installed.
+Private package and full hashes are linked from the current runbook; no ready apply command is claimed.
+After cleanup root/LinuxData free8855224320/21143261184B; approximately14.36MiB task evidence retained,
+116892476bytes own reproducible scratch removed and42pins reverified. No historical deletion.
+
 Explicitly selected development in dad9; no production successor apply. Current predecessor is
 `recovery-20261214-123559-259a9be5`, not the historical7December generation. New scoped loader binds
 consumed receipts and exact carrier/runtime sources; existing renderer supports finite→week→week

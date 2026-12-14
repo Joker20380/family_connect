@@ -2,10 +2,12 @@
 
 import argparse
 import base64
+from dataclasses import dataclass
 import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import stat
 import subprocess
@@ -16,6 +18,71 @@ from scripts import owner_week_successor as core
 
 MAX_AGE = 120
 SCHEMA = 'fc-owner-week-live-inventory-v1'
+_LIVE_COLLECTION_TOKEN = object()
+
+
+@dataclass(frozen=True, init=False)
+class LiveInventory:
+    _raw: bytes
+    _source_sha256: str
+    _started_monotonic_ns: int
+
+    def __init__(self, value, source_sha256, started_monotonic_ns, token):
+        core.require(token is _LIVE_COLLECTION_TOKEN, 'DIRECT_LIVE_COLLECTION_REQUIRED')
+        object.__setattr__(self, '_raw', core.canonical(value))
+        object.__setattr__(self, '_source_sha256', source_sha256)
+        object.__setattr__(self, '_started_monotonic_ns', started_monotonic_ns)
+
+    @property
+    def value(self):
+        return json.loads(self._raw)
+
+    def verify(self, document, source):
+        core.require(core.canonical(document) == self._raw and source == self._source_sha256 and
+                     core.digest(Path(__file__).read_bytes()) == source, 'LIVE_COLLECTOR_SOURCE_OR_DATA_CHANGED')
+
+    def switch_admission(self, candidate, previous, native_plan):
+        value = self.value
+        self.verify(value, self._source_sha256)
+        core.require(0 <= time.monotonic_ns() - self._started_monotonic_ns < MAX_AGE * 1_000_000_000,
+                     'LIVE_SWITCH_COLLECTION_EXPIRED')
+        core.require(value['candidate_sha256'] == core.digest(core.canonical(candidate.value['generation'])) and
+                     value['predecessor_sha256'] == previous.descriptor.sha256 and
+                     native_plan['r1']['candidate_sha256'] == candidate.sha256, 'LIVE_SWITCH_COLLECTION_SCOPE')
+        clock = value['RU_window']
+        core.require(0 < clock['window_ns'] <= MAX_AGE * 1_000_000_000 and clock['boot_id'], 'LIVE_RU_CLOCK')
+        return dict(operation=native_plan['operation'], plan_sha256=native_plan['_sha256'],
+            boot_id=clock['boot_id'], collected_monotonic_ns=clock['monotonic_ns'],
+            expires_monotonic_ns=clock['monotonic_ns'] + clock['window_ns'],
+            inventory_sha256=core.digest(self._raw), collector_source_sha256=self._source_sha256)
+
+
+def collect_authenticated(previous, generation, tools, root, login_source, evidence):
+    from scripts import owner_week_production_contract
+    owner_week_production_contract.verify_sources()
+    source = core.digest(Path(__file__).read_bytes())
+    started = time.monotonic_ns()
+    result = collect(previous, generation, tools, root, login_source, evidence, _started_monotonic_ns=started)
+    core.require(core.digest(Path(__file__).read_bytes()) == source, 'LIVE_COLLECTOR_CHANGED')
+    return LiveInventory(result, source, started, _LIVE_COLLECTION_TOKEN)
+
+
+def executable_binding(value):
+    core.require(type(value) is str, 'SYSTEMD_EXEC_FORMAT')
+    if not value.startswith('{ '):
+        core.require(bool(value) and '\n' not in value and '{' not in value and '}' not in value,
+                     'SYSTEMD_EXEC_FORMAT')
+        return value
+    match = re.fullmatch(r'\{ (path=[^;{}\n]+ ; argv\[\]=[^{}\n]+? ; ignore_errors=(?:yes|no))'
+                         r' ; start_time=\[[^\]\n]*\] ; stop_time=\[[^\]\n]*\]'
+                         r' ; pid=\d+ ; code=[^;{}\n]+ ; status=[^;{}\n]+ \}', value)
+    core.require(match is not None, 'SYSTEMD_EXEC_FORMAT')
+    return match.group(1)
+
+
+def same_consumer_definition(actual, expected):
+    return executable_binding(actual['ExecStart']) == executable_binding(expected['ExecStart']) and all(
+        actual.get(field) == expected.get(field) for field in ('EnvironmentFiles', 'BindPaths', 'BindReadOnlyPaths'))
 FIELDS = 'Id,LoadState,ActiveState,SubState,MainPID,InvocationID,ExecStart,FragmentPath,UnitFileState'
 REMOTE_INVENTORY = r'''
 occupied={category:[] for category in P['resources']}
@@ -161,7 +228,8 @@ def validate_bindings(previous, units):
             core.require(state['ActiveState'] == 'active', 'MAINTENANCE_OR_PROXY_NOT_ACTIVE')
 
 
-def collect(previous, generation, tools, root, login_source, evidence):
+def collect(previous, generation, tools, root, login_source, evidence, *, _started_monotonic_ns=None):
+    elapsed_start = time.monotonic_ns() if _started_monotonic_ns is None else _started_monotonic_ns
     started = int(time.time())
     from scripts.owner_week_generation import predecessor_modules
     route, services, verifier = predecessor_modules(previous, tools, root)
@@ -170,6 +238,12 @@ def collect(previous, generation, tools, root, login_source, evidence):
     result = dict(schema=SCHEMA, read_only=True, reservation=False, started_at=started,
                   expires_at=started + MAX_AGE, predecessor_sha256=core.digest(core.canonical(previous)),
                   candidate_sha256=core.digest(core.canonical(generation)))
+    clock = readonly.remote_json(plan, 'RU', "print(json.dumps(dict(boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),monotonic_ns=time.monotonic_ns())))", {}, timeout=15)
+    clock['window_ns'] = MAX_AGE * 1_000_000_000 - (time.monotonic_ns() - elapsed_start)
+    core.require(type(clock['monotonic_ns']) is int and clock['monotonic_ns'] > 0 and
+                 0 < clock['window_ns'] <= MAX_AGE * 1_000_000_000 and
+                 re.fullmatch('[a-f0-9-]{36}', clock['boot_id']), 'RU_WINDOW_CLOCK')
+    result['RU_window'] = clock
     result['owner'] = owner_observation(previous, plan, login_source)
     result['health'] = verifier.strict_verify_current(plan, route_module=readonly)
     result['observation'] = verifier.observe(plan, route_module=readonly)

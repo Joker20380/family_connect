@@ -1,4 +1,4 @@
-"""Pure source contract. No production authorization or modifying backend exists here."""
+"""Production contract and plan-bound approval verification; no effects execute here."""
 
 import copy
 from dataclasses import asdict, dataclass
@@ -24,9 +24,13 @@ CATEGORIES = frozenset(('ports', 'units', 'sockets', 'directories'))
 RUNTIME14 = 'e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc'
 SOURCE_HASHES = {
     'owner_week_successor.py': 'd931d1db055f6af85cef49f22edb4a8e8e4cc6e5a839a6e41ccb9d6668e13ae0',
-    'owner_week_preflight.py': '4716eba7cbe33c1f66334b6393bff4c464792a6ca0a7b43db285ed30d691d187',
+    'owner_week_preflight.py': 'a15b01b35df8ded693bf2f196b13220fefe32613d0573e8cd3b6cc6e51af5406',
     'owner_week_adapter.py': '8f0138e9b26abfb660a340eff2d1c9df72bf870eb61963709d83c5724f9cb087',
     'owner_week_generation.py': '999241f277247aaf6a78676d2891906758338d55eb8c584757c489418697a431',
+    'owner_week_native_plan.py': 'd4de50a7c7ca2f244382287ad729251faff90af81f635d2628dfd98c7f9d5c37',
+    'owner_week_operator_approval.py': '2af20953b4b3f36a25453c0b92c5def9cb9ed89b31e1f25473866dd5a7f5beea',
+    'owner_week_login_adapter.py': '07b03fc2dfd1ff416be532223871b5b3bb34212fe2f0ee6f7b77832897c0cad1',
+    'owner_week_backend_primitives.py': 'f2c95aa2f5345d41a3a118947d29ae690b6d5aee0318db5f7a7116e45c577b05',
 }
 Rejected = core.Rejected
 require = core.require
@@ -285,9 +289,8 @@ def validate_final_inventory(final_inventory, plan, previous, evidence, now):
     required_timers = {adapter.UNITS[name].replace('.service', '.timer') for name in ('renewal', 'directory')}
     require(required_units | required_timers <= set(inventory['RU']['units']), 'REQUIRED_UNITS_MISSING')
     for unit, transition in plan.value['consumer_transition']['units'].items():
-        for field in ('ExecStart', 'EnvironmentFiles', 'BindPaths', 'BindReadOnlyPaths'):
-            require(inventory['RU']['units'][unit].get(field) == transition['before'].get(field),
-                    'CONSUMER_TEMPLATE_DRIFT')
+        require(preflight.same_consumer_definition(inventory['RU']['units'][unit], transition['before']),
+                'CONSUMER_TEMPLATE_DRIFT')
     for consumer in ('load', 'http'):
         unit = adapter.UNITS[consumer]
         actual, live = inventory['RU']['units'][unit], inventory['RU']['live_consumers'][unit]
@@ -305,11 +308,16 @@ def validate_final_inventory(final_inventory, plan, previous, evidence, now):
             owner['agent']['path'].startswith('/'), 'AGENT_EVIDENCE')
     for field in ('uid', 'gid', 'inode', 'device', 'mode'):
         timestamp(owner['agent'][field])
-    require(owner['launcher']['operation'] == descriptor['operation'] and
-            owner['launcher']['expires_at'] == descriptor['expires_at'] and
-            owner['launcher']['result'] == 'OWNER_LOGIN_AUTOSTART_INSTALLED', 'LAUNCHER_EVIDENCE')
-    for field in ('MainPID', 'InvocationID', 'ExecStart', 'Id'):
-        require(owner['launcher']['owner'][field] == owner['owner'][field], 'OWNER_OBSERVATION_CONFLICT')
+    if previous.origin == 'SCOPED_FINITE_EMERGENCY':
+        require(descriptor.get('acceptance_scope') == 'FINITE_EMERGENCY_CHANNEL' and
+                owner['launcher'] == dict(acceptance='NOT_CLAIMED_BY_FINITE_PREDECESSOR', installed=False),
+                'FINITE_PREDECESSOR_LOGIN_SCOPE')
+    else:
+        require(owner['launcher']['operation'] == descriptor['operation'] and
+                owner['launcher']['expires_at'] == descriptor['expires_at'] and
+                owner['launcher']['result'] == 'OWNER_LOGIN_AUTOSTART_INSTALLED', 'LAUNCHER_EVIDENCE')
+        for field in ('MainPID', 'InvocationID', 'ExecStart', 'Id'):
+            require(owner['launcher']['owner'][field] == owner['owner'][field], 'OWNER_OBSERVATION_CONFLICT')
     require(owner['owner']['Id'] == descriptor['paths']['owner_unit'], 'OWNER_UNIT_MISMATCH')
     require(set(inventory['grants']) == {'NL1', 'NL2'}, 'GRANTS_MISSING')
     for node, grant in inventory['grants'].items():
@@ -379,8 +387,14 @@ def validate_admission(admission, plan, inventory, previous, now):
             'ADMISSION_HEADROOM')
 
 
-def authorize_production(*args, **kwargs):
-    raise Rejected('PRODUCTION_AUTHORIZATION_NOT_IMPLEMENTED')
+def authorize_production(request=None, plan=None):
+    from scripts import owner_week_operator_approval
+    import time
+    result = owner_week_operator_approval.verify_existing_operator(request, int(time.time()))
+    if plan is not None:
+        require(type(plan) is FrozenDocument and plan.sha256 == result.candidate_sha256,
+                'OPERATOR_APPROVAL_PLAN_CHANGED')
+    return result
 
 
 class Phase(str, Enum):

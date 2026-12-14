@@ -24,13 +24,22 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **Selected: OWNER-SUCCESSOR-FROM-EMERGENCY-R1 (14December).** Same dad9, no delegation/worktrees.
-One NEXT: finish the existing owner_week scoped successor composition from the live emergency generation;
-qualify its exact runner/commands, four consumers, login/holds/drain and actual scheduled issuance.
+One NEXT: close the existing ledger's native per-command acceptance/14-stage terminal translation,
+including login resource catalog and accepted-generation readback; then qualify that final composition
+with four consumers, login/holds/drain and actual scheduled issuance. Current result PARTIAL/NO_GO.
 Production apply is excluded. No GO from offline tests or earlier emergency qualification.
 Completion requires applicable immutable plan, trusted plan/effect authorization, current predecessor
 provenance, actual-switch TTL120, independent semantic receipts, no-replay recovery and physical evidence.
 Current generation expires15December12:29:59UTC;11:59:59 headroom is a boundary, not a preparation start.
-Fresh natural issuance15:48:11→15:49:25 and strict15:53:23 confirmed; no new production blocker observed.
+Fresh natural issuance15:48:11→15:49:25 and strict16:31:05 confirmed; CRL27583, expiry19:48:42,
+next due18:18:42UTC. No new production blocker observed; development production mutations0.
+345 targeted tests PASS on final code plus22/22 corrected verifier-fixture checks; scoped KVM component
+matrix16/16 and drain/flush PASS, forced shutdown3/3,
+own disks removed. Final native executor/login/actual-issuance physical qualification NOT_RUN.
+Direct live collection16.746s is not collect→switch. Signature/source/clock checks do not substitute for
+the missing native stage acceptance. Keep the active predecessor and do not apply the review-only packet.
+Scoped strict/finish-current route selection now uses the bound private adapter. Final runner absolute
+ssh-keygen dependency and genuine disposable signature verification PASS; final full physical gate remains open.
 Details: [scope/runbook](operators/owner-successor-from-emergency.md).
 
 ### Historical completed selections (not active NEXTs)

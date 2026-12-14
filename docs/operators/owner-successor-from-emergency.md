@@ -26,21 +26,124 @@ guard are still mandatory; an earlier inventory must not be relabelled fresh.
 
 ## Evidence and current gates
 
+Current result: **SOURCE PARTIAL; OFFLINE checks PASS; complete PHYSICAL NOT_RUN;
+PRODUCTION_APPLICABILITY NO_GO**. This is a working checkpoint, not a completed successor backend.
+
+`owner_week_native_plan.issue` uses current RU/NL observations and binds the real administrative
+inputs, predecessor receipts, node/port assignments and source manifest. `composition` loads the
+pinned route/services privately, without editing accepted helpers or replacing runtime14. The existing
+`PinnedPrimitives` contains scoped grant→RU→OWNER calls and consumer/login calls. This is not a new ledger.
+Canonical ExecStart bindings exclude only systemd's execution-result fields, retaining executable,
+argv and ignore-errors semantics; unsupported or multiple commands are rejected.
+
+`owner_week_operator_approval` verifies a detached SSH signature with the existing pinned operator
+public key, namespace `family-connect-owner-week-effects-v1`. It binds the candidate, native-plan-bound
+command list, source/own/preserved-resource digests and approval window. No signature was produced in
+this block. Test keys never pass the production key pin. `authorize_production()` without a genuine
+plan-bound request still rejects; even a genuine signature does not make `readiness()` READY.
+
+`collect_authenticated` returns in-process, immutable evidence from the unchanged direct collector;
+it is not a deserializable JSON authorization. The collector records a RU boot/monotonic witness and
+subtracts local collection/round-trip time conservatively from120s. The same original deadline is
+passed to the rebind worker and checked before first overrides and after HTTP drain. It is never renewed.
+The actual-switch rule is source-tested, not physically accepted by the component matrix.
+
+The bound login renderer reuses the accepted installer, preserving same operation/expiry and the
+loaded/stopped/failed-unit no-restart rule. Added durable history rejects unfinished/foreign/orphan
+receipts, lost ACK and a still-live prior process. Disposable real processes exercise procfs/pidfd and
+confirmed termination. Real user-systemd installation/logout/relogin for this source remains NOT_RUN.
+
+### Native completion matrix
+
+| Stage | Status | Concrete boundary / remaining evidence |
+| --- | --- | --- |
+| VALIDATE_PREDECESSOR | IMPLEMENTED scoped source/read-only | `load_scoped_predecessor`, consumed receipt/hash checks; no general2B.1 promotion |
+| LIVE_PREFLIGHT | IMPLEMENTED read-only | `collect_authenticated`, `validate_final_inventory`; live run16.746s, no switch |
+| PREPARE_NEW_GENERATION | PARTIAL | `install_successor_grant(NL1/NL2)`; independent terminal adoption/continuation missing |
+| STAGE_NEW_ROUTE | PARTIAL | `install_ru_route`, `start_parallel_owner`; grants precede RU/OWNER, compound-stage terminal bridge missing |
+| VERIFY_NEW_ROUTE | PARTIAL | Scoped pinned `verify_route`; final executor physical route receipts missing |
+| STAGE_CONSUMERS | PARTIAL | Scoped `Recovery.stage`, exact four mounts/helpers; native ledger terminal bridge missing |
+| QUALIFY_CONSUMERS | PARTIAL | Scoped `Recovery.qualify`; component matrix passed, full executor linkage missing |
+| PREPARE_LOGIN_LAUNCHER | PARTIAL | Bound accepted `--install/--verify`, UNKNOWN guards; exact resource catalog/physical login missing |
+| SWITCH_CONSUMERS | PARTIAL | Same original live window passed to worker; actual switch/drain/partial-outcome physical proof missing |
+| VERIFY_BINDINGS | PARTIAL | Existing semantic namespace/socket readback; stage terminal translation missing |
+| RESTORE_OWN_TIMERS | PARTIAL | Own-prestate checks and scoped strict/finish-current route bridge implemented; complete native acceptance missing |
+| OBSERVE_SCHEDULED_SERVICES | PARTIAL | WAITING/no-NOOP and scoped verifier dispatch implemented; new native issuance missing |
+| VERIFY_CURRENT_MATERIAL | PARTIAL | Strict crypto/material validator retained; complete scoped execution readback missing |
+| ACCEPT_NEW_GENERATION | NOT_IMPLEMENTED for native effects | Existing final receipt is OFFLINE_CONTRACT_ONLY, not a production accepted-generation receipt |
+
+The first unclosed execution boundary is native stage acceptance: `DurableDispatch` deliberately
+retains `effect_outcome=UNKNOWN` without an independent semantic terminal. It cannot safely proceed
+past the first modifying command (`PRIOR_EFFECT_NOT_INDEPENDENTLY_ACCEPTED`). Tests preserve this
+refusal; neither an ACK nor matching JSON has been promoted to APPLIED. No full successor VM attempt
+was dispatched through this incomplete path. There is no qualified APPLY command or automatic cleanup
+command for the proposed generation. Do not remove the readiness block to run the packet.
+
 Source checkpoint checks:79 focused predecessor/renderer/contract/CLI regressions PASS after fixing
 module-import isolation and retaining the expired historical CLI rejection.12 existing emergency-helper
 regressions PASS. The initial wider run had384PASS/3FAIL; all three failures were addressed and rerun.
+Final executable-code run:345 PASS (retained inputs enabled), plus22/22 corrected verifier-fixture checks,
+and38 focused new-boundary checks PASS during
+development. A concurrent source edit invalidated an intermediate pinned-source test run; its
+SOURCE_CHANGED results are retained and superseded only by the clean final345 run, not hidden.
 The scoped KVM preparer now accepts a finite OLD plus exact604800s NEW with current helper bytes and
 inventory-selected NEW ports. This fixture qualifies consumer contracts, not actual issuance or R1.1
-backend dispatch; those gates cannot be inferred from its result.
+backend dispatch; those gates cannot be inferred from its result. One consumed KVM3 operation:
+`emergency-qualification-abf9252912cb41b9`, source checkpoint17534bfa. Matrix16/16, HTTP drain and
+strict flush3/3 PASS;125.798s total is NOT collect→switch. Forced shutdown3/3 is not graceful poweroff.
+Own VM/container/disks/rootfs were removed; no test authority was retained. Later native/login/source
+changes have no physical PASS. Full successor physical attempts0; component attempts1 / VM guests3.
+
+A fresh actual helper-context test reproduced `WEEK_PLAN_SCHEMA`: the strict helper could import the
+historical route module instead of the scoped native bridge. Its exact source now loads privately with
+the bound bridge, including the import inside `finish_current`; expected source hashes remain checked.
+The first rerun had345PASS and one test-fixture Path/str error; the corrected complete22-test native-plan
+selection passes. That fixture error is retained, not counted as production/service failure.
+
+The component fixture used runner408d9c45. Final sealed runner static import/API/dependency check uses
+`sha256:f7c0678adf03a5c6c84146ced8f8aff31b855ce9593c2b03504340ab3aeb7e32`, no network/agent/credentials.
+`/usr/bin/ssh`, interpreter, CLI help, bytecode-disabled import origins and source hashes are checked.
+Initial capsule ownership/UID probes failed closed; copying identical source bytes into root-owned
+private tmpfs resolves the runner metadata requirement without weakening it. This is not service-effect
+qualification and starts no VM.
+The first exact-path check additionally found no `/usr/bin/ssh-keygen` (only its existing wrapper at
+`/usr/local/bin/ssh-keygen`). `scripts/owner_week_successor_runner.Dockerfile` copies that same wrapper
+to the required path in a16.4kB derivative layer; base/dependencies are unchanged. Real disposable-key
+sign/verify succeeds in the final runner, and an altered statement is rejected. No production key or
+agent is mounted, no new long-lived key exists, and the final runner has no physical acceptance.
 
 Private work: `/mnt/data/family-connect-work/owner-successor-emergency-20261214T1547Z/` (0700/0600).
-Fresh strict15:53:23UTC confirms `scheduled-1797263292-8d66ece8423f9455`, after timer15:48:11,
+Fresh strict16:31:05UTC confirms `scheduled-1797263292-8d66ece8423f9455`, after timer15:48:11,
 service exit0 at15:49:25. COMMITTED/CLEANED3/3, owners absent, trust/signatures/current directories.
-This is production health of the current emergency channel, not qualification of its successor.
+CRL/floors27583, material expiry19:48:42UTC, next policy due18:18:42UTC. OWNER remains active with
+unchanged PID/invocation and NRestarts0. This is health of the emergency channel, not its successor.
 
 The prepared candidate is explicitly offline/unadmitted. No INSTALL/APPLY command is published as
 ready while native plan/authorization, stage semantic readbacks, login integration and actual-switch
 TTL qualification remain incomplete. No flags are changed to bypass these gates.
+
+## Immutable review-only package
+
+Private path: `/mnt/data/family-connect-work/owner-successor-emergency-20261214T1547Z/review-package-NO_GO-final/`.
+It is **NO_GO**, not an installable successor. Exact12-module source capsule:
+`6e1d78a3f320f1523732555df1cb6a66b26250c42bf11a58c6ac9bfda7df1b3b`.
+Native draft operation `recovery-20261214-164656-2eb2a2f9`; plan
+`2776b0d7a478c8dfe27f2055071986e40eef6190b3f39fc97e8a02e1285f9d0c`.
+Package manifest `09d0124ff5dcbad7770a712b15d3a5cd4b3bce5c27681f4efa3d8db4323a0a1a`.
+Proposed NL1/NL2 ports48000/48001; grants/carriers21December16:46:56UTC,
+forward16:46:55, HTTP stop-dispatch16:46:26. These resources/schedules were NOT installed.
+Canonical plan remains at the private original `native-review-1797266816/not-installed/plan.json`;
+the review copy cannot relocate its bound local.root. Source commands/targets are recorded, not approved.
+No genuine approval signature, fresh execution admission or qualified APPLY/CLEANUP entrypoint exists.
+After completing missing native semantic acceptance, obtain a new final live inventory, measure actual
+collect→switch, qualify the exact composition, and present a newly admitted plan; do not extend stale TTL.
+
+Storage at16:52UTC: root free8877555712→8855224320B, inodes8542222→8541822;
+LinuxData free21159542784→21143261184B, inodes18482026→18481521; ext4 mount confirmed.
+Net filesystem deltas also include unrelated host activity. Own retained evidence approximately14.36MiB,
+including the725990-byte review contents, raw component receipts/PCAP/source and cleanup hash manifests.
+21 own reproducible test/dependency trees removed (116892476 logical bytes); no new large disk/authority
+retained.42pins reverified; historical UNKNOWN/chains/authority untouched. No own QEMU/container remains.
 
 One active NEXT: complete that scoped executable composition and qualify the exact final source.
 NL2 multiplexed four-stream failure remains separate; no NL restart or transport-policy change.

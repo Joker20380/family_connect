@@ -6,11 +6,27 @@
 Current predecessor is `recovery-20261214-123559-259a9be5`, plan
 `8206a1d998905141bf315cf17d48ae6e01473fbb894805ee05468bf733eee560`.
 Forward expiry15December12:29:59UTC; HTTP stop-dispatch12:29:30; grants/carriers12:30:00.
-NEXT: complete and qualify the existing owner_week backend's scoped emergency→week→week path.
-Source preparation verifies the finite predecessor's consumed receipts, preserves helper bytes,
-and renders both transitions with inventory-selected ports. Production authorization remains closed.
-Fresh strict14December15:53:23UTC confirms natural `scheduled-1797263292-8d66ece8423f9455`,
-COMMITTED/CLEANED3/3, no owners, trust/signatures/current directories. No manual renewal or switch.
+**Checkpoint: PARTIAL / NOT_READY; production applicability NO_GO.** NEXT: close native per-command
+acceptance/14-stage terminal translation in the existing ledger, then qualify the complete scoped executor.
+Finite→week→week rendering, actual predecessor/native-plan issuer, pinned service composition, detached
+existing-key approval verification, direct live collector and worker-side120s guard are implemented in source.
+Bound login installer/recovery exists; its resource catalog and physical integration remain open.
+Production stays blocked even with a valid signature; no JSON/offline receipt or flag opens the backend.
+345 targeted checks PASS on final executable code; corrected new verifier fixture then22/22 PASS.
+The reproduced legacy-verifier WEEK_PLAN_SCHEMA refusal is fixed by private scoped import binding.
+One KVM3 component attempt passes16 OLD/NEW × four-consumer × two-NL cells,
+HTTP drain and flush3/3; own disks removed after bounded forced shutdown. This is NOT a full successor,
+login/timer or actual-issuance qualification. Final native composition physical gate remains NOT_RUN.
+Fresh strict14December16:31:05UTC confirms natural `scheduled-1797263292-8d66ece8423f9455`,
+COMMITTED/CLEANED3/3, no owners, CRL/floors27583, trust/signatures/current directories.
+Leaf/CRL expiry19:48:42UTC; next policy due18:18:42UTC. OWNER active, same PID/invocation, NRestarts0.
+Direct read-only preflight completed in16.746s; collect→switch is NOT_MEASURED (no switch).
+Review-only package `owner-successor-emergency-20261214T1547Z/review-package-NO_GO-final` is immutable,
+not an applicable APPLY packet. Native plan2776b0d7, capsule6e1d78a3; no operator signature/admission.
+Final sealed runnerf7c0678a verifies real SSH signing/verification without production credentials;
+its missing absolute ssh-keygen path was corrected in a16.4kB derivative layer. No new VM attempt.
+Own scratch116892476bytes removed;42pins reverified. Root/LinuxData free8855224320/21143261184bytes.
+No manual renewal or production switch/mutation. Historical NOT_ACCEPTED/UNKNOWN is unchanged.
 See [active scope and gates](operators/owner-successor-from-emergency.md).
 NL2 four-stream failure remains separate. Earlier completed-task STOPs below are historical,
 not a prohibition on this explicitly selected development block.

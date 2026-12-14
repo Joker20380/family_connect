@@ -1,0 +1,325 @@
+"""Exact legacy primitive composition for the existing R1.1 stage executor.
+
+This module renders and validates plans/programs. It never grants production
+authorization and does not dispatch an effect or maintain a second ledger.
+"""
+
+import base64
+import copy
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import time
+import types
+
+from scripts import owner_week_adapter as adapter
+from scripts import owner_week_production_contract as contract
+from scripts import owner_week_preflight as preflight
+from scripts import owner_week_successor as core
+
+
+SCHEMA = 'fc-owner-scoped-native-plan-v1'
+PREDECESSOR_READBACK = r'''
+audit=carrier_path.parent
+stage=json.loads(secure_read(audit/'staged.json'))
+rebound=json.loads(secure_read(audit/'consumers-rebound.json'))
+require(old['operation']==P['expected_operation'] and old['plan_sha256']==P['expected_plan_sha256'],'PREDECESSOR_SCOPE')
+for receipt in (stage,rebound):
+ require(receipt['operation']==old['operation'] and receipt['plan_sha256']==old['plan_sha256'],'PREDECESSOR_RECEIPT_SCOPE')
+require(stage['manifest_sha256']==rebound['manifest_sha256']==binding(carrier_path)['sha256'] and
+ rebound['result']=='CONSUMERS_REBOUND','PREDECESSOR_NOT_REBOUND')
+predecessor=dict(operation=old['operation'],plan_sha256=old['plan_sha256'],expires_at=old['expires_at'],
+ audit=P['old_audit'],consumer_manifest_binding=binding(carrier_path),consumer_manifest_sha256=binding(carrier_path)['sha256'],
+ consumer_staged_binding=binding(audit/'staged.json'),consumers_rebound_binding=binding(audit/'consumers-rebound.json'),
+ load_view=old['load_view'],load_view_files=stage['load_view_files'],dropin_bindings=stage['dropin_bindings'])
+print(json.dumps(dict(prestate=result,predecessor=predecessor,
+ carriers=dict(plan_binding=binding(carrier_path),files=files,roots=P['carrier_roots']),
+ boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),observed_monotonic_ns=time.monotonic_ns())))
+'''
+SWITCH_GUARD = r'''
+def r1_switch_guard():
+ admission=P['switch_admission']
+ require(admission['operation']==P['plan']['operation'] and admission['plan_sha256']==P['plan']['_sha256'],'SWITCH_ADMISSION_SCOPE')
+ require(admission['boot_id']==Path('/proc/sys/kernel/random/boot_id').read_text().strip(),'SWITCH_BOOT_CHANGED')
+ started=admission['collected_monotonic_ns'];expires=admission['expires_monotonic_ns']
+ require(type(started) is int and type(expires) is int and 0<expires-started<=120000000000,'SWITCH_ADMISSION_WINDOW')
+ now=time.monotonic_ns()
+ require(started<=now<expires,'SWITCH_ADMISSION_EXPIRED')
+ require(time.time()<P['plan']['predecessor']['forward_expires_at']-1800,'SWITCH_PREDECESSOR_HEADROOM')
+ return dict(boot_id=admission['boot_id'],
+  collected_monotonic_ns=started,expires_monotonic_ns=expires,effect_monotonic_ns=now,
+  admission_sha256=hashlib.sha256(canonical(admission)).hexdigest())
+'''
+
+
+def replace_once(source, before, after):
+    core.require(source.count(before) == 1, 'NATIVE_ADAPTER_PREIMAGE')
+    return source.replace(before, after, 1)
+
+
+def switch_worker(services, original):
+    source = services.week_rebind_worker(original)
+    source = replace_once(source,
+        " durable_json(audit/'overrides-intent.json',cr_stamp(dropins=stage['dropin_bindings']))",
+        " durable_json(audit/'actual-switch-intent.json',cr_stamp(**r1_switch_guard()))\n"
+        " durable_json(audit/'overrides-intent.json',cr_stamp(dropins=stage['dropin_bindings']))")
+    source = replace_once(source, " cr_write_override(CR_HTTP,stage);run(['systemctl','daemon-reload'])",
+        " r1_switch_guard()\n cr_write_override(CR_HTTP,stage);run(['systemctl','daemon-reload'])")
+    result = SWITCH_GUARD + source
+    compile(result, '<r1-actual-switch-worker>', 'exec')
+    return result
+
+
+def programs(previous, candidate, tools, frozen):
+    route, services, _ = core.legacy_components(tools)
+    native, consumers, _, _ = route.load_components(frozen)
+    ports = candidate.value['generation']['ports']
+    source = core.read_bound(Path(frozen) / 'fc_route_recovery.py', core.binding(Path(frozen) / 'fc_route_recovery.py'))
+    core.require(core.digest(source) == route.COMPONENT_HASHES['fc_route_recovery.py'], 'NATIVE_ROUTE_SOURCE')
+    constants = {}
+    import ast
+    for node in ast.parse(source).body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            if node.targets[0].id in ('PREPARE_ROUTE', 'VERIFY_RU', 'STATUS_REMOTE', 'APPLY_GRANTS'):
+                constants[node.targets[0].id] = ast.literal_eval(node.value)
+    core.require(set(constants) == {'PREPARE_ROUTE', 'VERIFY_RU', 'STATUS_REMOTE', 'APPLY_GRANTS'},
+                 'NATIVE_PROGRAM_SET')
+    for name in ('PREPARE_ROUTE', 'VERIFY_RU', 'STATUS_REMOTE'):
+        for node, before in (('nl1', '48212'), ('nl2', '48196')):
+            core.require(before in constants[name], 'NATIVE_PORT_PREIMAGE')
+            constants[name] = re.sub(r'\b' + before + r'\b', str(ports[node]), constants[name])
+    constants['REMOTE_COMMON'] = native.REMOTE_COMMON[:native.REMOTE_COMMON.index('def week_transport_guard')]
+    quiet = route.WEEK_GUARDS[route.WEEK_GUARDS.index('def quiet_guard'):]
+    guard = "\ndef week_transport_guard(plan,node):\n require(os.geteuid()==0,'ROOT_REQUIRED')\n"
+    guard += " require(node in ('RU','NL1','NL2'),'NODE_SCOPE')\n"
+    guard += " require(plan['schema']==" + repr(SCHEMA) + ",'R1_PLAN_SCHEMA')\n"
+    guard += " require(plan['operation']==" + repr(candidate.value['operation']) + ",'R1_OPERATION_SCOPE')\n"
+    guard += " require(plan['r1']['candidate_sha256']==" + repr(candidate.sha256) + ",'R1_CANDIDATE_SCOPE')\n"
+    guard += " require(plan['r1']['ports']==" + repr(ports) + ",'WEEK_PORT_SCOPE')\n"
+    guard += " require(plan['predecessor']['operation']==" + repr(previous.descriptor.value['operation'])
+    guard += " and plan['predecessor']['plan_sha256']==" + repr(previous.plan_sha256) + ",'PREDECESSOR_SCOPE')\n"
+    guard += " require(plan['expires_at']-plan['created_at']==604800 and plan['forward_expires_at']==plan['expires_at']-1,'WEEK_PLAN_WINDOW')\n"
+    guard += " require(plan['created_at']<=time.time()<plan['forward_expires_at']-300,'INSUFFICIENT_WINDOW')\n"
+    quiet = quiet.replace("expected=P.get('current_credential_operation')",
+        "expected=P.get('current_credential_operation',plan['prestate']['RU']['transaction']['operation_id'])")
+    constants['REMOTE_COMMON'] += guard + quiet
+    constants['REBIND_WORKER'] = switch_worker(services, consumers.REBIND_WORKER)
+    for name, value in constants.items():
+        compile(value, '<r1-' + name + '>', 'exec')
+    return constants
+
+
+def load_bound_plan(directory, candidate, previous, sources):
+    directory = Path(directory).absolute()
+    metadata = directory.lstat()
+    core.require(directory.resolve() == directory and stat.S_ISDIR(metadata.st_mode) and
+                 metadata.st_uid == os.geteuid() and stat.S_IMODE(metadata.st_mode) == 0o700,
+                 'NATIVE_PRIVATE_DIRECTORY')
+    raw = core.read_bound(directory / 'plan.json', core.binding(directory / 'plan.json'))
+    expected = core.read_bound(directory / 'plan.sha256', core.binding(directory / 'plan.sha256')).decode().strip()
+    core.require(core.digest(raw) == expected, 'NATIVE_PLAN_CHANGED')
+    plan = json.loads(raw)
+    generation = candidate.value['generation']
+    core.require('_sha256' not in plan and plan['schema'] == SCHEMA and plan['local']['root'] == str(directory),
+                 'NATIVE_PLAN_LOCATION_OR_SCHEMA')
+    core.require(plan['r1']['candidate_sha256'] == candidate.sha256 and
+                 plan['r1']['predecessor_sha256'] == previous.descriptor.sha256 and
+                 plan['r1']['sources'] == sources, 'NATIVE_SOURCE_OR_PARENT_CHANGED')
+    for field in ('operation', 'created_at', 'expires_at', 'forward_expires_at', 'paths', 'runtime', 'grant_specs'):
+        core.require(plan[field] == generation[field], 'NATIVE_GENERATION_CHANGED')
+    core.require(plan['predecessor']['operation'] == previous.descriptor.value['operation'] and
+                 plan['predecessor']['plan_sha256'] == previous.plan_sha256 and
+                 plan['carriers'] == previous.descriptor.value['carriers'] and
+                 plan['r1']['ports'] == generation['ports'], 'NATIVE_PREDECESSOR_OR_PORTS_CHANGED')
+    prior_root = Path(plan['local']['owner_config_input']['path']).parent.parent
+    prior_raw = core.read_bound(prior_root / 'plan.json', core.binding(prior_root / 'plan.json'))
+    core.require(core.digest(prior_raw) == previous.plan_sha256, 'NATIVE_PARENT_PLAN_CHANGED')
+    prior_plan = json.loads(prior_raw)
+    expected_local = copy.deepcopy(prior_plan['local'])
+    expected_local.update(root=str(directory), owner_config_input=dict(
+        path=str(prior_root / 'owner-package/owner.json'), **core.binding(prior_root / 'owner-package/owner.json')))
+    core.require(expected_local['owner_config_input']['sha256'] == contract.sha(previous.descriptor.value['owner']),
+                 'NATIVE_PARENT_OWNER_CHANGED')
+    core.require(plan['local'] == expected_local and plan['successor'] == prior_plan['successor'] and
+                 plan['source_sha256'] == prior_plan['source_sha256'], 'NATIVE_ADMINISTRATIVE_BINDINGS_CHANGED')
+    plan['_sha256'] = expected
+    return plan
+
+
+def composition(directory, previous, candidate, tools, sources):
+    directory = Path(directory).absolute()
+    plan = load_bound_plan(directory, candidate, previous, sources)
+    accepted_route, accepted_services, _ = core.legacy_components(tools)
+    frozen = Path(plan['successor']['bundle'])
+    accepted_route.load_components(frozen)
+    rendered = programs(previous, candidate, tools, frozen)
+    def frozen_source(name):
+        expected = dict(core.binding(frozen / name), sha256=accepted_route.COMPONENT_HASHES[name])
+        return core.read_bound(frozen / name, expected)
+    route_raw = frozen_source('fc_route_recovery.py')
+    route_source = replace_once(route_raw.decode(),
+        "config=dict(old,issued_at=stage['config']['issued_at'],expires_at=stage['config']['expires_at'],",
+        "config=dict(old,ports=stage['config']['ports'],issued_at=stage['config']['issued_at'],expires_at=stage['config']['expires_at'],")
+    imports = {}
+    route = accepted_route._isolated_module('_r1_scoped_native_route', frozen / 'fc_route_recovery.py',
+                                            route_source.encode(), imports)
+    route.__loaded_sha256__ = accepted_route.COMPONENT_HASHES['fc_route_recovery.py']
+    for name in ('REMOTE_COMMON', 'PREPARE_ROUTE', 'VERIFY_RU', 'STATUS_REMOTE', 'APPLY_GRANTS'):
+        setattr(route, name, rendered[name])
+    route.SCHEMA = SCHEMA
+    def load(location):
+        core.require(Path(location).absolute() == directory, 'NATIVE_DIRECTORY_CHANGED')
+        return load_bound_plan(directory, candidate, previous, sources)
+    def fresh(value):
+        current = load(directory)
+        core.require(current == value and value['created_at'] <= time.time() < value['forward_expires_at'] - 300,
+                     'NATIVE_PLAN_OR_WINDOW_CHANGED')
+        for field in ('ssh_binding', 'pins_binding', 'public_identity_binding', 'owner_config_input'):
+            expected = value['local'][field]
+            core.require(route.local_binding(expected['path']) == expected, 'NATIVE_LOCAL_INPUT_CHANGED')
+    route.load_plan = load
+    route._fresh = fresh
+    imports['fc_route_recovery'] = route
+    consumer = accepted_route._isolated_module('_r1_scoped_native_consumer', frozen / 'fc_consumer_recovery.py',
+        frozen_source('fc_consumer_recovery.py'), imports)
+    imports['fc_consumer_recovery'] = consumer
+    renewal = accepted_route._isolated_module('_r1_scoped_native_renewal', frozen / 'fc_renewal_recovery.py',
+        frozen_source('fc_renewal_recovery.py'), imports)
+    bridge = types.SimpleNamespace(load_plan=load, get_route=lambda value: route,
+        load_components=lambda location: (route, consumer, renewal, None), remote_json=route.remote_json,
+        verify_route=route.verify_route)
+    verifier_path = Path(tools).absolute() / 'fc_week_verify.py'
+    verifier_source = core.read_bound(verifier_path,
+        dict(core.binding(verifier_path), sha256=core.TOOL_HASHES['fc_week_verify.py']))
+    verifier = accepted_route._isolated_module('_r1_scoped_native_verifier', verifier_path,
+        verifier_source, {'fc_week_route': bridge})
+    services_source = core.read_bound(Path(tools) / 'fc_week_services.py',
+        dict(core.binding(Path(tools) / 'fc_week_services.py'), sha256=core.TOOL_HASHES['fc_week_services.py']))
+    services = accepted_route._isolated_module('_r1_scoped_native_services', Path(tools) / 'fc_week_services.py',
+                                               services_source, {})
+    original_import = services.import_file
+    def import_file(name, path, expected=None):
+        if Path(path).absolute() == Path(tools).absolute() / 'fc_week_route.py':
+            return bridge
+        if Path(path).absolute() == verifier_path:
+            core.require(expected is None or expected == core.TOOL_HASHES['fc_week_verify.py'],
+                         'NATIVE_VERIFIER_EXPECTED_SOURCE')
+            core.read_bound(verifier_path,
+                dict(core.binding(verifier_path), sha256=core.TOOL_HASHES['fc_week_verify.py']))
+            return verifier
+        return original_import('_r1_scoped_' + name, path, expected)
+    services.import_file = import_file
+    def carriers(value):
+        core.require(value == load(directory), 'NATIVE_CARRIERS_PLAN_CHANGED')
+        manifest = copy.deepcopy(candidate.value['generation']['carriers'])
+        manifest.update(schema='fc-consumer-recovery-v1', operation=value['operation'], plan_sha256=value['_sha256'],
+                        issued_at=value['created_at'], expires_at=value['expires_at'],
+                        mapping={parent: manifest['roots'][role] for role, parent in value['carriers']['roots'].items()},
+                        week_helper_changes={})
+        core.validate_carriers(manifest)
+        return manifest
+    services.build_carriers = carriers
+    services.week_rebind_worker = lambda original: switch_worker(accepted_services, original)
+    recovery = services.Recovery(directory, route_script=Path(tools) / 'fc_week_route.py')
+    core.require(set(recovery.manifest['files']) == set(candidate.value['generation']['carriers']['files']),
+                 'NATIVE_CARRIER_FILE_SET')
+    return dict(plan=plan, route=route, services=services, recovery=recovery, bridge=bridge, verifier=verifier,
+                programs=rendered)
+
+
+def collect_inputs(previous, candidate, tools, previous_root, evidence):
+    from scripts import owner_week_generation
+    old = previous.descriptor.value
+    route, _, _ = owner_week_generation.predecessor_modules(old, tools, previous_root)
+    plan = route.load_plan(previous_root)
+    legacy_route, _, _ = core.legacy_components(tools)
+    frozen, _, _, _ = legacy_route.load_components(plan['successor']['bundle'])
+    source = frozen.READ_RU
+    source = replace_once(source, "'carrier-plan.private.json'", "'consumers/manifest.json'")
+    for node, before in (('nl1', '48212'), ('nl2', '48196')):
+        core.require(before in source, 'READBACK_PORT_PREIMAGE')
+        source = re.sub(r'\b' + before + r'\b', str(candidate.value['generation']['ports'][node]), source)
+    source = replace_once(source,
+        "print(json.dumps(dict(prestate=result,carriers=dict(plan_binding=binding(carrier_path),files=files,roots=P['carrier_roots']))))",
+        PREDECESSOR_READBACK)
+    started = time.monotonic_ns()
+    ru = route.remote_json(plan, 'RU', source, dict(old_audit=old['paths']['audit'],
+        carrier_roots=old['carriers']['roots'], owner_config=old['owner'], runtime_sha256=old['runtime']['sha256'],
+        socket_parent='/run/fc-mesh-owner-control-20261202', expected_operation=old['operation'],
+        expected_plan_sha256=previous.plan_sha256), timeout=30, evidence_dir=evidence)
+    result = {'RU': ru}
+    for node in ('NL1', 'NL2'):
+        result[node] = route.remote_json(plan, node, frozen.READ_NL,
+            dict(operation=ru['prestate']['transaction']['operation_id'], specs=old['grant_specs'][node]),
+            timeout=30, evidence_dir=evidence)
+    core.require(time.monotonic_ns() - started < 120_000_000_000, 'NATIVE_INPUT_COLLECTION_EXPIRED')
+    return result
+
+
+def issue(previous, candidate, previous_plan, observations, directory, source_manifest):
+    generation = candidate.value['generation']
+    core.require(previous_plan['operation'] == previous.descriptor.value['operation'] and
+                 core.digest(core.canonical(previous_plan)) == previous.plan_sha256, 'NATIVE_PREDECESSOR_PLAN')
+    core.require(candidate.value['predecessor']['descriptor_sha256'] == previous.descriptor.sha256 and
+                 generation['parent_operation'] == previous_plan['operation'], 'NATIVE_CANDIDATE_PARENT')
+    core.require(re.fullmatch(r'recovery-\d{8}-\d{6}-[a-f0-9]{8}', generation['operation']) is not None,
+                 'NATIVE_OPERATION_FORMAT')
+    core.require(set(observations) == {'RU', 'NL1', 'NL2'}, 'NATIVE_READBACK_NODES')
+    ru = observations['RU']
+    core.require(ru['predecessor']['operation'] == previous_plan['operation'] and
+                 ru['predecessor']['plan_sha256'] == previous.plan_sha256 and
+                 ru['carriers']['files'] == previous.descriptor.value['carriers']['files'],
+                 'NATIVE_PREDECESSOR_READBACK')
+    core.require(ru['prestate']['transaction']['state'] == 'COMMITTED' and
+                 ru['prestate']['transaction']['commit_decided'] is True, 'NATIVE_CURRENT_TRANSACTION')
+    for unit, transition in candidate.value['consumer_transition']['units'].items():
+        core.require(preflight.same_consumer_definition(ru['prestate']['units'][unit], transition['before']),
+                     'NATIVE_CONSUMER_TEMPLATE_DRIFT')
+    for node in ('NL1', 'NL2'):
+        core.require(observations[node]['owner_absent'] is True and
+                     set(observations[node]['authorized_keys']) ==
+                     {entry['path'] for entry in generation['grant_specs'][node]}, 'NATIVE_GRANT_PRESTATE')
+    directory = Path(directory).absolute()
+    core.require(directory.parent.resolve() == directory.parent and not directory.exists(), 'NATIVE_FRESH_DIRECTORY')
+    local = copy.deepcopy(previous_plan['local'])
+    local.update(root=str(directory), owner_config_input=dict(path=str(Path(previous_plan['local']['root']) /
+        'owner-package/owner.json'), **core.binding(Path(previous_plan['local']['root']) / 'owner-package/owner.json')))
+    predecessor = copy.deepcopy(ru['predecessor'])
+    predecessor['forward_expires_at'] = previous.descriptor.value['forward_expires_at']
+    return dict(schema=SCHEMA, operation=generation['operation'], renewal_operation='owner-mesh-' + generation['operation'],
+        created_at=generation['created_at'], expires_at=generation['expires_at'], forward_expires_at=generation['forward_expires_at'],
+        paths=generation['paths'], local=local, runtime=generation['runtime'], carriers=previous.descriptor.value['carriers'],
+        grant_specs=generation['grant_specs'], predecessor=predecessor,
+        prestate=dict(RU=ru['prestate'], NL1=observations['NL1'], NL2=observations['NL2']),
+        successor=copy.deepcopy(previous_plan['successor']), source_sha256=previous_plan['source_sha256'],
+        r1=dict(candidate_sha256=candidate.sha256, predecessor_sha256=previous.descriptor.sha256,
+                ports=generation['ports'], sources=source_manifest),
+        execution_admission='NOT_GRANTED_BY_ISSUING_PLAN')
+
+
+def stage_commands(plan, tools, programs_by_name):
+    root = plan['local']['root']
+    source = dict(target='RU', interpreter=plan['runtime']['interpreter'], native_plan_sha256=contract.sha(plan),
+                  route=plan['r1']['sources'], operation=plan['operation'])
+    result = {stage: [] for stage in adapter.STAGES}
+    for node in ('NL1', 'NL2'):
+        result['PREPARE_NEW_GENERATION'].append(dict(source, target=node,
+            primitive='fc_route_recovery.APPLY_GRANTS', program_sha256=core.digest(programs_by_name['APPLY_GRANTS'].encode()),
+            allowed_paths=[plan['paths']['grants_audit'], *plan['prestate'][node]['authorized_keys']],
+            independent_readback='VERIFY_GRANTS', intent='grants-' + node))
+    result['STAGE_NEW_ROUTE'] = [dict(source, primitive='fc_route_recovery.PREPARE_ROUTE',
+        program_sha256=core.digest(programs_by_name['PREPARE_ROUTE'].encode()),
+        allowed_paths=[plan['paths']['audit'], plan['paths']['guard_package'], *plan['paths']['sockets'].values()],
+        independent_readback='VERIFY_RU', intent='prepare'),
+        dict(source, target='OWNER+RU', primitive='fc_route_recovery.start_owner',
+             argv=['systemd-run', '--user', '--unit=' + plan['paths']['owner_unit']],
+             exact_argv_requires='RECEIPTED_OWNER_PACKAGE_BINDINGS', intent='forward')]
+    for stage, phase in (('STAGE_CONSUMERS', 'stage'), ('QUALIFY_CONSUMERS', 'qualify'),
+                         ('SWITCH_CONSUMERS', 'rebind'), ('VERIFY_BINDINGS', 'status'),
+                         ('RESTORE_OWN_TIMERS', 'finish-current')):
+        result[stage] = [dict(source, primitive='fc_week_services.Recovery.' + phase.replace('-', '_'),
+            argv=['/usr/bin/python3', '-E', '-s', '-B', str(Path(tools) / 'fc_week_services.py'),
+                  '--plan', root, phase], execution='REQUIRES_SEALED_NATIVE_PLAN_ADAPTER')]
+    return result

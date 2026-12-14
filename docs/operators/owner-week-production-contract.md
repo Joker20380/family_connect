@@ -3,11 +3,12 @@
 Source/offline contract, based on `2f68f85c3f45266c50901f2d1e4b73ef8ca9320d`.
 This document is not a production runbook or permission to operate.
 No SSH/systemd backend, grants installer, renewal invocation or execution CLI is provided.
-`authorize_production()` always refuses with `PRODUCTION_AUTHORIZATION_NOT_IMPLEMENTED`.
+The original R1.1 `authorize_production()` was a rejecting boundary. The scoped development update
+below adds signature verification, not an accepted production executor.
 
 ## Backend checkpoint — 14 December 2026
 
-The paragraph above describes R1.1 itself. Its unchanged contract/ledger are now integrated into dad9.
+The paragraph above describes R1.1 itself. Its strict contract/ledger are integrated into dad9.
 Companion `scripts/owner_week_backend_primitives.py` and `scripts/owner_week_production_backend.py`
 provide concrete pinned helper calls, private byte-for-byte component preparation and the durable adapter,
 but **not a complete applicable production backend**. See the [dated14-stage matrix](../releases/2026-12-12-owner-week-successor.md#owner-continuity-production-backend-r1--partial-source-checkpoint-14-december).
@@ -55,7 +56,25 @@ for all four units and both live consumers, compare PID/InvocationID, and omit e
 WAITING requires the admitted timely switch and current stage/resource proof; NOOP is not issuance.
 The final saved generation receipt is explicitly **offline**, not a production accepted-generation receipt.
 
-## Status and trust boundary
+## Scoped successor update — 14 December 2026
+
+See the [current scoped matrix](owner-successor-from-emergency.md#native-completion-matrix).
+The legacy diagnostics above remain historical limitations of the unchanged helper entrypoints,
+not instructions to call them with a new schema. The scoped adapter now provides a native plan issuer,
+finite/week rendering, grants-first composition, explicit current bindings, direct live collection,
+worker-side same-RU-boot120s deadline and a bound login installer with stronger no-replay history.
+Native stage terminal translation, scoped finish/verifier integration and final physical acceptance
+remain incomplete; there is still no qualified APPLY CLI or production accepted-generation receipt.
+
+`authorize_production(request)` now verifies a canonical effect-bound detached SSH signature against
+the existing pinned operator public key, with a restricted namespace and expiry. No signature was
+created in this development block. Without a real request it still rejects; test keys and
+`OfflineEvidence` do not authorize production. Both StageExecutor and scoped primitive entry points
+also require readiness, which remains NOT_READY. Native admission requires directly collected,
+immutable in-process evidence, not deserialized offline JSON. This does not change `OFFLINE_CONTRACT_ONLY`
+receipts into production receipts or grant acceptance to any historical UNKNOWN operation.
+
+## Historical R1.1 status and trust boundary
 
 - SOURCE: candidate issuer, strict completed inventory, isolated admission, generation reader,
   fourteen typed stage interfaces and conservative recovery classifiers implemented.
@@ -69,8 +88,9 @@ The final saved generation receipt is explicitly **offline**, not a production a
 running host. Its hash check proves only that the test evidence did not change. It never proves
 owner consent, an SSH-agent signature, crypto validity or execution authority by itself.
 All positive synthetic receipts retain `OFFLINE_CONTRACT_ONLY`, including NEXT WEEK.
-Changing a marker cannot authorize anything: no production authorization provider exists.
-Future production code MUST reject these schemas/scopes, rather than relabel their records.
+Changing a marker cannot authorize anything. The scoped signature verifier described above is a
+separate requirement; it does not attest or upgrade these test-double records.
+Production code MUST reject these schemas/scopes as authorization, rather than relabel their records.
 
 The future executor must obtain an operation-specific owner authorization through the existing
 trusted operator approval channel, independently of submitted JSON. That authorization must bind

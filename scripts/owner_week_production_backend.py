@@ -8,6 +8,7 @@ components, starts services or makes a candidate into a production plan.
 import argparse
 from dataclasses import asdict
 import json
+from functools import partial
 import os
 from pathlib import Path
 import re
@@ -21,6 +22,9 @@ from scripts import owner_week_durable_ledger as ledger
 from scripts import owner_week_production_contract as contract
 from scripts import owner_week_successor as core
 from scripts import owner_week_generation as generation
+from scripts import owner_week_operator_approval as operator_approval
+from scripts import owner_week_native_plan as native_plan
+from scripts import owner_week_login_adapter as login_adapter
 from scripts import owner_week_transition_evidence as transition
 
 
@@ -48,7 +52,8 @@ def snapshot_source(location):
 
 def source_manifest():
     root = Path(__file__).resolve().parent
-    modules = (adapter, primitives, primitives.preflight, ledger, contract, core, transition, generation)
+    modules = (adapter, primitives, primitives.preflight, ledger, contract, core, transition, generation,
+               operator_approval, native_plan, login_adapter)
     result = {}
     for module in modules:
         location = Path(module.__file__).absolute()
@@ -291,7 +296,7 @@ class DurableDispatch:
 
 
 class StageExecutor:
-    def __init__(self, native, candidate, previous, inventory, admission, root):
+    def __init__(self, native, candidate, previous, inventory, admission, root, *, authorization=None):
         self.native = native
         self.candidate = candidate
         self.previous = previous
@@ -299,12 +304,25 @@ class StageExecutor:
         self.admission = admission
         self.root = Path(root).absolute()
         self.store = ledger.DurableLedger(self.root)
+        self.authorization = authorization
 
     def readiness(self):
         return self.native.compatibility(self.previous, self.candidate)
 
     def authorize(self):
-        contract.authorize_production()
+        if self.authorization is not None:
+            core.require(type(self.authorization) is operator_approval.ProductionApprovalRequest and
+                         self.authorization.candidate.raw == self.candidate.raw and
+                         self.authorization.previous == self.previous, 'OPERATOR_APPROVAL_EXECUTOR_SCOPE')
+            commands = {stage: [asdict(command) for command in values]
+                        for stage, values in self.native.commands(self.candidate).items()}
+            core.require(self.authorization.commands == commands, 'OPERATOR_APPROVAL_COMMANDS_CHANGED')
+        contract.authorize_production(self.authorization)
+        if getattr(self.native, 'scoped', None) is not None:
+            core.require(type(self.native.live_inventory) is primitives.preflight.LiveInventory and
+                         self.native.authorization == self.authorization, 'DIRECT_LIVE_COLLECTION_REQUIRED')
+            self.native.live_inventory.verify(self.inventory['collector'],
+                                              contract.SOURCE_HASHES['owner_week_preflight.py'])
         core.require(self.readiness()['status'] == 'READY', 'PRODUCTION_PLAN_NOT_READY')
 
     def check_boundary(self, stage, now, current, switch_receipt=None):
@@ -367,10 +385,14 @@ class StageExecutor:
             'VERIFY_NEW_ROUTE': (self.native.verify_new_route,),
             'STAGE_CONSUMERS': (self.native.stage_consumers,),
             'QUALIFY_CONSUMERS': (self.native.qualify_consumers,),
+            'PREPARE_LOGIN_LAUNCHER': (self.native.prepare_login_launcher,),
             'SWITCH_CONSUMERS': (self.native.switch_consumers_once,),
             'VERIFY_BINDINGS': (self.native.verify_live_bindings,),
             'RESTORE_OWN_TIMERS': (self.native.restore_owned_timers,),
         }
+        if getattr(self.native, 'scoped', None) is not None:
+            actions['PREPARE_NEW_GENERATION'] = tuple(partial(self.native.install_successor_grant, node)
+                                                    for node in ('NL1', 'NL2'))
         core.require(stage in actions, 'STAGE_REQUIRES_SPECIALIZED_INPUTS')
         commands = self.native.commands(self.candidate)[stage]
         directory = self.root / (str(adapter.STAGES.index(stage)).zfill(2) + '-dispatch')

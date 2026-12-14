@@ -8,6 +8,9 @@ import base64
 from dataclasses import dataclass
 from pathlib import Path
 import re
+import shlex
+import json
+import subprocess
 
 from scripts import owner_week_adapter as adapter
 from scripts import owner_week_preflight as preflight
@@ -59,15 +62,27 @@ class Command:
     paths: tuple[str, ...]
     modifying: bool
     source_sha256: str
+    native_plan_sha256: str | None = None
 
 
 class PinnedPrimitives:
-    def __init__(self, tools, predecessor_root, successor_root, login_source):
+    def __init__(self, tools, predecessor_root, successor_root, login_source, *, scoped=None, authorization=None,
+                 live_inventory=None):
         self.tools = Path(tools).absolute()
         self.predecessor_root = Path(predecessor_root).absolute()
         self.successor_root = Path(successor_root).absolute()
         self.login_source = Path(login_source).absolute()
         self.route, self.services, self.verifier = core.legacy_components(self.tools)
+        self.scoped = scoped
+        self.authorization = authorization
+        self.live_inventory = live_inventory
+
+    def scoped_composition(self):
+        from scripts import owner_week_native_plan
+        core.require(type(self.scoped) is dict and set(self.scoped) == {'candidate', 'previous', 'sources'},
+                     'NATIVE_SCOPE_REQUIRED')
+        return owner_week_native_plan.composition(self.successor_root, self.scoped['previous'],
+            self.scoped['candidate'], self.tools, self.scoped['sources'])
 
     def verify_sources(self):
         contract.verify_sources()
@@ -81,6 +96,17 @@ class PinnedPrimitives:
 
     def compatibility(self, previous, candidate):
         self.verify_sources()
+        if self.scoped is not None:
+            composition = self.scoped_composition()
+            core.require(self.scoped['candidate'].raw == candidate.raw and self.scoped['previous'] == previous,
+                         'NATIVE_SCOPED_CANDIDATE_CHANGED')
+            return dict(status='NOT_READY', production_plan_available=True,
+                candidate_sha256=candidate.sha256, native_plan_sha256=composition['plan']['_sha256'],
+                authorization='DETACHED_EXISTING_OPERATOR_SIGNATURE_REQUIRED',
+                blockers=['NATIVE_STAGE_TERMINAL_TRANSLATION',
+                          'LOGIN_RESOURCE_CATALOG_AND_PHYSICAL_ACCEPTANCE', 'ACTUAL_SWITCH_TTL_PHYSICAL_ACCEPTANCE',
+                          'FINAL_COMPOSITION_PHYSICAL_ACCEPTANCE'],
+                collect_to_switch_seconds=None, production_effects=0)
         value = candidate.value
         generation = value['generation']
         blockers = ['OWNER_AUTHORIZATION_PROVIDER', 'LIVE_COLLECTOR_PROVENANCE_PROVIDER',
@@ -146,11 +172,54 @@ class PinnedPrimitives:
             result[stage] = [Command(stage, function, 'RU' if function == 'scheduled_status' else 'RU+NL1+NL2',
                 'fc_week_verify.' + function, (), (root + '/plan.json',), False,
                 core.TOOL_HASHES['fc_week_verify.py'])]
+        if self.scoped is not None:
+            composition = self.scoped_composition()
+            native = composition['route']
+            plan = composition['plan']
+            recovery = composition['recovery']
+            def remote_command(stage, name, node, source, paths):
+                argv = tuple(native._ssh_argv(plan, node) + [shlex.join(['/usr/bin/python3', '-E', '-s', '-B', '-'])])
+                return Command(stage, name, node, 'PINNED_SCOPED_STDIN_PROGRAM', argv,
+                    tuple(paths), stage not in ('VERIFY_NEW_ROUTE', 'VERIFY_BINDINGS'),
+                    core.digest((native.REMOTE_COMMON + source).encode()), plan['_sha256'])
+            result['PREPARE_NEW_GENERATION'] = [remote_command('PREPARE_NEW_GENERATION', 'grants-' + node,
+                node, native.APPLY_GRANTS, [plan['paths']['grants_audit'],
+                    *plan['prestate'][node]['authorized_keys']]) for node in ('NL1', 'NL2')]
+            result['STAGE_NEW_ROUTE'][0] = remote_command('STAGE_NEW_ROUTE', 'prepare', 'RU', native.PREPARE_ROUTE,
+                [plan['paths']['audit'], plan['paths']['guard_package'], *plan['paths']['sockets'].values()])
+            owner = candidate.value['generation']['owner']
+            package = self.successor_root / 'owner-package'
+            owner_argv = ('systemd-run', '--user', '--quiet', '--unit=' + plan['paths']['owner_unit'],
+                '-p', 'Type=exec', '-p', 'Restart=on-failure', '-p', 'RestartSec=5',
+                '-p', 'RestartPreventExitStatus=78', '-p', 'StartLimitIntervalSec=0', '-p', 'UMask=0077',
+                '--setenv=SSH_AUTH_SOCK=' + plan['local']['agent_socket'], '/usr/bin/python3', '-I',
+                str(package / 'continuity_transport.py'), '--config', str(package / 'owner.json'),
+                '--sha256', contract.sha(owner))
+            result['STAGE_NEW_ROUTE'][1] = Command('STAGE_NEW_ROUTE', 'forward', 'OWNER+RU',
+                'fc_route_recovery.start_owner', owner_argv, (str(package),), True,
+                core.TOOL_HASHES['fc_week_route.py'], plan['_sha256'])
+            from scripts import owner_week_login_adapter
+            login_raw = owner_week_login_adapter.render(core.read_bound(self.login_source, core.binding(self.login_source)),
+                                                       plan, contract.sha(owner))
+            result['PREPARE_LOGIN_LAUNCHER'] = [Command('PREPARE_LOGIN_LAUNCHER', 'login-install', 'OWNER',
+                'BOUND_ACCEPTED_LOGIN_INSTALLER', ('/usr/bin/python3', '-I', str(package / 'scoped-login.py'), '--install'),
+                (str(package / 'scoped-login.py'), str(Path.home() / '.local/lib/family-connect' /
+                    ('owner-login-' + plan['operation']))), True, core.digest(login_raw), plan['_sha256'])]
+            for stage, source in (('STAGE_CONSUMERS', recovery.stage_source),
+                                  ('QUALIFY_CONSUMERS', recovery.qualify_source),
+                                  ('SWITCH_CONSUMERS', recovery.rebind_worker_source),
+                                  ('VERIFY_BINDINGS', BINDING_READBACK)):
+                result[stage] = [remote_command(stage, stage.lower(), 'RU', recovery.remote_source + source,
+                    [plan['paths']['audit'] + '/consumers', *recovery.manifest['roots'].values()])]
         return result
 
     def native_plan(self):
         self.verify_sources()
-        contract.authorize_production()
+        contract.authorize_production(self.authorization)
+        if self.scoped is not None:
+            core.require(self.compatibility(self.scoped['previous'], self.scoped['candidate'])['status'] == 'READY',
+                         'PRODUCTION_PLAN_NOT_READY')
+            return self.scoped_composition()['plan']
         return self.route.load_plan(self.successor_root)
 
     def validate_predecessor(self, trust, trusted_sha256, now):
@@ -159,27 +228,54 @@ class PinnedPrimitives:
 
     def live_preflight(self, previous, candidate, evidence):
         self.verify_sources()
-        contract.authorize_production()
-        return preflight.collect(previous.descriptor.value, candidate.value['generation'], self.tools,
+        return preflight.collect_authenticated(previous.descriptor.value, candidate.value['generation'], self.tools,
                                  self.predecessor_root, self.login_source, evidence)
 
     def install_successor_grants(self):
         self.native_plan()
+        if self.scoped is not None:
+            core.require(False, 'SCOPED_GRANTS_REQUIRE_INDIVIDUAL_DURABLE_DISPATCH')
         return self.route.apply_phase(self.successor_root, 'grants')
 
+    def install_successor_grant(self, node):
+        plan = self.native_plan()
+        core.require(node in ('NL1', 'NL2') and self.scoped is not None, 'SCOPED_GRANT_TARGET')
+        native = self.scoped_composition()['route']
+        native._fresh(plan)
+        return native._once(plan, 'grants-' + node, lambda: native.remote_json(plan, node,
+            native.APPLY_GRANTS, dict(plan=plan, node=node, cleanup_source=native.GRANT_CLEANUP),
+            timeout=90, evidence_dir=self.successor_root / 'evidence'))
+
     def install_ru_route(self):
-        self.native_plan()
+        plan = self.native_plan()
+        if self.scoped is not None:
+            native = self.scoped_composition()['route']
+            native._fresh(plan)
+            for node in ('NL1', 'NL2'):
+                native._receipt(plan, 'grants-' + node)
+            native._verify_grants(plan)
+            return native._once(plan, 'prepare', lambda: native.remote_json(plan, 'RU',
+                native.PREPARE_ROUTE, dict(plan=plan, cleanup_source=native.ROUTE_CLEANUP),
+                timeout=120, evidence_dir=self.successor_root / 'evidence'))
         return self.route.apply_phase(self.successor_root, 'prepare')
 
     def start_parallel_owner(self):
-        self.native_plan()
+        plan = self.native_plan()
+        if self.scoped is not None:
+            native = self.scoped_composition()['route']
+            native._fresh(plan)
+            return native._once(plan, 'forward', lambda: native.start_owner(plan))
         return self.route.apply_phase(self.successor_root, 'forward')
 
     def verify_new_route(self):
+        if self.scoped is not None:
+            return self.scoped_composition()['route'].verify_route(self.native_plan())
         return self.route.verify_route(self.native_plan())
 
     def consumers(self):
         self.native_plan()
+        if self.scoped is not None:
+            return self.scoped_composition()['recovery']
         return self.services.Recovery(self.successor_root, route_script=self.tools / 'fc_week_route.py')
 
     def stage_consumers(self):
@@ -189,7 +285,52 @@ class PinnedPrimitives:
         return self.consumers().qualify()
 
     def switch_consumers_once(self):
+        if self.scoped is not None:
+            core.require(type(self.live_inventory) is preflight.LiveInventory, 'DIRECT_LIVE_COLLECTION_REQUIRED')
+            plan = self.native_plan()
+            admission = self.live_inventory.switch_admission(self.scoped['candidate'], self.scoped['previous'], plan)
+            recovery = self.consumers()
+            payload = recovery.payload
+            recovery.payload = lambda **fields: payload(switch_admission=admission, **fields)
+            return recovery.rebind()
         return self.consumers().rebind()
+
+    def prepare_login_launcher(self):
+        from scripts import owner_week_login_adapter
+        plan = self.native_plan()
+        core.require(self.scoped is not None, 'SCOPED_LOGIN_PLAN_REQUIRED')
+        config = self.successor_root / 'owner-package/owner.json'
+        metadata = core.binding(config)
+        core.require(metadata['mode'] == 0o400 and metadata['sha256'] ==
+                     contract.sha(self.scoped['candidate'].value['generation']['owner']), 'LOGIN_CONFIG_METADATA')
+        core.read_bound(config, metadata)
+        raw = owner_week_login_adapter.render(core.read_bound(self.login_source, core.binding(self.login_source)),
+                                             plan, metadata['sha256'])
+        script = self.successor_root / 'owner-package/scoped-login.py'
+        native = self.scoped_composition()['route']
+        native.write_new(script, raw, 0o400)
+        result = subprocess.run(['/usr/bin/python3', '-I', str(script), '--install'],
+            stdin=subprocess.DEVNULL, capture_output=True, timeout=90)
+        core.require(result.returncode == 0, 'LOGIN_INSTALL_UNKNOWN_USE_READBACK')
+        observed = self.read_login_launcher()
+        return dict(operation=plan['operation'], plan_sha256=plan['_sha256'],
+                    result='SCOPED_LOGIN_INSTALL_OBSERVED', source_sha256=core.digest(raw), readback=observed)
+
+    def read_login_launcher(self):
+        from scripts import owner_week_login_adapter
+        plan = self.native_plan()
+        config = self.successor_root / 'owner-package/owner.json'
+        script = self.successor_root / 'owner-package/scoped-login.py'
+        expected = owner_week_login_adapter.render(core.read_bound(self.login_source, core.binding(self.login_source)),
+                                                  plan, core.binding(config)['sha256'])
+        core.require(core.read_bound(script, core.binding(script)) == expected, 'LOGIN_SOURCE_CHANGED')
+        result = subprocess.run(['/usr/bin/python3', '-I', str(script), '--verify'],
+            stdin=subprocess.DEVNULL, capture_output=True, timeout=30)
+        core.require(result.returncode == 0, 'LOGIN_VERIFY_FAILED')
+        observed = json.loads(result.stdout)
+        core.require(observed['operation'] == plan['operation'] and observed['expires_at'] == plan['expires_at'] and
+                     observed['result'] == 'OWNER_LOGIN_AUTOSTART_INSTALLED', 'LOGIN_READBACK_SCOPE')
+        return observed
 
     def verify_live_bindings(self):
         recovery = self.consumers()
@@ -237,12 +378,15 @@ class PinnedPrimitives:
 
     def observe_scheduled_services(self, baseline):
         plan = self.native_plan()
-        current = self.verifier.scheduled_status(plan)
-        result = self.verifier.evaluate_scheduled(baseline, current, plan)
+        verifier = self.scoped_composition()['verifier'] if self.scoped is not None else self.verifier
+        current = verifier.scheduled_status(plan)
+        result = verifier.evaluate_scheduled(baseline, current, plan)
         return dict(observation=current, evaluation=result, issuance_proven=False)
 
     def verify_current_material(self, baseline_operation, baseline_crl, now):
-        material = self.verifier.strict_verify_current(self.native_plan())
+        plan = self.native_plan()
+        verifier = self.scoped_composition()['verifier'] if self.scoped is not None else self.verifier
+        material = verifier.strict_verify_current(plan)
         sequence = contract.verify_material(material, now)
         core.require(material['operation_id'].startswith('scheduled-') and
                      material['operation_id'] != baseline_operation and sequence > baseline_crl,
@@ -252,16 +396,22 @@ class PinnedPrimitives:
     def readback(self, stage):
         self.native_plan()
         if stage in ('PREPARE_NEW_GENERATION', 'STAGE_NEW_ROUTE', 'VERIFY_NEW_ROUTE'):
+            if self.scoped is not None:
+                return self.scoped_composition()['route'].observe_status(self.successor_root)
             return self.route.observe_status(self.successor_root)
         if stage in ('STAGE_CONSUMERS', 'QUALIFY_CONSUMERS', 'SWITCH_CONSUMERS',
                      'VERIFY_BINDINGS'):
             return self.consumers().status()
         if stage == 'RESTORE_OWN_TIMERS':
             return self.read_timer_holds()
+        if stage == 'PREPARE_LOGIN_LAUNCHER':
+            return self.read_login_launcher()
         if stage == 'OBSERVE_SCHEDULED_SERVICES':
-            return self.verifier.scheduled_status(self.native_plan())
+            verifier = self.scoped_composition()['verifier'] if self.scoped is not None else self.verifier
+            return verifier.scheduled_status(self.native_plan())
         if stage == 'VERIFY_CURRENT_MATERIAL':
-            return self.verifier.strict_verify_current(self.native_plan())
+            verifier = self.scoped_composition()['verifier'] if self.scoped is not None else self.verifier
+            return verifier.strict_verify_current(self.native_plan())
         raise core.Rejected('NO_NATIVE_READBACK_FOR_STAGE')
 
 
