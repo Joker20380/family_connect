@@ -1,5 +1,8 @@
 # Documentation
 
+[14 December: applied finite emergency OWNER channel, automatic due renewal and client-path
+verification; separate scope, not weekly2B.1 acceptance](operators/emergency-owner-continuity.md).
+
 [14 December: monitor-failure diagnostics fixed; primary cause INCONCLUSIVE,
 consumed physical result remains NOT_ACCEPTED/UNKNOWN](releases/2026-12-13-process-lifecycle-qualification.md).
 

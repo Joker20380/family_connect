@@ -1,5 +1,42 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## Autonomous emergency channel — applied result, 14December13:14UTC
+
+Executed9a110069a42a1f3a6f6805717551e7f68eb76a27; operation recovery20261214-123559-259a9be5,
+plan8206a1d998905141bf315cf17d48ae6e01473fbb894805ee05468bf733eee560. Later explicit autonomous
+recovery authorization covered this finite, separately reviewed plan; historical NO_GO packets were not run.
+Prepare/grants/OWNER12:49:18–23; independent routes12:49:37; four-consumer probes12:50:43;
+own timer holds12:51:21; HTTP graceful drain/addressed HTTP+load rebind complete12:51:50;
+strict current material and exact own-hold restoration12:52:45. No unresolved modifying-phase outcome.
+
+The real timer triggered13:03:07 and finished13:04:22UTC, invocation27d9e1912c68452784623870683556bd.
+New scheduled1797253387-b621ecd297e133e3 is COMMITTED/CLEANED3/3; unchanged independent strict13:05:08
+verifies absent owners, common CRL/signatures/trust/identity, new leaves and current directories. CRL/floors27582,
+revision1; leaf/CRL expiry17:03:40, next policy due15:33:40UTC. Natural directory restored and exits0.
+This is actual scheduled issuance through the new production channel, not manual renewal or NOOP, and does
+not reclassify the historical sandbox6140e78afb0449fc or satisfy general2B.1 physical criteria.
+
+Signed HTTP profile/readiness both NL PASS; existing test identity/keys unchanged. NL1 original native probe
+passes repeatedly, including a new public-bootstrap connection after renewal with DNS3/3, HTTPS4/4 and NL1
+egress. NL2 authenticates/connects but original four-stream probes retain FAIL (HTTPS1/4,2/4,2/4; DNS not reached).
+Measured latest probe waits19.9s between family admission and completion of four serial opens, before starting
+TLS; first streams are already remote-half-closed. This is not sufficient proof of the underlying cause.
+Separate local-only sequential diagnosticb12279984da3895bdf58029b99cc3fea115861e8b1fa3eb1b7c3becaa1bc31dd
+passes13:13:56: same existing identity/current signed readiness, public bootstrap, DNS3/3, HTTPS4/4, NL2 egress.
+It changes only test scheduling/DNS order and event labels; no gateway/client policy or production binaries.
+The original multiplex acceptance remains FAIL; broader NL2 reliability and real-client UI coverage remain open.
+
+Finite grants/carriers end15December12:30:00UTC; OWNER forwarding12:29:59, HTTP stop-dispatch12:29:30.
+Local laptop/network/agent dependency remains; CA, private issuer custody, runtime14/serializer, enforcement,
+old receipts/configurations and42 pins preserved. No administrative credentials passed to consumers.
+Own VMs/containers/probes exited; accepted isolated run's disks/test authority removed. Earlier two isolated
+failures retain six stopped images,5237481472 allocated bytes, until independent retention review authorizes
+retirement. Reproducible preparation copies60076032B and diagnostic build scratch165400576B removed.
+At13:14:24UTC root free8875040768B/inodes8543032, LinuxData21160558592B/inodes18482061; mounted ext4,
+above12GiB. At12:24 baseline:8895660032B/8543279 and26618654720B/18483815. New private evidence allocation
+5457174528B, predominantly those six failure images; no global/historical cleanup. The live OWNER package
+is retained intentionally, not scratch. See [emergency operational scope](../operators/emergency-owner-continuity.md).
+
 ## Autonomous emergency channel — source/qualification checkpoint, 14December12:48UTC
 
 Later explicit owner permission supersedes the prior diagnostic-only mutation prohibition for this bounded

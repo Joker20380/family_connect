@@ -21,6 +21,20 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+14December13:14UTC — **Selected emergency recovery applied; bounded functional acceptance recorded.**
+New finite OWNER serves HTTP/profile/bootstrap, load, natural renewal and directory. Existing own test identity
+passes DNS/HTTPS through NL1 and sequentially through NL2; original NL2 four-stream probe failure remains
+unresolved and must not be relabelled PASS. No blind NL2 restart, client-policy change or new authority.
+Natural scheduled1797253387 is COMMITTED/CLEANED3/3, CRL27582; leaf/CRL expiry17:03:40, next due15:33:40UTC.
+Automatic consumers/timers use new bindings; do not replay this consumed emergency plan or execute NO_GO scripts.
+Before15December HTTP stop-dispatch12:29:30UTC, prepare an independently admitted successor. Forwarding
+headroom1800s boundary is11:59:59UTC, not a permitted time to begin preparation. Keep the laptop awake/online.
+Further NL2 reliability localization is separate from completed control-channel restoration; preserve its failures.
+Weekly2B.1 and automatic backend remain NOT_ACCEPTED/NOT_READY; no automatic continuation of those tasks.
+See [finite emergency runbook](operators/emergency-owner-continuity.md).
+
+### Earlier preparation selection
+
 14December12:48UTC — **Selected: autonomous emergency restoration, later explicit owner authorization.**
 Restore HTTP/profile/bootstrap and automatic renewal/directory using a new finite channel, not the NO_GO
 operator-admin package. Isolated four-consumer/both-NL channel qualification PASS; production apply next

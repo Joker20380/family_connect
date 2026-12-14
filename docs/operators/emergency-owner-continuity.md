@@ -1,0 +1,84 @@
+# Finite emergency OWNER continuity — 14 December 2026
+
+## Applied scope and authority
+
+The owner's explicit autonomous incident-recovery instruction authorized this separate finite
+channel and addressed consumer restarts after isolated qualification and fresh admission.
+It does **not** authorize replay of a consumed plan, disable R1.1 authorization, accept the
+weekly backend/2B.1, or promote the earlier operator-admin NO_GO package.
+
+Executed source checkpoint: `9a110069a42a1f3a6f6805717551e7f68eb76a27`.
+Applied operation: `recovery-20261214-123559-259a9be5`.
+Plan SHA256: `8206a1d998905141bf315cf17d48ae6e01473fbb894805ee05468bf733eee560`.
+Private reviewed plan, sealed bundle and durable intent/terminal receipts:
+`/mnt/data/family-connect-work/emergency-owner-20261214T1230Z/`.
+
+The emergency adapter reuses the accepted finite route/carrier implementations and preserves
+installed runtime14 and serializer bytes. The expired predecessor is only a checked source/config
+preimage, never a valid route admission. CA/trust, enforcement and client identities are unchanged;
+issuer/private authority stays on RU. Consumers receive neither administrative keys nor the agent.
+
+## Finite lifetime and dependencies
+
+| Resource | End, UTC |
+|---|---|
+| New grants/carriers | 15 December 2026 **12:30:00** |
+| OWNER forwarding | 15 December 2026 **12:29:59** |
+| HTTP stop-dispatch | 15 December 2026 **12:29:30** |
+
+New RU loopback routes are50212/NL1 and50196/NL2, with operation-specific sockets, proxy/socket
+units and carriers. Exact unit names, paths, command hashes and expiry-cleanup ownership are in
+the private immutable plan. The laptop must remain awake and connected; the existing local
+credential agent must remain available. Login persistence and an unattended weekly successor
+are **not** delivered here. Act before stop-dispatch; a certificate renewal does not extend OWNER.
+The forwarding1800s headroom boundary is15 December11:59:59UTC; it is not the time to start
+preparation/qualification. The existing AC idle-suspend setting was read as `nothing`; no power
+settings or SSH-agent state were changed.
+
+## Applied sequence and stop rules
+
+Fresh direct admission checked terminal current transaction, CLEANED archives, no owners/active
+writers, installed sources,42 pins, route capacity and current signed material. Historical completed
+recovery requests were matched to their results/archives and preserved, not erased or replayed.
+
+1. Prepare new RU-owned resources; add only bounded NL grants; launch finite OWNER.
+2. Independently verify both routes and grant bindings; stage four consumer carriers.
+3. Execute real read-only probes for all four consumer contracts through both new routes.
+4. Save exact timer prestate and take own holds; drain old HTTP; rebind once; restart HTTP/load.
+5. Independently read bindings/current signed material; restore only own timer holds.
+6. Observe native natural due renewal, directory restoration and existing-test-identity connections.
+
+Every modifying phase has a durable intent before its effect and a terminal receipt. These phases
+are now **consumed**: do not run the reviewed install/apply commands again. Keep the live OWNER
+package/carriers/grants until a separately admitted successor or their finite cleanup. Do not remove
+them as development scratch. The expired OLD channel is not a working rollback destination.
+
+For a lost response, missing terminal or inconsistent readback: preserve access, state and evidence;
+perform bounded independent reads only. Do not retry the effect, erase UNKNOWN, restore a potentially
+recovering timer blindly, or invoke the historical operator-admin review scripts. A new effect needs
+an exact state-bound reconciliation plan under the existing operator authority.
+
+## Acceptance boundary
+
+Three fresh isolated KVM3 channel qualifications were used: two retained fixture failures, then
+real SSH/systemd four-consumer/both-NL PASS. Twelve targeted source checks passed. Successful-run
+flush3/3, process/container cleanup and image/test-authority removal passed; shutdown was bounded
+forced, not proven graceful. This was not a full sandbox issuance or general2B.1 acceptance.
+
+Production route/consumer cutover completed12:51:50UTC; own timers restored12:52:45UTC.
+The real timer triggered renewal13:03:07UTC and exited0 at13:04:22UTC. Strict readback13:05:08UTC
+confirmed `scheduled-1797253387-b621ecd297e133e3`, COMMITTED/CLEANED3/3, owners absent,
+CRL/floors27582, revision1, common CRL, trust/signatures/identity and both current directories.
+Leaf/CRL expiry is14 December17:03:40UTC; policy due15:33:40UTC. This is a new issuance, not NOOP.
+Both automatic consumers retain verified new bindings; directory resumes naturally after renewal.
+
+Client acceptance is recorded separately in the dated checkpoint: real signed HTTP readiness/profile,
+public bootstrap, fresh handshake, DNS/HTTPS through the tunnel and expected egress. A systemd
+active state or HTTPS from a gateway is insufficient. Preserve failed probe results even if a later
+bounded diagnostic passes; do not promote a narrower test to multiplex/reliability acceptance.
+
+At13:14UTC basic new-connection acceptance is PASS for both test routes: NL1 passes the unchanged
+four-stream probe, NL2 passes a separately labelled sequential DNS/HTTPS diagnostic. Both use the
+existing own identity, current signed HTTP readiness and public bootstrap without administrative
+forwarding. Original NL2 four-stream failures remain preserved; broader multiplex reliability is
+not accepted by the narrower result. Actual customer devices/UI were not changed or directly observed.

@@ -1,5 +1,22 @@
 # Текущее состояние / Current state
 
+14December13:14UTC — **Autonomous emergency recovery: finite channel and automatic consumers restored.**
+Applied recovery20261214-123559-259a9be5 from9a110069 after fresh admission and scoped KVM qualification;
+not the operator-admin NO_GO packet. HTTP signed profile/readiness PASS for both NL; own existing identity
+connects via public bootstrap. NL1 original probe PASS repeatedly, including after renewal: DNS3/3, HTTPS4/4.
+NL2 sequential diagnostic PASS: DNS3/3, HTTPS4/4, verified NL2 egress; original four-stream probe remains FAIL
+(first streams can close before delayed TLS; root cause not proven). No NL2 transport-policy/binary change.
+Natural timer13:03:07→13:04:22 issued scheduled1797253387-b621ecd297e133e3, not NOOP. Unchanged strict13:05:08
+PASS: COMMITTED/CLEANED3/3, no owners, CRL/floors27582, revision1, trust/signatures and both directories.
+Leaf/CRL expiry17:03:40UTC, next policy due15:33:40UTC. Own timer holds restored; automatic directory runs PASS.
+New OWNER forwarding ends15December12:29:59UTC; HTTP stop-dispatch12:29:30, grants/carriers12:30:00.
+Laptop/network/existing local agent remain required; no weekly/login-persistence acceptance or indefinite access.
+42 pins preserved. Six failed-qualification images retained; successful-run disks/authority and own scratch cleaned.
+Historical UNKNOWN/NOT_ACCEPTED, R1.1 provider and overall2B.1 remain unchanged. No automatic next backend task.
+See [scope, stop rules and expiry action](operators/emergency-owner-continuity.md).
+
+### Earlier preparation checkpoint
+
 14December12:48UTC — **Autonomous emergency OWNER recovery in progress, explicitly authorized.**
 Finite new channel planned through15December12:30UTC; historical expired generation unchanged.
 Emergency adapter reuses pinned runtime/carrier helpers;12 targeted checks PASS. Separate networkless
