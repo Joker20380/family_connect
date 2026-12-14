@@ -38,13 +38,41 @@ units={unit:cr_validate_unit(unit,stage,installed) for unit in CR_UNITS}
 live={unit:cr_live(unit,stage,manifest) for unit in (CR_LOAD,CR_HTTP)} if installed else {}
 original_directories={role:cr_dir(path) for role,path in P['plan']['carriers']['roots'].items()}
 original_directories['load_view']=cr_dir(P['plan']['predecessor']['load_view'])
-print(json.dumps(dict(operation=P['plan']['operation'],plan_sha256=P['plan']['_sha256'],read_only=True,
+observation=dict(operation=P['plan']['operation'],plan_sha256=P['plan']['_sha256'],read_only=True,
  observed_at=int(time.time()),monotonic_ns=time.monotonic_ns(),boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
  records=records,record_bindings=record_bindings,directories=directories,original_directories=original_directories,
- files=files,view_files=view_files,units=units,live=live,
+ files=files,view_files=view_files,units=units,unit_uids={unit:cr_unit_uid(state) for unit,state in units.items()},live=live,
  controller_binding=binding(stage['controller_binding']['path']),application_binding=binding(stage['application_binding']['path']),
  timers={unit:cr_state(unit) for unit in CR_TIMERS},
- dropins={unit:binding(path) for unit,path in stage['dropins'].items()} if installed else {})))
+ dropins={unit:binding(path) for unit,path in stage['dropins'].items()} if installed else {})
+'''
+
+QUALIFICATION_READBACK = r'''
+qualification=cr_json(audit/'qualification.json')
+pending=cr_json(audit/'qualification-successor-pending.json')
+intent=cr_json(audit/'qualification-successor-intent.json')
+attempts=[]
+for path in sorted(audit.glob('qualification-*.json')):
+ record=cr_json(path)
+ if record.get('result')!='PROBE_EXIT_RECORDED':continue
+ prefix=record['evidence_prefix']
+ require(re.fullmatch('qualification-(root|root-directory|load|http)-[0-9]+',prefix) is not None,'PROBE_EVIDENCE_PATH')
+ attempts.append(dict(record=record,record_binding=binding(path),
+  stdout_b64=base64.b64encode(secure_read(audit/(prefix+'.stdout'))).decode(),
+  stderr_b64=base64.b64encode(secure_read(audit/(prefix+'.stderr'))).decode(),
+  stdout_binding=binding(audit/(prefix+'.stdout')),stderr_binding=binding(audit/(prefix+'.stderr'))))
+observation['qualification']=dict(final=qualification,pending=pending,intent=intent,attempts=attempts,
+ bindings={name:binding(audit/(name+'.json')) for name in ('qualification','qualification-successor-pending','qualification-successor-intent')})
+probe_units={}
+for kind in ('root','root-directory','load','http','load-successor-loadretry'):
+ suffix=kind+'-successor' if kind!='load-successor-loadretry' else kind
+ name='fc-qual-'+P['plan']['operation']+'-'+suffix+'.service'
+ current=unit_state(name,['LoadState','ActiveState','MainPID','ControlGroup'])
+ group=current.get('ControlGroup','')
+ require(not group or (group.startswith('/system.slice/') and '..' not in group),'PROBE_CGROUP_SCOPE')
+ current['cgroup_pids']=[] if not group else [pid for path in (Path('/sys/fs/cgroup')/group.lstrip('/')).rglob('cgroup.procs') for pid in path.read_text().split()]
+ probe_units[name]=current
+observation['qualification']['units']=probe_units
 '''
 
 GRANTS_READBACK = r'''
@@ -284,7 +312,7 @@ def expected_grants(plan, node):
 
 class NativeCommandAcceptance:
     def __init__(self, candidate, plan, cleanup_source, stage_intent=None, login_source=None,
-                 route_cleanup_source=None, dependencies=None, consumer_manifest=None):
+                 route_cleanup_source=None, dependencies=None, consumer_manifest=None, consumer_provenance=None):
         self.candidate = candidate
         self.plan = plan
         self.cleanup_sha256 = core.digest(cleanup_source.encode())
@@ -293,6 +321,7 @@ class NativeCommandAcceptance:
         self.stage_intent = stage_intent
         self.dependencies = dependencies
         self.consumer_manifest = consumer_manifest
+        self.consumer_provenance = consumer_provenance
         self.login_source = login_source
         self.route_cleanup_sha256 = core.digest(route_cleanup_source.encode()) if route_cleanup_source is not None else None
         core.require(plan['operation'] == candidate.value['operation'] and
@@ -333,7 +362,112 @@ class NativeCommandAcceptance:
             return self.route_observation(command, observed, now, intent['recorded_at'])
         if command.stage in ('STAGE_CONSUMERS', 'VERIFY_BINDINGS'):
             return self.consumers(command, observed)
+        if command.stage == 'QUALIFY_CONSUMERS':
+            return self.qualify(command, observed, intent['recorded_at'])
         raise core.Rejected('NATIVE_SEMANTIC_STAGE_NOT_IMPLEMENTED')
+
+    def qualify(self, command, observed, intent_at):
+        facts = self.consumers(command, observed)
+        proof = observed['qualification']
+        final, pending, intent = proof['final'], proof['pending'], proof['intent']
+        audit = self.plan['paths']['audit'] + '/consumers'
+        for name, value in (('qualification', final), ('qualification-successor-pending', pending),
+                            ('qualification-successor-intent', intent)):
+            core.require(value['operation'] == self.plan['operation'] and value['plan_sha256'] == self.plan['_sha256'] and
+                         proof['bindings'][name] == dict(path=audit + '/' + name + '.json', sha256=contract.sha(value),
+                                                        uid=0, gid=0, mode=0o600), 'QUALIFICATION_RECORD_BINDING')
+        core.require(final['result'] == 'READ_ONLY_QUALIFIED' and
+                     pending['result'] == 'PROBES_COMPLETE_SOURCE_RECHECK_PENDING' and
+                     intent_at <= pending['at'] <= final['at'] <= observed['observed_at'] and
+                     final['manifest_sha256'] == pending['manifest_sha256'] == facts['manifest_sha256'] and
+                     final['provenance'] == pending['provenance'] == self.consumer_provenance and
+                     final['results'] == pending['results'] and
+                     set(final['results']) == {'root', 'root-directory', 'load', 'http'}, 'QUALIFICATION_INCOMPLETE')
+        core.require(set(final['source_before']) == set(final['source_after']) == set(observed['gateway_sources']) ==
+                     {'NL1', 'NL2'}, 'QUALIFICATION_GATEWAY_SET')
+        for node, current in observed['gateway_sources'].items():
+            core.require(current['node'] == node and current['read_only'] is True and
+                         current['source_binding'] == final['source_before'][node]['source_binding'] ==
+                         final['source_after'][node]['source_binding'] and
+                         current['source_binding']['sha256'] == self.consumer_provenance['gateway_sha256'] and
+                         current['register_parse_before_effects'] is True and current['exact_eof_handler'] is True and
+                         final['at'] <= current['observed_at'] <= observed['observed_at'], 'QUALIFICATION_GATEWAY_CHANGED')
+        stage = observed['records']['staged']
+        expected_units = {'fc-qual-' + self.plan['operation'] + '-' + kind + '.service' for kind in
+                          ('root-successor', 'root-directory-successor', 'load-successor', 'http-successor',
+                           'load-successor-loadretry')}
+        core.require(set(proof['units']) == expected_units and all(value['cgroup_pids'] == [] and
+                     value.get('MainPID', '0') == '0' and value['ActiveState'] in ('inactive', 'failed')
+                     for value in proof['units'].values()), 'QUALIFICATION_PROCESSES_REMAIN')
+        accepted = {}
+        for kind, role, unit in (('root', 'root', adapter.UNITS['renewal']),
+                                ('root-directory', 'root', adapter.UNITS['directory']),
+                                ('load', 'load', adapter.UNITS['load']), ('http', 'http', adapter.UNITS['http'])):
+            summary = final['results'][kind]
+            matching = [attempt for attempt in proof['attempts'] if attempt['record']['kind'] == kind and
+                        attempt['record']['exit'] == 0 and attempt['record']['stdout_sha256'] == summary['stdout_sha256']]
+            core.require(len(matching) == 1 and summary['exit'] == 0, 'QUALIFICATION_ATTEMPT_NOT_UNIQUE')
+            attempt = matching[0]
+            record = attempt['record']
+            prefix = record['evidence_prefix']
+            core.require(re.fullmatch('qualification-' + kind + '-[0-9]+', prefix) and
+                         record['operation'] == self.plan['operation'] and record['plan_sha256'] == self.plan['_sha256'] and
+                         intent_at <= record['at'] <= pending['at'] and attempt['record_binding'] ==
+                         dict(path=audit + '/' + prefix + '.json', sha256=contract.sha(record), uid=0, gid=0, mode=0o600),
+                         'QUALIFICATION_ATTEMPT_CUSTODY')
+            streams = {}
+            for name in ('stdout', 'stderr'):
+                raw = base64.b64decode(attempt[name + '_b64'], validate=True)
+                core.require(len(raw) <= 8 * 1024 * 1024 and core.digest(raw) == record[name + '_sha256'] ==
+                             summary[name + '_sha256'] and attempt[name + '_binding'] ==
+                             dict(path=audit + '/' + prefix + '.' + name, sha256=core.digest(raw), uid=0, gid=0, mode=0o600),
+                             'QUALIFICATION_RAW_EVIDENCE_CHANGED')
+                streams[name] = raw
+            probe = json.loads(streams['stdout'])
+            core.require(probe == summary['probe'] and probe['kind'] == role and probe['read_only'] is True and
+                         probe['uid'] == stage['unit_uids'][unit] == observed['unit_uids'][unit],
+                         'QUALIFICATION_PROBE_IDENTITY')
+            identity = probe['identity']
+            suffix = '-loadretry' if record.get('probe_attempt', 1) == 2 and kind == 'load' else ''
+            core.require(type(identity['pid']) is int and identity['pid'] > 0 and
+                         type(identity['start_ticks']) is int and identity['start_ticks'] > 0 and
+                         identity['cgroup'] == '0::/system.slice/fc-qual-' + self.plan['operation'] + '-' + kind + '-successor' + suffix + '.service' and
+                         re.fullmatch(r'mnt:\[[0-9]+\]', identity['mount_namespace']) and
+                         identity['wrapper_sha256'] == self.consumer_manifest['files'][self.consumer_manifest['roots'][role] + '/ssh']['sha256'],
+                         'QUALIFICATION_PROCESS_OR_NAMESPACE')
+            routes = stage['probe_routes_by_unit'][unit]
+            expected = [(route['argv'], repeat + 1) for route in routes for repeat in range(3 if role == 'load' else 1)]
+            core.require([(entry['argv'], entry['attempt']) for entry in probe['results']] == expected,
+                         'QUALIFICATION_ROUTE_COVERAGE')
+            for entry in probe['results']:
+                stdout = base64.b64decode(entry['stdout_b64'], validate=True)
+                stderr = base64.b64decode(entry['stderr_b64'], validate=True)
+                request = base64.b64decode(entry['request_b64'], validate=True)
+                core.require(len(stdout) == entry['stdout_bytes'] < 1048576 and len(stderr) == entry['stderr_bytes'] < 1048576 and
+                             core.digest(stdout) == entry['stdout_sha256'] and core.digest(stderr) == entry['stderr_sha256'] and
+                             entry['target'] == entry['argv'][-2] and entry['action'] == entry['argv'][-1] and
+                             entry['exit'] == (1 if role == 'http' else 0), 'QUALIFICATION_RAW_ROUTE_RESULT')
+                if role == 'http':
+                    core.require(request == stdout == b'' and stderr == b'Open AWG service unavailable\n',
+                                 'QUALIFICATION_HTTP_EOF_NOT_REGISTRATION')
+                elif role == 'root':
+                    question, answer = json.loads(request), json.loads(stdout)
+                    source = stage['source_by_host'][entry['target']]
+                    core.require(question == dict(schema=1, operation='CREDENTIAL_RENEWAL_RPC', request=dict(schema=1,
+                        role='NL', action='inspect', operation_id=self.plan['operation'] + '-inspect',
+                        expected_source_sha256=source, payload=None)) and
+                        set(answer) == {'schema', 'role', 'operation_id', 'action', 'source_sha256', 'result', 'payload'} and
+                        answer['schema'] == 1 and answer['role'] == 'NL' and answer['action'] == 'inspect' and
+                        answer['operation_id'] == self.plan['operation'] + '-inspect' and answer['source_sha256'] == source and
+                        answer['result'] == 'PASS', 'QUALIFICATION_RPC_RESPONSE')
+                else:
+                    core.require(request == b'' and 0 <= entry['elapsed_seconds'] < 6 and stdout,
+                                 'QUALIFICATION_LOAD_RESULT')
+            accepted[kind] = dict(stdout_sha256=record['stdout_sha256'], identity=identity, routes=expected)
+        facts['qualification'] = accepted
+        facts['issuance_proven'] = False
+        facts['http_registration_proven'] = False
+        return facts
 
     def consumers(self, command, observed):
         core.require(command.target == 'RU' and self.consumer_manifest is not None, 'CONSUMER_READBACK_SCOPE')

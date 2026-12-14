@@ -1,6 +1,8 @@
 """Offline native consumer observations, not physical systemd qualification."""
 
 import copy
+import base64
+import json
 from dataclasses import asdict, replace
 from pathlib import Path
 
@@ -22,7 +24,7 @@ def consumers(native_package):
     candidate, plan = native_package['candidate'], composition['plan']
     manifest = composition['recovery'].manifest
     reader = acceptance.NativeCommandAcceptance(candidate, plan, composition['route'].GRANT_CLEANUP,
-                                                consumer_manifest=manifest)
+        consumer_manifest=manifest, consumer_provenance=composition['recovery'].provenance)
     paths = plan['paths']
     audit = paths['audit'] + '/consumers'
     def file_entry(path, entry):
@@ -135,6 +137,114 @@ def test_offline_bindings_reject_changed_native_resources(installed_consumers, c
     else:
         observed['units'][unit]['NeedDaemonReload'] = 'yes'
     with pytest.raises(core.Rejected):
+        reader.verify(command, intent, evidence, intent['recorded_at'] + 2)
+
+
+@pytest.fixture
+def qualified_consumers(consumers):
+    reader, command, intent, evidence = consumers
+    observed = copy.deepcopy(evidence['observation'])
+    stage = observed['records']['staged']
+    stage['unit_uids'], stage['probe_routes_by_unit'], stage['source_by_host'] = {}, {}, {}
+    manifest = reader.consumer_manifest
+    audit = reader.plan['paths']['audit'] + '/consumers'
+    now = observed['observed_at']
+    results, attempts = {}, []
+    for kind, role, unit in (('root', 'root', adapter.UNITS['renewal']), ('root-directory', 'root', adapter.UNITS['directory']),
+                             ('load', 'load', adapter.UNITS['load']), ('http', 'http', adapter.UNITS['http'])):
+        routes = manifest['configs'][role]['routes']
+        uid = routes[0].get('uid', 0)
+        routes = [route for route in routes if route.get('uid', 0) == uid]
+        stage['probe_routes_by_unit'][unit] = routes
+        stage['unit_uids'][unit] = uid
+        answers = []
+        for route in routes:
+            target = route['argv'][-2]
+            stage['source_by_host'][target] = '7' * 64
+            request, stdout, stderr = b'', b'load output', b''
+            if role == 'root':
+                question = dict(schema=1, role='NL', action='inspect', operation_id=reader.plan['operation'] + '-inspect',
+                                expected_source_sha256='7' * 64, payload=None)
+                request = core.canonical(dict(schema=1, operation='CREDENTIAL_RENEWAL_RPC', request=question))
+                stdout = core.canonical(dict(schema=1, role='NL', action='inspect',
+                    operation_id=question['operation_id'], source_sha256='7' * 64, result='PASS', payload={}))
+            elif role == 'http':
+                stdout, stderr = b'', b'Open AWG service unavailable\n'
+            for attempt in range(3 if role == 'load' else 1):
+                answers.append(dict(argv=route['argv'], target=target, action=route['argv'][-1], attempt=attempt + 1,
+                    request_b64=base64.b64encode(request).decode(), stdout_b64=base64.b64encode(stdout).decode(),
+                    stderr_b64=base64.b64encode(stderr).decode(), stdout_bytes=len(stdout), stderr_bytes=len(stderr),
+                    stdout_sha256=core.digest(stdout), stderr_sha256=core.digest(stderr),
+                    exit=1 if role == 'http' else 0, elapsed_seconds=0.1))
+        probe = dict(kind=role, uid=uid, results=answers, read_only=True, identity=dict(pid=123,
+            start_ticks=456, cgroup='0::/system.slice/fc-qual-' + reader.plan['operation'] + '-' + kind + '-successor.service',
+            mount_namespace='mnt:[123]', wrapper_sha256=manifest['files'][manifest['roots'][role] + '/ssh']['sha256']))
+        stdout, stderr = core.canonical(probe), b''
+        summary = dict(exit=0, elapsed_seconds=0.5, stdout_sha256=core.digest(stdout), stderr_sha256=core.digest(stderr))
+        prefix = 'qualification-' + kind + '-123'
+        record = dict(operation=reader.plan['operation'], plan_sha256=reader.plan['_sha256'], at=now,
+            result='PROBE_EXIT_RECORDED', kind=kind, evidence_prefix=prefix, probe_attempt=1, **summary)
+        attempts.append(dict(record=record, stdout_b64=base64.b64encode(stdout).decode(), stderr_b64='',
+            record_binding=dict(path=audit + '/' + prefix + '.json', sha256=contract.sha(record), uid=0, gid=0, mode=0o600),
+            stdout_binding=dict(path=audit + '/' + prefix + '.stdout', sha256=core.digest(stdout), uid=0, gid=0, mode=0o600),
+            stderr_binding=dict(path=audit + '/' + prefix + '.stderr', sha256=core.digest(stderr), uid=0, gid=0, mode=0o600)))
+        results[kind] = dict(summary, probe=probe, retry=None)
+    sources = {node: dict(node=node, read_only=True, observed_at=now, register_parse_before_effects=True,
+        exact_eof_handler=True, source_binding=dict(path='/offline/gateway.py', uid=0, gid=0, mode=0o755,
+        sha256=reader.consumer_provenance['gateway_sha256'])) for node in ('NL1', 'NL2')}
+    pending = dict(operation=reader.plan['operation'], plan_sha256=reader.plan['_sha256'], at=now,
+        result='PROBES_COMPLETE_SOURCE_RECHECK_PENDING', manifest_sha256=contract.sha(manifest),
+        results=results, provenance=reader.consumer_provenance)
+    final = dict(pending, result='READ_ONLY_QUALIFIED', source_before=sources, source_after=sources)
+    qualification_intent = dict(operation=reader.plan['operation'], plan_sha256=reader.plan['_sha256'], at=now)
+    observed['gateway_sources'] = copy.deepcopy(sources)
+    observed['unit_uids'] = copy.deepcopy(stage['unit_uids'])
+    observed['qualification'] = dict(final=final, pending=pending, intent=qualification_intent, attempts=attempts,
+        bindings={name: dict(path=audit + '/' + name + '.json', sha256=contract.sha(value), uid=0, gid=0, mode=0o600)
+            for name, value in (('qualification', final), ('qualification-successor-pending', pending),
+                                 ('qualification-successor-intent', qualification_intent))},
+        units={'fc-qual-' + reader.plan['operation'] + '-' + kind + '.service':
+            dict(ActiveState='inactive', MainPID='0', cgroup_pids=[]) for kind in
+            ('root-successor', 'root-directory-successor', 'load-successor', 'http-successor', 'load-successor-loadretry')})
+    observed['record_bindings']['staged']['sha256'] = contract.sha(stage)
+    command = replace(command, stage='QUALIFY_CONSUMERS', name='qualify_consumers')
+    intent = dict(intent, command=asdict(command))
+    return reader, command, intent, reader.envelope(command, intent, observed)
+
+
+def test_offline_qualification_requires_raw_native_probe_evidence(qualified_consumers):
+    reader, command, intent, evidence = qualified_consumers
+    facts = reader.verify(command, intent, evidence, evidence['observation']['observed_at'])
+    assert set(facts['qualification']) == {'root', 'root-directory', 'load', 'http'}
+    assert facts['issuance_proven'] is facts['http_registration_proven'] is False
+    compile(acceptance.CONSUMERS_READBACK + acceptance.QUALIFICATION_READBACK + '\nprint(json.dumps(observation))',
+            '<qualification-readback>', 'exec')
+
+
+@pytest.mark.parametrize('changed', ['missing_attempt', 'duplicate_attempt', 'raw_hash', 'foreign_gateway',
+                                    'remaining_process', 'missing_unit', 'uid', 'producer_only'])
+def test_offline_qualification_does_not_accept_summary_or_stale_resource(qualified_consumers, changed):
+    reader, command, intent, evidence = qualified_consumers
+    evidence = copy.deepcopy(evidence)
+    observed = evidence['observation']
+    proof = observed['qualification']
+    if changed == 'missing_attempt':
+        proof['attempts'].pop()
+    elif changed == 'duplicate_attempt':
+        proof['attempts'].append(copy.deepcopy(proof['attempts'][0]))
+    elif changed == 'raw_hash':
+        proof['attempts'][0]['stdout_b64'] = base64.b64encode(b'{"result":"PASS"}').decode()
+    elif changed == 'foreign_gateway':
+        observed['gateway_sources']['NL1']['source_binding']['sha256'] = '8' * 64
+    elif changed == 'remaining_process':
+        next(iter(proof['units'].values()))['cgroup_pids'] = ['123']
+    elif changed == 'missing_unit':
+        proof['units'].pop(next(iter(proof['units'])))
+    elif changed == 'uid':
+        observed['unit_uids'][adapter.UNITS['load']] += 1
+    else:
+        observed['qualification'] = dict(result='PASS')
+    with pytest.raises((core.Rejected, KeyError)):
         reader.verify(command, intent, evidence, intent['recorded_at'] + 2)
 
 

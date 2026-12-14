@@ -27,7 +27,16 @@ directory ownership/contents, four unit definitions, mounts/dropins and live loa
 and socket bindings. A bounded read-only production observation reproduced the directory catalog
 defect: all four approved consumer directories are0755, not0700; the new catalog reflects that.
 61 focused offline consumer/native-plan checks pass with unchanged source hashes during execution.
-Qualification, switch and timer stage acceptance still fail closed; implementation continues.
+QUALIFY_CONSUMERS now checks retained raw probe responses, exact argv/UID/wrapper/cgroup,
+four-consumer coverage, both current gateway sources and absence of remaining probe processes.
+Its HTTP EOF check is explicitly negative-only; probes do not prove issuance or registration.
+70 focused offline consumer/native-plan checks pass with stable source hashes. Switch/timer and
+final stages remain unfinished; implementation continues, no full-path preboot or physical PASS.
+Read-only21:20UTC observed natural scheduled1797283101: COMMITTED/CLEANED3/3/no owners,
+CRL27585, expiry15December01:19:02UTC, due14December23:49:02UTC. The21:19 initial transaction
+was NL_QUIESCED, not a failure; the bounded strict observer reached COMMITTED_CLEANED_CURRENT.
+Emergency OWNER is active with NRestarts1 and a new PID/invocation versus18:38; no cause inferred
+and no OWNER/timer/consumer mutation was performed by this continuation.
 Legacy immutable dispatch records can be resolved without rewriting their original context.
 Compound boundaries compare verified first-subcommand resources instead of requiring them absent.
 Missing legacy grant receipts are exposed only through a fully verified command/stage chain;

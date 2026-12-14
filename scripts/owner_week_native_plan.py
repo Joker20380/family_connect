@@ -72,6 +72,22 @@ def switch_worker(services, original):
     return result
 
 
+def native_probe(original):
+    source = replace_once(original, 'import hashlib,json,os,subprocess,sys,time',
+                          'import base64,hashlib,json,os,subprocess,sys,time\nfrom pathlib import Path')
+    source = replace_once(source, "results.append(dict(target=item['argv'][-2]",
+        "results.append(dict(argv=item['argv'],request_b64=base64.b64encode(raw).decode(),"
+        "stdout_b64=base64.b64encode(value.stdout).decode(),stderr_b64=base64.b64encode(value.stderr).decode(),"
+        "target=item['argv'][-2]")
+    source = replace_once(source, "print(json.dumps(dict(kind=Q['kind'],uid=os.geteuid(),results=results,read_only=True)))",
+        "print(json.dumps(dict(kind=Q['kind'],uid=os.geteuid(),results=results,read_only=True,"
+        "identity=dict(pid=os.getpid(),start_ticks=int(Path('/proc/self/stat').read_text().rsplit(')',1)[1].split()[19]),"
+        "cgroup=Path('/proc/self/cgroup').read_text().strip(),mount_namespace=os.readlink('/proc/self/ns/mnt'),"
+        "wrapper_sha256=hashlib.sha256(Path('/usr/bin/ssh').read_bytes()).hexdigest()))))")
+    compile(source, '<native-qualification-probe>', 'exec')
+    return source
+
+
 def programs(previous, candidate, tools, frozen):
     route, services, _ = core.legacy_components(tools)
     native, consumers, _, _ = route.load_components(frozen)
@@ -228,6 +244,8 @@ def composition(directory, previous, candidate, tools, sources):
     services.build_carriers = carriers
     services.week_rebind_worker = lambda original: switch_worker(accepted_services, original)
     recovery = services.Recovery(directory, route_script=Path(tools) / 'fc_week_route.py')
+    recovery.probe_source = native_probe(recovery.probe_source)
+    recovery.provenance['probe_sha256'] = core.digest(recovery.probe_source.encode())
     core.require(set(recovery.manifest['files']) == set(candidate.value['generation']['carriers']['files']),
                  'NATIVE_CARRIER_FILE_SET')
     return dict(plan=plan, route=route, services=services, recovery=recovery, bridge=bridge, verifier=verifier,

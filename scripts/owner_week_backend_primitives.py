@@ -329,7 +329,8 @@ class PinnedPrimitives:
         return command_acceptance.NativeCommandAcceptance(self.scoped['candidate'], composition['plan'],
             composition['route'].GRANT_CLEANUP, stage_intent, login_source=login,
             route_cleanup_source=composition['route'].ROUTE_CLEANUP,
-            dependencies=self.command_dependencies(stage_intent), consumer_manifest=composition['recovery'].manifest)
+            dependencies=self.command_dependencies(stage_intent), consumer_manifest=composition['recovery'].manifest,
+            consumer_provenance=composition['recovery'].provenance)
 
     def command_dependencies(self, stage_intent):
         if stage_intent is None or stage_intent['stage'] != 'VERIFY_NEW_ROUTE':
@@ -368,9 +369,16 @@ class PinnedPrimitives:
         composition = self.scoped_composition()
         plan = composition['plan']
         core.require(command in self.commands(self.scoped['candidate'])[command.stage], 'READBACK_COMMAND_CHANGED')
-        if command.stage in ('STAGE_CONSUMERS', 'VERIFY_BINDINGS'):
-            observed = composition['recovery'].remote(command_acceptance.CONSUMERS_READBACK,
+        if command.stage in ('STAGE_CONSUMERS', 'QUALIFY_CONSUMERS', 'VERIFY_BINDINGS'):
+            program = command_acceptance.CONSUMERS_READBACK
+            gateway_sources = None
+            if command.stage == 'QUALIFY_CONSUMERS':
+                program += command_acceptance.QUALIFICATION_READBACK
+                gateway_sources = composition['recovery']._source_proofs()
+            observed = composition['recovery'].remote(program + '\nprint(json.dumps(observation))',
                 composition['recovery'].payload(installed=command.stage == 'VERIFY_BINDINGS'), timeout=60)
+            if command.stage == 'QUALIFY_CONSUMERS':
+                observed['gateway_sources'] = gateway_sources
             return self.command_acceptance(stage_intent).envelope(command, intent, observed)
         if command.stage == 'VERIFY_NEW_ROUTE':
             reader = self.command_acceptance(stage_intent)

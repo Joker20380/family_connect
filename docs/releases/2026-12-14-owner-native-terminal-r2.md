@@ -6,6 +6,23 @@ No product/client version, installed service, public artifact, catalog or policy
 
 ## Continuing execution: independent route observation
 
+Qualification composition now retains each native probe's exact argv/request/response bytes and
+process/namespace/wrapper identity in the existing private native receipts. Independent readback
+checks byte digests/custody, operation scope, all four probe streams, current NL source bindings,
+UID, own cgroup and absence of remaining probe processes. HTTP EOF remains a negative-only test;
+inspect/NOOP do not prove issuance.70 focused locked consumer/native-plan checks PASS in14.00s,
+with unchanged executable-source hashes throughout. These are offline tests, not the physical gate.
+Consumer source checkpoint8954ebc8 was pushed and remote-verified. First unsupported terminal
+is now SWITCH_CONSUMERS; strict isolated admission and initial/final composition remain ongoing.
+
+The requested first post21:03:47 due observation completed read-only: scheduled-1797283101-907342e1fa0293ba
+started21:18:21UTC. At21:19:01 it was NL_QUIESCED; strict observation21:20:00 confirmed
+COMMITTED_CLEANED_CURRENT, CLEANED3/3 and no owners, CRL27585, leaves/CRL expiry
+15December01:19:02UTC, next due14December23:49:02UTC. Evidence is retained in private
+next-transaction-observation-1797283140. No manual renewal. The OWNER is active/running,
+NRestarts1, with a different PID/invocation than18:38. This is not a claim of unchanged process
+lifetime or a diagnosis of the restart; this continuation made no production effect.
+
 Subsequent consumer composition: STAGE_CONSUMERS and VERIFY_BINDINGS independently inspect
 exact manifest and copied load-view files, original stage/prestate custody, directory listings and
 ownership, four unit definitions, mounts, exact dropins and live load/HTTP invocations and sockets.

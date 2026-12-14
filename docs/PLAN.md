@@ -48,7 +48,9 @@ contract/backend/recovery regression checks also pass. This does not satisfy ful
 STAGE_CONSUMERS/VERIFY_BINDINGS now have native resource validators (61 focused offline checks).
 A read-only actual directory observation confirmed0755 for the four carrier/view roots; the new
 catalog corrects the former0700 assumption. No production files were changed.
-The first unsupported stage terminal is QUALIFY_CONSUMERS; qualification/switch/timers, native generation,
+QUALIFY_CONSUMERS validates raw probe evidence, source bindings and probe cleanup (70 focused
+offline consumer/native-plan checks). EOF/inspect do not become registration/issuance evidence.
+The first unsupported stage terminal is SWITCH_CONSUMERS; switch/timers, native generation,
 strict isolated admission and full physical qualification remain open.
 Sourcec329c044 is pushed/remote-verified; diagnostic sealed capsule04bcf776 passes preboot only.
 Immutable reviewc4e08faa records NO_GO and the missing gates; it is not an executable admission.
@@ -58,6 +60,9 @@ Do not promote offline/process-death file fixtures, the earlier16/16 matrix or s
 Preserve emergency OWNER, old authority/images/UNKNOWN and42pins. Natural18:33:17UTC post-due
 production issuance was observed read-only at18:38:15UTC: COMMITTED/CLEANED3/3/no owners, CRL27584,
 expiry22:33:47UTC/due21:03:47UTC. No manual renewal. Current successor applicability NO_GO.
+New bounded read-only observation21:20UTC confirms scheduled1797283101/CLEANED3/3/no owners,
+CRL27585, expiry15December01:19:02UTC/due14December23:49:02UTC. OWNER active, NRestarts1;
+its PID/invocation differ from18:38. No manual renewal or production mutation.
 [Exact intermediate results and gates](releases/2026-12-14-owner-native-terminal-r2.md).
 
 ### Earlier R1 checkpoint for the same selected work
