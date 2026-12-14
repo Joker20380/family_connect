@@ -1,5 +1,25 @@
 # Текущее состояние / Current state
 
+14December — **ACTUAL-SCHEDULED-ISSUANCE-FINAL-PHYSICAL-R1: one attempt consumed; NOT_ACCEPTED; STOP.**
+Executed4ef62465, unchanged qualified capsule28/3c34dcb1; sandbox6140e78afb0449fc,
+scheduled-1797223944-aed57d88167d31f0. Real KVM3/PID1, initial directory, READY and renewal timer ran.
+First failure at73.401s: AUTOMATIC_RENEWAL / issuance-status / FileNotFoundError `/proc/495/stat`;
+495 is the lifecycle/process monitor. No code change/retry/replay after failure. Inside/launcher/reader1/1/1.
+Actual renewal PARTIAL, NOT NOT_RUN: both NL have signed leaf/CRL and floors1→2, expiry08:52:45UTC.
+COMMITTED/CLEANED3/3 UNKNOWN: stopped RU says RU_PROMOTED/commit_decided=false, NL1 owner RESUMED,
+NL2 CLEANED; RU flush UNKNOWN, NL flush2/2 PASS. Do not reconcile those records by assumption.
+Saved raw lifecycle window/graph PASS10874events/loss0, but complete operation coverage, exact execution
+bindings/cardinality and final four-reference release remain UNKNOWN/NOT_RUN. No substantive PASS.
+Forced shutdown3/3; own process/container/socket absence PASS. New3failure images/authority retained,
+about2.374GB evidence total; prior42pins/17sources/runtime14/serializer/28protected images/91files unchanged.
+Production separately healthy04:46:47UTC: scheduled-1797222762-03b90e0475842c26, strict CLEANED3/3,
+CRL27579, expiry08:33:13UTC/due07:03:13UTC; OWNER active/NRestarts59. Production mutations0,
+sandbox production connections/mutations0/0. Historical22:47 UNKNOWN remains UNKNOWN.
+Overall2B.1 NOT_ACCEPTED; production apply/readiness NOT_READY. No R1.1/2B.2/authority transfer or next task.
+See [physical result and separate production checkpoints](releases/2026-12-13-process-lifecycle-qualification.md).
+
+### Prior lifecycle checkpoint — historical conditional stop
+
 13December — **PROCESS-LIFECYCLE-QUALIFICATION-R1: technical qualification PASS;
 full issuance BLOCKED/NOT_RUN; STOP.** Same dad9, base fefa07e5; no extra session/worktree/agent.
 One NIC-free KVM VM, pinned6.1.0-53/systemd PID1: actual ftrace fork/exec/exit, passive executable-FD

@@ -1,5 +1,21 @@
 # OWNER week-to-week preparation v1
 
+## ACTUAL-SCHEDULED-ISSUANCE-FINAL-PHYSICAL-R1 — consumed, 14 December
+
+The separately authorized one-shot run6140e78afb0449fc executed4ef62465/capsule28 unchanged.
+Production strict04:46:47UTC passed before VM admission; this was not a bypass of the prior health gate.
+First refusal: `AUTOMATIC_RENEWAL`, `issuance-status`, missing `/proc/495/stat`;495 was the process/
+lifecycle monitor, not a proven missing launcher. `observation_health()` calls `sandbox.process_start()`;
+no independent evidence establishes why that monitor exited. Do not patch/restart/replay this operation.
+Real scheduled operation1797223944-aed57d88167d31f0 advanced both NL materials; COMMITTED/CLEANED3/3
+is UNKNOWN, not NOT_RUN and not PASS. RU flush timed out; stopped-disk RU/NL states disagree.
+Raw lifecycle receipt was recovered read-only from the stopped RU disk: internally complete window,
+loss0, but no complete operation monitor receipt or final release4. Never substitute raw-window PASS
+for execution cardinality/lineage, invocation coverage, service completion or independent acceptance.
+Pre-cleanup/final readers reject; preserve all3new images/test authority and raw evidence until separately
+authorized resolution. Forced-stop3/3 is not graceful poweroff. No new VM/retry is authorized by this text.
+See [full results and retention](../releases/2026-12-13-process-lifecycle-qualification.md).
+
 ## PROCESS-LIFECYCLE-QUALIFICATION-R1 — bounded guest execution contract
 
 This is sandbox-only, not production tracing or renewal permission. The selected13December task ended

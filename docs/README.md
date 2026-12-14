@@ -1,7 +1,7 @@
 # Documentation
 
-[13 December: PROCESS-LIFECYCLE-QUALIFICATION-R1; one technical VM qualified and removed,
-full sandbox issuance blocked by production post-due failure](releases/2026-12-13-process-lifecycle-qualification.md).
+[14 December: one actual scheduled three-VM attempt; lost process monitor, partial renewal,
+UNKNOWN retained, overall2B.1 NOT_ACCEPTED; separate production strict PASS](releases/2026-12-13-process-lifecycle-qualification.md).
 
 [12 December: OWNER week-to-week preparation, port-order correction, live read-only
 preflight and isolated integration adapter; no production apply](releases/2026-12-12-owner-week-successor.md).

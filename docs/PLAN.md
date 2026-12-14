@@ -21,6 +21,20 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+14December — **Selected ACTUAL-SCHEDULED-ISSUANCE-FINAL-PHYSICAL-R1 finished at first refusal; STOP.**
+Dependencies verified:4ef62465, accepted675/109 receipts/source hashes, capsule28 including both lifecycle
+modules, preservation and fresh production strict04:46:47UTC. No repeated suites or technical VM.
+Exactly one fresh KVM3 attempt6140e78afb0449fc; actual scheduled operation1797223944-aed57d88167d31f0
+partially executed. First refusal: lost monitor PID495 during issuance-status at AUTOMATIC_RENEWAL.
+Both NL material advancement verified; distributed COMMITTED/CLEANED and full process window UNKNOWN.
+Independent pre-cleanup/final readers reject; RU flush UNKNOWN, forced-stop3/3, retain3disks/authority.
+Physical gate remains OPEN/NOT_ACCEPTED; accumulated ROOT/LOAD/HTTP/SWITCH/LOGIN/TIMER acceptance is
+preserved but insufficient for overall2B.1. No retry, automatic implementation follow-up or production apply.
+Historical production22:47 failure remains UNKNOWN; separate23:30 and04:46 strict successes supersede
+only the former no-post-due-issuance stop gate. R1.1/c18bf7c9, other products and2B.2 stay untouched.
+
+### Prior lifecycle selection — historical, not an active instruction
+
 13December — **Selected PROCESS-LIFECYCLE-QUALIFICATION-R1 closed at conditional STOP.**
 Dependencies: fefa07e5 storage checkpoint,653873f7 observer baseline; c18bf7c9/R1.1 stays separate.
 Completed: bounded guest lifecycle collector, executable-FD/helper binding, independent reader,

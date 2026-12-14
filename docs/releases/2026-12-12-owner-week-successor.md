@@ -1,5 +1,16 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## 14 December final physical attempt — first refusal, STOP
+
+The one separately authorized ACTUAL-SCHEDULED-ISSUANCE-FINAL-PHYSICAL-R1 attempt executed4ef62465
+with the qualified28-file capsule. Real scheduled operation partially advanced both NL materials;
+monitor PID495 disappeared during issuance-status. COMMITTED/CLEANED3/3, full lifecycle evidence and
+final release remain unconfirmed; inside/launcher/independent exits1/1/1, RU flush UNKNOWN.
+Runtime stopped,3new images/authority retained. Prior transport, ROOT/LOAD, HTTP/drain-rebind,
+SWITCH16/16, LOGIN-R2 and TIMER-R2 remain accepted; overall2B.1 NOT_ACCEPTED, production NOT_READY.
+See the [dated physical matrix and production readbacks](2026-12-13-process-lifecycle-qualification.md).
+Earlier checkpoints below are preserved history, not active gates or permission for another attempt.
+
 ## 13 December lifecycle qualification continuation
 
 Current result is recorded in [PROCESS-LIFECYCLE-QUALIFICATION-R1](2026-12-13-process-lifecycle-qualification.md):

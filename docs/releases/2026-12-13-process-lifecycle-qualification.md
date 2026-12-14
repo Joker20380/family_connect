@@ -1,5 +1,129 @@
 # PROCESS-LIFECYCLE-QUALIFICATION-R1 — 13 December 2026 UTC
 
+## 14 December — ACTUAL-SCHEDULED-ISSUANCE-FINAL-PHYSICAL-R1
+
+**One physical attempt consumed; actual renewal PARTIAL; overall2B.1 NOT_ACCEPTED; STOP.**
+Same dad9/feature branch, no delegation, new session/worktree, R1.1 integration or production mutation.
+Started04:45:41UTC. Source/implementation remained unchanged throughout the operation:
+
+- Executed SHA: `4ef62465ff3909c4c21c7aebff9948ba1cbd540e`.
+- Complete28-file capsule digest: `3c34dcb152781b298e3e9a67635852b562f7d8b8c3571a7b6f27e947a38391d3`.
+- Both lifecycle modules and every capsule byte match the accepted qualification;675/109 test receipts
+  and lockfile hashes were checked, not rerun. Actual no-bytecode entrypoint/import origins checked.
+- accepted17/runtime14/sourcee9fd3175 and serializer9a0df90f retained, not checkout24 substituted.
+- Sandbox: `preview-sandbox-6140e78afb0449fc`; scheduled: `scheduled-1797223944-aed57d88167d31f0`.
+- Technical VMs this task0; complete three-VM attempts1, host invocations1. No second attempt.
+
+Fresh role-specific images/authority, extracted custody/source checks, natural due/freshness, seals,
+unchanged512MiB×3/one-vCPU guests,2400MiB/3CPU container and strict>12GiB admission passed.
+Pinned6.1.0-53 kernel/initrd and verified base/runner were reused. No historical image was booted.
+Source capsule remained fixed before physical execution; no code or evidence was repaired in-place.
+
+### First failure and observed effects
+
+At73.401137s of the inside harness, `AUTOMATIC_RENEWAL` failed on `issuance-status`:
+`GuestRefusal / FileNotFoundError: [Errno 2] No such file or directory: '/proc/495/stat'`.
+The READY receipt identifies495 as the lifecycle/process monitor; route observer494 and reference
+holder492 were separate. Installed `observation_health()` checks those identities through
+`sandbox.process_start()`. The monitor's disappearance is established; its underlying cause is not.
+No second status dispatch, timer activation, code fix, replay or recovery was performed by the agent.
+The original running controller was not manually interrupted; unchanged failure diagnostics/flush/
+bounded shutdown ran. The later shutdown must not be misrepresented as graceful completion.
+
+Actual scheduled execution began at04:52:24UTC. Both independent NL receiver records contain NEW
+generation ACKs for that operation through commit-decision, including stage/promote/readback.
+The pre-shutdown evidence contains49receiver records per NL,11scheduled NEW readback ACKs each;
+complete closed-window/route correlation was not reached. Initial automatic directory finished0.
+
+After shutdown, bounded read-only debugfs reads (no boot, mount-write, rebind or repair) found:
+
+- RU transaction `RU_PROMOTED`, `commit_decided=false`; RU owner `PROMOTED`, no completed receipt.
+- NL1 owner `RESUMED`, no completed receipt; NL2 owner absent and an operation-bound CLEANED receipt.
+- Both NL common CRL/floors1→2, minimum_revision1; new leaf/CRL expiry14December08:52:45UTC.
+  The pinned runtime validator independently verifies stopped-disk trust/signatures/identities/common CRL.
+- RU flush timed out; NL1/NL2 strict boolean ACKs passed. Consequently stopped RU state cannot be
+  treated as an authoritative final transaction outcome against the later NL observations.
+
+**COMMITTED/CLEANED3/3 remains UNKNOWN.** Do not promote a commit-decision ACK or NL2 CLEANED to
+distributed completion; do not describe the actual effects as NOT_RUN. Original producer receipts
+remain unchanged (`actual_scheduled_issuance=UNKNOWN`, native acceptance markers NOT_RUN).
+The separate diagnostic facts do not override those receipts or the independent validator.
+
+### Physical acceptance matrix
+
+| Gate | Result and scope |
+| --- | --- |
+| KVM3 / real PID1 / isolation / boot bindings | PASS; production connections/mutations from sandbox0/0 |
+| Initial materials / natural due / OLD proofs / Ethernet-PCAP | PASS |
+| Initial automatic directory / observers READY before timer | PASS |
+| Actual timer activation → fresh scheduled effects | PARTIAL; real effects, full service completion UNKNOWN |
+| NEW OWNER NL1/NL2 | PARTIAL: real bound NEW receiver ACKs; final route window NOT_RUN |
+| Leaf/CRL/floors/trust/identity | PASS in stopped-disk material-only readback, not whole transaction acceptance |
+| COMMITTED / CLEANED3/3 / owners absent | UNKNOWN / UNKNOWN / FAIL in stopped-state readback |
+| Lifecycle source / bounded raw window | PASS10874events,6941FD notifications,419continuity checks |
+| Loss counters / final raw drain | PASS for saved window: overrun/commit-overrun/dropped0, reader exited, errors[] |
+| Full operation coverage / executable-lineage binding / cardinality | UNKNOWN; lost monitor, no final monitor receipt |
+| D-Bus acquisition4 / final release4 | PASS / NOT_RUN; holder exit protocol unconfirmed |
+| Automatic post-renewal directory restore/current | UNKNOWN; no final RU service/journal readback |
+| Independent substantive / pre-cleanup / final | NOT_RUN / FAIL / FAIL |
+| Flush3/3 | PARTIAL: NL1/NL2 PASS; RU UNKNOWN(timeout) |
+| Shutdown / own runtime processes-container-sockets | Forced-stop3/3 / PASS absence |
+| Image/test authority removal | NOT_RUN/FORBIDDEN: required UNKNOWN retention |
+| OVERALL_2B.1 / production readiness | NOT_ACCEPTED / NOT_READY |
+
+Raw lifecycle JSON was recovered before discarding anything from the stopped disk:2752445bytes,
+SHA256 `b600b1a2b4067587cef5e8e9b1737626a120887e8ed8d17b7a4347c5a5278687`.
+Independent window and graph readers pass on that bounded44.22s interval. No final monitor result,
+source/argv/procfs reconciliation or end-of-operation coverage is inferred from that limited PASS.
+Pre-cleanup rejects `ISSUANCE_PRE_CLEANUP_SHUTDOWN`; full reader rejects absent `final_snapshots`.
+Actual inside/launcher/independent reader exits **1/1/1**. The wrapper's0 only means it saved launcher1.
+
+Accumulated matrix: prior R4 transport, ROOT-R2/LOAD, HTTP-R2/drain-rebind-R1, SWITCH16/16,
+LOGIN-R2 and TIMER-R2 remain PASS/not rerun. The missing complete actual-issuance/process/cleanup
+gate is not closed; those prior rows cannot make overall2B.1 PASS. No implementation follow-up starts.
+
+### Preservation, storage and retention
+
+All42pins,17accepted sources, runtime14/serializer,19historical+3R3+3host-preservation+3fixture-route
+images,91additional files and126CAS manifests/19064chunks remain unchanged. Before/after preservation
+readbacks agree. Only this task's reproducible image-construction scratch was removed; no global cleanup.
+
+LinuxData mounted ext4/dev/nvme0n1p7. Before → post-diagnostic measurement04:59UTC:
+
+| Filesystem | Free bytes | Free inodes |
+| --- | --- | --- |
+| root | 8959614976 → 8948428800 | 8545353 → 8545258 |
+| LinuxData | 31373262848 → 28999163904 | 18484641 → 18484489 |
+
+Observed build free-space sample27,639,021,568bytes and final prelaunch29,018,357,760 both exceed12GiB.
+New retained images: RU=763465728, NL1=778194944, NL2=778211328 allocated bytes, each2GiB logical.
+Total private task data at04:59:2,374,086,656allocated bytes. The >1GiB growth is the required three-image
+failure/authority chain, not duplicated historical archives. Retire only after separately authorized
+resolution of this exact UNKNOWN; no cleanup-for-exit0 or resumption of consumed operation.
+Private root: `/mnt/data/family-connect-work/actual-scheduled-final-physical-r1-20261214T044541Z/`.
+Raw source/receipts/materials stay0700/0600 outside Git; no installed/public artifact/version changed.
+Documentation rollback is an ordinary later revert; retained physical evidence is never rolled back.
+Commit/remote SHA, one CI observation, final elapsed/storage are recorded in the private delivery receipt.
+
+## Separate production checkpoints — historical refusal preserved
+
+**13December23:30–23:35UTC, PRODUCTION-RENEWAL-POST-DUE-TRIAGE:** unchanged strict23:30:18 PASS
+for scheduled-1797202948-8f405dae36e19a11, COMMITTED23:03:50/CLEANED3/3, owners/intents absent,
+CRL/floors27577/revision1, expiry14December03:03:07/due01:33:07UTC. Last RU read23:34:19;
+23:32 timer NOOP is not issuance. OWNER NRestarts58; no recovery, production mutations0.
+The22:47:28 historical REMOTE_OUTCOME_UNKNOWN_READBACK_REQUIRED remains UNKNOWN: no exact
+action/target/dispatch record. Later successful issuance does not retroactively attribute that RPC.
+Private evidence: `production-postdue-triage-20261213T232922Z/report.ru.md` under the work root.
+
+**14December04:46UTC, necessary fresh pre-VM gate:** prior expiry had passed, so bounded RU read
+04:46:38 and one unchanged strict04:46:47 checked newer scheduled-1797222762-03b90e0475842c26,
+COMMITTED/CLEANED3/3, owners absent, signatures/directories PASS, CRL27579, expiry08:33:13UTC,
+due07:03:13UTC,13586s headroom. OWNER active with NRestarts59 and invocation1b877765...;
+that change alone is not a current blocker. No writer stopped, renewal forced or production mutation.
+This establishes contemporaneous production health, not production acceptance of the sandbox code.
+
+## Original 13 December qualification — unchanged historical outcome
+
 ## Outcome and scope
 
 **Technical qualification PASS; one full sandbox issuance BLOCKED/NOT_RUN; overall2B.1 NOT_ACCEPTED.**
