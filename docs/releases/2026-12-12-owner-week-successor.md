@@ -1,5 +1,16 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## OWNER-CONTINUITY-PRODUCTION-BACKEND-R1 — integration checkpoint, 14 December
+
+Ordinary merge of accepted R1.1/c18bf7c9 into dad9/0a89bcd6; separate contract branch/worktree unchanged.
+Exact successor/preflight/adapter hashes match the contract. Locked environment:197 contract/ledger
+regressions PASS, no skipped retained-input checks. Private receipt:
+`/mnt/data/family-connect-work/owner-production-backend-r1-20261214T061424Z/integration.log`.
+Source/offline work continues; this is neither backend completion nor service-effect acceptance.
+Static7December route guards and guest-only login installer need an explicit applicability boundary;
+offline evidence, a SHA or an install flag cannot authorize production. No VM/production effects.
+Historical6140e78afb0449fc remains NOT_ACCEPTED/UNKNOWN. No deployment or rollback performed.
+
 ## 14 December final physical attempt — first refusal, STOP
 
 The one separately authorized ACTUAL-SCHEDULED-ISSUANCE-FINAL-PHYSICAL-R1 attempt executed4ef62465

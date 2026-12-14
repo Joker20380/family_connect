@@ -21,6 +21,16 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+14December — **Selected OWNER-CONTINUITY-PRODUCTION-BACKEND-R1; SOURCE/OFFLINE only.**
+Dependencies: dad9/0a89bcd6 and accepted R1.1/c18bf7c9; ordinary integration completed,
+197 scoped contract/ledger checks PASS. Implement concrete reusable stage operations and durable recovery;
+identify incompatible legacy primitives rather than changing preview/install flags or frozen guards.
+Completion requires an honest14-stage implementation matrix, trust/provenance and plan applicability,
+targeted isolated tests, and source checkpoint. Incomplete backend is NOT_READY, not SOURCE PASS.
+No production apply, new VM, replay, physical attempt or automatic next task is authorized.
+
+### Prior monitor selection — historical, not an active instruction
+
 14December — **Selected ISSUANCE-MONITOR-FAILURE-RESOLUTION completed as diagnostic checkpoint; STOP.**
 Dependencies: executed4ef62465, documentationd6ab4e20, retained6140e78afb0449fc evidence/disks.
 Addressed only reproducible monitor publication/health/export/exit-status defects;56 scoped tests PASS.
