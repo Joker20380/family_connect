@@ -740,6 +740,9 @@ class PinnedPrimitives:
         plan = self.native_plan()
         before = self.read_timer_holds()
         verify_native_timer_holds(before, plan['operation'], plan['_sha256'], restored=False)
+        from scripts import owner_week_operator_approval as approval
+        if type(self.authorization) is approval.DisposableApprovalRequest:
+            self.native_issuance_observer('start')
         result = self.consumers().finish_current()
         after = self.read_timer_holds()
         verify_native_timer_holds(after, plan['operation'], plan['_sha256'], restored=True)
@@ -748,6 +751,31 @@ class PinnedPrimitives:
         core.require(before['record_bindings']['timers-hold-intent'] == after['record_bindings']['timers-hold-intent'],
                      'HOLD_CUSTODY_CHANGED_DURING_RESTORE')
         return dict(result=result, before=before, after=after)
+
+    def native_issuance_observer(self, action):
+        core.require(action in ('start', 'finish'), 'NATIVE_OBSERVER_ACTION')
+        core.require(self.execution_executor is not None, 'NATIVE_OBSERVER_EXECUTOR_REQUIRED')
+        configuration = self.execution_executor.native_issuance_observer_configuration()
+        program = """
+import sys
+require(Path('/opt/fc-source').resolve()==Path('/opt/fc-source'),'NATIVE_OBSERVER_SOURCE_ROOT')
+for name,expected in P['configuration']['source_capsule'].items():
+ path=Path('/opt/fc-source')/name
+ require(path.resolve()==path and path.is_relative_to('/opt/fc-source') and hashlib.sha256(secure_read(path)).hexdigest()==expected,'NATIVE_OBSERVER_SOURCE_CHANGED')
+sys.path.insert(0,'/opt/fc-source')
+from scripts import owner_week_issuance_execution as execution
+result=(execution.start_native_observation if P['action']=='start' else execution.finish_native_observation)(P['configuration'])
+print(json.dumps(result,sort_keys=True))
+"""
+        composition = self.scoped_composition()
+        return composition['route'].remote_json(composition['plan'], 'RU', program,
+            dict(action=action, configuration=configuration), timeout=45, interpreter='/usr/bin/python3.14')
+
+    def observe_native_current_material(self):
+        from scripts import owner_week_operator_approval as approval
+        if type(self.authorization) is approval.DisposableApprovalRequest:
+            self.native_issuance_observer('finish')
+        return self.readback('VERIFY_CURRENT_MATERIAL')
 
     def observe_scheduled_services(self, baseline):
         plan = self.read_only_plan()

@@ -1,5 +1,19 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Native observer held-timer composition
+
+The existing StageExecutor constructs observer configuration from its actual persisted restore
+intent, admission, candidate/native plan, fixture identity and sealed source capsule. The existing
+timer restore action starts capture only for typed disposable authorization, before timer release.
+The material observation action exports immutable evidence and verifies the reference server exits;
+command acceptance continues to validate the actual raw evidence independently. Production behavior
+does not acquire test authorization or a test observer. The capsule includes all15 native modules.
+Regression reproduced and fixed an observer assumption that route-install-intent contained the
+whole plan; real operation/install intent schemas are now checked separately.203 focused tests pass
+with unchanged executable source (`native-observer-boundary-01`). Mount was ext4 on nvme0n1p7 with
+20,739,514,368 bytes available at23:17UTC; KVM and both existing base images are available. No VM was
+started. Genuine disposable baseline construction/full-run composition remains unfinished, not PASS.
+
 ## Native observer operation isolation
 
 The existing issuance observer now uses a separate immutable directory for each native operation,

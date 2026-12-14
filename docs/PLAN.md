@@ -25,6 +25,9 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 **Selected: OWNER-NATIVE-TERMINAL-CONTINUATION-R2 (14December).** Continue the existing
 OWNER-SUCCESSOR-FROM-EMERGENCY in dad9/base00bbbf5c, no delegation or production apply.
+The disposable native observer is wired into the existing restore/material actions (203 affected
+checks). Next close genuine disposable predecessor bootstrap and the full-run entrypoint; the
+finite emergency helper's historical predecessor anchor cannot be replaced with invented receipts.
 Per-operation native observer paths and installed route/carrier checks pass98 affected tests;
 integrate the observer with the actual held-timer boundary, not a component-only run.
 Source-catalog preboot now uses the same14-stage action table as real dispatch and compiles native

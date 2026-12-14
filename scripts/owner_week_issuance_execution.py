@@ -303,21 +303,28 @@ def native_observation_binding(configuration):
                     configuration['scope'] == 'DISPOSABLE_NATIVE_QUALIFICATION_ONLY' and
                     configuration['consumer']['operation'] == configuration['operation'], 'ISSUANCE_NATIVE_OBSERVATION_SCOPE')
     native_observation_root(configuration['operation'])
+    runtime.verify_capsule('/opt/fc-source', configuration['source_capsule'])
     sandbox.require(configuration['consumer']['candidate_sha256'] == configuration['candidate_sha256'] and
                     configuration['consumer']['native_plan_sha256'] == configuration['native_plan_sha256'],
                     'ISSUANCE_NATIVE_OBSERVATION_BINDING')
     audit = Path('/root/fc-mesh-route-' + configuration['operation'])
     sandbox.require(audit.resolve() == audit and audit.is_dir() and audit.stat().st_uid == 0 and
                     stat.S_IMODE(audit.stat().st_mode) == 0o700, 'ISSUANCE_NATIVE_AUDIT_CUSTODY')
-    plan = issuance.read(audit / 'route-install-intent.json')
-    sandbox.require(plan['operation'] == configuration['operation'] and plan['_sha256'] == configuration['native_plan_sha256'] and
-                    plan['r1']['candidate_sha256'] == configuration['candidate_sha256'] and
-                    plan['paths']['sockets'] == configuration['consumer']['sockets'], 'ISSUANCE_NATIVE_INSTALLED_PLAN')
+    operation = issuance.read(audit / 'route-operation-intent.json')
+    installation = issuance.read(audit / 'route-install-intent.json')
     consumer = issuance.read(audit / 'consumers/manifest.json')
-    sandbox.require(consumer['operation'] == configuration['operation'] and consumer['plan_sha256'] == plan['_sha256'] and
+    native_observation_inputs(configuration, operation, installation, consumer)
+    return audit / 'consumers'
+
+
+def native_observation_inputs(configuration, operation, installation, consumer):
+    sandbox.require(all(value['operation'] == configuration['operation'] and
+                        value['plan_sha256'] == configuration['native_plan_sha256']
+                        for value in (operation, installation, consumer)) and
+                    operation['paths']['sockets'] == configuration['consumer']['sockets'], 'ISSUANCE_NATIVE_INSTALLED_PLAN')
+    sandbox.require(
                     consumer['files'][consumer['roots']['root'] + '/ssh']['sha256'] == configuration['consumer']['wrapper_sha256'],
                     'ISSUANCE_NATIVE_INSTALLED_CARRIER')
-    return audit / 'consumers'
 
 
 def start_native_observation(configuration):
@@ -355,6 +362,14 @@ def finish_native_observation(configuration):
     timeline = wait_file(root / 'issuance-monitor.result.json', timeout=30)
     sandbox.require(timeline['status'] == 'PASS' and timeline['identity'] == ready['monitor']['identity'],
                     'ISSUANCE_NATIVE_MONITOR_INCOMPLETE')
+    release_path = root / 'timer-observer-release.ack.json'
+    if not release_path.exists():
+        sandbox.require(not (root / 'timer-observer-release.intent.json').exists(), 'ISSUANCE_NATIVE_REFERENCE_RELEASE_UNKNOWN')
+        references.release(root=root)
+    released = issuance.read(release_path)
+    sandbox.require(released['identity'] == ready['references']['identity'] and released['exited'] is True and
+                    released['referenced'] == [] and not (root / 'timer-observer.sock').exists(),
+                    'ISSUANCE_NATIVE_REFERENCE_NOT_RELEASED')
     report = dict(sandbox_operation=configuration['operation'], operation=transaction['operation_id'],
         initial_snapshots=dict(RU=dict(boot_id=ready['monitor']['initial']['boot_id'])),
         activations=[dict(ready_monotonic_ns=ready['ready_monotonic_ns'])], timer_observation=timeline,

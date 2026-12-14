@@ -21,6 +21,12 @@ PUBLISHER = Path('/opt/fc-issuance-public/mesh-core-publisher')
 PUBLISHER_SHA = '968216f5ddc5442229d667e07ce1a9bbd038a9574e0edd8709f396980d0c39ff'
 SNAPSHOT = Path('/etc/fc-profile-snapshot.json')
 SOURCE_FILES = ('scripts/owner_week_issuance_runtime.py', 'scripts/owner_week_issuance_sandbox.py',
+                'scripts/owner_week_adapter.py', 'scripts/owner_week_production_backend.py',
+                'scripts/owner_week_backend_primitives.py', 'scripts/owner_week_durable_ledger.py',
+                'scripts/owner_week_production_contract.py', 'scripts/owner_week_transition_evidence.py',
+                'scripts/owner_week_generation.py', 'scripts/owner_week_operator_approval.py',
+                'scripts/owner_week_native_plan.py', 'scripts/owner_week_login_adapter.py',
+                'scripts/owner_week_command_acceptance.py',
                 'scripts/owner_week_issuance_images.py',
                 'scripts/owner_week_issuance_observer.py',
                 'scripts/owner_week_issuance_acceptance.py',

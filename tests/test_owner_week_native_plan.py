@@ -52,6 +52,21 @@ def test_native_plan_initializes_real_pinned_services_without_external_effects(n
     assert all(callable(getattr(recovery, phase)) for phase in ('stage', 'qualify', 'rebind', 'status', 'finish_current'))
 
 
+def test_native_observer_accepts_actual_install_intent_schema_not_an_invented_plan(native_package):
+    from scripts import owner_week_issuance_execution as execution
+    result = native.composition(**native_package)
+    plan, manifest = result['plan'], result['recovery'].manifest
+    configuration = dict(operation=plan['operation'], native_plan_sha256=plan['_sha256'],
+        consumer=dict(sockets=plan['paths']['sockets'],
+            wrapper_sha256=manifest['files'][manifest['roots']['root'] + '/ssh']['sha256']))
+    operation = dict(operation=plan['operation'], plan_sha256=plan['_sha256'], paths=plan['paths'], expires_at=plan['expires_at'])
+    installation = dict(operation=plan['operation'], plan_sha256=plan['_sha256'], unit_files=[], units=[],
+        forward_expires_at=plan['forward_expires_at'])
+    execution.native_observation_inputs(configuration, operation, installation, manifest)
+    with pytest.raises(ValueError, match='ISSUANCE_NATIVE_INSTALLED_PLAN'):
+        execution.native_observation_inputs(configuration, operation, dict(installation, plan_sha256='0' * 64), manifest)
+
+
 def test_native_strict_material_reads_actual_leaf_and_floor_without_mutating_legacy_verifier(native_package):
     result = native.composition(**native_package)
     verifier, plan = result['verifier'], result['plan']

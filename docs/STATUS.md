@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+R2 observer boundary composition: disposable RESTORE_OWN_TIMERS starts the source-sealed process
+observer after its durable command/stage intent and before releasing timers. VERIFY_CURRENT_MATERIAL
+exports its immutable evidence and confirms reference release; native validators still independently
+check raw process/material evidence. Production uses neither this test observer nor test authorization.
+A preboot format defect was reproduced: route-install-intent is a resource intent, not the native
+plan; the observer now checks both real operation/install intent schemas.203 affected checks pass
+with frozen source. The sealed issuance capsule now includes the existing15 native executor modules.
+Full-run genuine disposable predecessor assembly and positive whole-path qualification remain open.
+
 R2 native observer now separates the fixture operation from each native recovery operation and
 stores immutable monitor/reference records per operation. Actual installed route/carrier bindings
 are checked before capture or export.98 affected checks pass with frozen source; the first attempt

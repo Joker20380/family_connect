@@ -1186,9 +1186,36 @@ class StageExecutor:
             actions['VALIDATE_PREDECESSOR'] = (lambda: self.native.read_predecessor()[0].descriptor.value,)
             actions['LIVE_PREFLIGHT'] = (lambda: self.native.live_inventory.value,)
             actions['OBSERVE_SCHEDULED_SERVICES'] = (partial(self.native.readback, 'OBSERVE_SCHEDULED_SERVICES'),)
-            actions['VERIFY_CURRENT_MATERIAL'] = (partial(self.native.readback, 'VERIFY_CURRENT_MATERIAL'),)
+            actions['VERIFY_CURRENT_MATERIAL'] = (self.native.observe_native_current_material,)
             actions['ACCEPT_NEW_GENERATION'] = (self.write_native_generation,)
         return actions
+
+    def native_issuance_observer_configuration(self):
+        core.require(type(self.authorization) is operator_approval.DisposableApprovalRequest,
+                     'NATIVE_OBSERVER_DISPOSABLE_AUTHORIZATION_REQUIRED')
+        self.native.native_plan()
+        state = self.store.inspect_operation(self.candidate.value['operation'])
+        index = adapter.STAGES.index('RESTORE_OWN_TIMERS')
+        core.require(not state['unknown'] and len(state['intents']) > index and
+                     len(state['effective_terminals']) >= index, 'NATIVE_OBSERVER_RESTORE_INTENT_REQUIRED')
+        transition.verify_journal(state['effective_terminals'][:index], self.candidate, self.admission, int(time.time()))
+        restore = state['intents'][index]
+        core.require(restore['stage'] == 'RESTORE_OWN_TIMERS' and restore.get('material_baseline') and
+                     restore.get('scheduled_baseline'), 'NATIVE_OBSERVER_BASELINE_REQUIRED')
+        configuration = self.authorization.configuration.value
+        fixture_operation = configuration['fixture_operation']
+        core.require(re.fullmatch(r'preview-sandbox-[a-f0-9]{16}', fixture_operation), 'NATIVE_OBSERVER_FIXTURE_OPERATION')
+        generation = self.candidate.value['generation']
+        plan = self.native.scoped_composition()['plan']
+        wrapper = generation['carriers']['files'][generation['carriers']['roots']['root'] + '/ssh']['sha256']
+        return dict(scope=operator_approval.DISPOSABLE_SCOPE, fixture_operation=fixture_operation,
+            operation=plan['operation'], candidate_sha256=self.candidate.sha256, native_plan_sha256=plan['_sha256'],
+            admission_sha256=self.admission.sha256, restore_intent_sha256=contract.sha(restore),
+            source_capsule=configuration['source_capsule'],
+            sources={Path(module.__file__).name: core.digest(Path(module.__file__).read_bytes())
+                     for module in (command_acceptance.processes, command_acceptance.lifecycle_reader)},
+            consumer=dict(operation=plan['operation'], candidate_sha256=self.candidate.sha256,
+                native_plan_sha256=plan['_sha256'], wrapper_sha256=wrapper, sockets=generation['paths']['sockets']))
 
     def dispatch_reserved_native_stage(self, stage, now, current, switch_receipt=None):
         state = self.store.inspect_operation(self.candidate.value['operation'])
