@@ -6,6 +6,17 @@ No product/client version, installed service, public artifact, catalog or policy
 
 ## Continuing execution: independent route observation
 
+Disposable-admission verification checkpoint: a separate request and detached-signature namespace
+bind candidate, predecessor, all stage commands, exact source capsule/runner/configuration and window.
+Independent guest observations check systemd/virtio role identity, boot/host/test-authority hashes,
+actual NICs/MACs/addresses/routes and no external/default route; the environment reader checks agent
+key allowlists and signed preboot custody bindings. The production key pin/type checks are unchanged.
+54 focused offline network, real disposable signature and backend-recovery checks PASS in2.90s,
+source hashes stable. Signature success explicitly is neither production permission nor physical PASS.
+This checkpoint does NOT connect test authorization to StageExecutor: complete image custody and
+full native final-stage/boundary composition are still necessary before safely enabling that path.
+Initial-stage checkpoint490d68ee is pushed and remote-verified. Work continues; no VM was launched.
+
 Initial-stage composition now provides native commands for VALIDATE_PREDECESSOR and LIVE_PREFLIGHT.
 The former reloads the exact retained finite-predecessor manifest/files and verifies the accepted
 descriptor; the latter requires the authenticated LiveInventory object and validates the complete

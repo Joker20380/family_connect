@@ -1,0 +1,133 @@
+"""Disposable admission primitives: offline network fixtures and real test signatures."""
+
+import copy
+from dataclasses import replace
+import subprocess
+
+import pytest
+
+from scripts import owner_week_operator_approval as approval
+from scripts import owner_week_production_backend as backend
+from scripts import owner_week_production_contract as contract
+from scripts import owner_week_successor as core
+from test_owner_week_operator_approval import signed
+
+
+@pytest.fixture
+def network():
+    expected = dict(role='NL1', boot_id='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', host_public_sha256='1' * 64,
+        links={'52:54:00:87:01:02': dict(address='185.10.158.212', peer='10.87.1.1')})
+    observed = dict(role='NL1', boot_id=expected['boot_id'], marker='NO_PRODUCTION_AUTHORITY', pid1='systemd',
+        virtio=['vport1p1'], devices=['vport1p1'], authority_sha256='2' * 64, host_public_sha256='1' * 64,
+        observed_at=100, read_only=True, routes6=[], links=[dict(ifname='lo', link_type='loopback'),
+        dict(ifname='eth0', link_type='ether', address='52:54:00:87:01:02', flags=['UP', 'LOWER_UP'],
+        addr_info=[dict(family='inet', local='185.10.158.212', prefixlen=32)])],
+        routes=[dict(dst='10.87.1.1', dev='eth0', prefsrc='185.10.158.212'),
+        dict(dst='185.10.158.212', dev='eth0', type='local', table='local')])
+    return observed, expected
+
+
+def test_offline_network_requires_actual_guest_interfaces_routes_and_identity(network):
+    observed, expected = network
+    result = approval.verify_disposable_network(observed, expected, '2' * 64, 101)
+    assert result['evidence_sha256'] == contract.sha(observed)
+    compile(approval.DISPOSABLE_READBACK, '<disposable-readback>', 'exec')
+
+
+@pytest.mark.parametrize('change', ['default4', 'default6', 'external6', 'gateway', 'extra_route', 'extra_interface',
+    'address', 'source', 'mac', 'boot', 'hostkey', 'authority', 'marker', 'virtual', 'old', 'role'])
+def test_offline_network_isolation_refuses_unproven_or_external_paths(network, change):
+    observed, expected = network
+    if change == 'default4':
+        observed['routes'].append(dict(dst='default', dev='eth0'))
+    elif change == 'default6':
+        observed['routes6'].append(dict(dst='default', dev='eth0'))
+    elif change == 'external6':
+        observed['routes6'].append(dict(dst='2001:db8::/32', dev='eth0'))
+    elif change == 'gateway':
+        observed['routes'][0]['gateway'] = '10.87.1.254'
+    elif change == 'extra_route':
+        observed['routes'].append(dict(dst='185.251.89.19', dev='eth0'))
+    elif change == 'extra_interface':
+        observed['links'].append(dict(ifname='wlan0', link_type='ether', address='00:00:00:00:00:01'))
+    elif change == 'address':
+        observed['links'][1]['addr_info'][0]['local'] = '192.168.1.2'
+    elif change == 'source':
+        observed['routes'][0]['prefsrc'] = '192.168.1.2'
+    elif change == 'mac':
+        observed['links'][1]['address'] = '00:00:00:00:00:01'
+    elif change == 'boot':
+        observed['boot_id'] = 'b' * 36
+    elif change == 'hostkey':
+        observed['host_public_sha256'] = 'a' * 64
+    elif change == 'authority':
+        observed['authority_sha256'] = 'a' * 64
+    elif change == 'marker':
+        observed['marker'] = 'PRODUCTION'
+    elif change == 'virtual':
+        observed['virtio'] = []
+    elif change == 'old':
+        observed['observed_at'] = 1
+    else:
+        observed['role'] = 'RU'
+    with pytest.raises(core.Rejected):
+        approval.verify_disposable_network(observed, expected, '2' * 64, 101)
+
+
+@pytest.fixture
+def disposable(signed, network):
+    commands = {stage: [dict(stage=stage, scope='OFFLINE_SIGNATURE_TEST')] for stage in contract.adapter.STAGES}
+    targets = {role: dict(network[1], role=role, boot_id=str(index) * 8 + '-aaaa-aaaa-aaaa-aaaaaaaaaaaa')
+               for index, role in enumerate(('RU', 'NL1', 'NL2'), 1)}
+    config = contract.FrozenDocument.freeze(dict(scope=approval.DISPOSABLE_SCOPE,
+        operation=signed['candidate'].value['operation'], targets=targets, production_credentials=[],
+        network_mode='QEMU_DIRECT_LINKS_NO_DEFAULT_ROUTE'))
+    path = signed['scratch'] / 'disposable-statement'
+    request = approval.DisposableApprovalRequest(path, path.with_suffix('.sig'),
+        signed['previous'].descriptor.value['owner']['key'], signed['candidate'], signed['previous'], commands,
+        backend.source_manifest(), '4' * 64, config, signed['scratch'])
+    path.write_bytes(core.canonical(approval.disposable_statement(request, 100, 500)))
+    path.chmod(0o600)
+    subprocess.run(['/usr/bin/ssh-keygen', '-Y', 'sign', '-f', str(signed['scratch'] / 'disposable-key'),
+        '-n', approval.DISPOSABLE_NAMESPACE, str(path)], check=True, capture_output=True, timeout=10)
+    request.signature_path.chmod(0o600)
+    return request
+
+
+def test_test_signature_is_not_production_permission_or_physical_qualification(disposable):
+    result = approval.verify_disposable_signature(disposable, 200)
+    assert result['production_effects_authorized'] is False
+    assert result['qualification'] == 'NOT_YET_PROVEN'
+    with pytest.raises(core.Rejected, match='PRODUCTION_AUTHORIZATION_NOT_IMPLEMENTED'):
+        approval.verify_existing_operator(disposable, 200)
+    production = approval.ProductionApprovalRequest(disposable.statement_path, disposable.signature_path,
+        disposable.candidate, disposable.previous, disposable.commands, disposable.scratch)
+    with pytest.raises(core.Rejected, match='OPERATOR_KEY_NOT_PINNED'):
+        approval.verify_existing_operator(production, 200)
+
+
+@pytest.mark.parametrize('change', ['runner', 'config', 'capsule', 'command', 'production_key', 'incomplete', 'expiry'])
+def test_test_admission_binds_exact_source_runner_configuration_and_window(disposable, change):
+    now = 200
+    if change == 'runner':
+        disposable = replace(disposable, runner_sha256='5' * 64)
+    elif change == 'config':
+        config = disposable.configuration.value
+        config['targets']['RU']['boot_id'] = 'b' * 36
+        disposable = replace(disposable, configuration=contract.FrozenDocument.freeze(config))
+    elif change == 'capsule':
+        disposable = replace(disposable, capsule={})
+    elif change == 'command':
+        commands = copy.deepcopy(disposable.commands)
+        commands['SWITCH_CONSUMERS'][0]['scope'] = 'FOREIGN'
+        disposable = replace(disposable, commands=commands)
+    elif change == 'production_key':
+        disposable = replace(disposable, test_public_key=dict(disposable.test_public_key,
+            sha256=approval.OPERATOR_PUBLIC_KEY_SHA256))
+    elif change == 'incomplete':
+        commands = dict(disposable.commands, ACCEPT_NEW_GENERATION=[])
+        disposable = replace(disposable, commands=commands)
+    else:
+        now = 500
+    with pytest.raises(core.Rejected):
+        approval.verify_disposable_signature(disposable, now)

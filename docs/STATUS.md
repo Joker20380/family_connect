@@ -48,6 +48,11 @@ LiveInventory object, exact inventory/admission and original deadline, not calle
 terminals. Eight focused historical-format checks and34 native-plan checks pass. Initial composition
 for the finite predecessor is present; native accepted-generation predecessor support, execution-wide
 boundary composition, strict isolated admission and full-path/physical gates remain unfinished.
+Disposable admission primitives now use a separate request type/signature namespace and bind the
+exact capsule, runner, configuration and complete command set. Guest network checks reject external
+routes, foreign interfaces/keys and wrong VM identity; production authorization still rejects the test
+request/key.54 focused offline/network/signature/recovery checks pass. This is not yet a connected
+effect admission: final image custody, full-path completeness and executor wiring remain required.
 Read-only21:20UTC observed natural scheduled1797283101: COMMITTED/CLEANED3/3/no owners,
 CRL27585, expiry15December01:19:02UTC, due14December23:49:02UTC. The21:19 initial transaction
 was NL_QUIESCED, not a failure; the bounded strict observer reached COMMITTED_CLEANED_CURRENT.
