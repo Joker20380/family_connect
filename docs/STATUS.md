@@ -70,6 +70,12 @@ now exports only the necessary projection with exact before/after file bindings.
 records remain readable.270 focused checks plus133 final affected checks pass with stable source.
 This remains offline composition coverage, not full-path preboot or physical acceptance; native
 accepted-generation, issuance process correlation and isolated executor admission remain open.
+The authenticated inventory now retains its original local boot/monotonic clock in the bound
+inventory. The existing private ledger stores a source/configuration-bound native context before
+reservation; restart can restore that exact inventory, not mint a fresh deadline from JSON.
+Changed context/source/reservation and missing custody refuse restoration; the old120s clock
+still rejects switch after restart.99 focused plus13 final offline checks pass with stable source.
+This verifies restart custody, not the still-required physical process-death scenarios.
 Read-only21:20UTC observed natural scheduled1797283101: COMMITTED/CLEANED3/3/no owners,
 CRL27585, expiry15December01:19:02UTC, due14December23:49:02UTC. The21:19 initial transaction
 was NL_QUIESCED, not a failure; the bounded strict observer reached COMMITTED_CLEANED_CURRENT.

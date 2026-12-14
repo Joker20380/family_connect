@@ -6,6 +6,17 @@ No product/client version, installed service, public artifact, catalog or policy
 
 ## Continuing execution: independent route observation
 
+Native restart custody checkpoint: authenticated collection binds its original local boot and
+monotonic start into the inventory. Before reservation, the existing ledger stores an immutable
+context linking inventory/admission, candidate/predecessor, native plan, exact source and paths.
+A new executor instance reads that protected context and restores the same typed inventory;
+missing/changed context, source or reservation cannot manufacture an authenticated collection.
+This grants no effect authorization. The original monotonic120s limit remains unchanged and
+still rejects switch after restart; boot change cannot authorize a switch either.
+Gates native-context-01:99PASS/15.65s; final native-context-02:13PASS/7.59s, stable source in both.
+Tests are explicitly offline and do not satisfy physical process-death/continuation acceptance.
+The task continues; production remains NOT_APPLIED and no VM has been started.
+
 Native boundary composition checkpoint: StageExecutor now obtains target presence and semantic
 resource observations itself, validates every completed command/stage prefix, and appends fresh
 independent resolutions without rewriting history or replaying effects. Initial synthetic terminals

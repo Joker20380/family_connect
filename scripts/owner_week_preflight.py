@@ -44,6 +44,9 @@ class LiveInventory:
     def switch_admission(self, candidate, previous, native_plan):
         value = self.value
         self.verify(value, self._source_sha256)
+        if 'local_clock' in value:
+            core.require(value['local_clock'] == dict(boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+                started_monotonic_ns=self._started_monotonic_ns), 'LIVE_SWITCH_COLLECTOR_BOOT_CHANGED')
         core.require(0 <= time.monotonic_ns() - self._started_monotonic_ns < MAX_AGE * 1_000_000_000,
                      'LIVE_SWITCH_COLLECTION_EXPIRED')
         core.require(value['candidate_sha256'] == core.digest(core.canonical(candidate.value['generation'])) and
@@ -63,6 +66,8 @@ def collect_authenticated(previous, generation, tools, root, login_source, evide
     source = core.digest(Path(__file__).read_bytes())
     started = time.monotonic_ns()
     result = collect(previous, generation, tools, root, login_source, evidence, _started_monotonic_ns=started)
+    result['local_clock'] = dict(boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+                                started_monotonic_ns=started)
     core.require(core.digest(Path(__file__).read_bytes()) == source, 'LIVE_COLLECTOR_CHANGED')
     return LiveInventory(result, source, started, _LIVE_COLLECTION_TOKEN)
 

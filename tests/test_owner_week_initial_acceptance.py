@@ -12,6 +12,7 @@ from scripts import owner_week_backend_primitives as primitives
 from scripts import owner_week_command_acceptance as acceptance
 from scripts import owner_week_native_plan as native
 from scripts import owner_week_preflight as preflight
+from scripts import owner_week_production_backend as backend
 from scripts import owner_week_production_contract as contract
 from scripts import owner_week_successor as core
 from test_owner_week_generation import emergency
@@ -74,9 +75,12 @@ def live(initial):
     collector['predecessor_sha256'] = reader.initial_context['previous'].descriptor.sha256
     now = collector['finished_at']
     previous = reader.initial_context['previous']
+    started = time.monotonic_ns()
+    collector['local_clock'] = dict(boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+                                   started_monotonic_ns=started)
     inventory = contract.bind_collector_inventory(collector, reader.candidate, previous)
     token = preflight.LiveInventory(collector, contract.SOURCE_HASHES['owner_week_preflight.py'],
-        time.monotonic_ns(), preflight._LIVE_COLLECTION_TOKEN)
+        started, preflight._LIVE_COLLECTION_TOKEN)
     admission = contract.issue_offline_admission(reader.candidate, inventory, previous, token, now,
         reader.initial_context['tools'], reader.initial_context['root'])
     reader.initial_context.update(live_inventory=token, admission=admission)
@@ -85,6 +89,58 @@ def live(initial):
     intent.update(command=asdict(command), admission_sha256=admission.sha256, recorded_at=now)
     observed = dict(evidence['observation'], observed_at=now, inventory=inventory)
     return reader, command, intent, reader.envelope(command, intent, observed)
+
+
+@pytest.mark.parametrize('change', [None, 'clock', 'source', 'reservation', 'missing'])
+def test_offline_restart_restores_exact_inventory_not_a_new_deadline(
+        live, native_package, emergency, tmp_path, monkeypatch, change):
+    reader, _, intent, _ = live
+    previous = reader.initial_context['previous']
+    root = tmp_path / 'restart-ledger'
+    root.mkdir(mode=0o700)
+    login = emergency['manifest']['login_source']['path']
+    scoped = dict(candidate=reader.candidate, previous=previous, sources=native_package['sources'])
+    original = primitives.PinnedPrimitives(emergency['tools'], emergency['root'], native_package['directory'],
+        login, scoped=scoped, live_inventory=reader.initial_context['live_inventory'])
+    admission = reader.initial_context['admission']
+    executor = backend.StageExecutor(original, reader.candidate, previous, reader.inventory, admission, root)
+    executor.reserve(intent['recorded_at'])
+    context_file = root / ('native-context--' + reader.candidate.value['operation'] + '.json')
+    retained = context_file.read_bytes()
+    if change in ('clock', 'source'):
+        context = json.loads(retained)
+        if change == 'clock':
+            context['inventory']['collector']['local_clock']['started_monotonic_ns'] += 1
+        else:
+            context['sources']['owner_week_preflight.py'] = '0' * 64
+        context_file.write_bytes(core.canonical(context))
+    elif change == 'reservation':
+        (root / (reader.candidate.value['operation'] + '.reservation.json')).unlink()
+    elif change == 'missing':
+        context_file.unlink()
+    restarted = primitives.PinnedPrimitives(emergency['tools'], emergency['root'], native_package['directory'],
+        login, scoped=scoped)
+    if change in ('clock', 'source', 'reservation'):
+        with pytest.raises(core.Rejected, match='NATIVE_CONTEXT_'):
+            backend.StageExecutor(restarted, reader.candidate, previous, reader.inventory, admission, root)
+        assert restarted.live_inventory is None
+    else:
+        controller = backend.StageExecutor(restarted, reader.candidate, previous, reader.inventory, admission, root)
+        if change == 'missing':
+            assert restarted.live_inventory is None
+            with pytest.raises(FileNotFoundError):
+                controller.restore_live_inventory()
+        else:
+            assert restarted.live_inventory.value == original.live_inventory.value
+            assert restarted.live_inventory._started_monotonic_ns == original.live_inventory._started_monotonic_ns
+            assert controller.admission.raw == admission.raw
+            assert context_file.read_bytes() == retained
+            assert controller.store.inspect_operation(reader.candidate.value['operation'])['intents'] == []
+            original_clock = original.live_inventory._started_monotonic_ns
+            monkeypatch.setattr(preflight.time, 'monotonic_ns', lambda: original_clock + 121_000_000_000)
+            with pytest.raises(core.Rejected, match='LIVE_SWITCH_COLLECTION_EXPIRED'):
+                restarted.live_inventory.switch_admission(reader.candidate, previous,
+                    native.load_bound_plan(native_package['directory'], reader.candidate, previous, native_package['sources']))
 
 
 def test_offline_initial_preflight_requires_authenticated_inventory_not_json(live):

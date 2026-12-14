@@ -69,6 +69,8 @@ the existing executor, with command-prefix checks, independent presence/resource
 post-switch binding confirmation and completion-clock enforcement.270 focused plus133 final
 affected checks pass offline. Full-path preboot still requires native accepted-generation and
 issuance correlation; strict isolated admission and final physical run are not complete.
+Authenticated inventory/context persistence now supports executor restart without renewing its
+original clock (99 focused+13 final offline checks); physical kill/restart qualification remains open.
 Sourcec329c044 is pushed/remote-verified; diagnostic sealed capsule04bcf776 passes preboot only.
 Immutable reviewc4e08faa records NO_GO and the missing gates; it is not an executable admission.
 One NEXT: finish native continuation across every stage, then qualify the complete exact capsule,

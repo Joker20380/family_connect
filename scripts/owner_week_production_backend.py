@@ -565,6 +565,9 @@ class StageExecutor:
             native.execution_context = (self.root, candidate, admission)
             native.execution_inventory = inventory
             native.execution_admission = admission
+            if getattr(native, 'live_inventory', None) is None and os.path.lexists(
+                    self.root / ('native-context--' + candidate.value['operation'] + '.json')):
+                self.restore_live_inventory()
 
     def readiness(self):
         return self.native.compatibility(self.previous, self.candidate)
@@ -719,8 +722,57 @@ class StageExecutor:
 
     def reserve(self, now):
         contract.validate_admission(self.admission, self.candidate, self.inventory, self.previous, now)
+        if type(self.native) is primitives.PinnedPrimitives and self.native.scoped is not None:
+            live = self.native.live_inventory
+            core.require(type(live) is primitives.preflight.LiveInventory, 'DIRECT_LIVE_COLLECTION_REQUIRED')
+            live.verify(self.inventory['collector'], contract.SOURCE_HASHES['owner_week_preflight.py'])
+            clock = live.value['local_clock']
+            core.require(clock == dict(boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+                started_monotonic_ns=live._started_monotonic_ns) and
+                0 <= time.monotonic_ns() - clock['started_monotonic_ns'] < 120_000_000_000,
+                'NATIVE_CONTEXT_COLLECTOR_CLOCK')
+            context = self.native_context()
+            with self.store.locked() as directory:
+                self.store.write(directory, 'native-context--' + self.candidate.value['operation'] + '.json', context)
         return self.store.reserve_operation_id(self.candidate.value['operation'], self.candidate.sha256,
                                               self.admission.sha256)
+
+    def native_context(self):
+        return dict(schema='fc-owner-native-execution-context-v1', operation=self.candidate.value['operation'],
+            candidate=self.candidate.value, previous=dict(descriptor=self.previous.descriptor.value,
+                origin=self.previous.origin, lineage=list(self.previous.lineage),
+                plan_sha256=self.previous.plan_sha256, evidence_sha256=self.previous.evidence_sha256),
+            inventory=self.inventory, admission=self.admission.value, sources=source_manifest(),
+            native_parameters=dict(tools=str(self.native.tools), predecessor_root=str(self.native.predecessor_root),
+                successor_root=str(self.native.successor_root), login_source=str(self.native.login_source)),
+            native_plan_sha256=self.native.scoped_composition()['plan']['_sha256'])
+
+    def restore_live_inventory(self):
+        core.require(type(self.native) is primitives.PinnedPrimitives and self.native.scoped is not None,
+                     'NATIVE_CONTEXT_READER_REQUIRED')
+        name = 'native-context--' + self.candidate.value['operation'] + '.json'
+        with self.store.locked() as directory:
+            context = self.store.read(directory, name)
+        core.require(context == self.native_context(), 'NATIVE_CONTEXT_CHANGED')
+        state = self.store.inspect_operation(self.candidate.value['operation'])
+        core.require(not state['unknown'] and state['reservation'] is not None and
+                     state['reservation']['plan_sha256'] == self.candidate.sha256 and
+                     state['reservation']['admission_sha256'] == self.admission.sha256,
+                     'NATIVE_CONTEXT_RESERVATION')
+        contract.validate_admission(self.admission, self.candidate, self.inventory, self.previous,
+                                    self.admission.value['admitted_at'])
+        document = self.inventory['collector']
+        clock = document['local_clock']
+        core.require(set(clock) == {'boot_id', 'started_monotonic_ns'} and
+                     re.fullmatch(r'[a-f0-9-]{36}', clock['boot_id']) and
+                     type(clock['started_monotonic_ns']) is int and clock['started_monotonic_ns'] > 0,
+                     'NATIVE_CONTEXT_COLLECTOR_CLOCK')
+        restored = primitives.preflight.LiveInventory(document, contract.SOURCE_HASHES['owner_week_preflight.py'],
+            clock['started_monotonic_ns'], primitives.preflight._LIVE_COLLECTION_TOKEN)
+        contract.validate_final_inventory(self.inventory, self.candidate, self.previous, restored,
+                                           self.admission.value['admitted_at'])
+        self.native.live_inventory = restored
+        return restored
 
     def persist_intent(self, stage, now, current, switch_receipt=None):
         self.check_boundary(stage, now, current, switch_receipt)
