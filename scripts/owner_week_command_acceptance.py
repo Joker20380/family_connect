@@ -329,7 +329,7 @@ def expected_grants(plan, node):
 class NativeCommandAcceptance:
     def __init__(self, candidate, plan, cleanup_source, stage_intent=None, login_source=None,
                  route_cleanup_source=None, dependencies=None, consumer_manifest=None, consumer_provenance=None,
-                 worker_parts=None, inventory=None):
+                 worker_parts=None, inventory=None, initial_context=None):
         self.candidate = candidate
         self.plan = plan
         self.cleanup_sha256 = core.digest(cleanup_source.encode())
@@ -341,6 +341,7 @@ class NativeCommandAcceptance:
         self.consumer_provenance = consumer_provenance
         self.worker_parts = worker_parts
         self.inventory = inventory
+        self.initial_context = initial_context
         self.login_source = login_source
         self.route_cleanup_sha256 = core.digest(route_cleanup_source.encode()) if route_cleanup_source is not None else None
         core.require(plan['operation'] == candidate.value['operation'] and
@@ -365,6 +366,8 @@ class NativeCommandAcceptance:
                      now - observed['observed_at'] < 120 and
                      type(observed['monotonic_ns']) is int and observed['monotonic_ns'] > 0 and
                      re.fullmatch(r'[a-f0-9-]{36}', observed['boot_id']), 'COMMAND_READBACK_TIME_OR_SCOPE')
+        if command.stage in ('VALIDATE_PREDECESSOR', 'LIVE_PREFLIGHT'):
+            return self.initial(command, observed, now)
         if command.stage == 'PREPARE_NEW_GENERATION':
             core.require(observed['observed_at'] < self.plan['expires_at'], 'GRANT_READBACK_EXPIRED')
             facts = self.grants(command, observed)
@@ -390,6 +393,27 @@ class NativeCommandAcceptance:
         if command.stage in ('OBSERVE_SCHEDULED_SERVICES', 'VERIFY_CURRENT_MATERIAL'):
             return self.scheduled(command, observed, intent['recorded_at'], now)
         raise core.Rejected('NATIVE_SEMANTIC_STAGE_NOT_IMPLEMENTED')
+
+    def initial(self, command, observed, now):
+        core.require(not command.modifying and self.initial_context is not None, 'INITIAL_NATIVE_CONTEXT_REQUIRED')
+        context = self.initial_context
+        previous = context['previous']
+        core.require(previous.origin == 'SCOPED_FINITE_EMERGENCY', 'INITIAL_NATIVE_PREDECESSOR_READER_REQUIRED')
+        actual = contract.load_scoped_predecessor(context['root'], context['tools'], observed['predecessor_manifest'],
+            previous.evidence_sha256, previous.descriptor.value['predecessor_renderer']['path'], observed['observed_at'])
+        core.require(actual == previous and observed['predecessor'] == actual.descriptor.value,
+                     'INITIAL_PREDECESSOR_CHANGED')
+        facts = dict(resources={}, observed_at=observed['observed_at'], predecessor_sha256=actual.descriptor.sha256,
+            accepted_evidence_sha256=actual.evidence_sha256, source=actual.origin)
+        if command.stage == 'LIVE_PREFLIGHT':
+            core.require(type(context['live_inventory']) is preflight.LiveInventory and observed['inventory'] == self.inventory,
+                         'DIRECT_LIVE_COLLECTION_REQUIRED')
+            context['live_inventory'].verify(self.inventory['collector'], contract.SOURCE_HASHES['owner_week_preflight.py'])
+            contract.validate_final_inventory(self.inventory, self.candidate, previous, context['live_inventory'], now)
+            contract.validate_admission(context['admission'], self.candidate, self.inventory, previous, now)
+            facts.update(inventory_sha256=contract.sha(self.inventory), collector_sha256=contract.sha(self.inventory['collector']),
+                original_expires_at=context['admission'].value['expires_at'])
+        return facts
 
     def restore_timers(self, command, observed, intent_at):
         from scripts import owner_week_backend_primitives as primitives

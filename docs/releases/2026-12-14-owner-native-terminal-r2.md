@@ -6,6 +6,16 @@ No product/client version, installed service, public artifact, catalog or policy
 
 ## Continuing execution: independent route observation
 
+Initial-stage composition now provides native commands for VALIDATE_PREDECESSOR and LIVE_PREFLIGHT.
+The former reloads the exact retained finite-predecessor manifest/files and verifies the accepted
+descriptor; the latter requires the authenticated LiveInventory object and validates the complete
+inventory and unchanged original admission deadline. A dictionary cannot substitute for collection.
+Eight focused checks PASS in3.06s using historical evidence explicitly offline;34 native-plan checks
+also pass. A test-fixture envelope extraction error was corrected without executable changes during
+the gates. No synthetic APPLIED terminal was added to the native path. Native generation predecessor
+support and the execution-wide boundary provider are still required before full-path preboot.
+Timer checkpoint08f14adf is pushed and remote-verified; no deployment or physical acceptance claimed.
+
 Timer/final observation composition: RESTORE_OWN_TIMERS independently verifies full native record
 contents, original switch intent, unchanged exact loaded fragment/dropin files and enablement, own
 hold/restore ordering and actual timer invocations. Its terminal includes causal restoration pairs.

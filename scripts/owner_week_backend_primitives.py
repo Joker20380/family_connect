@@ -91,6 +91,7 @@ class PinnedPrimitives:
         self.live_inventory = live_inventory
         self.execution_context = None
         self.execution_inventory = None
+        self.execution_admission = None
 
     def scoped_composition(self):
         from scripts import owner_week_native_plan
@@ -294,6 +295,10 @@ class PinnedPrimitives:
             result['VERIFY_NEW_ROUTE'] = [Command('VERIFY_NEW_ROUTE', 'route-readback', 'OWNER+RU+NL1+NL2',
                 'INDEPENDENT_NATIVE_ROUTE_OBSERVATIONS', (), (root + '/plan.json',), False,
                 core.digest(Path(command_acceptance.__file__).read_bytes()), plan['_sha256'])]
+            for stage in ('VALIDATE_PREDECESSOR', 'LIVE_PREFLIGHT'):
+                result[stage] = [Command(stage, stage.lower(), 'OWNER+RU+NL1+NL2',
+                    'BOUND_PREDECESSOR_AND_AUTHENTICATED_INVENTORY', (), (str(self.predecessor_root),), False,
+                    core.digest(Path(command_acceptance.__file__).read_bytes()), plan['_sha256'])]
             from scripts import owner_week_login_adapter
             login_raw = owner_week_login_adapter.render(core.read_bound(self.login_source, core.binding(self.login_source)),
                                                        plan, contract.sha(owner))
@@ -348,7 +353,9 @@ class PinnedPrimitives:
             dependencies=self.command_dependencies(stage_intent), consumer_manifest=composition['recovery'].manifest,
             consumer_provenance=composition['recovery'].provenance,
             worker_parts=(composition['route'].REMOTE_COMMON, composition['recovery'].remote_source,
-                          composition['recovery'].rebind_worker_source), inventory=self.execution_inventory)
+                          composition['recovery'].rebind_worker_source), inventory=self.execution_inventory,
+            initial_context=dict(previous=self.scoped['previous'], root=self.predecessor_root, tools=self.tools,
+                login_source=self.login_source, live_inventory=self.live_inventory, admission=self.execution_admission))
 
     def command_dependencies(self, stage_intent):
         prerequisites = {'VERIFY_NEW_ROUTE': ('PREPARE_NEW_GENERATION', 'STAGE_NEW_ROUTE'),
@@ -393,6 +400,17 @@ class PinnedPrimitives:
         composition = self.scoped_composition()
         plan = composition['plan']
         core.require(command in self.commands(self.scoped['candidate'])[command.stage], 'READBACK_COMMAND_CHANGED')
+        if command.stage in ('VALIDATE_PREDECESSOR', 'LIVE_PREFLIGHT'):
+            previous, manifest = self.read_predecessor()
+            observed = dict(operation=plan['operation'], plan_sha256=plan['_sha256'], read_only=True,
+                observed_at=int(time.time()), monotonic_ns=time.monotonic_ns(),
+                boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+                predecessor=previous.descriptor.value, predecessor_manifest=manifest)
+            if command.stage == 'LIVE_PREFLIGHT':
+                core.require(type(self.live_inventory) is preflight.LiveInventory, 'DIRECT_LIVE_COLLECTION_REQUIRED')
+                self.live_inventory.verify(self.execution_inventory['collector'], contract.SOURCE_HASHES['owner_week_preflight.py'])
+                observed['inventory'] = self.execution_inventory
+            return self.command_acceptance(stage_intent).envelope(command, intent, observed)
         if command.stage == 'RESTORE_OWN_TIMERS':
             observed = self.read_timer_holds()
             return self.command_acceptance(stage_intent).envelope(command, intent, observed)
@@ -467,6 +485,18 @@ class PinnedPrimitives:
                 OWNER=second, RU=remote)
             return self.command_acceptance(stage_intent).envelope(command, intent, observed)
         raise core.Rejected('NATIVE_SEMANTIC_STAGE_NOT_IMPLEMENTED')
+
+    def read_predecessor(self):
+        from scripts import owner_week_generation
+        self.verify_sources()
+        previous = self.scoped['previous']
+        core.require(previous.origin == 'SCOPED_FINITE_EMERGENCY', 'NATIVE_PREDECESSOR_READER_REQUIRED')
+        manifest = owner_week_generation.scoped_manifest(self.predecessor_root, [], plan_sha256=previous.plan_sha256,
+            login_source=self.login_source)
+        actual = contract.load_scoped_predecessor(self.predecessor_root, self.tools, manifest,
+            previous.evidence_sha256, previous.descriptor.value['predecessor_renderer']['path'], int(time.time()))
+        core.require(actual == previous, 'NATIVE_PREDECESSOR_CHANGED')
+        return actual, manifest
 
     def validate_predecessor(self, trust, trusted_sha256, now):
         self.verify_sources()

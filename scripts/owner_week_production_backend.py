@@ -491,6 +491,7 @@ class StageExecutor:
             core.require(native.scoped['candidate'].raw == candidate.raw, 'NATIVE_EXECUTOR_CANDIDATE')
             native.execution_context = (self.root, candidate, admission)
             native.execution_inventory = inventory
+            native.execution_admission = admission
 
     def readiness(self):
         return self.native.compatibility(self.previous, self.candidate)
@@ -614,6 +615,8 @@ class StageExecutor:
         if getattr(self.native, 'scoped', None) is not None:
             actions['PREPARE_NEW_GENERATION'] = tuple(partial(self.native.install_successor_grant, node)
                                                     for node in ('NL1', 'NL2'))
+            actions['VALIDATE_PREDECESSOR'] = (lambda: self.native.read_predecessor()[0].descriptor.value,)
+            actions['LIVE_PREFLIGHT'] = (lambda: self.native.live_inventory.value,)
             actions['OBSERVE_SCHEDULED_SERVICES'] = (partial(self.native.readback, 'OBSERVE_SCHEDULED_SERVICES'),)
             actions['VERIFY_CURRENT_MATERIAL'] = (partial(self.native.readback, 'VERIFY_CURRENT_MATERIAL'),)
         core.require(stage in actions, 'STAGE_REQUIRES_SPECIALIZED_INPUTS')

@@ -54,8 +54,10 @@ SWITCH_CONSUMERS now validates actual worker/override/TTL/hold/drain evidence (1
 A reproduced controller/session boundary mismatch is corrected;342 broader offline checks pass.
 RESTORE_OWN_TIMERS and scheduled/current-material readbacks now validate actual definitions,
 record custody, invocations and material (110 focused plus77 continuation/material offline checks).
-Process-to-transaction issuance correlation remains explicitly unproven. Native accepted generation,
-initial composition, strict isolated admission and full physical qualification remain open.
+Process-to-transaction issuance correlation remains explicitly unproven. Initial finite-predecessor
+stages now read the exact retained chain/authenticated inventory, not synthetic terminals (8 focused
+plus34 native-plan offline checks). Native accepted generation, execution-wide boundary composition,
+strict isolated admission and full physical qualification remain open.
 Sourcec329c044 is pushed/remote-verified; diagnostic sealed capsule04bcf776 passes preboot only.
 Immutable reviewc4e08faa records NO_GO and the missing gates; it is not an executable admission.
 One NEXT: finish native continuation across every stage, then qualify the complete exact capsule,
