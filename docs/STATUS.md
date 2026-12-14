@@ -53,6 +53,10 @@ exact capsule, runner, configuration and complete command set. Guest network che
 routes, foreign interfaces/keys and wrong VM identity; production authorization still rejects the test
 request/key.54 focused offline/network/signature/recovery checks pass. This is not yet a connected
 effect admission: final image custody, full-path completeness and executor wiring remain required.
+An offline regression reproduced closed-stage failure after appending a later independent command
+readback. Terminals now bind their original immutable command-resolution prefix, not the forever-
+growing chain; legacy hashes resolve through bounded prefix matching. Later UNKNOWN still blocks
+effective continuation.51 focused checks and125 other route/continuation/recovery checks pass.
 Read-only21:20UTC observed natural scheduled1797283101: COMMITTED/CLEANED3/3/no owners,
 CRL27585, expiry15December01:19:02UTC, due14December23:49:02UTC. The21:19 initial transaction
 was NL_QUIESCED, not a failure; the bounded strict observer reached COMMITTED_CLEANED_CURRENT.

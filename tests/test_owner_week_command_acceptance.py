@@ -156,6 +156,66 @@ def test_offline_native_stage_closes_from_both_command_chains_without_replay(off
     assert before == {path: path.read_bytes() for path in dispatch.store.root.glob('*.json')}
 
 
+def test_offline_applied_stage_survives_appended_independent_readback(offline_stage):
+    controller, dispatch, intent, clock, _ = offline_stage
+    accepted = controller.execute_native_stage(intent['stage'], clock[0], None)
+    terminal_files = {path: path.read_bytes() for path in controller.root.glob('*.terminal.json')}
+    clock[0] += 1
+    for index, command in enumerate(dispatch.commands):
+        command_intent = dispatch.inspect()['intents'][index]
+        evidence = controller.native.read_command(command, command_intent, stage_intent=intent)
+        dispatch.resolve(index, evidence, clock[0])
+    repeated = controller.execute_native_stage(intent['stage'], clock[0], None)
+    assert repeated['phase'] == 'STAGE_ALREADY_APPLIED'
+    assert repeated['terminal'] == accepted['terminal']
+    assert terminal_files == {path: path.read_bytes() for path in controller.root.glob('*.terminal.json')}
+
+
+def test_offline_legacy_terminal_hash_still_selects_its_historical_prefix(offline_stage):
+    controller, dispatch, intent, clock, _ = offline_stage
+    accepted = controller.execute_native_stage(intent['stage'], clock[0], None)
+    historical = dict(accepted['terminal'])
+    historical.pop('command_resolution_counts')
+    before = dispatch.bound_stage_proof(historical)
+    for index, command in enumerate(dispatch.commands):
+        command_intent = dispatch.inspect()['intents'][index]
+        evidence = controller.native.read_command(command, command_intent, stage_intent=intent)
+        dispatch.resolve(index, evidence, clock[0])
+    assert dispatch.bound_stage_proof(historical) == before
+
+
+def test_offline_new_contradiction_blocks_effective_stage_without_erasing_history(offline_stage):
+    controller, dispatch, intent, clock, observation = offline_stage
+    accepted = controller.execute_native_stage(intent['stage'], clock[0], None)
+    clock[0] += 1
+    command = dispatch.commands[0]
+    command_intent = dispatch.inspect()['intents'][0]
+    evidence = controller.native.read_command(command, command_intent, stage_intent=intent)
+    evidence['observation']['read_only'] = False
+    dispatch.resolve(0, evidence, clock[0])
+    assert dispatch.recovery()['substantive_acceptance'] is False
+    with pytest.raises(core.Rejected, match='STAGE_COMMANDS_NOT_ACCEPTED'):
+        controller.accept_command_stage(dispatch)
+    state = controller.store.inspect_operation(intent['operation'])
+    assert state['effective_terminals'][-1] == accepted['terminal']
+    assert dispatch.bound_stage_proof(accepted['terminal'])['effective'] == ['APPLIED', 'APPLIED']
+
+
+@pytest.mark.parametrize('change', ['counts', 'hash', 'resources'])
+def test_offline_prefix_cannot_substitute_a_different_terminal_proof(offline_stage, change):
+    controller, dispatch, intent, clock, _ = offline_stage
+    accepted = controller.execute_native_stage(intent['stage'], clock[0], None)
+    terminal = copy.deepcopy(accepted['terminal'])
+    if change == 'counts':
+        terminal['command_resolution_counts'][0] = 1000000
+    elif change == 'hash':
+        terminal['command_chain_sha256'] = '0' * 64
+    else:
+        terminal['resources'] = {}
+    with pytest.raises(core.Rejected):
+        dispatch.bound_stage_proof(terminal)
+
+
 @pytest.mark.parametrize('changed', ['fresh-conflict', 'late-terminal', 'missing-resource', 'wrong-command-proof'])
 def test_offline_stage_cannot_promote_old_acceptance_without_exact_fresh_proof(offline_stage, changed):
     controller, dispatch, intent, clock, observation = offline_stage
@@ -272,10 +332,10 @@ def test_different_native_plan_command_cannot_reuse_readback(grant):
         verifier.verify(changed, intent, evidence, 101)
 
 
-def test_unimplemented_semantics_never_infer_pass_from_grant_evidence(grant):
+def test_switch_semantics_never_infer_pass_from_grant_evidence(grant):
     verifier, command, intent, evidence = grant
     command = replace(command, stage='SWITCH_CONSUMERS')
     intent = dict(intent, command=asdict(command))
     evidence = verifier.envelope(command, intent, evidence['observation'])
-    with pytest.raises(core.Rejected, match='NATIVE_SEMANTIC_STAGE_NOT_IMPLEMENTED'):
+    with pytest.raises(core.Rejected, match='SWITCH_EXECUTION_CONTEXT_REQUIRED'):
         verifier.verify(command, intent, evidence, 101)

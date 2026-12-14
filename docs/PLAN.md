@@ -60,6 +60,8 @@ plus34 native-plan offline checks). Native accepted generation, execution-wide b
 strict isolated admission and full physical qualification remain open.
 Separate disposable signature/network verification primitives pass54 focused checks; they do not
 enable the executor. Complete image custody, native final-stage support and admission wiring next.
+Reproduced/fixed accepted-terminal versus growing-command-chain mismatch: historical prefixes
+remain immutable, new contradictions block continuation (51 focused+125 related offline checks).
 Sourcec329c044 is pushed/remote-verified; diagnostic sealed capsule04bcf776 passes preboot only.
 Immutable reviewc4e08faa records NO_GO and the missing gates; it is not an executable admission.
 One NEXT: finish native continuation across every stage, then qualify the complete exact capsule,

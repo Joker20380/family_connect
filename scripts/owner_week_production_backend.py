@@ -9,6 +9,7 @@ import argparse
 from contextlib import contextmanager
 from dataclasses import asdict
 import fcntl
+import itertools
 import json
 from functools import partial
 import os
@@ -440,7 +441,9 @@ class DurableDispatch:
                     substantive_acceptance=complete, dispatch=state)
 
     def accepted_resources(self):
-        state = self.inspect()
+        return self.resources_from_state(self.inspect())
+
+    def resources_from_state(self, state):
         core.require(not state['unknown'], 'COMMAND_CHAIN_UNKNOWN_NO_REPLAY')
         latest = {record['index']: record for record in state['resolutions']}
         resources = {}
@@ -453,6 +456,40 @@ class DurableDispatch:
             resources.update(facts['resources'])
         transition.verify_runtime_intent(self.stage_intent, self.candidate.value['generation'], resources)
         return resources
+
+    def bound_stage_proof(self, terminal):
+        state = self.inspect()
+        core.require(not state['unknown'] and terminal.get('command_context') == self.context() and
+                     terminal['intent_sha256'] == contract.sha(self.stage_intent) and
+                     len(state['intents']) == len(state['results']) == len(self.commands),
+                     'STAGE_ACCEPTED_PROOF_CHANGED')
+        chains = [[record for record in state['resolutions'] if record['index'] == index]
+                  for index in range(len(self.commands))]
+        counts = terminal.get('command_resolution_counts')
+        if counts is not None:
+            core.require(type(counts) is list and len(counts) == len(chains) and
+                         all(type(count) is int and 0 < count <= len(chain) for count, chain in zip(counts, chains)),
+                         'STAGE_ACCEPTED_PREFIX_COUNTS')
+            options = [counts]
+        else:
+            choices = [[index + 1 for index, record in enumerate(chain)
+                        if record['recorded_at'] <= terminal['terminal_at']] for chain in chains]
+            combinations = 1
+            for values in choices:
+                combinations *= len(values)
+            core.require(0 < combinations <= 4096, 'LEGACY_STAGE_PREFIX_REQUIRES_BOUNDED_RECONCILIATION')
+            options = itertools.product(*choices)
+        for selected in options:
+            records = [record for record in state['resolutions'] if record['resolution_sequence'] < selected[record['index']]]
+            effective = [chains[index][count - 1]['evaluation']['outcome'] for index, count in enumerate(selected)]
+            prefix = dict(state, resolutions=records, effective=effective)
+            if contract.sha(prefix) != terminal['command_chain_sha256']:
+                continue
+            core.require(all(value == 'APPLIED' for value in effective) and
+                         all(record['recorded_at'] <= terminal['terminal_at'] for record in records) and
+                         self.resources_from_state(prefix) == terminal['resources'], 'STAGE_ACCEPTED_PREFIX_UNVERIFIED')
+            return prefix
+        raise core.Rejected('STAGE_ACCEPTED_PROOF_CHANGED')
 
     def effect_upper_bounds(self):
         state = self.inspect()
@@ -681,10 +718,7 @@ class StageExecutor:
             previous_terminal = (state['effective_terminals'][stage_index]
                 if len(state['effective_terminals']) > stage_index else None)
             if previous_terminal is not None and previous_terminal['outcome'] == 'APPLIED':
-                core.require(previous_terminal.get('command_context') == dispatch.context() and
-                             previous_terminal.get('command_chain_sha256') == contract.sha(proof['dispatch']) and
-                             previous_terminal['resources'] == dispatch.accepted_resources(),
-                             'STAGE_ACCEPTED_PROOF_CHANGED')
+                dispatch.bound_stage_proof(previous_terminal)
                 transition.verify_journal(state['effective_terminals'][:stage_index + 1],
                                           self.candidate, self.admission, int(time.time()))
                 return dict(stage=stage, commands=proof['dispatch'], substantive_acceptance=True,
@@ -708,6 +742,8 @@ class StageExecutor:
                 effect_sequence=intent['sequence'] + 1, terminal_sequence=intent['sequence'] + 2,
                 effect_at=effect_bound, terminal_at=now, observed_at=now, resources=resources,
                 command_context=dispatch.context(), command_chain_sha256=contract.sha(proof['dispatch']),
+                command_resolution_counts=[sum(record['index'] == index for record in proof['dispatch']['resolutions'])
+                                           for index in range(len(dispatch.commands))],
                 effect_time_kind='INDEPENDENT_OBSERVATION_UPPER_BOUND')
             if all(not command.modifying for command in dispatch.commands):
                 terminal.update(event_kind='READ_ONLY_OBSERVATION',

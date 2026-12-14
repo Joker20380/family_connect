@@ -6,6 +6,17 @@ No product/client version, installed service, public artifact, catalog or policy
 
 ## Continuing execution: independent route observation
 
+Recovery regression reproduced STAGE_ACCEPTED_PROOF_CHANGED after a legitimate later independent
+command readback was appended to a closed stage. The terminal now binds the exact accepted prefix
+through per-command resolution counts; old terminals use bounded hash-based prefix selection.
+Primary results/terminals remain byte-for-byte unchanged, and a later contradictory UNKNOWN still
+blocks effective continuation. Receipt/dependency readers use that same historical binding rather
+than comparing an old terminal with the ever-growing chain.51 focused checks PASS in2.09s and125
+other route/continuation/recovery checks pass. An outdated unsupported-SWITCH assertion now checks
+the implemented switch context rejection; it still rejects grant evidence as switch evidence.
+Disposable-verifier checkpointfec808ea pushed/remote-verified. No physical acceptance is claimed.
+At21:51:55UTC LinuxData is/dev/nvme0n1p7 ext4 with20988669952available bytes; recheck before VM.
+
 Disposable-admission verification checkpoint: a separate request and detached-signature namespace
 bind candidate, predecessor, all stage commands, exact source capsule/runner/configuration and window.
 Independent guest observations check systemd/virtio role identity, boot/host/test-authority hashes,

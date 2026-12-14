@@ -31,7 +31,7 @@ SOURCE_HASHES = {
     'owner_week_native_plan.py': 'af01a45f022562cf110d46a2dd9d8fcfe0d4bce7ed7dd373a835ebb6e1a99ad9',
     'owner_week_operator_approval.py': 'c301f111b2c34c727509f1ecf21235332f0fcf0ea427d81c6f35d5a35286b625',
     'owner_week_login_adapter.py': '28e9c2e5a589fc424add4e63a4fa264613352f89a9d8d76e6ffa3ede05ff396d',
-    'owner_week_backend_primitives.py': '7c7d92e4226194db9ae9b9a8c18861307aef88e718bf9fd19eadfcba24654877',
+    'owner_week_backend_primitives.py': 'baa595ede13876c37b953bdaa80b7704cb01ef71eba3557ec8ea670d345d9633',
 }
 Rejected = core.Rejected
 require = core.require

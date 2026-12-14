@@ -160,9 +160,7 @@ class PinnedPrimitives:
         if completed:
             core.require(proof['substantive_acceptance'] is True, 'NATIVE_RECEIPT_COMMAND_UNRESOLVED')
             terminal = state['effective_terminals'][index]
-            core.require(terminal.get('command_context') == dispatch.context() and
-                         terminal.get('command_chain_sha256') == contract.sha(proof['dispatch']) and
-                         terminal['resources'] == dispatch.accepted_resources(), 'NATIVE_RECEIPT_STAGE_PROOF_CHANGED')
+            dispatch.bound_stage_proof(terminal)
         records = [record for record in proof['dispatch']['resolutions'] if record['index'] == selected]
         result = records[-1]['evaluation']['facts']['native_receipt']
         core.require(result['operation'] == plan['operation'] and result['plan_sha256'] == plan['_sha256'],
@@ -382,10 +380,8 @@ class PinnedPrimitives:
                 admission, commands, acceptance=self.command_acceptance(intent), stage_intent=intent)
             proof = dispatch.recovery()
             terminal = state['effective_terminals'][position]
-            core.require(proof['substantive_acceptance'] is True and
-                         terminal.get('command_context') == dispatch.context() and
-                         terminal.get('command_chain_sha256') == contract.sha(proof['dispatch']) and
-                         terminal['resources'] == dispatch.accepted_resources(), 'ROUTE_DEPENDENCY_PROOF_CHANGED')
+            core.require(proof['substantive_acceptance'] is True, 'ROUTE_DEPENDENCY_PROOF_CHANGED')
+            dispatch.bound_stage_proof(terminal)
             dependencies[stage] = dict(stage_intent=intent, terminal_sha256=terminal['terminal_sha256'],
                 commands=[dict(command=command, intent=proof['dispatch']['intents'][offset])
                           for offset, command in enumerate(commands)])
