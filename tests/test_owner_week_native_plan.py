@@ -98,6 +98,39 @@ def test_missing_native_receipt_needs_verified_dispatch_not_file_presence(native
     assert not list((value['directory'] / 'receipts').iterdir())
 
 
+def test_scoped_reconciliation_reads_bound_plan_without_effect_authorization(native_package, emergency, monkeypatch):
+    value = native_package
+    native_primitives = primitives.PinnedPrimitives(value['tools'], emergency['root'], value['directory'],
+        Path.home() / '.local/lib/family-connect/owner-autostart-20261208/fc_owner_autostart.py',
+        scoped={name: value[name] for name in ('candidate', 'previous', 'sources')})
+    composition = native_primitives.scoped_composition()
+    monkeypatch.setattr(native_primitives, 'scoped_composition', lambda: composition)
+    def forbidden(*args, **kwargs):
+        pytest.fail('RECONCILIATION_ATTEMPTED_EFFECT_AUTHORIZATION')
+    monkeypatch.setattr(native_primitives, 'native_plan', forbidden)
+    assert native_primitives.read_only_plan() == composition['plan']
+    assert native_primitives.read_only_consumers() is composition['recovery']
+    observed = dict(operation=composition['plan']['operation'], plan_sha256=composition['plan']['_sha256'],
+                    remote_mutations=False, record_bindings={})
+    calls = []
+    monkeypatch.setattr(composition['recovery'], 'remote', lambda program, **kwargs: calls.append(program) or observed)
+    assert native_primitives.read_timer_holds() == observed
+    assert calls == [primitives.TIMER_READBACK]
+
+
+@pytest.mark.parametrize('method', ['install_successor_grants', 'install_ru_route', 'start_parallel_owner',
+    'stage_consumers', 'qualify_consumers', 'switch_consumers_once', 'prepare_login_launcher', 'restore_owned_timers'])
+def test_scoped_effects_still_require_production_authorization(native_package, emergency, method):
+    value = native_package
+    native_primitives = primitives.PinnedPrimitives(value['tools'], emergency['root'], value['directory'],
+        Path.home() / '.local/lib/family-connect/owner-autostart-20261208/fc_owner_autostart.py',
+        scoped={name: value[name] for name in ('candidate', 'previous', 'sources')})
+    if method == 'switch_consumers_once':
+        native_primitives.live_inventory = object.__new__(preflight.LiveInventory)
+    with pytest.raises(core.Rejected, match='PRODUCTION_AUTHORIZATION_NOT_IMPLEMENTED'):
+        getattr(native_primitives, method)()
+
+
 def test_existing_foreign_receipt_is_not_replaced_by_resolution(native_package, emergency):
     value = native_package
     native_primitives = primitives.PinnedPrimitives(value['tools'], emergency['root'], value['directory'],

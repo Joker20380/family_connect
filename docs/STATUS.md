@@ -24,17 +24,21 @@ Offline grant-stage fixtures include fresh contradictions, missing resources and
 Late stage completion can retain an earlier observation upper bound only across unchanged, continuously
 accepted semantic facts; an intervening UNKNOWN or changed resources invalidates that bound.
 The resolution API takes the existing UNKNOWN/PARTIAL snapshot, not a caller-proposed APPLIED terminal.
+Effect upper bounds use the local ledger acceptance clock, not a remote host's timestamp.
+Scoped route/bindings/timer/material reconciliation is source/plan-bound but does not request new
+effect authorization. Every modifying entry point retains its production guards.
 Login rendering adds immutable original-state/file/unit/enablement ownership records and rejects
 foreign/unknown runtime entries. Cleanup/restore remain unauthorized, not inferred from that catalog.
 Checkpoints624b227c and16c1b859 were pushed and remote-verified; both are source-only checkpoints.
-Locked checks:500PASS/0skips (125.30s); final resolution-API tightening151 focused PASS/0skips.
+Final executable source:511 locked tests PASS/0skips (132.03s).
 Stage-ledger alias/renamed reservation/intent/terminal files now stay UNKNOWN;96 focused checks PASS.
-Final diagnostic capsule c4a84ad4/13 sources passes sealed-runner import/API/SSH signature checks;
+Final diagnostic capsule23d5497a/13 sources passes sealed-runner import/API/SSH signature checks;
 disposable key rejected by production key pin. This is PREBOOT only, not strict isolated admission.
 Physical complete executor, native accepted-generation and collect→switch remain NOT_RUN/NOT_MEASURED.
 This is an intermediate source checkpoint, **PARTIAL / NO_GO**, not completion of the selected block.
 Emergency OWNER and42pins retained. Latest production observation remains16:31:05UTC/CRL27583;
 natural post18:18:42UTC due observation pending. No new signature/admission or public release.
+Read-only18:15:58UTC shows both production timers active/waiting; no renewal was triggered manually.
 [R2 evidence and remaining gates](releases/2026-12-14-owner-native-terminal-r2.md).
 
 ## Previous R1 checkpoint (historical)

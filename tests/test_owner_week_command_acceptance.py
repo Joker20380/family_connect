@@ -115,7 +115,7 @@ def offline_stage(grant, tmp_path, monkeypatch):
     def read_command(command, command_intent, *, stage_intent):
         assert stage_intent == intent
         current = copy.deepcopy(observation)
-        current.update(node=command.target, observed_at=clock[0])
+        current.update(node=command.target, observed_at=clock[0] - 1)
         return verifier.envelope(command, command_intent, current)
     monkeypatch.setattr(native, 'read_command', read_command)
     monkeypatch.setattr(backend.time, 'time', lambda: clock[0])

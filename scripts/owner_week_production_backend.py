@@ -469,7 +469,7 @@ class DurableDispatch:
                 fingerprints.pop(index, None)
                 continue
             facts = record['evaluation']['facts']
-            observed_at = contract.timestamp(facts['observed_at'])
+            observed_at = contract.timestamp(record['recorded_at'])
             fingerprint = contract.sha({key: value for key, value in facts.items() if key != 'observed_at'})
             if index not in bounds or fingerprints[index] != fingerprint:
                 bounds[index] = observed_at

@@ -35,6 +35,8 @@ remain explicitly offline schema fixtures, not the requested full native physica
 Exact ledger filenames/stage indices are checked; foreign aliases cannot substitute for chain entries.
 Late readback cannot erase UNKNOWN or renew a deadline. Sealed13-source preboot passes, while
 strict isolated StageExecutor admission and the full physical/native-generation gates remain open.
+Scoped reconciliation no longer requires effect authorization; mutating entry points still do.
+Final511 locked checks PASS. The first unimplemented effect-readback boundary remains STAGE_NEW_ROUTE.
 One NEXT: finish native continuation across every stage, then qualify the complete exact capsule,
 including actual scheduled issuance through NEW and worker TTL/collect→switch measurement.
 Do not promote offline/process-death file fixtures, the earlier16/16 matrix or source push to PASS.

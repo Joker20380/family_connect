@@ -267,6 +267,18 @@ class PinnedPrimitives:
             return self.scoped_composition()['plan']
         return self.route.load_plan(self.successor_root)
 
+    def read_only_plan(self):
+        if self.scoped is None:
+            return self.native_plan()
+        self.verify_sources()
+        return self.scoped_composition()['plan']
+
+    def read_only_consumers(self):
+        if self.scoped is None:
+            return self.consumers()
+        self.read_only_plan()
+        return self.scoped_composition()['recovery']
+
     def command_acceptance(self, stage_intent=None):
         from scripts import owner_week_login_adapter
         self.verify_sources()
@@ -339,7 +351,7 @@ class PinnedPrimitives:
 
     def verify_new_route(self):
         if self.scoped is not None:
-            return self.scoped_composition()['route'].verify_route(self.native_plan())
+            return self.scoped_composition()['route'].verify_route(self.read_only_plan())
         return self.route.verify_route(self.native_plan())
 
     def consumers(self):
@@ -413,14 +425,14 @@ class PinnedPrimitives:
         return observed
 
     def verify_live_bindings(self):
-        recovery = self.consumers()
+        recovery = self.read_only_consumers()
         result = recovery.status()
         rebound = result.get('rebound', {})
         core.require(rebound.get('result') == 'CONSUMERS_REBOUND', 'BINDINGS_NOT_CONFIRMED')
         core.require(set(rebound.get('live', {})) == {adapter.UNITS['load'], adapter.UNITS['http']} and
                      all(item.get('verified') is True for item in rebound['live'].values()),
                      'LIVE_BINDINGS_UNKNOWN')
-        plan = self.native_plan()
+        plan = self.read_only_plan()
         core.require(rebound['operation'] == plan['operation'] and rebound['plan_sha256'] == plan['_sha256'],
                      'BINDINGS_SCOPE')
         independent = recovery.remote(BINDING_READBACK, timeout=60)
@@ -435,8 +447,8 @@ class PinnedPrimitives:
         return dict(status=result, independent=independent)
 
     def read_timer_holds(self):
-        result = self.consumers().remote(TIMER_READBACK, timeout=60)
-        plan = self.native_plan()
+        result = self.read_only_consumers().remote(TIMER_READBACK, timeout=60)
+        plan = self.read_only_plan()
         core.require(result['operation'] == plan['operation'] and result['plan_sha256'] == plan['_sha256'] and
                      result['remote_mutations'] is False, 'TIMER_READBACK_SCOPE')
         core.require(all(value['path'] == plan['paths']['audit'] + '/consumers/' + name + '.json'
@@ -464,7 +476,7 @@ class PinnedPrimitives:
         return dict(observation=current, evaluation=result, issuance_proven=False)
 
     def verify_current_material(self, baseline_operation, baseline_crl, now):
-        plan = self.native_plan()
+        plan = self.read_only_plan()
         verifier = self.scoped_composition()['verifier'] if self.scoped is not None else self.verifier
         material = verifier.strict_verify_current(plan)
         sequence = contract.verify_material(material, now)
@@ -474,24 +486,24 @@ class PinnedPrimitives:
         return material
 
     def readback(self, stage):
-        self.native_plan()
+        plan = self.read_only_plan()
         if stage in ('PREPARE_NEW_GENERATION', 'STAGE_NEW_ROUTE', 'VERIFY_NEW_ROUTE'):
             if self.scoped is not None:
                 return self.scoped_composition()['route'].observe_status(self.successor_root)
             return self.route.observe_status(self.successor_root)
         if stage in ('STAGE_CONSUMERS', 'QUALIFY_CONSUMERS', 'SWITCH_CONSUMERS',
                      'VERIFY_BINDINGS'):
-            return self.consumers().status()
+            return self.read_only_consumers().status()
         if stage == 'RESTORE_OWN_TIMERS':
             return self.read_timer_holds()
         if stage == 'PREPARE_LOGIN_LAUNCHER':
             return self.read_login_launcher()
         if stage == 'OBSERVE_SCHEDULED_SERVICES':
             verifier = self.scoped_composition()['verifier'] if self.scoped is not None else self.verifier
-            return verifier.scheduled_status(self.native_plan())
+            return verifier.scheduled_status(plan)
         if stage == 'VERIFY_CURRENT_MATERIAL':
             verifier = self.scoped_composition()['verifier'] if self.scoped is not None else self.verifier
-            return verifier.strict_verify_current(self.native_plan())
+            return verifier.strict_verify_current(plan)
         raise core.Rejected('NO_NATIVE_READBACK_FOR_STAGE')
 
 

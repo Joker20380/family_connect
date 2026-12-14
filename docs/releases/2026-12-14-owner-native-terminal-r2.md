@@ -48,6 +48,10 @@ No product/client version, installed service, public artifact, catalog or policy
   resets that bound; an effect bound at/after the original deadline cannot close the stage. This is
   not a switch timestamp or a renewed admission. Resolution takes the original unresolved snapshot,
   not a caller-proposed APPLIED; the implementation itself refreshes and constructs the result.
+- Effect upper bounds use the local ledger acceptance timestamp, not a remote host clock. Scoped
+  route/bindings/timer/material reconciliation has a separate source-bound read path; it does not
+  request or bypass permission for effects. Tests retain production-authorization rejection at every
+  modifying entry point, including switch after its direct-live-collection type prerequisite.
 
 ## Checks and boundaries
 
@@ -68,18 +72,25 @@ Login/late-continuation locked selection:500PASS/0skips,125.30s (`targeted-05.lo
 focused run had148PASS/1FAIL because a default clock reference bypassed the injected test clock;
 clock selection now occurs at call time. Final proposed-terminal API tightening:151 focused PASS/0skips
 (`native-06.log`). Login catalog/schema fixtures are offline, not physical login acceptance.
+Final source selection:511PASS/0skips,132.03s (`targeted-07.log`). The preceding scoped-read run had
+510PASS/1FAIL: its switch negative fixture stopped at DIRECT_LIVE_COLLECTION_REQUIRED before reaching
+the authorization guard. The corrected test reaches and requires the authorization refusal, without
+executing any effect. Existing failure logs remain retained.
 
 ## Exact source preboot, not physical acceptance
 
-Immutable diagnostic capsule `preboot-capsule-02`,13 sources, digest
-`c4a84ad47e590c974d0da3f82c9b67b126f329e79759efd1ef3273b439b8dec8`, passed import origins,
+Immutable diagnostic capsule `preboot-capsule-04`,13 sources, digest
+`23d5497a9c8356d5cc44abba9d9effb0487d13ddd3f64cd9947ea850be4a85f9`, passed import origins,
 source hashes, CLI help, bytecode-disabled Python, exact SSH paths and real disposable SSH
 signature verification in runner `sha256:f7c0678adf03a5c6c84146ced8f8aff31b855ce9593c2b03504340ab3aeb7e32`.
 Altered signed bytes fail verification; the disposable public key is rejected by the production
 `OPERATOR_KEY_NOT_PINNED` guard. Container network was none; no agent, production credentials or
 KVM device was mounted. The container was removed. This is **PREBOOT_IMPORT_DEPENDENCY_PASS_ONLY**;
 it is not the missing strict isolated effect admission, full physical run or accepted generation.
-Earlier diagnostic capsule4215c123 predates the final API tightening and is retained as historical.
+Earlier diagnostic capsules4215c123, c4a84ad4 and e1f54e84 predate the final changes and remain historical.
+Read-only18:15:58UTC RU inspection shows renewal and directory timers active/waiting; the renewal
+timer's last trigger was18:03:17UTC. This is not a post-due issuance receipt. The bounded18:22:02UTC
+observation remains pending; no timer was started or renewal requested manually.
 
 436 targeted tests PASS,0 skips, with existing control+identity lockfile environment
 `mesh-migration-20261210/test-venv`; both lockfiles independently match installed versions.

@@ -37,6 +37,9 @@ Login ownership/prestate and independent command readback exist; cleanup/restore
 persistence are not qualified. The native resolution API only takes the current unresolved snapshot
 and constructs acceptance from fresh native readbacks; caller-proposed APPLIED is not accepted.
 An earlier effect upper bound survives only identical continuously accepted facts, not an UNKNOWN gap.
+It uses the local ledger acceptance clock, never a remote clock to backdate an effect. Scoped route,
+binding, timer and material readbacks can run without a new effect permit; this does not authorize
+apply, restore or any other mutation. All modifying entry points retain the original guards.
 See [R2 current report](../releases/2026-12-14-owner-native-terminal-r2.md).
 
 Current result: **SOURCE PARTIAL; OFFLINE checks PASS; complete PHYSICAL NOT_RUN;
