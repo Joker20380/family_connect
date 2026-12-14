@@ -21,13 +21,15 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-14December — **IMPLEMENT-OPERATOR-ADMIN-RENEWAL-R1: sole attempt consumed; finish review/retention, then STOP.**
+14December — **IMPLEMENT-OPERATOR-ADMIN-RENEWAL-R1 completed as candidate/NO_GO; STOP.**
 RU state/authority retained; narrow admin RPC/snapshot transport, no-replay guards, own holds,
 standalone directory publication and independent reader implemented.40 targeted checks PASS (39 runtime/path +1 package).
 Physical first failure ADMIN_BINDINGS: runner lacks `/usr/bin/ssh`; operator issuance/directory NOT_RUN.
 Runtime stopped, flush3/3 PASS, graceful poweroff unconfirmed3/3; images/test authority retained.
 Post-attempt preboot dependency/API-source fixes are SOURCE/OFFLINE only. Physical qualification remains
 open and production applicability NO_GO. No second VM attempt or production effects are authorized here.
+Immutable review packet57f547b0 and offline command/hash checks are saved separately from the consumed run.
+Next requires separate authorization for a fresh physical qualification, not execution of this packet.
 Do not continue automatic backend, weekly transition, registration/load/login or historical consumed operations.
 
 ### Prior applicability decision

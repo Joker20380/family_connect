@@ -13,6 +13,9 @@ Own holds, RU LocalNode and NL dispatch have durable intent/UNKNOWN/no-replay gu
 Production connections/mutations0/0. R1.1 authorization, historical NOT_ACCEPTED/UNKNOWN and 2B.1 unchanged.
 Production applicability NO_GO; separate authorization and fresh qualification are required, not automatic.
 Safe execution before due12:33:26UTC is not established; no expiry extension or production health claim.
+Immutable packet source57f547b0: hash/command syntax/pinned production-API import checks PASS_OFFLINE_ONLY;
+its install/run commands were not executed. Private final report and packet are under
+`/mnt/data/family-connect-work/operator-admin-renewal-r1-20261214T110229Z/`. STOP; no automatic continuation.
 See [implementation and gates](operators/operator-renewal-continuity.md#implemented-operator-path-r1).
 
 ### Prior continuity decision — historical

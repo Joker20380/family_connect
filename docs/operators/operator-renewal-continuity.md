@@ -65,6 +65,39 @@ No registration/load/login persistence, weekly transition, overall2B.1 or produc
 R1.1 `authorize_production()` is unchanged and remains denying; explicit human review of this separate
 one-shot root-admin procedure is mandatory before any installation, hold or renewal effect.
 
+### Review packet, not an authorization
+
+Private root: `/mnt/data/family-connect-work/operator-admin-renewal-r1-20261214T110229Z/`.
+Use only `review-package-final-NO_GO/`; the earlier candidate is superseded and must not be executed.
+Source `57f547b0dcc114948b2cacf748ee13a1001b855b`; proposed (unexecuted) operation
+`operator-admin-84c603fe8641422b96f733367c6dbc86`; manifest SHA256
+`3d90c73802866e8eeda8373cd780f533844f5612583f19a6217eed49966086ac`.
+Plan SHA256 `eb7c3900fa2e4fe729164c9bd142f671fc472d449a249893dc9864ef8cd25c9b`.
+All10 files are0400 under0500; enclosing private evidence remains0700/0600. The bounded plan window is
+12:33:26–12:48:26UTC, conditional on fresh admission, the exact recorded predecessor and CRL27581.
+This timestamp is not an approval or a promise of availability; **NO_GO remains in effect**.
+
+| Review file | Effects if later explicitly authorized and admitted |
+|---|---|
+| `INSTALL.review.sh` | Creates only fresh operation-specific root-owned component files on RU/NL1/NL2 |
+| `RUN.review.sh` | RU coordinator lock, own timer holds, original native renewal effects, standalone directory publication, independent acceptance, exact hold restoration |
+| `READBACK.review.sh` | Bounded independent state/material reads; cannot authorize replay |
+| `CLEANUP.review.sh` | All3 cleanup checks first, then removal of only own confirmed-terminal files/latches; never issuer, native archives or UNKNOWN |
+
+`sh -n` on all4 scripts, manifest hashes, real pinned production API imports and fixed command generation
+passed offline. No SSH command from this packet ran. Missing ACK/pending intent/partial outcome retains
+UNKNOWN, own holds and access; no automatic retry/recovery/rollback. Fresh readback may establish effects
+but is not permission to repeat them. Successful completion would leave authority on RU and admin
+credentials on the operator host; original automatic consumers/routes are not repaired by this packet.
+Therefore this is one attended operator cycle, not ongoing renewal/directory automation or a week transfer.
+
+Preservation after:42 pins/17 accepted sources and retained chains unchanged (no reported mismatch).
+At11:55:57UTC root free8899051520B/inodes8543603; LinuxData26620702720B/inodes18483892,
+mounted ext4 `/dev/nvme0n1p7`, still above12GiB. Initial values were8890748928B/8544802 and
+28980695040B/18484152 respectively. New retained allocation2356686848B, of which2309181440B
+is the3 failed-run images/test authority. Removed own pytest scratch26918912B; historical material
+was not cleaned. Stopped-image debugfs reads used no write mount or journal replay.
+
 ## Prior decision: NO_GO for application
 
 `OPERATOR-RENEWAL-CONTINUITY-PACKAGE`, source baseline `6c79b7da`.
