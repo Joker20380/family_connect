@@ -1,5 +1,12 @@
 # Текущее состояние / Current state
 
+R2 native observer now separates the fixture operation from each native recovery operation and
+stores immutable monitor/reference records per operation. Actual installed route/carrier bindings
+are checked before capture or export.98 affected checks pass with frozen source; the first attempt
+had two AF_UNIX test-path-length failures, resolved by using a shorter scratch path without source
+changes. This is observer plumbing, not physical acceptance. Full native runner/baseline assembly
+continues; production remains untouched and NOT_APPLIED.
+
 R2 source-catalog preboot: the existing executor now shares one action table between dispatch and
 the source-completeness check. All14stages bind nonempty commands/actions and compile the actual
 native programs;157 affected checks pass with frozen source. This does not execute effects or

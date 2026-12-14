@@ -5,6 +5,7 @@ import json
 import os
 import re
 from pathlib import Path
+import stat
 import subprocess
 import sys
 import threading
@@ -126,13 +127,16 @@ def failure_log(detail):
         pass
 
 
-def monitor(operation):
-    sandbox.require(sandbox.guest_boundary() == 'RU' and marker()['operation'] == operation, 'ISSUANCE_MONITOR_SCOPE')
-    native_path = TEST / 'native-issuance-configuration.json'
-    native = issuance.read(native_path) if native_path.exists() else None
+def monitor(operation, *, native_mode=False):
+    sandbox.require(sandbox.guest_boundary() == 'RU', 'ISSUANCE_MONITOR_SCOPE')
+    evidence_root = native_observation_root(operation) if native_mode else TEST
+    native = issuance.read(evidence_root / 'configuration.json') if native_mode else None
     if native is not None:
-        sandbox.require(native['operation'] == operation and native['scope'] == 'DISPOSABLE_NATIVE_QUALIFICATION_ONLY',
+        native_observation_binding(native)
+        sandbox.require(native['operation'] == operation,
                         'ISSUANCE_NATIVE_MONITOR_SCOPE')
+    else:
+        sandbox.require(marker()['operation'] == operation, 'ISSUANCE_MONITOR_SCOPE')
     identity = dict(pid=os.getpid(), starttime=sandbox.process_start(os.getpid()), boot=boot(), operation=operation)
     initial = unit_snapshot()
     sandbox.require(all(value['ActiveState'] == 'inactive' for value in initial['units'].values()),
@@ -157,7 +161,7 @@ def monitor(operation):
                           process_samples=process_samples)
             result.update(status='UNKNOWN', failure=detail['reason'], primary_failure=detail)
             try:
-                sandbox.save(TEST / 'issuance-monitor.failure.json', detail)
+                sandbox.save(evidence_root / 'issuance-monitor.failure.json', detail)
             except Exception as publication_error:
                 result.setdefault('finalization_errors', []).append(failure_detail(publication_error, 'primary_publication'))
             failure_log(detail)
@@ -171,9 +175,9 @@ def monitor(operation):
                        primary_failure=result.get('primary_failure'), errors=list(result['finalization_errors']))
         failure_log(receipt)
         try:
-            filename = TEST / 'issuance-monitor.finalization-failure.json'
+            filename = evidence_root / 'issuance-monitor.finalization-failure.json'
             if filename.exists():
-                filename = TEST / ('issuance-monitor.finalization-' + stage + '.json')
+                filename = evidence_root / ('issuance-monitor.finalization-' + stage + '.json')
             sandbox.save(filename, receipt)
         except Exception as publication_error:
             failure_log(failure_detail(publication_error, 'finalization_failure_publication'))
@@ -181,7 +185,10 @@ def monitor(operation):
     def timer_worker():
         try:
             while not stop.wait(.1):
-                references.request()
+                if native is None:
+                    references.request()
+                else:
+                    references.request(root=evidence_root)
                 current = unit_snapshot()
                 result['sample_count'] += 1
                 if current['units'] != result['samples'][-1]['units']:
@@ -202,9 +209,9 @@ def monitor(operation):
             '/usr/lib/systemd/systemd-executor'])
         lifecycle = lifecycle_source.Collector(operation)
         worker.start()
-        sandbox.save(TEST / 'issuance-monitor.ready.json', dict(identity=identity, initial=initial,
+        sandbox.save(evidence_root / 'issuance-monitor.ready.json', dict(identity=identity, initial=initial,
             lifecycle_ready_ns=lifecycle.ready, lifecycle_config_sha256=process_evidence.digest(lifecycle.config)))
-        while not (TEST / 'issuance-monitor.stop.json').exists():
+        while not (evidence_root / 'issuance-monitor.stop.json').exists():
             sandbox.require(not failures and time.monotonic() < deadline, 'ISSUANCE_MONITOR_GAP_OR_TIMEOUT:' + str(failures))
             batch = process_sample(native['consumer']) if native is not None else process_sample()
             process_evidence.retain_batch(processes, events, batch)
@@ -219,7 +226,7 @@ def monitor(operation):
                         result['transactions'][-1][name] != value for name, value in entry.items())):
                     result['transactions'].append(dict(entry, monotonic_ns=time.monotonic_ns(), boot_id=boot()))
             time.sleep(.005)
-        expected = issuance.read(TEST / 'issuance-monitor.stop.json')
+        expected = issuance.read(evidence_root / 'issuance-monitor.stop.json')
         sandbox.require(expected == identity, 'ISSUANCE_MONITOR_STOP_IDENTITY')
         stop.set()
         if worker.ident is not None:
@@ -243,7 +250,7 @@ def monitor(operation):
         if lifecycle is not None:
             try:
                 lifecycle_receipt = lifecycle.close()
-                sandbox.save(TEST / 'issuance-lifecycle.raw.json', lifecycle_receipt)
+                sandbox.save(evidence_root / 'issuance-lifecycle.raw.json', lifecycle_receipt)
                 result['process_lifecycle'] = lifecycle_source.pack(lifecycle_receipt)
             except BaseException as error:
                 finalization_failure(error, 'lifecycle_finalization')
@@ -252,7 +259,7 @@ def monitor(operation):
         try:
             result['process_journal'] = dict(schema='process-journal-v2', events=events,
                 sha256=process_evidence.digest(events), sample_count=process_samples, complete=result['status'] == 'PASS')
-            sandbox.save(TEST / 'issuance-monitor.result.json', result)
+            sandbox.save(evidence_root / 'issuance-monitor.result.json', result)
         except BaseException as error:
             finalization_failure(error, 'result_publication')
             if 'primary_failure' not in result:
@@ -284,36 +291,68 @@ def start_observation():
     return result
 
 
-def start_native_observation(configuration):
+def native_observation_root(operation):
+    sandbox.require(type(operation) is str and re.fullmatch(r'recovery-\d{8}-\d{6}-[a-f0-9]{8}', operation),
+                    'ISSUANCE_NATIVE_OPERATION')
+    return TEST / 'native-issuance' / operation
+
+
+def native_observation_binding(configuration):
     spec = marker()
-    sandbox.require(sandbox.guest_boundary() == 'RU' and configuration['operation'] == spec['operation'] and
+    sandbox.require(sandbox.guest_boundary() == 'RU' and configuration['fixture_operation'] == spec['operation'] and
                     configuration['scope'] == 'DISPOSABLE_NATIVE_QUALIFICATION_ONLY' and
-                    configuration['consumer']['operation'] == spec['operation'], 'ISSUANCE_NATIVE_OBSERVATION_SCOPE')
+                    configuration['consumer']['operation'] == configuration['operation'], 'ISSUANCE_NATIVE_OBSERVATION_SCOPE')
+    native_observation_root(configuration['operation'])
     sandbox.require(configuration['consumer']['candidate_sha256'] == configuration['candidate_sha256'] and
                     configuration['consumer']['native_plan_sha256'] == configuration['native_plan_sha256'],
                     'ISSUANCE_NATIVE_OBSERVATION_BINDING')
-    once('native-observation', dict(operation=spec['operation']))
-    sandbox.save(TEST / 'native-issuance-configuration.json', configuration)
-    reference = references.start(spec['operation'], timeout=LIMIT)
-    arguments = ['/usr/bin/python3.14', '-B', '/opt/fc-source/scripts/owner_week_issuance_execution.py', spec['operation']]
-    with (TEST / 'native-issuance-monitor.log').open('xb') as output:
+    audit = Path('/root/fc-mesh-route-' + configuration['operation'])
+    sandbox.require(audit.resolve() == audit and audit.is_dir() and audit.stat().st_uid == 0 and
+                    stat.S_IMODE(audit.stat().st_mode) == 0o700, 'ISSUANCE_NATIVE_AUDIT_CUSTODY')
+    plan = issuance.read(audit / 'route-install-intent.json')
+    sandbox.require(plan['operation'] == configuration['operation'] and plan['_sha256'] == configuration['native_plan_sha256'] and
+                    plan['r1']['candidate_sha256'] == configuration['candidate_sha256'] and
+                    plan['paths']['sockets'] == configuration['consumer']['sockets'], 'ISSUANCE_NATIVE_INSTALLED_PLAN')
+    consumer = issuance.read(audit / 'consumers/manifest.json')
+    sandbox.require(consumer['operation'] == configuration['operation'] and consumer['plan_sha256'] == plan['_sha256'] and
+                    consumer['files'][consumer['roots']['root'] + '/ssh']['sha256'] == configuration['consumer']['wrapper_sha256'],
+                    'ISSUANCE_NATIVE_INSTALLED_CARRIER')
+    return audit / 'consumers'
+
+
+def start_native_observation(configuration):
+    native_observation_binding(configuration)
+    root = native_observation_root(configuration['operation'])
+    root.parent.mkdir(mode=0o700, exist_ok=True)
+    root.mkdir(mode=0o700)
+    sandbox.save(root / 'start.intent.json', dict(operation=configuration['operation'], replay='FORBIDDEN'))
+    sandbox.save(root / 'configuration.json', configuration)
+    reference = references.start(configuration['operation'], timeout=LIMIT, root=root)
+    arguments = ['/usr/bin/python3.14', '-B', '/opt/fc-source/scripts/owner_week_issuance_execution.py',
+                 '--native', configuration['operation']]
+    with (root / 'monitor.log').open('xb') as output:
         subprocess.Popen(arguments, stdin=subprocess.DEVNULL, stdout=output, stderr=output, start_new_session=True)
-    observed = wait_file(TEST / 'issuance-monitor.ready.json', timeout=15)
+    observed = wait_file(root / 'issuance-monitor.ready.json', timeout=15)
     result = dict(references=reference, monitor=observed, ready_monotonic_ns=time.monotonic_ns())
-    sandbox.save(TEST / 'native-issuance-observation.ack.json', result)
+    sandbox.save(root / 'ready.json', result)
     return result
 
 
 def finish_native_observation(configuration):
-    sandbox.require(sandbox.guest_boundary() == 'RU' and marker()['operation'] == configuration['operation'] and
-                    configuration == issuance.read(TEST / 'native-issuance-configuration.json'),
+    audit = native_observation_binding(configuration)
+    root = native_observation_root(configuration['operation'])
+    sandbox.require(configuration == issuance.read(root / 'configuration.json'),
                     'ISSUANCE_NATIVE_OBSERVATION_CHANGED')
-    ready = issuance.read(TEST / 'native-issuance-observation.ack.json')
+    ready = issuance.read(root / 'ready.json')
     transaction = issuance.read(runtime.ROOT / 'coordinator/transaction.json')
     sandbox.require(transaction['operation_id'].startswith('scheduled-') and transaction['state'] == 'COMMITTED' and
                     transaction['commit_decided'] is True, 'ISSUANCE_NATIVE_TRANSACTION_UNFINISHED')
-    sandbox.save(TEST / 'issuance-monitor.stop.json', ready['monitor']['identity'])
-    timeline = wait_file(TEST / 'issuance-monitor.result.json', timeout=30)
+    stopped = root / 'issuance-monitor.stop.json'
+    if stopped.exists():
+        sandbox.require(issuance.read(stopped) == ready['monitor']['identity'], 'ISSUANCE_NATIVE_STOP_CHANGED')
+    else:
+        sandbox.save(stopped, ready['monitor']['identity'])
+    timeline = wait_file(root / 'issuance-monitor.result.json', timeout=30)
     sandbox.require(timeline['status'] == 'PASS' and timeline['identity'] == ready['monitor']['identity'],
                     'ISSUANCE_NATIVE_MONITOR_INCOMPLETE')
     report = dict(sandbox_operation=configuration['operation'], operation=transaction['operation_id'],
@@ -324,6 +363,11 @@ def finish_native_observation(configuration):
     record = {key: configuration[key] for key in ('scope', 'operation', 'candidate_sha256', 'native_plan_sha256',
                                                 'admission_sha256', 'restore_intent_sha256', 'sources')}
     record.update(schema='fc-native-scheduled-process-evidence-v1', report=report)
+    destination = audit / 'native-issuance-evidence.json'
+    if destination.exists():
+        sandbox.require(destination.read_bytes() == issuance.core.canonical(record), 'ISSUANCE_NATIVE_EVIDENCE_CHANGED')
+    else:
+        sandbox.save(destination, record)
     return record
 
 
@@ -558,6 +602,10 @@ def guest_action(action, request):
             for node in sandbox.GATEWAYS} for generation in ('old', 'new')}
     if action == 'issuance-observe-start':
         return start_observation()
+    if action == 'issuance-native-observe-start':
+        return start_native_observation(request['configuration'])
+    if action == 'issuance-native-observe-finish':
+        return finish_native_observation(request['configuration'])
     if action == 'issuance-observe-stop':
         return finish_observation()
     if action == 'issuance-references-release':
@@ -606,4 +654,8 @@ def guest_action(action, request):
 
 if __name__ == '__main__':
     os.umask(0o077)
-    monitor(sys.argv[1])
+    if len(sys.argv) == 3 and sys.argv[1] == '--native':
+        monitor(sys.argv[2], native_mode=True)
+    else:
+        sandbox.require(len(sys.argv) == 2, 'ISSUANCE_MONITOR_ARGUMENTS')
+        monitor(sys.argv[1])

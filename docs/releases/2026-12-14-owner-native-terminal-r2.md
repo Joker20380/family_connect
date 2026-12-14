@@ -1,5 +1,16 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Native observer operation isolation
+
+The existing issuance observer now uses a separate immutable directory for each native operation,
+while retaining the disposable fixture identity independently. Start/export checks the actual
+installed route plan and carrier manifest. Persistent sd-bus references use the same per-operation
+scope; the historical single-operation observer remains compatible.98 focused tests pass with
+unchanged executable source. An initial run had96PASS/2 failures due to overly long AF_UNIX test
+scratch paths; the identical source passes with a short scratch path. Private evidence is retained
+under `native-observer-paths-01/02` in the current R2 evidence root. No VM, production mutation or
+physical acceptance is implied. Continue full runner/baseline composition and timer-boundary wiring.
+
 Base `00bbbf5c26e3b4f0669dbc2b6f9dd8c096602727`, existing dad9 worktree and upstream.
 Development and isolated checks only. Emergency production OWNER is not replaced.
 No product/client version, installed service, public artifact, catalog or policy changes.

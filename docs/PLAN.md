@@ -25,6 +25,8 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 **Selected: OWNER-NATIVE-TERMINAL-CONTINUATION-R2 (14December).** Continue the existing
 OWNER-SUCCESSOR-FROM-EMERGENCY in dad9/base00bbbf5c, no delegation or production apply.
+Per-operation native observer paths and installed route/carrier checks pass98 affected tests;
+integrate the observer with the actual held-timer boundary, not a component-only run.
 Source-catalog preboot now uses the same14-stage action table as real dispatch and compiles native
 programs (157 affected checks, frozen source). Its explicit SOURCE_COMPLETENESS_ONLY result is not
 full-path integration or physical acceptance; finish runner/observer/real OLD preparation next.

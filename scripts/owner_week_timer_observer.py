@@ -57,14 +57,25 @@ class Bus:
         self.library.sd_bus_unref(self.connection)
 
 
-def request(action='check'):
+def observation_paths(root):
+    if root is None:
+        return TEST, SOCKET
+    from scripts import owner_week_issuance_execution as execution
+    root = Path(root)
+    core.require(root == execution.native_observation_root(root.name), 'TIMER_OBSERVER_NATIVE_ROOT')
+    execution.native_observation_binding(json.loads((root / 'configuration.json').read_bytes()))
+    return root, root / 'timer-observer.sock'
+
+
+def request(action='check', *, root=None):
+    root, socket_path = observation_paths(root)
     core.require(action in ('check', 'release'), 'TIMER_OBSERVER_ACTION')
-    expected = json.loads((TEST / 'timer-observer.ready.json').read_bytes())
+    expected = json.loads((root / 'timer-observer.ready.json').read_bytes())
     core.require(expected['boot'] == Path('/proc/sys/kernel/random/boot_id').read_text().strip() and
                  expected['starttime'] == sandbox.process_start(expected['pid']), 'TIMER_OBSERVER_REPLACED')
     with socket.socket(socket.AF_UNIX) as connection:
         connection.settimeout(3)
-        connection.connect(str(SOCKET))
+        connection.connect(str(socket_path))
         peer_pid, peer_uid, unused_gid = struct.unpack('3i', connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
         core.require(peer_pid == expected['pid'] and peer_uid == os.getuid(), 'TIMER_OBSERVER_PEER')
         connection.sendall(json.dumps(dict(action=action, operation=expected['operation'], boot=expected['boot'])).encode())
@@ -77,63 +88,73 @@ def request(action='check'):
     return result
 
 
-def start(operation, *, timeout=120):
+def start(operation, *, timeout=120, root=None):
+    native = root is not None
+    root, unused_socket = observation_paths(root)
     core.require(type(timeout) is int and 30 <= timeout <= 300, 'TIMER_OBSERVER_BOUNDED_TIMEOUT')
-    core.require(not (TEST / 'timer-observer.intent.json').exists(), 'TIMER_OBSERVER_NO_REPLAY')
-    sandbox.save(TEST / 'timer-observer.intent.json', dict(operation=operation, outcome='UNKNOWN', replay=False))
-    subprocess.Popen(['/usr/bin/python3.14', '-B', '/opt/fc-source/scripts/owner_week_timer_observer.py', operation, str(timeout)],
+    core.require(not (root / 'timer-observer.intent.json').exists(), 'TIMER_OBSERVER_NO_REPLAY')
+    sandbox.save(root / 'timer-observer.intent.json', dict(operation=operation, outcome='UNKNOWN', replay=False))
+    arguments = ['/usr/bin/python3.14', '-B', '/opt/fc-source/scripts/owner_week_timer_observer.py', operation, str(timeout)]
+    if native:
+        arguments.append('--native')
+    subprocess.Popen(arguments,
                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     deadline = time.monotonic() + 3
-    while not (TEST / 'timer-observer.ready.json').exists() and time.monotonic() < deadline:
-        core.require(not (TEST / 'timer-observer.failure.json').exists(), 'TIMER_OBSERVER_START_FAILED')
+    while not (root / 'timer-observer.ready.json').exists() and time.monotonic() < deadline:
+        core.require(not (root / 'timer-observer.failure.json').exists(), 'TIMER_OBSERVER_START_FAILED')
         time.sleep(.025)
-    result = request()
-    sandbox.save(TEST / 'timer-observer.ack.json', result)
+    result = request(root=root if native else None)
+    sandbox.save(root / 'timer-observer.ack.json', result)
     return result
 
 
-def release():
+def release(*, root=None):
     from scripts.owner_week_http_lifecycle_sandbox import exited
-    identity = request()['identity']
+    requested_root = root
+    root, socket_path = observation_paths(root)
+    identity = request(root=requested_root)['identity']
     descriptor = os.pidfd_open(identity['pid'])
     try:
-        sandbox.save(TEST / 'timer-observer-release.intent.json', dict(identity=identity, outcome='UNKNOWN', replay=False))
-        receipt = request('release')
+        sandbox.save(root / 'timer-observer-release.intent.json', dict(identity=identity, outcome='UNKNOWN', replay=False))
+        receipt = request('release', root=requested_root)
         deadline = time.monotonic() + 3
         while not exited(descriptor) and time.monotonic() < deadline:
             time.sleep(.025)
-        core.require(exited(descriptor) and not SOCKET.exists(), 'TIMER_OBSERVER_NOT_EXITED')
+        core.require(exited(descriptor) and not socket_path.exists(), 'TIMER_OBSERVER_NOT_EXITED')
         try:
             os.waitpid(identity['pid'], os.WNOHANG)
         except ChildProcessError:
             pass
         receipt['exited'] = True
-        sandbox.save(TEST / 'timer-observer-release.ack.json', receipt)
+        sandbox.save(root / 'timer-observer-release.ack.json', receipt)
         return receipt
     finally:
         os.close(descriptor)
 
 
-def serve(operation, timeout=120):
+def serve(operation, timeout=120, *, root=None):
+    native = root is not None
+    root, socket_path = observation_paths(root)
     core.require(type(timeout) is int and 30 <= timeout <= 300, 'TIMER_OBSERVER_BOUNDED_TIMEOUT')
-    core.require(sandbox.guest_boundary() == 'RU' and operation.startswith('preview-sandbox-'), 'TIMER_OBSERVER_SCOPE')
+    core.require(sandbox.guest_boundary() == 'RU' and
+                 (operation == root.name if native else operation.startswith('preview-sandbox-')), 'TIMER_OBSERVER_SCOPE')
     identity = dict(operation=operation, boot=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
                     pid=os.getpid(), starttime=sandbox.process_start(os.getpid()), units=list(UNITS))
     bus, held = Bus(), []
     try:
         identity['connection'] = bus.unique
         for index, unit in enumerate(UNITS):
-            sandbox.save(TEST / ('timer-observer-ref-' + str(index) + '.intent.json'),
+            sandbox.save(root / ('timer-observer-ref-' + str(index) + '.intent.json'),
                          dict(identity=identity, unit=unit, outcome='UNKNOWN', replay=False))
             bus.call('RefUnit', unit)
             held.append(unit)
-            sandbox.save(TEST / ('timer-observer-ref-' + str(index) + '.ack.json'), dict(identity=identity, unit=unit))
+            sandbox.save(root / ('timer-observer-ref-' + str(index) + '.ack.json'), dict(identity=identity, unit=unit))
         with socket.socket(socket.AF_UNIX) as server:
-            server.bind(str(SOCKET))
-            os.chmod(SOCKET, 0o600)
+            server.bind(str(socket_path))
+            os.chmod(socket_path, 0o600)
             server.listen(1)
             server.settimeout(.2)
-            sandbox.save(TEST / 'timer-observer.ready.json', identity)
+            sandbox.save(root / 'timer-observer.ready.json', identity)
             deadline = time.monotonic() + timeout
             while time.monotonic() < deadline:
                 try:
@@ -149,11 +170,11 @@ def serve(operation, timeout=120):
                     result = dict(status='PASS', identity=identity, referenced=list(held))
                     if command['action'] == 'release':
                         for index, unit in enumerate(tuple(held)):
-                            sandbox.save(TEST / ('timer-observer-unref-' + str(index) + '.intent.json'),
+                            sandbox.save(root / ('timer-observer-unref-' + str(index) + '.intent.json'),
                                          dict(identity=identity, unit=unit, outcome='UNKNOWN', replay=False))
                             bus.call('UnrefUnit', unit)
                             held.remove(unit)
-                            sandbox.save(TEST / ('timer-observer-unref-' + str(index) + '.ack.json'), dict(identity=identity, unit=unit))
+                            sandbox.save(root / ('timer-observer-unref-' + str(index) + '.ack.json'), dict(identity=identity, unit=unit))
                         result.update(released=list(UNITS), referenced=[])
                         connection.sendall(json.dumps(result).encode())
                         return
@@ -162,13 +183,17 @@ def serve(operation, timeout=120):
             raise ValueError('TIMER_OBSERVER_EXPIRED')
     except Exception as error:
         category = str(error) if isinstance(error, ValueError) else type(error).__name__
-        sandbox.save(TEST / 'timer-observer.failure.json', dict(identity=identity, category=category, held=held, outcome='UNKNOWN'))
+        sandbox.save(root / 'timer-observer.failure.json', dict(identity=identity, category=category, held=held, outcome='UNKNOWN'))
         raise
     finally:
         bus.close()
-        SOCKET.unlink(missing_ok=True)
+        socket_path.unlink(missing_ok=True)
 
 
 if __name__ == '__main__':
     os.umask(0o077)
-    serve(sys.argv[1], int(sys.argv[2]) if len(sys.argv) == 3 else 120)
+    native_root = None
+    if len(sys.argv) == 4:
+        core.require(sys.argv[3] == '--native', 'TIMER_OBSERVER_ARGUMENTS')
+        native_root = TEST / 'native-issuance' / sys.argv[1]
+    serve(sys.argv[1], int(sys.argv[2]) if len(sys.argv) >= 3 else 120, root=native_root)

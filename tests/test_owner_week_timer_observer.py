@@ -69,3 +69,25 @@ def test_dead_observer_cannot_be_replaced_by_stale_receipt(tmp_path, monkeypatch
         boot=Path('/proc/sys/kernel/random/boot_id').read_text().strip())))
     with pytest.raises(FileNotFoundError):
         observer.request()
+
+
+def test_native_observer_keeps_each_operation_in_its_bound_directory(tmp_path, monkeypatch):
+    from scripts import owner_week_issuance_execution as execution
+    monkeypatch.setattr(execution, 'TEST', tmp_path)
+    calls = []
+    monkeypatch.setattr(execution, 'native_observation_binding', lambda value: calls.append(value))
+    for operation in ('recovery-20261214-120000-01234567', 'recovery-20261214-130000-89abcdef'):
+        root = execution.native_observation_root(operation)
+        root.mkdir(parents=True)
+        (root / 'configuration.json').write_text(json.dumps(dict(operation=operation)))
+        assert observer.observation_paths(root) == (root, root / 'timer-observer.sock')
+    assert [value['operation'] for value in calls] == [path.name for path in sorted((tmp_path / 'native-issuance').iterdir())]
+    with pytest.raises(ValueError, match='NATIVE_ROOT'):
+        observer.observation_paths(tmp_path / 'recovery-20261214-120000-01234567')
+
+
+@pytest.mark.parametrize('operation', ['../recovery-20261214-120000-01234567', 'preview-sandbox-test', '', 'recovery-20261214-120000-0123456g'])
+def test_native_observer_does_not_accept_an_arbitrary_operation_path(operation):
+    from scripts import owner_week_issuance_execution as execution
+    with pytest.raises(ValueError, match='ISSUANCE_NATIVE_OPERATION'):
+        execution.native_observation_root(operation)
