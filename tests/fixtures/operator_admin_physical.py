@@ -67,7 +67,7 @@ def inside(root):
             mac = '52:54:00:99:00:' + {'RU': '01', 'NL1': '02', 'NL2': '03'}[role]
             def popen(argv, *args, **kwargs):
                 if argv[0] == 'qemu-system-x86_64':
-                    argv = [*argv, '-netdev', 'user,id=operator,restrict=on,net=10.77.0.0/24,hostfwd=tcp:127.0.0.1:' + str(port) + '-10.77.0.15:2222',
+                    argv = [*argv, '-netdev', 'user,id=operator,restrict=on,ipv6=off,net=10.77.0.0/24,hostfwd=tcp:127.0.0.1:' + str(port) + '-10.77.0.15:2222',
                             '-device', 'virtio-net-pci,netdev=operator,mac=' + mac]
                 return original_popen(argv, *args, **kwargs)
             with patch.object(subprocess, 'Popen', popen):
@@ -225,9 +225,11 @@ def host(root):
         elif path.exists():
             path.unlink()
     runner = subprocess.check_output(['docker', 'image', 'inspect', sandbox.RUNNER_IMAGE, '--format', '{{.Id}}'], text=True).strip()
+    image = subprocess.check_output(['docker', 'image', 'inspect', sandbox.BASE_IMAGE, '--format', '{{.Id}}'], text=True).strip()
+    preflight = sandbox.image_preflight(image, runner)
     source_files = {str(path.relative_to(root)): sha(path) for directory in (code, fixtures) for path in directory.iterdir()}
     core.durable(root / 'operator-launch.intent.json', dict(images=images, boot=core.read_json(root / 'boot-assets.json'),
-        source_files=source_files, capacity=capacity, runner=runner, source_sha=subprocess.check_output(
+        source_files=source_files, capacity=capacity, runner=runner, preflight=preflight, source_sha=subprocess.check_output(
             ['git', 'rev-parse', 'HEAD'], cwd=source, text=True).strip(), replay=False, production_connections=0))
     dependencies = '/mnt/data/family-connect-work/week-successor-2b1-native-root-20261212/dependencies'
     name = 'fc-operator-admin-' + core.read_json(root / 'issuance-mode.json')['operation'].split('-')[-1]

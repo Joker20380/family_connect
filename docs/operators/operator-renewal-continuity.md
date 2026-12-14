@@ -34,6 +34,8 @@ This is not a second physical issuance or a production predecessor. The physical
 if admitted, uses current guest UTC and unchanged due logic, with OLD forwarding never started.
 
 Physical result, cleanup and production applicability remain pending at this source checkpoint.
+The physical runner retains the accepted resource/image preflight, uses loopback-only restricted
+management forwarding with IPv6 disabled, and records the exact source/image/kernel seals before boot.
 No registration/load/login persistence, weekly transition, overall2B.1 or production acceptance follows.
 R1.1 `authorize_production()` is unchanged and remains denying; explicit human review of this separate
 one-shot root-admin procedure is mandatory before any installation, hold or renewal effect.
