@@ -1,5 +1,12 @@
 # Текущее состояние / Current state
 
+R2 image preboot23:59UTC: an actual no-KVM/chroot preparation found Python cache files created
+inside the sealed source capsule by the HTTP materials subprocess. The entrypoint now uses-I-B;
+74 affected checks pass with frozen source. The failed preparation and fresh test authority remain
+retained; the next preparation uses a new operation/capsule. The expired historical template is
+used only through an explicitly OFFLINE rendering chain, never as current accepted ancestry.
+No full VM/native traversal has run. Continue the new image preboot and genuine bootstrap work.
+
 R2 disposable image composition23:55UTC: native preparation now selects an explicit airgapped
 RU/NL topology, per-account test grants, public VM/authority markers and an exact role-private-key
 census. The existing load/HTTP preparation is shared with the issuance images, preserving the

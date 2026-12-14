@@ -30,6 +30,9 @@ Scoped predecessor rendering and baseline-login admission composition gaps are f
 chroot/image preparation with fresh authority and a positive complete bootstrap/native traversal;
 the component-only launcher refuses native fixtures until that orchestration is implemented.
 Do not treat image preparation,601/73 offline checks or a source push as full-path acceptance.
+Actual no-KVM image preboot reproduced a sealed-capsule.pyc contamination; corrected HTTP
+materials entrypoint passes74 affected checks. Retry preparation under a new operation/capsule,
+retaining failed preparation/authority; complete genuine baseline and full traversal next.
 Existing native runner and explicitly disposable baseline loader are connected at source level;
 212 updated checks pass. The rendering seed is marked offline, not accepted ancestry, and cannot
 authorize production. Next install the genuine isolated baseline with fresh authority and native

@@ -177,7 +177,8 @@ def prepare_tree(tree, root):
     put(tree / 'run/family-connect-http-ssh-original', (tree / 'usr/bin/ssh').read_bytes(), 0o755)
     for path, entry in {**spec['files'], **spec['helpers']}.items():
         put(tree / path.lstrip('/'), base64.b64decode(entry['bytes_b64']), entry['mode'])
-    run(['chroot', str(tree), '/usr/bin/python3.14', '/opt/fc-source/scripts/owner_week_http_sandbox.py', '--materials'], timeout=30)
+    run(['chroot', str(tree), '/usr/bin/python3.14', '-I', '-B',
+         '/opt/fc-source/scripts/owner_week_http_sandbox.py', '--materials'], timeout=30)
     replacements = {str(path): file_binding(str(path), tree / str(path).lstrip('/')) for path in (KEY, HOSTS)}
     checked = []
     def replace(value):

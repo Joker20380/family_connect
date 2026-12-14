@@ -1,4 +1,5 @@
 import copy
+import ast
 import json
 import os
 from pathlib import Path
@@ -9,6 +10,17 @@ import time
 import pytest
 
 from scripts import owner_week_http_sandbox as native
+
+
+def test_material_preparation_uses_isolated_bytecode_free_entrypoint():
+    tree = ast.parse(Path(native.__file__).read_text())
+    function = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == 'prepare_tree')
+    commands = [node.args[0] for node in ast.walk(function) if isinstance(node, ast.Call) and
+        isinstance(node.func, ast.Name) and node.func.id == 'run' and node.args and isinstance(node.args[0], ast.List)]
+    selected = next(command for command in commands if any(isinstance(value, ast.Constant) and value.value == '--materials'
+                                                          for value in command.elts))
+    assert [value.value for value in selected.elts if isinstance(value, ast.Constant)] == [
+        'chroot', '/usr/bin/python3.14', '-I', '-B', '/opt/fc-source/scripts/owner_week_http_sandbox.py', '--materials']
 
 
 def test_shared_issuance_interpreter_is_preserved(tmp_path):

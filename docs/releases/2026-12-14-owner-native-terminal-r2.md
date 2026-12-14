@@ -1,5 +1,19 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## First actual native image preboot,23:59UTC
+
+Mount/capacity was checked: /mnt/data on /dev/nvme0n1p7/ext4,20,736,348,160bytes available.
+Preparation01 refused the expired historical renderer predecessor before generating authority.
+Preparation02 uses an explicitly OFFLINE intermediate rendering generation; it is not installed
+ancestry or accepted-generation evidence. Fresh authority/keys are generated only inside the
+networkless image builder. No KVM device or production credential is mounted into this preparation.
+The actual chroot run reached all-consumer RU preparation and reproduced source-capsule cache
+contamination: the HTTP materials subprocess omitted bytecode suppression. It now uses-I-B.
+The source-completeness check remains strict; caches are not silently allowed or removed from
+an already sealed image.74 affected tests pass with frozen source. Preparation02/authority are
+retained, physical_attempts=0; next use a new operation and capsule, never replay the failed one.
+This is preparation debugging, not full-path integration or physical qualification.
+
 ## Disposable image composition checkpoint,23:55UTC
 
 The existing issuance image builder now has an explicit native disposable profile: fresh isolated
