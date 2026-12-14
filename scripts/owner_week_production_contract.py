@@ -23,9 +23,10 @@ SCOPE = 'OFFLINE_CONTRACT_ONLY'
 CATEGORIES = frozenset(('ports', 'units', 'sockets', 'directories'))
 RUNTIME14 = 'e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc'
 SOURCE_HASHES = {
-    'owner_week_successor.py': 'c20af6e1183ff18f8d3d72c8905bbe69a7448099ff48f8d5c7385e4555fb7139',
-    'owner_week_preflight.py': '7e5ee157f3c634363c41d41cbc0be66bc0f135a3cb5e5375d77a2160134501b2',
-    'owner_week_adapter.py': 'ab7121b279610560032ae4fac91129bf061a9449ad2ce2cca4c0b7ac1570145a',
+    'owner_week_successor.py': 'd931d1db055f6af85cef49f22edb4a8e8e4cc6e5a839a6e41ccb9d6668e13ae0',
+    'owner_week_preflight.py': '4716eba7cbe33c1f66334b6393bff4c464792a6ca0a7b43db285ed30d691d187',
+    'owner_week_adapter.py': '8f0138e9b26abfb660a340eff2d1c9df72bf870eb61963709d83c5724f9cb087',
+    'owner_week_generation.py': '999241f277247aaf6a78676d2891906758338d55eb8c584757c489418697a431',
 }
 Rejected = core.Rejected
 require = core.require
@@ -129,6 +130,15 @@ def load_legacy_predecessor(root, tools, trust, trusted_sha256, now):
                        previous['accepted_evidence_sha256'], (previous['operation'],), 'LEGACY_ACCEPTED')
 
 
+def load_scoped_predecessor(root, tools, manifest, trusted_sha256, services_source, now):
+    from scripts import owner_week_generation
+    verify_sources()
+    require(sha(manifest) == checksum(trusted_sha256), 'TRUST_HASH')
+    previous = owner_week_generation.load_emergency(root, manifest, tools, services_source, timestamp(now))
+    return Predecessor(FrozenDocument.freeze(previous), previous['plan_sha256'],
+                       previous['accepted_evidence_sha256'], (previous['operation'],), 'SCOPED_FINITE_EMERGENCY')
+
+
 def consumer_bindings(generation):
     return {name: dict(unit=unit, operation=generation['operation'],
                       carrier=generation['carriers']['roots']['root' if name in ('renewal', 'directory') else name],
@@ -139,7 +149,8 @@ def consumer_bindings(generation):
 def issue_candidate(previous, created_at, operation, ports, consumer_template, tools, legacy_root):
     verify_sources()
     descriptor = previous.descriptor.value
-    require(previous.origin in ('LEGACY_ACCEPTED', 'OFFLINE_ACCEPTED_GENERATION'), 'PREDECESSOR_ORIGIN')
+    require(previous.origin in ('LEGACY_ACCEPTED', 'OFFLINE_ACCEPTED_GENERATION', 'SCOPED_FINITE_EMERGENCY'),
+            'PREDECESSOR_ORIGIN')
     require(previous.lineage[-1] == descriptor['operation'] and operation not in previous.lineage,
             'OPERATION_REUSE')
     require(previous.origin != 'LEGACY_ACCEPTED' or descriptor['simulation_only'] is False,
@@ -260,7 +271,7 @@ def validate_final_inventory(final_inventory, plan, previous, evidence, now):
     require(inventory['candidate_sha256'] == sha(plan.value['generation']) and
             inventory['predecessor_sha256'] == previous.descriptor.sha256, 'INVENTORY_SCOPE')
     descriptor = previous.descriptor.value
-    core.validate_window(descriptor['created_at'], descriptor['expires_at'], descriptor['forward_expires_at'], now)
+    core.validate_parent_window(descriptor, now)
     require(set(inventory['NL_inventory']) == {'NL1', 'NL2'}, 'GATEWAY_MISSING')
     for observation in (inventory, inventory['RU'], *inventory['NL_inventory'].values()):
         occupied_categories(observation['occupied'])
@@ -533,8 +544,7 @@ def validate_confirmed_switch(receipt, plan, admission, previous, now):
     require(admission.value['admitted_at'] <= switched < admission.value['expires_at'] and
             switched <= timestamp(receipt['terminal']['read_at']) <= now,
             'SWITCH_OUTSIDE_ADMISSION')
-    core.validate_window(previous.descriptor.value['created_at'], previous.descriptor.value['expires_at'],
-                         previous.descriptor.value['forward_expires_at'], switched)
+    core.validate_parent_window(previous.descriptor.value, switched)
     return switched
 
 

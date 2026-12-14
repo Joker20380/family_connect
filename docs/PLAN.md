@@ -1,5 +1,7 @@
 # План / Android controlled beta and paused desktop queue
 
+The dated notes before **Current engineering priority** are historical context, not active NEXTs.
+
 19:55 operational checkpoint:19:52 scheduled NOOP is not renewal acceptance. Next poll20:07:39UTC
 is pending under finite OWNER continuity (stop00:29:59/grants00:30UTC4December). Capture4b phase0
 SUCCESS; latest b15 composition phase0/Linux still running. This does not change NEXT: close actual
@@ -20,6 +22,18 @@ receiver settlement is implied. NEXT remains complete legacy receiver/full-cohor
 successor admission; do not start HA/support75 or declare the whole transfer accepted.
 
 ## Current engineering priority / Текущий critical path
+
+**Selected: OWNER-SUCCESSOR-FROM-EMERGENCY-R1 (14December).** Same dad9, no delegation/worktrees.
+One NEXT: finish the existing owner_week scoped successor composition from the live emergency generation;
+qualify its exact runner/commands, four consumers, login/holds/drain and actual scheduled issuance.
+Production apply is excluded. No GO from offline tests or earlier emergency qualification.
+Completion requires applicable immutable plan, trusted plan/effect authorization, current predecessor
+provenance, actual-switch TTL120, independent semantic receipts, no-replay recovery and physical evidence.
+Current generation expires15December12:29:59UTC;11:59:59 headroom is a boundary, not a preparation start.
+Fresh natural issuance15:48:11→15:49:25 and strict15:53:23 confirmed; no new production blocker observed.
+Details: [scope/runbook](operators/owner-successor-from-emergency.md).
+
+### Historical completed selections (not active NEXTs)
 
 14December13:14UTC — **Selected emergency recovery applied; bounded functional acceptance recorded.**
 New finite OWNER serves HTTP/profile/bootstrap, load, natural renewal and directory. Existing own test identity

@@ -1,5 +1,22 @@
 # Текущее состояние / Current state
 
+## Active: OWNER-SUCCESSOR-FROM-EMERGENCY-R1
+
+14December — Development and isolated qualification authorized in dad9; no production apply.
+Current predecessor is `recovery-20261214-123559-259a9be5`, plan
+`8206a1d998905141bf315cf17d48ae6e01473fbb894805ee05468bf733eee560`.
+Forward expiry15December12:29:59UTC; HTTP stop-dispatch12:29:30; grants/carriers12:30:00.
+NEXT: complete and qualify the existing owner_week backend's scoped emergency→week→week path.
+Source preparation verifies the finite predecessor's consumed receipts, preserves helper bytes,
+and renders both transitions with inventory-selected ports. Production authorization remains closed.
+Fresh strict14December15:53:23UTC confirms natural `scheduled-1797263292-8d66ece8423f9455`,
+COMMITTED/CLEANED3/3, no owners, trust/signatures/current directories. No manual renewal or switch.
+See [active scope and gates](operators/owner-successor-from-emergency.md).
+NL2 four-stream failure remains separate. Earlier completed-task STOPs below are historical,
+not a prohibition on this explicitly selected development block.
+
+## Historical checkpoints
+
 14December13:14UTC — **Autonomous emergency recovery: finite channel and automatic consumers restored.**
 Applied recovery20261214-123559-259a9be5 from9a110069 after fresh admission and scoped KVM qualification;
 not the operator-admin NO_GO packet. HTTP signed profile/readiness PASS for both NL; own existing identity

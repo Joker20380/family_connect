@@ -71,7 +71,10 @@ def owner_observation(previous, plan, login_source):
     exec(compile(raw, str(login_source), 'exec'), module.__dict__)
     for name in ('ssh', 'key', 'pins'):
         core.read_bound(previous['owner'][name]['path'], previous['owner'][name])
-    launcher = module.verify_installed()
+    if previous.get('acceptance_scope') == 'FINITE_EMERGENCY_CHANNEL':
+        launcher = dict(acceptance='NOT_CLAIMED_BY_FINITE_PREDECESSOR', installed=False)
+    else:
+        launcher = module.verify_installed()
     owner = unit_state(previous['paths']['owner_unit'])
     core.require(owner['ActiveState'] == 'active' and int(owner['MainPID']) > 0 and
                  bool(owner['InvocationID']), 'OWNER_NOT_ACTIVE')
@@ -120,7 +123,7 @@ def validate_inventory(inventory, previous, generation, now):
                  inventory['candidate_sha256'] == core.digest(core.canonical(generation)), 'INVENTORY_SCOPE')
     core.require(inventory['started_at'] <= now < inventory['expires_at'] and
                  inventory['expires_at'] <= inventory['started_at'] + MAX_AGE, 'STALE_INVENTORY')
-    core.validate_window(previous['created_at'], previous['expires_at'], previous['forward_expires_at'], now)
+    core.validate_parent_window(previous, now)
     core.require(not any(inventory['occupied'].values()), 'RESOURCE_CONFLICT')
     core.require(inventory['health']['result'] == 'COMMITTED_CLEANED_CURRENT', 'CURRENT_MATERIAL_UNVERIFIED')
     owner = inventory['owner']
@@ -160,7 +163,8 @@ def validate_bindings(previous, units):
 
 def collect(previous, generation, tools, root, login_source, evidence):
     started = int(time.time())
-    route, services, verifier = core.legacy_components(tools)
+    from scripts.owner_week_generation import predecessor_modules
+    route, services, verifier = predecessor_modules(previous, tools, root)
     plan = route.load_plan(root)
     readonly = EvidenceRoute(route, evidence)
     result = dict(schema=SCHEMA, read_only=True, reservation=False, started_at=started,

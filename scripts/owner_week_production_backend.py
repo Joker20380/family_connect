@@ -20,6 +20,7 @@ from scripts import owner_week_backend_primitives as primitives
 from scripts import owner_week_durable_ledger as ledger
 from scripts import owner_week_production_contract as contract
 from scripts import owner_week_successor as core
+from scripts import owner_week_generation as generation
 from scripts import owner_week_transition_evidence as transition
 
 
@@ -47,7 +48,7 @@ def snapshot_source(location):
 
 def source_manifest():
     root = Path(__file__).resolve().parent
-    modules = (adapter, primitives, primitives.preflight, ledger, contract, core, transition)
+    modules = (adapter, primitives, primitives.preflight, ledger, contract, core, transition, generation)
     result = {}
     for module in modules:
         location = Path(module.__file__).absolute()

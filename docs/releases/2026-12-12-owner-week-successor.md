@@ -1,5 +1,16 @@
 # OWNER week-to-week successor — 12 December 2026
 
+## 14December — OWNER-SUCCESSOR-FROM-EMERGENCY-R1 development checkpoint
+
+Explicitly selected development in dad9; no production successor apply. Current predecessor is
+`recovery-20261214-123559-259a9be5`, not the historical7December generation. New scoped loader binds
+consumed receipts and exact carrier/runtime sources; existing renderer supports finite→week→week
+without changing helper bytes or weakening604800/1800 guards. Inventory-driven ports retain NL roles.
+This is incomplete backend work, not a release or physical acceptance. Production authorization remains
+closed. Fresh unchanged strict15:53:23 confirms natural scheduled1797263292, COMMITTED/CLEANED3/3;
+historical NOT_ACCEPTED/UNKNOWN and NL2 four-stream FAIL are unchanged.
+See [current development runbook](../operators/owner-successor-from-emergency.md).
+
 ## Autonomous emergency channel — applied result, 14December13:14UTC
 
 Executed9a110069a42a1f3a6f6805717551e7f68eb76a27; operation recovery20261214-123559-259a9be5,

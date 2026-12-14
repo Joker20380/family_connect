@@ -151,6 +151,17 @@ def validate_window(created, expiry, forward, now, headroom=MIN_HEADROOM):
     require(headroom >= MIN_HEADROOM and forward - now >= headroom, 'INSUFFICIENT_HEADROOM')
 
 
+def validate_parent_window(previous, now):
+    if previous.get('acceptance_scope') != 'FINITE_EMERGENCY_CHANNEL':
+        return validate_window(previous['created_at'], previous['expires_at'],
+                               previous['forward_expires_at'], now)
+    created, expiry, forward = (previous[name] for name in ('created_at', 'expires_at', 'forward_expires_at'))
+    require(all(type(value) is int for value in (created, expiry, forward, now)), 'WINDOW_TYPES')
+    require(1800 <= expiry - created <= 86400 and forward == expiry - 1, 'FINITE_EMERGENCY_WINDOW')
+    require(created <= now < forward, 'PREDECESSOR_EXPIRED_OR_FUTURE')
+    require(forward - now >= MIN_HEADROOM, 'INSUFFICIENT_HEADROOM')
+
+
 def validate_carriers(manifest):
     require(set(manifest['roots']) == {'root', 'load', 'http'}, 'CARRIER_ROLES')
     expected = set()
@@ -296,8 +307,10 @@ def load_predecessor(root, tools, trust, now):
     return result
 
 
-def rebind_carriers(previous, operation, created, expiry):
+def rebind_carriers(previous, operation, created, expiry, *, predecessor_window=WEEK):
     validate_carriers(previous)
+    require(type(predecessor_window) is int and
+            (1800 <= predecessor_window <= 86400 or predecessor_window == WEEK), 'PREDECESSOR_CARRIER_WINDOW')
     old = previous['roots']
     roots = {role: '/var/lib/fc-profile-control/' + ('http-register-' + operation if role == 'http'
              else 'owner-control-' + operation + '-' + role) for role in old}
@@ -340,7 +353,9 @@ def rebind_carriers(previous, operation, created, expiry):
         if role == 'http':
             expected_keys |= {'purpose', 'stop_dispatch_at'}
         require(set(config) == expected_keys and config['schema'] == 1, 'CARRIER_CONFIG_SCHEMA')
-        require(config['expires_at'] - config['issued_at'] == WEEK, 'CARRIER_WEEK_WINDOW')
+        require(config['expires_at'] - config['issued_at'] == predecessor_window and
+                config['issued_at'] == previous['issued_at'] and config['expires_at'] == previous['expires_at'],
+                'CARRIER_WEEK_WINDOW')
         updated = transform(config)
         updated.update(issued_at=created, expires_at=expiry)
         if role == 'http':
@@ -381,7 +396,7 @@ def validate_destinations(previous):
 def prepare_generation(previous, created, operation, ports, occupied=None, lifetime=WEEK):
     require(type(lifetime) is int and lifetime == WEEK, 'EXACT_WEEK_WINDOW')
     require(operation != previous['operation'], 'RESOURCE_CONFLICT_OPERATION')
-    validate_window(previous['created_at'], previous['expires_at'], previous['forward_expires_at'], created)
+    validate_parent_window(previous, created)
     require(helper_hashes(previous['carriers']) == previous['approved_helpers'], 'APPROVED_HELPER_HASHES')
     require(digest(base64.b64decode(previous['runtime']['source_b64'], validate=True)) ==
             previous['runtime']['sha256'], 'RUNTIME_HASH')
@@ -390,15 +405,27 @@ def prepare_generation(previous, created, operation, ports, occupied=None, lifet
     ports = {node: ports[node] for node in NODES}
     validate_destinations(previous)
     expiry = created + WEEK
+    runtime = copy.deepcopy(previous['runtime'])
+    if previous.get('acceptance_scope') == 'FINITE_EMERGENCY_CHANNEL':
+        validate_carriers(previous['carriers'])
+        raw = base64.b64decode(runtime['source_b64'], validate=True)
+        require(raw.count(b'<= 604800') == 1 and b'<= 86400' not in raw, 'RUNTIME_WEEK_FORM')
+        carriers = rebind_carriers(previous['carriers'], operation, created, expiry,
+                                  predecessor_window=previous['expires_at'] - previous['created_at'])
+        validate_carriers(carriers)
+        approved_helpers = helper_hashes(carriers)
+    else:
+        carriers = rebind_carriers(previous['carriers'], operation, created, expiry)
+        approved_helpers = copy.deepcopy(previous['approved_helpers'])
     generation = dict(schema=SCHEMA, simulation_only=True, production_apply_allowed=False,
         operation=operation, parent_operation=previous['operation'], parent_sha256=digest(canonical(previous)),
         created_at=created, expires_at=expiry, forward_expires_at=expiry - 1, ports=copy.deepcopy(ports),
-        runtime=copy.deepcopy(previous['runtime']), paths=paths_for(operation, previous['runtime']['sha256']),
-        approved_helpers=copy.deepcopy(previous['approved_helpers']),
+        runtime=runtime, paths=paths_for(operation, runtime['sha256']),
+        approved_helpers=approved_helpers,
         destinations=copy.deepcopy(previous['destinations']),
         agent_module_b64=previous['agent_module_b64'], agent_module_sha256=previous['agent_module_sha256'],
         grant_specs=copy.deepcopy(previous['grant_specs']),
-        carriers=rebind_carriers(previous['carriers'], operation, created, expiry))
+        carriers=carriers)
     old_resources, new_resources = resources(previous), resources(generation)
     retained = {category: old_resources[category] | set(previous.get('retained_resources', {}).get(category, []))
                 for category in old_resources}

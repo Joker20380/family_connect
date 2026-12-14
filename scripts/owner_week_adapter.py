@@ -36,8 +36,13 @@ UNITS = dict(zip(CONSUMERS, ('family-connect-credential-renewal.service',
 def prepare_consumer_transition(previous, candidate, inventory, tools, root):
     live.validate_bindings(previous, inventory['RU']['units'])
     route, services, verifier = core.legacy_components(tools)
-    plan = route.load_plan(root)
-    consumer = route.load_components(plan['week']['bundle'])[1]
+    if previous.get('acceptance_scope') == 'FINITE_EMERGENCY_CHANNEL':
+        raw = core.read_bound(Path(root) / 'plan.json', core.binding(Path(root) / 'plan.json'))
+        core.require(core.digest(raw) == previous['plan_sha256'], 'RENDERER_PREDECESSOR_PLAN_CHANGED')
+        plan = json.loads(raw)
+    else:
+        plan = route.load_plan(root)
+    consumer = route.load_components(plan['successor']['bundle'])[1]
     source = services.corrected_remote(consumer.REMOTE)
     names = {'cr_mounts', 'cr_transform_mounts', 'cr_override'}
     functions = [node for node in ast.parse(source).body if isinstance(node, ast.FunctionDef) and node.name in names]
@@ -467,8 +472,7 @@ class Adapter:
             if stage in EFFECTS:
                 result = self.backend.execute(stage, self.previous, self.candidate, now, **fault)
             elif stage == 'VALIDATE_PREDECESSOR':
-                core.validate_window(self.previous['created_at'], self.previous['expires_at'],
-                                     self.previous['forward_expires_at'], now)
+                core.validate_parent_window(self.previous, now)
                 result = dict(outcome='OBSERVED', predecessor_sha256=core.digest(core.canonical(self.previous)))
             elif stage == 'LIVE_PREFLIGHT':
                 live.validate_inventory(self.inventory, self.previous, self.candidate, now)

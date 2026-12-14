@@ -6,6 +6,7 @@ from pathlib import Path
 import socket
 import subprocess
 import sys
+import time
 
 import pytest
 
@@ -270,6 +271,10 @@ def test_cli_cannot_form_production_plan_or_overwrite_output(retained, tmp_path)
                '--trust', str(contract), '--trust-sha256', successor.digest(contract.read_bytes()),
                '--output', str(output), '--nl1-port', '50212', '--nl2-port', '50196']
     completed = subprocess.run(command, capture_output=True, timeout=30)
+    if time.time() >= retained['previous']['forward_expires_at']:
+        assert completed.returncode != 0 and b'PREDECESSOR_EXPIRED_OR_FUTURE' in completed.stderr
+        assert not output.exists()
+        return
     assert completed.returncode == 0, completed.stderr.decode()
     value = json.loads(output.read_bytes())
     assert value['result'] == 'OFFLINE_PREPARATION_PASS'
