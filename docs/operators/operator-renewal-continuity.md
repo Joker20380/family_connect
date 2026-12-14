@@ -1,5 +1,43 @@
 # Operator renewal continuity — 14 December 2026
 
+## Implemented operator path R1
+
+14December: `IMPLEMENT-OPERATOR-ADMIN-RENEWAL-R1`, starting source `2d9b544a`.
+This checkpoint implements the missing composition; it does not authorize applying it.
+
+| Component | Concrete behavior | Boundary |
+|---|---|---|
+| `scripts/operator_admin_renewal.py` | Loads exact runtime14 and API/import origins on RU; keeps installed coordinator, issuer and participant state; borrows its existing coordinator lock | No host coordinator, authority export or native-source replacement |
+| `Endpoint` / `Journal` | Fixed RPC/snapshot envelopes, node/role/source/operation binding, action order, fsynced intent before LocalNode/NL effects, terminal hashes and process identity | Any missing ACK/death/failure inhibits next modifying call; native automatic recovery is suppressed |
+| `TimerHolds` / pinned serializer | Own exact timer prestate, no active writers, directory serializer sees own inactive hold, restore only after confirmed completion and independent ACK | UNKNOWN retains holds; no restart/repair/replay |
+| `standalone_directory` | Unchanged validator/publisher with two independent security snapshots, crypto/identity/floors and RU byte readbacks after CLEANED | Not transaction-only public-directory; not continuous automatic directory service |
+| `scripts/operator_admin_broker.py` | Fixed administrative endpoints, strict host pins, no forwarded agent, stdio only; host independently validates exports and archive hashes before release | No generic command API; credentials stay on operator host |
+| `scripts/operator_admin_package.py` | Create-only private package with exact hashes, install/run/readback/guarded cleanup commands and a bounded natural-due window | Package/hash/CLI mode is integrity and intent, not a production authorization provider |
+
+Admission rejects pending or foreign coordinator state, participant owners/unfinished files, earlier
+operator latch, recovery requests, changed CRL prestate, changed runtime/config/API, non-due policy,
+unavailable transport and active writers. Existing historical recovery requests require explicit review;
+this implementation deliberately does not infer that a request is resolved from its age or filename.
+Maintenance approval remains operation/current-state-bound,900s; leaf/CRL due and native RPC deadlines
+are unchanged. The old OWNER admission and its expired/headroom route are never reused.
+
+34 targeted checks against retained runtime14 PASS: real disposable files, actual native cryptographic
+renewal and standalone directory logic, process death after intent/effect, lost ACK, wrong/foreign/stale
+bindings, forbidden actions, missing independent boolean ACK, pending recovery and foreign holds.
+Service/transport doubles in these tests are explicitly OFFLINE. Final-tree preboot separately uses
+real root SSH and actual wrapper entrypoints. Its NL test interpreter now uses the same pinned dependency
+layout as the RU fixture; no production interpreter/environment was changed.
+
+The new fixture contains an actual completed **offline** predecessor generated with disposable authority
+at its fixture clock. Archive hashes and profile bytes survive isolated image/boot metadata rebinding.
+This is not a second physical issuance or a production predecessor. The physical operator transaction,
+if admitted, uses current guest UTC and unchanged due logic, with OLD forwarding never started.
+
+Physical result, cleanup and production applicability remain pending at this source checkpoint.
+No registration/load/login persistence, weekly transition, overall2B.1 or production acceptance follows.
+R1.1 `authorize_production()` is unchanged and remains denying; explicit human review of this separate
+one-shot root-admin procedure is mandatory before any installation, hold or renewal effect.
+
 ## Decision: NO_GO for application
 
 `OPERATOR-RENEWAL-CONTINUITY-PACKAGE`, source baseline `6c79b7da`.

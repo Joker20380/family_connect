@@ -21,6 +21,15 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+14December — **IMPLEMENT-OPERATOR-ADMIN-RENEWAL-R1 selected: finish one isolated qualification and review package.**
+RU state/authority retained; narrow admin RPC/snapshot transport, no-replay guards, own holds,
+standalone directory publication and independent reader implemented.34 targeted runtime14 tests PASS.
+Final-tree real SSH preboot PASS, physical gate pending. No production authorization or effects.
+Finish the one authorized attempt, bounded cleanup, exact gate report and immutable package; then STOP.
+Do not continue automatic backend, weekly transition, registration/load/login or historical consumed operations.
+
+### Prior applicability decision
+
 14December — **OPERATOR-RENEWAL-CONTINUITY-PACKAGE completed as NO_GO applicability decision; STOP.**
 Current independent admin access and exact runtime14/serializer verified;32 private contract checks PASS.
 No ready post-OWNER operator path, physical qualification NOT_RUN, production mutations0.

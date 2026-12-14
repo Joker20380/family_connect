@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+14December — **IMPLEMENT-OPERATOR-ADMIN-RENEWAL-R1: SOURCE/OFFLINE checkpoint; physical gate pending.**
+Concrete RU-resident wrapper, operation-bound admin stdio broker, independent material/archive reader and
+immutable review-package builder implemented; runtime14/serializer remain unchanged.34 targeted checks PASS
+against retained runtime14. Final-tree preboot exercises real root SSH, snapshot and state readbacks;
+this is not KVM/service-effect acceptance. One separately sealed KVM3 attempt is authorized in this task.
+Own holds, RU LocalNode and NL dispatch have durable intent/UNKNOWN/no-replay guards; no automatic recovery.
+Production connections/mutations0/0. R1.1 authorization, historical NOT_ACCEPTED/UNKNOWN and 2B.1 unchanged.
+Production applicability remains NOT_READY until physical result and explicit review of concrete effects.
+See [implementation and gates](operators/operator-renewal-continuity.md#implemented-operator-path-r1).
+
+### Prior continuity decision — historical
+
 14December — **OPERATOR-RENEWAL-CONTINUITY-PACKAGE: applicability NO_GO; STOP.**
 Direct admin readbacks10:41:39–41UTC PASS on RU/NL1/NL2; installed runtime14 and serializer unchanged.
 RU current transaction remains scheduled1797242576 COMMITTED, owners absent3/3; no new issuance claimed.

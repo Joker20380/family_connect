@@ -2491,3 +2491,10 @@ run capsule, pcaps, passive snapshots, recovered metadata, boot/flush/cleanup re
 Next requires separate authorization: inspect/qualify actual QEMU backend links with
 fresh resources, then prove two transport generations before native consumer work.
 No sandbox SWITCH_CONSUMERS readiness and no production readiness; do not start2B.2.
+# Operator admin renewal R1 — source checkpoint, 14 December
+
+Starting from2d9b544a, concrete RU wrapper/admin stdio broker/independent reader/review-package builder
+are implemented in `scripts/operator_admin_*.py`; runtime14, API and serializer pins are unchanged.
+34 targeted retained-runtime checks PASS; real SSH final-tree preboot PASS. Physical qualification is
+pending, not inferred from these checks. Production connections/mutations0/0; historical6140e78afb0449fc
+remains NOT_ACCEPTED/UNKNOWN. See the [operator runbook](../operators/operator-renewal-continuity.md#implemented-operator-path-r1).
