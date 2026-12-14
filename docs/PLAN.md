@@ -31,6 +31,7 @@ admission, accepted-generation reader/writer and final sealed-runner physical ch
 The login installer now records ownership/prestate; real logout/login qualification is not implied.
 Grant-stage lost-terminal/UNKNOWN recovery now appends evidence without replay; its positive stage tests
 remain explicitly offline schema fixtures, not the requested full native physical recovery qualification.
+Exact ledger filenames/stage indices are checked; foreign aliases cannot substitute for chain entries.
 One NEXT: finish native continuation across every stage, then qualify the complete exact capsule,
 including actual scheduled issuance through NEW and worker TTL/collect→switch measurement.
 Do not promote offline/process-death file fixtures, the earlier16/16 matrix or source push to PASS.

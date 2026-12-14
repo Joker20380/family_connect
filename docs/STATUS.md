@@ -23,6 +23,7 @@ Login rendering adds immutable original-state/file/unit/enablement ownership rec
 foreign/unknown runtime entries. Cleanup/restore remain unauthorized, not inferred from that catalog.
 Checkpoints624b227c and16c1b859 were pushed and remote-verified; both are source-only checkpoints.
 Locked checks:464PASS/0skips including grant-stage restart/UNKNOWN resolution (125.96s).
+Stage-ledger alias/renamed reservation/intent/terminal files now stay UNKNOWN;96 focused checks PASS.
 Physical complete executor, native accepted-generation and collect→switch remain NOT_RUN/NOT_MEASURED.
 This is an intermediate source checkpoint, **PARTIAL / NO_GO**, not completion of the selected block.
 Emergency OWNER and42pins retained. Latest production observation remains16:31:05UTC/CRL27583;

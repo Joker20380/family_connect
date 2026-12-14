@@ -74,6 +74,26 @@ def test_changed_stage_resolution_chain_stays_unknown(fixture, field):
     assert store.classify_recovery(intent['operation'])['state'] == 'RECONCILIATION_REQUIRED'
 
 
+@pytest.mark.parametrize('kind', ['intent', 'terminal', 'reservation'])
+@pytest.mark.parametrize('rename', [True, False])
+def test_alias_or_foreign_stage_record_filename_is_unknown(fixture, kind, rename):
+    store, intent, root = fixture
+    store.persist_intent(intent)
+    store.persist_terminal(terminal(intent))
+    name = 'offline-ledger.' + ('' if kind == 'reservation' else '00.') + kind + '.json'
+    source = root / name
+    alias = root / ('offline-ledger.99.' + kind + '.json')
+    if rename:
+        source.rename(alias)
+    else:
+        alias.write_bytes(source.read_bytes())
+        alias.chmod(0o600)
+    assert store.inspect_operation(intent['operation'])['unknown']
+    assert store.classify_recovery(intent['operation'])['state'] == 'RECONCILIATION_REQUIRED'
+    with pytest.raises(contract.Rejected):
+        store.persist_intent(dict(intent, stage=adapter.STAGES[1]))
+
+
 def test_real_durability_and_immutable_receipts(fixture, monkeypatch):
     store, intent, root = fixture
     original = os.fsync

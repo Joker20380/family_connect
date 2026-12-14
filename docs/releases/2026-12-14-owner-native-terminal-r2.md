@@ -50,6 +50,10 @@ Stage-restart focused checks:90PASS/0skips. Seven initial fixture setup errors o
 required ledger stages; the corrected fixtures preserve the real stage ordering and all logs.
 These seven stage tests use explicitly offline grant observations, not live systemd effects.
 Final stage-continuation locked selection:464PASS/0skips,125.96s (`targeted-04.log`).
+Exact ledger filename/index hardening:96 focused checks PASS/0skips (`stage-04.log`). Renamed or
+aliased reservations/intents/terminals remain UNKNOWN. The first run had95PASS/1FAIL because a
+negative assertion expected UNKNOWN_NO_REPLAY rather than the earlier LEDGER_SCOPE refusal;
+the corrected assertion still requires rejection and reconciliation, not any accepted result.
 
 436 targeted tests PASS,0 skips, with existing control+identity lockfile environment
 `mesh-migration-20261210/test-venv`; both lockfiles independently match installed versions.

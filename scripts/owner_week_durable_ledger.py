@@ -110,11 +110,17 @@ class DurableLedger:
         for name in names:
             try:
                 value = self.read(directory, name)
-                if name.endswith('.reservation.json'):
+                if name == operation + '.reservation.json':
                     result['reservation'] = value
                 elif name.endswith('.intent.json'):
+                    contract.require(value['stage'] in adapter.STAGES and
+                        name == operation + f'.{adapter.STAGES.index(value["stage"]):02}.intent.json',
+                        'LEDGER_INTENT_NAME')
                     result['intents'].append(value)
                 elif name.endswith('.terminal.json'):
+                    contract.require(value['stage'] in adapter.STAGES and
+                        name == operation + f'.{adapter.STAGES.index(value["stage"]):02}.terminal.json',
+                        'LEDGER_TERMINAL_NAME')
                     result['terminals'].append(value)
                 elif re.fullmatch(re.escape(operation) + r'\.\d{2}\.resolution-\d{3}\.json', name):
                     contract.require(type(value['index']) is int and type(value['sequence']) is int and
