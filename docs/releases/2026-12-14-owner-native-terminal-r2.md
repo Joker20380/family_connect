@@ -6,6 +6,18 @@ No product/client version, installed service, public artifact, catalog or policy
 
 ## Continuing execution: independent route observation
 
+Subsequent consumer composition: STAGE_CONSUMERS and VERIFY_BINDINGS independently inspect
+exact manifest and copied load-view files, original stage/prestate custody, directory listings and
+ownership, four unit definitions, mounts, exact dropins and live load/HTTP invocations and sockets.
+The collector uses the existing native helper checks, not producer PASS/ACK. Missing or foreign
+resources reject acceptance. The prior installed directory-mode assumption was reproduced by one
+bounded read-only observation at21:10:43UTC: root/load/http/load_view all uid0/gid0/mode0755.
+The catalog now binds0755; no production resource was changed. Raw observation is retained privately
+as consumer-directory-observation-1797282643, not promoted to successor acceptance.
+61 focused locked consumer/native-plan tests PASS in10.95s; source hashes match before/after.
+These are offline fixtures. QUALIFY_CONSUMERS, SWITCH_CONSUMERS, final stages/admission and full
+physical composition remain ongoing. Route source checkpoint7bae3d4d was pushed and remote-verified.
+
 The existing dispatcher now supports VERIFY_NEW_ROUTE through the exact accepted NL1/NL2 grant
 and compound route command/stage chains. Fresh independent resource readbacks are revalidated
 against the original intents and terminal hashes. Missing commands, foreign listeners, stale

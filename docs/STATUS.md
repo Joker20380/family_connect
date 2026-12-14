@@ -22,7 +22,12 @@ against fresh independent resource observations; it cannot substitute a producer
 Read-only terminals carry observation events, not invented modifying effects. Historical terminal
 formats remain readable. Eighty focused route checks pass;306 contract/backend/recovery checks
 also pass. These are offline regression gates, not physical acceptance.
-Consumers, switch/bindings and timer stage acceptance still fail closed; implementation continues.
+STAGE_CONSUMERS and VERIFY_BINDINGS now inspect actual manifest files, load-view copies,
+directory ownership/contents, four unit definitions, mounts/dropins and live load/HTTP invocation
+and socket bindings. A bounded read-only production observation reproduced the directory catalog
+defect: all four approved consumer directories are0755, not0700; the new catalog reflects that.
+61 focused offline consumer/native-plan checks pass with unchanged source hashes during execution.
+Qualification, switch and timer stage acceptance still fail closed; implementation continues.
 Legacy immutable dispatch records can be resolved without rewriting their original context.
 Compound boundaries compare verified first-subcommand resources instead of requiring them absent.
 Missing legacy grant receipts are exposed only through a fully verified command/stage chain;

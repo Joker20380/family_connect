@@ -45,7 +45,10 @@ retain the actual dynamic scope and process lifetime. Legacy intents are not rew
 VERIFY_NEW_ROUTE now revalidates exact prior command/stage proofs with fresh readbacks and records
 an observation terminal without a modifying effect.80 focused offline route checks pass;306
 contract/backend/recovery regression checks also pass. This does not satisfy full-path preboot.
-The first unsupported stage terminal is STAGE_CONSUMERS; consumers/switch/timers, native generation,
+STAGE_CONSUMERS/VERIFY_BINDINGS now have native resource validators (61 focused offline checks).
+A read-only actual directory observation confirmed0755 for the four carrier/view roots; the new
+catalog corrects the former0700 assumption. No production files were changed.
+The first unsupported stage terminal is QUALIFY_CONSUMERS; qualification/switch/timers, native generation,
 strict isolated admission and full physical qualification remain open.
 Sourcec329c044 is pushed/remote-verified; diagnostic sealed capsule04bcf776 passes preboot only.
 Immutable reviewc4e08faa records NO_GO and the missing gates; it is not an executable admission.

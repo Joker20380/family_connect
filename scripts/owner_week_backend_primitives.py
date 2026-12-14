@@ -329,7 +329,7 @@ class PinnedPrimitives:
         return command_acceptance.NativeCommandAcceptance(self.scoped['candidate'], composition['plan'],
             composition['route'].GRANT_CLEANUP, stage_intent, login_source=login,
             route_cleanup_source=composition['route'].ROUTE_CLEANUP,
-            dependencies=self.command_dependencies(stage_intent))
+            dependencies=self.command_dependencies(stage_intent), consumer_manifest=composition['recovery'].manifest)
 
     def command_dependencies(self, stage_intent):
         if stage_intent is None or stage_intent['stage'] != 'VERIFY_NEW_ROUTE':
@@ -368,6 +368,10 @@ class PinnedPrimitives:
         composition = self.scoped_composition()
         plan = composition['plan']
         core.require(command in self.commands(self.scoped['candidate'])[command.stage], 'READBACK_COMMAND_CHANGED')
+        if command.stage in ('STAGE_CONSUMERS', 'VERIFY_BINDINGS'):
+            observed = composition['recovery'].remote(command_acceptance.CONSUMERS_READBACK,
+                composition['recovery'].payload(installed=command.stage == 'VERIFY_BINDINGS'), timeout=60)
+            return self.command_acceptance(stage_intent).envelope(command, intent, observed)
         if command.stage == 'VERIFY_NEW_ROUTE':
             reader = self.command_acceptance(stage_intent)
             started = int(time.time())

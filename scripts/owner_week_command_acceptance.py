@@ -10,12 +10,43 @@ from pathlib import Path
 import re
 
 from scripts import owner_week_preflight as preflight
+from scripts import owner_week_adapter as adapter
 from scripts import owner_week_production_contract as contract
 from scripts import owner_week_successor as core
 from scripts import owner_week_transition_evidence as transition
 
 
 SCHEMA = 'fc-owner-native-command-readback-v1'
+CONSUMERS_READBACK = r'''
+audit=cr_audit();manifest=cr_manifest();stage=cr_json(audit/'staged.json')
+installed=P['installed']
+names=('stage-intent','consumer-prestate.private','timer-prestate.private','staged')
+records={name:cr_json(audit/(name+'.json')) for name in names}
+records['manifest']=manifest
+record_bindings={name:binding(audit/(name+'.json')) for name in records}
+def native_metadata(path):
+ metadata=Path(path).lstat()
+ return dict(path=str(path),uid=metadata.st_uid,gid=metadata.st_gid,mode=stat.S_IMODE(metadata.st_mode),
+  inode=metadata.st_ino,device=metadata.st_dev,nlink=metadata.st_nlink,
+  directory=stat.S_ISDIR(metadata.st_mode),regular=stat.S_ISREG(metadata.st_mode))
+directories={path:dict(metadata=native_metadata(path),children=sorted(child.name for child in Path(path).iterdir()))
+ for path in [*manifest['roots'].values(),manifest['load_view'],str(Path(manifest['load_view'])/Path(manifest['roots']['load']).name)]}
+files={path:dict(binding=binding(path),metadata=native_metadata(path)) for path in manifest['files']}
+view_files={entry['path']:dict(binding=binding(entry['path']),metadata=native_metadata(entry['path']))
+ for entry in stage['load_view_files']}
+units={unit:cr_validate_unit(unit,stage,installed) for unit in CR_UNITS}
+live={unit:cr_live(unit,stage,manifest) for unit in (CR_LOAD,CR_HTTP)} if installed else {}
+original_directories={role:cr_dir(path) for role,path in P['plan']['carriers']['roots'].items()}
+original_directories['load_view']=cr_dir(P['plan']['predecessor']['load_view'])
+print(json.dumps(dict(operation=P['plan']['operation'],plan_sha256=P['plan']['_sha256'],read_only=True,
+ observed_at=int(time.time()),monotonic_ns=time.monotonic_ns(),boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+ records=records,record_bindings=record_bindings,directories=directories,original_directories=original_directories,
+ files=files,view_files=view_files,units=units,live=live,
+ controller_binding=binding(stage['controller_binding']['path']),application_binding=binding(stage['application_binding']['path']),
+ timers={unit:cr_state(unit) for unit in CR_TIMERS},
+ dropins={unit:binding(path) for unit,path in stage['dropins'].items()} if installed else {})))
+'''
+
 GRANTS_READBACK = r'''
 plan=P['plan'];node=P['node'];audit=Path(plan['paths']['grants_audit'])
 def command_stat(path):
@@ -253,7 +284,7 @@ def expected_grants(plan, node):
 
 class NativeCommandAcceptance:
     def __init__(self, candidate, plan, cleanup_source, stage_intent=None, login_source=None,
-                 route_cleanup_source=None, dependencies=None):
+                 route_cleanup_source=None, dependencies=None, consumer_manifest=None):
         self.candidate = candidate
         self.plan = plan
         self.cleanup_sha256 = core.digest(cleanup_source.encode())
@@ -261,6 +292,7 @@ class NativeCommandAcceptance:
         self.stage_intent_sha256 = contract.sha(stage_intent) if stage_intent is not None else None
         self.stage_intent = stage_intent
         self.dependencies = dependencies
+        self.consumer_manifest = consumer_manifest
         self.login_source = login_source
         self.route_cleanup_sha256 = core.digest(route_cleanup_source.encode()) if route_cleanup_source is not None else None
         core.require(plan['operation'] == candidate.value['operation'] and
@@ -299,7 +331,125 @@ class NativeCommandAcceptance:
             return self.forward(command, observed, now, intent['recorded_at'])
         if command.stage == 'VERIFY_NEW_ROUTE':
             return self.route_observation(command, observed, now, intent['recorded_at'])
+        if command.stage in ('STAGE_CONSUMERS', 'VERIFY_BINDINGS'):
+            return self.consumers(command, observed)
         raise core.Rejected('NATIVE_SEMANTIC_STAGE_NOT_IMPLEMENTED')
+
+    def consumers(self, command, observed):
+        core.require(command.target == 'RU' and self.consumer_manifest is not None, 'CONSUMER_READBACK_SCOPE')
+        manifest = self.consumer_manifest
+        records = observed['records']
+        core.require(set(records) == {'stage-intent', 'consumer-prestate.private', 'timer-prestate.private',
+                     'staged', 'manifest'} and set(observed['record_bindings']) == set(records),
+                     'CONSUMER_ORIGINAL_RECORDS_REQUIRED')
+        audit = self.plan['paths']['audit'] + '/consumers'
+        for name, value in records.items():
+            core.require(observed['record_bindings'][name] == dict(path=audit + '/' + name + '.json',
+                sha256=contract.sha(value), uid=0, gid=0, mode=0o600), 'CONSUMER_RECORD_CUSTODY')
+        stage = records['staged']
+        core.require(records['manifest'] == manifest and
+                     records['consumer-prestate.private'] == stage['pre'] and
+                     records['timer-prestate.private'] == stage['timers'], 'CONSUMER_PRESTATE_CHANGED')
+        for value in (stage, records['stage-intent']):
+            core.require(value['operation'] == self.plan['operation'] and value['plan_sha256'] == self.plan['_sha256'] and
+                         value['manifest_sha256'] == contract.sha(manifest), 'CONSUMER_RECORD_SCOPE')
+        core.require(observed['controller_binding'] == stage['controller_binding'] and
+                     observed['application_binding'] == stage['application_binding'], 'CONSUMER_EXECUTABLE_CHANGED')
+        expected_files = {path: {key: entry[key] for key in ('path', 'sha256', 'uid', 'gid', 'mode')}
+                          for path, entry in manifest['files'].items()}
+        nested = str(Path(manifest['load_view']) / Path(manifest['roots']['load']).name)
+        expected_view = {str(Path(nested) / Path(path).name): dict(entry, path=str(Path(nested) / Path(path).name))
+                         for path, entry in expected_files.items() if Path(path).parent == Path(manifest['roots']['load'])}
+        core.require(len(expected_view) == 4 and len(stage['load_view_files']) == 4 and
+                     {entry['path']: entry for entry in stage['load_view_files']} == expected_view,
+                     'CONSUMER_LOAD_VIEW_EXACT_FILES')
+        for actual, expected in ((observed['files'], expected_files), (observed['view_files'], expected_view)):
+            core.require(set(actual) == set(expected), 'CONSUMER_FILE_SET')
+            for path, binding in expected.items():
+                entry = actual[path]
+                metadata = entry['metadata']
+                core.require(entry['binding'] == binding and metadata['regular'] is True and
+                             metadata['nlink'] == 1 and type(metadata['inode']) is int and metadata['inode'] > 0 and
+                             all(metadata[key] == binding[key] for key in ('path', 'uid', 'gid', 'mode')),
+                             'CONSUMER_FILE_CONTENT_OR_OWNERSHIP')
+        directories = observed['directories']
+        core.require(set(directories) == {*manifest['roots'].values(), manifest['load_view'], nested} and
+                     set(observed['original_directories']) == {*manifest['roots'], 'load_view'},
+                     'CONSUMER_DIRECTORY_SET')
+        for role, path in dict(manifest['roots'], load_view=manifest['load_view'], nested=nested).items():
+            original = observed['original_directories']['load' if role == 'nested' else role]
+            actual = directories[path]['metadata']
+            children = ([Path(nested).name] if role == 'load_view' else
+                        sorted(Path(name).name for name in (expected_view if role == 'nested' else expected_files)
+                               if str(Path(name).parent) == path))
+            core.require(directories[path]['children'] == children and actual['directory'] is True and
+                         actual['path'] == path and type(actual['inode']) is int and actual['inode'] > 0 and
+                         all(actual[key] == original[key] for key in ('uid', 'gid', 'mode')) and
+                         actual['uid'] == actual['gid'] == 0 and actual['mode'] == 0o755,
+                         'CONSUMER_DIRECTORY_OWNERSHIP')
+        units = self.candidate.value['consumer_transition']['units']
+        core.require(set(observed['units']) == set(stage['pre']) == set(stage['mounts']) == set(units) ==
+                     set(adapter.UNITS.values()), 'CONSUMER_UNIT_SET')
+        installed = command.stage == 'VERIFY_BINDINGS'
+        timers = {adapter.UNITS[role].replace('.service', '.timer') for role in ('renewal', 'directory')}
+        core.require(set(observed['timers']) == set(stage['timers']) == timers, 'CONSUMER_TIMER_SET')
+        for timer, before in stage['timers'].items():
+            actual = observed['timers'][timer]
+            core.require(actual['UnitFileState'] == before['UnitFileState'] and
+                         actual['LoadState'] == 'loaded' and
+                         (installed or actual['ActiveState'] == before['ActiveState']), 'CONSUMER_TIMER_STATE')
+        for unit, expected in units.items():
+            before = stage['pre'][unit]['state']
+            current = observed['units'][unit]
+            core.require(preflight.same_consumer_definition(before, expected['before']) and
+                         preflight.executable_binding(current['ExecStart']) ==
+                         preflight.executable_binding(before['ExecStart']) and
+                         current.get('EnvironmentFiles') == before.get('EnvironmentFiles') and
+                         current['NeedDaemonReload'] == 'no' and current['LoadState'] == 'loaded',
+                         'CONSUMER_UNIT_DEFINITION')
+            core.require(stage['mounts'][unit] == expected['mounts'], 'CONSUMER_APPROVED_MOUNTS')
+            mounts = expected['mounts'] if installed else before
+            core.require(all(current.get(key, '') == mounts.get(key, '') for key in ('BindPaths', 'BindReadOnlyPaths')),
+                         'CONSUMER_ACTUAL_MOUNTS')
+            if installed:
+                path = stage['dropins'][unit]
+                core.require(Path(path).parent == Path('/etc/systemd/system') / (unit + '.d') and
+                             re.fullmatch(r'z{24,}-fc-' + re.escape(self.plan['operation']) + r'\.conf', Path(path).name) and
+                             observed['dropins'][unit] == stage['dropin_bindings'][unit] ==
+                             dict(path=path, sha256=expected['sha256'], uid=0, gid=0, mode=0o644),
+                             'CONSUMER_ACTUAL_DROPIN')
+        if installed:
+            self.consumer_live(observed, stage, manifest)
+        else:
+            core.require(observed['live'] == observed['dropins'] == {}, 'CONSUMER_STAGING_NOT_SWITCH')
+        resources = {}
+        if command.stage == 'STAGE_CONSUMERS':
+            for identity, spec in transition.resource_catalog(self.candidate.value['generation']).items():
+                if spec['stage'] != command.stage:
+                    continue
+                facts = {key: spec[key] for key in ('host', 'category', 'name', 'component_manifest_sha256', 'path')}
+                facts.update({key: directories[spec['path']]['metadata'][key] for key in ('uid', 'gid', 'mode', 'inode')})
+                facts.update(approved_files=spec['approved_files'], content_sha256=contract.sha(spec['approved_files']))
+                transition.validate_resource_facts(spec, facts, self.plan['operation'])
+                resources[identity] = facts
+        return dict(resources=resources, manifest_sha256=contract.sha(manifest), observed_at=observed['observed_at'],
+                    files={**expected_files, **expected_view}, directories=directories,
+                    installed=installed, units=observed['units'], live=observed['live'])
+
+    def consumer_live(self, observed, stage, manifest):
+        core.require(set(observed['live']) == {adapter.UNITS['load'], adapter.UNITS['http']} and
+                     set(observed['dropins']) == set(adapter.UNITS.values()), 'LIVE_CONSUMER_SET')
+        for role in ('load', 'http'):
+            unit = adapter.UNITS[role]
+            actual = observed['live'][unit]
+            state = actual['state']
+            core.require(state == observed['units'][unit] and state['ActiveState'] == 'active' and
+                         re.fullmatch(r'[1-9][0-9]*', state['MainPID']) and state['InvocationID'] and
+                         state['InvocationID'] != stage['pre'][unit]['state']['InvocationID'] and
+                         set(actual['sockets']) == {'nl1', 'nl2'}, 'LIVE_CONSUMER_INVOCATION')
+            for node, socket in actual['sockets'].items():
+                core.require(socket == {key: stage['sockets'][node][key] for key in ('dev', 'inode', 'uid', 'gid', 'mode')},
+                             'LIVE_CONSUMER_SOCKET')
 
     def route_observation(self, command, observed, now, intent_at):
         core.require(command.modifying is False and self.dependencies is not None and
