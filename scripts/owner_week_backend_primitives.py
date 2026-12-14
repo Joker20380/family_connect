@@ -287,7 +287,8 @@ class PinnedPrimitives:
         login = owner_week_login_adapter.render(core.read_bound(self.login_source, core.binding(self.login_source)),
             composition['plan'], contract.sha(self.scoped['candidate'].value['generation']['owner']))
         return command_acceptance.NativeCommandAcceptance(self.scoped['candidate'], composition['plan'],
-            composition['route'].GRANT_CLEANUP, stage_intent, login_source=login)
+            composition['route'].GRANT_CLEANUP, stage_intent, login_source=login,
+            route_cleanup_source=composition['route'].ROUTE_CLEANUP)
 
     def read_command(self, command, intent, *, stage_intent=None):
         self.verify_sources()
@@ -302,6 +303,11 @@ class PinnedPrimitives:
             return self.command_acceptance(stage_intent).envelope(command, intent, observed)
         if command.stage == 'PREPARE_LOGIN_LAUNCHER':
             return self.command_acceptance(stage_intent).envelope(command, intent, self.read_login_observation())
+        if command.stage == 'STAGE_NEW_ROUTE' and command.name == 'prepare':
+            observed = composition['route'].remote_json(plan, 'RU', command_acceptance.ROUTE_PREPARE_READBACK,
+                dict(plan=plan, files=command_acceptance.route_prepare_files(self.scoped['candidate'], plan)),
+                timeout=30, evidence_dir=self.successor_root / 'evidence')
+            return self.command_acceptance(stage_intent).envelope(command, intent, observed)
         raise core.Rejected('NATIVE_SEMANTIC_STAGE_NOT_IMPLEMENTED')
 
     def validate_predecessor(self, trust, trusted_sha256, now):

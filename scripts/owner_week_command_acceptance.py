@@ -70,6 +70,40 @@ print(json.dumps(dict(operation=namespace['OPERATION'],plan_sha256=namespace['PL
 '''
 
 
+ROUTE_PREPARE_READBACK = r'''
+plan=P['plan'];paths=plan['paths'];audit=Path(paths['audit']);package=Path(paths['guard_package'])
+def route_metadata(path):
+ metadata=Path(path).lstat()
+ return dict(uid=metadata.st_uid,gid=metadata.st_gid,mode=stat.S_IMODE(metadata.st_mode),
+  inode=metadata.st_ino,device=metadata.st_dev,directory=stat.S_ISDIR(metadata.st_mode),
+  regular=stat.S_ISREG(metadata.st_mode),socket=stat.S_ISSOCK(metadata.st_mode),nlink=metadata.st_nlink)
+def route_file(path):return dict(binding=binding(path),metadata=route_metadata(path))
+operation=json.loads(secure_read(audit/'route-operation-intent.json'))
+installation=json.loads(secure_read(audit/'route-install-intent.json'))
+names=[*paths['socket_units'].values(),*paths['proxy_units'].values(),paths['expiry_base']+'.service',paths['expiry_base']+'.timer']
+properties=['Id','LoadState','ActiveState','SubState','UnitFileState','FragmentPath','ExecStart','Listen','TimersCalendar','Triggers','MainPID','InvocationID','NeedDaemonReload']
+units={name:unit_state(name,properties) for name in names}
+files={path:route_file(path) for path in P['files']}
+unit_files={name:route_file(value['FragmentPath']) for name,value in units.items()}
+sockets={node:route_metadata(path) for node,path in paths['sockets'].items()}
+directories={str(path):route_metadata(path) for path in (audit,package,audit/'sessions')}
+require(units=={name:unit_state(name,properties) for name in names},'ROUTE_UNITS_CHANGED_DURING_READBACK')
+require(sockets=={node:route_metadata(path) for node,path in paths['sockets'].items()},'ROUTE_SOCKETS_CHANGED_DURING_READBACK')
+print(json.dumps(dict(operation=plan['operation'],plan_sha256=plan['_sha256'],read_only=True,
+ observed_at=int(time.time()),monotonic_ns=time.monotonic_ns(),
+ boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),operation_intent=operation,
+ install_intent=installation,files=files,unit_files=unit_files,units=units,sockets=sockets,directories=directories)))
+'''
+
+
+def route_prepare_files(candidate, plan):
+    catalog = transition.resource_catalog(candidate.value['generation'])
+    files = {path for spec in catalog.values() if spec['stage'] == 'STAGE_NEW_ROUTE' and spec['host'] == 'RU'
+             for path in spec.get('approved_files', {})}
+    return sorted(files | {plan['paths']['audit'] + '/' + name for name in
+        ('route-operation-intent.json', 'route-install-intent.json', 'route_cleanup.py')})
+
+
 def expected_grants(plan, node):
     expiry = datetime.datetime.fromtimestamp(plan['expires_at'], datetime.timezone.utc).strftime('%Y%m%d%H%M%SZ')
     result = {}
@@ -101,13 +135,15 @@ def expected_grants(plan, node):
 
 
 class NativeCommandAcceptance:
-    def __init__(self, candidate, plan, cleanup_source, stage_intent=None, login_source=None):
+    def __init__(self, candidate, plan, cleanup_source, stage_intent=None, login_source=None,
+                 route_cleanup_source=None):
         self.candidate = candidate
         self.plan = plan
         self.cleanup_sha256 = core.digest(cleanup_source.encode())
         self.source_sha256 = core.digest(Path(__file__).read_bytes())
         self.stage_intent_sha256 = contract.sha(stage_intent) if stage_intent is not None else None
         self.login_source = login_source
+        self.route_cleanup_sha256 = core.digest(route_cleanup_source.encode()) if route_cleanup_source is not None else None
         core.require(plan['operation'] == candidate.value['operation'] and
                      plan['r1']['candidate_sha256'] == candidate.sha256, 'COMMAND_NATIVE_PLAN_SCOPE')
 
@@ -138,7 +174,119 @@ class NativeCommandAcceptance:
             return facts
         if command.stage == 'PREPARE_LOGIN_LAUNCHER':
             return self.login(command, observed)
+        if command.stage == 'STAGE_NEW_ROUTE' and command.name == 'prepare':
+            return self.route_prepare(command, observed)
         raise core.Rejected('NATIVE_SEMANTIC_STAGE_NOT_IMPLEMENTED')
+
+    def route_prepare(self, command, observed):
+        core.require(command.target == 'RU' and self.route_cleanup_sha256 is not None and
+                     observed['observed_at'] < self.plan['forward_expires_at'], 'ROUTE_PREPARE_SCOPE_OR_EXPIRED')
+        generation = self.candidate.value['generation']
+        paths = self.plan['paths']
+        audit = paths['audit']
+        catalog = {identity: spec for identity, spec in transition.resource_catalog(generation).items()
+                   if spec['stage'] == command.stage and spec['host'] == 'RU' and spec['category'] != 'ports'}
+        expected = {path: dict(path=path, sha256=value['sha256'], uid=0, gid=0, mode=value['mode'])
+                    for spec in catalog.values() for path, value in spec.get('approved_files', {}).items()}
+        core.require(set(observed['files']) == set(route_prepare_files(self.candidate, self.plan)),
+                     'ROUTE_PREPARE_FILE_SET')
+        operation = dict(operation=self.plan['operation'], plan_sha256=self.plan['_sha256'],
+            paths=paths, expires_at=self.plan['expires_at'])
+        unit_names = [name for node in ('nl1', 'nl2')
+                      for name in (paths['socket_units'][node], paths['proxy_units'][node])]
+        unit_bindings = [expected['/run/systemd/system/' + name] for name in unit_names]
+        installation = dict(operation=self.plan['operation'], plan_sha256=self.plan['_sha256'],
+            unit_files=unit_bindings, units=unit_names, forward_expires_at=self.plan['forward_expires_at'])
+        core.require(observed['operation_intent'] == operation and observed['install_intent'] == installation,
+                     'ROUTE_DURABLE_INTENT_CHANGED')
+        for name, digest in (('route-operation-intent.json', contract.sha(operation)),
+                             ('route-install-intent.json', contract.sha(installation)),
+                             ('route_cleanup.py', self.route_cleanup_sha256)):
+            path = audit + '/' + name
+            expected[path] = dict(path=path, sha256=digest, uid=0, gid=0, mode=0o600)
+        for path, binding in expected.items():
+            item = observed['files'][path]
+            metadata = item['metadata']
+            core.require(item['binding'] == binding and metadata['regular'] is True and
+                type(metadata['nlink']) is int and metadata['nlink'] == 1 and
+                all(type(metadata[key]) is int and metadata[key] == binding[key] for key in ('uid', 'gid', 'mode')) and
+                type(metadata['inode']) is int and metadata['inode'] > 0, 'ROUTE_INSTALLED_FILE_CHANGED')
+        directories = observed['directories']
+        core.require(set(directories) == {audit, audit + '/sessions', paths['guard_package']},
+                     'ROUTE_DIRECTORY_SET')
+        for path, metadata in directories.items():
+            core.require(metadata['directory'] is True and
+                all(type(metadata[key]) is int and metadata[key] == value for key, value in
+                    (('uid', 0), ('gid', 0), ('mode', 0o755 if path == paths['guard_package'] else 0o700))) and
+                type(metadata['inode']) is int and metadata['inode'] > 0, 'ROUTE_DIRECTORY_OWNERSHIP')
+        base = paths['expiry_base']
+        units = observed['units']
+        core.require(set(units) == set(unit_names) | {base + '.service', base + '.timer'} and
+                     set(observed['unit_files']) == set(units) and set(observed['sockets']) == {'nl1', 'nl2'},
+                     'ROUTE_UNIT_OR_SOCKET_SET')
+        calendar = datetime.datetime.fromtimestamp(self.plan['forward_expires_at'], datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')
+        timer, cleanup = units[base + '.timer'], units[base + '.service']
+        core.require(timer['ActiveState'] == 'active' and timer['SubState'] == 'waiting' and
+            timer['Triggers'] == base + '.service' and 'OnCalendar=' + calendar + ' ;' in timer['TimersCalendar'],
+            'ROUTE_CLEANUP_TIMER_BINDING')
+        interpreter = self.plan['runtime']['interpreter']
+        core.require(cleanup['ActiveState'] == 'inactive' and preflight.executable_binding(cleanup['ExecStart']) ==
+            'path=' + interpreter + ' ; argv[]=' + interpreter + ' -I ' + audit + '/route_cleanup.py ' + audit +
+            ' ; ignore_errors=no', 'ROUTE_CLEANUP_EXECUTABLE')
+        for node in ('nl1', 'nl2'):
+            socket, proxy = units[paths['socket_units'][node]], units[paths['proxy_units'][node]]
+            core.require(socket['ActiveState'] == 'active' and socket['SubState'] == 'listening' and
+                socket['Listen'] == paths['sockets'][node] + ' (Stream)', 'ROUTE_SOCKET_BINDING')
+            core.require(proxy['ActiveState'] in ('inactive', 'active') and preflight.executable_binding(proxy['ExecStart']) ==
+                'path=/usr/lib/systemd/systemd-socket-proxyd ; argv[]=/usr/lib/systemd/systemd-socket-proxyd 127.0.0.1:' +
+                str(generation['ports'][node]) + ' ; ignore_errors=no', 'ROUTE_PROXY_BINDING')
+        resources = {}
+        for identity, spec in catalog.items():
+            facts = {key: spec[key] for key in ('host', 'category', 'name', 'component_manifest_sha256', 'path')}
+            category = spec['category']
+            if category == 'directories':
+                metadata = directories[spec['path']]
+                content = contract.sha(spec['approved_files']) if spec['approved_files'] else contract.sha(
+                    {path: item['binding'] for path, item in observed['files'].items() if path.startswith(audit + '/')})
+            else:
+                name = spec['name'] if category == 'units' else spec['bound_unit']
+                state = units[name]
+                item = observed['unit_files'][name]
+                core.require(state['Id'] == name and state['LoadState'] == 'loaded' and
+                    state['NeedDaemonReload'] == 'no' and item['binding']['path'] == state['FragmentPath'] and
+                    item['metadata']['regular'] is True and type(item['metadata']['nlink']) is int and
+                    item['metadata']['nlink'] == 1 and
+                    all(item['binding'][key] == item['metadata'][key] for key in ('uid', 'gid', 'mode')),
+                    'ROUTE_UNIT_FILE_BINDING')
+                if name in unit_names:
+                    core.require(item['binding'] == expected['/run/systemd/system/' + name], 'ROUTE_UNIT_CONTENT_CHANGED')
+                content = contract.checksum(item['binding']['sha256'])
+                metadata = item['metadata']
+                facts['unit_readback'] = dict(id=name, operation=self.plan['operation'],
+                    fragment_path=state['FragmentPath'], boot_id=observed['boot_id'], invocation_id=state['InvocationID'],
+                    main_pid=int(state.get('MainPID', '0')), load_state=state['LoadState'], active_state=state['ActiveState'])
+                if category == 'sockets':
+                    node = spec['gid_source']
+                    metadata = observed['sockets'][node]
+                    core.require(metadata['socket'] is True and type(metadata['gid']) is int and metadata['gid'] == 982,
+                                 'ROUTE_SOCKET_OWNERSHIP')
+                    transition.integer(metadata['device'])
+                    facts['unit_readback']['listen_stream'] = paths['sockets'][node]
+            facts.update({key: metadata[key] for key in ('uid', 'gid', 'mode', 'inode')})
+            if category in ('directories', 'units'):
+                facts.update(content_sha256=content, approved_files=spec['approved_files'])
+            transition.validate_resource_facts(spec, facts, self.plan['operation'])
+            resources[identity] = facts
+        core.require(len(resources) == 10, 'ROUTE_PREPARE_RESOURCE_SET')
+        receipt = dict(operation=self.plan['operation'], plan_sha256=self.plan['_sha256'],
+            package=paths['guard_package'], source_sha256=self.plan['runtime']['sha256'],
+            config=generation['watchdog'], config_sha256=contract.sha(generation['watchdog']),
+            sockets={node: dict(path=path, dev=observed['sockets'][node]['device'],
+                **{key: observed['sockets'][node][key] for key in ('inode', 'uid', 'gid', 'mode')})
+                for node, path in paths['sockets'].items()},
+            files=unit_bindings + [expected[paths['guard_package'] + '/' + name]
+                for name in ('continuity_transport.py', 'watchdog.json')], expiry_timer=timer)
+        return dict(target='RU', observed_at=observed['observed_at'], resources=resources, native_receipt=receipt)
 
     def login(self, command, observed):
         core.require(command.target == 'OWNER' and command.name == 'login-install' and

@@ -36,7 +36,10 @@ Exact ledger filenames/stage indices are checked; foreign aliases cannot substit
 Late readback cannot erase UNKNOWN or renew a deadline. Sealed13-source preboot passes, while
 strict isolated StageExecutor admission and the full physical/native-generation gates remain open.
 Scoped reconciliation no longer requires effect authorization; mutating entry points still do.
-Final511 locked checks PASS. The first unimplemented effect-readback boundary remains STAGE_NEW_ROUTE.
+Prior511 locked checks PASS. RU prepare readback now verifies ten actual-resource schemas independently
+of its ACK/final JSON;134 focused locked checks PASS on the extension. The first unsupported command
+is STAGE_NEW_ROUTE/forward, not prepare. Actual RU SSH lifetime uses a dynamic session scope;
+its controller-to-session ownership must be proved, not replaced with a guessed static ssh.service.
 One NEXT: finish native continuation across every stage, then qualify the complete exact capsule,
 including actual scheduled issuance through NEW and worker TTL/collect→switch measurement.
 Do not promote offline/process-death file fixtures, the earlier16/16 matrix or source push to PASS.

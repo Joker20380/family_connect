@@ -12,7 +12,10 @@ is not semantic service acceptance. NL grants have an exact-content/ownership/ti
 The grant stage bridge independently refreshes both command proofs before terminal creation;
 all-command acceptance alone is not a stage terminal. The login command now independently reads
 its catalog/prestate, actual files/enablement, exact rendered unit, live launcher and OWNER process.
-Route, consumers, switch/bindings and timer command acceptance still fail closed.
+RU route preparation now has an independent ten-resource readback: exact files and durable intents,
+socket ownership/listeners, loaded unit definitions and cleanup timer/program. A transport ACK or
+route-prepared.json is not required for this command's acceptance. Forward/session, consumers,
+switch/bindings and timer command acceptance still fail closed; this is not complete route acceptance.
 Legacy immutable dispatch records can be resolved without rewriting their original context.
 Compound boundaries compare verified first-subcommand resources instead of requiring them absent.
 Missing legacy grant receipts are exposed only through a fully verified command/stage chain;
@@ -30,15 +33,20 @@ effect authorization. Every modifying entry point retains its production guards.
 Login rendering adds immutable original-state/file/unit/enablement ownership records and rejects
 foreign/unknown runtime entries. Cleanup/restore remain unauthorized, not inferred from that catalog.
 Checkpoints624b227c and16c1b859 were pushed and remote-verified; both are source-only checkpoints.
-Final executable source:511 locked tests PASS/0skips (132.03s).
+Prior source:511 locked tests PASS/0skips (132.03s). Route-preparation extension:134 focused locked
+checks PASS/0skips (17.80s); final whole selection and new sealed capsule still required.
 Stage-ledger alias/renamed reservation/intent/terminal files now stay UNKNOWN;96 focused checks PASS.
-Final diagnostic capsule23d5497a/13 sources passes sealed-runner import/API/SSH signature checks;
+Prior diagnostic capsule23d5497a/13 sources passes sealed-runner import/API/SSH signature checks;
 disposable key rejected by production key pin. This is PREBOOT only, not strict isolated admission.
 Physical complete executor, native accepted-generation and collect→switch remain NOT_RUN/NOT_MEASURED.
 This is an intermediate source checkpoint, **PARTIAL / NO_GO**, not completion of the selected block.
 Emergency OWNER and42pins retained. Latest production observation remains16:31:05UTC/CRL27583;
 natural post18:18:42UTC due observation pending. No new signature/admission or public release.
 Read-only18:15:58UTC shows both production timers active/waiting; no renewal was triggered manually.
+The18:22 read-only attempt hit a journal timeout, not a renewal failure. Separate18:23:37 transaction
+readback still showed scheduled1797263292/COMMITTED; the next bounded observation is18:38UTC.
+Own pytest scratch cleanup removed100640115logical bytes/21trees, preserved offline UNKNOWN evidence,
+all42pins and historical authority/images. LinuxData had21130227712free bytes at18:20UTC.
 [R2 evidence and remaining gates](releases/2026-12-14-owner-native-terminal-r2.md).
 
 ## Previous R1 checkpoint (historical)

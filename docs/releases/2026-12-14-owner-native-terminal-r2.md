@@ -112,6 +112,34 @@ LinuxData ext4 mount confirmed,42 retained pins reverified. No new VM, authority
 
 ## Remaining mandatory gates
 
+### Additional RU prepare checkpoint
+
+Source now implements the first STAGE_NEW_ROUTE subcommand's semantic readback. It verifies
+ten resources from exact approved files, operation/install intents, directories, socket inodes/modes,
+loaded unit definitions, proxy destinations and cleanup timer/source. Neither the local command ACK
+nor the final route-prepared.json is needed by this independent reader. Missing/conflicting evidence
+still yields UNKNOWN. The forward subcommand is explicitly unsupported; this cannot close the stage.
+Scoped readback does not request effect authorization; mutating entry points retain their guards.
+
+Locked tests: initial30 route checks PASS; expanded route/native-plan/command/continuation selection
+134PASS/0skips in17.80s. All positive route observations are marked offline fixtures, not physical PASS.
+Read-only18:30:41UTC inspection of the existing emergency's one live RU SSH session confirms a
+dynamic session scope, not a predictable ssh.service owner. Its PID/start/cgroup observation is retained
+privately. A native forward verifier must bind the actual session to the OWNER controller, guard,
+listener descriptors and immutable intent; no guessed unit is used to get a terminal.
+Capsule23d5497a predates this extension and is not final-source physical evidence.
+
+The18:22:02UTC natural-observation attempt failed while reading journalctl after10s; no effect was
+requested. Its UNKNOWN record is retained. A separate bounded transaction-only read at18:23:37UTC
+observed the previous scheduled1797263292 transaction still COMMITTED. No post-due issuance claimed.
+The next separately recorded read-only observation is scheduled for18:38UTC; no renewal is triggered.
+At18:20UTC own pytest scratch cleanup deleted21trees/100640115logical bytes while retaining selected
+real-process offline UNKNOWN fixtures and their explicit nonphysical scope.42pins and historical
+authority/images remain unchanged. After cleanup: LinuxData21130227712free bytes/18481168inodes,
+root8844931072free bytes/8541039inodes; mount/dev/nvme0n1p7 ext4. No VM was launched.
+
+### Open completion gates
+
 1. Per-command native semantic adapters for route, consumers, switch/bindings and timers;
    stage-terminal creation must consume their verified chain, never just command transport results.
 2. Extend the implemented compound-stage checks/grant receipt view to remaining native stages;

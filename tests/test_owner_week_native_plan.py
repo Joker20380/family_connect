@@ -118,6 +118,32 @@ def test_scoped_reconciliation_reads_bound_plan_without_effect_authorization(nat
     assert calls == [primitives.TIMER_READBACK]
 
 
+def test_scoped_prepare_readback_uses_bound_resources_without_effect_authorization(native_package, emergency, monkeypatch):
+    from dataclasses import asdict
+    from scripts import owner_week_command_acceptance as acceptance
+    value = native_package
+    native_primitives = primitives.PinnedPrimitives(value['tools'], emergency['root'], value['directory'],
+        Path.home() / '.local/lib/family-connect/owner-autostart-20261208/fc_owner_autostart.py',
+        scoped={name: value[name] for name in ('candidate', 'previous', 'sources')})
+    composition = native_primitives.scoped_composition()
+    monkeypatch.setattr(native_primitives, 'scoped_composition', lambda: composition)
+    def forbidden(*args, **kwargs):
+        pytest.fail('RECONCILIATION_ATTEMPTED_EFFECT_AUTHORIZATION')
+    monkeypatch.setattr(native_primitives, 'native_plan', forbidden)
+    observed, calls = dict(read_only=True), []
+    def read(plan, node, source, parameters, **kwargs):
+        calls.append((plan, node, source, parameters, kwargs))
+        return observed
+    monkeypatch.setattr(composition['route'], 'remote_json', read)
+    command = native_primitives.commands(value['candidate'])['STAGE_NEW_ROUTE'][0]
+    intent = dict(admission_sha256='1' * 64, stage_intent_sha256='2' * 64, command=asdict(command))
+    result = native_primitives.read_command(command, intent)
+    assert result['observation'] == observed
+    assert calls[0][:3] == (composition['plan'], 'RU', acceptance.ROUTE_PREPARE_READBACK)
+    assert calls[0][3]['files'] == acceptance.route_prepare_files(value['candidate'], composition['plan'])
+    assert calls[0][4]['timeout'] == 30
+
+
 @pytest.mark.parametrize('method', ['install_successor_grants', 'install_ru_route', 'start_parallel_owner',
     'stage_consumers', 'qualify_consumers', 'switch_consumers_once', 'prepare_login_launcher', 'restore_owned_timers'])
 def test_scoped_effects_still_require_production_authorization(native_package, emergency, method):
