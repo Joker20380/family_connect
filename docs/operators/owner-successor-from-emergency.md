@@ -26,6 +26,13 @@ guard are still mandatory; an earlier inventory must not be relabelled fresh.
 
 ## Evidence and current gates
 
+Source checkpoint checks:79 focused predecessor/renderer/contract/CLI regressions PASS after fixing
+module-import isolation and retaining the expired historical CLI rejection.12 existing emergency-helper
+regressions PASS. The initial wider run had384PASS/3FAIL; all three failures were addressed and rerun.
+The scoped KVM preparer now accepts a finite OLD plus exact604800s NEW with current helper bytes and
+inventory-selected NEW ports. This fixture qualifies consumer contracts, not actual issuance or R1.1
+backend dispatch; those gates cannot be inferred from its result.
+
 Private work: `/mnt/data/family-connect-work/owner-successor-emergency-20261214T1547Z/` (0700/0600).
 Fresh strict15:53:23UTC confirms `scheduled-1797263292-8d66ece8423f9455`, after timer15:48:11,
 service exit0 at15:49:25. COMMITTED/CLEANED3/3, owners absent, trust/signatures/current directories.

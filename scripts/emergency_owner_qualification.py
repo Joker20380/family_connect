@@ -53,10 +53,11 @@ def transition(services, recovery, carriers, paths):
     return values
 
 
-def finite_spec(value, overrides):
+def finite_spec(value, overrides, *, weekly=False):
     runtime = base64.b64decode(value['runtime']['source_b64'], validate=True)
     core.require(core.digest(runtime) == value['runtime']['sha256'], 'RUNTIME_HASH')
-    core.require(1800 <= value['expires_at'] - value['created_at'] <= 86400, 'EMERGENCY_WINDOW')
+    lifetime = value['expires_at'] - value['created_at']
+    core.require(lifetime == core.WEEK if weekly else 1800 <= lifetime <= 86400, 'EMERGENCY_WINDOW')
     components = core.render_components(value)
     selected = {name: entry for name, entry in components.items() if entry.get('scope') == 'RU'
                 and entry['path'].startswith(('/run/systemd/system/', value['paths']['guard_package'] + '/'))}
@@ -65,16 +66,24 @@ def finite_spec(value, overrides):
         authority='GENERATE_TEST_KEYS_INSIDE_NETWORKLESS_RUNNER', issued_at=value['created_at'],
         expires_at=value['expires_at'], forward_expires_at=value['forward_expires_at'], paths=value['paths'],
         ports=value['ports'], components=selected, consumer_overrides=overrides,
-        native_consumer_acceptance='NOT_RUN', runtime_sha256=value['runtime']['sha256'])
+        native_consumer_acceptance='NOT_RUN', runtime_sha256=value['runtime']['sha256'],
+        qualification_lifetime=core.WEEK if weekly else 86400)
 
 
-def prepare(root, plan_directory, bundle):
+def prepare(root, plan_directory, bundle, *, successor=None):
     core.require(not root.exists(), 'FRESH_QUALIFICATION_ONLY')
     capacity = sandbox.resource_admission(root)
     root.mkdir(mode=0o700)
     services = module(bundle / 'fc_week_services.py')
     recovery = services.Recovery(plan_directory, route_script=bundle / 'fc_week_route.py')
     recovery.successor.assert_fresh(recovery.plan)
+    if successor is not None:
+        core.require(successor['simulation_only'] is True and successor['production_apply_allowed'] is False
+            and successor['parent_operation'] == recovery.plan['operation']
+            and successor['expires_at'] - successor['created_at'] == core.WEEK
+            and successor['runtime'] == recovery.plan['runtime']
+            and core.helper_hashes(successor['carriers']) == core.helper_hashes(recovery.manifest),
+            'SCOPED_WEEK_CANDIDATE')
     operation = 'emergency-qualification-' + uuid.uuid4().hex[:16]
     now = int(time.time())
     sandbox.save(root / 'combined.json', dict(operation=operation, mode='combined-runtime',
@@ -87,10 +96,16 @@ def prepare(root, plan_directory, bundle):
         plan['operation'] = 'recovery-' + time.strftime('%Y%m%d-%H%M%S', time.gmtime(now)) + '-' + uuid.uuid4().hex[:8]
         if generation == 'old':
             plan['created_at'], plan['expires_at'] = now, now + 7200
-        carriers = services.build_carriers(plan)
+        weekly = successor is not None and generation == 'new'
+        if weekly:
+            plan['created_at'], plan['expires_at'] = now, now + core.WEEK
+            carriers = core.rebind_carriers(successor['carriers'], plan['operation'], now, now + core.WEEK)
+        else:
+            carriers = services.build_carriers(plan)
         runtime = plan['runtime']
         paths = core.paths_for(plan['operation'], runtime['sha256'])
-        ports = {'nl1': 51212, 'nl2': 51196} if generation == 'old' else emergency.PORTS
+        ports = {'nl1': 51212, 'nl2': 51196} if generation == 'old' else (
+            successor['ports'] if weekly else emergency.PORTS)
         transitions = transition(services, recovery, carriers, paths)
         watchdog = dict(schema=1, role='watchdog', issued_at=plan['created_at'], expires_at=plan['expires_at'] - 1,
                         ports=list(ports.values()), audit=paths['audit'] + '/sessions')
@@ -100,7 +115,7 @@ def prepare(root, plan_directory, bundle):
             agent_module_sha256=core.digest(b''), login_launcher={})
         overrides = {name: {key: entry[key] for key in ('override_b64', 'sha256')}
                      for name, entry in transitions.items()}
-        sandbox.save(root / (generation + '.json'), finite_spec(value, overrides))
+        sandbox.save(root / (generation + '.json'), finite_spec(value, overrides, weekly=weekly))
         specs = dict(
             load=load.selected_inputs(INPUTS, value, transitions['family-connect-server-load.service'],
                 dict(uid=994, gid=982, groups=[982], environment_files=[])),
@@ -129,7 +144,10 @@ def prepare(root, plan_directory, bundle):
             source = emergency.replace(source, "spec['operation'].startswith('preview-sandbox-')",
                 "re.fullmatch(r'recovery-\\d{8}-\\d{6}-[a-f0-9]{8}',spec['operation']) is not None")
             source = emergency.replace(source, "spec['expires_at'] - spec['issued_at'] == core.WEEK",
-                                       "1800 <= spec['expires_at'] - spec['issued_at'] <= 86400")
+                                       "((spec['qualification_lifetime']==86400 and "
+                                       "1800 <= spec['expires_at'] - spec['issued_at'] <= 86400) or "
+                                       "(spec['qualification_lifetime']==core.WEEK and "
+                                       "spec['expires_at'] - spec['issued_at']==core.WEEK))")
             source = emergency.replace(source, "'/run/systemd/system/fc-mesh-preview-sandbox-'",
                                        "'/run/systemd/system/fc-mesh-' + spec['operation']")
             source = emergency.replace(source,
@@ -147,7 +165,8 @@ def prepare(root, plan_directory, bundle):
     sandbox.save(root / 'scope.json', dict(operation=operation, plan_sha256=recovery.plan['_sha256'],
         bundle=recovery.plan['emergency'], helpers_unchanged=True, production_authority_copied=False,
         production_admission='NOT_GRANTED_BY_THIS_FIXTURE', old_generation='FRESH_SYNTHETIC_TEST_ONLY',
-        qualification='REAL_SSH_SYSTEMD_CONSUMER_CONTRACTS_NOT_ISSUANCE'))
+        qualification='REAL_SSH_SYSTEMD_CONSUMER_CONTRACTS_NOT_ISSUANCE',
+        weekly_successor_sha256=core.digest(core.canonical(successor)) if successor is not None else None))
     return operation
 
 
@@ -206,10 +225,12 @@ def main():
     parser.add_argument('--plan', type=Path)
     parser.add_argument('--bundle', type=Path)
     parser.add_argument('--runner')
+    parser.add_argument('--successor', type=Path)
     args = parser.parse_args()
     if args.runner:
         return launch(args.root, args.runner)
-    print(prepare(args.root, args.plan, args.bundle))
+    print(prepare(args.root, args.plan, args.bundle,
+        successor=json.loads(args.successor.read_bytes()) if args.successor else None))
     return 0
 
 
