@@ -44,6 +44,8 @@ Its new intent binds the OWNER controller, not an unknowable future RU session s
 retain the actual dynamic scope and process lifetime. Legacy intents are not rewritten.
 The first unsupported stage terminal is VERIFY_NEW_ROUTE; consumers/switch/timers, native generation,
 strict isolated admission and full physical qualification remain open.
+Sourcec329c044 is pushed/remote-verified; diagnostic sealed capsule04bcf776 passes preboot only.
+Immutable reviewc4e08faa records NO_GO and the missing gates; it is not an executable admission.
 One NEXT: finish native continuation across every stage, then qualify the complete exact capsule,
 including actual scheduled issuance through NEW and worker TTL/collect→switch measurement.
 Do not promote offline/process-death file fixtures, the earlier16/16 matrix or source push to PASS.

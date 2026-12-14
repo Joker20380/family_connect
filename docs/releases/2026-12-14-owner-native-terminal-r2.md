@@ -10,7 +10,8 @@ Latest source extension adds native route prepare/forward command semantics and 
 bridge.172 focused locked checks PASS/0skips in30.21s; positive route observations and prior-stage
 terminals are explicitly offline fixtures, not a physical service run. The complete updated selected
 suite is582PASS/0skips in164.84s (`targeted-08.log`), with unchanged source throughout that run.
-The new diagnostic capsule remains pending. No completed physical report or native generation exists.
+Diagnostic capsule04bcf776 passes sealed-runner preboot on sourcec329c044. No completed physical report
+or native generation exists. This selected R2 block is still **unfinished / NO_GO**.
 
 Production observation is now fresh: natural scheduled1797273197-e3f4211289e05f07 began18:33:17UTC,
 strict observation18:38:15UTC is COMMITTED/CLEANED3/3, owners absent, CRL27584, leaf/CRL expiry
@@ -92,7 +93,17 @@ executing any effect. Existing failure logs remain retained.
 
 ## Exact source preboot, not physical acceptance
 
-Immutable diagnostic capsule `preboot-capsule-04`,13 sources, digest
+Latest source checkpoint `c329c044b36fc8f21e50bb5b7af5db7fed898aa0` and preceding
+`e90f725723d3f666ee7fa309904ebcfc9ed27e96` were committed, ordinarily pushed and verified by remote SHA.
+`preboot-capsule-05` freezes13 sources with digest
+`04bcf77618971129e5bc431fc54b53971e2336456eba703face30d02e9041ced`.
+It passes source/import/CLI/SSH checks, compilation of all five readback programs and genuine
+disposable signature verification in the same runnerf7c0678a. Production rejects that disposable
+key. Network none, no agent/production credentials/KVM mounted; container removed. This is diagnostic
+PREBOOT_IMPORT_DEPENDENCY_PASS_ONLY, not strict isolated admission or final physical qualification.
+No executable source changed after the582-test stable run or this capsule snapshot.
+
+Earlier immutable diagnostic capsule `preboot-capsule-04`,13 sources, digest
 `23d5497a9c8356d5cc44abba9d9effb0487d13ddd3f64cd9947ea850be4a85f9`, passed import origins,
 source hashes, CLI help, bytecode-disabled Python, exact SSH paths and real disposable SSH
 signature verification in runner `sha256:f7c0678adf03a5c6c84146ced8f8aff31b855ce9593c2b03504340ab3aeb7e32`.
@@ -192,14 +203,42 @@ selection subsequently passed582/582 in164.84s against unchanged pinned source.
    actual new scheduled issuance/materials, and fresh next-generation health after intervening renewals.
 5. Sealed final capsule and full physical `StageExecutor` execution, requested native process-death
    scenarios, OLD preservation, NL1/NL2, COMMITTED/CLEANED3/3/no owners, measured collect→switch and worker TTL.
-6. Fresh immutable review packet. Earlier draft recovery20261214-164656-2eb2a2f9 is not an admission.
+6. Fresh applicable immutable review/admission packet; the negative decision packet below does not
+   satisfy this gate. Earlier draft recovery20261214-164656-2eb2a2f9 is not an admission.
+
+## Immutable NO_GO review and retained state
+
+Private review `no-go-review-20261214T184913Z/review.private.json`, SHA256
+`c4e08faa87e0e23090f3fed35c276c5daafbb4246d04d84187bbddad081514da`, binds the exact
+source commit, capsule/runner hashes,582-test log, production observation, preservation and storage
+receipts. Its manifest and review were read back and hashed; files are mode0400. It records concrete
+readback/recovery API signatures and their immutable-ledger prerequisites. Apply is explicitly
+DO_NOT_APPLY with no executable command, no signature and no production/test effect admission.
+It is a negative decision packet, **not** the requested qualified next-transition/apply package.
+The earlier NO_GO review87cea189 remains immutable; the new review links it as superseded solely to
+correct the recovery API's complete argument signature. Neither review grants permission for effects.
+
+At18:47:25UTC second own-scratch cleanup removed5known pytest trees/64168950logical bytes. Selected
+real-process and offline route-stage UNKNOWN/compound-ledger fixtures were copied to
+`offline-route-continuation-evidence` with their nonphysical scope. Their original results remain
+historical, not live operations.42pins reverified against the unchanged original trust digest.
+Historical retained images/authority and prior UNKNOWN were not deleted. After cleanup:
+LinuxData21125074944free bytes/18480952inodes; root8832782336free bytes/8541975inodes.
+Mount/dev/nvme0n1p7 ext4; no own test/VM process or preboot container remained. No VM was launched.
+
+The exact missing evidence is full native semantic acceptance from VERIFY_NEW_ROUTE onward,
+strict disposable effect admission, actual login lifecycle, native accepted-generation/readback and
+the complete physical scheduled-issuance/worker-TTL run. StageExecutor still refuses NOT_READY;
+the test key cannot pass production authorization. No guard was bypassed to manufacture a run.
+These are unfinished implementation and qualification gates, not a missing owner permission,
+SSH-access claim, or a request to repeat approval. Production successor apply remains excluded.
 
 **Current verdict: PARTIAL / NO_GO.** No full physical report or native accepted-generation receipt
 exists for this checkpoint. It must not be used as an APPLY packet. The selected task continues.
 Production remains on emergency recovery20261214-123559-259a9be5/source9a110069,
-forward expiry15December12:29:59UTC. Its last strict observation is16:31:05UTC, CRL27583,
-expiry19:48:42UTC, due18:18:42UTC; the first subsequent natural issuance is not yet observed here.
+forward expiry15December12:29:59UTC. Its last strict observation is18:38:15UTC, CRL27584,
+expiry22:33:47UTC, due21:03:47UTC. The natural post-due issuance is confirmed through the emergency OWNER.
 Rollback is source-only to the recorded parent if separately selected; no production rollback is needed
 or authorized. UNKNOWN/disposable failures must retain their exact state, not be retried under the same ID.
-The older16:31 production baseline above is superseded by18:38:15UTC/CRL27584; it is retained only as
+The older16:31 production baseline is superseded by18:38:15UTC/CRL27584; it is retained only as
 the input baseline for this read-only natural-renewal observation.

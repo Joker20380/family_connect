@@ -37,9 +37,9 @@ foreign/unknown runtime entries. Cleanup/restore remain unauthorized, not inferr
 Checkpoints624b227c and16c1b859 were pushed and remote-verified; both are source-only checkpoints.
 Prior source:511 locked tests PASS/0skips (132.03s). Route preparation:134 focused locked checks PASS;
 forward/controller-chain and complete route-stage schemas:172PASS/0skips (30.21s), all offline.
-Updated source selection:582PASS/0skips in164.84s; a new sealed diagnostic capsule is still required.
+Updated source selection:582PASS/0skips in164.84s. Source checkpointc329c044 was pushed and remote-verified.
 Stage-ledger alias/renamed reservation/intent/terminal files now stay UNKNOWN;96 focused checks PASS.
-Prior diagnostic capsule23d5497a/13 sources passes sealed-runner import/API/SSH signature checks;
+Current diagnostic capsule04bcf776/13 sources passes sealed-runner import/API/SSH signature checks;
 disposable key rejected by production key pin. This is PREBOOT only, not strict isolated admission.
 Physical complete executor, native accepted-generation and collect→switch remain NOT_RUN/NOT_MEASURED.
 This is an intermediate source checkpoint, **PARTIAL / NO_GO**, not completion of the selected block.
@@ -52,6 +52,10 @@ The18:22 read-only attempt hit a journal timeout, not a renewal failure. Separat
 readback still showed scheduled1797263292/COMMITTED. The separate18:38 observation succeeded.
 Own pytest scratch cleanup removed100640115logical bytes/21trees, preserved offline UNKNOWN evidence,
 all42pins and historical authority/images. LinuxData had21130227712free bytes at18:20UTC.
+Second own-scratch cleanup removed64168950logical bytes/5trees, retained route/UNKNOWN test evidence,
+and reverified42pins. LinuxData21125074944free bytes/18480952inodes at18:47:25UTC; no VM launched.
+Immutable NO_GO reviewc4e08faa binds source/capsule/tests/current emergency evidence and recovery APIs.
+It is unsigned and has no admission/apply command: the requested full next-transition package is not ready.
 [R2 evidence and remaining gates](releases/2026-12-14-owner-native-terminal-r2.md).
 
 ## Previous R1 checkpoint (historical)
