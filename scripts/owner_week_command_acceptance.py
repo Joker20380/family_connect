@@ -15,9 +15,20 @@ from scripts import owner_week_adapter as adapter
 from scripts import owner_week_production_contract as contract
 from scripts import owner_week_successor as core
 from scripts import owner_week_transition_evidence as transition
+from scripts import owner_week_process_evidence as processes
+from scripts import owner_week_lifecycle_reader as lifecycle_reader
 
 
 SCHEMA = 'fc-owner-native-command-readback-v1'
+ISSUANCE_READBACK = r'''
+path=cr_audit()/'native-issuance-evidence.json'
+proof=None
+if os.path.lexists(path):
+ before=binding(path);record=cr_json(path);after=binding(path)
+ require(before==after,'NATIVE_ISSUANCE_FILE_CHANGED')
+ proof=dict(record=record,before=before,after=after)
+print(json.dumps(dict(proof=proof,read_only=True)))
+'''
 CONSUMERS_READBACK = r'''
 audit=cr_audit();manifest=cr_manifest();stage=cr_json(audit/'staged.json')
 installed=P['installed']
@@ -368,6 +379,15 @@ class NativeCommandAcceptance:
                      re.fullmatch(r'[a-f0-9-]{36}', observed['boot_id']), 'COMMAND_READBACK_TIME_OR_SCOPE')
         if command.stage in ('VALIDATE_PREDECESSOR', 'LIVE_PREFLIGHT'):
             return self.initial(command, observed, now)
+        if command.stage == 'ACCEPT_NEW_GENERATION':
+            from scripts import owner_week_production_backend as backend
+            core.require(self.initial_context is not None and
+                         type(self.initial_context.get('executor')) is backend.StageExecutor,
+                         'NATIVE_GENERATION_EXECUTOR_REQUIRED')
+            executor = self.initial_context['executor']
+            core.require(executor.candidate.raw == self.candidate.raw and executor.admission.sha256 ==
+                         intent['admission_sha256'], 'NATIVE_GENERATION_EXECUTOR_SCOPE')
+            return executor.verify_native_generation_observation(observed, now)
         if command.stage == 'PREPARE_NEW_GENERATION':
             core.require(observed['observed_at'] < self.plan['expires_at'], 'GRANT_READBACK_EXPIRED')
             facts = self.grants(command, observed)
@@ -441,7 +461,8 @@ class NativeCommandAcceptance:
             bound = dict(path=audit + '/' + name + '.json', sha256=digest, uid=0, gid=0, mode=0o600)
             core.require(observed['record_bindings'][name] == bound and value['operation'] == self.plan['operation'] and
                          value['plan_sha256'] == self.plan['_sha256'], 'RESTORE_RECORD_CUSTODY')
-            public = {key: value[key] for key in ('operation', 'plan_sha256', 'at', 'result', 'manifest_sha256', 'restored') if key in value}
+            public = {key: value[key] for key in ('operation', 'plan_sha256', 'at', 'result', 'manifest_sha256', 'restored',
+                                                'monotonic_ns', 'boot_id') if key in value}
             if 'timers' in value:
                 public['timers'] = ({unit: {key: state[key] for key in fields if key in state}
                                     for unit, state in value['timers'].items()} if isinstance(value['timers'], dict) else value['timers'])
@@ -522,9 +543,101 @@ class NativeCommandAcceptance:
                          'NO_NEW_SCHEDULED_MATERIAL')
             facts.update(material=material, crl_sequence=sequence)
             facts['material_advancement'] = self.material_advancement(material, prior)
+            if observed.get('issuance') is not None:
+                facts['issuance'] = self.scheduled_processes(observed, restore, now)
+                core.require(facts['material_advancement'] is not None, 'NATIVE_ISSUANCE_MATERIAL_FIELDS_REQUIRED')
+                facts['issuance_proven'] = True
         return facts
 
-    def material_advancement(self, material, prior):
+    def scheduled_processes(self, observed, restore, now):
+        from scripts import owner_week_production_backend as backend
+        core.require(self.initial_context is not None and
+                     type(self.initial_context.get('executor')) is backend.StageExecutor,
+                     'NATIVE_ISSUANCE_EXECUTOR_SCOPE_REQUIRED')
+        executor = self.initial_context['executor']
+        proof = observed['issuance']
+        record = proof['record']
+        binding = dict(path=self.plan['paths']['audit'] + '/consumers/native-issuance-evidence.json',
+                       sha256=contract.sha(record), uid=0, gid=0, mode=0o600)
+        core.require(proof['before'] == proof['after'] == binding and
+                     record['schema'] == 'fc-native-scheduled-process-evidence-v1' and
+                     record['scope'] == executor.generation_scope() and
+                     record['operation'] == self.plan['operation'] and record['candidate_sha256'] == self.candidate.sha256 and
+                     record['native_plan_sha256'] == self.plan['_sha256'] and
+                     record['admission_sha256'] == executor.admission.sha256 and
+                     record['restore_intent_sha256'] == contract.sha(restore['stage_intent']) and
+                     record['sources'] == {Path(module.__file__).name: core.digest(Path(module.__file__).read_bytes())
+                                           for module in (processes, lifecycle_reader)}, 'NATIVE_ISSUANCE_FILE_BINDING')
+        report = record['report']
+        current = observed['scheduled']
+        renewal = adapter.UNITS['renewal']
+        timer = renewal.replace('.service', '.timer')
+        timeline = report['timer_observation']
+        core.require(timeline['baseline_transaction'] == dict(
+            operation_id=restore['stage_intent']['material_baseline']['operation_id'], state='COMMITTED', commit_decided=True),
+            'NATIVE_ISSUANCE_BASELINE_CHANGED')
+        samples = timeline['samples']
+        restore_record = observed['timers']['record_contents']['timers-restore-intent']
+        core.require(report['sandbox_operation'] == self.plan['operation'] and
+                     report['operation'] == observed['material']['operation_id'] and
+                     report['initial_snapshots']['RU']['boot_id'] == current['boot_id'] == restore_record['boot_id'] and
+                     timeline['identity']['boot'] == current['boot_id'] and len(samples) >= 3 and
+                     all(value['boot_id'] == current['boot_id'] for value in samples) and
+                     all(left['monotonic_ns'] < right['monotonic_ns'] for left, right in zip(samples, samples[1:])),
+                     'NATIVE_ISSUANCE_BOOT_OR_SAMPLE_ORDER')
+        final = samples[-1]['units']
+        core.require(final[renewal]['InvocationID'] == current['units'][renewal]['InvocationID'] and
+                     final[renewal]['TriggeredBy'] == timer and final[renewal]['Result'] == 'success' and
+                     final[renewal]['ExecMainStatus'] == '0' and final[renewal]['MainPID'] == '0' and
+                     restore_record['monotonic_ns'] < int(final[timer]['LastTriggerUSecMonotonic']) * 1000 <=
+                     int(final[renewal]['ExecMainStartTimestampMonotonic']) * 1000 <
+                     int(final[renewal]['ExecMainExitTimestampMonotonic']) * 1000 <= samples[-1]['monotonic_ns'] <=
+                     observed['timers']['monotonic_ns'], 'NATIVE_ISSUANCE_NATURAL_TIMER_TRIGGER')
+        core.require(any(value['monotonic_ns'] < restore_record['monotonic_ns'] and
+                         value['units'][timer]['ActiveState'] == 'inactive' and
+                         value['units'][renewal]['MainPID'] == '0' for value in samples),
+                     'NATIVE_ISSUANCE_HELD_BASELINE_MISSING')
+        definition = preflight.executable_binding(
+            self.candidate.value['consumer_transition']['units'][renewal]['before']['ExecStart'])
+        if definition.startswith('path='):
+            matched = re.fullmatch(r'path=[^;]+ ; argv\[\]=(.*) ; ignore_errors=(?:yes|no)', definition)
+            core.require(matched is not None, 'NATIVE_ISSUANCE_LAUNCHER_DEFINITION')
+            definition = matched.group(1)
+        launcher = shlex.split(definition)
+        core.require(len(launcher) == 7 and launcher[1] == '-I' and
+                     launcher[2].endswith('/run_serialized_renewal.py') and
+                     launcher[3] == '--runtime' and launcher[5] == '--config', 'NATIVE_ISSUANCE_LAUNCHER_ARGV')
+        child_argv = [launcher[0], '-E', '-s', '-B', launcher[4] + '/runtime_controller.py',
+                      '--config', launcher[6], '--mode', 'scheduled']
+        parent, child = processes.validate(report, launcher, child_argv, renewal)
+        generation = self.candidate.value['generation']
+        wrapper = generation['carriers']['files'][generation['carriers']['roots']['root'] + '/ssh']
+        route = self.dependencies['STAGE_NEW_ROUTE']['terminal']['resources']
+        for row in report['runtime_processes']:
+            if row['fork_no_exec']:
+                continue
+            native = row['native_consumer']
+            core.require(native['operation'] == self.plan['operation'] and
+                         native['candidate_sha256'] == self.candidate.sha256 and
+                         native['native_plan_sha256'] == self.plan['_sha256'] and
+                         re.fullmatch(r'mnt:\[\d+\]', native['mount_namespace']) and
+                         all(native['wrapper'][key] == wrapper[key] for key in ('sha256', 'uid', 'gid', 'mode')) and
+                         set(native['sockets']) == {'nl1', 'nl2'}, 'NATIVE_ISSUANCE_CONSUMER_NAMESPACE')
+            for node, source in generation['paths']['sockets'].items():
+                actual = native['sockets'][node]
+                expected = next(value for value in route.values() if value['category'] == 'sockets' and value['path'] == source)
+                core.require(actual['source'] == source and actual['target'] ==
+                             '/run/fc-mesh-owner-control-20261202/' + node + '.sock' and
+                             actual['actual'] == actual['host'] and
+                             actual['host']['st_ino'] == expected['inode'] and
+                             actual['host']['st_uid'] == expected['uid'] and actual['host']['st_gid'] == expected['gid'],
+                             'NATIVE_ISSUANCE_NOT_NEW_SOCKET')
+        return dict(operation=report['operation'], boot_id=current['boot_id'], invocation=final[renewal]['InvocationID'],
+            parent_pid=parent['pid'], child_pid=child['pid'], evidence_sha256=contract.sha(record),
+            restore_intent_sha256=record['restore_intent_sha256'], scope=record['scope'])
+
+    @staticmethod
+    def material_advancement(material, prior):
         nodes = ('NL1', 'NL2')
         fields = ('leaf_sha256', 'minimum_crl', 'minimum_revision')
         if 'directories' not in prior or any(any(field not in value for field in fields)

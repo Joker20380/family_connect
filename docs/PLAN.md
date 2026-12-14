@@ -25,6 +25,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 **Selected: OWNER-NATIVE-TERMINAL-CONTINUATION-R2 (14December).** Continue the existing
 OWNER-SUCCESSOR-FROM-EMERGENCY in dad9/base00bbbf5c, no delegation or production apply.
+22:48UTC continuation: native scheduled process/resource correlation and guarded generation
+writer/reader source are connected (276 focused offline checks). The existing process observer has
+native disposable capture/export functions; integrate their actual start/stop with the held timer
+boundary, then wire strict isolated admission and complete positive full-path/preboot coverage.
+Fresh post-renewal health is checked independently of historical accepted issuance. No physical
+receipt/PASS exists yet; continue into the final sealed-runner VM and next-transition review packet.
 Command-resolution/no-replay source and exact NL-grant evidence adapter are implemented;
 grant command→stage translation and compound resource checks now exist; remaining semantic collectors, strict isolated
 admission, accepted-generation reader/writer and final sealed-runner physical chain remain open.

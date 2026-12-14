@@ -6,6 +6,25 @@ No product/client version, installed service, public artifact, catalog or policy
 
 ## Continuing execution: independent route observation
 
+22:48UTC native process/generation source checkpoint (not physical acceptance): all14command
+catalog entries now exist. ACCEPT_NEW_GENERATION writes an immutable receipt only after complete
+prior native command/stage chains and independently proven scheduled issuance. Its reader checks
+the retained context, original admission, exact source/signature, all resource readbacks and final
+acceptance terminal; test scope cannot be read as production scope. Later current material may
+advance through verified renewals without changing the historical creation receipt/CRL.
+Native process evidence uses actual proc namespace/wrapper/socket facts plus the existing kernel
+lifecycle reader, original timer-restoration monotonic stamp, natural trigger, invocation and
+transaction correlation. The disposable observer preserves its actual previous COMMITTED baseline
+separately instead of misattributing it to the new child. Capture activation/export remains to be
+integrated into the complete harness. Native-process-02:145PASS/1offline fixture-marker failure;
+native-process-03:276PASS/62.51s after correcting only that synthetic marker construction. Source
+hashes remained unchanged during each run. These are offline checks plus a real local Unix-socket
+collector check, not VM/process-death qualification. No accepted-native receipt or physical PASS
+exists. Continue isolated admission, complete positive generation path, preboot and final VM gates.
+No deployed versions, keys, services, timers or public artifacts changed. Production successor
+NOT_APPLIED; production readiness remains NOT_READY. Source rollback is to3d77ff9c if separately
+requested; no production rollback applies. The21:20UTC/CRL27585 observation remains current here.
+
 Native material-advancement checkpoint: the existing strict verifier is composed with exact
 additional reads of current certificate hashes and profile CRL/revision floors. It keeps all
 existing signature/current-archive checks; the accepted helper sources are not modified on disk.

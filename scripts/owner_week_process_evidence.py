@@ -3,7 +3,9 @@
 import hashlib
 import json
 import os
+from pathlib import Path
 import re
+import stat
 import time
 
 PF_FORKNOEXEC = 0x40
@@ -46,7 +48,35 @@ def executable(path):
     return dict(device=before.st_dev, inode=before.st_ino, size=before.st_size, sha256=digest)
 
 
-def read_process(directory, allowed, boot_id, *, clock=time.monotonic_ns, on_state=None):
+def native_consumer_snapshot(directory, configuration):
+    require(set(configuration) == {'operation', 'candidate_sha256', 'native_plan_sha256', 'wrapper_sha256', 'sockets'} and
+            set(configuration['sockets']) == {'nl1', 'nl2'}, 'PROCESS_NATIVE_CONFIGURATION')
+    root = directory / 'root'
+    wrapper = root / 'usr/bin/ssh'
+    before = wrapper.stat()
+    image = executable(wrapper)
+    after = wrapper.stat()
+    fields = ('st_dev', 'st_ino', 'st_mode', 'st_uid', 'st_gid', 'st_size', 'st_mtime_ns', 'st_ctime_ns')
+    require(stat.S_ISREG(before.st_mode) and all(getattr(before, field) == getattr(after, field) for field in fields),
+            'PROCESS_NATIVE_WRAPPER_CHANGED')
+    sockets = {}
+    for node, source in configuration['sockets'].items():
+        require(type(source) is str and source.startswith('/run/') and '..' not in Path(source).parts,
+                'PROCESS_NATIVE_SOCKET_PATH')
+        target = '/run/fc-mesh-owner-control-20261202/' + node + '.sock'
+        actual = (root / target.lstrip('/')).stat()
+        expected = Path(source).stat()
+        require(stat.S_ISSOCK(actual.st_mode) and stat.S_ISSOCK(expected.st_mode), 'PROCESS_NATIVE_SOCKET_TYPE')
+        fields = ('st_dev', 'st_ino', 'st_uid', 'st_gid')
+        sockets[node] = dict(source=source, target=target,
+            actual={name: getattr(actual, name) for name in fields},
+            host={name: getattr(expected, name) for name in fields})
+    return dict(operation=configuration['operation'], candidate_sha256=configuration['candidate_sha256'],
+        native_plan_sha256=configuration['native_plan_sha256'], mount_namespace=os.readlink(directory / 'ns/mnt'),
+        wrapper=dict(image, uid=before.st_uid, gid=before.st_gid, mode=stat.S_IMODE(before.st_mode)), sockets=sockets)
+
+
+def read_process(directory, allowed, boot_id, *, clock=time.monotonic_ns, on_state=None, native_consumer=None):
     started = clock()
     first = stat_identity((directory / 'stat').read_text())
     state = dict(pid=int(directory.name), ppid=first['ppid'], starttime=first['starttime'],
@@ -66,11 +96,14 @@ def read_process(directory, allowed, boot_id, *, clock=time.monotonic_ns, on_sta
     image = executable(directory / 'exe')
     invocation = invocation_id(directory)
     state.update(executable=image, invocation_id=invocation)
+    consumer = native_consumer_snapshot(directory, native_consumer) if native_consumer is not None else None
     second_image = executable(directory / 'exe')
     second_group = (directory / 'cgroup').read_text().strip()
     second_argv = (directory / 'cmdline').read_bytes()
     second_invocation = invocation_id(directory)
     second = stat_identity((directory / 'stat').read_text())
+    if native_consumer is not None:
+        require(consumer == native_consumer_snapshot(directory, native_consumer), 'PROCESS_NATIVE_NAMESPACE_CHANGED')
     if on_state is not None and (first != second or argv != second_argv or image != second_image or
                                 group != second_group or invocation != second_invocation):
         after_argv = [part.decode() for part in second_argv.split(b'\0') if part]
@@ -84,19 +117,22 @@ def read_process(directory, allowed, boot_id, *, clock=time.monotonic_ns, on_sta
             'PROCESS_UNSTABLE_SNAPSHOT')
     require(decoded in allowed, 'PROCESS_UNAPPROVED_EXECUTION')
     finished = clock()
-    return dict(pid=int(directory.name), ppid=first['ppid'], starttime=first['starttime'], argv=decoded,
+    result = dict(pid=int(directory.name), ppid=first['ppid'], starttime=first['starttime'], argv=decoded,
                 boot_id=boot_id, invocation_id=invocation, cgroup=group,
                 clock_ticks_per_second=os.sysconf('SC_CLK_TCK'), observed_monotonic_ns=finished,
                 observation_start_ns=started, executable=image, fork_no_exec=first['fork_no_exec'],
                 exec_evidence='LINUX_PROC_STABLE_V1', memory_sha256=hashlib.sha256(
                     repr(first['memory']).encode()).hexdigest())
+    if consumer is not None:
+        result['native_consumer'] = consumer
+    return result
 
 
 def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
-def sample(directories, allowed, boot_id, *, clock=time.monotonic_ns):
+def sample(directories, allowed, boot_id, *, clock=time.monotonic_ns, native_consumer=None):
     batch = dict(schema='process-batch-v2', observations=[], events=[], fatal=False)
     iterator = iter(directories)
     while True:
@@ -113,7 +149,7 @@ def sample(directories, allowed, boot_id, *, clock=time.monotonic_ns):
             continue
         states = []
         try:
-            row = read_process(directory, allowed, boot_id, clock=clock, on_state=states.append)
+            row = read_process(directory, allowed, boot_id, clock=clock, on_state=states.append, native_consumer=native_consumer)
             if row is not None:
                 batch['observations'].append(row)
         except Exception as error:

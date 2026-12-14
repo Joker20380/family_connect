@@ -19,6 +19,16 @@ from test_owner_week_generation import emergency
 from test_owner_week_native_plan import native_package
 
 
+def test_offline_native_acceptance_cannot_be_a_json_producer_verdict(initial):
+    reader, command, intent, evidence = initial
+    command = replace(command, stage='ACCEPT_NEW_GENERATION', name='accept-native-generation', modifying=True)
+    intent = dict(intent, command=asdict(command))
+    observed = dict(evidence['observation'], receipt=dict(result='PASS', accepted_generation=True))
+    reader.initial_context['executor'] = dict(result='PASS')
+    with pytest.raises(core.Rejected, match='NATIVE_GENERATION_EXECUTOR_REQUIRED'):
+        reader.verify(command, intent, reader.envelope(command, intent, observed), observed['observed_at'])
+
+
 @pytest.fixture
 def initial(native_package, emergency):
     composition = native.composition(**native_package)

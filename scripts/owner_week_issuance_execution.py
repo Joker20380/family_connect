@@ -96,14 +96,14 @@ def unit_snapshot(attempt=0):
     return dict(monotonic_ns=time.monotonic_ns(), boot_id=boot(), units=values)
 
 
-def process_sample():
+def process_sample(native_consumer=None):
     interpreter = '/opt/apps/family_connect/friends-access/venv/bin/python'
     allowed = [[interpreter, '-I', issuance.LAUNCHER, '--runtime', runtime.native.RUNTIME,
                 '--config', runtime.native.BASE + '/controller-fleet.json'],
                [interpreter, '-E', '-s', '-B', runtime.native.RUNTIME + '/runtime_controller.py',
                 '--config', runtime.native.BASE + '/controller-fleet.json', '--mode', 'scheduled']]
     boot_id = boot()
-    result = process_evidence.sample(Path('/proc').iterdir(), allowed, boot_id)
+    result = process_evidence.sample(Path('/proc').iterdir(), allowed, boot_id, native_consumer=native_consumer)
     if boot() != boot_id:
         result['events'].append(dict(kind='BOOT_CHANGED', outcome='UNKNOWN', boot_id=boot_id,
                                     observed_monotonic_ns=time.monotonic_ns()))
@@ -128,11 +128,21 @@ def failure_log(detail):
 
 def monitor(operation):
     sandbox.require(sandbox.guest_boundary() == 'RU' and marker()['operation'] == operation, 'ISSUANCE_MONITOR_SCOPE')
+    native_path = TEST / 'native-issuance-configuration.json'
+    native = issuance.read(native_path) if native_path.exists() else None
+    if native is not None:
+        sandbox.require(native['operation'] == operation and native['scope'] == 'DISPOSABLE_NATIVE_QUALIFICATION_ONLY',
+                        'ISSUANCE_NATIVE_MONITOR_SCOPE')
     identity = dict(pid=os.getpid(), starttime=sandbox.process_start(os.getpid()), boot=boot(), operation=operation)
     initial = unit_snapshot()
     sandbox.require(all(value['ActiveState'] == 'inactive' for value in initial['units'].values()),
                     'ISSUANCE_TIMERS_ALREADY_RUNNING')
     result = dict(identity=identity, samples=[initial], runtime_processes=[], transactions=[], status='UNKNOWN', sample_count=1)
+    if native is not None:
+        baseline = issuance.read(runtime.ROOT / 'coordinator/transaction.json')
+        sandbox.require(baseline['state'] == 'COMMITTED' and baseline['commit_decided'] is True,
+                        'ISSUANCE_NATIVE_BASELINE_UNFINISHED')
+        result['baseline_transaction'] = {name: baseline[name] for name in ('operation_id', 'state', 'commit_decided')}
     result['process_lifecycle'] = dict(schema='guest-lifecycle-error-v1', failure='NOT_STARTED')
     result['expected_executable'] = process_evidence.executable('/opt/apps/family_connect/friends-access/venv/bin/python')
     stop = threading.Event()
@@ -196,7 +206,7 @@ def monitor(operation):
             lifecycle_ready_ns=lifecycle.ready, lifecycle_config_sha256=process_evidence.digest(lifecycle.config)))
         while not (TEST / 'issuance-monitor.stop.json').exists():
             sandbox.require(not failures and time.monotonic() < deadline, 'ISSUANCE_MONITOR_GAP_OR_TIMEOUT:' + str(failures))
-            batch = process_sample()
+            batch = process_sample(native['consumer']) if native is not None else process_sample()
             process_evidence.retain_batch(processes, events, batch)
             process_samples += 1
             sandbox.require(not batch.get('fatal', False), 'ISSUANCE_PROCESS_FATAL_OBSERVER_FAILURE')
@@ -204,7 +214,9 @@ def monitor(operation):
             if transaction.exists():
                 value = issuance.read(transaction)
                 entry = {name: value[name] for name in ('operation_id', 'state', 'commit_decided')}
-                if not result['transactions'] or any(result['transactions'][-1][name] != value for name, value in entry.items()):
+                previous = native is not None and entry['operation_id'] == result['baseline_transaction']['operation_id']
+                if not previous and (not result['transactions'] or any(
+                        result['transactions'][-1][name] != value for name, value in entry.items())):
                     result['transactions'].append(dict(entry, monotonic_ns=time.monotonic_ns(), boot_id=boot()))
             time.sleep(.005)
         expected = issuance.read(TEST / 'issuance-monitor.stop.json')
@@ -270,6 +282,49 @@ def start_observation():
     result = dict(references=reference, route=route, monitor=observed, ready_monotonic_ns=time.monotonic_ns())
     sandbox.save(TEST / 'issuance-observation.ack.json', result)
     return result
+
+
+def start_native_observation(configuration):
+    spec = marker()
+    sandbox.require(sandbox.guest_boundary() == 'RU' and configuration['operation'] == spec['operation'] and
+                    configuration['scope'] == 'DISPOSABLE_NATIVE_QUALIFICATION_ONLY' and
+                    configuration['consumer']['operation'] == spec['operation'], 'ISSUANCE_NATIVE_OBSERVATION_SCOPE')
+    sandbox.require(configuration['consumer']['candidate_sha256'] == configuration['candidate_sha256'] and
+                    configuration['consumer']['native_plan_sha256'] == configuration['native_plan_sha256'],
+                    'ISSUANCE_NATIVE_OBSERVATION_BINDING')
+    once('native-observation', dict(operation=spec['operation']))
+    sandbox.save(TEST / 'native-issuance-configuration.json', configuration)
+    reference = references.start(spec['operation'], timeout=LIMIT)
+    arguments = ['/usr/bin/python3.14', '-B', '/opt/fc-source/scripts/owner_week_issuance_execution.py', spec['operation']]
+    with (TEST / 'native-issuance-monitor.log').open('xb') as output:
+        subprocess.Popen(arguments, stdin=subprocess.DEVNULL, stdout=output, stderr=output, start_new_session=True)
+    observed = wait_file(TEST / 'issuance-monitor.ready.json', timeout=15)
+    result = dict(references=reference, monitor=observed, ready_monotonic_ns=time.monotonic_ns())
+    sandbox.save(TEST / 'native-issuance-observation.ack.json', result)
+    return result
+
+
+def finish_native_observation(configuration):
+    sandbox.require(sandbox.guest_boundary() == 'RU' and marker()['operation'] == configuration['operation'] and
+                    configuration == issuance.read(TEST / 'native-issuance-configuration.json'),
+                    'ISSUANCE_NATIVE_OBSERVATION_CHANGED')
+    ready = issuance.read(TEST / 'native-issuance-observation.ack.json')
+    transaction = issuance.read(runtime.ROOT / 'coordinator/transaction.json')
+    sandbox.require(transaction['operation_id'].startswith('scheduled-') and transaction['state'] == 'COMMITTED' and
+                    transaction['commit_decided'] is True, 'ISSUANCE_NATIVE_TRANSACTION_UNFINISHED')
+    sandbox.save(TEST / 'issuance-monitor.stop.json', ready['monitor']['identity'])
+    timeline = wait_file(TEST / 'issuance-monitor.result.json', timeout=30)
+    sandbox.require(timeline['status'] == 'PASS' and timeline['identity'] == ready['monitor']['identity'],
+                    'ISSUANCE_NATIVE_MONITOR_INCOMPLETE')
+    report = dict(sandbox_operation=configuration['operation'], operation=transaction['operation_id'],
+        initial_snapshots=dict(RU=dict(boot_id=ready['monitor']['initial']['boot_id'])),
+        activations=[dict(ready_monotonic_ns=ready['ready_monotonic_ns'])], timer_observation=timeline,
+        runtime_processes=timeline['runtime_processes'], process_journal=timeline['process_journal'],
+        process_lifecycle=timeline['process_lifecycle'])
+    record = {key: configuration[key] for key in ('scope', 'operation', 'candidate_sha256', 'native_plan_sha256',
+                                                'admission_sha256', 'restore_intent_sha256', 'sources')}
+    record.update(schema='fc-native-scheduled-process-evidence-v1', report=report)
+    return record
 
 
 def observation_refusal(reason, name):

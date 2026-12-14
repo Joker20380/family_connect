@@ -6,6 +6,7 @@ components, starts services or makes a candidate into a production plan.
 """
 
 import argparse
+import copy
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 import fcntl
@@ -34,6 +35,9 @@ from scripts import owner_week_transition_evidence as transition
 
 SCHEMA = 'fc-owner-backend-source-checkpoint-v1'
 _RESOURCE_READBACK_TOKEN = object()
+NATIVE_GENERATION_SCHEMA = 'fc-owner-native-accepted-generation-v1'
+NATIVE_GENERATION_READBACKS = ('PREPARE_NEW_GENERATION', 'STAGE_NEW_ROUTE', 'STAGE_CONSUMERS',
+                             'PREPARE_LOGIN_LAUNCHER', 'RESTORE_OWN_TIMERS', 'VERIFY_CURRENT_MATERIAL')
 
 
 @dataclass(frozen=True, init=False)
@@ -75,7 +79,8 @@ def snapshot_source(location):
 def source_manifest():
     root = Path(__file__).resolve().parent
     modules = (adapter, primitives, primitives.preflight, ledger, contract, core, transition, generation,
-               operator_approval, native_plan, login_adapter, command_acceptance)
+               operator_approval, native_plan, login_adapter, command_acceptance,
+               command_acceptance.processes, command_acceptance.lifecycle_reader)
     result = {}
     for module in modules:
         location = Path(module.__file__).absolute()
@@ -565,12 +570,207 @@ class StageExecutor:
             native.execution_context = (self.root, candidate, admission)
             native.execution_inventory = inventory
             native.execution_admission = admission
+            native.execution_executor = self
             if getattr(native, 'live_inventory', None) is None and os.path.lexists(
                     self.root / ('native-context--' + candidate.value['operation'] + '.json')):
                 self.restore_live_inventory()
 
     def readiness(self):
         return self.native.compatibility(self.previous, self.candidate)
+
+    def generation_prefix(self):
+        core.require(private_read(self.root, 'native-context--' + self.candidate.value['operation'] + '.json') ==
+                     core.canonical(self.native_context()), 'NATIVE_GENERATION_CONTEXT_CHANGED')
+        state = self.store.inspect_operation(self.candidate.value['operation'])
+        count = adapter.STAGES.index('ACCEPT_NEW_GENERATION')
+        core.require(not state['unknown'] and len(state['effective_terminals']) >= count and
+                     len(state['intents']) > count, 'NATIVE_GENERATION_PREFIX_INCOMPLETE')
+        journal = state['effective_terminals'][:count]
+        transition.verify_journal(journal, self.candidate, self.admission, int(time.time()))
+        dispatches = {}
+        for index, terminal in enumerate(journal):
+            intent = state['intents'][index]
+            commands = self.native.commands(self.candidate)[intent['stage']]
+            dispatch = DurableDispatch(self.root / (str(index).zfill(2) + '-dispatch'), self.candidate, self.admission,
+                commands, acceptance=self.native.command_acceptance(intent), stage_intent=intent)
+            core.require(dispatch.recovery()['substantive_acceptance'] is True, 'NATIVE_GENERATION_COMMAND_UNKNOWN')
+            dispatch.bound_stage_proof(terminal)
+            dispatches[intent['stage']] = dispatch
+        return state, dispatches
+
+    def generation_observations(self):
+        state, dispatches = self.generation_prefix()
+        observations = {}
+        for stage in NATIVE_GENERATION_READBACKS:
+            dispatch = dispatches[stage]
+            command_state = dispatch.inspect()
+            observations[stage] = [self.native.read_command(command, command_state['intents'][index],
+                stage_intent=state['intents'][adapter.STAGES.index(stage)])
+                for index, command in enumerate(dispatch.commands)]
+        return observations
+
+    def generation_facts(self, observations, now, *, accepted_material=None):
+        state, dispatches = self.generation_prefix()
+        core.require(type(observations) is dict and set(observations) == set(NATIVE_GENERATION_READBACKS),
+                     'NATIVE_GENERATION_READBACKS_INCOMPLETE')
+        facts, resources = {}, {}
+        for stage in NATIVE_GENERATION_READBACKS:
+            dispatch = dispatches[stage]
+            snapshot = dispatch.inspect()
+            core.require(len(observations[stage]) == len(dispatch.commands), 'NATIVE_GENERATION_COMMAND_READBACKS')
+            stage_observations = observations[stage]
+            if stage == 'VERIFY_CURRENT_MATERIAL' and accepted_material is not None:
+                stage_observations = copy.deepcopy(stage_observations)
+                for evidence in stage_observations:
+                    evidence['observation'].pop('issuance', None)
+            facts[stage] = [dispatch.acceptance.verify(command, snapshot['intents'][index],
+                stage_observations[index], now) for index, command in enumerate(dispatch.commands)]
+            for value in facts[stage]:
+                core.require(not (resources.keys() & value['resources'].keys()), 'NATIVE_GENERATION_DUPLICATE_RESOURCE')
+                resources.update(value['resources'])
+        core.require(set(resources) == set(transition.resource_catalog(self.candidate.value['generation'])),
+                     'NATIVE_GENERATION_RESOURCE_SET')
+        material = facts['VERIFY_CURRENT_MATERIAL'][0]
+        if accepted_material is None:
+            core.require(material['issuance_proven'] is True and material.get('material_advancement') is not None,
+                         'NATIVE_GENERATION_SCHEDULED_ISSUANCE_UNPROVEN')
+        else:
+            self.verify_generation_health(accepted_material, material)
+        core.require(facts['STAGE_CONSUMERS'][0]['installed'] is True and
+                     now < self.candidate.value['forward_expires_at'], 'NATIVE_GENERATION_CURRENT_BINDINGS')
+        core.require(state == self.store.inspect_operation(self.candidate.value['operation']),
+                     'NATIVE_GENERATION_STAGE_CHAIN_CHANGED')
+        return facts, resources
+
+    @staticmethod
+    def verify_generation_health(accepted, current):
+        core.require(accepted['issuance_proven'] is True and accepted.get('material_advancement') is not None and
+                     current['crl_sequence'] >= accepted['crl_sequence'], 'NATIVE_GENERATION_HEALTH_REGRESSION')
+        original, material = accepted['material'], current['material']
+        if material['operation_id'] == original['operation_id']:
+            core.require(current['crl_sequence'] == accepted['crl_sequence'] and all(
+                material['nodes'][node]['material'] == original['nodes'][node]['material'] for node in ('NL1', 'NL2')),
+                'NATIVE_GENERATION_SAME_OPERATION_MATERIAL_CHANGED')
+        else:
+            core.require(material['operation_id'].startswith('scheduled-') and
+                         current['crl_sequence'] > accepted['crl_sequence'], 'NATIVE_GENERATION_NEW_HEALTH_OPERATION')
+            baseline = dict(nodes={node: original['nodes'][node]['material'] for node in ('NL1', 'NL2')},
+                directories={node: original['nodes'][node]['directory']['sha256'] for node in ('NL1', 'NL2')})
+            core.require(command_acceptance.NativeCommandAcceptance.material_advancement(material, baseline) is not None,
+                         'NATIVE_GENERATION_HEALTH_FIELDS_REQUIRED')
+
+    def generation_scope(self):
+        if type(self.authorization) is operator_approval.DisposableApprovalRequest:
+            return operator_approval.DISPOSABLE_SCOPE
+        core.require(type(self.authorization) is operator_approval.ProductionApprovalRequest,
+                     'NATIVE_GENERATION_AUTHORIZATION_SCOPE_REQUIRED')
+        return 'PRODUCTION_NATIVE_GENERATION'
+
+    def generation_authorization(self, now):
+        if self.generation_scope() == operator_approval.DISPOSABLE_SCOPE:
+            verified = operator_approval.verify_disposable_signature(self.authorization, now)
+            return dict(scope=self.generation_scope(), statement_sha256=verified['statement_sha256'], verified_at=now)
+        verified = operator_approval.verify_existing_operator(self.authorization, now)
+        return dict(scope=self.generation_scope(), statement_sha256=verified.statement_sha256, verified_at=now)
+
+    def write_native_generation(self):
+        self.native.native_plan()
+        observations = self.generation_observations()
+        now = int(time.time())
+        facts, resources = self.generation_facts(observations, now)
+        state, dispatches = self.generation_prefix()
+        snapshots = {}
+        for stage, dispatch in dispatches.items():
+            snapshot = dispatch.inspect()
+            snapshots[stage] = dict(command_context=dispatch.context(), intent_sha256=contract.sha(dispatch.stage_intent),
+                command_chain_sha256=contract.sha(snapshot), resources=dispatch.accepted_resources(),
+                command_resolution_counts=[sum(value['index'] == index for value in snapshot['resolutions'])
+                                           for index in range(len(dispatch.commands))])
+        position = adapter.STAGES.index('ACCEPT_NEW_GENERATION')
+        receipt = dict(schema=NATIVE_GENERATION_SCHEMA, scope=self.generation_scope(),
+            operation=self.candidate.value['operation'], candidate_sha256=self.candidate.sha256,
+            native_plan_sha256=self.native.scoped_composition()['plan']['_sha256'],
+            predecessor_sha256=self.previous.descriptor.sha256, admission_sha256=self.admission.sha256,
+            inventory_sha256=contract.sha(self.inventory), context_sha256=contract.sha(self.native_context()),
+            source_manifest=source_manifest(), accepted_at=now,
+            original_deadline=self.admission.value['expires_at'],
+            accept_intent_sha256=contract.sha(state['intents'][position]),
+            journal_prefix=[value['terminal_sha256'] for value in state['effective_terminals'][:position]],
+            command_snapshots=snapshots, lineage=[*self.previous.lineage, self.candidate.value['operation']],
+            resources=resources, bindings=self.candidate.value['consumer_bindings'],
+            creation_readbacks=observations,
+            material=facts['VERIFY_CURRENT_MATERIAL'][0], timers=facts['RESTORE_OWN_TIMERS'][0],
+            login=facts['PREPARE_LOGIN_LAUNCHER'][0], authorization=self.generation_authorization(now))
+        directory = os.open(self.native.successor_root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            write_file(directory, 'accepted-native.json', core.canonical(receipt))
+        finally:
+            os.close(directory)
+        return dict(receipt_sha256=contract.sha(receipt), scope=receipt['scope'],
+                    operation=receipt['operation'], final_stage_terminal_required=True)
+
+    def read_native_generation_observation(self):
+        raw = private_read(self.native.successor_root, 'accepted-native.json')
+        observations = self.generation_observations()
+        return dict(operation=self.candidate.value['operation'],
+            plan_sha256=self.native.scoped_composition()['plan']['_sha256'], read_only=True,
+            observed_at=int(time.time()), monotonic_ns=time.monotonic_ns(),
+            boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(), receipt=json.loads(raw),
+            receipt_sha256=core.digest(raw), readbacks=observations)
+
+    def verify_native_generation_observation(self, observation, now, *, complete=False):
+        receipt = observation['receipt']
+        core.require(receipt['schema'] == NATIVE_GENERATION_SCHEMA and receipt['scope'] == self.generation_scope() and
+                     receipt['operation'] == self.candidate.value['operation'] and
+                     receipt['candidate_sha256'] == self.candidate.sha256 and
+                     receipt['native_plan_sha256'] == self.native.scoped_composition()['plan']['_sha256'] and
+                     receipt['predecessor_sha256'] == self.previous.descriptor.sha256 and
+                     receipt['admission_sha256'] == self.admission.sha256 and
+                     receipt['inventory_sha256'] == contract.sha(self.inventory) and
+                     receipt['context_sha256'] == contract.sha(self.native_context()) and
+                     receipt['source_manifest'] == source_manifest() and
+                     receipt['original_deadline'] == self.admission.value['expires_at'] and
+                     receipt['lineage'] == [*self.previous.lineage, self.candidate.value['operation']] and
+                     receipt['bindings'] == self.candidate.value['consumer_bindings'] and
+                     receipt['authorization'] == self.generation_authorization(receipt['accepted_at']),
+                     'NATIVE_GENERATION_RECEIPT_BINDING')
+        core.require(receipt['accepted_at'] <= observation['observed_at'] <= now and
+                     now - observation['observed_at'] < 120 and
+                     observation['receipt_sha256'] == contract.sha(receipt) and
+                     private_read(self.native.successor_root, 'accepted-native.json') == core.canonical(receipt),
+                     'NATIVE_GENERATION_FILE_CHANGED')
+        state, dispatches = self.generation_prefix()
+        position = adapter.STAGES.index('ACCEPT_NEW_GENERATION')
+        core.require(receipt['accept_intent_sha256'] == contract.sha(state['intents'][position]) and
+                     receipt['journal_prefix'] == [value['terminal_sha256'] for value in state['effective_terminals'][:position]] and
+                     set(receipt['command_snapshots']) == set(dispatches), 'NATIVE_GENERATION_LEDGER_CHANGED')
+        for stage, dispatch in dispatches.items():
+            dispatch.bound_stage_proof(receipt['command_snapshots'][stage])
+        creation, created_resources = self.generation_facts(receipt['creation_readbacks'], receipt['accepted_at'])
+        core.require(receipt['resources'] == created_resources and
+                     receipt['material'] == creation['VERIFY_CURRENT_MATERIAL'][0] and
+                     receipt['timers'] == creation['RESTORE_OWN_TIMERS'][0] and
+                     receipt['login'] == creation['PREPARE_LOGIN_LAUNCHER'][0],
+                     'NATIVE_GENERATION_PRODUCER_FACTS_CHANGED')
+        facts, resources = self.generation_facts(observation['readbacks'], now,
+                                               accepted_material=creation['VERIFY_CURRENT_MATERIAL'][0])
+        if complete:
+            core.require(len(state['effective_terminals']) == len(adapter.STAGES), 'NATIVE_GENERATION_TERMINAL_MISSING')
+            intent = state['intents'][position]
+            dispatch = DurableDispatch(self.root / (str(position).zfill(2) + '-dispatch'), self.candidate, self.admission,
+                self.native.commands(self.candidate)['ACCEPT_NEW_GENERATION'],
+                acceptance=self.native.command_acceptance(intent), stage_intent=intent)
+            core.require(dispatch.recovery()['substantive_acceptance'] is True, 'NATIVE_GENERATION_ACCEPTANCE_UNKNOWN')
+            dispatch.bound_stage_proof(state['effective_terminals'][position])
+            transition.verify_journal(state['effective_terminals'], self.candidate, self.admission, now, complete=True)
+        return dict(resources={}, receipt_sha256=contract.sha(receipt), scope=receipt['scope'],
+            lineage=receipt['lineage'], observed_at=observation['observed_at'],
+            accepted_generation=complete, current_resources=resources, current_material=facts['VERIFY_CURRENT_MATERIAL'][0])
+
+    def read_native_generation(self, *, expected_scope):
+        core.require(expected_scope == self.generation_scope(), 'NATIVE_GENERATION_READER_SCOPE')
+        observed = self.read_native_generation_observation()
+        return self.verify_native_generation_observation(observed, int(time.time()), complete=True)
 
     def authorize(self):
         if self.authorization is not None:
@@ -878,6 +1078,7 @@ class StageExecutor:
             actions['LIVE_PREFLIGHT'] = (lambda: self.native.live_inventory.value,)
             actions['OBSERVE_SCHEDULED_SERVICES'] = (partial(self.native.readback, 'OBSERVE_SCHEDULED_SERVICES'),)
             actions['VERIFY_CURRENT_MATERIAL'] = (partial(self.native.readback, 'VERIFY_CURRENT_MATERIAL'),)
+            actions['ACCEPT_NEW_GENERATION'] = (self.write_native_generation,)
         core.require(stage in actions, 'STAGE_REQUIRES_SPECIALIZED_INPUTS')
         commands = self.native.commands(self.candidate)[stage]
         directory = self.root / (str(adapter.STAGES.index(stage)).zfill(2) + '-dispatch')

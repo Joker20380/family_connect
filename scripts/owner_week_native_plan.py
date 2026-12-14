@@ -270,6 +270,11 @@ def composition(directory, previous, candidate, tools, sources):
     services.build_carriers = carriers
     services.week_rebind_worker = lambda original: switch_worker(accepted_services, original)
     recovery = services.Recovery(directory, route_script=Path(tools) / 'fc_week_route.py')
+    recovery.finish_source = replace_once(recovery.finish_source,
+        'cr_stamp(timers=restore,renewal_operation=',
+        "cr_stamp(monotonic_ns=time.monotonic_ns(),boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),"
+        'timers=restore,renewal_operation=')
+    recovery.provenance['finish_sha256'] = core.digest(recovery.finish_source.encode())
     recovery.probe_source = native_probe(recovery.probe_source)
     recovery.provenance['probe_sha256'] = core.digest(recovery.probe_source.encode())
     core.require(set(recovery.manifest['files']) == set(candidate.value['generation']['carriers']['files']),

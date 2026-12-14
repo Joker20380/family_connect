@@ -49,6 +49,45 @@ def enriched(monkeypatch):
     return report
 
 
+def test_native_namespace_collects_actual_socket_inodes(tmp_path, monkeypatch):
+    directory = tmp_path / 'proc/123'
+    root = directory / 'root'
+    wrapper = root / 'usr/bin/ssh'
+    wrapper.parent.mkdir(parents=True)
+    wrapper.write_bytes(b'isolated wrapper bytes')
+    wrapper.chmod(0o755)
+    namespace = directory / 'ns/mnt'
+    namespace.parent.mkdir()
+    namespace.symlink_to('mnt:[12345]')
+    targets = root / 'run/fc-mesh-owner-control-20261202'
+    targets.mkdir(parents=True)
+    sources = {node: '/run/native-test/' + node + '.sock' for node in ('nl1', 'nl2')}
+    paths = {source: targets / (node + '.sock') for node, source in sources.items()}
+    monkeypatch.setattr(processes, 'Path', lambda value: paths.get(str(value), Path(value)))
+    sockets = []
+    try:
+        monkeypatch.chdir(targets)
+        for path in paths.values():
+            connection = socket.socket(socket.AF_UNIX)
+            connection.bind(path.name)
+            sockets.append(connection)
+        configuration = dict(operation='offline-namespace', candidate_sha256='a' * 64,
+            native_plan_sha256='b' * 64, wrapper_sha256=processes.executable(wrapper)['sha256'], sockets=sources)
+        result = processes.native_consumer_snapshot(directory, configuration)
+        assert result['wrapper']['sha256'] == configuration['wrapper_sha256']
+        assert result['mount_namespace'] == 'mnt:[12345]'
+        for node, source in sources.items():
+            assert result['sockets'][node]['actual'] == result['sockets'][node]['host']
+            assert result['sockets'][node]['actual']['st_ino'] == paths[source].stat().st_ino
+        paths[sources['nl1']].unlink()
+        paths[sources['nl1']].write_bytes(b'not a socket')
+        with pytest.raises(ValueError, match='PROCESS_NATIVE_SOCKET_TYPE'):
+            processes.native_consumer_snapshot(directory, configuration)
+    finally:
+        for connection in sockets:
+            connection.close()
+
+
 def test_three_inherited_children_have_unknown_future(monkeypatch):
     report = enriched(monkeypatch)
     parent = report['runtime_processes'][0]

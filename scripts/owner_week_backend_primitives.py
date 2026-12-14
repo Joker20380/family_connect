@@ -34,7 +34,7 @@ for name in names:
  before=binding(record_path);record=cr_json(record_path);after=binding(record_path)
  require(before==after,'TIMER_RECORD_CHANGED_DURING_READ')
  bindings[name]=after;record_reads[name]=dict(before=before,after=after)
- records[name]={key:record[key] for key in ('operation','plan_sha256','at','result','manifest_sha256','restored') if key in record}
+ records[name]={key:record[key] for key in ('operation','plan_sha256','at','result','manifest_sha256','restored','monotonic_ns','boot_id') if key in record}
  if 'timers' in record:
   records[name]['timers']=({unit:backend_timer_public(state) for unit,state in record['timers'].items()}
    if isinstance(record['timers'],dict) else record['timers'])
@@ -98,6 +98,7 @@ class PinnedPrimitives:
         self.execution_context = None
         self.execution_inventory = None
         self.execution_admission = None
+        self.execution_executor = None
 
     def scoped_composition(self):
         from scripts import owner_week_native_plan
@@ -321,6 +322,10 @@ class PinnedPrimitives:
                 result[stage] = [Command(stage, stage.lower(), 'RU+NL1+NL2', 'INDEPENDENT_NATIVE_CURRENT_OBSERVATIONS',
                     (), (plan['paths']['audit'] + '/consumers',), False,
                     core.digest(Path(command_acceptance.__file__).read_bytes()), plan['_sha256'])]
+            from scripts import owner_week_production_backend as backend
+            result['ACCEPT_NEW_GENERATION'] = [Command('ACCEPT_NEW_GENERATION', 'accept-native-generation', 'OWNER',
+                'BOUND_NATIVE_GENERATION_LEDGER_RECEIPT', (), (str(self.successor_root / 'accepted-native.json'),), True,
+                core.digest(Path(backend.__file__).read_bytes()), plan['_sha256'])]
         return result
 
     def native_plan(self):
@@ -380,13 +385,14 @@ class PinnedPrimitives:
             worker_parts=(composition['route'].REMOTE_COMMON, composition['recovery'].remote_source,
                           composition['recovery'].rebind_worker_source), inventory=self.execution_inventory,
             initial_context=dict(previous=self.scoped['previous'], root=self.predecessor_root, tools=self.tools,
-                login_source=self.login_source, live_inventory=self.live_inventory, admission=self.execution_admission))
+                login_source=self.login_source, live_inventory=self.live_inventory, admission=self.execution_admission,
+                executor=self.execution_executor))
 
     def command_dependencies(self, stage_intent):
         prerequisites = {'VERIFY_NEW_ROUTE': ('PREPARE_NEW_GENERATION', 'STAGE_NEW_ROUTE'),
             'RESTORE_OWN_TIMERS': ('SWITCH_CONSUMERS',),
             'OBSERVE_SCHEDULED_SERVICES': ('SWITCH_CONSUMERS', 'RESTORE_OWN_TIMERS'),
-            'VERIFY_CURRENT_MATERIAL': ('SWITCH_CONSUMERS', 'RESTORE_OWN_TIMERS', 'OBSERVE_SCHEDULED_SERVICES')}
+            'VERIFY_CURRENT_MATERIAL': ('SWITCH_CONSUMERS', 'RESTORE_OWN_TIMERS', 'OBSERVE_SCHEDULED_SERVICES', 'STAGE_NEW_ROUTE')}
         late_carriers = stage_intent is not None and stage_intent['stage'] == 'STAGE_CONSUMERS'
         if stage_intent is None or (stage_intent['stage'] not in prerequisites and not late_carriers):
             return None
@@ -430,6 +436,11 @@ class PinnedPrimitives:
         composition = self.scoped_composition()
         plan = composition['plan']
         core.require(command in self.commands(self.scoped['candidate'])[command.stage], 'READBACK_COMMAND_CHANGED')
+        if command.stage == 'ACCEPT_NEW_GENERATION':
+            from scripts import owner_week_production_backend as backend
+            core.require(type(self.execution_executor) is backend.StageExecutor, 'NATIVE_GENERATION_EXECUTOR_REQUIRED')
+            observed = self.execution_executor.read_native_generation_observation()
+            return self.command_acceptance(stage_intent).envelope(command, intent, observed)
         if command.stage in ('VALIDATE_PREDECESSOR', 'LIVE_PREFLIGHT'):
             previous, manifest = self.read_predecessor()
             observed = dict(operation=plan['operation'], plan_sha256=plan['_sha256'], read_only=True,
@@ -455,6 +466,9 @@ class PinnedPrimitives:
                 scheduled=scheduled, timers=timers)
             if material is not None:
                 observed['material'] = material
+                independent = composition['recovery'].remote(command_acceptance.ISSUANCE_READBACK, timeout=30)
+                core.require(independent['read_only'] is True, 'NATIVE_ISSUANCE_READ_ONLY_REQUIRED')
+                observed['issuance'] = independent['proof']
             return self.command_acceptance(stage_intent).envelope(command, intent, observed)
         if command.stage in ('STAGE_CONSUMERS', 'QUALIFY_CONSUMERS', 'SWITCH_CONSUMERS', 'VERIFY_BINDINGS'):
             reader = self.command_acceptance(stage_intent)

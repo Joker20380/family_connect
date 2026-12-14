@@ -50,6 +50,21 @@ def controller(scenario, native, tmp_path):
                            admission(scenario), root)
 
 
+def test_native_generation_writer_never_bypasses_effect_authorization(controller):
+    with pytest.raises(core.Rejected, match='PRODUCTION_AUTHORIZATION_NOT_IMPLEMENTED'):
+        controller.write_native_generation()
+    assert not (controller.native.successor_root / 'accepted-native.json').exists()
+
+
+def test_native_generation_production_reader_cannot_accept_disposable_scope(controller, monkeypatch):
+    controller.authorization = object.__new__(backend.operator_approval.DisposableApprovalRequest)
+    def forbidden():
+        pytest.fail('WRONG_SCOPE_MUST_STOP_BEFORE_READBACK')
+    monkeypatch.setattr(controller, 'read_native_generation_observation', forbidden)
+    with pytest.raises(core.Rejected, match='NATIVE_GENERATION_READER_SCOPE'):
+        controller.read_native_generation(expected_scope='PRODUCTION_NATIVE_GENERATION')
+
+
 def test_offline_callable_boundary_uses_completion_clock_without_extending_admission(controller, scenario, monkeypatch):
     original = controller.admission.raw
     now = [scenario['now']]

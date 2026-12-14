@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+R2 continuation22:48UTC: the existing process collector can capture actual consumer mount
+namespace, wrapper inode/hash and both NEW socket inodes during scheduled execution. Native
+acceptance correlates the raw kernel/process chain, timer restoration/trigger, completed invocation,
+transaction and material advancement. The existing observer has a disposable native capture mode;
+its activation/export still needs full executor/harness composition. The native generation writer
+and independent reader are now wired to ACCEPT_NEW_GENERATION and reject incomplete ledger/context,
+unproven issuance and cross-scope receipts. Historical acceptance is separate from fresh health after
+later renewals; creation CRL cannot stand in for a current baseline.276 focused offline checks pass
+with frozen source; a malformed synthetic lifecycle marker was corrected in the test fixture only.
+No native receipt has yet passed the complete physical path. Isolated effect admission, full-path
+preboot, real login lifecycle, positive generation-chain coverage and VM qualification remain open.
+Production remains NOT_APPLIED/NOT_READY; the selected task continues beyond this source checkpoint.
+
 ## Active: OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
 14December — Same dad9/base00bbbf5c, no delegation, no production apply.

@@ -95,6 +95,10 @@ def test_existing_primitives_use_scoped_plan_but_readiness_stays_closed(native_p
     assert [entry.target for entry in commands['PREPARE_NEW_GENERATION']] == ['NL1', 'NL2']
     assert all(entry.primitive == 'PINNED_SCOPED_STDIN_PROGRAM' for entry in commands['PREPARE_NEW_GENERATION'])
     assert commands['STAGE_NEW_ROUTE'][0].name == 'prepare'
+    assert set(commands) == set(contract.adapter.STAGES)
+    assert all(commands[stage] for stage in contract.adapter.STAGES)
+    assert commands['ACCEPT_NEW_GENERATION'][0].modifying is True
+    assert commands['ACCEPT_NEW_GENERATION'][0].paths == (str(value['directory'] / 'accepted-native.json'),)
     with pytest.raises(core.Rejected, match='PRODUCTION_AUTHORIZATION_NOT_IMPLEMENTED'):
         native_primitives.install_successor_grant('NL1')
 
