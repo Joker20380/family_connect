@@ -1,0 +1,114 @@
+"""Offline native-readback schema tests; no grant installation is performed."""
+
+import base64
+import copy
+from dataclasses import asdict, replace
+import datetime
+
+import pytest
+
+from scripts import owner_week_backend_primitives as primitives
+from scripts import owner_week_command_acceptance as acceptance
+from scripts import owner_week_production_contract as contract
+from scripts import owner_week_successor as core
+
+
+@pytest.fixture
+def grant():
+    operation = 'recovery-20261214-170000-01234567'
+    candidate = contract.FrozenDocument.freeze(dict(operation=operation))
+    key = b'offline-non-key-fixture'
+    before = b'from="185.251.89.19",restrict,command="test-command" ssh-ed25519 ' + base64.b64encode(key) + b' offline\n'
+    path = '/offline/nl/authorized_keys'
+    bound = dict(path=path, sha256=core.digest(before), uid=0, gid=0, mode=0o600)
+    plan = dict(operation=operation, _sha256='1' * 64, r1=dict(candidate_sha256=candidate.sha256), expires_at=1000,
+        paths=dict(grants_audit='/offline/grants-' + operation, grant_expiry_base='fc-test-' + operation),
+        prestate={node: dict(authorized_keys={path: dict(bound, bytes_b64=base64.b64encode(before).decode())})
+                  for node in ('NL1', 'NL2')},
+        grant_specs={node: [dict(path=path, fingerprint=core.digest(key), command='test-command')]
+                     for node in ('NL1', 'NL2')})
+    verifier = acceptance.NativeCommandAcceptance(candidate, plan, 'cleanup-fixture')
+    command = primitives.Command('PREPARE_NEW_GENERATION', 'grants-NL1', 'NL1',
+        'PINNED_SCOPED_STDIN_PROGRAM', (), (path,), True, '2' * 64, plan['_sha256'])
+    intent = dict(operation=operation, recorded_at=100, admission_sha256='3' * 64,
+                  stage_intent_sha256='4' * 64, command=asdict(command))
+    spec = acceptance.expected_grants(plan, 'NL1')[path]
+    audit = plan['paths']['grants_audit']
+    grant_intent = dict(operation=operation, plan_sha256=plan['_sha256'], expires_at=1000,
+        entries=[dict(bound, index=0, added_sha256=spec['added_sha256'], after_sha256=spec['after_sha256'])])
+    base = plan['paths']['grant_expiry_base']
+    units = {suffix: dict(Id=base + suffix, LoadState='loaded',
+                         FragmentPath='/run/systemd/transient/' + base + suffix) for suffix in ('.timer', '.service')}
+    units['.timer'].update(ActiveState='active', SubState='waiting', Triggers=base + '.service',
+                          TimersCalendar='{ OnCalendar=1970-01-01 00:16:40 UTC ; next_elapse=0 }')
+    units['.service'].update(ActiveState='inactive', ExecStart='path=/usr/bin/python3 ; argv[]=/usr/bin/python3 -I ' +
+        audit + '/grant_cleanup.py ' + audit + ' ; ignore_errors=no')
+    observed = dict(operation=operation, plan_sha256=plan['_sha256'], node='NL1', observed_at=101,
+        boot_id='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', monotonic_ns=1000000000, read_only=True,
+        audit=dict(directory=True, uid=0, gid=0, mode=0o700, inode=1), intent=grant_intent,
+        intent_binding=dict(path=audit + '/grant-intent.json', sha256=contract.sha(grant_intent), uid=0, gid=0, mode=0o600),
+        cleanup=dict(path=audit + '/grant_cleanup.py', sha256=verifier.cleanup_sha256, uid=0, gid=0, mode=0o600),
+        units=units, files={path: dict(current=dict(bound, sha256=spec['after_sha256']),
+            metadata=dict(regular=True, nlink=1, inode=3, uid=0, gid=0, mode=0o600), line_hashes=spec['line_hashes'],
+            before=dict(path=audit + '/0-before', sha256=bound['sha256'], uid=0, gid=0, mode=0o600),
+            after=dict(path=audit + '/0-after', sha256=spec['after_sha256'], uid=0, gid=0, mode=0o600))})
+    return verifier, command, intent, verifier.envelope(command, intent, observed)
+
+
+def test_complete_readback_requires_actual_grants_and_cleanup_not_ack(grant):
+    verifier, command, intent, evidence = grant
+    result = verifier.verify(command, intent, evidence, 101)
+    assert result['target'] == 'NL1'
+    assert 'ack' not in evidence and 'result' not in evidence['observation']
+    assert result['grants']
+
+
+@pytest.mark.parametrize('change', ['operation', 'candidate', 'plan', 'admission', 'stage', 'command',
+    'target', 'source', 'intent', 'clock', 'future', 'boot', 'node', 'grant', 'duplicate', 'old',
+    'metadata', 'saved-before', 'intent-file', 'cleanup-source', 'timer', 'calendar', 'trigger',
+    'unit-owner', 'exec', 'partial', 'verdict-only'])
+def test_incomplete_foreign_or_conflicting_readback_is_not_applied(grant, change):
+    verifier, command, intent, evidence = grant
+    evidence = copy.deepcopy(evidence)
+    observed = evidence['observation']
+    path = next(iter(observed['files']))
+    keys = dict(operation='operation', candidate='candidate_sha256', plan='native_plan_sha256',
+        admission='admission_sha256', stage='stage', command='command_sha256', target='target',
+        source='source_sha256', intent='intent_sha256')
+    if change in keys: evidence[keys[change]] = 'foreign'
+    elif change == 'clock': observed['observed_at'] = 99
+    elif change == 'future': observed['observed_at'] = 102
+    elif change == 'boot': observed['boot_id'] = ''
+    elif change == 'node': observed['node'] = 'NL2'
+    elif change == 'grant': observed['files'][path]['current']['sha256'] = 'f' * 64
+    elif change == 'duplicate': observed['files'][path]['line_hashes'].append(observed['files'][path]['line_hashes'][-1])
+    elif change == 'old': observed['files'][path]['line_hashes'].pop(0)
+    elif change == 'metadata': observed['files'][path]['metadata']['nlink'] = 2
+    elif change == 'saved-before': observed['files'][path]['before']['sha256'] = 'f' * 64
+    elif change == 'intent-file': observed['intent_binding']['sha256'] = 'f' * 64
+    elif change == 'cleanup-source': observed['cleanup']['sha256'] = 'f' * 64
+    elif change == 'timer': observed['units']['.timer']['ActiveState'] = 'inactive'
+    elif change == 'calendar': observed['units']['.timer']['TimersCalendar'] = '{ OnCalendar=daily ; }'
+    elif change == 'trigger': observed['units']['.timer']['Triggers'] = 'foreign.service'
+    elif change == 'unit-owner': observed['units']['.service']['FragmentPath'] = '/etc/systemd/system/foreign.service'
+    elif change == 'exec': observed['units']['.service']['ExecStart'] += ' foreign'
+    elif change == 'partial': observed['files'] = {}
+    elif change == 'verdict-only': evidence = {'ack': True, 'exit': 0, 'result': 'APPLIED'}
+    with pytest.raises((core.Rejected, KeyError, TypeError)):
+        verifier.verify(command, intent, evidence, 101)
+
+
+def test_different_native_plan_command_cannot_reuse_readback(grant):
+    verifier, command, intent, evidence = grant
+    changed = replace(command, native_plan_sha256='f' * 64)
+    with pytest.raises(core.Rejected, match='NATIVE_PLAN_CHANGED'):
+        verifier.verify(changed, intent, evidence, 101)
+
+
+def test_unimplemented_semantics_never_infer_pass_from_grant_evidence(grant):
+    verifier, command, intent, evidence = grant
+    command = replace(command, stage='SWITCH_CONSUMERS')
+    intent = dict(intent, command=asdict(command))
+    evidence = verifier.envelope(command, intent, evidence['observation'])
+    with pytest.raises(core.Rejected, match='NATIVE_SEMANTIC_STAGE_NOT_IMPLEMENTED'):
+        verifier.verify(command, intent, evidence, 101)

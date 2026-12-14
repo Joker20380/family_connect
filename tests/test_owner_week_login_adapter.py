@@ -84,6 +84,114 @@ def test_loaded_failed_owner_is_preserved_without_start(rendered, tmp_path, monk
     assert not list(tmp_path.glob('launch-*'))
 
 
+@pytest.fixture
+def catalog(rendered, tmp_path, monkeypatch):
+    namespace, raw, plan = rendered
+    package = Path(plan['local']['root']) / 'owner-package'
+    package.mkdir(parents=True, mode=0o700)
+    root = tmp_path / 'installation' / plan['operation']
+    root.parent.mkdir(mode=0o700)
+    units = tmp_path / 'user-units'
+    units.mkdir(mode=0o700)
+    (units / 'default.target.wants').mkdir(mode=0o700)
+    source = Path(namespace['__file__'])
+    source.write_bytes(raw)
+    source.chmod(0o400)
+    namespace['locations'] = lambda: (root, units)
+    namespace['r2_linger'] = lambda: 'no'
+    owner = dict(LoadState='loaded', ActiveState='active', SubState='running', MainPID='123',
+                 InvocationID='a' * 32, ExecStart='source-bound-owner')
+    launcher = dict(LoadState='not-found', ActiveState='inactive', SubState='dead', MainPID='0')
+    namespace['state'] = lambda unit: dict(owner if unit == namespace['OWNER_UNIT'] else launcher)
+    def forbidden(*args, **kwargs):
+        pytest.fail('NATIVE_EFFECT_IN_OFFLINE_CATALOG_TEST')
+    monkeypatch.setattr(subprocess, 'run', forbidden)
+    return namespace, raw, plan, root, units, owner, launcher
+
+
+def populate_catalog(catalog):
+    namespace, raw, plan, root, units, owner, launcher = catalog
+    namespace['r2_catalog_prestate']()
+    root.mkdir(mode=0o700)
+    paths = namespace['r2_paths']()
+    settings = core.canonical(dict(schema=1, uid=os.geteuid(), operation=plan['operation'],
+                                   expiry=plan['expires_at'], agent_hint='/offline/not-an-agent'))
+    files = dict(script=raw, settings=settings, intent=core.canonical(dict(operation=plan['operation'])),
+                 receipt=core.canonical(dict(operation=plan['operation'])))
+    files['unit'] = namespace['render_unit'](paths['script'], paths['settings'], core.digest(raw), core.digest(settings))
+    for name, value in files.items():
+        paths[name].write_bytes(value)
+        paths[name].chmod(0o400 if name in ('script', 'settings') else 0o600)
+    paths['enablement'].symlink_to(paths['unit'])
+    launcher.update(LoadState='loaded', ActiveState='active', SubState='exited',
+                    FragmentPath=str(paths['unit']), UnitFileState='enabled', InvocationID='b' * 32)
+    return namespace['r2_catalog_finish']()
+
+
+def test_catalog_records_exact_prestate_files_enablement_and_preserved_parents(catalog):
+    namespace, raw, plan, root, units, owner, launcher = catalog
+    record = populate_catalog(catalog)
+    assert set(record['resources']) == {'root', 'script', 'settings', 'intent', 'receipt', 'unit', 'enablement'}
+    before = json.loads(namespace['r2_catalog_intent_path']().read_bytes())
+    assert not any(value['present'] for value in before['resources'].values())
+    assert before['launcher']['LoadState'] == 'not-found'
+    assert record['owner'] == owner and record['linger'] == 'no'
+    result = namespace['r2_catalog_status']({})
+    assert result['cleanup_authorized'] is False and result['restore_authorized'] is False
+    assert result['runtime_resources'] == {}
+    assert result['resource_catalog_binding']['sha256'] == contract_digest(record)
+
+
+def contract_digest(value):
+    return core.digest(core.canonical(value))
+
+
+@pytest.mark.parametrize('kind', ['root', 'unit', 'enablement', 'launcher', 'parent-symlink'])
+def test_preexisting_login_resources_are_never_adopted_or_overwritten(catalog, kind, tmp_path):
+    namespace, raw, plan, root, units, owner, launcher = catalog
+    paths = namespace['r2_paths']()
+    if kind == 'root': root.mkdir(mode=0o700)
+    elif kind == 'unit':
+        paths['unit'].write_bytes(b'foreign')
+        paths['unit'].chmod(0o600)
+    elif kind == 'enablement': paths['enablement'].symlink_to(tmp_path / 'foreign')
+    elif kind == 'launcher': launcher.update(LoadState='loaded', ActiveState='failed')
+    elif kind == 'parent-symlink':
+        (units / 'default.target.wants').rmdir()
+        (units / 'default.target.wants').symlink_to(tmp_path)
+    with pytest.raises(RuntimeError, match='LOGIN_'):
+        namespace['r2_catalog_prestate']()
+    assert not namespace['r2_catalog_intent_path']().exists()
+
+
+@pytest.mark.parametrize('kind', ['file', 'mode', 'symlink', 'extra', 'linger', 'orphan', 'unfinished', 'foreign-runtime'])
+def test_changed_or_unknown_login_catalog_never_authorizes_cleanup(catalog, kind, tmp_path):
+    namespace, raw, plan, root, units, owner, launcher = catalog
+    populate_catalog(catalog)
+    paths = namespace['r2_paths']()
+    if kind == 'file':
+        paths['settings'].chmod(0o600)
+        paths['settings'].write_bytes(b'changed')
+        paths['settings'].chmod(0o400)
+    elif kind == 'mode': paths['script'].chmod(0o600)
+    elif kind == 'symlink':
+        paths['enablement'].unlink()
+        paths['enablement'].symlink_to(tmp_path / 'foreign')
+    elif kind == 'extra': (root / 'foreign').write_bytes(b'foreign')
+    elif kind == 'linger': namespace['r2_linger'] = lambda: 'yes'
+    else:
+        value = dict(operation=plan['operation'], plan_sha256=plan['_sha256'], config_sha256='2' * 64,
+                     expires_at=plan['forward_expires_at'])
+        name = 'launch-' + 'c' * 32
+        if kind == 'foreign-runtime': value['operation'] = 'foreign'
+        if kind != 'orphan':
+            path = root / (name + '.json'); path.write_bytes(core.canonical(value)); path.chmod(0o600)
+        if kind != 'unfinished':
+            path = root / (name + '-result.json'); path.write_bytes(core.canonical(value)); path.chmod(0o600)
+    with pytest.raises((RuntimeError, ValueError)):
+        namespace['r2_catalog_status']({})
+
+
 @pytest.mark.parametrize('change', ['operation', 'plan', 'expiry', 'invocation', 'unknown', 'orphan'])
 def test_foreign_partial_or_unknown_login_receipts_cannot_enable_replay(rendered, tmp_path, change):
     namespace, _, plan = rendered

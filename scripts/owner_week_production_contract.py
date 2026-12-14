@@ -23,14 +23,15 @@ SCOPE = 'OFFLINE_CONTRACT_ONLY'
 CATEGORIES = frozenset(('ports', 'units', 'sockets', 'directories'))
 RUNTIME14 = 'e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc'
 SOURCE_HASHES = {
+    'owner_week_command_acceptance.py': 'cbd05c98ec8f0e9dbdb150e89d9b42ef0d266f49e02d825257eab117071706f6',
     'owner_week_successor.py': 'd931d1db055f6af85cef49f22edb4a8e8e4cc6e5a839a6e41ccb9d6668e13ae0',
     'owner_week_preflight.py': 'a15b01b35df8ded693bf2f196b13220fefe32613d0573e8cd3b6cc6e51af5406',
     'owner_week_adapter.py': '8f0138e9b26abfb660a340eff2d1c9df72bf870eb61963709d83c5724f9cb087',
     'owner_week_generation.py': '999241f277247aaf6a78676d2891906758338d55eb8c584757c489418697a431',
     'owner_week_native_plan.py': 'd4de50a7c7ca2f244382287ad729251faff90af81f635d2628dfd98c7f9d5c37',
     'owner_week_operator_approval.py': '2af20953b4b3f36a25453c0b92c5def9cb9ed89b31e1f25473866dd5a7f5beea',
-    'owner_week_login_adapter.py': '07b03fc2dfd1ff416be532223871b5b3bb34212fe2f0ee6f7b77832897c0cad1',
-    'owner_week_backend_primitives.py': 'f2c95aa2f5345d41a3a118947d29ae690b6d5aee0318db5f7a7116e45c577b05',
+    'owner_week_login_adapter.py': '28e9c2e5a589fc424add4e63a4fa264613352f89a9d8d76e6ffa3ede05ff396d',
+    'owner_week_backend_primitives.py': '828826aa6490cc73888dddef7687f105d83848848c8fc2df236281c5ee81f0c2',
 }
 Rejected = core.Rejected
 require = core.require

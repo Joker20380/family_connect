@@ -23,6 +23,21 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+**Selected: OWNER-NATIVE-TERMINAL-CONTINUATION-R2 (14December).** Continue the existing
+OWNER-SUCCESSOR-FROM-EMERGENCY in dad9/base00bbbf5c, no delegation or production apply.
+Command-resolution/no-replay source and exact NL-grant evidence adapter are implemented;
+native stage-terminal translation, remaining per-command semantic collectors, strict isolated
+admission, accepted-generation reader/writer and final sealed-runner physical chain remain open.
+The login installer now records ownership/prestate; real logout/login qualification is not implied.
+One NEXT: finish the native semantic stage bridge, then qualify the complete exact capsule,
+including actual scheduled issuance through NEW and worker TTL/collect→switch measurement.
+Do not promote offline/process-death file fixtures, the earlier16/16 matrix or source push to PASS.
+Preserve emergency OWNER, old authority/images/UNKNOWN and42pins. Observe the first natural
+post18:18:42UTC production issuance read-only; no manual renewal. Current applicability NO_GO.
+[Exact intermediate results and gates](releases/2026-12-14-owner-native-terminal-r2.md).
+
+### Earlier R1 checkpoint for the same selected work
+
 **Selected: OWNER-SUCCESSOR-FROM-EMERGENCY-R1 (14December).** Same dad9, no delegation/worktrees.
 One NEXT: close the existing ledger's native per-command acceptance/14-stage terminal translation,
 including login resource catalog and accepted-generation readback; then qualify that final composition

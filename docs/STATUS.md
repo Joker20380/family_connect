@@ -1,6 +1,27 @@
 # Текущее состояние / Current state
 
-## Active: OWNER-SUCCESSOR-FROM-EMERGENCY-R1
+## Active: OWNER-NATIVE-TERMINAL-CONTINUATION-R2
+
+14December — Same dad9/base00bbbf5c, no delegation, no production apply.
+Command dispatch now has append-only semantic resolutions linked to the original intent/result,
+candidate/native command, stage intent, admission and verifier source. Original UNKNOWN is retained;
+effective acceptance is revalidated. Continuation skips accepted commands, serializes competing
+executors, never replays UNKNOWN and checks the original boundary before the next effect.
+The stage ledger also retains primary terminals and separate linked resolutions; storage validation
+is not semantic service acceptance. NL grants have an exact-content/ownership/timer readback adapter.
+Other native stages still fail closed; all-command acceptance is explicitly not a stage terminal.
+Login rendering adds immutable original-state/file/unit/enablement ownership records and rejects
+foreign/unknown runtime entries. Cleanup/restore remain unauthorized, not inferred from that catalog.
+436 targeted locked-environment checks PASS before final login-reader hardening; final focused99PASS.
+Physical complete executor, native accepted-generation and collect→switch remain NOT_RUN/NOT_MEASURED.
+This is an intermediate source checkpoint, **PARTIAL / NO_GO**, not completion of the selected block.
+Emergency OWNER and42pins retained. Latest production observation remains16:31:05UTC/CRL27583;
+natural post18:18:42UTC due observation pending. No new signature/admission or public release.
+[R2 evidence and remaining gates](releases/2026-12-14-owner-native-terminal-r2.md).
+
+## Previous R1 checkpoint (historical)
+
+### OWNER-SUCCESSOR-FROM-EMERGENCY-R1
 
 14December — Development and isolated qualification authorized in dad9; no production apply.
 Current predecessor is `recovery-20261214-123559-259a9be5`, plan

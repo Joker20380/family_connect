@@ -215,7 +215,8 @@ def test_real_cli_is_offline_only(tmp_path, kind):
         assert saved['execution_authorization'] == 'NONE'
         assert saved['fresh_live_inventory'] is False
         assert saved['command_status'] == 'DIAGNOSTIC_RECIPES_NOT_AN_APPLICABLE_PLAN'
-        assert len(saved['sources']) == 12
+        assert len(saved['sources']) == 13
+        assert 'owner_week_command_acceptance.py' in saved['sources']
         assert 'owner_week_generation.py' in saved['sources']
         assert saved['source_custody'] == 'WORKTREE_SNAPSHOT_NOT_EXECUTION_AUTHORIZATION'
         before = (root / 'review.json').read_bytes()

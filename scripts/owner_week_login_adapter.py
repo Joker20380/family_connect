@@ -70,6 +70,144 @@ def r1_prior_launches(directory):
 '''
 
 
+RESOURCE_CATALOG = r'''
+def r2_resource(path):
+ path=Path(path)
+ try:metadata=path.lstat()
+ except FileNotFoundError:return dict(path=str(path),present=False)
+ result=dict(path=str(path),present=True,uid=metadata.st_uid,gid=metadata.st_gid,
+  mode=stat.S_IMODE(metadata.st_mode),device=metadata.st_dev,inode=metadata.st_ino)
+ if stat.S_ISLNK(metadata.st_mode):result.update(kind='symlink',target=os.readlink(path))
+ elif stat.S_ISDIR(metadata.st_mode):result.update(kind='directory')
+ elif stat.S_ISREG(metadata.st_mode):
+  require(metadata.st_nlink==1,'LOGIN_RESOURCE_HARDLINK')
+  result.update(kind='file',sha256=digest(read_file(path)[0]))
+ else:raise RuntimeError('LOGIN_RESOURCE_TYPE')
+ return result
+
+def r2_paths():
+ root,units=locations()
+ return dict(root=root,script=root/'fc_owner_autostart.py',settings=root/'settings.json',
+  intent=root/'install-intent.json',receipt=root/'installed.json',unit=units/LAUNCHER_UNIT,
+  enablement=units/'default.target.wants'/LAUNCHER_UNIT)
+
+def r2_linger():
+ result=subprocess.run(['loginctl','show-user',str(os.geteuid()),'--property=Linger','--value'],
+  stdin=subprocess.DEVNULL,capture_output=True,timeout=10)
+ require(result.returncode==0 and result.stdout.strip() in (b'yes',b'no'),'LOGIN_LINGER_READBACK_UNKNOWN')
+ return result.stdout.strip().decode()
+
+def r2_catalog_intent_path():
+ return PLAN_DIR/'owner-package/scoped-login-resources.intent.json'
+
+def r2_catalog_prestate():
+ paths=r2_paths();resources={name:r2_resource(path) for name,path in paths.items()}
+ require(not any(value['present'] for value in resources.values()),'LOGIN_FOREIGN_OR_PARTIAL_RESOURCE')
+ launcher=state(LAUNCHER_UNIT)
+ require(absent(launcher),'LOGIN_EXISTING_LAUNCHER_NO_REPLAY')
+ parents={str(path):r2_resource(path) for path in
+  (paths['root'].parent,paths['unit'].parent,paths['enablement'].parent)}
+ require(all(not value['present'] or (value['kind']=='directory' and
+  value['uid'] in (0,os.geteuid()) and not value['mode']&0o022) for value in parents.values()),
+  'LOGIN_PARENT_OWNERSHIP')
+ record=dict(schema='fc-owner-login-resources-v1',operation=OPERATION,plan_sha256=PLAN_SHA,
+  config_sha256=CONFIG_SHA,expires_at=EXPIRY,uid=os.geteuid(),gid=os.getegid(),
+  resources=resources,parents=parents,launcher=launcher,owner=state(OWNER_UNIT),linger=r2_linger())
+ write_new(r2_catalog_intent_path(),canonical(record))
+
+def r2_catalog_finish():
+ intent=json.loads(read_file(r2_catalog_intent_path())[0]);paths=r2_paths()
+ require(intent['operation']==OPERATION and intent['plan_sha256']==PLAN_SHA and
+  intent['config_sha256']==CONFIG_SHA and intent['expires_at']==EXPIRY and
+  intent['uid']==os.geteuid() and intent['gid']==os.getegid(),'LOGIN_CATALOG_SCOPE')
+ require(set(intent['resources'])==set(paths) and
+  all(value==dict(path=str(paths[name]),present=False) for name,value in intent['resources'].items()),
+  'LOGIN_CATALOG_PRESTATE')
+ actual={name:r2_resource(path) for name,path in paths.items()}
+ require(all(value['present'] and value['uid']==os.geteuid() and value['gid']==os.getegid()
+  for value in actual.values()),'LOGIN_CATALOG_OWNERSHIP')
+ for name in ('script','settings','unit','intent','receipt'):
+  require(actual[name]['kind']=='file' and actual[name]['mode']==(0o400 if name in ('script','settings') else 0o600),
+   'LOGIN_CATALOG_FILE_METADATA')
+ require(actual['root']['kind']=='directory' and actual['root']['mode']==0o700,'LOGIN_CATALOG_DIRECTORY')
+ require(actual['script']['sha256']==digest(read_file(__file__)[0]),'LOGIN_CATALOG_SCRIPT')
+ settings=json.loads(read_file(paths['settings'])[0])
+ require(settings['operation']==OPERATION and settings['expiry']==EXPIRY and settings['uid']==os.geteuid(),
+  'LOGIN_CATALOG_SETTINGS')
+ expected=render_unit(paths['script'],paths['settings'],actual['script']['sha256'],actual['settings']['sha256'])
+ require(actual['unit']['sha256']==digest(expected),'LOGIN_CATALOG_UNIT_CONTENT')
+ link=actual['enablement']
+ require(link['kind']=='symlink' and paths['enablement'].resolve()==paths['unit'],
+  'LOGIN_CATALOG_ENABLEMENT')
+ owner=state(OWNER_UNIT);launcher=state(LAUNCHER_UNIT)
+ require(all(owner.get(key)==intent['owner'].get(key) for key in ('MainPID','InvocationID','ExecStart')),
+  'LOGIN_CATALOG_OWNER_CHANGED')
+ require(launcher['LoadState']=='loaded' and launcher['ActiveState']=='active' and
+  launcher['FragmentPath']==str(paths['unit']) and launcher['UnitFileState']=='enabled',
+  'LOGIN_CATALOG_LAUNCHER_BINDING')
+ require(r2_linger()==intent['linger'],'LOGIN_CATALOG_LINGER_CHANGED')
+ record=dict(operation=OPERATION,plan_sha256=PLAN_SHA,config_sha256=CONFIG_SHA,expires_at=EXPIRY,
+  intent_sha256=digest(canonical(intent)),resources=actual,launcher=launcher,owner=owner,linger=intent['linger'],
+  preserved_parents=intent['parents'],runtime_policy='EXACT_SCOPED_LAUNCH_RECORDS_ONLY')
+ write_new(paths['root']/'resources.json',canonical(record))
+ return record
+
+def r2_catalog_status(result):
+ paths=r2_paths();root=paths['root']
+ record=json.loads(read_file(root/'resources.json')[0])
+ intent=json.loads(read_file(r2_catalog_intent_path())[0])
+ require(record['operation']==OPERATION and record['plan_sha256']==PLAN_SHA and
+  record['config_sha256']==CONFIG_SHA and record['expires_at']==EXPIRY and
+  record['intent_sha256']==digest(canonical(intent)) and set(record['resources'])==set(paths),
+  'LOGIN_CATALOG_CHAIN')
+ require(intent['operation']==OPERATION and intent['plan_sha256']==PLAN_SHA and
+  intent['config_sha256']==CONFIG_SHA and intent['expires_at']==EXPIRY and
+  set(intent['resources'])==set(paths) and all(value==dict(path=str(paths[name]),present=False)
+  for name,value in intent['resources'].items()),'LOGIN_CATALOG_ORIGINAL_SCOPE')
+ for name,path in paths.items():
+  require(record['resources'][name]==r2_resource(path),'LOGIN_CATALOG_RESOURCE_CHANGED')
+ require(record['resources']['script']['sha256']==digest(read_file(__file__)[0]),'LOGIN_CATALOG_SCRIPT')
+ settings=json.loads(read_file(paths['settings'])[0])
+ require(set(settings)=={'schema','uid','operation','expiry','agent_hint'} and settings['schema']==1 and
+  settings['uid']==os.geteuid() and settings['operation']==OPERATION and settings['expiry']==EXPIRY,
+  'LOGIN_CATALOG_SETTINGS')
+ expected=render_unit(paths['script'],paths['settings'],record['resources']['script']['sha256'],
+  record['resources']['settings']['sha256'])
+ require(record['resources']['unit']['sha256']==digest(expected),'LOGIN_CATALOG_UNIT_CONTENT')
+ require(record['linger']==r2_linger(),'LOGIN_CATALOG_LINGER_CHANGED')
+ allowed={path.name for path in paths.values() if path.parent==root}|{'resources.json'}
+ runtime={}
+ for path in root.iterdir():
+  if path.name in allowed:continue
+  require(path.name=='launch.lock' or re.fullmatch(r'launch-[a-f0-9]{32}(?:-result)?\.json',path.name),
+   'LOGIN_UNCATALOGUED_RESOURCE')
+  observed=r2_resource(path)
+  require(observed['kind']=='file' and observed['mode']==0o600 and observed['uid']==os.geteuid() and
+   observed['gid']==os.getegid(),'LOGIN_RUNTIME_OWNERSHIP')
+  if path.name!='launch.lock':
+   value=json.loads(read_file(path)[0])
+   require(value['operation']==OPERATION and value['plan_sha256']==PLAN_SHA and
+    value['config_sha256']==CONFIG_SHA and value['expires_at']==EXPIRY-1,'LOGIN_RUNTIME_SCOPE')
+   peer=(path.with_name(path.name.replace('-result.json','.json')) if path.name.endswith('-result.json')
+    else path.with_name(path.stem+'-result.json'))
+   require(peer.is_file(),'LOGIN_RUNTIME_UNKNOWN_NO_CLEANUP')
+   if path.name.endswith('-result.json'):
+    prior=json.loads(read_file(peer)[0])
+    require(type(value.get('returncode')) is int and value['returncode']==0 and
+     value.get('invocation')==prior.get('invocation')==path.name[7:39] and
+     type(value.get('process')) is dict,'LOGIN_RUNTIME_UNCONFIRMED_RESULT')
+    process=value['process']
+    require(process.get('operation')==OPERATION and process.get('plan_sha256')==PLAN_SHA and
+     process.get('config_sha256')==CONFIG_SHA and process.get('expires_at')==EXPIRY-1 and
+     type(process.get('pid')) is int and process['pid']>0 and process.get('boot_id') and
+     process.get('starttime') and process.get('invocation'),'LOGIN_RUNTIME_PROCESS_BINDING')
+  runtime[str(path)]=observed
+ result.update(resource_catalog=record,resource_catalog_binding=binding(root/'resources.json'),
+  runtime_resources=runtime,cleanup_authorized=False,restore_authorized=False)
+ return result
+'''
+
+
 def render(accepted_raw, plan, config_sha256):
     core.require(core.digest(accepted_raw) == core.LOGIN_SOURCE_SHA256, 'ACCEPTED_LOGIN_SOURCE')
     core.require(re.fullmatch(r'recovery-\d{8}-\d{6}-[a-f0-9]{8}', plan['operation']) is not None,
@@ -107,7 +245,17 @@ def render(accepted_raw, plan, config_sha256):
             'canonical(dict(returncode=launched.returncode, at=int(time.time()), operation=OPERATION,\n'
             '                    plan_sha256=PLAN_SHA, config_sha256=CONFIG_SHA, expires_at=EXPIRY-1, invocation=invocation,\n'
             '                    process=r1_owner_process() if launched.returncode==0 else None,',
-        'def login_run(settings, directory):': RECOVERY_GUARD + '\n\ndef login_run(settings, directory):',
+        'def login_run(settings, directory):': RECOVERY_GUARD + RESOURCE_CATALOG + '\n\ndef login_run(settings, directory):',
+        '    private_directory(root)\n    private_directory(units)':
+            '    r2_catalog_prestate()\n    private_directory(root)\n    private_directory(units)',
+        "    write_new(root / 'installed.json', canonical(receipt))\n    return installed_status()":
+            "    write_new(root / 'installed.json', canonical(receipt))\n    r2_catalog_finish()\n    return installed_status()",
+        "    return dict(result='OWNER_LOGIN_AUTOSTART_INSTALLED', operation=OPERATION,\n"
+        "                expires_at=EXPIRY, launcher=state(LAUNCHER_UNIT), owner=state(OWNER_UNIT),\n"
+        "                startup_reboot_tested=False, linger_changed=False)":
+            "    return r2_catalog_status(dict(result='OWNER_LOGIN_AUTOSTART_INSTALLED', operation=OPERATION,\n"
+            "                expires_at=EXPIRY, launcher=state(LAUNCHER_UNIT), owner=state(OWNER_UNIT),\n"
+            "                startup_reboot_tested=False, linger_changed=False))",
     }
     for before, after in substitutions.items():
         core.require(source.count(before) == 1, 'LOGIN_RECOVERY_PREIMAGE')

@@ -37,6 +37,43 @@ def terminal(intent, outcome='APPLIED'):
                 stage=intent['stage'], intent_sha256=contract.sha(intent), outcome=outcome, independent_readback=True)
 
 
+def test_stage_resolution_preserves_primary_unknown_and_links_evidence(fixture):
+    store, intent, root = fixture
+    store.persist_intent(intent)
+    original = terminal(intent, 'UNKNOWN')
+    store.persist_terminal(original)
+    raw = (root / 'offline-ledger.00.terminal.json').read_bytes()
+    resolved = terminal(intent)
+    evidence = dict(scope='SYNTHETIC_OFFLINE_STORAGE_TEST', command_chain_sha256='a' * 64)
+    record = store.persist_resolution(resolved, evidence)
+    assert record['original_terminal_sha256'] == contract.sha(original)
+    state = store.inspect_operation(intent['operation'])
+    assert state['terminals'] == [original]
+    assert state['effective_terminals'] == [resolved]
+    assert (root / 'offline-ledger.00.terminal.json').read_bytes() == raw
+    assert store.load_pending(intent['operation']) == []
+    assert not state['unknown']
+    later = terminal(intent, 'UNKNOWN')
+    store.persist_resolution(later, dict(scope='SYNTHETIC_CONTRADICTION'))
+    assert store.inspect_operation(intent['operation'])['effective_terminals'] == [later]
+    assert store.load_pending(intent['operation']) == [intent]
+    with pytest.raises(contract.Rejected, match='UNKNOWN_NO_REPLAY'):
+        store.persist_intent(dict(intent, stage=adapter.STAGES[1]))
+
+
+@pytest.mark.parametrize('field', ['original_terminal_sha256', 'previous_resolution_sha256',
+                                 'evidence_sha256', 'terminal_sha256', 'sequence', 'index'])
+def test_changed_stage_resolution_chain_stays_unknown(fixture, field):
+    store, intent, root = fixture
+    store.persist_intent(intent)
+    store.persist_terminal(terminal(intent, 'UNKNOWN'))
+    record = store.persist_resolution(terminal(intent), dict(scope='SYNTHETIC_OFFLINE_STORAGE_TEST'))
+    record[field] = 9 if field in ('sequence', 'index') else 'f' * 64
+    (root / 'offline-ledger.00.resolution-000.json').write_bytes(contract.core.canonical(record))
+    assert store.inspect_operation(intent['operation'])['unknown']
+    assert store.classify_recovery(intent['operation'])['state'] == 'RECONCILIATION_REQUIRED'
+
+
 def test_real_durability_and_immutable_receipts(fixture, monkeypatch):
     store, intent, root = fixture
     original = os.fsync

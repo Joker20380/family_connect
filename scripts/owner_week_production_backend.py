@@ -6,7 +6,9 @@ components, starts services or makes a candidate into a production plan.
 """
 
 import argparse
+from contextlib import contextmanager
 from dataclasses import asdict
+import fcntl
 import json
 from functools import partial
 import os
@@ -25,6 +27,7 @@ from scripts import owner_week_generation as generation
 from scripts import owner_week_operator_approval as operator_approval
 from scripts import owner_week_native_plan as native_plan
 from scripts import owner_week_login_adapter as login_adapter
+from scripts import owner_week_command_acceptance as command_acceptance
 from scripts import owner_week_transition_evidence as transition
 
 
@@ -53,7 +56,7 @@ def snapshot_source(location):
 def source_manifest():
     root = Path(__file__).resolve().parent
     modules = (adapter, primitives, primitives.preflight, ledger, contract, core, transition, generation,
-               operator_approval, native_plan, login_adapter)
+               operator_approval, native_plan, login_adapter, command_acceptance)
     result = {}
     for module in modules:
         location = Path(module.__file__).absolute()
@@ -178,7 +181,7 @@ def write_accepted_generation(root, receipt, candidate, previous, inventory, adm
 
 
 class DurableDispatch:
-    def __init__(self, root, candidate, admission, commands):
+    def __init__(self, root, candidate, admission, commands, *, acceptance=None, stage_intent=None):
         self.store = ledger.DurableLedger(root)
         self.candidate = candidate
         self.admission = admission
@@ -187,11 +190,41 @@ class DurableDispatch:
                          for command in self.commands), 'COMMAND_BOOLEAN')
         self.operation = self.store.name(candidate.value['operation'])
         self.command_sha256 = contract.sha([asdict(command) for command in self.commands])
+        self.acceptance = acceptance
+        self.stage_intent = stage_intent
+        if acceptance is not None:
+            contract.checksum(acceptance.source_sha256)
+            core.require(self.commands and type(stage_intent) is dict and
+                         stage_intent['operation'] == self.operation and
+                         stage_intent['plan_sha256'] == candidate.sha256 and
+                         stage_intent['admission_sha256'] == admission.sha256 and
+                         all(command.stage == stage_intent['stage'] for command in self.commands),
+                         'COMMAND_STAGE_INTENT_SCOPE')
 
     def context(self):
-        return dict(schema=SCHEMA, scope=contract.SCOPE, operation=self.operation,
+        context = dict(schema=SCHEMA, scope=contract.SCOPE, operation=self.operation,
                     plan_sha256=self.candidate.sha256, admission_sha256=self.admission.sha256,
                     command_sha256=self.command_sha256)
+        if self.acceptance is not None:
+            context.update(stage_intent_sha256=contract.sha(self.stage_intent),
+                           acceptance_source_sha256=self.acceptance.source_sha256)
+        return context
+
+    @contextmanager
+    def executing(self):
+        with self.store.locked() as directory:
+            descriptor = os.open('.execution-lock', os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW,
+                                 0o600, dir_fd=directory)
+            try:
+                ledger.private(os.fstat(descriptor), 0o600)
+                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BaseException:
+                os.close(descriptor)
+                raise
+        try:
+            yield
+        finally:
+            os.close(descriptor)
 
     def record_name(self, index, kind):
         core.require(type(index) is int and 0 <= index < len(self.commands), 'COMMAND_INDEX')
@@ -206,14 +239,18 @@ class DurableDispatch:
             state = self.inspect_locked(directory)
             core.require(not state['unknown'] and len(state['intents']) == len(state['results']) == index,
                          'COMMAND_PENDING_OR_REPLAY')
-            core.require(all(item['outcome'] == 'OBSERVED' for item in state['results']), 'COMMAND_PRIOR_UNKNOWN')
-            core.require(not any(self.commands[item['index']].modifying for item in state['results']),
-                         'PRIOR_EFFECT_NOT_INDEPENDENTLY_ACCEPTED')
+            if self.acceptance is None:
+                core.require(all(item['outcome'] == 'OBSERVED' for item in state['results']), 'COMMAND_PRIOR_UNKNOWN')
+                core.require(not any(self.commands[item['index']].modifying for item in state['results']),
+                             'PRIOR_EFFECT_NOT_INDEPENDENTLY_ACCEPTED')
+            else:
+                core.require(all(item == 'APPLIED' for item in state['effective']),
+                             'PRIOR_EFFECT_NOT_INDEPENDENTLY_ACCEPTED')
             self.store.write(directory, self.record_name(index, 'intent'), record)
         return record
 
     def inspect_locked(self, directory):
-        result = dict(intents=[], results=[], unknown=[])
+        result = dict(intents=[], results=[], resolutions=[], effective=[], unknown=[])
         prefix = self.operation + '.'
         for name in sorted(name for name in os.listdir(directory) if name.startswith(prefix)):
             try:
@@ -226,6 +263,9 @@ class DurableDispatch:
                     result['intents'].append(record)
                 elif name == self.record_name(index, 'result'):
                     result['results'].append(record)
+                elif (self.acceptance is not None and type(record.get('resolution_sequence')) is int and
+                      name == self.resolution_name(index, record['resolution_sequence'])):
+                    result['resolutions'].append(record)
                 else:
                     result['unknown'].append(name)
             except (OSError, ValueError, KeyError, TypeError, IndexError):
@@ -246,7 +286,68 @@ class DurableDispatch:
                     (record.get('outcome') == 'OBSERVED' and (record.get('failure') is not None or
                         type(record.get('response')) is not dict or type(record.get('readback')) is not dict))):
                 result['unknown'].append('RESULT_CHAIN')
+        result['effective'] = ['UNKNOWN'] * len(result['intents'])
+        chains = {}
+        for record in result['resolutions']:
+            try:
+                index = record['index']
+                chain = chains.setdefault(index, [])
+                core.require(type(index) is int and index >= 0 and index < len(result['results']),
+                             'RESOLUTION_INDEX')
+                original = result['results'][index]
+                intent = result['intents'][index]
+                core.require(record['resolution_sequence'] == len(chain) and
+                             record['intent_sha256'] == contract.sha(intent) and
+                             record['result_sha256'] == contract.sha(original) and
+                             record['previous_resolution_sha256'] == (contract.sha(chain[-1]) if chain else None) and
+                             record['evidence_sha256'] == contract.sha(record['evidence']) and
+                             type(record['recorded_at']) is int and record['recorded_at'] >= intent['recorded_at'] and
+                             (not chain or record['recorded_at'] >= chain[-1]['recorded_at']), 'RESOLUTION_CHAIN')
+                evaluated = self.evaluate(index, intent, record['evidence'], record['recorded_at'])
+                core.require(record['evaluation'] == evaluated, 'RESOLUTION_SEMANTICS_CHANGED')
+                result['effective'][index] = evaluated['outcome']
+                chain.append(record)
+            except (OSError, ValueError, KeyError, TypeError, IndexError):
+                result['unknown'].append('RESOLUTION_CHAIN')
         return result
+
+    def resolution_name(self, index, sequence):
+        core.require(type(sequence) is int and 0 <= sequence < 1000, 'RESOLUTION_SEQUENCE')
+        return self.record_name(index, 'resolution-' + str(sequence).zfill(3))
+
+    def evaluate(self, index, intent, evidence, now):
+        core.require(self.acceptance is not None, 'SEMANTIC_ACCEPTANCE_REQUIRED')
+        try:
+            facts = self.acceptance.verify(self.commands[index], intent, evidence, now)
+            core.require(type(facts) is dict and facts, 'SEMANTIC_FACTS_REQUIRED')
+            return dict(outcome='APPLIED', facts=facts, reason=None)
+        except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
+            return dict(outcome='UNKNOWN', facts=None, reason=safe_reason(error))
+
+    def resolve(self, index, evidence, now):
+        with self.executing():
+            return self.resolve_locked(index, evidence, now)
+
+    def resolve_locked(self, index, evidence, now):
+        core.require(self.acceptance is not None and type(now) is int, 'SEMANTIC_ACCEPTANCE_REQUIRED')
+        state = self.inspect()
+        core.require(not state['unknown'] and 0 <= index < len(state['intents']), 'RESOLUTION_WITHOUT_INTENT')
+        intent = state['intents'][index]
+        if len(state['results']) == index:
+            self.finish(intent, None, None, dict(phase='RECOVERY', reason='PROCESS_ENDED_WITHOUT_RESULT', outcome='UNKNOWN'))
+            state = self.inspect()
+        core.require(index < len(state['results']) and now >= intent['recorded_at'], 'RESOLUTION_TIME_OR_RESULT')
+        chain = [entry for entry in state['resolutions'] if entry['index'] == index]
+        core.require(not chain or now >= chain[-1]['recorded_at'], 'RESOLUTION_TIME_REVERSED')
+        record = dict(self.context(), index=index, command=asdict(self.commands[index]),
+            intent_sha256=contract.sha(intent), result_sha256=contract.sha(state['results'][index]),
+            resolution_sequence=len(chain), previous_resolution_sha256=contract.sha(chain[-1]) if chain else None,
+            evidence=evidence, evidence_sha256=contract.sha(evidence), recorded_at=now,
+            evaluation=self.evaluate(index, intent, evidence, now))
+        with self.store.locked() as directory:
+            core.require(self.inspect_locked(directory) == state, 'RESOLUTION_CONCURRENT_CHANGE')
+            self.store.write(directory, self.resolution_name(index, len(chain)), record)
+        return record
 
     def inspect(self):
         with self.store.locked() as directory:
@@ -269,6 +370,10 @@ class DurableDispatch:
         return record
 
     def invoke(self, index, action, readback, now):
+        with self.executing():
+            return self.invoke_locked(index, action, readback, now)
+
+    def invoke_locked(self, index, action, readback, now):
         intent = self.begin(index, now)
         response = observation = None
         failure = None
@@ -285,14 +390,42 @@ class DurableDispatch:
             failure = dict(primary=failure, secondary=secondary) if failure else secondary
         return self.finish(intent, response, observation, failure)
 
+    def continue_commands(self, actions, observe, boundary, clock=time.time):
+        core.require(self.acceptance is not None and len(actions) == len(self.commands),
+                     'CONTINUATION_COMMAND_SET')
+        with self.executing():
+            for index, action in enumerate(actions):
+                state = self.inspect()
+                core.require(not state['unknown'], 'COMMAND_CHAIN_UNKNOWN_NO_REPLAY')
+                if index < len(state['intents']):
+                    if state['effective'][index] == 'APPLIED':
+                        continue
+                    try:
+                        evidence = observe(index)
+                    except Exception as error:
+                        evidence = dict(readback_error=safe_reason(error))
+                    self.resolve_locked(index, evidence, int(clock()))
+                else:
+                    boundary(index, int(clock()))
+                    result = self.invoke_locked(index, action, lambda: observe(index), int(clock()))
+                    self.resolve_locked(index, result['readback'], int(clock()))
+                if self.inspect()['effective'][index] != 'APPLIED':
+                    break
+        return self.recovery()
+
     def recovery(self):
         state = self.inspect()
         unknown = bool(state['unknown'] or len(state['intents']) != len(state['results']) or
                        any(entry['outcome'] != 'OBSERVED' or entry['effect_outcome'] == 'UNKNOWN'
                            for entry in state['results']))
+        if self.acceptance is not None:
+            unknown = bool(state['unknown'] or len(state['intents']) != len(state['results']) or
+                           any(value != 'APPLIED' for value in state['effective']))
+        complete = (self.acceptance is not None and not unknown and
+                    len(state['effective']) == len(self.commands))
         return dict(state='RECONCILIATION_REQUIRED' if unknown else 'INDEPENDENT_STAGE_READBACK_REQUIRED',
                     automatic_replay=False, rollback=False, retirement=False,
-                    substantive_acceptance=False, dispatch=state)
+                    substantive_acceptance=complete, dispatch=state)
 
 
 class StageExecutor:
@@ -371,11 +504,10 @@ class StageExecutor:
     def execute_native_stage(self, stage, now, current, switch_receipt=None):
         core.require(stage in adapter.STAGES, 'UNKNOWN_STAGE')
         self.authorize()
-        self.persist_intent(stage, now, current, switch_receipt)
+        self.persist_intent(stage, now, current() if callable(current) else current, switch_receipt)
         return self.dispatch_reserved_native_stage(stage, now, current, switch_receipt)
 
     def dispatch_reserved_native_stage(self, stage, now, current, switch_receipt=None):
-        self.authorize()
         state = self.store.inspect_operation(self.candidate.value['operation'])
         core.require(not state['unknown'] and len(state['intents']) == len(state['terminals']) + 1 and
                      state['intents'][-1]['stage'] == stage, 'NATIVE_DISPATCH_WITHOUT_EXACT_INTENT')
@@ -396,7 +528,23 @@ class StageExecutor:
         core.require(stage in actions, 'STAGE_REQUIRES_SPECIALIZED_INPUTS')
         commands = self.native.commands(self.candidate)[stage]
         directory = self.root / (str(adapter.STAGES.index(stage)).zfill(2) + '-dispatch')
-        directory.mkdir(mode=0o700)
+        if not directory.exists():
+            directory.mkdir(mode=0o700)
+        if getattr(self.native, 'scoped', None) is not None:
+            dispatch = DurableDispatch(directory, self.candidate, self.admission, commands,
+                acceptance=self.native.command_acceptance(), stage_intent=state['intents'][-1])
+            def observe(index):
+                intent = dispatch.inspect()['intents'][index]
+                return self.native.read_command(commands[index], intent)
+            def boundary(index, checked_at):
+                self.authorize()
+                core.require(callable(current), 'CONTINUATION_FRESH_BOUNDARY_PROVIDER_REQUIRED')
+                self.check_boundary(stage, checked_at, current(), switch_receipt)
+            result = dispatch.continue_commands(actions[stage], observe, boundary)
+            return dict(stage=stage, commands=result['dispatch'], substantive_acceptance=False,
+                command_acceptance_complete=result['substantive_acceptance'], phase=result['state'],
+                automatic_replay=False, stage_terminal_required=True)
+        self.authorize()
         dispatch = DurableDispatch(directory, self.candidate, self.admission, commands)
         results = []
         for index, action in enumerate(actions[stage]):

@@ -104,7 +104,8 @@ class DurableLedger:
         return record
 
     def inspect_locked(self, directory, operation):
-        result = dict(operation=operation, reservation=None, intents=[], terminals=[], unknown=[])
+        result = dict(operation=operation, reservation=None, intents=[], terminals=[], resolutions=[],
+                      effective_terminals=[], unknown=[])
         names = sorted(name for name in os.listdir(directory) if name.startswith(operation + '.'))
         for name in names:
             try:
@@ -115,9 +116,14 @@ class DurableLedger:
                     result['intents'].append(value)
                 elif name.endswith('.terminal.json'):
                     result['terminals'].append(value)
+                elif re.fullmatch(re.escape(operation) + r'\.\d{2}\.resolution-\d{3}\.json', name):
+                    contract.require(type(value['index']) is int and type(value['sequence']) is int and
+                        name == operation + f'.{value["index"]:02}.resolution-{value["sequence"]:03}.json',
+                        'LEDGER_RESOLUTION_NAME')
+                    result['resolutions'].append(value)
                 else:
                     result['unknown'].append(name)
-            except (OSError, ValueError, contract.Rejected):
+            except (OSError, ValueError, KeyError, TypeError, contract.Rejected):
                 result['unknown'].append(name)
         try:
             if result['reservation'] is not None:
@@ -131,6 +137,26 @@ class DurableLedger:
                 contract.require(terminal['stage'] == intent['stage'] and terminal['intent_sha256'] == contract.sha(intent) and
                     terminal['outcome'] in ('APPLIED', 'NOT_APPLIED', 'PARTIAL', 'UNKNOWN') and
                     (terminal['outcome'] != 'APPLIED' or terminal['independent_readback'] is True), 'LEDGER_CHAIN')
+            result['effective_terminals'] = list(result['terminals'])
+            chains = {}
+            for record in result['resolutions']:
+                self.scope(record, result['reservation'])
+                index = record['index']
+                contract.require(type(index) is int and 0 <= index < len(result['terminals']), 'LEDGER_RESOLUTION_INDEX')
+                chain = chains.setdefault(index, [])
+                intent = result['intents'][index]
+                terminal = record['terminal']
+                self.scope(terminal, result['reservation'])
+                contract.require(record['sequence'] == len(chain) and
+                    record['original_terminal_sha256'] == contract.sha(result['terminals'][index]) and
+                    record['previous_resolution_sha256'] == (contract.sha(chain[-1]) if chain else None) and
+                    record['terminal_sha256'] == contract.sha(terminal) and
+                    record['evidence_sha256'] == contract.sha(record['evidence']) and
+                    terminal['stage'] == intent['stage'] and terminal['intent_sha256'] == contract.sha(intent) and
+                    terminal['outcome'] in ('APPLIED', 'NOT_APPLIED', 'PARTIAL', 'UNKNOWN') and
+                    (terminal['outcome'] != 'APPLIED' or terminal['independent_readback'] is True), 'LEDGER_RESOLUTION_CHAIN')
+                result['effective_terminals'][index] = terminal
+                chain.append(record)
         except (KeyError, IndexError, TypeError, contract.Rejected):
             result['unknown'].append('INVALID_CHAIN')
         return result
@@ -152,7 +178,7 @@ class DurableLedger:
             current = self.inspect_locked(directory, operation)
             self.scope(intent, current['reservation'])
             contract.require(not current['unknown'] and len(current['intents']) == len(current['terminals']) and
-                all(terminal['outcome'] == 'APPLIED' for terminal in current['terminals']), 'UNKNOWN_NO_REPLAY')
+                all(terminal['outcome'] == 'APPLIED' for terminal in current['effective_terminals']), 'UNKNOWN_NO_REPLAY')
             index = len(current['intents'])
             contract.require(index < len(adapter.STAGES) and intent['stage'] == adapter.STAGES[index], 'LEDGER_STAGE_ORDER_NO_REPLAY')
             self.write(directory, operation + f'.{index:02}.intent.json', intent)
@@ -172,17 +198,41 @@ class DurableLedger:
                 (terminal['outcome'] != 'APPLIED' or terminal['independent_readback'] is True), 'LEDGER_TERMINAL')
             self.write(directory, operation + f'.{index:02}.terminal.json', terminal)
 
+    def persist_resolution(self, terminal, evidence):
+        operation = self.name(terminal['operation'])
+        with self.locked() as directory:
+            current = self.inspect_locked(directory, operation)
+            self.scope(terminal, current['reservation'])
+            contract.require(not current['unknown'] and current['terminals'] and
+                len(current['intents']) == len(current['terminals']), 'LEDGER_RESOLUTION_PENDING')
+            index = len(current['terminals']) - 1
+            intent = current['intents'][index]
+            contract.require(terminal['stage'] == intent['stage'] and
+                terminal['intent_sha256'] == contract.sha(intent) and
+                terminal['outcome'] in ('APPLIED', 'NOT_APPLIED', 'PARTIAL', 'UNKNOWN') and
+                (terminal['outcome'] != 'APPLIED' or terminal['independent_readback'] is True), 'LEDGER_RESOLUTION_TERMINAL')
+            chain = [entry for entry in current['resolutions'] if entry['index'] == index]
+            contract.require(len(chain) < 1000, 'LEDGER_RESOLUTION_LIMIT')
+            record = dict(operation=operation, plan_sha256=terminal['plan_sha256'],
+                admission_sha256=terminal['admission_sha256'], index=index, sequence=len(chain),
+                original_terminal_sha256=contract.sha(current['terminals'][index]),
+                previous_resolution_sha256=contract.sha(chain[-1]) if chain else None,
+                terminal=terminal, terminal_sha256=contract.sha(terminal), evidence=evidence,
+                evidence_sha256=contract.sha(evidence))
+            self.write(directory, operation + f'.{index:02}.resolution-{len(chain):03}.json', record)
+        return record
+
     def load_pending(self, operation):
         current = self.inspect_operation(operation)
         if current['unknown']:
             raise LedgerUncertain('UNKNOWN_NO_REPLAY:UNREADABLE_PENDING')
-        finished = {terminal['stage'] for terminal in current['terminals']}
+        finished = {terminal['stage'] for terminal in current['effective_terminals'] if terminal['outcome'] == 'APPLIED'}
         return [intent for intent in current['intents'] if intent['stage'] not in finished]
 
     def classify_recovery(self, operation):
         current = self.inspect_operation(operation)
         uncertain = (not current['reservation'] or current['unknown'] or
             len(current['intents']) != len(current['terminals']) or
-            any(terminal['outcome'] != 'APPLIED' for terminal in current['terminals']))
+            any(terminal['outcome'] != 'APPLIED' for terminal in current['effective_terminals']))
         return dict(state='RECONCILIATION_REQUIRED' if uncertain else 'READBACK_ONLY',
                     automatic_replay=False, destructive_cleanup=False)

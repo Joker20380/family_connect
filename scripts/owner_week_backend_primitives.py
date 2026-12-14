@@ -16,6 +16,7 @@ from scripts import owner_week_adapter as adapter
 from scripts import owner_week_preflight as preflight
 from scripts import owner_week_production_contract as contract
 from scripts import owner_week_successor as core
+from scripts import owner_week_command_acceptance as command_acceptance
 
 
 TIMER_READBACK = r'''
@@ -221,6 +222,26 @@ class PinnedPrimitives:
                          'PRODUCTION_PLAN_NOT_READY')
             return self.scoped_composition()['plan']
         return self.route.load_plan(self.successor_root)
+
+    def command_acceptance(self):
+        self.verify_sources()
+        core.require(self.scoped is not None, 'SCOPED_COMMAND_ACCEPTANCE_REQUIRED')
+        composition = self.scoped_composition()
+        return command_acceptance.NativeCommandAcceptance(self.scoped['candidate'], composition['plan'],
+                                                          composition['route'].GRANT_CLEANUP)
+
+    def read_command(self, command, intent):
+        self.verify_sources()
+        composition = self.scoped_composition()
+        plan = composition['plan']
+        core.require(command in self.commands(self.scoped['candidate'])[command.stage], 'READBACK_COMMAND_CHANGED')
+        if command.stage == 'PREPARE_NEW_GENERATION':
+            core.require(command.target in ('NL1', 'NL2'), 'GRANT_READBACK_TARGET')
+            observed = composition['route'].remote_json(plan, command.target,
+                command_acceptance.GRANTS_READBACK, dict(plan=plan, node=command.target),
+                timeout=30, evidence_dir=self.successor_root / 'evidence')
+            return self.command_acceptance().envelope(command, intent, observed)
+        raise core.Rejected('NATIVE_SEMANTIC_STAGE_NOT_IMPLEMENTED')
 
     def validate_predecessor(self, trust, trusted_sha256, now):
         self.verify_sources()
