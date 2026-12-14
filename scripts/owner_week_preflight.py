@@ -67,6 +67,48 @@ def collect_authenticated(previous, generation, tools, root, login_source, evide
     return LiveInventory(result, source, started, _LIVE_COLLECTION_TOKEN)
 
 
+def observe_boundary(previous, generation, tools, root, login_source, evidence, *, verify_parent=True):
+    from scripts import owner_week_generation
+    route, _, _ = owner_week_generation.predecessor_modules(previous, tools, root)
+    plan = route.load_plan(root)
+    readonly = EvidenceRoute(route, evidence)
+    actual_route = route.get_route(plan)
+    started = int(time.time())
+    core.require(type(verify_parent) is bool, 'BOUNDARY_PARENT_MODE')
+    owner = owner_observation(previous, plan, login_source) if verify_parent else None
+    resources = {name: sorted(values) for name, values in core.resources(generation).items()}
+    units = ['family-connect-' + name + suffix for name in ('credential-renewal', 'restricted-directory-sync')
+             for suffix in ('.timer', '.service')]
+    units += ['family-connect-server-load.service', 'family-connect-friends-http-candidate.service']
+    units += list(previous['paths']['proxy_units'].values())
+    result = dict(read_only=True, started_at=started, parent_live_checked=verify_parent)
+    if verify_parent:
+        result.update(owner=owner,
+            route=readonly.remote_json(plan, 'RU', actual_route.VERIFY_RU, dict(plan=plan), timeout=30),
+            grants={node: readonly.remote_json(plan, node, actual_route.VERIFY_GRANTS, dict(plan=plan), timeout=30)
+                    for node in ('NL1', 'NL2')})
+    result['RU'] = readonly.remote_json(plan, 'RU', REMOTE_INVENTORY,
+        dict(resources=resources, files=list(previous['carriers']['files']) if verify_parent else [],
+             units=units if verify_parent else []), timeout=30)
+    for path, entry in (previous['carriers']['files'].items() if verify_parent else []):
+        core.require(all(result['RU']['files'][path][key] == entry[key] for key in ('sha256', 'uid', 'gid', 'mode')),
+                     'BOUNDARY_PREDECESSOR_FILE_CHANGED')
+    result['NL_inventory'] = {}
+    for node in ('NL1', 'NL2'):
+        arguments = dict(resources=resources, files=[], units=[])
+        if verify_parent:
+            receipt = json.loads((Path(root) / 'receipts' / ('grants-' + node + '.json')).read_bytes())['result']
+            arguments.update(units=[previous['paths']['grant_expiry_base'] + '.timer'],
+                 grants_receipt=previous['paths']['grants_audit'] + '/grants-installed.json',
+                 grants_sha256=core.digest(core.canonical(receipt)))
+        result['NL_inventory'][node] = readonly.remote_json(plan, node, REMOTE_INVENTORY, arguments, timeout=30)
+    if verify_parent:
+        core.require(owner_observation(previous, plan, login_source) == owner, 'BOUNDARY_PREDECESSOR_OWNER_CHANGED')
+    result['finished_at'] = int(time.time())
+    core.require(0 <= result['finished_at'] - started < MAX_AGE, 'BOUNDARY_READBACK_TOO_SLOW')
+    return result
+
+
 def executable_binding(value):
     core.require(type(value) is str, 'SYSTEMD_EXEC_FORMAT')
     if not value.startswith('{ '):

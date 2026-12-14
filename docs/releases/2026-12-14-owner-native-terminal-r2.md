@@ -6,6 +6,23 @@ No product/client version, installed service, public artifact, catalog or policy
 
 ## Continuing execution: independent route observation
 
+Native boundary composition checkpoint: StageExecutor now obtains target presence and semantic
+resource observations itself, validates every completed command/stage prefix, and appends fresh
+independent resolutions without rewriting history or replaying effects. Initial synthetic terminals
+cannot supply the required dispatch chain. A confirmed switch changes the observation path, not
+the original deadline: later readback does not require the expired predecessor to remain active.
+The post-switch carrier validator requires its linked accepted switch and actual new bindings.
+Callable pre-switch collection is checked at completion, so collection latency cannot extend120s.
+The timer readback regression exposed overbroad environment/private-prestate export. Its new
+bounded projection retains exact before/after file hashes and custody; historical full records
+remain independently readable. No environment values are exported by this collector.
+Gates: boundary-composition-01 reproduced the outdated timer readback fixture; after the collector
+privacy correction, boundary-composition-02 passed270 checks/65.90s. Final changed collector and
+deadline/boundary coverage: boundary-composition-03 passed133 checks/34.89s. Sources stayed frozen
+during each run. These are offline checks, not a native full-path or physical acceptance claim.
+No VM, production mutation, new signature, accepted-generation receipt or measured physical
+collect→switch exists for this checkpoint. Continue native generation/issuance/admission work.
+
 Fresh resource-lifetime bridge: the existing dispatch can mint source-bound readback evidence only
 from an independently verified APPLIED command chain whose historical prefix still matches the
 immutable stage terminal. Boundary checks retain exact operation/catalog ownership and reject a

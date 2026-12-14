@@ -589,6 +589,134 @@ class StageExecutor:
         return contract.check_stage_boundary(stage, self.admission, self.candidate, self.inventory,
                                              self.previous, now, current, switch_receipt)
 
+    def collect_boundary(self, stage, *, pending_dispatch=None):
+        core.require(type(self.native) is primitives.PinnedPrimitives and self.native.scoped is not None,
+                     'NATIVE_BOUNDARY_COLLECTOR_REQUIRED')
+        self.native.verify_sources()
+        state = self.store.inspect_operation(self.candidate.value['operation'])
+        position = adapter.STAGES.index(stage)
+        journal = state['effective_terminals'][:position]
+        core.require(not state['unknown'] and len(journal) == position and
+                     all(terminal['outcome'] == 'APPLIED' for terminal in journal), 'NATIVE_BOUNDARY_STAGE_UNKNOWN')
+        transition.verify_journal(journal, self.candidate, self.admission, int(time.time()))
+        generation = self.candidate.value['generation']
+        catalog = transition.resource_catalog(generation)
+        switched = adapter.STAGES.index('SWITCH_CONSUMERS')
+        if position > switched:
+            core.require(journal[switched]['effect_at'] < self.admission.value['expires_at'],
+                         'SWITCH_OUTSIDE_ADMISSION')
+        evidence = self.root / 'boundary-observations' / str(time.time_ns())
+        evidence.mkdir(mode=0o700, parents=True)
+        parent = primitives.preflight.observe_boundary(self.previous.descriptor.value, generation,
+            self.native.tools, self.native.predecessor_root, self.native.login_source, evidence,
+            verify_parent=position <= switched)
+        observations = {host: value['occupied'] for host, value in
+            [('RU', parent['RU']), *parent['NL_inventory'].items()]}
+        observations['OWNER'] = {category: [] for category in ('ports', 'units', 'sockets', 'directories')}
+        for spec in catalog.values():
+            if spec['host'] != 'OWNER':
+                continue
+            present = (primitives.preflight.unit_state(spec['name']).get('LoadState') != 'not-found'
+                       if spec['category'] == 'units' else os.path.lexists(spec['path']))
+            if present:
+                observations['OWNER'][spec['category']].append(spec['name'])
+        pending = []
+        dispatches = {}
+        for index, intent in enumerate(state['intents'][:position + 1]):
+            selected = intent['stage']
+            commands = self.native.commands(self.candidate)[selected]
+            dispatch = (pending_dispatch if index == position and pending_dispatch is not None else
+                DurableDispatch(self.root / (str(index).zfill(2) + '-dispatch'), self.candidate, self.admission,
+                    commands, acceptance=self.native.command_acceptance(intent), stage_intent=intent))
+            dispatch_state = dispatch.inspect()
+            core.require(not dispatch_state['unknown'], 'NATIVE_BOUNDARY_COMMAND_UNKNOWN')
+            if index < position:
+                dispatch.bound_stage_proof(journal[index])
+                core.require(dispatch_state['effective'] == ['APPLIED'] * len(commands),
+                             'NATIVE_BOUNDARY_COMMAND_UNKNOWN')
+            if not intent['resource_expectations']:
+                continue
+            for command_index, outcome in enumerate(dispatch_state['effective']):
+                core.require(outcome == 'APPLIED', 'NATIVE_BOUNDARY_COMMAND_UNKNOWN')
+                observed = self.native.read_command(commands[command_index],
+                    dispatch_state['intents'][command_index], stage_intent=intent)
+                pending.append((dispatch, command_index, observed))
+            dispatches[selected] = dispatch
+        timer_observation = self.native.read_timer_holds() if stage == 'RESTORE_OWN_TIMERS' else None
+        for dispatch, index, evidence in pending:
+            resolver = dispatch.resolve_locked if dispatch is pending_dispatch else dispatch.resolve
+            resolution = resolver(index, evidence, int(time.time()))
+            core.require(resolution['evaluation']['outcome'] == 'APPLIED', 'NATIVE_BOUNDARY_RESOURCE_UNKNOWN')
+        now = int(time.time())
+        proofs, facts = {}, {}
+        for selected, dispatch in dispatches.items():
+            facts.update(dispatch.accepted_resources())
+            index = adapter.STAGES.index(selected)
+            if index < position:
+                proofs[selected] = dispatch.resource_readback(journal[index], now)
+        resources = {}
+        occupied = {category: set() for category in ('ports', 'units', 'sockets', 'directories')}
+        for identity, spec in catalog.items():
+            present = spec['name'] in observations[spec['host']][spec['category']]
+            observation = dict(observed_at=now, present=present)
+            if present:
+                occupied[spec['category']].add(spec['name'])
+                observation.update(operation=None, plan_sha256=None, facts={})
+                if identity in facts:
+                    observation.update(operation=self.candidate.value['operation'], plan_sha256=self.candidate.sha256,
+                        facts=facts[identity])
+                    index = adapter.STAGES.index(spec['stage'])
+                    if index < position:
+                        observation.update(terminal_sha256=journal[index]['terminal_sha256'],
+                            intent_sha256=journal[index]['intent_sha256'])
+            resources[identity] = observation
+        result = dict(operation=self.candidate.value['operation'], plan_sha256=self.candidate.sha256,
+            observed_at=now, predecessor=transition.stable_predecessor(
+                parent if position <= switched else self.inventory['collector']),
+            predecessor_scope='FRESH_LIVE' if position <= switched else 'ADMISSION_BASELINE_ONLY_POST_SWITCH',
+            predecessor_sha256=self.previous.descriptor.sha256, journal=journal, resources=resources,
+            occupied={category: sorted(values) for category, values in occupied.items()},
+            native_resource_readbacks=proofs)
+        if position > switched:
+            carriers = dispatches['STAGE_CONSUMERS'].inspect()['resolutions'][-1]['evaluation']['facts']
+            core.require(carriers['installed'] is True, 'NATIVE_BOUNDARY_BINDINGS_UNKNOWN')
+            terminal = journal[switched]
+            invocation = terminal['native_switch']['worker_invocation']
+            bindings = {role: self.candidate.value['operation'] for role in adapter.CONSUMERS}
+            independent = dict(operation=self.candidate.value['operation'], plan_sha256=self.candidate.sha256,
+                admission_sha256=self.admission.sha256, invocation_id=invocation, bindings=bindings)
+            result['switch_receipt'] = dict(independent, acknowledged=True,
+                acknowledgement_kind='SEMANTIC_WORKER_AND_BINDINGS', independent=independent,
+                old_operation=self.previous.descriptor.value['operation'], terminal=dict(terminal, read_at=now))
+            owner = next(value for value in facts.values() if value['host'] == 'OWNER' and
+                         value['category'] == 'units' and value['name'] == generation['paths']['owner_unit'])
+            result.update(bindings=self.candidate.value['consumer_bindings'], authority='UNCHANGED_RU_ONLY',
+                unresolved_intents=[], owner_invocation=owner['unit_readback']['invocation_id'])
+            if timer_observation is not None:
+                primitives.verify_native_timer_holds(timer_observation, self.candidate.value['operation'],
+                    self.native.scoped_composition()['plan']['_sha256'], restored=False)
+                originals = {unit: dict(active_state=value['ActiveState'], unit_file_state=value['UnitFileState'])
+                             for unit, value in timer_observation['records']['timers-hold-intent']['timers'].items()}
+                core.require(originals == terminal['intent']['timer_originals'] and
+                             timer_observation['definitions'] == terminal['intent']['timer_definitions'],
+                             'NATIVE_BOUNDARY_TIMER_ORIGINAL_CHANGED')
+                result['own_holds'] = terminal['timer_holds']
+        core.require(state == self.store.inspect_operation(self.candidate.value['operation']),
+                     'NATIVE_BOUNDARY_STAGE_CHAIN_CHANGED')
+        return result
+
+    def fresh_boundary(self, stage, now, current, switch_receipt, *, pending_dispatch=None):
+        if current is None:
+            current = self.collect_boundary(stage, pending_dispatch=pending_dispatch)
+            now = current['observed_at']
+            switch_receipt = current.get('switch_receipt', switch_receipt)
+        elif callable(current):
+            current = current()
+            now = int(time.time())
+        if adapter.STAGES.index(stage) <= adapter.STAGES.index('SWITCH_CONSUMERS'):
+            contract.validate_admission(self.admission, self.candidate, self.inventory, self.previous, now)
+        return now, current, switch_receipt
+
     def reserve(self, now):
         contract.validate_admission(self.admission, self.candidate, self.inventory, self.previous, now)
         return self.store.reserve_operation_id(self.candidate.value['operation'], self.candidate.sha256,
@@ -654,7 +782,7 @@ class StageExecutor:
         return dict(phase='SCHEDULED_MATERIAL_OBSERVED', scheduled=evaluation, material=material,
                     issuance_proven=False, required='INDEPENDENT_LAUNCHER_CHILD_AND_STAGE_ACCEPTANCE')
 
-    def execute_native_stage(self, stage, now, current, switch_receipt=None):
+    def execute_native_stage(self, stage, now, current=None, switch_receipt=None):
         core.require(stage in adapter.STAGES, 'UNKNOWN_STAGE')
         if getattr(self.native, 'scoped', None) is not None:
             state = self.store.inspect_operation(self.candidate.value['operation'])
@@ -662,7 +790,8 @@ class StageExecutor:
             if len(state['intents']) > adapter.STAGES.index(stage):
                 return self.dispatch_reserved_native_stage(stage, now, current, switch_receipt)
         self.authorize()
-        self.persist_intent(stage, now, current() if callable(current) else current, switch_receipt)
+        checked_at, snapshot, confirmed = self.fresh_boundary(stage, now, current, switch_receipt)
+        self.persist_intent(stage, checked_at, snapshot, confirmed)
         return self.dispatch_reserved_native_stage(stage, now, current, switch_receipt)
 
     def dispatch_reserved_native_stage(self, stage, now, current, switch_receipt=None):
@@ -708,9 +837,11 @@ class StageExecutor:
                 return self.native.read_command(commands[index], intent, stage_intent=stage_intent)
             def boundary(index, checked_at):
                 self.authorize()
-                core.require(callable(current), 'CONTINUATION_FRESH_BOUNDARY_PROVIDER_REQUIRED')
+                core.require(current is None or callable(current), 'CONTINUATION_FRESH_BOUNDARY_PROVIDER_REQUIRED')
+                checked_at, snapshot, confirmed = self.fresh_boundary(stage, checked_at, current, switch_receipt,
+                    pending_dispatch=dispatch)
                 contract.check_stage_boundary(stage, self.admission, self.candidate, self.inventory,
-                    self.previous, checked_at, current(), switch_receipt,
+                    self.previous, checked_at, snapshot, confirmed,
                     command_resources=dispatch.accepted_resources())
             result = dispatch.continue_commands(actions[stage], observe, boundary)
             if result['substantive_acceptance']:

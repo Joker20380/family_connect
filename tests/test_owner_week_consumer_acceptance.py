@@ -115,6 +115,21 @@ def test_offline_bindings_observe_all_four_units_and_live_consumers(installed_co
     assert set(facts['live']) == {adapter.UNITS['load'], adapter.UNITS['http']}
 
 
+def test_offline_staged_carriers_can_be_reobserved_after_confirmed_switch(installed_consumers):
+    reader, command, intent, evidence = installed_consumers
+    command = replace(command, stage='STAGE_CONSUMERS', name='stage')
+    intent = dict(intent, command=asdict(command))
+    reader.dependencies = {'SWITCH_CONSUMERS': dict(terminal_sha256='e' * 64)}
+    observed = dict(evidence['observation'], confirmed_switch_sha256='e' * 64)
+    evidence = reader.envelope(command, intent, observed)
+    result = reader.verify(command, intent, evidence, observed['observed_at'])
+    assert result['installed'] is True
+    assert len(result['resources']) == 4
+    reader.dependencies = None
+    with pytest.raises(core.Rejected):
+        reader.verify(command, intent, evidence, observed['observed_at'])
+
+
 @pytest.fixture
 def switched_consumers(installed_consumers):
     reader, command, intent, evidence = installed_consumers

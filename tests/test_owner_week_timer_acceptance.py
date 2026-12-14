@@ -66,6 +66,22 @@ def test_offline_restoration_checks_own_definition_and_original_state(restored):
     compile(primitives.TIMER_READBACK, '<timer-readback>', 'exec')
 
 
+@pytest.mark.parametrize('changed', [False, True])
+def test_offline_bounded_record_projection_requires_unchanged_actual_file_read(restored, changed):
+    reader, command, intent, evidence = restored
+    observed = evidence['observation']
+    observed['bounded_record_projection'] = True
+    observed['record_contents'] = copy.deepcopy(observed['records'])
+    observed['record_reads'] = {name: dict(before=copy.deepcopy(value), after=copy.deepcopy(value))
+                                for name, value in observed['record_bindings'].items()}
+    if changed:
+        observed['record_reads']['timers-restored']['after']['sha256'] = 'f' * 64
+        with pytest.raises(core.Rejected, match='RESTORE_RECORD_READ_CHANGED'):
+            reader.verify(command, intent, evidence, observed['observed_at'])
+    else:
+        assert len(reader.verify(command, intent, evidence, observed['observed_at'])['originals']) == 2
+
+
 @pytest.mark.parametrize('change', ['missing', 'foreign', 'content', 'projection', 'ownership', 'path',
     'definition', 'stale_loaded', 'enablement', 'inactive', 'invocation', 'time', 'extra_timer'])
 def test_offline_restoration_rejects_unproven_or_changed_resources(restored, change):

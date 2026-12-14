@@ -430,7 +430,15 @@ class NativeCommandAcceptance:
         audit = self.plan['paths']['audit'] + '/consumers'
         fields = ('Id', 'LoadState', 'ActiveState', 'SubState', 'MainPID', 'InvocationID', 'UnitFileState')
         for name, value in contents.items():
-            bound = dict(path=audit + '/' + name + '.json', sha256=contract.sha(value), uid=0, gid=0, mode=0o600)
+            digest = contract.sha(value)
+            if observed.get('bounded_record_projection') is True:
+                core.require(value == observed['records'][name] and
+                             set(observed['record_reads']) == set(contents) and
+                             observed['record_reads'][name] == dict(before=observed['record_bindings'][name],
+                                                                  after=observed['record_bindings'][name]),
+                             'RESTORE_RECORD_READ_CHANGED')
+                digest = contract.checksum(observed['record_bindings'][name]['sha256'])
+            bound = dict(path=audit + '/' + name + '.json', sha256=digest, uid=0, gid=0, mode=0o600)
             core.require(observed['record_bindings'][name] == bound and value['operation'] == self.plan['operation'] and
                          value['plan_sha256'] == self.plan['_sha256'], 'RESTORE_RECORD_CUSTODY')
             public = {key: value[key] for key in ('operation', 'plan_sha256', 'at', 'result', 'manifest_sha256', 'restored') if key in value}
@@ -779,6 +787,11 @@ class NativeCommandAcceptance:
         core.require(set(observed['units']) == set(stage['pre']) == set(stage['mounts']) == set(units) ==
                      set(adapter.UNITS.values()), 'CONSUMER_UNIT_SET')
         installed = command.stage in ('SWITCH_CONSUMERS', 'VERIFY_BINDINGS')
+        if 'confirmed_switch_sha256' in observed:
+            core.require(command.stage == 'STAGE_CONSUMERS' and self.dependencies is not None and
+                         observed['confirmed_switch_sha256'] == self.dependencies['SWITCH_CONSUMERS']['terminal_sha256'],
+                         'CONSUMER_POST_SWITCH_CHAIN_REQUIRED')
+            installed = True
         timers = {adapter.UNITS[role].replace('.service', '.timer') for role in ('renewal', 'directory')}
         core.require(set(observed['timers']) == set(stage['timers']) == timers, 'CONSUMER_TIMER_SET')
         for timer, before in stage['timers'].items():

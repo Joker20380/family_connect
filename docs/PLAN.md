@@ -64,7 +64,11 @@ Reproduced/fixed accepted-terminal versus growing-command-chain mismatch: histor
 remain immutable, new contradictions block continuation (51 focused+125 related offline checks).
 Verified fresh command-chain resource evidence now bridges changed lifetimes without rewriting
 historical terminals; JSON/stale/UNKNOWN substitutions reject (242 offline checks). Wire the complete
-live boundary collector before claiming full-path execution.
+live boundary collector before claiming full-path execution. That collector is now connected to
+the existing executor, with command-prefix checks, independent presence/resource observations,
+post-switch binding confirmation and completion-clock enforcement.270 focused plus133 final
+affected checks pass offline. Full-path preboot still requires native accepted-generation and
+issuance correlation; strict isolated admission and final physical run are not complete.
 Sourcec329c044 is pushed/remote-verified; diagnostic sealed capsule04bcf776 passes preboot only.
 Immutable reviewc4e08faa records NO_GO and the missing gates; it is not an executable admission.
 One NEXT: finish native continuation across every stage, then qualify the complete exact capsule,

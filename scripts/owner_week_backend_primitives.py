@@ -27,16 +27,21 @@ audit=cr_audit()
 names=('timers-hold-intent','timers-held','rebind-prestate.private','consumers-rebound','timers-restore-intent','timers-restored')
 def backend_timer_public(state):
  return {key:state[key] for key in ('Id','LoadState','ActiveState','SubState','MainPID','InvocationID','UnitFileState') if key in state}
-records={};bindings={};contents={}
+records={};bindings={};contents={};record_reads={}
 for name in names:
  record_path=audit/(name+'.json')
  if not os.path.lexists(record_path):continue
- record=cr_json(record_path);bindings[name]=binding(record_path);contents[name]=record
+ before=binding(record_path);record=cr_json(record_path);after=binding(record_path)
+ require(before==after,'TIMER_RECORD_CHANGED_DURING_READ')
+ bindings[name]=after;record_reads[name]=dict(before=before,after=after)
  records[name]={key:record[key] for key in ('operation','plan_sha256','at','result','manifest_sha256','restored') if key in record}
  if 'timers' in record:
   records[name]['timers']=({unit:backend_timer_public(state) for unit,state in record['timers'].items()}
    if isinstance(record['timers'],dict) else record['timers'])
-timer_states={unit:cr_state(unit) for unit in CR_TIMERS}
+ contents[name]=records[name]
+fields=['Id','LoadState','ActiveState','SubState','MainPID','InvocationID','UnitFileState','NeedDaemonReload',
+ 'FragmentPath','DropInPaths','Result','LastTriggerUSec']
+timer_states={unit:unit_state(unit,fields) for unit in CR_TIMERS}
 definitions={}
 for unit,state in timer_states.items():
  paths=[state['FragmentPath'],*shlex.split(state['DropInPaths'])]
@@ -44,6 +49,7 @@ for unit,state in timer_states.items():
  definitions[unit]=dict(fragment=state['FragmentPath'],dropins=shlex.split(state['DropInPaths']),
   files={path:dict(binding=binding(path),bytes_b64=base64.b64encode(secure_read(path)).decode()) for path in paths})
 print(json.dumps(cr_stamp(records=records,record_bindings=bindings,record_contents=contents,
+ bounded_record_projection=True,record_reads=record_reads,
  timers={unit:backend_timer_public(state) for unit,state in timer_states.items()},timer_states=timer_states,
  definitions=definitions,read_only=True,observed_at=int(time.time()),monotonic_ns=time.monotonic_ns(),
  boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),remote_mutations=False)))
@@ -360,7 +366,8 @@ class PinnedPrimitives:
             'RESTORE_OWN_TIMERS': ('SWITCH_CONSUMERS',),
             'OBSERVE_SCHEDULED_SERVICES': ('SWITCH_CONSUMERS', 'RESTORE_OWN_TIMERS'),
             'VERIFY_CURRENT_MATERIAL': ('SWITCH_CONSUMERS', 'RESTORE_OWN_TIMERS', 'OBSERVE_SCHEDULED_SERVICES')}
-        if stage_intent is None or stage_intent['stage'] not in prerequisites:
+        late_carriers = stage_intent is not None and stage_intent['stage'] == 'STAGE_CONSUMERS'
+        if stage_intent is None or (stage_intent['stage'] not in prerequisites and not late_carriers):
             return None
         from scripts import owner_week_production_backend as backend
         from scripts import owner_week_durable_ledger as ledger
@@ -368,6 +375,12 @@ class PinnedPrimitives:
         root, candidate, admission = self.execution_context
         state = ledger.DurableLedger(root).inspect_operation(candidate.value['operation'])
         index = adapter.STAGES.index(stage_intent['stage'])
+        if late_carriers:
+            switched = adapter.STAGES.index('SWITCH_CONSUMERS')
+            if len(state['effective_terminals']) <= switched or state['effective_terminals'][switched]['outcome'] != 'APPLIED':
+                return None
+            prerequisites['STAGE_CONSUMERS'] = ('SWITCH_CONSUMERS',)
+            index = switched + 1
         core.require(not state['unknown'] and len(state['effective_terminals']) >= index,
                      'ROUTE_DEPENDENCY_STAGE_UNKNOWN')
         transition.verify_journal(state['effective_terminals'][:index], candidate, admission, int(time.time()))
@@ -423,6 +436,8 @@ class PinnedPrimitives:
                 observed['material'] = material
             return self.command_acceptance(stage_intent).envelope(command, intent, observed)
         if command.stage in ('STAGE_CONSUMERS', 'QUALIFY_CONSUMERS', 'SWITCH_CONSUMERS', 'VERIFY_BINDINGS'):
+            reader = self.command_acceptance(stage_intent)
+            late_carriers = command.stage == 'STAGE_CONSUMERS' and reader.dependencies is not None
             program = command_acceptance.CONSUMERS_READBACK
             gateway_sources = None
             if command.stage == 'QUALIFY_CONSUMERS':
@@ -431,10 +446,12 @@ class PinnedPrimitives:
             if command.stage == 'SWITCH_CONSUMERS':
                 program += command_acceptance.SWITCH_READBACK
             observed = composition['recovery'].remote(program + '\nprint(json.dumps(observation))',
-                composition['recovery'].payload(installed=command.stage in ('SWITCH_CONSUMERS', 'VERIFY_BINDINGS')), timeout=60)
+                composition['recovery'].payload(installed=late_carriers or command.stage in ('SWITCH_CONSUMERS', 'VERIFY_BINDINGS')), timeout=60)
+            if late_carriers:
+                observed['confirmed_switch_sha256'] = reader.dependencies['SWITCH_CONSUMERS']['terminal_sha256']
             if command.stage == 'QUALIFY_CONSUMERS':
                 observed['gateway_sources'] = gateway_sources
-            return self.command_acceptance(stage_intent).envelope(command, intent, observed)
+            return reader.envelope(command, intent, observed)
         if command.stage == 'VERIFY_NEW_ROUTE':
             reader = self.command_acceptance(stage_intent)
             started = int(time.time())

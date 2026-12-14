@@ -60,7 +60,16 @@ effective continuation.51 focused checks and125 other route/continuation/recover
 A fresh resource observation can now be linked to that immutable historical terminal through a
 verified native command chain. Changed resource lifetimes require the typed, source-bound independent
 readback; a JSON assertion or stale/UNKNOWN chain cannot substitute.242 focused contract/command
-checks pass. This is a boundary evidence primitive, not the still-missing full live boundary collector.
+checks pass. The native boundary collector now composes actual target presence with refreshed command
+proofs and immutable stage prefixes; initial stages cannot be replaced by synthetic terminals.
+After confirmed switch it validates new bindings without requiring an expired predecessor to be live.
+Pre-switch callable collection uses its completion clock and cannot extend the original admission.
+Post-switch carrier reobservation now requires the accepted switch dependency. A regression also
+exposed unnecessary environment/private-prestate export in timer evidence; the independent collector
+now exports only the necessary projection with exact before/after file bindings. Historical full
+records remain readable.270 focused checks plus133 final affected checks pass with stable source.
+This remains offline composition coverage, not full-path preboot or physical acceptance; native
+accepted-generation, issuance process correlation and isolated executor admission remain open.
 Read-only21:20UTC observed natural scheduled1797283101: COMMITTED/CLEANED3/3/no owners,
 CRL27585, expiry15December01:19:02UTC, due14December23:49:02UTC. The21:19 initial transaction
 was NL_QUIESCED, not a failure; the bounded strict observer reached COMMITTED_CLEANED_CURRENT.

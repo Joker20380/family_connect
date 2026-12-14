@@ -1,10 +1,13 @@
+import base64
 import copy
 from dataclasses import asdict, replace
 import json
 import os
 from pathlib import Path
 import socket
+import shlex
 import subprocess
+import time
 from types import SimpleNamespace
 
 import pytest
@@ -45,6 +48,66 @@ def controller(scenario, native, tmp_path):
     root.mkdir(mode=0o700)
     return backend.StageExecutor(native, scenario['plan'], scenario['previous'], scenario['final'],
                            admission(scenario), root)
+
+
+def test_offline_callable_boundary_uses_completion_clock_without_extending_admission(controller, scenario, monkeypatch):
+    original = controller.admission.raw
+    now = [scenario['now']]
+    monkeypatch.setattr(backend.time, 'time', lambda: now[0])
+    def collect():
+        now[0] = controller.admission.value['expires_at']
+        return current_for(scenario, [], now[0])
+    with pytest.raises(core.Rejected):
+        controller.fresh_boundary(adapter.STAGES[0], scenario['now'], collect, None)
+    assert controller.admission.raw == original
+    assert controller.store.inspect_operation(controller.candidate.value['operation'])['intents'] == []
+
+
+@pytest.mark.parametrize('foreign', [False, True])
+def test_offline_boundary_composition_observes_absence_without_fabricating_command_outcomes(
+        controller, scenario, monkeypatch, foreign):
+    controller.native.scoped = {'offline_fixture': True}
+    parent = copy.deepcopy(scenario['raw'])
+    parent['NL_inventory'] = {node: dict(occupied={category: [] for category in
+        ('ports', 'units', 'sockets', 'directories')}) for node in ('NL1', 'NL2')}
+    catalog = backend.transition.resource_catalog(controller.candidate.value['generation'])
+    resource = next(value for value in catalog.values() if value['host'] == 'RU' and value['category'] == 'units')
+    if foreign:
+        parent['RU']['occupied']['units'].append(resource['name'])
+    monkeypatch.setattr(primitives.preflight, 'observe_boundary', lambda *args, **kwargs: parent)
+    monkeypatch.setattr(primitives.preflight, 'unit_state', lambda name: dict(LoadState='not-found'))
+    monkeypatch.setattr(backend.time, 'time', lambda: scenario['now'])
+    snapshot = controller.collect_boundary(adapter.STAGES[0])
+    assert snapshot['native_resource_readbacks'] == {}
+    assert snapshot['journal'] == []
+    if foreign:
+        with pytest.raises(core.Rejected, match='FOREIGN_OR_UNKNOWN_RESOURCE'):
+            controller.check_boundary(adapter.STAGES[0], scenario['now'], snapshot)
+    else:
+        controller.check_boundary(adapter.STAGES[0], scenario['now'], snapshot)
+    assert controller.store.inspect_operation(controller.candidate.value['operation'])['intents'] == []
+
+
+def test_offline_post_switch_presence_collection_does_not_require_expired_parent_live(
+        controller, scenario, monkeypatch, tmp_path):
+    from scripts import owner_week_generation as generation
+    requests = []
+    def observe(plan, host, program, arguments, **options):
+        assert program == primitives.preflight.REMOTE_INVENTORY
+        assert arguments['files'] == arguments['units'] == []
+        assert 'grants_receipt' not in arguments
+        requests.append(host)
+        return dict(occupied={category: [] for category in arguments['resources']})
+    route = SimpleNamespace(load_plan=lambda root: {}, get_route=lambda plan: None, remote_json=observe)
+    monkeypatch.setattr(generation, 'predecessor_modules', lambda *args: (route, None, None))
+    def forbidden(*args):
+        pytest.fail('POST_SWITCH_MUST_NOT_REAUTHORIZE_EXPIRED_PARENT')
+    monkeypatch.setattr(primitives.preflight, 'owner_observation', forbidden)
+    result = primitives.preflight.observe_boundary(scenario['previous'].descriptor.value,
+        scenario['plan'].value['generation'], scenario['tools'], tmp_path, tmp_path, tmp_path, verify_parent=False)
+    assert result['parent_live_checked'] is False
+    assert requests == ['RU', 'NL1', 'NL2']
+    assert 'owner' not in result and 'grants' not in result and 'route' not in result
 
 
 def test_real_package_bytes_private_and_no_replay(scenario, tmp_path):
@@ -264,15 +327,25 @@ def test_timer_readback_does_not_export_environment_or_private_prestate(tmp_path
             value['Environment'] = 'secret-marker'
     for name in records:
         (tmp_path / (name + '.json')).write_text('{}')
-    scope = dict(os=os, json=json, cr_audit=lambda: tmp_path,
+    fragment = tmp_path / 'fixture.timer'
+    fragment.write_bytes(b'[Timer]\nOnUnitActiveSec=1h\n')
+    def timer_state(unit, fields):
+        value = dict(fixture['timers'][unit], Environment='secret-marker', FragmentPath=str(fragment), DropInPaths='')
+        return {key: value[key] for key in fields if key in value}
+    scope = dict(os=os, json=json, Path=Path, shlex=shlex, base64=base64, time=time,
+        require=core.require, secure_read=lambda path: Path(path).read_bytes(), cr_audit=lambda: tmp_path,
         cr_json=lambda path: records[path.name.removesuffix('.json')],
-        cr_state=lambda unit: dict(fixture['timers'][unit], Environment='secret-marker'),
+        unit_state=timer_state,
         cr_stamp=lambda **fields: dict(operation=fixture['operation'], plan_sha256=fixture['plan_sha256'], **fields),
         CR_TIMERS=list(fixture['timers']), binding=lambda path: dict(path=str(path), sha256='1' * 64, uid=0, gid=0, mode=0o600))
     exec(compile(primitives.TIMER_READBACK, '<bounded-timer-readback>', 'exec'), scope)
     output = capsys.readouterr().out
     assert 'secret-marker' not in output and 'Environment' not in output
     actual = json.loads(output)
+    assert actual['bounded_record_projection'] is True
+    assert actual['record_contents'] == actual['records']
+    assert actual['record_reads'] == {name: dict(before=value, after=value)
+                                     for name, value in actual['record_bindings'].items()}
     primitives.verify_native_timer_holds(actual, actual['operation'], actual['plan_sha256'], restored=False)
 
 
