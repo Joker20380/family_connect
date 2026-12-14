@@ -28,10 +28,10 @@ SOURCE_HASHES = {
     'owner_week_command_acceptance.py': '6d7e1ba1bf23d5bbafb063b3445e4b8773e098a45bbca929959184cfec660341',
     'owner_week_successor.py': 'd931d1db055f6af85cef49f22edb4a8e8e4cc6e5a839a6e41ccb9d6668e13ae0',
     'owner_week_preflight.py': '48e9fa44e41d7ea38332a2b97c5d98b0f4bb51e2ab91a9230586345664507bfa',
-    'owner_week_adapter.py': '8f0138e9b26abfb660a340eff2d1c9df72bf870eb61963709d83c5724f9cb087',
+    'owner_week_adapter.py': 'e88b79fcf5094c71139a2f270abbf52291d18c1271572b2919a9eefabc1c860e',
     'owner_week_generation.py': 'ffd60744ee7cb708ce7c1b3c294dca79de4184cce5d243e2c0af1df33cc2e0d1',
     'owner_week_native_plan.py': '1b6b3d14631fb1ff6a87f8483a35256906a4132a076f99fc36e202cc82f824b9',
-    'owner_week_operator_approval.py': '32193ec8b7053ba3acb9797634481882bd3dfc631dac44e5125ad0251e4ccb22',
+    'owner_week_operator_approval.py': 'c45d96b9b2cc1b7f8d1c57c28bd1a3ec1198f94d0333f4c4e0979a7569fc6450',
     'owner_week_login_adapter.py': '28e9c2e5a589fc424add4e63a4fa264613352f89a9d8d76e6ffa3ede05ff396d',
     'owner_week_backend_primitives.py': 'c38bc575af714786976c9c87fce8cae7c5a53c933fba39c72ec2836024f4f5f0',
 }
@@ -323,8 +323,10 @@ def validate_final_inventory(final_inventory, plan, previous, evidence, now):
             owner['agent']['path'].startswith('/'), 'AGENT_EVIDENCE')
     for field in ('uid', 'gid', 'inode', 'device', 'mode'):
         timestamp(owner['agent'][field])
-    if previous.origin == 'SCOPED_FINITE_EMERGENCY':
-        require(descriptor.get('acceptance_scope') == 'FINITE_EMERGENCY_CHANNEL' and
+    if previous.origin in ('SCOPED_FINITE_EMERGENCY', 'DISPOSABLE_BASELINE'):
+        expected_scope = ('FINITE_EMERGENCY_CHANNEL' if previous.origin == 'SCOPED_FINITE_EMERGENCY' else
+                          'DISPOSABLE_NATIVE_BASELINE_NOT_ACCEPTED_GENERATION')
+        require(descriptor.get('acceptance_scope') == expected_scope and
                 owner['launcher'] == dict(acceptance='NOT_CLAIMED_BY_FINITE_PREDECESSOR', installed=False),
                 'FINITE_PREDECESSOR_LOGIN_SCOPE')
     else:

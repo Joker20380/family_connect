@@ -36,7 +36,8 @@ UNITS = dict(zip(CONSUMERS, ('family-connect-credential-renewal.service',
 def prepare_consumer_transition(previous, candidate, inventory, tools, root):
     live.validate_bindings(previous, inventory['RU']['units'])
     route, services, verifier = core.legacy_components(tools)
-    if previous.get('acceptance_scope') == 'FINITE_EMERGENCY_CHANNEL':
+    if previous.get('acceptance_scope') in ('FINITE_EMERGENCY_CHANNEL',
+            'DISPOSABLE_NATIVE_BASELINE_NOT_ACCEPTED_GENERATION', 'NATIVE_ACCEPTED_GENERATION'):
         raw = core.read_bound(Path(root) / 'plan.json', core.binding(Path(root) / 'plan.json'))
         core.require(core.digest(raw) == previous['plan_sha256'], 'RENDERER_PREDECESSOR_PLAN_CHANGED')
         plan = json.loads(raw)

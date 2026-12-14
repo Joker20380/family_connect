@@ -25,6 +25,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 **Selected: OWNER-NATIVE-TERMINAL-CONTINUATION-R2 (14December).** Continue the existing
 OWNER-SUCCESSOR-FROM-EMERGENCY in dad9/base00bbbf5c, no delegation or production apply.
+Native image composition/test identity/PAM preparation is connected, not physically qualified.
+Scoped predecessor rendering and baseline-login admission composition gaps are fixed. Continue
+chroot/image preparation with fresh authority and a positive complete bootstrap/native traversal;
+the component-only launcher refuses native fixtures until that orchestration is implemented.
+Do not treat image preparation,601/73 offline checks or a source push as full-path acceptance.
 Existing native runner and explicitly disposable baseline loader are connected at source level;
 212 updated checks pass. The rendering seed is marked offline, not accepted ancestry, and cannot
 authorize production. Next install the genuine isolated baseline with fresh authority and native

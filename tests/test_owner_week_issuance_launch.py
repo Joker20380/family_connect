@@ -14,6 +14,22 @@ from scripts import owner_week_issuance_execution as execution
 from test_owner_week_issuance_observer import evidence as route_evidence
 
 
+def test_native_fixture_never_falls_through_component_only_launch(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    (tmp_path / 'source').mkdir()
+    (tmp_path / 'source/issuance-sources.json').write_text('{}')
+    (tmp_path / 'issuance-mode.json').write_text('{}')
+    (tmp_path / 'native-executor.json').touch()
+    monkeypatch.setattr(launch.runtime, 'verify_capsule', lambda *args: None)
+    monkeypatch.setattr(launch.sandbox, 'run', lambda argv: SimpleNamespace(
+        stdout=b'' if 'route' in argv else b'[{"ifname":"lo"}]'))
+    monkeypatch.setattr(launch.sandbox, 'boot_guests', lambda *args: pytest.fail('must not launch component rehearsal'))
+    with pytest.raises(ValueError, match='NATIVE_FULL_PATH_PREBOOT_REQUIRED'):
+        launch.inside(tmp_path)
+    assert not (tmp_path / 'run.intent.json').exists()
+    assert not (tmp_path / 'boot.intent.json').exists()
+
+
 def composition(monkeypatch):
     route, records, operation = route_evidence()
     sandbox_operation = 'preview-sandbox-' + '3' * 16

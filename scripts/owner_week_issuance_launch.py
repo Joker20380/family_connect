@@ -94,6 +94,7 @@ def inside(root):
     manifest = issuance.read(root / 'source/issuance-sources.json')
     runtime.verify_capsule(root / 'source', manifest)
     marker = issuance.read(root / 'issuance-mode.json')
+    sandbox.require(not (root / 'native-executor.json').exists(), 'NATIVE_FULL_PATH_PREBOOT_REQUIRED')
     launch = issuance.read(root / 'launch.intent.json')
     sandbox.require(marker['scope'] == 'FRESH_TEST_ONLY' and launch['operation'] == marker['operation'] and
         launch['source_capsule'] == manifest and not (root / 'root.json').exists(), 'ISSUANCE_LAUNCH_BINDING')

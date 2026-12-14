@@ -16,6 +16,19 @@ from scripts import owner_week_service_sandbox as sandbox
 from scripts import owner_week_successor as core
 
 
+def test_native_topology_is_an_explicit_airgapped_fixture_profile(monkeypatch):
+    monkeypatch.setattr(sandbox, 'LINKS', sandbox.LINKS)
+    monkeypatch.setattr(sandbox, 'run', lambda *args: SimpleNamespace(stdout=b''))
+    specification = dict(scope='DISPOSABLE_NATIVE_QUALIFICATION_ONLY', production_credentials=[],
+                         fixture_operation='preview-sandbox-' + 'a' * 16)
+    sandbox.activate_native_topology(specification)
+    assert {entry[2] for entry in sandbox.LINKS['RU']} == {'185.251.89.19'}
+    assert all(entry[3] == '185.251.89.19' for role in ('NL1', 'NL2') for entry in sandbox.LINKS[role])
+    monkeypatch.setattr(sandbox, 'run', lambda *args: SimpleNamespace(stdout=b'default via 10.0.0.1'))
+    with pytest.raises(Exception, match='NATIVE_.*DEFAULT|NATIVE_.*NETWORK'):
+        sandbox.activate_native_topology(specification)
+
+
 @pytest.mark.parametrize('defect', [None, 'source', 'identity', 'helper', 'override', 'modules', 'carrier'])
 def test_root_selection_preserves_installed_set_without_http(retained, tmp_path, monkeypatch, defect):
     previous, old, candidate, overrides = retained

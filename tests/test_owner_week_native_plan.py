@@ -14,6 +14,22 @@ from scripts import owner_week_backend_primitives as primitives
 from test_owner_week_generation import emergency
 
 
+@pytest.mark.parametrize('scope', ['DISPOSABLE_NATIVE_BASELINE_NOT_ACCEPTED_GENERATION', 'NATIVE_ACCEPTED_GENERATION'])
+def test_offline_scoped_transition_renderer_reads_the_bound_plan_not_legacy_history(emergency, scope):
+    from scripts import owner_week_adapter as adapter
+    descriptor = dict(emergency['previous'], acceptance_scope=scope)
+    observations = json.loads(Path(os.environ['FC_SCOPED_NATIVE_OBSERVATIONS']).read_bytes())
+    candidate = core.prepare_generation(emergency['previous'], descriptor['created_at'] + 100,
+        'recovery-20261214-160000-01234567', dict(nl1=53212, nl2=53196))
+    result = adapter.prepare_consumer_transition(descriptor, candidate,
+        {'RU': {'units': observations['RU']['prestate']['units']}}, emergency['tools'], emergency['root'])
+    assert set(result['units']) == set(adapter.UNITS.values())
+    descriptor['plan_sha256'] = '0' * 64
+    with pytest.raises(core.Rejected, match='RENDERER_PREDECESSOR_PLAN_CHANGED'):
+        adapter.prepare_consumer_transition(descriptor, candidate,
+            {'RU': {'units': observations['RU']['prestate']['units']}}, emergency['tools'], emergency['root'])
+
+
 @pytest.fixture
 def native_package(emergency, tmp_path):
     location = os.environ.get('FC_SCOPED_NATIVE_OBSERVATIONS')

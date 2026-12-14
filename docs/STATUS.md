@@ -1,5 +1,19 @@
 # Текущее состояние / Current state
 
+R2 disposable image composition23:55UTC: native preparation now selects an explicit airgapped
+RU/NL topology, per-account test grants, public VM/authority markers and an exact role-private-key
+census. The existing load/HTTP preparation is shared with the issuance images, preserving the
+already installed checked interpreter. PAM preparation has native test-user/agent actions; real
+login/logout/relogin is NOT_RUN. Two offline composition gaps were corrected: scoped native/baseline
+candidate rendering now reads its bound predecessor plan instead of legacy history, and a disposable
+baseline does not invent an installed predecessor login. Production authorization remains closed.
+601 checks passed; two newly added rendering tests initially used an incompatible finite window;
+after a test-only correction73 affected checks pass, with frozen executable source. Native images
+cannot fall through the old component-only launcher. The full bootstrap/orchestration and positive
+whole-path preboot remain unfinished; image/chroot preparation is next, not physical acceptance.
+Read-only23:50UTC: the current transaction remains scheduled-1797283101-907342e1fa0293ba/COMMITTED;
+a new run after23:49:02 due is not yet observed. This is not a renewal failure; no manual renewal.
+
 R2 runner/baseline checkpoint23:32UTC: the existing issuance entrypoint can prepare an authenticated
 disposable native request or reconstruct the existing StageExecutor context, then traverse its ledger
 frontier and independently read its accepted generation. It does not create another executor/ledger.

@@ -1,5 +1,35 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Disposable image composition checkpoint,23:55UTC
+
+The existing issuance image builder now has an explicit native disposable profile: fresh isolated
+admin/signing keys, per-account grants, role-private-key census, readable public authority/host
+markers, source/helper pins and the existing load/HTTP preparation. RU/NL addresses remain on
+direct QEMU links with no default route; production credentials are not inputs. The private test
+directory remains0700. Existing legacy image selection is unchanged. The shared HTTP/issuance
+interpreter collision is reproduced and fixed by preserving only the exact existing symlink to
+the available test interpreter; foreign/regular/missing-target forms are rejected.
+
+Native PAM setup reuses the real SSH/PAM session helper, with an independent test-user agent and
+explicit open/close/manager observations. This source work is NOT evidence of a successful logout,
+writer drain or relogin. Native fixtures are refused before VM boot by the component-only launcher;
+complete native orchestration and positive whole-path preboot still need implementation.
+
+Offline composition found that native/disposable predecessor rendering still selected the legacy
+plan loader, and final inventory expected a nonexistent baseline login. The renderer now checks
+the bound scoped plan; only the separately scoped disposable baseline may explicitly lack old
+login acceptance. Production entrypoints still reject disposable/offline predecessors. No native
+grant/route/login resource validator was replaced. Initial image gate325PASS/14missing-fixture skips;
+the14 pinned paid-archive checks then pass with their explicit retained archive. Composition gate
+601PASS/2test-fixture-window failures; corrected affected gate73PASS, no executable changes during
+either gate. Earlier entrypoint test AST extraction was updated for the existing argument variable.
+The final component-launch refusal/entrypoint/image gate passes39 checks with frozen source.
+
+Read-only23:50UTC still observes scheduled-1797283101-907342e1fa0293ba/COMMITTED after due23:49:02;
+no new scheduled run yet. This is not a failure verdict or manual renewal. Production remains
+NOT_APPLIED/NOT_READY; no final capsule physical report, native accepted generation or fresh signed
+production review admission exists. The selected task continues into actual isolated preparation.
+
 ## Native runner and disposable baseline source checkpoint,23:32UTC
 
 The legacy finite emergency loader is anchored to its historical production predecessor. Fabricating

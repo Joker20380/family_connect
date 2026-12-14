@@ -55,7 +55,7 @@ def generated(capsule, name):
     if name == 'predecessor':
         return shlex.split(expression(capsule, execution, 'predecessor', 'proxy', dict(spec=spec, node='nl1')))
     if name == 'references':
-        return expression(capsule, references, 'start', 'Popen', dict(operation=spec['operation'], timeout=300))
+        return expression(capsule, references, 'start', 'arguments', dict(operation=spec['operation'], timeout=300))
     if name == 'inside':
         function = 'admitted_host' if 'def admitted_host(' in (capsule / 'scripts/owner_week_issuance_launch.py').read_text() else 'host'
         command = expression(capsule, launch, function, 'command', dict(root=capsule.parent, name='unused', runner='runner'))

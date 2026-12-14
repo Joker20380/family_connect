@@ -297,12 +297,21 @@ def install(spec, owner_config, accepted_raw):
     for name, source in render_units(settings, core.digest(core.canonical(settings))).items():
         owned(units / name, source, 0o600)
     (units / 'default.target.wants' / settings['launcher_unit']).symlink_to('../' + settings['launcher_unit'])
+    prepare_pam_session()
+    sandbox.save(MARKER, dict(operation=spec['operation'], uid=UID, settings_sha256=core.digest(core.canonical(settings)),
+                             premature_start=False, status='PREPARED_NOT_ACTIVATED'))
+    return dict(status='PREPARED_NOT_ACTIVATED', settings_sha256=core.digest(core.canonical(settings)))
+
+
+def prepare_pam_session():
+    guest_scope()
     sandbox.put('/etc/systemd/logind.conf.d/fc-login-test.conf', '[Login]\nUserStopDelaySec=0\n', 0o644)
     for path in ('/etc/fc-owner-kvm-test', '/etc/fc-fixture-role'):
         Path(path).chmod(0o644)
     require(not Path('/var/lib/systemd/linger/' + USER).exists(), 'LOGIN_LINGER_FORBIDDEN')
     sandbox.run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-C', 'sandbox-login-only', '-f', '/opt/fc-test/login-session'])
-    owned(HOME / 'session_authorized_keys', Path('/opt/fc-test/login-session.pub').read_bytes(), 0o600)
+    sandbox.put(HOME / 'session_authorized_keys', Path('/opt/fc-test/login-session.pub').read_bytes(), 0o600)
+    os.chown(HOME / 'session_authorized_keys', UID, UID)
     sandbox.put('/opt/fc-test/login-known-hosts', '[127.0.0.1]:2222 ' +
                 ' '.join(Path('/opt/fc-test/host-RU.pub').read_text().split()[:2]) + '\n')
     sandbox.put('/etc/ssh/sshd_config.fc-login', 'Port 2222\nListenAddress 127.0.0.1\n'
@@ -316,9 +325,70 @@ def install(spec, owner_config, accepted_raw):
     sandbox.run(['systemctl', 'start', 'systemd-logind.service', 'fc-login-sshd.service'])
     require(sandbox.unit_state('user@993.service', allow_missing=True).get('MainPID', '0') == '0',
             'LOGIN_PREMATURE_MANAGER')
-    sandbox.save(MARKER, dict(operation=spec['operation'], uid=UID, settings_sha256=core.digest(core.canonical(settings)),
-                             premature_start=False, status='PREPARED_NOT_ACTIVATED'))
-    return dict(status='PREPARED_NOT_ACTIVATED', settings_sha256=core.digest(core.canonical(settings)))
+
+
+def install_native_session():
+    guest_scope()
+    specification = json.loads(Path('/opt/fc-test/native-executor.json').read_bytes())
+    require(specification['scope'] == 'DISPOSABLE_NATIVE_QUALIFICATION_ONLY' and
+            specification['production_credentials'] == [], 'LOGIN_NATIVE_SCOPE')
+    require(not HOME.exists() and not MARKER.exists(), 'LOGIN_NATIVE_EXISTS_NO_REPLAY')
+    sandbox.save('/opt/fc-test/native-session.intent.json', dict(operation=specification['fixture_operation'],
+        status='UNKNOWN', replay='FORBIDDEN'))
+    sandbox.run(['groupadd', '-g', str(UID), USER])
+    sandbox.run(['useradd', '-u', str(UID), '-g', str(UID), '-M', '-d', str(HOME), '-s', '/bin/sh', USER])
+    sandbox.run(['usermod', '-p', '*', USER])
+    for path in (HOME, HOME / '.ssh', HOME / '.config', HOME / '.config/systemd',
+                 HOME / '.config/systemd/user', HOME / '.config/systemd/user/default.target.wants', HOME / 'native'):
+        path.mkdir(mode=0o700)
+        os.chown(path, UID, UID)
+    for name, source in (('.ssh/id_ed25519', 'native-admin'), ('.ssh/id_ed25519.pub', 'native-admin.pub'),
+                         ('identity.pub', 'native-admin.pub'), ('native-known-hosts', 'native-known-hosts'),
+                         ('test-signing-key', 'native-signing'), ('test-signing-key.pub', 'native-signing.pub')):
+        destination = HOME / name
+        sandbox.put(destination, Path('/opt/fc-test', source).read_bytes(), 0o600)
+        os.chown(destination, UID, UID)
+    unit = HOME / '.config/systemd/user/fc-native-test-agent.service'
+    sandbox.put(unit, '[Unit]\nDescription=Disposable native qualification agent\n'
+        '[Service]\nType=simple\nEnvironment=SSH_AUTH_SOCK=' + AGENT + '\n'
+        'ExecStart=/usr/bin/ssh-agent -D -a ' + AGENT + '\n'
+        'ExecStartPost=/usr/bin/python3.14 -I -B /opt/fc-source/scripts/owner_week_login_sandbox.py --native-agent-ready\n'
+        'Restart=no\n[Install]\nWantedBy=default.target\n', 0o600)
+    os.chown(unit, UID, UID)
+    (unit.parent / 'default.target.wants' / unit.name).symlink_to('../' + unit.name)
+    prepare_pam_session()
+    result = dict(operation=specification['fixture_operation'], uid=UID, home=str(HOME), agent=AGENT,
+        agent_unit=sandbox.binding(unit), status='PREPARED_NOT_ACTIVATED', accepted_generation=False)
+    sandbox.save('/opt/fc-test/native-session.json', result)
+    return result
+
+
+def native_agent_ready():
+    guest_scope(user=True)
+    public = HOME / 'identity.pub'
+    raw = core.read_bound(public, core.binding(public))
+    expected = b' '.join(raw.split()[:2])
+    require(raw.startswith(b'ssh-ed25519 ') and len(raw.split()) in (2, 3), 'LOGIN_NATIVE_AGENT_KEY')
+    environment = dict(os.environ, SSH_AUTH_SOCK=AGENT)
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline:
+        result = sandbox.run(['/usr/bin/ssh-add', '-L'], env=environment, check=False)
+        if result.returncode in (0, 1):
+            break
+        time.sleep(.05)
+    else:
+        raise ValueError('LOGIN_NATIVE_AGENT_SOCKET_UNAVAILABLE')
+    if result.returncode == 1:
+        sandbox.run(['/usr/bin/ssh-add', str(HOME / '.ssh/id_ed25519')], env=environment)
+    actual = sandbox.run(['/usr/bin/ssh-add', '-L'], env=environment).stdout.splitlines()
+    require([b' '.join(line.split()[:2]) for line in actual] == [expected], 'LOGIN_NATIVE_AGENT_FOREIGN_KEY')
+    before = Path(AGENT).stat()
+    require(before.st_uid == UID and stat.S_ISSOCK(before.st_mode), 'LOGIN_NATIVE_AGENT_CUSTODY')
+    sandbox.run(['/usr/bin/ssh-add', '-T', str(public)], env=environment)
+    after = Path(AGENT).stat()
+    require((before.st_dev, before.st_ino, before.st_uid) == (after.st_dev, after.st_ino, after.st_uid),
+            'LOGIN_NATIVE_AGENT_CHANGED')
+    return dict(uid=UID, signature_verified=True, socket_inode=after.st_ino, socket_device=after.st_dev)
 
 
 def session_open(attempt):
@@ -643,6 +713,25 @@ def logout_observation(attempt, previous, session):
 
 def guest_action(action, request):
     guest_scope()
+    if action == 'login-native-prepare':
+        return install_native_session()
+    if action.startswith('login-native-'):
+        require(Path('/opt/fc-test/native-session.json').is_file(), 'LOGIN_NATIVE_NOT_PREPARED')
+        if action == 'login-native-open':
+            return session_open(request['attempt'])
+        if action == 'login-native-close':
+            return session_close(request['attempt'])
+        if action == 'login-native-pam':
+            return pam_observation(sandbox.unit_state('user@993.service', allow_missing=True))
+        if action == 'login-native-closed':
+            require(request['attempt'] in CLOSED_SESSIONS and not SESSIONS, 'LOGIN_NATIVE_NOT_CLOSED')
+            state = sandbox.unit_state('user@993.service', allow_missing=True)
+            require(state.get('MainPID', '0') == '0' and state.get('ActiveState') in ('inactive', 'failed'),
+                    'LOGIN_NATIVE_MANAGER_REMAINS')
+            require(not Path('/var/lib/systemd/linger/' + USER).exists(), 'LOGIN_LINGER_FORBIDDEN')
+            return dict(closed=CLOSED_SESSIONS[request['attempt']], manager=state, linger=False,
+                        observation='PAM_CLOSED_OWNER_DRAIN_STILL_REQUIRES_INDEPENDENT_READBACK')
+        raise core.Rejected('LOGIN_NATIVE_ACTION')
     require(MARKER.is_file(), 'LOGIN_NOT_PREPARED')
     if action == 'login-open':
         return session_open(request['attempt'])
@@ -936,7 +1025,11 @@ def main():
     modes = parser.add_mutually_exclusive_group(required=True)
     modes.add_argument('--login-run')
     modes.add_argument('--observe')
+    modes.add_argument('--native-agent-ready', action='store_true')
     arguments = parser.parse_args()
+    if arguments.native_agent_ready:
+        print(json.dumps(native_agent_ready()), flush=True)
+        return 0
     guest_scope(user=True)
     raw = SETTINGS.read_bytes()
     require(core.digest(raw) == (arguments.login_run or arguments.observe), 'LOGIN_SETTINGS_HASH')

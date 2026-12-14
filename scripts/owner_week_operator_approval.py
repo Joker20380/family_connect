@@ -39,8 +39,8 @@ print(json.dumps(dict(role=Path('/etc/fc-fixture-role').read_text().strip(),
  links=json.loads(checked(['/usr/sbin/ip','-details','-j','address','show'])),
  routes=json.loads(checked(['/usr/sbin/ip','-j','route','show','table','all'])),
  routes6=json.loads(checked(['/usr/sbin/ip','-6','-j','route','show','table','all'])),
- authority_sha256=hashlib.sha256(Path('/opt/fc-test/native-authority.pem').read_bytes()).hexdigest(),
- host_public_sha256=hashlib.sha256(Path('/opt/fc-test/host.pub').read_bytes()).hexdigest(),
+ authority_sha256=hashlib.sha256(Path('/etc/fc-native-authority.pem').read_bytes()).hexdigest(),
+ host_public_sha256=hashlib.sha256(Path('/etc/fc-native-host.pub').read_bytes()).hexdigest(),
  observed_at=int(time.time()),read_only=True)))
 '''
 

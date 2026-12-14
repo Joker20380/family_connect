@@ -52,6 +52,19 @@ def private_key_locations(tree):
     return result
 
 
+def native_specification(root):
+    filename = Path(root) / 'native-executor.json'
+    if not filename.exists():
+        return None
+    specification = issuance.read(filename)
+    marker = issuance.read(Path(root) / 'issuance-mode.json')
+    sandbox.require(specification['scope'] == 'DISPOSABLE_NATIVE_QUALIFICATION_ONLY' and
+                    specification['production_credentials'] == [] and
+                    specification['fixture_operation'] == marker['operation'] and
+                    marker['scope'] == 'FRESH_TEST_ONLY', 'ISSUANCE_NATIVE_SCOPE')
+    return specification
+
+
 def custody(tree, role):
     tree = Path(tree)
     sandbox.require(tree.stat().st_mode & 0o7777 == 0o755, 'ISSUANCE_ROOT_TRAVERSAL')
@@ -60,7 +73,11 @@ def custody(tree, role):
                     'ISSUANCE_FOREIGN_ROLE')
     private = {path.name for path in (tree / 'opt/fc-test').iterdir()
                if path.is_file() and b'PRIVATE KEY' in path.read_bytes()}
-    sandbox.require(private == ({'host', 'old', 'new'} if role == 'RU' else {'host'}),
+    native_mode = native_specification(tree / 'opt/fc-test') is not None
+    expected_ssh = {'host', 'old', 'new'} if role == 'RU' else {'host'}
+    if native_mode and role == 'RU':
+        expected_ssh |= {'native-admin', 'native-signing', 'load', 'http-client'}
+    sandbox.require(private == expected_ssh,
                     'ISSUANCE_SSH_KEY_CUSTODY')
     sandbox.require(len(list(scoped.rglob('issuer.key'))) == (1 if role == 'RU' else 0),
                     'ISSUANCE_AUTHORITY_CUSTODY')
@@ -70,6 +87,11 @@ def custody(tree, role):
     expected |= {'opt/fc-test/old', 'opt/fc-test/new', runtime.native.KEY.lstrip('/'),
                  'opt/fc-issuance/RU/live/issuer.key'} if role == 'RU' else {
                  'opt/fc-issuance/' + role + '/canonical/profile.json'}
+    if native_mode and role == 'RU':
+        from scripts import owner_week_load_sandbox as load
+        from scripts import owner_week_http_sandbox as http
+        expected |= {'opt/fc-test/native-admin', 'opt/fc-test/native-signing',
+                     'opt/fc-test/load', 'opt/fc-test/http-client', load.KEY.lstrip('/'), str(http.KEY).lstrip('/')}
     sandbox.require(private_key_locations(tree) == expected, 'ISSUANCE_IMAGE_PRIVATE_KEY_SET')
     if role != 'RU':
         for relative, mode, owner in (('canonical/profile.json', 0o640, (0, 991)),
@@ -77,7 +99,8 @@ def custody(tree, role):
             info = (scoped / role / relative).stat()
             sandbox.require((info.st_mode & 0o7777, info.st_uid, info.st_gid) == (mode, *owner),
                             'ISSUANCE_ROLE_METADATA')
-    return dict(role=role, foreign_private_keys=False, signer=role == 'RU', test_directory='0700')
+    return dict(role=role, foreign_private_keys=False, signer=role == 'RU', test_directory='0700',
+                private_key_files=sorted(expected), native_disposable=native_mode)
 
 
 def finalize(role, *, boot=False):
@@ -104,13 +127,15 @@ def finalize(role, *, boot=False):
                 boot_bindings='PENDING_DEVICE_INODE_REBIND' if not boot else 'VERIFIED')
 
 
-def ssh_config(role):
+def ssh_config(role, *, native_mode=False):
+    authorized = '.ssh/authorized_keys' if native_mode else str(PUBLIC / 'authorized_keys')
     return ('Port 22\nListenAddress 0.0.0.0\nHostKey /opt/fc-test/host\n'
-        'PidFile /run/fc-test-sshd.pid\nAuthorizedKeysFile ' + str(PUBLIC / 'authorized_keys') + '\n'
+        'PidFile /run/fc-test-sshd.pid\nAuthorizedKeysFile ' + authorized + '\n'
         'PasswordAuthentication no\nKbdInteractiveAuthentication no\n'
-        'PermitRootLogin ' + ('prohibit-password' if role == 'RU' else 'no') + '\n'
+        'PermitRootLogin ' + ('prohibit-password' if role == 'RU' or native_mode else 'no') + '\n'
         'UsePAM no\nStrictModes yes\nAllowTcpForwarding ' + ('remote' if role == 'RU' else 'no') + '\n'
-        'GatewayPorts no\nLogLevel VERBOSE\nAllowUsers ' + ('root' if role == 'RU' else 'family-restricted') + '\n')
+        'GatewayPorts no\nLogLevel VERBOSE\nAllowUsers ' + ('root family-restricted' if native_mode else
+        'root' if role == 'RU' else 'family-restricted') + '\n')
 
 
 def role_keys(tree, keys, role, specs):
@@ -146,6 +171,95 @@ def role_keys(tree, keys, role, specs):
     issuance.write(tree / 'etc/ssh/sshd_config.fc-test', ssh_config(role))
 
 
+def native_role_keys(tree, root, keys, role):
+    specification = native_specification(root)
+    sandbox.require(specification is not None, 'ISSUANCE_NATIVE_SPEC_REQUIRED')
+    target = tree / 'opt/fc-test'
+    issuance.write(target / 'native-executor.json', specification)
+    issuance.write(tree / 'etc/fc-owner-kvm-test', 'NO_PRODUCTION_AUTHORITY\n', 0o644)
+    issuance.write(tree / 'etc/fc-fixture-role', role, 0o644)
+    authority = json.loads(base64.b64decode(issuance.read(runtime.ROOT / 'RU/live/issuer.json')['payload']))['authority']
+    sandbox.require(authority.startswith('-----BEGIN CERTIFICATE-----'), 'ISSUANCE_NATIVE_PUBLIC_AUTHORITY')
+    issuance.write(tree / 'etc/fc-native-authority.pem', authority, 0o644)
+    issuance.write(tree / 'etc/fc-native-host.pub', (keys / ('host-' + role + '.pub')).read_bytes(), 0o644)
+    admin = ('from="185.251.89.19,127.0.0.1",no-agent-forwarding,no-X11-forwarding,no-pty ' +
+             (keys / 'native-admin.pub').read_text().strip())
+    legacy = (tree / str(PUBLIC / 'authorized_keys').lstrip('/')).read_text() if role == 'RU' else ''
+    directory = tree / 'root/.ssh'
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    directory.chmod(0o700)
+    issuance.write(directory / 'authorized_keys', legacy + admin + '\n')
+    restricted = tree / 'var/lib/family-connect-restricted/.ssh'
+    restricted.mkdir(mode=0o700, parents=True, exist_ok=True)
+    for path in (restricted.parent, restricted):
+        path.chmod(0o700)
+        os.chown(path, 991, 991)
+    issuance.write(restricted / 'authorized_keys', '')
+    os.chown(restricted / 'authorized_keys', 991, 991)
+    if role == 'RU':
+        issuance.write(target / 'host-RU.pub', (keys / 'host-RU.pub').read_bytes())
+        for name in ('native-admin', 'native-admin.pub', 'native-signing', 'native-signing.pub'):
+            issuance.write(target / name, (keys / name).read_bytes())
+        pins = (target / 'known_hosts').read_text() + '185.251.89.19 ' + ' '.join(
+            (keys / 'host-RU.pub').read_text().split()[:2]) + '\n'
+        issuance.write(target / 'native-known-hosts', pins)
+    issuance.write(tree / 'etc/ssh/sshd_config.fc-test', ssh_config(role, native_mode=True))
+
+
+def native_helpers(tree, root):
+    source = root / 'native-helpers'
+    route, unused_services, unused_verifier = issuance.core.legacy_components(source / 'tools')
+    groups = {'tools': issuance.core.TOOL_HASHES, 'frozen': route.COMPONENT_HASHES,
+              'login': {'fc_owner_autostart.py': issuance.core.LOGIN_SOURCE_SHA256}}
+    manifest = {}
+    for group, files in groups.items():
+        for name, expected in files.items():
+            raw = (source / group / name).read_bytes()
+            sandbox.require(issuance.core.digest(raw) == expected, 'ISSUANCE_NATIVE_HELPER_HASH:' + name)
+            destination = Path('/opt/fc-native') / group / name
+            issuance.write(tree / str(destination).lstrip('/'), raw, 0o644)
+            manifest[str(destination)] = expected
+        if group in ('tools', 'frozen'):
+            recorded = issuance.read(source / group / 'SHA256.json')
+            sandbox.require(all(recorded.get(name) == digest for name, digest in files.items()),
+                            'ISSUANCE_NATIVE_HELPER_MANIFEST')
+            issuance.write(tree / ('opt/fc-native/' + group + '/SHA256.json'), recorded, 0o644)
+    issuance.write(tree / 'opt/fc-test/native-helper-sources.json', manifest)
+    for path in (tree / 'opt/fc-native', *[tree / ('opt/fc-native/' + group) for group in groups]):
+        path.chmod(0o755)
+    return manifest
+
+
+def native_consumers(tree, root, keys, role):
+    from scripts import owner_week_http_sandbox as http
+    from scripts import owner_week_load_sandbox as load
+    expiry = issuance.read(root / 'old.json')['expires_at']
+    if role == 'RU':
+        native_helpers(tree, root)
+        load.prepare_tree(tree, root)
+        http.prepare_tree(tree, root)
+        public = {name: (tree / ('opt/fc-test/' + filename)).read_text().strip()
+                  for name, filename in (('load', 'load.pub'), ('http', 'http-client.pub'))}
+        public['root'] = (keys / 'sync.pub').read_text().strip()
+        issuance.write(root / 'native-consumer-public-keys.json', public)
+        for filename in issuance.read(tree / 'opt/fc-test/source-manifest.json'):
+            os.chown(tree / ('opt/fc-source/' + filename), 993, 993)
+        return
+    http.stage_dependencies(tree, root)
+    issuance.write(tree / 'opt/fc-test/http.json', issuance.read(root / 'http.json'))
+    issuance.write(tree / 'opt/fc-test/load.json', issuance.read(root / 'load.json'))
+    public = issuance.read(root / 'native-consumer-public-keys.json')
+    prefix = 'from="185.251.89.19",restrict,expiry-time="' + time.strftime('%Y%m%d%H%M%SZ', time.gmtime(expiry)) + '",command="'
+    root_grants = [(prefix + '/usr/bin/cat ' + load.BASE + '/snapshot/snapshot.json" ' + public['load']),
+                   (prefix + '/usr/bin/python3 ' + str(http.AWG / 'awg-gateway.py') + ' register" ' + public['http'])]
+    authorized = tree / 'root/.ssh/authorized_keys'
+    issuance.write(authorized, authorized.read_text() + '\n'.join(root_grants) + '\n')
+    restricted = tree / 'var/lib/family-connect-restricted/.ssh/authorized_keys'
+    issuance.write(restricted, prefix.replace('from="185.251.89.19"', 'from="185.251.89.19,127.0.0.1"') + '/usr/bin/python3.14 -I -B '
+        '/opt/fc-source/scripts/owner_week_issuance_runtime.py" ' + public['root'] + '\n')
+    os.chown(restricted, 991, 991)
+
+
 def prepare_carriers(tree, root):
     from scripts.owner_week_load_sandbox import file_binding
     replacements = {runtime.native.KEY, runtime.native.HOSTS, runtime.native.HOSTS_SECONDARY,
@@ -177,7 +291,7 @@ def prepare_carriers(tree, root):
         issuance.write(carrier / 'ssh', wrapper.replace(previous, issuance.core.digest(issuance.core.canonical(config))), 0o755)
         result[generation] = {str(path.relative_to(tree)): issuance.core.digest(path.read_bytes())
                               for path in carrier.iterdir()}
-        if generation == 'new':
+        if generation == ('old' if native_specification(root) else 'new'):
             for consumer, entry in spec['consumers'].items():
                 name = 'family-connect-' + ('credential-renewal' if consumer == 'renewal' else 'restricted-directory-sync')
                 override = base64.b64decode(entry['transition']['override_b64'], validate=True)
@@ -218,6 +332,7 @@ def prepare_images(root, *, build_disks=True):
     sandbox.require(not (root / 'root.json').exists(), 'ISSUANCE_LEGACY_ROOT_SETUP')
     marker = issuance.read(root / 'issuance-mode.json')
     sandbox.require(marker['scope'] == 'FRESH_TEST_ONLY', 'ISSUANCE_IMAGE_SCOPE')
+    native = native_specification(root)
     manifest = issuance.read(root / 'source/issuance-sources.json')
     runtime.verify_capsule(root / 'source', manifest)
     base = root / 'clean-base'
@@ -234,7 +349,10 @@ def prepare_images(root, *, build_disks=True):
         path.chmod(0o755)
     keys = root / 'fresh-ssh'
     keys.mkdir(mode=0o700)
-    for name in ('host-RU', 'host-NL1', 'host-NL2', 'old', 'new', 'sync'):
+    key_names = ('host-RU', 'host-NL1', 'host-NL2', 'old', 'new', 'sync')
+    if native:
+        key_names += ('native-admin', 'native-signing')
+    for name in key_names:
         checked(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-C', 'fresh-test-only', '-f', str(keys / name)])
     specs = {name: issuance.read(root / (name + '.json')) for name in ('old', 'new')}
     audit = issuance.read(root / 'source-audit.json')
@@ -263,8 +381,11 @@ def prepare_images(root, *, build_disks=True):
         issuance.write(tree / 'opt/fc-test/source-audit.json', audit)
         role_keys(tree, keys, role, specs)
         checked(['chroot', str(tree), 'groupadd', '-g', '991', 'family-restricted'])
-        checked(['chroot', str(tree), 'useradd', '-u', '991', '-g', '991', '-M', '-d', '/nonexistent', '-s', '/bin/sh', 'family-restricted'])
+        checked(['chroot', str(tree), 'useradd', '-u', '991', '-g', '991', '-M', '-d',
+            '/var/lib/family-connect-restricted' if native else '/nonexistent', '-s', '/bin/sh', 'family-restricted'])
         checked(['chroot', str(tree), 'usermod', '-p', '*', 'family-restricted'])
+        if native:
+            native_role_keys(tree, root, keys, role)
         if role != 'RU':
             (tree / 'usr/bin/sudo').unlink(missing_ok=True)
             issuance.write(tree / 'usr/bin/sudo', Path(runtime.native.PUBLIC + '/sudo').read_bytes(), 0o4755)
@@ -280,16 +401,21 @@ def prepare_images(root, *, build_disks=True):
         os.mknod(tree / 'dev/null', stat.S_IFCHR | 0o666, os.makedev(1, 3))
         (tree / 'dev/null').chmod(0o666)
         checked(['mount', '-t', 'proc', 'proc', str(tree / 'proc')])
+        carriers = None
         try:
             preboot = checked(['chroot', str(tree), '/usr/bin/python3.14', '-B',
                 '/opt/fc-source/scripts/owner_week_issuance_images.py', '--finalize', role])
+            if role == 'RU':
+                carriers = prepare_carriers(tree, root)
+            if native:
+                native_consumers(tree, root, keys, role)
             receiver = receiver_preboot(tree, keys, role) if role != 'RU' else None
         finally:
             checked(['umount', str(tree / 'proc')])
         results[role] = dict(custody=custody(tree, role), preboot=json.loads(preboot.stdout),
                             source_capsule=runtime.verify_capsule(tree / 'opt/fc-source', manifest), receiver=receiver)
-        if role == 'RU':
-            results[role]['carriers'] = prepare_carriers(tree, root)
+        if carriers is not None:
+            results[role]['carriers'] = carriers
         if build_disks:
             image = root / (role + '.img')
             with image.open('xb') as output:

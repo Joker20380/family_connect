@@ -132,9 +132,8 @@ def materials():
         hosts={'185.251.89.19': 'gateway-ru', **{host: 'nl-amsterdam-' + node[-1] for node, host in NODES.items()}})))
 
 
-def prepare_tree(tree, root):
-    from scripts.owner_week_service_sandbox import put, run, save
-    spec = json.loads((root / 'http.json').read_bytes())
+def stage_dependencies(tree, root):
+    from scripts.owner_week_service_sandbox import put
     dependencies = json.loads((root / 'http-dependencies.json').read_bytes())
     core.require(dependencies['friends-http.pyz'] == HTTP_SHA and dependencies['gateway.py'] == RECEIVER_SHA
                  and dependencies['paid-transport.pyz'] == PAID_SHA, 'HTTP_DEPENDENCY_PINS')
@@ -150,9 +149,26 @@ def prepare_tree(tree, root):
         put(tree / str(AWG / name).lstrip('/'), (root / 'http-dependencies' / source).read_bytes())
     for directory, name in [(AWG, 'awg'), (AWG, 'amneziawg-go'), (TCP, 'xray')]:
         put(tree / str(directory / name).lstrip('/'), (root / 'http-dependencies/native' / name).read_bytes(), 0o755)
+    return dependencies
+
+
+def prepare_interpreter(tree):
     interpreter = tree / str(ROOT / 'venv/bin/python').lstrip('/')
     interpreter.parent.mkdir(parents=True, exist_ok=True)
+    if interpreter.is_symlink():
+        core.require(os.readlink(interpreter) == '/usr/bin/python3.14' and
+                     (tree / 'usr/bin/python3.14').is_file(), 'HTTP_EXISTING_INTERPRETER_CHANGED')
+        return interpreter
+    core.require(not interpreter.exists(), 'HTTP_EXISTING_INTERPRETER_CHANGED')
     interpreter.symlink_to('/usr/bin/python3.14')
+    return interpreter
+
+
+def prepare_tree(tree, root):
+    from scripts.owner_week_service_sandbox import put, run, save
+    spec = json.loads((root / 'http.json').read_bytes())
+    stage_dependencies(tree, root)
+    prepare_interpreter(tree)
     test = tree / 'opt/fc-test'
     put(test / 'http.json', core.canonical(spec))
     run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-C', 'http-sandbox-only', '-f', str(test / 'http-client')])

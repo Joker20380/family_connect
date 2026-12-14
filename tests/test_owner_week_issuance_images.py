@@ -9,6 +9,34 @@ from scripts import owner_week_issuance_sandbox as issuance
 from scripts import owner_week_service_sandbox as sandbox
 
 
+def test_native_image_scope_cannot_be_a_standalone_flag(tmp_path):
+    assert images.native_specification(tmp_path) is None
+    specification = dict(scope='DISPOSABLE_NATIVE_QUALIFICATION_ONLY', production_credentials=[],
+                         fixture_operation='preview-sandbox-' + 'a' * 16)
+    (tmp_path / 'native-executor.json').write_text(json.dumps(specification))
+    (tmp_path / 'issuance-mode.json').write_text(json.dumps(dict(scope='FRESH_TEST_ONLY', operation='other')))
+    with pytest.raises(Exception, match='ISSUANCE_NATIVE_SCOPE'):
+        images.native_specification(tmp_path)
+    (tmp_path / 'issuance-mode.json').write_text(json.dumps(dict(scope='FRESH_TEST_ONLY',
+        operation=specification['fixture_operation'])))
+    assert images.native_specification(tmp_path) == specification
+    specification['production_credentials'] = ['forbidden']
+    (tmp_path / 'native-executor.json').write_text(json.dumps(specification))
+    with pytest.raises(Exception, match='ISSUANCE_NATIVE_SCOPE'):
+        images.native_specification(tmp_path)
+
+
+@pytest.mark.parametrize('role', issuance.ROLES)
+def test_native_sshd_keeps_per_account_grants_and_private_test_directory(role):
+    raw = images.ssh_config(role, native_mode=True)
+    assert 'AuthorizedKeysFile .ssh/authorized_keys\n' in raw
+    assert 'AllowUsers root family-restricted\n' in raw
+    assert 'PermitRootLogin prohibit-password\n' in raw
+    assert 'HostKey /opt/fc-test/host\n' in raw
+    assert 'PasswordAuthentication no\n' in raw
+    assert 'AllowTcpForwarding remote\n' in raw if role == 'RU' else 'AllowTcpForwarding no\n' in raw
+
+
 def test_capsule_covers_both_crossings_and_verifies_content(tmp_path):
     first = runtime.stage_capsule(tmp_path / 'runner')
     assert set(runtime.SOURCE_FILES) <= set(first)

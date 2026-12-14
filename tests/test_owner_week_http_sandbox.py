@@ -11,6 +11,31 @@ import pytest
 from scripts import owner_week_http_sandbox as native
 
 
+def test_shared_issuance_interpreter_is_preserved(tmp_path):
+    executable = tmp_path / 'usr/bin/python3.14'
+    executable.parent.mkdir(parents=True)
+    executable.write_bytes(b'isolated-interpreter-placeholder')
+    interpreter = native.prepare_interpreter(tmp_path)
+    before = interpreter.lstat()
+    with pytest.raises(FileExistsError):
+        interpreter.symlink_to('/usr/bin/python3.14')
+    assert native.prepare_interpreter(tmp_path) == interpreter
+    assert interpreter.lstat().st_ino == before.st_ino
+    assert os.readlink(interpreter) == '/usr/bin/python3.14'
+
+
+@pytest.mark.parametrize('kind', ['regular', 'foreign', 'missing-target'])
+def test_shared_interpreter_refuses_foreign_or_missing_runtime(tmp_path, kind):
+    interpreter = tmp_path / str(native.ROOT / 'venv/bin/python').lstrip('/')
+    interpreter.parent.mkdir(parents=True)
+    if kind == 'regular':
+        interpreter.write_bytes(b'foreign')
+    else:
+        interpreter.symlink_to('/usr/bin/other' if kind == 'foreign' else '/usr/bin/python3.14')
+    with pytest.raises(Exception, match='HTTP_EXISTING_INTERPRETER_CHANGED'):
+        native.prepare_interpreter(tmp_path)
+
+
 @pytest.mark.parametrize('metadata', [{}, {'environment_files_dbus': None},
     {'environment_files_dbus': {'type': 'a(sb)'}},
     {'environment_files_dbus': {'type': 's', 'data': []}},

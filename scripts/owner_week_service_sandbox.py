@@ -55,6 +55,12 @@ LINKS = {
     'NL1': (('ru', '52:54:00:87:01:02', GATEWAYS['nl1'], '10.87.1.1', 'connect=127.0.0.1:23456'),),
     'NL2': (('ru', '52:54:00:87:02:02', GATEWAYS['nl2'], '10.87.2.1', 'connect=127.0.0.1:23457'),),
 }
+NATIVE_LINKS = {
+    'RU': (('nl1', '52:54:00:87:01:01', '185.251.89.19', GATEWAYS['nl1'], 'listen=:23456'),
+           ('nl2', '52:54:00:87:02:01', '185.251.89.19', GATEWAYS['nl2'], 'listen=:23457')),
+    'NL1': (('ru', '52:54:00:87:01:02', GATEWAYS['nl1'], '185.251.89.19', 'connect=127.0.0.1:23456'),),
+    'NL2': (('ru', '52:54:00:87:02:02', GATEWAYS['nl2'], '185.251.89.19', 'connect=127.0.0.1:23457'),),
+}
 ETHERNET_TYPE = 0x88B5
 ETHERNET_SOCKETS = {}
 CAPTURES = {'RU-nl1.pcap', 'RU-nl2.pcap', 'NL1-ru.pcap', 'NL2-ru.pcap'}
@@ -186,6 +192,17 @@ def qualify_ethernet(guests, root):
 def require(value, reason):
     if not value:
         raise ValueError(reason)
+
+
+def activate_native_topology(specification):
+    global LINKS
+    require(specification['scope'] == 'DISPOSABLE_NATIVE_QUALIFICATION_ONLY' and
+            specification['production_credentials'] == [] and
+            re.fullmatch(r'preview-sandbox-[a-f0-9]{16}', specification['fixture_operation']),
+            'NATIVE_TOPOLOGY_SCOPE')
+    require(not run(['ip', 'route', 'show', 'default']).stdout.strip(), 'NATIVE_TOPOLOGY_DEFAULT_ROUTE')
+    LINKS = NATIVE_LINKS
+    return LINKS
 
 
 def save(path, value, mode=0o600):
@@ -332,6 +349,8 @@ def network_readback():
 
 def guest_setup():
     role = guest_boundary()
+    if Path('/opt/fc-test/native-executor.json').is_file():
+        activate_native_topology(json.loads(Path('/opt/fc-test/native-executor.json').read_bytes()))
     mapping = network_interfaces(role, json.loads(run(['ip', '-details', '-j', 'link', 'show']).stdout))
     run(['ip', 'link', 'set', 'lo', 'up'])
     for link, mac, address, peer, transport in LINKS[role]:
@@ -349,7 +368,8 @@ def guest_setup():
         'UsePAM no\nStrictModes yes\nAllowTcpForwarding remote\nGatewayPorts no\nLogLevel VERBOSE\n')
     if Path('/opt/fc-test/issuance-mode.json').exists():
         from scripts import owner_week_issuance_images as issuance_images
-        put('/etc/ssh/sshd_config.fc-test', issuance_images.ssh_config(role))
+        put('/etc/ssh/sshd_config.fc-test', issuance_images.ssh_config(role,
+            native_mode=Path('/opt/fc-test/native-executor.json').is_file()))
         save('/opt/fc-test/boot-bindings.json', issuance_images.finalize(role, boot=True))
     put('/run/systemd/system/fc-test-sshd.service', '[Service]\nExecStart=/usr/sbin/sshd -D -e -f '
         '/etc/ssh/sshd_config.fc-test\nRestart=no\n', 0o644)

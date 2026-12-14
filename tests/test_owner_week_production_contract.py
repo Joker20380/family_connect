@@ -61,6 +61,26 @@ def admission(scenario):
         evidence(scenario['raw']), scenario['now'], scenario['tools'], scenario['root'])
 
 
+def test_offline_disposable_baseline_inventory_does_not_invent_predecessor_login(scenario):
+    from dataclasses import replace
+    descriptor = dict(scenario['previous'].descriptor.value,
+        acceptance_scope='DISPOSABLE_NATIVE_BASELINE_NOT_ACCEPTED_GENERATION')
+    previous = replace(scenario['previous'], descriptor=contract.FrozenDocument.freeze(descriptor),
+                       origin='DISPOSABLE_BASELINE')
+    plan = contract.issue_candidate(previous, scenario['plan'].value['created_at'],
+        scenario['plan'].value['operation'], scenario['plan'].value['generation']['ports'],
+        scenario['raw']['RU']['units'], scenario['tools'], scenario['root'])
+    raw = copy.deepcopy(scenario['raw'])
+    raw.update(candidate_sha256=contract.sha(plan.value['generation']), predecessor_sha256=previous.descriptor.sha256)
+    raw['owner']['launcher'] = dict(acceptance='NOT_CLAIMED_BY_FINITE_PREDECESSOR', installed=False)
+    final = contract.bind_collector_inventory(raw, plan, previous)
+    contract.validate_final_inventory(final, plan, previous, evidence(raw), scenario['now'])
+    raw['owner']['launcher']['installed'] = True
+    with pytest.raises(contract.Rejected, match='FINITE_PREDECESSOR_LOGIN_SCOPE'):
+        contract.validate_final_inventory(contract.bind_collector_inventory(raw, plan, previous),
+            plan, previous, evidence(raw), scenario['now'])
+
+
 def validate_raw(scenario, raw, now=None):
     final = contract.bind_collector_inventory(raw, scenario['plan'], scenario['previous'])
     return contract.validate_final_inventory(final, scenario['plan'], scenario['previous'], evidence(raw),
