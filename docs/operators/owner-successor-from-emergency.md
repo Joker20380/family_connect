@@ -86,18 +86,18 @@ confirmed termination. Real user-systemd installation/logout/relogin for this so
 ### Native completion matrix
 
 Current15December, not the historical R1 implementation table. All rows have scoped source/offline
-implementation.19 stopped before reservation;23/e2c99d65 provides the first three stage terminals
-and independent route command resolutions, but no route stage terminal after admission expiry.
+implementation.19 stopped before reservation;24/dd9e9be3 provides the first four stage terminals,
+but VERIFY_NEW_ROUTE's fresh pre-command boundary exceeds the original admission window.
 There is no complete physical chain, switch measurement or full qualification receipt.
 Required next proof is the unchanged full exact-source qualification, not component16/16.
 
 | Stage | Implementation | Physical evidence still required |
 | --- | --- | --- |
-| VALIDATE_PREDECESSOR | SOURCE/OFFLINE: scoped/disposable loaders and native stage acceptance | 23/e2c99d65: APPLIED read-only terminal; complete final-source chain still required |
-| LIVE_PREFLIGHT | SOURCE/OFFLINE: authenticated collector, immutable original window | 23: APPLIED read-only terminal; collect5.487011s, SWITCH not run |
-| PREPARE_NEW_GENERATION | SOURCE/OFFLINE: two grants, independent resolutions, no replay | 23: APPLIED terminal after planned death/resolution; full declared concurrency/recovery set remains open |
-| STAGE_NEW_ROUTE | SOURCE/OFFLINE: RU preparation/OWNER command bridge and live resources | 23: both commands independently APPLIED, stage unresolved after120s expiry; no complete route acceptance |
-| VERIFY_NEW_ROUTE | SOURCE/OFFLINE: scoped pinned verifier and semantic acceptance | Actual new route receipts bound to final executor |
+| VALIDATE_PREDECESSOR | SOURCE/OFFLINE: scoped/disposable loaders and native stage acceptance | 24/dd9e9be3: APPLIED read-only terminal; complete final-source chain still required |
+| LIVE_PREFLIGHT | SOURCE/OFFLINE: authenticated collector, immutable original window | 24: APPLIED read-only terminal; collect5.408239s, SWITCH not run |
+| PREPARE_NEW_GENERATION | SOURCE/OFFLINE: two grants, independent resolutions, no replay | 24: APPLIED terminal after planned death/resolution; full declared concurrency/recovery set remains open |
+| STAGE_NEW_ROUTE | SOURCE/OFFLINE: RU preparation/OWNER command bridge and live resources | 24: APPLIED stage terminal after route death/resolution, upper bound+107s; full route/consumer qualification still required |
+| VERIFY_NEW_ROUTE | SOURCE/OFFLINE: scoped pinned verifier and semantic acceptance | 24: unresolved intent, fresh pre-command boundary+131.395s refuses STALE_ADMISSION |
 | STAGE_CONSUMERS | SOURCE/OFFLINE: four carriers/mounts/helpers and terminal bridge | Native four-consumer staging on both NLs |
 | QUALIFY_CONSUMERS | SOURCE/OFFLINE: scoped real consumer contracts | OLD/NEW × four consumers × both NLs in full run |
 | PREPARE_LOGIN_LAUNCHER | SOURCE/OFFLINE: bound installer, catalog and independent ownership | Actual install plus logout/relogin of final generation |

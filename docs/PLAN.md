@@ -24,7 +24,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,15December.**
-Next is bounded technical24 on the frozen three-worker read-batch correction:2489 exact-source
+Technical24/dd9e9be3 is terminal NO_GO at VERIFY_NEW_ROUTE's pre-command STALE_ADMISSION boundary,
+ending131.395s after original collect. First four terminals APPLIED; no SWITCH or complete qualification.
+Next: eliminate repeated reader construction without caching live observations or weakening source,
+plan, custody, resource or original120s checks. Diagnose before another bounded technical attempt.
+The three-worker read-batch correction has2489 exact-source
 checks/4subtests and3 isolated root tests/7 variants pass. Read-only host/semantic observations run
 concurrently; effects/resolutions remain serial, original120s and all independent checks unchanged.
 Measure parent/read/validation cost using diagnostic-only boundary timings. No new framework,
@@ -54,8 +58,8 @@ natural renewal, flush/graceful shutdown/cleanup and independent full qualificat
 Dependencies: frozen exact source/environment, actual guest permissions/imports/lifetimes, accepted
 read-only current predecessor and preserved authority. No extra framework or ledger; no delegation.
 Production stays unchanged. Its actual15December emergency OWNER ends16December13:14:59UTC,
-not the old docs' deadline.15:53:02 strict read confirms the same current material; keep16:35UTC
-read-only renewal observation and separate NL2 traffic FAIL.
+not the old docs' deadline.16:35:25 strict read confirms scheduled1797352445/CLEANED3/3/CRL27592,
+expiry20:34:33/due19:04:33UTC. Keep19:20UTC read-only observation and separate NL2 traffic FAIL.
 After qualification, create a fresh immutable review for that predecessor; source/offline and the old
 component16/16 matrix never substitute for PHYSICAL acceptance or authorize production apply.
 [Current report](releases/2026-12-15-owner-native-terminal-r2.md).

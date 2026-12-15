@@ -3,12 +3,21 @@
 ## Current R2 continuation — 15 December, single session
 
 Selected task remains OWNER-NATIVE-TERMINAL-CONTINUATION-R2; production apply is excluded.
+Technical24/dd9e9be3 is terminal NO_GO after264.307s; operation recovery-20261215-164030-519b6f80.
+Collect5.408239s/preparation8.649520s. First four stages now have APPLIED terminals, including route
+preparation/forward at+107s (terminal+109s). VERIFY_NEW_ROUTE has only an unresolved stage intent;
+its pre-command boundary ends+131.395s and rejects STALE_ADMISSION before its command. SWITCH not
+run; original120s not extended. Two planned deaths resolved without replay; flush/graceful3/3 and
+process cleanup pass. Boundary diagnostics isolate parent reads to0.9–1.1s, repeated local reader
+construction up to3.109s, semantic reads up to4.970s per boundary. Next is removing redundant
+construction while retaining all fresh source/plan/remote checks, not another natural-renewal wait.
+
 Existing read-only boundary/semantic readers now use bounded three-worker batches. Per-host request
 order, OWNER before/after comparison, source/identity/resource verification and serial effect/ledger
 writes remain unchanged. Failed batches join their readers before returning; final command-chain
 equality is checked before any resolution is recorded. No dispatcher, authority or deadline changed.
 Frozen39-file source passes2489 locked checks/4subtests in299.54s; root-only case separately passes
-3 tests/7 credential variants. Next: fresh bounded technical24 to measure actual pre-switch cost;
+3 tests/7 credential variants. The subsequent bounded technical24 result is above;
 SOURCE/OFFLINE PASS is not a successful switch or physical qualification. No full natural wait yet.
 Technical23/e2c99d65 is terminal NO_GO, not running: operation recovery-20261215-160851-1966cd60.
 Collect5.487010510s; authorization/reservation ready8.475952567s after original collection; runtime
@@ -51,11 +60,11 @@ Do not launch another multi-hour run until early preparation, native pre-switch 
 poweroff have been checked. Full14-stage/NEW issuance/recovery/login/next-renewal acceptance remains open.
 
 Actual production predecessor is emergency15December `recovery-20261215-133058-8770398f`, not
-the expired14December operation.15:53:02UTC independent read confirms scheduled1797342538,
-COMMITTED/CLEANED3/3/CRL27591, expiry17:49:26UTC/due16:19:26UTC. Actual bound OWNER expiry is
+the expired14December operation.16:35:25UTC independent read confirms genuine scheduled1797352445,
+COMMITTED/CLEANED3/3/CRL27592, expiry20:34:33UTC/due19:04:33UTC. Actual bound OWNER expiry is
 16December13:14:59UTC; HTTP stop13:14:30, grants13:15:00, forward headroom12:44:59. Local readback:
-active PID3671802/Invocationaabf97c0e723426e842b3a45d6f43bda/NRestarts0. Read-only post-due observation
-is scheduled16:35UTC against the new plan. NL1 emergency client PASS and separate NL2 traffic FAIL
+active PID3671802/Invocationaabf97c0e723426e842b3a45d6f43bda/NRestarts0. Next read-only post-due observation
+is scheduled19:20UTC against the new plan. NL1 emergency client PASS and separate NL2 traffic FAIL
 are retained without promotion from control RPC. No production service/policy/version/catalog changed.
 [Current matrix and remaining gate](operators/owner-successor-from-emergency.md#native-completion-matrix)
 · [Exact continuation](releases/2026-12-15-owner-native-terminal-r2.md).

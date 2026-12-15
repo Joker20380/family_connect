@@ -2,6 +2,38 @@
 
 ## Current boundary
 
+Technical24/source`dd9e9be32ae437584697abf7ab167ffe36274bbc`, fixture `preview-sandbox-75b4d32a94714402`,
+is terminal NO_GO. Operation `recovery-20261215-164030-519b6f80`: collect5.408238648s, preparation
+8.649519731s, runtime264.307243602s. VALIDATE_PREDECESSOR/LIVE_PREFLIGHT/PREPARE_NEW_GENERATION/
+STAGE_NEW_ROUTE have independent APPLIED terminals. Route effect upper bound+107s/terminal+109s.
+VERIFY_NEW_ROUTE intent at+118s remains unresolved: its fresh pre-command boundary ends+131.395s
+and correctly rejects STALE_ADMISSION. Original collect1797352831/expiry1797352951; no extension,
+SWITCH or replay. Two declared deaths resolve; original UNKNOWNs remain. Flush/graceful shutdown3/3,
+cleanup and historical preservation pass. Stopped raw images/source/authority are retained.
+
+Twelve real boundary diagnostics show parent reads0.894–1.060s, repeated local construction up to
+3.109s and semantic reads up to4.970s. Parallelization alone is insufficient. Next is eliminating
+redundant construction without caching fresh observations or relaxing provenance/plan/resource
+checks, before another bounded technical attempt. Full14-stage acceptance/both natural waits remain.
+
+Production16:35:25UTC: genuine scheduled1797352445-4a7e623be58e0b9f, COMMITTED/CLEANED3/3, no
+lease owners, CRL27592, leaf/CRL expiry20:34:33UTC, next due19:04:33UTC. Actual OWNER config expiry
+16December13:14:59 and service PID3671802/Invocationaabf97c0e723426e842b3a45d6f43bda/NRestarts0
+are independently reread. Next observer19:20UTC. NL2 traffic remains a separate unretested FAIL.
+No production changes. Private `production-current-1638.json` and due161926 original readbacks retained.
+
+Storage: own completed pytest scratch181,907,456bytes retired after open-reference checks.24's
+unbooted zero-block sparsification preserves all image bytes, sizes and inodes;201,527,296bytes freed.
+23's stopped images are lossless gzip; its two NL archives moved with compressed and full decoded
+hash verification to `/home/joker/family-connect-native-r2-retained/technical23-archives` and recorded
+in `technical23/archive-relocation.result.json`; original reports/sources/authority stay unchanged.
+20/21/22 lossless repacking uses the existing checked helper. It is paused during24 measurement and
+resumed only after confirmed process cleanup. Before launch root free9,906,290,688bytes/8,579,323inodes,
+LinuxData13,321,826,304bytes/18,561,684inodes, above the unchanged12GiB admission reserve. Named new
+retention is23 archives plus24's failed image set, not permission to discard uncertain authority.
+
+### Read-batch source gate used by24
+
 The next source correction bounds independent reads to three workers in existing parent-boundary,
 resource, route-dependency and final stage readers. Per-host parent→inventory order remains serial;
 OWNER is checked before/after the completed batch. No native effects or ledger writes are concurrent.
