@@ -243,7 +243,8 @@ def test_existing_primitives_use_scoped_plan_but_readiness_stays_closed(native_p
         scoped={name: value[name] for name in ('candidate', 'previous', 'sources')})
     readiness = native_primitives.compatibility(value['previous'], value['candidate'])
     assert readiness['production_plan_available'] is True and readiness['status'] == 'NOT_READY'
-    assert 'NATIVE_STAGE_TERMINAL_TRANSLATION' in readiness['blockers']
+    assert 'EXACT_SOURCE_FULL_PHYSICAL_QUALIFICATION_REQUIRED' in readiness['blockers']
+    assert 'PRODUCTION_OPERATOR_SIGNATURE_REQUIRED' in readiness['blockers']
     commands = native_primitives.commands(value['candidate'])
     assert [entry.target for entry in commands['PREPARE_NEW_GENERATION']] == ['NL1', 'NL2']
     assert all(entry.primitive == 'PINNED_SCOPED_STDIN_PROGRAM' for entry in commands['PREPARE_NEW_GENERATION'])

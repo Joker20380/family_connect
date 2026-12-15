@@ -33,7 +33,7 @@ SOURCE_HASHES = {
     'owner_week_native_plan.py': '6671494b5b7891a6e331cf315a8f02c95f1cea6df51cb038feb60236fcbb7232',
     'owner_week_operator_approval.py': '939d31abfe20c3070fd62c43b55fd36ca5c7e53bff8fb579c2dd04112a07a137',
     'owner_week_login_adapter.py': '28e9c2e5a589fc424add4e63a4fa264613352f89a9d8d76e6ffa3ede05ff396d',
-    'owner_week_backend_primitives.py': '750ce0e5492371316d9d2ac4e3e5d01fef45a0846fcccd7ef4332eb3565b8fe0',
+    'owner_week_backend_primitives.py': '2679b831e4a0ca0f4585493bd28aa8a35f999da2631116c7ca9c15cc39ac8068',
 }
 Rejected = core.Rejected
 require = core.require
@@ -164,7 +164,7 @@ def consumer_bindings(generation):
 
 
 @guarded
-def issue_candidate(previous, created_at, operation, ports, consumer_template, tools, legacy_root):
+def issue_candidate(previous, created_at, operation, ports, consumer_template, tools, legacy_root, *, qualification=None):
     verify_sources()
     descriptor = previous.descriptor.value
     require(previous.origin in ('LEGACY_ACCEPTED', 'OFFLINE_ACCEPTED_GENERATION', 'SCOPED_FINITE_EMERGENCY',
@@ -199,6 +199,16 @@ def issue_candidate(previous, created_at, operation, ports, consumer_template, t
         cleanup=dict(executable=False, own=generation['cleanup']['resources'],
                      preserve=generation['retained_resources'], unknown='STOP_NO_REPLAY'),
         production_blockers=['OWNER_AUTHORIZATION_PROVIDER', 'PRODUCTION_BACKEND', 'PHYSICAL_ACCEPTANCE'])
+    if qualification is not None:
+        require(type(qualification) is dict and set(qualification) == {'root', 'files'}, 'QUALIFICATION_REFERENCE')
+        root = Path(qualification['root'])
+        require(root.is_absolute() and str(root) == qualification['root'] and '..' not in root.parts,
+                'QUALIFICATION_REFERENCE_PATH')
+        require(set(qualification['files']) == {'native-host-input.json', 'result.json', 'acceptance.json',
+                'launch.intent.json', 'source/issuance-sources.json'}, 'QUALIFICATION_REFERENCE_FILES')
+        for digest in qualification['files'].values():
+            checksum(digest)
+        document['physical_qualification'] = qualification
     return FrozenDocument.freeze(document)
 
 
@@ -209,7 +219,8 @@ def validate_candidate(plan, previous, tools, legacy_root):
             value['execution_authorization'] == 'NONE', 'CANDIDATE_SCHEMA')
     template = {unit: entry['before'] for unit, entry in value['consumer_transition']['units'].items()}
     expected = issue_candidate(previous, value['created_at'], value['operation'],
-                               value['generation']['ports'], template, tools, legacy_root)
+                               value['generation']['ports'], template, tools, legacy_root,
+                               qualification=value.get('physical_qualification'))
     require(expected.raw == plan.raw, 'PLAN_INTEGRITY')
     return value
 

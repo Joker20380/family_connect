@@ -734,6 +734,41 @@ def validate_native_file(path):
         report_sha256=issuance.core.digest(raw), preservation=envelope['preservation'], original_deadline_seconds=120)
 
 
+def read_native_qualification(reference):
+    from scripts import owner_week_production_contract as contract
+    from scripts import owner_week_operator_approval as approval
+    core = issuance.core
+    required = {'native-host-input.json', 'result.json', 'acceptance.json', 'launch.intent.json',
+                'source/issuance-sources.json'}
+    core.require(type(reference) is dict and set(reference) == {'root', 'files'} and
+        set(reference['files']) == required, 'QUALIFICATION_REFERENCE')
+    root = Path(reference['root'])
+    metadata = root.lstat()
+    core.require(root.is_absolute() and root.resolve() == root and stat.S_ISDIR(metadata.st_mode) and
+        metadata.st_uid == os.getuid() and stat.S_IMODE(metadata.st_mode) == 0o700, 'QUALIFICATION_ROOT_CUSTODY')
+    for name, digest in reference['files'].items():
+        binding = dict(sha256=contract.checksum(digest), uid=metadata.st_uid, gid=metadata.st_gid,
+            mode=0o644 if name.startswith('source/') else 0o600)
+        core.read_bound(root / name, binding, limit=32 << 20)
+    verdict = validate_native_file(root / 'native-host-input.json')
+    core.require(verdict == issuance.read(root / 'acceptance.json') and verdict['status'] == 'QUALIFIED_CANDIDATE' and
+        verdict['scope'] == approval.DISPOSABLE_SCOPE and verdict['production_authorization'] is False and
+        verdict['production'] == 'NOT_APPLIED', 'QUALIFICATION_INDEPENDENT_VERDICT')
+    commit, runner = verdict['source_commit'], verdict['runner_image']
+    core.require(type(commit) is str and len(commit) == 40 and all(character in '0123456789abcdef' for character in commit)
+        and type(runner) is str and runner.startswith('sha256:'), 'QUALIFICATION_NOT_PHYSICAL')
+    contract.checksum(runner.removeprefix('sha256:'))
+    capsule = verdict['source_capsule']
+    current = Path(__file__).resolve().parents[1]
+    core.require(set(capsule) == set((*sandbox.FILES, *runtime.SOURCE_FILES)) and
+        all(core.digest((current / name).read_bytes()) == digest for name, digest in capsule.items()),
+        'QUALIFICATION_EXECUTABLE_SOURCE_CHANGED')
+    return dict(status='PHYSICAL_QUALIFICATION_VERIFIED', scope=approval.DISPOSABLE_SCOPE,
+        reference_sha256=contract.sha(reference), accepted_generation_sha256=verdict['accepted_generation_sha256'],
+        source_capsule_sha256=contract.sha(capsule), runner_image=runner,
+        collect_to_switch_ns=verdict['collect_to_switch_ns'], production_authorization=False)
+
+
 def complete_native_host(root, inside_code, preserved, shutdown, command):
     producer = root / 'result.json'
     sandbox.save(root / 'native-host-input.json', dict(producer_sha256=sha(producer) if producer.exists() else None,

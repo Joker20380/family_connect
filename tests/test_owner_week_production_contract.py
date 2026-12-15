@@ -288,6 +288,24 @@ def test_legacy_four_omissions_reproduced_and_new_boundary_rejects(scenario, cas
         validate_raw(scenario, raw)
 
 
+def test_offline_candidate_binds_qualification_reference_without_granting_authority(scenario):
+    reference = dict(root='/offline-not-physical', files={name: '1' * 64 for name in
+        ('native-host-input.json', 'result.json', 'acceptance.json', 'launch.intent.json', 'source/issuance-sources.json')})
+    original = scenario['plan'].value
+    candidate = contract.issue_candidate(scenario['previous'], original['created_at'], original['operation'],
+        original['generation']['ports'], scenario['raw']['RU']['units'], scenario['tools'], scenario['root'],
+        qualification=reference)
+    assert candidate.sha256 != scenario['plan'].sha256
+    assert candidate.value['execution_authorization'] == 'NONE'
+    checked = contract.validate_candidate(candidate, scenario['previous'], scenario['tools'], scenario['root'])
+    assert checked['physical_qualification'] == reference
+    reference['root'] = '/offline/../foreign'
+    with pytest.raises(core.Rejected, match='QUALIFICATION_REFERENCE_PATH'):
+        contract.issue_candidate(scenario['previous'], original['created_at'], original['operation'],
+            original['generation']['ports'], scenario['raw']['RU']['units'], scenario['tools'], scenario['root'],
+            qualification=reference)
+
+
 def test_candidate_inventory_admission_integrity_and_no_authority(scenario):
     plan = scenario['plan']
     assert contract.validate_candidate(plan, scenario['previous'], scenario['tools'], scenario['root']) == plan.value

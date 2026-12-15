@@ -226,6 +226,27 @@ def test_pinned_sources_legacy_scope_and_authorization_remain_blocked(controller
     assert not list(controller.root.glob('*.json'))
 
 
+@pytest.mark.parametrize('switched', [False, True])
+def test_offline_readiness_rejects_stale_pre_switch_but_keeps_confirmed_switch_window(controller, scenario, monkeypatch, switched):
+    native = controller.native
+    native.scoped = dict(previous=scenario['previous'])
+    native.execution_context = (controller.root, controller.candidate, controller.admission)
+    native.execution_inventory = scenario['final']
+    if switched:
+        controller.store.reserve_operation_id(controller.candidate.value['operation'], controller.candidate.sha256,
+            controller.admission.sha256)
+        terminals = journal_for(scenario, scenario['now'] + 10)
+        for terminal in terminals[:adapter.STAGES.index('SWITCH_CONSUMERS') + 1]:
+            controller.store.persist_intent(terminal['intent'])
+            controller.store.persist_terminal(terminal)
+    monkeypatch.setattr(primitives.time, 'time', lambda: controller.admission.value['expires_at'] + 1)
+    if switched:
+        assert native.verify_readiness_window() == 'CONFIRMED_SWITCH_INDEPENDENT_CONTINUATION'
+    else:
+        with pytest.raises(core.Rejected, match='STALE_ADMISSION'):
+            native.verify_readiness_window()
+
+
 @pytest.mark.parametrize('method', ['native_plan', 'install_successor_grants', 'install_ru_route',
     'start_parallel_owner', 'verify_new_route', 'stage_consumers', 'qualify_consumers',
     'switch_consumers_once', 'verify_live_bindings', 'restore_owned_timers'])

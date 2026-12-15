@@ -1,5 +1,25 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Qualification-bound readiness,15December
+
+Checkpointf290e16089ed0b929d9db39b2a0d8970bef93428 is pushed/remote-verified. Existing candidate
+and operator-signature models now optionally bind a strict physical-report reference. The reader
+checks private custody, hashes, the independent full physical verdict, all exported receipt/ledger
+bindings, complete current executable capsule and real source/runner identifiers. Explicit OFFLINE
+fixtures cannot become a qualification. No new executor, ledger or authorization provider is added.
+
+Scoped production readiness derives its blockers from qualification, production-only pinned-key
+approval and direct collector provenance. Test approval never passes the production branch. Effects
+still require their current stage boundary and original switch TTL; no READY default or guard bypass
+is introduced. First disposable execution remains independent of a prior PASS.408 affected checks pass
+in166.90s against unchanged executable hashes. Physical qualification NOT_RUN, production NOT_APPLIED.
+Combined preboot944 checks pass in245.93s without skips and with frozen executable hashes. A final
+readiness-window refinement rejects stale pre-switch admission, while verified switch terminals keep
+their original deadline for independent continuation.219 affected checks pass in48.42s against the
+new frozen hashes, including stale-before/confirmed-after-switch regressions. Fresh06 now follows
+that exact source; prior prelaunch refusals are retained, never rewritten/replayed. The older944-run
+source result is not relabelled as a physical PASS or as the later executable source.
+
 ## Native host preservation05,15December
 
 Sourcebc112606d04ae342e0d193bf17240d917a3d373b is pushed/remote-verified. Fresh05 images pass

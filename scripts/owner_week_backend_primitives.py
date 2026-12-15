@@ -195,16 +195,45 @@ class PinnedPrimitives:
     def compatibility(self, previous, candidate):
         self.verify_sources()
         if self.scoped is not None:
+            from scripts import owner_week_operator_approval as approval
+            from scripts import owner_week_issuance_launch as qualification_reader
             composition = self.scoped_composition()
             core.require(self.scoped['candidate'].raw == candidate.raw and self.scoped['previous'] == previous,
                          'NATIVE_SCOPED_CANDIDATE_CHANGED')
-            return dict(status='NOT_READY', production_plan_available=True,
+            blockers, qualification = [], None
+            reference = candidate.value.get('physical_qualification')
+            if reference is None:
+                blockers.append('EXACT_SOURCE_FULL_PHYSICAL_QUALIFICATION_REQUIRED')
+            else:
+                try:
+                    qualification = qualification_reader.read_native_qualification(reference)
+                except (core.Rejected, OSError, KeyError, TypeError, ValueError) as error:
+                    blockers.append('PHYSICAL_QUALIFICATION_INVALID:' + str(error))
+            if type(self.authorization) is not approval.ProductionApprovalRequest:
+                blockers.append('PRODUCTION_OPERATOR_SIGNATURE_REQUIRED')
+            else:
+                try:
+                    core.require(self.authorization.previous == previous and
+                        self.authorization.candidate.raw == candidate.raw and self.authorization.commands ==
+                        {stage: [asdict(command) for command in commands] for stage, commands in self.commands(candidate).items()},
+                        'OPERATOR_APPROVAL_BINDINGS_CHANGED')
+                    contract.authorize_production(self.authorization, candidate)
+                except (core.Rejected, OSError, KeyError, TypeError, ValueError) as error:
+                    blockers.append('PRODUCTION_OPERATOR_APPROVAL_INVALID:' + str(error))
+            try:
+                core.require(type(self.live_inventory) is preflight.LiveInventory and self.execution_inventory is not None,
+                             'DIRECT_LIVE_COLLECTION_REQUIRED')
+                self.live_inventory.verify(self.execution_inventory['collector'], contract.SOURCE_HASHES['owner_week_preflight.py'])
+                self.verify_readiness_window()
+            except (core.Rejected, OSError, KeyError, TypeError, ValueError) as error:
+                blockers.append('LIVE_PREREQUISITES_UNVERIFIED:' + str(error))
+            return dict(status='NOT_READY' if blockers else 'READY', production_plan_available=True,
                 candidate_sha256=candidate.sha256, native_plan_sha256=composition['plan']['_sha256'],
                 authorization='DETACHED_EXISTING_OPERATOR_SIGNATURE_REQUIRED',
-                blockers=['NATIVE_STAGE_TERMINAL_TRANSLATION',
-                          'LOGIN_RESOURCE_CATALOG_AND_PHYSICAL_ACCEPTANCE', 'ACTUAL_SWITCH_TTL_PHYSICAL_ACCEPTANCE',
-                          'FINAL_COMPOSITION_PHYSICAL_ACCEPTANCE'],
-                collect_to_switch_seconds=None, production_effects=0)
+                blockers=blockers, qualification=qualification,
+                effect_conditions='PER_STAGE_CURRENT_BOUNDARY_AND_ORIGINAL_TTL_REQUIRED',
+                collect_to_switch_seconds=None if qualification is None else qualification['collect_to_switch_ns'] / 1e9,
+                production_effects=0)
         value = candidate.value
         generation = value['generation']
         blockers = ['OWNER_AUTHORIZATION_PROVIDER', 'LIVE_COLLECTOR_PROVENANCE_PROVIDER',
@@ -228,6 +257,22 @@ class PinnedPrimitives:
                     candidate_sha256=candidate.sha256, expected_legacy=expected,
                     actual_candidate=actual, blockers=blockers,
                     collect_to_switch_seconds=None, production_effects=0)
+
+    def verify_readiness_window(self):
+        from scripts import owner_week_durable_ledger as ledger
+        core.require(self.execution_context is not None, 'NATIVE_EXECUTION_CONTEXT_REQUIRED')
+        root, candidate, admission = self.execution_context
+        state = ledger.DurableLedger(root).inspect_operation(candidate.value['operation'])
+        core.require(not state['unknown'], 'NATIVE_READINESS_LEDGER_UNKNOWN')
+        switched = adapter.STAGES.index('SWITCH_CONSUMERS')
+        confirmed = state['effective_terminals'][:switched + 1]
+        if len(confirmed) == switched + 1 and confirmed[-1]['outcome'] == 'APPLIED':
+            transition.verify_journal(confirmed, candidate, admission, int(time.time()))
+            core.require(confirmed[-1]['effect_at'] < admission.value['expires_at'], 'SWITCH_OUTSIDE_ADMISSION')
+            return 'CONFIRMED_SWITCH_INDEPENDENT_CONTINUATION'
+        contract.validate_admission(admission, candidate, self.execution_inventory, self.scoped['previous'], int(time.time()))
+        self.live_inventory.switch_admission(candidate, self.scoped['previous'], self.scoped_composition()['plan'])
+        return 'ORIGINAL_LIVE_ADMISSION_CURRENT'
 
     def commands(self, candidate):
         value = candidate.value

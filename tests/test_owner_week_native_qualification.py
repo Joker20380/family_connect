@@ -118,6 +118,49 @@ def test_offline_native_report_format_reaches_all_final_gates(offline_report):
     assert verdict['production'] == 'NOT_APPLIED' and verdict['production_authorization'] is False
 
 
+def test_offline_report_cannot_be_promoted_to_production_qualification(offline_report):
+    root, report = offline_report
+    verdict = launch.validate_native_file(write_offline_report(root, report))
+    launch.sandbox.save(root / 'acceptance.json', verdict)
+    (root / 'source/issuance-sources.json').chmod(0o644)
+    reference = dict(root=str(root), files={name: launch.sha(root / name) for name in
+        ('native-host-input.json', 'result.json', 'acceptance.json', 'launch.intent.json', 'source/issuance-sources.json')})
+    with pytest.raises(Exception, match='QUALIFICATION_NOT_PHYSICAL'):
+        launch.read_native_qualification(reference)
+    reference['files']['result.json'] = '0' * 64
+    with pytest.raises(Exception, match='FILE_HASH'):
+        launch.read_native_qualification(reference)
+
+
+def test_offline_qualification_reader_requires_full_current_capsule(offline_report, monkeypatch):
+    root, report = offline_report
+    verdict = launch.validate_native_file(write_offline_report(root, report))
+    verdict.update(source_commit='1' * 40, runner_image='sha256:' + '2' * 64)
+    launch.sandbox.save(root / 'acceptance.json', verdict)
+    (root / 'source/issuance-sources.json').chmod(0o644)
+    reference = dict(root=str(root), files={name: launch.sha(root / name) for name in
+        ('native-host-input.json', 'result.json', 'acceptance.json', 'launch.intent.json', 'source/issuance-sources.json')})
+    monkeypatch.setattr(launch, 'validate_native_file', lambda path: verdict)
+    with pytest.raises(Exception, match='QUALIFICATION_EXECUTABLE_SOURCE_CHANGED'):
+        launch.read_native_qualification(reference)
+
+
+def test_offline_reader_composition_preserves_non_authorizing_scope(offline_report, monkeypatch):
+    root, report = offline_report
+    verdict = launch.validate_native_file(write_offline_report(root, report))
+    source = launch.Path(launch.__file__).resolve().parents[1]
+    capsule = {name: launch.sha(source / name) for name in (*launch.sandbox.FILES, *launch.runtime.SOURCE_FILES)}
+    verdict.update(source_commit='1' * 40, runner_image='sha256:' + '2' * 64, source_capsule=capsule)
+    launch.sandbox.save(root / 'acceptance.json', verdict)
+    (root / 'source/issuance-sources.json').chmod(0o644)
+    reference = dict(root=str(root), files={name: launch.sha(root / name) for name in
+        ('native-host-input.json', 'result.json', 'acceptance.json', 'launch.intent.json', 'source/issuance-sources.json')})
+    monkeypatch.setattr(launch, 'validate_native_file', lambda path: verdict)
+    result = launch.read_native_qualification(reference)
+    assert result['scope'] == approval.DISPOSABLE_SCOPE and result['production_authorization'] is False
+    assert result['reference_sha256'] == contract.sha(reference)
+
+
 @pytest.mark.parametrize('defect', ['vm_logout', 'pid_alive', 'duplicate', 'expiry_changed', 'concurrent_write',
     'missing_restart', 'no_material_change', 'forced_shutdown', 'unconfirmed_flush', 'source_changed'])
 def test_offline_native_report_rejects_missing_physical_obligation(offline_report, defect):

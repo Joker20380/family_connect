@@ -36,7 +36,11 @@ Image preboot04 found a reproduced NL→RU-only-launcher dependency. Role-local 
 153 affected checks pass with new frozen source.05 completes images, then refuses before VM because
 historical preservation incorrectly re-admits expired pins. Strict custody-only preservation fixes
 that defect;154 affected checks pass. Preserve05 without retry, finish qualification-bound readiness,
-then use fresh06 and run the physical path. No physical acceptance is claimed.
+then use fresh06 and run the physical path. The candidate now optionally binds the immutable physical
+report; production readiness independently checks exact-source qualification, existing operator approval
+and collector provenance instead of stale implementation blockers. Combined preboot944 checks pass;
+the final readiness-window refinement passes219 affected checks. Prepare fresh06 from the new freeze
+and execute the physical path. No physical acceptance or production authorization is claimed.
 Completion requires the final capsule's full physical path, independent native accepted-generation
 receipt, actual recovery/login and collect→switch proof, and a fresh immutable operator-review package.
 Current production observation is00:04:54UTC, scheduled1797293007/CRL27586, CLEANED3/3/no owners,

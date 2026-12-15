@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+Production readiness no longer lists already-implemented adapters as permanent blockers. A candidate
+can bind the exact immutable physical-report reference; that binding is covered by the existing
+operator signature. Independent report revalidation, byte-identical complete capsule, production-only
+operator approval and authenticated inventory are all required. Per-stage current boundaries and the
+original120s worker guard remain mandatory. Missing qualification/signature stays NOT_READY; disposable
+capability never grants production effects or requires an earlier physical PASS.408 affected checks pass
+in166.90s against unchanged executable hashes. Combined preboot passes944 checks in245.93s without
+skips. The final freshness refinement rejects stale pre-switch readiness while retaining independently
+confirmed post-switch continuation;219 affected checks pass in48.42s against its new frozen hashes.
+Prepare fresh06 from this exact source and execute the full VM path; these are not physical PASSes.
+
 Preparation05 completes all three images but host preservation refuses before launch/boot because
 it incorrectly re-admits the expired historical42-pin predecessor. Native preservation now checks
 only strict file custody/digests, explicitly not predecessor admission; live native admission remains
