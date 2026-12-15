@@ -85,25 +85,25 @@ confirmed termination. Real user-systemd installation/logout/relogin for this so
 ### Native completion matrix
 
 Current15December, not the historical R1 implementation table. All rows have scoped source/offline
-implementation. Latest33/b4f95a6e supplies six APPLIED terminals through staging+85s. The next fresh
-boundary refuses NATIVE_BOUNDARY_COMPLETION_STALE before QUALIFY intent, not a consumer timer or
-fixture-port refusal. Peer metadata/ephemeral range, coherent timer prestate/readback and staging
-permissions are reached physically in33. Completion-clock correction has321 source checks and
-root3/7; mandatory48-file gate2560 PASS/1 root-only SKIP/4subtests in297.47s on unchanged frozen39.
-Physical confirmation of this last correction remains pending.
-No completed switch/full receipt.32 is only an unbooted admission invocation error, not replayed.
-This mixed-source partial evidence is NOT a final accepted-source matrix or16/16 substitute.
-Full precollection starts at actual due−300s; observed timestamps, natural due/TTL and original120s
-admission remain unchanged. Actual completion is recorded separately, never used to refresh admission.
+implementation. Latest34/59587ddb supplies five APPLIED terminals through route verification+71s,
+then RESOURCE_READBACK_TIME on stage05's dispatch boundary, with a reserved stage intent but no
+staging command/effect. The completion-clock fix returned a comparison time inconsistent with the
+unchanged resource observation times. This integration is now corrected and covered by the actual
+collector→contract regression (455 affected checks). Full2560/4subtests/root3/7 belongs to59587ddb,
+not the last correction. Historical33/b4f95a6e still supplies staging effect+84s/terminal+85s and
+physical evidence for peer metadata/ports, coherent timers and staging permissions. No SWITCH or
+full receipt; no replay. Mixed-source partial evidence is NOT a final accepted-source matrix or16/16.
+Full precollection starts at actual due−300s; observation times, natural due/TTL and original120s
+admission are unchanged. Completion time is separate and never refreshes admission or observations.
 
 | Stage | Implementation | Physical evidence still required |
 | --- | --- | --- |
-| VALIDATE_PREDECESSOR | SOURCE/OFFLINE: scoped/disposable loaders and native stage acceptance | 33/b4f95a6e: APPLIED read-only terminal+13s; final-source chain still required |
-| LIVE_PREFLIGHT | SOURCE/OFFLINE: authenticated collector, immutable original window | 33: APPLIED read-only terminal+18s; collect5.356395s, SWITCH not run |
-| PREPARE_NEW_GENERATION | SOURCE/OFFLINE: two grants, independent resolutions, no replay | 33: APPLIED effect+30s/terminal+32s after resolution; full declared recovery set remains open |
-| STAGE_NEW_ROUTE | SOURCE/OFFLINE: RU preparation/OWNER command bridge and live resources | 33: APPLIED effect+52s/terminal+53s after planned death/resolution; full qualification remains |
-| VERIFY_NEW_ROUTE | SOURCE/OFFLINE: scoped pinned verifier and semantic acceptance | 33: APPLIED read-only terminal+69s; original120s not extended |
-| STAGE_CONSUMERS | SOURCE/OFFLINE: three carrier roots/four consumers, mounts/helpers and terminal bridge | 33: APPLIED effect+84s/terminal+85s; later boundary completion refused, final-source acceptance remains |
+| VALIDATE_PREDECESSOR | SOURCE/OFFLINE: scoped/disposable loaders and native stage acceptance | 34/59587ddb: APPLIED read-only terminal+12s; final-source chain still required |
+| LIVE_PREFLIGHT | SOURCE/OFFLINE: authenticated collector, immutable original window | 34: APPLIED read-only terminal+18s; collect5.417076s, SWITCH not run |
+| PREPARE_NEW_GENERATION | SOURCE/OFFLINE: two grants, independent resolutions, no replay | 34: APPLIED effect+29s/terminal+32s after resolution; full declared recovery set remains open |
+| STAGE_NEW_ROUTE | SOURCE/OFFLINE: RU preparation/OWNER command bridge and live resources | 34: APPLIED effect+52s/terminal+53s after planned death/resolution; full qualification remains |
+| VERIFY_NEW_ROUTE | SOURCE/OFFLINE: scoped pinned verifier and semantic acceptance | 34: APPLIED read-only terminal+71s; original120s not extended |
+| STAGE_CONSUMERS | SOURCE/OFFLINE: three carrier roots/four consumers, mounts/helpers and terminal bridge | Historical33/b4f95a6e: APPLIED+84s/+85s.34 stops before command; final-source acceptance remains |
 | QUALIFY_CONSUMERS | SOURCE/OFFLINE: scoped real consumer contracts | OLD/NEW × four consumers × both NLs in full run |
 | PREPARE_LOGIN_LAUNCHER | SOURCE/OFFLINE: bound installer, catalog and independent ownership | Actual install plus logout/relogin of final generation |
 | SWITCH_CONSUMERS | SOURCE/OFFLINE: original120s worker guard, drain and interruption resolution | Actual completed switch<120s, HTTP drain and no replay |

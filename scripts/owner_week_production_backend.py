@@ -1040,11 +1040,12 @@ class StageExecutor:
             contract.validate_admission(self.admission, self.candidate, self.inventory, self.previous,
                                         int(time.time()) if collected else now)
         if collected:
+            completed_at = now
             if completion_ns is None:
-                now = current.get('collection_completed_at')
+                completed_at = current.get('collection_completed_at')
                 completion_ns = current.get('collection_completed_monotonic_ns')
-            core.require(type(now) is int and type(completion_ns) is int and
-                         0 <= int(time.time()) - now < 2 and
+            core.require(type(completed_at) is int and type(completion_ns) is int and
+                         0 <= int(time.time()) - completed_at < 2 and
                          0 <= time.monotonic_ns() - completion_ns < 2_000_000_000,
                          'NATIVE_BOUNDARY_COMPLETION_STALE')
         return now, current, switch_receipt

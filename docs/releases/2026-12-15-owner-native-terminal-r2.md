@@ -2,6 +2,38 @@
 
 ## Current boundary
 
+Technical34/source59587ddb90e375d442ec58d2ca225afe69439adb is terminal NO_GO after213.025125219s,
+operation recovery-20261215-193351-4a216eef. Original collect1797363233/expiry1797363353;
+collect5.417075542s/preparation7.990288674s. Five terminal offsets: predecessor12, preflight18,
+grants effect29/terminal32, route52/53, verify71. Two planned process deaths/resolutions. Stage05
+intent exists, but there is no staging command intent/effect: its dispatch boundary refuses
+RESOURCE_READBACK_TIME. Last boundary took4.355833477s (post-reads1.069158829s). The earlier
+completion-clock patch preserved observed timestamps but incorrectly returned completion time as
+the contract's comparison time; the contract correctly rejected that mismatch. This is not a new
+timer failure or admission expiry. Original receipts, pending intent and UNKNOWN chains remain.
+Flush/graceful3/3, process cleanup true, container absent. No qualification/login/SWITCH/NEW issuance.
+
+Correction keeps contract observation time unchanged and uses completion time only for the existing
+separate wall/monotonic delivery guard. Actual original admission/effect-window checks are retained.
+The regression now calls the full collector→boundary contract, not just fresh_boundary:1FAIL/2PASS
+before,455 affected tests PASS/158.75s after. A mistyped nonexistent test path collected0 and is not
+a gate. New frozen39 is retained under completion-contract-frozen-source. Prior full2560/4subtests/
+root3/7 belongs to59587ddb; it is not reported as the last source's full gate. Finish bounded early
+qualification first, then final exact-source gates before a full natural attempt. Next fresh35;
+never replay34 or replace authority. No production/version/public artifact changes. Ordinary source
+revert is only for a new operation. Physical19's stopped images are now lossless archives at their
+original case directory:887,868,369B compressed, full decoded6,442,450,944B/hash verification3/3.
+Original reports, forced-stop NO_GO, frozen source and authority are unchanged; only the image
+representation changes. archive.result.json maps every original image hash to its archive. No
+replay or physical PASS is implied. All qualification gates remain fixed.
+34 prelaunch: root1,176,788,992B/8,582,252inodes; LinuxData12,931,158,016B/18,554,438inodes.
+Completed own test scratch185,479,168B retired with logs retained;33 archives860,191,140B relocated
+to the root technical33-archives directory with full decoded verification.23's original RU archive
+is now RU.img.xz at source (RU-image-repack.result.json), releasing63,551,889B; its NL archives
+remain at their recorded root paths.34 sparse allocation releases201,527,296B without byte changes.
+
+## Historical33 boundary
+
 Technical33/sourceb4f95a6e07fe8d36d0429025414e0e9e539eac9c is terminal NO_GO after219.239588563s,
 operation recovery-20261215-191056-23fde5e3. Collect5.356395476s/preparation7.708038932s; original
 collection1797361857/expiry1797361977. Six stage terminals: predecessor+13, preflight+18, grants

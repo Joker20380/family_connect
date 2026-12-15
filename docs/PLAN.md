@@ -24,14 +24,16 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,15December.**
-Latest33/b4f95a6e is retained NO_GO, not running/replayable. Six native stage terminals through
-staging+85s, then NATIVE_BOUNDARY_COMPLETION_STALE before QUALIFY intent. Collect5.356395s,
-preparation7.708039s; original120s unchanged, flush/graceful3/3.32 is only an unbooted admission
+Latest34/59587ddb is retained NO_GO, not running/replayable. Five native terminals through route
+verification+71s; stage05 intent reserved, RESOURCE_READBACK_TIME before staging command. Collect
+5.417076s/preparation7.990289s; original120s unchanged, flush/graceful3/3. Historical33/b4f95a6e
+retains six terminals through staging+85s.32 is only an unbooted admission
 invocation error, physical_attempts=0;33 used fresh images/authority and verified retention inputs.
-Completion-clock correction preserves all observation timestamps and original admission while
-recording actual assembly completion;321 affected checks/57.61s PASS. Mandatory48-file gate:
-2560 PASS/1 root-only SKIP/4subtests in297.47s on unchanged frozen39; root3/7 passes separately.
-No final-source physical receipt. Next: fresh bounded34 after custody/capacity checks; no full
+Completion-clock integration now also passes unchanged observation time to the boundary contract;
+the actual completion clock remains separate. Extended collector→contract regression reproduces
+34's defect;455 affected checks PASS/158.75s on frozen39. Full2560/4subtests/root3/7 belongs to
+59587ddb, not the last correction; repeat the final gate before full natural qualification.
+No final-source physical receipt. Next: fresh bounded35 after custody/capacity checks; no full
 multi-hour attempt until early path passes.
 Dependencies: exact source/environment; real guest imports/permissions and full-scenario service
 lifetimes; current read-only predecessor; retained authority; final validator including graceful stop.

@@ -143,9 +143,10 @@ def test_offline_boundary_completion_preserves_observation_times_and_original_ad
             controller.fresh_boundary(adapter.STAGES[0], scenario['now'], None, None)
     else:
         checked_at, snapshot, confirmed = controller.fresh_boundary(adapter.STAGES[0], scenario['now'], None, None)
+        controller.check_boundary(adapter.STAGES[0], checked_at, snapshot)
         assert snapshot['observed_at'] == scenario['now']
         assert all(value['observed_at'] == scenario['now'] for value in snapshot['resources'].values())
-        assert checked_at == scenario['now'] + assembly_seconds
+        assert checked_at == scenario['now']
         assert confirmed is None
     assert controller.admission.value == admission_before
     assert inspect(controller.candidate.value['operation'])['intents'] == []

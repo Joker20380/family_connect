@@ -3,25 +3,25 @@
 ## Current R2 continuation — 15 December, single session
 
 Selected task: OWNER-NATIVE-TERMINAL-CONTINUATION-R2. No production apply or delegation.
-Latest physical technical33/sourceb4f95a6e is terminal NO_GO after219.239589s; no active native run.
-Operation recovery-20261215-191056-23fde5e3. Collect5.356395s/preparation7.708039s, original
-collection1797361857/expiry1797361977. Six APPLIED stage terminals through STAGE_CONSUMERS+85s
-(effect+84s), two planned process deaths/resolutions. Before QUALIFY intent, the fresh boundary
-refuses NATIVE_BOUNDARY_COMPLETION_STALE. Its collection took10.092282s, including2.058564s after
-command reads; the completion guard used an intermediate observation timestamp. No qualification,
-login installation, SWITCH or NEW scheduled issuance. Original UNKNOWN/resolution chain retained;
-flush/graceful3/3 and cleanup confirmed, no replay.32 was a separate preboot invocation error:
+Latest physical technical34/source59587ddb is terminal NO_GO after213.025125s; no active native run.
+Operation recovery-20261215-193351-4a216eef. Collect5.417076s/preparation7.990289s, original
+collection1797363233/expiry1797363353. Five APPLIED terminals through VERIFY_NEW_ROUTE+71s,
+two planned deaths/resolutions. Stage05 intent exists, but its dispatch boundary refuses
+RESOURCE_READBACK_TIME before any staging command: the preceding completion fix accidentally
+passed completion time to a contract requiring the unchanged observation time. No staging effect
+in34, qualification, login installation, SWITCH or NEW issuance. Historical33/b4f95a6e remains the
+furthest physical evidence (six terminals, staging effect+84s/terminal+85s). Original UNKNOWN and
+reserved-intent chains remain, flush/graceful3/3 and cleanup confirmed, no replay.32 was a preboot error:
 wrong retained-list, ISSUANCE_R3_RETENTION_COUNTS, physical_attempts=0; original admission retained.
 33 uses the verified disjoint historical19/retained3 lists and fresh images/authority, not a32 replay.
 
-Correction after33 records actual collection completion separately from unchanged observed_at and
-resource timestamps. Original120s admission is still checked against actual wall time; completion
-delivery must remain below2s on wall and monotonic clocks. Exact rendered regression1FAIL/2 controls
-before;321 affected checks PASS/57.61s. Mandatory48-file gate:2560 PASS/1 root-only SKIP/4subtests
-in297.47s on unchanged frozen39; separate root3 tests/7 variants PASS. No final-source PHYSICAL PASS.
-Prior peer-port, coherent staging/readback
-and source-owner/import fixes are reached in33, not merely the old16/16 matrix.
-Next: fresh bounded34 through the remaining early stages after custody/capacity checks;
+Correction after34 preserves observation time both in the snapshot and when calling the existing
+boundary contract; completion has its own wall/monotonic check. Original120s is checked at actual
+execution time. The extended collector→contract regression reproduces RESOURCE_READBACK_TIME;
+455 affected tests PASS/158.75s on frozen39. Prior full2560/4subtests/root3/7 belongs to59587ddb,
+not the last correction; final full gate remains before a full natural attempt. No PHYSICAL PASS.
+Earlier source-owner/import, peer-port and coherent staging/readback fixes are reached in33.
+Next: fresh bounded35 through the remaining early stages after custody/capacity checks;
 no full natural wait until that path passes. Full collection lead is actual due−300s; due/TTL and
 admission are unchanged. Expected full waits remain about2h25m then2h30m, with native switch<120s
 and final readers/logout/flush/poweroff/validator5–15m; announce actual start/end before full launch.
