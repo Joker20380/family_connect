@@ -256,6 +256,8 @@ def test_offline_native_completion_requires_real_logout_and_later_health_calls(t
                 return dict(status='PAM_AND_TEST_AGENT_OBSERVED', scope='OFFLINE_ONLY')
             if action == 'issuance-native-materials':
                 return dict(next_due=0, material=dict(scope='OFFLINE_ONLY', reports=kwargs['reports']))
+            if action == 'issuance-native-clock':
+                return dict(scope='OFFLINE_ONLY')
             if action == 'issuance-native-status':
                 return dict(units={name: dict(MainPID='0', Result='success', ExecMainStatus='0',
                     ExecMainExitTimestampMonotonic='100') for name in (execution.RENEWAL, execution.DIRECTORY)})
@@ -273,8 +275,10 @@ def test_offline_native_completion_requires_real_logout_and_later_health_calls(t
         calls.append(('offline-export', dict(label=label, **kwargs)))
         return dict(scope='OFFLINE_ONLY', physical_acceptance=False)
     monkeypatch.setattr(launch, 'export_native_readback', offline_export)
-    report = launch.complete_native_execution(tmp_path, dict(RU=controller), {}, '/offline/request.json')
+    report = launch.complete_native_execution(tmp_path, {role: controller for role in launch.issuance.ROLES},
+        {}, '/offline/request.json')
     assert report['status'] == 'NATIVE_EXECUTION_COMPLETE_UNVALIDATED'
+    assert sum(action == 'issuance-native-clock' for action, arguments in calls) == 6
     assert [arguments['attempt'] for action, arguments in calls if action == 'login-native-close'] == [1, 2]
     assert [arguments['attempt'] for action, arguments in calls if action == 'login-native-open'] == [2]
     assert [arguments['label'] for action, arguments in calls if action == 'offline-export'] == ['accepted', 'relogin', 'next-week']

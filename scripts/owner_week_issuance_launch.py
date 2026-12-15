@@ -48,6 +48,16 @@ def snapshots(guests, operation=None):
     return {role: guest.request('issuance-snapshot', operation=operation) for role, guest in guests.items()}
 
 
+def native_materials(guests, reports, *, before=None):
+    started = time.monotonic_ns()
+    clocks = {role: guests[role].request('issuance-native-clock') for role in issuance.ROLES}
+    sandbox.require(time.monotonic_ns() - started < 15_000_000_000, 'ISSUANCE_NATIVE_CLOCK_COLLECTION_STALE')
+    request = dict(reports=reports, clocks=clocks)
+    if before is not None:
+        request['before'] = before
+    return guests['RU'].request('issuance-native-materials', **request)
+
+
 def wait_cycle(controller, consumer, activation, *, after_exit=0, timeout=100, status_action='issuance-status'):
     service = execution.DIRECTORY if consumer == 'directory' else execution.RENEWAL
     timer = service.replace('.service', '.timer')
@@ -217,7 +227,7 @@ def complete_native_execution(root, guests, report, filename):
     report['native_phase'] = 'INTERMEDIATE_NATURAL_RENEWAL'
     initial = snapshots(guests)
     report['native_accepted_snapshot'] = initial
-    current = controller.request('issuance-native-materials', reports=initial)
+    current = native_materials(guests, initial)
     report['native_accepted_material'] = current
     previous_operation = initial['RU']['transaction']['operation_id']
     deadline = time.monotonic() + 10000
@@ -241,7 +251,7 @@ def complete_native_execution(root, guests, report, filename):
             break
         time.sleep(1)
     report['native_post_renewal_snapshot'] = snapshots(guests, operation)
-    report['native_post_renewal_material'] = controller.request('issuance-native-materials', reports=report['native_post_renewal_snapshot'])
+    report['native_post_renewal_material'] = native_materials(guests, report['native_post_renewal_snapshot'])
     issuance.verify_material_change(current['material'], report['native_post_renewal_material']['material'])
     report['native_phase'] = 'FRESH_NEXT_WEEK_PREDECESSOR_READBACK'
     report['native_next_week_readback'] = export_native_readback(root, controller, filename, 'next-week', next_week=True)
@@ -287,7 +297,8 @@ def native_initial_execution(root, guests, report):
         after_exit=int(cycle['units'][execution.RENEWAL]['ExecMainExitTimestampMonotonic']))
     operation = controller.request('issuance-snapshot')['transaction']['operation_id']
     current = snapshots(guests, operation)
-    material = controller.request('issuance-native-materials', reports=current, before=initial)
+    sandbox.save(Path(root) / 'native-initial-material-inputs.json', dict(before=initial, after=current, cycle=cycle))
+    material = native_materials(guests, current, before=initial)
     report['native_initial_schedule'] = dict(directory=directory, renewal=renewal, cycle=cycle,
         before=initial, after=current, material=material)
     sandbox.save(Path(root) / 'native-initial-schedule.json', report['native_initial_schedule'])

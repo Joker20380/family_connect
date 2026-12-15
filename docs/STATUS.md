@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+Physical14 (source1b07d8275153a9f889fc0d66bdad0c39a271dd76) reaches genuine OLD scheduled
+issuance: scheduled-1797306372-ee121dd060586357 is COMMITTED. Separate stopped-disk readback
+verifies all three CLEANED archive manifests/members and absence of owners. The overall run remains
+NO_GO: its current-material guard refuses ISSUANCE_NATIVE_MATERIAL_STALE at117.72s before native
+StageExecutor. The old combined refusal did not retain the exact failed comparison; guest diagnostics
+show non-common wall clocks. A red regression reproduces rejection of fresh monotonic observations
+under that cross-VM wall-clock comparison. Freshness now checks each guest's own monotonic/boot
+readback plus the original15s RU batch window; material equality checks remain strict and unchanged.
+New material inputs and independent observations are preserved before validation, with distinct
+failure reasons.263 affected checks pass in14.60s. Next fresh15;14 is never replayed or upgraded to
+full physical acceptance. Production NOT_APPLIED, latest production strict remains02:50:07UTC.
+
 Physical13 (source1c6d7fc944e1860d9eb07b2bc890cac99a329ad7) confirms both actual OLD routes,
 publishes the initial catalog and independently seals the disposable initial baseline. It then refuses
 the first directory timer activation's pre-read at61.01s: systemctl show loaded an inactive timer,

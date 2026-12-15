@@ -115,6 +115,24 @@ def referenced_unit_snapshot(attempt=0):
     return dict(monotonic_ns=time.monotonic_ns(), boot_id=boot(), units=values)
 
 
+def validate_native_material_readback(reports, clocks, current):
+    sandbox.require(type(clocks) is dict and set(reports) == set(clocks) == set(issuance.ROLES),
+                    'ISSUANCE_NATIVE_MATERIAL_CLOCK_SET')
+    for role, report in reports.items():
+        clock = clocks[role]
+        sandbox.require(clock['role'] == report['role'] == role and clock['boot_id'] == report['boot_id'] and
+            type(clock['monotonic_ns']) is int and type(report['observed_monotonic_ns']) is int and
+            0 <= clock['monotonic_ns'] - report['observed_monotonic_ns'] < 15_000_000_000,
+            'ISSUANCE_NATIVE_MATERIAL_CLOCK_STALE')
+    sandbox.require(current['boot_id'] == reports['RU']['boot_id'] and
+        reports['RU']['observed_monotonic_ns'] <= clocks['RU']['monotonic_ns'] <= current['observed_monotonic_ns'] and
+        0 <= time.monotonic_ns() - reports['RU']['observed_monotonic_ns'] < 15_000_000_000,
+        'ISSUANCE_NATIVE_MATERIAL_RU_WINDOW')
+    for field in ('authority', 'directories', 'transaction'):
+        sandbox.require(current.get(field) == reports['RU'].get(field),
+                        'ISSUANCE_NATIVE_MATERIAL_CHANGED_' + field.upper())
+
+
 def process_sample(native_consumer=None):
     interpreter = '/opt/apps/family_connect/friends-access/venv/bin/python'
     allowed = [[interpreter, '-I', issuance.LAUNCHER, '--runtime', runtime.native.RUNTIME,
@@ -1938,16 +1956,18 @@ def guest_action(action, request):
     if action == 'issuance-native-status':
         native_fixture_guard()
         return unit_snapshot()
+    if action == 'issuance-native-clock':
+        clock_role, specification = native_fixture_guard()
+        return dict(role=clock_role, scope=specification['scope'], boot_id=boot(), monotonic_ns=time.monotonic_ns())
     if action == 'issuance-native-materials':
         native_fixture_guard()
         sandbox.require(role == 'RU', 'ISSUANCE_NATIVE_MATERIAL_RU_ONLY')
         reports = request['reports']
         current = validator.snapshot_role('RU', operation=reports['RU'].get('transaction', {}).get('operation_id'))
-        sandbox.require(current['authority'] == reports['RU']['authority'] and
-            current['directories'] == reports['RU']['directories'] and
-            current.get('transaction') == reports['RU'].get('transaction') and
-            all(0 <= time.time() - value['observed_at'] < 15 for value in reports.values()),
-            'ISSUANCE_NATIVE_MATERIAL_STALE')
+        sandbox.save(TEST / ('issuance-native-material-observation-' + str(time.monotonic_ns()) + '.json'),
+            dict(scope='UNCONFIRMED_INDEPENDENT_MATERIAL_READBACK', reports=reports,
+                clocks=request.get('clocks'), current=current, accepted_generation=False))
+        validate_native_material_readback(reports, request.get('clocks'), current)
         material = validator.public_materials(reports)
         from credential_renewal import THRESHOLD
         due = min(node[field] - THRESHOLD[kind] for node in material['nodes'].values()

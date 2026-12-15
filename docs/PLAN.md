@@ -63,15 +63,20 @@ the active-proxy guard remains unchanged. Red regression and171 affected checks 
 as NO_GO.13 confirms both OLD routes and seals the independent initial baseline, then its first
 schedule pre-read loses an inactive unit between systemctl show and busctl GetUnit. The existing
 sd-bus helper now holds short-lived unit references across snapshot/confirmation and closes on all
-paths; it never starts/stops a service. Red regressions and248 affected checks pass. Preserve13 NO_GO;
-next fresh14. Neither actual baseline scheduling nor the StageExecutor has run yet.
+paths; it never starts/stops a service. Red regressions and248 affected checks pass.14 reaches genuine
+OLD scheduled operation1797306372, COMMITTED, with separate stopped-disk CLEANED3/3 archive/member
+readback and no owners. Its overall current-material read refuses the combined STALE guard before
+StageExecutor. Cross-VM wall-clock freshness is reproducibly incorrect; each guest's same-boot
+monotonic age and the unchanged15s RU batch window now replace it. Material equality stays strict,
+and independent input/readback evidence is saved before validation with distinct failure reasons.
+263 affected checks pass. Preserve14 NO_GO; next fresh15, native transition still unexecuted.
 No physical acceptance or production authorization is claimed.
 Completion requires the final capsule's full physical path, independent native accepted-generation
 receipt, actual recovery/login and collect→switch proof, and a fresh immutable operator-review package.
 Production post-due observation is02:50:07UTC: scheduled1797302918 (start02:48:38)/CRL27587,
 CLEANED3/3/no owners, expiry06:49:06UTC/due05:19:06UTC; no manual renewal or production changes.
-The separate12s journal read timed out, not a renewal failure.14 must use the corrected frozen capsule;
-continue the physical path and do not replay consumed06/07/08/09/10/12/13 or superseded unbooted11.
+The separate12s journal read timed out, not a renewal failure.15 must use the corrected frozen capsule;
+continue the physical path and do not replay consumed06/07/08/09/10/12/13/14 or superseded unbooted11.
 
 ### Historical R2 checkpoints — not additional active NEXTs
 

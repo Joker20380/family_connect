@@ -16,6 +16,47 @@ from scripts import owner_week_issuance_sandbox as issuance
 from scripts import owner_week_issuance_execution as execution
 
 
+@pytest.mark.parametrize('defect', [None, 'old', 'future', 'boot', 'missing', 'authority', 'directory', 'transaction',
+    'ru-old', 'ru-boot', 'ru-confirmation-future', 'noninteger'])
+def test_native_material_freshness_uses_each_guest_monotonic_clock(monkeypatch, defect):
+    reports = {role: dict(role=role, boot_id='offline-' + role, observed_at=100 + index,
+        observed_monotonic_ns=(10 + index) * 1_000_000_000) for index, role in enumerate(issuance.ROLES)}
+    reports['RU'].update(authority=dict(crl='offline'), directories={}, transaction=dict(state='COMMITTED'))
+    current = copy.deepcopy(reports['RU'])
+    current['observed_monotonic_ns'] += 2_000_000_000
+    clocks = {role: dict(role=role, boot_id=value['boot_id'], monotonic_ns=value['observed_monotonic_ns'] + 1_000_000_000)
+              for role, value in reports.items()}
+    monkeypatch.setattr(execution.time, 'time', lambda: 100.5)
+    monkeypatch.setattr(execution.time, 'monotonic_ns', lambda: 13_000_000_000)
+    if defect == 'old':
+        clocks['NL1']['monotonic_ns'] += 15_000_000_000
+    elif defect == 'future':
+        clocks['NL1']['monotonic_ns'] = reports['NL1']['observed_monotonic_ns'] - 1
+    elif defect == 'boot':
+        clocks['NL1']['boot_id'] = 'another-boot'
+    elif defect == 'missing':
+        del clocks['NL1']
+    elif defect == 'authority':
+        current['authority'] = {}
+    elif defect == 'directory':
+        current['directories'] = dict(changed=True)
+    elif defect == 'transaction':
+        current['transaction'] = dict(state='PARTIAL')
+    elif defect == 'ru-old':
+        monkeypatch.setattr(execution.time, 'monotonic_ns', lambda: 25_000_000_000)
+    elif defect == 'ru-boot':
+        current['boot_id'] = 'another-boot'
+    elif defect == 'ru-confirmation-future':
+        clocks['RU']['monotonic_ns'] = current['observed_monotonic_ns'] + 1
+    elif defect == 'noninteger':
+        clocks['NL1']['monotonic_ns'] = 1.0
+    if defect:
+        with pytest.raises(Exception, match='ISSUANCE_NATIVE_MATERIAL'):
+            execution.validate_native_material_readback(reports, clocks, current)
+    else:
+        execution.validate_native_material_readback(reports, clocks, current)
+
+
 @pytest.mark.parametrize('role', issuance.ROLES)
 def test_native_verifier_inputs_are_role_local_and_never_copy_ru_authority(role):
     configurations = runtime.verifier_configuration_sources(role)

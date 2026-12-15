@@ -1,5 +1,30 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Physical14 genuine initial issuance and clock-domain freshness,15December
+
+Source1b07d8275153a9f889fc0d66bdad0c39a271dd76 is pushed/remote-verified.14 preboot/seals/keys
+pass; ext4 available before launch is13,291,040,768bytes. The reference-protected collector proceeds
+through actual directory and renewal timers. Operation scheduled-1797306372-ee121dd060586357 is
+COMMITTED. An independent stopped-disk readback verifies CLEANED3/3, every archive member hash,
+the completed-ledger manifest hashes and absence of residual owner/operation files. This is a separate
+historical readback linked to retention, not a rewrite or full acceptance of the original run.
+
+At117.72s the current-material endpoint rejects ISSUANCE_NATIVE_MATERIAL_STALE, before StageExecutor.
+The former conjunction did not preserve its input batch or identify which comparison failed, so that
+specific failed comparison remains unproven. Separate diagnostics show non-common guest wall clocks
+(later NL1 diagnostic time precedes RU by0.158s). A red regression independently demonstrates the
+code defect: fresh same-boot monotonic observations can be rejected as future wall-clock samples.
+
+The same native collectors now obtain a local monotonic/boot confirmation from each guest. They
+enforce each observation's age below15s and the full RU batch below the original15s, never comparing
+different monotonic domains or extending the120s switch admission. Authority/directory/transaction
+equality stays strict. Input batches and independent current readbacks are recorded before validation;
+failure reasons now distinguish stale clocks from changed material.263 affected checks pass in14.60s
+with frozen hashes. The first run exposed one outdated offline controller fixture; it is updated for
+the additional clock reads, not bypassed.14 remains NO_GO; fresh15 must qualify the exact new capsule.
+Production remains unchanged/NOT_APPLIED. Own03/04-RU/06 images and later failed images retain exact
+decompressed bytes with separate archival receipts; global bases, historical UNKNOWN and42pins remain.
+
 ## Physical13 initial baseline and transient unit reference gap,15December
 
 Source1c6d7fc944e1860d9eb07b2bc890cac99a329ad7 is pushed/remote-verified.13 passes preboot/seal
