@@ -4,6 +4,8 @@ import hashlib
 import base64
 import ast
 import copy
+from contextlib import contextmanager
+import itertools
 from dataclasses import asdict
 import json
 import os
@@ -433,7 +435,108 @@ def native_executor_request(filename):
     return executor
 
 
+@contextmanager
+def native_execution_timing(filename):
+    from scripts import owner_week_successor as core
+    filename = Path(filename).absolute()
+    bound = core.binding(filename)
+    core.require(os.geteuid() != 0 and bound['uid'] == os.geteuid() and bound['mode'] == 0o600 and
+                 filename.is_relative_to(Path.home()), 'NATIVE_TIMING_PRIVATE_INPUT')
+    descriptor = os.open(filename.parent / ('execution-timing-' + str(os.getpid()) + '.jsonl'),
+        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    selected = {
+        'owner_week_issuance_execution': {'native_executor_request', '_run_native_executor'},
+        'owner_week_production_backend': {'authorize', 'native_preboot', 'execute_native_stage',
+            'continue_native_execution', 'collect_boundary', 'fresh_boundary', 'persist_intent',
+            'dispatch_reserved_native_stage', 'boundary', 'accept_command_stage', 'inspect_locked',
+            'evaluate', 'resolve_locked', 'invoke_locked', 'write_file', 'source_manifest'},
+        'owner_week_backend_primitives': {'isolated_readiness', 'authorize_disposable', 'native_plan',
+            'verify_sources', 'scoped_composition', '_build_scoped_composition', 'commands',
+            'command_acceptance', 'command_dependencies', 'read_command', 'read_command_batch'},
+        'owner_week_operator_approval': {'verify_disposable_environment', 'verify_disposable_signature',
+            'read_disposable_targets', 'read_target'},
+        'owner_week_native_plan': {'load_bound_plan', 'composition'},
+        'owner_week_durable_ledger': {'read', 'write', 'inspect_operation', 'inspect_locked'},
+        'owner_week_command_acceptance': {'__init__', 'verify'},
+        'owner_week_successor': {'legacy_components'},
+        'subprocess': {'run', 'communicate', 'wait'},
+        'json': {'loads'},
+    }
+    local = threading.local()
+    write_lock = threading.Lock()
+    code_selected = {}
+    sequence = itertools.count(1)
+    def profile(frame, event, argument):
+        code = frame.f_code
+        if event.startswith('c_'):
+            if argument is not os.fsync:
+                return
+            name, entering = 'os.fsync', event == 'c_call'
+        else:
+            if event not in ('call', 'return'):
+                return
+            if code not in code_selected:
+                module = frame.f_globals.get('__name__', '').rsplit('.', 1)[-1]
+                code_selected[code] = (code.co_name in selected.get(module, ()) or
+                    code.co_name in selected.get(Path(code.co_filename).stem, ()) or
+                    code.co_name in ('remote_json', 'remote', 'qualify', '_source_proofs', 'fresh') and
+                    Path(code.co_filename).name.startswith(('fc_', 'owner_week_')))
+            if not code_selected[code]:
+                return
+            name, entering = Path(code.co_filename).name + ':' + code.co_name, event == 'call'
+        stack = getattr(local, 'stack', None)
+        if stack is None:
+            stack = local.stack = []
+        timestamp = time.monotonic_ns()
+        if entering:
+            values = frame.f_locals
+            binding = dict(stack[-1]['binding']) if stack else {}
+            for key in ('stage', 'index', 'role', 'node'):
+                value = values.get(key)
+                if type(value) in (str, int):
+                    binding[key] = value
+            command = values.get('command')
+            if command is not None and type(getattr(command, 'stage', None)) is str:
+                binding.update(stage=command.stage, command_sha256=core.digest(core.canonical(asdict(command))))
+            for key in ('stage_intent', 'intent', 'plan', 'config'):
+                value = values.get(key)
+                if type(value) is dict:
+                    for field in ('operation', 'stage', 'index'):
+                        if type(value.get(field)) in (str, int):
+                            binding[field] = value[field]
+            program = values.get('program')
+            if type(program) is str:
+                binding['program_sha256'] = core.digest(program.encode())
+            stack.append(dict(scope='DIAGNOSTIC_NOT_AUTHORITY', pid=os.getpid(), thread=threading.get_ident(),
+                span=next(sequence), parent=stack[-1]['span'] if stack else None, name=name,
+                started_monotonic_ns=timestamp, binding=binding))
+        elif stack:
+            record = stack.pop()
+            record['finished_monotonic_ns'] = timestamp
+            if name.endswith(':boundary'):
+                record['prepared_boundary'] = {key: frame.f_locals.get(key) for key in
+                    ('prepared_reason', 'prepared_age_ns')}
+            raw = core.canonical(record) + b'\n'
+            with write_lock:
+                written = os.write(descriptor, raw)
+                core.require(written == len(raw), 'NATIVE_TIMING_SHORT_WRITE')
+    previous, previous_threads = sys.getprofile(), threading.getprofile()
+    try:
+        threading.setprofile(profile)
+        sys.setprofile(profile)
+        yield
+    finally:
+        sys.setprofile(previous)
+        threading.setprofile(previous_threads)
+        os.close(descriptor)
+
+
 def run_native_executor(filename):
+    with native_execution_timing(filename):
+        return _run_native_executor(filename)
+
+
+def _run_native_executor(filename):
     from scripts import owner_week_operator_approval as approval
     from scripts import owner_week_production_contract as contract
     executor = native_executor_request(filename)

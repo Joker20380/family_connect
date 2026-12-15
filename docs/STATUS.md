@@ -1,5 +1,23 @@
 # Текущее состояние / Current state
 
+## Active timing closure — bounded41 not yet launched
+
+TIMING-CLOSURE continues from published ddc86d8, single session, production mutations0.
+40's unmeasured30.537384s remains UNKNOWN: no retrospective CPU/overhead attribution.
+Candidate parallelizes only the three independent authenticated disposable-environment reads;
+all per-node identity, boot, network, custody, credentials and elapsed guards remain.
+The existing guest runner now records private monotonic diagnostic call intervals, stage/command
+bindings, subprocess/fsync intervals and prepared-boundary age/reason; these are not authority.
+No live-read cache, ledger redesign, worker increase in existing readers or deadline change.
+641 targeted checks PASS, including JSON roundtrip13 stages (the previous11 included).
+Real host pure preparation20 cycles:0.916377s uninstrumented,1.216458s instrumented; this measures
+diagnostic cost, not a VM speedup. Final frozen39-file gate:2636 PASS/1 root-only skip/4 subtests,
+368.58s; isolated root gate3 tests/7 credential variants PASS0.480s. A diagnostic entrypoint/frozen-RPC
+coverage regression was reproduced and fixed before freezing;3 diagnostic tests PASS. Earlier
+interrupted2238-pass gate is preparation evidence only, not the final candidate gate.
+Login/SWITCH performance and available120s margin remain UNKNOWN until the single authorized bounded41.
+Full natural-run NOT_RUN; R2 NOT_ACCEPTED. Existing emergency OWNER and00:50UTC observer preserved.
+
 ## Current R2 continuation — 39 fixed, bounded40 deadline refusal, 15 December UTC
 
 Selected OWNER-NATIVE-TERMINAL-CONTINUATION-R2, SINGLE SESSION; no production apply/delegation.

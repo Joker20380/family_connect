@@ -24,6 +24,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,15December evening.**
+Current subtask: TIMING-CLOSURE, one bounded41 authorized only after exact candidate gates.
+Parallel disposable RU/NL1/NL2 authorization reads and private runner interval diagnostics are under
+verification;641 targeted checks PASS, JSON roundtrip13 stages. Final39-file candidate2636 PASS/1
+root-only skip/4 subtests368.58s; root3/7 separately PASS.40's30.537384s gap is still UNKNOWN.
+No ledger cache/contract relaxation; original120s applies through actual SWITCH, not all later cleanup.
+Before launch report preparation/transition/cleanup estimates and unknown login/SWITCH costs.
+After41 retain its outcome, complete timing/independent reads, CAS/storage checkpoint and stop physical
+attempts; no automatic42 or full natural-run. Production mutations0 and existing observer preserved.
 39/sourcecd7936c0 is FAIL/UNKNOWN, not active: recovery-20261215-212309-b2938e03.
 First guard RESOLUTION_SEMANTICS_CHANGED: computed qualification route tuples differ from persisted
 JSON lists. Producer+117s and command APPLIED resolution+118s, original collect1797369790/expiry1797369910.

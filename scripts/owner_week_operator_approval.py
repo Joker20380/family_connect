@@ -1,6 +1,7 @@
 """Verify an operator's detached SSH signature; never produce approval or effects."""
 
 import base64
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 import ipaddress
 import json
@@ -283,7 +284,6 @@ def verify_disposable_environment(request, native, now):
                  'DISPOSABLE_AGENT_HAS_FOREIGN_OR_MISSING_KEYS')
     image = config['image_preboot']
     core.require(set(image) == {'RU', 'NL1', 'NL2'}, 'DISPOSABLE_IMAGE_CUSTODY_REQUIRED')
-    targets = {}
     for role, target in config['targets'].items():
         custody = image[role]
         core.require(custody['role'] == role and custody['boot_id'] == target['boot_id'] and
@@ -292,14 +292,25 @@ def verify_disposable_environment(request, native, now):
                      custody['private_key_files'] and custody['network']['mode'] == 'none' and
                      custody['network']['host_interfaces'] == ['lo'] and custody['network']['published_ports'] == [] and
                      custody['mounts'] == config['approved_mounts'], 'DISPOSABLE_IMAGE_PREBOOT_UNBOUND')
-        started = time.monotonic_ns()
-        remote = composition['route'].remote_json(plan, role, DISPOSABLE_READBACK, {}, timeout=15)
-        elapsed = time.monotonic_ns() - started
-        targets[role] = verify_disposable_network(remote, target, config['authority_sha256'], int(time.time()),
-            authenticated_elapsed_ns=elapsed)
+    targets = read_disposable_targets(composition['route'], plan, config)
     core.require(targets['RU']['boot_id'] == local_proof['boot_id'], 'DISPOSABLE_LOCAL_TARGET_DIVERGENCE')
     return dict(signed, local=local_proof, targets=targets, environment_verified=True,
         execution_scope=DISPOSABLE_SCOPE, first_qualification_allowed=True)
+
+
+def read_disposable_targets(route, plan, config):
+    core.require(set(config['targets']) == {'RU', 'NL1', 'NL2'}, 'DISPOSABLE_CONFIG_SCOPE')
+    def read_target(role):
+        target = config['targets'][role]
+        started = time.monotonic_ns()
+        remote = route.remote_json(plan, role, DISPOSABLE_READBACK, {}, timeout=15)
+        elapsed = time.monotonic_ns() - started
+        return verify_disposable_network(remote, target, config['authority_sha256'], int(time.time()),
+            authenticated_elapsed_ns=elapsed)
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        pending = {role: pool.submit(read_target, role) for role in config['targets']}
+        targets = {role: future.result() for role, future in pending.items()}
+    return targets
 
 
 def verify_existing_operator(request, now):

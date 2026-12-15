@@ -142,6 +142,45 @@ def test_authenticated_boundary_freshness_uses_measured_round_trip(network, elap
             approval.verify_disposable_network(observed, expected, '2' * 64, 101, authenticated_elapsed_ns=elapsed)
 
 
+@pytest.mark.parametrize('bad_role', ['RU', 'NL1', 'NL2'])
+@pytest.mark.parametrize('fault', [None, 'foreign', 'missing', 'incomplete', 'late'])
+def test_parallel_disposable_targets_require_every_authenticated_response(network, monkeypatch, bad_role, fault):
+    import copy
+    import threading
+    from types import SimpleNamespace
+    observed, expected = network
+    barrier = threading.Barrier(3)
+    config = dict(authority_sha256='2' * 64, targets={
+        role: dict(expected, role=role) for role in ('RU', 'NL1', 'NL2')})
+    clock = threading.local()
+    def monotonic_ns():
+        clock.calls = getattr(clock, 'calls', 0) + 1
+        return 30_000_000_001 if getattr(clock, 'late', False) and clock.calls > 1 else clock.calls
+    def remote_json(plan, role, program, payload, timeout):
+        assert program == approval.DISPOSABLE_READBACK and timeout == 15
+        barrier.wait(timeout=3)
+        result = dict(copy.deepcopy(observed), role=role)
+        if role == bad_role:
+            if fault == 'foreign':
+                result['boot_id'] = '0' * 36
+            elif fault == 'missing':
+                raise TimeoutError('missing authenticated response')
+            elif fault == 'incomplete':
+                del result['authority_sha256']
+            elif fault == 'late':
+                clock.late = True
+        return result
+    monkeypatch.setattr(approval.time, 'monotonic_ns', monotonic_ns)
+    route = SimpleNamespace(remote_json=remote_json)
+    if fault:
+        with pytest.raises((core.Rejected, TimeoutError, KeyError)):
+            approval.read_disposable_targets(route, {}, config)
+    else:
+        result = approval.read_disposable_targets(route, {}, config)
+        assert set(result) == {'RU', 'NL1', 'NL2'}
+        assert all(result[role]['role'] == role for role in result)
+
+
 def test_actual_iproute_family_and_disposable_tun_are_checked_in_isolated_namespace():
     image = os.environ.get('FC_TEST_PUBLICATION_IMAGE')
     if not image:

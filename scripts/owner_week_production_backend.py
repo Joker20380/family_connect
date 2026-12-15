@@ -1333,10 +1333,17 @@ class StageExecutor:
                 snapshot = prepared[1] if prepared is not None else {}
                 completed_at = snapshot.get('collection_completed_at')
                 completed_ns = snapshot.get('collection_completed_monotonic_ns')
-                if (index == 0 and current is None and not dispatch.inspect()['intents'] and
+                no_pending_intent = index == 0 and current is None and not dispatch.inspect()['intents']
+                prepared_wall_age = int(time.time()) - completed_at if type(completed_at) is int else None
+                prepared_age_ns = time.monotonic_ns() - completed_ns if type(completed_ns) is int else None
+                prepared_reason = ('USED' if (no_pending_intent and
                     type(completed_at) is int and type(completed_ns) is int and
-                    0 <= int(time.time()) - completed_at < 2 and
-                    0 <= time.monotonic_ns() - completed_ns < 2_000_000_000):
+                    0 <= prepared_wall_age < 2 and
+                    0 <= prepared_age_ns < 2_000_000_000) else
+                    'ABSENT' if prepared is None else 'NOT_FIRST_COMMAND' if index != 0 else
+                    'PROVIDER_REQUIRED' if current is not None else 'PENDING_INTENT' if not no_pending_intent else
+                    'MISSING_CLOCK' if completed_at is None or completed_ns is None else 'EXPIRED_OR_FUTURE')
+                if prepared_reason == 'USED':
                     checked_at, snapshot, confirmed = prepared
                     if stage_index <= adapter.STAGES.index('SWITCH_CONSUMERS'):
                         contract.validate_admission(self.admission, self.candidate, self.inventory,

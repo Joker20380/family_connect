@@ -1,5 +1,30 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — 15 December
 
+## Timing closure candidate after40 — not physical acceptance
+
+Base ddc86d8289d819a7eddc748cb23cb1228897ba8c, existing checkout/branch, no delegation/worktrees.
+Historical40 accounting is86.373686s of stated components versus116.911070s to login-boundary start;
+30.537384s is unmeasured, not assigned to a function or CPU. Old receipts remain immutable.
+The three independent authenticated environment readbacks now run concurrently, each retaining its
+timeout, actual elapsed, target/boot/authority/network validation; every response is required.
+Existing guest execution has a bounded selected-call diagnostic trace with monotonic intervals,
+thread/parent IDs, stage/command bindings, prepared-boundary decision/age, subprocess and fsync calls.
+Inclusive parents and parallel workers must not be added as independent wall time. No generic
+dispatcher/storage/profiling service, live cache, admission extension or production changes.
+641 affected tests PASS; JSON facts roundtrip covers13 stages, including all previous11.
+Real host preparation20 catalogs/acceptance constructions costs0.916377s without diagnostics versus
+1.216458s with diagnostics. Neither this instrumentation cost nor synthetic concurrency tests prove
+physical speedup. The previous host20 durable reopens.833662s does not justify a complex ledger cache;
+ledger semantics and full changed-chain validation are untouched. Final39-file source gate2636 PASS/
+1 root-only skip/4 subtests368.58s; real isolated root3 tests/7 credential variants PASS0.480s.
+Before final freezing, a red diagnostic regression exposed missing direct-entrypoint/frozen-RPC spans;
+filename-aware selection and process-global span IDs fix it,3 tests PASS. The initial gate was stopped
+at2238 PASS to finish that correction; it is not mislabelled as the final exact-source gate.
+Remaining path costs for actual login installation/readbacks, next boundary, HTTP drain and SWITCH
+are UNKNOWN on this candidate. No claim that120s is reachable. One bounded41 will measure them if
+the unchanged admission permits effects; first refusal stops effects and there is no automatic42.
+Full natural-run NOT_RUN; R2 NOT_ACCEPTED. Production OWNER/00:50UTC observer and NL2 incident preserved.
+
 ## Latest: bounded40 closes39 serialization, not the120s critical path
 
 Single session, no delegation/new dispatcher/production mutation. Host22:59:25–23:05:14UTC;
