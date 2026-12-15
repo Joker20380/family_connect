@@ -189,8 +189,24 @@ def initial_consumer_specifications():
         PrivateTmp='yes', EnvironmentFiles='', SystemCallFilter='~'), transition=transition)
     http = dict(properties=dict(User='root', Group='', ProtectSystem='strict', EnvironmentFiles='',
         SystemCallFilter='~'), transition=transition,
-        installed_metadata=dict(environment_files_dbus=dict(type='a(sb)', data=[])))
+        installed_metadata=dict(environment_files_dbus=dict(type='a(sb)', data=[]),
+            identity=dict(Uid=[0, 0, 0, 0], Gid=[0, 0, 0, 0], Groups=[])))
     return load, http
+
+
+def test_historical_native_configuration_renders_default_root_without_changing_identity():
+    from scripts import owner_week_adapter as adapter
+    blueprint = os.environ.get('FC_NATIVE_RETAINED_BLUEPRINT')
+    if not blueprint:
+        pytest.skip('Retained native configuration required; historical format only')
+    root = Path(blueprint).parent
+    load, http = (json.loads((root / (name + '.json')).read_bytes()) for name in ('load', 'http'))
+    assert http['properties']['User'] == '' and http['installed_metadata']['identity']['Uid'] == [0, 0, 0, 0]
+    units = execution.native_consumer_units(load, http)
+    assert '\nUser=\n' in units[adapter.UNITS['http']]['definition']
+    http['installed_metadata']['identity']['Uid'] = [991] * 4
+    with pytest.raises(Exception, match='ISSUANCE_NATIVE_INITIAL_CONSUMER_IDENTITY'):
+        execution.native_consumer_units(load, http)
 
 
 def test_native_initial_consumers_use_actual_daemons_not_generation_pinned_fixture_clients():

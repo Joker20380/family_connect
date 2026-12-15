@@ -808,8 +808,12 @@ def native_consumer_units(load_specification, http_specification):
     for consumer, specification in (('load', load_specification), ('http', http_specification)):
         core = issuance.core
         properties = specification['properties']
-        core.require('ExecStart' not in properties and properties['User'] == ('fc-load' if consumer == 'load' else 'root'),
+        core.require('ExecStart' not in properties and properties['User'] in (('fc-load',) if consumer == 'load' else ('', 'root')),
                      'ISSUANCE_NATIVE_INITIAL_CONSUMER_IDENTITY')
+        if consumer == 'http':
+            identity = specification['installed_metadata']['identity']
+            core.require(identity['Uid'] == identity['Gid'] == [0, 0, 0, 0] and set(identity['Groups']) <= {0} and
+                properties['Group'] in ('', 'root'), 'ISSUANCE_NATIVE_INITIAL_CONSUMER_IDENTITY')
         lines = ['[Unit]', 'Description=Disposable initial ' + consumer + ' consumer', '[Service]', 'Restart=no']
         for name, value in properties.items():
             if name in ('EnvironmentFiles', 'SystemCallFilter'):

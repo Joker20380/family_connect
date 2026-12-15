@@ -1,5 +1,22 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Physical08 default-root representation,15December
+
+08 executes sourcecb6d9722f503dd3441a42804a11ec48bbc4af811 and passes the initial consumers on
+both NLs. At56.71s, RU preparation refuses ISSUANCE_NATIVE_INITIAL_CONSUMER_IDENTITY: its retained
+actual HTTP unit reports User='' and Group='', the systemd default root identity; UID/GID are all0
+and supplementary groups empty. The renderer previously accepted only literal User=root. A red test
+reproduces this with retained real configuration, not a hand-authored synthetic properties subset.
+
+The narrow renderer fix accepts empty/root spelling only with verified root UID/GID/groups and keeps
+the original unit property unchanged. Foreign identity remains rejected. Image preboot now renders
+the actual load/HTTP input specifications and records definition/override digests before boot.182
+affected checks pass in13.73s with executable hashes unchanged. Grant/route/login validators are not
+rewritten.08 remains NO_GO/physical_attempts1 before the StageExecutor transition; no successful
+logout/drain or accepted-generation claim follows forced VM stops. Original reports/authority remain.
+Own07/08 images are being losslessly archived with full decompressed-length/SHA checks and separate
+custody receipts; their primary NO_GO and historical evidence are not changed. Fresh09 is next.
+
 ## Production natural post-due observation,15December02:50UTC
 
 Bounded read-only observation confirms scheduled-1797302918-8dcbac87a6c71715, started02:48:38UTC

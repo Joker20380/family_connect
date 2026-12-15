@@ -5,14 +5,19 @@ started02:48:38UTC after due02:33:56. COMMITTED/CLEANED3/3, no transaction owner
 expiry06:49:06UTC/due05:19:06UTC. Emergency OWNER remains active with the same PID/invocation/NRestarts1
 as00:04. No manual renewal or production mutation. The separate12s bounded journal read times out;
 this is an incomplete journal observation, not a renewal failure or proof of earlier run history.
-Fresh disposable08 is running sourcecb6d9722f503dd3441a42804a11ec48bbc4af811; no acceptance claimed.
+Fresh disposable08 ran sourcecb6d9722f503dd3441a42804a11ec48bbc4af811 and remains retained NO_GO.
+Both NL initial consumers pass, but RU rendering rejects the actual HTTP User='' (systemd default root).
+The renderer now accepts that spelling only with the verified root UID/GID/groups, preserving the
+original property rather than inventing identity. Its red regression uses retained real configuration.
+Image preboot now renders those actual consumer configs before boot.182 affected frozen-source checks
+pass in13.73s. Next fresh09; no StageExecutor transition or physical acceptance is claimed yet.
 
 Physical07 (source0066f71fe07075df410cf4dbdb7a5606b7871cf1) passes the corrected LoadState
 readback, then refuses during initial NL gateway readback: the persistent RPC process already loaded
 control.friends from api.pyz, hiding transport_gateway from the pinned paid archive. Native fixtures now
 use the existing isolated paid-readback entrypoint, just as combined fixtures already do; archive/source
 validation is unchanged.211 affected checks pass in13.04s.07 remains retained NO_GO, never replayed.
-Next fresh08 with corrected capsule; neither06 nor07 reaches the native StageExecutor transition.
+08 subsequently reaches both NL initial consumers; neither06 nor07 reaches the native StageExecutor transition.
 Production remains NOT_APPLIED. Own unbooted03/04/05 image relocation/archival retains verified bytes,
 keys and immutable custody receipts; no historical UNKNOWN or authority is removed.
 

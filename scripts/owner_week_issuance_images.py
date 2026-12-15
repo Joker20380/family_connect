@@ -237,8 +237,13 @@ def native_helpers(tree, root):
 def native_consumers(tree, root, keys, role):
     from scripts import owner_week_http_sandbox as http
     from scripts import owner_week_load_sandbox as load
+    from scripts import owner_week_issuance_execution as execution
     expiry = issuance.read(root / 'old.json')['expires_at']
     if role == 'RU':
+        rendered = execution.native_consumer_units(issuance.read(root / 'load.json'), issuance.read(root / 'http.json'))
+        issuance.write(root / 'native-initial-consumer-rendering.json', dict(scope='PREBOOT_RENDERING_ONLY',
+            physical_acceptance=False, units={name: {kind: issuance.core.digest(text.encode()) for kind, text in value.items()}
+                for name, value in rendered.items()}))
         native_helpers(tree, root)
         load.prepare_tree(tree, root)
         http.prepare_tree(tree, root)
