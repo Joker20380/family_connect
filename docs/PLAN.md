@@ -24,74 +24,28 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,15December.**
-Latest27/4c50effd is retained NO_GO, not running/replayable. First five terminals APPLIED through
-VERIFY_NEW_ROUTE at+71s. STAGE_CONSUMERS then fails before carrier writes on obsolete
-carriers.plan_binding; existing predecessor.consumer_manifest_binding is the correct strict input.
-Original120s remains, SWITCH not run.73 native-plan checks pass, including the actual guard and all
-seven consumer programs' static plan fields;413 further affected checks PASS/152.38s on frozen39.
-Next: bounded28. No full natural
-wait until the complete early path passes; retain27's evidence and unresolved consumer stage.
+Technical28/5ed72826 is retained NO_GO, not running or replayable. Five independent terminals through
+VERIFY_NEW_ROUTE+71s. STAGE_CONSUMERS performs staging, then independent reader rejects correct
+inherited root/HTTP0700 against blanket0755; same defect exists in the resource catalog. Original
+consumer resolution remains UNKNOWN, two declared deaths resolved, no SWITCH. Collect5.419970s;
+preparation7.835685s, original120s unchanged. Flush/graceful3/3 and cleanup pass.
 
-Earlier26 checkpoint:
-Latest26/22b084eb is retained NO_GO, not running/replayable. First refusal is a fresh grants reader
-inside route preparation: COMMAND_READBACK_TIME_OR_SCOPE from cross-host wall ordering. Two grants
-are independently APPLIED; no RU preparation, forward or switch. Collect5.607286s/preparation7.981628s;
-original120s unchanged. Existing EvidenceRoute causal correction passes550 affected checks in162.39s
-on frozen39 files. Next: bounded technical27. No natural-renewal run until all early conditions pass.
-
-Earlier25 checkpoint:
-Technical25/9cf1140a is retained terminal NO_GO, not running or replayable. First blocker is
-FORWARD_RU_SESSION_IDENTITY: real fractional attachment time is later than the truncated verifier
-second. Forward executed but independent resolution remains UNKNOWN; no SWITCH. First three
-terminals APPLIED by+31s, forward readback about+50s, collect5.268818s/preparation7.560073s.
-Actual remote nanosecond observation/causal comparison has537 affected checks PASS/162.23s.
-Next: measure the remaining
-early path in a fresh bounded technical case. Keep original120s and historical UNKNOWN unchanged.
-Full exact-source qualification/both natural waits remain; no full launch until early gates pass.
-
-Historical9cf1140a source gate: per-instance rendered-module reuse, with fresh source/plan/bundle
-validation on every access.471 affected checks and root3 tests/7 variants pass; no live observation,
-receipt or admission is cached. Full exact-source gate is still required before a full run;2489
-below belongs to dd9e9be3. No natural wait before all accessible early boundaries pass.
-Technical24/dd9e9be3 is terminal NO_GO at VERIFY_NEW_ROUTE's pre-command STALE_ADMISSION boundary,
-ending131.395s after original collect. First four terminals APPLIED; no SWITCH or complete qualification.
-Eliminate repeated reader construction without caching live observations or weakening source,
-plan, custody, resource or original120s checks; measure the correction in the next bounded attempt.
-The three-worker read-batch correction has2489 exact-source
-checks/4subtests and3 isolated root tests/7 variants pass. Read-only host/semantic observations run
-concurrently; effects/resolutions remain serial, original120s and all independent checks unchanged.
-Measure parent/read/validation cost using diagnostic-only boundary timings. No new framework,
-dispatcher or ledger; no natural-renewal wait until the entire early path passes.
-Technical23/e2c99d65 is terminal NO_GO after254.813s; original operation is consumed, no replay.
-Collect5.487011s/preparation8.475953s. First three stages have APPLIED terminals; both route commands
-have independent APPLIED resolutions, but STAGE_NEW_ROUTE terminal fails EFFECT_AFTER_ADMISSION.
-Forward readback1797351053 is after original expiry1797351052. Two planned deaths resolved; SWITCH
-not executed. Measure the corrected existing read-only preparation/boundary costs without relaxing
-120s or resource/freshness checks. Bounded technical verification is not another natural wait.
-Flush/graceful shutdown3/3 and cleanup pass; no complete physical chain or qualification receipt.
-
-Earlier technical22 checkpoint:
-Technical22/3c98b005 is retained NO_GO: collect5.407032s, preparation8.503921s, graceful poweroff3/3.
-VALIDATE_PREDECESSOR completes as a read-only terminal; LIVE_PREFLIGHT's command boundary rejects
-normal timer ExecStart result metadata as drift. No modifying command ran. Reuse the already strict
-executable-definition parser; the actual retained comparison and386 affected checks pass.
-The subsequent technical23 outcome is above; never replay19/20/21/22/23. Switch timing remains
-unproven. The prior3c98b005 capsule passed2474 full checks/4subtests and3 root tests/7 variants; the
-final parser reuse has the separate386-case gate and still needs the full gate before full acceptance.
-Complete the short technical path before any further natural-renewal wait.
-That technical invocation must not be reported as qualification. Then, only if early conditions pass,
-the unchanged completion gate is14 native stages/independent resolutions, OLD/NEW × four consumers
-× both NLs, HTTP drain, original collect→switch<120s, declared process deaths/concurrency/no replay,
-real NEW scheduled issuance/strict material, logout/relogin, accepted-generation reader after another
-natural renewal, flush/graceful shutdown/cleanup and independent full qualification receipt.
-Dependencies: frozen exact source/environment, actual guest permissions/imports/lifetimes, accepted
-read-only current predecessor and preserved authority. No extra framework or ledger; no delegation.
-Production stays unchanged. Its actual15December emergency OWNER ends16December13:14:59UTC,
-not the old docs' deadline.16:35:25 strict read confirms scheduled1797352445/CLEANED3/3/CRL27592,
-expiry20:34:33/due19:04:33UTC. Keep19:20UTC read-only observation and separate NL2 traffic FAIL.
-After qualification, create a fresh immutable review for that predecessor; source/offline and the old
-component16/16 matrix never substitute for PHYSICAL acceptance or authorize production apply.
-[Current report](releases/2026-12-15-owner-native-terminal-r2.md).
+Original48-file gate on frozen39:2525PASS/1root-onlySKIP/4subtests in293.69s; separate root3 tests/7
+variants PASS. Next: bounded technical29 after source/image/custody/capacity gates pass. No full
+natural wait yet, no replay28, no new framework/dispatcher/ledger. Functions already implemented
+remain SOURCE/OFFLINE until the final source has the corresponding physical evidence.
+Dependencies: exact source/environment; real guest imports/permissions and full-scenario service
+lifetimes; current read-only predecessor; retained authority; final validator including graceful stop.
+Completion gate is fixed:14 native stages/independent resolutions, OLD/NEW ×4 consumers ×2 NLs,
+HTTP drain, collect→switch<120s, declared deaths/concurrency/no replay, NEW scheduled issuance and
+strict material, logout/relogin, accepted reader after next natural renewal, final flush/graceful
+shutdown/cleanup and independent full qualification receipt. No16/16 substitution or added duties.
+Production is excluded. Actual15December OWNER expiry is16December13:14:59UTC.16:35:25 strict read
+confirms scheduled1797352445/CLEANED3/3/CRL27592, expiry20:34:33/due19:04:33UTC; retain19:20 read-only
+observer and separate NL2 traffic FAIL. After full acceptance, prepare the actual15December review;
+production still requires separate effect-bound approval and fresh original-window admission.
+[Current matrix](operators/owner-successor-from-emergency.md#native-completion-matrix)
+· [Dated evidence and gates](releases/2026-12-15-owner-native-terminal-r2.md).
 
 ### Historical R2 progress — no launch/replay instruction
 

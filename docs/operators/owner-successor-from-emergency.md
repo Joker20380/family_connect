@@ -26,10 +26,11 @@ guard are still mandatory; an earlier inventory must not be relabelled fresh.
 
 ## Evidence and current gates
 
-Current15December: source implements the complete scoped native stage path, but physical19 is
-retained NO_GO before reservation (`runner` uid/gid/mode omission); final poweroff was forced3/3.
-Corrected metadata and explicit systemd shutdown have source/offline tests, not PHYSICAL PASS.
-The next step is a bounded technical check on exact executable images before any full natural wait.
+Current15December: source implements the scoped native path; latest28/5ed72826 reaches real consumer
+staging but its independent ownership resolution is UNKNOWN. Five prior stage terminals pass.
+19 remains NO_GO; corrected preparation/metadata and graceful shutdown have bounded native evidence
+in later cases, not full PHYSICAL acceptance. Finish exact-source gates and the remaining early path
+before any full natural wait. No replay or rewriting old UNKNOWNs.
 The current matrix below supersedes historical implementation gaps; it does not supersede original
 failure outcomes. [Exact current report](../releases/2026-12-15-owner-native-terminal-r2.md).
 
@@ -86,28 +87,23 @@ confirmed termination. Real user-systemd installation/logout/relogin for this so
 ### Native completion matrix
 
 Current15December, not the historical R1 implementation table. All rows have scoped source/offline
-implementation. Latest27/4c50effd has five independent terminals through VERIFY_NEW_ROUTE at+71s.
-STAGE_CONSUMERS then fails before writes on obsolete carriers.plan_binding; the existing native
-predecessor binding adaptation is source-only pending affected gates and a new bounded case.
-19 stopped before reservation;24/dd9e9be3 provides four historical stage terminals,
-but its VERIFY_NEW_ROUTE boundary exceeds120s. Earlier26/22b084eb resolves the first three stages;
-fresh installed-grant verification in the route prepare action then rejects cross-host wall seconds.
-No RU preparation, forward or SWITCH in26. Existing EvidenceRoute causal interval correction is
-source-only pending gates and a new bounded case. Earlier25/9cf1140a reaches its first three terminals
-by+31s; forward executes by about+50s but its independent reader rejects fractional attachment time
-against a truncated second. This UNKNOWN remains retained; the precise same-clock reader correction
-is source-only until verified in a new case. Historical24's route terminal is not final-source PASS.
-There is no complete physical chain, switch measurement or full qualification receipt.
-Required next proof is the unchanged full exact-source qualification, not component16/16.
+implementation. Latest28/5ed72826 has five independent terminals through VERIFY_NEW_ROUTE+71s.
+STAGE_CONSUMERS now writes real staging records/files, but its independent resolution is UNKNOWN:
+reader/catalog expect0755 where actual and original root/HTTP are0700. Correction preserves role
+modes, inherited metadata and root custody; it does not rewrite28 or grant a PHYSICAL PASS.
+Earlier25 precision and26 causal-order defects are physically passed by27/28;27's missing binding
+field is passed by28. Those original failures remain retained, not retroactively accepted.19 stopped
+before reservation;24 exceeded120s. There is no complete physical chain, switch measurement or full
+qualification receipt. The unchanged final exact-source qualification is required, not component16/16.
 
 | Stage | Implementation | Physical evidence still required |
 | --- | --- | --- |
-| VALIDATE_PREDECESSOR | SOURCE/OFFLINE: scoped/disposable loaders and native stage acceptance | 27/4c50effd: APPLIED read-only terminal; complete final-source chain still required |
-| LIVE_PREFLIGHT | SOURCE/OFFLINE: authenticated collector, immutable original window | 27: APPLIED read-only terminal; collect5.435549s, SWITCH not run |
-| PREPARE_NEW_GENERATION | SOURCE/OFFLINE: two grants, independent resolutions, no replay | 27: APPLIED terminal after independent resolution; full declared recovery set remains open |
-| STAGE_NEW_ROUTE | SOURCE/OFFLINE: RU preparation/OWNER command bridge and live resources | 27: APPLIED terminal+54s after planned death/resolution; full route/consumer qualification remains |
-| VERIFY_NEW_ROUTE | SOURCE/OFFLINE: scoped pinned verifier and semantic acceptance | 27: APPLIED read-only terminal+71s; original120s not extended |
-| STAGE_CONSUMERS | SOURCE/OFFLINE: four carriers/mounts/helpers and terminal bridge | 27: obsolete carrier binding field refuses before writes; native staging still required |
+| VALIDATE_PREDECESSOR | SOURCE/OFFLINE: scoped/disposable loaders and native stage acceptance | 28/5ed72826: APPLIED read-only terminal; complete final-source chain still required |
+| LIVE_PREFLIGHT | SOURCE/OFFLINE: authenticated collector, immutable original window | 28: APPLIED read-only terminal; collect5.419970s, SWITCH not run |
+| PREPARE_NEW_GENERATION | SOURCE/OFFLINE: two grants, independent resolutions, no replay | 28: APPLIED terminal after independent resolution; full declared recovery set remains open |
+| STAGE_NEW_ROUTE | SOURCE/OFFLINE: RU preparation/OWNER command bridge and live resources | 28: APPLIED terminal+54s after planned death/resolution; full route/consumer qualification remains |
+| VERIFY_NEW_ROUTE | SOURCE/OFFLINE: scoped pinned verifier and semantic acceptance | 28: APPLIED read-only terminal+71s; original120s not extended |
+| STAGE_CONSUMERS | SOURCE/OFFLINE: four carriers/mounts/helpers and terminal bridge | 28: staging performed; UNKNOWN at independent directory ownership; final-source acceptance still required |
 | QUALIFY_CONSUMERS | SOURCE/OFFLINE: scoped real consumer contracts | OLD/NEW × four consumers × both NLs in full run |
 | PREPARE_LOGIN_LAUNCHER | SOURCE/OFFLINE: bound installer, catalog and independent ownership | Actual install plus logout/relogin of final generation |
 | SWITCH_CONSUMERS | SOURCE/OFFLINE: original120s worker guard, drain and interruption resolution | Actual completed switch<120s, HTTP drain and no replay |

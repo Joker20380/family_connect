@@ -967,7 +967,8 @@ class NativeCommandAcceptance:
             core.require(directories[path]['children'] == children and actual['directory'] is True and
                          actual['path'] == path and type(actual['inode']) is int and actual['inode'] > 0 and
                          all(actual[key] == original[key] for key in ('uid', 'gid', 'mode')) and
-                         actual['uid'] == actual['gid'] == 0 and actual['mode'] == 0o755,
+                         actual['uid'] == actual['gid'] == 0 and
+                         actual['mode'] == (0o700 if role in ('root', 'http') else 0o755),
                          'CONSUMER_DIRECTORY_OWNERSHIP')
         units = self.candidate.value['consumer_transition']['units']
         core.require(set(observed['units']) == set(stage['pre']) == set(stage['mounts']) == set(units) ==

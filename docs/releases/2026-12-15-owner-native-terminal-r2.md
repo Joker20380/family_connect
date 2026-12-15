@@ -2,6 +2,46 @@
 
 ## Current boundary
 
+Technical28/source5ed72826326495795048a78830877d63c7efae5c is terminal NO_GO after218.184627009s.
+Operation recovery-20261215-175150-0f691f47; collect5.419969912s/preparation7.835684539s.
+Original collection1797357111/expiry1797357231. Five independent terminals: predecessor+13s,
+preflight+18s, grants+30s, route effect+54s/terminal+55s, route verification+71s. Two declared
+process deaths resolve without replay. Original grant sshd-test errors remain with independent
+APPLIED resolutions. STAGE_CONSUMERS now performs real staging and writes its records/files.
+At+87s the independent reader returns UNKNOWN/CONSUMER_DIRECTORY_OWNERSHIP: predecessor and new
+root/HTTP directories are root:root0700, load/view/nested root:root0755. Reader and resource catalog
+incorrectly assumed0755 for all. No qualification/login/SWITCH/NEW issuance. Flush/graceful3/3 and
+cleanup pass. Original28 result, source, authority and consumer UNKNOWN are preserved; never replay.
+
+Correction aligns both reader and resource catalog with actual role-specific modes. It retains
+exact inherited metadata equality, root custody, exact children/files, inode/type and content checks.
+Regressions use actual0700/0755 and reject widened private roots or nontraversable load/view, even
+when the claimed original has the same wrong mode. Initial positive test reproduces the reader
+failure; five first negative tests had a test exception-name error, not five reproduced defects.
+After pin refresh,254 checks pass; one assertion referenced old rather than new roots and is fixed.
+The original48-file mandatory exact-source gate passes2525/1root-onlySKIP/4subtests in293.69s on
+unchanged frozen39. Separate root3 tests/7 credential variants PASS. Prior full2489 belonged to
+dd9e9be3, not later sources. No full natural run until the complete early path passes.
+
+Current STATUS/PLAN and the implementation matrix now have one latest boundary; older attempts
+remain dated evidence, not simultaneous NEXTs. No product version, install, public artifacts,
+production TTL/admission or service changes. Production read-only19:20 observer remains active for
+natural due19:04:33, with actual15December predecessor and separate NL2 traffic FAIL.
+
+Before28: root6,562,455,552B/8,579,116inodes; LinuxData13,009,821,696B/18,558,625inodes.
+Fresh28 sparse allocation released201,527,296B with unchanged complete bytes/size/inode.
+Completed own prior pytest scratch37,683,200B was retired with logs retained.27's three gzip archives
+were byte-identically relocated to /home/joker/family-connect-native-r2-retained/technical27-archives;
+its relocation map records859,744,634B released, verified compressed and fully decoded hashes.
+28 lossless gzip retention completes3/3 with full decoded original SHA/length matches; original
+source/authority/results stay unchanged in place. At18:04, root6,557,204,480B/8,579,045inodes;
+LinuxData14,401,122,304B/18,548,144inodes. Physical19 is untouched. No relocation of28 archives.
+Next short29: preparation about1–2m, active execution about3–5m, no first/second natural waits;
+bounded completion cannot produce a full qualification receipt. Both natural waits remain about
+2h30m each, followed by final acceptance, only after the remaining early path succeeds.
+
+### Technical27 retained first boundary
+
 Technical27/source4c50effd8daf3a43c8fd3d0117842c130c5bd7c9 is terminal NO_GO after217.452426895s.
 Operation recovery-20261215-173509-9ea1d546: collect5.435549014s/preparation7.737484932s.
 First five independent terminals APPLIED: VALIDATE_PREDECESSOR+13s, LIVE_PREFLIGHT+18s,

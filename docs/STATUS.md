@@ -2,121 +2,39 @@
 
 ## Current R2 continuation — 15 December, single session
 
-Selected task remains OWNER-NATIVE-TERMINAL-CONTINUATION-R2; production apply is excluded.
-Latest27/source4c50effd is terminal NO_GO after217.452427s, operation
-recovery-20261215-173509-9ea1d546. Collect5.435549s/preparation7.737485s. First five stage terminals
-APPLIED: route+54s, VERIFY_NEW_ROUTE+71s, original collect1797356110/expiry1797356230 unchanged.
-STAGE_CONSUMERS fails before carrier writes: legacy STAGE references missing carriers.plan_binding,
-although predecessor.consumer_manifest_binding is already captured and checked. No SWITCH.
-Two declared deaths resolve without replay; original grant sshd-test errors/UNKNOWNs remain retained
-with independent APPLIED resolutions. Flush/graceful3/3 and cleanup pass. Precision and causal-read
-corrections now have native route evidence, not full acceptance. The stage renderer uses the actual
-existing predecessor binding with the same strict byte/owner/mode comparison. Provenance/manifest
-digests and compilation are refreshed for both scoped and disposable profiles.73 native-plan checks
-pass, including execution of this guard and static plan-field audit across all seven consumer
-programs. Further413 affected consumer/continuation/qualification/contract/backend/issuance checks
-PASS in152.38s on frozen39. Next bounded28; no full natural wait yet.
+Selected task: OWNER-NATIVE-TERMINAL-CONTINUATION-R2. No production apply or delegation.
+Technical28/source5ed72826 is terminal NO_GO after218.184627s; no active native attempt/replay.
+Operation recovery-20261215-175150-0f691f47. Collect5.419970s/preparation7.835685s.
+Five independent terminals through VERIFY_NEW_ROUTE+71s; original collect1797357111/expiry1797357231.
+STAGE_CONSUMERS writes complete staging records/files, then independent resolution is UNKNOWN:
+CONSUMER_DIRECTORY_OWNERSHIP at+87s. Actual and predecessor root/HTTP are0700; load/view0755.
+The reader and resource catalog incorrectly require0755 for every carrier directory. No SWITCH,
+qualification, login installation or NEW issuance. Two planned deaths resolved without replay;
+original grant errors and consumer UNKNOWN are retained. Flush/graceful3/3 and cleanup pass.
 
-Earlier technical26 checkpoint:
-Latest technical26/source22b084eb is terminal NO_GO after173.694135s, operation
-recovery-20261215-171829-9a6e0ea0. Collect5.607286s/preparation7.981628s; first three stages resolve,
-one planned death. STAGE_NEW_ROUTE dispatch refuses COMMAND_READBACK_TIME_OR_SCOPE while freshly
-verifying installed grants, before RU preparation. Secondary route readback has no preparation to
-read, and its empty evidence resolves UNKNOWN. NL2 stdout timestamp1797355153 was already written
-on RU at1797355152.824000000; cross-host wall seconds are not a causal ordering proof. No forward
-or SWITCH; original collect1797355110/expiry1797355230 unchanged. Flush/graceful3/3 and cleanup pass.
-The correction reuses existing EvidenceRoute intervals for grants/prepare, preserving raw remote
-timestamps and response hashes. Local boot/monotonic and intent/freshness checks bind the actual
-authenticated round trip, including route dependency freshness. No clock/window/authority change.
-Frozen39-file affected gate550PASS in162.39s, including producer hash/unchanged remote timestamp and
-both-direction clock ordering regressions. Next bounded technical27; no full natural wait yet.
+Correction aligns reader/catalog with role-specific0700/0755, retaining exact inherited metadata,
+root ownership, file/child/type checks and rejecting permission drift. Source-owner/imports, live
+ordinary timers, preparation/collector and graceful poweroff have bounded native evidence, not full
+qualification. Original48-file exact-source gate:2525PASS/1root-onlySKIP/4subtests in293.69s on
+unchanged frozen39; separate root3 tests/7 credential variants PASS. Next: measure the remaining
+early path with the existing bounded technical mode, not a full natural-renewal run.
+Technical20–28 outcomes and earlier source gates are historical evidence in the dated report, not NEXTs.
+Final scope remains14 stages/native receipts/independent resolutions, OLD/NEW ×4 consumers ×2 NLs,
+HTTP drain, original collect→switch<120s, declared process deaths/concurrency/no replay, actual NEW
+scheduled issuance/strict material, logout/relogin, accepted reader after another natural renewal,
+flush/graceful shutdown/cleanup and independent full receipt. Component16/16 is not this gate.
 
-Earlier technical25 checkpoint:
-Technical25/source9cf1140a is terminal NO_GO after179.358322s; operation
-recovery-20261215-165942-0f0745a5. Collect5.268818s/preparation7.560073s; first three terminals APPLIED.
-Route prepare is independently APPLIED; forward executed but remains UNKNOWN at its independent
-FORWARD_RU_SESSION_IDENTITY reader. Its genuine fractional attachment1797354033.7251751 was
-compared with rounded1797354033, about50s after collect, not an admission timeout. No SWITCH.
-Two planned deaths resolve without replay; flush/graceful3/3 and cleanup pass. All25 evidence remains
-unchanged. The source correction captures actual remote time_ns and compares attachment time with
-that same-clock precise observation; integer freshness/admission checks remain unchanged. No sleep,
-clock manipulation, extra second or retroactive acceptance. Six regressions reproduce the defect
-and missing/invalid/future observation cases.537 affected checks PASS in162.23s on the frozen39-file
-capsule; next is a new bounded technical attempt, not a full natural-renewal run.
-The remaining early path, full exact-source gate and both natural waits are still required.
-
-Historical source9cf1140a reuses only one instance's rendered modules under a lock, not live
-observations, signatures, receipts, ACKs or resolutions. Every access rereads the bound plan/parent,
-verifies source/tool/login/frozen-component bytes and checks the in-memory plan against that read.
-Concurrent construction and changed plan/source/bundle/scope guards pass;471 affected checks and
-the separate root3 tests/7 credential variants pass. Technical25 measures boundary durations0.958–2.730s
-and first three terminals by+31s, versus24's+57s. Full2489 below belongs to dd9e9be3, not this changed source;
-its final full-source gate remains required before a complete natural-renewal qualification.
-Technical24/dd9e9be3 is terminal NO_GO after264.307s; operation recovery-20261215-164030-519b6f80.
-Collect5.408239s/preparation8.649520s. First four stages now have APPLIED terminals, including route
-preparation/forward at+107s (terminal+109s). VERIFY_NEW_ROUTE has only an unresolved stage intent;
-its pre-command boundary ends+131.395s and rejects STALE_ADMISSION before its command. SWITCH not
-run; original120s not extended. Two planned deaths resolved without replay; flush/graceful3/3 and
-process cleanup pass. Boundary diagnostics isolate parent reads to0.9–1.1s, repeated local reader
-construction up to3.109s, semantic reads up to4.970s per boundary. Next is removing redundant
-construction while retaining all fresh source/plan/remote checks, not another natural-renewal wait.
-
-Existing read-only boundary/semantic readers now use bounded three-worker batches. Per-host request
-order, OWNER before/after comparison, source/identity/resource verification and serial effect/ledger
-writes remain unchanged. Failed batches join their readers before returning; final command-chain
-equality is checked before any resolution is recorded. No dispatcher, authority or deadline changed.
-Frozen39-file source passes2489 locked checks/4subtests in299.54s; root-only case separately passes
-3 tests/7 credential variants. The subsequent bounded technical24 result is above;
-SOURCE/OFFLINE PASS is not a successful switch or physical qualification. No full natural wait yet.
-Technical23/e2c99d65 is terminal NO_GO, not running: operation recovery-20261215-160851-1966cd60.
-Collect5.487010510s; authorization/reservation ready8.475952567s after original collection; runtime
-254.812843s. VALIDATE_PREDECESSOR, LIVE_PREFLIGHT and PREPARE_NEW_GENERATION have independent
-APPLIED terminals. Two planned process deaths resolve without replay. STAGE_NEW_ROUTE has both
-commands independently APPLIED but no accepted stage terminal: EFFECT_AFTER_ADMISSION, forward
-observation1797351053 exceeds original expiry1797351052. SWITCH has not run. Original command
-UNKNOWNs and unresolved stage intent remain retained, not erased by independent resolutions.
-Flush/graceful poweroff3/3 and process cleanup pass. First blocker is actual pre-switch cost, not
-timer configuration drift. Profile existing readers before a further bounded technical run; no
-natural wait or extended admission. Complete full-source gate before any full qualification.
-
-Earlier technical22 checkpoint (resolved source defect, not current first blocker):
-Technical22/source3c98b005 is terminal NO_GO after160.768s. Collect5.407032s, preparation through
-authorization/reservation8.503921s from original collect start. VALIDATE_PREDECESSOR has an APPLIED
-READ_ONLY_OBSERVATION terminal. LIVE_PREFLIGHT has only an unresolved stage intent: its command
-boundary rejects raw systemd ExecStart execution metadata after ordinary timers run. Actual command,
-binds and carrier files are unchanged. No native modifying command, switch or planned interruption.
-The drift correction reuses the existing strict executable-definition parser;386 affected tests pass,
-including negative command/owner/route/grant/file changes and the actual retained RU comparison.
-The subsequent bounded technical23 outcome is above. Full-source2474 results below belong to
-3c98b005 before this final parser reuse, not a physical PASS or full gate for the changed capsule.
-19/technical20/technical21/technical22 are terminal NO_GO, not running or replayable. Original results, exact
-sources, images and authority remain retained.19's omitted runner metadata is fixed and physically
-checked in20.20/21 both pass flush/graceful systemd poweroff3/3.20's remote identity subpredicate is
-unknown;21/sourceb628c50c gives a concrete earlier refusal: OBSERVATION_TIME. Actual authenticated
-NL2 snapshot1797348931 is one second ahead of RU collection finish1797348930. Collect5.749733s,
-runtime149.340s, before reservation/native effects; original UNKNOWN and no switch measurement.
-The source correction retains remote timestamps and records actual local authenticated request
-intervals in the existing collector. Environment SSH freshness uses actual monotonic round-trip;
-strict materials, signature/custody and original collect→switch120s are not relaxed or extended.
-An independently reproduced accepted-generation grant readback also lacked its local observed_at;
-it now records actual read completion, not a synthetic ACK. Red/green checks precede exact gates.
-The prior3c98b00539-file freeze passes317 focused checks and2474 full checks/4subtests in281.95s;
-the single root-only skip is covered separately by3 root tests/7 actual credential variants.
-Source remains byte-identical after the gates; this is SOURCE/OFFLINE, not a native qualification.
-The existing dispatcher has a disposable-only bounded technical mode, ending after restore-own-timers
-with NOT_QUALIFIED; no new dispatcher or ledger. Fresh technical confirmation is still required.
-Do not launch another multi-hour run until early preparation, native pre-switch costs and final
-poweroff have been checked. Full14-stage/NEW issuance/recovery/login/next-renewal acceptance remains open.
-
-Actual production predecessor is emergency15December `recovery-20261215-133058-8770398f`, not
-the expired14December operation.16:35:25UTC independent read confirms genuine scheduled1797352445,
-COMMITTED/CLEANED3/3/CRL27592, expiry20:34:33UTC/due19:04:33UTC. Actual bound OWNER expiry is
-16December13:14:59UTC; HTTP stop13:14:30, grants13:15:00, forward headroom12:44:59. Local readback:
-active PID3671802/Invocationaabf97c0e723426e842b3a45d6f43bda/NRestarts0. Next read-only post-due observation
-is scheduled19:20UTC against the new plan. NL1 emergency client PASS and separate NL2 traffic FAIL
-are retained without promotion from control RPC. No production service/policy/version/catalog changed.
-[Current matrix and remaining gate](operators/owner-successor-from-emergency.md#native-completion-matrix)
-· [Exact continuation](releases/2026-12-15-owner-native-terminal-r2.md).
+Actual production predecessor is emergency15December recovery-20261215-133058-8770398f.
+16:35:25UTC strict read: scheduled1797352445, COMMITTED/CLEANED3/3, CRL27592, expiry20:34:33,
+next due19:04:33UTC. Local16:38 read: active PID3671802, invocationaabf97c0e723426e842b3a45d6f43bda,
+NRestarts0. Bound OWNER expiry16December13:14:59UTC; HTTP stop13:14:30/grants13:15:00.
+Keep the active19:20 read-only post-due observer. NL1 emergency client PASS retains its original time;
+NL2 traffic FAIL is a separate open incident, not repaired by control RPC. No production changes.
+After qualification: fresh immutable review for this predecessor, separate production approval and
+fresh admission. Sandbox success does not renew production. Both natural waits remain, about2h30m
+apiece; no full launch estimate until the early path is proved.
+[Current matrix](operators/owner-successor-from-emergency.md#native-completion-matrix)
+· [Exact source gates, retention and report](releases/2026-12-15-owner-native-terminal-r2.md).
 
 ## Historical checkpoints — not active NEXTs
 
@@ -536,7 +454,7 @@ No native receipt has yet passed the complete physical path. Isolated effect adm
 preboot, real login lifecycle, positive generation-chain coverage and VM qualification remain open.
 Production remains NOT_APPLIED/NOT_READY; the selected task continues beyond this source checkpoint.
 
-## Active: OWNER-NATIVE-TERMINAL-CONTINUATION-R2
+## Historical14December: OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
 14December — Same dad9/base00bbbf5c, no delegation, no production apply.
 Command dispatch now has append-only semantic resolutions linked to the original intent/result,

@@ -37,10 +37,12 @@ def consumers(native_package):
     nested = str(Path(manifest['load_view']) / Path(manifest['roots']['load']).name)
     view = {str(Path(nested) / Path(path).name): file_entry(str(Path(nested) / Path(path).name), entry)
             for path, entry in manifest['files'].items() if Path(path).parent == Path(manifest['roots']['load'])}
-    directories = {path: dict(metadata=dict(path=path, uid=0, gid=0, mode=0o755, inode=1, directory=True),
+    roles = dict(manifest['roots'], load_view=manifest['load_view'], nested=nested)
+    modes = {role: 0o700 if role in ('root', 'http') else 0o755 for role in roles}
+    directories = {path: dict(metadata=dict(path=path, uid=0, gid=0, mode=modes[role], inode=1, directory=True),
         children=([Path(nested).name] if path == manifest['load_view'] else
                   sorted(Path(name).name for name in {**files, **view} if str(Path(name).parent) == path)))
-        for path in [*manifest['roots'].values(), manifest['load_view'], nested]}
+        for role, path in roles.items()}
     before = {unit: dict(state=copy.deepcopy(entry['before']), cat='offline unit text')
               for unit, entry in candidate.value['consumer_transition']['units'].items()}
     units = {unit: dict(entry['state'], LoadState='loaded', NeedDaemonReload='no') for unit, entry in before.items()}
@@ -59,7 +61,7 @@ def consumers(native_package):
         boot_id='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', records=records,
         record_bindings={name: dict(path=audit + '/' + name + '.json', sha256=contract.sha(value),
                                    uid=0, gid=0, mode=0o600) for name, value in records.items()},
-        directories=directories, original_directories={role: dict(path=path, uid=0, gid=0, mode=0o755)
+        directories=directories, original_directories={role: dict(path=path, uid=0, gid=0, mode=modes[role])
             for role, path in dict(plan['carriers']['roots'], load_view=plan['predecessor']['load_view']).items()},
         files=files, view_files=view, units=units, live={}, dropins={}, controller_binding=bound,
         application_binding=bound, timers=timers)
@@ -74,9 +76,25 @@ def test_offline_consumer_stage_uses_actual_files_and_unchanged_units(consumers)
     reader, command, intent, evidence = consumers
     facts = reader.verify(command, intent, evidence, evidence['observation']['observed_at'])
     assert len(facts['resources']) == 4
-    assert all(value['mode'] == 0o755 for value in facts['resources'].values())
+    private = {evidence['observation']['records']['manifest']['roots'][role] for role in ('root', 'http')}
+    assert all(value['mode'] == (0o700 if value['path'] in private else 0o755)
+               for value in facts['resources'].values())
     assert not facts['installed']
     compile(acceptance.CONSUMERS_READBACK, '<native-consumer-readback>', 'exec')
+
+
+@pytest.mark.parametrize('role', ['root', 'http', 'load', 'load_view', 'nested'])
+def test_offline_consumer_directory_modes_cannot_be_inherited_unsafely(consumers, role):
+    reader, command, intent, evidence = consumers
+    observed = evidence['observation']
+    manifest = observed['records']['manifest']
+    nested = str(Path(manifest['load_view']) / Path(manifest['roots']['load']).name)
+    roles = dict(manifest['roots'], load_view=manifest['load_view'], nested=nested)
+    changed_mode = 0o755 if role in ('root', 'http') else 0o700
+    observed['directories'][roles[role]]['metadata']['mode'] = changed_mode
+    observed['original_directories']['load' if role == 'nested' else role]['mode'] = changed_mode
+    with pytest.raises(core.Rejected, match='CONSUMER_DIRECTORY_OWNERSHIP'):
+        reader.verify(command, intent, evidence, observed['observed_at'])
 
 
 @pytest.fixture
@@ -399,7 +417,7 @@ def test_offline_consumer_stage_rejects_conflicting_or_partial_observations(cons
     elif changed == 'foreign_child':
         observed['directories'][directory]['children'].append('foreign')
     elif changed == 'directory_mode':
-        observed['directories'][directory]['metadata']['mode'] = 0o700
+        observed['directories'][directory]['metadata']['mode'] ^= 0o055
     elif changed == 'view_hash':
         observed['view_files'][view]['binding']['sha256'] = '9' * 64
     elif changed == 'missing_view':

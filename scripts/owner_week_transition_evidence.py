@@ -80,7 +80,8 @@ def resource_catalog(generation):
                         result[identity].update(path=str(config / 'systemd/user' / str(resource)), mode=0o600)
                     if category == 'directories' and resource == paths['guard_package']:
                         result[identity]['mode'] = 0o755
-                    if stage == 'STAGE_CONSUMERS' and category == 'directories':
+                    if stage == 'STAGE_CONSUMERS' and category == 'directories' and resource in (
+                            generation['carriers']['roots']['load'], generation['carriers']['load_view']):
                         result[identity]['mode'] = 0o755
                 if category == 'sockets':
                     node = next(node for node, path in paths['sockets'].items() if path == resource)
