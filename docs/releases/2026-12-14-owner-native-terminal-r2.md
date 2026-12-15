@@ -1,5 +1,22 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Native host preservation05,15December
+
+Sourcebc112606d04ae342e0d193bf17240d917a3d373b is pushed/remote-verified. Fresh05 images pass
+preboot, but host admission refuses at PRESERVATION with PREDECESSOR_EXPIRED_OR_FUTURE before any
+launch/boot/container intent. The archive-preservation reader incorrectly re-admitted an expired
+historical predecessor. Native preservation now verifies exact canonical regular-file custody and
+all42 digests, explicitly reporting predecessor_admission=false. It does not relax actual live
+predecessor/admission checks or the production/legacy branch.154 affected checks pass in17.18s with
+source hashes unchanged. The negative regression rejects altered pinned bytes.
+
+05 remains a consumed prelaunch refusal, physical attempts0. Its three unbooted images move to the
+separate home filesystem only after SHA/size/ownership checks and a prelaunch-state guard; all bytes
+are reverified before original copies are removed. Immutable relocation intent/result retain custody.
+The source, fresh keys/authority and original records remain; no historical image/UNKNOWN is removed.
+Available ext4 space is15,724,130,304bytes after relocation, to be checked again before VM. Next06
+requires the final source freeze and affected gates. Production NOT_APPLIED; no release/deployment.
+
 ## Image preboot04 role-local defect,15December
 
 Source4bba1a00436cc4c6ad94f5a8858a889f0568c0de is pushed/remote-verified. Fresh preparation04

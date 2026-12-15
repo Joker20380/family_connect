@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+Preparation05 completes all three images but host preservation refuses before launch/boot because
+it incorrectly re-admits the expired historical42-pin predecessor. Native preservation now checks
+only strict file custody/digests, explicitly not predecessor admission; live native admission remains
+separate and unchanged.154 affected checks pass in17.18s against frozen hashes.05 is consumed, not
+retried: its unbooted images are preserved byte-identical on the separate home filesystem, with
+immutable relocation receipts. Keys/authority/source and all historical evidence remain retained.
+Next use fresh06 after qualification-bound production readiness and the affected pinned gates.
+No VM has booted; physical qualification remains NOT_RUN and production NOT_APPLIED.
+
 Native image preboot04 stopped before VM at NL1 finalization: role-local verifier preparation
 incorrectly read the RU-only serialized-controller launcher, which is deliberately absent on NL.
 The missing path is reproduced in the retained tree. The fix keeps the RU source guard intact and

@@ -33,7 +33,10 @@ images and execute the full path. Keep the existing120s transition budget and un
 Final pinned gate now passes935 checks plus the pinned-image loginctl check; frozen sources unchanged.
 Next: fresh capsule/images, then full physical execution and independent report, not another source stop.
 Image preboot04 found a reproduced NL→RU-only-launcher dependency. Role-local preparation is fixed;
-153 affected checks pass with new frozen source. Preserve04 and use a fresh05 preparation/operation.
+153 affected checks pass with new frozen source.05 completes images, then refuses before VM because
+historical preservation incorrectly re-admits expired pins. Strict custody-only preservation fixes
+that defect;154 affected checks pass. Preserve05 without retry, finish qualification-bound readiness,
+then use fresh06 and run the physical path. No physical acceptance is claimed.
 Completion requires the final capsule's full physical path, independent native accepted-generation
 receipt, actual recovery/login and collect→switch proof, and a fresh immutable operator-review package.
 Current production observation is00:04:54UTC, scheduled1797293007/CRL27586, CLEANED3/3/no owners,

@@ -816,10 +816,25 @@ def complete_host(root, inside_code, operation, preserved, cleanup, command):
     return classification['launcher_exit_code']
 
 
+def historical_pin_snapshot(trust):
+    root = Path(trust['root'])
+    metadata = root.lstat()
+    sandbox.require(trust['schema'] == issuance.core.TRUST_SCHEMA and root.is_absolute() and root.resolve() == root and
+        stat.S_ISDIR(metadata.st_mode) and metadata.st_uid == trust['uid'] and metadata.st_gid == trust['gid'] and
+        stat.S_IMODE(metadata.st_mode) == 0o700 and len(trust['files']) == 42, 'ISSUANCE_HISTORICAL_PIN_ROOT')
+    files = {}
+    for name, binding in trust['files'].items():
+        sandbox.require(not Path(name).is_absolute() and '..' not in Path(name).parts, 'ISSUANCE_HISTORICAL_PIN_PATH')
+        raw = issuance.core.read_bound(root / name, binding)
+        files[name] = dict(binding, sha256=issuance.core.digest(raw))
+    return dict(scope='HISTORICAL_PIN_PRESERVATION_ONLY', predecessor_admission=False, root=str(root), files=files)
+
+
 def preservation(arguments, image, phase='before'):
     started = time.monotonic()
     trust = issuance.read(arguments.trust)
-    pinned = issuance.core.load_predecessor(trust['root'], arguments.tools, trust, int(time.time()))
+    pinned = historical_pin_snapshot(trust) if (Path(arguments.host) / 'native-executor.json').exists() else \
+        issuance.core.load_predecessor(trust['root'], arguments.tools, trust, int(time.time()))
     paths = []
     for listing in arguments.historical_list:
         for line in Path(listing).read_text().splitlines():

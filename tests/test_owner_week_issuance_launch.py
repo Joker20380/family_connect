@@ -333,6 +333,24 @@ def test_native_initial_owner_login_unit_preserves_original_configuration():
     assert 'refresh' not in unit and 'renew' not in unit
 
 
+def test_native_historical_preservation_checks_bytes_without_renewing_admission(tmp_path):
+    import os
+    tmp_path.chmod(0o700)
+    files = {}
+    for index in range(42):
+        filename = 'historical-' + str(index) + '.json'
+        path = tmp_path / filename
+        launch.sandbox.save(path, dict(scope='OFFLINE_EXPIRED_PIN', expires_at=1))
+        files[filename] = launch.issuance.core.binding(path)
+    trust = dict(schema=launch.issuance.core.TRUST_SCHEMA, root=str(tmp_path), uid=os.getuid(), gid=os.getgid(), files=files)
+    observed = launch.historical_pin_snapshot(trust)
+    assert observed['scope'] == 'HISTORICAL_PIN_PRESERVATION_ONLY' and observed['predecessor_admission'] is False
+    assert observed['files'] == files
+    (tmp_path / 'historical-0.json').write_bytes(b'changed')
+    with pytest.raises(Exception, match='FILE_HASH'):
+        launch.historical_pin_snapshot(trust)
+
+
 def test_substantive_validation_does_not_forge_future_cleanup(monkeypatch):
     report = composition(monkeypatch)
     del report['cleanup']
