@@ -23,6 +23,10 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+Bounded production post-due strict08:20:07UTC is scheduled1797322724/CRL27589/CLEANED3/3,
+no owners. OWNER remains active with its05:35 identity; next due10:49:13UTC. No production
+mutations. Physical17 is still the selected execution; its source/capsule remains frozen.
+
 Current execution is fresh17/source0b21d3ab; exact2426 checks and separate root identity gate pass.
 Initial actual scheduled1797314139 passes strict materials; natural due08:25:55UTC15December.
 Continue the existing full path from fresh due-minus60s collect, with unchanged120s/4h TTL.

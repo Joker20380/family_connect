@@ -1,5 +1,15 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Production natural post-due observation,15December08:20UTC
+
+The scheduled bounded read observes scheduled-1797322724-ddaa0bffa53d3993, starting08:18:44UTC
+after due08:04:14. Independent strict08:20:07UTC verifies COMMITTED/CLEANED3/3, all terminal
+archive members and no owners, CRL27589 on RU/NL1/NL2, expiry12:19:13UTC/due10:49:13UTC.
+OWNER remains active/running PID2933270, Invocationb7d97c62ffc247c6a9ea2570c301c3f6,
+NRestarts27, unchanged from05:35. Evidence is retained in due-080414-observation-1797322800.
+No manual renewal or production mutation occurs. This bounded observation does not prove full
+earlier journal/tick coverage. Physical17 keeps the exact frozen source and unchanged natural wait.
+
 ## Physical17 initial scheduled baseline,15December
 
 Executable0b21d3ab98ee8e68961cc3b66fa2f363d8752550 is committed, pushed and remote-verified.

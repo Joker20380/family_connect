@@ -1,5 +1,11 @@
 # Текущее состояние / Current state
 
+Latest bounded production strict08:20:07UTC15December: scheduled-1797322724-ddaa0bffa53d3993
+starts08:18:44 after due08:04:14. COMMITTED/CLEANED3/3, no owners, CRL27589; materials expire
+12:19:13UTC, next due10:49:13UTC. OWNER remains active/running PID2933270, same InvocationID
+and NRestarts27 as05:35. No manual renewal, service changes or production apply. The read does
+not establish complete journal coverage of earlier ticks. Physical17 continues unchanged.
+
 Current physical17 is running from frozen0b21d3ab98ee8e68961cc3b66fa2f363d8752550,
 pushed and remote-verified. Pre-VM ext4 capacity13,093,556,224bytes; sealed images and retained
 test keys are unchanged. Initial genuine scheduled-1797314139-8ca3b3d890b37632 is COMMITTED
