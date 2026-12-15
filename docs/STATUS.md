@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+Physical10 (source7c80e1bcb1661a8bdcc3452bb315260212ed7358) passes complete-capsule binding,
+then initial seed observation refuses MAINTENANCE_OR_PROXY_NOT_ACTIVE at57.97s. The initial catalog
+incorrectly applied the live-generation requirement for active maintenance timers before their first
+activation. Its separate initial-resource check now requires both timers and writers to be
+loaded/inactive/dead/PID0, the exact unit set, and unchanged carrier/proxy bindings. Production preflight
+still rejects those inactive timers. A red regression reproduces the failure;157 affected checks pass
+in9.37s with frozen hashes.10 remains retained NO_GO, never replayed. Next fresh11 with the corrected
+capsule; native StageExecutor and scheduled baseline remain unexecuted, not physical PASS.
+
 Physical09 (source0cf1b5ab17b2cb9caec2af8c4f196d01e3e4329d) completes initial consumer setup,
 then strict runtime binding refuses ISSUANCE_CAPSULE_UNMANIFESTED. Independent read-only ext4 inspection
 finds three .pyc files created by the isolated paid reader, whose Python invocation lacked -B.

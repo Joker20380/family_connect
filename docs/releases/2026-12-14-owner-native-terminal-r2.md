@@ -1,5 +1,23 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Physical10 initial-installation timer precondition,15December
+
+Source7c80e1bcb1661a8bdcc3452bb315260212ed7358 is pushed/remote-verified. Fresh10 image preboot
+passes with unchanged seals/keys and13,219,020,800bytes available on ext4. Runtime complete-capsule
+binding now passes. Initial seed observation then refuses MAINTENANCE_OR_PROXY_NOT_ACTIVE at57.97s:
+it used the live-generation active-timer check before native_initial_schedule activates either timer.
+10 remains NO_GO/physical_attempts1; no scheduled baseline or native StageExecutor transition occurred.
+Its exact disk bytes, original result, keys and authority remain retained; consumed10 is not replayed.
+
+The narrowly scoped initial-resource validator requires the exact unit set and loaded/inactive/dead/PID0
+maintenance timers AND writers, while reusing the existing carrier/proxy binding check. The production
+validator is unchanged and rejects the same inactive timer states. A red regression reproduces the
+original error; negative tests reject started/failed timers, running writers, foreign/missing units and
+changed bindings.157 affected checks pass in9.37s with frozen sources. An initial test command named a
+nonexistent test file and ran no tests; the corrected complete selection passed, without skips.
+Next fresh11 from the corrected capsule; this is a source/preparation checkpoint, not acceptance.
+Production remains NOT_APPLIED, latest strict CRL27587/02:50:07UTC. No production service/timer changes.
+
 ## Physical09 capsule immutability guard,15December
 
 Source0cf1b5ab17b2cb9caec2af8c4f196d01e3e4329d is pushed/remote-verified. Fresh09 passes actual

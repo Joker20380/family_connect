@@ -1045,9 +1045,21 @@ def read_native_initial_carriers(template, *, filesystem=Path('/')):
     return dict(carriers=carriers, load_view_files=view, read_only=True, accepted_generation=False)
 
 
-def observe_native_initial_consumers():
+def validate_native_initial_units(previous, states):
     from scripts import owner_week_adapter as adapter
     from scripts import owner_week_preflight as preflight
+    timers = {name.replace('.service', '.timer') for name in (RENEWAL, DIRECTORY)}
+    expected = set(adapter.UNITS.values()) | timers | set(previous['paths']['proxy_units'].values())
+    sandbox.require(set(states) == expected and all(state['Id'] == name and state['LoadState'] == 'loaded'
+        for name, state in states.items()), 'ISSUANCE_NATIVE_INITIAL_UNIT_SET')
+    sandbox.require(all(states[name]['ActiveState'] == 'inactive' and states[name]['SubState'] == 'dead' and
+        states[name]['MainPID'] == '0' for name in timers | {RENEWAL, DIRECTORY}),
+        'ISSUANCE_NATIVE_INITIAL_SCHEDULE_ALREADY_STARTED')
+    preflight.validate_bindings(previous, {name: state for name, state in states.items() if name not in timers})
+
+
+def observe_native_initial_consumers():
+    from scripts import owner_week_adapter as adapter
     from scripts import owner_week_load_sandbox as load
     from scripts import owner_week_http_sandbox as http
     sandbox.require(sandbox.guest_boundary() == 'RU', 'ISSUANCE_RU_ONLY')
@@ -1075,7 +1087,7 @@ def observe_native_initial_consumers():
         sandbox.require(all(paths) and len(paths) == len(set(paths)), 'ISSUANCE_NATIVE_INITIAL_DEFINITION_PATHS')
         definitions[name] = {path: dict(binding=dict(path=path, **issuance.core.binding(path)), bytes_b64=base64.b64encode(
             issuance.core.read_bound(path, issuance.core.binding(path))).decode()) for path in paths}
-    preflight.validate_bindings(dict(carriers=result['carriers'], paths=template['paths']), states)
+    validate_native_initial_units(dict(carriers=result['carriers'], paths=template['paths']), states)
     for consumer, entrypoint in (('load', load.MONITOR), ('http', str(http.ARCHIVE))):
         state = states[adapter.UNITS[consumer]]
         sandbox.require(state['ActiveState'] == 'active' and int(state['MainPID']) > 0 and state['InvocationID'],

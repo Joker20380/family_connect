@@ -269,6 +269,65 @@ def test_historical_native_initial_carriers_are_real_files_not_generation_accept
     assert execution.read_native_initial_carriers(template, filesystem=filesystem) == observed
 
 
+@pytest.fixture
+def offline_initial_unit_states(historical_native_carriers):
+    from scripts import owner_week_adapter as adapter
+    template, filesystem = historical_native_carriers
+    previous = dict(paths=template['paths'], carriers=execution.read_native_initial_carriers(
+        template, filesystem=filesystem)['carriers'])
+    states = {}
+    for role, name in adapter.UNITS.items():
+        carrier = 'root' if role in ('renewal', 'directory') else role
+        bindings = [(previous['carriers']['roots'][carrier] + '/ssh', '/usr/bin/ssh')]
+        bindings += [(template['paths']['sockets'][node], '/run/fc-mesh-owner-control-20261202/' + node + '.sock')
+                     for node in issuance.core.NODES]
+        states[name] = dict(Id=name, LoadState='loaded', BindPaths='',
+            BindReadOnlyPaths=' '.join(':'.join(entry) for entry in bindings),
+            ActiveState='inactive' if carrier == 'root' else 'active',
+            SubState='dead' if carrier == 'root' else 'running', MainPID='0' if carrier == 'root' else '100')
+    for service in (execution.RENEWAL, execution.DIRECTORY):
+        name = service.replace('.service', '.timer')
+        states[name] = dict(Id=name, LoadState='loaded', ActiveState='inactive', SubState='dead', MainPID='0')
+    for name in template['paths']['proxy_units'].values():
+        states[name] = dict(Id=name, LoadState='loaded', ActiveState='active', SubState='running', MainPID='101')
+    return previous, states
+
+
+def test_initial_catalog_requires_unscheduled_timers_without_relaxing_live_preflight(offline_initial_unit_states):
+    from scripts import owner_week_preflight as preflight
+    previous, states = offline_initial_unit_states
+    execution.validate_native_initial_units(previous, states)
+    with pytest.raises(Exception, match='MAINTENANCE_OR_PROXY_NOT_ACTIVE'):
+        preflight.validate_bindings(previous, states)
+
+
+@pytest.mark.parametrize('defect', ['timer-active', 'timer-failed', 'timer-pid', 'writer-active',
+    'writer-pid', 'proxy-inactive', 'foreign-binding', 'missing-timer', 'foreign-timer'])
+def test_initial_catalog_refuses_started_schedule_or_changed_resources(offline_initial_unit_states, defect):
+    previous, states = offline_initial_unit_states
+    timer = execution.RENEWAL.replace('.service', '.timer')
+    if defect == 'timer-active':
+        states[timer].update(ActiveState='active', SubState='waiting')
+    elif defect == 'timer-failed':
+        states[timer]['ActiveState'] = 'failed'
+    elif defect == 'timer-pid':
+        states[timer]['MainPID'] = '99'
+    elif defect == 'writer-active':
+        states[execution.RENEWAL]['ActiveState'] = 'activating'
+    elif defect == 'writer-pid':
+        states[execution.RENEWAL]['MainPID'] = '99'
+    elif defect == 'proxy-inactive':
+        states[next(iter(previous['paths']['proxy_units'].values()))]['ActiveState'] = 'inactive'
+    elif defect == 'foreign-binding':
+        states[execution.RENEWAL]['BindReadOnlyPaths'] = '/foreign:/usr/bin/ssh'
+    elif defect == 'missing-timer':
+        del states[timer]
+    else:
+        states['foreign.timer'] = dict(states[timer], Id='foreign.timer')
+    with pytest.raises(Exception, match='ISSUANCE_NATIVE_INITIAL|MAINTENANCE_OR_PROXY_NOT_ACTIVE|CONSUMER_BINDING_CHANGED'):
+        execution.validate_native_initial_units(previous, states)
+
+
 @pytest.mark.parametrize('defect', ['scope', 'production', 'accepted', 'helper', 'window', 'path', 'load-view', 'uid', 'missing'])
 def test_historical_initial_carrier_mutations_are_offline_refusals(historical_native_carriers, monkeypatch, tmp_path, defect):
     template, filesystem = historical_native_carriers
