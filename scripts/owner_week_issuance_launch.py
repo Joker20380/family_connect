@@ -23,6 +23,9 @@ from scripts import owner_week_service_sandbox as sandbox
 from scripts import owner_week_preservation_audit as audit
 
 
+NATIVE_PRECOLLECT_LEAD_SECONDS = 300
+
+
 def sha(path):
     with Path(path).open('rb') as stream:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
@@ -375,10 +378,11 @@ def native_initial_execution(root, guests, report):
         before=initial, after=current, material=material)
     sandbox.save(Path(root) / 'native-initial-schedule.json', report['native_initial_schedule'])
     report['native_phase'] = 'NATURAL_DUE_WAIT_BEFORE_COLLECT'
+    report['native_collect_not_before'] = material['next_due'] - NATIVE_PRECOLLECT_LEAD_SECONDS
     deadline = time.monotonic() + 10000
-    while not technical and time.time() < material['next_due'] - 60:
+    while not technical and time.time() < report['native_collect_not_before']:
         sandbox.require(time.monotonic() < deadline, 'ISSUANCE_NATIVE_INITIAL_DUE_WAIT_EXHAUSTED')
-        time.sleep(min(30, max(.1, material['next_due'] - 60 - time.time())))
+        time.sleep(min(30, max(.1, report['native_collect_not_before'] - time.time())))
         sample = controller.request('issuance-native-status')
         sandbox.require(all(value['ActiveState'] != 'failed' for value in sample['units'].values()),
                         'ISSUANCE_NATIVE_INITIAL_SCHEDULE_FAILED')

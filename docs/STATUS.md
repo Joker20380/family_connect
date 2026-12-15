@@ -15,8 +15,9 @@ Additional early source check reproduces transient timer prestate capture at STA
 idle writers on both sides of actual waiting timer reads before recording prestate, bounded10s;
 no timer action, clock adjustment or admission extension. This correction is source-only too.
 Next: fresh bounded32 after custody/capacity checks; no full wait until the entire early path passes.
-Full-run scheduling lead also needs validation: existing due−60s is shorter than observed staging85s;
-move only the collection start if required, never the natural due or original120s admission.
+Full-run lead is corrected from due−60s to due−300s: budget quiet90s, configuration/preparation
+and original120s transition before real due.169 affected checks PASS/12.29s, not physical acceptance.
+Only the collection start moves; actual due/issuance/TTL and original120s admission are unchanged.
 
 Historical30/sourcec8a71244 is terminal NO_GO after151.429991s, not active/replayable.
 Operation recovery-20261215-183057-56e4eb5a. Collect5.309036s/preparation7.560960s;

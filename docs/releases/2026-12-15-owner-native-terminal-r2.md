@@ -2,6 +2,19 @@
 
 ## Current boundary
 
+Full-run lead correction: the prior due−60s entry cannot contain observed staging85s, let alone
+remaining qualification/login/SWITCH. Existing launcher now starts precollection at actual due−300s,
+recording that target in its report:90s quiet bound, measured setup plus original120s transition and
+remaining margin. Natural due/issuance, TTLs and admission are not changed. The offline composition
+regression retains the same due and reproduces the late entry (1FAIL/2 controls PASS); an earlier
+incomplete test clock lacked monotonic_ns and is only a harness error, not defect evidence.
+169 affected tests PASS/12.29s on frozen39. Only synthetic tests use a test clock; actual guest and
+production clocks are untouched. Full exact-source/root gates and physical qualification remain.
+Expected full phases after those gates: active preparation/gates measured separately; first natural
+wait about2h25m, native switch within original120s then real due inside existing600s executor bound,
+second natural wait about2h30m, final readers/logout/flush/poweroff/validator about5–15m. No full
+attempt is started or promised before the bounded early path completes.
+
 Before32, source inspection identifies a separate early timer race: unused-file staging deliberately
 allows an ordinary writer, but persists its temporarily inactive directory timer as the original
 prestate; later HOLD_TIMERS requires equality with that prestate. An executable exact-rendered

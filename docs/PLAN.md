@@ -32,7 +32,8 @@ capacity checks. Before any full natural wait, validate the entire early path an
 Also corrected staging's transient timer-prestate capture after5 reproduced failures;207 affected
 checks PASS/33.48s. Real idle writer/waiting timer observations precede effects, bounded10s; no
 timer mutation or admission extension. Physical confirmation is pending on fresh32.
-due−60s cannot budget observed staging85s plus remaining switch stages. Natural due/120s stay fixed.
+Full-run collection lead is now due−300s (169 affected checks PASS/12.29s), reserving quiet90s,
+setup and original120s transition. Actual natural due/issuance/TTL and admission stay fixed.
 Historical30/c8a71244 is retained NO_GO, not running/replayable. Before the first grant command,
 RU candidate port52212 becomes occupied at+22s; PCAP confirms outgoing SSH ephemeral allocation.
 Two read-only terminals; no native effects/deaths/SWITCH. Original120s remains, graceful3/3 passes.

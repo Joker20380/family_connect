@@ -6,6 +6,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+from types import SimpleNamespace
 import uuid
 
 import pytest
@@ -178,9 +179,11 @@ def test_actual_issuance_integration_seam_corruption(monkeypatch, defect):
         validator.validate_physical(report)
 
 
-@pytest.mark.parametrize('technical', [False, True])
-def test_offline_native_full_launcher_composes_initial_schedule_existing_executor_and_reader(tmp_path, monkeypatch, technical):
+@pytest.mark.parametrize('technical,due_offset', [(False, None), (True, None), (False, 320)])
+def test_offline_native_full_launcher_composes_initial_schedule_existing_executor_and_reader(tmp_path, monkeypatch, technical, due_offset):
     calls = []
+    sleeps = []
+    clock = [1000000.0]
     operation = 'scheduled-100-0123456789abcdef'
     baseline = dict(root='/home/fc-login/native/initial-fixture-offline', manifest_sha256='1' * 64)
     seed = dict(seed_root=baseline['root'], plan=dict(scope='OFFLINE_ONLY'), plan_sha256='2' * 64)
@@ -202,7 +205,10 @@ def test_offline_native_full_launcher_composes_initial_schedule_existing_executo
             if action == 'issuance-snapshot':
                 return dict(transaction=dict(operation_id=operation)) if self.role == 'RU' else {}
             if action == 'issuance-native-materials':
-                return dict(next_due=launch.time.time() + 10000 if technical else 100, scope='OFFLINE_ONLY')
+                return dict(next_due=launch.time.time() + due_offset if due_offset else
+                    launch.time.time() + 10000 if technical else 100, scope='OFFLINE_ONLY')
+            if action == 'issuance-native-status':
+                return dict(units=cycle['units'])
             if action == 'issuance-native-runner-prepare':
                 return dict(path='/home/fc-login/native/offline.request.json')
             if action == 'issuance-native-runner-status':
@@ -221,7 +227,19 @@ def test_offline_native_full_launcher_composes_initial_schedule_existing_executo
         dict(report, status='OFFLINE_COMPOSITION_ONLY', completion_filename=filename))
     monkeypatch.setattr(launch, 'wait_native_login_evidence', lambda *args, **kwargs: dict(scope='OFFLINE_ONLY'))
     monkeypatch.setattr(launch.time, 'sleep', lambda seconds: pytest.fail('must not wait for a technical natural due'))
+    if due_offset:
+        cycle['units'][execution.RENEWAL]['ActiveState'] = 'inactive'
+        def sleep(seconds):
+            sleeps.append(seconds)
+            clock[0] += seconds
+        monkeypatch.setattr(launch, 'time', SimpleNamespace(time=lambda: clock[0], monotonic=lambda: clock[0],
+            monotonic_ns=lambda: int(clock[0] * 1000000000), time_ns=lambda: int(clock[0] * 1000000000),
+            sleep=sleep, strftime=launch.time.strftime, gmtime=launch.time.gmtime))
     report = launch.native_initial_execution(tmp_path, guests, dict(scope='OFFLINE_ONLY'))
+    if due_offset:
+        assert sleeps == [20]
+        assert report['native_due_wait_finished_at'] == 1000020
+        assert report['native_initial_schedule']['material']['next_due'] == 1000320
     assert report['status'] == ('NATIVE_TECHNICAL_COMPLETE_NOT_QUALIFIED' if technical else 'OFFLINE_COMPOSITION_ONLY')
     assert [entry[2]['generation'] for entry in calls if entry[1] == 'stage'] == ['old']
     actions = [entry[1] for entry in calls]

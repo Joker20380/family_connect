@@ -95,6 +95,8 @@ new disposable inputs avoid the actual guest ephemeral range.29/a96a5513 has six
 terminals through STAGE_CONSUMERS+86s, then fresh UNKNOWN/CONSUMER_TIMER_STATE. Its coherent reader
 correction has194 source checks but was not reached in30. No completed switch or full receipt.
 This mixed-source partial evidence is NOT a final accepted-source matrix or component16/16 substitute.
+Full-run scheduling now starts precollection at actual due−300s, not due−60s;169 affected checks
+cover the unchanged due and technical bypass. This does not extend original120s admission.
 
 | Stage | Implementation | Physical evidence still required |
 | --- | --- | --- |
