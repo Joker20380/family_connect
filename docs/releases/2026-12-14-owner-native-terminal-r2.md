@@ -1,5 +1,20 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Physical17 initial scheduled baseline,15December
+
+Executable0b21d3ab98ee8e68961cc3b66fa2f363d8752550 is committed, pushed and remote-verified.
+Frozen-source2426 checks and the separate root identity gate precede sealed image preparation.
+Scratch retirement verifies unchanged image hashes and retained test keys; pre-VM ext4 capacity
+is13,093,556,224bytes, above12GiB. Only a fresh operation is launched;16 is not replayed.
+Initial actual scheduled-1797314139-8ca3b3d890b37632 is COMMITTED and passes strict materials.
+Next natural due08:25:55UTC; the existing launcher collects at due minus60s, without timewarp,
+shorter TTL or manual renewal. A separate actual host read-only probe confirms the unchanged
+backend manifest reader succeeds through exact source-owner identity (root0/sourceUID1000).
+StageExecutor transition, NEW issuance, accepted generation, recovery and collect-to-switch
+measurement remain pending. Production remains NOT_APPLIED; no running capsule is edited.
+The retained16 RU gzip is relocated byte-identically off the VM mount; NL archives stay in place,
+with per-role custody receipts. Original outcomes, images, authority and42pins are preserved.
+
 ## Physical16 source-custody probe and controlled abort,15December
 
 While16 waits for its natural due, a separate read-only probe runs the exact upcoming

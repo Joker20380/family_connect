@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+Current physical17 is running from frozen0b21d3ab98ee8e68961cc3b66fa2f363d8752550,
+pushed and remote-verified. Pre-VM ext4 capacity13,093,556,224bytes; sealed images and retained
+test keys are unchanged. Initial genuine scheduled-1797314139-8ca3b3d890b37632 is COMMITTED
+and passes strict materials. Natural due08:25:55UTC15December; fresh collect is due minus60s.
+An actual read-only host probe confirms the source-owner reader works with root0/sourceUID1000.
+This is still OLD baseline issuance, not a NEW transition or accepted generation. No production
+apply. The bounded production observation after08:04:14 due remains scheduled for08:20UTC.
+
+Historical16 state, superseded by the fresh17 attempt:
 16 is stopped and retained NO_GO, not running. A separate read-only probe in its actual host
 container reproduces the next-path SOURCE_SNAPSHOT_FILE refusal: root runner UID0 versus
 source ownerUID1000. Waiting until due would not fix this. A linked abort intent records the

@@ -23,6 +23,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+Current execution is fresh17/source0b21d3ab; exact2426 checks and separate root identity gate pass.
+Initial actual scheduled1797314139 passes strict materials; natural due08:25:55UTC15December.
+Continue the existing full path from fresh due-minus60s collect, with unchanged120s/4h TTL.
+The actual host source-owner probe succeeds. No native transition or physical acceptance yet.
+
+Prior16 failure and its completed source correction:
 16 is retained NO_GO after a separate actual-container source-custody probe reproduces the
 next-path root/source-owner mismatch; it is deliberately stopped before the pointless due wait.
 The existing ownership guard remains unchanged. Disposable root callers use a bounded source-owner
