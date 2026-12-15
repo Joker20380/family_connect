@@ -1,5 +1,12 @@
 # Текущее состояние / Current state
 
+Native image preboot04 stopped before VM at NL1 finalization: role-local verifier preparation
+incorrectly read the RU-only serialized-controller launcher, which is deliberately absent on NL.
+The missing path is reproduced in the retained tree. The fix keeps the RU source guard intact and
+does not copy controller/authority into NL.153 affected frozen-source checks pass in15.31s.04's RU
+image, NL tree, keys/authority and original source remain retained; retry preparation as fresh05,
+then execute the full path. No physical qualification or production effect is claimed.
+
 R2 lifecycle/report composition: the same native launcher now covers real PAM logout/relogin,
 pidfd-confirmed exit of BOTH OLD and NEW, preserved operation/expiry/configuration and a process
 duplicate census. Initial OLD has an owned persistent user unit for relogin. Accepted-native receipts

@@ -199,8 +199,9 @@ def install_config_paths(role='RU'):
     site.mkdir(parents=True, exist_ok=True)
     issuance.write(site / 'fc-pinned.pth', native.PUBLIC + '/python\n' + native.PUBLIC +
                    '/api.pyz\n/usr/lib/python3/dist-packages\n', 0o644)
-    issuance.core.require(issuance.core.digest(Path(issuance.LAUNCHER).read_bytes()) == issuance.LAUNCHER_SHA,
-                          'ISSUANCE_SERIALIZED_PIN')
+    if role == 'RU':
+        issuance.core.require(issuance.core.digest(Path(issuance.LAUNCHER).read_bytes()) == issuance.LAUNCHER_SHA,
+                              'ISSUANCE_SERIALIZED_PIN')
     return {str(base / name): issuance.core.digest((base / name).read_bytes()) for name in configurations}
 
 

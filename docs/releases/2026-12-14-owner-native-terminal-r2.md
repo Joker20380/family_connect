@@ -1,5 +1,18 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Image preboot04 role-local defect,15December
+
+Source4bba1a00436cc4c6ad94f5a8858a889f0568c0de is pushed/remote-verified. Fresh preparation04
+uses the frozen full executor and actual Docker custody collection. RU image finalizes, but the NL1
+chroot stops before any VM: `install_config_paths('NL1')` reads the RU-only serialized-controller
+launcher absent from NL by design. Its absence is reproduced in the retained tree; no native grant,
+route or login validator is rewritten. The narrow preparation fix checks this launcher only for RU;
+RU missing/changed-source refusals remain tested, while NL receives only its own verifier config.
+153 affected checks pass in15.31s against unchanged executable hashes. Final qualification needs a
+fresh capsule/preparation05;04 is not resumed or relabelled PASS. Its image/tree/authority/keys remain
+retained, with physical attempts0 and production mutations0. Private preparation now records bounded
+child stderr for diagnosis of future preboot failures; original04 records are not modified.
+
 ## Native lifecycle and final report composition,15December
 
 Checkpoint9bc8243f2330dd16472404fdaedea77889bd0a6f is pushed and remote-verified. The current

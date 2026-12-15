@@ -30,6 +30,34 @@ def test_native_verifier_unknown_role_refused():
         runtime.verifier_configuration_sources('../RU')
 
 
+@pytest.mark.parametrize('role', issuance.ROLES)
+def test_offline_native_configuration_only_ru_requires_serialized_launcher(tmp_path, monkeypatch, role):
+    root = tmp_path / 'fixture'
+    base = tmp_path / 'base'
+    interpreter = tmp_path / 'interpreter/bin/python'
+    launcher = tmp_path / 'serialized-controller.py'
+    monkeypatch.setattr(issuance, 'fixture_boundary', lambda: None)
+    monkeypatch.setattr(runtime, 'ROOT', root)
+    monkeypatch.setattr(runtime.native, 'BASE', str(base))
+    monkeypatch.setattr(issuance, 'LAUNCHER', str(launcher))
+    def local_path(value):
+        return interpreter if str(value) == '/opt/apps/family_connect/friends-access/venv/bin/python' else Path(value)
+    monkeypatch.setattr(runtime, 'Path', local_path)
+    for source in runtime.verifier_configuration_sources(role).values():
+        issuance.write(source, dict(role=role, scope='OFFLINE_ONLY'))
+    if role == 'RU':
+        with pytest.raises(FileNotFoundError):
+            runtime.install_config_paths(role)
+        launcher.write_bytes(b'wrong-source')
+        with pytest.raises(Exception, match='ISSUANCE_SERIALIZED_PIN'):
+            runtime.install_config_paths(role)
+    else:
+        observed = runtime.install_config_paths(role)
+        assert set(observed) == {str(base / 'node-fleet.json')}
+        assert issuance.read(base / 'node-fleet.json')['role'] == role
+        assert not launcher.exists() and not (base / 'controller-fleet.json').exists()
+
+
 def test_native_runtime_binding_requires_actual_fixture_before_reading_configs(monkeypatch):
     def refuse():
         raise RuntimeError('NOT_AN_ACTUAL_FIXTURE')
