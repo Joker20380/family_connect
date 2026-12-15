@@ -1,5 +1,19 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Preboot11 Timer interface correction,15December
+
+Sourceff5a1b3b8683cacafcae529797f4c03dbd7056a5 is pushed/remote-verified.11 completes image
+preparation, but never boots: before VM a read-only host systemd query confirms Timer units do not
+expose MainPID. This is interface evidence only, not guest or physical acceptance. Removing that
+invented field from the offline fixture reproduces KeyError:MainPID. The initial-resource check now
+requires explicit inactive/dead timer states and separately requires MainPID0 from both writer
+services; contradictory timer PID data is still refused. Production preflight remains unchanged.
+157 affected checks pass in10.38s with frozen hashes.11 is superseded without execution; its exact
+sealed images/authority remain losslessly retained.06 images are also losslessly archived after full
+decompressed SHA/length checks;10 verified archives relocate byte-identically to separate home storage.
+Separate custody receipts link these changes; no original result, UNKNOWN, authority or42pins changes.
+Next fresh12, full execution still required. Production NOT_APPLIED.
+
 ## Physical10 initial-installation timer precondition,15December
 
 Source7c80e1bcb1661a8bdcc3452bb315260212ed7358 is pushed/remote-verified. Fresh10 image preboot

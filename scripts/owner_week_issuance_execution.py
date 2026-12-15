@@ -1052,8 +1052,10 @@ def validate_native_initial_units(previous, states):
     expected = set(adapter.UNITS.values()) | timers | set(previous['paths']['proxy_units'].values())
     sandbox.require(set(states) == expected and all(state['Id'] == name and state['LoadState'] == 'loaded'
         for name, state in states.items()), 'ISSUANCE_NATIVE_INITIAL_UNIT_SET')
-    sandbox.require(all(states[name]['ActiveState'] == 'inactive' and states[name]['SubState'] == 'dead' and
-        states[name]['MainPID'] == '0' for name in timers | {RENEWAL, DIRECTORY}),
+    sandbox.require(all(states[name]['ActiveState'] == 'inactive' and states[name]['SubState'] == 'dead'
+        for name in timers | {RENEWAL, DIRECTORY}) and all(states[name]['MainPID'] == '0'
+        for name in (RENEWAL, DIRECTORY)) and all('MainPID' not in states[name] or states[name]['MainPID'] == '0'
+        for name in timers),
         'ISSUANCE_NATIVE_INITIAL_SCHEDULE_ALREADY_STARTED')
     preflight.validate_bindings(previous, {name: state for name, state in states.items() if name not in timers})
 

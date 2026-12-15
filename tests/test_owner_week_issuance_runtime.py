@@ -287,7 +287,7 @@ def offline_initial_unit_states(historical_native_carriers):
             SubState='dead' if carrier == 'root' else 'running', MainPID='0' if carrier == 'root' else '100')
     for service in (execution.RENEWAL, execution.DIRECTORY):
         name = service.replace('.service', '.timer')
-        states[name] = dict(Id=name, LoadState='loaded', ActiveState='inactive', SubState='dead', MainPID='0')
+        states[name] = dict(Id=name, LoadState='loaded', ActiveState='inactive', SubState='dead')
     for name in template['paths']['proxy_units'].values():
         states[name] = dict(Id=name, LoadState='loaded', ActiveState='active', SubState='running', MainPID='101')
     return previous, states

@@ -1,10 +1,16 @@
 # Текущее состояние / Current state
 
+Before boot11, a read-only systemd interface check exposes that timer units do not expose MainPID;
+the corrected offline regression reproduces KeyError:MainPID. Initial timer validation now checks their
+explicit inactive/dead states without inventing a PID, while both writer services must report PID0.
+157 affected checks pass in10.38s with frozen hashes.11 never boots and is superseded, its sealed bytes
+and authority retained losslessly. Next fresh12; no native transition/physical acceptance yet.
+
 Physical10 (source7c80e1bcb1661a8bdcc3452bb315260212ed7358) passes complete-capsule binding,
 then initial seed observation refuses MAINTENANCE_OR_PROXY_NOT_ACTIVE at57.97s. The initial catalog
 incorrectly applied the live-generation requirement for active maintenance timers before their first
 activation. Its separate initial-resource check now requires both timers and writers to be
-loaded/inactive/dead/PID0, the exact unit set, and unchanged carrier/proxy bindings. Production preflight
+loaded/inactive/dead (writers additionally PID0), the exact unit set, and unchanged carrier/proxy bindings. Production preflight
 still rejects those inactive timers. A red regression reproduces the failure;157 affected checks pass
 in9.37s with frozen hashes.10 remains retained NO_GO, never replayed. Next fresh11 with the corrected
 capsule; native StageExecutor and scheduled baseline remain unexecuted, not physical PASS.

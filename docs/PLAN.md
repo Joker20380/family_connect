@@ -51,15 +51,18 @@ consumer configs.09 passes initial consumer setup but source binding detects .py
 the isolated paid reader without -B. Read-only ext4 inspection confirms the defect; -B fixes the
 invocation without weakening capsule checks.212 affected checks pass.10 then passes capsule binding,
 but its initial seed requires active timers before their activation. The initial-resource check now
-requires the exact loaded/inactive/dead/PID0 timer/writer set and unchanged service/proxy bindings;
+requires the exact loaded/inactive/dead timer/writer set, writer PID0 and unchanged service/proxy bindings;
 live production preflight still requires active timers. Red regression and157 affected checks pass.
-Preserve10 as NO_GO, use fresh11; neither baseline scheduling nor the StageExecutor has run yet.
+Before boot11, the real systemd Timer interface exposes a missing MainPID field. The initial checker
+now validates explicit timer state separately from writer PID0; red regression and157 checks pass.
+11 never boots; retain its exact sealed bytes/authority. Preserve10 as NO_GO and use fresh12;
+neither baseline scheduling nor the StageExecutor has run yet.
 No physical acceptance or production authorization is claimed.
 Completion requires the final capsule's full physical path, independent native accepted-generation
 receipt, actual recovery/login and collect→switch proof, and a fresh immutable operator-review package.
 Production post-due observation is02:50:07UTC: scheduled1797302918 (start02:48:38)/CRL27587,
 CLEANED3/3/no owners, expiry06:49:06UTC/due05:19:06UTC; no manual renewal or production changes.
-The separate12s journal read timed out, not a renewal failure.11 must use the corrected frozen capsule;
+The separate12s journal read timed out, not a renewal failure.12 must use the corrected frozen capsule;
 continue the physical path and do not replay consumed06/07/08/09/10.
 
 ### Historical R2 checkpoints — not additional active NEXTs
