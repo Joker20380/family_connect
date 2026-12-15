@@ -23,12 +23,19 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+Current execution is fresh16, sourceb4429a2d, exact2418 checks/root case separately PASS.
+Initial actual scheduled1797312563/CRL2 passes strict materials; natural due07:59:38UTC.
+Continue the existing full path after its due-minus60s collect, without clock/TTL changes.
+Production05:35:07 strict is scheduled1797312817/CRL27588/CLEANED3/3/no owners, next due08:04:14.
+OWNER automatically recovered from the observed03:00–03:03UTC SSH outage; active at NRestarts27,
+not unchanged runtime identity. Production apply remains excluded; final native qualification is pending.
+
 Physical15 is retained NO_GO: after its genuine initial issuance, both test gateway publishers
 reach their configured1h lifetime and disappear before the natural due. The directory service
 then fails; StageExecutor has not started. Actual stopped-disk units and prestop listener reads
 are preserved separately. The disposable publisher now runs for22000+600s, retaining the existing
 22000s host deadline,4h material TTL,120s switch budget and Restart=no. Red regression and251
-affected checks pass. Next fresh16 with a new capsule; do not replay15 or manually renew.
+affected checks pass. Fresh16 uses the new capsule; do not replay15 or manually renew.
 The prior4252c671 full-source gate2417 PASS/root case separately PASS remains historical, not
 physical acceptance or qualification of a changed capsule. Continue the full completion gate.
 

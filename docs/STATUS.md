@@ -1,5 +1,19 @@
 # Текущее состояние / Current state
 
+Physical16 is running from frozenb4429a2dd5ee579be759b290763438e572a2fd95. Exact-source gate:
+2418 PASS in245.58s, sole root-only case separately PASS with7 actual credential variants.
+Pre-VM ext4 capacity13,041,831,936bytes; seals/keys unchanged. Initial genuine scheduled
+1797312563-3aa0a3ce2ab34d42/CRL2 passes strict materials; natural due07:59:38UTC15December.
+StageExecutor waits for fresh collect at due minus60s. No native transition/physical acceptance yet.
+
+Latest production strict05:35:07UTC: scheduled-1797312817-9960298d97892530, start05:33:37UTC,
+COMMITTED/CLEANED3/3/no owners, CRL27588, expiry09:34:14UTC/due08:04:14UTC. No production
+mutations or manual renewal. The separate12s journal read timed out, not a renewal failure.
+OWNER is active/running, PID2933270, Invocationb7d97c62ffc247c6a9ea2570c301c3f6, NRestarts27:
+it is NOT the same runtime instance as02:50. Local journal shows SSH timeout/no-route failures
+03:00–03:03:15UTC and automatic restarts, then the current instance; no manual restart was performed.
+Current configuration/source is not replaced. Full earlier tick/journal coverage is not claimed.
+
 Physical15 is now retained NO_GO, not running. At3760.75s its natural-due wait detects the
 directory service failing with GATEWAY_READ_UNAVAILABLE on both NLs, before StageExecutor.
 Independent stopped-disk unit reads show the disposable gateway publishers had -duration1h;

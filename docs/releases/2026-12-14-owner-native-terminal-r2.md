@@ -1,5 +1,28 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Physical16 active and production post-due readback,15December
+
+Sourceb4429a2dd5ee579be759b290763438e572a2fd95 is pushed/remote-verified and frozen. All2418
+exact-source checks pass in245.58s; the one root-only case passes separately with7 real UID/GID/group
+variants in the same pinned network-none/read-only container setup.16 image preparation/seals/key
+custody pass; pre-VM ext4 capacity13,041,831,936bytes. Actual initial scheduled-1797312563-3aa0a3ce2ab34d42
+passes strict distributed CRL2 materials. Natural due is07:59:38UTC; StageExecutor has not started yet.
+
+To meet capacity without losing retained evidence, failed unbooted02/tree-RU and04/tree-NL1 are
+archived with full per-file hashes, modes/UID/GID/mtime/xattrs, symlink targets and tar comparison.
+Only verified duplicate trees are removed; archives, manifests, keys and authority remain local.
+15 exact failed images are losslessly archived at their original root. A proposed move to home
+fails its capacity guard before any intent/copy/removal, so no relocation of15 is claimed.
+
+Production bounded read-only observation at05:35:07UTC verifies scheduled-1797312817-9960298d97892530,
+started05:33:37 after due05:19:06, COMMITTED/CLEANED3/3/no owners, CRL27588, expiry09:34:14 and
+next due08:04:14UTC. The separate12s journal query times out; this is not renewal failure and does
+not establish complete earlier-tick coverage. OWNER is active/running at PID2933270, Invocation
+b7d97c62ffc247c6a9ea2570c301c3f6, NRestarts27. A bounded local journal identifies SSH timeout/no-route
+errors03:00–03:03:15UTC followed by automatic recovery; its runtime identity is not unchanged from
+02:50. No service/configuration/timer mutation or manual renewal/restart is performed here.
+Production remains NOT_APPLIED; full16 native acceptance, continuation and fresh review remain pending.
+
 ## Physical15 publisher lifetime mismatch,15December
 
 15 ends NO_GO at3760.75s in the natural-due wait, before StageExecutor. Its initial genuine
