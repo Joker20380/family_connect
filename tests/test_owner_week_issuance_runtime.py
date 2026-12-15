@@ -1,6 +1,7 @@
 import json
 import base64
 import copy
+import os
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -68,6 +69,8 @@ def test_capsule_contains_both_receiver_layers(tmp_path):
     result = runtime.stage_capsule(tmp_path)
     assert result['control/friends/profile_snapshot.py'] == issuance.SNAPSHOT_SOURCE_SHA
     assert {'scripts/owner_week_issuance_runtime.py', 'scripts/owner_week_issuance_sandbox.py'} <= set(result)
+
+
 def initial_consumer_specifications():
     raw = b'[Service]\nBindReadOnlyPaths=/fixture/ssh:/usr/bin/ssh\n'
     transition = dict(override_b64=base64.b64encode(raw).decode(), sha256=issuance.core.digest(raw))
@@ -118,3 +121,49 @@ def test_native_initial_consumer_rendering_refuses_unbound_configuration(defect)
         execution.native_consumer_units(load, http)
 
 
+@pytest.fixture
+def historical_native_carriers():
+    from scripts import owner_week_issuance_images as images
+    blueprint = os.environ.get('FC_NATIVE_RETAINED_BLUEPRINT')
+    filesystem = os.environ.get('FC_NATIVE_RETAINED_CARRIERS')
+    if not blueprint or not filesystem:
+        pytest.skip('Historical image public carrier extraction not supplied; not physical acceptance')
+    template = images.native_initial_template(issuance.read(blueprint))
+    return template, Path(filesystem)
+
+
+def test_historical_native_initial_carriers_are_real_files_not_generation_acceptance(historical_native_carriers):
+    template, filesystem = historical_native_carriers
+    observed = execution.read_native_initial_carriers(template, filesystem=filesystem)
+    assert observed['read_only'] and observed['accepted_generation'] is False
+    assert len(observed['carriers']['files']) == 11 and len(observed['load_view_files']) == 4
+    assert all(record['uid'] == record['gid'] == 0 for record in observed['carriers']['files'].values())
+    assert not {'owner', 'grant_specs', 'parent_plan', 'local', 'agent_module_b64'} & template.keys()
+    assert execution.read_native_initial_carriers(template, filesystem=filesystem) == observed
+
+
+@pytest.mark.parametrize('defect', ['scope', 'production', 'accepted', 'helper', 'window', 'path', 'load-view', 'uid', 'missing'])
+def test_historical_initial_carrier_mutations_are_offline_refusals(historical_native_carriers, monkeypatch, tmp_path, defect):
+    template, filesystem = historical_native_carriers
+    template = copy.deepcopy(template)
+    if defect == 'scope':
+        template['scope'] = 'PRODUCTION'
+    elif defect == 'production':
+        template['production_credentials'] = ['forbidden']
+    elif defect == 'accepted':
+        template['accepted_generation'] = True
+    elif defect == 'helper':
+        template['approved_helpers']['root/owner_control_ssh.py'] = '0' * 64
+    elif defect == 'window':
+        template['expires_at'] += 1
+    elif defect == 'path':
+        template['carrier_roots']['root'] = '/foreign'
+    elif defect == 'load-view':
+        template['load_view'] = '/foreign'
+    elif defect == 'missing':
+        filesystem = tmp_path
+    else:
+        original = issuance.core.binding
+        monkeypatch.setattr(issuance.core, 'binding', lambda path: dict(original(path), uid=991))
+    with pytest.raises(Exception, match='ISSUANCE_NATIVE_INITIAL_'):
+        execution.read_native_initial_carriers(template, filesystem=filesystem)

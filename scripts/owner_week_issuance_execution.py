@@ -703,6 +703,102 @@ def native_consumer_units(load_specification, http_specification):
     return result
 
 
+def read_native_initial_carriers(template, *, filesystem=Path('/')):
+    core = issuance.core
+    core.require(template['scope'] == 'DISPOSABLE_INITIAL_INSTALLATION_TEMPLATE_ONLY' and
+                 template['accepted_generation'] is False and template['production_credentials'] == [],
+                 'ISSUANCE_NATIVE_INITIAL_TEMPLATE_SCOPE')
+    core.require(set(template['carrier_roots']) == {'root', 'load', 'http'} and
+                 len(set(template['carrier_roots'].values())) == 3, 'ISSUANCE_NATIVE_INITIAL_CARRIER_ROOTS')
+    core.require(Path(template['load_view']).parent == Path('/opt/apps/family_connect/server-load') and
+                 Path(template['load_view']).name == 'owner-control-view-' + template['operation'],
+                 'ISSUANCE_NATIVE_INITIAL_LOAD_VIEW_PATH')
+    files, configs, view = {}, {}, {}
+    for role, parent in template['carrier_roots'].items():
+        core.require(Path(parent).parent == Path('/var/lib/fc-profile-control') and
+                     template['operation'] in Path(parent).name, 'ISSUANCE_NATIVE_INITIAL_CARRIER_PATH')
+        names = ('carrier.pyz', 'route.json', 'ssh') if role == 'http' else (
+            'owner_control_ssh.py', 'owner_control_stream.py', 'route.json', 'ssh')
+        directory = filesystem / parent.lstrip('/')
+        core.require(directory.resolve() == directory and directory.is_dir() and
+                     {path.name for path in directory.iterdir()} == set(names), 'ISSUANCE_NATIVE_INITIAL_FILE_SET')
+        for name in names:
+            path = directory / name
+            observed = core.binding(path)
+            core.require(observed['uid'] == observed['gid'] == 0 and observed['mode'] in (0o644, 0o755),
+                         'ISSUANCE_NATIVE_INITIAL_FILE_OWNER')
+            raw = core.read_bound(path, observed)
+            spelling = parent + '/' + name
+            files[spelling] = dict(observed, path=spelling, bytes_b64=base64.b64encode(raw).decode())
+            if name == 'route.json':
+                configs[role] = json.loads(raw)
+            if role == 'load':
+                view_path = Path(template['load_view']) / Path(parent).name / name
+                actual_view_path = filesystem / str(view_path).lstrip('/')
+                core.require(actual_view_path.parent.resolve() == actual_view_path.parent,
+                             'ISSUANCE_NATIVE_INITIAL_LOAD_VIEW_PATH')
+                view_observed = core.binding(actual_view_path)
+                core.require(all(view_observed[field] == observed[field] for field in ('uid', 'gid', 'mode', 'sha256')),
+                             'ISSUANCE_NATIVE_INITIAL_LOAD_VIEW_CHANGED')
+                view[str(view_path)] = dict(view_observed, path=str(view_path))
+    carriers = dict(schema='fc-consumer-recovery-v1', operation=template['operation'],
+        issued_at=template['created_at'], expires_at=template['expires_at'], roots=template['carrier_roots'],
+        load_view=template['load_view'], files=files, configs=configs)
+    core.validate_carriers(carriers)
+    core.require(core.helper_hashes(carriers) == template['approved_helpers'], 'ISSUANCE_NATIVE_INITIAL_HELPER_CHANGED')
+    for role, config in configs.items():
+        core.require(config['issued_at'] == template['created_at'] and config['expires_at'] == template['expires_at'],
+                     'ISSUANCE_NATIVE_INITIAL_CARRIER_WINDOW')
+        wrapper = base64.b64decode(files[template['carrier_roots'][role] + '/ssh']['bytes_b64'], validate=True)
+        core.require(wrapper.count(core.digest(core.canonical(config)).encode()) == 1,
+                     'ISSUANCE_NATIVE_INITIAL_WRAPPER_BINDING')
+    return dict(carriers=carriers, load_view_files=view, read_only=True, accepted_generation=False)
+
+
+def observe_native_initial_consumers():
+    from scripts import owner_week_adapter as adapter
+    from scripts import owner_week_preflight as preflight
+    from scripts import owner_week_load_sandbox as load
+    from scripts import owner_week_http_sandbox as http
+    sandbox.require(sandbox.guest_boundary() == 'RU', 'ISSUANCE_RU_ONLY')
+    marker()
+    specification = issuance.read(TEST / 'native-executor.json')
+    sandbox.require(specification['scope'] == 'DISPOSABLE_NATIVE_QUALIFICATION_ONLY' and
+                    specification['production_credentials'] == [], 'ISSUANCE_NATIVE_INITIAL_SCOPE')
+    runtime.verify_capsule('/opt/fc-source', issuance.read(TEST / 'source-manifest.json'))
+    template = issuance.read('/opt/fc-native/initial-template.json')
+    old = issuance.read(TEST / 'old.json')
+    sandbox.require(all(template[name] == old[name] for name in ('operation', 'expires_at', 'paths', 'ports')) and
+                    template['created_at'] == old['issued_at'] and
+                    template['runtime']['sha256'] == old['runtime_sha256'], 'ISSUANCE_NATIVE_INITIAL_TEMPLATE_BINDING')
+    result = read_native_initial_carriers(template)
+    names = [*adapter.UNITS.values(), RENEWAL.replace('.service', '.timer'), DIRECTORY.replace('.service', '.timer')]
+    names += list(template['paths']['proxy_units'].values())
+    properties = 'Id,LoadState,ActiveState,SubState,MainPID,InvocationID,ControlGroup,ExecStart,FragmentPath,DropInPaths,BindPaths,BindReadOnlyPaths'
+    states, definitions = {}, {}
+    for name in names:
+        raw = sandbox.run(['systemctl', 'show', name, '--no-pager', '-p', properties]).stdout.decode()
+        state = dict(line.split('=', 1) for line in raw.splitlines() if '=' in line)
+        sandbox.require(state['LoadState'] == 'loaded' and state['Id'] == name, 'ISSUANCE_NATIVE_INITIAL_UNIT_MISSING')
+        states[name] = state
+        paths = [state['FragmentPath'], *shlex.split(state['DropInPaths'])]
+        sandbox.require(all(paths) and len(paths) == len(set(paths)), 'ISSUANCE_NATIVE_INITIAL_DEFINITION_PATHS')
+        definitions[name] = {path: dict(binding=issuance.core.binding(path), bytes_b64=base64.b64encode(
+            issuance.core.read_bound(path, issuance.core.binding(path))).decode()) for path in paths}
+    preflight.validate_bindings(dict(carriers=result['carriers'], paths=template['paths']), states)
+    for consumer, entrypoint in (('load', load.MONITOR), ('http', str(http.ARCHIVE))):
+        state = states[adapter.UNITS[consumer]]
+        sandbox.require(state['ActiveState'] == 'active' and int(state['MainPID']) > 0 and state['InvocationID'],
+                        'ISSUANCE_NATIVE_INITIAL_DAEMON_INACTIVE')
+        command = Path('/proc', state['MainPID'], 'cmdline').read_bytes().split(b'\0')
+        sandbox.require(entrypoint.encode() in command and b'--client' not in command,
+                        'ISSUANCE_NATIVE_INITIAL_DAEMON_ENTRYPOINT')
+    result.update(scope='DISPOSABLE_INITIAL_RESOURCE_OBSERVATION_ONLY', units=states, definitions=definitions,
+        operation=template['operation'], boot_id=boot(), observed_monotonic_ns=time.monotonic_ns(),
+        template_binding=issuance.core.binding('/opt/fc-native/initial-template.json'), production_authorization=False)
+    return result
+
+
 def prepare_native_consumers():
     from scripts import owner_week_load_sandbox as load
     from scripts import owner_week_http_sandbox as http
@@ -767,6 +863,8 @@ def guest_action(action, request):
     spec = marker()
     if action == 'issuance-native-initial-consumers':
         return prepare_native_consumers()
+    if action == 'issuance-native-initial-observation':
+        return observe_native_initial_consumers()
     if action == 'issuance-bindings':
         return dict(role=role, boot_id=boot(), pid1='systemd', acceleration='kvm',
                     bindings=issuance.read(TEST / 'boot-bindings.json'))

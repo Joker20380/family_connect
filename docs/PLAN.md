@@ -25,6 +25,9 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 **Selected: OWNER-NATIVE-TERMINAL-CONTINUATION-R2 (14December).** Continue the existing
 OWNER-SUCCESSOR-FROM-EMERGENCY in dad9/base00bbbf5c, no delegation or production apply.
+Initial catalog collector checks actual carrier/load-view files and unit bindings without minting
+APPLIED/accepted-generation records. Historical ext4 regression and60 checks pass. Finish genuine
+bootstrap publication/installation and full orchestration; this does not remove the VM preboot gate.
 15December: initial real load/HTTP and NL snapshot preparation passes379 frozen-source checks.
 Image preboot03 completed all three roles onfa5a7942 without KVM; it is historical, not physical
 qualification of the newer source. Next complete genuine disposable bootstrap/native orchestration

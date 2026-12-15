@@ -1,5 +1,12 @@
 # Текущее состояние / Current state
 
+R2 initial resource catalog: a read-only collector now checks all11 actual carrier files, four
+load-view files, helper/wrapper hashes and effective initial unit bindings. Image templates exclude
+historical owner/grant/local credentials and carry no acceptance. Read-only ext4 extraction from
+retained preboot03 passes the real-file format check;60 affected tests pass with frozen source.
+This remains historical image regression, not live unit/route acceptance. Genuine bootstrap and
+the complete StageExecutor traversal are still required; no VM or production effect was started.
+
 R2 initial-consumer preparation15December:379 affected checks pass with frozen executable source.
 The native fixture now installs real load/HTTP daemon units and both NL snapshot producers,
 not generation-pinned fixture clients. Their raw file/unit readbacks are preparation evidence,

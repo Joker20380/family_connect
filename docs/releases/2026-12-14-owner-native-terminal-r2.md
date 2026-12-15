@@ -1,5 +1,22 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Initial resource catalog,15December00:20UTC
+
+Initial image templates now whitelist only runtime/resource/helper rendering inputs; historical
+owner configuration, grant fingerprints, local identities and accepted ancestry are not copied.
+The read-only initial collector checks11 real files, four exact load-view copies, ownership,
+approved helper hashes, embedded wrapper/configuration hashes and finite windows. The live wrapper
+also checks actual initial service definitions/bindings and real load/HTTP daemon command lines.
+It returns INITIAL_RESOURCE_OBSERVATION scope, not an accepted generation or stage terminal.
+
+Read-only debugfs extraction from retained03/RU.img confirms the actual file format. No image was
+changed or VM launched. The earlier attempts correctly refused absent03 scratch and host-chowned02
+metadata. Extracted public-fixture directories initially lacked traversal permission for the local
+test user; only those own scratch directories were made traversable, not source/image file metadata.
+60 affected tests then pass in9.59s with executable hashes unchanged. The retained image remains
+historical sourcefa5a7942; these checks do not qualify the current capsule. Initial catalog publication,
+genuine baseline installation and complete StageExecutor/physical traversal remain unfinished.
+
 ## Native initial-consumer preparation,15December
 
 Actual initial load/HTTP daemon definitions now use their pinned monitor/archive entrypoints,

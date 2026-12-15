@@ -238,6 +238,8 @@ def native_consumers(tree, root, keys, role):
         native_helpers(tree, root)
         load.prepare_tree(tree, root)
         http.prepare_tree(tree, root)
+        blueprint = issuance.read(root / 'native-rendering-blueprint.json')
+        issuance.write(tree / 'opt/fc-native/initial-template.json', native_initial_template(blueprint), 0o644)
         public = {name: (tree / ('opt/fc-test/' + filename)).read_text().strip()
                   for name, filename in (('load', 'load.pub'), ('http', 'http-client.pub'))}
         public['root'] = (keys / 'sync.pub').read_text().strip()
@@ -262,6 +264,27 @@ def native_consumers(tree, root, keys, role):
     issuance.write(restricted, prefix.replace('from="185.251.89.19"', 'from="185.251.89.19,127.0.0.1"') + '/usr/bin/python3.14 -I -B '
         '/opt/fc-source/scripts/owner_week_issuance_runtime.py" ' + public['root'] + '\n')
     os.chown(restricted, 991, 991)
+
+
+def native_initial_template(blueprint):
+    sandbox.require(blueprint['scope'] == 'OFFLINE_RENDERING_SEED_ONLY' and
+                    blueprint['accepted_generation'] is False and blueprint['production_credentials'] == [],
+                    'ISSUANCE_NATIVE_INITIAL_TEMPLATE_SCOPE')
+    generation = blueprint['generation']
+    source = base64.b64decode(generation['runtime']['source_b64'], validate=True)
+    sandbox.require(issuance.core.digest(source) == generation['runtime']['sha256'] and
+                    generation['paths'] == issuance.core.paths_for(generation['operation'], generation['runtime']['sha256']),
+                    'ISSUANCE_NATIVE_INITIAL_TEMPLATE_SOURCE')
+    sandbox.require(generation['expires_at'] - generation['created_at'] == issuance.core.WEEK and
+                    generation['forward_expires_at'] == generation['expires_at'] - 1,
+                    'ISSUANCE_NATIVE_INITIAL_TEMPLATE_WINDOW')
+    return dict(scope='DISPOSABLE_INITIAL_INSTALLATION_TEMPLATE_ONLY', accepted_generation=False,
+        production_credentials=[], operation=generation['operation'], created_at=generation['created_at'],
+        expires_at=generation['expires_at'], forward_expires_at=generation['forward_expires_at'],
+        paths=generation['paths'], ports=generation['ports'], runtime=generation['runtime'],
+        carrier_roots=generation['carriers']['roots'], load_view=generation['carriers']['load_view'],
+        approved_helpers=issuance.core.helper_hashes(generation['carriers']),
+        helper_bundle='/opt/fc-native/frozen', helper_source_sha256=blueprint['parent_plan']['source_sha256'])
 
 
 def prepare_carriers(tree, root):
