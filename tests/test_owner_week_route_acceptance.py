@@ -227,6 +227,31 @@ def prepared_route(native_package):
     return verifier, command, intent, verifier.envelope(command, intent, observed)
 
 
+@pytest.mark.parametrize('node', ('nl1', 'nl2'))
+def test_offline_prepared_route_acceptance_allows_activated_socket(prepared_route, node):
+    verifier, command, intent, evidence = prepared_route
+    observed = evidence['observation']
+    paths = verifier.plan['paths']
+    observed['units'][paths['socket_units'][node]]['SubState'] = 'running'
+    observed['units'][paths['proxy_units'][node]].update(ActiveState='active', SubState='running',
+        MainPID='8496', InvocationID='c' * 32)
+    evidence = verifier.envelope(command, intent, observed)
+    result = verifier.verify(command, intent, evidence, intent['recorded_at'] + 2)
+    assert len(result['resources']) == 10
+
+
+@pytest.mark.parametrize('proxy_state', ('inactive', 'failed', 'activating'))
+def test_offline_running_route_socket_requires_active_proxy(prepared_route, proxy_state):
+    verifier, command, intent, evidence = prepared_route
+    observed = evidence['observation']
+    paths = verifier.plan['paths']
+    observed['units'][paths['socket_units']['nl1']]['SubState'] = 'running'
+    observed['units'][paths['proxy_units']['nl1']]['ActiveState'] = proxy_state
+    evidence = verifier.envelope(command, intent, observed)
+    with pytest.raises(core.Rejected, match='ROUTE_SOCKET_BINDING'):
+        verifier.verify(command, intent, evidence, intent['recorded_at'] + 2)
+
+
 def test_offline_prepared_route_acceptance_derives_ten_resources_without_ack(prepared_route):
     verifier, command, intent, evidence = prepared_route
     result = verifier.verify(command, intent, evidence, intent['recorded_at'] + 2)

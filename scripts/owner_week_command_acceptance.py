@@ -1262,7 +1262,9 @@ class NativeCommandAcceptance:
             ' ; ignore_errors=no', 'ROUTE_CLEANUP_EXECUTABLE')
         for node in ('nl1', 'nl2'):
             socket, proxy = units[paths['socket_units'][node]], units[paths['proxy_units'][node]]
-            core.require(socket['ActiveState'] == 'active' and socket['SubState'] == 'listening' and
+            core.require(socket['ActiveState'] == 'active' and
+                (socket['SubState'] == 'listening' or
+                 socket['SubState'] == 'running' and proxy['ActiveState'] == 'active') and
                 socket['Listen'] == paths['sockets'][node] + ' (Stream)', 'ROUTE_SOCKET_BINDING')
             core.require(proxy['ActiveState'] in ('inactive', 'active') and preflight.executable_binding(proxy['ExecStart']) ==
                 'path=/usr/lib/systemd/systemd-socket-proxyd ; argv[]=/usr/lib/systemd/systemd-socket-proxyd 127.0.0.1:' +

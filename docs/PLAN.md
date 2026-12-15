@@ -24,17 +24,15 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,15December.**
-Latest34/59587ddb is retained NO_GO, not running/replayable. Five native terminals through route
-verification+71s; stage05 intent reserved, RESOURCE_READBACK_TIME before staging command. Collect
-5.417076s/preparation7.990289s; original120s unchanged, flush/graceful3/3. Historical33/b4f95a6e
-retains six terminals through staging+85s.32 is only an unbooted admission
-invocation error, physical_attempts=0;33 used fresh images/authority and verified retention inputs.
-Completion-clock integration now also passes unchanged observation time to the boundary contract;
-the actual completion clock remains separate. Extended collector→contract regression reproduces
-34's defect;455 affected checks PASS/158.75s on frozen39. Full2560/4subtests/root3/7 belongs to
-59587ddb, not the last correction; repeat the final gate before full natural qualification.
-No final-source physical receipt. Next: fresh bounded35 after custody/capacity checks; no full
-multi-hour attempt until early path passes.
+Latest35/e2ba493a is retained NO_GO, not running/replayable. Six terminals through staging+100s;
+QUALIFY_CONSUMERS refuses active/running sockets as ROUTE_SOCKET_BINDING after pending probes+127s,
+before publication. No login/SWITCH/NEW issuance. Original collection1797364173/expiry1797364293;
+collect5.464075s/preparation7.836924s; two deaths/resolutions, flush/graceful3/3, cleanup confirmed.
+The socket-state regression is fixed with active proxy required:92 route checks plus207 other
+affected checks PASS, frozen39 retained. Prior full2560/root3/7 belongs to59587ddb, not this source.
+Next: reduce measured duplicate early boundary cost while retaining actual freshness, independent
+resolution, no-replay and original120s. No fresh run solely for the socket correction and no full
+natural wait before early path completion and final exact-source gates. No PHYSICAL PASS.
 Dependencies: exact source/environment; real guest imports/permissions and full-scenario service
 lifetimes; current read-only predecessor; retained authority; final validator including graceful stop.
 Completion gate remains14 native stages/independent resolutions, OLD/NEW ×4 consumers ×2 NLs,

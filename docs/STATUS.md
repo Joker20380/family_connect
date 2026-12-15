@@ -3,28 +3,29 @@
 ## Current R2 continuation — 15 December, single session
 
 Selected task: OWNER-NATIVE-TERMINAL-CONTINUATION-R2. No production apply or delegation.
-Latest physical technical34/source59587ddb is terminal NO_GO after213.025125s; no active native run.
-Operation recovery-20261215-193351-4a216eef. Collect5.417076s/preparation7.990289s, original
-collection1797363233/expiry1797363353. Five APPLIED terminals through VERIFY_NEW_ROUTE+71s,
-two planned deaths/resolutions. Stage05 intent exists, but its dispatch boundary refuses
-RESOURCE_READBACK_TIME before any staging command: the preceding completion fix accidentally
-passed completion time to a contract requiring the unchanged observation time. No staging effect
-in34, qualification, login installation, SWITCH or NEW issuance. Historical33/b4f95a6e remains the
-furthest physical evidence (six terminals, staging effect+84s/terminal+85s). Original UNKNOWN and
-reserved-intent chains remain, flush/graceful3/3 and cleanup confirmed, no replay.32 was a preboot error:
-wrong retained-list, ISSUANCE_R3_RETENTION_COUNTS, physical_attempts=0; original admission retained.
-33 uses the verified disjoint historical19/retained3 lists and fresh images/authority, not a32 replay.
+Latest technical35/sourcee2ba493a is terminal NO_GO after265.247318s; no active native run.
+Operation recovery-20261215-194931-ee680681. Collect5.464075s/preparation7.836924s, original
+collection1797364173/expiry1797364293. Six APPLIED terminals: predecessor+12, preflight+17,
+grants+31, route+54, verify+71, staging+100; two planned deaths/resolutions. First failing boundary
+is QUALIFY_CONSUMERS: ROUTE_SOCKET_BINDING after real probes, before qualification publication.
+Actual socket units are active/running with active/running proxies: a legitimate activated state,
+not an absent listener. Pending probe results arrive+127s, already outside the original120s.
+No qualification terminal, login install, SWITCH, NEW issuance or full receipt; original UNKNOWN
+remains. Flush/graceful3/3, cleanup and container absence confirmed, no replay. Sources/authority
+unchanged; all three35 images are lossless original-directory archives (860,810,220B, decoded
+SHA/length verified). The previous34 completion-contract correction is physically reached in35.
 
-Correction after34 preserves observation time both in the snapshot and when calling the existing
-boundary contract; completion has its own wall/monotonic check. Original120s is checked at actual
-execution time. The extended collector→contract regression reproduces RESOURCE_READBACK_TIME;
-455 affected tests PASS/158.75s on frozen39. Prior full2560/4subtests/root3/7 belongs to59587ddb,
-not the last correction; final full gate remains before a full natural attempt. No PHYSICAL PASS.
-Earlier source-owner/import, peer-port and coherent staging/readback fixes are reached in33.
-Next: fresh bounded35 through the remaining early stages after custody/capacity checks;
-no full natural wait until that path passes. Full collection lead is actual due−300s; due/TTL and
-admission are unchanged. Expected full waits remain about2h25m then2h30m, with native switch<120s
-and final readers/logout/flush/poweroff/validator5–15m; announce actual start/end before full launch.
+Socket reader now accepts running only with an active bound proxy; exact Listen path, ownership,
+unit contents and lifecycle checks remain. Two offline regressions reproduce the refusal;
+92 route checks PASS/32.99s plus207 other affected checks PASS. An earlier unupdated source pin
+and incomplete synthetic active-proxy metadata were test failures, retained rather than hidden.
+Frozen39 is retained. Final full gate is still required; prior2560/root3/7 belongs to59587ddb.
+Next: measured early-path budget work before any fresh technical attempt; do not launch merely
+for the socket fix. Repeated pre-intent/dispatch read costs need reduction without weakening
+freshness, no-replay or the original120s. No full natural wait until this early path passes.
+Full collection lead remains actual due−300s; due/TTL and admission unchanged. Full waits remain
+about2h25m then2h30m, plus native transition and final readers/logout/flush/poweroff/validator5–15m;
+announce actual phase estimates before a full launch. No current-source PHYSICAL PASS.
 Fixed scope:14 native stages/independent resolutions, OLD/NEW ×4 consumers ×2 NLs, HTTP drain,
 original collect→switch<120s, declared deaths/concurrency/no replay, genuine NEW scheduled issuance/
 strict material, logout/relogin, accepted reader after next natural renewal and independent receipt.

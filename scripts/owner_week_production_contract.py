@@ -25,7 +25,7 @@ RUNTIME14 = 'e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc'
 SOURCE_HASHES = {
     'owner_week_process_evidence.py': 'd42404a110b334d5987cdf48e0576a8b9f44519a6787d632476cb82812611f99',
     'owner_week_lifecycle_reader.py': 'a476fe92781fea0794a5ceb0ad23088df4ff8d9b55c031290640c22184aed2db',
-    'owner_week_command_acceptance.py': '7cdbd6508883a29dc6e71eaeeec4cf468b620acdaf44553f1cb1c42ff2c2a905',
+    'owner_week_command_acceptance.py': '1f329ef1d5d207d6befc4029e784fe06a828f55cdbf39329995b5e67c12c6ac7',
     'owner_week_successor.py': 'd931d1db055f6af85cef49f22edb4a8e8e4cc6e5a839a6e41ccb9d6668e13ae0',
     'owner_week_preflight.py': '41197f431ed8268b9bf75b8418d13a35f795e53af86f27f3cf7fa0d2b154dd9d',
     'owner_week_adapter.py': 'e88b79fcf5094c71139a2f270abbf52291d18c1271572b2919a9eefabc1c860e',

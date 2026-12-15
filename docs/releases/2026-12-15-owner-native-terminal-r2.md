@@ -2,6 +2,37 @@
 
 ## Current boundary
 
+Technical35/e2ba493a7d137665dfaace0a447bf17d5b1ac907 is terminal NO_GO after265.247317634s,
+operation recovery-20261215-194931-ee680681. Original collect1797364173/expiry1797364293;
+collect5.464074703s/preparation7.836924333s. Six terminal offsets12/17/31/54/71/100 seconds,
+through STAGE_CONSUMERS, two planned deaths/resolutions. QUALIFY command starts+112s; probes return
+PROBES_COMPLETE_SOURCE_RECHECK_PENDING at+127s. The subsequent route read refuses legitimate
+active/running socket units with active/running proxies as ROUTE_SOCKET_BINDING. First refusal is
+not admission expiry, but timing independently proves no SWITCH can fit after these costs.
+No published qualification/terminal, login install, SWITCH or NEW issuance. Original UNKNOWN,
+probe evidence and authority remain. Flush/graceful3/3, cleanup true, runtime container absent.
+Private technical35-diagnosis.json and stopped-readback preserve the exact first boundary.
+
+Correction allows socket running only when its exact bound proxy is active; all existing Listen,
+unit-file, owner/PID/invocation and expiry checks remain. Offline regression2FAIL/3negative controls;
+92 route checks PASS/32.99s and207 other affected checks PASS. The first broad invocation retained
+130 source-pin errors; after pinning, two synthetic proxy fixtures lacked required PID/invocation
+and correctly failed UNIT_OWNERSHIP. Corrected fixtures pass; neither failed run is a PASS gate.
+Frozen39 socket-state-frozen-source verified unchanged. Final full-source gate remains required;
+59587ddb's2560/root3/7 does not qualify this correction. Next is measured early-path latency work,
+not another run for one guard fix. No production, version, installer or catalog changes.
+Rollback is ordinary source revert for a new operation only, never replay35 or replace its authority.
+Full fixed14-stage acceptance, original120s, both natural waits, final reader/logout/graceful stop
+and independent receipt remain open; the pending probes are not qualification or16/16 substitution.
+35 prelaunch root1,173,475,328B/8,582,265inodes and LinuxData13,580,779,520B/18,553,567inodes.
+No sparse rewrite was needed. Original35 disks are now lossless gzip at their original directory,
+860,810,220B compressed, full decoded6,442,450,944B/SHA verified3/3; source/reports/authority unchanged.
+Read-only production observer for21:49:47 due remains alive, target22:05UTC; emergency15December
+OWNER expiry16December13:14:59 and strict19:20:47/CRL27593 remain latest verified observations.
+NL2 traffic stays FAIL independently. Production is NOT_APPLIED.
+
+## Historical34 boundary
+
 Technical34/source59587ddb90e375d442ec58d2ca225afe69439adb is terminal NO_GO after213.025125219s,
 operation recovery-20261215-193351-4a216eef. Original collect1797363233/expiry1797363353;
 collect5.417075542s/preparation7.990288674s. Five terminal offsets: predecessor12, preflight18,
@@ -57,7 +88,7 @@ for a future operation; never modify/replay33. Full fixed qualification and both
 
 32 is retained separately as a preboot invocation mistake: the command supplied a historical list
 instead of the R3 retained list; admission refused ISSUANCE_R3_RETENTION_COUNTS, physical_attempts=0,
-no VM/container/runner/native effects.33 has fresh images/authority and verified historical19/
+no scenario VM/runtime container/runner/native effects.33 has fresh images/authority and verified historical19/
 retained3 disjoint inputs; it is not replay of32. Original32 admission/source/authority stay intact.
 31 archives856,530,321B and32 unbooted archives855,307,832B are losslessly retained in the root
 technical31-archives/technical32-archives directories, with per-case maps and complete decoded SHA/

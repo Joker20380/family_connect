@@ -85,26 +85,22 @@ confirmed termination. Real user-systemd installation/logout/relogin for this so
 ### Native completion matrix
 
 Current15December, not the historical R1 implementation table. All rows have scoped source/offline
-implementation. Latest34/59587ddb supplies five APPLIED terminals through route verification+71s,
-then RESOURCE_READBACK_TIME on stage05's dispatch boundary, with a reserved stage intent but no
-staging command/effect. The completion-clock fix returned a comparison time inconsistent with the
-unchanged resource observation times. This integration is now corrected and covered by the actual
-collector→contract regression (455 affected checks). Full2560/4subtests/root3/7 belongs to59587ddb,
-not the last correction. Historical33/b4f95a6e still supplies staging effect+84s/terminal+85s and
-physical evidence for peer metadata/ports, coherent timers and staging permissions. No SWITCH or
-full receipt; no replay. Mixed-source partial evidence is NOT a final accepted-source matrix or16/16.
-Full precollection starts at actual due−300s; observation times, natural due/TTL and original120s
-admission are unchanged. Completion time is separate and never refreshes admission or observations.
+implementation. Latest35/e2ba493a supplies six APPLIED terminals through staging+100s. QUALIFY
+has pending probes+127s but no published receipt: ROUTE_SOCKET_BINDING rejects active/running
+socket units. The correction retains exact bindings and requires an active proxy for running;
+92 route and207 other affected checks PASS. No final-source physical receipt. Timing independently
+requires early-path cost reduction before another attempt. The original120s and actual due−300s
+collection lead remain unchanged. Mixed-source partial evidence is NOT a final accepted matrix.
 
 | Stage | Implementation | Physical evidence still required |
 | --- | --- | --- |
-| VALIDATE_PREDECESSOR | SOURCE/OFFLINE: scoped/disposable loaders and native stage acceptance | 34/59587ddb: APPLIED read-only terminal+12s; final-source chain still required |
-| LIVE_PREFLIGHT | SOURCE/OFFLINE: authenticated collector, immutable original window | 34: APPLIED read-only terminal+18s; collect5.417076s, SWITCH not run |
-| PREPARE_NEW_GENERATION | SOURCE/OFFLINE: two grants, independent resolutions, no replay | 34: APPLIED effect+29s/terminal+32s after resolution; full declared recovery set remains open |
-| STAGE_NEW_ROUTE | SOURCE/OFFLINE: RU preparation/OWNER command bridge and live resources | 34: APPLIED effect+52s/terminal+53s after planned death/resolution; full qualification remains |
-| VERIFY_NEW_ROUTE | SOURCE/OFFLINE: scoped pinned verifier and semantic acceptance | 34: APPLIED read-only terminal+71s; original120s not extended |
-| STAGE_CONSUMERS | SOURCE/OFFLINE: three carrier roots/four consumers, mounts/helpers and terminal bridge | Historical33/b4f95a6e: APPLIED+84s/+85s.34 stops before command; final-source acceptance remains |
-| QUALIFY_CONSUMERS | SOURCE/OFFLINE: scoped real consumer contracts | OLD/NEW × four consumers × both NLs in full run |
+| VALIDATE_PREDECESSOR | SOURCE/OFFLINE: scoped/disposable loaders and native stage acceptance | 35/e2ba493a: APPLIED read-only terminal+12s; final-source chain still required |
+| LIVE_PREFLIGHT | SOURCE/OFFLINE: authenticated collector, immutable original window | 35: APPLIED read-only terminal+17s; collect5.464075s, SWITCH not run |
+| PREPARE_NEW_GENERATION | SOURCE/OFFLINE: two grants, independent resolutions, no replay | 35: APPLIED effect+29s/terminal+31s after resolution; full declared recovery set remains open |
+| STAGE_NEW_ROUTE | SOURCE/OFFLINE: RU preparation/OWNER command bridge and live resources | 35: APPLIED terminal+54s after planned death/resolution; full qualification remains |
+| VERIFY_NEW_ROUTE | SOURCE/OFFLINE: scoped pinned verifier and semantic acceptance | 35: APPLIED read-only terminal+71s; original120s not extended |
+| STAGE_CONSUMERS | SOURCE/OFFLINE: three carrier roots/four consumers, mounts/helpers and terminal bridge | 35: APPLIED staging terminal+100s; final-source acceptance remains |
+| QUALIFY_CONSUMERS | SOURCE/OFFLINE: scoped real consumer contracts | 35: real probes pending at+127s; no published qualification/terminal. Full OLD/NEW ×4 ×2 remains |
 | PREPARE_LOGIN_LAUNCHER | SOURCE/OFFLINE: bound installer, catalog and independent ownership | Actual install plus logout/relogin of final generation |
 | SWITCH_CONSUMERS | SOURCE/OFFLINE: original120s worker guard, drain and interruption resolution | Actual completed switch<120s, HTTP drain and no replay |
 | VERIFY_BINDINGS | SOURCE/OFFLINE: namespace/socket/unit semantic acceptance | Independent post-switch bindings for four consumers |
