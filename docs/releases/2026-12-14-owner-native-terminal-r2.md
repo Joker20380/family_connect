@@ -1,5 +1,21 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Physical15 natural scheduling in progress,15December
+
+Frozen executable4252c671f940f6b5b9221a108240d8edfea5fa08 is pushed/remote-verified. Fresh15
+passes image preparation, unchanged seals/test-key custody, scratch retirement and pre-VM ext4
+capacity13,180,919,808bytes. Genuine initial OLD scheduled-1797307409-83cf0547cff1fe0e passes
+the independent distributed material checks, CRL2 and unchanged4h TTL. Natural next due is
+06:33:46UTC; the launcher waits until due minus60s before collecting the transition baseline.
+No NEW scheduled issuance, StageExecutor acceptance, real final logout or full qualification is
+claimed yet. Production stays NOT_APPLIED and unchanged; the bounded post05:19 due observer
+is separately scheduled for05:35UTC, without manual renewal.
+
+The broad current-source regression reports2409 passed,8 skipped and one obsolete offline CLI
+assertion expecting13 source modules instead of15. That assertion now compares the entire current
+manifest rather than a hard-coded count; executable sources and15's frozen capsule are unchanged.
+The original failed test report remains retained;21 focused checks pass in2.45s. Physical execution continues.
+
 ## Physical14 genuine initial issuance and clock-domain freshness,15December
 
 Source1b07d8275153a9f889fc0d66bdad0c39a271dd76 is pushed/remote-verified.14 preboot/seals/keys

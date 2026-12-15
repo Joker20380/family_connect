@@ -23,6 +23,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+Physical15 is active from frozen4252c671; initial scheduled1797307409/CRL2 strict materials pass.
+Wait for its unchanged natural due06:33:46UTC15December while completing source/review checks;
+do not shorten TTL or dispatch renewal manually. The same StageExecutor has not started yet.
+The broad regression's stale source-count test is corrected;21 focused checks pass without changing the executable capsule.
+Continue15 through the full completion gate; this in-progress checkpoint is not acceptance.
+
 **Selected: OWNER-NATIVE-TERMINAL-CONTINUATION-R2 (14December).** Continue the existing
 OWNER-SUCCESSOR-FROM-EMERGENCY in dad9/base00bbbf5c, no delegation or production apply.
 The signed test interruption/restart/concurrency harness is source-composed into the same dispatcher;
