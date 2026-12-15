@@ -631,3 +631,20 @@ Only the verified raw representation is retired, never UNKNOWN or keys. Physical
 checks; logs remain. Before22 launch: root10,843,688,960B/8,580,163inodes;
 LinuxData14,189,699,072B/18,562,836inodes. Retained growth is the named failed-operation evidence and
 the new22 image set; retire only after checked terminal/custody and lossless preservation, not by age.
+### Measured boundary handoff correction after35
+
+The existing StageExecutor passes the directly collected snapshot across its own intent write to
+its first dispatch callback, once, only while both original completion clocks are less than2s old
+and no command intent exists. Source authorization, full stage contract and the actual original
+admission are rechecked under the existing command execution lock. Missing/stale/future-clock,
+external-provider, pending/recovery and later-command cases collect independently. No stored
+observation cache, new dispatcher/ledger, timestamp rewriting or admission extension. The measured
+35 duplicate reads cost approximately20s; elimination does not prove a future switch fits120s.
+Regression2FAIL before;10 new handoff cases included in the mandatory48-file gate:2575 PASS,
+1 root-only SKIP,4subtests in336.30s. Separate root3tests/7identity variants PASS/0.473s. Frozen39
+boundary-handoff-frozen-source verified unchanged; a malformed shell file-list invocation collected
+0 and is retained as a harness failure, not a gate. Socket correction581c243b is pushed/remote-verified.
+Next fresh bounded36:~3min preparation/~5min execution, no natural wait; measured early-path
+completion is still required before full qualification. No production changes. Read-only20:04:45
+OWNER service remains active/running PID3671802, unchanged invocation/NRestarts0;22:05 observer alive.
+

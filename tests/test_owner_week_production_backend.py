@@ -101,6 +101,77 @@ def test_offline_callable_boundary_uses_completion_clock_without_extending_admis
     assert controller.store.inspect_operation(controller.candidate.value['operation'])['intents'] == []
 
 
+@pytest.mark.parametrize('provided', [False, True])
+def test_offline_new_native_stage_passes_only_its_direct_boundary(controller, scenario, monkeypatch, provided):
+    controller.native.scoped = {'offline_fixture': True}
+    snapshot = current_for(scenario, [], scenario['now'])
+    expected = (scenario['now'], snapshot, None)
+    monkeypatch.setattr(controller, 'authorize', lambda: None)
+    monkeypatch.setattr(controller, 'fresh_boundary', lambda *args: expected)
+    monkeypatch.setattr(controller, 'persist_intent', lambda *args: None)
+    calls = []
+    def dispatch(*args, **kwargs):
+        calls.append(kwargs)
+        return 'OFFLINE_NO_EFFECT'
+    monkeypatch.setattr(controller, 'dispatch_reserved_native_stage', dispatch)
+    result = controller.execute_native_stage(adapter.STAGES[0], scenario['now'],
+        current=(lambda: snapshot) if provided else None)
+    assert result == 'OFFLINE_NO_EFFECT'
+    assert calls == [{'prepared_boundary': None if provided else expected}]
+
+
+@pytest.mark.parametrize('wall_age,mono_age,pending,expected_reads,expired', [
+    (0, 0, False, 1, False), (1, 1, False, 1, False), (2, 0, False, 2, False),
+    (0, 2, False, 2, False), (-1, 0, False, 2, False), (0, -1, False, 2, False),
+    (0, 0, True, 2, False), (0, 0, False, 0, True)])
+def test_offline_boundary_handoff_is_single_use_and_bounded(
+        controller, scenario, monkeypatch, wall_age, mono_age, pending, expected_reads, expired):
+    stage = adapter.STAGES[0]
+    now = controller.admission.value['expires_at'] if expired else scenario['now']
+    snapshot = dict(observed_at=now, collection_completed_at=now - wall_age,
+        collection_completed_monotonic_ns=(now - mono_age) * 1000000000)
+    controller.native.scoped = {'offline_fixture': True}
+    monkeypatch.setattr(backend.time, 'time', lambda: now)
+    monkeypatch.setattr(backend.time, 'monotonic_ns', lambda: now * 1000000000)
+    monkeypatch.setattr(controller.store, 'inspect_operation', lambda *args: dict(
+        unknown=False, intents=[dict(stage=stage)], effective_terminals=[]))
+    monkeypatch.setattr(controller, 'authorize', lambda: None)
+    monkeypatch.setattr(controller, 'native_actions', lambda: {stage: (lambda: None, lambda: None)})
+    monkeypatch.setattr(controller.native, 'commands', lambda *args: {stage: (object(), object())})
+    monkeypatch.setattr(controller.native, 'command_acceptance', lambda *args: None)
+    reads, checks = [], []
+    def collect(*args, **kwargs):
+        reads.append(kwargs)
+        return now, dict(observed_at=now), None
+    monkeypatch.setattr(controller, 'fresh_boundary', collect)
+    monkeypatch.setattr(contract, 'check_stage_boundary', lambda *args, **kwargs: checks.append(args[6]))
+    class Dispatch:
+        def __init__(self, *args, **kwargs):
+            pass
+        def inspect(self):
+            return dict(intents=[{}] if pending else [])
+        def accepted_resources(self):
+            return {}
+        def continue_commands(self, actions, observe, boundary, **kwargs):
+            boundary(0, now)
+            boundary(1, now)
+            return dict(substantive_acceptance=False, dispatch={}, state='OFFLINE_NO_EFFECT')
+    monkeypatch.setattr(backend, 'DurableDispatch', Dispatch)
+    if expired:
+        with pytest.raises(core.Rejected, match='STALE_ADMISSION'):
+            controller.dispatch_reserved_native_stage(stage, now, None,
+                prepared_boundary=(now, snapshot, None))
+        assert reads == checks == []
+        return
+    result = controller.dispatch_reserved_native_stage(stage, now, None,
+        prepared_boundary=(now, snapshot, None))
+    assert result['phase'] == 'OFFLINE_NO_EFFECT'
+    assert len(reads) == expected_reads
+    assert len(checks) == 2
+    assert checks[1] is not snapshot
+    assert (checks[0] is snapshot) is (expected_reads == 1)
+
+
 def test_offline_native_boundary_postprocessing_cannot_cross_admission(controller, scenario, monkeypatch):
     deadline = controller.admission.value['expires_at']
     snapshot = dict(current_for(scenario, [], deadline - 1), observed_at=deadline - 1)

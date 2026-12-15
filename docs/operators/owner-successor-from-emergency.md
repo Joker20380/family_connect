@@ -89,7 +89,8 @@ implementation. Latest35/e2ba493a supplies six APPLIED terminals through staging
 has pending probes+127s but no published receipt: ROUTE_SOCKET_BINDING rejects active/running
 socket units. The correction retains exact bindings and requires an active proxy for running;
 92 route and207 other affected checks PASS. No final-source physical receipt. Timing independently
-requires early-path cost reduction before another attempt. The original120s and actual due−300s
+motivates the single-use fresh-boundary handoff in the existing dispatcher (2575 locked checks,
+root3/7 PASS; no physical claim). Fresh36 must measure the remaining path. The original120s and actual due−300s
 collection lead remain unchanged. Mixed-source partial evidence is NOT a final accepted matrix.
 
 | Stage | Implementation | Physical evidence still required |

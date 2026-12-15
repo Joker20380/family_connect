@@ -20,9 +20,15 @@ unit contents and lifecycle checks remain. Two offline regressions reproduce the
 92 route checks PASS/32.99s plus207 other affected checks PASS. An earlier unupdated source pin
 and incomplete synthetic active-proxy metadata were test failures, retained rather than hidden.
 Frozen39 is retained. Final full gate is still required; prior2560/root3/7 belongs to59587ddb.
-Next: measured early-path budget work before any fresh technical attempt; do not launch merely
-for the socket fix. Repeated pre-intent/dispatch read costs need reduction without weakening
-freshness, no-replay or the original120s. No full natural wait until this early path passes.
+The existing dispatcher now hands its directly collected boundary to the first command once,
+only in the same invocation, with no pending command and delivery<2s on wall+monotonic clocks.
+Otherwise it recollects. Authorization, full contract and actual original admission are checked
+again; recovery/subsequent commands never reuse it. No persistent observation cache/new dispatcher.
+Measured35 duplicate boundary costs motivate this change; future speed/120s PASS is not inferred.
+Mandatory exact-source48-file gate:2575 PASS/1 root-only SKIP/4subtests in336.30s; separate root
+3tests/7variants PASS/0.473s; frozen39 unchanged. Next: fresh bounded36 after image/custody/capacity
+checks and all heavy background work stops. Preparation~3min/scenario~5min, no natural waits;
+no full natural attempt until complete early path passes. No35 replay.
 Full collection lead remains actual due−300s; due/TTL and admission unchanged. Full waits remain
 about2h25m then2h30m, plus native transition and final readers/logout/flush/poweroff/validator5–15m;
 announce actual phase estimates before a full launch. No current-source PHYSICAL PASS.

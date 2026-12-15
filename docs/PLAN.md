@@ -30,9 +30,13 @@ before publication. No login/SWITCH/NEW issuance. Original collection1797364173/
 collect5.464075s/preparation7.836924s; two deaths/resolutions, flush/graceful3/3, cleanup confirmed.
 The socket-state regression is fixed with active proxy required:92 route checks plus207 other
 affected checks PASS, frozen39 retained. Prior full2560/root3/7 belongs to59587ddb, not this source.
-Next: reduce measured duplicate early boundary cost while retaining actual freshness, independent
-resolution, no-replay and original120s. No fresh run solely for the socket correction and no full
-natural wait before early path completion and final exact-source gates. No PHYSICAL PASS.
+Single-use in-invocation boundary handoff now avoids a duplicate read only for the first command
+with no pending intent and actual delivery<2s on both clocks. Authorization, contract and original
+admission are rechecked; stale/pending/recovery/subsequent-command paths read fresh. No persisted
+cache/new dispatcher.2575 locked PASS/1 root-only SKIP/4subtests in336.30s, root3/7 PASS/0.473s,
+frozen39 unchanged. Next: fresh bounded36 after custody/capacity and quiescent host checks;
+~3min preparation plus~5min scenario, no natural waits. Actual120s fit remains unproven.
+No full natural attempt before bounded completion; no PHYSICAL PASS or replay of35.
 Dependencies: exact source/environment; real guest imports/permissions and full-scenario service
 lifetimes; current read-only predecessor; retained authority; final validator including graceful stop.
 Completion gate remains14 native stages/independent resolutions, OLD/NEW ×4 consumers ×2 NLs,

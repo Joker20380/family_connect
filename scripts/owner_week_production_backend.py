@@ -1176,7 +1176,8 @@ class StageExecutor:
         self.authorize()
         checked_at, snapshot, confirmed = self.fresh_boundary(stage, now, current, switch_receipt)
         self.persist_intent(stage, checked_at, snapshot, confirmed)
-        return self.dispatch_reserved_native_stage(stage, now, current, switch_receipt)
+        return self.dispatch_reserved_native_stage(stage, now, current, switch_receipt,
+            prepared_boundary=(checked_at, snapshot, confirmed) if current is None else None)
 
     def continue_native_execution(self, *, technical=False):
         core.require(type(self.native) is primitives.PinnedPrimitives and self.native.scoped is not None,
@@ -1291,7 +1292,7 @@ class StageExecutor:
         os.kill(os.getpid(), signal.SIGKILL)
         raise core.Rejected('DISPOSABLE_INTERRUPTION_DID_NOT_TERMINATE')
 
-    def dispatch_reserved_native_stage(self, stage, now, current, switch_receipt=None):
+    def dispatch_reserved_native_stage(self, stage, now, current, switch_receipt=None, *, prepared_boundary=None):
         state = self.store.inspect_operation(self.candidate.value['operation'])
         stage_index = adapter.STAGES.index(stage)
         core.require(not state['unknown'] and len(state['intents']) > stage_index and
@@ -1316,10 +1317,24 @@ class StageExecutor:
                 intent = dispatch.inspect()['intents'][index]
                 return self.native.read_command(commands[index], intent, stage_intent=stage_intent)
             def boundary(index, checked_at):
+                nonlocal prepared_boundary
                 self.authorize()
                 core.require(current is None or callable(current), 'CONTINUATION_FRESH_BOUNDARY_PROVIDER_REQUIRED')
-                checked_at, snapshot, confirmed = self.fresh_boundary(stage, checked_at, current, switch_receipt,
-                    pending_dispatch=dispatch)
+                prepared, prepared_boundary = prepared_boundary, None
+                snapshot = prepared[1] if prepared is not None else {}
+                completed_at = snapshot.get('collection_completed_at')
+                completed_ns = snapshot.get('collection_completed_monotonic_ns')
+                if (index == 0 and current is None and not dispatch.inspect()['intents'] and
+                    type(completed_at) is int and type(completed_ns) is int and
+                    0 <= int(time.time()) - completed_at < 2 and
+                    0 <= time.monotonic_ns() - completed_ns < 2_000_000_000):
+                    checked_at, snapshot, confirmed = prepared
+                    if stage_index <= adapter.STAGES.index('SWITCH_CONSUMERS'):
+                        contract.validate_admission(self.admission, self.candidate, self.inventory,
+                            self.previous, int(time.time()))
+                else:
+                    checked_at, snapshot, confirmed = self.fresh_boundary(stage, checked_at, current, switch_receipt,
+                        pending_dispatch=dispatch)
                 contract.check_stage_boundary(stage, self.admission, self.candidate, self.inventory,
                     self.previous, checked_at, snapshot, confirmed,
                     command_resources=dispatch.accepted_resources())
