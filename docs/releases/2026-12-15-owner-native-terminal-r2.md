@@ -2,6 +2,27 @@
 
 ## Current boundary
 
+Technical31/source4a088b15ad2b8c5f00c49ae481b68159c622ebd5 is terminal NO_GO after63.610604259s.
+PAM_AND_INITIAL_OWNER refuses a missing /opt/fc-test/old.json on a peer: the new guard incorrectly
+assumed RU's complete inputs existed on all guests. No recovery operation, runner attempt or native
+stage intent; fixture bootstrap/PAM/OLD services are effects, not native acceptance. Flush and
+graceful poweroff3/3, process cleanup true, container absent. Original source/images/authority remain.
+Correction: existing native-executor.json carries only four public route ports to each guest; RU
+checks consistency with its original full inputs, peers validate the public projection without
+opening RU-only files. No private fields copied. Actual role-layout regression:10FAIL/5PASS before,
+then245 affected tests PASS in29.08s including all three export layouts and ephemeral-range cases.
+Frozen39 source is retained under fixture-peer-ports-frozen-source; no full-source/physical PASS.
+Source rollback is ordinary revert before another operation, not mutation/replay of31. No product
+version, deployment, installer/catalog or production change. Next bounded32 only after custody and
+capacity checks; both full natural waits remain. Also resolve the existing full-run due−60s lead
+against observed staging85s before another long wait, without changing due/TTL/admission.
+31 prelaunch storage: root3,759,693,824B/8,579,659inodes; LinuxData12,991,979,520B/18,554,987inodes.
+Own reproducible scratch retired201,523,200B with hashes retained.30 archives858,268,640B and21's
+RU archive216,611,252B moved to the documented root retention tree, compressed and decoded hashes
+verified; original evidence/authority remains in its case. No physical19 image is changed.
+
+## Historical30 boundary
+
 Technical30/sourcec8a71244fcfc4699e32d69f0fefb2355b3e7ef26 is terminal NO_GO after151.429990681s.
 Operation recovery-20261215-183057-56e4eb5a; collect5.309035727s/preparation7.560959765s;
 original collection1797359457/expiry1797359577. VALIDATE_PREDECESSOR+12s and LIVE_PREFLIGHT+18s

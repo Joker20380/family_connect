@@ -85,7 +85,9 @@ confirmed termination. Real user-systemd installation/logout/relogin for this so
 ### Native completion matrix
 
 Current15December, not the historical R1 implementation table. All rows have scoped source/offline
-implementation. Latest30/c8a71244 has two read-only terminals and no native effects: a fresh boundary
+implementation. Latest31/4a088b15 stops before baseline on a peer fixture-layout error (RU-only
+old.json); no native stage intents. Public-port metadata correction has245 source checks, not a
+physical result. Historical30/c8a71244 has two read-only terminals and no native effects: a fresh boundary
 finds candidate52212 occupied by outbound test SSH. Conflict rejection is correct and unchanged;
 new disposable inputs avoid the actual guest ephemeral range.29/a96a5513 has six historical native
 terminals through STAGE_CONSUMERS+86s, then fresh UNKNOWN/CONSUMER_TIMER_STATE. Its coherent reader
@@ -99,7 +101,7 @@ This mixed-source partial evidence is NOT a final accepted-source matrix or comp
 | PREPARE_NEW_GENERATION | SOURCE/OFFLINE: two grants, independent resolutions, no replay | 29: APPLIED terminal after independent resolution; full declared recovery set remains open |
 | STAGE_NEW_ROUTE | SOURCE/OFFLINE: RU preparation/OWNER command bridge and live resources | 29: APPLIED effect+52s/terminal+53s after planned death/resolution; full route/consumer qualification remains |
 | VERIFY_NEW_ROUTE | SOURCE/OFFLINE: scoped pinned verifier and semantic acceptance | 29: APPLIED read-only terminal+69s; original120s not extended |
-| STAGE_CONSUMERS | SOURCE/OFFLINE: four carriers/mounts/helpers and terminal bridge | 29: APPLIED effect+85s/terminal+86s; later fresh timer read UNKNOWN, final-source acceptance remains |
+| STAGE_CONSUMERS | SOURCE/OFFLINE: three carrier roots/four consumers, mounts/helpers and terminal bridge | 29: APPLIED effect+85s/terminal+86s; later fresh timer read UNKNOWN, final-source acceptance remains |
 | QUALIFY_CONSUMERS | SOURCE/OFFLINE: scoped real consumer contracts | OLD/NEW × four consumers × both NLs in full run |
 | PREPARE_LOGIN_LAUNCHER | SOURCE/OFFLINE: bound installer, catalog and independent ownership | Actual install plus logout/relogin of final generation |
 | SWITCH_CONSUMERS | SOURCE/OFFLINE: original120s worker guard, drain and interruption resolution | Actual completed switch<120s, HTTP drain and no replay |

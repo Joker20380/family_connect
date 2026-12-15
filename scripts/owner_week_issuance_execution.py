@@ -1646,8 +1646,14 @@ def native_fixture_guard():
                     'ISSUANCE_NATIVE_EPHEMERAL_PORT_RANGE')
     lower, upper = map(int, ephemeral)
     sandbox.require(0 < lower <= upper <= 65535, 'ISSUANCE_NATIVE_EPHEMERAL_PORT_RANGE')
-    ports = [port for generation in ('old', 'new')
-             for port in issuance.read(TEST / (generation + '.json'))['ports'].values()]
+    route_ports = specification.get('route_ports')
+    sandbox.require(type(route_ports) is dict and set(route_ports) == {'old', 'new'} and
+                    all(type(value) is dict and set(value) == {'nl1', 'nl2'} for value in route_ports.values()),
+                    'ISSUANCE_NATIVE_PORT_METADATA')
+    if role == 'RU':
+        sandbox.require(route_ports == {generation: issuance.read(TEST / (generation + '.json'))['ports']
+                                       for generation in ('old', 'new')}, 'ISSUANCE_NATIVE_PORT_INPUT_CHANGED')
+    ports = [port for generation in route_ports.values() for port in generation.values()]
     sandbox.require(all(type(port) is int and 0 < port <= 65535 and not lower <= port <= upper for port in ports),
                     'ISSUANCE_NATIVE_EPHEMERAL_PORT_OVERLAP')
     return role, specification

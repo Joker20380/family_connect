@@ -179,7 +179,8 @@ def native_role_keys(tree, root, keys, role):
     specification = native_specification(root)
     sandbox.require(specification is not None, 'ISSUANCE_NATIVE_SPEC_REQUIRED')
     target = tree / 'opt/fc-test'
-    issuance.write(target / 'native-executor.json', specification)
+    ports = {generation: issuance.read(root / (generation + '.json'))['ports'] for generation in ('old', 'new')}
+    issuance.write(target / 'native-executor.json', dict(specification, route_ports=ports))
     issuance.write(tree / 'etc/fc-owner-kvm-test', 'NO_PRODUCTION_AUTHORITY\n', 0o644)
     issuance.write(tree / 'etc/fc-fixture-role', role, 0o644)
     authority = json.loads(base64.b64decode(issuance.read(runtime.ROOT / 'RU/live/issuer.json')['payload']))['authority']

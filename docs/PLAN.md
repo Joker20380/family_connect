@@ -24,14 +24,20 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,15December.**
-Technical30/c8a71244 is retained NO_GO, not running/replayable. Before the first grant command,
+Technical31/4a088b15 is retained NO_GO before baseline: the ephemeral guard requires RU-only
+old.json on a peer. No native operation/stage intents; fixture bootstrap occurred, graceful3/3.
+The role-aware correction exports only public route ports;10 peer-layout regressions reproduce
+the defect and245 affected checks pass/29.08s. Next: fresh bounded32 after source/image/custody/
+capacity checks. Before any full natural wait, validate the entire early path and scheduling lead:
+due−60s cannot budget observed staging85s plus remaining switch stages. Natural due/120s stay fixed.
+Historical30/c8a71244 is retained NO_GO, not running/replayable. Before the first grant command,
 RU candidate port52212 becomes occupied at+22s; PCAP confirms outgoing SSH ephemeral allocation.
 Two read-only terminals; no native effects/deaths/SWITCH. Original120s remains, graceful3/3 passes.
 Keep port conflict rejection unchanged. Next fixture uses OLD31212/31196 and NEW32212/32196;
 actual guest ephemeral-range guard refuses overlap.144 affected checks PASS/27.59s on frozen39.
 29/a96a5513 still supplies six historical native terminals; its coherent timer-reader correction
 has194 source tests but was not reached in30. Full2525/4subtests/root3/7 belongs to a96a5513, not
-current source. Next: fresh bounded31 after source/image/custody/capacity checks. No full natural
+current source. No full natural
 wait yet, no replay, no new framework/dispatcher/ledger or production/network policy change.
 Dependencies: exact source/environment; real guest imports/permissions and full-scenario service
 lifetimes; current read-only predecessor; retained authority; final validator including graceful stop.

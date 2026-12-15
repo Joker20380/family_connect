@@ -20,16 +20,19 @@ from scripts import owner_week_timer_observer as references
 
 @pytest.mark.parametrize('port,accepted', [(31212, True), (32212, True), (32768, False),
                                          (52212, False), (60999, False)])
-def test_native_fixture_ports_do_not_overlap_actual_guest_ephemeral_range(monkeypatch, tmp_path, port, accepted):
-    specification = dict(scope='DISPOSABLE_NATIVE_QUALIFICATION_ONLY')
+@pytest.mark.parametrize('role', ['RU', 'NL1', 'NL2'])
+def test_native_fixture_ports_do_not_overlap_actual_guest_ephemeral_range(monkeypatch, tmp_path, port, accepted, role):
+    ports = {generation: dict(nl1=port, nl2=31196) for generation in ('old', 'new')}
+    specification = dict(scope='DISPOSABLE_NATIVE_QUALIFICATION_ONLY', route_ports=ports)
     monkeypatch.setattr(execution, 'TEST', tmp_path)
     monkeypatch.setattr(images, 'native_specification', lambda root: specification)
     monkeypatch.setattr(execution.os, 'geteuid', lambda: 0)
-    monkeypatch.setattr(execution.sandbox, 'guest_boundary', lambda: 'RU')
+    monkeypatch.setattr(execution.sandbox, 'guest_boundary', lambda: role)
     monkeypatch.setattr(execution, 'marker', lambda: None)
     monkeypatch.setattr(execution.runtime, 'verify_capsule', lambda *args: None)
-    for generation in ('old', 'new'):
-        (tmp_path / (generation + '.json')).write_text(json.dumps(dict(ports=dict(nl1=port, nl2=31196))))
+    if role == 'RU':
+        for generation in ('old', 'new'):
+            (tmp_path / (generation + '.json')).write_text(json.dumps(dict(ports=ports[generation])))
     (tmp_path / 'source-manifest.json').write_text('{}')
     original = Path.read_text
     def read_text(path, *args, **kwargs):
@@ -38,10 +41,28 @@ def test_native_fixture_ports_do_not_overlap_actual_guest_ephemeral_range(monkey
         return original(path, *args, **kwargs)
     monkeypatch.setattr(Path, 'read_text', read_text)
     if accepted:
-        assert execution.native_fixture_guard() == ('RU', specification)
+        assert execution.native_fixture_guard() == (role, specification)
     else:
         with pytest.raises(ValueError, match='ISSUANCE_NATIVE_EPHEMERAL_PORT_OVERLAP'):
             execution.native_fixture_guard()
+
+
+@pytest.mark.parametrize('role', ['RU', 'NL1', 'NL2'])
+def test_native_image_exports_only_public_port_metadata_before_role_secrets(monkeypatch, tmp_path, role):
+    specification = dict(scope='DISPOSABLE_NATIVE_QUALIFICATION_ONLY', production_credentials=[])
+    ports = dict(old=dict(nl1=31212, nl2=31196), new=dict(nl1=32212, nl2=32196))
+    monkeypatch.setattr(images, 'native_specification', lambda root: specification)
+    for generation, value in ports.items():
+        (tmp_path / (generation + '.json')).write_text(json.dumps(dict(ports=value, private='not-exported')))
+    captured = []
+    def write(path, value, *args):
+        captured.append((path, value))
+        raise RuntimeError('PORT_METADATA_CAPTURED')
+    monkeypatch.setattr(images.issuance, 'write', write)
+    with pytest.raises(RuntimeError, match='PORT_METADATA_CAPTURED'):
+        images.native_role_keys(tmp_path / 'tree', tmp_path, tmp_path / 'absent-keys', role)
+    assert captured == [(tmp_path / 'tree/opt/fc-test/native-executor.json', dict(specification, route_ports=ports))]
+    assert 'route_ports' not in specification
 
 
 def expression(capsule, module, function, target, context):

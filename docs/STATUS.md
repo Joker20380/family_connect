@@ -3,7 +3,18 @@
 ## Current R2 continuation — 15 December, single session
 
 Selected task: OWNER-NATIVE-TERMINAL-CONTINUATION-R2. No production apply or delegation.
-Technical30/sourcec8a71244 is terminal NO_GO after151.429991s, not active/replayable.
+Technical31/source4a088b15 is terminal NO_GO after63.610604s, not active/replayable.
+First boundary PAM_AND_INITIAL_OWNER: the new ephemeral guard opened RU-only old.json on a peer.
+No recovery operation, native stage intent, collector or natural wait was reached; fixture bootstrap
+effects remain recorded. Flush/graceful3/3 and cleanup pass. The correction distributes only the
+four public route ports in the existing guest specification; RU cross-checks its complete inputs,
+peers no longer require RU-only files. Peer-layout regression reproduces10 failures, then245
+affected checks pass in29.08s. No full-source or physical acceptance is claimed for this correction.
+Next: fresh bounded32 after custody/capacity checks; no full wait until the entire early path passes.
+Full-run scheduling lead also needs validation: existing due−60s is shorter than observed staging85s;
+move only the collection start if required, never the natural due or original120s admission.
+
+Historical30/sourcec8a71244 is terminal NO_GO after151.429991s, not active/replayable.
 Operation recovery-20261215-183057-56e4eb5a. Collect5.309036s/preparation7.560960s;
 original collect1797359457/expiry1797359577. Two read-only stage terminals (+12/+18s). Before the
 first grant command the fresh boundary rejects FOREIGN_OR_UNKNOWN_RESOURCE: RU port52212 appears
@@ -17,8 +28,7 @@ No sysctl, production port, TTL or policy changes.144 affected tests PASS in27.5
 29/a96a5513 remains the furthest bounded evidence: six native terminals through staging, then a
 fresh timer read UNKNOWN during ordinary renewal. Its coherent-read producer correction has194
 affected tests but is not physically reached in30. Final full gate is pending on current source;
-2525 full checks/4subtests and root3/7 belong to a96a5513. Next is fresh bounded31 after all image,
-custody and capacity checks; no full natural wait until the entire early path completes.
+2525 full checks/4subtests and root3/7 belong to a96a5513, not current source.
 Final scope remains14 stages/native receipts/independent resolutions, OLD/NEW ×4 consumers ×2 NLs,
 HTTP drain, original collect→switch<120s, declared process deaths/concurrency/no replay, actual NEW
 scheduled issuance/strict material, logout/relogin, accepted reader after another natural renewal,
