@@ -18,6 +18,32 @@ from scripts import owner_week_issuance_launch as launch
 from scripts import owner_week_timer_observer as references
 
 
+@pytest.mark.parametrize('port,accepted', [(31212, True), (32212, True), (32768, False),
+                                         (52212, False), (60999, False)])
+def test_native_fixture_ports_do_not_overlap_actual_guest_ephemeral_range(monkeypatch, tmp_path, port, accepted):
+    specification = dict(scope='DISPOSABLE_NATIVE_QUALIFICATION_ONLY')
+    monkeypatch.setattr(execution, 'TEST', tmp_path)
+    monkeypatch.setattr(images, 'native_specification', lambda root: specification)
+    monkeypatch.setattr(execution.os, 'geteuid', lambda: 0)
+    monkeypatch.setattr(execution.sandbox, 'guest_boundary', lambda: 'RU')
+    monkeypatch.setattr(execution, 'marker', lambda: None)
+    monkeypatch.setattr(execution.runtime, 'verify_capsule', lambda *args: None)
+    for generation in ('old', 'new'):
+        (tmp_path / (generation + '.json')).write_text(json.dumps(dict(ports=dict(nl1=port, nl2=31196))))
+    (tmp_path / 'source-manifest.json').write_text('{}')
+    original = Path.read_text
+    def read_text(path, *args, **kwargs):
+        if str(path) == '/proc/sys/net/ipv4/ip_local_port_range':
+            return '32768\t60999\n'
+        return original(path, *args, **kwargs)
+    monkeypatch.setattr(Path, 'read_text', read_text)
+    if accepted:
+        assert execution.native_fixture_guard() == ('RU', specification)
+    else:
+        with pytest.raises(ValueError, match='ISSUANCE_NATIVE_EPHEMERAL_PORT_OVERLAP'):
+            execution.native_fixture_guard()
+
+
 def expression(capsule, module, function, target, context):
     tree = ast.parse((capsule / 'scripts' / (module.__name__.split('.')[-1] + '.py')).read_text())
     selected = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == function)

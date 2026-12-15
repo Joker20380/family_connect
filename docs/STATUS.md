@@ -3,20 +3,22 @@
 ## Current R2 continuation — 15 December, single session
 
 Selected task: OWNER-NATIVE-TERMINAL-CONTINUATION-R2. No production apply or delegation.
-Technical29/sourcea96a5513 is terminal NO_GO after219.924353s, not active/replayable.
-Operation recovery-20261215-181440-fb87fa2c. Collect5.413079s/preparation7.793826s; original
-collect1797358481/expiry1797358601. Six stage terminals through STAGE_CONSUMERS+86s, including its
-real files and correct0700/0755 metadata. The next fresh pre-QUALIFY boundary resolves the consumer
-resource UNKNOWN/CONSUMER_TIMER_STATE at+91s: ordinary renewal is activating while its serializer
-has temporarily stopped directory.timer. No qualification/login/SWITCH/NEW issuance.
-Two declared deaths resolve without replay; original errors/UNKNOWN stay retained. Graceful3/3,
-flush and cleanup pass. Reader correction takes writer observations around timer reads and waits
-read-only, nominally at most10s, for actual idle success before returning current timers. It never
-starts/stops a timer, accepts an inactive timer as active, changes observations or extends admission.
-Failed/busy writers fail closed; installed post-switch own holds are unchanged.194 affected checks
-PASS in37.92s on unchanged frozen39. Final full gate is pending on this changed source;2525 full
-checks/4subtests and root3/7 belong to a96a5513. Next is bounded30 after image/custody/capacity checks,
-not a full natural run. Earlier attempts remain historical evidence in the dated report.
+Technical30/sourcec8a71244 is terminal NO_GO after151.429991s, not active/replayable.
+Operation recovery-20261215-183057-56e4eb5a. Collect5.309036s/preparation7.560960s;
+original collect1797359457/expiry1797359577. Two read-only stage terminals (+12/+18s). Before the
+first grant command the fresh boundary rejects FOREIGN_OR_UNKNOWN_RESOURCE: RU port52212 appears
+at+22s. Retained PCAP proves an outgoing test SSH connection from52212 at1797359477.923379; the
+fixture candidate overlaps automatic ephemeral allocation. No native effects or planned deaths.
+Flush/graceful3/3 and cleanup pass; original evidence/authority remain, no replay. Port-conflict
+acceptance is unchanged. Future test generations use OLD31212/31196 and NEW32212/32196; the existing
+fixture guard now reads each guest's actual ip_local_port_range and refuses overlap before use.
+No sysctl, production port, TTL or policy changes.144 affected tests PASS in27.59s on frozen39.
+
+29/a96a5513 remains the furthest bounded evidence: six native terminals through staging, then a
+fresh timer read UNKNOWN during ordinary renewal. Its coherent-read producer correction has194
+affected tests but is not physically reached in30. Final full gate is pending on current source;
+2525 full checks/4subtests and root3/7 belong to a96a5513. Next is fresh bounded31 after all image,
+custody and capacity checks; no full natural wait until the entire early path completes.
 Final scope remains14 stages/native receipts/independent resolutions, OLD/NEW ×4 consumers ×2 NLs,
 HTTP drain, original collect→switch<120s, declared process deaths/concurrency/no replay, actual NEW
 scheduled issuance/strict material, logout/relogin, accepted reader after another natural renewal,

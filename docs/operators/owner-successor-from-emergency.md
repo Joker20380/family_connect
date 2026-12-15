@@ -26,12 +26,11 @@ guard are still mandatory; an earlier inventory must not be relabelled fresh.
 
 ## Evidence and current gates
 
-Current15December: latest29/a96a5513 reaches six native stage terminals through consumer staging.
-Its next fresh pre-QUALIFY resource read is UNKNOWN during ordinary renewal's temporary directory
-hold; no switch or full acceptance. Earlier19 remains NO_GO. Preparation/metadata, permissions and
-graceful shutdown have bounded native evidence, not full PHYSICAL acceptance. Complete remaining
-early checks and the final exact-source gate before natural qualification. No replay or rewritten
-UNKNOWNs. [Exact current report](../releases/2026-12-15-owner-native-terminal-r2.md).
+Current15December: latest30/c8a71244 stops before the first grant command on a real candidate-port
+collision with outgoing test SSH. Two read-only terminals, no effects, no replay.29/a96a5513 remains
+the furthest bounded evidence: six native terminals then UNKNOWN at a fresh timer observation.
+The current matrix separates those sources from unproved later corrections. Full PHYSICAL gate
+remains open. [Exact current report](../releases/2026-12-15-owner-native-terminal-r2.md).
 
 ### Historical R1/R2 source checkpoints
 
@@ -86,17 +85,17 @@ confirmed termination. Real user-systemd installation/logout/relogin for this so
 ### Native completion matrix
 
 Current15December, not the historical R1 implementation table. All rows have scoped source/offline
-implementation. Latest29/a96a5513 has six native terminals through STAGE_CONSUMERS+86s. Its next
-fresh resource resolution is UNKNOWN/CONSUMER_TIMER_STATE while ordinary renewal temporarily holds
-directory.timer. The bounded coherent readback correction is source-only with194 affected tests;
-this is not retroactive acceptance of29. Earlier25/26/27/28 defects have later bounded native
-confirmation; their failures remain unchanged. No completed switch measurement or full receipt.
-The unchanged final exact-source qualification is required, not component16/16.
+implementation. Latest30/c8a71244 has two read-only terminals and no native effects: a fresh boundary
+finds candidate52212 occupied by outbound test SSH. Conflict rejection is correct and unchanged;
+new disposable inputs avoid the actual guest ephemeral range.29/a96a5513 has six historical native
+terminals through STAGE_CONSUMERS+86s, then fresh UNKNOWN/CONSUMER_TIMER_STATE. Its coherent reader
+correction has194 source checks but was not reached in30. No completed switch or full receipt.
+This mixed-source partial evidence is NOT a final accepted-source matrix or component16/16 substitute.
 
 | Stage | Implementation | Physical evidence still required |
 | --- | --- | --- |
-| VALIDATE_PREDECESSOR | SOURCE/OFFLINE: scoped/disposable loaders and native stage acceptance | 29/a96a5513: APPLIED read-only terminal; complete final-source chain still required |
-| LIVE_PREFLIGHT | SOURCE/OFFLINE: authenticated collector, immutable original window | 29: APPLIED read-only terminal; collect5.413079s, SWITCH not run |
+| VALIDATE_PREDECESSOR | SOURCE/OFFLINE: scoped/disposable loaders and native stage acceptance | 30/c8a71244: APPLIED read-only terminal; complete final-source chain still required |
+| LIVE_PREFLIGHT | SOURCE/OFFLINE: authenticated collector, immutable original window | 30: APPLIED read-only terminal; collect5.309036s, SWITCH not run |
 | PREPARE_NEW_GENERATION | SOURCE/OFFLINE: two grants, independent resolutions, no replay | 29: APPLIED terminal after independent resolution; full declared recovery set remains open |
 | STAGE_NEW_ROUTE | SOURCE/OFFLINE: RU preparation/OWNER command bridge and live resources | 29: APPLIED effect+52s/terminal+53s after planned death/resolution; full route/consumer qualification remains |
 | VERIFY_NEW_ROUTE | SOURCE/OFFLINE: scoped pinned verifier and semantic acceptance | 29: APPLIED read-only terminal+69s; original120s not extended |

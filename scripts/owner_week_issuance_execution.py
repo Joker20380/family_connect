@@ -1641,6 +1641,15 @@ def native_fixture_guard():
     role = sandbox.guest_boundary()
     marker()
     runtime.verify_capsule('/opt/fc-source', issuance.read(TEST / 'source-manifest.json'))
+    ephemeral = Path('/proc/sys/net/ipv4/ip_local_port_range').read_text().split()
+    sandbox.require(len(ephemeral) == 2 and all(value.isdecimal() for value in ephemeral),
+                    'ISSUANCE_NATIVE_EPHEMERAL_PORT_RANGE')
+    lower, upper = map(int, ephemeral)
+    sandbox.require(0 < lower <= upper <= 65535, 'ISSUANCE_NATIVE_EPHEMERAL_PORT_RANGE')
+    ports = [port for generation in ('old', 'new')
+             for port in issuance.read(TEST / (generation + '.json'))['ports'].values()]
+    sandbox.require(all(type(port) is int and 0 < port <= 65535 and not lower <= port <= upper for port in ports),
+                    'ISSUANCE_NATIVE_EPHEMERAL_PORT_OVERLAP')
     return role, specification
 
 

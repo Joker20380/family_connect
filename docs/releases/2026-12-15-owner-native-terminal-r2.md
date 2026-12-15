@@ -2,6 +2,41 @@
 
 ## Current boundary
 
+Technical30/sourcec8a71244fcfc4699e32d69f0fefb2355b3e7ef26 is terminal NO_GO after151.429990681s.
+Operation recovery-20261215-183057-56e4eb5a; collect5.309035727s/preparation7.560959765s;
+original collection1797359457/expiry1797359577. VALIDATE_PREDECESSOR+12s and LIVE_PREFLIGHT+18s
+have read-only terminals. First grant's pre-command resource boundary rejects RU port52212 as
+FOREIGN_OR_UNKNOWN at+22s, after earlier observations found it absent. No grants/route/carriers,
+qualification/login/SWITCH/NEW issuance and no planned process deaths. Flush/graceful3/3 and cleanup
+pass. Original port UNKNOWN, consumed stage intent, source/authority and disks remain; never replay.
+
+Retained RU-nl1.pcap proves outgoing test SSH SYN at1797359477.923379 from RU:52212 to NL1:22.
+This is the isolated guest network using fixture aliases, not production traffic. The fixed candidate
+52212 collides with automatic client-port allocation. Do not ignore non-listening sockets or weaken
+resource-conflict acceptance. Future disposable OLD ports31212/31196 and NEW32212/32196 lie below
+the default range; the existing guest fixture guard now checks the actual kernel range before use
+and refuses overlap, including both endpoints. No sysctl or production configuration changes.
+Three red regressions reproduce acceptance of overlapping fixture inputs; two lower-port controls
+already pass.144 affected entrypoint/image/launch/native-issuance/consumer checks PASS in27.59s on
+frozen39.29's coherent consumer reader is source-tested but not reached in30. Final full exact-source
+gate remains pending after these corrections;2525/4subtests/root3/7 belongs to a96a5513.
+
+Before30,29's gzip3/3 archives move byte-identically to
+/home/joker/family-connect-native-r2-retained/technical29-archives with per-case relocation map;
+860,259,006B preserved after compressed and complete decoded verification. Fresh30 sparse allocation
+releases201,527,296B without byte/size/inode changes. Completed own pytest scratch26,763,264B is
+retired with logs retained. Prelaunch snapshot: root4,764,098,560B/8,579,164inodes;
+LinuxData12,899,270,656B/18,555,285inodes before that scratch retirement;12GiB gate unchanged.
+30 stopped-image gzip retention completes3/3 with full decoded original hash/length checks;
+original reports, physical19 and every source/authority stay unchanged.
+
+Next short31 uses new low-port inputs only after image/custody/capacity verification; about1–2m
+preparation and3–5m execution. No natural waits. The full collect-to-switch120s path remains unproved;
+no full launch until accessible early checks complete. Production due19:04:33/read-only19:20 observer
+remains active, actual OWNER expiry16December13:14:59UTC, NL2 traffic FAIL separate.
+
+### Technical29 retained first boundary
+
 Technical29/sourcea96a5513f174048ae39a2d359cf164547b0b3824 is terminal NO_GO after219.924353483s.
 Operation recovery-20261215-181440-fb87fa2c. Collect5.413079117s/preparation7.793826461s;
 original collection1797358481/expiry1797358601. Six native terminals: predecessor+12s, preflight+17s,
