@@ -48,8 +48,10 @@ namespace collision in initial gateway setup. Native fixtures now use the existi
 No physical acceptance or production authorization is claimed.
 Completion requires the final capsule's full physical path, independent native accepted-generation
 receipt, actual recovery/login and collect→switch proof, and a fresh immutable operator-review package.
-Current production observation is00:04:54UTC, scheduled1797293007/CRL27586, CLEANED3/3/no owners,
-expiry04:03:56UTC/due02:33:56UTC; observe the next natural run read-only, never trigger renewal.
+Production post-due observation is02:50:07UTC: scheduled1797302918 (start02:48:38)/CRL27587,
+CLEANED3/3/no owners, expiry06:49:06UTC/due05:19:06UTC; no manual renewal or production changes.
+The separate12s journal read timed out, not a renewal failure.08 is now running the corrected capsule;
+continue its physical result and do not replay consumed06/07.
 
 ### Historical R2 checkpoints — not additional active NEXTs
 

@@ -1,5 +1,12 @@
 # Текущее состояние / Current state
 
+Latest production read-only strict,15December02:50:07UTC: scheduled-1797302918-8dcbac87a6c71715,
+started02:48:38UTC after due02:33:56. COMMITTED/CLEANED3/3, no transaction owners, CRL27587,
+expiry06:49:06UTC/due05:19:06UTC. Emergency OWNER remains active with the same PID/invocation/NRestarts1
+as00:04. No manual renewal or production mutation. The separate12s bounded journal read times out;
+this is an incomplete journal observation, not a renewal failure or proof of earlier run history.
+Fresh disposable08 is running sourcecb6d9722f503dd3441a42804a11ec48bbc4af811; no acceptance claimed.
+
 Physical07 (source0066f71fe07075df410cf4dbdb7a5606b7871cf1) passes the corrected LoadState
 readback, then refuses during initial NL gateway readback: the persistent RPC process already loaded
 control.friends from api.pyz, hiding transport_gateway from the pinned paid archive. Native fixtures now

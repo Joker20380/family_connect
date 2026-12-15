@@ -1,5 +1,20 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Production natural post-due observation,15December02:50UTC
+
+Bounded read-only observation confirms scheduled-1797302918-8dcbac87a6c71715, started02:48:38UTC
+after due02:33:56. Strict02:50:07UTC is COMMITTED_CLEANED_CURRENT, CLEANED on RU/NL1/NL2, with no
+transaction owners and CRL27587 (+1). Current leaf/CRL expiry is06:49:06UTC; next due05:19:06UTC.
+Emergency OWNER PID2400074/invocation3f75d769f0e149e18bd813c2c8c73fa2/NRestarts1 remain the same
+as00:04. No manual renewal, service/timer change, successor apply or other production mutation.
+An independent bounded journal read times out after12s; it is recorded separately as
+JOURNAL_TIMEOUT_NOT_RENEWAL_FAILURE. Strict success is verified; earlier journal coverage is not.
+
+Fresh08 is executing the exact cb6d9722f503dd3441a42804a11ec48bbc4af811 capsule, not yet accepted.
+Pre-VM capacity is13,625,913,344bytes on ext4; sealed images/keys and source hashes are unchanged.
+Failed06 images move byte-identically to retained home storage with their original NO_GO and authority
+unchanged;07 remains retained too. No uncertain effect is reclassified or replayed by this relocation.
+
 ## Fresh physical attempt07,15December
 
 Source0066f71fe07075df410cf4dbdb7a5606b7871cf1 is pushed/remote-verified. Fresh07 checks its sealed
