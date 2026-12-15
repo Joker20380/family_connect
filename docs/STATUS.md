@@ -10,6 +10,10 @@ effects remain recorded. Flush/graceful3/3 and cleanup pass. The correction dist
 four public route ports in the existing guest specification; RU cross-checks its complete inputs,
 peers no longer require RU-only files. Peer-layout regression reproduces10 failures, then245
 affected checks pass in29.08s. No full-source or physical acceptance is claimed for this correction.
+Additional early source check reproduces transient timer prestate capture at STAGE_CONSUMERS:
+5 regression failures before,207 affected checks PASS/33.48s after. Staging now observes successful
+idle writers on both sides of actual waiting timer reads before recording prestate, bounded10s;
+no timer action, clock adjustment or admission extension. This correction is source-only too.
 Next: fresh bounded32 after custody/capacity checks; no full wait until the entire early path passes.
 Full-run scheduling lead also needs validation: existing due−60s is shorter than observed staging85s;
 move only the collection start if required, never the natural due or original120s admission.

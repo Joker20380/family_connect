@@ -28,7 +28,10 @@ Technical31/4a088b15 is retained NO_GO before baseline: the ephemeral guard requ
 old.json on a peer. No native operation/stage intents; fixture bootstrap occurred, graceful3/3.
 The role-aware correction exports only public route ports;10 peer-layout regressions reproduce
 the defect and245 affected checks pass/29.08s. Next: fresh bounded32 after source/image/custody/
-capacity checks. Before any full natural wait, validate the entire early path and scheduling lead:
+capacity checks. Before any full natural wait, validate the entire early path and scheduling lead.
+Also corrected staging's transient timer-prestate capture after5 reproduced failures;207 affected
+checks PASS/33.48s. Real idle writer/waiting timer observations precede effects, bounded10s; no
+timer mutation or admission extension. Physical confirmation is pending on fresh32.
 due−60s cannot budget observed staging85s plus remaining switch stages. Natural due/120s stay fixed.
 Historical30/c8a71244 is retained NO_GO, not running/replayable. Before the first grant command,
 RU candidate port52212 becomes occupied at+22s; PCAP confirms outgoing SSH ephemeral allocation.

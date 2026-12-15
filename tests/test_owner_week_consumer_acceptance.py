@@ -19,6 +19,37 @@ from test_owner_week_generation import emergency
 from test_owner_week_native_plan import native_package
 
 
+@pytest.mark.parametrize('condition', ['idle', 'busy-before', 'busy-during', 'busy-forever', 'failed', 'stopped-timer'])
+def test_native_stage_captures_only_coherent_original_timer_prestate(native_package, condition):
+    recovery = native.composition(**native_package)['recovery']
+    program = recovery.stage_source.split("'ACCEPTED_CARRIER_PLAN_CHANGED')\n", 1)[1].split('for unit,item in pre.items():', 1)[0]
+    sleeps = []
+    writers = [adapter.UNITS['renewal'], adapter.UNITS['directory']]
+    timers = [unit.replace('.service', '.timer') for unit in writers]
+    def writer_state(after=False):
+        busy = condition == 'busy-forever' or (not sleeps and condition == ('busy-during' if after else 'busy-before'))
+        return dict(ActiveState='failed' if condition == 'failed' else 'activating' if busy else 'inactive',
+                    SubState='start' if busy else 'dead', MainPID='71' if busy else '0', Result='success', ExecMainStatus='0')
+    def read_state(unit):
+        if unit in writers:
+            return writer_state(after=True)
+        stopped = condition == 'stopped-timer' or (not sleeps and condition.startswith('busy-'))
+        return dict(ActiveState='inactive' if stopped else 'active', SubState='dead' if stopped else 'waiting')
+    namespace = dict(CR_TIMERS=timers, cr_state=read_state, require=core.require,
+        cr_snapshot=lambda: {unit: dict(state=writer_state(), cat='unchanged definition') for unit in writers},
+        time=SimpleNamespace(monotonic=lambda: len(sleeps), sleep=sleeps.append))
+    refusal = {'busy-forever': 'CONSUMER_SNAPSHOT_WRITER_BUSY', 'failed': 'CONSUMER_SNAPSHOT_WRITER_FAILED',
+               'stopped-timer': 'CONSUMER_STAGE_TIMERS_NOT_WAITING'}.get(condition)
+    if refusal:
+        with pytest.raises(core.Rejected, match=refusal):
+            exec(program, namespace)
+    else:
+        exec(program, namespace)
+        assert bool(sleeps) == condition.startswith('busy-')
+        assert all(value['ActiveState'] == 'active' for value in namespace['timers'].values())
+        assert all(value['state']['MainPID'] == '0' for value in namespace['pre'].values())
+
+
 @pytest.mark.parametrize('busy_reads', [1, 2, 5])
 def test_consumer_producer_waits_for_actual_writer_idle_without_changing_timers(busy_reads):
     readbacks, sleeps = [], []

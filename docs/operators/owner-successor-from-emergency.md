@@ -87,7 +87,9 @@ confirmed termination. Real user-systemd installation/logout/relogin for this so
 Current15December, not the historical R1 implementation table. All rows have scoped source/offline
 implementation. Latest31/4a088b15 stops before baseline on a peer fixture-layout error (RU-only
 old.json); no native stage intents. Public-port metadata correction has245 source checks, not a
-physical result. Historical30/c8a71244 has two read-only terminals and no native effects: a fresh boundary
+physical result. Historical30/c8a71244 has two read-only terminals and no native effects.
+Staging's original timer-prestate capture also now waits for coherent idle/waiting samples before
+effects (207 source checks); it is not yet a physical result. Historical30's fresh boundary
 finds candidate52212 occupied by outbound test SSH. Conflict rejection is correct and unchanged;
 new disposable inputs avoid the actual guest ephemeral range.29/a96a5513 has six historical native
 terminals through STAGE_CONSUMERS+86s, then fresh UNKNOWN/CONSUMER_TIMER_STATE. Its coherent reader

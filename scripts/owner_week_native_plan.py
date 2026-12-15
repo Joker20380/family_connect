@@ -21,6 +21,22 @@ from scripts import owner_week_successor as core
 
 
 SCHEMA = 'fc-owner-scoped-native-plan-v1'
+CONSUMER_STAGE_PRESTATE = r'''
+deadline=time.monotonic()+10
+writers=('family-connect-credential-renewal.service','family-connect-restricted-directory-sync.service')
+while True:
+ pre=cr_snapshot();timers={unit:cr_state(unit) for unit in CR_TIMERS}
+ after={unit:cr_state(unit) for unit in writers}
+ samples=[pre[unit]['state'] for unit in writers]+list(after.values())
+ require(all(value['ActiveState']!='failed' for value in samples),'CONSUMER_SNAPSHOT_WRITER_FAILED')
+ if all(value['ActiveState']=='inactive' and value['SubState']=='dead' and value['MainPID']=='0' for value in samples):
+  require(all(value['Result']=='success' and value['ExecMainStatus']=='0' for value in samples),'CONSUMER_SNAPSHOT_WRITER_FAILED')
+  require(all(value['ActiveState']=='active' and value['SubState']=='waiting' for value in timers.values()),'CONSUMER_STAGE_TIMERS_NOT_WAITING')
+  for unit,value in after.items():pre[unit]['state']=value
+  break
+ require(time.monotonic()<deadline,'CONSUMER_SNAPSHOT_WRITER_BUSY')
+ time.sleep(.1)
+'''
 PREDECESSOR_READBACK = r'''
 audit=carrier_path.parent
 stage=json.loads(secure_read(audit/'staged.json'))
@@ -462,6 +478,8 @@ def composition(directory, previous, candidate, tools, sources):
     recovery.stage_source = replace_once(recovery.stage_source,
         "require(binding(P['plan']['carriers']['plan_binding']['path'])==P['plan']['carriers']['plan_binding'],'ACCEPTED_CARRIER_PLAN_CHANGED')",
         "require(binding(P['plan']['predecessor']['consumer_manifest_binding']['path'])==P['plan']['predecessor']['consumer_manifest_binding'],'ACCEPTED_CARRIER_PLAN_CHANGED')")
+    recovery.stage_source = replace_once(recovery.stage_source,
+        'pre=cr_snapshot();timers={unit:cr_state(unit) for unit in CR_TIMERS}\n', CONSUMER_STAGE_PRESTATE)
     recovery.provenance['stage_sha256'] = core.digest(recovery.stage_source.encode())
     recovery.finish_source = replace_once(recovery.finish_source,
         'cr_stamp(timers=restore,renewal_operation=',

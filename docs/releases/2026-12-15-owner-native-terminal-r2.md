@@ -2,6 +2,17 @@
 
 ## Current boundary
 
+Before32, source inspection identifies a separate early timer race: unused-file staging deliberately
+allows an ordinary writer, but persists its temporarily inactive directory timer as the original
+prestate; later HOLD_TIMERS requires equality with that prestate. An executable exact-rendered
+snapshot regression reproduces5 failures/1 control PASS. The narrow native adaptation now samples
+writer states before/after actual timers and retries busy successful writers for at most10s before
+any stage intent/effect. Failed writers, timeout or stopped timers are refused; no timer start/stop,
+clock manipulation or admission extension. Actual timestamps and all existing guards remain.
+207 affected source tests PASS/33.48s; the earlier misspelled test filename collected0 and is not a
+gate. The native source pin and frozen39 capsule are updated; physical confirmation and final full
+gate remain. Source rollback is ordinary revert before another operation, never replay31.
+
 Technical31/source4a088b15ad2b8c5f00c49ae481b68159c622ebd5 is terminal NO_GO after63.610604259s.
 PAM_AND_INITIAL_OWNER refuses a missing /opt/fc-test/old.json on a peer: the new guard incorrectly
 assumed RU's complete inputs existed on all guests. No recovery operation, runner attempt or native
