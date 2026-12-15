@@ -35,12 +35,15 @@ Next: fresh capsule/images, then full physical execution and independent report,
 Image preboot04 found a reproduced NL→RU-only-launcher dependency. Role-local preparation is fixed;
 153 affected checks pass with new frozen source.05 completes images, then refuses before VM because
 historical preservation incorrectly re-admits expired pins. Strict custody-only preservation fixes
-that defect;154 affected checks pass. Preserve05 without retry, finish qualification-bound readiness,
-then use fresh06 and run the physical path. The candidate now optionally binds the immutable physical
+that defect;154 affected checks pass.05 is preserved without retry; qualification-bound readiness
+is implemented and06 has run. The candidate optionally binds the immutable physical
 report; production readiness independently checks exact-source qualification, existing operator approval
 and collector provenance instead of stale implementation blockers. Combined preboot944 checks pass;
-the final readiness-window refinement passes219 affected checks. Prepare fresh06 from the new freeze
-and execute the physical path. No physical acceptance or production authorization is claimed.
+the final readiness-window refinement passes219 affected checks. Physical06 boots and passes actual
+PAM/test-agent startup, then initial NL preparation reproduces a missing LoadState query. The collector
+now requests that actual property; red regression and361 affected checks confirm the fix. Preserve06
+as NO_GO (forced stops are not logout acceptance), prepare fresh07 and continue the same task.
+No physical acceptance or production authorization is claimed.
 Completion requires the final capsule's full physical path, independent native accepted-generation
 receipt, actual recovery/login and collect→switch proof, and a fresh immutable operator-review package.
 Current production observation is00:04:54UTC, scheduled1797293007/CRL27586, CLEANED3/3/no owners,

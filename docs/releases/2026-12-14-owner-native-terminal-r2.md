@@ -1,5 +1,23 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## First complete-run attempt06,15December
+
+Sourceb1b6fe11b7c54263ecf3397c35abf483b226f343 is pushed/remote-verified. Fresh06 uses that exact
+capsule, final sealed images and runner. Before launch, ext4 available capacity is12,981,248,000bytes
+(strictly above12GiB), keys are retained and image hashes unchanged after owned scratch retirement.
+The host admission passes and three real isolated VMs boot. Real PAM login, the test-only agent and
+initial OLD start successfully. At27.67s, initial NL consumer preparation refuses with KeyError:LoadState:
+the existing shared unit reader never requested LoadState from systemctl. The result remains FAIL/NO_GO,
+physical_attempts1. Bounded forced VM shutdowns are not counted as successful logout or writer drain.
+The native StageExecutor transition, scheduled NEW issuance and accepted generation are not reached.
+
+The exact missing-property defect is reproduced by a failing query-projection regression. The fix adds
+LoadState to the real systemctl query, not an inferred absence or synthetic acceptance.361 affected
+checks pass in14.84s with executable hashes unchanged. Grant, route and login validators are untouched.
+06 images, authority and immutable evidence remain retained without replay; production effects remain0.
+Prepare fresh07 with the new capsule and continue full execution. Prior source gates/16-of-16 component
+results are not a physical PASS of this corrected executor.
+
 ## Qualification-bound readiness,15December
 
 Checkpointf290e16089ed0b929d9db39b2a0d8970bef93428 is pushed/remote-verified. Existing candidate

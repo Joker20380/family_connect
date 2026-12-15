@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+Physical attempt06 (sourceb1b6fe11b7c54263ecf3397c35abf483b226f343) booted all three isolated
+VMs. Real PAM login/test agent and initial OLD started; NL initial-consumer preparation then refused
+with KeyError:LoadState. The existing unit collector omitted that property from systemctl show.
+A red regression reproduces the omission; the one-property query fix passes361 affected checks in14.84s
+with frozen hashes. Grant/route/login validators are unchanged.06 remains immutable NO_GO, never
+retried; bounded VM stops are not successful logout/drain or physical acceptance. Production unchanged.
+Next prepare fresh07 from the corrected capsule and continue the complete path.
+
+## Earlier source/preparation checkpoints — not active NEXTs
+
 Production readiness no longer lists already-implemented adapters as permanent blockers. A candidate
 can bind the exact immutable physical-report reference; that binding is covered by the existing
 operator signature. Independent report revalidation, byte-identical complete capsule, production-only

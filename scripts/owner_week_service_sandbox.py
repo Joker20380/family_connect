@@ -483,7 +483,7 @@ def guest_stage(generation):
 
 def unit_state(name, *, allow_missing=False):
     result = run(['systemctl', 'show', name, '-p',
-                  'Id,MainPID,InvocationID,ControlGroup,ActiveState,SubState,Result,ExecMainStatus,ExecStart,Listen,Triggers,FragmentPath'],
+                  'Id,LoadState,MainPID,InvocationID,ControlGroup,ActiveState,SubState,Result,ExecMainStatus,ExecStart,Listen,Triggers,FragmentPath'],
                  check=not allow_missing)
     state = dict(line.split('=', 1) for line in result.stdout.decode().splitlines() if '=' in line)
     if allow_missing:

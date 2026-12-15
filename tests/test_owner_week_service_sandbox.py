@@ -16,6 +16,21 @@ from scripts import owner_week_service_sandbox as sandbox
 from scripts import owner_week_successor as core
 
 
+def test_native_unit_readback_requests_load_state_instead_of_inventing_absence(monkeypatch):
+    requested = []
+    def show(command, **options):
+        assert command[:2] == ['systemctl', 'show']
+        fields = command[command.index('-p') + 1].split(',')
+        requested.extend(fields)
+        values = dict(Id=command[2], LoadState='not-found', ActiveState='inactive')
+        return SimpleNamespace(returncode=0, stdout='\n'.join(name + '=' + value for name, value in values.items()
+            if name in fields).encode())
+    monkeypatch.setattr(sandbox, 'run', show)
+    observed = sandbox.unit_state('fc-native-offline-absent.service', allow_missing=True)
+    assert 'LoadState' in requested
+    assert observed['LoadState'] == 'not-found' and observed['read_returncode'] == 0
+
+
 def test_native_topology_is_an_explicit_airgapped_fixture_profile(monkeypatch):
     monkeypatch.setattr(sandbox, 'LINKS', sandbox.LINKS)
     monkeypatch.setattr(sandbox, 'run', lambda *args: SimpleNamespace(stdout=b''))
