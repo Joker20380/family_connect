@@ -2,6 +2,21 @@
 
 ## Current boundary
 
+Technical20/sourcebbaaba27, fixture `preview-sandbox-a91089d9ef9f4edf`, is terminal NO_GO.
+Operation `recovery-20261215-152306-1f89fa7a` has its original UNKNOWN attempt0 with no interruptions,
+no reservation/native journal effects and no measured switch. Authenticated collect takes5.683179588s;
+total runtime156.032350582s. Complete runner binding succeeds. All three guests acknowledge flush
+and actually exit via systemd graceful poweroff. These specific physical checks pass, not R2.
+The next refusal is DISPOSABLE_TARGET_IDENTITY during the authenticated remote boundary check.
+The original error lacks the failed predicate; a narrower cause is not yet established. Its sources,
+three stopped disks and authority are retained without replay. Diagnostic refinement now identifies
+role/guard and observed/verification timestamps without relaxing identity, clock or admission gates.
+Fresh technical21 is bounded/no natural wait, not acceptance. Full qualification remains blocked.
+Diagnostic source/pin and affected identity, signature, contract, publication and launch tests pass327
+in131.24s in the configured environment. The initial local pin-mismatch check was corrected before
+this gate; its log is retained. The complete full-qualification suite has not been rerun for this
+diagnostic-only change; the2455-case results below belong to sourcebbaaba27, not a new physical PASS.
+
 Single session, existing dad9 branch; no delegation, new framework/dispatcher/ledger or production
 apply. Entry checkout main4055470d is not the selected worktree. Actual running checkout was clean
 012818735b40ac47c61416ecfa6d3cd775857771; executablebe7fb88d03df8bd27733059209fb13dbff1ac846.
@@ -64,7 +79,8 @@ weakened assertion; do not describe the original full invocation as zero-failure
 separately passes3 tests and all7 real credential variants in the same pinned image. Thus2455
 non-root cases have passing exact-source results; the original setup failures remain retained.
 No unchanged large suite is rerun for that environment-only path correction. Physical technical
-confirmation is still pending; SOURCE/OFFLINE is not PHYSICAL acceptance.
+confirmation of the complete early native path is still pending; technical20 confirms binding and
+graceful poweroff only. SOURCE/OFFLINE is not PHYSICAL acceptance.
 
 ## Fixed completion scope and duration
 

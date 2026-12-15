@@ -24,12 +24,18 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,15December.**
+Technical20/bbaaba27 is retained NO_GO after156.032s: runner metadata fixed, actual collect5.683180s,
+flush/graceful poweroff3/3. First remaining refusal is authenticated DISPOSABLE_TARGET_IDENTITY,
+before reservation; its exact predicate is unknown. The diagnostic-only refinement names the role
+and failing guard without changing acceptance. Next is fresh bounded technical21, no natural wait,
+not a full retry and never replay20. Native-stage timing and qualification remain unproven.
+
 19 is retained NO_GO, not an available retry. First refusal is disposable runner-file authorization:
 metadata omitted from the runner binding after successful initial authenticated collection, before
 StageExecutor reservation. Original UNKNOWN remains; forced shutdown3/3 is also unqualified.
 Source corrections and342 focused checks are complete. Frozen gate2452PASS plus three targeted
 short-path rerun PASS and separate root3tests/7variants cover the exact source; original path-length
-failures remain recorded. Run a short technical invocation before any further natural-renewal wait.
+failures remain recorded. Complete the short technical path before any further natural-renewal wait.
 That technical invocation must not be reported as qualification. Then, only if early conditions pass,
 the unchanged completion gate is14 native stages/independent resolutions, OLD/NEW × four consumers
 × both NLs, HTTP drain, original collect→switch<120s, declared process deaths/concurrency/no replay,

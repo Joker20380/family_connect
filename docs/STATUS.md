@@ -2,6 +2,14 @@
 
 ## Current R2 continuation — 15 December, single session
 
+Technical20/sourcebbaaba27 is terminal NO_GO after156.032s, not a full acceptance attempt.
+Runner metadata authorization now passes; authenticated collect takes5.683180s. The next refusal is
+DISPOSABLE_TARGET_IDENTITY in the authenticated remote environment check, before reservation;
+its failed subpredicate was not recorded, so no narrower cause is claimed. Original UNKNOWN,
+disks and authority remain retained/no replay. Flush and actual graceful poweroff now PASS3/3.
+Identity diagnostic refinement preserves every predicate and names the failing role/guard; a fresh
+bounded technical invocation, not a natural-wait/full attempt, is the next diagnostic step.
+
 Selected task remains OWNER-NATIVE-TERMINAL-CONTINUATION-R2; production apply is excluded.
 Physical19/executablebe7fb88d/checkpoint01281873 is terminal NO_GO, not running or replayable.
 Its unchanged39-file source, original UNKNOWN/result, three disks and authority are retained.
@@ -14,7 +22,7 @@ The source correction retains real guest runner metadata and uses explicit guest
 not an unproven ACPI-input path.342 focused checks pass. The unchanged frozen full set yields2452PASS,
 one separately passed root-only skip and three long-AF_UNIX-path setup failures; all three pass in
 the targeted short-LinuxData-path rerun. The isolated root suite passes3 tests/7 credential variants.
-Short technical VM confirmation is pending. The existing dispatcher has a disposable-only bounded
+Technical20 confirms runner binding and graceful shutdown, not native transition. The existing dispatcher has a disposable-only bounded
 technical mode, ending after restore-own-timers with NOT_QUALIFIED; no new dispatcher or ledger.
 Do not launch another multi-hour run until early preparation, native pre-switch costs and final
 poweroff have been checked. Full14-stage/NEW issuance/recovery/login/next-renewal acceptance remains open.

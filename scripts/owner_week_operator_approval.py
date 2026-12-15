@@ -148,14 +148,16 @@ def disposable_statement(request, not_before, not_after):
 
 
 def verify_disposable_network(observed, expected, authority_sha256, now):
-    core.require(observed['read_only'] is True and observed['pid1'] == 'systemd' and
-                 observed['marker'] == 'NO_PRODUCTION_AUTHORITY' and observed['role'] == expected['role'] and
-                 observed['boot_id'] == expected['boot_id'] and re.fullmatch(r'[a-f0-9-]{36}', observed['boot_id']) and
-                 len(observed['virtio']) == 1 and observed['virtio'] == observed['devices'] and
-                 observed['authority_sha256'] == authority_sha256 and
-                 observed['host_public_sha256'] == expected['host_public_sha256'] and
-                 type(observed['observed_at']) is int and 0 <= now - observed['observed_at'] < 30,
-                 'DISPOSABLE_TARGET_IDENTITY')
+    identity = dict(read_only=observed['read_only'] is True, pid1=observed['pid1'] == 'systemd',
+        marker=observed['marker'] == 'NO_PRODUCTION_AUTHORITY', role=observed['role'] == expected['role'],
+        boot=observed['boot_id'] == expected['boot_id'] and bool(re.fullmatch(r'[a-f0-9-]{36}', observed['boot_id'])),
+        virtio=len(observed['virtio']) == 1, devices=observed['virtio'] == observed['devices'],
+        authority=observed['authority_sha256'] == authority_sha256,
+        hostkey=observed['host_public_sha256'] == expected['host_public_sha256'],
+        freshness=type(observed['observed_at']) is int and 0 <= now - observed['observed_at'] < 30)
+    failures = [name for name, valid in identity.items() if not valid]
+    core.require(not failures, 'DISPOSABLE_TARGET_IDENTITY:' + expected['role'] + ':' + ','.join(failures) +
+        ':observed_at=' + str(observed['observed_at']) + ':verified_at=' + str(now))
     interfaces = observed['links']
     core.require(len({value['ifname'] for value in interfaces}) == len(interfaces), 'DISPOSABLE_DUPLICATE_INTERFACE')
     ethernet = [value for value in interfaces if value['link_type'] == 'ether']

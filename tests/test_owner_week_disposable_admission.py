@@ -122,6 +122,15 @@ def test_offline_network_requires_actual_guest_interfaces_routes_and_identity(ne
     compile(approval.DISPOSABLE_READBACK, '<disposable-readback>', 'exec')
 
 
+@pytest.mark.parametrize('field,value,reason', [('devices', [], 'devices'), ('pid1', 'other', 'pid1'),
+    ('read_only', False, 'read_only'), ('observed_at', 102, 'freshness'), ('observed_at', 71, 'freshness')])
+def test_identity_refusal_identifies_role_and_failed_guard_without_weakening_it(network, field, value, reason):
+    observed, expected = network
+    observed[field] = value
+    with pytest.raises(core.Rejected, match='DISPOSABLE_TARGET_IDENTITY:NL1:' + reason + ':observed_at='):
+        approval.verify_disposable_network(observed, expected, '2' * 64, 101)
+
+
 def test_actual_iproute_family_and_disposable_tun_are_checked_in_isolated_namespace():
     image = os.environ.get('FC_TEST_PUBLICATION_IMAGE')
     if not image:
