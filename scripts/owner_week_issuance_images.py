@@ -253,6 +253,11 @@ def native_consumers(tree, root, keys, role):
             os.chown(tree / ('opt/fc-source/' + filename), 993, 993)
         return
     http.stage_dependencies(tree, root)
+    native_helpers(tree, root)
+    issuance.write(tree / 'opt/fc-native/initial-template.json',
+        native_initial_template(issuance.read(root / 'native-rendering-blueprint.json')), 0o644)
+    issuance.write(tree / 'opt/fc-native/consumer-public-keys.json',
+        issuance.read(root / 'native-consumer-public-keys.json'), 0o644)
     issuance.write(tree / 'opt/fc-test/http.json', issuance.read(root / 'http.json'))
     load_specification = issuance.read(root / 'load.json')
     issuance.write(tree / 'opt/fc-test/load.json', load_specification)

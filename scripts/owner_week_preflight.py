@@ -250,7 +250,13 @@ def observe_parent_grant(previous, route, readonly, plan, node):
 
 def parent_grant_inventory(previous, root, node):
     result = dict(units=[previous['paths']['grant_expiry_base'] + '.timer'])
-    if previous.get('acceptance_scope') != 'NATIVE_ACCEPTED_GENERATION':
+    if previous.get('initial_installation') is True:
+        core.require(previous.get('acceptance_scope') == 'DISPOSABLE_NATIVE_BASELINE_NOT_ACCEPTED_GENERATION',
+                     'INITIAL_GRANT_INVENTORY_SCOPE')
+        receipt = json.loads((Path(root) / ('initial-expiry-' + node + '.json')).read_bytes())['record']
+        result.update(grants_receipt=previous['paths']['grants_audit'] + '/initial-grants.json',
+                      grants_sha256=core.digest(core.canonical(receipt)))
+    elif previous.get('acceptance_scope') != 'NATIVE_ACCEPTED_GENERATION':
         receipt = json.loads((Path(root) / 'receipts' / ('grants-' + node + '.json')).read_bytes())['result']
         result.update(grants_receipt=previous['paths']['grants_audit'] + '/grants-installed.json',
                       grants_sha256=core.digest(core.canonical(receipt)))

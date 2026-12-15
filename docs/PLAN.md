@@ -25,6 +25,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 **Selected: OWNER-NATIVE-TERMINAL-CONTINUATION-R2 (14December).** Continue the existing
 OWNER-SUCCESSOR-FROM-EMERGENCY in dad9/base00bbbf5c, no delegation or production apply.
+Initial bounded-resource preparation and the existing baseline reader now distinguish an actual
+initial installation from helper transition receipts/accepted ancestry.153 focused and563 broader checks pass;
+strict initial route/grant/material readbacks retain their guards, with owned cleanup scope.
+Next connect the full native launcher and genuine initial scheduled transaction, then positive
+all-path preboot and newly sealed VM qualification. Source/reader tests remain offline, not physical.
 Scoped disposable runtime/configuration composition now preserves the existing native guards and
 binds actual role config hashes, common14-module runtime, source capsule and VM boot identities.
 The retained image exposed missing NL verifier files/interpreters; new preparation fixes that layout.

@@ -152,6 +152,105 @@ def disposable_reference(reference, renewal, profile):
     return types.SimpleNamespace(**values)
 
 
+def material_reference(reference, renewal, profile):
+    reference = disposable_reference(reference, renewal, profile)
+    def strict_program(accepted_renewal):
+        return replace_once(reference.strict_program(accepted_renewal),
+            "crl_sha256=rr_digest(material['crl'].encode()))",
+            "crl_sha256=rr_digest(material['crl'].encode()), "
+            "leaf_sha256=rr_digest(material['certificate'].encode()), "
+            "minimum_crl=public.get('minimum_crl'), minimum_revision=public.get('minimum_revision'))")
+    return types.SimpleNamespace(**(vars(reference) | {'strict_program': strict_program}))
+
+
+def initial_expiry_guard(kind, cleanup_sha256):
+    import inspect
+    core.require(kind in ('route', 'grant') and re.fullmatch('[a-f0-9]{64}', cleanup_sha256) is not None,
+                 'NATIVE_INITIAL_EXPIRY_KIND')
+    binding = inspect.getsource(preflight.executable_binding).replace('core.require', 'require')
+    source = r'''
+initial_plan=P['plan'];initial_kind=KIND
+initial_audit=Path(initial_plan['paths']['audit' if initial_kind=='route' else 'grants_audit'])
+initial_base=initial_plan['paths']['expiry_base' if initial_kind=='route' else 'grant_expiry_base']
+initial_expiry=initial_plan['forward_expires_at' if initial_kind=='route' else 'expires_at']
+initial_cleanup=initial_audit/(initial_kind+'_cleanup.py')
+initial_binding=binding(initial_cleanup)
+require(initial_binding['sha256']==CLEANUP_SHA and (initial_binding['uid'],initial_binding['gid'],initial_binding['mode'])==(0,0,0o600),'INITIAL_EXPIRY_SOURCE_CHANGED')
+initial_properties=['Id','LoadState','ActiveState','SubState','FragmentPath','ExecStart','TimersCalendar','Triggers']
+initial_units={suffix:unit_state(initial_base+suffix,initial_properties) for suffix in ('.service','.timer')}
+for initial_suffix,initial_state in initial_units.items():
+ require(initial_state['Id']==initial_base+initial_suffix and initial_state['LoadState']=='loaded' and initial_state['FragmentPath']=='/run/systemd/transient/'+initial_base+initial_suffix,'INITIAL_EXPIRY_UNIT_OWNERSHIP')
+ initial_fragment=binding(initial_state['FragmentPath'])
+ require((initial_fragment['uid'],initial_fragment['gid'],initial_fragment['mode'])==(0,0,0o644),'INITIAL_EXPIRY_UNIT_METADATA')
+initial_timer=initial_units['.timer'];initial_service=initial_units['.service']
+initial_calendar=datetime.datetime.fromtimestamp(initial_expiry,datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')
+require(initial_timer['ActiveState']=='active' and initial_timer['SubState']=='waiting' and initial_timer['Triggers']==initial_base+'.service' and 'OnCalendar='+initial_calendar+' ;' in initial_timer['TimersCalendar'],'INITIAL_EXPIRY_TIMER_CHANGED')
+initial_exec='path=/usr/bin/python3 ; argv[]=/usr/bin/python3 -I -B '+str(initial_cleanup)+' '+str(initial_audit)+' ; ignore_errors=no'
+require(initial_service['ActiveState']=='inactive' and executable_binding(initial_service['ExecStart'])==initial_exec,'INITIAL_EXPIRY_EXECUTABLE_CHANGED')
+initial_intent=initial_audit/('route-install-intent.json' if initial_kind=='route' else 'grant-intent.json')
+initial_record=json.loads(secure_read(initial_intent))
+require(initial_record['operation']==initial_plan['operation'] and initial_record['plan_sha256']==initial_plan['_sha256'] and initial_record['expires_at']==initial_plan['expires_at'],'INITIAL_EXPIRY_INTENT_CHANGED')
+initial_installed=json.loads(secure_read(initial_audit/('initial-route.json' if initial_kind=='route' else 'initial-grants.json')))
+if initial_kind=='route':
+ require(initial_record['forward_expires_at']==initial_plan['forward_expires_at'] and initial_record['units']==[*initial_plan['paths']['socket_units'].values(),*initial_plan['paths']['proxy_units'].values()] and initial_record['unit_files']==[value for value in initial_installed['files'] if value['path'].startswith('/run/systemd/system/')],'INITIAL_EXPIRY_ROUTE_OWNERSHIP_CHANGED')
+else:
+ require(initial_record['entries']==initial_installed['entries'],'INITIAL_EXPIRY_GRANT_OWNERSHIP_CHANGED')
+'''.replace('KIND', repr(kind)).replace('CLEANUP_SHA', repr(cleanup_sha256))
+    compile(binding + source, '<initial-expiry-readback>', 'exec')
+    return binding + source
+
+
+def initial_readonly_composition(root, manifest, tools, previous):
+    from scripts import owner_week_generation as generation
+    core.require(manifest['kind'] == generation.INITIAL_INSTALLATION and
+        previous.origin == 'DISPOSABLE_BASELINE' and previous.descriptor.value['initial_installation'] is True,
+        'NATIVE_INITIAL_READONLY_SCOPE')
+    profile = disposable_runtime_profile(previous)
+    core.require(profile is not None, 'NATIVE_INITIAL_RUNTIME_BINDING_REQUIRED')
+    root = Path(root).absolute()
+    accepted_route, services, _ = core.legacy_components(tools)
+    plan = json.loads(generation.read_document(root, manifest, 'plan.json'))
+    plan['_sha256'] = manifest['plan_sha256']
+    frozen = Path(plan['successor']['bundle'])
+    accepted_route.load_components(frozen)
+    imports = {}
+    modules = []
+    for name in ('fc_route_recovery.py', 'fc_consumer_recovery.py', 'fc_renewal_recovery.py'):
+        raw = core.read_bound(frozen / name, dict(core.binding(frozen / name), sha256=accepted_route.COMPONENT_HASHES[name]))
+        module = accepted_route._isolated_module('_initial_native_' + name.removesuffix('.py'), frozen / name, raw, imports)
+        imports[name.removesuffix('.py')] = module
+        modules.append(module)
+    route, consumer, renewal = modules
+    route.REMOTE_COMMON = disposable_layout(route.REMOTE_COMMON, profile)
+    route.VERIFY_RU = replace_once(route.VERIFY_RU, "audit/'route-prepared.json'", "audit/'initial-route.json'")
+    route.VERIFY_RU = replace_once(route.VERIFY_RU,
+        "require(stage['operation']==plan['operation']",
+        "require(stage['result']=='INITIAL_ROUTE_OBSERVED' and stage['accepted_generation'] is False,'INITIAL_ROUTE_SCOPE')\n"
+        "require(stage['operation']==plan['operation']")
+    for node, before in (('nl1', '48212'), ('nl2', '48196')):
+        route.VERIFY_RU = re.sub(r'\b' + before + r'\b', str(previous.descriptor.value['ports'][node]), route.VERIFY_RU)
+    route.VERIFY_GRANTS = replace_once(route.VERIFY_GRANTS, "audit/'grants-installed.json'", "audit/'initial-grants.json'")
+    route.VERIFY_GRANTS = replace_once(route.VERIFY_GRANTS,
+        "require(result['operation']==plan['operation']",
+        "require(result['result']=='INITIAL_GRANTS_OBSERVED' and result['accepted_generation'] is False,'INITIAL_GRANT_SCOPE')\n"
+        "require(result['operation']==plan['operation']")
+    route.VERIFY_RU = initial_expiry_guard('route', core.digest(route.ROUTE_CLEANUP.encode())) + route.VERIFY_RU
+    route.VERIFY_GRANTS = initial_expiry_guard('grant', core.digest(route.GRANT_CLEANUP.encode())) + route.VERIFY_GRANTS
+    def load(location):
+        core.require(Path(location).absolute() == root and
+            core.digest(generation.read_document(root, manifest, 'plan.json')) == plan['_sha256'],
+            'NATIVE_INITIAL_PLAN_CHANGED')
+        return copy.deepcopy(plan)
+    bridge = types.SimpleNamespace(load_plan=load, get_route=lambda value: route,
+        load_components=lambda location: (route, consumer, renewal, None), remote_json=route.remote_json)
+    path = Path(tools).absolute() / 'fc_week_verify.py'
+    raw = core.read_bound(path, dict(core.binding(path), sha256=core.TOOL_HASHES[path.name]))
+    verifier = accepted_route._isolated_module('_initial_native_verifier', path, raw, {'fc_week_route': bridge})
+    original_reference = verifier._reference
+    verifier._reference = lambda value: material_reference(original_reference(value), renewal, profile)
+    return dict(plan=plan, route=route, bridge=bridge, services=services, verifier=verifier)
+
+
 def switch_worker(services, original):
     source = services.week_rebind_worker(original)
     source = replace_once(source,
@@ -331,16 +430,7 @@ def composition(directory, previous, candidate, tools, sources):
     verifier = accepted_route._isolated_module('_r1_scoped_native_verifier', verifier_path,
         verifier_source, {'fc_week_route': bridge})
     original_reference = verifier._reference
-    def material_reference(value):
-        reference = disposable_reference(original_reference(value), renewal, profile)
-        def strict_program(accepted_renewal):
-            return replace_once(reference.strict_program(accepted_renewal),
-                "crl_sha256=rr_digest(material['crl'].encode()))",
-                "crl_sha256=rr_digest(material['crl'].encode()), "
-                "leaf_sha256=rr_digest(material['certificate'].encode()), "
-                "minimum_crl=public.get('minimum_crl'), minimum_revision=public.get('minimum_revision'))")
-        return types.SimpleNamespace(**(vars(reference) | {'strict_program': strict_program}))
-    verifier._reference = material_reference
+    verifier._reference = lambda value: material_reference(original_reference(value), renewal, profile)
     services_source = core.read_bound(Path(tools) / 'fc_week_services.py',
         dict(core.binding(Path(tools) / 'fc_week_services.py'), sha256=core.TOOL_HASHES['fc_week_services.py']))
     services = accepted_route._isolated_module('_r1_scoped_native_services', Path(tools) / 'fc_week_services.py',
@@ -402,13 +492,18 @@ def collect_inputs(previous, candidate, tools, previous_root, evidence):
     legacy_route, _, _ = core.legacy_components(tools)
     frozen, _, _, _ = legacy_route.load_components(plan['successor']['bundle'])
     source = frozen.READ_RU
-    source = replace_once(source, "'carrier-plan.private.json'", "'consumers/manifest.json'")
-    for node, before in (('nl1', '48212'), ('nl2', '48196')):
-        core.require(before in source, 'READBACK_PORT_PREIMAGE')
-        source = re.sub(r'\b' + before + r'\b', str(candidate.value['generation']['ports'][node]), source)
-    source = replace_once(source,
-        "print(json.dumps(dict(prestate=result,carriers=dict(plan_binding=binding(carrier_path),files=files,roots=P['carrier_roots']))))",
-        PREDECESSOR_READBACK)
+    if old.get('initial_installation') is True:
+        from scripts import owner_week_issuance_execution as execution
+        core.require(previous.origin == 'DISPOSABLE_BASELINE', 'NATIVE_INITIAL_READONLY_SCOPE')
+        source = execution.native_initial_readback_source(source, candidate.value['generation']['ports'])
+    else:
+        source = replace_once(source, "'carrier-plan.private.json'", "'consumers/manifest.json'")
+        for node, before in (('nl1', '48212'), ('nl2', '48196')):
+            core.require(before in source, 'READBACK_PORT_PREIMAGE')
+            source = re.sub(r'\b' + before + r'\b', str(candidate.value['generation']['ports'][node]), source)
+        source = replace_once(source,
+            "print(json.dumps(dict(prestate=result,carriers=dict(plan_binding=binding(carrier_path),files=files,roots=P['carrier_roots']))))",
+            PREDECESSOR_READBACK)
     source = disposable_layout(source, disposable_runtime_profile(previous))
     started = time.monotonic_ns()
     ru = route.remote_json(plan, 'RU', source, dict(old_audit=old['paths']['audit'],

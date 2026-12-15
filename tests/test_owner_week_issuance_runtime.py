@@ -38,6 +38,28 @@ def test_native_runtime_binding_requires_actual_fixture_before_reading_configs(m
         runtime.native_runtime_binding('RU')
 
 
+def test_native_initial_files_preserve_raw_bytes_and_exclusive_readonly_mode(tmp_path):
+    raw = b'from pathlib import Path\nprint("test-only")\n'
+    path = tmp_path / 'cleanup.py'
+    with pytest.raises(Exception, match='RECEIPT_MODE'):
+        execution.sandbox.save(path, raw, mode=0o400)
+    assert not path.exists()
+    execution.native_initial_file(path, raw, 0o400)
+    assert path.read_bytes() == raw and path.stat().st_mode & 0o777 == 0o400
+    with pytest.raises(FileExistsError):
+        execution.native_initial_file(path, b'changed')
+    assert path.read_bytes() == raw
+    document = tmp_path / 'document.json'
+    execution.native_initial_file(document, dict(scope='OFFLINE_TEST_ONLY'), 0o600)
+    assert json.loads(document.read_bytes()) == dict(scope='OFFLINE_TEST_ONLY')
+
+
+def test_native_initial_expiry_refuses_without_actual_guest_before_writing(monkeypatch):
+    monkeypatch.setattr(execution.sandbox, 'guest_boundary', lambda: (_ for _ in ()).throw(RuntimeError('NO_GUEST')))
+    with pytest.raises(RuntimeError, match='NO_GUEST'):
+        execution.prepare_native_initial_expiry({}, '0' * 64)
+
+
 def test_units_use_actual_argv_and_not_callback():
     audit = dict(exec_argv={name: ['/test/python', '-I', '/test/' + name + '.py', '--config',
         '/test/config.json'] for name in ('renewal', 'directory')})
@@ -249,6 +271,120 @@ def test_offline_initial_seed_is_rendering_not_accepted_history(offline_initial_
     assert not (seed / 'bootstrap-manifest.json').exists()
     for specifications in previous['grant_specs'].values():
         assert len(specifications) == 3 and len({entry['fingerprint'] for entry in specifications}) == 3
+
+
+@pytest.fixture
+def offline_initial_installation(offline_initial_seed):
+    from scripts import owner_week_generation as generation
+    from scripts import owner_week_issuance_images as images
+    from test_owner_week_native_plan import offline_runtime_profile
+    documents, template, seed, blueprint = offline_initial_seed
+    old = documents['rendering_seed']['descriptor']
+    profile = offline_runtime_profile()
+    watchdog = dict(schema=1, role='watchdog', issued_at=template['created_at'],
+        expires_at=template['forward_expires_at'], ports=[template['ports'][name] for name in issuance.core.NODES],
+        audit=template['paths']['audit'] + '/sessions')
+    owner = dict(old['owner'], guard_sha256=issuance.core.digest(issuance.core.canonical(watchdog)))
+    issuance.write(seed / 'owner-package/owner.json', owner)
+    local = dict(documents['plan']['local'], owner_config_input=dict(path=str(seed / 'owner-package/owner.json'),
+        **issuance.core.binding(seed / 'owner-package/owner.json')))
+    public = issuance.read(Path(os.environ['FC_NATIVE_RETAINED_BLUEPRINT']).parent / 'native-consumer-public-keys.json')
+    documents = execution.native_initial_seed_documents(template, dict(read_only=True, accepted_generation=False,
+        carriers=old['carriers'], runtime_bindings=profile), public, owner, local,
+        Path(os.environ['FC_NATIVE_LOGIN_SOURCE']).read_bytes())
+    plan = documents['plan']
+    issuance.write(seed / 'plan.json', plan)
+    issuance.write(seed / 'plan.sha256', documents['rendering_seed']['plan_sha256'].encode())
+    issuance.write(seed / 'rendering-seed.json', documents)
+    route, unused_services, unused_verifier = issuance.core.legacy_components(os.environ['FC_WEEK_SUCCESSOR_TOOLS'])
+    frozen, unused_consumer, unused_renewal, unused_root = route.load_components(plan['successor']['bundle'])
+    for role in ('RU', 'NL1', 'NL2'):
+        stamp = dict(operation=plan['operation'], plan_sha256=documents['rendering_seed']['plan_sha256'],
+            expires_at=plan['expires_at'], scope='DISPOSABLE_INITIAL_INSTALLATION_ONLY', accepted_generation=False,
+            boot_id=profile[role]['boot_id'], observed_monotonic_ns=1)
+        audit = plan['paths']['audit'] if role == 'RU' else plan['paths']['grants_audit']
+        if role == 'RU':
+            rendered = issuance.core.render_components(dict(documents['rendering_seed']['descriptor'],
+                watchdog=watchdog, login_launcher={}))
+            files = [dict(path=value['path'], sha256=value['sha256'], uid=0, gid=0, mode=value['mode'])
+                     for name, value in rendered.items() if name.startswith('RU:')]
+            record = dict(stamp, result='INITIAL_ROUTE_OBSERVED', files=files, config=watchdog,
+                config_sha256=issuance.core.digest(issuance.core.canonical(watchdog)),
+                source_sha256=plan['runtime']['sha256'], sockets={name: dict(path=path, dev=1, inode=index + 1,
+                    uid=0, gid=982, mode=0o660) for index, (name, path) in enumerate(plan['paths']['sockets'].items())})
+        else:
+            entries = []
+            for path, rows in images.native_initial_authorized_lines(public, plan['expires_at']).items():
+                raw = ('\n'.join(rows) + '\n').encode()
+                entries.append(dict(path=path, uid=0, gid=979 if path.startswith('/var') else 0,
+                    mode=0o640 if path.startswith('/var') else 0o600, bytes_b64=base64.b64encode(raw).decode(),
+                    baseline_sha256=issuance.core.digest(raw),
+                    added_sha256=[issuance.core.digest(row.encode()) for row in rows if row.startswith('expiry-time=')]))
+            record = dict(stamp, result='INITIAL_GRANTS_OBSERVED', entries=entries)
+        name = 'initial-route.json' if role == 'RU' else 'initial-grants.json'
+        primitive = frozen.ROUTE_CLEANUP if role == 'RU' else frozen.GRANT_CLEANUP
+        unit = plan['paths']['expiry_base'] if role == 'RU' else plan['paths']['grant_expiry_base']
+        value = dict(stamp, record=record, cleanup_sha256=issuance.core.digest(primitive.encode()),
+            timer=dict(expires_at=plan['forward_expires_at'] if role == 'RU' else plan['expires_at'],
+                state=dict(Id=unit + '.timer', ActiveState='active')),
+            resource_binding=dict(path=audit + '/' + name, sha256=issuance.core.digest(issuance.core.canonical(record)),
+                uid=0, gid=0, mode=0o600))
+        issuance.write(seed / ('initial-expiry-' + role + '.json'), value)
+    previous, manifest = generation.seal_disposable_initial(seed, os.environ['FC_WEEK_SUCCESSOR_TOOLS'],
+        os.environ['FC_NATIVE_LOGIN_SOURCE'], template['created_at'] + 100)
+    return previous, manifest, seed, template
+
+
+def test_offline_initial_baseline_reader_uses_distinct_initial_evidence_not_helper_terminals(offline_initial_installation):
+    from scripts import owner_week_generation as generation
+    from scripts import owner_week_production_contract as contract
+    previous, manifest, root, template = offline_initial_installation
+    assert previous['initial_installation'] and not previous['rendering_only']
+    assert previous['accepted_generation'] is previous['disposable_baseline']['accepted_generation'] is False
+    assert manifest['kind'] == generation.INITIAL_INSTALLATION
+    assert not (root / 'receipts').exists() and not (root / 'accepted-native.json').exists()
+    checked = contract.load_disposable_predecessor(root, os.environ['FC_WEEK_SUCCESSOR_TOOLS'], manifest,
+        issuance.core.digest(issuance.core.canonical(manifest)), template['created_at'] + 100)
+    assert checked.origin == 'DISPOSABLE_BASELINE'
+    bridge, unused_services, verifier = generation.predecessor_modules(previous, os.environ['FC_WEEK_SUCCESSOR_TOOLS'], root)
+    plan = bridge.load_plan(root)
+    route = bridge.get_route(plan)
+    for source in (route.VERIFY_RU, route.VERIFY_GRANTS):
+        assert 'INITIAL_EXPIRY_EXECUTABLE_CHANGED' in source and 'INITIAL_EXPIRY_UNIT_OWNERSHIP' in source
+        assert 'INITIAL_EXPIRY_INTENT_CHANGED' in source
+        compile(route.REMOTE_COMMON + '\nP={}\n' + source, '<offline-initial-readback>', 'exec')
+    assert 'initial-route.json' in route.VERIFY_RU and 'initial-grants.json' in route.VERIFY_GRANTS
+    reference = verifier._reference(plan)
+    program = reference.strict_program(bridge.load_components(plan['successor']['bundle'])[2])
+    assert 'CURRENT_NOT_COMMITTED' in program and 'NATIVE_RUNTIME_BOOT_CHANGED' in program
+    assert 'CURRENT_ARCHIVE_CHANGED_DURING_VERIFY' in program and 'leaf_sha256=' in program
+    assert not (root / 'accepted-native.json').exists()
+
+
+@pytest.mark.parametrize('defect', ['foreign-grant', 'partial-route', 'accepted-label', 'boot', 'expiry'])
+def test_offline_initial_baseline_refuses_mutated_catalog_even_after_rehash(offline_initial_installation, defect):
+    from scripts import owner_week_generation as generation
+    previous, manifest, root, template = offline_initial_installation
+    role = 'NL1' if defect == 'foreign-grant' else 'RU'
+    name = 'initial-expiry-' + role + '.json'
+    value = issuance.read(root / name)
+    if defect == 'foreign-grant':
+        entry = value['record']['entries'][0]
+        raw = base64.b64decode(entry['bytes_b64'])
+        entry['added_sha256'] = [issuance.core.digest(raw.splitlines()[0])]
+    elif defect == 'partial-route':
+        value['record']['files'].pop()
+    elif defect == 'accepted-label':
+        value['record']['result'] = 'APPLIED'
+    elif defect == 'boot':
+        value['boot_id'] = '0' * 36
+    else:
+        value['timer']['expires_at'] += 1
+    value['resource_binding']['sha256'] = issuance.core.digest(issuance.core.canonical(value['record']))
+    issuance.write(root / name, value)
+    manifest['files'][name] = issuance.core.binding(root / name)
+    with pytest.raises(Exception):
+        generation.load_disposable_initial(root, manifest, os.environ['FC_WEEK_SUCCESSOR_TOOLS'], template['created_at'] + 100)
 
 
 def test_offline_initial_seed_renders_existing_native_composition(offline_initial_seed, tmp_path):

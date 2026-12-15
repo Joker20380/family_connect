@@ -1017,6 +1017,146 @@ def publish_native_initial_catalog(seed_filename):
         files={path.name: dict(path=str(path), **core.binding(path)) for path in directory.iterdir()})
 
 
+def native_initial_primitive(name):
+    import ast
+    core = issuance.core
+    core.require(name in ('ROUTE_CLEANUP', 'GRANT_CLEANUP', 'VERIFY_RU', 'VERIFY_GRANTS'),
+                 'ISSUANCE_NATIVE_INITIAL_PRIMITIVE')
+    route, unused_services, unused_verifier = core.legacy_components('/opt/fc-native/tools')
+    path = Path('/opt/fc-native/frozen/fc_route_recovery.py')
+    raw = core.read_bound(path, dict(core.binding(path), sha256=route.COMPONENT_HASHES[path.name]))
+    values = [ast.literal_eval(node.value) for node in ast.parse(raw).body if isinstance(node, ast.Assign) and
+        len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) and node.targets[0].id == name]
+    core.require(len(values) == 1 and type(values[0]) is str, 'ISSUANCE_NATIVE_INITIAL_PRIMITIVE_SHAPE')
+    compile(values[0], '<initial-pinned-primitive>', 'exec')
+    return values[0]
+
+
+def native_initial_file(path, value, mode=0o600):
+    from scripts import owner_week_production_backend as backend
+    path = Path(path).absolute()
+    issuance.core.require(mode in (0o400, 0o600) and path.parent.resolve() == path.parent,
+                          'ISSUANCE_NATIVE_INITIAL_FILE_SCOPE')
+    raw = value if type(value) is bytes else issuance.core.canonical(value)
+    descriptor = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        backend.write_file(descriptor, path.name, raw)
+        os.chmod(path.name, mode, dir_fd=descriptor, follow_symlinks=False)
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+    issuance.core.require(issuance.core.binding(path)['sha256'] == issuance.core.digest(raw),
+                          'ISSUANCE_NATIVE_INITIAL_FILE_CHANGED')
+
+
+def native_initial_plan_guard(plan, plan_sha256, role):
+    core = issuance.core
+    sandbox.require(sandbox.guest_boundary() == role, 'ISSUANCE_NATIVE_INITIAL_GUEST')
+    marker()
+    runtime.verify_capsule('/opt/fc-source', issuance.read(TEST / 'source-manifest.json'))
+    scope = issuance.read(TEST / 'native-executor.json')
+    core.require(scope['scope'] == 'DISPOSABLE_NATIVE_QUALIFICATION_ONLY' and scope['production_credentials'] == [],
+                 'ISSUANCE_NATIVE_INITIAL_ONLY')
+    template = issuance.read('/opt/fc-native/initial-template.json')
+    core.require(core.digest(core.canonical(plan)) == plan_sha256 and
+        plan['schema'] == 'fc-owner-disposable-initial-installation-v1' and
+        plan['scope'] == 'OFFLINE_RENDERING_SEED_ONLY' and plan['accepted_generation'] is False and
+        plan['production_credentials'] == [] and all(plan[name] == template[name] for name in
+            ('operation', 'created_at', 'expires_at', 'forward_expires_at', 'paths', 'runtime')),
+        'ISSUANCE_NATIVE_INITIAL_PLAN_CHANGED')
+    core.require(plan['disposable_runtime'][role] == runtime.native_runtime_binding(role),
+                 'ISSUANCE_NATIVE_INITIAL_RUNTIME_CHANGED')
+    core.require(plan['created_at'] <= time.time() < plan['forward_expires_at'] - 300,
+                 'ISSUANCE_NATIVE_INITIAL_WINDOW')
+    return template
+
+
+def native_initial_timer(unit, expires_at, source, audit):
+    for suffix in ('.service', '.timer'):
+        sandbox.require(sandbox.unit_state(unit + suffix)['LoadState'] == 'not-found',
+                        'ISSUANCE_NATIVE_INITIAL_TIMER_EXISTS_NO_REPLAY')
+    calendar = time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime(expires_at))
+    command = ['systemd-run', '--quiet', '--unit=' + unit, '--on-calendar=' + calendar,
+        '-p', 'Type=oneshot', '-p', 'UMask=0077', '/usr/bin/python3', '-I', '-B', str(source), str(audit)]
+    sandbox.run(command)
+    state = sandbox.unit_state(unit + '.timer')
+    sandbox.require(state['ActiveState'] == 'active', 'ISSUANCE_NATIVE_INITIAL_TIMER_UNKNOWN')
+    return dict(command=command, expires_at=expires_at, state=state)
+
+
+def prepare_native_initial_expiry(plan, plan_sha256):
+    core = issuance.core
+    role = sandbox.guest_boundary()
+    native_initial_plan_guard(plan, plan_sha256, role)
+    audit = Path(plan['paths']['audit'] if role == 'RU' else plan['paths']['grants_audit'])
+    stamp = dict(operation=plan['operation'], plan_sha256=plan_sha256, expires_at=plan['expires_at'],
+        scope='DISPOSABLE_INITIAL_INSTALLATION_ONLY', accepted_generation=False,
+        boot_id=boot(), observed_monotonic_ns=time.monotonic_ns())
+    if role == 'RU':
+        specification = issuance.read(TEST / 'old.json')
+        core.require(specification['paths'] == plan['paths'] and
+            (audit / 'initial-consumers/manifest.json').is_file(), 'ISSUANCE_NATIVE_INITIAL_ROUTE_REQUIRED')
+        files = []
+        for expected in specification['components'].values():
+            actual = dict(path=expected['path'], **core.binding(expected['path']))
+            core.require(actual['sha256'] == core.digest(base64.b64decode(expected['bytes_b64'], validate=True)) and
+                (actual['uid'], actual['gid'], actual['mode']) == (0, 0, expected['mode']),
+                'ISSUANCE_NATIVE_INITIAL_ROUTE_FILE_CHANGED')
+            files.append(actual)
+        sockets = {}
+        for node, filename in plan['paths']['sockets'].items():
+            value = Path(filename).lstat()
+            core.require(stat.S_ISSOCK(value.st_mode) and
+                (value.st_uid, value.st_gid, stat.S_IMODE(value.st_mode)) == (0, 982, 0o660),
+                'ISSUANCE_NATIVE_INITIAL_SOCKET_CHANGED')
+            sockets[node] = dict(path=filename, dev=value.st_dev, inode=value.st_ino,
+                uid=value.st_uid, gid=value.st_gid, mode=stat.S_IMODE(value.st_mode))
+        cleanup = native_initial_primitive('ROUTE_CLEANUP')
+        intent = dict(stamp, forward_expires_at=plan['forward_expires_at'],
+            unit_files=[entry for entry in files if entry['path'].startswith('/run/systemd/system/')],
+            units=[*plan['paths']['socket_units'].values(), *plan['paths']['proxy_units'].values()])
+        core.require(not any(os.path.lexists(audit / name) for name in
+            ('route-install-intent.json', 'route_cleanup.py', 'initial-route.json')),
+            'ISSUANCE_NATIVE_INITIAL_ROUTE_CATALOG_EXISTS_NO_REPLAY')
+        once('native-initial-expiry', dict(stamp, cleanup_sha256=core.digest(cleanup.encode()), intent=intent))
+        sandbox.save(audit / 'route-install-intent.json', intent)
+        native_initial_file(audit / 'route_cleanup.py', cleanup.encode())
+        timer = native_initial_timer(plan['paths']['expiry_base'], plan['forward_expires_at'],
+            audit / 'route_cleanup.py', audit)
+        config = issuance.read(Path(plan['paths']['guard_package']) / 'watchdog.json')
+        result = dict(stamp, result='INITIAL_ROUTE_OBSERVED', package=plan['paths']['guard_package'],
+            source_sha256=plan['runtime']['sha256'], config=config, config_sha256=core.digest(core.canonical(config)),
+            files=files, sockets=sockets, expiry_timer=timer['state'])
+        sandbox.save(audit / 'initial-route.json', result)
+    else:
+        from scripts import owner_week_issuance_images as images
+        public = issuance.read('/opt/fc-native/consumer-public-keys.json')
+        core.require(plan['grant_specs'] == native_initial_grant_specs(public), 'ISSUANCE_NATIVE_INITIAL_GRANT_SPECS')
+        rows = images.native_initial_authorized_lines(public, plan['expires_at'])
+        entries = []
+        for filename, expected in rows.items():
+            bound = core.binding(filename)
+            raw = core.read_bound(filename, bound)
+            actual = raw.decode().splitlines()
+            core.require(all(actual.count(row) == 1 for row in expected), 'ISSUANCE_NATIVE_INITIAL_GRANT_ROW_UNKNOWN')
+            owned = [core.digest(row.encode()) for row in expected if row.startswith('expiry-time=')]
+            core.require(len(owned) * 2 == len(expected), 'ISSUANCE_NATIVE_INITIAL_GRANT_OWNERSHIP')
+            entries.append(dict(path=filename, uid=bound['uid'], gid=bound['gid'], mode=bound['mode'],
+                added_sha256=owned, baseline_sha256=bound['sha256'], bytes_b64=base64.b64encode(raw).decode()))
+        core.require(not os.path.lexists(audit), 'ISSUANCE_NATIVE_INITIAL_GRANT_CATALOG_EXISTS_NO_REPLAY')
+        cleanup = native_initial_primitive('GRANT_CLEANUP')
+        result = dict(stamp, result='INITIAL_GRANTS_OBSERVED', entries=entries)
+        once('native-initial-expiry', dict(stamp, cleanup_sha256=core.digest(cleanup.encode()), entries=entries))
+        audit.mkdir(mode=0o700)
+        sandbox.save(audit / 'grant-intent.json', dict(stamp, entries=entries))
+        native_initial_file(audit / 'grant_cleanup.py', cleanup.encode())
+        timer = native_initial_timer(plan['paths']['grant_expiry_base'], plan['expires_at'], audit / 'grant_cleanup.py', audit)
+        sandbox.save(audit / 'initial-grants.json', result)
+    return dict(stamp, record=result, timer=timer, cleanup_sha256=core.digest(cleanup.encode()),
+        resource_binding=dict(path=str(audit / ('initial-route.json' if role == 'RU' else 'initial-grants.json')),
+            **core.binding(audit / ('initial-route.json' if role == 'RU' else 'initial-grants.json'))))
+
+
 def native_initial_user_command(arguments):
     from scripts import owner_week_login_sandbox as login
     return ['runuser', '-u', login.USER, '--', 'env', 'XDG_RUNTIME_DIR=/run/user/' + str(login.UID),
@@ -1066,8 +1206,8 @@ def start_native_initial_owner(specification, configuration):
         scope='DISPOSABLE_INITIAL_INSTALLATION_ONLY', expires_at=owner['expires_at'], config_sha256=core.digest(encoded)))
     root.mkdir(mode=0o700)
     package.mkdir(mode=0o700)
-    sandbox.save(package / 'owner.json', encoded, mode=0o400)
-    sandbox.save(package / 'continuity_transport.py', source, mode=0o400)
+    native_initial_file(package / 'owner.json', encoded, mode=0o400)
+    native_initial_file(package / 'continuity_transport.py', source, mode=0o400)
     for path in (root, package, *package.iterdir()):
         os.chown(path, login.UID, login.UID)
     sandbox.run(command)
@@ -1138,12 +1278,46 @@ def prepare_native_initial_seed(runtime_bindings):
     for name, value in (('plan.json', documents['plan']),
                         ('plan.sha256', documents['rendering_seed']['plan_sha256'].encode()),
                         ('rendering-seed.json', documents)):
-        sandbox.save(root / name, value, mode=0o400)
+        native_initial_file(root / name, value, mode=0o400)
         os.chown(root / name, login.UID, login.UID)
     catalog = publish_native_initial_catalog(root / 'plan.json')
     return dict(scope='INITIAL_INSTALLATION_NOT_ACCEPTED_GENERATION', seed_root=str(root), catalog=catalog,
         rendering_seed_sha256=core.binding(root / 'rendering-seed.json')['sha256'], accepted_generation=False,
         production_authorization=False, effect_admission='NOT_GRANTED')
+
+
+def prepare_native_initial_baseline(seed_filename, expiry_observations):
+    from scripts import owner_week_login_sandbox as login
+    core = issuance.core
+    filename = Path(seed_filename).absolute()
+    core.require(filename.name == 'plan.json' and filename.is_relative_to(login.HOME / 'native') and
+        filename.resolve() == filename, 'ISSUANCE_NATIVE_INITIAL_BASELINE_PATH')
+    bound = core.binding(filename)
+    core.require(bound['uid'] == login.UID and bound['mode'] == 0o400, 'ISSUANCE_NATIVE_INITIAL_BASELINE_OWNER')
+    plan = json.loads(core.read_bound(filename, bound))
+    native_initial_plan_guard(plan, bound['sha256'], 'RU')
+    core.require(set(expiry_observations) == {'RU', 'NL1', 'NL2'}, 'ISSUANCE_NATIVE_INITIAL_BASELINE_ROLES')
+    actual = Path(plan['paths']['audit']) / 'initial-route.json'
+    core.require(core.read_bound(actual, core.binding(actual)) == core.canonical(expiry_observations['RU']['record']),
+                 'ISSUANCE_NATIVE_INITIAL_ROUTE_RECORD_CHANGED')
+    root = filename.parent
+    once('native-initial-baseline', dict(operation=plan['operation'], plan_sha256=bound['sha256'],
+        scope='DISPOSABLE_INITIAL_NATIVE_INSTALLATION', evidence_sha256=core.digest(core.canonical(expiry_observations))))
+    for role, value in expiry_observations.items():
+        destination = root / ('initial-expiry-' + role + '.json')
+        native_initial_file(destination, value, 0o400)
+        os.chown(destination, login.UID, login.UID, follow_symlinks=False)
+    program = "import json,sys,time;sys.path.insert(0,'/opt/fc-source');from scripts import owner_week_generation as generation;"
+    program += "from scripts import owner_week_successor as core;"
+    program += "previous,manifest=generation.seal_disposable_initial(sys.argv[1],'/opt/fc-native/tools',"
+    program += "'/opt/fc-native/login/fc_owner_autostart.py',int(time.time()));"
+    program += "print(json.dumps(dict(scope=manifest['acceptance_scope'],manifest_sha256=core.digest(core.canonical(manifest)),"
+    program += "accepted_generation=False,production_authorization=False)))"
+    answer = sandbox.run(native_initial_user_command(['/usr/bin/python3.14', '-I', '-B', '-c', program, str(root)]))
+    result = json.loads(answer.stdout)
+    core.require(result['manifest_sha256'] == core.binding(root / 'bootstrap-manifest.json')['sha256'] and
+        result['accepted_generation'] is False, 'ISSUANCE_NATIVE_INITIAL_BASELINE_UNKNOWN')
+    return dict(result, root=str(root), operation=plan['operation'])
 
 
 def prepare_native_consumers():
@@ -1218,6 +1392,10 @@ def guest_action(action, request):
         return prepare_native_initial_seed(request['runtime_bindings'])
     if action == 'issuance-native-runtime-binding':
         return runtime.native_runtime_binding(role)
+    if action == 'issuance-native-initial-expiry':
+        return prepare_native_initial_expiry(request['plan'], request['plan_sha256'])
+    if action == 'issuance-native-initial-baseline':
+        return prepare_native_initial_baseline(request['seed_filename'], request['expiry_observations'])
     if action == 'issuance-bindings':
         return dict(role=role, boot_id=boot(), pid1='systemd', acceleration='kvm',
                     bindings=issuance.read(TEST / 'boot-bindings.json'))

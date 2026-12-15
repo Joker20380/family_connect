@@ -16,6 +16,7 @@ FINITE_RUNTIME = '064dd0f59782cf95c3ca68845317cbcab276897c0e1fb301b9156d8376a7dc
 EMERGENCY_SERVICES = 'b76a5afa1241a23836b8722835255becae47a0f379eb78d9fe8ddab924e1a1f9'
 PHASES = ('prepare', 'grants-NL1', 'grants-NL2', 'forward', *core.RECEIPTS)
 DISPOSABLE_BASELINE = 'DISPOSABLE_NATIVE_BASELINE_NOT_ACCEPTED_GENERATION'
+INITIAL_INSTALLATION = 'DISPOSABLE_INITIAL_NATIVE_INSTALLATION'
 
 
 def emergency_services(tools, services_source):
@@ -82,8 +83,142 @@ def disposable_composition(root, manifest, tools):
 
 
 def load_disposable_baseline(root, manifest, tools, now):
+    if manifest.get('kind') == INITIAL_INSTALLATION:
+        return load_disposable_initial(root, manifest, tools, now)
     composition = disposable_composition(root, manifest, tools)
     return load_installation(root, manifest, tools, None, now, disposable=composition)
+
+
+def load_disposable_initial(root, manifest, tools, now):
+    from scripts import owner_week_native_plan as native
+    from scripts import owner_week_production_contract as contract
+    root = Path(root).absolute()
+    metadata = root.lstat()
+    core.require(root.resolve() == root and stat.S_ISDIR(metadata.st_mode) and
+        metadata.st_uid == os.geteuid() and stat.S_IMODE(metadata.st_mode) == 0o700, 'INITIAL_BASELINE_ROOT')
+    core.require(manifest['schema'] == SCHEMA and manifest['root'] == str(root) and
+        manifest['kind'] == INITIAL_INSTALLATION and manifest['acceptance_scope'] == DISPOSABLE_BASELINE and
+        manifest['production_authorization'] is False and manifest['execution_authorization'] == 'NONE',
+        'INITIAL_BASELINE_SCOPE')
+    raw = read_document(root, manifest, 'plan.json')
+    plan = json.loads(raw)
+    core.require(core.digest(raw) == manifest['plan_sha256'] ==
+        read_document(root, manifest, 'plan.sha256').decode().strip(), 'INITIAL_BASELINE_PLAN_HASH')
+    seed = json.loads(read_document(root, manifest, 'rendering-seed.json'))
+    core.require(seed['scope'] == 'OFFLINE_RENDERING_SEED_ONLY' and seed['accepted_generation'] is False and
+        seed['production_authorization'] is False and seed['plan'] == plan and
+        plan['schema'] == 'fc-owner-disposable-initial-installation-v1' and
+        plan['scope'] == 'OFFLINE_RENDERING_SEED_ONLY' and plan['accepted_generation'] is False and
+        plan['production_credentials'] == [] and plan['local']['root'] == str(root), 'INITIAL_BASELINE_SEED_SCOPE')
+    previous = seed['rendering_seed']['descriptor']
+    core.require(previous['plan_sha256'] == manifest['plan_sha256'] and
+        seed['rendering_seed']['plan_sha256'] == previous['plan_sha256'] and
+        seed['rendering_seed']['origin'] == 'OFFLINE_ACCEPTED_GENERATION' and
+        previous['rendering_only'] is True and previous['accepted_generation'] is False and
+        previous['simulation_only'] is True and previous['acceptance_scope'] == DISPOSABLE_BASELINE and
+        previous['disposable_runtime'] == plan['disposable_runtime'], 'INITIAL_BASELINE_DESCRIPTOR')
+    for field in ('operation', 'created_at', 'expires_at', 'forward_expires_at', 'paths', 'runtime', 'carriers', 'grant_specs'):
+        core.require(previous[field] == plan[field], 'INITIAL_BASELINE_DESCRIPTOR_CHANGED')
+    owner_raw = read_document(root, manifest, 'owner-package/owner.json')
+    core.require(json.loads(owner_raw) == previous['owner'] and
+        plan['local']['owner_config_input']['sha256'] == core.digest(owner_raw), 'INITIAL_BASELINE_OWNER')
+    runtime = read_document(root, manifest, 'owner-package/continuity_transport.py')
+    core.require(core.digest(runtime) == plan['runtime']['sha256'] and
+        base64.b64decode(plan['runtime']['source_b64'], validate=True) == runtime and
+        plan['paths'] == core.paths_for(plan['operation'], plan['runtime']['sha256']), 'INITIAL_BASELINE_RUNTIME')
+    login = manifest['login_source']
+    core.require(core.digest(core.read_bound(login['path'], login['binding'])) == core.LOGIN_SOURCE_SHA256,
+                 'INITIAL_BASELINE_LOGIN_SOURCE')
+    route, unused_services, unused_verifier = core.legacy_components(tools)
+    frozen, unused_consumers, unused_renewal, unused_root = route.load_components(plan['successor']['bundle'])
+    for role in ('RU', 'NL1', 'NL2'):
+        value = json.loads(read_document(root, manifest, 'initial-expiry-' + role + '.json'))
+        record = value['record']
+        core.require(value['operation'] == record['operation'] == plan['operation'] and
+            value['plan_sha256'] == record['plan_sha256'] == manifest['plan_sha256'] and
+            value['accepted_generation'] is record['accepted_generation'] is False and
+            value['scope'] == record['scope'] == 'DISPOSABLE_INITIAL_INSTALLATION_ONLY' and
+            value['boot_id'] == record['boot_id'] == plan['disposable_runtime'][role]['boot_id'] and
+            value['resource_binding']['sha256'] == core.digest(core.canonical(record)), 'INITIAL_BASELINE_RECORD_SCOPE')
+        primitive = frozen.ROUTE_CLEANUP if role == 'RU' else frozen.GRANT_CLEANUP
+        expiry = plan['forward_expires_at'] if role == 'RU' else plan['expires_at']
+        unit = plan['paths']['expiry_base'] if role == 'RU' else plan['paths']['grant_expiry_base']
+        filename = 'initial-route.json' if role == 'RU' else 'initial-grants.json'
+        audit = plan['paths']['audit'] if role == 'RU' else plan['paths']['grants_audit']
+        core.require(value['resource_binding']['path'] == audit + '/' + filename and
+            (value['resource_binding']['uid'], value['resource_binding']['gid'], value['resource_binding']['mode']) ==
+            (0, 0, 0o600) and value['cleanup_sha256'] == core.digest(primitive.encode()) and
+            value['timer']['expires_at'] == expiry and value['timer']['state']['Id'] == unit + '.timer' and
+            value['timer']['state']['ActiveState'] == 'active', 'INITIAL_BASELINE_RESOURCE_BINDINGS')
+        core.require(record['result'] == ('INITIAL_ROUTE_OBSERVED' if role == 'RU' else 'INITIAL_GRANTS_OBSERVED'),
+                     'INITIAL_BASELINE_NOT_TRANSITION_RECEIPT')
+        if role == 'RU':
+            watchdog = dict(schema=1, role='watchdog', issued_at=plan['created_at'],
+                expires_at=plan['forward_expires_at'], ports=[previous['ports'][name] for name in core.NODES],
+                audit=plan['paths']['audit'] + '/sessions')
+            rendered = core.render_components(dict(previous, watchdog=watchdog, login_launcher={}))
+            expected = {entry['path']: dict(path=entry['path'], sha256=entry['sha256'],
+                uid=0, gid=0, mode=entry['mode']) for name, entry in rendered.items() if name.startswith('RU:')}
+            core.require(len(record['files']) == len(expected) and
+                {entry['path']: entry for entry in record['files']} == expected and
+                record['config'] == watchdog and record['config_sha256'] == core.digest(core.canonical(watchdog)) and
+                record['source_sha256'] == previous['runtime']['sha256'] and
+                previous['owner']['guard_sha256'] == record['config_sha256'] and
+                set(record['sockets']) == set(core.NODES), 'INITIAL_BASELINE_ROUTE_FILE_SET')
+            for name, socket in record['sockets'].items():
+                core.require(socket['path'] == plan['paths']['sockets'][name] and socket['inode'] > 0 and
+                    (socket['uid'], socket['gid'], socket['mode']) == (0, 982, 0o660), 'INITIAL_BASELINE_SOCKET_BINDING')
+        else:
+            core.require({entry['path'] for entry in record['entries']} ==
+                {entry['path'] for entry in plan['grant_specs'][role]} and
+                sum(len(entry['added_sha256']) for entry in record['entries']) == len(plan['grant_specs'][role]),
+                'INITIAL_BASELINE_GRANT_SET')
+            from scripts import owner_week_command_acceptance as acceptance
+            before = {}
+            for entry in record['entries']:
+                actual = base64.b64decode(entry['bytes_b64'], validate=True)
+                core.require(core.digest(actual) == entry['baseline_sha256'], 'INITIAL_BASELINE_GRANT_DIGEST')
+                hashes = [core.digest(line) for line in actual.splitlines()]
+                core.require(all(hashes.count(value) == 1 for value in entry['added_sha256']),
+                             'INITIAL_BASELINE_GRANT_DUPLICATE_OR_MISSING')
+                raw = b''.join(line for line in actual.splitlines(keepends=True)
+                    if core.digest(line.rstrip(b'\r\n')) not in entry['added_sha256'])
+                before[entry['path']] = dict(bytes_b64=base64.b64encode(raw).decode(), sha256=core.digest(raw))
+            expected = acceptance.expected_grants(dict(plan, prestate={role: dict(authorized_keys=before)}), role)
+            core.require(all(expected[entry['path']]['added_sha256'] == entry['added_sha256']
+                             for entry in record['entries']), 'INITIAL_BASELINE_FOREIGN_GRANT_CLEANUP')
+    core.validate_carriers(previous['carriers'])
+    core.require(core.helper_hashes(previous['carriers']) == previous['approved_helpers'], 'INITIAL_BASELINE_HELPERS')
+    core.validate_parent_window(previous, now)
+    core.validate_destinations(previous)
+    native.disposable_runtime_profile(contract.Predecessor(contract.FrozenDocument.freeze(previous),
+        previous['plan_sha256'], previous['accepted_evidence_sha256'], (previous['operation'],),
+        'OFFLINE_ACCEPTED_GENERATION'))
+    previous.update(rendering_only=False, initial_installation=True,
+        accepted_evidence_sha256=core.digest(core.canonical(manifest)),
+        disposable_baseline=dict(root=str(root), manifest_sha256=core.digest(core.canonical(manifest)),
+            manifest_binding=core.binding(root / 'bootstrap-manifest.json'), accepted_generation=False,
+            kind=INITIAL_INSTALLATION))
+    return previous
+
+
+def seal_disposable_initial(root, tools, login_source, now):
+    root = Path(root).absolute()
+    core.require(not os.path.lexists(root / 'bootstrap-manifest.json'), 'INITIAL_BASELINE_ALREADY_SEALED')
+    names = ('plan.json', 'plan.sha256', 'rendering-seed.json', 'owner-package/owner.json',
+             'owner-package/continuity_transport.py', 'initial-expiry-RU.json',
+             'initial-expiry-NL1.json', 'initial-expiry-NL2.json')
+    manifest = dict(schema=SCHEMA, root=str(root), kind=INITIAL_INSTALLATION,
+        execution_authorization='NONE', production_authorization=False, acceptance_scope=DISPOSABLE_BASELINE,
+        plan_sha256=core.binding(root / 'plan.json')['sha256'], files={name: core.binding(root / name) for name in names},
+        login_source=dict(path=str(Path(login_source).absolute()), binding=core.binding(login_source)))
+    from scripts import owner_week_production_backend as backend
+    descriptor = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        backend.write_file(descriptor, 'bootstrap-manifest.json', core.canonical(manifest))
+    finally:
+        os.close(descriptor)
+    return load_disposable_initial(root, manifest, tools, now), manifest
 
 
 def seal_disposable_baseline(root, tools, login_source, now):
@@ -219,7 +354,15 @@ def predecessor_modules(previous, tools, root):
         core.require(Path(root).absolute() == Path(reference['root']), 'DISPOSABLE_BASELINE_ROOT')
         raw = core.read_bound(Path(root) / 'bootstrap-manifest.json', reference['manifest_binding'])
         core.require(core.digest(raw) == reference['manifest_sha256'], 'DISPOSABLE_BASELINE_MANIFEST_CHANGED')
-        composition = disposable_composition(root, json.loads(raw), tools)
+        manifest = json.loads(raw)
+        if manifest.get('kind') == INITIAL_INSTALLATION:
+            from scripts import owner_week_native_plan as native
+            from scripts import owner_week_production_contract as contract
+            parent = contract.Predecessor(contract.FrozenDocument.freeze(previous), previous['plan_sha256'],
+                previous['accepted_evidence_sha256'], (previous['operation'],), 'DISPOSABLE_BASELINE')
+            composition = native.initial_readonly_composition(root, manifest, tools, parent)
+        else:
+            composition = disposable_composition(root, manifest, tools)
         bridge = composition['bridge']
         bridge.remote_json = composition['route'].remote_json
         return bridge, composition['services'], composition['verifier']

@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+R2 initial baseline integration: the existing baseline reader now has a distinct disposable initial
+installation subtype. It verifies exact initial route files, source/boot/config bindings and owned
+grant rows; it does not invent transition receipts or an accepted generation. Its read-only bridge
+uses the pinned route/grant/material readers, checks actual expiry timers/cleanup argv and feeds the
+same StageExecutor preflight.153 focused frozen-source checks pass, including explicitly offline
+positive/negative catalog tests. The broader frozen-source regression gate passes563 checks in111.49s. Native preparation
+also fixes a reproduced file-writer mismatch: raw immutable source/config files now use the existing
+exclusive backend writer instead of the JSON-only receipt writer. No VM or production effect.
+Next connect the complete launcher, real initial scheduled baseline and signed runtime admission;
+finish positive all-path preboot, then new sealed images and physical/recovery/login qualification.
+
 R2 runtime-layout composition: read-only retained-image inspection found missing NL verifier
 configuration/interpreters and fresh test hashes differing from production. New native preparation
 installs only each role's actual configuration after locator rebinding. The existing native

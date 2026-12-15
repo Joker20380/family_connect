@@ -1,5 +1,34 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Initial bounded resources and baseline reader,15December
+
+Initial preparation now has own route/grant expiry intents, exact pinned cleanup sources and finite
+timers. The route catalog binds the six actual route files and both sockets. Grant cleanup selects
+only the finite OLD rows derived from the exact test-key foundations; unrelated/permanent rows
+are preserved. Initial records remain INITIAL_ROUTE_OBSERVED/INITIAL_GRANTS_OBSERVED with
+accepted_generation=false. There is no invented APPLIED, CONSUMERS_REBOUND or scheduled receipt.
+
+The existing scoped baseline manifest/reader supports this distinct initial-installation subtype.
+It checks the immutable source/config/boot/owner bindings, initial file set and grant ownership.
+An independent read-only composition reuses the pinned helpers and additionally checks the actual
+transient expiry units, calendar, cleanup executable/source and ownership intents. The same existing
+StageExecutor reads this baseline and independently collects current health/inventory before effects.
+This does not create another executor/ledger or a production-accepted generation. Positive and
+negative catalog fixtures are explicitly OFFLINE; source compilation is not physical acceptance.
+
+Real temporary-file testing reproduced a preparation bug: the JSON receipt writer refuses mode0400
+and cannot write raw runtime bytes. Immutable initial owner/config/cleanup files now use the existing
+exclusive backend byte writer, retaining no-overwrite semantics. No historical file or permission
+was altered to make the test pass.153 focused tests pass in8.82s with executable hashes unchanged.
+A broader gate was initially invoked with a nonexistent test filename and ran no tests; that command
+is retained, and the corrected gate uses the existing contract suite:563 checks pass in111.49s,
+with all executable hashes verified unchanged. These are regression gates, not physical acceptance.
+
+Remaining work: compose the complete launcher, a genuine initial scheduled/CLEANED transaction and
+actual VM/image-custody admission; pass complete positive preboot; freeze final sources; execute
+the full native path and recovery/login/next-generation checks. No full VM has run, and there is no
+accepted-native receipt or collect-to-switch measurement yet. Production NOT_APPLIED; continue.
+
 ## Scoped runtime configuration,15December
 
 Read-only debugfs inspection of retained image03 reproduced a real layout gap: RU's fresh node
