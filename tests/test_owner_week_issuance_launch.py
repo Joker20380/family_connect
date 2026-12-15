@@ -1,6 +1,7 @@
 """Synthetic structure/logic contracts, explicitly NOT physical or cryptographic acceptance."""
 
 import copy
+import base64
 import importlib.util
 from pathlib import Path
 import uuid
@@ -187,6 +188,10 @@ def test_offline_native_full_launcher_composes_initial_schedule_existing_executo
 
         def request(self, action, **kwargs):
             calls.append((self.role, action, kwargs))
+            if action == 'login-native-open':
+                assert type(kwargs['attempt']) is int and kwargs['attempt'] in (1, 2)
+            if action == 'issuance-native-login-ready':
+                return dict(status='PAM_AND_TEST_AGENT_OBSERVED', scope='OFFLINE_ONLY')
             if action == 'issuance-native-initial-seed':
                 return seed
             if action == 'issuance-native-initial-baseline':
@@ -205,13 +210,16 @@ def test_offline_native_full_launcher_composes_initial_schedule_existing_executo
     monkeypatch.setattr(launch, 'wait_cycle', lambda *args, **kwargs: cycle)
     monkeypatch.setattr(launch, 'native_configuration', lambda root, observations, profile, name:
         dict(scope='DISPOSABLE_NATIVE_QUALIFICATION_ONLY', operation=name))
+    monkeypatch.setattr(launch, 'complete_native_execution', lambda root, guests, report, filename:
+        dict(report, status='OFFLINE_COMPOSITION_ONLY', completion_filename=filename))
     report = launch.native_initial_execution(tmp_path, guests, dict(scope='OFFLINE_ONLY'))
-    assert report['status'] == 'NATIVE_CHAIN_ACCEPTED_NOT_FULL_QUALIFICATION'
+    assert report['status'] == 'OFFLINE_COMPOSITION_ONLY'
     assert [entry[2]['generation'] for entry in calls if entry[1] == 'stage'] == ['old']
     assert [entry[2]['consumer'] for entry in calls if entry[1] == 'issuance-native-initial-schedule'] == ['directory', 'renewal']
     assert [entry[0] for entry in calls if entry[1] == 'issuance-native-initial-expiry'] == list(launch.issuance.ROLES)
     assert [entry[1] for entry in calls].count('issuance-native-runner-start') == 1
-    assert calls[-1][1] == 'issuance-native-generation-read'
+    assert calls[-1][1] == 'issuance-native-runner-status'
+    assert report['completion_filename'] == '/home/fc-login/native/offline.request.json'
     request = next(entry[2]['value'] for entry in calls if entry[1] == 'issuance-native-runner-prepare')
     assert request['production_effects'] is False
     assert request['predecessor_root'] == baseline['root']
@@ -223,6 +231,106 @@ def test_launch_intent_is_create_only(tmp_path):
     launch.durable_intent(path, dict(operation='one'))
     with pytest.raises(FileExistsError):
         launch.durable_intent(path, dict(operation='two'))
+
+
+def test_offline_native_completion_requires_real_logout_and_later_health_calls(tmp_path, monkeypatch):
+    calls = []
+    def owner(label, attempt):
+        return dict(operation=label, expires_at=10000, ports=dict(nl1=12001, nl2=12002), plan_sha256='1' * 64,
+            boot_id='offline-boot', pid=100 + attempt, starttime=attempt, unit=dict(InvocationID=str(attempt)))
+    initial = {role: dict(scope='OFFLINE_ONLY') for role in launch.issuance.ROLES}
+    initial['RU']['transaction'] = dict(operation_id='scheduled-offline-first')
+    later = copy.deepcopy(initial)
+    later['RU']['transaction'] = dict(operation_id='scheduled-offline-later', state='COMMITTED')
+    class OfflineController:
+        def request(self, action, **kwargs):
+            calls.append((action, kwargs))
+            if action == 'issuance-native-login-capture':
+                attempt = kwargs['attempt']
+                return dict(status='LIVE_OWNERS_AND_PAM_CAPTURED', owners={label: owner(label, attempt) for label in ('old', 'new')})
+            if action == 'issuance-native-login-closed':
+                return dict(status='PAM_LOGOUT_AND_BOTH_OWNERS_EXITED', scope='OFFLINE_ONLY')
+            if action == 'issuance-native-login-ready':
+                return dict(status='PAM_AND_TEST_AGENT_OBSERVED', scope='OFFLINE_ONLY')
+            if action == 'issuance-native-materials':
+                return dict(next_due=0, material=dict(scope='OFFLINE_ONLY', reports=kwargs['reports']))
+            if action == 'issuance-native-status':
+                return dict(units={name: dict(MainPID='0', Result='success', ExecMainStatus='0',
+                    ExecMainExitTimestampMonotonic='100') for name in (execution.RENEWAL, execution.DIRECTORY)})
+            if action == 'issuance-snapshot':
+                return later['RU']
+            assert action in ('login-native-close', 'login-native-open')
+            return dict(scope='OFFLINE_ONLY')
+    controller = OfflineController()
+    snapshots = iter((initial, later))
+    monkeypatch.setattr(launch, 'snapshots', lambda *args: next(snapshots))
+    monkeypatch.setattr(launch, 'wait_cycle', lambda *args, **kwargs: calls.append(('automatic-directory', kwargs)))
+    monkeypatch.setattr(launch.issuance, 'verify_material_change', lambda before, after:
+        calls.append(('offline-material-change', dict(before=before, after=after))))
+    def offline_export(root, guest, filename, label, **kwargs):
+        calls.append(('offline-export', dict(label=label, **kwargs)))
+        return dict(scope='OFFLINE_ONLY', physical_acceptance=False)
+    monkeypatch.setattr(launch, 'export_native_readback', offline_export)
+    report = launch.complete_native_execution(tmp_path, dict(RU=controller), {}, '/offline/request.json')
+    assert report['status'] == 'NATIVE_EXECUTION_COMPLETE_UNVALIDATED'
+    assert [arguments['attempt'] for action, arguments in calls if action == 'login-native-close'] == [1, 2]
+    assert [arguments['attempt'] for action, arguments in calls if action == 'login-native-open'] == [2]
+    assert [arguments['label'] for action, arguments in calls if action == 'offline-export'] == ['accepted', 'relogin', 'next-week']
+    assert next(arguments for action, arguments in calls if action == 'offline-export' and arguments['label'] == 'next-week')['next_week'] is True
+    assert all(not action.startswith('issuance-activate') for action, arguments in calls)
+
+
+@pytest.mark.parametrize('bad', [None, 'offset', 'digest', 'early_eof'])
+def test_offline_native_readback_export_verifies_every_chunk(tmp_path, bad):
+    raw = launch.issuance.core.canonical(dict(scope='OFFLINE_ONLY', padding='x' * 70000))
+    checksum = launch.issuance.core.digest(raw)
+    record = dict(path='/guest/native-readback-0123456789abcdef.json', sha256=checksum, bytes=len(raw))
+    class OfflineGuest:
+        def request(self, action, **kwargs):
+            if action == 'issuance-native-generation-read':
+                return dict(artifacts=dict(reader=record), scope='OFFLINE_ONLY')
+            assert action == 'issuance-native-artifact-read'
+            offset = kwargs['offset']
+            chunk = raw[offset:offset + 65536]
+            end = offset + len(chunk)
+            return dict(offset=offset + (1 if bad == 'offset' else 0), data=base64.b64encode(chunk).decode(),
+                next_offset=None if end == len(raw) or bad == 'early_eof' else end,
+                sha256='0' * 64 if bad == 'digest' else checksum)
+    if bad:
+        with pytest.raises(Exception, match='ISSUANCE_NATIVE_EXPORT_SEQUENCE'):
+            launch.export_native_readback(tmp_path, OfflineGuest(), '/offline/input.json', 'accepted')
+    else:
+        result = launch.export_native_readback(tmp_path, OfflineGuest(), '/offline/input.json', 'accepted')
+        assert (tmp_path / result['exports']['reader']['path']).read_bytes() == raw
+        with pytest.raises(FileExistsError):
+            launch.export_native_readback(tmp_path, OfflineGuest(), '/offline/input.json', 'accepted')
+
+
+@pytest.mark.parametrize('closed,status', [(False, 'NOT_APPLIED'), (True, 'VM_POWEROFF')])
+def test_native_login_wait_never_accepts_exit0_or_vm_shutdown(closed, status):
+    class OfflineGuest:
+        def request(self, *args, **kwargs):
+            return dict(status=status, returncode=0)
+    with pytest.raises(Exception, match='ISSUANCE_NATIVE_LOGIN_EVIDENCE_UNKNOWN'):
+        launch.wait_native_login_evidence(OfflineGuest(), '/offline/request.json', 1, closed=closed)
+
+
+def test_native_host_never_qualifies_source_only_or_missing_run(tmp_path):
+    result = dict(status='SOURCE_ONLY', physical_attempts=0)
+    launch.sandbox.save(tmp_path / 'result.json', result)
+    launch.sandbox.save(tmp_path / 'native-host-input.json', dict(producer_sha256=launch.sha(tmp_path / 'result.json'),
+        inside_exit_code=0, shutdown=dict(container_absent=True, runner_exited=True, errors=[]),
+        preservation=dict(unchanged=True, pins=42)))
+    with pytest.raises(Exception, match='NATIVE_PHYSICAL_PATH_INCOMPLETE'):
+        launch.validate_native_file(tmp_path / 'native-host-input.json')
+
+
+def test_native_initial_owner_login_unit_preserves_original_configuration():
+    unit = execution.native_initial_owner_unit('/home/fc-login/native/offline/owner-package', '1' * 64)
+    assert 'WantedBy=default.target' in unit and 'Requires=fc-native-test-agent.service' in unit
+    assert '--sha256 ' + '1' * 64 in unit and 'TimeoutStopSec=infinity' in unit
+    assert 'SendSIGKILL=no' in unit and 'KillMode=mixed' in unit
+    assert 'refresh' not in unit and 'renew' not in unit
 
 
 def test_substantive_validation_does_not_forge_future_cleanup(monkeypatch):

@@ -26,6 +26,20 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 **Selected: OWNER-NATIVE-TERMINAL-CONTINUATION-R2 (14December).** Continue the existing
 OWNER-SUCCESSOR-FROM-EMERGENCY in dad9/base00bbbf5c, no delegation or production apply.
 The signed test interruption/restart/concurrency harness is source-composed into the same dispatcher;
+native lifecycle, bounded artifact export, fresh post-renewal next-week preflight and independent host
+report checks are now composed too.352 affected checks and12 offline report checks pass; no physical
+acceptance. Freeze this executable set, run the final pinned integration gates, build fresh sealed
+images and execute the full path. Keep the existing120s transition budget and unchanged production.
+Final pinned gate now passes935 checks plus the pinned-image loginctl check; frozen sources unchanged.
+Next: fresh capsule/images, then full physical execution and independent report, not another source stop.
+Completion requires the final capsule's full physical path, independent native accepted-generation
+receipt, actual recovery/login and collect→switch proof, and a fresh immutable operator-review package.
+Current production observation is00:04:54UTC, scheduled1797293007/CRL27586, CLEANED3/3/no owners,
+expiry04:03:56UTC/due02:33:56UTC; observe the next natural run read-only, never trigger renewal.
+
+### Historical R2 checkpoints — not additional active NEXTs
+
+The following incremental records retain their original scope; the current completion gate is above.
 184 affected frozen-source checks pass, not VM recovery acceptance. Finish native login lifecycle,
 host custody/final reporting and fresh post-renewal successor-predecessor proof, then final physical run.
 The native launch path is now composed through genuine initial scheduled issuance, the same
@@ -159,7 +173,7 @@ its PID/invocation differ from18:38. No manual renewal or production mutation.
 
 ### Earlier R1 checkpoint for the same selected work
 
-**Selected: OWNER-SUCCESSOR-FROM-EMERGENCY-R1 (14December).** Same dad9, no delegation/worktrees.
+**Historical predecessor: OWNER-SUCCESSOR-FROM-EMERGENCY-R1 (14December).** Same dad9, no delegation/worktrees.
 One NEXT: close the existing ledger's native per-command acceptance/14-stage terminal translation,
 including login resource catalog and accepted-generation readback; then qualify that final composition
 with four consumers, login/holds/drain and actual scheduled issuance. Current result PARTIAL/NO_GO.

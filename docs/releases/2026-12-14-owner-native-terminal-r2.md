@@ -1,5 +1,41 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Native lifecycle and final report composition,15December
+
+Checkpoint9bc8243f2330dd16472404fdaedea77889bd0a6f is pushed and remote-verified. The current
+continuation completes launcher composition, not physical acceptance. Initial OLD has its own
+immutable user-unit/enablement binding so real relogin can preserve OLD alongside NEW. The fixture
+waits for the actual PAM user manager and its own test-only agent; an invalid string login-attempt
+argument found during preboot review is fixed to the existing integer API. Logout proof requires
+original pidfds for both OWNER processes, absent listeners/agent and actual PAM closure; poweroff
+is not a substitute. Relogin must change process/invocation identities without changing operation,
+expiry, source/configuration or introducing duplicate processes.
+
+The existing accepted-generation reader runs in another process, rechecks native command/stage
+chains and current resources, and exports its complete observation plus the original receipt through
+bounded digest-checked chunks. After an additional natural scheduled renewal, the same accepted
+generation supplies the predecessor for a fresh read-only next-week candidate/admission calculation.
+That calculation has no new effects or production authorization. No old creation-time CRL substitutes
+for fresh health. The host final gate links the exact source capsule/runner, immutable chains, all four
+native interruption attempts, concurrency refusal,120s worker guard, actual collect→switch clocks,
+login/logout/relogin and graceful flush/shutdown. Qualified disposable images/authority remain evidence;
+failed/unknown operations are retained and cannot be replayed automatically.
+
+Validation: `native-lifecycle-01`90 passed/23 skipped (missing optional fixture variables), superseded
+for coverage by `native-lifecycle-02`352 passed/no skips in119.92s with executable hashes unchanged.
+`native-host-validation-01`12 passed in5.21s: these are explicitly OFFLINE report-format/negative tests,
+not VM acceptance. No physical run is yet claimed. Final pinned gates, fresh capsule/image preparation,
+actual full traversal and the fresh production review package remain required. Production apply is
+excluded; rollback is not inferred from UNKNOWN. Current production OWNER/consumers/timers unchanged.
+
+Final frozen gate `native-final-preboot-01`:935 passed/1 missing-image skip in228.33s; the skipped
+loginctl contract was run separately on the exact immutable guest image and passed in0.89s.
+Executable hashes remain unchanged across both runs. The real networkless image/KVM API preflight
+passes (no guest boot). Base image7110fc4a8e40… and runner eedc17796547… are reused, not replaced.
+Own duplicate preparation scratch was retired with before/after hashes for retained03 images and
+fresh SSH material; preserved objects are unchanged. Mount remains `/mnt/data` on ext4 with more
+than12GiB available; capacity must be rechecked immediately before the forthcoming VM run.
+
 ## Signed disposable interruption harness,15December
 
 Source checkpoint7f53253f3122bdd6f858e3f308a35321a72e690f is pushed and remote-verified. The next change

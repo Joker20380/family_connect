@@ -1,5 +1,25 @@
 # Текущее состояние / Current state
 
+R2 lifecycle/report composition: the same native launcher now covers real PAM logout/relogin,
+pidfd-confirmed exit of BOTH OLD and NEW, preserved operation/expiry/configuration and a process
+duplicate census. Initial OLD has an owned persistent user unit for relogin. Accepted-native receipts
+and separate-process reader observations export in hash-bound chunks; originals remain immutable.
+The next-week prepare-only check uses fresh health after an additional natural scheduled renewal,
+not creation-time CRL. The host validator links exported ledgers, interrupted attempts, source capsule,
+worker guard/collect→switch, login and final shutdown; a source-only result cannot qualify. The native
+runner budget covers natural4h-material scheduling; transition120s and production guards are unchanged.
+352 affected checks pass without skips in119.92s;12 explicit offline report-format/negative checks pass.
+No VM execution or physical acceptance is claimed. Final pinned gate, new capsule/images and full
+physical/recovery run are NEXT in this same task, not a completion checkpoint. Production NOT_APPLIED.
+Final executable preboot gate is now935 passed in228.33s plus the separately run pinned-image loginctl
+check (1 passed in0.89s), covering the sole missing-image skip. Sources remain byte-identical to the
+freeze. Real networkless image/KVM API preflight also passes without booting a VM. Next build/execute
+fresh sealed images; these source and image-tool checks are not a physical qualification verdict.
+Latest production strict observation remains00:04:54UTC: scheduled1797293007/CRL27586,
+COMMITTED/CLEANED3/3/no transaction owners, expiry04:03:56UTC/due02:33:56UTC. No manual renewal.
+
+## Historical checkpoints — not additional active NEXTs
+
 R2 interruption harness: signed disposable admission can select four bounded stop points in the
 existing dispatcher. It never grants production effects or fabricates acceptance. After real effects,
 the test runner can stop before its durable ACK, or after semantic command acceptance before the

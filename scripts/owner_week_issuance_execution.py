@@ -8,6 +8,7 @@ from dataclasses import asdict
 import json
 import os
 import re
+import select
 import shlex
 import signal
 from pathlib import Path
@@ -37,6 +38,7 @@ LIMIT = 300
 EXPORT_FILE_LIMIT = 200000
 EXPORT_TOTAL_LIMIT = 512000
 EVIDENCE_HASH_LIMIT = 32 * 1024 * 1024
+NATIVE_LOGIN_PIDFDS = {}
 
 
 def boot():
@@ -407,7 +409,7 @@ def run_native_executor(filename):
         preboot=preboot, physical_qualification='REQUIRES_EXTERNAL_REPORT_AND_RECOVERY_GATES', production_effects=False)
 
 
-def read_native_executor(filename):
+def read_native_executor(filename, *, next_boundary=False):
     from scripts import owner_week_operator_approval as approval
     from scripts import owner_week_production_backend as backend
     filename = Path(filename).absolute()
@@ -422,11 +424,82 @@ def read_native_executor(filename):
     executor = backend.StageExecutor.from_native_context(Path(value['ledger_root']), config['operation'])
     sandbox.require(type(executor.authorization) is approval.DisposableApprovalRequest and
         executor.authorization.configuration.value == config, 'NATIVE_READER_CONTEXT_CHANGED')
-    previous, proof = executor.native_predecessor(expected_scope=approval.DISPOSABLE_SCOPE)
-    return dict(scope=approval.DISPOSABLE_SCOPE, operation=config['operation'], proof=proof,
+    observation = executor.read_native_generation_observation()
+    previous, proof = executor.native_predecessor_from_observation(observation, expected_scope=approval.DISPOSABLE_SCOPE)
+    state, dispatches = executor.generation_prefix()
+    commands = {stage: dispatch.inspect() for stage, dispatch in dispatches.items()}
+    switch = commands['SWITCH_CONSUMERS']['resolutions'][-1]['evaluation']['facts']['switch']
+    result = dict(scope=approval.DISPOSABLE_SCOPE, operation=config['operation'], proof=proof,
         predecessor=dict(origin=previous.origin, descriptor=previous.descriptor.value,
             plan_sha256=previous.plan_sha256, evidence_sha256=previous.evidence_sha256),
+        observation=observation, stage_ledger=state, command_ledgers=commands, switch=switch, context=executor.native_context(),
+        reader=dict(pid=os.getpid(), starttime=sandbox.process_start(os.getpid()), boot_id=boot(),
+            source_sha256=issuance.core.digest(Path(__file__).read_bytes()), observed_at=time.time()),
         production_authorization=False, read_only=True)
+    if next_boundary:
+        from scripts import owner_week_preflight as preflight
+        from scripts import owner_week_production_contract as contract
+        created = int(time.time())
+        operation = 'recovery-' + time.strftime('%Y%m%d-%H%M%S', time.gmtime(created)) + '-' + os.urandom(4).hex()
+        ports = dict(nl1=53212, nl2=53196)
+        generation = issuance.core.prepare_generation(previous.descriptor.value, created, operation, ports)
+        evidence = Path(value['ledger_root']) / 'next-week-fresh-preflight'
+        evidence.mkdir(mode=0o700)
+        live = preflight.collect_authenticated(previous.descriptor.value, generation, value['tools'],
+            executor.native.successor_root, value['login_source'], evidence)
+        candidate = contract.issue_candidate(previous, created, operation, ports, live.value['RU']['units'],
+            value['tools'], executor.native.successor_root)
+        inventory = contract.bind_collector_inventory(live.value, candidate, previous)
+        admission = contract.issue_offline_admission(candidate, inventory, previous, live, int(time.time()),
+            value['tools'], executor.native.successor_root)
+        original = observation['receipt']['material']['material']
+        health = live.value['health']
+        sandbox.require(health['operation_id'] != original['operation_id'] and
+            health['operation_id'] == proof['current_material']['material']['operation_id'] and
+            proof['current_material']['crl_sequence'] > observation['receipt']['material']['crl_sequence'],
+            'ISSUANCE_NATIVE_NEXT_WEEK_REQUIRES_INTERMEDIATE_RENEWAL')
+        result['next_week'] = dict(scope=approval.DISPOSABLE_SCOPE, candidate=candidate.value,
+            inventory=inventory, admission=admission.value, predecessor_receipt_sha256=proof['receipt_sha256'],
+            creation_health_operation=original['operation_id'], fresh_health_operation=health['operation_id'],
+            production_authorization=False, effects_executed=False)
+        sandbox.save(evidence / 'next-week-readiness.json', result['next_week'])
+    artifact = Path(value['ledger_root']) / ('native-readback-' + os.urandom(8).hex() + '.json')
+    native_initial_file(artifact, result)
+    receipt = executor.native.successor_root / 'accepted-native.json'
+    def reference(path):
+        return dict(path=str(path), sha256=issuance.core.binding(path)['sha256'], bytes=path.stat().st_size)
+    return dict(scope=result['scope'], operation=result['operation'], reader=result['reader'], switch=switch,
+        accepted_generation=proof['accepted_generation'], receipt_sha256=proof['receipt_sha256'],
+        current_material=proof['current_material'], lineage=proof['lineage'],
+        predecessor_origin=previous.origin, production_authorization=False, read_only=True,
+        artifacts=dict(reader=reference(artifact), receipt=reference(receipt)),
+        next_week=None if not next_boundary else dict(
+            operation=result['next_week']['candidate']['operation'], effects_executed=False,
+            creation_health_operation=result['next_week']['creation_health_operation'],
+            fresh_health_operation=result['next_week']['fresh_health_operation']))
+
+
+def native_read_artifact(filename, record, offset):
+    from scripts import owner_week_login_sandbox as login
+    native_fixture_guard()
+    filename = Path(filename)
+    sandbox.require(filename.parent == login.HOME / 'native' and filename.resolve() == filename,
+                    'ISSUANCE_NATIVE_RUNNER_PATH')
+    value = issuance.read(filename)
+    root = Path(value['ledger_root'])
+    path = Path(record['path'])
+    sandbox.require(path.resolve() == path and (path == root / 'native-plan/accepted-native.json' or
+        path.parent == root and re.fullmatch(r'native-readback-[a-f0-9]{16}\.json', path.name)),
+        'ISSUANCE_NATIVE_ARTIFACT_SCOPE')
+    binding = issuance.core.binding(path)
+    sandbox.require(binding['uid'] == login.UID and binding['mode'] == 0o600 and
+        binding['sha256'] == record['sha256'] and path.stat().st_size == record['bytes'] and
+        0 < record['bytes'] <= 32 * 1024**2 and type(offset) is int and 0 <= offset < record['bytes'],
+        'ISSUANCE_NATIVE_ARTIFACT_BINDING')
+    raw = issuance.core.read_bound(path, binding)[offset:offset + 65536]
+    return dict(offset=offset, data=base64.b64encode(raw).decode(),
+        next_offset=offset + len(raw) if offset + len(raw) < record['bytes'] else None,
+        sha256=record['sha256'])
 
 
 def native_observation_binding(configuration):
@@ -1217,6 +1290,18 @@ def native_initial_user_command(arguments):
         'SSH_AUTH_SOCK=' + login.AGENT, *arguments]
 
 
+def native_initial_owner_unit(package, config_sha256):
+    from scripts import owner_week_login_sandbox as login
+    package = Path(package)
+    command = ['/usr/bin/python3.14', '-I', '-B', str(package / 'continuity_transport.py'),
+        '--config', str(package / 'owner.json'), '--sha256', config_sha256]
+    return ('[Unit]\nDescription=Initial disposable finite OWNER\nRequires=fc-native-test-agent.service\n'
+        'After=fc-native-test-agent.service\nStartLimitIntervalSec=0\n[Service]\nType=exec\n'
+        'Environment=SSH_AUTH_SOCK=' + login.AGENT + '\nExecStart=' + shlex.join(command) + '\n'
+        'Restart=on-failure\nRestartSec=5\nRestartPreventExitStatus=78\nUMask=0077\n'
+        'KillMode=mixed\nSendSIGKILL=no\nTimeoutStopSec=infinity\n[Install]\nWantedBy=default.target\n')
+
+
 def start_native_initial_owner(specification, configuration):
     from scripts import owner_week_login_sandbox as login
     core = issuance.core
@@ -1250,11 +1335,11 @@ def start_native_initial_owner(specification, configuration):
     encoded = core.canonical(owner)
     unit = specification['paths']['owner_unit']
     package = root / 'owner-package'
-    command = native_initial_user_command(['systemd-run', '--user', '--quiet', '--unit=' + unit,
-        '-p', 'Type=exec', '-p', 'Restart=on-failure', '-p', 'RestartSec=5', '-p', 'RestartPreventExitStatus=78',
-        '-p', 'StartLimitIntervalSec=0', '-p', 'UMask=0077', '--setenv=SSH_AUTH_SOCK=' + login.AGENT,
-        '/usr/bin/python3.14', '-I', '-B', str(package / 'continuity_transport.py'),
-        '--config', str(package / 'owner.json'), '--sha256', core.digest(encoded)])
+    command = native_initial_user_command(['systemctl', '--user', 'start', unit])
+    unit_file = login.HOME / '.config/systemd/user' / unit
+    enablement = unit_file.parent / 'default.target.wants' / unit
+    core.require(not any(os.path.lexists(path) for path in (unit_file, enablement)),
+                 'ISSUANCE_NATIVE_INITIAL_OWNER_FOREIGN_UNIT')
     once('native-initial-owner', dict(operation=specification['operation'], root=str(root), command=command,
         scope='DISPOSABLE_INITIAL_INSTALLATION_ONLY', expires_at=owner['expires_at'], config_sha256=core.digest(encoded)))
     root.mkdir(mode=0o700)
@@ -1263,6 +1348,11 @@ def start_native_initial_owner(specification, configuration):
     native_initial_file(package / 'continuity_transport.py', source, mode=0o400)
     for path in (root, package, *package.iterdir()):
         os.chown(path, login.UID, login.UID)
+    native_initial_file(unit_file, native_initial_owner_unit(package, core.digest(encoded)).encode())
+    os.chown(unit_file, login.UID, login.UID)
+    enablement.symlink_to('../' + unit)
+    os.lchown(enablement, login.UID, login.UID)
+    sandbox.run(native_initial_user_command(['systemctl', '--user', 'daemon-reload']))
     sandbox.run(command)
     deadline = time.monotonic() + 8
     sessions = Path(specification['paths']['audit']) / 'sessions'
@@ -1272,6 +1362,8 @@ def start_native_initial_owner(specification, configuration):
     state = sandbox.run(native_initial_user_command(['systemctl', '--user', 'show', unit, '--no-pager',
         '-p', 'Id,MainPID,InvocationID,ActiveState,ExecStart'])).stdout.decode()
     result = dict(scope='DISPOSABLE_INITIAL_INSTALLATION_ONLY', operation=specification['operation'],
+        unit_binding=dict(path=str(unit_file), **core.binding(unit_file)),
+        enablement=dict(path=str(enablement), target=os.readlink(enablement), uid=enablement.lstat().st_uid),
         owner_unit=unit, config_binding=dict(path=str(package / 'owner.json'), **core.binding(package / 'owner.json')),
         source_binding=dict(path=str(package / 'continuity_transport.py'), **core.binding(package / 'continuity_transport.py')),
         state=state, accepted_generation=False)
@@ -1441,6 +1533,129 @@ def native_fixture_guard():
     marker()
     runtime.verify_capsule('/opt/fc-source', issuance.read(TEST / 'source-manifest.json'))
     return role, specification
+
+
+def native_login_ready():
+    from scripts import owner_week_login_sandbox as login
+    native_fixture_guard()
+    manager = sandbox.unit_state('user@993.service', allow_missing=True)
+    agent = sandbox.unit_state('fc-login-sshd.service')
+    if manager.get('ActiveState') != 'active' or manager.get('MainPID', '0') == '0' or not Path(login.AGENT).exists():
+        return dict(status='WAITING_FOR_PAM_USER_MANAGER_AND_AGENT', manager=manager, sshd=agent)
+    metadata = Path(login.AGENT).lstat()
+    sandbox.require(stat.S_ISSOCK(metadata.st_mode) and metadata.st_uid == login.UID,
+                    'ISSUANCE_NATIVE_LOGIN_AGENT_OWNERSHIP')
+    result = sandbox.run(native_initial_user_command(['/usr/bin/ssh-add', '-L']), check=False)
+    if result.returncode == 1:
+        return dict(status='WAITING_FOR_PAM_USER_MANAGER_AND_AGENT', manager=manager, sshd=agent)
+    expected = b' '.join((login.HOME / 'identity.pub').read_bytes().split()[:2])
+    sandbox.require(result.returncode == 0 and [b' '.join(line.split()[:2]) for line in result.stdout.splitlines()] == [expected],
+                    'ISSUANCE_NATIVE_LOGIN_AGENT_FOREIGN_KEY')
+    return dict(status='PAM_AND_TEST_AGENT_OBSERVED', pam=login.pam_observation(manager),
+        agent=dict(uid=metadata.st_uid, inode=metadata.st_ino, device=metadata.st_dev), boot_id=boot())
+
+
+def native_login_capture(filename, attempt):
+    from scripts import owner_week_login_sandbox as login
+    native_fixture_guard()
+    filename = Path(filename)
+    sandbox.require(type(attempt) is int and attempt in (1, 2) and filename.parent == login.HOME / 'native' and
+        filename.resolve() == filename, 'ISSUANCE_NATIVE_LOGIN_CAPTURE_SCOPE')
+    value = issuance.read(filename)
+    operation = value['configuration']['operation']
+    scheduled = unit_snapshot()
+    if any(scheduled['units'][name]['MainPID'] != '0' for name in (RENEWAL, DIRECTORY)):
+        return dict(status='WAITING_FOR_WRITER_DRAIN', scheduled=scheduled)
+    ready = native_login_ready()
+    sandbox.require(ready['status'] == 'PAM_AND_TEST_AGENT_OBSERVED', 'ISSUANCE_NATIVE_LOGIN_NOT_READY')
+    plans = {label: issuance.read(Path(path) / 'plan.json') for label, path in
+        (('old', value['predecessor_root']), ('new', str(Path(value['ledger_root']) / 'native-plan')))}
+    initial = issuance.read(TEST / 'native-initial-owner.result.json')
+    unit_binding = initial['unit_binding']
+    sandbox.require(issuance.core.binding(unit_binding['path']) == {key: item for key, item in unit_binding.items() if key != 'path'},
+                    'ISSUANCE_NATIVE_OLD_LOGIN_UNIT_CHANGED')
+    link = initial['enablement']
+    sandbox.require(Path(link['path']).is_symlink() and os.readlink(link['path']) == link['target'] and
+        Path(link['path']).lstat().st_uid == link['uid'], 'ISSUANCE_NATIVE_OLD_LOGIN_ENABLEMENT_CHANGED')
+    states, descriptors = {}, {}
+    sandbox.require((operation, attempt) not in NATIVE_LOGIN_PIDFDS, 'ISSUANCE_NATIVE_LOGIN_CAPTURE_EXISTS')
+    try:
+        for label, plan in plans.items():
+            name = plan['paths']['owner_unit']
+            raw = sandbox.run(native_initial_user_command(['systemctl', '--user', 'show', name, '--no-pager',
+                '-p', 'Id,MainPID,ActiveState,SubState,InvocationID,ControlGroup,ExecStart,NRestarts'])).stdout.decode()
+            state = dict(line.split('=', 1) for line in raw.splitlines() if '=' in line)
+            pid = int(state['MainPID'])
+            if state['ActiveState'] in ('activating', 'inactive') or pid == 0:
+                for descriptor in descriptors.values():
+                    os.close(descriptor)
+                return dict(status='WAITING_FOR_LOGIN_OWNERS', owner=label, unit=state)
+            sandbox.require(state['Id'] == name and state['ActiveState'] == 'active' and pid > 1 and
+                state['InvocationID'] and state['ControlGroup'].startswith('/user.slice/'), 'ISSUANCE_NATIVE_LOGIN_OWNER_NOT_RUNNING')
+            start = sandbox.process_start(pid)
+            descriptor = os.pidfd_open(pid)
+            descriptors[label] = descriptor
+            sandbox.require(sandbox.process_start(pid) == start and
+                Path('/proc', str(pid)).stat().st_uid == login.UID, 'ISSUANCE_NATIVE_LOGIN_OWNER_PID_CHANGED')
+            command = Path('/proc', str(pid), 'cmdline').read_bytes()
+            matches = []
+            for process in Path('/proc').iterdir():
+                if not process.name.isdecimal():
+                    continue
+                try:
+                    if process.stat().st_uid == login.UID and (process / 'cmdline').read_bytes() == command:
+                        matches.append(int(process.name))
+                except FileNotFoundError:
+                    continue
+            sandbox.require(command and matches == [pid], 'ISSUANCE_NATIVE_DUPLICATE_OWNER_PROCESS')
+            states[label] = dict(unit=state, pid=pid, starttime=start, boot_id=boot(), operation=plan['operation'],
+                matching_processes=matches, command_sha256=issuance.core.digest(command),
+                expires_at=plan['forward_expires_at'], ports=plan['ports'], plan_sha256=issuance.core.digest(issuance.core.canonical(plan)))
+        receipt = dict(scope=value['scope'], operation=operation, attempt=attempt, owners=states, pam=ready,
+            scheduled=scheduled, initial_unit=initial['unit_binding'], initial_enablement=link,
+            captured_at=time.time(), captured_monotonic_ns=time.monotonic_ns(), production_effects=False)
+        sandbox.save(TEST / ('native-login-' + operation + '-capture-' + str(attempt) + '.json'), receipt)
+        NATIVE_LOGIN_PIDFDS[(operation, attempt)] = descriptors
+        return dict(status='LIVE_OWNERS_AND_PAM_CAPTURED', **receipt)
+    except BaseException:
+        for descriptor in descriptors.values():
+            os.close(descriptor)
+        raise
+
+
+def native_login_closed(filename, attempt):
+    from scripts import owner_week_login_sandbox as login
+    native_fixture_guard()
+    filename = Path(filename)
+    sandbox.require(type(attempt) is int and attempt in (1, 2) and filename.parent == login.HOME / 'native' and
+        filename.resolve() == filename, 'ISSUANCE_NATIVE_LOGIN_CAPTURE_SCOPE')
+    value = issuance.read(filename)
+    operation = value['configuration']['operation']
+    before = issuance.read(TEST / ('native-login-' + operation + '-capture-' + str(attempt) + '.json'))
+    descriptors = NATIVE_LOGIN_PIDFDS[(operation, attempt)]
+    exited = {}
+    for label, descriptor in descriptors.items():
+        poller = select.poll()
+        poller.register(descriptor, select.POLLIN)
+        exited[label] = bool(poller.poll(0))
+        sandbox.require(before['owners'][label]['boot_id'] == boot(), 'ISSUANCE_NATIVE_LOGIN_BOOT_CHANGED')
+    manager = sandbox.unit_state('user@993.service', allow_missing=True)
+    listeners = {line.split()[1] for line in Path('/proc/net/tcp').read_text().splitlines()[1:] if line.split()[3] == '0A'}
+    ports = {port for owner in before['owners'].values() for port in owner['ports'].values()}
+    absent = all('0100007F:' + format(port, '04X') not in listeners for port in ports)
+    if not all(exited.values()) or not absent or manager.get('MainPID', '0') != '0' or manager.get('ActiveState') != 'inactive':
+        return dict(status='WAITING_FOR_PAM_AND_OWNER_DRAIN', pidfd_exited=exited, listeners_absent=absent, manager=manager)
+    closed = login.guest_action('login-native-closed', dict(attempt=attempt))
+    sandbox.require(not os.path.lexists(login.AGENT), 'ISSUANCE_NATIVE_LOGIN_AGENT_REMAINS')
+    receipt = dict(status='PAM_LOGOUT_AND_BOTH_OWNERS_EXITED', scope=value['scope'], operation=operation,
+        attempt=attempt, before_sha256=issuance.core.digest(issuance.core.canonical(before)),
+        pidfd_exited=exited, listeners_absent=absent, pam=closed, manager=manager,
+        observed_at=time.time(), observed_monotonic_ns=time.monotonic_ns(), boot_id=boot(), production_effects=False)
+    sandbox.save(TEST / ('native-login-' + operation + '-closed-' + str(attempt) + '.json'), receipt)
+    for descriptor in descriptors.values():
+        os.close(descriptor)
+    del NATIVE_LOGIN_PIDFDS[(operation, attempt)]
+    return receipt
 
 
 def native_initial_schedule(consumer):
@@ -1641,6 +1856,12 @@ def guest_action(action, request):
         return result
     if action == 'issuance-native-initial-schedule':
         return native_initial_schedule(request['consumer'])
+    if action == 'issuance-native-login-ready':
+        return native_login_ready()
+    if action == 'issuance-native-login-capture':
+        return native_login_capture(request['filename'], request['attempt'])
+    if action == 'issuance-native-login-closed':
+        return native_login_closed(request['filename'], request['attempt'])
     if action == 'issuance-native-status':
         native_fixture_guard()
         return unit_snapshot()
@@ -1669,14 +1890,17 @@ def guest_action(action, request):
         return native_runner_status(request['filename'], request.get('attempt', 0))
     if action == 'issuance-native-concurrency-probe':
         return native_concurrency_probe(request['filename'], request['attempt'])
-    if action == 'issuance-native-generation-read':
+    if action == 'issuance-native-artifact-read':
+        return native_read_artifact(request['filename'], request['record'], request['offset'])
+    if action in ('issuance-native-generation-read', 'issuance-native-next-week-read'):
         from scripts import owner_week_login_sandbox as login
         native_fixture_guard()
         filename = Path(request['filename'])
         sandbox.require(filename.parent == login.HOME / 'native' and filename.resolve() == filename,
                         'ISSUANCE_NATIVE_RUNNER_PATH')
+        option = '--native-reader-next' if action == 'issuance-native-next-week-read' else '--native-reader'
         result = sandbox.run(native_initial_user_command(['/usr/bin/python3.14', '-I', '-B',
-            '/opt/fc-source/scripts/owner_week_issuance_execution.py', '--native-reader', str(filename)]), timeout=120)
+            '/opt/fc-source/scripts/owner_week_issuance_execution.py', option, str(filename)]), timeout=120)
         return json.loads(result.stdout)
     if action == 'issuance-native-initial-consumers':
         return prepare_native_consumers()
@@ -1796,8 +2020,8 @@ if __name__ == '__main__':
         result = run_native_executor(sys.argv[2])
         native_initial_file(Path(sys.argv[2]).with_suffix('.attempt-' + str(attempt) + '.result.json'), result)
         print(json.dumps(result, sort_keys=True))
-    elif len(sys.argv) == 3 and sys.argv[1] == '--native-reader':
-        print(json.dumps(read_native_executor(sys.argv[2]), sort_keys=True))
+    elif len(sys.argv) == 3 and sys.argv[1] in ('--native-reader', '--native-reader-next'):
+        print(json.dumps(read_native_executor(sys.argv[2], next_boundary=sys.argv[1] == '--native-reader-next'), sort_keys=True))
     elif len(sys.argv) == 3 and sys.argv[1] == '--native-concurrent':
         print(json.dumps(native_concurrent_entry(sys.argv[2]), sort_keys=True))
     elif len(sys.argv) == 3 and sys.argv[1] == '--native':

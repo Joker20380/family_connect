@@ -1,6 +1,7 @@
 """One-shot actual issuance entrypoints; consumes final role images without rebuilding them."""
 
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -125,6 +126,7 @@ def native_configuration(root, observations, runtime_bindings, operation):
     return dict(scope=approval.DISPOSABLE_SCOPE, operation=operation,
         fixture_operation=issuance.read(root / 'issuance-mode.json')['operation'],
         network_mode='QEMU_DIRECT_LINKS_NO_DEFAULT_ROUTE', production_credentials=[],
+        preparation_custody_sha256=issuance.core.digest(issuance.core.canonical(custody)),
         authority_sha256=authority_sha, source_capsule=capsule, runtime_bindings=runtime_bindings,
         runner=dict(path='/opt/fc-source/scripts/owner_week_issuance_execution.py', sha256=runner_sha),
         targets=targets, image_preboot=images, approved_mounts=custody['approved_mounts'],
@@ -136,12 +138,131 @@ def native_configuration(root, observations, runtime_bindings, operation):
         credential_public_keys=[observations['RU']['operator_public_key']])
 
 
+def wait_native_login(controller):
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        observed = controller.request('issuance-native-login-ready')
+        if observed['status'] == 'PAM_AND_TEST_AGENT_OBSERVED':
+            return observed
+        sandbox.require(observed['status'] == 'WAITING_FOR_PAM_USER_MANAGER_AND_AGENT',
+                        'ISSUANCE_NATIVE_PAM_OBSERVATION_UNKNOWN')
+        time.sleep(.2)
+    raise TimeoutError('ISSUANCE_NATIVE_PAM_NOT_READY')
+
+
+def wait_native_login_evidence(controller, filename, attempt, *, closed=False):
+    action = 'issuance-native-login-closed' if closed else 'issuance-native-login-capture'
+    expected = 'PAM_LOGOUT_AND_BOTH_OWNERS_EXITED' if closed else 'LIVE_OWNERS_AND_PAM_CAPTURED'
+    deadline = time.monotonic() + 90
+    while time.monotonic() < deadline:
+        observed = controller.request(action, filename=filename, attempt=attempt)
+        if observed['status'] == expected:
+            return observed
+        sandbox.require(observed['status'] in ('WAITING_FOR_PAM_AND_OWNER_DRAIN', 'WAITING_FOR_WRITER_DRAIN',
+            'WAITING_FOR_LOGIN_OWNERS'), 'ISSUANCE_NATIVE_LOGIN_EVIDENCE_UNKNOWN')
+        time.sleep(.2)
+    raise TimeoutError('ISSUANCE_NATIVE_LOGIN_DRAIN_DEADLINE')
+
+
+def export_native_readback(root, controller, filename, label, *, next_week=False):
+    result = controller.request('issuance-native-next-week-read' if next_week else 'issuance-native-generation-read',
+        filename=filename, _timeout=130)
+    destination = Path(root) / 'native-evidence' / label
+    destination.mkdir(mode=0o700, parents=True)
+    exports = {}
+    for kind, record in result['artifacts'].items():
+        sandbox.require(kind in ('reader', 'receipt') and 0 < record['bytes'] <= 32 * 1024**2,
+                        'ISSUANCE_NATIVE_EXPORT_SCOPE')
+        path = destination / (kind + '.json')
+        offset, digest = 0, hashlib.sha256()
+        with path.open('xb') as output:
+            path.chmod(0o600)
+            while offset is not None:
+                chunk = controller.request('issuance-native-artifact-read', filename=filename, record=record, offset=offset)
+                raw = base64.b64decode(chunk['data'], validate=True)
+                expected = offset + len(raw)
+                sandbox.require(chunk['offset'] == offset and chunk['sha256'] == record['sha256'] and
+                    0 < len(raw) <= 65536 and expected <= record['bytes'] and
+                    chunk['next_offset'] == (None if expected == record['bytes'] else expected),
+                    'ISSUANCE_NATIVE_EXPORT_SEQUENCE')
+                output.write(raw)
+                digest.update(raw)
+                offset = chunk['next_offset']
+            output.flush()
+            os.fsync(output.fileno())
+        sandbox.require(path.stat().st_size == record['bytes'] and digest.hexdigest() == record['sha256'],
+                        'ISSUANCE_NATIVE_EXPORT_DIGEST')
+        exports[kind] = dict(path=str(path.relative_to(root)), sha256=digest.hexdigest(), bytes=record['bytes'])
+    return dict(result, exports=exports)
+
+
+def complete_native_execution(root, guests, report, filename):
+    controller = guests['RU']
+    report['native_generation_readback'] = export_native_readback(root, controller, filename, 'accepted')
+    report['native_phase'] = 'REAL_LOGOUT_RELOGIN'
+    captured = wait_native_login_evidence(controller, filename, 1)
+    close = controller.request('login-native-close', attempt=1)
+    closed = wait_native_login_evidence(controller, filename, 1, closed=True)
+    opened = controller.request('login-native-open', attempt=2)
+    ready = wait_native_login(controller)
+    restored = wait_native_login_evidence(controller, filename, 2)
+    for label in ('old', 'new'):
+        before, after = captured['owners'][label], restored['owners'][label]
+        sandbox.require(all(before[field] == after[field] for field in ('operation', 'expires_at', 'ports', 'plan_sha256', 'boot_id')) and
+            (before['pid'], before['starttime']) != (after['pid'], after['starttime']) and
+            before['unit']['InvocationID'] != after['unit']['InvocationID'], 'ISSUANCE_NATIVE_RELOGIN_IDENTITY')
+    report['native_login_lifecycle'] = dict(before=captured, close=close, closed=closed,
+        opened=opened, ready=ready, after=restored)
+    report['native_relogin_readback'] = export_native_readback(root, controller, filename, 'relogin')
+    report['native_phase'] = 'INTERMEDIATE_NATURAL_RENEWAL'
+    initial = snapshots(guests)
+    report['native_accepted_snapshot'] = initial
+    current = controller.request('issuance-native-materials', reports=initial)
+    report['native_accepted_material'] = current
+    previous_operation = initial['RU']['transaction']['operation_id']
+    deadline = time.monotonic() + 10000
+    while time.time() < current['next_due'] - 10:
+        sandbox.require(time.monotonic() < deadline, 'ISSUANCE_NATIVE_INTERMEDIATE_DUE_WAIT_EXHAUSTED')
+        time.sleep(min(30, max(.1, current['next_due'] - 10 - time.time())))
+        status = controller.request('issuance-native-status')
+        sandbox.require(all(value['ActiveState'] != 'failed' for value in status['units'].values()),
+                        'ISSUANCE_NATIVE_INTERMEDIATE_SERVICE_FAILED')
+    while True:
+        sandbox.require(time.monotonic() < deadline, 'ISSUANCE_NATIVE_INTERMEDIATE_RENEWAL_MISSING')
+        status = controller.request('issuance-native-status')
+        current_ru = controller.request('issuance-snapshot')
+        operation = current_ru.get('transaction', {}).get('operation_id')
+        if operation != previous_operation and operation and current_ru['transaction']['state'] == 'COMMITTED' and all(
+                status['units'][name]['MainPID'] == '0' and status['units'][name]['Result'] == 'success' and
+                status['units'][name]['ExecMainStatus'] == '0' for name in (execution.RENEWAL, execution.DIRECTORY)):
+            wait_cycle(controller, 'directory', dict(after_monotonic_ns=int(
+                status['units'][execution.RENEWAL]['ExecMainExitTimestampMonotonic']) * 1000),
+                status_action='issuance-native-status')
+            break
+        time.sleep(1)
+    report['native_post_renewal_snapshot'] = snapshots(guests, operation)
+    report['native_post_renewal_material'] = controller.request('issuance-native-materials', reports=report['native_post_renewal_snapshot'])
+    issuance.verify_material_change(current['material'], report['native_post_renewal_material']['material'])
+    report['native_phase'] = 'FRESH_NEXT_WEEK_PREDECESSOR_READBACK'
+    report['native_next_week_readback'] = export_native_readback(root, controller, filename, 'next-week', next_week=True)
+    report['native_final_status'] = controller.request('issuance-native-status')
+    sandbox.require(all(report['native_final_status']['units'][name]['MainPID'] == '0'
+        for name in (execution.RENEWAL, execution.DIRECTORY)), 'ISSUANCE_NATIVE_FINAL_WRITERS_PRESENT')
+    report['native_final_close'] = controller.request('login-native-close', attempt=2)
+    report['native_final_logout'] = wait_native_login_evidence(controller, filename, 2, closed=True)
+    report['native_phase'] = 'FULL_PATH_REQUIRES_INDEPENDENT_HOST_VALIDATION'
+    report['status'] = 'NATIVE_EXECUTION_COMPLETE_UNVALIDATED'
+    sandbox.save(Path(root) / 'native-execution.json', report)
+    return report
+
+
 def native_initial_execution(root, guests, report):
     controller = guests['RU']
     report['native_scope'] = 'DISPOSABLE_NATIVE_QUALIFICATION_ONLY'
     report['native_phase'] = 'PAM_AND_INITIAL_OWNER'
     report['native_login_prepare'] = controller.request('login-native-prepare')
-    report['native_login_open'] = controller.request('login-native-open', attempt='initial')
+    report['native_login_open'] = controller.request('login-native-open', attempt=1)
+    report['native_login_ready'] = wait_native_login(controller)
     report['native_initial_owner'] = controller.request('stage', generation='old')
     report['native_publishers'] = {role: guest.request('issuance-start-components') for role, guest in guests.items()}
     report['native_consumers_initial'] = {role: guests[role].request('issuance-native-initial-consumers', _timeout=50)
@@ -181,6 +302,7 @@ def native_initial_execution(root, guests, report):
     observations = {role: guest.request('issuance-native-boundary') for role, guest in guests.items()}
     operation = 'recovery-' + time.strftime('%Y%m%d-%H%M%S', time.gmtime()) + '-' + uuid.uuid4().hex[:8]
     config = native_configuration(root, observations, profile, operation)
+    report['native_configuration'] = config
     value = dict(scope=config['scope'], production_effects=False, configuration=config,
         predecessor_root=baseline['root'], predecessor_manifest_sha256=baseline['manifest_sha256'],
         ledger_root='/home/fc-login/native/' + operation, tools='/opt/fc-native/tools',
@@ -215,12 +337,7 @@ def native_initial_execution(root, guests, report):
     sandbox.require(state['result'] and state['result']['status'] == 'NATIVE_CHAIN_ACCEPTED',
                     'ISSUANCE_NATIVE_EXECUTOR_NOT_ACCEPTED_NO_REPLAY')
     report['native_phase'] = 'INDEPENDENT_ACCEPTED_GENERATION_READER'
-    report['native_generation_readback'] = controller.request('issuance-native-generation-read',
-        filename=prepared['path'], _timeout=130)
-    report['native_phase'] = 'NATIVE_CHAIN_COMPLETE_RECOVERY_QUALIFICATION_REQUIRED'
-    report['status'] = 'NATIVE_CHAIN_ACCEPTED_NOT_FULL_QUALIFICATION'
-    sandbox.save(Path(root) / 'native-execution.json', report)
-    return report
+    return complete_native_execution(root, guests, report, prepared['path'])
 
 
 def assemble_observations(report, observed, closed):
@@ -275,7 +392,7 @@ def inside(root):
         if native_mode:
             stage = 'EXISTING_NATIVE_EXECUTOR'
             native_initial_execution(root, guests, report)
-            return 1
+            return 0
         controller = guests['RU']
         stage = 'OLD_NEW_STRUCTURAL_SETUP'
         report['stages'] = {generation: controller.request('stage', generation=generation) for generation in ('old', 'new')}
@@ -362,12 +479,12 @@ def inside(root):
     return 0 if report['status'] == 'SUBSTANTIVE_PASS' and validator.flush_confirmed(report) else 1
 
 
-def validation_command(image, root, package, dependencies, filename, *, substantive=False, pre_cleanup=False):
+def validation_command(image, root, package, dependencies, filename, *, substantive=False, pre_cleanup=False, native=False):
     return ['docker', 'run', '--rm', '--network', 'none', '--read-only', '--tmpfs', '/tmp',
         '-v', str(root) + ':/work:ro', '-v', str(root / 'source') + ':/opt/fc-source:ro',
         '-v', str(package / 'executable_sources' / runtime.native.RUNTIME.lstrip('/')) + ':' + runtime.native.RUNTIME + ':ro',
         '-v', str(dependencies) + ':' + runtime.native.PUBLIC + ':ro', '--entrypoint', '/usr/bin/python3.14', image,
-        '-B', '/opt/fc-source/scripts/owner_week_issuance_launch.py', '--validate', '/work/' + filename,
+        '-B', '/opt/fc-source/scripts/owner_week_issuance_launch.py', '--native-validate' if native else '--validate', '/work/' + filename,
         *(['--substantive'] if substantive else []), *(['--pre-cleanup'] if pre_cleanup else [])]
 
 
@@ -488,6 +605,154 @@ def validate_file(path, substantive=False, pre_cleanup=False):
         verdict['inside_exit_code'] = report['inside_exit_code']
         verdict['classification'] = acceptance.classify(report['inside_exit_code'], report, report['cleanup'])
     return verdict
+
+
+def validate_native_file(path):
+    from scripts import owner_week_adapter as adapter
+    from scripts import owner_week_production_contract as contract
+    from scripts import owner_week_production_backend as backend
+    from scripts import owner_week_transition_evidence as transition
+    from scripts import owner_week_operator_approval as approval
+    root = Path(path).parent
+    envelope = issuance.read(path)
+    raw = (root / 'result.json').read_bytes()
+    report = json.loads(raw)
+    sandbox.require(envelope['producer_sha256'] == issuance.core.digest(raw) and envelope['inside_exit_code'] == 0 and
+        envelope['shutdown'] == dict(container_absent=True, runner_exited=True, errors=[]) and
+        envelope['preservation']['unchanged'] is True and envelope['preservation']['pins'] == 42,
+        'NATIVE_PHYSICAL_FINALIZATION_UNCONFIRMED')
+    sandbox.require(report['status'] == 'NATIVE_EXECUTION_COMPLETE_UNVALIDATED' and report['native_scope'] == approval.DISPOSABLE_SCOPE and
+        report['physical_attempts'] == 1 and report['production_connections'] == report['production_mutations'] == 0 and
+        report['process_cleanup'] is True and validator.flush_confirmed(report) and
+        report['shutdown'] == {role: 'GRACEFUL_POWEROFF' for role in issuance.ROLES} and
+        not report.get('packet_failure') and report.get('packet_evidence'), 'NATIVE_PHYSICAL_PATH_INCOMPLETE')
+    launch = issuance.read(root / 'launch.intent.json')
+    capsule = issuance.read(root / 'source/issuance-sources.json')
+    runtime.verify_capsule(root / 'source', capsule)
+    contract.verify_sources()
+    sandbox.require(report['sandbox_operation'] == launch['operation'] and launch['source_capsule'] == capsule and
+        report['native_configuration']['source_capsule'] == capsule, 'NATIVE_PHYSICAL_SOURCE_BINDING')
+    readers = {}
+    receipt_sha = None
+    for label, field in (('accepted', 'native_generation_readback'), ('relogin', 'native_relogin_readback'),
+                         ('next-week', 'native_next_week_readback')):
+        summary = report[field]
+        artifacts = {}
+        for kind in ('reader', 'receipt'):
+            record = summary['exports'][kind]
+            sandbox.require(record['path'] == 'native-evidence/' + label + '/' + kind + '.json', 'NATIVE_PHYSICAL_EXPORT_PATH')
+            artifact = root / record['path']
+            sandbox.require(artifact.stat().st_size == record['bytes'] and sha(artifact) == record['sha256'] ==
+                summary['artifacts'][kind]['sha256'], 'NATIVE_PHYSICAL_EXPORT_HASH')
+            artifacts[kind] = issuance.read(artifact)
+        reader, receipt = artifacts['reader'], artifacts['receipt']
+        sandbox.require(reader['scope'] == receipt['scope'] == summary['scope'] == approval.DISPOSABLE_SCOPE and
+            reader['operation'] == receipt['operation'] == summary['operation'] == report['native_configuration']['operation'] and
+            reader['read_only'] is True and reader['production_authorization'] is False and
+            reader['proof']['accepted_generation'] is summary['accepted_generation'] is True and
+            reader['observation']['receipt'] == receipt and reader['proof']['receipt_sha256'] == summary['receipt_sha256'] ==
+            issuance.core.digest(issuance.core.canonical(receipt)) and receipt['source_manifest'] == backend.source_manifest() and
+            reader['reader']['source_sha256'] == capsule['scripts/owner_week_issuance_execution.py'] and
+            reader['context']['authorization']['configuration'] == report['native_configuration'],
+            'NATIVE_PHYSICAL_INDEPENDENT_READER_BINDING')
+        if receipt_sha is None:
+            receipt_sha = summary['receipt_sha256']
+        sandbox.require(receipt_sha == summary['receipt_sha256'], 'NATIVE_PHYSICAL_RECEIPT_REWRITTEN')
+        state = reader['stage_ledger']
+        sandbox.require(not state['unknown'] and len(state['intents']) == len(adapter.STAGES), 'NATIVE_PHYSICAL_STAGE_UNKNOWN')
+        transition.verify_journal(state['effective_terminals'], contract.FrozenDocument.freeze(reader['context']['candidate']),
+            contract.FrozenDocument.freeze(reader['context']['admission']), int(time.time()), complete=True)
+        commands = reader['command_ledgers']
+        sandbox.require(set(commands) == set(adapter.STAGES[:-1]), 'NATIVE_PHYSICAL_COMMAND_STAGE_SET')
+        for stage, chain in commands.items():
+            sandbox.require(not chain['unknown'] and chain['intents'] and len(chain['intents']) == len(chain['results']) ==
+                len(chain['effective']) and all(outcome == 'APPLIED' for outcome in chain['effective']) and
+                [item['index'] for item in chain['intents']] == list(range(len(chain['intents']))),
+                'NATIVE_PHYSICAL_COMMAND_UNKNOWN_OR_REPLAY')
+            chains = {}
+            for record in chain['resolutions']:
+                prior = chains.setdefault(record['index'], [])
+                sandbox.require(record['command']['stage'] == stage and record['result_sha256'] == contract.sha(chain['results'][record['index']]) and
+                    record['intent_sha256'] == contract.sha(chain['intents'][record['index']]) and
+                    record['previous_resolution_sha256'] == (contract.sha(prior[-1]) if prior else None) and
+                    record['resolution_sequence'] == len(prior) and record['evidence_sha256'] == contract.sha(record['evidence']),
+                    'NATIVE_PHYSICAL_RESOLUTION_CHAIN')
+                prior.append(record)
+            sandbox.require(set(chains) == set(range(len(chain['intents']))) and all(
+                chain[-1]['evaluation']['outcome'] == 'APPLIED' for chain in chains.values()), 'NATIVE_PHYSICAL_RESOLUTION_MISSING')
+        readers[label] = reader
+    accepted = readers['accepted']
+    switch = accepted['switch']
+    clock = accepted['context']['inventory']['collector']['local_clock']
+    collected_ns = clock['started_monotonic_ns']
+    measured = switch['completed_monotonic_ns'] - collected_ns
+    sandbox.require(clock['boot_id'] == accepted['reader']['boot_id'] and 0 < measured < 120 * 10**9 and
+        switch['collected_monotonic_ns'] <= switch['completed_monotonic_ns'] < switch['expires_monotonic_ns'] and
+        0 < switch['expires_monotonic_ns'] - switch['collected_monotonic_ns'] <= 120 * 10**9 and
+        switch['collect_to_switch_ns'] == switch['completed_monotonic_ns'] - switch['collected_monotonic_ns'],
+        'NATIVE_PHYSICAL_SWITCH_DEADLINE')
+    attempts = report['native_executor_attempts']
+    points = report['native_configuration']['interruptions']
+    sandbox.require(len(attempts) == 5 and len(points) == 4 and all(attempt['running'] is False for attempt in attempts) and
+        all(attempt['result'] is None for attempt in attempts[:-1]) and attempts[-1]['result']['status'] == 'NATIVE_CHAIN_ACCEPTED' and
+        len({attempt['identity']['pid'] for attempt in attempts}) == len(attempts), 'NATIVE_PHYSICAL_RECOVERY_ATTEMPTS')
+    for index, point in enumerate(points):
+        stopped = attempts[index]['interruptions']
+        sandbox.require(len(stopped) == index + 1 and any(item['record']['point'] == point and item['process_exited'] is True
+            for item in stopped), 'NATIVE_PHYSICAL_INTERRUPTION_NOT_OBSERVED')
+    for stage, index in (('PREPARE_NEW_GENERATION', 0), ('SWITCH_CONSUMERS', 0)):
+        sandbox.require(accepted['command_ledgers'][stage]['results'][index]['outcome'] == 'UNKNOWN',
+                        'NATIVE_PHYSICAL_HISTORICAL_UNKNOWN_REWRITTEN')
+    probe = report['native_concurrent_probe']
+    sandbox.require(probe['before'] == probe['after'] and probe['before'] and
+        probe['contender']['result'] == 'CONTENDER_REFUSED_EXECUTION_LOCK' and probe['production_effects'] is False,
+        'NATIVE_PHYSICAL_CONCURRENT_REPLAY')
+    lifecycle = report['native_login_lifecycle']
+    for before, after in ((lifecycle['before'], lifecycle['after']),):
+        for label in ('old', 'new'):
+            first, second = before['owners'][label], after['owners'][label]
+            sandbox.require(all(first[name] == second[name] for name in ('operation', 'expires_at', 'ports', 'plan_sha256', 'boot_id',
+                'command_sha256')) and first['matching_processes'] == [first['pid']] and second['matching_processes'] == [second['pid']] and
+                (first['pid'], first['starttime']) != (second['pid'], second['starttime']) and
+                first['unit']['InvocationID'] != second['unit']['InvocationID'], 'NATIVE_PHYSICAL_LOGIN_REPLAY_OR_DUPLICATE')
+    for closed in (lifecycle['closed'], report['native_final_logout']):
+        sandbox.require(closed['status'] == 'PAM_LOGOUT_AND_BOTH_OWNERS_EXITED' and closed['listeners_absent'] is True and
+            closed['pidfd_exited'] == dict(old=True, new=True) and closed['pam']['linger'] is False,
+            'NATIVE_PHYSICAL_LOGOUT_NOT_PROVEN')
+    next_week = readers['next-week']['next_week']
+    creation = accepted['proof']['current_material']['material']['operation_id']
+    latest = readers['next-week']['proof']['current_material']['material']['operation_id']
+    sandbox.require(next_week['effects_executed'] is False and next_week['production_authorization'] is False and
+        next_week['creation_health_operation'] == creation and next_week['fresh_health_operation'] == latest != creation and
+        next_week['inventory']['collector']['health']['operation_id'] == latest and
+        next_week['predecessor_receipt_sha256'] == receipt_sha, 'NATIVE_PHYSICAL_FRESH_PREDECESSOR_NOT_PROVEN')
+    issuance.verify_material_change(report['native_accepted_material']['material'], report['native_post_renewal_material']['material'])
+    return dict(status='QUALIFIED_CANDIDATE', review='READY_FOR_OPERATOR_REVIEW', scope=approval.DISPOSABLE_SCOPE,
+        production='NOT_APPLIED', production_authorization=False, source_commit=launch['source_sha'], source_capsule=capsule,
+        runner_image=launch['runner'], operation=report['native_configuration']['operation'], accepted_generation_sha256=receipt_sha,
+        collect_to_switch_ns=measured, worker_guard=switch, physical_attempts=1,
+        report_sha256=issuance.core.digest(raw), preservation=envelope['preservation'], original_deadline_seconds=120)
+
+
+def complete_native_host(root, inside_code, preserved, shutdown, command):
+    producer = root / 'result.json'
+    sandbox.save(root / 'native-host-input.json', dict(producer_sha256=sha(producer) if producer.exists() else None,
+        inside_exit_code=inside_code, preservation=preserved, shutdown=shutdown))
+    checked = sandbox.run(command, timeout=90, check=False)
+    sandbox.save(root / 'native-host-validation.json', dict(returncode=checked.returncode,
+        stdout=checked.stdout.decode(errors='replace')[-32768:], stderr=checked.stderr.decode(errors='replace')[-16384:]))
+    if checked.returncode == 0:
+        verdict = json.loads(checked.stdout)
+        sandbox.require(verdict['status'] == 'QUALIFIED_CANDIDATE' and verdict['production'] == 'NOT_APPLIED',
+                        'NATIVE_HOST_VERDICT_SCOPE')
+    else:
+        verdict = dict(status='NO_GO', production='NOT_APPLIED', reason='NATIVE_FULL_PHYSICAL_VALIDATION_FAILED',
+            replay='FORBIDDEN', validation_returncode=checked.returncode)
+    sandbox.save(root / 'acceptance.json', verdict)
+    sandbox.save(root / 'retention.json', dict(reason='QUALIFICATION_EVIDENCE' if checked.returncode == 0 else
+        'UNKNOWN_OR_FAILED_PHYSICAL_ATTEMPT_NO_REPLAY', images={role: sha(root / (role + '.img')) for role in issuance.ROLES},
+        authority_retained=True, runtime_container_absent=shutdown['container_absent']))
+    return 0 if checked.returncode == 0 else 1
 
 
 def complete_host(root, inside_code, operation, preserved, cleanup, command):
@@ -691,7 +956,7 @@ def admitted_host(arguments, admission, started):
     try:
         with (root / 'runner.log').open('xb') as output:
             process = subprocess.Popen(command, stdout=output, stderr=subprocess.STDOUT)
-            deadline = time.monotonic() + 420
+            deadline = time.monotonic() + (22000 if (root / 'native-executor.json').exists() else 420)
             while process.poll() is None:
                 sandbox.require(time.monotonic() < deadline, 'ISSUANCE_RUNNER_DEADLINE')
                 if (root / 'substantive-ready.json').exists() and not (root / 'substantive-validation.json').exists():
@@ -737,21 +1002,27 @@ def admitted_host(arguments, admission, started):
                 teardown_errors.append(str(error))
         if teardown_errors:
             sandbox.save(root / 'teardown-errors.json', dict(errors=teardown_errors, replay='FORBIDDEN'))
-        safe = pre_cleanup_gate(root, inside_code, intent['operation'], preserved,
-            dict(container_absent=container_absent, runner_exited=process is not None and process.poll() is not None,
-                 errors=teardown_errors), validation_command(image, root, package, dependencies,
-                    'pre-cleanup-input.json', pre_cleanup=True))
-        if safe:
-            remove_authorized_images(root, intent['operation'])
+        if (root / 'native-executor.json').exists():
+            exit_code = complete_native_host(root, inside_code, preserved,
+                dict(container_absent=container_absent, runner_exited=process is not None and process.poll() is not None,
+                    errors=teardown_errors), validation_command(image, root, package, dependencies,
+                        'native-host-input.json', native=True))
         else:
-            sandbox.save(root / 'retention.json', dict(reason='UNKNOWN_OR_FAILED_PHYSICAL_ATTEMPT_NO_REPLAY',
-                retirement='Only after separately authorized resolution of this exact outcome',
-                images={role: sha(root / (role + '.img')) for role in issuance.ROLES}, authority_retained=True))
-        cleanup = dict(container_absent=container_absent, sockets_removed=not any(root.glob('*.sock')),
-            disks_removed=not any(root.glob('*.img')), authority_removed=not any(root.glob('*.img')),
-            runtime_removed=container_absent and not any(root.glob('*.img')), unknown_images_retained=any(root.glob('*.img')))
-        exit_code = complete_host(root, inside_code, intent['operation'], preserved, cleanup,
-            validation_command(image, root, package, dependencies, 'validation-input.json'))
+            safe = pre_cleanup_gate(root, inside_code, intent['operation'], preserved,
+                dict(container_absent=container_absent, runner_exited=process is not None and process.poll() is not None,
+                     errors=teardown_errors), validation_command(image, root, package, dependencies,
+                        'pre-cleanup-input.json', pre_cleanup=True))
+            if safe:
+                remove_authorized_images(root, intent['operation'])
+            else:
+                sandbox.save(root / 'retention.json', dict(reason='UNKNOWN_OR_FAILED_PHYSICAL_ATTEMPT_NO_REPLAY',
+                    retirement='Only after separately authorized resolution of this exact outcome',
+                    images={role: sha(root / (role + '.img')) for role in issuance.ROLES}, authority_retained=True))
+            cleanup = dict(container_absent=container_absent, sockets_removed=not any(root.glob('*.sock')),
+                disks_removed=not any(root.glob('*.img')), authority_removed=not any(root.glob('*.img')),
+                runtime_removed=container_absent and not any(root.glob('*.img')), unknown_images_retained=any(root.glob('*.img')))
+            exit_code = complete_host(root, inside_code, intent['operation'], preserved, cleanup,
+                validation_command(image, root, package, dependencies, 'validation-input.json'))
     return exit_code
 
 
@@ -762,6 +1033,7 @@ if __name__ == '__main__':
     selection.add_argument('--host')
     selection.add_argument('--inside', type=Path)
     selection.add_argument('--validate', type=Path)
+    selection.add_argument('--native-validate', type=Path)
     parser.add_argument('--substantive', action='store_true')
     parser.add_argument('--pre-cleanup', action='store_true')
     for name in ('package', 'dependencies', 'trust', 'tools'):
@@ -769,7 +1041,9 @@ if __name__ == '__main__':
     parser.add_argument('--historical-list', action='append', default=[])
     parser.add_argument('--retained-list', action='append', default=[])
     arguments = parser.parse_args()
-    if arguments.validate:
+    if arguments.native_validate:
+        print(json.dumps(validate_native_file(arguments.native_validate)))
+    elif arguments.validate:
         print(json.dumps(validate_file(arguments.validate, arguments.substantive, arguments.pre_cleanup)))
     else:
         raise SystemExit(inside(arguments.inside) if arguments.inside else host(arguments))
