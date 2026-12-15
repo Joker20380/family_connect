@@ -24,36 +24,33 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,15December.**
-36/24fb6f59 consumed admission but started no scenario VM/native effect (physical_attempts=0):
-operator typo20261313 in historical-list path. Preserve the refusal; no replay. Correct existing
-input paths/SHA and historical19/retained3/disjointness are checked before fresh37. Lossless18/36
-retention is in progress; the12GiB capacity gate is unchanged. No full natural wait started.
-Latest35/e2ba493a is retained NO_GO, not running/replayable. Six terminals through staging+100s;
-QUALIFY_CONSUMERS refuses active/running sockets as ROUTE_SOCKET_BINDING after pending probes+127s,
-before publication. No login/SWITCH/NEW issuance. Original collection1797364173/expiry1797364293;
-collect5.464075s/preparation7.836924s; two deaths/resolutions, flush/graceful3/3, cleanup confirmed.
-The socket-state regression is fixed with active proxy required:92 route checks plus207 other
-affected checks PASS, frozen39 retained. Prior full2560/root3/7 belongs to59587ddb, not this source.
-Single-use in-invocation boundary handoff now avoids a duplicate read only for the first command
-with no pending intent and actual delivery<2s on both clocks. Authorization, contract and original
-admission are rechecked; stale/pending/recovery/subsequent-command paths read fresh. No persisted
-cache/new dispatcher.2575 locked PASS/1 root-only SKIP/4subtests in336.30s, root3/7 PASS/0.473s,
-frozen39 unchanged. Next: fresh bounded37 after custody/capacity and quiescent host checks;
-~3min preparation plus~5min scenario, no natural waits. Actual120s fit remains unproven.
-No full natural attempt before bounded completion; no PHYSICAL PASS or replay of35.
+37/05edefc7 is terminal NO_GO: recovery-20261215-202709-1f255c0e,136.446318s, collect5.220367s.
+First refusal MATERIAL_OBSERVATION during admission before StageExecutor/effects: NL2 remote wall
+clock is one second beyond the coordinator interval. Fixture OLD baseline occurred; no native
+stage/qualification/SWITCH/NEW issuance. Original UNKNOWN retained; graceful3/3 and cleanup confirmed.
+No replay. Existing authenticated reader now binds raw material response hashes to actual local
+wall/monotonic intervals, preserving remote times. Both initial and later scoped strict readers
+are covered. Source/current crypto/expiry and original120s guards remain.283 focused PASS/127.65s;
+mandatory48-file gate2586 PASS/1 root-only SKIP/4subtests in352.76s, frozen39 unchanged;
+separate root3tests/7variants PASS/0.486s. SOURCE/OFFLINE only, not physical acceptance.
+Next: complete accessible early gates, retain37, check custody/capacity/idle host, then fresh
+bounded38 (~3min preparation/~5min scenario, no natural waits). Do not start a full natural attempt
+until bounded completion.35's six stages/socket refusal and timing>120s remain partial old-source
+proof only; implemented socket correction/single-use boundary handoff were not reached in37.
+36 preboot typo is consumed physical0; verified preservation paths/hashes prevent a repeat.
 Dependencies: exact source/environment; real guest imports/permissions and full-scenario service
 lifetimes; current read-only predecessor; retained authority; final validator including graceful stop.
 Completion gate remains14 native stages/independent resolutions, OLD/NEW ×4 consumers ×2 NLs,
 HTTP drain, collect→switch<120s, declared deaths/concurrency/no replay, NEW scheduled issuance and
 strict material, logout/relogin, accepted reader after next natural renewal, final flush/graceful
 shutdown/cleanup and independent full receipt. No16/16 substitution, new obligations or framework.
-Full precollection starts at real due−300s, not due−60s; natural due/TTL/admission are unchanged.
-Budget active gates separately, first wait~2h25m, native switch<120s, second wait~2h30m, final5–15m.
-Production excluded.19:04:54 readback confirms actual15December OWNER active, expiry16December
-13:14:59UTC/NRestarts0, confirmed again19:23. Strict19:20:47 confirms scheduled1797362356,
-CRL27593/COMMITTED/CLEANED3/3/no owners; expiry23:19:47, next due21:49:47. Keep the active22:05
-read-only observer and separate NL2 traffic FAIL. After full acceptance: immutable
-review for this predecessor, separate effect-bound production approval and fresh admission.
+Full collection starts at actual due−300s; due/TTL/admission unchanged. Budget active checks,
+first wait~2h25m, native transition, second wait~2h30m and final5–15m separately before full launch.
+Production excluded. Actual15December OWNER active at20:21:45, expires16December13:14:59UTC,
+NRestarts0. Strict19:20:47: scheduled1797362356/CRL27593/COMMITTED/CLEANED3/3/no owners,
+expiry23:19:47, next due21:49:47. Keep22:05 read-only observer; NL2 traffic remains FAIL.
+After full acceptance: immutable review for this predecessor, separate effect-bound production
+approval and fresh admission.18/36 archives and34/35 repacks complete; original outcomes preserved.
 [Current matrix](operators/owner-successor-from-emergency.md#native-completion-matrix)
 · [Dated evidence and gates](releases/2026-12-15-owner-native-terminal-r2.md).
 

@@ -61,6 +61,48 @@ def admission(scenario):
         evidence(scenario['raw']), scenario['now'], scenario['tools'], scenario['root'])
 
 
+def causal_material_fixture(scenario):
+    health = copy.deepcopy(scenario['raw']['health'])
+    health['nodes']['NL2']['observed_at'] = health['observed_at'] + 1
+    duration = (health['observed_at'] - health['started_at'] + 1) * 1000000000
+    health['reader_clock'] = dict(boot_id='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+        started_monotonic_ns=1000000000, finished_elapsed_ns=duration)
+    health['authenticated_reads'] = {node: dict(node=node, response_sha256=contract.sha(value),
+        started_at=health['started_at'], finished_at=health['observed_at'],
+        started_elapsed_ns=0, finished_elapsed_ns=duration - 1)
+        for node, value in health['nodes'].items()}
+    return health
+
+
+def test_offline_material_uses_authenticated_local_intervals_not_remote_wall_order(scenario):
+    health = causal_material_fixture(scenario)
+    original = copy.deepcopy(health)
+    contract.verify_material(health, scenario['now'])
+    assert health == original
+
+
+@pytest.mark.parametrize('changed', ['missing', 'hash', 'node', 'wall', 'elapsed', 'duration', 'clock'])
+def test_offline_material_refuses_unbound_or_invalid_causal_read(scenario, changed):
+    health = causal_material_fixture(scenario)
+    reading = health['authenticated_reads']['NL2']
+    if changed == 'missing':
+        del health['authenticated_reads']['NL2']
+    elif changed == 'hash':
+        reading['response_sha256'] = '0' * 64
+    elif changed == 'node':
+        reading['node'] = 'NL1'
+    elif changed == 'wall':
+        reading['finished_at'] = health['observed_at'] + 1
+    elif changed == 'elapsed':
+        reading['finished_elapsed_ns'] = health['reader_clock']['finished_elapsed_ns'] + 1
+    elif changed == 'duration':
+        health['reader_clock']['finished_elapsed_ns'] = 180000000000
+    else:
+        health['reader_clock']['boot_id'] = 'foreign'
+    with pytest.raises(core.Rejected, match='MATERIAL_AUTHENTICATED_READ'):
+        contract.verify_material(health, scenario['now'])
+
+
 def test_offline_disposable_baseline_inventory_does_not_invent_predecessor_login(scenario):
     from dataclasses import replace
     descriptor = dict(scenario['previous'].descriptor.value,

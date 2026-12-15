@@ -3,52 +3,50 @@
 ## Current R2 continuation — 15 December, single session
 
 Selected task: OWNER-NATIVE-TERMINAL-CONTINUATION-R2. No production apply or delegation.
-36/24fb6f59 is a separate consumed preboot invocation failure, physical_attempts=0: a mistyped
-historical-list directory20261313 instead of20261213. No scenario VM/runtime container/native
-effect; original admission retained, no replay. Correct existing input files now checked before
-invocation: historical19/retained3/disjoint, path/SHA manifest retained. Next fresh bounded37,
-not36. No full natural wait has started. Lossless retention of stopped18 and unbooted36 is in
-progress to meet the unchanged12GiB gate; their original failures/source/authority remain intact.
-Latest technical35/sourcee2ba493a is terminal NO_GO after265.247318s; no active native run.
-Operation recovery-20261215-194931-ee680681. Collect5.464075s/preparation7.836924s, original
-collection1797364173/expiry1797364293. Six APPLIED terminals: predecessor+12, preflight+17,
-grants+31, route+54, verify+71, staging+100; two planned deaths/resolutions. First failing boundary
-is QUALIFY_CONSUMERS: ROUTE_SOCKET_BINDING after real probes, before qualification publication.
-Actual socket units are active/running with active/running proxies: a legitimate activated state,
-not an absent listener. Pending probe results arrive+127s, already outside the original120s.
-No qualification terminal, login install, SWITCH, NEW issuance or full receipt; original UNKNOWN
-remains. Flush/graceful3/3, cleanup and container absence confirmed, no replay. Sources/authority
-unchanged; all three35 images are lossless original-directory archives (860,810,220B, decoded
-SHA/length verified). The previous34 completion-contract correction is physically reached in35.
+Latest technical37/05edefc7 is terminal NO_GO after136.446318s; no active native scenario.
+Operation recovery-20261215-202709-1f255c0e. First boundary: MATERIAL_OBSERVATION during admission
+following authenticated collect5.220367s, before StageExecutor/reservations/native effects.
+Coordinator material interval1797366430..1797366431 contains NL1/RU, while NL2's independent
+kernel reports1797366432. This is cross-host wall-clock ordering, not missing current materials.
+No stage terminals, deaths, qualification, login, SWITCH or NEW issuance; original attempt0 UNKNOWN
+remains. Fixture OLD baseline effects/issuance did occur. Flush/graceful3/3, process cleanup and
+container absence confirmed; no replay. Stopped raw readback and original authority are retained.
 
-Socket reader now accepts running only with an active bound proxy; exact Listen path, ownership,
-unit contents and lifecycle checks remain. Two offline regressions reproduce the refusal;
-92 route checks PASS/32.99s plus207 other affected checks PASS. An earlier unupdated source pin
-and incomplete synthetic active-proxy metadata were test failures, retained rather than hidden.
-Frozen39 is retained. Final full gate is still required; prior2560/root3/7 belongs to59587ddb.
-The existing dispatcher now hands its directly collected boundary to the first command once,
-only in the same invocation, with no pending command and delivery<2s on wall+monotonic clocks.
-Otherwise it recollects. Authorization, full contract and actual original admission are checked
-again; recovery/subsequent commands never reuse it. No persistent observation cache/new dispatcher.
-Measured35 duplicate boundary costs motivate this change; future speed/120s PASS is not inferred.
-Mandatory exact-source48-file gate:2575 PASS/1 root-only SKIP/4subtests in336.30s; separate root
-3tests/7variants PASS/0.473s; frozen39 unchanged. Next: fresh bounded37 after image/custody/capacity
-checks and all heavy background work stops. Preparation~3min/scenario~5min, no natural waits;
-no full natural attempt until complete early path passes. No35 replay.
-Full collection lead remains actual due−300s; due/TTL and admission unchanged. Full waits remain
-about2h25m then2h30m, plus native transition and final readers/logout/flush/poweroff/validator5–15m;
-announce actual phase estimates before a full launch. No current-source PHYSICAL PASS.
+The regression is reproduced offline. The existing authenticated reader now binds each exact raw
+node response SHA to its actual local wall/monotonic request interval, including the final RU read.
+Initial collect and subsequent scoped native strict readers use that path; remote timestamps are
+preserved, never rewritten. Duration, source, crypto/current material and original120s admission
+remain checked. Historical evidence without causal fields retains its old checks. This is not a
+clock tolerance, persisted observation cache or new dispatcher.283 focused PASS/127.65s; mandatory
+48-file gate2586 PASS/1 root-only SKIP/4subtests in352.76s, frozen39 unchanged; separate root
+3tests/7variants PASS/0.486s. These are SOURCE/OFFLINE gates, not physical qualification.
+Next: complete all available source/environment gates, then fresh bounded38 only after custody,
+capacity and idle-host checks (~3min preparation/~5min scenario; no natural waits). No full natural
+run until that early path completes. Actual collect→switch120s fit is still unproven.
+
+Furthest retained partial evidence remains35/e2ba493a: six APPLIED terminals through staging+100s;
+real probes pending+127s, then ROUTE_SOCKET_BINDING before publication. Socket active/running is
+now accepted only with its bound active proxy. Existing dispatcher single-use fresh-boundary
+handoff is implemented and offline-tested; neither correction was reached by37. Mixed sources
+are not accepted exact-source PHYSICAL PASS.36 is a consumed preboot path-typo failure, physical0;
+correct existing preservation input paths/hashes are checked before invocation.18/36 lossless
+retention and34/35 repacks are complete; original forced-stop/UNKNOWN results remain unchanged.
+37 lossless retention is complete, decoded SHA/length verified3/3; original reports/source/authority
+unchanged. No product version/install/public artifact changes.
+
 Fixed scope:14 native stages/independent resolutions, OLD/NEW ×4 consumers ×2 NLs, HTTP drain,
 original collect→switch<120s, declared deaths/concurrency/no replay, genuine NEW scheduled issuance/
-strict material, logout/relogin, accepted reader after next natural renewal and independent receipt.
+strict material, logout/relogin, accepted reader after next natural renewal and independent receipt
+including flush/graceful shutdown/cleanup. No16/16 substitution. Full collection remains due−300s;
+TTL/due/admission unchanged. Full waits remain~2h25m then~2h30m; transition and final5–15min are
+separate. Recalculate and announce actual phase estimates before a full launch.
 
-Actual predecessor: emergency15December recovery-20261215-133058-8770398f. Read-only19:04:54UTC
-owner.json/service check: expiry16December13:14:59UTC, active/running PID3671802, unchanged invocation
-and NRestarts0 (also checked again19:23). Strict19:20:47 confirms scheduled1797362356,
-COMMITTED/CLEANED3/3/no owners, CRL27593, expiry23:19:47/next due21:49:47. The next22:05 read-only
-observer is active; this actual production proof is independent of sandbox work. NL2 traffic FAIL
-remains separate; NL1 emergency client PASS
-retains its original timestamp. After qualification: fresh actual15December review, separate
+Actual predecessor: emergency15December recovery-20261215-133058-8770398f. Read-only20:21:45UTC
+owner.json/service check: expiry16December13:14:59UTC, active/running PID3671802, unchanged
+invocation/NRestarts0. Strict19:20:47 confirms scheduled1797362356, COMMITTED/CLEANED3/3/no owners,
+CRL27593, expiry23:19:47/next due21:49:47. The22:05 read-only observer is active. Sandbox work is
+not evidence of production renewal. NL2 traffic FAIL remains separate; NL1 emergency client PASS
+retains its original timestamp. After full qualification: fresh actual15December review, separate
 production approval and fresh original-window admission. Expired14December OWNER is not rollback.
 [Current matrix](operators/owner-successor-from-emergency.md#native-completion-matrix)
 · [Exact source gates, retention and report](releases/2026-12-15-owner-native-terminal-r2.md).

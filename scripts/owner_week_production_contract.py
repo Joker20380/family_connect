@@ -6,6 +6,7 @@ from enum import Enum
 import json
 import os
 from pathlib import Path
+import re
 import stat
 from typing import Protocol
 
@@ -27,10 +28,10 @@ SOURCE_HASHES = {
     'owner_week_lifecycle_reader.py': 'a476fe92781fea0794a5ceb0ad23088df4ff8d9b55c031290640c22184aed2db',
     'owner_week_command_acceptance.py': '1f329ef1d5d207d6befc4029e784fe06a828f55cdbf39329995b5e67c12c6ac7',
     'owner_week_successor.py': 'd931d1db055f6af85cef49f22edb4a8e8e4cc6e5a839a6e41ccb9d6668e13ae0',
-    'owner_week_preflight.py': '41197f431ed8268b9bf75b8418d13a35f795e53af86f27f3cf7fa0d2b154dd9d',
+    'owner_week_preflight.py': '0bbb3f14c991d0aa7ff183f91a2da20eb105ff7964bd8b4d47252edd4ac04dad',
     'owner_week_adapter.py': 'e88b79fcf5094c71139a2f270abbf52291d18c1271572b2919a9eefabc1c860e',
     'owner_week_generation.py': 'c42ba4ee281d97ec439eb5f0a07f8cd5a5243017b575a5f0e08e7fd1a6f98d2f',
-    'owner_week_native_plan.py': '421ca60a4318884d33638589a40b204cdbf26b25667aef429797899f98b63c2e',
+    'owner_week_native_plan.py': '10efb6516e8324e1eb0c0d999065c16249fb2eda2e925bce794979fc7440d4ce',
     'owner_week_operator_approval.py': '1908c23a9420ff40a7bd3d9f64f1f7a578c3e858cff121ebc5abcd7401e0d4e2',
     'owner_week_login_adapter.py': '28e9c2e5a589fc424add4e63a4fa264613352f89a9d8d76e6ffa3ede05ff396d',
     'owner_week_backend_primitives.py': 'b5641841ab78c448d817eb9d85206b29ce71f95b1edbfc960ad284f0f45abd2a',
@@ -238,15 +239,35 @@ def verify_material(health, now, source=RUNTIME14):
             health['remote_mutations'] is False and set(health['nodes']) == {'RU', 'NL1', 'NL2'},
             'CURRENT_MATERIAL_UNVERIFIED')
     checksum(health['transaction_sha256'])
+    causal = 'reader_clock' in health or 'authenticated_reads' in health
+    if causal:
+        clock, readings = health.get('reader_clock'), health.get('authenticated_reads')
+        require(type(clock) is dict and set(clock) == {'boot_id', 'started_monotonic_ns', 'finished_elapsed_ns'} and
+            type(clock['boot_id']) is str and re.fullmatch(r'[a-f0-9-]{36}', clock['boot_id']) and
+            type(clock['started_monotonic_ns']) is int and clock['started_monotonic_ns'] > 0 and
+            type(clock['finished_elapsed_ns']) is int and 0 <= clock['finished_elapsed_ns'] < 180000000000 and
+            type(readings) is dict and set(readings) == set(health['nodes']), 'MATERIAL_AUTHENTICATED_READ')
     sequences, crls = set(), set()
     for name, node in health['nodes'].items():
         require(node['node'] == name and node['operation_id'] == health['operation_id'] and
                 node['owner'] is None and node['source_sha256'] == source and
                 node['terminal']['verified'] is True and node['terminal']['result'] == 'CLEANED',
                 'CONCURRENT_OR_INCOMPLETE_OPERATION')
-        require(timestamp(health['started_at']) <= timestamp(node['observed_at']) <=
+        if causal:
+            reading = readings[name]
+            require(type(reading) is dict and reading.get('node') == name and
+                reading.get('response_sha256') == sha(node) and
+                all(type(reading.get(field)) is int for field in ('started_at', 'finished_at',
+                    'started_elapsed_ns', 'finished_elapsed_ns')) and
+                timestamp(health['started_at']) <= reading['started_at'] <= reading['finished_at'] <=
                 timestamp(health['observed_at']) <= timestamp(now) and
-                type(node['terminal']['member_count']) is int and node['terminal']['member_count'] > 0,
+                0 <= reading['started_elapsed_ns'] <= reading['finished_elapsed_ns'] <= clock['finished_elapsed_ns'],
+                'MATERIAL_AUTHENTICATED_READ')
+            timestamp(node['observed_at'])
+        else:
+            require(timestamp(health['started_at']) <= timestamp(node['observed_at']) <=
+                timestamp(health['observed_at']) <= timestamp(now), 'MATERIAL_OBSERVATION')
+        require(type(node['terminal']['member_count']) is int and node['terminal']['member_count'] > 0,
                 'MATERIAL_OBSERVATION')
         checksum(node['verified_inputs_sha256'])
         checksum(node['terminal']['manifest_sha256'])

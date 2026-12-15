@@ -255,6 +255,23 @@ class EvidenceRoute:
         return result
 
 
+def observe_material(verify, plan, route, evidence, *, bundle=None):
+    started = time.monotonic_ns()
+    reader = EvidenceRoute(route, evidence, started_monotonic_ns=started)
+    health = dict(verify(plan, bundle=bundle, route_module=reader))
+    readings = {}
+    for node, observation in health['nodes'].items():
+        digest = core.digest(core.canonical(observation))
+        matches = [reading for reading in reader.authenticated_reads
+                   if reading['node'] == node and reading['response_sha256'] == digest]
+        core.require(bool(matches), 'MATERIAL_AUTHENTICATED_READ_MISSING')
+        readings[node] = max(matches, key=lambda reading: reading['finished_elapsed_ns'])
+    health['reader_clock'] = dict(boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+        started_monotonic_ns=started, finished_elapsed_ns=time.monotonic_ns() - started)
+    health['authenticated_reads'] = readings
+    return health
+
+
 def observe_parent_grant(previous, route, readonly, plan, node):
     if previous.get('acceptance_scope') == 'NATIVE_ACCEPTED_GENERATION':
         parent = route.native_predecessor_executor
@@ -341,7 +358,7 @@ def collect(previous, generation, tools, root, login_source, evidence, *, _start
                  re.fullmatch('[a-f0-9-]{36}', clock['boot_id']), 'RU_WINDOW_CLOCK')
     result['RU_window'] = clock
     result['owner'] = owner_observation(previous, plan, login_source)
-    result['health'] = verifier.strict_verify_current(plan, route_module=readonly)
+    result['health'] = observe_material(verifier.strict_verify_current, plan, readonly, evidence)
     result['observation'] = verifier.observe(plan, route_module=readonly)
     (Path(evidence) / 'health.private.json').write_bytes(core.canonical(result))
     actual_route = route.get_route(plan)

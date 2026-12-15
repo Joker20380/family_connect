@@ -212,6 +212,20 @@ def test_native_plan_initializes_real_pinned_services_without_external_effects(n
     assert all(callable(getattr(recovery, phase)) for phase in ('stage', 'qualify', 'rebind', 'status', 'finish_current'))
 
 
+def test_native_material_verifier_uses_causal_reader_for_later_reads(native_package, monkeypatch):
+    composition = native.composition(**native_package)
+    calls = []
+    expected = object()
+    def observe(verify, plan, route, evidence, *, bundle=None):
+        calls.append((verify, plan, route, evidence, bundle))
+        return expected
+    monkeypatch.setattr(preflight, 'observe_material', observe)
+    assert composition['verifier'].strict_verify_current(composition['plan']) is expected
+    assert calls[0][1:] == (composition['plan'], composition['bridge'],
+        Path(composition['plan']['local']['root']) / 'evidence', None)
+    assert callable(calls[0][0])
+
+
 def test_offline_disposable_runtime_composes_all_pinned_sources_without_relaxing_checks(native_package, tmp_path):
     package = native_package
     original = json.loads((package['directory'] / 'plan.json').read_bytes())
@@ -597,6 +611,40 @@ def test_authenticated_route_records_local_causality_without_rewriting_remote_ti
     assert route.authenticated_reads == [dict(node='NL2', response_sha256=contract.sha(response),
         started_at=100, finished_at=101, started_elapsed_ns=10, finished_elapsed_ns=20)]
     assert calls == [(({}, 'NL2', 'read-only program', {}), dict(timeout=15, evidence_dir=tmp_path))]
+
+
+@pytest.mark.parametrize('missing', [False, True])
+def test_offline_material_reader_binds_exact_response_and_final_ru_read(tmp_path, missing):
+    from types import SimpleNamespace
+    responses = {name: dict(node=name, observed_at=int(time.time()) + 1)
+        for name in ('RU', 'NL1', 'NL2')}
+    original = copy.deepcopy(responses)
+    recorded = []
+    def remote(plan, node, program, payload, **keywords):
+        assert keywords['evidence_dir'] == tmp_path
+        return responses[node]
+    def verify(plan, *, bundle, route_module):
+        started = int(time.time())
+        for node in ('RU', 'NL1', 'NL2', 'RU'):
+            route_module.remote_json(plan, node, 'offline read', {})
+        recorded.extend(route_module.authenticated_reads)
+        result = copy.deepcopy(responses)
+        if missing:
+            result['NL2']['unread_field'] = True
+        return dict(started_at=started, observed_at=int(time.time()), nodes=result)
+    route = SimpleNamespace(remote_json=remote)
+    if missing:
+        with pytest.raises(core.Rejected, match='MATERIAL_AUTHENTICATED_READ_MISSING'):
+            preflight.observe_material(verify, {}, route, tmp_path)
+    else:
+        health = preflight.observe_material(verify, {}, route, tmp_path)
+        assert health['nodes'] == original
+        assert health['authenticated_reads']['RU'] == recorded[-1]
+        for node, reading in health['authenticated_reads'].items():
+            assert reading['response_sha256'] == contract.sha(original[node])
+            assert health['started_at'] <= reading['started_at'] <= reading['finished_at'] <= health['observed_at']
+            assert 0 <= reading['started_elapsed_ns'] <= reading['finished_elapsed_ns'] <= health['reader_clock']['finished_elapsed_ns']
+    assert responses == original
 
 
 def test_accepted_parent_grant_readback_carries_actual_local_observation_time(monkeypatch):

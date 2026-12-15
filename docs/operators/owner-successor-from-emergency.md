@@ -85,13 +85,14 @@ confirmed termination. Real user-systemd installation/logout/relogin for this so
 ### Native completion matrix
 
 Current15December, not the historical R1 implementation table. All rows have scoped source/offline
-implementation. Latest35/e2ba493a supplies six APPLIED terminals through staging+100s. QUALIFY
-has pending probes+127s but no published receipt: ROUTE_SOCKET_BINDING rejects active/running
-socket units. The correction retains exact bindings and requires an active proxy for running;
-92 route and207 other affected checks PASS. No final-source physical receipt. Timing independently
-motivates the single-use fresh-boundary handoff in the existing dispatcher (2575 locked checks,
-root3/7 PASS; no physical claim). Fresh36 must measure the remaining path. The original120s and actual due−300s
-collection lead remain unchanged. Mixed-source partial evidence is NOT a final accepted matrix.
+implementation. Latest37/05edefc7 fails admission before StageExecutor: MATERIAL_OBSERVATION from
+NL2's independent clock+1s. Original UNKNOWN/no native effects, graceful3/3, no replay. Causal
+material response SHA/local intervals now cover initial and subsequent strict readers;2586 locked
+PASS/1 root-only SKIP/4subtests, root3/7 PASS, frozen39 unchanged.35/e2ba493a remains the furthest
+partial proof: six stages through staging+100s,
+probes pending+127s then socket reader refusal. Activated-socket correction and single-use boundary
+handoff are implemented/offline-tested, not reached in37. Fresh bounded38 must measure that path.
+Original120s and actual due−300s lead remain unchanged. Mixed-source evidence is NOT acceptance.
 
 | Stage | Implementation | Physical evidence still required |
 | --- | --- | --- |

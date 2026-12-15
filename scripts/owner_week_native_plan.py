@@ -447,6 +447,12 @@ def composition(directory, previous, candidate, tools, sources):
         verifier_source, {'fc_week_route': bridge})
     original_reference = verifier._reference
     verifier._reference = lambda value: material_reference(original_reference(value), renewal, profile)
+    original_verify = verifier.strict_verify_current
+    def strict_verify_current(value, bundle=None, route_module=None):
+        current = value if type(value) is dict else bridge.load_plan(value)
+        return preflight.observe_material(original_verify, value, route_module or bridge,
+            Path(current['local']['root']) / 'evidence', bundle=bundle)
+    verifier.strict_verify_current = strict_verify_current
     services_source = core.read_bound(Path(tools) / 'fc_week_services.py',
         dict(core.binding(Path(tools) / 'fc_week_services.py'), sha256=core.TOOL_HASHES['fc_week_services.py']))
     services = accepted_route._isolated_module('_r1_scoped_native_services', Path(tools) / 'fc_week_services.py',

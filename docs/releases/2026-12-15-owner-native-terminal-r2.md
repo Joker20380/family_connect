@@ -1,6 +1,47 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — 15 December
 
-## Current boundary
+## Current boundary — technical37
+
+Source05edefc7b5f8ed6d7a5af5340e4e53348f02fa51, executable39 matching ec0's frozen source.
+Operation recovery-20261215-202709-1f255c0e; duration136.44631829299033s. Admission refuses
+MATERIAL_OBSERVATION after collect5,220,367,233ns, before StageExecutor construction/reservation.
+Health starts1797366430/finishes1797366431; RU/NL1 report6431, NL2 reports6432. Independent guest
+wall timestamps were incorrectly required inside the coordinator wall interval. No native stage
+intent/terminal/effect or planned process death; only runner-preparation intent and fixture OLD
+baseline/initial genuine issuance. Attempt0 remains UNKNOWN/runningfalse; no1/2. Flush and graceful
+poweroff3/3, process cleanup and container absence confirmed. No replay or inferred NOT_APPLIED.
+Stopped readback/stderr retained in private technical37-stopped-readback. No published native receipt.
+
+Offline positive regression fails MATERIAL_OBSERVATION before correction. Existing EvidenceRoute
+now supplies local wall/monotonic request intervals and exact response SHA for strict material;
+final RU response is selected. Initial collect and later native scoped verification use it.
+Remote timestamps are unchanged. Invalid/missing/hash-mismatched/wrong-node/late/over-duration
+causal records are refused; historical no-causal records retain their original contract.
+No production clock/TTL change, relaxed current cryptography, admission refresh or new dispatcher.
+283 focused PASS/127.65s. Mandatory48-file gate2586 PASS/1 root-only SKIP/4subtests in352.76s;
+separate root3tests/7variants PASS/0.486s. Exact39 unchanged before/after, retained as
+material-clock-frozen-source and material-clock-source-freeze.json; logs share material-clock prefix.
+Next bounded38 requires all early gates/custody/capacity/idle-host checks; no full natural launch.
+
+37 prelaunch: root1,174,958,080B/8,582,166inodes; LinuxData13,840,048,128B/18,552,185inodes.
+No sparse rewrite.18 gzip complete:888,080,523B;36 gzip complete:855,313,254B; each decoded
+6,442,450,944B with full SHA/length verified3/3.18 forced-stop3/3 remains NO_GO, not graceful.
+34/35 now original-directory xz with verified decoded bytes; saved190,754,137/191,653,120B.
+Original retention maps remain history; image-repack.result.json records current34/35 locations.
+37 lossless archive is complete:857,694,084B, decoded6,442,450,944B with SHA/length verified3/3;
+after custody root1,162,067,968B/8,581,999inodes, LinuxData15,561,203,712B/18,547,611inodes.
+Original source/keys/authority/
+reports are byte-identical. Full retained mapping: technical37/archive.result.json.
+
+Actual production OWNER read20:21:45UTC remains active/running PID3671802/NRestarts0, unchanged
+invocation and config hash; expiry16December13:14:59UTC. Latest strict19:20:47: CRL27593,
+COMMITTED/CLEANED3/3/no owners, expiry23:19:47, next due21:49:47;22:05 observer remains active.
+NL2 traffic FAIL is separate. Product versions/install/public artifacts unchanged; no deployment.
+Rollback is source selection for a new operation only, never replay37 or expired14December OWNER.
+Full14-stage qualification, actual switch timing, both natural waits, independent receipt and fresh
+15December predecessor review remain open; production approval/admission remains a separate gate.
+
+## Earlier36 preboot failure and35 partial evidence
 
 36/24fb6f596b930a9b25c16985d3a10dcdc41447e3 is retained as a preboot operator invocation error,
 fixture preview-sandbox-c5d7baf11961491c. The second historical-list directory was mistyped20261313
