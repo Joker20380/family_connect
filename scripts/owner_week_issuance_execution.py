@@ -1045,6 +1045,49 @@ def read_native_initial_carriers(template, *, filesystem=Path('/')):
     return dict(carriers=carriers, load_view_files=view, read_only=True, accepted_generation=False)
 
 
+def native_initial_routes():
+    role, specification = native_fixture_guard()
+    sandbox.require(role == 'RU', 'ISSUANCE_RU_ONLY')
+    old = issuance.read(TEST / 'old.json')
+    template = issuance.read('/opt/fc-native/initial-template.json')
+    sandbox.require(all(template[name] == old[name] for name in ('operation', 'ports', 'paths', 'expires_at')),
+                    'ISSUANCE_NATIVE_INITIAL_TEMPLATE_BINDING')
+    runtime.native.imports()
+    from production_transport import snapshot_command
+    once('native-initial-routes', dict(operation=old['operation'], scope=specification['scope'],
+        request='READ_ONLY_SECURITY_SNAPSHOT', scheduled_issuance=False))
+    observations = {}
+    for node in issuance.core.NODES:
+        route = dict(key=runtime.native.KEY, known_hosts=runtime.native.HOSTS,
+                     target='family-restricted@' + sandbox.GATEWAYS[node])
+        proxy = ['/usr/bin/python3.14', '-I', '-B', '/opt/fc-source/scripts/owner_week_service_sandbox.py',
+                 '--proxy', old['paths']['sockets'][node]]
+        command = snapshot_command(route)
+        command[1:1] = ['-o', 'ProxyCommand=' + shlex.join(proxy)]
+        answer = sandbox.run(command, timeout=20,
+            data=issuance.core.canonical(dict(schema=1, operation='READ_ONLY_SECURITY_SNAPSHOT')))
+        sandbox.require(len(answer.stdout) <= 65536, 'ISSUANCE_NATIVE_INITIAL_ROUTE_RESPONSE_SIZE')
+        value = json.loads(answer.stdout)
+        sandbox.require(set(value) == {'schema', 'profile', 'directory'} and value['schema'] == 1 and
+            type(value['profile']) is dict and 'private_key' not in value['profile'],
+            'ISSUANCE_NATIVE_INITIAL_ROUTE_RESPONSE')
+        socket_state = sandbox.unit_state(old['paths']['socket_units'][node])
+        proxy_state = sandbox.unit_state(old['paths']['proxy_units'][node])
+        sandbox.require(socket_state['ActiveState'] == 'active' and
+            socket_state['Listen'] == old['paths']['sockets'][node] + ' (Stream)' and
+            socket_state['Triggers'].split() == [old['paths']['proxy_units'][node]] and
+            proxy_state['ActiveState'] == 'active' and int(proxy_state['MainPID']) > 0 and
+            proxy_state['InvocationID'] and re.findall(r'127\.0\.0\.1:[0-9]+', proxy_state['ExecStart']) ==
+            ['127.0.0.1:' + str(old['ports'][node])], 'ISSUANCE_NATIVE_INITIAL_ROUTE_NOT_ACTIVE')
+        observations[node] = dict(socket=socket_state, proxy=proxy_state, command=command,
+            response_sha256=issuance.core.digest(answer.stdout), observed_monotonic_ns=time.monotonic_ns())
+    result = dict(scope=specification['scope'], operation=old['operation'], observations=observations,
+        boot_id=boot(), result='INITIAL_READ_ONLY_ROUTE_OBSERVATIONS', accepted_generation=False,
+        scheduled_issuance=False, production_authorization=False)
+    sandbox.save(TEST / 'issuance-native-initial-routes.result.json', result)
+    return result
+
+
 def validate_native_initial_units(previous, states):
     from scripts import owner_week_adapter as adapter
     from scripts import owner_week_preflight as preflight
@@ -1874,6 +1917,8 @@ def guest_action(action, request):
         return result
     if action == 'issuance-native-initial-schedule':
         return native_initial_schedule(request['consumer'])
+    if action == 'issuance-native-initial-routes':
+        return native_initial_routes()
     if action == 'issuance-native-login-ready':
         return native_login_ready()
     if action == 'issuance-native-login-capture':

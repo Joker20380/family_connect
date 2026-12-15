@@ -55,15 +55,19 @@ requires the exact loaded/inactive/dead timer/writer set, writer PID0 and unchan
 live production preflight still requires active timers. Red regression and157 affected checks pass.
 Before boot11, the real systemd Timer interface exposes a missing MainPID field. The initial checker
 now validates explicit timer state separately from writer PID0; red regression and157 checks pass.
-11 never boots; retain its exact sealed bytes/authority. Preserve10 as NO_GO and use fresh12;
-neither baseline scheduling nor the StageExecutor has run yet.
+11 never boots; retain its exact sealed bytes/authority.12 passes timer/writer checking, but independent
+diagnostics show OLD sockets listening with both proxies still inactive. Initial preparation now sends
+actual read-only security snapshots through each OLD socket with strict pins/test keys, then checks
+proxy/listener states and destinations; seed independently rereads them. No issuance is claimed and
+the active-proxy guard remains unchanged. Red regression and171 affected checks pass. Preserve12
+as NO_GO; next fresh13. Neither baseline scheduling nor the StageExecutor has run yet.
 No physical acceptance or production authorization is claimed.
 Completion requires the final capsule's full physical path, independent native accepted-generation
 receipt, actual recovery/login and collect→switch proof, and a fresh immutable operator-review package.
 Production post-due observation is02:50:07UTC: scheduled1797302918 (start02:48:38)/CRL27587,
 CLEANED3/3/no owners, expiry06:49:06UTC/due05:19:06UTC; no manual renewal or production changes.
-The separate12s journal read timed out, not a renewal failure.12 must use the corrected frozen capsule;
-continue the physical path and do not replay consumed06/07/08/09/10.
+The separate12s journal read timed out, not a renewal failure.13 must use the corrected frozen capsule;
+continue the physical path and do not replay consumed06/07/08/09/10/12 or superseded unbooted11.
 
 ### Historical R2 checkpoints — not additional active NEXTs
 

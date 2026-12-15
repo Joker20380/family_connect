@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+Physical12 (source00a0f0d5a11b770c46408f8448aa987d80da811d) passes initial timer/writer checks,
+then refuses the still-inactive OLD proxies at56.51s. Its independent pre-shutdown diagnostics show
+both OLD sockets active/listening but both proxy services inactive/dead/PID0 with no invocation.
+Initial preparation now sends the real existing READ_ONLY_SECURITY_SNAPSHOT over each OLD socket
+using disposable keys and strict host pins, then checks actual proxy/listener destination/state.
+Seed independently rereads those resources; the active-proxy guard is unchanged. The observations
+explicitly are not issuance, accepted generation or production authority. Red orchestration regression
+and171 affected checks pass in15.87s with frozen hashes. Preserve12 NO_GO; next fresh13, not replay.
+The genuine scheduled baseline and native StageExecutor transition remain unexecuted.
+
 Before boot11, a read-only systemd interface check exposes that timer units do not expose MainPID;
 the corrected offline regression reproduces KeyError:MainPID. Initial timer validation now checks their
 explicit inactive/dead states without inventing a PID, while both writer services must report PID0.

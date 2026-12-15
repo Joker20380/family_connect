@@ -1,5 +1,24 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Physical12 OLD socket activation,15December
+
+Source00a0f0d5a11b770c46408f8448aa987d80da811d is pushed/remote-verified. Fresh12 passes image
+preboot with unchanged seals/keys and13,005,762,560bytes available on ext4. It passes the corrected
+timer/writer prestate check but initial seed refuses MAINTENANCE_OR_PROXY_NOT_ACTIVE at56.51s.
+The separate pre-shutdown RU diagnostics show both OLD sockets active/listening, while both proxy
+services are inactive/dead/PID0 with empty InvocationID. No scheduled baseline or StageExecutor ran.
+This resolves the remaining concrete precondition; it is not permission to accept inactive proxies.
+
+Initial preparation now uses the existing READ_ONLY_SECURITY_SNAPSHOT protocol through each OLD
+Unix socket, disposable sync key and strict host pins. It validates response schema/no private key,
+then independently reads actual socket trigger/listener and proxy PID/invocation/destination; seed
+rereads all initial resources. This is explicitly read-only route observation, NOT scheduled issuance,
+accepted generation or production authority. Existing native validators and production guards remain.
+A red orchestration regression proves the missing initial step.171 affected checks pass in15.87s with
+frozen executable hashes; offline negatives refuse ACK/JSON-only success, inactive/wrong proxy and
+private/schema-invalid responses.12 remains immutable NO_GO and is retained without replay. Fresh13
+must use the new capsule and complete the full physical path. Production remains NOT_APPLIED.
+
 ## Preboot11 Timer interface correction,15December
 
 Sourceff5a1b3b8683cacafcae529797f4c03dbd7056a5 is pushed/remote-verified.11 completes image

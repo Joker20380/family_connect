@@ -215,6 +215,8 @@ def test_offline_native_full_launcher_composes_initial_schedule_existing_executo
     report = launch.native_initial_execution(tmp_path, guests, dict(scope='OFFLINE_ONLY'))
     assert report['status'] == 'OFFLINE_COMPOSITION_ONLY'
     assert [entry[2]['generation'] for entry in calls if entry[1] == 'stage'] == ['old']
+    actions = [entry[1] for entry in calls]
+    assert actions.index('issuance-native-initial-routes') < actions.index('issuance-native-initial-seed')
     assert [entry[2]['consumer'] for entry in calls if entry[1] == 'issuance-native-initial-schedule'] == ['directory', 'renewal']
     assert [entry[0] for entry in calls if entry[1] == 'issuance-native-initial-expiry'] == list(launch.issuance.ROLES)
     assert [entry[1] for entry in calls].count('issuance-native-runner-start') == 1

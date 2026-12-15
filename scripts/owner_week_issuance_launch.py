@@ -267,6 +267,7 @@ def native_initial_execution(root, guests, report):
     report['native_publishers'] = {role: guest.request('issuance-start-components') for role, guest in guests.items()}
     report['native_consumers_initial'] = {role: guests[role].request('issuance-native-initial-consumers', _timeout=50)
         for role in ('NL1', 'NL2', 'RU')}
+    report['native_initial_routes'] = controller.request('issuance-native-initial-routes', _timeout=50)
     profile = {role: guest.request('issuance-native-runtime-binding') for role, guest in guests.items()}
     report['native_runtime_bindings'] = profile
     seed = controller.request('issuance-native-initial-seed', runtime_bindings=profile)

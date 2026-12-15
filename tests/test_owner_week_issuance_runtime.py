@@ -4,6 +4,7 @@ import copy
 import os
 import hashlib
 import re
+import sys
 import textwrap
 from pathlib import Path
 from types import SimpleNamespace
@@ -326,6 +327,56 @@ def test_initial_catalog_refuses_started_schedule_or_changed_resources(offline_i
         states['foreign.timer'] = dict(states[timer], Id='foreign.timer')
     with pytest.raises(Exception, match='ISSUANCE_NATIVE_INITIAL|MAINTENANCE_OR_PROXY_NOT_ACTIVE|CONSUMER_BINDING_CHANGED'):
         execution.validate_native_initial_units(previous, states)
+
+
+@pytest.mark.parametrize('defect', [None, 'inactive', 'destination', 'socket', 'private', 'schema'])
+def test_offline_initial_readonly_route_probe_requires_actual_proxy_readback(monkeypatch, tmp_path, defect):
+    nodes = issuance.core.NODES
+    old = dict(operation='offline-only', expires_at=12345, ports=dict(nl1=53212, nl2=53196), paths=dict(
+        sockets={node: '/run/offline/' + node + '.sock' for node in nodes},
+        socket_units={node: node + '.socket' for node in nodes},
+        proxy_units={node: node + '.service' for node in nodes}))
+    monkeypatch.setattr(execution, 'native_fixture_guard', lambda: ('RU', dict(scope='OFFLINE_ONLY')))
+    monkeypatch.setattr(execution, 'TEST', tmp_path)
+    monkeypatch.setattr(issuance, 'read', lambda filename: copy.deepcopy(old))
+    monkeypatch.setattr(runtime.native, 'imports', lambda: None)
+    monkeypatch.setitem(sys.modules, 'production_transport', SimpleNamespace(
+        snapshot_command=lambda route: ['/usr/bin/ssh', route['target'], 'restricted-sync']))
+    monkeypatch.setattr(execution, 'boot', lambda: 'offline-boot')
+    calls = []
+    def run(command, *, timeout, data):
+        calls.append(command)
+        assert timeout == 20 and json.loads(data) == dict(schema=1, operation='READ_ONLY_SECURITY_SNAPSHOT')
+        assert command[0] == '/usr/bin/ssh' and command[-1] == 'restricted-sync'
+        assert command[1] == '-o' and command[2].startswith('ProxyCommand=/usr/bin/python3.14 -I -B ')
+        value = dict(schema=1, profile=dict(gateway='offline-public'), directory={})
+        if defect == 'private':
+            value['profile']['private_key'] = 'OFFLINE_FORBIDDEN_FIELD'
+        if defect == 'schema':
+            value = dict(status='PASS')
+        return SimpleNamespace(stdout=issuance.core.canonical(value))
+    def state(name):
+        node = name.split('.')[0]
+        if name.endswith('.socket'):
+            return dict(ActiveState='active', Listen=old['paths']['sockets'][node] + ' (Stream)',
+                Triggers='foreign.service' if defect == 'socket' else node + '.service')
+        return dict(ActiveState='inactive' if defect == 'inactive' else 'active', MainPID='42',
+            InvocationID='offline-invocation', ExecStart='systemd-socket-proxyd 127.0.0.1:' +
+            str(22 if defect == 'destination' else old['ports'][node]))
+    monkeypatch.setattr(execution.sandbox, 'run', run)
+    monkeypatch.setattr(execution.sandbox, 'unit_state', state)
+    if defect:
+        with pytest.raises(Exception, match='ISSUANCE_NATIVE_INITIAL_ROUTE'):
+            execution.native_initial_routes()
+        assert not (tmp_path / 'issuance-native-initial-routes.result.json').exists()
+    else:
+        observed = execution.native_initial_routes()
+        assert set(observed['observations']) == set(nodes) and len(calls) == 2
+        assert observed['scope'] == 'OFFLINE_ONLY' and observed['scheduled_issuance'] is False
+        assert observed['accepted_generation'] is False and observed['production_authorization'] is False
+        with pytest.raises(FileExistsError):
+            execution.native_initial_routes()
+        assert len(calls) == 2
 
 
 @pytest.mark.parametrize('defect', ['scope', 'production', 'accepted', 'helper', 'window', 'path', 'load-view', 'uid', 'missing'])
