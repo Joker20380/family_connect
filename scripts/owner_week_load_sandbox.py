@@ -63,6 +63,19 @@ def file_binding(path, actual):
                 gid=metadata.st_gid, mode=stat.S_IMODE(metadata.st_mode))
 
 
+def native_monitor_configuration():
+    return dict(interface='lo', country='ru', capacity_mbps=100, capacity_direction='duplex',
+        capacity_basis='isolated-loopback-test', key=KEY, known_hosts=HOSTS,
+        snapshot=BASE + '/snapshot/local.json', public=BASE + '/public/gateways.json',
+        nodes={'nl-amsterdam-' + node[-1]: address for node, address in GATEWAYS.items()})
+
+
+def native_snapshot_configuration(role):
+    core.require(role in ('NL1', 'NL2'), 'LOAD_NATIVE_SNAPSHOT_ROLE')
+    return dict(interface='lo', country='nl', gateway_id='nl-amsterdam-' + role[-1], capacity_mbps=100,
+        capacity_direction='duplex', capacity_basis='isolated-loopback-test', snapshot=BASE + '/snapshot/snapshot.json')
+
+
 def public_directories(tree, starts):
     for start in starts:
         core.require(start.is_relative_to(tree), 'LOAD_PUBLIC_SCOPE')
@@ -85,6 +98,10 @@ def prepare_tree(tree, root):
     put(tree / HOSTS.lstrip('/'), (test / 'known_hosts').read_bytes(), 0o644)
     configuration = {node: dict(remote_host=address, key=KEY, known_hosts=HOSTS,
                                gateway_id='nl-amsterdam-' + node[-1]) for node, address in GATEWAYS.items()}
+    if (root / 'native-executor.json').exists():
+        from scripts.owner_week_issuance_images import native_specification
+        core.require(native_specification(root) is not None, 'LOAD_NATIVE_SCOPE')
+        configuration = native_monitor_configuration()
     put(tree / CONFIG.lstrip('/'), core.canonical(configuration), 0o644)
     put(tree / 'run/family-connect-ssh-original', (tree / 'usr/bin/ssh').read_bytes(), 0o755)
     for path, entry in spec['files'].items():

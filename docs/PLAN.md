@@ -25,6 +25,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 **Selected: OWNER-NATIVE-TERMINAL-CONTINUATION-R2 (14December).** Continue the existing
 OWNER-SUCCESSOR-FROM-EMERGENCY in dad9/base00bbbf5c, no delegation or production apply.
+15December: initial real load/HTTP and NL snapshot preparation passes379 frozen-source checks.
+Image preboot03 completed all three roles onfa5a7942 without KVM; it is historical, not physical
+qualification of the newer source. Next complete genuine disposable bootstrap/native orchestration
+and positive whole-path preboot before a fresh final capsule/VM operation. No synthetic terminals.
+Strict production00:04:54UTC confirms natural scheduled1797293007/CRL27586, CLEANED3/3/no owners,
+expiry04:03:56UTC/due02:33:56UTC. No production effects or manual renewal were performed.
 Native image composition/test identity/PAM preparation is connected, not physically qualified.
 Scoped predecessor rendering and baseline-login admission composition gaps are fixed. Continue
 chroot/image preparation with fresh authority and a positive complete bootstrap/native traversal;

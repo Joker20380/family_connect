@@ -1,5 +1,28 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Native initial-consumer preparation,15December
+
+Actual initial load/HTTP daemon definitions now use their pinned monitor/archive entrypoints,
+not the older generation-pinned fixture clients. HTTP preserves mixed SIGTERM/no-SIGKILL/infinite
+writer drain. Both NL roles install the actual pinned local snapshot monitor and existing HTTP
+gateway preparation. Strict native fixture/source checks and exclusive preparation intents precede
+writes; returned states/bindings are raw preparation evidence, never manufactured accepted receipts.
+379 affected checks pass in19.37s with source hashes unchanged throughout the gate. The genuine
+baseline helper chain and full native launcher are still unfinished; this is not physical acceptance.
+
+Image preboot03 completed all three final images onfa5a7942 with fresh isolated authority, exact
+role-private-key census, SSH receiver/snapshot checks and ext4/source verification. It used no KVM
+or production credentials; physical_attempts=0, boot status PENDING_REAL_BOOT. Retain preparation02
+and its authority, and03 images/authority. Because executable preparation changed afterward,03 is
+historical and cannot qualify the final executor. A new capsule/operation is required after preboot.
+
+Read-only production strict00:04:54UTC observes scheduled-1797293007-00441851804b134f, first natural
+issuance after23:49:02UTC due: COMMITTED/CLEANED3/3, all transaction owners absent, CRL27586.
+Leaf/CRL expiry15December04:03:56UTC, next due02:33:56UTC. Emergency OWNER remains active/running,
+same PID2400074/Invocation3f75d769f0e149e18bd813c2c8c73fa2, NRestarts1. No manual renewal or
+production mutation. Prior23:50/23:57 observations did not establish a renewal failure.
+Current verdict remains PARTIAL/NO_GO, production NOT_APPLIED; continue the selected task.
+
 ## First actual native image preboot,23:59UTC
 
 Mount/capacity was checked: /mnt/data on /dev/nvme0n1p7/ext4,20,736,348,160bytes available.

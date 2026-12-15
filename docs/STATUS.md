@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+R2 initial-consumer preparation15December:379 affected checks pass with frozen executable source.
+The native fixture now installs real load/HTTP daemon units and both NL snapshot producers,
+not generation-pinned fixture clients. Their raw file/unit readbacks are preparation evidence,
+not accepted predecessor receipts. Genuine bootstrap and full native orchestration remain open.
+Image preboot03 completed for all three roles on sourcefa5a7942, with fresh test-only authority,
+strict capsule/key custody and no KVM; it is now historical after the preparation source changes.
+Physical_attempts=0. Continue bootstrap/full-path preboot, then a newly frozen capsule/operation.
+Production strict00:04:54UTC confirms the first natural post23:49:02-due issuance:
+scheduled-1797293007-00441851804b134f, COMMITTED/CLEANED3/3/no transaction owners, CRL27586,
+expiry15December04:03:56UTC/due02:33:56UTC. Emergency OWNER active, NRestarts1; no mutation or
+manual renewal. Historical observations remain historical; production successor NOT_APPLIED.
+
 R2 image preboot23:59UTC: an actual no-KVM/chroot preparation found Python cache files created
 inside the sealed source capsule by the HTTP materials subprocess. The entrypoint now uses-I-B;
 74 affected checks pass with frozen source. The failed preparation and fresh test authority remain

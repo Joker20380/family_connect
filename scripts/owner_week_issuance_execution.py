@@ -1,10 +1,12 @@
 """Bounded guest evidence producers for actual issuance, never a controller substitute."""
 
 import hashlib
+import base64
 from dataclasses import asdict
 import json
 import os
 import re
+import shlex
 from pathlib import Path
 import stat
 import subprocess
@@ -670,9 +672,101 @@ def predecessor():
     return result
 
 
+def native_consumer_units(load_specification, http_specification):
+    from scripts import owner_week_adapter as adapter
+    from scripts import owner_week_load_sandbox as load
+    from scripts import owner_week_http_sandbox as http
+    result = {}
+    for consumer, specification in (('load', load_specification), ('http', http_specification)):
+        core = issuance.core
+        properties = specification['properties']
+        core.require('ExecStart' not in properties and properties['User'] == ('fc-load' if consumer == 'load' else 'root'),
+                     'ISSUANCE_NATIVE_INITIAL_CONSUMER_IDENTITY')
+        lines = ['[Unit]', 'Description=Disposable initial ' + consumer + ' consumer', '[Service]', 'Restart=no']
+        for name, value in properties.items():
+            if name in ('EnvironmentFiles', 'SystemCallFilter'):
+                core.require(value in (None, '', '~'), 'ISSUANCE_NATIVE_INITIAL_CONSUMER_PROPERTY')
+            elif value is not None:
+                lines.append(name + '=' + value)
+        if consumer == 'load':
+            command = ['/usr/bin/python3.14', '-I', '-B', load.MONITOR, load.CONFIG]
+        else:
+            http.environment_files(specification['installed_metadata'])
+            command = [str(http.ROOT / 'venv/bin/python'), '-I', '-B', str(http.ARCHIVE),
+                       '--port', '18086', '--capture-gate', str(http.ARCHIVE.parent / 'gate')]
+            lines += ['KillMode=mixed', 'KillSignal=SIGTERM', 'SendSIGKILL=no', 'TimeoutStopSec=infinity']
+        lines.append('ExecStart=' + shlex.join(command))
+        override = base64.b64decode(specification['transition']['override_b64'], validate=True)
+        core.require(core.digest(override) == specification['transition']['sha256'],
+                     'ISSUANCE_NATIVE_INITIAL_CONSUMER_OVERRIDE')
+        result[adapter.UNITS[consumer]] = dict(definition='\n'.join(lines) + '\n', override=override.decode())
+    return result
+
+
+def prepare_native_consumers():
+    from scripts import owner_week_load_sandbox as load
+    from scripts import owner_week_http_sandbox as http
+    from scripts.owner_week_issuance_images import native_specification
+    role = sandbox.guest_boundary()
+    specification = native_specification(TEST)
+    sandbox.require(specification is not None and os.geteuid() == 0, 'ISSUANCE_NATIVE_FIXTURE_ONLY')
+    runtime.verify_capsule('/opt/fc-source', issuance.read(TEST / 'source-manifest.json'))
+    once('native-initial-consumers', dict(role=role, scope='INITIAL_FIXTURE_NOT_ACCEPTED_GENERATION'))
+    if role != 'RU':
+        name = 'family-connect-server-load.service'
+        configuration = Path(load.BASE) / 'native-snapshot.json'
+        unit = Path('/run/systemd/system') / name
+        sandbox.require(sandbox.unit_state(name, allow_missing=True)['LoadState'] == 'not-found' and
+            not configuration.exists() and not unit.exists() and
+            issuance.core.digest(Path(load.MONITOR).read_bytes()) == load.MONITOR_SHA,
+            'ISSUANCE_NATIVE_INITIAL_SNAPSHOT_SCOPE')
+        (Path(load.BASE) / 'snapshot').mkdir(mode=0o755)
+        sandbox.put(configuration, issuance.core.canonical(load.native_snapshot_configuration(role)), 0o644)
+        sandbox.put(unit, '[Service]\nUser=root\nRestart=no\nExecStart=' + shlex.join([
+            '/usr/bin/python3.14', '-I', '-B', load.MONITOR, str(configuration)]) + '\n', 0o644)
+        once('native-initial-snapshot-files', dict(configuration=sandbox.binding(configuration), unit=sandbox.binding(unit)))
+        sandbox.run(['systemctl', 'daemon-reload'])
+        sandbox.run(['systemctl', 'start', name])
+        http.gateway_setup()
+        path = Path(load.BASE) / 'snapshot/snapshot.json'
+        deadline = time.monotonic() + 20
+        while not path.exists() and time.monotonic() < deadline:
+            time.sleep(.1)
+        snapshot = issuance.read(path)
+        sandbox.require(snapshot['gateway_id'] == 'nl-amsterdam-' + role[-1] and
+                        0 <= time.time() - snapshot['observed_at'] < 20, 'ISSUANCE_NATIVE_SNAPSHOT_NOT_CURRENT')
+        return dict(role=role, snapshot=snapshot, gateway=http.gateway_readback(),
+                    monitor=sandbox.unit_state(name), snapshot_binding=sandbox.binding(path),
+                    result='INITIAL_GATEWAY_REQUIRES_INDEPENDENT_BASELINE_READBACK')
+    load_specification = issuance.read(TEST / 'load.json')
+    http_specification = issuance.read(TEST / 'http.json')
+    units = native_consumer_units(load_specification, http_specification)
+    for unit in units:
+        sandbox.require(sandbox.unit_state(unit, allow_missing=True)['LoadState'] == 'not-found' and
+                        not Path('/run/systemd/system', unit).exists() and
+                        not Path('/run/systemd/system', unit + '.d').exists(), 'ISSUANCE_NATIVE_INITIAL_UNIT_EXISTS')
+    sandbox.run(['useradd', '-u', '994', '-g', '982', '-M', '-s', '/usr/sbin/nologin', 'fc-load'])
+    sandbox.require(issuance.read(load.CONFIG) == load.native_monitor_configuration(),
+                    'ISSUANCE_NATIVE_INITIAL_MONITOR_CONFIG')
+    installed = {}
+    for unit, rendered in units.items():
+        path = Path('/run/systemd/system') / unit
+        override = Path(str(path) + '.d/route.conf')
+        sandbox.put(path, rendered['definition'], 0o644)
+        sandbox.put(override, rendered['override'], 0o644)
+        installed[unit] = dict(unit=sandbox.binding(path), override=sandbox.binding(override))
+    once('native-initial-consumer-files', dict(installed=installed))
+    sandbox.run(['systemctl', 'daemon-reload'])
+    sandbox.run(['systemctl', 'start', *units])
+    return dict(role=role, installed=installed, units={unit: sandbox.unit_state(unit) for unit in units},
+                result='INITIAL_BINDINGS_STARTED_INDEPENDENT_BASELINE_READ_REQUIRED')
+
+
 def guest_action(action, request):
     role = sandbox.guest_boundary()
     spec = marker()
+    if action == 'issuance-native-initial-consumers':
+        return prepare_native_consumers()
     if action == 'issuance-bindings':
         return dict(role=role, boot_id=boot(), pid1='systemd', acceleration='kvm',
                     bindings=issuance.read(TEST / 'boot-bindings.json'))

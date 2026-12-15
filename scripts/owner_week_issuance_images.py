@@ -247,7 +247,11 @@ def native_consumers(tree, root, keys, role):
         return
     http.stage_dependencies(tree, root)
     issuance.write(tree / 'opt/fc-test/http.json', issuance.read(root / 'http.json'))
-    issuance.write(tree / 'opt/fc-test/load.json', issuance.read(root / 'load.json'))
+    load_specification = issuance.read(root / 'load.json')
+    issuance.write(tree / 'opt/fc-test/load.json', load_specification)
+    monitor = base64.b64decode(load_specification['monitor_b64'], validate=True)
+    sandbox.require(issuance.core.digest(monitor) == load.MONITOR_SHA, 'ISSUANCE_NATIVE_MONITOR_PIN')
+    issuance.write(tree / load.MONITOR.lstrip('/'), monitor, 0o644)
     public = issuance.read(root / 'native-consumer-public-keys.json')
     prefix = 'from="185.251.89.19",restrict,expiry-time="' + time.strftime('%Y%m%d%H%M%SZ', time.gmtime(expiry)) + '",command="'
     root_grants = [(prefix + '/usr/bin/cat ' + load.BASE + '/snapshot/snapshot.json" ' + public['load']),

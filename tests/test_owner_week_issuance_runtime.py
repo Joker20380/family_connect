@@ -1,4 +1,6 @@
 import json
+import base64
+import copy
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -6,6 +8,7 @@ import pytest
 
 from scripts import owner_week_issuance_runtime as runtime
 from scripts import owner_week_issuance_sandbox as issuance
+from scripts import owner_week_issuance_execution as execution
 
 
 def test_units_use_actual_argv_and_not_callback():
@@ -65,3 +68,53 @@ def test_capsule_contains_both_receiver_layers(tmp_path):
     result = runtime.stage_capsule(tmp_path)
     assert result['control/friends/profile_snapshot.py'] == issuance.SNAPSHOT_SOURCE_SHA
     assert {'scripts/owner_week_issuance_runtime.py', 'scripts/owner_week_issuance_sandbox.py'} <= set(result)
+def initial_consumer_specifications():
+    raw = b'[Service]\nBindReadOnlyPaths=/fixture/ssh:/usr/bin/ssh\n'
+    transition = dict(override_b64=base64.b64encode(raw).decode(), sha256=issuance.core.digest(raw))
+    load = dict(properties=dict(User='fc-load', Group='fc-load', ProtectSystem='strict',
+        PrivateTmp='yes', EnvironmentFiles='', SystemCallFilter='~'), transition=transition)
+    http = dict(properties=dict(User='root', Group='', ProtectSystem='strict', EnvironmentFiles='',
+        SystemCallFilter='~'), transition=transition,
+        installed_metadata=dict(environment_files_dbus=dict(type='a(sb)', data=[])))
+    return load, http
+
+
+def test_native_initial_consumers_use_actual_daemons_not_generation_pinned_fixture_clients():
+    from scripts import owner_week_adapter as adapter
+    from scripts import owner_week_load_sandbox as load
+    from scripts import owner_week_http_sandbox as http
+    units = execution.native_consumer_units(*initial_consumer_specifications())
+    assert set(units) == {adapter.UNITS['load'], adapter.UNITS['http']}
+    assert 'ExecStart=/usr/bin/python3.14 -I -B ' + load.MONITOR + ' ' + load.CONFIG in units[adapter.UNITS['load']]['definition']
+    assert str(http.ARCHIVE) + ' --port 18086 --capture-gate ' in units[adapter.UNITS['http']]['definition']
+    assert 'KillMode=mixed\nKillSignal=SIGTERM\nSendSIGKILL=no\nTimeoutStopSec=infinity' in units[adapter.UNITS['http']]['definition']
+    assert '--client' not in str(units) and 'qualification' not in str(units)
+    configuration = load.native_monitor_configuration()
+    assert configuration['nodes'] == {'nl-amsterdam-1': '185.10.158.212', 'nl-amsterdam-2': '185.10.158.196'}
+    assert configuration['capacity_basis'] == 'isolated-loopback-test'
+    for role in ('NL1', 'NL2'):
+        snapshot = load.native_snapshot_configuration(role)
+        assert snapshot['gateway_id'] == 'nl-amsterdam-' + role[-1]
+        assert snapshot['country'] == 'nl' and snapshot['snapshot'].endswith('/snapshot/snapshot.json')
+        assert 'nodes' not in snapshot and 'remote_host' not in snapshot and 'key' not in snapshot
+    with pytest.raises(Exception, match='LOAD_NATIVE_SNAPSHOT_ROLE'):
+        load.native_snapshot_configuration('RU')
+
+
+@pytest.mark.parametrize('defect', ['user', 'entrypoint', 'properties', 'override', 'environment-files'])
+def test_native_initial_consumer_rendering_refuses_unbound_configuration(defect):
+    load, http = copy.deepcopy(initial_consumer_specifications())
+    if defect == 'user':
+        load['properties']['User'] = 'root'
+    elif defect == 'entrypoint':
+        http['properties']['ExecStart'] = '/foreign'
+    elif defect == 'properties':
+        load['properties']['EnvironmentFiles'] = '/foreign'
+    elif defect == 'override':
+        http['transition']['sha256'] = '0' * 64
+    else:
+        http['installed_metadata']['environment_files_dbus']['data'] = [['/foreign', False]]
+    with pytest.raises(Exception, match='ISSUANCE_NATIVE_INITIAL_CONSUMER|HTTP_ENVIRONMENT_FILES'):
+        execution.native_consumer_units(load, http)
+
+
