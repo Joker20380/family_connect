@@ -3,6 +3,13 @@
 ## Current R2 continuation — 15 December, single session
 
 Selected task remains OWNER-NATIVE-TERMINAL-CONTINUATION-R2; production apply is excluded.
+The next source correction reuses only one instance's rendered modules under a lock, not live
+observations, signatures, receipts, ACKs or resolutions. Every access rereads the bound plan/parent,
+verifies source/tool/login/frozen-component bytes and checks the in-memory plan against that read.
+Concurrent construction and changed plan/source/bundle/scope guards pass;471 affected checks and
+the separate root3 tests/7 credential variants pass. Next bounded technical25 measures the actual
+effect on the original120s budget. Full2489 below belongs to dd9e9be3, not this changed source;
+its final full-source gate remains required before a complete natural-renewal qualification.
 Technical24/dd9e9be3 is terminal NO_GO after264.307s; operation recovery-20261215-164030-519b6f80.
 Collect5.408239s/preparation8.649520s. First four stages now have APPLIED terminals, including route
 preparation/forward at+107s (terminal+109s). VERIFY_NEW_ROUTE has only an unresolved stage intent;

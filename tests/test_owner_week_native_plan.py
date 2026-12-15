@@ -291,6 +291,59 @@ def test_existing_primitives_use_scoped_plan_but_readiness_stays_closed(native_p
         native_primitives.install_successor_grant('NL1')
 
 
+def test_scoped_modules_construct_once_with_concurrent_readers(native_package, emergency, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    value = native_package
+    reader = primitives.PinnedPrimitives(value['tools'], emergency['root'], value['directory'],
+        Path.home() / '.local/lib/family-connect/owner-autostart-20261208/fc_owner_autostart.py',
+        scoped={name: value[name] for name in ('candidate', 'previous', 'sources')})
+    original = native.composition
+    constructions = []
+    barrier = threading.Barrier(6, timeout=5)
+    def construct(*args, **kwargs):
+        constructions.append(1)
+        return original(*args, **kwargs)
+    monkeypatch.setattr(native, 'composition', construct)
+    def observe(index):
+        barrier.wait()
+        return reader.scoped_composition()
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        results = list(pool.map(observe, range(6)))
+    assert len(constructions) == 1
+    assert all(result is results[0] for result in results)
+
+
+@pytest.mark.parametrize('defect', ['plan', 'source', 'bundle', 'scope', 'memory-plan'])
+def test_reused_scoped_modules_reverify_bound_inputs(native_package, emergency, monkeypatch, defect):
+    value = native_package
+    reader = primitives.PinnedPrimitives(value['tools'], emergency['root'], value['directory'],
+        Path.home() / '.local/lib/family-connect/owner-autostart-20261208/fc_owner_autostart.py',
+        scoped={name: value[name] for name in ('candidate', 'previous', 'sources')})
+    composition = reader.scoped_composition()
+    if defect == 'plan':
+        location = value['directory'] / 'plan.json'
+        document = json.loads(location.read_bytes())
+        document['r1']['ports']['nl1'] += 1
+        raw = core.canonical(document)
+        location.write_bytes(raw)
+        (value['directory'] / 'plan.sha256').write_text(core.digest(raw))
+    elif defect == 'source':
+        def changed():
+            raise core.Rejected('SOURCE_CHANGED')
+        monkeypatch.setattr(reader, 'verify_sources', changed)
+    elif defect == 'bundle':
+        route, _, _ = core.legacy_components(value['tools'])
+        def changed(*args):
+            raise core.Rejected('FROZEN_COMPONENT_CHANGED')
+        monkeypatch.setattr(route, 'load_components', changed)
+    elif defect == 'scope':
+        reader.scoped['sources'] = dict(changed='0' * 64)
+    else:
+        composition['plan']['r1']['ports']['nl1'] += 1
+    with pytest.raises(core.Rejected, match='NATIVE_|SOURCE_CHANGED|FROZEN_COMPONENT_CHANGED'):
+        reader.scoped_composition()
+
+
 def test_offline_isolated_capability_never_substitutes_for_signature_or_production_readiness(native_package, emergency, tmp_path):
     from dataclasses import asdict
     from scripts import owner_week_operator_approval as approval

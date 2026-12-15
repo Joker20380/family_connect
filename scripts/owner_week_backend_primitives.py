@@ -13,6 +13,7 @@ import shlex
 import json
 import os
 import subprocess
+import threading
 import time
 
 from scripts import owner_week_adapter as adapter
@@ -100,8 +101,25 @@ class PinnedPrimitives:
         self.execution_inventory = None
         self.execution_admission = None
         self.execution_executor = None
+        self._composition_lock = threading.RLock()
+        self._composition = None
 
     def scoped_composition(self):
+        from scripts import owner_week_native_plan
+        self.verify_sources()
+        core.require(type(self.scoped) is dict and set(self.scoped) == {'candidate', 'previous', 'sources'},
+                     'NATIVE_SCOPE_REQUIRED')
+        plan = owner_week_native_plan.load_bound_plan(self.successor_root, self.scoped['candidate'],
+            self.scoped['previous'], self.scoped['sources'])
+        accepted_route, _, _ = core.legacy_components(self.tools)
+        accepted_route.load_components(Path(plan['successor']['bundle']))
+        with self._composition_lock:
+            if self._composition is None:
+                self._composition = self._build_scoped_composition()
+            core.require(self._composition['plan'] == plan, 'NATIVE_COMPOSITION_PLAN_CHANGED')
+            return self._composition
+
+    def _build_scoped_composition(self):
         from scripts import owner_week_native_plan
         core.require(type(self.scoped) is dict and set(self.scoped) == {'candidate', 'previous', 'sources'},
                      'NATIVE_SCOPE_REQUIRED')

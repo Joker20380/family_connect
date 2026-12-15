@@ -24,10 +24,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,15December.**
+Next: bounded technical25 on per-instance rendered-module reuse, with fresh source/plan/bundle
+validation on every access.471 affected checks and root3 tests/7 variants pass; no live observation,
+receipt or admission is cached. Full exact-source gate is still required before a full run;2489
+below belongs to dd9e9be3. No natural wait before all accessible early boundaries pass.
 Technical24/dd9e9be3 is terminal NO_GO at VERIFY_NEW_ROUTE's pre-command STALE_ADMISSION boundary,
 ending131.395s after original collect. First four terminals APPLIED; no SWITCH or complete qualification.
-Next: eliminate repeated reader construction without caching live observations or weakening source,
-plan, custody, resource or original120s checks. Diagnose before another bounded technical attempt.
+Eliminate repeated reader construction without caching live observations or weakening source,
+plan, custody, resource or original120s checks; measure the correction in the next bounded attempt.
 The three-worker read-batch correction has2489 exact-source
 checks/4subtests and3 isolated root tests/7 variants pass. Read-only host/semantic observations run
 concurrently; effects/resolutions remain serial, original120s and all independent checks unchanged.

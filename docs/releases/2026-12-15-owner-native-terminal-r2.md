@@ -2,6 +2,18 @@
 
 ## Current boundary
 
+Current source correction retains one constructed set of rendered modules per PinnedPrimitives
+instance, protected against concurrent construction. Every access still verifies source/tool/login
+bytes, reloads the bound plan and parent, verifies all frozen bundle bytes and compares the cached
+plan with the fresh read. Remote data, signatures, receipts, ACKs, command resolutions and admission
+are never cached. No general framework/dispatcher/ledger or clock/window change is introduced.
+Red regression3FAIL/3PASS; native-plan67PASS; affected native/contract/backend/recovery/semantic/
+operator/issuance gate471PASS in143.77s. Root identity3 tests/7 credential variants PASS separately.
+Next bounded technical25; the full2489-source gate belongs to dd9e9be3 and is not reused as a full
+gate for this changed capsule. Run the final full gate before any full natural-renewal qualification.
+
+### Technical24 retained first boundary
+
 Technical24/source`dd9e9be32ae437584697abf7ab167ffe36274bbc`, fixture `preview-sandbox-75b4d32a94714402`,
 is terminal NO_GO. Operation `recovery-20261215-164030-519b6f80`: collect5.408238648s, preparation
 8.649519731s, runtime264.307243602s. VALIDATE_PREDECESSOR/LIVE_PREFLIGHT/PREPARE_NEW_GENERATION/
