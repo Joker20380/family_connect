@@ -63,7 +63,7 @@ PID257235 remains alive for00:50UTC; its future outcome is PENDING. CRL27594 and
 Private storage-final.json, post40-cleanup.result.json and per-role full verification/custody manifests
 record this checkpoint. The full qualification and production gates remain closed.
 
-## Current boundary — technical39 diagnosis and bounded40 preparation
+## Historical pre40 checkpoint — technical39 diagnosis and preparation
 
 39/sourcecd7936c0, operation recovery-20261215-212309-b2938e03, ended FAIL/UNKNOWN naturally
 after267.190013s. Original collect1797369790/expires1797369910;5.854754s collect and8.389385s
@@ -102,7 +102,8 @@ no CAS chunk removal, no root archive relocation. Current real host preservation
 Private evidence: physical-successor-20261210/native39-forensics-20261215/REPORT.md, diagnosis.json,
 native/ original extracted ledgers, serialization-red.log, serialization-green.log, focused.log,
 backend-audit.log, local-profile*.log, audit-precheck/, candidate-final-freeze.json and full-final.log.
-Next one bounded40 only after final source gates; no full natural-run in this task. Bounded completion
+At this pre40 checkpoint, one bounded40 was planned after final source gates; its actual outcome is
+recorded in the latest section. No full natural-run in this task. Bounded completion
 is NOT_QUALIFIED. Full14-stage acceptance/two natural renewal boundaries and actual15December review,
 separate production approval/fresh admission remain. Production is unchanged: strict22:05:47,
 CRL27594/COMMITTED/CLEANED3/3, expiry02:04:57; emergency OWNER expires16December13:14:59UTC.
