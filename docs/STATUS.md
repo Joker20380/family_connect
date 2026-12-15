@@ -23,10 +23,17 @@ reproduced;23 focused checks PASS/6.76s. Mandatory48-file gate2602 PASS/1 root-o
 in464.15s; separate root3tests/7variants PASS/0.736s; frozen39 unchanged. SOURCE/OFFLINE only.
 Source pin-update ordering and one stale fixture assertion
 failed during test preparation; those logs are retained, not counted as passes.
-Next: complete exact-source gates and checked custody/capacity, then fresh bounded39 only
+Exact-source gates are complete.39/sourcecd7936c0 is sealed, not yet launched; next fresh bounded39 only
 (~3min preparation/~5min scenario; no natural waits). Do not start a full natural attempt until
 that complete early path passes. No exact-source PHYSICAL PASS or independent full receipt.
-38 lossless retention is in progress.37/18/36 archives and34/35 repacks remain preserved; original
+38 lossless xz retention and relocation are complete:668,969,248B, decoded SHA/length verified3/3,
+original reports/source/authority unchanged. Current map:38/archive-relocation.result.json.
+30's three archives and29's RU archive were losslessly repacked in place, saving189,801,476B and
+64,258,875B. Current maps: respective image-repack.result.json;29 NL archives retain their old map.
+39 own pytest scratch167,575,552B retired; unbooted sparse allocation201,564,160B recovered with
+image/key bytes unchanged. After relocation root772,153,344B/8,582,512inodes; LinuxData
+12,922,265,600B/18,550,848inodes exceeds unchanged12GiB. No heavy background test/compression work.
+37/18/36 archives and34/35 repacks remain preserved; original
 forced-stop/UNKNOWN histories are unchanged.38 preparation retired168,869,888B own completed
 pytest scratch and recovered201,568,256B unbooted sparse allocation with image/key bytes unchanged.
 Prelaunch root1,170,345,984B/8,582,367inodes; LinuxData13,070,249,984B/18,551,717inodes.

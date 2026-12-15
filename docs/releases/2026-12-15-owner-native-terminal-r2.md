@@ -34,12 +34,22 @@ qualification-clock-source-freeze.json and qualification-clock logs retained. No
 Own completed pytest scratch168,869,888B retired with logs/frozen sources retained. Initial retirement
 refused absent red/green scratch before deletion; actual focused/full roots were then checked.
 Unbooted sparse reallocation freed201,568,256B with full SHA/size/inode/mode unchanged. Authority
-and image seals retained.38 stopped lossless xz retention is in progress; original reports untouched.
+and image seals retained.38 stopped lossless xz retention is complete:668,969,248B, decoded
+6,442,450,944B/full SHA verified3/3. All38 archives are now under the local retained technical38-archives
+directory; archive-relocation.result.json is its current map, original archive.result.json is history.
+Original reports/source/authority remain unchanged.30's three original-root archives and29's RU
+archive were repacked losslessly in place;189,801,476B and64,258,875B saved respectively. Their
+image-repack.result.json files map the xz representations;29 NL gzip locations remain unchanged.
+39/sourcecd7936c0 preparation is complete, not launched. Its own completed pytest scratch
+167,575,552B was retired with logs/frozen sources retained; unbooted sparse reallocation freed
+201,564,160B with full image/key bytes unchanged. After38 relocation, root772,153,344B/8,582,512
+inodes and LinuxData12,922,265,600B/18,550,848inodes. The12GiB prelaunch gate is unchanged; heavy
+background work is finished. These custody/capacity results are not qualification or admission.
 Read-only21:02:08 actual15December OWNER remains active/running PID3671802/NRestarts0, unchanged
 config/invocation; expiry16December13:14:59UTC. Production next due21:49:47,22:05 observer active,
 NL2 traffic FAIL separate. No product versions/installers/deployment changed. Source rollback only
 for a new operation, never replay38 or expired14December predecessor.
-Next: finish current exact-source gates/custody/capacity, fresh bounded39, then only after complete
+Next: fresh bounded39 on the unchanged tested executablecd7936c0, then only after complete
 early success calculate and announce both natural waits/full acceptance and15December review.
 
 ## Earlier37 material-clock boundary

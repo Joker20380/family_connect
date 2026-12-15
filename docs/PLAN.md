@@ -35,8 +35,9 @@ local intervals, without rewriting raw timestamps. Nested inventory nodes reuse 
 causal reads after an audit of existing timestamp guards. Two regressions reproduced;23 focused
 PASS/6.76s. Mandatory48-file gate2602 PASS/1 root-only SKIP/4subtests in464.15s; separate
 root3tests/7variants PASS/0.736s; frozen39 unchanged. SOURCE/OFFLINE, not physical acceptance.
-Next: exact-source gates, checked custody/capacity/idle host, then fresh bounded39;~3min preparation
-plus~5min scenario, no natural waits. No full natural launch until that complete early path passes.
+Exact-source gates complete;39/sourcecd7936c0 sealed, not launched.38 custody/relocation is verified,
+LinuxData12,922,265,600B meets unchanged12GiB; root772,153,344B. No heavy background work.
+Next: fresh bounded39/~5min scenario, no natural waits. No full launch until the early path passes.
 Actual120s switch remains unproven; no mixed-source or16/16 substitution.
 Dependencies: exact source/environment; real guest imports/permissions and full-scenario service
 lifetimes; current read-only predecessor; retained authority; final validator including graceful stop.
