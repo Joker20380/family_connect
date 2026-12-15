@@ -459,6 +459,10 @@ def composition(directory, previous, candidate, tools, sources):
     services.build_carriers = carriers
     services.week_rebind_worker = lambda original: switch_worker(accepted_services, original)
     recovery = services.Recovery(directory, route_script=Path(tools) / 'fc_week_route.py')
+    recovery.stage_source = replace_once(recovery.stage_source,
+        "require(binding(P['plan']['carriers']['plan_binding']['path'])==P['plan']['carriers']['plan_binding'],'ACCEPTED_CARRIER_PLAN_CHANGED')",
+        "require(binding(P['plan']['predecessor']['consumer_manifest_binding']['path'])==P['plan']['predecessor']['consumer_manifest_binding'],'ACCEPTED_CARRIER_PLAN_CHANGED')")
+    recovery.provenance['stage_sha256'] = core.digest(recovery.stage_source.encode())
     recovery.finish_source = replace_once(recovery.finish_source,
         'cr_stamp(timers=restore,renewal_operation=',
         "cr_stamp(monotonic_ns=time.monotonic_ns(),boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),"
@@ -476,8 +480,8 @@ def composition(directory, previous, candidate, tools, sources):
         services.NO_ISSUANCE_GUARD = disposable_layout(services.NO_ISSUANCE_GUARD, profile)
         services.NO_ISSUANCE_FINISH = disposable_layout(services.NO_ISSUANCE_FINISH, profile)
         recovery.provenance['no_issuance_guard_sha256'] = core.digest(services.NO_ISSUANCE_FINISH.encode())
-        recovery.manifest_sha256 = core.digest(core.canonical(recovery.manifest))
-        recovery._check_sources()
+    recovery.manifest_sha256 = core.digest(core.canonical(recovery.manifest))
+    recovery._check_sources()
     core.require(set(recovery.manifest['files']) == set(candidate.value['generation']['carriers']['files']),
                  'NATIVE_CARRIER_FILE_SET')
     return dict(plan=plan, route=route, services=services, recovery=recovery, bridge=bridge, verifier=verifier,

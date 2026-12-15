@@ -1,3 +1,4 @@
+import ast
 import hashlib
 import copy
 import json
@@ -57,6 +58,57 @@ def test_offline_runtime_profile_refuses_wrong_scope_or_configuration(defect):
         profile['NL2']['source_capsule_sha256'] = '2' * 64
     with pytest.raises(core.Rejected, match='NATIVE_RUNTIME_PROFILE'):
         native.disposable_runtime_profile(offline_profile_predecessor(profile, origin))
+
+
+@pytest.mark.parametrize('changed', [None, 'sha256', 'path', 'mode', 'uid'])
+def test_native_stage_checks_actual_predecessor_manifest_binding(native_package, changed):
+    composition = native.composition(**native_package)
+    recovery = composition['recovery']
+    tree = ast.parse(recovery.stage_source)
+    guards = [node for node in ast.walk(tree) if isinstance(node, ast.Call) and
+        isinstance(node.func, ast.Name) and node.func.id == 'require' and len(node.args) == 2 and
+        isinstance(node.args[1], ast.Constant) and node.args[1].value == 'ACCEPTED_CARRIER_PLAN_CHANGED']
+    assert len(guards) == 1
+    expected = recovery.plan['predecessor']['consumer_manifest_binding']
+    actual = dict(expected)
+    if changed == 'sha256': actual['sha256'] = '0' * 64
+    elif changed == 'path': actual['path'] = '/foreign'
+    elif changed == 'mode': actual['mode'] ^= 0o040
+    elif changed == 'uid': actual['uid'] += 1
+    calls = []
+    def binding(path):
+        calls.append(path)
+        return actual
+    program = compile(ast.Expression(guards[0]), '<native-stage-carrier-binding>', 'eval')
+    scope = dict(P=recovery.payload(), binding=binding, require=core.require)
+    if changed:
+        with pytest.raises(core.Rejected, match='ACCEPTED_CARRIER_PLAN_CHANGED'):
+            eval(program, scope)
+    else:
+        eval(program, scope)
+    assert calls == [expected['path']]
+    assert recovery.manifest_sha256 == core.digest(core.canonical(recovery.manifest))
+    assert recovery.provenance['stage_sha256'] == core.digest(recovery.stage_source.encode())
+
+
+def test_native_consumer_programs_reference_existing_bound_plan_fields(native_package):
+    recovery = native.composition(**native_package)['recovery']
+    payload = recovery.payload()
+    for field in ('remote', 'stage', 'qualify', 'finish', 'status', 'rebind_start', 'rebind_worker'):
+        source = getattr(recovery, field + '_source')
+        for expression in ast.walk(ast.parse(source)):
+            if not isinstance(expression, ast.Subscript):
+                continue
+            names = []
+            current = expression
+            while isinstance(current, ast.Subscript) and isinstance(current.slice, ast.Constant):
+                names.insert(0, current.slice.value)
+                current = current.value
+            if isinstance(current, ast.Name) and current.id == 'P' and names[:1] == ['plan']:
+                value = payload
+                for name in names:
+                    assert name in value, (field, names)
+                    value = value[name]
 
 
 def test_offline_layout_preserves_guards_and_actual_resource_names():

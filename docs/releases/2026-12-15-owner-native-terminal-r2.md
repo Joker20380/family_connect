@@ -2,6 +2,42 @@
 
 ## Current boundary
 
+Technical27/source4c50effd8daf3a43c8fd3d0117842c130c5bd7c9 is terminal NO_GO after217.452426895s.
+Operation recovery-20261215-173509-9ea1d546: collect5.435549014s/preparation7.737484932s.
+First five independent terminals APPLIED: VALIDATE_PREDECESSOR+13s, LIVE_PREFLIGHT+18s,
+PREPARE_NEW_GENERATION+32s, STAGE_NEW_ROUTE+54s, VERIFY_NEW_ROUTE+71s. Original collection
+1797356110/expiry1797356230 unchanged. Two declared deaths resolve without replay. Both grant
+commands retain original sshd-test exit1/UNKNOWNs; independent grant observations resolve them
+APPLIED without rerunning effects. The route and fresh semantic dependency checks pass.
+
+First blocking boundary: STAGE_CONSUMERS intent+76s, action stderr KeyError:plan_binding. The frozen
+STAGE guard expects P['plan']['carriers']['plan_binding'], absent from this native plan. Its correct
+binding is already captured as predecessor.consumer_manifest_binding, and PREDECESSOR_GUARD checks
+it. Failure precedes carrier/audit writes; secondary readback correctly finds no consumers/manifest.json.
+No consumer staging, qualification, login installation, SWITCH or NEW scheduled issuance. Original
+stage UNKNOWN remains; no replay. Flush/graceful shutdown3/3 and cleanup pass.
+
+Correction adapts that one frozen guard to the existing native predecessor field, retaining complete
+binding equality and the same rejection reason. Stage source/provenance and carrier-manifest digests
+are refreshed, and generated-source compilation applies to both scoped/disposable profiles. Six red
+tests reproduce the missing field.73 native-plan tests pass after updating the source pin (the first
+pin-stale invocation had34PASS/39 setup errors and is not a gate). Tests execute the guard, reject
+wrong hash/path/mode/uid, and audit static plan references across all seven consumer programs.
+Further consumer/continuation/qualification/contract/backend/native-issuance gate413PASS in152.38s
+on frozen39, distinct from the73 native-plan cases. Next bounded28; final full exact-source gate
+and both natural waits remain before full qualification. No production/install/public artifact change.
+
+Storage:26's three stopped gzip archives are byte-identically relocated to
+`/home/joker/family-connect-native-r2-retained/technical26-archives`; its relocation receipt records
+858,740,771bytes released and unchanged original reports.24's remaining RU archive is now beside
+its NL archives, with supplementary immutable RU-archive-relocation.result.json (280,614,706bytes).
+44,380,160bytes of completed own pytest scratch retired, logs retained. Fresh27 sparse allocation
+releases201,523,200bytes without changing image bytes/sizes/inodes. Before27 launch: root
+7,391,997,952bytes/8,579,144inodes; LinuxData13,157,982,208bytes/18,559,510inodes.12GiB gate unchanged.
+27's failed images and all source/authority/results remain retained; physical19 untouched.
+
+### Technical26 retained first boundary
+
 Technical26/source22b084eb1671db40709b561735ddc5c1095ffe67 is terminal NO_GO after173.694135343s.
 Operation recovery-20261215-171829-9a6e0ea0: collect5.607286453s/preparation7.981628085s;
 first three stages resolve and one planned death is handled without replay. STAGE_NEW_ROUTE's

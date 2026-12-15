@@ -3,6 +3,21 @@
 ## Current R2 continuation — 15 December, single session
 
 Selected task remains OWNER-NATIVE-TERMINAL-CONTINUATION-R2; production apply is excluded.
+Latest27/source4c50effd is terminal NO_GO after217.452427s, operation
+recovery-20261215-173509-9ea1d546. Collect5.435549s/preparation7.737485s. First five stage terminals
+APPLIED: route+54s, VERIFY_NEW_ROUTE+71s, original collect1797356110/expiry1797356230 unchanged.
+STAGE_CONSUMERS fails before carrier writes: legacy STAGE references missing carriers.plan_binding,
+although predecessor.consumer_manifest_binding is already captured and checked. No SWITCH.
+Two declared deaths resolve without replay; original grant sshd-test errors/UNKNOWNs remain retained
+with independent APPLIED resolutions. Flush/graceful3/3 and cleanup pass. Precision and causal-read
+corrections now have native route evidence, not full acceptance. The stage renderer uses the actual
+existing predecessor binding with the same strict byte/owner/mode comparison. Provenance/manifest
+digests and compilation are refreshed for both scoped and disposable profiles.73 native-plan checks
+pass, including execution of this guard and static plan-field audit across all seven consumer
+programs. Further413 affected consumer/continuation/qualification/contract/backend/issuance checks
+PASS in152.38s on frozen39. Next bounded28; no full natural wait yet.
+
+Earlier technical26 checkpoint:
 Latest technical26/source22b084eb is terminal NO_GO after173.694135s, operation
 recovery-20261215-171829-9a6e0ea0. Collect5.607286s/preparation7.981628s; first three stages resolve,
 one planned death. STAGE_NEW_ROUTE dispatch refuses COMMAND_READBACK_TIME_OR_SCOPE while freshly

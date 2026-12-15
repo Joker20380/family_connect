@@ -86,8 +86,11 @@ confirmed termination. Real user-systemd installation/logout/relogin for this so
 ### Native completion matrix
 
 Current15December, not the historical R1 implementation table. All rows have scoped source/offline
-implementation.19 stopped before reservation;24/dd9e9be3 provides four historical stage terminals,
-but its VERIFY_NEW_ROUTE boundary exceeds120s. Latest26/22b084eb resolves the first three stages;
+implementation. Latest27/4c50effd has five independent terminals through VERIFY_NEW_ROUTE at+71s.
+STAGE_CONSUMERS then fails before writes on obsolete carriers.plan_binding; the existing native
+predecessor binding adaptation is source-only pending affected gates and a new bounded case.
+19 stopped before reservation;24/dd9e9be3 provides four historical stage terminals,
+but its VERIFY_NEW_ROUTE boundary exceeds120s. Earlier26/22b084eb resolves the first three stages;
 fresh installed-grant verification in the route prepare action then rejects cross-host wall seconds.
 No RU preparation, forward or SWITCH in26. Existing EvidenceRoute causal interval correction is
 source-only pending gates and a new bounded case. Earlier25/9cf1140a reaches its first three terminals
@@ -99,12 +102,12 @@ Required next proof is the unchanged full exact-source qualification, not compon
 
 | Stage | Implementation | Physical evidence still required |
 | --- | --- | --- |
-| VALIDATE_PREDECESSOR | SOURCE/OFFLINE: scoped/disposable loaders and native stage acceptance | 26/22b084eb: APPLIED read-only terminal; complete final-source chain still required |
-| LIVE_PREFLIGHT | SOURCE/OFFLINE: authenticated collector, immutable original window | 26: APPLIED read-only terminal; collect5.607286s, SWITCH not run |
-| PREPARE_NEW_GENERATION | SOURCE/OFFLINE: two grants, independent resolutions, no replay | 26: resolved after planned death; full declared concurrency/recovery set remains open |
-| STAGE_NEW_ROUTE | SOURCE/OFFLINE: RU preparation/OWNER command bridge and live resources | 26: fresh-grant reader fails before RU prepare;25 forward UNKNOWN and24 accepted terminal remain historical |
-| VERIFY_NEW_ROUTE | SOURCE/OFFLINE: scoped pinned verifier and semantic acceptance | Not reached by26; historical24 intent refused STALE_ADMISSION |
-| STAGE_CONSUMERS | SOURCE/OFFLINE: four carriers/mounts/helpers and terminal bridge | Native four-consumer staging on both NLs |
+| VALIDATE_PREDECESSOR | SOURCE/OFFLINE: scoped/disposable loaders and native stage acceptance | 27/4c50effd: APPLIED read-only terminal; complete final-source chain still required |
+| LIVE_PREFLIGHT | SOURCE/OFFLINE: authenticated collector, immutable original window | 27: APPLIED read-only terminal; collect5.435549s, SWITCH not run |
+| PREPARE_NEW_GENERATION | SOURCE/OFFLINE: two grants, independent resolutions, no replay | 27: APPLIED terminal after independent resolution; full declared recovery set remains open |
+| STAGE_NEW_ROUTE | SOURCE/OFFLINE: RU preparation/OWNER command bridge and live resources | 27: APPLIED terminal+54s after planned death/resolution; full route/consumer qualification remains |
+| VERIFY_NEW_ROUTE | SOURCE/OFFLINE: scoped pinned verifier and semantic acceptance | 27: APPLIED read-only terminal+71s; original120s not extended |
+| STAGE_CONSUMERS | SOURCE/OFFLINE: four carriers/mounts/helpers and terminal bridge | 27: obsolete carrier binding field refuses before writes; native staging still required |
 | QUALIFY_CONSUMERS | SOURCE/OFFLINE: scoped real consumer contracts | OLD/NEW × four consumers × both NLs in full run |
 | PREPARE_LOGIN_LAUNCHER | SOURCE/OFFLINE: bound installer, catalog and independent ownership | Actual install plus logout/relogin of final generation |
 | SWITCH_CONSUMERS | SOURCE/OFFLINE: original120s worker guard, drain and interruption resolution | Actual completed switch<120s, HTTP drain and no replay |

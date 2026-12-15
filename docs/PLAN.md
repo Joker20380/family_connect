@@ -24,6 +24,15 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,15December.**
+Latest27/4c50effd is retained NO_GO, not running/replayable. First five terminals APPLIED through
+VERIFY_NEW_ROUTE at+71s. STAGE_CONSUMERS then fails before carrier writes on obsolete
+carriers.plan_binding; existing predecessor.consumer_manifest_binding is the correct strict input.
+Original120s remains, SWITCH not run.73 native-plan checks pass, including the actual guard and all
+seven consumer programs' static plan fields;413 further affected checks PASS/152.38s on frozen39.
+Next: bounded28. No full natural
+wait until the complete early path passes; retain27's evidence and unresolved consumer stage.
+
+Earlier26 checkpoint:
 Latest26/22b084eb is retained NO_GO, not running/replayable. First refusal is a fresh grants reader
 inside route preparation: COMMAND_READBACK_TIME_OR_SCOPE from cross-host wall ordering. Two grants
 are independently APPLIED; no RU preparation, forward or switch. Collect5.607286s/preparation7.981628s;
