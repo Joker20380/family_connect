@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 
 from scripts import owner_week_adapter as adapter
+from scripts import owner_week_preflight as preflight
 from scripts import owner_week_successor as core
 
 
@@ -99,7 +100,8 @@ def stable_predecessor(inventory):
     return dict(owner=inventory['owner'], route={key: value for key, value in inventory['route'].items()
                 if key != 'observed_at'}, grants={name: {key: value for key, value in grant.items()
                 if key != 'observed_at'} for name, grant in inventory['grants'].items()},
-                files=inventory['RU']['files'], bindings={name: {key: unit.get(key)
+                files=inventory['RU']['files'], bindings={name: {key: (preflight.executable_binding(unit[key])
+                if key == 'ExecStart' else unit.get(key))
                 for key in ('BindPaths', 'BindReadOnlyPaths', 'ExecStart', 'EnvironmentFiles')}
                 for name, unit in inventory['RU']['units'].items() if name.endswith('.service')})
 

@@ -86,13 +86,14 @@ confirmed termination. Real user-systemd installation/logout/relogin for this so
 ### Native completion matrix
 
 Current15December, not the historical R1 implementation table. All rows have scoped source/offline
-implementation; none has a complete physical19 stage receipt, because19 stopped before reservation.
+implementation.19 stopped before reservation;22 provides one read-only VALIDATE_PREDECESSOR terminal,
+then an unresolved LIVE_PREFLIGHT intent before its command. There is no complete physical chain.
 Required next proof is the unchanged full exact-source qualification, not component16/16.
 
 | Stage | Implementation | Physical evidence still required |
 | --- | --- | --- |
-| VALIDATE_PREDECESSOR | SOURCE/OFFLINE: scoped/disposable loaders and native stage acceptance | Stage terminal; initial19 loader success is not a stage terminal |
-| LIVE_PREFLIGHT | SOURCE/OFFLINE: authenticated collector, immutable original window | Stage terminal and actual collect→switch;19 collect alone is not acceptance |
+| VALIDATE_PREDECESSOR | SOURCE/OFFLINE: scoped/disposable loaders and native stage acceptance | 22: APPLIED read-only terminal on3c98b005; complete final-source chain still required |
+| LIVE_PREFLIGHT | SOURCE/OFFLINE: authenticated collector, immutable original window | 22: unresolved intent before command; stage terminal and actual collect→switch still required |
 | PREPARE_NEW_GENERATION | SOURCE/OFFLINE: two grants, independent resolutions, no replay | Both native grants and specified process-death/concurrency recovery |
 | STAGE_NEW_ROUTE | SOURCE/OFFLINE: RU preparation/OWNER command bridge and live resources | OLD/NEW both-NL route effects and independent terminals |
 | VERIFY_NEW_ROUTE | SOURCE/OFFLINE: scoped pinned verifier and semantic acceptance | Actual new route receipts bound to final executor |

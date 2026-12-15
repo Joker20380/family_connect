@@ -24,14 +24,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,15December.**
-Technical21/b628c50c is retained NO_GO: actual collect5.749733s, flush/graceful poweroff3/3.
-First concrete refusal is OBSERVATION_TIME before reservation: NL2 snapshot1797348931 exceeds
-RU collection finish1797348930 by one second. Fix cross-clock comparison with collector-local
-authenticated request intervals, not clock alteration, tolerance inflation or admission extension.
-The accepted-generation grant timestamp defect is also reproduced and corrected before waiting.
-Current39-file freeze passes317 focused checks,2474 full checks/4subtests and3 root tests/7 real
-credential variants (the full suite's one root-only skip is thus covered). Next is fresh bounded
-technical22, not a full retry and never replay19/20/21. Stage timing remains unproven.
+Technical22/3c98b005 is retained NO_GO: collect5.407032s, preparation8.503921s, graceful poweroff3/3.
+VALIDATE_PREDECESSOR completes as a read-only terminal; LIVE_PREFLIGHT's command boundary rejects
+normal timer ExecStart result metadata as drift. No modifying command ran. Reuse the already strict
+executable-definition parser; the actual retained comparison and386 affected checks pass.
+Next is fresh bounded technical23, not a full retry and never replay19/20/21/22. Stage timing remains
+unproven. The prior3c98b005 capsule passed2474 full checks/4subtests and3 root tests/7 variants; the
+final parser reuse has the separate386-case gate and still needs the full gate before full acceptance.
 Complete the short technical path before any further natural-renewal wait.
 That technical invocation must not be reported as qualification. Then, only if early conditions pass,
 the unchanged completion gate is14 native stages/independent resolutions, OLD/NEW × four consumers
@@ -41,7 +40,8 @@ natural renewal, flush/graceful shutdown/cleanup and independent full qualificat
 Dependencies: frozen exact source/environment, actual guest permissions/imports/lifetimes, accepted
 read-only current predecessor and preserved authority. No extra framework or ledger; no delegation.
 Production stays unchanged. Its actual15December emergency OWNER ends16December13:14:59UTC,
-not the old docs' deadline. Keep16:35UTC read-only renewal observation and separate NL2 traffic FAIL.
+not the old docs' deadline.15:53:02 strict read confirms the same current material; keep16:35UTC
+read-only renewal observation and separate NL2 traffic FAIL.
 After qualification, create a fresh immutable review for that predecessor; source/offline and the old
 component16/16 matrix never substitute for PHYSICAL acceptance or authorize production apply.
 [Current report](releases/2026-12-15-owner-native-terminal-r2.md).

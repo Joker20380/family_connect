@@ -2,6 +2,25 @@
 
 ## Current boundary
 
+Technical22/source3c98b005, fixture `preview-sandbox-16e43adebcc645ed`, is terminal NO_GO.
+Consumed operation `recovery-20261215-155423-4aa1521d`: collect5.407032283s, authorization/reservation
+ready8.503921265s after original collect start, total runtime160.768168946s. All three guests flush
+and gracefully power off. VALIDATE_PREDECESSOR has APPLIED/READ_ONLY_OBSERVATION terminal
+`a62d1bc43737ac16865375e74cef784fd9c4fe89cb8f2cfabc57eb154aad10d4`.
+LIVE_PREFLIGHT has an unresolved stage intent and an empty command dispatcher; its first command
+boundary rejects STATE_DRIFT. No modifying native command, planned interruption or switch occurred.
+
+Exact stopped-RU comparison identifies only renewal/directory ExecStart runtime fields: start/stop
+timestamps, pid, exit code/status changed when ordinary test timers ran. Executable/argv/ignore-errors,
+binds/environment and carrier bytes remain equal. The stable-predecessor comparison now reuses the
+existing strict executable parser instead of treating these result fields as configuration drift.
+Red regression1FAIL/8PASS; corrected actual retained comparison and386 affected tests pass in125.82s.
+This changes one source module; the prior2474 full gate belongs to3c98b005. Another unchanged broad
+suite is deferred until the early path is complete, before any full exact-source qualification.
+Next is bounded technical23, no natural wait and no replay22. Actual collect→switch is still unmeasured.
+
+### Earlier technical21 checkpoint
+
 Technical21/sourceb628c50c (`preview-sandbox-18248cf1f0474ac7`) is terminal NO_GO, not running.
 Operation `recovery-20261215-153524-b2b16c00` is consumed/UNKNOWN, no replay. Its first refusal is
 OBSERVATION_TIME before reservation: original NL2 observed_at1797348931, collector start1797348924,
@@ -128,7 +147,7 @@ Authoritative emergency report is
 `/mnt/data/family-connect-work/emergency-owner-20261215T1330Z/REPORT.md`.
 Current predecessor `recovery-20261215-133058-8770398f`, plan
 `62e8dc910cbfae487a8800d3903468f74a63879372635fd643f496af654a2a7e`.
-14:25:23UTC independent strict read: scheduled1797342538/COMMITTED/CLEANED3/3/no owners,
+14:25:23UTC and15:53:02UTC independent strict reads: scheduled1797342538/COMMITTED/CLEANED3/3/no owners,
 CRL27591, expiry17:49:26UTC, due16:19:26UTC. Actual owner.json expiry16December13:14:59UTC,
 HTTP stop13:14:30, grants/carriers13:15:00, forward headroom12:44:59. OWNER is active with
 PID3671802/Invocationaabf97c0e723426e842b3a45d6f43bda/NRestarts0. A bounded read-only observation
@@ -154,3 +173,10 @@ At14:28:13UTC, root11,126,321,152B/8,582,778 and LinuxData18,940,960,768B/18,564
 Retain19's exact original failure/authority and prior UNKNOWN chains. New scratch stays on LinuxData;
 shared dependencies/base images are reused. End-of-task storage, own scratch retirement and any
 >1GiB retained growth must be appended after gates/short checks, not inferred from source push.
+Technical20/21 stopped disks were retained as lossless gzip streams: all six decompressions match
+their original complete byte lengths/SHA256, original reports/sources/authority remain unchanged.
+Only the verified raw representation is retired, never UNKNOWN or keys. Physical19 stays untouched.
+182,333,440 allocated bytes of completed reproducible pytest scratch were retired after reference
+checks; logs remain. Before22 launch: root10,843,688,960B/8,580,163inodes;
+LinuxData14,189,699,072B/18,562,836inodes. Retained growth is the named failed-operation evidence and
+the new22 image set; retire only after checked terminal/custody and lossless preservation, not by age.

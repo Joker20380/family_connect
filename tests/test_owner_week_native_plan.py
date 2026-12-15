@@ -414,6 +414,28 @@ def test_exec_definition_ignores_only_systemd_execution_result_fields():
             preflight.executable_binding(malformed)
 
 
+@pytest.mark.parametrize('change', [None, 'argv', 'ignore_errors', 'bind', 'environment', 'files', 'owner', 'route', 'grant'])
+def test_stable_predecessor_ignores_timer_execution_metadata_but_preserves_configuration(change):
+    from scripts import owner_week_transition_evidence as transition
+    before = dict(owner={'pid': 17}, route={'path': '/old', 'observed_at': 100},
+        grants={'NL1': {'expires_at': 500, 'observed_at': 100}},
+        RU=dict(files={'/old': {'sha256': '1' * 64}}, units={'renewal.service': dict(
+            ExecStart='{ path=/usr/bin/python3 ; argv[]=/usr/bin/python3 -B /approved.py ; ignore_errors=no ; start_time=[Mon] ; stop_time=[Mon] ; pid=22 ; code=exited ; status=0 }',
+            BindPaths='/old /target', BindReadOnlyPaths='/carrier /ssh', EnvironmentFiles='/approved.env')}))
+    after = copy.deepcopy(before)
+    unit = after['RU']['units']['renewal.service']
+    unit['ExecStart'] = unit['ExecStart'].replace('[Mon]', '[n/a]').replace('pid=22', 'pid=33').replace('code=exited', 'code=(null)').replace('status=0', 'status=0/0')
+    if change == 'argv': unit['ExecStart'] = unit['ExecStart'].replace('/approved.py', '/foreign.py')
+    elif change == 'ignore_errors': unit['ExecStart'] = unit['ExecStart'].replace('ignore_errors=no', 'ignore_errors=yes')
+    elif change == 'bind': unit['BindPaths'] = '/foreign /target'
+    elif change == 'environment': unit['EnvironmentFiles'] = '/foreign.env'
+    elif change == 'files': after['RU']['files']['/old']['sha256'] = '2' * 64
+    elif change == 'owner': after['owner']['pid'] = 18
+    elif change == 'route': after['route']['path'] = '/new'
+    elif change == 'grant': after['grants']['NL1']['expires_at'] += 1
+    assert (transition.stable_predecessor(before) == transition.stable_predecessor(after)) is (change is None)
+
+
 def test_json_and_offline_evidence_cannot_construct_live_collection():
     with pytest.raises(core.Rejected, match='DIRECT_LIVE_COLLECTION_REQUIRED'):
         preflight.LiveInventory({'result': 'READ_ONLY_PREFLIGHT_PASS'}, '0' * 64, time.monotonic_ns(), object())

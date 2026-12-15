@@ -3,7 +3,16 @@
 ## Current R2 continuation — 15 December, single session
 
 Selected task remains OWNER-NATIVE-TERMINAL-CONTINUATION-R2; production apply is excluded.
-19/technical20/technical21 are terminal NO_GO, not running or replayable. Original results, exact
+Technical22/source3c98b005 is terminal NO_GO after160.768s. Collect5.407032s, preparation through
+authorization/reservation8.503921s from original collect start. VALIDATE_PREDECESSOR has an APPLIED
+READ_ONLY_OBSERVATION terminal. LIVE_PREFLIGHT has only an unresolved stage intent: its command
+boundary rejects raw systemd ExecStart execution metadata after ordinary timers run. Actual command,
+binds and carrier files are unchanged. No native modifying command, switch or planned interruption.
+The drift correction reuses the existing strict executable-definition parser;386 affected tests pass,
+including negative command/owner/route/grant/file changes and the actual retained RU comparison.
+Next is fresh bounded technical23, not a multi-hour attempt. Full-source2474 results below belong to
+3c98b005 before this final parser reuse, not a physical PASS or full gate for the changed capsule.
+19/technical20/technical21/technical22 are terminal NO_GO, not running or replayable. Original results, exact
 sources, images and authority remain retained.19's omitted runner metadata is fixed and physically
 checked in20.20/21 both pass flush/graceful systemd poweroff3/3.20's remote identity subpredicate is
 unknown;21/sourceb628c50c gives a concrete earlier refusal: OBSERVATION_TIME. Actual authenticated
@@ -14,7 +23,7 @@ intervals in the existing collector. Environment SSH freshness uses actual monot
 strict materials, signature/custody and original collect→switch120s are not relaxed or extended.
 An independently reproduced accepted-generation grant readback also lacked its local observed_at;
 it now records actual read completion, not a synthetic ACK. Red/green checks precede exact gates.
-The corrected39-file freeze passes317 focused checks and2474 full checks/4subtests in281.95s;
+The prior3c98b00539-file freeze passes317 focused checks and2474 full checks/4subtests in281.95s;
 the single root-only skip is covered separately by3 root tests/7 actual credential variants.
 Source remains byte-identical after the gates; this is SOURCE/OFFLINE, not a native qualification.
 The existing dispatcher has a disposable-only bounded technical mode, ending after restore-own-timers
@@ -23,7 +32,7 @@ Do not launch another multi-hour run until early preparation, native pre-switch 
 poweroff have been checked. Full14-stage/NEW issuance/recovery/login/next-renewal acceptance remains open.
 
 Actual production predecessor is emergency15December `recovery-20261215-133058-8770398f`, not
-the expired14December operation.14:25:23UTC independent read confirms scheduled1797342538,
+the expired14December operation.15:53:02UTC independent read confirms scheduled1797342538,
 COMMITTED/CLEANED3/3/CRL27591, expiry17:49:26UTC/due16:19:26UTC. Actual bound OWNER expiry is
 16December13:14:59UTC; HTTP stop13:14:30, grants13:15:00, forward headroom12:44:59. Local readback:
 active PID3671802/Invocationaabf97c0e723426e842b3a45d6f43bda/NRestarts0. Read-only post-due observation
