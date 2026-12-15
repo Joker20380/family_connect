@@ -24,16 +24,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,15December.**
-Technical28/5ed72826 is retained NO_GO, not running or replayable. Five independent terminals through
-VERIFY_NEW_ROUTE+71s. STAGE_CONSUMERS performs staging, then independent reader rejects correct
-inherited root/HTTP0700 against blanket0755; same defect exists in the resource catalog. Original
-consumer resolution remains UNKNOWN, two declared deaths resolved, no SWITCH. Collect5.419970s;
-preparation7.835685s, original120s unchanged. Flush/graceful3/3 and cleanup pass.
-
-Original48-file gate on frozen39:2525PASS/1root-onlySKIP/4subtests in293.69s; separate root3 tests/7
-variants PASS. Next: bounded technical29 after source/image/custody/capacity gates pass. No full
-natural wait yet, no replay28, no new framework/dispatcher/ledger. Functions already implemented
-remain SOURCE/OFFLINE until the final source has the corresponding physical evidence.
+Technical29/a96a5513 is retained NO_GO, not running/replayable. Six terminals through staging+86s;
+next fresh pre-QUALIFY consumer read resolves UNKNOWN/CONSUMER_TIMER_STATE at+91s, during ordinary
+renewal's temporary directory-timer hold. No qualification/login/SWITCH; original120s unchanged.
+The corrected producer samples writers around timer reads and waits read-only for actual idle
+success, with a bounded10s wait, unchanged timer-state verification and fail-closed busy/failure.
+194 affected checks pass in37.92s on frozen39.2525 full checks/4subtests/root3/7 belong to a96a5513;
+final full exact-source gate is pending on the changed producer. Next: bounded30 after source/image/
+custody/capacity gates. No full natural wait yet, no replay, no new framework/dispatcher/ledger.
 Dependencies: exact source/environment; real guest imports/permissions and full-scenario service
 lifetimes; current read-only predecessor; retained authority; final validator including graceful stop.
 Completion gate is fixed:14 native stages/independent resolutions, OLD/NEW ×4 consumers ×2 NLs,

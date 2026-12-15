@@ -2,6 +2,45 @@
 
 ## Current boundary
 
+Technical29/sourcea96a5513f174048ae39a2d359cf164547b0b3824 is terminal NO_GO after219.924353483s.
+Operation recovery-20261215-181440-fb87fa2c. Collect5.413079117s/preparation7.793826461s;
+original collection1797358481/expiry1797358601. Six native terminals: predecessor+12s, preflight+17s,
+grants effect+29s, route effect+52s, route verification+69s, staging effect+85s/terminal+86s.
+Root/HTTP0700 and load/view0755 now pass real independent staging. At+91s the next pre-QUALIFY
+fresh consumer read is UNKNOWN/CONSUMER_TIMER_STATE: renewal activating/start/PID7100, directory
+inactive/dead/PID0 and its timer inactive/dead. The ordinary serialized renewal owns that temporary
+hold; prior two reads found both timers active. No QUALIFY intent, login install, SWITCH or NEW
+issuance. Two declared deaths resolve; original grant errors and new consumer UNKNOWN remain.
+Flush/graceful3/3 and cleanup pass.29 is never replayed; its stopped disks are lossless gzip3/3 with
+verified full decoded hashes/lengths and unchanged original results/source/authority.
+
+Correction is confined to the existing readback producer: observe writers on both sides of timer
+reads and, before switch only, wait read-only for actual idle/success (nominal10s maximum). No timer
+mutation, receipt fabrication, clock change, cached observation or admission refresh. Permanently
+stopped timer stays inactive and is rejected by the unchanged independent timer-state check; busy
+timeout/failed writers fail closed. Post-switch owned holds keep the existing semantics. Executable
+producer regressions cover activity before/during sampling, bounded busy failure, failed idle result,
+no fabricated timer state and post-switch holds. Five initial red cases find the missing coherent
+producer, not five physical failures.61 consumer checks pass, then194 affected checks including two
+additional writer-failure cases pass in37.92s on unchanged frozen39. One mistyped filename invocation
+collected0 and is not a gate. Full2525/4subtests/root3/7 belongs to priora96a5513; the final full gate
+must run on the eventual accepted source before a full natural qualification.
+
+29 preparation initially passed source/image/preboot but launch capacity correctly refused at
+12,000,956,416B, below unchanged12GiB.28's gzip3/3 and20's RU.xz are relocated byte-identically to
+/home/joker/family-connect-native-r2-retained/technical28-archives and technical20-archives; each
+case's archive-relocation.result.json maps current paths. Compressed AND full decoded hashes pass;
+859,945,179B and216,623,704B are retained, not deleted. Original receipts/source/authority untouched.
+After relocation: root5,479,026,688B/8,579,007inodes; LinuxData13,077,524,480B/18,557,742inodes.
+Own completed pytest scratch168,001,536B retired with logs retained; fresh29 sparse allocation saved
+201,527,296B without changing image bytes/size/inode. Physical19 remains untouched.
+
+Next short30 estimates: preparation1–2m plus active execution3–5m; natural waits are excluded.
+The original120s budget remains unproven for the remaining qualification/login/SWITCH path.
+Production remains unchanged; due19:04:33/read-only19:20 observer stays active, NL2 traffic FAIL.
+
+### Technical28 retained first boundary
+
 Technical28/source5ed72826326495795048a78830877d63c7efae5c is terminal NO_GO after218.184627009s.
 Operation recovery-20261215-175150-0f691f47; collect5.419969912s/preparation7.835684539s.
 Original collection1797357111/expiry1797357231. Five independent terminals: predecessor+13s,

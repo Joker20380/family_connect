@@ -30,6 +30,23 @@ if os.path.lexists(path):
  proof=dict(record=record,before=before,after=after)
 print(json.dumps(dict(proof=proof,read_only=True)))
 '''
+CONSUMER_UNITS_READBACK = r'''
+deadline=time.monotonic()+10
+writers=('family-connect-credential-renewal.service','family-connect-restricted-directory-sync.service')
+while True:
+ units={unit:cr_validate_unit(unit,stage,installed) for unit in CR_UNITS}
+ timer_states={unit:cr_state(unit) for unit in CR_TIMERS}
+ if installed:break
+ after={unit:cr_validate_unit(unit,stage,False) for unit in writers}
+ samples=[units[unit] for unit in writers]+list(after.values())
+ require(all(value['ActiveState']!='failed' for value in samples),'CONSUMER_SNAPSHOT_WRITER_FAILED')
+ if all(value['ActiveState']=='inactive' and value['SubState']=='dead' and value['MainPID']=='0' for value in samples):
+  require(all(value['Result']=='success' and value['ExecMainStatus']=='0' for value in samples),'CONSUMER_SNAPSHOT_WRITER_FAILED')
+  units.update(after)
+  break
+ require(time.monotonic()<deadline,'CONSUMER_SNAPSHOT_WRITER_BUSY')
+ time.sleep(.1)
+'''
 CONSUMERS_READBACK = r'''
 audit=cr_audit();manifest=cr_manifest();stage=cr_json(audit/'staged.json')
 installed=P['installed']
@@ -47,7 +64,7 @@ directories={path:dict(metadata=native_metadata(path),children=sorted(child.name
 files={path:dict(binding=binding(path),metadata=native_metadata(path)) for path in manifest['files']}
 view_files={entry['path']:dict(binding=binding(entry['path']),metadata=native_metadata(entry['path']))
  for entry in stage['load_view_files']}
-units={unit:cr_validate_unit(unit,stage,installed) for unit in CR_UNITS}
+''' + CONSUMER_UNITS_READBACK + r'''
 live={unit:cr_live(unit,stage,manifest) for unit in (CR_LOAD,CR_HTTP)} if installed else {}
 original_directories={role:cr_dir(path) for role,path in P['plan']['carriers']['roots'].items()}
 original_directories['load_view']=cr_dir(P['plan']['predecessor']['load_view'])
@@ -56,7 +73,7 @@ observation=dict(operation=P['plan']['operation'],plan_sha256=P['plan']['_sha256
  records=records,record_bindings=record_bindings,directories=directories,original_directories=original_directories,
  files=files,view_files=view_files,units=units,unit_uids={unit:cr_unit_uid(state) for unit,state in units.items()},live=live,
  controller_binding=binding(stage['controller_binding']['path']),application_binding=binding(stage['application_binding']['path']),
- timers={unit:cr_state(unit) for unit in CR_TIMERS},
+ timers=timer_states,
  dropins={unit:binding(path) for unit,path in stage['dropins'].items()} if installed else {})
 '''
 

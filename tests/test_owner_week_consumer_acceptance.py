@@ -3,6 +3,7 @@
 import copy
 import base64
 import json
+from types import SimpleNamespace
 from dataclasses import asdict, replace
 from pathlib import Path
 
@@ -16,6 +17,59 @@ from scripts import owner_week_production_contract as contract
 from scripts import owner_week_successor as core
 from test_owner_week_generation import emergency
 from test_owner_week_native_plan import native_package
+
+
+@pytest.mark.parametrize('busy_reads', [1, 2, 5])
+def test_consumer_producer_waits_for_actual_writer_idle_without_changing_timers(busy_reads):
+    readbacks, sleeps = [], []
+    writers = [adapter.UNITS['renewal'], adapter.UNITS['directory']]
+    def read_unit(unit, stage, installed):
+        readbacks.append(unit)
+        busy = len(readbacks) <= busy_reads
+        return dict(ActiveState='activating' if busy else 'inactive', SubState='start' if busy else 'dead',
+                    MainPID='71' if busy else '0', Result='success', ExecMainStatus='0')
+    timers = {unit.replace('.service', '.timer'): dict(ActiveState='active') for unit in writers}
+    namespace = dict(CR_UNITS=writers, CR_TIMERS=timers, cr_validate_unit=read_unit, cr_state=timers.__getitem__,
+        stage={}, installed=False, require=core.require,
+        time=SimpleNamespace(monotonic=lambda: len(sleeps) * .1, sleep=sleeps.append))
+    exec(acceptance.CONSUMER_UNITS_READBACK, namespace)
+    assert sleeps and all(value['MainPID'] == '0' for value in namespace['units'].values())
+    assert namespace['timer_states'] == timers
+
+
+def test_consumer_producer_busy_wait_is_bounded_and_never_accepts_a_stopped_timer():
+    writers = [adapter.UNITS['renewal'], adapter.UNITS['directory']]
+    sleeps = []
+    namespace = dict(CR_UNITS=writers, CR_TIMERS=[], stage={}, installed=False, require=core.require,
+        cr_validate_unit=lambda *args: dict(ActiveState='activating', SubState='start', MainPID='71'),
+        cr_state=lambda unit: {}, time=SimpleNamespace(monotonic=lambda: len(sleeps), sleep=sleeps.append))
+    with pytest.raises(core.Rejected, match='CONSUMER_SNAPSHOT_WRITER_BUSY'):
+        exec(acceptance.CONSUMER_UNITS_READBACK, namespace)
+    assert len(sleeps) == 10
+    namespace.update(cr_validate_unit=lambda *args: dict(ActiveState='inactive', SubState='dead', MainPID='0',
+        Result='success', ExecMainStatus='0'), CR_TIMERS=['stopped.timer'], cr_state=lambda unit: dict(ActiveState='inactive'))
+    exec(acceptance.CONSUMER_UNITS_READBACK, namespace)
+    assert namespace['timer_states']['stopped.timer']['ActiveState'] == 'inactive'
+    assert len(sleeps) == 10
+
+
+def test_consumer_producer_post_switch_does_not_wait_for_owned_holds():
+    namespace = dict(CR_UNITS=['service'], CR_TIMERS=['timer'], stage={}, installed=True, require=core.require,
+        cr_validate_unit=lambda *args: dict(ActiveState='active'), cr_state=lambda unit: dict(ActiveState='inactive'),
+        time=SimpleNamespace(monotonic=lambda: 0, sleep=lambda seconds: pytest.fail('Post-switch wait')))
+    exec(acceptance.CONSUMER_UNITS_READBACK, namespace)
+    assert namespace['timer_states']['timer']['ActiveState'] == 'inactive'
+
+
+@pytest.mark.parametrize('state', [dict(ActiveState='failed'),
+    dict(ActiveState='inactive', SubState='dead', MainPID='0', Result='exit-code', ExecMainStatus='1')])
+def test_consumer_producer_refuses_failed_writers_without_waiting(state):
+    writers = [adapter.UNITS['renewal'], adapter.UNITS['directory']]
+    namespace = dict(CR_UNITS=writers, CR_TIMERS=[], stage={}, installed=False, require=core.require,
+        cr_validate_unit=lambda *args: state, cr_state=lambda unit: {},
+        time=SimpleNamespace(monotonic=lambda: 0, sleep=lambda seconds: pytest.fail('Failed writer wait')))
+    with pytest.raises(core.Rejected, match='CONSUMER_SNAPSHOT_WRITER_FAILED'):
+        exec(acceptance.CONSUMER_UNITS_READBACK, namespace)
 
 
 @pytest.fixture

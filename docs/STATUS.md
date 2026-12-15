@@ -3,22 +3,20 @@
 ## Current R2 continuation — 15 December, single session
 
 Selected task: OWNER-NATIVE-TERMINAL-CONTINUATION-R2. No production apply or delegation.
-Technical28/source5ed72826 is terminal NO_GO after218.184627s; no active native attempt/replay.
-Operation recovery-20261215-175150-0f691f47. Collect5.419970s/preparation7.835685s.
-Five independent terminals through VERIFY_NEW_ROUTE+71s; original collect1797357111/expiry1797357231.
-STAGE_CONSUMERS writes complete staging records/files, then independent resolution is UNKNOWN:
-CONSUMER_DIRECTORY_OWNERSHIP at+87s. Actual and predecessor root/HTTP are0700; load/view0755.
-The reader and resource catalog incorrectly require0755 for every carrier directory. No SWITCH,
-qualification, login installation or NEW issuance. Two planned deaths resolved without replay;
-original grant errors and consumer UNKNOWN are retained. Flush/graceful3/3 and cleanup pass.
-
-Correction aligns reader/catalog with role-specific0700/0755, retaining exact inherited metadata,
-root ownership, file/child/type checks and rejecting permission drift. Source-owner/imports, live
-ordinary timers, preparation/collector and graceful poweroff have bounded native evidence, not full
-qualification. Original48-file exact-source gate:2525PASS/1root-onlySKIP/4subtests in293.69s on
-unchanged frozen39; separate root3 tests/7 credential variants PASS. Next: measure the remaining
-early path with the existing bounded technical mode, not a full natural-renewal run.
-Technical20–28 outcomes and earlier source gates are historical evidence in the dated report, not NEXTs.
+Technical29/sourcea96a5513 is terminal NO_GO after219.924353s, not active/replayable.
+Operation recovery-20261215-181440-fb87fa2c. Collect5.413079s/preparation7.793826s; original
+collect1797358481/expiry1797358601. Six stage terminals through STAGE_CONSUMERS+86s, including its
+real files and correct0700/0755 metadata. The next fresh pre-QUALIFY boundary resolves the consumer
+resource UNKNOWN/CONSUMER_TIMER_STATE at+91s: ordinary renewal is activating while its serializer
+has temporarily stopped directory.timer. No qualification/login/SWITCH/NEW issuance.
+Two declared deaths resolve without replay; original errors/UNKNOWN stay retained. Graceful3/3,
+flush and cleanup pass. Reader correction takes writer observations around timer reads and waits
+read-only, nominally at most10s, for actual idle success before returning current timers. It never
+starts/stops a timer, accepts an inactive timer as active, changes observations or extends admission.
+Failed/busy writers fail closed; installed post-switch own holds are unchanged.194 affected checks
+PASS in37.92s on unchanged frozen39. Final full gate is pending on this changed source;2525 full
+checks/4subtests and root3/7 belong to a96a5513. Next is bounded30 after image/custody/capacity checks,
+not a full natural run. Earlier attempts remain historical evidence in the dated report.
 Final scope remains14 stages/native receipts/independent resolutions, OLD/NEW ×4 consumers ×2 NLs,
 HTTP drain, original collect→switch<120s, declared process deaths/concurrency/no replay, actual NEW
 scheduled issuance/strict material, logout/relogin, accepted reader after another natural renewal,
