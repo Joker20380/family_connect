@@ -1,5 +1,23 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Physical18 actual early boundary and initial schedule,15December
+
+Exact executable bytes are frozen before the2435-check gate and separate root identity check,
+then committed as76d48ab9e92d91d40214074fcaa31a0a04ddd089, pushed/remote-verified and sealed. Pre-VM ext4
+capacity13,220,253,696bytes exceeds12GiB; image seals and retained test keys are unchanged.
+The actual initial boundary readbacks pass for RU/NL1/NL2: IPv4 lists contain only IPv4, and
+NL fcopen31 interfaces/link-local IPv6 remain independently checked. Initial genuine scheduled
+1797324660-ba8a7eb79369174d is COMMITTED and passes strict distributed materials. Natural due
+11:21:15UTC; fresh collect at11:20:15UTC. No native transition, NEW acceptance or timing PASS yet.
+
+Own retained failed images07/08/09/15 are losslessly repacked gzip-to-XZ, with full decompressed
+SHA256/length checks before removing each duplicate gzip. Separate linked per-role custody
+receipts retain old/new archive hashes, raw image hashes and original metadata; primary outcomes,
+keys/authority and42pins are unchanged. This releases1,119,791,079bytes. Physical17 remains in
+verified gzip archives; its duplicate public boot/dependency copies use the verified shared store.
+No production apply or OWNER extension. Bounded production observation after10:49:13 due is
+scheduled for11:05UTC; the full18 natural-renewal path still extends beyond OLD12:29:59 expiry.
+
 ## Physical17 network refusal and exact-source correction,15December
 
 At9025.336s the original physical report records DISPOSABLE_NETWORK_ROUTE_SET after the natural

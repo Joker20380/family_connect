@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+Current physical18 is running from frozen76d48ab9e92d91d40214074fcaa31a0a04ddd089, pushed and
+remote-verified. Pre-VM ext4 capacity13,220,253,696bytes; image seals/test keys unchanged.
+Actual early boundary validation passes RU/NL1/NL2, with separate IPv4/IPv6 readbacks and the
+declared NL TUNs preserved. Initial genuine scheduled-1797324660-ba8a7eb79369174d is COMMITTED
+and passes strict materials. Natural due11:21:15UTC; fresh collect at11:20:15UTC. This is still OLD
+baseline issuance, not native transition/NEW acceptance. Sources stay frozen; production NOT_APPLIED.
+Read-only production observation after due10:49:13 is scheduled for11:05UTC, without manual renewal.
+
+Historical17 failure and completed correction:
 Physical17 is retained NO_GO, not running. At9025.34s, after its natural due wait, the disposable
 network validator refuses DISPOSABLE_NETWORK_ROUTE_SET before StageExecutor starts. An isolated
 real iproute2 reproduction shows `route show table all` includes IPv6 in the purported IPv4 list.

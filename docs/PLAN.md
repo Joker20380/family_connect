@@ -23,6 +23,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+Current execution is fresh18/source76d48ab9. Real initial RU/NL1/NL2 boundary validation and
+scheduled1797324660 strict materials pass. Continue the existing full path from fresh collect
+11:20:15UTC, natural due11:21:15UTC. Native transition/accepted generation remains pending.
+
+Historical17 failure and correction used by18:
 17 is retained NO_GO before StageExecutor: actual iproute2 mixes IPv6 into unqualified table-all
 output. Explicit IPv4 collection plus independently checked NL TUN link-local IPv6 fixes the
 reproduced disposable admission defect; production/key/route/ownership guards remain enforced.
