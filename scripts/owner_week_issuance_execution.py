@@ -75,6 +75,16 @@ def dbus(*arguments):
 
 
 def unit_snapshot(attempt=0):
+    bus = references.Bus()
+    try:
+        for name in UNITS:
+            bus.call('RefUnit', name)
+        return referenced_unit_snapshot(attempt)
+    finally:
+        bus.close()
+
+
+def referenced_unit_snapshot(attempt=0):
     arguments = ['systemctl', 'show', *UNITS, '--no-pager', '-p', ','.join(FIELDS)]
     values = {}
     for paragraph in sandbox.run(arguments).stdout.decode().strip().split('\n\n'):
@@ -101,7 +111,7 @@ def unit_snapshot(attempt=0):
                 for name, entry in values.items()}
     if confirmation != original:
         sandbox.require(attempt < 3, 'ISSUANCE_UNSTABLE_TIMER_READBACK')
-        return unit_snapshot(attempt + 1)
+        return referenced_unit_snapshot(attempt + 1)
     return dict(monotonic_ns=time.monotonic_ns(), boot_id=boot(), units=values)
 
 

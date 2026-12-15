@@ -17,6 +17,43 @@ from scripts import owner_week_issuance_launch as launch
 from test_owner_week_issuance_launch import composition
 
 
+@pytest.mark.parametrize('failed_read', [False, True])
+def test_snapshot_holds_inactive_units_during_dbus_read_and_releases_connection(monkeypatch, failed_read):
+    held, calls = set(), []
+    class ReadBus:
+        def call(self, member, unit):
+            calls.append((member, unit))
+            assert member == 'RefUnit'
+            held.add(unit)
+
+        def close(self):
+            calls.append(('closed', None))
+            held.clear()
+    monkeypatch.setattr(execution.references, 'Bus', ReadBus)
+    monkeypatch.setattr(execution, 'boot', lambda: 'offline-boot')
+    def show(arguments):
+        assert arguments[:2] == ['systemctl', 'show']
+        records = [dict(Id=name, LoadState='loaded', ActiveState='inactive', SubState='dead')
+                   for name in execution.UNITS]
+        return SimpleNamespace(stdout='\n\n'.join('\n'.join(key + '=' + value for key, value in record.items())
+            for record in records).encode())
+    def dbus(*arguments):
+        assert held == set(execution.UNITS), 'INACTIVE_UNITS_UNLOADED_AFTER_SYSTEMCTL_SHOW'
+        if failed_read:
+            raise RuntimeError('INDEPENDENT_DBUS_READ_FAILED')
+        return '/offline/unit' if arguments[0] == 'call' else 0
+    monkeypatch.setattr(execution.sandbox, 'run', show)
+    monkeypatch.setattr(execution, 'dbus', dbus)
+    if failed_read:
+        with pytest.raises(RuntimeError, match='INDEPENDENT_DBUS_READ_FAILED'):
+            execution.unit_snapshot()
+    else:
+        snapshot = execution.unit_snapshot()
+        assert all(record['ActiveState'] == 'inactive' for record in snapshot['units'].values())
+    assert calls == [('RefUnit', name) for name in execution.UNITS] + [('closed', None)]
+    assert not held
+
+
 def monitor_boundaries(tmp_path, monkeypatch):
     monkeypatch.setattr(execution, 'TEST', tmp_path)
     monkeypatch.setattr(execution.runtime, 'ROOT', tmp_path)

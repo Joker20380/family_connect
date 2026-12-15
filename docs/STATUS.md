@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+Physical13 (source1c6d7fc944e1860d9eb07b2bc890cac99a329ad7) confirms both actual OLD routes,
+publishes the initial catalog and independently seals the disposable initial baseline. It then refuses
+the first directory timer activation's pre-read at61.01s: systemctl show loaded an inactive timer,
+but it was unreferenced/unloaded before the subsequent busctl GetUnit. Neither timer was activated.
+The snapshot now holds the existing sd-bus RefUnit references only across its independent reads and
+stability confirmation; closing the same connection releases them on success or exception. It does
+not start/stop services or invent timestamps. Red regressions and248 affected checks pass in14.11s
+with frozen hashes. Preserve13 NO_GO; prepare fresh14. Genuine scheduling and StageExecutor remain
+unexecuted, so no physical qualification/accepted-generation claim is made.
+
 Physical12 (source00a0f0d5a11b770c46408f8448aa987d80da811d) passes initial timer/writer checks,
 then refuses the still-inactive OLD proxies at56.51s. Its independent pre-shutdown diagnostics show
 both OLD sockets active/listening but both proxy services inactive/dead/PID0 with no invocation.

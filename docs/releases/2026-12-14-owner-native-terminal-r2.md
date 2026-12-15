@@ -1,5 +1,27 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Physical13 initial baseline and transient unit reference gap,15December
+
+Source1c6d7fc944e1860d9eb07b2bc890cac99a329ad7 is pushed/remote-verified.13 passes preboot/seal
+checks; immediately before VM ext4 has13,398,818,816bytes available. Both OLD read-only routes now
+respond and their independent proxy/socket checks pass. Initial catalog/expiry installation and the
+separate initial-baseline reader complete. This baseline is disposable initial installation, explicitly
+not a native accepted generation or transition acceptance.
+
+At61.01s the first directory schedule request fails during its prestate read, before activation:
+busctl GetUnit reports family-connect-credential-renewal.timer not loaded. systemctl show transiently
+loads this inactive unit, but without a held reference it can be collected before the separate D-Bus
+timestamp query. The collector now reuses the existing persistent sd-bus Bus helper to RefUnit the
+four units during snapshot/confirmation only. The connection is closed in finally on success/failure;
+this releases its references without starting/stopping services or changing timer state/timestamps.
+Two red regressions reproduce the missing reference protection;248 affected checks pass in14.11s
+with frozen hashes.13 is retained NO_GO, never replayed. Fresh14 must perform genuine scheduling,
+the native transition and full independent acceptance. Production remains unchanged/NOT_APPLIED.
+
+For capacity, failed07/08/09/10/12 boot assets and HTTP dependencies relocate byte/mode-identically
+to separate home storage with immutable per-operation custody receipts. Original NO_GO, source,
+keys/authority and historical42pins remain unchanged; global reusable bases/dependencies remain.
+
 ## Physical12 OLD socket activation,15December
 
 Source00a0f0d5a11b770c46408f8448aa987d80da811d is pushed/remote-verified. Fresh12 passes image

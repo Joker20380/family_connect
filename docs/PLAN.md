@@ -60,14 +60,18 @@ diagnostics show OLD sockets listening with both proxies still inactive. Initial
 actual read-only security snapshots through each OLD socket with strict pins/test keys, then checks
 proxy/listener states and destinations; seed independently rereads them. No issuance is claimed and
 the active-proxy guard remains unchanged. Red regression and171 affected checks pass. Preserve12
-as NO_GO; next fresh13. Neither baseline scheduling nor the StageExecutor has run yet.
+as NO_GO.13 confirms both OLD routes and seals the independent initial baseline, then its first
+schedule pre-read loses an inactive unit between systemctl show and busctl GetUnit. The existing
+sd-bus helper now holds short-lived unit references across snapshot/confirmation and closes on all
+paths; it never starts/stops a service. Red regressions and248 affected checks pass. Preserve13 NO_GO;
+next fresh14. Neither actual baseline scheduling nor the StageExecutor has run yet.
 No physical acceptance or production authorization is claimed.
 Completion requires the final capsule's full physical path, independent native accepted-generation
 receipt, actual recovery/login and collect→switch proof, and a fresh immutable operator-review package.
 Production post-due observation is02:50:07UTC: scheduled1797302918 (start02:48:38)/CRL27587,
 CLEANED3/3/no owners, expiry06:49:06UTC/due05:19:06UTC; no manual renewal or production changes.
-The separate12s journal read timed out, not a renewal failure.13 must use the corrected frozen capsule;
-continue the physical path and do not replay consumed06/07/08/09/10/12 or superseded unbooted11.
+The separate12s journal read timed out, not a renewal failure.14 must use the corrected frozen capsule;
+continue the physical path and do not replay consumed06/07/08/09/10/12/13 or superseded unbooted11.
 
 ### Historical R2 checkpoints — not additional active NEXTs
 
