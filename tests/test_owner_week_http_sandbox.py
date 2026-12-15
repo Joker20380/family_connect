@@ -20,7 +20,7 @@ def test_native_paid_readback_isolates_the_existing_api_package_namespace(monkey
     monkeypatch.setattr(Path, 'exists', lambda path: str(path) == '/opt/fc-test/native-executor.json')
     def isolated(command, **options):
         observed.append(command)
-        assert command == ['/usr/bin/python3.14', '-I', str(Path(native.__file__).resolve()), '--paid-readback-isolated']
+        assert command == ['/usr/bin/python3.14', '-I', '-B', str(Path(native.__file__).resolve()), '--paid-readback-isolated']
         assert options['env'] == dict(PATH='/usr/bin:/bin', LANG='C')
         return SimpleNamespace(stdout=json.dumps(expected).encode())
     monkeypatch.setattr(sandbox, 'run', isolated)

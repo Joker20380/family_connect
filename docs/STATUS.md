@@ -1,5 +1,12 @@
 # Текущее состояние / Current state
 
+Physical09 (source0cf1b5ab17b2cb9caec2af8c4f196d01e3e4329d) completes initial consumer setup,
+then strict runtime binding refuses ISSUANCE_CAPSULE_UNMANIFESTED. Independent read-only ext4 inspection
+finds three .pyc files created by the isolated paid reader, whose Python invocation lacked -B.
+The fix adds -B; the complete-capsule guard is unchanged. Red regression and212 affected checks pass
+(12.94s, frozen hashes). Preserve09 as NO_GO, including its exact disk bytes; next fresh10, not replay.
+The genuine initial scheduled baseline and native StageExecutor transition remain unexecuted.
+
 Latest production read-only strict,15December02:50:07UTC: scheduled-1797302918-8dcbac87a6c71715,
 started02:48:38UTC after due02:33:56. COMMITTED/CLEANED3/3, no transaction owners, CRL27587,
 expiry06:49:06UTC/due05:19:06UTC. Emergency OWNER remains active with the same PID/invocation/NRestarts1
@@ -10,7 +17,7 @@ Both NL initial consumers pass, but RU rendering rejects the actual HTTP User=''
 The renderer now accepts that spelling only with the verified root UID/GID/groups, preserving the
 original property rather than inventing identity. Its red regression uses retained real configuration.
 Image preboot now renders those actual consumer configs before boot.182 affected frozen-source checks
-pass in13.73s. Next fresh09; no StageExecutor transition or physical acceptance is claimed yet.
+pass in13.73s.09 subsequently passes that preparation; no physical acceptance is claimed yet.
 
 Physical07 (source0066f71fe07075df410cf4dbdb7a5606b7871cf1) passes the corrected LoadState
 readback, then refuses during initial NL gateway readback: the persistent RPC process already loaded

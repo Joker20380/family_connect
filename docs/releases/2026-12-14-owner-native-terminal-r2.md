@@ -1,5 +1,22 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Physical09 capsule immutability guard,15December
+
+Source0cf1b5ab17b2cb9caec2af8c4f196d01e3e4329d is pushed/remote-verified. Fresh09 passes actual
+consumer rendering before boot, with unchanged seals and14,270,943,232bytes available on ext4.
+Initial consumer setup completes, then runtime binding refuses ISSUANCE_CAPSULE_UNMANIFESTED at57.97s.
+Independent read-only debugfs inspection of retained NL1 shows three script .pyc files: load_sandbox,
+successor and root_sandbox. The isolated paid reader was invoked with -I but without -B; it introduced
+bytecode into the sealed source directory. RU has no matching __pycache__ directory. Historical disk
+bytes and the primary failure remain unchanged, not cleaned to force acceptance.
+
+The regression first fails on the exact missing -B argument. The narrow fix prevents bytecode writes;
+strict complete-capsule checking is unchanged.212 affected checks pass in12.94s with frozen hashes.
+09 remains NO_GO/physical_attempts1 before genuine initial scheduled baseline and StageExecutor entry.
+07/08 lossless archives are verified complete;09 archival retains exact decompressed bytes and original
+NO_GO/authority with separate custody evidence. Fresh10 uses a new capsule and operation. Production
+remains NOT_APPLIED; the latest independently verified production material is CRL27587 at02:50:07UTC.
+
 ## Physical08 default-root representation,15December
 
 08 executes sourcecb6d9722f503dd3441a42804a11ec48bbc4af811 and passes the initial consumers on

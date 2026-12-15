@@ -47,14 +47,16 @@ namespace collision in initial gateway setup. Native fixtures now use the existi
 211 affected checks pass.08 reaches both NL initial consumers, then rejects the actual HTTP User=''
 (default root) in RU rendering. Root UID/GID/group validation is retained while accepting that spelling;
 real retained-config regression and182 affected checks pass. Image preboot now renders the actual
-consumer configs. Preserve08 without replay, prepare fresh09 and continue the same task.
+consumer configs.09 passes initial consumer setup but source binding detects .pyc files created by
+the isolated paid reader without -B. Read-only ext4 inspection confirms the defect; -B fixes the
+invocation without weakening capsule checks.212 affected checks pass. Preserve09, use fresh10.
 No physical acceptance or production authorization is claimed.
 Completion requires the final capsule's full physical path, independent native accepted-generation
 receipt, actual recovery/login and collect→switch proof, and a fresh immutable operator-review package.
 Production post-due observation is02:50:07UTC: scheduled1797302918 (start02:48:38)/CRL27587,
 CLEANED3/3/no owners, expiry06:49:06UTC/due05:19:06UTC; no manual renewal or production changes.
-The separate12s journal read timed out, not a renewal failure.09 must use the corrected frozen capsule;
-continue the physical path and do not replay consumed06/07/08.
+The separate12s journal read timed out, not a renewal failure.10 must use the corrected frozen capsule;
+continue the physical path and do not replay consumed06/07/08/09.
 
 ### Historical R2 checkpoints — not additional active NEXTs
 
