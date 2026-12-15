@@ -480,10 +480,13 @@ def test_strict_inventory_negatives(scenario, kind):
 
 
 @pytest.mark.parametrize('defect', [None, 'digest', 'node', 'future_receipt', 'expired', 'reversed', 'boolean'])
-def test_authenticated_receipt_uses_collector_clock_not_gateway_wall_clock(scenario, defect):
+@pytest.mark.parametrize('section', ['NL_inventory', 'observation'])
+def test_authenticated_receipt_uses_collector_clock_not_gateway_wall_clock(scenario, defect, section):
     raw = copy.deepcopy(scenario['raw'])
-    raw['NL_inventory']['NL2']['observed_at'] = raw['finished_at'] + 1
-    observed = raw['NL_inventory']['NL2']
+    observed = raw['NL_inventory']['NL2'] if section == 'NL_inventory' else raw['observation']['nodes']['NL2']
+    observed['observed_at'] = raw['finished_at'] + 1
+    if section == 'observation':
+        observed['finished_at'] = observed['observed_at'] + 1
     proof = dict(node='NL2', response_sha256=contract.sha(observed), started_at=raw['started_at'],
         finished_at=raw['finished_at'], started_elapsed_ns=1, finished_elapsed_ns=2)
     raw['authenticated_reads'] = [proof]
@@ -499,7 +502,7 @@ def test_authenticated_receipt_uses_collector_clock_not_gateway_wall_clock(scena
             validate_raw(scenario, raw)
     else:
         validate_raw(scenario, raw)
-        assert raw['NL_inventory']['NL2']['observed_at'] == raw['finished_at'] + 1
+        assert observed['observed_at'] == raw['finished_at'] + 1
 
 
 def test_unattested_json_and_intermediate_readback_rejected(scenario):

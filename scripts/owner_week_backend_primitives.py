@@ -574,10 +574,8 @@ class PinnedPrimitives:
             reader = self.command_acceptance(stage_intent)
             late_carriers = command.stage == 'STAGE_CONSUMERS' and reader.dependencies is not None
             program = command_acceptance.CONSUMERS_READBACK
-            gateway_sources = None
             if command.stage == 'QUALIFY_CONSUMERS':
                 program += command_acceptance.QUALIFICATION_READBACK
-                gateway_sources = composition['recovery']._source_proofs()
             if command.stage == 'SWITCH_CONSUMERS':
                 program += command_acceptance.SWITCH_READBACK
             observed = composition['recovery'].remote(program + '\nprint(json.dumps(observation))',
@@ -585,7 +583,16 @@ class PinnedPrimitives:
             if late_carriers:
                 observed['confirmed_switch_sha256'] = reader.dependencies['SWITCH_CONSUMERS']['terminal_sha256']
             if command.stage == 'QUALIFY_CONSUMERS':
+                started = time.monotonic_ns()
+                started_at = int(time.time())
+                gateway_sources = composition['recovery']._source_proofs()
+                reading = dict(started_at=started_at, finished_at=int(time.time()),
+                    started_monotonic_ns=started, elapsed_ns=time.monotonic_ns() - started,
+                    boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+                    qualification_sha256=contract.sha(observed['qualification']),
+                    response_sha256=contract.sha(gateway_sources))
                 observed['gateway_sources'] = gateway_sources
+                observed['gateway_source_read'] = reading
             return reader.envelope(command, intent, observed)
         if command.stage == 'VERIFY_NEW_ROUTE':
             reader = self.command_acceptance(stage_intent)

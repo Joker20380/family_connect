@@ -24,20 +24,20 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,15December.**
-37/05edefc7 is terminal NO_GO: recovery-20261215-202709-1f255c0e,136.446318s, collect5.220367s.
-First refusal MATERIAL_OBSERVATION during admission before StageExecutor/effects: NL2 remote wall
-clock is one second beyond the coordinator interval. Fixture OLD baseline occurred; no native
-stage/qualification/SWITCH/NEW issuance. Original UNKNOWN retained; graceful3/3 and cleanup confirmed.
-No replay. Existing authenticated reader now binds raw material response hashes to actual local
-wall/monotonic intervals, preserving remote times. Both initial and later scoped strict readers
-are covered. Source/current crypto/expiry and original120s guards remain.283 focused PASS/127.65s;
-mandatory48-file gate2586 PASS/1 root-only SKIP/4subtests in352.76s, frozen39 unchanged;
-separate root3tests/7variants PASS/0.486s. SOURCE/OFFLINE only, not physical acceptance.
-Next: complete accessible early gates, retain37, check custody/capacity/idle host, then fresh
-bounded38 (~3min preparation/~5min scenario, no natural waits). Do not start a full natural attempt
-until bounded completion.35's six stages/socket refusal and timing>120s remain partial old-source
-proof only; implemented socket correction/single-use boundary handoff were not reached in37.
-36 preboot typo is consumed physical0; verified preservation paths/hashes prevent a repeat.
+38/0ef6d167 is terminal NO_GO: recovery-20261215-205156-d2f22611,226.926336s.
+Collect5.484415s/preparation8.001258s; original1797367916/expiry1797368036. Six terminals through
+staging+70s, two planned deaths/resolutions. Qualification publication READ_ONLY_QUALIFIED+96s;
+independent reader+97s refuses QUALIFICATION_GATEWAY_CHANGED because NL2 clock+98s. All source
+hashes/semantic guards match. No qualification terminal/login/SWITCH/NEW issuance; UNKNOWN retained,
+graceful3/3/cleanup confirmed. No replay. Prior material/socket/handoff corrections are reached.
+Existing readback now binds the publication and subsequent authenticated gateway batch hashes to
+local intervals, without rewriting raw timestamps. Nested inventory nodes reuse captured per-response
+causal reads after an audit of existing timestamp guards. Two regressions reproduced;23 focused
+PASS/6.76s. Mandatory48-file gate2602 PASS/1 root-only SKIP/4subtests in464.15s; separate
+root3tests/7variants PASS/0.736s; frozen39 unchanged. SOURCE/OFFLINE, not physical acceptance.
+Next: exact-source gates, checked custody/capacity/idle host, then fresh bounded39;~3min preparation
+plus~5min scenario, no natural waits. No full natural launch until that complete early path passes.
+Actual120s switch remains unproven; no mixed-source or16/16 substitution.
 Dependencies: exact source/environment; real guest imports/permissions and full-scenario service
 lifetimes; current read-only predecessor; retained authority; final validator including graceful stop.
 Completion gate remains14 native stages/independent resolutions, OLD/NEW ×4 consumers ×2 NLs,
@@ -46,7 +46,7 @@ strict material, logout/relogin, accepted reader after next natural renewal, fin
 shutdown/cleanup and independent full receipt. No16/16 substitution, new obligations or framework.
 Full collection starts at actual due−300s; due/TTL/admission unchanged. Budget active checks,
 first wait~2h25m, native transition, second wait~2h30m and final5–15m separately before full launch.
-Production excluded. Actual15December OWNER active at20:21:45, expires16December13:14:59UTC,
+Production excluded. Actual15December OWNER active at21:02:08, expires16December13:14:59UTC,
 NRestarts0. Strict19:20:47: scheduled1797362356/CRL27593/COMMITTED/CLEANED3/3/no owners,
 expiry23:19:47, next due21:49:47. Keep22:05 read-only observer; NL2 traffic remains FAIL.
 After full acceptance: immutable review for this predecessor, separate effect-bound production

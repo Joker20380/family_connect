@@ -454,6 +454,33 @@ def test_offline_qualification_requires_raw_native_probe_evidence(qualified_cons
             '<qualification-readback>', 'exec')
 
 
+@pytest.mark.parametrize('defect', [None, 'hash', 'qualification', 'early', 'late', 'elapsed', 'duration', 'clock'])
+def test_offline_qualification_uses_causal_gateway_batch_not_foreign_clock(qualified_consumers, defect):
+    reader, command, intent, evidence = qualified_consumers
+    evidence = copy.deepcopy(evidence)
+    observed = evidence['observation']
+    observed['gateway_sources']['NL2']['observed_at'] = observed['observed_at'] + 1
+    reading = dict(response_sha256=contract.sha(observed['gateway_sources']),
+        qualification_sha256=contract.sha(observed['qualification']),
+        started_at=observed['qualification']['final']['at'], finished_at=observed['observed_at'],
+        started_monotonic_ns=1, elapsed_ns=2, boot_id=observed['boot_id'])
+    observed['gateway_source_read'] = reading
+    if defect == 'hash': reading['response_sha256'] = '0' * 64
+    elif defect == 'qualification': reading['qualification_sha256'] = '0' * 64
+    elif defect == 'early': reading['started_at'] = intent['recorded_at'] - 1
+    elif defect == 'late': reading['finished_at'] += 1
+    elif defect == 'elapsed': reading['elapsed_ns'] = -1
+    elif defect == 'duration': reading['elapsed_ns'] = 120000000000
+    elif defect == 'clock': reading['boot_id'] = 'unknown'
+    if defect is None:
+        facts = reader.verify(command, intent, evidence, observed['observed_at'])
+        assert set(facts['qualification']) == {'root', 'root-directory', 'load', 'http'}
+        assert observed['gateway_sources']['NL2']['observed_at'] == observed['observed_at'] + 1
+    else:
+        with pytest.raises(core.Rejected, match='QUALIFICATION_GATEWAY'):
+            reader.verify(command, intent, evidence, observed['observed_at'])
+
+
 @pytest.mark.parametrize('changed', ['missing_attempt', 'duplicate_attempt', 'raw_hash', 'foreign_gateway',
                                     'remaining_process', 'missing_unit', 'uid', 'producer_only'])
 def test_offline_qualification_does_not_accept_summary_or_stale_resource(qualified_consumers, changed):

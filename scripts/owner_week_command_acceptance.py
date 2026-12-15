@@ -450,7 +450,7 @@ class NativeCommandAcceptance:
         if command.stage in ('STAGE_CONSUMERS', 'VERIFY_BINDINGS'):
             return self.consumers(command, observed)
         if command.stage == 'QUALIFY_CONSUMERS':
-            return self.qualify(command, observed, intent['recorded_at'])
+            return self.qualify(command, observed, intent['recorded_at'], now)
         if command.stage == 'SWITCH_CONSUMERS':
             return self.switch(command, observed, intent['recorded_at'])
         if command.stage == 'RESTORE_OWN_TIMERS':
@@ -831,7 +831,7 @@ class NativeCommandAcceptance:
             bindings=self.candidate.value['consumer_bindings'])
         return facts
 
-    def qualify(self, command, observed, intent_at):
+    def qualify(self, command, observed, intent_at, now):
         facts = self.consumers(command, observed)
         proof = observed['qualification']
         final, pending, intent = proof['final'], proof['pending'], proof['intent']
@@ -850,13 +850,25 @@ class NativeCommandAcceptance:
                      set(final['results']) == {'root', 'root-directory', 'load', 'http'}, 'QUALIFICATION_INCOMPLETE')
         core.require(set(final['source_before']) == set(final['source_after']) == set(observed['gateway_sources']) ==
                      {'NL1', 'NL2'}, 'QUALIFICATION_GATEWAY_SET')
+        reading = observed.get('gateway_source_read')
+        if reading is not None:
+            core.require(type(reading) is dict and
+                reading['qualification_sha256'] == contract.sha(proof) and
+                reading['response_sha256'] == contract.sha(observed['gateway_sources']) and
+                type(reading['boot_id']) is str and re.fullmatch(r'[a-f0-9-]{36}', reading['boot_id']) and
+                all(type(reading[key]) is int for key in ('started_at', 'finished_at', 'started_monotonic_ns', 'elapsed_ns')) and
+                intent_at <= reading['started_at'] <= reading['finished_at'] <= now and
+                now - reading['started_at'] < 120 and reading['started_monotonic_ns'] > 0 and
+                0 <= reading['elapsed_ns'] < 120000000000, 'QUALIFICATION_GATEWAY_AUTHENTICATED_READ')
         for node, current in observed['gateway_sources'].items():
             core.require(current['node'] == node and current['read_only'] is True and
                          current['source_binding'] == final['source_before'][node]['source_binding'] ==
                          final['source_after'][node]['source_binding'] and
                          current['source_binding']['sha256'] == self.consumer_provenance['gateway_sha256'] and
                          current['register_parse_before_effects'] is True and current['exact_eof_handler'] is True and
-                         final['at'] <= current['observed_at'] <= observed['observed_at'], 'QUALIFICATION_GATEWAY_CHANGED')
+                         type(current['observed_at']) is int and current['observed_at'] > 0 and
+                         (reading is not None or final['at'] <= current['observed_at'] <= observed['observed_at']),
+                         'QUALIFICATION_GATEWAY_CHANGED')
         stage = observed['records']['staged']
         expected_units = {'fc-qual-' + self.plan['operation'] + '-' + kind + '.service' for kind in
                           ('root-successor', 'root-directory-successor', 'load-successor', 'http-successor',

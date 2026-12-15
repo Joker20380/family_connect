@@ -3,36 +3,34 @@
 ## Current R2 continuation — 15 December, single session
 
 Selected task: OWNER-NATIVE-TERMINAL-CONTINUATION-R2. No production apply or delegation.
-Latest technical37/05edefc7 is terminal NO_GO after136.446318s; no active native scenario.
-Operation recovery-20261215-202709-1f255c0e. First boundary: MATERIAL_OBSERVATION during admission
-following authenticated collect5.220367s, before StageExecutor/reservations/native effects.
-Coordinator material interval1797366430..1797366431 contains NL1/RU, while NL2's independent
-kernel reports1797366432. This is cross-host wall-clock ordering, not missing current materials.
-No stage terminals, deaths, qualification, login, SWITCH or NEW issuance; original attempt0 UNKNOWN
-remains. Fixture OLD baseline effects/issuance did occur. Flush/graceful3/3, process cleanup and
-container absence confirmed; no replay. Stopped raw readback and original authority are retained.
+Latest technical38/0ef6d167 is terminal NO_GO after226.926336s; no active native scenario.
+Operation recovery-20261215-205156-d2f22611. Collect5.484415s/preparation8.001258s;
+original collect1797367916/expiry1797368036. Six APPLIED terminals at+12/+16/+28/+47/+59/+70s.
+Two declared process deaths/resolutions. Native probes and READ_ONLY_QUALIFIED publication
+complete at+96s, but independent resolution refuses QUALIFICATION_GATEWAY_CHANGED at+97s:
+NL2 raw clock is+98s while reader is+97s; exact gateway source hashes/semantic guards all match.
+This is the first blocker, not probe/source failure. No qualification terminal/login/SWITCH/NEW
+issuance. Original UNKNOWN retained; flush/graceful3/3, cleanup/container absence confirmed.
+No replay.37 material correction, activated-socket reader and single-use handoff are reached in38.
+Compared with35, staging moves+100→+70s; actual collect→switch120s fit is still unproven.
 
-The regression is reproduced offline. The existing authenticated reader now binds each exact raw
-node response SHA to its actual local wall/monotonic request interval, including the final RU read.
-Initial collect and subsequent scoped native strict readers use that path; remote timestamps are
-preserved, never rewritten. Duration, source, crypto/current material and original120s admission
-remain checked. Historical evidence without causal fields retains its old checks. This is not a
-clock tolerance, persisted observation cache or new dispatcher.283 focused PASS/127.65s; mandatory
-48-file gate2586 PASS/1 root-only SKIP/4subtests in352.76s, frozen39 unchanged; separate root
-3tests/7variants PASS/0.486s. These are SOURCE/OFFLINE gates, not physical qualification.
-Next: complete all available source/environment gates, then fresh bounded38 only after custody,
-capacity and idle-host checks (~3min preparation/~5min scenario; no natural waits). No full natural
-run until that early path completes. Actual collect→switch120s fit is still unproven.
-
-Furthest retained partial evidence remains35/e2ba493a: six APPLIED terminals through staging+100s;
-real probes pending+127s, then ROUTE_SOCKET_BINDING before publication. Socket active/running is
-now accepted only with its bound active proxy. Existing dispatcher single-use fresh-boundary
-handoff is implemented and offline-tested; neither correction was reached by37. Mixed sources
-are not accepted exact-source PHYSICAL PASS.36 is a consumed preboot path-typo failure, physical0;
-correct existing preservation input paths/hashes are checked before invocation.18/36 lossless
-retention and34/35 repacks are complete; original forced-stop/UNKNOWN results remain unchanged.
-37 lossless retention is complete, decoded SHA/length verified3/3; original reports/source/authority
-unchanged. No product version/install/public artifact changes.
+The existing readback now reads the published qualification before authenticated gateway source
+proofs and binds both hashes to the actual local batch interval; raw node times remain unchanged.
+A scan of the existing timestamp predicates also found the same cross-host assumption in nested
+inventory observations: these now reuse the already captured authenticated per-response intervals.
+No new framework/dispatcher, TTL change, admission refresh or fabricated time. Two red regressions
+reproduced;23 focused checks PASS/6.76s. Mandatory48-file gate2602 PASS/1 root-only SKIP/4subtests
+in464.15s; separate root3tests/7variants PASS/0.736s; frozen39 unchanged. SOURCE/OFFLINE only.
+Source pin-update ordering and one stale fixture assertion
+failed during test preparation; those logs are retained, not counted as passes.
+Next: complete exact-source gates and checked custody/capacity, then fresh bounded39 only
+(~3min preparation/~5min scenario; no natural waits). Do not start a full natural attempt until
+that complete early path passes. No exact-source PHYSICAL PASS or independent full receipt.
+38 lossless retention is in progress.37/18/36 archives and34/35 repacks remain preserved; original
+forced-stop/UNKNOWN histories are unchanged.38 preparation retired168,869,888B own completed
+pytest scratch and recovered201,568,256B unbooted sparse allocation with image/key bytes unchanged.
+Prelaunch root1,170,345,984B/8,582,367inodes; LinuxData13,070,249,984B/18,551,717inodes.
+No product version/install/public artifact change or production apply.
 
 Fixed scope:14 native stages/independent resolutions, OLD/NEW ×4 consumers ×2 NLs, HTTP drain,
 original collect→switch<120s, declared deaths/concurrency/no replay, genuine NEW scheduled issuance/
@@ -41,7 +39,7 @@ including flush/graceful shutdown/cleanup. No16/16 substitution. Full collection
 TTL/due/admission unchanged. Full waits remain~2h25m then~2h30m; transition and final5–15min are
 separate. Recalculate and announce actual phase estimates before a full launch.
 
-Actual predecessor: emergency15December recovery-20261215-133058-8770398f. Read-only20:21:45UTC
+Actual predecessor: emergency15December recovery-20261215-133058-8770398f. Read-only21:02:08UTC
 owner.json/service check: expiry16December13:14:59UTC, active/running PID3671802, unchanged
 invocation/NRestarts0. Strict19:20:47 confirms scheduled1797362356, COMMITTED/CLEANED3/3/no owners,
 CRL27593, expiry23:19:47/next due21:49:47. The22:05 read-only observer is active. Sandbox work is

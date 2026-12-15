@@ -1,6 +1,48 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — 15 December
 
-## Current boundary — technical37
+## Current boundary — technical38
+
+Source0ef6d167bc912e91bbb175410dac00fbd6515fb7, frozen39/material-clock source.
+Operation recovery-20261215-205156-d2f22611; duration226.9263362849597s. Original collection
+1797367916/expires1797368036; collect5,484,414,542ns, runner preparation8,001,257,682ns.
+Six APPLIED stage terminal offsets12/16/28/47/59/70s; grants effect+26, route+46, staging+70.
+Two declared process deaths and independent resolutions occur. Qualification producer publishes
+READ_ONLY_QUALIFIED at1797368012/+96s. Independent reader at8013/+97s refuses
+QUALIFICATION_GATEWAY_CHANGED: NL1 source snapshot8013, NL2 snapshot8014. Both exact source
+bindings match before/after/current; read-only/parse-before-effects/EOF guards are true. This is
+clock ordering, not a changed gateway. Qualification command remains UNKNOWN/no stage terminal;
+no login/SWITCH/NEW issuance. Flush/graceful3/3, cleanup and container absence confirmed; no replay.
+Material-clock correction, activated-socket reader and single-use boundary handoff are physically
+reached. Staging improves35's+100→38's+70; producer qualification+96 is not independent acceptance
+and is not an inferred collect→switch measurement. No full receipt or accepted-generation matrix.
+
+The pinned reader now observes published qualification first, then authenticated gateway source
+proofs, binding both exact hashes to the actual local batch wall/monotonic interval. Raw gateway
+times remain unchanged. The existing nested inventory observation path had the same assumption;
+it now uses already recorded authenticated response intervals while retaining within-node ordering.
+Other audited predicates cover local coordinator reads, actual RU timer/receipt sequencing or
+already-causal material/grant/prepare observations in this exact disposable environment. No claim
+that the separate actual production OWNER review or all remote-clock deployments are qualified.
+Two offline regressions fail before the fix;23 targeted checks PASS/6.76s. Producer order/hash and
+negative clock/hash/scope/late/expired guards included. One source-pin patch ordering error caused
+22 setup errors; then one stale generalized-fixture assertion failed; both retained. Mandatory
+changed-source48-file gate2602 PASS/1 root-only SKIP/4subtests in464.15s; separate root
+3tests/7variants PASS/0.736s. Exact39 unchanged before/after; qualification-clock-frozen-source,
+qualification-clock-source-freeze.json and qualification-clock logs retained. No PHYSICAL PASS.
+
+38 prelaunch root1,170,345,984B/8,582,367inodes, LinuxData13,070,249,984B/18,551,717inodes.
+Own completed pytest scratch168,869,888B retired with logs/frozen sources retained. Initial retirement
+refused absent red/green scratch before deletion; actual focused/full roots were then checked.
+Unbooted sparse reallocation freed201,568,256B with full SHA/size/inode/mode unchanged. Authority
+and image seals retained.38 stopped lossless xz retention is in progress; original reports untouched.
+Read-only21:02:08 actual15December OWNER remains active/running PID3671802/NRestarts0, unchanged
+config/invocation; expiry16December13:14:59UTC. Production next due21:49:47,22:05 observer active,
+NL2 traffic FAIL separate. No product versions/installers/deployment changed. Source rollback only
+for a new operation, never replay38 or expired14December predecessor.
+Next: finish current exact-source gates/custody/capacity, fresh bounded39, then only after complete
+early success calculate and announce both natural waits/full acceptance and15December review.
+
+## Earlier37 material-clock boundary
 
 Source05edefc7b5f8ed6d7a5af5340e4e53348f02fa51, executable39 matching ec0's frozen source.
 Operation recovery-20261215-202709-1f255c0e; duration136.44631829299033s. Admission refuses

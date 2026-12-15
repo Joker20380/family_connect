@@ -506,6 +506,38 @@ def test_scoped_prepare_readback_uses_bound_resources_without_effect_authorizati
     assert calls[0][4]['timeout'] == 30
 
 
+def test_offline_qualification_reader_observes_publication_before_gateway_batch(native_package, emergency, monkeypatch):
+    from dataclasses import asdict
+    value = native_package
+    reader = primitives.PinnedPrimitives(value['tools'], emergency['root'], value['directory'],
+        Path.home() / '.local/lib/family-connect/owner-autostart-20261208/fc_owner_autostart.py',
+        scoped={name: value[name] for name in ('candidate', 'previous', 'sources')})
+    composition = reader.scoped_composition()
+    monkeypatch.setattr(reader, 'scoped_composition', lambda: composition)
+    calls = []
+    qualification = dict(final=dict(at=int(time.time()), result='OFFLINE_ONLY'))
+    sources = {node: dict(node=node, observed_at=int(time.time()) + 1) for node in ('NL1', 'NL2')}
+    original = copy.deepcopy(sources)
+    def remote(*args, **kwargs):
+        calls.append('publication')
+        return dict(qualification=qualification)
+    def source_proofs():
+        calls.append('gateway batch')
+        assert calls == ['publication', 'gateway batch']
+        return sources
+    monkeypatch.setattr(composition['recovery'], 'remote', remote)
+    monkeypatch.setattr(composition['recovery'], '_source_proofs', source_proofs)
+    command = reader.commands(value['candidate'])['QUALIFY_CONSUMERS'][0]
+    intent = dict(admission_sha256='1' * 64, stage_intent_sha256='2' * 64, command=asdict(command))
+    result = reader.read_command(command, intent)['observation']
+    proof = result['gateway_source_read']
+    assert proof['qualification_sha256'] == contract.sha(qualification)
+    assert proof['response_sha256'] == contract.sha(original)
+    assert proof['started_at'] <= proof['finished_at'] <= int(time.time())
+    assert proof['started_monotonic_ns'] > 0 and proof['elapsed_ns'] >= 0
+    assert sources == original and result['gateway_sources'] == original
+
+
 @pytest.mark.parametrize('method', ['install_successor_grants', 'install_ru_route', 'start_parallel_owner',
     'stage_consumers', 'qualify_consumers', 'switch_consumers_once', 'prepare_login_launcher', 'restore_owned_timers'])
 def test_scoped_effects_still_require_production_authorization(native_package, emergency, method):
