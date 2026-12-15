@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+R2 initial seed/catalog composition:341 frozen-source checks pass, including the actual retained
+carrier format rendered through the existing native composition. The seed remains explicitly
+OFFLINE, has no acceptance/admission and cannot open production. Initial catalogue records are
+INITIAL_CARRIERS_OBSERVED/INITIAL_BINDINGS_OBSERVED, never fabricated APPLIED/CONSUMERS_REBOUND.
+Read-only ext4 inspection reproduced a disposable NL authorization-file mismatch (991:991/0600
+versus the pinned reader's0:979/0640). Only new image preparation is corrected, with a dedicated
+supplementary read group; existing validators and historical images are unchanged. Physical_attempts=0.
+Remaining: connect genuine initial installation to the existing baseline reader/StageExecutor,
+finish complete positive preboot and final VM/recovery/login/accepted-generation qualification.
+
 R2 initial resource catalog: a read-only collector now checks all11 actual carrier files, four
 load-view files, helper/wrapper hashes and effective initial unit bindings. Image templates exclude
 historical owner/grant/local credentials and carry no acceptance. Read-only ext4 extraction from

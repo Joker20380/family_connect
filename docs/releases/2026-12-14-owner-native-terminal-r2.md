@@ -1,5 +1,32 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Explicit initial seed and catalog composition,15December
+
+The disposable initializer now has source-guarded initial seed/catalog actions. They record real
+carrier files, unit definitions/drop-ins and the test-key fingerprints, preserving primary intents
+and refusing reuse. Initial records have their own INITIAL_CARRIERS_OBSERVED/INITIAL_BINDINGS_OBSERVED
+meaning; they do not assert CONSUMERS_REBOUND, APPLIED or accepted-generation. The offline rendering
+seed can reconstruct the existing native composition with fresh test identity inputs. It grants no
+effect admission and is not installed ancestry. A separate read-only initial collector requires the
+actual isolated VM boundary before SSH and checks those catalog bindings against live resources.
+
+Preboot source/retained-image inspection found two concrete format issues: local binding helpers
+omit their path unless explicitly added, and the frozen unit-state projection omits DropInPaths.
+The new initial collector now supplies complete bindings and explicitly reads DropInPaths. Existing
+production validators are unchanged. Actual read-only debugfs inspection of retained03/NL1.img also
+shows its initial authorized_keys is991:991/0600, incompatible with the frozen native READ_NL
+contract0:979/0640. New native preparation uses the expected root-owned file and a dedicated GID979
+supplementary read group, preserving the receiver's primary991 identity. Historical images are not
+modified. This correction still requires a newly sealed image/chroot check before any full VM.
+
+341 affected checks pass in19.75s with executable hashes unchanged, including offline rendering
+through the existing native composition and refusal without an actual guest boundary. The first
+seed test exposed the missing path fields and was retained; no failure was relabelled PASS.
+There is still no full physical StageExecutor execution, accepted-generation receipt, collect→switch
+measurement or final qualified review package. Initial resource setup must be connected to the
+existing baseline reader/StageExecutor; no alternate transition executor or synthetic terminal is
+authorized. Production NOT_APPLIED, task continues, current verdict PARTIAL/NO_GO.
+
 ## Initial resource catalog,15December00:20UTC
 
 Initial image templates now whitelist only runtime/resource/helper rendering inputs; historical

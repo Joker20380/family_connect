@@ -194,8 +194,8 @@ def native_role_keys(tree, root, keys, role):
     for path in (restricted.parent, restricted):
         path.chmod(0o700)
         os.chown(path, 991, 991)
-    issuance.write(restricted / 'authorized_keys', '')
-    os.chown(restricted / 'authorized_keys', 991, 991)
+    issuance.write(restricted / 'authorized_keys', '', 0o640)
+    os.chown(restricted / 'authorized_keys', 0, 979)
     if role == 'RU':
         issuance.write(target / 'host-RU.pub', (keys / 'host-RU.pub').read_bytes())
         for name in ('native-admin', 'native-admin.pub', 'native-signing', 'native-signing.pub'):
@@ -244,6 +244,7 @@ def native_consumers(tree, root, keys, role):
                   for name, filename in (('load', 'load.pub'), ('http', 'http-client.pub'))}
         public['root'] = (keys / 'sync.pub').read_text().strip()
         issuance.write(root / 'native-consumer-public-keys.json', public)
+        issuance.write(tree / 'opt/fc-native/consumer-public-keys.json', public, 0o644)
         for filename in issuance.read(tree / 'opt/fc-test/source-manifest.json'):
             os.chown(tree / ('opt/fc-source/' + filename), 993, 993)
         return
@@ -262,8 +263,8 @@ def native_consumers(tree, root, keys, role):
     issuance.write(authorized, authorized.read_text() + '\n'.join(root_grants) + '\n')
     restricted = tree / 'var/lib/family-connect-restricted/.ssh/authorized_keys'
     issuance.write(restricted, prefix.replace('from="185.251.89.19"', 'from="185.251.89.19,127.0.0.1"') + '/usr/bin/python3.14 -I -B '
-        '/opt/fc-source/scripts/owner_week_issuance_runtime.py" ' + public['root'] + '\n')
-    os.chown(restricted, 991, 991)
+        '/opt/fc-source/scripts/owner_week_issuance_runtime.py" ' + public['root'] + '\n', 0o640)
+    os.chown(restricted, 0, 979)
 
 
 def native_initial_template(blueprint):
@@ -412,6 +413,8 @@ def prepare_images(root, *, build_disks=True):
             '/var/lib/family-connect-restricted' if native else '/nonexistent', '-s', '/bin/sh', 'family-restricted'])
         checked(['chroot', str(tree), 'usermod', '-p', '*', 'family-restricted'])
         if native:
+            checked(['chroot', str(tree), 'groupadd', '-g', '979', 'fc-native-authorized-keys'])
+            checked(['chroot', str(tree), 'usermod', '-a', '-G', 'fc-native-authorized-keys', 'family-restricted'])
             native_role_keys(tree, root, keys, role)
         if role != 'RU':
             (tree / 'usr/bin/sudo').unlink(missing_ok=True)

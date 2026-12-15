@@ -25,6 +25,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 **Selected: OWNER-NATIVE-TERMINAL-CONTINUATION-R2 (14December).** Continue the existing
 OWNER-SUCCESSOR-FROM-EMERGENCY in dad9/base00bbbf5c, no delegation or production apply.
+341 checks now cover explicit initial seed/catalog rendering and existing native composition.
+The initial catalog is not a helper transition receipt or accepted ancestry. A retained-image
+NL key-file metadata defect was reproduced and corrected in new image preparation, not validators.
+Next connect the actual initial installation to the existing baseline reader and same StageExecutor;
+do not fabricate helper terminals or introduce a second transition executor to bootstrap it.
 Initial catalog collector checks actual carrier/load-view files and unit bindings without minting
 APPLIED/accepted-generation records. Historical ext4 regression and60 checks pass. Finish genuine
 bootstrap publication/installation and full orchestration; this does not remove the VM preboot gate.

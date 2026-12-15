@@ -2,6 +2,8 @@
 
 import hashlib
 import base64
+import ast
+import copy
 from dataclasses import asdict
 import json
 import os
@@ -703,6 +705,155 @@ def native_consumer_units(load_specification, http_specification):
     return result
 
 
+def native_initial_grant_specs(public_keys):
+    from scripts import owner_week_load_sandbox as load
+    from scripts import owner_week_http_sandbox as http
+    core = issuance.core
+    core.require(set(public_keys) == {'root', 'load', 'http'}, 'ISSUANCE_NATIVE_INITIAL_KEY_SET')
+    commands = dict(root='/usr/bin/python3.14 -I -B /opt/fc-source/scripts/owner_week_issuance_runtime.py',
+        load='/usr/bin/cat ' + load.BASE + '/snapshot/snapshot.json',
+        http='/usr/bin/python3 ' + str(http.AWG / 'awg-gateway.py') + ' register')
+    specifications = []
+    for role, command in commands.items():
+        words = public_keys[role].strip().split()
+        core.require(len(words) in (2, 3) and words[0] == 'ssh-ed25519', 'ISSUANCE_NATIVE_INITIAL_PUBLIC_KEY')
+        blob = base64.b64decode(words[1], validate=True)
+        core.require(len(blob) == 51 and blob[:19] == b'\x00\x00\x00\x0bssh-ed25519\x00\x00\x00\x20',
+                     'ISSUANCE_NATIVE_INITIAL_PUBLIC_KEY')
+        fingerprint = 'SHA256:' + base64.b64encode(hashlib.sha256(blob).digest()).decode().rstrip('=')
+        path = '/var/lib/family-connect-restricted/.ssh/authorized_keys' if role == 'root' else '/root/.ssh/authorized_keys'
+        specifications.append(dict(path=path, command=command, fingerprint=fingerprint))
+    core.require(len({value['fingerprint'] for value in specifications}) == 3, 'ISSUANCE_NATIVE_INITIAL_DUPLICATE_KEY')
+    return {role: copy.deepcopy(specifications) for role in ('NL1', 'NL2')}
+
+
+def native_initial_seed_documents(template, observation, public_keys, owner, local, login_source):
+    from scripts import owner_week_generation as generation
+    core = issuance.core
+    core.require(template['scope'] == 'DISPOSABLE_INITIAL_INSTALLATION_TEMPLATE_ONLY' and
+                 template['accepted_generation'] is False and template['production_credentials'] == [] and
+                 observation['read_only'] is True and observation['accepted_generation'] is False,
+                 'ISSUANCE_NATIVE_INITIAL_SEED_SCOPE')
+    carriers = core.validate_carriers(copy.deepcopy(observation['carriers']))
+    core.require(carriers['operation'] == template['operation'] and carriers['roots'] == template['carrier_roots'] and
+                 carriers['load_view'] == template['load_view'] and
+                 core.helper_hashes(carriers) == template['approved_helpers'], 'ISSUANCE_NATIVE_INITIAL_SEED_CARRIERS')
+    core.require(core.digest(login_source) == core.LOGIN_SOURCE_SHA256, 'ISSUANCE_NATIVE_INITIAL_LOGIN_SOURCE')
+    functions = [ast.get_source_segment(login_source.decode(), node) for node in ast.parse(login_source).body
+        if isinstance(node, ast.FunctionDef) and node.name in ('require', 'read_file', 'usable_agent')]
+    core.require(len(functions) == 3, 'ISSUANCE_NATIVE_INITIAL_AGENT_FUNCTIONS')
+    agent = ('import hashlib\nimport os\nfrom pathlib import Path\nimport stat\nimport subprocess\n\n' +
+             '\n\n'.join(functions) + '\n').encode()
+    core.require(owner['schema'] == 1 and owner['role'] == 'owner' and
+                 owner['issued_at'] == template['created_at'] and owner['expires_at'] == template['forward_expires_at'] and
+                 owner['ports'] == [template['ports'][node] for node in core.NODES] and
+                 owner['host'] == 'root@185.251.89.19' and owner['ssh_port'] == 22,
+                 'ISSUANCE_NATIVE_INITIAL_SEED_OWNER')
+    core.require(owner['key'] == local['public_identity_binding'] and owner['pins'] == local['pins_binding'] and
+                 owner['ssh'] == local['ssh_binding'] and
+                 local['owner_config_input']['sha256'] == core.digest(core.canonical(owner)),
+                 'ISSUANCE_NATIVE_INITIAL_SEED_BINDINGS')
+    root = Path(local['root'])
+    core.require(root.is_absolute() and local['owner_config_input']['path'] == str(root / 'owner-package/owner.json'),
+                 'ISSUANCE_NATIVE_INITIAL_SEED_ROOT')
+    grant_specs = native_initial_grant_specs(public_keys)
+    plan = dict(schema='fc-owner-disposable-initial-installation-v1', execution_authorization='NONE',
+        scope='OFFLINE_RENDERING_SEED_ONLY', accepted_generation=False, production_credentials=[],
+        operation=template['operation'], created_at=template['created_at'], expires_at=template['expires_at'],
+        forward_expires_at=template['forward_expires_at'], paths=template['paths'], runtime=template['runtime'],
+        carriers=carriers, grant_specs=grant_specs, local=local, successor=dict(bundle=template['helper_bundle']),
+        source_sha256=template['helper_source_sha256'])
+    previous = dict(operation=template['operation'], plan_sha256=core.digest(core.canonical(plan)),
+        created_at=template['created_at'], expires_at=template['expires_at'],
+        forward_expires_at=template['forward_expires_at'], ports=template['ports'], paths=template['paths'],
+        owner=owner, runtime=template['runtime'], carriers=carriers, approved_helpers=template['approved_helpers'],
+        destinations=dict(zip(core.NODES, owner['targets'])), agent_module_b64=base64.b64encode(agent).decode(),
+        agent_module_sha256=core.digest(agent), grant_specs=grant_specs, simulation_only=True,
+        acceptance_scope=generation.DISPOSABLE_BASELINE, rendering_only=True, accepted_generation=False,
+        accepted_evidence_sha256=core.digest(core.canonical(observation)))
+    core.validate_destinations(previous)
+    return dict(scope='OFFLINE_RENDERING_SEED_ONLY', accepted_generation=False, production_authorization=False,
+        plan=plan, rendering_seed=dict(descriptor=previous, plan_sha256=previous['plan_sha256'],
+            evidence_sha256=previous['accepted_evidence_sha256'], lineage=[previous['operation']],
+            origin='OFFLINE_ACCEPTED_GENERATION'))
+
+
+def native_initial_readback_source(original, ports):
+    from scripts import owner_week_native_plan as native
+    core = issuance.core
+    core.require(set(ports) == set(core.NODES) and len(set(ports.values())) == 2 and
+                 all(type(port) is int and 1024 < port < 65536 for port in ports.values()),
+                 'ISSUANCE_NATIVE_INITIAL_READBACK_PORTS')
+    source = native.replace_once(original, "'carrier-plan.private.json'", "'initial-consumers/manifest.json'")
+    for node, before in (('nl1', '48212'), ('nl2', '48196')):
+        core.require(before in source, 'ISSUANCE_NATIVE_INITIAL_PORT_PREIMAGE')
+        source = re.sub(r'\b' + before + r'\b', str(ports[node]), source)
+    observation = r'''
+import shlex
+audit=carrier_path.parent
+staged_path=audit/'initial-carriers.json';bound_path=audit/'initial-bindings.json'
+stage=json.loads(secure_read(staged_path));installed=json.loads(secure_read(bound_path))
+require(old['operation']==P['expected_operation'] and old['plan_sha256']==P['expected_plan_sha256'],'INITIAL_SCOPE')
+for receipt in (stage,installed):
+ require(receipt['operation']==old['operation'] and receipt['plan_sha256']==old['plan_sha256'] and
+  receipt['manifest_sha256']==binding(carrier_path)['sha256'] and receipt['accepted_generation'] is False,'INITIAL_RECORD_SCOPE')
+ require(receipt['boot_id']==Path('/proc/sys/kernel/random/boot_id').read_text().strip(),'INITIAL_BOOT_CHANGED')
+require(stage['result']=='INITIAL_CARRIERS_OBSERVED' and installed['result']=='INITIAL_BINDINGS_OBSERVED','INITIAL_NOT_TRANSITION_ACCEPTANCE')
+for entry in stage['load_view_files']:require(binding(entry['path'])==entry,'INITIAL_LOAD_VIEW_CHANGED')
+for unit,entry in stage['dropin_bindings'].items():
+ require(binding(entry['path'])==entry and entry['path'] in shlex.split(unit_state(unit,['DropInPaths'])['DropInPaths']),'INITIAL_DROPIN_CHANGED')
+for unit in ('family-connect-server-load.service','family-connect-friends-http-candidate.service'):
+ require(units[unit]['ActiveState']=='active' and int(units[unit]['MainPID'])>0 and
+  units[unit]['InvocationID']==installed['units'][unit]['InvocationID'],'INITIAL_DAEMON_CHANGED')
+predecessor=dict(operation=old['operation'],plan_sha256=old['plan_sha256'],expires_at=old['expires_at'],
+ audit=P['old_audit'],consumer_manifest_binding=binding(carrier_path),consumer_manifest_sha256=binding(carrier_path)['sha256'],
+ consumer_staged_binding=binding(staged_path),consumers_rebound_binding=binding(bound_path),
+ load_view=old['load_view'],load_view_files=stage['load_view_files'],dropin_bindings=stage['dropin_bindings'],
+ initial_installation=True,accepted_generation=False)
+print(json.dumps(dict(prestate=result,predecessor=predecessor,
+ carriers=dict(plan_binding=binding(carrier_path),files=files,roots=P['carrier_roots']),
+ boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),observed_monotonic_ns=time.monotonic_ns())))
+'''
+    source = native.replace_once(source,
+        "print(json.dumps(dict(prestate=result,carriers=dict(plan_binding=binding(carrier_path),files=files,roots=P['carrier_roots']))))",
+        observation)
+    compile(source, '<disposable-initial-readback>', 'exec')
+    return source
+
+
+def collect_native_initial_inputs(previous, candidate, tools, seed_root, evidence, configuration):
+    from scripts import owner_week_operator_approval as approval
+    core = issuance.core
+    core.require(configuration['scope'] == approval.DISPOSABLE_SCOPE and
+                 previous.origin == 'OFFLINE_ACCEPTED_GENERATION' and
+                 previous.descriptor.value.get('rendering_only') is True and
+                 previous.descriptor.value['accepted_generation'] is False, 'ISSUANCE_NATIVE_INITIAL_RENDERING_ONLY')
+    boundary = subprocess.run(['/usr/bin/python3', '-I', '-c', approval.DISPOSABLE_READBACK],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True, timeout=15,
+        env={'PATH': '/usr/bin:/bin', 'LANG': 'C'})
+    approval.verify_disposable_network(json.loads(boundary.stdout), configuration['targets']['RU'],
+                                      configuration['authority_sha256'], int(time.time()))
+    plan = issuance.read(Path(seed_root) / 'plan.json')
+    core.require(core.digest(core.canonical(plan)) == previous.plan_sha256 and
+                 plan['scope'] == 'OFFLINE_RENDERING_SEED_ONLY' and plan['accepted_generation'] is False,
+                 'ISSUANCE_NATIVE_INITIAL_PLAN_CHANGED')
+    route, unused_services, unused_verifier = core.legacy_components(tools)
+    frozen, unused_consumers, unused_renewal, unused_root = route.load_components(plan['successor']['bundle'])
+    source = native_initial_readback_source(frozen.READ_RU, candidate.value['generation']['ports'])
+    old = previous.descriptor.value
+    started = time.monotonic_ns()
+    ru = frozen.remote_json(plan, 'RU', source, dict(old_audit=old['paths']['audit'], carrier_roots=old['carriers']['roots'],
+        owner_config=old['owner'], runtime_sha256=old['runtime']['sha256'], socket_parent='/run/fc-mesh-owner-control-20261202',
+        expected_operation=old['operation'], expected_plan_sha256=previous.plan_sha256), timeout=30, evidence_dir=evidence)
+    result = {'RU': ru}
+    for role in ('NL1', 'NL2'):
+        result[role] = frozen.remote_json(plan, role, frozen.READ_NL,
+            dict(operation=ru['prestate']['transaction']['operation_id'], specs=old['grant_specs'][role]),
+            timeout=30, evidence_dir=evidence)
+    core.require(time.monotonic_ns() - started < 120_000_000_000, 'ISSUANCE_NATIVE_INITIAL_COLLECTION_EXPIRED')
+    return result
+
+
 def read_native_initial_carriers(template, *, filesystem=Path('/')):
     core = issuance.core
     core.require(template['scope'] == 'DISPOSABLE_INITIAL_INSTALLATION_TEMPLATE_ONLY' and
@@ -783,7 +934,7 @@ def observe_native_initial_consumers():
         states[name] = state
         paths = [state['FragmentPath'], *shlex.split(state['DropInPaths'])]
         sandbox.require(all(paths) and len(paths) == len(set(paths)), 'ISSUANCE_NATIVE_INITIAL_DEFINITION_PATHS')
-        definitions[name] = {path: dict(binding=issuance.core.binding(path), bytes_b64=base64.b64encode(
+        definitions[name] = {path: dict(binding=dict(path=path, **issuance.core.binding(path)), bytes_b64=base64.b64encode(
             issuance.core.read_bound(path, issuance.core.binding(path))).decode()) for path in paths}
     preflight.validate_bindings(dict(carriers=result['carriers'], paths=template['paths']), states)
     for consumer, entrypoint in (('load', load.MONITOR), ('http', str(http.ARCHIVE))):
@@ -795,8 +946,125 @@ def observe_native_initial_consumers():
                         'ISSUANCE_NATIVE_INITIAL_DAEMON_ENTRYPOINT')
     result.update(scope='DISPOSABLE_INITIAL_RESOURCE_OBSERVATION_ONLY', units=states, definitions=definitions,
         operation=template['operation'], boot_id=boot(), observed_monotonic_ns=time.monotonic_ns(),
-        template_binding=issuance.core.binding('/opt/fc-native/initial-template.json'), production_authorization=False)
+        template_binding=dict(path='/opt/fc-native/initial-template.json',
+            **issuance.core.binding('/opt/fc-native/initial-template.json')), production_authorization=False,
+        grant_specs=native_initial_grant_specs(issuance.read('/opt/fc-native/consumer-public-keys.json')))
     return result
+
+
+def publish_native_initial_catalog(seed_filename):
+    from scripts import owner_week_login_sandbox as login
+    core = issuance.core
+    observed = observe_native_initial_consumers()
+    filename = Path(seed_filename).absolute()
+    core.require(filename.name == 'plan.json' and filename.is_relative_to(login.HOME / 'native') and
+                 filename.parent.resolve() == filename.parent and not filename.is_symlink(),
+                 'ISSUANCE_NATIVE_INITIAL_SEED_LOCATION')
+    bound = dict(path=str(filename), **core.binding(filename))
+    core.require(bound['uid'] == bound['gid'] == login.UID and bound['mode'] in (0o400, 0o600),
+                 'ISSUANCE_NATIVE_INITIAL_SEED_CUSTODY')
+    plan = json.loads(core.read_bound(filename, bound))
+    core.require(plan['schema'] == 'fc-owner-disposable-initial-installation-v1' and
+                 plan['scope'] == 'OFFLINE_RENDERING_SEED_ONLY' and plan['accepted_generation'] is False and
+                 plan['execution_authorization'] == 'NONE' and plan['production_credentials'] == [],
+                 'ISSUANCE_NATIVE_INITIAL_SEED_SCOPE')
+    template = issuance.read('/opt/fc-native/initial-template.json')
+    core.require(all(plan[name] == template[name] for name in ('operation', 'created_at', 'expires_at',
+        'forward_expires_at', 'paths', 'runtime')) and plan['local']['root'] == str(filename.parent) and
+        plan['carriers'] == observed['carriers'] and plan['grant_specs'] == observed['grant_specs'],
+        'ISSUANCE_NATIVE_INITIAL_SEED_CHANGED')
+    audit = Path(template['paths']['audit'])
+    metadata = audit.lstat()
+    core.require(audit.resolve() == audit and stat.S_ISDIR(metadata.st_mode) and
+                 metadata.st_uid == metadata.st_gid == 0 and stat.S_IMODE(metadata.st_mode) == 0o700,
+                 'ISSUANCE_NATIVE_INITIAL_AUDIT_OWNER')
+    directory = audit / 'initial-consumers'
+    core.require(not os.path.lexists(directory), 'ISSUANCE_NATIVE_INITIAL_CATALOG_EXISTS_NO_REPLAY')
+    dropins = {}
+    from scripts import owner_week_adapter as adapter
+    for unit in adapter.UNITS.values():
+        overrides = [entry['binding'] for path, entry in observed['definitions'][unit].items()
+                     if path.endswith('/route.conf')]
+        core.require(len(overrides) == 1, 'ISSUANCE_NATIVE_INITIAL_OVERRIDE_SCOPE')
+        dropins[unit] = overrides[0]
+    once('native-initial-catalog', dict(seed_binding=bound, operation=template['operation'],
+        observed_sha256=core.digest(core.canonical(observed)), scope='INITIAL_INSTALLATION_NOT_ACCEPTED_GENERATION'))
+    directory.mkdir(mode=0o700)
+    manifest = dict(observed['carriers'], plan_sha256=bound['sha256'])
+    stamp = dict(operation=template['operation'], plan_sha256=bound['sha256'],
+        manifest_sha256=core.digest(core.canonical(manifest)), boot_id=observed['boot_id'],
+        observed_monotonic_ns=observed['observed_monotonic_ns'], accepted_generation=False)
+    sandbox.save(directory / 'manifest.json', manifest)
+    sandbox.save(directory / 'initial-carriers.json', dict(stamp, result='INITIAL_CARRIERS_OBSERVED',
+        load_view_files=list(observed['load_view_files'].values()), dropin_bindings=dropins))
+    sandbox.save(directory / 'initial-bindings.json', dict(stamp, result='INITIAL_BINDINGS_OBSERVED',
+        units=observed['units'], definitions=observed['definitions']))
+    confirmed = observe_native_initial_consumers()
+    core.require(dict(path=str(filename), **core.binding(filename)) == bound and all(confirmed[field] == observed[field]
+                 for field in ('carriers', 'load_view_files', 'units', 'definitions', 'grant_specs', 'boot_id')),
+                 'ISSUANCE_NATIVE_INITIAL_CHANGED_DURING_PUBLICATION')
+    return dict(scope='INITIAL_INSTALLATION_NOT_ACCEPTED_GENERATION', operation=template['operation'],
+        plan_sha256=bound['sha256'], accepted_generation=False, production_authorization=False,
+        files={path.name: dict(path=str(path), **core.binding(path)) for path in directory.iterdir()})
+
+
+def prepare_native_initial_seed():
+    from scripts import owner_week_login_sandbox as login
+    core = issuance.core
+    observed = observe_native_initial_consumers()
+    template = issuance.read('/opt/fc-native/initial-template.json')
+    public = issuance.read('/opt/fc-native/consumer-public-keys.json')
+    parent = login.HOME / 'native'
+    metadata = parent.lstat()
+    core.require(parent.resolve() == parent and stat.S_ISDIR(metadata.st_mode) and
+                 metadata.st_uid == metadata.st_gid == login.UID and stat.S_IMODE(metadata.st_mode) == 0o700,
+                 'ISSUANCE_NATIVE_INITIAL_OPERATOR_HOME')
+    agent = Path(login.AGENT).lstat()
+    core.require(stat.S_ISSOCK(agent.st_mode) and agent.st_uid == login.UID,
+                 'ISSUANCE_NATIVE_INITIAL_OPERATOR_AGENT')
+    root = parent / ('initial-fixture-' + template['operation'])
+    core.require(not os.path.lexists(root), 'ISSUANCE_NATIVE_INITIAL_SEED_EXISTS_NO_REPLAY')
+    key = login.HOME / 'identity.pub'
+    pins = login.HOME / 'native-known-hosts'
+    owner = dict(schema=1, role='owner', issued_at=template['created_at'], expires_at=template['forward_expires_at'],
+        ports=[template['ports'][node] for node in core.NODES], ssh=dict(path='/usr/bin/ssh', **core.binding('/usr/bin/ssh')),
+        key=dict(path=str(key), **core.binding(key)), pins=dict(path=str(pins), **core.binding(pins)),
+        host='root@185.251.89.19', ssh_port=22, targets=[sandbox.GATEWAYS[node] + ':22' for node in core.NODES],
+        guard=template['paths']['guard_package'] + '/continuity_transport.py',
+        guard_config=template['paths']['guard_package'] + '/watchdog.json', interpreter='/usr/bin/python3.14')
+    core.require(all(owner[name]['uid'] == login.UID and owner[name]['mode'] == 0o600 for name in ('key', 'pins')),
+                 'ISSUANCE_NATIVE_INITIAL_OPERATOR_FILES')
+    source = base64.b64decode(template['runtime']['source_b64'], validate=True)
+    core.require(core.digest(source) == template['runtime']['sha256'] == core.binding(owner['guard'])['sha256'],
+                 'ISSUANCE_NATIVE_INITIAL_RUNTIME_CHANGED')
+    owner['guard_sha256'] = core.binding(owner['guard_config'])['sha256']
+    login_source = Path('/opt/fc-native/login/fc_owner_autostart.py').read_bytes()
+    core.require(core.digest(login_source) == core.LOGIN_SOURCE_SHA256, 'ISSUANCE_NATIVE_INITIAL_LOGIN_SOURCE')
+    once('native-initial-seed', dict(operation=template['operation'], root=str(root),
+        scope='OFFLINE_RENDERING_SEED_ONLY', accepted_generation=False,
+        observed_sha256=core.digest(core.canonical(observed))))
+    package = root / 'owner-package'
+    root.mkdir(mode=0o700)
+    package.mkdir(mode=0o700)
+    for path in (root, package):
+        os.chown(path, login.UID, login.UID)
+    sandbox.save(package / 'owner.json', owner, mode=0o400)
+    sandbox.save(package / 'continuity_transport.py', source, mode=0o400)
+    for path in package.iterdir():
+        os.chown(path, login.UID, login.UID)
+    local = dict(root=str(root), agent_socket=login.AGENT, nl_admin_identity=str(login.HOME / '.ssh/id_ed25519'),
+        owner_config_input=dict(path=str(package / 'owner.json'), **core.binding(package / 'owner.json')),
+        ssh_binding=owner['ssh'], pins_binding=owner['pins'], public_identity_binding=owner['key'])
+    documents = native_initial_seed_documents(template, observed, public, owner, local, login_source)
+    for name, value in (('plan.json', documents['plan']),
+                        ('plan.sha256', documents['rendering_seed']['plan_sha256'].encode()),
+                        ('rendering-seed.json', documents)):
+        sandbox.save(root / name, value, mode=0o400)
+        os.chown(root / name, login.UID, login.UID)
+    catalog = publish_native_initial_catalog(root / 'plan.json')
+    return dict(scope='INITIAL_INSTALLATION_NOT_ACCEPTED_GENERATION', seed_root=str(root), catalog=catalog,
+        rendering_seed_sha256=core.binding(root / 'rendering-seed.json')['sha256'], accepted_generation=False,
+        production_authorization=False, effect_admission='NOT_GRANTED')
 
 
 def prepare_native_consumers():
@@ -865,6 +1133,10 @@ def guest_action(action, request):
         return prepare_native_consumers()
     if action == 'issuance-native-initial-observation':
         return observe_native_initial_consumers()
+    if action == 'issuance-native-initial-catalog':
+        return publish_native_initial_catalog(request['seed_filename'])
+    if action == 'issuance-native-initial-seed':
+        return prepare_native_initial_seed()
     if action == 'issuance-bindings':
         return dict(role=role, boot_id=boot(), pid1='systemd', acceleration='kvm',
                     bindings=issuance.read(TEST / 'boot-bindings.json'))

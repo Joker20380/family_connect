@@ -167,3 +167,110 @@ def test_historical_initial_carrier_mutations_are_offline_refusals(historical_na
         monkeypatch.setattr(issuance.core, 'binding', lambda path: dict(original(path), uid=991))
     with pytest.raises(Exception, match='ISSUANCE_NATIVE_INITIAL_'):
         execution.read_native_initial_carriers(template, filesystem=filesystem)
+
+
+@pytest.fixture
+def offline_initial_seed(historical_native_carriers, tmp_path):
+    from scripts import owner_week_login_sandbox as login
+    template, filesystem = historical_native_carriers
+    template = copy.deepcopy(template)
+    root = Path(os.environ['FC_NATIVE_RETAINED_BLUEPRINT']).parent
+    blueprint = issuance.read(root / 'native-rendering-blueprint.json')
+    template['helper_bundle'] = blueprint['parent_plan']['successor']['bundle']
+    observation = execution.read_native_initial_carriers(template, filesystem=filesystem)
+    public = issuance.read(root / 'native-consumer-public-keys.json')
+    login_source = os.environ.get('FC_NATIVE_LOGIN_SOURCE')
+    if not login_source:
+        pytest.skip('Pinned login source required for offline rendering test')
+    seed = tmp_path / 'offline-rendering-seed'
+    seed.mkdir(mode=0o700)
+    package = seed / 'owner-package'
+    package.mkdir(mode=0o700)
+    identity = seed / 'identity.pub'
+    identity.write_bytes((root / 'fresh-ssh/native-admin.pub').read_bytes())
+    identity.chmod(0o600)
+    pins = seed / 'known-hosts'
+    pins.write_text('offline-public-rendering-only\n')
+    pins.chmod(0o600)
+    owner = dict(schema=1, role='owner', issued_at=template['created_at'], expires_at=template['forward_expires_at'],
+        ports=[template['ports'][node] for node in issuance.core.NODES],
+        ssh=dict(path='/usr/bin/ssh', **issuance.core.binding('/usr/bin/ssh')),
+        key=dict(path=str(identity), **issuance.core.binding(identity)),
+        pins=dict(path=str(pins), **issuance.core.binding(pins)), host='root@185.251.89.19', ssh_port=22,
+        targets=['185.10.158.212:22', '185.10.158.196:22'],
+        guard=template['paths']['guard_package'] + '/continuity_transport.py',
+        guard_config=template['paths']['guard_package'] + '/watchdog.json', guard_sha256='0' * 64,
+        interpreter='/usr/bin/python3.14')
+    issuance.write(package / 'owner.json', owner)
+    issuance.write(package / 'continuity_transport.py', base64.b64decode(template['runtime']['source_b64']))
+    local = dict(root=str(seed), owner_config_input=dict(path=str(package / 'owner.json'),
+        **issuance.core.binding(package / 'owner.json')),
+        ssh_binding=owner['ssh'], pins_binding=owner['pins'], public_identity_binding=owner['key'],
+        nl_admin_identity=str(identity), agent_socket=login.AGENT)
+    documents = execution.native_initial_seed_documents(template, observation, public, owner, local, Path(login_source).read_bytes())
+    issuance.write(seed / 'plan.json', documents['plan'])
+    issuance.write(seed / 'plan.sha256', documents['rendering_seed']['plan_sha256'].encode())
+    return documents, template, seed, blueprint
+
+
+def test_offline_initial_seed_is_rendering_not_accepted_history(offline_initial_seed):
+    documents, template, seed, unused_blueprint = offline_initial_seed
+    assert documents['scope'] == 'OFFLINE_RENDERING_SEED_ONLY'
+    assert documents['production_authorization'] is documents['accepted_generation'] is False
+    previous = documents['rendering_seed']['descriptor']
+    assert previous['rendering_only'] and previous['accepted_generation'] is False
+    assert previous['operation'] == template['operation'] and previous['simulation_only']
+    assert not (seed / 'bootstrap-manifest.json').exists()
+    for specifications in previous['grant_specs'].values():
+        assert len(specifications) == 3 and len({entry['fingerprint'] for entry in specifications}) == 3
+
+
+def test_offline_initial_seed_renders_existing_native_composition(offline_initial_seed, tmp_path):
+    from scripts import owner_week_production_contract as contract
+    from scripts import owner_week_production_backend as backend
+    from scripts import owner_week_native_plan as native
+    documents, template, seed, blueprint = offline_initial_seed
+    reference = documents['rendering_seed']
+    previous = contract.Predecessor(contract.FrozenDocument.freeze(reference['descriptor']), reference['plan_sha256'],
+        reference['evidence_sha256'], tuple(reference['lineage']), reference['origin'])
+    inventory = issuance.read(os.environ['FC_WEEK_SUCCESSOR_INVENTORY'])
+    units = json.loads(json.dumps(inventory['RU']['units']).replace(blueprint['parent_plan']['operation'], template['operation']))
+    tools = Path(os.environ['FC_WEEK_SUCCESSOR_TOOLS'])
+    candidate = contract.issue_candidate(previous, template['created_at'] + 1, 'recovery-20261215-003000-aabbccdd',
+        dict(nl1=53212, nl2=53196), units, tools, seed)
+    observations = dict(RU=dict(predecessor=dict(operation=template['operation'], plan_sha256=previous.plan_sha256),
+        carriers=dict(files=previous.descriptor.value['carriers']['files']),
+        prestate=dict(units=units, transaction=dict(state='COMMITTED', commit_decided=True))),
+        **{role: dict(owner_absent=True, authorized_keys={entry['path']: {} for entry in previous.descriptor.value['grant_specs'][role]})
+           for role in ('NL1', 'NL2')})
+    directory = tmp_path / 'offline-native-plan'
+    sources = backend.source_manifest()
+    plan = native.issue(previous, candidate, documents['plan'], observations, directory, sources)
+    directory.mkdir(mode=0o700)
+    issuance.write(directory / 'plan.json', plan)
+    issuance.write(directory / 'plan.sha256', issuance.core.digest(issuance.core.canonical(plan)).encode())
+    composition = native.composition(directory, previous, candidate, tools, sources)
+    assert composition['recovery'].manifest['operation'] == candidate.value['operation']
+    assert composition['plan']['execution_admission'] == 'NOT_GRANTED_BY_ISSUING_PLAN'
+    assert not (directory / 'receipts').exists()
+
+
+def test_offline_initial_readback_uses_distinct_initial_records_and_actual_definitions(offline_initial_seed):
+    documents, unused_template, unused_seed, unused_blueprint = offline_initial_seed
+    route, unused_services, unused_verifier = issuance.core.legacy_components(os.environ['FC_WEEK_SUCCESSOR_TOOLS'])
+    frozen, unused_consumers, unused_renewal, unused_root = route.load_components(documents['plan']['successor']['bundle'])
+    source = execution.native_initial_readback_source(frozen.READ_RU, dict(nl1=53212, nl2=53196))
+    compile(frozen.REMOTE_COMMON + source, '<offline-initial-readback>', 'exec')
+    assert 'INITIAL_CARRIERS_OBSERVED' in source and 'INITIAL_BINDINGS_OBSERVED' in source
+    assert 'CONSUMERS_REBOUND' not in source and 'APPLIED' not in source
+    assert "unit_state(unit,['DropInPaths'])" in source and 'import shlex' in source
+    assert '53212' in source and '53196' in source and '48212' not in source and '48196' not in source
+
+
+@pytest.mark.parametrize('action', [execution.prepare_native_initial_seed, execution.observe_native_initial_consumers])
+def test_initial_preparation_refuses_before_writing_without_actual_guest_boundary(monkeypatch, action):
+    def refused():
+        raise RuntimeError('TEST_NO_ACTUAL_GUEST')
+    monkeypatch.setattr(execution.sandbox, 'guest_boundary', refused)
+    with pytest.raises(RuntimeError, match='TEST_NO_ACTUAL_GUEST'):
+        action()
