@@ -154,6 +154,45 @@ def disposable(signed, network):
     return request
 
 
+@pytest.mark.parametrize('defect', ['stage', 'index', 'duplicate', 'boundary', 'probe'])
+def test_offline_test_interruption_cannot_select_an_unbounded_or_foreign_point(disposable, defect):
+    point = dict(stage='PREPARE_NEW_GENERATION', index=0, boundary='AFTER_EFFECT_BEFORE_DURABLE_ACK')
+    config = disposable.configuration.value
+    config.update(interruptions=[point], concurrency_probe=dict(point))
+    if defect == 'stage':
+        point['stage'] = 'ACCEPT_NEW_GENERATION'
+    elif defect == 'index':
+        point['index'] = 999
+    elif defect == 'duplicate':
+        config['interruptions'].append(dict(point))
+    elif defect == 'boundary':
+        point['boundary'] = 'BEFORE_AUTHORIZATION'
+    else:
+        config['concurrency_probe']['index'] = 1
+    request = replace(disposable, configuration=contract.FrozenDocument.freeze(config))
+    with pytest.raises(core.Rejected, match='DISPOSABLE_(INTERRUPTION|CONCURRENCY)'):
+        approval.disposable_statement(request, 100, 500)
+
+
+def test_offline_test_interruption_plan_is_bound_by_signature(disposable):
+    point = dict(stage='PREPARE_NEW_GENERATION', index=0, boundary='AFTER_EFFECT_BEFORE_DURABLE_ACK')
+    config = disposable.configuration.value
+    config.update(interruptions=[point], concurrency_probe=dict(point))
+    request = replace(disposable, configuration=contract.FrozenDocument.freeze(config))
+    value = approval.disposable_statement(request, 100, 500)
+    assert value['configuration_sha256'] == request.configuration.sha256
+    assert value['qualification'] == 'NOT_YET_PROVEN' and value['production_effects_authorized'] is False
+    with pytest.raises(core.Rejected, match='DISPOSABLE_STATEMENT_OR_WINDOW'):
+        approval.verify_disposable_signature(request, 101)
+
+
+def test_no_production_interruption_hook(monkeypatch):
+    controller = object.__new__(backend.StageExecutor)
+    controller.authorization = None
+    monkeypatch.setattr(backend.os, 'kill', lambda *args: pytest.fail('must never signal production'))
+    assert controller.disposable_interruption('SWITCH_CONSUMERS', 0, 'AFTER_EFFECT_BEFORE_DURABLE_ACK', {}) is None
+
+
 def test_test_signature_is_not_production_permission_or_physical_qualification(disposable):
     result = approval.verify_disposable_signature(disposable, 200)
     assert result['production_effects_authorized'] is False

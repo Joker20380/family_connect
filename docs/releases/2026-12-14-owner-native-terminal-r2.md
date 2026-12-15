@@ -1,5 +1,28 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Signed disposable interruption harness,15December
+
+Source checkpoint7f53253f3122bdd6f858e3f308a35321a72e690f is pushed and remote-verified. The next change
+adds bounded interruption points to the existing DurableDispatch/StageExecutor, not another executor.
+The disposable signature binds their exact stage/index/boundary; production authorization cannot
+select them. Planned points are NL1 after effect/before durable ACK, NL2 after command acceptance,
+the first route subcommand after acceptance, and switch after effect/before confirmation. Primary
+results and ledger chains retain their normal immutable semantics; the interruption record is not an
+effect or APPLIED proof. Continuation independently reads the actual resources before proceeding.
+
+The first point can SIGSTOP the executor while holding its existing command lock. A second invocation
+of the same executor must receive BlockingIOError and leave all command JSON files unchanged. Only a
+pidfd-bound SIGCONT releases the original into its planned SIGKILL. Subsequent launch attempts require
+the previous process to have exited, the signed test point and the unchanged context. Unknown failures
+outside these planned points do not trigger automatic replay or rollback. The original120s clock stays
+in the existing admission/context. No systemd or VM recovery outcome is yet claimed.
+
+184 checks pass in15.55s with executable hashes unchanged, including a real local process exiting
+after the command-acceptance callback and then continuing without repeating its exclusive file effect.
+That test remains OFFLINE_DISPOSABLE_FILES_ONLY. Remaining work: login lifecycle/ownership checks,
+actual preparation custody, final host acceptance, later natural renewal/fresh predecessor proof and
+the final sealed physical run. Production NOT_APPLIED; continue, not a task-completion checkpoint.
+
 ## Native launch composition,15December
 
 Checkpoint1a4b060e69c0ebf976c0a0269eb7927d7ad1cfc2 is pushed with matching remote SHA. It closes the

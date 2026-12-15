@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+R2 interruption harness: signed disposable admission can select four bounded stop points in the
+existing dispatcher. It never grants production effects or fabricates acceptance. After real effects,
+the test runner can stop before its durable ACK, or after semantic command acceptance before the
+stage terminal. The first point pauses for a competing launch against the existing execution lock;
+exact command files must remain unchanged before the paused process is resumed into SIGKILL.
+Restarts require the bound context, a confirmed exited test process and the signed interruption
+record; they enter the same continuation frontier.184 frozen-source checks pass, including actual
+local process death with filesystem-only semantics. Native systemd/VM recovery remains NOT_RUN.
+Next complete login/logout/relogin, custody, subsequent-renewal predecessor proof and host reporting,
+then final preboot/freeze/physical qualification. Production remains unchanged and NOT_APPLIED.
+
 R2 native launcher composition: the isolated path now prepares a genuine initial scheduled baseline,
 waits for the next natural due before collecting transition admission, starts the existing StageExecutor
 once and invokes its accepted-generation reader in a separate process. No transition terminals are

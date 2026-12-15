@@ -128,6 +128,11 @@ def native_configuration(root, observations, runtime_bindings, operation):
         authority_sha256=authority_sha, source_capsule=capsule, runtime_bindings=runtime_bindings,
         runner=dict(path='/opt/fc-source/scripts/owner_week_issuance_execution.py', sha256=runner_sha),
         targets=targets, image_preboot=images, approved_mounts=custody['approved_mounts'],
+        concurrency_probe=dict(stage='PREPARE_NEW_GENERATION', index=0, boundary='AFTER_EFFECT_BEFORE_DURABLE_ACK'),
+        interruptions=[dict(stage='PREPARE_NEW_GENERATION', index=0, boundary='AFTER_EFFECT_BEFORE_DURABLE_ACK'),
+            dict(stage='PREPARE_NEW_GENERATION', index=1, boundary='COMMAND_ACCEPTED_BEFORE_STAGE_TERMINAL'),
+            dict(stage='STAGE_NEW_ROUTE', index=0, boundary='COMMAND_ACCEPTED_BEFORE_STAGE_TERMINAL'),
+            dict(stage='SWITCH_CONSUMERS', index=0, boundary='AFTER_EFFECT_BEFORE_DURABLE_ACK')],
         credential_public_keys=[observations['RU']['operator_public_key']])
 
 
@@ -186,10 +191,24 @@ def native_initial_execution(root, guests, report):
     report['native_runner_input'] = prepared
     report['native_runner_identity'] = controller.request('issuance-native-runner-start', filename=prepared['path'])
     deadline = time.monotonic() + 600
+    attempt = 0
+    report['native_executor_attempts'] = []
     while True:
         sandbox.require(time.monotonic() < deadline, 'ISSUANCE_NATIVE_EXECUTOR_WAIT_EXHAUSTED_NO_REPLAY')
-        state = controller.request('issuance-native-runner-status', filename=prepared['path'])
+        state = controller.request('issuance-native-runner-status', filename=prepared['path'], attempt=attempt)
+        if state['running'] and not report.get('native_concurrent_probe') and any(
+                value['process_state'] == 'T' and value['record']['concurrency_pause'] for value in state.get('interruptions', [])):
+            report['native_concurrent_probe'] = controller.request('issuance-native-concurrency-probe',
+                filename=prepared['path'], attempt=attempt, _timeout=40)
         if not state['running']:
+            report['native_executor_attempts'].append(state)
+            sandbox.save(Path(root) / ('native-executor-attempt-' + str(attempt) + '.json'), state)
+            if state['result'] is None and len(state.get('interruptions', [])) == attempt + 1 and attempt < 4:
+                sandbox.require(all(value['process_exited'] for value in state['interruptions']),
+                                'ISSUANCE_NATIVE_INTERRUPTED_PROCESS_STILL_RUNNING')
+                attempt += 1
+                controller.request('issuance-native-runner-start', filename=prepared['path'], attempt=attempt)
+                continue
             break
         time.sleep(.5)
     report['native_executor_result'] = state

@@ -22,6 +22,7 @@ OPERATOR_PUBLIC_KEY_SHA256 = '3e9934135172c9b4bdc4667a57f253a42550983d11213c4686
 DISPOSABLE_SCOPE = 'DISPOSABLE_NATIVE_QUALIFICATION_ONLY'
 DISPOSABLE_NAMESPACE = 'family-connect-owner-native-disposable-v1'
 DISPOSABLE_PRINCIPAL = 'family-connect-disposable-authority'
+DISPOSABLE_INTERRUPTION_BOUNDARIES = ('AFTER_EFFECT_BEFORE_DURABLE_ACK', 'COMMAND_ACCEPTED_BEFORE_STAGE_TERMINAL')
 
 DISPOSABLE_READBACK = r'''
 import base64,hashlib,json,os,subprocess,time
@@ -109,6 +110,17 @@ def disposable_statement(request, not_before, not_after):
                  all(type(commands) is list and commands for commands in request.commands.values()),
                  'DISPOSABLE_COMPLETE_NATIVE_COMMANDS_REQUIRED')
     config = request.configuration.value
+    interruptions = config.get('interruptions', [])
+    core.require(type(interruptions) is list and len(interruptions) <= 4 and
+        len({contract.sha(point) for point in interruptions}) == len(interruptions), 'DISPOSABLE_INTERRUPTION_CATALOG')
+    for point in interruptions:
+        core.require(set(point) == {'stage', 'index', 'boundary'} and
+            point['stage'] in ('PREPARE_NEW_GENERATION', 'STAGE_NEW_ROUTE', 'SWITCH_CONSUMERS') and
+            type(point['index']) is int and 0 <= point['index'] < len(request.commands[point['stage']]) and
+            point['boundary'] in DISPOSABLE_INTERRUPTION_BOUNDARIES, 'DISPOSABLE_INTERRUPTION_SCOPE')
+    probe = config.get('concurrency_probe')
+    core.require(probe is None or probe == dict(stage='PREPARE_NEW_GENERATION', index=0,
+        boundary='AFTER_EFFECT_BEFORE_DURABLE_ACK') and probe in interruptions, 'DISPOSABLE_CONCURRENCY_SCOPE')
     core.require(config['scope'] == DISPOSABLE_SCOPE and config['operation'] == request.candidate.value['operation'] and
                  set(config['targets']) == {'RU', 'NL1', 'NL2'} and config['production_credentials'] == [] and
                  config['network_mode'] == 'QEMU_DIRECT_LINKS_NO_DEFAULT_ROUTE', 'DISPOSABLE_CONFIG_SCOPE')

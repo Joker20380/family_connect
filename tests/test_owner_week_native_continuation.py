@@ -89,6 +89,9 @@ from scripts import owner_week_successor as core
 sys.addaudithook(core.no_external_effects)
 dispatch = store(Path(sys.argv[2]))
 mode = sys.argv[3]
+if mode == 'accepted-callback':
+    dispatch.continue_commands([lambda index=index: effect(dispatch,index) for index in range(2)],
+        lambda index: observe(dispatch,index), boundary, lambda:101, accepted=lambda index:os._exit(43))
 with dispatch.executing():
     intent = dispatch.begin(0, 100)
     if mode == 'intent': os._exit(37)
@@ -116,7 +119,8 @@ def child_environment():
 
 
 @pytest.mark.parametrize('point,code', [('effect-before-ack', 38), ('command-before-acceptance', 39),
-                                      ('first-subcommand', 40), ('all-before-stage-terminal', 41)])
+                                      ('first-subcommand', 40), ('all-before-stage-terminal', 41),
+                                      ('accepted-callback', 43)])
 def test_real_process_recovery_never_replays_applied_command(dispatch, point, code):
     result = subprocess.run(child_command(dispatch, point), env=child_environment(), capture_output=True, timeout=15)
     assert result.returncode == code, result.stderr.decode()

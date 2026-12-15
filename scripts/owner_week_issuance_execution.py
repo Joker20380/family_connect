@@ -9,6 +9,7 @@ import json
 import os
 import re
 import shlex
+import signal
 from pathlib import Path
 import stat
 import subprocess
@@ -1502,7 +1503,7 @@ def prepare_native_runner_input(value):
     return dict(path=str(filename), sha256=issuance.core.binding(filename)['sha256'], operation=config['operation'])
 
 
-def native_runner_start(filename):
+def native_runner_start(filename, attempt=0):
     from scripts import owner_week_login_sandbox as login
     native_fixture_guard()
     filename = Path(filename)
@@ -1510,26 +1511,39 @@ def native_runner_start(filename):
         issuance.core.binding(filename)['uid'] == login.UID, 'ISSUANCE_NATIVE_RUNNER_PATH')
     value = issuance.read(filename)
     operation = value['configuration']['operation']
-    once('native-runner-' + operation, dict(operation=operation, request_sha256=issuance.core.binding(filename)['sha256']))
-    output = filename.with_suffix('.stdout')
-    error = filename.with_suffix('.stderr')
+    sandbox.require(type(attempt) is int and 0 <= attempt <= 4, 'ISSUANCE_NATIVE_RUNNER_ATTEMPT')
+    if attempt:
+        prior = native_runner_status(filename, attempt - 1)
+        sandbox.require(not prior['running'] and prior['result'] is None and
+            len(prior['interruptions']) == attempt and all(value['process_exited'] for value in prior['interruptions']),
+            'ISSUANCE_NATIVE_RESTART_WITHOUT_CONFIRMED_TEST_INTERRUPTION')
+        context = Path(value['ledger_root']) / ('native-context--' + operation + '.json')
+        sandbox.require(context.is_file(), 'ISSUANCE_NATIVE_RESTART_WITHOUT_CONTEXT')
+    suffix = '.attempt-' + str(attempt)
+    once('native-runner-' + operation + '-' + str(attempt), dict(operation=operation, attempt=attempt,
+        request_sha256=issuance.core.binding(filename)['sha256'], continuation='SAME_DURABLE_CONTEXT_NO_REPLAY'))
+    output = filename.with_suffix(suffix + '.stdout')
+    error = filename.with_suffix(suffix + '.stderr')
     with output.open('xb') as stdout, error.open('xb') as stderr:
         process = subprocess.Popen(native_initial_user_command(['/usr/bin/python3.14', '-I', '-B',
-            '/opt/fc-source/scripts/owner_week_issuance_execution.py', '--native-executor', str(filename)]),
+            '/opt/fc-source/scripts/owner_week_issuance_execution.py', '--native-executor', str(filename), str(attempt)]),
             stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr, start_new_session=True)
-    identity = dict(pid=process.pid, starttime=sandbox.process_start(process.pid), boot_id=boot(), operation=operation)
-    sandbox.save(TEST / ('native-runner-' + operation + '.identity.json'), identity)
+    identity = dict(pid=process.pid, starttime=sandbox.process_start(process.pid), boot_id=boot(), operation=operation, attempt=attempt)
+    sandbox.save(TEST / ('native-runner-' + operation + '-' + str(attempt) + '.identity.json'), identity)
     return identity
 
 
-def native_runner_status(filename):
+def native_runner_status(filename, attempt=0):
     from scripts import owner_week_login_sandbox as login
     native_fixture_guard()
     filename = Path(filename)
     sandbox.require(filename.parent == login.HOME / 'native' and filename.resolve() == filename,
                     'ISSUANCE_NATIVE_RUNNER_PATH')
-    operation = issuance.read(filename)['configuration']['operation']
-    identity = issuance.read(TEST / ('native-runner-' + operation + '.identity.json'))
+    sandbox.require(type(attempt) is int and 0 <= attempt <= 4, 'ISSUANCE_NATIVE_RUNNER_ATTEMPT')
+    value = issuance.read(filename)
+    config = value['configuration']
+    operation = config['operation']
+    identity = issuance.read(TEST / ('native-runner-' + operation + '-' + str(attempt) + '.identity.json'))
     sandbox.require(identity['boot_id'] == boot(), 'ISSUANCE_NATIVE_RUNNER_BOOT_CHANGED')
     try:
         running = sandbox.process_start(identity['pid']) == identity['starttime']
@@ -1537,11 +1551,80 @@ def native_runner_status(filename):
         running = running and state != 'Z'
     except FileNotFoundError:
         running = False
-    result_path = filename.with_suffix('.result.json')
+    result_path = filename.with_suffix('.attempt-' + str(attempt) + '.result.json')
     result = issuance.read(result_path) if result_path.exists() else None
-    return dict(identity=identity, running=running, result=result,
+    interruptions = []
+    for path in sorted(Path(value['ledger_root']).glob('disposable-interruption--*.json')):
+        record = issuance.read(path)
+        sandbox.require(record['scope'] == config['scope'] and record['production_effects'] is False and
+            record['point'] in config.get('interruptions', []) and record['command_context']['operation'] == operation and
+            record['boot_id'] == boot() and record['signal'] == 'SIGKILL', 'ISSUANCE_NATIVE_INTERRUPTION_UNBOUND')
+        try:
+            dead = str(sandbox.process_start(record['pid'])) != str(record['starttime'])
+            state = Path('/proc', str(record['pid']), 'stat').read_text().rsplit(')', 1)[1].split()[0]
+            dead = dead or state == 'Z'
+        except FileNotFoundError:
+            dead = True
+            state = 'ABSENT'
+        interruptions.append(dict(path=str(path), sha256=issuance.core.binding(path)['sha256'], record=record,
+            process_exited=dead, process_state=state))
+    return dict(identity=identity, running=running, result=result, interruptions=interruptions,
         status='RUNNING' if running else 'TERMINAL_REQUIRES_INDEPENDENT_READER' if result else 'UNKNOWN',
         replay='FORBIDDEN', result_sha256=issuance.core.binding(result_path)['sha256'] if result else None)
+
+
+def native_concurrency_probe(filename, attempt):
+    from scripts import owner_week_adapter as adapter
+    native_fixture_guard()
+    filename = Path(filename)
+    before = native_runner_status(filename, attempt)
+    value = issuance.read(filename)
+    config = value['configuration']
+    sandbox.require(before['running'] and len(before['interruptions']) == 1, 'ISSUANCE_NATIVE_PROBE_PROCESS')
+    stopped = before['interruptions'][0]
+    record = stopped['record']
+    sandbox.require(stopped['process_state'] == 'T' and not stopped['process_exited'] and
+        record['concurrency_pause'] is True and config['concurrency_probe'] == record['point'],
+        'ISSUANCE_NATIVE_PROBE_NOT_PAUSED')
+    folder = Path(value['ledger_root']) / (str(adapter.STAGES.index(record['point']['stage'])).zfill(2) + '-dispatch')
+    def files():
+        return {path.name: issuance.core.binding(path)['sha256'] for path in sorted(folder.glob('*.json'))}
+    original = files()
+    sandbox.require(original, 'ISSUANCE_NATIVE_PROBE_COMMAND_INTENT_MISSING')
+    once('native-concurrent-' + config['operation'], dict(operation=config['operation'],
+        paused=stopped, command_files=original, input_sha256=issuance.core.binding(filename)['sha256']))
+    descriptor = os.pidfd_open(record['pid'])
+    try:
+        sandbox.require(str(sandbox.process_start(record['pid'])) == str(record['starttime']),
+                        'ISSUANCE_NATIVE_PROBE_PID_REUSED')
+        result = sandbox.run(native_initial_user_command(['/usr/bin/python3.14', '-I', '-B',
+            '/opt/fc-source/scripts/owner_week_issuance_execution.py', '--native-concurrent', str(filename)]), timeout=30)
+        rejected = json.loads(result.stdout)
+        sandbox.require(rejected == dict(operation=config['operation'], scope=config['scope'],
+            result='CONTENDER_REFUSED_EXECUTION_LOCK', production_effects=False) and files() == original,
+            'ISSUANCE_NATIVE_CONTENDER_CHANGED_COMMAND_CHAIN')
+        receipt = dict(scope=config['scope'], operation=config['operation'], paused=stopped,
+            contender=rejected, before=original, after=files(), readback_monotonic_ns=time.monotonic_ns(),
+            boot_id=boot(), original_deadline='UNCHANGED', production_effects=False)
+        sandbox.save(TEST / ('native-concurrent-' + config['operation'] + '.result.json'), receipt)
+        signal.pidfd_send_signal(descriptor, signal.SIGCONT)
+        return receipt
+    finally:
+        os.close(descriptor)
+
+
+def native_concurrent_entry(filename):
+    from scripts import owner_week_operator_approval as approval
+    executor = native_executor_request(filename)
+    sandbox.require(type(executor.authorization) is approval.DisposableApprovalRequest and
+        executor.authorization.configuration.value.get('concurrency_probe'), 'ISSUANCE_NATIVE_CONTENDER_SCOPE')
+    try:
+        executor.continue_native_execution()
+    except BlockingIOError as error:
+        sandbox.require(error.errno == 11, 'ISSUANCE_NATIVE_CONTENDER_UNEXPECTED_LOCK_ERROR')
+        return dict(operation=executor.candidate.value['operation'], scope=approval.DISPOSABLE_SCOPE,
+            result='CONTENDER_REFUSED_EXECUTION_LOCK', production_effects=False)
+    raise ValueError('ISSUANCE_NATIVE_CONTENDER_NOT_REFUSED')
 
 
 def guest_action(action, request):
@@ -1581,9 +1664,11 @@ def guest_action(action, request):
     if action == 'issuance-native-runner-prepare':
         return prepare_native_runner_input(request['value'])
     if action == 'issuance-native-runner-start':
-        return native_runner_start(request['filename'])
+        return native_runner_start(request['filename'], request.get('attempt', 0))
     if action == 'issuance-native-runner-status':
-        return native_runner_status(request['filename'])
+        return native_runner_status(request['filename'], request.get('attempt', 0))
+    if action == 'issuance-native-concurrency-probe':
+        return native_concurrency_probe(request['filename'], request['attempt'])
     if action == 'issuance-native-generation-read':
         from scripts import owner_week_login_sandbox as login
         native_fixture_guard()
@@ -1705,12 +1790,16 @@ def guest_action(action, request):
 
 if __name__ == '__main__':
     os.umask(0o077)
-    if len(sys.argv) == 3 and sys.argv[1] == '--native-executor':
+    if len(sys.argv) in (3, 4) and sys.argv[1] == '--native-executor':
+        attempt = int(sys.argv[3]) if len(sys.argv) == 4 else 0
+        sandbox.require(0 <= attempt <= 4, 'ISSUANCE_NATIVE_RUNNER_ATTEMPT')
         result = run_native_executor(sys.argv[2])
-        native_initial_file(Path(sys.argv[2]).with_suffix('.result.json'), result)
+        native_initial_file(Path(sys.argv[2]).with_suffix('.attempt-' + str(attempt) + '.result.json'), result)
         print(json.dumps(result, sort_keys=True))
     elif len(sys.argv) == 3 and sys.argv[1] == '--native-reader':
         print(json.dumps(read_native_executor(sys.argv[2]), sort_keys=True))
+    elif len(sys.argv) == 3 and sys.argv[1] == '--native-concurrent':
+        print(json.dumps(native_concurrent_entry(sys.argv[2]), sort_keys=True))
     elif len(sys.argv) == 3 and sys.argv[1] == '--native':
         monitor(sys.argv[2], native_mode=True)
     else:

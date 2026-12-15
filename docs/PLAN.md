@@ -25,6 +25,9 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 **Selected: OWNER-NATIVE-TERMINAL-CONTINUATION-R2 (14December).** Continue the existing
 OWNER-SUCCESSOR-FROM-EMERGENCY in dad9/base00bbbf5c, no delegation or production apply.
+The signed test interruption/restart/concurrency harness is source-composed into the same dispatcher;
+184 affected frozen-source checks pass, not VM recovery acceptance. Finish native login lifecycle,
+host custody/final reporting and fresh post-renewal successor-predecessor proof, then final physical run.
 The native launch path is now composed through genuine initial scheduled issuance, the same
 StageExecutor and a separate-process generation reader. First baseline issuance retains the real4h
 TTL; transition collection waits until near its next natural due, without changing clocks or120s.

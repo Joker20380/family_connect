@@ -16,6 +16,7 @@ from functools import partial
 import os
 from pathlib import Path
 import re
+import signal
 import stat
 import sys
 import time
@@ -425,7 +426,7 @@ class DurableDispatch:
             failure = dict(primary=failure, secondary=secondary) if failure else secondary
         return self.finish(intent, response, observation, failure)
 
-    def continue_commands(self, actions, observe, boundary, clock=None):
+    def continue_commands(self, actions, observe, boundary, clock=None, accepted=None):
         core.require(self.acceptance is not None and len(actions) == len(self.commands),
                      'CONTINUATION_COMMAND_SET')
         clock = time.time if clock is None else clock
@@ -447,6 +448,8 @@ class DurableDispatch:
                     self.resolve_locked(index, result['readback'], int(clock()))
                 if self.inspect()['effective'][index] != 'APPLIED':
                     break
+                if accepted is not None:
+                    accepted(index)
         return self.recovery()
 
     def recovery(self):
@@ -1220,6 +1223,45 @@ class StageExecutor:
             consumer=dict(operation=plan['operation'], candidate_sha256=self.candidate.sha256,
                 native_plan_sha256=plan['_sha256'], wrapper_sha256=wrapper, sockets=generation['paths']['sockets']))
 
+    def disposable_interruption(self, stage, index, boundary, context):
+        if type(self.authorization) is not operator_approval.DisposableApprovalRequest:
+            return
+        point = dict(stage=stage, index=index, boundary=boundary)
+        config = self.authorization.configuration.value
+        if point not in config.get('interruptions', []):
+            return
+        signed = operator_approval.verify_disposable_signature(self.authorization, int(time.time()))
+        core.require(Path('/etc/fc-owner-kvm-test').read_text().strip() == 'NO_PRODUCTION_AUTHORITY' and
+            Path('/etc/fc-fixture-role').read_text().strip() == 'RU' and
+            Path('/proc/sys/kernel/random/boot_id').read_text().strip() == config['targets']['RU']['boot_id'] and
+            context['operation'] == self.candidate.value['operation'] and
+            context['plan_sha256'] == self.candidate.sha256 and context['admission_sha256'] == self.admission.sha256,
+            'DISPOSABLE_INTERRUPTION_VM_OR_CONTEXT')
+        expected = dict(scope=operator_approval.DISPOSABLE_SCOPE, point=point, command_context=context,
+            authorization_sha256=signed['statement_sha256'], source_sha256=contract.sha(source_manifest()),
+            production_effects=False, replay='FORBIDDEN')
+        name = 'disposable-interruption--' + stage + '--' + str(index) + '--' + boundary + '.json'
+        path = self.root / name
+        if path.exists():
+            previous = json.loads(private_read(self.root, name))
+            core.require(all(previous.get(key) == value for key, value in expected.items()),
+                         'DISPOSABLE_INTERRUPTION_RECEIPT_CHANGED')
+            return
+        descriptor = os.open(self.root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            write_file(descriptor, name, core.canonical(dict(expected, at=int(time.time()),
+                monotonic_ns=time.monotonic_ns(), pid=os.getpid(),
+                starttime=Path('/proc/self/stat').read_text().rsplit(')', 1)[1].split()[19],
+                boot_id=config['targets']['RU']['boot_id'], signal='SIGKILL',
+                concurrency_pause=config.get('concurrency_probe') == point,
+                effect_acceptance='REQUIRES_INDEPENDENT_CONTINUATION')))
+        finally:
+            os.close(descriptor)
+        if config.get('concurrency_probe') == point:
+            os.kill(os.getpid(), signal.SIGSTOP)
+        os.kill(os.getpid(), signal.SIGKILL)
+        raise core.Rejected('DISPOSABLE_INTERRUPTION_DID_NOT_TERMINATE')
+
     def dispatch_reserved_native_stage(self, stage, now, current, switch_receipt=None):
         state = self.store.inspect_operation(self.candidate.value['operation'])
         stage_index = adapter.STAGES.index(stage)
@@ -1252,7 +1294,14 @@ class StageExecutor:
                 contract.check_stage_boundary(stage, self.admission, self.candidate, self.inventory,
                     self.previous, checked_at, snapshot, confirmed,
                     command_resources=dispatch.accepted_resources())
-            result = dispatch.continue_commands(actions[stage], observe, boundary)
+            def effect(index, action):
+                response = action()
+                self.disposable_interruption(stage, index, 'AFTER_EFFECT_BEFORE_DURABLE_ACK', dispatch.context())
+                return response
+            def accepted(index):
+                self.disposable_interruption(stage, index, 'COMMAND_ACCEPTED_BEFORE_STAGE_TERMINAL', dispatch.context())
+            selected = tuple(partial(effect, index, action) for index, action in enumerate(actions[stage]))
+            result = dispatch.continue_commands(selected, observe, boundary, accepted=accepted)
             if result['substantive_acceptance']:
                 return self.accept_command_stage(dispatch)
             return dict(stage=stage, commands=result['dispatch'], substantive_acceptance=False,
