@@ -1,5 +1,24 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Fresh physical attempt07,15December
+
+Source0066f71fe07075df410cf4dbdb7a5606b7871cf1 is pushed/remote-verified. Fresh07 checks its sealed
+images, boot assets, owned scratch retirement and unchanged source; available ext4 capacity before
+launch is13,733,326,848bytes. The corrected unit readback passes. At27.04s, initial NL consumer/gateway
+preparation refuses because the long-lived RPC process has control.friends from api.pyz loaded already;
+transport_gateway from the separately pinned paid archive cannot import into that namespace. Native
+fixtures now select the existing isolated paid-readback entrypoint already used for combined fixtures.
+This changes process isolation only, not archive validation, effect acceptance or production admission.
+The missing-isolation regression first fails;211 affected checks pass in13.04s after the narrow fix,
+with source hashes unchanged.07 remains immutable NO_GO/physical_attempts1, before the StageExecutor
+transition. Forced shutdown is not qualified logout; all images/authority remain, with no replay.
+
+Own unbooted03 and04-RU images are relocated byte-identical to the separate home filesystem with
+immutable custody receipts, leaving source/keys/authority unchanged. Own unbooted05 uses lossless gzip
+archival with full decompressed-length/SHA verification before removing duplicate raw copies; original
+admission/relocation records remain. Historical UNKNOWN and the19+3 prior images/42pins are untouched.
+Next prepare fresh08 from the corrected capsule and continue the physical path. No production apply.
+
 ## First complete-run attempt06,15December
 
 Sourceb1b6fe11b7c54263ecf3397c35abf483b226f343 is pushed/remote-verified. Fresh06 uses that exact

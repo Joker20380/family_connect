@@ -42,7 +42,9 @@ and collector provenance instead of stale implementation blockers. Combined preb
 the final readiness-window refinement passes219 affected checks. Physical06 boots and passes actual
 PAM/test-agent startup, then initial NL preparation reproduces a missing LoadState query. The collector
 now requests that actual property; red regression and361 affected checks confirm the fix. Preserve06
-as NO_GO (forced stops are not logout acceptance), prepare fresh07 and continue the same task.
+as NO_GO (forced stops are not logout acceptance).07 passes that readback, then reproduces a paid-archive
+namespace collision in initial gateway setup. Native fixtures now use the existing isolated paid reader;
+211 affected checks pass. Preserve07 without replay, prepare fresh08 and continue the same task.
 No physical acceptance or production authorization is claimed.
 Completion requires the final capsule's full physical path, independent native accepted-generation
 receipt, actual recovery/login and collect→switch proof, and a fresh immutable operator-review package.

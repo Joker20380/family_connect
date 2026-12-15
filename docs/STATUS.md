@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+Physical07 (source0066f71fe07075df410cf4dbdb7a5606b7871cf1) passes the corrected LoadState
+readback, then refuses during initial NL gateway readback: the persistent RPC process already loaded
+control.friends from api.pyz, hiding transport_gateway from the pinned paid archive. Native fixtures now
+use the existing isolated paid-readback entrypoint, just as combined fixtures already do; archive/source
+validation is unchanged.211 affected checks pass in13.04s.07 remains retained NO_GO, never replayed.
+Next fresh08 with corrected capsule; neither06 nor07 reaches the native StageExecutor transition.
+Production remains NOT_APPLIED. Own unbooted03/04/05 image relocation/archival retains verified bytes,
+keys and immutable custody receipts; no historical UNKNOWN or authority is removed.
+
+## Earlier physical attempts — retained, not replayable
+
 Physical attempt06 (sourceb1b6fe11b7c54263ecf3397c35abf483b226f343) booted all three isolated
 VMs. Real PAM login/test agent and initial OLD started; NL initial-consumer preparation then refused
 with KeyError:LoadState. The existing unit collector omitted that property from systemctl show.

@@ -226,7 +226,7 @@ def initialize_paid_state(root, node):
 
 
 def paid_readback(*, isolated=False):
-    if not isolated and Path('/opt/fc-test/combined.json').exists():
+    if not isolated and any(Path('/opt/fc-test', name).exists() for name in ('combined.json', 'native-executor.json')):
         from scripts.owner_week_service_sandbox import run
         return json.loads(run(['/usr/bin/python3.14', '-I', str(Path(__file__).resolve()),
             '--paid-readback-isolated'], env=dict(PATH='/usr/bin:/bin', LANG='C')).stdout)

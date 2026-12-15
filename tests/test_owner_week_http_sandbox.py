@@ -12,6 +12,22 @@ import pytest
 from scripts import owner_week_http_sandbox as native
 
 
+def test_native_paid_readback_isolates_the_existing_api_package_namespace(monkeypatch):
+    from types import SimpleNamespace
+    from scripts import owner_week_service_sandbox as sandbox
+    observed = []
+    expected = [dict(scope='OFFLINE_FORMAT_ONLY'), dict(archive_sha256=native.PAID_SHA)]
+    monkeypatch.setattr(Path, 'exists', lambda path: str(path) == '/opt/fc-test/native-executor.json')
+    def isolated(command, **options):
+        observed.append(command)
+        assert command == ['/usr/bin/python3.14', '-I', str(Path(native.__file__).resolve()), '--paid-readback-isolated']
+        assert options['env'] == dict(PATH='/usr/bin:/bin', LANG='C')
+        return SimpleNamespace(stdout=json.dumps(expected).encode())
+    monkeypatch.setattr(sandbox, 'run', isolated)
+    assert native.paid_readback() == expected
+    assert len(observed) == 1
+
+
 def test_material_preparation_uses_isolated_bytecode_free_entrypoint():
     tree = ast.parse(Path(native.__file__).read_text())
     function = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == 'prepare_tree')
