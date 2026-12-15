@@ -2,6 +2,51 @@
 
 ## Current boundary
 
+Technical33/sourceb4f95a6e07fe8d36d0429025414e0e9e539eac9c is terminal NO_GO after219.239588563s,
+operation recovery-20261215-191056-23fde5e3. Collect5.356395476s/preparation7.708038932s; original
+collection1797361857/expiry1797361977. Six stage terminals: predecessor+13, preflight+18, grants
+effect+30/terminal+32, route+52/+53, verify+69, staging+84/+85. Two planned deaths resolved without
+effect replay. Before QUALIFY intent, fresh boundary refuses NATIVE_BOUNDARY_COMPLETION_STALE;
+its real collection cost10.092281638s includes2.058563826s after command reads. No QUALIFY intent,
+login install, SWITCH, NEW issuance or accepted-generation receipt. Original UNKNOWN/resolution
+chain retained. Flush/graceful3/3, process cleanup true, container absent. Earlier peer metadata,
+ephemeral ports, coherent staging/readback and directory metadata fixes are reached in33.
+
+Correction records actual assembly completion separately from observation/resource timestamps.
+It does not rewrite observed_at, command evidence or admission. Actual wall time still checks the
+original120s; delivery after collection must be below2s on both wall and monotonic clocks. Exact
+collector regression reproduces1 failure with2 controls;321 affected checks PASS/57.61s. Separate
+root3 tests/7 credential variants PASS/0.419s. Mandatory48-file gate:2560 PASS/1 root-only SKIP/
+4subtests in297.47s, frozen39 verified unchanged before/after under boundary-completion-frozen-source.
+This is the current exact-source gate, not the older2525 result. Physical confirmation is pending
+on fresh bounded34 after custody/capacity checks. No new framework/dispatcher/
+ledger, production mutation, version, installer or catalog change. Ordinary source revert is only
+for a future operation; never modify/replay33. Full fixed qualification and both natural waits remain.
+
+32 is retained separately as a preboot invocation mistake: the command supplied a historical list
+instead of the R3 retained list; admission refused ISSUANCE_R3_RETENTION_COUNTS, physical_attempts=0,
+no VM/container/runner/native effects.33 has fresh images/authority and verified historical19/
+retained3 disjoint inputs; it is not replay of32. Original32 admission/source/authority stay intact.
+31 archives856,530,321B and32 unbooted archives855,307,832B are losslessly retained in the root
+technical31-archives/technical32-archives directories, with per-case maps and complete decoded SHA/
+length verification.22 RU.xz216,755,864B also moves to technical22-archives; other22 roles remain
+at source. Original physical19 is untouched. Completed own pytest scratch102,502,400B is retired,
+logs retained. Fresh33 sparse allocation releases201,519,104B with byte/size/inode seals unchanged.
+Prelaunch33 capacity: root1,964,511,232B/8,581,614inodes; LinuxData13,019,631,616B/18,555,422inodes.
+Read-only19:04:54UTC confirms actual15December OWNER active/running PID3671802, same invocation,
+NRestarts0 and owner.json expiry1797426899 (16December13:14:59UTC), confirmed again19:23.
+Post-due observer initially sees NL_STAGED at19:20:01, then independent strict19:20:47 confirms
+scheduled-1797362356-44af2ed75126ba65 COMMITTED/CLEANED3/3/no owners, CRL27593 and leaf/CRL expiry
+23:19:47UTC/1797376787. Next natural due21:49:47/1797371387; existing read-only observer is scheduled
+22:05/1797372300, PID4063012 at readback. NL2 traffic remains FAIL; strict/control success does not
+repair client traffic. No manual renewal or production mutation. Evidence is retained under
+production-due-190433-1797362400 and production-current-1923.json.
+Additional accessible timing check: actual fixture timer definitions poll every30s with100ms
+accuracy, not production's observed longer polling interval. The existing600s executor bound
+therefore includes the300s lead plus a natural poll and issuance; no timer definition was changed.
+
+## Historical pre33 source preparation
+
 Full-run lead correction: the prior due−60s entry cannot contain observed staging85s, let alone
 remaining qualification/login/SWITCH. Existing launcher now starts precollection at actual due−300s,
 recording that target in its report:90s quiet bound, measured setup plus original120s transition and
@@ -484,7 +529,7 @@ first natural wait (~2h29m after initial issuance), native transition (switch<12
 second natural wait (~2h30m after NEW issuance), and final readers/logout/cleanup (~5–15m estimate).
 19's conditional17:35–17:45UTC finish estimate was invalidated by its first refusal; it is not pending.
 
-## Production continuity and review
+## Historical entry-time production observation and review
 
 Authoritative emergency report is
 `/mnt/data/family-connect-work/emergency-owner-20261215T1330Z/REPORT.md`.

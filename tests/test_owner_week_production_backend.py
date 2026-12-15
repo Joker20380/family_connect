@@ -110,6 +110,47 @@ def test_offline_native_boundary_postprocessing_cannot_cross_admission(controlle
         controller.fresh_boundary(adapter.STAGES[0], scenario['now'], None, None)
 
 
+@pytest.mark.parametrize('assembly_seconds,delivery_seconds', [(0, 0), (3, 0), (3, 2)])
+def test_offline_boundary_completion_preserves_observation_times_and_original_admission(
+        controller, scenario, monkeypatch, assembly_seconds, delivery_seconds):
+    controller.native.scoped = {'offline_fixture': True}
+    parent = copy.deepcopy(scenario['raw'])
+    parent['NL_inventory'] = {node: dict(occupied={category: [] for category in
+        ('ports', 'units', 'sockets', 'directories')}) for node in ('NL1', 'NL2')}
+    monkeypatch.setattr(primitives.preflight, 'observe_boundary', lambda *args, **kwargs: parent)
+    monkeypatch.setattr(primitives.preflight, 'unit_state', lambda name: dict(LoadState='not-found'))
+    clock = [scenario['now']]
+    monkeypatch.setattr(backend.time, 'time', lambda: clock[0])
+    monkeypatch.setattr(backend.time, 'monotonic_ns', lambda: clock[0] * 1000000000)
+    inspect = controller.store.inspect_operation
+    reads = []
+    def inspect_state(operation):
+        value = inspect(operation)
+        reads.append(operation)
+        if len(reads) == 2:
+            clock[0] += assembly_seconds
+        return value
+    monkeypatch.setattr(controller.store, 'inspect_operation', inspect_state)
+    collect = controller.collect_boundary
+    def deliver(*args, **kwargs):
+        value = collect(*args, **kwargs)
+        clock[0] += delivery_seconds
+        return value
+    monkeypatch.setattr(controller, 'collect_boundary', deliver)
+    admission_before = copy.deepcopy(controller.admission.value)
+    if delivery_seconds:
+        with pytest.raises(core.Rejected, match='NATIVE_BOUNDARY_COMPLETION_STALE'):
+            controller.fresh_boundary(adapter.STAGES[0], scenario['now'], None, None)
+    else:
+        checked_at, snapshot, confirmed = controller.fresh_boundary(adapter.STAGES[0], scenario['now'], None, None)
+        assert snapshot['observed_at'] == scenario['now']
+        assert all(value['observed_at'] == scenario['now'] for value in snapshot['resources'].values())
+        assert checked_at == scenario['now'] + assembly_seconds
+        assert confirmed is None
+    assert controller.admission.value == admission_before
+    assert inspect(controller.candidate.value['operation'])['intents'] == []
+
+
 def test_offline_effect_entry_rechecks_original_clock_after_boundary(controller, scenario, monkeypatch):
     controller.reserve(scenario['now'])
     intent = journal_for(scenario, scenario['now'] + 1)[0]['intent']

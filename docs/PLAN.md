@@ -24,35 +24,28 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,15December.**
-Technical31/4a088b15 is retained NO_GO before baseline: the ephemeral guard requires RU-only
-old.json on a peer. No native operation/stage intents; fixture bootstrap occurred, graceful3/3.
-The role-aware correction exports only public route ports;10 peer-layout regressions reproduce
-the defect and245 affected checks pass/29.08s. Next: fresh bounded32 after source/image/custody/
-capacity checks. Before any full natural wait, validate the entire early path and scheduling lead.
-Also corrected staging's transient timer-prestate capture after5 reproduced failures;207 affected
-checks PASS/33.48s. Real idle writer/waiting timer observations precede effects, bounded10s; no
-timer mutation or admission extension. Physical confirmation is pending on fresh32.
-Full-run collection lead is now due−300s (169 affected checks PASS/12.29s), reserving quiet90s,
-setup and original120s transition. Actual natural due/issuance/TTL and admission stay fixed.
-Historical30/c8a71244 is retained NO_GO, not running/replayable. Before the first grant command,
-RU candidate port52212 becomes occupied at+22s; PCAP confirms outgoing SSH ephemeral allocation.
-Two read-only terminals; no native effects/deaths/SWITCH. Original120s remains, graceful3/3 passes.
-Keep port conflict rejection unchanged. Next fixture uses OLD31212/31196 and NEW32212/32196;
-actual guest ephemeral-range guard refuses overlap.144 affected checks PASS/27.59s on frozen39.
-29/a96a5513 still supplies six historical native terminals; its coherent timer-reader correction
-has194 source tests but was not reached in30. Full2525/4subtests/root3/7 belongs to a96a5513, not
-current source. No full natural
-wait yet, no replay, no new framework/dispatcher/ledger or production/network policy change.
+Latest33/b4f95a6e is retained NO_GO, not running/replayable. Six native stage terminals through
+staging+85s, then NATIVE_BOUNDARY_COMPLETION_STALE before QUALIFY intent. Collect5.356395s,
+preparation7.708039s; original120s unchanged, flush/graceful3/3.32 is only an unbooted admission
+invocation error, physical_attempts=0;33 used fresh images/authority and verified retention inputs.
+Completion-clock correction preserves all observation timestamps and original admission while
+recording actual assembly completion;321 affected checks/57.61s PASS. Mandatory48-file gate:
+2560 PASS/1 root-only SKIP/4subtests in297.47s on unchanged frozen39; root3/7 passes separately.
+No final-source physical receipt. Next: fresh bounded34 after custody/capacity checks; no full
+multi-hour attempt until early path passes.
 Dependencies: exact source/environment; real guest imports/permissions and full-scenario service
 lifetimes; current read-only predecessor; retained authority; final validator including graceful stop.
-Completion gate is fixed:14 native stages/independent resolutions, OLD/NEW ×4 consumers ×2 NLs,
+Completion gate remains14 native stages/independent resolutions, OLD/NEW ×4 consumers ×2 NLs,
 HTTP drain, collect→switch<120s, declared deaths/concurrency/no replay, NEW scheduled issuance and
 strict material, logout/relogin, accepted reader after next natural renewal, final flush/graceful
-shutdown/cleanup and independent full qualification receipt. No16/16 substitution or added duties.
-Production is excluded. Actual15December OWNER expiry is16December13:14:59UTC.16:35:25 strict read
-confirms scheduled1797352445/CLEANED3/3/CRL27592, expiry20:34:33/due19:04:33UTC; retain19:20 read-only
-observer and separate NL2 traffic FAIL. After full acceptance, prepare the actual15December review;
-production still requires separate effect-bound approval and fresh original-window admission.
+shutdown/cleanup and independent full receipt. No16/16 substitution, new obligations or framework.
+Full precollection starts at real due−300s, not due−60s; natural due/TTL/admission are unchanged.
+Budget active gates separately, first wait~2h25m, native switch<120s, second wait~2h30m, final5–15m.
+Production excluded.19:04:54 readback confirms actual15December OWNER active, expiry16December
+13:14:59UTC/NRestarts0, confirmed again19:23. Strict19:20:47 confirms scheduled1797362356,
+CRL27593/COMMITTED/CLEANED3/3/no owners; expiry23:19:47, next due21:49:47. Keep the active22:05
+read-only observer and separate NL2 traffic FAIL. After full acceptance: immutable
+review for this predecessor, separate effect-bound production approval and fresh admission.
 [Current matrix](operators/owner-successor-from-emergency.md#native-completion-matrix)
 · [Dated evidence and gates](releases/2026-12-15-owner-native-terminal-r2.md).
 

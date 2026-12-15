@@ -1022,10 +1022,12 @@ class StageExecutor:
             command_reads_finished_monotonic_ns=reads_finished_ns, command_reads=len(requests),
             finished_monotonic_ns=time.monotonic_ns())
         (boundary_directory / 'timing.json').write_bytes(core.canonical(sandbox_timing))
+        result.update(collection_completed_at=int(time.time()), collection_completed_monotonic_ns=time.monotonic_ns())
         return result
 
     def fresh_boundary(self, stage, now, current, switch_receipt, *, pending_dispatch=None):
         collected = current is None or callable(current)
+        completion_ns = None
         if current is None:
             current = self.collect_boundary(stage, pending_dispatch=pending_dispatch)
             now = current['observed_at']
@@ -1033,11 +1035,18 @@ class StageExecutor:
         elif callable(current):
             current = current()
             now = int(time.time())
+            completion_ns = time.monotonic_ns()
         if adapter.STAGES.index(stage) <= adapter.STAGES.index('SWITCH_CONSUMERS'):
             contract.validate_admission(self.admission, self.candidate, self.inventory, self.previous,
                                         int(time.time()) if collected else now)
         if collected:
-            core.require(0 <= int(time.time()) - now < 2, 'NATIVE_BOUNDARY_COMPLETION_STALE')
+            if completion_ns is None:
+                now = current.get('collection_completed_at')
+                completion_ns = current.get('collection_completed_monotonic_ns')
+            core.require(type(now) is int and type(completion_ns) is int and
+                         0 <= int(time.time()) - now < 2 and
+                         0 <= time.monotonic_ns() - completion_ns < 2_000_000_000,
+                         'NATIVE_BOUNDARY_COMPLETION_STALE')
         return now, current, switch_receipt
 
     def reserve(self, now):

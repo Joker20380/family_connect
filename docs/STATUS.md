@@ -3,51 +3,40 @@
 ## Current R2 continuation — 15 December, single session
 
 Selected task: OWNER-NATIVE-TERMINAL-CONTINUATION-R2. No production apply or delegation.
-Technical31/source4a088b15 is terminal NO_GO after63.610604s, not active/replayable.
-First boundary PAM_AND_INITIAL_OWNER: the new ephemeral guard opened RU-only old.json on a peer.
-No recovery operation, native stage intent, collector or natural wait was reached; fixture bootstrap
-effects remain recorded. Flush/graceful3/3 and cleanup pass. The correction distributes only the
-four public route ports in the existing guest specification; RU cross-checks its complete inputs,
-peers no longer require RU-only files. Peer-layout regression reproduces10 failures, then245
-affected checks pass in29.08s. No full-source or physical acceptance is claimed for this correction.
-Additional early source check reproduces transient timer prestate capture at STAGE_CONSUMERS:
-5 regression failures before,207 affected checks PASS/33.48s after. Staging now observes successful
-idle writers on both sides of actual waiting timer reads before recording prestate, bounded10s;
-no timer action, clock adjustment or admission extension. This correction is source-only too.
-Next: fresh bounded32 after custody/capacity checks; no full wait until the entire early path passes.
-Full-run lead is corrected from due−60s to due−300s: budget quiet90s, configuration/preparation
-and original120s transition before real due.169 affected checks PASS/12.29s, not physical acceptance.
-Only the collection start moves; actual due/issuance/TTL and original120s admission are unchanged.
+Latest physical technical33/sourceb4f95a6e is terminal NO_GO after219.239589s; no active native run.
+Operation recovery-20261215-191056-23fde5e3. Collect5.356395s/preparation7.708039s, original
+collection1797361857/expiry1797361977. Six APPLIED stage terminals through STAGE_CONSUMERS+85s
+(effect+84s), two planned process deaths/resolutions. Before QUALIFY intent, the fresh boundary
+refuses NATIVE_BOUNDARY_COMPLETION_STALE. Its collection took10.092282s, including2.058564s after
+command reads; the completion guard used an intermediate observation timestamp. No qualification,
+login installation, SWITCH or NEW scheduled issuance. Original UNKNOWN/resolution chain retained;
+flush/graceful3/3 and cleanup confirmed, no replay.32 was a separate preboot invocation error:
+wrong retained-list, ISSUANCE_R3_RETENTION_COUNTS, physical_attempts=0; original admission retained.
+33 uses the verified disjoint historical19/retained3 lists and fresh images/authority, not a32 replay.
 
-Historical30/sourcec8a71244 is terminal NO_GO after151.429991s, not active/replayable.
-Operation recovery-20261215-183057-56e4eb5a. Collect5.309036s/preparation7.560960s;
-original collect1797359457/expiry1797359577. Two read-only stage terminals (+12/+18s). Before the
-first grant command the fresh boundary rejects FOREIGN_OR_UNKNOWN_RESOURCE: RU port52212 appears
-at+22s. Retained PCAP proves an outgoing test SSH connection from52212 at1797359477.923379; the
-fixture candidate overlaps automatic ephemeral allocation. No native effects or planned deaths.
-Flush/graceful3/3 and cleanup pass; original evidence/authority remain, no replay. Port-conflict
-acceptance is unchanged. Future test generations use OLD31212/31196 and NEW32212/32196; the existing
-fixture guard now reads each guest's actual ip_local_port_range and refuses overlap before use.
-No sysctl, production port, TTL or policy changes.144 affected tests PASS in27.59s on frozen39.
+Correction after33 records actual collection completion separately from unchanged observed_at and
+resource timestamps. Original120s admission is still checked against actual wall time; completion
+delivery must remain below2s on wall and monotonic clocks. Exact rendered regression1FAIL/2 controls
+before;321 affected checks PASS/57.61s. Mandatory48-file gate:2560 PASS/1 root-only SKIP/4subtests
+in297.47s on unchanged frozen39; separate root3 tests/7 variants PASS. No final-source PHYSICAL PASS.
+Prior peer-port, coherent staging/readback
+and source-owner/import fixes are reached in33, not merely the old16/16 matrix.
+Next: fresh bounded34 through the remaining early stages after custody/capacity checks;
+no full natural wait until that path passes. Full collection lead is actual due−300s; due/TTL and
+admission are unchanged. Expected full waits remain about2h25m then2h30m, with native switch<120s
+and final readers/logout/flush/poweroff/validator5–15m; announce actual start/end before full launch.
+Fixed scope:14 native stages/independent resolutions, OLD/NEW ×4 consumers ×2 NLs, HTTP drain,
+original collect→switch<120s, declared deaths/concurrency/no replay, genuine NEW scheduled issuance/
+strict material, logout/relogin, accepted reader after next natural renewal and independent receipt.
 
-29/a96a5513 remains the furthest bounded evidence: six native terminals through staging, then a
-fresh timer read UNKNOWN during ordinary renewal. Its coherent-read producer correction has194
-affected tests but is not physically reached in30. Final full gate is pending on current source;
-2525 full checks/4subtests and root3/7 belong to a96a5513, not current source.
-Final scope remains14 stages/native receipts/independent resolutions, OLD/NEW ×4 consumers ×2 NLs,
-HTTP drain, original collect→switch<120s, declared process deaths/concurrency/no replay, actual NEW
-scheduled issuance/strict material, logout/relogin, accepted reader after another natural renewal,
-flush/graceful shutdown/cleanup and independent full receipt. Component16/16 is not this gate.
-
-Actual production predecessor is emergency15December recovery-20261215-133058-8770398f.
-16:35:25UTC strict read: scheduled1797352445, COMMITTED/CLEANED3/3, CRL27592, expiry20:34:33,
-next due19:04:33UTC. Local16:38 read: active PID3671802, invocationaabf97c0e723426e842b3a45d6f43bda,
-NRestarts0. Bound OWNER expiry16December13:14:59UTC; HTTP stop13:14:30/grants13:15:00.
-Keep the active19:20 read-only post-due observer. NL1 emergency client PASS retains its original time;
-NL2 traffic FAIL is a separate open incident, not repaired by control RPC. No production changes.
-After qualification: fresh immutable review for this predecessor, separate production approval and
-fresh admission. Sandbox success does not renew production. Both natural waits remain, about2h30m
-apiece; no full launch estimate until the early path is proved.
+Actual predecessor: emergency15December recovery-20261215-133058-8770398f. Read-only19:04:54UTC
+owner.json/service check: expiry16December13:14:59UTC, active/running PID3671802, unchanged invocation
+and NRestarts0 (also checked again19:23). Strict19:20:47 confirms scheduled1797362356,
+COMMITTED/CLEANED3/3/no owners, CRL27593, expiry23:19:47/next due21:49:47. The next22:05 read-only
+observer is active; this actual production proof is independent of sandbox work. NL2 traffic FAIL
+remains separate; NL1 emergency client PASS
+retains its original timestamp. After qualification: fresh actual15December review, separate
+production approval and fresh original-window admission. Expired14December OWNER is not rollback.
 [Current matrix](operators/owner-successor-from-emergency.md#native-completion-matrix)
 · [Exact source gates, retention and report](releases/2026-12-15-owner-native-terminal-r2.md).
 
