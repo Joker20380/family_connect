@@ -23,6 +23,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+Next physical action: launch sealed fresh19/sourcebe7fb88d.2442 locked checks and separate root
+identity7variants pass on unchanged39-file capsule; image preboot3/3 and scratch retirement pass.
+Ext4 capacity19,083,542,528bytes exceeds12GiB. Continue the same native dispatcher through actual
+recovery, NEW scheduled issuance and independent accepted-generation readback; never replay18.
+Read-only production due13:34:20 observation is scheduled for13:50; OWNER12:29:59 deadline is unchanged.
+
 Current:18 is retained UNKNOWN/NO_GO after authenticated preflight rejects an active ordinary
 renewal writer. Stopped-disk stderr confirms the cause; no primary result is rewritten. The bounded
 read-only precollect wait now observes idle successful writers plus active waiting timers before

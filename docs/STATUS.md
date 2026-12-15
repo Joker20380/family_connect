@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+Fresh19 is sealed and ready for its one physical launch from executablebe7fb88d03df8bd27733059209fb13dbff1ac846,
+pushed/remote-verified. The unchanged39-file capsule passes2442 locked-environment checks in367.76s;
+the sole root-only case passes separately with7 actual credential variants. Both lockfiles match.
+An earlier system-Python run had2440PASS/2FAIL because isolated API imports lacked RNS; it is not
+the pinned gate. Image preboot3/3 passes, source/image seals and test keys remain unchanged after
+own scratch retirement. LinuxData ext4 has19,083,542,528bytes free, above12GiB; root remains above10GiB.
+About2.74GB additional allocated data is the named fresh19 sealed set and retained test authority,
+not an extra canonical base. Retirement requires that exact operation's checked terminal/custody.
+Next launch19/full native path; none of these gates is physical acceptance. Sources stay frozen.
+A bounded read-only production observation after13:34:20 due is scheduled for13:50UTC; local
+OWNER deadline observation is separately scheduled for12:30:10UTC, without extension or mutation.
+
 Physical18 is terminal FAIL/NO_GO, not running. Its original UNKNOWN and retained disks/authority
 are unchanged. Read-only stopped-disk inspection recovers the actual runner traceback:
 CURRENT_VERIFY_REFUSED:RU:RENEWAL_WRITER_ACTIVE during the initial authenticated preflight,

@@ -1,5 +1,31 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Frozen19 source and sealed preboot gate,15December
+
+Executablebe7fb88d03df8bd27733059209fb13dbff1ac846 is committed, pushed and remote-verified.
+Its complete39-file capsule is frozen before gates and matches the prepared guest capsule.
+Final gate in the existing mesh-migration test-venv:2442PASS/1root-onlySKIP/4subtests in367.76s.
+That root-only test separately passes all7 actual credential variants in the pinned isolated
+base image with no production credentials/network. Control24 and identity3 locked packages
+match installed versions. The initial system-Python full run was2440PASS/2FAIL/1root-onlySKIP;
+both failures reproduce missing RNS in the API archive's isolated imports. No application or
+test guard was changed to hide them; the complete locked rerun is the final source gate.
+
+Fresh19 image preboot is3/3 PASS/physical_attempts0. Native preparation retains its test-only
+keys/authority, validates all sources and requires no production credentials. Own rootfs/clean-base
+scratch is retired through the existing checked mechanism; all image seals and retained test
+keys match afterwards. LinuxData is mounted ext4 with19,083,542,528bytes available, exceeding12GiB;
+root remains above10GiB. Additional allocation since preparation baseline is about2.74GB for the
+named19 images and necessary inputs/authority; retain until its exact terminal/custody permits
+retirement. Shared dependencies,42pins, prior UNKNOWNs and restoration chains remain preserved.
+Next is the one fresh19 physical invocation, not acceptance from source tests or the old16/16 matrix.
+No source changes during this frozen run. Production successor remains NOT_APPLIED.
+
+The next bounded production observation is scheduled for13:50UTC after due13:34:20; its baseline
+is scheduled1797332630/CRL27590. A separate local-only observation at12:30:10 checks the unchanged
+OWNER deadline12:29:59. Neither observer starts renewal or extends OWNER; a timeout is UNKNOWN,
+not evidence of failed renewal. Future production admission still requires a valid predecessor.
+
 ## Physical18 stopped-disk diagnosis and precollect correction,15December
 
 18 ended independently at9027.608s with ISSUANCE_NATIVE_EXECUTOR_NOT_ACCEPTED_NO_REPLAY;
