@@ -2,6 +2,22 @@
 
 ## Current boundary
 
+36/24fb6f596b930a9b25c16985d3a10dcdc41447e3 is retained as a preboot operator invocation error,
+fixture preview-sandbox-c5d7baf11961491c. The second historical-list directory was mistyped20261313
+instead of20261213; host admission fails FileNotFoundError in0.808867s, physical_attempts=0.
+No scenario VM/runtime container/runner/native effect. Admission is consumed and will not be
+replayed. Correct input paths and full hashes are now checked separately before invocation,
+with historical19/retained3/disjointness; next is fresh bounded37, not reuse of36. This is not a
+native source failure or physical qualification. Original36 source/keys/authority are retained.
+36's own scratch retirement preserved image/key hashes; fresh unbooted sparse reallocation
+released201,523,200B with bytes/size/inode/mode unchanged. Prelaunch root1,166,475,264B/8,582,204
+inodes and LinuxData12,917,747,712B/18,552,503inodes. Completed own pytest scratch214,138,880B
+retired, logs retained.34 images are now original-directory xz, decoded checks3/3, saving190,754,137B;
+35 repack is unfinished and resumed after36 failed before boot. Stopped physical18 is independently
+confirmed FAIL/NO_GO, forced-stop3/3/process_cleanup true, attempt0 runningfalse, runtime container
+absent. Its lossless archive and unbooted36 archive are in progress; original reports/source/
+authority remain unchanged. No full natural wait or production action has started.
+
 Technical35/e2ba493a7d137665dfaace0a447bf17d5b1ac907 is terminal NO_GO after265.247317634s,
 operation recovery-20261215-194931-ee680681. Original collect1797364173/expiry1797364293;
 collect5.464074703s/preparation7.836924333s. Six terminal offsets12/17/31/54/71/100 seconds,

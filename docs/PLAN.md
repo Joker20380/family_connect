@@ -24,6 +24,10 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,15December.**
+36/24fb6f59 consumed admission but started no scenario VM/native effect (physical_attempts=0):
+operator typo20261313 in historical-list path. Preserve the refusal; no replay. Correct existing
+input paths/SHA and historical19/retained3/disjointness are checked before fresh37. Lossless18/36
+retention is in progress; the12GiB capacity gate is unchanged. No full natural wait started.
 Latest35/e2ba493a is retained NO_GO, not running/replayable. Six terminals through staging+100s;
 QUALIFY_CONSUMERS refuses active/running sockets as ROUTE_SOCKET_BINDING after pending probes+127s,
 before publication. No login/SWITCH/NEW issuance. Original collection1797364173/expiry1797364293;
@@ -34,7 +38,7 @@ Single-use in-invocation boundary handoff now avoids a duplicate read only for t
 with no pending intent and actual delivery<2s on both clocks. Authorization, contract and original
 admission are rechecked; stale/pending/recovery/subsequent-command paths read fresh. No persisted
 cache/new dispatcher.2575 locked PASS/1 root-only SKIP/4subtests in336.30s, root3/7 PASS/0.473s,
-frozen39 unchanged. Next: fresh bounded36 after custody/capacity and quiescent host checks;
+frozen39 unchanged. Next: fresh bounded37 after custody/capacity and quiescent host checks;
 ~3min preparation plus~5min scenario, no natural waits. Actual120s fit remains unproven.
 No full natural attempt before bounded completion; no PHYSICAL PASS or replay of35.
 Dependencies: exact source/environment; real guest imports/permissions and full-scenario service

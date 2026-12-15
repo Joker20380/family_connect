@@ -3,6 +3,12 @@
 ## Current R2 continuation — 15 December, single session
 
 Selected task: OWNER-NATIVE-TERMINAL-CONTINUATION-R2. No production apply or delegation.
+36/24fb6f59 is a separate consumed preboot invocation failure, physical_attempts=0: a mistyped
+historical-list directory20261313 instead of20261213. No scenario VM/runtime container/native
+effect; original admission retained, no replay. Correct existing input files now checked before
+invocation: historical19/retained3/disjoint, path/SHA manifest retained. Next fresh bounded37,
+not36. No full natural wait has started. Lossless retention of stopped18 and unbooted36 is in
+progress to meet the unchanged12GiB gate; their original failures/source/authority remain intact.
 Latest technical35/sourcee2ba493a is terminal NO_GO after265.247318s; no active native run.
 Operation recovery-20261215-194931-ee680681. Collect5.464075s/preparation7.836924s, original
 collection1797364173/expiry1797364293. Six APPLIED terminals: predecessor+12, preflight+17,
@@ -26,7 +32,7 @@ Otherwise it recollects. Authorization, full contract and actual original admiss
 again; recovery/subsequent commands never reuse it. No persistent observation cache/new dispatcher.
 Measured35 duplicate boundary costs motivate this change; future speed/120s PASS is not inferred.
 Mandatory exact-source48-file gate:2575 PASS/1 root-only SKIP/4subtests in336.30s; separate root
-3tests/7variants PASS/0.473s; frozen39 unchanged. Next: fresh bounded36 after image/custody/capacity
+3tests/7variants PASS/0.473s; frozen39 unchanged. Next: fresh bounded37 after image/custody/capacity
 checks and all heavy background work stops. Preparation~3min/scenario~5min, no natural waits;
 no full natural attempt until complete early path passes. No35 replay.
 Full collection lead remains actual due−300s; due/TTL and admission unchanged. Full waits remain
