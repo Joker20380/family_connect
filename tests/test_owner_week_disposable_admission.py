@@ -2,6 +2,7 @@
 
 import copy
 import json
+import os
 from dataclasses import replace
 from pathlib import Path
 import subprocess
@@ -92,6 +93,73 @@ def test_offline_network_requires_actual_guest_interfaces_routes_and_identity(ne
     result = approval.verify_disposable_network(observed, expected, '2' * 64, 101)
     assert result['evidence_sha256'] == contract.sha(observed)
     compile(approval.DISPOSABLE_READBACK, '<disposable-readback>', 'exec')
+
+
+def test_actual_iproute_family_and_disposable_tun_are_checked_in_isolated_namespace():
+    image = os.environ.get('FC_TEST_PUBLICATION_IMAGE')
+    if not image:
+        pytest.skip('Pinned isolated publication image required')
+    program = r'''
+import json,subprocess,sys,time
+from pathlib import Path
+sys.path.insert(0,'/source')
+from scripts import owner_week_operator_approval as approval
+def checked(*arguments):
+ return subprocess.run(arguments,capture_output=True,check=True,timeout=10).stdout
+checked('/usr/sbin/ip','link','add','eth0','type','dummy')
+checked('/usr/sbin/ip','link','set','eth0','address','52:54:00:87:01:02')
+checked('/usr/sbin/ip','link','set','eth0','up')
+checked('/usr/sbin/ip','address','add','185.10.158.212/32','dev','eth0')
+checked('/usr/sbin/ip','route','add','185.251.89.19/32','dev','eth0','src','185.10.158.212')
+checked('/usr/sbin/ip','tuntap','add','dev','fcopen31','mode','tun')
+checked('/usr/sbin/ip','link','set','fcopen31','up')
+checked('/usr/sbin/ip','-6','address','add','fe80::1234/64','dev','fcopen31')
+for name,value in [('fc-fixture-role','NL1'),('fc-owner-kvm-test','NO_PRODUCTION_AUTHORITY'),
+                   ('fc-native-authority.pem','offline authority'),('fc-native-host.pub','offline host')]:
+ Path('/etc',name).write_text(value)
+observed=json.loads(checked(sys.executable,'-I','-B','-c',approval.DISPOSABLE_READBACK))
+assert all(':' not in item['dst'] for item in observed['routes']),observed['routes']
+assert any(item.get('dev')=='fcopen31' for item in observed['routes6']),observed['routes6']
+observed.update(pid1='systemd',virtio=['vport1p1'],devices=['vport1p1'])
+expected=dict(role='NL1',boot_id=observed['boot_id'],host_public_sha256=observed['host_public_sha256'],
+ links={'52:54:00:87:01:02':dict(address='185.10.158.212',peer='185.251.89.19')})
+approval.verify_disposable_network(observed,expected,observed['authority_sha256'],int(time.time()))
+print(json.dumps(dict(scope='OFFLINE_IDENTITY_WITH_REAL_ISOLATED_NETWORK',physical_acceptance=False,
+ production_authorization=False,ipv4_routes=len(observed['routes']),ipv6_routes=len(observed['routes6']))))
+'''
+    command = ['docker', 'run', '--rm', '--network', 'none', '--read-only', '--cap-add', 'NET_ADMIN',
+        '--device', '/dev/net/tun', '--tmpfs', '/etc:rw,noexec,nosuid,size=8m',
+        '--tmpfs', '/tmp:rw,noexec,nosuid,size=32m', '--cpus', '1', '--memory', '256m', '--pids-limit', '64',
+        '-v', str(Path(approval.__file__).resolve().parents[1]) + ':/source:ro',
+        '--entrypoint', '/usr/bin/python3.14', image, '-I', '-B', '-c', program]
+    result = subprocess.run(command, capture_output=True, timeout=60)
+    assert result.returncode == 0, result.stderr.decode()
+    assert json.loads(result.stdout)['physical_acceptance'] is False
+
+
+@pytest.mark.parametrize('defect', [None, 'foreign-tun', 'external-ipv6', 'default-ipv6', 'tun-ipv4', 'tun-global-ipv6'])
+def test_disposable_tun_allows_only_its_observed_link_local_network(network, defect):
+    observed, expected = network
+    tunnel = dict(ifname='fcopen31', link_type='none', linkinfo=dict(info_kind='tun', info_data=dict(type='tun')),
+        addr_info=[dict(family='inet6', local='fe80::1234', prefixlen=64, scope='link')])
+    observed['links'].append(tunnel)
+    observed['routes6'] = [dict(dst='fe80::/64', dev='fcopen31'),
+        dict(dst='ff00::/8', dev='fcopen31', table='local', type='multicast')]
+    if defect == 'foreign-tun':
+        observed['routes6'][0]['dev'] = 'foreign0'
+    elif defect == 'external-ipv6':
+        observed['routes6'][0]['dst'] = '2001:db8::/32'
+    elif defect == 'default-ipv6':
+        observed['routes6'][0]['dst'] = 'default'
+    elif defect == 'tun-ipv4':
+        tunnel['addr_info'] = [dict(family='inet', local='192.0.2.1', prefixlen=24, scope='global')]
+    elif defect == 'tun-global-ipv6':
+        tunnel['addr_info'][0].update(local='2001:db8::1', scope='global')
+    if defect is None:
+        approval.verify_disposable_network(observed, expected, '2' * 64, 101)
+    else:
+        with pytest.raises(core.Rejected):
+            approval.verify_disposable_network(observed, expected, '2' * 64, 101)
 
 
 @pytest.mark.parametrize('change', ['default4', 'default6', 'external6', 'gateway', 'extra_route', 'extra_interface',

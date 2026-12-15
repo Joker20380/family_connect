@@ -148,6 +148,13 @@ def native_configuration(root, observations, runtime_bindings, operation):
         credential_public_keys=[observations['RU']['operator_public_key']])
 
 
+def native_boundary_configuration(root, guests, profile, label, operation):
+    sandbox.require(label in ('initial', 'admission'), 'ISSUANCE_NATIVE_BOUNDARY_LABEL')
+    observations = {role: guest.request('issuance-native-boundary') for role, guest in guests.items()}
+    sandbox.save(Path(root) / ('native-' + label + '-boundaries.json'), observations)
+    return native_configuration(root, observations, profile, operation)
+
+
 def wait_native_login(controller):
     deadline = time.monotonic() + 30
     while time.monotonic() < deadline:
@@ -280,6 +287,9 @@ def native_initial_execution(root, guests, report):
     report['native_initial_routes'] = controller.request('issuance-native-initial-routes', _timeout=50)
     profile = {role: guest.request('issuance-native-runtime-binding') for role, guest in guests.items()}
     report['native_runtime_bindings'] = profile
+    report['native_boundary_precheck'] = dict(scope='DISPOSABLE_BOUNDARY_ONLY_NOT_ADMISSION',
+        physical_acceptance=False, production_authorization=False,
+        configuration=native_boundary_configuration(root, guests, profile, 'initial', None))
     seed = controller.request('issuance-native-initial-seed', runtime_bindings=profile)
     report['native_initial_seed'] = seed
     expiries = {role: guest.request('issuance-native-initial-expiry', plan=seed['plan'], plan_sha256=seed['plan_sha256'])
@@ -311,9 +321,8 @@ def native_initial_execution(root, guests, report):
         sandbox.require(all(value['ActiveState'] != 'failed' for value in sample['units'].values()),
                         'ISSUANCE_NATIVE_INITIAL_SCHEDULE_FAILED')
     report['native_due_wait_finished_at'] = time.time()
-    observations = {role: guest.request('issuance-native-boundary') for role, guest in guests.items()}
     operation = 'recovery-' + time.strftime('%Y%m%d-%H%M%S', time.gmtime()) + '-' + uuid.uuid4().hex[:8]
-    config = native_configuration(root, observations, profile, operation)
+    config = native_boundary_configuration(root, guests, profile, 'admission', operation)
     report['native_configuration'] = config
     value = dict(scope=config['scope'], production_effects=False, configuration=config,
         predecessor_root=baseline['root'], predecessor_manifest_sha256=baseline['manifest_sha256'],

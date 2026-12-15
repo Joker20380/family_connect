@@ -216,6 +216,10 @@ def test_offline_native_full_launcher_composes_initial_schedule_existing_executo
     assert report['status'] == 'OFFLINE_COMPOSITION_ONLY'
     assert [entry[2]['generation'] for entry in calls if entry[1] == 'stage'] == ['old']
     actions = [entry[1] for entry in calls]
+    assert actions.index('issuance-native-boundary') < actions.index('issuance-native-initial-seed')
+    assert actions.count('issuance-native-boundary') == 6
+    assert report['native_boundary_precheck']['configuration']['operation'] is None
+    assert report['native_boundary_precheck']['physical_acceptance'] is False
     assert actions.index('issuance-native-initial-routes') < actions.index('issuance-native-initial-seed')
     assert [entry[2]['consumer'] for entry in calls if entry[1] == 'issuance-native-initial-schedule'] == ['directory', 'renewal']
     assert [entry[0] for entry in calls if entry[1] == 'issuance-native-initial-expiry'] == list(launch.issuance.ROLES)

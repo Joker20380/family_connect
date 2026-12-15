@@ -2,6 +2,7 @@
 
 import base64
 from dataclasses import dataclass
+import ipaddress
 import json
 import os
 from pathlib import Path
@@ -38,7 +39,7 @@ print(json.dumps(dict(role=Path('/etc/fc-fixture-role').read_text().strip(),
  boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
  virtio=ports,devices=[name for name in ports if Path('/dev',name).exists()],
  links=json.loads(checked(['/usr/sbin/ip','-details','-j','address','show'])),
- routes=json.loads(checked(['/usr/sbin/ip','-j','route','show','table','all'])),
+ routes=json.loads(checked(['/usr/sbin/ip','-4','-j','route','show','table','all'])),
  routes6=json.loads(checked(['/usr/sbin/ip','-6','-j','route','show','table','all'])),
  authority_sha256=hashlib.sha256(Path('/etc/fc-native-authority.pem').read_bytes()).hexdigest(),
  host_public_sha256=hashlib.sha256(Path('/etc/fc-native-host.pub').read_bytes()).hexdigest(),
@@ -166,6 +167,10 @@ def verify_disposable_network(observed, expected, authority_sha256, now):
                      value['ifname'] == 'fcopen31' and expected['role'] in ('NL1', 'NL2') and value['link_type'] == 'none' and
                      value.get('linkinfo', {}).get('info_kind') == 'tun' and
                      value.get('linkinfo', {}).get('info_data', {}).get('type') == 'tun', 'DISPOSABLE_FOREIGN_INTERFACE')
+        if value['ifname'] == 'fcopen31':
+            core.require(all(item['family'] == 'inet6' and item['scope'] == 'link' and item['prefixlen'] == 64 and
+                             ipaddress.IPv6Address(item['local']).is_link_local for item in value['addr_info']),
+                         'DISPOSABLE_TUN_ADDRESS')
     allowed_addresses = {'127.0.0.1', '::1'}
     for value in ethernet:
         reference = expected['links'][value['address'].lower()]
@@ -187,7 +192,7 @@ def verify_disposable_network(observed, expected, authority_sha256, now):
                          value.get('dst', '').split('/')[0] in allowed_addresses | {'127.0.0.0', '127.255.255.255'},
                          'DISPOSABLE_OTHER_ROUTING_TABLE')
         if value in observed['routes6']:
-            core.require(value.get('dev') in {'lo', *(item['ifname'] for item in ethernet)} and
+            core.require(value.get('dev') in {item['ifname'] for item in interfaces} and
                          value.get('dst', '').startswith(('fe80:', 'ff00:', '::1')),
                          'DISPOSABLE_IPV6_EXTERNAL_ROUTE')
     for link, reference in expected['links'].items():

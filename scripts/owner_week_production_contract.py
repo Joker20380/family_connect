@@ -31,7 +31,7 @@ SOURCE_HASHES = {
     'owner_week_adapter.py': 'e88b79fcf5094c71139a2f270abbf52291d18c1271572b2919a9eefabc1c860e',
     'owner_week_generation.py': 'c42ba4ee281d97ec439eb5f0a07f8cd5a5243017b575a5f0e08e7fd1a6f98d2f',
     'owner_week_native_plan.py': '6671494b5b7891a6e331cf315a8f02c95f1cea6df51cb038feb60236fcbb7232',
-    'owner_week_operator_approval.py': '939d31abfe20c3070fd62c43b55fd36ca5c7e53bff8fb579c2dd04112a07a137',
+    'owner_week_operator_approval.py': '0d4eada1d7e5595de71e074ff36e8cc592971788cc84335a2d0752c2b9f7133a',
     'owner_week_login_adapter.py': '28e9c2e5a589fc424add4e63a4fa264613352f89a9d8d76e6ffa3ede05ff396d',
     'owner_week_backend_primitives.py': '2679b831e4a0ca0f4585493bd28aa8a35f999da2631116c7ca9c15cc39ac8068',
 }

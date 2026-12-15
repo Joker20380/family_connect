@@ -1,12 +1,27 @@
 # Текущее состояние / Current state
 
+Physical17 is retained NO_GO, not running. At9025.34s, after its natural due wait, the disposable
+network validator refuses DISPOSABLE_NETWORK_ROUTE_SET before StageExecutor starts. An isolated
+real iproute2 reproduction shows `route show table all` includes IPv6 in the purported IPv4 list.
+The collector now explicitly selects -4; IPv6 remains independently collected and checked.
+The already-declared NL fcopen31 TUN permits only observed link-local IPv6, not global/IPv4/default
+routes or foreign interfaces. Real isolated network regression and negative guards pass.
+The same boundary validator now runs before the initial scheduling/wait, and both initial/admission
+readbacks are retained before validation; this precheck is explicitly not admission or acceptance.
+Frozen-source2435 tests pass in265.84s; the separate root case passes7 actual identity variants.
+Next fresh18/new capsule, never replay17. Native transition/accepted generation remains unexecuted.
+Its full natural-renewal qualification will extend past current OLD forward expiry12:29:59UTC;
+no OWNER extension or production apply is authorized here. A fresh production admission will require
+a still-valid predecessor, not backdating or reusing the expired draft. Continue isolated qualification.
+
 Latest bounded production strict08:20:07UTC15December: scheduled-1797322724-ddaa0bffa53d3993
 starts08:18:44 after due08:04:14. COMMITTED/CLEANED3/3, no owners, CRL27589; materials expire
 12:19:13UTC, next due10:49:13UTC. OWNER remains active/running PID2933270, same InvocationID
 and NRestarts27 as05:35. No manual renewal, service changes or production apply. The read does
-not establish complete journal coverage of earlier ticks. Physical17 continues unchanged.
+not establish complete journal coverage of earlier ticks. Physical17 was running at this observation.
 
-Current physical17 is running from frozen0b21d3ab98ee8e68961cc3b66fa2f363d8752550,
+Historical17 initial progress before its terminal failure:
+Physical17 is running from frozen0b21d3ab98ee8e68961cc3b66fa2f363d8752550,
 pushed and remote-verified. Pre-VM ext4 capacity13,093,556,224bytes; sealed images and retained
 test keys are unchanged. Initial genuine scheduled-1797314139-8ca3b3d890b37632 is COMMITTED
 and passes strict materials. Natural due08:25:55UTC15December; fresh collect is due minus60s.

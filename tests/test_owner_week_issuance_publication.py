@@ -17,6 +17,20 @@ from scripts import owner_week_issuance_launch as launch
 from test_owner_week_issuance_launch import composition
 
 
+@pytest.mark.parametrize('label,operation', [('initial', None), ('admission', 'offline-operation')])
+def test_native_boundary_readbacks_are_retained_before_validation_refusal(tmp_path, monkeypatch, label, operation):
+    observations = {role: dict(scope='OFFLINE_ONLY', role=role) for role in launch.issuance.ROLES}
+    guests = {role: SimpleNamespace(request=lambda action, role=role: observations[role])
+              for role in launch.issuance.ROLES}
+    def reject(root, observed, profile, selected_operation):
+        assert observed == observations and selected_operation == operation
+        raise ValueError('OFFLINE_BOUNDARY_REFUSAL')
+    monkeypatch.setattr(launch, 'native_configuration', reject)
+    with pytest.raises(ValueError, match='OFFLINE_BOUNDARY_REFUSAL'):
+        launch.native_boundary_configuration(tmp_path, guests, {}, label, operation)
+    assert json.loads((tmp_path / ('native-' + label + '-boundaries.json')).read_bytes()) == observations
+
+
 def test_actual_root_reader_uses_capsule_owner_without_relaxing_backend_custody(tmp_path):
     image = os.environ.get('FC_TEST_PUBLICATION_IMAGE')
     if not image:

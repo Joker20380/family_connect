@@ -23,11 +23,20 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+17 is retained NO_GO before StageExecutor: actual iproute2 mixes IPv6 into unqualified table-all
+output. Explicit IPv4 collection plus independently checked NL TUN link-local IPv6 fixes the
+reproduced disposable admission defect; production/key/route/ownership guards remain enforced.
+An early actual boundary precheck and persisted initial/admission readbacks avoid another blind
+natural-due wait. Frozen2435 checks and the separate root identity case pass. Next fresh18.
+Continue full isolated qualification, not a source-only stop. The expected end is beyond OLD
+forward expiry12:29:59UTC; production needs a valid predecessor and fresh admission, never an
+extended/backdated120s window. Production effects and OWNER lifetime changes remain excluded.
+
 Bounded production post-due strict08:20:07UTC is scheduled1797322724/CRL27589/CLEANED3/3,
 no owners. OWNER remains active with its05:35 identity; next due10:49:13UTC. No production
-mutations. Physical17 is still the selected execution; its source/capsule remains frozen.
+mutations. Physical17 was running at that observation; its source/capsule stayed frozen.
 
-Current execution is fresh17/source0b21d3ab; exact2426 checks and separate root identity gate pass.
+Historical17 launch: source0b21d3ab; exact2426 checks and separate root identity gate pass.
 Initial actual scheduled1797314139 passes strict materials; natural due08:25:55UTC15December.
 Continue the existing full path from fresh due-minus60s collect, with unchanged120s/4h TTL.
 The actual host source-owner probe succeeds. No native transition or physical acceptance yet.

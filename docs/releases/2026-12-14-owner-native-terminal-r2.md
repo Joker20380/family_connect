@@ -1,5 +1,28 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Physical17 network refusal and exact-source correction,15December
+
+At9025.336s the original physical report records DISPOSABLE_NETWORK_ROUTE_SET after the natural
+due wait, before runner preparation or StageExecutor. Primary FAIL and independent NO_GO remain
+unchanged. No collect-to-switch or native accepted generation is claimed; forced VM shutdown is
+not logout/drain acceptance. Exact failed image bytes/authority remain verified in lossless archives.
+The original boundary arrays were not persisted; the separate actual network-namespace probe
+reproduces the same collector defect: iproute2 `route show table all` includes IPv6 as well as IPv4.
+
+The collector now requests -4 and still collects/checks -6 independently. The known NL fcopen31
+TUN is accepted only with its observed link-local IPv6 addresses/routes; foreign interfaces,
+global addresses, IPv4 tunnel addresses and default routes still fail. The real isolated namespace
+regression explicitly uses offline identity and cannot authorize production or claim physical PASS.
+Two red regressions precede the fix;109 affected checks pass, then2435 frozen-source checks pass
+in265.84s. The sole root-only case separately passes7 actual identity variants. Source pins are
+updated for the exact approval collector. Existing grant/route/login validators are not rewritten.
+
+The launcher now checks the same actual boundary before initial scheduling and the natural wait,
+then rechecks fresh at admission. Both raw observation sets are saved before validation. The first
+configuration has no operation and is explicitly not admission, acceptance or production authority.
+Fresh18 is required. Its full natural-renewal path will extend beyond OLD expiry12:29:59UTC;
+no lifetime extension, production apply or backdated admission is authorized in this task.
+
 ## Production natural post-due observation,15December08:20UTC
 
 The scheduled bounded read observes scheduled-1797322724-ddaa0bffa53d3993, starting08:18:44UTC
