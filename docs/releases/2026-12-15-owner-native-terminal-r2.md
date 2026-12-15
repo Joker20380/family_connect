@@ -1,5 +1,68 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — 15 December
 
+## Latest: bounded40 closes39 serialization, not the120s critical path
+
+Single session, no delegation/new dispatcher/production mutation. Host22:59:25–23:05:14UTC;
+native operation recovery-20261215-230230-47de92ea, executedabc85586, executable capsule identical
+to gatede4304029. Original collect1797375751 (23:02:31)/expiry1797375871 (23:04:31), unchanged120s.
+Collect6.467371s; preparation after collect2.595315s, total9.062686s. Host admission39.231240s is
+outside this window; physical duration274.264454s. All original39 receipts and UNKNOWN are unchanged.
+
+40 accepts QUALIFY_CONSUMERS: this independently confirms39's tuple/list durable-reopen correction.
+Next first refusal is STALE_ADMISSION in StageExecutor.fresh_boundary → validate_admission, after
+the PREPARE_LOGIN_LAUNCHER boundary finishes at+123.027738s. No login intent/effect exists; no SWITCH
+or NEW issuance was attempted. Host FAIL/UNKNOWN, independent validator NO_GO /
+NATIVE_PHYSICAL_FINALIZATION_UNCONFIRMED. Flush3/3, graceful poweroff3/3 and process cleanup confirmed;
+transaction observation NOT_RUN/cleanup UNCONFIRMED remain. No replay and no41/full natural launch.
+
+Times below are measured diagnostics, not authority. Effect and direct independent readback columns
+are durations in seconds; terminal offsets are original wall-clock seconds from collect. Boundary
+columns total all fresh calls, including recovery/expired-handoff recollection. Local boundary residual
+is total minus parent read and command-read batch, not a claim that all residual time is CPU work.
+
+| Stage | Effect duration | Direct readback | Boundary total / parent / batch / local residual | Calls / command reads | Terminal |
+| --- | ---: | ---: | --- | --- | ---: |
+| VALIDATE_PREDECESSOR | .022 | .078 | 1.000 / .980 / .000 / .021 | 1 / 0 | +13 |
+| LIVE_PREFLIGHT | .001 | .081 | 1.319 / 1.052 / .000 / .267 | 1 / 0 | +18 |
+| PREPARE_NEW_GENERATION | 1.475 + 1.397 | .494 + .581 | 4.095 / 2.294 / .455 / 1.346 | 2 / 1 | +32 |
+| STAGE_NEW_ROUTE | 3.764 + 3.710 | .451 + .870 | 5.656 / 2.063 / 1.173 / 2.420 | 2 / 5 | +53 |
+| VERIFY_NEW_ROUTE | 3.406 | 1.515 | 8.787 / 2.247 / 2.422 / 4.117 | 2 / 8 | +71 |
+| STAGE_CONSUMERS | 4.749 | .418 | 4.502 / 1.073 / 1.036 / 2.394 | 1 / 4 | +84 |
+| QUALIFY_CONSUMERS | 21.744 | .836 | 6.360 / 1.016 / 1.586 / 3.758 | 1 / 5 | +116 |
+| PREPARE_LOGIN_LAUNCHER | NOT_RUN | NOT_RUN | 6.117 / .963 / 1.433 / 3.721 | 1 / 5 | none |
+| SWITCH_CONSUMERS | NOT_RUN | NOT_RUN | NOT_RUN | 0 / 0 | none |
+
+Qualification command finishes+113.852069s and direct readback+114.687986s monotonic. The login
+boundary starts+116.911070s. Actual collect→SWITCH and remaining login/SWITCH effect costs are UNKNOWN;
+neither a projection nor old16/16 component timing supplies that measurement. Reopening original
+qualification evidence20 times took.833662s on host (diagnostic-only): eliminating all such reads
+cannot simply be assumed to provide the missing physical budget. Further optimization must preserve
+fresh independent observations and causal/UNKNOWN/no-replay checks; do not extend admission.
+
+Remaining gate before full natural-run: finish active early-path timing work and a fresh bounded
+entire login/SWITCH/bindings/own-timer path inside120s, with independent confirmations. Only then
+recalculate first natural wait (~2h25m), transition, second wait (~2h30m), final5–15m, and retain the
+unchanged14-stage/full-validator scope. No natural waiting is needed to diagnose this current blocker.
+Full qualification, actual15December predecessor review and separate production approval remain open.
+
+Private evidence: native39-forensics-20261215/native40/, timeline40.json, debugfs40.log,
+dispatch40-profile.txt and the unchanged technical40 host receipts. All three stopped images are in
+the existing verified CAS; temporary R3 audit restores and verified own pytest scratch are retired.
+No root storage fallback or CAS chunk deletion. No41 is launched after this storage checkpoint.
+
+Final storage23:13UTC: root10,918,174,720B/10.168GiB (22:13 cleanup checkpoint10,967,924,736B/10.215GiB);
+LinuxData20,874,424,320B/19.441GiB (checkpoint21,513,482,240B/20.036GiB). These are df/statvfs observations,
+including background writes, not sums of logical image sizes. From the resumed22:55 readback, available
+root10,932,940,800→10,918,174,720B; LinuxData19,011,674,112→20,874,424,320B. The earlier cleanup's20GiB
+reserve is not fully restored: new40 full-content CAS uses465,330,176B plus required case/source/evidence.
+40 representation retirement:2,507,382,784B raw allocated→465,330,176B new CAS chunks, net2,042,052,608B.
+Temporary R3 restores2,115,313,664B and own test scratch371,679,232B retired separately; cross-FS moves0.
+Free inodes root8,579,693/LinuxData18,539,326. Same emergency OWNER PID/invocation, expiry16December
+13:14:59UTC; three original healthy containers and SSH agents preserved. Existing read-only observer
+PID257235 remains alive for00:50UTC; its future outcome is PENDING. CRL27594 and NL2 trafficFAIL unchanged.
+Private storage-final.json, post40-cleanup.result.json and per-role full verification/custody manifests
+record this checkpoint. The full qualification and production gates remain closed.
+
 ## Current boundary — technical39 diagnosis and bounded40 preparation
 
 39/sourcecd7936c0, operation recovery-20261215-212309-b2938e03, ended FAIL/UNKNOWN naturally

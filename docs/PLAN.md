@@ -28,13 +28,19 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 First guard RESOLUTION_SEMANTICS_CHANGED: computed qualification route tuples differ from persisted
 JSON lists. Producer+117s and command APPLIED resolution+118s, original collect1797369790/expiry1797369910.
 Six accepted terminals+13/+17/+30/+52/+71/+84; no login/SWITCH. Original UNKNOWN/no replay retained.
-Next: final exact-source gates complete; one fresh bounded40 through actual SWITCH and independent
-readbacks. Candidate fixes JSON facts and measured repeated pure construction, not the120s window.
+Final exact-source gates complete. One fresh bounded40/sourceabc85586 executed: original39's defect
+is closed by APPLIED qualification terminal+116s.40's first refusal is STALE_ADMISSION at fresh login
+boundary+123.027738s from original collect; no login intent or SWITCH. No replay/41/natural launch.
+Next active work is early-path timing closure and measured login/SWITCH, not another natural wait.
+Candidate fixes JSON facts and measured repeated pure construction, not the120s window.
 301 affected/152 backend-audit/9 CAS cases PASS; final48-file2617 PASS/2 skipped/4 subtests408.90s,
 retained schedule separately1 PASS and root3/7 PASS0.668s; JSON roundtrip11 stages. Earlier preparation-gate
 failures are retained and not promoted. Do not repeat multi-hour natural waiting to find early defects.
 Host preservation must follow existing CAS for historical images; three required R3 raw audit restores
-are temporary and must return to CAS-only representation after the operation. Root is not archive scratch.
+are retired after full raw/CAS verification;40's full stopped content is retained there too, raw retired.
+Final root10.168GiB/LinuxData19.441GiB; necessary new40 evidence uses part of the former20.036GiB reserve.
+All own completed test scratch retired. No41/full-run starts automatically after this storage checkpoint.
+Root is not archive scratch. Current physical outcome remains FAIL/UNKNOWN, not full acceptance.
 Completion gate unchanged:14 native stages/independent resolutions; OLD/NEW ×4 consumers ×2 NLs;
 HTTP drain/original120s; declared deaths/concurrency/no replay; genuine NEW scheduled issuance and
 strict material; logout/relogin; accepted reader after another natural renewal; independent final

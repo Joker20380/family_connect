@@ -1,6 +1,6 @@
 # Текущее состояние / Current state
 
-## Current R2 continuation — technical39 diagnosis, 15 December evening
+## Current R2 continuation — 39 fixed, bounded40 deadline refusal, 15 December UTC
 
 Selected OWNER-NATIVE-TERMINAL-CONTINUATION-R2, SINGLE SESSION; no production apply/delegation.
 Technical39/sourcecd7936c0 is terminal FAIL/UNKNOWN, no replay. Operation
@@ -20,13 +20,23 @@ plan, custody and independent resource reads remain checked; no live inventory c
 gate:2617 PASS/2 skipped/4 subtests408.90s; retained schedule separately1 PASS, root3/7 PASS0.668s.
 JSON persistence roundtrip checked across11 stages. Candidatee4304029 pushed/remote verified. Earlier mixed
 preparation gate had missing fixtures, long socket paths and an empty-boundary regression; not acceptance.
-Next fresh bounded40 through actual SWITCH. No physical source PASS/full qualification yet.
+Bounded40/sourceabc85586 (same executable capsule as e4304029) ran once and stopped FAIL/UNKNOWN;
+operation recovery-20261215-230230-47de92ea. Qualification now has an APPLIED stage terminal+116s,
+so39's durable JSON defect is physically closed. Next first guard: STALE_ADMISSION in
+StageExecutor.fresh_boundary → contract.validate_admission, before any login intent/effect.
+Original collect1797375751/expiry1797375871; login boundary finishes+123.027738s monotonic.
+No login/SWITCH/NEW issuance. No replay, no41 or full natural-run started. Timing closure of the
+remaining early path is still required; an actual collect→SWITCH duration is UNKNOWN, not a PASS.
 
 Storage cleanup checkpoint22:13:17: root10.215GiB/LinuxData20.036GiB,59 full disks preserved in existing
 CAS.39 RU was restored only for read-only forensic extraction and then retired with full hash/reference
 checks. Existing historical host audit now binds current CAS pointers/manifests/chunk metadata rather
 than absent raw paths. Three R3 failure disks are temporary full-byte-verified restores for its unchanged
-strict retained audit; retire these after40. No root archive moves, CAS deletion or authority retirement.
+strict retained audit; all three temporary raw restores are now retired after full raw/CAS verification.
+40's three stopped disks are retained in the same full-stream-verified CAS; redundant raw files removed.
+Final storage: root10,918,174,720B/10.168GiB, LinuxData20,874,424,320B/19.441GiB, not the former20GiB.
+New40 CAS chunks465,330,176B plus required case/source/evidence explain the reduced reserve; own test
+scratch371,679,232B was removed. No root moves, CAS deletion or authority retirement.
 
 Fixed scope remains14 stages/native receipts/independent resolutions, OLD/NEW ×4 consumers ×2 NLs,
 HTTP drain, original collect→switch<120s, declared deaths/concurrency/no replay, real NEW scheduled
@@ -39,6 +49,7 @@ Actual predecessor remains emergency15December recovery-20261215-133058-8770398f
 16December13:14:59UTC. Strict22:05:47: scheduled-1797372258-1100843bf92b2a1e,
 CRL27594, COMMITTED/CLEANED3/3/no owners, material expiry16December02:04:57UTC.
 Calculated next renewal threshold00:34:57 is not a fresh timer observation. NL2 trafficFAIL is separate.
+The existing read-only observer is scheduled for16December00:50UTC; its outcome is still pending.
 Sandbox is not a production-renewal guarantee. After full acceptance: fresh15December predecessor
 review, separate effect-bound production approval and fresh original-window admission.
 [Current matrix](operators/owner-successor-from-emergency.md#native-completion-matrix)

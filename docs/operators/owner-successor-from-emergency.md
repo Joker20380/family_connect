@@ -90,20 +90,23 @@ producer+117s/independent command APPLIED+118s. Its first refusal is RESOLUTION_
 tuple-valued routes become lists in durable JSON. Original UNKNOWN/no replay remains; no qualification
 terminal/login/SWITCH. Graceful3/3.38's clock failure is not39's cause. Candidate JSON-native facts and
 pure construction reductions have301 affected checks PASS;152 backend/audit checks PASS. Final exact
-gate2617 PASS/2 skipped/4 subtests, schedule separately1 PASS, root3/7 PASS; fresh bounded40 is required.
+gate2617 PASS/2 skipped/4 subtests, schedule separately1 PASS, root3/7 PASS. Bounded40/abc85586 uses
+the same39-file executable capsule as e4304029 and accepts qualification+116s. It then refuses at
+STALE_ADMISSION: fresh login boundary ends+123.027738s, outside the unchanged120s admission.
+40 is FAIL/UNKNOWN; no login intent/effect or SWITCH. No41/full natural-run is started.
 No live observation caching or120s/due−300 change, no mixed-source
 PHYSICAL PASS, independent full receipt or16/16 substitution.
 
 | Stage | Implementation | Physical evidence still required |
 | --- | --- | --- |
-| VALIDATE_PREDECESSOR | SOURCE/OFFLINE: scoped/disposable loaders and native stage acceptance | 39/cd7936c0: APPLIED read-only terminal+13s; final-source chain still required |
-| LIVE_PREFLIGHT | SOURCE/OFFLINE: authenticated collector, immutable original window | 39: APPLIED read-only terminal+17s; collect5.854754s, SWITCH not run |
-| PREPARE_NEW_GENERATION | SOURCE/OFFLINE: two grants, independent resolutions, no replay | 39: APPLIED effect upper bound+28s/terminal+30s after resolution; full recovery set remains open |
-| STAGE_NEW_ROUTE | SOURCE/OFFLINE: RU preparation/OWNER command bridge and live resources | 39: APPLIED terminal+52s after planned death/resolution; full qualification remains |
-| VERIFY_NEW_ROUTE | SOURCE/OFFLINE: scoped pinned verifier and semantic acceptance | 39: APPLIED read-only terminal+71s; original120s not extended |
-| STAGE_CONSUMERS | SOURCE/OFFLINE: three carrier roots/four consumers, mounts/helpers and terminal bridge | 39: APPLIED staging terminal+84s; final-source acceptance remains |
-| QUALIFY_CONSUMERS | SOURCE/OFFLINE: scoped real consumer contracts | 39: READ_ONLY_QUALIFIED+117s, command resolution APPLIED+118s but durable reopen UNKNOWN/no terminal; full final-source qualification remains |
-| PREPARE_LOGIN_LAUNCHER | SOURCE/OFFLINE: bound installer, catalog and independent ownership | Actual install plus logout/relogin of final generation |
+| VALIDATE_PREDECESSOR | SOURCE/OFFLINE: scoped/disposable loaders and native stage acceptance | 40: APPLIED read-only terminal+13s; full final-source chain still required |
+| LIVE_PREFLIGHT | SOURCE/OFFLINE: authenticated collector, immutable original window | 40: APPLIED read-only terminal+18s; collect6.467371s, SWITCH not run |
+| PREPARE_NEW_GENERATION | SOURCE/OFFLINE: two grants, independent resolutions, no replay | 40: APPLIED upper bound+29s/terminal+32s after declared death/resolution |
+| STAGE_NEW_ROUTE | SOURCE/OFFLINE: RU preparation/OWNER command bridge and live resources | 40: APPLIED terminal+53s after declared death/resolution; full qualification remains |
+| VERIFY_NEW_ROUTE | SOURCE/OFFLINE: scoped pinned verifier and semantic acceptance | 40: APPLIED read-only terminal+71s; original120s not extended |
+| STAGE_CONSUMERS | SOURCE/OFFLINE: three carrier roots/four consumers, mounts/helpers and terminal bridge | 40: APPLIED staging terminal+84s; full final-source acceptance remains |
+| QUALIFY_CONSUMERS | SOURCE/OFFLINE: scoped real consumer contracts | 40: producer/readback+113.852/+114.688s monotonic, APPLIED stage terminal+116s wall-clock;39 defect closed |
+| PREPARE_LOGIN_LAUNCHER | SOURCE/OFFLINE: bound installer, catalog and independent ownership | 40: STALE_ADMISSION after fresh boundary+123.027738s; no intent/install. Logout/relogin still required |
 | SWITCH_CONSUMERS | SOURCE/OFFLINE: original120s worker guard, drain and interruption resolution | Actual completed switch<120s, HTTP drain and no replay |
 | VERIFY_BINDINGS | SOURCE/OFFLINE: namespace/socket/unit semantic acceptance | Independent post-switch bindings for four consumers |
 | RESTORE_OWN_TIMERS | SOURCE/OFFLINE: own-prestate, strict-current and finish-current bridge | Only own holds restored with original definitions |
