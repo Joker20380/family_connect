@@ -256,15 +256,25 @@ def native_consumers(tree, root, keys, role):
     sandbox.require(issuance.core.digest(monitor) == load.MONITOR_SHA, 'ISSUANCE_NATIVE_MONITOR_PIN')
     issuance.write(tree / load.MONITOR.lstrip('/'), monitor, 0o644)
     public = issuance.read(root / 'native-consumer-public-keys.json')
-    prefix = 'from="185.251.89.19",restrict,expiry-time="' + time.strftime('%Y%m%d%H%M%SZ', time.gmtime(expiry)) + '",command="'
-    root_grants = [(prefix + '/usr/bin/cat ' + load.BASE + '/snapshot/snapshot.json" ' + public['load']),
-                   (prefix + '/usr/bin/python3 ' + str(http.AWG / 'awg-gateway.py') + ' register" ' + public['http'])]
+    grants = native_initial_authorized_lines(public, expiry)
     authorized = tree / 'root/.ssh/authorized_keys'
-    issuance.write(authorized, authorized.read_text() + '\n'.join(root_grants) + '\n')
+    issuance.write(authorized, authorized.read_text() + '\n'.join(grants['/root/.ssh/authorized_keys']) + '\n')
     restricted = tree / 'var/lib/family-connect-restricted/.ssh/authorized_keys'
-    issuance.write(restricted, prefix.replace('from="185.251.89.19"', 'from="185.251.89.19,127.0.0.1"') + '/usr/bin/python3.14 -I -B '
-        '/opt/fc-source/scripts/owner_week_issuance_runtime.py" ' + public['root'] + '\n', 0o640)
+    issuance.write(restricted, '\n'.join(grants['/var/lib/family-connect-restricted/.ssh/authorized_keys']) + '\n', 0o640)
     os.chown(restricted, 0, 979)
+
+
+def native_initial_authorized_lines(public_keys, expires_at):
+    from scripts import owner_week_issuance_execution as execution
+    specifications = execution.native_initial_grant_specs(public_keys)['NL1']
+    sandbox.require(type(expires_at) is int and expires_at > 0, 'ISSUANCE_NATIVE_INITIAL_GRANT_WINDOW')
+    expiry = time.strftime('%Y%m%d%H%M%SZ', time.gmtime(expires_at))
+    result = {}
+    for role, specification in zip(('root', 'load', 'http'), specifications):
+        suffix = 'restrict,command="' + specification['command'] + '" ' + public_keys[role].strip()
+        result.setdefault(specification['path'], []).extend((
+            'from="185.251.89.19",' + suffix, 'expiry-time="' + expiry + '",' + suffix))
+    return result
 
 
 def native_initial_template(blueprint):

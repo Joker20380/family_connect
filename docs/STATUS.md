@@ -1,5 +1,13 @@
 # Текущее состояние / Current state
 
+R2 initial OWNER/grants preparation: the native-only initial OWNER now targets the actual test
+user bus/agent and immutable owner package, preserving its original operation/expiry. No physical
+login/start is claimed. The unchanged pinned grant selector exposed incompatible fingerprint
+encoding and missing permanent source-restricted fixture rows; new preparation now supplies hex
+fingerprints, exact source-restricted test foundations and separate finite OLD rows.359 affected
+checks pass with frozen executable source. Existing native validators and production are unchanged.
+Full initial baseline/admission composition and final physical traversal remain open; continue.
+
 R2 initial seed/catalog composition:341 frozen-source checks pass, including the actual retained
 carrier format rendered through the existing native composition. The seed remains explicitly
 OFFLINE, has no acceptance/admission and cannot open production. Initial catalogue records are

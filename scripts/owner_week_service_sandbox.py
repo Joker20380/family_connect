@@ -452,6 +452,13 @@ def guest_stage(generation):
         guard_sha256=core.digest(Path(spec['paths']['guard_package'] + '/watchdog.json').read_bytes()),
         interpreter='/usr/bin/python3.14')
     config_path = '/opt/fc-test/' + generation + '-owner.json'
+    if generation == 'old' and Path('/opt/fc-test/native-executor.json').is_file():
+        from scripts import owner_week_issuance_execution as issuance_execution
+        run(['systemctl', 'daemon-reload'])
+        run(['systemctl', 'start', *spec['paths']['socket_units'].values()])
+        result = issuance_execution.start_native_initial_owner(spec, config)
+        save('/opt/fc-test/' + generation + '.result.json', result)
+        return result
     put(config_path, core.canonical(config))
     if generation == 'new' and Path('/opt/fc-test/login-source.py').exists():
         from scripts import owner_week_login_sandbox as login

@@ -25,6 +25,10 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 **Selected: OWNER-NATIVE-TERMINAL-CONTINUATION-R2 (14December).** Continue the existing
 OWNER-SUCCESSOR-FROM-EMERGENCY in dad9/base00bbbf5c, no delegation or production apply.
+Initial OWNER preparation now uses the real test user manager/agent, not a root system unit.
+The unchanged grant selector is exercised directly in offline tests, including wrong fingerprints,
+missing permanent rows and wrong source-address refusals.359 checks pass; no VM acceptance is
+claimed. Connect measured initial baseline and scoped runtime/config inputs to the same executor.
 341 checks now cover explicit initial seed/catalog rendering and existing native composition.
 The initial catalog is not a helper transition receipt or accepted ancestry. A retained-image
 NL key-file metadata defect was reproduced and corrected in new image preparation, not validators.

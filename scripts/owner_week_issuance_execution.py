@@ -720,7 +720,7 @@ def native_initial_grant_specs(public_keys):
         blob = base64.b64decode(words[1], validate=True)
         core.require(len(blob) == 51 and blob[:19] == b'\x00\x00\x00\x0bssh-ed25519\x00\x00\x00\x20',
                      'ISSUANCE_NATIVE_INITIAL_PUBLIC_KEY')
-        fingerprint = 'SHA256:' + base64.b64encode(hashlib.sha256(blob).digest()).decode().rstrip('=')
+        fingerprint = hashlib.sha256(blob).hexdigest()
         path = '/var/lib/family-connect-restricted/.ssh/authorized_keys' if role == 'root' else '/root/.ssh/authorized_keys'
         specifications.append(dict(path=path, command=command, fingerprint=fingerprint))
     core.require(len({value['fingerprint'] for value in specifications}) == 3, 'ISSUANCE_NATIVE_INITIAL_DUPLICATE_KEY')
@@ -1008,6 +1008,75 @@ def publish_native_initial_catalog(seed_filename):
         files={path.name: dict(path=str(path), **core.binding(path)) for path in directory.iterdir()})
 
 
+def native_initial_user_command(arguments):
+    from scripts import owner_week_login_sandbox as login
+    return ['runuser', '-u', login.USER, '--', 'env', 'XDG_RUNTIME_DIR=/run/user/' + str(login.UID),
+        'DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/' + str(login.UID) + '/bus',
+        'SSH_AUTH_SOCK=' + login.AGENT, *arguments]
+
+
+def start_native_initial_owner(specification, configuration):
+    from scripts import owner_week_login_sandbox as login
+    core = issuance.core
+    sandbox.require(sandbox.guest_boundary() == 'RU', 'ISSUANCE_RU_ONLY')
+    marker()
+    native = issuance.read(TEST / 'native-executor.json')
+    core.require(native['scope'] == 'DISPOSABLE_NATIVE_QUALIFICATION_ONLY' and native['production_credentials'] == [] and
+                 specification == issuance.read(TEST / 'old.json'), 'ISSUANCE_NATIVE_INITIAL_OWNER_SCOPE')
+    runtime.verify_capsule('/opt/fc-source', issuance.read(TEST / 'source-manifest.json'))
+    template = issuance.read('/opt/fc-native/initial-template.json')
+    core.require(template['operation'] == specification['operation'] and template['paths'] == specification['paths'],
+                 'ISSUANCE_NATIVE_INITIAL_TEMPLATE_BINDING')
+    parent = login.HOME / 'native'
+    metadata = parent.lstat()
+    core.require(parent.resolve() == parent and stat.S_ISDIR(metadata.st_mode) and
+                 metadata.st_uid == metadata.st_gid == login.UID and stat.S_IMODE(metadata.st_mode) == 0o700,
+                 'ISSUANCE_NATIVE_INITIAL_OPERATOR_HOME')
+    agent = Path(login.AGENT).lstat()
+    core.require(stat.S_ISSOCK(agent.st_mode) and agent.st_uid == login.UID, 'ISSUANCE_NATIVE_INITIAL_OPERATOR_AGENT')
+    root = parent / ('initial-fixture-' + template['operation'])
+    core.require(not os.path.lexists(root), 'ISSUANCE_NATIVE_INITIAL_OWNER_EXISTS_NO_REPLAY')
+    key, pins = login.HOME / 'identity.pub', login.HOME / 'native-known-hosts'
+    owner = dict(configuration, key=dict(path=str(key), **core.binding(key)),
+        pins=dict(path=str(pins), **core.binding(pins)), host='root@185.251.89.19')
+    core.require(all(owner[name]['uid'] == login.UID and owner[name]['mode'] == 0o600 for name in ('key', 'pins')) and
+                 owner['expires_at'] == template['forward_expires_at'] and owner['issued_at'] == template['created_at'] and
+                 owner['ports'] == [template['ports'][node] for node in core.NODES], 'ISSUANCE_NATIVE_INITIAL_OWNER_BINDINGS')
+    source = core.read_bound(owner['guard'], core.binding(owner['guard']))
+    core.require(core.digest(source) == template['runtime']['sha256'] == specification['runtime_sha256'],
+                 'ISSUANCE_NATIVE_INITIAL_RUNTIME_CHANGED')
+    encoded = core.canonical(owner)
+    unit = specification['paths']['owner_unit']
+    package = root / 'owner-package'
+    command = native_initial_user_command(['systemd-run', '--user', '--quiet', '--unit=' + unit,
+        '-p', 'Type=exec', '-p', 'Restart=on-failure', '-p', 'RestartSec=5', '-p', 'RestartPreventExitStatus=78',
+        '-p', 'StartLimitIntervalSec=0', '-p', 'UMask=0077', '--setenv=SSH_AUTH_SOCK=' + login.AGENT,
+        '/usr/bin/python3.14', '-I', '-B', str(package / 'continuity_transport.py'),
+        '--config', str(package / 'owner.json'), '--sha256', core.digest(encoded)])
+    once('native-initial-owner', dict(operation=specification['operation'], root=str(root), command=command,
+        scope='DISPOSABLE_INITIAL_INSTALLATION_ONLY', expires_at=owner['expires_at'], config_sha256=core.digest(encoded)))
+    root.mkdir(mode=0o700)
+    package.mkdir(mode=0o700)
+    sandbox.save(package / 'owner.json', encoded, mode=0o400)
+    sandbox.save(package / 'continuity_transport.py', source, mode=0o400)
+    for path in (root, package, *package.iterdir()):
+        os.chown(path, login.UID, login.UID)
+    sandbox.run(command)
+    deadline = time.monotonic() + 8
+    sessions = Path(specification['paths']['audit']) / 'sessions'
+    while not list(sessions.glob('*-attached.json')) and time.monotonic() < deadline:
+        time.sleep(.1)
+    core.require(len(list(sessions.glob('*-attached.json'))) == 1, 'ISSUANCE_NATIVE_INITIAL_SESSION_UNKNOWN')
+    state = sandbox.run(native_initial_user_command(['systemctl', '--user', 'show', unit, '--no-pager',
+        '-p', 'Id,MainPID,InvocationID,ActiveState,ExecStart'])).stdout.decode()
+    result = dict(scope='DISPOSABLE_INITIAL_INSTALLATION_ONLY', operation=specification['operation'],
+        owner_unit=unit, config_binding=dict(path=str(package / 'owner.json'), **core.binding(package / 'owner.json')),
+        source_binding=dict(path=str(package / 'continuity_transport.py'), **core.binding(package / 'continuity_transport.py')),
+        state=state, accepted_generation=False)
+    sandbox.save(TEST / 'native-initial-owner.result.json', result)
+    return result
+
+
 def prepare_native_initial_seed():
     from scripts import owner_week_login_sandbox as login
     core = issuance.core
@@ -1023,7 +1092,8 @@ def prepare_native_initial_seed():
     core.require(stat.S_ISSOCK(agent.st_mode) and agent.st_uid == login.UID,
                  'ISSUANCE_NATIVE_INITIAL_OPERATOR_AGENT')
     root = parent / ('initial-fixture-' + template['operation'])
-    core.require(not os.path.lexists(root), 'ISSUANCE_NATIVE_INITIAL_SEED_EXISTS_NO_REPLAY')
+    core.require(not os.path.lexists(root / 'plan.json') and (TEST / 'native-initial-owner.result.json').is_file(),
+                 'ISSUANCE_NATIVE_INITIAL_OWNER_REQUIRED')
     key = login.HOME / 'identity.pub'
     pins = login.HOME / 'native-known-hosts'
     owner = dict(schema=1, role='owner', issued_at=template['created_at'], expires_at=template['forward_expires_at'],
@@ -1038,20 +1108,17 @@ def prepare_native_initial_seed():
     core.require(core.digest(source) == template['runtime']['sha256'] == core.binding(owner['guard'])['sha256'],
                  'ISSUANCE_NATIVE_INITIAL_RUNTIME_CHANGED')
     owner['guard_sha256'] = core.binding(owner['guard_config'])['sha256']
+    package = root / 'owner-package'
+    owner_binding = core.binding(package / 'owner.json')
+    core.require(owner_binding['uid'] == owner_binding['gid'] == login.UID and owner_binding['mode'] == 0o400 and
+                 core.read_bound(package / 'owner.json', owner_binding) == core.canonical(owner) and
+                 core.read_bound(package / 'continuity_transport.py', core.binding(package / 'continuity_transport.py')) == source,
+                 'ISSUANCE_NATIVE_INITIAL_OWNER_PACKAGE_CHANGED')
     login_source = Path('/opt/fc-native/login/fc_owner_autostart.py').read_bytes()
     core.require(core.digest(login_source) == core.LOGIN_SOURCE_SHA256, 'ISSUANCE_NATIVE_INITIAL_LOGIN_SOURCE')
     once('native-initial-seed', dict(operation=template['operation'], root=str(root),
         scope='OFFLINE_RENDERING_SEED_ONLY', accepted_generation=False,
         observed_sha256=core.digest(core.canonical(observed))))
-    package = root / 'owner-package'
-    root.mkdir(mode=0o700)
-    package.mkdir(mode=0o700)
-    for path in (root, package):
-        os.chown(path, login.UID, login.UID)
-    sandbox.save(package / 'owner.json', owner, mode=0o400)
-    sandbox.save(package / 'continuity_transport.py', source, mode=0o400)
-    for path in package.iterdir():
-        os.chown(path, login.UID, login.UID)
     local = dict(root=str(root), agent_socket=login.AGENT, nl_admin_identity=str(login.HOME / '.ssh/id_ed25519'),
         owner_config_input=dict(path=str(package / 'owner.json'), **core.binding(package / 'owner.json')),
         ssh_binding=owner['ssh'], pins_binding=owner['pins'], public_identity_binding=owner['key'])

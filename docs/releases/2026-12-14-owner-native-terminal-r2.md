@@ -1,5 +1,26 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Initial OWNER and grant preparation,15December
+
+Native-only OLD startup now uses the real fc-login user manager and its own agent, with an immutable
+owned runtime/config package. Initial seed publication reuses and checks that package instead of
+inventing a different, nonrunning OWNER configuration. The original operation/window is preserved;
+legacy component fixtures retain their existing path. Actual login/start remains NOT_RUN.
+
+The unchanged pinned APPLY_GRANTS selector exposed two additional disposable preparation defects:
+it expects hexadecimal key digests, not SSH display fingerprints, and exactly one permanent
+source-restricted foundation row per key. New native preparation now creates those test-only
+from=185.251.89.19 foundation rows plus separate finite OLD rows, preserving real receiver preboot
+access through the finite row. Production rows/credentials and validators were not changed. The
+selector is executed directly in offline regressions with positive, wrong-digest, finite-only and
+wrong-source cases. An initial test extraction indentation error is retained, then corrected only
+in the test harness.359 affected checks pass in7.84s with executable source unchanged throughout.
+
+This remains preparation/source integration. No final VM, native accepted-generation, recovery
+qualification or apply-ready packet exists. Remaining work includes the measured initial baseline,
+scoped test runtime/configuration readbacks, complete positive StageExecutor preboot and physical
+execution of the frozen final capsule. Production NOT_APPLIED; the selected goal continues.
+
 ## Explicit initial seed and catalog composition,15December
 
 The disposable initializer now has source-guarded initial seed/catalog actions. They record real

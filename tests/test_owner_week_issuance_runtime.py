@@ -2,6 +2,9 @@ import json
 import base64
 import copy
 import os
+import hashlib
+import re
+import textwrap
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -274,3 +277,54 @@ def test_initial_preparation_refuses_before_writing_without_actual_guest_boundar
     monkeypatch.setattr(execution.sandbox, 'guest_boundary', refused)
     with pytest.raises(RuntimeError, match='TEST_NO_ACTUAL_GUEST'):
         action()
+
+
+def test_native_initial_owner_uses_existing_test_user_bus_and_agent():
+    from scripts import owner_week_login_sandbox as login
+    command = execution.native_initial_user_command(['systemctl', '--user', 'show', 'sample.service'])
+    assert command[:4] == ['runuser', '-u', login.USER, '--']
+    assert 'XDG_RUNTIME_DIR=/run/user/' + str(login.UID) in command
+    assert 'DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/' + str(login.UID) + '/bus' in command
+    assert 'SSH_AUTH_SOCK=' + login.AGENT in command
+    assert command[-4:] == ['systemctl', '--user', 'show', 'sample.service']
+
+
+def test_native_initial_owner_refuses_non_guest_before_creating_package(monkeypatch):
+    def refused():
+        raise RuntimeError('TEST_NO_ACTUAL_GUEST')
+    monkeypatch.setattr(execution.sandbox, 'guest_boundary', refused)
+    with pytest.raises(RuntimeError, match='TEST_NO_ACTUAL_GUEST'):
+        execution.start_native_initial_owner({}, {})
+
+
+@pytest.mark.parametrize('defect', [None, 'finite-only', 'fingerprint', 'source-address'])
+def test_offline_initial_grants_pass_the_unchanged_pinned_native_selector(offline_initial_seed, defect):
+    from scripts import owner_week_issuance_images as images
+    documents, template, unused_seed, unused_blueprint = offline_initial_seed
+    root = Path(os.environ['FC_NATIVE_RETAINED_BLUEPRINT']).parent
+    public = issuance.read(root / 'native-consumer-public-keys.json')
+    rows = images.native_initial_authorized_lines(public, template['expires_at'])
+    route, unused_services, unused_verifier = issuance.core.legacy_components(os.environ['FC_WEEK_SUCCESSOR_TOOLS'])
+    frozen, unused_consumers, unused_renewal, unused_root = route.load_components(documents['plan']['successor']['bundle'])
+    program = frozen.APPLY_GRANTS
+    selector = textwrap.dedent(' ' + program[program.index('additions=[]'):program.index(' after=before+')])
+    for path, lines in rows.items():
+        plan = copy.deepcopy(documents['plan'])
+        if defect == 'finite-only':
+            lines = [line for line in lines if line.startswith('expiry-time=')]
+        elif defect == 'source-address':
+            lines = [line.replace('from="185.251.89.19"', 'from="127.0.0.1"') for line in lines]
+        elif defect == 'fingerprint':
+            for entry in plan['grant_specs']['NL1']:
+                entry['fingerprint'] = 'SHA256:' + base64.b64encode(bytes.fromhex(entry['fingerprint'])).decode().rstrip('=')
+        namespace = dict(plan=plan, node='NL1', path=path, before=('\n'.join(lines) + '\n').encode(),
+            expiry='20261223000000Z', re=re, hashlib=hashlib, base64=base64, require=issuance.core.require)
+        if defect:
+            with pytest.raises(Exception, match='PERMANENT_GRANT_SCOPE' if defect == 'source-address' else 'PERMANENT_GRANT_NOT_UNIQUE'):
+                exec(compile(selector, '<offline-pinned-grant-selector>', 'exec'), namespace)
+            continue
+        exec(compile(selector, '<offline-pinned-grant-selector>', 'exec'), namespace)
+        added = namespace['additions']
+        assert len(added) == (2 if path == '/root/.ssh/authorized_keys' else 1)
+        assert all(line.count('expiry-time=') == 1 and 'from=' not in line for line in added)
+        assert all(re.fullmatch('[a-f0-9]{64}', entry['fingerprint']) for entry in documents['plan']['grant_specs']['NL1'])
