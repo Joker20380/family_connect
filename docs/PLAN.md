@@ -27,6 +27,7 @@ Physical15 is active from frozen4252c671; initial scheduled1797307409/CRL2 stric
 Wait for its unchanged natural due06:33:46UTC15December while completing source/review checks;
 do not shorten TTL or dispatch renewal manually. The same StageExecutor has not started yet.
 The broad regression's stale source-count test is corrected;21 focused checks pass without changing the executable capsule.
+Final exact-source suite passes2417 checks; its sole root-only skip passes separately with7 real identity variants.
 Continue15 through the full completion gate; this in-progress checkpoint is not acceptance.
 
 **Selected: OWNER-NATIVE-TERMINAL-CONTINUATION-R2 (14December).** Continue the existing

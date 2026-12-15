@@ -16,6 +16,12 @@ assertion expecting13 source modules instead of15. That assertion now compares t
 manifest rather than a hard-coded count; executable sources and15's frozen capsule are unchanged.
 The original failed test report remains retained;21 focused checks pass in2.45s. Physical execution continues.
 
+With all retained optional archive/package inputs supplied, the final exact-source suite passes2417
+checks plus4 subtests in244.91s. Its sole skipped case requires root credential changes and is run
+separately in the pinned base image with network none, read-only filesystem/source, no production
+mounts and a32MiB temporary filesystem: all7 actual UID/GID/group variants pass. Executable source
+hashes still match the frozen capsule. These checks do not replace the pending StageExecutor run.
+
 ## Physical14 genuine initial issuance and clock-domain freshness,15December
 
 Source1b07d8275153a9f889fc0d66bdad0c39a271dd76 is pushed/remote-verified.14 preboot/seals/keys

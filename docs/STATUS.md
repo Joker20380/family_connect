@@ -5,9 +5,10 @@ Before VM, ext4 available13,180,919,808bytes; image seals and retained test keys
 Its genuine initial scheduled-1797307409-83cf0547cff1fe0e passes strict distributed materials with
 CRL2 and4h TTL; next natural due is06:33:46UTC15December. The launcher waits until due minus60s
 before fresh collection and StageExecutor. This is initial OLD scheduling, not NEW acceptance.
-Full-source regression finds2409 passes,8 explicitly skipped optional/environment cases and one
-outdated source-count assertion (13 instead of the actual15). The test now compares the complete
-source manifest;21 focused checks pass. No executable or running capsule changes. Physical qualification remains pending.
+Final full-source regression passes2417 checks in244.91s, with the single root-credential case
+separately passing all7 actual identity variants in a network-none/read-only pinned container.
+The earlier obsolete13-module assertion now compares the complete15-module manifest; its failed
+report remains historical. No executable or running capsule changes. Physical qualification remains pending.
 
 Physical14 (source1b07d8275153a9f889fc0d66bdad0c39a271dd76) reaches genuine OLD scheduled
 issuance: scheduled-1797306372-ee121dd060586357 is COMMITTED. Separate stopped-disk readback
