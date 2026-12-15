@@ -128,7 +128,7 @@ def native_configuration(root, observations, runtime_bindings, operation):
         approval.verify_disposable_network(observed, target, authority_sha, int(time.time()))
         targets[role] = target
         images[role] = dict(role=role, boot_id=target['boot_id'],
-            source_capsule_sha256=issuance.core.digest(issuance.core.canonical(backend.source_manifest())),
+            source_capsule_sha256=issuance.core.digest(issuance.core.canonical(runtime.executor_source_manifest(capsule))),
             runner_sha256=runner_sha, foreign_credentials=[], private_key_files=image['custody']['private_key_files'],
             network=custody['network'], mounts=custody['mounts'],
             full_source_capsule_sha256=issuance.core.digest(issuance.core.canonical(capsule)),
@@ -663,7 +663,7 @@ def validate_native_file(path):
             reader['read_only'] is True and reader['production_authorization'] is False and
             reader['proof']['accepted_generation'] is summary['accepted_generation'] is True and
             reader['observation']['receipt'] == receipt and reader['proof']['receipt_sha256'] == summary['receipt_sha256'] ==
-            issuance.core.digest(issuance.core.canonical(receipt)) and receipt['source_manifest'] == backend.source_manifest() and
+            issuance.core.digest(issuance.core.canonical(receipt)) and receipt['source_manifest'] == runtime.executor_source_manifest(capsule) and
             reader['reader']['source_sha256'] == capsule['scripts/owner_week_issuance_execution.py'] and
             reader['context']['authorization']['configuration'] == report['native_configuration'],
             'NATIVE_PHYSICAL_INDEPENDENT_READER_BINDING')

@@ -23,9 +23,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-Current execution is fresh16, sourceb4429a2d, exact2418 checks/root case separately PASS.
-Initial actual scheduled1797312563/CRL2 passes strict materials; natural due07:59:38UTC.
-Continue the existing full path after its due-minus60s collect, without clock/TTL changes.
+16 is retained NO_GO after a separate actual-container source-custody probe reproduces the
+next-path root/source-owner mismatch; it is deliberately stopped before the pointless due wait.
+The existing ownership guard remains unchanged. Disposable root callers use a bounded source-owner
+child with full capsule verification; actual hostUID1000/guestUID993 cases and foreign-nonroot
+refusal pass. Frozen2426 checks/root case separately PASS. Next fresh17/new capsule; never replay16.
+Continue through the full physical/native acceptance gate, without clock/TTL changes.
 Production05:35:07 strict is scheduled1797312817/CRL27588/CLEANED3/3/no owners, next due08:04:14.
 OWNER automatically recovered from the observed03:00–03:03UTC SSH outage; active at NRestarts27,
 not unchanged runtime identity. Production apply remains excluded; final native qualification is pending.

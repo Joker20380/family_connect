@@ -1788,7 +1788,7 @@ def prepare_native_runner_input(value):
         root.resolve() == root and root.stat().st_uid == login.UID and
         issuance.core.binding(root / 'bootstrap-manifest.json')['sha256'] == value['predecessor_manifest_sha256'],
         'ISSUANCE_NATIVE_RUNNER_INPUT_BASELINE')
-    source_digest = issuance.core.digest(issuance.core.canonical(backend.source_manifest()))
+    source_digest = issuance.core.digest(issuance.core.canonical(runtime.executor_source_manifest(capsule)))
     for node in ('RU', 'NL1', 'NL2'):
         custody = config['image_preboot'][node]
         sandbox.require(custody['source_capsule_sha256'] == source_digest and

@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+16 is stopped and retained NO_GO, not running. A separate read-only probe in its actual host
+container reproduces the next-path SOURCE_SNAPSHOT_FILE refusal: root runner UID0 versus
+source ownerUID1000. Waiting until due would not fix this. A linked abort intent records the
+reason; SIGINT invokes the existing runner teardown, retaining its original FAIL/NO_GO and images.
+No StageExecutor transition occurred; forced shutdown is not successful logout/drain.
+The host configuration/reader and RU preparation now obtain the unchanged backend manifest
+through a bounded child running as the exact source owner, with no inherited credentials/groups
+and complete capsule verification before/after. The backend ownership guard is unchanged.
+Actual isolated root probes cover hostUID1000 and guestUID993; foreign nonroot access still fails.
+Frozen-source2426 tests pass in244.23s; the sole root-only case separately passes7 identity variants.
+Next fresh17 with a new capsule. Production remains NOT_APPLIED; latest strict is05:35:07UTC.
+
+Historical16 progress before the linked abort:
 Physical16 is running from frozenb4429a2dd5ee579be759b290763438e572a2fd95. Exact-source gate:
 2418 PASS in245.58s, sole root-only case separately PASS with7 actual credential variants.
 Pre-VM ext4 capacity13,041,831,936bytes; seals/keys unchanged. Initial genuine scheduled

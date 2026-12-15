@@ -16,6 +16,52 @@ from scripts import owner_week_issuance_sandbox as issuance
 from scripts import owner_week_issuance_execution as execution
 
 
+@pytest.mark.parametrize('reader_uid,source_uid', [(1000, 1000), (0, 993), (0, 1000), (1000, 993)])
+def test_executor_source_manifest_keeps_the_existing_owner_check(monkeypatch, reader_uid, source_uid):
+    from scripts import owner_week_production_backend as backend
+    manifest = {'owner_week_production_backend.py': 'a' * 64}
+    capsule = {'scripts/owner_week_production_backend.py': 'a' * 64}
+    binding = dict(uid=source_uid, gid=source_uid, mode=0o644, sha256='a' * 64)
+    checked, children = [], []
+    monkeypatch.setattr(runtime.os, 'geteuid', lambda: reader_uid)
+    monkeypatch.setattr(issuance.core, 'binding', lambda location: dict(binding))
+    monkeypatch.setattr(backend, 'source_manifest', lambda: manifest)
+    monkeypatch.setattr(runtime, 'verify_capsule', lambda source, value: checked.append(value))
+    def run(arguments, **options):
+        assert arguments[1:4] == ['-I', '-B', '-c']
+        assert options['user'] == options['group'] == source_uid
+        assert options['extra_groups'] == () and 'SSH_AUTH_SOCK' not in options['env']
+        assert 'backend.source_manifest()' in arguments[4]
+        children.append(arguments)
+        return SimpleNamespace(returncode=0, stdout=json.dumps(manifest).encode())
+    monkeypatch.setattr(runtime.subprocess, 'run', run)
+    if reader_uid not in (0, source_uid):
+        with pytest.raises(Exception, match='ISSUANCE_SOURCE_READER_IDENTITY'):
+            runtime.executor_source_manifest(capsule)
+        assert not checked and not children
+    else:
+        assert runtime.executor_source_manifest(capsule) == manifest
+        assert len(children) == int(reader_uid != source_uid)
+        assert len(checked) == 2 * len(children)
+
+
+@pytest.mark.parametrize('defect,reason', [('child', 'FAILED'), ('manifest', 'MANIFEST'), ('changed', 'CHANGED')])
+def test_executor_source_manifest_rejects_unconfirmed_child(monkeypatch, defect, reason):
+    binding = dict(uid=993, gid=993, mode=0o644, sha256='a' * 64)
+    reads = []
+    def observe(location):
+        reads.append(location)
+        return dict(binding, sha256='b' * 64 if defect == 'changed' and len(reads) > 1 else 'a' * 64)
+    monkeypatch.setattr(runtime.os, 'geteuid', lambda: 0)
+    monkeypatch.setattr(issuance.core, 'binding', observe)
+    monkeypatch.setattr(runtime, 'verify_capsule', lambda *args: None)
+    manifest = {'owner_week_production_backend.py': 'b' * 64 if defect == 'manifest' else 'a' * 64}
+    monkeypatch.setattr(runtime.subprocess, 'run', lambda *args, **kwargs:
+        SimpleNamespace(returncode=1 if defect == 'child' else 0, stdout=json.dumps(manifest).encode()))
+    with pytest.raises(Exception, match='ISSUANCE_SOURCE_READER_' + reason):
+        runtime.executor_source_manifest({'scripts/owner_week_production_backend.py': 'a' * 64})
+
+
 @pytest.mark.parametrize('defect', [None, 'old', 'future', 'boot', 'missing', 'authority', 'directory', 'transaction',
     'ru-old', 'ru-boot', 'ru-confirmation-future', 'noninteger'])
 def test_native_material_freshness_uses_each_guest_monotonic_clock(monkeypatch, defect):

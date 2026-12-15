@@ -17,6 +17,39 @@ from scripts import owner_week_issuance_launch as launch
 from test_owner_week_issuance_launch import composition
 
 
+def test_actual_root_reader_uses_capsule_owner_without_relaxing_backend_custody(tmp_path):
+    image = os.environ.get('FC_TEST_PUBLICATION_IMAGE')
+    if not image:
+        pytest.skip('Pinned isolated publication image required')
+    launch.runtime.stage_capsule(tmp_path / 'source')
+    program = r'''
+import json,os,shutil,subprocess,sys
+from pathlib import Path
+def probe(source, expected_uid):
+ code = "import json,sys;sys.path.insert(0,sys.argv[1]);from scripts import owner_week_issuance_runtime as runtime;from scripts import owner_week_production_backend as backend;\ntry: backend.source_manifest()\nexcept Exception as error: assert str(error)=='SOURCE_SNAPSHOT_FILE'\nelse: raise AssertionError('root bypassed source ownership')\ncapsule=json.load(open(sys.argv[1]+'/issuance-sources.json'));value=runtime.executor_source_manifest(capsule);assert 'owner_week_production_backend.py' in value;print(json.dumps(value))"
+ result=subprocess.run([sys.executable,'-I','-B','-c',code,source],capture_output=True,timeout=30)
+ assert result.returncode==0,result.stderr.decode()
+ assert Path(source+'/scripts/owner_week_production_backend.py').stat().st_uid==expected_uid
+ return json.loads(result.stdout)
+mounted=probe('/source',int(sys.argv[1]))
+shutil.copytree('/source','/tmp/guest-source')
+for location in Path('/tmp/guest-source').rglob('*'):
+ if location.is_file():os.chown(location,993,993)
+guest=probe('/tmp/guest-source',993)
+assert mounted==guest
+code="import json,sys;sys.path.insert(0,'/tmp/guest-source');from scripts import owner_week_issuance_runtime as runtime;runtime.executor_source_manifest(json.load(open('/tmp/guest-source/issuance-sources.json')))"
+rejected=subprocess.run([sys.executable,'-I','-B','-c',code],user=1001,group=1001,extra_groups=(),capture_output=True,timeout=15)
+assert rejected.returncode!=0 and b'ISSUANCE_SOURCE_READER_IDENTITY' in rejected.stderr
+print(json.dumps(dict(scope='ISOLATED_SOURCE_CUSTODY_ONLY',host_owner=int(sys.argv[1]),guest_owner=993,foreign_nonroot_rejected=True,production_authorization=False)))
+'''
+    command = ['docker', 'run', '--rm', '--network', 'none', '--read-only', '--tmpfs', '/tmp:rw,size=32m',
+        '--cpus', '1', '--memory', '512m', '--pids-limit', '64', '-v', str(tmp_path / 'source') + ':/source:ro',
+        '--entrypoint', '/usr/bin/python3.14', image, '-I', '-B', '-c', program, str(os.getuid())]
+    result = subprocess.run(command, capture_output=True, timeout=90)
+    assert result.returncode == 0, result.stderr.decode()
+    assert json.loads(result.stdout)['foreign_nonroot_rejected'] is True
+
+
 @pytest.mark.parametrize('failed_read', [False, True])
 def test_snapshot_holds_inactive_units_during_dbus_read_and_releases_connection(monkeypatch, failed_read):
     held, calls = set(), []

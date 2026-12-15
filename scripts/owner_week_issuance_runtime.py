@@ -314,6 +314,33 @@ def verify_capsule(destination, expected):
     return expected
 
 
+def executor_source_manifest(capsule):
+    from scripts import owner_week_production_backend as backend
+    location = Path(backend.__file__).absolute()
+    binding = issuance.core.binding(location)
+    if binding['uid'] == os.geteuid():
+        return backend.source_manifest()
+    issuance.core.require(os.geteuid() == 0 and binding['uid'] > 0, 'ISSUANCE_SOURCE_READER_IDENTITY')
+    source = location.parents[1]
+    verify_capsule(source, capsule)
+    program = ('import json,sys;sys.path.insert(0,sys.argv[1]);'
+        'from scripts import owner_week_production_backend as backend;'
+        'print(json.dumps(backend.source_manifest(),sort_keys=True))')
+    result = subprocess.run([sys.executable, '-I', '-B', '-c', program, str(source)],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=15, cwd=source,
+        user=binding['uid'], group=binding['gid'], extra_groups=(),
+        env=dict(PATH='/usr/bin:/bin', LANG='C', PYTHONDONTWRITEBYTECODE='1'))
+    issuance.core.require(result.returncode == 0 and len(result.stdout) <= 65536,
+                          'ISSUANCE_SOURCE_READER_FAILED')
+    manifest = json.loads(result.stdout)
+    issuance.core.require(type(manifest) is dict and manifest and all(
+        type(name) is str and capsule.get('scripts/' + name) == digest for name, digest in manifest.items()),
+        'ISSUANCE_SOURCE_READER_MANIFEST')
+    issuance.core.require(issuance.core.binding(location) == binding, 'ISSUANCE_SOURCE_READER_CHANGED')
+    verify_capsule(source, capsule)
+    return manifest
+
+
 def stage_guest_payload(root, destination, role, *, audit=None, properties=None, native_mode=False):
     import shutil
     issuance.fixture_boundary()

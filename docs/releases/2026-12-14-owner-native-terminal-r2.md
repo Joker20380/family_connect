@@ -1,5 +1,32 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Physical16 source-custody probe and controlled abort,15December
+
+While16 waits for its natural due, a separate read-only probe runs the exact upcoming
+backend.source_manifest call in its actual host container. It fails SOURCE_SNAPSHOT_FILE:
+effective UID0, source ownerUID1000. The same ownership mismatch exists in the root guest
+preparation call against source owned by the executorUID993. No validator is weakened to accept it.
+The saved probe stdout/stderr and qualification-abort.intent.json link this evidence to16.
+SIGINT targets only the owned runner; its existing finally exports evidence and tears down VMs.
+The immutable producer remains FAIL and independent host acceptance NO_GO. Its first_failure is
+not retroactively populated; the independent abort record explains the stop. This is not a
+StageExecutor attempt, real logout, writer-drain acceptance or completed qualification.
+
+The three disposable root call sites (host configuration, host independent reader, RU runner
+preparation) now invoke the existing backend manifest reader in a bounded child as the exact
+source owner. Supplementary groups and inherited credentials are excluded; -I/-B and full capsule
+verification before/after bind the read. Nonroot callers cannot switch identity, and the original
+backend source ownership checks remain unchanged. Actual pinned-container regressions verify
+hostUID1000, guestUID993 and foreign-nonroot refusal; negative tests reject child errors, altered
+manifest/hash and changed custody.2426 frozen-source checks pass in244.23s, with the sole root-only
+case separately passing7 actual identity variants. Fresh17 is required;16 must never be replayed.
+
+For retained-input capacity, only duplicate public boot/HTTP dependency copies from completed
+02/03/04/05/06/11/13/14/15/16 are deduplicated into an owned content-addressed store. Per-operation
+receipts retain every file hash/size/mode/UID/GID/mtime/xattr and directory metadata, verified before
+duplicate removal. Images, authority, keys, source capsules and original outcomes are unchanged.
+Production remains NOT_APPLIED; latest observed CRL27588/05:35:07UTC is unchanged by this work.
+
 ## Physical16 active and production post-due readback,15December
 
 Sourceb4429a2dd5ee579be759b290763438e572a2fd95 is pushed/remote-verified and frozen. All2418
