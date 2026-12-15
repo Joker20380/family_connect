@@ -43,6 +43,47 @@ def test_real_sparse_and_regular(tmp_path):
     assert all('sha256' not in event['file'] for event in events if event['event'] == 'progress')
 
 
+@pytest.mark.parametrize('defect', [None, 'pointer', 'manifest', 'store', 'original', 'length', 'chunk', 'missing', 'changed'])
+def test_historical_cas_representation_preserves_manifest_and_every_chunk(tmp_path, monkeypatch, defect):
+    monkeypatch.setattr(audit, 'BASE', tmp_path)
+    original = tmp_path / 'case/RU.img'
+    original.parent.mkdir()
+    store = tmp_path / 'physical-successor-20261210/retained-image-chunks-v1'
+    store.mkdir(parents=True)
+    checksum = '1' * 64
+    chunk = store / (checksum + '.zst')
+    chunk.write_bytes(b'opaque historical representation, not a decoded-content qualification')
+    manifest_path = store.parent / 'RU.img.cas.json'
+    manifest = dict(schema='fc-private-retained-disk-cas-v1', store=str(store), original_archive=str(original),
+        decoded_bytes=2147483648, decoded_sha256='2' * 64, chunks=[checksum] * 512)
+    if defect == 'store': manifest['store'] += '-foreign'
+    elif defect == 'original': manifest['original_archive'] += '-foreign'
+    elif defect == 'length': manifest['decoded_bytes'] -= 1
+    elif defect == 'chunk': manifest['chunks'][0] = '../foreign'
+    raw = json.dumps(manifest).encode()
+    manifest_path.write_bytes(raw)
+    pointer = original.with_name('RU.storage-cleanup-evening.cas.json')
+    pointer.write_text(json.dumps(dict(manifest=str(manifest_path), manifest_sha256=hashlib.sha256(raw).hexdigest())))
+    if defect == 'pointer': pointer.unlink()
+    elif defect == 'manifest': manifest_path.write_bytes(raw + b' ')
+    if defect in ('pointer', 'manifest', 'store', 'original', 'length', 'chunk'):
+        with pytest.raises((OSError, ValueError)):
+            launch.historical_image_entries('/e/case/RU.img')
+        return
+    entries = launch.historical_image_entries('/e/case/RU.img')
+    assert len(entries) == 3
+    for entry in entries:
+        entry['path'] = str(tmp_path / Path(entry['path']).relative_to('/e'))
+    before = audit.scan(entries, 3, lambda event: None)
+    assert before['status'] == 'PASS'
+    if defect == 'missing': chunk.unlink()
+    elif defect == 'changed': chunk.write_bytes(b'changed')
+    after = audit.scan(entries, 3, lambda event: None)
+    if defect == 'missing': assert after['status'] == 'FAIL'
+    elif defect == 'changed': assert before['completed'][-1]['after'] != after['completed'][-1]['after']
+    else: assert before['completed'][-1]['after'] == after['completed'][-1]['after']
+
+
 @pytest.mark.parametrize('fault', ['mid-file', 'between-files', 'mutation', 'disappearance', 'unlinked-reader'])
 def test_real_reader_failure(tmp_path, fault):
     entries = files(tmp_path)

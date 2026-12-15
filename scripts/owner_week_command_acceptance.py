@@ -913,8 +913,8 @@ class NativeCommandAcceptance:
                          identity['wrapper_sha256'] == self.consumer_manifest['files'][self.consumer_manifest['roots'][role] + '/ssh']['sha256'],
                          'QUALIFICATION_PROCESS_OR_NAMESPACE')
             routes = stage['probe_routes_by_unit'][unit]
-            expected = [(route['argv'], repeat + 1) for route in routes for repeat in range(3 if role == 'load' else 1)]
-            core.require([(entry['argv'], entry['attempt']) for entry in probe['results']] == expected,
+            expected = [[route['argv'], repeat + 1] for route in routes for repeat in range(3 if role == 'load' else 1)]
+            core.require([[entry['argv'], entry['attempt']] for entry in probe['results']] == expected,
                          'QUALIFICATION_ROUTE_COVERAGE')
             for entry in probe['results']:
                 stdout = base64.b64decode(entry['stdout_b64'], validate=True)

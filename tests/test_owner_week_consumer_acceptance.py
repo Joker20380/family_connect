@@ -11,6 +11,7 @@ import pytest
 
 from scripts import owner_week_adapter as adapter
 from scripts import owner_week_backend_primitives as primitives
+from scripts import owner_week_production_backend as backend
 from scripts import owner_week_command_acceptance as acceptance
 from scripts import owner_week_native_plan as native
 from scripts import owner_week_production_contract as contract
@@ -452,6 +453,29 @@ def test_offline_qualification_requires_raw_native_probe_evidence(qualified_cons
     assert facts['issuance_proven'] is facts['http_registration_proven'] is False
     compile(acceptance.CONSUMERS_READBACK + acceptance.QUALIFICATION_READBACK + '\nprint(json.dumps(observation))',
             '<qualification-readback>', 'exec')
+
+
+def test_offline_qualification_survives_durable_resolution_roundtrip(qualified_consumers, tmp_path):
+    reader, command, _, evidence = qualified_consumers
+    now = evidence['observation']['observed_at']
+    admission = contract.FrozenDocument.freeze(dict(admitted_at=now - 1, expires_at=now + 120))
+    stage_intent = dict(operation=reader.candidate.value['operation'], plan_sha256=reader.candidate.sha256,
+        admission_sha256=admission.sha256, stage=command.stage, recorded_at=now - 1)
+    reader.stage_intent = stage_intent
+    reader.stage_intent_sha256 = contract.sha(stage_intent)
+    root = tmp_path / 'qualification-dispatch'
+    root.mkdir(mode=0o700)
+    dispatch = backend.DurableDispatch(root, reader.candidate, admission, [command],
+        acceptance=reader, stage_intent=stage_intent)
+    intent = dispatch.begin(0, now)
+    envelope = reader.envelope(command, intent, evidence['observation'])
+    dispatch.finish(intent, dict(transport_ack=True), envelope)
+    resolution = dispatch.resolve(0, envelope, now)
+    assert resolution['evaluation']['outcome'] == 'APPLIED'
+    reopened = backend.DurableDispatch(root, reader.candidate, admission, [command],
+        acceptance=reader, stage_intent=stage_intent)
+    assert reopened.inspect()['unknown'] == []
+    assert reopened.recovery()['substantive_acceptance'] is True
 
 
 @pytest.mark.parametrize('defect', [None, 'hash', 'qualification', 'early', 'late', 'elapsed', 'duration', 'clock'])

@@ -962,6 +962,35 @@ def historical_pin_snapshot(trust):
     return dict(scope='HISTORICAL_PIN_PRESERVATION_ONLY', predecessor_admission=False, root=str(root), files=files)
 
 
+def historical_image_entries(name):
+    original = audit.BASE / Path(name).relative_to('/e')
+    if os.path.lexists(original):
+        return [dict(path=name, category='historical')]
+    pointer = original.with_name(original.stem + '.storage-cleanup-evening.cas.json')
+    pointer_binding = issuance.core.binding(pointer)
+    reference = json.loads(issuance.core.read_bound(pointer, pointer_binding))
+    manifest_path = Path(reference['manifest'])
+    store = audit.BASE / 'physical-successor-20261210/retained-image-chunks-v1'
+    sandbox.require(manifest_path.is_relative_to(store.parent) and manifest_path.resolve() == manifest_path,
+                    'ISSUANCE_HISTORICAL_CAS_LOCATION')
+    manifest_binding = dict(issuance.core.binding(manifest_path), sha256=reference['manifest_sha256'])
+    manifest = json.loads(issuance.core.read_bound(manifest_path, manifest_binding))
+    sandbox.require(manifest['schema'] == 'fc-private-retained-disk-cas-v1' and
+        manifest['store'] == str(store) and manifest['original_archive'] == str(original) and
+        manifest['decoded_bytes'] == 2147483648 and len(manifest['chunks']) == 512,
+        'ISSUANCE_HISTORICAL_CAS_SCOPE')
+    issuance.core.require(len(manifest['decoded_sha256']) == 64 and
+        all(character in '0123456789abcdef' for character in manifest['decoded_sha256']), 'ISSUANCE_HISTORICAL_CAS_DIGEST')
+    entries = [dict(path='/e/' + str(path.relative_to(audit.BASE)), category='pin', expected=binding)
+        for path, binding in ((pointer, pointer_binding), (manifest_path, manifest_binding))]
+    for checksum in sorted(set(manifest['chunks'])):
+        sandbox.require(type(checksum) is str and len(checksum) == 64 and
+            all(character in '0123456789abcdef' for character in checksum), 'ISSUANCE_HISTORICAL_CAS_CHUNK')
+        entries.append(dict(path='/e/' + str((store / (checksum + '.zst')).relative_to(audit.BASE)),
+                            category='historical'))
+    return entries
+
+
 def preservation(arguments, image, phase='before'):
     started = time.monotonic()
     trust = issuance.read(arguments.trust)
@@ -984,7 +1013,8 @@ def preservation(arguments, image, phase='before'):
     sandbox.require(len(retained) == len(set(retained)) == 3 and not set(retained).intersection(paths), 'ISSUANCE_R3_RETENTION_COUNTS')
     entries = [dict(path='/e/' + str((Path(trust['root']) / name).relative_to(audit.BASE)),
                     category='pin', expected=expected) for name, expected in trust['files'].items()]
-    entries.extend(dict(path=name, category='historical') for name in paths)
+    for name in paths:
+        entries.extend(historical_image_entries(name))
     for name in retained:
         original = audit.BASE / Path(name).relative_to('/e')
         retention = issuance.read(original.parent / 'retention.json')

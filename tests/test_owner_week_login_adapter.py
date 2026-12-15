@@ -1,4 +1,5 @@
 import json
+import copy
 import os
 from pathlib import Path
 import shlex
@@ -25,6 +26,27 @@ def rendered(tmp_path):
     namespace = dict(__name__='_rendered_login_test', __file__=str(tmp_path / 'installer.py'))
     exec(compile(raw, '<bound-accepted-login>', 'exec'), namespace)
     return namespace, raw, plan
+
+
+@pytest.mark.parametrize('changed', ['config', 'ports', 'root', 'expiry', 'source'])
+def test_render_cache_is_only_for_exact_immutable_inputs(rendered, changed):
+    _, original, plan = rendered
+    source = (Path.home() / '.local/lib/family-connect/owner-autostart-20261208/fc_owner_autostart.py').read_bytes()
+    before = login.render_bound.cache_info()
+    assert login.render(source, plan, '2' * 64) == original
+    assert login.render_bound.cache_info().hits == before.hits + 1
+    changed_plan = copy.deepcopy(plan)
+    config = '2' * 64
+    if changed == 'config': config = '3' * 64
+    elif changed == 'ports': changed_plan['r1']['ports']['nl1'] += 1
+    elif changed == 'root': changed_plan['local']['root'] += '-other'
+    elif changed == 'expiry': changed_plan['expires_at'] += 1
+    else: source += b'\n'
+    if changed in ('expiry', 'source'):
+        with pytest.raises(core.Rejected, match='LOGIN_EXACT_WEEK|ACCEPTED_LOGIN_SOURCE'):
+            login.render(source, changed_plan, config)
+    else:
+        assert login.render(source, changed_plan, config) != original
 
 
 def test_real_installer_commands_are_bound_to_plan_without_installing(rendered):

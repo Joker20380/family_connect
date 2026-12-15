@@ -212,6 +212,25 @@ def test_native_plan_initializes_real_pinned_services_without_external_effects(n
     assert all(callable(getattr(recovery, phase)) for phase in ('stage', 'qualify', 'rebind', 'status', 'finish_current'))
 
 
+def test_command_catalog_rechecks_each_host_once_per_catalog(native_package, emergency, monkeypatch):
+    package = native_package
+    login_source = Path.home() / '.local/lib/family-connect/owner-autostart-20261208/fc_owner_autostart.py'
+    pinned = primitives.PinnedPrimitives(package['tools'], emergency['root'], package['directory'], login_source,
+        scoped=dict(previous=package['previous'], candidate=package['candidate'], sources=package['sources']))
+    route = pinned.scoped_composition()['route']
+    original = route._ssh_argv
+    calls = []
+    def checked(plan, node):
+        calls.append(node)
+        return original(plan, node)
+    monkeypatch.setattr(route, '_ssh_argv', checked)
+    first = pinned.commands(package['candidate'])
+    assert sorted(calls) == ['NL1', 'NL2', 'RU']
+    calls.clear()
+    assert pinned.commands(package['candidate']) == first
+    assert sorted(calls) == ['NL1', 'NL2', 'RU']
+
+
 def test_native_material_verifier_uses_causal_reader_for_later_reads(native_package, monkeypatch):
     composition = native.composition(**native_package)
     calls = []

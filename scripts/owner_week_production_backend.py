@@ -389,13 +389,15 @@ class DurableDispatch:
         with self.store.locked() as directory:
             return self.inspect_locked(directory)
 
-    def finish(self, intent, response, readback, failure=None):
+    def finish(self, intent, response, readback, failure=None, *, diagnostic_timing=None):
         record = dict(intent, intent_sha256=contract.sha(intent),
             outcome='UNKNOWN' if failure is not None else 'OBSERVED',
             effect_outcome='UNKNOWN' if self.commands[intent['index']].modifying else 'NOT_APPLICABLE',
             response_sha256=contract.sha(response) if response is not None else None,
             readback_sha256=contract.sha(readback) if readback is not None else None,
             response=response, readback=readback, failure=failure, substantive_acceptance=False)
+        if diagnostic_timing is not None:
+            record['diagnostic_timing'] = diagnostic_timing
         with self.store.locked() as directory:
             state = self.inspect_locked(directory)
             index = intent['index']
@@ -411,6 +413,8 @@ class DurableDispatch:
 
     def invoke_locked(self, index, action, readback, now):
         intent = self.begin(index, now)
+        timing = dict(scope='DIAGNOSTIC_NOT_AUTHORITY', started_at_ns=time.time_ns(),
+            started_monotonic_ns=time.monotonic_ns())
         response = observation = None
         failure = None
         try:
@@ -418,13 +422,15 @@ class DurableDispatch:
             core.require(type(response) is dict, 'DISPATCH_ACK_SCHEMA')
         except Exception as error:
             failure = dict(phase='DISPATCH', reason=safe_reason(error), outcome='UNKNOWN')
+        timing['effect_finished_monotonic_ns'] = time.monotonic_ns()
         try:
             observation = readback()
             core.require(type(observation) is dict, 'INDEPENDENT_READBACK_SCHEMA')
         except Exception as error:
             secondary = dict(phase='READBACK', reason=safe_reason(error), outcome='UNKNOWN')
             failure = dict(primary=failure, secondary=secondary) if failure else secondary
-        return self.finish(intent, response, observation, failure)
+        timing['readback_finished_monotonic_ns'] = time.monotonic_ns()
+        return self.finish(intent, response, observation, failure, diagnostic_timing=timing)
 
     def continue_commands(self, actions, observe, boundary, clock=None, accepted=None):
         core.require(self.acceptance is not None and len(actions) == len(self.commands),
@@ -932,9 +938,12 @@ class StageExecutor:
         pending = []
         requests = []
         dispatches = {}
+        command_catalog = None
         for index, intent in enumerate(state['intents'][:position + 1]):
             selected = intent['stage']
-            commands = self.native.commands(self.candidate)[selected]
+            if command_catalog is None:
+                command_catalog = self.native.commands(self.candidate)
+            commands = command_catalog[selected]
             dispatch = (pending_dispatch if index == position and pending_dispatch is not None else
                 DurableDispatch(self.root / (str(index).zfill(2) + '-dispatch'), self.candidate, self.admission,
                     commands, acceptance=self.native.command_acceptance(intent), stage_intent=intent))

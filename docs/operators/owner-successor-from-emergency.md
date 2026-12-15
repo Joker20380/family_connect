@@ -84,25 +84,24 @@ confirmed termination. Real user-systemd installation/logout/relogin for this so
 
 ### Native completion matrix
 
-Current15December, not the historical R1 implementation table. All rows have scoped source/offline
-implementation. Latest38/0ef6d167 reaches six terminals through staging+70s and producer qualification
-publication+96s. Independent acceptance remains UNKNOWN: QUALIFICATION_GATEWAY_CHANGED from NL2
-clock+1s despite unchanged source proofs. No qualification terminal/login/SWITCH. Graceful3/3,
-no replay. Causal publication/gateway and nested inventory correction has23 focused PASS; mandatory
-48-file gate2602 PASS/1 root-only SKIP/4subtests, root3/7 PASS, frozen39 unchanged. Prior
-material/socket/handoff corrections are physically reached in38, not final-source acceptance.
-Fresh bounded39 must complete the remaining early path. Original120s/due−300s remain unchanged;
-no mixed-source PHYSICAL PASS, independent full receipt or16/16 substitution.
+Current15December evening, not the historical R1 implementation table. All rows have scoped
+source/offline implementation.39/cd7936c0 reaches six terminals through staging+84s and qualification
+producer+117s/independent command APPLIED+118s. Its first refusal is RESOLUTION_SEMANTICS_CHANGED:
+tuple-valued routes become lists in durable JSON. Original UNKNOWN/no replay remains; no qualification
+terminal/login/SWITCH. Graceful3/3.38's clock failure is not39's cause. Candidate JSON-native facts and
+pure construction reductions have301 affected checks PASS;152 backend/audit checks PASS. Final exact
+gate and fresh bounded40 are required. No live observation caching or120s/due−300 change, no mixed-source
+PHYSICAL PASS, independent full receipt or16/16 substitution.
 
 | Stage | Implementation | Physical evidence still required |
 | --- | --- | --- |
-| VALIDATE_PREDECESSOR | SOURCE/OFFLINE: scoped/disposable loaders and native stage acceptance | 38/0ef6d167: APPLIED read-only terminal+12s; final-source chain still required |
-| LIVE_PREFLIGHT | SOURCE/OFFLINE: authenticated collector, immutable original window | 38: APPLIED read-only terminal+16s; collect5.484415s, SWITCH not run |
-| PREPARE_NEW_GENERATION | SOURCE/OFFLINE: two grants, independent resolutions, no replay | 38: APPLIED effect+26s/terminal+28s after resolution; full declared recovery set remains open |
-| STAGE_NEW_ROUTE | SOURCE/OFFLINE: RU preparation/OWNER command bridge and live resources | 38: APPLIED terminal+47s after planned death/resolution; full qualification remains |
-| VERIFY_NEW_ROUTE | SOURCE/OFFLINE: scoped pinned verifier and semantic acceptance | 38: APPLIED read-only terminal+59s; original120s not extended |
-| STAGE_CONSUMERS | SOURCE/OFFLINE: three carrier roots/four consumers, mounts/helpers and terminal bridge | 38: APPLIED staging terminal+70s; final-source acceptance remains |
-| QUALIFY_CONSUMERS | SOURCE/OFFLINE: scoped real consumer contracts | 38: native READ_ONLY_QUALIFIED publication+96s; independent reader UNKNOWN/no terminal. Final-source OLD/NEW ×4 ×2 remains |
+| VALIDATE_PREDECESSOR | SOURCE/OFFLINE: scoped/disposable loaders and native stage acceptance | 39/cd7936c0: APPLIED read-only terminal+13s; final-source chain still required |
+| LIVE_PREFLIGHT | SOURCE/OFFLINE: authenticated collector, immutable original window | 39: APPLIED read-only terminal+17s; collect5.854754s, SWITCH not run |
+| PREPARE_NEW_GENERATION | SOURCE/OFFLINE: two grants, independent resolutions, no replay | 39: APPLIED effect upper bound+28s/terminal+30s after resolution; full recovery set remains open |
+| STAGE_NEW_ROUTE | SOURCE/OFFLINE: RU preparation/OWNER command bridge and live resources | 39: APPLIED terminal+52s after planned death/resolution; full qualification remains |
+| VERIFY_NEW_ROUTE | SOURCE/OFFLINE: scoped pinned verifier and semantic acceptance | 39: APPLIED read-only terminal+71s; original120s not extended |
+| STAGE_CONSUMERS | SOURCE/OFFLINE: three carrier roots/four consumers, mounts/helpers and terminal bridge | 39: APPLIED staging terminal+84s; final-source acceptance remains |
+| QUALIFY_CONSUMERS | SOURCE/OFFLINE: scoped real consumer contracts | 39: READ_ONLY_QUALIFIED+117s, command resolution APPLIED+118s but durable reopen UNKNOWN/no terminal; full final-source qualification remains |
 | PREPARE_LOGIN_LAUNCHER | SOURCE/OFFLINE: bound installer, catalog and independent ownership | Actual install plus logout/relogin of final generation |
 | SWITCH_CONSUMERS | SOURCE/OFFLINE: original120s worker guard, drain and interruption resolution | Actual completed switch<120s, HTTP drain and no replay |
 | VERIFY_BINDINGS | SOURCE/OFFLINE: namespace/socket/unit semantic acceptance | Independent post-switch bindings for four consumers |

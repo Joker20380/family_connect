@@ -1,6 +1,49 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — 15 December
 
-## Current boundary — technical38
+## Current boundary — technical39 diagnosis and bounded40 preparation
+
+39/sourcecd7936c0, operation recovery-20261215-212309-b2938e03, ended FAIL/UNKNOWN naturally
+after267.190013s. Original collect1797369790/expires1797369910;5.854754s collect and8.389385s
+runner preparation. Accepted terminals13/17/30/52/71/84s; qualification producer117s and independent
+command APPLIED118s. The first failing guard is RESOLUTION_SEMANTICS_CHANGED in
+DurableDispatch.inspect_locked: computed qualification route tuples differ from JSON-persisted lists.
+Canonical facts match, but Python equality fails. This is not38's clock defect. Original resolution,
+pending stage06, UNKNOWN/no replay and host receipts remain untouched. No login/SWITCH/new issuance.
+Two declared deaths resolved independently; original flush/graceful3/3/process cleanup confirmed.
+
+Reproduced against the restored full RU disk's original evidence and in a new real durable-reopen
+regression (RED). JSON-native facts fix it.301 affected tests PASS;152 backend/audit checks PASS and
+9 CAS-audit cases PASS. Pure host profile20 catalogs+20 acceptance constructions2.036→1.119s,
+not a physical timing. Exact source+complete plan+config memoize pure login AST/compile; per-call SSH
+arguments are verified once per host, and each boundary constructs its command catalog once lazily.
+Current source/plan/custody and independent live resource reads remain mandatory. No time, live
+inventory, admission, issuance or ACK caching. Existing command results gain diagnostic-only
+effect/readback monotonic timestamps. Original120s is unchanged; remaining login/SWITCH fit is unproven.
+
+The first broad preparation pass is not the final gate: incomplete fixture environment caused76
+skips, a long temp path broke3 UNIX-socket checks, and eager catalog construction broke5 empty-boundary
+fixtures. The latter was fixed by lazy construction (152 targeted backend/audit PASS); the final48-file
+gate uses the complete retained fixture environment and short LinuxData temp path. No VM was launched
+to discover these conditions. Root3tests/7credential variants PASS0.604s; source freeze39 preserved.
+
+Storage cleanup22:13:17 leaves root10.215GiB/LinuxData20.036GiB;59 complete disks are in existing CAS.
+The forensic RU restore was fully hashed and retired after extraction/reference checks. Six historical
+raw paths are now preserved by the existing host audit through exact CAS pointer/manifest bytes and
+all referenced chunk metadata, retaining historical-metadata-only semantics, not decoded physical PASS.
+Three R3 failure disks are temporary full-content-verified restores for the unchanged strict retained
+audit; retire these after40. Restoring all nine would exceed the available scratch budget. No new store,
+no CAS chunk removal, no root archive relocation. Current real host preservation precheck PASS.
+
+Private evidence: physical-successor-20261210/native39-forensics-20261215/REPORT.md, diagnosis.json,
+native/ original extracted ledgers, serialization-red.log, serialization-green.log, focused.log,
+backend-audit.log, local-profile*.log, audit-precheck/, candidate-final-freeze.json and full-final.log.
+Next one bounded40 only after final source gates; no full natural-run in this task. Bounded completion
+is NOT_QUALIFIED. Full14-stage acceptance/two natural renewal boundaries and actual15December review,
+separate production approval/fresh admission remain. Production is unchanged: strict22:05:47,
+CRL27594/COMMITTED/CLEANED3/3, expiry02:04:57; emergency OWNER expires16December13:14:59UTC.
+NL2 trafficFAIL remains separate. Current matrix is in the operator runbook, not the old16/16 matrix.
+
+## Historical boundary — technical38
 
 Source0ef6d167bc912e91bbb175410dac00fbd6515fb7, frozen39/material-clock source.
 Operation recovery-20261215-205156-d2f22611; duration226.9263362849597s. Original collection

@@ -339,8 +339,12 @@ class PinnedPrimitives:
             native = composition['route']
             plan = composition['plan']
             recovery = composition['recovery']
+            argv_by_node = {}
             def remote_command(stage, name, node, source, paths):
-                argv = tuple(native._ssh_argv(plan, node) + [shlex.join(['/usr/bin/python3', '-E', '-s', '-B', '-'])])
+                if node not in argv_by_node:
+                    argv_by_node[node] = tuple(native._ssh_argv(plan, node) +
+                        [shlex.join(['/usr/bin/python3', '-E', '-s', '-B', '-'])])
+                argv = argv_by_node[node]
                 return Command(stage, name, node, 'PINNED_SCOPED_STDIN_PROGRAM', argv,
                     tuple(paths), stage not in ('VERIFY_NEW_ROUTE', 'VERIFY_BINDINGS',
                         'OBSERVE_SCHEDULED_SERVICES', 'VERIFY_CURRENT_MATERIAL'),

@@ -1,6 +1,8 @@
 """Bound the accepted login installer to one reviewed successor generation."""
 
 import ast
+from functools import lru_cache
+import json
 from pathlib import Path
 import re
 
@@ -210,6 +212,12 @@ def r2_catalog_status(result):
 
 def render(accepted_raw, plan, config_sha256):
     core.require(core.digest(accepted_raw) == core.LOGIN_SOURCE_SHA256, 'ACCEPTED_LOGIN_SOURCE')
+    return render_bound(accepted_raw, core.canonical(plan), config_sha256)
+
+
+@lru_cache(maxsize=8)
+def render_bound(accepted_raw, plan_raw, config_sha256):
+    plan = json.loads(plan_raw)
     core.require(re.fullmatch(r'recovery-\d{8}-\d{6}-[a-f0-9]{8}', plan['operation']) is not None,
                  'LOGIN_OPERATION_SCOPE')
     core.require(plan['expires_at'] - plan['created_at'] == core.WEEK and

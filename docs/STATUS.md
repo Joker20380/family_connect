@@ -1,60 +1,47 @@
 # Текущее состояние / Current state
 
-## Current R2 continuation — 15 December, single session
+## Current R2 continuation — technical39 diagnosis, 15 December evening
 
-Selected task: OWNER-NATIVE-TERMINAL-CONTINUATION-R2. No production apply or delegation.
-Latest technical38/0ef6d167 is terminal NO_GO after226.926336s; no active native scenario.
-Operation recovery-20261215-205156-d2f22611. Collect5.484415s/preparation8.001258s;
-original collect1797367916/expiry1797368036. Six APPLIED terminals at+12/+16/+28/+47/+59/+70s.
-Two declared process deaths/resolutions. Native probes and READ_ONLY_QUALIFIED publication
-complete at+96s, but independent resolution refuses QUALIFICATION_GATEWAY_CHANGED at+97s:
-NL2 raw clock is+98s while reader is+97s; exact gateway source hashes/semantic guards all match.
-This is the first blocker, not probe/source failure. No qualification terminal/login/SWITCH/NEW
-issuance. Original UNKNOWN retained; flush/graceful3/3, cleanup/container absence confirmed.
-No replay.37 material correction, activated-socket reader and single-use handoff are reached in38.
-Compared with35, staging moves+100→+70s; actual collect→switch120s fit is still unproven.
+Selected OWNER-NATIVE-TERMINAL-CONTINUATION-R2, SINGLE SESSION; no production apply/delegation.
+Technical39/sourcecd7936c0 is terminal FAIL/UNKNOWN, no replay. Operation
+recovery-20261215-212309-b2938e03;267.190013s. Original collect1797369790/expires1797369910,
+5.854754s collection/8.389385s total runner preparation. Six accepted terminals+13/+17/+30/+52/+71/+84s;
+two declared deaths/resolutions. Qualification producer+117s and independent command APPLIED+118s.
+First refusal is RESOLUTION_SEMANTICS_CHANGED in DurableDispatch.inspect_locked: qualification
+routes are tuples in computed facts but lists after JSON persistence. This is NOT38's clock failure.
+Last accepted stage STAGE_CONSUMERS; qualification intent pending, dispatch RESOLUTION_CHAIN/UNKNOWN.
+No login/SWITCH/NEW scheduled issuance; flush/graceful3/3 and process cleanup confirmed. Original
+transaction observation NOT_RUN/cleanup UNCONFIRMED and original UNKNOWN remain intact.
 
-The existing readback now reads the published qualification before authenticated gateway source
-proofs and binds both hashes to the actual local batch interval; raw node times remain unchanged.
-A scan of the existing timestamp predicates also found the same cross-host assumption in nested
-inventory observations: these now reuse the already captured authenticated per-response intervals.
-No new framework/dispatcher, TTL change, admission refresh or fabricated time. Two red regressions
-reproduced;23 focused checks PASS/6.76s. Mandatory48-file gate2602 PASS/1 root-only SKIP/4subtests
-in464.15s; separate root3tests/7variants PASS/0.736s; frozen39 unchanged. SOURCE/OFFLINE only.
-Source pin-update ordering and one stale fixture assertion
-failed during test preparation; those logs are retained, not counted as passes.
-Exact-source gates are complete.39/sourcecd7936c0 is sealed, not yet launched; next fresh bounded39 only
-(~3min preparation/~5min scenario; no natural waits). Do not start a full natural attempt until
-that complete early path passes. No exact-source PHYSICAL PASS or independent full receipt.
-38 lossless xz retention and relocation are complete:668,969,248B, decoded SHA/length verified3/3,
-original reports/source/authority unchanged. Current map:38/archive-relocation.result.json.
-30's three archives and29's RU archive were losslessly repacked in place, saving189,801,476B and
-64,258,875B. Current maps: respective image-repack.result.json;29 NL archives retain their old map.
-39 own pytest scratch167,575,552B retired; unbooted sparse allocation201,564,160B recovered with
-image/key bytes unchanged. After relocation root772,153,344B/8,582,512inodes; LinuxData
-12,922,265,600B/18,550,848inodes exceeds unchanged12GiB. No heavy background test/compression work.
-37/18/36 archives and34/35 repacks remain preserved; original
-forced-stop/UNKNOWN histories are unchanged.38 preparation retired168,869,888B own completed
-pytest scratch and recovered201,568,256B unbooted sparse allocation with image/key bytes unchanged.
-Prelaunch root1,170,345,984B/8,582,367inodes; LinuxData13,070,249,984B/18,551,717inodes.
-No product version/install/public artifact change or production apply.
+Candidate fixes JSON-native route facts and removes measured redundant pure login render/compile,
+per-catalog SSH argument construction and per-boundary command catalog construction. Current source,
+plan, custody and independent resource reads remain checked; no live inventory cache or deadline change.
+301 affected checks PASS;152 backend/audit checks PASS,9 CAS audit cases PASS. Final48-file exact-source
+gate is in progress with the full fixture environment and short UNIX-socket temp path. Earlier mixed
+preparation gate had missing fixtures, long socket paths and an empty-boundary regression; not acceptance.
+Next fresh bounded40 only after final source gates. No physical source PASS/full qualification yet.
 
-Fixed scope:14 native stages/independent resolutions, OLD/NEW ×4 consumers ×2 NLs, HTTP drain,
-original collect→switch<120s, declared deaths/concurrency/no replay, genuine NEW scheduled issuance/
-strict material, logout/relogin, accepted reader after next natural renewal and independent receipt
-including flush/graceful shutdown/cleanup. No16/16 substitution. Full collection remains due−300s;
-TTL/due/admission unchanged. Full waits remain~2h25m then~2h30m; transition and final5–15min are
-separate. Recalculate and announce actual phase estimates before a full launch.
+Storage cleanup checkpoint22:13:17: root10.215GiB/LinuxData20.036GiB,59 full disks preserved in existing
+CAS.39 RU was restored only for read-only forensic extraction and then retired with full hash/reference
+checks. Existing historical host audit now binds current CAS pointers/manifests/chunk metadata rather
+than absent raw paths. Three R3 failure disks are temporary full-byte-verified restores for its unchanged
+strict retained audit; retire these after40. No root archive moves, CAS deletion or authority retirement.
 
-Actual predecessor: emergency15December recovery-20261215-133058-8770398f. Read-only21:02:08UTC
-owner.json/service check: expiry16December13:14:59UTC, active/running PID3671802, unchanged
-invocation/NRestarts0. Strict19:20:47 confirms scheduled1797362356, COMMITTED/CLEANED3/3/no owners,
-CRL27593, expiry23:19:47/next due21:49:47. The22:05 read-only observer is active. Sandbox work is
-not evidence of production renewal. NL2 traffic FAIL remains separate; NL1 emergency client PASS
-retains its original timestamp. After full qualification: fresh actual15December review, separate
-production approval and fresh original-window admission. Expired14December OWNER is not rollback.
+Fixed scope remains14 stages/native receipts/independent resolutions, OLD/NEW ×4 consumers ×2 NLs,
+HTTP drain, original collect→switch<120s, declared deaths/concurrency/no replay, real NEW scheduled
+issuance/strict material, logout/relogin, accepted reader after next natural renewal, final independent
+flush/graceful shutdown/cleanup. Bounded completion is NOT_QUALIFIED; no16/16 substitution.
+Full collection stays due−300s; first natural wait~2h25m, transition, second wait~2h30m and final5–15m
+must be recalculated before a separately selected full attempt. No full natural-run starts here.
+
+Actual predecessor remains emergency15December recovery-20261215-133058-8770398f; expiry
+16December13:14:59UTC. Strict22:05:47: scheduled-1797372258-1100843bf92b2a1e,
+CRL27594, COMMITTED/CLEANED3/3/no owners, material expiry16December02:04:57UTC.
+Calculated next renewal threshold00:34:57 is not a fresh timer observation. NL2 trafficFAIL is separate.
+Sandbox is not a production-renewal guarantee. After full acceptance: fresh15December predecessor
+review, separate effect-bound production approval and fresh original-window admission.
 [Current matrix](operators/owner-successor-from-emergency.md#native-completion-matrix)
-· [Exact source gates, retention and report](releases/2026-12-15-owner-native-terminal-r2.md).
+· [Exact source gates and evidence](releases/2026-12-15-owner-native-terminal-r2.md).
 
 ## Historical checkpoints — not active NEXTs
 

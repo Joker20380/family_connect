@@ -23,35 +23,27 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-**OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,15December.**
-38/0ef6d167 is terminal NO_GO: recovery-20261215-205156-d2f22611,226.926336s.
-Collect5.484415s/preparation8.001258s; original1797367916/expiry1797368036. Six terminals through
-staging+70s, two planned deaths/resolutions. Qualification publication READ_ONLY_QUALIFIED+96s;
-independent reader+97s refuses QUALIFICATION_GATEWAY_CHANGED because NL2 clock+98s. All source
-hashes/semantic guards match. No qualification terminal/login/SWITCH/NEW issuance; UNKNOWN retained,
-graceful3/3/cleanup confirmed. No replay. Prior material/socket/handoff corrections are reached.
-Existing readback now binds the publication and subsequent authenticated gateway batch hashes to
-local intervals, without rewriting raw timestamps. Nested inventory nodes reuse captured per-response
-causal reads after an audit of existing timestamp guards. Two regressions reproduced;23 focused
-PASS/6.76s. Mandatory48-file gate2602 PASS/1 root-only SKIP/4subtests in464.15s; separate
-root3tests/7variants PASS/0.736s; frozen39 unchanged. SOURCE/OFFLINE, not physical acceptance.
-Exact-source gates complete;39/sourcecd7936c0 sealed, not launched.38 custody/relocation is verified,
-LinuxData12,922,265,600B meets unchanged12GiB; root772,153,344B. No heavy background work.
-Next: fresh bounded39/~5min scenario, no natural waits. No full launch until the early path passes.
-Actual120s switch remains unproven; no mixed-source or16/16 substitution.
-Dependencies: exact source/environment; real guest imports/permissions and full-scenario service
-lifetimes; current read-only predecessor; retained authority; final validator including graceful stop.
-Completion gate remains14 native stages/independent resolutions, OLD/NEW ×4 consumers ×2 NLs,
-HTTP drain, collect→switch<120s, declared deaths/concurrency/no replay, NEW scheduled issuance and
-strict material, logout/relogin, accepted reader after next natural renewal, final flush/graceful
-shutdown/cleanup and independent full receipt. No16/16 substitution, new obligations or framework.
-Full collection starts at actual due−300s; due/TTL/admission unchanged. Budget active checks,
-first wait~2h25m, native transition, second wait~2h30m and final5–15m separately before full launch.
-Production excluded. Actual15December OWNER active at21:02:08, expires16December13:14:59UTC,
-NRestarts0. Strict19:20:47: scheduled1797362356/CRL27593/COMMITTED/CLEANED3/3/no owners,
-expiry23:19:47, next due21:49:47. Keep22:05 read-only observer; NL2 traffic remains FAIL.
-After full acceptance: immutable review for this predecessor, separate effect-bound production
-approval and fresh admission.18/36 archives and34/35 repacks complete; original outcomes preserved.
+**OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,15December evening.**
+39/sourcecd7936c0 is FAIL/UNKNOWN, not active: recovery-20261215-212309-b2938e03.
+First guard RESOLUTION_SEMANTICS_CHANGED: computed qualification route tuples differ from persisted
+JSON lists. Producer+117s and command APPLIED resolution+118s, original collect1797369790/expiry1797369910.
+Six accepted terminals+13/+17/+30/+52/+71/+84; no login/SWITCH. Original UNKNOWN/no replay retained.
+Next: complete final exact-source gates, then one fresh bounded40 through actual SWITCH and independent
+readbacks. Candidate fixes JSON facts and measured repeated pure construction, not the120s window.
+301 affected/152 backend-audit/9 CAS cases PASS; final48-file gate pending. Earlier preparation-gate
+failures are retained and not promoted. Do not repeat multi-hour natural waiting to find early defects.
+Host preservation must follow existing CAS for historical images; three required R3 raw audit restores
+are temporary and must return to CAS-only representation after the operation. Root is not archive scratch.
+Completion gate unchanged:14 native stages/independent resolutions; OLD/NEW ×4 consumers ×2 NLs;
+HTTP drain/original120s; declared deaths/concurrency/no replay; genuine NEW scheduled issuance and
+strict material; logout/relogin; accepted reader after another natural renewal; independent final
+flush/graceful shutdown/cleanup receipt. No16/16 replacement or SOURCE/OFFLINE→PHYSICAL promotion.
+Full natural-run is not started in this bounded task. Its first~2h25m and second~2h30m waits remain,
+with active preparation, transition and final5–15m budgeted separately from actual due−300 collection.
+Production excluded. Actual15December OWNER expires16December13:14:59UTC. Strict22:05:47 confirms
+CRL27594/COMMITTED/CLEANED3/3/no owners; material expires02:04:57; calculated threshold00:34:57.
+NL2 trafficFAIL remains separate; preserve normal read-only renewal observation. After full acceptance:
+fresh review for the actual15December predecessor, separate production approval and fresh admission.
 [Current matrix](operators/owner-successor-from-emergency.md#native-completion-matrix)
 · [Dated evidence and gates](releases/2026-12-15-owner-native-terminal-r2.md).
 
