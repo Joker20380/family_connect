@@ -2,6 +2,28 @@
 
 ## Current boundary
 
+Technical23/sourcee2c99d65, fixture `preview-sandbox-8372413ef2244443`, is terminal NO_GO.
+Operation `recovery-20261215-160851-1966cd60`: collect5.487010510s, authorization/reservation ready
+8.475952567s after original collect, runtime254.812842636s. No process remains. Three guests flush
+and gracefully power off; cleanup and42 historical preservation pins pass. Source remains frozen.
+The first three stages have independently accepted terminals: VALIDATE_PREDECESSOR/LIVE_PREFLIGHT
+read-only, PREPARE_NEW_GENERATION both grants. Planned process deaths after the second grant and
+RU route preparation resolve without replay. STAGE_NEW_ROUTE prepare/forward commands each have
+APPLIED independent resolutions, but its stage terminal is absent: EFFECT_AFTER_ADMISSION.
+Original collect starts1797350932, expiry1797351052; first forward observation1797351053 and final
+read1797351056 cannot prove a timely stage effect. SWITCH never runs; collect→switch is unmeasured.
+Original UNKNOWN grant command results, independent resolutions, unresolved route stage intent,
+images, signed authority and sources are retained unchanged. These are isolated effects only.
+
+Private stopped-RU readback and original runner stderr are under
+`/mnt/data/family-connect-work/native-r2-continuation-20261215T1430Z/technical23-stopped-readback`
+and `technical23-runner.stderr`. Read-only debugfs extraction could not reproduce guest UID993 on
+host-owned copies; original disk ownership is unchanged and remains authoritative. No mount/reboot.
+Next is profiling existing readers/boundaries and a bounded correction, not extending120s or a
+multi-hour retry. Full14-stage acceptance and both natural waits remain open. No production change.
+
+### Earlier technical22 checkpoint
+
 Technical22/source3c98b005, fixture `preview-sandbox-16e43adebcc645ed`, is terminal NO_GO.
 Consumed operation `recovery-20261215-155423-4aa1521d`: collect5.407032283s, authorization/reservation
 ready8.503921265s after original collect start, total runtime160.768168946s. All three guests flush
@@ -17,7 +39,7 @@ existing strict executable parser instead of treating these result fields as con
 Red regression1FAIL/8PASS; corrected actual retained comparison and386 affected tests pass in125.82s.
 This changes one source module; the prior2474 full gate belongs to3c98b005. Another unchanged broad
 suite is deferred until the early path is complete, before any full exact-source qualification.
-Next is bounded technical23, no natural wait and no replay22. Actual collect→switch is still unmeasured.
+The subsequent technical23 outcome is above. No replay22; actual collect→switch is still unmeasured.
 
 ### Earlier technical21 checkpoint
 

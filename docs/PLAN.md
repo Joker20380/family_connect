@@ -24,11 +24,20 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,15December.**
+Technical23/e2c99d65 is terminal NO_GO after254.813s; original operation is consumed, no replay.
+Collect5.487011s/preparation8.475953s. First three stages have APPLIED terminals; both route commands
+have independent APPLIED resolutions, but STAGE_NEW_ROUTE terminal fails EFFECT_AFTER_ADMISSION.
+Forward readback1797351053 is after original expiry1797351052. Two planned deaths resolved; SWITCH
+not executed. Next: measure/reduce existing read-only preparation/boundary costs without relaxing
+120s or resource/freshness checks. Then bounded technical verification, not another natural wait.
+Flush/graceful shutdown3/3 and cleanup pass; no complete physical chain or qualification receipt.
+
+Earlier technical22 checkpoint:
 Technical22/3c98b005 is retained NO_GO: collect5.407032s, preparation8.503921s, graceful poweroff3/3.
 VALIDATE_PREDECESSOR completes as a read-only terminal; LIVE_PREFLIGHT's command boundary rejects
 normal timer ExecStart result metadata as drift. No modifying command ran. Reuse the already strict
 executable-definition parser; the actual retained comparison and386 affected checks pass.
-Next is fresh bounded technical23, not a full retry and never replay19/20/21/22. Stage timing remains
+The subsequent technical23 outcome is above; never replay19/20/21/22/23. Switch timing remains
 unproven. The prior3c98b005 capsule passed2474 full checks/4subtests and3 root tests/7 variants; the
 final parser reuse has the separate386-case gate and still needs the full gate before full acceptance.
 Complete the short technical path before any further natural-renewal wait.

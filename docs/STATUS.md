@@ -3,6 +3,18 @@
 ## Current R2 continuation — 15 December, single session
 
 Selected task remains OWNER-NATIVE-TERMINAL-CONTINUATION-R2; production apply is excluded.
+Technical23/e2c99d65 is terminal NO_GO, not running: operation recovery-20261215-160851-1966cd60.
+Collect5.487010510s; authorization/reservation ready8.475952567s after original collection; runtime
+254.812843s. VALIDATE_PREDECESSOR, LIVE_PREFLIGHT and PREPARE_NEW_GENERATION have independent
+APPLIED terminals. Two planned process deaths resolve without replay. STAGE_NEW_ROUTE has both
+commands independently APPLIED but no accepted stage terminal: EFFECT_AFTER_ADMISSION, forward
+observation1797351053 exceeds original expiry1797351052. SWITCH has not run. Original command
+UNKNOWNs and unresolved stage intent remain retained, not erased by independent resolutions.
+Flush/graceful poweroff3/3 and process cleanup pass. First blocker is actual pre-switch cost, not
+timer configuration drift. Profile existing readers before a further bounded technical run; no
+natural wait or extended admission. Complete full-source gate before any full qualification.
+
+Earlier technical22 checkpoint (resolved source defect, not current first blocker):
 Technical22/source3c98b005 is terminal NO_GO after160.768s. Collect5.407032s, preparation through
 authorization/reservation8.503921s from original collect start. VALIDATE_PREDECESSOR has an APPLIED
 READ_ONLY_OBSERVATION terminal. LIVE_PREFLIGHT has only an unresolved stage intent: its command
@@ -10,7 +22,7 @@ boundary rejects raw systemd ExecStart execution metadata after ordinary timers 
 binds and carrier files are unchanged. No native modifying command, switch or planned interruption.
 The drift correction reuses the existing strict executable-definition parser;386 affected tests pass,
 including negative command/owner/route/grant/file changes and the actual retained RU comparison.
-Next is fresh bounded technical23, not a multi-hour attempt. Full-source2474 results below belong to
+The subsequent bounded technical23 outcome is above. Full-source2474 results below belong to
 3c98b005 before this final parser reuse, not a physical PASS or full gate for the changed capsule.
 19/technical20/technical21/technical22 are terminal NO_GO, not running or replayable. Original results, exact
 sources, images and authority remain retained.19's omitted runner metadata is fixed and physically
