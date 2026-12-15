@@ -3,6 +3,13 @@
 ## Current R2 continuation — 15 December, single session
 
 Selected task remains OWNER-NATIVE-TERMINAL-CONTINUATION-R2; production apply is excluded.
+Existing read-only boundary/semantic readers now use bounded three-worker batches. Per-host request
+order, OWNER before/after comparison, source/identity/resource verification and serial effect/ledger
+writes remain unchanged. Failed batches join their readers before returning; final command-chain
+equality is checked before any resolution is recorded. No dispatcher, authority or deadline changed.
+Frozen39-file source passes2489 locked checks/4subtests in299.54s; root-only case separately passes
+3 tests/7 credential variants. Next: fresh bounded technical24 to measure actual pre-switch cost;
+SOURCE/OFFLINE PASS is not a successful switch or physical qualification. No full natural wait yet.
 Technical23/e2c99d65 is terminal NO_GO, not running: operation recovery-20261215-160851-1966cd60.
 Collect5.487010510s; authorization/reservation ready8.475952567s after original collection; runtime
 254.812843s. VALIDATE_PREDECESSOR, LIVE_PREFLIGHT and PREPARE_NEW_GENERATION have independent

@@ -5,6 +5,7 @@ Command descriptions are private review material, not executable authorization.
 """
 
 import base64
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 from pathlib import Path
 import re
@@ -506,6 +507,12 @@ class PinnedPrimitives:
                      'ROUTE_DEPENDENCY_CHAIN_CHANGED')
         return dependencies
 
+    def read_command_batch(self, requests):
+        with ThreadPoolExecutor(max_workers=3) as readers:
+            pending = [readers.submit(self.read_command, request['command'], request['intent'],
+                stage_intent=request['stage_intent']) for request in requests]
+            return [future.result() for future in pending]
+
     def read_command(self, command, intent, *, stage_intent=None):
         self.verify_sources()
         composition = self.scoped_composition()
@@ -566,10 +573,13 @@ class PinnedPrimitives:
             reader = self.command_acceptance(stage_intent)
             started = int(time.time())
             snapshots = {}
+            requests = [dict(command=entry['command'], intent=entry['intent'],
+                stage_intent=dependency['stage_intent']) for dependency in reader.dependencies.values()
+                for entry in dependency['commands']]
+            observations = iter(self.read_command_batch(requests))
             for stage, dependency in reader.dependencies.items():
                 snapshots[stage] = dict(terminal_sha256=dependency['terminal_sha256'], commands=[
-                    dict(intent=entry['intent'], evidence=self.read_command(entry['command'], entry['intent'],
-                         stage_intent=dependency['stage_intent'])) for entry in dependency['commands']])
+                    dict(intent=entry['intent'], evidence=next(observations)) for entry in dependency['commands']])
             observed = dict(operation=plan['operation'], plan_sha256=plan['_sha256'], read_only=True,
                 observed_at=int(time.time()), monotonic_ns=time.monotonic_ns(),
                 boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),

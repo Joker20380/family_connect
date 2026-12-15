@@ -27,13 +27,13 @@ SOURCE_HASHES = {
     'owner_week_lifecycle_reader.py': 'a476fe92781fea0794a5ceb0ad23088df4ff8d9b55c031290640c22184aed2db',
     'owner_week_command_acceptance.py': '6d7e1ba1bf23d5bbafb063b3445e4b8773e098a45bbca929959184cfec660341',
     'owner_week_successor.py': 'd931d1db055f6af85cef49f22edb4a8e8e4cc6e5a839a6e41ccb9d6668e13ae0',
-    'owner_week_preflight.py': '13e50e2959784c9f1eb07ec29bc0f310443203af2e8b1d5475ab2308983e93d2',
+    'owner_week_preflight.py': '41197f431ed8268b9bf75b8418d13a35f795e53af86f27f3cf7fa0d2b154dd9d',
     'owner_week_adapter.py': 'e88b79fcf5094c71139a2f270abbf52291d18c1271572b2919a9eefabc1c860e',
     'owner_week_generation.py': 'c42ba4ee281d97ec439eb5f0a07f8cd5a5243017b575a5f0e08e7fd1a6f98d2f',
     'owner_week_native_plan.py': '6671494b5b7891a6e331cf315a8f02c95f1cea6df51cb038feb60236fcbb7232',
     'owner_week_operator_approval.py': '1908c23a9420ff40a7bd3d9f64f1f7a578c3e858cff121ebc5abcd7401e0d4e2',
     'owner_week_login_adapter.py': '28e9c2e5a589fc424add4e63a4fa264613352f89a9d8d76e6ffa3ede05ff396d',
-    'owner_week_backend_primitives.py': '2679b831e4a0ca0f4585493bd28aa8a35f999da2631116c7ca9c15cc39ac8068',
+    'owner_week_backend_primitives.py': '4c77eaa34dbaeab01d2fca18d32d1f3deb025d2a17341a1bdc6560419f4e2825',
 }
 Rejected = core.Rejected
 require = core.require

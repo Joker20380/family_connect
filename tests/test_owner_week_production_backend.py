@@ -166,8 +166,57 @@ def test_offline_post_switch_presence_collection_does_not_require_expired_parent
     result = primitives.preflight.observe_boundary(scenario['previous'].descriptor.value,
         scenario['plan'].value['generation'], scenario['tools'], tmp_path, tmp_path, tmp_path, verify_parent=False)
     assert result['parent_live_checked'] is False
-    assert requests == ['RU', 'NL1', 'NL2']
+    assert sorted(requests) == ['NL1', 'NL2', 'RU']
     assert 'owner' not in result and 'grants' not in result and 'route' not in result
+
+
+@pytest.mark.parametrize('defect', [None, 'remote-failure', 'owner-change', 'file-change'])
+def test_boundary_reads_hosts_concurrently_but_preserves_fail_closed_checks(
+        scenario, monkeypatch, tmp_path, defect):
+    import threading
+    from scripts import owner_week_generation as generation
+    previous = scenario['previous'].descriptor.value
+    barrier = threading.Barrier(3, timeout=2)
+    completed = set()
+    requests = {host: [] for host in ('RU', 'NL1', 'NL2')}
+    def observe(plan, host, program, arguments, **options):
+        requests[host].append(program)
+        if len(requests[host]) == 1:
+            barrier.wait()
+        if program != primitives.preflight.REMOTE_INVENTORY:
+            return dict(observed_at=1, verified=True)
+        completed.add(host)
+        if defect == 'remote-failure' and host == 'NL1':
+            raise RuntimeError('READ_FAILED')
+        files = copy.deepcopy(previous['carriers']['files']) if host == 'RU' else {}
+        if defect == 'file-change' and host == 'RU':
+            next(iter(files.values()))['sha256'] = '0' * 64
+        return dict(files=files, occupied={category: [] for category in arguments['resources']})
+    route = SimpleNamespace(load_plan=lambda root: {}, get_route=lambda plan: SimpleNamespace(
+        VERIFY_RU='route', VERIFY_GRANTS='grant'), remote_json=observe)
+    monkeypatch.setattr(generation, 'predecessor_modules', lambda *args: (route, None, None))
+    monkeypatch.setattr(primitives.preflight, 'parent_grant_inventory', lambda *args: {})
+    owners = []
+    def owner(*args):
+        owners.append(len(owners))
+        assert not completed if len(owners) == 1 else completed == {'RU', 'NL1', 'NL2'}
+        return dict(identity=len(owners) if defect == 'owner-change' else 1)
+    monkeypatch.setattr(primitives.preflight, 'owner_observation', owner)
+    def read():
+        return primitives.preflight.observe_boundary(previous, scenario['plan'].value['generation'],
+            scenario['tools'], tmp_path, tmp_path, tmp_path)
+    if defect:
+        expected = {'remote-failure': 'READ_FAILED', 'owner-change': 'BOUNDARY_PREDECESSOR_OWNER_CHANGED',
+                    'file-change': 'BOUNDARY_PREDECESSOR_FILE_CHANGED'}[defect]
+        with pytest.raises((RuntimeError, core.Rejected), match=expected):
+            read()
+    else:
+        result = read()
+        assert result['parent_live_checked'] is True
+        assert set(result['grants']) == set(result['NL_inventory']) == {'NL1', 'NL2'}
+    assert completed == {'RU', 'NL1', 'NL2'}
+    assert requests == {host: ['route' if host == 'RU' else 'grant', primitives.preflight.REMOTE_INVENTORY]
+                        for host in ('RU', 'NL1', 'NL2')}
 
 
 def test_real_package_bytes_private_and_no_replay(scenario, tmp_path):

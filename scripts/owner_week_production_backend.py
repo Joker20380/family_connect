@@ -896,6 +896,7 @@ class StageExecutor:
                                              self.previous, now, current, switch_receipt)
 
     def collect_boundary(self, stage, *, pending_dispatch=None):
+        started_monotonic_ns = time.monotonic_ns()
         core.require(type(self.native) is primitives.PinnedPrimitives and self.native.scoped is not None,
                      'NATIVE_BOUNDARY_COLLECTOR_REQUIRED')
         self.native.verify_sources()
@@ -913,9 +914,11 @@ class StageExecutor:
                          'SWITCH_OUTSIDE_ADMISSION')
         evidence = self.root / 'boundary-observations' / str(time.time_ns())
         evidence.mkdir(mode=0o700, parents=True)
+        boundary_directory = evidence
         parent = primitives.preflight.observe_boundary(self.previous.descriptor.value, generation,
             self.native.tools, self.native.predecessor_root, self.native.login_source, evidence,
             verify_parent=position <= switched)
+        parent_finished_ns = time.monotonic_ns()
         observations = {host: value['occupied'] for host, value in
             [('RU', parent['RU']), *parent['NL_inventory'].items()]}
         observations['OWNER'] = {category: [] for category in ('ports', 'units', 'sockets', 'directories')}
@@ -927,6 +930,7 @@ class StageExecutor:
             if present:
                 observations['OWNER'][spec['category']].append(spec['name'])
         pending = []
+        requests = []
         dispatches = {}
         for index, intent in enumerate(state['intents'][:position + 1]):
             selected = intent['stage']
@@ -944,12 +948,15 @@ class StageExecutor:
                 continue
             for command_index, outcome in enumerate(dispatch_state['effective']):
                 core.require(outcome == 'APPLIED', 'NATIVE_BOUNDARY_COMMAND_UNKNOWN')
-                observed = self.native.read_command(commands[command_index],
-                    dispatch_state['intents'][command_index], stage_intent=intent)
-                pending.append((dispatch, command_index, observed))
+                requests.append(dict(command=commands[command_index],
+                    intent=dispatch_state['intents'][command_index], stage_intent=intent))
+                pending.append((dispatch, command_index))
             dispatches[selected] = dispatch
+        reads_started_ns = time.monotonic_ns()
+        readbacks = self.native.read_command_batch(requests)
+        reads_finished_ns = time.monotonic_ns()
         timer_observation = self.native.read_timer_holds() if stage == 'RESTORE_OWN_TIMERS' else None
-        for dispatch, index, evidence in pending:
+        for (dispatch, index), evidence in zip(pending, readbacks):
             resolver = dispatch.resolve_locked if dispatch is pending_dispatch else dispatch.resolve
             resolution = resolver(index, evidence, int(time.time()))
             core.require(resolution['evaluation']['outcome'] == 'APPLIED', 'NATIVE_BOUNDARY_RESOURCE_UNKNOWN')
@@ -1009,6 +1016,12 @@ class StageExecutor:
                 result['own_holds'] = terminal['timer_holds']
         core.require(state == self.store.inspect_operation(self.candidate.value['operation']),
                      'NATIVE_BOUNDARY_STAGE_CHAIN_CHANGED')
+        sandbox_timing = dict(scope='DIAGNOSTIC_NOT_ADMISSION', stage=stage,
+            started_monotonic_ns=started_monotonic_ns, parent_finished_monotonic_ns=parent_finished_ns,
+            command_reads_started_monotonic_ns=reads_started_ns,
+            command_reads_finished_monotonic_ns=reads_finished_ns, command_reads=len(requests),
+            finished_monotonic_ns=time.monotonic_ns())
+        (boundary_directory / 'timing.json').write_bytes(core.canonical(sandbox_timing))
         return result
 
     def fresh_boundary(self, stage, now, current, switch_receipt, *, pending_dispatch=None):
@@ -1355,9 +1368,12 @@ class StageExecutor:
                 return dict(stage=stage, commands=proof['dispatch'], substantive_acceptance=True,
                     terminal=previous_terminal, phase='STAGE_ALREADY_APPLIED', automatic_replay=False)
             core.require(stage_index == len(state['intents']) - 1, 'STAGE_RESOLUTION_ORDER')
-            for index, command in enumerate(dispatch.commands):
-                command_intent = dispatch.inspect()['intents'][index]
-                evidence = self.native.read_command(command, command_intent, stage_intent=intent)
+            commands_before = dispatch.inspect()
+            readbacks = self.native.read_command_batch([dict(command=command,
+                intent=commands_before['intents'][index], stage_intent=intent)
+                for index, command in enumerate(dispatch.commands)])
+            core.require(dispatch.inspect() == commands_before, 'STAGE_COMMANDS_CHANGED_DURING_READBACK')
+            for index, evidence in enumerate(readbacks):
                 dispatch.resolve_locked(index, evidence, int(time.time()))
             proof = dispatch.recovery()
             core.require(proof['substantive_acceptance'] is True, 'STAGE_FINAL_READBACK_UNKNOWN')

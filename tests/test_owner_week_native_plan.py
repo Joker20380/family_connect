@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import time
+import threading
 
 import pytest
 
@@ -113,6 +114,39 @@ def native_package(emergency, tmp_path):
     (directory / 'plan.json').chmod(0o600)
     (directory / 'plan.sha256').chmod(0o600)
     return dict(directory=directory, previous=previous, candidate=candidate, tools=emergency['tools'], sources=sources)
+
+
+@pytest.mark.parametrize('failed', [False, True])
+def test_native_read_batch_is_bounded_ordered_and_joins_failed_siblings(monkeypatch, failed):
+    reader = object.__new__(primitives.PinnedPrimitives)
+    barrier = threading.Barrier(3, timeout=2)
+    lock = threading.Lock()
+    completed = set()
+    active = []
+    peak = []
+    def observe(command, intent, *, stage_intent):
+        assert intent == dict(index=command) and stage_intent == dict(stage='read-only')
+        with lock:
+            active.append(command)
+            peak.append(len(active))
+        barrier.wait()
+        with lock:
+            active.remove(command)
+            completed.add(command)
+        if failed and command == 1:
+            raise RuntimeError('READ_UNKNOWN')
+        return command
+    monkeypatch.setattr(reader, 'read_command', observe)
+    requests = [dict(command=index, intent=dict(index=index), stage_intent=dict(stage='read-only'))
+                for index in range(6)]
+    original = copy.deepcopy(requests)
+    if failed:
+        with pytest.raises(RuntimeError, match='READ_UNKNOWN'):
+            reader.read_command_batch(requests)
+    else:
+        assert reader.read_command_batch(requests) == list(range(6))
+    assert requests == original and completed == set(range(6))
+    assert max(peak) == 3 and active == []
 
 
 def test_native_plan_initializes_real_pinned_services_without_external_effects(native_package):

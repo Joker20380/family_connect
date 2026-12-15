@@ -24,12 +24,17 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,15December.**
+Next is bounded technical24 on the frozen three-worker read-batch correction:2489 exact-source
+checks/4subtests and3 isolated root tests/7 variants pass. Read-only host/semantic observations run
+concurrently; effects/resolutions remain serial, original120s and all independent checks unchanged.
+Measure parent/read/validation cost using diagnostic-only boundary timings. No new framework,
+dispatcher or ledger; no natural-renewal wait until the entire early path passes.
 Technical23/e2c99d65 is terminal NO_GO after254.813s; original operation is consumed, no replay.
 Collect5.487011s/preparation8.475953s. First three stages have APPLIED terminals; both route commands
 have independent APPLIED resolutions, but STAGE_NEW_ROUTE terminal fails EFFECT_AFTER_ADMISSION.
 Forward readback1797351053 is after original expiry1797351052. Two planned deaths resolved; SWITCH
-not executed. Next: measure/reduce existing read-only preparation/boundary costs without relaxing
-120s or resource/freshness checks. Then bounded technical verification, not another natural wait.
+not executed. Measure the corrected existing read-only preparation/boundary costs without relaxing
+120s or resource/freshness checks. Bounded technical verification is not another natural wait.
 Flush/graceful shutdown3/3 and cleanup pass; no complete physical chain or qualification receipt.
 
 Earlier technical22 checkpoint:

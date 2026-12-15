@@ -2,6 +2,7 @@
 
 import argparse
 import base64
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 import importlib.util
 import json
@@ -87,23 +88,26 @@ def observe_boundary(previous, generation, tools, root, login_source, evidence, 
     units += ['family-connect-server-load.service', 'family-connect-friends-http-candidate.service']
     units += list(previous['paths']['proxy_units'].values())
     result = dict(read_only=True, started_at=started, parent_live_checked=verify_parent)
+    def observe_host(node):
+        parent = None
+        if verify_parent:
+            parent = (readonly.remote_json(plan, node, actual_route.VERIFY_RU, dict(plan=plan), timeout=30)
+                      if node == 'RU' else observe_parent_grant(previous, route, readonly, plan, node))
+        arguments = dict(resources=resources, files=[], units=[])
+        if verify_parent:
+            arguments.update(dict(files=list(previous['carriers']['files']), units=units)
+                if node == 'RU' else parent_grant_inventory(previous, root, node))
+        return parent, readonly.remote_json(plan, node, REMOTE_INVENTORY, arguments, timeout=30)
+    with ThreadPoolExecutor(max_workers=3) as readers:
+        observations = dict(zip(('RU', 'NL1', 'NL2'), readers.map(observe_host, ('RU', 'NL1', 'NL2'))))
     if verify_parent:
-        result.update(owner=owner,
-            route=readonly.remote_json(plan, 'RU', actual_route.VERIFY_RU, dict(plan=plan), timeout=30),
-            grants={node: observe_parent_grant(previous, route, readonly, plan, node)
-                    for node in ('NL1', 'NL2')})
-    result['RU'] = readonly.remote_json(plan, 'RU', REMOTE_INVENTORY,
-        dict(resources=resources, files=list(previous['carriers']['files']) if verify_parent else [],
-             units=units if verify_parent else []), timeout=30)
+        result.update(owner=owner, route=observations['RU'][0],
+                      grants={node: observations[node][0] for node in ('NL1', 'NL2')})
+    result['RU'] = observations['RU'][1]
     for path, entry in (previous['carriers']['files'].items() if verify_parent else []):
         core.require(all(result['RU']['files'][path][key] == entry[key] for key in ('sha256', 'uid', 'gid', 'mode')),
                      'BOUNDARY_PREDECESSOR_FILE_CHANGED')
-    result['NL_inventory'] = {}
-    for node in ('NL1', 'NL2'):
-        arguments = dict(resources=resources, files=[], units=[])
-        if verify_parent:
-            arguments.update(parent_grant_inventory(previous, root, node))
-        result['NL_inventory'][node] = readonly.remote_json(plan, node, REMOTE_INVENTORY, arguments, timeout=30)
+    result['NL_inventory'] = {node: observations[node][1] for node in ('NL1', 'NL2')}
     if verify_parent:
         core.require(owner_observation(previous, plan, login_source) == owner, 'BOUNDARY_PREDECESSOR_OWNER_CHANGED')
     result['finished_at'] = int(time.time())

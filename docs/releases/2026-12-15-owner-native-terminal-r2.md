@@ -2,6 +2,25 @@
 
 ## Current boundary
 
+The next source correction bounds independent reads to three workers in existing parent-boundary,
+resource, route-dependency and final stage readers. Per-host parent→inventory order remains serial;
+OWNER is checked before/after the completed batch. No native effects or ledger writes are concurrent.
+Readers all join before a failed batch returns; command-chain equality is rechecked before final
+resolutions. No guard is bypassed, no clock/TTL/admission changed, and no new dispatcher or ledger.
+Existing boundary evidence directories additionally carry monotonic phase timings labelled
+DIAGNOSTIC_NOT_ADMISSION, not receipts or extra acceptance requirements.
+
+Reproduction:4 serial-host barrier failures and2 absent-batch failures; corrected bounded/order/error
+checks9PASS. The first affected run428PASS/16FAIL identified positional-call compatibility in test
+readers; this is fixed without altering those acceptance expectations, targeted20PASS. Frozen39-file
+source then passes the full original48-file mandatory set:2489PASS/1root-onlySKIP/4subtests in299.54s.
+The isolated exact-source root gate passes3 tests/7 credential variants. No source bytes change
+between freeze and gate completion. Next fresh bounded technical24; no full qualification claim.
+Private logs: `parallel-full-exact.log`, `parallel-root-identity.log`, `parallel-source-freeze.json`
+in the continuation evidence root. Source rollback is ordinary revert before a new operation;
+never replace source or replay an existing consumed operation. Production rollback is unnecessary:
+this block changes no production service, artifact, catalog, policy or version.
+
 Technical23/sourcee2c99d65, fixture `preview-sandbox-8372413ef2244443`, is terminal NO_GO.
 Operation `recovery-20261215-160851-1966cd60`: collect5.487010510s, authorization/reservation ready
 8.475952567s after original collect, runtime254.812842636s. No process remains. Three guests flush
