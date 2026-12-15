@@ -9,6 +9,14 @@ from scripts import owner_week_issuance_sandbox as issuance
 from scripts import owner_week_service_sandbox as sandbox
 
 
+def test_native_nl_verifier_installation_follows_actual_locator_rebinding():
+    import inspect
+    source = inspect.getsource(images.finalize)
+    assert source.index('rebind_profile_after_copy') < source.index('runtime.install_config_paths(role)')
+    assert "if (TEST / 'native-executor.json').exists() else None" in source
+    assert 'verifier_configurations=configurations' in source
+
+
 def test_native_image_scope_cannot_be_a_standalone_flag(tmp_path):
     assert images.native_specification(tmp_path) is None
     specification = dict(scope='DISPOSABLE_NATIVE_QUALIFICATION_ONLY', production_credentials=[],

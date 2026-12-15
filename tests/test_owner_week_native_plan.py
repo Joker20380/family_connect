@@ -1,4 +1,5 @@
 import hashlib
+import copy
 import json
 import os
 from pathlib import Path
@@ -12,6 +13,63 @@ from scripts import owner_week_successor as core
 from scripts import owner_week_preflight as preflight
 from scripts import owner_week_backend_primitives as primitives
 from test_owner_week_generation import emergency
+
+
+def offline_runtime_profile():
+    result = {}
+    package = '/var/lib/fc-profile-control/mesh2-fcb3116414571654'
+    for role in ('RU', 'NL1', 'NL2'):
+        names = ['node-fleet.json'] + (['controller-fleet.json', 'gateway-routes.json'] if role == 'RU' else [])
+        result[role] = dict(schema='fc-disposable-native-runtime-binding-v1', role=role, read_only=True,
+            scope='DISPOSABLE_RUNTIME_CONFIGURATION_ONLY', production_authorization=False,
+            boot_id={'RU': 'a', 'NL1': 'b', 'NL2': 'c'}[role] * 8 + '-0000-0000-0000-' + '0' * 12,
+            configurations={name: dict(path=package + '/' + name, uid=0, gid=0, mode=0o600,
+                sha256=hashlib.sha256((role + name).encode()).hexdigest()) for name in names},
+            source_sha256=contract.RUNTIME14, source_capsule_sha256='1' * 64,
+            live='/opt/fc-issuance/' + role + '/live', state='/opt/fc-issuance/' + role + '/state',
+            coordinator='/opt/fc-issuance/coordinator' if role == 'RU' else None, package=package,
+            interpreter='/opt/apps/family_connect/friends-access/venv/bin/python',
+            publisher_unit=None if role == 'RU' else 'fc-test-gateway.service')
+    return result
+
+
+def offline_profile_predecessor(profile, origin='OFFLINE_ACCEPTED_GENERATION'):
+    return contract.Predecessor(contract.FrozenDocument.freeze(dict(disposable_runtime=profile, simulation_only=True)),
+        '1' * 64, '2' * 64, ('offline-only',), origin)
+
+
+@pytest.mark.parametrize('defect', ['production-origin', 'live', 'scope', 'uid', 'foreign-config', 'capsule'])
+def test_offline_runtime_profile_refuses_wrong_scope_or_configuration(defect):
+    profile = offline_runtime_profile()
+    origin = 'OFFLINE_ACCEPTED_GENERATION'
+    if defect == 'production-origin':
+        origin = 'NATIVE_ACCEPTED_GENERATION'
+    elif defect == 'live':
+        profile['NL1']['live'] = '/opt/apps/family_connect/friends-restricted'
+    elif defect == 'scope':
+        profile['NL1']['production_authorization'] = True
+    elif defect == 'uid':
+        profile['NL1']['configurations']['node-fleet.json']['uid'] = 991
+    elif defect == 'foreign-config':
+        profile['NL2']['configurations']['controller-fleet.json'] = profile['RU']['configurations']['controller-fleet.json']
+    else:
+        profile['NL2']['source_capsule_sha256'] = '2' * 64
+    with pytest.raises(core.Rejected, match='NATIVE_RUNTIME_PROFILE'):
+        native.disposable_runtime_profile(offline_profile_predecessor(profile, origin))
+
+
+def test_offline_layout_preserves_guards_and_actual_resource_names():
+    profile = native.disposable_runtime_profile(offline_profile_predecessor(offline_runtime_profile()))
+    source = "CR_BASE=Path('/opt/apps/family_connect/friends-restricted')\n"
+    source += "require(binding(CR_BASE/'renewal-coordinator/transaction.json')==expected,'TRANSACTION_CHANGED')\n"
+    source += "require(not (CR_BASE/'renewal-state/owner.json').exists(),'OPERATION_OWNER_PRESENT')\n"
+    rendered = native.disposable_layout(source, profile)
+    assert "Path('/opt/fc-issuance/coordinator/transaction.json')" in rendered
+    assert 'CR_Path' not in rendered
+    assert "CR_BASE/'state/owner.json'" in rendered
+    assert 'TRANSACTION_CHANGED' in rendered and 'OPERATION_OWNER_PRESENT' in rendered
+    assert 'NATIVE_RUNTIME_CONFIG_CHANGED' in rendered and 'NATIVE_RUNTIME_CONFIG_RACE' in rendered
+    assert native.disposable_layout(source, None) == source
 
 
 @pytest.mark.parametrize('scope', ['DISPOSABLE_NATIVE_BASELINE_NOT_ACCEPTED_GENERATION', 'NATIVE_ACCEPTED_GENERATION'])
@@ -66,6 +124,70 @@ def test_native_plan_initializes_real_pinned_services_without_external_effects(n
     assert 'def week_transport_guard' in recovery.route.REMOTE_COMMON
     assert recovery.successor.get_route(recovery.plan) is recovery.route
     assert all(callable(getattr(recovery, phase)) for phase in ('stage', 'qualify', 'rebind', 'status', 'finish_current'))
+
+
+def test_offline_disposable_runtime_composes_all_pinned_sources_without_relaxing_checks(native_package, tmp_path):
+    package = native_package
+    original = json.loads((package['directory'] / 'plan.json').read_bytes())
+    retained_root = Path(original['local']['owner_config_input']['path']).parent.parent
+    parent_root = tmp_path / 'offline-parent'
+    (parent_root / 'owner-package').mkdir(mode=0o700, parents=True)
+    for name in ('owner.json', 'continuity_transport.py'):
+        target = parent_root / 'owner-package' / name
+        target.write_bytes((retained_root / 'owner-package' / name).read_bytes())
+        target.chmod(0o600)
+    parent = json.loads((retained_root / 'plan.json').read_bytes())
+    parent['local']['root'] = str(parent_root)
+    profile = offline_runtime_profile()
+    parent['disposable_runtime'] = profile
+    parent_raw = core.canonical(parent)
+    (parent_root / 'plan.json').write_bytes(parent_raw)
+    (parent_root / 'plan.sha256').write_text(core.digest(parent_raw) + '\n')
+    descriptor = package['previous'].descriptor.value
+    descriptor.update(disposable_runtime=profile, simulation_only=True,
+        plan_sha256=core.digest(parent_raw))
+    previous = contract.Predecessor(contract.FrozenDocument.freeze(descriptor), descriptor['plan_sha256'],
+        package['previous'].evidence_sha256, package['previous'].lineage, 'OFFLINE_ACCEPTED_GENERATION')
+    observations = json.loads(Path(os.environ['FC_SCOPED_NATIVE_OBSERVATIONS']).read_bytes())
+    observations['RU']['predecessor']['plan_sha256'] = previous.plan_sha256
+    candidate = contract.issue_candidate(previous, descriptor['created_at'] + 100,
+        'recovery-20261214-160000-01234567', dict(nl1=53212, nl2=53196),
+        observations['RU']['prestate']['units'], package['tools'], parent_root)
+    directory = tmp_path / 'disposable-native'
+    plan = native.issue(previous, candidate, parent, observations, directory, package['sources'])
+    directory.mkdir(mode=0o700)
+    for name in ('journal', 'receipts', 'evidence'):
+        (directory / name).mkdir(mode=0o700)
+    raw = core.canonical(plan)
+    (directory / 'plan.json').write_bytes(raw)
+    (directory / 'plan.sha256').write_text(core.digest(raw) + '\n')
+    for name in ('plan.json', 'plan.sha256'):
+        (directory / name).chmod(0o600)
+    composition = native.composition(directory, previous, candidate, package['tools'], package['sources'])
+    assert composition['plan']['disposable_runtime'] == profile
+    recovery = composition['recovery']
+    assert "Path('/opt/fc-issuance/coordinator/transaction.json')" in recovery.rebind_start_source
+    assert 'NATIVE_RUNTIME_CONFIG_CHANGED' in recovery.remote_source
+    assert 'SWITCH_ADMISSION_EXPIRED' in recovery.rebind_worker_source
+    assert 'expires-started<=120000000000' in recovery.rebind_worker_source
+    reference = composition['verifier']._reference(composition['plan'])
+    renewal = composition['bridge'].load_components(plan['successor']['bundle'])[2]
+    strict = reference.strict_program(renewal)
+    for guard in ('CURRENT_NOT_COMMITTED', 'CURRENT_LOCATOR_CHANGED', 'CURRENT_ARCHIVE_CHANGED_DURING_VERIFY',
+                  'SOURCE_MANIFEST_CHANGED', 'RENEWAL_WRITER_ACTIVE', 'NATIVE_RUNTIME_CONFIG_CHANGED'):
+        assert guard in strict
+    assert 'leaf_sha256=' in strict and 'minimum_crl=' in strict and 'minimum_revision=' in strict
+    assert "rr_unit('fc-test-gateway.service')" in strict
+    assert reference.PACKAGES['NL2'][1] == profile['NL2']['configurations']['node-fleet.json']['sha256']
+    assert set(renewal.BASES.values()) == {profile['RU']['package']}
+    compile(strict, '<offline-profile-strict>', 'exec')
+    compile(reference.REMOTE, '<offline-profile-diagnostic>', 'exec')
+    changed = copy.deepcopy(plan)
+    changed['disposable_runtime']['NL1']['configurations']['node-fleet.json']['sha256'] = '0' * 64
+    (directory / 'plan.json').write_bytes(core.canonical(changed))
+    (directory / 'plan.sha256').write_text(core.digest(core.canonical(changed)) + '\n')
+    with pytest.raises(core.Rejected, match='NATIVE_RUNTIME_PROFILE_CHANGED'):
+        native.load_bound_plan(directory, candidate, previous, package['sources'])
 
 
 def test_native_observer_accepts_actual_install_intent_schema_not_an_invented_plan(native_package):

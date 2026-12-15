@@ -15,6 +15,29 @@ from scripts import owner_week_issuance_sandbox as issuance
 from scripts import owner_week_issuance_execution as execution
 
 
+@pytest.mark.parametrize('role', issuance.ROLES)
+def test_native_verifier_inputs_are_role_local_and_never_copy_ru_authority(role):
+    configurations = runtime.verifier_configuration_sources(role)
+    assert configurations['node-fleet.json'] == runtime.ROOT / role / (
+        'node.json' if role == 'RU' else 'private/node.json')
+    if role != 'RU':
+        assert set(configurations) == {'node-fleet.json'}
+        assert '/RU/' not in str(configurations)
+
+
+def test_native_verifier_unknown_role_refused():
+    with pytest.raises(Exception, match='ISSUANCE_VERIFIER_ROLE'):
+        runtime.verifier_configuration_sources('../RU')
+
+
+def test_native_runtime_binding_requires_actual_fixture_before_reading_configs(monkeypatch):
+    def refuse():
+        raise RuntimeError('NOT_AN_ACTUAL_FIXTURE')
+    monkeypatch.setattr(issuance, 'fixture_boundary', refuse)
+    with pytest.raises(RuntimeError, match='NOT_AN_ACTUAL_FIXTURE'):
+        runtime.native_runtime_binding('RU')
+
+
 def test_units_use_actual_argv_and_not_callback():
     audit = dict(exec_argv={name: ['/test/python', '-I', '/test/' + name + '.py', '--config',
         '/test/config.json'] for name in ('renewal', 'directory')})
@@ -276,7 +299,7 @@ def test_initial_preparation_refuses_before_writing_without_actual_guest_boundar
         raise RuntimeError('TEST_NO_ACTUAL_GUEST')
     monkeypatch.setattr(execution.sandbox, 'guest_boundary', refused)
     with pytest.raises(RuntimeError, match='TEST_NO_ACTUAL_GUEST'):
-        action()
+        action({}) if action is execution.prepare_native_initial_seed else action()
 
 
 def test_native_initial_owner_uses_existing_test_user_bus_and_agent():

@@ -114,6 +114,13 @@ def disposable_statement(request, not_before, not_after):
                  config['network_mode'] == 'QEMU_DIRECT_LINKS_NO_DEFAULT_ROUTE', 'DISPOSABLE_CONFIG_SCOPE')
     core.require(len({value['boot_id'] for value in config['targets'].values()}) == 3 and
                  all(value['role'] == role for role, value in config['targets'].items()), 'DISPOSABLE_DISTINCT_TARGETS')
+    profile = request.previous.descriptor.value.get('disposable_runtime')
+    if profile is not None:
+        core.require(config.get('runtime_bindings') == profile, 'DISPOSABLE_RUNTIME_BINDINGS_CHANGED')
+        core.require(all(value['source_capsule_sha256'] == contract.sha(config['source_capsule'])
+                         for value in profile.values()), 'DISPOSABLE_RUNTIME_CAPSULE_CHANGED')
+        core.require(all(value['boot_id'] == config['targets'][role]['boot_id'] for role, value in profile.items()),
+                     'DISPOSABLE_RUNTIME_BOOT_CHANGED')
     core.require(re.fullmatch(r'[a-f0-9]{64}', request.runner_sha256) and
                  request.test_public_key['sha256'] != OPERATOR_PUBLIC_KEY_SHA256,
                  'DISPOSABLE_RUNNER_OR_OPERATOR_KEY')

@@ -30,8 +30,8 @@ SOURCE_HASHES = {
     'owner_week_preflight.py': '48e9fa44e41d7ea38332a2b97c5d98b0f4bb51e2ab91a9230586345664507bfa',
     'owner_week_adapter.py': 'e88b79fcf5094c71139a2f270abbf52291d18c1271572b2919a9eefabc1c860e',
     'owner_week_generation.py': 'ffd60744ee7cb708ce7c1b3c294dca79de4184cce5d243e2c0af1df33cc2e0d1',
-    'owner_week_native_plan.py': '1b6b3d14631fb1ff6a87f8483a35256906a4132a076f99fc36e202cc82f824b9',
-    'owner_week_operator_approval.py': 'c45d96b9b2cc1b7f8d1c57c28bd1a3ec1198f94d0333f4c4e0979a7569fc6450',
+    'owner_week_native_plan.py': 'd6e55d20f9f18df84b83693bc282d784aa0c19917f58e3171a027a04a1d2e994',
+    'owner_week_operator_approval.py': '8f73b2d16d2c81d43979db6424ed0f1de3e9fd3dbd5a2795a432a3bda6130026',
     'owner_week_login_adapter.py': '28e9c2e5a589fc424add4e63a4fa264613352f89a9d8d76e6ffa3ede05ff396d',
     'owner_week_backend_primitives.py': 'c38bc575af714786976c9c87fce8cae7c5a53c933fba39c72ec2836024f4f5f0',
 }

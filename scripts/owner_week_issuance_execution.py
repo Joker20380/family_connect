@@ -763,6 +763,8 @@ def native_initial_seed_documents(template, observation, public_keys, owner, loc
         forward_expires_at=template['forward_expires_at'], paths=template['paths'], runtime=template['runtime'],
         carriers=carriers, grant_specs=grant_specs, local=local, successor=dict(bundle=template['helper_bundle']),
         source_sha256=template['helper_source_sha256'])
+    if observation.get('runtime_bindings') is not None:
+        plan['disposable_runtime'] = observation['runtime_bindings']
     previous = dict(operation=template['operation'], plan_sha256=core.digest(core.canonical(plan)),
         created_at=template['created_at'], expires_at=template['expires_at'],
         forward_expires_at=template['forward_expires_at'], ports=template['ports'], paths=template['paths'],
@@ -771,6 +773,13 @@ def native_initial_seed_documents(template, observation, public_keys, owner, loc
         agent_module_sha256=core.digest(agent), grant_specs=grant_specs, simulation_only=True,
         acceptance_scope=generation.DISPOSABLE_BASELINE, rendering_only=True, accepted_generation=False,
         accepted_evidence_sha256=core.digest(core.canonical(observation)))
+    if plan.get('disposable_runtime') is not None:
+        from scripts import owner_week_native_plan as native
+        from scripts import owner_week_production_contract as contract
+        previous['disposable_runtime'] = plan['disposable_runtime']
+        native.disposable_runtime_profile(contract.Predecessor(contract.FrozenDocument.freeze(previous),
+            previous['plan_sha256'], previous['accepted_evidence_sha256'], (previous['operation'],),
+            'OFFLINE_ACCEPTED_GENERATION'))
     core.validate_destinations(previous)
     return dict(scope='OFFLINE_RENDERING_SEED_ONLY', accepted_generation=False, production_authorization=False,
         plan=plan, rendering_seed=dict(descriptor=previous, plan_sha256=previous['plan_sha256'],
@@ -1077,10 +1086,13 @@ def start_native_initial_owner(specification, configuration):
     return result
 
 
-def prepare_native_initial_seed():
+def prepare_native_initial_seed(runtime_bindings):
     from scripts import owner_week_login_sandbox as login
     core = issuance.core
     observed = observe_native_initial_consumers()
+    current = runtime.native_runtime_binding('RU')
+    core.require(runtime_bindings['RU'] == current, 'ISSUANCE_NATIVE_INITIAL_RUNTIME_CHANGED')
+    observed['runtime_bindings'] = runtime_bindings
     template = issuance.read('/opt/fc-native/initial-template.json')
     public = issuance.read('/opt/fc-native/consumer-public-keys.json')
     parent = login.HOME / 'native'
@@ -1203,7 +1215,9 @@ def guest_action(action, request):
     if action == 'issuance-native-initial-catalog':
         return publish_native_initial_catalog(request['seed_filename'])
     if action == 'issuance-native-initial-seed':
-        return prepare_native_initial_seed()
+        return prepare_native_initial_seed(request['runtime_bindings'])
+    if action == 'issuance-native-runtime-binding':
+        return runtime.native_runtime_binding(role)
     if action == 'issuance-bindings':
         return dict(role=role, boot_id=boot(), pid1='systemd', acceleration='kvm',
                     bindings=issuance.read(TEST / 'boot-bindings.json'))

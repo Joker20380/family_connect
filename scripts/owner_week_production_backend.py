@@ -852,6 +852,9 @@ class StageExecutor:
             int(time.time()) if verified_at is None else verified_at, complete=True)
         descriptor = self.candidate.value['generation']
         plan = self.native.scoped_composition()['plan']
+        if plan.get('disposable_runtime') is not None:
+            core.require(expected_scope == operator_approval.DISPOSABLE_SCOPE, 'NATIVE_RUNTIME_PROFILE_PRODUCTION_FORBIDDEN')
+            descriptor['disposable_runtime'] = plan['disposable_runtime']
         descriptor.update(plan_sha256=plan['_sha256'], accepted_evidence_sha256=proof['receipt_sha256'],
             acceptance_scope='NATIVE_ACCEPTED_GENERATION', simulation_only=expected_scope == operator_approval.DISPOSABLE_SCOPE,
             native_acceptance=dict(scope=expected_scope, ledger_root=str(self.root), operation=descriptor['operation'],

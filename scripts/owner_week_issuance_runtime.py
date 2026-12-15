@@ -171,12 +171,19 @@ def install_receiver(role, operation, expires_at):
                 receiver_uid=991, receiver_gid=991, route_proof='NOT_ATTESTED')
 
 
-def install_config_paths():
+def verifier_configuration_sources(role):
+    issuance.core.require(role in issuance.ROLES, 'ISSUANCE_VERIFIER_ROLE')
+    if role != 'RU':
+        return {'node-fleet.json': ROOT / role / 'private/node.json'}
+    return {'controller-fleet.json': ROOT / 'private/controller.json',
+        'node-fleet.json': ROOT / 'RU/node.json', 'gateway-routes.json': ROOT / 'private/gateway-routes.json'}
+
+
+def install_config_paths(role='RU'):
     issuance.fixture_boundary()
     base = Path(native.BASE)
     base.mkdir(mode=0o700, parents=True, exist_ok=True)
-    configurations = {'controller-fleet.json': ROOT / 'private/controller.json',
-        'node-fleet.json': ROOT / 'RU/node.json', 'gateway-routes.json': ROOT / 'private/gateway-routes.json'}
+    configurations = verifier_configuration_sources(role)
     for name, source in configurations.items():
         value = issuance.read(source)
         if name == 'controller-fleet.json':
@@ -195,6 +202,47 @@ def install_config_paths():
     issuance.core.require(issuance.core.digest(Path(issuance.LAUNCHER).read_bytes()) == issuance.LAUNCHER_SHA,
                           'ISSUANCE_SERIALIZED_PIN')
     return {str(base / name): issuance.core.digest((base / name).read_bytes()) for name in configurations}
+
+
+def native_runtime_binding(role):
+    issuance.fixture_boundary()
+    issuance.core.require(role in issuance.ROLES and Path('/etc/fc-fixture-role').read_text() == role,
+                          'ISSUANCE_VERIFIER_ROLE')
+    specification = issuance.read('/opt/fc-test/native-executor.json')
+    issuance.core.require(specification['scope'] == 'DISPOSABLE_NATIVE_QUALIFICATION_ONLY' and
+        specification['production_credentials'] == [],
+        'ISSUANCE_VERIFIER_SCOPE')
+    capsule = issuance.read('/opt/fc-test/source-manifest.json')
+    verify_capsule('/opt/fc-source', capsule)
+    configurations = {}
+    for name in verifier_configuration_sources(role):
+        path = Path(native.BASE) / name
+        value = issuance.core.binding(path)
+        issuance.core.require((value['uid'], value['gid'], value['mode']) == (0, 0, 0o600),
+                              'ISSUANCE_VERIFIER_CONFIGURATION_METADATA')
+        configurations[name] = dict(path=str(path), **value)
+    node = issuance.read(Path(native.BASE) / 'node-fleet.json')
+    issuance.core.require(node['live'] == str(ROOT / role / 'live') and node['state'] == str(ROOT / role / 'state') and
+                          node['source_sha256'] == native.SOURCE_SHA, 'ISSUANCE_VERIFIER_NODE_LAYOUT')
+    for name, expected in node['source_files'].items():
+        issuance.core.require(Path(name).name == name and
+            issuance.core.digest((Path(native.RUNTIME) / name).read_bytes()) == expected,
+            'ISSUANCE_VERIFIER_RUNTIME_SOURCE')
+    issuance.core.require(issuance.core.digest(issuance.core.canonical(node['source_files'])) == native.SOURCE_SHA,
+                          'ISSUANCE_VERIFIER_RUNTIME_MANIFEST')
+    coordinator = None
+    if role == 'RU':
+        controller = issuance.read(Path(native.BASE) / 'controller-fleet.json')
+        coordinator = controller['coordinator_state']
+        issuance.core.require(coordinator == str(ROOT / 'coordinator') and
+            controller['node_config'] == str(Path(native.BASE) / 'node-fleet.json'), 'ISSUANCE_VERIFIER_CONTROLLER_LAYOUT')
+    return dict(schema='fc-disposable-native-runtime-binding-v1', role=role, read_only=True,
+        scope='DISPOSABLE_RUNTIME_CONFIGURATION_ONLY', production_authorization=False,
+        boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+        configurations=configurations, source_sha256=native.SOURCE_SHA, source_capsule_sha256=issuance.core.digest(
+            issuance.core.canonical(capsule)), live=node['live'], state=node['state'], coordinator=coordinator,
+        package=native.BASE, interpreter='/opt/apps/family_connect/friends-access/venv/bin/python',
+        publisher_unit=None if role == 'RU' else 'fc-test-gateway.service')
 
 
 def renewal_units(audit, properties):

@@ -25,6 +25,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 **Selected: OWNER-NATIVE-TERMINAL-CONTINUATION-R2 (14December).** Continue the existing
 OWNER-SUCCESSOR-FROM-EMERGENCY in dad9/base00bbbf5c, no delegation or production apply.
+Scoped disposable runtime/configuration composition now preserves the existing native guards and
+binds actual role config hashes, common14-module runtime, source capsule and VM boot identities.
+The retained image exposed missing NL verifier files/interpreters; new preparation fixes that layout.
+Next finish genuine initial route/grant bounded resources and baseline reader/readonly composition,
+then complete the same StageExecutor's launcher and positive all-path preboot. Physical gates remain
+open; the source-only composition test is not a full traversal or accepted-generation.
 Initial OWNER preparation now uses the real test user manager/agent, not a root system unit.
 The unchanged grant selector is exercised directly in offline tests, including wrong fingerprints,
 missing permanent rows and wrong source-address refusals.359 checks pass; no VM acceptance is

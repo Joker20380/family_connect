@@ -1,5 +1,37 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Scoped runtime configuration,15December
+
+Read-only debugfs inspection of retained image03 reproduced a real layout gap: RU's fresh node
+configuration cannot match the production config digest, and both NL verifier configuration paths
+and interpreters were absent. This is a disposable preparation defect, not permission to suppress
+config validation. New native-only preparation installs the role's real node configuration after
+locator rebinding and the existing public-dependency interpreter. NL receives no RU controller or
+signer. A guarded read-only collector returns configuration hashes/ownership,14-module source identity,
+source capsule and boot identity without exporting private configuration contents.
+
+The existing native composition now accepts that explicitly disposable profile only from disposable
+or offline predecessor origins. Plan loading checks the profile against its immutable parent;
+signed disposable admission binds the same profile/capsule/VM boots. Actual programs retain the
+transaction/archive/no-owner/writer-quiescence checks and original120s switch guard. They use the
+real test paths and publisher unit, not substituted PASS results. The accepted-generation descriptor
+preserves this profile only in disposable scope. Production origins cannot select it.
+
+The positive offline test composes the pinned native helper sources, strict material reader and
+diagnostic reader; it verifies retained guards and wrong-profile refusals, without effects or
+acceptance claims. The broader frozen-source gate reports485 passes plus a test-call mismatch after
+the initializer gained its required runtime input. The corrected focused rerun passes132 checks
+in7.78s, again with executable hashes unchanged throughout.
+Earlier test errors are retained. The first new test mistakenly targeted the retained parent path;
+its immutable permission denied the write. The emergency plan remains SHA256
+8206a1d998905141bf315cf17d48ae6e01473fbb894805ee05468bf733eee560. The test now creates only its own
+offline parent copy; no retained record was changed or reclassified.
+
+This is not final qualification. Initial route/grant expiry-resource preparation, the initial
+baseline reader/readonly composition and complete native launcher still need integration before
+positive full-path preboot and a newly sealed VM run. No physical native accepted-generation,
+collect-to-switch measurement or final review package exists. Production NOT_APPLIED; goal continues.
+
 ## Initial OWNER and grant preparation,15December
 
 Native-only OLD startup now uses the real fc-login user manager and its own agent, with an immutable

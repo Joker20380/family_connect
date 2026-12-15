@@ -59,6 +59,99 @@ def replace_once(source, before, after):
     return source.replace(before, after, 1)
 
 
+def disposable_runtime_profile(previous):
+    profile = previous.descriptor.value.get('disposable_runtime')
+    if profile is None:
+        return None
+    core.require(previous.origin in ('OFFLINE_ACCEPTED_GENERATION', 'DISPOSABLE_BASELINE',
+        'DISPOSABLE_ACCEPTED_GENERATION') and previous.descriptor.value['simulation_only'] is True,
+        'NATIVE_RUNTIME_PROFILE_PRODUCTION_FORBIDDEN')
+    core.require(set(profile) == {'RU', 'NL1', 'NL2'}, 'NATIVE_RUNTIME_PROFILE_ROLES')
+    for role, value in profile.items():
+        core.require(value['schema'] == 'fc-disposable-native-runtime-binding-v1' and value['role'] == role and
+            value['read_only'] is True and value['scope'] == 'DISPOSABLE_RUNTIME_CONFIGURATION_ONLY' and
+            value['production_authorization'] is False and re.fullmatch('[a-f0-9-]{36}', value['boot_id']) is not None,
+            'NATIVE_RUNTIME_PROFILE_SCOPE')
+        root = '/opt/fc-issuance/' + role
+        core.require(value['live'] == root + '/live' and value['state'] == root + '/state' and
+            value['coordinator'] == ('/opt/fc-issuance/coordinator' if role == 'RU' else None) and
+            value['package'] == '/var/lib/fc-profile-control/mesh2-fcb3116414571654' and
+            value['interpreter'] == '/opt/apps/family_connect/friends-access/venv/bin/python' and
+            value['publisher_unit'] == (None if role == 'RU' else 'fc-test-gateway.service') and
+            value['source_sha256'] == contract.RUNTIME14, 'NATIVE_RUNTIME_PROFILE_LAYOUT')
+        expected = {'node-fleet.json'} | ({'controller-fleet.json', 'gateway-routes.json'} if role == 'RU' else set())
+        core.require(set(value['configurations']) == expected, 'NATIVE_RUNTIME_PROFILE_CONFIGURATION_SET')
+        for name, binding in value['configurations'].items():
+            core.require(binding['path'] == value['package'] + '/' + name and
+                (binding['uid'], binding['gid'], binding['mode']) == (0, 0, 0o600) and
+                re.fullmatch('[a-f0-9]{64}', binding['sha256']) is not None, 'NATIVE_RUNTIME_PROFILE_BINDING')
+    core.require(len({value['source_capsule_sha256'] for value in profile.values()}) == 1 and
+        re.fullmatch('[a-f0-9]{64}', profile['RU']['source_capsule_sha256']) is not None,
+        'NATIVE_RUNTIME_PROFILE_CAPSULE')
+    return copy.deepcopy(profile)
+
+
+def disposable_layout(source, profile):
+    if profile is None:
+        return source
+    source = source.replace("Path('/opt/apps/family_connect/friends-restricted')", '_fc_native_base')
+    for base in ('CR_BASE', 'BASE', 'base'):
+        for suffix in ('transaction.json', ''):
+            relative = 'renewal-coordinator' + ('/' + suffix if suffix else '')
+            source = source.replace(base + "/'" + relative + "'",
+                "Path('/opt/fc-issuance/coordinator" + ('/' + suffix if suffix else '') + "')")
+    source = source.replace("'renewal-state", "'state")
+    source = source.replace("'family-connect-restricted-bootstrap.service'", "'fc-test-gateway.service'")
+    source = source.replace("'a3fae10e013b770bf4edf1e18ceec3046c4670feee784f3f567ea0a256c30801'",
+        repr(profile['RU']['configurations']['controller-fleet.json']['sha256']))
+    prefix = r'''
+import hashlib as _fc_hashlib
+import json as _fc_json
+import os as _fc_os
+import stat as _fc_stat
+from pathlib import Path
+_fc_native_role=Path('/etc/fc-fixture-role').read_text()
+_fc_native_profiles=PROFILE
+if _fc_native_role not in _fc_native_profiles:raise RuntimeError('NATIVE_RUNTIME_ROLE')
+_fc_native_binding=_fc_native_profiles[_fc_native_role]
+if Path('/proc/sys/kernel/random/boot_id').read_text().strip()!=_fc_native_binding['boot_id']:raise RuntimeError('NATIVE_RUNTIME_BOOT_CHANGED')
+_fc_native_base=Path('/opt/fc-issuance')/_fc_native_role
+for _fc_expected in _fc_native_binding['configurations'].values():
+ _fc_path=Path(_fc_expected['path'])
+ if _fc_path.resolve()!=_fc_path:raise RuntimeError('NATIVE_RUNTIME_CONFIG_PATH')
+ _fc_fd=_fc_os.open(_fc_path,_fc_os.O_RDONLY|_fc_os.O_NOFOLLOW)
+ try:
+  _fc_before=_fc_os.fstat(_fc_fd)
+  if not _fc_stat.S_ISREG(_fc_before.st_mode) or _fc_before.st_size>65536:raise RuntimeError('NATIVE_RUNTIME_CONFIG_SIZE')
+  _fc_bytes=_fc_os.read(_fc_fd,65537)
+  for _fc_after in (_fc_os.fstat(_fc_fd),_fc_path.lstat()):
+   if any(getattr(_fc_after,_fc_field)!=getattr(_fc_before,_fc_field) for _fc_field in ('st_dev','st_ino','st_mode','st_uid','st_gid','st_size','st_mtime_ns','st_ctime_ns')):raise RuntimeError('NATIVE_RUNTIME_CONFIG_RACE')
+  if (_fc_before.st_uid,_fc_before.st_gid,_fc_stat.S_IMODE(_fc_before.st_mode))!=(0,0,0o600):raise RuntimeError('NATIVE_RUNTIME_CONFIG_METADATA')
+  if _fc_hashlib.sha256(_fc_bytes).hexdigest()!=_fc_expected['sha256']:raise RuntimeError('NATIVE_RUNTIME_CONFIG_CHANGED')
+ finally:_fc_os.close(_fc_fd)
+'''.replace('PROFILE', repr(profile))
+    result = prefix + source
+    compile(result, '<disposable-native-layout>', 'exec')
+    return result
+
+
+def disposable_reference(reference, renewal, profile):
+    if profile is None:
+        return reference
+    renewal.BASES = {role: value['package'] for role, value in profile.items()}
+    remote = replace_once(reference.REMOTE, "BASE=Path('/opt/apps/family_connect/friends-restricted')",
+        "BASE=Path(_fc_native_binding['live'])")
+    remote = replace_once(remote, "STATE=BASE/'renewal-state'", "STATE=Path(_fc_native_binding['state'])")
+    remote = replace_once(remote, 'checked=verify_archive(BASE,operation)', 'checked=verify_archive(_fc_native_base,operation)')
+    values = vars(reference) | dict(
+        PACKAGES={role: (Path(value['package']).name, value['configurations']['node-fleet.json']['sha256'])
+                  for role, value in profile.items()},
+        INTERPRETERS={role: value['interpreter'] for role, value in profile.items()},
+        REMOTE=disposable_layout(remote, profile),
+        strict_program=lambda accepted: disposable_layout(reference.strict_program(accepted), profile))
+    return types.SimpleNamespace(**values)
+
+
 def switch_worker(services, original):
     source = services.week_rebind_worker(original)
     source = replace_once(source,
@@ -139,6 +232,9 @@ def programs(previous, candidate, tools, frozen):
         "expected=P.get('current_credential_operation',plan['prestate']['RU']['transaction']['operation_id'])")
     constants['REMOTE_COMMON'] += guard + quiet
     constants['REBIND_WORKER'] = switch_worker(services, consumers.REBIND_WORKER)
+    profile = disposable_runtime_profile(previous)
+    if profile is not None:
+        constants = {name: disposable_layout(value, profile) for name, value in constants.items()}
     for name, value in constants.items():
         compile(value, '<r1-' + name + '>', 'exec')
     return constants
@@ -177,6 +273,8 @@ def load_bound_plan(directory, candidate, previous, sources):
                  'NATIVE_PARENT_OWNER_CHANGED')
     core.require(plan['local'] == expected_local and plan['successor'] == prior_plan['successor'] and
                  plan['source_sha256'] == prior_plan['source_sha256'], 'NATIVE_ADMINISTRATIVE_BINDINGS_CHANGED')
+    core.require(plan.get('disposable_runtime') == disposable_runtime_profile(previous) ==
+                 prior_plan.get('disposable_runtime'), 'NATIVE_RUNTIME_PROFILE_CHANGED')
     plan['_sha256'] = expected
     return plan
 
@@ -184,6 +282,7 @@ def load_bound_plan(directory, candidate, previous, sources):
 def composition(directory, previous, candidate, tools, sources):
     directory = Path(directory).absolute()
     plan = load_bound_plan(directory, candidate, previous, sources)
+    profile = disposable_runtime_profile(previous)
     accepted_route, accepted_services, _ = core.legacy_components(tools)
     frozen = Path(plan['successor']['bundle'])
     accepted_route.load_components(frozen)
@@ -233,7 +332,7 @@ def composition(directory, previous, candidate, tools, sources):
         verifier_source, {'fc_week_route': bridge})
     original_reference = verifier._reference
     def material_reference(value):
-        reference = original_reference(value)
+        reference = disposable_reference(original_reference(value), renewal, profile)
         def strict_program(accepted_renewal):
             return replace_once(reference.strict_program(accepted_renewal),
                 "crl_sha256=rr_digest(material['crl'].encode()))",
@@ -277,6 +376,18 @@ def composition(directory, previous, candidate, tools, sources):
     recovery.provenance['finish_sha256'] = core.digest(recovery.finish_source.encode())
     recovery.probe_source = native_probe(recovery.probe_source)
     recovery.provenance['probe_sha256'] = core.digest(recovery.probe_source.encode())
+    if profile is not None:
+        for field in ('remote', 'stage', 'qualify', 'finish', 'status', 'rebind_start'):
+            name = field + '_source'
+            setattr(recovery, name, disposable_layout(getattr(recovery, name), profile))
+            if field + '_sha256' in recovery.provenance:
+                recovery.provenance[field + '_sha256'] = core.digest(getattr(recovery, name).encode())
+        recovery.rebind_worker_source = disposable_layout(recovery.rebind_worker_source, profile)
+        services.NO_ISSUANCE_GUARD = disposable_layout(services.NO_ISSUANCE_GUARD, profile)
+        services.NO_ISSUANCE_FINISH = disposable_layout(services.NO_ISSUANCE_FINISH, profile)
+        recovery.provenance['no_issuance_guard_sha256'] = core.digest(services.NO_ISSUANCE_FINISH.encode())
+        recovery.manifest_sha256 = core.digest(core.canonical(recovery.manifest))
+        recovery._check_sources()
     core.require(set(recovery.manifest['files']) == set(candidate.value['generation']['carriers']['files']),
                  'NATIVE_CARRIER_FILE_SET')
     return dict(plan=plan, route=route, services=services, recovery=recovery, bridge=bridge, verifier=verifier,
@@ -298,6 +409,7 @@ def collect_inputs(previous, candidate, tools, previous_root, evidence):
     source = replace_once(source,
         "print(json.dumps(dict(prestate=result,carriers=dict(plan_binding=binding(carrier_path),files=files,roots=P['carrier_roots']))))",
         PREDECESSOR_READBACK)
+    source = disposable_layout(source, disposable_runtime_profile(previous))
     started = time.monotonic_ns()
     ru = route.remote_json(plan, 'RU', source, dict(old_audit=old['paths']['audit'],
         carrier_roots=old['carriers']['roots'], owner_config=old['owner'], runtime_sha256=old['runtime']['sha256'],
@@ -305,7 +417,7 @@ def collect_inputs(previous, candidate, tools, previous_root, evidence):
         expected_plan_sha256=previous.plan_sha256), timeout=30, evidence_dir=evidence)
     result = {'RU': ru}
     for node in ('NL1', 'NL2'):
-        result[node] = route.remote_json(plan, node, frozen.READ_NL,
+        result[node] = route.remote_json(plan, node, disposable_layout(frozen.READ_NL, disposable_runtime_profile(previous)),
             dict(operation=ru['prestate']['transaction']['operation_id'], specs=old['grant_specs'][node]),
             timeout=30, evidence_dir=evidence)
     core.require(time.monotonic_ns() - started < 120_000_000_000, 'NATIVE_INPUT_COLLECTION_EXPIRED')
@@ -342,7 +454,7 @@ def issue(previous, candidate, previous_plan, observations, directory, source_ma
         'owner-package/owner.json'), **core.binding(Path(previous_plan['local']['root']) / 'owner-package/owner.json')))
     predecessor = copy.deepcopy(ru['predecessor'])
     predecessor['forward_expires_at'] = previous.descriptor.value['forward_expires_at']
-    return dict(schema=SCHEMA, operation=generation['operation'], renewal_operation='owner-mesh-' + generation['operation'],
+    result = dict(schema=SCHEMA, operation=generation['operation'], renewal_operation='owner-mesh-' + generation['operation'],
         created_at=generation['created_at'], expires_at=generation['expires_at'], forward_expires_at=generation['forward_expires_at'],
         paths=generation['paths'], local=local, runtime=generation['runtime'], carriers=previous.descriptor.value['carriers'],
         grant_specs=generation['grant_specs'], predecessor=predecessor,
@@ -351,6 +463,11 @@ def issue(previous, candidate, previous_plan, observations, directory, source_ma
         r1=dict(candidate_sha256=candidate.sha256, predecessor_sha256=previous.descriptor.sha256,
                 ports=generation['ports'], sources=source_manifest),
         execution_admission='NOT_GRANTED_BY_ISSUING_PLAN')
+    profile = disposable_runtime_profile(previous)
+    core.require(profile == previous_plan.get('disposable_runtime'), 'NATIVE_RUNTIME_PARENT_PROFILE_CHANGED')
+    if profile is not None:
+        result['disposable_runtime'] = profile
+    return result
 
 
 def stage_commands(plan, tools, programs_by_name):

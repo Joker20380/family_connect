@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+R2 runtime-layout composition: read-only retained-image inspection found missing NL verifier
+configuration/interpreters and fresh test hashes differing from production. New native preparation
+installs only each role's actual configuration after locator rebinding. The existing native
+composition now supports a plan/source/boot-bound disposable runtime profile, preserving transaction,
+archive, owner, writer-quiescence and120s switch checks. Production profile/origin checks stay closed.
+The positive offline composition covers actual pinned helper source; it is not VM execution.
+The broader gate has485 passing checks and one test-call mismatch; the corrected focused gate
+passes132 checks in7.78s with executable source unchanged. No final baseline/admission, full physical traversal or accepted-native
+receipt exists yet. Continue genuine initial-resource/readback assembly and complete launcher preboot.
+
 R2 initial OWNER/grants preparation: the native-only initial OWNER now targets the actual test
 user bus/agent and immutable owner package, preserving its original operation/expiry. No physical
 login/start is claimed. The unchanged pinned grant selector exposed incompatible fingerprint

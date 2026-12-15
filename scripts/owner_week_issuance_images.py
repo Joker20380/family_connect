@@ -120,10 +120,14 @@ def finalize(role, *, boot=False):
     rebound = issuance.rebind_profile_after_copy(runtime.ROOT, role)
     spec = issuance.read(TEST / 'issuance-mode.json')
     receiver = runtime.install_receiver(role, spec['operation'], spec['expires_at'])
+    configurations = runtime.install_config_paths(role) if (TEST / 'native-executor.json').exists() else None
+    if configurations is not None:
+        checked([INTERPRETER, '-I', '-B', '-c',
+            'import cryptography,control.friends.profile_store; import sys; assert sys.prefix != sys.base_prefix'])
     runtime.snapshot_module().Configuration.load().validate_helper()
     checked(['/usr/bin/sudo', '-V'])
     checked(['/usr/sbin/sshd', '-t', '-f', '/etc/ssh/sshd_config.fc-test'])
-    return dict(role=role, rebound=rebound, receiver=receiver,
+    return dict(role=role, rebound=rebound, receiver=receiver, verifier_configurations=configurations,
                 boot_bindings='PENDING_DEVICE_INODE_REBIND' if not boot else 'VERIFIED')
 
 
