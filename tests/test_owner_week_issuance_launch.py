@@ -3,6 +3,8 @@
 import copy
 import base64
 import importlib.util
+import json
+import os
 from pathlib import Path
 import uuid
 
@@ -208,6 +210,8 @@ def test_offline_native_full_launcher_composes_initial_schedule_existing_executo
     guests = {role: OfflineGuest(role) for role in launch.issuance.ROLES}
     launch.issuance.write(tmp_path / 'new.json', dict(ports=dict(nl1=52212, nl2=52196)))
     monkeypatch.setattr(launch, 'wait_cycle', lambda *args, **kwargs: cycle)
+    monkeypatch.setattr(launch, 'wait_native_collect_boundary', lambda root, controller:
+        calls.append(('RU', 'offline-collect-boundary', {})) or dict(scope='OFFLINE_ONLY'))
     monkeypatch.setattr(launch, 'native_configuration', lambda root, observations, profile, name:
         dict(scope='DISPOSABLE_NATIVE_QUALIFICATION_ONLY', operation=name))
     monkeypatch.setattr(launch, 'complete_native_execution', lambda root, guests, report, filename:
@@ -221,6 +225,7 @@ def test_offline_native_full_launcher_composes_initial_schedule_existing_executo
     assert report['native_boundary_precheck']['configuration']['operation'] is None
     assert report['native_boundary_precheck']['physical_acceptance'] is False
     assert actions.index('issuance-native-initial-routes') < actions.index('issuance-native-initial-seed')
+    assert actions.index('offline-collect-boundary') < actions.index('issuance-native-runner-prepare')
     assert [entry[2]['consumer'] for entry in calls if entry[1] == 'issuance-native-initial-schedule'] == ['directory', 'renewal']
     assert [entry[0] for entry in calls if entry[1] == 'issuance-native-initial-expiry'] == list(launch.issuance.ROLES)
     assert [entry[1] for entry in calls].count('issuance-native-runner-start') == 1
@@ -230,6 +235,81 @@ def test_offline_native_full_launcher_composes_initial_schedule_existing_executo
     assert request['production_effects'] is False
     assert request['predecessor_root'] == baseline['root']
     assert not list(tmp_path.glob('*terminal*')) and not list(tmp_path.glob('*ledger*'))
+
+
+def offline_collect_boundary():
+    units = {}
+    for service in (execution.RENEWAL, execution.DIRECTORY):
+        units[service] = dict(Id=service, LoadState='loaded', ActiveState='inactive', SubState='dead',
+            MainPID='0', Result='success', ExecMainStatus='0', ExecMainStartTimestampMonotonic='100',
+            ExecMainExitTimestampMonotonic='200')
+        timer = service.replace('.service', '.timer')
+        units[timer] = dict(Id=timer, LoadState='loaded', ActiveState='active', SubState='waiting')
+    return dict(boot_id='11111111-1111-1111-1111-111111111111', monotonic_ns=400000, units=units)
+
+
+def test_offline_precollect_wait_preserves_busy_observation_without_dispatch(tmp_path, monkeypatch):
+    busy = offline_collect_boundary()
+    busy['units'][execution.RENEWAL].update(ActiveState='activating', SubState='start', MainPID='19626')
+    busy['units'][execution.DIRECTORY.replace('.service', '.timer')].update(ActiveState='inactive', SubState='dead')
+    ready = offline_collect_boundary()
+    ready['monotonic_ns'] = 600000
+    samples = iter([busy, ready])
+    calls = []
+    class OfflineController:
+        def request(self, action, **kwargs):
+            calls.append(action)
+            return next(samples)
+    monkeypatch.setattr(launch.time, 'sleep', lambda delay: None)
+    result = launch.wait_native_collect_boundary(tmp_path, OfflineController())
+    assert result['scope'] == 'PRECOLLECT_OBSERVATION_NOT_ADMISSION'
+    assert result['last'] == ready and result['sample_count'] == 2
+    assert calls == ['issuance-native-status'] * 2
+    assert len(list(tmp_path.glob('native-collect-boundary-*.json'))) == 2
+    assert not list(tmp_path.glob('*intent*')) and not list(tmp_path.glob('*terminal*'))
+
+
+@pytest.mark.parametrize('defect', ['failed', 'missing', 'exit-failure', 'boot-change', 'timeout'])
+def test_offline_precollect_wait_refuses_unknown_or_unhealthy_boundary(tmp_path, monkeypatch, defect):
+    initial = offline_collect_boundary()
+    initial['units'][execution.RENEWAL].update(ActiveState='activating', SubState='start', MainPID='19626')
+    invalid = offline_collect_boundary()
+    if defect == 'failed':
+        invalid['units'][execution.RENEWAL]['ActiveState'] = 'failed'
+    elif defect == 'missing':
+        invalid['units'].pop(execution.DIRECTORY)
+    elif defect == 'exit-failure':
+        invalid['units'][execution.RENEWAL]['ExecMainStatus'] = '1'
+    elif defect == 'boot-change':
+        invalid['boot_id'] = '22222222-2222-2222-2222-222222222222'
+    else:
+        invalid = copy.deepcopy(initial)
+    invalid['monotonic_ns'] = 600000
+    samples = iter([initial, invalid])
+    class OfflineController:
+        def request(self, action, **kwargs):
+            assert action == 'issuance-native-status'
+            return next(samples)
+    clock = iter([0, 0, 0, 0, 1, 1, 1, 91])
+    monkeypatch.setattr(launch.time, 'monotonic', lambda: next(clock))
+    monkeypatch.setattr(launch.time, 'sleep', lambda delay: None)
+    with pytest.raises((ValueError, TimeoutError), match='ISSUANCE_NATIVE_PRECOLLECT'):
+        launch.wait_native_collect_boundary(tmp_path, OfflineController())
+    assert not list(tmp_path.glob('*intent*')) and not list(tmp_path.glob('*terminal*'))
+
+
+def test_historical_native_schedule_snapshot_shape_is_not_live_admission(tmp_path):
+    filename = os.environ.get('FC_NATIVE_RETAINED_SCHEDULE')
+    if not filename:
+        pytest.skip('requires preserved native schedule receipt, never live acceptance')
+    sample = json.loads(Path(filename).read_bytes())['cycle']
+    class HistoricalController:
+        def request(self, action, **kwargs):
+            assert action == 'issuance-native-status'
+            return sample
+    result = launch.wait_native_collect_boundary(tmp_path, HistoricalController())
+    assert result['last'] == sample
+    assert result['scope'] == 'PRECOLLECT_OBSERVATION_NOT_ADMISSION'
 
 
 def test_launch_intent_is_create_only(tmp_path):

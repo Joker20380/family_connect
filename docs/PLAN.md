@@ -23,7 +23,18 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-Current execution is fresh18/source76d48ab9. Real initial RU/NL1/NL2 boundary validation and
+Current:18 is retained UNKNOWN/NO_GO after authenticated preflight rejects an active ordinary
+renewal writer. Stopped-disk stderr confirms the cause; no primary result is rewritten. The bounded
+read-only precollect wait now observes idle successful writers plus active waiting timers before
+operation creation, without replay or refreshing the120s collector window.310 affected checks pass.
+Freeze this correction,
+run exact pinned gates, then new19/full native execution. Accepted generation remains pending.
+Production11:05:12 strict confirms scheduled1797332630/CRL27590/CLEANED3/3/no owners. OLD forward
+deadline12:29:59UTC is unchanged; production apply/extension is excluded. Cleanup met both storage
+targets and preserved historical evidence; it does not satisfy physical qualification.
+
+Historical18 initial progress:
+Fresh18/source76d48ab9 passed real initial RU/NL1/NL2 boundary validation and
 scheduled1797324660 strict materials pass. Continue the existing full path from fresh collect
 11:20:15UTC, natural due11:21:15UTC. Native transition/accepted generation remains pending.
 

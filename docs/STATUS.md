@@ -1,6 +1,27 @@
 # Текущее состояние / Current state
 
-Current physical18 is running from frozen76d48ab9e92d91d40214074fcaa31a0a04ddd089, pushed and
+Physical18 is terminal FAIL/NO_GO, not running. Its original UNKNOWN and retained disks/authority
+are unchanged. Read-only stopped-disk inspection recovers the actual runner traceback:
+CURRENT_VERIFY_REFUSED:RU:RENEWAL_WRITER_ACTIVE during the initial authenticated preflight,
+before StageExecutor construction. The host started collect at due-minus60 while the normal
+30s disposable timer tick still had a writer active. Missing result is not NOT_APPLIED.
+The launcher now waits, read-only and bounded, for both writers to be inactive/successful and
+both own timers active/waiting before creating the operation and starting collect. Observations
+are retained separately, not admission or stage terminals. It does not retry the collector,
+replay18, stop a timer, or extend the original120s collect-to-switch window. Next: frozen gates
+and fresh19, then the full native path; physical acceptance remains unproven.310 affected
+checks pass in141.51s, including retained real snapshot formatting and offline busy/unknown cases.
+
+Latest production strict11:05:12UTC: scheduled-1797332630-56f5a8d8ee4e52a2, COMMITTED/CLEANED3/3,
+no owners, CRL27590, expiry15:04:20UTC/due13:34:20UTC. Local OWNER was active/running at11:59,
+same PID2933270/Invocation/NRestarts27. Its original forward deadline12:29:59UTC is not extended.
+Production apply and OWNER lifetime changes remain excluded; later production admission requires
+a valid predecessor and current independent observations. Storage cleanup is complete, not native
+qualification: root11,220,779,008bytes and LinuxData21,827,371,008bytes free at11:59:37UTC;42pins,
+capsule/worktrees and original failure custody preserved. Global retained reference graph is PARTIAL.
+
+Historical18 launch before terminal failure:
+Physical18 ran from frozen76d48ab9e92d91d40214074fcaa31a0a04ddd089, pushed and
 remote-verified. Pre-VM ext4 capacity13,220,253,696bytes; image seals/test keys unchanged.
 Actual early boundary validation passes RU/NL1/NL2, with separate IPv4/IPv6 readbacks and the
 declared NL TUNs preserved. Initial genuine scheduled-1797324660-ba8a7eb79369174d is COMMITTED

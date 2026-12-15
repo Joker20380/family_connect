@@ -1,5 +1,42 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Physical18 stopped-disk diagnosis and precollect correction,15December
+
+18 ended independently at9027.608s with ISSUANCE_NATIVE_EXECUTOR_NOT_ACCEPTED_NO_REPLAY;
+its original producer FAIL, UNKNOWN/no result and independent NO_GO remain immutable. Cleanup
+did not stop or replay the VM. Read-only debugfs inspection of its stopped RU disk recovers
+CURRENT_VERIFY_REFUSED:RU:RENEWAL_WRITER_ACTIVE in collect_authenticated before StageExecutor
+construction. Its genuine initial schedule remains historical OLD issuance, not NEW acceptance.
+The request was prepared at11:20:15UTC, due-minus60; the existing30s test timer could still be
+running its ordinary check then. The later observation also records the renewal writer active.
+
+The existing launcher now observes the same four native units until both writers are inactive,
+PID0/success/exit0, and both timers are active/waiting. Its90s precollect bound, same-boot monotonic
+checks, explicit failure refusals and immutable per-sample records precede operation creation.
+This is not admission, issuance acceptance or a synthetic stage terminal. The authenticated
+collector still runs once with all existing guards and its original120s deadline. A subsequent
+race still fails closed; neither UNKNOWN nor a missing result authorizes replay. Grant/route/login
+validators, test/production key boundaries and pinned helpers are unchanged. Historical real
+unit-snapshot formats are exercised separately from clearly offline composition tests.310 affected
+checks pass in141.51s. The first targeted command selected a nonexistent test file and ran no tests;
+the corrected command uses only existing suites. The exact final-source gate remains required.
+Next is new19/new capsule after exact-source gates, never retry18. Full native effects,
+process-death continuation, scheduled NEW issuance, login lifecycle, accepted-generation reader
+and measured collect-to-switch are still required. This correction is not physical PASS.
+
+The planned11:05 read-only production observation completed: strict11:05:12UTC verifies
+scheduled-1797332630-56f5a8d8ee4e52a2, COMMITTED/CLEANED3/3/no owners, CRL27590,
+expiry15:04:20UTC/due13:34:20UTC. Local OWNER remained active at11:59 with unchanged
+PID2933270/Invocation/NRestarts27. No manual renewal, OWNER extension or production apply.
+Original OWNER forward expiry12:29:59UTC remains a production prerequisite boundary, not a
+reason to backdate a new admission or weaken qualification. Existing review drafts remain stale.
+
+Storage cleanup separately released17,901,588,480bytes net by df: root11,220,779,008 and
+LinuxData21,827,371,008 free at11:59:37UTC. A private0700/0600 receipt outside checkout preserves
+the deletion/repacking/restore checks.42pins, active source capsule, authority, original UNKNOWNs
+and restoration chains remain; protected image registry227references, global graph PARTIAL.
+Repacking retained historical bytes is not acceptance. NL2 four-stream FAIL remains separate.
+
 ## Physical18 actual early boundary and initial schedule,15December
 
 Exact executable bytes are frozen before the2435-check gate and separate root identity check,

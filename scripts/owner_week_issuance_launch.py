@@ -77,6 +77,48 @@ def wait_cycle(controller, consumer, activation, *, after_exit=0, timeout=100, s
     raise TimeoutError('ISSUANCE_CYCLE_DEADLINE:' + consumer)
 
 
+def wait_native_collect_boundary(root, controller):
+    deadline = time.monotonic() + 90
+    previous = None
+    count = 0
+    while time.monotonic() < deadline:
+        started = time.monotonic()
+        sample = controller.request('issuance-native-status', _timeout=20)
+        finished = time.monotonic()
+        durable_intent(Path(root) / ('native-collect-boundary-' + str(count) + '.json'), sample)
+        count += 1
+        sandbox.require(finished < deadline and 0 <= finished - started < 15,
+                        'ISSUANCE_NATIVE_PRECOLLECT_OBSERVATION_STALE')
+        sandbox.require(isinstance(sample, dict) and set(sample.get('units', {})) == set(execution.UNITS) and
+            isinstance(sample.get('boot_id'), str) and str(uuid.UUID(sample['boot_id'])) == sample['boot_id'] and
+            type(sample.get('monotonic_ns')) is int and sample['monotonic_ns'] > 0,
+            'ISSUANCE_NATIVE_PRECOLLECT_INCOMPLETE')
+        sandbox.require(previous is None or sample['boot_id'] == previous['boot_id'] and
+            sample['monotonic_ns'] > previous['monotonic_ns'], 'ISSUANCE_NATIVE_PRECOLLECT_CLOCK_CHANGED')
+        units = sample['units']
+        sandbox.require(all(value.get('Id') == name and value.get('LoadState') == 'loaded' and
+            value.get('ActiveState') != 'failed' for name, value in units.items()), 'ISSUANCE_NATIVE_PRECOLLECT_UNIT_FAILED')
+        ready = True
+        for service in (execution.RENEWAL, execution.DIRECTORY):
+            state = units[service]
+            timer = units[service.replace('.service', '.timer')]
+            idle = state.get('ActiveState') == 'inactive' and state.get('SubState') == 'dead' and state.get('MainPID') == '0'
+            if idle:
+                started_us = state.get('ExecMainStartTimestampMonotonic', '')
+                exited_us = state.get('ExecMainExitTimestampMonotonic', '')
+                sandbox.require(state.get('Result') == 'success' and state.get('ExecMainStatus') == '0' and
+                    isinstance(started_us, str) and started_us.isdecimal() and
+                    isinstance(exited_us, str) and exited_us.isdecimal() and
+                    0 <= int(started_us) <= int(exited_us) <= sample['monotonic_ns'] // 1000,
+                    'ISSUANCE_NATIVE_PRECOLLECT_WRITER_RESULT')
+            ready = ready and idle and timer.get('ActiveState') == 'active' and timer.get('SubState') == 'waiting'
+        if ready:
+            return dict(scope='PRECOLLECT_OBSERVATION_NOT_ADMISSION', sample_count=count, last=sample)
+        previous = sample
+        time.sleep(.2)
+    raise TimeoutError('ISSUANCE_NATIVE_PRECOLLECT_IDLE_TIMEOUT')
+
+
 def base_report(operation):
     return dict(status='FAIL', selected_native_consumer='actual-issuance', actual_scheduled_issuance='NOT_RUN',
         process_evidence='UNKNOWN', renewal_dispatch_attempted=False,
@@ -321,6 +363,7 @@ def native_initial_execution(root, guests, report):
         sandbox.require(all(value['ActiveState'] != 'failed' for value in sample['units'].values()),
                         'ISSUANCE_NATIVE_INITIAL_SCHEDULE_FAILED')
     report['native_due_wait_finished_at'] = time.time()
+    report['native_collect_boundary'] = wait_native_collect_boundary(root, controller)
     operation = 'recovery-' + time.strftime('%Y%m%d-%H%M%S', time.gmtime()) + '-' + uuid.uuid4().hex[:8]
     config = native_boundary_configuration(root, guests, profile, 'admission', operation)
     report['native_configuration'] = config
