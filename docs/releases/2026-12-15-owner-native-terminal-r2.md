@@ -2,6 +2,32 @@
 
 ## Current boundary
 
+Technical21/sourceb628c50c (`preview-sandbox-18248cf1f0474ac7`) is terminal NO_GO, not running.
+Operation `recovery-20261215-153524-b2b16c00` is consumed/UNKNOWN, no replay. Its first refusal is
+OBSERVATION_TIME before reservation: original NL2 observed_at1797348931, collector start1797348924,
+finish1797348930. Independent VM wall clocks differ by one second; comparing them as one clock
+rejects a freshly authenticated response. Original private readback/stderr are retained outside Git.
+Collect5.749733140s; runtime149.339550438s; flush/graceful systemd poweroff3/3. No switch/native-stage
+effects or interruptions.20's unrecorded identity subpredicate is not retroactively called proven.
+
+Current correction records actual request/response wall and elapsed-monotonic intervals plus the
+unaltered response hash inside the existing authenticated collector. Only a source-bound, digest-
+and role-matching causal read can establish freshness across independent clocks; without that proof
+the prior timestamp guard still rejects. No clock is set and no remote timestamp is rewritten.
+Remote disposable environment reads use measured local round-trip below30s, with all identity,
+network and custody checks retained. The original monotonic120s switch gate remains unchanged.
+An accessible later-path defect was also reproduced before another wait: the independently resolved
+accepted-generation grant lacked observed_at. Its local read now records actual completion time.
+Clock reproduction:6FAIL/6PASS before correction;14 targeted clock/source-window checks pass after
+correction. The later grant regression fails before its correction and passes afterwards.
+The corrected39-file freeze passes317 affected checks in106.93s, then the original mandatory full
+file-set passes2474 checks/4subtests in281.95s with one root-only skip. The same pinned isolated image
+separately passes3 root tests/7 real credential variants. All39 sources remain byte-identical after
+these gates. No physical native qualification or collect→switch result is inferred from them.
+Next is bounded technical22 with this freeze, before another full natural-renewal attempt.
+
+### Earlier technical20 checkpoint
+
 Technical20/sourcebbaaba27, fixture `preview-sandbox-a91089d9ef9f4edf`, is terminal NO_GO.
 Operation `recovery-20261215-152306-1f89fa7a` has its original UNKNOWN attempt0 with no interruptions,
 no reservation/native journal effects and no measured switch. Authenticated collect takes5.683179588s;

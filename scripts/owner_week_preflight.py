@@ -228,15 +228,27 @@ def owner_observation(previous, plan, login_source):
 
 
 class EvidenceRoute:
-    def __init__(self, route, evidence):
+    def __init__(self, route, evidence, *, started_monotonic_ns=None):
         self.route, self.evidence = route, evidence
+        self.started_monotonic_ns = started_monotonic_ns
+        self.authenticated_reads = []
 
     def __getattr__(self, name):
         return getattr(self.route, name)
 
-    def remote_json(self, *arguments, **keywords):
+    def remote_json(self, plan, node, program, payload, **keywords):
         keywords['evidence_dir'] = self.evidence
-        return self.route.remote_json(*arguments, **keywords)
+        started = time.monotonic_ns()
+        started_at = int(time.time())
+        result = self.route.remote_json(plan, node, program, payload, **keywords)
+        finished = time.monotonic_ns()
+        finished_at = int(time.time())
+        if self.started_monotonic_ns is not None:
+            self.authenticated_reads.append(dict(node=node, response_sha256=core.digest(core.canonical(result)),
+                started_at=started_at, finished_at=finished_at,
+                started_elapsed_ns=started - self.started_monotonic_ns,
+                finished_elapsed_ns=finished - self.started_monotonic_ns))
+        return result
 
 
 def observe_parent_grant(previous, route, readonly, plan, node):
@@ -244,7 +256,8 @@ def observe_parent_grant(previous, route, readonly, plan, node):
         parent = route.native_predecessor_executor
         receipt = parent.native.resolved_native_receipt(plan, 'grants-' + node, fresh=True)
         return dict(operation=receipt['operation'], expires_at=plan['expires_at'], verified=True,
-            native_receipt_sha256=core.digest(core.canonical(receipt)), source='INDEPENDENT_NATIVE_GRANT_VALIDATOR')
+            native_receipt_sha256=core.digest(core.canonical(receipt)), source='INDEPENDENT_NATIVE_GRANT_VALIDATOR',
+            observed_at=int(time.time()))
     return readonly.remote_json(plan, node, route.get_route(plan).VERIFY_GRANTS, dict(plan=plan), timeout=30)
 
 
@@ -313,7 +326,7 @@ def collect(previous, generation, tools, root, login_source, evidence, *, _start
     from scripts.owner_week_generation import predecessor_modules
     route, services, verifier = predecessor_modules(previous, tools, root)
     plan = route.load_plan(root)
-    readonly = EvidenceRoute(route, evidence)
+    readonly = EvidenceRoute(route, evidence, started_monotonic_ns=elapsed_start)
     result = dict(schema=SCHEMA, read_only=True, reservation=False, started_at=started,
                   expires_at=started + MAX_AGE, predecessor_sha256=core.digest(core.canonical(previous)),
                   candidate_sha256=core.digest(core.canonical(generation)))
@@ -361,6 +374,8 @@ def collect(previous, generation, tools, root, login_source, evidence, *, _start
             result['occupied']['units'].append(name)
     core.require(owner_observation(previous, plan, login_source) == result['owner'], 'OWNER_CHANGED')
     result['finished_at'] = int(time.time())
+    result['collection_elapsed_ns'] = time.monotonic_ns() - elapsed_start
+    result['authenticated_reads'] = readonly.authenticated_reads
     (Path(evidence) / 'readback.private.json').write_bytes(core.canonical(result))
     validate_inventory(result, previous, generation, result['finished_at'])
     result['result'] = 'READ_ONLY_PREFLIGHT_PASS'

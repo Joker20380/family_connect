@@ -419,6 +419,40 @@ def test_json_and_offline_evidence_cannot_construct_live_collection():
         preflight.LiveInventory({'result': 'READ_ONLY_PREFLIGHT_PASS'}, '0' * 64, time.monotonic_ns(), object())
 
 
+def test_authenticated_route_records_local_causality_without_rewriting_remote_time(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+    response = dict(observed_at=102, read_only=True)
+    calls = []
+    def remote(*args, **kwargs):
+        calls.append((args, kwargs))
+        return response
+    wall = iter([100, 101])
+    monotonic = iter([20, 30])
+    monkeypatch.setattr(preflight.time, 'time', lambda: next(wall))
+    monkeypatch.setattr(preflight.time, 'monotonic_ns', lambda: next(monotonic))
+    route = preflight.EvidenceRoute(SimpleNamespace(remote_json=remote), tmp_path, started_monotonic_ns=10)
+    assert route.remote_json({}, 'NL2', 'read-only program', {}, timeout=15) is response
+    assert response == dict(observed_at=102, read_only=True)
+    assert route.authenticated_reads == [dict(node='NL2', response_sha256=contract.sha(response),
+        started_at=100, finished_at=101, started_elapsed_ns=10, finished_elapsed_ns=20)]
+    assert calls == [(({}, 'NL2', 'read-only program', {}), dict(timeout=15, evidence_dir=tmp_path))]
+
+
+def test_accepted_parent_grant_readback_carries_actual_local_observation_time(monkeypatch):
+    from types import SimpleNamespace
+    receipt = dict(operation='offline-only', content='independent native receipt')
+    def resolved(plan, phase, *, fresh):
+        assert phase == 'grants-NL2' and fresh is True
+        return receipt
+    route = SimpleNamespace(native_predecessor_executor=SimpleNamespace(
+        native=SimpleNamespace(resolved_native_receipt=resolved)))
+    monkeypatch.setattr(preflight.time, 'time', lambda: 101)
+    result = preflight.observe_parent_grant(dict(acceptance_scope='NATIVE_ACCEPTED_GENERATION'),
+        route, None, dict(expires_at=500), 'NL2')
+    assert result['observed_at'] == 101
+    assert result['native_receipt_sha256'] == contract.sha(receipt)
+
+
 def test_direct_collector_retains_immutable_source_and_window(native_package, monkeypatch):
     value = native_package
     native_plan = native.load_bound_plan(value['directory'], value['candidate'], value['previous'], value['sources'])

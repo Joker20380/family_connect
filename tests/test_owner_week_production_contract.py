@@ -437,6 +437,29 @@ def test_strict_inventory_negatives(scenario, kind):
         validate_raw(scenario, raw)
 
 
+@pytest.mark.parametrize('defect', [None, 'digest', 'node', 'future_receipt', 'expired', 'reversed', 'boolean'])
+def test_authenticated_receipt_uses_collector_clock_not_gateway_wall_clock(scenario, defect):
+    raw = copy.deepcopy(scenario['raw'])
+    raw['NL_inventory']['NL2']['observed_at'] = raw['finished_at'] + 1
+    observed = raw['NL_inventory']['NL2']
+    proof = dict(node='NL2', response_sha256=contract.sha(observed), started_at=raw['started_at'],
+        finished_at=raw['finished_at'], started_elapsed_ns=1, finished_elapsed_ns=2)
+    raw['authenticated_reads'] = [proof]
+    raw['collection_elapsed_ns'] = 3
+    if defect == 'digest': proof['response_sha256'] = '0' * 64
+    elif defect == 'node': proof['node'] = 'NL1'
+    elif defect == 'future_receipt': proof['finished_at'] += 1
+    elif defect == 'expired': raw['collection_elapsed_ns'] = 120_000_000_000
+    elif defect == 'reversed': proof['started_elapsed_ns'] = 4
+    elif defect == 'boolean': proof['finished_elapsed_ns'] = True
+    if defect:
+        with pytest.raises(contract.Rejected):
+            validate_raw(scenario, raw)
+    else:
+        validate_raw(scenario, raw)
+        assert raw['NL_inventory']['NL2']['observed_at'] == raw['finished_at'] + 1
+
+
 def test_unattested_json_and_intermediate_readback_rejected(scenario):
     with pytest.raises(contract.Rejected):
         contract.validate_final_inventory(scenario['final'], scenario['plan'], scenario['previous'],

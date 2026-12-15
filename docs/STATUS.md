@@ -2,28 +2,23 @@
 
 ## Current R2 continuation — 15 December, single session
 
-Technical20/sourcebbaaba27 is terminal NO_GO after156.032s, not a full acceptance attempt.
-Runner metadata authorization now passes; authenticated collect takes5.683180s. The next refusal is
-DISPOSABLE_TARGET_IDENTITY in the authenticated remote environment check, before reservation;
-its failed subpredicate was not recorded, so no narrower cause is claimed. Original UNKNOWN,
-disks and authority remain retained/no replay. Flush and actual graceful poweroff now PASS3/3.
-Identity diagnostic refinement preserves every predicate and names the failing role/guard; a fresh
-bounded technical invocation, not a natural-wait/full attempt, is the next diagnostic step.
-
 Selected task remains OWNER-NATIVE-TERMINAL-CONTINUATION-R2; production apply is excluded.
-Physical19/executablebe7fb88d/checkpoint01281873 is terminal NO_GO, not running or replayable.
-Its unchanged39-file source, original UNKNOWN/result, three disks and authority are retained.
-Quiet-state → preparation → authenticated collector completed;14:59:38–14:59:44UTC is the
-collector's wall-clock interval, NOT a monotonic collect→switch measurement. Before reservation,
-disposable authorization failed because the runner binding omitted uid/gid/mode (`KeyError: uid`).
-No native-stage journal entries or planned test interruptions exist; no switch was measured.
-Flush3/3 and process/container cleanup pass; graceful poweroff fails3/3 (bounded forced stop).
-The source correction retains real guest runner metadata and uses explicit guest systemd poweroff,
-not an unproven ACPI-input path.342 focused checks pass. The unchanged frozen full set yields2452PASS,
-one separately passed root-only skip and three long-AF_UNIX-path setup failures; all three pass in
-the targeted short-LinuxData-path rerun. The isolated root suite passes3 tests/7 credential variants.
-Technical20 confirms runner binding and graceful shutdown, not native transition. The existing dispatcher has a disposable-only bounded
-technical mode, ending after restore-own-timers with NOT_QUALIFIED; no new dispatcher or ledger.
+19/technical20/technical21 are terminal NO_GO, not running or replayable. Original results, exact
+sources, images and authority remain retained.19's omitted runner metadata is fixed and physically
+checked in20.20/21 both pass flush/graceful systemd poweroff3/3.20's remote identity subpredicate is
+unknown;21/sourceb628c50c gives a concrete earlier refusal: OBSERVATION_TIME. Actual authenticated
+NL2 snapshot1797348931 is one second ahead of RU collection finish1797348930. Collect5.749733s,
+runtime149.340s, before reservation/native effects; original UNKNOWN and no switch measurement.
+The source correction retains remote timestamps and records actual local authenticated request
+intervals in the existing collector. Environment SSH freshness uses actual monotonic round-trip;
+strict materials, signature/custody and original collect→switch120s are not relaxed or extended.
+An independently reproduced accepted-generation grant readback also lacked its local observed_at;
+it now records actual read completion, not a synthetic ACK. Red/green checks precede exact gates.
+The corrected39-file freeze passes317 focused checks and2474 full checks/4subtests in281.95s;
+the single root-only skip is covered separately by3 root tests/7 actual credential variants.
+Source remains byte-identical after the gates; this is SOURCE/OFFLINE, not a native qualification.
+The existing dispatcher has a disposable-only bounded technical mode, ending after restore-own-timers
+with NOT_QUALIFIED; no new dispatcher or ledger. Fresh technical confirmation is still required.
 Do not launch another multi-hour run until early preparation, native pre-switch costs and final
 poweroff have been checked. Full14-stage/NEW issuance/recovery/login/next-renewal acceptance remains open.
 

@@ -147,14 +147,18 @@ def disposable_statement(request, not_before, not_after):
         qualification='NOT_YET_PROVEN', deadline_policy='ORIGINAL_COLLECT_TO_SWITCH_120S_NO_EXTENSION')
 
 
-def verify_disposable_network(observed, expected, authority_sha256, now):
+def verify_disposable_network(observed, expected, authority_sha256, now, *, authenticated_elapsed_ns=None):
+    fresh = type(observed['observed_at']) is int and 0 <= now - observed['observed_at'] < 30
+    if authenticated_elapsed_ns is not None:
+        fresh = (type(observed['observed_at']) is int and type(authenticated_elapsed_ns) is int and
+                 0 <= authenticated_elapsed_ns < 30_000_000_000)
     identity = dict(read_only=observed['read_only'] is True, pid1=observed['pid1'] == 'systemd',
         marker=observed['marker'] == 'NO_PRODUCTION_AUTHORITY', role=observed['role'] == expected['role'],
         boot=observed['boot_id'] == expected['boot_id'] and bool(re.fullmatch(r'[a-f0-9-]{36}', observed['boot_id'])),
         virtio=len(observed['virtio']) == 1, devices=observed['virtio'] == observed['devices'],
         authority=observed['authority_sha256'] == authority_sha256,
         hostkey=observed['host_public_sha256'] == expected['host_public_sha256'],
-        freshness=type(observed['observed_at']) is int and 0 <= now - observed['observed_at'] < 30)
+        freshness=fresh)
     failures = [name for name, valid in identity.items() if not valid]
     core.require(not failures, 'DISPOSABLE_TARGET_IDENTITY:' + expected['role'] + ':' + ','.join(failures) +
         ':observed_at=' + str(observed['observed_at']) + ':verified_at=' + str(now))
@@ -288,8 +292,11 @@ def verify_disposable_environment(request, native, now):
                      custody['private_key_files'] and custody['network']['mode'] == 'none' and
                      custody['network']['host_interfaces'] == ['lo'] and custody['network']['published_ports'] == [] and
                      custody['mounts'] == config['approved_mounts'], 'DISPOSABLE_IMAGE_PREBOOT_UNBOUND')
+        started = time.monotonic_ns()
         remote = composition['route'].remote_json(plan, role, DISPOSABLE_READBACK, {}, timeout=15)
-        targets[role] = verify_disposable_network(remote, target, config['authority_sha256'], int(time.time()))
+        elapsed = time.monotonic_ns() - started
+        targets[role] = verify_disposable_network(remote, target, config['authority_sha256'], int(time.time()),
+            authenticated_elapsed_ns=elapsed)
     core.require(targets['RU']['boot_id'] == local_proof['boot_id'], 'DISPOSABLE_LOCAL_TARGET_DIVERGENCE')
     return dict(signed, local=local_proof, targets=targets, environment_verified=True,
         execution_scope=DISPOSABLE_SCOPE, first_qualification_allowed=True)

@@ -131,6 +131,17 @@ def test_identity_refusal_identifies_role_and_failed_guard_without_weakening_it(
         approval.verify_disposable_network(observed, expected, '2' * 64, 101)
 
 
+@pytest.mark.parametrize('elapsed', [0, 29_999_999_999, -1, 30_000_000_000, True])
+def test_authenticated_boundary_freshness_uses_measured_round_trip(network, elapsed):
+    observed, expected = network
+    observed['observed_at'] = 102
+    if type(elapsed) is int and 0 <= elapsed < 30_000_000_000:
+        approval.verify_disposable_network(observed, expected, '2' * 64, 101, authenticated_elapsed_ns=elapsed)
+    else:
+        with pytest.raises(core.Rejected, match='freshness'):
+            approval.verify_disposable_network(observed, expected, '2' * 64, 101, authenticated_elapsed_ns=elapsed)
+
+
 def test_actual_iproute_family_and_disposable_tun_are_checked_in_isolated_namespace():
     image = os.environ.get('FC_TEST_PUBLICATION_IMAGE')
     if not image:

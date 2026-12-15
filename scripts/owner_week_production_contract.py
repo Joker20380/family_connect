@@ -27,11 +27,11 @@ SOURCE_HASHES = {
     'owner_week_lifecycle_reader.py': 'a476fe92781fea0794a5ceb0ad23088df4ff8d9b55c031290640c22184aed2db',
     'owner_week_command_acceptance.py': '6d7e1ba1bf23d5bbafb063b3445e4b8773e098a45bbca929959184cfec660341',
     'owner_week_successor.py': 'd931d1db055f6af85cef49f22edb4a8e8e4cc6e5a839a6e41ccb9d6668e13ae0',
-    'owner_week_preflight.py': '14460738c9d7be375bdf8e8a72a099e814940951961b5e7a08cd1de75fb982e7',
+    'owner_week_preflight.py': '13e50e2959784c9f1eb07ec29bc0f310443203af2e8b1d5475ab2308983e93d2',
     'owner_week_adapter.py': 'e88b79fcf5094c71139a2f270abbf52291d18c1271572b2919a9eefabc1c860e',
     'owner_week_generation.py': 'c42ba4ee281d97ec439eb5f0a07f8cd5a5243017b575a5f0e08e7fd1a6f98d2f',
     'owner_week_native_plan.py': '6671494b5b7891a6e331cf315a8f02c95f1cea6df51cb038feb60236fcbb7232',
-    'owner_week_operator_approval.py': 'f0129733600042d9ea5cd7dea65575f7411a8d10d721440ca6187c7136b3e9f8',
+    'owner_week_operator_approval.py': '1908c23a9420ff40a7bd3d9f64f1f7a578c3e858cff121ebc5abcd7401e0d4e2',
     'owner_week_login_adapter.py': '28e9c2e5a589fc424add4e63a4fa264613352f89a9d8d76e6ffa3ede05ff396d',
     'owner_week_backend_primitives.py': '2679b831e4a0ca0f4585493bd28aa8a35f999da2631116c7ca9c15cc39ac8068',
 }
@@ -358,9 +358,25 @@ def validate_final_inventory(final_inventory, plan, previous, evidence, now):
             set(route['sockets']) == {'nl1', 'nl2'}, 'ROUTE_MISMATCH')
     for node, socket in route['sockets'].items():
         require(socket['path'] == descriptor['paths']['sockets'][node] and socket['inode'] > 0, 'SOCKET_MISMATCH')
-    for observation in (inventory['RU'], *inventory['NL_inventory'].values(), route,
-                        *inventory['grants'].values(), inventory['health'], inventory['observation'], inventory['scheduled']):
-        require(started <= timestamp(observation['observed_at']) <= finished, 'OBSERVATION_TIME')
+    measured = inventory.get('authenticated_reads', [])
+    require(type(measured) is list, 'AUTHENTICATED_READS')
+    if measured:
+        elapsed = timestamp(inventory['collection_elapsed_ns'])
+        require(0 < elapsed < preflight.MAX_AGE * 1_000_000_000, 'AUTHENTICATED_COLLECTION_EXPIRED')
+        for reading in measured:
+            checksum(reading['response_sha256'])
+            require(reading['node'] in ('RU', 'NL1', 'NL2') and
+                started <= timestamp(reading['started_at']) <= timestamp(reading['finished_at']) <= finished and
+                0 <= timestamp(reading['started_elapsed_ns']) <= timestamp(reading['finished_elapsed_ns']) <= elapsed,
+                'AUTHENTICATED_READ_WINDOW')
+    observations = [('RU', inventory['RU']), ('RU', route)]
+    observations += list(inventory['NL_inventory'].items()) + list(inventory['grants'].items())
+    observations += [(None, inventory[name]) for name in ('health', 'observation', 'scheduled')]
+    for node, observation in observations:
+        observed_at = timestamp(observation['observed_at'])
+        causal_read = any(reading['node'] == node and reading['response_sha256'] == sha(observation)
+                          for reading in measured)
+        require(started <= observed_at <= finished or causal_read, 'OBSERVATION_TIME')
     observation = inventory['observation']
     require(observation['schema'] == 'fc-week-observation-v1' and observation['remote_mutations'] is False and
             observation['all_current_archives_verified'] is True and observation['coherent_terminal_observation'] is True and
