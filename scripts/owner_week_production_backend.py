@@ -1155,9 +1155,13 @@ class StageExecutor:
         self.persist_intent(stage, checked_at, snapshot, confirmed)
         return self.dispatch_reserved_native_stage(stage, now, current, switch_receipt)
 
-    def continue_native_execution(self):
+    def continue_native_execution(self, *, technical=False):
         core.require(type(self.native) is primitives.PinnedPrimitives and self.native.scoped is not None,
                      'NATIVE_CONTINUATION_EXECUTOR_REQUIRED')
+        core.require(type(technical) is bool and (not technical or
+            type(self.authorization) is operator_approval.DisposableApprovalRequest and
+            self.authorization.configuration.value.get('technical_pre_switch') is True),
+            'NATIVE_TECHNICAL_DISPOSABLE_ONLY')
         while True:
             state = self.store.inspect_operation(self.candidate.value['operation'])
             core.require(not state['unknown'] and state['reservation'] is not None, 'NATIVE_CONTINUATION_LEDGER_UNKNOWN')
@@ -1166,6 +1170,8 @@ class StageExecutor:
             transition.verify_journal(confirmed, self.candidate, self.admission, int(time.time()))
             pending = len(state['intents']) > len(terminals) or (terminals and terminals[-1]['outcome'] != 'APPLIED')
             index = len(state['intents']) - 1 if pending else len(state['intents'])
+            if technical and not pending and index == adapter.STAGES.index('OBSERVE_SCHEDULED_SERVICES'):
+                return dict(state=state, technical_complete=True, physical_qualification=False)
             if index == len(adapter.STAGES):
                 return state
             core.require(0 <= index < len(adapter.STAGES), 'NATIVE_CONTINUATION_STAGE_POSITION')

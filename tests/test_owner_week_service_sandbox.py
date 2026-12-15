@@ -702,6 +702,35 @@ def test_guest_rpc_short_write_does_not_discard_response(monkeypatch):
     assert json.loads(channel.output) == dict(ok=True, result=dict(role='RU'), request_id=None, action='hello')
 
 
+def test_guest_poweroff_uses_systemd_only_after_boundary_flush_and_response(monkeypatch):
+    events = []
+    monkeypatch.setattr(sandbox.os, 'umask', lambda unused: 0o022)
+    monkeypatch.setattr(sandbox.os, 'sync', lambda: events.append('sync'))
+    monkeypatch.setattr(sandbox, 'guest_boundary', lambda: events.append('boundary') or 'RU')
+    monkeypatch.setattr(sandbox, 'control_device', lambda: Path('/dev/vport0p1'))
+    class Channel:
+        reads = iter([b'{"action":"poweroff","request_id":"offline"}\n'])
+        def __enter__(self):
+            return self
+        def __exit__(self, *unused):
+            return False
+        def readline(self, unused):
+            return next(self.reads)
+        def write(self, raw):
+            events.append(json.loads(bytes(raw)))
+            return len(raw)
+    monkeypatch.setattr('builtins.open', lambda *args, **kwargs: Channel())
+    def poweroff(arguments):
+        events.append(arguments)
+        raise InterruptedError('TEST_POWEROFF')
+    monkeypatch.setattr(sandbox, 'run', poweroff)
+    with pytest.raises(InterruptedError, match='TEST_POWEROFF'):
+        sandbox.guest_agent()
+    assert events == ['boundary', 'sync', dict(ok=True,
+        result=dict(accepted=True, mechanism='systemd-poweroff'), request_id='offline', action='poweroff'),
+        ['systemctl', '--no-block', 'poweroff']]
+
+
 @pytest.mark.parametrize('written', [0, None, -1, 9000])
 def test_guest_rpc_rejects_closed_writer(written):
     with pytest.raises(ValueError, match='CONTROL_SHORT_WRITE_CLOSED'):

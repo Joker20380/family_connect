@@ -1,5 +1,8 @@
 # Documentation
 
+[15 December: physical19 NO_GO, exact runner-metadata refusal, bounded early checks;
+current native source/physical matrix, actual emergency predecessor and no production apply](releases/2026-12-15-owner-native-terminal-r2.md).
+
 [14 December: applied finite emergency OWNER channel, automatic due renewal and client-path
 verification; separate scope, not weekly2B.1 acceptance](operators/emergency-owner-continuity.md).
 

@@ -869,6 +869,10 @@ def guest_agent():
                 elif action == 'flush':
                     os.sync()
                     result = dict(flushed=True)
+                elif action == 'poweroff':
+                    guest_boundary()
+                    os.sync()
+                    result = dict(accepted=True, mechanism='systemd-poweroff')
                 else:
                     raise ValueError('ACTION_NOT_ALLOWED')
                 response = dict(ok=True, result=result)
@@ -880,6 +884,8 @@ def guest_agent():
                                     generation=request.get('generation')))
             response.update(request_id=request.get('request_id'), action=request.get('action'))
             write_response(channel, json.dumps(response).encode() + b'\n', idle_deadline)
+            if request.get('action') == 'poweroff' and response['ok']:
+                run(['systemctl', '--no-block', 'poweroff'])
 
 
 def write_response(channel, raw, deadline):

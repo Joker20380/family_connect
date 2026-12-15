@@ -23,6 +23,28 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+**OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,15December.**
+19 is retained NO_GO, not an available retry. First refusal is disposable runner-file authorization:
+metadata omitted from the runner binding after successful initial authenticated collection, before
+StageExecutor reservation. Original UNKNOWN remains; forced shutdown3/3 is also unqualified.
+Source corrections and342 focused checks are complete. Frozen gate2452PASS plus three targeted
+short-path rerun PASS and separate root3tests/7variants cover the exact source; original path-length
+failures remain recorded. Run a short technical invocation before any further natural-renewal wait.
+That technical invocation must not be reported as qualification. Then, only if early conditions pass,
+the unchanged completion gate is14 native stages/independent resolutions, OLD/NEW × four consumers
+× both NLs, HTTP drain, original collect→switch<120s, declared process deaths/concurrency/no replay,
+real NEW scheduled issuance/strict material, logout/relogin, accepted-generation reader after another
+natural renewal, flush/graceful shutdown/cleanup and independent full qualification receipt.
+Dependencies: frozen exact source/environment, actual guest permissions/imports/lifetimes, accepted
+read-only current predecessor and preserved authority. No extra framework or ledger; no delegation.
+Production stays unchanged. Its actual15December emergency OWNER ends16December13:14:59UTC,
+not the old docs' deadline. Keep16:35UTC read-only renewal observation and separate NL2 traffic FAIL.
+After qualification, create a fresh immutable review for that predecessor; source/offline and the old
+component16/16 matrix never substitute for PHYSICAL acceptance or authorize production apply.
+[Current report](releases/2026-12-15-owner-native-terminal-r2.md).
+
+### Historical R2 progress — no launch/replay instruction
+
 Next physical action: launch sealed fresh19/sourcebe7fb88d.2442 locked checks and separate root
 identity7variants pass on unchanged39-file capsule; image preboot3/3 and scratch retirement pass.
 Ext4 capacity19,083,542,528bytes exceeds12GiB. Continue the same native dispatcher through actual

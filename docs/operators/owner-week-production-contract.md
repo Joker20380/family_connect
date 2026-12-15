@@ -1,12 +1,18 @@
 # OWNER-CONTINUITY-PRODUCTION-CONTRACT-R1.1
 
-Source/offline contract, based on `2f68f85c3f45266c50901f2d1e4b73ef8ca9320d`.
+Historical R1.1 source/offline contract, based on `2f68f85c3f45266c50901f2d1e4b73ef8ca9320d`.
 This document is not a production runbook or permission to operate.
-No SSH/systemd backend, grants installer, renewal invocation or execution CLI is provided.
+That original revision provided no SSH/systemd backend, grants installer, renewal invocation or execution CLI.
 The original R1.1 `authorize_production()` was a rejecting boundary. The scoped development update
 below adds signature verification, not an accepted production executor.
 
-## Backend checkpoint — 14 December 2026
+Current R2 implementation/physical status is maintained in the single
+[native completion matrix](owner-successor-from-emergency.md#native-completion-matrix).
+Native receipts/resolutions, generation writer/reader and lifecycle composition now exist in source;
+physical19 is NO_GO and production applicability remains unqualified. Historical missing-feature
+descriptions below are not current NOT_IMPLEMENTED claims.
+
+## Backend checkpoint — 14 December 2026 (historical)
 
 The paragraph above describes R1.1 itself. Its strict contract/ledger are integrated into dad9.
 Companion `scripts/owner_week_backend_primitives.py` and `scripts/owner_week_production_backend.py`
@@ -63,8 +69,9 @@ The legacy diagnostics above remain historical limitations of the unchanged help
 not instructions to call them with a new schema. The scoped adapter now provides a native plan issuer,
 finite/week rendering, grants-first composition, explicit current bindings, direct live collection,
 worker-side same-RU-boot120s deadline and a bound login installer with stronger no-replay history.
-Native stage terminal translation, scoped finish/verifier integration and final physical acceptance
-remain incomplete; there is still no qualified APPLY CLI or production accepted-generation receipt.
+At that checkpoint, native stage terminal translation and scoped finish/verifier integration were
+incomplete. R2 subsequently implements them; final physical acceptance is still missing, and there
+is no qualified APPLY CLI or production accepted-generation receipt.
 
 `authorize_production(request)` now verifies a canonical effect-bound detached SSH signature against
 the existing pinned operator public key, with a restricted namespace and expiry. No signature was
@@ -276,7 +283,8 @@ Partial switch and post-switch recovery are not automatically treated as rollbac
 ## Fourteen-stage backend interface
 
 `ProductionBackend` is a Protocol only: `inspect`, `persist_intent`, `execute_once`, `verify_readback`,
-`persist_terminal`. There is no concrete implementation. `Intent` / `build_intent()` bind stage,
+`persist_terminal`. R1.1 itself has no concrete implementation; R2 uses the existing `StageExecutor`,
+not a replacement protocol. `Intent` / `build_intent()` bind stage,
 operation, immutable plan, exact own resources, consumers where applicable and ancestor preservation.
 Each `StageContract` requires independent readback and terminal receipt; every changing stage
 requires durable intent, explicit scope, UNKNOWN handling and no automatic replay.

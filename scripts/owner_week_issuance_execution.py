@@ -344,6 +344,7 @@ def native_executor_request(filename):
     from scripts import owner_week_operator_approval as approval
     from scripts import owner_week_preflight as preflight
     core = issuance.core
+    preparation_started = time.monotonic_ns()
     filename = Path(filename).absolute()
     binding = core.binding(filename)
     core.require(os.geteuid() != 0 and binding['uid'] == os.geteuid() and binding['mode'] == 0o600 and
@@ -382,6 +383,12 @@ def native_executor_request(filename):
     evidence.mkdir(mode=0o700)
     live = preflight.collect_authenticated(previous.descriptor.value, generation, value['tools'], previous_root,
                                           value['login_source'], evidence)
+    collection_finished = time.monotonic_ns()
+    sandbox.save(root / 'runner-collection-timing.json', dict(scope='DIAGNOSTIC_NOT_ADMISSION', boot_id=boot(),
+        preparation_started_monotonic_ns=preparation_started,
+        collection_started_monotonic_ns=live._started_monotonic_ns,
+        collection_finished_monotonic_ns=collection_finished,
+        collection_duration_ns=collection_finished - live._started_monotonic_ns))
     candidate = contract.issue_candidate(previous, created, config['operation'], value['ports'],
         live.value['RU']['units'], value['tools'], previous_root)
     observations = native.collect_inputs(previous, candidate, value['tools'], previous_root, evidence)
@@ -420,17 +427,30 @@ def native_executor_request(filename):
     executor = backend.StageExecutor(pinned, candidate, previous, inventory, admission, root, authorization=request)
     executor.authorize()
     executor.reserve(int(time.time()))
+    sandbox.save(root / 'runner-preparation-timing.json', dict(scope='DIAGNOSTIC_NOT_STAGE_TERMINAL', boot_id=boot(),
+        collection_started_monotonic_ns=live._started_monotonic_ns,
+        prepared_monotonic_ns=time.monotonic_ns(), operation=config['operation']))
     return executor
 
 
 def run_native_executor(filename):
     from scripts import owner_week_operator_approval as approval
+    from scripts import owner_week_production_contract as contract
     executor = native_executor_request(filename)
     preboot = executor.native_preboot()
-    result = executor.continue_native_execution()
+    technical = executor.authorization.configuration.value.get('technical_pre_switch', False)
+    result = executor.continue_native_execution(technical=True) if technical else executor.continue_native_execution()
     if result.get('continuation') == 'INDEPENDENT_RESOLUTION_REQUIRED':
         return dict(scope=approval.DISPOSABLE_SCOPE, status='UNKNOWN', replay='FORBIDDEN',
                     operation=executor.candidate.value['operation'], production_effects=False)
+    if technical:
+        sandbox.require(result.get('technical_complete') is True, 'ISSUANCE_NATIVE_TECHNICAL_INCOMPLETE')
+        terminal = result['state']['effective_terminals'][contract.adapter.STAGES.index('SWITCH_CONSUMERS')]
+        return dict(scope=approval.DISPOSABLE_SCOPE, status='NATIVE_TECHNICAL_COMPLETE_NOT_QUALIFIED',
+            operation=executor.candidate.value['operation'], preboot=preboot,
+            native_switch=terminal['native_switch'],
+            collection_started_monotonic_ns=executor.inventory['collector']['local_clock']['started_monotonic_ns'],
+            production_effects=False, physical_qualification=False, natural_renewal_acceptance=False)
     proof = executor.read_native_generation(expected_scope=approval.DISPOSABLE_SCOPE)
     return dict(scope=approval.DISPOSABLE_SCOPE, status='NATIVE_CHAIN_ACCEPTED',
         operation=executor.candidate.value['operation'], generation_readback=proof,
@@ -1777,11 +1797,13 @@ def prepare_native_runner_input(value):
     config = value['configuration']
     sandbox.require(config['fixture_operation'] == specification['fixture_operation'] and
         config['scope'] == approval.DISPOSABLE_SCOPE and config['production_credentials'] == [] and
+        config.get('technical_pre_switch', False) == specification.get('technical_pre_switch', False) and
         re.fullmatch(r'recovery-\d{8}-\d{6}-[a-f0-9]{8}', config['operation']), 'ISSUANCE_NATIVE_RUNNER_INPUT_OPERATION')
     capsule = issuance.read(TEST / 'source-manifest.json')
     runner = '/opt/fc-source/scripts/owner_week_issuance_execution.py'
     sandbox.require(config['source_capsule'] == capsule and config['runner'] ==
-        dict(path=runner, sha256=capsule['scripts/owner_week_issuance_execution.py']) and
+        dict(path=runner, **issuance.core.binding(runner)) and
+        config['runner']['sha256'] == capsule['scripts/owner_week_issuance_execution.py'] and
         config['runtime_bindings']['RU'] == runtime.native_runtime_binding('RU'), 'ISSUANCE_NATIVE_RUNNER_INPUT_SOURCE')
     root = Path(value['predecessor_root'])
     sandbox.require(root.parent == login.HOME / 'native' and root.name.startswith('initial-fixture-') and
@@ -1942,6 +1964,7 @@ def guest_action(action, request):
         if role == 'RU':
             result['operator_public_key'] = dict(path=str(login.HOME / 'identity.pub'),
                 **issuance.core.binding(login.HOME / 'identity.pub'))
+            result['runner'] = dict(path=str(Path(__file__).resolve()), **issuance.core.binding(__file__))
         return result
     if action == 'issuance-native-initial-schedule':
         return native_initial_schedule(request['consumer'])

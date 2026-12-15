@@ -1,4 +1,24 @@
-# Finite emergency OWNER continuity — 14 December 2026
+# Finite emergency OWNER continuity
+
+## Current emergency — 15 December 2026
+
+The14December operation below expired and is historical, not the live predecessor or a rollback.
+Actual current operation: `recovery-20261215-133058-8770398f`; plan
+`62e8dc910cbfae487a8800d3903468f74a63879372635fd643f496af654a2a7e`.
+Authority/effects/readback: `/mnt/data/family-connect-work/emergency-owner-20261215T1330Z/REPORT.md`
+and its immutable `OPERATOR.md`/`review-before-apply.json`. Preserve that OWNER, consumed receipts,
+original historical failures and both generations' authority. No R2 production apply occurred.
+
+Actual owner.json expiry16December13:14:59UTC; HTTP stop13:14:30; grants/carriers13:15:00;
+forward headroom12:44:59. Local readback15December14:25: active/NRestarts0. Strict current read
+14:25:23 confirms natural scheduled1797342538/CLEANED3/3/no owners/CRL27591, expiry17:49:26UTC,
+due16:19:26UTC. Read-only post-due observation is scheduled16:35 against the new plan. Neither
+sandbox qualification nor a source push guarantees production renewal or extends OWNER lifetime.
+NL1 emergency connection/DNS/HTTPS/egress PASS is retained at its observation time; NL2 traffic
+FAIL remains separate and open. Control RPC/active services do not qualify NL2 traffic.
+[Current R2 report and remaining gates](../releases/2026-12-15-owner-native-terminal-r2.md).
+
+## Historical emergency — 14 December 2026
 
 ## Applied scope and authority
 

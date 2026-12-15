@@ -1,0 +1,114 @@
+# OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — 15 December
+
+## Current boundary
+
+Single session, existing dad9 branch; no delegation, new framework/dispatcher/ledger or production
+apply. Entry checkout main4055470d is not the selected worktree. Actual running checkout was clean
+012818735b40ac47c61416ecfa6d3cd775857771; executablebe7fb88d03df8bd27733059209fb13dbff1ac846.
+All39 checkout/frozen/running files matched before intervention.19 ran unchanged to its own terminal.
+
+Physical19 fixture `preview-sandbox-4c53bc6425fc44f0` is **NO_GO**. Its original producer FAIL,
+attempt0 UNKNOWN/no result, independent refusal, disks and test authority remain immutable.
+Operation `recovery-20261215-145938-d9e4990c` is consumed, not a retry candidate.
+First concrete refusal: `verify_disposable_environment` calls `read_bound(config['runner'])`,
+but the producer supplied path/hash only, omitting uid/gid/mode. Actual stopped RU stderr raises
+`KeyError: uid` at `executor.authorize`, before `reserve` and native-stage execution. Guest runner
+metadata is993:993/0644. The retained native-plan journal is empty; interruption count0.
+
+## Effects, timings and unknowns
+
+- Initial fixture preparation, PAM login/OLD OWNER, both routes/consumers and genuine initial
+  scheduled1797337810/strict distributed current material completed. This is OLD, not NEW acceptance.
+- Natural due was15:00:38UTC. Quiet observation and runner preparation started14:59:38UTC.
+  Authenticated collect's saved wall timestamps are14:59:38–14:59:44; do not call6s a precise
+  monotonic duration. Local native plan and test approval were written; native effects did not begin.
+- Actual collect→switch is **NOT_MEASURED**, not0s/PASS. NEW issuance,14-stage terminal chain,
+  process-death/concurrency recovery, logout/relogin and next-renewal accepted reader are unqualified.
+- Runtime duration9104.494s. Flush3/3 and process cleanup pass. All three guests required bounded
+  forced stop; this fails the existing graceful-poweroff gate. Missing guest udev/input rules and
+  absent Power Button registration were observed before termination, without modifying live images.
+- The external native validator correctly returned NO_GO. Missing result remains UNKNOWN; no
+  receipt, ACK, issuance timestamp or failure history was rewritten.42-pin preservation remains required.
+
+Private continuation evidence: `/mnt/data/family-connect-work/native-r2-continuation-20261215T1430Z/`.
+`physical19-diagnosis.json` binds seven original reports and four stopped-disk diagnostic reads.
+The original attempt remains under `owner-native-terminal-r2-20261214T1730Z/native-image-preboot-19/`.
+
+## Corrections and verification
+
+The guest boundary now exports the actual complete runner binding; host configuration checks its
+shape, source/path and non-root0644 custody, and runner preparation compares it with the real file.
+The existing strict `read_bound` permission/hash check is not weakened. A red regression reproduces
+the omitted metadata; positive and missing/foreign/writable/changed-source cases pass after correction.
+
+Finalization requests systemd poweroff through the existing guarded guest channel, after boundary,
+sync and response publication. Host acceptance requires both request acknowledgement and QEMU exit0;
+a missing ACK, timeout or nonzero exit is not graceful. This does not depend on ACPI input/udev.
+Offline order/exit regressions pass; actual short-guest confirmation is still required.
+
+The same native dispatcher has a signed-disposable-only technical bound after RESTORE_OWN_TIMERS.
+The existing launcher can omit natural waits only in that explicitly marked technical fixture.
+It retains original120s admission, real source/key/permission checks, all pre-switch actions,
+four declared interruption points and concurrency checks. It cannot reach scheduled-issuance or
+accepted-generation stages, produce a full qualification, or enable production. Preparation and
+collection timing artifacts are diagnostic only, never additional receipts or refreshed admission.
+This is the next short check, not another hours-long acceptance attempt.
+
+342 focused checks pass in14.33s in the existing locked environment with retained fixtures and
+pinned isolated image. An earlier unconfigured run had287PASS/53SKIP and is not the exact gate.
+The39-file frozen source is unchanged across the mandatory full retained test-file set:
+2452PASS/3FAIL/1root-onlySKIP/4subtests in338.67s. All three failures are test socket paths exceeding
+AF_UNIX length under the long LinuxData basetemp (one direct bind, two observer-ready absences).
+The exact three cases pass in0.46s with short `/mnt/data/fc-r2-gate`, with no source/test change or
+weakened assertion; do not describe the original full invocation as zero-failure. Root isolation
+separately passes3 tests and all7 real credential variants in the same pinned image. Thus2455
+non-root cases have passing exact-source results; the original setup failures remain retained.
+No unchanged large suite is rerun for that environment-only path correction. Physical technical
+confirmation is still pending; SOURCE/OFFLINE is not PHYSICAL acceptance.
+
+## Fixed completion scope and duration
+
+The authoritative scope is the existing14-stage table and `validate_native_file`: native command
+receipts/resolutions; OLD/NEW and four consumers on both NLs; HTTP drain; original monotonic
+collect→completed-switch<120s; four specified process-death points, concurrent-lock refusal and
+no replay; genuine NEW scheduled issuance/current material; logout/relogin; independent accepted
+reader after the next natural renewal; flush3/3, graceful poweroff3/3 and confirmed cleanup.
+No obligation is added and the historical component16/16 is not substituted.
+
+Before another full attempt: finish active corrections/short checks, then report actual setup cost,
+first natural wait (~2h29m after initial issuance), native transition (switch<120s, runner bound600s),
+second natural wait (~2h30m after NEW issuance), and final readers/logout/cleanup (~5–15m estimate).
+19's conditional17:35–17:45UTC finish estimate was invalidated by its first refusal; it is not pending.
+
+## Production continuity and review
+
+Authoritative emergency report is
+`/mnt/data/family-connect-work/emergency-owner-20261215T1330Z/REPORT.md`.
+Current predecessor `recovery-20261215-133058-8770398f`, plan
+`62e8dc910cbfae487a8800d3903468f74a63879372635fd643f496af654a2a7e`.
+14:25:23UTC independent strict read: scheduled1797342538/COMMITTED/CLEANED3/3/no owners,
+CRL27591, expiry17:49:26UTC, due16:19:26UTC. Actual owner.json expiry16December13:14:59UTC,
+HTTP stop13:14:30, grants/carriers13:15:00, forward headroom12:44:59. OWNER is active with
+PID3671802/Invocationaabf97c0e723426e842b3a45d6f43bda/NRestarts0. A bounded read-only observation
+is scheduled16:35UTC using the new plan, not the retired14December plan.
+
+New predecessor read-only preparation succeeds. Separate actual authenticated collection at14:35
+validates in15.516980s with no effects/switch/authority; its inventory is now historical, not reusable
+admission. It is not a guest timing proof. Preliminary candidate resources are not installed.
+NL1's emergency client-path PASS is retained at its original time; NL2 traffic FAIL is a separate open
+incident. Successful strict/control reads do not repair that failure. No restart, TTL/policy change,
+manual renewal, key change, production deployment, product version or public artifact/catalog change.
+
+Remaining production gate: complete exact-source physical qualification, new immutable review bound
+to the actual15December predecessor/current material, separate operator effect-bound approval and
+fresh original-window admission in an explicitly authorized production block. The expired predecessor
+is not rollback. Current emergency OWNER and all consumed receipts are preserved; rollback is not
+automatic, and development success does not extend its lifetime.
+
+## Storage and retention
+
+At entry, free root11,135,221,760B/8,582,819inodes; LinuxData18,947,239,936B/18,564,024inodes.
+At14:28:13UTC, root11,126,321,152B/8,582,778 and LinuxData18,940,960,768B/18,564,000.
+Retain19's exact original failure/authority and prior UNKNOWN chains. New scratch stays on LinuxData;
+shared dependencies/base images are reused. End-of-task storage, own scratch retirement and any
+>1GiB retained growth must be appended after gates/short checks, not inferred from source push.

@@ -1,5 +1,36 @@
 # Текущее состояние / Current state
 
+## Current R2 continuation — 15 December, single session
+
+Selected task remains OWNER-NATIVE-TERMINAL-CONTINUATION-R2; production apply is excluded.
+Physical19/executablebe7fb88d/checkpoint01281873 is terminal NO_GO, not running or replayable.
+Its unchanged39-file source, original UNKNOWN/result, three disks and authority are retained.
+Quiet-state → preparation → authenticated collector completed;14:59:38–14:59:44UTC is the
+collector's wall-clock interval, NOT a monotonic collect→switch measurement. Before reservation,
+disposable authorization failed because the runner binding omitted uid/gid/mode (`KeyError: uid`).
+No native-stage journal entries or planned test interruptions exist; no switch was measured.
+Flush3/3 and process/container cleanup pass; graceful poweroff fails3/3 (bounded forced stop).
+The source correction retains real guest runner metadata and uses explicit guest systemd poweroff,
+not an unproven ACPI-input path.342 focused checks pass. The unchanged frozen full set yields2452PASS,
+one separately passed root-only skip and three long-AF_UNIX-path setup failures; all three pass in
+the targeted short-LinuxData-path rerun. The isolated root suite passes3 tests/7 credential variants.
+Short technical VM confirmation is pending. The existing dispatcher has a disposable-only bounded
+technical mode, ending after restore-own-timers with NOT_QUALIFIED; no new dispatcher or ledger.
+Do not launch another multi-hour run until early preparation, native pre-switch costs and final
+poweroff have been checked. Full14-stage/NEW issuance/recovery/login/next-renewal acceptance remains open.
+
+Actual production predecessor is emergency15December `recovery-20261215-133058-8770398f`, not
+the expired14December operation.14:25:23UTC independent read confirms scheduled1797342538,
+COMMITTED/CLEANED3/3/CRL27591, expiry17:49:26UTC/due16:19:26UTC. Actual bound OWNER expiry is
+16December13:14:59UTC; HTTP stop13:14:30, grants13:15:00, forward headroom12:44:59. Local readback:
+active PID3671802/Invocationaabf97c0e723426e842b3a45d6f43bda/NRestarts0. Read-only post-due observation
+is scheduled16:35UTC against the new plan. NL1 emergency client PASS and separate NL2 traffic FAIL
+are retained without promotion from control RPC. No production service/policy/version/catalog changed.
+[Current matrix and remaining gate](operators/owner-successor-from-emergency.md#native-completion-matrix)
+· [Exact continuation](releases/2026-12-15-owner-native-terminal-r2.md).
+
+## Historical checkpoints — not active NEXTs
+
 Fresh19 is sealed and ready for its one physical launch from executablebe7fb88d03df8bd27733059209fb13dbff1ac846,
 pushed/remote-verified. The unchanged39-file capsule passes2442 locked-environment checks in367.76s;
 the sole root-only case passes separately with7 actual credential variants. Both lockfiles match.

@@ -17,6 +17,49 @@ from scripts import owner_week_issuance_launch as launch
 from test_owner_week_issuance_launch import composition
 
 
+@pytest.mark.parametrize('defect', [None, 'missing-uid', 'root-owner', 'writable', 'changed-source'])
+def test_native_configuration_preserves_guest_runner_metadata_for_bound_read(tmp_path, monkeypatch, defect):
+    from scripts import owner_week_operator_approval as approval
+    capsule = {'scripts/owner_week_issuance_execution.py': launch.sha(execution.__file__)}
+    source = tmp_path / 'runner.py'
+    source.write_bytes(Path(execution.__file__).read_bytes())
+    source.chmod(0o644)
+    runner = dict(path='/opt/fc-source/scripts/owner_week_issuance_execution.py',
+        **execution.issuance.core.binding(source))
+    if defect == 'missing-uid':
+        del runner['uid']
+    elif defect == 'root-owner':
+        runner['uid'] = 0
+    elif defect == 'writable':
+        runner['mode'] = 0o666
+    elif defect == 'changed-source':
+        runner['sha256'] = '0' * 64
+    roles = {}
+    observations = {}
+    for role in launch.issuance.ROLES:
+        private = ['offline-test-key']
+        roles[role] = dict(source_capsule=capsule,
+            custody=dict(native_disposable=True, foreign_private_keys=False, private_key_files=private),
+            offline=dict(native_disposable=True, foreign_private_keys=False, private_key_files=private,
+                hashes={'etc/fc-native-authority.pem': 'a' * 64, 'etc/fc-native-host.pub': 'b' * 64}))
+        observations[role] = dict(boot_id='offline-' + role)
+    observations['RU'].update(runner=runner, operator_public_key={'scope': 'OFFLINE_ONLY'})
+    custody = dict(network={'mode': 'none'}, mounts=[], approved_mounts=[])
+    monkeypatch.setattr(launch, 'native_image_custody', lambda root: (dict(roles=roles), capsule, custody))
+    monkeypatch.setattr(launch.runtime, 'executor_source_manifest', lambda value: {'offline.py': 'c' * 64})
+    monkeypatch.setattr(approval, 'verify_disposable_network', lambda *args: None)
+    (tmp_path / 'launch.intent.json').write_text(json.dumps(dict(images={role: 'd' * 64 for role in roles})))
+    (tmp_path / 'issuance-mode.json').write_text(json.dumps(dict(operation='offline-only')))
+    (tmp_path / 'native-executor.json').write_text('{}')
+    if defect:
+        with pytest.raises(ValueError, match='ISSUANCE_NATIVE_RUNNER_BINDING'):
+            launch.native_configuration(tmp_path, observations, {}, 'offline-operation')
+        return
+    result = launch.native_configuration(tmp_path, observations, {}, 'offline-operation')
+    assert result['runner'] == runner
+    assert execution.issuance.core.read_bound(source, result['runner']) == source.read_bytes()
+
+
 @pytest.mark.parametrize('label,operation', [('initial', None), ('admission', 'offline-operation')])
 def test_native_boundary_readbacks_are_retained_before_validation_refusal(tmp_path, monkeypatch, label, operation):
     observations = {role: dict(scope='OFFLINE_ONLY', role=role) for role in launch.issuance.ROLES}

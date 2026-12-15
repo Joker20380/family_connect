@@ -56,6 +56,33 @@ def test_final_issuance_capsule_contains_the_same_native_executor_sources(tmp_pa
     assert runtime.verify_capsule(tmp_path / 'capsule', manifest) == manifest
 
 
+@pytest.mark.parametrize('authorized', [False, True])
+def test_technical_dispatch_stops_after_timer_restore_without_wait_or_acceptance(monkeypatch, authorized):
+    from types import SimpleNamespace
+    from scripts import owner_week_backend_primitives as primitives
+    executor = object.__new__(backend.StageExecutor)
+    executor.native = object.__new__(primitives.PinnedPrimitives)
+    executor.native.scoped = {}
+    executor.authorization = object.__new__(approval.DisposableApprovalRequest) if authorized else None
+    if authorized:
+        object.__setattr__(executor.authorization, 'configuration', contract.FrozenDocument.freeze(
+            dict(technical_pre_switch=True)))
+    executor.candidate = contract.FrozenDocument.freeze(dict(operation='offline-only'))
+    executor.admission = None
+    count = contract.adapter.STAGES.index('OBSERVE_SCHEDULED_SERVICES')
+    state = dict(unknown=[], reservation={'scope': 'OFFLINE_ONLY'}, intents=[{} for unused in range(count)],
+        effective_terminals=[dict(outcome='APPLIED') for unused in range(count)])
+    executor.store = SimpleNamespace(inspect_operation=lambda operation: state)
+    monkeypatch.setattr(backend.transition, 'verify_journal', lambda *args: None)
+    monkeypatch.setattr(executor, 'execute_native_stage', lambda *args: pytest.fail('must not dispatch beyond technical bound'))
+    if authorized:
+        result = executor.continue_native_execution(technical=True)
+        assert result == dict(state=state, technical_complete=True, physical_qualification=False)
+    else:
+        with pytest.raises(core.Rejected, match='NATIVE_TECHNICAL_DISPOSABLE_ONLY'):
+            executor.continue_native_execution(technical=True)
+
+
 def test_offline_post_switch_material_wait_does_not_dispatch_or_refresh_admission(monkeypatch):
     from scripts import owner_week_backend_primitives as primitives
     native = object.__new__(primitives.PinnedPrimitives)

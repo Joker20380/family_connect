@@ -4,12 +4,12 @@ Selected14December2026, development/isolated qualification only. No production s
 by this block. It supersedes earlier completed-iteration development STOPs, not their failure verdicts.
 The executor remains `owner_week_production_backend` with the R1.1 durable ledger.
 
-## Current predecessor
+## Current predecessor — 15 December
 
-- Operation `recovery-20261214-123559-259a9be5`; applied source `9a110069a42a1f3a6f6805717551e7f68eb76a27`.
-- Plan SHA256 `8206a1d998905141bf315cf17d48ae6e01473fbb894805ee05468bf733eee560`.
-- Forward expiry15December12:29:59UTC; HTTP stop-dispatch12:29:30; grants/carriers12:30:00.
-- Preserve live resources and consumed receipts. The7December generation is not the current predecessor.
+- Operation `recovery-20261215-133058-8770398f`; authoritative private emergency report15December.
+- Plan SHA256 `62e8dc910cbfae487a8800d3903468f74a63879372635fd643f496af654a2a7e`.
+- Actual bound forward expiry16December13:14:59UTC; HTTP stop13:14:30; grants/carriers13:15:00.
+- Preserve live resources and consumed receipts. Both7December and expired14December are historical.
 - Its acceptance scope is `FINITE_EMERGENCY_CHANNEL`, never general2B.1 or login-persistence acceptance.
 
 `owner_week_generation.load_emergency` validates bound private plan/runtime/owner, grant and service
@@ -25,6 +25,15 @@ NL1/NL2 order. Preparation is not reservation. Final live inventory and the work
 guard are still mandatory; an earlier inventory must not be relabelled fresh.
 
 ## Evidence and current gates
+
+Current15December: source implements the complete scoped native stage path, but physical19 is
+retained NO_GO before reservation (`runner` uid/gid/mode omission); final poweroff was forced3/3.
+Corrected metadata and explicit systemd shutdown have source/offline tests, not PHYSICAL PASS.
+The next step is a bounded technical check on exact executable images before any full natural wait.
+The current matrix below supersedes historical implementation gaps; it does not supersede original
+failure outcomes. [Exact current report](../releases/2026-12-15-owner-native-terminal-r2.md).
+
+### Historical R1/R2 source checkpoints
 
 R2 continuation14December supersedes the R1 implementation-gap descriptions below for grants and route staging.
 `DurableDispatch` has immutable semantic resolutions and no-replay continuation; exact NL1/NL2 grants
@@ -47,7 +56,7 @@ binding, timer and material readbacks can run without a new effect permit; this 
 apply, restore or any other mutation. All modifying entry points retain the original guards.
 See [R2 current report](../releases/2026-12-14-owner-native-terminal-r2.md).
 
-Current result: **SOURCE PARTIAL; OFFLINE checks PASS; complete PHYSICAL NOT_RUN;
+Historical result at that checkpoint: **SOURCE PARTIAL; OFFLINE checks PASS; complete PHYSICAL NOT_RUN;
 PRODUCTION_APPLICABILITY NO_GO**. This is a working checkpoint, not a completed successor backend.
 
 `owner_week_native_plan.issue` uses current RU/NL observations and binds the real administrative
@@ -76,22 +85,32 @@ confirmed termination. Real user-systemd installation/logout/relogin for this so
 
 ### Native completion matrix
 
-| Stage | Status | Concrete boundary / remaining evidence |
+Current15December, not the historical R1 implementation table. All rows have scoped source/offline
+implementation; none has a complete physical19 stage receipt, because19 stopped before reservation.
+Required next proof is the unchanged full exact-source qualification, not component16/16.
+
+| Stage | Implementation | Physical evidence still required |
 | --- | --- | --- |
-| VALIDATE_PREDECESSOR | IMPLEMENTED scoped source/read-only | `load_scoped_predecessor`, consumed receipt/hash checks; no general2B.1 promotion |
-| LIVE_PREFLIGHT | IMPLEMENTED read-only | `collect_authenticated`, `validate_final_inventory`; live run16.746s, no switch |
-| PREPARE_NEW_GENERATION | PARTIAL | `install_successor_grant(NL1/NL2)`; independent terminal adoption/continuation missing |
-| STAGE_NEW_ROUTE | PARTIAL | `install_ru_route`, `start_parallel_owner`; grants precede RU/OWNER, compound-stage terminal bridge missing |
-| VERIFY_NEW_ROUTE | PARTIAL | Scoped pinned `verify_route`; final executor physical route receipts missing |
-| STAGE_CONSUMERS | PARTIAL | Scoped `Recovery.stage`, exact four mounts/helpers; native ledger terminal bridge missing |
-| QUALIFY_CONSUMERS | PARTIAL | Scoped `Recovery.qualify`; component matrix passed, full executor linkage missing |
-| PREPARE_LOGIN_LAUNCHER | PARTIAL | Bound accepted `--install/--verify`, UNKNOWN guards; exact resource catalog/physical login missing |
-| SWITCH_CONSUMERS | PARTIAL | Same original live window passed to worker; actual switch/drain/partial-outcome physical proof missing |
-| VERIFY_BINDINGS | PARTIAL | Existing semantic namespace/socket readback; stage terminal translation missing |
-| RESTORE_OWN_TIMERS | PARTIAL | Own-prestate checks and scoped strict/finish-current route bridge implemented; complete native acceptance missing |
-| OBSERVE_SCHEDULED_SERVICES | PARTIAL | WAITING/no-NOOP and scoped verifier dispatch implemented; new native issuance missing |
-| VERIFY_CURRENT_MATERIAL | PARTIAL | Strict crypto/material validator retained; complete scoped execution readback missing |
-| ACCEPT_NEW_GENERATION | NOT_IMPLEMENTED for native effects | Existing final receipt is OFFLINE_CONTRACT_ONLY, not a production accepted-generation receipt |
+| VALIDATE_PREDECESSOR | SOURCE/OFFLINE: scoped/disposable loaders and native stage acceptance | Stage terminal; initial19 loader success is not a stage terminal |
+| LIVE_PREFLIGHT | SOURCE/OFFLINE: authenticated collector, immutable original window | Stage terminal and actual collect→switch;19 collect alone is not acceptance |
+| PREPARE_NEW_GENERATION | SOURCE/OFFLINE: two grants, independent resolutions, no replay | Both native grants and specified process-death/concurrency recovery |
+| STAGE_NEW_ROUTE | SOURCE/OFFLINE: RU preparation/OWNER command bridge and live resources | OLD/NEW both-NL route effects and independent terminals |
+| VERIFY_NEW_ROUTE | SOURCE/OFFLINE: scoped pinned verifier and semantic acceptance | Actual new route receipts bound to final executor |
+| STAGE_CONSUMERS | SOURCE/OFFLINE: four carriers/mounts/helpers and terminal bridge | Native four-consumer staging on both NLs |
+| QUALIFY_CONSUMERS | SOURCE/OFFLINE: scoped real consumer contracts | OLD/NEW × four consumers × both NLs in full run |
+| PREPARE_LOGIN_LAUNCHER | SOURCE/OFFLINE: bound installer, catalog and independent ownership | Actual install plus logout/relogin of final generation |
+| SWITCH_CONSUMERS | SOURCE/OFFLINE: original120s worker guard, drain and interruption resolution | Actual completed switch<120s, HTTP drain and no replay |
+| VERIFY_BINDINGS | SOURCE/OFFLINE: namespace/socket/unit semantic acceptance | Independent post-switch bindings for four consumers |
+| RESTORE_OWN_TIMERS | SOURCE/OFFLINE: own-prestate, strict-current and finish-current bridge | Only own holds restored with original definitions |
+| OBSERVE_SCHEDULED_SERVICES | SOURCE/OFFLINE: native observer, no NOOP substitution | Genuine NEW scheduled issuance and independent launcher/child proof |
+| VERIFY_CURRENT_MATERIAL | SOURCE/OFFLINE: strict crypto/material and stage acceptance | NEW current material, CLEANED3/3 and no owners |
+| ACCEPT_NEW_GENERATION | SOURCE/OFFLINE: native generation writer and independent reader | Full qualification receipt, relogin and reader after later natural renewal |
+
+The bounded technical mode ends after RESTORE_OWN_TIMERS and is always NOT_QUALIFIED; it does
+not satisfy the last three rows or replace the full path. Independent final qualification also
+requires confirmed flush, graceful shutdown, cleanup and preserved authority. Production remains NO_GO.
+
+### Historical R1 limitations and component evidence
 
 At the historical R1 checkpoint, the first unclosed execution boundary was native stage acceptance: `DurableDispatch` deliberately
 retains `effect_outcome=UNKNOWN` without an independent semantic terminal. It cannot safely proceed

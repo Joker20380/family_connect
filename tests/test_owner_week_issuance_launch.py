@@ -178,7 +178,8 @@ def test_actual_issuance_integration_seam_corruption(monkeypatch, defect):
         validator.validate_physical(report)
 
 
-def test_offline_native_full_launcher_composes_initial_schedule_existing_executor_and_reader(tmp_path, monkeypatch):
+@pytest.mark.parametrize('technical', [False, True])
+def test_offline_native_full_launcher_composes_initial_schedule_existing_executor_and_reader(tmp_path, monkeypatch, technical):
     calls = []
     operation = 'scheduled-100-0123456789abcdef'
     baseline = dict(root='/home/fc-login/native/initial-fixture-offline', manifest_sha256='1' * 64)
@@ -201,14 +202,16 @@ def test_offline_native_full_launcher_composes_initial_schedule_existing_executo
             if action == 'issuance-snapshot':
                 return dict(transaction=dict(operation_id=operation)) if self.role == 'RU' else {}
             if action == 'issuance-native-materials':
-                return dict(next_due=100, scope='OFFLINE_ONLY')
+                return dict(next_due=launch.time.time() + 10000 if technical else 100, scope='OFFLINE_ONLY')
             if action == 'issuance-native-runner-prepare':
                 return dict(path='/home/fc-login/native/offline.request.json')
             if action == 'issuance-native-runner-status':
-                return dict(running=False, result=dict(status='NATIVE_CHAIN_ACCEPTED', scope='OFFLINE_ONLY'))
+                return dict(running=False, result=dict(status='NATIVE_TECHNICAL_COMPLETE_NOT_QUALIFIED'
+                    if technical else 'NATIVE_CHAIN_ACCEPTED', scope='OFFLINE_ONLY'))
             return dict(scope='OFFLINE_ONLY')
     guests = {role: OfflineGuest(role) for role in launch.issuance.ROLES}
     launch.issuance.write(tmp_path / 'new.json', dict(ports=dict(nl1=52212, nl2=52196)))
+    launch.issuance.write(tmp_path / 'native-executor.json', dict(technical_pre_switch=technical))
     monkeypatch.setattr(launch, 'wait_cycle', lambda *args, **kwargs: cycle)
     monkeypatch.setattr(launch, 'wait_native_collect_boundary', lambda root, controller:
         calls.append(('RU', 'offline-collect-boundary', {})) or dict(scope='OFFLINE_ONLY'))
@@ -216,8 +219,10 @@ def test_offline_native_full_launcher_composes_initial_schedule_existing_executo
         dict(scope='DISPOSABLE_NATIVE_QUALIFICATION_ONLY', operation=name))
     monkeypatch.setattr(launch, 'complete_native_execution', lambda root, guests, report, filename:
         dict(report, status='OFFLINE_COMPOSITION_ONLY', completion_filename=filename))
+    monkeypatch.setattr(launch, 'wait_native_login_evidence', lambda *args, **kwargs: dict(scope='OFFLINE_ONLY'))
+    monkeypatch.setattr(launch.time, 'sleep', lambda seconds: pytest.fail('must not wait for a technical natural due'))
     report = launch.native_initial_execution(tmp_path, guests, dict(scope='OFFLINE_ONLY'))
-    assert report['status'] == 'OFFLINE_COMPOSITION_ONLY'
+    assert report['status'] == ('NATIVE_TECHNICAL_COMPLETE_NOT_QUALIFIED' if technical else 'OFFLINE_COMPOSITION_ONLY')
     assert [entry[2]['generation'] for entry in calls if entry[1] == 'stage'] == ['old']
     actions = [entry[1] for entry in calls]
     assert actions.index('issuance-native-boundary') < actions.index('issuance-native-initial-seed')
@@ -229,8 +234,12 @@ def test_offline_native_full_launcher_composes_initial_schedule_existing_executo
     assert [entry[2]['consumer'] for entry in calls if entry[1] == 'issuance-native-initial-schedule'] == ['directory', 'renewal']
     assert [entry[0] for entry in calls if entry[1] == 'issuance-native-initial-expiry'] == list(launch.issuance.ROLES)
     assert [entry[1] for entry in calls].count('issuance-native-runner-start') == 1
-    assert calls[-1][1] == 'issuance-native-runner-status'
-    assert report['completion_filename'] == '/home/fc-login/native/offline.request.json'
+    assert calls[-1][1] == ('login-native-close' if technical else 'issuance-native-runner-status')
+    if technical:
+        assert report['physical_qualification'] is False
+        assert 'completion_filename' not in report
+    else:
+        assert report['completion_filename'] == '/home/fc-login/native/offline.request.json'
     request = next(entry[2]['value'] for entry in calls if entry[1] == 'issuance-native-runner-prepare')
     assert request['production_effects'] is False
     assert request['predecessor_root'] == baseline['root']
@@ -317,6 +326,28 @@ def test_launch_intent_is_create_only(tmp_path):
     launch.durable_intent(path, dict(operation='one'))
     with pytest.raises(FileExistsError):
         launch.durable_intent(path, dict(operation='two'))
+
+
+@pytest.mark.parametrize('defect', [None, 'ack', 'exit', 'timeout'])
+def test_graceful_shutdown_requires_request_and_clean_guest_exit(defect):
+    from types import SimpleNamespace
+    import subprocess
+    calls = []
+    def request(action, _timeout):
+        calls.append(action)
+        return {} if defect == 'ack' else dict(accepted=True, mechanism='systemd-poweroff')
+    def wait(timeout):
+        calls.append(('wait', timeout))
+        if defect == 'timeout':
+            raise subprocess.TimeoutExpired('offline-qemu', timeout)
+        return 1 if defect == 'exit' else 0
+    guest = SimpleNamespace(request=request, process=SimpleNamespace(wait=wait))
+    if defect:
+        with pytest.raises((ValueError, subprocess.TimeoutExpired)):
+            launch.graceful_poweroff(guest)
+    else:
+        assert launch.graceful_poweroff(guest) == 'GRACEFUL_POWEROFF'
+    assert calls == ['poweroff'] + ([] if defect == 'ack' else [('wait', 15)])
 
 
 def test_offline_native_completion_requires_real_logout_and_later_health_calls(tmp_path, monkeypatch):

@@ -119,6 +119,14 @@ def wait_native_collect_boundary(root, controller):
     raise TimeoutError('ISSUANCE_NATIVE_PRECOLLECT_IDLE_TIMEOUT')
 
 
+def graceful_poweroff(guest):
+    response = guest.request('poweroff', _timeout=5)
+    sandbox.require(response == dict(accepted=True, mechanism='systemd-poweroff'),
+                    'ISSUANCE_POWEROFF_REQUEST_UNCONFIRMED')
+    sandbox.require(guest.process.wait(timeout=15) == 0, 'ISSUANCE_POWEROFF_NONZERO_EXIT')
+    return 'GRACEFUL_POWEROFF'
+
+
 def base_report(operation):
     return dict(status='FAIL', selected_native_consumer='actual-issuance', actual_scheduled_issuance='NOT_RUN',
         process_evidence='UNKNOWN', renewal_dispatch_attempted=False,
@@ -151,7 +159,16 @@ def native_configuration(root, observations, runtime_bindings, operation):
     from scripts import owner_week_production_backend as backend
     root = Path(root)
     prepared, capsule, custody = native_image_custody(root)
+    specification = issuance.read(root / 'native-executor.json')
+    technical = specification.get('technical_pre_switch', False)
+    sandbox.require(type(technical) is bool, 'ISSUANCE_NATIVE_TECHNICAL_MODE')
     runner_sha = capsule['scripts/owner_week_issuance_execution.py']
+    runner = observations['RU'].get('runner')
+    sandbox.require(type(runner) is dict and set(runner) == {'path', 'sha256', 'uid', 'gid', 'mode'} and
+        runner['path'] == '/opt/fc-source/scripts/owner_week_issuance_execution.py' and
+        runner['sha256'] == runner_sha and type(runner['uid']) is int and runner['uid'] > 0 and
+        type(runner['gid']) is int and runner['gid'] > 0 and runner['mode'] == 0o644,
+        'ISSUANCE_NATIVE_RUNNER_BINDING')
     authority = {value['offline']['hashes']['etc/fc-native-authority.pem'] for value in prepared['roles'].values()}
     sandbox.require(len(authority) == 1, 'ISSUANCE_NATIVE_IMAGE_AUTHORITY_DIVERGED')
     authority_sha = next(iter(authority))
@@ -175,12 +192,12 @@ def native_configuration(root, observations, runtime_bindings, operation):
             network=custody['network'], mounts=custody['mounts'],
             full_source_capsule_sha256=issuance.core.digest(issuance.core.canonical(capsule)),
             offline_image_sha256=issuance.read(root / 'launch.intent.json')['images'][role])
-    return dict(scope=approval.DISPOSABLE_SCOPE, operation=operation,
+    return dict(scope=approval.DISPOSABLE_SCOPE, operation=operation, technical_pre_switch=technical,
         fixture_operation=issuance.read(root / 'issuance-mode.json')['operation'],
         network_mode='QEMU_DIRECT_LINKS_NO_DEFAULT_ROUTE', production_credentials=[],
         preparation_custody_sha256=issuance.core.digest(issuance.core.canonical(custody)),
         authority_sha256=authority_sha, source_capsule=capsule, runtime_bindings=runtime_bindings,
-        runner=dict(path='/opt/fc-source/scripts/owner_week_issuance_execution.py', sha256=runner_sha),
+        runner=runner,
         targets=targets, image_preboot=images, approved_mounts=custody['approved_mounts'],
         concurrency_probe=dict(stage='PREPARE_NEW_GENERATION', index=0, boundary='AFTER_EFFECT_BEFORE_DURABLE_ACK'),
         interruptions=[dict(stage='PREPARE_NEW_GENERATION', index=0, boundary='AFTER_EFFECT_BEFORE_DURABLE_ACK'),
@@ -318,6 +335,9 @@ def complete_native_execution(root, guests, report, filename):
 def native_initial_execution(root, guests, report):
     controller = guests['RU']
     report['native_scope'] = 'DISPOSABLE_NATIVE_QUALIFICATION_ONLY'
+    specification = issuance.read(Path(root) / 'native-executor.json')
+    technical = specification.get('technical_pre_switch', False)
+    sandbox.require(type(technical) is bool, 'ISSUANCE_NATIVE_TECHNICAL_MODE')
     report['native_phase'] = 'PAM_AND_INITIAL_OWNER'
     report['native_login_prepare'] = controller.request('login-native-prepare')
     report['native_login_open'] = controller.request('login-native-open', attempt=1)
@@ -356,7 +376,7 @@ def native_initial_execution(root, guests, report):
     sandbox.save(Path(root) / 'native-initial-schedule.json', report['native_initial_schedule'])
     report['native_phase'] = 'NATURAL_DUE_WAIT_BEFORE_COLLECT'
     deadline = time.monotonic() + 10000
-    while time.time() < material['next_due'] - 60:
+    while not technical and time.time() < material['next_due'] - 60:
         sandbox.require(time.monotonic() < deadline, 'ISSUANCE_NATIVE_INITIAL_DUE_WAIT_EXHAUSTED')
         time.sleep(min(30, max(.1, material['next_due'] - 60 - time.time())))
         sample = controller.request('issuance-native-status')
@@ -398,6 +418,16 @@ def native_initial_execution(root, guests, report):
             break
         time.sleep(.5)
     report['native_executor_result'] = state
+    if technical:
+        sandbox.require(state['result'] and state['result']['status'] == 'NATIVE_TECHNICAL_COMPLETE_NOT_QUALIFIED',
+                        'ISSUANCE_NATIVE_TECHNICAL_NOT_COMPLETED_NO_REPLAY')
+        report['native_technical_login'] = wait_native_login_evidence(controller, prepared['path'], 1)
+        report['native_final_close'] = controller.request('login-native-close', attempt=1)
+        report['native_final_logout'] = wait_native_login_evidence(controller, prepared['path'], 1, closed=True)
+        report.update(status='NATIVE_TECHNICAL_COMPLETE_NOT_QUALIFIED', physical_qualification=False,
+            native_phase='TECHNICAL_ONLY_NO_NATURAL_RENEWAL_ACCEPTANCE')
+        sandbox.save(Path(root) / 'native-technical.json', report)
+        return report
     sandbox.require(state['result'] and state['result']['status'] == 'NATIVE_CHAIN_ACCEPTED',
                     'ISSUANCE_NATIVE_EXECUTOR_NOT_ACCEPTED_NO_REPLAY')
     report['native_phase'] = 'INDEPENDENT_ACCEPTED_GENERATION_READER'
@@ -525,10 +555,8 @@ def inside(root):
         report['shutdown'] = {}
         for role, guest in guests.items():
             try:
-                guest.monitor('system_powerdown')
-                guest.process.wait(timeout=15)
-                report['shutdown'][role] = 'GRACEFUL_POWEROFF'
-            except (OSError, subprocess.TimeoutExpired):
+                report['shutdown'][role] = graceful_poweroff(guest)
+            except (OSError, ValueError, subprocess.TimeoutExpired):
                 report['shutdown'][role] = 'BOUNDED_FORCED_STOP'
             finally:
                 guest.stop()
@@ -695,7 +723,8 @@ def validate_native_file(path):
     runtime.verify_capsule(root / 'source', capsule)
     contract.verify_sources()
     sandbox.require(report['sandbox_operation'] == launch['operation'] and launch['source_capsule'] == capsule and
-        report['native_configuration']['source_capsule'] == capsule, 'NATIVE_PHYSICAL_SOURCE_BINDING')
+        report['native_configuration']['source_capsule'] == capsule and
+        report['native_configuration'].get('technical_pre_switch', False) is False, 'NATIVE_PHYSICAL_SOURCE_BINDING')
     readers = {}
     receipt_sha = None
     for label, field in (('accepted', 'native_generation_readback'), ('relogin', 'native_relogin_readback'),
