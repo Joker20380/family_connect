@@ -24,7 +24,16 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,15December.**
-Next: bounded technical25 on per-instance rendered-module reuse, with fresh source/plan/bundle
+Technical25/9cf1140a is retained terminal NO_GO, not running or replayable. First blocker is
+FORWARD_RU_SESSION_IDENTITY: real fractional attachment time is later than the truncated verifier
+second. Forward executed but independent resolution remains UNKNOWN; no SWITCH. First three
+terminals APPLIED by+31s, forward readback about+50s, collect5.268818s/preparation7.560073s.
+Actual remote nanosecond observation/causal comparison has537 affected checks PASS/162.23s.
+Next: measure the remaining
+early path in a fresh bounded technical case. Keep original120s and historical UNKNOWN unchanged.
+Full exact-source qualification/both natural waits remain; no full launch until early gates pass.
+
+Historical9cf1140a source gate: per-instance rendered-module reuse, with fresh source/plan/bundle
 validation on every access.471 affected checks and root3 tests/7 variants pass; no live observation,
 receipt or admission is cached. Full exact-source gate is still required before a full run;2489
 below belongs to dd9e9be3. No natural wait before all accessible early boundaries pass.

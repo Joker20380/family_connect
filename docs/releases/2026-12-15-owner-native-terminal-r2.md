@@ -2,14 +2,44 @@
 
 ## Current boundary
 
-Current source correction retains one constructed set of rendered modules per PinnedPrimitives
+Technical25/source9cf1140a, fixture preview-sandbox-bbc0cbc55fce4478, is terminal NO_GO.
+Operation recovery-20261215-165942-0f0745a5: runtime179.358321926s, collect5.268817619s,
+preparation7.560073302s. First three stages APPLIED by+31s. Route prepare independently APPLIED;
+forward executes and is OBSERVED but its resolution is UNKNOWN/FORWARD_RU_SESSION_IDENTITY.
+Authentic attachment1797354033.7251751 exceeds rounded verifier now1797354033. This is about+50s
+after original collect1797353983, not its unchanged expiry1797354103. All other session identity
+predicates match. No stage3 terminal, VERIFY_NEW_ROUTE or SWITCH. Two planned deaths resolved;
+flush/graceful poweroff3/3 and process cleanup pass. Original resolutions/authority remain unchanged.
+
+Correction: authenticated RU reader captures actual time_ns once, derives the integer second from
+it and returns both. Independent acceptance requires their exact consistency and attachment time
+not after that same-clock precise read. Existing integer freshness and original120s remain unchanged;
+no +1s grace, sleep, fabricated time or rewritten old evidence. Missing precise evidence is refused.
+Six red regressions reproduce the same-second defect and missing/type/inconsistent/future cases.
+The first route gate has84PASS/3FAIL because its synthetic clock updater omitted the new field;
+that offline fixture now advances both fields consistently. Frozen39-file affected route/command/
+native-plan/contract/backend/recovery gate537PASS in162.23s. An earlier misspelled test filename
+collected nothing and is not counted. The final full gate/both natural waits
+remain mandatory. Technical success would still be NOT_QUALIFIED, never a full receipt.
+
+Technical25 confirms rendered-module reuse reduces real boundary durations to0.958–2.730s,
+with boundary completions9.533/11.427/14.394/16.474/19.780/22.216/27.388/34.660/37.976/46.924s.
+It does not establish final collect→switch time.25's stopped image bytes are preserved losslessly
+using the existing archival helper; original reports/source/authority remain in the private case.
+Physical19 and all earlier UNKNOWNs are untouched. No product version/install/publication change.
+Rollback remains ordinary source revert before a new operation, never live source replacement or
+replay. Production remains unchanged; due19:04:33/observer19:20UTC and NL2 traffic FAIL persist.
+
+### Rendered-module source gate used by25
+
+The source correction retains one constructed set of rendered modules per PinnedPrimitives
 instance, protected against concurrent construction. Every access still verifies source/tool/login
 bytes, reloads the bound plan and parent, verifies all frozen bundle bytes and compares the cached
 plan with the fresh read. Remote data, signatures, receipts, ACKs, command resolutions and admission
 are never cached. No general framework/dispatcher/ledger or clock/window change is introduced.
 Red regression3FAIL/3PASS; native-plan67PASS; affected native/contract/backend/recovery/semantic/
 operator/issuance gate471PASS in143.77s. Root identity3 tests/7 credential variants PASS separately.
-Next bounded technical25; the full2489-source gate belongs to dd9e9be3 and is not reused as a full
+The subsequent technical25 outcome is above; the full2489-source gate belongs to dd9e9be3 and is not reused as a full
 gate for this changed capsule. Run the final full gate before any full natural-renewal qualification.
 
 ### Technical24 retained first boundary

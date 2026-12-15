@@ -340,7 +340,8 @@ def forwarded_route(prepared_route):
         descriptors=['/proc/222/fd/' + str(index + 4)]) for index, port in enumerate(generation['ports'].values())]
     record = dict(at=float(timestamp), pid=222, start='2222', expires_at=plan['forward_expires_at'],
                   descriptors=sorted('socket:[' + str(value['inode']) + ']' for value in listeners))
-    remote = dict(observed_at=timestamp, monotonic_ns=1000000000, read_only=True,
+    remote = dict(observed_at=timestamp, observed_wall_ns=timestamp * 1000000000 + 900000000,
+        monotonic_ns=1000000000, read_only=True,
         boot_id='bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', session_token=token, session=session, guard=guard,
         lineage=[session, guard],
         unit=dict(Id='session-123.scope', LoadState='loaded', ActiveState='active', SubState='running',
@@ -366,6 +367,30 @@ def test_offline_forward_acceptance_binds_realistic_dynamic_session_chain(forwar
             assert facts['runtime']['session_token'] == facts['controller']['session_token']
     compile(acceptance.OWNER_FORWARD_READBACK, '<independent-owner-readback>', 'exec')
     compile(acceptance.ROUTE_FORWARD_READBACK, '<independent-session-readback>', 'exec')
+
+
+def test_forward_fractional_attachment_precedes_precise_same_second_readback(forwarded_route):
+    verifier, command, intent, evidence = forwarded_route
+    remote = evidence['observation']['RU']
+    remote['record']['at'] = remote['observed_at'] + 0.7251751
+    remote['record_binding']['sha256'] = core.digest(json.dumps(remote['record'], sort_keys=True).encode())
+    result = verifier.verify(command, intent, evidence, remote['observed_at'])
+    assert len(result['resources']) == 3
+
+
+@pytest.mark.parametrize('changed', ['missing', 'boolean', 'float', 'different-second', 'after-observation'])
+def test_forward_requires_precise_causal_remote_attachment_time(forwarded_route, changed):
+    verifier, command, intent, evidence = forwarded_route
+    remote = evidence['observation']['RU']
+    if changed == 'missing': del remote['observed_wall_ns']
+    elif changed == 'boolean': remote['observed_wall_ns'] = True
+    elif changed == 'float': remote['observed_wall_ns'] = float(remote['observed_wall_ns'])
+    elif changed == 'different-second': remote['observed_wall_ns'] += 1000000000
+    else:
+        remote['record']['at'] = remote['observed_at'] + 0.95
+        remote['record_binding']['sha256'] = core.digest(json.dumps(remote['record'], sort_keys=True).encode())
+    with pytest.raises(core.Rejected, match='FORWARD_RU_(OBSERVATION_TIME|SESSION_IDENTITY)'):
+        verifier.verify(command, intent, evidence, intent['recorded_at'] + 2)
 
 
 @pytest.mark.parametrize('changed', ['intent-kind', 'intent-unit', 'token', 'owner-pid', 'owner-argv', 'ssh-argv',
@@ -470,6 +495,7 @@ def test_offline_route_stage_resolves_both_commands_without_replay(prepared_rout
         value['observed_at'] = clock[0]
         if command.name == 'forward':
             value['OWNER']['observed_at'] = value['RU']['observed_at'] = clock[0]
+            value['RU']['observed_wall_ns'] = clock[0] * 1000000000 + 900000000
         return verifier.envelope(command, intent, value)
     monkeypatch.setattr(native_primitives, 'read_command', observe)
     monkeypatch.setattr(backend.time, 'time', lambda: clock[0])

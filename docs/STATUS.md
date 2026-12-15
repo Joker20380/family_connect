@@ -3,12 +3,25 @@
 ## Current R2 continuation — 15 December, single session
 
 Selected task remains OWNER-NATIVE-TERMINAL-CONTINUATION-R2; production apply is excluded.
-The next source correction reuses only one instance's rendered modules under a lock, not live
+Technical25/source9cf1140a is terminal NO_GO after179.358322s; operation
+recovery-20261215-165942-0f0745a5. Collect5.268818s/preparation7.560073s; first three terminals APPLIED.
+Route prepare is independently APPLIED; forward executed but remains UNKNOWN at its independent
+FORWARD_RU_SESSION_IDENTITY reader. Its genuine fractional attachment1797354033.7251751 was
+compared with rounded1797354033, about50s after collect, not an admission timeout. No SWITCH.
+Two planned deaths resolve without replay; flush/graceful3/3 and cleanup pass. All25 evidence remains
+unchanged. The source correction captures actual remote time_ns and compares attachment time with
+that same-clock precise observation; integer freshness/admission checks remain unchanged. No sleep,
+clock manipulation, extra second or retroactive acceptance. Six regressions reproduce the defect
+and missing/invalid/future observation cases.537 affected checks PASS in162.23s on the frozen39-file
+capsule; next is a new bounded technical attempt, not a full natural-renewal run.
+The remaining early path, full exact-source gate and both natural waits are still required.
+
+Historical source9cf1140a reuses only one instance's rendered modules under a lock, not live
 observations, signatures, receipts, ACKs or resolutions. Every access rereads the bound plan/parent,
 verifies source/tool/login/frozen-component bytes and checks the in-memory plan against that read.
 Concurrent construction and changed plan/source/bundle/scope guards pass;471 affected checks and
-the separate root3 tests/7 credential variants pass. Next bounded technical25 measures the actual
-effect on the original120s budget. Full2489 below belongs to dd9e9be3, not this changed source;
+the separate root3 tests/7 credential variants pass. Technical25 measures boundary durations0.958–2.730s
+and first three terminals by+31s, versus24's+57s. Full2489 below belongs to dd9e9be3, not this changed source;
 its final full-source gate remains required before a complete natural-renewal qualification.
 Technical24/dd9e9be3 is terminal NO_GO after264.307s; operation recovery-20261215-164030-519b6f80.
 Collect5.408239s/preparation8.649520s. First four stages now have APPLIED terminals, including route

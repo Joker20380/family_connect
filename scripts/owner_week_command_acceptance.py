@@ -289,7 +289,9 @@ try:
   require(unit_state(unit,list(state))==state,'FORWARD_UNIT_CHANGED')
   poller=select.poll();poller.register(handle,select.POLLIN);poller.register(guard_handle,select.POLLIN)
   require(not poller.poll(0),'FORWARD_PROCESS_EXITED')
-  print(json.dumps(dict(observed_at=int(time.time()),monotonic_ns=time.monotonic_ns(),read_only=True,
+  observed_wall_ns=time.time_ns()
+  print(json.dumps(dict(observed_at=observed_wall_ns//1000000000,observed_wall_ns=observed_wall_ns,
+   monotonic_ns=time.monotonic_ns(),read_only=True,
    boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),session_token=token,record=record,
    record_binding=binding(audit/(token+'-attached.json')),session=session,unit=state,listeners=listeners,guard=guard,lineage=lineage,
    runtime=binding(plan['paths']['guard_package']+'/continuity_transport.py'),
@@ -1086,9 +1088,12 @@ class NativeCommandAcceptance:
         exec(compile(ast.Module(body=functions, type_ignores=[]), '<bound-owner-command-renderer>', 'exec'), scope)
         core.require(child['argv'] == scope['owner_command'](generation['owner'], token), 'FORWARD_SSH_CHILD_ARGUMENTS')
         record, session, unit, guard = remote['record'], remote['session'], remote['unit'], remote['guard']
+        observed_wall_ns = remote.get('observed_wall_ns')
+        core.require(type(observed_wall_ns) is int and observed_wall_ns > 0 and
+            observed_wall_ns // 1000000000 == remote['observed_at'], 'FORWARD_RU_OBSERVATION_TIME')
         core.require(type(session['pid']) is int and session['pid'] > 0 and type(record['pid']) is int and
             record['pid'] == session['pid'] and type(record['at']) in (int, float) and
-            self.plan['created_at'] <= record['at'] <= now and
+            self.plan['created_at'] <= record['at'] <= observed_wall_ns / 1000000000 and
             type(session['start_ticks']) is int and session['start_ticks'] > 0 and record['start'] == str(session['start_ticks']) and
             record['expires_at'] == self.plan['forward_expires_at'] and type(session['uid']) is int and session['uid'] == 0 and
             session['argv'][0].startswith(('sshd: ', 'sshd-session: ')), 'FORWARD_RU_SESSION_IDENTITY')
