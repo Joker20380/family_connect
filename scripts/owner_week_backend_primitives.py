@@ -603,19 +603,24 @@ class PinnedPrimitives:
                 boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
                 observations_started_at=started, dependencies=snapshots)
             return reader.envelope(command, intent, observed)
-        if command.stage == 'PREPARE_NEW_GENERATION':
-            core.require(command.target in ('NL1', 'NL2'), 'GRANT_READBACK_TARGET')
-            observed = composition['route'].remote_json(plan, command.target,
-                command_acceptance.GRANTS_READBACK, dict(plan=plan, node=command.target),
-                timeout=30, evidence_dir=self.successor_root / 'evidence')
-            return self.command_acceptance(stage_intent).envelope(command, intent, observed)
+        if command.stage == 'PREPARE_NEW_GENERATION' or (command.stage == 'STAGE_NEW_ROUTE' and command.name == 'prepare'):
+            if command.stage == 'PREPARE_NEW_GENERATION':
+                core.require(command.target in ('NL1', 'NL2'), 'GRANT_READBACK_TARGET')
+                program, parameters = command_acceptance.GRANTS_READBACK, dict(plan=plan, node=command.target)
+            else:
+                core.require(command.target == 'RU', 'ROUTE_PREPARE_READBACK_TARGET')
+                program = command_acceptance.ROUTE_PREPARE_READBACK
+                parameters = dict(plan=plan, files=command_acceptance.route_prepare_files(self.scoped['candidate'], plan))
+            started = time.monotonic_ns()
+            readonly = preflight.EvidenceRoute(composition['route'], self.successor_root / 'evidence',
+                started_monotonic_ns=started)
+            observed = readonly.remote_json(plan, command.target, program, parameters, timeout=30)
+            core.require(len(readonly.authenticated_reads) == 1, 'COMMAND_AUTHENTICATED_READ_COUNT')
+            reading = dict(readonly.authenticated_reads[0], started_monotonic_ns=started,
+                boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip())
+            return self.command_acceptance(stage_intent).envelope(command, intent, observed, authenticated_read=reading)
         if command.stage == 'PREPARE_LOGIN_LAUNCHER':
             return self.command_acceptance(stage_intent).envelope(command, intent, self.read_login_observation())
-        if command.stage == 'STAGE_NEW_ROUTE' and command.name == 'prepare':
-            observed = composition['route'].remote_json(plan, 'RU', command_acceptance.ROUTE_PREPARE_READBACK,
-                dict(plan=plan, files=command_acceptance.route_prepare_files(self.scoped['candidate'], plan)),
-                timeout=30, evidence_dir=self.successor_root / 'evidence')
-            return self.command_acceptance(stage_intent).envelope(command, intent, observed)
         if command.stage == 'STAGE_NEW_ROUTE' and command.name == 'forward':
             request = dict(plan=plan, config_sha256=contract.sha(self.scoped['candidate'].value['generation']['owner']))
             def owner_readback():

@@ -24,6 +24,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,15December.**
+Latest26/22b084eb is retained NO_GO, not running/replayable. First refusal is a fresh grants reader
+inside route preparation: COMMAND_READBACK_TIME_OR_SCOPE from cross-host wall ordering. Two grants
+are independently APPLIED; no RU preparation, forward or switch. Collect5.607286s/preparation7.981628s;
+original120s unchanged. Existing EvidenceRoute causal correction passes550 affected checks in162.39s
+on frozen39 files. Next: bounded technical27. No natural-renewal run until all early conditions pass.
+
+Earlier25 checkpoint:
 Technical25/9cf1140a is retained terminal NO_GO, not running or replayable. First blocker is
 FORWARD_RU_SESSION_IDENTITY: real fractional attachment time is later than the truncated verifier
 second. Forward executed but independent resolution remains UNKNOWN; no SWITCH. First three

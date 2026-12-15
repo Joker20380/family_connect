@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import re
 import shlex
+import time
 
 from scripts import owner_week_preflight as preflight
 from scripts import owner_week_adapter as adapter
@@ -360,25 +361,50 @@ class NativeCommandAcceptance:
         core.require(plan['operation'] == candidate.value['operation'] and
                      plan['r1']['candidate_sha256'] == candidate.sha256, 'COMMAND_NATIVE_PLAN_SCOPE')
 
-    def envelope(self, command, intent, observation):
-        return dict(schema=SCHEMA, operation=self.plan['operation'], candidate_sha256=self.candidate.sha256,
+    def envelope(self, command, intent, observation, *, authenticated_read=None):
+        result = dict(schema=SCHEMA, operation=self.plan['operation'], candidate_sha256=self.candidate.sha256,
             native_plan_sha256=self.plan['_sha256'], admission_sha256=intent['admission_sha256'],
             stage_intent_sha256=self.stage_intent_sha256 or intent['stage_intent_sha256'], intent_sha256=contract.sha(intent),
             command_sha256=contract.sha(intent['command']), source_sha256=command.source_sha256,
             target=command.target, stage=command.stage, observation=observation)
+        if authenticated_read is not None:
+            result['authenticated_read'] = authenticated_read
+        return result
+
+    def observation_interval(self, command, intent, evidence, now):
+        observed = evidence['observation']
+        reading = evidence.get('authenticated_read')
+        if reading is None:
+            core.require(intent['recorded_at'] <= observed['observed_at'] <= now and
+                now - observed['observed_at'] < 120, 'COMMAND_READBACK_TIME_OR_SCOPE')
+            return observed['observed_at'], observed['observed_at']
+        core.require(type(reading) is dict and
+            (command.stage == 'PREPARE_NEW_GENERATION' or
+             (command.stage == 'STAGE_NEW_ROUTE' and command.name == 'prepare')) and
+            reading['node'] == command.target and reading['node'] in ('RU', 'NL1', 'NL2') and
+            reading['response_sha256'] == core.digest(core.canonical(observed)) and
+            reading['boot_id'] == Path('/proc/sys/kernel/random/boot_id').read_text().strip() and
+            all(type(reading[key]) is int for key in ('started_at', 'finished_at', 'started_elapsed_ns',
+                'finished_elapsed_ns', 'started_monotonic_ns')) and
+            intent['recorded_at'] <= reading['started_at'] <= reading['finished_at'] <= now and
+            now - reading['started_at'] < 120 and reading['started_monotonic_ns'] > 0 and
+            0 <= reading['started_elapsed_ns'] <= reading['finished_elapsed_ns'] < 120000000000 and
+            0 <= time.monotonic_ns() - reading['started_monotonic_ns'] - reading['finished_elapsed_ns'] <
+                120000000000, 'COMMAND_AUTHENTICATED_READ')
+        return reading['started_at'], reading['finished_at']
 
     def verify(self, command, intent, evidence, now):
         core.require(type(evidence) is dict and
-                     evidence == self.envelope(command, intent, evidence['observation']), 'COMMAND_EVIDENCE_BINDING')
+                     evidence == self.envelope(command, intent, evidence['observation'],
+                        authenticated_read=evidence.get('authenticated_read')), 'COMMAND_EVIDENCE_BINDING')
         core.require(command.native_plan_sha256 == self.plan['_sha256'], 'COMMAND_NATIVE_PLAN_CHANGED')
         observed = evidence['observation']
         core.require(observed['operation'] == self.plan['operation'] and
                      observed['plan_sha256'] == self.plan['_sha256'] and observed['read_only'] is True and
-                     type(observed['observed_at']) is int and
-                     intent['recorded_at'] <= observed['observed_at'] <= now and
-                     now - observed['observed_at'] < 120 and
+                     type(observed['observed_at']) is int and observed['observed_at'] > 0 and
                      type(observed['monotonic_ns']) is int and observed['monotonic_ns'] > 0 and
                      re.fullmatch(r'[a-f0-9-]{36}', observed['boot_id']), 'COMMAND_READBACK_TIME_OR_SCOPE')
+        self.observation_interval(command, intent, evidence, now)
         if command.stage in ('VALIDATE_PREDECESSOR', 'LIVE_PREFLIGHT'):
             return self.initial(command, observed, now)
         if command.stage == 'ACCEPT_NEW_GENERATION':
@@ -1035,7 +1061,7 @@ class NativeCommandAcceptance:
             proofs = []
             for expected, actual in zip(dependency['commands'], snapshot['commands']):
                 core.require(actual['intent'] == expected['intent'] and
-                             actual['evidence']['observation']['observed_at'] >=
+                             reader.observation_interval(expected['command'], actual['intent'], actual['evidence'], now)[0] >=
                              observed['observations_started_at'], 'ROUTE_DEPENDENCY_NOT_FRESH')
                 proofs.append(reader.verify(expected['command'], actual['intent'], actual['evidence'], now))
             verified[stage] = dict(terminal_sha256=dependency['terminal_sha256'], commands=proofs)

@@ -2,6 +2,39 @@
 
 ## Current boundary
 
+Technical26/source22b084eb1671db40709b561735ddc5c1095ffe67 is terminal NO_GO after173.694135343s.
+Operation recovery-20261215-171829-9a6e0ea0: collect5.607286453s/preparation7.981628085s;
+first three stages resolve and one planned death is handled without replay. STAGE_NEW_ROUTE's
+prepare action fails COMMAND_READBACK_TIME_OR_SCOPE during fresh installed-grant verification,
+before its RU effects. Secondary readback returns RecoveryError because preparation is absent;
+the empty envelope's COMMAND_EVIDENCE_BINDING is secondary, not the first defect. No forward/SWITCH.
+Actual NL2 stdout has1797355153; its original RU inode ctime/mtime is1797355152.824000000
+(debugfs6b217690:c474f800). Scope/identity fields match. Comparing different hosts' rounded wall
+seconds rejects a causally completed read. Original collect1797355110/expiry1797355230 unchanged.
+Flush/graceful shutdown3/3 and cleanup pass. All original results/effects/UNKNOWNs remain retained.
+
+Correction reuses existing preflight EvidenceRoute for native grants/prepare reads, retaining raw
+remote timestamps unchanged. Envelope adds measured local interval, local boot and response hash;
+acceptance checks node/hash/boot/monotonic order, request after intent and freshness before now.
+Route dependency freshness uses the same validated request interval. No TTL/admission extension,
+manufactured observation, new framework/dispatcher/ledger or production action. Existing missing-
+interval evidence keeps its prior strict check. Regression negatives include wrong target/hash/boot,
+future/reversed/stale intervals and boolean timestamps. Red12FAIL; first semantic gate151PASS;
+final affected route/command/native-plan/contract/backend/recovery gate550PASS in162.39s on frozen39
+files, including the actual producer instrumentation test. Next bounded technical27. Full-source
+gate remains pending until the final code is selected; these are not PHYSICAL or full qualification.
+
+Storage:25's three lossless archives relocated to
+`/home/joker/family-connect-native-r2-retained/technical25-archives` after full compressed and decoded
+hash/length verification; mapping `technical25/archive-relocation.result.json` preserves old report
+paths without rewriting them.858,995,182bytes released on LinuxData. Completed own pytest scratch
+64,995,328bytes retired with logs retained/no open references. Fresh26 zero-block allocation changes
+no bytes, sizes or inodes and releases201,527,296bytes. Before26 launch: root8,515,489,792bytes /
+8,579,185inodes; LinuxData13,009,174,528bytes /18,560,182inodes, above unchanged12GiB gate.
+Named retained growth is failed26 images.19 and historical authority remain untouched.
+
+### Technical25 retained first boundary
+
 Technical25/source9cf1140a, fixture preview-sandbox-bbc0cbc55fce4478, is terminal NO_GO.
 Operation recovery-20261215-165942-0f0745a5: runtime179.358321926s, collect5.268817619s,
 preparation7.560073302s. First three stages APPLIED by+31s. Route prepare independently APPLIED;

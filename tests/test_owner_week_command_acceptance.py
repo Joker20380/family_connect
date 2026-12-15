@@ -5,6 +5,8 @@ import copy
 from dataclasses import asdict, replace
 import datetime
 import json
+from pathlib import Path
+import time
 
 import pytest
 
@@ -323,6 +325,73 @@ def test_complete_readback_requires_actual_grants_and_cleanup_not_ack(grant):
     assert result['grants']
     assert len(result['resources']) == 3
     assert 'MainPID' not in evidence['observation']['units']['.timer']
+
+
+@pytest.mark.parametrize('remote_at', [99, 102])
+def test_remote_grant_clock_is_not_local_causal_read_interval(grant, remote_at):
+    verifier, command, intent, evidence = grant
+    observed = evidence['observation']
+    observed['observed_at'] = remote_at
+    reading = dict(node='NL1', response_sha256=core.digest(core.canonical(observed)),
+        started_at=100, finished_at=101, started_elapsed_ns=1000, finished_elapsed_ns=2000,
+        started_monotonic_ns=time.monotonic_ns() - 3000000,
+        boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip())
+    evidence = verifier.envelope(command, intent, observed, authenticated_read=reading)
+    assert verifier.verify(command, intent, evidence, 101)['observed_at'] == remote_at
+    assert evidence['observation']['observed_at'] == remote_at
+
+
+def test_native_remote_reader_keeps_original_bytes_and_measures_local_receipt(grant, tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    verifier, command, intent, evidence = grant
+    observed = copy.deepcopy(evidence['observation'])
+    observed['observed_at'] = 102
+    calls = []
+    def remote_json(plan, node, program, payload, **keywords):
+        calls.append((plan, node, program, payload, keywords))
+        return observed
+    native = object.__new__(primitives.PinnedPrimitives)
+    native.scoped = dict(candidate=verifier.candidate)
+    native.successor_root = tmp_path
+    monkeypatch.setattr(native, 'verify_sources', lambda: None)
+    monkeypatch.setattr(native, 'scoped_composition', lambda: dict(plan=verifier.plan,
+        route=SimpleNamespace(remote_json=remote_json)))
+    monkeypatch.setattr(native, 'commands', lambda candidate: {command.stage: [command]})
+    monkeypatch.setattr(native, 'command_acceptance', lambda stage: verifier)
+    before = int(time.time())
+    result = native.read_command(command, intent)
+    reading = result['authenticated_read']
+    assert result['observation'] is observed and observed['observed_at'] == 102
+    assert reading['node'] == 'NL1' and reading['response_sha256'] == core.digest(core.canonical(observed))
+    assert before <= reading['started_at'] <= reading['finished_at'] <= int(time.time())
+    assert 0 <= reading['started_elapsed_ns'] <= reading['finished_elapsed_ns']
+    assert calls == [(verifier.plan, 'NL1', acceptance.GRANTS_READBACK,
+        dict(plan=verifier.plan, node='NL1'), dict(timeout=30, evidence_dir=tmp_path / 'evidence'))]
+
+
+@pytest.mark.parametrize('changed', ['node', 'hash', 'boot', 'before-intent', 'future', 'stale',
+    'monotonic-reversed', 'monotonic-future', 'monotonic-stale', 'boolean'])
+def test_remote_grant_interval_cannot_replace_authentication_or_extend_freshness(grant, changed):
+    verifier, command, intent, evidence = grant
+    observed = evidence['observation']
+    reading = dict(node='NL1', response_sha256=core.digest(core.canonical(observed)),
+        started_at=100, finished_at=101, started_elapsed_ns=1000, finished_elapsed_ns=2000,
+        started_monotonic_ns=time.monotonic_ns() - 3000000,
+        boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip())
+    now = 101
+    if changed == 'node': reading['node'] = 'NL2'
+    elif changed == 'hash': reading['response_sha256'] = '0' * 64
+    elif changed == 'boot': reading['boot_id'] = 'foreign'
+    elif changed == 'before-intent': reading['started_at'] = 99
+    elif changed == 'future': reading['finished_at'] = 102
+    elif changed == 'stale': now = 221
+    elif changed == 'monotonic-reversed': reading['started_elapsed_ns'] = 2001
+    elif changed == 'monotonic-future': reading['started_monotonic_ns'] = time.monotonic_ns() + 1000000000
+    elif changed == 'monotonic-stale': reading['started_monotonic_ns'] -= 120000000000
+    else: reading['started_at'] = True
+    evidence = verifier.envelope(command, intent, observed, authenticated_read=reading)
+    with pytest.raises(core.Rejected, match='COMMAND_AUTHENTICATED_READ'):
+        verifier.verify(command, intent, evidence, now)
 
 
 @pytest.mark.parametrize('change', ['operation', 'candidate', 'plan', 'admission', 'stage', 'command',

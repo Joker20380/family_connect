@@ -3,6 +3,20 @@
 ## Current R2 continuation — 15 December, single session
 
 Selected task remains OWNER-NATIVE-TERMINAL-CONTINUATION-R2; production apply is excluded.
+Latest technical26/source22b084eb is terminal NO_GO after173.694135s, operation
+recovery-20261215-171829-9a6e0ea0. Collect5.607286s/preparation7.981628s; first three stages resolve,
+one planned death. STAGE_NEW_ROUTE dispatch refuses COMMAND_READBACK_TIME_OR_SCOPE while freshly
+verifying installed grants, before RU preparation. Secondary route readback has no preparation to
+read, and its empty evidence resolves UNKNOWN. NL2 stdout timestamp1797355153 was already written
+on RU at1797355152.824000000; cross-host wall seconds are not a causal ordering proof. No forward
+or SWITCH; original collect1797355110/expiry1797355230 unchanged. Flush/graceful3/3 and cleanup pass.
+The correction reuses existing EvidenceRoute intervals for grants/prepare, preserving raw remote
+timestamps and response hashes. Local boot/monotonic and intent/freshness checks bind the actual
+authenticated round trip, including route dependency freshness. No clock/window/authority change.
+Frozen39-file affected gate550PASS in162.39s, including producer hash/unchanged remote timestamp and
+both-direction clock ordering regressions. Next bounded technical27; no full natural wait yet.
+
+Earlier technical25 checkpoint:
 Technical25/source9cf1140a is terminal NO_GO after179.358322s; operation
 recovery-20261215-165942-0f0745a5. Collect5.268818s/preparation7.560073s; first three terminals APPLIED.
 Route prepare is independently APPLIED; forward executed but remains UNKNOWN at its independent
