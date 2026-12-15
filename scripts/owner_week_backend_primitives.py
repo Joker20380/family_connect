@@ -760,7 +760,7 @@ class PinnedPrimitives:
         return dict(result=result, before=before, after=after)
 
     def native_issuance_observer(self, action):
-        core.require(action in ('start', 'finish'), 'NATIVE_OBSERVER_ACTION')
+        core.require(action in ('start', 'inspect', 'finish'), 'NATIVE_OBSERVER_ACTION')
         core.require(self.execution_executor is not None, 'NATIVE_OBSERVER_EXECUTOR_REQUIRED')
         configuration = self.execution_executor.native_issuance_observer_configuration()
         program = """
@@ -771,7 +771,8 @@ for name,expected in P['configuration']['source_capsule'].items():
  require(path.resolve()==path and path.is_relative_to('/opt/fc-source') and hashlib.sha256(secure_read(path)).hexdigest()==expected,'NATIVE_OBSERVER_SOURCE_CHANGED')
 sys.path.insert(0,'/opt/fc-source')
 from scripts import owner_week_issuance_execution as execution
-result=(execution.start_native_observation if P['action']=='start' else execution.finish_native_observation)(P['configuration'])
+actions={'start':execution.start_native_observation,'inspect':execution.inspect_native_observation,'finish':execution.finish_native_observation}
+result=actions[P['action']](P['configuration'])
 print(json.dumps(result,sort_keys=True))
 """
         composition = self.scoped_composition()
@@ -781,6 +782,18 @@ print(json.dumps(result,sort_keys=True))
     def observe_native_current_material(self):
         from scripts import owner_week_operator_approval as approval
         if type(self.authorization) is approval.DisposableApprovalRequest:
+            deadline = time.monotonic() + 300
+            while True:
+                core.require(time.monotonic() < deadline, 'DISPOSABLE_NATURAL_MATERIAL_NOT_OBSERVED')
+                observation = self.native_issuance_observer('inspect')
+                core.require(observation['read_only'] is True and
+                    observation['operation'] == self.scoped['candidate'].value['operation'],
+                    'DISPOSABLE_NATURAL_MATERIAL_OBSERVER_CHANGED')
+                if observation['state'] == 'COMMITTED_NEW_TRANSACTION':
+                    break
+                core.require(observation['state'] == 'WAITING_FOR_NATURAL_ISSUANCE' and
+                    observation['remaining_seconds'] > 0, 'DISPOSABLE_NATURAL_MATERIAL_UNKNOWN')
+                time.sleep(min(.5, observation['remaining_seconds']))
             self.native_issuance_observer('finish')
         return self.readback('VERIFY_CURRENT_MATERIAL')
 

@@ -25,6 +25,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 **Selected: OWNER-NATIVE-TERMINAL-CONTINUATION-R2 (14December).** Continue the existing
 OWNER-SUCCESSOR-FROM-EMERGENCY in dad9/base00bbbf5c, no delegation or production apply.
+The native launch path is now composed through genuine initial scheduled issuance, the same
+StageExecutor and a separate-process generation reader. First baseline issuance retains the real4h
+TTL; transition collection waits until near its next natural due, without changing clocks or120s.
+Complete preparation-custody collection, physical fault/relogin and final report gates before VM.
+The current launcher result is explicitly not full qualification;354 frozen-source regression checks pass.
 Initial bounded-resource preparation and the existing baseline reader now distinguish an actual
 initial installation from helper transition receipts/accepted ancestry.153 focused and563 broader checks pass;
 strict initial route/grant/material readbacks retain their guards, with owned cleanup scope.

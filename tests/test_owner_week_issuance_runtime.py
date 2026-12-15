@@ -72,6 +72,41 @@ def test_units_use_actual_argv_and_not_callback():
         assert '/production' not in units[name] and 'owner_week_timer_sandbox' not in units[name]
     assert 'OnActiveSec=3s' in units['family-connect-credential-renewal.timer']
     assert 'OnUnitInactiveSec' not in units['family-connect-credential-renewal.timer']
+    native = runtime.renewal_units(audit, properties, native_mode=True)
+    assert 'OnUnitInactiveSec=30s\n' in native['family-connect-credential-renewal.timer']
+    for name in units:
+        if not name.endswith('credential-renewal.timer'):
+            assert native[name] == units[name]
+
+
+@pytest.mark.parametrize('operation,active,expected', [
+    ('scheduled-old', False, 'WAITING_FOR_NATURAL_ISSUANCE'),
+    ('scheduled-new', True, 'WAITING_FOR_NATURAL_ISSUANCE'),
+    ('scheduled-new', False, 'COMMITTED_NEW_TRANSACTION')])
+def test_offline_native_observer_waits_for_new_completed_transaction(tmp_path, monkeypatch, operation, active, expected):
+    root = tmp_path / 'observation'
+    root.mkdir()
+    configuration = dict(operation='offline-only')
+    identity = dict(pid=1234, starttime=5678, boot='offline-boot')
+    issuance.write(root / 'configuration.json', configuration)
+    issuance.write(root / 'ready.json', dict(monitor=dict(identity=identity), ready_monotonic_ns=1000000000))
+    issuance.write(root / 'issuance-monitor.ready.json', dict(baseline_operation='scheduled-old'))
+    (tmp_path / 'coordinator').mkdir()
+    issuance.write(tmp_path / 'coordinator/transaction.json', dict(operation_id=operation, state='COMMITTED', commit_decided=True))
+    monkeypatch.setattr(execution, 'native_observation_binding', lambda value: None)
+    monkeypatch.setattr(execution, 'native_observation_root', lambda value: root)
+    monkeypatch.setattr(execution, 'boot', lambda: 'offline-boot')
+    monkeypatch.setattr(execution.sandbox, 'process_start', lambda pid: 5678)
+    monkeypatch.setattr(execution.time, 'monotonic_ns', lambda: 2000000000)
+    monkeypatch.setattr(runtime, 'ROOT', tmp_path)
+    monkeypatch.setattr(execution, 'unit_snapshot', lambda: dict(units={execution.RENEWAL:
+        dict(ActiveState='active' if active else 'inactive', MainPID='44' if active else '0', Result='success')}))
+    observed = execution.inspect_native_observation(configuration)
+    assert observed['read_only'] and observed['state'] == expected
+    assert observed['remaining_seconds'] == execution.LIMIT - 1
+    monkeypatch.setattr(execution.time, 'monotonic_ns', lambda: (execution.LIMIT + 2) * 1000000000)
+    with pytest.raises(ValueError, match='ISSUANCE_NATIVE_OBSERVATION_WINDOW_EXPIRED'):
+        execution.inspect_native_observation(configuration)
 
 
 def test_publisher_contract_uses_actual_binary_not_inspect_receiver():

@@ -42,6 +42,7 @@ def test_native_sshd_keeps_per_account_grants_and_private_test_directory(role):
     assert 'PermitRootLogin prohibit-password\n' in raw
     assert 'HostKey /opt/fc-test/host\n' in raw
     assert 'PasswordAuthentication no\n' in raw
+    assert 'UsePAM yes\n' in raw
     assert 'AllowTcpForwarding remote\n' in raw if role == 'RU' else 'AllowTcpForwarding no\n' in raw
 
 

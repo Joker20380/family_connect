@@ -137,7 +137,7 @@ def ssh_config(role, *, native_mode=False):
         'PidFile /run/fc-test-sshd.pid\nAuthorizedKeysFile ' + authorized + '\n'
         'PasswordAuthentication no\nKbdInteractiveAuthentication no\n'
         'PermitRootLogin ' + ('prohibit-password' if role == 'RU' or native_mode else 'no') + '\n'
-        'UsePAM no\nStrictModes yes\nAllowTcpForwarding ' + ('remote' if role == 'RU' else 'no') + '\n'
+        'UsePAM ' + ('yes' if native_mode else 'no') + '\nStrictModes yes\nAllowTcpForwarding ' + ('remote' if role == 'RU' else 'no') + '\n'
         'GatewayPorts no\nLogLevel VERBOSE\nAllowUsers ' + ('root family-restricted' if native_mode else
         'root' if role == 'RU' else 'family-restricted') + '\n')
 
@@ -407,7 +407,8 @@ def prepare_images(root, *, build_disks=True):
     results = {}
     for role in issuance.ROLES:
         overlay = root / 'overlays' / role
-        runtime.stage_guest_payload(runtime.ROOT, overlay, role, audit=audit, properties=properties)
+        runtime.stage_guest_payload(runtime.ROOT, overlay, role, audit=audit, properties=properties,
+                                    native_mode=native is not None)
         tree = root / ('tree-' + role)
         tree.mkdir(mode=0o700)
         checked(['cp', '-al', str(base) + '/.', str(tree)])
@@ -497,6 +498,12 @@ def offline_image(root, image, role, manifest):
                 for line in (extracted / 'etc' / entry).read_text().splitlines()), 'ISSUANCE_IMAGE_IDENTITY')
         paths = ['etc/fc-fixture-role', 'etc/systemd/system/' + UNIT, 'opt/fc-test/host',
                  'etc/ssh/sshd_config.fc-test', 'etc/fc-issuance-ssh/authorized_keys']
+        if result['native_disposable']:
+            paths += ['etc/fc-native-authority.pem', 'etc/fc-native-host.pub',
+                      'etc/pam.d/sshd', 'etc/pam.d/common-session']
+            sandbox.require('pam_systemd.so' in (extracted / 'etc/pam.d/common-session').read_text() and
+                (extracted / 'usr/lib/x86_64-linux-gnu/security/pam_systemd.so').is_file(),
+                'ISSUANCE_NATIVE_PAM_SESSION_UNAVAILABLE')
         if role == 'RU':
             paths += [str(Path(INTERPRETER).parents[1] / 'pyvenv.cfg').lstrip('/'),
                 str(Path(INTERPRETER).parents[1] / 'lib/python3.14/site-packages/fc-pinned.pth').lstrip('/'),

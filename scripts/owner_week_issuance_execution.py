@@ -214,8 +214,11 @@ def monitor(operation, *, native_mode=False):
             '/usr/lib/systemd/systemd-executor'])
         lifecycle = lifecycle_source.Collector(operation)
         worker.start()
-        sandbox.save(evidence_root / 'issuance-monitor.ready.json', dict(identity=identity, initial=initial,
-            lifecycle_ready_ns=lifecycle.ready, lifecycle_config_sha256=process_evidence.digest(lifecycle.config)))
+        ready = dict(identity=identity, initial=initial, lifecycle_ready_ns=lifecycle.ready,
+            lifecycle_config_sha256=process_evidence.digest(lifecycle.config))
+        if native is not None:
+            ready['baseline_operation'] = result['baseline_transaction']['operation_id']
+        sandbox.save(evidence_root / 'issuance-monitor.ready.json', ready)
         while not (evidence_root / 'issuance-monitor.stop.json').exists():
             sandbox.require(not failures and time.monotonic() < deadline, 'ISSUANCE_MONITOR_GAP_OR_TIMEOUT:' + str(failures))
             batch = process_sample(native['consumer']) if native is not None else process_sample()
@@ -403,6 +406,28 @@ def run_native_executor(filename):
         preboot=preboot, physical_qualification='REQUIRES_EXTERNAL_REPORT_AND_RECOVERY_GATES', production_effects=False)
 
 
+def read_native_executor(filename):
+    from scripts import owner_week_operator_approval as approval
+    from scripts import owner_week_production_backend as backend
+    filename = Path(filename).absolute()
+    bound = issuance.core.binding(filename)
+    sandbox.require(os.geteuid() != 0 and bound['uid'] == os.geteuid() and bound['mode'] == 0o600 and
+        filename.is_relative_to(Path.home()), 'NATIVE_READER_PRIVATE_INPUT')
+    value = json.loads(issuance.core.read_bound(filename, bound))
+    sandbox.require(value['scope'] == approval.DISPOSABLE_SCOPE and value['production_effects'] is False,
+                    'NATIVE_READER_DISPOSABLE_ONLY')
+    config = value['configuration']
+    runtime.verify_capsule('/opt/fc-source', config['source_capsule'])
+    executor = backend.StageExecutor.from_native_context(Path(value['ledger_root']), config['operation'])
+    sandbox.require(type(executor.authorization) is approval.DisposableApprovalRequest and
+        executor.authorization.configuration.value == config, 'NATIVE_READER_CONTEXT_CHANGED')
+    previous, proof = executor.native_predecessor(expected_scope=approval.DISPOSABLE_SCOPE)
+    return dict(scope=approval.DISPOSABLE_SCOPE, operation=config['operation'], proof=proof,
+        predecessor=dict(origin=previous.origin, descriptor=previous.descriptor.value,
+            plan_sha256=previous.plan_sha256, evidence_sha256=previous.evidence_sha256),
+        production_authorization=False, read_only=True)
+
+
 def native_observation_binding(configuration):
     spec = marker()
     sandbox.require(sandbox.guest_boundary() == 'RU' and configuration['fixture_operation'] == spec['operation'] and
@@ -490,6 +515,33 @@ def finish_native_observation(configuration):
     else:
         sandbox.save(destination, record)
     return record
+
+
+def inspect_native_observation(configuration):
+    native_observation_binding(configuration)
+    root = native_observation_root(configuration['operation'])
+    sandbox.require(configuration == issuance.read(root / 'configuration.json'), 'ISSUANCE_NATIVE_OBSERVATION_CHANGED')
+    ready = issuance.read(root / 'ready.json')
+    identity = ready['monitor']['identity']
+    sandbox.require(identity['boot'] == boot() and sandbox.process_start(identity['pid']) == identity['starttime'],
+                    'ISSUANCE_NATIVE_MONITOR_LOST')
+    sandbox.require(not any((root / name).exists() for name in ('issuance-monitor.failure.json',
+        'issuance-monitor.finalization-failure.json', 'issuance-monitor.result.json')),
+        'ISSUANCE_NATIVE_MONITOR_FAILED_OR_STOPPED')
+    remaining = LIMIT - (time.monotonic_ns() - ready['ready_monotonic_ns']) / 1000000000
+    sandbox.require(0 < remaining <= LIMIT, 'ISSUANCE_NATIVE_OBSERVATION_WINDOW_EXPIRED')
+    baseline = issuance.read(root / 'issuance-monitor.ready.json')['baseline_operation']
+    transaction = issuance.read(runtime.ROOT / 'coordinator/transaction.json')
+    current = transaction['operation_id']
+    sandbox.require(current.startswith('scheduled-') and transaction['state'] not in ('ABORTED', 'FAILED'),
+                    'ISSUANCE_NATIVE_SCHEDULE_FAILED')
+    service = unit_snapshot()['units'][RENEWAL]
+    sandbox.require(service['ActiveState'] != 'failed', 'ISSUANCE_NATIVE_RENEWAL_SERVICE_FAILED')
+    completed = service['ActiveState'] == 'inactive' and service['MainPID'] == '0' and service['Result'] == 'success'
+    return dict(read_only=True, operation=configuration['operation'], baseline_operation=baseline,
+        current_operation=current, remaining_seconds=remaining,
+        state='COMMITTED_NEW_TRANSACTION' if completed and current != baseline and transaction['state'] == 'COMMITTED' and
+            transaction['commit_decided'] is True else 'WAITING_FOR_NATURAL_ISSUANCE')
 
 
 def observation_refusal(reason, name):
@@ -1282,6 +1334,7 @@ def prepare_native_initial_seed(runtime_bindings):
         os.chown(root / name, login.UID, login.UID)
     catalog = publish_native_initial_catalog(root / 'plan.json')
     return dict(scope='INITIAL_INSTALLATION_NOT_ACCEPTED_GENERATION', seed_root=str(root), catalog=catalog,
+        plan=documents['plan'], plan_sha256=documents['rendering_seed']['plan_sha256'],
         rendering_seed_sha256=core.binding(root / 'rendering-seed.json')['sha256'], accepted_generation=False,
         production_authorization=False, effect_admission='NOT_GRANTED')
 
@@ -1379,9 +1432,167 @@ def prepare_native_consumers():
                 result='INITIAL_BINDINGS_STARTED_INDEPENDENT_BASELINE_READ_REQUIRED')
 
 
+def native_fixture_guard():
+    from scripts.owner_week_issuance_images import native_specification
+    specification = native_specification(TEST)
+    sandbox.require(specification is not None and os.geteuid() == 0, 'ISSUANCE_NATIVE_FIXTURE_ONLY')
+    role = sandbox.guest_boundary()
+    marker()
+    runtime.verify_capsule('/opt/fc-source', issuance.read(TEST / 'source-manifest.json'))
+    return role, specification
+
+
+def native_initial_schedule(consumer):
+    role, specification = native_fixture_guard()
+    sandbox.require(role == 'RU' and consumer in ('renewal', 'directory'), 'ISSUANCE_NATIVE_INITIAL_TIMER')
+    unit = (RENEWAL if consumer == 'renewal' else DIRECTORY).replace('.service', '.timer')
+    before = unit_snapshot()
+    sandbox.require(before['units'][unit]['ActiveState'] == 'inactive', 'ISSUANCE_NATIVE_INITIAL_TIMER_ACTIVE')
+    if consumer == 'renewal':
+        transaction = runtime.ROOT / 'coordinator/transaction.json'
+        sandbox.require(not transaction.exists(), 'ISSUANCE_NATIVE_INITIAL_TRANSACTION_EXISTS')
+        sandbox.require(before['units'][DIRECTORY]['Result'] == 'success' and
+            int(before['units'][DIRECTORY]['ExecMainExitTimestampMonotonic']) > 0,
+            'ISSUANCE_NATIVE_INITIAL_DIRECTORY_NOT_RUN')
+    once('native-initial-schedule-' + consumer, dict(operation=specification['fixture_operation'],
+        unit=unit, baseline=before, replay='FORBIDDEN'))
+    command = ['systemctl', 'start', unit]
+    sandbox.run(command)
+    return dict(command=command, after_monotonic_ns=time.monotonic_ns(), boot_id=boot(),
+                scope='INITIAL_SCHEDULE_NOT_ACCEPTED_GENERATION', state=unit_snapshot())
+
+
+def prepare_native_runner_input(value):
+    from scripts import owner_week_login_sandbox as login
+    from scripts import owner_week_operator_approval as approval
+    from scripts import owner_week_production_backend as backend
+    role, specification = native_fixture_guard()
+    sandbox.require(role == 'RU' and value['scope'] == approval.DISPOSABLE_SCOPE and
+        value['production_effects'] is False, 'ISSUANCE_NATIVE_RUNNER_INPUT_SCOPE')
+    config = value['configuration']
+    sandbox.require(config['fixture_operation'] == specification['fixture_operation'] and
+        config['scope'] == approval.DISPOSABLE_SCOPE and config['production_credentials'] == [] and
+        re.fullmatch(r'recovery-\d{8}-\d{6}-[a-f0-9]{8}', config['operation']), 'ISSUANCE_NATIVE_RUNNER_INPUT_OPERATION')
+    capsule = issuance.read(TEST / 'source-manifest.json')
+    runner = '/opt/fc-source/scripts/owner_week_issuance_execution.py'
+    sandbox.require(config['source_capsule'] == capsule and config['runner'] ==
+        dict(path=runner, sha256=capsule['scripts/owner_week_issuance_execution.py']) and
+        config['runtime_bindings']['RU'] == runtime.native_runtime_binding('RU'), 'ISSUANCE_NATIVE_RUNNER_INPUT_SOURCE')
+    root = Path(value['predecessor_root'])
+    sandbox.require(root.parent == login.HOME / 'native' and root.name.startswith('initial-fixture-') and
+        root.resolve() == root and root.stat().st_uid == login.UID and
+        issuance.core.binding(root / 'bootstrap-manifest.json')['sha256'] == value['predecessor_manifest_sha256'],
+        'ISSUANCE_NATIVE_RUNNER_INPUT_BASELINE')
+    source_digest = issuance.core.digest(issuance.core.canonical(backend.source_manifest()))
+    for node in ('RU', 'NL1', 'NL2'):
+        custody = config['image_preboot'][node]
+        sandbox.require(custody['source_capsule_sha256'] == source_digest and
+            custody['runner_sha256'] == config['runner']['sha256'] and
+            custody['boot_id'] == config['targets'][node]['boot_id'] and custody['foreign_credentials'] == [],
+            'ISSUANCE_NATIVE_RUNNER_INPUT_IMAGE')
+    sandbox.require(value['tools'] == '/opt/fc-native/tools' and
+        value['login_source'] == '/opt/fc-native/login/fc_owner_autostart.py' and
+        value['test_signing_key'] == str(login.HOME / 'test-signing-key') and
+        value['ledger_root'] == str(login.HOME / 'native' / config['operation']) and
+        config['credential_public_keys'] == [dict(path=str(login.HOME / 'identity.pub'),
+            **issuance.core.binding(login.HOME / 'identity.pub'))], 'ISSUANCE_NATIVE_RUNNER_INPUT_PATHS')
+    filename = login.HOME / 'native' / (config['operation'] + '.request.json')
+    native_initial_file(filename, value)
+    os.chown(filename, login.UID, login.UID, follow_symlinks=False)
+    return dict(path=str(filename), sha256=issuance.core.binding(filename)['sha256'], operation=config['operation'])
+
+
+def native_runner_start(filename):
+    from scripts import owner_week_login_sandbox as login
+    native_fixture_guard()
+    filename = Path(filename)
+    sandbox.require(filename.parent == login.HOME / 'native' and filename.resolve() == filename and
+        issuance.core.binding(filename)['uid'] == login.UID, 'ISSUANCE_NATIVE_RUNNER_PATH')
+    value = issuance.read(filename)
+    operation = value['configuration']['operation']
+    once('native-runner-' + operation, dict(operation=operation, request_sha256=issuance.core.binding(filename)['sha256']))
+    output = filename.with_suffix('.stdout')
+    error = filename.with_suffix('.stderr')
+    with output.open('xb') as stdout, error.open('xb') as stderr:
+        process = subprocess.Popen(native_initial_user_command(['/usr/bin/python3.14', '-I', '-B',
+            '/opt/fc-source/scripts/owner_week_issuance_execution.py', '--native-executor', str(filename)]),
+            stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr, start_new_session=True)
+    identity = dict(pid=process.pid, starttime=sandbox.process_start(process.pid), boot_id=boot(), operation=operation)
+    sandbox.save(TEST / ('native-runner-' + operation + '.identity.json'), identity)
+    return identity
+
+
+def native_runner_status(filename):
+    from scripts import owner_week_login_sandbox as login
+    native_fixture_guard()
+    filename = Path(filename)
+    sandbox.require(filename.parent == login.HOME / 'native' and filename.resolve() == filename,
+                    'ISSUANCE_NATIVE_RUNNER_PATH')
+    operation = issuance.read(filename)['configuration']['operation']
+    identity = issuance.read(TEST / ('native-runner-' + operation + '.identity.json'))
+    sandbox.require(identity['boot_id'] == boot(), 'ISSUANCE_NATIVE_RUNNER_BOOT_CHANGED')
+    try:
+        running = sandbox.process_start(identity['pid']) == identity['starttime']
+        state = Path('/proc', str(identity['pid']), 'stat').read_text().rsplit(')', 1)[1].split()[0]
+        running = running and state != 'Z'
+    except FileNotFoundError:
+        running = False
+    result_path = filename.with_suffix('.result.json')
+    result = issuance.read(result_path) if result_path.exists() else None
+    return dict(identity=identity, running=running, result=result,
+        status='RUNNING' if running else 'TERMINAL_REQUIRES_INDEPENDENT_READER' if result else 'UNKNOWN',
+        replay='FORBIDDEN', result_sha256=issuance.core.binding(result_path)['sha256'] if result else None)
+
+
 def guest_action(action, request):
     role = sandbox.guest_boundary()
     spec = marker()
+    if action == 'issuance-native-boundary':
+        from scripts import owner_week_operator_approval as approval
+        from scripts import owner_week_login_sandbox as login
+        native_fixture_guard()
+        result = json.loads(sandbox.run(['/usr/bin/python3', '-I', '-c', approval.DISPOSABLE_READBACK]).stdout)
+        if role == 'RU':
+            result['operator_public_key'] = dict(path=str(login.HOME / 'identity.pub'),
+                **issuance.core.binding(login.HOME / 'identity.pub'))
+        return result
+    if action == 'issuance-native-initial-schedule':
+        return native_initial_schedule(request['consumer'])
+    if action == 'issuance-native-status':
+        native_fixture_guard()
+        return unit_snapshot()
+    if action == 'issuance-native-materials':
+        native_fixture_guard()
+        sandbox.require(role == 'RU', 'ISSUANCE_NATIVE_MATERIAL_RU_ONLY')
+        reports = request['reports']
+        current = validator.snapshot_role('RU', operation=reports['RU'].get('transaction', {}).get('operation_id'))
+        sandbox.require(current['authority'] == reports['RU']['authority'] and
+            current['directories'] == reports['RU']['directories'] and
+            current.get('transaction') == reports['RU'].get('transaction') and
+            all(0 <= time.time() - value['observed_at'] < 15 for value in reports.values()),
+            'ISSUANCE_NATIVE_MATERIAL_STALE')
+        material = validator.public_materials(reports)
+        from credential_renewal import THRESHOLD
+        due = min(node[field] - THRESHOLD[kind] for node in material['nodes'].values()
+            for kind, field in (('leaf', 'leaf_expires_at'), ('crl', 'crl_expires_at')))
+        initial = validator.distributed_materials(request['before'], reports,
+            current['transaction']['operation_id']) if request.get('before') is not None else None
+        return dict(material=material, next_due=due, initial=initial, accepted_generation=False)
+    if action == 'issuance-native-runner-prepare':
+        return prepare_native_runner_input(request['value'])
+    if action == 'issuance-native-runner-start':
+        return native_runner_start(request['filename'])
+    if action == 'issuance-native-runner-status':
+        return native_runner_status(request['filename'])
+    if action == 'issuance-native-generation-read':
+        from scripts import owner_week_login_sandbox as login
+        native_fixture_guard()
+        filename = Path(request['filename'])
+        sandbox.require(filename.parent == login.HOME / 'native' and filename.resolve() == filename,
+                        'ISSUANCE_NATIVE_RUNNER_PATH')
+        result = sandbox.run(native_initial_user_command(['/usr/bin/python3.14', '-I', '-B',
+            '/opt/fc-source/scripts/owner_week_issuance_execution.py', '--native-reader', str(filename)]), timeout=120)
+        return json.loads(result.stdout)
     if action == 'issuance-native-initial-consumers':
         return prepare_native_consumers()
     if action == 'issuance-native-initial-observation':
@@ -1495,7 +1706,11 @@ def guest_action(action, request):
 if __name__ == '__main__':
     os.umask(0o077)
     if len(sys.argv) == 3 and sys.argv[1] == '--native-executor':
-        print(json.dumps(run_native_executor(sys.argv[2]), sort_keys=True))
+        result = run_native_executor(sys.argv[2])
+        native_initial_file(Path(sys.argv[2]).with_suffix('.result.json'), result)
+        print(json.dumps(result, sort_keys=True))
+    elif len(sys.argv) == 3 and sys.argv[1] == '--native-reader':
+        print(json.dumps(read_native_executor(sys.argv[2]), sort_keys=True))
     elif len(sys.argv) == 3 and sys.argv[1] == '--native':
         monitor(sys.argv[2], native_mode=True)
     else:

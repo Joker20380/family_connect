@@ -175,6 +175,49 @@ def test_actual_issuance_integration_seam_corruption(monkeypatch, defect):
         validator.validate_physical(report)
 
 
+def test_offline_native_full_launcher_composes_initial_schedule_existing_executor_and_reader(tmp_path, monkeypatch):
+    calls = []
+    operation = 'scheduled-100-0123456789abcdef'
+    baseline = dict(root='/home/fc-login/native/initial-fixture-offline', manifest_sha256='1' * 64)
+    seed = dict(seed_root=baseline['root'], plan=dict(scope='OFFLINE_ONLY'), plan_sha256='2' * 64)
+    cycle = dict(units={execution.RENEWAL: dict(ExecMainExitTimestampMonotonic='100')})
+    class OfflineGuest:
+        def __init__(self, role):
+            self.role = role
+
+        def request(self, action, **kwargs):
+            calls.append((self.role, action, kwargs))
+            if action == 'issuance-native-initial-seed':
+                return seed
+            if action == 'issuance-native-initial-baseline':
+                return baseline
+            if action == 'issuance-snapshot':
+                return dict(transaction=dict(operation_id=operation)) if self.role == 'RU' else {}
+            if action == 'issuance-native-materials':
+                return dict(next_due=100, scope='OFFLINE_ONLY')
+            if action == 'issuance-native-runner-prepare':
+                return dict(path='/home/fc-login/native/offline.request.json')
+            if action == 'issuance-native-runner-status':
+                return dict(running=False, result=dict(status='NATIVE_CHAIN_ACCEPTED', scope='OFFLINE_ONLY'))
+            return dict(scope='OFFLINE_ONLY')
+    guests = {role: OfflineGuest(role) for role in launch.issuance.ROLES}
+    launch.issuance.write(tmp_path / 'new.json', dict(ports=dict(nl1=52212, nl2=52196)))
+    monkeypatch.setattr(launch, 'wait_cycle', lambda *args, **kwargs: cycle)
+    monkeypatch.setattr(launch, 'native_configuration', lambda root, observations, profile, name:
+        dict(scope='DISPOSABLE_NATIVE_QUALIFICATION_ONLY', operation=name))
+    report = launch.native_initial_execution(tmp_path, guests, dict(scope='OFFLINE_ONLY'))
+    assert report['status'] == 'NATIVE_CHAIN_ACCEPTED_NOT_FULL_QUALIFICATION'
+    assert [entry[2]['generation'] for entry in calls if entry[1] == 'stage'] == ['old']
+    assert [entry[2]['consumer'] for entry in calls if entry[1] == 'issuance-native-initial-schedule'] == ['directory', 'renewal']
+    assert [entry[0] for entry in calls if entry[1] == 'issuance-native-initial-expiry'] == list(launch.issuance.ROLES)
+    assert [entry[1] for entry in calls].count('issuance-native-runner-start') == 1
+    assert calls[-1][1] == 'issuance-native-generation-read'
+    request = next(entry[2]['value'] for entry in calls if entry[1] == 'issuance-native-runner-prepare')
+    assert request['production_effects'] is False
+    assert request['predecessor_root'] == baseline['root']
+    assert not list(tmp_path.glob('*terminal*')) and not list(tmp_path.glob('*ledger*'))
+
+
 def test_launch_intent_is_create_only(tmp_path):
     path = tmp_path / 'intent.json'
     launch.durable_intent(path, dict(operation='one'))

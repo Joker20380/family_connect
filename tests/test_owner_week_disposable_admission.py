@@ -55,6 +55,24 @@ def test_final_issuance_capsule_contains_the_same_native_executor_sources(tmp_pa
     assert runtime.verify_capsule(tmp_path / 'capsule', manifest) == manifest
 
 
+def test_offline_post_switch_material_wait_does_not_dispatch_or_refresh_admission(monkeypatch):
+    from scripts import owner_week_backend_primitives as primitives
+    native = object.__new__(primitives.PinnedPrimitives)
+    native.authorization = object.__new__(approval.DisposableApprovalRequest)
+    native.scoped = dict(candidate=contract.FrozenDocument.freeze(dict(operation='offline-only')))
+    observations = iter(['WAITING_FOR_NATURAL_ISSUANCE', 'COMMITTED_NEW_TRANSACTION'])
+    calls = []
+    def observe(action):
+        calls.append(action)
+        return dict(read_only=True, operation='offline-only', state=next(observations), remaining_seconds=100) if action == 'inspect' else {}
+    monkeypatch.setattr(native, 'native_issuance_observer', observe)
+    monkeypatch.setattr(native, 'readback', lambda stage: dict(stage=stage, scope='OFFLINE_ONLY'))
+    monkeypatch.setattr(primitives.time, 'sleep', lambda seconds: None)
+    result = native.observe_native_current_material()
+    assert calls == ['inspect', 'inspect', 'finish']
+    assert result == dict(stage='VERIFY_CURRENT_MATERIAL', scope='OFFLINE_ONLY')
+
+
 @pytest.fixture
 def network():
     expected = dict(role='NL1', boot_id='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', host_public_sha256='1' * 64,

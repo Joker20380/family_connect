@@ -47,12 +47,12 @@ def snapshots(guests, operation=None):
     return {role: guest.request('issuance-snapshot', operation=operation) for role, guest in guests.items()}
 
 
-def wait_cycle(controller, consumer, activation, *, after_exit=0, timeout=100):
+def wait_cycle(controller, consumer, activation, *, after_exit=0, timeout=100, status_action='issuance-status'):
     service = execution.DIRECTORY if consumer == 'directory' else execution.RENEWAL
     timer = service.replace('.service', '.timer')
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        sample = controller.request('issuance-status', _timeout=20)
+        sample = controller.request(status_action, _timeout=20)
         state = sample['units'][service]
         sandbox.require(state['ActiveState'] != 'failed', 'ISSUANCE_SERVICE_FAILED:' + consumer)
         start = int(state['ExecMainStartTimestampMonotonic'])
@@ -75,6 +75,135 @@ def base_report(operation):
         guests={}, unconfirmed_effects=['PHYSICAL_OUTCOME_NOT_YET_VALIDATED'], unknown_dispatches=[])
 
 
+def native_image_custody(root):
+    from scripts import owner_week_production_contract as contract
+    from scripts.owner_week_issuance_images import native_specification
+    root = Path(root)
+    sandbox.require((root / 'native-preparation-custody.json').is_file(), 'NATIVE_FULL_PATH_PREBOOT_REQUIRED')
+    sandbox.require(native_specification(root) is not None, 'ISSUANCE_NATIVE_SCOPE')
+    contract.verify_sources()
+    prepared = issuance.read(root / 'final-images.json')
+    capsule = issuance.read(root / 'source/issuance-sources.json')
+    custody = issuance.read(root / 'native-preparation-custody.json')
+    runtime.verify_capsule(root / 'source', capsule)
+    sandbox.require(custody['network']['mode'] == 'none' and custody['network']['host_interfaces'] == ['lo'] and
+        custody['network']['published_ports'] == [] and custody['mounts'] == custody['approved_mounts'] and
+        custody['source_capsule_sha256'] == issuance.core.digest(issuance.core.canonical(capsule)) and
+        prepared['final_role_images'] == 'PASS', 'ISSUANCE_NATIVE_PREPARATION_CUSTODY')
+    return prepared, capsule, custody
+
+
+def native_configuration(root, observations, runtime_bindings, operation):
+    from scripts import owner_week_operator_approval as approval
+    from scripts import owner_week_production_backend as backend
+    root = Path(root)
+    prepared, capsule, custody = native_image_custody(root)
+    runner_sha = capsule['scripts/owner_week_issuance_execution.py']
+    authority = {value['offline']['hashes']['etc/fc-native-authority.pem'] for value in prepared['roles'].values()}
+    sandbox.require(len(authority) == 1, 'ISSUANCE_NATIVE_IMAGE_AUTHORITY_DIVERGED')
+    authority_sha = next(iter(authority))
+    targets, images = {}, {}
+    for role, links in sandbox.NATIVE_LINKS.items():
+        image = prepared['roles'][role]
+        observed = observations[role]
+        sandbox.require(image['source_capsule'] == capsule and image['custody']['native_disposable'] is True and
+            image['offline']['native_disposable'] is True and image['custody']['foreign_private_keys'] is False and
+            image['offline']['foreign_private_keys'] is False and
+            image['custody']['private_key_files'] == image['offline']['private_key_files'],
+            'ISSUANCE_NATIVE_IMAGE_CREDENTIAL_CENSUS')
+        target = dict(role=role, boot_id=observed['boot_id'],
+            host_public_sha256=image['offline']['hashes']['etc/fc-native-host.pub'],
+            links={mac: dict(address=address, peer=peer) for unused_name, mac, address, peer, unused_backend in links})
+        approval.verify_disposable_network(observed, target, authority_sha, int(time.time()))
+        targets[role] = target
+        images[role] = dict(role=role, boot_id=target['boot_id'],
+            source_capsule_sha256=issuance.core.digest(issuance.core.canonical(backend.source_manifest())),
+            runner_sha256=runner_sha, foreign_credentials=[], private_key_files=image['custody']['private_key_files'],
+            network=custody['network'], mounts=custody['mounts'],
+            full_source_capsule_sha256=issuance.core.digest(issuance.core.canonical(capsule)),
+            offline_image_sha256=issuance.read(root / 'launch.intent.json')['images'][role])
+    return dict(scope=approval.DISPOSABLE_SCOPE, operation=operation,
+        fixture_operation=issuance.read(root / 'issuance-mode.json')['operation'],
+        network_mode='QEMU_DIRECT_LINKS_NO_DEFAULT_ROUTE', production_credentials=[],
+        authority_sha256=authority_sha, source_capsule=capsule, runtime_bindings=runtime_bindings,
+        runner=dict(path='/opt/fc-source/scripts/owner_week_issuance_execution.py', sha256=runner_sha),
+        targets=targets, image_preboot=images, approved_mounts=custody['approved_mounts'],
+        credential_public_keys=[observations['RU']['operator_public_key']])
+
+
+def native_initial_execution(root, guests, report):
+    controller = guests['RU']
+    report['native_scope'] = 'DISPOSABLE_NATIVE_QUALIFICATION_ONLY'
+    report['native_phase'] = 'PAM_AND_INITIAL_OWNER'
+    report['native_login_prepare'] = controller.request('login-native-prepare')
+    report['native_login_open'] = controller.request('login-native-open', attempt='initial')
+    report['native_initial_owner'] = controller.request('stage', generation='old')
+    report['native_publishers'] = {role: guest.request('issuance-start-components') for role, guest in guests.items()}
+    report['native_consumers_initial'] = {role: guests[role].request('issuance-native-initial-consumers', _timeout=50)
+        for role in ('NL1', 'NL2', 'RU')}
+    profile = {role: guest.request('issuance-native-runtime-binding') for role, guest in guests.items()}
+    report['native_runtime_bindings'] = profile
+    seed = controller.request('issuance-native-initial-seed', runtime_bindings=profile)
+    report['native_initial_seed'] = seed
+    expiries = {role: guest.request('issuance-native-initial-expiry', plan=seed['plan'], plan_sha256=seed['plan_sha256'])
+        for role, guest in guests.items()}
+    baseline = controller.request('issuance-native-initial-baseline',
+        seed_filename=seed['seed_root'] + '/plan.json', expiry_observations=expiries)
+    report['native_initial_baseline'] = baseline
+    report['native_phase'] = 'GENUINE_INITIAL_SCHEDULE'
+    directory = controller.request('issuance-native-initial-schedule', consumer='directory')
+    report['native_initial_directory'] = wait_cycle(controller, 'directory', directory, status_action='issuance-native-status')
+    initial = snapshots(guests)
+    renewal = controller.request('issuance-native-initial-schedule', consumer='renewal')
+    cycle = wait_cycle(controller, 'renewal', renewal, status_action='issuance-native-status')
+    wait_cycle(controller, 'directory', directory, status_action='issuance-native-status',
+        after_exit=int(cycle['units'][execution.RENEWAL]['ExecMainExitTimestampMonotonic']))
+    operation = controller.request('issuance-snapshot')['transaction']['operation_id']
+    current = snapshots(guests, operation)
+    material = controller.request('issuance-native-materials', reports=current, before=initial)
+    report['native_initial_schedule'] = dict(directory=directory, renewal=renewal, cycle=cycle,
+        before=initial, after=current, material=material)
+    sandbox.save(Path(root) / 'native-initial-schedule.json', report['native_initial_schedule'])
+    report['native_phase'] = 'NATURAL_DUE_WAIT_BEFORE_COLLECT'
+    deadline = time.monotonic() + 10000
+    while time.time() < material['next_due'] - 60:
+        sandbox.require(time.monotonic() < deadline, 'ISSUANCE_NATIVE_INITIAL_DUE_WAIT_EXHAUSTED')
+        time.sleep(min(30, max(.1, material['next_due'] - 60 - time.time())))
+        sample = controller.request('issuance-native-status')
+        sandbox.require(all(value['ActiveState'] != 'failed' for value in sample['units'].values()),
+                        'ISSUANCE_NATIVE_INITIAL_SCHEDULE_FAILED')
+    report['native_due_wait_finished_at'] = time.time()
+    observations = {role: guest.request('issuance-native-boundary') for role, guest in guests.items()}
+    operation = 'recovery-' + time.strftime('%Y%m%d-%H%M%S', time.gmtime()) + '-' + uuid.uuid4().hex[:8]
+    config = native_configuration(root, observations, profile, operation)
+    value = dict(scope=config['scope'], production_effects=False, configuration=config,
+        predecessor_root=baseline['root'], predecessor_manifest_sha256=baseline['manifest_sha256'],
+        ledger_root='/home/fc-login/native/' + operation, tools='/opt/fc-native/tools',
+        login_source='/opt/fc-native/login/fc_owner_autostart.py', test_signing_key='/home/fc-login/test-signing-key',
+        ports=issuance.read(Path(root) / 'new.json')['ports'])
+    report['native_phase'] = 'EXISTING_STAGE_EXECUTOR'
+    prepared = controller.request('issuance-native-runner-prepare', value=value)
+    report['native_runner_input'] = prepared
+    report['native_runner_identity'] = controller.request('issuance-native-runner-start', filename=prepared['path'])
+    deadline = time.monotonic() + 600
+    while True:
+        sandbox.require(time.monotonic() < deadline, 'ISSUANCE_NATIVE_EXECUTOR_WAIT_EXHAUSTED_NO_REPLAY')
+        state = controller.request('issuance-native-runner-status', filename=prepared['path'])
+        if not state['running']:
+            break
+        time.sleep(.5)
+    report['native_executor_result'] = state
+    sandbox.require(state['result'] and state['result']['status'] == 'NATIVE_CHAIN_ACCEPTED',
+                    'ISSUANCE_NATIVE_EXECUTOR_NOT_ACCEPTED_NO_REPLAY')
+    report['native_phase'] = 'INDEPENDENT_ACCEPTED_GENERATION_READER'
+    report['native_generation_readback'] = controller.request('issuance-native-generation-read',
+        filename=prepared['path'], _timeout=130)
+    report['native_phase'] = 'NATIVE_CHAIN_COMPLETE_RECOVERY_QUALIFICATION_REQUIRED'
+    report['status'] = 'NATIVE_CHAIN_ACCEPTED_NOT_FULL_QUALIFICATION'
+    sandbox.save(Path(root) / 'native-execution.json', report)
+    return report
+
+
 def assemble_observations(report, observed, closed):
     report['route_observation'] = observed['route']
     report['timer_observation'] = observed['timer']
@@ -94,7 +223,9 @@ def inside(root):
     manifest = issuance.read(root / 'source/issuance-sources.json')
     runtime.verify_capsule(root / 'source', manifest)
     marker = issuance.read(root / 'issuance-mode.json')
-    sandbox.require(not (root / 'native-executor.json').exists(), 'NATIVE_FULL_PATH_PREBOOT_REQUIRED')
+    native_mode = (root / 'native-executor.json').exists()
+    if native_mode:
+        native_image_custody(root)
     launch = issuance.read(root / 'launch.intent.json')
     sandbox.require(marker['scope'] == 'FRESH_TEST_ONLY' and launch['operation'] == marker['operation'] and
         launch['source_capsule'] == manifest and not (root / 'root.json').exists(), 'ISSUANCE_LAUNCH_BINDING')
@@ -122,6 +253,10 @@ def inside(root):
         stage = 'ETHERNET_PCAP'
         report['ethernet'] = sandbox.qualify_ethernet(guests, root)
         report['packet_qualification'] = sandbox.capture_evidence(root, report['ethernet'], 'ethernet-packet-summary.json')
+        if native_mode:
+            stage = 'EXISTING_NATIVE_EXECUTOR'
+            native_initial_execution(root, guests, report)
+            return 1
         controller = guests['RU']
         stage = 'OLD_NEW_STRUCTURAL_SETUP'
         report['stages'] = {generation: controller.request('stage', generation=generation) for generation in ('old', 'new')}

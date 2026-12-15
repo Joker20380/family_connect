@@ -245,7 +245,7 @@ def native_runtime_binding(role):
         publisher_unit=None if role == 'RU' else 'fc-test-gateway.service')
 
 
-def renewal_units(audit, properties):
+def renewal_units(audit, properties, *, native_mode=False):
     import shlex
     result = {}
     for consumer, prefix in (('renewal', 'family-connect-credential-renewal'),
@@ -262,6 +262,8 @@ def renewal_units(audit, properties):
         lines.append('ExecStart=' + shlex.join(audit['exec_argv'][consumer]))
         result[prefix + '.service'] = '\n'.join(lines) + '\n'
         schedule = 'OnActiveSec=3s\n' if consumer == 'renewal' else 'OnActiveSec=1s\nOnUnitInactiveSec=30s\n'
+        if native_mode and consumer == 'renewal':
+            schedule += 'OnUnitInactiveSec=30s\n'
         result[prefix + '.timer'] = '[Unit]\nDescription=Test interval only; unchanged issuance TTL\n' + \
             '[Timer]\nUnit=' + prefix + '.service\n' + schedule + 'AccuracySec=100ms\nRandomizedDelaySec=0\nPersistent=false\n'
     for name in ('fc-test-api', 'fc-test-chat'):
@@ -310,7 +312,7 @@ def verify_capsule(destination, expected):
     return expected
 
 
-def stage_guest_payload(root, destination, role, *, audit=None, properties=None):
+def stage_guest_payload(root, destination, role, *, audit=None, properties=None, native_mode=False):
     import shutil
     issuance.fixture_boundary()
     root, destination = Path(root), Path(destination)
@@ -337,7 +339,7 @@ def stage_guest_payload(root, destination, role, *, audit=None, properties=None)
             for name in ('controller-fleet.json', 'node-fleet.json', 'gateway-routes.json'):
                 path = Path(native.BASE) / name
                 issuance.write(destination / str(path).lstrip('/'), path.read_bytes())
-            for name, definition in renewal_units(audit, properties).items():
+            for name, definition in renewal_units(audit, properties, native_mode=native_mode).items():
                 issuance.write(destination / 'etc/systemd/system' / name, definition, 0o644)
         else:
             issuance.core.require(issuance.core.digest(PUBLISHER.read_bytes()) == PUBLISHER_SHA,

@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+R2 native launcher composition: the isolated path now prepares a genuine initial scheduled baseline,
+waits for the next natural due before collecting transition admission, starts the existing StageExecutor
+once and invokes its accepted-generation reader in a separate process. No transition terminals are
+fabricated by the launcher. New native images enable PAM SSH sessions and recurring test timers;
+production units/TTL/guards are unchanged. The post-switch material observer waits for a new completed
+transaction rather than treating an earlier NOOP as issuance. Its original observer window is bounded;
+the collect-to-switch120s deadline is not refreshed.354 checks pass in135.55s with source hashes unchanged.
+Full physical/recovery/login qualification, preparation-custody collection and final host acceptance
+remain incomplete. The native launcher deliberately cannot report full qualification yet. No VM has
+run and production remains NOT_APPLIED. Baseline-reader checkpoint1a4b060e is pushed and remote-verified.
+
 R2 initial baseline integration: the existing baseline reader now has a distinct disposable initial
 installation subtype. It verifies exact initial route files, source/boot/config bindings and owned
 grant rows; it does not invent transition receipts or an accepted generation. Its read-only bridge

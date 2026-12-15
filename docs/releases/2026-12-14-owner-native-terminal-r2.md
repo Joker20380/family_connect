@@ -1,5 +1,32 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Native launch composition,15December
+
+Checkpoint1a4b060e69c0ebf976c0a0269eb7927d7ad1cfc2 is pushed with matching remote SHA. It closes the
+initial-resource reader change, not the physical task. The next source change composes initial OLD,
+actual initial scheduled issuance, baseline custody, signed test request, the existing StageExecutor
+and a separate-process accepted-generation reader. No second executor or transition ledger exists;
+the launcher never supplies synthetic initial stage terminals. The positive launcher-composition
+fixture is explicitly offline and cannot count as physical evidence.
+
+Preparation inspection found native SSH still configured UsePAM=no despite the route reader requiring
+a real logind session scope. Retained clean-base inspection confirms pam_systemd is installed; new
+native SSH configuration enables PAM. The native-only renewal timer becomes recurring, retaining the
+actual runtime and4h material TTL. Legacy component timer configuration is unchanged.
+
+The initial real issuance necessarily moves natural due approximately2.5h forward. The native path
+waits before collecting the transition admission; it does not backdate material, change guest time or
+refresh the original120s collect-to-switch deadline. After switch, an early scheduled NOOP is only a
+service observation. Independent readback waits within the original300s observer window for a changed
+COMMITTED transaction and a completed renewal service, then performs existing strict acceptance.
+
+Regression execution passes354 checks in135.55s; all executable hashes remain unchanged during the gate.
+Remaining before physical launch: verify preparation
+network/mount custody, integrate actual process-death/restart/concurrency and login/logout/relogin
+checks, complete final host qualification/retention handling and pass full positive preboot. The current
+native-chain result explicitly says NOT_FULL_QUALIFICATION and cannot promote production readiness.
+Production remains NOT_APPLIED. No new VM, manual production renewal or service change occurred.
+
 ## Initial bounded resources and baseline reader,15December
 
 Initial preparation now has own route/grant expiry intents, exact pinned cleanup sources and finite
