@@ -17,9 +17,10 @@ Candidate fixes JSON-native route facts and removes measured redundant pure logi
 per-catalog SSH argument construction and per-boundary command catalog construction. Current source,
 plan, custody and independent resource reads remain checked; no live inventory cache or deadline change.
 301 affected checks PASS;152 backend/audit checks PASS,9 CAS audit cases PASS. Final48-file exact-source
-gate is in progress with the full fixture environment and short UNIX-socket temp path. Earlier mixed
+gate:2617 PASS/2 skipped/4 subtests408.90s; retained schedule separately1 PASS, root3/7 PASS0.668s.
+JSON persistence roundtrip checked across11 stages. Candidatee4304029 pushed/remote verified. Earlier mixed
 preparation gate had missing fixtures, long socket paths and an empty-boundary regression; not acceptance.
-Next fresh bounded40 only after final source gates. No physical source PASS/full qualification yet.
+Next fresh bounded40 through actual SWITCH. No physical source PASS/full qualification yet.
 
 Storage cleanup checkpoint22:13:17: root10.215GiB/LinuxData20.036GiB,59 full disks preserved in existing
 CAS.39 RU was restored only for read-only forensic extraction and then retired with full hash/reference

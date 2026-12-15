@@ -24,7 +24,9 @@ The first broad preparation pass is not the final gate: incomplete fixture envir
 skips, a long temp path broke3 UNIX-socket checks, and eager catalog construction broke5 empty-boundary
 fixtures. The latter was fixed by lazy construction (152 targeted backend/audit PASS); the final48-file
 gate uses the complete retained fixture environment and short LinuxData temp path. No VM was launched
-to discover these conditions. Root3tests/7credential variants PASS0.604s; source freeze39 preserved.
+to discover these conditions. Final source gate2617 PASS/2 skipped/4 subtests408.90s; retained schedule
+separately1 PASS0.30s, root3tests/7credential variants PASS0.668s. JSON persistence roundtrip across11
+stages PASS.39-file exact capsule matches checkout; e4304029 pushed and remote SHA verified.
 
 Storage cleanup22:13:17 leaves root10.215GiB/LinuxData20.036GiB;59 complete disks are in existing CAS.
 The forensic RU restore was fully hashed and retired after extraction/reference checks. Six historical

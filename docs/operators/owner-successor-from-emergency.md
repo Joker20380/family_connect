@@ -90,7 +90,8 @@ producer+117s/independent command APPLIED+118s. Its first refusal is RESOLUTION_
 tuple-valued routes become lists in durable JSON. Original UNKNOWN/no replay remains; no qualification
 terminal/login/SWITCH. Graceful3/3.38's clock failure is not39's cause. Candidate JSON-native facts and
 pure construction reductions have301 affected checks PASS;152 backend/audit checks PASS. Final exact
-gate and fresh bounded40 are required. No live observation caching or120s/due−300 change, no mixed-source
+gate2617 PASS/2 skipped/4 subtests, schedule separately1 PASS, root3/7 PASS; fresh bounded40 is required.
+No live observation caching or120s/due−300 change, no mixed-source
 PHYSICAL PASS, independent full receipt or16/16 substitution.
 
 | Stage | Implementation | Physical evidence still required |
