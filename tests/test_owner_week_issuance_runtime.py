@@ -188,6 +188,14 @@ def test_publisher_contract_uses_actual_binary_not_inspect_receiver():
         assert 'User=family-restricted' in units['fc-test-gateway.service']
 
 
+def test_publisher_lifetime_covers_full_native_host_deadline():
+    for role in ('NL1', 'NL2'):
+        unit = runtime.gateway_units(role)['fc-test-gateway.service']
+        assert '-duration 22600s ' in unit
+        assert 'Restart=no' in unit
+    assert runtime.NATIVE_EXECUTION_TIMEOUT == 22000
+
+
 def test_canonical_receiver_source_is_unchanged():
     root = Path(__file__).resolve().parents[1]
     assert issuance.core.digest((root / 'control/friends/profile_snapshot.py').read_bytes()) == issuance.SNAPSHOT_SOURCE_SHA

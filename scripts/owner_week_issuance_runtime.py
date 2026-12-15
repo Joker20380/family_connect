@@ -19,6 +19,7 @@ CONTEXT = Path('/etc/fc-issuance-receiver.json')
 JOURNAL = Path('/var/lib/fc-issuance-receiver')
 PUBLISHER = Path('/opt/fc-issuance-public/mesh-core-publisher')
 PUBLISHER_SHA = '968216f5ddc5442229d667e07ce1a9bbd038a9574e0edd8709f396980d0c39ff'
+NATIVE_EXECUTION_TIMEOUT = 22000
 SNAPSHOT = Path('/etc/fc-profile-snapshot.json')
 SOURCE_FILES = ('scripts/owner_week_issuance_runtime.py', 'scripts/owner_week_issuance_sandbox.py',
                 'scripts/owner_week_adapter.py', 'scripts/owner_week_production_backend.py',
@@ -369,7 +370,7 @@ def gateway_units(role):
         '[Service]\n' + hardening + 'Environment=FC_LOCAL_CORE=1\nExecStart=' + str(PUBLISHER) +
         ' -mode gateway -listen 127.0.0.1:18444 -relay 127.0.0.1:19090 -family-config ' +
         str(folder / 'canonical/profile.json') + ' -directory-export ' + str(folder / 'live/directory.json') +
-        ' -duration 1h -echo 127.0.0.1:4242 -https 127.0.0.1:8443\n'}
+        ' -duration ' + str(NATIVE_EXECUTION_TIMEOUT + 600) + 's -echo 127.0.0.1:4242 -https 127.0.0.1:8443\n'}
 
 
 def bind_publisher(role, binary):

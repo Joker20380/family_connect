@@ -1,5 +1,23 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2
 
+## Physical15 publisher lifetime mismatch,15December
+
+15 ends NO_GO at3760.75s in the natural-due wait, before StageExecutor. Its initial genuine
+scheduled1797307409 and strict CRL2 materials remain historical successes, not NEW acceptance.
+RU directory logs show GATEWAY_READ_UNAVAILABLE for both NLs. Independent readonly inspection
+of the exact stopped images confirms both test gateway units use -duration1h. The separately
+captured prestop socket listings show both gateway18444 listeners absent and both relay19090
+listeners present. No initial result is rewritten; all failed images/authority and42pins remain.
+
+The fixture publisher lifetime now uses the unchanged22000s native host deadline plus600s.
+The host deadline is shared as a constant, not extended; Restart=no is unchanged. This adjusts
+only disposable process lifetime, not material TTL4h, generation expiry or collect→switch120s.
+The pinned publisher argument probe accepts22600s and reaches its expected missing-test-profile
+credentials rejection; that probe is not a gateway/issuance acceptance. A red source regression
+reproduces the1h configuration mismatch;251 affected tests pass in13.37s with new frozen hashes.
+Next fresh16, with new capsule/images and full physical execution.15 is consumed and never replayed.
+The forced shutdown of15 is not login logout or writer-drain acceptance. Production NOT_APPLIED.
+
 ## Physical15 natural scheduling in progress,15December
 
 Frozen executable4252c671f940f6b5b9221a108240d8edfea5fa08 is pushed/remote-verified. Fresh15

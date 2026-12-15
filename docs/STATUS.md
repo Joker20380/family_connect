@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+Physical15 is now retained NO_GO, not running. At3760.75s its natural-due wait detects the
+directory service failing with GATEWAY_READ_UNAVAILABLE on both NLs, before StageExecutor.
+Independent stopped-disk unit reads show the disposable gateway publishers had -duration1h;
+prestop listener reads show both gateway18444 listeners absent while both relays remain present.
+The fixture lifetime was shorter than the full qualification path. It now covers the unchanged
+22000s host deadline plus600s, with Restart=no. Material TTL4h, original collect→switch120s,
+production guards and all production resources remain unchanged. Red regression and251 affected
+checks pass in13.37s with newly frozen hashes. Prepare fresh16; never replay15 or treat its
+forced VM shutdown as successful logout/drain. Full native transition/acceptance remains pending.
+
+Historical15 initial progress, before its later failure:
 Physical15 is running from frozen executable source4252c671f940f6b5b9221a108240d8edfea5fa08.
 Before VM, ext4 available13,180,919,808bytes; image seals and retained test keys verified unchanged.
 Its genuine initial scheduled-1797307409-83cf0547cff1fe0e passes strict distributed materials with

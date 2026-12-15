@@ -1018,7 +1018,7 @@ def admitted_host(arguments, admission, started):
     try:
         with (root / 'runner.log').open('xb') as output:
             process = subprocess.Popen(command, stdout=output, stderr=subprocess.STDOUT)
-            deadline = time.monotonic() + (22000 if (root / 'native-executor.json').exists() else 420)
+            deadline = time.monotonic() + (runtime.NATIVE_EXECUTION_TIMEOUT if (root / 'native-executor.json').exists() else 420)
             while process.poll() is None:
                 sandbox.require(time.monotonic() < deadline, 'ISSUANCE_RUNNER_DEADLINE')
                 if (root / 'substantive-ready.json').exists() and not (root / 'substantive-validation.json').exists():

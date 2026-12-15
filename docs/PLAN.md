@@ -23,12 +23,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-Physical15 is active from frozen4252c671; initial scheduled1797307409/CRL2 strict materials pass.
-Wait for its unchanged natural due06:33:46UTC15December while completing source/review checks;
-do not shorten TTL or dispatch renewal manually. The same StageExecutor has not started yet.
-The broad regression's stale source-count test is corrected;21 focused checks pass without changing the executable capsule.
-Final exact-source suite passes2417 checks; its sole root-only skip passes separately with7 real identity variants.
-Continue15 through the full completion gate; this in-progress checkpoint is not acceptance.
+Physical15 is retained NO_GO: after its genuine initial issuance, both test gateway publishers
+reach their configured1h lifetime and disappear before the natural due. The directory service
+then fails; StageExecutor has not started. Actual stopped-disk units and prestop listener reads
+are preserved separately. The disposable publisher now runs for22000+600s, retaining the existing
+22000s host deadline,4h material TTL,120s switch budget and Restart=no. Red regression and251
+affected checks pass. Next fresh16 with a new capsule; do not replay15 or manually renew.
+The prior4252c671 full-source gate2417 PASS/root case separately PASS remains historical, not
+physical acceptance or qualification of a changed capsule. Continue the full completion gate.
 
 **Selected: OWNER-NATIVE-TERMINAL-CONTINUATION-R2 (14December).** Continue the existing
 OWNER-SUCCESSOR-FROM-EMERGENCY in dad9/base00bbbf5c, no delegation or production apply.
