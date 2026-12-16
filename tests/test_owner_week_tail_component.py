@@ -42,6 +42,7 @@ def test_native_prerequisite_failure_precedes_every_grant_intent_and_write(tmp_p
     def remote(plan, role, source, payload, **kwargs):
         reads.append(role)
         assert 'native_tail_prerequisites' in source and payload == dict(role=role)
+        assert source.index('sys.dont_write_bytecode=True') < source.index('from scripts')
         if role == failed_role:
             raise RuntimeError('exact sshd prerequisite refused')
         return dict(role=role)

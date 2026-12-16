@@ -2,6 +2,12 @@
 
 ## TAIL-COMPONENT-DEFAULT-SSHD-R1 — source checkpoint,13:00UTC
 
+First preboot-only tree (no image and no VM created) caught ISSUANCE_CAPSULE_UNMANIFESTED:
+new prerequisite import lacked -B and generated pycache. Exact RU sshd checks and consumer-unit
+verify had passed. Corrected invocation uses -I -B; authenticated remote code disables bytecode
+before importing. Existing immutable-capsule guard is preserved, not relaxed. Failed preparation
+source/authority/checks remain retained independently of the final fresh preparation.
+
 Base97296642 is unchanged on entry. Only disposable images/component harness change. Operation04
 is not resumed: UNKNOWN_PARTIAL_EFFECTS_NO_TERMINAL, NL1 partial writes, authority retained.
 The new default config has exactly `Include /etc/ssh/sshd_config.fc-test`; that existing config uses

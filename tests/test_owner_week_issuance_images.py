@@ -52,6 +52,12 @@ def test_final_image_checks_default_include_and_independent_identity():
     assert "['ssh-keygen', '-y'" in source
 
 
+def test_native_preboot_imports_do_not_write_into_the_immutable_capsule():
+    import inspect
+    source = inspect.getsource(images.prepare_images)
+    assert "'/usr/bin/python3.14', '-I', '-B', '-c'" in source
+
+
 def test_native_image_scope_cannot_be_a_standalone_flag(tmp_path):
     assert images.native_specification(tmp_path) is None
     specification = dict(scope='DISPOSABLE_NATIVE_QUALIFICATION_ONLY', production_credentials=[],

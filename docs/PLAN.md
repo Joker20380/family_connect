@@ -31,6 +31,8 @@ checks, scratch retirement and actual >12GiB admission; one authorized component
 Then independent timings/outcome, lossless retention and full collect→SWITCH budget with UNKNOWN
 costs explicit. No42/43/full natural-run or production mutations. Existing13:16 NEW observer only.
 Preserve04 partial effects/UNKNOWN and all original evidence/authority. No other queued work starts.
+Preboot-only first tree caught pycache before creating any image; corrected no-bytecode invocation,
+original failed source/authority retained. This is not a physical component attempt.
 
 Earlier checkpoint: **OWNER-NATIVE-TERMINAL-CONTINUATION-R2**,16December12:29UTC.
 Authorized one corrected physical component experiment is consumed once by fresh04, source03ffd35d/

@@ -125,7 +125,7 @@ def measured(root, name, action, spans):
 
 
 def grant_prerequisites(route, plan, root):
-    source = ('import sys; sys.path.insert(0,"/opt/fc-source"); '
+    source = ('import sys; sys.dont_write_bytecode=True; sys.path.insert(0,"/opt/fc-source"); '
         'from scripts.owner_week_issuance_images import native_tail_prerequisites; '
         'print(json.dumps(native_tail_prerequisites(P["role"], live=True)))')
     observations = {}

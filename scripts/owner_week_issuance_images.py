@@ -553,7 +553,7 @@ def prepare_images(root, *, build_disks=True):
                 carriers = prepare_carriers(tree, root)
             if native:
                 native_consumers(tree, root, keys, role)
-                prerequisites = checked(['chroot', str(tree), '/usr/bin/python3.14', '-I', '-c',
+                prerequisites = checked(['chroot', str(tree), '/usr/bin/python3.14', '-I', '-B', '-c',
                     'import sys,json; sys.path.insert(0,"/opt/fc-source"); '
                     'from scripts.owner_week_issuance_images import native_tail_prerequisites; '
                     'print(json.dumps(native_tail_prerequisites(' + repr(role) + ')))'])

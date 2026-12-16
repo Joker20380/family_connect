@@ -10,6 +10,8 @@ config metadata and derived public host identity; custody and original R2/120s g
 Network-none real-binary regressions cover all roles, broken default despite valid fc-test, missing/
 insecure key and wrong identity. Targeted119 PASS/1 environmental skip. No new VM has run yet.
 04 remains UNKNOWN_PARTIAL_EFFECTS_NO_TERMINAL, archived with authority; no replay/rollback.
+The first preboot tree refused unmanifested pycache from the new import, before any image/VM/grant.
+Read-only import now uses -B (remote sets dont_write_bytecode before imports); no capsule guard bypass.
 One fresh05 experiment is authorized by the current instruction, not bounded42. Build/run/storage
 and real tail timings remain PENDING. Existing NEW-bound13:16 observer remains PENDING; production
 mutations0, no manual renewal.43pins/65 historicalCAS/original evidence/containers/agent preserved.
