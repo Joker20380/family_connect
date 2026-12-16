@@ -1,6 +1,243 @@
 # OWNER native R2 — continuity and composition, 16 December
 
-## EXACT-TAIL-COMPONENT — preboot host refusal, no physical attempt
+## EXACT-TAIL-COMPONENT09 — one physical attempt, login accepted, rebind refused
+
+Selected block completed in the same session/worktree. Documentation checkpoint
+`5fa433f8d59f9f2fc2d5fc2c9161860120c9cb0d`; executable login source remains
+`db98cb5eb3fb5155fd69fda0dfee86cca31b1462`. **One fresh three-VM component attempt**, not bounded42/43,
+full natural-run or production apply. Production mutations0. No second attempt, replay, rollback or
+code repair inside the operation. Result: **TAIL_COMPONENT_TECHNICAL_FAILURE_LOGIN_MEASURED**,
+not COMPONENT_MEASURED_NOT_R2 and not full R2 acceptance.
+
+### Host prefix, source and unused08 retirement
+
+The retained corrected08 driver still hashes to
+`c3eeb18ea397b264bbd60a0cc68da36e6b7f8862a3dbc2f0f81afdc21eef730e`; its original faulty bytes reconstruct
+exactly to `a3843231cf9333fd8bb35ceb178ca016552885af1554a3b31a8bc2dae2450035`. Both source copies and
+the original five receipts/refused admission remain unchanged. No failed host invocation was replayed.
+
+The fresh09 driver has its own identity
+`e7da5ab70d5224fb72349572088f1961047534067a2bc72854bcc124971e23c8`: explicit absolute evidence paths,
+containment/custody checks, explicit Git CWD, fresh host09 namespace and documentation HEAD assertion.
+Its complete orchestration prefix was exercised with **real filesystem operations from two CWDs**,
+including scratch retirement, key-placeholder relocation and all five receipts. Expensive image
+preparation was represented by small non-image files and only the host-entry boundary was substituted;
+the physical host entry was never called as a test. Five negatives reject relative/checkout/escaping/
+symlinked/insecure paths. Git status remains unchanged. This tested driver, not an untested replacement,
+was then used for the real invocation. No ignore rule or clean-source guard changed.
+
+For `preview-sandbox-bf32e30e012d491b`/host08, manifest/hash/custody checks confirm refusal before
+launch/boot/native operation/grants. Live process/FD/mount/loop and all-container checks found no
+references. A read-only scan of426,083 regular text files found only08's own evidence, this retirement's
+evidence and documentation; no foreign executable/prepared-input references or symlinks. Binary/
+dependency/Git-object exclusions are recorded; archives are self-contained full-raw zstd, not backing
+chains. Only the160 exact manifest-listed files were removed:3 unbooted archives,18 unused test key/
+public-key files, and139 reproducible boot/HTTP payload files. No whole08 directory deletion.
+
+Allocated removal883,904,512B; immediate df gain883,740,672B; post-retirement free15,869,538,304B.
+Old source/capsule, manifests/checksums, refusal, admission.intent, five receipts and restoration records
+remain. Original `authority_removed=false` is unchanged; removal is a separately recorded subsequent
+event.08 remains host FAIL/component NOT_RUN. Historical UNKNOWN/authority are not covered by this
+retirement.43pins/65 historicalCAS/21 preceding archives are independently preserved.
+
+### Fresh preparation and executable binding
+
+Fixture `preview-sandbox-5a0d6d3f201241ad`; native operation
+**`recovery-20261216-215215-627b54ec`**; plan SHA256
+`a7db5a05bd141385bb60c054a418209a8ded06d50e1f5b63ec62daa89bd86828`.
+
+| Binding | SHA256 / result |
+| --- | --- |
+| Retained checkpoint source manifest | `18b52cd826d577a91bcc1c7d2fa993e2bf5b0b6c690454a8225817b29bded979` |
+| Unchanged46-file capsule | `0e7e344e02e12095cf03f12127eec10058fa2ee0eba2f60e053d6097e9cb2232` |
+| New operation-bound login composition | `7d549bb641d0637b7df3233374f89d86308c02b949a037b04396362eed837e51` |
+| Protocol | `e4b26d83abf4db4acef16a1db48606d274b8b12977785f7dc96026afa5596002` |
+| Actual derivative installer | `6e42f37ccb53aa68d63e460c8189c54054eca03649d6c5836faaa80d99d6c52a` |
+| Derived acceptance method | `827c4059591c2e91e5883465db02fe512427eb664c514d3f0024fb85f687a768` |
+| Import closure |30 actual origins; per-file hashes retained |
+
+Operation/path-dependent composition hash is correctly different from the old offline fixture; no
+old operation/admission is reused.223 retained tests, final container composition, five reload cases
+and lifecycle RED/green receipts verified by hashes; unchanged large suites not rerun. Frozen helpers,
+43pins and production callers remain untouched.
+
+Final filesystem preboot executes `/usr/sbin/sshd -t` and
+`/usr/sbin/sshd -t -f /etc/ssh/sshd_config.fc-test` successfully on RU/NL1/NL2. Original per-role host
+identities/custody and image seals pass. Actual import/libsystemd API/pidfd checks run offline; independent
+debugfs reads confirm the same libsystemd bytes in all3 final disks. Dynamic UID993/private manager/
+PAM/test-agent bindings then pass in the real runtime, not by inheriting container substitutes.
+
+### Physical boundaries and first failure
+
+| Boundary | Actual outcome |
+| --- | --- |
+| Baseline/PAM/initial scheduled issuance | Observed; outside component budget |
+| Both grants | Applied with independent acceptance/readbacks |
+| Prepare route/OWNER/carriers/qualification | Completed with independent receipts |
+| Post-setup collection/component authorization | Completed, own600s setup and original120s collect clock retained |
+| DisposableLoginContext/derivative installer | Real physical path, child exit0/reaped, no truncated output |
+| Lifetime/independent reader/native acceptance | Confirmed; reader exit0/reaped; component-only qualification |
+| Controller cleanup/login resolution | Worker stopped; own descriptors4/5 closed; no loss/foreign close/errors; resolution durable |
+| Rebind dispatch | RU exit1: `RuntimeError:TIMER_STATE_CHANGED`, stderr stdin line379 |
+| Remote timer hold/rebind worker | Not started/dispatched; corresponding durable records absent |
+| HTTP drain/SWITCH/post-switch bindings | NOT_RUN; successful timings UNKNOWN |
+| Own timer restoration | NOT_RUN; no own remote hold was created |
+
+The real login accounting reset is preserved in raw and typed evidence: OWNER MainPID5008,
+InvocationID`ece3d9d614dd4e749d82e3d91d688913`, start timestamp and held lifetime identity remain
+unchanged; raw ExecStart accounting changes from populated start_time/pid5008 to n/a/pid0. Typed
+executable/argv/flags, protected effective unit properties, file/config/executable bindings and
+independent nonce/sequence/peer observations pass. This qualifies **one disposable systemd259.9 login
+instance**, not production259.5 behavior, production latency distribution or full StageExecutor admission.
+
+First failure is in `Recovery.rebind()` → `remote(PREDECESSOR_GUARD + HOLD_TIMERS, timeout=700)`.
+The source-derived transport is `/usr/bin/ssh -F /dev/null -T -i /home/fc-login/identity.pub`, strict pins,
+BatchMode/no agent forwarding, IdentitiesOnly, `root@185.251.89.19`, remote `/usr/bin/python3 -E -s -B -`.
+That address is the isolated guest address, not a production connection. The exact call-program body
+hash is `9fc5023a5c13d00e58eb87b80c203a5a09d8c53c99d57fd171df4a66ef079469`; its native-layout remote
+source hash matches the retained phase provenance. The original helper deliberately does not log the
+dynamic stdin payload: plan/provenance/fresh-route/admission inputs are retained, but a reconstructed
+argv/program is **not** presented as an independent execve/full-stdin capture.
+
+The substantive precondition compares current timer ActiveState with staged ActiveState. Both staged
+timers are active. Independent failure snapshot has renewal timer active/service activating and
+directory timer inactive. Guest journal21:53:16 records renewal starting and directory timer stopping,
+immediately before refusal. This establishes the state discrepancy/concurrent invocation; the exact
+initiating actor is not independently traced. Do not assign the cause to login reload without proof.
+
+The assertion precedes remote `timers-hold-intent.json`, `systemctl stop`, rebind launch and worker.
+Read-only extraction of the stopped RU filesystem confirms those records, `actual-switch-intent`,
+`http-stop-intent` and `consumers-rebound` are absent. Local `successor-services-rebind.intent.json`
+exists and remains consumed UNKNOWN/no-replay. No after-the-fact repair, hold, replay or rollback.
+The successful login facts do not promote the entire operation to PASS or rewrite06/07/39/40/41.
+
+### Measured intervals — idle HTTP workload
+
+Workload: `IDLE_NO_INJECTED_HTTP_NO_PRODUCTION_CLIENTS`. This is not a globally quiescent system:
+the real native scheduled services exist and a renewal invocation is observed at the refusal boundary.
+No in-flight HTTP drain measurement or production latency upper bound is obtained.
+
+| Interval | Seconds | Basis / inclusion |
+| --- | ---: | --- |
+| Baseline/PAM/initial schedule |119.386887043 | Host outer monotonic span; individual subspans unavailable; outside component, not G |
+| Setup grant NL1 |0.728103358 | RU measured action including independent readback |
+| Setup grant NL2 |0.734272563 | Same |
+| Setup prepare route |3.027272220 | Same |
+| Setup OWNER/route verification |2.565185146 | Same |
+| Setup carriers |8.596300085 | Same |
+| Setup qualification |14.944063095 | Same |
+| Six setup action sum |30.595196467 | Non-overlapping actions only |
+| First grant start→qualification finish |34.806642572 | Includes4.211446105s unallocated gaps; full setup start/finish unavailable on failed result |
+| Post-setup collection |8.717541267 | RU original collect monotonic clock |
+| Collection end→login span start |1.113816885 | Unallocated authorization/context/source-check interval; not a separately measured signing latency |
+| Login install, protocol/acceptance/cleanup/resolution included |3.463790850 | Successful outer RU span |
+| Independent login readback |0.832821364 | **Nested in login**, do not add |
+| Protocol observation window |2.244788553 | **Nested** begin independent read→last collector read; not pure protocol overhead |
+| After reader→login completion |0.380047896 | **Nested**, acceptance/context/cleanup/resolution not separately apportioned |
+| Login end→dispatch start |0.011864464 | Unallocated gap |
+| Refused dispatch |1.950047732 | Failure span, not worker execution/drain |
+| Original collect→first refusal |15.257061198 | Sum of collection + two gaps + inclusive login + refused dispatch, no nested double count |
+| Actual worker/drain/SWITCH/bindings/restoration |UNKNOWN | Not reached; NOT zero |
+| Full successful component elapsed |UNKNOWN | Failure path does not persist original component_started/result aggregate |
+| Host inside-run duration |210.985319621 | Separate host monotonic scope, including setup/finalization; not added to guest spans |
+
+Original collect189646803929ns, unchanged deadline309646803929ns; refusal204903865127ns.
+The refusal occurs within120s, **not** a SWITCH within120s. The controller does not restart this clock.
+Independent confirmation after a valid SWITCH never occurred and therefore cannot be called admission
+extension. Missing timings are not filled with receipt mtimes, wall-minus-monotonic arithmetic, polling
+intervals or container measurements. Successful cleanup is observed, but its isolated latency is UNKNOWN.
+
+### Storage, shutdown and retention
+
+| Phase / cost | Bytes / result |
+| --- | --- |
+| Entry recorded free |14,986,055,680B;18,531,302 inodes |
+| Explicit08 retirement allocated / actual df gain |883,904,512B /883,740,672B |
+| Post-retirement free |15,869,538,304B |
+| Previous observed prepared allocation / conservative preparation |2,741,899,264B /2,800,000,000B |
+| Forecast post-image free |13,069,411,328B; forecast only |
+| Conservative intermediate build allocation bound |8,500,000,000B; rootfs/trees/overlay/extraction accounted separately |
+| Separate runtime reserve / sequential archive overlap reserve |600,000,000B /350,000,000B; not added to the earlier build peak |
+| Actual build duration / sampled filesystem allocation delta |93.750844207s /6,220,115,968B |
+| Sampled build minimum |9,647,599,616B;12GiB is **not** a throughout-build threshold |
+| Actual prepared allocation after own scratch retirement |2,741,899,264B |
+| Actual post-image launch admission |**13,125,619,712B**, strictly above12GiB by240,717,824B |
+| Sampled minimum after admission through retention |12,820,520,960B; threshold applied at admission, not claimed throughout runtime |
+| Three new archives allocated |785,571,840B; full decoded SHA256 and2,147,483,648B length each verified |
+| Own raw blocks released minus archives |1,866,534,912B; no additional full raw restore |
+| Retained host09 |921,116,672B, including archives, public payloads and physical evidence |
+| Private09 evidence at publication |5,570,560B before its publication index; about5.6MB |
+| Compact retained host08 / original private08 evidence |4,026,368B /655,360B |
+| Final22:04:05 Data / root free |14,947,037,184B /10,564,931,584B |
+| Final Data / root free inodes |18,530,680 /8,575,092 |
+
+339 build samples, maximum gap0.340376s. Root-owned construction trees prevented complete `du` in320
+samples: the6.220GB value is a filesystem-wide sampled allocation delta, not an exact own instantaneous
+peak. The post-build sampler begins before scratch retirement; its earlier11,785,031,680B minimum is
+not mislabeled as post-admission free. Data delta from recorded entry to publication is−39,018,496B;
+root delta−15,552,512B is filesystem-wide, not attributed solely to this task. No large root scratch.
+
+Actual exits: host driver1, failing RU command1, installer0, independent reader0. Both login children
+are reaped with complete bounded stdout/empty stderr and no finalization errors. The outer guest runner
+terminal result is retained; its OS exit code is not durably recorded and remains UNKNOWN rather than
+being inferred from that JSON. Flush3/3 ACK PASS, graceful poweroff3/3, no forced fallback, harness
+container removed, no own QEMU/process/socket references. The read-only sampler also exits0.
+
+Archive integrity test plus full independent streaming decode/hash/length, unchanged raw metadata,
+custody, external key bindings and live-reference checks precede each raw unlink. Durable restoration
+manifest preserves authority and original technical failure; authority_removed=false. No CAS mutation,
+global prune, shared-image deletion or old UNKNOWN retirement. Own preboot/prefix scratch removed only
+after reference checks; test receipts retained. Physical evidence/raw observations were not rewritten.
+
+### Separate current production snapshot
+
+The old local preservation helper's historical `NRestarts=0` assertion failed: before entry, the host
+network interruption caused six **automatic** OWNER restarts; journal contains `Network is unreachable`.
+NEW reattached21:34:46. This historical assertion remains a failure, not a revised PASS. Immutable
+preservation checks were independently completed; no existing physical host-admission guard was changed.
+
+This concrete change justified one bounded read-only check, without waiting for due22:35:34.
+Unchanged strict at **21:43:08UTC** confirms current scheduled-1797451505-d4cda2ec58c4e05c,
+COMMITTED/CLEANED3/3, no owners, installed leaf/CRL27602/signatures/trust/floors and both directories.
+Expiry17December00:05:34,8546s remaining; next due22:35:34. It is the same issuance, not a new one or a
+NOOP promoted to issuance. Four NEW bindings, active HTTP/load and timer states read independently.
+NEW PID1752575/InvocationID`284b249b037d4ffdad428b2f28bd9a65`/NRestarts6 stay unchanged from this fresh
+entry through closeout. No manual renewal/restart/reload/repair, client change or authority mutation.
+Historical orphan-intent completeness and fresh client traffic are not newly qualified; NL2 traffic
+FAIL remains separate. Sandbox production connections/mutations **0/0**.
+
+### Full-path budget and next decision
+
+```text
+139.473228s historical41 prefix through refused qualification
++ delta(successful qualification versus that refusal) [UNKNOWN]
+- physically established full-path net savings G [UNKNOWN]
++ 3.463790850s observed exact login inclusive of its nested reader/cleanup [one sample]
++ successful drain/worker-to-SWITCH and required remaining tail checkpoints [UNKNOWN]
++ additional full StageExecutor authorization/ledger/checkpoint/readback costs [UNKNOWN]
++ in-flight/scheduling/IO variability and safety allowance [UNKNOWN]
+= collect→SWITCH [NOT YET BOUNDED BY120s]
+```
+
+Post-SWITCH bindings and timer restoration remain additional unmeasured obligations. Component
+post-setup collection is not automatically added to a historical prefix that already contains
+collection, nor subtracted as savings. Baseline119.386887s and separate prerequisite setup are not G;
+host microbenchmarks are not multiplied into savings. Historical40→41 spread8.252s is not a latency
+bound. The idle login measurement removes one UNKNOWN only; it does not close the tail/full budget.
+
+**Next full run NOT_READY; R2 NOT_ACCEPTED.** The concrete next dependency is a focused offline
+reproduction of the hold precondition versus concurrent renewal/directory timer state, including the
+remaining actual composition, without weakening guards. No further task or physical experiment starts
+automatically. A future corrected component requires explicit authorization and fresh gates/resources.
+
+Private evidence root: `/mnt/data/family-connect-work/exact-tail-component-20261216/login-physical09`;
+retained runtime: `.../host09/fixture01`. Entry/prefix/negative/provenance/retirement records,
+`measurements.json`, `physical-diagnosis.json`, `case09-restoration-manifest.json`, `closeout.json` and
+`publication.json` bind this report. Source/capsules, exact argv/payload bindings, raw/typed observations,
+authority and private state stay outside Git. SOURCE/OFFLINE preboot PASS; PHYSICAL login one-instance
+accepted but component FAIL; PRODUCTION read-only current strict confirmed, apply0; full R2 NOT_ACCEPTED.
+
+## Earlier EXACT-TAIL-COMPONENT — preboot host refusal, no physical attempt
 
 Base/executable source **db98cb5eb3fb5155fd69fda0dfee86cca31b1462**. Single existing session/worktree;
 no delegation/new worktrees. One new three-image preparation and one host invocation, **zero VM boots,

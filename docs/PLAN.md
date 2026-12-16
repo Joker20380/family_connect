@@ -23,21 +23,28 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-**EXACT-TAIL-COMPONENT — blocked before VM; authorized physical slot not consumed.**
-Based ondb98cb5e. One fresh image preparation, host admission refused before launch because the private
-driver wrote receipts in Git CWD. Corrected private-directory binding has deterministic real-file RED/
-green proof; refused admission/authority/images retained, no replay. Existing46-file source unchanged;
-223 prior results/final container composition checked. Exact SSHD2×3, imports/libsystemd/pidfd and final
-image seals pass; actual post-image13,135,609,856B exceeds strict12GiB. Physical attempts0, production0.
+**EXACT-TAIL-COMPONENT09 — selected one-attempt block complete; login measured, rebind NO_GO.**
+Base5fa433f8, unchanged executable db98cb5e/46-file capsule. Tested private host prefix, explicitly
+authorized retirement of unused08 and actual post-image13,125,619,712B gate completed. One fresh
+three-VM attempt: recovery-20261216-215215-627b54ec. Production mutations0, no42/43/full natural-run.
+Both grants/route/OWNER/carriers/qualification and real UID993 login/controller/reader/acceptance/
+cleanup/resolution pass. Login3.463790850s includes independent readback0.832821364s. No production259.5
+qualification. Rebind refuses TIMER_STATE_CHANGED before remote hold/worker/SWITCH; local intent stays
+UNKNOWN/no-replay. Drain, SWITCH, post-bindings/restoration and successful complete-tail timing NOT_RUN.
 
-Next gate: enough space for another genuinely fresh UNUSED preparation after retaining failed-host08,
-then unchanged source/preboot/post-image admission using corrected host driver. Do not copy/reset its
-admission receipts or call it a component failure. New native operation/authorization/collect clock have
-not started. No automatic new preparation/run after this closeout; storage deficit and concrete retained
-objects are in16December report. Physical login/drain/SWITCH budget UNKNOWN; R2 NOT_ACCEPTED. No42/43/natural-run.
-At final closeout a new build at the observed allocation would miss strict >12GiB by635,932,673B;
-conservative2.8GB forecast deficit694,033,409B, plus prudent headroom. Resolve storage before preparing
-another set;24 retained archives now means21 protected historical +3 new unbooted, not21 unchanged total.
+Next dependency is a focused **source/offline** reproduction of staged-active versus independently
+inactive directory timer during concurrent renewal, preserving hold/quiet/identity/admission guards.
+No fix inside09, replay, rollback, extra physical attempt or automatic task continuation. A next component
+requires separate authorization and fresh resources/gates. Full120s remains unproven: measured login is
+one term, not G; historical prefix, successful-qualification delta, drain/worker, additional StageExecutor
+costs and variability remain separate. Next full run NOT_READY; R2 NOT_ACCEPTED.
+
+Flush3/3/graceful shutdown3/3/runtime cleanup confirmed. Retain09 authority and3 verified lossless
+archives;43pins/65 historicalCAS/21 prior archives preserved.08's authorized retirement is a new event,
+not a rewrite of its FAIL/authority_removed=false. No generic retirement permission for09 or old UNKNOWN.
+Fresh production strict21:43:08 verifies current COMMITTED/CLEANED3/3 after external network disruption;
+NEW NRestarts6 is an explicit changed baseline, not an unchanged historical zero-restart PASS. Due22:35:34;
+no manual renewal/tick wait. Data14,947,037,184B at22:04:05; next-build forecast is not launch admission.
 
 **Earlier completed block:**
 **LOGIN-CONTRACT-BINDING-R1 — selected source/offline block complete.**

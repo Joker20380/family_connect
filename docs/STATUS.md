@@ -1,6 +1,47 @@
 # Текущее состояние / Current state
 
-## Current16December — EXACT-TAIL-COMPONENT, preboot refusal; physical slot unspent
+## Current16December — EXACT-TAIL-COMPONENT09, login measured; rebind refused
+
+Selected block completed with **exactly one fresh three-VM attempt**, operation
+`recovery-20261216-215215-627b54ec`. Documentation/source HEAD5fa433f8; executable login remains
+db98cb5e and the unchanged46-file capsule. Production mutations0; no42/43/natural-run or second attempt.
+The tested private driver passes real filesystem prefix checks from two CWDs and five path/custody
+negatives. Unbooted08 retired only under the new explicit permission:160 manifest-listed files,
+including its3 archives/test authority; original refusal, five receipts and historical flags unchanged.
+
+Actual post-image admission **13,125,619,712B >12GiB**, margin240,717,824B. SSHD default/fc-test pass
+for all3 roles; capsule/import/library/pidfd checks pass. Both successor grants, route/OWNER/carriers,
+qualification and post-setup collection complete. Real UID993/PAM/agent/private-manager login,
+independent reader, native component acceptance, controller cleanup and login resolution succeed.
+Login **3.463790850s inclusive**, nested independent reader **0.832821364s**. Typed command/files/live
+OWNER identity survive the observed accounting reset; this is one disposable instance, not production259.5.
+
+First failure: `RuntimeError:TIMER_STATE_CHANGED` in the RU hold precondition, remote exit1, before
+remote hold intent/stop or worker launch. Staged timers were active; independent failure snapshot has
+directory timer inactive while renewal is activating; guest journal records renewal start/directory
+timer stop at21:53:16. Exact initiating actor is not independently traced. Local rebind intent remains
+UNKNOWN/no-replay. Drain, worker/SWITCH, post-switch bindings and timer restoration NOT_RUN, not zero.
+Collect→refusal15.257061198s uses the original120s clock; no successful SWITCH or complete tail timing.
+
+Flush3/3, graceful shutdown3/3, no own runtime processes/sockets. Host verdict
+TAIL_COMPONENT_TECHNICAL_FAILURE; R2 NOT_ACCEPTED. Three new lossless archives, full decoded hashes/
+2GiB lengths and custody/restoration manifests retained; raw removed only after verification.
+Authority retained.43pins/65 historicalCAS/21 earlier archives and historical UNKNOWN remain intact.
+Next full run NOT_READY: resolve/reproduce this concrete timer-state boundary offline before any
+separately authorized component; successful drain/SWITCH, G, StageExecutor costs and variability UNKNOWN.
+
+Production: fresh unchanged strict **21:43:08UTC**, same real scheduled-1797451505-d4cda2ec58c4e05c,
+COMMITTED/CLEANED3/3, CRL27602, expiry17December00:05:34, due22:35:34. No newer issuance claimed.
+Six automatic OWNER restarts followed a host network interruption before entry; historical zero-restart
+check FAILED, not restamped. NEW reattached21:34:46 and its fresh entry identity/NRestarts6 remain stable;
+current four bindings/HTTP/load/timers verified read-only. No repair/restart/renewal; NL2 traffic FAIL separate.
+
+22:04:05UTC Data14,947,037,184B/18,530,680 inodes free; root10,564,931,584B/8,575,092 inodes.
+Build sampled minimum9,647,599,616B; filesystem allocation delta6,220,115,968B, not exact own peak.
+New host09 retained921,116,672B, including785,571,840B archives; private evidence about5.6MB.
+Detailed timings, source identities, storage sequence and full-path worksheet are in16December report.
+
+## Earlier16December — EXACT-TAIL-COMPONENT, preboot refusal; physical slot then unspent
 
 Based ondb98cb5eb3fb5155fd69fda0dfee86cca31b1462, same session/worktree. **VM/component attempts0**;
 one fresh three-image preparation and one host admission invocation. Production mutations0. The
