@@ -33,6 +33,9 @@ Exact physical tail fixture remains missing; login/drain/SWITCH costs and VM sav
 conditionally authorized by the user only after defensible measured budget; its gate is NOT MET.
 No blind42, no43, no natural run.
 [Current budget, obligations and remaining engineering work](releases/2026-12-16-owner-native-timing-continuity.md).
+Sourcee070f80f pushed/verified; exact gate2641PASS plus isolated root3 tests/7 variants PASS.
+Final10:32 strict/control readbacks preserve working production.10:34 storage/preservation receipt
+checks43 pins/65 manifests/459 original evidence files; only completed own test scratch retired.
 
 Retained41 baseline (historical facts, not a second active queue):
 TIMING-CLOSURE: authorized bounded41 has been consumed once on53c59dce and is FAIL/UNKNOWN.

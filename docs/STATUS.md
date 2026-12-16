@@ -21,6 +21,11 @@ Historical41 remains FAIL/UNKNOWN, R2 NOT_ACCEPTED. [Current obligations, measur
 fixture/composition gate and production decision](releases/2026-12-16-owner-native-timing-continuity.md).
 Source gates:280 targeted PASS,12 isolated emergency checks PASS,49-file gate2641PASS/1 root-only skip/
 4 subtests355.93s, isolated actual-root3 tests/7 variants PASS;4 timing tests PASS separately.
+Final strict10:32:08 and route/grant/timer read10:32:16 confirm unchanged production; sourcee070f80f
+pushed/remote verified. Storage10:34:31: root11,105,976,320B, Data20,191,227,904B;43 pins/65 manifests/
+459 original evidence files and both immutable41 capsules verified. Only own completed test scratch
+196,079,616B retired; no images restored/repacked, no CAS changes. Negative net df changes include
+background writes, not claimed cleanup gains. Private final receipt0700/0600 outside checkout.
 
 ## Historical bounded41 timing closure — FAIL/UNKNOWN, no replay
 

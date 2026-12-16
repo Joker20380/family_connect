@@ -14,6 +14,8 @@ headroom10504s. Directory expiry NL1 13:05:42.754/NL2 13:05:44.905UTC. Both boot
 services run without restart.10:12 route/consumer readbacks confirm actual15December OWNER
 active, same PID3671802/invocation, NRestarts0; HTTP/load active, both scheduled timers active,
 writers quiescent/successful. This is control/material health, not a new client traffic test.
+Final strict10:32:08 confirms the same operation/CRL and CLEANED3/3, headroom9185s;
+10:32:16 route/grant/consumer readbacks again confirm the live channel and active timers.
 NL2 trafficFAIL remains its separate open incident; NL1's earlier traffic PASS is historical.
 
 Actual current config: OWNER ends today13:14:59UTC, HTTP stop13:14:30, grants/carriers13:15:00;
@@ -186,3 +188,17 @@ Storage baseline10:10:04: root11,122,180,096B; LinuxData20,193,312,768B. Final d
 allocation, test-scratch retirement,43 pins/65 CAS manifests, original OWNER/agents/containers and
 both checkout preservation are recorded in its final storage/preservation receipt. CAS untouched;
 no raw restore/repack/chunk deletion or inter-filesystem archive transfer.
+
+Storage checkpoint10:34:31UTC, after completed offline scratch retirement196,079,616B:
+
+| Filesystem | Free bytes before → after | GiB before → after | Net df change |
+| --- | --- | --- | ---: |
+| root | 11,122,180,096 → 11,105,976,320 | 10.358337 → 10.343246 | −16,203,776B |
+| LinuxData | 20,193,312,768 → 20,191,227,904 | 18.806488 → 18.804546 | −2,084,864B |
+
+Free inodes root8,577,424→8,577,270; Data18,537,652→18,537,467. Measured new retained private
+checkpoint/review/read-only evidence978,944B at that snapshot, before this final text receipt;
+background writes/Git metadata are included in df, not relabeled as cleanup gains. Repack/transfer0.
+All43 pins,65 manifests,459 original evidence files and executed/post41 source capsules checked;
+three original containers retain identical image/mount records/PIDs/start times and healthy status.
+OWNER/SSH agents unchanged;11:50 observer pending. Source commit e070f80f is pushed/remote verified.
