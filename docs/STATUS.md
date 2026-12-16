@@ -1,24 +1,41 @@
 # Текущее состояние / Current state
 
-## Active timing closure — bounded41 not yet launched
+## Current timing closure — bounded41 FAIL/UNKNOWN, no replay or42
 
-TIMING-CLOSURE continues from published ddc86d8, single session, production mutations0.
-40's unmeasured30.537384s remains UNKNOWN: no retrospective CPU/overhead attribution.
-Candidate parallelizes only the three independent authenticated disposable-environment reads;
-all per-node identity, boot, network, custody, credentials and elapsed guards remain.
-The existing guest runner now records private monotonic diagnostic call intervals, stage/command
-bindings, subprocess/fsync intervals and prepared-boundary age/reason; these are not authority.
-No live-read cache, ledger redesign, worker increase in existing readers or deadline change.
-641 targeted checks PASS, including JSON roundtrip13 stages (the previous11 included).
-Real host pure preparation20 cycles:0.916377s uninstrumented,1.216458s instrumented; this measures
-diagnostic cost, not a VM speedup. Final frozen39-file gate:2636 PASS/1 root-only skip/4 subtests,
-368.58s; isolated root gate3 tests/7 credential variants PASS0.480s. A diagnostic entrypoint/frozen-RPC
-coverage regression was reproduced and fixed before freezing;3 diagnostic tests PASS. Earlier
-interrupted2238-pass gate is preparation evidence only, not the final candidate gate.
-Login/SWITCH performance and available120s margin remain UNKNOWN until the single authorized bounded41.
-Full natural-run NOT_RUN; R2 NOT_ACCEPTED. Existing emergency OWNER and00:50UTC observer preserved.
+Single session; production mutations0. Executed/published53c59dced37fdef0e738b437b7b7cb4efd46d174
+remains immutable. One bounded41 ran23:55:58–00:01:50UTC, native operation
+recovery-20261215-235850-34c704ce. Original collect1797379131/expiry1797379251; last accepted stage
+STAGE_CONSUMERS terminal+99s. Qualification producer+130.665976s/readback+132.947612s, two independent
+command APPLIED resolutions, but no stage terminal. First refusal: verify_journal/EFFECT_AFTER_ADMISSION,
+event_at1797379270 (+139s) is not less than1797379251. Login/SWITCH/bindings/own-timer restoration NOT_RUN.
+Flush and graceful poweroff3/3, process cleanup and container absence confirmed; original transaction
+observation NOT_RUN/cleanup UNCONFIRMED and stage UNKNOWN remain. No automatic42 or natural-run.
 
-## Current R2 continuation — 39 fixed, bounded40 deadline refusal, 15 December UTC
+New41 wall accounting closes139.473228s through refusal: collect/preparation8.648960, commands51.129557,
+direct reads6.909437, boundaries37.634814, other stage work35.150460. These are disjoint, not sums of
+inclusive/parallel spans. Other work includes extra command-read batches14.517132s and environment
+authorization reads5.744669s. Historical40's30.537384s is still UNKNOWN, not retrospectively attributed.
+23 parallel environment checks take8.309876s wall;12.290889s of worker overlap is measured, not an A/B
+speedup. Qualification23.121830s includes actual native qualification10.992s and two live-proof
+preparations4.640s/5.822s. All four consumers/OLD/NEW/both NLs remain required. No120s relaxation.
+The measured path already exceeds120s by19.473228s before login and SWITCH, whose costs remain UNKNOWN.
+
+Post41 source-only correction removes duplicate grant proof traversal while retaining one fresh
+independent read and producer-consistency check per NL, full ledger checks/flock/fsync and no cache.
+Red2FAIL/1PASS; affected527PASS. Separate post41 exact-source gate2639PASS/1 root-only skip/4 subtests,
+375.74s; isolated root3 tests/7 variants PASS0.469s. This source was not executed physically.
+Executed41 gates:2636PASS/1 root-only skip/4 subtests; root3 tests/7 variants PASS.
+Three stopped41 disks are full-stream verified in existing CAS; authority,43 pins,65 manifests,
+459 original extracted evidence files and executed capsule remain preserved. Three temporary audit
+restores2,115,317,760B and own test scratch558,174,208B retired after verification/no-consumer checks.
+Final df: root10,862,792,704B, LinuxData20,194,500,608B; new retained allocation677,785,600B.
+Root is not archive scratch; no CAS chunks removed or cross-filesystem archive moves. Necessary new
+evidence reduces Data reserve; no claim that its previous20GiB target remains satisfied.
+R2 NOT_ACCEPTED; full natural-run NOT_RUN. Emergency OWNER expires16December13:14:59UTC by actual config;
+existing00:50UTC read-only observer preserved. Strict22:05:47/CRL27594 is production-only; NL2 trafficFAIL
+remains separate. [Current matrix](operators/owner-successor-from-emergency.md#native-completion-matrix).
+
+## Historical bounded40 checkpoint — 39 fixed, deadline refusal, 15 December UTC
 
 Selected OWNER-NATIVE-TERMINAL-CONTINUATION-R2, SINGLE SESSION; no production apply/delegation.
 Technical39/sourcecd7936c0 is terminal FAIL/UNKNOWN, no replay. Operation

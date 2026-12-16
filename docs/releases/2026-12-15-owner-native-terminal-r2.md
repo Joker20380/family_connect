@@ -1,6 +1,122 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — 15 December
 
-## Timing closure candidate after40 — not physical acceptance
+## 16 December: bounded41 timing closure — FAIL/UNKNOWN, no42
+
+Exactly one authorized attempt executed on published53c59dced37fdef0e738b437b7b7cb4efd46d174;
+its39-file capsule and original receipts are immutable. Host23:55:58–00:01:50UTC, native operation
+recovery-20261215-235850-34c704ce. Original collect1797379131 (23:58:51), expiry1797379251 (00:00:51).
+First inner refusal is `owner_week_transition_evidence.verify_journal`: `EFFECT_AFTER_ADMISSION`,
+actual event_at1797379270 is not less than1797379251. This is not39's JSON defect or40's pre-login guard.
+Last accepted stage STAGE_CONSUMERS+99s. Qualification producer completes+130.665976s; direct independent
+readback completes+132.947612s. Command resolutions at+133/+139s are APPLIED; no stage terminal exists.
+Their fact fingerprints change because a normal directory-sync service runs (InvocationID/ExecStart),
+so the existing conservative effect-upper-bound calculation selects+139, not+133. Even the producer
+completion is already late; replacing that upper bound cannot make this operation admissible.
+Terminal acceptance returns/refuses+139.473228s monotonic. Original stage UNKNOWN is not reclassified.
+
+### Measured path and accounting
+
+Offsets from original collect; command columns are monotonic, stage terminals are integer UTC offsets.
+Boundary intervals are inclusive of their own prior-command reads; do not add those nested reads again.
+
+| Stage | Command start → producer → direct readback (s) | Boundary total (s) | Stage terminal |
+| --- | --- | --- | --- |
+| VALIDATE_PREDECESSOR | 10.949026 → 10.982813 → 11.111732 | 1.041883 | +12 APPLIED |
+| LIVE_PREFLIGHT | 15.004552 → 15.005948 → 15.145828 | 1.446438 | +16 APPLIED |
+| PREPARE_NEW_GENERATION NL1/NL2 | 19.838951 → 20.992223 → 21.404669; 24.608736 → 25.724809 → 26.214219 | 4.379349 | +29 APPLIED, independent effect upper bound+26 |
+| STAGE_NEW_ROUTE prepare/forward | 34.608038 → 38.886773 → 39.305755; 45.452334 → 49.182806 → 49.809441 | 7.146533 | +51 APPLIED |
+| VERIFY_NEW_ROUTE | 63.461092 → 68.153901 → 70.124830 | 10.232218 | +72 APPLIED |
+| STAGE_CONSUMERS | 79.842301 → 92.843484 → 93.284085 | 6.376102 | +99 APPLIED |
+| QUALIFY_CONSUMERS | 107.544146 → 130.665976 → 132.947612 | 7.012292 | UNKNOWN; terminal refused+139.473228 |
+| PREPARE_LOGIN_LAUNCHER / SWITCH_CONSUMERS | NOT_RUN | NOT_RUN | NOT_RUN |
+
+Disjoint wall partition through first refusal: collect/preparation8.648960337s (collection itself
+6.184487244s, included), command-inclusive51.129556551s, direct readbacks6.909437456s, boundaries
+37.634814201s, remaining stage work35.150459736s =139.473228281s. The latter is not an unexplained CPU
+bucket: innermost main-thread intervals assign14.517132s to additional command-read batches,
+5.744669s to parallel environment authorization waits,2.220507s to acceptance verification,
+1.410912s to subprocess waits,1.398440s to JSON parsing,1.067052s to ledger inspect, .723292s to command
+construction, .698923s to source manifests, .637300s to fsync; other named preparation and uninstrumented
+process-transition time are itemized privately. Uninstrumented/process-transition1.586017s remains
+unattributed, not guessed as CPU. Parent spans and worker durations are not summed into this partition.
+The historical40 difference30.537384s remains UNKNOWN:41 measurements cannot reconstruct40.
+
+Raw diagnostic counts across all threads (inclusive totals overlap and are NOT the wall partition):
+authorize17, authorize_disposable/isolated_readiness/environment23 each; signature verification123;
+ledger inspect440, ledger read6029, acceptance verify3079, JSON parse24967, fsync1044, command catalog168,
+acceptance construction169, bound-plan loads466, source verification733. Per-stage/command/PID/thread
+bindings, original monotonic spans and same-thread exclusive intervals are retained privately.
+Prepared boundaries are used for six first commands; VERIFY_NEW_ROUTE rejects one at mono age1.300466s
+under the unchanged dual wall/mono<2s rule and recollects. The diagnostic did not record its wall age;
+that field remains UNKNOWN, not a basis to relax freshness. Later commands require fresh boundaries.
+
+Parallel disposable authorization actually performs23 three-node sets:8.309876s aggregate wall versus
+20.571144s summed worker elapsed,12.290889s of observed overlap. This demonstrates concurrency, not a
+serial A/B speedup. All responses and original per-node guards remain required. Whole41 is slower than40;
+there is no measured net critical-path saving claim. Host20 pure construction cycles cost.862292s without
+diagnostics versus1.108763s with them; that diagnostic overhead is not a VM performance estimate.
+
+Qualification23.121830s breaks down into native_plan/.560s (authorization included), first live-proof
+preparation4.640s, source-before.330s, actual qualification RPC10.992s, source-after.376s, second live-proof
+preparation5.822s, publication RPC.351s and small local residual. Each live-proof preparation retains
+actual NL1/NL2 grant and RU prepare/verify reads; it also repeats pure catalog/ledger work. Both NLs,
+OLD/NEW and four consumers are unchanged. Historical40's21.744s has no corresponding fine-grained trace.
+
+### Correction after41 and remaining budget
+
+Profile/source inspection found `verify_grants` resolving each same immutable grant proof twice:
+once for producer consistency and again for the fresh response. A minimal regression reproduces two
+unnecessary calls (2FAIL/1PASS). The post41 correction combines these into one fresh resolution per NL
+and compares that result with the original producer. Each invocation still obtains its own independent
+read; missing/foreign/late responses refuse. No cached authorization, receipt, ledger evaluation or
+inventory, no changes to flock/intents/fsync/recovery/no-replay, and no new dispatcher.527 affected
+checks PASS181.72s; mandatory separate post41 exact-source2639PASS/1 root-only skip/4 subtests375.74s,
+isolated root3 tests/7 variants PASS0.469s. This source is NOT_PHYSICALLY_RUN;
+the executed53c capsule was not rewritten. Removed call count is demonstrated, physical seconds saved
+are UNKNOWN. Further ledger memoization is not justified: acceptance depends on current boot/elapsed
+and changed chain; parsing costs do not authorize caching a live verification result.
+
+Current composition requires139.473228s before login. Saving merely3.03s cannot close it: more than
+19.473228s plus real login effect/readbacks/terminal, next boundary, HTTP drain and SWITCH are still
+needed. These remaining actual costs are UNKNOWN; mock/component semantic gates are not performance
+measurements. The required next composition work is reducing duplicate pure proof/catalog work outside
+fresh boundaries and measuring the complete retained path, without reducing observations or shifting
+effects before admission. Original120s/headroom/deadlines remain unchanged; no full natural waiting or
+second physical attempt is authorized in this task.
+
+### Outcomes and custody
+
+Two declared process deaths and independent continuation evidence are retained; no historical effect
+was replayed. Qualification command observations do not make its stage APPLIED. Login, SWITCH,
+post-switch bindings, own-timer restoration, genuine NEW scheduled issuance and accepted-reader renewal
+are NOT_RUN. Guests acknowledge flush3/3 and graceful poweroff3/3; process cleanup/container absence are
+confirmed. Original execution_outcome remains process_evidence UNKNOWN, transaction_observation NOT_RUN,
+transaction_cleanup UNCONFIRMED. Full natural-run NOT_RUN; R2 NOT_ACCEPTED.
+
+Three stopped41 disks are preserved in existing CAS with complete decoded SHA256/length, custody and
+metadata manifests, full independent decode verification, an actual restore check and repeated privileged
+no-consumer checks before raw retirement. New chunks466,386,944B, retired raw2,529,288,192B, allocated
+representation reduction2,062,901,248B; these figures are not df net free space. No CAS chunks removed,
+root archive moves, authority/pin changes or production mutations. Three temporary historical audit
+restores2,115,317,760B retired after full raw/CAS checks; own completed11 test directories558,174,208B
+retired only after complete privileged reference checks. Final df/preservation checkpoint:
+
+| Filesystem | Free bytes before23:33:58UTC | Free bytes after | Net delta, including background writes |
+| --- | ---: | ---: | ---: |
+| root | 10,899,369,984 | 10,862,792,704 | -36,577,280 |
+| LinuxData | 20,873,469,952 | 20,194,500,608 | -678,969,344 |
+
+Free inodes root8,578,992→8,578,131; Data18,539,308→18,537,727. New retained allocation677,785,600B:
+CAS466,386,944B + case148,267,008B + analysis/source/evidence63,131,648B. This is necessary new evidence,
+not a net cleanup gain; no Docker logical-size sum is used. Root remains above10GiB; Data is below20GiB.
+Existing62 CAS manifests/registry bytes,43 pins,459 extracted original evidence files and both39-file
+capsules remain verified; total CAS manifests65. Original three running containers remain healthy with
+same PID/start time/mounts, OWNER invocation/config/expiry and SSH agents unchanged, observer alive.
+Private evidence: `/mnt/data/family-connect-work/physical-successor-20261210/timing41-20261215/`.
+Emergency15December OWNER and00:50UTC read-only observer remain separate from this failed qualification;
+actual OWNER expiry16December13:14:59UTC, production strict22:05:47/CRL27594, NL2 trafficFAIL unchanged.
+
+## Historical pre41 candidate after40 — not physical acceptance
 
 Base ddc86d8289d819a7eddc748cb23cb1228897ba8c, existing checkout/branch, no delegation/worktrees.
 Historical40 accounting is86.373686s of stated components versus116.911070s to login-boundary start;
@@ -25,7 +141,7 @@ are UNKNOWN on this candidate. No claim that120s is reachable. One bounded41 wil
 the unchanged admission permits effects; first refusal stops effects and there is no automatic42.
 Full natural-run NOT_RUN; R2 NOT_ACCEPTED. Production OWNER/00:50UTC observer and NL2 incident preserved.
 
-## Latest: bounded40 closes39 serialization, not the120s critical path
+## Historical bounded40 closes39 serialization, not the120s critical path
 
 Single session, no delegation/new dispatcher/production mutation. Host22:59:25–23:05:14UTC;
 native operation recovery-20261215-230230-47de92ea, executedabc85586, executable capsule identical

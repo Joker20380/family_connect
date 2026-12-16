@@ -126,20 +126,20 @@ class PinnedPrimitives:
         composition = owner_week_native_plan.composition(self.successor_root, self.scoped['previous'],
             self.scoped['candidate'], self.tools, self.scoped['sources'])
         original = composition['route']._receipt
-        def receipt(plan, phase):
+        def receipt(plan, phase, *, fresh=False):
             path = self.successor_root / 'receipts' / (phase + '.json')
             if os.path.lexists(path):
                 original_result = original(plan, phase)
                 if self.execution_context is None:
                     return original_result
-                resolved = self.resolved_native_receipt(plan, phase)
+                resolved = self.resolved_native_receipt(plan, phase, fresh=fresh)
                 stable = lambda value: {key: item for key, item in value.items() if key not in ('expiry_timer', 'plan_sha256')}
                 core.require(stable(original_result) == stable(resolved), 'NATIVE_RECEIPT_CONTRADICTS_READBACK')
                 if phase == 'prepare':
                     core.require(all(original_result['expiry_timer'][key] == resolved['expiry_timer'][key]
                         for key in ('Id', 'LoadState', 'ActiveState', 'SubState')), 'NATIVE_RECEIPT_TIMER_CONTRADICTION')
                 return resolved
-            return self.resolved_native_receipt(plan, phase)
+            return self.resolved_native_receipt(plan, phase, fresh=fresh)
         composition['route']._receipt = receipt
         original_grants = composition['route']._verify_grants
         def verify_grants(plan):
@@ -147,8 +147,7 @@ class PinnedPrimitives:
                 return original_grants(plan)
             result = {}
             for node in ('NL1', 'NL2'):
-                receipt(plan, 'grants-' + node)
-                result[node] = self.resolved_native_receipt(plan, 'grants-' + node, fresh=True)
+                result[node] = receipt(plan, 'grants-' + node, fresh=True)
             return result
         composition['route']._verify_grants = verify_grants
         original_remote = composition['route'].remote_json

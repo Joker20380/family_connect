@@ -84,29 +84,26 @@ confirmed termination. Real user-systemd installation/logout/relogin for this so
 
 ### Native completion matrix
 
-Current15December evening, not the historical R1 implementation table. All rows have scoped
-source/offline implementation.39/cd7936c0 reaches six terminals through staging+84s and qualification
-producer+117s/independent command APPLIED+118s. Its first refusal is RESOLUTION_SEMANTICS_CHANGED:
-tuple-valued routes become lists in durable JSON. Original UNKNOWN/no replay remains; no qualification
-terminal/login/SWITCH. Graceful3/3.38's clock failure is not39's cause. Candidate JSON-native facts and
-pure construction reductions have301 affected checks PASS;152 backend/audit checks PASS. Final exact
-gate2617 PASS/2 skipped/4 subtests, schedule separately1 PASS, root3/7 PASS. Bounded40/abc85586 uses
-the same39-file executable capsule as e4304029 and accepts qualification+116s. It then refuses at
-STALE_ADMISSION: fresh login boundary ends+123.027738s, outside the unchanged120s admission.
-40 is FAIL/UNKNOWN; no login intent/effect or SWITCH. No41/full natural-run is started.
-No live observation caching or120s/due−300 change, no mixed-source
-PHYSICAL PASS, independent full receipt or16/16 substitution.
+Current16December UTC, not the historical R1 implementation table. All rows have scoped source/offline
+implementation. Bounded41/53c59dce is FAIL/UNKNOWN after its only authorized attempt. Original collect
+1797379131/expiry1797379251; first guard EFFECT_AFTER_ADMISSION during qualification terminal validation,
+event_at1797379270. Six accepted stages through STAGE_CONSUMERS+99s; qualification has producer and
+two independent command APPLIED resolutions, but no accepted stage terminal. No login or SWITCH.
+Post41 grant-proof deduplication is separately source-tested, not physically exercised. Historical40
+closed39's JSON defect with qualification terminal+116s, then refused before login at+123.027738s;
+these outcomes remain unchanged. No42/full natural-run, live cache,120s/due−300 change, mixed-source
+PHYSICAL PASS, independent full qualification receipt or16/16 substitution.
 
 | Stage | Implementation | Physical evidence still required |
 | --- | --- | --- |
-| VALIDATE_PREDECESSOR | SOURCE/OFFLINE: scoped/disposable loaders and native stage acceptance | 40: APPLIED read-only terminal+13s; full final-source chain still required |
-| LIVE_PREFLIGHT | SOURCE/OFFLINE: authenticated collector, immutable original window | 40: APPLIED read-only terminal+18s; collect6.467371s, SWITCH not run |
-| PREPARE_NEW_GENERATION | SOURCE/OFFLINE: two grants, independent resolutions, no replay | 40: APPLIED upper bound+29s/terminal+32s after declared death/resolution |
-| STAGE_NEW_ROUTE | SOURCE/OFFLINE: RU preparation/OWNER command bridge and live resources | 40: APPLIED terminal+53s after declared death/resolution; full qualification remains |
-| VERIFY_NEW_ROUTE | SOURCE/OFFLINE: scoped pinned verifier and semantic acceptance | 40: APPLIED read-only terminal+71s; original120s not extended |
-| STAGE_CONSUMERS | SOURCE/OFFLINE: three carrier roots/four consumers, mounts/helpers and terminal bridge | 40: APPLIED staging terminal+84s; full final-source acceptance remains |
-| QUALIFY_CONSUMERS | SOURCE/OFFLINE: scoped real consumer contracts | 40: producer/readback+113.852/+114.688s monotonic, APPLIED stage terminal+116s wall-clock;39 defect closed |
-| PREPARE_LOGIN_LAUNCHER | SOURCE/OFFLINE: bound installer, catalog and independent ownership | 40: STALE_ADMISSION after fresh boundary+123.027738s; no intent/install. Logout/relogin still required |
+| VALIDATE_PREDECESSOR | SOURCE/OFFLINE: scoped/disposable loaders and native stage acceptance | 41: APPLIED read-only terminal+12s; full final-source chain still required |
+| LIVE_PREFLIGHT | SOURCE/OFFLINE: authenticated collector, immutable original window | 41: APPLIED read-only terminal+16s; collect6.184487s, SWITCH not run |
+| PREPARE_NEW_GENERATION | SOURCE/OFFLINE: two grants, independent resolutions, no replay | 41: APPLIED upper bound+26s/terminal+29s after declared death/resolution |
+| STAGE_NEW_ROUTE | SOURCE/OFFLINE: RU preparation/OWNER command bridge and live resources | 41: APPLIED terminal+51s after declared death/resolution; full qualification remains |
+| VERIFY_NEW_ROUTE | SOURCE/OFFLINE: scoped pinned verifier and semantic acceptance | 41: APPLIED read-only terminal+72s; original120s not extended |
+| STAGE_CONSUMERS | SOURCE/OFFLINE: three carrier roots/four consumers, mounts/helpers and terminal bridge | 41: APPLIED staging terminal+99s; full final-source acceptance remains |
+| QUALIFY_CONSUMERS | SOURCE/OFFLINE: scoped real consumer contracts | 41: producer/readback+130.665976/+132.947612s monotonic; command APPLIED, stage UNKNOWN/no terminal. Historical40 terminal+116s retained |
+| PREPARE_LOGIN_LAUNCHER | SOURCE/OFFLINE: bound installer, catalog and independent ownership | 41: NOT_RUN, no intent/install. Real login/logout/relogin still required |
 | SWITCH_CONSUMERS | SOURCE/OFFLINE: original120s worker guard, drain and interruption resolution | Actual completed switch<120s, HTTP drain and no replay |
 | VERIFY_BINDINGS | SOURCE/OFFLINE: namespace/socket/unit semantic acceptance | Independent post-switch bindings for four consumers |
 | RESTORE_OWN_TIMERS | SOURCE/OFFLINE: own-prestate, strict-current and finish-current bridge | Only own holds restored with original definitions |
@@ -116,7 +113,8 @@ PHYSICAL PASS, independent full receipt or16/16 substitution.
 
 The bounded technical mode ends after RESTORE_OWN_TIMERS and is always NOT_QUALIFIED; it does
 not satisfy the last three rows or replace the full path. Independent final qualification also
-requires confirmed flush, graceful shutdown, cleanup and preserved authority. Production remains NO_GO.
+requires confirmed flush, graceful shutdown, cleanup and preserved authority.41 confirms flush/graceful
+poweroff3/3 and process cleanup, not transaction cleanup or own-timer restoration. Production remains NO_GO.
 
 ### Historical R1 limitations and component evidence
 

@@ -231,6 +231,40 @@ def test_command_catalog_rechecks_each_host_once_per_catalog(native_package, eme
     assert sorted(calls) == ['NL1', 'NL2', 'RU']
 
 
+@pytest.mark.parametrize('producer', ['absent', 'matching', 'contradictory'])
+def test_fresh_grants_validate_each_receipt_once_without_caching_reads(native_package, emergency, monkeypatch, producer):
+    package = native_package
+    pinned = primitives.PinnedPrimitives(package['tools'], emergency['root'], package['directory'],
+        emergency['manifest']['login_source']['path'],
+        scoped=dict(previous=package['previous'], candidate=package['candidate'], sources=package['sources']))
+    composition = pinned.scoped_composition()
+    route, plan = composition['route'], composition['plan']
+    pinned.execution_context = ('OFFLINE_NO_EFFECT',)
+    calls = []
+    def resolved(current, phase, *, fresh=False):
+        assert current == plan
+        calls.append((phase, fresh))
+        return dict(operation=plan['operation'], plan_sha256=plan['_sha256'], phase=phase)
+    monkeypatch.setattr(pinned, 'resolved_native_receipt', resolved)
+    if producer != 'absent':
+        receipts = package['directory'] / 'receipts'
+        receipts.mkdir(mode=0o700, exist_ok=True)
+        for node in ('NL1', 'NL2'):
+            phase = 'grants-' + node
+            result = dict(operation=plan['operation'], phase=phase if producer == 'matching' else 'foreign')
+            route.write_new(receipts / (phase + '.json'), core.canonical(dict(
+                operation=plan['operation'], plan_sha256=plan['_sha256'], result=result)))
+    if producer == 'contradictory':
+        with pytest.raises(core.Rejected, match='NATIVE_RECEIPT_CONTRADICTS_READBACK'):
+            route._verify_grants(plan)
+        return
+    for iteration in range(2):
+        calls.clear()
+        result = route._verify_grants(plan)
+        assert set(result) == {'NL1', 'NL2'}
+        assert calls == [('grants-NL1', True), ('grants-NL2', True)]
+
+
 def test_native_material_verifier_uses_causal_reader_for_later_reads(native_package, monkeypatch):
     composition = native.composition(**native_package)
     calls = []

@@ -23,32 +23,33 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-**OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,15December evening.**
-Current subtask: TIMING-CLOSURE, one bounded41 authorized only after exact candidate gates.
-Parallel disposable RU/NL1/NL2 authorization reads and private runner interval diagnostics are under
-verification;641 targeted checks PASS, JSON roundtrip13 stages. Final39-file candidate2636 PASS/1
-root-only skip/4 subtests368.58s; root3/7 separately PASS.40's30.537384s gap is still UNKNOWN.
-No ledger cache/contract relaxation; original120s applies through actual SWITCH, not all later cleanup.
-Before launch report preparation/transition/cleanup estimates and unknown login/SWITCH costs.
-After41 retain its outcome, complete timing/independent reads, CAS/storage checkpoint and stop physical
-attempts; no automatic42 or full natural-run. Production mutations0 and existing observer preserved.
-39/sourcecd7936c0 is FAIL/UNKNOWN, not active: recovery-20261215-212309-b2938e03.
-First guard RESOLUTION_SEMANTICS_CHANGED: computed qualification route tuples differ from persisted
-JSON lists. Producer+117s and command APPLIED resolution+118s, original collect1797369790/expiry1797369910.
-Six accepted terminals+13/+17/+30/+52/+71/+84; no login/SWITCH. Original UNKNOWN/no replay retained.
-Final exact-source gates complete. One fresh bounded40/sourceabc85586 executed: original39's defect
-is closed by APPLIED qualification terminal+116s.40's first refusal is STALE_ADMISSION at fresh login
-boundary+123.027738s from original collect; no login intent or SWITCH. No replay/41/natural launch.
-Next active work is early-path timing closure and measured login/SWITCH, not another natural wait.
-Candidate fixes JSON facts and measured repeated pure construction, not the120s window.
-301 affected/152 backend-audit/9 CAS cases PASS; final48-file2617 PASS/2 skipped/4 subtests408.90s,
-retained schedule separately1 PASS and root3/7 PASS0.668s; JSON roundtrip11 stages. Earlier preparation-gate
-failures are retained and not promoted. Do not repeat multi-hour natural waiting to find early defects.
-Host preservation must follow existing CAS for historical images; three required R3 raw audit restores
-are retired after full raw/CAS verification;40's full stopped content is retained there too, raw retired.
-Final root10.168GiB/LinuxData19.441GiB; necessary new40 evidence uses part of the former20.036GiB reserve.
-All own completed test scratch retired. No41/full-run starts automatically after this storage checkpoint.
-Root is not archive scratch. Current physical outcome remains FAIL/UNKNOWN, not full acceptance.
+**OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,16December UTC.**
+TIMING-CLOSURE: authorized bounded41 has been consumed once on53c59dce and is FAIL/UNKNOWN.
+No active VM/native rehearsal; no replay, automatic42 or full natural-run. Production mutations0.
+First refusal EFFECT_AFTER_ADMISSION at qualification stage acceptance: event_at1797379270 >=
+original expiry1797379251. Collect1797379131; producer+130.665976/readback+132.947612; last accepted
+STAGE_CONSUMERS+99s. No login/SWITCH/bindings/timer restoration. Flush/graceful3/3 and process cleanup
+confirmed, original transaction UNKNOWN/UNCONFIRMED preserved. Historical39's JSON defect was closed
+by40;41 does not erase40's APPLIED qualification or promote either operation to acceptance.
+Measured41 disjoint path through refusal139.473228s; extra stage work35.150460s includes terminal
+command reads14.517132s and auth environment reads5.744669s. Historical40's30.537384s stays UNKNOWN.
+Parallel auth has actual worker overlap, not demonstrated net physical speedup. Qualification's real
+RPC10.992s plus live-proof preparation4.640/5.822s are measured; coverage is unchanged.
+Post41 removes one duplicated historical grant proof per NL, retaining the fresh independent response
+and producer comparison; no ledger/live cache, altered worker counts or120s change. Red2FAIL/1PASS;
+527 affected checks PASS. Separate post41 exact-source2639PASS/1 root-only skip/4 subtests375.74s;
+isolated root3 tests/7 variants PASS0.469s. No post41 physical evidence.
+Remaining engineering gate: reduce verified orchestration and validate real login/SWITCH/drain and
+independent terminals within original120s on a separately authorized fresh operation. Measured41 is
+already19.473228s over before those UNKNOWN costs; no claim that the source-only correction closes it.
+Do not begin natural waiting until the early path is physically confirmed. Any future composition
+change must preserve all14 stages, fresh authorizations/readbacks, full changed-chain verification,
+durable intents/fsync, declared process deaths, causal bindings and UNKNOWN/no-replay.
+41's three stopped disks are losslessly verified in existing CAS. Preserve its53c capsule, pins,
+authority and all historical outcomes; root is not archive scratch. Final storage/preservation receipt
+confirmed:43 pins,65 CAS manifests, original OWNER/containers/agents/observer unchanged. Temporary audit
+restores and own tests retired; df root10,862,792,704B/Data20,194,500,608B, new retained677,785,600B.
+No second physical attempt is authorized by this queue.
 Completion gate unchanged:14 native stages/independent resolutions; OLD/NEW ×4 consumers ×2 NLs;
 HTTP drain/original120s; declared deaths/concurrency/no replay; genuine NEW scheduled issuance and
 strict material; logout/relogin; accepted reader after another natural renewal; independent final
