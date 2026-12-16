@@ -1,5 +1,118 @@
 # OWNER native R2 — continuity and composition, 16 December
 
+## Corrected component experiment04 — final12:29UTC, technical failure retained
+
+Exactly one new three-guest physical experiment ran in this block (second component experiment total),
+not bounded42. Fresh fixture `preview-sandbox-da06aaaddd604a27`, new test authority, operation
+`recovery-20261216-122142-34166e16`, native plan SHA256
+`b98fd96366e73082a382000eb1f5dd6bbfef26492d8b38d938e6b38e8848db5b`.
+Executed source HEAD `03ffd35dbdfeddc52ecdf59c1677b6ff6549b2d1` adds only documentation to the requested
+7d75c2e2 base; runtime code is unchanged. Frozen40-file capsule SHA256
+`c48899bd26063bc6440ff535edc575a792d6c5c67ab17253c15b506f67b475fc` matches preboot and actual images.
+The e189→current code diff remains authenticated remote RTT plus separate execution/cleanup verdict,
+with local RU wall freshness, identity/boot/authority/network checks, certificate validity, authorization
+expiry, full R2 guards and original120s unchanged. Existing178/666/97 source results were not rerun.
+
+### First refusal and independent reconciliation
+
+Corrected environment reads pass and a genuine test-only600s setup authorization is signed. First
+NL1 grant action consumes a native durable intent, writes its cleanup source/intent and both target
+authorized_keys afterimages, then `/usr/sbin/sshd -t` exits1. Original RPC evidence says
+`RuntimeError: COMMAND_FAILED:sshd:1`; component result is `RecoveryError:REMOTE_REFUSED:NL1:exit=1`.
+No grant terminal, independent grant acceptance, setup completion or component120s admission is issued.
+No modifying action is repeated. NL2 grant stage, RU route/OWNER/carriers and the entire tail are not
+started; this is NOT a no-effects failure.
+
+Independent debugfs reads of the stopped original images verify NL1 files against exact planned
+afterimages and audit before/after bytes; NL2 files still equal their preimages, and RU successor audit
+is absent. Grant intent/cleanup source exist, grants-installed terminal does not. Preserve
+UNKNOWN_PARTIAL_EFFECTS_NO_TERMINAL, original UNKNOWN and all consumed receipts, without rollback.
+The fixture's default `/etc/ssh/sshd_config` has no available default host keys. A separate read-only,
+network-none container runs the byte-matched sshd binary with the extracted exact default config and
+empty observed config.d: exit1, `sshd: no hostkeys available -- exiting.` This diagnostic boots zero
+VMs, issues no component effects and is not another physical attempt. The preboot check had exercised
+the distinct `sshd_config.fc-test`; that did not validate the default command actually used by grants.
+The needed next correction is fixture-only fresh-key/default-config compatibility plus the exact
+preboot invocation, not skipping sshd validation, importing production credentials or replaying04.
+
+Private evidence: `exact-tail-component-20261216/host04/independent-component/summary.json`,
+`independent-grant-refusal/summary.json`, original runner-failure result/stdout, and grant refusal
+stderr. Native plan, authorization, intent and original disk hashes are retained privately.
+
+### Timings and scope
+
+| Interval / obligation | Actual04 evidence |
+| --- | --- |
+| Host admission, outside guest component/full R2 metrics | 43.692368318s; strict capacity gate passed |
+| Real baseline/PAM/initial scheduled setup | 101.410749946s monotonic; outside component metric, not accepted R2 stages |
+| Successor prerequisite setup with independent receipts | INCOMPLETE; first NL1 writer refused, no completed setup action span |
+| First grant intent | RU started_monotonic_ns133594606664; no finished span, duration UNKNOWN |
+| Post-setup collection/authorization | NOT_REACHED; no component/native switch admission issued |
+| Login installation / independent login readback | NOT_REACHED / UNKNOWN |
+| Switch dispatch / HTTP drain / actual worker-to-switch | NOT_REACHED / UNKNOWN, not zero |
+| Independent switch confirmation / bindings / own-timer restoration | NOT_REACHED / UNKNOWN |
+| Runner first-failure boundary / runner total through shutdown | 135.719003919s / 138.522054194s; whole-run clocks, not action/tail durations |
+
+Configured workload is idle: zero injected HTTP requests and zero production clients. Even an idle
+component success would not establish in-flight drain or production latency distribution; here no
+drain or switch ran. No polling interval is labelled action latency, no nested spans are summed,
+and no worker receipt-mtime metric is available because the worker was never dispatched.
+
+Execution FAIL and host TAIL_COMPONENT_TECHNICAL_FAILURE/TAIL_HOST_EXECUTION_FAILED are distinct
+from flush ACK/PASS3/3, graceful shutdown3/3, process cleanup and absent runtime container. Original
+execution_outcome.transaction_cleanup remains UNCONFIRMED; independent preservation/cleanup does
+not promote the transaction. Test authority is deliberately retained; authority_removed=false.
+
+### Full R2 budget decision
+
+Historical41's139.473228s through refused qualification is the prefix reference, not a successful
+current prefix. Proven physical net savings G remain UNKNOWN; baseline setup101.410750s is neither
+G nor a substitute prefix. Exact component tail T remains UNKNOWN because04 failed in prerequisites.
+Remaining full StageExecutor login/switch boundaries, fresh authorization/command/stage ledgers,
+independent checkpoints and fsync costs absent from the component remain required. Do not double-count
+historical prefix costs as new tail overhead or multiply host medians by historical call counts.
+
+Worksheet to actual switch: `139.473228 + delta(successful qualification vs refusal) - G + T +
+remaining full-executor checkpoints + variability`. All unmeasured terms stay UNKNOWN. Reference
+excess is19.473228s before the unknown tail/remaining costs; observed8.252s staging spread is retained,
+not a proven bound for idle or in-flight traffic. Post-switch proof/bindings/timer restoration are
+separate remaining obligations, without inventing a global120s cleanup limit. No defensible positive
+admission reserve: bounded42 NOT_RUN, no automatic43, no full R2 natural-run. R2 NOT_ACCEPTED.
+
+### Final storage and production separation
+
+Earlier4.2GB peak forecast omitted temporary per-role tree/extraction overlap and is not a valid
+peak bound. Late build sampling saw minimum free11,085,713,408B, a6,401,241,088B free-space drop from
+prebuild; sampling began late and is not a complete global peak measurement. Prepared images/scratch
+occupy4,081,483,776B with13,404,135,424B free. Retiring only own reproducible preboot scratch precedes
+actual host admission:14,744,276,992B free, strictly greater than12GiB/12,884,901,888B. No threshold
+was relaxed or admission inferred from the earlier df. Runtime minimum observed free14,718,996,480B.
+
+After independent reconciliation and confirmed runtime shutdown, all three04 raw images are
+losslessly represented as zstd using the same full decode/hash/length/integrity/custody/reference
+checks as02/03.04 saves1,861,160,960B. Original partial-effect image bytes, test authority, keys,
+capsule and failure receipts remain; original outcome is not rewritten.02/03/04 together save
+5,575,979,008 allocated bytes, with nine new custody records and three restoration manifests separate
+from65 historical CAS manifests.01–04 now retain12 archives, zero raw images; no raw restore, shared
+image/volume prune, historical CAS mutation or root archive scratch.
+
+Final12:29:11 snapshot: root free11,080,871,936B/8,575,877 inodes; LinuxData16,579,739,648B/
+18,535,504 inodes. Relative to block entry, free delta root−5,468,160B/Data+2,800,201,728B; filesystem
+delta is not attribution of every byte. Entire component tree3,600,576,512B;04 fixture905,363,456B
+(01/02/03 respectively891,641,856/887,595,008/904,806,400B). Production evidence tree3,117,056B.
+All four40-file capsules,12 compressed-image hashes, original225/283/283 file inventories for02/03/04 and external
+test keys verify.43pins,65 historical CAS manifests,459 original41 evidence files, original healthy
+containers, both OWNER states and SSH agents are unchanged. Main4055470d and contractc18bf7c9 remain
+clean/untouched; active dad9 holds safe source/docs commits. No delegation/new worktree.
+
+Production mutations this block0. NEW recovery-20261216-105023-0d047486, consumers, timers and existing
+client results remain preserved; OLD is not manually stopped/deleted and NL2 incident is not repaired.
+NEW-bound after-OLD-expiry observer is running as a bounded pending process for13:16UTC,360s budget,
+retaining its intent/result separately under emergency-owner-20261216T1105Z. It checks NEW routes/
+grants, four bindings, HTTP/load/timers and observes OLD state. Result is PENDING, not PASS; development
+did not wait for it. Next production policy due14:20:25, no manual renewal. Product versions, release
+artifacts, catalogs and production policy remain unchanged; no deployment/rollback is performed.
+
 ## Authorized corrected component retry — storage checkpoint
 
 Base7d75c2e2023c48b24e920c42f099a2d99368546d. Exactly one new physical component experiment is

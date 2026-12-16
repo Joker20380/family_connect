@@ -24,12 +24,17 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,16December UTC.**
-Subsequent instruction authorizes exactly one corrected physical component experiment (second total),
-not bounded42. Own02/03 archived with full decoded-byte/custody checks,3,714,818,048B freed; original
-failure/authority retained and65 historical CAS manifests untouched. Actual historical/retained host
-reader PASS before build. Finish representation/preboot/peak gates, then one fresh04; no replay of01–03.
-After runtime shutdown archive04 with the same independent verification and retain exact timings or
-first refusal. Recompute full120s budget without inferred G/zero UNKNOWN;42 remains conditional.
+Authorized one corrected physical component experiment is consumed once by fresh04, source03ffd35d/
+capsulec48899bd, recovery-20261216-122142-34166e16 (second total, not bounded42). First refusal is
+NL1 grant /usr/sbin/sshd -t exit1: same-binary offline check confirms missing default host keys.
+NL1 has real partial grant writes/intent but no terminal; preserve UNKNOWN, no replay/rollback.
+NL2/RU and exact tail not reached. Baseline setup101.410749946s is not full-R2 savings or tail cost.
+Runtime flush/graceful3/3 and cleanup pass separately; authority retained. Own02/03/04 lossless archives
+verified, all01–04 raw images retired,43pins/65CAS/original evidence intact. Post-image admission
+14,744,276,992B >12GiB; final Data16,579,739,648B. Initial4.2GB peak forecast missed transient trees,
+not an actual gate waiver. Full120s budget remains unproven;42/43/full natural-run NOT_RUN.
+Remaining technical requirement: align fresh fixture/default sshd preconditions and test the exact
+command preboot; a future physical experiment needs fresh authorization. No queued task starts now.
 NEW-only after-OLD-expiry check is scheduled13:16UTC, bounded360s, PENDING; do not block development
 or mutate working production. Policy due14:20:25 is not a request for manual renewal.
 

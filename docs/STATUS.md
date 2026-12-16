@@ -1,6 +1,33 @@
 # Текущее состояние / Current state
 
-## Current16December — authorized second component block, storage prepared
+## Current16December12:29UTC — second component refused; partial effects preserved and archived
+
+Exactly one authorized fresh04 ran (second physical component experiment total), source03ffd35d,
+unchanged code from7d75c2e2,40-file capsulec48899bd. Operation recovery-20261216-122142-34166e16,
+planb98fd963. Corrected authenticated RTT/environment gate passes; first NL1 grant writer then fails
+at /usr/sbin/sshd -t, exit1. Independent stopped images confirm two NL1 authorized_keys files match
+planned afterimages, grant intent/cleanup source present but grants-installed terminal absent.
+Outcome UNKNOWN_PARTIAL_EFFECTS_NO_TERMINAL, not APPLIED or no effects. NL2 preimages unchanged;
+RU route/OWNER/carriers/login/drain/switch not started. No replay or automatic second attempt.
+Same-binary/default-config offline diagnostic reproduces 'sshd: no hostkeys available -- exiting.'
+Fixture preboot had checked the separate fc-test sshd config, not the exact default invocation;
+fixing that prerequisite/check is the next technical requirement, not permission to rerun.
+Real baseline/PAM/initial-schedule setup101.410749946s, outside component metric. Successor setup
+did not complete; login/drain/worker/readback/binding/restoration costs remain NOT_REACHED/UNKNOWN.
+Full120s budget remains unproven;42/43/full natural-run NOT_RUN, R2 NOT_ACCEPTED.
+Flush and graceful poweroff3/3, process/container cleanup and preservation pass independently of
+execution failure. Original transaction cleanup remains UNCONFIRMED; authority_removed=false.
+Own02/03/04 now have nine new verified zstd custody records/three restoration manifests; all four
+own01–04 sets retain12 archives and zero raw images. Original outcomes/keys/capsules survive.
+43pins/65 historical CAS manifests/459 evidence files and both other worktrees unchanged. Component
+tree3,600,576,512B; free root11,080,871,936B/Data16,579,739,648B, Data net +2,800,201,728B this block.
+Actual post-image admission14,744,276,992B >12GiB passed. Earlier4.2GB peak forecast was incomplete:
+late build sampling saw11,085,713,408B free; it is not a full peak bound. No gate was bypassed.
+Production NEW/consumers/timers/SSH-agent unchanged; no OLD retirement or NL2 repair. NEW-plan
+after-OLD-expiry bounded observer remains PENDING13:16UTC, not PASS; policy due14:20:25, no manual renewal.
+[Exact refusal, timings, storage and remaining gates](releases/2026-12-16-owner-native-timing-continuity.md).
+
+## Earlier16December — authorized second component block, storage prepared
 
 New instruction authorizes one corrected exact-tail physical experiment, not bounded42 or production
 R2. Existing NEW continuity/clients/timers/SSH-agent are unchanged. NEW-bound read-only check after
