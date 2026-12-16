@@ -1,7 +1,7 @@
 # Documentation
 
-[16December: finite NEW continuity preserved; readback-composition source checkpoint, historical
-component UNKNOWN preserved, fresh component pending gates;42 NOT_RUN,13:16 observer PASS](releases/2026-12-16-owner-native-timing-continuity.md).
+[16December: readback composition physically reaches qualification; experiment06 stops at partial
+login UNKNOWN, lossless retention complete;42 NOT_RUN,13:16 NEW observer PASS](releases/2026-12-16-owner-native-timing-continuity.md).
 
 [15 December: native R2 continuation, retained NO_GO boundaries, exact-source gates and bounded checks;
 current native source/physical matrix, actual emergency predecessor and no production apply](releases/2026-12-15-owner-native-terminal-r2.md).

@@ -1,6 +1,203 @@
 # OWNER native R2 — continuity and composition, 16 December
 
-## READBACK-COMPOSITION-R1 — source checkpoint, physical slot not yet used
+## READBACK-COMPOSITION-R1 — experiment06, first refusal retained
+
+**Result: TAIL_COMPONENT_TECHNICAL_FAILURE; partial login installation UNKNOWN, not
+COMPONENT_MEASURED_NOT_R2. R2 remains NOT_ACCEPTED.** The one authorized fresh physical attempt
+(fourth component experiment, not bounded42) is consumed. There was no second attempt, replay,
+rollback, operation repair, new worktree or delegation. Production mutations: **0**.
+
+Executed source **2cb453fbd1ece32a24e8b7c81acdba888f297c0f**,40-file capsule SHA256
+**b1134c19a3097e1215e4cca6058c5663677b69d509f57a49d5c328cc369a5593**. Fresh fixture
+`preview-sandbox-8a66927c60e04b09`, operation **recovery-20261216-140702-25eeb118**, native plan
+SHA256 **3d635c4067920a80d93a5d76c62a67b9744b9fdf0e92e2c817727af0a998ff75**. Source was frozen,
+normally pushed and remote-verified before image preparation/admission. All authority is test-only;
+setup600s and separate component/native-switch120s do not renew or satisfy full-R2 admission.
+
+### RED, corrected composition and coverage boundary
+
+The diagnostic RED executes actual `route.verify_route(plan)` and generated VERIFY_RU with the
+original raw transport: missing `verified_stage` raises KeyError before a verified receipt. The
+shared resolver is now captured before bridge/verifier/Recovery construction, including the diagnostic
+try-wrapped verifier. Component double-reads the exact ROUTE_PREPARE_READBACK, applies substantive
+`NativeCommandAcceptance.route_prepare`, checks scope/identity/boot/time/resources and compares the
+bound genuine prepare receipt. Producer-only, stale, foreign, changed or UNKNOWN evidence cannot
+authorize the next effect. Production keeps its execution-context/ledger/fresh-readback resolver.
+
+Actual callback map remains:
+
+| Caller | Retained binding |
+| --- | --- |
+| route.verify_route | route.remote_json → shared prepare resolver → exact VERIFY_RU |
+| bridge | captures that same adapted remote_json before construction |
+| Recovery | successor=bridge, route=the same route; freshness uses the captured callbacks |
+| verifier / diagnostic observe_status | bridge/EvidenceRoute and exact wrapped-verifier recognition |
+| component post-setup collection | test authorization + independent route/grants/carriers/qualification + exact occupied-resource multiset |
+| production collection | original identity/material/expiry/empty-resource validation and LiveInventory/original120s |
+
+Another real offline RED, post-setup RESOURCE_CONFLICT, was corrected before this attempt without
+relaxing production resource admission. Offline integration reaches timer restoration through actual
+composition/wrappers, serialization and payload contracts. **Coverage limitation:** the child login
+installer and LOGIN_READBACK subprocess results in that integration test are process-boundary fixtures;
+their internal runtime branches are not thereby executed or accepted. This physical refusal exposes
+that remaining coverage gap. No claim of complete executable/runtime qualification follows from the
+offline PASS. A future gate must execute those rendered child Python paths with only OS boundaries
+isolated, and persist nonzero-child diagnostics before another physical authorization.
+
+Targeted source run229 PASS/8 skipped; retained-inventory run15 PASS covers seven of those skips
+(eight repeats), isolated publication-image/network prerequisite1 PASS covers the last. Thus **237
+distinct selected cases are covered**, not245 new tests.40-file capsule/hash/compile gate and actual
+retained raw/CAS readers plus15 full zstd decoded streams pass before build. The mandatory host gate
+is repeated at admission; unrelated large suites are not substituted for this experiment.
+
+Both exact `/usr/sbin/sshd -t` and `/usr/sbin/sshd -t -f /etc/ssh/sshd_config.fc-test` return0 on
+**RU/NL1/NL2** in the final preboot filesystem and again live before successor grants. Public host
+identity/executable/config custody remain bound. This uses the accepted fixture prerequisite fix,
+not modified frozen helpers, another daemon or weaker SSH/production guards.
+
+### Physical boundaries and first failure
+
+| Boundary | Independent result |
+| --- | --- |
+| Baseline/PAM/initial natural schedule | complete; fresh disposable predecessor |
+| NL1/NL2 grants | both genuine terminals and independent acceptance |
+| Prepare + forward/OWNER | genuine receipts; six double-read prepare observations retained |
+| Route verification | genuine route-verified receipt, unlike historical05 |
+| Stage carriers / qualify | genuine receipts and independent substantive predicates complete |
+| Post-setup collection / authorization | complete, separate test-only120s; not full admission |
+| Login installer | invoked once, nonzero; partial files/unit/enablement, UNKNOWN |
+| Independent login verify | NOT_REACHED after child refusal |
+| Drain / rebind / SWITCH | NOT_REACHED; no dispatch/worker/switch intents |
+| New live bindings / own timer restoration | NOT_REACHED; no own hold records |
+
+Exact failed command:
+`/usr/bin/python3 -I /home/fc-login/native/recovery-20261216-140702-25eeb118/native-plan/owner-package/scoped-login.py --install`.
+Rendered script SHA256 **41d0530a1b2ab35784a75ee66a460fd02a33c724bce74c8ac41d2fe3da327c6e**.
+Outer refusal is `Rejected:LOGIN_INSTALL_UNKNOWN_USE_READBACK`. The shared wrapper captures child
+stdout/stderr but checks returncode before persisting either; **the exact numeric child returncode,
+child refusal text and child stderr are unavailable**. The top-level runner stderr is retained and
+empty; that is not proof the child stderr was empty. No guessed inner cause is reported as fact.
+
+Independent stopped-image reads bind the entire raw images to retention hashes. Before-state login
+catalog records all target resources absent. After-state contains catalog intent, install-intent,
+script/settings, user launcher unit and enablement symlink; `installed.json` and `resources.json`
+are absent. The RU journal independently records launcher start and `EXISTING_OWNER_PRESERVED`.
+These are observed partial effects, not installation acceptance. Stopped-image checks confirm
+previously observed carrier/view/consumer-record hashes unchanged and no rebind/hold/SWITCH/restore
+records. A live post-failure bindings snapshot was not collected before automatic runtime shutdown;
+filesystem/journal observations must not be relabeled as live service acceptance.
+
+Execution FAIL, flush PASS3/3, graceful poweroff3/3, process/container cleanup PASS and authority
+retention are separate verdicts. Host verdict remains TAIL_COMPONENT_TECHNICAL_FAILURE.06 entry and
+login intent remain UNKNOWN; no fabricated APPLIED/component success terminal. Historical04
+UNKNOWN_PARTIAL_EFFECTS_NO_TERMINAL and05 setup-owner UNKNOWN are untouched, including authority.
+
+### Timings: idle workload, no completed tail measurement
+
+No injected HTTP requests or production clients; qualification/control probes still run. All completed
+action spans below use their executing process's monotonic clock. No host microbenchmark is substituted.
+
+| Measurement | Seconds | Boundary / qualification |
+| --- | ---: | --- |
+| Baseline/PAM/initial scheduled setup |104.141615295|outer host monotonic interval; outside tail, not savings |
+| NL1 grant + independent readback |0.701649907|RU component span |
+| NL2 grant + independent readback |0.693676992|RU component span |
+| Prepare/route action + independent reads |2.747888556|nested resolver reads included |
+| OWNER/route verification |2.512310894|nested resolver reads included |
+| Carriers |7.104489401|real staging and its reads |
+| Qualification |13.086788021|real qualification and its reads |
+| Six disjoint successor action spans |26.846803771|sum only, excludes setup collection/signing/network gaps |
+| Post-setup collection and substantive checks |8.395148254|outside component metric; actual test admission starts here |
+| Pure inventory collection within preceding row |5.439930220|nested, do not add twice |
+| Login completion / independent read |UNKNOWN|no completed monotonic receipt |
+| Drain / actual SWITCH / confirmation / restoration |NOT_REACHED|not zero-cost measurements |
+
+First prepare resolver's two remote intervals are0.266966117s and0.271389840s, nested inside the
+2.747888556s route span. Other resolver observations remain separately recorded, never added again.
+Login intent starts at RU monotonic177566522639ns. Journal receive timestamps show launcher Started
+at177800237000ns and EXISTING_OWNER_PRESERVED at177912338000ns on the same boot. These cross-process
+journal milestones are **not** installer completion or action timings. Full setup start/end and failed
+login finish were not persisted on the failure path; no precise complete interval is invented.
+There is no worker/receipt-mtime drain metric in06. Polling cadence is not an action latency.
+Even a completed idle tail would not establish in-flight drain or a production latency upper bound.
+
+### Storage, custody and restoration
+
+Entry Data free15,340,425,216B. Own completed boot/dependency duplicate retention recovers454,750,208B
+net, retaining100,139,008B in its private content-addressed store with hashes/lengths/metadata and
+restoration records; this store is separate from the65 historical image CAS manifests. No image bytes,
+authority or historical UNKNOWN evidence were deleted. No shared image/volume/global pruning occurred.
+
+Prebuild free15,786,995,712B; conservative own-overlap forecast8,500,000,000B includes base/rootfs,
+per-role trees/overlays, all finished images, debugfs extraction and archive overlap. Role/extraction
+scratch is retired sequentially; no large root-filesystem scratch or raw restore is created.
+
+| Storage observation | Bytes |
+| --- | ---: |
+| Sampled own build peak allocation |6,219,194,368|
+| Minimum sampled Data free during build |9,567,674,368|
+| After images, before scratch retirement free |11,704,885,248|
+| Own retired preboot scratch |1,340,485,632|
+| Actual post-image/pre-VM free |13,045,350,400|
+| Strict12GiB threshold |12,884,901,888|
+| Actual admission headroom |160,448,512|
+| Three06 lossless archives, allocated |785,444,864|
+| Verified raw representation retirement net |1,865,342,976|
+| Final preservation readback Data free |14,855,147,520|
+| Final preservation readback root free |10,935,832,576|
+
+Free sampling:304 build samples, maximum gap0.305397s;12 allocation samples were unavailable during
+tree changes. These are sampled extrema, not proof of an instantaneous mathematical peak; host df
+includes unrelated concurrent allocations. Admission is an actual post-image statvfs/resource read,
+not the forecast. All three raw logical images remain2,147,483,648 bytes each in lossless archives.
+Each has full independent decoded SHA256/length, zstd integrity, original metadata/xattrs, source
+capsule/custody and durable restoration manifests. Root-visible process/fd/maps/mount/container/loop
+audits precede deletion; the archive is rehashed before each raw unlink. No hole-punching was used.
+
+Final own tree allocated5,320,347,648B vs4,836,126,720B at entry: net retained delta484,220,928B.
+06 subtree931,225,600B includes archives, fresh authority/source, journals and diagnostic observations.
+All18 image archives (15 previous +3 new), failed-preboot tree archive,43pins,65 historicalCAS,
+459 historical evidence files, original proposal, three healthy containers and existing SSH agents
+are preserved. Raw image count is0.06 restoration manifest binds332 nonimage files and18 separately
+retained test-key files; no private key material is printed or committed. Authority_removed=false.
+
+### Full-path decision, production and evidence
+
+The budget remains an **unknown expression**, not a numerical120s claim:
+
+`139.473228s historical41 refused-qualification prefix + delta(successful qualification vs refusal)
+ - G(physically established net savings, UNKNOWN) + exact tail through final SWITCH(UNKNOWN)
+ + missing full StageExecutor/checkpoint costs(UNKNOWN) + variability(UNKNOWN)`.
+
+Historical41 is not a successful current prefix.06 setup/qualification and separate post-setup
+authorization are not a full StageExecutor execution;26.846803771s/8.395148254s cannot replace its
+historical prefix or be subtracted as savings. Baselines113.825s/101.411s/104.141615295s are not G.
+Full command/stage ledger, production authorization/source/admission checkpoints, durable fsync and
+independent reads are not all represented by the component. Observed40→41 staging spread8.252s is
+not a validated upper bound; in-flight drain/network/load variance remains unmeasured. Mandatory
+post-SWITCH confirmation, bindings and timer restoration remain separate unmeasured obligations.
+Decision: **next full run NOT_READY**.42/43/full natural-run NOT_RUN; no conditional gate is opened.
+
+Production NEW recovery-20261216-105023-0d047486, ports51212/51196 and OWNER process/invocation remain
+unchanged. Existing NEW-bound13:16:13 observer PASS after OLD expiry is not duplicated. One bounded
+read-only NEW-plan observer is retained for due14:20:25, starting14:21 with600s observation window;
+at this checkpoint it is **PENDING**, not issuance PASS. It selects a fresh scheduled COMMITTED
+operation after due and checks strict material; NOOP is not issuance. No manual renewal or timer/client
+mutation. NL2 traffic FAIL remains a separate incident. Development did not wait for the tick.
+
+Private evidence root: `/mnt/data/family-connect-work/exact-tail-component-20261216/`:
+`readback-composition-r1/{build-summary.json,host-only-preboot/result.json,case06-restoration-manifest.json}`;
+`host06/actual-post-images-admission.json`, `host06/fixture01/{result.json,retention.json,component-host-verdict.json}`;
+`host06/{independent-component,independent-login-failure,independent-post-failure}`. Raw journals,
+authority and captures stay private, outside Git. Existing and future observer receipts remain under
+`/mnt/data/family-connect-work/emergency-owner-20261216T1105Z/` with exact NEW plan binding.
+
+CI was read **once**, for executed source2cb453fb: Android Friends readiness wire contract
+49813599416 success; phase0 49813599545 and Linux control preview49813601702 in_progress. No waiting,
+second CI read or claim of all-green acceptance. The final documentation commit does not change the
+executed capsule or retrospectively alter its evidence.
+
+## Earlier READBACK-COMPOSITION-R1 — source checkpoint, physical slot not yet used
 
 Entry a89a3cfb9aa419147bcc9b03d7c40b98fa303a23 was clean. Production effects0; no new worktree,
 delegation, replay, rollback,42/43 or full natural-run. Historical05 setup-owner UNKNOWN and missing

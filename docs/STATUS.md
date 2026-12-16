@@ -1,6 +1,36 @@
 # Текущее состояние / Current state
 
-## Current16December — TAIL-COMPONENT-READBACK-COMPOSITION-R1 source checkpoint
+## Current16December — READBACK-COMPOSITION-R1 experiment06: login UNKNOWN
+
+Exactly one fresh three-VM attempt (fourth component total, not42), source
+2cb453fbd1ece32a24e8b7c81acdba888f297c0f /40-file capsuleb1134c19. Operation
+recovery-20261216-140702-25eeb118 / plan3d635c40. Independent prepare resolution now works physically:
+both grants, route verification, OWNER, carriers, qualification and post-setup collection complete.
+Exact login installer returns nonzero: LOGIN_INSTALL_UNKNOWN_USE_READBACK. Its intent, script,
+settings, launcher unit and enablement exist; installed/resources terminals do not. Journal confirms
+launcher start and EXISTING_OWNER_PRESERVED, not successful installation. Child stdout/stderr and its
+exact return code were captured but not persisted by the shared wrapper; inner refusal remains UNKNOWN.
+No login-independent read, drain, SWITCH, binding transition or own timer hold/restoration occurred.
+No replay, rollback, operation repair or second attempt.04/05 UNKNOWN/authority remain unchanged.
+
+Source237 distinct targeted tests covered (229+7 previously skipped inventory cases+1 environment case).
+Offline test covers real composition/wrappers/payloads, but child installer/readback outcomes are process
+fixtures; it did not prove their internal runtime path. Baseline/PAM/initial schedule104.141615295s,
+six successor action spans26.846803771s (not complete setup), post-setup collection8.395148254s.
+Login completion/tail/G remain UNKNOWN; baseline is not R2 savings. Full collect→SWITCH120s budget is
+not established;42/43/full natural-run NOT_RUN, R2 NOT_ACCEPTED. Next full run is not justified.
+
+Flush and graceful poweroff3/3, process/container cleanup pass separately; all test authority retained.
+06 images are three verified lossless archives, full decoded SHA256/2GiB lengths checked before raw
+unlink; total18 image archives, zero raw triples.43pins/65 historicalCAS/original evidence preserved.
+Build sampled peak6,219,194,368B/minimum free9,567,674,368B; actual post-image/scratch-clean admission
+13,045,350,400B (>12GiB by160,448,512B). Final preservation readback Data14,855,147,520B.
+Production mutations0; existing NEW13:16:13 observer PASS remains separate. Next natural due14:20:25
+has one NEW-bound bounded read-only observer starting14:21; PENDING, no duplicate/manual renewal.
+CI source2cb453fb read once: Android wire success; phase0/Linux preview in_progress, not awaited.
+Detailed evidence, failure limitations, callback map, storage and budget are in the16December report.
+
+## Earlier16December — TAIL-COMPONENT-READBACK-COMPOSITION-R1 source checkpoint
 
 Single session, base a89a3cfb; production mutations0. Shared prepare resolver is installed before
 bridge/verifier/Recovery capture callbacks, including the diagnostic try-wrapped VERIFY_RU path.

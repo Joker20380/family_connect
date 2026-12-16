@@ -24,16 +24,28 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **TAIL-COMPONENT-READBACK-COMPOSITION-R1 — selected, SINGLE SESSION,16December.**
-Source checkpoint: common resolver/captured callbacks and exact diagnostic wrapper covered; independent
-double-read prepare validation refuses producer-only/stale/foreign/drifting/UNKNOWN facts. Full offline
-component composition passes through timer restoration, including the real verifier and payload contracts.
-Post-setup own-resource collection is test-only; production empty-resource guard and original120s remain.
-Next: finish lossless duplicate-build-input retention/storage forecast, freeze exact capsule, mandatory
-host reader/preboot gates, then one fresh three-VM attempt (fourth component, not42). Stop at first refusal;
-retain and losslessly archive results after shutdown. No production mutations, replay, rollback,42/43 or
-full natural-run. Source229 PASS/8 skips plus15 PASS resolving seven fixture skips; one environment skip.
-Production NEW/13:16 observer PASS remain separate; next natural due14:20:25 requires bounded observation,
-not manual renewal. No other queued task starts automatically.
+The one authorized physical slot is CONSUMED by06 (fourth component total), source2cb453fb/capsuleb1134c19,
+operation recovery-20261216-140702-25eeb118. Shared resolver/captured callbacks, real independent double
+prepare read, both grants, route/OWNER/carriers/qualification and test-only post-setup admission work
+physically. Full production empty-resource guard/resolver/ledger/original120s remain unchanged.
+First refusal: LOGIN_INSTALL_UNKNOWN_USE_READBACK after partial installer files/unit/enablement;
+no installed/resources terminal. No modifying call follows. Inner child diagnostic output was not
+persisted; stopped-image/journal evidence cannot upgrade UNKNOWN to acceptance. Offline composition
+contracts pass, but its process fixtures did not qualify the actual child installer's runtime branch.
+All237 selected source cases covered. No second VM attempt, replay, rollback or authority removal.
+
+Next eligible development gate (not permission for another physical attempt): preserve child argv,
+returncode/stdout/stderr and monotonic failure intervals; independently classify partial login state;
+exercise the rendered installer and LOGIN_READBACK internals with only OS boundaries isolated before
+any further component authorization. Do not repair/resume06 or historical04/05. Full-path decision:
+NOT_READY; unknown login/drain/SWITCH/restoration and G/StageExecutor/variance prevent a defensible120s
+budget.42/43/full natural-run NOT_RUN and not authorized in this block; R2 NOT_ACCEPTED.
+
+06 lossless retention complete,18 image archives/zero raw images;43pins/65 historicalCAS/authority
+preserved. Build sampled peak6,219,194,368B; actual admission13,045,350,400B; final Data14,855,147,520B.
+Production mutations0. Existing NEW13:16:13 observer PASS remains separate; one NEW-bound bounded
+observer for due14:20:25 starts14:21, PENDING, no manual renewal/duplicate. CI read once without waiting.
+No other queued task starts automatically.
 
 Earlier completed block: **TAIL-COMPONENT-DEFAULT-SSHD-R1**,16December.
 This block's one authorized physical slot is consumed by05 (third total), recovery-20261216-131157-2472ac8a.
