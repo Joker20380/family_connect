@@ -38,6 +38,17 @@ failures before refreshing the candidate backend pin are retained, not physical 
 gate451PASS/1SKIP is superseded by the exact-source result. Whitespace/syntax checks pass.
 This is a source checkpoint; physical component measurements are still pending.
 
+First component host admission (sourceb74180c7) fails in1.660941s at PRESERVATION, before
+`boot.intent.json`, VM or component effects: R3 retained `RU.img` is already represented by its
+verified CAS manifest. Historical19 handling supports CAS, but retained3 still assumes raw images.
+Original admission, unbooted images/source/test authority are retained; no replay. The narrow host
+fix uses the same bound pointer/manifest/chunk readback for retained images, additionally requires
+the CAS decoded SHA to equal the original retention SHA, and preserves raw-image hash verification.
+All three actual retained manifests match their original retention hashes;92 affected offline tests
+pass3.35s, including wrong decoded-hash rejection. No CAS deletion, raw restore or weakened gate.
+Next package uses fresh images/authority and fresh host admission; this is still the first selected
+physical component attempt, not bounded42 or a repeated native effect.
+
 ## Applied finite continuity,10:54–11:00UTC
 
 The subsequent explicit owner instruction authorizes this separate production operation,

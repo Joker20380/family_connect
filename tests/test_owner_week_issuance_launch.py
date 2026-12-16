@@ -1,6 +1,7 @@
 """Synthetic structure/logic contracts, explicitly NOT physical or cryptographic acceptance."""
 
 import copy
+import hashlib
 import base64
 import importlib.util
 import json
@@ -16,6 +17,38 @@ from scripts import owner_week_issuance_validator as validator
 from scripts import owner_week_issuance_acceptance as acceptance
 from scripts import owner_week_issuance_execution as execution
 from test_owner_week_issuance_observer import evidence as route_evidence
+
+
+def test_retained_raw_image_keeps_original_hash_guard(tmp_path, monkeypatch):
+    monkeypatch.setattr(launch.audit, 'BASE', tmp_path)
+    (tmp_path/'RU.img').write_bytes(b'original retained evidence')
+    expected = hashlib.sha256(b'original retained evidence').hexdigest()
+    assert launch.historical_image_entries('/e/RU.img', retained_sha256=expected) == [
+        dict(path='/e/RU.img', category='retained', expected=dict(sha256=expected))]
+
+
+@pytest.mark.parametrize('wrong_digest', [False, True])
+def test_retained_cas_preserves_decoded_hash_without_restore(tmp_path, monkeypatch, wrong_digest):
+    monkeypatch.setattr(launch.audit, 'BASE', tmp_path)
+    store = tmp_path/'physical-successor-20261210/retained-image-chunks-v1'
+    store.mkdir(parents=True)
+    checksum = '1'*64
+    manifest_path = store.parent/'RU.img.cas.json'
+    manifest = dict(schema='fc-private-retained-disk-cas-v1', store=str(store),
+        original_archive=str(tmp_path/'RU.img'), decoded_bytes=2147483648,
+        decoded_sha256='2'*64, chunks=[checksum]*512)
+    launch.sandbox.save(manifest_path, manifest)
+    launch.sandbox.save(tmp_path/'RU.storage-cleanup-evening.cas.json',
+        dict(manifest=str(manifest_path), manifest_sha256=launch.sha(manifest_path)))
+    if wrong_digest:
+        with pytest.raises(Exception, match='ISSUANCE_RETAINED_CAS_DIGEST'):
+            launch.historical_image_entries('/e/RU.img', retained_sha256='3'*64)
+    else:
+        entries = launch.historical_image_entries('/e/RU.img', retained_sha256='2'*64)
+        assert len(entries) == 3
+        assert entries[-1] == dict(path='/e/physical-successor-20261210/retained-image-chunks-v1/'+checksum+'.zst',
+            category='historical')
+        assert not (tmp_path/'RU.img').exists()
 
 
 def test_native_fixture_never_falls_through_component_only_launch(tmp_path, monkeypatch):

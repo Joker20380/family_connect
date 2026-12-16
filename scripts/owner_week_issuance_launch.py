@@ -1020,9 +1020,11 @@ def historical_pin_snapshot(trust):
     return dict(scope='HISTORICAL_PIN_PRESERVATION_ONLY', predecessor_admission=False, root=str(root), files=files)
 
 
-def historical_image_entries(name):
+def historical_image_entries(name, *, retained_sha256=None):
     original = audit.BASE / Path(name).relative_to('/e')
     if os.path.lexists(original):
+        if retained_sha256 is not None:
+            return [dict(path=name, category='retained', expected=dict(sha256=retained_sha256))]
         return [dict(path=name, category='historical')]
     pointer = original.with_name(original.stem + '.storage-cleanup-evening.cas.json')
     pointer_binding = issuance.core.binding(pointer)
@@ -1039,6 +1041,8 @@ def historical_image_entries(name):
         'ISSUANCE_HISTORICAL_CAS_SCOPE')
     issuance.core.require(len(manifest['decoded_sha256']) == 64 and
         all(character in '0123456789abcdef' for character in manifest['decoded_sha256']), 'ISSUANCE_HISTORICAL_CAS_DIGEST')
+    sandbox.require(retained_sha256 is None or manifest['decoded_sha256'] == retained_sha256,
+                    'ISSUANCE_RETAINED_CAS_DIGEST')
     entries = [dict(path='/e/' + str(path.relative_to(audit.BASE)), category='pin', expected=binding)
         for path, binding in ((pointer, pointer_binding), (manifest_path, manifest_binding))]
     for checksum in sorted(set(manifest['chunks'])):
@@ -1077,7 +1081,7 @@ def preservation(arguments, image, phase='before'):
         original = audit.BASE / Path(name).relative_to('/e')
         retention = issuance.read(original.parent / 'retention.json')
         sandbox.require(retention['authority_retained'] is True and len(retention['images']) == 3, 'ISSUANCE_RETENTION_CONTRACT')
-        entries.append(dict(path=name, category='retained', expected=dict(sha256=retention['images'][original.stem])))
+        entries.extend(historical_image_entries(name, retained_sha256=retention['images'][original.stem]))
     result = audit.execute(Path(arguments.host), phase, image, entries,
                            budget=max(.01, audit.BUDGET_SECONDS - (time.monotonic() - started)))
     stable = {entry['path']: dict(identity=entry['after'], sha256=entry.get('sha256')) for entry in result['completed']}
