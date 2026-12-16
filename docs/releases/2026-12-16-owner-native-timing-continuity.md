@@ -1,5 +1,56 @@
 # OWNER native R2 — continuity and composition, 16 December
 
+## READBACK-COMPOSITION-R1 — source checkpoint, physical slot not yet used
+
+Entry a89a3cfb9aa419147bcc9b03d7c40b98fa303a23 was clean. Production effects0; no new worktree,
+delegation, replay, rollback,42/43 or full natural-run. Historical05 setup-owner UNKNOWN and missing
+route-verification terminal remain facts;04 partial grants/no terminal remain UNKNOWN. Cleanup does
+not upgrade either operation, and authority is retained.
+
+The original raw composition is reproduced offline through actual route.verify_route and generated
+VERIFY_RU: KeyError verified_stage, with no route-verified receipt. The common transport adapter now
+binds its resolver before consumer imports/bridge/verifier/Recovery construction. The production resolver
+still uses execution context, durable command/stage resolution, fresh acceptance and UNKNOWN/no-replay.
+Component resolution uses the exact ROUTE_PREPARE_READBACK twice, local RU boot/monotonic and wall
+freshness, candidate/plan/operation bindings, NativeCommandAcceptance.route_prepare, stable resource
+facts and the matching producer receipt. It persists separate test-only independent evidence, not an
+APPLIED/full-R2 stage. Diagnostic observe_status's try-wrapped verifier was also found to require the
+same binding and is covered structurally, rather than silently accepting a missing-key diagnostic.
+
+Callback map: route.verify_route → route.remote_json → resolver → exact VERIFY_RU; bridge.remote_json
+captures that same adapter; Recovery.successor is the bridge and Recovery.route is the same route;
+verifier defaults to the bridge, with its causal EvidenceRoute unchanged. Recovery freshness, stage,
+qualification, rebind, strict material and timer finish use these real wrappers in the integration test.
+
+The next composition defect was reproduced before any VM: the original collect_authenticated path
+requires every candidate resource to be free after setup has intentionally created those resources.
+Pure read-only collection is now factored from acceptance. Production collect/LiveInventory still apply
+all prior identity/material/expiry/empty-resource checks and original120s. The component has a separate
+post-setup collector: signed setup scope, unchanged predecessor, substantive independent grants,
+prepared route, raw qualification/carriers, exact occupied-resource multiset, then its own120s monotonic
+admission. It neither creates a production LiveInventory token nor changes full R2 admission.
+
+Offline integration executes actual setup_effects and component_tail with pinned composition, actual
+generated VERIFY_RU predicates, real serialization and payload contracts, real test signatures and
+shared login wrappers; SSH/systemd/process outcomes are isolated fixtures, not physical measurements.
+It reaches grants→prepare→forward→route verify→carriers→qualification→post-setup collection→login/read→
+rebind/status→worker/bindings→own timer restoration. Negatives cover missing resolver/stage, producer-only,
+foreign plan/operation/candidate/target, stale/substituted observations, inter-read resource drift,
+producer contradiction/UNKNOWN, foreign post-setup resources and wrong setup authority. Refusal prevents
+the next modifying call. No offline duration or mocked worker mtime is a physical tail result.
+
+Targeted source run:229 PASS/8 skipped; supplying the retained historical inventory then gives15 PASS
+for initial-acceptance regressions and covers the seven missing-fixture skips. The remaining publication
+image/environment test was not claimed passed. Full-source hashes/compilation pass. Physical slot4 remains
+UNUSED until exact capsule, host representation/preboot and actual post-image >12GiB gates pass.
+
+Storage entry15,340,425,216B Data. Completed own01–05 boot/dependency duplicate copies were retained in
+a content-addressed private store, with full hashes/lengths/metadata/restoration records, two root-visible
+reference/mount/process audits per tree, and protected non-input files checked unchanged before deletion.
+All15 image archives and the failed-preboot tree archive remain, as do original authority/receipts and
+43pins/65 historicalCAS. This is not deletion of image/evidence bytes or removal of authority.
+Actual next-build peak/admission and physical tail are still pending at this source checkpoint.
+
 ## R1 experiment05 — final technical refusal, independently retained
 
 Entry HEAD97296642249140a72f68db499985c46fb5436029 was clean. SINGLE SESSION, no delegation/new

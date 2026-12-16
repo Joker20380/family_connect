@@ -124,7 +124,9 @@ class PinnedPrimitives:
         core.require(type(self.scoped) is dict and set(self.scoped) == {'candidate', 'previous', 'sources'},
                      'NATIVE_SCOPE_REQUIRED')
         composition = owner_week_native_plan.composition(self.successor_root, self.scoped['previous'],
-            self.scoped['candidate'], self.tools, self.scoped['sources'])
+            self.scoped['candidate'], self.tools, self.scoped['sources'],
+            receipt_resolver=lambda route, plan, phase, **keywords:
+                self.resolved_native_receipt(plan, phase, **keywords))
         original = composition['route']._receipt
         def receipt(plan, phase, *, fresh=False):
             path = self.successor_root / 'receipts' / (phase + '.json')
@@ -150,12 +152,6 @@ class PinnedPrimitives:
                 result[node] = receipt(plan, 'grants-' + node, fresh=True)
             return result
         composition['route']._verify_grants = verify_grants
-        original_remote = composition['route'].remote_json
-        def remote_json(plan, node, source, parameters, **kwargs):
-            if source == composition['route'].VERIFY_RU:
-                parameters = dict(parameters, verified_stage=self.resolved_native_receipt(plan, 'prepare', fresh=True))
-            return original_remote(plan, node, source, parameters, **kwargs)
-        composition['route'].remote_json = remote_json
         return composition
 
     def resolved_native_receipt(self, plan, phase, *, fresh=False):

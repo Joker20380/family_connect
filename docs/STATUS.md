@@ -1,5 +1,22 @@
 # Текущее состояние / Current state
 
+## Current16December — TAIL-COMPONENT-READBACK-COMPOSITION-R1 source checkpoint
+
+Single session, base a89a3cfb; production mutations0. Shared prepare resolver is installed before
+bridge/verifier/Recovery capture callbacks, including the diagnostic try-wrapped VERIFY_RU path.
+Component uses two independently authenticated RU observations and substantive route_prepare predicates,
+compares the real prepare receipt, and refuses changed scope/resources/freshness or UNKNOWN before effects.
+Full offline composition now reaches grants→prepare→forward→verify→carriers→qualification→collection→
+login→rebind/status→bindings→own timer restoration. A second offline defect was reproduced: the original
+pre-effect collector rejects already-created own resources. Pure collection is separated from validation;
+production still requires free resources and its original live token/deadline. Component instead validates
+all expected occupied resources, independent grants/route/carriers/qualification and a separate120s test
+admission. No full ledger/terminals/admission are manufactured. Source229 PASS/8 skipped; the seven
+historical-inventory skips were then covered by15 PASS with the retained diagnostic fixture supplied.
+One environmental publication-image skip remains. Offline completion is not physical acceptance.
+Fresh fourth physical component slot remains UNUSED pending source freeze, storage and actual host gates.
+04/05 outcomes/authority remain unchanged; no42/43/natural-run. Budget remains unproven, R2 NOT_ACCEPTED.
+
 ## Current16December — R1 experiment05 stopped at independent route readback
 
 TAIL-COMPONENT-DEFAULT-SSHD-R1 used exactly one fresh three-VM experiment (third component total),

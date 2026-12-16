@@ -297,14 +297,13 @@ def parent_grant_inventory(previous, root, node):
     return result
 
 
-def validate_inventory(inventory, previous, generation, now):
+def validate_inventory_identity(inventory, previous, generation, now):
     core.require(inventory['schema'] == SCHEMA and inventory['read_only'] is True, 'INVENTORY_SCHEMA')
     core.require(inventory['predecessor_sha256'] == core.digest(core.canonical(previous)) and
                  inventory['candidate_sha256'] == core.digest(core.canonical(generation)), 'INVENTORY_SCOPE')
     core.require(inventory['started_at'] <= now < inventory['expires_at'] and
                  inventory['expires_at'] <= inventory['started_at'] + MAX_AGE, 'STALE_INVENTORY')
     core.validate_parent_window(previous, now)
-    core.require(not any(inventory['occupied'].values()), 'RESOURCE_CONFLICT')
     core.require(inventory['health']['result'] == 'COMMITTED_CLEANED_CURRENT', 'CURRENT_MATERIAL_UNVERIFIED')
     owner = inventory['owner']
     core.require(owner['owner']['ActiveState'] == 'active' and int(owner['owner']['MainPID']) > 0 and
@@ -319,6 +318,12 @@ def validate_inventory(inventory, previous, generation, now):
                      value['terminal']['result'] == 'CLEANED' and
                      value['operation_id'] == inventory['health']['operation_id']
                      for value in inventory['health']['nodes'].values()), 'CONCURRENT_CREDENTIAL_OPERATION')
+    return inventory
+
+
+def validate_inventory(inventory, previous, generation, now):
+    validate_inventory_identity(inventory, previous, generation, now)
+    core.require(not any(inventory['occupied'].values()), 'RESOURCE_CONFLICT')
     return inventory
 
 
@@ -342,6 +347,14 @@ def validate_bindings(previous, units):
 
 
 def collect(previous, generation, tools, root, login_source, evidence, *, _started_monotonic_ns=None):
+    result = collect_observation(previous, generation, tools, root, login_source, evidence,
+        _started_monotonic_ns=_started_monotonic_ns)
+    validate_inventory(result, previous, generation, result['finished_at'])
+    result['result'] = 'READ_ONLY_PREFLIGHT_PASS'
+    return result
+
+
+def collect_observation(previous, generation, tools, root, login_source, evidence, *, _started_monotonic_ns=None):
     elapsed_start = time.monotonic_ns() if _started_monotonic_ns is None else _started_monotonic_ns
     started = int(time.time())
     from scripts.owner_week_generation import predecessor_modules
@@ -398,8 +411,6 @@ def collect(previous, generation, tools, root, login_source, evidence, *, _start
     result['collection_elapsed_ns'] = time.monotonic_ns() - elapsed_start
     result['authenticated_reads'] = readonly.authenticated_reads
     (Path(evidence) / 'readback.private.json').write_bytes(core.canonical(result))
-    validate_inventory(result, previous, generation, result['finished_at'])
-    result['result'] = 'READ_ONLY_PREFLIGHT_PASS'
     return result
 
 

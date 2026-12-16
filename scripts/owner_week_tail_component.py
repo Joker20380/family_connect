@@ -1,6 +1,7 @@
 """One-shot exact tail measurement in a fresh, network-isolated test fixture."""
 
 import json
+from collections import Counter
 import os
 from pathlib import Path
 import subprocess
@@ -147,6 +148,54 @@ def setup_grants(route, plan, root, effect):
                 dict(plan=plan), timeout=30, evidence_dir=root/'evidence'))
 
 
+def resolve_prepared_route(route, plan, candidate, root):
+    acceptance = primitives.command_acceptance
+    core.require(plan['r1']['candidate_sha256'] == candidate.sha256 and
+        plan['operation'] == candidate.value['operation'], 'TAIL_PREPARE_CANDIDATE')
+    reader = acceptance.NativeCommandAcceptance(candidate, plan, route.GRANT_CLEANUP,
+        route_cleanup_source=route.ROUTE_CLEANUP)
+    command = primitives.Command('STAGE_NEW_ROUTE', 'prepare', 'RU', 'PINNED_SCOPED_STDIN_PROGRAM', (), (),
+        True, core.digest((route.REMOTE_COMMON+route.PREPARE_ROUTE).encode()), plan['_sha256'])
+    receipt_path = Path(plan['local']['root'])/'receipts/prepare.json'
+    receipt_binding = core.binding(receipt_path)
+    receipt = json.loads(core.read_bound(receipt_path, receipt_binding))
+    core.require(receipt['operation'] == plan['operation'] and receipt['plan_sha256'] == plan['_sha256'] and
+        receipt['phase'] == 'prepare', 'TAIL_PREPARE_RECEIPT_SCOPE')
+    observations = []
+    intervals = []
+    facts = []
+    for index in range(2):
+        started = time.monotonic_ns()
+        started_at = int(time.time())
+        observed = route.remote_json(plan, 'RU', acceptance.ROUTE_PREPARE_READBACK,
+            dict(plan=plan, files=acceptance.route_prepare_files(candidate, plan)),
+            timeout=30, evidence_dir=Path(plan['local']['root'])/'evidence')
+        finished = time.monotonic_ns()
+        now = int(time.time())
+        core.require(observed['operation'] == plan['operation'] and observed['plan_sha256'] == plan['_sha256'] and
+            observed['read_only'] is True and observed['boot_id'] ==
+            Path('/proc/sys/kernel/random/boot_id').read_text().strip() and
+            started <= observed['monotonic_ns'] <= finished and
+            plan['created_at'] <= receipt['at'] <= started_at <= observed['observed_at'] <= now and
+            now < plan['forward_expires_at'] and finished-started < 120000000000,
+            'TAIL_PREPARE_READBACK_SCOPE_OR_FRESHNESS')
+        facts.append(reader.route_prepare(command, observed))
+        observations.append(observed)
+        intervals.append(dict(started_monotonic_ns=started, finished_monotonic_ns=finished))
+    stable = lambda value: {key: item for key, item in value.items() if key not in ('observed_at', 'monotonic_ns')}
+    core.require(stable(observations[0]) == stable(observations[1]), 'TAIL_PREPARE_CHANGED_DURING_READBACK')
+    resolved = facts[-1]['native_receipt']
+    stable_receipt = lambda value: {key: item for key, item in value.items() if key not in ('expiry_timer', 'plan_sha256')}
+    core.require(stable_receipt(receipt['result']) == stable_receipt(resolved) and all(
+        receipt['result']['expiry_timer'][key] == resolved['expiry_timer'][key]
+        for key in ('Id', 'LoadState', 'ActiveState', 'SubState')), 'TAIL_PREPARE_PRODUCER_CONTRADICTION')
+    core.read_bound(receipt_path, receipt_binding)
+    save(root/('prepare-independent-'+str(time.monotonic_ns())+'.json'), dict(scope=SCOPE,
+        full_r2_stage=False, receipt_binding=receipt_binding, observations=observations,
+        intervals=intervals, facts=facts, result='INDEPENDENT_PREPARE_READBACK'))
+    return resolved
+
+
 def setup(value, root):
     config = value['configuration']
     previous_root = Path(value['predecessor_root'])
@@ -171,7 +220,14 @@ def setup(value, root):
         (directory/name).mkdir(mode=0o700)
     save(directory/'plan.json', plan)
     sandbox.put(directory/'plan.sha256', core.digest(core.canonical(plan))+'\n', 0o600)
-    composition = native.composition(directory, previous, candidate, value['tools'], sources)
+    def resolve(route, plan, phase, *, fresh):
+        core.require(phase == 'prepare' and fresh is True and previous.origin == 'DISPOSABLE_BASELINE',
+                     'TAIL_RESOLVER_SCOPE')
+        authorization_current(authorization, int(time.time()))
+        return resolve_prepared_route(route, plan, candidate, root)
+
+    composition = native.composition(directory, previous, candidate, value['tools'], sources,
+                                     receipt_resolver=resolve)
     route, recovery, plan = composition['route'], composition['recovery'], composition['plan']
     environments = network(config, route, plan, directory/'evidence')
     authorization = signed_authorization(root, 'setup', dict(operation=plan['operation'],
@@ -186,6 +242,13 @@ def setup(value, root):
         network(config, route, plan, directory/'evidence')
         return measured(root, 'setup-'+name, lambda: dict(producer=action(), independent=readback()), spans)
 
+    setup_effects(route, recovery, plan, directory, effect)
+    save(root/'setup-complete.json', dict(scope=SCOPE, full_r2_stages_completed=False,
+        native_plan_sha256=plan['_sha256'], authorization=authorization, spans=spans))
+    return previous, candidate, composition, authorization
+
+
+def setup_effects(route, recovery, plan, directory, effect):
     setup_grants(route, plan, directory, effect)
     effect('route', lambda: route._once(plan, 'prepare', lambda: route.remote_json(plan, 'RU', route.PREPARE_ROUTE,
         dict(plan=plan, cleanup_source=route.ROUTE_CLEANUP), timeout=120, evidence_dir=directory/'evidence')),
@@ -195,9 +258,6 @@ def setup(value, root):
     effect('qualification', recovery.qualify, lambda: recovery.remote(
         primitives.command_acceptance.CONSUMERS_READBACK + primitives.command_acceptance.QUALIFICATION_READBACK +
         '\nprint(json.dumps(observation))', recovery.payload(installed=False), timeout=60))
-    save(root/'setup-complete.json', dict(scope=SCOPE, full_r2_stages_completed=False,
-        native_plan_sha256=plan['_sha256'], authorization=authorization, spans=spans))
-    return previous, candidate, composition, authorization
 
 
 WORKER_READBACK = r'''
@@ -229,6 +289,73 @@ def worker_metrics(records):
         basis='Same-host durable receipt mtimes; includes dispatch/readback/fsync, not pure CPU time.')
 
 
+def post_setup_collection(value, root, previous, candidate, composition, setup_auth):
+    authorization_current(setup_auth, int(time.time()))
+    route, recovery, plan = (composition[key] for key in ('route', 'recovery', 'plan'))
+    core.require(previous.origin == 'DISPOSABLE_BASELINE' and
+        setup_auth['document']['operation'] == plan['operation'] and
+        setup_auth['document']['native_plan_sha256'] == plan['_sha256'] and
+        setup_auth['document']['candidate_sha256'] == candidate.sha256, 'TAIL_POST_SETUP_SCOPE')
+    contract.verify_sources()
+    started = time.monotonic_ns()
+    boot = Path('/proc/sys/kernel/random/boot_id').read_text().strip()
+    observation = preflight.collect_observation(previous.descriptor.value, candidate.value['generation'], value['tools'],
+        value['predecessor_root'], value['login_source'], root/'preflight', _started_monotonic_ns=started)
+    preflight.validate_inventory_identity(observation, previous.descriptor.value,
+        candidate.value['generation'], int(time.time()))
+    verified_route = route.verify_route(plan)
+    acceptance = primitives.command_acceptance
+    reader = acceptance.NativeCommandAcceptance(candidate, plan, route.GRANT_CLEANUP,
+        route_cleanup_source=route.ROUTE_CLEANUP, consumer_manifest=recovery.manifest,
+        consumer_provenance=recovery.provenance)
+    consumers = recovery.remote(acceptance.CONSUMERS_READBACK+acceptance.QUALIFICATION_READBACK+
+        '\nprint(json.dumps(observation))', recovery.payload(installed=False), timeout=60)
+    source_started, source_wall = time.monotonic_ns(), int(time.time())
+    consumers['gateway_sources'] = recovery._source_proofs()
+    consumers['gateway_source_read'] = dict(qualification_sha256=contract.sha(consumers['qualification']),
+        response_sha256=contract.sha(consumers['gateway_sources']), boot_id=boot, started_at=source_wall,
+        finished_at=int(time.time()), started_monotonic_ns=source_started, elapsed_ns=time.monotonic_ns()-source_started)
+    command = primitives.Command('QUALIFY_CONSUMERS', 'qualify_consumers', 'RU', 'PINNED_SCOPED_STDIN_PROGRAM',
+        (), (), False, core.digest(recovery.qualify_source.encode()), plan['_sha256'])
+    qualification = reader.qualify(command, consumers, consumers['qualification']['intent']['at'], int(time.time()))
+    grants = {}
+    for node in ('NL1', 'NL2'):
+        observed = route.remote_json(plan, node, acceptance.GRANTS_READBACK, dict(plan=plan, node=node),
+            timeout=30, evidence_dir=root/'native-plan/evidence')
+        command = primitives.Command('PREPARE_NEW_GENERATION', 'grants-'+node, node,
+            'PINNED_SCOPED_STDIN_PROGRAM', (), (), False, core.digest(route.APPLY_GRANTS.encode()), plan['_sha256'])
+        core.require(observed['operation'] == plan['operation'] and observed['plan_sha256'] == plan['_sha256'] and
+            observed['read_only'] is True, 'TAIL_POST_SETUP_GRANT_SCOPE')
+        grants[node] = dict(observation=observed, facts=reader.grants(command, observed),
+            resources=reader.grant_resources(command, observed))
+    catalog = primitives.transition.resource_catalog(candidate.value['generation'])
+    for category, names in observation['occupied'].items():
+        expected = [item['name'] for item in catalog.values() if item['category'] == category and
+            item['stage'] in ('STAGE_NEW_ROUTE', 'PREPARE_NEW_GENERATION', 'STAGE_CONSUMERS')]
+        core.require(Counter(names) == Counter(expected), 'TAIL_POST_SETUP_RESOURCE_SCOPE')
+    record = dict(scope=SCOPE, full_r2_admission=False, production_authorization=False,
+        candidate_sha256=candidate.sha256, predecessor_sha256=previous.descriptor.sha256,
+        collection=observation, route=verified_route, consumers=consumers,
+        qualification=qualification, grants=grants, started_monotonic_ns=started,
+        finished_monotonic_ns=time.monotonic_ns(), boot_id=boot)
+    save(root/'post-setup-collection.json', record)
+    admission = dict(operation=plan['operation'], plan_sha256=plan['_sha256'], boot_id=boot,
+        collected_monotonic_ns=started, expires_monotonic_ns=started+120000000000,
+        inventory_sha256=contract.sha(record), collector_source_sha256=core.binding(__file__)['sha256'],
+        scope=SCOPE, full_r2_admission=False)
+    component_admission_current(admission, plan)
+    return admission
+
+
+def component_admission_current(admission, plan):
+    core.require(admission['scope'] == SCOPE and admission['full_r2_admission'] is False and
+        admission['operation'] == plan['operation'] and admission['plan_sha256'] == plan['_sha256'] and
+        admission['boot_id'] == Path('/proc/sys/kernel/random/boot_id').read_text().strip() and
+        admission['expires_monotonic_ns']-admission['collected_monotonic_ns'] == 120000000000 and
+        admission['collected_monotonic_ns'] <= time.monotonic_ns() < admission['expires_monotonic_ns'],
+        'TAIL_COMPONENT_ADMISSION_SCOPE_OR_EXPIRED')
+
+
 def run(filename):
     os.umask(0o077)
     filename = Path(filename).absolute()
@@ -253,11 +380,14 @@ def run(filename):
     setup_started = time.monotonic_ns()
     previous, candidate, composition, setup_auth = setup(value, root)
     setup_finished = time.monotonic_ns()
+    return component_tail(value, root, previous, candidate, composition, setup_auth, setup_started, setup_finished)
+
+
+def component_tail(value, root, previous, candidate, composition, setup_auth, setup_started, setup_finished):
+    config = value['configuration']
     route, recovery, plan = composition['route'], composition['recovery'], composition['plan']
     network(config, route, plan, root/'native-plan/evidence')
-    live = preflight.collect_authenticated(previous.descriptor.value, candidate.value['generation'], value['tools'],
-        value['predecessor_root'], value['login_source'], root/'preflight')
-    switch_admission = live.switch_admission(candidate, previous, plan)
+    switch_admission = post_setup_collection(value, root, previous, candidate, composition, setup_auth)
     authorization = signed_authorization(root, 'component', dict(operation=plan['operation'],
         native_plan_sha256=plan['_sha256'], setup_sha256=core.binding(root/'setup-complete.json')['sha256'],
         switch_admission=switch_admission, not_before=int(time.time()), not_after=int(time.time())+120,
@@ -276,7 +406,7 @@ def run(filename):
     measured(root, 'login-install', lambda: primitives.install_bound_login(plan, owner_sha,
         Path(value['login_source']), root/'native-plan', route, login_read), spans)
     authorization_current(authorization, int(time.time()))
-    live.switch_admission(candidate, previous, plan)
+    component_admission_current(switch_admission, plan)
     measured(root, 'switch-dispatch', recovery.rebind, spans)
 
     def await_switch():

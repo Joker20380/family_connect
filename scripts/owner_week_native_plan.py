@@ -394,7 +394,34 @@ def load_bound_plan(directory, candidate, previous, sources):
     return plan
 
 
-def composition(directory, previous, candidate, tools, sources):
+def prepare_readback_transport(route, resolver):
+    import ast
+    transport = route.remote_json
+    verifier_body = ast.dump(ast.parse(route.VERIFY_RU), include_attributes=False)
+
+    def requires_prepare(source):
+        if source == route.VERIFY_RU:
+            return True
+        if not source.startswith('try:\n'):
+            return False
+        body = ast.parse(source).body
+        return len(body) == 1 and isinstance(body[0], ast.Try) and ast.dump(
+            ast.Module(body=body[0].body, type_ignores=[]), include_attributes=False) == verifier_body
+
+    def remote_json(plan, node, source, parameters, **keywords):
+        if requires_prepare(source):
+            core.require(node == 'RU' and parameters == dict(plan=plan), 'NATIVE_ROUTE_VERIFY_PAYLOAD')
+            core.require(callable(resolver), 'NATIVE_PREPARE_RESOLVER_REQUIRED')
+            stage = resolver(route, plan, 'prepare', fresh=True)
+            core.require(stage['operation'] == plan['operation'] and stage['plan_sha256'] == plan['_sha256'],
+                         'NATIVE_PREPARE_RESOLVER_SCOPE')
+            parameters = dict(parameters, verified_stage=stage)
+        return transport(plan, node, source, parameters, **keywords)
+
+    return remote_json
+
+
+def composition(directory, previous, candidate, tools, sources, *, receipt_resolver=None):
     directory = Path(directory).absolute()
     plan = load_bound_plan(directory, candidate, previous, sources)
     profile = disposable_runtime_profile(previous)
@@ -431,6 +458,7 @@ def composition(directory, previous, candidate, tools, sources):
             core.require(route.local_binding(expected['path']) == expected, 'NATIVE_LOCAL_INPUT_CHANGED')
     route.load_plan = load
     route._fresh = fresh
+    route.remote_json = prepare_readback_transport(route, receipt_resolver)
     imports['fc_route_recovery'] = route
     consumer = accepted_route._isolated_module('_r1_scoped_native_consumer', frozen / 'fc_consumer_recovery.py',
         frozen_source('fc_consumer_recovery.py'), imports)

@@ -23,7 +23,19 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-**TAIL-COMPONENT-DEFAULT-SSHD-R1 — selected, SINGLE SESSION,16December.**
+**TAIL-COMPONENT-READBACK-COMPOSITION-R1 — selected, SINGLE SESSION,16December.**
+Source checkpoint: common resolver/captured callbacks and exact diagnostic wrapper covered; independent
+double-read prepare validation refuses producer-only/stale/foreign/drifting/UNKNOWN facts. Full offline
+component composition passes through timer restoration, including the real verifier and payload contracts.
+Post-setup own-resource collection is test-only; production empty-resource guard and original120s remain.
+Next: finish lossless duplicate-build-input retention/storage forecast, freeze exact capsule, mandatory
+host reader/preboot gates, then one fresh three-VM attempt (fourth component, not42). Stop at first refusal;
+retain and losslessly archive results after shutdown. No production mutations, replay, rollback,42/43 or
+full natural-run. Source229 PASS/8 skips plus15 PASS resolving seven fixture skips; one environment skip.
+Production NEW/13:16 observer PASS remain separate; next natural due14:20:25 requires bounded observation,
+not manual renewal. No other queued task starts automatically.
+
+Earlier completed block: **TAIL-COMPONENT-DEFAULT-SSHD-R1**,16December.
 This block's one authorized physical slot is consumed by05 (third total), recovery-20261216-131157-2472ac8a.
 SSHD fix is physically confirmed: all-role default/explicit-config checks and both native grant
 acceptances pass. Exact composed VERIFY_RU refuses missing verified_stage after genuine route/OWNER
