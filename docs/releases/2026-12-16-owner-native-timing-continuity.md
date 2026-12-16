@@ -1,5 +1,177 @@
 # OWNER native R2 — continuity and composition, 16 December
 
+## R1 experiment05 — final technical refusal, independently retained
+
+Entry HEAD97296642249140a72f68db499985c46fb5436029 was clean. SINGLE SESSION, no delegation/new
+worktree. Source commitsb7b113cf and ebed6fa5 were normally pushed and remote SHAs verified. Final
+executed source **ebed6fa50a4e3813d16a62ddcecc8c90f02206bb**,40-file capsule SHA256
+**34efdb0101ead9943737118be55d12dff41a88d58fe5a8e30e0f9d04be786afa**. Only disposable images/tail
+harness and tests/docs change; frozen grant helper, production guards, full-R2 original120s,
+authenticated remote RTT/local RU freshness, authority/identity/network checks remain intact.
+
+Exactly **one** new physical three-VM experiment (third component total, not bounded42): fixture
+`preview-sandbox-0cb724d6d74b48b5`, operation `recovery-20261216-131157-2472ac8a`, native plan SHA256
+`da3f0ad2bb93e33a03a2e00819353f6c61c69dd8201c5d37fcd7c142cdbce012`. No second physical attempt.
+Original04 `recovery-20261216-122142-34166e16` remains UNKNOWN_PARTIAL_EFFECTS_NO_TERMINAL;
+its bytes, receipts, source, authority and archives are unchanged. Neither operation was replayed.
+
+### Source and exact-command checks
+
+Default config now includes only the existing fc-test config and its fresh per-role host key.
+No additional private host key, authentication/forwarding relaxation, daemon/listener or production
+SSH change. Common validation precedes RU's early return. The completed filesystem reproduces the
+original default-command failure before the fix, then executes both exact commands successfully.
+Independent image hash/stat checks cover default config and Include target, and derive host public
+identity against separately retained expected public keys. Custody sets remain RU11/NL1 2/NL2 2.
+
+| Role | Original default exact command | Final `/usr/sbin/sshd -t` | Final `sshd -t -f /etc/ssh/sshd_config.fc-test` | Live before grants |
+| --- | --- | --- | --- | --- |
+| RU | exit1, no hostkeys | PASS | PASS | PASS, units/executables/configs checked |
+| NL1 | exit1, no hostkeys | PASS | PASS | PASS |
+| NL2 | exit1, no hostkeys | PASS | PASS | PASS |
+
+The running fixture uses `fc-test-sshd.service`, explicit fc-test config, and `/run/sshd`; native
+APPLY_GRANTS still invokes the unmodified default `sshd -t`. No sshd reload is added. Load/HTTP
+rendered unit verification passes with actual systemd-analyze; required interpreters, ssh/ssh-add,
+systemctl/systemd-run/systemd-analyze/socket-proxyd, PAM and consumer inputs are checked. All-role
+pre-grant readback matches independently extracted sshd binary hashes and unchanged config/key hashes.
+
+Source regressions **120 PASS,1 skipped** (optional isolated iproute/tun test lacked
+FC_TEST_PUBLICATION_IMAGE); actual three-VM isolation checks remain separate. Real network-none
+binary regressions also reject valid fc-test/broken default, missing/insecure required key and wrong
+identity on every role. RU-early-return and before-first-grant-refusal regressions pass. Unchanged
+178/666/97 suites were not rerun wholesale. Before image construction the real retained-image reader
+checks1785 entries in34.658999972s and all12 prior zstd streams are decoded/verified; actual host
+admission repeats its mandatory preservation gate. No source/offline check is called physical PASS.
+
+One preliminary unbooted RU tree caught generated pycache before any image was created. Corrected
+no-bytecode invocation passed the final frozen build; no immutable-capsule guard was relaxed. That
+failed tree, source and fresh unused test authority are retained losslessly, separately from05.
+
+### Physical boundary and first refusal
+
+| Boundary | Independent result |
+| --- | --- |
+| Fresh baseline/PAM/initial scheduled setup | Completed;113.825088311s monotonic |
+| All-role exact SSH/executable/config/unit prerequisite | PASS before successor grant intent/write |
+| NL1/NL2 grant acceptance | Both genuine grants-installed terminals; planned afterimages and independent receipts match |
+| Route preparation | Genuine prepare receipt and RU route-prepared record |
+| OWNER launch | Genuine forward receipt and launch-command intent; no successful route verification terminal |
+| New route independent verification | FAIL: composed VERIFY_RU receives only plan, missing verified_stage |
+| Carriers/qualification/post-setup collection | NOT_REACHED; no component/native-switch120s admission issued |
+| Login/drain/SWITCH/bindings/own-timer restoration | NOT_REACHED; timings UNKNOWN, not zero |
+
+Exact failed remote executable argv: `/usr/bin/python3 -E -s -B -`, through the existing pinned
+SSH root@RU transport. Stderr: `<stdin>, line157`, `KeyError: 'verified_stage'`, SHA256
+`c2b31979762a740dd94ed3a3399afd66c1ce7b6d12def37bbedbf5b128d0faa4`.
+`owner_week_native_plan.programs()` deliberately requires `P['verified_stage']` in VERIFY_RU.
+The production backend's composition wrapper injects its freshly resolved native prepare receipt;
+the component's direct `route.verify_route(plan)` path lacks that wrapper. This is a concrete
+component readback integration failure, not another sshd failure or permission to bypass the reader.
+No fix was applied inside the consumed operation. Future repair must resolve the genuine independent
+prepare receipt in the component scope, not invent APPLIED/full-R2 stage terminals or weaken VERIFY_RU.
+
+`setup-owner.intent.json` remains UNKNOWN with start_monotonic_ns156769350352 and no completed
+component receipt; the native forward receipt separately proves its launch command returned.
+There is no route-verified or component success terminal. Live OWNER/new-path qualification after
+the failed independent read remains UNCONFIRMED, not inferred from a service launch receipt.
+
+| Measured interval | Seconds | Boundary/limitation |
+| --- | --- | --- |
+| Baseline/PAM/initial schedule setup |113.825088311| Runner monotonic; outside component metric, not R2 savings |
+| NL1 prerequisite grant + independent readback |0.875875886| RU component monotonic; combined producer/reader |
+| NL2 prerequisite grant + independent readback |0.769796771| RU component monotonic; combined producer/reader |
+| Route preparation + independent status |2.310327634| RU component monotonic; not successful route qualification |
+| OWNER wrapper |UNKNOWN| Intent only; no fabricated elapsed interval |
+| Runner through first failure / through shutdown |161.204717857 /164.491973223| Whole-run monotonic boundaries, not exact tail costs |
+| Login/independent login/drain/worker/SWITCH/readbacks/restoration |UNKNOWN| Not executed |
+
+Workload remains idle: no injected HTTP workload or production clients, ordinary fixture control/
+qualification activity only. No in-flight-drain or production distribution claim. No nested spans
+are added twice; polling intervals are not action timings. No worker receipt-mtime metric exists,
+because no switch worker ran. Cross-process/host clocks are not subtracted to manufacture durations.
+
+Execution FAIL / host TAIL_COMPONENT_TECHNICAL_FAILURE (TAIL_HOST_EXECUTION_FAILED) is separate from
+flush ACK PASS3/3, graceful shutdown3/3, process cleanup and absent runtime container. Original
+transaction_cleanup=UNCONFIRMED/process_evidence=UNKNOWN remain unchanged. Authority retained,
+authority_removed=false. No rollback, blind reconciliation replay, bounded42/43 or full natural-run.
+
+### Storage and retained evidence
+
+| Checkpoint | Bytes |
+| --- | --- |
+| Entry LinuxData free |16,578,785,280|
+| Conservative full-overlap build forecast |7,900,000,000 allocated increment; not an admission readback |
+| Peak sampled allocation of final build `/work` |6,219,104,256|
+| Minimum sampled LinuxData free during final build |10,034,814,976|
+| Finished images before own scratch retirement, free |12,172,185,600|
+| Own base/rootfs/overlay scratch retired before VM |1,340,235,776|
+| **Actual post-image admission free** |**13,512,392,704 >12,884,901,888**|
+| 05 raw allocation reclaimed by lossless representation |1,862,070,272|
+| New three image archives allocated |785,055,744|
+| Failed unbooted complete RU-tree archive allocated |254,816,256|
+| Final LinuxData free / root free |15,341,371,392 /11,046,805,504|
+| LinuxData free delta from entry |−1,237,413,888|
+
+The peak sample includes base+rootfs, all ready images and debugfs extraction (offline-NL2), not
+just the finished images. Trees/overlays are retired immediately after mkfs before extraction.
+Free sampling maximum gap0.320853s; extrema are sampled, not a proof of an instantaneous maximum.
+Twelve allocation samples were unavailable during tree replacement; complete root-side samples and
+continuous free samples are retained. The first failed preboot monitor had a permission gap; final
+build monitoring starts afresh and covers its complete build window. Build free may be below12GiB;
+VM launch is gated independently after scratch retirement, never by the forecast alone.
+
+New05 images:2,147,483,648 decoded bytes each. Full zstd integrity tests, independent streamed
+decoded SHA256/length, unchanged raw bytes/metadata and process/fd/map/mount/container/loop checks
+precede durable verification/custody records and raw unlink. No full raw restore or archive scratch
+on root. Failed unbooted tree has full decoded tar SHA256/length and tar comparison against original
+bytes/metadata/xattrs/ACLs/links before reproducible scratch removal. All15 image archives (old12+
+new3), original authority/evidence and the additional tree archive are retained on LinuxData.
+No new CAS manifests/chunks; historical65 and pins43 unchanged. Three new image restoration records
+are separate from historical CAS. No raw image trio or clean-base/rootfs/tree scratch remains.
+
+Private evidence: `exact-tail-component-20261216/default-sshd-r1/` contains final source freeze,
+build samples/summary, retention manifests and final inventory. `host05/fixture02` contains frozen
+source/launch/admission/runtime receipts and image archives; `host05/independent-component`,
+`independent-state`, `independent-owner-boundary` contain stopped-image readbacks. `host05/fixture01`
+retains the preliminary unbooted failure and its tree archive. None is added to Git.
+
+### Production observation — separate PASS, no mutations
+
+Existing observer (not duplicated) completes **13:16:13UTC**, within360s, bound to NEW
+`recovery-20261216-105023-0d047486` / plan5a993e20f30427d1dff09652dee4da213e48c471f21668c2156f5294793fa777.
+Both NL grants/routes and all four consumer bindings pass. HTTP PID2265464/invocationb8f5bb3a5f214731a40e7c3c60ec19f1
+and load PID2211428/invocation5ad8f14b83184f17ad07c1a4ac067f3e remain active/unchanged. Both original
+timer definitions/enablement are unchanged, enabled/active. NEW OWNER PID1038539/NRestarts0.
+OLD observed failed/MainPID0/NRestarts0 after its scheduled expiry; no manual stop or removal.
+This verifies NEW after OLD expiry, not a blanket claim that every OLD cleanup terminal was inspected.
+Strict scheduled operation is still scheduled-1797421788-e9f34b6ceedce520, headroom9256s. This read-only
+observation is not new issuance/renewal. Next policy due14:20:25, no manual renewal. NL2 traffic FAIL
+remains separate from NL2 control-path PASS. Working production/consumers/timers/SSH-agent unchanged.
+
+### Full collect→SWITCH budget and next-run decision
+
+Historical41 prefix139.473228s ends at refused qualification, not successful current qualification.
+Physical net savings G remain UNKNOWN. New113.825088311s fixture baseline is not G and not a full-R2
+prefix; neither host microbenchmarks nor its comparison with04 baseline101.410749946s establish G.
+New measured grant/route prerequisite intervals do not substitute for the missing exact tail.
+
+Worksheet remains `139.473228 + delta(successful qualification vs refusal) - G + exact tail to last
+SWITCH effect + remaining full StageExecutor/checkpoint costs + variability`. G, delta, tail and
+unmeasured outer costs remain UNKNOWN, not zero. Required outer work includes complete source/
+admission verification, login/switch stage boundaries, fresh authorization, command/stage ledgers,
+independent checkpoints and fsync. Do not double-count historical prefix work as additional tail.
+Reference prefix already exceeds120s by19.473228s before unknown remaining terms; observed8.252s
+staging spread is retained, not a worst-case bound. In-flight drain/production variance are unmeasured.
+Post-SWITCH proof, four bindings and restoration remain separate mandatory obligations.
+
+**Decision: next full run is not justified; bounded42 remains NOT_READY/NOT_RUN.** No43 or natural-run.
+First repair the component's independent prepare-receipt binding in a separate authorized block,
+then measure a newly authorized fresh component; a component PASS alone still cannot open42.
+R2 remains **NOT_ACCEPTED**. No release/version/deployment or production rollback occurred.
+CI read once for executed sourceebed6fa5: Android wire contract success (49803019742); phase0
+(49803019823) and Linux preview (49803019814) in_progress. No waiting, rerun or second CI query.
+
 ## TAIL-COMPONENT-DEFAULT-SSHD-R1 — source checkpoint,13:00UTC
 
 First preboot-only tree (no image and no VM created) caught ISSUANCE_CAPSULE_UNMANIFESTED:

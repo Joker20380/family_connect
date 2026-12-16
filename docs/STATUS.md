@@ -1,6 +1,29 @@
 # Текущее состояние / Current state
 
-## Current16December13:00UTC — TAIL-COMPONENT-DEFAULT-SSHD-R1 source checkpoint
+## Current16December — R1 experiment05 stopped at independent route readback
+
+TAIL-COMPONENT-DEFAULT-SSHD-R1 used exactly one fresh three-VM experiment (third component total),
+source ebed6fa50a4e3813d16a62ddcecc8c90f02206bb,40-file capsule34efdb01. Operation
+recovery-20261216-131157-2472ac8a / planda3f0ad2. Both exact sshd commands pass preboot and live
+on RU/NL1/NL2; both native grant terminals and independent acceptance exist. Route preparation and
+OWNER launch have genuine receipts. Independent composed VERIFY_RU then fails KeyError:'verified_stage':
+the component uses raw composition without the full backend's resolved prepare-receipt injection.
+setup-owner wrapper stays UNKNOWN; no route-verified terminal, carriers/qualification/login/drain/
+SWITCH/restoration not reached. No replay, rollback, in-operation fix or second experiment.
+Measured baseline113.825088311s; grants .875875886s/.769796771s and route2.310327634s include their
+independent readers. These are not full-R2 savings or tail timings. Full collect→SWITCH budget remains
+unproven;42/43/full natural-run NOT_RUN, R2 NOT_ACCEPTED. Next full run is not justified by this result.
+Flush and graceful shutdown3/3, process/container cleanup pass separately; all test authority retained.
+05 images now three lossless archives, full decoded SHA256/2GiB lengths checked before raw unlink;
+failed unbooted preboot tree also losslessly retained. Old12 archives,43pins,65 historicalCAS and04
+UNKNOWN remain unchanged. Build peak sampled allocation6,219,104,256B/minimum free10,034,814,976B;
+after scratch retirement actual admission13,512,392,704B >12GiB. Final Data15,341,371,392B.
+Existing NEW-bound observer13:16:13UTC PASS: both NL grants/routes, four bindings, active HTTP/load,
+original timer definitions enabled/active. OLD PID0/failed, no manual stop. Production mutations0;
+NL2 traffic FAIL separate; policy due14:20:25, no manual renewal. Source CI read once: Android wire
+success; phase0/Linux preview still in_progress, not awaited. Full report has receipts and limitations.
+
+## Earlier16December13:00UTC — TAIL-COMPONENT-DEFAULT-SSHD-R1 source checkpoint
 
 Selected single-session task fixes only disposable fixture/harness. Default sshd config now includes
 the existing fc-test config and its fresh per-role /opt/fc-test/host; no extra private key or daemon.

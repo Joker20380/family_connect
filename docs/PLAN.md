@@ -24,15 +24,21 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **TAIL-COMPONENT-DEFAULT-SSHD-R1 — selected, SINGLE SESSION,16December.**
-Disposable default-config/exact-command fix and all-role pre-grant prerequisite are source-tested:
-119 PASS/1 environmental skip plus actual network-none sshd binary checks RU/NL1/NL2.
-Next: final capsule, one fresh05 build with continuous allocation/free sampling, exact ready-image
-checks, scratch retirement and actual >12GiB admission; one authorized component experiment only.
-Then independent timings/outcome, lossless retention and full collect→SWITCH budget with UNKNOWN
-costs explicit. No42/43/full natural-run or production mutations. Existing13:16 NEW observer only.
-Preserve04 partial effects/UNKNOWN and all original evidence/authority. No other queued work starts.
-Preboot-only first tree caught pycache before creating any image; corrected no-bytecode invocation,
-original failed source/authority retained. This is not a physical component attempt.
+This block's one authorized physical slot is consumed by05 (third total), recovery-20261216-131157-2472ac8a.
+SSHD fix is physically confirmed: all-role default/explicit-config checks and both native grant
+acceptances pass. Exact composed VERIFY_RU refuses missing verified_stage after genuine route/OWNER
+receipts; component omitted the full backend's independently resolved prepare-receipt binding.
+Stop boundary retained, setup-owner UNKNOWN, no route-verified/component success terminal. No
+operation repair/replay/rollback/second attempt. Source120 PASS/1 environmental skip; final capsule
+34efdb01/sourceebed6fa5. Failed preboot-only tree (pycache, zero images/VMs) is retained separately.
+Login/drain/SWITCH/timer restoration remain NOT_REACHED/UNKNOWN, not zero. Historical41 prefix and
+G/remaining full StageExecutor costs do not establish120s budget. Decision: no justified full run;
+42/43/full natural-run NOT_RUN. A future fresh component requires receipt-binding integration repair
+without weakening VERIFY_RU or manufacturing accepted stages, and new explicit physical authorization.
+05 raw images retired after full lossless verification; authority/evidence retained,04 UNKNOWN unchanged.
+43pins/65 historicalCAS/12 prior archives preserved. NEW-only existing13:16:13 observer PASS after
+OLD PID0: four bindings, both NL control paths, HTTP/load/timers unchanged. Production mutations0;
+NL2 traffic FAIL separate, no manual renewal. No other queued task starts automatically.
 
 Earlier checkpoint: **OWNER-NATIVE-TERMINAL-CONTINUATION-R2**,16December12:29UTC.
 Authorized one corrected physical component experiment is consumed once by fresh04, source03ffd35d/
