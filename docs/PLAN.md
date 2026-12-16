@@ -29,12 +29,16 @@ the exact finite continuity scope only. A applied recovery-20261216-105023-0d047
 NEW51212/51196; single drain/rebind10:57:01, own timers restored10:57:46, independent bindings/
 definitions/enablement/strict11:00:39. OLD preserved; NEW deadline17December10:00UTC
 (OWNER09:59:59/HTTP09:59:30). Post-client profile/bootstrap/auth pass, but NL1 and NL2 traffic
-FAIL; no unapproved repair or automatic rollback. NEW-bound observer11:50 is pending, OLD unchanged.
-B remains selected: exact component entry implemented with real test-authority prerequisite setup,
-separate from full admission/first-stage acceptance; source gate666PASS/0SKIP, then one fresh isolated run.
-First host admission consumed before boot (retained raw path now CAS); physical/component attempts0.
-Final CAS correction97PASS + real decoded6GiB/3digests verified without restore;02 never admitted.
-Prepare fresh03 authority/package, preserving12GiB headroom, not replaying01 or booting superseded02.
+FAIL (DNS/egress not reached after HTTPS failure); no unapproved repair or automatic rollback.
+NEW-bound observer11:50 is pending, OLD unchanged.
+B exact entry implemented; single physical03/e18919fc fails before successor effects/tail on
+NL2+1s cross-guest wall freshness. Independent images confirm no new audits/intents beyond local
+entry; real initial baseline setup113.565388s is outside component metrics. All images/UNKNOWN retained,
+flush/graceful3/3 and preservation PASS. Earlier01 is preboot-only refusal;02 never admitted.
+Full retained CAS stream verification97PASS/real6GiB checked, no restore/deletion. Component adapter
+source correction uses the existing remote monotonic RTT proof, not a new tolerance/extended window;
+178 regressions PASS, no physical rerun. Finish only NEW natural observation/client sample now.
+Any further component run needs a fresh separately authorized attempt; no automatic continuation.
 Keep original120s/full guards, UNKNOWN and43pins/65CAS manifests.42 only after a justified measured
 budget; no automatic43 or natural-run. Source checkpoint is not a client or R2 acceptance PASS.
 

@@ -896,7 +896,8 @@ def tail_host_verdict(root, inside_code, preserved, shutdown):
     from scripts import owner_week_tail_component as tail
     report = issuance.read(root/'result.json')
     result = report['tail_component']['result']
-    sandbox.require(inside_code == 0 and preserved['unchanged'] is True and
+    sandbox.require(inside_code == 0, 'TAIL_HOST_EXECUTION_FAILED')
+    sandbox.require(preserved['unchanged'] is True and
         shutdown['container_absent'] and shutdown['runner_exited'] and not shutdown['errors'] and
         report['process_cleanup'] and validator.flush_confirmed(report), 'TAIL_HOST_CLEANUP_UNCONFIRMED')
     sandbox.require(report['status'] == 'TAIL_COMPONENT_ONLY_NOT_R2' and

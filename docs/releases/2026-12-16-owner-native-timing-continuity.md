@@ -1,5 +1,60 @@
 # OWNER native R2 — continuity and composition, 16 December
 
+## Single physical component refusal and source-only correction,11:37–11:40UTC
+
+Actual first VM/component attempt is host03, source `e18919fc4d50a4aa71bc8dcbe9695f59065d1a70`,
+fresh fixture `preview-sandbox-7687bd1728ba455c`, candidate `recovery-20261216-113711-daa911b4`.
+01 consumed only preboot host admission;02 was never admitted. Fresh authority/PAM/initial OWNER,
+real initial scheduled issuance and independent disposable baseline are created. Initial setup
+takes113.565388025s, outside the component metric and NOT accepted first stages of R2.
+
+Component request fails in its first all-target environment read, before signed successor setup:
+`DISPOSABLE_TARGET_IDENTITY:NL2:freshness:observed_at=1797421041:verified_at=1797421040`.
+The component adapter incorrectly used cross-guest integer wall age instead of the existing
+authenticated monotonic round-trip mode already used by the normal disposable authorization reader.
+Guard refusal is retained; no clock clamp/tolerance, admission extension or replay. First-to-last
+runner polling interval9.228321544s is a polling interval, NOT an exact tail/setup duration.
+
+Independent read-only debugfs inspection of the three stopped original images verifies matching
+retention SHA256, empty candidate native journal/receipts, absent setup/component authorization,
+absent setup completion/component terminal, and absent candidate RU/NL grant/route audit directories.
+No successor prerequisite effect or login/drain/switch/restore ran. All3 flush ACKs and graceful
+shutdowns, process/container cleanup and pre/post preservation are confirmed. The original host
+verdict label TAIL_HOST_CLEANUP_UNCONFIRMED bundled nonzero producer exit with cleanup; it is not
+evidence that cleanup failed. Raw verdict stays unchanged; current source distinguishes producer
+failure from cleanup failure.
+
+Minimal source correction measures each authenticated remote read's monotonic RTT and passes it
+to the existing `<30s` disposable freshness verifier, just as the full reader already does. Local
+RU observation still requires its original wall freshness.178 targeted regressions pass4.31s,
+including negative/expired RTT, future local timestamp and producer/cleanup classification. Full
+R2 outer guards and original120s remain unchanged. The executed e189 capsule is immutable; the
+corrected source has NOT been physically tested. No second component boot, bounded42/43 or natural
+R2 run is authorized by this result. This is an implemented fixture with a reproduced technical
+failure, not a report that the fixture is absent.
+
+### Full-path budget decision after the experiment
+
+| Obligation | New evidence |
+| --- | --- |
+| Fresh fixture baseline/initial scheduled setup, excluded from component metric | 113.565388025s |
+| Candidate setup collection/environment admission | Refused;9.228321544s polling interval, not exact setup latency |
+| Exact login installation and independent confirmation | NOT_REACHED / UNKNOWN |
+| HTTP drain, zero injected requests/zero production clients | NOT_REACHED / UNKNOWN, not a zero-duration drain |
+| Actual native switch worker and independent terminal | NOT_REACHED / UNKNOWN |
+| Post-switch bindings and own timer restoration | NOT_REACHED / UNKNOWN |
+| Net post41 VM savings G | UNKNOWN; no physical speedup established |
+
+Historical41's139.473228s through refusal is a reference, not a successful new-path prediction.
+Budget worksheet to actual switch remains `139.473228 - G + login + login/switch checkpoints +
+drain + actual worker-to-switch + variability`. G also cannot silently absorb unmeasured differences
+between refusal and successful-stage finalization. Reference required savings exceed19.473228s
+plus those unknown added terms; observed staging spread8.252s is retained, not a proven worst-case
+tail bound. Separate switch proof/terminal, binding and restoration costs remain required; they do
+not acquire a new global120s cleanup limit. Component setup time is not a claimed optimization.
+Consequently no defensible positive120s reserve exists: bounded42 is NOT_RUN, no automatic43 and
+no full natural-run. A future corrected component experiment requires a fresh authorized attempt.
+
 ## Exact tail component implementation checkpoint
 
 New `scripts/owner_week_tail_component.py` is an explicit disposable-only entry, not StageExecutor
@@ -97,7 +152,9 @@ the new bundle's route `--status`, service `status` and strict verifier against 
 Existing authorized test identity/key custody and device settings are unchanged. Before effects,
 NL1 passes DNS3/3,HTTPS4/4,egress/mux; NL2 authenticates but DNS0/3,HTTPS1/4,mux FAIL.
 After effects, both receive current profile/bootstrap and establish new authenticated connections,
-but NL1 DNS0/3,HTTPS3/4,mux FAIL and NL2 DNS0/3,HTTPS0/4,mux FAIL. This is verified control
+but NL1 HTTPS3/4,mux FAIL and NL2 HTTPS0/4,mux FAIL. Detailed event read clarifies the original
+DNS-success counters0: DNSRequests0, no mux_dns or egress events. DNS and expected egress were
+NOT_REACHED/UNKNOWN after HTTPS failure, not independently failed DNS queries. This is verified control
 continuity, not full client traffic acceptance; neither failure is erased or attributed without
 evidence. No NL2 repair was attempted. Existing180s native probe budget, no administrative tunnel.
 

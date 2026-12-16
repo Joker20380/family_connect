@@ -1,6 +1,6 @@
 # Текущее состояние / Current state
 
-## Current16December11:00UTC — finite successor applied; client traffic incomplete
+## Current16December11:40UTC — continuity applied; single component attempt stopped safely
 
 Explicitly authorized separate emergency recovery-20261216-105023-0d047486, plan5a993e20,
 is now bound to all four consumers. NEW51212/51196 overlaps preserved OLD50212/50196.
@@ -12,21 +12,26 @@ and enabled/active states, same scheduled1797411883/CLEANED3/3. One intervening 
 SSH banner timeout is retained, not replayed as an effect. OLD OWNER remains unchanged.
 NEW ends17DecemberUTC: HTTP09:59:30, OWNER09:59:59, grants/carriers10:00:00.
 Post-cutover existing test identity receives current profiles/bootstrap and authenticates both NLs,
-but traffic FAIL: NL1 DNS0/3 HTTPS3/4; NL2 DNS0/3 HTTPS0/4. Pre-effect NL1 DNS3/3 HTTPS4/4/egress
-passed; do not promote the post-check or infer a cause. No client-device changes or NL2 repair.
+but traffic FAIL: NL1 HTTPS3/4; NL2 HTTPS0/4. The zero DNS-success counters were NOT three failed
+DNS requests: both probes stopped before DNS/egress (DNSRequests0/no such events), so those checks
+are UNKNOWN/not reached. Pre-effect NL1 DNS3/3 HTTPS4/4/egress passed. No client-device changes,
+inferred cause, or NL2 repair. Original failed samples remain intact.
 Separate NEW-plan bounded observer scheduled11:50 after due11:35:13; issuance still pending.
 OLD observer/proposal and historical failures remain intact. R2 production apply remains forbidden.
-Exact test-only tail entry is now implemented: fresh signed setup, real prerequisites, shared exact
-login installer/readback and unchanged native switch/drain/finish worker; component proof cannot
-qualify R2. Exact-source targeted gate666PASS/0SKIP,184.70s; a single fresh isolated measurement
-is next. First host admission stops before boot on an archived retained-image raw path; physical
-attempts0. Final CAS-aware gate streams and hashes all retained bytes, not just manifest claims:
-97 affected tests PASS; real read-only helper verifies6,442,450,944 bytes/3 original digests in34.70s,
-no restore/CAS deletion. Intermediate02 images are unbooted and superseded before admission;
-consumed01 admission remains immutable. No physical tail PASS yet;42 conditional, no43/natural-run.
+Exact test-only tail entry is implemented, not an absent fixture. Single physical attempt on
+e18919fc/recovery-20261216-113711-daa911b4 fails before successor setup effects/tail: NL2 wall
+observed1797421041 > RU verified1797421040. Real fresh baseline/PAM/initial scheduled setup takes
+113.565388s; component runner polling interval9.228322s is NOT tail latency. Independent stopped-image
+read confirms empty new journal/receipts, no setup/component authorizations and no new RU/NL audits.
+Flush/graceful3/3, process/container cleanup and host preservation PASS; no replay/second physical run.
+Component adapter now uses the already-supported authenticated monotonic RTT freshness proof for
+remote guests (local wall check retained);178 source regressions PASS. This fix is NOT physically
+validated. All exact login/drain/worker/readback/binding/restore costs remain UNKNOWN/not reached.
+Budget remains unproven:42/43/natural-run NOT_RUN. Next current action is only the NEW-bound11:50
+scheduled observation and one independent NL1 client sample after genuine issuance, not another VM.
 [Operation, receipts, limitations and remaining work](releases/2026-12-16-owner-native-timing-continuity.md).
 
-## Current16December — production read-only; composition checkpoint,42 NOT_RUN
+## Earlier16December — superseded read-only composition checkpoint
 
 Starting HEAD24aa445c preserved.00:50 observer actually finished00:50:44 strict COMMITTED/CLEANED_CURRENT,
 CRL27595. Fresh10:10:09 strict confirms scheduled-1797411883-583288e3326f2e4f, CLEANED3/3,

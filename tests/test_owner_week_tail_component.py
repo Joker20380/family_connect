@@ -3,12 +3,14 @@ import json
 from pathlib import Path
 
 import pytest
+from test_owner_week_disposable_admission import network
 
 from scripts import owner_week_tail_component as tail
 from scripts import owner_week_backend_primitives as primitives
 from scripts import owner_week_native_plan as native
 from scripts import owner_week_issuance_execution as execution
 from scripts import owner_week_issuance_runtime as runtime
+from scripts import owner_week_issuance_launch as launch
 
 
 def input_documents():
@@ -141,3 +143,39 @@ def test_real_component_signature_is_test_only_and_custody_bound(tmp_path, monke
     Path(authorization['statement']['path']).write_text('{}')
     with pytest.raises(tail.core.Rejected):
         tail.authorization_current(authorization, 150)
+
+
+@pytest.mark.parametrize('elapsed', [0, 29_999_999_999, -1, 30_000_000_000])
+def test_component_remote_clock_skew_uses_existing_authenticated_roundtrip_guard(network, monkeypatch, elapsed):
+    from types import SimpleNamespace
+    observed, expected = network
+    observed['observed_at'] = 102
+    config = dict(targets={role:dict(expected, role=role) for role in ('RU','NL1','NL2')}, authority_sha256='2'*64)
+    ticks = iter([0,elapsed]*3)
+    monkeypatch.setattr(tail.time, 'monotonic_ns', lambda: next(ticks))
+    monkeypatch.setattr(tail.time, 'time', lambda: 101)
+    route = SimpleNamespace(remote_json=lambda plan,role,*args,**kwargs: dict(observed,role=role))
+    if 0 <= elapsed < 30_000_000_000:
+        result = tail.network(config,route,{},None)
+        assert all(value['authenticated_elapsed_ns']==elapsed for value in result.values())
+        assert all(value['observed_at']==102 for value in result.values())
+    else:
+        with pytest.raises(tail.core.Rejected, match='freshness'):
+            tail.network(config,route,{},None)
+
+
+def test_component_local_clock_still_requires_wall_freshness(network, monkeypatch):
+    from types import SimpleNamespace
+    observed, expected = network
+    observed.update(role='RU', observed_at=102)
+    monkeypatch.setattr(tail.time, 'time', lambda:101)
+    monkeypatch.setattr(tail.subprocess, 'run', lambda *args,**kwargs: SimpleNamespace(stdout=json.dumps(observed).encode()))
+    with pytest.raises(tail.core.Rejected, match='freshness'):
+        tail.network(dict(targets=dict(RU=dict(expected,role='RU')),authority_sha256='2'*64))
+
+
+def test_failed_component_is_not_mislabeled_as_unknown_cleanup(tmp_path):
+    (tmp_path/'result.json').write_text(json.dumps(dict(tail_component=dict(result={}))))
+    with pytest.raises(ValueError, match='TAIL_HOST_EXECUTION_FAILED'):
+        launch.tail_host_verdict(tmp_path,1,dict(unchanged=True),dict(container_absent=True,
+            runner_exited=True,errors=[]))

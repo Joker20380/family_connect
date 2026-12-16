@@ -93,15 +93,19 @@ def authorization_current(authorization, now):
 def network(config, route=None, plan=None, evidence=None):
     observations = {}
     for role in ('RU', 'NL1', 'NL2') if route is not None else ('RU',):
+        elapsed = None
         if route is None:
             result = subprocess.run(['/usr/bin/python3', '-I', '-c', approval.DISPOSABLE_READBACK],
                 capture_output=True, check=True, timeout=15, env={'PATH':'/usr/bin:/bin', 'LANG':'C'})
             observed = json.loads(result.stdout)
         else:
+            started = time.monotonic_ns()
             observed = route.remote_json(plan, role, approval.DISPOSABLE_READBACK, {},
                                          timeout=20, evidence_dir=evidence)
-        approval.verify_disposable_network(observed, config['targets'][role], config['authority_sha256'], int(time.time()))
-        observations[role] = observed
+            elapsed = time.monotonic_ns()-started
+        approval.verify_disposable_network(observed, config['targets'][role], config['authority_sha256'], int(time.time()),
+                                          authenticated_elapsed_ns=elapsed)
+        observations[role] = dict(observed, authenticated_elapsed_ns=elapsed)
     return observations
 
 
