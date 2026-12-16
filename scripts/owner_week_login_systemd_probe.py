@@ -15,7 +15,7 @@ import time
 PROPERTIES = ('Id', 'LoadState', 'ActiveState', 'SubState', 'Type', 'Transient',
               'FragmentPath', 'DropInPaths', 'MainPID', 'InvocationID', 'ControlGroup',
               'ExecMainStartTimestampMonotonic', 'ExecStart', 'NeedDaemonReload',
-              'Restart', 'RestartUSec', 'RestartPreventExitStatus', 'UMask')
+              'Restart', 'RestartUSec', 'RestartPreventExitStatus', 'StartLimitIntervalUSec', 'UMask')
 
 
 def command(argv):
@@ -101,9 +101,20 @@ def typed(unit, name):
 
 
 def file_record(path):
-    metadata = Path(path).stat()
-    return dict(path=str(path), sha256=sha(path), uid=metadata.st_uid, gid=metadata.st_gid,
-                mode=metadata.st_mode & 0o777, inode=metadata.st_ino, device=metadata.st_dev)
+    descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    try:
+        metadata = os.fstat(descriptor)
+        with os.fdopen(os.dup(descriptor), 'rb') as stream:
+            content = stream.read()
+        after = os.fstat(descriptor)
+        current = Path(path).lstat()
+        fields = lambda value: (value.st_dev, value.st_ino, value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+        if fields(metadata) != fields(after) or fields(after) != fields(current):
+            raise RuntimeError('READ_FILE_CHANGED')
+        return dict(path=str(path), sha256=hashlib.sha256(content).hexdigest(), uid=metadata.st_uid,
+                    gid=metadata.st_gid, mode=metadata.st_mode & 0o777, inode=metadata.st_ino, device=metadata.st_dev)
+    finally:
+        os.close(descriptor)
 
 
 def snapshot(unit, descriptor, source, config):
@@ -124,10 +135,12 @@ def snapshot(unit, descriptor, source, config):
                               cgroup=(process / 'cgroup').read_text(), executable=executable,
                               executable_sha256=sha(process / 'exe'), uid=process.stat().st_uid),
                  boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+                 command_executable=file_record(Path(typed_extended['data'][0][0]).resolve(strict=True)),
                  files={label: file_record(path) for label, path in
                         [('source', source), ('config', config), ('unit', state['FragmentPath'])]},
                  pidfd_alive_before=alive_before, descriptor=descriptor)
     value['typed_confirm'] = typed(unit, 'ExecStartEx')
+    value['command_executable_confirm'] = file_record(Path(typed_extended['data'][0][0]).resolve(strict=True))
     value['unit_confirm'], value['raw_confirm'] = properties(unit)
     value['pidfd_alive_after'] = not poller.poll(0)
     value['finished_monotonic_ns'] = time.monotonic_ns()
@@ -147,8 +160,9 @@ def installer_commands(source, launcher):
 
 def run(output, frozen, review=None):
     if not (Path('/.dockerenv').exists() and os.environ.get('FC_LOGIN_SYSTEMD_DISPOSABLE') == 'review-only'
-            and os.environ.get('XDG_RUNTIME_DIR') == '/run/user/0' and os.geteuid() == 0
-            and not os.environ.get('SSH_AUTH_SOCK') and not Path('/dev/kvm').exists()):
+            and os.environ.get('XDG_RUNTIME_DIR') == '/run/user/' + str(os.geteuid())
+            and not os.environ.get('SSH_AUTH_SOCK') and not os.environ.get('DBUS_SESSION_BUS_ADDRESS')
+            and not Path('/dev/kvm').exists()):
         raise RuntimeError('DISPOSABLE_CONTAINER_REQUIRED')
     output.mkdir(mode=0o700, exist_ok=True)
     root = Path('/tmp/fc-invariance')
@@ -156,7 +170,7 @@ def run(output, frozen, review=None):
     source, config = root / 'owner.py', root / 'owner.json'
     source.write_text('import time\ntime.sleep(600)\n')
     config.write_text('{"scope":"inert-process-no-authority"}\n')
-    units = Path('/root/.config/systemd/user')
+    units = Path.home() / '.config/systemd/user'
     units.mkdir(parents=True, mode=0o700, exist_ok=True)
     report = dict(scope='CONTAINER_ACCOUNTING_NOT_R2', manager_version=command(['/usr/lib/systemd/systemd', '--version']),
                   systemctl_version=command(['systemctl', '--version']),

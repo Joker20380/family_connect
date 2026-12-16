@@ -1,5 +1,201 @@
 # OWNER native R2 — continuity and composition, 16 December
 
+## LOGIN-INVARIANCE-CONTRACT-R1 — coordinated source/offline candidate
+
+Base626676ef415dbd42bc976866bb65635d3f6f0f40. Single session, existing worktree/branch. New VM,
+images, authority, component, bounded42/43 and natural-run attempts **0**; production mutations **0**.
+Historical06/07/39/40/41 outcomes are unchanged; no replay, rollback, receipt rewrite or authority removal.
+
+### Current production, independently observed first
+
+One accepted NEW adapter/plan read-only block **18:35:25–18:35:34UTC**, no future tick wait or duplicate
+observer. Unchanged strict helper returns **COMMITTED_CLEANED_CURRENT at18:35:31UTC** for real issuance
+`scheduled-1797441601-edc81afba6adbb6a`, different from the17:11 baseline852f2bdc8c926522. The actual
+RU clock read is18:35:26UTC. Current transaction is COMMITTED/commit_decided, CLEANED receipts3/3
+verified, owners null3/3. Installed leaf/CRL, signatures/trust/floors and both RU↔NL directories pass;
+CRL sequence27601. Leaf/CRL expiry **21:20:41UTC**, remaining **9910s** at strict read; due **19:50:41UTC**
+under the existing90m policy. Directory expiries21:21:11/21:21:13UTC, not substituted for leaf expiry.
+
+NEW recovery-20261216-105023-0d047486 is active, PID1038539, invocation6909ee0035c34e358862be30371abf59,
+NRestarts0. Four bindings and actual HTTP/load process/socket namespace checks succeed. Both timers
+are active/waiting/enabled, no drop-ins or NeedDaemonReload. No renewal/restart/repair/reload/grant/
+client/authority change occurred. Successful service exit/NOOP is not the issuance proof: the fresh
+committed transaction, installed material and independent terminals are. Current transaction intents
+are reconciled by those terminals; absence of every unrelated historical orphan intent was **not
+enumerated**. No new client traffic or product-row proof; NL2 traffic remains its separate FAIL.
+No new claim about production259.5 reload behavior is made.
+
+### Review findings and one supported contract
+
+Original before/after raw ExecStart equality is invalid across reload on the qualified259.9 build.
+Frozen originals remain unchanged. Existing login/catalog/acceptance code had **no mandatory effective
+Restart/UMask comparison**; hashing the unit does not alone protect effective manager properties.
+RED tests reproduce that the old review predicate accepts changed Restart/UMask, and rejects an
+unchanged lifetime merely because now is >5s after its initial read.
+
+`fc-owner-login-invariance-v3-source-offline` supports the intended **transient Type=exec** OWNER only:
+Restart=on-failure, RestartUSec=5s, RestartPreventExitStatus=78, StartLimitIntervalUSec=0, UMask=0077,
+and **empty DropInPaths**. This is not a universal systemd property validator. Persistent controls
+remain useful reproductions, not supported production OWNER contracts. Typed planned executable/
+argv/flags must match the exact OWNER command; flags are empty. Both loaded executable identity and
+its current on-disk binding are checked, together with source/config/unit bytes and metadata.
+
+| Invariant | Trusted source | Checking participants | Negative coverage | Version/binding |
+| --- | --- | --- | --- | --- |
+| Effective command and declared semantics | Independent typed D-Bus reads, original bound plan, fixed OWNER command | Installer before/after; catalog; reader; native acceptance through common controller | Executable/argv/flags, Restart/UMask/other declared properties, drop-in changes | v3 witness/catalog; typed ExecStart and ExecStartEx, raw preserved |
+| Continuous OWNER identity/lifetime | Controller-owned pidfd, kernel /proc and SO_PEERCRED, boot/starttime/invocation/cgroup | All four, including final independent process read | Owner death, descriptor loss, PID/invocation/start/executable changes, actual collector SIGKILL | Scope-bound one-shot live channel, not JSON liveness |
+| Protected resources | Race-checked file reads, metadata/hash; original catalog predicates | Installer/catalog; independent installed_status; original native resource checks | Source/config/unit/path/hash/mode/inode and disk-executable substitution | New derived source SHA; existing installed receipt format remains source-bound |
+| Freshness and causality | Trusted caller's original collect monotonic clock, controller action timestamp, separate final reads | Every controller checkpoint and native acceptance | Old/future baseline/final, expired window, invalid order, original120s exhausted | No admission-clock reset; authority expiry checked separately |
+| Operation/plan/target and provenance | Bound plan/config and derivative constants, peer PID/start/executable, nonce/sequence | Installer/catalog/readers and native resolver input | Foreign plan, forged collector, foreign nonce/peer, substituted witness | New schema and honest renderer/acceptance-method hashes |
+| Completion vs UNKNOWN | Durable exclusive intent, actual helper result, independent reader, live controller registry | Catalog finish/status plus derived native acceptance | Partial install, lost ACK, absent terminals, collector loss, witness replay, raw contradiction | SOURCE_OFFLINE_ONLY; no APPLIED/full-R2 stage terminal |
+
+Baseline freshness is **≤5s at the start of the permitted action**, not ≤5s at installation completion.
+Final read freshness is separately≤5s against the controller's current wall and monotonic clocks.
+Observations must be nonfuture, internally ordered and within the original caller-supplied collect
+interval capped strictly below120s. The same pidfd remains held throughout; its descriptor/proc
+identity is checked at each boundary. No separate login admission clock is started. Plan/authorization
+expiry is independently enforced. The synthetic source/offline execution context is explicitly not
+a full StageExecutor admission; production must still supply its original admitted context.
+
+### Concrete connected implementation and trust boundary
+
+`owner_week_login_contract_adapter.render` derives from the unchanged accepted installer and existing
+scoped adapter using checked preimages. It injects one shared reader/protocol and replaces only the
+cross-install raw-equality rules. Original accepted_inputs, agent requirement, scope/expiry, exclusive
+files, unit/enablement, linger and resource predicates remain. Catalog prestate/finish/status carry
+the new version and live witness. LOGIN_READBACK remains the actual original program and executes
+the new source-bound installed_status/r1_owner_process. The separate cold-launch r1 process check is
+retained for its original launcher context; its within-one-read consistency check is not substituted
+for installation lifetime evidence and does not restore cross-reload raw equality.
+
+Derived `SourceOfflineAcceptance.login` executes the original native acceptance implementation with
+its single raw comparison replaced by live-controller validation; all remaining original resource,
+scope, source, settings, launcher and process predicates execute. Adapter and transformed method have
+their **own source hashes**, not the original acceptance identity. Production resolver/StageExecutor
+imports remain unchanged. No caller receives production admission or full acceptance from this class.
+
+The finite `LifetimeController` is a trusted caller-owned object, not a new service/PKI. It reads the
+actual plan/config/source, captures baseline and opens the OWNER pidfd before any installer writes.
+It records a durable exclusive operation intent, owns a private Unix SOCK_SEQPACKET endpoint, and
+spawns the two exact composition children. Kernel peer credentials plus registered child PID,
+starttime, executable and argv bind each request to the child actually launched by this controller.
+The reader checks its actual parent/boot/start/source/executable and server SO_PEERCRED. Each scope-
+bound nonce/sequence is single-use; an independent reader takes its own real D-Bus/proc/file snapshot,
+which must agree with the collector's separately captured facts. The final acceptance object compares
+the returned witnesses with the live registry, not merely a producer hash or boolean.
+
+The trusted boundary is the already-authorized controller and its source-bound child execution path;
+same-UID code execution inside that controller is not an untrusted JSON interface. The protocol is
+not standalone authorization, and the SOURCE_OFFLINE context does not replace full admission. A fake
+JSON boolean/digest/review verdict cannot instantiate the required controller or satisfy the live
+channel. A missing channel/ACK/descriptor, changed parent, stale/foreign/reused proof or inconsistent
+read produces UNKNOWN/no replay; no next modifying call or native acceptance follows. Timeout kills
+only the controller's own child process group. Source-level intent/result records are diagnostics,
+never fabricated full-R2 APPLIED terminals. Closed or dead collectors cannot later be reconstructed
+from their JSON files to authorize replay; ordinary reconciliation remains read-only/UNKNOWN.
+
+### Executed checks and explicit substitutions
+
+Final `entry-qualified` container run uses the existing immutable base7110fc4a, no new image.
+Systemd **259.9-0ubuntu0.1**, manager SHAa37f481d and systemctl SHA639bce3c (full hashes retained).
+Unlike the initial diagnostic bootstrap, exact installer composition runs as isolated UID1000 with
+its own user-manager, home/runtime directories and delegated container-only cgroup subtree. Network
+none, read-only image, private namespaces; no host bus, host agent, credentials, device/KVM mount or
+host manager action. Root bootstrap capabilities are restricted to its own namespace setup/custody;
+the actual composition children are unprivileged.
+
+Real boundaries: transient OWNER, systemd-analyze/daemon-reload/enable--now, installer/catalog files,
+independent reader subprocess, kernel peer credentials, held pidfd, source/native predicates.
+Explicit substitutions: inert Python OWNER/config instead of transport, synthetic original context/
+envelope instead of admission, agent-selection boundary returns an inert path (no authentication
+claim), and logind Linger=no boundary because this container has no login session manager. No authority
+or SSH key is generated. There are no production clients or HTTP requests; this is not a tail workload.
+
+Final matrix: **17 cases =2 positives +15 negatives**, plus **all five existing reload/enable cases**.
+Both ordinary and >5s positive cases reach begin → catalog prestate → install finish → catalog finish
+→ installed status → independent read-status → independent read-process → source-only native acceptance.
+Restart/UMask effective changes, lost descriptor and owner death refuse before installer effects.
+Partial install and lost-ACK cases preserve real partial files/enablement without installed/resources
+terminals. Lost collector, foreign peer/nonce, forged/reused witness and contradictory outer raw reads
+cannot yield native acceptance even where installer files already exist. Actual SIGKILL of the
+collector closes its lifetime; the independent child rejects the changed parent, and reconciliation
+retains UNKNOWN. All five reload/enable cases still refute raw ExecStart invariance.
+
+**172 distinct targeted regressions** across retained logs:56 current-contract,47 prior-review,
+56 original adapter/native-acceptance and13 actual-child cases. No unchanged large suite rerun.
+An initial run under inherited umask002 produced9 child-fixture UNSAFE_LOCAL_FILE failures (0664
+plan files); those logs remain. The13 child cases pass under required private umask077 without any
+guard relaxation or unrelated fixture edits. Early private container diagnostics also retain root-UID
+refusal, missing synthetic config path and wrong harness reader key; the final composition uses UID1000
+and the actual reader payload contract. Historical06's lost inner error is not reinterpreted.
+Both parent and child test entrypoints enforce private-container prerequisites before dispatch;
+the actual child-entry regression rejects an attempted host execution. The final container run
+repeats the17 composition cases and five reload/enable scenarios after this fixture-only hardening.
+
+The >5s interval proves only corrected freshness semantics under continuous observation. It is not
+successful exact login/drain/SWITCH timing, a production latency bound, full R2 savings or an admission
+extension. Successful exact tail, G, missing full StageExecutor checkpoints and variability remain
+UNKNOWN; no zero substitution and no closed120s budget.
+
+### Result boundary and next gate
+
+- SOURCE: coordinated, versioned derivative implemented; frozen inputs and production paths unchanged.
+- OFFLINE: targeted tests and real disposable four-participant integration verified with stated substitutions.
+- PHYSICAL COMPONENT: NOT_RUN in this block; no new timing acceptance, no VM/images/authority.
+- PRODUCTION: current material/control readback verified at18:35:31; mutations0, candidate not installed.
+
+The selected source/offline composition has no missing lifetime primitive. Before an exact component,
+review/authorize the new source/protocol and bind its distinct hashes into a fresh permitted disposable
+composition using the original execution context. Do not silently substitute it for frozen accepted
+helpers/pins. Physical auth/PAM/transport/tail and full-R2 qualification remain outstanding. No fresh
+component,42/43 or natural-run is automatically authorized; **R2 NOT_ACCEPTED**.
+
+Private evidence root: `/mnt/data/family-connect-work/exact-tail-component-20261216/login-invariance-contract-r1/`.
+Production snapshots, actual typed/raw witnesses, child streams, failed diagnostic iterations and
+final entry-qualified integration are retained locally, not committed. Preservation/storage closeout
+is recorded separately alongside source/custody hashes and reference checks.
+
+### Source identity and preservation closeout
+
+| Candidate source | SHA256 |
+| --- | --- |
+| owner_week_login_contract.py | d7342a1b7c339bed49de26ab7e8f3646f2cdd784bebee17ee33db16ac5c183c9 |
+| owner_week_login_contract_adapter.py | e4499182c5621356fbbfe0089b27bad34f618e7408a4fa16fd4c46288d2d1b4d |
+| owner_week_login_systemd_probe.py | b8dae755ae440ed15cad434bf710ce48dd87d18c40b287514b7254cdaba0e431 |
+| login_contract_runtime.py (test only) | 1772ef71c56abafcabcfa1699e2ccf6442cacf96a543c8a9c5f9efae6f8106f0 |
+
+`source-manifest.json` binds nine retained source/test files and the transformed native method;
+`sealed-source/` holds read-only copies. `source-manifest-entry.json` retains that manifest's digest
+and updates only the two test files; their read-only copies are in `sealed-entry-source/`. Final
+runtime provenance and acceptance-source hash match the unchanged candidate bytes. Baseline native
+acceptance57bd00d2 and adaptercdb83fe7 remain unchanged. No new helper is assigned an old pin or
+accepted production identity.
+
+43pins,65 historicalCAS manifests,459 historical files,21 prior archive compressed hashes and the
+executed07's40-file source capsule rechecked unchanged. This reuses prior verified lossless custody;
+no image decode/repack/copy, CAS deletion or authority removal. The preservation audit explicitly
+compares OLD against the previously retained failed/MainPID0 baseline, not its obsolete active state;
+the original audit source is unchanged. NEW identity, existing healthy containers and agent processes
+are preserved. Ten **own stopped diagnostic containers** (including retained failed iterations) were
+removed only after independent exit/PID0 readback; no shared images/volumes were deleted.
+
+All seven own pytest scratch trees were checked with the established process/fd/map/mount/loop
+reference auditor, plus active container mounts, before deletion: **10,063,872B** retired. Retained
+private evidence/source **29,151,232B** at19:12:17UTC includes raw/typed observations, all debug and
+qualified child streams/results, closed-channel records, source/provenance and preservation receipts.
+Large archive scratch was never placed on root; no new VM/image/authority allocation occurred.
+
+| Snapshot | LinuxData free bytes / inodes | Root free bytes / inodes |
+| --- | --- | --- |
+| Entry18:35:25UTC | 15,209,926,656 /18,535,025 | 10,604,113,920 /8,575,553 |
+| Closeout19:04:23UTC | 15,184,400,384 /18,533,231 | 10,589,069,312 /8,575,451 |
+| Supplement19:12:17UTC | 15,180,656,640 /18,532,993 | 10,592,088,064 /8,575,401 |
+
+Final LinuxData free delta−29,270,016B; root delta−12,025,856B. These are whole-filesystem observations,
+not an attribution of concurrent host writes to this task. Own retained/scratch allocations are
+reported separately. Subsequent small documentation/Git writes are outside this timed snapshot.
+No post-image admission gate was needed or claimed: there were no new images or physical attempts.
+
 ## CURRENT-READBACK + LOGIN-SYSTEMD-INVARIANCE-R1 — no new component attempt
 
 Base **34b7585fcba854d9a53f41c3d90b858a571e2022**, same session/existing worktree. New VM/component/

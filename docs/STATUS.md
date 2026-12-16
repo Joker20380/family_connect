@@ -1,6 +1,49 @@
 # Текущее состояние / Current state
 
-## Current16December — fresh production proof; systemd invariance review candidate only
+## Current16December — LOGIN-INVARIANCE-CONTRACT-R1, source/offline composition
+
+Selected from626676ef, single session/worktree. New VM/images/authority/component/bounded/natural-run0;
+production mutations0. One NEW-bound read-only block18:35:25–18:35:34UTC, unchanged strict helper:
+**18:35:31 COMMITTED_CLEANED_CURRENT**, new real scheduled-1797441601-edc81afba6adbb6a versus baseline
+852f2bdc. COMMITTED/CLEANED3/3/no owners; installed leaf/CRL27601, signatures/trust/floors and both
+directories verified. Expiry21:20:41UTC,9910s remaining, due19:50:41UTC. RU clock18:35:26. NEW OWNER
+PID1038539/invocation unchanged, four bindings/HTTP/load/timers verified. No renewal/restart/reload
+or observer duplication. This checks the current transaction, not a global inventory of historical
+orphan intents, client traffic or product rows. NL2 traffic remains a separate FAIL.
+
+One v3 SOURCE_OFFLINE contract now connects derivative installer, resource catalog, independent
+LOGIN_READBACK/r1_owner_process and derived NativeCommandAcceptance.login. Frozen originals/pins
+and production imports remain unchanged. The derivative and its acceptance method carry their own
+hashes/provenance; no inherited acceptance is claimed. Shared policy checks typed planned command,
+explicit OWNER semantics (including Restart/UMask, no drop-ins), loaded/on-disk executable and
+source/config/unit bindings. Only qualified runtime accounting reset is allowed; raw reads stay raw.
+Baseline freshness is checked at action start, final freshness at readback. A baseline need not still
+be <5s old at installation end; the original supplied collect clock remains capped at120s, without
+reset, and expiry remains a separate check.
+
+Finite trusted-controller protocol owns one continuous pidfd and a private Unix channel: kernel
+peer credentials, child PID/start/executable, collector parent/boot/source identity, scope/nonce/
+sequence and independent double reads. Caller JSON/digests/verdicts cannot substitute for that live
+channel. Intent is durable before effects; missing ACK/collector/descriptor or contradiction gives
+UNKNOWN/no replay/no native acceptance. No PKI, daemon, production admission or fake R2 ledger added.
+
+Final disposable systemd259.9 run: two positive four-participant compositions (including >5s),
+15 negative scenarios, plus all five prior reload/enable scenarios. Actual collector SIGKILL and
+foreign peer/witness refusal are exercised.172 distinct targeted regressions pass across retained
+runs; initial umask002 child-fixture failures are preserved and pass with required private umask077.
+Authentication selection/logind and original execution context are explicit offline substitutions;
+real manager, installer/catalog files, children, pidfds, peer credentials and readers execute.
+Production259.5 reload, exact component tail and full120s budget remain unqualified.06/07/39/40/41
+are not reinterpreted; R2 NOT_ACCEPTED. Next gate: review and authorize candidate delivery/source
+binding before any fresh component; no new run is authorized automatically.43pins/65 historicalCAS/
+21 archives/459 historical files and executed07's40-file capsule rechecked unchanged. Ten own stopped
+diagnostic containers retired;10,063,872B scratch removed after reference checks. Final entry-qualified
+run also checks that neither parent nor child entry bypasses private-container prerequisites.
+Retained29,151,232B private evidence/source at19:12:17UTC; Data15,180,656,640B/18,532,993 inodes and
+root10,592,088,064B/8,575,401 inodes free. Original closeout and supplementary source/test records
+are preserved; the complete participant matrix is in the16December report.
+
+## Earlier16December — fresh production proof; systemd invariance review candidate only
 
 Selected PRODUCTION-CURRENT-READBACK + LOGIN-SYSTEMD-INVARIANCE-R1 from34b7585f, same session/worktree.
 New VM/component/bounded/natural-run attempts0, new images/authority0, production mutations0.

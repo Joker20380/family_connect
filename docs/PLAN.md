@@ -23,6 +23,29 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+**LOGIN-INVARIANCE-CONTRACT-R1 — selected source/offline composition complete.**
+Base626676ef; same session/worktree, production mutations0, new VM/images/authority/component/
+bounded42/43/natural-run0. Fresh18:35:31 strict confirms new scheduled-1797441601-edc81afba6adbb6a,
+COMMITTED/CLEANED3/3/no owners, installed material/trust/floors/directories, NEW four bindings,
+HTTP/load/timers. Expiry21:20:41UTC,9910s remaining, due19:50:41. No manual issuance or observer replay;
+historical orphan-intent inventory/client traffic/product rows are outside this snapshot.
+
+Versioned derivative installer/catalog/readers/native acceptance now use one live-lifetime contract.
+Restart/UMask and intended unit properties are mandatory, drop-ins unsupported, executable and
+source/config/unit bindings strict. Fresh baseline-at-action and fresh final read are separate;
+continuous lifetime cannot extend the original collect120s or expiry. Kernel-authenticated finite
+controller/child channel, held pidfd, nonce/sequence and independent reads replace caller-supplied
+witness booleans. Unknown/lost ACK/collector/descriptor/foreign or reused proof prevents acceptance
+and replay. Frozen helpers,43pins and production paths stay unchanged; derived hashes are distinct.
+
+17 real disposable container composition cases (2 positive/15 negative), actual collector SIGKILL,
+five retained reload/enable scenarios,172 distinct targeted tests. No production authentication,
+full StageExecutor admission or VM component is qualified. Successful exact tail/G/variable costs
+remain UNKNOWN; R2 NOT_ACCEPTED and full120s budget unproven. Next dependency is coordinated review
+of v3 source/protocol/delivery bindings and explicit authorization for a fresh component, not another
+automatic experiment. Preserve06/07/39/40/41,65 historicalCAS and21 archives; no other queued task starts.
+
+**Earlier completed block:**
 **PRODUCTION-CURRENT-READBACK + LOGIN-SYSTEMD-INVARIANCE-R1 — selected block complete, source-only review.**
 Base34b7585f; same session/worktree, production mutations0, new VM/component/bounded/natural-run0,
 new images/authority0. Fresh17:11:31 strict COMMITTED/CLEANED3/3/no owners, installed material/trust/

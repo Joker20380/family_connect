@@ -1,7 +1,7 @@
 # Documentation
 
-[16December: fresh production strict proof; exact systemd reload resets ExecStart accounting;
-unwired typed OWNER-invariance candidate,47 tests, no new VM/production effects](releases/2026-12-16-owner-native-timing-continuity.md).
+[16December: fresh issuance/control readback; coordinated login v3 source/offline contract,
+real isolated four-participant composition, no VM/production effects](releases/2026-12-16-owner-native-timing-continuity.md).
 
 [15 December: native R2 continuation, retained NO_GO boundaries, exact-source gates and bounded checks;
 current native source/physical matrix, actual emergency predecessor and no production apply](releases/2026-12-15-owner-native-terminal-r2.md).
