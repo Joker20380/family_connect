@@ -54,7 +54,8 @@ Production mutations0. Existing NEW13:16:13 observer PASS remains separate. The 
 observer finished14:31:07 OBSERVATION_UNKNOWN (no new strict issuance confirmed in its bounded window),
 not PENDING or issuance PASS; no duplicate/manual renewal. Offline follow-up preserves43pins/65CAS,
 459 historical files and18 archives;50,241,536B own test scratch retired,7,098,368B diagnostics retained.
-Data14,846,742,528B/root10,685,984,768B free at16:04. CI is read once after source push, without waiting.
+Data14,846,742,528B/root10,685,984,768B free at16:04. Source936c7019 pushed/remote-verified;
+CI read once: Android wire/phase0/Linux preview in_progress, no waiting/re-read.
 
 Earlier completed block: **TAIL-COMPONENT-DEFAULT-SSHD-R1**,16December.
 This block's one authorized physical slot is consumed by05 (third total), recovery-20261216-131157-2472ac8a.

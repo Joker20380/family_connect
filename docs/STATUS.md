@@ -25,6 +25,8 @@ Preservation recheck:43pins/65 historicalCAS/459 historical files, containers an
 unchanged. Own reproducible test scratch50,241,536B retired after reference checks; private diagnostics,
 logs and retirement records7,098,368B retained on LinuxData. Final16:04 Data14,846,742,528B/root
 10,685,984,768B free. Detailed test coverage, limitations and budget remain in the16December report.
+Source936c70196a90dd8ce3117d4945b8be6bd6f33d59 pushed and remote-verified. CI read once: Android wire,
+phase0 and Linux preview all in_progress; no wait/re-read or all-green claim. Documentation receipt follows.
 
 ## Earlier16December — READBACK-COMPOSITION-R1 experiment06: login UNKNOWN
 
