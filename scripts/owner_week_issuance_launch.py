@@ -1045,6 +1045,10 @@ def historical_image_entries(name, *, retained_sha256=None):
                     'ISSUANCE_RETAINED_CAS_DIGEST')
     entries = [dict(path='/e/' + str(path.relative_to(audit.BASE)), category='pin', expected=binding)
         for path, binding in ((pointer, pointer_binding), (manifest_path, manifest_binding))]
+    if retained_sha256 is not None:
+        entries.append(dict(path='/e/'+str(manifest_path.relative_to(audit.BASE)), category='retained_cas',
+            cas_store='/e/'+str(store.relative_to(audit.BASE)),
+            expected=dict(sha256=retained_sha256, decoded_bytes=manifest['decoded_bytes'])))
     for checksum in sorted(set(manifest['chunks'])):
         sandbox.require(type(checksum) is str and len(checksum) == 64 and
             all(character in '0123456789abcdef' for character in checksum), 'ISSUANCE_HISTORICAL_CAS_CHUNK')

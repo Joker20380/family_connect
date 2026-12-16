@@ -49,6 +49,17 @@ pass3.35s, including wrong decoded-hash rejection. No CAS deletion, raw restore 
 Next package uses fresh images/authority and fresh host admission; this is still the first selected
 physical component attempt, not bounded42 or a repeated native effect.
 
+Pre-physical review additionally requires the retained raw-image cryptographic gate, not merely
+the CAS manifest's assertion. Final host reader now bounds each zstd decode to4MiB, verifies each
+decoded chunk SHA and the entire retained decoded byte count/SHA, preserving stable manifest and
+chunk custody and the existing180s host deadline. No raw image is materialized.97 targeted tests
+pass3.30s, including corrupted chunk/full digest/length/deadline. The actual read-only base-image
+helper verifies all6,442,450,944 decoded retained bytes and three original digests in34.699160s.
+Intermediate9da6f2e0/02 images remain unbooted, with no host admission; they are superseded before
+any physical effects, not treated as a successful measurement. Fresh03 must retain12GiB headroom;
+only this task's own unbooted01/02 representations may be losslessly archived on LinuxData with
+full-stream verification. Historical65CAS manifests/chunks and executed39/40/41 remain untouched.
+
 ## Applied finite continuity,10:54–11:00UTC
 
 The subsequent explicit owner instruction authorizes this separate production operation,

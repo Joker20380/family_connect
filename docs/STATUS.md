@@ -20,9 +20,10 @@ Exact test-only tail entry is now implemented: fresh signed setup, real prerequi
 login installer/readback and unchanged native switch/drain/finish worker; component proof cannot
 qualify R2. Exact-source targeted gate666PASS/0SKIP,184.70s; a single fresh isolated measurement
 is next. First host admission stops before boot on an archived retained-image raw path; physical
-attempts0. CAS-aware readback now also binds retained decoded hashes;92 affected checks PASS,
-no restore/deletion. Consumed admission stays immutable; a fresh image/authority host package is
-required. No physical tail PASS is claimed yet.42 remains conditional; no43 or full natural-run.
+attempts0. Final CAS-aware gate streams and hashes all retained bytes, not just manifest claims:
+97 affected tests PASS; real read-only helper verifies6,442,450,944 bytes/3 original digests in34.70s,
+no restore/CAS deletion. Intermediate02 images are unbooted and superseded before admission;
+consumed01 admission remains immutable. No physical tail PASS yet;42 conditional, no43/natural-run.
 [Operation, receipts, limitations and remaining work](releases/2026-12-16-owner-native-timing-continuity.md).
 
 ## Current16December — production read-only; composition checkpoint,42 NOT_RUN

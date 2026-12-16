@@ -33,7 +33,8 @@ FAIL; no unapproved repair or automatic rollback. NEW-bound observer11:50 is pen
 B remains selected: exact component entry implemented with real test-authority prerequisite setup,
 separate from full admission/first-stage acceptance; source gate666PASS/0SKIP, then one fresh isolated run.
 First host admission consumed before boot (retained raw path now CAS); physical/component attempts0.
-Targeted CAS-aware retained-hash correction92PASS; prepare a new authority/package, not replay admission.
+Final CAS correction97PASS + real decoded6GiB/3digests verified without restore;02 never admitted.
+Prepare fresh03 authority/package, preserving12GiB headroom, not replaying01 or booting superseded02.
 Keep original120s/full guards, UNKNOWN and43pins/65CAS manifests.42 only after a justified measured
 budget; no automatic43 or natural-run. Source checkpoint is not a client or R2 acceptance PASS.
 

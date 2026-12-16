@@ -45,7 +45,8 @@ def test_retained_cas_preserves_decoded_hash_without_restore(tmp_path, monkeypat
             launch.historical_image_entries('/e/RU.img', retained_sha256='3'*64)
     else:
         entries = launch.historical_image_entries('/e/RU.img', retained_sha256='2'*64)
-        assert len(entries) == 3
+        assert len(entries) == 4
+        assert entries[-2]['category'] == 'retained_cas'
         assert entries[-1] == dict(path='/e/physical-successor-20261210/retained-image-chunks-v1/'+checksum+'.zst',
             category='historical')
         assert not (tmp_path/'RU.img').exists()

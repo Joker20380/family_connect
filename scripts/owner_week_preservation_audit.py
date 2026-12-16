@@ -1,6 +1,7 @@
 """Finite read-only host audit. Progress digests exist only after a stable EOF."""
 
 import hashlib
+import ctypes
 import json
 import os
 from pathlib import Path
@@ -20,6 +21,44 @@ BASE = Path('/mnt/data/family-connect-work')
 def identity(metadata):
     return {name: getattr(metadata, name) for name in
             ('st_dev', 'st_ino', 'st_size', 'st_mtime_ns', 'st_ctime_ns', 'st_mode', 'st_uid', 'st_gid')}
+
+
+def decoded_cas_blocks(descriptor, entry, check):
+    with os.fdopen(os.dup(descriptor), 'rb') as stream:
+        raw = stream.read(128 * 1024 + 1)
+    if len(raw) > 128 * 1024:
+        raise ValueError('HOST_AUDIT_CAS_MANIFEST_LIMIT')
+    manifest = json.loads(raw)
+    expected = entry['expected']
+    if manifest['decoded_sha256'] != expected['sha256'] or manifest['decoded_bytes'] != expected['decoded_bytes']:
+        raise ValueError('HOST_AUDIT_CAS_EXPECTED_DIGEST')
+    library = ctypes.CDLL('libzstd.so.1')
+    library.ZSTD_decompress.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t]
+    library.ZSTD_decompress.restype = ctypes.c_size_t
+    library.ZSTD_isError.argtypes = [ctypes.c_size_t]
+    library.ZSTD_isError.restype = ctypes.c_uint
+    destination = ctypes.create_string_buffer(BLOCK_BYTES)
+    for checksum in manifest['chunks']:
+        check()
+        if len(checksum) != 64 or any(character not in '0123456789abcdef' for character in checksum):
+            raise ValueError('HOST_AUDIT_CAS_CHUNK_NAME')
+        path = Path(entry['cas_store'])/(checksum+'.zst')
+        if path.resolve(strict=True) != path:
+            raise ValueError('HOST_AUDIT_CAS_SYMLINK')
+        with path.open('rb') as stream:
+            before = os.fstat(stream.fileno())
+            if not stat.S_ISREG(before.st_mode) or not 0 < before.st_size <= 2 * BLOCK_BYTES:
+                raise ValueError('HOST_AUDIT_CAS_CHUNK_SIZE')
+            compressed = stream.read(2 * BLOCK_BYTES + 1)
+            if identity(os.fstat(stream.fileno())) != identity(before) or identity(path.lstat()) != identity(before):
+                raise ValueError('HOST_AUDIT_CAS_CHUNK_CHANGED')
+        decoded_size = library.ZSTD_decompress(destination, BLOCK_BYTES, compressed, len(compressed))
+        if library.ZSTD_isError(decoded_size) or not 0 < decoded_size <= BLOCK_BYTES:
+            raise ValueError('HOST_AUDIT_CAS_DECODE')
+        block = destination.raw[:decoded_size]
+        if hashlib.sha256(block).hexdigest() != checksum:
+            raise ValueError('HOST_AUDIT_CAS_CHUNK_DIGEST')
+        yield block
 
 
 def scan(entries, budget, emit):
@@ -52,11 +91,16 @@ def scan(entries, budget, emit):
                     if field in expected and actual != expected[field]:
                         raise ValueError('HOST_AUDIT_METADATA_CHANGED')
                 if entry['category'] != 'historical':
+                    if entry['category'] == 'retained_cas':
+                        current['logical_bytes'] = expected['decoded_bytes']
+                        blocks = iter(decoded_cas_blocks(descriptor, entry, check))
+                    else:
+                        blocks = iter(lambda: os.read(descriptor, BLOCK_BYTES), b'')
                     digest = hashlib.sha256()
                     while True:
                         check()
                         tick = time.monotonic()
-                        block = os.read(descriptor, BLOCK_BYTES)
+                        block = next(blocks, b'')
                         current['read_seconds'] += time.monotonic() - tick
                         if not block:
                             break
@@ -66,7 +110,7 @@ def scan(entries, budget, emit):
                         current['bytes_read'] += len(block)
                         emit(dict(event='progress', file=current.copy()))
                     check()
-                    if current['bytes_read'] != before.st_size:
+                    if current['bytes_read'] != current['logical_bytes']:
                         raise ValueError('HOST_AUDIT_SHORT_READ')
                 after = os.fstat(descriptor)
                 current['after'] = identity(after)

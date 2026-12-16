@@ -43,6 +43,30 @@ def test_real_sparse_and_regular(tmp_path):
     assert all('sha256' not in event['file'] for event in events if event['event'] == 'progress')
 
 
+@pytest.mark.parametrize('defect', [None, 'chunk', 'full-digest', 'length', 'deadline'])
+def test_retained_cas_decodes_and_hashes_full_stream_without_restore(tmp_path, defect):
+    original = b'private retained bytes' * 1024
+    checksum = hashlib.sha256(original).hexdigest()
+    chunk = tmp_path/(checksum+'.zst')
+    chunk.write_bytes(subprocess.check_output(['zstd', '-q', '-c'], input=original))
+    expected = hashlib.sha256(original+original).hexdigest()
+    if defect == 'chunk':
+        chunk.write_bytes(subprocess.check_output(['zstd', '-q', '-c'], input=b'corrupt'))
+    if defect == 'full-digest': expected = '0'*64
+    size = len(original)*2+(1 if defect == 'length' else 0)
+    manifest = tmp_path/'manifest.json'
+    manifest.write_text(json.dumps(dict(decoded_sha256=expected, decoded_bytes=size, chunks=[checksum]*2)))
+    entry = dict(path=str(manifest), category='retained_cas', cas_store=str(tmp_path),
+        expected=dict(sha256=expected, decoded_bytes=size))
+    before = sorted(path.name for path in tmp_path.iterdir())
+    result = audit.scan([entry], 0 if defect == 'deadline' else 3, lambda event: None)
+    assert result['status'] == ('PASS' if defect is None else 'FAIL')
+    assert sorted(path.name for path in tmp_path.iterdir()) == before
+    if defect is None:
+        assert result['completed'][0]['sha256'] == expected
+        assert result['completed'][0]['bytes_read'] == len(original)*2
+
+
 @pytest.mark.parametrize('defect', [None, 'pointer', 'manifest', 'store', 'original', 'length', 'chunk', 'missing', 'changed'])
 def test_historical_cas_representation_preserves_manifest_and_every_chunk(tmp_path, monkeypatch, defect):
     monkeypatch.setattr(audit, 'BASE', tmp_path)
