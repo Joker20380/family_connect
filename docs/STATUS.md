@@ -1,6 +1,46 @@
 # Текущее состояние / Current state
 
-## Current16December — experiment07: exact login refusal diagnosed, tail incomplete
+## Current16December — fresh production proof; systemd invariance review candidate only
+
+Selected PRODUCTION-CURRENT-READBACK + LOGIN-SYSTEMD-INVARIANCE-R1 from34b7585f, same session/worktree.
+New VM/component/bounded/natural-run attempts0, new images/authority0, production mutations0.
+Fresh unchanged strict verifier on accepted NEW route: **17:11:31UTC COMMITTED_CLEANED_CURRENT**,
+scheduled-1797431693-852f2bdc8c926522, COMMITTED/CLEANED3/3/no owners. Installed leaf/CRL, signatures,
+trust/floors and both directories pass; CRL27600, expiry18:35:33UTC, remaining5042s at strict snapshot.
+RU clock independently reads17:15:00UTC; policy due(expiry−90m)17:05:33 is already past, not a new
+issuance claim. NEW OWNER and four consumer bindings verified; renewal/directory timers active.
+Latest completed renewal17:04:58–17:05:09 and directory17:10:45–17:11:27 report success, not proof
+of another issuance. Journal queries timed out; their exact NOOP/message/history is UNKNOWN.
+Prior observer ended14:31:07 with last renewal trigger14:19:50 (before due14:20:25); later committed
+scheduled operation embeds14:34:53. Exact first post-due invocation timestamp remains uncollected;
+do not equate operation ID time with invocation start. Bounded control block ended17:15, no tick wait.
+NL2 traffic remains a separate FAIL; no fresh client traffic qualification or product-row proof.
+
+Real isolated user-manager tests on guest-base systemd259.9-0ubuntu0.1 refute RAW_EXECSTART_INVARIANCE:
+first daemon-reload zeros runtime start times/PID while typed command/argv/flags, files, MainPID,
+InvocationID, ExecMainStartTimestampMonotonic and /proc identity remain unchanged with pidfd held.
+Enable alone has the same effect via its reload. Persistent, transient and intended transient
+Restart/UMask settings reproduce it; exact frozen installer verify/reload/enable--now commands run.
+Production manager is259.5-0ubuntu3.4, observed read-only; its reload behavior is NOT_RUN. No justified
+fixture-only discrepancy/fix; no pre-reload, omitted command or rewritten observation used for PASS.
+
+Unwired source-only candidate compares typed ExecStart/ExecStartEx plus immutable source/config/unit,
+scope/freshness/causal bindings and continuous pidfd/process evidence.47 targeted regressions pass,
+including actual pidfd death; final five isolated scenarios satisfy only REVIEW_ONLY_OWNER_INVARIANT.
+No new authenticated production protocol or admission is supplied; frozen installer, catalog finish,
+NativeCommandAcceptance.login/readers and43pins remain unchanged.07 partial login UNKNOWN and06's
+lost inner cause stay unchanged. Successful login/drain/SWITCH timings and full120s budget remain
+UNKNOWN;42/43/natural-run NOT_RUN, R2 NOT_ACCEPTED. Next gate is coordinated contract/protocol review,
+not an additional runtime experiment or permission to replace pinned helpers.
+
+21 archives/65 historicalCAS/40-file executed07 capsule and459 historical files preserved. OLD was
+already failed/MainPID0 at task entry: the prior preservation script's OLD-active assumption fails;
+this is recorded, not silently turned into an unchanged-runtime PASS. NEW identity/containers/agent
+preserved. Own runtime containers/tmpfs retired,122,880B total reference-checked pytest scratch removed;
+2,670,592B private diagnostics retained at17:40:50. Data15,210,557,440B/18,535,041 inodes and
+root10,619,195,392B/8,575,518 inodes free. Detailed proof/limits and contract map are in the16December report.
+
+## Earlier16December — experiment07: exact login refusal diagnosed, tail incomplete
 
 After explicit authorization, exactly one fresh three-VM attempt ran (fifth component total, not42).
 Executed sourcefa68b40400a801eaea570d6667b98d2ecf15dc8e /40-file capsule5961c325; operation

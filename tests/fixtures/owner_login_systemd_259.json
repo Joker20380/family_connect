@@ -1,0 +1,441 @@
+{
+  "provenance": "Sanitized inert-container capture: raw/typed ExecStart unchanged; host boot ID redacted, unused proc stat removed, review digests recomputed. Not authenticated evidence or fresh admission.",
+  "manager_version": "systemd 259 (259.9-0ubuntu0.1)\n+PAM +AUDIT +SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK +BTF -XKBCOMMON -UTMP +SYSVINIT +LIBARCHIVE",
+  "manager_sha256": "a37f481da20c11ba2b5d06fcf549f3a0afdbfd903c7694411295e39f11f34234",
+  "systemctl_sha256": "639bce3ce5c06b605079ea56f74e3f08216ddffcfa76e11f62073aa775180082",
+  "input": {
+    "expected": {
+      "scope": "SOURCE_REVIEW_ONLY",
+      "binding": {
+        "operation": "review-transient-split",
+        "plan_sha256": "7eaecb82187b5f0c525f8175cdc2484728c0d096371bd69fe329bfe905c1725a",
+        "target": "fc-invariance-transient-split.service",
+        "config_sha256": "47ebaafa8cdfb620371943c5577e427ff7b38757a48456702e182051ce7e27f3",
+        "expires_at": 1797441847
+      },
+      "unit": {
+        "Id": "fc-invariance-transient-split.service",
+        "LoadState": "loaded",
+        "ActiveState": "active",
+        "SubState": "running",
+        "FragmentPath": "/run/user/0/systemd/transient/fc-invariance-transient-split.service",
+        "DropInPaths": "",
+        "NeedDaemonReload": "no",
+        "Transient": "yes",
+        "InvocationID": "91bd405b6f284272a00c60fafac325d6",
+        "Type": "exec",
+        "MainPID": "21",
+        "ExecMainStartTimestampMonotonic": "752221132272",
+        "ExecStart": "{ path=/usr/bin/python3.14 ; argv[]=/usr/bin/python3.14 -I /tmp/fc-invariance/owner.py --config /tmp/fc-invariance/owner.json ; ignore_errors=no ; start_time=[Wed 2026-12-16 17:23:07 UTC] ; stop_time=[n/a] ; pid=21 ; code=(null) ; status=0/0 }",
+        "ControlGroup": "/app.slice/fc-invariance-transient-split.service"
+      },
+      "process": {
+        "pid": 21,
+        "starttime": "75222113",
+        "argv": [
+          "/usr/bin/python3.14",
+          "-I",
+          "/tmp/fc-invariance/owner.py",
+          "--config",
+          "/tmp/fc-invariance/owner.json"
+        ],
+        "cgroup": "0::/app.slice/fc-invariance-transient-split.service\n",
+        "executable": "/usr/bin/python3.14",
+        "executable_sha256": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41",
+        "uid": 0
+      },
+      "files": {
+        "source": {
+          "path": "/tmp/fc-invariance/owner.py",
+          "sha256": "7eaecb82187b5f0c525f8175cdc2484728c0d096371bd69fe329bfe905c1725a",
+          "uid": 0,
+          "gid": 0,
+          "mode": 420,
+          "inode": 4,
+          "device": 245
+        },
+        "config": {
+          "path": "/tmp/fc-invariance/owner.json",
+          "sha256": "47ebaafa8cdfb620371943c5577e427ff7b38757a48456702e182051ce7e27f3",
+          "uid": 0,
+          "gid": 0,
+          "mode": 420,
+          "inode": 5,
+          "device": 245
+        },
+        "unit": {
+          "path": "/run/user/0/systemd/transient/fc-invariance-transient-split.service",
+          "sha256": "4588d6940be92eb4bc89b73beb901ff4da85d0c165046269e45e0f032b1b5bab",
+          "uid": 0,
+          "gid": 0,
+          "mode": 420,
+          "inode": 28,
+          "device": 244
+        }
+      },
+      "command": {
+        "executable": "/usr/bin/python3.14",
+        "argv": [
+          "/usr/bin/python3.14",
+          "-I",
+          "/tmp/fc-invariance/owner.py",
+          "--config",
+          "/tmp/fc-invariance/owner.json"
+        ],
+        "flags": []
+      }
+    },
+    "before": {
+      "binding": {
+        "operation": "review-transient-split",
+        "plan_sha256": "7eaecb82187b5f0c525f8175cdc2484728c0d096371bd69fe329bfe905c1725a",
+        "target": "fc-invariance-transient-split.service",
+        "config_sha256": "47ebaafa8cdfb620371943c5577e427ff7b38757a48456702e182051ce7e27f3",
+        "expires_at": 1797441847
+      },
+      "observation": {
+        "started_monotonic_ns": 752221148714790,
+        "observed_at": 1797441787.1945953,
+        "reader_pid": 17,
+        "unit": {
+          "Id": "fc-invariance-transient-split.service",
+          "LoadState": "loaded",
+          "ActiveState": "active",
+          "SubState": "running",
+          "FragmentPath": "/run/user/0/systemd/transient/fc-invariance-transient-split.service",
+          "DropInPaths": "",
+          "NeedDaemonReload": "no",
+          "Transient": "yes",
+          "InvocationID": "91bd405b6f284272a00c60fafac325d6",
+          "Type": "exec",
+          "MainPID": "21",
+          "ExecMainStartTimestampMonotonic": "752221132272",
+          "ExecStart": "{ path=/usr/bin/python3.14 ; argv[]=/usr/bin/python3.14 -I /tmp/fc-invariance/owner.py --config /tmp/fc-invariance/owner.json ; ignore_errors=no ; start_time=[Wed 2026-12-16 17:23:07 UTC] ; stop_time=[n/a] ; pid=21 ; code=(null) ; status=0/0 }",
+          "ControlGroup": "/app.slice/fc-invariance-transient-split.service"
+        },
+        "raw": "Id=fc-invariance-transient-split.service\nLoadState=loaded\nActiveState=active\nSubState=running\nFragmentPath=/run/user/0/systemd/transient/fc-invariance-transient-split.service\nDropInPaths=\nNeedDaemonReload=no\nTransient=yes\nInvocationID=91bd405b6f284272a00c60fafac325d6\nType=exec\nMainPID=21\nExecMainStartTimestampMonotonic=752221132272\nExecStart={ path=/usr/bin/python3.14 ; argv[]=/usr/bin/python3.14 -I /tmp/fc-invariance/owner.py --config /tmp/fc-invariance/owner.json ; ignore_errors=no ; start_time=[Wed 2026-12-16 17:23:07 UTC] ; stop_time=[n/a] ; pid=21 ; code=(null) ; status=0/0 }\nControlGroup=/app.slice/fc-invariance-transient-split.service",
+        "typed_start": {
+          "type": "a(sasbttttuii)",
+          "data": [
+            [
+              "/usr/bin/python3.14",
+              [
+                "/usr/bin/python3.14",
+                "-I",
+                "/tmp/fc-invariance/owner.py",
+                "--config",
+                "/tmp/fc-invariance/owner.json"
+              ],
+              false,
+              1797441787167218,
+              752221132272,
+              0,
+              0,
+              21,
+              0,
+              0
+            ]
+          ]
+        },
+        "typed_extended": {
+          "type": "a(sasasttttuii)",
+          "data": [
+            [
+              "/usr/bin/python3.14",
+              [
+                "/usr/bin/python3.14",
+                "-I",
+                "/tmp/fc-invariance/owner.py",
+                "--config",
+                "/tmp/fc-invariance/owner.json"
+              ],
+              [],
+              1797441787167218,
+              752221132272,
+              0,
+              0,
+              21,
+              0,
+              0
+            ]
+          ]
+        },
+        "process": {
+          "pid": 21,
+          "starttime": "75222113",
+          "argv": [
+            "/usr/bin/python3.14",
+            "-I",
+            "/tmp/fc-invariance/owner.py",
+            "--config",
+            "/tmp/fc-invariance/owner.json"
+          ],
+          "cgroup": "0::/app.slice/fc-invariance-transient-split.service\n",
+          "executable": "/usr/bin/python3.14",
+          "executable_sha256": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41",
+          "uid": 0
+        },
+        "boot_id": "00000000-0000-4000-8000-000000000001",
+        "files": {
+          "source": {
+            "path": "/tmp/fc-invariance/owner.py",
+            "sha256": "7eaecb82187b5f0c525f8175cdc2484728c0d096371bd69fe329bfe905c1725a",
+            "uid": 0,
+            "gid": 0,
+            "mode": 420,
+            "inode": 4,
+            "device": 245
+          },
+          "config": {
+            "path": "/tmp/fc-invariance/owner.json",
+            "sha256": "47ebaafa8cdfb620371943c5577e427ff7b38757a48456702e182051ce7e27f3",
+            "uid": 0,
+            "gid": 0,
+            "mode": 420,
+            "inode": 5,
+            "device": 245
+          },
+          "unit": {
+            "path": "/run/user/0/systemd/transient/fc-invariance-transient-split.service",
+            "sha256": "4588d6940be92eb4bc89b73beb901ff4da85d0c165046269e45e0f032b1b5bab",
+            "uid": 0,
+            "gid": 0,
+            "mode": 420,
+            "inode": 28,
+            "device": 244
+          }
+        },
+        "pidfd_alive_before": true,
+        "descriptor": 4,
+        "typed_confirm": {
+          "type": "a(sasasttttuii)",
+          "data": [
+            [
+              "/usr/bin/python3.14",
+              [
+                "/usr/bin/python3.14",
+                "-I",
+                "/tmp/fc-invariance/owner.py",
+                "--config",
+                "/tmp/fc-invariance/owner.json"
+              ],
+              [],
+              1797441787167218,
+              752221132272,
+              0,
+              0,
+              21,
+              0,
+              0
+            ]
+          ]
+        },
+        "unit_confirm": {
+          "Id": "fc-invariance-transient-split.service",
+          "LoadState": "loaded",
+          "ActiveState": "active",
+          "SubState": "running",
+          "FragmentPath": "/run/user/0/systemd/transient/fc-invariance-transient-split.service",
+          "DropInPaths": "",
+          "NeedDaemonReload": "no",
+          "Transient": "yes",
+          "InvocationID": "91bd405b6f284272a00c60fafac325d6",
+          "Type": "exec",
+          "MainPID": "21",
+          "ExecMainStartTimestampMonotonic": "752221132272",
+          "ExecStart": "{ path=/usr/bin/python3.14 ; argv[]=/usr/bin/python3.14 -I /tmp/fc-invariance/owner.py --config /tmp/fc-invariance/owner.json ; ignore_errors=no ; start_time=[Wed 2026-12-16 17:23:07 UTC] ; stop_time=[n/a] ; pid=21 ; code=(null) ; status=0/0 }",
+          "ControlGroup": "/app.slice/fc-invariance-transient-split.service"
+        },
+        "raw_confirm": "Id=fc-invariance-transient-split.service\nLoadState=loaded\nActiveState=active\nSubState=running\nFragmentPath=/run/user/0/systemd/transient/fc-invariance-transient-split.service\nDropInPaths=\nNeedDaemonReload=no\nTransient=yes\nInvocationID=91bd405b6f284272a00c60fafac325d6\nType=exec\nMainPID=21\nExecMainStartTimestampMonotonic=752221132272\nExecStart={ path=/usr/bin/python3.14 ; argv[]=/usr/bin/python3.14 -I /tmp/fc-invariance/owner.py --config /tmp/fc-invariance/owner.json ; ignore_errors=no ; start_time=[Wed 2026-12-16 17:23:07 UTC] ; stop_time=[n/a] ; pid=21 ; code=(null) ; status=0/0 }\nControlGroup=/app.slice/fc-invariance-transient-split.service",
+        "pidfd_alive_after": true,
+        "finished_monotonic_ns": 752221188850652
+      }
+    },
+    "after": {
+      "binding": {
+        "operation": "review-transient-split",
+        "plan_sha256": "7eaecb82187b5f0c525f8175cdc2484728c0d096371bd69fe329bfe905c1725a",
+        "target": "fc-invariance-transient-split.service",
+        "config_sha256": "47ebaafa8cdfb620371943c5577e427ff7b38757a48456702e182051ce7e27f3",
+        "expires_at": 1797441847
+      },
+      "observation": {
+        "started_monotonic_ns": 752221369499505,
+        "observed_at": 1797441787.4446468,
+        "reader_pid": 17,
+        "unit": {
+          "Id": "fc-invariance-transient-split.service",
+          "LoadState": "loaded",
+          "ActiveState": "active",
+          "SubState": "running",
+          "FragmentPath": "/run/user/0/systemd/transient/fc-invariance-transient-split.service",
+          "DropInPaths": "",
+          "NeedDaemonReload": "no",
+          "Transient": "yes",
+          "InvocationID": "91bd405b6f284272a00c60fafac325d6",
+          "Type": "exec",
+          "MainPID": "21",
+          "ExecMainStartTimestampMonotonic": "752221132272",
+          "ExecStart": "{ path=/usr/bin/python3.14 ; argv[]=/usr/bin/python3.14 -I /tmp/fc-invariance/owner.py --config /tmp/fc-invariance/owner.json ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }",
+          "ControlGroup": "/app.slice/fc-invariance-transient-split.service"
+        },
+        "raw": "Id=fc-invariance-transient-split.service\nLoadState=loaded\nActiveState=active\nSubState=running\nFragmentPath=/run/user/0/systemd/transient/fc-invariance-transient-split.service\nDropInPaths=\nNeedDaemonReload=no\nTransient=yes\nInvocationID=91bd405b6f284272a00c60fafac325d6\nType=exec\nMainPID=21\nExecMainStartTimestampMonotonic=752221132272\nExecStart={ path=/usr/bin/python3.14 ; argv[]=/usr/bin/python3.14 -I /tmp/fc-invariance/owner.py --config /tmp/fc-invariance/owner.json ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }\nControlGroup=/app.slice/fc-invariance-transient-split.service",
+        "typed_start": {
+          "type": "a(sasbttttuii)",
+          "data": [
+            [
+              "/usr/bin/python3.14",
+              [
+                "/usr/bin/python3.14",
+                "-I",
+                "/tmp/fc-invariance/owner.py",
+                "--config",
+                "/tmp/fc-invariance/owner.json"
+              ],
+              false,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "typed_extended": {
+          "type": "a(sasasttttuii)",
+          "data": [
+            [
+              "/usr/bin/python3.14",
+              [
+                "/usr/bin/python3.14",
+                "-I",
+                "/tmp/fc-invariance/owner.py",
+                "--config",
+                "/tmp/fc-invariance/owner.json"
+              ],
+              [],
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "process": {
+          "pid": 21,
+          "starttime": "75222113",
+          "argv": [
+            "/usr/bin/python3.14",
+            "-I",
+            "/tmp/fc-invariance/owner.py",
+            "--config",
+            "/tmp/fc-invariance/owner.json"
+          ],
+          "cgroup": "0::/app.slice/fc-invariance-transient-split.service\n",
+          "executable": "/usr/bin/python3.14",
+          "executable_sha256": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41",
+          "uid": 0
+        },
+        "boot_id": "00000000-0000-4000-8000-000000000001",
+        "files": {
+          "source": {
+            "path": "/tmp/fc-invariance/owner.py",
+            "sha256": "7eaecb82187b5f0c525f8175cdc2484728c0d096371bd69fe329bfe905c1725a",
+            "uid": 0,
+            "gid": 0,
+            "mode": 420,
+            "inode": 4,
+            "device": 245
+          },
+          "config": {
+            "path": "/tmp/fc-invariance/owner.json",
+            "sha256": "47ebaafa8cdfb620371943c5577e427ff7b38757a48456702e182051ce7e27f3",
+            "uid": 0,
+            "gid": 0,
+            "mode": 420,
+            "inode": 5,
+            "device": 245
+          },
+          "unit": {
+            "path": "/run/user/0/systemd/transient/fc-invariance-transient-split.service",
+            "sha256": "4588d6940be92eb4bc89b73beb901ff4da85d0c165046269e45e0f032b1b5bab",
+            "uid": 0,
+            "gid": 0,
+            "mode": 420,
+            "inode": 28,
+            "device": 244
+          }
+        },
+        "pidfd_alive_before": true,
+        "descriptor": 4,
+        "typed_confirm": {
+          "type": "a(sasasttttuii)",
+          "data": [
+            [
+              "/usr/bin/python3.14",
+              [
+                "/usr/bin/python3.14",
+                "-I",
+                "/tmp/fc-invariance/owner.py",
+                "--config",
+                "/tmp/fc-invariance/owner.json"
+              ],
+              [],
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "unit_confirm": {
+          "Id": "fc-invariance-transient-split.service",
+          "LoadState": "loaded",
+          "ActiveState": "active",
+          "SubState": "running",
+          "FragmentPath": "/run/user/0/systemd/transient/fc-invariance-transient-split.service",
+          "DropInPaths": "",
+          "NeedDaemonReload": "no",
+          "Transient": "yes",
+          "InvocationID": "91bd405b6f284272a00c60fafac325d6",
+          "Type": "exec",
+          "MainPID": "21",
+          "ExecMainStartTimestampMonotonic": "752221132272",
+          "ExecStart": "{ path=/usr/bin/python3.14 ; argv[]=/usr/bin/python3.14 -I /tmp/fc-invariance/owner.py --config /tmp/fc-invariance/owner.json ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }",
+          "ControlGroup": "/app.slice/fc-invariance-transient-split.service"
+        },
+        "raw_confirm": "Id=fc-invariance-transient-split.service\nLoadState=loaded\nActiveState=active\nSubState=running\nFragmentPath=/run/user/0/systemd/transient/fc-invariance-transient-split.service\nDropInPaths=\nNeedDaemonReload=no\nTransient=yes\nInvocationID=91bd405b6f284272a00c60fafac325d6\nType=exec\nMainPID=21\nExecMainStartTimestampMonotonic=752221132272\nExecStart={ path=/usr/bin/python3.14 ; argv[]=/usr/bin/python3.14 -I /tmp/fc-invariance/owner.py --config /tmp/fc-invariance/owner.json ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }\nControlGroup=/app.slice/fc-invariance-transient-split.service",
+        "pidfd_alive_after": true,
+        "finished_monotonic_ns": 752221454346813
+      }
+    },
+    "observed_digests": [
+      "0f362b1a7dc2696fb2a89d62df84c0a7330b5d06f62121c39b68dac0c6cb6546",
+      "cc891f88b519aa748bbc1c63cb33073504efdd5e5c466455d2dfa906268f4f7c"
+    ],
+    "lifetime": {
+      "pidfd_held_continuously": true,
+      "readable": false,
+      "pid": 21,
+      "reader_pid": 17,
+      "boot_id": "00000000-0000-4000-8000-000000000001",
+      "start_ns": 752221148714790,
+      "end_ns": 752221454362154
+    },
+    "now": 1797441787.4914718
+  },
+  "runtime_verdict": {
+    "verdict": "REVIEW_ONLY_OWNER_INVARIANT",
+    "runtime_accounting_reset": true,
+    "full_r2_acceptance": false,
+    "production_admission": false
+  }
+}

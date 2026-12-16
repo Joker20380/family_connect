@@ -23,6 +23,40 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+**PRODUCTION-CURRENT-READBACK + LOGIN-SYSTEMD-INVARIANCE-R1 — selected block complete, source-only review.**
+Base34b7585f; same session/worktree, production mutations0, new VM/component/bounded/natural-run0,
+new images/authority0. Fresh17:11:31 strict COMMITTED/CLEANED3/3/no owners, installed material/trust/
+floors/directories and NEW four bindings verified. Expiry18:35:33,5042s headroom; due17:05:33 by90m
+policy. RU clock17:15:00. Latest successful invocations are not another issuance. Historical observer
+last trigger14:19:50 precedes due14:20:25, still so at14:31:07; current committed scheduled operation
+embeds14:34:53. Exact post-due invocation start/NOOP journal remain UNKNOWN after bounded timeouts.
+No manual renewal or duplicate observer. NL2 traffic remains separate FAIL.
+
+Real private-container user manager259.9 reproduces first reset at daemon-reload; enable alone also
+reloads. Typed command/flags, files and live process identity remain invariant with held pidfd.
+Transient/persistent and intended Restart/UMask controls agree. Production259.5 is read-only compared,
+not reload-tested. RAW_EXECSTART_INVARIANCE REFUTED on guest build; no fixture-only fix justified.
+No artificial pre-reload or skipped frozen command. Original07 UNKNOWN/authority remains untouched.
+
+Review-only typed invariance candidate and concrete disposable reproducer are implemented.47 focused
+tests pass; final five real isolated scenarios yield REVIEW_ONLY_OWNER_INVARIANT, never full acceptance.
+All three raw comparisons (frozen installer, r2_catalog_finish, NativeCommandAcceptance.login) and
+readers stay pinned/unchanged. No executable production path imports the candidate. A trusted
+continuous-lifetime witness and authenticated independent readback transport remain integration gates.
+
+Next gate, not automatically started: review/version the OWNER identity protocol across all three
+comparisons and independent readers together; retain source/config/unit and effective argv/flags,
+pidfd lifetime, operation/plan/expiry, UNKNOWN/no-replay and original full-R2 guards/120s. Authorize
+any replacement helper/pins separately only after review. Do not repair/resume04/05/06/07. No new VM
+or sixth component authorized by this queue entry. Successful tail/G/full StageExecutor costs remain
+UNKNOWN; full run NOT_READY,42/43/natural-run NOT_RUN, R2 NOT_ACCEPTED.
+
+43pins/65 historicalCAS/21 archives and original capsules/evidence retained. OLD-active audit baseline
+is stale (already failed at entry), explicitly recorded; NEW identity/agent/three containers unchanged.
+Own test containers/tmpfs and98,304B scratch retired; private retained2,650,112B.17:32:18 free Data
+15,211,565,056B/root10,616,094,720B. No new image/authority generation or historical outcome rewrite.
+
+Earlier completed block (not a simultaneous NEXT):
 **TAIL-COMPONENT-READBACK-COMPOSITION-R1 — selected, SINGLE SESSION,16December.**
 The subsequent explicit authorization is now CONSUMED by07 (fifth component total, not42), source
 fa68b404/capsule5961c325, operation recovery-20261216-162500-0902994a / plan539cb2af. Fresh18 targeted

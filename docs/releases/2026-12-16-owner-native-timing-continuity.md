@@ -1,5 +1,214 @@
 # OWNER native R2 — continuity and composition, 16 December
 
+## CURRENT-READBACK + LOGIN-SYSTEMD-INVARIANCE-R1 — no new component attempt
+
+Base **34b7585fcba854d9a53f41c3d90b858a571e2022**, same session/existing worktree. New VM/component/
+bounded/natural-run attempts **0**, new images/authority **0**, production mutations **0**. No delegation,
+new worktree, replay, repair or rollback.07 remains partial login UNKNOWN/NOT_ACCEPTED; its original
+before/after, child result, partial files/enablement, absent terminals, authority and compressed images
+are unchanged.06's lost inner reason remains UNKNOWN; this experiment does not rewrite either outcome.
+
+### CURRENT_PRODUCTION_HEALTH — current material/control proof, not traffic acceptance
+
+Bounded control work ran17:09–17:15UTC, within8minutes. The accepted NEW adapter/immutable plan
+recovery-20261216-105023-0d047486 /5a993e20 and unchanged strict verifier were used, with its existing
+bounded read-only wait90s. No previous observer was restarted or duplicated; no future timer tick was
+awaited. Fresh result **17:11:31UTC COMMITTED_CLEANED_CURRENT**, not the previous13:16 PASS:
+
+| Check | Fresh result |
+| --- | --- |
+| Current actual issuance | `scheduled-1797431693-852f2bdc8c926522`; different from old observer's transaction |
+| Coordinator / terminals / owners | COMMITTED, commit_decided=true; CLEANED verified3/3; owners absent3/3 |
+| Installed leaf/CRL / signatures / trust / floors | Strict validated on RU/NL1/NL2, matching current archive and trust anchors; CRL sequence27600 |
+| Material expiry / remaining | Leaf and CRL18:35:33UTC;5042s headroom at17:11:31 |
+| Both directories | RU and respective NL hashes/validation agree; NL1 expiry18:36:03, NL2 expiry18:36:06UTC |
+| Fresh RU clock | Independent read17:15:00UTC; calculated remaining4833s at that clock, not a second strict proof |
+| Policy due |17:05:33UTC from expiry−90m existing policy; already due, not permission to renew |
+| Renewal last completed invocation |17:04:58–17:05:09UTC, inactive/success/exit0; invocationdaa4f00d5ad84a318c19997b5980ba84 |
+| Directory last completed invocation |17:10:45–17:11:27UTC, inactive/success/exit0; invocationf70efb4dbfc74cf7ba6072a10264ed84 |
+| NEW OWNER | Active/running, unchanged PID1038539/invocation6909ee0035c34e358862be30371abf59/NRestarts0 |
+| Four consumers | Existing substantive BINDING_READBACK validates definitions; live HTTP/load namespaces/sockets and scheduled renewal/directory NEW bindings verify |
+| Timers | Renewal/directory active; no holds, restart, definition/enablement change by this task |
+
+The current scheduled transaction is genuine issuance with independently checked archive/current
+material, not a NOOP inferred from service success. Conversely, last completed service success is
+**not** another issuance: current committed generation remains the one above. Renewal/directory journal
+queries timed out (including12s/45s journal bounds and corresponding transport limits); stderr/timeouts
+are retained. Exact latest NOOP stdout and historical post-due invocation ID/start are **UNKNOWN**.
+Strict's trust/floor proof uses the pinned node validator and CURRENT_CRL_FLOOR_MISMATCH check, not
+service statuses. Protected product rows explicitly remain NOT_ASSESSED_NO_ISSUANCE_PERFORMED.
+No new client DNS/HTTPS/egress test was run; **NL2 traffic FAIL remains separate**.
+
+Observer timing has concrete but limited evidence. Its final14:31:07 snapshot has renewal timer
+LastTrigger14:19:50UTC and completed service14:19:50–14:20:01, inactive, before due14:20:25. Thus no
+post-due timer trigger was yet witnessed when it ended. The newly verified scheduled operation embeds
+14:34:53UTC in its ID, after that observer ended. That ID timestamp is **not** a measured systemd
+invocation start. The exact first post-due invocation timestamp could not be recovered in the bounded
+journal reads; no unsupported exact causal timeline or manual-renewal recommendation follows.
+No assertion about material/traffic after the explicitly timestamped snapshot is made.
+
+### Exact isolated runtime and trigger
+
+Existing guest base image reused, without creating an image:
+`sha256:7110fc4a8e406dc110113d8e51d3934a41908a8a51eade613ac778ad5305179b`.
+Temporary container has network=none, private PID/mount/cgroup namespaces, read-only rootfs and own
+tmpfs `/run`, `/tmp`, `/root`; own user manager/runtime under `/run/user/0`. Only probe/review code and
+the frozen public helper source are read-only bind mounts; its own evidence directory is writable.
+No host user-manager/D-Bus/SSH-agent socket, production credential, KVM/device, published listener or
+host cgroup namespace is connected. SYS_ADMIN permits remounting only its private cgroup subtree;
+DAC_OVERRIDE permits reading the fixed0400 source bind and writing its own host-owned evidence folder.
+Not privileged; no host PID namespace in the reproducer. The separate existing reference auditor is
+read-only and is not the systemd test runtime.
+
+Manager/build **259.9-0ubuntu0.1**, executable SHA256
+`a37f481da20c11ba2b5d06fcf549f3a0afdbfd903c7694411295e39f11f34234`;
+systemctl SHA256 `639bce3ce5c06b605079ea56f74e3f08216ddffcfa76e11f62073aa775180082`, exactly matching07
+preboot's pinned guest executable. The same immutable base supplies the manager/libraries; no new
+guest image extraction was performed. An isolated manager Version read also reports259.9.
+Production OWNER manager reports **259.5-0ubuntu3.4**, observed read-only; on-disk manager SHA256
+`3c4b78ddb68e29e23da0465dd273f1ee82f5b9439ebfcec9798b395c05a2c1e3`, systemctl
+`6394f5e8df92878184de9d4dfb7ac242471cb09daf89d23be4e81ae17e9c03b2`.
+Reading that running manager's `/proc/6270/exe` was permission-denied: running-process binary hash
+**UNKNOWN**, not replaced by the on-disk hash. Production reload/enable behavior **NOT_RUN**.
+
+Concrete reproducer: `scripts/owner_week_login_systemd_probe.py`, executed **inside the isolated
+container only**. Fresh inert OWNER is `/usr/bin/python3.14 -I /tmp/fc-invariance/owner.py --config
+/tmp/fc-invariance/owner.json`; fresh launcher is an inert oneshot `/usr/bin/true`. Baseline has nonzero
+start/PID accounting. Each case holds the original pidfd until after observations/review and stops
+only its own test unit. Both original split sequence and final review candidate execute real systemd:
+
+| Fresh case | Sequence after starting OWNER | First accounting-changing command |
+| --- | --- | --- |
+| transient-split | daemon-reload → enable launcher → start launcher | daemon-reload |
+| persistent-split | daemon-reload → enable launcher → start launcher | daemon-reload |
+| transient-enable | enable launcher → start launcher | enable (implicit reload) |
+| transient-exact | systemd-analyze --user verify → daemon-reload → enable --now | daemon-reload; verify alone unchanged |
+| transient-intended-exact | Same exact commands; intended Restart/UMask properties | daemon-reload |
+
+Intended transient creation includes Type=exec, Restart=on-failure, RestartSec=5,
+RestartPreventExitStatus=78, StartLimitIntervalSec=0 and UMask=0077 from frozen route.forward's
+systemd-run composition. Actual production OWNER is also transient Type=exec under
+`/run/user/1000/systemd/transient/`, with no drop-ins. Its unchanged process/source/config/typed command
+were read independently without invoking reload/enable. Persistent control needs configuration load
+**before the process starts**, not a pre-reload of a live OWNER to erase its baseline.
+The exact installer command tuple is AST-selected from source pinned to
+`5ffbcad535d7d576f5d1ffbe87880bf8e21c4c79286bb943a121131f65aad7f2`; no command is omitted or replaced
+with a successful stub. This executes the actual systemd command composition, **not** full installer
+authorization/agent/file-protocol acceptance. Substitutions are explicit: inert process/config and
+launcher, container root user rather than PAM login, no real SSH-agent/credentials, no real consumers.
+
+Final intended source run contains five cases/19 observations. Every step retains full raw ExecStart,
+typed D-Bus ExecStart `a(sasbttttuii)` and ExecStartEx `a(sasasttttuii)`, confirmation reads, flags/argv,
+runtime timestamps/PID/status, MainPID/InvocationID/ExecMainStartTimestampMonotonic, boot ID, /proc
+starttime/argv/executable/hash/cgroup, unit/source/config hashes/metadata and pidfd evidence. Typed
+reads use libsystemd's direct private D-Bus connection, not parsed/truncated systemctl text.
+Early harness probes retained their own failures (0400 bind permission, unavailable session-bus
+registration); direct private-bus typed reading resolved that harness access issue. They are not07
+failures, VM/component attempts, or evidence that production is unhealthy.
+
+**RAW_EXECSTART_INVARIANCE: REFUTED on259.9.** Reload resets both start timestamps and execution PID
+to zero, leaving end/status fields zero; command/argv/flags remain identical. MainPID/InvocationID,
+ExecMainStartTimestampMonotonic, /proc starttime/executable/argv/cgroup and source/config/unit bytes
+remain equal, and the continuously held pidfd stays non-readable. This is systemd accounting reset,
+not a configuration or process replacement.07's raw before/after is consistent with this reproduced
+trigger, but07 has no newly invented intermediate observations and keeps its original refusal.
+
+Official semantic references, also retained locally with hashes:
+[systemd259 D-Bus interface](https://github.com/systemd/systemd/blob/v259/man/org.freedesktop.systemd1.xml)
+defines ExecStart as command plus runtime timestamps/PID/status;
+[systemctl259](https://github.com/systemd/systemd/blob/v259/man/systemctl.xml) documents enable's
+equivalent daemon-reload. Historical upstream issue numbers are not used as proof. A mock returning
+a constant ExecStart string cannot qualify this contract.
+
+### Contract map, fixture compatibility and unwired candidate
+
+| Existing path | Contract / remaining problem |
+| --- | --- |
+| Frozen install(), lines403–409 | Actual verify/reload/enable--now then raw MainPID/InvocationID/ExecStart equality; rejects accounting reset |
+| r2_catalog_prestate / r2_catalog_finish | Binds operation/plan/config/expiry, file custody/unit/enablement/linger; finish repeats the same raw comparison |
+| NativeCommandAcceptance.login | Independent source/settings/unit/catalog/scope/boot/starttime checks, but repeats raw ExecStart equality against original owner |
+| LOGIN_READBACK → installed_status/r2_catalog_status → r1_owner_process | Independent source-bound reader and fresh pidfd/proc identity; its pidfd is local to that read, not automatically held across installation |
+
+Fixing only the frozen install comparison would leave catalog/acceptance failing. Effective command
+must be established by typed executable/argv/flags; source/config/unit by immutable bindings; live
+OWNER by invocation plus boot/starttime/cgroup/executable and continuous pidfd; authorization by the
+original independent operation/plan/expiry/admission chain. None of these replaces another.
+
+**FIXTURE_COMPATIBILITY:** unit class/creation properties agree with intended path and the exact guest
+build reproduces the failure even with the persistent control. No specific fixture divergence explains
+the accounting reset; no fixture-only fix is justified. Container/PAM/agent and production259.5
+differences remain limitations, not grounds for claiming full production reproduction. No preliminary
+reload to zero owner_before, omitted reload/enable, raw rewriting, accepted-helper change or pin change.
+
+Variant2 source-only candidate: `scripts/owner_week_login_invariance_review.py`, **not imported by
+production execution**. It compares typed ExecStart/ExecStartEx command/argv/flags, independent digest-
+bound before/after observations and confirmation reads, immutable file/metadata/unit bindings,
+operation/plan/target/config/expiry, observer/boot/monotonic ordering/freshness, MainPID/InvocationID/
+ExecMainStartTimestampMonotonic and exact /proc identity/cgroup. A continuous pidfd witness must be
+alive across both reads. Raw text is retained and bound, never sliced by regex to manufacture equality.
+The only newly allowed accounting transition is the actually observed all-zero reset with every
+effective-command/resource/process check intact; contradictory nonzero PID/status/times refuse.
+
+The candidate returns **REVIEW_ONLY_OWNER_INVARIANT**, full_r2_acceptance=false and
+production_admission=false. Its trusted expected context, observation digests and lifetime witness
+are explicit inputs; hashes alone do not authenticate their producer. A production authenticated
+reader/resolver/lifetime-witness protocol has **not** been implemented or authorized here. Existing
+production ledger/admission, all external guards and original120s remain unchanged. No caller may
+promote this pure review verdict to execution permission or apply it to historical07.
+Probe review operation/plan bindings are synthetic (the inert source digest supplies its plan ID),
+not native operations/admissions; captured raw/typed OS observations remain the actual readbacks.
+
+**47 focused tests PASS**, including replay of actual retained raw/typed container observations,
+executable/argv/flags changes, source/config/unit bindings, invocation/PID/starttime/cgroup/executable,
+actual pidfd death, foreign operation/plan/target, stale/missing/tampered/contradictory reads, lost
+digest, expiry and causal-order refusal. Actual final isolated scenarios all pass only the review
+predicate while their original raw invariance check fails. No unchanged large suite rerun.
+No successful login/drain/SWITCH timing is obtained: all historical timings remain failed/setup-only.
+G, successful tail, full StageExecutor/checkpoint costs and variability remain UNKNOWN; full120s
+budget unproven,42/43/full natural-run NOT_RUN, R2 NOT_ACCEPTED.
+
+Next gate is coordinated review/versioning of the contract and trusted observation protocol across
+installer/catalog/independent acceptance/readers; any future helper/pin replacement needs its own
+approval and qualification. This block does not authorize another component or production change.
+
+### Preservation, cleanup and evidence
+
+43pins,65 historicalCAS manifests,459 historical files and executed07's40-file capsule rechecked;
+all21 compressed archive hashes agree with prior verified decoded-byte custody. No raw image or
+authority was created/removed; no historical UNKNOWN or receipt changed. Three existing production
+containers, NEW OWNER identity and SSH-agent preserved; other worktrees unchanged.
+OLD was already failed/MainPID0 at entry. The prior preservation script's assertion against its OLD-
+active baseline therefore failed; original audit/source/error are preserved. A separate read-only
+reconciliation records that outdated baseline explicitly while retaining all pin/CAS/evidence checks.
+It does not claim OLD stayed running or establish the exact time/cause of its exit. No manual OLD action.
+
+Entry17:09:46 free Data **15,214,309,376B /18,535,155 inodes**, root
+**10,630,234,112B /8,575,641 inodes**. All own runtime containers stopped and were removed after
+independent Docker exit/PID readbacks; private tmpfs disappeared. Existing reference auditor confirms
+no process/mount/loop references before removing **98,304B** reproducible pytest scratch. No shared
+image/volume prune, archive scratch on root or large suite/build allocation. Final17:32:18 free Data
+**15,211,565,056B /18,535,054 inodes**, root **10,616,094,720B /8,575,556 inodes**. Private retained
+**2,650,112B** at that snapshot: actual/failed probe outputs, typed/raw observations, container configs,
+official docs, production reads, source/test hashes and preservation/reference receipts. Subsequent
+small source/docs/Git allocations and concurrent host writes are separate from that timestamped snapshot.
+
+Private evidence root: `/mnt/data/family-connect-work/exact-tail-component-20261216/login-systemd-invariance-r1/`:
+`production-current/{strict,scheduled,bindings,timers,clock}.json` and explicit journal failures;
+`production-owner-contract.private.json`; `runtime-intended-final/result.json`,
+`runtime-intended-{before,after,final-state}.json`, `tests-qualified.log`,
+`preservation-final.json`, `final-summary.json` and reference proofs. Original probe captures and
+bootstrap failures remain retained. Only safe sources/tests, an inert-process observation fixture
+and this documentation enter Git; production/private records, keys and capsules do not.
+The public inert fixture redacts the shared host boot ID and omits unused /proc stat text; its review
+digests are recomputed. Raw/typed ExecStart stays unchanged. Full unredacted runtime evidence remains
+private; the sanitized fixture is not an authenticated receipt or fresh admission.
+
+Publication check17:40:50: sanitized fixture still **47 PASS** (`tests-sanitized.log`), no runtime
+experiment repeated. Its24,576B test scratch was independently reference-checked and removed;
+total own scratch retired122,880B. `publication-summary.json` supplements, not overwrites, earlier
+source/hash/storage receipts. Data free **15,210,557,440B /18,535,041 inodes**, root
+**10,619,195,392B /8,575,518 inodes**; retained diagnostics2,670,592B before that summary write.
+
 ## Experiment07 — exact login refusal diagnosed; no complete tail
 
 **TAIL_COMPONENT_TECHNICAL_FAILURE / partial login UNKNOWN; R2 NOT_ACCEPTED.** The user's subsequent
