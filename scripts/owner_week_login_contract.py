@@ -17,6 +17,7 @@ import time
 
 from scripts.owner_week_login_invariance_review import command_record, digest, require
 from scripts import owner_week_login_systemd_probe as probe
+from scripts.owner_week_login_lifecycle import OwnedPidfd, ChildExchange
 
 
 SCHEMA = 'fc-owner-login-invariance-v3-source-offline'
@@ -117,8 +118,18 @@ def same_independent(left, right):
 class LifetimeController:
     """One trusted controller, one original deadline, inherited child provenance, no JSON authority."""
 
-    def __init__(self, directory, binding, source, config, *, collect_ns, mode):
-        require(mode == 'SOURCE_OFFLINE', 'PRODUCTION_ENTRY_DISABLED')
+    def __init__(self, directory, binding, source, config, *, collect_ns, mode, execution_context=None):
+        require(mode in ('SOURCE_OFFLINE', 'DISPOSABLE_COMPONENT'), 'PRODUCTION_ENTRY_DISABLED')
+        if mode == 'DISPOSABLE_COMPONENT':
+            from scripts.owner_week_login_binding import DisposableLoginContext
+            require(type(execution_context) is DisposableLoginContext, 'VERIFIED_COMPONENT_CONTEXT_REQUIRED')
+            execution_context.check()
+            require(collect_ns == execution_context.collect_ns and binding == dict(
+                operation=execution_context.plan['operation'], plan_sha256=execution_context.plan['_sha256'],
+                config_sha256=digest(execution_context.candidate.value['generation']['owner']),
+                target=execution_context.plan['paths']['owner_unit'], expires_at=execution_context.plan['forward_expires_at']),
+                'COMPONENT_CONTROLLER_SCOPE')
+        self.mode, self.execution_context = mode, execution_context
         self.directory = Path(directory)
         self.binding = deepcopy(binding)
         self.collect_ns = collect_ns
@@ -134,7 +145,8 @@ class LifetimeController:
                 hashlib.sha256(self.config.read_bytes()).hexdigest() == binding['config_sha256'] and
                 hashlib.sha256(self.source.read_bytes()).hexdigest() == plan['runtime']['sha256'], 'CONTROLLER_PLAN_SOURCE_BINDING')
         self.owner_pid = int(probe.properties(binding['target'])[0]['MainPID'])
-        self.descriptor = os.pidfd_open(self.owner_pid)
+        self.owned_pidfd = OwnedPidfd(self.owner_pid)
+        self.descriptor = self.owned_pidfd.descriptor
         self.collector = dict(pid=os.getpid(), starttime=process_start(os.getpid()),
             boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(), uid=os.geteuid(),
             executable_sha256=hashlib.sha256(Path('/proc/self/exe').read_bytes()).hexdigest(),
@@ -142,6 +154,11 @@ class LifetimeController:
         self.sequence, self.receipts = [], {}
         self.failure = None
         self.failure_lock = threading.Lock()
+        self.finalization_errors = []
+        self.last_child_result = None
+        self.channel_lock = threading.Lock()
+        self.channel = None
+        self.cleanup_result = None
         self.consumed = False
         self.peer = None
         self.server = None
@@ -167,10 +184,14 @@ class LifetimeController:
             self.thread = threading.Thread(target=self.serve, daemon=True)
             self.thread.start()
         except BaseException:
-            os.close(self.descriptor)
+            if self.server is not None:
+                self.server.close()
+            self.owned_pidfd.close()
             raise
 
     def alive(self):
+        self.owned_pidfd.verify()
+        require(self.descriptor == self.owned_pidfd.descriptor, 'PIDFD_NUMBER_CHANGED')
         require(os.readlink('/proc/self/fd/' + str(self.descriptor)) == 'anon_inode:[pidfd]' and
                 '\nPid:\t' + str(self.owner_pid) + '\n' in Path('/proc/self/fdinfo/' + str(self.descriptor)).read_text(),
                 'LIFETIME_DESCRIPTOR_LOST_OR_OWNER_DEAD')
@@ -195,8 +216,11 @@ class LifetimeController:
             self.failure = self.failure or str(error)
             target = self.directory / 'login-contract.unknown.json'
             if not target.exists():
-                write_new(target, dict(schema=SCHEMA, binding=self.binding, reason=self.failure,
-                    sequence=self.sequence, outcome='UNKNOWN_NO_REPLAY', applied=False))
+                try:
+                    write_new(target, dict(schema=SCHEMA, binding=self.binding, reason=self.failure,
+                        sequence=self.sequence, outcome='UNKNOWN_NO_REPLAY', applied=False))
+                except Exception as secondary:
+                    self.finalization_errors.append(dict(where='unknown-publication', error=str(secondary)))
 
     def serve(self):
         while not self.closed:
@@ -207,6 +231,10 @@ class LifetimeController:
             except OSError:
                 return
             with channel:
+                with self.channel_lock:
+                    if self.closed:
+                        return
+                    self.channel = channel
                 channel.settimeout(5)
                 try:
                     require(self.failure is None and not self.consumed, 'UNKNOWN_OR_CONSUMED_NO_REPLAY')
@@ -241,10 +269,17 @@ class LifetimeController:
                         channel.sendall(canonical(dict(error=str(error), outcome='UNKNOWN_NO_REPLAY')))
                     except OSError:
                         pass
+                finally:
+                    with self.channel_lock:
+                        self.channel = None
 
     def run_child(self, role, argv, *, input=None, env=None):
         require(self.failure is None and not self.consumed, 'UNKNOWN_OR_CONSUMED_NO_REPLAY')
-        self.check(self.read())
+        try:
+            self.check(self.read())
+        except BaseException as error:
+            self.refuse(type(error).__name__+':'+str(error))
+            raise
         sequences = dict(installer=['begin', 'prestate', 'install-finish', 'catalog-finish', 'install-status'],
                          reader=['read-status', 'read-process'])
         require(role in sequences and self.sequence == ([] if role == 'installer' else sequences['installer']),
@@ -261,27 +296,58 @@ class LifetimeController:
         write_new(self.directory / (role + '.intent.json'), dict(argv=argv, binding=self.binding,
             source_bindings={argument: hashlib.sha256(Path(argument).read_bytes()).hexdigest()
                              for argument in argv if Path(argument).is_file()}))
-        child = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                 env=child_env, start_new_session=True)
-        self.peer = (child.pid, os.geteuid(), process_start(child.pid), nonce, argv,
-                     hashlib.sha256((Path('/proc')/str(child.pid)/'exe').read_bytes()).hexdigest())
-        self.registered.set()
+        child, exchange, primary = None, None, None
+        result = None
         try:
-            stdout, stderr = child.communicate(input, timeout=remaining)
-            write_new(self.directory / (role + '.result.json'), dict(returncode=child.returncode,
-                stdout=stdout.decode(), stderr=stderr.decode(), binding=self.binding, applied=False))
+            child = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                     env=child_env, start_new_session=True)
+            exchange = ChildExchange(child)
+            self.peer = (child.pid, os.geteuid(), process_start(child.pid), nonce, argv,
+                         hashlib.sha256((Path('/proc')/str(child.pid)/'exe').read_bytes()).hexdigest())
+            require(child.poll() is None, 'CHILD_EXITED_BEFORE_REGISTRATION')
+            self.registered.set()
+            stdout, stderr = exchange.communicate(input, max(0, (self.collect_ns+DEADLINE_NS-time.monotonic_ns())/1e9))
+            require(not exchange.record()['output_truncated'], 'CHILD_OUTPUT_LIMIT')
             require(child.returncode == 0 and self.failure is None and self.sequence ==
                     (sequences['installer'] if role == 'installer' else self.stages), 'CHILD_ACK_UNKNOWN')
             self.check(self.read())
-            return json.loads(stdout)
+            result = json.loads(stdout)
         except BaseException as error:
-            if child.poll() is None:
-                os.killpg(child.pid, signal.SIGKILL)
-                child.communicate()
-            self.refuse(error)
-            raise
+            primary = error
+            self.refuse(type(error).__name__ + ':' + str(error))
         finally:
             self.peer = None
+            if child is not None:
+                try:
+                    if child.poll() is None:
+                        os.killpg(child.pid, signal.SIGKILL)
+                    exchange.communicate(None, 5)
+                except BaseException as secondary:
+                    self.finalization_errors.append(dict(where='child-reap', error=str(secondary)))
+                    self.refuse('CHILD_CLEANUP_UNCONFIRMED')
+                finally:
+                    exchange.close_pipes()
+            self.last_child_result = dict(exchange.record() if exchange is not None else
+                dict(pid=None, returncode=None, signal=None, reaped=None, stdout='', stderr='', spawn_returned=False),
+                binding=self.binding, applied=False, primary_reason=self.failure,
+                finalization_errors=list(self.finalization_errors))
+            try:
+                write_new(self.directory / (role + '.result.json'), self.last_child_result)
+            except BaseException as secondary:
+                self.finalization_errors.append(dict(where='child-result-publication', error=str(secondary)))
+                self.refuse(type(secondary).__name__ + ':' + str(secondary))
+                primary = primary or secondary
+            self.last_child_result['finalization_errors'] = list(self.finalization_errors)
+            self.last_child_result['primary_reason'] = self.failure
+            if self.finalization_errors:
+                try:
+                    write_new(self.directory / (role + '.finalization.json'), self.last_child_result)
+                except Exception as secondary:
+                    self.finalization_errors.append(dict(where='finalization-publication', error=str(secondary)))
+        if primary is not None:
+            raise primary
+        require(self.failure is None, 'CHILD_FINALIZATION_UNKNOWN')
+        return result
 
     def verify_readback(self, command, observed):
         require(self.failure is None and not self.consumed and self.sequence == self.stages, 'LIFETIME_NOT_CONFIRMED')
@@ -307,13 +373,29 @@ class LifetimeController:
         return True
 
     def close(self):
-        self.closed = True
+        if self.cleanup_result is not None and self.cleanup_result['worker_stopped']:
+            return self.cleanup_result
+        with self.channel_lock:
+            self.closed = True
+            if self.channel is not None:
+                try:
+                    self.channel.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
         if self.server is not None:
             self.server.close()
             self.thread.join(timeout=6)
-        os.close(self.descriptor)
+        stopped = self.server is None or not self.thread.is_alive()
+        self.cleanup_result = dict(worker_stopped=stopped, descriptor=None)
+        if not stopped:
+            self.refuse('CLEANUP_WORKER_STILL_RUNNING_PIDFD_RETAINED')
+            return self.cleanup_result
+        self.cleanup_result['descriptor'] = self.owned_pidfd.close()
+        if self.cleanup_result['descriptor']['loss_observed'] or self.cleanup_result['descriptor']['errors']:
+            self.refuse('CLEANUP_PIDFD_OWNERSHIP_LOST')
         if not self.consumed and self.failure is None:
             self.refuse('COLLECTOR_CLOSED_WITHOUT_INDEPENDENT_ACCEPTANCE')
+        return self.cleanup_result
 
 
 CLIENT = r'''

@@ -402,16 +402,13 @@ def component_tail(value, root, previous, candidate, composition, setup_auth, se
     payload = recovery.payload
     recovery.payload = lambda **fields: payload(switch_admission=switch_admission, **fields)
     spans = []
-    owner_sha = contract.sha(candidate.value['generation']['owner'])
     component_started = time.monotonic_ns()
 
-    def login_read():
-        return measured(root, 'login-independent', lambda: primitives.read_bound_login(plan, owner_sha,
-            Path(value['login_source']), root/'native-plan'), spans)['status']
-
+    from scripts import owner_week_login_binding as login_binding
     authorization_current(authorization, int(time.time()))
-    measured(root, 'login-install', lambda: primitives.install_bound_login(plan, owner_sha,
-        Path(value['login_source']), root/'native-plan', route, login_read), spans)
+    login_context = login_binding.DisposableLoginContext(value, root, previous, candidate, composition,
+                                                        authorization, switch_admission)
+    measured(root, 'login-install', lambda: login_binding.execute(login_context, spans), spans)
     authorization_current(authorization, int(time.time()))
     component_admission_current(switch_admission, plan)
     measured(root, 'switch-dispatch', recovery.rebind, spans)

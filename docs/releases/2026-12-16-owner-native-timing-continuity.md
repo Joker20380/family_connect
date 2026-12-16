@@ -1,5 +1,161 @@
 # OWNER native R2 — continuity and composition, 16 December
 
+## LOGIN-CONTRACT-BINDING-R1 — lifecycle corrections and executable binding
+
+Base819b3ece189c54f4643c03ae3c4e6f8c03f3960e. Same session/worktree; no delegation. New VM/images/
+authority/component/bounded/natural-run **0**, production mutations **0**. Frozen helpers/pins and
+historical06/07/39/40/41 outcomes are unchanged. No replay, rollback, raw-image copying or repacking.
+
+### Current production, one due-triggered read-only block
+
+At entry20:09:23UTC, due19:50:41 had passed. One bounded read-only block used the accepted NEW adapter/
+plan and unchanged strict helper, with its existing90s bounded wait; no observer duplication/tick wait.
+
+| Check | Independently observed result |
+| --- | --- |
+| RU clock / strict snapshot |20:09:42 / **20:09:52UTC** |
+| Real new scheduled issuance |`scheduled-1797451505-d4cda2ec58c4e05c`, different from baselineedc81afb |
+| Transaction / terminals / owners |COMMITTED, commit_decided; CLEANED verified3/3, owners absent3/3 |
+| Installed material / validation |Leaf/CRL27602, signatures/trust/floors and both directories verified |
+| Expiry / headroom / due |17December00:05:34UTC /14142s /16December22:35:34UTC |
+| Latest completed renewal |20:05:05–20:06:14UTC, invocationd1f712c30bcd490ca908994f7ef94171 |
+| Latest completed directory |20:09:08–20:09:13UTC, invocationebe4edfda8cc4aca88511d39e4cb561a |
+| NEW OWNER |Active/running PID1038539, invocation6909ee0035c34e358862be30371abf59, NRestarts0 |
+| Consumers / timers |Four bindings plus live HTTP/load; renewal/directory active/waiting, definitions retained |
+
+Service success is not the issuance proof: strict reconciled the actual new generation/material.
+Current transaction intents are covered, not a global orphan-intent inventory. Product rows/client
+traffic are not newly qualified; NL2 traffic remains a separate FAIL. No manual renewal, restart,
+reload, repair, grant/authority change or second strict query. Production259.5 reload remains NOT_RUN.
+
+### Deterministic RED and corrected lifecycle
+
+Private `reproduce.py` ran original819b3ece methods, with only external observation boundaries isolated.
+The real child wrote stderr and exited23. A process-start boundary explicitly waited/reaped before
+the actual `/proc/<pid>/exe` read; no sleep lottery. Original run_child raised FileNotFoundError,
+left failure=None and only installer.intent.json; exit/stderr were recoverable solely by the diagnostic
+caller. Original close also returned normally after closing a pipe occupying its lost pidfd number.
+`red.json` preserves both observations; these are not historical-operation reclassifications.
+
+Corrected spawn, identity registration, communication and finalization share one failure boundary.
+Popen failure returns no child handle (not a fabricated exit/reap); early exit/signal and failed identity
+reads retain actual returncode/signal, bounded stdout/stderr and reap status. Pipe output is drained
+with at most4MiB retained per stream; truncation refuses acceptance. Timeout terminates the owned child
+group and performs bounded reap/drain. Unconfirmed cleanup is UNKNOWN. Primary error is latched;
+diagnostic-publication errors are separate and have a best-effort finalization record. If all storage
+writes fail, in-memory diagnostics/previous durable intent remain, never a successful terminal.
+
+OwnedPidfd holds a private duplicate of the original kernel object, checks descriptor type/device/inode,
+and latches detected loss. It never substitutes the duplicate/new pidfd to continue acceptance. Close
+only closes matching owned objects, leaves a reused pipe/socket untouched and is idempotent. The trust
+model is the existing trusted controller: no hostile concurrent same-process close/dup2 is claimed to
+be prevented. Its own close paths are serialized. Normal close releases both descriptors without leaks.
+
+Cleanup shuts down a pending socket request and checks that its worker actually ended. A timed join
+with a live worker returns worker_stopped=false, retains its pidfd and latches UNKNOWN. Repeated cleanup
+can finish after that worker stops. Even a late refusal after native validation prevents a component
+login resolution/receipt and the subsequent switch. Cleanup success never changes an operation outcome.
+
+### Executable call map and real context provenance
+
+`tail.component_tail → post_setup_collection → existing signed component authorization →
+DisposableLoginContext → measured(login-install) → login_binding.execute → derivative installer →
+LifetimeController → independent LOGIN_READBACK → DisposableComponentAcceptance → verified cleanup →
+command resolution + existing component receipt → existing rebind/status/bindings/timer-restoration`.
+
+The production backend/primitives/accepted installer/native acceptance remain untouched. Only the
+disposable component call site selects the new implementation; it no longer calls install_bound_login
+or read_bound_login. No global monkeypatch or dispatch through the former login implementation.
+
+| Input / boundary | Actual source and enforced binding |
+| --- | --- |
+| Plan/config/operation/target |Existing native-plan bytes/SHA, candidate generation,0400 owner config, actual OWNER unit |
+| Original collect clock |Existing post-setup-collection started_monotonic_ns and boot_id; signed inventory hash; exactly the same component admission120s |
+| Scope/admission |Existing root-owned fixture marker, UID993/home/runtime, exact role network, capsule and existing test-anchor signature; production credentials excluded |
+| Source custody |46-file capsule verification and30 real import origins under /opt/fc-source; frozen inputs and new derived hashes distinct |
+| Installer / reader argv |`/usr/bin/python3 -I <native-plan>/owner-package/scoped-login.py --install`; `/usr/bin/python3 -I -c <unchanged LOGIN_READBACK>` |
+| Reader payload |Exact script path and hash of newly rendered derivative; no former login bytes fallback |
+| Intent/resolution |Existing measured login-install intent; actual command/admission/intent hashes in native envelope, one-shot live witnesses, component-only resolution; no APPLIED/full-R2 stage |
+| Runtime prerequisites |Required libsystemd symbols, pidfd, UID993 /run/user/993 mode0700/private manager, exact requested systemd properties/typed reads |
+
+DisposableLoginContext checks the actual persisted collection/plan, existing signed authorization,
+source capsule and sandbox network. It does not manufacture a full StageExecutor execution context.
+Controller creation reuses that verified context's collect_ns; it does not start a new deadline.
+The separately named SourceOfflineContext is accepted only at the existing isolated-container test
+boundary and is rejected by DISPOSABLE_COMPONENT controller/acceptance. Neither a mode string nor a
+JSON object grants admission. Separate acceptance classes share substantive predicates; no offline
+verdict is relabeled physical/full-R2 acceptance. Production callers still use their original guards.
+
+The binding manifest records module paths/origins/hashes, frozen tool/login inputs, review require/
+digest/command_record function hashes, protocol bytes, derivative bytes, transformed native method,
+and exact argv/payloads. All new lazy imports are explicitly covered and regression-checked. Existing
+frozen dynamic helpers retain their original pins. Protocol remains v3; binding schema is
+`fc-disposable-login-binding-v1`, with distinct source hashes rather than borrowed acceptance.
+
+### Checks and remaining qualification boundary
+
+**223 targeted pytest cases PASS**: lifecycle, binding, contract, component, image/capsule checks and
+affected original adapter/native predicates. Real OS regressions cover deterministic exit23/signal/
+identity loss, Popen failure, diagnostic-write failure, pipe/socket FD reuse, sticky descriptor loss,
+repeat close, real worker termination versus join timeout, bounded output and timeout/reap/no replay.
+
+Final sealed isolated systemd259.9 run passes **17 prior composition cases +3 bound-composition cases**
+(positive, lost ACK, late foreign request), and preserves **five reload/enable scenarios**. The positive
+bound path executes the shared new binding pipeline, actual installer/catalog/readers/native predicates
+and schema round trip. Both negative bound paths leave no resolution or component receipt; no next
+effect executes. Real manager/processes/FDs/IPC/files are used. Explicit substitutions: inert OWNER,
+agent-selection/logind boundaries, synthetic SOURCE_OFFLINE context, and child wrapper for those
+OS/auth boundaries. Intended exact argv/payloads are recorded independently of wrapper argv. This is
+not UID993 guest admission, actual SSH/PAM/transport qualification or full component performance.
+
+Retained failed diagnostics include a too-long Unix socket test path, a test-only NUL environment
+address, and an initial overly eager closure importer loading an unused host-only test module without
+control. Final closure covers real top-level imports plus the enumerated new lazy dependencies;
+the actual new pipeline was rerun on sealed bytes. These were source/offline iterations, not VM attempts.
+
+- SOURCE: lifecycle fixes and exact disposable call site/manifest implemented; original guards preserved.
+- OFFLINE: targeted tests and real isolated four-participant/binding integration qualified as described.
+- PHYSICAL: NOT_RUN; no new VM/image/authority or component/bounded/natural-run.
+- PRODUCTION: fresh material/control proof20:09:52, mutations0; candidate not installed.
+
+Ready for review/delivery into a freshly authorized exact component, not automatic physical dispatch.
+There is no remaining unimplemented login linkage primitive. Remaining gates are the fresh disposable
+operation/authority/images, actual post-image storage/admission/UID993 checks and physical qualification.
+Successful exact login/drain/SWITCH timings, variability, missing full StageExecutor costs and120s
+collect→SWITCH budget remain UNKNOWN; container durations are not substitutes. **R2 NOT_ACCEPTED**.
+
+### Source identity and preservation
+
+| Source | SHA256 |
+| --- | --- |
+| owner_week_login_contract.py |833a856e3dc6af27c8910c1a669566f2b72a08d0a71b33ce07c191ab22396e17 |
+| owner_week_login_lifecycle.py |0f075535bfaa872276378e5c4da1d0b66860fc384e91bc605f784db57dfd55ab |
+| owner_week_login_binding.py |c93d4ec371747ce0c75a622ba247f3324539d9bc84c14054bc30482ae00d7841 |
+| owner_week_login_contract_adapter.py |73feaced6b1a1570e3003613457b81c557f249cc358ff4a6a9974725276fe8cd |
+| owner_week_tail_component.py |0f717aff736b95e500fc58845606030ed04fe93adada7cc24dbb97e0e4a761d7 |
+| owner_week_issuance_runtime.py |14f7633da132b5d77a74db6f5083cd3961b7a0e88e5619d81373f0a33ccd748d |
+
+Private retained root: `/mnt/data/family-connect-work/exact-tail-component-20261216/login-contract-binding-r1/`.
+`source-manifest.json`, read-only46-file source capsule, test-source manifest/copies and final
+`sealed/binding-positive/login-v3/composition.json` bind the exact bytes and integration evidence.
+No private observations, state, keys or source capsule enter Git.43pins,65 historicalCAS manifests,
+21 archived-image hashes,459 historical files and executed07's40-file capsule rechecked unchanged.
+OLD uses its already-retained failed baseline, not a fabricated live status. NEW identity, original
+containers and SSH-agent preserved; no authority removed or old outcome altered.
+
+Four own stopped diagnostic containers retired after exit/PID0 checks; no shared images/volumes
+deleted. Six own completed scratch trees (31,498,240B) removed after process/fd/map/mount/loop and
+active-container reference checks. Retained evidence/source19,173,376B at20:28:43UTC.
+
+| Snapshot | LinuxData free bytes / inodes | Root free bytes / inodes |
+| --- | --- | --- |
+| Entry20:09:23UTC |15,179,579,392 /18,532,966 |10,590,728,192 /8,574,983 |
+| Closeout20:28:43UTC |15,160,291,328 /18,531,780 |10,577,854,464 /8,575,550 |
+
+Whole-filesystem free deltas: Data−19,288,064B, root−12,873,728B; concurrent host writes are not
+attributed to this task. Later small documentation/Git/publication writes are outside this snapshot.
+No archive scratch on root and no post-image admission claim: no images were prepared in this block.
+
 ## LOGIN-INVARIANCE-CONTRACT-R1 — coordinated source/offline candidate
 
 Base626676ef415dbd42bc976866bb65635d3f6f0f40. Single session, existing worktree/branch. New VM,

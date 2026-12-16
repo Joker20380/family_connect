@@ -9,8 +9,10 @@ import os
 from pathlib import Path
 import subprocess
 import signal
+import socket
 import sys
 import time
+from types import SimpleNamespace
 
 sys.path.insert(0, '/code')
 from scripts import owner_week_login_contract as lifetime
@@ -19,6 +21,8 @@ from scripts import owner_week_login_systemd_probe as probe
 from scripts import owner_week_backend_primitives as primitives
 from scripts import owner_week_production_contract as contract
 from scripts import owner_week_successor as core
+from scripts import owner_week_login_binding as binding
+from scripts import owner_week_tail_component as tail
 
 
 def child(role, source, fault):
@@ -56,7 +60,7 @@ def child(role, source, fault):
     return 0
 
 
-def setup(index, evidence):
+def setup(index, evidence, *, write_login=True):
     root = Path('/tmp') / ('login-contract-' + str(index))
     root.mkdir(mode=0o700)
     for name in ('owner-package', 'journal'):
@@ -93,8 +97,9 @@ def setup(index, evidence):
     plan['_sha256'] = core.digest(raw_plan)
     raw = adapter.render(Path('/frozen.py').read_bytes(), plan, core.digest(core.canonical(config)))
     source = package / 'scoped-login.py'
-    source.write_bytes(raw)
-    source.chmod(0o400)
+    if write_login:
+        source.write_bytes(raw)
+        source.chmod(0o400)
     namespace = dict(__name__='_source_setup', __file__=str(source))
     exec(compile(raw, str(source), 'exec'), namespace)
     argv = namespace['command'](plan['local']['agent_socket'])
@@ -187,7 +192,7 @@ def scenario(index, fault, output):
                       stages=[] if controller is None else controller.sequence)
     finally:
         if controller is not None:
-            try: controller.close()
+            try: result['cleanup'] = controller.close()
             except OSError as error: result['descriptor_close'] = str(error)
         result['files'] = {name: dict(present=path.exists(), sha256=hashlib.sha256(path.read_bytes()).hexdigest()
             if path.is_file() else None) for name, path in namespace['r2_paths']().items()}
@@ -222,6 +227,49 @@ def collector_death(output):
     return result
 
 
+def bound_composition(index, fault, output):
+    evidence = output/('binding-'+fault)
+    plan, candidate, source, namespace = setup(index, evidence, write_login=False)
+    started = time.monotonic_ns()
+    admission = dict(full_r2_admission=False, collected_monotonic_ns=started, expires_monotonic_ns=started+120000000000)
+    calls = []
+    def boundary(controller, role, argv, payload):
+        calls.append(dict(role=role, intended_argv=argv, payload_sha256=core.digest(payload or b'')))
+        value = controller.run_child(role, [sys.executable, '-I', '-B', '/runner.py', '--child', role, str(source), fault],
+                                     input=payload)
+        if fault == 'late-peer' and role == 'reader':
+            original = controller.close
+            def close_after_foreign_request():
+                with socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET) as peer:
+                    peer.settimeout(3)
+                    peer.connect(controller.address)
+                    peer.sendall(b'{}')
+                    assert b'UNKNOWN_NO_REPLAY' in peer.recv(65536)
+                return original()
+            controller.close = close_after_foreign_request
+        return value
+    context = binding.SourceOfflineContext(dict(login_source='/frozen.py'), evidence, candidate,
+        dict(plan=plan, route=SimpleNamespace(write_new=namespace['write_new'], GRANT_CLEANUP='offline-unused-cleanup')),
+        admission, boundary)
+    result = dict(scope='SOURCE_OFFLINE_ONLY', calls=calls)
+    try:
+        result['accepted'] = tail.measured(evidence, 'login-install', lambda: binding.execute(context, []), [])
+        result['outcome'] = 'SOURCE_OFFLINE_COMPOSITION_CONFIRMED'
+        assert result['accepted']['qualification'] == 'SOURCE_OFFLINE_ONLY'
+    except Exception as error:
+        result.update(outcome='UNKNOWN_NO_REPLAY', reason=type(error).__name__+':'+str(error))
+    finally:
+        for unit in (plan['paths']['owner_unit'], namespace['LAUNCHER_UNIT']):
+            subprocess.run(['systemctl', '--user', 'stop', unit], capture_output=True)
+    result['resolution'] = (evidence/'login-v3/native-command.resolution.json').exists()
+    result['terminal'] = (evidence/'login-install.component-receipt.json').exists()
+    assert result['outcome'] == ('SOURCE_OFFLINE_COMPOSITION_CONFIRMED' if fault == 'positive' else 'UNKNOWN_NO_REPLAY'), result
+    assert result['terminal'] == result['resolution'] == (fault == 'positive')
+    assert [value['role'] for value in calls] == (['installer'] if fault == 'lost-ack' else ['installer', 'reader'])
+    lifetime.write_new(evidence/'result.json', result)
+    return dict(case='binding-'+fault, outcome=result['outcome'], resolution=result['resolution'])
+
+
 def main():
     if not (Path('/.dockerenv').exists() and os.environ.get('FC_LOGIN_SYSTEMD_DISPOSABLE') == 'review-only'
             and os.environ.get('XDG_RUNTIME_DIR') == '/run/user/1000' and os.geteuid() == 1000
@@ -236,6 +284,8 @@ def main():
              'raw-contradiction', 'foreign-nonce', 'foreign-peer']
     results = [scenario(index, fault, output) for index, fault in enumerate(cases, 1)]
     results.append(collector_death(output))
+    binding_results = [bound_composition(101, 'positive', output), bound_composition(102, 'lost-ack', output),
+                       bound_composition(103, 'late-peer', output)]
     expected_stages = dict(positive=7, long=7, partial=2, **{'lost-ack':3, 'forged-proof':7,
         'raw-contradiction':7, 'foreign-peer':5})
     for value in results:
@@ -247,7 +297,7 @@ def main():
     assert 'FORGED_FOREIGN_OR_REUSED_WITNESS' in next(value['reason'] for value in results if value['case']=='forged-proof')
     assert 'OUTER_RAW_OBSERVATION_CONTRADICTION' in next(value['reason'] for value in results if value['case']=='raw-contradiction')
     probe.run(output/'reload-five', Path('/frozen.py'), Path('/code/scripts/owner_week_login_invariance_review.py'))
-    lifetime.write_new(output/'summary.json', dict(cases=results, provenance=adapter.provenance(),
+    lifetime.write_new(output/'summary.json', dict(cases=results, binding_cases=binding_results, provenance=adapter.provenance(),
         manager=probe.command(['/usr/lib/systemd/systemd', '--version']), manager_sha256=probe.sha('/usr/lib/systemd/systemd'),
         systemctl_sha256=probe.sha('/usr/bin/systemctl'), substitutions=['inert OWNER and config, no credentials/authority',
         'agent selection boundary returns inert path; no authentication acceptance', 'logind Linger=no boundary',

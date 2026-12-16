@@ -11,6 +11,8 @@ from scripts import owner_week_command_acceptance as native
 from scripts import owner_week_login_contract as contract
 from scripts import owner_week_login_systemd_probe as probe
 from scripts.owner_week_login_invariance_review import require
+from scripts import owner_week_login_invariance_review as review
+from scripts import owner_week_login_lifecycle as lifecycle
 
 
 def replace_once(source, before, after):
@@ -25,7 +27,7 @@ def provenance():
             '57bd00d2ebb3cd0cadd429f3f34e3d28871010c263f41206dd497ba44a8b677f', 'FROZEN_DERIVATION_INPUT_CHANGED')
     return dict(schema=contract.SCHEMA, production_admission=False,
         sources={module.__name__: hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest()
-                 for module in (original, native, contract, probe)},
+                 for module in (original, native, contract, probe, review, lifecycle)},
         adapter_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
 
 
@@ -82,7 +84,7 @@ def acceptance_method():
     return namespace['login']
 
 
-class SourceOfflineAcceptance(native.NativeCommandAcceptance):
+class BoundLoginAcceptance(native.NativeCommandAcceptance):
     login = acceptance_method()
 
     def __init__(self, *arguments, login_contract, **keywords):
@@ -93,11 +95,12 @@ class SourceOfflineAcceptance(native.NativeCommandAcceptance):
 
     def verify(self, command, intent, evidence, now):
         require(command.stage == 'PREPARE_LOGIN_LAUNCHER', 'LOGIN_ONLY_SOURCE_CANDIDATE')
+        require(self.login_contract.mode == self.controller_mode, 'LOGIN_ACCEPTANCE_MODE_MISMATCH')
         require(not self.login_contract.consumed and self.login_contract.failure is None,
                 'UNKNOWN_OR_CONSUMED_NO_REPLAY')
         try:
             result = super().verify(command, intent, evidence, now)
-            result.update(schema=contract.SCHEMA, qualification='SOURCE_OFFLINE_ONLY',
+            result.update(schema=contract.SCHEMA, qualification=self.qualification,
                           production_admission=False, full_r2_acceptance=False,
                           acceptance_source_sha256=self.source_sha256,
                           acceptance_method_sha256=type(self).login.source_sha256)
@@ -105,6 +108,26 @@ class SourceOfflineAcceptance(native.NativeCommandAcceptance):
         except Exception as error:
             self.login_contract.refuse(error)
             raise
+
+
+class SourceOfflineAcceptance(BoundLoginAcceptance):
+    controller_mode = 'SOURCE_OFFLINE'
+    qualification = 'SOURCE_OFFLINE_ONLY'
+
+
+class DisposableComponentAcceptance(BoundLoginAcceptance):
+    controller_mode = 'DISPOSABLE_COMPONENT'
+    qualification = 'DISPOSABLE_COMPONENT_READBACK_NOT_FULL_R2'
+
+    def verify(self, command, intent, evidence, now):
+        from scripts.owner_week_login_binding import DisposableLoginContext
+        context = self.login_contract.execution_context
+        require(type(context) is DisposableLoginContext and context.collect_ns == self.login_contract.collect_ns,
+                'LOGIN_DISPOSABLE_ACCEPTANCE_CONTEXT')
+        context.check()
+        result = super().verify(command, intent, evidence, now)
+        context.check()
+        return result
 
 
 LOGIN_READBACK = native.LOGIN_READBACK

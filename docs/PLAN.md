@@ -23,6 +23,25 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+**LOGIN-CONTRACT-BINDING-R1 — selected source/offline block complete.**
+Base819b3ece; no VM/images/authority/component/bounded/natural-run and production mutations0.
+Fresh20:09:52 strict: scheduled-1797451505-d4cda2ec58c4e05c, COMMITTED/CLEANED3/3, CRL27602,
+expiry17December00:05:34UTC, next due16December22:35:34UTC. NEW bindings/timers verified; no renewal.
+Early child exit and reused pidfd reproduced/fixed, including bounded diagnostics, sticky UNKNOWN,
+first-cause retention, real reap, foreign-FD protection and honest worker shutdown.223 targeted tests
+plus final20 container composition cases/five reload scenarios; no production259.5 qualification.
+
+Exact disposable tail now calls the new source-bound installer/controller/readers/acceptance through
+existing sandbox gates, signed component authorization and original post-setup collect120s. No new
+admission clock, synthetic full-R2 ledger or production caller switch. Source capsule46 files, actual
+import closure30 modules; reviewed helper functions and derived method/protocol hashes explicit.
+Dependencies before next experiment: review/delivery of these distinct bytes, fresh authorized
+disposable operation/authority/images and actual post-image storage/admission checks. UID993 full
+guest boundary and physical tail remain NOT_RUN, G/variability/StageExecutor overhead UNKNOWN.
+Source/offline binding is prepared, not physical/full120s acceptance. No automatic component42/43 or
+natural-run; R2 NOT_ACCEPTED. Preserve old outcomes/authority; no other queued task starts.
+
+**Earlier completed block:**
 **LOGIN-INVARIANCE-CONTRACT-R1 — selected source/offline composition complete.**
 Base626676ef; same session/worktree, production mutations0, new VM/images/authority/component/
 bounded42/43/natural-run0. Fresh18:35:31 strict confirms new scheduled-1797441601-edc81afba6adbb6a,

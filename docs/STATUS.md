@@ -1,6 +1,41 @@
 # Текущее состояние / Current state
 
-## Current16December — LOGIN-INVARIANCE-CONTRACT-R1, source/offline composition
+## Current16December — LOGIN-CONTRACT-BINDING-R1, source/offline bound
+
+Base819b3ece; same session/existing worktree. New VM/images/authority/component/bounded/natural-run0,
+production mutations0. Due19:50:41 had passed at entry. One NEW-bound unchanged strict check at
+**20:09:52UTC** confirms real scheduled-1797451505-d4cda2ec58c4e05c, COMMITTED/CLEANED3/3/no owners,
+CRL27602 and installed material/trust/floors/directories. Expiry17December00:05:34UTC,14142s remaining,
+next due16December22:35:34UTC. NEW OWNER PID1038539/invocation unchanged; four bindings, HTTP/load,
+timers verified. No renewal/restart/reload/observer replay. Historical orphan-intent inventory and
+client traffic are not newly qualified; NL2 traffic FAIL remains separate.
+
+Both review defects reproduced on819b3ece using real child/FDs and deterministic ordering: exit23
+before exe read lost internal failure/diagnostics; stale pidfd number closed a foreign pipe. Fixed
+spawn→registration→execution reconciliation retains bounded output, actual exit/signal/reap and first
+cause separately from publication/cleanup errors. Owned pidfd uses a private duplicate/object binding;
+detected loss is sticky, foreign descriptors are not closed, repeated cleanup is safe. Pending worker
+cleanup must actually terminate; otherwise UNKNOWN with owned descriptor retained, never fake success.
+
+Executable disposable binding now connects the original post-setup collect clock and existing signed
+test admission to derivative installer, live controller, independent reader, component-only native
+acceptance and existing component intent/receipt path. No synthetic full-R2 context or APPLIED ledger.
+SOURCE_OFFLINE and DISPOSABLE_COMPONENT have distinct context/acceptance classes; strings/JSON do not
+authorize execution. The original120s clock, expiry, command/files/unit/lifetime guards remain intact.
+46-file source capsule/30 actual import origins and function/protocol/derived hashes are retained;
+frozen sources/pins and production callers stay unchanged. Exact component no longer dispatches the
+old login implementation. Late UNKNOWN prevents even a login resolution and subsequent switch.
+
+223 targeted tests pass; final isolated259.9 run has17 prior composition cases plus3 bound-composition
+cases and five reload/enable scenarios. Explicit auth/logind/context substitutions remain offline.
+SOURCE/OFFLINE ready for reviewed fresh component delivery; physical UID993/admission integration and
+exact login/drain/SWITCH timings are NOT_RUN/UNKNOWN. Production259.5 reload unqualified;120s budget
+not closed, R2 NOT_ACCEPTED. No new physical run automatically authorized.43pins/65 historicalCAS/
+21 archives/459 files/executed07 capsule preserved. Four own stopped test containers and31,498,240B
+scratch retired after reference checks; retained19,173,376B. At20:28:43UTC Data15,160,291,328B/
+18,531,780 inodes and root10,577,854,464B/8,575,550 inodes free. Full manifest/call map in16December report.
+
+## Earlier16December — LOGIN-INVARIANCE-CONTRACT-R1, source/offline composition
 
 Selected from626676ef, single session/worktree. New VM/images/authority/component/bounded/natural-run0;
 production mutations0. One NEW-bound read-only block18:35:25–18:35:34UTC, unchanged strict helper:
