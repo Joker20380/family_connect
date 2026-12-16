@@ -63,3 +63,20 @@ def test_native_timing_covers_direct_entrypoint_and_frozen_remote_calls(tmp_path
     assert {record['binding']['node'] for record in remote} == {'RU', 'NL1', 'NL2'}
     assert len({record['span'] for record in records}) == len(records)
     assert all(record['binding']['operation'] == 'offline-only' for record in remote)
+
+
+def test_prepared_boundary_diagnostics_keep_both_clocks(tmp_path, monkeypatch):
+    monkeypatch.setattr(Path, 'home', classmethod(lambda cls: tmp_path))
+    request = tmp_path / 'request.json'
+    request.write_text('{}')
+    request.chmod(0o600)
+    scope = {'__name__': backend.__name__}
+    exec(compile('def boundary(stage):\n prepared_reason="EXPIRED_OR_FUTURE"\n prepared_age_ns=1300000000\n prepared_wall_age=2\n',
+        backend.__file__, 'exec'), scope)
+    with execution.native_execution_timing(request):
+        scope['boundary']('VERIFY_NEW_ROUTE')
+    records = [json.loads(line) for line in next(tmp_path.glob('execution-timing-*.jsonl')).read_text().splitlines()]
+    boundary = next(record for record in records if record['name'].endswith(':boundary'))
+    assert boundary['binding']['stage'] == 'VERIFY_NEW_ROUTE'
+    assert boundary['prepared_boundary'] == dict(prepared_reason='EXPIRED_OR_FUTURE',
+        prepared_age_ns=1300000000, prepared_wall_age=2)

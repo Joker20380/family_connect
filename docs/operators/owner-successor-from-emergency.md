@@ -84,6 +84,11 @@ confirmed termination. Real user-systemd installation/logout/relogin for this so
 
 ### Native completion matrix
 
+[16December current continuity/composition checkpoint](../releases/2026-12-16-owner-native-timing-continuity.md):
+new preparation changes are SOURCE/OFFLINE only, physical42 NOT_RUN; the accepted physical rows below
+are unchanged. Exact tail fixture/performance remains a gate, not a NOT_IMPLEMENTED claim about the
+already implemented login, rebind or independent validator sources.
+
 Current16December UTC, not the historical R1 implementation table. All rows have scoped source/offline
 implementation. Bounded41/53c59dce is FAIL/UNKNOWN after its only authorized attempt. Original collect
 1797379131/expiry1797379251; first guard EFFECT_AFTER_ADMISSION during qualification terminal validation,

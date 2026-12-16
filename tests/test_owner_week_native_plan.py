@@ -559,6 +559,45 @@ def test_scoped_prepare_readback_uses_bound_resources_without_effect_authorizati
     assert calls[0][4]['timeout'] == 30
 
 
+@pytest.mark.parametrize('changed', [False, True])
+def test_readback_shares_preparation_but_revalidates_inputs_after_read(native_package, emergency, monkeypatch, changed):
+    from dataclasses import asdict
+    package = native_package
+    reader = primitives.PinnedPrimitives(package['tools'], emergency['root'], package['directory'],
+        emergency['manifest']['login_source']['path'],
+        scoped={name: package[name] for name in ('candidate', 'previous', 'sources')})
+    composition = reader.scoped_composition()
+    command = reader.commands(package['candidate'])['STAGE_NEW_ROUTE'][0]
+    intent = dict(admission_sha256='1' * 64, stage_intent_sha256='2' * 64, command=asdict(command))
+    calls = []
+    def checked_composition():
+        calls.append('inputs')
+        if changed and 'read' in calls:
+            raise core.Rejected('NATIVE_COMPOSITION_PLAN_CHANGED')
+        return composition
+    original_catalog = reader._commands
+    def catalog(candidate, current):
+        calls.append('catalog')
+        assert current is composition
+        return original_catalog(candidate, current)
+    def remote(*args, **kwargs):
+        calls.append('read')
+        return dict(read_only=True)
+    monkeypatch.setattr(reader, 'scoped_composition', checked_composition)
+    monkeypatch.setattr(reader, '_commands', catalog)
+    monkeypatch.setattr(composition['route'], 'remote_json', remote)
+    if changed:
+        with pytest.raises(core.Rejected, match='NATIVE_COMPOSITION_PLAN_CHANGED'):
+            reader.read_command(command, intent)
+    else:
+        assert reader.read_command(command, intent)['observation'] == dict(read_only=True)
+    assert calls == ['inputs', 'catalog', 'read', 'inputs']
+    calls.clear()
+    if not changed:
+        reader.read_command(command, intent)
+        assert calls == ['inputs', 'catalog', 'read', 'inputs']
+
+
 def test_offline_qualification_reader_observes_publication_before_gateway_batch(native_package, emergency, monkeypatch):
     from dataclasses import asdict
     value = native_package

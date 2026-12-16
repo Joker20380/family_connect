@@ -293,6 +293,10 @@ class PinnedPrimitives:
         return 'ORIGINAL_LIVE_ADMISSION_CURRENT'
 
     def commands(self, candidate):
+        composition = self.scoped_composition() if self.scoped is not None else None
+        return self._commands(candidate, composition)
+
+    def _commands(self, candidate, composition):
         value = candidate.value
         generation = value['generation']
         roots = generation['carriers']['roots']
@@ -334,7 +338,6 @@ class PinnedPrimitives:
                 'fc_week_verify.' + function, (), (root + '/plan.json',), False,
                 core.TOOL_HASHES['fc_week_verify.py'])]
         if self.scoped is not None:
-            composition = self.scoped_composition()
             native = composition['route']
             plan = composition['plan']
             recovery = composition['recovery']
@@ -468,16 +471,18 @@ class PinnedPrimitives:
         return self.scoped_composition()['recovery']
 
     def command_acceptance(self, stage_intent=None):
-        from scripts import owner_week_login_adapter
-        self.verify_sources()
         core.require(self.scoped is not None, 'SCOPED_COMMAND_ACCEPTANCE_REQUIRED')
         composition = self.scoped_composition()
+        return self._command_acceptance(stage_intent, composition, None)
+
+    def _command_acceptance(self, stage_intent, composition, catalog):
+        from scripts import owner_week_login_adapter
         login = owner_week_login_adapter.render(core.read_bound(self.login_source, core.binding(self.login_source)),
             composition['plan'], contract.sha(self.scoped['candidate'].value['generation']['owner']))
         return command_acceptance.NativeCommandAcceptance(self.scoped['candidate'], composition['plan'],
             composition['route'].GRANT_CLEANUP, stage_intent, login_source=login,
             route_cleanup_source=composition['route'].ROUTE_CLEANUP,
-            dependencies=self.command_dependencies(stage_intent), consumer_manifest=composition['recovery'].manifest,
+            dependencies=self._command_dependencies(stage_intent, composition, catalog), consumer_manifest=composition['recovery'].manifest,
             consumer_provenance=composition['recovery'].provenance,
             worker_parts=(composition['route'].REMOTE_COMMON, composition['recovery'].remote_source,
                           composition['recovery'].rebind_worker_source), inventory=self.execution_inventory,
@@ -486,6 +491,10 @@ class PinnedPrimitives:
                 executor=self.execution_executor))
 
     def command_dependencies(self, stage_intent):
+        composition = self.scoped_composition()
+        return self._command_dependencies(stage_intent, composition, None)
+
+    def _command_dependencies(self, stage_intent, composition, catalog):
         prerequisites = {'VERIFY_NEW_ROUTE': ('PREPARE_NEW_GENERATION', 'STAGE_NEW_ROUTE'),
             'RESTORE_OWN_TIMERS': ('SWITCH_CONSUMERS',),
             'OBSERVE_SCHEDULED_SERVICES': ('SWITCH_CONSUMERS', 'RESTORE_OWN_TIMERS'),
@@ -509,12 +518,14 @@ class PinnedPrimitives:
                      'ROUTE_DEPENDENCY_STAGE_UNKNOWN')
         transition.verify_journal(state['effective_terminals'][:index], candidate, admission, int(time.time()))
         dependencies = {}
+        if catalog is None:
+            catalog = self._commands(candidate, composition)
         for stage in prerequisites[stage_intent['stage']]:
             position = adapter.STAGES.index(stage)
             intent = state['intents'][position]
-            commands = self.commands(candidate)[stage]
+            commands = catalog[stage]
             dispatch = backend.DurableDispatch(root / (str(position).zfill(2) + '-dispatch'), candidate,
-                admission, commands, acceptance=self.command_acceptance(intent), stage_intent=intent)
+                admission, commands, acceptance=self._command_acceptance(intent, composition, catalog), stage_intent=intent)
             proof = dispatch.recovery()
             terminal = state['effective_terminals'][position]
             core.require(proof['substantive_acceptance'] is True, 'ROUTE_DEPENDENCY_PROOF_CHANGED')
@@ -535,15 +546,21 @@ class PinnedPrimitives:
             return [future.result() for future in pending]
 
     def read_command(self, command, intent, *, stage_intent=None):
-        self.verify_sources()
         composition = self.scoped_composition()
+        catalog = self._commands(self.scoped['candidate'], composition)
+        result = self._read_command(command, intent, stage_intent=stage_intent,
+            composition=composition, catalog=catalog)
+        core.require(self.scoped_composition() is composition, 'READBACK_COMPOSITION_CHANGED')
+        return result
+
+    def _read_command(self, command, intent, *, stage_intent, composition, catalog):
         plan = composition['plan']
-        core.require(command in self.commands(self.scoped['candidate'])[command.stage], 'READBACK_COMMAND_CHANGED')
+        core.require(command in catalog[command.stage], 'READBACK_COMMAND_CHANGED')
         if command.stage == 'ACCEPT_NEW_GENERATION':
             from scripts import owner_week_production_backend as backend
             core.require(type(self.execution_executor) is backend.StageExecutor, 'NATIVE_GENERATION_EXECUTOR_REQUIRED')
             observed = self.execution_executor.read_native_generation_observation()
-            return self.command_acceptance(stage_intent).envelope(command, intent, observed)
+            return self._command_acceptance(stage_intent, composition, catalog).envelope(command, intent, observed)
         if command.stage in ('VALIDATE_PREDECESSOR', 'LIVE_PREFLIGHT'):
             previous, manifest = self.read_predecessor()
             observed = dict(operation=plan['operation'], plan_sha256=plan['_sha256'], read_only=True,
@@ -554,10 +571,10 @@ class PinnedPrimitives:
                 core.require(type(self.live_inventory) is preflight.LiveInventory, 'DIRECT_LIVE_COLLECTION_REQUIRED')
                 self.live_inventory.verify(self.execution_inventory['collector'], contract.SOURCE_HASHES['owner_week_preflight.py'])
                 observed['inventory'] = self.execution_inventory
-            return self.command_acceptance(stage_intent).envelope(command, intent, observed)
+            return self._command_acceptance(stage_intent, composition, catalog).envelope(command, intent, observed)
         if command.stage == 'RESTORE_OWN_TIMERS':
             observed = self.read_timer_holds()
-            return self.command_acceptance(stage_intent).envelope(command, intent, observed)
+            return self._command_acceptance(stage_intent, composition, catalog).envelope(command, intent, observed)
         if command.stage in ('OBSERVE_SCHEDULED_SERVICES', 'VERIFY_CURRENT_MATERIAL'):
             material = (composition['verifier'].strict_verify_current(plan)
                         if command.stage == 'VERIFY_CURRENT_MATERIAL' else None)
@@ -572,9 +589,9 @@ class PinnedPrimitives:
                 independent = composition['recovery'].remote(command_acceptance.ISSUANCE_READBACK, timeout=30)
                 core.require(independent['read_only'] is True, 'NATIVE_ISSUANCE_READ_ONLY_REQUIRED')
                 observed['issuance'] = independent['proof']
-            return self.command_acceptance(stage_intent).envelope(command, intent, observed)
+            return self._command_acceptance(stage_intent, composition, catalog).envelope(command, intent, observed)
         if command.stage in ('STAGE_CONSUMERS', 'QUALIFY_CONSUMERS', 'SWITCH_CONSUMERS', 'VERIFY_BINDINGS'):
-            reader = self.command_acceptance(stage_intent)
+            reader = self._command_acceptance(stage_intent, composition, catalog)
             late_carriers = command.stage == 'STAGE_CONSUMERS' and reader.dependencies is not None
             program = command_acceptance.CONSUMERS_READBACK
             if command.stage == 'QUALIFY_CONSUMERS':
@@ -598,7 +615,7 @@ class PinnedPrimitives:
                 observed['gateway_source_read'] = reading
             return reader.envelope(command, intent, observed)
         if command.stage == 'VERIFY_NEW_ROUTE':
-            reader = self.command_acceptance(stage_intent)
+            reader = self._command_acceptance(stage_intent, composition, catalog)
             started = int(time.time())
             snapshots = {}
             requests = [dict(command=entry['command'], intent=entry['intent'],
@@ -628,9 +645,9 @@ class PinnedPrimitives:
             core.require(len(readonly.authenticated_reads) == 1, 'COMMAND_AUTHENTICATED_READ_COUNT')
             reading = dict(readonly.authenticated_reads[0], started_monotonic_ns=started,
                 boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip())
-            return self.command_acceptance(stage_intent).envelope(command, intent, observed, authenticated_read=reading)
+            return self._command_acceptance(stage_intent, composition, catalog).envelope(command, intent, observed, authenticated_read=reading)
         if command.stage == 'PREPARE_LOGIN_LAUNCHER':
-            return self.command_acceptance(stage_intent).envelope(command, intent, self.read_login_observation())
+            return self._command_acceptance(stage_intent, composition, catalog).envelope(command, intent, self.read_login_observation())
         if command.stage == 'STAGE_NEW_ROUTE' and command.name == 'forward':
             request = dict(plan=plan, config_sha256=contract.sha(self.scoped['candidate'].value['generation']['owner']))
             def owner_readback():
@@ -649,7 +666,7 @@ class PinnedPrimitives:
             observed = dict(operation=plan['operation'], plan_sha256=plan['_sha256'], read_only=True,
                 observed_at=second['observed_at'], monotonic_ns=second['monotonic_ns'], boot_id=second['boot_id'],
                 OWNER=second, RU=remote)
-            return self.command_acceptance(stage_intent).envelope(command, intent, observed)
+            return self._command_acceptance(stage_intent, composition, catalog).envelope(command, intent, observed)
         raise core.Rejected('NATIVE_SEMANTIC_STAGE_NOT_IMPLEMENTED')
 
     def read_predecessor(self):

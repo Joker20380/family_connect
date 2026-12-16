@@ -354,10 +354,10 @@ def test_native_remote_reader_keeps_original_bytes_and_measures_local_receipt(gr
     native.scoped = dict(candidate=verifier.candidate)
     native.successor_root = tmp_path
     monkeypatch.setattr(native, 'verify_sources', lambda: None)
-    monkeypatch.setattr(native, 'scoped_composition', lambda: dict(plan=verifier.plan,
-        route=SimpleNamespace(remote_json=remote_json)))
-    monkeypatch.setattr(native, 'commands', lambda candidate: {command.stage: [command]})
-    monkeypatch.setattr(native, 'command_acceptance', lambda stage: verifier)
+    composition = dict(plan=verifier.plan, route=SimpleNamespace(remote_json=remote_json))
+    monkeypatch.setattr(native, 'scoped_composition', lambda: composition)
+    monkeypatch.setattr(native, '_commands', lambda candidate, current: {command.stage: [command]})
+    monkeypatch.setattr(native, '_command_acceptance', lambda stage, current, catalog: verifier)
     before = int(time.time())
     result = native.read_command(command, intent)
     reading = result['authenticated_read']

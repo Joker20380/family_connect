@@ -128,6 +128,6 @@ def test_real_entrypoint_sources_compile(prepared):
     recovery._check_sources()
     for name in ('PREPARE_ROUTE', 'APPLY_GRANTS', 'VERIFY_RU', 'STATUS_REMOTE'):
         compile(recovery.route.REMOTE_COMMON + '\nP={}\n' + getattr(recovery.route, name), name, 'exec')
-    assert '50212' in recovery.route.PREPARE_ROUTE
-    assert '50196' in recovery.route.PREPARE_ROUTE
+    assert str(recovery.plan['emergency']['ports']['nl1']) in recovery.route.PREPARE_ROUTE
+    assert str(recovery.plan['emergency']['ports']['nl2']) in recovery.route.PREPARE_ROUTE
     assert '49212' not in recovery.route.PREPARE_ROUTE

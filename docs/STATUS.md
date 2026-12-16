@@ -1,6 +1,28 @@
 # Текущее состояние / Current state
 
-## Current timing closure — bounded41 FAIL/UNKNOWN, no replay or42
+## Current16December — production read-only; composition checkpoint,42 NOT_RUN
+
+Starting HEAD24aa445c preserved.00:50 observer actually finished00:50:44 strict COMMITTED/CLEANED_CURRENT,
+CRL27595. Fresh10:10:09 strict confirms scheduled-1797411883-583288e3326f2e4f, CLEANED3/3,
+no owners, CRL27598/leaf expiry13:05:13;10:12 OWNER/routes/HTTP/load/timers readbacks confirmed.
+Actual OWNER expiry today13:14:59, HTTP stop13:14:30, grants13:15:00. Two natural periods cannot be
+the continuity plan. Separate exact finite emergency proposal collected/reviewed for current predecessor,
+NEW51212/51196, expiry17December10:00:00; NOT_APPLIED, fresh admission and explicit effect approval needed.
+Private operator review: `/mnt/data/family-connect-work/emergency-owner-review-20261216T1015Z/OPERATOR.md`.
+Production mutations0; NL2 trafficFAIL remains separate. Follow-up read-only observer11:50 is pending,
+not a completed current checkpoint. The00:50 result is no longer represented merely as a preserved process.
+
+Composition source reuses verified preparation within a read/dependency call and revalidates after read;
+no live cache, removed independent terminal, ledger shortcut or120s change. Post41 grant dedup retained.
+Host-only pure preparation median savings .002796/.017022s per measured call/segment; VM savings UNKNOWN.
+Exact login/drain/worker/readback tail has no independently admitted existing component entrypoint:
+physical costs remain UNKNOWN, component attempts0 and bounded42 NOT_RUN rather than a blind repeat.
+Historical41 remains FAIL/UNKNOWN, R2 NOT_ACCEPTED. [Current obligations, measured budget, remaining
+fixture/composition gate and production decision](releases/2026-12-16-owner-native-timing-continuity.md).
+Source gates:280 targeted PASS,12 isolated emergency checks PASS,49-file gate2641PASS/1 root-only skip/
+4 subtests355.93s, isolated actual-root3 tests/7 variants PASS;4 timing tests PASS separately.
+
+## Historical bounded41 timing closure — FAIL/UNKNOWN, no replay
 
 Single session; production mutations0. Executed/published53c59dced37fdef0e738b437b7b7cb4efd46d174
 remains immutable. One bounded41 ran23:55:58–00:01:50UTC, native operation

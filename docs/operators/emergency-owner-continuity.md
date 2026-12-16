@@ -2,6 +2,13 @@
 
 ## Current emergency — 15 December 2026
 
+16December read-only update:00:50 observer actually passed00:50:44 (CRL27595). Fresh10:10:09
+strict scheduled-1797411883-583288e3326f2e4f is CLEANED3/3/current CRL27598, expiry13:05:13;
+10:12 OWNER/routes/timers confirmed. Actual OWNER/HTTP/grant deadlines remain today13:14:59/
+13:14:30/13:15:00. No production mutation. The separately prepared16December finite successor
+is NOT_APPLIED: see the [exact proposal and approval/admission boundaries](../releases/2026-12-16-owner-native-timing-continuity.md).
+The14:25 readings below are historical15December, not current health. NL2 trafficFAIL remains open.
+
 The14December operation below expired and is historical, not the live predecessor or a rollback.
 Actual current operation: `recovery-20261215-133058-8770398f`; plan
 `62e8dc910cbfae487a8800d3903468f74a63879372635fd643f496af654a2a7e`.

@@ -452,7 +452,8 @@ def native_execution_timing(filename):
             'evaluate', 'resolve_locked', 'invoke_locked', 'write_file', 'source_manifest'},
         'owner_week_backend_primitives': {'isolated_readiness', 'authorize_disposable', 'native_plan',
             'verify_sources', 'scoped_composition', '_build_scoped_composition', 'commands',
-            'command_acceptance', 'command_dependencies', 'read_command', 'read_command_batch'},
+            '_commands', 'command_acceptance', '_command_acceptance', 'command_dependencies',
+            '_command_dependencies', 'resolved_native_receipt', 'read_command', '_read_command', 'read_command_batch'},
         'owner_week_operator_approval': {'verify_disposable_environment', 'verify_disposable_signature',
             'read_disposable_targets', 'read_target'},
         'owner_week_native_plan': {'load_bound_plan', 'composition'},
@@ -515,7 +516,7 @@ def native_execution_timing(filename):
             record['finished_monotonic_ns'] = timestamp
             if name.endswith(':boundary'):
                 record['prepared_boundary'] = {key: frame.f_locals.get(key) for key in
-                    ('prepared_reason', 'prepared_age_ns')}
+                    ('prepared_reason', 'prepared_age_ns', 'prepared_wall_age')}
             raw = core.canonical(record) + b'\n'
             with write_lock:
                 written = os.write(descriptor, raw)

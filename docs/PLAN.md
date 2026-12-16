@@ -24,6 +24,17 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,16December UTC.**
+Priority A: preserve actual15December OWNER; read-only10:10 strict CRL27598/CLEANED3/3 and10:12
+route/timer health confirmed.00:50 observer result is strict PASS00:50:44, not merely a saved process.
+Today OWNER13:14:59/HTTP13:14:30 is shorter than full R2 natural waits. Separate exact finite continuity
+proposal is prepared, NOT_APPLIED; explicit effect approval and fresh checked admission are required.
+Priority B: composition preparation refactored/tested; no cached live authorization or terminal shortcut.
+Exact physical tail fixture remains missing; login/drain/SWITCH costs and VM savings UNKNOWN.42 is
+conditionally authorized by the user only after defensible measured budget; its gate is NOT MET.
+No blind42, no43, no natural run.
+[Current budget, obligations and remaining engineering work](releases/2026-12-16-owner-native-timing-continuity.md).
+
+Retained41 baseline (historical facts, not a second active queue):
 TIMING-CLOSURE: authorized bounded41 has been consumed once on53c59dce and is FAIL/UNKNOWN.
 No active VM/native rehearsal; no replay, automatic42 or full natural-run. Production mutations0.
 First refusal EFFECT_AFTER_ADMISSION at qualification stage acceptance: event_at1797379270 >=
@@ -49,7 +60,7 @@ durable intents/fsync, declared process deaths, causal bindings and UNKNOWN/no-r
 authority and all historical outcomes; root is not archive scratch. Final storage/preservation receipt
 confirmed:43 pins,65 CAS manifests, original OWNER/containers/agents/observer unchanged. Temporary audit
 restores and own tests retired; df root10,862,792,704B/Data20,194,500,608B, new retained677,785,600B.
-No second physical attempt is authorized by this queue.
+This queue does not bypass the user's measured-budget gate for42.
 Completion gate unchanged:14 native stages/independent resolutions; OLD/NEW ×4 consumers ×2 NLs;
 HTTP drain/original120s; declared deaths/concurrency/no replay; genuine NEW scheduled issuance and
 strict material; logout/relogin; accepted reader after another natural renewal; independent final

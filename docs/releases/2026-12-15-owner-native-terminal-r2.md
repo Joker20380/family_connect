@@ -1,5 +1,8 @@
 # OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — 15 December
 
+[Current16December continuity/composition checkpoint and budget gate](2026-12-16-owner-native-timing-continuity.md).
+The executed outcomes below are historical and immutable; no42 or natural acceptance supersedes them.
+
 ## 16 December: bounded41 timing closure — FAIL/UNKNOWN, no42
 
 Exactly one authorized attempt executed on published53c59dced37fdef0e738b437b7b7cb4efd46d174;

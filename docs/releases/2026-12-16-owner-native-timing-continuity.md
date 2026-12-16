@@ -1,0 +1,188 @@
+# OWNER native R2 — continuity and composition, 16 December
+
+Single session, existing dad9 checkout; starting published HEAD24aa445c. No new worktree,
+delegation, dispatcher, production mutation or physical42. R2 remains NOT_ACCEPTED.
+This is a source/analysis checkpoint, not a completed physical timing qualification.
+
+## Production and continuity decision
+
+The00:50 observer actually completed00:50:44UTC: scheduled-1797382166-f1310d2a25523c89,
+COMMITTED/CLEANED_CURRENT, CRL27595. This is now historical, not the current health proof.
+Fresh strict10:10:09UTC observes scheduled-1797411883-583288e3326f2e4f,
+COMMITTED/CLEANED3/3, no owners, verified installed leaf/CRL27598, expiry13:05:13UTC;
+headroom10504s. Directory expiry NL1 13:05:42.754/NL2 13:05:44.905UTC. Both bootstrap
+services run without restart.10:12 route/consumer readbacks confirm actual15December OWNER
+active, same PID3671802/invocation, NRestarts0; HTTP/load active, both scheduled timers active,
+writers quiescent/successful. This is control/material health, not a new client traffic test.
+NL2 trafficFAIL remains its separate open incident; NL1's earlier traffic PASS is historical.
+
+Actual current config: OWNER ends today13:14:59UTC, HTTP stop13:14:30, grants/carriers13:15:00;
+1800s headroom boundary12:44:59. About3h remained at the fresh read, less than the approximately
+4h55m of two natural waits alone, before development, native transition and final acceptance.
+Completing R2 is explicitly NOT the continuity strategy. Read-only follow-up is scheduled11:50
+against the working15December plan;11:35:13 is the expected expiry-minus90m threshold, not a
+guaranteed issue timestamp. The actual configured OWNER deadlines above do not depend on it.
+
+Concrete separate emergency proposal:
+`/mnt/data/family-connect-work/emergency-owner-review-20261216T1015Z/OPERATOR.md`.
+New operation recovery-20261216-101544-1f712fb0, plan
+1a9080cf90d2c061838f0bfed449f2891f4dbd8851313c579819d32c9abfe059, exact current predecessor
+62e8dc910cbfae487a8800d3903468f74a63879372635fd643f496af654a2a7e. NEW51212/51196 are separate
+from working OLD50212/50196. New finite expiry17December10:00:00UTC; OWNER09:59:59,
+HTTP09:59:30. Seven native programs match applied15December after explicit port substitution;
+services/verifier/observer are byte-identical. Positive three-node guard, six negative guards,
+43 preserved pins and12 targeted tests checked. New-plan collection/admission observations are
+read-only, not an actual new overlap/cutover. No additional physical continuity acceptance claimed.
+
+10:21 direct admission verified quiet/current state and absence of own resources. Its immutable
+legacy receipt covers42 files; a separate checked current OWNER config supplies the43rd pin.
+The old apply wrapper's literal42 is not a current gate. Fresh strict/admission <180s and all43
+bindings are required immediately before a separately approved apply. This collected plan also
+has first-effect limit10:45:44UTC; after that or any input change, collect/review a new unused plan,
+never extend this one. The private proposal enumerates exact resource ownership, phases,
+independent readbacks, own-timer restoration, no replay and UNKNOWN recovery. OLD remains live
+before cutover. No automatic rollback after uncertain cutover and no premature OLD retirement.
+Production effect scope must be explicitly approved: this block is read-only. Adapter applicability
+is checked; current permission is not being used to conceal an unimplemented adapter.
+
+## Accounting: historical41, not reconstructed40
+
+Original41 collect1797379131, expiry1797379251; operation recovery-20261215-235850-34c704ce.
+Disjoint wall intervals through refusal total139.473228s:
+
+| Interval | Seconds |
+| --- | ---: |
+| Collect and preparation | 8.648960 |
+| Commands, including native calls/local preparation | 51.129557 |
+| Direct command readbacks | 6.909437 |
+| Fresh boundaries, including their nested reads | 37.634814 |
+| Other stage work | 35.150460 |
+
+The last row includes terminal read batches14.517132s and live environment authorization
+reads5.744669s. It is not all CPU or avoidable overhead. Historical40's30.537384s remains UNKNOWN.
+
+### Obligation → callers → actual verification
+
+Counts and inclusive/exclusive seconds below come from41's existing trace. Exclusive is per-thread
+excluding recorded child intervals, NOT additive wall time across threads. No sum of these rows
+is used as a budget. Worker overlap is not demonstrated A/B savings.
+
+| Obligation / callers | Calls; inclusive / exclusive s | Treatment |
+| --- | --- | --- |
+| Fresh authorization: stage entry, command boundary, native_plan | authorize17:9.099/.015; authorize_disposable23:12.435/.005 | Retained at distinct boundaries; no live PASS cache |
+| Signature: authorize, initial acceptance/recovery | 123:3.393/.694 | Current signature/expiry checks retained |
+| RU/NL1/NL2 environment: verify_disposable_environment → read_disposable_targets | 23:11.006/.086; batches23:8.310/8.310 | Already parallel,69 authenticated target reads; worker inclusive20.571 is not wall |
+| Scoped inputs: commands, acceptance, native/read_only_plan, readers | scoped451:13.860/1.738; load_bound_plan466:5.833/4.281; verify_sources733:5.426/5.426 | Share verified immutable preparation within one call; still recheck next read/boundary |
+| Command catalog / acceptance / dependency construction | 168:9.933/3.953;169:9.655/.433;169:2.761/.104 | One catalog/composition through recursive dependency construction; no dependency proof cache |
+| Native receipt: Recovery.fresh/verify route, grant proof, prepare proof | Receipt helper itself not selected in41 trace: count/exclusive UNKNOWN | Post41 grant dedup retained. Current diagnostics now select the helper |
+| Dispatch chain: recovery, resolve, resource/terminal proof | inspect440:35.350/8.258; semantic verify3079:24.986/16.924 | Full chain verification retained, including changed chain/restart. No memoized live evaluation |
+| Stage ledger: inspect_operation | inspect187:.649/.179 | Retained flock and before/after chain checks |
+| Stage-terminal independent checkpoint: accept_command_stage → read_command_batch | accept7:19.007/.127; extra batches14.517 wall | Not merged with earlier effect read or a different boundary |
+| All command read batches | 19:23.376/23.376 | Nested in multiple phases; not an extra23.376s on top of wall table |
+| Durability | fsync1044:2.992/2.992 | Intents, immutable resolutions, fsync and no-replay unchanged |
+
+No safe evidence supports deleting a required checkpoint or reusing an old authenticated PASS
+after an effect, boot/restart, ledger change or boundary change. Ledger verification also checks
+current monotonic freshness; naive evaluation caching is not a pure immutable computation.
+
+### STAGE and qualification
+
+STAGE_CONSUMERS13.001s (40:4.749s, observed spread8.252s): native_plan .510,
+Recovery.fresh5.297, stage RPC7.150. Fresh's NL1/NL2/RU prepare/RU verify calls take
+.353/.329/.357/.274s; intervening time includes local proof preparation. It is not proved CPU
+time, and the difference between40 and41 is not a controlled A/B experiment.
+
+Qualification23.121830s: native_plan .560; first live proof4.640; source-before .330;
+actual four-consumer native qualification10.992; source-after .376; second live proof5.822;
+publication .351; small residual local work. Two live proofs straddle actual probes/publication:
+they cannot be collapsed into one cached result. OLD/NEW/four consumers/both NL coverage stays.
+
+Prepared first-command boundaries used monotonic ages .575/.653/.631/.947/.612/.754s.
+VERIFY_NEW_ROUTE was rejected EXPIRED_OR_FUTURE at1.300466s monotonic and recollected;
+its wall age was NOT RECORDED and remains UNKNOWN. Both clocks must satisfy0≤age<2s.
+Later commands have no reusable prepared snapshot. New diagnostics record both clocks and
+the reason; the freshness limit and authorization ordering were not changed.
+
+## Source changes and measured savings
+
+`PinnedPrimitives` now carries a checked composition/catalog through private command-reader and
+recursive acceptance/dependency preparation rather than re-entering the same public preparation.
+Each public read still collects a new authenticated response and revalidates source/plan inputs
+after it. No response cache, worker increase, ledger cache, fsync removal or earlier effect.
+The source pin is updated; executed41's capsule is untouched. Readback tests enforce two input
+checks, one catalog construction, one actual reader call, rejection on changed inputs, and a fresh
+read on the next invocation. Diagnostic helper coverage/both-clock reporting is extended.
+
+Alternating24-sample host-only pure preparation measurement (no mock RPC timing and no effects):
+
+| Pure work only | Before median | After median | Median difference |
+| --- | ---: | ---: | ---: |
+| Acceptance preparation, no stage dependency | .015969s | .013173s | .002796s |
+| Reader preparation segments, excluding observation | .055567s | .038544s | .017022s |
+
+Reader preparation ranges .051981–.060579s before and .035393–.070973s after: even this local
+measurement has an outlier slower than before. Do not multiply medians by historical call counts
+to claim physical savings. Post41 grant dedup physical savings remain UNKNOWN; recursive
+dependency savings and current total VM path also remain UNKNOWN. No physical speedup is claimed.
+
+## Tail capability and budget decision
+
+Exact tail component physical attempts:0. Bounded42 attempts:0. Natural-run:NOT_RUN.
+Existing emergency/combined fixtures execute their own combined-bind/drained/switch sequence;
+they do not execute current PinnedPrimitives login installation plus the native rebind worker and
+its independent terminal. Existing login fixture adapts the accepted launcher, not the current R2
+catalog/ownership extension. Calling those fixtures would produce a different component timing.
+
+The current exact tail is available through the native issuer runner, whose fresh signed request
+starts the original collector and complete stage chain. It has no independently admitted tail-only
+entrypoint. Login requires the bound NEW owner package/PAM manager/agent; rebind requires actual
+route/grant/staging/qualification receipts and the original switch admission. Reusing41's UNKNOWN
+chain, installing NEW before its admission, inventing APPLIED prerequisites or refreshing the same
+operation's admission would violate this task. No historical image restore is needed to establish
+this code-path gap. Implementing a dedicated component setup in the existing disposable fixture,
+with real native prerequisite effects/test authority and independently verified receipts, remains
+engineering work; it was NOT implemented or physically measured in this checkpoint.
+
+| Missing exact tail cost | Result |
+| --- | --- |
+| Login boundary, installation, independent read/terminal | UNKNOWN;40's boundary6.116668s is historical only |
+| HTTP drain | UNKNOWN, not zero; workload dependent |
+| Native switch worker, excluding separately reported drain | UNKNOWN |
+| Independent switch readback and terminal | UNKNOWN |
+| Post-switch bindings / own-timer restoration / finalization | UNKNOWN separately; no new global120s cleanup limit |
+
+Budget before actual SWITCH is139.473228 − G + remaining login boundary/install/read/terminal
++ switch boundary + drain + worker-to-switch, with G the as-yet UNKNOWN physical savings.
+Independent switch proof/terminal cost must additionally be measured under its existing causal
+upper-bound contract; subsequent issuance observations/cleanup do not receive a new120s deadline.
+Required savings exceed19.473228s plus that missing pre-switch tail and variability reserve.
+Expected reserve is UNKNOWN, not positive. The observed8.252s staging spread cannot be ignored.
+
+Useful conditional floor, NOT a new performance claim: keeping41's measured first four wall rows
+unchanged gives104.322768s. Keeping only the independent terminal batches14.517132 and environment
+reads5.744669 from other-stage work gives124.584569s, already4.584569 over120 before any tail.
+Even eliminating every other outside-phase cost would not close that reference composition.
+Savings must therefore also come from measured work inside the major phases, not just a small helper.
+
+Decision:42 is not justified by available measurements. Minimal next composition work is the exact
+isolated tail fixture described above, then an input-bound preparation context for a whole protected
+native proof call (catalog/dependency traversal shared, changed chain always reverified). It must not
+cache live PASS across boundaries or remove the stage-terminal checkpoint. Contract/deadline changes
+are NOT proposed as silently applied fixes; if later measurements still exceed120, any change to
+checkpoint composition requires a separate explicit review. Historical39/40/41 remain unchanged.
+
+## Verification and storage
+
+Targeted native plan/backend/acceptance/approval tests280PASS; emergency applicability12PASS in
+its own process (combined execution exposed the existing frozen-import namespace/location guard,
+not permission to weaken it). Both-clock/trace tests4PASS. Host pure-preparation comparison1PASS.
+Exact-source49-file gate2641PASS/1 root-only skip/4 subtests in355.93s; separate root gate3 tests,
+7 real credential variants PASS in .441s. The added both-clock test passes separately (4 timing tests
+total); no changed executable after that full gate. Tests are not physical or performance acceptance.
+No runtime image, VM, large backup or root archive scratch was created.
+
+Private evidence: `/mnt/data/family-connect-work/physical-successor-20261210/timing42-20261216/`.
+Storage baseline10:10:04: root11,122,180,096B; LinuxData20,193,312,768B. Final df, private receipt
+allocation, test-scratch retirement,43 pins/65 CAS manifests, original OWNER/agents/containers and
+both checkout preservation are recorded in its final storage/preservation receipt. CAS untouched;
+no raw restore/repack/chunk deletion or inter-filesystem archive transfer.

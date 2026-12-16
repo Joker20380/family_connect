@@ -1,5 +1,8 @@
 # Documentation
 
+[16December: current production read-only health, separate continuity proposal, native preparation
+optimization and unresolved physical tail/budget;42 NOT_RUN](releases/2026-12-16-owner-native-timing-continuity.md).
+
 [15 December: native R2 continuation, retained NO_GO boundaries, exact-source gates and bounded checks;
 current native source/physical matrix, actual emergency predecessor and no production apply](releases/2026-12-15-owner-native-terminal-r2.md).
 
