@@ -187,6 +187,12 @@ def native_role_keys(tree, root, keys, role):
     sandbox.require(authority.startswith('-----BEGIN CERTIFICATE-----'), 'ISSUANCE_NATIVE_PUBLIC_AUTHORITY')
     issuance.write(tree / 'etc/fc-native-authority.pem', authority, 0o644)
     issuance.write(tree / 'etc/fc-native-host.pub', (keys / ('host-' + role + '.pub')).read_bytes(), 0o644)
+    if specification.get('tail_component') is True:
+        from scripts import owner_week_tail_component as tail
+        issuance.write(tree/'etc/fc-tail-component.json', dict(specification, component_scope=tail.SCOPE,
+            source_capsule_sha256=issuance.core.digest(issuance.core.canonical(
+                issuance.read(root/'source/issuance-sources.json')))), 0o644)
+        issuance.write(tree/'etc/fc-tail-component.pub', (keys/'native-signing.pub').read_bytes(), 0o644)
     admin = ('from="185.251.89.19,127.0.0.1",no-agent-forwarding,no-X11-forwarding,no-pty ' +
              (keys / 'native-admin.pub').read_text().strip())
     legacy = (tree / str(PUBLIC / 'authorized_keys').lstrip('/')).read_text() if role == 'RU' else ''

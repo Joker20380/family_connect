@@ -336,11 +336,14 @@ def complete_native_execution(root, guests, report, filename):
 
 
 def native_initial_execution(root, guests, report):
+    initial_started = time.monotonic_ns()
     controller = guests['RU']
     report['native_scope'] = 'DISPOSABLE_NATIVE_QUALIFICATION_ONLY'
     specification = issuance.read(Path(root) / 'native-executor.json')
     technical = specification.get('technical_pre_switch', False)
     sandbox.require(type(technical) is bool, 'ISSUANCE_NATIVE_TECHNICAL_MODE')
+    component = specification.get('tail_component', False)
+    sandbox.require(type(component) is bool and (not component or technical), 'TAIL_COMPONENT_TECHNICAL_ONLY')
     report['native_phase'] = 'PAM_AND_INITIAL_OWNER'
     report['native_login_prepare'] = controller.request('login-native-prepare')
     report['native_login_open'] = controller.request('login-native-open', attempt=1)
@@ -396,6 +399,28 @@ def native_initial_execution(root, guests, report):
         ledger_root='/home/fc-login/native/' + operation, tools='/opt/fc-native/tools',
         login_source='/opt/fc-native/login/fc_owner_autostart.py', test_signing_key='/home/fc-login/test-signing-key',
         ports=issuance.read(Path(root) / 'new.json')['ports'])
+    if component:
+        value['tail_component'] = True
+        report['tail_initial_setup_elapsed_ns'] = time.monotonic_ns()-initial_started
+        report['native_phase'] = 'EXACT_TEST_ONLY_TAIL_COMPONENT'
+        prepared = controller.request('issuance-native-runner-prepare', value=value)
+        report['native_runner_input'] = prepared
+        report['tail_runner_identity'] = controller.request('issuance-native-runner-start', filename=prepared['path'], attempt=0)
+        deadline = time.monotonic()+900
+        while True:
+            state = controller.request('issuance-native-runner-status', filename=prepared['path'], attempt=0)
+            sandbox.save(Path(root)/('tail-observation-'+str(time.monotonic_ns())+'.json'), state)
+            if not state['running']:
+                break
+            sandbox.require(time.monotonic()<deadline, 'TAIL_COMPONENT_RUNNING_UNKNOWN_NO_REPLAY')
+            time.sleep(1)
+        report['tail_component'] = state
+        sandbox.save(Path(root)/'tail-component.json', state)
+        sandbox.require(state['result'] and state['result']['status']=='EXACT_TAIL_COMPONENT_OBSERVED' and
+            state['result']['full_r2_acceptance'] is False, 'TAIL_COMPONENT_NOT_ACCEPTED_NO_REPLAY')
+        report.update(status='TAIL_COMPONENT_ONLY_NOT_R2', physical_qualification=False,
+            native_phase='COMPONENT_OBSERVED_FULL_R2_NOT_RUN')
+        return report
     report['native_phase'] = 'EXISTING_STAGE_EXECUTOR'
     prepared = controller.request('issuance-native-runner-prepare', value=value)
     report['native_runner_input'] = prepared
@@ -717,6 +742,7 @@ def validate_native_file(path):
         envelope['shutdown'] == dict(container_absent=True, runner_exited=True, errors=[]) and
         envelope['preservation']['unchanged'] is True and envelope['preservation']['pins'] == 42,
         'NATIVE_PHYSICAL_FINALIZATION_UNCONFIRMED')
+    sandbox.require(not report.get('tail_component'), 'TAIL_COMPONENT_CANNOT_QUALIFY_R2')
     sandbox.require(report['status'] == 'NATIVE_EXECUTION_COMPLETE_UNVALIDATED' and report['native_scope'] == approval.DISPOSABLE_SCOPE and
         report['physical_attempts'] == 1 and report['production_connections'] == report['production_mutations'] == 0 and
         report['process_cleanup'] is True and validator.flush_confirmed(report) and
@@ -866,7 +892,39 @@ def read_native_qualification(reference):
         collect_to_switch_ns=verdict['collect_to_switch_ns'], production_authorization=False)
 
 
+def tail_host_verdict(root, inside_code, preserved, shutdown):
+    from scripts import owner_week_tail_component as tail
+    report = issuance.read(root/'result.json')
+    result = report['tail_component']['result']
+    sandbox.require(inside_code == 0 and preserved['unchanged'] is True and
+        shutdown['container_absent'] and shutdown['runner_exited'] and not shutdown['errors'] and
+        report['process_cleanup'] and validator.flush_confirmed(report), 'TAIL_HOST_CLEANUP_UNCONFIRMED')
+    sandbox.require(report['status'] == 'TAIL_COMPONENT_ONLY_NOT_R2' and
+        result['scope'] == tail.SCOPE and result['status'] == 'EXACT_TAIL_COMPONENT_OBSERVED' and
+        result['full_r2_acceptance'] is False and result['full_r2_admission_issued'] is False and
+        result['production_effects'] is False, 'TAIL_HOST_RESULT_SCOPE')
+    capsule = issuance.read(root/'source/issuance-sources.json')
+    runtime.verify_capsule(root/'source', capsule)
+    sandbox.require(capsule == report['native_configuration']['source_capsule'], 'TAIL_HOST_SOURCE_CHANGED')
+    return dict(status='COMPONENT_MEASURED_NOT_R2', scope=tail.SCOPE, production='NOT_APPLIED',
+        full_r2_acceptance=False, component_sha256=issuance.core.digest(issuance.core.canonical(result)),
+        source_capsule_sha256=issuance.core.digest(issuance.core.canonical(capsule)))
+
+
 def complete_native_host(root, inside_code, preserved, shutdown, command):
+    if (root/'native-executor.json').exists() and issuance.read(root/'native-executor.json').get('tail_component') is True:
+        try:
+            verdict = tail_host_verdict(root, inside_code, preserved, shutdown)
+        except Exception as error:
+            verdict = dict(status='TAIL_COMPONENT_TECHNICAL_FAILURE', production='NOT_APPLIED',
+                full_r2_acceptance=False, reason=type(error).__name__+':'+str(error)[:2000], replay='FORBIDDEN')
+        sandbox.save(root/'component-host-verdict.json', verdict)
+        sandbox.save(root/'acceptance.json', dict(status='NOT_FULL_R2_ACCEPTED', production='NOT_APPLIED',
+            component_status=verdict['status']))
+        sandbox.save(root/'retention.json', dict(reason='TEST_COMPONENT_EVIDENCE_NO_REPLAY',
+            images={role:sha(root/(role+'.img')) for role in issuance.ROLES}, authority_retained=True,
+            runtime_container_absent=shutdown['container_absent']))
+        return 0 if verdict['status'] == 'COMPONENT_MEASURED_NOT_R2' else 1
     producer = root / 'result.json'
     sandbox.save(root / 'native-host-input.json', dict(producer_sha256=sha(producer) if producer.exists() else None,
         inside_exit_code=inside_code, preservation=preserved, shutdown=shutdown))

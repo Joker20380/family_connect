@@ -30,8 +30,8 @@ NEW51212/51196; single drain/rebind10:57:01, own timers restored10:57:46, indepe
 definitions/enablement/strict11:00:39. OLD preserved; NEW deadline17December10:00UTC
 (OWNER09:59:59/HTTP09:59:30). Post-client profile/bootstrap/auth pass, but NL1 and NL2 traffic
 FAIL; no unapproved repair or automatic rollback. NEW-bound observer11:50 is pending, OLD unchanged.
-B remains selected: implement real test-authority prerequisite setup and exact component tail,
-separate from full admission/first-stage acceptance; targeted offline tests then one isolated run.
+B remains selected: exact component entry implemented with real test-authority prerequisite setup,
+separate from full admission/first-stage acceptance; source gate666PASS/0SKIP, then one fresh isolated run.
 Keep original120s/full guards, UNKNOWN and43pins/65CAS manifests.42 only after a justified measured
 budget; no automatic43 or natural-run. Source checkpoint is not a client or R2 acceptance PASS.
 

@@ -1,5 +1,43 @@
 # OWNER native R2 — continuity and composition, 16 December
 
+## Exact tail component implementation checkpoint
+
+New `scripts/owner_week_tail_component.py` is an explicit disposable-only entry, not StageExecutor
+continuation and not an acceptance mechanism. The existing fresh image/PAM/initial-schedule setup
+creates its own test CA, SSH keys, initial OWNER/carriers and independent baseline. Component setup
+then signs a separate test-only statement and executes actual grants/routes/OWNER/carrier staging
+and four-consumer qualification with independent readbacks. No historical39/40/41 terminal is
+used as executable setup, no fictional APPLIED record and no production authority is imported.
+
+Entry requires UID993, fixed private paths, root-owned component image marker/public key, exact
+source capsule, fresh three-guest boot/authority bindings and isolated link/MAC/no-default-route
+proof. Input/image mode is bound; the normal full executor explicitly rejects component requests.
+Setup has a separate600s test authorization. Following setup, current authenticated preflight
+supplies the unchanged native120s switch admission and a distinct120s component authorization.
+Neither changes or extends full R2 admission. There is no force/skip-guard mode.
+
+The exact login installer/independent reader are minimally factored into shared functions; normal
+production entry retains its original full native-plan/authorization guards before calling them.
+Native worker, HTTP drain, binding readers and own timer restoration are reused unchanged. Idle
+workload is explicit: zero injected HTTP requests, zero production clients; fixture publishers
+remain active. Timings distinguish fresh prerequisite setup, subsequent precomponent checks,
+login and nested independent read, dispatch, actual worker/drain receipt intervals, terminal
+readback, live bindings and timer restoration. Production latency distribution, full R2 boundary/
+authorization/ledger costs, natural issuance and process-death/login acceptance are not measured.
+
+One fresh component run is selected after targeted offline checks. The host retains all test
+authority/evidence and returns only COMPONENT_MEASURED_NOT_R2 on successful component checks;
+full qualification explicitly rejects this result. A failure is retained, not replayed. The
+source pin for the refactored backend is updated in the candidate contract only; original43pins,
+65CAS manifests, published/consumed source capsules and the production emergency bundle are not
+changed. Exact-source targeted locked-interpreter gate666PASS/0SKIP in184.70s covers component,
+login adapter, production backend/contract, native plan/qualification and affected issuance
+entrypoints/images/runtime/launch. A retained schedule is read only as an offline format regression,
+not used as executable setup. Earlier missing-test-path/no-tests invocation and SOURCE_CHANGED
+failures before refreshing the candidate backend pin are retained, not physical failures. Intermediate
+gate451PASS/1SKIP is superseded by the exact-source result. Whitespace/syntax checks pass.
+This is a source checkpoint; physical component measurements are still pending.
+
 ## Applied finite continuity,10:54–11:00UTC
 
 The subsequent explicit owner instruction authorizes this separate production operation,

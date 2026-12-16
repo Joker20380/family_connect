@@ -352,6 +352,7 @@ def native_executor_request(filename):
     core.require(os.geteuid() != 0 and binding['uid'] == os.geteuid() and binding['mode'] == 0o600 and
                  filename.is_relative_to(Path.home()), 'NATIVE_RUNNER_PRIVATE_INPUT')
     value = json.loads(core.read_bound(filename, binding))
+    core.require(not value.get('tail_component', False), 'COMPONENT_IS_NOT_FULL_R2_EXECUTION')
     core.require(value['scope'] == approval.DISPOSABLE_SCOPE and value['production_effects'] is False,
                  'NATIVE_RUNNER_DISPOSABLE_ONLY')
     config = value['configuration']
@@ -1918,6 +1919,8 @@ def prepare_native_runner_input(value):
         config['scope'] == approval.DISPOSABLE_SCOPE and config['production_credentials'] == [] and
         config.get('technical_pre_switch', False) == specification.get('technical_pre_switch', False) and
         re.fullmatch(r'recovery-\d{8}-\d{6}-[a-f0-9]{8}', config['operation']), 'ISSUANCE_NATIVE_RUNNER_INPUT_OPERATION')
+    sandbox.require(type(value.get('tail_component', False)) is bool and
+        value.get('tail_component', False) == specification.get('tail_component', False), 'TAIL_INPUT_MODE_BINDING')
     capsule = issuance.read(TEST / 'source-manifest.json')
     runner = '/opt/fc-source/scripts/owner_week_issuance_execution.py'
     sandbox.require(config['source_capsule'] == capsule and config['runner'] ==
@@ -1970,8 +1973,12 @@ def native_runner_start(filename, attempt=0):
     output = filename.with_suffix(suffix + '.stdout')
     error = filename.with_suffix(suffix + '.stderr')
     with output.open('xb') as stdout, error.open('xb') as stderr:
+        component = value.get('tail_component', False)
+        sandbox.require(not component or attempt == 0 and
+            issuance.read(TEST/'native-executor.json').get('tail_component') is True, 'TAIL_SINGLE_ATTEMPT_ONLY')
+        entry = '--tail-component' if component else '--native-executor'
         process = subprocess.Popen(native_initial_user_command(['/usr/bin/python3.14', '-I', '-B',
-            '/opt/fc-source/scripts/owner_week_issuance_execution.py', '--native-executor', str(filename), str(attempt)]),
+            '/opt/fc-source/scripts/owner_week_issuance_execution.py', entry, str(filename), str(attempt)]),
             stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr, start_new_session=True)
     identity = dict(pid=process.pid, starttime=sandbox.process_start(process.pid), boot_id=boot(), operation=operation, attempt=attempt)
     sandbox.save(TEST / ('native-runner-' + operation + '-' + str(attempt) + '.identity.json'), identity)
@@ -2249,7 +2256,19 @@ def guest_action(action, request):
 
 if __name__ == '__main__':
     os.umask(0o077)
-    if len(sys.argv) in (3, 4) and sys.argv[1] == '--native-executor':
+    if len(sys.argv) == 4 and sys.argv[1] == '--tail-component':
+        from scripts import owner_week_tail_component as tail
+        sandbox.require(sys.argv[3] == '0', 'TAIL_SINGLE_ATTEMPT_ONLY')
+        try:
+            result = tail.run(sys.argv[2])
+        except Exception as error:
+            result = dict(scope=tail.SCOPE, status='TAIL_COMPONENT_TECHNICAL_FAILURE',
+                reason=type(error).__name__+':'+str(error)[:2000], full_r2_acceptance=False,
+                replay=False, production_effects=False)
+        native_initial_file(Path(sys.argv[2]).with_suffix('.attempt-0.result.json'), result)
+        print(json.dumps(result, sort_keys=True))
+        raise SystemExit(0 if result['status'] == 'EXACT_TAIL_COMPONENT_OBSERVED' else 1)
+    elif len(sys.argv) in (3, 4) and sys.argv[1] == '--native-executor':
         attempt = int(sys.argv[3]) if len(sys.argv) == 4 else 0
         sandbox.require(0 <= attempt <= 4, 'ISSUANCE_NATIVE_RUNNER_ATTEMPT')
         result = run_native_executor(sys.argv[2])

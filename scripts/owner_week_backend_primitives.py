@@ -771,51 +771,20 @@ class PinnedPrimitives:
         return self.consumers().rebind()
 
     def prepare_login_launcher(self):
-        from scripts import owner_week_login_adapter
         plan = self.native_plan()
         core.require(self.scoped is not None, 'SCOPED_LOGIN_PLAN_REQUIRED')
-        config = self.successor_root / 'owner-package/owner.json'
-        metadata = core.binding(config)
-        core.require(metadata['mode'] == 0o400 and metadata['sha256'] ==
-                     contract.sha(self.scoped['candidate'].value['generation']['owner']), 'LOGIN_CONFIG_METADATA')
-        core.read_bound(config, metadata)
-        raw = owner_week_login_adapter.render(core.read_bound(self.login_source, core.binding(self.login_source)),
-                                             plan, metadata['sha256'])
-        script = self.successor_root / 'owner-package/scoped-login.py'
-        native = self.scoped_composition()['route']
-        native.write_new(script, raw, 0o400)
-        result = subprocess.run(['/usr/bin/python3', '-I', str(script), '--install'],
-            stdin=subprocess.DEVNULL, capture_output=True, timeout=90)
-        core.require(result.returncode == 0, 'LOGIN_INSTALL_UNKNOWN_USE_READBACK')
-        observed = self.read_login_launcher()
-        return dict(operation=plan['operation'], plan_sha256=plan['_sha256'],
-                    result='SCOPED_LOGIN_INSTALL_OBSERVED', source_sha256=core.digest(raw), readback=observed)
+        return install_bound_login(plan, contract.sha(self.scoped['candidate'].value['generation']['owner']),
+            self.login_source, self.successor_root, self.scoped_composition()['route'], self.read_login_launcher)
 
     def read_login_launcher(self):
         return self.read_login_observation()['status']
 
     def read_login_observation(self):
-        from scripts import owner_week_login_adapter
         self.verify_sources()
         core.require(self.scoped is not None, 'SCOPED_LOGIN_READBACK_REQUIRED')
         plan = self.scoped_composition()['plan']
-        config = self.successor_root / 'owner-package/owner.json'
-        script = self.successor_root / 'owner-package/scoped-login.py'
-        expected = owner_week_login_adapter.render(core.read_bound(self.login_source, core.binding(self.login_source)),
-            plan, contract.sha(self.scoped['candidate'].value['generation']['owner']))
-        core.require(core.read_bound(script, core.binding(script)) == expected, 'LOGIN_SOURCE_CHANGED')
-        metadata = core.binding(config)
-        core.require(metadata['mode'] == 0o400 and metadata['sha256'] ==
-                     contract.sha(self.scoped['candidate'].value['generation']['owner']), 'LOGIN_CONFIG_METADATA')
-        core.read_bound(config, metadata)
-        result = subprocess.run(['/usr/bin/python3', '-I', '-c', command_acceptance.LOGIN_READBACK],
-            input=core.canonical(dict(script=str(script), source_sha256=core.digest(expected))),
-            capture_output=True, timeout=45)
-        core.require(result.returncode == 0, 'LOGIN_VERIFY_FAILED')
-        observed = json.loads(result.stdout)
-        core.require(observed['operation'] == plan['operation'] and observed['plan_sha256'] == plan['_sha256'] and
-                     observed['status']['expires_at'] == plan['expires_at'], 'LOGIN_READBACK_SCOPE')
-        return observed
+        return read_bound_login(plan, contract.sha(self.scoped['candidate'].value['generation']['owner']),
+                                self.login_source, self.successor_root)
 
     def verify_live_bindings(self):
         recovery = self.read_only_consumers()
@@ -957,6 +926,44 @@ print(json.dumps(result,sort_keys=True))
             verifier = self.scoped_composition()['verifier'] if self.scoped is not None else self.verifier
             return verifier.strict_verify_current(plan)
         raise core.Rejected('NO_NATIVE_READBACK_FOR_STAGE')
+
+
+def install_bound_login(plan, owner_sha256, login_source, successor_root, native, observe):
+    from scripts import owner_week_login_adapter
+    config = Path(successor_root) / 'owner-package/owner.json'
+    metadata = core.binding(config)
+    core.require(metadata['mode'] == 0o400 and metadata['sha256'] == owner_sha256, 'LOGIN_CONFIG_METADATA')
+    core.read_bound(config, metadata)
+    raw = owner_week_login_adapter.render(core.read_bound(login_source, core.binding(login_source)),
+                                         plan, metadata['sha256'])
+    script = Path(successor_root) / 'owner-package/scoped-login.py'
+    native.write_new(script, raw, 0o400)
+    result = subprocess.run(['/usr/bin/python3', '-I', str(script), '--install'],
+        stdin=subprocess.DEVNULL, capture_output=True, timeout=90)
+    core.require(result.returncode == 0, 'LOGIN_INSTALL_UNKNOWN_USE_READBACK')
+    observed = observe()
+    return dict(operation=plan['operation'], plan_sha256=plan['_sha256'],
+                result='SCOPED_LOGIN_INSTALL_OBSERVED', source_sha256=core.digest(raw), readback=observed)
+
+
+def read_bound_login(plan, owner_sha256, login_source, successor_root):
+    from scripts import owner_week_login_adapter
+    config = Path(successor_root) / 'owner-package/owner.json'
+    script = Path(successor_root) / 'owner-package/scoped-login.py'
+    expected = owner_week_login_adapter.render(core.read_bound(login_source, core.binding(login_source)),
+                                               plan, owner_sha256)
+    core.require(core.read_bound(script, core.binding(script)) == expected, 'LOGIN_SOURCE_CHANGED')
+    metadata = core.binding(config)
+    core.require(metadata['mode'] == 0o400 and metadata['sha256'] == owner_sha256, 'LOGIN_CONFIG_METADATA')
+    core.read_bound(config, metadata)
+    result = subprocess.run(['/usr/bin/python3', '-I', '-c', command_acceptance.LOGIN_READBACK],
+        input=core.canonical(dict(script=str(script), source_sha256=core.digest(expected))),
+        capture_output=True, timeout=45)
+    core.require(result.returncode == 0, 'LOGIN_VERIFY_FAILED')
+    observed = json.loads(result.stdout)
+    core.require(observed['operation'] == plan['operation'] and observed['plan_sha256'] == plan['_sha256'] and
+                 observed['status']['expires_at'] == plan['expires_at'], 'LOGIN_READBACK_SCOPE')
+    return observed
 
 
 def verify_native_timer_holds(observation, operation, plan_sha256, *, restored):

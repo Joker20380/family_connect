@@ -16,8 +16,10 @@ but traffic FAIL: NL1 DNS0/3 HTTPS3/4; NL2 DNS0/3 HTTPS0/4. Pre-effect NL1 DNS3/
 passed; do not promote the post-check or infer a cause. No client-device changes or NL2 repair.
 Separate NEW-plan bounded observer scheduled11:50 after due11:35:13; issuance still pending.
 OLD observer/proposal and historical failures remain intact. R2 production apply remains forbidden.
-Next selected work is the authorized exact test-only tail implementation/measurement, not another
-optimization-only report.42 remains conditional; no43 or full natural-run.
+Exact test-only tail entry is now implemented: fresh signed setup, real prerequisites, shared exact
+login installer/readback and unchanged native switch/drain/finish worker; component proof cannot
+qualify R2. Exact-source targeted gate666PASS/0SKIP,184.70s; a single fresh isolated measurement
+is next. No physical tail PASS is claimed yet.42 remains conditional; no43 or full natural-run.
 [Operation, receipts, limitations and remaining work](releases/2026-12-16-owner-native-timing-continuity.md).
 
 ## Current16December — production read-only; composition checkpoint,42 NOT_RUN

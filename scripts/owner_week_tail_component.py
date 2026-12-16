@@ -1,0 +1,307 @@
+"""One-shot exact tail measurement in a fresh, network-isolated test fixture."""
+
+import json
+import os
+from pathlib import Path
+import subprocess
+import time
+
+from scripts import owner_week_successor as core
+from scripts import owner_week_production_contract as contract
+from scripts import owner_week_production_backend as backend
+from scripts import owner_week_backend_primitives as primitives
+from scripts import owner_week_native_plan as native
+from scripts import owner_week_preflight as preflight
+from scripts import owner_week_operator_approval as approval
+from scripts import owner_week_issuance_runtime as runtime
+from scripts import owner_week_issuance_sandbox as issuance
+from scripts import owner_week_service_sandbox as sandbox
+
+
+SCOPE = 'DISPOSABLE_EXACT_TAIL_COMPONENT_ONLY'
+NAMESPACE = 'family-connect-exact-tail-component-v1'
+PRINCIPAL = 'family-connect-tail-test-authority'
+HOME = Path('/home/fc-login')
+WORKLOAD = dict(injected_http_requests=0, external_clients=0,
+    description='Idle fixture HTTP publisher; no injected long request or production traffic. '
+                'Normal fixture publishers remain active; maintenance timers held by the exact worker.')
+
+
+def input_scope(value, specification, uid, home):
+    config = value['configuration']
+    core.require(uid == 993 and Path(home) == HOME and value.get('tail_component') is True and
+        specification.get('tail_component') is True and specification.get('component_scope') == SCOPE and
+        specification['production_credentials'] == [] and
+        specification['scope'] == approval.DISPOSABLE_SCOPE and value['production_effects'] is False and
+        config['scope'] == approval.DISPOSABLE_SCOPE and config['production_credentials'] == [] and
+        config['fixture_operation'] == specification['fixture_operation'] and
+        config['technical_pre_switch'] is True, 'TAIL_DISPOSABLE_ONLY')
+    core.require(value['test_signing_key'] == str(HOME/'test-signing-key') and
+        value['tools'] == '/opt/fc-native/tools' and
+        value['login_source'] == '/opt/fc-native/login/fc_owner_autostart.py' and
+        Path(value['ledger_root']) == HOME/'native'/config['operation'], 'TAIL_PRIVATE_PATHS')
+    core.require(set(config['targets']) == {'RU', 'NL1', 'NL2'}, 'TAIL_ALL_TARGETS_REQUIRED')
+    for role, links in sandbox.NATIVE_LINKS.items():
+        expected = {mac: dict(address=address, peer=peer)
+            for unused_name, mac, address, peer, unused_backend in links}
+        core.require(config['targets'][role]['role'] == role and config['targets'][role]['links'] == expected,
+                     'TAIL_EXACT_NETWORK_REQUIRED')
+
+
+def save(path, value):
+    sandbox.save(path, value)
+
+
+def signed_authorization(root, label, value, key):
+    public = key.with_suffix('.pub')
+    raw_public = core.read_bound(public, core.binding(public))
+    anchor = Path('/etc/fc-tail-component.pub')
+    anchor_binding = core.binding(anchor)
+    core.require(anchor_binding['uid'] == 0 and anchor_binding['mode'] == 0o644 and
+        raw_public == core.read_bound(anchor, anchor_binding) and
+        core.digest(raw_public) != approval.OPERATOR_PUBLIC_KEY_SHA256 and
+        core.binding(key)['mode'] == 0o600, 'TAIL_TEST_AUTHORITY_ONLY')
+    statement = root/(label+'.authorization.json')
+    document = dict(value, scope=SCOPE, namespace=NAMESPACE, full_r2_admission=False,
+        production_authorization=False, source_sha256=core.digest(Path(__file__).read_bytes()))
+    save(statement, document)
+    subprocess.run(['/usr/bin/ssh-keygen', '-Y', 'sign', '-f', str(key), '-n', NAMESPACE, str(statement)],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True, timeout=10)
+    signature = statement.with_suffix(statement.suffix+'.sig')
+    signature.chmod(0o600)
+    allowed = root/(label+'.allowed-signers')
+    words = raw_public.decode('ascii').strip().split()
+    core.require(len(words) in (2, 3) and words[0] == 'ssh-ed25519', 'TAIL_TEST_PUBLIC_KEY')
+    sandbox.put(allowed, PRINCIPAL+' namespaces="'+NAMESPACE+'" '+' '.join(words[:2])+'\n', 0o600)
+    result = subprocess.run(['/usr/bin/ssh-keygen', '-Y', 'verify', '-f', str(allowed), '-I', PRINCIPAL,
+        '-n', NAMESPACE, '-s', str(signature)], input=core.canonical(document), capture_output=True, timeout=10)
+    core.require(result.returncode == 0, 'TAIL_TEST_SIGNATURE_REFUSED')
+    return dict(document=document, statement=dict(path=str(statement), **core.binding(statement)),
+        signature=dict(path=str(signature), **core.binding(signature)), public_sha256=core.digest(raw_public))
+
+
+def authorization_current(authorization, now):
+    document = authorization['document']
+    core.require(document['scope'] == SCOPE and document['full_r2_admission'] is False and
+        document['production_authorization'] is False and document['not_before'] <= now < document['not_after'],
+        'TAIL_AUTHORIZATION_EXPIRED_OR_WRONG_SCOPE')
+    core.require(core.read_bound(authorization['statement']['path'], authorization['statement']) ==
+        core.canonical(document), 'TAIL_AUTHORIZATION_CHANGED')
+    core.read_bound(authorization['signature']['path'], authorization['signature'])
+
+
+def network(config, route=None, plan=None, evidence=None):
+    observations = {}
+    for role in ('RU', 'NL1', 'NL2') if route is not None else ('RU',):
+        if route is None:
+            result = subprocess.run(['/usr/bin/python3', '-I', '-c', approval.DISPOSABLE_READBACK],
+                capture_output=True, check=True, timeout=15, env={'PATH':'/usr/bin:/bin', 'LANG':'C'})
+            observed = json.loads(result.stdout)
+        else:
+            observed = route.remote_json(plan, role, approval.DISPOSABLE_READBACK, {},
+                                         timeout=20, evidence_dir=evidence)
+        approval.verify_disposable_network(observed, config['targets'][role], config['authority_sha256'], int(time.time()))
+        observations[role] = observed
+    return observations
+
+
+def measured(root, name, action, spans):
+    started = time.monotonic_ns()
+    save(root/(name+'.intent.json'), dict(scope=SCOPE, started_monotonic_ns=started,
+        at=time.time(), outcome='UNKNOWN', replay=False, full_r2_stage=False))
+    value = action()
+    finished = time.monotonic_ns()
+    save(root/(name+'.readback.json'), value)
+    span = dict(name=name, started_monotonic_ns=started, finished_monotonic_ns=finished,
+        elapsed_ns=finished-started, readback_sha256=core.binding(root/(name+'.readback.json'))['sha256'])
+    save(root/(name+'.component-receipt.json'), dict(span, scope=SCOPE,
+        result='COMPONENT_ACTION_RETURNED', full_r2_stage=False))
+    spans.append(span)
+    return value
+
+
+def setup(value, root):
+    config = value['configuration']
+    previous_root = Path(value['predecessor_root'])
+    previous = contract.load_disposable_predecessor(previous_root, value['tools'],
+        issuance.read(previous_root/'bootstrap-manifest.json'), value['predecessor_manifest_sha256'], int(time.time()))
+    core.require(previous.origin == 'DISPOSABLE_BASELINE' and
+        previous.descriptor.value['simulation_only'] is True, 'TAIL_FRESH_DISPOSABLE_BASELINE_ONLY')
+    created = int(time.time())
+    generation = core.prepare_generation(previous.descriptor.value, created, config['operation'], value['ports'])
+    evidence = root/'preflight'
+    evidence.mkdir(mode=0o700)
+    live = preflight.collect_authenticated(previous.descriptor.value, generation, value['tools'], previous_root,
+                                          value['login_source'], evidence)
+    candidate = contract.issue_candidate(previous, created, config['operation'], value['ports'],
+                                         live.value['RU']['units'], value['tools'], previous_root)
+    observations = native.collect_inputs(previous, candidate, value['tools'], previous_root, evidence)
+    sources = backend.source_manifest()
+    directory = root/'native-plan'
+    plan = native.issue(previous, candidate, issuance.read(previous_root/'plan.json'), observations, directory, sources)
+    directory.mkdir(mode=0o700)
+    for name in ('journal', 'receipts', 'evidence'):
+        (directory/name).mkdir(mode=0o700)
+    save(directory/'plan.json', plan)
+    sandbox.put(directory/'plan.sha256', core.digest(core.canonical(plan))+'\n', 0o600)
+    composition = native.composition(directory, previous, candidate, value['tools'], sources)
+    route, recovery, plan = composition['route'], composition['recovery'], composition['plan']
+    environments = network(config, route, plan, directory/'evidence')
+    authorization = signed_authorization(root, 'setup', dict(operation=plan['operation'],
+        native_plan_sha256=plan['_sha256'], candidate_sha256=candidate.sha256, sources=sources,
+        not_before=int(time.time()), not_after=int(time.time())+600,
+        environment_sha256=contract.sha(environments), purpose='REAL_PREREQUISITES_AND_OWN_TIMER_RECOVERY_NOT_R2_STAGES'),
+        Path(value['test_signing_key']))
+    spans = []
+
+    def effect(name, action, readback):
+        authorization_current(authorization, int(time.time()))
+        network(config, route, plan, directory/'evidence')
+        return measured(root, 'setup-'+name, lambda: dict(producer=action(), independent=readback()), spans)
+
+    for node in ('NL1', 'NL2'):
+        effect('grant-'+node, lambda node=node: route._once(plan, 'grants-'+node,
+            lambda: route.remote_json(plan, node, route.APPLY_GRANTS,
+                dict(plan=plan, node=node, cleanup_source=route.GRANT_CLEANUP),
+                timeout=90, evidence_dir=directory/'evidence')),
+            lambda node=node: route.remote_json(plan, node, route.VERIFY_GRANTS,
+                dict(plan=plan), timeout=30, evidence_dir=directory/'evidence'))
+    effect('route', lambda: route._once(plan, 'prepare', lambda: route.remote_json(plan, 'RU', route.PREPARE_ROUTE,
+        dict(plan=plan, cleanup_source=route.ROUTE_CLEANUP), timeout=120, evidence_dir=directory/'evidence')),
+        lambda: route.observe_status(directory))
+    effect('owner', lambda: route._once(plan, 'forward', lambda: route.start_owner(plan)), lambda: route.verify_route(plan))
+    effect('carriers', recovery.stage, recovery.status)
+    effect('qualification', recovery.qualify, lambda: recovery.remote(
+        primitives.command_acceptance.CONSUMERS_READBACK + primitives.command_acceptance.QUALIFICATION_READBACK +
+        '\nprint(json.dumps(observation))', recovery.payload(installed=False), timeout=60))
+    save(root/'setup-complete.json', dict(scope=SCOPE, full_r2_stages_completed=False,
+        native_plan_sha256=plan['_sha256'], authorization=authorization, spans=spans))
+    return previous, candidate, composition, authorization
+
+
+WORKER_READBACK = r'''
+audit=cr_audit();records={}
+for name in ('rebind-launch-intent','rebind-worker-entered','actual-switch-intent','load-rebound',
+ 'http-stop-intent','http-old-stopped','actual-http-switch-intent','http-rebound','consumers-rebound'):
+ path=audit/(name+'.json');before=binding(path);value=cr_json(path);after=binding(path)
+ require(before==after and value['operation']==P['plan']['operation'] and
+  value['plan_sha256']==P['plan']['_sha256'],'TAIL_WORKER_RECORD_SCOPE')
+ records[name]=dict(record=value,binding=after,mtime_ns=path.stat().st_mtime_ns)
+for unit in CR_UNITS:
+ record=cr_json(audit/('override-applied-'+unit+'.json'))
+ require(record['completed_monotonic_ns']<record['guard']['expires_monotonic_ns'],'TAIL_SWITCH_EXPIRED')
+ require(record['guard']['admission_sha256']==hashlib.sha256(canonical(P['switch_admission'])).hexdigest(),'TAIL_SWITCH_ADMISSION_CHANGED')
+ records['override-'+unit]=record
+print(json.dumps(cr_stamp(records=records,read_only=True,remote_mutations=False)))
+'''
+
+
+def worker_metrics(records):
+    stamp = lambda name: records[name]['mtime_ns']
+    worker = stamp('consumers-rebound')-stamp('rebind-launch-intent')
+    drain = stamp('http-old-stopped')-stamp('http-stop-intent')
+    actual = stamp('consumers-rebound')-stamp('rebind-worker-entered')
+    core.require(0 <= drain <= actual <= worker, 'TAIL_WORKER_TIMELINE')
+    return dict(worker_receipt_interval_ns=worker, drain_receipt_interval_ns=drain,
+        actual_worker_interval_ns=actual, dispatch_before_worker_ns=worker-actual,
+        worker_excluding_drain_ns=actual-drain,
+        basis='Same-host durable receipt mtimes; includes dispatch/readback/fsync, not pure CPU time.')
+
+
+def run(filename):
+    os.umask(0o077)
+    filename = Path(filename).absolute()
+    binding = core.binding(filename)
+    core.require(binding['uid'] == os.geteuid() and binding['mode'] == 0o600 and
+        filename.parent == HOME/'native' and filename.resolve() == filename, 'TAIL_INPUT_CUSTODY')
+    value = json.loads(core.read_bound(filename, binding))
+    marker = Path('/etc/fc-tail-component.json')
+    marker_binding = core.binding(marker)
+    core.require(marker_binding['uid'] == 0 and marker_binding['mode'] == 0o644, 'TAIL_IMAGE_MARKER_CUSTODY')
+    specification = json.loads(core.read_bound(marker, marker_binding))
+    input_scope(value, specification, os.geteuid(), Path.home())
+    config = value['configuration']
+    runtime.verify_capsule('/opt/fc-source', config['source_capsule'])
+    core.require(specification['source_capsule_sha256'] == contract.sha(config['source_capsule']), 'TAIL_IMAGE_SOURCE_BINDING')
+    network(config)
+    root = Path(value['ledger_root'])
+    core.require(not root.exists() and root.parent.resolve() == root.parent, 'TAIL_NO_REPLAY')
+    root.mkdir(mode=0o700)
+    save(root/'component-entry.intent.json', dict(scope=SCOPE, input_sha256=binding['sha256'],
+        setup_is_not_r2=True, full_admission_issued=False, at=time.time(), outcome='UNKNOWN'))
+    setup_started = time.monotonic_ns()
+    previous, candidate, composition, setup_auth = setup(value, root)
+    setup_finished = time.monotonic_ns()
+    route, recovery, plan = composition['route'], composition['recovery'], composition['plan']
+    network(config, route, plan, root/'native-plan/evidence')
+    live = preflight.collect_authenticated(previous.descriptor.value, candidate.value['generation'], value['tools'],
+        value['predecessor_root'], value['login_source'], root/'preflight')
+    switch_admission = live.switch_admission(candidate, previous, plan)
+    authorization = signed_authorization(root, 'component', dict(operation=plan['operation'],
+        native_plan_sha256=plan['_sha256'], setup_sha256=core.binding(root/'setup-complete.json')['sha256'],
+        switch_admission=switch_admission, not_before=int(time.time()), not_after=int(time.time())+120,
+        purpose='EXACT_TAIL_ONLY_NOT_FULL_EXECUTION', workload=WORKLOAD), Path(value['test_signing_key']))
+    payload = recovery.payload
+    recovery.payload = lambda **fields: payload(switch_admission=switch_admission, **fields)
+    spans = []
+    owner_sha = contract.sha(candidate.value['generation']['owner'])
+    component_started = time.monotonic_ns()
+
+    def login_read():
+        return measured(root, 'login-independent', lambda: primitives.read_bound_login(plan, owner_sha,
+            Path(value['login_source']), root/'native-plan'), spans)['status']
+
+    authorization_current(authorization, int(time.time()))
+    measured(root, 'login-install', lambda: primitives.install_bound_login(plan, owner_sha,
+        Path(value['login_source']), root/'native-plan', route, login_read), spans)
+    authorization_current(authorization, int(time.time()))
+    live.switch_admission(candidate, previous, plan)
+    measured(root, 'switch-dispatch', recovery.rebind, spans)
+
+    def await_switch():
+        deadline = time.monotonic()+120
+        while True:
+            observed = recovery.status()
+            save(root/('switch-observation-'+str(time.monotonic_ns())+'.json'), observed)
+            core.require('rebind-refused' not in observed.get('records', {}), 'TAIL_WORKER_REFUSED_NO_REPLAY')
+            if 'rebound' in observed:
+                return observed
+            core.require(time.monotonic()<deadline, 'TAIL_SWITCH_UNKNOWN_NO_REPLAY')
+            time.sleep(.25)
+
+    terminal = measured(root, 'switch-independent-terminal', await_switch, spans)
+    worker = measured(root, 'worker-independent', lambda: recovery.remote(WORKER_READBACK, timeout=30), spans)
+    bindings = measured(root, 'post-bindings', lambda: recovery.remote(primitives.BINDING_READBACK, timeout=60), spans)
+    rebound = terminal['rebound']
+    core.require(rebound['result'] == 'CONSUMERS_REBOUND' and
+        bindings['operation'] == rebound['operation'] == plan['operation'] and
+        bindings['plan_sha256'] == rebound['plan_sha256'] == plan['_sha256'] and
+        bindings['remote_mutations'] is False and bindings['manifest_sha256'] == recovery.manifest_sha256 and
+        set(bindings['units']) == set(primitives.adapter.UNITS.values()) and
+        set(bindings['live']) == {primitives.adapter.UNITS[name] for name in ('load', 'http')},
+        'TAIL_BINDINGS_INCOMPLETE')
+    for unit, observed in bindings['live'].items():
+        core.require(rebound['live'][unit]['verified'] is True and all(
+            observed['state'][field] == rebound['live'][unit]['state'][field]
+            for field in ('InvocationID', 'MainPID')), 'TAIL_LIVE_BINDINGS_CHANGED')
+    before = measured(root, 'timers-before', lambda: recovery.remote(primitives.TIMER_READBACK, timeout=60), spans)
+    primitives.verify_native_timer_holds(before, plan['operation'], plan['_sha256'], restored=False)
+    authorization_current(setup_auth, int(time.time()))
+    network(config, route, plan, root/'native-plan/evidence')
+    measured(root, 'timer-restoration', recovery.finish_current, spans)
+    after = measured(root, 'timers-independent', lambda: recovery.remote(primitives.TIMER_READBACK, timeout=60), spans)
+    primitives.verify_native_timer_holds(after, plan['operation'], plan['_sha256'], restored=True)
+    core.require(before['definitions'] == after['definitions'] and
+        before['record_bindings']['timers-hold-intent'] == after['record_bindings']['timers-hold-intent'],
+        'TAIL_TIMER_CUSTODY_CHANGED')
+    result = dict(scope=SCOPE, status='EXACT_TAIL_COMPONENT_OBSERVED', full_r2_acceptance=False,
+        full_r2_admission_issued=False, production_effects=False, operation=plan['operation'],
+        plan_sha256=plan['_sha256'], setup_elapsed_ns=setup_finished-setup_started, spans=spans,
+        post_setup_precomponent_checks_ns=component_started-setup_finished,
+        component_elapsed_ns=time.monotonic_ns()-component_started,
+        worker=worker_metrics(worker['records']), workload=WORKLOAD,
+        component_switch_admission=switch_admission, component_authorization=authorization,
+        unmeasured=['Full R2 stage boundaries, authorization and command/stage ledgers',
+            'Production network/load variability', 'Scheduled issuance, process-death/resume and logout/relogin acceptance'])
+    save(root/'component-terminal.json', result)
+    return result
