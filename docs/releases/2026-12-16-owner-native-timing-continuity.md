@@ -57,6 +57,20 @@ no full natural-run. A future corrected component experiment requires a fresh au
 
 ## Exact tail component implementation checkpoint
 
+Storage/preservation snapshot11:44UTC: all43pins,65CAS manifests,64 prior registry files,
+459 original41 evidence files,28 original proposal files, three original healthy containers and
+existing SSH agents remain unchanged. OLD and NEW OWNER PID/invocation/restart state is unchanged
+against the post-cutover baseline. No live VM remains. Main4055470d and contractc18bf7c9 worktrees
+remain clean/untouched; active dad9 contains the committed changes. No new worktree or delegation.
+Each of the three newly retained source capsules verifies40 files:01 `6d911694`,02 `18178def`,
+03 `3862034f`; only03 booted. The failed03 images and test authority remain original and private.
+01's own unbooted disk bytes are retained in fully decoded-SHA-verified zstd representations on
+LinuxData, saving1,853,612,032 allocated bytes;02 remains raw/unbooted. Only reproducible own
+preboot scratch is retired, with own keys preserved separately. No historical raw restore, CAS
+deletion/change or root archive scratch. Newly retained component tree6,402,027,520B; production
+operation tree2,510,848B. Free root11,082,297,344B/8,576,480 inodes and LinuxData13,781,225,472B/
+18,536,121 inodes. These are11:44 observations, before the pending natural/client readbacks.
+
 New `scripts/owner_week_tail_component.py` is an explicit disposable-only entry, not StageExecutor
 continuation and not an acceptance mechanism. The existing fresh image/PAM/initial-schedule setup
 creates its own test CA, SSH keys, initial OWNER/carriers and independent baseline. Component setup
