@@ -1,6 +1,32 @@
 # Текущее состояние / Current state
 
-## Current16December — READBACK-COMPOSITION-R1 experiment06: login UNKNOWN
+## Current16December — login child diagnostics/source gate complete; no new VM
+
+Continued the selected offline gate from e15b7069 in the same worktree/session. Shared login wrapper
+now durably retains exact child argv, source/config bindings, private stdout/stderr, numeric return
+code (or timeout/spawn uncertainty), and parent-process monotonic intervals. A nonzero child triggers
+one independent read-only reconciliation, remains UNKNOWN even if that read succeeds, and cannot
+advance to hold/SWITCH. Component failures retain a separate failure interval, never an APPLIED receipt.
+Rendered installer, its existing-owner launcher branch and exact LOGIN_READBACK internals now execute
+in the composition test; only agent/systemd/transport boundaries are isolated.179 distinct targeted
+cases pass, including original admission/no-replay/backend guards; exact source pins pass. This is
+offline control-flow coverage, not physical systemd/agent acceptance or a measured tail.
+
+Historical06 remains partial login UNKNOWN; its discarded child output cannot be reconstructed by
+this fix.04/05, authority, original receipts/capsules and18 image archives are unchanged. New physical
+attempts0 (total remains4), production mutations0; no new images/admission/capsule. Next physical
+experiment needs fresh authorization and all source/storage/runtime gates.42/43/natural-run NOT_RUN;
+full120s budget remains unproven, R2 NOT_ACCEPTED. No claim that the historical login cause is fixed.
+
+Existing due14:20:25 NEW-bound observer finished14:31:07 with OBSERVATION_UNKNOWN:
+BOUNDED_OBSERVATION_NO_NEW_STRICT_YET_NO_MANUAL_RENEWAL. No issuance PASS and no claim about later
+issuance; prior13:16:13 continuity PASS remains separate. No duplicate/renewal/production mutation.
+Preservation recheck:43pins/65 historicalCAS/459 historical files, containers and NEW OWNER identity
+unchanged. Own reproducible test scratch50,241,536B retired after reference checks; private diagnostics,
+logs and retirement records7,098,368B retained on LinuxData. Final16:04 Data14,846,742,528B/root
+10,685,984,768B free. Detailed test coverage, limitations and budget remain in the16December report.
+
+## Earlier16December — READBACK-COMPOSITION-R1 experiment06: login UNKNOWN
 
 Exactly one fresh three-VM attempt (fourth component total, not42), source
 2cb453fbd1ece32a24e8b7c81acdba888f297c0f /40-file capsuleb1134c19. Operation

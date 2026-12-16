@@ -15,6 +15,7 @@ import os
 import subprocess
 import threading
 import time
+import uuid
 
 from scripts import owner_week_adapter as adapter
 from scripts import owner_week_preflight as preflight
@@ -924,6 +925,48 @@ print(json.dumps(result,sort_keys=True))
         raise core.Rejected('NO_NATIVE_READBACK_FOR_STAGE')
 
 
+def login_child(plan, successor_root, kind, argv, *, input_raw=None):
+    from scripts.owner_week_production_backend import write_file
+    core.require(kind in ('install', 'readback'), 'LOGIN_CHILD_KIND')
+    script = Path(successor_root)/'owner-package/scoped-login.py'
+    expected = (['/usr/bin/python3', '-I', str(script), '--install'] if kind == 'install' else
+                ['/usr/bin/python3', '-I', '-c', command_acceptance.LOGIN_READBACK])
+    core.require(argv == expected and str(Path(successor_root)) == plan['local']['root'], 'LOGIN_CHILD_SCOPE')
+    evidence = adapter.private_root(Path(successor_root)/'evidence')
+    name = 'login-'+kind+('-'+uuid.uuid4().hex if kind == 'readback' else '')
+    started = time.monotonic_ns()
+    record = dict(schema='fc-login-child-diagnostic-v1', operation=plan['operation'], plan_sha256=plan['_sha256'],
+        kind=kind, argv=argv, input_sha256=core.digest(input_raw) if input_raw is not None else None,
+        source_binding=core.binding(script), config_binding=core.binding(script.parent/'owner.json'),
+        boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(), pid=os.getpid(),
+        started_monotonic_ns=started, outcome='UNKNOWN', acceptance=False, replay=False)
+    directory = os.open(evidence, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        write_file(directory, name+'.intent.json', core.canonical(record))
+        dispatched = time.monotonic_ns()
+        try:
+            options = dict(input=input_raw) if input_raw is not None else dict(stdin=subprocess.DEVNULL)
+            result = subprocess.run(argv, capture_output=True, timeout=90 if kind == 'install' else 45, **options)
+            failure = None
+            error_message = None
+        except (subprocess.TimeoutExpired, OSError) as error:
+            failure = type(error).__name__
+            error_message = str(error)
+            result = subprocess.CompletedProcess(argv, None, getattr(error, 'stdout', None) or b'',
+                                                 getattr(error, 'stderr', None) or b'')
+        finished = time.monotonic_ns()
+        write_file(directory, name+'.stdout', result.stdout)
+        write_file(directory, name+'.stderr', result.stderr)
+        record.update(dispatched_monotonic_ns=dispatched, finished_monotonic_ns=finished,
+            elapsed_ns=finished-started, child_elapsed_ns=finished-dispatched, returncode=result.returncode,
+            failure=failure, error_message=error_message,
+            stdout_sha256=core.digest(result.stdout), stderr_sha256=core.digest(result.stderr))
+        write_file(directory, name+'.result.json', core.canonical(record))
+        return result
+    finally:
+        os.close(directory)
+
+
 def install_bound_login(plan, owner_sha256, login_source, successor_root, native, observe):
     from scripts import owner_week_login_adapter
     config = Path(successor_root) / 'owner-package/owner.json'
@@ -934,9 +977,20 @@ def install_bound_login(plan, owner_sha256, login_source, successor_root, native
                                          plan, metadata['sha256'])
     script = Path(successor_root) / 'owner-package/scoped-login.py'
     native.write_new(script, raw, 0o400)
-    result = subprocess.run(['/usr/bin/python3', '-I', str(script), '--install'],
-        stdin=subprocess.DEVNULL, capture_output=True, timeout=90)
-    core.require(result.returncode == 0, 'LOGIN_INSTALL_UNKNOWN_USE_READBACK')
+    result = login_child(plan, successor_root, 'install', ['/usr/bin/python3', '-I', str(script), '--install'])
+    if result.returncode != 0:
+        from scripts.owner_week_production_backend import safe_reason
+        started = time.monotonic_ns()
+        independent = dict(operation=plan['operation'], plan_sha256=plan['_sha256'], outcome='UNKNOWN',
+            acceptance=False, replay=False, started_monotonic_ns=started)
+        try:
+            independent['observed'] = observe()
+        except Exception as error:
+            independent['failure'] = safe_reason(error)
+        finished = time.monotonic_ns()
+        independent.update(finished_monotonic_ns=finished, elapsed_ns=finished-started)
+        native.write_new(Path(successor_root)/'evidence/login-install.independent.json', core.canonical(independent), 0o600)
+        raise core.Rejected('LOGIN_INSTALL_UNKNOWN_USE_READBACK')
     observed = observe()
     return dict(operation=plan['operation'], plan_sha256=plan['_sha256'],
                 result='SCOPED_LOGIN_INSTALL_OBSERVED', source_sha256=core.digest(raw), readback=observed)
@@ -952,11 +1006,13 @@ def read_bound_login(plan, owner_sha256, login_source, successor_root):
     metadata = core.binding(config)
     core.require(metadata['mode'] == 0o400 and metadata['sha256'] == owner_sha256, 'LOGIN_CONFIG_METADATA')
     core.read_bound(config, metadata)
-    result = subprocess.run(['/usr/bin/python3', '-I', '-c', command_acceptance.LOGIN_READBACK],
-        input=core.canonical(dict(script=str(script), source_sha256=core.digest(expected))),
-        capture_output=True, timeout=45)
+    result = login_child(plan, successor_root, 'readback',
+        ['/usr/bin/python3', '-I', '-c', command_acceptance.LOGIN_READBACK],
+        input_raw=core.canonical(dict(script=str(script), source_sha256=core.digest(expected))))
     core.require(result.returncode == 0, 'LOGIN_VERIFY_FAILED')
     observed = json.loads(result.stdout)
+    core.require(observed.get('status', {}).get('result') == 'OWNER_LOGIN_AUTOSTART_INSTALLED',
+                 'LOGIN_READBACK_INCOMPLETE')
     core.require(observed['operation'] == plan['operation'] and observed['plan_sha256'] == plan['_sha256'] and
                  observed['status']['expires_at'] == plan['expires_at'], 'LOGIN_READBACK_SCOPE')
     return observed

@@ -28,8 +28,18 @@ from test_owner_week_native_plan import native_package as retained_native_packag
 from test_owner_week_route_acceptance import prepared_route
 from test_owner_week_consumer_acceptance import consumers, qualified_consumers
 from test_owner_week_timer_acceptance import restored
+from owner_week_login_child_fixture import LoginChildOS
 
 HOST_POPEN = subprocess.Popen
+
+
+@pytest.fixture
+def login_children(tmp_path, monkeypatch):
+    child = LoginChildOS(tmp_path/'login-home', monkeypatch)
+    try:
+        yield child
+    finally:
+        child.close()
 
 
 @pytest.fixture
@@ -380,8 +390,8 @@ def grant_readback(route, plan, node):
             for suffix in units}, files=files)
 
 
-@pytest.mark.parametrize('defect', [None, 'foreign-resource', 'authority', 'unknown-qualification'])
-def test_complete_component_composition_offline(post_setup_composition, restored, monkeypatch, defect):
+@pytest.mark.parametrize('defect', [None, 'foreign-resource', 'authority', 'unknown-qualification', 'login-enable'])
+def test_complete_component_composition_offline(post_setup_composition, restored, monkeypatch, defect, login_children):
     state = post_setup_composition
     composition, root, value = state.composition, state.root, state.value
     route, recovery, services, plan = (composition[key] for key in ('route', 'recovery', 'services', 'plan'))
@@ -481,14 +491,21 @@ def test_complete_component_composition_offline(post_setup_composition, restored
             assert argv[:2] == ['/usr/bin/python3','-I']
             assert Path(argv[2]) == state.package['directory']/'owner-package/scoped-login.py'
             state.effects.append('login')
-            return subprocess.CompletedProcess(argv, 0, b'', b'')
-        assert argv == ['/usr/bin/python3','-I','-c',acceptance.LOGIN_READBACK]
-        request = json.loads(keywords['input'])
-        assert request['source_sha256'] == core.digest(Path(request['script']).read_bytes())
-        result = dict(operation=plan['operation'], plan_sha256=plan['_sha256'], status=dict(expires_at=plan['expires_at']))
-        return subprocess.CompletedProcess(argv, 0, core.canonical(result), b'')
+        return login_children.run(argv, **keywords)
 
-    monkeypatch.setattr(primitives, 'subprocess', SimpleNamespace(run=login_command, DEVNULL=subprocess.DEVNULL))
+    monkeypatch.setattr(primitives, 'subprocess', SimpleNamespace(run=login_command, DEVNULL=subprocess.DEVNULL,
+        TimeoutExpired=subprocess.TimeoutExpired, CompletedProcess=subprocess.CompletedProcess))
+    if defect == 'login-enable':
+        login_children.defect = 'enable'
+        with pytest.raises(core.Rejected, match='^LOGIN_INSTALL_UNKNOWN_USE_READBACK$'):
+            tail.component_tail(value, root, previous, candidate, composition, setup_auth, 1, 2)
+        assert state.effects == ['grant-NL1','grant-NL2','prepare','forward','carriers','qualify',
+            'qualification-publish','login']
+        diagnostic = json.loads((state.package['directory']/'evidence/login-install.independent.json').read_bytes())
+        assert diagnostic['outcome'] == 'UNKNOWN' and diagnostic['failure'] == 'LOGIN_READBACK_INCOMPLETE'
+        assert (root/'login-install.failure.json').exists()
+        assert not (root/'login-install.component-receipt.json').exists()
+        return
     if defect:
         reason = {'foreign-resource':'TAIL_POST_SETUP_RESOURCE_SCOPE', 'authority':'TAIL_POST_SETUP_SCOPE',
             'unknown-qualification':'QUALIFICATION_INCOMPLETE'}[defect]

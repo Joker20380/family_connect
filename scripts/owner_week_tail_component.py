@@ -114,7 +114,14 @@ def measured(root, name, action, spans):
     started = time.monotonic_ns()
     save(root/(name+'.intent.json'), dict(scope=SCOPE, started_monotonic_ns=started,
         at=time.time(), outcome='UNKNOWN', replay=False, full_r2_stage=False))
-    value = action()
+    try:
+        value = action()
+    except Exception as error:
+        finished = time.monotonic_ns()
+        save(root/(name+'.failure.json'), dict(scope=SCOPE, started_monotonic_ns=started,
+            finished_monotonic_ns=finished, elapsed_ns=finished-started, outcome='UNKNOWN', replay=False,
+            full_r2_stage=False, reason=backend.safe_reason(error)))
+        raise
     finished = time.monotonic_ns()
     save(root/(name+'.readback.json'), value)
     span = dict(name=name, started_monotonic_ns=started, finished_monotonic_ns=finished,

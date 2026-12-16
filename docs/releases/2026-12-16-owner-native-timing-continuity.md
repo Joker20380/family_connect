@@ -1,5 +1,103 @@
 # OWNER native R2 — continuity and composition, 16 December
 
+## Login diagnostic follow-up — offline gate, no new physical attempt
+
+Continued from **e15b70697c46406f65f76628cca073a9c3f1d491** in the existing feature worktree,
+single session, no delegation. This implements the next development gate recorded after06; it does
+not consume or invent another physical authorization. **New VM attempts0, production mutations0**.
+No images/source capsule/test authority were created for an operational run. Historical04/05/06,
+their UNKNOWN outcomes, authority, receipts and executed capsules remain unchanged.
+
+### Change and real-code coverage
+
+The shared scoped-login wrapper now creates an exclusive durable0600 diagnostic intent before
+dispatch, binding operation/plan, exact argv, stdin digest, script/config hashes, parent PID and boot.
+It retains full child stdout/stderr bytes and digests, numeric returncode, or explicit timeout/spawn
+uncertainty. Install is single-use; read-only observations get distinct records. Existing private-root
+checks, script/config validation,90s installer/45s reader timeouts and full-R2 original120s remain.
+Production execution-context/ledger/admission/resolver guards are not bypassed or extended. The pinned
+backend-primitives source hash is updated; installed production and frozen helpers are not changed.
+
+On nonzero/unconfirmed install, exactly one independent read-only observation is attempted and retained.
+It cannot turn the command into acceptance, even if it observes an installed state. Failed reads retain
+their child diagnostics and explicit LOGIN_READBACK_INCOMPLETE or other refusal. No retry, rollback,
+hold or switch follows. Failure intervals are separate UNKNOWN records, not synthetic APPLIED terminals.
+Diagnostic persistence failure before child dispatch cannot execute the child.
+
+`LoginChildOS` executes the actual rendered installer's `main(--install)`, the installed launcher's
+`--run` existing-owner branch, and the exact LOGIN_READBACK program. Real filesystem writes, hashes,
+custody, symlink checks, catalog/intent logic and `/proc`/pidfd process checks run. A disposable sleeping
+process supplies only the OS process identity; AF_UNIX socket plus SSH-agent/systemd/loginctl command
+responses are isolated test boundaries, not a real OWNER, real signing agent or physical systemd.
+No producer/reader acceptance JSON is substituted in the successful child path. Full component
+composition retains its real wrappers/serialization/predicates through own timer restoration, while
+external SSH/systemd effects remain fixtures. A login-enable failure in that full chain proves the
+last effect is login; hold/SWITCH/restore never execute.
+
+Negatives include unit verification refusal, enable failure after a real link write, changed live
+OWNER invocation, timeout/spawn uncertainty, a successful independent read after a nonzero response,
+changed installed files/source and a dead OWNER process. These are deterministic coverage faults;
+**none establishes the missing inner reason from physical06**. Initial test-harness errors from the
+existing network blocker were resolved by using a captured AF_UNIX-only socket constructor, not by
+enabling network access or weakening product predicates. That harness error is not physical06 RED.
+
+### Checks and measurement limits
+
+Targeted login adapter/acceptance/child/component/composition selection:114 PASS. After test additions,
+complete composition5 PASS covers four repeats plus the new login-failure stop case; child tests13 PASS
+cover eleven repeats plus two diagnostic durability/custody cases. Profiled production backend/contract
+selection (original admission, UNKNOWN/no-replay, pinned sources, compound stages and dispatch):62 PASS.
+Thus **179 distinct tests**, not the sum of repeated executions. Exact source-pin verification and
+whitespace checks pass. No unchanged large release suite substitutes for physical measurement.
+
+Monotonic diagnostic timestamps belong to the parent process identified by PID/boot. The dispatch→return
+interval includes subprocess overhead, not just child action CPU time; start→return includes the durable
+intent. Result/stdout/stderr persistence happens after that endpoint and is included by the outer
+component action interval. Failure readback has a separate interval nested in that action. Do not add
+these nested spans. Offline test durations are not login/drain/SWITCH latency measurements. No fresh
+physical login/readback/drain/SWITCH/restoration cost, in-flight workload or production distribution
+has been obtained;06 remains the last physical experiment, total4, idle workload, no completed tail.
+
+Full collect→SWITCH worksheet stays:
+`139.473228s historical41 refused-qualification prefix + delta(successful qualification vs refusal)
+ - G(UNKNOWN physical net savings) + exact tail(UNKNOWN)
+ + full StageExecutor/independent checkpoints(UNKNOWN) + variability(UNKNOWN)`.
+New durable diagnostics have unmeasured fsync overhead; it is not assumed zero. Post-SWITCH independent
+confirmation/bindings/own-timer restoration remain separate unmeasured obligations. Baselines113.825s,
+101.411s and104.141615295s are setup, not G; host microbenchmarks are not physical savings. Decision:
+**full run NOT_READY;42/43/natural-run NOT_RUN; R2 NOT_ACCEPTED**. A future component needs fresh
+authorization and all unchanged source/storage/preboot/live admission gates; this entry is not one.
+
+### Storage, preservation and production observation
+
+Entry LinuxData14,853,885,952B / root10,795,114,496B free. No image build or VM admission occurred;
+the previous post-image value is not reused as a new admission. Own accumulated test scratch allocated
+50,241,536B was removed after tests stopped, mount/readable-process-reference checks and retention of
+diagnostic files plus a hashed scratch inventory. Inaccessible unrelated process IDs are explicitly
+recorded, not represented as a global absence proof; no VM/image/production resource was retired.
+Sampled minimum LinuxData14,798,577,664B includes diagnostics copies before scratch retirement, not a
+measured VM-build peak. Final16:04 preservation snapshot: LinuxData14,846,742,528B/18,533,797 free inodes;
+root10,685,984,768B/8,569,373 free inodes. Global df deltas include concurrent host activity and are not
+claimed as exact task allocation. Retained new private logs/diagnostics/retirement records7,098,368B
+on LinuxData; no large root scratch. Source/docs Git allocation is separate.
+
+Both preservation checks pass43pins,65 historical CAS manifests,459 historical files, accepted capsules
+and predecessor proposals; three existing containers and NEW OWNER invocation/PID remain unchanged,
+SSH-agent processes remain alive, no qemu.18 prior image archives and operational authority were not
+rewritten/deleted; their earlier full decoded-byte verification is preserved, not rebranded as a new
+stream verification. Private evidence: `login-child-diagnostics-20261216/{targeted,chain,diagnostics,
+backend}.log`, `retained-offline-diagnostics/`, `scratch-retirement-{intent,result}.json`, and
+`exact-tail-component-20261216/preservation-login-diagnostics-{entry,final}.json`, all under the existing
+LinuxData work root. Raw diagnostic content and keys stay outside Git.
+
+The already-running NEW-plan observer for due14:20:25 finished **14:31:07UTC OBSERVATION_UNKNOWN**,
+reason `BOUNDED_OBSERVATION_NO_NEW_STRICT_YET_NO_MANUAL_RENEWAL`. Its immutable result remains in
+`emergency-owner-20261216T1105Z/policy142025-observer.result.json`, bound to operation
+recovery-20261216-105023-0d047486 and plan5a993e20. This is no confirmed new issuance in that bounded
+window, not a statement that later issuance did or did not happen. Earlier13:16:13 continuity PASS
+is separate; live OWNER status does not establish current material/client validity. No duplicate
+observer, manual renewal, service/timer/client mutation or NL2 repair. NL2 traffic remains FAIL.
+
 ## READBACK-COMPOSITION-R1 — experiment06, first refusal retained
 
 **Result: TAIL_COMPONENT_TECHNICAL_FAILURE; partial login installation UNKNOWN, not

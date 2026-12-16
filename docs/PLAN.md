@@ -34,18 +34,27 @@ persisted; stopped-image/journal evidence cannot upgrade UNKNOWN to acceptance. 
 contracts pass, but its process fixtures did not qualify the actual child installer's runtime branch.
 All237 selected source cases covered. No second VM attempt, replay, rollback or authority removal.
 
-Next eligible development gate (not permission for another physical attempt): preserve child argv,
-returncode/stdout/stderr and monotonic failure intervals; independently classify partial login state;
-exercise the rendered installer and LOGIN_READBACK internals with only OS boundaries isolated before
-any further component authorization. Do not repair/resume06 or historical04/05. Full-path decision:
-NOT_READY; unknown login/drain/SWITCH/restoration and G/StageExecutor/variance prevent a defensible120s
-budget.42/43/full natural-run NOT_RUN and not authorized in this block; R2 NOT_ACCEPTED.
+Selected offline follow-up is now complete: durable private child argv/returncode/stdout/stderr and
+monotonic diagnostics, one read-only reconciliation on failure, explicit UNKNOWN/no-replay, and actual
+rendered installer/launcher/LOGIN_READBACK execution with only OS boundaries isolated.179 distinct
+targeted tests and exact source pins pass; complete offline composition also proves login UNKNOWN
+prevents hold/SWITCH. No new physical attempt. The original06 inner cause is still UNKNOWN; synthetic
+faults are coverage, not its diagnosis. Do not repair/resume06 or historical04/05.
+
+Next gate: review the diagnostics-only source checkpoint; a fresh physical component requires new
+explicit authorization, immutable source/authority, existing exact SSH prerequisites and actual
+post-image >12GiB admission. Stop at first refusal, retain child diagnostics/readbacks, no replay or
+automatic second attempt. This plan entry does not authorize that run. Full-path decision remains
+NOT_READY: unknown login/drain/SWITCH/restoration, G/StageExecutor/fsync overhead and variance prevent
+a defensible120s budget.42/43/full natural-run NOT_RUN; R2 NOT_ACCEPTED. No other task starts now.
 
 06 lossless retention complete,18 image archives/zero raw images;43pins/65 historicalCAS/authority
 preserved. Build sampled peak6,219,194,368B; actual admission13,045,350,400B; final Data14,855,147,520B.
-Production mutations0. Existing NEW13:16:13 observer PASS remains separate; one NEW-bound bounded
-observer for due14:20:25 starts14:21, PENDING, no manual renewal/duplicate. CI read once without waiting.
-No other queued task starts automatically.
+Production mutations0. Existing NEW13:16:13 observer PASS remains separate. The existing due14:20:25
+observer finished14:31:07 OBSERVATION_UNKNOWN (no new strict issuance confirmed in its bounded window),
+not PENDING or issuance PASS; no duplicate/manual renewal. Offline follow-up preserves43pins/65CAS,
+459 historical files and18 archives;50,241,536B own test scratch retired,7,098,368B diagnostics retained.
+Data14,846,742,528B/root10,685,984,768B free at16:04. CI is read once after source push, without waiting.
 
 Earlier completed block: **TAIL-COMPONENT-DEFAULT-SSHD-R1**,16December.
 This block's one authorized physical slot is consumed by05 (third total), recovery-20261216-131157-2472ac8a.
