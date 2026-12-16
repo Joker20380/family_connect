@@ -1,5 +1,58 @@
 # OWNER native R2 — continuity and composition, 16 December
 
+## Applied finite continuity,10:54–11:00UTC
+
+The subsequent explicit owner instruction authorizes this separate production operation,
+not R2 production apply. Existing dad9 and contract worktrees retained; no delegation/new worktree.
+Actual operation `recovery-20261216-105023-0d047486`, immutable plan SHA256
+`5a993e20f30427d1dff09652dee4da213e48c471f21668c2156f5294793fa777`.
+Private reviewed root `/mnt/data/family-connect-work/emergency-owner-20261216T1105Z/`;
+its directory label is not a collection timestamp: the actual plan was collected10:50:23.
+Earlier10:15 proposal and its28 files remain unchanged. The new bundle matches its five
+reviewed executable hashes exactly.12 targeted source tests pass with bound private inputs;
+the initial unbound run1PASS/11SKIP is not counted as that gate. Source applicability is not
+new physical acceptance. No product version, installer, catalog, CA or enforcement changed.
+
+Fresh strict10:54:42 and three-node direct admission10:54:43–45 verify43 pins, unchanged
+predecessor/transaction, absent owners/intents, quiet writers, exact grant preimages and free
+NEW51212/NL1,51196/NL2/resources. First effects occur10:54:51 within the original11:20:23
+first-effect deadline. Prepare/grants/forward/independent route verification complete10:55:04.
+Real root/root-directory/load/HTTP contracts pass both NLs before single rebind. Durable intents,
+original ACKs and independent receipts are retained; no effect replay or manual issuance.
+
+Worker terminal10:57:01 follows normal HTTP drain. HTTP PID2211569/invocatione1c771ab and
+load PID2211428/invocation5ad8f14b independently bind NEW socket inodes52488254/52488255.
+Strict current verification releases only this operation's two timer holds10:57:46. Independent
+11:00:39 read confirms all four unit bindings, live namespaces, timer definitions predating
+collection, unchanged enablement(enabled), active timers and strict scheduled1797411883/
+CLEANED3/3. An intervening read-only RU SSH banner timeout is retained; no modifying phase was
+repeated. OLD OWNER PID3671802/invocationaabf97c0 and all original carriers/receipts remain.
+
+Finite NEW deadline17DecemberUTC: HTTP stop09:59:30, OWNER09:59:59, grants/carriers10:00:00.
+Old finite cleanup remains; new cleanup owns only exact new units/sessions/added grant hashes.
+No manual OLD retirement. Any uncertain cutover requires state-bound independent reconciliation,
+not automatic rollback, expiry editing or consumed-plan reuse. Read-only entrypoints remain
+the new bundle's route `--status`, service `status` and strict verifier against its plan03.
+
+Existing authorized test identity/key custody and device settings are unchanged. Before effects,
+NL1 passes DNS3/3,HTTPS4/4,egress/mux; NL2 authenticates but DNS0/3,HTTPS1/4,mux FAIL.
+After effects, both receive current profile/bootstrap and establish new authenticated connections,
+but NL1 DNS0/3,HTTPS3/4,mux FAIL and NL2 DNS0/3,HTTPS0/4,mux FAIL. This is verified control
+continuity, not full client traffic acceptance; neither failure is erased or attributed without
+evidence. No NL2 repair was attempted. Existing180s native probe budget, no administrative tunnel.
+
+`new-observer.intent.json` binds NEW operation/plan/source, baseline scheduled1797411883,
+due11:35:13 and11:50 read start; bounded600s with separate90s strict budget. It is not the
+unchanged OLD11:50 observer. No NOOP or manual renewal counts as issuance. Result pending.
+
+Storage at entry: root11,099,144,192B/8,577,044 free inodes; LinuxData20,190,396,416B/
+18,537,457 free inodes. No image restore/repack/CAS deletion or root archive scratch.
+New retained data is private operational plans/readbacks/client evidence, not committed secrets.
+Final storage and retention accounting follows the component task. Source/ops checkpoint only;
+exact tail implementation and measurement remain selected work,42 conditional, R2 NOT_ACCEPTED.
+
+## Historical10:34 source-only checkpoint
+
 Single session, existing dad9 checkout; starting published HEAD24aa445c. No new worktree,
 delegation, dispatcher, production mutation or physical42. R2 remains NOT_ACCEPTED.
 This is a source/analysis checkpoint, not a completed physical timing qualification.

@@ -1,5 +1,25 @@
 # Текущее состояние / Current state
 
+## Current16December11:00UTC — finite successor applied; client traffic incomplete
+
+Explicitly authorized separate emergency recovery-20261216-105023-0d047486, plan5a993e20,
+is now bound to all four consumers. NEW51212/51196 overlaps preserved OLD50212/50196.
+Fresh strict/direct admission10:54 checks43 pins, current transaction, quiet writers and exact
+preimages/resources. Prepare/grants/forward/verify and four contracts×both NL pass; single
+worker drains HTTP and completes rebind10:57:01. Strict finish restores only own holds10:57:46.
+Independent11:00:39 read verifies live HTTP/load socket bindings, unchanged timer definitions
+and enabled/active states, same scheduled1797411883/CLEANED3/3. One intervening read-only RU
+SSH banner timeout is retained, not replayed as an effect. OLD OWNER remains unchanged.
+NEW ends17DecemberUTC: HTTP09:59:30, OWNER09:59:59, grants/carriers10:00:00.
+Post-cutover existing test identity receives current profiles/bootstrap and authenticates both NLs,
+but traffic FAIL: NL1 DNS0/3 HTTPS3/4; NL2 DNS0/3 HTTPS0/4. Pre-effect NL1 DNS3/3 HTTPS4/4/egress
+passed; do not promote the post-check or infer a cause. No client-device changes or NL2 repair.
+Separate NEW-plan bounded observer scheduled11:50 after due11:35:13; issuance still pending.
+OLD observer/proposal and historical failures remain intact. R2 production apply remains forbidden.
+Next selected work is the authorized exact test-only tail implementation/measurement, not another
+optimization-only report.42 remains conditional; no43 or full natural-run.
+[Operation, receipts, limitations and remaining work](releases/2026-12-16-owner-native-timing-continuity.md).
+
 ## Current16December — production read-only; composition checkpoint,42 NOT_RUN
 
 Starting HEAD24aa445c preserved.00:50 observer actually finished00:50:44 strict COMMITTED/CLEANED_CURRENT,

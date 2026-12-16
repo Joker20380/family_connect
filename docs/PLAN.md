@@ -24,6 +24,18 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,16December UTC.**
+Owner's subsequent explicit A/B instruction supersedes the read-only restriction below for
+the exact finite continuity scope only. A applied recovery-20261216-105023-0d047486/5a993e20:
+NEW51212/51196; single drain/rebind10:57:01, own timers restored10:57:46, independent bindings/
+definitions/enablement/strict11:00:39. OLD preserved; NEW deadline17December10:00UTC
+(OWNER09:59:59/HTTP09:59:30). Post-client profile/bootstrap/auth pass, but NL1 and NL2 traffic
+FAIL; no unapproved repair or automatic rollback. NEW-bound observer11:50 is pending, OLD unchanged.
+B remains selected: implement real test-authority prerequisite setup and exact component tail,
+separate from full admission/first-stage acceptance; targeted offline tests then one isolated run.
+Keep original120s/full guards, UNKNOWN and43pins/65CAS manifests.42 only after a justified measured
+budget; no automatic43 or natural-run. Source checkpoint is not a client or R2 acceptance PASS.
+
+Historical10:34 composition checkpoint (superseded permission, retained measurements):
 Priority A: preserve actual15December OWNER; read-only10:10 strict CRL27598/CLEANED3/3 and10:12
 route/timer health confirmed.00:50 observer result is strict PASS00:50:44, not merely a saved process.
 Today OWNER13:14:59/HTTP13:14:30 is shorter than full R2 natural waits. Separate exact finite continuity
