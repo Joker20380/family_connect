@@ -418,6 +418,9 @@ def native_initial_execution(root, guests, report):
         sandbox.save(Path(root)/'tail-component.json', state)
         sandbox.require(state['result'] and state['result']['status']=='EXACT_TAIL_COMPONENT_OBSERVED' and
             state['result']['full_r2_acceptance'] is False, 'TAIL_COMPONENT_NOT_ACCEPTED_NO_REPLAY')
+        sandbox.require(state['os_exit']['outcome']=='OBSERVED' and state['os_exit']['worker_stopped'] is True and
+            state['os_exit']['publication_error'] is None and state['os_exit']['result']['returncode']==0 and
+            state['os_exit']['result']['reaped'] is True, 'TAIL_OUTER_OS_EXIT_UNCONFIRMED')
         report.update(status='TAIL_COMPONENT_ONLY_NOT_R2', physical_qualification=False,
             native_phase='COMPONENT_OBSERVED_FULL_R2_NOT_RUN')
         return report

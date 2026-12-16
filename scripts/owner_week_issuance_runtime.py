@@ -34,6 +34,7 @@ SOURCE_FILES = ('scripts/owner_week_issuance_runtime.py', 'scripts/owner_week_is
                 'scripts/owner_week_issuance_validator.py',
                 'scripts/owner_week_issuance_execution.py',
                 'scripts/owner_week_tail_component.py',
+                'scripts/owner_week_timer_coordination.py',
                 'scripts/owner_week_login_binding.py',
                 'scripts/owner_week_login_contract.py',
                 'scripts/owner_week_login_contract_adapter.py',

@@ -1951,6 +1951,42 @@ def prepare_native_runner_input(value):
     return dict(path=str(filename), sha256=issuance.core.binding(filename)['sha256'], operation=config['operation'])
 
 
+NATIVE_RUNNER_HANDLES = {}
+
+
+def native_runner_watch(process, destination):
+    entry = dict(process=process, result=None, publication_error=None)
+    sandbox.require(str(destination) not in NATIVE_RUNNER_HANDLES, 'NATIVE_RUNNER_HANDLE_ALREADY_REGISTERED')
+    NATIVE_RUNNER_HANDLES[str(destination)] = entry
+
+    def observe_exit():
+        returncode = process.wait()
+        result = dict(pid=process.pid, returncode=returncode,
+            signal=-returncode if returncode < 0 else None, reaped=True,
+            source='OWN_POPEN_WAIT_NOT_WORKER_RECEIPT', observed_monotonic_ns=time.monotonic_ns(), boot_id=boot())
+        entry['result'] = result
+        try:
+            sandbox.save(destination, result)
+        except Exception as error:
+            entry['publication_error'] = type(error).__name__ + ':' + str(error)
+
+    worker = threading.Thread(target=observe_exit, name='native-runner-exit-' + str(process.pid), daemon=True)
+    entry['worker'] = worker
+    worker.start()
+    return entry
+
+
+def native_runner_exit(destination, *, finished=False):
+    entry = NATIVE_RUNNER_HANDLES.get(str(destination))
+    if entry is not None:
+        entry['worker'].join(timeout=1 if finished else 0)
+        return dict(outcome='OBSERVED' if entry['result'] else 'PENDING', result=entry['result'],
+            worker_stopped=not entry['worker'].is_alive(), publication_error=entry['publication_error'])
+    if destination.exists():
+        return dict(outcome='RETAINED_OBSERVATION', result=issuance.read(destination), worker_stopped=None)
+    return dict(outcome='UNKNOWN_NO_PROCESS_HANDLE', result=None, worker_stopped=None)
+
+
 def native_runner_start(filename, attempt=0):
     from scripts import owner_week_login_sandbox as login
     native_fixture_guard()
@@ -1980,7 +2016,14 @@ def native_runner_start(filename, attempt=0):
         process = subprocess.Popen(native_initial_user_command(['/usr/bin/python3.14', '-I', '-B',
             '/opt/fc-source/scripts/owner_week_issuance_execution.py', entry, str(filename), str(attempt)]),
             stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr, start_new_session=True)
-    identity = dict(pid=process.pid, starttime=sandbox.process_start(process.pid), boot_id=boot(), operation=operation, attempt=attempt)
+    exit_path = TEST / ('native-runner-' + operation + '-' + str(attempt) + '.os-exit.json')
+    native_runner_watch(process, exit_path)
+    try:
+        starttime = sandbox.process_start(process.pid)
+    except FileNotFoundError:
+        starttime = None
+    identity = dict(pid=process.pid, starttime=starttime, boot_id=boot(), operation=operation, attempt=attempt,
+        os_exit_path=str(exit_path))
     sandbox.save(TEST / ('native-runner-' + operation + '-' + str(attempt) + '.identity.json'), identity)
     return identity
 
@@ -2020,7 +2063,8 @@ def native_runner_status(filename, attempt=0):
             state = 'ABSENT'
         interruptions.append(dict(path=str(path), sha256=issuance.core.binding(path)['sha256'], record=record,
             process_exited=dead, process_state=state))
-    return dict(identity=identity, running=running, result=result, interruptions=interruptions,
+    os_exit = native_runner_exit(TEST / ('native-runner-' + operation + '-' + str(attempt) + '.os-exit.json'), finished=not running)
+    return dict(identity=identity, running=running, result=result, interruptions=interruptions, os_exit=os_exit,
         status='RUNNING' if running else 'TERMINAL_REQUIRES_INDEPENDENT_READER' if result else 'UNKNOWN',
         replay='FORBIDDEN', result_sha256=issuance.core.binding(result_path)['sha256'] if result else None)
 

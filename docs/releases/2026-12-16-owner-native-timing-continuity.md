@@ -1,5 +1,136 @@
 # OWNER native R2 — continuity and composition, 16 December
 
+## Ordered renewal/timer acquisition — source/offline checkpoint
+
+Base `698e9292d3e86425c1df19de7b0f11aaa288fa83`, same session/worktree; no delegation.
+**VM/images/new authority/component/bounded/natural-run0; production mutations0.** No continuation,
+replay, rollback or reinterpretation of recovery-20261216-215215-627b54ec. Its physical login remains
+confirmed; local rebind intent remains consumed UNKNOWN, no remote hold intent or SWITCH. The outer
+guest runner exit of09 is still UNKNOWN; a future diagnostic fix does not recover that historical exit.
+
+### Exact conflict and ownership sequence
+
+Frozen `run_serialized_renewal.py` SHA256
+`9a0df90fbfe461f3e826d31bb9124b4c3dc50d2ecac273c927ff14c9bc238353` reads directory timer state,
+stops it, waits for its writer, invokes the controller and synchronously restarts the timer in `finally`
+when originally active. It has no transition hold receipt/lock protocol. `CONSUMER_STAGE_PRESTATE`
+requires quiet writers and active/waiting timers; that snapshot does not reserve them.
+Frozen HOLD source SHA256 `618a9204534636b0a42de08bc6fc48e9cb4ed875eb7906d44718b9c6ff4269f9`:
+compares current activity with staging, writes hold intent, stops both timers together, waits for writers.
+The latter wait does not prevent renewal's finally from restoring directory after that stop.
+
+Both counterexamples are deterministic real-systemd executions of those exact sources. Explicit socket
+barriers hold the inert controller; instrumentation at actual systemctl/read boundaries establishes
+ordering. Already-running renewal reproduces TIMER_STATE_CHANGED before remote intent. The inverse
+case returns OWN_TIMERS_HELD while independent actual directory state is active.09's journal correlates
+renewal start/directory stop, but its exact initiating actor was not traced and remains UNKNOWN.
+
+| Participant / boundary | Intent and ownership | Exclusion / independent evidence |
+|---|---|---|
+| Existing renewal serializer | Its own initial active-directory observation; not transition authority | Exact pinned finally finishes before renewal service/job/cgroup becomes quiet |
+| Derived rebind | Existing frozen `_phase('rebind')` intent and local no-replay lock | This lock is **not** claimed to serialize renewal |
+| Stop renewal timer | `timer-renewal-stop.intent` before effect; separate ACK linked to intent | Completed systemd timer stop removes its scheduled trigger; drain already-started/queued service, MainPID/job/cgroup |
+| Drain renewal | `timer-renewal-drained`, original definitions/enablement still bound | **Exclusion point:** renewal trigger stopped AND service/job/cgroup quiet; serializer finally has completed |
+| Stop directory timer | Original staged prestate retained; require directory active again; hold intent plus per-stop intent/ACK | Never adopt renewal's inactive timer; stop its trigger, drain already-active directory writer |
+| Before worker | Separate remote readback of real state and bound records; existing quiet/material checks | New effects require original remaining admission; independent failure/UNKNOWN prevents dispatch |
+| Restore | Existing strict-current/finish intent plus per-timer start intents/ACKs | Only confirmed own holds; directory first, renewal last; exact original definitions/enablement, independent final reader |
+
+This supports the admitted timer-driven writer graph, not arbitrary concurrent administrative starts.
+Extra triggers/restart policy, changed definitions/enablement, active writers, foreign/unproved receipts
+are rejected. systemd259.9 may drop the reverse `TriggeredBy` edge when a stopped timer is unloaded:
+only an empty edge with independently inactive timer is accounted for; it **never establishes hold
+ownership**. The positive stop-before/ACK/original-scope evidence is still mandatory. No prestate is
+replaced, timer enablement/schedule is not changed by acquisition, and no global lock is invented.
+
+### Derived composition and source identities
+
+`owner_week_timer_coordination.bind_component` attaches only to the verified disposable composition,
+not production callers. It records definition inventory at the original staging point (before carrier
+work), links it to the immutable staged record, renders the exact frozen HOLD preimage, and binds a
+derived rebind using existing frozen phase/receipt interfaces. Reader/worker/finish use the same narrow
+protocol. Actual old/new unit definitions are checked against original files and planned drop-in bindings;
+no arbitrary current-definition adoption. Early/ambiguous partial acquisition has no automatic restore.
+Successful post-switch restoration retains existing strict-current/ownership checks. All raw observations
+and per-effect records remain; no fake APPLIED/full-R2 terminals are created.
+
+- Final module SHA256: `9f7a6c26a4069a219a84d43984a0103370d960c487de04bee7f3a95508daa613`.
+- Derived common program: `6b6aac6acba36e3e79d75a2be6b877c9ec5b3f7dbfe472440e85e35e98f2f5ed`.
+- Derived HOLD: `f5dd721833836017edddd4f3d3c2ed93599fc1d82b4d11d98606bbe892ab7dbb`.
+- Guest execution source: `c3dd092bc45260e482e101444c147e541e14e6051fdb27eb022b3cf3911136b3`.
+- Tail composition: `68b7c781df3b6e8c3f0366a2b5f5ec2fbcc587fad11e44c398d10fdfe5d9570c`.
+- Final47-file import closure manifest: `6c96062a6956965f23bb9779d6e9f7705b4288055dee4848157b6cbd63c43690`.
+  This is source/offline provenance, not a new authorization or historical46-file capsule identity.
+
+Outer guest runner diagnostic now retains its actual Popen handle and a wait/reap worker, publishes OS
+returncode/signal separately, and exposes publication/worker-stop state. Component host success requires
+the confirmed OS exit0 as well as independent component result; a worker JSON exit is not substituted.
+Actual child failure remains primary if diagnostic publication fails. Missing handle/evidence stays UNKNOWN.
+
+### Verification and limitations
+
+Final matrix summary SHA256 `5a20090c84c94467edbc4122de708a5f996c498a123d4373e33560a66ba07210`:
+**21 real isolated scenarios PASS**, container exit0. Includes two frozen RED counterexamples, quiet
+hold/restore, renewal already running/start at observation-acquisition boundary/finish during acquisition,
+directory writer, foreign inactive timer/receipt, definition/enablement change, lost stop ACK/missing
+receipt, actual coordinator SIGKILL9 with reap, expiry during drain and between durable intent/effect,
+restore/rebind replay refusal, linked derived rebind using frozen `_phase`/receipt, independent-readback
+ACK loss and expiry after hold before dispatch, and planned writer drop-ins plus independent restoration.
+Failure scenarios confirm absence of the next modifying dispatch. Earlier diagnostic failures are kept,
+including fixture cleanup interrupting an inert controller; cleanup was corrected to await its completion.
+The sealed real-runtime module is retained separately asf222ff8b…; the final additive change rechecks
+the same admission immediately before `systemd-run`, after validation/launch intent. Its exact frozen
+program compilation and117 targeted tests were rerun; unchanged acquire/readback/restore scenarios
+were not redundantly rerun. Neither revision is attributed to the old accepted helper identity.
+
+**117 targeted tests PASS;1 skipped** (unchanged isolated publication-image test lacking its explicit
+environment input). Selection: timer coordination, tail component and disposable admission; includes
+real OS exits0/23/SIGTERM, reaping, diagnostic publication failure, missing handle, source closure,
+actual frozen-program compilation and unchanged production module. No thousands-test rerun.
+
+Existing image `7110fc4a…` reused, no build/pull/new image. Private root user-manager, network none,
+private cgroup/runtime/tmpfs; no host bus/agent/production credentials. Actual systemd259.9:
+manager SHA256 `a37f481da20c11ba2b5d06fcf549f3a0afdbfd903c7694411295e39f11f34234`,
+systemctl SHA256 `639bce3ce5c06b605079ea56f74e3f08216ddffcfa76e11f62073aa775180082`.
+Substitutions: systemctl user-manager transport; inert controller with explicit barriers; offline plan,
+route/PKI quiet/material boundaries; inert worker/SWITCH and planned no-op writer drop-ins. Test timer
+definitions use1h intervals and explicit service-start barriers, without hiding timer state/ownership.
+These are coordination tests, not scheduled issuance, actual mount/SWITCH, UID993 three-VM qualification,
+production259.5 validation or latency measurements.
+
+### Production, retention and remaining budget
+
+Read-only RU22:35:56 and conditional bounded reads22:41:29/22:45:47 confirm same real
+scheduled-1797451505-d4cda2ec58c4e05c, coordinator COMMITTED/no owner, both timers active. Latest renewal
+invocation22:35:09–22:35:21UTC precedes due22:35:34; directory invocation22:41:14–22:41:19 completed.
+The conditional checks exit PENDING_POST_DUE_COMPLETION_NO_WAIT without running strict: no completed
+post-due invocation yet, no new issuance/PASS or failure claim. Last strict21:43:08 and expiry
+17December00:05:34 remain historical evidence, not fresh trust qualification. No renewal/restart/reload/
+repair/tick wait. NEW local PID/invocation/NRestarts6 match entry; OWNER expiry17December09:59:59 unchanged.
+NL2 traffic FAIL remains separate. Current client traffic is not newly qualified.
+
+First storage sample22:24:26: Data14,945,910,784B/18,530,669 inodes; root10,562,637,824B/8,574,728.
+Closeout22:40:04: Data14,930,391,040B/18,527,992; root10,557,706,240B/8,574,370.
+Filesystem deltas −15,519,744B/−2677 inodes and −4,931,584B/−358; not all background delta attributed
+to this task. Own private retained evidence15,478,784B at closeout (subsequent small monitoring/closure
+receipts separately retained); no image/archive copies.12 stopped own diagnostic containers removed
+only after exact ID/image/mount checks, PID0 and no running process; no force/global prune.
+43pins/65 historicalCAS/64 protected registry files, historical timeline evidence, working containers
+and SSH agents preserved.
+21 previous archive paths/custody and09's3 exact retained metadata checked; no redundant24-payload
+rehash or repacking. Authority09 retained; all prior UNKNOWN/receipts and other worktrees unchanged.
+
+**SOURCE/OFFLINE:** qualified for this narrow composition; **PHYSICAL:** no new attempt;
+**PRODUCTION:**0 mutations, post-due observation pending; **R2:** NOT_ACCEPTED.
+Original collect→SWITCH120s is never restarted. Both stops recheck admission after durable intent,
+immediately before dispatch; writer drain and fresh checks consume remaining original budget.
+An already-sent ambiguous effect stays UNKNOWN, not a replay opportunity. Post-SWITCH ownership recovery
+does not authorize new SWITCH effects. No claim about laptop independence.
+Worksheet remains139.473228s historical41 refused-qualification prefix + successful-qualification delta
+UNKNOWN − net physical savings G UNKNOWN + physical09 login3.463790850s inclusive + successful
+coordination/drain/worker/SWITCH/checkpoints UNKNOWN + extra StageExecutor costs/variance UNKNOWN.
+No container duration is substituted; no UNKNOWN=0. Full120s/42/43/natural-run remain NOT_READY.
+A fresh physical component requires separate authorization, unchanged guards and new source/storage gates.
+
 ## EXACT-TAIL-COMPONENT09 — one physical attempt, login accepted, rebind refused
 
 Selected block completed in the same session/worktree. Documentation checkpoint

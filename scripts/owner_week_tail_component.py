@@ -235,6 +235,8 @@ def setup(value, root):
 
     composition = native.composition(directory, previous, candidate, value['tools'], sources,
                                      receipt_resolver=resolve)
+    from scripts import owner_week_timer_coordination as timers
+    timers.bind_component(composition, previous)
     route, recovery, plan = composition['route'], composition['recovery'], composition['plan']
     environments = network(config, route, plan, directory/'evidence')
     authorization = signed_authorization(root, 'setup', dict(operation=plan['operation'],
@@ -446,6 +448,9 @@ def component_tail(value, root, previous, candidate, composition, setup_auth, se
     measured(root, 'timer-restoration', recovery.finish_current, spans)
     after = measured(root, 'timers-independent', lambda: recovery.remote(primitives.TIMER_READBACK, timeout=60), spans)
     primitives.verify_native_timer_holds(after, plan['operation'], plan['_sha256'], restored=True)
+    from scripts import owner_week_timer_coordination as timers
+    measured(root, 'ordered-timers-independent', lambda: recovery.remote(timers.READBACK,
+        recovery.payload(timers_restored=True), timeout=30), spans)
     core.require(before['definitions'] == after['definitions'] and
         before['record_bindings']['timers-hold-intent'] == after['record_bindings']['timers-hold-intent'],
         'TAIL_TIMER_CUSTODY_CHANGED')

@@ -23,6 +23,25 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+**Ordered renewal/timer acquisition — selected source/offline block complete.** Base698e9292.
+Two real-systemd frozen counterexamples reproduced; disposable-only ordered acquire/drain and independent
+hold/restore reader implemented, with original collect clock/effect-time120s checks and durable no-replay
+intents. No frozen serializer/helper/pin or production-caller replacement. Outer guest runner exit now
+uses its own Popen wait/reap, not worker JSON.21 final isolated scenarios and117 targeted tests pass;
+one unchanged publication-image check skipped. No VM/images/authority/physical attempts or production mutations.
+
+Next dependency: a separately authorized fresh exact component with this47-file closure and all source,
+storage, isolation/admission gates. This queue is **not permission to launch it**. Successful physical
+drain/SWITCH/restoration and full collect→SWITCH cost remain UNKNOWN;09 remains UNKNOWN/no-replay and its
+authority/archives stay retained. All acquisition waiting consumes the original120s; no new clock or G claim.
+Full R2 remains NOT_ACCEPTED; bounded42/43/full natural-run NOT_READY and not run.
+
+Production22:45:47 read-only: last completed renewal22:35:09–22:35:21 is before due22:35:34, same real
+issuance/coordinator COMMITTED/no owner, both timers active. Post-due completion PENDING; no redundant
+strict/manual renewal/tick wait. Last strict21:43:08 remains historical; OWNER expiry17December09:59:59.
+Detailed source identities, exclusion point, substitutions, matrix and storage are in16December report.
+
+**Earlier completed block:**
 **EXACT-TAIL-COMPONENT09 — selected one-attempt block complete; login measured, rebind NO_GO.**
 Base5fa433f8, unchanged executable db98cb5e/46-file capsule. Tested private host prefix, explicitly
 authorized retirement of unused08 and actual post-image13,125,619,712B gate completed. One fresh

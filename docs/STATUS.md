@@ -1,6 +1,40 @@
 # Текущее состояние / Current state
 
-## Current16December — EXACT-TAIL-COMPONENT09, login measured; rebind refused
+## Current16December — ordered renewal/timer acquisition, source/offline qualified
+
+Base698e9292, same session/worktree. New VM/images/authority/physical attempts0; production mutations0.
+Exact frozen serializer and HOLD reproduce both races on isolated real systemd259.9: directory already
+inactive causes TIMER_STATE_CHANGED; renewal finally can restart directory after the old HOLD stop and
+the old program can publish OWN_TIMERS_HELD with directory active. This proves the mechanism, **not09's
+historical initiating actor**.09 remains UNKNOWN/no-replay, with its local rebind intent and authority.
+
+Disposable-only derivative captures original definitions at staging, stops renewal timer with its own
+durable intent, drains the existing renewal service/job/cgroup including serializer finally, then takes
+its own directory hold and drains that writer. A separate independent reader checks scope, original
+prestate, definition/enablement/file bindings, per-effect ACKs and the original admission clock before
+dispatch. Restoration requires proven own holds, starts directory then renewal last. Frozen helpers,
+serializer,43pins and production callers unchanged.47-file future capsule closure has honest new hashes.
+
+Final real-container matrix **21 scenarios PASS**; **117 targeted tests PASS**, one unchanged publication
+image test skipped. Lost ACK/process death/foreign hold/changed definition or enablement/expired original
+clock do not dispatch the next effect or permit replay. Actual outer runner exit/signal now comes from
+its retained Popen handle and wait/reap; historical09 outer exit remains UNKNOWN. Inert controller,
+private user-manager transport, offline authorization/route boundaries and inert SWITCH are explicit:
+this is not issuance, a three-VM tail, production259.5 qualification or full R2 acceptance.
+
+RU read-only22:45:47UTC: same scheduled-1797451505-d4cda2ec58c4e05c, coordinator COMMITTED/no owner,
+both timers active. Latest renewal invocation22:35:09–22:35:21 precedes due22:35:34. No completed
+post-due invocation yet; **PENDING, not failure/new issuance**. Strict not redundantly rerun; last actual
+strict21:43:08, material expiry17December00:05:34. NEW local identity/NRestarts6 unchanged. No tick wait,
+renewal/reload/repair. OWNER still expires17December09:59:59; NL2 traffic FAIL separate.
+
+12 own stopped diagnostic containers removed after identity/mount/PID checks; no images removed or
+created.43pins/65 historicalCAS/21 earlier archives plus09's3 retained, working containers/agent intact.
+22:40:04UTC Data14,930,391,040B/18,527,992 inodes free; private evidence15,478,784B at closeout, no disks.
+Full120s budget remains unclosed: coordination/drain/SWITCH physical costs, net savings G and additional
+StageExecutor costs/variance UNKNOWN. Next physical work requires separate authorization; no42/43/natural-run.
+
+## Earlier16December — EXACT-TAIL-COMPONENT09, login measured; rebind refused
 
 Selected block completed with **exactly one fresh three-VM attempt**, operation
 `recovery-20261216-215215-627b54ec`. Documentation/source HEAD5fa433f8; executable login remains
