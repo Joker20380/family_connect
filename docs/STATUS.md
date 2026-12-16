@@ -1,6 +1,38 @@
 # Текущее состояние / Current state
 
-## Current16December — LOGIN-CONTRACT-BINDING-R1, source/offline bound
+## Current16December — EXACT-TAIL-COMPONENT, preboot refusal; physical slot unspent
+
+Based ondb98cb5eb3fb5155fd69fda0dfee86cca31b1462, same session/worktree. **VM/component attempts0**;
+one fresh three-image preparation and one host admission invocation. Production mutations0. The
+46-file executed-source capsule matches the retained18b52cd8… manifest;223 prior tests and final
+container receipts verified, not unnecessarily rerun. Both exact SSHD commands pass for RU/NL1/NL2;
+actual import origins/libsystemd/pidfd checked offline, library bytes independently match final disks.
+
+Actual post-image admission after reference-checked scratch retirement: **13,135,609,856B >12GiB**.
+The subsequent unchanged clean-source guard refused `ISSUANCE_UNCOMMITTED_SOURCE` **before VM launch**:
+my private host launcher incorrectly published five receipts relative to the repository CWD. Their
+original contents are retained privately; the launcher now binds paths to its private directory.
+Real-file RED/green regression confirms this correction. No admission replay, guard bypass or boot.
+Fixture marker `preview-sandbox-bf32e30e012d491b` is not a native recovery operation; the latter and
+component authorization were never created. This does not reclassify07 or prove/fail the login contract.
+
+All three unbooted images retained with full decoded SHA256/length, custody and restoration records;
+raw copies removed only after stream verification/reference checks. Authority retained, not removed.
+43pins/65 historicalCAS/21 previous archives preserved;3 new archives separately counted. A new UNUSED
+preparation requires additional storage; do not reuse this refused namespace or silently weaken gates.
+Login/drain/SWITCH/readback/restoration timings remain UNKNOWN, not zero. R2 NOT_ACCEPTED; no bounded42/43
+or natural-run. Detailed storage, refusal/repair and unchanged full-path worksheet are in16December report.
+
+Production: local NEW OWNER/process and protected resources unchanged; no fresh strict requested
+before due22:35:34UTC. Last strict remains20:09:52UTC, expiry17December00:05:34UTC, not a new PASS.
+NL2 traffic FAIL remains separate. No renewal/restart/reload/repair or production connections from sandbox.
+
+Final21:24:23UTC Data14,990,868,480B/18,531,485 inodes free; root10,578,833,408B/8,575,415 inodes.
+Own retained host08=887,930,880B, private evidence638,976B; new archives783,704,064B within that total.
+Another fresh build at observed allocation lacks635,932,673B for strict >12GiB (conservative2.8GB
+forecast lacks694,033,409B, before extra headroom). This is a forecast, not a second actual admission.
+
+## Earlier16December — LOGIN-CONTRACT-BINDING-R1, source/offline bound
 
 Base819b3ece; same session/existing worktree. New VM/images/authority/component/bounded/natural-run0,
 production mutations0. Due19:50:41 had passed at entry. One NEW-bound unchanged strict check at

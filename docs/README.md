@@ -1,7 +1,7 @@
 # Documentation
 
-[16December: fresh issuance/control readback; reconciled child/pidfd lifecycle and executable
-disposable login binding, source/offline only, no VM/production effects](releases/2026-12-16-owner-native-timing-continuity.md).
+[16December: exact-tail preboot/source verified; host clean-tree refusal retained and private launcher
+path fixed; physical slot unspent, production unchanged](releases/2026-12-16-owner-native-timing-continuity.md).
 
 [15 December: native R2 continuation, retained NO_GO boundaries, exact-source gates and bounded checks;
 current native source/physical matrix, actual emergency predecessor and no production apply](releases/2026-12-15-owner-native-terminal-r2.md).

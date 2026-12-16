@@ -1,5 +1,158 @@
 # OWNER native R2 — continuity and composition, 16 December
 
+## EXACT-TAIL-COMPONENT — preboot host refusal, no physical attempt
+
+Base/executable source **db98cb5eb3fb5155fd69fda0dfee86cca31b1462**. Single existing session/worktree;
+no delegation/new worktrees. One new three-image preparation and one host invocation, **zero VM boots,
+zero physical component experiments**, no bounded42/43/full natural-run. Production mutations0.
+This block did **not** achieve the requested physical login qualification. The physical slot was not
+consumed; the concrete refusal and preservation below are not a successful component or full-R2 result.
+
+### Source and preboot
+
+The supplied checkpoint manifest SHA256
+`18b52cd826d577a91bcc1c7d2fa993e2bf5b0b6c690454a8225817b29bded979` was verified against its retained
+bytes, all46 checkpoint capsule files and current source. Canonical46-file capsule digest:
+`0e7e344e02e12095cf03f12127eec10058fa2ee0eba2f60e053d6097e9cb2232`.
+Saved223-test log, both lifecycle REDs, final17+3 container cases and five reload scenarios were checked;
+unchanged suites were not rerun. No frozen helper, pin, production caller or contract change.
+
+Source preboot executed the real30-module import closure in the network-none base container at
+`/opt/fc-source`, checked libsystemd symbols and a real owned pidfd. Final disks independently contain
+the same libsystemd bytes. Both exact `/usr/sbin/sshd -t` and `-t -f /etc/ssh/sshd_config.fc-test`
+executed successfully for all three roles, with expected host public identities/custody and independent
+final-image source/config/metadata checks. Default-config RED reproduction also remained enabled.
+UID993/private manager/PAM/agent/dynamic properties remain **RUNTIME_NOT_RUN**, not preboot acceptance.
+DisposableLoginContext remains the physical entry; no SourceOfflineContext/container child boundary
+was substituted. Test keys/anchor are separate; preparation had network=none/no production credentials.
+
+Prepared fixture marker: `preview-sandbox-bf32e30e012d491b`. A real native recovery operation/plan,
+post-setup collection, signed component authorization and operation-bound login manifest are created
+only inside the prescribed runtime; none was reached. No old offline operation/path digest was demanded
+of a new plan, and no fabricated manifest/admission was emitted to fill this gap.
+
+### First refusal and exact correction
+
+After the actual storage gate passed, unchanged `owner_week_issuance_launch.host` exited1 with
+`ValueError:ISSUANCE_UNCOMMITTED_SOURCE`, stage `RESOURCE_SOURCE_IMAGE_ADMISSION`, physical_attempts0.
+There is **no** harness `launch.intent.json`, VM container, boot intent, grant intent or component child.
+Host admission elapsed1.078199945s. This is a preboot refusal, not an installer exit or partial login.
+
+Cause was my private orchestration script, not the accepted login contract: it reused `save(path,value)`
+from the retention utility as though it accepted a basename relative to its private directory. Five
+host receipts were created in repository CWD, and the clean-tree guard correctly refused. The exact
+original receipts were moved without rewriting into private evidence; the Git tree became clean.
+The fix binds `save(name,value)` to `BASE/name`. Actual-file regression runs the original and corrected
+functions in fresh isolated directories: RED writes in CWD; corrected code writes only in private BASE.
+No guard was changed, no admission record deleted/reset and this namespace was **not retried**.
+
+| Private driver provenance | SHA256 |
+| --- | --- |
+| Executed faulty launcher |a3843231cf9333fd8bb35ceb178ca016552885af1554a3b31a8bc2dae2450035 |
+| Corrected, not physically executed launcher |c3eeb18ea397b264bbd60a0cc68da36e6b7f8862a3dbc2f0f81afdc21eef730e |
+
+These are distinct operator-driver identities, not replacements under the accepted46-file capsule.
+The rejected host invocation is durable and consumed as a host namespace, **not** as the authorized
+physical experiment. Another preparation needs fresh resources and new admission, not receipt removal.
+
+### Physical matrix and timing boundaries
+
+| Requested interval/boundary | Actual result |
+| --- | --- |
+| Baseline/PAM/initial schedule and prerequisite setup |NOT_RUN |
+| Grants, independent route, OWNER/carriers/qualification |NOT_RUN |
+| Post-setup collection/authorization |NOT_RUN; original component clock never started |
+| Disposable context/admission/source checks in guest |NOT_RUN; source/preboot checks are separate |
+| Login install including protocol/cleanup |NOT_RUN; no child exit/signal to report |
+| Nested independent login readback |NOT_RUN |
+| Worker dispatch / drain / actual SWITCH |NOT_RUN, no effect timestamp |
+| Switch confirmation / post-switch bindings |NOT_RUN |
+| Own timer restoration / independent readback |NOT_RUN |
+| Full component elapsed / unallocated remainder |NOT_APPLICABLE; no component entered |
+
+Preparation child exit0; host admission exit1; component child absent. No VM means flush3/3, graceful
+poweroff and forced fallback are **NOT_APPLICABLE**, not PASS. Independent reference/process/container
+checks confirm no own VM runtime/sockets. Intended workload was idle/no injected HTTP/no production
+clients; it was not physically exercised. No container/preboot duration is substituted for tail costs.
+
+### Storage and retention
+
+Only94 identical reproducible readiness-test binary cache copies were retired after SHA256/length,
+metadata and live-reference/container/loop checks, retaining one complete copy per content hash and
+restoration records.720,289,792B reclaimed. Test databases/configs/evidence, other images/volumes and
+personal data untouched; no global prune. The private root is `exact-tail-component-20261216/login-physical08`;
+prepared artifacts are `host08/fixture01`, both under `/mnt/data/family-connect-work`.
+No large temporary archive/rootfs/extraction was placed on root.
+
+Prior07 observed build peak6,219,321,344B and post-scratch2,741,542,912B informed the forecast; the old
+incomplete4.2GB prediction was not used. New conservative peak8.5GB includes final disks/inputs2.8GB,
+rootfs/base1.4GB, role tree/overlay1.5GB, debugfs extraction2.2GB and source/evidence margin0.6GB.
+Runtime growth0.6GB and sequential archive overlap0.35GB were separately reserved/recorded. Role trees
+and overlays are removed before extraction; each extraction is removed before the next role; rootfs/
+clean-base are retired before VM admission, with test private keys retained separately.
+
+Actual build minimum free **9,657,585,664B**; the12GiB launch gate is not a throughout-build threshold.
+Actual post-image/scratch-retirement free **13,135,609,856B**, margin **250,707,968B** over12GiB;
+prepared host allocation **2,741,899,264B**. This storage gate passed; the later clean-source gate did not.
+Root-owned temporary trees made some host `du` samples unavailable. Sampled filesystem free minimum
+is retained, but exact instantaneous exclusive-own allocated peak is UNKNOWN, not fabricated from `df`.
+
+All three unbooted images were losslessly archived using the existing streaming reader: full decoded
+SHA256 and2,147,483,648-byte length each, zstd integrity, metadata/custody, source bindings, reference
+checks before unlink, durable restoration manifest. No large raw restore was created. Authority remains
+retained (`authority_removed=false`); archival does not authorize removal or reclassify any old UNKNOWN.
+43pins,65 historicalCAS and21 prior archives preserved;3 new unbooted archives counted separately.
+
+Final measured free/inodes, retained sizes and the next-fresh-build deficit are recorded in the closeout
+table below. A forecast is not another actual post-image admission. No further build/VM was started.
+
+| Storage closeout,21:24:23UTC | Bytes / qualification |
+| --- | --- |
+| Entry LinuxData free / inodes |15,159,181,312 /18,531,754 |
+| Final LinuxData free / inodes |14,990,868,480 /18,531,485 |
+| Observed LinuxData free delta |-168,312,832; includes concurrent host allocations |
+| Entry / final root free |10,586,308,608 /10,578,833,408 |
+| Final root free inodes |8,575,415; no large archive scratch on root |
+| Build filesystem peak delta / sample count |6,220,042,240 /323; filesystem-wide sampled value |
+| Largest readable own allocated sample |4,082,511,872;305 samples unavailable, not an own-peak claim |
+| Maximum storage sample gap |0.328752518s; instantaneous extrema not guaranteed |
+| Own host08 retained / private evidence |887,930,880 /638,976 |
+| Three new archives, included in host08 |783,704,064; raw images0 |
+| Duplicate preboot-source scratch retired |1,671,168; matching retained capsule/reference checks |
+| Forecast next fresh build at observed2,741,899,264B |12,248,969,216B left, below strict12GiB |
+| Minimum additional bytes for that strict forecast |635,932,673, before further margin |
+| Conservative2.8GB next-build deficit |694,033,409, before further margin |
+
+The completed image preparation took89.339936537s on the host monotonic clock. It is not component
+latency or savings. Next-build deficits are forecasts only; do not generate another triple merely to
+repeat this known capacity refusal. Concrete retained objects are the three08 archives plus their fresh
+test keys/anchor,46-file capsule, immutable failed host admission and custody/restoration manifests.
+Protected earlier archives/CAS/authority were not deleted or repacked to make a new gate appear to pass.
+
+### Production and full-path decision
+
+No new strict call before due22:35:34UTC; the mandatory preservation check sees the unchanged local NEW
+OWNER PID1038539/invocation, no restarts, existing healthy containers/agents. Last actual strict remains
+**20:09:52UTC**, scheduled-1797451505-d4cda2ec58c4e05c, COMMITTED/CLEANED3/3/CRL27602,
+expiry17December00:05:34UTC. It is not presented as a fresh material/bindings/timer PASS. No renewal,
+restart/reload/repair, observer replay or production connections/mutations from the sandbox. NL2 traffic
+FAIL remains separate; no claim about new issuance from service exits or NOOP.
+
+```text
+139.473228s historical41 prefix through refused qualification
++ delta(successful current qualification versus historical refusal) [UNKNOWN]
+- physically proven full-path savings G [UNKNOWN]
++ successful exact login/drain/worker-to-SWITCH [UNKNOWN, not run here]
++ additional full StageExecutor authorization/ledger/checkpoint/readback costs [UNKNOWN]
++ in-flight workload and scheduling/IO/process variability [UNKNOWN]
+```
+
+Independent post-SWITCH bindings and timer restoration remain separate unmeasured obligations.
+Historical8.252s variation is not an upper bound; baseline101.411s/113.825s and setup/host microbenchmarks
+are not savings. **Next full run NOT_READY; R2 NOT_ACCEPTED.** The contract remains SOURCE/OFFLINE
+qualified at the prior checkpoint, PHYSICAL_NOT_RUN, PRODUCTION_NOT_APPLIED. Do not automatically start
+another component, bounded42/43 or natural-run after this closeout.
+
 ## LOGIN-CONTRACT-BINDING-R1 — lifecycle corrections and executable binding
 
 Base819b3ece189c54f4643c03ae3c4e6f8c03f3960e. Same session/worktree; no delegation. New VM/images/

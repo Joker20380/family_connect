@@ -23,6 +23,23 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+**EXACT-TAIL-COMPONENT — blocked before VM; authorized physical slot not consumed.**
+Based ondb98cb5e. One fresh image preparation, host admission refused before launch because the private
+driver wrote receipts in Git CWD. Corrected private-directory binding has deterministic real-file RED/
+green proof; refused admission/authority/images retained, no replay. Existing46-file source unchanged;
+223 prior results/final container composition checked. Exact SSHD2×3, imports/libsystemd/pidfd and final
+image seals pass; actual post-image13,135,609,856B exceeds strict12GiB. Physical attempts0, production0.
+
+Next gate: enough space for another genuinely fresh UNUSED preparation after retaining failed-host08,
+then unchanged source/preboot/post-image admission using corrected host driver. Do not copy/reset its
+admission receipts or call it a component failure. New native operation/authorization/collect clock have
+not started. No automatic new preparation/run after this closeout; storage deficit and concrete retained
+objects are in16December report. Physical login/drain/SWITCH budget UNKNOWN; R2 NOT_ACCEPTED. No42/43/natural-run.
+At final closeout a new build at the observed allocation would miss strict >12GiB by635,932,673B;
+conservative2.8GB forecast deficit694,033,409B, plus prudent headroom. Resolve storage before preparing
+another set;24 retained archives now means21 protected historical +3 new unbooted, not21 unchanged total.
+
+**Earlier completed block:**
 **LOGIN-CONTRACT-BINDING-R1 — selected source/offline block complete.**
 Base819b3ece; no VM/images/authority/component/bounded/natural-run and production mutations0.
 Fresh20:09:52 strict: scheduled-1797451505-d4cda2ec58c4e05c, COMMITTED/CLEANED3/3, CRL27602,
