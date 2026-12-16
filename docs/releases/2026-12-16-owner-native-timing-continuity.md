@@ -1,5 +1,211 @@
 # OWNER native R2 — continuity and composition, 16 December
 
+## Experiment07 — exact login refusal diagnosed; no complete tail
+
+**TAIL_COMPONENT_TECHNICAL_FAILURE / partial login UNKNOWN; R2 NOT_ACCEPTED.** The user's subsequent
+explicit authorization was used for exactly one fresh three-VM attempt, fifth component total, not42.
+No second attempt, replay, rollback, repair inside07, delegation or new worktree. Production mutations
+**0**. Earlier sections are historical checkpoints, not additional active authorizations or NEXTs.
+Historical04/05/06 outcomes, authority, original receipts and executed capsules are preserved;
+successful flush/shutdown and archival do not upgrade operation outcomes.
+
+### Frozen source, preboot and actual admission
+
+- Executed clean published source: `fa68b40400a801eaea570d6667b98d2ecf15dc8e` (executable source936c7019).
+- Fresh40-file source capsule SHA256: `5961c325755df990ceaddcfa0f7ff1d9426b60abb1de579643a1a83fe004884f`.
+- Fixture: `preview-sandbox-95e1479cb0d149c6`; operation: `recovery-20261216-162500-0902994a`.
+- Native plan SHA256: `539cb2aff1d874b4e721bbd83b29e7e7bda67d8944a4b5821ea30f3b64380b80`.
+- Rendered login installer SHA256: `66c3f55998a6697d2498cc6786df005f6a6984ebd1739d2276cb2921b49ff01f`.
+- Frozen installer template SHA256: `5ffbcad535d7d576f5d1ffbe87880bf8e21c4c79286bb943a121131f65aad7f2`.
+
+Fresh18 selected cases pass (13 child diagnostics plus5 actual composition cases, including UNKNOWN
+stopping the effect chain). Prior179 distinct source cases remain evidence for unchanged executable
+source, not18 additional distinct tests or a new physical acceptance. Mandatory40-source/pin gates,
+actual raw/CAS readers and full decoded SHA256/length checks of all18 previous zstd images pass before
+building. No unchanged large suite was substituted for the physical experiment.
+
+On fresh trees the exact `/usr/sbin/sshd -t` RED reproduces `no hostkeys available` on RU/NL1/NL2.
+Final filesystem checks execute both `/usr/sbin/sshd -t` and
+`/usr/sbin/sshd -t -f /etc/ssh/sshd_config.fc-test`: exit0, empty stderr on all three roles.
+Final-image config/Includes/metadata/public host identity and per-role key custody checks pass;
+no extra host identity or second daemon is introduced. Concrete executable/config/unit prerequisites
+are checked. Fresh live read-only prerequisites on all three roles run before successor grant writes.
+This verifies the accepted SSH fixture contract, not all systemd runtime behavior of the login tail.
+
+Test-only setup authorization remains600s (`1797438309..1797438909`); separate component/native-switch
+authorization120s (`1797438351..1797438471`). Neither is a full StageExecutor admission or an extension
+of its original120s. Production execution context, ledger, fresh resolver, UNKNOWN/no-replay and all
+admission guards are unchanged. Strict post-image/scratch-clean host admission is detailed below.
+
+### Physical boundaries and independent failure diagnosis
+
+| Boundary | Physical07 result |
+| --- | --- |
+| Baseline/PAM/initial test scheduled material | Complete; outside component metric |
+| NL1/NL2 grant acceptance | Both independent confirmations complete |
+| Prepare/forward/OWNER and route verification | Complete with independent prepare resolution/receipts |
+| Carriers and qualification | Complete with real resources and independent receipts |
+| Post-setup collection and test-only authorization | Complete, not full-R2 admission |
+| Exact login installer | Exit1; partial intent/files/unit/enablement, no installed/resources terminal |
+| Independent login reader | Exit0 JSON `AUTOSTART_NOT_INSTALLED_OR_INCOMPLETE`; wrapper rejects |
+| Own timer holds/drain/rebind/SWITCH | NOT_REACHED; no modifying call after failed login |
+| Post-switch live bindings/timer restoration | NOT_REACHED, not PASS from stopped files |
+| Flush/graceful poweroff/process cleanup | Confirmed separately; authority retained/removal false |
+
+Actual child argv:
+
+```text
+/usr/bin/python3 -I /home/fc-login/native/recovery-20261216-162500-0902994a/native-plan/owner-package/scoped-login.py --install
+```
+
+Durable child result is exit1, stdout reason **LIVE_OWNER_CHANGED_DURING_INSTALL**, stderr **0 bytes**.
+Outer refusal is `LOGIN_INSTALL_UNKNOWN_USE_READBACK`. The one independent read-only reconciliation
+executes the real reader, returns incomplete JSON and produces `LOGIN_READBACK_INCOMPLETE`, not a
+successful installed terminal. Its exit0 only means the reader returned an observation.
+
+The preserved install intent's `owner_before` exactly matches the independent resource-catalog
+prestate. Comparing it to the independent live after-read reproduces the frozen installer's actual
+predicate: MainPID4536 and InvocationID`2f54ce2b887f4027bca924c294dc8347` are unchanged; OWNER stays
+active/running. ExecStart's executable/argv/ignore_errors prefix is byte-identical, but its runtime
+annotations change from `start_time=[Wed 2026-12-16 16:25:19 UTC] ... pid=4536` to
+`start_time=[n/a] ... pid=0`. Both have `stop_time=[n/a]`, `code=(null)`, `status=0/0`.
+Frozen installer lines403–409 perform user daemon-reload, enable/start the launcher and then compare
+the whole MainPID/InvocationID/ExecStart strings. The full ExecStart comparison therefore really
+fails; this is not evidence that the actual command, PID or invocation changed. No normalization
+was used for acceptance, and the guard/frozen helper was not modified. The precise trigger inside
+the reload/enable sequence still needs isolated systemd reproduction before selecting a fixture fix.
+**This is07's diagnosis only;06's lost inner output remains UNKNOWN.**
+
+Stopped-image extraction independently preserves child intent/result/stdout/stderr, readback,
+installed files/stat, component failure interval and original UNKNOWN entry. It confirms absence of
+hold/rebind/switch/restoration records and unchanged pre-failure consumer files. Live consumer bindings
+after failure were not collected before runtime shutdown: no invented live-binding or restoration
+PASS. The modifying sequence stopped at its first refusal, with no attempt to complete the partial
+installation or remove authority. Host execution FAIL, flush, process cleanup and authority retention
+are separate classifications, not a single misleading acceptance flag.
+
+### Monotonic timings — idle workload, failed login only
+
+Workload is **idle**, without injected HTTP requests or production clients. Each interval comes from
+one identified process/boot's monotonic clock. No cross-process clock subtraction, polling interval
+as action time, receipt-mtime inference or double-counting of nested intervals is used.
+
+| Span | Seconds | Boundary/limitation |
+| --- | ---: | --- |
+| Baseline/PAM/initial scheduled setup | 101.793689221 | Host outer span; outside component; not R2 savings |
+| setup-grant-NL1 | 0.673555676 | Action with independent confirmation |
+| setup-grant-NL2 | 0.737140119 | Action with independent confirmation |
+| setup-route | 2.839425044 | Recorded setup action/receipt |
+| setup-owner | 2.493364581 | Recorded setup action/receipt |
+| setup-carriers | 6.577279531 | Recorded setup action/receipt |
+| setup-qualification | 13.194176557 | Recorded setup action/receipt |
+| Six disjoint successor action spans | 26.514941508 | Sum of above six, not complete setup elapsed |
+| Post-setup collection/checks | 8.147036365 | Includes nested pure collection5.413048992s |
+| Failed login action, inclusive | 0.479717654 | Includes diagnostics and failure readback |
+| Independent login read action | 0.166970330 | Nested in failed login; ends in refusal |
+| Installer subprocess dispatch→return | 0.268300399 | Nested, includes subprocess overhead, exit1 |
+| Reader subprocess dispatch→return | 0.149918029 | Nested in independent read, exit0/incomplete |
+| Successful login / drain / SWITCH / switch confirmation / restoration | UNKNOWN | Not completed/reached; never0 |
+
+Login outer monotonic endpoints are174049750742..174529468396ns; nested read endpoints
+174356378232..174523348562ns. Their difference0.312747324s is wrapper remainder, not pure installer
+time. Diagnostic child start/dispatch/result clocks and parent PID/boot bindings remain in the private
+records. The complete setup interval is unavailable on the failed path; gaps/authorization work are
+not silently folded into26.514941508s. An idle failed install supplies neither a successful tail
+baseline nor an in-flight drain or production-latency distribution/upper bound.
+
+### Storage sequence, preservation and retained bytes
+
+Entry LinuxData free **14,844,841,984B**, root **10,621,218,816B**. The unchanged image layout would
+not leave the strict >12GiB admission reserve. Before creating another triple, full-stream sparsity
+analysis of existing06 found insufficient potential savings; no historical image was modified and
+no sparsification was used. Instead, only completed own **public boot/HTTP dependency duplicates**
+were losslessly consolidated into the existing checked content store. Selected roots: technical
+29/30/31/33/34/35/37/38/39/40/41 and host06/fixture01;32/36 were excluded because completion evidence
+was missing. No image, authority, receipt, source capsule, pin or historical CAS chunk was deleted.
+
+Full bytes/SHA256/length, mode/uid/gid/xattrs/mtime and directory metadata are preserved in per-root
+`build-input-dedup.verified.json`/result/restoration records; all other files hash equal before/after.
+Host process/open-fd/cwd/root/maps, mounts/loop and container references were checked with sufficient
+read access, not inferred from directory names or absence of a VM. Source copies were retired only
+after verification and a second reference check. Gross duplicate allocation1,202,466,816B; measured
+free increase **1,198,817,280B**, from14,844,796,928B to16,043,614,208B. Existing shared content store
+100,143,104B was reused unchanged, not counted as new retained data. No global prune/root archive.
+
+Conservative phase-aware forecast was8.5GB for concurrent base/tree/overlay/images/extraction/runtime
+allowance, with sequential350MB archive overlap after shutdown, not the earlier incomplete4.2GB.
+Fresh preflight free16,024,240,128B. Observed own build allocation peak **6,219,321,344B**, minimum
+Data free **9,817,133,056B**. These are sampled extrema (maximum free-sample gap0.300248623s;
+13 allocation samples unavailable during tree changes), not a mathematical instantaneous peak.
+After images but before scratch retirement free was11,954,507,776B: **not enough for admission**.
+Only after retiring1,340,407,808B own reproducible build/extraction scratch, retaining test key custody,
+actual admission measured **13,294,903,296B**, exceeding12GiB=12,884,901,888B by **410,001,408B**.
+The real host admission, not the forecast or pre-build df, permitted the one VM launch.
+
+After confirmed3/3 flush, graceful poweroff and process/container cleanup, fresh07 public build inputs
+were consolidated by the same verified method. Each stopped07 raw image was then sequentially zstd
+encoded and fully decoded in a stream: SHA256/length match, archive integrity/custody and durable
+restoration manifest, plus no-live-reference checks, precede raw unlink. No extra huge raw restore.
+Archive allocation **785,440,768B**; raw→archive transition freed **1,865,306,112B** allocated bytes.
+
+| Image | Full decoded SHA256 (each2,147,483,648 bytes) |
+| --- | --- |
+| RU | `d2e37a1d80dfa34c3a42d104304e3ae49180cf73e495c4dfde8180b778bc8ac3` |
+| NL1 | `76ca1944895edd6c49ffdbfc7da5037d5a4131a4a3bba24b13a1a44fd863f594` |
+| NL2 | `fa0fdcf70f46b29388e46ec3e62cc9268e52e7012307034c2ac5d1f6911fe728` |
+
+All18 previous compressed archives match their preserved hashes;3 new archives make **21**, zero raw
+images.43pins,65 historical CAS manifests,459 historical files, proposals/capsules/authority and other
+worktrees remain intact. Authority retained=true, authority_removed=false for07; original UNKNOWN
+is retained. Final16:31:49UTC statvfs: Data **15,215,288,320B /18,535,167 free inodes**, root
+**10,627,043,328B /8,572,914 free inodes**. Net Data free versus entry increased370,446,336B (host
+concurrent allocations can contribute). New retained host07 **820,912,128B** plus review **7,811,072B**
+= **828,723,200B**, including the three archives, custody, authority, source and diagnostics.
+Git documentation allocation is separate; no unaccounted new raw triple remains.
+
+Private evidence under `/mnt/data/family-connect-work/exact-tail-component-20261216/`:
+`login-physical07/{authorization-scope.json,preboot-tests.log,preflight.log,build-summary.json,
+storage-samples-final.jsonl,public-input-dedup-result.json,case07-restoration-manifest.json,
+final-storage-preservation.json}`; `host07/{actual-post-images-admission.json,single-component-launch.intent.json,
+forensic-result.json,independent-component/,independent-login-diagnostics/,independent-post-failure/,fixture01/}`;
+and `preservation-login-physical07-{entry,after-storage,final}.json`. Raw diagnostics, keys and capsules
+remain outside Git. Existing historical restoration manifests/custody are not replaced.
+
+### Production observation and full-path decision
+
+Production effects0. Existing NEW recovery-20261216-105023-0d047486, ports51212/51196, OWNER
+PID/invocation/NRestarts, three pre-existing containers and SSH-agent remain unchanged. No manual
+OLD stop, consumer/grant/timer/client mutation or renewal. Existing13:16:13 post-OLD-expiry continuity
+PASS is separate from the already completed NEW-bound due14:20:25 observation: **14:31:07
+OBSERVATION_UNKNOWN**, `BOUNDED_OBSERVATION_NO_NEW_STRICT_YET_NO_MANUAL_RENEWAL`. No duplicate observer
+or claim of later issuance/material validity from OWNER status. NL2 traffic remains a separate FAIL.
+
+Full collect→actual SWITCH worksheet remains:
+
+```text
+139.473228s historical41 through refused qualification
++ delta(successful current qualification versus historical refusal) [UNKNOWN]
+- G physically established full-path net savings [UNKNOWN]
++ successful exact login/drain/worker-to-SWITCH tail [UNKNOWN]
++ full StageExecutor authorization/ledger/checkpoint/independent-reader costs not in component [UNKNOWN]
++ in-flight workload and scheduling/IO/process variability [UNKNOWN]
+```
+
+Failed login0.479717654s is now measured, including its diagnostics/reconciliation; it cannot replace
+the successful tail term. Full-path durable diagnostics/checkpoint/fsync costs are not assumed zero.
+Post-SWITCH independent terminal confirmation, real bindings and own timer restoration are additional
+unmeasured obligations, not hidden inside SWITCH. Historical40→41 staging spread8.252s is observed
+variation, not a bound. Baselines113.825s/101.411s/104.141615295s/**101.793689221s**, component setup
+and host microbenchmark sums are **not G**. The historical prefix already exceeds120s by19.473228s
+before unknown remaining terms; no defensible new120s upper budget follows from this failed component.
+
+Decision: **next full run NOT_READY; bounded42/43/full natural-run NOT_RUN; R2 NOT_ACCEPTED**.
+Next development gate is an isolated exact systemd reload/enable reproduction and a supported fixture
+prestate before the immutable owner snapshot, without weakening the frozen guard or changing installed
+production. It is not started in07 and is not authorization for a sixth component attempt. If that
+contract is unsupported, retain the blocker rather than normalize away the discrepancy. This report
+records a real technical refusal, not COMPONENT_MEASURED_NOT_R2 or full acceptance.
+
 ## Login diagnostic follow-up — offline gate, no new physical attempt
 
 Continued from **e15b70697c46406f65f76628cca073a9c3f1d491** in the existing feature worktree,

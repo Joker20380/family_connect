@@ -24,6 +24,39 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **TAIL-COMPONENT-READBACK-COMPOSITION-R1 — selected, SINGLE SESSION,16December.**
+The subsequent explicit authorization is now CONSUMED by07 (fifth component total, not42), source
+fa68b404/capsule5961c325, operation recovery-20261216-162500-0902994a / plan539cb2af. Fresh18 targeted
+cases,40-file source gate, actual raw/CAS/zstd readers and all-role exact default/fc-test SSHD checks
+pass. One physical attempt reaches both grants, prepare/forward, independent route verification,
+OWNER/carriers/qualification and post-setup collection; exact login child exits1 with durable reason
+LIVE_OWNER_CHANGED_DURING_INSTALL. Independent read confirms incomplete installation, not acceptance.
+MainPID/InvocationID and ExecStart command/argv prefix remain equal; the full ExecStart comparison
+fails on systemd runtime start_time/pid annotations after daemon-reload/enable. Guard remains intact.
+Partial login UNKNOWN; drain/SWITCH/post-switch bindings/own timer holds/restoration NOT_REACHED.
+07 is stopped and retained; no repair/replay/rollback/second attempt. Do not assign07's reason to06.
+
+Next development gate (not started): reproduce exact installer daemon-reload/enable and OWNER
+before/after comparisons with real disposable systemd, then establish a fixture-compatible stable
+prestate before its immutable snapshot, if supported. Preserve the frozen helper, command/config
+identity, PID/invocation/expiry/admission checks and original full-R2 guards/120s. Do not normalize
+away a failed guard or manufacture acceptance. An unsupported exact helper/runtime contract must
+remain a concrete blocker. This queue entry authorizes no sixth component,42/43 or natural-run.
+No parallel task, production mutation or other queued task starts automatically.
+
+Timing decision: failed login0.479717654s includes nested reader0.166970330s; installer child
+dispatch→return0.268300399s is not successful install latency. Baseline101.793689221s and setup action
+sum26.514941508s are not physical R2 savings. Successful tail, net G, missing full StageExecutor/
+checkpoint costs and variability remain UNKNOWN; full run NOT_READY, R2 NOT_ACCEPTED.
+
+07 flush/poweroff3/3 and process cleanup confirmed separately; authority retained, removal false.
+21 lossless archives,zero raw images;43pins/65 historicalCAS/459 historical files preserved. Completed
+own public boot/HTTP duplicates were losslessly consolidated with restoration metadata/reference
+proofs, not image/CAS pruning. Build sampled peak6,219,321,344B/minimum free9,817,133,056B; actual
+post-image/scratch-clean admission13,294,903,296B; final Data15,215,288,320B/root10,627,043,328B.
+Production mutations0. Existing13:16:13 NEW continuity PASS remains separate; existing due14:20:25
+observer finished14:31:07 OBSERVATION_UNKNOWN. No duplicate/manual renewal/later issuance claim.
+
+Earlier completed composition/diagnostic gate (historical context, not another active NEXT):
 The one authorized physical slot is CONSUMED by06 (fourth component total), source2cb453fb/capsuleb1134c19,
 operation recovery-20261216-140702-25eeb118. Shared resolver/captured callbacks, real independent double
 prepare read, both grants, route/OWNER/carriers/qualification and test-only post-setup admission work
@@ -41,10 +74,10 @@ targeted tests and exact source pins pass; complete offline composition also pro
 prevents hold/SWITCH. No new physical attempt. The original06 inner cause is still UNKNOWN; synthetic
 faults are coverage, not its diagnosis. Do not repair/resume06 or historical04/05.
 
-Next gate: review the diagnostics-only source checkpoint; a fresh physical component requires new
+At that checkpoint, the next gate was review of the diagnostics-only source; a fresh component required
 explicit authorization, immutable source/authority, existing exact SSH prerequisites and actual
 post-image >12GiB admission. Stop at first refusal, retain child diagnostics/readbacks, no replay or
-automatic second attempt. This plan entry does not authorize that run. Full-path decision remains
+automatic second attempt. That gate's later single authorization is consumed by07 above. Full-path decision remains
 NOT_READY: unknown login/drain/SWITCH/restoration, G/StageExecutor/fsync overhead and variance prevent
 a defensible120s budget.42/43/full natural-run NOT_RUN; R2 NOT_ACCEPTED. No other task starts now.
 

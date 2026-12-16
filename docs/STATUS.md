@@ -1,6 +1,42 @@
 # Текущее состояние / Current state
 
-## Current16December — login child diagnostics/source gate complete; no new VM
+## Current16December — experiment07: exact login refusal diagnosed, tail incomplete
+
+After explicit authorization, exactly one fresh three-VM attempt ran (fifth component total, not42).
+Executed sourcefa68b40400a801eaea570d6667b98d2ecf15dc8e /40-file capsule5961c325; operation
+recovery-20261216-162500-0902994a / plan539cb2af. Fresh18 targeted tests, source/reader checks and
+both exact SSHD checks on RU/NL1/NL2 pass; all prerequisites are checked again before grant writes.
+Both grants, prepare/forward, independent route verification, OWNER/carriers/qualification and
+post-setup collection complete. Exact login child exits1: LIVE_OWNER_CHANGED_DURING_INSTALL,
+stderr empty. Independent reader returns AUTOSTART_NOT_INSTALLED_OR_INCOMPLETE; wrapper refuses
+LOGIN_READBACK_INCOMPLETE. Login intent/files/unit/enablement exist, but no installed/resources
+terminal: partial login remains UNKNOWN, host TAIL_COMPONENT_TECHNICAL_FAILURE.
+
+Actual before/independent-after records reproduce the frozen guard: MainPID/InvocationID and
+ExecStart command prefix are unchanged; only ExecStart runtime annotations lose start_time/pid
+across the installer's daemon-reload/enable sequence. No normalization or bypass is accepted;
+this evidence diagnoses07 only, not the lost inner reason of06. No further modifying call,
+operation repair, rollback or second attempt.04/05/06 outcomes and all authority remain unchanged.
+Failed login outer interval0.479717654s contains independent read0.166970330s; installer subprocess
+dispatch→return0.268300399s is a failed attempt, not successful login latency. Drain/rebind/SWITCH,
+post-switch live bindings and own timer restoration NOT_REACHED. Idle workload does not qualify
+in-flight drain. Full collect→SWITCH budget remains unproven:42/43/natural-run NOT_RUN,
+full run NOT_READY, R2 NOT_ACCEPTED. Next development gate is isolated exact systemd bookkeeping
+reproduction/fixture compatibility, not another VM or permission to weaken the OWNER guard.
+
+Build sampled peak6,219,321,344B/minimum Data free9,817,133,056B; actual post-image/scratch-clean
+admission13,294,903,296B (>12GiB by410,001,408B). Verified lossless dedup of completed own public
+boot/HTTP inputs freed1,198,817,280B before build, without changing historical images/evidence.
+Flush and graceful poweroff3/3, process cleanup confirmed separately; authority_removed=false.
+Three new full-stream-verified archives retained, raw removed:21 total archives,43pins/65 historicalCAS
+and459 historical files preserved. Final16:31:49 Data15,215,288,320B/root10,627,043,328B free;
+own host07/review retained828,723,200B (including785,440,768B new image archives).
+Production mutations0; NEW OWNER identity, containers and SSH-agent preserved. Existing13:16:13
+continuity PASS is separate from due14:20:25 observer's14:31:07 OBSERVATION_UNKNOWN. No duplicate,
+manual renewal, later issuance claim or NL2 traffic upgrade. Exact hashes, timings, custody and
+budget limitations are in the16December report. This is a failure/evidence checkpoint, not a release.
+
+## Earlier16December — login child diagnostics/source gate complete; no new VM
 
 Continued the selected offline gate from e15b7069 in the same worktree/session. Shared login wrapper
 now durably retains exact child argv, source/config bindings, private stdout/stderr, numeric return
