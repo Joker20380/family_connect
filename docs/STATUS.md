@@ -1,6 +1,6 @@
 # Текущее состояние / Current state
 
-## Current16December11:40UTC — continuity applied; single component attempt stopped safely
+## Current16December11:55UTC — NEW natural issuance and NL1 verified; component failure retained
 
 Explicitly authorized separate emergency recovery-20261216-105023-0d047486, plan5a993e20,
 is now bound to all four consumers. NEW51212/51196 overlaps preserved OLD50212/50196.
@@ -11,12 +11,19 @@ Independent11:00:39 read verifies live HTTP/load socket bindings, unchanged time
 and enabled/active states, same scheduled1797411883/CLEANED3/3. One intervening read-only RU
 SSH banner timeout is retained, not replayed as an effect. OLD OWNER remains unchanged.
 NEW ends17DecemberUTC: HTTP09:59:30, OWNER09:59:59, grants/carriers10:00:00.
-Post-cutover existing test identity receives current profiles/bootstrap and authenticates both NLs,
-but traffic FAIL: NL1 HTTPS3/4; NL2 HTTPS0/4. The zero DNS-success counters were NOT three failed
+Initial post-cutover existing test identity receives current profiles/bootstrap and authenticates both NLs,
+but that sample fails traffic: NL1 HTTPS3/4; NL2 HTTPS0/4. The zero DNS-success counters were NOT three failed
 DNS requests: both probes stopped before DNS/egress (DNSRequests0/no such events), so those checks
 are UNKNOWN/not reached. Pre-effect NL1 DNS3/3 HTTPS4/4/egress passed. No client-device changes,
 inferred cause, or NL2 repair. Original failed samples remain intact.
-Separate NEW-plan bounded observer scheduled11:50 after due11:35:13; issuance still pending.
+Separate NEW-plan bounded observer completes11:51:29 after genuine scheduled issuance
+scheduled-1797421788-e9f34b6ceedce520, not NOOP/manual renewal: strict COMMITTED/CLEANED3/3,
+no transaction owners, CRL27599, leaf expiry15:50:25UTC. One fresh NL1 sample finishes11:52:30:
+profile200/bootstrap/auth, DNS3/3, HTTPS4/4, expected egress/mux PASS; identity unchanged.
+This new sample does not erase the earlier failure or establish its cause. NL2 traffic remains FAIL;
+its qualified control path/strict material is separate. Independent11:53:08 read reconfirms all four
+NEW bindings, active HTTP/load and original enabled/active timer definitions. HTTP now PID2265464/
+invocationb8f5bb3a after natural issuance; load remains PID2211428/invocation5ad8f14b.
 OLD observer/proposal and historical failures remain intact. R2 production apply remains forbidden.
 Exact test-only tail entry is implemented, not an absent fixture. Single physical attempt on
 e18919fc/recovery-20261216-113711-daa911b4 fails before successor setup effects/tail: NL2 wall
@@ -27,8 +34,10 @@ Flush/graceful3/3, process/container cleanup and host preservation PASS; no repl
 Component adapter now uses the already-supported authenticated monotonic RTT freshness proof for
 remote guests (local wall check retained);178 source regressions PASS. This fix is NOT physically
 validated. All exact login/drain/worker/readback/binding/restore costs remain UNKNOWN/not reached.
-Budget remains unproven:42/43/natural-run NOT_RUN. Next current action is only the NEW-bound11:50
-scheduled observation and one independent NL1 client sample after genuine issuance, not another VM.
+Budget remains unproven:42/43/natural-run NOT_RUN. Requested NEW observation/client sample are complete;
+remaining technical gate is a fresh separately authorized corrected component experiment, not an
+automatic second VM or queued task.11:55 preservation rechecks43pins/65CAS manifests, original evidence,
+OLD/NEW OWNER and both untouched worktrees. Product versions and release artifacts are unchanged.
 [Operation, receipts, limitations and remaining work](releases/2026-12-16-owner-native-timing-continuity.md).
 
 ## Earlier16December — superseded read-only composition checkpoint

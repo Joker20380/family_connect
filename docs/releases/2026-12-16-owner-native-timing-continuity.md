@@ -1,9 +1,57 @@
 # OWNER native R2 — continuity and composition, 16 December
 
+## Final NEW observation and client checkpoint,11:51–11:55UTC
+
+Production recovery `recovery-20261216-105023-0d047486` remains active on NEW51212/51196,
+bound to immutable plan SHA256 `5a993e20f30427d1dff09652dee4da213e48c471f21668c2156f5294793fa777`.
+The NEW-specific observer starts11:50 against due11:35:13 and observes actual scheduled issuance
+`scheduled-1797421788-e9f34b6ceedce520`, started11:49:48. It first sees CLEANING with an owner,
+waits without effects, then completes11:51:29 with strict COMMITTED_CLEANED_CURRENT, CLEANED3/3,
+no transaction owners, CRL27599 and leaf/CRL expiry16December15:50:25UTC. Headroom14336s.
+Private `new-observer.result.json` is NATURAL_SCHEDULED_STRICT_OBSERVED; independent strict material
+is retained under `natural-renewal-1797421800/`. This is not the unchanged OLD observer, NOOP,
+manual renewal or full R2 natural-run acceptance. Production observer remote_mutations=false.
+
+One fresh NL1 check on the existing authorized test identity receives profile200/challenge at
+11:51:31, fetches current bootstrap and establishes a new authenticated connection. It finishes
+11:52:30 with DNS3/3, HTTPS4/4, expected NL egress verified and mux PASS/exit0. Private evidence:
+`client-NL1-after-natural-1797421890/sample-summary.json`. Original identity/key custody and device
+settings remain unchanged. The earlier post-cutover NL1 HTTPS3/4 failure remains evidence; this
+successful sample neither identifies its cause nor guarantees continuous traffic. NL2 traffic
+remains FAIL and was not repaired/reclassified using control-path or service health.
+
+Final independent `post-readback-1797421971/summary.json` completes11:53:08:
+CUTOVER_BINDINGS_OWN_TIMERS_STRICT_VERIFIED,43pins, all four NEW consumer bindings and live HTTP/load
+namespaces verified. HTTP now PID2265464/invocationb8f5bb3a5f214731a40e7c3c60ec19f1, replacing the
+immediate post-cutover PID after natural issuance; load remains PID2211428/invocation5ad8f14b83184f17ad07c1a4ac067f3e.
+Both renewal/directory timers remain enabled/active with original definitions/enablement, no held
+own timer left behind. Final strict11:53:04 is the same scheduled operation, CLEANED3/3/no owners,
+headroom14241s. OLD PID3671802/invocationaabf97c0/restarts0 remains unchanged, not manually retired.
+Finite bounds are unchanged:17December HTTP09:59:30, OWNER09:59:59, grants/carriers10:00:00UTC.
+Any uncertain future action requires independent reconciliation, not automatic effect replay,
+blind rollback or editing old expiry/receipts. No additional deployment or release is implied.
+
+Preservation rechecked11:55:43:43pins,65 unchanged CAS manifests,64 registry files,459 original41
+evidence files,28 original proposal files, three original healthy containers, SSH agents and both
+untouched worktrees. OLD/NEW OWNER state matches the post-cutover baseline; zero live VMs. New retained
+component tree6,402,048,000B and production operation tree3,104,768B. Free root11,098,841,088B/
+8,576,321 inodes; LinuxData13,780,471,808B/18,536,032 inodes. Relative to10:48 entry, free-space
+delta is root−303,104B/Data−6,409,924,608B; this is filesystem free-space change, not attribution of
+every byte to this task. Private preservation receipt is `preservation-after-observer.json`.
+Source/tests/docs are committed separately from private authority, images and operational evidence;
+product versions, installers, catalogs and signing material remain unchanged.
+
+A is complete within its finite scope, with NL2 traffic failure explicitly outstanding. B has an
+implemented exact entry and one reproduced pre-tail technical failure, documented below. Corrected
+source is not physically validated; exact tail costs/full120s budget remain UNKNOWN. No second
+component attempt,42/43 or full R2 natural-run is started automatically.
+
 ## Single physical component refusal and source-only correction,11:37–11:40UTC
 
 Actual first VM/component attempt is host03, source `e18919fc4d50a4aa71bc8dcbe9695f59065d1a70`,
 fresh fixture `preview-sandbox-7687bd1728ba455c`, candidate `recovery-20261216-113711-daa911b4`.
+Its native plan SHA256 is `997c11c91246f8a696679228bb81067cdecf533a8545e16e675b88445e91fd31`;
+the executed40-file capsule SHA256 is `3862034fdb56c49b117fc553ac4cf2a8a9b371dcf0a4d92970cc93a25efe4710`.
 01 consumed only preboot host admission;02 was never admitted. Fresh authority/PAM/initial OWNER,
 real initial scheduled issuance and independent disposable baseline are created. Initial setup
 takes113.565388025s, outside the component metric and NOT accepted first stages of R2.
@@ -105,7 +153,8 @@ entrypoints/images/runtime/launch. A retained schedule is read only as an offlin
 not used as executable setup. Earlier missing-test-path/no-tests invocation and SOURCE_CHANGED
 failures before refreshing the candidate backend pin are retained, not physical failures. Intermediate
 gate451PASS/1SKIP is superseded by the exact-source result. Whitespace/syntax checks pass.
-This is a source checkpoint; physical component measurements are still pending.
+At this source checkpoint physical measurements were pending; the single later physical refusal
+is recorded above, with exact tail costs still NOT_REACHED rather than an acceptance PASS.
 
 First component host admission (sourceb74180c7) fails in1.660941s at PRESERVATION, before
 `boot.intent.json`, VM or component effects: R3 retained `RU.img` is already represented by its
@@ -164,23 +213,25 @@ not automatic rollback, expiry editing or consumed-plan reuse. Read-only entrypo
 the new bundle's route `--status`, service `status` and strict verifier against its plan03.
 
 Existing authorized test identity/key custody and device settings are unchanged. Before effects,
-NL1 passes DNS3/3,HTTPS4/4,egress/mux; NL2 authenticates but DNS0/3,HTTPS1/4,mux FAIL.
+NL1 passes DNS3/3,HTTPS4/4,egress/mux; NL2 authenticates but HTTPS1/4,mux FAIL, DNS not reached.
 After effects, both receive current profile/bootstrap and establish new authenticated connections,
 but NL1 HTTPS3/4,mux FAIL and NL2 HTTPS0/4,mux FAIL. Detailed event read clarifies the original
 DNS-success counters0: DNSRequests0, no mux_dns or egress events. DNS and expected egress were
 NOT_REACHED/UNKNOWN after HTTPS failure, not independently failed DNS queries. This is verified control
-continuity, not full client traffic acceptance; neither failure is erased or attributed without
-evidence. No NL2 repair was attempted. Existing180s native probe budget, no administrative tunnel.
+continuity, not full client traffic acceptance in this initial sample; neither failure is erased or
+attributed without evidence. The separate post-natural NL1 PASS is recorded in the final checkpoint.
+No NL2 repair was attempted. Existing180s native probe budget, no administrative tunnel.
 
 `new-observer.intent.json` binds NEW operation/plan/source, baseline scheduled1797411883,
 due11:35:13 and11:50 read start; bounded600s with separate90s strict budget. It is not the
-unchanged OLD11:50 observer. No NOOP or manual renewal counts as issuance. Result pending.
+unchanged OLD11:50 observer. No NOOP or manual renewal counts as issuance. It later completes11:51:29
+with the genuine NEW-bound scheduled operation/strict material recorded in the final checkpoint.
 
 Storage at entry: root11,099,144,192B/8,577,044 free inodes; LinuxData20,190,396,416B/
 18,537,457 free inodes. No image restore/repack/CAS deletion or root archive scratch.
 New retained data is private operational plans/readbacks/client evidence, not committed secrets.
-Final storage and retention accounting follows the component task. Source/ops checkpoint only;
-exact tail implementation and measurement remain selected work,42 conditional, R2 NOT_ACCEPTED.
+Final storage and retention accounting is in the final checkpoint. Exact tail implementation and
+the single physical technical failure are recorded separately;42 gate unmet, R2 NOT_ACCEPTED.
 
 ## Historical10:34 source-only checkpoint
 
