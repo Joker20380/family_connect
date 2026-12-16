@@ -1,6 +1,22 @@
 # Текущее состояние / Current state
 
-## Current16December11:55UTC — NEW natural issuance and NL1 verified; component failure retained
+## Current16December — authorized second component block, storage prepared
+
+New instruction authorizes one corrected exact-tail physical experiment, not bounded42 or production
+R2. Existing NEW continuity/clients/timers/SSH-agent are unchanged. NEW-bound read-only check after
+normal OLD expiry is scheduled13:16UTC, bounded360s; PENDING, not PASS. Next policy due14:20:25;
+no manual renewal or OLD retirement. NL2 traffic failure is excluded.
+Own02 unbooted and03 failed images are losslessly represented as zstd after process/fd/map/mount/
+container/loop checks and full decoded SHA256/length/integrity verification. Original bytes, metadata,
+custody, authority, source and outcome survive; authority_removed=false. Six new restoration records
+are separate from65 historical CAS manifests; no CAS mutation/raw restore. Freed3,714,818,048B.
+Actual retained-image host reader PASS28.688607s,1785 entries before any new image build. Nine own
+zstd streams and final source/preboot checks pass; frozen40-file capsulec48899bd. Source unchanged
+from7d75c2e2; unchanged178/666/97 suites not repeated. Predicted peak4.2GB leaves13,286,954,496B,
+above12GiB; actual post-image admission still required. One fresh04 remains selected; new physical
+attempts in this block:0. No second attempt or42 without its measured gate.
+
+## Earlier16December11:55UTC — NEW natural issuance and NL1 verified; component failure retained
 
 Explicitly authorized separate emergency recovery-20261216-105023-0d047486, plan5a993e20,
 is now bound to all four consumers. NEW51212/51196 overlaps preserved OLD50212/50196.

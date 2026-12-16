@@ -1,5 +1,36 @@
 # OWNER native R2 — continuity and composition, 16 December
 
+## Authorized corrected component retry — storage checkpoint
+
+Base7d75c2e2023c48b24e920c42f099a2d99368546d. Exactly one new physical component experiment is
+authorized, second total; it is not bounded42. Production remains read-only. NEW-bound after-OLD-expiry
+observer is scheduled13:16UTC with360s bound and the unchanged exact post-readback program/hash,
+except OLD is observed rather than required to remain active. Result PENDING, not PASS. NEW plan
+5a993e20 remains the target; next policy due14:20:25, no manual renewal or OLD stop/delete.
+
+Storage at block entry: root11,086,340,096B and LinuxData13,779,537,920B free. Only own02 (unbooted,
+no admission) and03 (executed failure before successor effects) are re-represented. Read-only host
+PID/fd/maps/mountinfo/argv audit, active-container mounts and loop backing checks pass before
+compression and again before each raw unlink. zstd integrity plus independent full decoded SHA256
+and2,147,483,648-byte length checks pass for each disk. Raw inode/mtime/ctime/ownership/xattrs/hash
+are checked again; durable verified receipt/custody manifest precedes unlink. No full raw restore.
+Original225/283 evidence files, source capsules and external test keys are hash-preserved;03 failure,
+UNKNOWN, retention and acceptance receipts unchanged. authority_removed=false/authority_retained=true.
+Own02 saves1,853,685,760B;03 saves1,861,132,288B, total3,714,818,048B. Six new per-image zstd custody
+records and two restoration manifests are distinct from the65 untouched historical CAS manifests.
+Private root: `/mnt/data/family-connect-work/exact-tail-component-20261216/retry-20261216T1208Z/`.
+
+Before another image build, the actual historical/retained host reader passes1785 entries in
+28.688607s, including full retained CAS streams. Full checks of all nine own01/02/03 zstd streams,
+40 source files and offline image/tool/KVM prerequisites pass. Frozen capsule SHA256
+`c48899bd26063bc6440ff535edc575a792d6c5c67ab17253c15b506f67b475fc`.
+Peak model: images2.8GB + max(preboot scratch1.4GB, runtime growth reserve0.6GB) =4.2GB, because
+own preboot scratch is retired before runtime. Available17,486,954,496B leaves13,286,954,496B,
+strictly above12GiB (12,884,901,888B); actual admission after prepared images remains mandatory.
+No source modification
+since b60a0895's178 targeted regressions; unchanged178/666/97 gates are not rerun without cause.
+New physical attempts in this block:0. Original source/guards, setup600s and switch120s are unchanged.
+
 ## Final NEW observation and client checkpoint,11:51–11:55UTC
 
 Production recovery `recovery-20261216-105023-0d047486` remains active on NEW51212/51196,

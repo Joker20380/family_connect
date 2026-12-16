@@ -24,6 +24,16 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,16December UTC.**
+Subsequent instruction authorizes exactly one corrected physical component experiment (second total),
+not bounded42. Own02/03 archived with full decoded-byte/custody checks,3,714,818,048B freed; original
+failure/authority retained and65 historical CAS manifests untouched. Actual historical/retained host
+reader PASS before build. Finish representation/preboot/peak gates, then one fresh04; no replay of01–03.
+After runtime shutdown archive04 with the same independent verification and retain exact timings or
+first refusal. Recompute full120s budget without inferred G/zero UNKNOWN;42 remains conditional.
+NEW-only after-OLD-expiry check is scheduled13:16UTC, bounded360s, PENDING; do not block development
+or mutate working production. Policy due14:20:25 is not a request for manual renewal.
+
+Earlier11:55 completed checkpoint (preserved evidence, not another active queue):
 Owner's subsequent explicit A/B instruction supersedes the read-only restriction below for
 the exact finite continuity scope only. A applied recovery-20261216-105023-0d047486/5a993e20:
 NEW51212/51196; single drain/rebind10:57:01, own timers restored10:57:46, independent bindings/
