@@ -17,6 +17,41 @@ def test_native_nl_verifier_installation_follows_actual_locator_rebinding():
     assert 'verifier_configurations=configurations' in source
 
 
+def test_native_exact_ssh_checks_precede_ru_early_return():
+    import inspect
+    source = inspect.getsource(images.finalize)
+    assert source.index('native_ssh_prerequisite(role)') < source.index("if role == 'RU':")
+    assert images.DEFAULT_SSH_CONFIG == 'Include /etc/ssh/sshd_config.fc-test\n'
+
+
+def test_finalize_ru_executes_common_native_ssh_check(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    (tmp_path / 'native-executor.json').write_text('{}')
+    monkeypatch.setattr(images, 'TEST', tmp_path)
+    monkeypatch.setattr(images.issuance, 'fixture_boundary', lambda: None)
+    monkeypatch.setattr(images.issuance, 'read', lambda path: {'exec_argv': {}})
+    monkeypatch.setattr(images.runtime, 'verify_capsule', lambda *args: None)
+    monkeypatch.setattr(images.runtime, 'runtime_state', lambda: tmp_path / 'runtime')
+    monkeypatch.setattr(images.runtime, 'install_config_paths', lambda: {})
+    original = Path.read_text
+    monkeypatch.setattr(Path, 'read_text', lambda path, *args, **kwargs:
+        'RU' if str(path) == '/etc/fc-fixture-role' else original(path, *args, **kwargs))
+    monkeypatch.setattr(images, 'checked', lambda *args: SimpleNamespace(returncode=0))
+    roles = []
+    monkeypatch.setattr(images, 'native_ssh_prerequisite', lambda role: roles.append(role) or {'role': role})
+    assert images.finalize('RU')['ssh'] == {'role': 'RU'}
+    assert roles == ['RU']
+
+
+def test_final_image_checks_default_include_and_independent_identity():
+    import inspect
+    source = inspect.getsource(images.offline_image)
+    assert "'etc/ssh/sshd_config'" in source
+    assert 'ISSUANCE_IMAGE_SSH_INCLUDES' in source
+    assert 'ISSUANCE_IMAGE_HOST_IDENTITY' in source
+    assert "['ssh-keygen', '-y'" in source
+
+
 def test_native_image_scope_cannot_be_a_standalone_flag(tmp_path):
     assert images.native_specification(tmp_path) is None
     specification = dict(scope='DISPOSABLE_NATIVE_QUALIFICATION_ONLY', production_credentials=[],

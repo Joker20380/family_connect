@@ -35,6 +35,23 @@ def test_exact_disposable_input_is_not_full_admission():
     assert tail.NAMESPACE not in (tail.approval.NAMESPACE, tail.approval.DISPOSABLE_NAMESPACE)
 
 
+@pytest.mark.parametrize('failed_role', ('RU', 'NL1', 'NL2'))
+def test_native_prerequisite_failure_precedes_every_grant_intent_and_write(tmp_path, failed_role):
+    from types import SimpleNamespace
+    reads, effects = [], []
+    def remote(plan, role, source, payload, **kwargs):
+        reads.append(role)
+        assert 'native_tail_prerequisites' in source and payload == dict(role=role)
+        if role == failed_role:
+            raise RuntimeError('exact sshd prerequisite refused')
+        return dict(role=role)
+    with pytest.raises(RuntimeError, match='exact sshd prerequisite refused'):
+        tail.setup_grants(SimpleNamespace(remote_json=remote), {}, tmp_path,
+                          lambda *arguments: effects.append(arguments))
+    assert reads == ['RU', 'NL1', 'NL2'][:['RU', 'NL1', 'NL2'].index(failed_role)+1]
+    assert effects == [] and list(tmp_path.iterdir()) == []
+
+
 @pytest.mark.parametrize('change', ['uid', 'home', 'production', 'credential', 'marker', 'scope',
                                   'signer', 'root', 'targets', 'network', 'fixture'])
 def test_component_refuses_production_or_unbound_scope(change):

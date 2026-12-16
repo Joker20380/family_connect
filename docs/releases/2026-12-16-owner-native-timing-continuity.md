@@ -1,5 +1,35 @@
 # OWNER native R2 — continuity and composition, 16 December
 
+## TAIL-COMPONENT-DEFAULT-SSHD-R1 — source checkpoint,13:00UTC
+
+Base97296642 is unchanged on entry. Only disposable images/component harness change. Operation04
+is not resumed: UNKNOWN_PARTIAL_EFFECTS_NO_TERMINAL, NL1 partial writes, authority retained.
+The new default config has exactly `Include /etc/ssh/sshd_config.fc-test`; that existing config uses
+the original fresh per-role host key, per-account grants, PAM, password/interactive authentication
+disabled, root prohibit-password, forwarding remote on RU and disabled on NL. No additional key,
+listener or production configuration change. `/run/sshd` remains a required runtime directory.
+
+| Role / primitive | Exact executable / argv | Config / keys / permissions | Required unit |
+| --- | --- | --- | --- |
+| NL1/NL2 APPLY_GRANTS | `/usr/sbin/sshd -t` after writes; now also checked read-only before any grant | default Include → fc-test; existing root-owned0600 `/opt/fc-test/host`; two scoped authorized_keys files | own finite grant-expiry timer via systemd-run; no sshd reload in helper |
+| RU/NL1/NL2 fixture daemon | `/usr/sbin/sshd -t -f /etc/ssh/sshd_config.fc-test` validation; existing daemon uses this config | same expected public identity and unchanged known_hosts/custody | existing fixture bootstrap; no second daemon |
+| RU route / OWNER | systemd-analyze verify; systemctl daemon-reload/start; systemd-run --user | pinned route/proxy units, socket-proxyd, exact owner config | own route sockets/expiry timer and user OWNER |
+| RU login installer | `/usr/bin/python3 -I scoped-login.py --install`; systemd-analyze --user verify, systemctl --user daemon-reload/enable --now | fresh test login home/key/agent; pinned rendered installer | own login launcher, existing user manager |
+| RU drain/rebind/restore | exact native worker: systemctl stop timers; daemon-reload; restart load; stop/start HTTP; restore owned timers | original consumer definitions and staged scoped overrides | four consumer services plus renewal/directory timers |
+
+Frozen programs are not patched. Preboot checks both exact commands on every role (before RU early
+return), executable/config prerequisites and rendered load/HTTP units. Independent image hash/stat
+checks include default config, exact Include target, and host identity derived from the private key
+compared with separately retained public key. Runtime all-role read-only checks finish before the
+first setup-grant intent/route._once. Source regressions119 PASS/1 environmental skip; separate real
+binary container test passes all three roles and rejects broken default, missing/insecure required
+key, wrong public identity. Initial read-only-container harness attempt refused /etc writes before
+tests; retained separately, corrected ephemeral container succeeds. Neither is a VM experiment.
+Working trees, pins43, CAS65, original459 historical files, production containers and agent preserved.
+Source checkpoint is not physical acceptance; one new05 build/run remains pending. Ready trees are
+retired immediately after mkfs before debugfs extraction, reducing unnecessary overlap. Actual
+post-image >12GiB gate is still mandatory. Existing NEW observer13:16 remains PENDING, not PASS.
+
 ## Corrected component experiment04 — final12:29UTC, technical failure retained
 
 Exactly one new three-guest physical experiment ran in this block (second component experiment total),

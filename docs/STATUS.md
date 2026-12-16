@@ -1,6 +1,20 @@
 # Текущее состояние / Current state
 
-## Current16December12:29UTC — second component refused; partial effects preserved and archived
+## Current16December13:00UTC — TAIL-COMPONENT-DEFAULT-SSHD-R1 source checkpoint
+
+Selected single-session task fixes only disposable fixture/harness. Default sshd config now includes
+the existing fc-test config and its fresh per-role /opt/fc-test/host; no extra private key or daemon.
+Both exact sshd -t commands execute before RU's early return, and all-role read-only prerequisites
+precede any successor grant intent/write. Independent ready-image checks bind default Include,
+config metadata and derived public host identity; custody and original R2/120s guards unchanged.
+Network-none real-binary regressions cover all roles, broken default despite valid fc-test, missing/
+insecure key and wrong identity. Targeted119 PASS/1 environmental skip. No new VM has run yet.
+04 remains UNKNOWN_PARTIAL_EFFECTS_NO_TERMINAL, archived with authority; no replay/rollback.
+One fresh05 experiment is authorized by the current instruction, not bounded42. Build/run/storage
+and real tail timings remain PENDING. Existing NEW-bound13:16 observer remains PENDING; production
+mutations0, no manual renewal.43pins/65 historicalCAS/original evidence/containers/agent preserved.
+
+## Earlier16December12:29UTC — second component refused; partial effects preserved and archived
 
 Exactly one authorized fresh04 ran (second physical component experiment total), source03ffd35d,
 unchanged code from7d75c2e2,40-file capsulec48899bd. Operation recovery-20261216-122142-34166e16,

@@ -124,6 +124,29 @@ def measured(root, name, action, spans):
     return value
 
 
+def grant_prerequisites(route, plan, root):
+    source = ('import sys; sys.path.insert(0,"/opt/fc-source"); '
+        'from scripts.owner_week_issuance_images import native_tail_prerequisites; '
+        'print(json.dumps(native_tail_prerequisites(P["role"], live=True)))')
+    observations = {}
+    for role in ('RU', 'NL1', 'NL2'):
+        observations[role] = route.remote_json(plan, role, source, dict(role=role),
+            timeout=30, evidence_dir=root/'evidence')
+    save(root/'grant-prerequisites.readback.json', observations)
+    return observations
+
+
+def setup_grants(route, plan, root, effect):
+    grant_prerequisites(route, plan, root)
+    for node in ('NL1', 'NL2'):
+        effect('grant-'+node, lambda node=node: route._once(plan, 'grants-'+node,
+            lambda: route.remote_json(plan, node, route.APPLY_GRANTS,
+                dict(plan=plan, node=node, cleanup_source=route.GRANT_CLEANUP),
+                timeout=90, evidence_dir=root/'evidence')),
+            lambda node=node: route.remote_json(plan, node, route.VERIFY_GRANTS,
+                dict(plan=plan), timeout=30, evidence_dir=root/'evidence'))
+
+
 def setup(value, root):
     config = value['configuration']
     previous_root = Path(value['predecessor_root'])
@@ -163,13 +186,7 @@ def setup(value, root):
         network(config, route, plan, directory/'evidence')
         return measured(root, 'setup-'+name, lambda: dict(producer=action(), independent=readback()), spans)
 
-    for node in ('NL1', 'NL2'):
-        effect('grant-'+node, lambda node=node: route._once(plan, 'grants-'+node,
-            lambda: route.remote_json(plan, node, route.APPLY_GRANTS,
-                dict(plan=plan, node=node, cleanup_source=route.GRANT_CLEANUP),
-                timeout=90, evidence_dir=directory/'evidence')),
-            lambda node=node: route.remote_json(plan, node, route.VERIFY_GRANTS,
-                dict(plan=plan), timeout=30, evidence_dir=directory/'evidence'))
+    setup_grants(route, plan, directory, effect)
     effect('route', lambda: route._once(plan, 'prepare', lambda: route.remote_json(plan, 'RU', route.PREPARE_ROUTE,
         dict(plan=plan, cleanup_source=route.ROUTE_CLEANUP), timeout=120, evidence_dir=directory/'evidence')),
         lambda: route.observe_status(directory))

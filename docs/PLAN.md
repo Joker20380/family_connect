@@ -23,7 +23,16 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-**OWNER-NATIVE-TERMINAL-CONTINUATION-R2 — selected, SINGLE SESSION,16December UTC.**
+**TAIL-COMPONENT-DEFAULT-SSHD-R1 — selected, SINGLE SESSION,16December.**
+Disposable default-config/exact-command fix and all-role pre-grant prerequisite are source-tested:
+119 PASS/1 environmental skip plus actual network-none sshd binary checks RU/NL1/NL2.
+Next: final capsule, one fresh05 build with continuous allocation/free sampling, exact ready-image
+checks, scratch retirement and actual >12GiB admission; one authorized component experiment only.
+Then independent timings/outcome, lossless retention and full collect→SWITCH budget with UNKNOWN
+costs explicit. No42/43/full natural-run or production mutations. Existing13:16 NEW observer only.
+Preserve04 partial effects/UNKNOWN and all original evidence/authority. No other queued work starts.
+
+Earlier checkpoint: **OWNER-NATIVE-TERMINAL-CONTINUATION-R2**,16December12:29UTC.
 Authorized one corrected physical component experiment is consumed once by fresh04, source03ffd35d/
 capsulec48899bd, recovery-20261216-122142-34166e16 (second total, not bounded42). First refusal is
 NL1 grant /usr/sbin/sshd -t exit1: same-binary offline check confirms missing default host keys.

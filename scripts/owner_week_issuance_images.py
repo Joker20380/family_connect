@@ -21,6 +21,68 @@ TEST = Path('/opt/fc-test')
 PUBLIC = Path('/etc/fc-issuance-ssh')
 INTERPRETER = '/opt/apps/family_connect/friends-access/venv/bin/python'
 UNIT = 'fc-kernel-fixture.service'
+DEFAULT_SSH_CONFIG = 'Include /etc/ssh/sshd_config.fc-test\n'
+
+
+def native_ssh_prerequisite(role):
+    issuance.fixture_boundary()
+    sandbox.require(native_specification(TEST) is not None and
+                    Path('/etc/fc-fixture-role').read_text() == role, 'ISSUANCE_NATIVE_SSH_ROLE')
+    commands = []
+    for arguments in (['/usr/sbin/sshd', '-t'],
+                      ['/usr/sbin/sshd', '-t', '-f', '/etc/ssh/sshd_config.fc-test']):
+        started = time.monotonic_ns()
+        result = subprocess.run(arguments, capture_output=True, timeout=15)
+        commands.append(dict(argv=arguments, returncode=result.returncode,
+            stderr=result.stderr.decode(errors='replace'), elapsed_ns=time.monotonic_ns()-started))
+        sandbox.require(result.returncode == 0, 'ISSUANCE_NATIVE_SSH_COMMAND:' + json.dumps(commands))
+    private = Path('/opt/fc-test/host')
+    metadata = private.lstat()
+    sandbox.require(stat.S_ISREG(metadata.st_mode) and metadata.st_uid == metadata.st_gid == 0 and
+                    stat.S_IMODE(metadata.st_mode) == 0o600, 'ISSUANCE_NATIVE_HOST_METADATA')
+    public = checked(['/usr/bin/ssh-keygen', '-y', '-f', str(private)]).stdout.split()[:2]
+    expected = Path('/etc/fc-native-host.pub').read_bytes().split()[:2]
+    sandbox.require(public == expected and len(public) == 2, 'ISSUANCE_NATIVE_HOST_IDENTITY')
+    sandbox.require(Path('/etc/ssh/sshd_config').read_text() == DEFAULT_SSH_CONFIG and
+                    Path('/etc/ssh/sshd_config.fc-test').read_text() == ssh_config(role, native_mode=True),
+                    'ISSUANCE_NATIVE_SSH_CONFIG')
+    sandbox.require(Path('/run/sshd').is_dir(), 'ISSUANCE_NATIVE_SSH_RUNTIME')
+    return dict(role=role, commands=commands, public_sha256=issuance.core.digest(b' '.join(public)),
+                read_only=True, private_keys_printed=False)
+
+
+def native_tail_prerequisites(role, *, live=False):
+    result = native_ssh_prerequisite(role)
+    executables = ['/usr/sbin/sshd', '/usr/bin/ssh', '/usr/bin/ssh-keygen', '/usr/bin/ssh-add', '/usr/bin/python3',
+        '/usr/bin/python3.14', '/usr/bin/systemctl', '/usr/bin/systemd-run', '/usr/bin/systemd-analyze',
+        '/usr/bin/ss', '/usr/lib/systemd/systemd-socket-proxyd']
+    if role == 'RU':
+        from scripts import owner_week_http_sandbox as http
+        from scripts import owner_week_load_sandbox as load
+        executables += [INTERPRETER, '/usr/bin/loginctl', str(http.ROOT / 'venv/bin/python')]
+        for filename in (http.ARCHIVE, load.MONITOR, load.CONFIG):
+            sandbox.require(Path(filename).is_file(), 'ISSUANCE_NATIVE_CONSUMER_INPUT:' + str(filename))
+    for filename in executables:
+        sandbox.require(Path(filename).is_file() and os.access(filename, os.X_OK),
+                        'ISSUANCE_NATIVE_EXECUTABLE:' + filename)
+    for filename in ('/etc/pam.d/sshd', '/etc/pam.d/common-session',
+                     '/usr/lib/x86_64-linux-gnu/security/pam_systemd.so'):
+        sandbox.require(Path(filename).is_file(), 'ISSUANCE_NATIVE_CONFIGURATION:' + filename)
+    result['executables'] = {name: issuance.core.digest(Path(name).read_bytes()) for name in executables}
+    if live and role == 'RU':
+        from scripts import owner_week_adapter as adapter
+        units = list(adapter.UNITS.values())
+        units += [adapter.UNITS[name].replace('.service', '.timer') for name in ('renewal', 'directory')]
+        result['units'] = {}
+        for unit in units:
+            raw = checked(['/usr/bin/systemctl', 'show', unit, '-p',
+                'LoadState,FragmentPath,NeedDaemonReload']).stdout.decode()
+            observed = dict(line.split('=', 1) for line in raw.splitlines())
+            sandbox.require(observed['LoadState'] == 'loaded' and observed['NeedDaemonReload'] == 'no' and
+                            Path(observed['FragmentPath']).is_file(), 'ISSUANCE_NATIVE_UNIT:' + unit)
+            result['units'][unit] = dict(observed, definition_sha256=issuance.core.digest(
+                checked(['/usr/bin/systemctl', 'cat', unit]).stdout))
+    return result
 
 
 def boot_unit():
@@ -108,6 +170,7 @@ def finalize(role, *, boot=False):
     runtime.verify_capsule('/opt/fc-source', issuance.read(TEST / 'source-manifest.json'))
     sandbox.require(Path('/etc/fc-fixture-role').read_text() == role, 'ISSUANCE_FINAL_ROLE')
     runtime.runtime_state().mkdir(mode=0o700, parents=True, exist_ok=True)
+    ssh = native_ssh_prerequisite(role) if (TEST / 'native-executor.json').exists() else None
     if role == 'RU':
         configurations = runtime.install_config_paths()
         answer = checked([INTERPRETER, '-I', '-B', '-c',
@@ -115,7 +178,7 @@ def finalize(role, *, boot=False):
         audit = issuance.read(TEST / 'source-audit.json')
         for argv in audit['exec_argv'].values():
             checked([*argv, '--help'])
-        return dict(role=role, configurations=configurations, interpreter_imports=answer.returncode == 0,
+        return dict(role=role, ssh=ssh, configurations=configurations, interpreter_imports=answer.returncode == 0,
                     boot_bindings='PENDING' if not boot else 'VERIFIED')
     rebound = issuance.rebind_profile_after_copy(runtime.ROOT, role)
     spec = issuance.read(TEST / 'issuance-mode.json')
@@ -127,7 +190,7 @@ def finalize(role, *, boot=False):
     runtime.snapshot_module().Configuration.load().validate_helper()
     checked(['/usr/bin/sudo', '-V'])
     checked(['/usr/sbin/sshd', '-t', '-f', '/etc/ssh/sshd_config.fc-test'])
-    return dict(role=role, rebound=rebound, receiver=receiver, verifier_configurations=configurations,
+    return dict(role=role, ssh=ssh, rebound=rebound, receiver=receiver, verifier_configurations=configurations,
                 boot_bindings='PENDING_DEVICE_INODE_REBIND' if not boot else 'VERIFIED')
 
 
@@ -254,6 +317,15 @@ def native_consumers(tree, root, keys, role):
         native_helpers(tree, root)
         load.prepare_tree(tree, root)
         http.prepare_tree(tree, root)
+        unit_directory = tree / 'run/fc-native-unit-preboot'
+        for name, value in rendered.items():
+            issuance.write(unit_directory / name, value['definition'], 0o644)
+        verified = checked(['chroot', str(tree), '/usr/bin/systemd-analyze', 'verify',
+                            *['/run/fc-native-unit-preboot/' + name for name in rendered]])
+        issuance.write(root / 'native-consumer-unit-preboot.json', dict(returncode=verified.returncode,
+            stderr=verified.stderr.decode(errors='replace'), definitions={name: issuance.core.digest(
+                value['definition'].encode()) for name, value in rendered.items()}))
+        shutil.rmtree(unit_directory)
         blueprint = issuance.read(root / 'native-rendering-blueprint.json')
         issuance.write(tree / 'opt/fc-native/initial-template.json', native_initial_template(blueprint), 0o644)
         public = {name: (tree / ('opt/fc-test/' + filename)).read_text().strip()
@@ -465,12 +537,27 @@ def prepare_images(root, *, build_disks=True):
         checked(['mount', '-t', 'proc', 'proc', str(tree / 'proc')])
         carriers = None
         try:
+            if native:
+                arguments = ['chroot', str(tree), '/usr/sbin/sshd', '-t']
+                refused = subprocess.run(arguments, capture_output=True, timeout=15)
+                sandbox.require(refused.returncode != 0 and b'no hostkeys available' in refused.stderr,
+                                'ISSUANCE_DEFAULT_SSH_RED_REPRODUCTION')
+                issuance.write(root / ('default-sshd-red-' + role + '.json'), dict(argv=arguments,
+                    returncode=refused.returncode, stderr=refused.stderr.decode(),
+                    binary_sha256=issuance.core.digest((tree / 'usr/sbin/sshd').read_bytes())))
+                checked(['chroot', str(tree), '/usr/sbin/sshd', '-t', '-f', '/etc/ssh/sshd_config.fc-test'])
+                issuance.write(tree / 'etc/ssh/sshd_config', DEFAULT_SSH_CONFIG, 0o644)
             preboot = checked(['chroot', str(tree), '/usr/bin/python3.14', '-B',
                 '/opt/fc-source/scripts/owner_week_issuance_images.py', '--finalize', role])
             if role == 'RU':
                 carriers = prepare_carriers(tree, root)
             if native:
                 native_consumers(tree, root, keys, role)
+                prerequisites = checked(['chroot', str(tree), '/usr/bin/python3.14', '-I', '-c',
+                    'import sys,json; sys.path.insert(0,"/opt/fc-source"); '
+                    'from scripts.owner_week_issuance_images import native_tail_prerequisites; '
+                    'print(json.dumps(native_tail_prerequisites(' + repr(role) + ')))'])
+                issuance.write(root / ('native-prerequisites-' + role + '.json'), json.loads(prerequisites.stdout))
             receiver = receiver_preboot(tree, keys, role) if role != 'RU' else None
         finally:
             checked(['umount', str(tree / 'proc')])
@@ -483,10 +570,13 @@ def prepare_images(root, *, build_disks=True):
             with image.open('xb') as output:
                 output.truncate(2 * 1024**3)
             checked(['mkfs.ext4', '-q', '-F', '-d', str(tree), str(image)])
+            shutil.rmtree(tree)
+            shutil.rmtree(overlay)
             results[role]['offline'] = offline_image(root, image, role, manifest)
+        else:
+            shutil.rmtree(tree)
+            shutil.rmtree(overlay)
         issuance.write(root / ('image-' + role + '.json'), results[role])
-        shutil.rmtree(tree)
-        shutil.rmtree(overlay)
     issuance.write(root / 'final-images.json', dict(roles=results, final_role_images='PASS' if build_disks else 'NOT_BUILT',
         boot_bindings='PENDING_REAL_BOOT', physical_attempts=0, physical_launch_allowed=False))
     return results
@@ -511,8 +601,14 @@ def offline_image(root, image, role, manifest):
         paths = ['etc/fc-fixture-role', 'etc/systemd/system/' + UNIT, 'opt/fc-test/host',
                  'etc/ssh/sshd_config.fc-test', 'etc/fc-issuance-ssh/authorized_keys']
         if result['native_disposable']:
-            paths += ['etc/fc-native-authority.pem', 'etc/fc-native-host.pub',
+            paths += ['etc/ssh/sshd_config', 'etc/fc-native-authority.pem', 'etc/fc-native-host.pub',
                       'etc/pam.d/sshd', 'etc/pam.d/common-session']
+            sandbox.require((extracted / 'etc/ssh/sshd_config').read_text() == DEFAULT_SSH_CONFIG and
+                (extracted / 'etc/ssh/sshd_config.fc-test').read_text() == ssh_config(role, native_mode=True),
+                'ISSUANCE_IMAGE_SSH_INCLUDES')
+            public = checked(['ssh-keygen', '-y', '-f', str(extracted / 'opt/fc-test/host')]).stdout.split()[:2]
+            sandbox.require(public == (root / ('fresh-ssh/host-' + role + '.pub')).read_bytes().split()[:2] ==
+                (extracted / 'etc/fc-native-host.pub').read_bytes().split()[:2], 'ISSUANCE_IMAGE_HOST_IDENTITY')
             sandbox.require('pam_systemd.so' in (extracted / 'etc/pam.d/common-session').read_text() and
                 (extracted / 'usr/lib/x86_64-linux-gnu/security/pam_systemd.so').is_file(),
                 'ISSUANCE_NATIVE_PAM_SESSION_UNAVAILABLE')
