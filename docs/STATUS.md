@@ -1,6 +1,20 @@
 # Текущее состояние / Current state
 
-## Current17December — continuity checked; exact restore qualified; images blocked
+## Current17December — authorized finite cutover confirmed06:29:36UTC
+
+Basea5d1693a; one explicitly authorized finite successor, not R2/disposable derivatives.
+Fresh operation `recovery-20261217-062454-5d9cc4e1`, plan
+`88f06c89a84df4e22932829e5b531c5188baa3d6541e7bef4522457ab88bb662`, ports52212/52196.
+Fresh strict/direct admission06:25:51–54 verifies43pins, quiet terminal state, free resources and
+unchanged predecessor. Both control paths/four consumer contracts qualify before the single cutover.
+Independent06:29:36 read confirms four NEW bindings, HTTP/load and restored own timers with original
+definitions/enablement. OLD remains intact. Grants/carriers end18December05:45:00UTC;
+OWNER05:44:59, HTTP stop05:44:30. Earlier055742 proposal remains unchanged UNUSED.
+Current material remains scheduled1797481223/CLEANED3/3/CRL27605, expiry08:20:50/due06:50:50.
+Next natural issuance PENDING, not NOOP/PASS. NL2 trafficFAIL remains separate; no fresh client claim.
+Storage reclaim and one gated component remain pending in this block; physical allowance unspent.
+
+## Earlier17December — continuity checked; exact restore qualified; images blocked
 
 Basee2a79a1d, same session/worktree. Fresh unchanged strict **05:56:20UTC PASS**:
 scheduled-1797481223-5bc814e37be2bef1, COMMITTED/CLEANED3/3, no owners, CRL/floors27605,

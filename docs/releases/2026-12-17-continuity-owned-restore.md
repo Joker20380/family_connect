@@ -1,5 +1,35 @@
 # 17 December — current continuity and exact owned-restore boundary
 
+## Authorized finite successor,06:25–06:29UTC
+
+Subsequent explicit authorization supersedes the earlier preparation-only scope. Working predecessor
+recovery-20261216-105023-0d047486 is preserved. Earlier055742 proposal/hash remains UNUSED/unchanged;
+a fresh collection06:24:54 avoids rushing its06:27:41 first-effect limit. New operation
+`recovery-20261217-062454-5d9cc4e1`, immutable plan
+`88f06c89a84df4e22932829e5b531c5188baa3d6541e7bef4522457ab88bb662`, first-effect limit06:54:54.
+Private evidence: `/mnt/data/family-connect-work/emergency-owner-20261217T0630Z/`.
+Builder4ca21cb8 and five bundle files match the reviewed proposal; seven normalized native programs
+remain the accepted finite implementation, NOT unfinished R2 or the disposable timer derivative.
+Private operator3d1a1682 preserves the old admission/apply functions with explicit new plan/ports,
+current predecessor config/process binding and a repeated first-effect-limit check. Provenance retained.
+
+Fresh unchanged strict06:25:51 plus direct RU/NL admissions06:25:52–54 confirm43pins, current terminal,
+absent owners/unresolved intents, free52212/52196, exact grant preimages and unchanged live predecessor.
+Prepare/grants/forward/verify each execute once; stage/qualify check both routes and four consumers.
+Rebind has own durable holds and worker ACK, followed by independent CONSUMERS_REBOUND terminal;
+finish-current verifies current installed material before restoring only its holds. Independent06:29:36
+route/bindings/HTTP/load/timer-definition checks PASS. Timers active/enabled, definitions predate collection.
+New OWNER PID2323748, InvocationID135982e2dd1f4761a3323e27fdbb5f90, NRestarts0; config SHA
+8a8872e29ecb48cc1527903fd5c064dc934748b46822d0b820644bdd3e641839.
+Grants/carriers expire18December05:45:00UTC, OWNER05:44:59, HTTP stop05:44:30.
+
+No manual renewal or old cleanup; no CA/trust/runtime14/serializer/enforcement/client-identity change.
+Current issuance remains scheduled1797481223/CLEANED3/3, CRL27605, expiry08:20:50/due06:50:50.
+New-generation natural issuance remains PENDING. NL2 trafficFAIL is not promoted by control PASS.
+Storage and the one component allowance remain pending at this operational checkpoint.
+
+## Earlier source/offline block (historical snapshot)
+
 Base `e2a79a1d5c3ffbc456f80e6a99c94848823b6023`, existing dad9 worktree/branch, clean entry.
 Same session, no delegation/new worktrees. Production mutations0, new VM/images/test authority0,
 component/bounded42/43/natural-run attempts0. The authorized physical attempt remains unspent:

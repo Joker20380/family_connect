@@ -23,7 +23,15 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-**17December continuity first; exact owned-restore boundary complete; component STORAGE_BLOCKED.**
+**17December authorized finite continuity complete; storage then one explicitly authorized component.**
+Basea5d1693a: recovery-20261217-062454-5d9cc4e1 applied with accepted finite primitives only;
+independent06:29:36UTC confirms NEW52212/52196, four bindings, HTTP/load and own timer restoration.
+OWNER ends18December05:44:59UTC; OLD retained. New natural issuance separately PENDING.
+Next: at least2GB verified actual reclaim, actual post-image>12GiB plus explicit runtime/archive budget,
+fresh47-file capsule and one component; no second attempt/fullR2/bounded42/43/natural-run.
+Completed source/offline blocks are not repeated without a concrete gate/risk.
+
+**Earlier preparation snapshot (superseded by authorized finite cutover):**
 Basee2a79a1d.05:56:20UTC current strict PASS, real scheduled1797481223/CLEANED3/3/CRL27605,
 expiry08:20:50/due06:50:50. Current NEW OWNER remains finite until09:59:59UTC; margin boundary09:29:59.
 Fresh UNUSED finite proposal recovery-20261217-055742-e0ce22da prepared with exact current predecessor,
