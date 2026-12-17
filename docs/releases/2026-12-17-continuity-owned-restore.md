@@ -28,6 +28,160 @@ Current issuance remains scheduled1797481223/CLEANED3/3, CRL27605, expiry08:20:5
 New-generation natural issuance remains PENDING. NL2 trafficFAIL is not promoted by control PASS.
 Storage and the one component allowance remain pending at this operational checkpoint.
 
+## Completed storage and component10 — subsequent authorized block
+
+Same session/worktree; no delegation or new worktree. Completed source/offline blocks are not rerun.
+Source checkpointbbd8914ec746c6222025698648e442e19c753913 contains only the finite-continuity
+documentation checkpoint over a5d1693a; executable47-file closure remains the qualified a5d1693a set.
+The original223 checks and container receipts are verified by their saved hashes, not counted as new tests;
+the17December46-test/real-systemd restore evidence is likewise retained. Prefix tests perform real file
+operations from checkout/private CWD with a substituted VM boundary: two positives and five negatives PASS.
+No authority/image/VM is created by those tests; their legacy console START label is not a physical launch.
+
+### Lossless storage and preservation
+
+Six stopped14December qualification-03/04 disks are represented using the existing full-disk CAS format.
+Original failure classifications, source receipts, authority and metadata are retained. Before every raw
+unlink: full original SHA/length, existing CAS full decode verification, independent current preservation
+reader, durable custody/restoration manifest and privileged process/mount/loop/container reference checks.
+After unlink, the actual historical-image resolver and preservation scanner read each original logical image
+through its compatible pointer and verify full bytes again. No preservation guard or historical receipt changed.
+No full raw restore is created. One initial helper-import IndexError occurs before any representation effect;
+its source/log remain, and the corrected import uses a fresh evidence namespace.
+
+Private records: `exact-tail-component-20261217/storage-representation-02/`; six new manifests under
+`physical-successor-20261210/storage-representation-20261217-continuity/`, separate from65 historical ones.
+Original allocated bytes released5,237,481,472; new CAS chunks917,913,600. Actual df free increases
+14,922,551,296→19,235,512,320B, **gain4,312,961,024B**. Evidence/other filesystem activity explains why
+df delta is not asserted identical to the arithmetic payload delta. Existing chunks are not rewritten/deleted.
+The protected21 prior archives plus09's3,43pins,65 historical manifests, source capsules and UNKNOWN remain.
+
+| Storage phase | Bytes / qualification |
+|---|---:|
+| Pre-build available | 19,233,959,936 |
+| Conservative prepared allocation | 2,800,000,000 |
+| Predicted post-image free | 16,433,959,936 |
+| Conservative transient build peak | 8,500,000,000 |
+| Predicted build minimum free | 10,733,959,936 |
+| Runtime-growth / later archive-overlap reserves | 600,000,000 / 350,000,000 |
+| Observed sampled build allocation peak | 6,219,337,728 |
+| Observed build minimum free | 13,012,840,448 |
+| Prepared allocation after scratch retirement | 2,741,878,784 |
+| Actual post-image launch free | **16,490,221,568** |
+| Required strict launch threshold | >12,884,901,888 |
+| Post-admission runtime/archive sampled minimum free | 16,175,464,448 |
+| Closeout LinuxData free / free inodes | 18,303,807,488 / 18,525,255 |
+| Closeout root free / free inodes | 10,524,688,384 / 8,568,888 |
+
+Peak is sampled, not an exact continuous maximum: host du cannot traverse transient root-owned trees,
+so an independent read-only du in the exact own preparation container records allocation. Global df samples
+span the complete build and show6,219,399,168B maximum free decrease; other filesystem activity is not
+attributed to this build.12GiB is the actual post-image gate, not a throughout-build threshold. Base/tree/
+overlay/images/debugfs copies are covered; runtime/archive reserves occur later. No archive scratch on root.
+
+### Exact preparation and physical identity
+
+Fresh host10/fixture01; private driverb1be852edafacdb1f5c6c6247c7306d9d6223c5d01e5c510c5650e88a0329d65.
+Private-source-seal records the preboot-only correction of the final-library reader's old host09 path to10;
+the launcher and prefix-tested hash are unchanged. Final libsystemd bytes match the checked image on all
+three roles. Both actual `/usr/sbin/sshd -t` and `-t -f /etc/ssh/sshd_config.fc-test` return0 on RU/NL1/NL2;
+host identities, source closure, final image seals and isolation gates pass before VM admission.
+No fallback to old login, SourceOfflineContext, inert agent/logind or container child wrapper enters the VM.
+
+Exactly **one** three-VM physical experiment, operation `recovery-20261217-064717-e3828f5e`, plan
+e377133f8f8777e08a94b9ed63c901f540b2e227f52c8fcf1984e345afe91f64.
+47-file capsule041d04e21755f75b7f6c7750bd1de2fa5a58465b3c2a7ae90e6997a9a084ea57.
+Actual operation-bound login composition uses protocol
+e4b26d83abf4db4acef16a1db48606d274b8b12977785f7dc96026afa5596002,
+derived installerbff7c232e5e5e7b2f136a7cf53fc9812131d4132ac1c899d75c53fbb374cb03f and acceptance
+827c4059591c2e91e5883465db02fe512427eb664c514d3f0024fb85f687a768. Exact argv/payload/import origins,
+manifest and original collection context remain in private extracted login-v3 records and complete images.
+Frozen helpers/pins and production callers remain unchanged; production259.5 reload is not qualified here.
+
+| Physical boundary | Result |
+|---|---|
+| Baseline/PAM/private UID993 manager/agent and initial schedule | PASS; outside component budget |
+| Both grants, independent route/OWNER, carriers and qualification | PASS; real prerequisites, not full R2 stages |
+| Post-setup collect / signed component authorization | PASS; original120s clock retained |
+| Derivative login / lifetime / independent reader / acceptance / resolution | PASS; installer0, reader0, own descriptors closed, worker stopped |
+| Ordered own holds / writer drain / HTTP drain / SWITCH | PASS; original definitions/enablement and ownership retained |
+| Four independent bindings / owned restore / final reader | PASS; final reader observes restored active timers |
+| Independent host verdict | **COMPONENT_MEASURED_NOT_R2**, not full acceptance |
+| Actual outer guest OS exit / host exit | 0 / 0; Popen wait/reap, no signal, observer worker stopped |
+| Flush / graceful shutdown / remaining VM runtime | 3/3 / 3/3 / none; forced fallback not used |
+
+### Timings and limits
+
+Workload is **idle**, no injected HTTP requests or production clients; normal fixture publishers/schedules
+remain active. This is one baseline, not an in-flight drain or production latency distribution/upper bound.
+All durations below are monotonic within the named host/guest process unless explicitly receipt-mtime based.
+
+| Interval | Seconds | Accounting |
+|---|---:|---|
+| Host baseline/PAM/initial schedule | 121.399987964 | Outside component, not R2 savings |
+| Guest prerequisite setup | 49.712535808 | Outside component; measured actions33.675681137, other16.036854671 |
+| Post-setup precomponent checks | 10.376568559 | Includes collection below; other checks0.975564869 |
+| Post-setup collection | 9.401003690 | Nested in preceding row |
+| Collection end→login dispatch | 1.280129532 | Authorization/context/source/admission and overhead, not pure-context latency |
+| Login inclusive | 4.310813055 | Contains protocol, independent read and cleanup |
+| Independent login read | 0.806090180 | Nested, not added again |
+| Lifetime observation window | 2.956150975 | Nested; cleanup has no separate captured span |
+| Ordered holds/readbacks/worker dispatch | 12.426398197 | Not pure worker action time |
+| Renewal stop intent→ACK / ACK→writer drained | 0.025071347 / 4.697660610 | Nested in dispatch; original admission keeps running |
+| Directory stop intent→ACK | 0.030244551 | Nested in dispatch |
+| Worker launch receipt→rebound | 3.016000000 | Same-host durable receipt mtimes; not added to confirmation wait |
+| Worker entered→rebound | 2.116000000 | Nested receipt interval, includes fsync/readback |
+| HTTP stop intent→old stopped | 0.296000000 | Nested receipt interval, idle workload |
+| Independent SWITCH terminal wait/read | 3.720565505 | Includes asynchronous worker progress/polling, not action latency |
+| Independent worker records | 0.236896802 | Monotonic reader duration |
+| Independent post-switch bindings | 0.289287314 | Monotonic reader duration |
+| Pre-restore timer read | 0.263419913 | Monotonic reader duration |
+| Owned restoration, including strict checks | 5.843798372 | No separate pure-start latency claim |
+| Final independent timer read | 0.824173055 | Active timers confirmed before subsequent automatic trigger |
+| Reported component elapsed | 30.067811668 | Excludes setup/collection; includes context and post-switch obligations |
+| Collect→final independent timer read | 39.487649492 | Disjoint observed envelope |
+| Collection + nonoverlapping action spans | 37.316355903 | Excludes nested login reader/worker/drain rows |
+| Unallocated gaps in that envelope | 2.171293589 | Not assigned an invented cause |
+
+Original RU boot8f0e65c2-e838-4797-b74b-a27fcee4c579, collect203984088134ns,
+deadline323984088134ns. All four bound override effects complete before that unchanged deadline;
+last configuration completion is collect+29.498102457s. Independently confirmed complete SWITCH is
+available by **collect+31.159030485s**, not merely worker dispatch. The exact all-consumers-rebound
+instant lacks a separate monotonic stamp; receipt mtime is not subtracted from a monotonic clock.
+Post-confirmation obligations through final timer read add8.328619007s inside the same observed envelope.
+No full-R2 admission is issued by setup or the separate component authorization.
+
+Full-path worksheet, NOT a predicted measured full execution:
+`139.473228s historical41 refused-qualification prefix + successful-qualification delta UNKNOWN
+− physically demonstrated net savingsG UNKNOWN + 20.477897263s measured idle login→independent SWITCH
+confirmation + extra full StageExecutor/authorization/ledger/checkpoint costs UNKNOWN + variability UNKNOWN`.
+Reference prefix+idle tail is159.951125263s before those unknown terms. Thus a120s argument still needs
+net savings exceeding39.951125263s plus the unresolved deltas/costs/margin; no such bound is asserted.
+Component collection/setup is not counted as full-path savings. No host-median multiplication or UNKNOWN=0.
+Next full run remains NOT_READY; full R2 NOT_ACCEPTED. No bounded42/43/full natural-run or second component.
+
+### Closeout and current production boundary
+
+Case10 authority remains retained by the existing component retention contract, independent of successful
+runtime cleanup. Three lossless zstd archives total785,883,136 allocated bytes; full decoded SHA256/length,
+custody, restoration manifest and no-live-reference checks pass before raw unlink. No new raw image remains.
+Retained host10 total927,485,952B; private login-physical10 evidence about6.36MB at closeout.5,099,520B of
+proven duplicate own preboot/prefix source scratch is removed after reference checks, retaining the actual
+executed capsule and all receipts. Historical09's UNKNOWN/authority/outer-exitUNKNOWN are not reclassified.
+Private measurements SHAfa20815616813109ae43e53a75bd672dd314de9365bff35211c2b9001ee73924;
+closeout0e9a7a002b097da67f449bc78126b22c15d4d654b5e6041f3ab64f93c1d94e72;
+case10 restorationbac2d56ea199eea7de5e7c1eaa0a84b96c1f64ddb7756f2fd10a678386458e97.
+
+Production effects in this block are ONLY the separately authorized finite operation described above;
+the sandbox has production connections/mutations0/0. RU06:54:11UTC observes the same real scheduled
+operation and COMMITTED/no owner. Latest renewal06:50:30–06:50:40UTC is before due06:50:50, directory
+06:53:47–52 completes, both timers active. Successful renewal exit is not new issuance and is not classified
+as a failure before a post-due invocation. No redundant strict run in this read; last actual strict is06:29.
+Already NEW-bound observer07:21/bounded600s plus strict90s remains PENDING; no duplicate old observer,
+manual renewal or future-tick wait. Its later result must be read separately, never presumed PASS.
+NL2 trafficFAIL remains separate; no fresh client DNS/HTTPS/egress claim. Working finite OWNER expires
+18December05:44:59UTC. Source/offline checks, disposable physical PASS and production controls are distinct.
+
 ## Earlier source/offline block (historical snapshot)
 
 Base `e2a79a1d5c3ffbc456f80e6a99c94848823b6023`, existing dad9 worktree/branch, clean entry.

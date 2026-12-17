@@ -1,8 +1,25 @@
 # Finite emergency OWNER continuity
 
-## Current read-only checkpoint — 17 December 2026
+## Current accepted finite generation — 17 December 2026
 
-The actual accepted generation is recovery-20261216-105023-0d047486, NEW51212/51196.
+Explicitly authorized finite successor recovery-20261217-062454-5d9cc4e1, ports52212/52196,
+plan88f06c89a84df4e22932829e5b531c5188baa3d6541e7bef4522457ab88bb662.
+Independent06:29:36UTC confirms both routes, four bindings, HTTP/load, original timer definitions/
+enablement and restoration of own holds. Current OWNER expires **18December05:44:59UTC**;
+HTTP stop05:44:30, grants/carriers05:45:00. OLD16December generation remains intact.
+Applied package: `/mnt/data/family-connect-work/emergency-owner-20261217T0630Z/OPERATOR.md`.
+This operation is consumed: independent readback only, no effects replay or blind rollback.
+Original055742 proposal remains unchanged UNUSED; its expired admission is not reusable.
+
+Fresh strict06:29 remains scheduled1797481223/CLEANED3/3/CRL27605, expiry08:20:50/due06:50:50.
+Read-only RU06:54:11 shows latest renewal06:50:30–40, before due; no new issuance claimed.
+NEW-bound07:21 observer is PENDING/bounded600s plus strict90s; no manual renewal/tick wait.
+Disposable ordered-timer derivative was qualified only in an isolated component, not installed here.
+NL2 trafficFAIL remains separate. [Current report](../releases/2026-12-17-continuity-owned-restore.md).
+
+## Earlier read-only checkpoint — 17 December 2026
+
+At this earlier snapshot the accepted generation was recovery-20261216-105023-0d047486, NEW51212/51196.
 Fresh05:56:20UTC strict PASS: scheduled-1797481223-5bc814e37be2bef1, CLEANED3/3, CRL27605,
 expiry08:20:50, due06:50:50. OWNER config/process and four bindings confirmed; OWNER ends
 **today09:59:59UTC** (1800s safety-margin boundary09:29:59). No production mutations this block.
@@ -17,7 +34,7 @@ fresh strict/direct checks and explicit new finite scope approval precede any ef
 NEW through independently confirmed cutover. No automatic R2 substitution or transplant of disposable
 timer code to production. [Exact current report](../releases/2026-12-17-continuity-owned-restore.md).
 
-## Current emergency — 15 December 2026
+## Historical emergency — 15 December 2026
 
 16December read-only update:00:50 observer actually passed00:50:44 (CRL27595). Fresh10:10:09
 strict scheduled-1797411883-583288e3326f2e4f is CLEANED3/3/current CRL27598, expiry13:05:13;

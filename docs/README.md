@@ -1,7 +1,7 @@
 # Documentation
 
-[17December: fresh production/finite continuity proposal, exact native-schedule restore qualification;
-component stopped before images by storage gate](releases/2026-12-17-continuity-owned-restore.md).
+[17December: finite successor applied, verified lossless storage reclaim and one measured exact
+component; full R2 remains NOT_ACCEPTED](releases/2026-12-17-continuity-owned-restore.md).
 
 [16December: ordered renewal/timer acquisition source/offline qualification; frozen races reproduced,
 09 UNKNOWN preserved, no new physical attempt; separate production observation](releases/2026-12-16-owner-native-timing-continuity.md).

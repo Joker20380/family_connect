@@ -23,13 +23,21 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-**17December authorized finite continuity complete; storage then one explicitly authorized component.**
+**17December authorized finite continuity/storage/one exact component complete; full R2 remains blocked.**
 Basea5d1693a: recovery-20261217-062454-5d9cc4e1 applied with accepted finite primitives only;
 independent06:29:36UTC confirms NEW52212/52196, four bindings, HTTP/load and own timer restoration.
-OWNER ends18December05:44:59UTC; OLD retained. New natural issuance separately PENDING.
-Next: at least2GB verified actual reclaim, actual post-image>12GiB plus explicit runtime/archive budget,
-fresh47-file capsule and one component; no second attempt/fullR2/bounded42/43/natural-run.
-Completed source/offline blocks are not repeated without a concrete gate/risk.
+OWNER ends18December05:44:59UTC; OLD retained. RU06:54:11 confirms the same terminal; renewal06:50:30–40
+preceded due06:50:50. New natural issuance separately PENDING under the already-bound07:21 observer.
+Lossless reclaim4,312,961,024B; actual post-image free16,490,221,568B after own scratch retirement.
+One47-file component recovery-20261217-064717-e3828f5e: COMPONENT_MEASURED_NOT_R2, original collect to
+independent SWITCH confirmation31.159030s; final timer read39.487649s, idle workload only. Login/ordered
+holds/drain/bindings/owned restore PASS. Graceful shutdown/flush3/3; authority and three archives retained.
+No physical allowance remains in this block. Do not dispatch another component or full run from this queue.
+Full-path worksheet:139.473228s historical41 refused-qualification prefix + successful-qualification delta
+UNKNOWN − physical net savingsG UNKNOWN + measured idle tail20.477897s through independent switch
+confirmation + additional StageExecutor/checkpoint costs UNKNOWN + variability UNKNOWN. Not a forecast
+or a closed120s bound. Next full run NOT_READY; no bounded42/43/natural-run. Completed source/offline
+blocks are not repeated without a concrete gate/risk; preserve historical09 UNKNOWN and all authority.
 
 **Earlier preparation snapshot (superseded by authorized finite cutover):**
 Basee2a79a1d.05:56:20UTC current strict PASS, real scheduled1797481223/CLEANED3/3/CRL27605,

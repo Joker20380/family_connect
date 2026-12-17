@@ -1,6 +1,6 @@
 # Текущее состояние / Current state
 
-## Current17December — authorized finite cutover confirmed06:29:36UTC
+## Current17December — finite continuity preserved; exact component measured
 
 Basea5d1693a; one explicitly authorized finite successor, not R2/disposable derivatives.
 Fresh operation `recovery-20261217-062454-5d9cc4e1`, plan
@@ -11,8 +11,24 @@ Independent06:29:36 read confirms four NEW bindings, HTTP/load and restored own 
 definitions/enablement. OLD remains intact. Grants/carriers end18December05:45:00UTC;
 OWNER05:44:59, HTTP stop05:44:30. Earlier055742 proposal remains unchanged UNUSED.
 Current material remains scheduled1797481223/CLEANED3/3/CRL27605, expiry08:20:50/due06:50:50.
-Next natural issuance PENDING, not NOOP/PASS. NL2 trafficFAIL remains separate; no fresh client claim.
-Storage reclaim and one gated component remain pending in this block; physical allowance unspent.
+RU06:54:11UTC still observes that terminal/no owner. Latest renewal06:50:30–40 completed before due;
+its successful exit is not new issuance. NEW-bound observer07:21UTC/bounded600s remains PENDING,
+not restarted or counted PASS. NL2 trafficFAIL remains separate; no fresh client traffic claim.
+
+Verified lossless CAS representation of six14December retained disks gains **4,312,961,024B** in df;
+full decoded SHA256/length and current preservation reader PASS, authority/outcomes unchanged.
+65 historical manifests remain unchanged; six new manifests are separate. No guard weakened.
+One fresh physical component `recovery-20261217-064717-e3828f5e` completes:
+**COMPONENT_MEASURED_NOT_R2**. Sourcebbd8914e,47-file capsule041d04e2. Real login4.310813s,
+ordered dispatch12.426398s, idle HTTP drain0.296s(receipt interval), independent SWITCH confirmed
+31.159030s from original collect; final timer reader39.487649s. All four configuration effects and
+the independent SWITCH confirmation precede the unchanged120s deadline. Full component elapsed30.067812s
+excludes collection/setup; nested readings are not added twice. Full R2 budget remains NOT_CLOSED.
+Flush3/3, graceful shutdown3/3, actual outer OS exit0/reaped, worker stopped, no remaining VM runtime.
+New authority retained; three full-byte verified zstd archives785,883,136B, no new raw images.
+Build sampled peak6,219,337,728B/minimum free13,012,840,448B; actual post-image free16,490,221,568B.
+Closeout LinuxData free18,303,807,488B. Historical09 and all prior UNKNOWN remain unchanged.
+No second component/bounded42/43/natural-run; next full run NOT_READY without a justified full budget.
 
 ## Earlier17December — continuity checked; exact restore qualified; images blocked
 
