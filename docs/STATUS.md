@@ -1,6 +1,35 @@
 # Текущее состояние / Current state
 
-## Current16December — ordered renewal/timer acquisition, source/offline qualified
+## Current17December — continuity checked; exact restore qualified; images blocked
+
+Basee2a79a1d, same session/worktree. Fresh unchanged strict **05:56:20UTC PASS**:
+scheduled-1797481223-5bc814e37be2bef1, COMMITTED/CLEANED3/3, no owners, CRL/floors27605,
+material expiry08:20:50UTC, next due06:50:50; both directories valid. Four consumers remain
+bound to recovery-20261216-105023-0d047486, ports51212/51196; HTTP/load active, timers active.
+OWNER identity unchanged, actual expiry **17December09:59:59UTC**. NL2 trafficFAIL remains separate.
+
+Fresh finite proposal recovery-20261217-055742-e0ce22da, ports52212/52196, end18December05:45UTC,
+prepared UNUSED/NOT_APPLIED. First-effect limit06:27:41UTC is not extendable; before approved effects
+fresh strict/direct admission and unchanged predecessor/resources are mandatory. Direct read06:02:45
+passed after two preserved WRITER_ACTIVE refusals; earlier strict is not a fresh effect admission.
+No new-generation apply authorization is inferred. Preserve working NEW; reserve continuity margin
+before09:29:59UTC, not all remaining OWNER time for development.
+
+Exact real-systemd259.9 native schedules renewal3s/30s, directory1s/30s reproduce restore-reader RED:
+normal renewal temporarily stops directory after proven own restore. Disposable v2 keeps strict active
+timer acceptance; bounded read-only confirmation waits for the writer/finally, never adopts its hold.
+Actual producer suffix + independent native/ordered readers + acceptance pass; lost ACK/incomplete
+restore/unconfirmed inactive and seven acceptance negatives refuse. **46 targeted tests PASS**;
+prior21-scenario block/large suites not repeated. Production helpers/pins/callers unchanged.
+
+Storage NO_GO **before images**: observed free14,925,746,176B, forecast post-image12,125,746,176B
+below strict12GiB by759,155,713B (strict inequality included); with950MB explicit reserves,
+additional1,709,155,713B. No new VM/images/authority/component attempts; physical allowance unspent.
+Five completed own diagnostic containers removed;43pins/65CAS/21prior+3case09archives preserved.
+New login/drain/SWITCH/bindings/restoration timings UNKNOWN; full R2 NOT_ACCEPTED.
+See [17December report](releases/2026-12-17-continuity-owned-restore.md).
+
+## Previous16December — ordered renewal/timer acquisition, source/offline qualified
 
 Base698e9292, same session/worktree. New VM/images/authority/physical attempts0; production mutations0.
 Exact frozen serializer and HOLD reproduce both races on isolated real systemd259.9: directory already

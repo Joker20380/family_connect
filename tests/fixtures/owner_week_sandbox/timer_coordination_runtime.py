@@ -20,6 +20,7 @@ import types
 sys.path.insert(0, '/code')
 from scripts import owner_week_native_plan as native
 from scripts import owner_week_timer_coordination as coordination
+from scripts import owner_week_issuance_runtime as runtime
 
 ROOT = Path('/evidence')
 SERIALIZER = Path('/var/lib/fc-profile-control/mesh-serialization-ea1bfc9/run_serialized_renewal.py')
@@ -67,7 +68,7 @@ def child(label, kind):
 
 
 class Case:
-    def __init__(self, label, seconds=120):
+    def __init__(self, label, seconds=120, native_schedule=False):
         self.label = label
         self.root = ROOT / label
         self.root.mkdir(mode=0o700)
@@ -87,6 +88,11 @@ class Case:
         for prefix, kind in ((RENEWAL, 'renewal'), (DIRECTORY, 'directory')):
             (UNITS / (prefix + '.service')).write_text('[Service]\nType=oneshot\nRestart=no\nExecStart=/usr/bin/python3.14 -I -B /runner.py --child ' + label + ' ' + kind + '\n')
             (UNITS / (prefix + '.timer')).write_text('[Timer]\nOnActiveSec=1h\nUnit=' + prefix + '.service\n[Install]\nWantedBy=timers.target\n')
+        if native_schedule:
+            units = runtime.renewal_units(dict(exec_argv={kind: ['/usr/bin/true'] for kind in ('renewal', 'directory')}),
+                                          {kind: {} for kind in ('renewal', 'directory')}, native_mode=True)
+            for prefix in (RENEWAL, DIRECTORY):
+                (UNITS / (prefix + '.timer')).write_text(units[prefix + '.timer'])
         for unit in ('family-connect-server-load.service', 'family-connect-friends-http-candidate.service'):
             (UNITS / unit).write_text('[Service]\nExecStart=/usr/bin/sleep infinity\n')
         control('daemon-reload')

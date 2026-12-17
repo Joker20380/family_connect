@@ -25,6 +25,34 @@ def test_frozen_serializer_identity_and_finally_protocol_unchanged():
     assert "finally:\n        if restore:" in raw.decode()
 
 
+def test_restored_reader_uses_native_projection_and_bounded_readonly_confirmation():
+    source = timers.restored_readback_source()
+    compile(source, 'ordered-restored-reader', 'exec')
+    assert 'tc_before=tc_readback(True)' in source
+    assert 'tc_after=tc_readback(True)' in source
+    assert 'backend_timer_public' in source
+    assert '20000000000' in source
+    assert "if str(error)!='TC_RESTORE_CONFIRMATION_PENDING_WRITER':raise" in source
+    assert not any(command in source for command in ('systemctl', 'durable_json', 'r1_switch_guard'))
+
+
+def test_native_timer_schedule_matches_restore_runtime_fixture():
+    units = runtime.renewal_units(dict(exec_argv={kind: ['/usr/bin/true'] for kind in ('renewal', 'directory')}),
+                                  {kind: {} for kind in ('renewal', 'directory')}, native_mode=True)
+    assert 'OnActiveSec=3s\nOnUnitInactiveSec=30s' in units['family-connect-credential-renewal.timer']
+    assert 'OnActiveSec=1s\nOnUnitInactiveSec=30s' in units['family-connect-restricted-directory-sync.timer']
+
+
+def test_restore_pending_cannot_authorize_inactive_timer():
+    tree = ast.parse(timers.REMOTE)
+    functions = {item.name: item for item in tree.body if isinstance(item, ast.FunctionDef)}
+    predicate = ast.unparse(functions['tc_restored_states'])
+    assert "state['ActiveState'] == 'active'" in predicate
+    assert 'TC_RESTORED_STATE_UNKNOWN' in predicate
+    assert "raise RuntimeError('TC_RESTORE_CONFIRMATION_PENDING_WRITER')" in predicate
+    assert 'run(' not in predicate and 'durable_json' not in predicate
+
+
 def test_ordered_program_has_original_clock_and_no_new_wait_deadline():
     compile(native.SWITCH_GUARD + timers.REMOTE + timers.READBACK, 'ordered-timers', 'exec')
     tree = ast.parse(timers.REMOTE)

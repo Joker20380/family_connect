@@ -9,12 +9,12 @@ from scripts import owner_week_native_plan as native
 from scripts import owner_week_successor as core
 
 
-SCHEMA = 'fc-disposable-ordered-timers-v1'
+SCHEMA = 'fc-disposable-ordered-timers-v2'
 SERIALIZER_SHA256 = '9a0df90fbfe461f3e826d31bb9124b4c3dc50d2ecac273c927ff14c9bc238353'
 FROZEN_HOLD_SHA256 = '618a9204534636b0a42de08bc6fc48e9cb4ed875eb7906d44718b9c6ff4269f9'
 
 REMOTE = r'''
-TC_SCHEMA='fc-disposable-ordered-timers-v1'
+TC_SCHEMA='fc-disposable-ordered-timers-v2'
 TC_WRITERS=list(CR_UNITS)[:2]
 TC_SERIALIZER='/var/lib/fc-profile-control/mesh-serialization-ea1bfc9/run_serialized_renewal.py'
 def tc_definition(unit):
@@ -114,6 +114,28 @@ def tc_acquire():
  tc_wait(TC_WRITERS[1],CR_TIMERS)
  require(tc_idle(TC_WRITERS[0]),'TC_RENEWAL_RESTARTED')
  return stage['timers']
+def tc_restored_states():
+ tc_original()
+ states={timer:tc_state(timer) for timer in CR_TIMERS}
+ if tc_idle(TC_WRITERS[0]):
+  require(all(state['ActiveState']=='active' for state in states.values()),'TC_RESTORED_STATE_UNKNOWN')
+  return states
+ writer=tc_state(TC_WRITERS[0])
+ require(states[CR_TIMERS[0]]['ActiveState']=='active' and
+  writer['ActiveState'] in ('active','activating') and
+  (writer['MainPID']!='0' or writer['Job'] not in ('','0')),'TC_RESTORED_STATE_UNKNOWN')
+ raise RuntimeError('TC_RESTORE_CONFIRMATION_PENDING_WRITER')
+def tc_confirm_restored_states():
+ deadline=time.monotonic_ns()+20000000000
+ while True:
+  try:
+   states=tc_restored_states()
+   require(time.monotonic_ns()<deadline,'TC_RESTORE_CONFIRMATION_TIMEOUT')
+   return states
+  except RuntimeError as error:
+   if str(error)!='TC_RESTORE_CONFIRMATION_PENDING_WRITER':raise
+   require(time.monotonic_ns()<deadline,'TC_RESTORE_CONFIRMATION_TIMEOUT')
+   time.sleep(.025)
 def tc_readback(restored=False):
  audit=cr_audit();original=tc_original();stage=cr_json(audit/'staged.json')
  names=['timer-renewal-stop.intent','timer-renewal-stop.ack','timer-renewal-drained',
@@ -159,7 +181,7 @@ def tc_readback(restored=False):
   stamps=[records['timer-'+label+'.'+kind]['monotonic_ns'] for label in ('directory-start','renewal-start') for kind in ('intent','ack')]
   require(stamps==sorted(stamps) and len(set(stamps))==4 and stamps[0]>records['timer-directory-stop.ack']['monotonic_ns'],
    'TC_RESTORE_CAUSAL_ORDER')
-  require(all(tc_state(timer)['ActiveState']=='active' for timer in CR_TIMERS),'TC_RESTORED_STATE_UNKNOWN')
+  states=tc_restored_states()
  for name in names:require(binding(audit/(name+'.json'))==bindings[name],'TC_RECORD_CHANGED_DURING_READ')
  tc_original()
  return tc_mark(result='ORDERED_TIMERS_RESTORED' if restored else 'ORDERED_TIMERS_HELD',
@@ -179,6 +201,64 @@ def tc_restore(restore):
 '''
 
 READBACK = "print(json.dumps(tc_readback(P.get('timers_restored',False))))\n"
+
+
+def restored_readback_source():
+    from scripts import owner_week_backend_primitives as primitives
+    snapshot = native.replace_once(primitives.TIMER_READBACK,
+        'print(json.dumps(cr_stamp(', 'tc_snapshot=cr_stamp(')
+    snapshot = native.replace_once(snapshot, 'remote_mutations=False)))', 'remote_mutations=False)')
+    body = 'tc_before=tc_readback(True)\n' + snapshot + '''
+tc_after=tc_readback(True)
+require(tc_before['bindings']==tc_after['bindings'],'TC_RESTORE_BINDINGS_CHANGED')
+require(all(state['ActiveState']=='active' for state in tc_snapshot['timers'].values()),'TC_RESTORE_CONFIRMATION_PENDING_WRITER')
+tc_snapshot['ordered_confirmation']=dict(before=tc_before,after=tc_after)
+return tc_snapshot
+'''
+    return 'def tc_combined_restored_readback():\n' + '\n'.join(' '+line for line in body.splitlines()) + '''
+tc_confirmation_started=time.monotonic_ns()
+tc_confirmation_deadline=tc_confirmation_started+20000000000
+while True:
+ try:
+  tc_result=tc_combined_restored_readback()
+  require(time.monotonic_ns()<tc_confirmation_deadline,'TC_RESTORE_CONFIRMATION_TIMEOUT')
+  tc_result['confirmation_interval']=dict(start_ns=tc_confirmation_started,end_ns=time.monotonic_ns(),effects=False)
+  print(json.dumps(tc_result));break
+ except RuntimeError as error:
+  if str(error)!='TC_RESTORE_CONFIRMATION_PENDING_WRITER':raise
+  require(time.monotonic_ns()<tc_confirmation_deadline,'TC_RESTORE_CONFIRMATION_TIMEOUT')
+  time.sleep(.025)
+'''
+
+
+def verify_restored(observation, operation, plan_sha256):
+    from scripts import owner_week_backend_primitives as primitives
+    primitives.verify_native_timer_holds(observation, operation, plan_sha256, restored=True)
+    confirmation = observation['ordered_confirmation']
+    for record in confirmation.values():
+        core.require(record['operation'] == operation and record['plan_sha256'] == plan_sha256 and
+                     record['schema'] == SCHEMA and record['boot_id'] == observation['boot_id'] and
+                     record['result'] == 'ORDERED_TIMERS_RESTORED' and record['read_only'] is True,
+                     'ORDERED_RESTORE_UNCONFIRMED')
+    core.require(set(confirmation) == {'before', 'after'} and
+                 confirmation['before']['bindings'] == confirmation['after']['bindings'] and
+                 all(confirmation['before']['bindings'][name] == observation['record_bindings'][name]
+                     for name in ('timers-hold-intent', 'timers-held', 'timers-restore-intent', 'timers-restored')) and
+                 confirmation['before']['monotonic_ns'] <= observation['monotonic_ns'] <= confirmation['after']['monotonic_ns'],
+                 'ORDERED_RESTORE_CAUSAL_READBACK')
+    interval = observation['confirmation_interval']
+    core.require(interval['effects'] is False and
+                 interval['start_ns'] <= confirmation['before']['monotonic_ns'] <=
+                 confirmation['after']['monotonic_ns'] <= interval['end_ns'] and
+                 0 <= interval['end_ns'] - interval['start_ns'] < 20000000000,
+                 'ORDERED_RESTORE_CONFIRMATION_WINDOW')
+
+
+def render_finish(source):
+    source = native.replace_once(source,
+        "if restore:run(['systemctl','start',*restore],timeout=20)", 'tc_restore(restore)')
+    return native.replace_once(source,
+        'states={unit:cr_state(unit) for unit in CR_TIMERS}', 'states=tc_confirm_restored_states()')
 
 
 def remaining(recovery):
@@ -240,12 +320,13 @@ def bind_component(composition, previous):
     recovery.rebind_start_source = native.replace_once(recovery.rebind_start_source,
         "run(['systemd-run','--quiet','--no-block'", "r1_switch_guard()\nrun(['systemd-run','--quiet','--no-block'")
     recovery.rebind_worker_source = 'tc_readback()\nr1_switch_guard()\n' + recovery.rebind_worker_source
-    recovery.finish_source = native.replace_once(recovery.finish_source,
-        "if restore:run(['systemctl','start',*restore],timeout=20)", 'tc_restore(restore)')
+    recovery.finish_source = render_finish(recovery.finish_source)
     services.RESTORE_BEFORE_CUTOVER = "raise RuntimeError('ORDERED_HOLD_UNKNOWN_NO_AUTOMATIC_RESTORE')\n"
     recovery.provenance['ordered_timers'] = dict(schema=SCHEMA, frozen_hold_sha256=core.digest(original_hold.encode()),
         serializer_sha256=SERIALIZER_SHA256, common_sha256=core.digest(common.encode()),
         hold_sha256=core.digest(services.HOLD_TIMERS.encode()), reader_sha256=core.digest(READBACK.encode()),
+        restored_reader_sha256=core.digest(restored_readback_source().encode()),
+        restored_acceptance_sha256=core.digest(inspect.getsource(verify_restored).encode()),
         rebind_sha256=core.digest(inspect.getsource(ordered_rebind).encode()))
     recovery._ordered_services = services
     recovery.rebind = types.MethodType(ordered_rebind, recovery)

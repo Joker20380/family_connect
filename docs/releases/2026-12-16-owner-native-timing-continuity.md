@@ -1,5 +1,9 @@
 # OWNER native R2 — continuity and composition, 16 December
 
+17December continuation is recorded separately in
+[continuity and owned restore](2026-12-17-continuity-owned-restore.md). The following results, source
+hashes and UNKNOWN outcomes remain historical; they are not replaced by the new reader qualification.
+
 ## Ordered renewal/timer acquisition — source/offline checkpoint
 
 Base `698e9292d3e86425c1df19de7b0f11aaa288fa83`, same session/worktree; no delegation.

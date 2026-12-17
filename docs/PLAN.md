@@ -23,23 +23,26 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-**Ordered renewal/timer acquisition — selected source/offline block complete.** Base698e9292.
-Two real-systemd frozen counterexamples reproduced; disposable-only ordered acquire/drain and independent
-hold/restore reader implemented, with original collect clock/effect-time120s checks and durable no-replay
-intents. No frozen serializer/helper/pin or production-caller replacement. Outer guest runner exit now
-uses its own Popen wait/reap, not worker JSON.21 final isolated scenarios and117 targeted tests pass;
-one unchanged publication-image check skipped. No VM/images/authority/physical attempts or production mutations.
+**17December continuity first; exact owned-restore boundary complete; component STORAGE_BLOCKED.**
+Basee2a79a1d.05:56:20UTC current strict PASS, real scheduled1797481223/CLEANED3/3/CRL27605,
+expiry08:20:50/due06:50:50. Current NEW OWNER remains finite until09:59:59UTC; margin boundary09:29:59.
+Fresh UNUSED finite proposal recovery-20261217-055742-e0ce22da prepared with exact current predecessor,
+new52212/52196 resources, hashes/preimages and direct read06:02:45. NOT_APPLIED; no new effect scope
+approval inferred. First-effect limit06:27:41 is immutable; refresh strict/direct admission before any
+approved effects, or recollect a new operation after expiry/change. Never substitute unfinished R2.
 
-Next dependency: a separately authorized fresh exact component with this47-file closure and all source,
-storage, isolation/admission gates. This queue is **not permission to launch it**. Successful physical
-drain/SWITCH/restoration and full collect→SWITCH cost remain UNKNOWN;09 remains UNKNOWN/no-replay and its
-authority/archives stay retained. All acquisition waiting consumes the original120s; no new clock or G claim.
-Full R2 remains NOT_ACCEPTED; bounded42/43/full natural-run NOT_READY and not run.
+Exact native renewal3s/30s + directory1s/30s real-systemd restore test found and fixed a concrete reader
+race. Disposable v2 producer/readers/acceptance preserve both-active predicates, original ownership and
+no-replay;20s bounded read-only final confirmation is not effect admission. Real automatic starts,
+lost ACK/incomplete restore/unconfirmed state and seven acceptance negatives checked;46 targeted PASS.
+Do not repeat the preceding completed21-scenario block or unchanged large suites.
 
-Production22:45:47 read-only: last completed renewal22:35:09–22:35:21 is before due22:35:34, same real
-issuance/coordinator COMMITTED/no owner, both timers active. Post-due completion PENDING; no redundant
-strict/manual renewal/tick wait. Last strict21:43:08 remains historical; OWNER expiry17December09:59:59.
-Detailed source identities, exclusion point, substitutions, matrix and storage are in16December report.
+No images built: conservative post-image forecast is below strict12GiB by759,155,713B, before reserves.
+Next component requires proven reclaimable own storage (1,709,155,713B with explicit reserves at this
+snapshot), fresh exact47-file capsule/operation and all actual post-image/isolation/source/runtime gates.
+One physical allowance remains unspent, but **do not launch automatically from this queue**. Preserve09
+UNKNOWN/authority; no replay. FullR2 NOT_ACCEPTED, drain/SWITCH/restoration and full120s budget UNKNOWN;
+bounded42/43/natural-run not started. See [17December report](releases/2026-12-17-continuity-owned-restore.md).
 
 **Earlier completed block:**
 **EXACT-TAIL-COMPONENT09 — selected one-attempt block complete; login measured, rebind NO_GO.**

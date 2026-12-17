@@ -1,5 +1,22 @@
 # Finite emergency OWNER continuity
 
+## Current read-only checkpoint — 17 December 2026
+
+The actual accepted generation is recovery-20261216-105023-0d047486, NEW51212/51196.
+Fresh05:56:20UTC strict PASS: scheduled-1797481223-5bc814e37be2bef1, CLEANED3/3, CRL27605,
+expiry08:20:50, due06:50:50. OWNER config/process and four bindings confirmed; OWNER ends
+**today09:59:59UTC** (1800s safety-margin boundary09:29:59). No production mutations this block.
+The entries below are historical and do not describe the current predecessor.
+
+Fresh UNUSED proposal recovery-20261217-055742-e0ce22da, ports52212/52196, proposed finite end
+18December05:45UTC is retained under
+`/mnt/data/family-connect-work/exact-tail-component-20261217/continuity-review/OPERATOR.md`.
+It is **NOT_APPLIED / not effect authorization**. Its original first-effect limit is06:27:41UTC;
+no reuse/extension after expiry. Direct admission read06:02:45 is not a permanently valid receipt:
+fresh strict/direct checks and explicit new finite scope approval precede any effects. Preserve current
+NEW through independently confirmed cutover. No automatic R2 substitution or transplant of disposable
+timer code to production. [Exact current report](../releases/2026-12-17-continuity-owned-restore.md).
+
 ## Current emergency — 15 December 2026
 
 16December read-only update:00:50 observer actually passed00:50:44 (CRL27595). Fresh10:10:09

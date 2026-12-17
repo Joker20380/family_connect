@@ -446,11 +446,10 @@ def component_tail(value, root, previous, candidate, composition, setup_auth, se
     authorization_current(setup_auth, int(time.time()))
     network(config, route, plan, root/'native-plan/evidence')
     measured(root, 'timer-restoration', recovery.finish_current, spans)
-    after = measured(root, 'timers-independent', lambda: recovery.remote(primitives.TIMER_READBACK, timeout=60), spans)
-    primitives.verify_native_timer_holds(after, plan['operation'], plan['_sha256'], restored=True)
     from scripts import owner_week_timer_coordination as timers
-    measured(root, 'ordered-timers-independent', lambda: recovery.remote(timers.READBACK,
-        recovery.payload(timers_restored=True), timeout=30), spans)
+    after = measured(root, 'timers-independent', lambda: recovery.remote(timers.restored_readback_source(),
+        recovery.payload(timers_restored=True), timeout=60), spans)
+    timers.verify_restored(after, plan['operation'], plan['_sha256'])
     core.require(before['definitions'] == after['definitions'] and
         before['record_bindings']['timers-hold-intent'] == after['record_bindings']['timers-hold-intent'],
         'TAIL_TIMER_CUSTODY_CHANGED')
