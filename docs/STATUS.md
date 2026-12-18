@@ -1,6 +1,22 @@
 # Текущее состояние / Current state
 
-## Current17December — finite continuity preserved; exact component measured
+## Current18December — VPN restored on fresh NL1 test; finite continuity remains bounded
+
+Expired17December OWNER exited18December05:44:59UTC; its sockets disappeared and renewal/directory
+failed226. Fresh strict failed CURRENT_DIRECTORY_MISMATCH, not a current PASS. New finite incident
+operation recovery-20261218-091320-44136ae2 restores53212/53196 and four bindings; unchanged helpers,
+43pins and historical receipts preserved. One addressed directory sync is independently reconciled
+after a reader payload omission; no effect replay. Own timers/definitions/enablement confirmed09:21:05.
+Real native scheduled-1797585703-d2cc328c5d434104: strict09:23:25 PASS, COMMITTED/CLEANED3/3,
+no owners, CRL27615, leaf/CRL expiry13:22:14/due11:52:14UTC. No manual renewal.
+New OWNER ends **19December08:44:59UTC**; HTTP08:44:30, grants/carriers08:45:00. Laptop dependence remains.
+Initial NL1 traffic probe FAIL overlaps issuance and remains preserved. Fresh09:24:28 after-issuance
+sample PASS: profile200/import0/authenticated, DNS3/3, HTTPS4/4, mux and expected NL1 egress, exit0;
+existing identity unchanged, no administrative data forwarding or real-device changes.
+NL2 trafficFAIL and full R2 NOT_ACCEPTED remain. No VM/component/42/43/full natural-run.
+See [18December incident](releases/2026-12-18-vpn-incident-recovery.md).
+
+## Earlier17December — finite continuity preserved; exact component measured
 
 Basea5d1693a; one explicitly authorized finite successor, not R2/disposable derivatives.
 Fresh operation `recovery-20261217-062454-5d9cc4e1`, plan

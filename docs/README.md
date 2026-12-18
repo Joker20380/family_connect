@@ -1,5 +1,8 @@
 # Documentation
 
+[18December: VPN incident, expired finite channel replaced; actual automatic renewal restored,
+fresh client qualification recorded separately](releases/2026-12-18-vpn-incident-recovery.md).
+
 [17December: finite successor applied, verified lossless storage reclaim and one measured exact
 component; full R2 remains NOT_ACCEPTED](releases/2026-12-17-continuity-owned-restore.md).
 

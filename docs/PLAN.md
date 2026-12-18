@@ -23,6 +23,14 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+**18December VPN incident:** control path and real automatic renewal restored by fresh finite
+operation recovery-20261218-091320-44136ae2, not R2. Strict09:23:25 confirms scheduled1797585703,
+CLEANED3/3/CRL27615, expiry13:22:14/due11:52:14. Fresh NL1 client09:24:28 PASS confirms DNS3/3,
+HTTPS4/4 and expected egress; first overlapping probe FAIL is preserved. OWNER ends19December08:44:59UTC.
+Finite renewal is not permanent/laptop-independent continuity. Do not spend this deadline on performance
+work or launch another component/full run from the historical queue. [Incident report](releases/2026-12-18-vpn-incident-recovery.md).
+
+**Earlier completed checkpoint:**
 **17December authorized finite continuity/storage/one exact component complete; full R2 remains blocked.**
 Basea5d1693a: recovery-20261217-062454-5d9cc4e1 applied with accepted finite primitives only;
 independent06:29:36UTC confirms NEW52212/52196, four bindings, HTTP/load and own timer restoration.

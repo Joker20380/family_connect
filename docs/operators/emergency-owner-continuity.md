@@ -1,6 +1,20 @@
 # Finite emergency OWNER continuity
 
-## Current accepted finite generation — 17 December 2026
+## Current finite incident recovery — 18 December 2026
+
+Current operation recovery-20261218-091320-44136ae2, new53212/53196, plan
+e7b6bd10060e8b8a464993d78847e780dfa71704af296c04dc3c5fcff878cef7.
+OWNER expires **19December08:44:59UTC**, HTTP08:44:30, grants/carriers08:45:00.
+Private exact applied package: `/mnt/data/family-connect-work/vpn-incident-20261218T0910Z/OPERATOR.md`.
+These effects are consumed: read/reconcile only, no replay. Expired generations are not rollback targets.
+The expired-channel finite procedure was used; no unfinished R2/disposable timer derivative installed.
+Four bindings/HTTP/load/own restored timers independently confirmed09:21:05. Actual native scheduled
+issuance1797585703 passes strict09:23:25, CLEANED3/3/CRL27615, expiry13:22:14/due11:52:14.
+Fresh NL1 client09:24:28 PASS: signed profile/bootstrap, DNS3/3, HTTPS4/4 and expected egress;
+initial sample FAIL retained, NL2 traffic not reclassified. Laptop/agent dependence remains; prepare a
+separately admitted successor before the finite deadline. [Incident report](../releases/2026-12-18-vpn-incident-recovery.md).
+
+## Historical finite generation — 17 December 2026
 
 Explicitly authorized finite successor recovery-20261217-062454-5d9cc4e1, ports52212/52196,
 plan88f06c89a84df4e22932829e5b531c5188baa3d6541e7bef4522457ab88bb662.
