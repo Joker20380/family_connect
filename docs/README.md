@@ -1,5 +1,8 @@
 # Documentation
 
+[19December: recurring finite expiry, fresh finite recovery and real automatic issuance;
+independent client result and remaining continuity limit](releases/2026-12-19-vpn-incident-recovery.md).
+
 [18December: VPN incident, expired finite channel replaced; actual automatic renewal restored,
 fresh client qualification recorded separately](releases/2026-12-18-vpn-incident-recovery.md).
 

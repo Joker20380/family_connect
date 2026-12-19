@@ -1,6 +1,23 @@
 # Текущее состояние / Current state
 
-## Current18December — VPN restored on fresh NL1 test; finite continuity remains bounded
+## Current19December — VPN restored on fresh NL1 client; finite deadline remains
+
+Fresh11:03UTC confirms18December OWNER expired today08:44:59; sockets absent, renewal/directory
+fail226, unchanged strict refuses CURRENT_DIRECTORY_MISMATCH:NL1. New finite incident operation
+recovery-20261219-110403-7dc65abe restores54212/54196 and four bindings using accepted expired-channel
+primitives, not R2. Directory sync once independently confirms; no effect replay/manual renewal.
+Real scheduled-1797678494-1473a153318ab21e passes unchanged strict11:09:41: CLEANED3/3/no owners,
+CRL27624, leaf/CRL expiry15:08:45/due13:38:45. Independent11:10:00 confirms routes, bindings,
+HTTP/load and own restored timers with original definitions/enablement. First timer read overlapped
+renewal and refused; its original UNKNOWN remains. Fresh existing-identity NL1 client11:13:02 PASS:
+profile200/import0/authentication, DNS3/3, HTTPS4/4, mux/expected egress and exit0. First sample had
+one HTTPS failure and never reached DNS; it remains FAIL, underlying stream cause UNKNOWN.
+New OWNER ends **20December10:44:59UTC**; HTTP10:44:30, grants/carriers10:45:00. Laptop dependence
+and recurring finite-expiry risk remain.43pins/frozen helpers/authority/historical outcomes preserved.
+NL2 trafficFAIL and full R2 NOT_ACCEPTED remain; no VM/component/42/43/full natural-run.
+See [19December incident](releases/2026-12-19-vpn-incident-recovery.md).
+
+## Earlier18December — VPN restored on fresh NL1 test; finite continuity remains bounded
 
 Expired17December OWNER exited18December05:44:59UTC; its sockets disappeared and renewal/directory
 failed226. Fresh strict failed CURRENT_DIRECTORY_MISMATCH, not a current PASS. New finite incident

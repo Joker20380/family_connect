@@ -1,6 +1,22 @@
 # Finite emergency OWNER continuity
 
-## Current finite incident recovery — 18 December 2026
+## Current finite incident recovery — 19 December 2026
+
+Current operation recovery-20261219-110403-7dc65abe, NEW54212/54196, plan
+3d3a4be7c5f4cc07363c0efc1a8b92be31c327e4ced9b40b9ea191d482e62ab7.
+OWNER expires **20December10:44:59UTC**, HTTP10:44:30, grants/carriers10:45:00.
+Private applied package: `/mnt/data/family-connect-work/vpn-incident-20261219T1100Z/OPERATOR.md`.
+Effects are consumed: independent read/reconcile only, no replay or expired-predecessor rollback.
+Fresh expired-channel admission/all43pins; accepted helpers unchanged. Four bindings/HTTP/load and
+original own timer restoration independently verified11:10:00. First post-restore timer refusal is
+retained and overlaps native renewal; the intervening inactive state is not claimed as our extra hold.
+Real scheduled1797678494 passes unchanged strict11:09:41, CLEANED3/3/CRL27624,
+material expiry15:08:45/due13:38:45. Fresh NL1 client11:13:02 PASS: DNS3/3, HTTPS4/4, expected
+egress, exit0; first partial HTTPS sample FAIL retained. NL2 trafficFAIL unchanged.
+Laptop/agent dependency and finite expiry remain. No automatic R2 substitution or deadline extension.
+[Current incident](../releases/2026-12-19-vpn-incident-recovery.md).
+
+## Historical finite incident recovery — 18 December 2026
 
 Current operation recovery-20261218-091320-44136ae2, new53212/53196, plan
 e7b6bd10060e8b8a464993d78847e780dfa71704af296c04dc3c5fcff878cef7.
